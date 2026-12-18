@@ -7,6 +7,12 @@ var persist := true
 var service = preload("res://service.gd").new()
 var path := Curve3D.new()
 var cars := []
+var mechanism := preload("res://motion.gd").new()
+var sounds := AudioStreamPlayer.new()
+var muted := false
+var travelled := 0.0
+var follow := false
+const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
 var camera := Camera3D.new()
 var sun := DirectionalLight3D.new()
 var focus := Vector3(0,1,1)
@@ -31,11 +37,18 @@ var peak_faces := 0
 func _ready():
 	add_child(scenery)
 	scenery.landscape(path)
-	for i in 3:
+	for i in CAR_OFFSETS.size():
 		var car := Model.new()
 		add_child(car)
-		car.rolling_stock(i==0)
+		if i==1:
+			car.moving_stock = true
+			car.tender()
+		else:
+			car.rolling_stock(i==0)
 		cars.append(car)
+	cars[0].add_child(mechanism)
+	sounds.volume_db = -12
+	add_child(sounds)
 	add_child(camera)
 	camera.fov = 37
 	camera.attributes = CameraAttributesPractical.new()
@@ -63,7 +76,7 @@ func _ready():
 	sunset = "--dusk" in args
 	evening = float(sunset)
 	lighting()
-	persist = not ("--bench" in args or "--smoke" in args)
+	persist = not ("--bench" in args or "--smoke" in args or "--portrait" in args or "--integration" in args)
 	if persist:
 		quality = service.restore(SAVE)
 		for level in range(1,service.level+1):
@@ -76,6 +89,15 @@ func _ready():
 	configure()
 	refresh()
 	update_view()
+	if "--portrait" in args:
+		follow = true
+		pitch = 0.28
+		distance = 10
+		yaw = -0.52
+		for i in 18:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("build/engine.png")
+		get_tree().quit()
 	if "--smoke" in args:
 		for i in 4:
 			act(i)
@@ -83,7 +105,11 @@ func _ready():
 			get_tree().quit(1)
 			return
 		act(4)
-		_process(14.1)
+		_process(7.0)
+		if not moving or mechanism.last_beat<=0:
+			get_tree().quit(1)
+			return
+		_process(7.1)
 		if moving or service.level!=1 or service.funds!=0 or buttons[0].disabled:
 			get_tree().quit(1)
 			return
@@ -131,15 +157,23 @@ func hud():
 		row.add_child(button)
 		buttons.append(button)
 
+func play_effect(sample: AudioStream):
+	if persist and not muted:
+		sounds.stream = sample
+		sounds.play()
+
 func act(i):
 	if i < 3 and not moving:
-		service.serve(i)
+		if service.serve(i):
+			play_effect(preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
 		moving = true
+		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
 			sunset = true
 	elif i == 4 and service.improve():
 		build_shop(service.level)
+		play_effect(preload("res://audio/bell.wav"))
 	elif i == 5:
 		quality = (quality+1)%3
 		configure()
@@ -196,6 +230,21 @@ func lighting():
 		lamp.light_energy = 3.0*evening
 
 func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
+		follow = not follow
+		if follow:
+			distance = 10
+			pitch = 0.27
+			yaw = -0.44
+		else:
+			reset_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_M:
+		muted = not muted
+		if muted:
+			sounds.stop()
+			mechanism.exhaust.stop()
+		else:
+			play_effect(preload("res://audio/clack.wav"))
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		sunset = not sunset
 	if event is InputEventMouseMotion:
@@ -203,6 +252,7 @@ func _unhandled_input(event):
 			yaw -= event.relative.x*0.006
 			pitch = clampf(pitch+event.relative.y*0.005,0.16,1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			follow = false
 			focus -= Basis(Vector3.UP,yaw)*Vector3(event.relative.x,0,event.relative.y)*distance*0.001
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -210,20 +260,35 @@ func _unhandled_input(event):
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			distance = minf(65,distance*1.1)
 	if event is InputEventKey and event.pressed and event.keycode==KEY_HOME:
-		focus = Vector3(0,1,1)
-		distance = 46
-		pitch = 0.59
-		yaw = -0.31
+		reset_view()
+
+func reset_view():
+	follow = false
+	focus = Vector3(0,1,1)
+	distance = 46
+	pitch = 0.59
+	yaw = -0.31
 
 func update_view():
-	camera.position = focus+Basis(Vector3.UP,yaw)*Vector3(0,sin(pitch),cos(pitch))*distance
+	var length := path.get_baked_length()
+	var progress := length*smoothstep(0,1,journey)
+	var metres := progress-travelled
+	if metres < 0:
+		metres += length
+	mechanism.advance(metres,persist and not muted)
+	travelled = progress
+	for i in cars.size():
+		var offset := fposmod(3.55-CAR_OFFSETS[i]+progress,length)
+		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
+
+	var heading := yaw
+	if follow:
+		focus = cars[0].position + Vector3.UP*1.25
+		heading += cars[0].rotation.y
+	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(pitch),cos(pitch))*distance
 	camera.look_at(focus)
 	camera.attributes.dof_blur_far_distance = distance*1.15
 	camera.attributes.dof_blur_near_distance = distance*0.74
-	var length := path.get_baked_length()
-	for i in cars.size():
-		var offset := fposmod(2.7-i*3.58+length*smoothstep(0,1,journey),length)
-		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 func _process(delta):
 	scenery.fan.rotate_z(delta*0.56)
@@ -235,6 +300,7 @@ func _process(delta):
 		if journey >= 1:
 			journey = 0
 			moving = false
+			play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
 	if "--bench" in args:

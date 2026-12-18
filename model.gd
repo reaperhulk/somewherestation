@@ -57,6 +57,9 @@ func finish():
 			mat.emission_enabled = true
 			mat.emission = Color("ff9a2c")
 			mat.emission_energy_multiplier = 2.0
+		if moving_stock and shape!=4:
+			mat.metallic = 0.32
+			mat.roughness = 0.32
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
 		mesh.material = mat
@@ -157,8 +160,10 @@ func depot():
 	for i in 3:
 		var x := -5.5-i*0.9
 		post(x,3,2.4,WOOD,0.22)
+		for side in [-1,1]:
+			part(Vector3(x+side*0.33,1.87,3),Vector3(0.12,1.31,0.12),WOOD,Vector3(0,0,-side*0.54))
 		for k in 42:
-			part(Vector3(x+rng.randfn(0,0.52),2.6+rng.randfn(0,0.46),3+rng.randfn(0,0.47)),Vector3.ONE*rng.randf_range(0.48,1.1),["e9a31f","cb701a","ffc83d"][k%3],Vector3.ZERO,2)
+			part(Vector3(x+clampf(rng.randfn(0,0.52),-0.74,0.74),2.6+clampf(rng.randfn(0,0.46),-0.85,0.85),3+clampf(rng.randfn(0,0.47),-0.66,0.66)),Vector3.ONE*rng.randf_range(0.48,1.1),["e9a31f","cb701a","ffc83d"][k%3],Vector3.ZERO,2)
 
 func house(x,z,w,h,paint):
 	part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
@@ -184,20 +189,26 @@ func rolling_stock(engine: bool):
 		for side in [-1,1]:
 			for layer in 3:
 				var diameter = d*[1.0,0.86,0.32][layer]
-				part(Vector3(x,0.18+d/2,side*(0.44+layer*0.058)),Vector3(diameter,0.108,diameter),[IRON,"ab301e",BRASS][layer],Vector3(PI/2,0,0),1)
+				part(Vector3(x,0.18+d/2,side*(0.44+layer*0.058)),Vector3(diameter,0.108,diameter),[IRON,"522820" if d>0.5 else "ab301e",BRASS][layer],Vector3(PI/2,0,0),1)
 	if engine:
 		for i in 5:
 			part(Vector3(-0.42 if i==0 else -1.4+0.52*(i-1),1.21,0),Vector3(0.86,2.21 if i==0 else 0.046,0.86)*(1 if i==0 else 1.04),IRON if i==0 else BRASS,Vector3(0,0,PI/2),1)
 		for x in [-1.18,-0.49,0.12]:
 			part(Vector3(x,1.76,0),Vector3(0.32,0.57,0.32),BRASS,Vector3.ZERO,1)
-		part(Vector3(-1.18,2.06,0),Vector3(0.55,0.38,0.55),IRON,Vector3.ZERO,1)
-		part(Vector3(-1.57,1.54,0),Vector3(0.2,0.28,0.28),"ffe38a",Vector3.ZERO,4)
+		fittings()
+		part(Vector3(-1.56,1.66,0),Vector3(0.28,0.33,0.33),IRON)
+		part(Vector3(-1.715,1.66,0),Vector3(0.265,0.046,0.265),BRASS,Vector3(0,0,PI/2),1)
+		part(Vector3(-1.745,1.66,0),Vector3(0.21,0.032,0.21),"ffdd73",Vector3(0,0,PI/2),1)
 		part(Vector3(1,1.25,0),Vector3(1,1.12,1.05),"8c3022")
 		part(Vector3(1,1.52,0),Vector3(0.63,0.49,1.08),IRON)
 		for i in 10:
 			part(Vector3(-1.72,0.55,i*0.12-0.54),Vector3(0.06,0.66,0.06),"b62d18",Vector3(0,0,-0.65))
 	else:
 		part(Vector3(0,1.31,0),Vector3(3.14,1.08,1.05),"bc6826")
+		part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
+		for side in [-1,1]:
+			for y in [0.9,1.17,1.78]:
+				part(Vector3(0,y,side*0.541),Vector3(3.14,0.048,0.035),"713921")
 		for i in 8:
 			part(Vector3(i*0.38-1.33,1.48,0),Vector3(0.27,0.45,1.07),"493534")
 	part(Vector3(1 if engine else 0,1.93,0),Vector3(1.33 if engine else 3.4,0.15,1.25),IRON)
@@ -242,3 +253,49 @@ func ranch():
 			part(Vector3(x,0.57,z),Vector3(0.46,0.49,0.46),"a46334",Vector3.ZERO,1)
 			for y in [0.43,0.7]:
 				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)
+
+func tender():
+	part(Vector3(0,0.64,0),Vector3(2.12,0.21,1.04),WOOD)
+	part(Vector3(0,1.06,0),Vector3(1.99,0.74,1.01),IRON)
+	for z in [-0.52,0.52]:
+		for y in [0.82,1.33]:
+			part(Vector3(0,y,z),Vector3(1.92,0.032,0.04),BRASS)
+		for x in [-0.96,0.96]:
+			part(Vector3(x,1.06,z),Vector3(0.032,0.53,0.04),BRASS)
+		for x in [-0.74,-0.32,0.32,0.74]:
+			part(Vector3(x,0.38,z*0.84),Vector3(0.39,0.1,0.39),IRON,Vector3(PI/2,0,0),1)
+	rng.seed = 902
+	for i in 54:
+		var x := rng.randf_range(-0.85,0.85)
+		var z := rng.randf_range(-0.38,0.38)
+		part(Vector3(x,1.51-absf(z)*0.23,z),Vector3.ONE*rng.randf_range(0.12,0.29),["333335","17161a","484347"][i%3],Vector3(0.4,i,0.7))
+	finish()
+
+func fittings():
+	# Boiler door, brass trim and the flared lip of the spark arrestor.
+	var axle := Vector3(0,0,PI/2)
+	for i in 3:
+		var d := [0.74,0.65,0.21][i] as float
+		part(Vector3(-1.54-0.034*i,1.19,0),Vector3(d,0.05,d),[IRON,"474144",BRASS][i],axle,1)
+	for i in 12:
+		var phi := i*TAU/12
+		part(Vector3(-1.61,1.19+0.28*sin(phi),0.28*cos(phi)),Vector3.ONE*0.041,"bb915b")
+	for i in 6:
+		var width := 0.33+0.076*mini(i,5-i)
+		part(Vector3(-1.18,1.86+0.062*i,0),Vector3(width,0.075,width),BRASS if i==5 else IRON,Vector3.ZERO,1)
+	for x in [-0.49,0.12]:
+		for y in [1.64,1.94]:
+			part(Vector3(x,y,0),Vector3(0.38,0.065,0.38),"99652f",Vector3.ZERO,1)
+		part(Vector3(x,2.07,0),Vector3(0.115,0.092,0.115),BRASS,Vector3.ZERO,1)
+	for side in [-1,1]:
+		part(Vector3(-0.5,1.37,side*0.444),Vector3(0.032,1.76,0.032),BRASS,axle,1)
+		for i in 4:
+			part(Vector3(-1.29+i*0.49,1.37,side*0.41),Vector3(0.045,0.072,0.086),IRON)
+		part(Vector3(-0.81,0.94,side*0.49),Vector3(1.58,0.056,0.23),"514443")
+		part(Vector3(-0.94,0.72,side*0.52),Vector3(0.23,0.58,0.23),"795335",axle,1)
+		part(Vector3(-0.45,0.72,side*0.57),Vector3(0.058,0.62,0.058),"c1b5a2",axle,1)
+		for x in [0.67,1.02,1.33]:
+			part(Vector3(x,1.52,side*0.55),Vector3(0.052,0.49,0.05),"9f4827")
+		for y in [1.23,1.79]:
+			part(Vector3(1,y,side*0.55),Vector3(0.98,0.048,0.055),BRASS)
+		part(Vector3(1.03,0.94,side*0.55),Vector3(0.44,0.22,0.04),"ce9238")

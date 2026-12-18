@@ -11,3 +11,5 @@ for preset in eco balanced ultra; do
   done
   index=$((index+1))
 done
+godot --audio-driver Dummy --resolution 1280x720 -- --portrait
+test -s build/engine.png
