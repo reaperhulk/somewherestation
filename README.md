@@ -35,7 +35,7 @@ Visit North Row to watch the building sites change. Completed buildings offer fr
 
 Once all three buildings open, choose **Town → Gazette**. Pick a town with Next edition, then book a school excursion, orchard volunteers or night sky visitors. Open Freight and take the marked shipment on the same train. It may be bound for a different stop. Another shipment still pays and the excursion still counts. You can try the story again whenever you like.
 
-Each edition collects three short stories. Finish one to earn an extra $4 on every future shipment to that town. Read all nine stories in Town, even after restarting the game. Earlier saves keep their excursion count and begin with blank editions.
+Each edition collects three short stories. Finish one to earn an extra $4 on every future shipment to that town. Choose **Visit the newsstand** in the Gazette to inspect the new headlines after the train returns. All nine stories earn a red cloth volume on the counter. You can reread stories in Town after resuming a saved railway. Earlier saves keep their excursion count and begin with blank editions.
 
 | Control | Action |
 | --- | --- |
@@ -45,7 +45,7 @@ Each edition collects three short stories. Finish one to earn an extra $4 on eve
 | D | Watch the train from beside the depot. Home returns to the full layout. |
 | B | Watch the train cross the timber trestle about three seconds after departure. |
 | P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
-| T | Lift the depot away for a view of Main Street. Orbit or press Home to restore it. |
+| T | Lift the depot away for a view of Main Street. Press Home to restore it. Orbiting also restores it unless you are inspecting the street at close range. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home | Follow the locomotive / reset the view |
@@ -61,7 +61,7 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and twenty-seven gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and twenty-nine gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and uses FFmpeg to encode an MP4. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
@@ -78,7 +78,7 @@ The wheels and sound share one distance counter. Four exhaust pulses per drive w
 
 ### Measured scene cost
 
-Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (63 calls, 112,794 primitives) and completed town at dusk (73 calls, 124,980 primitives). The finished fair has its own street camera check (28 calls, 119,078 primitives). The platform close-up during simultaneous boarding and loading draws 65 calls and 110,644 primitives. The completed North Row view draws 54 calls and 154,672 primitives. The creek trestle with the train crossing draws 34 calls and 122,502 primitives. Compare matching presets and camera paths.
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (63 calls, 112,794 primitives) and completed town at dusk (73 calls, 124,980 primitives). The finished fair has its own street camera check (29 calls, 119,964 primitives). The platform close-up during simultaneous boarding and loading draws 65 calls and 110,644 primitives. The completed North Row view draws 55 calls and 155,558 primitives. The creek trestle with the train crossing draws 34 calls and 122,502 primitives. The completed newsstand close-up draws 25 calls and 128,626 primitives. Compare matching presets and camera paths.
 
 | Scene | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |
@@ -87,6 +87,7 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Working locomotive, e44addb | 46 / 117,430 | 46 / 131,780 | 58 / 179,320 |
 | Foliage and depot, 93cc994 | 53 / 94,814 | 53 / 100,530 | 65 / 140,518 |
 | Tunnel and tabletop, 41dcd8a | 55 / 105,422 | 55 / 111,034 | 68 / 156,346 |
+| Creek trestles, d49c8c6 | 57 / 104,002 | 57 / 109,370 | 70 / 155,790 |
 
 Compared with the working locomotive, the tunnel scene draws 10% fewer primitives on Eco, 16% fewer on Balanced and 13% fewer on Ultra. The new plant batch, tabletop, signage and independently removable tunnel cost 9–10 extra calls overall. Foliage opacity and texture sampling also cost GPU time that these counters cannot measure. When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
 
@@ -97,3 +98,5 @@ Separate passes for land, water, lamps, the rotor, rolling stock and particles i
 The foliage atlas, timber grain and mineral texture in art/ are original procedural assets. The PNGs are included for normal play. To regenerate them, install Pillow, NumPy and SciPy and run `python3 tests/flora.py` and `python3 tests/surfaces.py` from the project root, then reimport in Godot. The timber and grit textures pack value into red and relief slopes into green and blue. Keep their data in linear color space.
 
 Each plant uses two intersecting planes in one shared MultiMesh. The quality switch varies the number of desert plants, leaving the full cottonwood crowns in place. The tabletop and contact shadow are shaded procedurally.
+
+The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. Its printed surface changes only when new stories arrive and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.

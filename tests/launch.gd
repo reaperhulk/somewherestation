@@ -63,5 +63,31 @@ func check():
 	assert(g.desk.page=="finale" and g.evening==1)
 	g.desk.acknowledge()
 	assert(g.service.celebrated and g.desk.page=="")
+	# Close the app while the ninth issue is in transit. Its saved story
+	# must populate the rack even though the arrival callback never ran.
+	g.service.fair.unpack([[2,2,2],[true,true,true],[2,2,2],true])
+	g.service.district.stage = [3,3,3]
+	g.service.district.rides = 8
+	g.service.district.printed = [7,7,3]
+	g.build_shop(4)
+	assert(g.service.donate(2,2) and g.service.select(1,1))
+	g.service.serve(2)
+	g.act(3)
+	assert(g.moving and g.street.press.editions==[7,7,3])
+	g.free()
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.street.press.editions==[7,7,7] and "9 of 9" in g.desk.cover.message.text)
+	g.desk.cover.enter_station()
+	g.press_view()
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.factor = 1.1
+	g._unhandled_input(pinch)
+	assert(g.distance<4.45)
+	var orbit := InputEventMouseMotion.new()
+	orbit.button_mask = MOUSE_BUTTON_MASK_LEFT
+	orbit.relative = Vector2(4,0)
+	g._unhandled_input(orbit)
+	assert(g.street_mode and g.pitch<0.1)
 	print("Launch tests passed")
 	quit()

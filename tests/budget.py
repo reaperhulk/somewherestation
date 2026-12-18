@@ -32,6 +32,7 @@ if __name__ == "__main__":
         "fair": (28, 116390),
         "boarding": (63, 115492),
         "trestle": (34, 122502),
+        "newsstand": (25, 128626),
         "north-row": (54, 154940),
     }
     for scene, baseline in views.items():

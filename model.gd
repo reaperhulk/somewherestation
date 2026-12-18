@@ -23,6 +23,7 @@ var landscape_boxes: MultiMesh
 var ride_boxes: MultiMesh
 var depot_offsets := []
 var depot_batches := {}
+var press: MeshInstance3D
 var signboard_depot: Label3D
 static var grain: ImageTexture
 
@@ -685,7 +686,7 @@ func tunnel():
 			clearance_samples.append(item[0])
 	finish()
 
-func venue(i: int):
+func venue(i: int, editions: Array):
 	# Fit within the lane between the storefronts and the depot.
 	var x := -5.15+4.08*i
 	var tint := ["345e73","538145","a23e30"][i] as String
@@ -706,18 +707,39 @@ func venue(i: int):
 			part(Vector3(at,0.9,1.82),Vector3(0.083,0.38,0.083),BRASS,Vector3(PI/2,0,0),1)
 			part(Vector3(at,0.9,2.01),Vector3(0.19,0.04,0.19),BRASS,Vector3(PI/2,0,0),1)
 		return
-	figure(Vector3(x,0.18,1.32),tint,"e1a767","b87243",1.04,true)
+	if i==0:
+		# A raised duckboard keeps the news seller in sight over the paper rack.
+		part(Vector3(x,0.266,1.32),Vector3(0.79,0.172,0.58),WOOD)
+		figure(Vector3(x,0.352,1.32),tint,"e1a767","b87243",1.12,true)
+		part(Vector3(x,1.375,1.32),Vector3(0.261,0.042,0.261),"83352b",Vector3.ZERO,1)
+		part(Vector3(x,1.23,1.264),Vector3(0.246,0.225,0.207),"41271c",Vector3.ZERO,2)
+		for side in [-1,1]:
+			part(Vector3(x+side*0.044,1.239,1.431),Vector3.ONE*0.022,"34261e",Vector3.ZERO,2)
+			part(Vector3(x+side*0.093,1.258,1.363),Vector3(0.054,0.128,0.083),"41271c",Vector3.ZERO,2)
+	else:
+		figure(Vector3(x,0.18,1.32),tint,"e1a767","b87243",1.04,true)
 	part(Vector3(x,0.42,1.89),Vector3(1.99,0.51,0.38),tint)
 	part(Vector3(x,0.69,1.89),Vector3(2.12,0.062,0.48),"b97b4a")
+	if i==0:
+		press = preload("res://press.gd").new()
+		add_child(press)
+		press.position.x = x
+		press.update_issues(editions)
+		part(Vector3(x,1.69,2.236),Vector3(2.22,0.41,0.074),"643725")
+		part(Vector3(x,0.425,2.083),Vector3(1.94,0.472,0.012),"28383c")
+		for j in 4:
+			part(Vector3(x-0.956+j*0.638,0.425,2.10),Vector3(0.032,0.50,0.044),"b77a43")
+			part(Vector3(x,0.208+j*0.144,2.10),Vector3(1.94,0.014,0.044),"c08750")
+			var at := x-0.72+j*0.48
+			part(Vector3(at,0.842,1.792),Vector3(0.26,0.24,0.052),WOOD)
+			part(Vector3(at,0.885,1.9),Vector3(0.318,0.425,0.052),"dec294",Vector3(-0.67,0,0))
+			part(Vector3(at,0.752,2.061),Vector3(0.35,0.063,0.039),"874422")
+		return
 	for j in 4:
 		var at := x-0.72+j*0.48
-		if i==0:
-			part(Vector3(at,0.79,1.88),Vector3(0.39,0.14,0.34),"e9d8ae")
-			part(Vector3(at,0.79,1.88),Vector3(0.03,0.15,0.35),WOOD)
-		else:
-			part(Vector3(at,0.84,1.89),Vector3(0.35,0.25,0.35),"b0703c",Vector3.ZERO,1)
-			for k in 5:
-				part(Vector3(at+cos(k*2.4)*0.1,0.99,1.89+sin(k*2.4)*0.1),Vector3.ONE*0.13,"b73520",Vector3.ZERO,3,0)
+		part(Vector3(at,0.84,1.89),Vector3(0.35,0.25,0.35),"b0703c",Vector3.ZERO,1)
+		for k in 5:
+			part(Vector3(at+cos(k*2.4)*0.1,0.99,1.89+sin(k*2.4)*0.1),Vector3.ONE*0.13,"b73520",Vector3.ZERO,3,0)
 
 # The three north-facing lots sit between the hotel and the back curve.
 func north_lot(site: int, stage: int):

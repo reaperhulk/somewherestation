@@ -520,6 +520,7 @@ func gazette():
 		else:
 			button(sheet,"Book    /    "+d.OUTINGS[i],donate.bind(i,edition),RED)
 			copy("%s to %s"%[d.LOADS[i][edition],s.TOWNS[d.shipment(i,edition)]])
+	button(sheet,"Visit the newsstand",view.bind(game.press_view))
 	button(sheet,"Next edition    /    "+s.TOWNS[(edition+1)%3],next_edition)
 	button(sheet,"Back to North Row",open.bind("town"),INK)
 

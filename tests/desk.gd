@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding","north-row","trestle"]:
+	if title in ["station","night","fair","boarding","north-row","trestle","newsstand"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -240,6 +240,9 @@ func run():
 	game._process(14.1)
 	# Choose each town explicitly, including trips outside today's rotation.
 	assert(d.stories()==0)
+	var stall = game.street.press
+	assert(stall.editions==[0,0,0])
+	var empty_print: Mesh = stall.mesh
 	for town in 3:
 		ui.choose(4)
 		press("Gazette")
@@ -259,7 +262,21 @@ func run():
 			assert("Ready for the Gazette" in ui.instruction.text)
 			ui.choose(3)
 			assert(game.moving and d.published(site,town))
+			assert(stall.editions!=d.printed)
 			game._process(14.1)
+			assert(game.street.press==stall and stall.editions==d.printed)
+			assert(stall.mesh.get_surface_count()==1 and stall.mesh!=empty_print)
+			if town==0 and site==0:
+				ui.choose(4)
+				press("Gazette")
+				press("Visit the newsstand")
+				assert(game.street_mode and not game.cars[0].visible)
+				ui.controls.hide()
+				game.update_view()
+				await capture("first-issue")
+				ui.controls.show()
+				game.reset_view()
+				game.update_view()
 			ui.choose(4)
 			press("Gazette")
 		press("Back to North Row")
@@ -268,8 +285,15 @@ func run():
 	ui.choose(4)
 	press("Gazette")
 	await capture("edition")
-	press("Back to North Row")
-	press("Back")
+	press("Visit the newsstand")
+	ui.controls.hide()
+	game.update_view()
+	await capture("newsstand")
+	ui.controls.show()
+	game.build_shop(4)
+	assert(game.street.press.editions==[7,7,7])
+	game.reset_view()
+	game.update_view()
 	game.reset_view()
 	game.update_view()
 	ui.views.pressed.emit()

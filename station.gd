@@ -255,7 +255,7 @@ func build_shop(level: int):
 			if service.district.stage[i]>0:
 				shop.north_lot(i,service.district.stage[i])
 			if service.fair.built[i]:
-				shop.venue(i)
+				shop.venue(i,service.district.printed)
 		shop.street_lamps()
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
 			var lamp := OmniLight3D.new()
@@ -358,23 +358,26 @@ func _unhandled_input(event):
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
+	var nearest := 3.5 if street_mode else 6.0
 	if event is InputEventMagnifyGesture and event.factor>0:
-		distance = clampf(distance/event.factor,6,65)
+		distance = clampf(distance/event.factor,nearest,65)
 	if event is InputEventPanGesture:
 		follow = false
 		pan(event.delta*7)
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			end_platform_view()
-			street_mode = false
+			# Preserve the cutaway while inspecting details beneath the depot roof.
+			if distance>=6.0:
+				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.16,1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.07 if street_mode else 0.16,1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			distance = maxf(6,distance*0.9)
+			distance = maxf(nearest,distance*0.9)
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			distance = minf(65,distance*1.1)
 	if event is InputEventKey and event.pressed and event.keycode==KEY_HOME:
@@ -434,6 +437,14 @@ func end_platform_view():
 	if platform_mode:
 		platform_mode = false
 		scenery.cutaway(false)
+
+func press_view():
+	street_view()
+	focus = Vector3(-5.15,1.02,1.82)
+	yaw = -0.12
+	pitch = 0.086
+	distance = 4.45
+	update_view()
 
 func street_view():
 	end_platform_view()
@@ -522,6 +533,8 @@ func _process(delta):
 			if construction:
 				build_shop(4)
 				construction = false
+			elif street and street.press:
+				street.press.update_issues(service.district.printed)
 			play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
