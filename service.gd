@@ -45,12 +45,16 @@ func fund(site: int) -> bool:
 	last_report = district.NAMES[site]+" funded. Choose a donation in Town."
 	return true
 
-func donate(site: int) -> bool:
+func donate(site: int, destination := -1) -> bool:
 	if not fair.opened or not district.available(site):
 		return false
+	if destination!=-1 and (not district.publishing() or destination not in range(3)):
+		return false
+	district.cancel()
 	var offer := district.job(site)
-	select(offer[0],offer[1])
+	select(offer[0],offer[1] if destination==-1 else destination)
 	district.pledge = site
+	district.reserved_town = destination
 	return true
 
 func build_venue(i: int) -> bool:
@@ -66,6 +70,8 @@ func build_venue(i: int) -> bool:
 func request(kind: int, town: int) -> String:
 	if district.matches(kind,town):
 		return district.job(district.pledge)[2]
+	if kind==1 and town>=0 and district.assignment()==town:
+		return district.LOADS[district.pledge][manifest[0]]
 	if celebrated and fair.booking(kind,town)!="":
 		return fair.booking(kind,town)
 	var index: int = stamps[town] % 3
@@ -77,7 +83,8 @@ func fare(kind: int, town: int) -> int:
 	if town<0 or district.matches(kind,town):
 		return 0
 	# On market days the highest passenger and freight bids are in different towns.
-	return 8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
+	var premium := district.PREMIUM if kind==1 and district.printed[town]==7 else 0
+	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
 func quote() -> int:
 	return fare(0,manifest[0])+fare(1,manifest[1])
@@ -86,7 +93,7 @@ func select(kind: int,town: int) -> bool:
 	if kind not in [0,1] or town not in range(3):
 		return false
 	if district.pledge>=0 and district.job(district.pledge)[0]==kind:
-		district.pledge = -1
+		district.cancel()
 	manifest[kind] = town
 	done |= 1<<kind
 	return true
@@ -105,7 +112,7 @@ func dispatch() -> int:
 	var revenue := quote()
 	var town: int = manifest[0]
 	if district.pledge>=0:
-		last_report = district.deliver()
+		last_report = district.deliver(manifest[1],TOWNS)
 	elif celebrated:
 		last_report = fair.deliver(town,manifest[1])
 		if last_report=="":
@@ -143,6 +150,7 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
+	data.set_value("station","editions",district.printed)
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -188,5 +196,5 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	if fair.opened:
-		district.restore(data.get_value("station","district",[]),manifest)
+		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
 	return state[4]

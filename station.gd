@@ -323,7 +323,7 @@ func _unhandled_input(event):
 				return
 			if desk.page=="finale":
 				desk.acknowledge()
-			elif desk.page=="letters":
+			elif desk.page in ["letters","gazette"]:
 				desk.open("town")
 			elif desk.page=="":
 				desk.open("menu")

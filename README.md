@@ -31,6 +31,12 @@ After opening the fair, choose Town to spend railway earnings on a schoolhouse (
 
 Visit North Row to watch the building sites change. Completed buildings offer free excursions to a rotating set of destinations. You can switch or cancel a donation before dispatch. The replaced slot returns to a regular paid booking. Saves from the fair chapter unlock North Row immediately after the fair opens.
 
+### The Gazette
+
+Once all three buildings open, choose **Town → Gazette**. Pick a town with Next edition, then book a school excursion, orchard volunteers or night sky visitors. Open Freight and take the marked shipment on the same train. It may be bound for a different stop. Another shipment still pays and the excursion still counts. You can try the story again whenever you like.
+
+Each edition collects three short stories. Finish one to earn an extra $4 on every future shipment to that town. Read all nine stories in Town, even after restarting the game. Earlier saves keep their excursion count and begin with blank editions.
+
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |
@@ -55,7 +61,7 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and twenty-three gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and twenty-seven gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and uses FFmpeg to encode an MP4. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.

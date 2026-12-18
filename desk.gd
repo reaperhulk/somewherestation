@@ -9,6 +9,7 @@ var game
 var s
 var page := ""
 var letter_route := 0
+var edition := 0
 var cover := preload("res://title.gd").new()
 var shade := ColorRect.new()
 var sheet := VBoxContainer.new()
@@ -167,6 +168,12 @@ func update():
 			if s.district.pledge>=0:
 				var job: Array = s.district.job(s.district.pledge)
 				hint = "Donating %s    •    "%job[2]+("Ready to depart" if s.done==7 else "Book the other fare to depart")
+				var target: int = s.district.assignment()
+				if target>=0:
+					if s.manifest[1]==target:
+						hint = "Ready for the Gazette    •    "+job[2]+"    /    "+s.request(1,target)
+					else:
+						hint = "Gazette    •    Book %s to %s in Freight."%[s.request(1,target),s.TOWNS[target]]
 			elif (s.done&3)==0 and s.district.stage==[0,0,0]:
 				hint = "Open Town to fund North Row with your earnings."
 			elif (s.done&3) in [1,2]:
@@ -226,7 +233,7 @@ func close():
 func open(which: String):
 	set_desk_focus(false)
 	page = which
-	sheet.add_theme_constant_override("separation",8 if page in ["town","views"] else 11)
+	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -242,6 +249,8 @@ func open(which: String):
 				fair_board()
 			else:
 				town()
+		"gazette":
+			gazette()
 		"fair":
 			fair_board()
 		"festival":
@@ -326,7 +335,9 @@ func copy(value: String):
 func booking(kind: int):
 	heading("Ticket office" if kind==0 else "Freight manifest")
 	var other: int = s.manifest[1-kind]
-	if s.fair.opened:
+	if kind==1 and s.district.assignment()>=0:
+		copy("Take the marked shipment to print a Gazette story. Any other load still earns its fare and the outing counts.")
+	elif s.fair.opened:
 		copy("Choose a regular fare here. Open Town to substitute a free booking for North Row.")
 	elif s.celebrated:
 		copy("Bring guests once their venue is built. Any freight can ride along." if kind==0 else "Send two loads per town, then build in Town. Any passengers can ride along.")
@@ -340,11 +351,16 @@ func booking(kind: int):
 			label(sheet,"    Donated booking. Cancel in Town to restore a paid fare.",14,INK)
 			continue
 		if s.celebrated:
-			var special: bool = s.fair.booking(kind,i)!=""
+			var story: bool = kind==1 and s.district.assignment()==i
+			var special: bool = story or s.fair.booking(kind,i)!=""
 			button(sheet,line,reserve.bind(kind,i),RED if special else GREEN)
 			var note := "Regular fare"
 			if s.district.pledge>=0 and s.district.job(s.district.pledge)[0]==kind:
 				note = "Replaces the donated booking"
+			elif story:
+				note = "Gazette story    /    "+s.TOWNS[s.manifest[0]]+" edition"
+			elif kind==1 and s.district.printed[i]==7:
+				note = "Includes the $4 Gazette bonus"
 			elif special:
 				note = "%s    /    %s %d of 2"%[s.fair.VENUES[i],"Guests" if kind==0 else "Supplies",1+(s.fair.guests[i] if kind==0 else s.fair.loads[i])]
 			elif kind==0 and not s.fair.built[i]:
@@ -466,7 +482,7 @@ func festival():
 func north_row():
 	var d = s.district
 	heading("North Row    /    $%d"%s.funds)
-	copy("Fund a site, then donate two bookings on separate trains. A donation replaces one fare. The other still pays." if d.stage.count(3)<3 else "All three buildings are open. Sponsor excursions for the valley’s families. Each free ride changes the next group’s town.")
+	copy("Fund a site, then donate two bookings on separate trains. A donation replaces one fare. The other still pays." if d.stage.count(3)<3 else "Sponsor an outing or choose a trip for the Gazette.")
 	for i in 3:
 		var site: String = d.NAMES[i]
 		if d.stage[i]==0:
@@ -482,9 +498,34 @@ func north_row():
 				var prefix := "Donate" if d.pledge<0 else "Switch to"
 				button(sheet,"%s    /    %s    •    %s"%[prefix,site,task],donate.bind(i),RED)
 			copy("%s    •    %s to %s"%[job[2],s.TASKS[job[0]],name_text])
+	if d.publishing():
+		button(sheet,"Gazette    /    %d of 9 stories"%d.stories(),open.bind("gazette"))
 	button(sheet,"Visit North Row",visit_row)
 	button(sheet,"Valley fair and letters",open.bind("fair"))
 	button(sheet,"Back",close,INK)
+
+func gazette():
+	var d = s.district
+	var town: String = s.TOWNS[edition]
+	heading(town+" Gazette")
+	if d.printed[edition]==7:
+		copy("The whole valley is in print. Edith binds the nine stories in a red cloth cover for the waiting room." if d.stories()==9 else "The edition is out. The newsboys are waiting for the morning train.")
+		label(sheet,"Freight to "+town+" earns $4 extra.",16,RED)
+	else:
+		copy("Give a group free passage to "+town+", then book the listed freight. Print all three stories for $4 more on every shipment to "+town+".")
+	for i in 3:
+		if d.published(i,edition):
+			label(sheet,d.OUTINGS[i],18,GREEN,true)
+			copy(d.NOTES[i][edition])
+		else:
+			button(sheet,"Book    /    "+d.OUTINGS[i],donate.bind(i,edition),RED)
+			copy("%s to %s"%[d.LOADS[i][edition],s.TOWNS[d.shipment(i,edition)]])
+	button(sheet,"Next edition    /    "+s.TOWNS[(edition+1)%3],next_edition)
+	button(sheet,"Back to North Row",open.bind("town"),INK)
+
+func next_edition():
+	edition = (edition+1)%3
+	open("gazette")
 
 func fund(site: int):
 	if s.fund(site):
@@ -493,14 +534,16 @@ func fund(site: int):
 		open("town")
 		game.store_progress()
 
-func donate(site: int):
-	if s.donate(site):
+func donate(site: int, destination := -1):
+	if s.donate(site,destination):
+		if s.district.publishing():
+			edition = s.manifest[0]
 		game.loading[s.district.job(site)[0]].begin()
 		close()
 		game.store_progress()
 
 func cancel_donation():
-	s.district.pledge = -1
+	s.district.cancel()
 	close()
 	game.store_progress()
 

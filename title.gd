@@ -55,7 +55,9 @@ func show_cover():
 	var detail := "Take charge of a desert depot. Bring three towns together, one train at a time."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
-		if s.fair.opened:
+		if s.district.publishing():
+			chapter = "Gazette    •    %d of 9 stories"%s.district.stories()
+		elif s.fair.opened:
 			chapter = "North Row    •    %d of 3 open"%s.district.stage.count(3)
 		elif s.celebrated:
 			chapter = "Valley fair    •    %d of 6 arrivals"%(s.fair.guests[0]+s.fair.guests[1]+s.fair.guests[2])
