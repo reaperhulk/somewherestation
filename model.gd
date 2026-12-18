@@ -21,6 +21,9 @@ var flora
 var mesas: MeshInstance3D
 var depot_offsets := []
 var depot_batches := {}
+var mail_batch: MultiMesh
+var mail_sizes := []
+var mail_level := 0
 var cider_steam: CPUParticles3D
 var musicians: MeshInstance3D
 var press: MeshInstance3D
@@ -115,6 +118,9 @@ func finish():
 				sliders.append(items[j][0])
 		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
 			depot_batches[batch] = depot_offsets[shape]
+			if shape==0:
+				mail_batch = batch
+				batch.visible_instance_count = mail_sizes[0]
 		if shape in [3,4,5] or (shape==2 and street_details):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if shape==3:
@@ -205,6 +211,7 @@ func landscape(path: Curve3D):
 	for group in groups:
 		depot_offsets.append(group.size())
 	depot()
+	mail_desk()
 	finish()
 
 func ride(enabled: bool):
@@ -212,8 +219,49 @@ func ride(enabled: bool):
 
 func cutaway(enabled: bool):
 	for batch in depot_batches:
-		batch.visible_instance_count = depot_batches[batch] if enabled else -1
+		var full: int = mail_sizes[mail_level] if batch==mail_batch else -1
+		batch.visible_instance_count = depot_batches[batch] if enabled else full
 	flora.multimesh.mesh.surface_get_material(0).set_shader_parameter("cutaway",enabled)
+
+# The cabinet and each stack of letters occupy successive ranges at the
+# end of the depot box batch. Reveal them without rebuilding the railway.
+func show_mail(count: int):
+	mail_level = 1+count
+	if mail_batch.visible_instance_count!=depot_batches[mail_batch]:
+		mail_batch.visible_instance_count = mail_sizes[mail_level]
+
+func mail_desk():
+	mail_sizes.append(groups[0].size())
+	var p := Vector3(0.85,0.34,5.73)
+	var blue := "23425a"
+	var oak := "98512d"
+	part(p+Vector3(0,0.32,0),Vector3(1.15,0.64,0.42),blue)
+	for h in [0.036,0.634,1.105]:
+		part(p+Vector3(0,h,0),Vector3(1.23,0.067,0.5),oak)
+		part(p+Vector3(0,h,0.253),Vector3(1.21,0.012,0.012),BRASS)
+	for side in [-1,1]:
+		part(p+Vector3(side*0.55,0.34,0.22),Vector3(0.056,0.55,0.04),oak)
+		for h in [0.145,0.333,0.521]:
+			part(p+Vector3(side*0.397,h,0.218),Vector3(0.21,0.135,0.028),oak)
+			part(p+Vector3(side*0.397,h,0.24),Vector3(0.072,0.026,0.03),BRASS)
+	# Enamel envelope above the letter slot.
+	part(p+Vector3(0,0.39,0.216),Vector3(0.36,0.219,0.017),"ffedb7")
+	for side in [-1,1]:
+		part(p+Vector3(side*0.088,0.436,0.229),Vector3(0.214,0.014,0.009),blue,Vector3(0,0,side*0.58))
+	part(p+Vector3(0,0.186,0.224),Vector3(0.452,0.084,0.027),BRASS)
+	part(p+Vector3(0,0.186,0.242),Vector3(0.392,0.037,0.011),"1e161a")
+	part(p+Vector3(0,0.87,-0.18),Vector3(1.14,0.43,0.04),"331c19")
+	for i in 4:
+		part(p+Vector3(-0.56+i*1.12/3,0.87,0),Vector3(0.026,0.43,0.39),oak)
+	part(p+Vector3(0,0.873,0),Vector3(1.14,0.026,0.39),oak)
+	mail_sizes.append(groups[0].size())
+	for i in 3:
+		for j in 2:
+			var slot := p+Vector3((i-1)*1.12/3,0.677+0.221*j,0.04)
+			for k in range(3+i+j):
+				part(slot+Vector3(0,k*0.018,0.014*cos(k)),Vector3(0.283,0.016,0.31),"f7dda8" if k%2 else "d8b572",Vector3(0,k*0.031,0))
+			part(slot+Vector3(0,0.009*(3+i+j),0.171),Vector3(0.024,0.018*(3+i+j),0.107),"ac3020")
+		mail_sizes.append(groups[0].size())
 
 func depot():
 	for x in [-4.3,4.4]:

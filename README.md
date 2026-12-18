@@ -43,6 +43,14 @@ Once all three buildings open, choose **Town → Gazette**. Pick a town with Nex
 
 Each edition collects three short stories. Finish one to earn an extra $4 on every future shipment to that town. Choose **Visit the newsstand** in the Gazette to inspect the new headlines after the train returns. All nine stories earn a red cloth volume on the counter. You can reread stories in Town after resuming a saved railway. Earlier saves keep their excursion count and begin with blank editions.
 
+### Railway mail
+
+After printing all nine Gazette stories, choose **Town → Railway mail** to build a $240 sorting desk under the depot awning. Take a paid freight shipment to pick the destination of the first bag. On a later train, book paying passengers to that town. Their fare includes $12 in postage, and your freight booking sets the next destination.
+
+For example, carry freight to Cottonwood, then send passengers to Cottonwood with freight to Silver Bend. The next bag is for Silver Bend. Other passenger destinations and donated trips leave the waiting bag in place.
+
+Each town’s first delivery unlocks a reply and fills a column of pigeonholes with tied bundles. Choose **Visit the mail desk** to see the cabinet. All three towns continue paying postage after their replies arrive. Earlier saves keep their Gazette progress and can build the desk when ready.
+
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |

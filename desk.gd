@@ -181,6 +181,19 @@ func update():
 			elif (s.done&3) in [1,2]:
 				var booked: int = s.manifest[0] if s.done&1 else s.manifest[1]
 				hint = "Match %s for %s or mix fares."%[s.TOWNS[booked],s.fair.CIDER[booked][0]] if fair_recipe(booked) else "Book a regular fare or open Town to donate space."
+	if s.district.stories()==9 and not game.moving and s.district.pledge<0:
+		if s.mail_open:
+			left.text = "Railway mail    •    %d / 3 replies"%s.replies_count()
+			if (s.done&3)==0 and s.last_report.begins_with("New reply"):
+				hint = s.last_report
+			elif s.mail_town<0:
+				hint = "Your freight destination sets the first mail route."
+			elif s.carries_mail(s.manifest[0]):
+				hint = "Mail aboard    •    $12 included    •    Freight sets the next route."
+			else:
+				hint = "Book passengers to %s for $12 in postage. The bag can wait."%s.TOWNS[s.mail_town]
+		elif (s.done&3)==0:
+			hint = "All nine stories are in print. Open Town to build the railway mail desk."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -252,6 +265,8 @@ func open(which: String):
 				fair_board()
 			else:
 				town()
+		"mail":
+			mail_desk()
 		"gazette":
 			gazette()
 		"fair":
@@ -347,6 +362,11 @@ func booking(kind: int):
 	var other: int = s.manifest[1-kind]
 	if kind==1 and s.district.assignment()>=0:
 		copy("Take the marked shipment to print a Gazette story. Any other load still earns its fare and the outing counts.")
+	elif s.mail_open and s.district.pledge<0:
+		if s.mail_town<0 or s.carries_mail(s.manifest[0]):
+			copy("Your freight destination sets the next mail route. Send passengers there on a later train for $12 extra.")
+		else:
+			copy("Send passengers to %s for $12 in postage. Other trips leave the bag at the depot."%s.TOWNS[s.mail_town])
 	elif s.fair.opened:
 		copy("Choose a regular fare here. Open Town to substitute a free booking for North Row.")
 	elif s.celebrated:
@@ -362,7 +382,7 @@ func booking(kind: int):
 			continue
 		if s.celebrated:
 			var story: bool = kind==1 and s.district.assignment()==i
-			var special: bool = story or s.fair.booking(kind,i)!="" or (other==i and fair_recipe(i))
+			var special: bool = (kind==0 and s.carries_mail(i)) or story or s.fair.booking(kind,i)!="" or (other==i and fair_recipe(i))
 			button(sheet,line,reserve.bind(kind,i),RED if special else GREEN)
 			var note := "Regular fare"
 			if s.district.pledge>=0 and s.district.job(s.district.pledge)[0]==kind:
@@ -375,10 +395,12 @@ func booking(kind: int):
 					note += "    •    $4 Gazette bonus"
 			elif kind==1 and s.district.printed[i]==7:
 				note = "Includes the $4 Gazette bonus"
-			elif special:
+			elif special and not (kind==0 and s.carries_mail(i)):
 				note = "%s    /    %s %d of 2"%[s.fair.VENUES[i],"Guests" if kind==0 else "Supplies",1+(s.fair.guests[i] if kind==0 else s.fair.loads[i])]
 			elif kind==0 and not s.fair.built[i]:
 				note = "Regular fare    /    Build the %s to invite guests"%s.fair.VENUES[i]
+			if kind==0 and s.carries_mail(i):
+				note = "Includes $12 in postage"+("    •    "+note if fair_recipe(i) else "")
 			label(sheet,"    "+note,14,INK)
 			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
@@ -514,7 +536,10 @@ func festival():
 func north_row():
 	var d = s.district
 	heading("North Row    /    $%d"%s.funds)
-	copy("Fund a site, then donate two bookings on separate trains. A donation replaces one fare. The other still pays." if d.stage.count(3)<3 else "Sponsor an outing or choose a trip for the Gazette.")
+	if d.stories()==9:
+		button(sheet,"Railway mail    /    "+("%d of 3 replies"%s.replies_count() if s.mail_open else "Build a mail desk"),open.bind("mail"))
+	else:
+		copy("Fund a site, then donate two bookings on separate trains. A donation replaces one fare. The other still pays." if d.stage.count(3)<3 else "Sponsor an outing or choose a trip for the Gazette.")
 	for i in 3:
 		var site: String = d.NAMES[i]
 		if d.stage[i]==0:
@@ -535,6 +560,30 @@ func north_row():
 	button(sheet,"Visit North Row",visit_row)
 	button(sheet,"Valley fair and letters",open.bind("fair"))
 	button(sheet,"Back",close,INK)
+
+func mail_desk():
+	heading("Railway mail    /    $%d"%s.funds)
+	copy("Freight brings back a mailbag for the same town. Send paying passengers there on a later train for $12 extra. Their train brings back the next bag from its freight stop.")
+	if not s.mail_open:
+		copy("Edith’s readers want to write back. A sorting desk will fit under the depot awning, beside the ticket window.")
+		button(sheet,"Build the mail desk    /    $%d"%s.MAIL_COST,build_mail,RED).disabled = s.funds<s.MAIL_COST
+	else:
+		copy("Donated trips leave the bag at the depot. There’s no deadline.")
+		label(sheet,"Waiting for the first shipment" if s.mail_town<0 else "Next bag    /    "+s.TOWNS[s.mail_town],18,RED)
+		for i in 3:
+			if s.replies & (1<<i):
+				copy(s.TOWNS[i]+"    •    "+s.REPLIES[i])
+			else:
+				label(sheet,s.TOWNS[i]+"    /    Awaiting a delivery",16,INK)
+		button(sheet,"Visit the mail desk",view.bind(game.mail_view))
+	button(sheet,"Back to North Row",open.bind("town"),INK)
+
+func build_mail():
+	if s.open_mail():
+		game.scenery.show_mail(0)
+		game.play_effect(preload("res://audio/bell.wav"))
+		game.store_progress()
+		open("mail")
 
 func gazette():
 	var d = s.district

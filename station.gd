@@ -121,6 +121,8 @@ func _ready():
 	persist = not ("--bench" in args or "--smoke" in args or "--portrait" in args or "--integration" in args)
 	if persist:
 		quality = service.restore(SAVE)
+		if service.mail_open:
+			scenery.show_mail(service.replies_count())
 		if service.level>0:
 			build_shop(service.level)
 	add_child(desk)
@@ -482,9 +484,19 @@ func press_view():
 	distance = 4.45
 	update_view()
 
+func mail_view():
+	street_view()
+	scenery.cutaway(false)
+	focus = Vector3(0.78,0.98,5.85)
+	yaw = -0.19
+	pitch = 0.17
+	distance = 3.55
+	update_view()
+
 func street_view():
 	end_platform_view()
 	street_mode = true
+	scenery.cutaway(true)
 	follow = false
 	focus = Vector3(-1.07,1.56,0)
 	distance = 15.4
@@ -573,6 +585,8 @@ func _process(delta):
 		if journey >= 1:
 			journey = 0
 			moving = false
+			if service.mail_open:
+				scenery.show_mail(service.replies_count())
 			if construction:
 				build_shop(4)
 				construction = false

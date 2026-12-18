@@ -17,7 +17,7 @@ func check_trip():
 	var depot = game.scenery.depot_batches
 	assert(not depot.is_empty())
 	for batch in depot:
-		assert(batch.visible_instance_count==-1)
+		assert(batch.visible_instance_count==(game.scenery.mail_sizes[0] if batch==game.scenery.mail_batch else -1))
 	key.keycode = KEY_P
 	game._unhandled_input(key)
 	assert(game.platform_mode and not game.street_mode and game.party.visible)
@@ -26,7 +26,7 @@ func check_trip():
 	game._unhandled_input(key)
 	assert(not game.platform_mode)
 	for batch in depot:
-		assert(batch.visible_instance_count==-1)
+		assert(batch.visible_instance_count==(game.scenery.mail_sizes[0] if batch==game.scenery.mail_batch else -1))
 	key.keycode = KEY_H
 	game._unhandled_input(key)
 	assert(not game.desk.controls.visible)

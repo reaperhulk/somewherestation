@@ -37,6 +37,31 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+const MAIL_COST = 240
+const POSTAGE = 12
+const REPLIES = [
+	"Edith mails a scrap of type to the boy who found the missing R. His name is Ramón.",
+	"Inés sends her sister a pressed apple blossom. A seed falls out when she unfolds the page.",
+	"Mr. Bell’s mother writes that she heard the band from her porch. He keeps the letter in his horn case."
+]
+var mail_open := false
+var mail_town := -1
+var replies := 0
+
+func open_mail() -> bool:
+	if mail_open or district.stories()!=9 or funds<MAIL_COST:
+		return false
+	funds -= MAIL_COST
+	mail_open = true
+	last_report = "The mail desk is open. Bring back a bag on a paid freight run."
+	return true
+
+func replies_count() -> int:
+	return (replies&1)+((replies>>1)&1)+((replies>>2)&1)
+
+func carries_mail(town: int) -> bool:
+	return mail_open and town>=0 and town==mail_town and district.pledge<0
+
 func fund(site: int) -> bool:
 	if not fair.opened or site not in range(3) or district.stage[site]!=0 or funds<district.COST[site]:
 		return false
@@ -86,6 +111,8 @@ func fare(kind: int, town: int) -> int:
 		return 0
 	# On market days the highest passenger and freight bids are in different towns.
 	var premium := district.PREMIUM if kind==1 and district.printed[town]==7 else 0
+	if kind==0 and carries_mail(town):
+		premium += POSTAGE
 	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
 func quote() -> int:
@@ -117,6 +144,14 @@ func dispatch() -> int:
 		last_report = district.deliver(manifest[1],TOWNS)
 	elif celebrated:
 		last_report = fair.deliver(town,manifest[1])
+		if mail_open and (mail_town<0 or carries_mail(town)):
+			if mail_town>=0:
+				if not (replies & (1<<town)):
+					last_report = "New reply from "+TOWNS[town]+". Read it in Town."
+				else:
+					last_report += ("    " if last_report else "")+"Mail delivered to "+TOWNS[town]+"."
+				replies |= 1<<town
+			mail_town = manifest[1]
 		if last_report=="":
 			last_report = "Regular valley service."
 	elif town==manifest[1]:
@@ -154,6 +189,8 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","recipes",fair.recipes)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
 	data.set_value("station","editions",district.printed)
+	if mail_open:
+		data.set_value("station","mail",[mail_town,replies])
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -198,9 +235,17 @@ func restore(path: String) -> int:
 		if fair.built[2]:
 			done |= 4
 	district = preload("res://district.gd").new()
+	mail_open = false
+	mail_town = -1
+	replies = 0
 	if fair.opened:
 		var recipes = data.get_value("station","recipes",0)
 		if recipes is int and recipes in range(8):
 			fair.recipes = recipes
 		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
+		var mail = data.get_value("station","mail",[])
+		if district.stories()==9 and integers(mail,2,-1) and mail[0]<=2 and mail[1] in range(8) and (mail[0]>=0 or mail[1]==0):
+			mail_open = true
+			mail_town = mail[0]
+			replies = mail[1]
 	return state[4]

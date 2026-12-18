@@ -171,11 +171,42 @@ func gazette() -> bool:
 	assert(s.save_game(SLOT,1)==OK)
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.district.stories()==9)
+	assert(not s.mail_open)
+	assert(post(s))
+	assert(s.restore(SLOT)==1 and s.replies==7 and s.mail_town==0)
+	assert(data.load(SLOT)==OK)
+	for bad in [[3,0],[-1,1],[1,8],[false,0],"mail",null]:
+		data.set_value("station","mail",bad)
+		assert(data.save(SLOT)==OK)
+		assert(s.restore(SLOT)==1 and not s.mail_open and s.district.stories()==9)
 	assert(data.load(SLOT)==OK)
 	for bad in [[7,7,8],[7,7,null],true,[1]]:
 		data.set_value("station","editions",bad)
 		assert(data.save(SLOT)==OK)
 		assert(s.restore(SLOT)==1 and s.district.stories()==0 and s.district.publishing())
+	return true
+
+func post(s) -> bool:
+	s.funds = s.MAIL_COST-1
+	assert(not s.open_mail())
+	s.funds += 1
+	assert(s.open_mail() and not s.open_mail() and s.funds==0)
+	assert(s.select(0,0) and s.select(1,2) and s.dispatch()>0)
+	assert(s.mail_town==2 and s.replies==0)
+	assert(s.donate(0,2) and s.select(1,0) and s.dispatch()>0)
+	assert(s.mail_town==2 and s.replies==0)
+	assert(s.select(0,2) and s.select(0,0) and s.select(1,1))
+	assert(s.dispatch()>0 and s.mail_town==2 and s.replies==0)
+	for town in [2,1,0,0]:
+		assert(s.select(0,town) and s.save_game(SLOT,1)==OK)
+		s = Service.new()
+		assert(s.restore(SLOT)==1 and s.carries_mail(town))
+		assert(s.fare(0,town)==22+(5 if town==s.day%3 else 0)+12)
+		assert(s.select(1,maxi(0,town-1)))
+		var quote: int = s.quote()
+		var cash: int = s.funds
+		assert(s.dispatch()==quote and s.funds==cash+quote and s.replies & (1<<town))
+	assert(s.replies_count()==3 and s.save_game(SLOT,1)==OK)
 	return true
 
 func cider() -> bool:

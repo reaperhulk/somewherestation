@@ -16,6 +16,7 @@ sections = {
     "The stationmaster’s charter": "cover guide station freight boarding town letters dedication night main-street",
     "The valley fair": "guests fair-board festival fair concert fair-visits recipes cider",
     "North Row and the Gazette": "commission north-row outings gazette shipment edition first-issue newsstand",
+    "Railway mail": "mail-town postage mail mail-desk",
     "Controls and settings": "views menu resume",
 }
 gallery = []
