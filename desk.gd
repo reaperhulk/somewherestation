@@ -169,7 +169,7 @@ func close():
 	page = ""
 	shade.hide()
 	menu.release_focus()
-	update()
+	game.refresh()
 
 func open(which: String):
 	page = which
@@ -193,7 +193,7 @@ func open(which: String):
 		"finale":
 			heading("The first night train")
 			copy("The band from Silver Bend strikes up as the lamps flicker on. The schoolchildren hand out copies of the Gazette. For the first time, every family can catch the evening train home.")
-			copy("Railway dedicated on day %d    •    9 requests filled    •    4 projects built"%s.day)
+			copy("Day %d    •    9 requests filled    •    4 projects built"%s.day)
 			button(sheet,"Keep running the railway",acknowledge,RED)
 		"restart":
 			heading("Start a new railway?")
@@ -202,7 +202,7 @@ func open(which: String):
 			button(sheet,"Back",open.bind("menu"))
 		"menu":
 			heading("Station ledger")
-			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. Use F to follow the train, L for dusk and M for sound.")
+			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. F follows the train, T shows Main Street, L toggles dusk and M toggles sound.")
 			button(sheet,"Resume",close,RED)
 			button(sheet,"How to play",open.bind("welcome"))
 			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))

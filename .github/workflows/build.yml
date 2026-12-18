@@ -54,7 +54,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
           PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh
-          grep BENCH build/*.log >> "$GITHUB_STEP_SUMMARY"
+          grep -E "BENCH|TOWN" build/*.log >> "$GITHUB_STEP_SUMMARY"
           python3 tests/budget.py
       - name: Film on Linux
         if: github.event_name == 'workflow_dispatch' && inputs.movie

@@ -22,3 +22,14 @@ if __name__ == "__main__":
     for tier, reference in BASELINES.items():
         for warning in inspect(Path(f"build/{tier}.log").read_text(), reference):
             print(f"::warning title=Review {tier} graphics cost::{warning}")
+
+    # The route pass excludes the platform crowd and later construction.
+    # Check stationary views separately at the campaign capture resolution.
+    town = Path("build/town.log").read_text()
+    for scene, baseline in {"station": (56, 136636), "night": (66, 148768)}.items():
+        match = re.search(rf"TOWN {scene} calls=(\d+) primitives=(\d+)", town)
+        if not match:
+            raise ValueError(f"No {scene} costs in the campaign run")
+        counters = f"peak_calls={match[1]} peak_primitives={match[2]}"
+        for warning in inspect(counters, baseline):
+            print(f"::warning title=Review {scene} graphics cost::{warning}")

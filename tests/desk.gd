@@ -12,6 +12,10 @@ func capture(title: String):
 		return
 	for i in 4:
 		await RenderingServer.frame_post_draw
+	if title in ["station","night"]:
+		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
 	var image := root.get_texture().get_image()
 	assert(image.save_png("build/"+title+".png")==OK)
 
@@ -40,6 +44,7 @@ func run():
 			if trip==0 and i==1:
 				await capture("freight")
 			press(game.service.TOWNS[town])
+		assert(not game.party.visible and not game.cargo.visible)
 		ui.actions[2].pressed.emit()
 		assert(not ui.actions[3].disabled)
 		ui.actions[3].pressed.emit()
@@ -50,17 +55,20 @@ func run():
 		press("Resume")
 		game._process(7)
 		game._process(7.1)
-		assert(not game.moving)
+		assert(not game.moving and game.party.visible and game.cargo.visible)
 		if game.service.ready_to_build():
 			ui.actions[4].pressed.emit()
 			if trip==8:
 				await capture("town")
 			press("Build")
 	assert(ui.page=="finale" and game.service.level==4)
+	assert(game.lamps.size()==6 and game.lamps[5].visible)
 	await capture("dedication")
 	press("Keep running")
 	assert(game.service.celebrated)
 	await capture("night")
+	game.street_view()
+	await capture("main-street")
 	ui.open("menu")
 	press("Sound")
 	assert(game.muted)

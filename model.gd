@@ -140,6 +140,7 @@ func landscape(path: Curve3D):
 	finish()
 
 func depot():
+	figure(Vector3(-1.55,0.34,6.06),"284051","23363c","de975e",1.08)
 	for i in 80:
 		part(Vector3(-4.94+i*0.125,0.17,4.65),Vector3(0.121,0.34,3.4),["b37747","a8683c","b87c51"][i%3])
 	house(-1,4.1,5.6,1.95,"f3ca82")
@@ -299,3 +300,96 @@ func fittings():
 		for y in [1.23,1.79]:
 			part(Vector3(1,y,side*0.55),Vector3(0.98,0.048,0.055),BRASS)
 		part(Vector3(1.03,0.94,side*0.55),Vector3(0.44,0.22,0.04),"ce9238")
+
+func storefront(level: int):
+	var x := -5.15 + (level-1)*4.08
+	var wall := ["985b36","588271","aa4f2c"][level-1] as String
+	var h := [1.85,2.17,3.47][level-1] as float
+	var nameplate := ["F R E I G H T","M E R C A N T I L E","C O P P E R    H O T E L"][level-1] as String
+	house(x,-2.18,3.46,h,wall)
+	# Boardwalk with false fronts, cornices and painted shop signs.
+	for j in 23:
+		part(Vector3(x-1.65+j*0.15,0.14,-0.59),Vector3(0.143,0.28,1.1),["a77746","ba8552","d09a60"][j%3])
+	var trim := "f0ce8b" if level!=1 else WOOD
+	figure(Vector3(x+1.16,0.29,-0.4),["4a5570","722d38","a87944"][level-1],WOOD,"b66e42",1.0,level==2)
+	var top := h+0.94
+	part(Vector3(x,top-0.47,-1.05),Vector3(3.57,1.21,0.19),wall)
+	part(Vector3(x,top,-1.04),Vector3(3.79,0.14,0.35),trim)
+	part(Vector3(x,top-0.45,-0.91),Vector3(3.21,0.62,0.1),GREEN)
+	for side in [-1,1]:
+		post(x+1.64*side,-0.14,2.04,trim)
+		post(x+1.72*side,-1.04,top,trim)
+		for z in [-0.17,-0.8]:
+			part(Vector3(x+side*1.64,1.78,z),Vector3(0.1,0.66,0.1),trim,Vector3(0.77,0,0))
+	var signboard := Label3D.new()
+	signboard.text = nameplate
+	signboard.pixel_size = 0.007 if level==1 else 0.004
+	signboard.position = Vector3(x,top-0.43,-0.84)
+	signboard.modulate = Color("ffe4ad")
+	signboard.font_size = 55
+	signboard.outline_size = 0
+	add_child(signboard)
+	match level:
+		1:
+			part(Vector3(x,2.04,-0.57),Vector3(3.79,0.12,1.44),WOOD,Vector3(0.14,0,0))
+			for i in 5:
+				var pos := Vector3(x-1.27+(i%3)*0.56,0.57+(i/3)*0.58,-0.53)
+				part(pos,Vector3.ONE*0.55,"d69a61")
+				for d in [-1,1]:
+					part(pos+Vector3(0,0,0.28),Vector3(0.058,0.69,0.038),WOOD,Vector3(0,0,d*0.77))
+		2:
+			for i in 17:
+				var paint := "bf4326" if i%2==0 else "ffe6a8"
+				part(Vector3(x-1.76+i*0.22,2.21,-0.52),Vector3(0.22,0.1,1.48),paint,Vector3(0.31,0,0))
+				part(Vector3(x-1.76+i*0.22,1.92,0.16),Vector3(0.22,0.23,0.07),paint)
+		3:
+			part(Vector3(x,2.07,-0.59),Vector3(3.63,0.17,1.15),WOOD)
+			part(Vector3(x,2.7,-0.06),Vector3(3.63,0.085,0.09),trim)
+			for j in 19:
+				part(Vector3(x-1.71+0.19*j,2.41,-0.06),Vector3(0.05,0.59,0.05),trim)
+			for j in 4:
+				var wx := x-1.23+j*0.82
+				part(Vector3(wx,2.82,-1.05),Vector3(0.63,0.98,0.15),GREEN)
+				for side in [-1,1]:
+					part(Vector3(wx+0.14*side,2.82,-0.96),Vector3(0.22,0.84,0.04),"f2bb72",Vector3.ZERO,4)
+
+func street_lamps():
+	for x in [-6.8,-3.1,1.03,4.9]:
+		post(x,0.47,1.94,IRON,0.078)
+		part(Vector3(x,0.24,0.47),Vector3(0.19,0.48,0.19),IRON)
+		part(Vector3(x,2.05,0.47),Vector3(0.23,0.36,0.23),"ffd290",Vector3.ZERO,4)
+		part(Vector3(x,2.26,0.47),Vector3(0.35,0.08,0.35),IRON)
+		part(Vector3(x,2.35,0.47),Vector3(0.14,0.12,0.14),BRASS)
+
+func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt := false):
+	# Scaled platform figures share the same batches as the station furniture.
+	for side in [-1,1]:
+		part(feet+Vector3(side*0.076,0.22,0)*size,Vector3(0.11,0.43,0.125)*size,"36313b",Vector3.ZERO,1)
+		part(feet+Vector3(side*0.08,0.037,0.034)*size,Vector3(0.115,0.076,0.18)*size,IRON)
+		part(feet+Vector3(side*0.167,0.523,0.02)*size,Vector3(0.093,0.33,0.1)*size,coat,Vector3(-0.24,0,side*0.16),1)
+		part(feet+Vector3(side*0.19,0.345,0.074)*size,Vector3.ONE*0.098*size,complexion,Vector3.ZERO,2)
+	if skirt:
+		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1)
+	part(feet+Vector3.UP*0.529*size,Vector3(0.287,0.38,0.23)*size,coat,Vector3.ZERO,1)
+	part(feet+Vector3.UP*0.678*size,Vector3(0.23,0.055,0.25)*size,"e3bc79",Vector3.ZERO,1)
+	part(feet+Vector3.UP*0.779*size,Vector3(0.195,0.24,0.221)*size,complexion,Vector3.ZERO,2)
+	part(feet+Vector3.UP*0.874*size,Vector3(0.385,0.033,0.385)*size,hat,Vector3.ZERO,1)
+	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1)
+
+func travelers():
+	figure(Vector3(0.46,0.34,5.77),"415464","b88d5b","905331",1.06)
+	figure(Vector3(1.15,0.34,5.92),"913e36","f0c673","ce8a5f",1.0,true)
+	figure(Vector3(2.05,0.34,5.9),"397369","724327","b5794b",0.84)
+	for x in [0.77,2.38]:
+		part(Vector3(x,0.49,5.95),Vector3(0.33,0.3,0.16),"884428")
+		part(Vector3(x,0.65,5.95),Vector3(0.12,0.07,0.045),IRON)
+	finish()
+
+func baggage():
+	for x in [-3.23,-2.59]:
+		var pos := Vector3(x,0.63,5.81)
+		part(pos,Vector3(0.57,0.58,0.54),"d9944e")
+		for side in [-1,1]:
+			part(pos+Vector3(0.2*side,0,0),Vector3(0.045,0.59,0.55),WOOD)
+			part(pos+Vector3(0,0,0.28),Vector3(0.039,0.7,0.039),WOOD,Vector3(0,0,0.73*side))
+	finish()

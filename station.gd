@@ -2,6 +2,9 @@ extends Node3D
 
 const Model = preload("res://model.gd")
 var scenery := Model.new()
+var street: Node3D
+var party := Model.new()
+var cargo := Model.new()
 const SAVE := "user://station.cfg"
 var persist := true
 var service = preload("res://service.gd").new()
@@ -37,6 +40,10 @@ var peak_faces := 0
 func _ready():
 	add_child(scenery)
 	scenery.landscape(path)
+	add_child(party)
+	party.travelers()
+	add_child(cargo)
+	cargo.baggage()
 	for i in CAR_OFFSETS.size():
 		var car := Model.new()
 		add_child(car)
@@ -79,8 +86,8 @@ func _ready():
 	persist = not ("--bench" in args or "--smoke" in args or "--portrait" in args or "--integration" in args)
 	if persist:
 		quality = service.restore(SAVE)
-		for level in range(1,service.level+1):
-			build_shop(level)
+		if service.level>0:
+			build_shop(service.level)
 	add_child(desk)
 	desk.build(self)
 	buttons = desk.actions
@@ -185,9 +192,25 @@ func act(i):
 	store_progress()
 
 func build_shop(level: int):
+	# Keep the completed street in one set of batches as the town grows.
+	if street:
+		remove_child(street)
+		street.queue_free()
 	var shop := Model.new()
+	street = shop
 	add_child(shop)
-	shop.house(-9+level*3.6,-1.8,3,1.8+level*0.25,["87442c","81917a","b85834","d4b36f"][level-1])
+	for i in range(1,mini(level,3)+1):
+		shop.storefront(i)
+	if level==4:
+		shop.street_lamps()
+		for x in [-6.8,-3.1,1.03,4.9]:
+			var lamp := OmniLight3D.new()
+			lamp.light_color = Color("ffba67")
+			lamp.omni_range = 3.25
+			lamp.position = Vector3(x,2.01,0.47)
+			lamps.append(lamp)
+			add_child(lamp)
+		lighting()
 	shop.finish()
 
 func configure():
@@ -202,6 +225,8 @@ func configure():
 	sun.directional_shadow_mode = [0,1,2][quality]
 
 func refresh():
+	party.visible = not moving and not (service.done&1)
+	cargo.visible = not moving and not (service.done&2)
 	desk.update()
 
 func lighting():
@@ -231,6 +256,8 @@ func _unhandled_input(event):
 			return
 	if desk.page!="":
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
+		street_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
 		follow = not follow
 		if follow:
@@ -257,6 +284,14 @@ func _unhandled_input(event):
 			distance = minf(65,distance*1.1)
 	if event is InputEventKey and event.pressed and event.keycode==KEY_HOME:
 		reset_view()
+
+func street_view():
+	follow = false
+	focus = Vector3(-1.1,1.39,-1.1)
+	distance = 15.4
+	pitch = 0.56
+	yaw = -0.14
+	update_view()
 
 func reset_view():
 	follow = false
