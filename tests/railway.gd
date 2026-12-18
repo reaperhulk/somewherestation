@@ -37,6 +37,9 @@ func check_trip():
 	assert(abs(game.focus.x)==16)
 	game.reset_view()
 	check_clearance(game)
+	key.keycode = KEY_B
+	game._unhandled_input(key)
+	assert(game.focus.distance_to(Vector3(-11.36,0.27,2.37))<0.01)
 	key.keycode = KEY_F
 	game._unhandled_input(key)
 	assert(game.follow)
@@ -69,6 +72,17 @@ func check_trip():
 	quit()
 
 func check_clearance(game):
+	# Project every oriented timber box onto Y. Even the high corner of
+	# an angled brace must stay below the underside of the ties.
+	assert(game.scenery.clearance_samples.size()>100)
+	var spans := [false,false]
+	for pose in game.scenery.clearance_samples:
+		var b: Basis = pose.basis
+		var top: float = pose.origin.y+0.5*(absf(b.x.y)+absf(b.y.y)+absf(b.z.y))
+		assert(top<=0.035)
+		if pose.origin.y < -1.3:
+			spans[int(pose.origin.z>0)] = true
+	assert(spans.all(func(built): return built))
 	var shells := []
 	assert(game.tunnel.clearance_samples.size()>100)
 	for pose in game.tunnel.clearance_samples:

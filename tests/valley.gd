@@ -16,6 +16,15 @@ func _init():
 		previous = over_water
 	assert(bridges==2)
 	var grove := preload("res://flora.gd").new()
+	# Read generated positions before upload. Headless MultiMesh reads
+	# can return identity transforms for every instance.
+	grove.scatter(terrain)
+	for i in range(grove.canopy_count,grove.poses.size()):
+		var position := grove.poses[i].origin
+		assert(terrain.rail(position.x,position.z)>0.90)
+		assert(position.y>terrain.WATER)
+	grove.free()
+	grove = preload("res://flora.gd").new()
 	grove.build(terrain)
 	var previous_count := 0
 	for quality in 3:
@@ -24,9 +33,6 @@ func _init():
 		assert(amount>previous_count and amount>grove.canopy_count)
 		previous_count = amount
 	assert(previous_count==grove.multimesh.instance_count)
-	for i in range(grove.canopy_count,previous_count):
-		var position := grove.multimesh.get_instance_transform(i).origin
-		assert(terrain.rail(position.x,position.z)>0.90)
 	grove.free()
 	terrain.free()
 	print("Valley tests passed")

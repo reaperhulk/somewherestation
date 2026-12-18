@@ -140,19 +140,40 @@ const BRASS = "e6a343"
 const GREEN = "244539"
 const ROOF = "873e30"
 
+func trestle_brace(a: Vector3, b: Vector3):
+	var span := b-a
+	var rot := Basis(Quaternion(Vector3.UP,span.normalized())).get_euler()
+	part((a+b)*0.5,Vector3(0.075,span.length(),0.075),"a8683c",rot)
+
+func trestle_bent(frame: Transform3D, previous: Transform3D, rot: Vector3):
+	part(frame*Vector3(0,-0.22,0),Vector3(1.36,0.14,0.18),"75442d",rot)
+	part(frame*Vector3(0,-1.17,0),Vector3(1.26,0.12,0.17),"543328",rot)
+	for side in [-1,1]:
+		var x: float = side*0.47
+		part(frame*Vector3(x,-0.99,0),Vector3(0.15,1.52,0.15),"693828",rot)
+		part(frame*Vector3(x,-1.46,0),Vector3(0.29,0.52,0.29),"786252",rot,0,3)
+		trestle_brace(frame*Vector3(x,-0.29,0.09*side),frame*Vector3(-x,-1.15,0.09*side))
+		if previous!=Transform3D.IDENTITY:
+			# Connect real pile positions so the outside braces follow the longer arc.
+			for end in [-1,1]:
+				var offset: float = side*(0.47+end*0.09)
+				trestle_brace(previous*Vector3(offset,-0.72+end*0.45,0),frame*Vector3(offset,-0.72-end*0.45,0))
+
 func landscape(path: Curve3D):
 	rng.seed = 1887
 	var valley := preload("res://valley.gd").new()
 	add_child(valley)
 	valley.build(noise_texture())
-	part(Vector3(0,-1.45,0),Vector3(32.6,0.35,22.6),"452620")
-	part(Vector3(0,-1.565,0),Vector3(32.8,0.10,22.8),"71381e")
-	part(Vector3(0,-1.33,0),Vector3(32.63,0.048,22.63),"ca864a")
-	part(Vector3(0,-1.26,0),Vector3(32.23,0.09,22.23),"a66532")
+	part(Vector3(0,-2.11,0),Vector3(32.6,0.35,22.6),"452620")
+	part(Vector3(0,-2.225,0),Vector3(32.8,0.10,22.8),"71381e")
+	part(Vector3(0,-1.99,0),Vector3(32.63,0.048,22.63),"ca864a")
+	part(Vector3(0,-1.92,0),Vector3(32.23,0.09,22.23),"a66532")
 	for i in 301:
 		var angle := TAU*i/300.0
 		path.add_point(Vector3(-12*sin(angle),0,7.8*cos(angle)))
 	var step := path.get_baked_length()/240
+	var bridge_start: int = groups[0].size()
+	var last_bent := Transform3D.IDENTITY
 	for i in 240:
 		var frame := path.sample_baked_with_rotation(i*step)
 		var yaw := frame.basis.get_euler().y
@@ -160,14 +181,18 @@ func landscape(path: Curve3D):
 		if valley.river(frame.origin.x,frame.origin.z) < 1.95:
 			for side in [-1,1]:
 				part(frame*Vector3(0.48*side,-0.07,0),Vector3(0.15,0.19,step*1.15),WOOD,rot)
-				if i%4==0:
-					part(frame*Vector3(0.48*side,-0.53,0),Vector3(0.14,1,0.14),WOOD,rot)
-					part(frame*Vector3(0,-0.47,0),Vector3(0.1,1.13,0.1),WOOD,Vector3(0,yaw,side*0.92))
+			if i%4==0:
+				trestle_bent(frame,last_bent,rot)
+				last_bent = frame
 		else:
+			last_bent = Transform3D.IDENTITY
 			part(frame.origin,Vector3(1.42,0.09,step*1.13),"897566",rot,5,5)
 		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5)
 		for side in [-1,1]:
 			part(frame*Vector3(side*0.38,0.14,0),Vector3(0.06,0.08,step*1.15),"554c43",rot,5)
+	if "--integration" in OS.get_cmdline_user_args():
+		for i in range(bridge_start,groups[0].size()):
+			clearance_samples.append(groups[0][i][0])
 	ridge_start = groups[0].size()
 	for mesa in [Vector4(-13.6,0,-8.1,3.3),Vector4(-4.3,0,-9.86,4.4),Vector4(3.7,0,-9.85,3.3),Vector4(11.7,0,-8,5.5),Vector4(14.5,0,-5.9,2.9)]:
 		for i in 11:

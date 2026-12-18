@@ -23,7 +23,7 @@ func canopy(center: Vector3, width: float):
 		var r := width*rng.randf_range(0.55,1.12)
 		plant(pos-Vector3.UP*r*0.46,r,r,0)
 
-func build(terrain):
+func scatter(terrain):
 	rng.seed = 31887
 	canopy(Vector3(-5.76,3.1,3.1),1.31)
 	canopy(Vector3(-7.04,2.47,3.4),1.0)
@@ -50,6 +50,9 @@ func build(terrain):
 		if absf(x)<4.53 and z>-6.12 and z<-3.69:
 			continue
 		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)
+
+func build(terrain):
+	scatter(terrain)
 	var sheet := SurfaceTool.new()
 	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for yaw in [0.0,PI/2]:

@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding","north-row"]:
+	if title in ["station","night","fair","boarding","north-row","trestle"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -52,6 +52,9 @@ func run():
 	ui.views.pressed.emit()
 	press("Ride with")
 	assert(game.follow)
+	ui.views.pressed.emit()
+	press("Creek trestle")
+	assert(not game.follow and game.focus.x < -11)
 	ui.views.pressed.emit()
 	press("Whole railway")
 	assert(not game.follow and ui.page=="")
@@ -116,12 +119,15 @@ func run():
 		press("Resume")
 		if render and trip==0:
 			ui.controls.hide()
+			game.bridge_view()
+			game._process(3.5)
+			await capture("trestle")
 			game.focus = Vector3(-0.6,1.15,4.9)
 			game.distance = 11.5
 			game.yaw = -0.58
 			game.pitch = 0.29
 			game.sunset = true
-			game._process(7)
+			game._process(3.5)
 			await capture("lamplight")
 			game.reset_view()
 			ui.controls.show()

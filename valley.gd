@@ -4,7 +4,8 @@ extends Node3D
 # same world coordinates, including the clearance around the oval.
 const WIDTH := 128
 const DEPTH := 88
-const WATER := -0.65
+const WATER := -1.31
+const BED := -1.68
 var noise := FastNoiseLite.new()
 
 func _init():
@@ -22,7 +23,7 @@ func elevation(x: float,z: float) -> float:
 	var n := noise.get_noise_2d(x,z)
 	var rough := smoothstep(0.72,2.4,rail(x,z))*smoothstep(0.0,2.0,maxf(absf(x)-6.9,absf(z)-6.3))
 	var bank := river(x,z)+0.26*n
-	var cut := 1.02*(1-smoothstep(0.46,1.68,bank))
+	var cut := -BED*(1-smoothstep(0.68,1.82,bank))
 	var ridge := maxf(0,maxf(-z-6.4,absf(x)-12.2)-maxf(z+3,0)*0.58)
 	var hill := clampf(ridge*0.66+n*0.45,0,1.2)
 	return rough*(0.28+0.5*n+hill*1.22)*smoothstep(1,2.5,bank)-cut-0.012
@@ -31,7 +32,7 @@ func vertex_at(col: int,row: int) -> Vector3:
 	var x := clampf(col*0.25-16,-16,16)
 	var z := clampf(row*0.25-11,-11,11)
 	var edge := col<0 or row<0 or col>WIDTH or row>DEPTH
-	return Vector3(x,-1.23 if edge else elevation(x,z),z)
+	return Vector3(x,-1.89 if edge else elevation(x,z),z)
 
 func build(texture: Texture2D):
 	var surface := SurfaceTool.new()
@@ -46,7 +47,7 @@ func build(texture: Texture2D):
 			tint = tint.lerp(Color("ffdaa1"),(1-smoothstep(0.5,1.15,trail))*(1-smoothstep(4,7,v.z)))
 			tint = tint.lerp(Color("685441"),1-smoothstep(0.58,1.05,rail(v.x,v.z)))
 			tint = tint.lerp(Color("796f46"),1-smoothstep(0.8,2.4,bank))
-			if v.y < -1.1:
+			if v.y < BED-0.1:
 				tint = Color("9c4e2e")
 			surface.set_color(tint.srgb_to_linear() * lerpf(0.52,1.0,shade))
 			surface.add_vertex(v)
@@ -67,7 +68,8 @@ func build(texture: Texture2D):
 	add_child(land)
 	var water := MeshInstance3D.new()
 	var stream := BoxMesh.new()
-	stream.size = Vector3(6.6,0.56,22.01)
+	# Recess the end caps behind the cutaway walls.
+	stream.size = Vector3(6.6,0.56,21.998)
 	water.position = Vector3(-9.8,WATER-0.28,0)
 	water.mesh = stream
 	var ripple := ShaderMaterial.new()

@@ -99,7 +99,7 @@ func _ready():
 	base.mesh = floor_plane
 	base.material_override = tabletop
 	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	base.position.y = -1.65
+	base.position.y = -2.31
 	add_child(base)
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-32,-55,0)
@@ -340,6 +340,8 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D:
 		depot_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
+		bridge_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
 		street_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
@@ -399,6 +401,14 @@ func depot_view():
 	distance = 10.8
 	pitch = 0.20
 	yaw = -0.57
+	update_view()
+
+func bridge_view():
+	reset_view()
+	focus = Vector3(-11.36,0.27,2.37)
+	distance = 10.5
+	pitch = 0.54
+	yaw = -0.46
 	update_view()
 
 func row_view():

@@ -226,7 +226,7 @@ func close():
 func open(which: String):
 	set_desk_focus(false)
 	page = which
-	sheet.add_theme_constant_override("separation",8 if page=="town" else 11)
+	sheet.add_theme_constant_override("separation",8 if page in ["town","views"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -259,6 +259,7 @@ func open(which: String):
 			button(sheet,"Depot    /    D",view.bind(game.depot_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			button(sheet,"Ride with the engine    /    F",view.bind(game.engine_view))
+			button(sheet,"Creek trestle    /    B",view.bind(game.bridge_view))
 			button(sheet,"Main Street    /    T",view.bind(game.street_view))
 			if s.fair.opened:
 				button(sheet,"North Row",view.bind(game.row_view))
