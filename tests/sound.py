@@ -52,3 +52,58 @@ render('whistle',2,whistle)
 render('bell',2,bell)
 render('exhaust',0.29,exhaust)
 render('clack',0.12,clack)
+
+
+def water(t, noise):
+    # A quick valve strike, then a stream with a rising tank resonance.
+    flow = min(1, t*9) * min(1, (1.65-t)*4)
+    surge = 0.76 + 0.18*sin(39*t) + 0.06*sin(114*t)
+    ring = sin(tau*(154*t+51*t*t)+0.34*sin(65*t))
+    return flow*surge*(0.77*noise+0.065*ring) + 0.8*clack(t, noise)
+
+
+def waltz():
+    """Score a short original 3/4 dedication for two cornets and low brass."""
+    beat = 60/112
+    mix = [0.0] * int(14*RATE)
+    def horn(start, key, length, gain, color):
+        first = round(RATE*(start*beat+rng.uniform(0,0.015)))
+        duration = length*beat
+        hz = 440*2**((key-69+rng.uniform(-0.045,0.045))/12)
+        for i in range(round((duration+0.13)*RATE)):
+            t = i/RATE
+            # Attack bends up to pitch. A small vibrato enters on held notes.
+            phase = tau*hz*(t+0.00085*exp(-42*t)+0.000098*min(1,4*t)*sin(31*t))
+            attack = 1-exp(-52*t)
+            envelope = gain*attack*exp(-19*max(0,t-duration))*(0.85+0.15*exp(-6*t))
+            partials = (sin(phase)+0.66*sin(2*phase)+0.34*sin(3*phase)
+                        +color*attack*(0.28*sin(4*phase)+0.12*sin(5*phase)))
+            mix[first+i] += envelope*partials
+
+    # Each bar pairs a bass root and two offbeats with the cornet line.
+    bars = [
+        (39,55,58,[(67,1),(70,1),(75,1)]),
+        (39,55,58,[(74,0.5),(72,0.5),(70,1.8)]),
+        (44,56,60,[(72,1),(75,1),(77,1)]),
+        (46,53,62,[(74,2),(70,1)]),
+        (39,55,58,[(67,1),(70,0.5),(72,0.5),(75,1)]),
+        (44,56,60,[(80,1.4),(79,0.5),(77,1)]),
+        (46,53,62,[(75,1),(74,1),(70,1)]),
+        (39,55,58,[(75,2.75)])]
+    for bar,(root,third,fifth,notes) in enumerate(bars):
+        start = bar*3
+        horn(start,root,0.85 if bar<7 else 2.7,0.136,0.14)
+        for offset in ([1,2] if bar<7 else [0]):
+            for key in (third,fifth):
+                horn(start+offset,key,0.49 if bar<7 else 2.68,0.071,0.47)
+        for key,length in notes:
+            horn(start,key,length*0.9,0.175,1)
+            start += length
+    def sample(t, noise):
+        i = round(t*RATE)
+        return mix[i] + (0.18*mix[i-2183] if i>=2183 else 0.0)
+    render('fair', 13.7, sample)
+
+
+render('water',1.65,water)
+waltz()

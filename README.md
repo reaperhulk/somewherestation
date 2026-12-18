@@ -57,7 +57,7 @@ When following the engine, the tunnel lifts away like the removable mountain on 
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
-The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Run `python3 tests/sound.py` at the repository root to regenerate the four original synthesized sounds. No sample packs are needed.
+The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. Run `python3 tests/sound.py` at the repository root to regenerate all six sounds. No sample packs are needed.
 
 ### Measured scene cost
 

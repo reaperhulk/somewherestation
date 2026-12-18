@@ -15,6 +15,7 @@ var path := Curve3D.new()
 var cars := []
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
+var band := AudioStreamPlayer.new()
 var muted := false
 var travelled := 0.0
 var street_mode := false:
@@ -72,6 +73,9 @@ func _ready():
 	cars[0].add_child(mechanism)
 	sounds.volume_db = -12
 	add_child(sounds)
+	band.volume_db = -14
+	band.stream = preload("res://audio/fair.wav")
+	add_child(band)
 	add_child(camera)
 	camera.fov = 37
 	camera.attributes = CameraAttributesPractical.new()
@@ -166,6 +170,7 @@ func toggle_sound():
 	muted = not muted
 	if muted:
 		sounds.stop()
+		band.stop()
 		mechanism.exhaust.stop()
 	else:
 		play_effect(preload("res://audio/clack.wav"))
@@ -202,7 +207,7 @@ func play_effect(sample: AudioStream):
 func act(i):
 	if i < 3 and not moving:
 		if service.serve(i):
-			play_effect(preload("res://audio/clack.wav"))
+			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()

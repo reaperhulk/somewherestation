@@ -393,6 +393,7 @@ func festival():
 	game.evening = 1
 	game.lighting()
 	game.street_view()
-	game.play_effect(preload("res://audio/whistle.wav"))
+	if not game.muted:
+		game.band.play()
 	open("festival")
 	game.store_progress()

@@ -146,6 +146,13 @@ func run():
 	ui.choose(4)
 	press("Open the fair")
 	assert(game.service.fair.opened)
+	await create_timer(0.12).timeout
+	assert(game.band.playing and game.band.stream.get_length()>13)
+	game.toggle_sound()
+	assert(not game.band.playing)
+	# Give the dummy audio mixer time to release the stopped WAV playback.
+	await create_timer(1.0).timeout
+	game.toggle_sound()
 	await capture("festival")
 	press("Back to the railway")
 	ui.controls.hide()
