@@ -31,6 +31,8 @@ if __name__ == "__main__":
         "pilot": (45, 94362),
         "ticket-office": (58, 118788),
         "oil-lamp": (35, 102528),
+        "water-crane": (47, 105936),
+        "water-tower": (43, 100434),
         "ticket-window": (32, 93790),
         "night": (73, 110928),
         "fair": (27, 96032),

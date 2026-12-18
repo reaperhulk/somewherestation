@@ -22,6 +22,7 @@ var flora
 var mesas: MeshInstance3D
 var depot_offsets := []
 var platform
+var crane
 var pots: MeshInstance3D
 var cut_open := false
 var depot_batches := {}
@@ -92,8 +93,29 @@ static func round_mesh(source: SphereMesh) -> ArrayMesh:
 # Props and stones share immutable materials. Their color lives on each
 # instance, so rebuilding Main Street can reuse both meshes.
 static var round_parts := {}
+static var drums := {}
+
+# The side strip stays intact. On each flat end fan from a rim vertex
+# instead of the center. Cap UVs and normals are affine across the face.
+static func capped_mesh(source: CylinderMesh) -> ArrayMesh:
+	var n := source.radial_segments
+	var arrays := source.get_mesh_arrays()
+	var sides: PackedInt32Array = arrays[Mesh.ARRAY_INDEX].slice(0,n*6)
+	for cap in 2:
+		var rim := 2*(n+1)+cap*(n+2)+1
+		for i in range(1,n-1):
+			sides.append(rim)
+			sides.append(rim+i+1-cap)
+			sides.append(rim+i+cap)
+	arrays[Mesh.ARRAY_INDEX] = sides
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	result.surface_set_material(0,source.material)
+	return result
 
 func part_mesh(shape: int) -> Mesh:
+	if shape==1 and drums.has(large_wheels):
+		return drums[large_wheels]
 	if round_parts.has(shape):
 		return round_parts[shape]
 	var mesh: Mesh
@@ -129,6 +151,9 @@ func part_mesh(shape: int) -> Mesh:
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
 		mesh.material = mat
+	if mesh is CylinderMesh:
+		mesh = capped_mesh(mesh)
+		drums[large_wheels] = mesh
 	if mesh is SphereMesh:
 		mesh = round_mesh(mesh)
 		round_parts[shape] = mesh
@@ -287,6 +312,9 @@ func landscape(path: Curve3D):
 	for group in groups:
 		depot_offsets.append(group.size())
 	depot()
+	# Water and spray must end the cylinder and sphere batches.
+	crane = preload("res://water_crane.gd").new()
+	crane.build(self)
 	mail_desk()
 	# One glass pane and nine trim pieces per completed night chart.
 	for i in 3:
@@ -321,6 +349,9 @@ func cutaway(enabled: bool):
 		if batch in lamp_batches:
 			full = batch.instance_count-(3-lamps)*lamp_batches[batch]
 		batch.visible_instance_count = depot_batches[batch] if enabled else full
+	crane.cut_open = enabled
+	if not enabled:
+		crane.show_flow(platform.parts)
 	flora.multimesh.mesh.surface_get_material(0).set_shader_parameter("cutaway",enabled)
 
 # The cabinet and each stack of letters occupy successive ranges at the
@@ -406,6 +437,11 @@ func depot():
 			post(x,z,2.35,WOOD,0.18)
 			for sign_x in [-1,1]:
 				part(Vector3(3.3,1.3,z),Vector3(0.1,2.1,0.1),WOOD,Vector3(0,0,sign_x*0.55))
+	# The tank rests on paired timber stringers and a plank deck.
+	for x in [2.75,3.85]:
+		part(Vector3(x,2.105,4.35),Vector3(0.19,0.195,1.98),"74402a")
+	for j in 9:
+		part(Vector3(3.3,2.21,3.43+0.23*j),Vector3(2.08,0.118,0.225),"975d36",Vector3.ZERO,5)
 	# One continuous stave barrel beneath four iron hoops.
 	part(Vector3(3.3,3.085,4.35),Vector3(1.92,1.69,1.92),"b0703c",Vector3.ZERO,1)
 	for i in 4:
@@ -414,10 +450,15 @@ func depot():
 	part(Vector3(3.3,4.27,4.35),Vector3(2.22,0.54,2.22),ROOF,Vector3.ZERO,1,9)
 	part(Vector3(3.3,4.02,4.35),Vector3(2.23,0.054,2.23),IRON,Vector3.ZERO,1)
 	part(Vector3(3.3,4.59,4.35),Vector3(0.14,0.16,0.14),IRON,Vector3.ZERO,1)
+	for j in 12:
+		var angle := TAU*j/12.0
+		var radius := Vector3(sin(angle),0,cos(angle))
+		var center := Vector3(3.3,4.28,4.35)+radius*0.616
+		part(center,Vector3(0.026,0.03,1.113),"653625",Vector3(0.493,angle,0),5)
 	for side in [-1,1]:
 		part(Vector3(2.35,2.25,4.83+side*0.145),Vector3(0.043,3.73,0.041),WOOD)
 	for j in 17:
-		part(Vector3(2.35,0.47+j*0.21,4.83),Vector3(0.05,0.033,0.37),"b07b41")
+		part(Vector3(2.35,0.47+j*0.21,4.83),Vector3(0.05,0.033,0.37),"b07b41",Vector3.ZERO,5)
 	part(Vector3(4.31,1.65,4.35),Vector3(0.125,3.34,0.125),IRON,Vector3.ZERO,1)
 	part(Vector3(4.2,3.23,4.35),Vector3(0.16,0.43,0.16),IRON,Vector3(0,0,PI/2),1)
 	for center in [Vector3(-5.76,3.1,3.1),Vector3(-7.04,2.47,3.4)]:
@@ -583,8 +624,13 @@ func tender():
 		for x in [-0.74,-0.32,0.32,0.74]:
 			part(Vector3(x,0.38,z*0.84),Vector3(0.39,0.115,0.39),IRON,Vector3(PI/2,0,0),1,7)
 	rng.seed = 902
-	for i in 54:
-		var x := rng.randf_range(-0.85,0.85)
+	# Leave the rear deck clear for the filler neck.
+	var neck := preload("res://water_crane.gd").HATCH
+	for ring in [[-0.054,0.127,0.41,IRON],[0.003,0.035,0.43,BRASS],[0.022,0.007,0.34,"12191c"]]:
+		part(neck+Vector3.UP*ring[0],Vector3(ring[2],ring[1],ring[2]),ring[3],Vector3.ZERO,1)
+	part(Vector3(0.31,1.49,0),Vector3(0.05,0.19,0.965),"343536")
+	for i in 34:
+		var x := rng.randf_range(-0.85,0.188)
 		var z := rng.randf_range(-0.38,0.38)
 		part(Vector3(x,1.51-absf(z)*0.23,z),Vector3.ONE*rng.randf_range(0.12,0.29),["333335","17161a","484347"][i%3],Vector3(0.4,i,0.7))
 	finish()

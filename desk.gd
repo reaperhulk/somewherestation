@@ -162,7 +162,7 @@ func update():
 	elif s.done==7:
 		hint = "Ready to depart.   "+("Through service    •    +1 stamp for "+s.TOWNS[s.manifest[0]] if s.manifest[0]==s.manifest[1] else "Mixed service    •    Cash only")
 	elif (s.done&3)==3:
-		hint = "Fill the tender with water before leaving."
+		hint = "Fill the tender    •    W for a close-up of the water crane."
 	elif s.done&3:
 		hint = "Match the other booking for a stamp, or mix destinations for cash."
 	elif s.ready_to_build():
@@ -478,12 +478,13 @@ func open(which: String):
 		"letters":
 			letters()
 		"views":
-			sheet.add_theme_constant_override("separation",5)
+			sheet.add_theme_constant_override("separation",2)
 			heading("Around the railway")
 			copy("Drag to orbit, right-drag to pan, scroll or pinch to zoom.")
 			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
 			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
 			button(sheet,"Depot    /    D    •    Cycle through clock and ticket office",view.bind(game.depot_view))
+			button(sheet,"Water crane    /    W    •    Press again for the tower",view.bind(game.water_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			if game.follow:
 				button(sheet,"No. 7 close-up    /    N",view.bind(game.number_seven))

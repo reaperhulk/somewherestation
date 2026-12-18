@@ -188,6 +188,7 @@ Each new observation pays $22, with $80 for the last star on each chart. The chi
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
 | D | Cycle between the depot, stationmaster and ticket office. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
+| W | Frame the water crane above the tender. Press again for the tower. |
 | B | Press once for the trestle and again for the view from the creek. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
@@ -219,7 +220,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The twelve crops share a single 400 × 720 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
-- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The four train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the six films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
+- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the water crane filling the tender, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the seven films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice
@@ -244,7 +245,9 @@ The wheels, sound and steam share one distance counter. Each quarter turn sends 
 
 One shadowless MultiMesh draws the stack exhaust and both cylinder jets. Eco uses up to 24 quads with fewer idle wisps. Balanced and Ultra use up to 32. The CPU writes each release position once and the shader handles drift, expansion and fading. The Linux gallery includes the first departure and the bend at the trestle.
 
-Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the six station sounds and both telegraph key strokes. No sample packs are needed.
+Press **W** or choose **Views → Water crane** before pressing **3**. The counterweighted spout lowers over the tender hatch. You’ll hear the valve open, water rushing into the tank and the catch closing as the spout rises. Dispatch at any point to lift the spout immediately. The fill saves when you press **3**. After Silver Bend hires its water crew, watch the same movement automatically on arrival. Press **W** again to inspect the tower.
+
+Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the six station sounds and both telegraph key strokes. No sample packs are needed.
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of the mix through Godot with a moving listener, checks that the trestle is louder than the far bank and verifies that the final mute reaches silence.
 
@@ -270,6 +273,9 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Shared rock and prop meshes | 59 / 90,042 | 59 / 93,700 | 73 / 124,706 |
 | Depot siding and ticket office | 59 / 90,330 | 59 / 93,988 | 73 / 124,802 |
 | Creek banks and terrain strips | 59 / 88,526 | 59 / 92,394 | 73 / 123,332 |
+| Water crane and cylinder caps | 59 / 89,142 | 59 / 93,010 | 73 / 123,848 |
+
+The crane reuses the depot batches. The stream and droplets occupy the last entries in two batches so the renderer can skip them between fills. Each 12-sided drum now takes 44 triangles and each 16-sided drum takes 60. Triangulating the caps from the rim saves four triangles per cylinder. Geometry tests compare the side strip, cap winding and area with the original mesh.
 
 The terrain uses 20,468 triangles, down from 23,400. Flat sand, footpaths and ballast share long strips wherever a sample and its eight neighbors agree. The grid keeps full resolution along slopes, shorelines and color changes. Tests check area, winding, seams and the clearance of both stream edges. The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and rail batches.
 
@@ -297,6 +303,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Glass insulators | 56 | 105,216 |
 | Copper wire | 54 | 104,574 |
 | Traveling library parcel | 58 | 103,228 |
+| Water crane pouring | 47 | 105,936 |
+| Water tower | 43 | 100,434 |
 | Loading water pipes | 71 | 89,868 |
 | Creek crossing | 37 | 97,500 |
 | Water’s edge | 32 | 90,672 |

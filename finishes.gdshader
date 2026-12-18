@@ -18,6 +18,7 @@ void vertex(){
 	vec3 n = abs(NORMAL);
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	material = INSTANCE_CUSTOM.x;
+	if (material==22.0) { material = -1.0; }
 	// Profile the skirt and jacket in the existing cylinder batch.
 	if (material==20.0 || material==21.0) {
 		float taper = material==20.0 ? -0.55 : 0.13;
@@ -114,6 +115,13 @@ void fragment(){
 		METALLIC = 0.37;
 	} else if (material>5.5) {
 		EMISSION = vec3(3.4,1.83,0.46);
+	}
+	if (material<0.) {
+		float ribbon = sin(30.*object_p.x+18.*object_p.z+sin(object_p.y*13.+TIME*27.));
+		float bubble = smoothstep(0.62,0.93,ribbon+sin(object_p.y*34.+TIME*38.)*0.35);
+		ALBEDO = mix(vec3(0.09,0.34,0.48),vec3(0.76,0.92,0.97),bubble);
+		EMISSION = vec3(0.09,0.25,0.32)*(1.+bubble);
+		ROUGHNESS = 0.14;
 	}
 	if (metal) {
 		vec3 r = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);

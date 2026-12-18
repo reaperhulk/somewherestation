@@ -55,11 +55,18 @@ render('clack',0.12,clack)
 
 
 def water(t, noise):
-    # A quick valve strike, then a stream with a rising tank resonance.
-    flow = min(1, t*9) * min(1, (1.65-t)*4)
+    # The swing takes 450 ms. Open the valve over the filler neck,
+    # close it before raising the arm, then catch the counterweight.
+    hoist = 0.038*noise*(sin(tau*t/0.9)**2 if t<0.45 or t>1.89 else 0)
+    strike = sum(clack(t-at, noise)*gain for at,gain in
+                 [(0,.56),(.45,.88),(1.82,.54),(2.29,.64)] if t>=at)
+    if t<.45 or t>1.88:
+        return hoist+strike
+    t -= .45
+    flow = min(1, t*9) * min(1, (1.43-t)*6)
     surge = 0.76 + 0.18*sin(39*t) + 0.06*sin(114*t)
     ring = sin(tau*(154*t+51*t*t)+0.34*sin(65*t))
-    return flow*surge*(0.77*noise+0.065*ring) + 0.8*clack(t, noise)
+    return flow*surge*(0.77*noise+0.065*ring) + strike
 
 
 def waltz():
@@ -105,7 +112,9 @@ def waltz():
     render('fair', 13.7, sample)
 
 
-render('water',1.65,water)
+# Preserve the original noise sequence for the score and telegraph.
+for _ in range(round(1.65*RATE)):
+    rng.random()
 waltz()
 
 
@@ -122,3 +131,5 @@ def sounder(length):
 
 render("dot",0.21,sounder(.083))
 render("dash",0.38,sounder(.249))
+
+render("water",2.36,water)

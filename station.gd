@@ -162,6 +162,7 @@ func _ready():
 	configure()
 	refresh()
 	update_view()
+	scenery.crane.align(scenery.platform.parts,cars[1].transform)
 	mechanism.smoke.prime(cars[0].transform)
 	if persist:
 		ambience.mix_at(evening,not muted)
@@ -265,8 +266,11 @@ func act(i):
 	var building: bool = pledge>=0 and service.district.stage[pledge]<3
 	if i < 3 and not moving:
 		if service.serve(i):
+			if i==2:
+				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
+		scenery.crane.clear_track(scenery.platform.parts)
 		if street_mode or platform_mode:
 			reset_view()
 		planting = service.garden.changed
@@ -452,6 +456,8 @@ func _unhandled_input(event):
 		postcard_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D:
 		depot_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
+		water_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
 		cycle_bridge()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
@@ -474,7 +480,7 @@ func _unhandled_input(event):
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
-	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS] else 6.0
+	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
 	if focus==LANTERN_FOCUS:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
@@ -579,6 +585,18 @@ func depot_view():
 		distance = 10.8
 		pitch = 0.20
 		yaw = -0.57
+	update_view()
+
+const SPOUT := Vector3(0.64,1.98,7.03)
+const TANK := Vector3(3.3,2.43,4.35)
+
+func water_view():
+	var tower := focus==SPOUT
+	reset_view()
+	focus = TANK if tower else SPOUT
+	distance = 8.65 if tower else 4.95
+	yaw = 0.88 if tower else -0.16
+	pitch = 0.34 if tower else 0.42
 	update_view()
 
 const TRESTLE := Vector3(-11.36,0.27,2.37)
@@ -822,6 +840,7 @@ func _process(delta):
 		return
 	if desk.page!="":
 		return
+	scenery.crane.advance(scenery.platform.parts,delta)
 	for sequence in loading:
 		sequence.advance(delta)
 	scenery.fan.rotate_z(delta*0.56)
@@ -842,6 +861,8 @@ func _process(delta):
 			moving = false
 			if service.mail_open:
 				scenery.show_mail(service.replies_count())
+			if service.fair.built[2]:
+				scenery.crane.start()
 			scenery.show_lamps(service.stars.count())
 			if planting:
 				grow_garden()

@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
+	if title in ["water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -294,10 +294,28 @@ func run():
 				await capture("nurses")
 				game.platform_view()
 			await capture({2:"band-boarding",5:"pipes",7:"saplings",8:"medical-supplies"}[trip])
+		if trip==0:
+			ui.views.pressed.emit()
+			press("Water crane")
+			assert(game.focus==game.SPOUT)
 		ui.actions[2].pressed.emit()
+		if trip==0:
+			game._process(0.91)
+			var crane = game.scenery.crane
+			assert(crane.flow==1 and not ui.actions[3].disabled)
+			if render:
+				var jet: Transform3D = game.scenery.platform.parts[1].get_instance_transform(crane.jet)
+				assert((jet.origin-jet.basis.y*0.5).is_equal_approx(crane.landing))
+			ui.controls.hide()
+			game.update_view()
+			await capture("water-crane")
+			game.water_view()
+			await capture("water-tower")
+			ui.controls.show()
+			game.reset_view()
 		assert(not ui.actions[3].disabled)
 		ui.actions[3].pressed.emit()
-		assert(game.moving)
+		assert(game.moving and game.scenery.crane.elapsed<0)
 		assert(not game.party.visible and not game.cargo.visible and not game.platform_mode)
 		for car in [game.cars[2],game.cars[3]]:
 			assert(car.slide_amount==0)
@@ -410,6 +428,10 @@ func run():
 		ui.choose(3)
 		assert(game.moving)
 		game._process(14.1)
+		if trip>=6:
+			assert(game.service.done==4 and ui.actions[2].disabled)
+			game._process(0.86)
+			assert(game.scenery.crane.flow==1)
 		if trip%2==1 and trip<6:
 			ui.choose(4)
 			if trip==3:

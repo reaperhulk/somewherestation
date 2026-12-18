@@ -12,6 +12,13 @@ func check_trip():
 	var key := InputEventKey.new()
 	key.pressed = true
 	assert(game.tabletop.get_shader_parameter("scenery")==0.0)
+	key.keycode = KEY_W
+	game._unhandled_input(key)
+	assert(game.focus==game.SPOUT)
+	game._unhandled_input(key)
+	assert(game.focus==game.TANK)
+	game.reset_view()
+	game.update_view()
 	key.keycode = KEY_S
 	key.meta_pressed = true
 	game._unhandled_input(key)
@@ -32,11 +39,7 @@ func check_trip():
 	assert(game.distance==10.8)
 	var depot = game.scenery.depot_batches
 	assert(not depot.is_empty())
-	for batch in depot:
-		if batch in game.scenery.lamp_batches:
-			assert(batch.visible_instance_count==batch.instance_count-3*game.scenery.lamp_batches[batch])
-		else:
-			assert(batch.visible_instance_count==(game.scenery.mail_sizes[0] if batch==game.scenery.mail_batch else -1))
+	check_depot(game.scenery)
 	key.keycode = KEY_P
 	game._unhandled_input(key)
 	assert(game.platform_mode and not game.street_mode and game.party.visible)
@@ -55,11 +58,7 @@ func check_trip():
 		assert(batch.visible_instance_count==depot[batch] and depot[batch]<batch.instance_count)
 	game._unhandled_input(key)
 	assert(not game.platform_mode)
-	for batch in depot:
-		if batch in game.scenery.lamp_batches:
-			assert(batch.visible_instance_count==batch.instance_count-3*game.scenery.lamp_batches[batch])
-		else:
-			assert(batch.visible_instance_count==(game.scenery.mail_sizes[0] if batch==game.scenery.mail_batch else -1))
+	check_depot(game.scenery)
 	key.keycode = KEY_H
 	game._unhandled_input(key)
 	assert(not game.desk.controls.visible)
@@ -208,6 +207,23 @@ func check_trip():
 	assert(game.platform_light.visible and not game.platform_light.shadow_enabled)
 	game.reset_view()
 	assert(not game.platform_light.visible)
+	var crane = game.scenery.crane
+	assert(crane.angle==crane.RAISED and crane.elapsed<0)
+	game.act(2)
+	game._process(0.25)
+	assert(crane.flow==0 and crane.angle<crane.RAISED)
+	game._process(0.48)
+	assert(crane.flow==1 and is_equal_approx(crane.angle,crane.LOWERED))
+	var target: Vector3 = game.cars[1].transform*crane.HATCH
+	assert(Vector2(target.x,target.z).distance_to(Vector2(crane.mouth.x,crane.mouth.z))<0.0001)
+	game.platform_view()
+	game._process(1.2)
+	assert(crane.flow==0 and crane.angle>crane.LOWERED)
+	assert(platform.parts[1].visible_instance_count==depot[platform.parts[1]])
+	game.reset_view()
+	game._process(0.7)
+	assert(crane.elapsed<0 and crane.angle==crane.RAISED)
+	check_depot(game.scenery)
 	# Traverse the first three illustrated projects with actual keyboard events.
 	game.service.celebrated = true
 	game.service.fair.opened = true
@@ -280,3 +296,16 @@ func check_clearance(game):
 			for side in [-1,1]:
 				var start := origin+Vector3.UP
 				assert(not shell.intersect_segment(start,start+normal*side*2).is_empty())
+
+func check_depot(scenery):
+	for batch in scenery.depot_batches:
+		var expected := -1
+		if batch in scenery.lamp_batches:
+			expected = batch.instance_count-3*scenery.lamp_batches[batch]
+		elif batch==scenery.mail_batch:
+			expected = scenery.mail_sizes[0]
+		elif batch==scenery.platform.parts[1]:
+			expected = batch.instance_count-1
+		elif batch==scenery.platform.parts[2]:
+			expected = batch.instance_count-7
+		assert(batch.visible_instance_count==expected)

@@ -14,9 +14,11 @@ film_train() {
   shift
   local script=tests/passage.gd
   if [ "$clip" = boarding ]; then script=tests/boarding_film.gd; fi
+  if [ "$clip" = water ]; then script=tests/water_film.gd; fi
   timeout 400 godot --resolution 960x540 --write-movie build/${clip}.avi --fixed-fps 24 -s "$script" -- --integration "$@" 2>&1 | tee build/${clip}.log
   if grep -q "ERROR:" build/${clip}.log; then exit 1; fi
   if [ "$clip" = boarding ]; then grep -q "Boarding film finished" build/boarding.log; fi
+  if [ "$clip" = water ]; then grep -q "Water film finished" build/water.log; fi
   ffmpeg -loglevel error -y -i build/${clip}.avi -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/${clip}.mp4
   test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/${clip}.mp4)" = aac
   test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/${clip}.mp4)" -ge 120
@@ -24,6 +26,7 @@ film_train() {
   ffmpeg -v error -i build/${clip}.mp4 -vn -ac 1 -f s16le - | python3 -c 'import array,sys; assert max(array.array("h", sys.stdin.buffer.read()))>100'
 }
 film_train boarding
+film_train water
 film_train passage
 film_train departure --departure
 film_train sundown --postcard

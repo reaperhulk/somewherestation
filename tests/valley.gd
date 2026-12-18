@@ -24,12 +24,45 @@ func check_sphere(segments: int, rings: int):
 			cursor += 1
 	assert(cursor==actual.size())
 
+func check_caps(n: int):
+	var source := CylinderMesh.new()
+	source.radial_segments = n
+	source.rings = 0
+	source.height = 1
+	source.top_radius = 0.5
+	source.bottom_radius = 0.5
+	source.material = StandardMaterial3D.new()
+	var drum := preload("res://model.gd").capped_mesh(source)
+	assert(drum.surface_get_material(0)==source.material)
+	var faces := drum.get_faces()
+	assert(faces.size()==(4*n-4)*3)
+	assert(faces.slice(0,n*6)==source.get_faces().slice(0,n*6))
+	for cap in 2:
+		var area := 0.0
+		var start := n*6+cap*(n-2)*3
+		for i in range(start,start+(n-2)*3,3):
+			var a := faces[i]
+			var b := faces[i+1]
+			var c := faces[i+2]
+			assert(a.y==0.5-cap and b.y==a.y and c.y==a.y)
+			var signed_area := (c-a).cross(b-a).y*(1-2*cap)*0.5
+			assert(signed_area>0)
+			area += signed_area
+		# Compare against the actual packed positions of the source rim.
+		var original := source.get_faces()
+		var expected := 0.0
+		for k in range((2+cap)*n*3,(3+cap)*n*3,3):
+			expected += (original[k+2]-original[k]).cross(original[k+1]-original[k]).length()*0.5
+		assert(absf(area-expected)<0.000001)
+
 func _init():
+	check_caps(12)
+	check_caps(16)
 	check_sphere(5,1)
 	check_sphere(7,2)
 	var first := preload("res://model.gd").new()
 	var second := preload("res://model.gd").new()
-	for shape in [2,3]:
+	for shape in [1,2,3]:
 		assert(first.part_mesh(shape)==second.part_mesh(shape))
 	# Coach occupancy and dusk values must stay independent.
 	for shape in [0,4]:
