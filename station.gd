@@ -6,6 +6,8 @@ var tunnel := Model.new()
 var street: Node3D
 var party := Model.new()
 var cargo := Model.new()
+var loading := []
+var platform_mode := false
 const SAVE := "user://station.cfg"
 var persist := true
 var service = preload("res://service.gd").new()
@@ -22,8 +24,7 @@ var street_mode := false:
 			scenery.cutaway(value)
 			for car in cars:
 				car.visible = not value
-			party.visible = not value and not moving and not (service.done&1)
-			cargo.visible = not value and not moving and not (service.done&2)
+			sync_platform()
 var follow := false
 const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
 var camera := Camera3D.new()
@@ -64,8 +65,10 @@ func _ready():
 			car.moving_stock = true
 			car.tender()
 		else:
-			car.rolling_stock(i==0)
+			car.rolling_stock(i==0,i==3)
 		cars.append(car)
+	for i in 2:
+		loading.append(preload("res://boarding.gd").new(party if i==0 else cargo,cars[i+2],i==1))
 	cars[0].add_child(mechanism)
 	sounds.volume_db = -12
 	add_child(sounds)
@@ -201,7 +204,7 @@ func act(i):
 		if service.serve(i):
 			play_effect(preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
-		if street_mode:
+		if street_mode or platform_mode:
 			reset_view()
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
@@ -254,9 +257,12 @@ func configure():
 	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality<2 else Viewport.SCREEN_SPACE_AA_DISABLED
 	sun.directional_shadow_mode = [0,1,2][quality]
 
+func sync_platform():
+	for i in loading.size():
+		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
+
 func refresh():
-	party.visible = not street_mode and not moving and not (service.done&1)
-	cargo.visible = not street_mode and not moving and not (service.done&2)
+	sync_platform()
 	desk.update()
 
 func lighting():
@@ -298,7 +304,13 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
 		street_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
+		if platform_mode:
+			reset_view()
+		elif not moving:
+			platform_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
+		end_platform_view()
 		street_mode = false
 		follow = not follow
 		if follow:
@@ -318,6 +330,7 @@ func _unhandled_input(event):
 		pan(event.delta*7)
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			end_platform_view()
 			street_mode = false
 			yaw -= event.relative.x*0.006
 			pitch = clampf(pitch+event.relative.y*0.005,0.16,1.3)
@@ -336,7 +349,24 @@ func pan(amount: Vector2):
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
 	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
 
+func platform_view():
+	street_mode = false
+	follow = false
+	platform_mode = true
+	scenery.cutaway(true)
+	focus = Vector3(2.63,1.12,6.48)
+	distance = 6.8
+	pitch = 0.41
+	yaw = PI+0.15
+	update_view()
+
+func end_platform_view():
+	if platform_mode:
+		platform_mode = false
+		scenery.cutaway(false)
+
 func street_view():
+	end_platform_view()
 	street_mode = true
 	follow = false
 	focus = Vector3(-1.07,1.56,0)
@@ -346,6 +376,7 @@ func street_view():
 	update_view()
 
 func reset_view():
+	end_platform_view()
 	street_mode = false
 	follow = false
 	focus = Vector3(0,1,1)
@@ -398,6 +429,8 @@ func update_view():
 func _process(delta):
 	if desk.page!="":
 		return
+	for sequence in loading:
+		sequence.advance(delta)
 	scenery.fan.rotate_z(delta*0.56)
 	desk.progress.value = journey*100
 	if evening != float(sunset):

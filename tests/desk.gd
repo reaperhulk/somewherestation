@@ -14,7 +14,7 @@ func capture(title: String):
 		await RenderingServer.frame_post_draw
 	if ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair"]:
+	if title in ["station","night","fair","boarding"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -60,11 +60,35 @@ func run():
 			if trip==0 and i==1:
 				await capture("freight")
 			press(game.service.TOWNS[town])
-		assert(not game.party.visible and not game.cargo.visible)
+		assert(game.party.visible and game.cargo.visible)
+		if trip==0:
+			game.platform_view()
+			game._process(0.94)
+			assert(game.cars[2].slide_amount==1 and game.cars[3].slide_amount==1)
+			await capture("boarding")
+			assert(game.loading[0].elapsed>0)
+			ui.open("menu")
+			var before: float = game.loading[0].elapsed
+			game._process(1)
+			assert(game.loading[0].elapsed==before)
+			press("Resume")
+			ui.reserve(0,1)
+			ui.reserve(0,town)
+			assert(game.loading[0].elapsed==before)
+			game._process(2.4)
+			assert(not game.party.visible and not game.cargo.visible)
+		elif trip==1:
+			game._process(0.5)
+			assert(game.party.visible and game.cargo.visible)
 		ui.actions[2].pressed.emit()
 		assert(not ui.actions[3].disabled)
 		ui.actions[3].pressed.emit()
 		assert(game.moving)
+		assert(not game.party.visible and not game.cargo.visible and not game.platform_mode)
+		for car in [game.cars[2],game.cars[3]]:
+			assert(car.slide_amount==0)
+			if render:
+				assert(car.boxes.get_instance_transform(car.slide_start).is_equal_approx(car.sliders[0]))
 		ui.open("menu")
 		game._process(1)
 		assert(game.journey==0)

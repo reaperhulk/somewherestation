@@ -11,6 +11,12 @@ func check_trip():
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
+	key.keycode = KEY_P
+	game._unhandled_input(key)
+	assert(game.platform_mode and not game.street_mode and game.party.visible)
+	assert(not game.scenery.signboard_depot.visible)
+	game._unhandled_input(key)
+	assert(not game.platform_mode and game.scenery.signboard_depot.visible)
 	key.keycode = KEY_H
 	game._unhandled_input(key)
 	assert(not game.desk.controls.visible)
@@ -57,9 +63,9 @@ func check_trip():
 
 func check_clearance(game):
 	var shells := []
-	var batch: MultiMesh = game.tunnel.get_child(0).multimesh
-	for i in batch.instance_count:
-		shells.append(batch.get_instance_transform(i).affine_inverse())
+	assert(game.tunnel.clearance_samples.size()>100)
+	for pose in game.tunnel.clearance_samples:
+		shells.append(pose.affine_inverse())
 	# Inspect the swept outline of the tender, coaches and smokestack.
 	for i in 65:
 		var theta := i*0.012

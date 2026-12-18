@@ -5,6 +5,14 @@ const FINISH = preload("res://finishes.gdshader")
 var groups := [[], [], [], [], [], []]
 var fan: MultiMeshInstance3D
 var moving_stock := false
+var clearance_samples := []
+var sliders := []
+var slide_start := -1
+var slide_width := 0.0
+var slide_amount := -1.0
+var boxes: MultiMesh
+var actors := []
+var batches := {}
 var scatter: MultiMeshInstance3D
 var flora
 var depot_offsets := []
@@ -88,6 +96,12 @@ func finish():
 			batch.set_instance_custom_data(i,items[i][2])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
+		if not actors.is_empty():
+			batches[shape] = batch
+		if shape==0 and slide_start>=0:
+			boxes = batch
+			for j in range(slide_start,items.size()):
+				sliders.append(items[j][0])
 		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
 			depot_batches[batch] = depot_offsets[shape]
 		if shape in [3,4,5]:
@@ -157,6 +171,8 @@ func landscape(path: Curve3D):
 		var paint = ["80604e","805c47","ba7651","946952","ceb28d"][i%5]
 		part(Vector3(x,y-0.01,z),Vector3(r*1.4,r*0.89,r),paint,Vector3(0,i,0.2),3)
 	ranch()
+	for i in 80:
+		part(Vector3(-4.94+i*0.125,0.17,4.65),Vector3(0.121,0.34,3.4),["b37747","a8683c","b87c51"][i%3])
 	# Keep the removable depot at the end of each batch, with no extra draws.
 	for group in groups:
 		depot_offsets.append(group.size())
@@ -176,8 +192,6 @@ func depot():
 			for y in [0.43,0.7]:
 				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)
 	figure(Vector3(-1.55,0.34,6.06),"284051","23363c","de975e",1.08)
-	for i in 80:
-		part(Vector3(-4.94+i*0.125,0.17,4.65),Vector3(0.121,0.34,3.4),["b37747","a8683c","b87c51"][i%3])
 	house(-1,4.1,5.6,1.95,"e7bb78")
 	ticket_window()
 	for x in [-3.7,-2,0,1.7]:
@@ -218,7 +232,7 @@ func house(x,z,w,h,paint):
 	part(Vector3(x,0.86,z+1.12),Vector3(0.68,1.72,0.13),GREEN)
 	part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
 
-func rolling_stock(engine: bool):
+func rolling_stock(engine: bool, freight := false):
 	moving_stock = true
 	part(Vector3(0,0.72,0),Vector3(3.38,0.22,1.06),IRON)
 	for x in [-1.28,-0.74,0.1,0.99]:
@@ -240,16 +254,64 @@ func rolling_stock(engine: bool):
 		part(Vector3(1,1.52,0),Vector3(0.63,0.49,1.08),IRON)
 		for i in 10:
 			part(Vector3(-1.72,0.55,i*0.12-0.54),Vector3(0.06,0.66,0.06),"b62d18",Vector3(0,0,-0.65))
+		part(Vector3(1,1.93,0),Vector3(1.33,0.15,1.25),IRON)
 	else:
-		part(Vector3(0,1.31,0),Vector3(3.14,1.08,1.05),"bc6826")
-		part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
-		for side in [-1,1]:
-			for y in [0.9,1.17,1.78]:
-				part(Vector3(0,y,side*0.541),Vector3(3.14,0.048,0.035),"713921")
-		for i in 8:
-			part(Vector3(i*0.38-1.33,1.48,0),Vector3(0.27,0.45,1.07),"493534")
-	part(Vector3(1 if engine else 0,1.93,0),Vector3(1.33 if engine else 3.4,0.15,1.25),IRON)
+		coach(freight)
 	finish()
+
+func coach(freight: bool):
+	var body := "91452b" if freight else "bc6826"
+	var door := -0.93 if freight else -1.14
+	slide_width = 1.04 if freight else 0.68
+	var edge := door + slide_width/2
+	# Recess the entrance, leaving the outer sill and rear wall intact.
+	part(Vector3(0,1.93,0),Vector3(3.4,0.15,1.25),IRON)
+	part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
+	part(Vector3(0,1.34,0.46),Vector3(3.14,1.03,0.13),body)
+	part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body)
+	part(Vector3(-1.52,1.34,-0.03),Vector3(0.1,1.03,0.94),body)
+	part(Vector3(door,1.34,0.38),Vector3(slide_width,1.03,0.04),IRON)
+	for side in [-1,1]:
+		var start := edge if side<0 else -1.57
+		for y in [0.9,1.17,1.78]:
+			part(Vector3((start+1.57)/2,y,side*0.528),Vector3(1.57-start,0.048,0.046),WOOD)
+		for j in 8:
+			var x := j*0.38-1.33
+			if x-0.139<start:
+				continue
+			if freight and x<0.5:
+				part(Vector3(x,1.34,side*0.535),Vector3(0.055,1.02,0.059),"542b20")
+			else:
+				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a")
+	# Retract the loading steps before the train enters the tunnel.
+	slide_start = groups[0].size()
+	part(Vector3(door,1.34,-0.584),Vector3(slide_width,1.03,0.055),body)
+	part(Vector3(door-0.23,1.31,-0.626),Vector3(0.045,0.164,0.035),BRASS)
+	if freight:
+		for side in [-1,1]:
+			part(Vector3(door,1.34,-0.621),Vector3(0.06,1.33,0.025),WOOD,Vector3(0,0,side*0.79))
+	else:
+		part(Vector3(door,1.51,-0.618),Vector3(0.31,0.42,0.018),"382729")
+	if freight:
+		# A loading ramp and two brass runners reach the lower platform.
+		part(Vector3(door,0.53,-0.96),Vector3(0.88,0.06,1.01),WOOD,Vector3(-0.51,0,0))
+		for side in [-1,1]:
+			part(Vector3(door+side*0.22,0.57,-0.96),Vector3(0.051,0.028,1.01),BRASS,Vector3(-0.51,0,0))
+	else:
+		for j in 3:
+			part(Vector3(door,0.73-j*0.147,-0.65-j*0.247),Vector3(slide_width,0.06,0.263),WOOD)
+
+func slide(amount: float):
+	if slide_amount==amount:
+		return
+	slide_amount = amount
+	for i in sliders.size():
+		var pose: Transform3D = sliders[i]
+		if i>=sliders.size()-3:
+			pose.origin.z += (1.0-amount)*0.95
+		else:
+			pose.origin.x += amount*slide_width
+		boxes.set_instance_transform(slide_start+i,pose)
 
 func ranch():
 	# Raised wind pump at the east end of Main Street.
@@ -408,21 +470,45 @@ func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: 
 	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1)
 
 func travelers():
-	figure(Vector3(0.46,0.34,5.77),"415464","b88d5b","905331",1.06)
-	figure(Vector3(1.15,0.34,5.92),"913e36","f0c673","ce8a5f",1.0,true)
-	figure(Vector3(2.05,0.34,5.9),"397369","724327","b5794b",0.84)
-	for x in [0.77,2.38]:
-		part(Vector3(x,0.49,5.95),Vector3(0.33,0.3,0.16),"884428")
-		part(Vector3(x,0.65,5.95),Vector3(0.12,0.07,0.045),IRON)
+	for i in 3:
+		var start := Vector3(1.04-i*0.7,0.34,5.97)
+		var size := [1.02,0.95,0.81][i] as float
+		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
+		figure(start,["415464","913e36","397369"][i],["b88d5b","f0c673","724327"][i],["905331","ce8a5f","b5794b"][i],size,i==1)
+		if i!=1:
+			part(start+Vector3(0.24,0.217,0.075)*size,Vector3(0.126,0.215,0.29)*size,"884428")
+			part(start+Vector3(0.24,0.328,0.075)*size,Vector3(0.035,0.078,0.095)*size,IRON)
+		var pieces := []
+		for shape in 3:
+			for j in range(first[shape],groups[shape].size()):
+				var pose: Transform3D = groups[shape][j][0]
+				pose.origin -= start
+				var limb := 0
+				var index: int = j-first[shape]
+				if shape==0 and index<2:
+					limb = index*2-1
+				elif shape==1 and index<4:
+					limb = [-1,-2,1,2][index]
+				elif shape==2 and index<2:
+					limb = (index*2-1)*2
+				pieces.append([shape,j,pose,limb])
+		actors.append([start,size,pieces])
 	finish()
 
 func baggage():
-	for x in [-3.23,-2.59]:
-		var pos := Vector3(x,0.63,5.81)
-		part(pos,Vector3(0.57,0.58,0.54),"d9944e")
+	for x in [3.99,3.3]:
+		var pos := Vector3(x,0.63,5.86)
+		var first: int = groups[0].size()
+		part(pos,Vector3(0.56,0.56,0.53),"d9944e")
 		for side in [-1,1]:
-			part(pos+Vector3(0.2*side,0,0),Vector3(0.045,0.59,0.55),WOOD)
-			part(pos+Vector3(0,0,0.28),Vector3(0.039,0.7,0.039),WOOD,Vector3(0,0,0.73*side))
+			part(pos+Vector3(0.2*side,0,0),Vector3(0.045,0.57,0.55),WOOD)
+			part(pos+Vector3(0,0,0.27),Vector3(0.039,0.69,0.039),WOOD,Vector3(0,0,0.73*side))
+		var pieces := []
+		for j in range(first,groups[0].size()):
+			var pose: Transform3D = groups[0][j][0]
+			pose.origin -= pos
+			pieces.append([0,j,pose,0])
+		actors.append([pos,1.0,pieces])
 	finish()
 
 func ticket_window():
@@ -512,6 +598,9 @@ func tunnel():
 			var pos := Vector3(1.55*cos(phi),1.84+1.55*sin(phi),face)
 			var rotation := turn*Basis(Vector3.BACK,phi)
 			part(origin+turn*pos,Vector3(0.59 if j==9 else 0.49,0.25,0.39),["c9946c","b8805a","cf996c"][j%3],rotation.get_euler(),0,3)
+	if "--integration" in OS.get_cmdline_user_args():
+		for item in groups[0]:
+			clearance_samples.append(item[0])
 	finish()
 
 func venue(i: int):

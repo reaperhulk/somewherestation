@@ -27,12 +27,15 @@ Bring all six groups and choose Open the fair in Town. You can revisit the celeb
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
+| P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
 | T | Lift the depot away for a view of Main Street. Orbit or press Home to restore it. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home | Follow the locomotive / reset the view |
 | L / M | Toggle dusk / mute |
 | Esc | Open the pause menu or close a panel |
+
+To watch loading, press P before booking. You can dispatch immediately and the doors will close before the train moves. Changing a booking keeps the current animation. Saved bookings resume fully loaded.
 
 The menu includes instructions, graphics, sound, restart and quit. The game autosaves after each booking, dispatch, upgrade or graphics change. Loading after dispatch resumes at the platform. Original prototype saves keep their cash and buildings and receive credit for completed project requirements. Starting over stores a copy in `user://station.previous.cfg`. On Mac, saves live in `~/Library/Application Support/Godot/app_userdata/Somewhere Station/`.
 
@@ -41,7 +44,7 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and fourteen gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and fifteen gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and uses FFmpeg to encode an MP4. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
@@ -58,7 +61,7 @@ The wheels and sound share one distance counter. Four exhaust pulses per drive w
 
 ### Measured scene cost
 
-Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (61 calls, 114,468 primitives) and completed town at dusk (71 calls, 126,644 primitives). The finished fair has its own street camera check (28 calls, 113,910 primitives). Compare matching presets and camera paths.
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (61 calls, 115,188 primitives) and completed town at dusk (71 calls, 127,364 primitives). The finished fair has its own street camera check (28 calls, 116,790 primitives). The platform close-up during simultaneous boarding and loading draws 63 calls and 115,892 primitives. Compare matching presets and camera paths.
 
 | Scene | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |
