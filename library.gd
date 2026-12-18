@@ -1,6 +1,7 @@
 extends RefCounted
 
 const COST := 480
+const COVERS := ["344885","ad4532","418159"]
 const TITLES := ["Desert Stars","The Orchard","River Songs"]
 const NOTES := [
 	["Marta drew the Dipper on the survey map. The night crew turned the page upside down and found their way back to camp.",

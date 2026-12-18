@@ -570,7 +570,7 @@ func toggle_loading():
 	if game.platform_mode:
 		game.reset_view()
 	else:
-		game.platform_view()
+		game.platform_view(int(page=="freight"))
 	game.update_view()
 	loading_view.text = loading_caption()
 

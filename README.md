@@ -152,9 +152,11 @@ The planner includes reading bonuses in the fare. Select a borrowed title at the
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
 
-Choose **Watch loading** in Passengers or Freight, or press **P** before you choose a destination. The booking screen stays open until you pick a fare. Changing your mind partway through loading updates the shipment without restarting the animation. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
+Press **P** at the depot to see both doors. For a close-up, open Passengers or Freight first, then select **Watch loading** or press **P**. Choose a fare to see the travelers climb the steps or the cargo move up the ramp. Drag to orbit and pinch to zoom while the depot roof stays out of view. Press P again to return to the layout. Changing a fare during boarding updates the travelers or shipment in place. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
 
-Watch for the band in red coats, the survey crew’s painted stakes and the nurses’ medical cases. The nine charter shipments have different models. Later jobs reuse these and add barrels and produce crates. Some shipments still travel in ordinary wooden boxes.
+The last passenger turns to wave. Watch for cornets, striped survey rods, school slates, bundles of newspapers and medical bags. The nine charter shipments have different models. Later trains carry barrels, produce crates, brass sounders, glass insulators and spools of copper wire. Some loads still travel in ordinary wooden boxes.
+
+A library shipment puts a strapped book on the second crate. The cover matches its spine at the lending desk. If a full shelf prevents delivery, booking passengers to the same town makes room for the exchange. You can see the parcel change as long as freight is still boarding.
 
 Choose **Ambience** in Settings or the station ledger to cycle through Quiet (default), Full and Off. Press B to hear running water by the trestle. Press L to hear the birds give way to crickets. Turning ambience off leaves the engine, station effects and music on. M mutes everything and remembers the ambience level.
 
@@ -168,7 +170,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
-- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. All three train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the five films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
+- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The four train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the six films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice
@@ -227,7 +229,11 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Occupied platform | 65 | 98,896 |
 | No. 7 close-up | 45 | 94,170 |
 | Stationmaster at departure | 32 | 93,598 |
-| Loading survey stakes | 65 | 84,484 |
+| Loading survey stakes | 65 | 84,844 |
+| Musicians boarding | 57 | 82,264 |
+| Glass insulators | 56 | 105,216 |
+| Copper wire | 54 | 104,574 |
+| Traveling library parcel | 58 | 103,228 |
 | Loading water pipes | 71 | 89,868 |
 | Creek crossing | 37 | 98,902 |
 | East tunnel | 39 | 100,094 |
@@ -244,7 +250,7 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Valley postcard at dusk | 54 | 147,956 |
 | Occupied passenger coach at dusk | 63 | 170,008 |
 
-Freight reuses box, cylinder and sphere batches. Hidden batches skip rendering once their loads are gone. The new clothes and joints add 2,304 primitives to the occupied platform view at the same 64 draw calls. The water pipes need extra geometry for the open ends.
+The travelers and freight reuse box, cylinder and sphere batches. The striped survey rods add 360 primitives at the same 65 draw calls in the wide boarding view. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone.
 
 The exhibition prints use a single texture with three 512 × 288 regions. They share one draw call without shadows. The game allocates the gallery only after funding it and updates the texture when a new or replacement print arrives. Rebuilding other parts of the street keeps the texture in place.
 

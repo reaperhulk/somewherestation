@@ -9,6 +9,7 @@ var party := preload("res://travelers.gd").new()
 var cargo := preload("res://freight.gd").new()
 var loading := []
 var platform_mode := false
+var platform_light := OmniLight3D.new()
 const SAVE := "user://station.cfg"
 var persist := true
 var service = preload("res://service.gd").new()
@@ -65,6 +66,12 @@ func _ready():
 	add_child(tunnel)
 	add_child(party)
 	party.travelers()
+	platform_light.position = Vector3(2.25,2.9,4.5)
+	platform_light.omni_range = 5.7
+	platform_light.light_energy = 2.9
+	platform_light.light_color = Color("ffe1bb")
+	platform_light.hide()
+	add_child(platform_light)
 	add_child(cargo)
 	cargo.baggage()
 	for i in CAR_OFFSETS.size():
@@ -331,7 +338,10 @@ func sync_platform():
 		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
 		if not moving:
 			var town: int = service.manifest[i]
-			loading[i].show_booking(service.request(i,town) if town>=0 else "")
+			var parcel := -1
+			if i==1 and service.district.pledge<0 and service.library.sends(service.manifest[0],town):
+				parcel = service.library.packed
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel)
 
 func refresh():
 	sync_platform()
@@ -441,7 +451,7 @@ func _unhandled_input(event):
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
-	var nearest := 3.5 if street_mode else 6.0
+	var nearest := 3.5 if street_mode or platform_mode else 6.0
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
 	if event is InputEventPanGesture:
@@ -449,9 +459,8 @@ func _unhandled_input(event):
 		pan(event.delta*7)
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			end_platform_view()
-			# Preserve the cutaway while inspecting details beneath the depot roof.
-			if distance>=6.0:
+			# Keep the depot open throughout a platform inspection.
+			if distance>=6.0 and not platform_mode:
 				street_mode = false
 			yaw -= event.relative.x*0.006
 			pitch = clampf(pitch+event.relative.y*0.005,0.07 if street_mode else 0.16,1.3)
@@ -537,20 +546,27 @@ func row_view():
 	yaw = PI
 	update_view()
 
-func platform_view():
+func platform_view(kind := -1):
 	street_mode = false
 	follow = false
 	platform_mode = true
+	platform_light.show()
 	scenery.cutaway(true)
 	focus = Vector3(2.63,1.12,6.48)
 	distance = 6.8
 	pitch = 0.41
 	yaw = PI+0.15
+	if kind>=0:
+		focus = Vector3(0.61 if kind==0 else 3.88,0.98 if kind==0 else 0.69,6.41)
+		distance = 3.7
+		pitch = 0.29 if kind==0 else 0.48
+		yaw = PI+(-0.36 if kind==0 else 0.26)
 	update_view()
 
 func end_platform_view():
 	if platform_mode:
 		platform_mode = false
+		platform_light.hide()
 		scenery.cutaway(false)
 
 func cider_view():

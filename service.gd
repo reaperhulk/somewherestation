@@ -149,6 +149,11 @@ func request(kind: int, town: int) -> String:
 		return district.job(district.pledge)[2]
 	if kind==1 and town>=0 and district.assignment()==town:
 		return district.LOADS[district.pledge][manifest[0]]
+	if district.pledge<0 and town in range(3):
+		if kind==1 and wire.stage[town]==wire.FREIGHT:
+			return ["Brass sounder","Glass insulators","Copper wire"][town]
+		if kind==0 and wire.stage[town]==wire.PASSENGER:
+			return wire.OPERATOR[town]+" at the key"
 	if district.pledge<0 and fair.wants_recipe(town):
 		return fair.CIDER[town][kind+1]
 	var room := hotel_job(kind,town)

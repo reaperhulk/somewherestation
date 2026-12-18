@@ -34,6 +34,17 @@ func check_trip():
 	key.keycode = KEY_P
 	game._unhandled_input(key)
 	assert(game.platform_mode and not game.street_mode and game.party.visible)
+	var orbit := InputEventMouseMotion.new()
+	orbit.button_mask = MOUSE_BUTTON_MASK_LEFT
+	orbit.relative = Vector2(20,4)
+	var heading: float = game.yaw
+	game._unhandled_input(orbit)
+	assert(game.yaw!=heading and game.platform_mode and game.platform_light.visible)
+	var zoom := InputEventMagnifyGesture.new()
+	zoom.factor = 2.0
+	game._unhandled_input(zoom)
+	game._unhandled_input(orbit)
+	assert(game.distance==3.5 and game.platform_mode and game.platform_light.visible)
 	for batch in depot:
 		assert(batch.visible_instance_count==depot[batch] and depot[batch]<batch.instance_count)
 	game._unhandled_input(key)
@@ -128,6 +139,28 @@ func check_trip():
 	assert(root.gui_get_focus_owner()==ui.planner.confirm)
 	await send_key(KEY_ENTER)
 	assert(ui.page=="" and game.service.manifest==[1,1] and not game.moving)
+	# A full shelf only accepts freight after the matching passengers
+	# collect its old loan. Revising just the passenger ticket updates the ramp.
+	var books = game.service.library
+	books.funded = true
+	books.held[1] = 0
+	assert(books.pack(2))
+	game.refresh()
+	game._process(0.7)
+	assert(game.cargo.parcel==2)
+	var elapsed: float = game.loading[1].elapsed
+	ui.reserve(0,2)
+	assert(game.cargo.parcel==-1 and game.loading[1].elapsed==elapsed)
+	assert(books.packed==2 and books.held[1]==0)
+	ui.reserve(0,1)
+	assert(game.cargo.parcel==2 and game.loading[1].elapsed==elapsed)
+	assert(books.pack(1))
+	game.refresh()
+	assert(game.cargo.parcel==1)
+	game.platform_view(1)
+	assert(game.platform_light.visible and not game.platform_light.shadow_enabled)
+	game.reset_view()
+	assert(not game.platform_light.visible)
 	print("Railway tests passed")
 	quit()
 

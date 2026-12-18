@@ -36,7 +36,7 @@ static func build(m, wire, books):
 			for j in 3:
 				if books.read_before(i,j):
 					var spine := p+Vector3(x+(j-1)*0.113,0.586,0.653)
-					m.part(spine,Vector3(0.106,0.29,0.068),["344885","ad4532","418159"][j])
+					m.part(spine,Vector3(0.106,0.29,0.068),books.COVERS[j])
 					for y in [-0.09,0.074]:
 						m.part(spine+Vector3(0,y,0.036),Vector3(0.102,0.018,0.01),TRIM,Vector3.ZERO,5)
 		var slot := p+Vector3(x,1.642,-0.544)

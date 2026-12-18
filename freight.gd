@@ -3,13 +3,17 @@ extends "res://model.gd"
 # Each pair of loads uses the same box batch. Repack it only when the
 # manifest changes, including an amended booking while the ramp is down.
 var packing := ""
+var parcel := -1
 
 func baggage():
 	prepare("")
 
-func prepare(request: String):
+func prepare(request: String, book := -1):
 	var style := "case"
 	match request:
+		"Brass sounder": style = "sounder"
+		"Glass insulators": style = "glass"
+		"Copper wire": style = "copper"
 		"Survey stakes": style = "stakes"
 		"Maple blanks","Stage boards","Fence posts": style = "timber"
 		"Roofing tin": style = "tin"
@@ -21,14 +25,18 @@ func prepare(request: String):
 		"Medical supplies": style = "medicine"
 		"Dried red chiles","Winter pears","Peach baskets": style = "fruit"
 		"Glass plates","Indigo cloth","Hand press","A printing press","Cider mill","Brass instruments": style = "trunk"
-	if packing==style and style!="fruit":
+	if packing==style and parcel==book and style!="fruit":
 		return
+	parcel = book
 	packing = style
 	actors.clear()
 	for x in [3.99,3.3]:
 		var pos := Vector3(x,0.63,5.86)
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
-		load_parts(pos,request)
+		if parcel>=0 and actors.size()==1:
+			book_crate(pos,parcel)
+		else:
+			load_parts(pos,request)
 		var pieces := []
 		for shape in 3:
 			for j in range(first[shape],groups[shape].size()):
@@ -36,27 +44,50 @@ func prepare(request: String):
 				pose.origin -= pos
 				pieces.append([shape,j,pose,0])
 		actors.append([pos,1.0,pieces])
-	# Reuse allocated buffers. Only a previously unseen shape needs a node.
-	for shape in batches:
-		var batch: MultiMesh = batches[shape]
-		var items: Array = groups[shape]
-		if items.size()>batch.instance_count:
-			batch.instance_count = items.size()
-		for j in items.size():
-			batch.set_instance_transform(j,items[j][0])
-			batch.set_instance_color(j,items[j][1])
-			batch.set_instance_custom_data(j,items[j][2])
-		batch.visible_instance_count = items.size()
-		items.clear()
-	finish()
-	# A zero instance count alone still submitted empty shadow passes on Mesa.
-	for batch_node in get_children():
-		batch_node.visible = batch_node.multimesh.visible_instance_count!=0
+	repack()
+
+func book_crate(pos: Vector3, book: int):
+	var base := pos-Vector3.UP*0.28
+	part(base+Vector3.UP*0.152,Vector3(0.55,0.30,0.51),WOOD)
+	part(base+Vector3.UP*0.303,Vector3(0.57,0.038,0.52),"cd8950")
+	var cover: String = preload("res://library.gd").COVERS[book]
+	part(base+Vector3.UP*0.401,Vector3(0.42,0.115,0.36),"ffe5ab")
+	for y in [0.337,0.467]:
+		part(base+Vector3.UP*y,Vector3(0.456,0.026,0.382),cover)
+	part(base+Vector3(0,0.401,-0.186),Vector3(0.456,0.152,0.021),cover)
+	for side in [-1,1]:
+		part(base+Vector3(0.15*side,0.241,0),Vector3(0.032,0.486,0.522),"eabc79")
+		part(base+Vector3(0.15*side,0.245,-0.267),Vector3(0.053,0.061,0.013),BRASS)
 
 func load_parts(pos: Vector3, request: String):
 	var p := pos-Vector3.UP*0.28
 	var oak := "c28244"
 	match packing:
+		"copper":
+			part(pos,Vector3(0.426,0.461,0.426),"cb612e",Vector3.ZERO,1,2)
+			for i in 9:
+				part(pos+Vector3.UP*(i-4)*0.048,Vector3(0.448,0.032,0.448),"ee8945",Vector3.ZERO,1,2)
+			for side in [-1,1]:
+				part(pos+Vector3.UP*side*0.238,Vector3(0.554,0.052,0.554),oak,Vector3.ZERO,1)
+			part(pos+Vector3.UP*0.268,Vector3(0.104,0.016,0.104),IRON,Vector3.ZERO,1)
+		"glass","sounder":
+			part(p+Vector3.UP*0.13,Vector3(0.54,0.26,0.51),WOOD)
+			for y in [0.046,0.241]:
+				part(p+Vector3.UP*y,Vector3(0.574,0.067,0.54),oak)
+			if packing=="glass":
+				for i in 6:
+					var at := p+Vector3((i%3-1)*0.173,0.349,0.127*(2*(i/3)-1))
+					part(at,Vector3(0.143,0.151,0.143),"429c89",Vector3.ZERO,1,2)
+					part(at+Vector3.UP*0.077,Vector3(0.16,0.044,0.16),"80c6ab",Vector3.ZERO,1,2)
+					part(at+Vector3.UP*0.12,Vector3(0.113,0.064,0.113),"50b8a2",Vector3.ZERO,1,2)
+			else:
+				part(p+Vector3.UP*0.296,Vector3(0.452,0.052,0.31),IRON)
+				for x in [-0.13,0.014]:
+					part(p+Vector3(x,0.402,0),Vector3(0.125,0.167,0.125),"b84c26",Vector3.ZERO,1,2)
+					for y in [0.332,0.493]:
+						part(p+Vector3(x,y,0),Vector3(0.139,0.026,0.139),BRASS,Vector3.ZERO,1)
+				part(p+Vector3(0.152,0.431,0),Vector3(0.049,0.218,0.05),BRASS)
+				part(p+Vector3(0,0.547,0),Vector3(0.392,0.03,0.054),IRON)
 		"stakes","timber","tin","pipe":
 			var metal := packing in ["tin","pipe"]
 			var rows := 5 if packing=="tin" else 3

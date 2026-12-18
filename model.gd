@@ -167,6 +167,24 @@ func finish():
 		add_child(node)
 		items.clear()
 
+func repack():
+	# Reuse allocated buffers. Only a previously unseen shape needs a node.
+	for shape in batches:
+		var batch: MultiMesh = batches[shape]
+		var items: Array = groups[shape]
+		if items.size()>batch.instance_count:
+			batch.instance_count = items.size()
+		for j in items.size():
+			batch.set_instance_transform(j,items[j][0])
+			batch.set_instance_color(j,items[j][1])
+			batch.set_instance_custom_data(j,items[j][2])
+		batch.visible_instance_count = items.size()
+		items.clear()
+	finish()
+	# A zero instance count alone still submitted empty shadow passes on Mesa.
+	for batch_node in get_children():
+		batch_node.visible = batch_node.multimesh.visible_instance_count!=0
+
 const WOOD = "73422b"
 const IRON = "26252a"
 const BRASS = "e6a343"

@@ -15,22 +15,23 @@ for i, name in enumerate(("Eco", "Balanced", "Ultra")):
 sections = {
     "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle engine pilot cab fireman express ticket-window lamplight",
     "The stationmaster’s charter": "cover guide station freight boarding planner town letters dedication night main-street",
-    "On the platform": "band-boarding pipes saplings medical-supplies",
+    "On the platform": "surveyors stakes band-boarding pipes saplings nurses medical-supplies",
     "The valley fair": "guests fair-board festival fair concert fair-visits recipes cider",
     "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment edition first-issue newsstand",
     "Railway mail": "mail-town postage mail mail-desk",
     "The Copper Hotel": "hotel-town rooms glass-plates stays guests-balcony guestbook photograph hotel",
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
     "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight tour-plan exhibition route-book gallery ribbons gallery-night",
-    "Railway telegraph": "wire-plan sounder wire-pair wire-finale wire-office poles",
+    "Railway telegraph": "wire-plan brass-sounder insulators copper-wire sounder wire-pair wire-finale wire-office poles",
     "Evening on the line": "postcard sunset night-coach",
-    "Traveling library": "late-projects library-plan library exchange readers library-finale lending-desk",
+    "Traveling library": "late-projects library-plan library exchange book-cart readers library-finale lending-desk",
     "Controls and settings": "projects views menu resume",
 }
 gallery = []
 if "--films" in sys.argv:
     gallery.append('<h2>On the line</h2><div class="films">')
     for clip, poster, caption in [
+        ("boarding", "band-boarding", "All aboard for Silver Bend"),
         ("departure", "cab", "No. 7 leaves the station"),
         ("sundown", "postcard", "Last train at sundown"),
         ("passage", "east-tunnel", "Through the east tunnel"),
