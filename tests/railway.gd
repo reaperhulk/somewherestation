@@ -13,13 +13,20 @@ func check_trip():
 	key.pressed = true
 	key.keycode = KEY_D
 	game._unhandled_input(key)
-	assert(game.distance==10.8 and not game.follow and game.scenery.signboard_depot.visible)
+	assert(game.distance==10.8 and not game.follow)
+	var depot = game.scenery.depot_batches
+	assert(not depot.is_empty())
+	for batch in depot:
+		assert(batch.visible_instance_count==-1)
 	key.keycode = KEY_P
 	game._unhandled_input(key)
 	assert(game.platform_mode and not game.street_mode and game.party.visible)
-	assert(not game.scenery.signboard_depot.visible)
+	for batch in depot:
+		assert(batch.visible_instance_count==depot[batch] and depot[batch]<batch.instance_count)
 	game._unhandled_input(key)
-	assert(not game.platform_mode and game.scenery.signboard_depot.visible)
+	assert(not game.platform_mode)
+	for batch in depot:
+		assert(batch.visible_instance_count==-1)
 	key.keycode = KEY_H
 	game._unhandled_input(key)
 	assert(not game.desk.controls.visible)

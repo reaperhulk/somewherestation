@@ -1,6 +1,7 @@
 shader_type spatial;
 // The repeated meshes are unit boxes and cylinders. Project grain in metres,
 // keeping it fixed to each board even on rolling stock.
+uniform sampler2D signs : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
 varying vec2 metres;
@@ -15,6 +16,8 @@ void vertex(){
 	vec3 n = abs(NORMAL);
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	material = INSTANCE_CUSTOM.x;
+	// Only the front face carries lettering. The frame and back stay wood.
+	if (material>9.5 && NORMAL.z<0.9) { material = 0.0; }
 	if (material>8.5 && material<9.5) {
 		float taper = 0.55 - VERTEX.y*0.9;
 		VERTEX.xz *= taper;
@@ -58,7 +61,13 @@ void fragment(){
 		float shade = 0.42+0.58*smoothstep(0.,0.14,abs(object_p.z));
 		ALBEDO = paint*(0.12+1.16*wear*wear)*shade;
 	}
-	if (material>6.5) {
+	if (material>9.5) {
+		vec2 face = object_p.xy*vec2(1.0,-1.0)+0.5;
+		face.y = (face.y+round(material)-10.0)*0.25;
+		float lettering = texture(signs,face).r;
+		vec3 enamel = vec3(1.0,0.81,0.49)*(0.81+0.33*wear);
+		ALBEDO = mix(ALBEDO,enamel,lettering);
+	} else if (material>6.5) {
 		float radius = length(object_p.xz)*2.0;
 		float aa = clamp(fwidth(radius),0.013,0.23);
 		float rim = smoothstep(0.72-aa,0.72+aa,radius)-smoothstep(0.88-aa,0.88+aa,radius);

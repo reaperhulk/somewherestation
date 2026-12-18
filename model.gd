@@ -5,6 +5,8 @@ const FINISH = preload("res://finishes.gdshader")
 var groups := [[], [], [], [], [], []]
 var fan: MultiMeshInstance3D
 var moving_stock := false
+# The small fruit and figure details under the awnings only receive shadows.
+var street_details := false
 var glass: ShaderMaterial
 var clearance_samples := []
 var sliders := []
@@ -22,7 +24,7 @@ var depot_batches := {}
 var cider_steam: CPUParticles3D
 var musicians: MeshInstance3D
 var press: MeshInstance3D
-var signboard_depot: Label3D
+const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
 
 static func noise_texture() -> Texture2D:
@@ -79,6 +81,8 @@ func finish():
 		if shape in [0,1,3,5]:
 			var mat := ShaderMaterial.new()
 			mat.shader = FINISH
+			if shape==0:
+				mat.set_shader_parameter("signs",preload("res://art/signs.png"))
 			mat.set_shader_parameter("wood",preload("res://art/timber.png"))
 			mat.set_shader_parameter("rock",preload("res://art/grit.png"))
 			mesh.material = mat
@@ -111,7 +115,7 @@ func finish():
 				sliders.append(items[j][0])
 		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
 			depot_batches[batch] = depot_offsets[shape]
-		if shape in [3,4,5]:
+		if shape in [3,4,5] or (shape==2 and street_details):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if shape==3:
 				scatter = node
@@ -209,7 +213,6 @@ func ride(enabled: bool):
 func cutaway(enabled: bool):
 	for batch in depot_batches:
 		batch.visible_instance_count = depot_batches[batch] if enabled else -1
-	signboard_depot.visible = not enabled
 	flora.multimesh.mesh.surface_get_material(0).set_shader_parameter("cutaway",enabled)
 
 func depot():
@@ -447,10 +450,10 @@ func fittings():
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)
 
 func storefront(level: int):
+	street_details = true
 	var x := -5.15 + (level-1)*4.08
 	var wall := ["985b36","588271","aa4f2c"][level-1] as String
 	var h := [1.85,2.17,3.47][level-1] as float
-	var nameplate := ["F R E I G H T","M E R C A N T I L E","C O P P E R    H O T E L"][level-1] as String
 	house(x,-2.18,3.46,h,wall)
 	# Boardwalk with false fronts, cornices and painted shop signs.
 	for j in 23:
@@ -460,20 +463,12 @@ func storefront(level: int):
 	var top := h+0.94
 	part(Vector3(x,top-0.47,-1.05),Vector3(3.57,1.21,0.19),wall)
 	part(Vector3(x,top,-1.04),Vector3(3.79,0.14,0.35),trim)
-	part(Vector3(x,top-0.45,-0.91),Vector3(3.21,0.62,0.1),GREEN)
+	part(Vector3(x,top-0.45,-0.91),Vector3(3.21,0.62,0.1),GREEN,Vector3.ZERO,0,SIGN+level)
 	for side in [-1,1]:
 		post(x+1.64*side,-0.14,2.04,trim)
 		post(x+1.72*side,-1.04,top,trim)
 		for z in [-0.17,-0.8]:
 			part(Vector3(x+side*1.64,1.78,z),Vector3(0.1,0.66,0.1),trim,Vector3(0.77,0,0))
-	var signboard := Label3D.new()
-	signboard.text = nameplate
-	signboard.pixel_size = 0.007 if level==1 else 0.004
-	signboard.position = Vector3(x,top-0.43,-0.84)
-	signboard.modulate = Color("ffe4ad")
-	signboard.font_size = 55
-	signboard.outline_size = 0
-	add_child(signboard)
 	match level:
 		1:
 			part(Vector3(x,2.04,-0.57),Vector3(3.79,0.12,1.44),WOOD,Vector3(0.14,0,0))
@@ -594,16 +589,7 @@ func ticket_window():
 	part(Vector3(-1,1.96,6.12),Vector3(6.15,0.1,0.062),GREEN)
 	part(Vector3(-1,1.684,5.86),Vector3(6.12,0.127,0.115),GREEN)
 	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")
-	part(Vector3(-1,1.63,5.97),Vector3(1.81,0.26,0.094),GREEN)
-	var plaque := Label3D.new()
-	plaque.text = "S O M E W H E R E"
-	plaque.font_size = 54
-	plaque.pixel_size = 0.003
-	plaque.modulate = Color("ffe1a1")
-	plaque.position = Vector3(-1,1.64,6.029)
-	plaque.outline_size = 0
-	signboard_depot = plaque
-	add_child(plaque)
+	part(Vector3(-1,1.63,5.97),Vector3(1.81,0.26,0.094),GREEN,Vector3.ZERO,0,SIGN)
 
 func tunnel():
 	rng.seed = 8021
@@ -745,7 +731,7 @@ func cider_counter(x: float, recipes: int):
 		for k in 10:
 			var radius := 0.12 if k<7 else 0.054
 			var fruit := Vector3(at+radius*cos(k*TAU/7),0.978 if k<7 else 1.055,1.89+radius*sin(k*TAU/7))
-			part(fruit,Vector3(0.114,0.117,0.114),["b32f16","e3a334","bc4720","902113"][k%4],Vector3(0,k,0.19),3,0)
+			part(fruit,Vector3(0.114,0.117,0.114),["b32f16","e3a334","bc4720","902113"][k%4],Vector3(0,k,0.19),2)
 	if recipes==7:
 		hot_cider(x)
 	for town in 3:

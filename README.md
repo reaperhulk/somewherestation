@@ -95,21 +95,24 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Foliage and depot, 93cc994 | 53 / 94,814 | 53 / 100,530 | 65 / 140,518 |
 | Tunnel and tabletop, 41dcd8a | 55 / 105,422 | 55 / 111,034 | 68 / 156,346 |
 | Creek trestles, d49c8c6 | 57 / 104,002 | 57 / 109,370 | 70 / 155,790 |
-| Sandstone mesas | 59 / 97,062 | 59 / 102,430 | 73 / 137,460 |
+| Sandstone mesas, 0b8a29f | 59 / 97,062 | 59 / 102,430 | 73 / 137,460 |
+| Painted signs | 58 / 97,044 | 58 / 102,412 | 72 / 137,442 |
 
 The sandstone ridge uses one indexed surface with 4,450 triangles in place of 660 boxes with 7,920 triangles. Switching to the engine camera hides that surface without keeping a second copy of the landscape batch. A separate rock material adds draw calls. Compare matching presets and camera paths.
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 65 | 105,854 |
+| Occupied platform | 64 | 105,836 |
 | Boarding and loading | 65 | 86,884 |
 | Creek crossing | 36 | 107,642 |
-| Town at dusk | 75 | 118,040 |
-| Bandstand | 31 | 126,650 |
-| Valley fair | 32 | 107,120 |
-| North Row | 59 | 147,164 |
-| Completed newsstand | 27 | 110,508 |
-| Completed cider stall | 33 | 133,234 |
+| Town at dusk | 70 | 117,588 |
+| Bandstand | 29 | 124,970 |
+| Valley fair | 27 | 106,244 |
+| North Row | 53 | 145,850 |
+| Completed newsstand | 23 | 107,954 |
+| Completed cider stall | 28 | 129,892 |
+
+The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 
 Foliage opacity and texture sampling also cost GPU time that these counters cannot measure. When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
 
@@ -120,5 +123,7 @@ Separate passes for land, water, lamps, the rotor, rolling stock and particles i
 The foliage atlas, timber grain and mineral texture in art/ are original procedural assets. The PNGs are included for normal play. To regenerate them, install Pillow, NumPy and SciPy and run `python3 tests/flora.py` and `python3 tests/surfaces.py` from the project root, then reimport in Godot. The timber and grit textures pack value into red and relief slopes into green and blue. Keep their data in linear color space.
 
 Each plant uses two intersecting planes in one shared MultiMesh. The quality switch varies the number of desert plants, leaving the full cottonwood crowns in place. The tabletop and contact shadow are shaded procedurally.
+
+Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the four painted signs. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 
 The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. Its printed surface changes only when new stories arrive and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.

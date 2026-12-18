@@ -31,6 +31,26 @@ func press(title: String):
 			return
 	assert(false,"No such control "+title)
 
+func check_signs(model, rows: Array):
+	# The headless renderer does not retain instance buffers.
+	if not render:
+		return
+	var found := []
+	for node in model.get_children():
+		if not node is MultiMeshInstance3D or not node.multimesh.mesh is BoxMesh:
+			continue
+		var batch: MultiMesh = node.multimesh
+		if not batch.use_custom_data:
+			continue
+		for i in batch.instance_count:
+			var id := roundi(batch.get_instance_custom_data(i).r)
+			if id>=model.SIGN:
+				assert(batch.mesh.material.get_shader_parameter("signs")==preload("res://art/signs.png"))
+				found.append(id-model.SIGN)
+				if model==game.scenery:
+					assert(i>=model.depot_batches[batch])
+	assert(found==rows)
+
 func run():
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
@@ -129,6 +149,13 @@ func run():
 			game.bridge_view()
 			game._process(3.5)
 			await capture("trestle")
+			# The train has cleared the porch, revealing the painted nameboard.
+			game.focus = Vector3(-1.0,1.49,5.97)
+			game.distance = 5.9
+			game.yaw = -0.21
+			game.pitch = 0.11
+			game.update_view()
+			await capture("ticket-window")
 			game.focus = Vector3(-0.6,1.15,4.9)
 			game.distance = 11.5
 			game.yaw = -0.58
@@ -158,6 +185,8 @@ func run():
 			press("Build")
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
+	check_signs(game.scenery,[0])
+	check_signs(game.street,[1,2,3])
 	await capture("dedication")
 	press("Keep running")
 	assert(game.service.celebrated)
