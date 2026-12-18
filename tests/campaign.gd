@@ -299,7 +299,7 @@ func exhibitions() -> bool:
 	s.hotel.stays = [1,1,1]
 	s.funds = s.show.COST
 	s.done = 4
-	assert(not s.open_gallery())
+	assert(not s.open_gallery() and not s.fund_line(0))
 	for slot in 3:
 		assert(s.plan_photo(slot) and s.album.develop(Image.create(160,90,false,Image.FORMAT_RGB8)))
 	s.funds -= 1
@@ -323,12 +323,13 @@ func exhibitions() -> bool:
 			var cost: int = s.fare(0,town)+s.fare(1,next)+value
 			assert(s.dispatch()==cost and s.show.leg==(step+1)%3)
 		assert(s.show.mounted()==7 and s.show.different()==mini(visit+1,6))
+	assert(check_wire(s))
 	var data := ConfigFile.new()
 	assert(data.load(SLOT)==OK)
 	for bad in [[],[6,1,0,0],[0,0,0,0],[-1,2,0,0],[0,3,1,1],[1,1,5,1],[-1,0,0,1],[false,2,0,0]]:
 		data.set_value("station","exhibition",bad)
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
-		assert(not s.show.funded and s.album.count()==3)
+		assert(not s.show.funded and not s.wire.built() and s.album.count()==3)
 	return true
 
 func check_planner():
@@ -356,3 +357,40 @@ func check_planner():
 			assert(not s.book_pair(0,f) and s.district.pledge==1)
 			assert(s.book_pair(2,f) and s.district.pledge==1)
 			assert(s.manifest==[2,f] and s.quote()==s.fare(1,f))
+
+func check_wire(s) -> bool:
+	s.funds = 499
+	assert(not s.fund_line(0))
+	s.funds = 1500
+	assert(not s.fund_line(-1) and not s.fund_line(3))
+	for i in [1,2,0]:
+		assert(s.fund_line(i) and not s.fund_line(i))
+	assert(s.funds==0 and not s.wire.tap(0,"-"))
+	assert(s.donate(0,1) and s.select(1,0) and s.dispatch()>0)
+	assert(s.wire.stage==[1,1,1])
+	for i in [2,1,0]:
+		assert(s.book_pair(i,i) and s.dispatch()>0)
+		assert(s.wire.stage[i]==s.wire.KEY)
+		assert(not s.wire.tap(i,""))
+		for mark in s.wire.CALL[i]:
+			var prefix: String = s.wire.typed[i]
+			assert(not s.wire.tap(i,"-" if mark=="." else "."))
+			assert(s.wire.typed[i]==prefix and s.wire.tap(i,mark))
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.restore(SLOT)==1)
+		assert(s.wire.stage[i]==s.wire.PASSENGER)
+		assert(s.book_pair(i,i) and s.wire_bonus(i,i)==0)
+		var before: int = s.quote()
+		assert(s.dispatch()==before and s.wire.stage[i]==s.wire.LIVE)
+		assert(s.wire_bonus(i,i)==24 and s.wire_bonus(i,(i+1)%3)==0)
+		assert(s.donate(0,i) and s.wire_bonus(i,i)==0)
+		s.district.cancel()
+	assert(s.wire.active()==3 and s.save_game(SLOT,2)==OK)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [[],[[0,4,8],["","",""]],[[2,2,2],["-...","",""]],[[2,1,4],["","","-"]],[[2,2,2],["-","-",""]]]:
+		data.set_value("station","telegraph",bad)
+		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(not s.wire.built() and s.show.finished==63)
+	return true

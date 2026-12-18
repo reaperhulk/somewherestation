@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["wire-office","station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -545,6 +545,7 @@ func run():
 	await check_hotel()
 	await check_album()
 	await check_exhibition()
+	await check_wire()
 	ui.views.pressed.emit()
 	await capture("views")
 	press("Back")
@@ -567,7 +568,7 @@ func run():
 	assert(ui.page=="")
 	ui.cover.show_cover()
 	assert(ui.cover.start_button.text=="Continue railway")
-	assert("6 of 6 routes" in ui.cover.message.text)
+	assert("3 of 3 lines" in ui.cover.message.text)
 	await capture("resume")
 	print("Desk tests passed")
 	quit()
@@ -824,3 +825,74 @@ func check_exhibition():
 	assert(game.gallery.copies[0]==first[0] and game.gallery.copies[1]!=first[1] and game.gallery.copies[2]==first[2])
 	assert(game.gallery.atlas==atlas)
 	game.gallery.hang(s.album,7)
+
+func check_wire():
+	var s = game.service
+	var wire = s.wire
+	var funds: int = s.funds
+	ui.plan_button.pressed.emit()
+	press("Station projects")
+	press("Telegraph")
+	await capture("wire-plan")
+	for town in [2,0,1]:
+		press("Connect "+s.TOWNS[town])
+	assert(wire.stage==[1,1,1] and s.funds==funds-wire.COST*3)
+	press("Plan a trip")
+	for i in 4:
+		var p := maxi(0,i-1)
+		var f := mini(i,2)
+		assert("Telegraph" in ui.planner.cells[p*3+f].text)
+		ui.planner.cells[p*3+f].grab_focus()
+		if i==1:
+			await capture("wire-pair")
+		press("Book this trip")
+		ui.choose(3)
+		assert(game.moving and wire.active()==i)
+		game._process(14.1)
+		ui.plan_button.pressed.emit()
+		press("Station projects")
+		press("Telegraph")
+		if i==3:
+			break
+		assert(wire.stage[i]==wire.KEY)
+		press("Test the line    /    "+s.TOWNS[i])
+		if i==0:
+			press("Short tap")
+			assert("Try" in ui.key_feedback.text and wire.typed[0]=="")
+		for mark in wire.CALL[i]:
+			if i==0:
+				var tap := InputEventKey.new()
+				tap.keycode = KEY_PERIOD if mark=="." else KEY_MINUS
+				tap.pressed = true
+				game._unhandled_input(tap)
+				if wire.typed[i]=="-.":
+					await capture("sounder")
+			else:
+				press("Short tap" if mark=="." else "Long tap")
+		assert(ui.page=="wire" and wire.stage[i]==wire.PASSENGER)
+		press("Plan a trip")
+	await capture("wire-finale")
+	press("Visit the telegraph office")
+	ui.controls.hide()
+	game.update_view()
+	await capture("wire-office")
+	ui.controls.show()
+	game.reset_view()
+	ui.plan_button.pressed.emit()
+	press("Station projects")
+	press("Telegraph")
+	press("Follow the wires")
+	ui.controls.hide()
+	game.update_view()
+	await capture("poles")
+	ui.controls.show()
+	game.reset_view()
+	ui.plan_button.pressed.emit()
+	ui.planner.cells[4].grab_focus()
+	assert("Telegraph +$24" in ui.planner.notes.text)
+	press("Book this trip")
+	var before: int = s.funds
+	var price: int = s.fare(0,1)+s.fare(1,1)+wire.BONUS
+	ui.choose(3)
+	assert(s.funds==before+price)
+	game._process(14.1)

@@ -11,6 +11,8 @@ var page := ""
 var letter_route := 0
 var edition := 0
 var guest_page := 0
+var wire_town := 0
+var key_feedback: Label
 var photo_page := 0
 var cover := preload("res://title.gd").new()
 var shade := ColorRect.new()
@@ -240,6 +242,23 @@ func update():
 				hint = tour_hint()
 		elif not (s.done&3):
 			hint = "Open the Copper Hotel in Town to fund a traveling exhibition."
+	if s.show.finished==63 and not game.moving and s.district.pledge<0 and s.album.selected<0:
+		var wire = s.wire
+		left.text = "Telegraph    •    %d / 3 lines"%wire.active()
+		var bonus: int = s.wire_bonus(s.manifest[0],s.manifest[1])
+		if bonus:
+			hint = "Through service    •    $%d telegraph bonus included"%bonus
+		elif not wire.targets(s.manifest[0],s.manifest[1]).is_empty():
+			hint = "Telegraph crew    •    "+("Ready to depart" if s.done==7 else "Book the other fare")
+		elif not (s.done&3):
+			if wire.KEY in wire.stage:
+				hint = "A line is ready to test. Open Plan → Station projects → Telegraph."
+			elif not wire.built():
+				hint = "Six ribbons! Open Plan → Station projects to bring the telegraph to town."
+			elif wire.active()==3:
+				hint = "All lines open    •    Match both fares for $24 extra or mix towns for a tour."
+			else:
+				hint = "Open Plan for telegraph bookings and Station projects to check each line."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -299,7 +318,7 @@ func open(which: String):
 	page = which
 	if page!="projects":
 		planner = null
-	sheet.add_theme_constant_override("separation",8 if page in ["projects","town","views","gazette","fair","hotel","album","exhibition"] else 11)
+	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","views","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -320,6 +339,10 @@ func open(which: String):
 				fair_board()
 			else:
 				town()
+		"wire":
+			wire_board()
+		"sounder":
+			sounder()
 		"exhibition":
 			exhibition()
 		"routes":
@@ -536,6 +559,8 @@ func projects():
 		button(sheet,"Valley fair    /    %d of 3 venues"%s.fair.built.count(true),open.bind("town"),RED)
 	else:
 		var d = s.district
+		if s.show.finished==63:
+			button(sheet,"Telegraph    /    %d of 3 lines"%s.wire.active(),open.bind("wire"),RED)
 		if s.album.count()==3:
 			button(sheet,"Traveling exhibition    /    "+("%d of 6 routes"%s.show.different() if s.show.funded else "Build a gallery"),open.bind("exhibition"),RED)
 		if s.hotel.signatures()==3:
@@ -939,6 +964,7 @@ func route_book():
 		copy("%s    •    %s → %s → %s"%[mark,s.TOWNS[order[0]],s.TOWNS[order[1]],s.TOWNS[order[2]]])
 	if tour.different()==6:
 		copy("Six ribbons hang beneath the prints. “I thought I knew this valley,” she says. “Then we went the other way.”")
+		button(sheet,"Telegraph    /    Connect the valley",open.bind("wire"),RED)
 	button(sheet,"Back to the exhibition",open.bind("exhibition"),INK)
 
 func build_gallery():
@@ -947,3 +973,76 @@ func build_gallery():
 		game.play_effect(preload("res://audio/bell.wav"))
 		open("exhibition")
 		game.store_progress()
+
+func wire_board():
+	var wire = s.wire
+	heading("Railway telegraph    /    $%d"%s.funds)
+	if wire.active()==3:
+		copy("The last lamp comes on. A little after midnight the sounder wakes you. Three towns, one word each. GOOD. NIGHT. SOMEWHERE.")
+	else:
+		copy("Fund a line, send equipment by freight, tap the call sign and bring the operator by train. Use paid fares. A working line adds $24 when both fares go there.")
+	for i in 3:
+		var town: String = s.TOWNS[i]
+		match wire.stage[i]:
+			wire.CLOSED:
+				button(sheet,"Connect "+town+"    /    $%d"%wire.COST,build_line.bind(i)).disabled = s.funds<wire.COST
+			wire.FREIGHT:
+				copy("Freight to "+town+"    •    Send "+wire.GEAR[i]+".")
+			wire.KEY:
+				button(sheet,"Test the line    /    "+town,begin_call.bind(i),RED)
+			wire.PASSENGER:
+				copy("Passengers to "+town+"    •    Bring "+wire.OPERATOR[i]+" to the key.")
+			wire.LIVE:
+				label(sheet,town+"    /    On the wire",17,GREEN,true)
+				copy(wire.MESSAGE[i])
+	if wire.built():
+		button(sheet,"Visit the telegraph office",view.bind(game.wire_view))
+		if wire.active()==3:
+			button(sheet,"Follow the wires",view.bind(game.pole_view))
+	button(sheet,"Plan a trip",open.bind("planner"))
+	button(sheet,"Back to the train",close,INK)
+
+func build_line(i: int):
+	var first: bool = not s.wire.built()
+	if s.fund_line(i):
+		if first:
+			game.build_shop(4)
+		game.play_effect(preload("res://audio/bell.wav"))
+		open("wire")
+		game.store_progress()
+
+func begin_call(i: int):
+	wire_town = i
+	open("sounder")
+
+func sounder():
+	var wire = s.wire
+	heading("Call "+s.TOWNS[wire_town])
+	copy("Copy the signal below. Use the buttons or the period and minus keys. Take as long as you like.")
+	label(sheet,"Call sign      "+wire.marked(wire.CALL[wire_town]),23,GREEN,true)
+	key_feedback = label(sheet,"",18,INK)
+	key_display(false)
+	button(sheet,"Short tap    /    ·",send_mark.bind("."))
+	button(sheet,"Long tap    /    —",send_mark.bind("-"))
+	button(sheet,"Back to the telegraph",open.bind("wire"),INK)
+
+func key_display(missed: bool):
+	var wire = s.wire
+	var code: String = wire.typed[wire_town]
+	key_feedback.text = "Sent    "+(wire.marked(code) if code!="" else "…")
+	if missed:
+		key_feedback.text += "     Try that tap again."
+
+func send_mark(mark: String):
+	if page!="sounder":
+		return
+	var wire = s.wire
+	if not wire.tap(wire_town,mark):
+		key_display(true)
+		return
+	game.play_effect(preload("res://audio/dot.wav") if mark=="." else preload("res://audio/dash.wav"))
+	if wire.stage[wire_town]==wire.PASSENGER:
+		open("wire")
+	else:
+		key_display(false)
+	game.store_progress()

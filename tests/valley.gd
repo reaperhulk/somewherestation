@@ -15,6 +15,8 @@ func _init():
 			bridges += 1
 		previous = over_water
 	assert(bridges==2)
+	for pole in preload("res://wire_office.gd").POSTS:
+		assert(terrain.rail(pole.x,pole.z)>0.9)
 	var ridge := preload("res://mesas.gd").new()
 	var cliffs := ridge.mesh
 	assert(cliffs.get_surface_count()==1)

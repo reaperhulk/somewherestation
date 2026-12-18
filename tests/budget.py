@@ -37,6 +37,7 @@ if __name__ == "__main__":
         "pipes": (69, 96554),
         "hotel": (25, 130630),
         "gallery": (26, 131990),
+        "wire-office": (22, 128532),
         "boarding": (63, 115492),
         "east-tunnel": (38, 104738),
         "trestle": (34, 122502),

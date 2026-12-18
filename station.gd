@@ -242,6 +242,7 @@ func play_effect(sample: AudioStream):
 
 func act(i):
 	var pledge: int = service.district.pledge
+	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
 	var previous_recipes: int = service.fair.recipes
 	var previous_rooms: Array = service.hotel.rooms.duplicate()
@@ -252,7 +253,7 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
-		construction = building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		construction = lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -290,6 +291,8 @@ func build_shop(level: int):
 				add_child(gallery)
 			gallery.cabinet(shop,service.show)
 			gallery.hang(service.album,service.show.mounted())
+		if service.wire.built():
+			preload("res://wire_office.gd").build(shop,service.wire)
 		shop.hotel_balcony(service.hotel)
 		shop.street_lamps()
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
@@ -361,6 +364,9 @@ func _unhandled_input(event):
 				KEY_L: darkroom.light()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
+			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
+			return
 		if desk.page in ["passengers","freight"] and event.keycode==KEY_P:
 			desk.toggle_loading()
 			return
@@ -562,6 +568,22 @@ func press_view():
 	yaw = -0.12
 	pitch = 0.086
 	distance = 4.45
+	update_view()
+
+func wire_view():
+	street_view()
+	focus = preload("res://wire_office.gd").BASE+Vector3(0,1.224,0.17)
+	distance = 3.65
+	yaw = 0.23
+	pitch = 0.122
+	update_view()
+
+func pole_view():
+	wire_view()
+	distance = 9.4
+	pitch = 0.37
+	yaw = -0.6
+	focus += Vector3.BACK*1.2
 	update_view()
 
 func gallery_view():

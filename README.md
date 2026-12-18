@@ -101,12 +101,29 @@ Take paid passengers to the current show and send its plates ahead by freight. Y
 
 The Depart total includes the bonus. Hotel stays and postage can advance on the same trip. Other bookings and donated excursions leave the tour where it was. The route book tracks all six orders. Each new route earns a ribbon beneath the print of its first town. Red, green and blue ribbons mark Red Bluff, Cottonwood and Silver Bend as the second town. Return to the exhibition to read each town’s response or see your own prints under the gallery lamps.
 
+### Railway telegraph
+
+After earning all six ribbons, open **Plan → Station projects → Telegraph** or use the shortcut in the exhibition route book. Each town costs $500 to connect. Start in any order. The first investment builds an office beside the Gazette stand.
+
+1. Send paid freight to a funded town. The equipment travels with the shipment.
+2. Choose **Test the line**. Copy the call sign with the short and long buttons or the period and minus keys. Listen for the gap between the two clicks or follow the marks on screen. Each correct tap saves immediately. An incorrect tap leaves your progress in place. There is no timer.
+3. Book paid passengers to that town on a later train to bring the operator. A lamp lights at the counter, another span of wire goes up over the creek bank and a telegram arrives.
+
+| Town | Equipment | Operator | Call sign |
+| --- | --- | --- | --- |
+| Red Bluff | Brass sounder | Ramón | `-...` |
+| Cottonwood | Glass insulators | Inés | `.--` |
+| Silver Bend | Copper wire | Mr. Bell | `...` |
+
+One train can bring an operator and supply the next town. Donated trips pause all line work. Once a line opens, matching both paid fares to its town earns an extra $24 on every subsequent trip. This gives through trains a lasting reward alongside the mixed exhibition routes. Open the telegraph office after connecting all three towns to read the midnight message and follow the wires.
+
 ### Controls
 
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
+| Period / minus | Send a short or long tap while testing a telegraph line. |
 | R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
 | V | Open Views to choose a camera or change the light. |
 | D | Watch the depot. Press D again for the stationmaster and clock. The last coach clears the flag about four seconds after departure. |
@@ -152,7 +169,7 @@ Use Run workflow with the Metal option only for occasional relative checks on a 
 
 The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
-The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate all six sounds. No sample packs are needed.
+The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the six station sounds and both telegraph key strokes. No sample packs are needed.
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of the mix through Godot with a moving listener, checks that the trestle is louder than the far bank and verifies that the final mute reaches silence.
 
@@ -200,6 +217,7 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Completed cider stall | 28 | 123,436 |
 | Copper Hotel balcony | 25 | 130,630 |
 | Traveling exhibition | 26 | 131,990 |
+| Telegraph office with all three lamps | 22 | 128,532 |
 
 Freight reuses box, cylinder and sphere batches. Hidden batches skip rendering once their loads are gone. The new clothes and joints add 2,304 primitives to the occupied platform view at the same 64 draw calls. The water pipes need extra geometry for the open ends.
 

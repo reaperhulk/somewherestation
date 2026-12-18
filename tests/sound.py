@@ -107,3 +107,18 @@ def waltz():
 
 render('water',1.65,water)
 waltz()
+
+
+def sounder(length):
+    # A key strike pulls the armature down, then the spring lifts it back.
+    def strike(t, noise):
+        down = exp(-54*t)*(noise*0.63+0.29*sin(tau*670*t)+0.18*sin(tau*1594*t))
+        if t<length:
+            return down
+        u = t-length
+        return down+exp(-63*u)*(noise*0.43+0.34*sin(tau*915*u)+0.17*sin(tau*2096*u))
+    return strike
+
+
+render("dot",0.21,sounder(.083))
+render("dash",0.38,sounder(.249))

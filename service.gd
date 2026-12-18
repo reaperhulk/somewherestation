@@ -37,9 +37,21 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var wire := preload("res://telegraph.gd").new()
 var show := preload("res://exhibition.gd").new()
 var album := preload("res://album.gd").new()
 var hotel := preload("res://hotel.gd").new()
+
+func fund_line(town: int) -> bool:
+	if show.finished!=63 or town not in range(3) or funds<wire.COST or wire.stage[town]!=wire.CLOSED:
+		return false
+	funds -= wire.COST
+	wire.stage[town] = wire.FREIGHT
+	last_report = "Send "+wire.GEAR[town]+" by freight to "+TOWNS[town]+"."
+	return true
+
+func wire_bonus(p: int, f: int) -> int:
+	return wire.BONUS if district.pledge<0 and p==f and p in range(3) and wire.stage[p]==wire.LIVE else 0
 
 func open_gallery() -> bool:
 	if album.count()!=3 or show.funded or funds<show.COST:
@@ -153,7 +165,7 @@ func fare(kind: int, town: int) -> int:
 	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
 func pair_quote(passenger: int, freight: int) -> int:
-	return fare(0,passenger)+fare(1,freight)+show_bonus(passenger,freight)
+	return fare(0,passenger)+fare(1,freight)+show_bonus(passenger,freight)+wire_bonus(passenger,freight)
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -217,6 +229,10 @@ func dispatch() -> int:
 			last_report = "Exhibition in "+TOWNS[town]+"."
 			if show.leg==0:
 				last_report = "Tour complete! Visit the gallery beside the Copper Hotel."
+		if wire.built():
+			var report: String = wire.deliver(town,manifest[1],TOWNS)
+			if report!="":
+				last_report = report
 		if last_report=="":
 			last_report = "Regular valley service."
 	elif town==manifest[1]:
@@ -262,6 +278,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","album",[album.selected,album.plates])
 	if show.funded:
 		data.set_value("station","exhibition",[show.route,show.leg,show.finished,show.circuits])
+	if wire.built():
+		data.set_value("station","telegraph",[wire.stage,wire.typed])
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -307,6 +325,7 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	show = preload("res://exhibition.gd").new()
+	wire = preload("res://telegraph.gd").new()
 	album = preload("res://album.gd").new()
 	hotel = preload("res://hotel.gd").new()
 	mail_open = false
@@ -328,4 +347,6 @@ func restore(path: String) -> int:
 		album.restore(data.get_value("station","album",[]))
 	if album.count()==3:
 		show.restore(data.get_value("station","exhibition",[]))
+	if show.finished==63:
+		wire.restore(data.get_value("station","telegraph",[]))
 	return state[4]

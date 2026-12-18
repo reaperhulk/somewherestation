@@ -53,6 +53,10 @@ func scatter(terrain):
 		if x>=7.1 and x<8.2 and z>-2.3 and z< -0.48:
 			x += 1.15
 			y = terrain.elevation(x,z)
+		if x< -7.1 and x> -9.27 and z>0.24 and z<2.4:
+			x += 0.94
+			z = 2.46+0.49*z
+			y = terrain.elevation(x,z)
 		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)
 
 func build(terrain):
