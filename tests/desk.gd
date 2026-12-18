@@ -12,7 +12,9 @@ func capture(title: String):
 		return
 	for i in 4:
 		await RenderingServer.frame_post_draw
-	if ui.page!="":
+	if ui.page=="cover":
+		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
+	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
 	if title in ["station","night","fair","boarding","north-row"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
@@ -35,6 +37,11 @@ func run():
 	game.set_process(false)
 	assert(not game.persist)
 	ui = game.desk
+	ui.cover.show_cover()
+	assert(root.gui_get_focus_owner()==ui.cover.start_button)
+	await capture("cover")
+	ui.cover.start_button.pressed.emit()
+	assert(ui.controls.visible and ui.page=="")
 	ui.open("welcome")
 	assert(ui.actions[0].focus_mode==Control.FOCUS_NONE)
 	assert(root.gui_get_focus_owner().text=="Open the station")
@@ -42,6 +49,12 @@ func run():
 	press("Open the station")
 	assert(ui.actions[0].focus_mode==Control.FOCUS_ALL)
 	await capture("station")
+	ui.views.pressed.emit()
+	press("Ride with")
+	assert(game.follow)
+	ui.views.pressed.emit()
+	press("Whole railway")
+	assert(not game.follow and ui.page=="")
 	ui.choose(4)
 	press("Letters")
 	assert("survey stakes" in ui.sheet.get_child(3).text)
@@ -52,7 +65,11 @@ func run():
 	game.update_view()
 	await capture("diorama")
 	if render:
-		game.depot_view()
+		ui.controls.show()
+		ui.views.pressed.emit()
+		press("Depot")
+		ui.controls.hide()
+		game.update_view()
 		await capture("express")
 		game.reset_view()
 	ui.controls.show()
@@ -216,6 +233,9 @@ func run():
 	game._process(14.1)
 	game.reset_view()
 	game.update_view()
+	ui.views.pressed.emit()
+	await capture("views")
+	press("Back")
 	ui.open("menu")
 	press("New railway")
 	assert(root.gui_get_focus_owner().text=="Back")
@@ -227,5 +247,9 @@ func run():
 	await capture("menu")
 	press("Resume")
 	assert(ui.page=="")
+	ui.cover.show_cover()
+	assert(ui.cover.start_button.text=="Continue railway")
+	assert("North Row" in ui.cover.message.text)
+	await capture("resume")
 	print("Desk tests passed")
 	quit()

@@ -43,7 +43,7 @@ func deliver() -> String:
 	pledge = -1
 	if stage[site]==3:
 		rides += 1
-		return "%s    •    %d free excursions so far."%[OUTINGS[site],rides]
+		return "%s    •    %d free excursion%s so far."%[OUTINGS[site],rides,"" if rides==1 else "s"]
 	stage[site] += 1
 	if stage[site]==3:
 		return OPENING[site]

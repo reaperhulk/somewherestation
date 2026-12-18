@@ -1,0 +1,113 @@
+extends Control
+
+# The cover uses the live depot, including the player's current train and town.
+var desk
+var game
+var column := VBoxContainer.new()
+var start_button: Button
+var elapsed := 0.0
+var fresh := false
+var message: Label
+
+func build(ui):
+	desk = ui
+	game = ui.game
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var wash := TextureRect.new()
+	var gradient := GradientTexture2D.new()
+	gradient.gradient = Gradient.new()
+	gradient.gradient.offsets = PackedFloat32Array([0.0,0.22,0.39,0.63,1.0])
+	gradient.gradient.colors = PackedColorArray([Color("091f22ff"),Color("0c2326fa"),Color("102729cc"),Color("14202216"),Color("25191d00")])
+	wash.texture = gradient
+	wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(wash)
+	wash.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(column)
+	column.add_theme_constant_override("separation",12)
+	column.anchor_top = 0.5
+	column.anchor_bottom = 0.5
+	column.offset_left = 70
+	column.offset_right = 470
+	column.grow_vertical = GROW_DIRECTION_BOTH
+	column.grow_horizontal = GROW_DIRECTION_END
+
+func rule():
+	var bar := ColorRect.new()
+	bar.color = Color("d39053")
+	bar.custom_minimum_size = Vector2(0,2)
+	column.add_child(bar)
+
+func show_cover():
+	for item in column.get_children():
+		column.remove_child(item)
+		item.queue_free()
+	var s = game.service
+	fresh = s.day==1 and s.done==0 and s.level==0
+	desk.controls.hide()
+	desk.shade.hide()
+	desk.set_desk_focus(false)
+	desk.page = "cover"
+	show()
+	desk.label(column,"A R I Z O N A    T E R R I T O R Y      /      1 8 8 7",14,desk.HONEY)
+	rule()
+	var title: Label = desk.label(column,"Somewhere\nStation",60,desk.CREAM,true)
+	title.add_theme_constant_override("line_spacing",-9)
+	var detail := "Take charge of a desert depot. Bring three towns together, one train at a time."
+	if not fresh:
+		var chapter := "Main Street    •    %d of 4 built"%s.level
+		if s.fair.opened:
+			chapter = "North Row    •    %d of 3 open"%s.district.stage.count(3)
+		elif s.celebrated:
+			chapter = "Valley fair    •    %d of 6 arrivals"%(s.fair.guests[0]+s.fair.guests[1]+s.fair.guests[2])
+		elif s.level==4:
+			chapter = "The first night train"
+		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
+	message = desk.label(column,detail,19)
+	message.custom_minimum_size = Vector2(400,62)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rule()
+	start_button = desk.button(column,"Begin your first day" if fresh else "Continue railway",enter_station,desk.RED)
+	start_button.custom_minimum_size.y = 56
+	start_button.add_theme_font_size_override("font_size",19)
+	desk.button(column,"How to play",settings.bind("welcome"))
+	desk.button(column,"Settings",settings.bind("options"))
+	desk.button(column,"Quit",quit_game,desk.INK)
+	start_button.grab_focus()
+	game.depot_view()
+	game.focus = Vector3(-4.67,1.36,4.07)
+	game.distance = 12.7
+	game.pitch = 0.245
+	game.yaw = -0.54
+	game.update_view()
+
+func settings(which: String):
+	column.hide()
+	desk.open(which)
+
+func return_to_cover():
+	desk.page = "cover"
+	desk.shade.hide()
+	column.show()
+	start_button.grab_focus()
+
+func enter_station():
+	hide()
+	desk.controls.show()
+	game.reset_view()
+	desk.close()
+	if game.service.level==4 and not game.service.celebrated:
+		game.evening = 1
+		game.sunset = true
+		game.lighting()
+		desk.open("finale")
+	game.update_view()
+
+func quit_game():
+	# Nothing on the cover changes the campaign. Preferences save on change.
+	game.get_tree().quit()
+
+func animate(delta: float):
+	elapsed += delta
+	game.scenery.fan.rotate_z(delta*0.56)
+	game.yaw = -0.54+0.053*sin(elapsed*0.18)
+	game.update_view()

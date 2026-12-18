@@ -17,6 +17,7 @@ run_suite campaign Campaign
 run_suite valley Valley
 run_suite railway Railway -- --integration
 run_suite desk Desk -- --integration
+XDG_DATA_HOME="$(mktemp -d "$PWD/build/launch-XXXXXX")" run_suite launch Launch
 godot --headless --export-release Linux build/Station.x86_64
 chmod +x build/Station.x86_64
 timeout 90 build/Station.x86_64 --headless -- --smoke | grep 'Station ready'

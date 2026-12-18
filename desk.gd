@@ -9,6 +9,7 @@ var game
 var s
 var page := ""
 var letter_route := 0
+var cover := preload("res://title.gd").new()
 var shade := ColorRect.new()
 var sheet := VBoxContainer.new()
 var actions := []
@@ -17,6 +18,7 @@ var instruction: Label
 var progress := ProgressBar.new()
 var left: Label
 var menu: Button
+var views: Button
 var footer := HBoxContainer.new()
 var controls := VBoxContainer.new()
 var title_font := SystemFont.new()
@@ -83,6 +85,8 @@ func build(station):
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
+	header.add_theme_constant_override("separation",10)
+	views = button(header,"  Views   ·   V  ",open.bind("views"),INK)
 	menu = button(header,"  Menu   ·   Esc  ",open.bind("menu"),INK)
 	var gap := Control.new()
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -110,6 +114,9 @@ func build(station):
 		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item.custom_minimum_size.y = 58
 		actions.append(item)
+	add_child(cover)
+	cover.build(self)
+	cover.hide()
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color("0d131a99")
@@ -164,6 +171,12 @@ func update():
 				hint = "Open Town to fund North Row with your earnings."
 			elif (s.done&3) in [1,2]:
 				hint = "Book a regular fare or open Town to donate space."
+	if s.day==1 and not game.moving:
+		if not (s.done&3):
+			hint = "Start with Passengers. Choose a town for your first train."
+		elif (s.done&3) in [1,2]:
+			var other := 1 if s.done&1 else 0
+			hint = "Open %s. Choose %s for a stamp, or take a higher fare."%[s.TASKS[other],s.TOWNS[s.manifest[1-other]]]
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -200,7 +213,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[menu]:
+	for item in actions+[menu,views]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
@@ -239,13 +252,34 @@ func open(which: String):
 			button(sheet,"Back to the railway",close,RED)
 		"letters":
 			letters()
+		"views":
+			heading("Around the railway")
+			copy("Drag to orbit, right-drag to pan and scroll to zoom. Trackpads also support pinch and two-finger pan.")
+			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
+			button(sheet,"Depot    /    D",view.bind(game.depot_view))
+			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
+			button(sheet,"Ride with the engine    /    F",view.bind(game.engine_view))
+			button(sheet,"Main Street    /    T",view.bind(game.street_view))
+			if s.fair.opened:
+				button(sheet,"North Row",view.bind(game.row_view))
+			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
+			button(sheet,"Back",close,INK)
+		"options":
+			heading("Settings")
+			copy("Eco reduces shadows and turns off depth blur. Balanced keeps the tilt-shift effect. Ultra draws at full resolution with smoother edges.")
+			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
+			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
+			button(sheet,"Back",cover.return_to_cover,INK)
 		"welcome":
 			heading("Your first departure")
 			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
 			copy("1    Book passengers and freight. Match towns to earn a stamp, or mix bookings for higher fares.")
 			copy("2    Fill the tender and dispatch the train. Each trip pays for a piece of Main Street.")
 			copy("3    Open Town to spend your earnings. Collect three stamps from each town to light Main Street.")
-			button(sheet,"Open the station",close,RED)
+			if cover.visible:
+				button(sheet,"Back",cover.return_to_cover,RED)
+			else:
+				button(sheet,"Open the station",close,RED)
 		"finale":
 			heading("The first night train")
 			copy("The band from Silver Bend strikes up as the lamps flicker on. The schoolchildren hand out copies of the Gazette. For the first time, every family can catch the evening train home.")
@@ -380,7 +414,13 @@ func settings(index: int):
 		game.act(5)
 	else:
 		game.toggle_sound()
-	open("menu")
+	var prefix := "Graphics" if index==5 else "Sound"
+	for node in sheet.get_children():
+		if node is Button and node.text.begins_with(prefix):
+			var value: String = ["Eco","Balanced","Ultra"][game.quality] if index==5 else ("Off" if game.muted else "On")
+			node.text = prefix+"    /    "+value
+			node.grab_focus()
+			break
 
 func fair_board():
 	var fair = s.fair
@@ -464,5 +504,9 @@ func cancel_donation():
 	game.store_progress()
 
 func visit_row():
+	view(game.row_view)
+
+func view(change: Callable):
 	close()
-	game.row_view()
+	change.call()
+	game.update_view()

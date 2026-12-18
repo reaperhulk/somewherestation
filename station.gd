@@ -129,13 +129,9 @@ func _ready():
 		var prefs := ConfigFile.new()
 		if prefs.load("user://options.cfg")==OK:
 			muted = prefs.get_value("audio","muted",false)==true
-		if service.level==4 and not service.celebrated:
-			evening = 1
-			sunset = true
-			lighting()
-			desk.open("finale")
-		elif service.day==1 and service.done==0:
-			desk.open("welcome")
+			var tier = prefs.get_value("video","tier",quality)
+			if tier is int and tier in range(3):
+				quality = tier
 	if "--eco" in args:
 		quality = 0
 	if "--ultra" in args:
@@ -143,6 +139,8 @@ func _ready():
 	configure()
 	refresh()
 	update_view()
+	if persist:
+		desk.cover.show_cover()
 	if "--portrait" in args:
 		desk.controls.hide()
 		follow = true
@@ -179,10 +177,18 @@ func toggle_sound():
 		mechanism.exhaust.stop()
 	else:
 		play_effect(preload("res://audio/clack.wav"))
-	if persist:
-		var prefs := ConfigFile.new()
-		prefs.set_value("audio","muted",muted)
-		prefs.save("user://options.cfg")
+	save_options()
+
+func save_options():
+	if not persist:
+		return
+	var prefs := ConfigFile.new()
+	prefs.set_value("audio","muted",muted)
+	prefs.set_value("video","tier",quality)
+	if prefs.save("user://options.cfg")!=OK:
+		desk.instruction.text = "Could not save preferences. Check free disk space."
+		if desk.page!="":
+			desk.copy(desk.instruction.text)
 
 func exit_game():
 	if store_progress():
@@ -229,6 +235,8 @@ func act(i):
 	elif i == 5:
 		quality = (quality+1)%3
 		configure()
+		save_options()
+		return
 	refresh()
 	store_progress()
 
@@ -307,7 +315,12 @@ func _unhandled_input(event):
 		if desk.page=="" and not desk.controls.visible and event.keycode==KEY_ESCAPE:
 			desk.controls.show()
 			return
+		if desk.page=="cover":
+			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.cover.visible:
+				desk.cover.return_to_cover()
+				return
 			if desk.page=="finale":
 				desk.acknowledge()
 			elif desk.page=="letters":
@@ -316,6 +329,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
+			desk.open("views")
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode>=KEY_1 and event.keycode<=KEY_5:
 			desk.choose(event.keycode-KEY_1)
@@ -332,19 +348,14 @@ func _unhandled_input(event):
 		elif not moving:
 			platform_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
-		end_platform_view()
-		street_mode = false
-		follow = not follow
 		if follow:
-			distance = 10
-			pitch = 0.27
-			yaw = -0.44
-		else:
 			reset_view()
+		else:
+			engine_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_M:
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
-		sunset = not sunset
+		toggle_dusk()
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,6,65)
 	if event is InputEventPanGesture:
@@ -370,6 +381,17 @@ func _unhandled_input(event):
 func pan(amount: Vector2):
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
 	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
+
+func toggle_dusk():
+	sunset = not sunset
+
+func engine_view():
+	end_platform_view()
+	street_mode = false
+	follow = true
+	distance = 10
+	pitch = 0.27
+	yaw = -0.44
 
 func depot_view():
 	reset_view()
@@ -470,6 +492,9 @@ func update_view():
 	camera.attributes.dof_blur_near_distance = distance*0.74
 
 func _process(delta):
+	if desk.page=="cover":
+		desk.cover.animate(delta)
+		return
 	if desk.page!="":
 		return
 	for sequence in loading:
