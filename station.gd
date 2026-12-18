@@ -15,6 +15,9 @@ var pitch := 0.59
 var distance := 46.0
 var journey := 0.0
 var moving := false
+var evening := 0.0
+var sunset := false
+var lamps := []
 var buttons := []
 var status := Label.new()
 var quality := 1
@@ -50,6 +53,16 @@ func _ready():
 	sun.light_energy = 1.35
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 75
+	for x in [-2.9,0.82]:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color("ffac52")
+		lamp.omni_range = 3.4
+		lamp.position = Vector3(x,1.74,5.85)
+		lamps.append(lamp)
+		add_child(lamp)
+	sunset = "--dusk" in args
+	evening = float(sunset)
+	lighting()
 	persist = not ("--bench" in args or "--smoke" in args)
 	if persist:
 		quality = service.restore(SAVE)
@@ -123,6 +136,8 @@ func act(i):
 		service.serve(i)
 	elif i == 3 and not moving and service.dispatch():
 		moving = true
+		if persist:
+			sunset = true
 	elif i == 4 and service.improve():
 		build_shop(service.level)
 	elif i == 5:
@@ -168,7 +183,21 @@ func refresh():
 	buttons[4].text = "Town complete" if level==4 else "%s   $%d" % [service.PROJECTS[level],service.COSTS[level]]
 	buttons[5].text = ["Eco","Balanced","Ultra"][quality]+"   /   Quality"
 
+func lighting():
+	var env := camera.environment
+	env.background_color = Color("30212a").lerp(Color("1b1832"),evening)
+	env.ambient_light_color = Color("d6e1ff").lerp(Color("94aaff"),evening)
+	env.ambient_light_energy = lerpf(0.38,0.55,evening)
+	sun.light_color = Color("ffe4b7").lerp(Color("ff9464"),evening)
+	sun.light_energy = lerpf(1.03,0.24,evening)
+	sun.rotation_degrees.x = lerpf(-29,-12,evening)
+	for lamp in lamps:
+		lamp.visible = evening>0.01
+		lamp.light_energy = 3.0*evening
+
 func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
+		sunset = not sunset
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			yaw -= event.relative.x*0.006
@@ -197,11 +226,16 @@ func update_view():
 		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 func _process(delta):
+	scenery.fan.rotate_z(delta*0.56)
+	if evening != float(sunset):
+		evening = move_toward(evening,float(sunset),delta*0.45)
+		lighting()
 	if moving and not "--bench" in args:
 		journey += delta/14
 		if journey >= 1:
 			journey = 0
 			moving = false
+			sunset = false
 			refresh()
 	if "--bench" in args:
 		benchmark()

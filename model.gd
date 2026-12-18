@@ -1,7 +1,9 @@
 extends Node3D
 
 # Batch repeated parts per moving assembly, keeping paint as per-instance data.
-var groups := [[], [], [], []]
+var groups := [[], [], [], [], [], []]
+var fan: MultiMeshInstance3D
+var moving_stock := false
 var scatter: MultiMeshInstance3D
 static var grain: ImageTexture
 
@@ -30,27 +32,31 @@ func post(x, z, h, color, width = 0.1):
 	part(Vector3(x,h/2,z),Vector3(width,h,width),color)
 
 func finish():
-	for shape in 4:
+	for shape in groups.size():
 		var items: Array = groups[shape]
 		if items.is_empty():
 			continue
 		var mesh: Mesh
 		match shape:
-			0: mesh = BoxMesh.new()
+			0, 4, 5: mesh = BoxMesh.new()
 			1:
 				var drum := CylinderMesh.new()
 				drum.top_radius = 0.5
 				drum.bottom_radius = 0.5
 				drum.height = 1.0
-				drum.radial_segments = 20
+				drum.radial_segments = 12
 				drum.rings = 0
 				mesh = drum
 			2, 3:
 				var rock := SphereMesh.new()
 				rock.radial_segments = 5 if shape==3 else 7
-				rock.rings = 1 if shape==3 else 3
+				rock.rings = 1 if shape==3 else 2
 				mesh = rock
-		var mat := surface() if shape==0 else StandardMaterial3D.new()
+		var mat := surface() if shape==0 and not moving_stock else StandardMaterial3D.new()
+		if shape==4:
+			mat.emission_enabled = true
+			mat.emission = Color("ff9a2c")
+			mat.emission_energy_multiplier = 2.0
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
 		mesh.material = mat
@@ -64,9 +70,10 @@ func finish():
 			batch.set_instance_color(i,items[i][1])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
-		if shape==3:
+		if shape in [3,4,5]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			scatter = node
+			if shape==3:
+				scatter = node
 		add_child(node)
 		items.clear()
 
@@ -78,38 +85,55 @@ const ROOF = "99402c"
 
 func landscape(path: Curve3D):
 	rng.seed = 1887
-	for layer in 5:
-		part(Vector3(0,-1.45+layer*0.32,0),Vector3(32.4 if layer==0 else 32,0.34,22.4 if layer==0 else 22),["40241c","a35234","cc7043","bb5c35","dca264"][layer])
+	var valley := preload("res://valley.gd").new()
+	add_child(valley)
+	valley.build(surface().albedo_texture)
+	part(Vector3(0,-1.45,0),Vector3(32.6,0.35,22.6),"452620")
+	part(Vector3(0,-1.26,0),Vector3(32.23,0.09,22.23),"a66532")
 	for i in 301:
 		var angle := TAU*i/300.0
 		path.add_point(Vector3(-12*sin(angle),0,7.8*cos(angle)))
-	var step := path.get_baked_length()/300
-	for i in 300:
+	var step := path.get_baked_length()/240
+	for i in 240:
 		var frame := path.sample_baked_with_rotation(i*step)
 		var yaw := frame.basis.get_euler().y
 		var rot := Vector3(0,yaw,0)
-		part(frame.origin,Vector3(1.42,0.09,step*1.13),"897566",rot)
-		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot)
+		if valley.river(frame.origin.x,frame.origin.z) < 1.95:
+			for side in [-1,1]:
+				part(frame*Vector3(0.48*side,-0.07,0),Vector3(0.15,0.19,step*1.15),WOOD,rot)
+				if i%4==0:
+					part(frame*Vector3(0.48*side,-0.53,0),Vector3(0.14,1,0.14),WOOD,rot)
+					part(frame*Vector3(0,-0.47,0),Vector3(0.1,1.13,0.1),WOOD,Vector3(0,yaw,side*0.92))
+		else:
+			part(frame.origin,Vector3(1.42,0.09,step*1.13),"897566",rot,5)
+		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5)
 		for side in [-1,1]:
-			part(frame*Vector3(side*0.38,0.14,0),Vector3(0.06,0.08,step*1.15),"554c43",rot)
-	for center in [Vector3(-11,0,-8),Vector3(-6,0,-9.8),Vector3(10,0,-8),Vector3(14.25,0,-3)]:
-		for i in 14:
-			var p: Vector3 = center+Vector3(rng.randf_range(-0.8,0.8),0,rng.randf_range(-0.3,0.3))
-			var height := rng.randi_range(4,11)
-			for j in height:
-				var width := (1.0-j*0.052)*rng.randf_range(2,2.4)
-				part(p+Vector3.UP*(j*0.45+0.2),Vector3(width,0.5,width*0.77),["ab4525","c7562b","dd7947","c7663e"][j%4],Vector3(0,i*0.7,0),0)
+			part(frame*Vector3(side*0.38,0.14,0),Vector3(0.06,0.08,step*1.15),"554c43",rot,5)
+	for mesa in [Vector4(-13.6,0,-8.1,3.3),Vector4(-4.3,0,-9.86,4.4),Vector4(3.7,0,-9.85,3.3),Vector4(11.7,0,-8,5.5),Vector4(14.5,0,-4,3.2)]:
+		for i in 11:
+			var x: float = mesa.x+rng.randf_range(-1.25,1.25)
+			var z: float = mesa.z+rng.randf_range(-0.3,0.3)
+			var peak: float = mesa.w*(1-0.32*absf(x-mesa.x))+rng.randf_range(-0.24,0.24)
+			for j in 12:
+				var width := (1.0-j*0.048)*rng.randf_range(1.85,2.2)
+				var y := 0.32+peak*(j+0.5)/12
+				var paint = ["974527","bd582d","a94b2a","c86634","d37747","e68a51"][j/2]
+				part(Vector3(x,y,z),Vector3(width,peak/12+0.015,width*0.64),paint,Vector3(0,i*0.09,0))
 	for i in 1750:
 		var x := rng.randf_range(-15.8,15.8)
 		var z := rng.randf_range(-10.8,10.8)
 		var radius := Vector2(x/12,z/7.8).length()
 		if abs(radius-1)<0.11 or (abs(x)<7 and abs(z)<6.4):
 			continue
-		var r := rng.randf_range(0.04,0.28)
+		var y := valley.elevation(x,z)
+		if y < -0.6:
+			continue
+		var r := rng.randf_range(0.06,0.35)
 		var paint = ["846038","6d713b","ac6743","d89151","6b783f"][i%5]
 		for k in 3:
-			part(Vector3(x+0.1*k,r*0.3,z),Vector3(r,r*rng.randf_range(0.5,2),r),paint,Vector3(0,0,k-1),3)
+			part(Vector3(x+0.08*k,y+r*0.34,z),Vector3(r,r*rng.randf_range(0.5,2),r),paint,Vector3(0,0,k-1),3)
 	depot()
+	ranch()
 	finish()
 
 func depot():
@@ -118,7 +142,7 @@ func depot():
 	house(-1,4.1,5.6,1.95,"f3ca82")
 	for x in [-3.7,-2,0,1.7]:
 		post(x,5.95,2.2,GREEN)
-		part(Vector3(x,1.92,5.85),Vector3(0.16,0.27,0.16),"ffbd43")
+		part(Vector3(x,1.92,5.85),Vector3(0.13,0.22,0.13),"ffbd43",Vector3.ZERO,4)
 	for x in [2.75,3.85]:
 		for z in [3.8,4.9]:
 			post(x,z,2.35,WOOD,0.18)
@@ -148,11 +172,12 @@ func house(x,z,w,h,paint):
 		part(Vector3(wx,1.16,z+1.1),Vector3(0.78,1,0.09),GREEN)
 		for a in [-1,1]:
 			for b in [-1,1]:
-				part(Vector3(wx+a*0.16,1.16+b*0.2,z+1.16),Vector3(0.26,0.34,0.04),"ffbe56")
+				part(Vector3(wx+a*0.16,1.16+b*0.2,z+1.16),Vector3(0.26,0.34,0.04),"ffbe56",Vector3.ZERO,4)
 	part(Vector3(x,0.86,z+1.12),Vector3(0.68,1.72,0.13),GREEN)
 	part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
 
 func rolling_stock(engine: bool):
+	moving_stock = true
 	part(Vector3(0,0.72,0),Vector3(3.38,0.22,1.06),IRON)
 	for x in [-1.28,-0.74,0.1,0.99]:
 		var d = 0.84 if engine and x>0 else 0.48
@@ -166,7 +191,7 @@ func rolling_stock(engine: bool):
 		for x in [-1.18,-0.49,0.12]:
 			part(Vector3(x,1.76,0),Vector3(0.32,0.57,0.32),BRASS,Vector3.ZERO,1)
 		part(Vector3(-1.18,2.06,0),Vector3(0.55,0.38,0.55),IRON,Vector3.ZERO,1)
-		part(Vector3(-1.57,1.54,0),Vector3(0.2,0.28,0.28),"ffe38a")
+		part(Vector3(-1.57,1.54,0),Vector3(0.2,0.28,0.28),"ffe38a",Vector3.ZERO,4)
 		part(Vector3(1,1.25,0),Vector3(1,1.12,1.05),"8c3022")
 		part(Vector3(1,1.52,0),Vector3(0.63,0.49,1.08),IRON)
 		for i in 10:
@@ -177,3 +202,43 @@ func rolling_stock(engine: bool):
 			part(Vector3(i*0.38-1.33,1.48,0),Vector3(0.27,0.45,1.07),"493534")
 	part(Vector3(1 if engine else 0,1.93,0),Vector3(1.33 if engine else 3.4,0.15,1.25),IRON)
 	finish()
+
+func ranch():
+	# Raised wind pump at the east end of Main Street.
+	var hub := Vector3(7.7,3.85,0.35)
+	for side in [-1,1]:
+		for depth in [-1,1]:
+			part(Vector3(7.7+0.37*side,1.76,0.32*depth),Vector3(0.105,3.7,0.105),WOOD,Vector3(-0.12*depth,0,0.13*side))
+		for i in 4:
+			part(Vector3(7.7,0.42+i*0.8,0.45*side),Vector3(1.17-0.15*i,0.07,0.1),WOOD)
+	part(Vector3(7.7,3.27,0),Vector3(0.95,0.11,0.75),WOOD)
+	var rotor := MultiMesh.new()
+	rotor.transform_format = MultiMesh.TRANSFORM_3D
+	rotor.mesh = BoxMesh.new()
+	var zinc := StandardMaterial3D.new()
+	zinc.albedo_color = Color("ac9780")
+	zinc.metallic = 0.38
+	rotor.mesh.material = zinc
+	rotor.instance_count = 16
+	for blade in 16:
+		var angle := blade*TAU/16
+		var offset := Vector3(0,0.66,0).rotated(Vector3.BACK,angle)
+		var basis_blade := Basis(Vector3.BACK,angle)*Basis(Vector3.UP,0.49)
+		rotor.set_instance_transform(blade,Transform3D(basis_blade.scaled_local(Vector3(0.19,0.8,0.035)),offset))
+	fan = MultiMeshInstance3D.new()
+	fan.multimesh = rotor
+	fan.position = hub
+	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(fan)
+	part(hub,Vector3.ONE*0.55,ROOF,Vector3.ZERO,2)
+	for i in 8:
+		var x := 4.2+i*0.72
+		post(x,2.08,0.88,WOOD)
+		if i<7:
+			for y in [0.32,0.68]:
+				part(Vector3(x+0.36,y,2.08),Vector3(0.73,0.1,0.06),"b67842")
+	for x in [-4.3,4.4]:
+		for z in [5.68,5.12]:
+			part(Vector3(x,0.57,z),Vector3(0.46,0.49,0.46),"a46334",Vector3.ZERO,1)
+			for y in [0.43,0.7]:
+				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)

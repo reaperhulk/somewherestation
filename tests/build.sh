@@ -4,6 +4,7 @@ mkdir -p build
 touch build/.gdignore
 godot --headless --import
 timeout 90 godot --headless -s tests/service.gd | grep 'Service tests passed'
+timeout 90 godot --headless -s tests/valley.gd | grep "Valley tests passed"
 godot --headless --export-release Linux build/Station.x86_64
 chmod +x build/Station.x86_64
 timeout 90 build/Station.x86_64 --headless -- --smoke | grep 'Station ready'

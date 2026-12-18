@@ -6,7 +6,7 @@ An 1887 Southwestern model railway in Godot 4.7.2. Early playable prototype with
 
 Open project.godot in the standard editor and press F5. Alternatively download Somewhere-Station from a successful Railway Actions run. Extract Station.zip on macOS for the universal app (native arm64 and x86_64, ad hoc signed, not notarized). If Gatekeeper prevents launching it, use the editor. On Linux run `chmod +x Station.x86_64 && ./Station.x86_64`.
 
-Drag to orbit, right-drag to pan, scroll to zoom, Home to reset. Prepare all three services and depart. A lap takes 14 seconds. Invest earnings in the next town project to raise revenue. Progress and graphics settings autosave after each action. Reloading resumes at the platform after any dispatched trip.
+Drag to orbit, right-drag to pan, scroll to zoom, Home to reset, L to switch between daylight and dusk. The platform lamps also come on during a trip. Prepare all three services and depart. A lap takes 14 seconds. Invest earnings in the next town project to raise revenue. Progress and graphics settings autosave after each action. Reloading resumes at the platform after any dispatched trip.
 
 ## Iterate on Linux
 
