@@ -109,12 +109,32 @@ func check_trip():
 	assert(platform.minute==540 and platform.raise_angle<0.2)
 	assert(platform.staff+3<=game.scenery.mail_sizes[0])
 	var origin: Vector3 = game.cars[0].position
+	var smoke = game.mechanism.smoke
+	assert(smoke.top_level and smoke.pulses==0 and smoke.drains==0)
+	smoke.configure(0)
+	assert(smoke.multimesh.visible_instance_count==24)
+	smoke.configure(1)
+	assert(smoke.multimesh.visible_instance_count==32)
 	var before: float = game.mechanism.phase
 	for action in 4:
 		game.act(action)
 	assert(coach.get_shader_parameter("occupied"))
+	var checked_bank := false
 	for step in 140:
 		game._process(0.1)
+		assert(smoke.pulses==game.mechanism.last_beat)
+		if not checked_bank and game.focus.x < -11.8 and absf(game.focus.z)<0.4:
+			# Check clearance on the outer bank and the original pitch inside.
+			var bank_yaw: float = game.yaw
+			game.yaw = -0.55
+			game.update_view()
+			assert(game.camera.position.y-game.focus.y>5.6)
+			game.yaw += PI
+			game.update_view()
+			assert(is_equal_approx(game.camera.position.y-game.focus.y,10*sin(game.pitch)))
+			game.yaw = bank_yaw
+			game.update_view()
+			checked_bank = true
 		if step==41:
 			assert(platform.raise_angle>1.6 and absi(platform.minute-558)<=1)
 		if step==69:
@@ -129,6 +149,11 @@ func check_trip():
 	var path_length: float = game.path.get_baked_length()
 	var rolling_distance: float = (game.mechanism.phase-before)*game.mechanism.RADIUS
 	assert(is_equal_approx(rolling_distance,path_length))
+	assert(checked_bank)
+	assert(smoke.drains>0 and smoke.drains<=8)
+	var count: int = smoke.pulses
+	game._process(0.24)
+	assert(smoke.pulses==count)
 	game.reset_view()
 	assert(game.scenery.mesas.visible)
 	# Send real key presses through the focused controls on day two.

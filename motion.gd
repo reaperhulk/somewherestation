@@ -9,7 +9,7 @@ const ROD := 1.43
 const THROW := 0.244
 var gear := MultiMesh.new()
 var exhaust := AudioStreamPlayer3D.new()
-var smoke := CPUParticles3D.new()
+var smoke := preload("res://plume.gd").new()
 var last_beat := 0
 var phase := 0.0
 
@@ -33,36 +33,12 @@ func _ready():
 		var paint := "c64726" if slot<2*SPOKES else "eab971"
 		gear.set_instance_color(i,Color("d3c5b1" if slot>=PER_SIDE-3 else paint))
 	pose()
-	steam()
+	add_child(smoke)
 	exhaust.stream = preload("res://audio/exhaust.wav")
 	exhaust.max_polyphony = 4
 	exhaust.unit_size = 12
 	exhaust.volume_db = -7
 	add_child(exhaust)
-
-func steam():
-	var vapor := ShaderMaterial.new()
-	vapor.shader = preload("res://steam.gdshader")
-	vapor.set_shader_parameter("turbulence",preload("res://art/grit.png"))
-	var sprite := QuadMesh.new()
-	sprite.material = vapor
-	smoke.mesh = sprite
-	smoke.position = Vector3(-1.18,2.16,0)
-	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	smoke.amount = 32
-	smoke.lifetime = 1.9
-	smoke.direction = Vector3.UP
-	smoke.spread = 17
-	smoke.gravity = Vector3(0.8,0.16,-0.13)
-	smoke.initial_velocity_min = 0.89
-	smoke.initial_velocity_max = 1.45
-	smoke.scale_amount_curve = Curve.new()
-	smoke.scale_amount_curve.add_point(Vector2(0,0.22))
-	smoke.scale_amount_curve.add_point(Vector2(1,1))
-	smoke.scale_amount_max = 1.85
-	smoke.color_ramp = Gradient.new()
-	smoke.color_ramp.colors = PackedColorArray([Color(0.53,0.48,0.43,0.62),Color(0.95,0.92,0.86,0)])
-	add_child(smoke)
 
 func pose():
 	var index := 0

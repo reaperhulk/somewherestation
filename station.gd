@@ -158,6 +158,7 @@ func _ready():
 	configure()
 	refresh()
 	update_view()
+	mechanism.smoke.prime(cars[0].transform)
 	if persist:
 		ambience.mix_at(evening,not muted)
 		desk.cover.show_cover()
@@ -321,6 +322,7 @@ func build_shop(level: int):
 		shop.glass.set_shader_parameter("dusk",evening)
 
 func configure():
+	mechanism.smoke.configure(quality)
 	scenery.flora.configure(quality)
 	var shrubs := scenery.scatter.multimesh
 	shrubs.visible_instance_count = int(shrubs.instance_count*[0.55,0.82,1.0][quality])
@@ -349,6 +351,7 @@ func refresh():
 	desk.update()
 
 func lighting():
+	mechanism.smoke.vapor.set_shader_parameter("dusk",evening)
 	if ambience.enabled:
 		ambience.mix_at(evening,true)
 	scenery.glass.set_shader_parameter("dusk",evening)
@@ -730,7 +733,12 @@ func update_view():
 	# the player's chosen orbit for the rest of the circuit.
 	var elevation := pitch
 	if follow:
-		elevation = lerpf(pitch,maxf(pitch,0.62),smoothstep(3.2,6.9,-focus.z))
+		var back := smoothstep(3.2,6.9,-focus.z)
+		# The outer banks rise sooner than the rail bed on the two ends.
+		# Leave the low angle alone when looking across from inside the oval.
+		var outer := smoothstep(0.0,0.62,signf(focus.x)*sin(heading))
+		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
+		elevation = lerpf(pitch,maxf(pitch,0.62),maxf(back,bend*outer))
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and distance==last_distance and desk.controls.visible==last_hud:
 		return
@@ -759,6 +767,7 @@ func _process(delta):
 	sync_concert()
 	if desk.page=="cover":
 		desk.cover.animate(delta)
+		advance_steam(delta)
 		return
 	if desk.page!="":
 		return
@@ -775,6 +784,7 @@ func _process(delta):
 		if slot>=0 and journey>=service.album.SECONDS[slot]/14.0:
 			journey = service.album.SECONDS[slot]/14.0
 			darkroom.begin()
+			advance_steam(delta)
 			return
 		if journey >= 1:
 			journey = 0
@@ -795,6 +805,10 @@ func _process(delta):
 	if "--bench" in args:
 		benchmark()
 	update_view()
+	advance_steam(delta)
+
+func advance_steam(delta: float):
+	mechanism.smoke.advance(delta,cars[0].transform,mechanism.phase,moving and journey<0.12)
 
 func benchmark():
 	frame += 1

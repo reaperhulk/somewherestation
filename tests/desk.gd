@@ -306,8 +306,16 @@ func run():
 		press("Resume")
 		if render and trip==0:
 			ui.controls.hide()
+			game.engine_view()
+			game.pitch = 0.19
+			game.distance = 8.2
+			game.yaw = -0.37
+			for step in 34:
+				game._process(1.0/30)
+			await capture("cylinder-steam")
 			game.bridge_view()
-			game._process(3.5)
+			for step in 71:
+				game._process(1.0/30)
 			await capture("trestle")
 			# The inside of the bend gives a clear view of the second crew member.
 			game.engine_view()
@@ -756,7 +764,9 @@ func check_album():
 		game._process(15.0)
 		assert(game.moving and game.darkroom.visible and game.darkroom.mask.visible and not ui.controls.visible)
 		var frozen: float = game.journey
+		var clock: float = game.mechanism.smoke.clock
 		game._process(0.2)
+		assert(game.mechanism.smoke.clock==clock)
 		assert(game.journey==frozen and is_equal_approx(frozen*14,book.SECONDS[slot]))
 		var previous: String = book.plates[slot]
 		if i==3:
