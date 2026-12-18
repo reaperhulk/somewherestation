@@ -194,6 +194,7 @@ func check_trip():
 	game.refresh()
 	game._process(0.7)
 	assert(game.cargo.parcel==2)
+	assert(check_trucks(game))
 	var elapsed: float = game.loading[1].elapsed
 	ui.reserve(0,2)
 	assert(game.cargo.parcel==-1 and game.loading[1].elapsed==elapsed)
@@ -309,3 +310,31 @@ func check_depot(scenery):
 		elif batch==scenery.platform.parts[2]:
 			expected = batch.instance_count-7
 		assert(batch.visible_instance_count==expected)
+
+func check_trucks(game) -> bool:
+	var load_group = game.cargo
+	var car = game.cars[3]
+	var sill: Vector3 = car.transform*game.loading[1].doorway
+	assert(load_group.rolling and load_group.lines.size()==2)
+	for i in 2:
+		var actor: Array = load_group.actors[i]
+		assert(actor[2].filter(func(piece): return piece[3]==4).size()==8)
+		var previous: Vector3 = actor[0]
+		for sample in 121:
+			var frame: Transform3D = load_group.truck_pose(i,sample/120.,car,sill)
+			assert(frame.origin.distance_to(previous)<0.05)
+			previous = frame.origin
+			assert(frame.basis.is_conformal() and is_equal_approx(frame.basis.determinant(),1))
+			if sample==0:
+				assert(frame.origin.is_equal_approx(actor[0]))
+			if sample==70:
+				assert(absf(frame.basis.z.y-sin(0.51))<0.01)
+			if sample==120:
+				assert(frame.basis.y.is_equal_approx(Vector3.UP))
+				assert(is_equal_approx(frame.origin.y,sill.y+0.28+load_group.DECK))
+			for end in [-1,1]:
+				var wheel := frame*Vector3(0,-load_group.PIVOT,end*load_group.AXLE)
+				var z := (wheel-sill).dot(car.basis.z)
+				var rail := lerpf(0.35,sill.y,clampf(1+z/0.87,0,1))
+				assert(absf(wheel.y-load_group.RADIUS-rail)<0.017)
+	return true

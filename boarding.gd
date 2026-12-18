@@ -71,18 +71,23 @@ func advance(delta: float, refresh_pose := false):
 			var wave := smoothstep(0.39,0.72,elapsed)*(1.-smoothstep(1.0,1.3,elapsed))
 			var last: Array = group.actors[i]
 			needs_reset = true
-			pose(last,last[0],turn*2.58,0,0,0,wave*(2.54+0.21*sin(20*elapsed)))
+			pose(last,last[0],turn*2.58,0,0,wave*(2.54+0.21*sin(20*elapsed)))
 			continue
 		# Write the final pose once, even when a frame skips over the sill.
 		if age<=0 or (not refresh_pose and age-delta>=1.4):
 			continue
 		var t := minf(age/1.4,1.0)
+		var sill: Vector3 = car.transform*doorway
+		if freight:
+			group.roll(i,t,car,sill)
+			continue
+		# Freight is repacked as parked crates on arrival. Only passengers
+		# can reuse their walking model for the next platform queue.
 		needs_reset = true
 		var actor: Array = group.actors[i]
 		var start: Vector3 = actor[0]
-		var sill: Vector3 = car.transform*doorway
 		var forward: Vector3 = car.basis.z
-		var landing := sill-forward*(0.87 if freight else 0.84)
+		var landing := sill-forward*0.84
 		landing.y = start.y
 		var walk := smoothstep(0,0.39,t)
 		var climb := smoothstep(0.28,0.81,t)
@@ -90,22 +95,15 @@ func advance(delta: float, refresh_pose := false):
 		var position := start.lerp(landing,walk).lerp(sill,climb)+forward*(inside*0.48)
 		position += car.basis.x*(smoothstep(0.87,1.0,t)*0.78)
 		var angle: float = car.rotation.y*walk
-		var stride := 0.0
-		var lift := 0.0
-		if freight:
-			position.y += 0.29*climb
-			position.y += 0.034*sin(PI*climb)
-		else:
-			var pace: float = t*TAU*(3.0+i)
-			angle += (1.36 if i>0 else 0.0)*sin(PI*walk)
-			stride = sin(pace)*0.39
-			lift = cos(pace)*sin(PI*t)
-			position.y += 0.036*absf(sin(pace))
-		var slope := -0.51*sin(PI*climb) if freight else 0.0
-		pose(actor,position,angle,stride,slope,lift)
+		var pace: float = t*TAU*(3.0+i)
+		angle += (1.36 if i>0 else 0.0)*sin(PI*walk)
+		var stride := sin(pace)*0.39
+		var lift := cos(pace)*sin(PI*t)
+		position.y += 0.036*absf(sin(pace))
+		pose(actor,position,angle,stride,lift)
 
-func pose(actor: Array, position: Vector3, angle: float, stride: float, slope := 0.0, lift := 0.0, wave := 0.0):
-	var root := Transform3D(Basis(Vector3.UP,angle)*Basis(Vector3.RIGHT,slope),position)
+func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 0.0, wave := 0.0):
+	var root := Transform3D(Basis(Vector3.UP,angle),position)
 	for piece in actor[2]:
 		var local: Transform3D = piece[2]
 		var limb: int = piece[3]

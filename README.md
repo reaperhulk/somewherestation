@@ -205,7 +205,7 @@ Each new observation pays $22, with $80 for the last star on each chart. The chi
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
 
-Press **P** at the depot to see both doors. For a close-up, open Passengers or Freight first, then select **Watch loading** or press **P**. Choose a fare to see the travelers climb the steps or the cargo move up the ramp. Drag to orbit and pinch to zoom while the depot roof stays out of view. Press P again to return to the layout. Changing a fare during boarding updates the travelers or shipment in place. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
+Press **P** at the depot to see both doors. For a close-up, open Passengers or Freight first, then select **Watch loading** or press **P**. Choose a fare to see the travelers climb the steps or the two freight carts roll up the ramp. Drag to orbit and pinch to zoom while the depot roof stays out of view. Press P again to return to the layout. Changing a fare during boarding updates the travelers or shipment in place. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
 
 The last passenger turns to wave. Watch for cornets, striped survey rods, school slates, bundles of newspapers and medical bags. The nine charter shipments have different models. Later trains carry barrels, produce crates, brass sounders, glass insulators and spools of copper wire. Some loads still travel in ordinary wooden boxes.
 
@@ -302,23 +302,24 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Ticket office with train parked | 58 | 118,788 |
 | Ticket office at dusk | 35 | 102,528 |
 | Stationmaster at departure | 32 | 93,790 |
-| Loading survey stakes | 65 | 84,844 |
-| Rosa boarding | 41 | 104,524 |
+| Loading survey stakes | 48 | 71,290 |
+| Boarding with survey stakes | 66 | 83,612 |
+| Rosa boarding | 38 | 102,792 |
 | Star club lanterns at dusk | 41 | 152,562 |
-| Musicians boarding | 57 | 82,264 |
-| Glass insulators | 56 | 105,216 |
-| Copper wire | 54 | 104,574 |
-| Traveling library parcel | 58 | 103,228 |
+| Musicians boarding | 56 | 79,524 |
+| Glass insulators | 60 | 108,064 |
+| Copper wire | 60 | 107,678 |
+| Traveling library parcel | 64 | 107,192 |
 | Water crane pouring | 47 | 105,936 |
 | Water tower | 43 | 100,434 |
-| Edith’s hand press and type cabinet | 51 | 65,790 |
-| Gazette press and ink kit | 52 | 69,388 |
-| Two type cabinets | 49 | 67,746 |
-| Cider mill and apples | 54 | 76,412 |
-| Apple barrels | 50 | 75,406 |
-| Bandstand lumber | 50 | 76,884 |
-| Cornet and drum | 52 | 78,076 |
-| Loading water pipes | 71 | 89,868 |
+| Edith’s hand press and type cabinet | 52 | 71,328 |
+| Gazette press and ink kit | 55 | 83,624 |
+| Two type cabinets | 54 | 81,982 |
+| Cider mill and apples | 55 | 81,950 |
+| Apple barrels | 53 | 80,944 |
+| Bandstand lumber | 55 | 87,174 |
+| Cornet and drum | 55 | 88,366 |
+| Loading water pipes | 70 | 88,112 |
 | Creek crossing | 37 | 97,500 |
 | Water’s edge | 32 | 90,672 |
 | East tunnel | 39 | 98,684 |
@@ -343,7 +344,9 @@ The three pots and fifteen flower stems share a single indexed mesh of 2,102 tri
 
 The almanac stores its nine pairings in dispatch order. The campaign test walks all 2,592 valid page orders and checks that every printable choice leads to a complete set. The launch test closes the game at the first binding and checks the book after restart. The illustrated pages use two ink colors and draw only while open. Bound volumes share the town’s existing batches.
 
-The travelers and freight reuse box, cylinder and sphere batches. The striped survey rods add 360 primitives at the same 65 draw calls in the wide boarding view. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone. The six fair shipments reuse those same three batches. The campaign test limits each pair of loads to 72 moving pieces and captures each one 0.74 seconds into boarding.
+The travelers and freight reuse box, cylinder and sphere batches. A booking adds two four-wheeled carts and a hauling line for each cart. Their wheels follow the two brass runners and the decks tilt with the axles. The railway test samples 121 poses per cart from platform to boxcar. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone. The six fair shipments reuse those same three batches. The campaign test limits each pair of loads to 94 moving pieces including both carts and captures each one 0.74 seconds into boarding.
+
+The lower freight camera shows the turning hubs and the ramp. At 1280 × 720 the copper wire view rose from 54 calls and 104,574 primitives to 60 and 107,678. The book cart went from 58 and 103,228 to 64 and 107,192. A closer camera saved two calls on the wire shot but left almost no clearance between the wheels and ticket bar. These counts include the changed framing and visible scenery. The carts are absent before a booking and hidden once loaded.
 
 The exhibition prints use a single texture with three 512 × 288 regions. They share one draw call without shadows. The game allocates the gallery only after funding it and updates the texture when a new or replacement print arrives. Rebuilding other parts of the street keeps the texture in place.
 

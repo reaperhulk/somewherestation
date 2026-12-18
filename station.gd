@@ -648,10 +648,10 @@ func platform_view(kind := -1):
 	pitch = 0.41
 	yaw = PI+0.15
 	if kind>=0:
-		focus = Vector3(0.61 if kind==0 else 3.88,0.98 if kind==0 else 0.69,6.41)
-		distance = 3.7
-		pitch = 0.29 if kind==0 else 0.48
-		yaw = PI+(-0.36 if kind==0 else 0.26)
+		focus = Vector3(0.61 if kind==0 else 3.88,0.98 if kind==0 else 0.66,6.41)
+		distance = 3.7 if kind==0 else 4.12
+		pitch = 0.29 if kind==0 else 0.33
+		yaw = PI+(-0.36 if kind==0 else 0.50)
 	update_view()
 
 func end_platform_view():

@@ -561,7 +561,7 @@ func coach(freight: bool):
 		# A loading ramp and two brass runners reach the lower platform.
 		part(Vector3(door,0.53,-0.96),Vector3(0.88,0.06,1.01),WOOD,Vector3(-0.51,0,0))
 		for side in [-1,1]:
-			part(Vector3(door+side*0.22,0.57,-0.96),Vector3(0.051,0.028,1.01),BRASS,Vector3(-0.51,0,0))
+			part(Vector3(door+side*0.324,0.57,-0.96),Vector3(0.051,0.028,1.01),BRASS,Vector3(-0.51,0,0))
 	else:
 		for j in 3:
 			part(Vector3(door,0.73-j*0.147,-0.65-j*0.247),Vector3(slide_width,0.06,0.263),WOOD)

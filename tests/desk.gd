@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("supply-") or title in ["hand-press","water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -261,7 +261,12 @@ func run():
 			ui.reserve(0,town)
 			assert(game.party.kit=="staff" and game.party.get_child_count()==3)
 			assert(game.loading[0].elapsed==before)
+			var wheel: Transform3D
+			if render:
+				wheel = game.cargo.batches[1].get_instance_transform(0)
 			ui.reserve(1,2)
+			if render:
+				assert(wheel.is_equal_approx(game.cargo.batches[1].get_instance_transform(0)))
 			assert(game.cargo.packing=="paper" and game.loading[1].elapsed==before)
 			game._process(0.76)
 			ui.reserve(1,town)
@@ -282,13 +287,13 @@ func run():
 			game.platform_view()
 			game._process(0.94)
 			if style=="pipe":
-				assert(game.cargo.batches[1].instance_count==48)
+				assert(game.cargo.batches[1].instance_count==56)
 			elif style=="trees":
-				assert(game.cargo.batches[1].visible_instance_count==0)
+				assert(game.cargo.batches[1].visible_instance_count==8)
 				assert(game.cargo.batches[2].instance_count==30)
 			elif style=="medicine":
 				assert(game.cargo.get_child_count()==3)
-				assert(game.cargo.get_children().filter(func(node): return node.visible).size()==1)
+				assert(game.cargo.get_children().filter(func(node): return node.visible).size()==2)
 			if trip==2:
 				game.platform_view(0)
 				assert(game.party.kit=="cornet")
@@ -435,7 +440,7 @@ func run():
 			var pieces := 0
 			for item in game.cargo.actors:
 				pieces += item[2].size()
-			assert(pieces<=72)
+			assert(pieces<=94)
 			game.platform_view(1)
 			game._process(0.74)
 			await capture("supply-"+load_name)

@@ -4,6 +4,12 @@ extends "res://model.gd"
 # manifest changes, including an amended booking while the ramp is down.
 var packing := ""
 var parcel := -1
+var rolling := false
+var lines := []
+const RADIUS := 0.076
+const AXLE := 0.186
+const DECK := 0.178
+const PIVOT := 0.28+DECK-RADIUS
 
 func baggage():
 	prepare("")
@@ -31,25 +37,32 @@ func prepare(request: String, book := -1):
 		"Type cases": style = "type"
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
-	if packing==style and parcel==book and style!="fruit":
+	if packing==style and parcel==book and rolling==(request!="") and style!="fruit":
 		return
 	parcel = book
 	packing = style
 	actors.clear()
-	for x in [3.99,3.3]:
-		var pos := Vector3(x,0.63,5.86)
+	lines.clear()
+	rolling = request!=""
+	for x in ([4.07,3.32] if rolling else [3.99,3.3]):
+		var pos := Vector3(x,0.63+DECK,5.58) if rolling else Vector3(x,0.63,5.86)
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if parcel>=0 and actors.size()==1:
 			book_crate(pos,parcel)
 		else:
 			load_parts(pos,request)
+		var wheels := truck(pos) if rolling else []
 		var pieces := []
 		for shape in 3:
 			for j in range(first[shape],groups[shape].size()):
 				var pose: Transform3D = groups[shape][j][0]
 				pose.origin -= pos
-				pieces.append([shape,j,pose,0])
+				var wheel: bool = rolling and shape<2 and j>=wheels[shape]
+				pieces.append([shape,j,pose,4 if wheel else 0])
 		actors.append([pos,1.0,pieces])
+		if rolling:
+			lines.append(groups[0].size())
+			part(pos,Vector3.ONE*0.001,"d09b52")
 	repack()
 
 func book_crate(pos: Vector3, book: int):
@@ -300,3 +313,54 @@ func ink_kit(p: Vector3):
 	part(axle,Vector3(0.138,0.353,0.138),"342528",Vector3(0,0,PI/2),1)
 	for side in [-1,1]:
 		part(axle+Vector3(0.212*side,-0.051,0),Vector3(0.037,0.122,0.054),IRON)
+
+func truck(pos: Vector3) -> Array:
+	var hub := pos-Vector3.UP*PIVOT
+	part(hub+Vector3.UP*0.076,Vector3(0.58,0.052,0.657),"b46534")
+	for side in [-1,1]:
+		part(hub+Vector3(0.274*side,0.031,0),Vector3(0.041,0.06,0.648),"822915")
+	var wheels := [groups[0].size(),groups[1].size()]
+	for side in [-1,1]:
+		for end in [-1,1]:
+			var wheel := hub+Vector3(0.324*side,0,AXLE*end)
+			part(wheel,Vector3(RADIUS*2,0.056,RADIUS*2),IRON,Vector3(0,0,PI/2),1)
+			part(wheel+Vector3(side*0.031,0,0),Vector3(0.022,0.072,0.072),BRASS)
+	return wheels
+
+# A truck straddles each change of grade. Sample the two axle heights,
+# then tilt the entire load about their midpoint, including tall saplings.
+func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
+	var start: Vector3 = actors[i][0]-Vector3.UP*PIVOT
+	var toe := sill-car.basis.z*0.87
+	toe.y = start.y
+	var align := smoothstep(0.0,0.35,t)
+	var run := lerpf(-0.26,1.32,smoothstep(0.21,0.97,t))
+	var waiting := toe-car.basis.z*0.26
+	var base := start.lerp(waiting,align)+car.basis.z*(run+0.26)
+	var rise := sill.y-(toe.y-RADIUS)
+	var front := clampf((run+AXLE)/0.87,0,1)*rise
+	var back := clampf((run-AXLE)/0.87,0,1)*rise
+	var pitch := -atan2(front-back,2*AXLE)
+	base.y += (front+back)*0.5
+	base += car.basis.x*smoothstep(0.82,1.0,t)*0.69
+	var basis := Basis(Vector3.UP,car.rotation.y*align)*Basis(Vector3.RIGHT,pitch)
+	return Transform3D(basis,base+basis.y*PIVOT)
+
+func roll(i: int, t: float, car: Node3D, sill: Vector3):
+	var frame := truck_pose(i,t,car,sill)
+	var distance := smoothstep(0.21,0.97,t)*1.70
+	var spin := Basis(Vector3.RIGHT,distance/RADIUS)
+	for piece in actors[i][2]:
+		var local: Transform3D = piece[2]
+		if piece[3]==4:
+			local.basis = spin*local.basis
+		batches[piece[0]].set_instance_transform(piece[1],frame*local)
+	# Lead the rope along the right runner, clear of the goods.
+	var eye := frame*Vector3(-0.291,-PIVOT+0.048,0.265)
+	var guide := sill+car.basis*Vector3(-0.534,0.156,0.355)
+	var rope := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*0.001),eye)
+	if t>0.18 and t<0.79:
+		var span := guide-eye
+		var direction := Basis(Quaternion(Vector3.UP,span.normalized()))
+		rope = Transform3D(direction.scaled_local(Vector3(0.026,span.length(),0.026)),(eye+guide)*0.5)
+	batches[0].set_instance_transform(lines[i],rope)
