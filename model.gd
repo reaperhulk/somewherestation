@@ -5,6 +5,7 @@ const FINISH = preload("res://finishes.gdshader")
 var groups := [[], [], [], [], [], []]
 var fan: MultiMeshInstance3D
 var moving_stock := false
+var glass: ShaderMaterial
 var clearance_samples := []
 var sliders := []
 var slide_start := -1
@@ -40,7 +41,9 @@ var rng := RandomNumberGenerator.new()
 func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shape := 0, finish_id := -1):
 	var transform_part := Transform3D(Basis.from_euler(angles).scaled_local(size), p)
 	if finish_id<0:
-		if paint in [IRON,BRASS,"ab301e","554c43","c1b5a2","795335","474144","522820"]:
+		if paint==ROOF:
+			finish_id = 4
+		elif paint in [IRON,BRASS,"ab301e","554c43","c1b5a2","795335","474144","522820"]:
 			finish_id = 2
 		elif paint=="897566" or shape==3:
 			finish_id = 3
@@ -80,12 +83,12 @@ func finish():
 			mat.set_shader_parameter("wood",preload("res://art/timber.png"))
 			mat.set_shader_parameter("rock",preload("res://art/grit.png"))
 			mesh.material = mat
+		elif shape==4:
+			glass = ShaderMaterial.new()
+			glass.shader = preload("res://panes.gdshader")
+			mesh.material = glass
 		else:
 			var mat := StandardMaterial3D.new()
-			if shape==4:
-				mat.emission_enabled = true
-				mat.emission = Color("ff9a2c")
-				mat.emission_energy_multiplier = 0.82
 			mat.vertex_color_use_as_albedo = true
 			mat.vertex_color_is_srgb = true
 			mesh.material = mat
@@ -135,7 +138,7 @@ const WOOD = "73422b"
 const IRON = "26252a"
 const BRASS = "e6a343"
 const GREEN = "244539"
-const ROOF = "99402c"
+const ROOF = "873e30"
 
 func landscape(path: Curve3D):
 	rng.seed = 1887
@@ -161,7 +164,7 @@ func landscape(path: Curve3D):
 					part(frame*Vector3(0.48*side,-0.53,0),Vector3(0.14,1,0.14),WOOD,rot)
 					part(frame*Vector3(0,-0.47,0),Vector3(0.1,1.13,0.1),WOOD,Vector3(0,yaw,side*0.92))
 		else:
-			part(frame.origin,Vector3(1.42,0.09,step*1.13),"897566",rot,5)
+			part(frame.origin,Vector3(1.42,0.09,step*1.13),"897566",rot,5,5)
 		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5)
 		for side in [-1,1]:
 			part(frame*Vector3(side*0.38,0.14,0),Vector3(0.06,0.08,step*1.15),"554c43",rot,5)
@@ -220,8 +223,16 @@ func depot():
 	house(-1,4.1,5.6,1.95,"e7bb78")
 	ticket_window()
 	for x in [-3.7,-2,0,1.7]:
-		post(x,5.95,2.2,GREEN)
-		part(Vector3(x,1.92,5.85),Vector3(0.13,0.22,0.13),"ffbd43",Vector3.ZERO,4)
+		post(x,5.95,1.96,GREEN)
+		part(Vector3(x,1.87,5.81),Vector3(0.13,0.22,0.13),"ffbd43",Vector3.ZERO,4)
+		for y in [1.75,1.99]:
+			part(Vector3(x,y,5.81),Vector3(0.19,0.047,0.19),IRON)
+	for i in 16:
+		part(Vector3(-4.7+i*0.625,0.146,6.365),Vector3(0.093,0.29,0.086),WOOD)
+	part(Vector3(0,0.298,6.369),Vector3(10,0.081,0.069),"916039")
+	part(Vector3(-1.14,3.04,3.72),Vector3(0.38,0.83,0.41),"804230")
+	for y in [3.32,3.47]:
+		part(Vector3(-1.14,y,3.72),Vector3(0.48,0.084,0.49),"a05538")
 	for x in [2.75,3.85]:
 		for z in [3.8,4.9]:
 			post(x,z,2.35,WOOD,0.18)
@@ -231,8 +242,16 @@ func depot():
 		part(Vector3(3.3,2.35+i*0.21,4.35),Vector3(1.92,0.22,1.92),"b0703c",Vector3.ZERO,1)
 		if i%2 == 0:
 			part(Vector3(3.3,2.36+i*0.21,4.35),Vector3(1.96,0.055,1.96),IRON,Vector3.ZERO,1)
-	for i in 10:
-		part(Vector3(3.3,4+i*0.05,4.35),Vector3(2.18-i*0.21,0.065,2.18-i*0.21),ROOF,Vector3.ZERO,1)
+	# Sheet-metal cap, inspection ladder, hoops and supply pipe.
+	part(Vector3(3.3,4.27,4.35),Vector3(2.22,0.54,2.22),ROOF,Vector3.ZERO,1,9)
+	part(Vector3(3.3,4.02,4.35),Vector3(2.23,0.054,2.23),IRON,Vector3.ZERO,1)
+	part(Vector3(3.3,4.59,4.35),Vector3(0.14,0.16,0.14),IRON,Vector3.ZERO,1)
+	for side in [-1,1]:
+		part(Vector3(2.35,2.25,4.83+side*0.145),Vector3(0.043,3.73,0.041),WOOD)
+	for j in 17:
+		part(Vector3(2.35,0.47+j*0.21,4.83),Vector3(0.05,0.033,0.37),"b07b41")
+	part(Vector3(4.31,1.65,4.35),Vector3(0.125,3.34,0.125),IRON,Vector3.ZERO,1)
+	part(Vector3(4.2,3.23,4.35),Vector3(0.16,0.43,0.16),IRON,Vector3(0,0,PI/2),1)
 	for center in [Vector3(-5.76,3.1,3.1),Vector3(-7.04,2.47,3.4)]:
 		post(center.x,center.z,center.y*0.84,"543424",0.16)
 		for j in 11:
@@ -263,9 +282,10 @@ func rolling_stock(engine: bool, freight := false):
 	for x in [-1.28,-0.74,0.1,0.99]:
 		var d = 0.84 if engine and x>0 else 0.48
 		for side in [-1,1]:
-			for layer in 3:
-				var diameter = d*[1.0,0.86,0.32][layer]
-				part(Vector3(x,0.18+d/2,side*(0.44+layer*0.058)),Vector3(diameter,0.108,diameter),[IRON,"522820" if d>0.5 else "ab301e",BRASS][layer],Vector3(PI/2,0,0),1)
+			# One machined face per wheel. Only the drivers need raised crank bosses.
+			part(Vector3(x,0.18+d/2,side*0.465),Vector3(d,0.16,d),IRON,Vector3(PI/2,0,0),1,8 if d>0.5 else 7)
+			if d>0.5:
+				part(Vector3(x,0.18+d/2,side*0.565),Vector3(0.194,0.09,0.194),BRASS,Vector3(PI/2,0,0),1)
 	if engine:
 		for i in 5:
 			part(Vector3(-0.42 if i==0 else -1.4+0.52*(i-1),1.21,0),Vector3(0.86,2.21 if i==0 else 0.031,0.86)*(1 if i==0 else 1.04),IRON if i==0 else BRASS,Vector3(0,0,PI/2),1)
@@ -274,11 +294,13 @@ func rolling_stock(engine: bool, freight := false):
 		fittings()
 		part(Vector3(-1.56,1.66,0),Vector3(0.28,0.33,0.33),IRON)
 		part(Vector3(-1.715,1.66,0),Vector3(0.265,0.046,0.265),BRASS,Vector3(0,0,PI/2),1)
-		part(Vector3(-1.745,1.66,0),Vector3(0.21,0.032,0.21),"ffdd73",Vector3(0,0,PI/2),1)
+		part(Vector3(-1.745,1.66,0),Vector3(0.21,0.032,0.21),"ffdd73",Vector3(0,0,PI/2),1,6)
 		part(Vector3(1,1.25,0),Vector3(1,1.12,1.05),"8c3022")
 		part(Vector3(1,1.52,0),Vector3(0.63,0.49,1.08),IRON)
+		for y in [0.288,0.79]:
+			part(Vector3(-1.72+(y-0.55)*0.75,y,0),Vector3(0.09,0.065,1.23),IRON)
 		for i in 10:
-			part(Vector3(-1.72,0.55,i*0.12-0.54),Vector3(0.06,0.66,0.06),"b62d18",Vector3(0,0,-0.65))
+			part(Vector3(-1.72,0.55,i*0.12-0.54),Vector3(0.053,0.66,0.052),"8d261d",Vector3(0,0,-0.65))
 		part(Vector3(1,1.93,0),Vector3(1.33,0.15,1.25),IRON)
 	else:
 		coach(freight)
@@ -382,7 +404,7 @@ func tender():
 		for x in [-0.96,0.96]:
 			part(Vector3(x,1.06,z),Vector3(0.032,0.53,0.04),BRASS)
 		for x in [-0.74,-0.32,0.32,0.74]:
-			part(Vector3(x,0.38,z*0.84),Vector3(0.39,0.1,0.39),IRON,Vector3(PI/2,0,0),1)
+			part(Vector3(x,0.38,z*0.84),Vector3(0.39,0.115,0.39),IRON,Vector3(PI/2,0,0),1,7)
 	rng.seed = 902
 	for i in 54:
 		var x := rng.randf_range(-0.85,0.85)
@@ -413,11 +435,17 @@ func fittings():
 		part(Vector3(-0.81,0.94,side*0.49),Vector3(1.58,0.056,0.23),"514443")
 		part(Vector3(-0.94,0.72,side*0.52),Vector3(0.23,0.58,0.23),"795335",axle,1)
 		part(Vector3(-0.45,0.72,side*0.57),Vector3(0.058,0.62,0.058),"c1b5a2",axle,1)
+		for y in [1.05,1.54]:
+			part(Vector3(-0.44,y,side*(0.27 if y>1.4 else 0.39)),Vector3(1.89,0.027,0.036),BRASS)
 		for x in [0.67,1.02,1.33]:
 			part(Vector3(x,1.52,side*0.55),Vector3(0.052,0.49,0.05),"9f4827")
 		for y in [1.23,1.79]:
 			part(Vector3(1,y,side*0.55),Vector3(0.98,0.048,0.055),BRASS)
 		part(Vector3(1.03,0.94,side*0.55),Vector3(0.44,0.22,0.04),"ce9238")
+		part(Vector3(1.03,0.94,side*0.578),Vector3(0.369,0.17,0.019),"752515")
+		for i in 6:
+			part(Vector3(-1.24+0.292*i,1.18,side*0.433),Vector3.ONE*0.039,BRASS)
+		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)
 
 func storefront(level: int):
 	var x := -5.15 + (level-1)*4.08
@@ -561,6 +589,10 @@ func ticket_window():
 			part(Vector3(x+side*0.17,1.71,5.95),Vector3(0.063,0.53,0.07),GREEN,Vector3(0,0,-0.7*side))
 		part(Vector3(x,0.55,5.95),Vector3(0.17,0.41,0.17),GREEN)
 	# Porch fascia, station sign and roof ridge.
+	part(Vector3(-1,2.04,5.72),Vector3(6.09,0.08,0.83),ROOF,Vector3(0.15,0,0))
+	for j in 24:
+		part(Vector3(-3.95+j*0.25,2.089,5.72),Vector3(0.024,0.043,0.84),WOOD,Vector3(0.15,0,0))
+	part(Vector3(-1,1.96,6.12),Vector3(6.15,0.1,0.062),GREEN)
 	part(Vector3(-1,1.684,5.86),Vector3(6.12,0.127,0.115),GREEN)
 	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")
 	part(Vector3(-1,1.63,5.97),Vector3(1.81,0.26,0.094),GREEN)

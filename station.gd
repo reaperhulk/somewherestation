@@ -3,7 +3,7 @@ extends Node3D
 const Model = preload("res://model.gd")
 var scenery := Model.new()
 var tunnel := Model.new()
-var street: Node3D
+var street: Model
 var party := Model.new()
 var cargo := Model.new()
 var loading := []
@@ -258,6 +258,8 @@ func build_shop(level: int):
 			add_child(lamp)
 		lighting()
 	shop.finish()
+	if shop.glass:
+		shop.glass.set_shader_parameter("dusk",evening)
 
 func configure():
 	scenery.flora.configure(quality)
@@ -281,18 +283,21 @@ func refresh():
 	desk.update()
 
 func lighting():
+	scenery.glass.set_shader_parameter("dusk",evening)
+	if street and street.glass:
+		street.glass.set_shader_parameter("dusk",evening)
 	var env := camera.environment
 	env.background_color = Color("35221e").lerp(Color("241932"),evening)
 	tabletop.set_shader_parameter("backdrop",env.background_color)
 	tabletop.set_shader_parameter("bounce",Color("624132").lerp(Color("533954"),evening))
 	env.ambient_light_color = Color("d6e1ff").lerp(Color("94aaff"),evening)
-	env.ambient_light_energy = lerpf(0.51,0.57,evening)
+	env.ambient_light_energy = lerpf(0.38,0.51,evening)
 	sun.light_color = Color("ffe4b7").lerp(Color("ff9464"),evening)
-	sun.light_energy = lerpf(0.91,0.25,evening)
+	sun.light_energy = lerpf(1.11,0.28,evening)
 	sun.rotation_degrees.x = lerpf(-29,-12,evening)
 	for lamp in lamps:
 		lamp.visible = evening>0.01
-		lamp.light_energy = 3.0*evening
+		lamp.light_energy = 1.62*evening
 
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -317,6 +322,8 @@ func _unhandled_input(event):
 			return
 	if desk.page!="":
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D:
+		depot_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
 		street_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
@@ -363,6 +370,14 @@ func _unhandled_input(event):
 func pan(amount: Vector2):
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
 	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
+
+func depot_view():
+	reset_view()
+	focus = Vector3(-2.0,1.21,5.22)
+	distance = 10.8
+	pitch = 0.20
+	yaw = -0.57
+	update_view()
 
 func row_view():
 	reset_view()

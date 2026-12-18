@@ -11,6 +11,9 @@ func check_trip():
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
+	key.keycode = KEY_D
+	game._unhandled_input(key)
+	assert(game.distance==10.8 and not game.follow and game.scenery.signboard_depot.visible)
 	key.keycode = KEY_P
 	game._unhandled_input(key)
 	assert(game.platform_mode and not game.street_mode and game.party.visible)

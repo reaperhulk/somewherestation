@@ -51,6 +51,10 @@ func run():
 	ui.controls.hide()
 	game.update_view()
 	await capture("diorama")
+	if render:
+		game.depot_view()
+		await capture("express")
+		game.reset_view()
 	ui.controls.show()
 	game.update_view()
 	for trip in 9:
@@ -93,7 +97,19 @@ func run():
 		game._process(1)
 		assert(game.journey==0)
 		press("Resume")
-		game._process(7)
+		if render and trip==0:
+			ui.controls.hide()
+			game.focus = Vector3(-0.6,1.15,4.9)
+			game.distance = 11.5
+			game.yaw = -0.58
+			game.pitch = 0.29
+			game.sunset = true
+			game._process(7)
+			await capture("lamplight")
+			game.reset_view()
+			ui.controls.show()
+		else:
+			game._process(7)
 		game._process(7.1)
 		assert(not game.moving and game.party.visible and game.cargo.visible)
 		if game.service.ready_to_build():
