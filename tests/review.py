@@ -14,7 +14,8 @@ for i, name in enumerate(("Eco", "Balanced", "Ultra")):
 
 sections = {
     "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle creek engine pilot cab cylinder-steam fireman express ticket-window ticket-office oil-lamp lamplight",
-    "The stationmaster’s charter": "cover guide station freight boarding planner first-receipt town letters dedication night main-street",
+    "The stationmaster’s charter": "cover guide station freight boarding planner first-receipt town letters dedication night",
+    "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
     "Connecting trains": "split-fares split-departure connection-resume connections ranch-hands sheet-music return-fares two-stamps",
     "On the platform": "surveyors stakes water-crane water-tower band-boarding pipes hand-press saplings nurses medical-supplies",
     "Building the fair": "supply-printshop supply-type supply-mill supply-barrel supply-timber supply-band",

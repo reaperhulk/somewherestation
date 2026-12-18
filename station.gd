@@ -22,11 +22,13 @@ var band_latency := 0.0
 var muted := false
 var ambience := preload("res://ambience.gd").new()
 var travelled := 0.0
+var porch := -1
 var street_mode := false:
 	set(value):
 		if value!=street_mode:
+			leave_porch()
 			street_mode = value
-			scenery.cutaway(value)
+			scenery.cutaway(value,false)
 			for car in cars:
 				car.visible = not value
 			sync_platform()
@@ -304,8 +306,6 @@ func build_shop(level: int):
 		for i in 3:
 			if service.district.stage[i]>0:
 				shop.north_lot(i,service.district.stage[i])
-			if service.fair.built[i]:
-				shop.venue(i,service.district.printed,service.fair.recipes)
 		if service.show.funded:
 			if not gallery:
 				gallery = preload("res://gallery.gd").new()
@@ -316,6 +316,9 @@ func build_shop(level: int):
 			preload("res://wire_office.gd").build(shop,service.wire,service.library,service.almanac)
 		shop.hotel_balcony(service.hotel)
 		shop.street_lamps()
+		for i in 3:
+			if service.fair.built[i]:
+				shop.venue(i,service.district.printed,service.fair.recipes)
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
 			var lamp := OmniLight3D.new()
 			lamp.light_color = Color("ffba67")
@@ -325,6 +328,8 @@ func build_shop(level: int):
 			add_child(lamp)
 		lighting()
 	shop.finish()
+	if porch>=0:
+		shop.show_fair(false)
 	# A rebuilt stall needs its camera-dependent effects refreshed even when stationary.
 	last_distance = -1.0
 	if shop.glass:
@@ -463,7 +468,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
 		tunnel_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
-		street_view()
+		cycle_street()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
 		if platform_mode:
 			reset_view()
@@ -491,7 +496,7 @@ func _unhandled_input(event):
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			# Keep the depot open throughout a platform inspection.
-			if distance>=6.0 and not platform_mode:
+			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
 			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus==LANTERN_FOCUS else (0.07 if street_mode else 0.16),1.3)
@@ -686,7 +691,7 @@ func sync_concert():
 	if not street or not street.musicians:
 		return
 	var performers = street.musicians
-	if band.playing and camera.position.distance_squared_to(performers.global_position)<576:
+	if performers.visible and band.playing and camera.position.distance_squared_to(performers.global_position)<576:
 		var cursor := band.get_playback_position()+AudioServer.get_time_since_last_mix()
 		performers.conduct(maxf(0,cursor-band_latency))
 	elif performers.beat>=0:
@@ -748,14 +753,35 @@ func mail_view():
 	distance = 3.55
 	update_view()
 
+const STREET_CENTER := Vector3(-1.07,1.82,0)
+
+func leave_porch():
+	if porch>=0:
+		porch = -1
+		street.show_fair(true)
+
+func cycle_street():
+	if not street_mode or (porch<0 and focus!=STREET_CENTER) or porch+1>=mini(3,service.level):
+		street_view()
+		return
+	porch += 1
+	street.show_fair(false)
+	focus = Vector3(Model.SHOP_X[porch],2.23 if porch==2 else 1.53,-0.519)
+	# Look back from the mercantile once the western telegraph poles go up.
+	yaw = [0.13 if service.wire.built() else -0.208,0.19,-0.155][porch]
+	pitch = 0.147
+	distance = [6.41,6.97,8.68][porch]
+	update_view()
+
 func street_view():
+	leave_porch()
 	end_platform_view()
 	street_mode = true
-	scenery.cutaway(true)
+	scenery.cutaway(true,false)
 	follow = false
-	focus = Vector3(-1.07,1.56,0)
-	distance = 15.4
-	pitch = 0.32
+	focus = STREET_CENTER
+	distance = 14.85
+	pitch = 0.235
 	yaw = 0.0
 	update_view()
 
@@ -824,7 +850,7 @@ func update_view():
 	camera.attributes.dof_blur_near_distance = distance*0.74
 	if street and street.cider_steam:
 		var plume := street.cider_steam
-		var near_stall := street_mode and camera.position.distance_squared_to(plume.global_position)<81
+		var near_stall := street_mode and porch<0 and camera.position.distance_squared_to(plume.global_position)<81
 		if near_stall!=plume.visible:
 			plume.visible = near_stall
 			plume.emitting = near_stall

@@ -35,6 +35,41 @@ vec3 office(vec2 at, vec2 ray, float aa, float evening, float offset) {
 	return room;
 }
 
+// A second plane behind the counter moves more slowly as the camera orbits.
+vec3 shop_room(vec2 at, vec2 ray, float aa, float business) {
+	vec2 back = at-ray*0.41;
+	vec2 shelf = back*vec2(7.3,3.9);
+	vec2 cell = fract(shelf);
+	float id = fract(dot(floor(shelf),vec2(0.378,0.711)));
+	vec3 oak = vec3(0.26,0.091,0.025);
+	vec3 room = oak*0.31;
+	if (business<4.5) {
+		// Colored glass bottles, paper labels and maple shelving.
+		float x = abs(cell.x-0.5);
+		float h = 0.59+0.31*id;
+		float width = 0.36-0.22*smoothstep(h-0.23,h-0.1,cell.y);
+		float bottle = 1.-smoothstep(0.,0.025+aa*6.,max(x-width,cell.y-h));
+		float label = 1.-smoothstep(0.073,0.091+aa*4.,abs(cell.y-0.32));
+		vec3 tint = id<0.4 ? vec3(0.054,0.194,0.122) : vec3(0.58,0.153,0.021);
+		room = mix(room,mix(tint,vec3(0.83,0.55,0.21),label),bottle);
+		room = mix(room,oak,1.-smoothstep(0.08,0.12+aa*3.,cell.y));
+	} else {
+		float fold = sin(back.x*45.);
+		float drape = smoothstep(0.155,0.195,abs(fract(back.x*0.933)-0.5)+0.113*(back.y-1.16));
+		room = mix(vec3(0.4,0.163,0.065),vec3(0.37,0.051,0.019)*(0.68+fold*0.26),drape);
+	}
+	vec2 front = at-ray*0.11;
+	float x = fract(front.x*0.933+0.49)-0.5;
+	float d = length(vec2(x,front.y-1.185));
+	float shade = 1.-smoothstep(0.088,0.096+aa,abs(x)+max(0.,1.34-front.y)*0.55+max(0.,front.y-1.34)*2.);
+	float stem = 1.-smoothstep(0.012,0.018+aa,abs(x));
+	room = mix(room,oak*0.4,stem*step(front.y,1.19));
+	room = mix(room,oak,1.-smoothstep(0.90,0.915+aa,front.y));
+	room = mix(room,vec3(0.29,0.12,0.033),smoothstep(0.009,0.027,aa));
+	room *= 0.64+0.95*dusk;
+	return room+vec3(1.,0.52,0.14)*(0.4+dusk)*(0.013/(0.022+d*d*3.)+shade*1.45);
+}
+
 void vertex() {
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	pane_type = INSTANCE_CUSTOM.x;
@@ -59,7 +94,7 @@ void fragment() {
 	float light = visible*lamp*(0.38+1.4*glow);
 	ALBEDO = mix(vec3(0.097,0.05,0.022),vec3(0.058,0.042,0.028)+sky*vec3(0.16,0.16,0.2),visible);
 	EMISSION = vec3(1.,0.41+glow*0.13,0.094)*light*(lantern ? 1.2+dusk : 0.6+2.2*dusk);
-	if (pane_type>1.5) {
+	if (pane_type>1.5 && pane_type<2.5) {
 		// Etched stars in amber glass. Keep the points legible at the mail desk.
 		vec2 q = abs(pane)*vec2(1.,1.18);
 		float star = max(q.x,q.y)+2.5*min(q.x,q.y);
@@ -70,7 +105,7 @@ void fragment() {
 		vec3 n = mat3(INV_VIEW_MATRIX)*NORMAL;
 		vec2 pos = abs(n.x)>0.5 ? world.zy : world.xy;
 		vec2 ray = (abs(n.x)>0.5 ? eye.zy : eye.xy)/max(0.35,dot(eye,n));
-		vec3 interior = office(pos,ray,aa,dusk,abs(n.x)>0.5 ? 0.26 : 0.05);
+		vec3 interior = pane_type>3.5 ? shop_room(pos,ray,aa,pane_type) : office(pos,ray,aa,dusk,abs(n.x)>0.5 ? 0.26 : 0.05);
 		float joinery = abs(pane.x)*extent.x;
 		if (extent.x>0.5) {
 			visible *= smoothstep(0.012-aa*0.4,0.018+aa*0.4,joinery);
@@ -78,7 +113,7 @@ void fragment() {
 		float glint = sky*sky*(0.045+0.21*(1.-dusk));
 		ALBEDO = mix(vec3(0.28,0.134,0.036),vec3(0.023,0.034,0.045)+vec3(0.54,0.72,0.96)*glint,visible);
 		// Keep the pools of lamplight legible when the shelves fall below a pixel.
-		EMISSION = visible*(interior+vec3(1.,0.38,0.07)*dusk*(0.12+0.59*glow));
+		EMISSION = visible*(interior+vec3(1.,0.38,0.07)*dusk*(0.12+0.59*glow)) * (pane_type>2.5 ? 0.61 : 1.);
 	}
 	ROUGHNESS = 0.28;
 }

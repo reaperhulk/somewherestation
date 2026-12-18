@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -409,6 +409,15 @@ func run():
 					press("Next town")
 				press("Back to Main Street")
 			press("Build")
+			if game.service.level in [1,2]:
+				game.street_view()
+				for i in game.service.level:
+					game.cycle_street()
+					assert(game.porch==i)
+				game.cycle_street()
+				assert(game.porch==-1 and game.focus==game.STREET_CENTER)
+				game.reset_view()
+				game.update_view()
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
 	check_signs(game.scenery,[0])
@@ -420,6 +429,15 @@ func run():
 	ui.controls.hide()
 	game.street_view()
 	await capture("main-street")
+	var town_key := InputEventKey.new()
+	town_key.pressed = true
+	town_key.keycode = KEY_T
+	for i in 3:
+		game._unhandled_input(town_key)
+		assert(game.porch==i and is_equal_approx(game.focus.x,game.Model.SHOP_X[i]))
+		await capture(["porch-freight","porch-store","porch-hotel"][i])
+	game._unhandled_input(town_key)
+	assert(game.porch==-1 and game.focus==game.STREET_CENTER)
 	assert(game.street_mode and not game.cars[0].visible)
 	game.reset_view()
 	game.update_view()
@@ -496,6 +514,22 @@ func run():
 	game.street_view()
 	game.update_view()
 	await capture("fair")
+	game.cycle_street()
+	game.cycle_street()
+	assert(game.porch==1 and not trio.visible and not game.street.press.visible)
+	assert(not game.street.fair_batches.is_empty())
+	for batch in game.street.fair_batches:
+		assert(batch.visible_instance_count==game.street.fair_batches[batch])
+	var fair_light: float = game.evening
+	game.evening = 0.0
+	game.lighting()
+	await capture("porch-day")
+	game.evening = fair_light
+	game.lighting()
+	game.street_view()
+	assert(trio.visible and game.street.press.visible)
+	for batch in game.street.fair_batches:
+		assert(batch.visible_instance_count==-1)
 	ui.controls.show()
 	var s = game.service
 	var d = s.district
@@ -631,7 +665,12 @@ func run():
 	ui.controls.hide()
 	game.update_view()
 	await capture("cider")
+	game.street_view()
+	game.cycle_street()
+	assert(not game.street.cider_steam.emitting)
 	game.build_shop(4)
+	assert(not game.street.press.visible)
+	game.cider_view()
 	game.update_view()
 	assert(game.street.cider_steam.emitting)
 	ui.controls.show()
@@ -670,7 +709,7 @@ func run():
 	game.update_view()
 	await capture("mail-desk")
 	game.street_view()
-	assert(game.scenery.mail_batch.visible_instance_count==game.scenery.depot_batches[game.scenery.mail_batch])
+	assert(game.scenery.mail_batch.visible_instance_count==game.scenery.before_boardwalk)
 	game.reset_view()
 	assert(game.scenery.mail_batch.visible_instance_count==game.scenery.mail_batch.instance_count)
 	ui.controls.show()
@@ -1072,6 +1111,13 @@ func check_wire():
 	ui.controls.hide()
 	game.update_view()
 	await capture("wire-office")
+	game.cycle_street()
+	game.cycle_street()
+	assert(game.porch==0)
+	var pole: Vector3 = preload("res://wire_office.gd").POSTS[3]
+	var camera: Vector3 = game.camera.position
+	assert(Vector2(camera.x-pole.x,camera.z-pole.z).length()>1.0)
+	await capture("porch-telegraph")
 	ui.controls.show()
 	game.reset_view()
 	ui.plan_button.pressed.emit()

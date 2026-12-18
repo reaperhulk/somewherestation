@@ -8,6 +8,10 @@ var large_wheels := false
 var metalwork: MeshInstance3D
 # The small fruit and figure details under the awnings only receive shadows.
 var street_details := false
+var fair_offsets := []
+var fair_batches := {}
+const SHOP_GLASS := 3
+const SHOP_X := [-5.15,-1.07,3.01]
 var glass: ShaderMaterial
 var clearance_samples := []
 var sliders := []
@@ -21,6 +25,7 @@ var scatter: MultiMeshInstance3D
 var flora
 var mesas: MeshInstance3D
 var depot_offsets := []
+var before_boardwalk := 0
 var platform
 var crane
 var pots: MeshInstance3D
@@ -177,6 +182,8 @@ func finish():
 			batch.set_instance_custom_data(i,items[i][2])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
+		if not fair_offsets.is_empty() and fair_offsets[shape]<items.size():
+			fair_batches[batch] = fair_offsets[shape]
 		if not actors.is_empty():
 			batches[shape] = batch
 		if shape==0 and slide_start>=0:
@@ -306,6 +313,7 @@ func landscape(path: Curve3D):
 		var paint = ["80604e","805c47","ba7651","946952","ceb28d"][i%5]
 		part(Vector3(x,y-0.01,z),Vector3(r*1.4,r*0.89,r),paint,Vector3(0,i,0.2),3)
 	ranch()
+	before_boardwalk = groups[0].size()
 	for i in 80:
 		part(Vector3(-4.94+i*0.125,0.17,4.65),Vector3(0.121,0.34,3.4),["b37747","a8683c","b87c51"][i%3])
 	# Keep the removable depot at the end of each batch, with no extra draws.
@@ -340,7 +348,7 @@ func show_lamps(count: int):
 		for batch in lamp_batches:
 			batch.visible_instance_count = batch.instance_count-(3-lamps)*lamp_batches[batch]
 
-func cutaway(enabled: bool):
+func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
 	if pots:
 		pots.visible = not enabled
@@ -348,7 +356,8 @@ func cutaway(enabled: bool):
 		var full: int = mail_sizes[mail_level] if batch==mail_batch else -1
 		if batch in lamp_batches:
 			full = batch.instance_count-(3-lamps)*lamp_batches[batch]
-		batch.visible_instance_count = depot_batches[batch] if enabled else full
+		var offset: int = before_boardwalk if batch==mail_batch and not keep_platform else depot_batches[batch]
+		batch.visible_instance_count = offset if enabled else full
 	crane.cut_open = enabled
 	if not enabled:
 		crane.show_flow(platform.parts)
@@ -358,7 +367,7 @@ func cutaway(enabled: bool):
 # end of the depot box batch. Reveal them without rebuilding the railway.
 func show_mail(count: int):
 	mail_level = 1+count
-	if mail_batch.visible_instance_count!=depot_batches[mail_batch]:
+	if not cut_open:
 		mail_batch.visible_instance_count = mail_sizes[mail_level]
 
 func mail_desk():
@@ -469,7 +478,7 @@ func depot():
 			var axis := Basis.from_euler(angles)*Vector3.UP
 			part(Vector3(center.x,height,center.z)+axis*0.51,Vector3(0.07,1.04,0.07),WOOD,angles)
 
-func house(x,z,w,h,paint,station := false):
+func house(x,z,w,h,paint,station := false,shop := 0):
 	part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
 	for i in int(h/0.13):
 		if station:
@@ -480,16 +489,17 @@ func house(x,z,w,h,paint,station := false):
 			part(Vector3(x,i*0.13,z+1.05),Vector3(w,0.024,0.04),WOOD)
 	for side in [-1,1]:
 		part(Vector3(x,h+0.34,z+side*0.86),Vector3(w+0.5,0.14,1.88),ROOF,Vector3(0.34*side,0,0))
-		for j in int(w*4):
+		# The shop roofs already carry standing seams in the rust shader.
+		for j in (int(w*4) if station else 0):
 			part(Vector3(x-w/2+j*0.25,h+0.42,z+side*0.86),Vector3(0.028,0.034,1.88),"763725",Vector3(0.34*side,0,0),5 if station else 0)
 		var wx = x+side*w*0.31
 		part(Vector3(wx,1.16,z+1.1),Vector3(0.78,1,0.09),GREEN)
 		if station:
 			part(Vector3(wx,1.16,z+1.16),Vector3(0.651,0.846,0.042),"ffbe56",Vector3.ZERO,4,OFFICE)
 		else:
-			for a in [-1,1]:
-				for b in [-1,1]:
-					part(Vector3(wx+a*0.16,1.16+b*0.2,z+1.16),Vector3(0.26,0.34,0.04),"ffbe56",Vector3.ZERO,4)
+			part(Vector3(wx,1.16,z+1.16),Vector3(0.655,0.858,0.04),"ffbe56",Vector3.ZERO,4,SHOP_GLASS+shop-1)
+			part(Vector3(wx,0.655,z+1.18),Vector3(0.876,0.072,0.19),"dbad6d")
+			part(Vector3(wx,1.68,z+1.16),Vector3(0.864,0.064,0.14),"dbad6d")
 	part(Vector3(x,0.86,z+1.12),Vector3(0.68,1.72,0.13),GREEN)
 	if not station:
 		part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
@@ -734,30 +744,52 @@ func fittings():
 
 func storefront(level: int):
 	street_details = true
-	var x := -5.15 + (level-1)*4.08
+	var x: float = SHOP_X[level-1]
 	var wall := ["985b36","588271","aa4f2c"][level-1] as String
 	var h := [1.85,2.17,3.47][level-1] as float
-	house(x,-2.18,3.46,h,wall)
+	house(x,-2.18,3.46,h,wall,false,level)
 	# Boardwalk with false fronts, cornices and painted shop signs.
 	for j in 23:
 		part(Vector3(x-1.65+j*0.15,0.14,-0.59),Vector3(0.143,0.28,1.1),["a77746","ba8552","d09a60"][j%3])
-	var trim := "f0ce8b" if level!=1 else WOOD
-	figure(Vector3(x+1.16,0.29,-0.4),["4a5570","722d38","a87944"][level-1],WOOD,"b66e42",1.0,level==2)
+	var trim := "f0ce8b" if level!=1 else "aa663c"
+	# Paneled door, lintel, brass latch and a short step down to the lane.
+	part(Vector3(x,0.149,0.074),Vector3(1.074,0.17,0.232),"a36b40")
+	part(Vector3(x,0.23,0.082),Vector3(1.12,0.042,0.25),"d19b61")
+	part(Vector3(x,0.611,-0.984),Vector3(0.51,0.427,0.053),"416353")
+	part(Vector3(x,1.273,-0.984),Vector3(0.499,0.617,0.046),"ffbe56",Vector3.ZERO,4,SHOP_GLASS+level-1)
+	part(Vector3(x,0.923,-0.967),Vector3(0.579,0.045,0.07),trim)
+	part(Vector3(x+0.257,0.869,-0.929),Vector3(0.053,0.118,0.048),BRASS)
+	part(Vector3(x,1.747,-0.985),Vector3(0.862,0.113,0.163),trim)
+	var coat: String = ["4a5570","722d38","a87944"][level-1]
+	var clerk := Vector3(x+1.16,0.29,-0.4)
+	figure(clerk,coat,WOOD,"b66e42",1.0,level==2)
+	part(clerk+Vector3(0,0.799,-0.053),Vector3(0.206,0.174,0.142),"462822",Vector3.ZERO,2)
+	for side in [-1,1]:
+		part(clerk+Vector3(0.041*side,0.805,0.099),Vector3.ONE*0.027,"21140e",Vector3.ZERO,2)
 	var top := h+0.94
 	part(Vector3(x,top-0.47,-1.05),Vector3(3.57,1.21,0.19),wall)
 	part(Vector3(x,top,-1.04),Vector3(3.79,0.14,0.35),trim)
+	part(Vector3(x,top+0.092,-1.04),Vector3(3.89,0.06,0.429),WOOD)
+	part(Vector3(x,top-0.798,-0.935),Vector3(3.43,0.057,0.155),trim)
+	for j in 7:
+		part(Vector3(x+0.54*(j-3),top-0.104,-0.894),Vector3(0.139,0.082,0.105),trim)
 	part(Vector3(x,top-0.45,-0.91),Vector3(3.21,0.62,0.1),GREEN,Vector3.ZERO,0,SIGN+level)
 	for side in [-1,1]:
 		post(x+1.64*side,-0.14,2.04,trim)
 		post(x+1.72*side,-1.04,top,trim)
-		for z in [-0.17,-0.8]:
-			part(Vector3(x+side*1.64,1.78,z),Vector3(0.1,0.66,0.1),trim,Vector3(0.77,0,0))
+		var pier: float = x+side*1.64
+		for y in [0.402,1.831]:
+			part(Vector3(pier,y,-0.14),Vector3(0.168,0.146,0.168),trim)
+		part(Vector3(pier-0.174*side,1.763,-0.14),Vector3(0.074,0.568,0.085),trim,Vector3(0,0,side*0.78))
+		part(Vector3(pier,1.753,-0.328),Vector3(0.072,0.612,0.076),trim,Vector3(-0.78,0,0))
 	match level:
 		1:
 			part(Vector3(x,2.04,-0.57),Vector3(3.79,0.12,1.44),WOOD,Vector3(0.14,0,0))
-			for i in 5:
-				var pos := Vector3(x-1.27+(i%3)*0.56,0.57+(i/3)*0.58,-0.53)
-				part(pos,Vector3.ONE*0.55,"d69a61")
+			for i in 4:
+				var pos := Vector3(x-1.27+(i%2)*0.56,0.57+(i/2)*0.58,-0.53)
+				part(pos,Vector3.ONE*0.55,"d69a61" if i%3 else "b8753b")
+				for y in [-0.239,0.239]:
+					part(pos+Vector3(0,y,0.28),Vector3(0.548,0.04,0.043),"efb973")
 				for d in [-1,1]:
 					part(pos+Vector3(0,0,0.28),Vector3(0.058,0.69,0.038),WOOD,Vector3(0,0,d*0.77))
 		2:
@@ -807,8 +839,11 @@ func street_lamps():
 		post(x,0.47,1.94,IRON,0.078)
 		part(Vector3(x,0.24,0.47),Vector3(0.19,0.48,0.19),IRON)
 		part(Vector3(x,2.05,0.47),Vector3(0.23,0.36,0.23),"ffd290",Vector3.ZERO,4)
-		part(Vector3(x,2.26,0.47),Vector3(0.35,0.08,0.35),IRON)
-		part(Vector3(x,2.35,0.47),Vector3(0.14,0.12,0.14),BRASS)
+		part(Vector3(x,2.296,0.47),Vector3(0.39,0.144,0.39),IRON,Vector3.ZERO,0,9)
+		part(Vector3(x,2.403,0.47),Vector3(0.073,0.105,0.073),BRASS)
+		part(Vector3(x,1.86,0.47),Vector3(0.285,0.052,0.285),IRON)
+		for dx in [-0.114,0.114]:
+			part(Vector3(x+dx,2.05,0.586),Vector3(0.023,0.37,0.023),IRON)
 
 func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt := false):
 	# Scaled platform figures share the same batches as the station furniture.
@@ -868,7 +903,19 @@ func ticket_window():
 	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")
 	part(Vector3(-1,1.63,5.97),Vector3(1.81,0.26,0.094),GREEN,Vector3.ZERO,0,SIGN)
 
+# Fair geometry is appended last in each shape batch. Lift it out of the
+# way for a porch visit without rebuilding the town or duplicating meshes.
+func show_fair(enabled: bool):
+	for batch in fair_batches:
+		batch.visible_instance_count = -1 if enabled else fair_batches[batch]
+	for detail in [press,musicians]:
+		if detail:
+			detail.visible = enabled
+
 func venue(i: int, editions: Array, recipes: int):
+	if fair_offsets.is_empty():
+		for group in groups:
+			fair_offsets.append(group.size())
 	# Fit within the lane between the storefronts and the depot.
 	var x := -5.15+4.08*i
 	var tint := ["345e73","538145","a23e30"][i] as String

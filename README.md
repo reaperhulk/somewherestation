@@ -195,8 +195,8 @@ Each new observation pays $22, with $80 for the last star on each chart. The chi
 | W | Frame the water crane above the tender. Press again for the tower. |
 | B | Press once for the trestle and again for the view from the creek. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
-| P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
-| T | Lift the depot away for a view of Main Street. Press Home to restore it. Orbiting also restores it unless you are inspecting the street at close range. |
+| P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
+| T | Visit Main Street. Press again to tour each completed building, then return to the whole street. Home restores the railway. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / reset the view |
@@ -204,6 +204,8 @@ Each new observation pays $22, with $80 for the last star on each chart. The chi
 | N | Ride ahead of No. 7 for a close-up of the headlamp and pilot. Press F to return to the whole railway. |
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
+
+Choose **Views → Main Street** or press **T**. As you build, the freight office, mercantile and Copper Hotel join the tour. Press **L** to light the windows and **H** for a clear view. When you visit a porch the fair stalls lift away. Drag or pinch to inspect the windows. The stalls return when you leave the porch tour.
 
 Press **P** at the depot to see both doors. For a close-up, open Passengers or Freight first, then select **Watch loading** or press **P**. Choose a fare to see the travelers climb the steps or the two freight carts roll up the ramp. Drag to orbit and pinch to zoom while the depot roof stays out of view. Press P again to return to the layout. Changing a fare during boarding updates the travelers or shipment in place. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
 
@@ -323,9 +325,14 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Creek crossing | 37 | 97,500 |
 | Water’s edge | 32 | 90,672 |
 | East tunnel | 39 | 98,684 |
-| Town at dusk | 73 | 110,928 |
+| Town at dusk | 75 | 109,834 |
+| Main Street at the dedication | 24 | 79,188 |
+| Freight office porch | 22 | 77,992 |
+| Mercantile porch | 24 | 82,442 |
+| Copper Hotel porch | 27 | 84,596 |
+| Freight office with telegraph | 24 | 105,054 |
 | Bandstand | 29 | 112,620 |
-| Valley fair | 27 | 96,032 |
+| Valley fair | 26 | 91,334 |
 | North Row | 54 | 138,106 |
 | Completed newsstand | 23 | 101,934 |
 | Completed cider stall | 28 | 117,528 |
@@ -337,6 +344,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Platform garden in bloom | 32 | 150,240 |
 | Valley postcard at dusk | 54 | 146,554 |
 | Occupied passenger coach at dusk | 64 | 168,670 |
+
+The street cameras lift the depot and platform out together. The porch tour also hides the fair by trimming the visible range of each shared batch. The fair overview went from 28 calls and 94,006 primitives to 26 and 91,334. The full layout at dusk stayed at 75 calls and grew from 109,570 primitives to 109,834. Storefronts use the roof shader’s standing seams. A single pane replaces four smaller boxes per ground-floor window. The new glass shader projects two layers behind the frame, so the geometry counts do not capture the full cost of shading the rooms.
 
 The three star club lanterns add 30 boxes to the depot’s existing glass and trim batches. Only earned lanterns draw, and the platform cutaway hides them. The stars on the panes use the glass shader. The school charts draw only while their ledger is open.
 

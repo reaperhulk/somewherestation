@@ -501,7 +501,7 @@ func open(which: String):
 				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B    •    Cycle to the water’s edge",view.bind(game.cycle_bridge))
 			button(sheet,"East tunnel    /    E",view.bind(game.tunnel_view))
-			button(sheet,"Main Street    /    T",view.bind(game.street_view))
+			button(sheet,"Main Street    /    T",view.bind(game.cycle_street))
 			if s.fair.opened:
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
@@ -535,7 +535,7 @@ func open(which: String):
 			button(sheet,"Back",open.bind("menu"))
 		"menu":
 			heading("Station ledger")
-			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. D shows the depot, F follows the train, P shows boarding, T shows Main Street, L toggles dusk, M toggles sound and H hides the controls.")
+			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. D shows the depot, F follows the train, P shows boarding, T cycles Main Street and the porches, L toggles dusk, M toggles sound and H hides the controls.")
 			button(sheet,"Resume",close,RED)
 			button(sheet,"How to play",open.bind("welcome"))
 			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
