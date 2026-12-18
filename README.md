@@ -24,7 +24,8 @@ For example, pick the Cottonwood row and Silver Bend column to take passengers t
 * Use the arrow keys to compare fares, then Tab and Return to book. Esc closes the planner and leaves your tickets alone.
 * The preview starts with your current bookings. With a free slot it looks for an active exhibition stop or Gazette story, then the highest fare. Donated bookings stay locked until you cancel them in Town.
 * **Book this trip** updates both tickets and saves. Fill the tender if needed and press **4** when you’re ready to leave.
-* **Station projects** opens a directory of the projects you’ve unlocked, with progress and shortcuts to their ledgers. Choose **Back to the planner** to return to the same preview.
+* **Station projects** or **J** opens the directory. After the fair opens, pictures show the projects you’ve unlocked. Red marks unfinished work. Look for the cost of the next building, a telegraph line ready to test, the next exhibition stop or a book waiting on the cart.
+* Use the arrows or Tab to browse, then Return to open a ledger. Press **J** from the ledger to return to its picture. Press **R** from the directory to resume your fare preview. Browsing leaves your tickets alone.
 
 ### The valley fair
 
@@ -137,6 +138,7 @@ The planner includes reading bonuses in the fare. Select a borrowed title at the
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
 | R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
+| J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
 | D | Watch the depot. Press D again for the stationmaster and clock. The last coach clears the flag about four seconds after departure. |
@@ -168,6 +170,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The ten crops share a single 400 × 600 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The four train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the six films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.

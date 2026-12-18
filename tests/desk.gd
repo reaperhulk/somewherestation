@@ -24,12 +24,40 @@ func capture(title: String):
 	assert(image.save_png("build/"+title+".png")==OK)
 
 func press(title: String):
-	for node in ui.sheet.get_children():
-		if node is Button and node.text.begins_with(title):
+	for node in ui.sheet.find_children("*","Button",true,false):
+		if node.text.begins_with(title):
 			assert(not node.disabled)
 			node.pressed.emit()
 			return
 	assert(false,"No such control "+title)
+
+func projects_key():
+	var shortcut := InputEventKey.new()
+	shortcut.keycode = KEY_J
+	shortcut.pressed = true
+	game._unhandled_input(shortcut)
+
+func check_directory(count: int, opening := ""):
+	assert(ui.page=="projects")
+	var first: Button = root.gui_get_focus_owner()
+	var grid := first.get_parent()
+	var cards := grid.get_children().filter(func(child): return child is Button)
+	assert(grid.get_child_count()==count+count%2)
+	if count%2:
+		assert(grid.get_child(-1).get_child(0).text=="Next opening")
+		assert(opening in grid.get_child(-1).get_child(1).text)
+	var back: Button = ui.sheet.get_child(-1)
+	assert(cards.size()==count and cards[0]==first)
+	assert(back.get_node(back.focus_next)==first and first.get_node(first.focus_previous)==back)
+	for i in count:
+		var card: Button = cards[i]
+		assert(card.icon is AtlasTexture and card.icon.atlas==first.icon.atlas)
+		assert(card.get_node(card.focus_next)==(cards[i+1] if i+1<count else back))
+		assert(card.get_node(card.focus_neighbor_bottom)==(cards[i+2] if i+2<count else back))
+		assert(card.get_node(card.focus_neighbor_right)==(cards[i+1] if i%2==0 and i+1<count else card))
+		if render:
+			assert(card.size.x>300 and card.size.y>=82)
+	assert(back.get_node(back.focus_previous)==cards[-1])
 
 func check_signs(model, rows: Array):
 	# The headless renderer does not retain instance buffers.
@@ -94,6 +122,8 @@ func run():
 	press("Open the station")
 	assert(ui.actions[0].focus_mode==Control.FOCUS_ALL)
 	assert(not ui.plan_button.visible and not ui.books_button.visible)
+	projects_key()
+	assert(ui.page=="")
 	await capture("station")
 	if render:
 		check_rods()
@@ -400,6 +430,11 @@ func run():
 	ui.controls.show()
 	var s = game.service
 	var d = s.district
+	projects_key()
+	await capture("fair-projects")
+	check_directory(3,"Gazette")
+	press("Back to the planner")
+	press("Back to the train")
 	for site in 3:
 		while s.funds<d.COST[site]:
 			ui.reserve(0,s.day%3)
@@ -536,6 +571,11 @@ func run():
 	assert(not game.street.cider_steam.emitting)
 	ui.choose(4)
 	await capture("mail-town")
+	projects_key()
+	await capture("mail-projects")
+	# Returning from Town focuses North Row. Start the traversal at the mail desk.
+	ui.sheet.find_child("mail",true,false).grab_focus()
+	check_directory(5,"Copper Hotel")
 	press("Railway mail")
 	assert(s.funds>=s.MAIL_COST)
 	press("Build the mail desk")
@@ -821,6 +861,7 @@ func check_exhibition():
 	assert("Repeat" in ui.planner.cells[1].text)
 	press("Station projects")
 	await capture("projects")
+	check_directory(9,"traveling library")
 	press("Traveling exhibition")
 	assert(ui.page=="exhibition")
 	press("Back to the train")
@@ -882,7 +923,9 @@ func check_wire():
 		assert(game.moving and wire.active()==i and not game.platform_light.visible)
 		game._process(14.1)
 		ui.plan_button.pressed.emit()
-		press("Station projects")
+		projects_key()
+		if i<3:
+			assert("Test  ·  "+s.TOWNS[i] in root.gui_get_focus_owner().text)
 		press("Telegraph")
 		if i==3:
 			break
@@ -956,6 +999,8 @@ func check_library():
 	ui.plan_button.pressed.emit()
 	press("Station projects")
 	await capture("late-projects")
+	check_directory(10)
+	assert("Lending desk" in root.gui_get_focus_owner().text)
 	press("Traveling library")
 	await capture("library-plan")
 	press("Build the lending desk")
@@ -973,6 +1018,17 @@ func check_library():
 			press("Plan a trip")
 		ui.planner.cells[p*3+f].grab_focus()
 		if i==1:
+			projects_key()
+			assert("Packed  ·  The Orchard" in root.gui_get_focus_owner().text)
+			press("Copper Hotel")
+			assert(ui.page=="hotel")
+			projects_key()
+			assert(root.gui_get_focus_owner().name=="hotel")
+			var resume := InputEventKey.new()
+			resume.keycode = KEY_R
+			resume.pressed = true
+			game._unhandled_input(resume)
+			assert(ui.page=="planner" and ui.planner.selected==0)
 			assert("Exchange" in ui.planner.cells[0].text and "Reading +$30" in ui.planner.notes.text)
 			await capture("exchange")
 		var price: int = s.pair_quote(p,f)

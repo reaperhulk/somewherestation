@@ -414,9 +414,13 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.books_button.is_visible_in_tree() and event.keycode==KEY_K:
 			desk.open("library")
 			return
-		if desk.page=="" and desk.plan_button.is_visible_in_tree() and event.keycode==KEY_R:
-			desk.open("planner")
-			return
+		if desk.plan_button.is_visible_in_tree():
+			if event.keycode==KEY_J and desk.page in ["","planner","library","wire","exhibition","album","hotel","mail","gazette","town","cider","fair","letters"]:
+				desk.open("projects")
+				return
+			if event.keycode==KEY_R and desk.page in ["","projects"]:
+				desk.open("planner")
+				return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return

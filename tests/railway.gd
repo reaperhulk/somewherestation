@@ -161,6 +161,27 @@ func check_trip():
 	assert(game.platform_light.visible and not game.platform_light.shadow_enabled)
 	game.reset_view()
 	assert(not game.platform_light.visible)
+	# Traverse the first three illustrated projects with actual keyboard events.
+	game.service.celebrated = true
+	game.service.fair.opened = true
+	await send_key(KEY_R)
+	await send_key(KEY_LEFT)
+	assert(ui.planner.selected==3)
+	await send_key(KEY_J)
+	assert(ui.page=="projects" and root.gui_get_focus_owner().name=="town")
+	await send_key(KEY_RIGHT)
+	assert(root.gui_get_focus_owner().name=="cider")
+	await send_key(KEY_ENTER)
+	assert(ui.page=="cider")
+	await send_key(KEY_J)
+	assert(root.gui_get_focus_owner().name=="cider")
+	await send_key(KEY_TAB)
+	assert(root.gui_get_focus_owner().name=="fair")
+	await send_key(KEY_DOWN)
+	assert(root.gui_get_focus_owner().text.begins_with("Back to the planner"))
+	await send_key(KEY_R)
+	assert(ui.page=="planner" and ui.planner.selected==3)
+	assert(game.service.manifest==[1,1] and books.packed==1)
 	print("Railway tests passed")
 	quit()
 

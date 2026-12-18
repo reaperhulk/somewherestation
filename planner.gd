@@ -123,7 +123,7 @@ func build(ui, previous: int):
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notes.custom_minimum_size = Vector2(515,60)
 	confirm = ui.button(ui.sheet,"",book.bind(ui),ui.RED)
-	ui.button(ui.sheet,"Station projects",ui.open.bind("projects"))
+	ui.button(ui.sheet,"Station projects    ·    J",ui.open.bind("projects"))
 	ui.button(ui.sheet,"Back to the train",ui.close,ui.INK)
 
 func focus_grid(choices: Array):

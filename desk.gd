@@ -28,6 +28,7 @@ var views: Button
 var plan_button: Button
 var books_button: Button
 var planner
+var preview_cell := -1
 var loading_view: Button
 var footer := HBoxContainer.new()
 var controls := VBoxContainer.new()
@@ -329,6 +330,7 @@ func set_desk_focus(enabled: bool):
 func close():
 	set_desk_focus(true)
 	page = ""
+	preview_cell = -1
 	planner = null
 	shade.hide()
 	menu.release_focus()
@@ -336,10 +338,13 @@ func close():
 
 func open(which: String):
 	set_desk_focus(false)
-	var previous: int = planner.selected if page=="projects" and planner else -1
-	page = which
-	if page!="projects":
+	# Keep the fare preview across ledger visits without retaining freed controls.
+	if planner:
+		preview_cell = planner.selected
 		planner = null
+	var previous := page
+	var directory
+	page = which
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
@@ -349,9 +354,9 @@ func open(which: String):
 	match page:
 		"planner":
 			planner = preload("res://planner.gd").new()
-			planner.build(self,previous)
+			planner.build(self,preview_cell)
 		"projects":
-			projects()
+			directory = projects()
 		"passengers","freight":
 			booking(int(page=="freight"))
 		"town":
@@ -477,6 +482,8 @@ func open(which: String):
 		item.focus_neighbor_bottom = item.focus_next
 	if page=="planner":
 		planner.focus_grid(choices)
+	elif directory:
+		directory.link_focus(choices[-1],previous)
 	elif not choices.is_empty():
 		choices[-1 if page=="restart" else 0].grab_focus()
 
@@ -582,6 +589,7 @@ func reserve(kind: int, destination: int):
 		game.store_progress()
 
 func projects():
+	var directory
 	heading("Station projects    /    $%d"%s.funds)
 	if not s.celebrated:
 		copy("Match passengers and freight to collect stamps. Each new project needs stamps from all three towns.")
@@ -591,29 +599,12 @@ func projects():
 		copy("Send supplies, build each venue and bring the guests. Passengers and freight can visit different towns.")
 		button(sheet,"Valley fair    /    %d of 3 venues"%s.fair.built.count(true),open.bind("town"),RED)
 	else:
-		var d = s.district
-		if s.wire.active()==3:
-			sheet.add_theme_constant_override("separation",5)
-			button(sheet,"Traveling library    /    %d of 9 readings"%s.library.count(),open.bind("library"),RED)
-		if s.show.finished==63:
-			button(sheet,"Telegraph    /    %d of 3 lines"%s.wire.active(),open.bind("wire"),RED)
-		if s.album.count()==3:
-			button(sheet,"Traveling exhibition    /    "+("%d of 6 routes"%s.show.different() if s.show.funded else "Build a gallery"),open.bind("exhibition"),RED)
-		if s.hotel.signatures()==3:
-			button(sheet,"Rosa’s camera    /    %d of 3 prints"%s.album.count(),open.bind("album"))
-		if s.replies==7:
-			button(sheet,"Copper Hotel    /    %d of 3 signatures"%s.hotel.signatures(),open.bind("hotel"))
-		if d.stories()==9:
-			button(sheet,"Railway mail    /    "+("%d of 3 replies"%s.replies_count() if s.mail_open else "Build a mail desk"),open.bind("mail"))
-		if d.publishing():
-			button(sheet,"Gazette    /    %d of 9 stories"%d.stories(),open.bind("gazette"))
-		button(sheet,"North Row    /    %d of 3 built"%d.stage.count(3),open.bind("town"))
-		var recipes := 0
-		for i in 3:
-			recipes += int(not s.fair.wants_recipe(i))
-		button(sheet,"Inés’s cider    /    %d of 3 recipes"%recipes,open.bind("cider"))
-		button(sheet,"Valley fair and letters",open.bind("fair"))
-	button(sheet,"Back to the planner",open.bind("planner"),INK)
+		label(sheet,"Projects in red need work. Press J from a ledger to return here.",16,INK)
+		directory = preload("res://directory.gd").new()
+		sheet.add_child(directory)
+		directory.build(self)
+	button(sheet,"Back to the planner    ·    R",open.bind("planner"),INK)
+	return directory
 
 func town():
 	heading("Main Street    /    $%d"%s.funds)
