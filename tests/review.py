@@ -14,7 +14,8 @@ for i, name in enumerate(("Eco", "Balanced", "Ultra")):
 
 sections = {
     "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle creek engine pilot cab cylinder-steam fireman express ticket-window ticket-office oil-lamp lamplight",
-    "The stationmaster’s charter": "cover guide station freight boarding planner first-receipt town letters dedication night",
+    "The stationmaster’s charter": "cover guide station freight boarding planner first-receipt town letters dedication transfer-ticket night",
+    "The first night train": "special-engine special-valley special-tunnel special-home",
     "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
     "Connecting trains": "split-fares split-departure connection-resume connections ranch-hands sheet-music return-fares two-stamps",
     "On the platform": "surveyors stakes water-crane water-tower band-boarding pipes hand-press saplings nurses medical-supplies",
@@ -39,6 +40,7 @@ if "--films" in sys.argv:
     for clip, poster, caption in [
         ("boarding", "band-boarding", "All aboard for Silver Bend"),
         ("water", "water-crane", "Water for No. 7"),
+        ("special", "special-engine", "The first night train"),
         ("departure", "cab", "No. 7 leaves the station"),
         ("sundown", "postcard", "Last train at sundown"),
         ("passage", "east-tunnel", "Through the east tunnel"),

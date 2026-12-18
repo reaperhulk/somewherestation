@@ -12,7 +12,9 @@ func capture(title: String):
 		return
 	for i in 4:
 		await RenderingServer.frame_post_draw
-	if ui.page=="cover":
+	if ui.page=="special":
+		assert(root.get_visible_rect().encloses(game.special.get_global_rect()))
+	elif ui.page=="cover":
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
@@ -423,6 +425,22 @@ func run():
 	check_signs(game.scenery,[0])
 	check_signs(game.street,[1,2,3])
 	await capture("dedication")
+	var charter_cash: int = game.service.funds
+	var receipts: Array = game.service.register.entries.duplicate(true)
+	press("Ride the night train")
+	assert(game.special and not game.moving and not game.cargo.visible)
+	var ride_key := InputEventKey.new()
+	ride_key.pressed = true
+	ride_key.keycode = KEY_4
+	game._unhandled_input(ride_key)
+	for shot in 4:
+		game._process(2.0 if shot==0 else 4.0)
+		assert(game.special.scene==shot and ui.page=="special")
+		await capture(["special-engine","special-valley","special-tunnel","special-home"][shot])
+	game._process(2.1)
+	assert(ui.page=="finale" and not game.special and game.journey==0)
+	assert(game.service.register.entries==receipts and game.service.funds==charter_cash)
+	assert(not game.service.celebrated and game.service.day==10 and game.party.visible)
 	press("Keep running")
 	assert(game.service.celebrated)
 	await capture("night")
@@ -658,6 +676,17 @@ func run():
 	ui.choose(4)
 	press("Valley fair and letters")
 	await capture("fair-visits")
+	press("Letters from the valley")
+	press("Dedication ticket")
+	assert(game.service.charter.dedication==10)
+	press("Ride the night train")
+	game._process(3.2)
+	ride_key.keycode = KEY_ESCAPE
+	game._unhandled_input(ride_key)
+	assert(ui.page=="finale" and s.celebrated and not game.special)
+	press("Back to letters")
+	press("Back to Main Street")
+	press("Valley fair and letters")
 	press("Inés’s cider recipes")
 	await capture("recipes")
 	press("Visit the cider stall")
@@ -1546,3 +1575,36 @@ func check_connections():
 	assert(ui.sheet.get_child(2).tickets[0]==s.PEOPLE[1][1])
 	press("Back to Main Street")
 	press("Back")
+	# Finish a charter with both kinds of stamp. Revisit the ticket after
+	# boarding the next service and leave early with its fares untouched.
+	ui.choose(4)
+	press("Build")
+	for town in [0,0,1,2,0,1,2]:
+		assert(s.book_pair(town,town) and s.serve(2))
+		game.act(3)
+		game._process(14.1)
+		if s.ready_to_build():
+			ui.choose(4)
+			press("Build")
+	assert(s.level==4 and s.charter.connections()==2 and ui.page=="finale")
+	await capture("transfer-ticket")
+	press("Keep running")
+	ui.reserve(0,1)
+	ui.reserve(1,2)
+	ui.choose(2)
+	game._process(0.72)
+	assert(game.scenery.crane.flow>0)
+	var receipt := [s.day,s.funds,s.quote(),s.done,s.manifest.duplicate(),s.register.entries.duplicate(true)]
+	ui.choose(4)
+	press("Letters from the valley")
+	press("Dedication ticket")
+	press("Ride the night train")
+	assert(game.scenery.crane.flow==0 and not game.cargo.visible)
+	game._process(8.4)
+	game.special.finish()
+	assert(receipt==[s.day,s.funds,s.quote(),s.done,s.manifest,s.register.entries])
+	press("Back to letters")
+	press("Back to Main Street")
+	press("Back")
+	ui.choose(3)
+	assert(game.moving and s.day==receipt[0]+1 and s.funds==receipt[1]+receipt[2])

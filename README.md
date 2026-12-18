@@ -21,6 +21,14 @@ On day one, take Tomás and the ranch hands to Cottonwood and send the sheet mus
 
 Take Mr. Bell’s brass band to Silver Bend and send fence posts to Cottonwood on the return trip. You’ll earn two stamps at once. Open **Log** with **G** to read both letters. You can also leave a request open for as many days as you like. Repeat bookings for the half already delivered earn regular fares. Each town awards up to three stamps. Older saves keep earned stamps and start with no partial deliveries.
 
+### The first night train
+
+Once you light Main Street, your dedication ticket shows the dates of all nine stamps. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
+
+Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Their stories change if you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
+
+The ticket stays in **Letters from the valley**. Open **Town**, then **Valley fair and letters** if North Row is open. Replays use the railway as it looks today. They leave the calendar, bookings, train register and cash untouched. Quitting during the opening ride returns you to the ticket on your next visit.
+
 ### Plan the next train
 
 From day two, choose **Plan** or press **R** while the train is at the depot. Passenger destinations run down the left. Freight destinations run across the top. Each square shows the whole trip’s earnings, including any bonuses. Its short label points out one opportunity. Select it to see both bookings and the other projects they advance.
@@ -228,7 +236,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The twelve crops share a single 400 × 720 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
-- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the water crane filling the tender, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the seven films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
+- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the water crane filling the tender, the full 16-second dedication ride, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the eight films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice

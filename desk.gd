@@ -525,9 +525,12 @@ func open(which: String):
 				button(sheet,"Open the station",close,RED)
 		"finale":
 			heading("The first night train")
-			copy("The band from Silver Bend strikes up as the lamps flicker on. The schoolchildren hand out copies of the Gazette. For the first time, every family can catch the evening train home.")
-			copy("Day %d    •    9 requests filled    •    4 projects built"%s.day)
-			button(sheet,"Keep running    /    Plan the valley fair",acknowledge,RED)
+			var ticket := preload("res://dedication.gd").new()
+			ticket.setup(self)
+			sheet.add_child(ticket)
+			copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
+			button(sheet,"Ride the night train    /    16 seconds",game.night_train,RED)
+			button(sheet,"Back to letters" if s.celebrated else "Keep running    /    Plan the valley fair",leave_dedication)
 		"restart":
 			heading("Start a new railway?")
 			copy("This replaces your active station. A copy of your current save will be kept in station.previous.cfg.")
@@ -741,6 +744,8 @@ func letters():
 		else:
 			copy("Awaiting earlier deliveries.")
 	button(sheet,"Next town    /    "+s.TOWNS[(letter_route+1)%3],next_route)
+	if s.celebrated:
+		button(sheet,"Dedication ticket    /    The first night train",open.bind("finale"),RED)
 	button(sheet,"Back to Main Street",open.bind("town"),INK)
 
 func next_route():
@@ -755,6 +760,12 @@ func construct():
 		game.evening = 1
 		game.lighting()
 		open("finale")
+
+func leave_dedication():
+	if s.celebrated:
+		open("letters")
+	else:
+		acknowledge()
 
 func acknowledge():
 	s.celebrated = true

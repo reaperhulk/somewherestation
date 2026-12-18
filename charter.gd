@@ -85,6 +85,7 @@ func deliver(s, p: int, f: int, notes: Array) -> String:
 		if next==held[town]:
 			continue
 		if next==COMPLETE:
+			dates[town*3+s.stamps[town]] = s.day if held[town]==EMPTY else -s.day
 			s.stamps[town] += 1
 			held[town] = EMPTY
 			notes.append("%s stamp    •    %d / 3"%[s.TOWNS[town],s.stamps[town]])
@@ -143,3 +144,64 @@ func route(s, town: int) -> int:
 			score = value
 			best = p*3+f
 	return best
+
+# Each small square on the dedication ticket records the day of a stamp.
+# A negative day marks a request finished by a connecting train. Zero is
+# an undated stamp from an older save, or a request still outstanding.
+var dates := [0,0,0,0,0,0,0,0,0]
+var dedication := 0
+
+func restore_dates(data: Variant, s):
+	if not data is Array or data.size()!=10:
+		return
+	if not data[9] is int or data[9]<0 or data[9]>s.day or (s.level!=4 and data[9]!=0):
+		return
+	for i in 9:
+		var d = data[i]
+		if not d is int or d<=-s.day or d>=s.day:
+			return
+		if d==0:
+			continue
+		if i%3>=s.stamps[i/3] or (data[9]>0 and absi(d)>=data[9]):
+			return
+		if i%3>0 and absi(d)<=absi(data[i-1]):
+			return
+	dates = data.slice(0,9)
+	dedication = data[9]
+
+func connections() -> int:
+	return dates.filter(func(d): return d<0).size()
+
+const NIGHT := [
+	["Edith saved the first Gazette for you. The ink still comes off on your thumb.",
+	 "Edith has set both arrival dates in type beneath the picture of her press."],
+	["Inés points out the orchard. Each little tree has a white rag tied to it against the deer.",
+	 "Inés kept the tag from the saplings. On the back she wrote the date the crew arrived."],
+	["A lamp shines in the clinic window. Dr. Chen has left it burning for the night nurse.",
+	 "Dr. Chen waves a blue ribbon from the supply crate. Her nurses have one apiece."]
+]
+
+func caption(s, index: int) -> Array:
+	var d: int = dates[index]
+	var place: String = s.TOWNS[index/3]
+	if d:
+		place += "    /    Day %d"%absi(d)
+	if d<0:
+		place += "    /    Connecting train"
+	return [place,NIGHT[index/3][int(d<0)]]
+
+func memories(s) -> Array:
+	# Read the three towns in the order they earned their final stamp.
+	# On a tie put the earlier first request first.
+	var towns := [0,1,2]
+	towns.sort_custom(func(a,b):
+		var a_day := absi(dates[3*a+2])
+		var b_day := absi(dates[3*b+2])
+		if a_day!=b_day:
+			return a_day<b_day
+		return absi(dates[3*a])<absi(dates[3*b]))
+	var lines := []
+	for town in towns:
+		lines.append(caption(s,3*town+2))
+	lines.append(["Somewhere Station    /    1887","All aboard for home. The lamps will stay lit until the last of you is in."])
+	return lines

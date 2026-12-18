@@ -374,6 +374,8 @@ func improve() -> bool:
 	funds -= COSTS[level]
 	last_report = "%s opened. Fares increased by $4 per trip."%PROJECTS[level]
 	level += 1
+	if level==4:
+		charter.dedication = day
 	return true
 
 func save_game(path: String, quality: int) -> Error:
@@ -384,6 +386,7 @@ func save_game(path: String, quality: int) -> Error:
 	if charter.waiting():
 		data.set_value("station","connections",charter.held)
 	data.set_value("station","letter",last_report)
+	data.set_value("station","charter_dates",charter.dates+[charter.dedication])
 	data.set_value("station","register",register.entries)
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
@@ -447,6 +450,7 @@ func restore(path: String) -> int:
 	manifest = chosen
 	last_report = str(data.get_value("station","letter",""))
 	charter = preload("res://charter.gd").new()
+	charter.restore_dates(data.get_value("station","charter_dates",false),self)
 	if level<4 and day>1:
 		charter.restore(data.get_value("station","connections",false),stamps)
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true

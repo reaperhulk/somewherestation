@@ -45,6 +45,7 @@ var focus := Vector3(0,1,1)
 var yaw := -0.31
 var pitch := 0.59
 var distance := 48.5
+var special
 var journey := 0.0
 var moving := false
 var construction := false
@@ -387,9 +388,22 @@ func lighting():
 		lamp.visible = evening>0.01
 		lamp.light_energy = 1.62*evening
 
+func night_train():
+	if special or moving or desk.page!="finale":
+		return
+	special = preload("res://night_train.gd").new()
+	special.begin(self)
+
 func _unhandled_input(event):
 	# Leave system shortcuts such as Command-H and Command-M alone.
 	if event is InputEventKey and (event.meta_pressed or event.ctrl_pressed):
+		return
+	if special:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode==KEY_ESCAPE:
+				special.finish()
+			elif event.keycode==KEY_M:
+				toggle_sound()
 		return
 	if darkroom.exposing:
 		return
@@ -421,7 +435,7 @@ func _unhandled_input(event):
 				desk.cover.return_to_cover()
 				return
 			if desk.page=="finale":
-				desk.acknowledge()
+				desk.leave_dedication()
 			elif desk.page=="charts":
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="guest":
@@ -856,6 +870,9 @@ func update_view():
 			plume.emitting = near_stall
 
 func _process(delta):
+	if special:
+		special.advance(delta)
+		return
 	if darkroom.visible or darkroom.exposing:
 		update_view()
 		return
@@ -910,7 +927,7 @@ func _process(delta):
 	advance_steam(delta)
 
 func advance_steam(delta: float):
-	mechanism.smoke.advance(delta,cars[0].transform,mechanism.phase,moving and journey<0.12)
+	mechanism.smoke.advance(delta,cars[0].transform,mechanism.phase,(moving or special!=null) and journey<0.12)
 
 func benchmark():
 	frame += 1
