@@ -1,6 +1,41 @@
 extends SceneTree
 
+func check_sphere(segments: int, rings: int):
+	var source := SphereMesh.new()
+	source.radial_segments = segments
+	source.rings = rings
+	source.material = StandardMaterial3D.new()
+	var reduced := preload("res://model.gd").round_mesh(source)
+	assert(reduced.surface_get_material(0)==source.material)
+	var actual := reduced.get_faces()
+	assert(actual.size()==segments*rings*6)
+	var original := source.get_faces()
+	var cursor := 0
+	for i in range(0,original.size(),3):
+		var a := original[i]
+		var b := original[i+1]
+		var c := original[i+2]
+		# Ignore collapsed pole edges, then compare every surviving triangle
+		# in order to catch missing faces or reversed winding.
+		if minf(a.distance_to(b),minf(a.distance_to(c),b.distance_to(c)))<0.00001:
+			continue
+		for j in 3:
+			assert(actual[cursor].is_equal_approx(original[i+j]))
+			cursor += 1
+	assert(cursor==actual.size())
+
 func _init():
+	check_sphere(5,1)
+	check_sphere(7,2)
+	var first := preload("res://model.gd").new()
+	var second := preload("res://model.gd").new()
+	for shape in [2,3]:
+		assert(first.part_mesh(shape)==second.part_mesh(shape))
+	# Coach occupancy and dusk values must stay independent.
+	for shape in [0,4]:
+		assert(first.part_mesh(shape).material!=second.part_mesh(shape).material)
+	first.free()
+	second.free()
 	var terrain := preload("res://valley.gd").new()
 	var bridges := 0
 	var previous := false

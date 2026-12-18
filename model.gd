@@ -63,44 +63,78 @@ func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shap
 func post(x, z, h, color, width = 0.1):
 	part(Vector3(x,h/2,z),Vector3(width,h,width),color)
 
+# A latitude grid collapses half its end triangles at the poles. Keep the
+# original normals and tangent frames for the rock shader, including the seam.
+static func round_mesh(source: SphereMesh) -> ArrayMesh:
+	var arrays := source.get_mesh_arrays()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var faces := PackedInt32Array()
+	for i in range(0,indices.size(),3):
+		var a := vertices[indices[i]]
+		var b := vertices[indices[i+1]]
+		var c := vertices[indices[i+2]]
+		if (b-a).cross(c-a).length_squared()>1e-10:
+			faces.append(indices[i])
+			faces.append(indices[i+1])
+			faces.append(indices[i+2])
+	arrays[Mesh.ARRAY_INDEX] = faces
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	result.surface_set_material(0,source.material)
+	return result
+
+# Props and stones share immutable materials. Their color lives on each
+# instance, so rebuilding Main Street can reuse both meshes.
+static var round_parts := {}
+
+func part_mesh(shape: int) -> Mesh:
+	if round_parts.has(shape):
+		return round_parts[shape]
+	var mesh: Mesh
+	match shape:
+		0, 4, 5: mesh = BoxMesh.new()
+		1:
+			var drum := CylinderMesh.new()
+			drum.top_radius = 0.5
+			drum.bottom_radius = 0.5
+			drum.height = 1.0
+			drum.radial_segments = 16 if large_wheels else 12
+			drum.rings = 0
+			mesh = drum
+		2, 3:
+			var rock := SphereMesh.new()
+			rock.radial_segments = 5 if shape==3 else 7
+			rock.rings = 1 if shape==3 else 2
+			mesh = rock
+	if shape in [0,1,3,5]:
+		var mat := ShaderMaterial.new()
+		mat.shader = FINISH
+		if shape==0:
+			mat.set_shader_parameter("signs",preload("res://art/signs.png"))
+		mat.set_shader_parameter("wood",preload("res://art/timber.png"))
+		mat.set_shader_parameter("rock",preload("res://art/grit.png"))
+		mesh.material = mat
+	elif shape==4:
+		glass = ShaderMaterial.new()
+		glass.shader = preload("res://panes.gdshader")
+		mesh.material = glass
+	else:
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mesh.material = mat
+	if mesh is SphereMesh:
+		mesh = round_mesh(mesh)
+		round_parts[shape] = mesh
+	return mesh
+
 func finish():
 	for shape in groups.size():
 		var items: Array = groups[shape]
 		if items.is_empty():
 			continue
-		var mesh: Mesh
-		match shape:
-			0, 4, 5: mesh = BoxMesh.new()
-			1:
-				var drum := CylinderMesh.new()
-				drum.top_radius = 0.5
-				drum.bottom_radius = 0.5
-				drum.height = 1.0
-				drum.radial_segments = 16 if large_wheels else 12
-				drum.rings = 0
-				mesh = drum
-			2, 3:
-				var rock := SphereMesh.new()
-				rock.radial_segments = 5 if shape==3 else 7
-				rock.rings = 1 if shape==3 else 2
-				mesh = rock
-		if shape in [0,1,3,5]:
-			var mat := ShaderMaterial.new()
-			mat.shader = FINISH
-			if shape==0:
-				mat.set_shader_parameter("signs",preload("res://art/signs.png"))
-			mat.set_shader_parameter("wood",preload("res://art/timber.png"))
-			mat.set_shader_parameter("rock",preload("res://art/grit.png"))
-			mesh.material = mat
-		elif shape==4:
-			glass = ShaderMaterial.new()
-			glass.shader = preload("res://panes.gdshader")
-			mesh.material = glass
-		else:
-			var mat := StandardMaterial3D.new()
-			mat.vertex_color_use_as_albedo = true
-			mat.vertex_color_is_srgb = true
-			mesh.material = mat
+		var mesh := part_mesh(shape)
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true

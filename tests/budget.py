@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-# Godot 4.7.2, Mesa software Vulkan, 960 x 540, 1227b7f.
-BASELINES = {"eco": (58, 92740), "balanced": (58, 98108), "ultra": (72, 130986)}
+# Godot 4.7.2, Mesa software Vulkan, 960 x 540, after removing collapsed triangles.
+BASELINES = {"eco": (59, 90042), "balanced": (59, 93700), "ultra": (73, 124706)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)
@@ -27,24 +27,24 @@ if __name__ == "__main__":
     # Check stationary views separately at the campaign capture resolution.
     town = Path("build/town.log").read_text()
     views = {
-        "station": (61, 114788),
-        "pilot": (45, 99994),
-        "ticket-window": (32, 99366),
-        "night": (71, 126964),
-        "fair": (28, 116390),
-        "concert": (28, 134648),
-        "cider": (31, 148094),
-        "pipes": (69, 96554),
-        "hotel": (25, 130630),
-        "gallery": (26, 131990),
-        "wire-office": (22, 128532),
-        "postcard": (54, 155274),
-        "night-coach": (63, 177648),
-        "boarding": (63, 115492),
-        "east-tunnel": (38, 104738),
-        "trestle": (34, 122502),
-        "newsstand": (25, 128626),
-        "north-row": (54, 154940),
+        "station": (65, 98896),
+        "pilot": (45, 94170),
+        "ticket-window": (32, 93598),
+        "night": (73, 110640),
+        "fair": (27, 96032),
+        "concert": (29, 112620),
+        "cider": (28, 117528),
+        "pipes": (71, 89868),
+        "hotel": (25, 123882),
+        "gallery": (26, 125326),
+        "wire-office": (22, 123776),
+        "postcard": (54, 147956),
+        "night-coach": (63, 170008),
+        "boarding": (65, 84484),
+        "east-tunnel": (39, 100094),
+        "trestle": (37, 98902),
+        "newsstand": (23, 101934),
+        "north-row": (54, 137914),
     }
     for scene, baseline in views.items():
         match = re.search(rf"TOWN {scene} calls=(\d+) primitives=(\d+)", town)

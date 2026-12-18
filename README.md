@@ -197,8 +197,11 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Stationmaster, clock and cart | 58 / 93,452 | 58 / 98,820 | 72 / 131,442 |
 | No. 7 metalwork and pilot | 59 / 93,624 | 59 / 98,992 | 73 / 131,194 |
 | Valley skyline and carriage windows | 59 / 93,634 | 59 / 99,002 | 73 / 131,204 |
+| Shared rock and prop meshes | 59 / 90,042 | 59 / 93,700 | 73 / 124,706 |
 
-The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra. The route budget uses the Copper Hotel run as its reference.
+The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra.
+
+The route and campaign budgets use the shared meshes. Godot’s latitude grid produces collapsed triangles at both poles. Skipping them reduces each desert rock from 20 to 10 triangles and each round prop from 42 to 28. The occupied coach view fell from 177,648 to 170,008 primitives at 63 draw calls. The GPU can discard collapsed triangles early, so the counts alone cannot predict how much frame time this saves.
 
 The flared stack, bell and two enamel domes share one indexed surface with 1,012 triangles. The V-shaped pilot, lamp and smokebox hardware share the locomotive’s existing box and cylinder batches. Four solid cores inside the stack and domes cast approximate shadows in the frame batch. The thin brass bell receives shadows. With full profile shadows the 1280 × 720 Balanced close-up used 47 draw calls and 101,874 primitives. The cores bring it down to 45 and 99,994. The same view before the new metalwork used 44 and 100,242. The tunnel test now sweeps both ends out to 2.22 units from the locomotive’s centre to cover the tip of the pilot.
 
@@ -208,24 +211,24 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 65 | 104,720 |
-| No. 7 close-up | 45 | 99,994 |
-| Stationmaster at departure | 32 | 98,946 |
-| Loading survey stakes | 65 | 90,196 |
-| Loading water pipes | 71 | 95,580 |
-| Creek crossing | 37 | 104,194 |
-| East tunnel | 39 | 105,442 |
-| Town at dusk | 73 | 116,590 |
-| Bandstand | 29 | 118,514 |
-| Valley fair | 27 | 101,940 |
-| North Row | 54 | 144,578 |
-| Completed newsstand | 23 | 107,954 |
-| Completed cider stall | 28 | 123,436 |
-| Copper Hotel balcony | 25 | 130,630 |
-| Traveling exhibition | 26 | 131,990 |
-| Telegraph office with all three lamps | 22 | 128,532 |
-| Valley postcard at dusk | 54 | 155,274 |
-| Occupied passenger coach at dusk | 63 | 177,648 |
+| Occupied platform | 65 | 98,896 |
+| No. 7 close-up | 45 | 94,170 |
+| Stationmaster at departure | 32 | 93,598 |
+| Loading survey stakes | 65 | 84,484 |
+| Loading water pipes | 71 | 89,868 |
+| Creek crossing | 37 | 98,902 |
+| East tunnel | 39 | 100,094 |
+| Town at dusk | 73 | 110,640 |
+| Bandstand | 29 | 112,620 |
+| Valley fair | 27 | 96,032 |
+| North Row | 54 | 137,914 |
+| Completed newsstand | 23 | 101,934 |
+| Completed cider stall | 28 | 117,528 |
+| Copper Hotel balcony | 25 | 123,882 |
+| Traveling exhibition | 26 | 125,326 |
+| Telegraph office with all three lamps | 22 | 123,776 |
+| Valley postcard at dusk | 54 | 147,956 |
+| Occupied passenger coach at dusk | 63 | 170,008 |
 
 Freight reuses box, cylinder and sphere batches. Hidden batches skip rendering once their loads are gone. The new clothes and joints add 2,304 primitives to the occupied platform view at the same 64 draw calls. The water pipes need extra geometry for the open ends.
 
