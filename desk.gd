@@ -318,7 +318,7 @@ func open(which: String):
 	page = which
 	if page!="projects":
 		planner = null
-	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","views","gazette","fair","hotel","album","exhibition"] else 11)
+	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -383,9 +383,11 @@ func open(which: String):
 		"letters":
 			letters()
 		"views":
+			sheet.add_theme_constant_override("separation",5)
 			heading("Around the railway")
-			copy("Drag to orbit, right-drag to pan and scroll to zoom. Trackpads also support pinch and two-finger pan.")
+			copy("Drag to orbit, right-drag to pan, scroll or pinch to zoom.")
 			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
+			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
 			button(sheet,"Depot    /    D    •    Press again for the stationmaster",view.bind(game.depot_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			if game.follow:

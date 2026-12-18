@@ -23,6 +23,7 @@ sections = {
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
     "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight tour-plan exhibition route-book gallery ribbons gallery-night",
     "Railway telegraph": "wire-plan sounder wire-pair wire-finale wire-office poles",
+    "Evening on the line": "postcard sunset night-coach",
     "Controls and settings": "projects views menu resume",
 }
 gallery = []
@@ -30,6 +31,7 @@ if "--films" in sys.argv:
     gallery.append('<h2>On the line</h2><div class="films">')
     for clip, poster, caption in [
         ("departure", "cab", "No. 7 leaves the station"),
+        ("sundown", "postcard", "Last train at sundown"),
         ("passage", "east-tunnel", "Through the east tunnel"),
         ("concert", "concert", "The valley fair waltz"),
         ("tour", "diorama", "Around the valley · silent"),

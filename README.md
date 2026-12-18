@@ -133,7 +133,8 @@ One train can bring an operator and supply the next town. Donated trips pause al
 | T | Lift the depot away for a view of Main Street. Press Home to restore it. Orbiting also restores it unless you are inspecting the street at close range. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
-| F / Home | Follow the locomotive / reset the view |
+| F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / reset the view |
+| S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
 | N | Ride ahead of No. 7 for a close-up of the headlamp and pilot. Press F to return to the whole railway. |
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
@@ -154,12 +155,16 @@ Install matching release templates via Godot. Run these from the checkout with g
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
-- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the departure of No. 7 and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. Both train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the four films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
+- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. All three train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the five films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice
 
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
+
+Choose **Views → Valley postcard** or press S. Book passengers and press L to see seated travelers through the lit windows. The three evening pictures in the Linux gallery show the whole scene, the pilot and the coach after all three telegraph lines open.
+
+As the camera lifts, the desert skyline fades back into the tabletop. The table and panorama share the inside of one box. This adds ten primitives to the original plane and keeps its single draw call. Close views use one texture sample for the distant mesas and clouds. The window sashes, blinds and passengers use the existing carriage panes. The work counters below do not measure shader cost.
 
 Press N for the front of No. 7. To use the mouse, choose **Views → Ride with the engine**, then reopen Views and choose **No. 7 close-up**. The camera rides just above the rails and lifts on the far bank. The Linux campaign records this view in `build/pilot.png`.
 
@@ -191,6 +196,7 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Cab crew and pistons | 58 / 92,924 | 58 / 98,292 | 72 / 131,226 |
 | Stationmaster, clock and cart | 58 / 93,452 | 58 / 98,820 | 72 / 131,442 |
 | No. 7 metalwork and pilot | 59 / 93,624 | 59 / 98,992 | 73 / 131,194 |
+| Valley skyline and carriage windows | 59 / 93,634 | 59 / 99,002 | 73 / 131,204 |
 
 The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra. The route budget uses the Copper Hotel run as its reference.
 
@@ -218,6 +224,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Copper Hotel balcony | 25 | 130,630 |
 | Traveling exhibition | 26 | 131,990 |
 | Telegraph office with all three lamps | 22 | 128,532 |
+| Valley postcard at dusk | 54 | 155,274 |
+| Occupied passenger coach at dusk | 63 | 177,648 |
 
 Freight reuses box, cylinder and sphere batches. Hidden batches skip rendering once their loads are gone. The new clothes and joints add 2,304 primitives to the occupied platform view at the same 64 draw calls. The water pipes need extra geometry for the open ends.
 
@@ -231,7 +239,7 @@ Separate passes for land, water, lamps, the rotor, rolling stock and particles i
 
 ### Material sources
 
-The foliage atlas, timber grain and mineral texture in art/ are original procedural assets. The PNGs are included for normal play. To regenerate them, install Pillow, NumPy and SciPy and run `python3 tests/flora.py` and `python3 tests/surfaces.py` from the project root, then reimport in Godot. The timber and grit textures pack value into red and relief slopes into green and blue. Keep their data in linear color space.
+The desert panorama, foliage atlas, timber grain and mineral texture in art/ are original procedural assets. The PNGs are included for normal play. To regenerate them, install Pillow, NumPy and SciPy and run `python3 tests/horizon.py`, `python3 tests/flora.py` and `python3 tests/surfaces.py` from the project root, then reimport in Godot. The horizon texture stores ridge depth, sunlit relief and cloud density in red, green and blue. The timber and grit textures pack value into red and relief slopes into green and blue. Keep their data in linear color space.
 
 Each plant uses two intersecting planes in one shared MultiMesh. The quality switch varies the number of desert plants, leaving the full cottonwood crowns in place. The tabletop and contact shadow are shaded procedurally.
 

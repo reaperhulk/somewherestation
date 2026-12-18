@@ -11,6 +11,15 @@ func check_trip():
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
+	assert(game.tabletop.get_shader_parameter("scenery")==0.0)
+	key.keycode = KEY_S
+	key.meta_pressed = true
+	game._unhandled_input(key)
+	assert(game.tabletop.get_shader_parameter("scenery")==0.0)
+	key.meta_pressed = false
+	game._unhandled_input(key)
+	assert(game.tabletop.get_shader_parameter("scenery")==1.0)
+	assert(not game.follow and not game.street_mode and game.distance==16.3)
 	key.keycode = KEY_D
 	game._unhandled_input(key)
 	assert(game.distance==10.8 and not game.follow)
@@ -79,6 +88,9 @@ func check_trip():
 	game._unhandled_input(key)
 	game._process(3.0)
 	assert(game.evening==1 and game.lamps[0].visible)
+	var coach = game.cars[2].boxes.mesh.material
+	assert(not coach.get_shader_parameter("occupied") and coach.get_shader_parameter("dusk")==1.0)
+	assert(game.tabletop.get_shader_parameter("dusk")==1.0)
 	var platform = game.scenery.platform
 	assert(platform.minute==540 and platform.raise_angle<0.2)
 	assert(platform.staff+3<=game.scenery.mail_sizes[0])
@@ -86,6 +98,7 @@ func check_trip():
 	var before: float = game.mechanism.phase
 	for action in 4:
 		game.act(action)
+	assert(coach.get_shader_parameter("occupied"))
 	for step in 140:
 		game._process(0.1)
 		if step==41:
@@ -97,6 +110,7 @@ func check_trip():
 		assert(game.cars[0].position.distance_to(game.cars[1].position)<3.0)
 	game._process(0.1)
 	assert(not game.moving and game.cars[0].position.is_equal_approx(origin))
+	assert(not coach.get_shader_parameter("occupied"))
 	assert(platform.minute==600 and platform.raise_angle<0.2)
 	var path_length: float = game.path.get_baked_length()
 	var rolling_distance: float = (game.mechanism.phase-before)*game.mechanism.RADIUS

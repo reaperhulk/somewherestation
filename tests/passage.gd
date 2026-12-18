@@ -11,7 +11,13 @@ func record():
 	game.set_process(false)
 	game.desk.controls.hide()
 	var departure := "--departure" in OS.get_cmdline_user_args()
-	if departure:
+	var postcard := "--postcard" in OS.get_cmdline_user_args()
+	if postcard:
+		game.service.fair.built = [true,true,true]
+		game.build_shop(4)
+		game.postcard_view()
+		game.sunset = true
+	elif departure:
 		game.engine_view()
 		game.pitch = 0.15
 	else:
@@ -19,7 +25,12 @@ func record():
 		game.journey = 7.2/14.0
 	game.update_view()
 	game.moving = true
+	game.sync_platform()
 	for frame in 120:
+		# Let the lamps warm up before the last train leaves.
+		if postcard:
+			game.moving = frame>=42
+			game.distance = lerpf(13.0,16.3,smoothstep(0.,1.,frame/90.0))
 		if departure:
 			# Pull out from the driving wheels to include the tender on the curve.
 			var t := smoothstep(0.14,1.0,frame/119.0)

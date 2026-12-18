@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["wire-office","station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -891,6 +891,27 @@ func check_wire():
 	ui.planner.cells[4].grab_focus()
 	assert("Telegraph +$24" in ui.planner.notes.text)
 	press("Book this trip")
+	if render:
+		ui.views.pressed.emit()
+		press("Valley postcard")
+		ui.controls.hide()
+		game.sunset = true
+		game._process(3.0)
+		await capture("postcard")
+		game.number_seven()
+		await capture("sunset")
+		game.reset_view()
+		game.focus = game.cars[2].position + Vector3.UP*1.25
+		game.distance = 6.0
+		game.pitch = 0.14
+		game.yaw = game.cars[2].rotation.y-0.35
+		game.update_view()
+		await capture("night-coach")
+		game.reset_view()
+		game.sunset = false
+		game._process(3)
+		ui.controls.show()
+		game.update_view()
 	var before: int = s.funds
 	var price: int = s.fare(0,1)+s.fare(1,1)+wire.BONUS
 	ui.choose(3)

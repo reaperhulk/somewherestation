@@ -4,6 +4,8 @@ shader_type spatial;
 uniform sampler2D signs : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
+uniform float dusk;
+uniform bool occupied;
 varying vec2 metres;
 varying float material;
 varying vec3 paint;
@@ -17,7 +19,7 @@ void vertex(){
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	material = INSTANCE_CUSTOM.x;
 	// Only the front face carries lettering. The frame and back stay wood.
-	if (material>9.5 && NORMAL.z<0.9) { material = 0.0; }
+	if (material>9.5 && (material>13.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
 	if (material>8.5 && material<9.5) {
 		float taper = 0.55 - VERTEX.y*0.9;
 		VERTEX.xz *= taper;
@@ -61,7 +63,30 @@ void fragment(){
 		float shade = 0.42+0.58*smoothstep(0.,0.14,abs(object_p.z));
 		ALBEDO = paint*(0.12+1.16*wear*wear)*shade;
 	}
-	if (material>9.5) {
+	if (material>13.5) {
+		// Recessed coach windows. The blinds, sash and seated silhouettes
+		// are drawn on the existing panes on both sides of the train.
+		vec2 p = object_p.xy;
+		float aa = clamp(fwidth(p.x),0.009,0.25);
+		float rim = max(abs(p.x),abs(p.y)*0.96);
+		float pane = 1.-smoothstep(0.437-aa,0.45+aa,rim);
+		float sash = smoothstep(0.008,0.03+aa,abs(p.y-0.217));
+		float blind = smoothstep(0.11,0.13+aa,p.y)*float(material>17.5);
+		float dim = 1.-0.71*blind;
+		float fill = 0.55+0.45*max(0.,1.-length(p*vec2(1.7,1.35)));
+		if (occupied && material>15.5 && material<17.5) {
+			p.x += material>16.5 ? 0.113 : -0.135;
+			p.y += material>16.5 ? 0.092 : 0.15;
+			float head = length(p*vec2(1.,1.38))-0.166;
+			float coat = length((p+vec2(0.,0.36))*vec2(0.78,1.))-0.243;
+			dim *= 0.07+0.93*smoothstep(-aa,aa,min(head,coat));
+		}
+		float glass = dim*pane*sash;
+		float reflection = (mat3(INV_VIEW_MATRIX)*reflect(-VIEW,N)).y;
+		ALBEDO = mix(paint,vec3(0.081,0.073,0.076)+max(0.,reflection)*vec3(0.16,0.22,0.27),glass);
+		ROUGHNESS = 0.34;
+		EMISSION = vec3(1.,0.396,0.074)*glass*fill*(material<14.5 ? 0.35 : 1.67)*dusk;
+	} else if (material>9.5) {
 		vec2 face = object_p.xy*vec2(1.0,-1.0)+0.5;
 		face.y = (face.y+round(material)-10.0)*0.25;
 		float lettering = texture(signs,face).r;

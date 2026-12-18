@@ -21,6 +21,7 @@ film_train() {
 }
 film_train passage
 film_train departure --departure
+film_train sundown --postcard
 # Movie Maker requires a render target even for this audio measurement.
 godot --write-movie build/listen.avi --fixed-fps 24 -s tests/listen.gd 2>&1 | tee build/listen.log
 grep -q "Valley recording finished" build/listen.log

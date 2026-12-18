@@ -29,6 +29,7 @@ var mail_level := 0
 var cider_steam: CPUParticles3D
 var musicians: MeshInstance3D
 var press: MeshInstance3D
+const COACH_GLASS = 14
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
 
@@ -392,7 +393,7 @@ func coach(freight: bool):
 			if freight and x<0.5:
 				part(Vector3(x,1.34,side*0.535),Vector3(0.055,1.02,0.059),"542b20")
 			else:
-				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a")
+				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a",Vector3.ZERO,0,COACH_GLASS+(0 if freight else 1+j%4))
 	# Retract the loading steps before the train enters the tunnel.
 	slide_start = groups[0].size()
 	part(Vector3(door,1.34,-0.584),Vector3(slide_width,1.03,0.055),body)
@@ -401,7 +402,7 @@ func coach(freight: bool):
 		for side in [-1,1]:
 			part(Vector3(door,1.34,-0.621),Vector3(0.06,1.33,0.025),WOOD,Vector3(0,0,side*0.79))
 	else:
-		part(Vector3(door,1.51,-0.618),Vector3(0.31,0.42,0.018),"382729")
+		part(Vector3(door,1.51,-0.618),Vector3(0.31,0.42,0.018),"382729",Vector3.ZERO,0,COACH_GLASS+1)
 	if freight:
 		# A loading ramp and two brass runners reach the lower platform.
 		part(Vector3(door,0.53,-0.96),Vector3(0.88,0.06,1.01),WOOD,Vector3(-0.51,0,0))

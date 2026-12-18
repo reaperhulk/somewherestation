@@ -96,13 +96,15 @@ func _ready():
 	env.ambient_light_energy = 0.32
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	var base := MeshInstance3D.new()
-	var floor_plane := PlaneMesh.new()
-	floor_plane.size = Vector2(256,256)
+	# The inside of one box supplies both the tabletop and its distant sky.
+	var studio := BoxMesh.new()
+	studio.size = Vector3(256,160,256)
 	tabletop.shader = preload("res://studio.gdshader")
-	base.mesh = floor_plane
+	tabletop.set_shader_parameter("horizon",preload("res://art/horizon.png"))
+	base.mesh = studio
 	base.material_override = tabletop
 	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	base.position.y = -2.31
+	base.position.y = 80-2.31
 	add_child(base)
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-32,-55,0)
@@ -323,6 +325,7 @@ func configure():
 	sun.directional_shadow_mode = [0,1,2][quality]
 
 func sync_platform():
+	cars[2].boxes.mesh.material.set_shader_parameter("occupied",moving or service.manifest[0]>=0)
 	for i in loading.size():
 		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
 		if not moving:
@@ -337,10 +340,13 @@ func lighting():
 	if ambience.enabled:
 		ambience.mix_at(evening,true)
 	scenery.glass.set_shader_parameter("dusk",evening)
+	for i in [2,3]:
+		cars[i].boxes.mesh.material.set_shader_parameter("dusk",evening)
 	if street and street.glass:
 		street.glass.set_shader_parameter("dusk",evening)
 	var env := camera.environment
 	env.background_color = Color("35221e").lerp(Color("241932"),evening)
+	tabletop.set_shader_parameter("dusk",evening)
 	tabletop.set_shader_parameter("backdrop",env.background_color)
 	tabletop.set_shader_parameter("bounce",Color("624132").lerp(Color("533954"),evening))
 	env.ambient_light_color = Color("d6e1ff").lerp(Color("94aaff"),evening)
@@ -353,6 +359,9 @@ func lighting():
 		lamp.light_energy = 1.62*evening
 
 func _unhandled_input(event):
+	# Leave system shortcuts such as Command-H and Command-M alone.
+	if event is InputEventKey and (event.meta_pressed or event.ctrl_pressed):
+		return
 	if darkroom.exposing:
 		return
 	if darkroom.visible and event is InputEventKey:
@@ -402,6 +411,8 @@ func _unhandled_input(event):
 			return
 	if desk.page!="":
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_S:
+		postcard_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D:
 		depot_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
@@ -474,6 +485,14 @@ func number_seven():
 	update_view()
 
 const DEPOT_FOCUS := Vector3(-2.0,1.21,5.22)
+
+func postcard_view():
+	reset_view()
+	focus = Vector3(-1.7,1.52,4.43)
+	yaw = -0.66
+	pitch = 0.17
+	distance = 16.3
+	update_view()
 
 func depot_view():
 	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
@@ -675,6 +694,8 @@ func update_view():
 	last_hud = desk.controls.visible
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*distance
 	camera.look_at(focus)
+	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
+	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
 	camera.attributes.dof_blur_far_distance = distance*1.15
 	camera.attributes.dof_blur_near_distance = distance*0.74
