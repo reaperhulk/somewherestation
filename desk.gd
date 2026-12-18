@@ -1,0 +1,272 @@
+extends CanvasLayer
+
+const CREAM = "f8e6bf"
+const GREEN = "1c423c"
+const INK = "162a2c"
+const HONEY = "ffca79"
+const RED = "963e27"
+var game
+var s
+var page := ""
+var shade := ColorRect.new()
+var sheet := VBoxContainer.new()
+var actions := []
+var day_label: Label
+var instruction: Label
+var progress := ProgressBar.new()
+var left: Label
+var menu: Button
+var footer := HBoxContainer.new()
+var controls := VBoxContainer.new()
+var title_font := SystemFont.new()
+
+func box(color: String, radius := 7, padding := 12) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color)
+	style.set_corner_radius_all(radius)
+	style.set_content_margin_all(padding)
+	return style
+
+func label(parent, value: String, size: int, color := CREAM, serif := false) -> Label:
+	var node := Label.new()
+	node.text = value
+	node.add_theme_font_size_override("font_size",size)
+	node.add_theme_color_override("font_color",Color(color))
+	if serif:
+		node.add_theme_font_override("font",title_font)
+	parent.add_child(node)
+	return node
+
+func button(parent, value: String, callback: Callable, color := GREEN) -> Button:
+	var node := Button.new()
+	node.text = value
+	node.custom_minimum_size = Vector2(0,44)
+	for state in ["normal","pressed","hover","disabled","focus"]:
+		var paint = {"normal":color,"pressed":INK,"hover":"34665a","disabled":"2c3938","focus":"00000000"}[state]
+		var style := box(paint,6,11)
+		if state=="focus":
+			style.set_border_width_all(2)
+			style.border_color = Color(HONEY)
+		node.add_theme_stylebox_override(state,style)
+	node.add_theme_color_override("font_color",Color(CREAM))
+	node.add_theme_color_override("font_disabled_color",Color("bbc1b3"))
+	node.add_theme_font_size_override("font_size",16)
+	node.pressed.connect(callback)
+	parent.add_child(node)
+	return node
+
+func panel(parent, color := INK, padding := 12) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel",box(color,9,padding))
+	parent.add_child(card)
+	return card
+
+func build(station):
+	game = station
+	s = game.service
+	title_font.font_names = PackedStringArray(["Georgia","DejaVu Serif","Times New Roman"])
+	title_font.font_weight = 700
+	add_child(controls)
+	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,22)
+	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var header := HBoxContainer.new()
+	controls.add_child(header)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ledger := panel(header,"182e2def",14)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",22)
+	ledger.add_child(row)
+	label(row,"Somewhere Station",23,CREAM,true)
+	day_label = label(row,"",17,HONEY)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(space)
+	menu = button(header,"  Menu   ·   Esc  ",open.bind("menu"),INK)
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	controls.add_child(gap)
+	var dock := panel(controls,"142425f5",14)
+	var bottom := VBoxContainer.new()
+	dock.add_child(bottom)
+	bottom.add_theme_constant_override("separation",10)
+	var message := HBoxContainer.new()
+	bottom.add_child(message)
+	instruction = label(message,"",16,CREAM)
+	instruction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	instruction.clip_text = true
+	left = label(message,"",16,HONEY)
+	progress.show_percentage = false
+	progress.custom_minimum_size.y = 5
+	progress.add_theme_stylebox_override("background",box(GREEN,2,0))
+	progress.add_theme_stylebox_override("fill",box(HONEY,2,0))
+	bottom.add_child(progress)
+	bottom.add_child(footer)
+	footer.add_theme_constant_override("separation",10)
+	for i in 5:
+		var item := button(footer,"",choose.bind(i),RED if i==3 else GREEN)
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		item.custom_minimum_size.y = 58
+		actions.append(item)
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color("0d131a99")
+	var center := CenterContainer.new()
+	shade.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var paper := panel(center,CREAM,26)
+	paper.custom_minimum_size.x = 570
+	paper.add_child(sheet)
+	sheet.add_theme_constant_override("separation",11)
+	shade.hide()
+
+func update():
+	day_label.text = "1887     •     Day %d     •     $%d"%[s.day-int(game.moving),s.funds]
+	progress.visible = game.moving
+	left.text = "Main Street    %d / 4"%s.level
+	var hint := "Choose passengers and freight for the same town to earn a stamp."
+	if s.last_report!="":
+		hint = s.last_report
+	if game.moving:
+		hint = "On the line    •    F to ride along    •    Sunset at the depot"
+	elif s.done==7:
+		hint = "Ready to depart.   "+("Through service    •    +1 stamp for "+s.TOWNS[s.manifest[0]] if s.manifest[0]==s.manifest[1] else "Mixed service    •    Cash only")
+	elif (s.done&3)==3:
+		hint = "Fill the tender with water before leaving."
+	elif s.done&3:
+		hint = "Match the other booking for a stamp, or mix destinations for cash."
+	elif s.ready_to_build():
+		hint = "Ready to build    •    Open Town to add the "+s.PROJECTS[s.level]+"."
+	instruction.text = hint
+	for i in 3:
+		actions[i].disabled = game.moving
+		var destination = s.manifest[i] if i<2 else -1
+		var task = s.TASKS[i]
+		if i==2:
+			task = "Tender full" if s.done&4 else "Fill tender"
+			actions[i].disabled = game.moving or bool(s.done&4)
+		if destination>=0:
+			task += "\n%s  +$%d"%[s.TOWNS[destination],s.fare(i,destination)]
+		actions[i].text = str(i+1)+"   "+task
+	actions[3].disabled = game.moving or s.done!=7
+	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
+	actions[4].text = "5   Town"+("   •   Build" if s.ready_to_build() else "")
+	actions[4].disabled = game.moving
+
+func choose(index: int):
+	if game.moving:
+		return
+	match index:
+		0: open("passengers")
+		1: open("freight")
+		2,3:
+			if not actions[index].disabled:
+				game.act(index)
+		4: open("town")
+
+func close():
+	page = ""
+	shade.hide()
+	menu.release_focus()
+	update()
+
+func open(which: String):
+	page = which
+	for child in sheet.get_children():
+		sheet.remove_child(child)
+		child.queue_free()
+	shade.show()
+	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
+	match page:
+		"passengers","freight":
+			booking(int(page=="freight"))
+		"town":
+			town()
+		"welcome":
+			heading("Your first departure")
+			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
+			copy("1    Book passengers and freight. Match towns to earn a stamp, or mix bookings for higher fares.")
+			copy("2    Fill the tender and dispatch the train. Each trip pays for a piece of Main Street.")
+			copy("3    Open Town to spend your earnings. Collect three stamps from each town to finish the railway.")
+			button(sheet,"Open the station",close,RED)
+		"finale":
+			heading("The first night train")
+			copy("The band from Silver Bend strikes up as the lamps flicker on. The schoolchildren hand out copies of the Gazette. For the first time, every family can catch the evening train home.")
+			copy("Railway dedicated on day %d    •    9 requests filled    •    4 projects built"%s.day)
+			button(sheet,"Keep running the railway",acknowledge,RED)
+		"restart":
+			heading("Start a new railway?")
+			copy("This replaces your active station. A copy of your current save will be kept in station.previous.cfg.")
+			button(sheet,"Start over",game.restart,RED)
+			button(sheet,"Back",open.bind("menu"))
+		"menu":
+			heading("Station ledger")
+			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. Use F to follow the train, L for dusk and M for sound.")
+			button(sheet,"Resume",close,RED)
+			button(sheet,"How to play",open.bind("welcome"))
+			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
+			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
+			button(sheet,"New railway",open.bind("restart"))
+			button(sheet,"Save and quit",game.exit_game)
+
+func heading(value: String):
+	label(sheet,value,29,INK,true)
+
+func copy(value: String):
+	var body := label(sheet,value,17,INK)
+	body.custom_minimum_size.x = 515
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func booking(kind: int):
+	heading("Ticket office" if kind==0 else "Freight manifest")
+	var other: int = s.manifest[1-kind]
+	copy("Choose one booking. You can change it before departure." if other<0 else "Choose %s for a stamp or take a different fare for cash."%s.TOWNS[other])
+	for i in 3:
+		var name_text: String = s.TOWNS[i]
+		var line := "%s     •     %s     +$%d"%[name_text,s.request(kind,i),s.fare(kind,i)]
+		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
+		label(sheet,"    %s     /     %d of 3 stamps"%[name_text,mini(s.stamps[i],3)],14,INK)
+	button(sheet,"Back",close,INK)
+
+func reserve(kind: int, destination: int):
+	if not game.moving and s.select(kind,destination):
+		game.play_effect(preload("res://audio/clack.wav"))
+		close()
+		game.store_progress()
+
+func town():
+	heading("Main Street    /    $%d"%s.funds)
+	for i in 3:
+		var count := mini(s.stamps[i],3)
+		label(sheet,"%s     •     %d / 3 stamps"%[s.TOWNS[i],count],18,GREEN,true)
+		copy(s.LETTERS[i][count-1] if count else "Pair passengers and freight to start this route.")
+	if s.level<4:
+		var cost: int = s.COSTS[s.level]
+		copy(s.PROJECT_NOTES[s.level])
+		copy("Needs $%d and %d stamp%s from each town."%[cost,s.level,"" if s.level==1 else "s"])
+		button(sheet,"Build %s    /    $%d"%[s.PROJECTS[s.level],cost],construct,RED).disabled = not s.ready_to_build()
+	else:
+		copy("The railway is complete. Keep running trains for the valley.")
+	button(sheet,"Back",close,INK)
+
+func construct():
+	close()
+	game.act(4)
+	if s.level==4:
+		game.sunset = true
+		game.evening = 1
+		game.lighting()
+		open("finale")
+
+func acknowledge():
+	s.celebrated = true
+	close()
+	game.store_progress()
+
+func settings(index: int):
+	if index==5:
+		game.act(5)
+	else:
+		game.toggle_sound()
+	open("menu")

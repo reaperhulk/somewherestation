@@ -13,3 +13,7 @@ for preset in eco balanced ultra; do
 done
 godot --audio-driver Dummy --resolution 1280x720 -- --portrait
 test -s build/engine.png
+godot --audio-driver Dummy --resolution 1280x720 -s tests/desk.gd -- --integration --pictures
+for image in guide station freight town dedication night menu; do
+  test -s "build/$image.png"
+done

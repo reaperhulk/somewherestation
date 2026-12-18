@@ -1,19 +1,34 @@
 # Somewhere Station
 
-An 1887 Southwestern model railway in Godot 4.7.2. Early playable prototype with procedural placeholder models.
+Run a desert depot in 1887, connect three towns and light Main Street for the first night train. Godot 4.7.2. The campaign is playable, with ongoing work on the miniature scenery.
 
 ## Play
 
-Open project.godot in the standard editor and press F5. Alternatively download Somewhere-Station from a successful Railway Actions run. Extract Station.zip on macOS for the universal app (native arm64 and x86_64, ad hoc signed, not notarized). If Gatekeeper prevents launching it, use the editor. On Linux run `chmod +x Station.x86_64 && ./Station.x86_64`.
+Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The universal app includes native arm64 and x86_64 code. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.7.2 editor and press F5. On Linux run `chmod +x Station.x86_64 && ./Station.x86_64`.
 
-Drag to orbit, right-drag to pan, scroll to zoom, Home to reset, F to follow the locomotive, M to mute or unmute, L to switch between daylight and dusk. The platform lamps also come on during a trip. Prepare all three services and depart. A lap takes 14 seconds. Invest earnings in the next town project to raise revenue. Progress and graphics settings autosave after each action. Reloading resumes at the platform after any dispatched trip.
+### The stationmaster’s charter
+
+1. Book one passenger group and one shipment. Choose the same destination to earn a stamp and fulfill a local request. The two highest bids go to different towns and pay more cash but award no stamp together. Revise a booking any time before departure.
+2. Fill the tender and dispatch the train. Fares and stamps are credited immediately. The 14-second circuit brings in the next day’s requests.
+3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
+4. Finish all nine requests and light Main Street to see the dedication. You can keep playing indefinitely. There are no missed deadlines.
+
+| Control | Action |
+| --- | --- |
+| 1–5 | Passengers, freight, water, depart, town |
+| Left drag / right drag / scroll | Orbit / pan / zoom |
+| F / Home | Follow the locomotive / reset the view |
+| L / M | Toggle dusk / mute |
+| Esc | Open the pause menu or close a panel |
+
+The menu includes instructions, graphics, sound, restart and quit. The game autosaves after each booking, dispatch, upgrade or graphics change. Loading after dispatch resumes at the platform. Original prototype saves keep their cash and buildings and receive credit for completed project requirements. Starting over stores a copy in `user://station.previous.cfg`. On Mac, saves live in `~/Library/Application Support/Godot/app_userdata/Somewhere Station/`.
 
 ## Iterate on Linux
 
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
-- `bash tests/build.sh` checks service rules, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/build.sh` checks campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and seven gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and uses FFmpeg to encode an MP4. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.

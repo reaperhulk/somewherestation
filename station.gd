@@ -25,7 +25,7 @@ var evening := 0.0
 var sunset := false
 var lamps := []
 var buttons := []
-var status := Label.new()
+var desk := preload("res://desk.gd").new()
 var quality := 1
 var args := OS.get_cmdline_user_args()
 var frame := 0
@@ -81,7 +81,20 @@ func _ready():
 		quality = service.restore(SAVE)
 		for level in range(1,service.level+1):
 			build_shop(level)
-	hud()
+	add_child(desk)
+	desk.build(self)
+	buttons = desk.actions
+	if persist:
+		var prefs := ConfigFile.new()
+		if prefs.load("user://options.cfg")==OK:
+			muted = prefs.get_value("audio","muted",false)==true
+		if service.level==4 and not service.celebrated:
+			evening = 1
+			sunset = true
+			lighting()
+			desk.open("finale")
+		elif service.day==1 and service.done==0:
+			desk.open("welcome")
 	if "--eco" in args:
 		quality = 0
 	if "--ultra" in args:
@@ -116,46 +129,37 @@ func _ready():
 		print("Station ready")
 		get_tree().quit()
 
-func hud():
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var margin := MarginContainer.new()
-	layer.add_child(margin)
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["top","bottom","left","right"]:
-		margin.add_theme_constant_override("margin_"+side,24)
-	var column := VBoxContainer.new()
-	margin.add_child(column)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	status.add_theme_font_size_override("font_size",21)
-	status.add_theme_color_override("font_color",Color("ffedc7"))
-	status.add_theme_constant_override("outline_size",5)
-	status.add_theme_color_override("font_outline_color",Color("271917"))
-	column.add_child(status)
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(gap)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(row)
-	row.add_theme_constant_override("separation",10)
-	for i in 6:
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(140,48)
-		for state in ["normal","hover","pressed","disabled","focus"]:
-			var style := StyleBoxFlat.new()
-			style.bg_color = {"normal":"21483f","hover":"387363","pressed":"713921","disabled":"362b29cc","focus":"00000000"}[state]
-			style.set_corner_radius_all(6)
-			style.set_content_margin_all(12)
-			if state=="focus":
-				style.border_color = Color("f5bf75")
-				style.set_border_width_all(2)
-			button.add_theme_stylebox_override(state,style)
-		button.pressed.connect(act.bind(i))
-		row.add_child(button)
-		buttons.append(button)
+func toggle_sound():
+	muted = not muted
+	if muted:
+		sounds.stop()
+		mechanism.exhaust.stop()
+	else:
+		play_effect(preload("res://audio/clack.wav"))
+	if persist:
+		var prefs := ConfigFile.new()
+		prefs.set_value("audio","muted",muted)
+		prefs.save("user://options.cfg")
+
+func exit_game():
+	if store_progress():
+		get_tree().quit()
+
+func restart():
+	if not persist:
+		return
+	if service.save_game("user://station.previous.cfg",quality)!=OK or preload("res://service.gd").new().save_game(SAVE,quality)!=OK:
+		desk.copy("Could not save the backup or new game. Check free disk space.")
+		return
+	get_tree().reload_current_scene()
+
+func store_progress() -> bool:
+	if persist and service.save_game(SAVE,quality)!=OK:
+		if desk.page!="":
+			desk.copy("Could not save. Check free disk space.")
+		desk.instruction.text = "Could not save. Check free disk space."
+		return false
+	return true
 
 func play_effect(sample: AudioStream):
 	if persist and not muted:
@@ -178,8 +182,7 @@ func act(i):
 		quality = (quality+1)%3
 		configure()
 	refresh()
-	if persist and service.save_game(SAVE,quality)!=OK:
-		status.text += "   •   Could not save"
+	store_progress()
 
 func build_shop(level: int):
 	var shop := Model.new()
@@ -199,23 +202,7 @@ func configure():
 	sun.directional_shadow_mode = [0,1,2][quality]
 
 func refresh():
-	var message = "Prepare the train for departure"
-	if moving:
-		message = "Next arrival on its way"
-	elif service.done==7:
-		message = "Ready to depart"
-	if service.level==4:
-		message += "   •   Town restored"
-	status.text = "SOMEWHERE STATION     /     1887      •      Day %d      •      $%d\n%s" % [service.day,service.funds,message]
-	for i in 3:
-		buttons[i].disabled = moving or bool(service.done & (1<<i))
-		buttons[i].text = service.TASKS[i] + (" ✓" if service.done & (1<<i) else "")
-	buttons[3].text = "Depart   +$%d" % (16+4*service.level)
-	buttons[3].disabled = moving or service.done!=7
-	var level = service.level
-	buttons[4].disabled = level==4 or service.funds<service.COSTS[level]
-	buttons[4].text = "Town complete" if level==4 else "%s   $%d" % [service.PROJECTS[level],service.COSTS[level]]
-	buttons[5].text = ["Eco","Balanced","Ultra"][quality]+"   /   Quality"
+	desk.update()
 
 func lighting():
 	var env := camera.environment
@@ -230,6 +217,20 @@ func lighting():
 		lamp.light_energy = 3.0*evening
 
 func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_ESCAPE:
+			if desk.page=="finale":
+				desk.acknowledge()
+			elif desk.page=="":
+				desk.open("menu")
+			else:
+				desk.close()
+			return
+		if desk.page=="" and event.keycode>=KEY_1 and event.keycode<=KEY_5:
+			desk.choose(event.keycode-KEY_1)
+			return
+	if desk.page!="":
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
 		follow = not follow
 		if follow:
@@ -239,12 +240,7 @@ func _unhandled_input(event):
 		else:
 			reset_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_M:
-		muted = not muted
-		if muted:
-			sounds.stop()
-			mechanism.exhaust.stop()
-		else:
-			play_effect(preload("res://audio/clack.wav"))
+		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		sunset = not sunset
 	if event is InputEventMouseMotion:
@@ -291,12 +287,15 @@ func update_view():
 	camera.attributes.dof_blur_near_distance = distance*0.74
 
 func _process(delta):
+	if desk.page!="":
+		return
 	scenery.fan.rotate_z(delta*0.56)
+	desk.progress.value = journey*100
 	if evening != float(sunset):
 		evening = move_toward(evening,float(sunset),delta*0.45)
 		lighting()
 	if moving and not "--bench" in args:
-		journey += delta/14
+		journey += delta/14.0
 		if journey >= 1:
 			journey = 0
 			moving = false

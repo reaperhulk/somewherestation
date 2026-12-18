@@ -1,57 +1,141 @@
 extends RefCounted
 
-const TASKS = ["Board passengers", "Load freight", "Fill tender"]
-const PROJECTS = ["Freight office", "General store", "Hotel", "Main Street lamps"]
-const COSTS = [16, 30, 45, 60]
+const TASKS = ["Passengers", "Freight", "Fill tender"]
+const PROJECTS = ["Freight office", "General store", "Copper Hotel", "Main Street lamps"]
+const COSTS = [16, 40, 70, 84]
+const TOWNS = ["Red Bluff", "Cottonwood", "Silver Bend"]
+const PEOPLE = [
+	["Marta & her survey crew", "The Ortega family", "Edith & her apprentices"],
+	["Tomás & the ranch hands", "Mrs. Reed’s pupils", "Inés & the orchard crew"],
+	["Mr. Bell’s brass band", "The Diaz brothers", "Dr. Chen & the nurses"]
+]
+const CARGO = [
+	["Survey stakes", "Roofing tin", "A printing press"],
+	["Fence posts", "School desks", "Apple saplings"],
+	["Sheet music", "Water pipes", "Medical supplies"]
+]
+const LETTERS = [
+	["Marta has staked out a road to the canyon rim.", "The Ortegas have a roof over their heads.", "Edith sent us the first copy of the Red Bluff Gazette."],
+	["Tomás finished the corral before the first frost.", "Every child has a desk in the new schoolhouse.", "Inés planted the last row of trees by the creek."],
+	["Mr. Bell’s band is rehearsing for the dedication.", "The Diaz brothers brought running water to Main Street.", "Dr. Chen opened the valley’s first clinic."]
+]
+const PROJECT_NOTES = [
+	"Sort waybills at the depot and collect $4 more per trip.",
+	"Stock the shelves with goods from all three towns. Earn another $4 per trip.",
+	"Give overnight passengers a room above the square. Earn another $4 per trip.",
+	"Light the way home and celebrate the opening of the valley railway."
+]
 var day := 1
 var funds := 0
 var level := 0
 var done := 0
+var manifest := [-1,-1]
+var stamps := [0,0,0]
+var last_report := ""
+var celebrated := false
+
+func request(kind: int, town: int) -> String:
+	var index: int = stamps[town] % 3
+	if stamps[town]>=3:
+		index = (day+town)%3
+	return PEOPLE[town][index] if kind==0 else CARGO[town][index]
+
+func fare(kind: int, town: int) -> int:
+	if town<0:
+		return 0
+	# On market days the highest passenger and freight bids are in different towns.
+	return 8+2*level + ((5+kind) if town==(day+kind)%3 else 0)
+
+func quote() -> int:
+	return fare(0,manifest[0])+fare(1,manifest[1])
+
+func select(kind: int,town: int) -> bool:
+	if kind not in [0,1] or town not in range(3):
+		return false
+	manifest[kind] = town
+	done |= 1<<kind
+	return true
 
 func serve(index: int) -> bool:
 	if index < 0 or index >= TASKS.size() or done & (1 << index):
 		return false
-	done |= 1 << index
+	if index<2:
+		return select(index,(day-1)%3)
+	done |= 1<<index
 	return true
 
 func dispatch() -> int:
 	if done != 7:
 		return 0
-	var revenue := 16 + 4 * level
+	var revenue := quote()
+	var town: int = manifest[0]
+	if town==manifest[1]:
+		var progress: int = stamps[town]
+		stamps[town] += 1
+		last_report = LETTERS[town][progress] if progress<3 else "Another through train for %s."%TOWNS[town]
+	else:
+		last_report = "Mixed service to %s and %s."%[TOWNS[town],TOWNS[manifest[1]]]
+	last_report += "    +$%d"%revenue
 	funds += revenue
 	day += 1
 	done = 0
+	manifest = [-1,-1]
 	return revenue
 
+func ready_to_build() -> bool:
+	return level<PROJECTS.size() and funds>=COSTS[level] and stamps.min()>=level
+
 func improve() -> bool:
-	if level >= COSTS.size() or funds < COSTS[level]:
+	if not ready_to_build():
 		return false
 	funds -= COSTS[level]
+	last_report = "%s opened. Fares increased by $4 per trip."%PROJECTS[level]
 	level += 1
 	return true
 
 func save_game(path: String, quality: int) -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","service",[day,funds,level,done,quality])
+	data.set_value("station","manifest",manifest)
+	data.set_value("station","stamps",stamps)
+	data.set_value("station","letter",last_report)
+	data.set_value("station","celebrated",celebrated)
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))
+
+func integers(values: Variant, length: int, minimum: int) -> bool:
+	if not values is Array or values.size()!=length:
+		return false
+	for value in values:
+		if not value is int or value<minimum:
+			return false
+	return true
 
 func restore(path: String) -> int:
 	var data := ConfigFile.new()
 	if data.load(path) != OK:
 		return 1
 	var state = data.get_value("station","service",[])
-	if not state is Array or state.size()!=5:
+	if not integers(state,5,0) or state[0]<1 or state[2]>4 or state[3]>7 or state[4]>2:
 		return 1
-	for value in state:
-		if not value is int:
+	# Old saves only tracked the four building levels and the service bitmask.
+	var credit: int = maxi(0,state[2]-1)
+	var routes = data.get_value("station","stamps",[credit,credit,credit])
+	var destination: int = (state[0]-1)%3
+	var chosen = data.get_value("station","manifest",[destination if state[3]&1 else -1,destination if state[3]&2 else -1])
+	if not integers(routes,3,0) or not integers(chosen,2,-1):
+		return 1
+	for i in 2:
+		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
 			return 1
-	if state[0]<1 or state[1]<0 or state[2] not in range(5) or state[3] not in range(8) or state[4] not in range(3):
-		return 1
 	day = state[0]
 	funds = state[1]
 	level = state[2]
 	done = state[3]
+	stamps = routes
+	manifest = chosen
+	last_report = str(data.get_value("station","letter",""))
+	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	return state[4]
