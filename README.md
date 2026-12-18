@@ -117,6 +117,18 @@ After earning all six ribbons, open **Plan → Station projects → Telegraph** 
 
 One train can bring an operator and supply the next town. Donated trips pause all line work. Once a line opens, matching both paid fares to its town earns an extra $24 on every subsequent trip. This gives through trains a lasting reward alongside the mixed exhibition routes. Open the telegraph office after connecting all three towns to read the midnight message and follow the wires.
 
+### The traveling library
+
+Once all three telegraph lines are open, choose **Books** or press **K** and build the $480 lending desk. The desk has three books. Each town has one shelf.
+
+1. Pack *Desert Stars*, *The Orchard* or *River Songs*. You can change your mind or unpack the cart until departure.
+2. Book paid freight to a town with an open shelf. The book rides with the shipment. If the shelf is full, the book waits on the cart.
+3. On a later train, book passengers to that town for a reading. The book returns to the depot. A first reading of that title in that town adds $30 to the passenger fare. A repeat adds $12.
+
+To swap books, pack a different title and send both fares to a town that already has a book. The reading frees the shelf before the next volume arrives. This also earns the $24 telegraph bonus. To serve two towns, send the passengers to a reading and the freight to an empty shelf elsewhere. Donated trips leave every book in place.
+
+The planner includes reading bonuses in the fare. Select a borrowed title at the library to preview a return trip. **Readers’ telegrams** collects nine replies, one for each book and town. A colored spine appears under the telegraph counter for each new reply. Visit the lending desk after all nine readings to see the children’s gift. Books keep circulating after the final telegram.
+
 ### Controls
 
 | Control | Action |
@@ -125,6 +137,7 @@ One train can bring an operator and supply the next town. Donated trips pause al
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
 | R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
+| K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
 | D | Watch the depot. Press D again for the stationmaster and clock. The last coach clears the flag about four seconds after departure. |
 | B | Watch the train cross the timber trestle about three seconds after departure. |
@@ -227,6 +240,7 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Copper Hotel balcony | 25 | 123,882 |
 | Traveling exhibition | 26 | 125,326 |
 | Telegraph office with all three lamps | 22 | 123,776 |
+| Library with nine readings | 22 | 126,320 |
 | Valley postcard at dusk | 54 | 147,956 |
 | Occupied passenger coach at dusk | 63 | 170,008 |
 

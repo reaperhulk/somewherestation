@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["lending-desk","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -93,7 +93,7 @@ func run():
 	await capture("guide")
 	press("Open the station")
 	assert(ui.actions[0].focus_mode==Control.FOCUS_ALL)
-	assert(not ui.plan_button.visible)
+	assert(not ui.plan_button.visible and not ui.books_button.visible)
 	await capture("station")
 	if render:
 		check_rods()
@@ -546,6 +546,7 @@ func run():
 	await check_album()
 	await check_exhibition()
 	await check_wire()
+	await check_library()
 	ui.views.pressed.emit()
 	await capture("views")
 	press("Back")
@@ -568,7 +569,7 @@ func run():
 	assert(ui.page=="")
 	ui.cover.show_cover()
 	assert(ui.cover.start_button.text=="Continue railway")
-	assert("3 of 3 lines" in ui.cover.message.text)
+	assert("9 of 9 readings" in ui.cover.message.text)
 	await capture("resume")
 	print("Desk tests passed")
 	quit()
@@ -917,3 +918,60 @@ func check_wire():
 	ui.choose(3)
 	assert(s.funds==before+price)
 	game._process(14.1)
+
+func check_library():
+	var s = game.service
+	var books = s.library
+	ui.plan_button.pressed.emit()
+	press("Station projects")
+	await capture("late-projects")
+	press("Traveling library")
+	await capture("library-plan")
+	press("Build the lending desk")
+	assert(books.funded)
+	for i in 10:
+		var p := maxi(0,i-1)/3
+		var f := mini(i/3,2)
+		if i<9:
+			press("Pack "+books.TITLES[i%3])
+		if i==1:
+			await capture("library")
+			press("Desert Stars")
+			assert(ui.planner.selected==0)
+		else:
+			press("Plan a trip")
+		ui.planner.cells[p*3+f].grab_focus()
+		if i==1:
+			assert("Exchange" in ui.planner.cells[0].text and "Reading +$30" in ui.planner.notes.text)
+			await capture("exchange")
+		var price: int = s.pair_quote(p,f)
+		var before: int = s.funds
+		press("Book this trip")
+		ui.choose(3)
+		assert(game.moving and s.funds==before+price and books.count()==i)
+		assert(not ui.books_button.visible)
+		game._process(14.1)
+		assert(ui.books_button.visible)
+		if i==0:
+			var key := InputEventKey.new()
+			key.pressed = true
+			key.keycode = KEY_K
+			game._unhandled_input(key)
+		else:
+			ui.books_button.pressed.emit()
+		assert(ui.page=="library")
+	assert(books.seen==511 and books.held==[-1,-1,-1])
+	await capture("library-finale")
+	press("Readers’ telegrams")
+	await capture("readers")
+	for town in 3:
+		assert(ui.reader_town==town)
+		press("Next town")
+	press("Back to the library")
+	press("Visit the lending desk")
+	ui.controls.hide()
+	game.update_view()
+	await capture("lending-desk")
+	ui.controls.show()
+	game.reset_view()
+	game.update_view()

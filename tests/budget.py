@@ -38,6 +38,7 @@ if __name__ == "__main__":
         "hotel": (25, 123882),
         "gallery": (26, 125326),
         "wire-office": (22, 123776),
+        "lending-desk": (22, 126320),
         "postcard": (54, 147956),
         "night-coach": (63, 170008),
         "boarding": (65, 84484),

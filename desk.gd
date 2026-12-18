@@ -11,6 +11,7 @@ var page := ""
 var letter_route := 0
 var edition := 0
 var guest_page := 0
+var reader_town := 0
 var wire_town := 0
 var key_feedback: Label
 var photo_page := 0
@@ -25,6 +26,7 @@ var left: Label
 var menu: Button
 var views: Button
 var plan_button: Button
+var books_button: Button
 var planner
 var loading_view: Button
 var footer := HBoxContainer.new()
@@ -94,6 +96,7 @@ func build(station):
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
 	header.add_theme_constant_override("separation",10)
+	books_button = button(header,"  Books   ·   K  ",open.bind("library"),INK)
 	plan_button = button(header,"  Plan   ·   R  ",open.bind("planner"),INK)
 	views = button(header,"  Views   ·   V  ",open.bind("views"),INK)
 	menu = button(header,"  Menu   ·   Esc  ",open.bind("menu"),INK)
@@ -141,6 +144,7 @@ func build(station):
 func update():
 	day_label.text = "1887     •     Day %d     •     $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
+	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
 	left.text = "Main Street    %d / 4"%s.level
 	var hint := "Choose passengers and freight for the same town to earn a stamp."
@@ -256,9 +260,27 @@ func update():
 			elif not wire.built():
 				hint = "Six ribbons! Open Plan → Station projects to bring the telegraph to town."
 			elif wire.active()==3:
-				hint = "All lines open    •    Match both fares for $24 extra or mix towns for a tour."
+				hint = "New telegrams    •    Open Books to start a traveling library."
 			else:
 				hint = "Open Plan for telegraph bookings and Station projects to check each line."
+		if s.library.funded:
+			var books = s.library
+			left.text = "Library    •    %d / 9 readings"%books.count()
+			var p: int = s.manifest[0]
+			var f: int = s.manifest[1]
+			if s.done==7 and books.packed>=0:
+				hint = books.TITLES[books.packed]+(" → "+s.TOWNS[f] if books.sends(p,f) else " stays at the depot    •    Shelf full in "+s.TOWNS[f])
+			elif books.bonus(p):
+				hint = "Reading at "+s.TOWNS[p]+"    •    $%d included"%books.bonus(p)
+			elif not (s.done&3):
+				if books.packed>=0:
+					hint = "Packed    •    "+books.TITLES[books.packed]+"    /    Book freight to an open shelf."
+				elif books.count()==9 and s.last_report.begins_with("Reading"):
+					hint = "Nine readings    •    Visit the traveling library to see the children’s book."
+				elif s.last_report.begins_with("Reading") or s.last_report.begins_with("Library"):
+					hint = s.last_report
+				else:
+					hint = "Books    •    Pack a book or read telegrams from the three towns."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -301,7 +323,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[menu,views,plan_button]:
+	for item in actions+[menu,views,plan_button,books_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
@@ -339,6 +361,10 @@ func open(which: String):
 				fair_board()
 			else:
 				town()
+		"library":
+			library_board()
+		"readers":
+			readers()
 		"wire":
 			wire_board()
 		"sounder":
@@ -521,6 +547,11 @@ func booking(kind: int):
 				note = "Tour +$%d    •    "%extra+note
 			elif target:
 				note = "Tour stop    •    "+note
+			if s.district.pledge<0 and s.library.funded:
+				if kind==0 and s.library.bonus(i):
+					note = "Reading    /    "+s.library.TITLES[s.library.held[i]]+"    •    $%d included"%s.library.bonus(i)
+				elif kind==1 and s.library.packed>=0:
+					note = "Send "+s.library.TITLES[s.library.packed] if s.library.sends(other,i) else "Shelf full    •    Match passengers to swap books"
 			label(sheet,"    "+note,14,INK)
 			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
@@ -561,6 +592,9 @@ func projects():
 		button(sheet,"Valley fair    /    %d of 3 venues"%s.fair.built.count(true),open.bind("town"),RED)
 	else:
 		var d = s.district
+		if s.wire.active()==3:
+			sheet.add_theme_constant_override("separation",5)
+			button(sheet,"Traveling library    /    %d of 9 readings"%s.library.count(),open.bind("library"),RED)
 		if s.show.finished==63:
 			button(sheet,"Telegraph    /    %d of 3 lines"%s.wire.active(),open.bind("wire"),RED)
 		if s.album.count()==3:
@@ -1048,3 +1082,73 @@ func send_mark(mark: String):
 	else:
 		key_display(false)
 	game.store_progress()
+
+func library_board():
+	var books = s.library
+	sheet.add_theme_constant_override("separation",6)
+	heading("Traveling library    /    %d of 9"%books.count())
+	if not books.funded:
+		copy("Three telegrams arrive before breakfast. The school wants a star chart, the clinic wants a songbook and Edith asks if the trees in the orchard have names.")
+		copy("Edith has an idea. Build a lending desk under the telegraph key and let the books travel by train.")
+		button(sheet,"Build the lending desk    /    $%d"%books.COST,build_library,RED).disabled = s.funds<books.COST
+		copy("Station funds    /    $%d"%s.funds)
+	else:
+		if books.count()==9:
+			copy("A parcel tied with three colors of string arrives. The children have bound all nine telegrams into a fourth book and written your name on the first page.")
+		else:
+			copy("Pack one book for freight. Each town holds one. Return it with paid passengers on a later train. Match fares to swap books.")
+		if s.district.pledge>=0:
+			copy("Donated trips pause both readings and book deliveries.")
+		else:
+			copy("First reading +$30    •    Repeat +$12    •    Full shelf? Books wait.")
+		for i in 3:
+			var town: int = books.held.find(i)
+			var title: String = books.TITLES[i]
+			var visits := []
+			for t in 3:
+				if not books.read_before(t,i):
+					visits.append(s.TOWNS[t])
+			if town>=0:
+				button(sheet,title+"    /    Passengers to "+s.TOWNS[town],plan_reading.bind(town))
+			elif books.packed==i:
+				button(sheet,"Unpack "+title+"    /    On the cart",pack_book.bind(-1),RED)
+			else:
+				button(sheet,"Pack "+title,pack_book.bind(i))
+			label(sheet,"    "+("Still to visit    •    "+", ".join(visits) if visits else "Read in all three towns"),14,INK)
+		button(sheet,"Plan a trip",open.bind("planner"),RED)
+		button(sheet,"Readers’ telegrams",open.bind("readers"))
+		button(sheet,"Visit the lending desk",view.bind(game.library_view))
+	button(sheet,"Back to the train",close,INK)
+
+func plan_reading(town: int):
+	open("planner")
+	# Prefer a same-town exchange. Keep a reserved freight booking intact.
+	var key: int = town*3+(s.manifest[1] if s.manifest[1]>=0 else town)
+	if planner.cells.has(key):
+		planner.cells[key].grab_focus()
+
+func build_library():
+	if s.fund_library():
+		game.build_shop(4)
+		game.play_effect(preload("res://audio/bell.wav"))
+		open("library")
+		game.store_progress()
+
+func pack_book(book: int):
+	if s.library.pack(book):
+		game.play_effect(preload("res://audio/clack.wav"))
+		open("library")
+		game.store_progress()
+
+func readers():
+	var books = s.library
+	heading("Telegrams from "+s.TOWNS[reader_town])
+	for i in 3:
+		label(sheet,books.TITLES[i],18,GREEN,true)
+		copy(books.NOTES[reader_town][i] if books.read_before(reader_town,i) else "Waiting for a reading.")
+	button(sheet,"Next town    /    "+s.TOWNS[(reader_town+1)%3],next_readers)
+	button(sheet,"Back to the library",open.bind("library"),INK)
+
+func next_readers():
+	reader_town = (reader_town+1)%3
+	open("readers")

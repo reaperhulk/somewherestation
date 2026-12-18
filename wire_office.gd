@@ -5,7 +5,7 @@ const POSTS := [Vector3(-8.27,0,-0.13),Vector3(-9.04,0,1.92),Vector3(-8.12,0,3.8
 const PAINT := "235054"
 const TRIM := "f0c07c"
 
-static func build(m, wire):
+static func build(m, wire, books):
 	# All parts share the town batches. The central sounder and key sit
 	# on the counter, with a lit indicator for each line.
 	var p := BASE
@@ -30,6 +30,15 @@ static func build(m, wire):
 		var x := (i-1)*0.57
 		m.part(p+Vector3(x,0.604,0.57),Vector3(0.507,0.514,0.041),PAINT)
 		m.part(p+Vector3(x,0.604,0.602),Vector3(0.408,0.41,0.038),"346660")
+		if books.funded:
+			# Three pigeonholes, one per town, with a spine for each telegram.
+			m.part(p+Vector3(x,0.604,0.625),Vector3(0.39,0.352,0.024),"392320")
+			for j in 3:
+				if books.read_before(i,j):
+					var spine := p+Vector3(x+(j-1)*0.113,0.586,0.653)
+					m.part(spine,Vector3(0.106,0.29,0.068),["344885","ad4532","418159"][j])
+					for y in [-0.09,0.074]:
+						m.part(spine+Vector3(0,y,0.036),Vector3(0.102,0.018,0.01),TRIM,Vector3.ZERO,5)
 		var slot := p+Vector3(x,1.642,-0.544)
 		m.part(slot,Vector3(0.505,0.492,0.114),m.WOOD)
 		m.part(slot+Vector3.BACK*0.071,Vector3(0.442,0.43,0.039),"291d1c")
@@ -47,6 +56,13 @@ static func build(m, wire):
 	m.part(p+Vector3(0.156,1.15,0.38),Vector3(0.062,0.122,0.08),m.BRASS)
 	m.part(p+Vector3(0.246,1.22,0.38),Vector3(0.31,0.029,0.06),m.BRASS,Vector3(0,0,0.11))
 	m.part(p+Vector3(0.374,1.269,0.38),Vector3(0.117,0.06,0.117),m.IRON,Vector3.ZERO,1)
+	if books.seen==511:
+		var gift := p+Vector3(-0.59,1.129,0.348)
+		m.part(gift,Vector3(0.448,0.089,0.346),"f0d196")
+		for y in [-0.052,0.052]:
+			m.part(gift+Vector3.UP*y,Vector3(0.466,0.021,0.364),"782e26")
+		for i in 3:
+			m.part(gift+Vector3.RIGHT*(i-1)*0.041,Vector3(0.026,0.137,0.371),["4988bd","e67b52","63ad78"][i])
 	for j in 4:
 		m.part(p+Vector3(-0.593,1.036+0.009*j,0.338),Vector3(0.39,0.012,0.324),"f8dc9a",Vector3(0,j*0.14,0))
 	m.part(p+Vector3(0.702,1.184,0.309),Vector3(0.181,0.307,0.181),"b96832",Vector3.ZERO,1)

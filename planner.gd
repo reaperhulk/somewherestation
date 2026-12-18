@@ -32,6 +32,10 @@ func effects(s, p: int, f: int) -> Array:
 		var room: int = s.hotel_job(kind,p if kind==0 else f)
 		if room>=0:
 			result.append(s.hotel.task(room))
+	if s.library.bonus(p):
+		result.append("Reading +$%d"%s.library.bonus(p))
+	if s.library.packed>=0:
+		result.append("Send "+s.library.TITLES[s.library.packed] if s.library.sends(p,f) else "Book stays here")
 	for town in s.wire.targets(p,f):
 		result.append("Wire to "+s.TOWNS[town])
 	if s.wire_bonus(p,f):
@@ -50,6 +54,10 @@ func tag(s, p: int, f: int) -> String:
 		return "Stamp" if p==f else "Mixed"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.library.bonus(p):
+		return "Exchange" if s.library.sends(p,f) and p==f else "Reading"
+	if s.library.sends(p,f):
+		return "Library"
 	if not s.wire.targets(p,f).is_empty() or s.wire_bonus(p,f):
 		return "Telegraph"
 	if s.show_bonus(p,f)>0:

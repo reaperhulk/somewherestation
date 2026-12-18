@@ -24,6 +24,7 @@ sections = {
     "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight tour-plan exhibition route-book gallery ribbons gallery-night",
     "Railway telegraph": "wire-plan sounder wire-pair wire-finale wire-office poles",
     "Evening on the line": "postcard sunset night-coach",
+    "Traveling library": "late-projects library-plan library exchange readers library-finale lending-desk",
     "Controls and settings": "projects views menu resume",
 }
 gallery = []

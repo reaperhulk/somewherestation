@@ -244,6 +244,7 @@ func play_effect(sample: AudioStream):
 
 func act(i):
 	var pledge: int = service.district.pledge
+	var readings: int = service.library.seen
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
 	var previous_recipes: int = service.fair.recipes
@@ -255,7 +256,7 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
-		construction = lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		construction = readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -294,7 +295,7 @@ func build_shop(level: int):
 			gallery.cabinet(shop,service.show)
 			gallery.hang(service.album,service.show.mounted())
 		if service.wire.built():
-			preload("res://wire_office.gd").build(shop,service.wire)
+			preload("res://wire_office.gd").build(shop,service.wire,service.library)
 		shop.hotel_balcony(service.hotel)
 		shop.street_lamps()
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
@@ -399,6 +400,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if desk.page=="" and desk.books_button.is_visible_in_tree() and event.keycode==KEY_K:
+			desk.open("library")
 			return
 		if desk.page=="" and desk.plan_button.is_visible_in_tree() and event.keycode==KEY_R:
 			desk.open("planner")
@@ -595,6 +599,13 @@ func wire_view():
 	distance = 3.65
 	yaw = 0.23
 	pitch = 0.122
+	update_view()
+
+func library_view():
+	wire_view()
+	yaw = 0.20
+	pitch = 0.46
+	focus.y = 1.08
 	update_view()
 
 func pole_view():
