@@ -19,7 +19,7 @@ sections = {
     "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits recipes cider",
     "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment edition first-issue newsstand",
     "Railway mail": "mail-town mail-projects postage mail mail-desk",
-    "The Copper Hotel": "hotel-town rooms glass-plates stays guests-balcony guestbook photograph hotel",
+    "The Copper Hotel": "hotel-town rooms rosa-card rosa-boarding glass-request glass-plates julian-boarding stays julian-card rosa-home nell-card nell-boarding guests-balcony guestbook photograph hotel",
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
     "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight tour-plan exhibition route-book gallery ribbons gallery-night",
     "Railway telegraph": "wire-plan brass-sounder insulators copper-wire sounder wire-pair wire-finale wire-office poles",

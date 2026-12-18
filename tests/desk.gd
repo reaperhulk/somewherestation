@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
+	if title in ["rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -678,21 +678,61 @@ func check_hotel():
 	press("Furnish    /    Red Bluff")
 	press("Furnish    /    Cottonwood")
 	assert(inn.rooms==[1,1,0])
+	press("Red Bluff")
+	await capture("rosa-card")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	game._unhandled_input(escape)
+	assert(ui.page=="hotel" and root.gui_get_focus_owner().text.begins_with("Red Bluff"))
 	press("Back to North Row")
 	press("Back")
 	var route := [[0,1],[1,1],[0,2],[2,0],[1,0],[2,0],[0,1],[1,2],[2,0]]
 	for i in route.size():
+		if i==1:
+			ui.choose(4)
+			press("Copper Hotel")
+			press("Red Bluff")
+			await capture("glass-request")
+			press("Preview this trip")
+			assert(ui.planner.selected==4 and "Welcome Julián" in ui.planner.notes.text)
+			assert(s.manifest==[-1,-1])
+			press("Back to the train")
 		if i==3:
 			ui.choose(4)
 			press("Copper Hotel")
 			press("Furnish    /    Silver Bend")
+			press("Silver Bend")
+			await capture("nell-card")
+			press("Back to the hotel")
 			press("Back to North Row")
 			press("Back")
-		for kind in 2:
-			ui.choose(kind)
-			if i==1 and kind==1:
-				await capture("glass-plates")
-			press(s.TOWNS[route[i][kind]])
+		if i==2:
+			ui.choose(4)
+			press("Copper Hotel")
+			press("Red Bluff")
+			await capture("rosa-home")
+			press("Preview this trip")
+			assert(ui.planner.selected==2 and s.manifest==[-1,-1])
+			press("Book this trip")
+			assert(s.manifest==route[i] and game.party.guest==0)
+		else:
+			for kind in 2:
+				ui.choose(kind)
+				if i==1 and kind==1:
+					await capture("glass-plates")
+				press(s.TOWNS[route[i][kind]])
+		if i in [0,1,3]:
+			var visitor: int = route[i][0]
+			assert(game.party.guest==visitor and game.party.kit==["camera","violin","quilt"][visitor])
+			game.platform_view(0)
+			game._process(0.92)
+			ui.controls.hide()
+			game.update_view()
+			await capture(["rosa-boarding","julian-boarding","nell-boarding"][visitor])
+			ui.controls.show()
+			game.reset_view()
+			game.update_view()
 		var old = game.street
 		ui.choose(3)
 		assert(game.construction and game.street==old)
@@ -703,6 +743,10 @@ func check_hotel():
 			ui.choose(4)
 			press("Copper Hotel")
 			await capture("stays")
+			press("Cottonwood")
+			await capture("julian-card")
+			press("Back to the hotel")
+			assert(root.gui_get_focus_owner().text.begins_with("Cottonwood"))
 			press("Visit the balcony")
 			assert(game.street_mode and game.focus.y>3)
 			ui.controls.hide()
@@ -1175,7 +1219,9 @@ func check_busy_planner():
 	s.library.held = [-1,0,1]
 	s.library.packed = 2
 	s.almanac.pages.clear()
-	assert(s.book_pair(1,1))
+	ui.reserve(0,1)
+	assert(s.request(0,1)=="Orchard keepers" and game.party.guest==1 and game.party.kit=="violin")
+	assert(s.select(1,1))
 	ui.open("planner")
 	assert(ui.planner.selected==4 and "Glass plates" in ui.planner.notes.text)
 	assert("Reading" in ui.planner.notes.text and "Photo stop" in ui.planner.notes.text)

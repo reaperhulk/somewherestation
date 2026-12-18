@@ -81,6 +81,10 @@ Collect all three railway mail replies, then choose **Town → Copper Hotel**. F
 
 Book the guest’s passenger route, send the freight on a later train and book the original passenger route again to take them home. The final fare includes an extra $18. Postage and Gazette bonuses still apply. Donated trips pause hotel stays.
 
+Select a furnished room for a portrait and a note that changes with each stage of the stay. **Preview this trip** opens the planner with the guest’s next route selected. The hotel keeps an existing ticket in the other slot. If that slot is empty, it favors helping a second guest, then the highest fare. Only **Book this trip** changes the tickets. Escape from the portrait returns to that room in the hotel list.
+
+Press **P** in the passenger ticket office before you book to see Rosa’s camera, Julián’s fiddle case or Nell’s patchwork bundle as they wave goodbye.
+
 One train can advance two stays. After Rosa arrives, take passengers and freight to Cottonwood to welcome Julián and deliver Rosa’s plates together. Check the balcony for guests and packed luggage. Each first checkout brings flowers to a window box and a signature to the guestbook. Open the guestbook and select a name to reread the whole story.
 
 ### Rosa’s camera
@@ -279,6 +283,7 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Ticket office at dusk | 35 | 102,528 |
 | Stationmaster at departure | 32 | 93,790 |
 | Loading survey stakes | 65 | 84,844 |
+| Rosa boarding | 41 | 104,524 |
 | Musicians boarding | 57 | 82,264 |
 | Glass insulators | 56 | 105,216 |
 | Copper wire | 54 | 104,574 |
@@ -321,6 +326,8 @@ Separate passes for land, water, lamps, the rotor, rolling stock and particles i
 The desert panorama, foliage atlas, timber grain and mineral texture in art/ are original procedural assets. The PNGs are included for normal play. To regenerate them, install Pillow, NumPy and SciPy and run `python3 tests/horizon.py`, `python3 tests/flora.py` and `python3 tests/surfaces.py` from the project root, then reimport in Godot. The horizon texture stores ridge depth, sunlit relief and cloud density in red, green and blue. The timber and grit textures pack value into red and relief slopes into green and blue. Keep their data in linear color space.
 
 Each plant uses two intersecting planes in one shared MultiMesh. The quality switch varies the number of desert plants, leaving the full cottonwood crowns in place. The tabletop and contact shadow are shaded procedurally.
+
+The hotel portraits share a single texture. After changing the passengers, run `godot --audio-driver Dummy --resolution 640x840 -s tests/guest_art.gd` on a graphical display and then `godot --headless --import`. This renders the three miniatures into `art/guests.png` so reading a letter costs no additional 3D view.
 
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the four painted signs. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 

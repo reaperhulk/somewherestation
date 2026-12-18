@@ -10,6 +10,7 @@ var needs_reset := false
 var doorway: Vector3
 var request := ""
 var book := -1
+var visitor := -1
 
 func _init(people_or_crates, coach, goods: bool):
 	group = people_or_crates
@@ -36,15 +37,16 @@ func sync(booked: bool, moving: bool, hidden: bool):
 			needs_reset = false
 	group.visible = not hidden and not finished
 
-func show_booking(value: String, parcel := -1):
-	if finished or (value==request and book==parcel):
+func show_booking(value: String, parcel := -1, room := -1):
+	if finished or (value==request and book==parcel and visitor==room):
 		return
 	request = value
 	book = parcel
+	visitor = room
 	if freight:
 		group.prepare(request,book)
 	else:
-		group.prepare(request)
+		group.prepare(request,visitor)
 	if elapsed>=0:
 		# A changed load must stay on the ramp even if the leading item
 		# has already passed through the door.

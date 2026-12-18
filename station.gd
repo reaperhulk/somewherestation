@@ -348,7 +348,7 @@ func sync_platform():
 			var parcel := -1
 			if i==1 and service.district.pledge<0 and service.library.sends(service.manifest[0],town):
 				parcel = service.library.packed
-			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel)
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1)
 
 func refresh():
 	sync_platform()
@@ -412,6 +412,8 @@ func _unhandled_input(event):
 				return
 			if desk.page=="finale":
 				desk.acknowledge()
+			elif desk.page=="guest":
+				desk.open("hotel")
 			elif desk.page in ["letters","gazette"]:
 				desk.open("town")
 			elif desk.page=="":
@@ -429,7 +431,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","wire","exhibition","album","hotel","mail","gazette","town","cider","fair","letters"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:

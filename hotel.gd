@@ -6,6 +6,24 @@ const GUEST = ["Rosa","Julián","Nell"]
 const TRADE = ["photographer","violin maker","quilter"]
 const PARCEL = ["Glass plates","Maple blanks","Indigo cloth"]
 const BONUS = 18
+const COAT := ["763548","33576a","497953"]
+const HAT := ["e8bd75","35261f","c77a34"]
+const SKIN := ["c7824a","945b32","dea575"]
+
+static func traveler(room: int) -> String:
+	return GUEST[room]+" the "+TRADE[room]
+
+const LETTERS = [
+	["Save me a seat on the shady side. I’ve a camera on my lap and a whole night crew to fit on one little plate.",
+	"The porter has brushed his coat twice. If my glass plates come today, I can catch him before he gets coal dust on it again.",
+	"Mind the box on the way home. There are eight men and a dog asleep in there, all wrapped in black paper."],
+	["There’s a girl at the hotel who plays by ear. I’d like to hear what she makes of a waltz my mother taught me.",
+	"Could you bring my maple blanks? I need a piece just two fingers wide to stand up under those strings.",
+	"I’ve put the old bridge in my pocket. I want to show the fellows back home how thin a tune can hang by."],
+	["I’ll bring the quilt if you’ll promise me the big table by the window. I’ve got three towns to spread out.",
+	"Would you ask after my indigo cloth? I tried a strip of sky for the creek, but that water wants a deeper blue.",
+	"All I’m taking home is a bag of scraps. There’s enough left over for a little pillow for the porter’s dog."]
+]
 const ARRIVAL = [
 	"Rosa wants a portrait of the night crew. They’ve only ever been the blur behind the train.",
 	"Julián hears a fiddle through the wall. Its owner has been playing with a cracked bridge since spring.",

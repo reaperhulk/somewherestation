@@ -11,6 +11,7 @@ var page := ""
 var letter_route := 0
 var edition := 0
 var guest_page := 0
+var guest_focus: Button
 var reader_town := 0
 var leaf := 0
 var wire_town := 0
@@ -431,6 +432,8 @@ func open(which: String):
 			show_print()
 		"hotel":
 			hotel()
+		"guest":
+			guest_card()
 		"guestbook":
 			guestbook()
 		"stay":
@@ -533,6 +536,8 @@ func open(which: String):
 		planner.focus_grid(choices)
 	elif directory:
 		directory.link_focus(choices[-1],previous)
+	elif page=="hotel" and previous=="guest":
+		guest_focus.grab_focus()
 	elif not choices.is_empty():
 		choices[-1 if page=="restart" else 0].grab_focus()
 
@@ -818,6 +823,7 @@ func north_row():
 	button(sheet,"Back",close,INK)
 
 func hotel():
+	sheet.add_theme_constant_override("separation",6)
 	var inn = s.hotel
 	heading("Copper Hotel    /    $%d"%s.funds)
 	if s.album.count()==3:
@@ -825,14 +831,16 @@ func hotel():
 	else:
 		copy("Furnish a room once. Bring a guest, deliver a parcel, then take them home for $18 extra. Use paid fares on separate days. You can help two guests on one trip.")
 	for i in 3:
-		var title := "%s    /    %s the %s"%[s.TOWNS[i],inn.GUEST[i],inn.TRADE[i]]
+		var title := "%s    /    %s"%[s.TOWNS[i],inn.traveler(i)]
 		if inn.rooms[i]==inn.CLOSED:
 			button(sheet,"Furnish    /    %s    •    $%d"%[title,inn.COST[i]],furnish.bind(i)).disabled = s.funds<inn.COST[i]
 		else:
-			label(sheet,title,18,GREEN,true)
 			var freight: bool = inn.rooms[i]==inn.VISITING
 			var target: String = s.TOWNS[inn.shipment(i) if freight else i]
-			copy("%s    •    %s to %s"%[inn.task(i),"Freight" if freight else "Passengers",target])
+			var line := "%s    •    %s to %s"%[inn.task(i),"Freight" if freight else "Passengers",target]
+			var entry := button(sheet,title+"    ›\n"+line,meet_guest.bind(i))
+			if i==guest_page:
+				guest_focus = entry
 	if s.district.pledge>=0:
 		copy("Hotel stays pause during donated trips.")
 	if inn.signatures()==3:
@@ -840,6 +848,54 @@ func hotel():
 	button(sheet,"Read the guestbook    /    %d of 3"%inn.signatures(),open.bind("guestbook"))
 	button(sheet,"Visit the balcony",view.bind(game.hotel_view))
 	button(sheet,"Back to North Row",open.bind("town"),INK)
+
+func meet_guest(room: int):
+	guest_page = room
+	open("guest")
+
+func guest_card():
+	var inn = s.hotel
+	var room := guest_page
+	heading(inn.traveler(room))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",22)
+	sheet.add_child(row)
+	var photo := TextureRect.new()
+	var print_atlas := AtlasTexture.new()
+	print_atlas.atlas = preload("res://art/guests.png")
+	print_atlas.region = Rect2(room*320,0,320,420)
+	print_atlas.filter_clip = true
+	photo.texture = print_atlas
+	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	photo.custom_minimum_size = Vector2(240,315)
+	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	panel(row,"70432a",5).add_child(photo)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation",14)
+	row.add_child(column)
+	var count: int = inn.stays[room]
+	label(column,"%s    /    %d %s"%[s.TOWNS[room],count,"stay" if count==1 else "stays"],17,RED,true)
+	var note := label(column,"“"+inn.LETTERS[room][inn.rooms[room]-inn.READY]+"”",18,INK)
+	note.custom_minimum_size.x = 345
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label(column,inn.task(room),18,GREEN,true)
+	var key: int = s.hotel_preview(room)
+	if key>=0:
+		var p := floori(key/3.0)
+		var f := key%3
+		label(column,"Passengers to "+s.TOWNS[p]+"\nFreight to "+s.TOWNS[f],16,INK)
+		var other: int = s.hotel_job(0,p) if inn.rooms[room]==inn.VISITING else s.hotel_job(1,f)
+		if other>=0:
+			label(column,"Also    /    "+inn.task(other),16,GREEN)
+		button(sheet,"Preview this trip    /    +$%d"%s.pair_quote(p,f),preview_guest.bind(key),RED)
+	else:
+		copy("Hotel stays pause during donated trips. Cancel the donation in Town to plan this trip.")
+	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
+
+func preview_guest(key: int):
+	preview_cell = key
+	open("planner")
 
 func furnish(room: int):
 	if s.furnish(room):

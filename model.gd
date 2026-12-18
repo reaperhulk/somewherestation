@@ -718,7 +718,7 @@ func hotel_balcony(hotel):
 			if hotel.stays[i]>0:
 				part(bud+Vector3(0,0.064,0.052),Vector3(0.103,0.091,0.11),["ed5341","ffd147","fff0ca"][i],Vector3.ZERO,2)
 		if hotel.rooms[i] in [hotel.VISITING,hotel.PACKED]:
-			figure(Vector3(x,2.16,-0.49),["763548","33576a","497953"][i],["e8bd75","35261f","c77a34"][i],["c7824a","945b32","dea575"][i],1.09,i!=1)
+			figure(Vector3(x,2.16,-0.49),hotel.COAT[i],hotel.HAT[i],hotel.SKIN[i],1.09,i!=1)
 			part(Vector3(x,3.14,-0.49),Vector3(0.252,0.028,0.252),"623927",Vector3.ZERO,1)
 			part(Vector3(x,3.017,-0.561),Vector3(0.241,0.187,0.149),"432b22",Vector3.ZERO,2)
 			for side in [-1,1]:
@@ -745,8 +745,8 @@ func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: 
 		part(feet+Vector3(side*0.167,0.523,0.02)*size,Vector3(0.093,0.33,0.1)*size,coat,Vector3(-0.24,0,side*0.16),1)
 		part(feet+Vector3(side*0.19,0.345,0.074)*size,Vector3.ONE*0.098*size,complexion,Vector3.ZERO,2)
 	if skirt:
-		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1)
-	part(feet+Vector3.UP*0.529*size,Vector3(0.287,0.38,0.23)*size,coat,Vector3.ZERO,1)
+		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1,20)
+	part(feet+Vector3.UP*0.529*size,Vector3(0.287,0.38,0.23)*size,coat,Vector3.ZERO,1,21)
 	part(feet+Vector3.UP*0.678*size,Vector3(0.23,0.055,0.25)*size,"e3bc79",Vector3.ZERO,1)
 	part(feet+Vector3.UP*0.779*size,Vector3(0.195,0.24,0.221)*size,complexion,Vector3.ZERO,2)
 	part(feet+Vector3.UP*0.874*size,Vector3(0.385,0.033,0.385)*size,hat,Vector3.ZERO,1)

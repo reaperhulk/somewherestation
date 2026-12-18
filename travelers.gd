@@ -8,12 +8,15 @@ const CLINIC = ["274063","f4e4ce","eee1cf"]
 const SCHOOL = ["243d5c","5e4272","243d5c"]
 const PRINT = ["40526a","8b3945","3c4251"]
 
+const Hotel = preload("res://hotel.gd")
+const TRUNKS := ["camera","violin","quilt"]
+var guest := -1
 var kit := ""
 
 func travelers():
 	prepare("")
 
-func prepare(request: String):
+func prepare(request: String, room := -1, portrait := false):
 	var coats := []
 	match request:
 		"Marta & her survey crew","Marta’s star club","Night sky visitors": coats = SURVEY
@@ -29,14 +32,24 @@ func prepare(request: String):
 		"Dr. Chen & the nurses": kit = "medical"
 		"Mrs. Reed’s pupils","Mrs. Reed’s class","School excursion": kit = "slate"
 		"Edith & her apprentices","Edith and the printers","The paper carriers": kit = "press"
+	guest = room
+	if guest>=0:
+		kit = TRUNKS[guest]
 	actors.clear()
 	if coats.is_empty():
 		coats = ["415464","913e36","397369"]
 	for i in 3:
-		var start := Vector3(1.04-i*0.7,0.34,6.2)
+		var visitor := i==2 and guest>=0
+		if portrait and not visitor:
+			continue
+		var start := Vector3.ZERO if portrait else Vector3(1.04-i*0.7,0.34,6.2)
 		var size := [1.02,0.95,0.81][i] as float
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
-		figure(start,coats[i],["b88d5b","f0c673","724327"][i],["905331","ce8a5f","b5794b"][i],size,i==1)
+		if visitor:
+			size = [0.97,1.02,0.95][guest]
+			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],Hotel.SKIN[guest],size,guest!=1)
+		else:
+			figure(start,coats[i],["b88d5b","f0c673","724327"][i],["905331","ce8a5f","b5794b"][i],size,i==1)
 		# Keep the upper leg and shin separate so the boot clears the steps.
 		var shins: int = groups[1].size()
 		for side in [-1,1]:
@@ -46,17 +59,22 @@ func prepare(request: String):
 			groups[1][first[1]+side+1][0] = thigh
 			part(start+Vector3(side*0.076,0.133,0)*size,Vector3(0.1,0.203,0.111)*size,"36313b",Vector3.ZERO,1)
 		var hair := ["3b2118","512c1a","291914"][i] as String
+		if visitor:
+			hair = ["322422","271916","827362"][guest]
+			tailor(start,size,hair)
 		part(start+Vector3(0,0.787,-0.051)*size,Vector3(0.215,0.206,0.174)*size,hair,Vector3.ZERO,2)
 		for side in [-1,1]:
 			part(start+Vector3(side*0.044,0.803,0.101)*size,Vector3.ONE*0.024*size,IRON,Vector3.ZERO,2)
 		part(start+Vector3.UP*0.902*size,Vector3(0.23,0.026,0.23)*size,"482822",Vector3.ZERO,1)
-		if i==1:
+		if i==1 or (visitor and guest!=1):
 			part(start+Vector3(0,0.75,-0.14)*size,Vector3.ONE*0.146*size,hair,Vector3.ZERO,2)
 		for j in 3:
 			part(start+Vector3(0,0.464+j*0.072,0.119)*size,Vector3.ONE*0.024*size,BRASS)
 		part(start+Vector3.UP*0.421*size,Vector3(0.299,0.036,0.239)*size,"422319",Vector3.ZERO,1)
 		var luggage := [groups[0].size(),groups[1].size(),groups[2].size()]
-		if i!=1 or kit=="cornet":
+		if visitor:
+			keepsake(start,size)
+		elif i!=1 or kit=="cornet":
 			carry(start,size)
 		var pieces := []
 		for shape in 3:
@@ -113,3 +131,60 @@ func carry(start: Vector3, size: float):
 			if kit=="medical":
 				for angle in [0,PI/2]:
 					part(bag+Vector3.RIGHT*0.067*size,Vector3(0.011,0.151,0.039)*size,"a72521",Vector3(angle,0,0))
+
+# The named passenger travels last, with the left hand free to wave.
+func tailor(start: Vector3, size: float, hair: String):
+	var skin: String = Hotel.SKIN[guest]
+	for side in [-1,1]:
+		part(start+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,skin,Vector3.ZERO,2)
+		part(start+Vector3(side*0.042,0.826,0.098)*size,Vector3(0.04,0.01,0.012)*size,hair,Vector3(0,0.31*side,0.08*side))
+		part(start+Vector3(side*0.056,0.654,0.109)*size,Vector3(0.079,0.086,0.015)*size,"ffeec9",Vector3(0,side*0.29,-0.56*side))
+	part(start+Vector3(0,0.774,0.106)*size,Vector3(0.039,0.058,0.048)*size,skin,Vector3.ZERO,2)
+	part(start+Vector3(0,0.743,0.105)*size,Vector3(0.046,0.009,0.009)*size,"843c31")
+	if guest==1:
+		for side in [-1,1]:
+			part(start+Vector3(side*0.026,0.756,0.112)*size,Vector3(0.071,0.024,0.027)*size,hair,Vector3(0,0,-side*0.21),2)
+			part(start+Vector3(0.026*side,0.648,0.132)*size,Vector3(0.048,0.041,0.022)*size,"982c1f",Vector3(0,0,0.23*side))
+	else:
+		var trim := "fac760" if guest==0 else "f4cfb1"
+		part(start+Vector3.UP*0.112*size,Vector3(0.477,0.022,0.41)*size,trim,Vector3.ZERO,1)
+		part(start+Vector3(0,0.65,0.124)*size,Vector3(0.044,0.059,0.028)*size,trim,Vector3.ZERO,2)
+		for i in 5:
+			var petal := Vector3(0.025,0,0).rotated(Vector3.BACK,i*TAU/5)
+			part(start+(Vector3(-0.075,0.921,0.094)+petal)*size,Vector3.ONE*0.044*size,"ae293a" if guest==0 else "eee0c7",Vector3.ZERO,2)
+		part(start+Vector3(-0.075,0.921,0.112)*size,Vector3.ONE*0.036*size,BRASS,Vector3.ZERO,2)
+
+func keepsake(start: Vector3, size: float):
+	var hand := start+Vector3(0.263,0.343,0.074)*size
+	part(hand+Vector3(-0.035,-0.014,0)*size,Vector3(0.118,0.024,0.029)*size,"4e2c22")
+	match guest:
+		0:
+			var box := hand+Vector3(0.026,-0.107,0)*size
+			part(box,Vector3(0.192,0.171,0.168)*size,"9b4b23")
+			for side in [-1,1]:
+				part(box+Vector3(0,0,0.077*side)*size,Vector3(0.206,0.185,0.029)*size,"52281d")
+			for i in 4:
+				part(box+Vector3(0,0,0.115+i*0.028)*size,Vector3(0.161,0.135,0.021)*size,IRON)
+			for i in 3:
+				part(box+Vector3(0,0,0.228+i*0.024)*size,Vector3(0.096,0.028,0.096)*size,BRASS if i!=1 else IRON,Vector3(PI/2,0,0),1)
+			part(box+Vector3(0,0,0.291)*size,Vector3(0.069,0.006,0.069)*size,"172430",Vector3(PI/2,0,0),1)
+		1:
+			# Padded fiddle case, with a shaped waist and brass catches.
+			var center := hand+Vector3(0.037,-0.097,0)*size
+			for side in [-1,1]:
+				part(center+Vector3(0,0,side*0.085)*size,Vector3(0.115,0.196,0.184)*size,"75401e",Vector3(0,0,PI/2),1)
+				part(center+Vector3(0,0.076,side*0.133)*size,Vector3(0.123,0.051,0.023)*size,BRASS)
+			part(center+Vector3(0,0,-0.098)*size,Vector3(0.11,0.116,0.498)*size,"5c301c")
+			part(center+Vector3(0,0,-0.32)*size,Vector3(0.121,0.126,0.036)*size,BRASS)
+		2:
+			var bundle := hand+Vector3(0.032,-0.136,0)*size
+			part(bundle,Vector3(0.145,0.23,0.335)*size,"ebcc98")
+			var patches := ["374864","ab3822","ffdfa2","427569"]
+			for i in 4:
+				for j in 3:
+					var paint: String = patches[(i+j*3)%4]
+					if i<2:
+						part(bundle+Vector3(0.034-i*0.068,0.073*(j-1),0.169)*size,Vector3(0.064,0.068,0.012)*size,patches[(i+j*3)%4])
+					part(bundle+Vector3(0.074,0.073*(j-1),0.08*(i-1.5))*size,Vector3(0.012,0.068,0.075)*size,paint)
+			for side in [-1,1]:
+				part(bundle+Vector3(0,0,side*0.081)*size,Vector3(0.171,0.238,0.02)*size,"8e552d")

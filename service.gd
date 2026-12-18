@@ -112,6 +112,29 @@ func furnish(room: int) -> bool:
 func hotel_job(kind: int, town: int) -> int:
 	return hotel.match_room(kind,town) if district.pledge<0 else -1
 
+# Preserve the other ticket. For an open slot prefer a second guest,
+# then the best fare, using the same quotes as the planner.
+func hotel_preview(room: int) -> int:
+	if room not in range(3) or hotel.rooms[room]==hotel.CLOSED or district.pledge>=0:
+		return -1
+	var freight: bool = hotel.rooms[room]==hotel.VISITING
+	var other := 0 if freight else 1
+	var best := -1
+	var best_jobs := -1
+	var best_pay := -1
+	for i in 3:
+		if manifest[other]>=0 and manifest[other]!=i:
+			continue
+		var p := i if freight else room
+		var f: int = hotel.shipment(room) if freight else i
+		var jobs := int(hotel_job(other,i)>=0)
+		var pay := pair_quote(p,f)
+		if jobs>best_jobs or (jobs==best_jobs and pay>best_pay):
+			best = p*3+f
+			best_jobs = jobs
+			best_pay = pay
+	return best
+
 const MAIL_COST = 240
 const POSTAGE = 12
 const REPLIES = [
@@ -181,7 +204,7 @@ func request(kind: int, town: int) -> String:
 		return fair.CIDER[town][kind+1]
 	var room := hotel_job(kind,town)
 	if room>=0:
-		return hotel.GUEST[room]+" the "+hotel.TRADE[room] if kind==0 else hotel.PARCEL[room]
+		return hotel.traveler(room) if kind==0 else hotel.PARCEL[room]
 	if celebrated and fair.booking(kind,town)!="":
 		return fair.booking(kind,town)
 	var index: int = stamps[town] % 3

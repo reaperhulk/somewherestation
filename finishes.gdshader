@@ -18,6 +18,13 @@ void vertex(){
 	vec3 n = abs(NORMAL);
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	material = INSTANCE_CUSTOM.x;
+	// Profile the skirt and jacket in the existing cylinder batch.
+	if (material==20.0 || material==21.0) {
+		float taper = material==20.0 ? -0.55 : 0.13;
+		VERTEX.xz *= 1.0 + VERTEX.y*taper;
+		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
+		material = 0.0;
+	}
 	// Only the front face carries lettering. The frame and back stay wood.
 	if (material>9.5 && (material>13.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
 	if (material>8.5 && material<9.5) {
