@@ -48,6 +48,20 @@ func check_trip():
 	assert(abs(game.focus.x)==16)
 	game.reset_view()
 	check_clearance(game)
+	assert(game.cars[0].metalwork.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var casting: Mesh = game.cars[0].metalwork.mesh
+	assert(casting.get_surface_count()==1)
+	var brass := casting.get_faces()
+	assert(brass.size()/3<=1100 and brass.size()>0)
+	for i in range(0,brass.size(),3):
+		var triangle := Plane(brass[i],brass[i+1],brass[i+2])
+		assert(triangle.normal.is_normalized())
+		for j in 3:
+			var v := brass[i+j]
+			assert(v.is_finite() and v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
+	key.keycode = KEY_N
+	game._unhandled_input(key)
+	assert(game.follow and game.distance==6.6 and game.pitch==0.11)
 	key.keycode = KEY_B
 	game._unhandled_input(key)
 	assert(game.focus.distance_to(Vector3(-11.36,0.27,2.37))<0.01)
@@ -119,7 +133,7 @@ func check_clearance(game):
 		var tangent := Vector3(12*sin(theta),0,7.8*cos(theta)).normalized()
 		var normal := tangent.cross(Vector3.DOWN)
 		var current := []
-		for offset in [-1.7,0.0,1.7]:
+		for offset in [-2.22,-1.7,0.0,1.7,2.22]:
 			for side in [-0.71,0.0,0.71]:
 				for height in [0.25,0.60,1.13,1.54,2.28]:
 					var p: Vector3 = origin+tangent*offset+normal*side+Vector3.UP*height

@@ -28,6 +28,7 @@ if __name__ == "__main__":
     town = Path("build/town.log").read_text()
     views = {
         "station": (61, 114788),
+        "pilot": (45, 99994),
         "ticket-window": (32, 99366),
         "night": (71, 126964),
         "fair": (28, 116390),

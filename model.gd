@@ -5,6 +5,7 @@ const FINISH = preload("res://finishes.gdshader")
 var groups := [[], [], [], [], [], []]
 var fan: MultiMeshInstance3D
 var large_wheels := false
+var metalwork: MeshInstance3D
 # The small fruit and figure details under the awnings only receive shadows.
 var street_details := false
 var glass: ShaderMaterial
@@ -351,17 +352,18 @@ func rolling_stock(engine: bool, freight := false):
 	if engine:
 		for i in 5:
 			part(Vector3(-0.42 if i==0 else -1.4+0.52*(i-1),1.21,0),Vector3(0.86,2.21 if i==0 else 0.031,0.86)*(1 if i==0 else 1.04),IRON if i==0 else BRASS,Vector3(0,0,PI/2),1)
-		for x in [-1.18,-0.49,0.12]:
-			part(Vector3(x,1.76,0),Vector3(0.32,0.57,0.32),BRASS,Vector3.ZERO,1)
+		metalwork = preload("res://metalwork.gd").new()
+		add_child(metalwork)
+		# Solid cores inside the turned shells cast shadows in the frame's
+		# existing batch. The decorative profiles only draw in the main view.
+		metalwork.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part(Vector3(-1.18,1.816,0),Vector3(0.173,0.487,0.173),IRON)
+		part(Vector3(-1.18,2.053,0),Vector3(0.303,0.151,0.303),IRON)
+		for x in [-0.45,0.145]:
+			part(Vector3(x,1.786,0),Vector3(0.213,0.418,0.213),IRON)
 		fittings()
-		part(Vector3(-1.56,1.66,0),Vector3(0.28,0.33,0.33),IRON)
-		part(Vector3(-1.715,1.66,0),Vector3(0.265,0.046,0.265),BRASS,Vector3(0,0,PI/2),1)
-		part(Vector3(-1.745,1.66,0),Vector3(0.21,0.032,0.21),"ffdd73",Vector3(0,0,PI/2),1,6)
+		pilot()
 		cab()
-		for y in [0.288,0.79]:
-			part(Vector3(-1.72+(y-0.55)*0.75,y,0),Vector3(0.09,0.065,1.23),IRON)
-		for i in 10:
-			part(Vector3(-1.72,0.55,i*0.12-0.54),Vector3(0.053,0.66,0.052),"8d261d",Vector3(0,0,-0.65))
 		part(Vector3(1,1.93,0),Vector3(1.33,0.15,1.25),IRON)
 	else:
 		coach(freight)
@@ -501,8 +503,31 @@ func cab():
 		part(Vector3(1.03,1.161,side*0.592),Vector3(0.106,0.021,0.014),"ffe198")
 		part(Vector3(1.03,1.112,side*0.592),Vector3(0.024,0.118,0.014),"ffe198",Vector3(0,0,-side*0.55))
 
+func strut(a: Vector3, b: Vector3, width: float, paint: String):
+	var span := b-a
+	var angles := Basis(Quaternion(Vector3.UP,span.normalized())).get_euler()
+	part((a+b)/2,Vector3(width,span.length(),width),paint,angles,0,2)
+
+func pilot():
+	# Fan the slats out to two converging runners, clear of the lead truck.
+	var tip := Vector3(-2.18,0.281,0)
+	part(Vector3(-1.692,0.75,0),Vector3(0.143,0.172,1.346),"8f251a")
+	part(Vector3(-1.703,0.841,0),Vector3(0.158,0.025,1.367),IRON)
+	strut(tip,Vector3(-1.738,0.71,0),0.057,"af3022")
+	for side in [-1,1]:
+		var corner := Vector3(-1.803,0.281,side*0.657)
+		strut(tip,corner,0.067,IRON)
+		for j in range(1,7):
+			var top := Vector3(-1.738,0.71,side*j*0.1)
+			strut(tip.lerp(corner,j/6.0),top,0.046,"af3022")
+		strut(Vector3(-1.733,0.845,side*0.615),Vector3(-1.397,1.25,side*0.385),0.028,"554c43")
+		for z in [0.23,0.58]:
+			part(Vector3(-1.77,0.764,z*side),Vector3.ONE*0.039,BRASS)
+	part(Vector3(-1.828,0.795,0),Vector3(0.186,0.116,0.166),IRON)
+	part(Vector3(-1.866,0.868,0),Vector3(0.042,0.074,0.042),BRASS)
+
 func fittings():
-	# Boiler door, brass trim and the flared lip of the spark arrestor.
+	# Boiler door and brass trim.
 	var axle := Vector3(0,0,PI/2)
 	for i in 3:
 		var d := [0.74,0.65,0.21][i] as float
@@ -510,14 +535,25 @@ func fittings():
 	for i in 12:
 		var phi := i*TAU/12
 		part(Vector3(-1.61,1.19+0.28*sin(phi),0.28*cos(phi)),Vector3.ONE*0.041,"bb915b")
-	for i in 6:
-		var width := 0.33+0.076*mini(i,5-i)
-		part(Vector3(-1.18,1.86+0.062*i,0),Vector3(width,0.075,width),BRASS if i==5 else IRON,Vector3.ZERO,1)
-	for x in [-0.49,0.12]:
-		for y in [1.64,1.94]:
-			part(Vector3(x,y,0),Vector3(0.38,0.065,0.38),"99652f",Vector3.ZERO,1)
-		part(Vector3(x,2.07,0),Vector3(0.115,0.092,0.115),BRASS,Vector3.ZERO,1)
+	# Gilt seven on a red centre plate and a pair of smokebox hinges.
+	part(Vector3(-1.64,1.19,0),Vector3(0.167,0.015,0.167),"812718",axle,1)
+	part(Vector3(-1.651,1.245,0),Vector3(0.012,0.021,0.083),"ffe198")
+	part(Vector3(-1.651,1.19,0),Vector3(0.012,0.125,0.019),"ffe198",Vector3(0.46,0,0))
+	for y in [1.065,1.315]:
+		part(Vector3(-1.61,y,0.252),Vector3(0.046,0.048,0.223),"554c43")
+		part(Vector3(-1.63,y,0.347),Vector3(0.047,0.091,0.043),BRASS)
+	# Kerosene headlamp with brass edging and a vented cap.
+	part(Vector3(-1.537,1.549,0),Vector3(0.172,0.087,0.212),"554c43")
+	part(Vector3(-1.566,1.758,0),Vector3(0.306,0.354,0.371),IRON)
+	for y in [1.574,1.938]:
+		part(Vector3(-1.566,y,0),Vector3(0.334,0.029,0.398),"99652f")
+	part(Vector3(-1.56,1.986,0),Vector3(0.126,0.09,0.126),IRON,Vector3.ZERO,1)
+	part(Vector3(-1.56,2.033,0),Vector3(0.182,0.024,0.182),BRASS,Vector3.ZERO,1)
+	part(Vector3(-1.732,1.758,0),Vector3(0.314,0.054,0.314),BRASS,axle,1)
+	part(Vector3(-1.766,1.758,0),Vector3(0.237,0.031,0.237),"ffdd73",axle,1,6)
+	part(Vector3(-0.81,1.875,0),Vector3(0.035,0.037,0.264),BRASS)
 	for side in [-1,1]:
+		part(Vector3(-0.81,1.753,side*0.128),Vector3(0.035,0.278,0.038),IRON)
 		part(Vector3(-0.5,1.37,side*0.444),Vector3(0.032,1.76,0.032),BRASS,axle,1)
 		for i in 4:
 			part(Vector3(-1.29+i*0.49,1.37,side*0.41),Vector3(0.045,0.072,0.086),IRON)

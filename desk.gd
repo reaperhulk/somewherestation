@@ -352,7 +352,10 @@ func open(which: String):
 			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
 			button(sheet,"Depot    /    D    •    Press again for the stationmaster",view.bind(game.depot_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
-			button(sheet,"Ride with the engine    /    F",view.bind(game.engine_view))
+			if game.follow:
+				button(sheet,"No. 7 close-up    /    N",view.bind(game.number_seven))
+			else:
+				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B",view.bind(game.bridge_view))
 			button(sheet,"East tunnel    /    E",view.bind(game.tunnel_view))
 			button(sheet,"Main Street    /    T",view.bind(game.street_view))

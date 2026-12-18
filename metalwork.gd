@@ -1,0 +1,58 @@
+extends MeshInstance3D
+
+# Each row is height, radius and the metal on the way to the next row.
+# A single indexed surface serves the stack, sand and steam domes and bell.
+const STEEL := "303137"
+const BLACK := "141318"
+const GILT := "ecb957"
+const BRONZE := "955123"
+const RED := "87231b"
+static var casting: ArrayMesh
+
+func _init():
+	if not casting:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		spin(tool,-1.18,[
+			[1.56,0.204,BRONZE],[1.66,0.194,GILT],[1.69,0.169,STEEL],
+			[1.84,0.127,BRONZE],[1.87,0.158,STEEL],[2.048,0.292,BLACK],
+			[2.092,0.292,STEEL],[2.21,0.181,GILT],[2.247,0.196,BRONZE],
+			[2.247,0.146,BLACK],[1.94,0.108]])
+		for x in [-0.45,0.145]:
+			spin(tool,x,[
+				[1.56,0.226,BRONZE],[1.664,0.203,GILT],[1.695,0.178,BRONZE],
+				[1.711,0.161,RED],[1.873,0.161,GILT],[1.895,0.185,BRONZE],
+				[1.922,0.185,GILT],[1.992,0.147,GILT],[2.042,0.073,BRONZE],
+				[2.06,0.039,GILT],[2.075,0.0]])
+		spin(tool,-0.81,[
+			[1.703,0.108,GILT],[1.722,0.109,BRONZE],[1.751,0.079,GILT],
+			[1.855,0.063,GILT],[1.882,0.0]],12)
+		tool.index()
+		casting = tool.commit()
+		var enamel := ShaderMaterial.new()
+		enamel.shader = preload("res://metalwork.gdshader")
+		casting.surface_set_material(0,enamel)
+	mesh = casting
+
+func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16):
+	for i in rows.size()-1:
+		var a: Array = rows[i]
+		var b: Array = rows[i+1]
+		var slope := Vector2(b[0]-a[0],a[1]-b[1]).normalized()
+		tool.set_color(Color(a[2]).srgb_to_linear())
+		for j in sides:
+			var angle := TAU*j/sides
+			var next := TAU*((j+1)%sides)/sides
+			var p := Vector3(cos(angle),0,sin(angle))
+			var q := Vector3(cos(next),0,sin(next))
+			point(tool,p,slope,x,a)
+			point(tool,q,slope,x,a)
+			point(tool,p,slope,x,b)
+			if b[1]>0:
+				point(tool,p,slope,x,b)
+				point(tool,q,slope,x,a)
+				point(tool,q,slope,x,b)
+
+func point(tool: SurfaceTool, radial: Vector3, slope: Vector2, x: float, row: Array):
+	tool.set_normal(radial*slope.x+Vector3.UP*slope.y)
+	tool.add_vertex(Vector3(x,row[0],0)+radial*row[1])

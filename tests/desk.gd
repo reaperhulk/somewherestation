@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -99,6 +99,13 @@ func run():
 	ui.views.pressed.emit()
 	press("Ride with")
 	assert(game.follow)
+	ui.views.pressed.emit()
+	press("No. 7 close-up")
+	assert(game.follow and is_equal_approx(game.distance,6.6))
+	ui.controls.hide()
+	game.update_view()
+	await capture("pilot")
+	ui.controls.show()
 	ui.views.pressed.emit()
 	press("Creek trestle")
 	assert(not game.follow and game.focus.x < -11)

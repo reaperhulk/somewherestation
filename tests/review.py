@@ -13,7 +13,7 @@ for i, name in enumerate(("Eco", "Balanced", "Ultra")):
     stats.append(f"<div>{name}<span>{calls} calls · {int(primitives):,} primitives</span></div>")
 
 sections = {
-    "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle engine cab fireman express ticket-window lamplight",
+    "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle engine pilot cab fireman express ticket-window lamplight",
     "The stationmaster’s charter": "cover guide station freight boarding town letters dedication night main-street",
     "On the platform": "band-boarding pipes saplings medical-supplies",
     "The valley fair": "guests fair-board festival fair concert fair-visits recipes cider",

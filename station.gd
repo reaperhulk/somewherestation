@@ -406,6 +406,8 @@ func _unhandled_input(event):
 			reset_view()
 		elif not moving:
 			platform_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_N:
+		number_seven()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
 		if follow:
 			reset_view()
@@ -454,6 +456,13 @@ func engine_view():
 	distance = 10
 	pitch = 0.27
 	yaw = -0.44
+
+func number_seven():
+	engine_view()
+	distance = 6.6
+	pitch = 0.11
+	yaw = -1.03
+	update_view()
 
 const DEPOT_FOCUS := Vector3(-2.0,1.21,5.22)
 

@@ -105,6 +105,7 @@ The Depart total includes the bonus. Hotel stays and postage can advance on the 
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home | Follow the locomotive / reset the view |
+| N | Ride ahead of No. 7 for a close-up of the headlamp and pilot. Press F to return to the whole railway. |
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
 
@@ -130,6 +131,8 @@ Install matching release templates via Godot. Run these from the checkout with g
 ## Performance practice
 
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
+
+Press N for the front of No. 7. To use the mouse, choose **Views → Ride with the engine**, then reopen Views and choose **No. 7 close-up**. The camera rides just above the rails and lifts on the far bank. The Linux campaign records this view in `build/pilot.png`.
 
 Press F and zoom in alongside the cab to see the engineer. Orbit to the other side for the fireman. The two main rods follow crank pins a quarter turn apart. The render test checks both piston strokes at 64 angles. When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
 
@@ -158,8 +161,11 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | East tunnel through Copper Hotel, 1227b7f | 58 / 92,740 | 58 / 98,108 | 72 / 130,986 |
 | Cab crew and pistons | 58 / 92,924 | 58 / 98,292 | 72 / 131,226 |
 | Stationmaster, clock and cart | 58 / 93,452 | 58 / 98,820 | 72 / 131,442 |
+| No. 7 metalwork and pilot | 59 / 93,624 | 59 / 98,992 | 73 / 131,194 |
 
 The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra. The route budget uses the Copper Hotel run as its reference.
+
+The flared stack, bell and two enamel domes share one indexed surface with 1,012 triangles. The V-shaped pilot, lamp and smokebox hardware share the locomotive’s existing box and cylinder batches. Four solid cores inside the stack and domes cast approximate shadows in the frame batch. The thin brass bell receives shadows. With full profile shadows the 1280 × 720 Balanced close-up used 47 draw calls and 101,874 primitives. The cores bring it down to 45 and 99,994. The same view before the new metalwork used 44 and 100,242. The tunnel test now sweeps both ends out to 2.22 units from the locomotive’s centre to cover the tip of the pilot.
 
 The curved tunnel, both arches and all 66 bevelled stones share one indexed surface with 3,224 triangles. The earlier assembly used 448 boxes with 5,376 triangles. The clearance test sweeps carriage corners and the smokestack through the actual mesh and checks for a roof and walls along the bend.
 
@@ -167,16 +173,17 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 64 | 104,548 |
-| Stationmaster at departure | 32 | 99,366 |
-| Loading survey stakes | 65 | 91,456 |
-| Loading water pipes | 69 | 96,722 |
-| Creek crossing | 36 | 104,022 |
-| East tunnel | 38 | 105,270 |
-| Town at dusk | 70 | 116,300 |
+| Occupied platform | 65 | 104,720 |
+| No. 7 close-up | 45 | 99,994 |
+| Stationmaster at departure | 32 | 98,946 |
+| Loading survey stakes | 65 | 90,196 |
+| Loading water pipes | 69 | 95,462 |
+| Creek crossing | 37 | 104,194 |
+| East tunnel | 39 | 105,442 |
+| Town at dusk | 71 | 116,472 |
 | Bandstand | 29 | 118,514 |
 | Valley fair | 27 | 101,940 |
-| North Row | 53 | 144,406 |
+| North Row | 54 | 144,578 |
 | Completed newsstand | 23 | 107,954 |
 | Completed cider stall | 28 | 123,436 |
 | Copper Hotel balcony | 25 | 130,630 |
