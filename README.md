@@ -153,6 +153,16 @@ Use one of each writer and woodcut in every volume. Each pair tells a different 
 3. If a pairing would leave no way to finish the remaining volumes, the train runs its other errands and the press waits. Donated trips also leave the press idle. You can keep circulating library books throughout.
 4. Return to **Books → Children’s almanac** to read your pages. After the dedication, **Reprint** pays $18 extra for one pairing per day, cycling through your nine pages in order.
 
+### The platform garden
+
+Once the almanac has all nine pages, press **J** and choose **Platform garden**. Ada’s note is also in **Books → Children’s almanac**. Buy three clay pots for $620. Each planting takes three separate trains. Choose a job in the garden to preview a route. The planner keeps an existing booking in the other slot, or suggests the highest fare for it.
+
+1. **Sow** with freight to Red Bluff for poppies, Cottonwood for zinnias or Silver Bend for flax.
+2. **Tend** with passengers to another town. Luz lives in Red Bluff, Ada in Cottonwood and Ben in Silver Bend. Each child grows a different color.
+3. **Water** with freight to the remaining town. The flowers open beside the water tower, you earn $36 and a letter arrives.
+
+For an apricot poppy, send freight to Red Bluff, take passengers to Cottonwood, then send freight to Silver Bend. Unrelated trips and donations leave the planting alone. **Visit the pots** shows the current display. Fill each pot once, then grow the three remaining colors. Older flowers stay until the new ones open. After all six letters, **Plant again** lets you choose any combination for the display. You can keep the same garden as long as you like.
+
 ### Controls
 
 | Control | Action |
@@ -194,7 +204,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
-- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The ten crops share a single 400 × 600 texture. Opening the directory uses no extra 3D views.
+- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The twelve crops share a single 400 × 720 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The four train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the six films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
@@ -284,8 +294,11 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Telegraph office with all three lamps | 22 | 123,776 |
 | Library with nine readings | 22 | 126,320 |
 | Lending desk with three bound volumes | 22 | 123,176 |
+| Platform garden in bloom | 32 | 151,914 |
 | Valley postcard at dusk | 54 | 148,148 |
 | Occupied passenger coach at dusk | 63 | 170,200 |
+
+The three pots and fifteen flower stems share a single indexed mesh of 2,102 triangles in full bloom. It appears only after funding the garden, drops out beyond 26 units and hides with the rest of the depot during loading close-ups. Planting updates the mesh on arrival without rebuilding the town. The campaign run visits both displays and the launch test checks a restart during tending and again on the watering trip.
 
 The almanac stores its nine pairings in dispatch order. The campaign test walks all 2,592 valid page orders and checks that every printable choice leads to a complete set. The launch test closes the game at the first binding and checks the book after restart. The illustrated pages use two ink colors and draw only while open. Bound volumes share the town’s existing batches.
 

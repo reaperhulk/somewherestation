@@ -46,6 +46,7 @@ var distance := 48.5
 var journey := 0.0
 var moving := false
 var construction := false
+var planting := false
 var evening := 0.0
 var sunset := false
 var lamps := []
@@ -134,6 +135,8 @@ func _ready():
 		quality = service.restore(SAVE)
 		if service.mail_open:
 			scenery.show_mail(service.replies_count())
+		if service.garden.funded:
+			grow_garden()
 		if service.level>0:
 			build_shop(service.level)
 	add_child(desk)
@@ -265,6 +268,7 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
+		planting = service.garden.changed
 		construction = volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
@@ -425,7 +429,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","wire","exhibition","album","hotel","mail","gazette","town","cider","fair","letters"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","wire","exhibition","album","hotel","mail","gazette","town","cider","fair","letters"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:
@@ -514,6 +518,22 @@ func number_seven():
 const DEPOT_FOCUS := Vector3(-2.0,1.21,5.22)
 const CLOCK_FOCUS := Vector3(-1.85,1.09,5.97)
 const OFFICE_FOCUS := Vector3(-3.64,1.28,4.55)
+
+func grow_garden():
+	if not scenery.pots:
+		scenery.pots = preload("res://planters.gd").new()
+		scenery.add_child(scenery.pots)
+	scenery.pots.grow(service.garden)
+	scenery.pots.visible = not scenery.cut_open
+
+func garden_view():
+	street_view()
+	scenery.cutaway(false)
+	focus = Vector3(3.05,0.9,5.61)
+	distance = 3.55
+	pitch = 0.24
+	yaw = -0.18
+	update_view()
 
 func postcard_view():
 	reset_view()
@@ -791,6 +811,9 @@ func _process(delta):
 			moving = false
 			if service.mail_open:
 				scenery.show_mail(service.replies_count())
+			if planting:
+				grow_garden()
+				planting = false
 			if construction:
 				build_shop(4)
 				construction = false

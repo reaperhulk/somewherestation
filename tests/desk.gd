@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["band-boarding","copper-wire","insulators","book-cart","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -658,6 +658,7 @@ func run():
 	assert(ui.cover.start_button.text=="Continue railway")
 	assert("9 of 9 pages" in ui.cover.message.text)
 	await capture("resume")
+	await check_garden()
 	await check_busy_planner()
 	print("Desk tests passed")
 	quit()
@@ -1158,7 +1159,7 @@ func check_almanac():
 func check_busy_planner():
 	# Recreate a trip where both hotel bookings, a photo stop, a recipe,
 	# mail, an exchange and printing all compete for space on the sheet.
-	ui.cover.enter_station()
+	game.service.garden = preload("res://garden.gd").new()
 	var s = game.service
 	s.fair.recipes = 0
 	s.hotel.rooms = [s.hotel.VISITING,s.hotel.PACKED,s.hotel.READY]
@@ -1219,3 +1220,70 @@ func check_busy_planner():
 	assert(ui.logbook.preview.disabled)
 	press("Back to the train")
 	assert(s.district.pledge==0)
+
+func check_garden():
+	game.quality = 1
+	game.configure()
+	ui.cover.enter_station()
+	var s = game.service
+	var plot = s.garden
+	projects_key()
+	await capture("garden-project")
+	press("Platform garden")
+	await capture("seed-packets")
+	assert(s.funds>=plot.COST)
+	press("Buy three pots")
+	assert(plot.funded and game.scenery.pots.visible)
+	game.platform_view()
+	assert(not game.scenery.pots.visible)
+	game.reset_view()
+	assert(game.scenery.pots.visible)
+	for key in [1,3,6,2,5,7]:
+		var seed: int = key/3
+		var guest: int = key%3
+		var water: int = 3-seed-guest
+		for step in 3:
+			if key==1 and step==1:
+				await capture("gardeners")
+			press(["Sow "+plot.SEEDS[seed].to_lower(),plot.BLOOMS[key],"Water"][step])
+			var cell: int = ui.planner.selected
+			assert(["Sow","Tend","Water"][step] in ui.planner.cells[cell].text)
+			if step==2:
+				assert(cell%3==water and plot.BLOOMS[key] in ui.planner.notes.text)
+				if key==1: await capture("garden-plan")
+			var amount: int = s.pair_quote(cell/3,cell%3)
+			press("Book this trip")
+			assert(s.quote()==amount)
+			ui.choose(3)
+			assert(game.planting and game.moving)
+			game._process(14.1)
+			assert(not game.planting and not game.moving)
+			projects_key()
+			press("Platform garden")
+		assert(plot.pots()[seed]==key)
+		if key==6 or key==7:
+			if key==7:
+				await capture("garden-finale")
+				press("Garden letters")
+				for i in 6:
+					assert(ui.flower_page==(5+i)%6)
+					if i==0: await capture("garden-letter")
+					press("Next letter")
+				press("Back to the garden")
+			press("Visit the pots")
+			ui.controls.hide()
+			game.update_view()
+			assert(game.scenery.pots.visible and game.scenery.pots.mesh.get_surface_count()==1)
+			assert(game.scenery.pots.mesh.get_faces().size()/3<2400)
+			await capture("garden" if key==6 else "second-bloom")
+			ui.controls.show()
+			game.reset_view()
+			game.update_view()
+			projects_key()
+			press("Platform garden")
+	assert(plot.resting)
+	press("Plant again")
+	assert(not plot.resting)
+	press("Back to the almanac")
+	press("Back to the library")
+	press("Back to the train")

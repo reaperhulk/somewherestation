@@ -34,12 +34,12 @@ func valid(row: Variant, today: int) -> bool:
 	for i in 2:
 		if not row.pair[i] is int or row.pair[i] not in range(3) or not valid_text(row.loads[i],64):
 			return false
-	if not row.charges is Dictionary or row.charges.size()>10 or not row.charges.has_all(["Passengers","Freight"]):
+	if not row.charges is Dictionary or row.charges.size()>11 or not row.charges.has_all(["Passengers","Freight"]):
 		return false
 	for key in row.charges:
 		if not valid_text(key,40) or not row.charges[key] is int or row.charges[key] not in range(1000):
 			return false
-	if not row.notes is Array or row.notes.is_empty() or row.notes.size()>10:
+	if not row.notes is Array or row.notes.is_empty() or row.notes.size()>11:
 		return false
 	for note in row.notes:
 		if not valid_text(note,220):

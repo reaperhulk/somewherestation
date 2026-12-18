@@ -38,12 +38,23 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var garden := preload("res://garden.gd").new()
 var almanac := preload("res://almanac.gd").new()
 var library := preload("res://library.gd").new()
 var wire := preload("res://telegraph.gd").new()
 var show := preload("res://exhibition.gd").new()
 var album := preload("res://album.gd").new()
 var hotel := preload("res://hotel.gd").new()
+
+func fund_garden() -> bool:
+	if almanac.pages.size()!=9 or garden.funded or funds<garden.COST:
+		return false
+	funds -= garden.COST
+	garden.funded = true
+	return true
+
+func garden_pay(f: int) -> int:
+	return garden.bonus(f) if district.pledge<0 else 0
 
 func fund_almanac() -> bool:
 	if library.seen!=511 or almanac.funded or funds<almanac.COST:
@@ -205,11 +216,13 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tour := show_bonus(passenger,freight)
 	var wire_pay := wire_bonus(passenger,freight)
 	var ink := print_bonus(passenger,freight)
+	var flowers := garden_pay(freight)
 	if receipt!=null:
 		if tour: receipt["Traveling exhibition"] = tour
 		if wire_pay: receipt["Telegraph"] = wire_pay
 		if ink: receipt["Almanac reprint" if almanac.pages.size()==9 else "Children’s almanac"] = ink
-	return tickets+tour+wire_pay+ink
+		if flowers: receipt["Platform garden"] = flowers
+	return tickets+tour+wire_pay+ink+flowers
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -255,6 +268,7 @@ func dispatch() -> int:
 	var town: int = manifest[0]
 	var revenue := pair_quote(town,manifest[1],charges)
 	var notes := register.record(self,charges)
+	garden.changed = false
 	assert(register.total(0)==revenue)
 	if district.pledge>=0:
 		last_report = district.deliver(manifest[1],TOWNS)
@@ -297,6 +311,11 @@ func dispatch() -> int:
 			if printed!="":
 				last_report = printed
 				notes.append(printed)
+		if garden.funded:
+			var bloom := garden.deliver(town,manifest[1])
+			if bloom!="":
+				last_report = bloom
+				notes.append(bloom)
 		if last_report=="":
 			last_report = "Regular valley service."
 	elif town==manifest[1]:
@@ -352,6 +371,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","telegraph",[wire.stage,wire.typed])
 	if library.funded:
 		data.set_value("station","library",[library.held,library.packed,library.seen])
+	if garden.funded:
+		data.set_value("station","garden",garden.pack())
 	if almanac.funded:
 		data.set_value("station","almanac",almanac.pages)
 	var result := data.save(path+".tmp")
@@ -400,6 +421,7 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	show = preload("res://exhibition.gd").new()
+	garden = preload("res://garden.gd").new()
 	almanac = preload("res://almanac.gd").new()
 	library = preload("res://library.gd").new()
 	wire = preload("res://telegraph.gd").new()
@@ -430,4 +452,6 @@ func restore(path: String) -> int:
 		library.restore(data.get_value("station","library",[]))
 	if library.seen==511:
 		almanac.restore(data.get_value("station","almanac",false))
+	if almanac.pages.size()==9:
+		garden.restore(data.get_value("station","garden",false))
 	return state[4]

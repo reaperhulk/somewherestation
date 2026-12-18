@@ -49,6 +49,7 @@ if __name__ == "__main__":
         "insulators": (56, 105216),
         "copper-wire": (54, 104574),
         "book-cart": (58, 103228),
+        "garden": (32, 151914),
         "east-tunnel": (39, 100358),
         "trestle": (37, 99094),
         "newsstand": (23, 101934),

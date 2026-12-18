@@ -24,7 +24,10 @@ func build(ui):
 	add_theme_constant_override("v_separation",8)
 	var s = ui.s
 	var d = s.district
-	if s.wire.active()==3:
+	if s.almanac.pages.size()==9:
+		var detail := "%d of 6 letters"%s.garden.history.size() if s.garden.funded else "Three pots  ·  $%d"%s.garden.COST
+		card(ui,11 if s.garden.history.size()==6 else 10,"Platform garden",detail,"garden",s.garden.history.size()<6)
+	elif s.wire.active()==3:
 		var books = s.library
 		var detail := "Lending desk  ·  $%d"%books.COST
 		if books.funded:

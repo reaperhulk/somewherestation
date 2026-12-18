@@ -486,6 +486,7 @@ func check_almanac() -> bool:
 		assert(s.restore(SLOT)==2 and s.quote()==price)
 		assert(s.dispatch()==price and s.almanac.pages.back()==key)
 	assert(s.almanac.volumes()==3)
+	assert(check_garden(s))
 	for i in 9:
 		var key: int = s.almanac.pages[s.day%9]
 		assert(s.print_bonus(key/3,key%3)==18 and s.print_bonus(key/3,(key+1)%3)==0)
@@ -497,4 +498,44 @@ func check_almanac() -> bool:
 		data.set_value("station","almanac",bad)
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
 		assert(not s.almanac.funded and s.almanac.pages.is_empty() and s.library.seen==511)
+	return true
+
+func check_garden(s) -> bool:
+	var plot = s.garden
+	s.funds = plot.COST-1
+	assert(not s.fund_garden())
+	s.funds += 1
+	assert(s.fund_garden() and s.funds==0 and not s.fund_garden())
+	for key in [1,5,6,7,2,3]:
+		var seed: int = key/3
+		var guest: int = key%3
+		var water: int = 3-seed-guest
+		assert(plot.can_sow(seed))
+		assert(s.book_pair(guest,seed) and s.dispatch()>0 and plot.seed==seed and plot.helper<0)
+		assert(s.book_pair(seed,water) and s.dispatch()>0 and plot.helper<0)
+		assert(s.book_pair(guest,water) and s.dispatch()>0 and plot.helper==guest)
+		assert(s.donate(0,seed) and s.select(1,water) and s.garden_pay(water)==0)
+		assert(s.dispatch()>0 and plot.helper==guest and not plot.changed)
+		assert(s.garden_pay(guest)==0 and s.garden_pay(water)==36)
+		assert(s.book_pair(water,water))
+		var before: int = s.quote()
+		assert(s.save_game(SLOT,2)==OK)
+		var data: Array = plot.pack()
+		assert(s.restore(SLOT)==2 and s.garden.pack()==data and s.quote()==before)
+		plot = s.garden
+		assert(s.dispatch()==before and plot.history.back()==key)
+		assert(s.register.entries[0].charges["Platform garden"]==36)
+		assert(plot.pots()[seed]==key)
+	assert(plot.resting and plot.action(0,0)=="")
+	plot.resting = false
+	assert(plot.deliver(0,0)!="" and plot.deliver(2,0)!="" and plot.deliver(2,1)!="")
+	assert(plot.resting and plot.history.size()==6 and plot.history.back()==2)
+	assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2)
+	assert(s.garden.pack()==plot.pack())
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [false,[0],[[1,2],-1,-1,false],[[0],-1,-1,false],[[1,1],-1,-1,false],[[],0,0,false],[[],4,-1,false],[[],-1,0,false],[[],-1,-1,true]]:
+		data.set_value("station","garden",bad)
+		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(not s.garden.funded and s.almanac.volumes()==3)
 	return true

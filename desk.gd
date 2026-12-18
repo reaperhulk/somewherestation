@@ -300,6 +300,22 @@ func update():
 						hint = "Reprint    •    "+s.TOWNS[key/3]+" → "+s.TOWNS[key%3]+"    /    +$18"
 					else:
 						hint = "Books    •    Read the almanac or choose Print or Bind in the planner."
+	if s.almanac.pages.size()==9 and not game.moving and s.district.pledge<0:
+		var plot = s.garden
+		if plot.funded:
+			left.text = "Garden    •    %d / 6 letters"%plot.history.size()
+			var action: String = plot.action(s.manifest[0],s.manifest[1])
+			if action!="":
+				hint = action+("    •    +$36" if plot.helper>=0 else "")+"    /    Garden"
+			elif not (s.done&3):
+				if plot.resting:
+					hint = "Six letters    •    Press J to visit the garden or plant again."
+				elif plot.helper>=0:
+					hint = "Fetch water    •    Freight to "+s.TOWNS[3-plot.seed-plot.helper]+"    /    +$36"
+				else:
+					hint = "Garden    •    Press J to "+("choose seeds." if plot.seed<0 else "invite a gardener.")
+		elif not (s.done&3) and "Almanac complete" not in s.last_report:
+			hint = "Seeds in the school copy    •    Press J for the platform garden."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -391,6 +407,10 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"garden":
+			garden_board()
+		"flower":
+			garden_letter()
 		"almanac":
 			almanac_board()
 		"leaf":
@@ -597,6 +617,10 @@ func booking(kind: int):
 				var print_pay: int = s.print_bonus(i,other) if kind==0 else s.print_bonus(other,i)
 				if print_pay:
 					note = "Almanac    /    "+(s.almanac.AUTHORS[i] if kind==0 else s.almanac.CUTS[i])+"    •    Trip +$%d"%print_pay
+			if s.garden.funded and s.district.pledge<0:
+				var plant: String = s.garden.action(i,-1) if kind==0 else s.garden.action(-1,i)
+				if plant!="":
+					note = "Garden    /    "+plant+("    •    Trip +$36" if s.garden.helper>=0 else "")
 			label(sheet,"    "+note,14,INK)
 			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
@@ -1195,6 +1219,7 @@ func almanac_board():
 		copy("Station funds    /    $%d"%s.funds)
 		button(sheet,"Buy paper and ink    /    $%d"%book.COST,buy_ink,RED).disabled = s.funds<book.COST
 	elif n==9:
+		button(sheet,"Platform garden    /    "+("%d of 6 letters"%s.garden.history.size() if s.garden.funded else "Seeds from Ada"),open.bind("garden"),RED)
 		copy("The school copy is already dog-eared. The clinic copy has a little flour on it. In the coach, someone has underlined a line on every page.")
 		copy("“For the stationmaster, who gave us all a way to meet.”   — Luz, Ada and Ben")
 		var key: int = book.pages[s.day%9]
@@ -1255,3 +1280,83 @@ func read_leaf():
 	if book.pages.size()>1:
 		button(sheet,"Next page" if leaf+1<book.pages.size() else "First page",show_leaf.bind((leaf+1)%book.pages.size()))
 	button(sheet,"Back to the almanac",open.bind("almanac"),INK)
+
+var flower_page := 0
+
+func garden_board():
+	var plot = s.garden
+	sheet.add_theme_constant_override("separation",7)
+	heading("Platform garden")
+	if not plot.funded:
+		copy("“We found seeds pressed between the pages of the school copy. Could we put three clay pots beside the water tower?”   — Ada")
+		copy("Send freight for seeds, take a young gardener from another town and fetch water from the third. Each step takes one train.")
+		copy("Station funds    /    $%d"%s.funds)
+		button(sheet,"Buy three pots    /    $%d"%plot.COST,buy_pots,RED).disabled = s.funds<plot.COST
+	else:
+		copy("%d of 6 letters    •    Water a pot to earn $%d"%[plot.history.size(),plot.BONUS])
+		if plot.resting:
+			copy("The children have tucked six letters into the school copy. The last envelope has a seed in it for the next station down the line.")
+			copy("Keep these flowers or start another planting. Each pot stays in bloom until its replacement flowers.")
+			button(sheet,"Plant again",replant,RED)
+		else:
+			var tending: bool = plot.seed>=0 and plot.helper<0
+			if plot.helper>=0:
+				copy("The last town sends water. Visit by freight to see the first petals of the "+plot.BLOOMS[plot.seed*3+plot.helper].to_lower()+".")
+			elif tending:
+				copy("Bring a gardener by passenger train. Each child grows a different color of "+plot.SEEDS[plot.seed].to_lower()+".")
+			else:
+				copy("Bring seeds by freight. Fill all three pots, then try the other gardener for each flower. Your old blooms stay until the new ones open.")
+			if s.district.pledge>=0:
+				copy("The garden waits during donated trips.")
+			else:
+				for i in 3:
+					var action: String = plot.action(i,i)
+					if action=="":
+						continue
+					var job: String = plot.BLOOMS[plot.seed*3+i]+" with "+plot.HELPERS[i] if tending else ("Water" if plot.helper>=0 else action)
+					button(sheet,job+"    /    "+s.TASKS[int(not tending)]+" to "+s.TOWNS[i],plan_garden.bind(i,tending),RED)
+		if plot.history.size():
+			button(sheet,"Garden letters",show_flower.bind(plot.history.size()-1))
+		button(sheet,"Visit the pots",view.bind(game.garden_view))
+	button(sheet,"Back to the almanac",open.bind("almanac"),INK)
+
+func buy_pots():
+	if s.fund_garden():
+		game.grow_garden()
+		game.play_effect(preload("res://audio/bell.wav"))
+		open("garden")
+		game.store_progress()
+
+func replant():
+	if s.garden.resting:
+		s.garden.resting = false
+		open("garden")
+		game.store_progress()
+
+func plan_garden(town: int, tending: bool):
+	var best := -1
+	for i in 3:
+		var other: int = s.manifest[int(tending)]
+		if other>=0 and i!=other:
+			continue
+		var p := town if tending else i
+		var f := i if tending else town
+		var pay: int = s.pair_quote(p,f)
+		if pay>best:
+			preview_cell = p*3+f
+			best = pay
+	open("planner")
+
+func show_flower(index: int):
+	flower_page = index
+	open("flower")
+
+func garden_letter():
+	var plot = s.garden
+	var key: int = plot.history[flower_page]
+	heading(plot.BLOOMS[key])
+	copy("Letter %d of %d    •    %s seeds, %s water"%[flower_page+1,plot.history.size(),s.TOWNS[key/3],s.TOWNS[3-key/3-key%3]])
+	copy(plot.LETTERS[key])
+	if plot.history.size()>1:
+		button(sheet,"Next letter",show_flower.bind((flower_page+1)%plot.history.size()),RED)
+	button(sheet,"Back to the garden",open.bind("garden"),INK)

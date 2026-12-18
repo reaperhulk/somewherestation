@@ -22,6 +22,8 @@ var flora
 var mesas: MeshInstance3D
 var depot_offsets := []
 var platform
+var pots: MeshInstance3D
+var cut_open := false
 var depot_batches := {}
 var mail_batch: MultiMesh
 var mail_sizes := []
@@ -276,6 +278,9 @@ func ride(enabled: bool):
 	mesas.visible = not enabled
 
 func cutaway(enabled: bool):
+	cut_open = enabled
+	if pots:
+		pots.visible = not enabled
 	for batch in depot_batches:
 		var full: int = mail_sizes[mail_level] if batch==mail_batch else -1
 		batch.visible_instance_count = depot_batches[batch] if enabled else full
