@@ -21,3 +21,8 @@ film_train() {
 }
 film_train passage
 film_train departure --departure
+# Movie Maker requires a render target even for this audio measurement.
+godot --write-movie build/listen.avi --fixed-fps 24 -s tests/listen.gd 2>&1 | tee build/listen.log
+grep -q "Valley recording finished" build/listen.log
+if grep -q "ERROR:" build/listen.log; then exit 1; fi
+python3 tests/listen.py | tee -a build/listen.log

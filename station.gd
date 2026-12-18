@@ -19,6 +19,7 @@ var sounds := AudioStreamPlayer.new()
 var band := AudioStreamPlayer.new()
 var band_latency := 0.0
 var muted := false
+var ambience := preload("res://ambience.gd").new()
 var travelled := 0.0
 var street_mode := false:
 	set(value):
@@ -82,6 +83,7 @@ func _ready():
 	band.volume_db = -14
 	band.stream = preload("res://audio/fair.wav")
 	add_child(band)
+	add_child(ambience)
 	add_child(camera)
 	camera.fov = 37
 	camera.attributes = CameraAttributesPractical.new()
@@ -134,6 +136,9 @@ func _ready():
 		var prefs := ConfigFile.new()
 		if prefs.load("user://options.cfg")==OK:
 			muted = prefs.get_value("audio","muted",false)==true
+			var level = prefs.get_value("audio","ambience",1)
+			if level is int and level in range(3):
+				ambience.level = level
 			var tier = prefs.get_value("video","tier",quality)
 			if tier is int and tier in range(3):
 				quality = tier
@@ -145,6 +150,7 @@ func _ready():
 	refresh()
 	update_view()
 	if persist:
+		ambience.mix_at(evening,not muted)
 		desk.cover.show_cover()
 	if "--portrait" in args:
 		desk.controls.hide()
@@ -183,6 +189,7 @@ func _ready():
 
 func toggle_sound():
 	muted = not muted
+	ambience.mix_at(evening,persist and not muted)
 	if muted:
 		sounds.stop()
 		band.stop()
@@ -191,11 +198,17 @@ func toggle_sound():
 		play_effect(preload("res://audio/clack.wav"))
 	save_options()
 
+func cycle_ambience():
+	ambience.level = (ambience.level+1)%3
+	ambience.mix_at(evening,persist and not muted)
+	save_options()
+
 func save_options():
 	if not persist:
 		return
 	var prefs := ConfigFile.new()
 	prefs.set_value("audio","muted",muted)
+	prefs.set_value("audio","ambience",ambience.level)
 	prefs.set_value("video","tier",quality)
 	if prefs.save("user://options.cfg")!=OK:
 		desk.instruction.text = "Could not save preferences. Check free disk space."
@@ -318,6 +331,8 @@ func refresh():
 	desk.update()
 
 func lighting():
+	if ambience.enabled:
+		ambience.mix_at(evening,true)
 	scenery.glass.set_shader_parameter("dusk",evening)
 	if street and street.glass:
 		street.glass.set_shader_parameter("dusk",evening)

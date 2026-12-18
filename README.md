@@ -105,12 +105,14 @@ The Depart total includes the bonus. Hotel stays and postage can advance on the 
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home | Follow the locomotive / reset the view |
-| L / M | Toggle dusk / mute |
+| L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
 
 Choose **Watch loading** in Passengers or Freight, or press **P** before you choose a destination. The booking screen stays open until you pick a fare. Changing your mind partway through loading updates the shipment without restarting the animation. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
 
 Watch for the band in red coats, the survey crew’s painted stakes and the nurses’ medical cases. The nine charter shipments have different models. Later jobs reuse these and add barrels and produce crates. Some shipments still travel in ordinary wooden boxes.
+
+Choose **Ambience** in Settings or the station ledger to cycle through Quiet (default), Full and Off. Press B to hear running water by the trestle. Press L to hear the birds give way to crickets. Turning ambience off leaves the engine, station effects and music on. M mutes everything and remembers the ambience level.
 
 The menu includes instructions, graphics, sound, restart and quit. The game autosaves after each booking, dispatch or upgrade. Loading after dispatch resumes at the platform. Original prototype saves keep their cash and buildings and receive credit for completed project requirements. Starting over stores a copy in `user://station.previous.cfg`. On Mac, saves live in `~/Library/Application Support/Godot/app_userdata/Somewhere Station/`.
 
@@ -136,6 +138,8 @@ Use Run workflow with the Metal option only for occasional relative checks on a 
 The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
 The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate all six sounds. No sample packs are needed.
+
+The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of the mix through Godot with a moving listener, checks that the trestle is louder than the far bank and verifies that the final mute reaches silence.
 
 ### Measured scene cost
 

@@ -510,6 +510,8 @@ func run():
 	press("New railway")
 	assert(root.gui_get_focus_owner().text=="Back")
 	press("Back")
+	press("Ambience")
+	assert(game.ambience.level==2 and not game.ambience.enabled)
 	press("Sound")
 	assert(game.muted and not game.band.playing)
 	# The album starts a new WAV late in the run. Allow the dummy mixer to drain

@@ -365,6 +365,7 @@ func open(which: String):
 			copy("Eco reduces shadows and turns off depth blur. Balanced keeps the tilt-shift effect. Ultra draws at full resolution with smoother edges.")
 			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
 			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
+			button(sheet,"Ambience    /    "+game.ambience.LEVELS[game.ambience.level],settings.bind(7))
 			button(sheet,"Back",cover.return_to_cover,INK)
 		"welcome":
 			heading("Your first departure")
@@ -393,6 +394,7 @@ func open(which: String):
 			button(sheet,"How to play",open.bind("welcome"))
 			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
 			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
+			button(sheet,"Ambience    /    "+game.ambience.LEVELS[game.ambience.level],settings.bind(7))
 			button(sheet,"New railway",open.bind("restart"))
 			button(sheet,"Save and quit",game.exit_game)
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
@@ -554,15 +556,15 @@ func acknowledge():
 	game.store_progress()
 
 func settings(index: int):
-	if index==5:
-		game.act(5)
-	else:
-		game.toggle_sound()
-	var prefix := "Graphics" if index==5 else "Sound"
+	match index:
+		5: game.act(5)
+		6: game.toggle_sound()
+		7: game.cycle_ambience()
+	var prefix: String = ["Graphics","Sound","Ambience"][index-5]
+	var values := [["Eco","Balanced","Ultra"][game.quality],"Off" if game.muted else "On",game.ambience.LEVELS[game.ambience.level]]
 	for node in sheet.get_children():
 		if node is Button and node.text.begins_with(prefix):
-			var value: String = ["Eco","Balanced","Ultra"][game.quality] if index==5 else ("Off" if game.muted else "On")
-			node.text = prefix+"    /    "+value
+			node.text = prefix+"    /    "+values[index-5]
 			node.grab_focus()
 			break
 

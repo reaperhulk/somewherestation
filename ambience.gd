@@ -1,0 +1,42 @@
+extends Node3D
+
+const LEVELS := ["Off","Quiet","Full"]
+var level := 1
+var wind := AudioStreamPlayer.new()
+var creek := AudioStreamPlayer3D.new()
+var birds := AudioStreamPlayer3D.new()
+var crickets := AudioStreamPlayer3D.new()
+var enabled := false
+
+func _init():
+	wind.stream = preload("res://audio/breeze.ogg")
+	creek.stream = preload("res://audio/creek.ogg")
+	birds.stream = preload("res://audio/birdsong.ogg")
+	crickets.stream = preload("res://audio/crickets.ogg")
+	add_child(wind)
+	for source in [creek,birds,crickets]:
+		add_child(source)
+		# Keep headroom when the listener comes right up to the bank.
+		source.max_db = -15
+		source.panning_strength = 0.74
+	creek.position = Vector3(-11.36,0.27,2.37)
+	creek.unit_size = 8
+	birds.position = Vector3(4.5,3.7,4.5)
+	crickets.position = Vector3(-6.8,0.3,5.9)
+
+func mix_at(evening: float, audible: bool):
+	enabled = audible and level!=0
+	var trim := -7.0 if level==1 else 0.0
+	layer(wind,-21+trim,1)
+	layer(creek,-16+trim,1)
+	layer(birds,-17+trim,1-evening)
+	layer(crickets,-22+trim,evening)
+
+func layer(source, gain: float, weight: float):
+	if not enabled or weight<=0:
+		if source.playing:
+			source.stop()
+		return
+	source.volume_db = gain+linear_to_db(weight)
+	if not source.playing:
+		source.play()
