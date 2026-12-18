@@ -7,6 +7,9 @@ var fan: MultiMeshInstance3D
 var moving_stock := false
 var scatter: MultiMeshInstance3D
 var flora
+var depot_offsets := []
+var depot_batches := {}
+var signboard_depot: Label3D
 static var grain: ImageTexture
 
 static func noise_texture() -> Texture2D:
@@ -85,6 +88,8 @@ func finish():
 			batch.set_instance_custom_data(i,items[i][2])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
+		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
+			depot_batches[batch] = depot_offsets[shape]
 		if shape in [3,4,5]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if shape==3:
@@ -151,11 +156,25 @@ func landscape(path: Curve3D):
 			r *= 2.55
 		var paint = ["80604e","805c47","ba7651","946952","ceb28d"][i%5]
 		part(Vector3(x,y-0.01,z),Vector3(r*1.4,r*0.89,r),paint,Vector3(0,i,0.2),3)
-	depot()
 	ranch()
+	# Keep the removable depot at the end of each batch, with no extra draws.
+	for group in groups:
+		depot_offsets.append(group.size())
+	depot()
 	finish()
 
+func cutaway(enabled: bool):
+	for batch in depot_batches:
+		batch.visible_instance_count = depot_batches[batch] if enabled else -1
+	signboard_depot.visible = not enabled
+	flora.multimesh.mesh.surface_get_material(0).set_shader_parameter("cutaway",enabled)
+
 func depot():
+	for x in [-4.3,4.4]:
+		for z in [5.68,5.12]:
+			part(Vector3(x,0.57,z),Vector3(0.46,0.49,0.46),"a46334",Vector3.ZERO,1)
+			for y in [0.43,0.7]:
+				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)
 	figure(Vector3(-1.55,0.34,6.06),"284051","23363c","de975e",1.08)
 	for i in 80:
 		part(Vector3(-4.94+i*0.125,0.17,4.65),Vector3(0.121,0.34,3.4),["b37747","a8683c","b87c51"][i%3])
@@ -266,11 +285,6 @@ func ranch():
 		if i<7:
 			for y in [0.32,0.68]:
 				part(Vector3(x+0.36,y,2.08),Vector3(0.73,0.1,0.06),"b67842")
-	for x in [-4.3,4.4]:
-		for z in [5.68,5.12]:
-			part(Vector3(x,0.57,z),Vector3(0.46,0.49,0.46),"a46334",Vector3.ZERO,1)
-			for y in [0.43,0.7]:
-				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)
 
 func tender():
 	part(Vector3(0,0.64,0),Vector3(2.12,0.21,1.04),WOOD)
@@ -446,6 +460,7 @@ func ticket_window():
 	plaque.modulate = Color("ffe1a1")
 	plaque.position = Vector3(-1,1.64,6.029)
 	plaque.outline_size = 0
+	signboard_depot = plaque
 	add_child(plaque)
 
 func tunnel():
@@ -498,3 +513,37 @@ func tunnel():
 			var rotation := turn*Basis(Vector3.BACK,phi)
 			part(origin+turn*pos,Vector3(0.59 if j==9 else 0.49,0.25,0.39),["c9946c","b8805a","cf996c"][j%3],rotation.get_euler(),0,3)
 	finish()
+
+func venue(i: int):
+	# Fit within the lane between the storefronts and the depot.
+	var x := -5.15+4.08*i
+	var tint := ["345e73","538145","a23e30"][i] as String
+	for j in 16:
+		part(Vector3(x-1.05+0.14*j,0.09,1.49),Vector3(0.136,0.18,1.25),WOOD)
+	for side in [-1,1]:
+		post(x+side*1.03,1.12,1.8,tint,0.095)
+		post(x+side*1.03,1.97,1.62,tint,0.095)
+	for j in 13:
+		var stripe := tint if j%2==0 else "ffdfab"
+		var at := x-1.08+j*0.18
+		part(Vector3(at,1.77,1.51),Vector3(0.18,0.056,1.45),stripe,Vector3(0.2,0,0))
+		part(Vector3(at,1.55,2.21),Vector3(0.18,0.18,0.05),stripe)
+	if i==2:
+		for j in 3:
+			var at := x+(j-1)*0.59
+			figure(Vector3(at,0.19,1.49),tint,IRON,"ae7046",0.95)
+			part(Vector3(at,0.9,1.82),Vector3(0.083,0.38,0.083),BRASS,Vector3(PI/2,0,0),1)
+			part(Vector3(at,0.9,2.01),Vector3(0.19,0.04,0.19),BRASS,Vector3(PI/2,0,0),1)
+		return
+	figure(Vector3(x,0.18,1.32),tint,"e1a767","b87243",1.04,true)
+	part(Vector3(x,0.42,1.89),Vector3(1.99,0.51,0.38),tint)
+	part(Vector3(x,0.69,1.89),Vector3(2.12,0.062,0.48),"b97b4a")
+	for j in 4:
+		var at := x-0.72+j*0.48
+		if i==0:
+			part(Vector3(at,0.79,1.88),Vector3(0.39,0.14,0.34),"e9d8ae")
+			part(Vector3(at,0.79,1.88),Vector3(0.03,0.15,0.35),WOOD)
+		else:
+			part(Vector3(at,0.84,1.89),Vector3(0.35,0.25,0.35),"b0703c",Vector3.ZERO,1)
+			for k in 5:
+				part(Vector3(at+cos(k*2.4)*0.1,0.99,1.89+sin(k*2.4)*0.1),Vector3.ONE*0.13,"b73520",Vector3.ZERO,3,0)

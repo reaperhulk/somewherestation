@@ -13,7 +13,9 @@ for preset in eco balanced ultra; do
 done
 godot --audio-driver Dummy --resolution 1280x720 -- --portrait
 test -s build/engine.png
-godot --audio-driver Dummy --resolution 1280x720 -s tests/desk.gd -- --integration --pictures | tee build/town.log
-for image in guide station diorama freight town letters dedication night main-street menu; do
+godot --audio-driver Dummy --resolution 1280x720 -s tests/desk.gd -- --integration --pictures 2>&1 | tee build/town.log
+grep -q "Desk tests passed" build/town.log
+if grep -q "ERROR:" build/town.log; then exit 1; fi
+for image in guide station diorama freight town letters dedication night main-street guests fair-board festival fair menu; do
   test -s "build/$image.png"
 done

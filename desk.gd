@@ -139,6 +139,21 @@ func update():
 		hint = "Match the other booking for a stamp, or mix destinations for cash."
 	elif s.ready_to_build():
 		hint = "Ready to build    •    Open Town to add the "+s.PROJECTS[s.level]+"."
+	if s.celebrated:
+		var fair = s.fair
+		left.text = "Valley Fair    %d / 6 guests"%fair.guests.reduce(func(a,b): return a+b)
+		if game.moving:
+			hint = "On the line    •    F to ride along"
+		elif s.done==7:
+			hint = "Ready    •    %s    /    %s"%[s.request(0,s.manifest[0]),s.request(1,s.manifest[1])]
+		elif (s.done&3)==3:
+			hint = "Fill the tender with water before leaving."
+		elif s.done&3:
+			hint = "Book any destination. Fair guests and shipments travel independently."
+		elif fair.ready() and not fair.opened:
+			hint = "Everyone is here! Open Town to start the fair."
+		elif s.last_report=="" or s.last_report.begins_with("Main Street lamps"):
+			hint = "Open Town to plan the valley fair. Start by sending two shipments to one town."
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -153,6 +168,12 @@ func update():
 	actions[3].disabled = game.moving or s.done!=7
 	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
 	actions[4].text = "5   Town"+("   •   Build" if s.ready_to_build() else "")
+	if s.celebrated:
+		for i in 3:
+			if s.fair.can_build(i,s.funds):
+				actions[4].text = "5   Town   •   Build"
+		if s.fair.ready() and not s.fair.opened:
+			actions[4].text = "5   Town   •   Fair"
 	actions[4].disabled = game.moving
 
 func choose(index: int):
@@ -190,7 +211,16 @@ func open(which: String):
 		"passengers","freight":
 			booking(int(page=="freight"))
 		"town":
-			town()
+			if s.celebrated:
+				fair_board()
+			else:
+				town()
+		"festival":
+			heading("The valley fair")
+			copy("The choir starts up just as the evening train pulls in. Mr. Bell misses his cue. He’s reading the Gazette’s account of his own concert.")
+			copy("Inés hands you a mug of cider. Around the square, the people whose names filled your ledger are finally here together.")
+			copy("Day %d    •    Three towns    •    Six visiting groups"%s.day)
+			button(sheet,"Back to the railway",close,RED)
 		"letters":
 			letters()
 		"welcome":
@@ -198,13 +228,13 @@ func open(which: String):
 			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
 			copy("1    Book passengers and freight. Match towns to earn a stamp, or mix bookings for higher fares.")
 			copy("2    Fill the tender and dispatch the train. Each trip pays for a piece of Main Street.")
-			copy("3    Open Town to spend your earnings. Collect three stamps from each town to finish the railway.")
+			copy("3    Open Town to spend your earnings. Collect three stamps from each town to light Main Street.")
 			button(sheet,"Open the station",close,RED)
 		"finale":
 			heading("The first night train")
 			copy("The band from Silver Bend strikes up as the lamps flicker on. The schoolchildren hand out copies of the Gazette. For the first time, every family can catch the evening train home.")
 			copy("Day %d    •    9 requests filled    •    4 projects built"%s.day)
-			button(sheet,"Keep running the railway",acknowledge,RED)
+			button(sheet,"Keep running    /    Plan the valley fair",acknowledge,RED)
 		"restart":
 			heading("Start a new railway?")
 			copy("This replaces your active station. A copy of your current save will be kept in station.previous.cfg.")
@@ -245,10 +275,23 @@ func copy(value: String):
 func booking(kind: int):
 	heading("Ticket office" if kind==0 else "Freight manifest")
 	var other: int = s.manifest[1-kind]
-	copy("Choose one booking. You can change it before departure." if other<0 else "Choose %s for a stamp or take a different fare for cash."%s.TOWNS[other])
+	if s.celebrated:
+		copy("Bring guests once their venue is built. Any freight can ride along." if kind==0 else "Send two loads per town, then build in Town. Any passengers can ride along.")
+	else:
+		copy("Choose one booking. You can change it before departure." if other<0 else "Choose %s for a stamp or take a different fare for cash."%s.TOWNS[other])
 	for i in 3:
 		var name_text: String = s.TOWNS[i]
 		var line := "%s     •     %s     +$%d"%[name_text,s.request(kind,i),s.fare(kind,i)]
+		if s.celebrated:
+			var special: bool = s.fair.booking(kind,i)!=""
+			button(sheet,line,reserve.bind(kind,i),RED if special else GREEN)
+			var note := "Regular fare"
+			if special:
+				note = "%s    /    %s %d of 2"%[s.fair.VENUES[i],"Guests" if kind==0 else "Supplies",1+(s.fair.guests[i] if kind==0 else s.fair.loads[i])]
+			elif kind==0 and not s.fair.built[i]:
+				note = "Regular fare    /    Build the %s to invite guests"%s.fair.VENUES[i]
+			label(sheet,"    "+note,14,INK)
+			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
 		label(sheet,"    %s     /     %d of 3 stamps"%[name_text,mini(s.stamps[i],3)],14,INK)
 	button(sheet,"Back",close,INK)
@@ -313,3 +356,42 @@ func settings(index: int):
 	else:
 		game.toggle_sound()
 	open("menu")
+
+func fair_board():
+	var fair = s.fair
+	heading("Valley fair    /    $%d"%s.funds)
+	if not fair.ready():
+		copy("Send two shipments to a town, build its venue, then bring two groups by passenger train. Mix destinations to do both on one trip.")
+	for i in 3:
+		var title: String = s.TOWNS[i]+"    /    "+fair.VENUES[i]
+		if fair.built[i]:
+			label(sheet,title+"    •    Guests %d/2"%fair.guests[i],17,GREEN,true)
+			copy(fair.NEWS[i][fair.guests[i]-1] if fair.guests[i] else fair.PERKS[i])
+		else:
+			var line := "%s    •    Freight %d/2    •    $%d"%[title,fair.loads[i],fair.PRICE]
+			button(sheet,line,build_venue.bind(i),RED).disabled = not fair.can_build(i,s.funds)
+			if s.manifest[0]==i and fair.can_build(i,s.funds):
+				copy("Building now switches this ticket to "+fair.GUESTS[i][0]+".")
+			else:
+				copy(fair.PERKS[i])
+	if fair.ready():
+		button(sheet,"Revisit the fair" if fair.opened else "Open the fair",festival,RED)
+	button(sheet,"Letters from the valley",open.bind("letters"))
+	button(sheet,"Back",close,INK)
+
+func build_venue(i: int):
+	if s.build_venue(i):
+		game.build_shop(4)
+		game.play_effect(preload("res://audio/bell.wav"))
+		close()
+		game.store_progress()
+
+func festival():
+	s.fair.opened = true
+	game.sunset = true
+	game.evening = 1
+	game.lighting()
+	game.street_view()
+	game.play_effect(preload("res://audio/whistle.wav"))
+	open("festival")
+	game.store_progress()

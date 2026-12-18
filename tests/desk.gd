@@ -14,7 +14,7 @@ func capture(title: String):
 		await RenderingServer.frame_post_draw
 	if ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night"]:
+	if title in ["station","night","fair"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -95,6 +95,38 @@ func run():
 	ui.controls.hide()
 	game.street_view()
 	await capture("main-street")
+	assert(game.street_mode and not game.cars[0].visible)
+	game.reset_view()
+	game.update_view()
+	assert(not game.street_mode and game.cars[0].visible)
+	ui.controls.show()
+	for trip in 8:
+		var freight := int(trip/2)%3
+		var people := (freight+2)%3
+		for kind in 2:
+			ui.choose(kind)
+			if trip==2 and kind==0:
+				await capture("guests")
+			press(game.service.TOWNS[people if kind==0 else freight])
+		ui.choose(2)
+		ui.choose(3)
+		assert(game.moving)
+		game._process(14.1)
+		if trip%2==1 and trip<6:
+			ui.choose(4)
+			if trip==3:
+				await capture("fair-board")
+			press(game.service.TOWNS[freight])
+			assert(game.service.fair.built[freight] and game.lamps.size()==6)
+	assert(game.service.fair.ready() and game.service.done==4)
+	ui.choose(4)
+	press("Open the fair")
+	assert(game.service.fair.opened)
+	await capture("festival")
+	press("Back to the railway")
+	ui.controls.hide()
+	game.update_view()
+	await capture("fair")
 	ui.controls.show()
 	ui.open("menu")
 	press("New railway")

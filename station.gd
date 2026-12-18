@@ -15,6 +15,15 @@ var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
 var muted := false
 var travelled := 0.0
+var street_mode := false:
+	set(value):
+		if value!=street_mode:
+			street_mode = value
+			scenery.cutaway(value)
+			for car in cars:
+				car.visible = not value
+			party.visible = not value and not moving and not (service.done&1)
+			cargo.visible = not value and not moving and not (service.done&2)
 var follow := false
 const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
 var camera := Camera3D.new()
@@ -192,6 +201,8 @@ func act(i):
 		if service.serve(i):
 			play_effect(preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
+		if street_mode:
+			reset_view()
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -216,8 +227,11 @@ func build_shop(level: int):
 	for i in range(1,mini(level,3)+1):
 		shop.storefront(i)
 	if level==4:
+		for i in 3:
+			if service.fair.built[i]:
+				shop.venue(i)
 		shop.street_lamps()
-		for x in [-6.8,-3.1,1.03,4.9]:
+		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
 			var lamp := OmniLight3D.new()
 			lamp.light_color = Color("ffba67")
 			lamp.omni_range = 3.25
@@ -241,8 +255,8 @@ func configure():
 	sun.directional_shadow_mode = [0,1,2][quality]
 
 func refresh():
-	party.visible = not moving and not (service.done&1)
-	cargo.visible = not moving and not (service.done&2)
+	party.visible = not street_mode and not moving and not (service.done&1)
+	cargo.visible = not street_mode and not moving and not (service.done&2)
 	desk.update()
 
 func lighting():
@@ -285,6 +299,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
 		street_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
+		street_mode = false
 		follow = not follow
 		if follow:
 			distance = 10
@@ -303,6 +318,7 @@ func _unhandled_input(event):
 		pan(event.delta*7)
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			street_mode = false
 			yaw -= event.relative.x*0.006
 			pitch = clampf(pitch+event.relative.y*0.005,0.16,1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
@@ -321,14 +337,16 @@ func pan(amount: Vector2):
 	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
 
 func street_view():
+	street_mode = true
 	follow = false
-	focus = Vector3(-1.1,1.39,-1.1)
+	focus = Vector3(-1.07,1.56,0)
 	distance = 15.4
-	pitch = 0.56
-	yaw = -0.14
+	pitch = 0.32
+	yaw = 0.0
 	update_view()
 
 func reset_view():
+	street_mode = false
 	follow = false
 	focus = Vector3(0,1,1)
 	distance = 48.5

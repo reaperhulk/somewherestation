@@ -33,8 +33,21 @@ var manifest := [-1,-1]
 var stamps := [0,0,0]
 var last_report := ""
 var celebrated := false
+var fair := preload("res://fair.gd").new()
+
+func build_venue(i: int) -> bool:
+	if not celebrated or not fair.can_build(i,funds):
+		return false
+	funds -= fair.PRICE
+	fair.built[i] = true
+	if i==2:
+		done |= 4
+	last_report = fair.PERKS[i]
+	return true
 
 func request(kind: int, town: int) -> String:
+	if celebrated and fair.booking(kind,town)!="":
+		return fair.booking(kind,town)
 	var index: int = stamps[town] % 3
 	if stamps[town]>=3:
 		index = (day+town)%3
@@ -44,7 +57,7 @@ func fare(kind: int, town: int) -> int:
 	if town<0:
 		return 0
 	# On market days the highest passenger and freight bids are in different towns.
-	return 8+2*level + ((5+kind) if town==(day+kind)%3 else 0)
+	return 8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
 func quote() -> int:
 	return fare(0,manifest[0])+fare(1,manifest[1])
@@ -69,7 +82,11 @@ func dispatch() -> int:
 		return 0
 	var revenue := quote()
 	var town: int = manifest[0]
-	if town==manifest[1]:
+	if celebrated:
+		last_report = fair.deliver(town,manifest[1])
+		if last_report=="":
+			last_report = "Regular valley service."
+	elif town==manifest[1]:
 		var progress: int = stamps[town]
 		stamps[town] += 1
 		last_report = LETTERS[town][progress] if progress<3 else "Another through train for %s."%TOWNS[town]
@@ -78,7 +95,7 @@ func dispatch() -> int:
 	last_report += "    +$%d"%revenue
 	funds += revenue
 	day += 1
-	done = 0
+	done = 4 if fair.built[2] else 0
 	manifest = [-1,-1]
 	return revenue
 
@@ -100,6 +117,7 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","stamps",stamps)
 	data.set_value("station","letter",last_report)
 	data.set_value("station","celebrated",celebrated)
+	data.set_value("station","fair",fair.pack())
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -138,4 +156,9 @@ func restore(path: String) -> int:
 	manifest = chosen
 	last_report = str(data.get_value("station","letter",""))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	fair = preload("res://fair.gd").new()
+	if celebrated:
+		fair.unpack(data.get_value("station","fair",[]))
+		if fair.built[2]:
+			done |= 4
 	return state[4]
