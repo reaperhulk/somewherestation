@@ -4,8 +4,8 @@ const Model = preload("res://model.gd")
 var scenery := Model.new()
 var tunnel := preload("res://tunnel.gd").new()
 var street: Model
-var party := Model.new()
-var cargo := Model.new()
+var party := preload("res://travelers.gd").new()
+var cargo := preload("res://freight.gd").new()
 var loading := []
 var platform_mode := false
 const SAVE := "user://station.cfg"
@@ -290,6 +290,9 @@ func configure():
 func sync_platform():
 	for i in loading.size():
 		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
+		if not moving:
+			var town: int = service.manifest[i]
+			loading[i].show_booking(service.request(i,town) if town>=0 else "")
 
 func refresh():
 	sync_platform()
@@ -314,6 +317,9 @@ func lighting():
 
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page in ["passengers","freight"] and event.keycode==KEY_P:
+			desk.toggle_loading()
+			return
 		if desk.page=="" and event.keycode==KEY_H:
 			desk.controls.visible = not desk.controls.visible
 			return

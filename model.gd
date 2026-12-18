@@ -564,48 +564,6 @@ func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: 
 	part(feet+Vector3.UP*0.874*size,Vector3(0.385,0.033,0.385)*size,hat,Vector3.ZERO,1)
 	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1)
 
-func travelers():
-	for i in 3:
-		var start := Vector3(1.04-i*0.7,0.34,5.97)
-		var size := [1.02,0.95,0.81][i] as float
-		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
-		figure(start,["415464","913e36","397369"][i],["b88d5b","f0c673","724327"][i],["905331","ce8a5f","b5794b"][i],size,i==1)
-		if i!=1:
-			part(start+Vector3(0.24,0.217,0.075)*size,Vector3(0.126,0.215,0.29)*size,"884428")
-			part(start+Vector3(0.24,0.328,0.075)*size,Vector3(0.035,0.078,0.095)*size,IRON)
-		var pieces := []
-		for shape in 3:
-			for j in range(first[shape],groups[shape].size()):
-				var pose: Transform3D = groups[shape][j][0]
-				pose.origin -= start
-				var limb := 0
-				var index: int = j-first[shape]
-				if shape==0 and index<2:
-					limb = index*2-1
-				elif shape==1 and index<4:
-					limb = [-1,-2,1,2][index]
-				elif shape==2 and index<2:
-					limb = (index*2-1)*2
-				pieces.append([shape,j,pose,limb])
-		actors.append([start,size,pieces])
-	finish()
-
-func baggage():
-	for x in [3.99,3.3]:
-		var pos := Vector3(x,0.63,5.86)
-		var first: int = groups[0].size()
-		part(pos,Vector3(0.56,0.56,0.53),"d9944e")
-		for side in [-1,1]:
-			part(pos+Vector3(0.2*side,0,0),Vector3(0.045,0.57,0.55),WOOD)
-			part(pos+Vector3(0,0,0.27),Vector3(0.039,0.69,0.039),WOOD,Vector3(0,0,0.73*side))
-		var pieces := []
-		for j in range(first,groups[0].size()):
-			var pose: Transform3D = groups[0][j][0]
-			pose.origin -= pos
-			pieces.append([0,j,pose,0])
-		actors.append([pos,1.0,pieces])
-	finish()
-
 func ticket_window():
 	var bay := Vector3(-3.91,0.34,4.1)
 	part(bay+Vector3.UP*0.72,Vector3(0.95,1.44,1.27),"c6915a")

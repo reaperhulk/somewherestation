@@ -20,6 +20,7 @@ var progress := ProgressBar.new()
 var left: Label
 var menu: Button
 var views: Button
+var loading_view: Button
 var footer := HBoxContainer.new()
 var controls := VBoxContainer.new()
 var title_font := SystemFont.new()
@@ -406,7 +407,23 @@ func booking(kind: int):
 			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
 		label(sheet,"    %s     /     %d of 3 stamps"%[name_text,mini(s.stamps[i],3)],14,INK)
+	loading_view = button(sheet,loading_caption(),toggle_loading,INK)
 	button(sheet,"Back",close,INK)
+
+func loading_caption() -> String:
+	if game.platform_mode:
+		return "Return to layout    /    P"
+	return "Boarding platform    /    P" if game.loading[int(page=="freight")].finished else "Watch loading    /    P"
+
+func toggle_loading():
+	if page not in ["passengers","freight"]:
+		return
+	if game.platform_mode:
+		game.reset_view()
+	else:
+		game.platform_view()
+	game.update_view()
+	loading_view.text = loading_caption()
 
 func reserve(kind: int, destination: int):
 	if not game.moving and s.select(kind,destination):

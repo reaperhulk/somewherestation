@@ -67,7 +67,9 @@ Each town’s first delivery unlocks a reply and fills a column of pigeonholes w
 | L / M | Toggle dusk / mute |
 | Esc | Open the pause menu or close a panel |
 
-To watch loading, press P before booking. You can dispatch immediately and the doors will close before the train moves. Changing a booking keeps the current animation. Saved bookings resume fully loaded.
+Choose **Watch loading** in Passengers or Freight, or press **P** before you choose a destination. The booking screen stays open until you pick a fare. Changing your mind partway through loading updates the shipment without restarting the animation. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
+
+Watch for the band in red coats, the survey crew’s painted stakes and the nurses’ medical cases. The nine charter shipments have different models. Later jobs reuse these and add barrels and produce crates. Some shipments still travel in ordinary wooden boxes.
 
 The menu includes instructions, graphics, sound, restart and quit. The game autosaves after each booking, dispatch or upgrade. Loading after dispatch resumes at the platform. Original prototype saves keep their cash and buildings and receive credit for completed project requirements. Starting over stores a copy in `user://station.previous.cfg`. On Mac, saves live in `~/Library/Application Support/Godot/app_userdata/Somewhere Station/`.
 
@@ -76,7 +78,7 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and thirty-four gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk and a five-second view of the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The tunnel clip includes exhaust pulses driven by the wheels. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
@@ -114,16 +116,19 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 64 | 101,532 |
-| Boarding and loading | 65 | 86,884 |
+| Occupied platform | 64 | 103,836 |
+| Loading survey stakes | 65 | 91,288 |
+| Loading water pipes | 69 | 96,554 |
 | Creek crossing | 36 | 103,338 |
 | East tunnel | 38 | 104,738 |
-| Town at dusk | 70 | 113,284 |
+| Town at dusk | 70 | 115,588 |
 | Bandstand | 29 | 118,514 |
 | Valley fair | 27 | 101,940 |
-| North Row | 53 | 141,546 |
+| North Row | 53 | 143,850 |
 | Completed newsstand | 23 | 107,954 |
 | Completed cider stall | 28 | 123,436 |
+
+Freight reuses box, cylinder and sphere batches. Hidden batches skip rendering once their loads are gone. The new clothes and joints add 2,304 primitives to the occupied platform view at the same 64 draw calls. The water pipes need extra geometry for the open ends.
 
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 

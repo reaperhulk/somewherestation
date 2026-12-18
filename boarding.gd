@@ -8,6 +8,7 @@ var elapsed := -1.0
 var finished := false
 var needs_reset := false
 var doorway: Vector3
+var request := ""
 
 func _init(people_or_crates, coach, goods: bool):
 	group = people_or_crates
@@ -34,7 +35,17 @@ func sync(booked: bool, moving: bool, hidden: bool):
 			needs_reset = false
 	group.visible = not hidden and not finished
 
-func advance(delta: float):
+func show_booking(value: String):
+	if value==request or finished:
+		return
+	request = value
+	group.prepare(request)
+	if freight and elapsed>=0:
+		# A changed load must stay on the ramp even if the leading item
+		# has already passed through the door.
+		advance(0,true)
+
+func advance(delta: float, refresh_pose := false):
 	if elapsed<0:
 		return
 	elapsed += delta
@@ -48,7 +59,7 @@ func advance(delta: float):
 	for i in group.actors.size():
 		var age: float = elapsed-0.16-i*spacing
 		# Write the final pose once, even when a frame skips over the sill.
-		if age<=0 or age-delta>=1.4:
+		if age<=0 or (not refresh_pose and age-delta>=1.4):
 			continue
 		var t := minf(age/1.4,1.0)
 		needs_reset = true
@@ -65,6 +76,7 @@ func advance(delta: float):
 		position += car.basis.x*(smoothstep(0.87,1.0,t)*0.78)
 		var angle: float = car.rotation.y*walk
 		var stride := 0.0
+		var lift := 0.0
 		if freight:
 			position.y += 0.29*climb
 			position.y += 0.034*sin(PI*climb)
@@ -72,19 +84,26 @@ func advance(delta: float):
 			var pace: float = t*TAU*(3.0+i)
 			angle += (1.36 if i>0 else 0.0)*sin(PI*walk)
 			stride = sin(pace)*0.39
+			lift = cos(pace)*sin(PI*t)
 			position.y += 0.036*absf(sin(pace))
 		var slope := -0.51*sin(PI*climb) if freight else 0.0
-		pose(actor,position,angle,stride,slope)
+		pose(actor,position,angle,stride,slope,lift)
 
-func pose(actor: Array, position: Vector3, angle: float, stride: float, slope := 0.0):
+func pose(actor: Array, position: Vector3, angle: float, stride: float, slope := 0.0, lift := 0.0):
 	var root := Transform3D(Basis(Vector3.UP,angle)*Basis(Vector3.RIGHT,slope),position)
 	for piece in actor[2]:
 		var local: Transform3D = piece[2]
 		var limb: int = piece[3]
-		if limb!=0 and stride!=0:
+		if limb!=0 and (stride!=0 or lift!=0):
 			var arm := absi(limb)==2
 			var pivot := Vector3.UP*(0.67 if arm else 0.42)*float(actor[1])
-			var swing := Basis(Vector3.RIGHT,stride*signi(limb)*(-0.63 if arm else 1.0))
+			var bend := 0.0 if arm else maxf(-signi(limb)*lift,0.0)
+			if absi(limb)==3 and bend>0:
+				var knee := Vector3.UP*0.22*float(actor[1])
+				var flex := Basis(Vector3.RIGHT,bend*1.05)
+				local.origin = knee+flex*(local.origin-knee)
+				local.basis = flex*local.basis
+			var swing := Basis(Vector3.RIGHT,stride*signi(limb)*(-0.63 if arm else 1.0)-0.58*bend)
 			local.origin = pivot+swing*(local.origin-pivot)
 			local.basis = swing*local.basis
 		group.batches[piece[0]].set_instance_transform(piece[1],root*local)

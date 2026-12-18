@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["station","night","fair","boarding","pipes","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -115,12 +115,27 @@ func run():
 		var town := trip%3
 		for i in 2:
 			ui.actions[i].pressed.emit()
+			if trip==0 and i==0:
+				var key := InputEventKey.new()
+				key.keycode = KEY_P
+				key.pressed = true
+				var focused := root.gui_get_focus_owner()
+				game._unhandled_input(key)
+				assert(ui.page=="passengers" and game.platform_mode and root.gui_get_focus_owner()==focused)
+				press("Return to layout")
+				assert(not game.platform_mode)
 			if trip==0 and i==1:
 				await capture("freight")
+				press("Watch loading")
+				assert(game.platform_mode and ui.page=="freight")
 			press(game.service.TOWNS[town])
 		assert(game.party.visible and game.cargo.visible)
+		var style := ["stakes","timber","paper","tin","desk","pipe","trunk","trees","medicine"][trip] as String
+		assert(game.cargo.packing==style)
+		assert(game.loading[0].request==game.service.PEOPLE[town][trip/3])
+		assert(game.loading[1].request==game.service.CARGO[town][trip/3])
 		if trip==0:
-			game.platform_view()
+			assert(game.platform_mode)
 			game._process(0.94)
 			assert(game.cars[2].slide_amount==1 and game.cars[3].slide_amount==1)
 			await capture("boarding")
@@ -133,11 +148,31 @@ func run():
 			ui.reserve(0,1)
 			ui.reserve(0,town)
 			assert(game.loading[0].elapsed==before)
-			game._process(2.4)
+			ui.reserve(1,2)
+			assert(game.cargo.packing=="paper" and game.loading[1].elapsed==before)
+			game._process(0.76)
+			ui.reserve(1,town)
+			assert(game.cargo.packing=="stakes" and game.loading[1].elapsed>1.6)
+			if render:
+				# Repacking must not teleport the first bundle back outside.
+				assert(game.cargo.batches[0].get_instance_transform(0).origin.y>0.8)
+			game._process(1.64)
 			assert(not game.party.visible and not game.cargo.visible)
 		elif trip==1:
 			game._process(0.5)
 			assert(game.party.visible and game.cargo.visible)
+		elif trip in [2,5,7,8]:
+			game.platform_view()
+			game._process(0.94)
+			if style=="pipe":
+				assert(game.cargo.batches[1].instance_count==48)
+			elif style=="trees":
+				assert(game.cargo.batches[1].visible_instance_count==0)
+				assert(game.cargo.batches[2].instance_count==30)
+			elif style=="medicine":
+				assert(game.cargo.get_child_count()==3)
+				assert(game.cargo.get_children().filter(func(node): return node.visible).size()==1)
+			await capture({2:"band-boarding",5:"pipes",7:"saplings",8:"medical-supplies"}[trip])
 		ui.actions[2].pressed.emit()
 		assert(not ui.actions[3].disabled)
 		ui.actions[3].pressed.emit()
