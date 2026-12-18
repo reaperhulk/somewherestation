@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["station","night","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -226,19 +226,23 @@ func run():
 			game.update_view()
 			await capture("fireman")
 			game.reset_view()
-			# The train has cleared the porch, revealing the painted nameboard.
-			game.focus = Vector3(-1.0,1.49,5.97)
-			game.distance = 5.9
-			game.yaw = -0.21
-			game.pitch = 0.11
-			game.update_view()
+			# Clear the last car and catch the flag before the signal drops.
+			game.depot_view()
+			game.depot_view()
+			game._process(0.7)
+			var keeper = game.scenery.platform
+			var hand: Vector3 = keeper.parts[2].get_instance_transform(keeper.glove).origin
+			assert(hand.y>keeper.SHOULDER.y)
+			var minutes: Transform3D = keeper.parts[0].get_instance_transform(keeper.hands)
+			assert(minutes.basis.y.normalized().x>0.92)
 			await capture("ticket-window")
 			game.focus = Vector3(-0.6,1.15,4.9)
 			game.distance = 11.5
 			game.yaw = -0.58
 			game.pitch = 0.29
 			game.sunset = true
-			game._process(3.5)
+			game._process(2.8)
+			assert(keeper.parts[2].get_instance_transform(keeper.glove).origin.y<keeper.SHOULDER.y)
 			await capture("lamplight")
 			game.reset_view()
 			ui.controls.show()

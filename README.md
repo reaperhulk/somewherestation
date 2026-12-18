@@ -83,7 +83,7 @@ The shutter records only the game view. Each print is a 16∶9 JPEG up to 960 ×
 | 1–5 | Passengers, freight, water, depart, town |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | V | Open Views to choose a camera or change the light. |
-| D | Watch the train from beside the depot. Home returns to the full layout. |
+| D | Watch the depot. Press D again for the stationmaster and clock. The last coach clears the flag about four seconds after departure. |
 | B | Watch the train cross the timber trestle about three seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
@@ -119,6 +119,8 @@ Press F and zoom in alongside the cab to see the engineer. Orbit to the other si
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
+The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
+
 The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate all six sounds. No sample packs are needed.
 
 ### Measured scene cost
@@ -137,8 +139,9 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Painted signs, f13e7ee | 58 / 97,044 | 58 / 102,412 | 72 / 137,442 |
 | East tunnel through Copper Hotel, 1227b7f | 58 / 92,740 | 58 / 98,108 | 72 / 130,986 |
 | Cab crew and pistons | 58 / 92,924 | 58 / 98,292 | 72 / 131,226 |
+| Stationmaster, clock and cart | 58 / 93,452 | 58 / 98,820 | 72 / 131,442 |
 
-The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The route budget now uses the Copper Hotel run as its reference.
+The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra. The route budget uses the Copper Hotel run as its reference.
 
 The curved tunnel, both arches and all 66 bevelled stones share one indexed surface with 3,224 triangles. The earlier assembly used 448 boxes with 5,376 triangles. The clearance test sweeps carriage corners and the smokestack through the actual mesh and checks for a roof and walls along the bend.
 
@@ -146,15 +149,16 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 64 | 104,020 |
+| Occupied platform | 64 | 104,548 |
+| Stationmaster at departure | 32 | 99,366 |
 | Loading survey stakes | 65 | 91,456 |
 | Loading water pipes | 69 | 96,722 |
-| Creek crossing | 36 | 103,650 |
-| East tunnel | 38 | 104,922 |
-| Town at dusk | 70 | 115,772 |
+| Creek crossing | 36 | 104,022 |
+| East tunnel | 38 | 105,270 |
+| Town at dusk | 70 | 116,300 |
 | Bandstand | 29 | 118,514 |
 | Valley fair | 27 | 101,940 |
-| North Row | 53 | 144,034 |
+| North Row | 53 | 144,406 |
 | Completed newsstand | 23 | 107,954 |
 | Completed cider stall | 28 | 123,436 |
 | Copper Hotel balcony | 25 | 130,630 |

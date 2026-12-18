@@ -1,0 +1,91 @@
+extends RefCounted
+
+# All pieces stay in the depot's existing batches, including the moving
+# hands, sleeve and signal. Their indices precede every mail desk upgrade.
+const FACE := Vector3(-2.085,1.376,6.164)
+const SHOULDER := Vector3(-1.37,1.074,6.08)
+const OFFSETS = [Vector3(0,0.106,0),Vector3(0.12,0.208,0),Vector3(0.213,0.208,0)]
+const CUTS = [Vector3(0.025,0.37,0.025),Vector3(0.234,0.16,0.019),Vector3(0.04,0.16,0.022)]
+var hands: int
+var sleeve: int
+var glove: int
+var staff: int
+var minute := -1
+var raise_angle := -1.0
+var parts := {}
+
+func build(m):
+	baggage_cart(m)
+	timepiece(m)
+	var base := Vector3(-1.55,0.34,6.06)
+	sleeve = m.groups[1].size()+3
+	glove = m.groups[2].size()+1
+	m.figure(base,"284051","23363c","de975e",1.08)
+	for side in [-1,1]:
+		m.part(base+Vector3(side*0.048,0.864,0.104),Vector3(0.022,0.031,0.019),m.IRON)
+	m.part(base+Vector3(0,0.805,0.11),Vector3(0.098,0.029,0.028),"563224")
+	m.part(base+Vector3(0,0.986,0.119),Vector3(0.09,0.044,0.034),m.BRASS)
+	for j in 3:
+		m.part(base+Vector3(0,0.48+j*0.074,0.124),Vector3.ONE*0.026,m.BRASS)
+	staff = m.groups[0].size()
+	for i in 3:
+		m.part(base,CUTS[i],["ad7133","fff0ce","34795c"][i])
+
+func timepiece(m):
+	var axis := Vector3(PI/2,0,0)
+	m.part(FACE+Vector3(0,0.22,-0.038),Vector3(0.051,0.188,0.061),m.IRON)
+	m.part(FACE+Vector3(0,0.305,-0.096),Vector3(0.11,0.05,0.29),m.BRASS)
+	m.part(FACE-Vector3.BACK*0.085,Vector3(0.47,0.132,0.47),m.IRON,axis,1)
+	m.part(FACE-Vector3.BACK*0.026,Vector3(0.426,0.042,0.426),m.BRASS,axis,1)
+	m.part(FACE,Vector3(0.383,0.019,0.383),"fff3d6",axis,1)
+	for i in 12:
+		var angle := TAU*i/12
+		m.part(FACE+Vector3(0,0.157,0.013).rotated(Vector3.BACK,angle),Vector3(0.023 if i%3==0 else 0.013,0.043,0.008),m.IRON,Vector3(0,0,angle))
+	m.part(FACE+Vector3.BACK*0.037,Vector3.ONE*0.031,m.BRASS)
+	hands = m.groups[0].size()
+	for i in 2:
+		m.part(FACE,Vector3.ONE*0.01,m.IRON)
+
+func set_time(day: int, journey: float):
+	# One dial revolution per circuit, with the hour hand carrying over
+	# to the next departure. A stopped train needs no transform writes.
+	var ticks := ((day+8)%12)*60+floori(journey*60.0)
+	if ticks!=minute:
+		minute = ticks
+		for i in 2:
+			var angle := -TAU*ticks/(60 if i==0 else 720)
+			var h := 0.147 if i==0 else 0.103
+			var b := Basis(Vector3.BACK,angle)
+			var center := FACE+b*Vector3(0,h*0.38,0.021+i*0.008)
+			parts[0].set_instance_transform(hands+i,Transform3D(b.scaled_local(Vector3(0.018+i*0.009,h,0.01)),center))
+	var lift := smoothstep(0.0,0.055,journey)*(1.0-smoothstep(0.314,0.38,journey))
+	var angle := 0.14+lift*(1.79+0.25*sin(journey*TAU*10))
+	if angle==raise_angle:
+		return
+	raise_angle = angle
+	var arm := Basis(Vector3.BACK,angle)*Basis(Vector3.RIGHT,-0.37)
+	var hand := SHOULDER-arm.y*0.362
+	parts[1].set_instance_transform(sleeve,Transform3D(arm.scaled_local(Vector3(0.105,0.36,0.108)),SHOULDER-arm.y*0.18))
+	parts[2].set_instance_transform(glove,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*0.111),hand))
+	var pole := Basis(Vector3.BACK,-0.15-0.24*lift)
+	for i in 3:
+		parts[0].set_instance_transform(staff+i,Transform3D(pole.scaled_local(CUTS[i]),hand+pole*OFFSETS[i]))
+
+func baggage_cart(m):
+	var p := Vector3(-2.898,0.34,5.83)
+	m.part(p+Vector3.UP*0.289,Vector3(1.058,0.068,0.48),"873922")
+	for side in [-1,1]:
+		m.part(p+Vector3(0,0.235,side*0.173),Vector3(1.03,0.061,0.057),m.WOOD)
+		for x in [-0.36,0.36]:
+			var hub := p+Vector3(x,0.133,side*0.245)
+			m.part(hub,Vector3(0.266,0.052,0.266),m.IRON,Vector3(PI/2,0,0),1,7)
+			m.part(hub,Vector3(0.059,0.104,0.059),m.BRASS)
+		m.part(p+Vector3(-0.567,0.513,side*0.21),Vector3(0.038,0.54,0.038),m.IRON,Vector3(0,0,0.254))
+	m.part(p+Vector3(-0.632,0.764,0),Vector3(0.054,0.057,0.55),m.WOOD)
+	for i in 3:
+		var center: Vector3 = p+[Vector3(-0.193,0.472,0),Vector3(0.306,0.435,0),Vector3(-0.208,0.707,0)][i]
+		var size: Vector3 = [Vector3(0.537,0.298,0.406),Vector3(0.384,0.224,0.339),Vector3(0.414,0.17,0.305)][i]
+		m.part(center,size,["683a24","345049","b57433"][i])
+		for side in [-1,1]:
+			m.part(center+Vector3.RIGHT*side*size.x*0.342,Vector3(0.038,size.y+0.009,size.z+0.009),"d0a265")
+		m.part(center+Vector3.BACK*size.z*0.5,Vector3(0.115,0.038,0.027),m.BRASS)

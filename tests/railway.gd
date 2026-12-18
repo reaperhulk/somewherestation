@@ -14,6 +14,10 @@ func check_trip():
 	key.keycode = KEY_D
 	game._unhandled_input(key)
 	assert(game.distance==10.8 and not game.follow)
+	game._unhandled_input(key)
+	assert(game.distance==5.9 and not game.follow)
+	game._unhandled_input(key)
+	assert(game.distance==10.8)
 	var depot = game.scenery.depot_batches
 	assert(not depot.is_empty())
 	for batch in depot:
@@ -61,17 +65,25 @@ func check_trip():
 	game._unhandled_input(key)
 	game._process(3.0)
 	assert(game.evening==1 and game.lamps[0].visible)
+	var platform = game.scenery.platform
+	assert(platform.minute==540 and platform.raise_angle<0.2)
+	assert(platform.staff+3<=game.scenery.mail_sizes[0])
 	var origin: Vector3 = game.cars[0].position
 	var before: float = game.mechanism.phase
 	for action in 4:
 		game.act(action)
 	for step in 140:
 		game._process(0.1)
+		if step==41:
+			assert(platform.raise_angle>1.6 and absi(platform.minute-558)<=1)
+		if step==69:
+			assert(platform.raise_angle<0.2 and absi(platform.minute-570)<=1)
 		assert(not game.tunnel.visible)
 		assert(is_equal_approx(game.camera.position.distance_to(game.focus),10.0))
 		assert(game.cars[0].position.distance_to(game.cars[1].position)<3.0)
 	game._process(0.1)
 	assert(not game.moving and game.cars[0].position.is_equal_approx(origin))
+	assert(platform.minute==600 and platform.raise_angle<0.2)
 	var path_length: float = game.path.get_baked_length()
 	var rolling_distance: float = (game.mechanism.phase-before)*game.mechanism.RADIUS
 	assert(is_equal_approx(rolling_distance,path_length))

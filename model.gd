@@ -20,6 +20,7 @@ var scatter: MultiMeshInstance3D
 var flora
 var mesas: MeshInstance3D
 var depot_offsets := []
+var platform
 var depot_batches := {}
 var mail_batch: MultiMesh
 var mail_sizes := []
@@ -118,6 +119,8 @@ func finish():
 				sliders.append(items[j][0])
 		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
 			depot_batches[batch] = depot_offsets[shape]
+			if shape<3:
+				platform.parts[shape] = batch
 			if shape==0:
 				mail_batch = batch
 				batch.visible_instance_count = mail_sizes[0]
@@ -269,14 +272,22 @@ func depot():
 			part(Vector3(x,0.57,z),Vector3(0.46,0.49,0.46),"a46334",Vector3.ZERO,1)
 			for y in [0.43,0.7]:
 				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)
-	figure(Vector3(-1.55,0.34,6.06),"284051","23363c","de975e",1.08)
-	house(-1,4.1,5.6,1.95,"e7bb78")
+	platform = preload("res://platform.gd").new()
+	platform.build(self)
+	house(-1,4.1,5.6,1.95,"e7bb78",true)
 	ticket_window()
+	for x in [-2.736,0.736]:
+		part(Vector3(x,0.655,5.259),Vector3(0.91,0.056,0.205),GREEN)
+		part(Vector3(x,1.668,5.239),Vector3(0.91,0.082,0.179),GREEN)
+	for side in [-1,1]:
+		part(Vector3(-1+side*0.143,1.256,5.297),Vector3(0.25,0.518,0.028),"ffbe56",Vector3.ZERO,4)
+		part(Vector3(-1+side*0.143,0.636,5.296),Vector3(0.219,0.424,0.039),"37604a")
+	part(Vector3(-0.78,0.916,5.335),Vector3(0.069,0.094,0.067),BRASS)
 	for x in [-3.7,-2,0,1.7]:
 		post(x,5.95,1.96,GREEN)
-		part(Vector3(x,1.87,5.81),Vector3(0.13,0.22,0.13),"ffbd43",Vector3.ZERO,4)
-		for y in [1.75,1.99]:
-			part(Vector3(x,y,5.81),Vector3(0.19,0.047,0.19),IRON)
+		part(Vector3(x,1.776,6.078),Vector3(0.13,0.22,0.13),"ffbd43",Vector3.ZERO,4)
+		for y in [1.654,1.895]:
+			part(Vector3(x,y,6.078),Vector3(0.19,0.047,0.19),IRON)
 	for i in 16:
 		part(Vector3(-4.7+i*0.625,0.146,6.365),Vector3(0.093,0.29,0.086),WOOD)
 	part(Vector3(0,0.298,6.369),Vector3(10,0.081,0.069),"916039")
@@ -288,10 +299,10 @@ func depot():
 			post(x,z,2.35,WOOD,0.18)
 			for sign_x in [-1,1]:
 				part(Vector3(3.3,1.3,z),Vector3(0.1,2.1,0.1),WOOD,Vector3(0,0,sign_x*0.55))
-	for i in 8:
-		part(Vector3(3.3,2.35+i*0.21,4.35),Vector3(1.92,0.22,1.92),"b0703c",Vector3.ZERO,1)
-		if i%2 == 0:
-			part(Vector3(3.3,2.36+i*0.21,4.35),Vector3(1.96,0.055,1.96),IRON,Vector3.ZERO,1)
+	# One continuous stave barrel beneath four iron hoops.
+	part(Vector3(3.3,3.085,4.35),Vector3(1.92,1.69,1.92),"b0703c",Vector3.ZERO,1)
+	for i in 4:
+		part(Vector3(3.3,2.36+i*0.42,4.35),Vector3(1.96,0.055,1.96),IRON,Vector3.ZERO,1)
 	# Sheet-metal cap, inspection ladder, hoops and supply pipe.
 	part(Vector3(3.3,4.27,4.35),Vector3(2.22,0.54,2.22),ROOF,Vector3.ZERO,1,9)
 	part(Vector3(3.3,4.02,4.35),Vector3(2.23,0.054,2.23),IRON,Vector3.ZERO,1)
@@ -310,21 +321,22 @@ func depot():
 			var axis := Basis.from_euler(angles)*Vector3.UP
 			part(Vector3(center.x,height,center.z)+axis*0.51,Vector3(0.07,1.04,0.07),WOOD,angles)
 
-func house(x,z,w,h,paint):
+func house(x,z,w,h,paint,station := false):
 	part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
 	for i in int(h/0.13):
 		part(Vector3(x,i*0.13,z+1.05),Vector3(w,0.024,0.04),WOOD)
 	for side in [-1,1]:
 		part(Vector3(x,h+0.34,z+side*0.86),Vector3(w+0.5,0.14,1.88),ROOF,Vector3(0.34*side,0,0))
 		for j in int(w*4):
-			part(Vector3(x-w/2+j*0.25,h+0.42,z+side*0.86),Vector3(0.028,0.034,1.88),"763725",Vector3(0.34*side,0,0))
+			part(Vector3(x-w/2+j*0.25,h+0.42,z+side*0.86),Vector3(0.028,0.034,1.88),"763725",Vector3(0.34*side,0,0),5 if station else 0)
 		var wx = x+side*w*0.31
 		part(Vector3(wx,1.16,z+1.1),Vector3(0.78,1,0.09),GREEN)
 		for a in [-1,1]:
 			for b in [-1,1]:
 				part(Vector3(wx+a*0.16,1.16+b*0.2,z+1.16),Vector3(0.26,0.34,0.04),"ffbe56",Vector3.ZERO,4)
 	part(Vector3(x,0.86,z+1.12),Vector3(0.68,1.72,0.13),GREEN)
-	part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
+	if not station:
+		part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
 
 func rolling_stock(engine: bool, freight := false):
 	large_wheels = engine
@@ -644,7 +656,7 @@ func ticket_window():
 	# Porch fascia, station sign and roof ridge.
 	part(Vector3(-1,2.04,5.72),Vector3(6.09,0.08,0.83),ROOF,Vector3(0.15,0,0))
 	for j in 24:
-		part(Vector3(-3.95+j*0.25,2.089,5.72),Vector3(0.024,0.043,0.84),WOOD,Vector3(0.15,0,0))
+		part(Vector3(-3.95+j*0.25,2.089,5.72),Vector3(0.024,0.043,0.84),WOOD,Vector3(0.15,0,0),5)
 	part(Vector3(-1,1.96,6.12),Vector3(6.15,0.1,0.062),GREEN)
 	part(Vector3(-1,1.684,5.86),Vector3(6.12,0.127,0.115),GREEN)
 	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")

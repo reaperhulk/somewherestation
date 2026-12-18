@@ -432,12 +432,21 @@ func engine_view():
 	pitch = 0.27
 	yaw = -0.44
 
+const DEPOT_FOCUS := Vector3(-2.0,1.21,5.22)
+
 func depot_view():
+	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
 	reset_view()
-	focus = Vector3(-2.0,1.21,5.22)
-	distance = 10.8
-	pitch = 0.20
-	yaw = -0.57
+	if close_up:
+		focus = Vector3(-1.85,1.09,5.97)
+		distance = 5.9
+		pitch = 0.13
+		yaw = -0.16
+	else:
+		focus = DEPOT_FOCUS
+		distance = 10.8
+		pitch = 0.20
+		yaw = -0.57
 	update_view()
 
 func bridge_view():
@@ -565,6 +574,7 @@ var last_hud := false
 
 func position_train():
 	last_journey = journey
+	scenery.platform.set_time(service.day-int(moving),journey)
 	var length := path.get_baked_length()
 	var progress := length*smoothstep(0,1,journey)
 	var metres := progress-travelled

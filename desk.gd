@@ -332,7 +332,7 @@ func open(which: String):
 			heading("Around the railway")
 			copy("Drag to orbit, right-drag to pan and scroll to zoom. Trackpads also support pinch and two-finger pan.")
 			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
-			button(sheet,"Depot    /    D",view.bind(game.depot_view))
+			button(sheet,"Depot    /    D    •    Press again for the stationmaster",view.bind(game.depot_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			button(sheet,"Ride with the engine    /    F",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B",view.bind(game.bridge_view))
