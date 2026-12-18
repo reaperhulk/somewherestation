@@ -42,6 +42,7 @@ func _init():
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
 	assert(fair_routes())
+	assert(north_row())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SLOT))
 	print("Campaign tests passed")
 	quit()
@@ -94,4 +95,43 @@ func fair_routes() -> bool:
 		assert(s.restore(SLOT)==2 and s.fair.opened)
 		assert(s.select(0,1) and s.select(1,2) and s.dispatch()>0)
 		assert(s.fair.guests==[2,2,2] and s.fair.loads==[2,2,2])
+	return true
+
+func north_row() -> bool:
+	# Start with an existing completed fair and no district key.
+	var legacy := ConfigFile.new()
+	assert(legacy.load(SLOT)==OK)
+	legacy.erase_section_key("station","district")
+	assert(legacy.save(SLOT)==OK)
+	var s = Service.new()
+	assert(s.restore(SLOT)==2 and s.fair.opened)
+	assert(s.district.pledge==-1 and s.district.stage==[0,0,0])
+	s.funds = 114
+	assert(not s.fund(0) and not s.donate(0))
+	s.funds = 435
+	for site in [2,0,1]:
+		assert(s.fund(site) and not s.fund(site))
+	assert(s.funds==0 and not s.donate(3))
+	assert(s.donate(0) and s.fare(1,0)==0)
+	assert(s.donate(1) and s.fare(1,0)>0 and s.fare(0,2)==0)
+	assert(s.select(0,1) and s.district.pledge==-1)
+	assert(s.dispatch()>0 and s.district.stage==[1,1,1])
+	for site in [2,1,0]:
+		for step in 2:
+			assert(s.donate(site))
+			var job: Array = s.district.job(site)
+			assert(s.select(1-job[0],0))
+			var expected: int = s.fare(1-job[0],0)
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.restore(SLOT)==1 and s.district.pledge==site)
+			assert(s.quote()==expected and s.dispatch()==expected)
+			assert(s.district.stage[site]==2+step and s.district.pledge==-1)
+	for trip in 7:
+		assert(s.donate(0) and s.manifest[0]==trip%3)
+		assert(s.select(1,2) and s.dispatch()>0)
+	assert(s.save_game(SLOT,0)==OK)
+	s = Service.new()
+	assert(s.restore(SLOT)==0 and s.district.rides==7)
+	assert(s.district.stage==[3,3,3])
 	return true

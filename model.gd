@@ -15,6 +15,11 @@ var actors := []
 var batches := {}
 var scatter: MultiMeshInstance3D
 var flora
+var ridge_start := -1
+var ridge_end := -1
+var rock_node: MultiMeshInstance3D
+var landscape_boxes: MultiMesh
+var ride_boxes: MultiMesh
 var depot_offsets := []
 var depot_batches := {}
 var signboard_depot: Label3D
@@ -96,6 +101,21 @@ func finish():
 			batch.set_instance_custom_data(i,items[i][2])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
+		if shape==0 and ridge_start>=0:
+			# Same material and draw count. Switch only on entering or leaving ride mode.
+			rock_node = node
+			landscape_boxes = batch
+			ride_boxes = MultiMesh.new()
+			ride_boxes.transform_format = MultiMesh.TRANSFORM_3D
+			ride_boxes.use_colors = true
+			ride_boxes.use_custom_data = true
+			ride_boxes.mesh = mesh
+			ride_boxes.instance_count = items.size()-(ridge_end-ridge_start)
+			for j in ride_boxes.instance_count:
+				var item: Array = items[j if j<ridge_start else j+ridge_end-ridge_start]
+				ride_boxes.set_instance_transform(j,item[0])
+				ride_boxes.set_instance_color(j,item[1])
+				ride_boxes.set_instance_custom_data(j,item[2])
 		if not actors.is_empty():
 			batches[shape] = batch
 		if shape==0 and slide_start>=0:
@@ -145,6 +165,7 @@ func landscape(path: Curve3D):
 		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5)
 		for side in [-1,1]:
 			part(frame*Vector3(side*0.38,0.14,0),Vector3(0.06,0.08,step*1.15),"554c43",rot,5)
+	ridge_start = groups[0].size()
 	for mesa in [Vector4(-13.6,0,-8.1,3.3),Vector4(-4.3,0,-9.86,4.4),Vector4(3.7,0,-9.85,3.3),Vector4(11.7,0,-8,5.5),Vector4(14.5,0,-5.9,2.9)]:
 		for i in 11:
 			var x: float = mesa.x+rng.randf_range(-1.25,1.25)
@@ -155,6 +176,7 @@ func landscape(path: Curve3D):
 				var y := 0.32+peak*(j+0.5)/12
 				var paint = ["974527","bd582d","a94b2a","c86634","d37747","e68a51"][j/2]
 				part(Vector3(x,y,z),Vector3(width,peak/12+0.015,width*0.64),paint,Vector3(0,i*0.09,0),0,3)
+	ridge_end = groups[0].size()
 	flora = preload("res://flora.gd").new()
 	add_child(flora)
 	flora.build(valley)
@@ -178,6 +200,9 @@ func landscape(path: Curve3D):
 		depot_offsets.append(group.size())
 	depot()
 	finish()
+
+func ride(enabled: bool):
+	rock_node.multimesh = ride_boxes if enabled else landscape_boxes
 
 func cutaway(enabled: bool):
 	for batch in depot_batches:
@@ -636,3 +661,73 @@ func venue(i: int):
 			part(Vector3(at,0.84,1.89),Vector3(0.35,0.25,0.35),"b0703c",Vector3.ZERO,1)
 			for k in 5:
 				part(Vector3(at+cos(k*2.4)*0.1,0.99,1.89+sin(k*2.4)*0.1),Vector3.ONE*0.13,"b73520",Vector3.ZERO,3,0)
+
+# The three north-facing lots sit between the hotel and the back curve.
+func north_lot(site: int, stage: int):
+	var x := (1-site)*3.13
+	var z := -4.68
+	var paint := ["9c4029","356856","d2af7a"][site] as String
+	var ivory := "ffe1a4"
+	for side in [-1,1]:
+		post(x+side*1.28,z-0.57,0.61,WOOD)
+		for y in [0.24,0.46]:
+			part(Vector3(x+side*1.28,y,z),Vector3(0.052,0.062,1.19),WOOD)
+	if stage==1:
+		for j in 7:
+			part(Vector3(x-0.63,0.075+j*0.11,z),Vector3(0.64,0.096,1.29),"bf8644")
+		for j in 3:
+			part(Vector3(x+0.22+j*0.26,0.15,z),Vector3(0.25,0.31,1.48),"cd9861")
+		return
+	part(Vector3(x,0.1,z),Vector3(2.26,0.24,1.64),"9e7456",Vector3.ZERO,0,3)
+	for side in [-1,1]:
+		for depth in [-1,1]:
+			post(x+0.98*side,z+0.67*depth,1.84,ivory)
+		part(Vector3(x+0.98*side,1.0,z),Vector3(0.075,1.86,0.075),WOOD,Vector3(0.79,0,0))
+	if stage==2:
+		return
+	part(Vector3(x,1.0,z),Vector3(1.94,1.53,1.32),paint)
+	if site!=2:
+		for side in [-1,1]:
+			part(Vector3(x+0.54*side,2.03,z),Vector3(1.27,0.105,1.7),ROOF if site==0 else "5a9394",Vector3(0,0,-side*0.47))
+			for j in 6:
+				part(Vector3(x+0.54*side,2.1,z-0.81+0.324*j),Vector3(1.28,0.039,0.045),ivory if site==1 else WOOD,Vector3(0,0,-side*0.47))
+		for j in 5:
+			part(Vector3(x,1.8+j*0.11,z),Vector3(1.94-0.39*j,0.112,1.32),paint)
+	for side in [-1,1]:
+		for j in 2:
+			part(Vector3(x+(0.48+j*0.28)*side,1.07,z-0.67),Vector3(0.23,1.08 if site==1 else 0.67,0.05),"ffbd60",Vector3.ZERO,4)
+		for j in 4:
+			part(Vector3(x+side*0.98,1.07,z-0.45+0.3*j),Vector3(0.04,0.92,0.21),"f7bf76",Vector3.ZERO,4)
+		part(Vector3(x+side*0.28,0.86,z-0.74),Vector3(0.065,1.31,0.09),ivory)
+	part(Vector3(x,0.85,z-0.68),Vector3(0.53,1.25,0.09),WOOD)
+	part(Vector3(x,1.52,z-0.73),Vector3(0.71,0.086,0.13),ivory)
+	for j in 2:
+		part(Vector3(x,0.15-j*0.094,z-0.81-j*0.2),Vector3(0.9,0.12,0.24),WOOD)
+	part(Vector3(x-0.17,0.79,z-0.76),Vector3.ONE*0.068,BRASS,Vector3.ZERO,1)
+	part(Vector3(x,1.22,z-0.74),Vector3(0.32,0.31,0.032),"f6b253",Vector3.ZERO,4)
+	for side in [-1,1]:
+		part(Vector3(x+side*0.62,1.07,z-0.705),Vector3(0.62,0.054,0.042),paint)
+		part(Vector3(x+side*0.62,0.68,z-0.705),Vector3(0.63,0.071,0.1),ivory)
+	if site==0:
+		for side in [-1,1]:
+			post(x+side*0.29,z-0.4,3.0,ivory)
+		part(Vector3(x,2.72,z-0.4),Vector3(0.34,0.34,0.34),BRASS,Vector3.ZERO,1)
+		part(Vector3(x,2.57,z-0.4),Vector3(0.43,0.075,0.43),BRASS,Vector3.ZERO,1)
+		for j in 5:
+			part(Vector3(x,3.0+j*0.078,z-0.4),Vector3(0.83-j*0.155,0.09,0.83-j*0.155),IRON)
+	elif site==1:
+		for side in [-1,1]:
+			part(Vector3(x+side*0.68,0.48,z-0.81),Vector3(0.64,0.18,0.24),WOOD)
+			for j in 5:
+				part(Vector3(x+side*(0.4+j*0.13),0.63,z-0.81),Vector3.ONE*0.19,["769047","cb4926","f6bd3a"][j%3],Vector3.ZERO,2)
+	else:
+		part(Vector3(x,1.83,z),Vector3(2.27,0.21,1.67),WOOD)
+		for j in 9:
+			var diameter := 1.74*sqrt(1.0-pow(j/9.0,2))
+			part(Vector3(x,1.97+j*0.098,z),Vector3(diameter,0.11,diameter),"46766a",Vector3.ZERO,1)
+		var axis := Vector3(-0.43,0.61,-0.67).normalized()
+		var rot := Basis(Quaternion(Vector3.UP,axis)).get_euler()
+		for j in 4:
+			var size := 0.19+j*0.039
+			part(Vector3(x,2.09,z)+axis*(0.81+j*0.25),Vector3(size,0.32,size),BRASS if j%2 else IRON,rot,1)
+		part(Vector3(x,2.09,z)+axis*1.73,Vector3(0.234,0.019,0.234),IRON,rot,1)

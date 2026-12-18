@@ -26,7 +26,14 @@ if __name__ == "__main__":
     # The route pass excludes the platform crowd and later construction.
     # Check stationary views separately at the campaign capture resolution.
     town = Path("build/town.log").read_text()
-    for scene, baseline in {"station": (61, 114468), "night": (71, 126644), "fair": (28, 113910), "boarding": (63, 115892)}.items():
+    views = {
+        "station": (61, 114788),
+        "night": (71, 126964),
+        "fair": (28, 116390),
+        "boarding": (63, 115492),
+        "north-row": (54, 154940),
+    }
+    for scene, baseline in views.items():
         match = re.search(rf"TOWN {scene} calls=(\d+) primitives=(\d+)", town)
         if not match:
             raise ValueError(f"No {scene} costs in the campaign run")

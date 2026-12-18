@@ -14,7 +14,7 @@ func capture(title: String):
 		await RenderingServer.frame_post_draw
 	if ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding"]:
+	if title in ["station","night","fair","boarding","north-row"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -159,6 +159,47 @@ func run():
 	game.update_view()
 	await capture("fair")
 	ui.controls.show()
+	var s = game.service
+	var d = s.district
+	for site in 3:
+		while s.funds<d.COST[site]:
+			ui.reserve(0,s.day%3)
+			ui.reserve(1,(s.day+1)%3)
+			ui.choose(3)
+			assert(game.moving)
+			game._process(14.1)
+		ui.choose(4)
+		press("Fund "+d.NAMES[site])
+		if site==1:
+			await capture("commission")
+		for stage in 2:
+			if stage==1:
+				ui.choose(4)
+			press("Donate    /    "+d.NAMES[site])
+			var job: Array = d.job(site)
+			assert(s.fare(job[0],job[1])==0)
+			ui.reserve(1-job[0],site)
+			var before: int = s.funds
+			var fare: int = s.quote()
+			ui.choose(3)
+			assert(game.moving and s.funds==before+fare)
+			game._process(14.1)
+			assert(d.stage[site]==stage+2)
+	assert(d.stage==[3,3,3] and game.lamps.size()==6)
+	ui.choose(4)
+	press("Visit North Row")
+	ui.controls.hide()
+	game.update_view()
+	await capture("north-row")
+	ui.controls.show()
+	ui.choose(4)
+	press("Donate    /    Schoolhouse")
+	ui.reserve(1,1)
+	ui.choose(3)
+	assert(d.rides==1 and not game.construction)
+	game._process(14.1)
+	game.reset_view()
+	game.update_view()
 	ui.open("menu")
 	press("New railway")
 	assert(root.gui_get_focus_owner().text=="Back")

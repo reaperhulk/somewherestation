@@ -26,7 +26,11 @@ var street_mode := false:
 			for car in cars:
 				car.visible = not value
 			sync_platform()
-var follow := false
+var follow := false:
+	set(value):
+		if follow!=value:
+			follow = value
+			scenery.ride(value)
 const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
 var camera := Camera3D.new()
 var tabletop := ShaderMaterial.new()
@@ -37,6 +41,7 @@ var pitch := 0.59
 var distance := 48.5
 var journey := 0.0
 var moving := false
+var construction := false
 var evening := 0.0
 var sunset := false
 var lamps := []
@@ -205,12 +210,15 @@ func play_effect(sample: AudioStream):
 		sounds.play()
 
 func act(i):
+	var pledge: int = service.district.pledge
+	var building: bool = pledge>=0 and service.district.stage[pledge]<3
 	if i < 3 and not moving:
 		if service.serve(i):
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
+		construction = building
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -236,6 +244,8 @@ func build_shop(level: int):
 		shop.storefront(i)
 	if level==4:
 		for i in 3:
+			if service.district.stage[i]>0:
+				shop.north_lot(i,service.district.stage[i])
 			if service.fair.built[i]:
 				shop.venue(i)
 		shop.street_lamps()
@@ -354,6 +364,14 @@ func pan(amount: Vector2):
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
 	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
 
+func row_view():
+	reset_view()
+	focus = Vector3(0,1.32,-4.72)
+	distance = 12.1
+	pitch = 0.62
+	yaw = PI
+	update_view()
+
 func platform_view():
 	street_mode = false
 	follow = false
@@ -418,14 +436,19 @@ func update_view():
 	if follow:
 		focus = cars[0].position + Vector3.UP*1.25
 		heading += cars[0].rotation.y
-	var angles := Vector2(heading,pitch)
+	# Rise gently over the high bank along the back curve without altering
+	# the player's chosen orbit for the rest of the circuit.
+	var elevation := pitch
+	if follow:
+		elevation = lerpf(pitch,maxf(pitch,0.62),smoothstep(3.2,6.9,-focus.z))
+	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and distance==last_distance and desk.controls.visible==last_hud:
 		return
 	last_focus = focus
 	last_angles = angles
 	last_distance = distance
 	last_hud = desk.controls.visible
-	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(pitch),cos(pitch))*distance
+	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*distance
 	camera.look_at(focus)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
 	camera.attributes.dof_blur_far_distance = distance*1.15
@@ -446,6 +469,9 @@ func _process(delta):
 		if journey >= 1:
 			journey = 0
 			moving = false
+			if construction:
+				build_shop(4)
+				construction = false
 			play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()

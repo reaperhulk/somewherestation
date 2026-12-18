@@ -46,6 +46,9 @@ func build(terrain):
 			size *= 0.66
 		if wet:
 			size *= 1.23
+		# Leave the approaches to North Row clear.
+		if absf(x)<4.53 and z>-6.12 and z<-3.69:
+			continue
 		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)
 	var sheet := SurfaceTool.new()
 	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)

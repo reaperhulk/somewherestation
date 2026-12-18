@@ -37,6 +37,8 @@ func check_trip():
 	key.keycode = KEY_F
 	game._unhandled_input(key)
 	assert(game.follow)
+	assert(game.scenery.rock_node.multimesh==game.scenery.ride_boxes)
+	assert(game.scenery.landscape_boxes.instance_count-game.scenery.ride_boxes.instance_count==660)
 	key.keycode = KEY_M
 	game._unhandled_input(key)
 	assert(game.muted)
@@ -58,6 +60,8 @@ func check_trip():
 	var path_length: float = game.path.get_baked_length()
 	var rolling_distance: float = (game.mechanism.phase-before)*game.mechanism.RADIUS
 	assert(is_equal_approx(rolling_distance,path_length))
+	game.reset_view()
+	assert(game.scenery.rock_node.multimesh==game.scenery.landscape_boxes)
 	print("Railway tests passed")
 	quit()
 

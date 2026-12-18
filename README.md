@@ -23,6 +23,12 @@ After the dedication, open Town to plan the fair. Existing completed saves can s
 
 Bring all six groups and choose Open the fair in Town. You can revisit the celebration or keep running trains indefinitely.
 
+### North Row
+
+After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.
+
+Visit North Row to watch the building sites change. Completed buildings offer free excursions to a rotating set of destinations. You can switch or cancel a donation before dispatch. The replaced slot returns to a regular paid booking. Saves from the fair chapter unlock North Row immediately after the fair opens.
+
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |
@@ -44,7 +50,7 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and fifteen gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and seventeen gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and uses FFmpeg to encode an MP4. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
@@ -53,7 +59,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
 
-When following the engine, the tunnel lifts away like the removable mountain on a model railway.
+When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
@@ -61,7 +67,7 @@ The wheels and sound share one distance counter. Four exhaust pulses per drive w
 
 ### Measured scene cost
 
-Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (61 calls, 115,188 primitives) and completed town at dusk (71 calls, 127,364 primitives). The finished fair has its own street camera check (28 calls, 116,790 primitives). The platform close-up during simultaneous boarding and loading draws 63 calls and 115,892 primitives. Compare matching presets and camera paths.
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (61 calls, 114,788 primitives) and completed town at dusk (71 calls, 126,964 primitives). The finished fair has its own street camera check (28 calls, 116,390 primitives). The platform close-up during simultaneous boarding and loading draws 63 calls and 115,492 primitives. The completed North Row view draws 54 calls and 154,940 primitives. Compare matching presets and camera paths.
 
 | Scene | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |
