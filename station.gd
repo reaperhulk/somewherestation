@@ -455,7 +455,7 @@ func _unhandled_input(event):
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
-	var nearest := 3.5 if street_mode or platform_mode else 6.0
+	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS] else 6.0
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
 	if event is InputEventPanGesture:
@@ -502,6 +502,8 @@ func number_seven():
 	update_view()
 
 const DEPOT_FOCUS := Vector3(-2.0,1.21,5.22)
+const CLOCK_FOCUS := Vector3(-1.85,1.09,5.97)
+const OFFICE_FOCUS := Vector3(-3.64,1.28,4.55)
 
 func postcard_view():
 	reset_view()
@@ -513,9 +515,15 @@ func postcard_view():
 
 func depot_view():
 	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
+	var office := not follow and focus==CLOCK_FOCUS and distance==5.9
 	reset_view()
-	if close_up:
-		focus = Vector3(-1.85,1.09,5.97)
+	if office:
+		focus = OFFICE_FOCUS
+		distance = 4.65
+		pitch = 0.114
+		yaw = -1.23
+	elif close_up:
+		focus = CLOCK_FOCUS
 		distance = 5.9
 		pitch = 0.13
 		yaw = -0.16

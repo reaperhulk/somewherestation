@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["band-boarding","copper-wire","insulators","book-cart","lending-desk","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["band-boarding","copper-wire","insulators","book-cart","lending-desk","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -136,6 +136,11 @@ func run():
 	ui.controls.hide()
 	game.update_view()
 	await capture("pilot")
+	game.depot_view()
+	game.depot_view()
+	game.depot_view()
+	assert(game.focus==game.OFFICE_FOCUS)
+	await capture("ticket-office")
 	ui.controls.show()
 	ui.views.pressed.emit()
 	press("Creek trestle")
@@ -325,6 +330,10 @@ func run():
 			game._process(2.8)
 			assert(keeper.parts[2].get_instance_transform(keeper.glove).origin.y<keeper.SHOULDER.y)
 			await capture("lamplight")
+			for i in 3:
+				game.depot_view()
+			assert(game.focus==game.OFFICE_FOCUS and game.evening==1.0)
+			await capture("oil-lamp")
 			game.reset_view()
 			ui.controls.show()
 		else:

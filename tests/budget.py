@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 # Godot 4.7.2, Mesa software Vulkan, 960 x 540, after removing collapsed triangles.
-BASELINES = {"eco": (59, 90042), "balanced": (59, 93700), "ultra": (73, 124706)}
+BASELINES = {"eco": (59, 90330), "balanced": (59, 93988), "ultra": (73, 124802)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)
@@ -27,10 +27,12 @@ if __name__ == "__main__":
     # Check stationary views separately at the campaign capture resolution.
     town = Path("build/town.log").read_text()
     views = {
-        "station": (65, 98896),
-        "pilot": (45, 94170),
-        "ticket-window": (32, 93598),
-        "night": (73, 110640),
+        "station": (65, 99184),
+        "pilot": (45, 94362),
+        "ticket-office": (58, 118788),
+        "oil-lamp": (35, 102528),
+        "ticket-window": (32, 93790),
+        "night": (73, 110928),
         "fair": (27, 96032),
         "concert": (29, 112620),
         "cider": (28, 117528),
@@ -39,17 +41,17 @@ if __name__ == "__main__":
         "gallery": (26, 125326),
         "wire-office": (22, 123776),
         "lending-desk": (22, 126320),
-        "postcard": (54, 147956),
-        "night-coach": (63, 170008),
+        "postcard": (54, 148148),
+        "night-coach": (63, 170200),
         "boarding": (65, 84844),
         "band-boarding": (57, 82264),
         "insulators": (56, 105216),
         "copper-wire": (54, 104574),
         "book-cart": (58, 103228),
-        "east-tunnel": (39, 100094),
-        "trestle": (37, 98902),
+        "east-tunnel": (39, 100358),
+        "trestle": (37, 99094),
         "newsstand": (23, 101934),
-        "north-row": (54, 137914),
+        "north-row": (54, 138106),
     }
     for scene, baseline in views.items():
         match = re.search(rf"TOWN {scene} calls=(\d+) primitives=(\d+)", town)

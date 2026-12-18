@@ -29,6 +29,7 @@ var mail_level := 0
 var cider_steam: CPUParticles3D
 var musicians: MeshInstance3D
 var press: MeshInstance3D
+const OFFICE = 1 # Interior projection in the glass batch.
 const COACH_GLASS = 14
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -328,17 +329,27 @@ func depot():
 				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)
 	platform = preload("res://platform.gd").new()
 	platform.build(self)
-	house(-1,4.1,5.6,1.95,"e7bb78",true)
+	house(-1,4.1,5.6,1.95,"b0875c",true)
 	ticket_window()
+	for x in [-3.78,1.78]:
+		part(Vector3(x,1.12,5.155),Vector3(0.109,1.58,0.122),GREEN)
 	for x in [-2.736,0.736]:
+		for side in [-1,1]:
+			part(Vector3(x+side*0.36,1.153,5.292),Vector3(0.066,0.958,0.058),"41634d",Vector3.ZERO,5)
+		part(Vector3(x,1.234,5.295),Vector3(0.7,0.031,0.035),"946035",Vector3.ZERO,5)
+		part(Vector3(x,1.724,5.246),Vector3(0.983,0.043,0.23),"48654b",Vector3.ZERO,5)
+		part(Vector3(x,0.596,5.219),Vector3(0.778,0.063,0.119),"365842",Vector3.ZERO,5)
 		part(Vector3(x,0.655,5.259),Vector3(0.91,0.056,0.205),GREEN)
 		part(Vector3(x,1.668,5.239),Vector3(0.91,0.082,0.179),GREEN)
 	for side in [-1,1]:
-		part(Vector3(-1+side*0.143,1.256,5.297),Vector3(0.25,0.518,0.028),"ffbe56",Vector3.ZERO,4)
+		part(Vector3(-1+side*0.143,1.256,5.297),Vector3(0.25,0.518,0.028),"ffbe56",Vector3.ZERO,4,OFFICE)
 		part(Vector3(-1+side*0.143,0.636,5.296),Vector3(0.219,0.424,0.039),"37604a")
 	part(Vector3(-0.78,0.916,5.335),Vector3(0.069,0.094,0.067),BRASS)
 	for x in [-3.7,-2,0,1.7]:
 		post(x,5.95,1.96,GREEN)
+		for y in [0.765,1.57]:
+			part(Vector3(x,y,5.95),Vector3(0.147,0.048,0.147),"466953",Vector3.ZERO,5)
+		part(Vector3(x,0.35,5.95),Vector3(0.2,0.063,0.2),"294137",Vector3.ZERO,5)
 		part(Vector3(x,1.776,6.078),Vector3(0.13,0.22,0.13),"ffbd43",Vector3.ZERO,4)
 		for y in [1.654,1.895]:
 			part(Vector3(x,y,6.078),Vector3(0.19,0.047,0.19),IRON)
@@ -378,16 +389,24 @@ func depot():
 func house(x,z,w,h,paint,station := false):
 	part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
 	for i in int(h/0.13):
-		part(Vector3(x,i*0.13,z+1.05),Vector3(w,0.024,0.04),WOOD)
+		if station:
+			# The wall casts the shadow for the thin courses of siding.
+			part(Vector3(x,i*0.13+0.063,z+1.064),Vector3(w,0.123,0.029),
+				["dfbd88","d1aa74","e2bf8c","dab883"][i%4],Vector3(-0.105,0,0),5)
+		else:
+			part(Vector3(x,i*0.13,z+1.05),Vector3(w,0.024,0.04),WOOD)
 	for side in [-1,1]:
 		part(Vector3(x,h+0.34,z+side*0.86),Vector3(w+0.5,0.14,1.88),ROOF,Vector3(0.34*side,0,0))
 		for j in int(w*4):
 			part(Vector3(x-w/2+j*0.25,h+0.42,z+side*0.86),Vector3(0.028,0.034,1.88),"763725",Vector3(0.34*side,0,0),5 if station else 0)
 		var wx = x+side*w*0.31
 		part(Vector3(wx,1.16,z+1.1),Vector3(0.78,1,0.09),GREEN)
-		for a in [-1,1]:
-			for b in [-1,1]:
-				part(Vector3(wx+a*0.16,1.16+b*0.2,z+1.16),Vector3(0.26,0.34,0.04),"ffbe56",Vector3.ZERO,4)
+		if station:
+			part(Vector3(wx,1.16,z+1.16),Vector3(0.651,0.846,0.042),"ffbe56",Vector3.ZERO,4,OFFICE)
+		else:
+			for a in [-1,1]:
+				for b in [-1,1]:
+					part(Vector3(wx+a*0.16,1.16+b*0.2,z+1.16),Vector3(0.26,0.34,0.04),"ffbe56",Vector3.ZERO,4)
 	part(Vector3(x,0.86,z+1.12),Vector3(0.68,1.72,0.13),GREEN)
 	if not station:
 		part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
@@ -724,18 +743,28 @@ func ticket_window():
 	for side in [-1,1]:
 		part(bay+Vector3(0,0.78,side*0.65),Vector3(1.05,1.55,0.064),GREEN)
 		for i in 3:
-			part(bay+Vector3(-0.32+0.32*i,0.98,side*0.69),Vector3(0.26,0.72,0.027),"e49b42",Vector3.ZERO,4)
+			part(bay+Vector3(-0.32+0.32*i,0.98,side*0.69),Vector3(0.26,0.72,0.027),"e49b42",Vector3.ZERO,4,OFFICE)
 		part(bay+Vector3(0,1.56,side*0.41),Vector3(1.28,0.09,0.91),ROOF,Vector3(0.33*side,0,0))
 		part(bay+Vector3(0,1.45,side*0.82),Vector3(1.31,0.09,0.084),GREEN)
 	part(bay+Vector3(-0.49,0.8,0),Vector3(0.077,1.53,1.34),GREEN)
 	for j in 4:
 		var z := -0.45+0.3*j
-		part(bay+Vector3(-0.54,0.97,z),Vector3(0.035,0.72,0.244),"e49b42",Vector3.ZERO,4)
+		part(bay+Vector3(-0.54,0.97,z),Vector3(0.035,0.72,0.244),"e49b42",Vector3.ZERO,4,OFFICE)
 		part(bay+Vector3(-0.54,0.28,z),Vector3(0.04,0.39,0.24),"f2d29a")
 	for y in [0.52,1.13,1.38]:
 		part(bay+Vector3(-0.58,y,0),Vector3(0.09,0.047,1.4),GREEN)
+	# Panel mouldings, an oak counter and an attic vent over the bay.
+	for side in [-1,1]:
+		part(bay+Vector3(-0.55,0.933,0.646*side),Vector3(0.085,1.22,0.085),"365842")
+		part(bay+Vector3(0,0.53,0.71*side),Vector3(1.15,0.061,0.13),"3f6046",Vector3.ZERO,5)
+		part(bay+Vector3(0,0.27,0.69*side),Vector3(0.79,0.32,0.034),"dfb780",Vector3.ZERO,5)
+	part(bay+Vector3(-0.62,0.558,0),Vector3(0.166,0.041,1.48),"966134")
+	part(bay+Vector3(-0.56,0.062,0),Vector3(0.092,0.09,1.41),"365842")
+	part(Vector3(-3.882,2.242,4.1),Vector3(0.074,0.397,0.356),GREEN)
+	for i in 5:
+		part(Vector3(-3.932,2.107+i*0.065,4.1),Vector3(0.063,0.027,0.272),"59705a",Vector3(0,0,0.49),5)
 	for i in 12:
-		part(Vector3(-3.81,1.96+i*0.05,4.1),Vector3(0.09,0.052,3.25-i*0.26),"c88b4c")
+		part(Vector3(-3.81,1.96+i*0.05,4.1),Vector3(0.09,0.052,3.25-i*0.26),"d2a56f")
 	for side in [-1,1]:
 		part(Vector3(-4,2.26,4.1+0.86*side),Vector3(0.09,0.124,1.92),GREEN,Vector3(0.34*side,0,0))
 	for x in [-3.7,-2,0,1.7]:

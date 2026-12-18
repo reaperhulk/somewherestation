@@ -141,7 +141,7 @@ The planner includes reading bonuses in the fare. Select a borrowed title at the
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
-| D | Watch the depot. Press D again for the stationmaster and clock. The last coach clears the flag about four seconds after departure. |
+| D | Cycle between the depot, stationmaster and ticket office. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | B | Watch the train cross the timber trestle about three seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
@@ -190,6 +190,8 @@ Press F and zoom in alongside the cab to see the engineer. Orbit to the other si
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
+Press **D** three times from the whole railway, then **L** for dusk. Orbit the ticket bay to see the brass lamp move against the sorting shelves behind it. The window shader projects two interior layers at different depths on opaque panes. The wall casts the shadow for the siding and the smaller trim pieces share a batch with the roof seams. The counters measure the geometry and draws, leaving the cost of shading the glass unmeasured.
+
 The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
 The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the six station sounds and both telegraph key strokes. No sample packs are needed.
@@ -216,6 +218,7 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | No. 7 metalwork and pilot | 59 / 93,624 | 59 / 98,992 | 73 / 131,194 |
 | Valley skyline and carriage windows | 59 / 93,634 | 59 / 99,002 | 73 / 131,204 |
 | Shared rock and prop meshes | 59 / 90,042 | 59 / 93,700 | 73 / 124,706 |
+| Depot siding and ticket office | 59 / 90,330 | 59 / 93,988 | 73 / 124,802 |
 
 The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra.
 
@@ -229,29 +232,31 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 65 | 98,896 |
-| No. 7 close-up | 45 | 94,170 |
-| Stationmaster at departure | 32 | 93,598 |
+| Occupied platform | 65 | 99,184 |
+| No. 7 close-up | 45 | 94,362 |
+| Ticket office with train parked | 58 | 118,788 |
+| Ticket office at dusk | 35 | 102,528 |
+| Stationmaster at departure | 32 | 93,790 |
 | Loading survey stakes | 65 | 84,844 |
 | Musicians boarding | 57 | 82,264 |
 | Glass insulators | 56 | 105,216 |
 | Copper wire | 54 | 104,574 |
 | Traveling library parcel | 58 | 103,228 |
 | Loading water pipes | 71 | 89,868 |
-| Creek crossing | 37 | 98,902 |
-| East tunnel | 39 | 100,094 |
-| Town at dusk | 73 | 110,640 |
+| Creek crossing | 37 | 99,094 |
+| East tunnel | 39 | 100,358 |
+| Town at dusk | 73 | 110,928 |
 | Bandstand | 29 | 112,620 |
 | Valley fair | 27 | 96,032 |
-| North Row | 54 | 137,914 |
+| North Row | 54 | 138,106 |
 | Completed newsstand | 23 | 101,934 |
 | Completed cider stall | 28 | 117,528 |
 | Copper Hotel balcony | 25 | 123,882 |
 | Traveling exhibition | 26 | 125,326 |
 | Telegraph office with all three lamps | 22 | 123,776 |
 | Library with nine readings | 22 | 126,320 |
-| Valley postcard at dusk | 54 | 147,956 |
-| Occupied passenger coach at dusk | 63 | 170,008 |
+| Valley postcard at dusk | 54 | 148,148 |
+| Occupied passenger coach at dusk | 63 | 170,200 |
 
 The travelers and freight reuse box, cylinder and sphere batches. The striped survey rods add 360 primitives at the same 65 draw calls in the wide boarding view. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone.
 

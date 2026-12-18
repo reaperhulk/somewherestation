@@ -26,6 +26,9 @@ func check_trip():
 	game._unhandled_input(key)
 	assert(game.distance==5.9 and not game.follow)
 	game._unhandled_input(key)
+	assert(game.focus==game.OFFICE_FOCUS and game.distance==4.65)
+	assert(game.camera.position.z<6.35)
+	game._unhandled_input(key)
 	assert(game.distance==10.8)
 	var depot = game.scenery.depot_batches
 	assert(not depot.is_empty())

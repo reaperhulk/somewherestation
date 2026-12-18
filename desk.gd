@@ -419,7 +419,7 @@ func open(which: String):
 			copy("Drag to orbit, right-drag to pan, scroll or pinch to zoom.")
 			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
 			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
-			button(sheet,"Depot    /    D    •    Press again for the stationmaster",view.bind(game.depot_view))
+			button(sheet,"Depot    /    D    •    Cycle through clock and ticket office",view.bind(game.depot_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			if game.follow:
 				button(sheet,"No. 7 close-up    /    N",view.bind(game.number_seven))
