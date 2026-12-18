@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("supply-") or title in ["hand-press","water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -228,7 +228,7 @@ func run():
 				assert(game.platform_mode and ui.page=="freight" and game.focus.x>3.5)
 			press(game.service.TOWNS[town])
 		assert(game.party.visible and game.cargo.visible)
-		var style := ["stakes","timber","paper","tin","desk","pipe","trunk","trees","medicine"][trip] as String
+		var style := ["stakes","timber","paper","tin","desk","pipe","press","trees","medicine"][trip] as String
 		assert(game.cargo.packing==style)
 		assert(game.loading[0].request==game.service.PEOPLE[town][trip/3])
 		assert(game.loading[1].request==game.service.CARGO[town][trip/3])
@@ -274,6 +274,10 @@ func run():
 		elif trip==1:
 			game._process(0.5)
 			assert(game.party.visible and game.cargo.visible)
+		elif trip==6:
+			game.platform_view(1)
+			game._process(0.74)
+			await capture("hand-press")
 		elif trip in [2,5,7,8]:
 			game.platform_view()
 			game._process(0.94)
@@ -424,6 +428,17 @@ func run():
 			if trip==2 and kind==0:
 				await capture("guests")
 			press(game.service.TOWNS[people if kind==0 else freight])
+		if trip<6:
+			var load_name: String = ["printshop","type","mill","barrel","timber","band"][trip]
+			assert(game.cargo.packing==load_name)
+			assert(game.cargo.get_child_count()==3)
+			var pieces := 0
+			for item in game.cargo.actors:
+				pieces += item[2].size()
+			assert(pieces<=72)
+			game.platform_view(1)
+			game._process(0.74)
+			await capture("supply-"+load_name)
 		ui.choose(2)
 		ui.choose(3)
 		assert(game.moving)

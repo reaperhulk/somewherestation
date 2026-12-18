@@ -209,6 +209,8 @@ Press **P** at the depot to see both doors. For a close-up, open Passengers or F
 
 The last passenger turns to wave. Watch for cornets, striped survey rods, school slates, bundles of newspapers and medical bags. The nine charter shipments have different models. Later trains carry barrels, produce crates, brass sounders, glass insulators and spools of copper wire. Some loads still travel in ordinary wooden boxes.
 
+Watch Red Bluff’s third shipment for Edith’s hand press and a cabinet of movable type. When you build the fair, her press travels with two tins of ink and a roller. The type cases follow on a separate train. Cottonwood’s mill comes with a basket of orchard apples. The last load for Silver Bend brings a cornet in its velvet case and a rope-tension drum.
+
 A library shipment puts a strapped book on the second crate. The cover matches its spine at the lending desk. If a full shelf prevents delivery, booking passengers to the same town makes room for the exchange. You can see the parcel change as long as freight is still boarding.
 
 Choose **Ambience** in Settings or the station ledger to cycle through Quiet (default), Full and Off. Press B to hear running water by the trestle. Press L to hear the birds give way to crickets. Turning ambience off leaves the engine, station effects and music on. M mutes everything and remembers the ambience level.
@@ -309,6 +311,13 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Traveling library parcel | 58 | 103,228 |
 | Water crane pouring | 47 | 105,936 |
 | Water tower | 43 | 100,434 |
+| Edith’s hand press and type cabinet | 51 | 65,790 |
+| Gazette press and ink kit | 52 | 69,388 |
+| Two type cabinets | 49 | 67,746 |
+| Cider mill and apples | 54 | 76,412 |
+| Apple barrels | 50 | 75,406 |
+| Bandstand lumber | 50 | 76,884 |
+| Cornet and drum | 52 | 78,076 |
 | Loading water pipes | 71 | 89,868 |
 | Creek crossing | 37 | 97,500 |
 | Water’s edge | 32 | 90,672 |
@@ -334,7 +343,7 @@ The three pots and fifteen flower stems share a single indexed mesh of 2,102 tri
 
 The almanac stores its nine pairings in dispatch order. The campaign test walks all 2,592 valid page orders and checks that every printable choice leads to a complete set. The launch test closes the game at the first binding and checks the book after restart. The illustrated pages use two ink colors and draw only while open. Bound volumes share the town’s existing batches.
 
-The travelers and freight reuse box, cylinder and sphere batches. The striped survey rods add 360 primitives at the same 65 draw calls in the wide boarding view. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone.
+The travelers and freight reuse box, cylinder and sphere batches. The striped survey rods add 360 primitives at the same 65 draw calls in the wide boarding view. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone. The six fair shipments reuse those same three batches. The campaign test limits each pair of loads to 72 moving pieces and captures each one 0.74 seconds into boarding.
 
 The exhibition prints use a single texture with three 512 × 288 regions. They share one draw call without shadows. The game allocates the gallery only after funding it and updates the texture when a new or replacement print arrives. Rebuilding other parts of the street keeps the texture in place.
 

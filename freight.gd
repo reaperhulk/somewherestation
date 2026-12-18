@@ -21,10 +21,16 @@ func prepare(request: String, book := -1):
 		"Apple saplings","Orange seedlings": style = "trees"
 		"School desks": style = "desk"
 		"Water pipes": style = "pipe"
-		"Apple barrels","Wildflower honey","Printer’s ink": style = "barrel"
+		"Apple barrels","Wildflower honey": style = "barrel"
+		"Printer’s ink": style = "ink"
 		"Medical supplies": style = "medicine"
 		"Dried red chiles","Winter pears","Peach baskets": style = "fruit"
-		"Glass plates","Indigo cloth","Hand press","A printing press","Cider mill","Brass instruments": style = "trunk"
+		"Glass plates","Indigo cloth": style = "trunk"
+		"A printing press": style = "press"
+		"Hand press": style = "printshop"
+		"Type cases": style = "type"
+		"Cider mill": style = "mill"
+		"Brass instruments": style = "band"
 	if packing==style and parcel==book and style!="fruit":
 		return
 	parcel = book
@@ -62,7 +68,28 @@ func book_crate(pos: Vector3, book: int):
 func load_parts(pos: Vector3, request: String):
 	var p := pos-Vector3.UP*0.28
 	var oak := "c28244"
+	# The leading piece also travels alone when a library parcel takes the second slot.
+	var leading := actors.is_empty()
 	match packing:
+		"press","printshop":
+			if leading:
+				hand_press(p)
+			elif packing=="printshop":
+				ink_kit(p)
+			else:
+				type_case(p)
+		"type": type_case(p)
+		"ink": ink_kit(p)
+		"mill":
+			if leading:
+				cider_mill(p)
+			else:
+				mill_basket(p)
+		"band":
+			if leading:
+				cornet(p)
+			else:
+				drum(p)
 		"copper":
 			part(pos,Vector3(0.426,0.461,0.426),"cb612e",Vector3.ZERO,1,2)
 			for i in 9:
@@ -162,3 +189,114 @@ func load_parts(pos: Vector3, request: String):
 				part(pos+Vector3(0,0,-0.271),Vector3(0.35,0.35,0.018),"fff0d2")
 				for i in 2:
 					part(pos+Vector3(0,0,-0.282),Vector3(0.075,0.269,0.01),"225168",Vector3(0,0,i*PI/2))
+
+func hand_press(p: Vector3):
+	var enamel := "20433c"
+	part(p+Vector3.UP*0.045,Vector3(0.55,0.09,0.48),WOOD)
+	part(p+Vector3.UP*0.104,Vector3(0.51,0.046,0.41),IRON)
+	for side in [-1,1]:
+		var foot := p+Vector3(0.209*side,0,0.034)
+		part(foot+Vector3.UP*0.35,Vector3(0.057,0.47,0.088),enamel)
+		for y in [0.157,0.542]:
+			part(foot+Vector3.UP*y,Vector3(0.081,0.047,0.11),BRASS)
+		part(foot+Vector3(0,0.199,-0.09),Vector3(0.041,0.235,0.049),enamel,Vector3(0.76,0,0))
+	part(p+Vector3(0,0.594,0.034),Vector3(0.51,0.089,0.123),enamel)
+	part(p+Vector3(0,0.59,-0.034),Vector3(0.24,0.032,0.014),BRASS)
+	part(p+Vector3(0,0.215,-0.049),Vector3(0.35,0.066,0.43),IRON)
+	part(p+Vector3(0,0.259,-0.058),Vector3(0.31,0.024,0.393),"ffe4b4")
+	part(p+Vector3(0,0.395,0.034),Vector3(0.32,0.061,0.31),enamel)
+	part(p+Vector3(0,0.504,0.034),Vector3(0.085,0.178,0.085),IRON,Vector3.ZERO,1)
+	part(p+Vector3(0,0.444,0.034),Vector3(0.151,0.041,0.151),BRASS,Vector3.ZERO,1)
+	part(p+Vector3(0,0.483,-0.084),Vector3(0.048,0.284,0.048),BRASS,Vector3(PI/2,0,0),1)
+	part(p+Vector3(0,0.483,-0.229),Vector3(0.108,0.064,0.108),"973521",Vector3(PI/2,0,0),1)
+
+func type_case(p: Vector3):
+	part(p+Vector3.UP*0.167,Vector3(0.548,0.334,0.452),WOOD)
+	for i in 3:
+		var drawer := p+Vector3(0,0.064+i*0.1,-0.235)
+		part(drawer,Vector3(0.503,0.087,0.022),"bb6733")
+		for side in [-1,1]:
+			part(drawer+Vector3(0.15*side,0,-0.023),Vector3(0.081,0.032,0.032),BRASS)
+	for i in 5:
+		part(p+Vector3((i-2)*0.134,0.365,0),Vector3(0.018,0.076,0.461),"cf9250")
+	for j in 4:
+		part(p+Vector3(0,0.365,(j-1.5)*0.148),Vector3(0.55,0.076,0.018),"cf9250")
+	for i in 12:
+		var tray := p+Vector3((i%4-1.5)*0.134,0.355,(i/4-1)*0.148)
+		part(tray,Vector3(0.103,0.051,0.103),"938a7b" if i%3 else "46434a",Vector3.ZERO,0,2)
+
+func cider_mill(p: Vector3):
+	part(p+Vector3.UP*0.041,Vector3(0.57,0.082,0.48),WOOD)
+	for side in [-1,1]:
+		part(p+Vector3(side*0.24,0.314,0),Vector3(0.062,0.49,0.104),"9a321d")
+		part(p+Vector3(side*0.24,0.556,-0.061),Vector3(0.036,0.035,0.036),BRASS)
+	part(p+Vector3.UP*0.559,Vector3(0.568,0.076,0.108),"9a321d")
+	part(p+Vector3.UP*0.247,Vector3(0.348,0.33,0.348),WOOD,Vector3.ZERO,1)
+	for i in 12:
+		var a := i*TAU/12
+		part(p+Vector3(0.177*sin(a),0.248,0.177*cos(a)),Vector3(0.086,0.33,0.024),"d48d48",Vector3(0,a,0))
+	for h in [0.137,0.356]:
+		part(p+Vector3.UP*h,Vector3(0.398,0.036,0.398),IRON,Vector3.ZERO,1)
+	part(p+Vector3.UP*0.423,Vector3(0.335,0.036,0.335),"eabc76",Vector3.ZERO,1)
+	part(p+Vector3.UP*0.544,Vector3(0.064,0.21,0.064),IRON,Vector3.ZERO,1)
+	part(p+Vector3.UP*0.635,Vector3(0.41,0.035,0.035),BRASS)
+	part(p+Vector3(0,0.108,-0.223),Vector3(0.078,0.046,0.118),IRON)
+
+func mill_basket(p: Vector3):
+	part(p+Vector3.UP*0.176,Vector3(0.49,0.35,0.49),"c47c39",Vector3.ZERO,1)
+	for y in [0.054,0.279,0.344]:
+		part(p+Vector3.UP*y,Vector3(0.517,0.036,0.517),WOOD,Vector3.ZERO,1)
+	for i in 8:
+		var a := i*TAU/8
+		part(p+Vector3(0.166*sin(a),0.369,0.166*cos(a)),Vector3.ONE*0.132,"b52f14" if i%3 else "e29322",Vector3.ZERO,2)
+	for i in 3:
+		var a := i*TAU/3
+		part(p+Vector3(0.078*sin(a),0.444,0.078*cos(a)),Vector3.ONE*0.148,"d74312",Vector3.ZERO,2)
+
+func cornet(p: Vector3):
+	# Open traveling case with velvet lining, bell and three piston valves.
+	part(p+Vector3.UP*0.113,Vector3(0.566,0.226,0.396),IRON)
+	part(p+Vector3.UP*0.225,Vector3(0.535,0.027,0.365),"8d1c29")
+	part(p+Vector3(0,0.384,0.181),Vector3(0.564,0.337,0.036),IRON)
+	part(p+Vector3(0,0.384,0.159),Vector3(0.515,0.29,0.017),"802031")
+	for side in [-1,1]:
+		part(p+Vector3(0.206*side,0.181,-0.204),Vector3(0.039,0.073,0.02),BRASS)
+	var axis := Vector3(0,0,PI/2)
+	for y in [0.261,0.332]:
+		part(p+Vector3(0.031,y,0),Vector3(0.037,0.358,0.037),BRASS,axis,1)
+	part(p+Vector3(0.201,0.299,0),Vector3(0.047,0.105,0.047),BRASS,Vector3.ZERO,1)
+	for i in 3:
+		var valve := p+Vector3(i*0.061,0.334,0)
+		part(valve,Vector3(0.046,0.165,0.046),BRASS,Vector3.ZERO,1)
+		part(valve+Vector3.UP*0.091,Vector3(0.046,0.021,0.046),"fff0ce",Vector3.ZERO,1)
+	for i in 5:
+		var d := 0.064+0.008*i*i
+		part(p+Vector3(-0.148-0.025*i,0.332,0),Vector3(d,0.027,d),BRASS,axis,1)
+	part(p+Vector3(-0.263,0.332,0),Vector3(0.15,0.007,0.15),"693517",axis,1)
+
+func drum(p: Vector3):
+	part(p+Vector3.UP*0.193,Vector3(0.458,0.374,0.458),"9a271e",Vector3.ZERO,1,2)
+	for y in [0.027,0.353]:
+		part(p+Vector3.UP*y,Vector3(0.503,0.048,0.503),BRASS,Vector3.ZERO,1)
+	part(p+Vector3.UP*0.381,Vector3(0.454,0.018,0.454),"f4d39b",Vector3.ZERO,1)
+	for i in 12:
+		var a := i*TAU/12
+		part(p+Vector3(0.236*sin(a),0.189,0.236*cos(a)),Vector3(0.016,0.303,0.017),"ffe2ac",Vector3(0,a,0.382 if i%2 else -0.382))
+	for side in [-1,1]:
+		part(p+Vector3(0,0.402,0.065*side),Vector3(0.395,0.023,0.024),WOOD,Vector3(0,0.19*side,0))
+
+func ink_kit(p: Vector3):
+	part(p+Vector3.UP*0.094,Vector3(0.54,0.188,0.43),WOOD)
+	for y in [0.036,0.172]:
+		part(p+Vector3.UP*y,Vector3(0.569,0.052,0.458),"c5854d")
+	for side in [-1,1]:
+		var tin := p+Vector3(side*0.126,0.302,-0.069)
+		part(tin,Vector3(0.218,0.234,0.218),IRON,Vector3.ZERO,1)
+		part(tin,Vector3(0.221,0.128,0.221),"f6dfa6",Vector3.ZERO,1)
+		part(tin+Vector3.UP*0.122,Vector3(0.23,0.028,0.23),BRASS,Vector3.ZERO,1)
+		part(tin+Vector3.UP*0.14,Vector3(0.172,0.012,0.172),"a32c1b" if side==1 else IRON,Vector3.ZERO,1)
+	var axle := p+Vector3(0,0.298,0.118)
+	part(axle,Vector3(0.045,0.548,0.045),BRASS,Vector3(0,0,PI/2),1)
+	part(axle,Vector3(0.138,0.353,0.138),"342528",Vector3(0,0,PI/2),1)
+	for side in [-1,1]:
+		part(axle+Vector3(0.212*side,-0.051,0),Vector3(0.037,0.122,0.054),IRON)
