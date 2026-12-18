@@ -270,6 +270,8 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE:
 			if desk.page=="finale":
 				desk.acknowledge()
+			elif desk.page=="letters":
+				desk.open("town")
 			elif desk.page=="":
 				desk.open("menu")
 			else:

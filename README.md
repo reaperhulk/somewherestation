@@ -11,7 +11,7 @@ Download **Somewhere-Station** from the latest successful [Railway run](https://
 1. Book one passenger group and one shipment. Choose the same destination to earn a stamp and fulfill a local request. The two highest bids go to different towns and pay more cash but award no stamp together. Revise a booking any time before departure.
 2. Fill the tender and dispatch the train. Fares and stamps are credited immediately. The 14-second circuit brings in the next day’s requests.
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
-4. Finish all nine requests and light Main Street to see the dedication. You can keep playing indefinitely. There are no missed deadlines.
+4. Finish all nine requests and light Main Street to see the dedication. You can keep playing indefinitely. Open Town and choose Letters from the valley to revisit each delivery or find the next pairing. There are no missed deadlines.
 
 | Control | Action |
 | --- | --- |
@@ -31,7 +31,7 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and nine gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and ten gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and uses FFmpeg to encode an MP4. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.

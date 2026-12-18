@@ -12,6 +12,8 @@ func capture(title: String):
 		return
 	for i in 4:
 		await RenderingServer.frame_post_draw
+	if ui.page!="":
+		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
 	if title in ["station","night"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
@@ -34,9 +36,18 @@ func run():
 	assert(not game.persist)
 	ui = game.desk
 	ui.open("welcome")
+	assert(ui.actions[0].focus_mode==Control.FOCUS_NONE)
+	assert(root.gui_get_focus_owner().text=="Open the station")
 	await capture("guide")
 	press("Open the station")
+	assert(ui.actions[0].focus_mode==Control.FOCUS_ALL)
 	await capture("station")
+	ui.choose(4)
+	press("Letters")
+	assert("survey stakes" in ui.sheet.get_child(3).text)
+	assert("Awaiting" in ui.sheet.get_child(5).text)
+	press("Back to Main Street")
+	press("Back")
 	ui.controls.hide()
 	game.update_view()
 	await capture("diorama")
@@ -65,6 +76,15 @@ func run():
 			ui.actions[4].pressed.emit()
 			if trip==8:
 				await capture("town")
+				press("Letters")
+				for route in 3:
+					assert(ui.letter_route==route)
+					for index in 3:
+						assert(ui.sheet.get_child(3+2*index).text==game.service.LETTERS[route][index])
+					if route==1:
+						await capture("letters")
+					press("Next town")
+				press("Back to Main Street")
 			press("Build")
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
@@ -77,6 +97,9 @@ func run():
 	await capture("main-street")
 	ui.controls.show()
 	ui.open("menu")
+	press("New railway")
+	assert(root.gui_get_focus_owner().text=="Back")
+	press("Back")
 	press("Sound")
 	assert(game.muted)
 	press("Graphics")

@@ -8,6 +8,7 @@ const RED = "963e27"
 var game
 var s
 var page := ""
+var letter_route := 0
 var shade := ColorRect.new()
 var sheet := VBoxContainer.new()
 var actions := []
@@ -165,14 +166,21 @@ func choose(index: int):
 				game.act(index)
 		4: open("town")
 
+func set_desk_focus(enabled: bool):
+	for item in actions+[menu]:
+		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+
 func close():
+	set_desk_focus(true)
 	page = ""
 	shade.hide()
 	menu.release_focus()
 	game.refresh()
 
 func open(which: String):
+	set_desk_focus(false)
 	page = which
+	sheet.add_theme_constant_override("separation",8 if page=="town" else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -183,6 +191,8 @@ func open(which: String):
 			booking(int(page=="freight"))
 		"town":
 			town()
+		"letters":
+			letters()
 		"welcome":
 			heading("Your first departure")
 			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
@@ -209,6 +219,20 @@ func open(which: String):
 			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
 			button(sheet,"New railway",open.bind("restart"))
 			button(sheet,"Save and quit",game.exit_game)
+	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
+	var choices := []
+	for item in sheet.get_children():
+		if item is Button and not item.disabled:
+			choices.append(item)
+	for i in choices.size():
+		var item: Button = choices[i]
+		item.focus_previous = item.get_path_to(choices[i-1])
+		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
+		item.focus_neighbor_top = item.focus_previous
+		item.focus_neighbor_bottom = item.focus_next
+	if not choices.is_empty():
+		choices[-1 if page=="restart" else 0].grab_focus()
+
 
 func heading(value: String):
 	label(sheet,value,29,INK,true)
@@ -248,7 +272,26 @@ func town():
 		button(sheet,"Build %s    /    $%d"%[s.PROJECTS[s.level],cost],construct,RED).disabled = not s.ready_to_build()
 	else:
 		copy("The railway is complete. Keep running trains for the valley.")
+	button(sheet,"Letters from the valley",open.bind("letters"))
 	button(sheet,"Back",close,INK)
+
+func letters():
+	heading("Letters from "+s.TOWNS[letter_route])
+	for i in 3:
+		var received: bool = s.stamps[letter_route]>i
+		label(sheet,"No. %d     /     %s"%[i+1,s.PEOPLE[letter_route][i]],18,GREEN,true)
+		if received:
+			copy(s.LETTERS[letter_route][i])
+		elif s.stamps[letter_route]==i:
+			copy("Send %s with this group to earn the next stamp."%s.CARGO[letter_route][i].to_lower())
+		else:
+			copy("Awaiting earlier deliveries.")
+	button(sheet,"Next town    /    "+s.TOWNS[(letter_route+1)%3],next_route)
+	button(sheet,"Back to Main Street",open.bind("town"),INK)
+
+func next_route():
+	letter_route = (letter_route+1)%3
+	open("letters")
 
 func construct():
 	close()
