@@ -1,13 +1,15 @@
 extends Node3D
 
 # Batch repeated parts per moving assembly, keeping paint as per-instance data.
+const FINISH = preload("res://finishes.gdshader")
 var groups := [[], [], [], [], [], []]
 var fan: MultiMeshInstance3D
 var moving_stock := false
 var scatter: MultiMeshInstance3D
+var flora
 static var grain: ImageTexture
 
-static func surface() -> StandardMaterial3D:
+static func noise_texture() -> Texture2D:
 	if not grain:
 		var noise := FastNoiseLite.new()
 		noise.frequency = 0.042
@@ -15,18 +17,22 @@ static func surface() -> StandardMaterial3D:
 		var img := noise.get_seamless_image(512,512)
 		img.generate_mipmaps()
 		grain = ImageTexture.create_from_image(img)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_texture = grain
-	paint.uv1_triplanar = true
-	paint.uv1_world_triplanar = true
-	paint.uv1_scale = Vector3.ONE*0.16
-	return paint
+	return grain
 
 var rng := RandomNumberGenerator.new()
 
-func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shape := 0):
+func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shape := 0, finish_id := -1):
 	var transform_part := Transform3D(Basis.from_euler(angles).scaled_local(size), p)
-	groups[shape].append([transform_part, Color(paint)])
+	if finish_id<0:
+		if paint in [IRON,BRASS,"ab301e","554c43","c1b5a2","795335","474144","522820"]:
+			finish_id = 2
+		elif paint=="897566" or shape==3:
+			finish_id = 3
+		elif shape==1 and paint=="b0703c":
+			finish_id = 1
+		else:
+			finish_id = 0
+	groups[shape].append([transform_part,Color(paint),Color(finish_id,p.x,p.z,1.0)])
 
 func post(x, z, h, color, width = 0.1):
 	part(Vector3(x,h/2,z),Vector3(width,h,width),color)
@@ -44,7 +50,7 @@ func finish():
 				drum.top_radius = 0.5
 				drum.bottom_radius = 0.5
 				drum.height = 1.0
-				drum.radial_segments = 12
+				drum.radial_segments = 16 if moving_stock else 12
 				drum.rings = 0
 				mesh = drum
 			2, 3:
@@ -52,25 +58,31 @@ func finish():
 				rock.radial_segments = 5 if shape==3 else 7
 				rock.rings = 1 if shape==3 else 2
 				mesh = rock
-		var mat := surface() if shape==0 and not moving_stock else StandardMaterial3D.new()
-		if shape==4:
-			mat.emission_enabled = true
-			mat.emission = Color("ff9a2c")
-			mat.emission_energy_multiplier = 2.0
-		if moving_stock and shape!=4:
-			mat.metallic = 0.32
-			mat.roughness = 0.32
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mesh.material = mat
+		if shape in [0,1,3,5]:
+			var mat := ShaderMaterial.new()
+			mat.shader = FINISH
+			mat.set_shader_parameter("wood",preload("res://art/timber.png"))
+			mat.set_shader_parameter("rock",preload("res://art/grit.png"))
+			mesh.material = mat
+		else:
+			var mat := StandardMaterial3D.new()
+			if shape==4:
+				mat.emission_enabled = true
+				mat.emission = Color("ff9a2c")
+				mat.emission_energy_multiplier = 0.82
+			mat.vertex_color_use_as_albedo = true
+			mat.vertex_color_is_srgb = true
+			mesh.material = mat
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
+		batch.use_custom_data = true
 		batch.mesh = mesh
 		batch.instance_count = items.size()
 		for i in items.size():
 			batch.set_instance_transform(i,items[i][0])
 			batch.set_instance_color(i,items[i][1])
+			batch.set_instance_custom_data(i,items[i][2])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
 		if shape in [3,4,5]:
@@ -90,8 +102,10 @@ func landscape(path: Curve3D):
 	rng.seed = 1887
 	var valley := preload("res://valley.gd").new()
 	add_child(valley)
-	valley.build(surface().albedo_texture)
+	valley.build(noise_texture())
 	part(Vector3(0,-1.45,0),Vector3(32.6,0.35,22.6),"452620")
+	part(Vector3(0,-1.565,0),Vector3(32.8,0.10,22.8),"71381e")
+	part(Vector3(0,-1.33,0),Vector3(32.63,0.048,22.63),"ca864a")
 	part(Vector3(0,-1.26,0),Vector3(32.23,0.09,22.23),"a66532")
 	for i in 301:
 		var angle := TAU*i/300.0
@@ -121,20 +135,22 @@ func landscape(path: Curve3D):
 				var width := (1.0-j*0.048)*rng.randf_range(1.85,2.2)
 				var y := 0.32+peak*(j+0.5)/12
 				var paint = ["974527","bd582d","a94b2a","c86634","d37747","e68a51"][j/2]
-				part(Vector3(x,y,z),Vector3(width,peak/12+0.015,width*0.64),paint,Vector3(0,i*0.09,0))
-	for i in 1750:
-		var x := rng.randf_range(-15.8,15.8)
-		var z := rng.randf_range(-10.8,10.8)
-		var radius := Vector2(x/12,z/7.8).length()
-		if abs(radius-1)<0.11 or (abs(x)<7 and abs(z)<6.4):
+				part(Vector3(x,y,z),Vector3(width,peak/12+0.015,width*0.64),paint,Vector3(0,i*0.09,0),0,3)
+	flora = preload("res://flora.gd").new()
+	add_child(flora)
+	flora.build(valley)
+	for i in 980:
+		var x := rng.randf_range(-15.86,15.86)
+		var z := rng.randf_range(-10.9,10.9)
+		var bank := valley.river(x,z)
+		if valley.rail(x,z)<0.75 or (absf(x)<7.1 and z>-3.7 and z<6.38):
 			continue
 		var y := valley.elevation(x,z)
-		if y < -0.6:
-			continue
-		var r := rng.randf_range(0.06,0.35)
-		var paint = ["846038","6d713b","ac6743","d89151","6b783f"][i%5]
-		for k in 3:
-			part(Vector3(x+0.08*k,y+r*0.34,z),Vector3(r,r*rng.randf_range(0.5,2),r),paint,Vector3(0,0,k-1),3)
+		var r := rng.randf_range(0.04,0.19)
+		if bank<1.7 or y>0.52:
+			r *= 2.55
+		var paint = ["80604e","805c47","ba7651","946952","ceb28d"][i%5]
+		part(Vector3(x,y-0.01,z),Vector3(r*1.4,r*0.89,r),paint,Vector3(0,i,0.2),3)
 	depot()
 	ranch()
 	finish()
@@ -143,7 +159,8 @@ func depot():
 	figure(Vector3(-1.55,0.34,6.06),"284051","23363c","de975e",1.08)
 	for i in 80:
 		part(Vector3(-4.94+i*0.125,0.17,4.65),Vector3(0.121,0.34,3.4),["b37747","a8683c","b87c51"][i%3])
-	house(-1,4.1,5.6,1.95,"f3ca82")
+	house(-1,4.1,5.6,1.95,"e7bb78")
+	ticket_window()
 	for x in [-3.7,-2,0,1.7]:
 		post(x,5.95,2.2,GREEN)
 		part(Vector3(x,1.92,5.85),Vector3(0.13,0.22,0.13),"ffbd43",Vector3.ZERO,4)
@@ -158,13 +175,13 @@ func depot():
 			part(Vector3(3.3,2.36+i*0.21,4.35),Vector3(1.96,0.055,1.96),IRON,Vector3.ZERO,1)
 	for i in 10:
 		part(Vector3(3.3,4+i*0.05,4.35),Vector3(2.18-i*0.21,0.065,2.18-i*0.21),ROOF,Vector3.ZERO,1)
-	for i in 3:
-		var x := -5.5-i*0.9
-		post(x,3,2.4,WOOD,0.22)
-		for side in [-1,1]:
-			part(Vector3(x+side*0.33,1.87,3),Vector3(0.12,1.31,0.12),WOOD,Vector3(0,0,-side*0.54))
-		for k in 42:
-			part(Vector3(x+clampf(rng.randfn(0,0.52),-0.74,0.74),2.6+clampf(rng.randfn(0,0.46),-0.85,0.85),3+clampf(rng.randfn(0,0.47),-0.66,0.66)),Vector3.ONE*rng.randf_range(0.48,1.1),["e9a31f","cb701a","ffc83d"][k%3],Vector3.ZERO,2)
+	for center in [Vector3(-5.76,3.1,3.1),Vector3(-7.04,2.47,3.4)]:
+		post(center.x,center.z,center.y*0.84,"543424",0.16)
+		for j in 11:
+			var height: float = center.y*rng.randf_range(0.48,0.8)
+			var angles := Vector3(0,j*2.4,rng.randf_range(0.28,0.99))
+			var axis := Basis.from_euler(angles)*Vector3.UP
+			part(Vector3(center.x,height,center.z)+axis*0.51,Vector3(0.07,1.04,0.07),WOOD,angles)
 
 func house(x,z,w,h,paint):
 	part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
@@ -193,7 +210,7 @@ func rolling_stock(engine: bool):
 				part(Vector3(x,0.18+d/2,side*(0.44+layer*0.058)),Vector3(diameter,0.108,diameter),[IRON,"522820" if d>0.5 else "ab301e",BRASS][layer],Vector3(PI/2,0,0),1)
 	if engine:
 		for i in 5:
-			part(Vector3(-0.42 if i==0 else -1.4+0.52*(i-1),1.21,0),Vector3(0.86,2.21 if i==0 else 0.046,0.86)*(1 if i==0 else 1.04),IRON if i==0 else BRASS,Vector3(0,0,PI/2),1)
+			part(Vector3(-0.42 if i==0 else -1.4+0.52*(i-1),1.21,0),Vector3(0.86,2.21 if i==0 else 0.031,0.86)*(1 if i==0 else 1.04),IRON if i==0 else BRASS,Vector3(0,0,PI/2),1)
 		for x in [-1.18,-0.49,0.12]:
 			part(Vector3(x,1.76,0),Vector3(0.32,0.57,0.32),BRASS,Vector3.ZERO,1)
 		fittings()
@@ -393,3 +410,40 @@ func baggage():
 			part(pos+Vector3(0.2*side,0,0),Vector3(0.045,0.59,0.55),WOOD)
 			part(pos+Vector3(0,0,0.28),Vector3(0.039,0.7,0.039),WOOD,Vector3(0,0,0.73*side))
 	finish()
+
+func ticket_window():
+	var bay := Vector3(-3.91,0.34,4.1)
+	part(bay+Vector3.UP*0.72,Vector3(0.95,1.44,1.27),"c6915a")
+	for side in [-1,1]:
+		part(bay+Vector3(0,0.78,side*0.65),Vector3(1.05,1.55,0.064),GREEN)
+		for i in 3:
+			part(bay+Vector3(-0.32+0.32*i,0.98,side*0.69),Vector3(0.26,0.72,0.027),"e49b42",Vector3.ZERO,4)
+		part(bay+Vector3(0,1.56,side*0.41),Vector3(1.28,0.09,0.91),ROOF,Vector3(0.33*side,0,0))
+		part(bay+Vector3(0,1.45,side*0.82),Vector3(1.31,0.09,0.084),GREEN)
+	part(bay+Vector3(-0.49,0.8,0),Vector3(0.077,1.53,1.34),GREEN)
+	for j in 4:
+		var z := -0.45+0.3*j
+		part(bay+Vector3(-0.54,0.97,z),Vector3(0.035,0.72,0.244),"e49b42",Vector3.ZERO,4)
+		part(bay+Vector3(-0.54,0.28,z),Vector3(0.04,0.39,0.24),"f2d29a")
+	for y in [0.52,1.13,1.38]:
+		part(bay+Vector3(-0.58,y,0),Vector3(0.09,0.047,1.4),GREEN)
+	for i in 12:
+		part(Vector3(-3.81,1.96+i*0.05,4.1),Vector3(0.09,0.052,3.25-i*0.26),"c88b4c")
+	for side in [-1,1]:
+		part(Vector3(-4,2.26,4.1+0.86*side),Vector3(0.09,0.124,1.92),GREEN,Vector3(0.34*side,0,0))
+	for x in [-3.7,-2,0,1.7]:
+		for side in [-1,1]:
+			part(Vector3(x+side*0.17,1.71,5.95),Vector3(0.063,0.53,0.07),GREEN,Vector3(0,0,-0.7*side))
+		part(Vector3(x,0.55,5.95),Vector3(0.17,0.41,0.17),GREEN)
+	# Porch fascia, station sign and roof ridge.
+	part(Vector3(-1,1.684,5.86),Vector3(6.12,0.127,0.115),GREEN)
+	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")
+	part(Vector3(-1,1.63,5.97),Vector3(1.81,0.26,0.094),GREEN)
+	var plaque := Label3D.new()
+	plaque.text = "S O M E W H E R E"
+	plaque.font_size = 54
+	plaque.pixel_size = 0.003
+	plaque.modulate = Color("ffe1a1")
+	plaque.position = Vector3(-1,1.64,6.029)
+	plaque.outline_size = 0
+	add_child(plaque)

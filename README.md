@@ -53,3 +53,9 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Working locomotive, e44addb | 46 / 117,430 | 46 / 131,780 | 58 / 179,320 |
 
 Separate passes for land, water, lamps, the rotor, rolling stock and particles increased draw calls. The rail bed, ground cover and water receive light without drawing into every shadow cascade. Repeated wheel parts share a single batch. Treat these figures as a regression reference only. The runs shared CPU resources with other jobs and do not establish player frame rates.
+
+### Material sources
+
+The foliage atlas, timber grain and mineral texture in art/ are original procedural assets. The PNGs are included for normal play. To regenerate them, install Pillow, NumPy and SciPy and run `python3 tests/flora.py` and `python3 tests/surfaces.py` from the project root, then reimport in Godot. The timber and grit textures pack value into red and relief slopes into green and blue. Keep their data in linear color space.
+
+Each plant uses two intersecting planes in one shared MultiMesh. The quality switch varies the number of desert plants, leaving the full cottonwood crowns in place. The tabletop and contact shadow are shaded procedurally.

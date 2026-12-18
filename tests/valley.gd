@@ -15,6 +15,19 @@ func _init():
 			bridges += 1
 		previous = over_water
 	assert(bridges==2)
+	var grove := preload("res://flora.gd").new()
+	grove.build(terrain)
+	var previous_count := 0
+	for quality in 3:
+		grove.configure(quality)
+		var amount := grove.multimesh.visible_instance_count
+		assert(amount>previous_count and amount>grove.canopy_count)
+		previous_count = amount
+	assert(previous_count==grove.multimesh.instance_count)
+	for i in range(grove.canopy_count,previous_count):
+		var position := grove.multimesh.get_instance_transform(i).origin
+		assert(terrain.rail(position.x,position.z)>0.90)
+	grove.free()
 	terrain.free()
 	print("Valley tests passed")
 	quit()

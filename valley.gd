@@ -60,6 +60,7 @@ func build(texture: Texture2D):
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://sand.gdshader")
 	paint.set_shader_parameter("grain",texture)
+	paint.set_shader_parameter("grit_tex",preload("res://art/grit.png"))
 	land.material_override = paint
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)

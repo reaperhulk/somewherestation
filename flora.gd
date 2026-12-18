@@ -1,0 +1,77 @@
+extends MultiMeshInstance3D
+
+var rng := RandomNumberGenerator.new()
+var poses: Array[Transform3D] = []
+var variants: Array[Color] = []
+var canopy_count := 0
+
+func plant(p: Vector3, width: float, height: float, tile: int):
+	var rotation_y := rng.randf_range(0,PI)
+	var orientation := Basis.from_euler(Vector3(rng.randf_range(-0.19,0.19),rotation_y,0))
+	poses.append(Transform3D(orientation.scaled_local(Vector3(width,height,width)),p))
+	var brightness := rng.randf_range(0.61,1.28)
+	var phase := p.x*0.74+p.z*0.6
+	variants.append(Color(tile%3,tile/3,brightness,phase))
+
+func canopy(center: Vector3, width: float):
+	for i in 48:
+		var phi := rng.randf_range(0,TAU)
+		var dy := rng.randf_range(-1,1)
+		var horizontal := sqrt(1-dy*dy)
+		var direction := Vector3(cos(phi)*horizontal,dy,sin(phi)*horizontal)
+		var pos := center+direction*width*rng.randf_range(0.36,0.86)
+		var r := width*rng.randf_range(0.55,1.12)
+		plant(pos-Vector3.UP*r*0.46,r,r,0)
+
+func build(terrain):
+	rng.seed = 31887
+	canopy(Vector3(-5.76,3.1,3.1),1.31)
+	canopy(Vector3(-7.04,2.47,3.4),1.0)
+	canopy_count = poses.size()
+	# Put all hero trees first, then scatter samples evenly in world space.
+	for i in 4100:
+		var x := rng.randf_range(-15.75,15.75)
+		var z := rng.randf_range(-10.8,10.8)
+		if terrain.rail(x,z)<0.91 or (absf(x)<7.1 and z>-3.7 and z<6.38):
+			continue
+		var y: float = terrain.elevation(x,z)
+		if y < -0.57 or y > 1.1:
+			continue
+		var wet: bool = terrain.river(x,z)<2.3
+		var tile: int = [1,2,2,2,3,1,2,5,2,4,2,1,2,3,5][i%15]
+		if wet and tile>=4:
+			tile = 1
+		var size := rng.randf_range(0.25,0.72)
+		if tile==2:
+			size *= 0.66
+		if wet:
+			size *= 1.23
+		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)
+	var sheet := SurfaceTool.new()
+	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for yaw in [0.0,PI/2]:
+		for corner in [0,1,2,0,2,3]:
+			var uv: Vector2 = [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN][corner]
+			sheet.set_uv(uv)
+			sheet.add_vertex(Vector3(uv.x-0.5,1-uv.y,0).rotated(Vector3.UP,yaw))
+	sheet.generate_normals()
+	var leaves := ShaderMaterial.new()
+	leaves.shader = preload("res://brush.gdshader")
+	leaves.set_shader_parameter("plants",preload("res://art/valley.png"))
+	sheet.set_material(leaves)
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = sheet.commit()
+	batch.instance_count = poses.size()
+	for i in poses.size():
+		batch.set_instance_transform(i,poses[i])
+		batch.set_instance_custom_data(i,variants[i])
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	multimesh = batch
+	poses.clear()
+	variants.clear()
+
+func configure(quality: int):
+	var extra := multimesh.instance_count-canopy_count
+	multimesh.visible_instance_count = canopy_count+int(extra*[0.48,0.82,1.0][quality])

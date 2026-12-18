@@ -17,11 +17,12 @@ var travelled := 0.0
 var follow := false
 const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
 var camera := Camera3D.new()
+var tabletop := ShaderMaterial.new()
 var sun := DirectionalLight3D.new()
 var focus := Vector3(0,1,1)
 var yaw := -0.31
 var pitch := 0.59
-var distance := 46.0
+var distance := 48.5
 var journey := 0.0
 var moving := false
 var evening := 0.0
@@ -67,6 +68,15 @@ func _ready():
 	env.ambient_light_color = Color("d6e1ff")
 	env.ambient_light_energy = 0.32
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	var base := MeshInstance3D.new()
+	var floor_plane := PlaneMesh.new()
+	floor_plane.size = Vector2(256,256)
+	tabletop.shader = preload("res://studio.gdshader")
+	base.mesh = floor_plane
+	base.material_override = tabletop
+	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	base.position.y = -1.65
+	add_child(base)
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-32,-55,0)
 	sun.light_color = Color("ffe7c8")
@@ -214,6 +224,7 @@ func build_shop(level: int):
 	shop.finish()
 
 func configure():
+	scenery.flora.configure(quality)
 	var shrubs := scenery.scatter.multimesh
 	shrubs.visible_instance_count = int(shrubs.instance_count*[0.55,0.82,1.0][quality])
 	get_viewport().scaling_3d_scale = [0.67,0.85,1.0][quality]
@@ -221,7 +232,8 @@ func configure():
 	camera.environment.ssao_enabled = quality>0
 	camera.attributes.dof_blur_far_enabled = quality>0
 	camera.attributes.dof_blur_near_enabled = quality>0
-	camera.attributes.dof_blur_amount = 0.033
+	camera.attributes.dof_blur_amount = 0.023
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality<2 else Viewport.SCREEN_SPACE_AA_DISABLED
 	sun.directional_shadow_mode = [0,1,2][quality]
 
 func refresh():
@@ -231,11 +243,13 @@ func refresh():
 
 func lighting():
 	var env := camera.environment
-	env.background_color = Color("30212a").lerp(Color("1b1832"),evening)
+	env.background_color = Color("35221e").lerp(Color("241932"),evening)
+	tabletop.set_shader_parameter("backdrop",env.background_color)
+	tabletop.set_shader_parameter("bounce",Color("624132").lerp(Color("533954"),evening))
 	env.ambient_light_color = Color("d6e1ff").lerp(Color("94aaff"),evening)
-	env.ambient_light_energy = lerpf(0.38,0.55,evening)
+	env.ambient_light_energy = lerpf(0.51,0.57,evening)
 	sun.light_color = Color("ffe4b7").lerp(Color("ff9464"),evening)
-	sun.light_energy = lerpf(1.03,0.24,evening)
+	sun.light_energy = lerpf(0.91,0.25,evening)
 	sun.rotation_degrees.x = lerpf(-29,-12,evening)
 	for lamp in lamps:
 		lamp.visible = evening>0.01
@@ -296,7 +310,7 @@ func street_view():
 func reset_view():
 	follow = false
 	focus = Vector3(0,1,1)
-	distance = 46
+	distance = 48.5
 	pitch = 0.59
 	yaw = -0.31
 
@@ -318,6 +332,7 @@ func update_view():
 		heading += cars[0].rotation.y
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(pitch),cos(pitch))*distance
 	camera.look_at(focus)
+	camera.v_offset = -distance*0.054
 	camera.attributes.dof_blur_far_distance = distance*1.15
 	camera.attributes.dof_blur_near_distance = distance*0.74
 
