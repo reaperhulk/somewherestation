@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-# Godot 4.7.2, Mesa software Vulkan, 960 x 540, e44addb.
-BASELINES = {"eco": (46, 117430), "balanced": (46, 131780), "ultra": (58, 179320)}
+# Godot 4.7.2, Mesa software Vulkan, 960 x 540, 41dcd8a.
+BASELINES = {"eco": (55, 105422), "balanced": (55, 111034), "ultra": (68, 156346)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)
@@ -26,7 +26,7 @@ if __name__ == "__main__":
     # The route pass excludes the platform crowd and later construction.
     # Check stationary views separately at the campaign capture resolution.
     town = Path("build/town.log").read_text()
-    for scene, baseline in {"station": (56, 136636), "night": (66, 148768)}.items():
+    for scene, baseline in {"station": (61, 114468), "night": (71, 126600)}.items():
         match = re.search(rf"TOWN {scene} calls=(\d+) primitives=(\d+)", town)
         if not match:
             raise ValueError(f"No {scene} costs in the campaign run")

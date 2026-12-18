@@ -48,13 +48,17 @@ The wheels and sound share one distance counter. Four exhaust pulses per drive w
 
 ### Measured scene cost
 
-Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (56 calls, 136,636 primitives) and completed town at dusk (66 calls, 148,768 primitives). Compare matching presets and camera paths.
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (61 calls, 114,468 primitives) and completed town at dusk (71 calls, 126,600 primitives). Compare matching presets and camera paths.
 
 | Scene | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |
 | Initial station, b3d9a8e | 35 / 108,574 | 35 / 124,584 | 45 / 194,538 |
 | Valley and lamps, d2b21f6 | 41 / 111,282 | 41 / 125,632 | 51 / 170,232 |
 | Working locomotive, e44addb | 46 / 117,430 | 46 / 131,780 | 58 / 179,320 |
+| Foliage and depot, 93cc994 | 53 / 94,814 | 53 / 100,530 | 65 / 140,518 |
+| Tunnel and tabletop, 41dcd8a | 55 / 105,422 | 55 / 111,034 | 68 / 156,346 |
+
+Compared with the working locomotive, the tunnel scene draws 10% fewer primitives on Eco, 16% fewer on Balanced and 13% fewer on Ultra. The new plant batch, tabletop, signage and independently removable tunnel cost 9–10 extra calls overall. Foliage opacity and texture sampling also cost GPU time that these counters cannot measure. When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
 
 Separate passes for land, water, lamps, the rotor, rolling stock and particles increased draw calls. The rail bed, ground cover and water receive light without drawing into every shadow cascade. Repeated wheel parts share a single batch. Treat these figures as a regression reference only. The runs shared CPU resources with other jobs and do not establish player frame rates.
 

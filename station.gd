@@ -333,7 +333,14 @@ func reset_view():
 	pitch = 0.59
 	yaw = -0.31
 
-func update_view():
+var last_journey := -1.0
+var last_focus := Vector3.INF
+var last_angles := Vector2.INF
+var last_distance := -1.0
+var last_hud := false
+
+func position_train():
+	last_journey = journey
 	var length := path.get_baked_length()
 	var progress := length*smoothstep(0,1,journey)
 	var metres := progress-travelled
@@ -345,12 +352,23 @@ func update_view():
 		var offset := fposmod(3.55-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
+func update_view():
+	# Leave stationary stock alone while the windmill and steam animate.
+	if journey != last_journey:
+		position_train()
 	# Lift the mountain away for an unobstructed ride through the cut.
 	tunnel.visible = not follow
 	var heading := yaw
 	if follow:
 		focus = cars[0].position + Vector3.UP*1.25
 		heading += cars[0].rotation.y
+	var angles := Vector2(heading,pitch)
+	if focus==last_focus and angles==last_angles and distance==last_distance and desk.controls.visible==last_hud:
+		return
+	last_focus = focus
+	last_angles = angles
+	last_distance = distance
+	last_hud = desk.controls.visible
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(pitch),cos(pitch))*distance
 	camera.look_at(focus)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
