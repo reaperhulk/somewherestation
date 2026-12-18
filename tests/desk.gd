@@ -506,7 +506,11 @@ func run():
 	assert(root.gui_get_focus_owner().text=="Back")
 	press("Back")
 	press("Sound")
-	assert(game.muted)
+	assert(game.muted and not game.band.playing)
+	# The album starts a new WAV late in the run. Allow the dummy mixer to drain
+	# after muting it, just as we do after the festival.
+	if not render:
+		await create_timer(1.0).timeout
 	press("Graphics")
 	assert(game.quality==2)
 	await capture("menu")
@@ -608,6 +612,7 @@ func check_album():
 			ui.open("album")
 		if i==3:
 			press("Play the valley waltz")
+			assert(game.band.playing)
 			await capture("album")
 		press(book.SCENE[slot])
 		if i==3:
