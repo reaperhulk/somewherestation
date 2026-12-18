@@ -76,6 +76,20 @@ After the three guests sign out, open **Town → Copper Hotel → Rosa’s camer
 
 The shutter records only the game view. Each print is a 16∶9 JPEG up to 960 × 540, stored inside the station save and toned in sepia when displayed. Closing during a trip before the shutter leaves the camera ready for the next train. No image capture runs during ordinary play.
 
+### Traveling exhibition
+
+Fill Rosa’s album and open **Town → Copper Hotel → Traveling exhibition**. Spend $450 once to build a public gallery beside the hotel. Each town hosts a different photograph. The first time a town hosts the show, a print appears in its frame when the train returns. Retaking the photograph updates the same frame on arrival.
+
+Take paid passengers to the current show and send its plates ahead by freight. Your first two different destinations set the route. For example, to start at Silver Bend and send the plates to Red Bluff, book these three trains in order.
+
+| Stop | Passengers | Freight | Tour bonus |
+| --- | --- | --- | ---: |
+| Tunnel | Silver Bend | Red Bluff | $20 |
+| Depot | Red Bluff | Cottonwood | $20 |
+| Creek | Cottonwood | Silver Bend | $75 for a new route or $45 for a repeat |
+
+The Depart total includes the bonus. Hotel stays and postage can advance on the same trip. Other bookings and donated excursions leave the tour where it was. The route book tracks all six orders. Each new route earns a ribbon beneath the print of its first town. Red, green and blue ribbons mark Red Bluff, Cottonwood and Silver Bend as the second town. Return to the exhibition to read each town’s response or see your own prints under the gallery lamps.
+
 ### Controls
 
 | Control | Action |
@@ -162,8 +176,11 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Completed newsstand | 23 | 107,954 |
 | Completed cider stall | 28 | 123,436 |
 | Copper Hotel balcony | 25 | 130,630 |
+| Traveling exhibition | 26 | 131,990 |
 
 Freight reuses box, cylinder and sphere batches. Hidden batches skip rendering once their loads are gone. The new clothes and joints add 2,304 primitives to the occupied platform view at the same 64 draw calls. The water pipes need extra geometry for the open ends.
+
+The exhibition prints use a single texture with three 512 × 288 regions. They share one draw call without shadows. The game allocates the gallery only after funding it and updates the texture when a new or replacement print arrives. Rebuilding other parts of the street keeps the texture in place.
 
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 

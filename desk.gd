@@ -222,6 +222,20 @@ func update():
 			left.text = "Hotel album    •    %d / 3 prints"%s.album.count()
 			if s.album.count()==0:
 				hint = "Rosa left a camera for you. Look in Town at the Copper Hotel."
+	if s.album.count()==3 and not game.moving and s.district.pledge<0 and s.album.selected<0:
+		if s.show.funded:
+			left.text = "Exhibition    •    %d / 6 routes"%s.show.different()
+			var extra: int = s.show_bonus(s.manifest[0],s.manifest[1])
+			if extra:
+				hint = "Exhibition aboard    •    $%d tour bonus included"%extra
+			elif s.done==7:
+				hint = "Regular trip    •    "+tour_hint()
+			elif not (s.done&3) and s.last_report.begins_with("Tour complete"):
+				hint = s.last_report
+			else:
+				hint = tour_hint()
+		elif not (s.done&3):
+			hint = "Open the Copper Hotel in Town to fund a traveling exhibition."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -277,7 +291,7 @@ func close():
 func open(which: String):
 	set_desk_focus(false)
 	page = which
-	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette","fair","hotel"] else 11)
+	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -293,6 +307,10 @@ func open(which: String):
 				fair_board()
 			else:
 				town()
+		"exhibition":
+			exhibition()
+		"routes":
+			route_book()
 		"album":
 			album()
 		"print":
@@ -406,7 +424,9 @@ func fair_recipe(town: int) -> bool:
 func booking(kind: int):
 	heading("Ticket office" if kind==0 else "Freight manifest")
 	var other: int = s.manifest[1-kind]
-	if kind==1 and s.district.assignment()>=0:
+	if s.show.funded and s.district.pledge<0:
+		copy(tour_hint()+" Other bookings keep your place on the tour.")
+	elif kind==1 and s.district.assignment()>=0:
 		copy("Take the marked shipment to print a Gazette story. Any other load still earns its fare and the outing counts.")
 	elif s.mail_open and s.district.pledge<0:
 		if s.mail_town<0 or s.carries_mail(s.manifest[0]):
@@ -430,7 +450,9 @@ func booking(kind: int):
 			var story: bool = kind==1 and s.district.assignment()==i
 			var special: bool = (kind==0 and s.carries_mail(i)) or story or s.fair.booking(kind,i)!="" or (other==i and fair_recipe(i))
 			var room: int = s.hotel_job(kind,i)
-			button(sheet,line,reserve.bind(kind,i),RED if special or room>=0 else GREEN)
+			var extra: int = s.show_bonus(i,other) if kind==0 else s.show_bonus(other,i)
+			var target: bool = s.district.pledge<0 and s.show.next_town(kind)==i
+			button(sheet,line,reserve.bind(kind,i),RED if special or room>=0 or extra>0 or target else GREEN)
 			var note := "Regular fare"
 			if s.district.pledge>=0 and s.district.job(s.district.pledge)[0]==kind:
 				note = "Replaces the donated booking"
@@ -450,6 +472,10 @@ func booking(kind: int):
 				note = "Includes $12 in postage"+("    •    "+note if fair_recipe(i) else "")
 			if room>=0:
 				note = s.hotel.task(room)+("    •    "+note if note!="Regular fare" else "")
+			if extra:
+				note = "Tour +$%d    •    "%extra+note
+			elif target:
+				note = "Tour stop    •    "+note
 			label(sheet,"    "+note,14,INK)
 			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
@@ -631,7 +657,10 @@ func north_row():
 func hotel():
 	var inn = s.hotel
 	heading("Copper Hotel    /    $%d"%s.funds)
-	copy("Furnish a room once. Bring a guest, deliver a parcel, then take them home for $18 extra. Use paid fares on separate days. You can help two guests on one trip.")
+	if s.album.count()==3:
+		button(sheet,"Traveling exhibition    /    "+("%d of 6 routes"%s.show.different() if s.show.funded else "Build a gallery"),open.bind("exhibition"))
+	else:
+		copy("Furnish a room once. Bring a guest, deliver a parcel, then take them home for $18 extra. Use paid fares on separate days. You can help two guests on one trip.")
 	for i in 3:
 		var title := "%s    /    %s the %s"%[s.TOWNS[i],inn.GUEST[i],inn.TRADE[i]]
 		if inn.rooms[i]==inn.CLOSED:
@@ -770,6 +799,7 @@ func album():
 		sheet.add_child(strip)
 		for i in 3:
 			mount(strip,i,Vector2(166,94))
+		button(sheet,"Traveling exhibition",open.bind("exhibition"))
 		button(sheet,"Play the valley waltz" if not game.muted else "Waltz    /    Sound is off",game.start_waltz,RED).disabled = game.muted
 	else:
 		copy("Rosa leaves you her camera. Choose a scene, then dispatch any train. It will pause for you to frame the picture. Each trip carries one glass plate.")
@@ -823,3 +853,48 @@ func quilt(binding: Control):
 		binding.draw_colored_polygon(PackedVector2Array([Vector2(x,base),Vector2(x+step*0.5,point),Vector2(x+step,base)]),cloth[j%3])
 	for y in [2,20]:
 		binding.draw_dashed_line(Vector2(0,y),Vector2(binding.size.x,y),Color(CREAM),1,4)
+
+func tour_hint() -> String:
+	if s.show.leg==0:
+		return "Choose two different towns to start a tour."
+	return "Passengers to %s    •    Freight to %s."%[s.TOWNS[s.show.next_town(0)],s.TOWNS[s.show.next_town(1)]]
+
+func exhibition():
+	var tour = s.show
+	heading("Traveling exhibition    /    $%d"%s.funds)
+	if not tour.funded:
+		copy("Rosa wants to take your photographs on the road. Build a gallery beside the hotel and each town will send a print back to hang under its lamps.")
+		copy("Take paying passengers to the first show and send the plates ahead by freight. Visit all three towns and return the plates to the start.")
+		button(sheet,"Build the gallery    /    $%d"%tour.COST,build_gallery,RED).disabled = s.funds<tour.COST
+	else:
+		copy("Each train takes passengers to a show and sends the plates to the next town by freight. Use paid fares. Other trips leave your route unchanged.")
+		label(sheet,"Tour %d    /    %d of 3 stops"%[tour.circuits+1,tour.leg],19,GREEN,true)
+		copy(tour_hint() if s.district.pledge<0 else "Donated trips pause the tour. Finish or cancel the donation to resume.")
+		for i in 3:
+			if tour.mounted() & (1<<i):
+				copy(s.TOWNS[i]+"    •    "+tour.NOTES[i])
+		button(sheet,"Visit the gallery",view.bind(game.gallery_view),RED)
+		button(sheet,"Route book    /    %d of 6 routes"%tour.different(),open.bind("routes"))
+		button(sheet,"Back to the train",close,INK)
+	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
+
+func route_book():
+	var tour = s.show
+	heading("The route book")
+	copy("Choose the first pair to set the route. Earn $20 at each of the first two stops. The last pays $75 and a ribbon on a new route or $45 on a repeat.")
+	for i in tour.ROUTES.size():
+		var order: Array = tour.ROUTES[i]
+		var mark := "Done" if tour.finished & (1<<i) else "Open"
+		if tour.route==i:
+			mark = "On tour"
+		copy("%s    •    %s → %s → %s"%[mark,s.TOWNS[order[0]],s.TOWNS[order[1]],s.TOWNS[order[2]]])
+	if tour.different()==6:
+		copy("Six ribbons hang beneath the prints. “I thought I knew this valley,” she says. “Then we went the other way.”")
+	button(sheet,"Back to the exhibition",open.bind("exhibition"),INK)
+
+func build_gallery():
+	if s.open_gallery():
+		game.build_shop(4)
+		game.play_effect(preload("res://audio/bell.wav"))
+		open("exhibition")
+		game.store_progress()

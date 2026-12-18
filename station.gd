@@ -4,6 +4,7 @@ const Model = preload("res://model.gd")
 var scenery := Model.new()
 var tunnel := preload("res://tunnel.gd").new()
 var street: Model
+var gallery
 var party := preload("res://travelers.gd").new()
 var cargo := preload("res://freight.gd").new()
 var loading := []
@@ -228,6 +229,7 @@ func play_effect(sample: AudioStream):
 
 func act(i):
 	var pledge: int = service.district.pledge
+	var previous_routes: int = service.show.finished
 	var previous_recipes: int = service.fair.recipes
 	var previous_rooms: Array = service.hotel.rooms.duplicate()
 	var building: bool = pledge>=0 and service.district.stage[pledge]<3
@@ -237,7 +239,7 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
-		construction = building or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		construction = building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -269,6 +271,12 @@ func build_shop(level: int):
 				shop.north_lot(i,service.district.stage[i])
 			if service.fair.built[i]:
 				shop.venue(i,service.district.printed,service.fair.recipes)
+		if service.show.funded:
+			if not gallery:
+				gallery = preload("res://gallery.gd").new()
+				add_child(gallery)
+			gallery.cabinet(shop,service.show)
+			gallery.hang(service.album,service.show.mounted())
 		shop.hotel_balcony(service.hotel)
 		shop.street_lamps()
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
@@ -529,6 +537,14 @@ func press_view():
 	distance = 4.45
 	update_view()
 
+func gallery_view():
+	street_view()
+	focus = Vector3(gallery.X-0.06,1.22,gallery.Z+0.18)
+	yaw = -0.325
+	pitch = 0.082
+	distance = 3.55
+	update_view()
+
 func hotel_view():
 	street_view()
 	focus = Vector3(3.01,3.02,-0.4)
@@ -652,8 +668,11 @@ func _process(delta):
 			if construction:
 				build_shop(4)
 				construction = false
-			elif street and street.press:
-				street.press.update_issues(service.district.printed)
+			else:
+				if street and street.press:
+					street.press.update_issues(service.district.printed)
+				if gallery:
+					gallery.hang(service.album,service.show.mounted())
 			play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()

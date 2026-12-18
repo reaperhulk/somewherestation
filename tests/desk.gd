@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["station","night","gallery","ticket-window","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -502,6 +502,7 @@ func run():
 	game.update_view()
 	await check_hotel()
 	await check_album()
+	await check_exhibition()
 	ui.views.pressed.emit()
 	await capture("views")
 	press("Back")
@@ -522,7 +523,7 @@ func run():
 	assert(ui.page=="")
 	ui.cover.show_cover()
 	assert(ui.cover.start_button.text=="Continue railway")
-	assert("3 of 3 prints" in ui.cover.message.text)
+	assert("6 of 6 routes" in ui.cover.message.text)
 	await capture("resume")
 	print("Desk tests passed")
 	quit()
@@ -668,3 +669,100 @@ func check_album():
 	assert(restored.album.develop(retake))
 	for i in 3:
 		assert((restored.album.plates[i]==book.plates[i])==(i!=1))
+
+func check_exhibition():
+	var s = game.service
+	var tour = s.show
+	var funds: int = s.funds
+	assert(funds>=tour.COST and game.gallery==null)
+	ui.choose(4)
+	press("Copper Hotel")
+	press("Traveling exhibition")
+	await capture("gallery-plan")
+	press("Build the gallery")
+	assert(s.funds==funds-tour.COST and not s.open_gallery())
+	assert(game.gallery and not game.gallery.visible)
+	press("Back to the train")
+	var atlas
+	for i in 4:
+		var passenger: int = [2,0,0,1][i]
+		var freight: int = [0,2,1,2][i]
+		var extra: int = [20,0,20,75][i]
+		ui.choose(0)
+		press(s.TOWNS[passenger])
+		ui.choose(1)
+		if i==2:
+			await capture("gallery-freight")
+		press(s.TOWNS[freight])
+		assert(s.quote()==s.fare(0,passenger)+s.fare(1,freight)+extra)
+		var before: int = s.funds
+		var price: int = s.quote()
+		var installed: int = game.gallery.mounted
+		ui.choose(3)
+		assert(s.funds==before+price and game.gallery.mounted==installed)
+		game._process(14.1)
+		assert(game.gallery.mounted==[4,4,5,7][i])
+		assert(game.gallery.multimesh.visible_instance_count==[1,1,2,3][i])
+		if i==0:
+			atlas = game.gallery.atlas
+			assert(tour.leg==1 and tour.route==4)
+			ui.choose(4)
+			press("Copper Hotel")
+			press("Traveling exhibition")
+			await capture("gallery-route")
+			press("Visit the gallery")
+			ui.controls.hide()
+			game.update_view()
+			await capture("first-frame")
+			ui.controls.show()
+		assert(atlas==game.gallery.atlas)
+	assert(tour.circuits==1 and tour.different()==1 and tour.leg==0)
+	ui.choose(4)
+	press("Copper Hotel")
+	press("Traveling exhibition")
+	await capture("exhibition")
+	press("Route book")
+	await capture("route-book")
+	press("Back to the exhibition")
+	press("Visit the gallery")
+	ui.controls.hide()
+	game.update_view()
+	assert(game.gallery.ribbons==16)
+	await capture("gallery")
+	ui.controls.show()
+	game.reset_view()
+	for route in tour.ROUTES:
+		if route==tour.ROUTES[4]:
+			continue
+		for step in 3:
+			ui.reserve(0,route[step])
+			ui.reserve(1,route[(step+1)%3])
+			ui.choose(3)
+			game._process(14.1)
+	assert(game.gallery.ribbons==63 and tour.different()==6)
+	assert(game.gallery.atlas==atlas)
+	ui.choose(4)
+	press("Copper Hotel")
+	press("Traveling exhibition")
+	press("Route book")
+	await capture("ribbons")
+	press("Back to the exhibition")
+	press("Visit the gallery")
+	ui.controls.hide()
+	game.update_view()
+	game.sunset = true
+	game._process(3)
+	await capture("gallery-night")
+	ui.controls.show()
+	game.reset_view()
+	game.sunset = false
+	game._process(3)
+	# A retake replaces one panel on the existing material.
+	var first = game.gallery.copies.duplicate()
+	var book = preload("res://album.gd").new()
+	book.restore([1,s.album.plates.duplicate()])
+	assert(book.develop(Image.create(320,180,false,Image.FORMAT_RGB8)))
+	game.gallery.hang(book,7)
+	assert(game.gallery.copies[0]==first[0] and game.gallery.copies[1]!=first[1] and game.gallery.copies[2]==first[2])
+	assert(game.gallery.atlas==atlas)
+	game.gallery.hang(s.album,7)

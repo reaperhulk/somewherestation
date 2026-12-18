@@ -49,6 +49,10 @@ func scatter(terrain):
 		# Leave the approaches to North Row clear.
 		if absf(x)<4.53 and z>-6.12 and z<-3.69:
 			continue
+		# Keep brush off the gallery deck without changing the random sequence.
+		if x>=7.1 and x<8.2 and z>-2.3 and z< -0.48:
+			x += 1.15
+			y = terrain.elevation(x,z)
 		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)
 
 func build(terrain):

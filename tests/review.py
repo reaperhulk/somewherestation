@@ -21,6 +21,7 @@ sections = {
     "Railway mail": "mail-town postage mail mail-desk",
     "The Copper Hotel": "hotel-town rooms glass-plates stays guests-balcony guestbook photograph hotel",
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
+    "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight exhibition route-book gallery ribbons gallery-night",
     "Controls and settings": "views menu resume",
 }
 gallery = []

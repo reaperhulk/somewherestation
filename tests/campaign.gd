@@ -46,6 +46,7 @@ func _init():
 	assert(gazette())
 	assert(cider())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SLOT))
+	assert(exhibitions())
 	print("Campaign tests passed")
 	quit()
 
@@ -280,4 +281,51 @@ func cider() -> bool:
 		legacy.set_value("station","recipes",bad)
 		assert(legacy.save(SLOT)==OK)
 		assert(s.restore(SLOT)==0 and s.fair.recipes==0 and s.fair.opened)
+	return true
+
+func exhibitions() -> bool:
+	var s = Service.new()
+	s.level = 4
+	s.celebrated = true
+	s.fair.unpack([[2,2,2],[true,true,true],[2,2,2],true])
+	s.district.stage = [3,3,3]
+	s.district.rides = 9
+	s.district.printed = [7,7,7]
+	s.mail_open = true
+	s.mail_town = 0
+	s.replies = 7
+	s.hotel.rooms = [1,1,1]
+	s.hotel.stays = [1,1,1]
+	s.funds = s.show.COST
+	s.done = 4
+	assert(not s.open_gallery())
+	for slot in 3:
+		assert(s.plan_photo(slot) and s.album.develop(Image.create(160,90,false,Image.FORMAT_RGB8)))
+	s.funds -= 1
+	assert(not s.open_gallery())
+	s.funds += 1
+	assert(s.open_gallery() and s.funds==0)
+	assert(s.donate(0,0) and s.select(1,1))
+	assert(s.show_bonus(0,1)==0 and s.dispatch()>0 and s.show.leg==0)
+	assert(s.select(1,2) and s.select(0,2) and s.dispatch()>0 and s.show.leg==0)
+	for visit in 7:
+		var route: Array = s.show.ROUTES[visit%6]
+		for step in 3:
+			var town: int = route[step]
+			var next: int = route[(step+1)%3]
+			assert(s.select(1,next) and s.select(0,town))
+			var value := 20 if step<2 else (75 if visit<6 else 45)
+			assert(s.show_bonus(town,next)==value)
+			assert(s.save_game(SLOT,2)==OK)
+			s = Service.new()
+			assert(s.restore(SLOT)==2 and s.show.leg==step and s.show.circuits==visit)
+			var cost: int = s.fare(0,town)+s.fare(1,next)+value
+			assert(s.dispatch()==cost and s.show.leg==(step+1)%3)
+		assert(s.show.mounted()==7 and s.show.different()==mini(visit+1,6))
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [[],[6,1,0,0],[0,0,0,0],[-1,2,0,0],[0,3,1,1],[1,1,5,1],[-1,0,0,1],[false,2,0,0]]:
+		data.set_value("station","exhibition",bad)
+		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(not s.show.funded and s.album.count()==3)
 	return true

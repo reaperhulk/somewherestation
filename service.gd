@@ -37,8 +37,20 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var show := preload("res://exhibition.gd").new()
 var album := preload("res://album.gd").new()
 var hotel := preload("res://hotel.gd").new()
+
+func open_gallery() -> bool:
+	if album.count()!=3 or show.funded or funds<show.COST:
+		return false
+	funds -= show.COST
+	show.funded = true
+	last_report = "The gallery is ready. Choose two different towns to begin the tour."
+	return true
+
+func show_bonus(passenger: int, freight: int) -> int:
+	return show.bonus(passenger,freight) if district.pledge<0 else 0
 
 func plan_photo(slot: int) -> bool:
 	if hotel.signatures()!=3 or slot not in range(-1,3):
@@ -141,7 +153,7 @@ func fare(kind: int, town: int) -> int:
 	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
 func quote() -> int:
-	return fare(0,manifest[0])+fare(1,manifest[1])
+	return fare(0,manifest[0])+fare(1,manifest[1])+show_bonus(manifest[0],manifest[1])
 
 func select(kind: int,town: int) -> bool:
 	if kind not in [0,1] or town not in range(3):
@@ -180,6 +192,11 @@ func dispatch() -> int:
 		var stay := hotel.settle(town,manifest[1])
 		if stay!="":
 			last_report = stay
+		if show_bonus(town,manifest[1])>0:
+			show.advance(town,manifest[1])
+			last_report = "Exhibition in "+TOWNS[town]+"."
+			if show.leg==0:
+				last_report = "Tour complete! Visit the gallery beside the Copper Hotel."
 		if last_report=="":
 			last_report = "Regular valley service."
 	elif town==manifest[1]:
@@ -223,6 +240,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","hotel",[hotel.rooms,hotel.stays])
 	if hotel.signatures()==3:
 		data.set_value("station","album",[album.selected,album.plates])
+	if show.funded:
+		data.set_value("station","exhibition",[show.route,show.leg,show.finished,show.circuits])
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -267,6 +286,7 @@ func restore(path: String) -> int:
 		if fair.built[2]:
 			done |= 4
 	district = preload("res://district.gd").new()
+	show = preload("res://exhibition.gd").new()
 	album = preload("res://album.gd").new()
 	hotel = preload("res://hotel.gd").new()
 	mail_open = false
@@ -286,4 +306,6 @@ func restore(path: String) -> int:
 				hotel.restore(data.get_value("station","hotel",[]))
 	if hotel.signatures()==3:
 		album.restore(data.get_value("station","album",[]))
+	if album.count()==3:
+		show.restore(data.get_value("station","exhibition",[]))
 	return state[4]
