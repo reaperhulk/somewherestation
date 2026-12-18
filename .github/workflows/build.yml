@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      metal:
+        description: Run additional relative performance pass on Apple Silicon
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -40,3 +45,32 @@ jobs:
         with:
           name: Somewhere-Station
           path: build/Station.*
+      - name: Render all tiers with Linux software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers
+          PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh
+          grep BENCH build/*.log >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Linux-views
+          path: |
+            build/*.png
+            build/*.log
+  metal:
+    if: github.event_name == 'workflow_dispatch' && inputs.metal
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Somewhere-Station
+      - name: Compare presets on the same virtual GPU
+        run: |
+          test "$(uname -m)" = arm64
+          ditto -x -k Station.zip .
+          for preset in eco balanced ultra; do
+            ./*.app/Contents/MacOS/* --rendering-driver metal --audio-driver Dummy --disable-vsync --resolution 960x540 -- --bench "--$preset" | tee "$preset.log"
+            grep BENCH "$preset.log" >> "$GITHUB_STEP_SUMMARY"
+          done

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run under Xvfb on a Linux machine without a display.
+set -euo pipefail
+mkdir -p build
+index=0
+for preset in eco balanced ultra; do
+  godot --audio-driver Dummy --disable-vsync --resolution 960x540 -- --bench --capture "--$preset" | tee "build/$preset.log"
+  grep -q 'BENCH ' "build/$preset.log"
+  for frame in 12 57 102; do
+    test -s "build/view-$index-$frame.png"
+  done
+  index=$((index+1))
+done
