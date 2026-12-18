@@ -67,7 +67,8 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and thirty-three gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and thirty-four gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and the bandstand at dusk. FFmpeg encodes the tour and concert as separate MP4s. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
@@ -84,7 +85,7 @@ The wheels and sound share one distance counter. Four exhaust pulses per drive w
 
 ### Measured scene cost
 
-Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (63 calls, 112,794 primitives) and completed town at dusk (73 calls, 124,980 primitives). The finished fair has its own street camera check (30 calls, 121,980 primitives). The platform close-up during simultaneous boarding and loading draws 65 calls and 110,644 primitives. The completed North Row view draws 56 calls and 157,574 primitives. The creek trestle with the train crossing draws 34 calls and 122,502 primitives. The completed newsstand close-up draws 25 calls and 125,368 primitives. The bandstand close-up during the waltz draws 28 calls and 137,060 primitives. The finished cider stall draws 31 calls and 148,094 primitives up close. The steam only runs on close street views. Compare matching presets and camera paths.
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site.
 
 | Scene | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |
@@ -94,8 +95,23 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Foliage and depot, 93cc994 | 53 / 94,814 | 53 / 100,530 | 65 / 140,518 |
 | Tunnel and tabletop, 41dcd8a | 55 / 105,422 | 55 / 111,034 | 68 / 156,346 |
 | Creek trestles, d49c8c6 | 57 / 104,002 | 57 / 109,370 | 70 / 155,790 |
+| Sandstone mesas | 59 / 97,062 | 59 / 102,430 | 73 / 137,460 |
 
-Compared with the working locomotive, the tunnel scene draws 10% fewer primitives on Eco, 16% fewer on Balanced and 13% fewer on Ultra. The new plant batch, tabletop, signage and independently removable tunnel cost 9–10 extra calls overall. Foliage opacity and texture sampling also cost GPU time that these counters cannot measure. When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
+The sandstone ridge uses one indexed surface with 4,450 triangles in place of 660 boxes with 7,920 triangles. Switching to the engine camera hides that surface without keeping a second copy of the landscape batch. A separate rock material adds draw calls. Compare matching presets and camera paths.
+
+| Balanced at 1280 × 720 | Draw calls | Primitives |
+| --- | ---: | ---: |
+| Occupied platform | 65 | 105,854 |
+| Boarding and loading | 65 | 86,884 |
+| Creek crossing | 36 | 107,642 |
+| Town at dusk | 75 | 118,040 |
+| Bandstand | 31 | 126,650 |
+| Valley fair | 32 | 107,120 |
+| North Row | 59 | 147,164 |
+| Completed newsstand | 27 | 110,508 |
+| Completed cider stall | 33 | 133,234 |
+
+Foliage opacity and texture sampling also cost GPU time that these counters cannot measure. When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
 
 Separate passes for land, water, lamps, the rotor, rolling stock and particles increased draw calls. The rail bed, ground cover and water receive light without drawing into every shadow cascade. Repeated wheel parts share a single batch. Treat these figures as a regression reference only. The runs shared CPU resources with other jobs and do not establish player frame rates.
 

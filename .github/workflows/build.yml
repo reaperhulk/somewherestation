@@ -66,6 +66,7 @@ jobs:
           name: Linux-views
           path: |
             build/*.png
+            build/index.html
             build/*.mp4
             build/*.log
   metal:

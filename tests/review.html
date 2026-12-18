@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somewhere Station • Railway views</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1008px; padding:26px 20px 60px; color:#ffe9c4; background:#112626; font:16px/1.5 system-ui,sans-serif }
+header,.controls,.choices { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
+h1,h2 { font: bold clamp(26px,5vw,38px) Georgia,serif; margin:0 }
+h2 { margin:42px 0 16px; font-size:25px }
+small { letter-spacing:.18em; color:#e7b879; text-transform:uppercase }
+button,select { padding:9px 13px; background:#223c39; color:inherit; font:inherit; border:1px solid #50706b; border-radius:5px; cursor:pointer }
+button[aria-pressed=true] { color:#182525; background:#f1c083; border-color:#f1c083 }
+:focus-visible { outline:3px solid #ffd083; outline-offset:3px }
+.controls { margin:22px 0 12px }
+.choices { gap:5px }
+#compare { cursor:ew-resize; touch-action:pan-y; user-select:none; position:relative; overflow:hidden; aspect-ratio:16/9; --split:50%; border-radius:6px; background:#0b1b1b }
+img { display:block; width:100%; aspect-ratio:16/9 }
+#compare img { pointer-events:none; position:absolute; inset:0 }
+#before { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+#compare::after { content:''; position:absolute; inset:0 auto 0 var(--split); width:2px; background:#fff3d5; pointer-events:none }
+input { display:block; margin:12px 0; width:100%; accent-color:#ffca7f; cursor:ew-resize }
+p { font-size:14px; color:#c6d5cc }
+#stats,.gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px }
+#stats div { border-left:2px solid #ad8352; padding-left:12px; font-variant-numeric:tabular-nums }
+#stats span { display:block; font-size:14px; color:#c6d5cc }
+a { color:inherit; text-decoration:none }
+a:hover { text-decoration:underline }
+.gallery img { border-radius:5px; margin-bottom:6px }
+@media(max-width:650px) { .choices { order:-1; width:100% } .controls { gap:8px } button,select { padding:8px; font-size:14px } }
+</style>
+<header><h1>Somewhere Station</h1><small>Railway views &nbsp; / &nbsp; 1887</small></header>
+<div class="controls">
+<select id="left" aria-label="Left preset"></select>
+<div class="choices" aria-label="Camera position">
+<button value="12">Valley</button><button value="57">Depot</button><button value="102">East bend</button>
+</div>
+<select id="right" aria-label="Right preset"></select>
+</div>
+<div id="compare"><img id="after" alt=""><img id="before" alt=""></div>
+<input aria-label="Move the comparison line" type="range" min="0" max="100" value="50">
+<p>Move the slider to compare presets. Counts show the peak over the full 960 × 540 Linux camera run. Mac frame rates depend on hardware and resolution.</p>
+<div id="stats"><!-- counters --></div>
+<!-- captures -->
+<script>
+const presets = ['Eco','Balanced','Ultra'];
+const left = document.querySelector('#left'), right = document.querySelector('#right');
+const buttons = document.querySelectorAll('button');
+let frame = '12';
+function show() {
+  for (const button of buttons) button.setAttribute('aria-pressed',button.value===frame);
+  for (const [side,id] of [[left,'before'],[right,'after']]) {
+    const picture = document.getElementById(id);
+    picture.alt = presets[side.selectedIndex]+' frame '+frame;
+    picture.src = 'view-'+side.selectedIndex+'-'+frame+'.png';
+  }
+}
+for (const side of [left,right]) {
+  for (const name of presets) side.add(new Option(name));
+  side.onchange = show;
+}
+right.selectedIndex = 2;
+for (const button of buttons) button.onclick = () => { frame = button.value; show(); };
+const slider = document.querySelector('input');
+const compare = document.querySelector('#compare');
+slider.oninput = () => compare.style.setProperty('--split',slider.value+'%');
+function split(event) {
+  const box = compare.getBoundingClientRect();
+  slider.value = 100*(event.clientX-box.left)/box.width;
+  slider.oninput();
+}
+compare.onpointerdown = event => {
+  compare.setPointerCapture(event.pointerId);
+  split(event);
+};
+compare.onpointermove = event => {
+  if (compare.hasPointerCapture(event.pointerId)) split(event);
+};
+show();
+</script>
+</html>

@@ -68,6 +68,13 @@ func run():
 	game.update_view()
 	await capture("diorama")
 	if render:
+		game.focus = Vector3(-4.5,2.4,-9.36)
+		game.yaw = -0.21
+		game.pitch = 0.19
+		game.distance = 12.6
+		game.update_view()
+		await capture("sandstone")
+		game.reset_view()
 		ui.controls.show()
 		ui.views.pressed.emit()
 		press("Depot")

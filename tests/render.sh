@@ -18,6 +18,4 @@ test -s build/engine.png
 godot --audio-driver Dummy --resolution 1280x720 -s tests/desk.gd -- --integration --pictures 2>&1 | tee build/town.log
 grep -q "Desk tests passed" build/town.log
 if grep -q "ERROR:" build/town.log; then exit 1; fi
-for image in cover resume guide station diorama express trestle lamplight boarding freight town letters dedication night main-street guests fair-board festival concert fair commission north-row outings gazette shipment edition first-issue newsstand fair-visits recipes cider views menu; do
-  test -s "build/$image.png"
-done
+python3 tests/review.py

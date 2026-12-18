@@ -16,11 +16,7 @@ var actors := []
 var batches := {}
 var scatter: MultiMeshInstance3D
 var flora
-var ridge_start := -1
-var ridge_end := -1
-var rock_node: MultiMeshInstance3D
-var landscape_boxes: MultiMesh
-var ride_boxes: MultiMesh
+var mesas: MeshInstance3D
 var depot_offsets := []
 var depot_batches := {}
 var cider_steam: CPUParticles3D
@@ -107,21 +103,6 @@ func finish():
 			batch.set_instance_custom_data(i,items[i][2])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
-		if shape==0 and ridge_start>=0:
-			# Same material and draw count. Switch only on entering or leaving ride mode.
-			rock_node = node
-			landscape_boxes = batch
-			ride_boxes = MultiMesh.new()
-			ride_boxes.transform_format = MultiMesh.TRANSFORM_3D
-			ride_boxes.use_colors = true
-			ride_boxes.use_custom_data = true
-			ride_boxes.mesh = mesh
-			ride_boxes.instance_count = items.size()-(ridge_end-ridge_start)
-			for j in ride_boxes.instance_count:
-				var item: Array = items[j if j<ridge_start else j+ridge_end-ridge_start]
-				ride_boxes.set_instance_transform(j,item[0])
-				ride_boxes.set_instance_color(j,item[1])
-				ride_boxes.set_instance_custom_data(j,item[2])
 		if not actors.is_empty():
 			batches[shape] = batch
 		if shape==0 and slide_start>=0:
@@ -196,18 +177,8 @@ func landscape(path: Curve3D):
 	if "--integration" in OS.get_cmdline_user_args():
 		for i in range(bridge_start,groups[0].size()):
 			clearance_samples.append(groups[0][i][0])
-	ridge_start = groups[0].size()
-	for mesa in [Vector4(-13.6,0,-8.1,3.3),Vector4(-4.3,0,-9.86,4.4),Vector4(3.7,0,-9.85,3.3),Vector4(11.7,0,-8,5.5),Vector4(14.5,0,-5.9,2.9)]:
-		for i in 11:
-			var x: float = mesa.x+rng.randf_range(-1.25,1.25)
-			var z: float = mesa.z+rng.randf_range(-0.3,0.3)
-			var peak: float = mesa.w*(1-0.32*absf(x-mesa.x))+rng.randf_range(-0.24,0.24)
-			for j in 12:
-				var width := (1.0-j*0.048)*rng.randf_range(1.85,2.2)
-				var y := 0.32+peak*(j+0.5)/12
-				var paint = ["974527","bd582d","a94b2a","c86634","d37747","e68a51"][j/2]
-				part(Vector3(x,y,z),Vector3(width,peak/12+0.015,width*0.64),paint,Vector3(0,i*0.09,0),0,3)
-	ridge_end = groups[0].size()
+	mesas = preload("res://mesas.gd").new()
+	add_child(mesas)
 	flora = preload("res://flora.gd").new()
 	add_child(flora)
 	flora.build(valley)
@@ -233,7 +204,7 @@ func landscape(path: Curve3D):
 	finish()
 
 func ride(enabled: bool):
-	rock_node.multimesh = ride_boxes if enabled else landscape_boxes
+	mesas.visible = not enabled
 
 func cutaway(enabled: bool):
 	for batch in depot_batches:
