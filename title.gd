@@ -81,6 +81,9 @@ func show_cover():
 			chapter = "Valley fair    •    %d of 6 arrivals"%(s.fair.guests[0]+s.fair.guests[1]+s.fair.guests[2])
 		elif s.level==4:
 			chapter = "The first night train"
+		elif s.charter.waiting():
+			var n: int = s.charter.waiting()
+			chapter = "Main Street    •    %d open waybill%s"%[n,"" if n==1 else "s"]
 		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
 	message = desk.label(column,detail,19)
 	message.custom_minimum_size = Vector2(400,62)

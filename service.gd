@@ -31,6 +31,7 @@ var level := 0
 var done := 0
 var manifest := [-1,-1]
 var stamps := [0,0,0]
+var charter := preload("res://charter.gd").new()
 var last_report := ""
 var register := preload("res://register.gd").new()
 var celebrated := false
@@ -211,6 +212,8 @@ func request(kind: int, town: int) -> String:
 		return hotel.traveler(room) if kind==0 else hotel.PARCEL[room]
 	if celebrated and fair.booking(kind,town)!="":
 		return fair.booking(kind,town)
+	if not celebrated and charter.held[town]==(1<<kind):
+		return charter.LOCAL[kind][town]
 	var index: int = stamps[town] % 3
 	if stamps[town]>=3:
 		index = (day+town)%3
@@ -351,15 +354,8 @@ func dispatch() -> int:
 			notes.append(last_report)
 		if last_report=="":
 			last_report = "Regular valley service."
-	elif town==manifest[1]:
-		var progress: int = stamps[town]
-		stamps[town] += 1
-		last_report = LETTERS[town][progress] if progress<3 else "Another through train for %s."%TOWNS[town]
-		if progress<3:
-			notes.append("%s stamp    •    %d / 3"%[TOWNS[town],progress+1])
-			notes.append(last_report)
 	else:
-		last_report = "Mixed service to %s and %s."%[TOWNS[town],TOWNS[manifest[1]]]
+		last_report = charter.deliver(self,town,manifest[1],notes)
 	if notes.is_empty():
 		notes.append(last_report)
 	last_report += "    +$%d"%revenue
@@ -385,6 +381,8 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
 	data.set_value("station","stamps",stamps)
+	if charter.waiting():
+		data.set_value("station","connections",charter.held)
 	data.set_value("station","letter",last_report)
 	data.set_value("station","register",register.entries)
 	data.set_value("station","celebrated",celebrated)
@@ -448,6 +446,9 @@ func restore(path: String) -> int:
 	stamps = routes
 	manifest = chosen
 	last_report = str(data.get_value("station","letter",""))
+	charter = preload("res://charter.gd").new()
+	if level<4 and day>1:
+		charter.restore(data.get_value("station","connections",false),stamps)
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	fair = preload("res://fair.gd").new()
 	if celebrated:

@@ -421,7 +421,7 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="guest":
 				desk.open("hotel")
-			elif desk.page in ["letters","gazette"]:
+			elif desk.page in ["letters","gazette","waybill"]:
 				desk.open("town")
 			elif desk.page=="":
 				desk.open("menu")
@@ -438,7 +438,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","waybill"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:

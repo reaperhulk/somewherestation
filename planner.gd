@@ -11,7 +11,7 @@ var confirm: Button
 func effects(s, p: int, f: int) -> Array:
 	var result := []
 	if not s.celebrated:
-		return ["Stamp for "+s.TOWNS[p] if p==f else "Mixed service earns cash only"]
+		return s.charter.preview(s,p,f)
 	var d = s.district
 	if d.pledge>=0:
 		result.append("Donation for "+d.NAMES[d.pledge])
@@ -60,7 +60,13 @@ func effects(s, p: int, f: int) -> Array:
 
 func tag(s, p: int, f: int) -> String:
 	if not s.celebrated:
-		return "Stamp" if p==f else "Mixed"
+		var count: int = s.charter.awards(s,p,f).size()
+		if count>0:
+			return "2 stamps" if count==2 else "Stamp"
+		for town in [p,f]:
+			if s.charter.after(s,town,p,f)!=s.charter.held[town]:
+				return "Connect"
+		return "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
 	if s.observation(p,f)>=0:
@@ -94,6 +100,8 @@ func build(ui, previous: int):
 	ui.heading("Trip planner    /    Day %d"%s.day)
 	if s.district.pledge>=0:
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
+	elif not s.celebrated and s.charter.waiting():
+		ui.copy("Passengers run down the rows, freight across the columns. Finish a waiting request to collect its stamp.")
 	elif s.library.funded:
 		ui.copy("Choose a passenger row and a freight column to preview a trip.")
 	else:
@@ -129,6 +137,8 @@ func build(ui, previous: int):
 			# Honour existing tickets first. Prefer the star club, garden, a page, an active tour,
 			# then the highest fare. Previewing never spends or reserves anything.
 			var score := amount
+			if not s.celebrated and s.charter.waiting():
+				score += s.charter.awards(s,p,f).size()*100
 			if s.manifest[0]==p: score += 1000
 			if s.manifest[1]==f: score += 1000
 			if (s.show.leg and s.show_bonus(p,f)) or s.district.assignment()==f: score += 200

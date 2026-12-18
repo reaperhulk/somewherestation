@@ -9,6 +9,7 @@ var game
 var s
 var page := ""
 var letter_route := 0
+var waybill_town := 0
 var edition := 0
 var guest_page := 0
 var guest_focus: Button
@@ -160,11 +161,17 @@ func update():
 	if game.moving:
 		hint = "On the line    •    F to ride along    •    Sunset at the depot"
 	elif s.done==7:
-		hint = "Ready to depart.   "+("Through service    •    +1 stamp for "+s.TOWNS[s.manifest[0]] if s.manifest[0]==s.manifest[1] else "Mixed service    •    Cash only")
+		hint = "Ready    •    "+"    •    ".join(s.charter.preview(s,s.manifest[0],s.manifest[1]))
 	elif (s.done&3)==3:
 		hint = "Fill the tender    •    W for a close-up of the water crane."
 	elif s.done&3:
-		hint = "Match the other booking for a stamp, or mix destinations for cash."
+		hint = "Check the other booking for a stamp or start a second request."
+	elif not s.celebrated and s.last_report.begins_with("Two stamps"):
+		hint = s.last_report+("    •    Build in Town" if s.ready_to_build() else "")
+	elif not s.celebrated and s.charter.waiting():
+		var n: int = s.charter.waiting()
+		hint = "Town    •    %d open waybill%s    /    "%[n,"" if n==1 else "s"]
+		hint += "Build "+s.PROJECTS[s.level] if s.ready_to_build() else "Plan a connection with R"
 	elif s.ready_to_build():
 		hint = "Ready to build    •    Open Town to add the "+s.PROJECTS[s.level]+"."
 	if s.celebrated:
@@ -332,7 +339,7 @@ func update():
 			hint = "Start with Passengers. Choose a town for your first train."
 		elif (s.done&3) in [1,2]:
 			var other := 1 if s.done&1 else 0
-			hint = "Open %s. Choose %s for a stamp, or take a higher fare."%[s.TASKS[other],s.TOWNS[s.manifest[1-other]]]
+			hint = "Open %s. Choose %s for a stamp or connect two towns."%[s.TASKS[other],s.TOWNS[s.manifest[1-other]]]
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -475,6 +482,8 @@ func open(which: String):
 			button(sheet,"Inés’s cider recipes",open.bind("cider"))
 			button(sheet,"Watch the band",view.bind(game.concert))
 			button(sheet,"Back to the railway",close,RED)
+		"waybill":
+			waybill()
 		"letters":
 			letters()
 		"views":
@@ -507,7 +516,7 @@ func open(which: String):
 		"welcome":
 			heading("Your first departure")
 			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
-			copy("1    Book passengers and freight. Match towns to earn a stamp, or mix bookings for higher fares.")
+			copy("1    Book passengers and freight. Match towns for a stamp or bring the missing half on a later train.")
 			copy("2    Fill the tender and dispatch the train. Each trip pays for a piece of Main Street.")
 			copy("3    Open Town to spend your earnings. Collect three stamps from each town to light Main Street.")
 			if cover.visible:
@@ -590,7 +599,7 @@ func booking(kind: int):
 	elif s.celebrated:
 		copy("Bring guests once their venue is built. Any freight can ride along." if kind==0 else "Send two loads per town, then build in Town. Any passengers can ride along.")
 	else:
-		copy("Choose one booking. You can change it before departure." if other<0 else "Choose %s for a stamp or take a different fare for cash."%s.TOWNS[other])
+		copy("Each request needs passengers and freight. Bring them together or on separate trains." if other<0 else "The notes show what this booking will do with your ticket for "+s.TOWNS[other]+".")
 	for i in 3:
 		var name_text: String = s.TOWNS[i]
 		var line := "%s     •     %s     +$%d"%[name_text,s.request(kind,i),s.fare(kind,i)]
@@ -643,8 +652,18 @@ func booking(kind: int):
 					note = "Garden    /    "+plant+("    •    Trip +$36" if s.garden.helper>=0 else "")
 			label(sheet,"    "+note,14,INK)
 			continue
-		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
-		label(sheet,"    %s     /     %d of 3 stamps"%[name_text,mini(s.stamps[i],3)],14,INK)
+		var p := i if kind==0 else other
+		var f := i if kind==1 else other
+		var wins: Array = s.charter.awards(s,p,f)
+		var caption: String = s.charter.needs(s,i)
+		if other>=0:
+			caption = "    •    ".join(s.charter.preview(s,p,f))
+		elif wins.size():
+			caption = "Completes this request    •    +1 stamp"
+		elif s.charter.held[i]:
+			caption = "Regular fare    •    "+caption
+		button(sheet,line,reserve.bind(kind,i),RED if name_text in wins else GREEN)
+		label(sheet,"    %d / 3    •    %s"%[mini(s.stamps[i],3),caption],14,INK)
 	loading_view = button(sheet,loading_caption(),toggle_loading,INK)
 	button(sheet,"Back",close,INK)
 
@@ -674,8 +693,9 @@ func projects():
 	var directory
 	heading("Station projects    /    $%d"%s.funds)
 	if not s.celebrated:
-		copy("Match passengers and freight to collect stamps. Each new project needs stamps from all three towns.")
+		copy("Each request needs passengers and freight. Deliver both on one train or finish the connection on another day.")
 		button(sheet,"Main Street    /    %d of 4 built"%s.level,open.bind("town"),RED)
+		waybill_button()
 		button(sheet,"Letters from the valley",open.bind("letters"))
 	elif not s.fair.opened:
 		copy("Send supplies, build each venue and bring the guests. Passengers and freight can visit different towns.")
@@ -689,11 +709,15 @@ func projects():
 	return directory
 
 func town():
+	sheet.add_theme_constant_override("separation",6)
 	heading("Main Street    /    $%d"%s.funds)
 	for i in 3:
 		var count := mini(s.stamps[i],3)
 		label(sheet,"%s     •     %d / 3 stamps"%[s.TOWNS[i],count],18,GREEN,true)
-		copy(s.LETTERS[i][count-1] if count else "Pair passengers and freight to start this route.")
+		if s.charter.held[i]:
+			copy(s.charter.needs(s,i))
+		else:
+			copy(s.LETTERS[i][count-1] if count else "Bring passengers and freight to start this route.")
 	if s.level<4:
 		var cost: int = s.COSTS[s.level]
 		copy(s.PROJECT_NOTES[s.level])
@@ -701,6 +725,7 @@ func town():
 		button(sheet,"Build %s    /    $%d"%[s.PROJECTS[s.level],cost],construct,RED).disabled = not s.ready_to_build()
 	else:
 		copy("The railway is complete. Keep running trains for the valley.")
+	waybill_button()
 	button(sheet,"Letters from the valley",open.bind("letters"))
 	button(sheet,"Back",close,INK)
 
@@ -712,7 +737,7 @@ func letters():
 		if received:
 			copy(s.LETTERS[letter_route][i])
 		elif s.stamps[letter_route]==i:
-			copy("Send %s with this group to earn the next stamp."%s.CARGO[letter_route][i].to_lower())
+			copy(s.charter.story(s,letter_route) if s.charter.held[letter_route] else "Send %s with this group to earn the next stamp."%s.CARGO[letter_route][i].to_lower())
 		else:
 			copy("Awaiting earlier deliveries.")
 	button(sheet,"Next town    /    "+s.TOWNS[(letter_route+1)%3],next_route)
@@ -1478,3 +1503,36 @@ func star_club():
 		button(sheet,"Visit the lanterns    /    %d of 3"%sky.count(),view.bind(game.lantern_view))
 	button(sheet,"Choose a chart",open.bind("charts"))
 	button(sheet,"Station projects",open.bind("projects"),INK)
+
+func waybill_button():
+	if s.day==1:
+		return
+	var waiting: int = s.charter.waiting()
+	var first := 0
+	for i in 3:
+		if s.charter.held[i] or (not waiting and s.stamps[i]<3):
+			first = i
+			break
+	button(sheet,"Waybills    /    %d waiting"%waiting,read_waybill.bind(first),RED if waiting else GREEN)
+
+func read_waybill(town_index: int):
+	waybill_town = town_index
+	open("waybill")
+
+func waybill():
+	var i := waybill_town
+	var ledger = s.charter
+	heading("Waybills    /    %d of 3 stamps"%mini(s.stamps[i],3))
+	var slip := preload("res://waybill.gd").new()
+	slip.setup(self,i)
+	sheet.add_child(slip)
+	copy(ledger.story(s,i))
+	var key: int = ledger.route(s,i)
+	if key>=0:
+		var p := floori(key/3.0)
+		var f := key%3
+		var count: int = ledger.awards(s,p,f).size()
+		label(sheet,"Passengers to %s    •    Freight to %s"%[s.TOWNS[p],s.TOWNS[f]],17,GREEN,true)
+		button(sheet,"Preview connection    /    %d %s    •    +$%d"%[count,"stamp" if count==1 else "stamps",s.pair_quote(p,f)],preview_route.bind(key),RED)
+	button(sheet,"Next town    /    "+s.TOWNS[(i+1)%3],read_waybill.bind((i+1)%3))
+	button(sheet,"Back to Main Street",open.bind("town"),INK)

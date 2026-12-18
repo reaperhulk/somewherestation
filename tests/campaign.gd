@@ -41,6 +41,7 @@ func _init():
 	assert(legacy.save(SLOT)==OK)
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
+	assert(check_connections())
 	check_planner()
 	assert(fair_routes())
 	assert(north_row())
@@ -580,4 +581,58 @@ func check_stars(s) -> bool:
 		data.set_value("station","stars",bad)
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
 		assert(s.stars.chart==-1 and s.garden.history.size()==6)
+	return true
+
+func check_connections() -> bool:
+	# Every orientation, request and next booking. Count stamps using
+	# independent passenger and freight flags and compare the preview.
+	for step in 3:
+		for p in 3:
+			for f in 3:
+				if p==f: continue
+				var first = Service.new()
+				first.stamps.fill(step)
+				assert(first.book_pair(p,f) and first.serve(2))
+				var paid: int = first.quote()
+				assert(first.dispatch()==paid and first.stamps.count(step)==3)
+				assert(first.charter.waiting()==2 and first.charter.route(first,p)==f*3+p)
+				assert(first.charter.route(first,f)==f*3+p)
+				assert(first.request(0,p)==first.charter.LOCAL[0][p])
+				assert(first.request(1,f)==first.charter.LOCAL[1][f])
+				assert(first.request(1,p)==first.CARGO[p][step] and first.request(0,f)==first.PEOPLE[f][step])
+				assert(first.save_game(SLOT,2)==OK)
+				for key in 9:
+					var s = Service.new()
+					assert(s.restore(SLOT)==2 and s.charter.held==first.charter.held)
+					var a: int = key/3
+					var b: int = key%3
+					var forecast: Array = s.charter.awards(s,a,b)
+					assert(s.book_pair(a,b) and s.serve(2))
+					assert(s.charter.held==first.charter.held)
+					var price: int = s.quote()
+					assert(s.dispatch()==price and s.register.total(0)==price)
+					for i in 3:
+						var people := p==i or a==i
+						var goods := f==i or b==i
+						assert(forecast.has(s.TOWNS[i])==(people and goods))
+						assert(s.stamps[i]==step+int(people and goods))
+						assert(s.charter.held[i]==(0 if people==goods else (1 if people else 2)))
+	# A rolling three-town circuit can fulfill all nine requests without
+	# taking the same passenger and freight route on any one day.
+	var line = Service.new()
+	for cycle in 3:
+		for pair in [[1,2],[2,0],[0,1]]:
+			assert(line.book_pair(pair[0],pair[1]) and line.serve(2) and line.dispatch()>0)
+			line.improve()
+		assert(line.stamps.count(cycle+1)==3 and line.charter.waiting()==0)
+	assert(line.level==4 and line.day==10)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [false,[],[1,0,3],[1,true,2],[-1,0,0],[1,0,2,1]]:
+		data.set_value("station","connections",bad)
+		assert(data.save(SLOT)==OK and line.restore(SLOT)==2 and line.charter.waiting()==0)
+	data.set_value("station","stamps",[3,2,2])
+	data.set_value("station","connections",[1,0,0])
+	assert(data.save(SLOT)==OK and line.restore(SLOT)==2 and line.charter.waiting()==0)
+	assert(line.book_pair(0,0) and line.serve(2) and line.dispatch()>0 and line.stamps[0]==3)
 	return true

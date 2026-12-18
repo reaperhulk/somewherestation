@@ -10,19 +10,23 @@ Choose **Begin your first day** for a new game or **Continue railway** to resume
 
 ### The stationmaster’s charter
 
-1. Book one passenger group and one shipment. Choose the same destination to earn a stamp and fulfill a local request. The two highest bids go to different towns and pay more cash but award no stamp together. Revise a booking any time before departure.
+1. Book one passenger group and one shipment. Each town needs both to earn a stamp. Send them together or on separate trains. Revise either booking any time before departure.
 2. Fill the tender and dispatch the train. Fares and stamps are credited immediately. The 14-second circuit brings in the next day’s requests.
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
+
+### Connecting trains
+
+On day one, take Tomás and the ranch hands to Cottonwood and send the sheet music to Silver Bend. Both towns keep what you sent. On day two, open **Town** or press **J**, then choose **Waybills**. The marks on each waybill show what arrived and what’s still due. Read the note from town and choose **Preview connection** to see a train that can finish the job.
+
+Take Mr. Bell’s brass band to Silver Bend and send fence posts to Cottonwood on the return trip. You’ll earn two stamps at once. Open **Log** with **G** to read both letters. You can also leave a request open for as many days as you like. Repeat bookings for the half already delivered earn regular fares. Each town awards up to three stamps. Older saves keep earned stamps and start with no partial deliveries.
 
 ### Plan the next train
 
 From day two, choose **Plan** or press **R** while the train is at the depot. Passenger destinations run down the left. Freight destinations run across the top. Each square shows the whole trip’s earnings, including any bonuses. Its short label points out one opportunity. Select it to see both bookings and the other projects they advance.
 
-For example, pick the Cottonwood row and Silver Bend column to take passengers to Cottonwood and deliver freight to Silver Bend. During the charter this pays a mixed fare. Choose Cottonwood for both bookings to earn a Cottonwood stamp instead.
-
 * Use the arrow keys to compare fares, then Tab and Return to book. Esc closes the planner and leaves your tickets alone.
-* The preview starts with your current bookings. With a free slot it looks for an active exhibition stop or Gazette story, then the highest fare. Donated bookings stay locked until you cancel them in Town.
+* The preview starts with your current bookings. While waybills are open it favors trains that earn the most stamps, breaking ties by fare. Later it looks for project opportunities such as an active exhibition stop or Gazette story. Donated bookings stay locked until you cancel them in Town.
 * **Book this trip** updates both tickets and saves. Fill the tender if needed and press **4** when you’re ready to leave.
 * **Station projects** or **J** opens the directory. After the fair opens, pictures show the projects you’ve unlocked. Red marks unfinished work. Look for the cost of the next building, a telegraph line ready to test, the next exhibition stop or a book waiting on the cart.
 * Use the arrows or Tab to browse, then Return to open a ledger. Press **J** from the ledger to return to its picture. Press **R** from the directory to resume your fare preview. Browsing leaves your tickets alone.
