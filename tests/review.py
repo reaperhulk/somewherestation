@@ -18,6 +18,7 @@ sections = {
     "The valley fair": "guests fair-board festival fair concert fair-visits recipes cider",
     "North Row and the Gazette": "commission north-row outings gazette shipment edition first-issue newsstand",
     "Railway mail": "mail-town postage mail mail-desk",
+    "The Copper Hotel": "hotel-town rooms glass-plates stays guests-balcony guestbook photograph hotel",
     "Controls and settings": "views menu resume",
 }
 gallery = []

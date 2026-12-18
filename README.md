@@ -51,6 +51,20 @@ For example, carry freight to Cottonwood, then send passengers to Cottonwood wit
 
 Each town’s first delivery unlocks a reply and fills a column of pigeonholes with tied bundles. Choose **Visit the mail desk** to see the cabinet. All three towns continue paying postage after their replies arrive. Earlier saves keep their Gazette progress and can build the desk when ready.
 
+### The Copper Hotel
+
+Collect all three railway mail replies, then choose **Town → Copper Hotel**. Furnish upstairs rooms in any order. Each room needs a single investment and can host as many stays as you like.
+
+| Guest | Room | Passenger route | Freight for the stay |
+| --- | ---: | --- | --- |
+| Rosa, photographer | $170 | Red Bluff | Glass plates via Cottonwood |
+| Julián, violin maker | $210 | Cottonwood | Maple blanks via Silver Bend |
+| Nell, quilter | $250 | Silver Bend | Indigo cloth via Red Bluff |
+
+Book the guest’s passenger route, send the freight on a later train and book the original passenger route again to take them home. The final fare includes an extra $18. Postage and Gazette bonuses still apply. Donated trips pause hotel stays.
+
+One train can advance two stays. After Rosa arrives, take passengers and freight to Cottonwood to welcome Julián and deliver Rosa’s plates together. Check the balcony for guests and packed luggage. Each first checkout brings flowers to a window box and a signature to the guestbook. Open the guestbook and select a name to reread the whole story.
+
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |
@@ -127,6 +141,7 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | North Row | 53 | 143,850 |
 | Completed newsstand | 23 | 107,954 |
 | Completed cider stall | 28 | 123,436 |
+| Copper Hotel balcony | 25 | 130,630 |
 
 Freight reuses box, cylinder and sphere batches. Hidden batches skip rendering once their loads are gone. The new clothes and joints add 2,304 primitives to the occupied platform view at the same 64 draw calls. The water pipes need extra geometry for the open ends.
 

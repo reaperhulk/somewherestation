@@ -11,7 +11,7 @@ func prepare(request: String):
 	var style := "case"
 	match request:
 		"Survey stakes": style = "stakes"
-		"Stage boards","Fence posts": style = "timber"
+		"Maple blanks","Stage boards","Fence posts": style = "timber"
 		"Roofing tin": style = "tin"
 		"Sheet music","Music paper","Botany journals","Star charts": style = "paper"
 		"Apple saplings","Orange seedlings": style = "trees"
@@ -20,7 +20,7 @@ func prepare(request: String):
 		"Apple barrels","Wildflower honey","Printer’s ink": style = "barrel"
 		"Medical supplies": style = "medicine"
 		"Dried red chiles","Winter pears","Peach baskets": style = "fruit"
-		"Hand press","A printing press","Cider mill","Brass instruments": style = "trunk"
+		"Glass plates","Indigo cloth","Hand press","A printing press","Cider mill","Brass instruments": style = "trunk"
 	if packing==style and style!="fruit":
 		return
 	packing = style

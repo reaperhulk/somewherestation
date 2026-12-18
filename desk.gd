@@ -10,6 +10,7 @@ var s
 var page := ""
 var letter_route := 0
 var edition := 0
+var guest_page := 0
 var cover := preload("res://title.gd").new()
 var shade := ColorRect.new()
 var sheet := VBoxContainer.new()
@@ -195,6 +196,22 @@ func update():
 				hint = "Book passengers to %s for $12 in postage. The bag can wait."%s.TOWNS[s.mail_town]
 		elif (s.done&3)==0:
 			hint = "All nine stories are in print. Open Town to build the railway mail desk."
+	if s.replies==7 and not game.moving and s.district.pledge<0:
+		var inn = s.hotel
+		left.text = "Copper Hotel    •    %d / 3 signatures"%inn.signatures()
+		if not (s.done&3):
+			if inn.rooms==[0,0,0]:
+				hint = "Open Town to furnish guest rooms at the Copper Hotel."
+			else:
+				hint = s.last_report
+		elif s.done==7:
+			var jobs := []
+			for kind in 2:
+				var room: int = s.hotel_job(kind,s.manifest[kind])
+				if room>=0:
+					jobs.append(inn.task(room))
+			if not jobs.is_empty():
+				hint = "Hotel    •    "+"    /    ".join(jobs)
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -266,6 +283,19 @@ func open(which: String):
 				fair_board()
 			else:
 				town()
+		"hotel":
+			hotel()
+		"guestbook":
+			guestbook()
+		"stay":
+			var inn = s.hotel
+			heading(inn.GUEST[guest_page]+" the "+inn.TRADE[guest_page])
+			copy(inn.ARRIVAL[guest_page])
+			if inn.stays[guest_page]>0 or inn.rooms[guest_page]==inn.PACKED:
+				copy(inn.DEPARTURE[guest_page])
+			if inn.stays[guest_page]>0:
+				copy(inn.ENTRY[guest_page])
+			button(sheet,"Back to the guestbook",open.bind("guestbook"),INK)
 		"mail":
 			mail_desk()
 		"gazette":
@@ -385,7 +415,8 @@ func booking(kind: int):
 		if s.celebrated:
 			var story: bool = kind==1 and s.district.assignment()==i
 			var special: bool = (kind==0 and s.carries_mail(i)) or story or s.fair.booking(kind,i)!="" or (other==i and fair_recipe(i))
-			button(sheet,line,reserve.bind(kind,i),RED if special else GREEN)
+			var room: int = s.hotel_job(kind,i)
+			button(sheet,line,reserve.bind(kind,i),RED if special or room>=0 else GREEN)
 			var note := "Regular fare"
 			if s.district.pledge>=0 and s.district.job(s.district.pledge)[0]==kind:
 				note = "Replaces the donated booking"
@@ -403,6 +434,8 @@ func booking(kind: int):
 				note = "Regular fare    /    Build the %s to invite guests"%s.fair.VENUES[i]
 			if kind==0 and s.carries_mail(i):
 				note = "Includes $12 in postage"+("    •    "+note if fair_recipe(i) else "")
+			if room>=0:
+				note = s.hotel.task(room)+("    •    "+note if note!="Regular fare" else "")
 			label(sheet,"    "+note,14,INK)
 			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
@@ -554,6 +587,8 @@ func festival():
 func north_row():
 	var d = s.district
 	heading("North Row    /    $%d"%s.funds)
+	if s.replies==7:
+		button(sheet,"Copper Hotel    /    %d of 3 signatures"%s.hotel.signatures(),open.bind("hotel"))
 	if d.stories()==9:
 		button(sheet,"Railway mail    /    "+("%d of 3 replies"%s.replies_count() if s.mail_open else "Build a mail desk"),open.bind("mail"))
 	else:
@@ -578,6 +613,57 @@ func north_row():
 	button(sheet,"Visit North Row",visit_row)
 	button(sheet,"Valley fair and letters",open.bind("fair"))
 	button(sheet,"Back",close,INK)
+
+func hotel():
+	var inn = s.hotel
+	heading("Copper Hotel    /    $%d"%s.funds)
+	copy("Furnish a room once. Bring a guest, deliver a parcel, then take them home for $18 extra. Use paid fares on separate days. You can help two guests on one trip.")
+	for i in 3:
+		var title := "%s    /    %s the %s"%[s.TOWNS[i],inn.GUEST[i],inn.TRADE[i]]
+		if inn.rooms[i]==inn.CLOSED:
+			button(sheet,"Furnish    /    %s    •    $%d"%[title,inn.COST[i]],furnish.bind(i)).disabled = s.funds<inn.COST[i]
+		else:
+			label(sheet,title,18,GREEN,true)
+			var freight: bool = inn.rooms[i]==inn.VISITING
+			var target: String = s.TOWNS[inn.shipment(i) if freight else i]
+			copy("%s    •    %s to %s"%[inn.task(i),"Freight" if freight else "Passengers",target])
+	if s.district.pledge>=0:
+		copy("Hotel stays pause during donated trips.")
+	button(sheet,"Read the guestbook    /    %d of 3"%inn.signatures(),open.bind("guestbook"))
+	button(sheet,"Visit the balcony",view.bind(game.hotel_view))
+	button(sheet,"Back to North Row",open.bind("town"),INK)
+
+func furnish(room: int):
+	if s.furnish(room):
+		game.build_shop(4)
+		game.play_effect(preload("res://audio/bell.wav"))
+		open("hotel")
+		game.store_progress()
+
+func guestbook():
+	var inn = s.hotel
+	heading("The hotel guestbook")
+	if inn.signatures()==3:
+		copy("The night crew hangs Rosa’s photograph over Nell’s quilt. Upstairs, the girl with the mended fiddle plays them a waltz.")
+	for i in 3:
+		var count := "%d stays"%inn.stays[i] if inn.stays[i]!=1 else "1 stay"
+		if inn.stays[i]>0 or inn.rooms[i] in [inn.VISITING,inn.PACKED]:
+			button(sheet,"%s    /    %s    •    Read story"%[inn.GUEST[i],count],read_stay.bind(i))
+		else:
+			label(sheet,inn.GUEST[i],18,GREEN,true)
+		if inn.stays[i]>0:
+			copy(inn.ENTRY[i])
+		elif inn.rooms[i]==inn.PACKED:
+			copy(inn.DEPARTURE[i])
+		elif inn.rooms[i]==inn.VISITING:
+			copy(inn.ARRIVAL[i])
+		else:
+			copy("A blank page awaits the first visit from "+s.TOWNS[i]+".")
+	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
+
+func read_stay(room: int):
+	guest_page = room
+	open("stay")
 
 func mail_desk():
 	heading("Railway mail    /    $%d"%s.funds)

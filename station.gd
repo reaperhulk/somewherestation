@@ -220,6 +220,7 @@ func play_effect(sample: AudioStream):
 func act(i):
 	var pledge: int = service.district.pledge
 	var previous_recipes: int = service.fair.recipes
+	var previous_rooms: Array = service.hotel.rooms.duplicate()
 	var building: bool = pledge>=0 and service.district.stage[pledge]<3
 	if i < 3 and not moving:
 		if service.serve(i):
@@ -227,7 +228,7 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
-		construction = building or service.fair.recipes!=previous_recipes
+		construction = building or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -259,6 +260,7 @@ func build_shop(level: int):
 				shop.north_lot(i,service.district.stage[i])
 			if service.fair.built[i]:
 				shop.venue(i,service.district.printed,service.fair.recipes)
+		shop.hotel_balcony(service.hotel)
 		shop.street_lamps()
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
 			var lamp := OmniLight3D.new()
@@ -497,6 +499,14 @@ func press_view():
 	yaw = -0.12
 	pitch = 0.086
 	distance = 4.45
+	update_view()
+
+func hotel_view():
+	street_view()
+	focus = Vector3(3.01,3.02,-0.4)
+	distance = 6.0
+	yaw = 0.14
+	pitch = 0.09
 	update_view()
 
 func mail_view():

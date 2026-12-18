@@ -37,6 +37,19 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var hotel := preload("res://hotel.gd").new()
+
+func furnish(room: int) -> bool:
+	if replies!=7 or room not in range(3) or hotel.rooms[room]!=hotel.CLOSED or funds<hotel.COST[room]:
+		return false
+	funds -= hotel.COST[room]
+	hotel.rooms[room] = hotel.READY
+	last_report = "Room ready for "+hotel.GUEST[room]+"."
+	return true
+
+func hotel_job(kind: int, town: int) -> int:
+	return hotel.match_room(kind,town) if district.pledge<0 else -1
+
 const MAIL_COST = 240
 const POSTAGE = 12
 const REPLIES = [
@@ -99,6 +112,9 @@ func request(kind: int, town: int) -> String:
 		return district.LOADS[district.pledge][manifest[0]]
 	if district.pledge<0 and fair.wants_recipe(town):
 		return fair.CIDER[town][kind+1]
+	var room := hotel_job(kind,town)
+	if room>=0:
+		return hotel.GUEST[room]+" the "+hotel.TRADE[room] if kind==0 else hotel.PARCEL[room]
 	if celebrated and fair.booking(kind,town)!="":
 		return fair.booking(kind,town)
 	var index: int = stamps[town] % 3
@@ -113,6 +129,8 @@ func fare(kind: int, town: int) -> int:
 	var premium := district.PREMIUM if kind==1 and district.printed[town]==7 else 0
 	if kind==0 and carries_mail(town):
 		premium += POSTAGE
+	if kind==0 and hotel_job(kind,town)>=0 and hotel.rooms[town]==hotel.PACKED:
+		premium += hotel.BONUS
 	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
 func quote() -> int:
@@ -152,6 +170,9 @@ func dispatch() -> int:
 					last_report += ("    " if last_report else "")+"Mail delivered to "+TOWNS[town]+"."
 				replies |= 1<<town
 			mail_town = manifest[1]
+		var stay := hotel.settle(town,manifest[1])
+		if stay!="":
+			last_report = stay
 		if last_report=="":
 			last_report = "Regular valley service."
 	elif town==manifest[1]:
@@ -191,6 +212,8 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","editions",district.printed)
 	if mail_open:
 		data.set_value("station","mail",[mail_town,replies])
+	if replies==7:
+		data.set_value("station","hotel",[hotel.rooms,hotel.stays])
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -235,6 +258,7 @@ func restore(path: String) -> int:
 		if fair.built[2]:
 			done |= 4
 	district = preload("res://district.gd").new()
+	hotel = preload("res://hotel.gd").new()
 	mail_open = false
 	mail_town = -1
 	replies = 0
@@ -248,4 +272,6 @@ func restore(path: String) -> int:
 			mail_open = true
 			mail_town = mail[0]
 			replies = mail[1]
+			if replies==7:
+				hotel.restore(data.get_value("station","hotel",[]))
 	return state[4]

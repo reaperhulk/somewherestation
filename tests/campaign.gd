@@ -171,9 +171,10 @@ func gazette() -> bool:
 	assert(s.save_game(SLOT,1)==OK)
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.district.stories()==9)
-	assert(not s.mail_open)
+	assert(not s.mail_open and not s.furnish(0))
 	assert(post(s))
 	assert(s.restore(SLOT)==1 and s.replies==7 and s.mail_town==0)
+	assert(rooms(s))
 	assert(data.load(SLOT)==OK)
 	for bad in [[3,0],[-1,1],[1,8],[false,0],"mail",null]:
 		data.set_value("station","mail",bad)
@@ -184,6 +185,40 @@ func gazette() -> bool:
 		data.set_value("station","editions",bad)
 		assert(data.save(SLOT)==OK)
 		assert(s.restore(SLOT)==1 and s.district.stories()==0 and s.district.publishing())
+	return true
+
+func rooms(s) -> bool:
+	s.funds = 169
+	assert(not s.furnish(0) and not s.furnish(-1))
+	s.funds = 380
+	assert(s.furnish(0) and not s.furnish(0) and s.furnish(1) and s.funds==0)
+	assert(s.donate(1,0) and s.select(1,1) and s.dispatch()>0)
+	assert(s.hotel.rooms==[1,1,0])
+	assert(s.select(0,1) and s.select(0,0) and s.select(1,1) and s.dispatch()>0)
+	assert(s.hotel.rooms==[2,1,0])
+	assert(s.select(1,1) and s.save_game(SLOT,1)==OK)
+	s = Service.new()
+	assert(s.restore(SLOT)==1 and s.hotel.rooms==[2,1,0])
+	assert(s.select(0,1) and s.dispatch()>0 and s.hotel.rooms==[3,2,0])
+	assert(s.donate(0,0) and s.select(1,2) and s.dispatch()>0)
+	assert(s.hotel.rooms==[3,2,0] and s.hotel.signatures()==0)
+	for trip in 2:
+		assert(s.select(0,0) and s.select(1,2))
+		var fare: int = 22+(5 if s.day%3==0 else 0)+(12 if s.carries_mail(0) else 0)
+		assert(s.fare(0,0)==fare+18)
+		var price: int = s.quote()
+		var funds: int = s.funds
+		assert(s.dispatch()==price and s.funds==funds+price)
+		assert(s.hotel.rooms==[1,3,0] and s.hotel.stays[0]==trip+1)
+		assert(s.hotel.signatures()==1)
+		assert(s.select(0,0) and s.select(1,1) and s.dispatch()>0)
+		assert(s.select(0,2) and s.select(1,1) and s.dispatch()>0)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [true,[],[[1,2,4],[0,0,0]],[[0,1,1],[1,0,0]],[[1,1,1],[1,-1,1]],[[0,2,3],null]]:
+		data.set_value("station","hotel",bad)
+		assert(data.save(SLOT)==OK)
+		assert(s.restore(SLOT)==1 and s.replies==7 and s.hotel.rooms==[0,0,0])
 	return true
 
 func post(s) -> bool:

@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding","pipes","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["station","night","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -461,6 +461,7 @@ func run():
 	assert(game.scenery.mail_batch.visible_instance_count==game.scenery.mail_batch.instance_count)
 	ui.controls.show()
 	game.update_view()
+	await check_hotel()
 	ui.views.pressed.emit()
 	await capture("views")
 	press("Back")
@@ -477,7 +478,74 @@ func run():
 	assert(ui.page=="")
 	ui.cover.show_cover()
 	assert(ui.cover.start_button.text=="Continue railway")
-	assert("3 of 3 replies" in ui.cover.message.text)
+	assert("3 of 3 signatures" in ui.cover.message.text)
 	await capture("resume")
 	print("Desk tests passed")
 	quit()
+
+func check_hotel():
+	var s = game.service
+	var inn = s.hotel
+	ui.choose(4)
+	await capture("hotel-town")
+	press("Copper Hotel")
+	await capture("rooms")
+	press("Furnish    /    Red Bluff")
+	press("Furnish    /    Cottonwood")
+	assert(inn.rooms==[1,1,0])
+	press("Back to North Row")
+	press("Back")
+	var route := [[0,1],[1,1],[0,2],[2,0],[1,0],[2,0],[0,1],[1,2],[2,0]]
+	for i in route.size():
+		if i==3:
+			ui.choose(4)
+			press("Copper Hotel")
+			press("Furnish    /    Silver Bend")
+			press("Back to North Row")
+			press("Back")
+		for kind in 2:
+			ui.choose(kind)
+			if i==1 and kind==1:
+				await capture("glass-plates")
+			press(s.TOWNS[route[i][kind]])
+		var old = game.street
+		ui.choose(3)
+		assert(game.construction and game.street==old)
+		game._process(14.1)
+		assert(not game.construction and game.street!=old)
+		if i==1:
+			assert(inn.rooms==[3,2,0])
+			ui.choose(4)
+			press("Copper Hotel")
+			await capture("stays")
+			press("Visit the balcony")
+			assert(game.street_mode and game.focus.y>3)
+			ui.controls.hide()
+			game.update_view()
+			await capture("guests-balcony")
+			ui.controls.show()
+		if i==5:
+			assert(inn.stays==[1,1,1] and inn.signatures()==3)
+			ui.choose(4)
+			press("Copper Hotel")
+			press("Read the guestbook")
+			await capture("guestbook")
+			for room in 3:
+				press(inn.GUEST[room])
+				assert(ui.sheet.get_child(2).text==inn.ARRIVAL[room])
+				assert(ui.sheet.get_child(3).text==inn.DEPARTURE[room])
+				assert(ui.sheet.get_child(4).text==inn.ENTRY[room])
+				if room==0:
+					await capture("photograph")
+				press("Back to the guestbook")
+			press("Back to the hotel")
+			press("Back to North Row")
+			press("Back")
+	assert(inn.rooms==[2,2,2] and inn.signatures()==3)
+	game.hotel_view()
+	ui.controls.hide()
+	game.update_view()
+	await capture("hotel")
+	ui.controls.show()
+	game.reset_view()
+	game.update_view()
