@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding","north-row","trestle","newsstand","concert","cider"]:
+	if title in ["station","night","fair","boarding","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -75,6 +75,13 @@ func run():
 	ui.views.pressed.emit()
 	press("Creek trestle")
 	assert(not game.follow and game.focus.x < -11)
+	ui.views.pressed.emit()
+	press("East tunnel")
+	assert(game.tunnel.visible and game.focus.x>11)
+	ui.controls.hide()
+	game.update_view()
+	await capture("sandstone-arch")
+	ui.controls.show()
 	ui.views.pressed.emit()
 	press("Whole railway")
 	assert(not game.follow and ui.page=="")
@@ -167,7 +174,17 @@ func run():
 			ui.controls.show()
 		else:
 			game._process(7)
-		game._process(7.1)
+		if render and trip==1:
+			ui.controls.hide()
+			game.tunnel_view()
+			game._process(2.2)
+			assert(game.cars[0].position.z>2 and game.cars[0].position.z<2.2)
+			await capture("east-tunnel")
+			game.reset_view()
+			ui.controls.show()
+			game._process(4.9)
+		else:
+			game._process(7.1)
 		assert(not game.moving and game.party.visible and game.cargo.visible)
 		if game.service.ready_to_build():
 			ui.actions[4].pressed.emit()

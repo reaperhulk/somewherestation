@@ -9,3 +9,9 @@ ffmpeg -loglevel error -y -i build/concert.avi -i audio/fair.wav -map 0:v -map 1
 ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames build/concert.mp4
 test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/concert.mp4)" = aac
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/concert.mp4)" -ge 328
+godot --resolution 960x540 --write-movie build/passage.avi --fixed-fps 24 -s tests/passage.gd -- --integration
+ffmpeg -loglevel error -y -i build/passage.avi -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/passage.mp4
+test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/passage.mp4)" = aac
+test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/passage.mp4)" -ge 120
+# A silent track can pass the stream check even when no exhaust was recorded.
+ffmpeg -v error -i build/passage.mp4 -vn -ac 1 -f s16le - | python3 -c 'import array,sys; assert max(array.array("h", sys.stdin.buffer.read()))>100'

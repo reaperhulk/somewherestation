@@ -82,7 +82,10 @@ func advance(metres: float, audible: bool):
 	phase += metres/RADIUS
 	var beat := floori(phase/(PI/2))
 	if beat!=last_beat and audible:
-		exhaust.pitch_scale = [0.92,1.02,0.95,1.08][beat%4]
-		exhaust.play()
+		puff(beat)
 	last_beat = beat
 	pose()
+
+func puff(beat: int):
+	exhaust.pitch_scale = [0.92,1.02,0.95,1.08][beat%4]
+	exhaust.play()

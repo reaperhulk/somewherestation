@@ -291,6 +291,7 @@ func open(which: String):
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			button(sheet,"Ride with the engine    /    F",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B",view.bind(game.bridge_view))
+			button(sheet,"East tunnel    /    E",view.bind(game.tunnel_view))
 			button(sheet,"Main Street    /    T",view.bind(game.street_view))
 			if s.fair.opened:
 				button(sheet,"North Row",view.bind(game.row_view))

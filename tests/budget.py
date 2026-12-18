@@ -33,6 +33,7 @@ if __name__ == "__main__":
         "concert": (28, 134648),
         "cider": (31, 148094),
         "boarding": (63, 115492),
+        "east-tunnel": (38, 104738),
         "trestle": (34, 122502),
         "newsstand": (25, 128626),
         "north-row": (54, 154940),

@@ -58,6 +58,7 @@ Each town’s first delivery unlocks a reply and fills a column of pigeonholes w
 | V | Open Views to choose a camera or change the light. |
 | D | Watch the train from beside the depot. Home returns to the full layout. |
 | B | Watch the train cross the timber trestle about three seconds after departure. |
+| E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
 | T | Lift the depot away for a view of Main Street. Press Home to restore it. Orbiting also restores it unless you are inspecting the street at close range. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
@@ -78,7 +79,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and thirty-four gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
-- `bash tests/film.sh` records the Balanced pass and the bandstand at dusk. FFmpeg encodes the tour and concert as separate MP4s. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
+- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk and a five-second view of the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The tunnel clip includes exhaust pulses driven by the wheels. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice
@@ -104,21 +105,25 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Tunnel and tabletop, 41dcd8a | 55 / 105,422 | 55 / 111,034 | 68 / 156,346 |
 | Creek trestles, d49c8c6 | 57 / 104,002 | 57 / 109,370 | 70 / 155,790 |
 | Sandstone mesas, 0b8a29f | 59 / 97,062 | 59 / 102,430 | 73 / 137,460 |
-| Painted signs | 58 / 97,044 | 58 / 102,412 | 72 / 137,442 |
+| Painted signs, f13e7ee | 58 / 97,044 | 58 / 102,412 | 72 / 137,442 |
+| East tunnel | 58 / 92,740 | 58 / 98,108 | 72 / 130,986 |
+
+The curved tunnel, both arches and all 66 bevelled stones share one indexed surface with 3,224 triangles. The earlier assembly used 448 boxes with 5,376 triangles. The clearance test sweeps carriage corners and the smokestack through the actual mesh and checks for a roof and walls along the bend.
 
 The sandstone ridge uses one indexed surface with 4,450 triangles in place of 660 boxes with 7,920 triangles. Switching to the engine camera hides that surface without keeping a second copy of the landscape batch. A separate rock material adds draw calls. Compare matching presets and camera paths.
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 64 | 105,836 |
+| Occupied platform | 64 | 101,532 |
 | Boarding and loading | 65 | 86,884 |
-| Creek crossing | 36 | 107,642 |
-| Town at dusk | 70 | 117,588 |
-| Bandstand | 29 | 124,970 |
-| Valley fair | 27 | 106,244 |
-| North Row | 53 | 145,850 |
+| Creek crossing | 36 | 103,338 |
+| East tunnel | 38 | 104,738 |
+| Town at dusk | 70 | 113,284 |
+| Bandstand | 29 | 118,514 |
+| Valley fair | 27 | 101,940 |
+| North Row | 53 | 141,546 |
 | Completed newsstand | 23 | 107,954 |
-| Completed cider stall | 28 | 129,892 |
+| Completed cider stall | 28 | 123,436 |
 
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 

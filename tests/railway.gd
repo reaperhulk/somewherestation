@@ -47,6 +47,9 @@ func check_trip():
 	key.keycode = KEY_B
 	game._unhandled_input(key)
 	assert(game.focus.distance_to(Vector3(-11.36,0.27,2.37))<0.01)
+	key.keycode = KEY_E
+	game._unhandled_input(key)
+	assert(game.tunnel.visible and game.focus.x>11 and not game.street_mode)
 	key.keycode = KEY_F
 	game._unhandled_input(key)
 	assert(game.follow)
@@ -89,20 +92,31 @@ func check_clearance(game):
 		if pose.origin.y < -1.3:
 			spans[int(pose.origin.z>0)] = true
 	assert(spans.all(func(built): return built))
-	var shells := []
-	assert(game.tunnel.clearance_samples.size()>100)
-	for pose in game.tunnel.clearance_samples:
-		shells.append(pose.affine_inverse())
-	# Inspect the swept outline of the tender, coaches and smokestack.
-	for i in 65:
-		var theta := i*0.012
+	var faces: PackedVector3Array = game.tunnel.mesh.get_faces()
+	assert(game.tunnel.mesh.get_surface_count()==1 and faces.size()/3<=3300)
+	for v in faces:
+		assert(v.is_finite() and absf(v.x)<16 and absf(v.z)<11)
+	var shell := TriangleMesh.new()
+	assert(shell.create_from_faces(faces))
+	# Check the actual rock and arch triangles, including the overhang at
+	# the ends of a long carriage as it rounds the bend.
+	var previous := []
+	for i in 81:
+		var theta := (i-8)*0.012
 		var origin := Vector3(12*cos(theta),0,-7.8*sin(theta))
 		var tangent := Vector3(12*sin(theta),0,7.8*cos(theta)).normalized()
 		var normal := tangent.cross(Vector3.DOWN)
+		var current := []
 		for offset in [-1.7,0.0,1.7]:
 			for side in [-0.68,0.0,0.68]:
 				for height in [0.25,1.13,2.28]:
 					var p: Vector3 = origin+tangent*offset+normal*side+Vector3.UP*height
-					for shell in shells:
-						var local: Vector3 = (shell*p).abs()
-						assert(maxf(local.x,maxf(local.y,local.z))>0.5)
+					if i>0:
+						assert(shell.intersect_segment(previous[current.size()],p).is_empty())
+					current.append(p)
+		previous = current
+		if theta>0.08 and theta<0.62:
+			assert(not shell.intersect_segment(origin,origin+Vector3.UP*5).is_empty())
+			for side in [-1,1]:
+				var start := origin+Vector3.UP
+				assert(not shell.intersect_segment(start,start+normal*side*2).is_empty())

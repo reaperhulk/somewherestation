@@ -2,7 +2,7 @@ extends Node3D
 
 const Model = preload("res://model.gd")
 var scenery := Model.new()
-var tunnel := Model.new()
+var tunnel := preload("res://tunnel.gd").new()
 var street: Model
 var party := Model.new()
 var cargo := Model.new()
@@ -60,7 +60,6 @@ func _ready():
 	add_child(scenery)
 	scenery.landscape(path)
 	add_child(tunnel)
-	tunnel.tunnel()
 	add_child(party)
 	party.travelers()
 	add_child(cargo)
@@ -348,6 +347,8 @@ func _unhandled_input(event):
 		depot_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
 		bridge_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
+		tunnel_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
 		street_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
@@ -418,6 +419,14 @@ func bridge_view():
 	distance = 10.5
 	pitch = 0.54
 	yaw = -0.46
+	update_view()
+
+func tunnel_view():
+	reset_view()
+	focus = Vector3(11.85,1.84,-0.46)
+	distance = 13.7
+	yaw = -0.38
+	pitch = 0.19
 	update_view()
 
 func row_view():
