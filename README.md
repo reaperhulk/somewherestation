@@ -25,3 +25,15 @@ Railway runs on Ubuntu on every main push. Compare the same view, resolution, dr
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
 The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Run `python3 tests/sound.py` at the repository root to regenerate the four original synthesized sounds. No sample packs are needed.
+
+### Measured scene cost
+
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The capture includes the train and empty town site. It does not yet measure a fully built town. Compare matching presets and camera paths.
+
+| Scene | Eco | Balanced | Ultra |
+| --- | ---: | ---: | ---: |
+| Initial station, b3d9a8e | 35 / 108,574 | 35 / 124,584 | 45 / 194,538 |
+| Valley and lamps, d2b21f6 | 41 / 111,282 | 41 / 125,632 | 51 / 170,232 |
+| Working locomotive, e44addb | 46 / 117,430 | 46 / 131,780 | 58 / 179,320 |
+
+Separate passes for land, water, lamps, the rotor, rolling stock and particles increased draw calls. The rail bed, ground cover and water receive light without drawing into every shadow cascade. Repeated wheel parts share a single batch. Treat these figures as a regression reference only. The runs shared CPU resources with other jobs and do not establish player frame rates.
