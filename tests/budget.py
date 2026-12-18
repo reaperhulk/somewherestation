@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-# Godot 4.7.2, Mesa software Vulkan, 960 x 540, after removing collapsed triangles.
-BASELINES = {"eco": (59, 90330), "balanced": (59, 93988), "ultra": (73, 124802)}
+# Godot 4.7.2, Mesa software Vulkan, 960 x 540, after simplifying the terrain and shaping the creek.
+BASELINES = {"eco": (59, 88526), "balanced": (59, 92394), "ultra": (73, 123332)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)
@@ -51,7 +51,8 @@ if __name__ == "__main__":
         "book-cart": (58, 103228),
         "garden": (32, 151914),
         "east-tunnel": (39, 100358),
-        "trestle": (37, 99094),
+        "trestle": (37, 97500),
+        "creek": (32, 90672),
         "newsstand": (23, 101934),
         "north-row": (54, 138106),
     }

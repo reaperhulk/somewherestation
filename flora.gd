@@ -23,11 +23,27 @@ func canopy(center: Vector3, width: float):
 		var r := width*rng.randf_range(0.55,1.12)
 		plant(pos-Vector3.UP*r*0.46,r,r,0)
 
+func bank_grass(terrain):
+	# The first clumps stay on every tier. Restore the seed sequence so the
+	# rest of the brush keeps its original positions and colors.
+	var state := rng.state
+	for z in [-6.25,-3.2,-1.28,-0.42,0.15,0.77,1.24,3.95,5.3,7.5,9.7]:
+		for i in 6:
+			var along: float = z+rng.randf_range(-0.25,0.25)
+			var x: float = terrain.channel(along)+(1 if i<3 else -1)*rng.randf_range(0.96,1.37)
+			var y: float = terrain.elevation(x,along)
+			if y<terrain.WATER+0.06 or terrain.rail(x,along)<=0.91:
+				continue
+			var size := rng.randf_range(0.26,0.53)
+			plant(Vector3(x,y-0.045,along),size*0.76,size,1 if i%3==0 else 2)
+	rng.state = state
+
 func scatter(terrain):
 	rng.seed = 31887
 	canopy(Vector3(-5.76,3.1,3.1),1.31)
 	canopy(Vector3(-7.04,2.47,3.4),1.0)
 	canopy_count = poses.size()
+	bank_grass(terrain)
 	# Put all hero trees first, then scatter samples evenly in world space.
 	for i in 4100:
 		var x := rng.randf_range(-15.75,15.75)

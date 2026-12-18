@@ -13,8 +13,11 @@ func _init():
 	noise.frequency = 0.65
 	noise.fractal_octaves = 4
 
+func channel(z: float) -> float:
+	return -9.8-1.45*sin(z*0.52)+0.6*cos(z*0.85)
+
 func river(x: float,z: float) -> float:
-	return absf(x + 9.8 + 1.45*sin(z*0.52) - 0.6*cos(z*0.85))
+	return absf(x-channel(z))
 
 func rail(x: float,z: float) -> float:
 	return absf(Vector2(x/12,z/7.8).length()-1)*7.8
@@ -34,9 +37,15 @@ func vertex_at(col: int,row: int) -> Vector3:
 	var edge := col<0 or row<0 or col>WIDTH or row>DEPTH
 	return Vector3(x,-1.89 if edge else elevation(x,z),z)
 
-func build(texture: Texture2D):
+# Rows share every retained vertex, including where a long sand strip meets
+# the original fine grid. Only skip samples surrounded by level, uniform sand.
+func terrain_mesh() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const STRIDE := WIDTH+3
+	var flat := PackedByteArray()
+	var positions := PackedVector3Array()
+	var colors := PackedColorArray()
 	for row in range(-1,DEPTH+2):
 		for col in range(-1,WIDTH+2):
 			var v := vertex_at(col,row)
@@ -49,16 +58,65 @@ func build(texture: Texture2D):
 			tint = tint.lerp(Color("796f46"),1-smoothstep(0.8,2.4,bank))
 			if v.y < BED-0.1:
 				tint = Color("9c4e2e")
-			surface.set_color(tint.srgb_to_linear() * lerpf(0.52,1.0,shade))
-			surface.add_vertex(v)
-			if row>=0 and col>=0:
-				var d := (row+1)*(WIDTH+3)+col+1
-				var a := d-WIDTH-4
-				for idx in [a,a+1,d,a,d,d-1]:
-					surface.add_index(idx)
+			positions.append(v)
+			colors.append(tint.srgb_to_linear()*lerpf(0.52,1.0,shade))
+			# Keep separate runs for sand, footpaths and track ballast.
+			var patch := 0
+			if is_equal_approx(v.y,-0.012) and shade==1.0:
+				if tint==Color("eeb273"):
+					patch = 1
+				elif tint==Color("ffdaa1"):
+					patch = 2
+				elif tint==Color("685441"):
+					patch = 3
+			flat.append(patch)
+	var above := PackedInt32Array()
+	var count := 0
+	for row in DEPTH+3:
+		var current := PackedInt32Array()
+		for col in STRIDE:
+			var i := row*STRIDE+col
+			var patch := flat[i]
+			var skip := patch>0 and col%16!=0
+			if skip:
+				for step in [-STRIDE,0,STRIDE]:
+					if flat[i+step-1]!=patch or flat[i+step]!=patch or flat[i+step+1]!=patch:
+						skip = false
+						break
+			if skip:
+				current.append(-1)
+			else:
+				surface.set_color(colors[i])
+				surface.add_vertex(positions[i])
+				current.append(count)
+				count += 1
+		if row:
+			var a := above[0]
+			var b := current[0]
+			for col in range(1,STRIDE):
+				# Both skirts share the corner. The quad between them has no area.
+				if (row==1 or row==DEPTH+2) and (col==1 or col==STRIDE-1):
+					a = above[col]
+					b = current[col]
+					continue
+				if above[col]>=0:
+					surface.add_index(a)
+					surface.add_index(above[col])
+					surface.add_index(current[col] if current[col]>=0 else b)
+				if current[col]>=0:
+					surface.add_index(a)
+					surface.add_index(current[col])
+					surface.add_index(b)
+					b = current[col]
+				if above[col]>=0:
+					a = above[col]
+		above = current
 	surface.generate_normals()
+	return surface.commit()
+
+func build(texture: Texture2D):
 	var land := MeshInstance3D.new()
-	land.mesh = surface.commit()
+	land.mesh = terrain_mesh()
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://sand.gdshader")
 	paint.set_shader_parameter("grain",texture)
@@ -67,14 +125,35 @@ func build(texture: Texture2D):
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)
 	var water := MeshInstance3D.new()
-	var stream := BoxMesh.new()
-	# Recess the end caps behind the cutaway walls.
-	stream.size = Vector3(6.6,0.56,21.998)
-	water.position = Vector3(-9.8,WATER-0.28,0)
-	water.mesh = stream
+	water.mesh = stream_mesh()
 	var ripple := ShaderMaterial.new()
 	ripple.shader = preload("res://stream.gdshader")
 	ripple.set_shader_parameter("grain",texture)
 	water.material_override = ripple
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
+
+# The two edges stay buried in the banks. Only the ends cut through the
+# tabletop. Separate cap vertices keep the top normals pointing up.
+func stream_mesh() -> ArrayMesh:
+	var stream := SurfaceTool.new()
+	stream.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in 45:
+		var z := clampf(row*0.5-11.0,-10.999,10.999)
+		for side in [-1,1]:
+			stream.set_normal(Vector3.UP)
+			stream.add_vertex(Vector3(channel(z)+1.42*side,WATER,z))
+		if row:
+			var a := (row-1)*2
+			for index in [a,a+1,a+3,a,a+3,a+2]:
+				stream.add_index(index)
+	for side in [-1,1]:
+		var z: float = side*10.999
+		stream.set_normal(Vector3.BACK*side)
+		for y in [WATER,-1.89]:
+			for dx in [-1.42,1.42]:
+				stream.add_vertex(Vector3(channel(z)+dx*side,y,z))
+		var a := 90 if side<0 else 94
+		for index in [a,a+1,a+3,a,a+3,a+2]:
+			stream.add_index(index)
+	return stream.commit()

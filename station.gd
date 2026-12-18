@@ -448,7 +448,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D:
 		depot_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
-		bridge_view()
+		cycle_bridge()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
 		tunnel_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
@@ -564,9 +564,23 @@ func depot_view():
 		yaw = -0.57
 	update_view()
 
+const TRESTLE := Vector3(-11.36,0.27,2.37)
+const CREEK := Vector3(-11.8,0.36,2.25)
+
+func cycle_bridge():
+	if follow or focus!=TRESTLE:
+		bridge_view()
+		return
+	reset_view()
+	focus = CREEK
+	distance = 8.05
+	pitch = 0.32
+	yaw = 2.39
+	update_view()
+
 func bridge_view():
 	reset_view()
-	focus = Vector3(-11.36,0.27,2.37)
+	focus = TRESTLE
 	distance = 10.5
 	pitch = 0.54
 	yaw = -0.46

@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","east-tunnel","newsstand","concert","cider"]:
+	if title in ["band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -146,6 +146,9 @@ func run():
 	ui.views.pressed.emit()
 	press("Creek trestle")
 	assert(not game.follow and game.focus.x < -11)
+	ui.views.pressed.emit()
+	press("Creek trestle")
+	assert(game.focus==game.CREEK)
 	ui.views.pressed.emit()
 	press("East tunnel")
 	assert(game.tunnel.visible and game.focus.x>11)
@@ -317,6 +320,8 @@ func run():
 			for step in 71:
 				game._process(1.0/30)
 			await capture("trestle")
+			game.cycle_bridge()
+			await capture("creek")
 			# The inside of the bend gives a clear view of the second crew member.
 			game.engine_view()
 			game.distance = 6.25

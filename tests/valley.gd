@@ -37,6 +37,7 @@ func _init():
 	first.free()
 	second.free()
 	var terrain := preload("res://valley.gd").new()
+	check_terrain(terrain)
 	var bridges := 0
 	var previous := false
 	for i in 720:
@@ -96,3 +97,44 @@ func _init():
 	terrain.free()
 	print("Valley tests passed")
 	quit()
+
+func check_terrain(terrain):
+	var mesh: ArrayMesh = terrain.terrain_mesh()
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	assert(indices.size()/3<=21000)
+	var area := 0.0
+	var edges := {}
+	for i in range(0,indices.size(),3):
+		var a := vertices[indices[i]]
+		var b := vertices[indices[i+1]]
+		var c := vertices[indices[i+2]]
+		var normal := (c-a).cross(b-a)
+		assert(normal.y>=0 and normal.length_squared()>1e-10)
+		area += normal.y*0.5
+		for j in 3:
+			var start := indices[i+j]
+			var end := indices[i+(j+1)%3]
+			var edge := Vector2i(mini(start,end),maxi(start,end))
+			edges[edge] = edges.get(edge,0)+1
+	assert(is_equal_approx(area,32*22))
+	for edge in edges:
+		if edges[edge]==2:
+			continue
+		# Only the skirt has an open edge. Its four vertical seams meet at
+		# equal positions but have separate indices for the two wall normals.
+		var a := vertices[edge.x]
+		var b := vertices[edge.y]
+		assert(edges[edge]==1)
+		assert((a.y< -1.85 and b.y< -1.85) or (a.x==b.x and a.z==b.z and absf(a.x)==16 and absf(a.z)==11))
+	var stream: ArrayMesh = terrain.stream_mesh()
+	var points: PackedVector3Array = stream.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert(stream.get_faces().size()/3==92)
+	for i in 88:
+		# Sample both buried edges, including the chords across the bends.
+		for j in 9:
+			var p := points[i].lerp(points[i+2],j/8.0)
+			assert(is_equal_approx(p.y,terrain.WATER))
+			assert(terrain.elevation(p.x,p.z)>terrain.WATER)
+			assert(terrain.elevation(terrain.channel(p.z),p.z)<terrain.WATER)

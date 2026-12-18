@@ -88,6 +88,10 @@ func check_trip():
 	key.keycode = KEY_B
 	game._unhandled_input(key)
 	assert(game.focus.distance_to(Vector3(-11.36,0.27,2.37))<0.01)
+	game._unhandled_input(key)
+	assert(game.focus==game.CREEK and game.distance==8.05)
+	game._unhandled_input(key)
+	assert(game.focus==game.TRESTLE)
 	key.keycode = KEY_E
 	game._unhandled_input(key)
 	assert(game.tunnel.visible and game.focus.x>11 and not game.street_mode)

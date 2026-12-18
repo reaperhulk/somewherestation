@@ -15,5 +15,7 @@ void fragment() {
 	float strata = sin(p.y * 31.0 + silt * 5.0);
 	float edge = 1.0 - smoothstep(-0.8, -0.1, p.y);
 	ALBEDO = COLOR.rgb * (0.12 + silt * 0.44 + grit.r * 0.58 + edge * strata * 0.17);
+	// A water mark darkens the exposed rock just above the creek.
+	ALBEDO *= 1.0 - 0.44*(1.0-smoothstep(-1.31,-1.12,p.y+0.08*(silt-0.5)))*step(-1.7,p.y);
 	ROUGHNESS = 0.96;
 }

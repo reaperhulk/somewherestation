@@ -199,13 +199,22 @@ func trestle_brace(a: Vector3, b: Vector3):
 	var rot := Basis(Quaternion(Vector3.UP,span.normalized())).get_euler()
 	part((a+b)*0.5,Vector3(0.075,span.length(),0.075),"a8683c",rot)
 
-func trestle_bent(frame: Transform3D, previous: Transform3D, rot: Vector3):
+func trestle_bent(terrain, frame: Transform3D, previous: Transform3D, rot: Vector3):
 	part(frame*Vector3(0,-0.22,0),Vector3(1.36,0.14,0.18),"75442d",rot)
 	part(frame*Vector3(0,-1.17,0),Vector3(1.26,0.12,0.17),"543328",rot)
 	for side in [-1,1]:
 		var x: float = side*0.47
 		part(frame*Vector3(x,-0.99,0),Vector3(0.15,1.52,0.15),"693828",rot)
 		part(frame*Vector3(x,-1.46,0),Vector3(0.29,0.52,0.29),"786252",rot,0,3)
+		# Iron washers on the outer faces of the cap and sill. Reuse the
+		# shadowless rail batch for the small projecting bolt heads.
+		for height in [-0.22,-1.17]:
+			var edge: float = 0.68 if height>-1 else 0.63
+			var outer := frame*Vector3(edge*side,height,0)
+			if terrain.elevation(outer.x,outer.z)>height+0.15:
+				continue
+			part(outer,Vector3(0.023,0.096,0.118),IRON,rot,5)
+			part(frame*Vector3((edge+0.019)*side,height,0),Vector3(0.032,0.047,0.047),"987359",rot,5,2)
 		trestle_brace(frame*Vector3(x,-0.29,0.09*side),frame*Vector3(-x,-1.15,0.09*side))
 		if previous!=Transform3D.IDENTITY:
 			# Connect real pile positions so the outside braces follow the longer arc.
@@ -236,7 +245,7 @@ func landscape(path: Curve3D):
 			for side in [-1,1]:
 				part(frame*Vector3(0.48*side,-0.07,0),Vector3(0.15,0.19,step*1.15),WOOD,rot)
 			if i%4==0:
-				trestle_bent(frame,last_bent,rot)
+				trestle_bent(valley,frame,last_bent,rot)
 				last_bent = frame
 		else:
 			last_bent = Transform3D.IDENTITY
@@ -252,6 +261,7 @@ func landscape(path: Curve3D):
 	flora = preload("res://flora.gd").new()
 	add_child(flora)
 	flora.build(valley)
+	creek_stones(valley)
 	for i in 980:
 		var x := rng.randf_range(-15.86,15.86)
 		var z := rng.randf_range(-10.9,10.9)
@@ -983,3 +993,17 @@ func north_lot(site: int, stage: int):
 			var size := 0.19+j*0.039
 			part(Vector3(x,2.09,z)+axis*(0.81+j*0.25),Vector3(size,0.32,size),BRASS if j%2 else IRON,rot,1)
 		part(Vector3(x,2.09,z)+axis*1.73,Vector3(0.234,0.019,0.234),IRON,rot,1)
+
+func creek_stones(terrain):
+	# Keep this scatter independent of depot timbers and the existing brush.
+	var local := RandomNumberGenerator.new()
+	local.seed = 189
+	for z in [-6.8,-4.9,-1.3,-0.42,0.28,0.83,1.33,3.94,5.23,7.1,9.62]:
+		var side := -1 if local.randf()<0.5 else 1
+		for j in 5:
+			var along: float = z+local.randf_range(-0.32,0.32)
+			var x: float = terrain.channel(along)+side*local.randf_range(0.56,0.99)
+			var width := local.randf_range(0.14,0.37)
+			var size := Vector3(width*1.32,width*0.86,width)
+			var paint: String = ["685449","8c6951","9f8467","ad8760","665954"][j]
+			part(Vector3(x,terrain.WATER-0.036,along),size,paint,Vector3(0.24,j,0.12),3)

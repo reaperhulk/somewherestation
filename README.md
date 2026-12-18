@@ -176,7 +176,7 @@ For an apricot poppy, send freight to Red Bluff, take passengers to Cottonwood, 
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
 | D | Cycle between the depot, stationmaster and ticket office. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
-| B | Watch the train cross the timber trestle about three seconds after departure. |
+| B | Press once for the trestle and again for the view from the creek. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight slide up the ramp. Press again to return. |
 | T | Lift the depot away for a view of Main Street. Press Home to restore it. Orbiting also restores it unless you are inspecting the street at close range. |
@@ -257,6 +257,9 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Valley skyline and carriage windows | 59 / 93,634 | 59 / 99,002 | 73 / 131,204 |
 | Shared rock and prop meshes | 59 / 90,042 | 59 / 93,700 | 73 / 124,706 |
 | Depot siding and ticket office | 59 / 90,330 | 59 / 93,988 | 73 / 124,802 |
+| Creek banks and terrain strips | 59 / 88,526 | 59 / 92,394 | 73 / 123,332 |
+
+The terrain uses 20,468 triangles, down from 23,400. Flat sand, footpaths and ballast share long strips wherever a sample and its eight neighbors agree. The grid keeps full resolution along slopes, shorelines and color changes. Tests check area, winding, seams and the clearance of both stream edges. The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and rail batches.
 
 The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra.
 
@@ -270,8 +273,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 65 | 99,184 |
-| No. 7 close-up | 45 | 94,362 |
+| Occupied platform | 65 | 97,590 |
+| No. 7 close-up | 45 | 92,768 |
 | Ticket office with train parked | 58 | 118,788 |
 | Ticket office at dusk | 35 | 102,528 |
 | Stationmaster at departure | 32 | 93,790 |
@@ -281,8 +284,9 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Copper wire | 54 | 104,574 |
 | Traveling library parcel | 58 | 103,228 |
 | Loading water pipes | 71 | 89,868 |
-| Creek crossing | 37 | 99,094 |
-| East tunnel | 39 | 100,358 |
+| Creek crossing | 37 | 97,500 |
+| Water’s edge | 32 | 90,672 |
+| East tunnel | 39 | 98,684 |
 | Town at dusk | 73 | 110,928 |
 | Bandstand | 29 | 112,620 |
 | Valley fair | 27 | 96,032 |
@@ -294,9 +298,9 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Telegraph office with all three lamps | 22 | 123,776 |
 | Library with nine readings | 22 | 126,320 |
 | Lending desk with three bound volumes | 22 | 123,176 |
-| Platform garden in bloom | 32 | 151,914 |
-| Valley postcard at dusk | 54 | 148,148 |
-| Occupied passenger coach at dusk | 63 | 170,200 |
+| Platform garden in bloom | 32 | 150,240 |
+| Valley postcard at dusk | 54 | 146,554 |
+| Occupied passenger coach at dusk | 64 | 168,670 |
 
 The three pots and fifteen flower stems share a single indexed mesh of 2,102 triangles in full bloom. It appears only after funding the garden, drops out beyond 26 units and hides with the rest of the depot during loading close-ups. Planting updates the mesh on arrival without rebuilding the town. The campaign run visits both displays and the launch test checks a restart during tending and again on the watering trip.
 
