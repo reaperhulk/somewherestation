@@ -28,6 +28,8 @@ var menu: Button
 var views: Button
 var plan_button: Button
 var books_button: Button
+var log_button: Button
+var logbook
 var planner
 var preview_cell := -1
 var loading_view: Button
@@ -98,6 +100,7 @@ func build(station):
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
 	header.add_theme_constant_override("separation",10)
+	log_button = button(header,"  Log   ·   G  ",open.bind("register"),INK)
 	books_button = button(header,"  Books   ·   K  ",open.bind("library"),INK)
 	plan_button = button(header,"  Plan   ·   R  ",open.bind("planner"),INK)
 	views = button(header,"  Views   ·   V  ",open.bind("views"),INK)
@@ -146,6 +149,7 @@ func build(station):
 func update():
 	day_label.text = "1887     •     Day %d     •     $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
+	log_button.visible = not s.register.entries.is_empty() and not game.moving
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
 	left.text = "Main Street    %d / 4"%s.level
@@ -338,12 +342,13 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[menu,views,plan_button,books_button]:
+	for item in actions+[menu,views,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
 	set_desk_focus(true)
 	page = ""
+	logbook = null
 	preview_cell = -1
 	planner = null
 	shade.hide()
@@ -356,6 +361,7 @@ func open(which: String):
 	if planner:
 		preview_cell = planner.selected
 		planner = null
+	logbook = null
 	var previous := page
 	var directory
 	page = which
@@ -366,6 +372,9 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"register":
+			logbook = preload("res://logbook.gd").new()
+			logbook.build(self)
 		"planner":
 			planner = preload("res://planner.gd").new()
 			planner.build(self,preview_cell)
@@ -498,7 +507,9 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if page=="planner":
+	if page=="register":
+		logbook.focus_days()
+	elif page=="planner":
 		planner.focus_grid(choices)
 	elif directory:
 		directory.link_focus(choices[-1],previous)

@@ -86,6 +86,7 @@ func develop(image: Image):
 		caption.text = "No print. Try again or skip."
 		show()
 		return
+	game.service.register.photo(game.service.day-1,album.SCENE[slot])
 	game.service.last_report = "New photograph    •    "+album.SCENE[slot]+". See it at the Copper Hotel."
 	game.play_effect(preload("res://audio/clack.wav"))
 	finish()

@@ -142,6 +142,15 @@ func check_trip():
 	assert(root.gui_get_focus_owner()==ui.planner.confirm)
 	await send_key(KEY_ENTER)
 	assert(ui.page=="" and game.service.manifest==[1,1] and not game.moving)
+	await send_key(KEY_G)
+	assert(ui.page=="register" and root.gui_get_focus_owner()==ui.logbook.days[0])
+	await send_key(KEY_TAB)
+	assert(root.gui_get_focus_owner()==ui.logbook.preview)
+	await send_key(KEY_ENTER)
+	assert(ui.page=="planner" and ui.planner.selected==0)
+	assert(game.service.manifest==[1,1])
+	await send_key(KEY_ESCAPE)
+	assert(ui.page=="")
 	# A full shelf only accepts freight after the matching passengers
 	# collect its old loan. Revising just the passenger ticket updates the ramp.
 	var books = game.service.library

@@ -1,0 +1,107 @@
+extends RefCounted
+
+# One sheet for the last week. Rebuild just the two columns as focus moves.
+var days := []
+var chosen := -1
+var body := HBoxContainer.new()
+var title: Label
+var preview: Button
+var back: Button
+
+func build(ui):
+	var archive = ui.s.register
+	var entries: Array = archive.entries
+	ui.sheet.add_theme_constant_override("separation",7)
+	var heading := HBoxContainer.new()
+	ui.sheet.add_child(heading)
+	ui.label(heading,"Train register",29,ui.INK,true)
+	var income := 0
+	for i in entries.size():
+		income += archive.total(i)
+	var gross: Label = ui.label(heading,"%d train%s    •    $%d earned"%[entries.size(),"" if entries.size()==1 else "s",income],17,ui.RED,true)
+	gross.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gross.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	gross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var strip := HBoxContainer.new()
+	ui.sheet.add_child(strip)
+	strip.add_theme_constant_override("separation",6)
+	for i in entries.size():
+		var row: Dictionary = entries[i]
+		var tab: Button = ui.button(strip,"Day %d\n$%d"%[row.day,archive.total(i)],select.bind(ui,i))
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.focus_entered.connect(select.bind(ui,i))
+		tab.tooltip_text = "Passengers to %s, freight to %s"%[ui.s.TOWNS[row.pair[0]],ui.s.TOWNS[row.pair[1]]]
+		days.append(tab)
+	title = ui.label(ui.sheet,"",20,ui.INK,true)
+	body.add_theme_constant_override("separation",28)
+	body.custom_minimum_size = Vector2(904,336)
+	ui.sheet.add_child(body)
+	preview = ui.button(ui.sheet,"",plan.bind(ui),ui.RED)
+	back = ui.button(ui.sheet,"Back to the train    ·    G",ui.close,ui.INK)
+
+func focus_days():
+	for i in days.size():
+		var tab: Button = days[i]
+		tab.focus_neighbor_left = tab.get_path_to(days[i-1])
+		tab.focus_neighbor_right = tab.get_path_to(days[(i+1)%days.size()])
+		tab.focus_neighbor_top = tab.get_path_to(back)
+		tab.focus_previous = tab.focus_neighbor_top
+	days[0].grab_focus()
+
+func select(ui, index: int):
+	if ui.logbook!=self or chosen==index:
+		return
+	var s = ui.s
+	if chosen>=0:
+		days[chosen].add_theme_stylebox_override("normal",ui.box(ui.GREEN,6,11))
+	chosen = index
+	var tab: Button = days[chosen]
+	tab.add_theme_stylebox_override("normal",ui.box(ui.RED,6,11))
+	for child in body.get_children():
+		body.remove_child(child)
+		child.queue_free()
+	var row: Dictionary = s.register.entries[index]
+	title.text = "Day %d    /    $%d received"%[row.day,s.register.total(index)]
+	var money := VBoxContainer.new()
+	money.custom_minimum_size.x = 358
+	body.add_child(money)
+	var journal := VBoxContainer.new()
+	journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(journal)
+	for i in 2:
+		ui.label(journal,s.TASKS[i]+" to "+s.TOWNS[row.pair[i]],17,ui.GREEN,true)
+		ui.label(journal,row.loads[i],16,ui.INK)
+	ui.label(money,"FARES AND BONUSES",14,ui.RED)
+	for item in row.charges:
+		var line := HBoxContainer.new()
+		money.add_child(line)
+		var name: Label = ui.label(line,item,16,ui.INK)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.label(line,"$%d"%row.charges[item] if row.charges[item] else "Donated",16,ui.GREEN,true)
+	ui.label(journal,"DELIVERY NOTES",14,ui.RED)
+	for note in row.notes:
+		var text: Label = ui.label(journal,note,16,ui.INK)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size.x = 518
+	var p: int = row.pair[0]
+	var f: int = row.pair[1]
+	preview.disabled = not s.available_pair(p,f)
+	preview.focus_mode = Control.FOCUS_NONE if preview.disabled else Control.FOCUS_ALL
+	preview.text = "Donation fixed    /    Cancel in Town to preview this route" if preview.disabled else "Preview these destinations today    /    +$%d"%s.pair_quote(p,f)
+	var next: Button = back if preview.disabled else preview
+	for day in days:
+		day.focus_next = day.get_path_to(next)
+		day.focus_neighbor_bottom = day.focus_next
+	next.focus_previous = next.get_path_to(tab)
+	next.focus_neighbor_top = next.focus_previous
+	back.focus_previous = back.get_path_to(tab if preview.disabled else preview)
+	back.focus_neighbor_top = back.focus_previous
+	back.focus_next = back.get_path_to(tab)
+	back.focus_neighbor_bottom = back.focus_next
+
+func plan(ui):
+	if ui.logbook!=self or preview.disabled:
+		return
+	var pair: Array = ui.s.register.entries[chosen].pair
+	ui.preview_cell = pair[0]*3+pair[1]
+	ui.open("planner")

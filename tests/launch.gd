@@ -58,12 +58,15 @@ func check():
 	g.desk.reserve(1,2)
 	g.desk.choose(2)
 	g.desk.choose(3)
-	assert(g.moving and g.service.stamps==[0,0,1])
+	assert(g.moving and g.service.stamps==[0,0,1] and not g.desk.log_button.visible)
+	var first: Dictionary = g.service.register.entries.front().duplicate(true)
 	g.free()
 	g = Station.instantiate()
 	root.add_child(g)
 	assert(g.quality==0 and g.muted and "Day 2" in g.desk.cover.message.text)
 	assert(g.service.day==2 and not g.moving)
+	assert(g.service.register.entries==[first] and first.pair==[2,2])
+	assert(g.service.register.total(0)==g.service.funds and first.day==1)
 	g.service.level=4
 	g.service.celebrated=false
 	assert(g.store_progress())

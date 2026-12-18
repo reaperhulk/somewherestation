@@ -27,6 +27,12 @@ For example, pick the Cottonwood row and Silver Bend column to take passengers t
 * **Station projects** or **J** opens the directory. After the fair opens, pictures show the projects you’ve unlocked. Red marks unfinished work. Look for the cost of the next building, a telegraph line ready to test, the next exhibition stop or a book waiting on the cart.
 * Use the arrows or Tab to browse, then Return to open a ledger. Press **J** from the ledger to return to its picture. Press **R** from the directory to resume your fare preview. Browsing leaves your tickets alone.
 
+### Look back at a journey
+
+Choose **Log** or press **G** at the depot after your first trip. The train register keeps the last seven departures. Pick a day to see who rode, what you carried, each fare and bonus, and the deliveries that happened together. The total covers earnings before construction spending. A donated booking shows up as **Donated**. A photograph joins the notes once you develop it. Older saves start recording on the next departure.
+
+Use Left and Right to change days. Press Tab and Return to preview the same destinations with today's passengers, freight and prices. Your current tickets stay in place until you choose **Book this trip**. A donation locks its destination, so incompatible previews stay unavailable until you cancel the donation in Town.
+
 ### The valley fair
 
 After the dedication, open Town to plan the fair. Existing completed saves can start here. Send two loads of freight to a town and spend $70 to build its venue. Then bring its two guest groups by passenger train. You can carry guests for one venue while hauling equipment for another.
@@ -154,6 +160,7 @@ Use one of each writer and woodcut in every volume. Each pair tells a different 
 | 1–5 | Passengers, freight, water, depart, town |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
+| G | Open or close the train register at the depot after the first trip. |
 | R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |

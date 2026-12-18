@@ -412,6 +412,12 @@ func _unhandled_input(event):
 			else:
 				desk.close()
 			return
+		if event.keycode==KEY_G and desk.log_button.is_visible_in_tree():
+			if desk.page=="register":
+				desk.close()
+			elif desk.page=="":
+				desk.open("register")
+			return
 		if desk.page=="" and desk.books_button.is_visible_in_tree() and event.keycode==KEY_K:
 			desk.open("library")
 			return

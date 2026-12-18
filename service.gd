@@ -32,6 +32,7 @@ var done := 0
 var manifest := [-1,-1]
 var stamps := [0,0,0]
 var last_report := ""
+var register := preload("res://register.gd").new()
 var celebrated := false
 var fair := preload("res://fair.gd").new()
 
@@ -177,21 +178,38 @@ func request(kind: int, town: int) -> String:
 		index = (day+town)%3
 	return PEOPLE[town][index] if kind==0 else CARGO[town][index]
 
-func fare(kind: int, town: int) -> int:
+func fare(kind: int, town: int, receipt: Variant = null) -> int:
+	# The two ticket amounts include their own premiums. A donated ticket
+	# contributes zero even when its destination has a market day.
+	var label: String = TASKS[kind]
 	if town<0 or district.matches(kind,town):
+		if receipt!=null: receipt[label] = 0
 		return 0
-	# On market days the highest passenger and freight bids are in different towns.
-	var premium := district.PREMIUM if kind==1 and district.printed[town]==7 else 0
-	if kind==0 and carries_mail(town):
-		premium += POSTAGE
-	if kind==0 and district.pledge<0:
-		premium += library.bonus(town)
-	if kind==0 and hotel_job(kind,town)>=0 and hotel.rooms[town]==hotel.PACKED:
-		premium += hotel.BONUS
-	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
+	var base := 8+2*level + (6 if fair.built[kind] else 0)
+	var market := 5+kind if town==(day+kind)%3 else 0
+	var gazette := district.PREMIUM if kind==1 and district.printed[town]==7 else 0
+	var postage := POSTAGE if kind==0 and carries_mail(town) else 0
+	var reading := library.bonus(town) if kind==0 and district.pledge<0 else 0
+	var guest := hotel.BONUS if kind==0 and hotel_job(kind,town)>=0 and hotel.rooms[town]==hotel.PACKED else 0
+	if receipt!=null:
+		receipt[label] = base
+		if market: receipt[("Passenger" if kind==0 else "Freight")+" market day"] = market
+		if gazette: receipt["Gazette freight"] = gazette
+		if postage: receipt["Postage"] = postage
+		if reading: receipt["Library reading"] = reading
+		if guest: receipt["Hotel departure"] = guest
+	return base+market+gazette+postage+reading+guest
 
-func pair_quote(passenger: int, freight: int) -> int:
-	return fare(0,passenger)+fare(1,freight)+show_bonus(passenger,freight)+wire_bonus(passenger,freight)+print_bonus(passenger,freight)
+func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
+	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	var tour := show_bonus(passenger,freight)
+	var wire_pay := wire_bonus(passenger,freight)
+	var ink := print_bonus(passenger,freight)
+	if receipt!=null:
+		if tour: receipt["Traveling exhibition"] = tour
+		if wire_pay: receipt["Telegraph"] = wire_pay
+		if ink: receipt["Almanac reprint" if almanac.pages.size()==9 else "Children’s almanac"] = ink
+	return tickets+tour+wire_pay+ink
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -233,48 +251,65 @@ func serve(index: int) -> bool:
 func dispatch() -> int:
 	if done != 7:
 		return 0
-	var revenue := quote()
+	var charges := {}
 	var town: int = manifest[0]
+	var revenue := pair_quote(town,manifest[1],charges)
+	var notes := register.record(self,charges)
+	assert(register.total(0)==revenue)
 	if district.pledge>=0:
 		last_report = district.deliver(manifest[1],TOWNS)
 	elif celebrated:
 		last_report = fair.deliver(town,manifest[1])
+		if last_report!="":
+			notes.append(last_report)
 		if mail_open and (mail_town<0 or carries_mail(town)):
 			if mail_town>=0:
 				if not (replies & (1<<town)):
 					last_report = "New reply from "+TOWNS[town]+". Read it in Town."
 				else:
 					last_report += ("    " if last_report else "")+"Mail delivered to "+TOWNS[town]+"."
+				notes.append("Mail delivered to "+TOWNS[town]+(" with a new reply." if not (replies & (1<<town)) else "."))
 				replies |= 1<<town
 			mail_town = manifest[1]
+			notes.append("Next mail bag    •    "+TOWNS[mail_town])
 		var stay := hotel.settle(town,manifest[1])
 		if stay!="":
 			last_report = stay
+			notes.append(stay)
 		if show_bonus(town,manifest[1])>0:
 			show.advance(town,manifest[1])
 			last_report = "Exhibition in "+TOWNS[town]+"."
 			if show.leg==0:
 				last_report = "Tour complete! Visit the gallery beside the Copper Hotel."
+			notes.append(last_report)
 		if wire.built():
 			var report: String = wire.deliver(town,manifest[1],TOWNS)
 			if report!="":
 				last_report = report
+				notes.append(report)
 		if library.funded:
 			var reading: String = library.deliver(town,manifest[1],TOWNS)
 			if reading!="":
 				last_report = reading
+				notes.append(reading)
 		if almanac.funded:
 			var printed := almanac.deliver(town,manifest[1],day)
 			if printed!="":
 				last_report = printed
+				notes.append(printed)
 		if last_report=="":
 			last_report = "Regular valley service."
 	elif town==manifest[1]:
 		var progress: int = stamps[town]
 		stamps[town] += 1
 		last_report = LETTERS[town][progress] if progress<3 else "Another through train for %s."%TOWNS[town]
+		if progress<3:
+			notes.append("%s stamp    •    %d / 3"%[TOWNS[town],progress+1])
+			notes.append(last_report)
 	else:
 		last_report = "Mixed service to %s and %s."%[TOWNS[town],TOWNS[manifest[1]]]
+	if notes.is_empty():
+		notes.append(last_report)
 	last_report += "    +$%d"%revenue
 	funds += revenue
 	day += 1
@@ -299,6 +334,7 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","manifest",manifest)
 	data.set_value("station","stamps",stamps)
 	data.set_value("station","letter",last_report)
+	data.set_value("station","register",register.entries)
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
@@ -349,6 +385,7 @@ func restore(path: String) -> int:
 		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
 			return 1
 	day = state[0]
+	register.restore(data.get_value("station","register",[]),day)
 	funds = state[1]
 	level = state[2]
 	done = state[3]

@@ -122,6 +122,7 @@ func run():
 	press("Open the station")
 	assert(ui.actions[0].focus_mode==Control.FOCUS_ALL)
 	assert(not ui.plan_button.visible and not ui.books_button.visible)
+	assert(not ui.log_button.visible)
 	projects_key()
 	assert(ui.page=="")
 	await capture("station")
@@ -184,6 +185,10 @@ func run():
 	for trip in 9:
 		var town := trip%3
 		if trip==1:
+			ui.log_button.pressed.emit()
+			await capture("first-receipt")
+			assert(ui.logbook.chosen==0 and ui.logbook.days.size()==1)
+			press("Back to the train")
 			var shortcut := InputEventKey.new()
 			shortcut.pressed = true
 			shortcut.keycode = KEY_R
@@ -776,6 +781,7 @@ func check_album():
 			else:
 				game.darkroom.develop(Image.create(1152,720,false,Image.FORMAT_RGB8))
 			assert(book.count()==i+1 and book.photo(slot).get_size()==Vector2i(960,540))
+			assert(game.service.register.entries[0].notes.back().begins_with("Photograph"))
 		assert(ui.controls.visible and not game.darkroom.visible and book.selected==-1)
 		game._process(14.1)
 		assert(not game.moving)
@@ -1171,3 +1177,35 @@ func check_busy_planner():
 	ui.choose(1)
 	assert(ui.sheet.find_children("*","Label",true,false).any(func(item): return "The pear tree" in item.text))
 	press("Back")
+	var payment: int = s.quote()
+	var cash: int = s.funds
+	ui.choose(3)
+	assert(game.moving and not ui.log_button.visible)
+	game._process(1.1)
+	assert(game.darkroom.visible)
+	game.darkroom.develop(Image.create(320,180,false,Image.FORMAT_RGB8))
+	game._process(14.1)
+	assert(not game.moving and s.funds==cash+payment and ui.log_button.visible)
+	var entries: Array = s.register.entries
+	assert(entries.size()==7 and s.register.total(0)==payment)
+	var recent: Dictionary = entries[0]
+	assert(recent.pair==[1,1] and recent.loads==["Orchard keepers","Wildflower honey"])
+	assert(recent.charges.has_all(["Telegraph","Library reading","Children’s almanac","Postage","Hotel departure","Gazette freight"]))
+	var delivery := " ".join(recent.notes)
+	for part in ["Honey cider","Julián","Rosa","Reading","River Songs","Printed","Photograph","Mail delivered"]:
+		assert(part in delivery)
+	ui.log_button.pressed.emit()
+	await capture("register")
+	if render: assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
+	assert(ui.logbook.chosen==0)
+	ui.logbook.days[1].grab_focus()
+	assert(ui.logbook.chosen==1)
+	press("Preview these destinations")
+	assert(ui.planner.selected==entries[1].pair[0]*3+entries[1].pair[1] and s.manifest==[-1,-1])
+	press("Back to the train")
+	assert(s.donate(0,0))
+	game.refresh()
+	ui.log_button.pressed.emit()
+	assert(ui.logbook.preview.disabled)
+	press("Back to the train")
+	assert(s.district.pledge==0)

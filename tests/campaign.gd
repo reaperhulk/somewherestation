@@ -472,6 +472,7 @@ func check_almanac() -> bool:
 	assert(bindings(s.almanac)==2592)
 	assert(s.donate(0,0) and s.select(1,0) and s.print_bonus(0,0)==0)
 	assert(s.dispatch()>0 and s.almanac.pages.is_empty())
+	assert(s.register.entries[0].charges.Passengers==0)
 	for key in [0,4,8,1,5,6,2,3,7]:
 		if key==5:
 			# After 0/4/8 and 1, key 3 would leave only key 8.
