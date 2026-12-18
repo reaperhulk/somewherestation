@@ -1575,6 +1575,10 @@ func check_connections():
 	assert(ui.sheet.get_child(2).tickets[0]==s.PEOPLE[1][1])
 	press("Back to Main Street")
 	press("Back")
+	# Exercise muted replay too. This last ride ends in the same frame as quit,
+	# before the dummy mixer could release a newly started waltz.
+	game.toggle_sound()
+	assert(game.muted)
 	# Finish a charter with both kinds of stamp. Revisit the ticket after
 	# boarding the next service and leave early with its fares untouched.
 	ui.choose(4)
@@ -1600,6 +1604,7 @@ func check_connections():
 	press("Dedication ticket")
 	press("Ride the night train")
 	assert(game.scenery.crane.flow==0 and not game.cargo.visible)
+	assert(not game.band.playing)
 	game._process(8.4)
 	game.special.finish()
 	assert(receipt==[s.day,s.funds,s.quote(),s.done,s.manifest,s.register.entries])
