@@ -41,6 +41,7 @@ func _init():
 	assert(legacy.save(SLOT)==OK)
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
+	check_planner()
 	assert(fair_routes())
 	assert(north_row())
 	assert(gazette())
@@ -329,3 +330,29 @@ func exhibitions() -> bool:
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
 		assert(not s.show.funded and s.album.count()==3)
 	return true
+
+func check_planner():
+	for p in 3:
+		for f in 3:
+			var s = Service.new()
+			s.day = 60
+			s.level = 4
+			s.celebrated = true
+			s.fair.unpack([[2,2,2],[true,true,true],[2,2,2],true])
+			s.mail_open = true
+			s.mail_town = 1
+			s.district.stage = [3,3,3]
+			s.district.printed = [7,7,7]
+			s.hotel.rooms = [s.hotel.VISITING,s.hotel.PACKED,s.hotel.READY]
+			s.show.funded = true
+			s.show.advance(0,1)
+			assert(s.select(0,p) and s.serve(2))
+			var price: int = s.pair_quote(p,f)
+			assert(not s.book_pair(-1,f) and not s.book_pair(p,3))
+			assert(s.manifest==[p,-1] and s.done==5)
+			assert(s.book_pair(p,f) and s.quote()==price)
+			assert(s.dispatch()==price and s.funds==price)
+			assert(s.donate(1,2))
+			assert(not s.book_pair(0,f) and s.district.pledge==1)
+			assert(s.book_pair(2,f) and s.district.pledge==1)
+			assert(s.manifest==[2,f] and s.quote()==s.fare(1,f))

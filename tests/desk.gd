@@ -93,6 +93,7 @@ func run():
 	await capture("guide")
 	press("Open the station")
 	assert(ui.actions[0].focus_mode==Control.FOCUS_ALL)
+	assert(not ui.plan_button.visible)
 	await capture("station")
 	if render:
 		check_rods()
@@ -147,6 +148,25 @@ func run():
 	game.update_view()
 	for trip in 9:
 		var town := trip%3
+		if trip==1:
+			var shortcut := InputEventKey.new()
+			shortcut.pressed = true
+			shortcut.keycode = KEY_R
+			game._unhandled_input(shortcut)
+			assert(ui.page=="planner" and ui.planner.cells.size()==9)
+			var cell: Button = ui.planner.cells[4]
+			cell.grab_focus()
+			assert(ui.planner.selected==4 and "Stamp for Cottonwood" in ui.planner.notes.text)
+			assert(cell.get_node(cell.focus_next)==ui.planner.confirm)
+			assert(cell.get_node(cell.focus_neighbor_left)==ui.planner.cells[3])
+			assert(cell.get_node(cell.focus_neighbor_bottom)==ui.planner.cells[7])
+			assert(game.service.manifest==[-1,-1])
+			await capture("planner")
+			press("Station projects")
+			press("Back to the planner")
+			assert(ui.planner.selected==4 and root.gui_get_focus_owner()==ui.planner.cells[4])
+			press("Back to the train")
+			assert(game.service.manifest==[-1,-1])
 		for i in 2:
 			ui.actions[i].pressed.emit()
 			if trip==0 and i==0:
@@ -373,7 +393,14 @@ func run():
 			press("Donate    /    "+d.NAMES[site])
 			var job: Array = d.job(site)
 			assert(s.fare(job[0],job[1])==0)
-			ui.reserve(1-job[0],site)
+			if site==0 and stage==0:
+				ui.plan_button.pressed.emit()
+				assert(ui.planner.cells.keys()==[0,3,6])
+				ui.planner.cells[0].pressed.emit()
+				press("Book this trip")
+				assert(d.pledge==site and s.manifest==[0,0])
+			else:
+				ui.reserve(1-job[0],site)
 			var before: int = s.funds
 			var fare: int = s.quote()
 			ui.choose(3)
@@ -411,6 +438,14 @@ func run():
 			press("Book    /    "+d.OUTINGS[site])
 			assert(s.manifest[0]==town and s.fare(0,town)==0)
 			var freight: int = d.assignment()
+			if town==1 and site==1:
+				ui.plan_button.pressed.emit()
+				assert(ui.planner.cells.keys()==[3,4,5])
+				assert(ui.planner.selected==3+freight and "Story" in ui.planner.cells[3+freight].text)
+				ui.planner.cells[3+freight].grab_focus()
+				assert("Gazette story" in ui.planner.notes.text)
+				await capture("pledge-plan")
+				press("Back to the train")
 			ui.choose(1)
 			if town==1 and site==1:
 				await capture("shipment")
@@ -697,12 +732,19 @@ func check_exhibition():
 		var passenger: int = [2,0,0,1][i]
 		var freight: int = [0,2,1,2][i]
 		var extra: int = [20,0,20,75][i]
-		ui.choose(0)
-		press(s.TOWNS[passenger])
-		ui.choose(1)
-		if i==2:
-			await capture("gallery-freight")
-		press(s.TOWNS[freight])
+		if i==3:
+			ui.plan_button.pressed.emit()
+			assert(ui.planner.selected==passenger*3+freight and "Exhibition +$75" in ui.planner.notes.text)
+			await capture("tour-plan")
+			press("Book this trip")
+			assert(s.manifest==[passenger,freight] and not game.moving)
+		else:
+			ui.choose(0)
+			press(s.TOWNS[passenger])
+			ui.choose(1)
+			if i==2:
+				await capture("gallery-freight")
+			press(s.TOWNS[freight])
 		assert(s.quote()==s.fare(0,passenger)+s.fare(1,freight)+extra)
 		var before: int = s.funds
 		var price: int = s.quote()
@@ -749,6 +791,13 @@ func check_exhibition():
 			ui.choose(3)
 			game._process(14.1)
 	assert(game.gallery.ribbons==63 and tour.different()==6)
+	ui.plan_button.pressed.emit()
+	assert("Repeat" in ui.planner.cells[1].text)
+	press("Station projects")
+	await capture("projects")
+	press("Traveling exhibition")
+	assert(ui.page=="exhibition")
+	press("Back to the train")
 	assert(game.gallery.atlas==atlas)
 	ui.choose(4)
 	press("Copper Hotel")

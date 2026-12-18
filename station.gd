@@ -385,6 +385,9 @@ func _unhandled_input(event):
 			else:
 				desk.close()
 			return
+		if desk.page=="" and desk.plan_button.is_visible_in_tree() and event.keycode==KEY_R:
+			desk.open("planner")
+			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return

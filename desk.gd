@@ -22,6 +22,8 @@ var progress := ProgressBar.new()
 var left: Label
 var menu: Button
 var views: Button
+var plan_button: Button
+var planner
 var loading_view: Button
 var footer := HBoxContainer.new()
 var controls := VBoxContainer.new()
@@ -90,6 +92,7 @@ func build(station):
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
 	header.add_theme_constant_override("separation",10)
+	plan_button = button(header,"  Plan   ·   R  ",open.bind("planner"),INK)
 	views = button(header,"  Views   ·   V  ",open.bind("views"),INK)
 	menu = button(header,"  Menu   ·   Esc  ",open.bind("menu"),INK)
 	var gap := Control.new()
@@ -136,6 +139,7 @@ func build(station):
 func update():
 	day_label.text = "1887     •     Day %d     •     $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
+	plan_button.visible = s.day>1 and not game.moving
 	left.text = "Main Street    %d / 4"%s.level
 	var hint := "Choose passengers and freight for the same town to earn a stamp."
 	if s.last_report!="":
@@ -278,26 +282,35 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[menu,views]:
+	for item in actions+[menu,views,plan_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
 	set_desk_focus(true)
 	page = ""
+	planner = null
 	shade.hide()
 	menu.release_focus()
 	game.refresh()
 
 func open(which: String):
 	set_desk_focus(false)
+	var previous: int = planner.selected if page=="projects" and planner else -1
 	page = which
-	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette","fair","hotel","album","exhibition"] else 11)
+	if page!="projects":
+		planner = null
+	sheet.add_theme_constant_override("separation",8 if page in ["projects","town","views","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"planner":
+			planner = preload("res://planner.gd").new()
+			planner.build(self,previous)
+		"projects":
+			projects()
 		"passengers","freight":
 			booking(int(page=="freight"))
 		"town":
@@ -411,7 +424,9 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if not choices.is_empty():
+	if page=="planner":
+		planner.focus_grid(choices)
+	elif not choices.is_empty():
 		choices[-1 if page=="restart" else 0].grab_focus()
 
 
@@ -509,6 +524,35 @@ func reserve(kind: int, destination: int):
 		game.play_effect(preload("res://audio/clack.wav"))
 		close()
 		game.store_progress()
+
+func projects():
+	heading("Station projects    /    $%d"%s.funds)
+	if not s.celebrated:
+		copy("Match passengers and freight to collect stamps. Each new project needs stamps from all three towns.")
+		button(sheet,"Main Street    /    %d of 4 built"%s.level,open.bind("town"),RED)
+		button(sheet,"Letters from the valley",open.bind("letters"))
+	elif not s.fair.opened:
+		copy("Send supplies, build each venue and bring the guests. Passengers and freight can visit different towns.")
+		button(sheet,"Valley fair    /    %d of 3 venues"%s.fair.built.count(true),open.bind("town"),RED)
+	else:
+		var d = s.district
+		if s.album.count()==3:
+			button(sheet,"Traveling exhibition    /    "+("%d of 6 routes"%s.show.different() if s.show.funded else "Build a gallery"),open.bind("exhibition"),RED)
+		if s.hotel.signatures()==3:
+			button(sheet,"Rosa’s camera    /    %d of 3 prints"%s.album.count(),open.bind("album"))
+		if s.replies==7:
+			button(sheet,"Copper Hotel    /    %d of 3 signatures"%s.hotel.signatures(),open.bind("hotel"))
+		if d.stories()==9:
+			button(sheet,"Railway mail    /    "+("%d of 3 replies"%s.replies_count() if s.mail_open else "Build a mail desk"),open.bind("mail"))
+		if d.publishing():
+			button(sheet,"Gazette    /    %d of 9 stories"%d.stories(),open.bind("gazette"))
+		button(sheet,"North Row    /    %d of 3 built"%d.stage.count(3),open.bind("town"))
+		var recipes := 0
+		for i in 3:
+			recipes += int(not s.fair.wants_recipe(i))
+		button(sheet,"Inés’s cider    /    %d of 3 recipes"%recipes,open.bind("cider"))
+		button(sheet,"Valley fair and letters",open.bind("fair"))
+	button(sheet,"Back to the planner",open.bind("planner"),INK)
 
 func town():
 	heading("Main Street    /    $%d"%s.funds)

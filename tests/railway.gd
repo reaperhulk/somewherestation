@@ -103,8 +103,27 @@ func check_trip():
 	assert(is_equal_approx(rolling_distance,path_length))
 	game.reset_view()
 	assert(game.scenery.mesas.visible)
+	# Send real key presses through the focused controls on day two.
+	await send_key(KEY_R)
+	var ui = game.desk
+	assert(ui.page=="planner" and ui.planner.selected==6)
+	await send_key(KEY_UP)
+	await send_key(KEY_RIGHT)
+	assert(ui.planner.selected==4 and game.service.manifest==[-1,-1])
+	await send_key(KEY_TAB)
+	assert(root.gui_get_focus_owner()==ui.planner.confirm)
+	await send_key(KEY_ENTER)
+	assert(ui.page=="" and game.service.manifest==[1,1] and not game.moving)
 	print("Railway tests passed")
 	quit()
+
+func send_key(code: Key):
+	for down in [true,false]:
+		var key := InputEventKey.new()
+		key.pressed = down
+		key.keycode = code
+		root.push_input(key)
+		await process_frame
 
 func check_clearance(game):
 	# Project every oriented timber box onto Y. Even the high corner of

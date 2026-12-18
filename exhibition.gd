@@ -43,11 +43,14 @@ func bonus(passenger: int, freight: int) -> int:
 		return 20
 	return 45 if finished & (1<<route) else 75
 
+func circuit_for(passenger: int, freight: int) -> int:
+	return ROUTES.find([passenger,freight,3-passenger-freight])
+
 func advance(passenger: int, freight: int):
 	if bonus(passenger,freight)==0:
 		return
 	if leg==0:
-		route = ROUTES.find([passenger,freight,3-passenger-freight])
+		route = circuit_for(passenger,freight)
 	leg += 1
 	if leg==3:
 		finished |= 1<<route

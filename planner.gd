@@ -1,0 +1,159 @@
+extends RefCounted
+
+# Cell keys run across the freight columns, then down passenger rows.
+var cells := {}
+var selected := -1
+var people: Label
+var goods: Label
+var notes: Label
+var confirm: Button
+
+func effects(s, p: int, f: int) -> Array:
+	var result := []
+	if not s.celebrated:
+		return ["Stamp for "+s.TOWNS[p] if p==f else "Mixed service earns cash only"]
+	var d = s.district
+	if d.pledge>=0:
+		result.append("Donation for "+d.NAMES[d.pledge])
+		if d.assignment()==f:
+			result.append(s.TOWNS[p]+" Gazette story")
+		return result
+	for kind in 2:
+		var town := p if kind==0 else f
+		if s.fair.booking(kind,town)!="":
+			result.append(s.fair.VENUES[town]+(" guests" if kind==0 else " supplies"))
+	if p==f and s.fair.wants_recipe(p):
+		result.append(s.fair.CIDER[p][0])
+	if s.carries_mail(p):
+		result.append("Postage +$%d"%s.POSTAGE)
+	if s.mail_open and (s.mail_town<0 or s.carries_mail(p)):
+		result.append("Next bag for "+s.TOWNS[f])
+	for kind in 2:
+		var room: int = s.hotel_job(kind,p if kind==0 else f)
+		if room>=0:
+			result.append(s.hotel.task(room))
+	var extra: int = s.show_bonus(p,f)
+	if extra:
+		result.append("Exhibition +$%d"%extra)
+	elif s.show.leg:
+		result.append("Tour waits")
+	if s.album.selected>=0:
+		result.append("Photo stop")
+	return result
+
+func tag(s, p: int, f: int) -> String:
+	if not s.celebrated:
+		return "Stamp" if p==f else "Mixed"
+	if s.district.pledge>=0:
+		return "Story" if s.district.assignment()==f else "Donation"
+	if s.show_bonus(p,f)>0:
+		if s.show.leg:
+			return "On tour"
+		var route: int = s.show.circuit_for(p,f)
+		return "Repeat" if s.show.finished & (1<<route) else "New tour"
+	if p==f and s.fair.wants_recipe(p):
+		return "Recipe"
+	if s.fair.booking(0,p)!="" or s.fair.booking(1,f)!="":
+		return "Fair"
+	if s.hotel_job(0,p)>=0 or s.hotel_job(1,f)>=0:
+		return "Hotel"
+	return "Mail" if s.carries_mail(p) else "Regular"
+
+func build(ui, previous: int):
+	var s = ui.s
+	ui.sheet.add_theme_constant_override("separation",6)
+	ui.heading("Trip planner    /    Day %d"%s.day)
+	ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town." if s.district.pledge>=0 else "Choose a passenger row and a freight column. Select a fare to see what the trip will deliver.")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation",6)
+	grid.add_theme_constant_override("v_separation",6)
+	ui.sheet.add_child(grid)
+	ui.label(grid,"FREIGHT  →",13,ui.RED)
+	for town in s.TOWNS:
+		var title: Label = ui.label(grid,town,15,ui.GREEN,true)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var best := -1
+	for p in 3:
+		var row: Label = ui.label(grid,s.TOWNS[p],15,ui.GREEN,true)
+		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		for f in 3:
+			var key := p*3+f
+			var available: bool = s.available_pair(p,f)
+			var amount: int = s.pair_quote(p,f) if available else 0
+			var caption := "$%d\n%s"%[amount,tag(s,p,f)] if available else "—"
+			var cell: Button = ui.button(grid,caption,preview.bind(ui,key))
+			cell.add_theme_font_size_override("font_size",15)
+			cell.disabled = not available
+			if not available:
+				cell.focus_mode = Control.FOCUS_NONE
+				continue
+			cells[key] = cell
+			cell.focus_entered.connect(preview.bind(ui,key))
+			cell.tooltip_text = "Passengers to %s, freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
+			# Honour existing tickets first. Otherwise prefer the tour in progress,
+			# then the highest fare. Previewing never spends or reserves anything.
+			var score := amount
+			if s.manifest[0]==p: score += 1000
+			if s.manifest[1]==f: score += 1000
+			if (s.show.leg and s.show_bonus(p,f)) or s.district.assignment()==f: score += 200
+			if score>best:
+				best = score
+				selected = key
+	if cells.has(previous):
+		selected = previous
+	people = ui.label(ui.sheet,"",16,ui.INK)
+	goods = ui.label(ui.sheet,"",16,ui.INK)
+	notes = ui.label(ui.sheet,"",16,ui.GREEN)
+	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notes.custom_minimum_size = Vector2(515,60)
+	confirm = ui.button(ui.sheet,"",book.bind(ui),ui.RED)
+	ui.button(ui.sheet,"Station projects",ui.open.bind("projects"))
+	ui.button(ui.sheet,"Back to the train",ui.close,ui.INK)
+
+func focus_grid(choices: Array):
+	for key in cells:
+		var cell: Button = cells[key]
+		cell.focus_next = cell.get_path_to(confirm)
+		cell.focus_previous = cell.get_path_to(choices[-1])
+		cell.focus_neighbor_top = cell.get_path_to(cells.get(key-3,choices[-1]))
+		cell.focus_neighbor_bottom = cell.get_path_to(cells.get(key+3,confirm))
+		cell.focus_neighbor_left = cell.get_path_to(cells.get(key-1,cell) if key%3>0 else cell)
+		cell.focus_neighbor_right = cell.get_path_to(cells.get(key+1,cell) if key%3<2 else cell)
+	cells[selected].grab_focus()
+
+func preview(ui, key: int):
+	if ui.planner!=self or ui.page!="planner" or not cells.has(key):
+		return
+	var s = ui.s
+	var p := floori(key/3.0)
+	var f := key%3
+	cells[selected].add_theme_stylebox_override("normal",ui.box(ui.GREEN,6,11))
+	selected = key
+	var cell: Button = cells[key]
+	cell.add_theme_stylebox_override("normal",ui.box(ui.RED,6,11))
+	confirm.focus_previous = confirm.get_path_to(cell)
+	confirm.focus_neighbor_top = confirm.focus_previous
+	var back: Button = ui.sheet.get_child(-1)
+	back.focus_next = back.get_path_to(cell)
+	back.focus_neighbor_bottom = back.focus_next
+	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
+	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
+	var details := effects(s,p,f)
+	notes.text = "    •    ".join(details) if not details.is_empty() else "Regular valley service"
+	confirm.text = ("Keep bookings" if s.manifest==[p,f] else "Book this trip")+"    /    +$%d"%s.pair_quote(p,f)
+
+func book(ui):
+	if ui.planner!=self or ui.page!="planner" or ui.game.moving:
+		return
+	var s = ui.s
+	var old: Array = s.manifest.duplicate()
+	if not s.book_pair(floori(selected/3.0),selected%3):
+		return
+	for kind in 2:
+		if old[kind]!=s.manifest[kind]:
+			ui.game.loading[kind].begin()
+	ui.game.play_effect(preload("res://audio/clack.wav"))
+	ui.close()
+	ui.game.store_progress()

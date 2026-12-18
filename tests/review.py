@@ -14,15 +14,15 @@ for i, name in enumerate(("Eco", "Balanced", "Ultra")):
 
 sections = {
     "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle engine pilot cab fireman express ticket-window lamplight",
-    "The stationmaster’s charter": "cover guide station freight boarding town letters dedication night main-street",
+    "The stationmaster’s charter": "cover guide station freight boarding planner town letters dedication night main-street",
     "On the platform": "band-boarding pipes saplings medical-supplies",
     "The valley fair": "guests fair-board festival fair concert fair-visits recipes cider",
-    "North Row and the Gazette": "commission north-row outings gazette shipment edition first-issue newsstand",
+    "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment edition first-issue newsstand",
     "Railway mail": "mail-town postage mail mail-desk",
     "The Copper Hotel": "hotel-town rooms glass-plates stays guests-balcony guestbook photograph hotel",
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
-    "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight exhibition route-book gallery ribbons gallery-night",
-    "Controls and settings": "views menu resume",
+    "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight tour-plan exhibition route-book gallery ribbons gallery-night",
+    "Controls and settings": "projects views menu resume",
 }
 gallery = []
 if "--films" in sys.argv:

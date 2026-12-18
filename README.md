@@ -15,6 +15,17 @@ Choose **Begin your first day** for a new game or **Continue railway** to resume
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
+### Plan the next train
+
+From day two, choose **Plan** or press **R** while the train is at the depot. Passenger destinations run down the left. Freight destinations run across the top. Each square shows the whole trip’s earnings, including any bonuses. Its short label points out one opportunity. Select it to see both bookings and the other projects they advance.
+
+For example, pick the Cottonwood row and Silver Bend column to take passengers to Cottonwood and deliver freight to Silver Bend. During the charter this pays a mixed fare. Choose Cottonwood for both bookings to earn a Cottonwood stamp instead.
+
+* Use the arrow keys to compare fares, then Tab and Return to book. Esc closes the planner and leaves your tickets alone.
+* The preview starts with your current bookings. With a free slot it looks for an active exhibition stop or Gazette story, then the highest fare. Donated bookings stay locked until you cancel them in Town.
+* **Book this trip** updates both tickets and saves. Fill the tender if needed and press **4** when you’re ready to leave.
+* **Station projects** opens a directory of the projects you’ve unlocked, with progress and shortcuts to their ledgers. Choose **Back to the planner** to return to the same preview.
+
 ### The valley fair
 
 After the dedication, open Town to plan the fair. Existing completed saves can start here. Send two loads of freight to a town and spend $70 to build its venue. Then bring its two guest groups by passenger train. You can carry guests for one venue while hauling equipment for another.
@@ -96,6 +107,7 @@ The Depart total includes the bonus. Hotel stays and postage can advance on the 
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
+| R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
 | V | Open Views to choose a camera or change the light. |
 | D | Watch the depot. Press D again for the stationmaster and clock. The last coach clears the flag about four seconds after departure. |
 | B | Watch the train cross the timber trestle about three seconds after departure. |
@@ -177,10 +189,10 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | No. 7 close-up | 45 | 99,994 |
 | Stationmaster at departure | 32 | 98,946 |
 | Loading survey stakes | 65 | 90,196 |
-| Loading water pipes | 69 | 95,462 |
+| Loading water pipes | 71 | 95,580 |
 | Creek crossing | 37 | 104,194 |
 | East tunnel | 39 | 105,442 |
-| Town at dusk | 71 | 116,472 |
+| Town at dusk | 73 | 116,590 |
 | Bandstand | 29 | 118,514 |
 | Valley fair | 27 | 101,940 |
 | North Row | 54 | 144,578 |

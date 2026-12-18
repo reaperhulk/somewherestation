@@ -152,8 +152,28 @@ func fare(kind: int, town: int) -> int:
 		premium += hotel.BONUS
 	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
+func pair_quote(passenger: int, freight: int) -> int:
+	return fare(0,passenger)+fare(1,freight)+show_bonus(passenger,freight)
+
 func quote() -> int:
-	return fare(0,manifest[0])+fare(1,manifest[1])+show_bonus(manifest[0],manifest[1])
+	return pair_quote(manifest[0],manifest[1])
+
+func available_pair(passenger: int, freight: int) -> bool:
+	if passenger not in range(3) or freight not in range(3):
+		return false
+	if district.pledge<0:
+		return true
+	return district.matches(0,passenger) or district.matches(1,freight)
+
+func book_pair(passenger: int, freight: int) -> bool:
+	if not available_pair(passenger,freight):
+		return false
+	# Selecting the donated slot again would cancel its pledge.
+	if not district.matches(0,passenger):
+		select(0,passenger)
+	if not district.matches(1,freight):
+		select(1,freight)
+	return true
 
 func select(kind: int,town: int) -> bool:
 	if kind not in [0,1] or town not in range(3):
