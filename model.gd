@@ -23,6 +23,7 @@ var landscape_boxes: MultiMesh
 var ride_boxes: MultiMesh
 var depot_offsets := []
 var depot_batches := {}
+var musicians: MeshInstance3D
 var press: MeshInstance3D
 var signboard_depot: Label3D
 static var grain: ImageTexture
@@ -701,11 +702,9 @@ func venue(i: int, editions: Array):
 		part(Vector3(at,1.77,1.51),Vector3(0.18,0.056,1.45),stripe,Vector3(0.2,0,0))
 		part(Vector3(at,1.55,2.21),Vector3(0.18,0.18,0.05),stripe)
 	if i==2:
-		for j in 3:
-			var at := x+(j-1)*0.59
-			figure(Vector3(at,0.19,1.49),tint,IRON,"ae7046",0.95)
-			part(Vector3(at,0.9,1.82),Vector3(0.083,0.38,0.083),BRASS,Vector3(PI/2,0,0),1)
-			part(Vector3(at,0.9,2.01),Vector3(0.19,0.04,0.19),BRASS,Vector3(PI/2,0,0),1)
+		musicians = preload("res://players.gd").new()
+		musicians.position = Vector3(x,0.19,1.49)
+		add_child(musicians)
 		return
 	if i==0:
 		# A raised duckboard keeps the news seller in sight over the paper rack.

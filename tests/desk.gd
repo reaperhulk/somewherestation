@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["station","night","fair","boarding","north-row","trestle","newsstand"]:
+	if title in ["station","night","fair","boarding","north-row","trestle","newsstand","concert"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -187,14 +187,36 @@ func run():
 	assert(game.service.fair.opened)
 	await create_timer(0.12).timeout
 	assert(game.band.playing and game.band.stream.get_length()>13)
+	var trio = game.street.musicians
+	assert(trio.mesh.get_surface_count()==1)
+	game.sync_concert()
+	assert(trio.beat>=0)
 	game.toggle_sound()
 	assert(not game.band.playing)
+	game.sync_concert()
+	assert(trio.beat==-1)
 	# Give the dummy audio mixer time to release the stopped WAV playback.
 	await create_timer(1.0).timeout
 	game.toggle_sound()
 	await capture("festival")
-	press("Back to the railway")
+	press("Watch the band")
+	assert(ui.page=="" and game.street_mode and game.distance<5)
+	await create_timer(0.12).timeout
+	game.sync_concert()
+	assert(game.band.playing and trio.beat>=0)
+	game.reset_view()
+	game.update_view()
+	game.sync_concert()
+	assert(trio.beat==-1)
+	game.concert()
+	game.band.stop()
+	trio.conduct(1.75)
+	assert(is_equal_approx(trio.beat,1.75*112/60))
 	ui.controls.hide()
+	game.update_view()
+	await capture("concert")
+	trio.conduct(-1)
+	game.street_view()
 	game.update_view()
 	await capture("fair")
 	ui.controls.show()

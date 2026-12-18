@@ -23,7 +23,7 @@ After the dedication, open Town to plan the fair. Existing completed saves can s
 * Cottonwood opens a cider stall, adding $6 per shipment.
 * Silver Bend hires a water crew at the bandstand, automatically filling every tender.
 
-Bring all six groups and choose Open the fair in Town. You can revisit the celebration or keep running trains indefinitely.
+Bring all six groups and choose Open the fair in Town. Choose **Watch the band** to replay the waltz from the front of the stage. The two cornets and bass horn follow the music. Press Home to return to the layout. You can revisit the celebration or keep running trains indefinitely.
 
 ### North Row
 
@@ -61,9 +61,9 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and twenty-nine gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and thirty gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
-- `bash tests/film.sh` records the Balanced pass and uses FFmpeg to encode an MP4. Ignore timing output while recording.
+- `bash tests/film.sh` records the Balanced pass and the bandstand at dusk. FFmpeg encodes the tour and concert as separate MP4s. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice
@@ -74,11 +74,11 @@ When following the engine, the tunnel and ridge lift away like the removable mou
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
-The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. Run `python3 tests/sound.py` at the repository root to regenerate all six sounds. No sample packs are needed.
+The wheels and sound share one distance counter. Four exhaust pulses per drive wheel revolution follow the speed of the train. Filling the tender sounds a valve and rushing water. Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate all six sounds. No sample packs are needed.
 
 ### Measured scene cost
 
-Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (63 calls, 112,794 primitives) and completed town at dusk (73 calls, 124,980 primitives). The finished fair has its own street camera check (29 calls, 119,964 primitives). The platform close-up during simultaneous boarding and loading draws 65 calls and 110,644 primitives. The completed North Row view draws 55 calls and 155,558 primitives. The creek trestle with the train crossing draws 34 calls and 122,502 primitives. The completed newsstand close-up draws 25 calls and 128,626 primitives. Compare matching presets and camera paths.
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (63 calls, 112,794 primitives) and completed town at dusk (73 calls, 124,980 primitives). The finished fair has its own street camera check (30 calls, 120,372 primitives). The platform close-up during simultaneous boarding and loading draws 65 calls and 110,644 primitives. The completed North Row view draws 56 calls and 155,966 primitives. The creek trestle with the train crossing draws 34 calls and 122,502 primitives. The completed newsstand close-up draws 25 calls and 122,956 primitives. The bandstand close-up during the waltz draws 28 calls and 134,648 primitives. Compare matching presets and camera paths.
 
 | Scene | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |

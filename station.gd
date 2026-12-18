@@ -16,6 +16,7 @@ var cars := []
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
 var band := AudioStreamPlayer.new()
+var band_latency := 0.0
 var muted := false
 var travelled := 0.0
 var street_mode := false:
@@ -438,6 +439,30 @@ func end_platform_view():
 		platform_mode = false
 		scenery.cutaway(false)
 
+func concert():
+	street_view()
+	focus = Vector3(3.01,0.91,1.61)
+	yaw = -0.35
+	pitch = 0.11
+	distance = 4.35
+	update_view()
+	if not muted:
+		start_waltz()
+
+func start_waltz():
+	band_latency = AudioServer.get_output_latency()
+	band.play()
+
+func sync_concert():
+	if not street or not street.musicians:
+		return
+	var performers = street.musicians
+	if band.playing and camera.position.distance_squared_to(performers.global_position)<576:
+		var cursor := band.get_playback_position()+AudioServer.get_time_since_last_mix()
+		performers.conduct(maxf(0,cursor-band_latency))
+	elif performers.beat>=0:
+		performers.conduct(-1)
+
 func press_view():
 	street_view()
 	focus = Vector3(-5.15,1.02,1.82)
@@ -513,6 +538,7 @@ func update_view():
 	camera.attributes.dof_blur_near_distance = distance*0.74
 
 func _process(delta):
+	sync_concert()
 	if desk.page=="cover":
 		desk.cover.animate(delta)
 		return

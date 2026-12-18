@@ -258,6 +258,7 @@ func open(which: String):
 			copy("The choir starts up just as the evening train pulls in. Mr. Bell misses his cue. He’s reading the Gazette’s account of his own concert.")
 			copy("Inés hands you a mug of cider. Around the square, the people whose names filled your ledger are finally here together.")
 			copy("Day %d    •    Three towns    •    Six visiting groups"%s.day)
+			button(sheet,"Watch the band",view.bind(game.concert))
 			button(sheet,"Back to the railway",close,RED)
 		"letters":
 			letters()
@@ -475,7 +476,7 @@ func festival():
 	game.lighting()
 	game.street_view()
 	if not game.muted:
-		game.band.play()
+		game.start_waltz()
 	open("festival")
 	game.store_progress()
 
