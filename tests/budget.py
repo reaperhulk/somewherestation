@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-# Godot 4.7.2, Mesa software Vulkan, 960 x 540, 41dcd8a.
-BASELINES = {"eco": (55, 105422), "balanced": (55, 111034), "ultra": (68, 156346)}
+# Godot 4.7.2, Mesa software Vulkan, 960 x 540, 1227b7f.
+BASELINES = {"eco": (58, 92740), "balanced": (58, 98108), "ultra": (72, 130986)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)

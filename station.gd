@@ -68,7 +68,6 @@ func _ready():
 		var car := Model.new()
 		add_child(car)
 		if i==1:
-			car.moving_stock = true
 			car.tender()
 		else:
 			car.rolling_stock(i==0,i==3)
@@ -152,6 +151,13 @@ func _ready():
 		for i in 18:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("build/engine.png")
+		distance = 6
+		yaw = -0.17
+		pitch = 0.14
+		update_view()
+		for i in 6:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("build/cab.png")
 		get_tree().quit()
 	if "--smoke" in args:
 		for i in 4:

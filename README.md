@@ -92,17 +92,17 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
-- `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
-- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk and a five-second view of the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The tunnel clip includes exhaust pulses driven by the wheels. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
+- `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
+- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the departure of No. 7 and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. Both train clips include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the four films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice
 
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
 
-When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
+Press F and zoom in alongside the cab to see the engineer. Orbit to the other side for the fireman. The two main rods follow crank pins a quarter turn apart. The render test checks both piston strokes at 64 angles. When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
@@ -122,7 +122,10 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Creek trestles, d49c8c6 | 57 / 104,002 | 57 / 109,370 | 70 / 155,790 |
 | Sandstone mesas, 0b8a29f | 59 / 97,062 | 59 / 102,430 | 73 / 137,460 |
 | Painted signs, f13e7ee | 58 / 97,044 | 58 / 102,412 | 72 / 137,442 |
-| East tunnel | 58 / 92,740 | 58 / 98,108 | 72 / 130,986 |
+| East tunnel through Copper Hotel, 1227b7f | 58 / 92,740 | 58 / 98,108 | 72 / 130,986 |
+| Cab crew and pistons | 58 / 92,924 | 58 / 98,292 | 72 / 131,226 |
+
+The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The route budget now uses the Copper Hotel run as its reference.
 
 The curved tunnel, both arches and all 66 bevelled stones share one indexed surface with 3,224 triangles. The earlier assembly used 448 boxes with 5,376 triangles. The clearance test sweeps carriage corners and the smokestack through the actual mesh and checks for a roof and walls along the bend.
 
@@ -130,15 +133,15 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 64 | 103,836 |
-| Loading survey stakes | 65 | 91,288 |
-| Loading water pipes | 69 | 96,554 |
-| Creek crossing | 36 | 103,338 |
-| East tunnel | 38 | 104,738 |
-| Town at dusk | 70 | 115,588 |
+| Occupied platform | 64 | 104,020 |
+| Loading survey stakes | 65 | 91,456 |
+| Loading water pipes | 69 | 96,722 |
+| Creek crossing | 36 | 103,650 |
+| East tunnel | 38 | 104,922 |
+| Town at dusk | 70 | 115,772 |
 | Bandstand | 29 | 118,514 |
 | Valley fair | 27 | 101,940 |
-| North Row | 53 | 143,850 |
+| North Row | 53 | 144,034 |
 | Completed newsstand | 23 | 107,954 |
 | Completed cider stall | 28 | 123,436 |
 | Copper Hotel balcony | 25 | 130,630 |

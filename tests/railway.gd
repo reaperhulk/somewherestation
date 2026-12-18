@@ -108,8 +108,8 @@ func check_clearance(game):
 		var normal := tangent.cross(Vector3.DOWN)
 		var current := []
 		for offset in [-1.7,0.0,1.7]:
-			for side in [-0.68,0.0,0.68]:
-				for height in [0.25,1.13,2.28]:
+			for side in [-0.71,0.0,0.71]:
+				for height in [0.25,0.60,1.13,1.54,2.28]:
 					var p: Vector3 = origin+tangent*offset+normal*side+Vector3.UP*height
 					if i>0:
 						assert(shell.intersect_segment(previous[current.size()],p).is_empty())

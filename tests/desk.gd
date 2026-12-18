@@ -51,6 +51,31 @@ func check_signs(model, rows: Array):
 					assert(i>=model.depot_batches[batch])
 	assert(found==rows)
 
+func check_rods():
+	# Read the actual instance transforms. Headless has no instance buffers.
+	var drive = game.mechanism
+	var initial: float = drive.phase
+	for step in 64:
+		drive.phase = TAU*step/64
+		drive.pose()
+		for end in [drive.PER_SIDE,drive.PARTS]:
+			var pin: Vector3 = drive.gear.get_instance_transform(end-5).origin
+			var main: Transform3D = drive.gear.get_instance_transform(end-3)
+			var joint: Vector3 = drive.gear.get_instance_transform(end-2).origin
+			var piston: Transform3D = drive.gear.get_instance_transform(end-1)
+			assert(is_equal_approx(main.basis.x.length(),drive.ROD))
+			var rear := main.origin+main.basis.x*0.5
+			var front := main.origin-main.basis.x*0.5
+			assert(Vector2(rear.x,rear.y).distance_to(Vector2(pin.x,pin.y))<0.0001)
+			assert(Vector2(front.x,front.y).distance_to(Vector2(joint.x,0.6))<0.0001)
+			assert(is_equal_approx(joint.y,piston.origin.y))
+			assert(is_equal_approx(piston.origin.x+piston.basis.x.x*0.5,joint.x))
+			# The shaft stays inside the cylinder even at full extension.
+			assert(piston.origin.x-piston.basis.x.x*0.5 < -0.742)
+			assert(joint.x > -0.742)
+	drive.phase = initial
+	drive.pose()
+
 func run():
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
@@ -69,6 +94,8 @@ func run():
 	press("Open the station")
 	assert(ui.actions[0].focus_mode==Control.FOCUS_ALL)
 	await capture("station")
+	if render:
+		check_rods()
 	ui.views.pressed.emit()
 	press("Ride with")
 	assert(game.follow)
@@ -191,6 +218,14 @@ func run():
 			game.bridge_view()
 			game._process(3.5)
 			await capture("trestle")
+			# The inside of the bend gives a clear view of the second crew member.
+			game.engine_view()
+			game.distance = 6.25
+			game.yaw = PI+0.37
+			game.pitch = 0.16
+			game.update_view()
+			await capture("fireman")
+			game.reset_view()
 			# The train has cleared the porch, revealing the painted nameboard.
 			game.focus = Vector3(-1.0,1.49,5.97)
 			game.distance = 5.9

@@ -4,7 +4,7 @@ extends Node3D
 const FINISH = preload("res://finishes.gdshader")
 var groups := [[], [], [], [], [], []]
 var fan: MultiMeshInstance3D
-var moving_stock := false
+var large_wheels := false
 # The small fruit and figure details under the awnings only receive shadows.
 var street_details := false
 var glass: ShaderMaterial
@@ -73,7 +73,7 @@ func finish():
 				drum.top_radius = 0.5
 				drum.bottom_radius = 0.5
 				drum.height = 1.0
-				drum.radial_segments = 16 if moving_stock else 12
+				drum.radial_segments = 16 if large_wheels else 12
 				drum.rings = 0
 				mesh = drum
 			2, 3:
@@ -327,7 +327,7 @@ func house(x,z,w,h,paint):
 	part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
 
 func rolling_stock(engine: bool, freight := false):
-	moving_stock = true
+	large_wheels = engine
 	part(Vector3(0,0.72,0),Vector3(3.38,0.22,1.06),IRON)
 	for x in [-1.28,-0.74,0.1,0.99]:
 		var d = 0.84 if engine and x>0 else 0.48
@@ -345,8 +345,7 @@ func rolling_stock(engine: bool, freight := false):
 		part(Vector3(-1.56,1.66,0),Vector3(0.28,0.33,0.33),IRON)
 		part(Vector3(-1.715,1.66,0),Vector3(0.265,0.046,0.265),BRASS,Vector3(0,0,PI/2),1)
 		part(Vector3(-1.745,1.66,0),Vector3(0.21,0.032,0.21),"ffdd73",Vector3(0,0,PI/2),1,6)
-		part(Vector3(1,1.25,0),Vector3(1,1.12,1.05),"8c3022")
-		part(Vector3(1,1.52,0),Vector3(0.63,0.49,1.08),IRON)
+		cab()
 		for y in [0.288,0.79]:
 			part(Vector3(-1.72+(y-0.55)*0.75,y,0),Vector3(0.09,0.065,1.23),IRON)
 		for i in 10:
@@ -462,6 +461,34 @@ func tender():
 		part(Vector3(x,1.51-absf(z)*0.23,z),Vector3.ONE*rng.randf_range(0.12,0.29),["333335","17161a","484347"][i%3],Vector3(0.4,i,0.7))
 	finish()
 
+func cab():
+	# Open side windows leave a sight line through to the opposite platform.
+	var red := "8c3022"
+	part(Vector3(1,1.008,0),Vector3(1,0.434,1.05),red)
+	part(Vector3(1,1.814,0),Vector3(1,0.087,1.05),red)
+	for x in [0.566,1.434]:
+		part(Vector3(x,1.5,0),Vector3(0.132,0.56,1.05),red)
+	for side in [-1,1]:
+		# The engineer and fireman lean out in different coats.
+		var coat := "47718a" if side>0 else "86533c"
+		var skin := "e3a56b" if side>0 else "bb7645"
+		var hat := "284358" if side>0 else "4b3026"
+		var center := Vector3(0.882,1.542,side*0.539)
+		part(Vector3(0.91,1.313,side*0.443),Vector3(0.224,0.263,0.23),coat,Vector3(side*0.35,0,0))
+		part(center+Vector3(0,-0.121,0),Vector3(0.193,0.049,0.166),"bb3922")
+		part(center,Vector3(0.191,0.18,0.191),skin,Vector3.ZERO,1)
+		part(center+Vector3(0.07,0.02,0),Vector3(0.063,0.14,0.15),"48332b")
+		part(center+Vector3(-0.088,0,side*0.05),Vector3(0.041,0.041,0.043),skin)
+		part(center+Vector3(-0.05,0.028,side*0.081),Vector3(0.022,0.03,0.018),IRON)
+		part(center+Vector3(0,0.116,0),Vector3(0.227,0.086,0.227),hat,Vector3.ZERO,1)
+		part(center+Vector3(-0.091,0.076,0),Vector3(0.141,0.02,0.174),hat)
+		part(Vector3(0.991,1.351,side*0.56),Vector3(0.093,0.196,0.102),coat,Vector3(-side*0.59,0,0.15))
+		part(Vector3(0.93,1.293,side*0.618),Vector3(0.174,0.086,0.092),"d8c5a6")
+		part(Vector3(0.807,1.287,side*0.619),Vector3(0.079,0.07,0.078),skin)
+		# Gilt seven on the enamel plate, mirrored about the track.
+		part(Vector3(1.03,1.161,side*0.592),Vector3(0.106,0.021,0.014),"ffe198")
+		part(Vector3(1.03,1.112,side*0.592),Vector3(0.024,0.118,0.014),"ffe198",Vector3(0,0,-side*0.55))
+
 func fittings():
 	# Boiler door, brass trim and the flared lip of the spark arrestor.
 	var axle := Vector3(0,0,PI/2)
@@ -483,16 +510,16 @@ func fittings():
 		for i in 4:
 			part(Vector3(-1.29+i*0.49,1.37,side*0.41),Vector3(0.045,0.072,0.086),IRON)
 		part(Vector3(-0.81,0.94,side*0.49),Vector3(1.58,0.056,0.23),"514443")
-		part(Vector3(-0.94,0.72,side*0.52),Vector3(0.23,0.58,0.23),"795335",axle,1)
-		part(Vector3(-0.45,0.72,side*0.57),Vector3(0.058,0.62,0.058),"c1b5a2",axle,1)
+		part(Vector3(-1.067,0.6,side*0.574),Vector3(0.247,0.65,0.247),"795335",axle,1)
+		part(Vector3(-0.463,0.693,side*0.6),Vector3(0.633,0.035,0.069),"554c43")
 		for y in [1.05,1.54]:
 			part(Vector3(-0.44,y,side*(0.27 if y>1.4 else 0.39)),Vector3(1.89,0.027,0.036),BRASS)
-		for x in [0.67,1.02,1.33]:
-			part(Vector3(x,1.52,side*0.55),Vector3(0.052,0.49,0.05),"9f4827")
+		for x in [0.642,1.11,1.358]:
+			part(Vector3(x,1.52,side*0.55),Vector3(0.052,0.54,0.05),"9f4827")
 		for y in [1.23,1.79]:
 			part(Vector3(1,y,side*0.55),Vector3(0.98,0.048,0.055),BRASS)
-		part(Vector3(1.03,0.94,side*0.55),Vector3(0.44,0.22,0.04),"ce9238")
-		part(Vector3(1.03,0.94,side*0.578),Vector3(0.369,0.17,0.019),"752515")
+		part(Vector3(1.03,1.112,side*0.55),Vector3(0.38,0.176,0.04),"ce9238")
+		part(Vector3(1.03,1.112,side*0.578),Vector3(0.318,0.14,0.019),"752515")
 		for i in 6:
 			part(Vector3(-1.24+0.292*i,1.18,side*0.433),Vector3.ONE*0.039,BRASS)
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)

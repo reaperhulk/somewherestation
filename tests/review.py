@@ -1,5 +1,6 @@
 """Assemble a portable, offline index beside the Linux captures."""
 import re
+import sys
 from pathlib import Path
 
 build = Path("build")
@@ -12,7 +13,7 @@ for i, name in enumerate(("Eco", "Balanced", "Ultra")):
     stats.append(f"<div>{name}<span>{calls} calls · {int(primitives):,} primitives</span></div>")
 
 sections = {
-    "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle engine express ticket-window lamplight",
+    "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle engine cab fireman express ticket-window lamplight",
     "The stationmaster’s charter": "cover guide station freight boarding town letters dedication night main-street",
     "On the platform": "band-boarding pipes saplings medical-supplies",
     "The valley fair": "guests fair-board festival fair concert fair-visits recipes cider",
@@ -22,6 +23,21 @@ sections = {
     "Controls and settings": "views menu resume",
 }
 gallery = []
+if "--films" in sys.argv:
+    gallery.append('<h2>On the line</h2><div class="films">')
+    for clip, poster, caption in [
+        ("departure", "cab", "No. 7 leaves the station"),
+        ("passage", "east-tunnel", "Through the east tunnel"),
+        ("concert", "concert", "The valley fair waltz"),
+        ("tour", "diorama", "Around the valley · silent"),
+    ]:
+        if not (build / (clip+".mp4")).stat().st_size:
+            raise ValueError(f"Empty film {clip}")
+        gallery.append(f'<div><video controls playsinline preload="none" poster="{poster}.png" '
+                       f'src="{clip}.mp4" aria-label="{caption}"></video>'
+                       f'<a href="{clip}.mp4">{caption} ↗</a></div>')
+    gallery.append("</div>")
+
 for heading, names in sections.items():
     gallery.append(f'<h2>{heading}</h2><div class="gallery">')
     for name in names.split():
