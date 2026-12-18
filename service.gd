@@ -37,11 +37,22 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var almanac := preload("res://almanac.gd").new()
 var library := preload("res://library.gd").new()
 var wire := preload("res://telegraph.gd").new()
 var show := preload("res://exhibition.gd").new()
 var album := preload("res://album.gd").new()
 var hotel := preload("res://hotel.gd").new()
+
+func fund_almanac() -> bool:
+	if library.seen!=511 or almanac.funded or funds<almanac.COST:
+		return false
+	funds -= almanac.COST
+	almanac.funded = true
+	return true
+
+func print_bonus(p: int, f: int) -> int:
+	return almanac.bonus(p,f,day) if district.pledge<0 else 0
 
 func fund_library() -> bool:
 	if wire.active()!=3 or library.funded or funds<library.COST:
@@ -180,7 +191,7 @@ func fare(kind: int, town: int) -> int:
 	return premium+8+2*level + (6 if fair.built[kind] else 0) + ((5+kind) if town==(day+kind)%3 else 0)
 
 func pair_quote(passenger: int, freight: int) -> int:
-	return fare(0,passenger)+fare(1,freight)+show_bonus(passenger,freight)+wire_bonus(passenger,freight)
+	return fare(0,passenger)+fare(1,freight)+show_bonus(passenger,freight)+wire_bonus(passenger,freight)+print_bonus(passenger,freight)
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -252,6 +263,10 @@ func dispatch() -> int:
 			var reading: String = library.deliver(town,manifest[1],TOWNS)
 			if reading!="":
 				last_report = reading
+		if almanac.funded:
+			var printed := almanac.deliver(town,manifest[1],day)
+			if printed!="":
+				last_report = printed
 		if last_report=="":
 			last_report = "Regular valley service."
 	elif town==manifest[1]:
@@ -301,6 +316,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","telegraph",[wire.stage,wire.typed])
 	if library.funded:
 		data.set_value("station","library",[library.held,library.packed,library.seen])
+	if almanac.funded:
+		data.set_value("station","almanac",almanac.pages)
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -346,6 +363,7 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	show = preload("res://exhibition.gd").new()
+	almanac = preload("res://almanac.gd").new()
 	library = preload("res://library.gd").new()
 	wire = preload("res://telegraph.gd").new()
 	album = preload("res://album.gd").new()
@@ -373,4 +391,6 @@ func restore(path: String) -> int:
 		wire.restore(data.get_value("station","telegraph",[]))
 	if wire.active()==3:
 		library.restore(data.get_value("station","library",[]))
+	if library.seen==511:
+		almanac.restore(data.get_value("station","almanac",false))
 	return state[4]

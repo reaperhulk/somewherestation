@@ -55,7 +55,9 @@ func show_cover():
 	var detail := "Take charge of a desert depot. Bring three towns together, one train at a time."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
-		if s.library.funded:
+		if s.almanac.funded:
+			chapter = "Almanac    •    %d of 9 pages"%s.almanac.pages.size()
+		elif s.library.funded:
 			chapter = "Library    •    %d of 9 readings"%s.library.count()
 		elif s.wire.built():
 			chapter = "Telegraph    •    %d of 3 lines"%s.wire.active()

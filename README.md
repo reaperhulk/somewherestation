@@ -130,6 +130,23 @@ To swap books, pack a different title and send both fares to a town that already
 
 The planner includes reading bonuses in the fare. Select a borrowed title at the library to preview a return trip. **Readers’ telegrams** collects nine replies, one for each book and town. A colored spine appears under the telegraph counter for each new reply. Visit the lending desk after all nine readings to see the children’s gift. Books keep circulating after the final telegram.
 
+### The children’s almanac
+
+After the ninth reading, open **Books → Children’s almanac**. Edith wants to print three short volumes for the school, clinic and train. Spend $540 once on paper and ink. You decide which stories go together and the order in which they appear.
+
+| Town | Passenger writer | Freight woodcut |
+| --- | --- | --- |
+| Red Bluff | Luz | The night train |
+| Cottonwood | Ada | The pear tree |
+| Silver Bend | Ben | The crossing |
+
+Use one of each writer and woodcut in every volume. Each pair tells a different story, so the same pairing can only appear once across all nine pages. The roster lists page numbers beside the writers and woodcuts already used in this volume.
+
+1. In **Plan**, choose a passenger row for a writer and a freight column for a woodcut. **Print** adds $28. **Bind** adds $55 for the third page and delivers the bound copy to the lending desk.
+2. Look for the pairing in the preview. For example, passengers to Cottonwood and freight to Red Bluff give Ada a page about the night train. You can revise the tickets until departure.
+3. If a pairing would leave no way to finish the remaining volumes, the train runs its other errands and the press waits. Donated trips also leave the press idle. You can keep circulating library books throughout.
+4. Return to **Books → Children’s almanac** to read your pages. After the dedication, **Reprint** pays $18 extra for one pairing per day, cycling through your nine pages in order.
+
 ### Controls
 
 | Control | Action |
@@ -255,8 +272,11 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Traveling exhibition | 26 | 125,326 |
 | Telegraph office with all three lamps | 22 | 123,776 |
 | Library with nine readings | 22 | 126,320 |
+| Lending desk with three bound volumes | 22 | 123,176 |
 | Valley postcard at dusk | 54 | 148,148 |
 | Occupied passenger coach at dusk | 63 | 170,200 |
+
+The almanac stores its nine pairings in dispatch order. The campaign test walks all 2,592 valid page orders and checks that every printable choice leads to a complete set. The launch test closes the game at the first binding and checks the book after restart. The illustrated pages use two ink colors and draw only while open. Bound volumes share the town’s existing batches.
 
 The travelers and freight reuse box, cylinder and sphere batches. The striped survey rods add 360 primitives at the same 65 draw calls in the wide boarding view. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone.
 

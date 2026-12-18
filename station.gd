@@ -251,6 +251,7 @@ func play_effect(sample: AudioStream):
 
 func act(i):
 	var pledge: int = service.district.pledge
+	var volumes: int = service.almanac.volumes()
 	var readings: int = service.library.seen
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
@@ -263,7 +264,7 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
-		construction = readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		construction = volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -302,7 +303,7 @@ func build_shop(level: int):
 			gallery.cabinet(shop,service.show)
 			gallery.hang(service.album,service.show.mounted())
 		if service.wire.built():
-			preload("res://wire_office.gd").build(shop,service.wire,service.library)
+			preload("res://wire_office.gd").build(shop,service.wire,service.library,service.almanac)
 		shop.hotel_balcony(service.hotel)
 		shop.street_lamps()
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
@@ -415,7 +416,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","wire","exhibition","album","hotel","mail","gazette","town","cider","fair","letters"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","wire","exhibition","album","hotel","mail","gazette","town","cider","fair","letters"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:

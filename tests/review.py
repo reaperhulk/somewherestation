@@ -25,6 +25,7 @@ sections = {
     "Railway telegraph": "wire-plan brass-sounder insulators copper-wire sounder wire-pair wire-finale wire-office poles",
     "Evening on the line": "postcard sunset night-coach",
     "Traveling library": "late-projects library-plan library exchange book-cart readers library-finale lending-desk",
+    "Children’s almanac": "ink almanac binding print-plan printing-day night-train pear-tree crossing dedication-page bound-copies",
     "Controls and settings": "projects views menu resume",
 }
 gallery = []

@@ -258,5 +258,27 @@ func check():
 	root.add_child(g)
 	assert(g.service.library.held==[-1,-1,1] and g.service.library.packed==-1)
 	assert(g.service.library.read_before(2,0) and "1 of 9 readings" in g.desk.cover.message.text)
+	g.desk.cover.enter_station()
+	g.service.library.seen = 511
+	g.service.funds = g.service.almanac.COST
+	g.desk.buy_ink()
+	g.free()
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.service.almanac.funded and "0 of 9 pages" in g.desk.cover.message.text)
+	g.desk.cover.enter_station()
+	for i in 3:
+		assert(g.service.book_pair(i,i))
+		g.act(3)
+		if i<2:
+			g._process(14.1)
+	assert(g.construction and g.moving)
+	g.free()
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.service.almanac.pages==[0,4,8] and "3 of 9 pages" in g.desk.cover.message.text)
+	g.desk.cover.enter_station()
+	g.desk.show_leaf(2)
+	assert(g.desk.page=="leaf" and g.desk.leaf==2)
 	print("Launch tests passed")
 	quit()

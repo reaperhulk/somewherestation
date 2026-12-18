@@ -5,7 +5,7 @@ const POSTS := [Vector3(-8.27,0,-0.13),Vector3(-9.04,0,1.92),Vector3(-8.12,0,3.8
 const PAINT := "235054"
 const TRIM := "f0c07c"
 
-static func build(m, wire, books):
+static func build(m, wire, books, almanac):
 	# All parts share the town batches. The central sounder and key sit
 	# on the counter, with a lit indicator for each line.
 	var p := BASE
@@ -63,6 +63,15 @@ static func build(m, wire, books):
 			m.part(gift+Vector3.UP*y,Vector3(0.466,0.021,0.364),"782e26")
 		for i in 3:
 			m.part(gift+Vector3.RIGHT*(i-1)*0.041,Vector3(0.026,0.137,0.371),["4988bd","e67b52","63ad78"][i])
+		# Bound copies stack above the children's manuscript, spine to the street.
+		for i in almanac.volumes():
+			var cover := gift+Vector3(0,0.116+0.091*i,0)
+			m.part(cover,Vector3(0.409,0.061,0.309),"ecd195",Vector3.ZERO,5)
+			for side in [-1,1]:
+				m.part(cover+Vector3.UP*0.038*side,Vector3(0.43,0.015,0.324),almanac.COVERS[i],Vector3.ZERO,5)
+			m.part(cover+Vector3.BACK*0.154,Vector3(0.429,0.088,0.019),almanac.COVERS[i],Vector3.ZERO,5)
+			for j in i+1:
+				m.part(cover+Vector3((j-i*0.5)*0.033,0,0.166),Vector3(0.012,0.046,0.006),TRIM,Vector3.ZERO,5)
 	for j in 4:
 		m.part(p+Vector3(-0.593,1.036+0.009*j,0.338),Vector3(0.39,0.012,0.324),"f8dc9a",Vector3(0,j*0.14,0))
 	m.part(p+Vector3(0.702,1.184,0.309),Vector3(0.181,0.307,0.181),"b96832",Vector3.ZERO,1)

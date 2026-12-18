@@ -12,6 +12,7 @@ var letter_route := 0
 var edition := 0
 var guest_page := 0
 var reader_town := 0
+var leaf := 0
 var wire_town := 0
 var key_feedback: Label
 var photo_page := 0
@@ -282,6 +283,19 @@ func update():
 					hint = s.last_report
 				else:
 					hint = "Books    •    Pack a book or read telegrams from the three towns."
+			if s.almanac.funded:
+				var total: int = s.almanac.pages.size()
+				left.text = "Almanac    •    %d / 9 pages"%total
+				if s.print_bonus(p,f):
+					hint = s.almanac.caption(p,f)+"    •    $%d included"%s.print_bonus(p,f)
+				elif not (s.done&3) and books.packed<0:
+					if s.last_report.begins_with("Volume") or "Almanac complete" in s.last_report:
+						hint = s.last_report
+					elif total==9:
+						var key: int = s.almanac.pages[s.day%9]
+						hint = "Reprint    •    "+s.TOWNS[key/3]+" → "+s.TOWNS[key%3]+"    /    +$18"
+					else:
+						hint = "Books    •    Read the almanac or choose Print or Bind in the planner."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -368,6 +382,10 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"almanac":
+			almanac_board()
+		"leaf":
+			read_leaf()
 		"readers":
 			readers()
 		"wire":
@@ -502,7 +520,12 @@ func fair_recipe(town: int) -> bool:
 func booking(kind: int):
 	heading("Ticket office" if kind==0 else "Freight manifest")
 	var other: int = s.manifest[1-kind]
-	if s.show.funded and s.district.pledge<0:
+	if s.almanac.funded and s.district.pledge<0:
+		if other<0:
+			copy("The writers ride with passengers. The woodcuts go by freight. Open Plan to compare pairings.")
+		else:
+			copy("A printing bonus counts toward the whole trip. You can change either booking until departure.")
+	elif s.show.funded and s.district.pledge<0:
 		copy(tour_hint()+" Other bookings keep your place on the tour.")
 	elif kind==1 and s.district.assignment()>=0:
 		copy("Take the marked shipment to print a Gazette story. Any other load still earns its fare and the outing counts.")
@@ -559,6 +582,10 @@ func booking(kind: int):
 					note = "Reading    /    "+s.library.TITLES[s.library.held[i]]+"    •    $%d included"%s.library.bonus(i)
 				elif kind==1 and s.library.packed>=0:
 					note = "Send "+s.library.TITLES[s.library.packed] if s.library.sends(other,i) else "Shelf full    •    Match passengers to swap books"
+			if s.almanac.funded and s.district.pledge<0:
+				var print_pay: int = s.print_bonus(i,other) if kind==0 else s.print_bonus(other,i)
+				if print_pay:
+					note = "Almanac    /    "+(s.almanac.AUTHORS[i] if kind==0 else s.almanac.CUTS[i])+"    •    Trip +$%d"%print_pay
 			label(sheet,"    "+note,14,INK)
 			continue
 		button(sheet,line,reserve.bind(kind,i),RED if other==i else GREEN)
@@ -1085,7 +1112,9 @@ func library_board():
 		copy("Station funds    /    $%d"%s.funds)
 	else:
 		if books.count()==9:
-			copy("A parcel tied with three colors of string arrives. The children have bound all nine telegrams into a fourth book and written your name on the first page.")
+			sheet.add_theme_constant_override("separation",4)
+			copy("The children bound your telegrams into a fourth book. They’ve written your name on the first page.")
+			button(sheet,"Children’s almanac    /    "+("%d of 9 pages"%s.almanac.pages.size() if s.almanac.funded else "A note from Edith"),open.bind("almanac"),RED)
 		else:
 			copy("Pack one book for freight. Each town holds one. Return it with paid passengers on a later train. Match fares to swap books.")
 		if s.district.pledge>=0:
@@ -1143,3 +1172,75 @@ func readers():
 func next_readers():
 	reader_town = (reader_town+1)%3
 	open("readers")
+
+func almanac_board():
+	var book = s.almanac
+	var n: int = book.pages.size()
+	sheet.add_theme_constant_override("separation",7)
+	heading("Children’s almanac")
+	if not book.funded:
+		copy("“The children have ruled nine fresh pages. Could we print three little volumes? One for the school, one for the clinic and one to read on the train.”   — Edith")
+		copy("Passenger trains carry young writers. Freight carries the woodcuts. Pair them to choose the stories in each volume.")
+		copy("Station funds    /    $%d"%s.funds)
+		button(sheet,"Buy paper and ink    /    $%d"%book.COST,buy_ink,RED).disabled = s.funds<book.COST
+	elif n==9:
+		copy("The school copy is already dog-eared. The clinic copy has a little flour on it. In the coach, someone has underlined a line on every page.")
+		copy("“For the stationmaster, who gave us all a way to meet.”   — Luz, Ada and Ben")
+		var key: int = book.pages[s.day%9]
+		copy("Today’s reprint    /    +$18\nPassengers to %s    •    Freight to %s"%[s.TOWNS[key/3],s.TOWNS[key%3]])
+	else:
+		copy("Volume %d    /    %d of 3 pages    •    %d of 9 in all"%[book.volumes()+1,n%3,n])
+		copy("Use each writer and woodcut once per volume. Never repeat a pairing. Plan marks trips that leave room to finish all three volumes.")
+		var roster := GridContainer.new()
+		sheet.add_child(roster)
+		roster.columns = 3
+		roster.add_theme_constant_override("h_separation",21)
+		for title in ["Town","Passengers","Freight"]:
+			label(roster,title,16,INK,true)
+		for i in 3:
+			label(roster,s.TOWNS[i],16,INK)
+			for kind in 2:
+				var entry: String = book.AUTHORS[i] if kind==0 else book.CUTS[i]
+				var used := false
+				for j in range(n-n%3,n):
+					var key: int = book.pages[j]
+					if (key/3 if kind==0 else key%3)==i:
+						entry += "   ·   p. %d"%(j%3+1)
+						used = true
+				label(roster,entry,16,RED if used else GREEN)
+		copy("Print +$28    •    Bind the third page +$55")
+	if book.funded:
+		if s.district.pledge>=0:
+			copy("The press waits during donated trips.")
+		button(sheet,"Plan a trip",open.bind("planner"),RED)
+		if n:
+			button(sheet,"Read the latest page",show_leaf.bind(n-1))
+			if n>1:
+				button(sheet,"Read from the beginning",show_leaf.bind(0))
+		if book.volumes():
+			button(sheet,"Visit the bound copies",view.bind(game.library_view))
+	button(sheet,"Back to the library",open.bind("library"),INK)
+
+func buy_ink():
+	if s.fund_almanac():
+		game.play_effect(preload("res://audio/bell.wav"))
+		open("almanac")
+		game.store_progress()
+
+func show_leaf(index: int):
+	leaf = index
+	open("leaf")
+
+func read_leaf():
+	var book = s.almanac
+	var key: int = book.pages[leaf]
+	var p := key/3
+	var f := key%3
+	heading(book.CUTS[f])
+	label(sheet,"Volume %d    •    Page %d    /    %s of %s"%[1+leaf/3,1+leaf%3,book.AUTHORS[p],s.TOWNS[p]],16,GREEN,true)
+	sheet.add_child(preload("res://woodcut.gd").new(f))
+	copy(book.STORIES[p][f])
+	label(sheet,"Woodcut from "+s.TOWNS[f],15,RED)
+	if book.pages.size()>1:
+		button(sheet,"Next page" if leaf+1<book.pages.size() else "First page",show_leaf.bind((leaf+1)%book.pages.size()))
+	button(sheet,"Back to the almanac",open.bind("almanac"),INK)

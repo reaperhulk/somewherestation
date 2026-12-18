@@ -388,6 +388,7 @@ func check_wire(s) -> bool:
 		s.district.cancel()
 	assert(s.wire.active()==3 and s.save_game(SLOT,2)==OK)
 	assert(check_library(s))
+	assert(check_almanac())
 	var data := ConfigFile.new()
 	assert(data.load(SLOT)==OK)
 	for bad in [[],[[0,4,8],["","",""]],[[2,2,2],["-...","",""]],[[2,1,4],["","","-"]],[[2,2,2],["-","-",""]]]:
@@ -433,4 +434,66 @@ func check_library(s) -> bool:
 		data.set_value("station","library",bad)
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
 		assert(not s.library.funded and s.wire.active()==3)
+	return true
+
+# Walk all bindings in every page order. Every offered page must admit a
+# complete set and no writer, block or pairing may be spent twice.
+func bindings(book) -> int:
+	var n: int = book.pages.size()
+	if n==9:
+		var keys: Array = book.pages.duplicate()
+		keys.sort()
+		assert(keys==range(9))
+		return 1
+	var count := 0
+	for key in 9:
+		var p := key/3
+		var f := key%3
+		if not book.accepts(p,f):
+			continue
+		for i in range(n-n%3,n):
+			assert(book.pages[i]/3!=p and book.pages[i]%3!=f)
+		assert(book.bonus(p,f,1)==(55 if n%3==2 else 28))
+		book.pages.append(key)
+		count += bindings(book)
+		book.pages.pop_back()
+	assert(count>0)
+	return count
+
+func check_almanac() -> bool:
+	var s = Service.new()
+	assert(s.restore(SLOT)==2 and not s.fund_almanac())
+	s.library.funded = true
+	s.library.seen = 511
+	s.funds = s.almanac.COST-1
+	assert(not s.fund_almanac())
+	s.funds += 1
+	assert(s.fund_almanac() and s.funds==0 and not s.fund_almanac())
+	assert(bindings(s.almanac)==2592)
+	assert(s.donate(0,0) and s.select(1,0) and s.print_bonus(0,0)==0)
+	assert(s.dispatch()>0 and s.almanac.pages.is_empty())
+	for key in [0,4,8,1,5,6,2,3,7]:
+		if key==5:
+			# After 0/4/8 and 1, key 3 would leave only key 8.
+			assert(s.book_pair(1,0) and s.print_bonus(1,0)==0 and s.dispatch()>0)
+			assert(s.almanac.pages==[0,4,8,1])
+		assert(s.book_pair(key/3,key%3))
+		var price: int = s.quote()
+		assert(s.print_bonus(key/3,key%3)>0)
+		assert(s.save_game(SLOT,2)==OK)
+		s = Service.new()
+		assert(s.restore(SLOT)==2 and s.quote()==price)
+		assert(s.dispatch()==price and s.almanac.pages.back()==key)
+	assert(s.almanac.volumes()==3)
+	for i in 9:
+		var key: int = s.almanac.pages[s.day%9]
+		assert(s.print_bonus(key/3,key%3)==18 and s.print_bonus(key/3,(key+1)%3)==0)
+		assert(s.book_pair(key/3,key%3) and s.dispatch()>0 and s.almanac.pages.size()==9)
+	assert(s.save_game(SLOT,2)==OK)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [false,[1,1],[8,6],[0,4,8,1,3],[0,4,8,4],[0,9],[0,false],range(10)]:
+		data.set_value("station","almanac",bad)
+		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(not s.almanac.funded and s.almanac.pages.is_empty() and s.library.seen==511)
 	return true

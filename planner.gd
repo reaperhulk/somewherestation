@@ -18,6 +18,9 @@ func effects(s, p: int, f: int) -> Array:
 		if d.assignment()==f:
 			result.append(s.TOWNS[p]+" Gazette story")
 		return result
+	var ink: int = s.print_bonus(p,f)
+	if ink:
+		result.append("%s  +$%d"%[s.almanac.caption(p,f),ink])
 	for kind in 2:
 		var town := p if kind==0 else f
 		if s.fair.booking(kind,town)!="":
@@ -54,6 +57,8 @@ func tag(s, p: int, f: int) -> String:
 		return "Stamp" if p==f else "Mixed"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.print_bonus(p,f):
+		return "Reprint" if s.almanac.pages.size()==9 else ("Bind" if s.almanac.pages.size()%3==2 else "Print")
 	if s.library.bonus(p):
 		return "Exchange" if s.library.sends(p,f) and p==f else "Reading"
 	if s.library.sends(p,f):
@@ -77,7 +82,12 @@ func build(ui, previous: int):
 	var s = ui.s
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Trip planner    /    Day %d"%s.day)
-	ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town." if s.district.pledge>=0 else "Choose a passenger row and a freight column. Select a fare to see what the trip will deliver.")
+	if s.district.pledge>=0:
+		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
+	elif s.library.funded:
+		ui.copy("Choose a passenger row and a freight column to preview a trip.")
+	else:
+		ui.copy("Choose a passenger row and a freight column. Select a fare to see what the trip will deliver.")
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation",6)
@@ -106,12 +116,13 @@ func build(ui, previous: int):
 			cells[key] = cell
 			cell.focus_entered.connect(preview.bind(ui,key))
 			cell.tooltip_text = "Passengers to %s, freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
-			# Honour existing tickets first. Otherwise prefer the tour in progress,
+			# Honour existing tickets first. Prefer a page, then an active tour,
 			# then the highest fare. Previewing never spends or reserves anything.
 			var score := amount
 			if s.manifest[0]==p: score += 1000
 			if s.manifest[1]==f: score += 1000
 			if (s.show.leg and s.show_bonus(p,f)) or s.district.assignment()==f: score += 200
+			if s.print_bonus(p,f): score += 300
 			if score>best:
 				best = score
 				selected = key
@@ -121,7 +132,9 @@ func build(ui, previous: int):
 	goods = ui.label(ui.sheet,"",16,ui.INK)
 	notes = ui.label(ui.sheet,"",16,ui.GREEN)
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notes.custom_minimum_size = Vector2(515,60)
+	# Reserve four lines once reading and printing can overlap with fares,
+	# hotel jobs, tours and a photograph. Keep the grid still while browsing.
+	notes.custom_minimum_size = Vector2(684,101) if s.library.funded and s.district.pledge<0 else Vector2(515,60)
 	confirm = ui.button(ui.sheet,"",book.bind(ui),ui.RED)
 	ui.button(ui.sheet,"Station projects    ·    J",ui.open.bind("projects"))
 	ui.button(ui.sheet,"Back to the train",ui.close,ui.INK)

@@ -41,6 +41,7 @@ if __name__ == "__main__":
         "gallery": (26, 125326),
         "wire-office": (22, 123776),
         "lending-desk": (22, 126320),
+        "bound-copies": (22, 123176),
         "postcard": (54, 148148),
         "night-coach": (63, 170200),
         "boarding": (65, 84844),

@@ -31,7 +31,9 @@ func build(ui):
 			detail = "%d of 9 readings"%books.count()
 			if books.packed>=0:
 				detail = "Packed  ·  "+books.TITLES[books.packed]
-		card(ui,0,"Traveling library",detail,"library",books.count()<9)
+		if books.count()==9:
+			detail = "Almanac  ·  %d of 9"%s.almanac.pages.size() if s.almanac.funded else "Children’s almanac"
+		card(ui,0,"Traveling library",detail,"library",s.almanac.pages.size()<9)
 	if s.show.finished==63:
 		var wire = s.wire
 		var detail := "%d of 3 lines"%wire.active()
