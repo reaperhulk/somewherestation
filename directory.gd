@@ -24,9 +24,12 @@ func build(ui):
 	add_theme_constant_override("v_separation",8)
 	var s = ui.s
 	var d = s.district
+	if s.garden.history.size()==6:
+		card(ui,11,"Marta’s star club","%d of 3 charts"%s.stars.count(),"stars",s.stars.count()<3)
+		card(ui,0,"Traveling library","Children’s almanac","library")
 	if s.almanac.pages.size()==9:
 		var detail := "%d of 6 letters"%s.garden.history.size() if s.garden.funded else "Three pots  ·  $%d"%s.garden.COST
-		card(ui,11 if s.garden.history.size()==6 else 10,"Platform garden",detail,"garden",s.garden.history.size()<6)
+		card(ui,10,"Platform garden",detail,"garden",s.garden.history.size()<6)
 	elif s.wire.active()==3:
 		var books = s.library
 		var detail := "Lending desk  ·  $%d"%books.COST
@@ -69,6 +72,10 @@ func build(ui):
 	card(ui,8,"Inés’s cider","%d of 3 recipes"%recipes,"cider",recipes<3)
 	card(ui,9,"Valley fair and letters","Watch the band","fair")
 
+	if get_child_count()==12:
+		for item in get_children():
+			item.custom_minimum_size.y = 68
+			item.add_theme_constant_override("icon_max_width",74)
 	# When there is room beside the fair, leave a note about the next opening.
 	if get_child_count()%2:
 		var next := ""

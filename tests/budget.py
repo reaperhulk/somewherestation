@@ -46,6 +46,7 @@ if __name__ == "__main__":
         "night-coach": (63, 170200),
         "boarding": (65, 84844),
         "rosa-boarding": (41, 104524),
+        "lanterns": (41, 152562),
         "band-boarding": (57, 82264),
         "insulators": (56, 105216),
         "copper-wire": (54, 104574),

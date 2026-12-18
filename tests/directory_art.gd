@@ -8,7 +8,7 @@ const SHOTS := [
 	["hotel",159,65,183], ["mail-desk",161,87,130],
 	["newsstand",153,85,158], ["north-row",154,91,232],
 	["cider",159,91,151], ["concert",155,99,153],
-	["garden",148,83,156], ["second-bloom",148,83,156],
+	["garden",148,83,156], ["north-star",187,76,77],
 ]
 
 func _init():

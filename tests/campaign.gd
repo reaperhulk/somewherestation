@@ -536,10 +536,48 @@ func check_garden(s) -> bool:
 	assert(plot.resting and plot.history.size()==6 and plot.history.back()==2)
 	assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2)
 	assert(s.garden.pack()==plot.pack())
+	assert(check_stars(s))
 	var data := ConfigFile.new()
 	assert(data.load(SLOT)==OK)
 	for bad in [false,[0],[[1,2],-1,-1,false],[[0],-1,-1,false],[[1,1],-1,-1,false],[[],0,0,false],[[],4,-1,false],[[],-1,0,false],[[],-1,-1,true]]:
 		data.set_value("station","garden",bad)
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
 		assert(not s.garden.funded and s.almanac.volumes()==3)
+	return true
+
+func check_stars(s) -> bool:
+	assert(s.stars.chart==-1 and s.observation(1,1)<0)
+	s.stars.chart = 0
+	assert(s.observation(1,1)==3 and s.observation(0,2)<0)
+	assert(s.donate(0,1) and s.select(1,1) and s.observation(1,1)<0)
+	assert(s.dispatch()>0 and s.stars.marks==[0,0,0])
+	assert(s.book_pair(1,1) and s.dispatch()>0 and s.stars.options(s.day)==[2,4])
+	assert(s.book_pair(1,1) and s.dispatch()>0 and s.stars.marks[0]==8)
+	for i in [1,0,2]:
+		s.stars.chart = i
+		while s.stars.marks[i]!=s.stars.full(i):
+			var index: int = s.stars.options(s.day).back()
+			var key: int = s.stars.ROUTES[i][index]
+			assert(s.book_pair(key/3,key%3))
+			var cash: int = s.quote()
+			var old: Array = s.stars.marks.duplicate()
+			assert(s.save_game(SLOT,2)==OK)
+			s = Service.new()
+			assert(s.restore(SLOT)==2 and s.stars.chart==i and s.stars.marks==old)
+			assert(s.dispatch()==cash and s.stars.marks[i]==(old[i]|(1<<index)))
+			var complete: bool = s.stars.marks[i]==s.stars.full(i)
+			assert(s.register.entries[0].charges["Star club"]==(80 if complete else 22))
+		if i!=2: assert(s.stars.options(s.day).is_empty())
+	assert(s.stars.count()==3)
+	for i in 9:
+		var key: int = s.stars.ROUTES[2][s.day%7]
+		assert(s.book_pair(key/3,key%3) and s.dispatch()>0)
+		assert(s.register.entries[0].charges["Star club"]==22 and s.stars.count()==3)
+	assert(s.save_game(SLOT,2)==OK)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [false,[0],[0,[]],[3,[0,0,0]],[0,[128,0,0]],[1,[8,1,0]],[1,[9,4,0]],[2,[0,4,false]]]:
+		data.set_value("station","stars",bad)
+		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(s.stars.chart==-1 and s.garden.history.size()==6)
 	return true

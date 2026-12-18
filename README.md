@@ -167,6 +167,14 @@ Once the almanac has all nine pages, press **J** and choose **Platform garden**.
 
 For an apricot poppy, send freight to Red Bluff, take passengers to Cottonwood, then send freight to Silver Bend. Unrelated trips and donations leave the planting alone. **Visit the pots** shows the current display. Fill each pot once, then grow the three remaining colors. Older flowers stay until the new ones open. After all six letters, **Plant again** lets you choose any combination for the display. You can keep the same garden as long as you like.
 
+### Marta’s star club
+
+After the sixth garden letter, open **J → Marta’s star club**. Choose the Big Dipper, Cassiopeia or Orion. The school charts show the stars schematically. Start with the circled star in the middle, then extend either end of the line. Click a ring or choose its route with the keyboard to preview the passenger and freight pair. **Book this trip** confirms the tickets.
+
+For example, send both bookings to Cottonwood for Megrez. Next, choose Alioth (Cottonwood passengers and Red Bluff freight) or Phecda (Silver Bend passengers and Cottonwood freight). You can switch charts between trips. Only the chart you’ve selected advances. Donations and unrelated pairs leave your marks in place.
+
+Each new observation pays $22, with $80 for the last star on each chart. The children hang a lantern on the depot when the train returns. Choose **Visit the lanterns** and press **L** for dusk. Finishing all 19 stars unlocks a rotating **Night class** on each chart. Teaching a class earns $22 and keeps your completed charts intact.
+
 ### Controls
 
 | Control | Action |
@@ -284,6 +292,7 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Stationmaster at departure | 32 | 93,790 |
 | Loading survey stakes | 65 | 84,844 |
 | Rosa boarding | 41 | 104,524 |
+| Star club lanterns at dusk | 41 | 152,562 |
 | Musicians boarding | 57 | 82,264 |
 | Glass insulators | 56 | 105,216 |
 | Copper wire | 54 | 104,574 |
@@ -306,6 +315,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Platform garden in bloom | 32 | 150,240 |
 | Valley postcard at dusk | 54 | 146,554 |
 | Occupied passenger coach at dusk | 64 | 168,670 |
+
+The three star club lanterns add 30 boxes to the depot’s existing glass and trim batches. Only earned lanterns draw, and the platform cutaway hides them. The stars on the panes use the glass shader. The school charts draw only while their ledger is open.
 
 The three pots and fifteen flower stems share a single indexed mesh of 2,102 triangles in full bloom. It appears only after funding the garden, drops out beyond 26 units and hides with the rest of the depot during loading close-ups. Planting updates the mesh on arrival without rebuilding the town. The campaign run visits both displays and the launch test checks a restart during tending and again on the watering trip.
 

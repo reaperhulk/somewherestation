@@ -16,7 +16,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title in ["rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
+	if title in ["lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -664,6 +664,7 @@ func run():
 	assert("9 of 9 pages" in ui.cover.message.text)
 	await capture("resume")
 	await check_garden()
+	await check_stars()
 	await check_busy_planner()
 	print("Desk tests passed")
 	quit()
@@ -1208,6 +1209,7 @@ func check_almanac():
 func check_busy_planner():
 	# Recreate a trip where both hotel bookings, a photo stop, a recipe,
 	# mail, an exchange and printing all compete for space on the sheet.
+	game.service.stars = preload("res://stars.gd").new()
 	game.service.garden = preload("res://garden.gd").new()
 	var s = game.service
 	s.fair.recipes = 0
@@ -1338,3 +1340,67 @@ func check_garden():
 	press("Back to the almanac")
 	press("Back to the library")
 	press("Back to the train")
+
+func check_stars():
+	var s = game.service
+	var club = s.stars
+	projects_key()
+	await capture("star-projects")
+	press("Marta’s star club")
+	await capture("star-invitation")
+	for i in 3:
+		if i>0: press("Choose a chart")
+		press(club.TITLES[i])
+		assert(club.chart==i and ui.page=="stars")
+		for j in club.NAMES[i].size():
+			var which: int = club.options(s.day)[0]
+			var key: int = club.ROUTES[i][which]
+			if i==0 and j==2: await capture("dipper")
+			if i==0 and j==2 and render:
+				var plate = ui.sheet.get_child(2)
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.pressed = true
+				click.position = plate.POINTS[i][which]+(plate.size-plate.custom_minimum_size)*0.5
+				assert(plate.star_at(click.position)==which and plate.star_at(Vector2.ZERO)==-1)
+				plate._gui_input(click)
+			else:
+				press(club.NAMES[i][which])
+			assert(ui.planner.selected==key and s.manifest==[-1,-1])
+			assert("Star club" in ui.planner.cells[key].text and club.NAMES[i][which] in ui.planner.notes.text)
+			if i==1 and j==0: await capture("star-plan")
+			press("Book this trip")
+			var quote: int = s.quote()
+			ui.choose(3)
+			assert(s.register.total(0)==quote and s.register.entries[0].charges.has("Star club"))
+			game._process(14.1)
+			projects_key()
+			press("Marta’s star club")
+		assert(club.count()==i+1 and game.scenery.lamps==i+1)
+		await capture(["north-star","cassiopeia","orion"][i])
+	press("Visit the lanterns")
+	assert(game.camera.position.z<7.0 and game.camera.position.z>6.3)
+	var zoom := InputEventMagnifyGesture.new()
+	zoom.factor = 1.1
+	game._unhandled_input(zoom)
+	assert(game.distance<1.39)
+	game.lantern_view()
+	game.sunset = true
+	game._process(3.0)
+	ui.controls.hide()
+	await capture("lanterns")
+	ui.controls.show()
+	game.reset_view()
+	game.platform_view()
+	game.reset_view()
+	for batch in game.scenery.lamp_batches:
+		assert(batch.visible_instance_count==batch.instance_count)
+	game.sunset = false
+	game._process(3.0)
+	projects_key()
+	press("Marta’s star club")
+	press("Night class")
+	press("Book this trip")
+	ui.choose(3)
+	assert(s.register.entries[0].charges["Star club"]==22)
+	game._process(14.1)

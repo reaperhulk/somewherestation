@@ -27,6 +27,7 @@ sections = {
     "Traveling library": "late-projects library-plan library exchange book-cart readers library-finale lending-desk",
     "Children’s almanac": "ink almanac binding print-plan printing-day register night-train pear-tree crossing dedication-page bound-copies",
     "Platform garden": "garden-project seed-packets gardeners garden-plan garden garden-letter second-bloom garden-finale",
+    "Marta’s star club": "star-projects star-invitation dipper star-plan north-star cassiopeia orion lanterns",
     "Controls and settings": "projects views menu resume",
 }
 gallery = []

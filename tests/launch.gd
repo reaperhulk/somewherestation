@@ -309,5 +309,17 @@ func check():
 	assert(g.service.garden.pots()==[2,-1,-1] and g.service.funds==paid)
 	assert(g.service.register.entries[0].charges["Platform garden"]==36)
 	assert("1 of 6 letters" in g.desk.cover.message.text)
+	g.service.garden.history = [2,3,6,1,5,7]
+	g.service.garden.resting = true
+	g.service.stars.chart = 2
+	g.service.stars.marks = [127,31,63]
+	assert(g.service.book_pair(0,2))
+	g.act(3)
+	assert(g.service.stars.count()==3 and g.moving)
+	g.free()
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.scenery.lamps==3 and "3 of 3 charts" in g.desk.cover.message.text)
+	assert(g.service.register.entries[0].charges["Star club"]==80)
 	print("Launch tests passed")
 	quit()

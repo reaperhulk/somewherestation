@@ -18,6 +18,9 @@ func effects(s, p: int, f: int) -> Array:
 		if d.assignment()==f:
 			result.append(s.TOWNS[p]+" Gazette story")
 		return result
+	var star: int = s.observation(p,f)
+	if star>=0:
+		result.append("%s +$%d"%[s.stars.NAMES[s.stars.chart][star],s.stars.reward(star)])
 	var plant: String = s.garden.action(p,f)
 	if plant!="":
 		result.append(plant+(" +$%d"%s.garden_pay(f) if s.garden_pay(f) else ""))
@@ -60,6 +63,8 @@ func tag(s, p: int, f: int) -> String:
 		return "Stamp" if p==f else "Mixed"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.observation(p,f)>=0:
+		return "Star club"
 	if s.garden.action(p,f)!="":
 		return "Water" if s.garden.helper>=0 else ("Tend" if s.garden.seed>=0 else "Sow")
 	if s.print_bonus(p,f):
@@ -121,7 +126,7 @@ func build(ui, previous: int):
 			cells[key] = cell
 			cell.focus_entered.connect(preview.bind(ui,key))
 			cell.tooltip_text = "Passengers to %s, freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
-			# Honour existing tickets first. Prefer the garden, a page, an active tour,
+			# Honour existing tickets first. Prefer the star club, garden, a page, an active tour,
 			# then the highest fare. Previewing never spends or reserves anything.
 			var score := amount
 			if s.manifest[0]==p: score += 1000
@@ -129,6 +134,7 @@ func build(ui, previous: int):
 			if (s.show.leg and s.show_bonus(p,f)) or s.district.assignment()==f: score += 200
 			if s.print_bonus(p,f): score += 300
 			if s.garden.action(p,f)!="": score += 400
+			if s.observation(p,f)>=0: score += 500
 			if score>best:
 				best = score
 				selected = key

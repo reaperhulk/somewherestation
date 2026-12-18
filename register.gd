@@ -39,7 +39,7 @@ func valid(row: Variant, today: int) -> bool:
 	for key in row.charges:
 		if not valid_text(key,40) or not row.charges[key] is int or row.charges[key] not in range(1000):
 			return false
-	if not row.notes is Array or row.notes.is_empty() or row.notes.size()>11:
+	if not row.notes is Array or row.notes.is_empty() or row.notes.size()>12:
 		return false
 	for note in row.notes:
 		if not valid_text(note,220):

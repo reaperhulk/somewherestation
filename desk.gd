@@ -310,13 +310,23 @@ func update():
 				hint = action+("    •    +$36" if plot.helper>=0 else "")+"    /    Garden"
 			elif not (s.done&3):
 				if plot.resting:
-					hint = "Six letters    •    Press J to visit the garden or plant again."
+					hint = "Six letters    •    Press J for Marta’s star club."
 				elif plot.helper>=0:
 					hint = "Fetch water    •    Freight to "+s.TOWNS[3-plot.seed-plot.helper]+"    /    +$36"
 				else:
 					hint = "Garden    •    Press J to "+("choose seeds." if plot.seed<0 else "invite a gardener.")
 		elif not (s.done&3) and "Almanac complete" not in s.last_report:
 			hint = "Seeds in the school copy    •    Press J for the platform garden."
+	if s.stars.chart>=0 and s.district.pledge<0 and not game.moving:
+		var sky = s.stars
+		left.text = "Star club    •    %d / 3 charts"%sky.count()
+		var star: int = s.observation(s.manifest[0],s.manifest[1])
+		if star>=0:
+			hint = "%s    •    %s    /    +$%d"%[sky.TITLES[sky.chart],sky.NAMES[sky.chart][star],sky.reward(star)]
+		elif not (s.done&3) and s.garden.resting:
+			hint = "Press J for "+("tonight’s class." if sky.count()==3 else "the next star on the chart.")
+			if sky.options(s.day).is_empty():
+				hint = "Chart complete    •    Press J to choose another sky."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -408,6 +418,10 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"stars":
+			star_club()
+		"charts":
+			choose_chart()
 		"garden":
 			garden_board()
 		"flower":
@@ -888,12 +902,12 @@ func guest_card():
 		var other: int = s.hotel_job(0,p) if inn.rooms[room]==inn.VISITING else s.hotel_job(1,f)
 		if other>=0:
 			label(column,"Also    /    "+inn.task(other),16,GREEN)
-		button(sheet,"Preview this trip    /    +$%d"%s.pair_quote(p,f),preview_guest.bind(key),RED)
+		button(sheet,"Preview this trip    /    +$%d"%s.pair_quote(p,f),preview_route.bind(key),RED)
 	else:
 		copy("Hotel stays pause during donated trips. Cancel the donation in Town to plan this trip.")
 	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
 
-func preview_guest(key: int):
+func preview_route(key: int):
 	preview_cell = key
 	open("planner")
 
@@ -1373,6 +1387,8 @@ func garden_board():
 					button(sheet,job+"    /    "+s.TASKS[int(not tending)]+" to "+s.TOWNS[i],plan_garden.bind(i,tending),RED)
 		if plot.history.size():
 			button(sheet,"Garden letters",show_flower.bind(plot.history.size()-1))
+		if plot.history.size()==6:
+			button(sheet,"Marta’s star club",open.bind("stars"))
 		button(sheet,"Visit the pots",view.bind(game.garden_view))
 	button(sheet,"Back to the almanac",open.bind("almanac"),INK)
 
@@ -1416,3 +1432,48 @@ func garden_letter():
 	if plot.history.size()>1:
 		button(sheet,"Next letter",show_flower.bind((flower_page+1)%plot.history.size()),RED)
 	button(sheet,"Back to the garden",open.bind("garden"),INK)
+
+func choose_chart():
+	var sky = s.stars
+	heading("Marta’s star club")
+	copy("“The children know the flowers by daylight. Now they want to learn the stars. Can your last train bring us observers and supplies?”   — Marta")
+	copy("Trace a chart from the middle out. Each circled star needs one passenger and freight pair. You can switch charts at any time.")
+	for i in 3:
+		var status := "Complete" if sky.marks[i]==sky.full(i) else ("In progress" if sky.marks[i] else "%d stars"%sky.NAMES[i].size())
+		button(sheet,sky.TITLES[i]+"    /    "+status,select_chart.bind(i),GREEN if sky.marks[i]==sky.full(i) else RED)
+	button(sheet,"Station projects",open.bind("projects"),INK)
+
+func select_chart(i: int):
+	s.stars.chart = i
+	game.store_progress()
+	open("stars")
+
+func star_club():
+	var sky = s.stars
+	var i: int = sky.chart
+	if i<0:
+		choose_chart()
+		return
+	sheet.add_theme_constant_override("separation",6)
+	heading("%s    /    %d of 3 charts"%[sky.TITLES[i],sky.count()])
+	var plate := preload("res://star_map.gd").new()
+	plate.setup(sky,s.day,s.district.pledge>=0)
+	plate.picked.connect(func(index): preview_route(sky.ROUTES[i][index]))
+	sheet.add_child(plate)
+	if sky.marks[i]==sky.full(i):
+		copy(sky.STORIES[i])
+	else:
+		copy("Choose a circled star to preview its train. Earn $22 per observation or $80 for the last star on a chart.")
+	if s.district.pledge>=0:
+		copy("The club waits during donated trips.")
+	else:
+		for index in sky.options(s.day):
+			var key: int = sky.ROUTES[i][index]
+			var name_text: String = sky.NAMES[i][index]
+			if sky.count()==3:
+				name_text = "Night class    /    "+name_text
+			button(sheet,"%s    •    %s passengers, %s freight"%[name_text,s.TOWNS[key/3],s.TOWNS[key%3]],preview_route.bind(key),RED)
+	if sky.count():
+		button(sheet,"Visit the lanterns    /    %d of 3"%sky.count(),view.bind(game.lantern_view))
+	button(sheet,"Choose a chart",open.bind("charts"))
+	button(sheet,"Station projects",open.bind("projects"),INK)

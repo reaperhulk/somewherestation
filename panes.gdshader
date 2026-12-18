@@ -4,7 +4,7 @@ varying vec2 pane;
 varying vec2 extent;
 varying float warmth;
 varying vec3 world;
-varying flat float has_office;
+varying flat float pane_type;
 // The depot glass stays opaque. Trace through it to two parallel planes
 // so that the mail slots move behind the lamp when the camera orbits.
 vec3 office(vec2 at, vec2 ray, float aa, float evening, float offset) {
@@ -37,7 +37,7 @@ vec3 office(vec2 at, vec2 ray, float aa, float evening, float offset) {
 
 void vertex() {
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-	has_office = INSTANCE_CUSTOM.x;
+	pane_type = INSTANCE_CUSTOM.x;
 	vec3 s = vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
 	pane = abs(NORMAL.x)>0.5 ? VERTEX.zy : VERTEX.xy;
 	extent = abs(NORMAL.x)>0.5 ? s.zy : s.xy;
@@ -59,7 +59,13 @@ void fragment() {
 	float light = visible*lamp*(0.38+1.4*glow);
 	ALBEDO = mix(vec3(0.097,0.05,0.022),vec3(0.058,0.042,0.028)+sky*vec3(0.16,0.16,0.2),visible);
 	EMISSION = vec3(1.,0.41+glow*0.13,0.094)*light*(lantern ? 1.2+dusk : 0.6+2.2*dusk);
-	if (has_office>0.5) {
+	if (pane_type>1.5) {
+		// Etched stars in amber glass. Keep the points legible at the mail desk.
+		vec2 q = abs(pane)*vec2(1.,1.18);
+		float star = max(q.x,q.y)+2.5*min(q.x,q.y);
+		float shine = 1.-smoothstep(0.285,0.31+aa*5.,star);
+		EMISSION = visible*(vec3(0.55,0.09,0.016)+vec3(1.8,0.93,0.32)*shine)*(0.57+dusk);
+	} else if (pane_type>0.5) {
 		vec3 eye = mat3(INV_VIEW_MATRIX)*VIEW;
 		vec3 n = mat3(INV_VIEW_MATRIX)*NORMAL;
 		vec2 pos = abs(n.x)>0.5 ? world.zy : world.xy;

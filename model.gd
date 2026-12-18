@@ -28,6 +28,8 @@ var depot_batches := {}
 var mail_batch: MultiMesh
 var mail_sizes := []
 var mail_level := 0
+var lamps := 0
+var lamp_batches := {}
 var cider_steam: CPUParticles3D
 var musicians: MeshInstance3D
 var press: MeshInstance3D
@@ -160,6 +162,10 @@ func finish():
 			depot_batches[batch] = depot_offsets[shape]
 			if shape<3:
 				platform.parts[shape] = batch
+			if shape in [4,5]:
+				var per_lamp := 1 if shape==4 else 9
+				lamp_batches[batch] = per_lamp
+				batch.visible_instance_count = batch.instance_count-3*per_lamp
 			if shape==0:
 				mail_batch = batch
 				batch.visible_instance_count = mail_sizes[0]
@@ -282,10 +288,29 @@ func landscape(path: Curve3D):
 		depot_offsets.append(group.size())
 	depot()
 	mail_desk()
+	# One glass pane and nine trim pieces per completed night chart.
+	for i in 3:
+		var center := Vector3([0.82,0.36,1.28][i],1.645+(i-1)*0.025,6.059)
+		var hook := 1.93-center.y-0.11
+		part(center+Vector3.UP*(0.11+hook/2),Vector3(0.014,hook,0.014),IRON,Vector3.ZERO,5)
+		part(center,Vector3(0.146,0.18,0.146),"ffc545",Vector3.ZERO,4,2)
+		for side in [-1,1]:
+			part(center+Vector3.UP*0.094*side,Vector3(0.186,0.022,0.186),BRASS,Vector3.ZERO,5)
+			part(center+Vector3.UP*0.115*side,Vector3(0.132,0.022,0.132),GREEN,Vector3.ZERO,5)
+			for z in [-1,1]:
+				part(center+Vector3(0.072*side,0,0.072*z),Vector3(0.014,0.18,0.014),IRON,Vector3.ZERO,5)
 	finish()
 
 func ride(enabled: bool):
 	mesas.visible = not enabled
+
+func show_lamps(count: int):
+	if lamps==count:
+		return
+	lamps = count
+	if not cut_open:
+		for batch in lamp_batches:
+			batch.visible_instance_count = batch.instance_count-(3-lamps)*lamp_batches[batch]
 
 func cutaway(enabled: bool):
 	cut_open = enabled
@@ -293,6 +318,8 @@ func cutaway(enabled: bool):
 		pots.visible = not enabled
 	for batch in depot_batches:
 		var full: int = mail_sizes[mail_level] if batch==mail_batch else -1
+		if batch in lamp_batches:
+			full = batch.instance_count-(3-lamps)*lamp_batches[batch]
 		batch.visible_instance_count = depot_batches[batch] if enabled else full
 	flora.multimesh.mesh.surface_get_material(0).set_shader_parameter("cutaway",enabled)
 

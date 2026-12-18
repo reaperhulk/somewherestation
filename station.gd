@@ -135,6 +135,7 @@ func _ready():
 		quality = service.restore(SAVE)
 		if service.mail_open:
 			scenery.show_mail(service.replies_count())
+		scenery.show_lamps(service.stars.count())
 		if service.garden.funded:
 			grow_garden()
 		if service.level>0:
@@ -412,6 +413,8 @@ func _unhandled_input(event):
 				return
 			if desk.page=="finale":
 				desk.acknowledge()
+			elif desk.page=="charts":
+				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="guest":
 				desk.open("hotel")
 			elif desk.page in ["letters","gazette"]:
@@ -431,7 +434,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:
@@ -472,6 +475,8 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS] else 6.0
+	if focus==LANTERN_FOCUS:
+		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
 	if event is InputEventPanGesture:
@@ -483,7 +488,7 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.07 if street_mode else 0.16,1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus==LANTERN_FOCUS else (0.07 if street_mode else 0.16),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
@@ -527,6 +532,16 @@ func grow_garden():
 		scenery.add_child(scenery.pots)
 	scenery.pots.grow(service.garden)
 	scenery.pots.visible = not scenery.cut_open
+
+const LANTERN_FOCUS := Vector3(0.83,1.61,6.059)
+
+func lantern_view():
+	reset_view()
+	focus = LANTERN_FOCUS
+	distance = 1.39
+	yaw = 0.95
+	pitch = 0.035
+	update_view()
 
 func garden_view():
 	street_view()
@@ -827,6 +842,7 @@ func _process(delta):
 			moving = false
 			if service.mail_open:
 				scenery.show_mail(service.replies_count())
+			scenery.show_lamps(service.stars.count())
 			if planting:
 				grow_garden()
 				planting = false
