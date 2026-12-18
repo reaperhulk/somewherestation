@@ -37,6 +37,11 @@ func run():
 	await capture("guide")
 	press("Open the station")
 	await capture("station")
+	ui.controls.hide()
+	game.update_view()
+	await capture("diorama")
+	ui.controls.show()
+	game.update_view()
 	for trip in 9:
 		var town := trip%3
 		for i in 2:
@@ -67,8 +72,10 @@ func run():
 	press("Keep running")
 	assert(game.service.celebrated)
 	await capture("night")
+	ui.controls.hide()
 	game.street_view()
 	await capture("main-street")
+	ui.controls.show()
 	ui.open("menu")
 	press("Sound")
 	assert(game.muted)

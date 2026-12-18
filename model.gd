@@ -126,7 +126,7 @@ func landscape(path: Curve3D):
 		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5)
 		for side in [-1,1]:
 			part(frame*Vector3(side*0.38,0.14,0),Vector3(0.06,0.08,step*1.15),"554c43",rot,5)
-	for mesa in [Vector4(-13.6,0,-8.1,3.3),Vector4(-4.3,0,-9.86,4.4),Vector4(3.7,0,-9.85,3.3),Vector4(11.7,0,-8,5.5),Vector4(14.5,0,-4,3.2)]:
+	for mesa in [Vector4(-13.6,0,-8.1,3.3),Vector4(-4.3,0,-9.86,4.4),Vector4(3.7,0,-9.85,3.3),Vector4(11.7,0,-8,5.5),Vector4(14.5,0,-5.9,2.9)]:
 		for i in 11:
 			var x: float = mesa.x+rng.randf_range(-1.25,1.25)
 			var z: float = mesa.z+rng.randf_range(-0.3,0.3)
@@ -447,3 +447,54 @@ func ticket_window():
 	plaque.position = Vector3(-1,1.64,6.029)
 	plaque.outline_size = 0
 	add_child(plaque)
+
+func tunnel():
+	rng.seed = 8021
+	# Follow the eastern bend. Each mouth is normal to the track tangent.
+	# Local X points towards the outside of the curve and Z towards the depot.
+	for i in 9:
+		var angle := lerpf(0.07,0.63,i/8.0)
+		var origin := Vector3(12*cos(angle),0,-7.8*sin(angle))
+		var yaw := atan2(12*sin(angle),7.8*cos(angle))
+		var turn := Basis(Vector3.UP,yaw)
+		for side in [-1,1]:
+			part(origin+turn*Vector3(1.755*side,1.46,0),Vector3(0.52,3.15,0.92),"5d3b30",Vector3(0,yaw,0),0,3)
+		part(origin+Vector3.UP*3.43,Vector3(3.92,0.63,1.1),"77412e",Vector3(0,yaw,0),0,3)
+		for layer in 9:
+			var width := 1.19-0.035*layer+0.08*sin(i*5+layer)
+			var tint = ["9f492f","b65c39","d47a45","a64a29","be5d36"][layer%5]
+			for side in [-1,1]:
+				part(origin+turn*Vector3(side*(1.64+width*0.5),0.16+0.42*layer,0),Vector3(width,0.45,1.06),tint,Vector3(0,yaw,0),0,3)
+		for layer in 6:
+			var width := 4.91-layer*0.37
+			var tint = ["a44b26","cb7445","ba5c33","974022","b45a34","e2915e"][layer]
+			var offset := clampf(0.24+layer*0.126,0,0.9)
+			var top := 3.88+layer*0.26
+			if i+2<layer or i>10-layer:
+				continue
+			part(origin+turn*Vector3(offset,top,0),Vector3(width,0.29,1.02),tint,Vector3(0,yaw,0),0,3)
+		# Slabs at the edges break the silhouette into eroded ledges.
+		for side in [-1,1]:
+			var extent := rng.randf_range(2.38,2.73)
+			var column := rng.randi_range(6,12)
+			for j in column:
+				var w := rng.randf_range(0.77,1.38)
+				var pos := Vector3(side*(extent-j*0.028),0.21+j*0.418,0.0)
+				var tint := ["913d28","b05b3a","a14120","bc633b","cc7649"][j%5] as String
+				part(origin+turn*pos,Vector3(w,0.45,0.89),tint,Vector3(0,yaw+0.14*side,0),0,3)
+		if i in [3,4]:
+			for j in 4:
+				var pos := Vector3(1.15+sin(i)*0.6,4.47+j*0.29,-0.1)
+				part(origin+turn*pos,Vector3(1.1+0.29*sin(j),0.32,0.96),"aa5131",Vector3(0,yaw+0.19,0),0,3)
+		if i!=0 and i!=8:
+			continue
+		var face := 0.56 if i==0 else -0.56
+		for side in [-1,1]:
+			for course in 6:
+				part(origin+turn*Vector3(side*1.54,0.155+course*0.31,face),Vector3(0.52,0.303,0.36),"986d4e",Vector3(0,yaw,0),0,3)
+		for j in 19:
+			var phi := (j+0.5)*PI/19
+			var pos := Vector3(1.55*cos(phi),1.84+1.55*sin(phi),face)
+			var rotation := turn*Basis(Vector3.BACK,phi)
+			part(origin+turn*pos,Vector3(0.59 if j==9 else 0.49,0.25,0.39),["c9946c","b8805a","cf996c"][j%3],rotation.get_euler(),0,3)
+	finish()

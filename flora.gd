@@ -35,7 +35,7 @@ func build(terrain):
 		if terrain.rail(x,z)<0.91 or (absf(x)<7.1 and z>-3.7 and z<6.38):
 			continue
 		var y: float = terrain.elevation(x,z)
-		if y < -0.57 or y > 1.1:
+		if y < -0.57 or y > 1.1 or (x>8.8 and z< -0.2 and z> -5.3):
 			continue
 		var wet: bool = terrain.river(x,z)<2.3
 		var tile: int = [1,2,2,2,3,1,2,5,2,4,2,1,2,3,5][i%15]

@@ -32,18 +32,19 @@ void fragment(){
 	NORMAL = normalize(N + TANGENT*slope.x + BINORMAL*slope.y);
 	ALBEDO = paint * (stone ? 0.22+wear*1.05 : 0.18+wear*0.93);
 	ROUGHNESS = 0.84;
-	if (material==1.0) {
+	if (abs(material-1.0)<0.1) {
 		float seam = abs(fract(metres.x*7.0)-0.5);
 		ALBEDO *= (0.65 + 0.35*smoothstep(0.0,0.065,seam));
 	}
 	if (metal) {
 		vec3 r = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
-		float band = pow(max(0.0,1.0-abs(r.y-0.38)),9.0);
+		float band = pow(max(0.0,1.0-abs(r.y-0.46)),6.0);
 		float sheen = 0.10+band*0.41+0.13*max(0.,r.y);
 		float grazing = pow(1.0-max(0.,dot(N,VIEW)),3.0);
 		METALLIC = 0.63;
 		ROUGHNESS = clamp(0.63-0.43*wear,0.2,0.54);
 		// Tint the broad sky reflection with this face's paint and local light.
-		ALBEDO = ALBEDO*1.48 + (0.08+paint)*(sheen+grazing*0.22);
+		ALBEDO = ALBEDO*1.35 + (0.16+paint)*(sheen+grazing*0.22);
+		EMISSION = (vec3(0.047,0.053,0.064)+paint*0.2) * band * wear;
 	}
 }

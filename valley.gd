@@ -42,12 +42,13 @@ func build(texture: Texture2D):
 			var bank := river(v.x,v.z)
 			var trail := minf(absf(v.z-0.7-0.35*sin(v.x*0.71)),absf(v.x+1.0))
 			var tint := Color("eeb273").lerp(Color("b15d36"),smoothstep(0.18,1.6,v.y))
+			var shade := smoothstep(0.22,1.55,Vector2(v.x+6.0,v.z-3.0).length())
 			tint = tint.lerp(Color("ffdaa1"),(1-smoothstep(0.5,1.15,trail))*(1-smoothstep(4,7,v.z)))
 			tint = tint.lerp(Color("685441"),1-smoothstep(0.58,1.05,rail(v.x,v.z)))
 			tint = tint.lerp(Color("796f46"),1-smoothstep(0.8,2.4,bank))
 			if v.y < -1.1:
 				tint = Color("9c4e2e")
-			surface.set_color(tint.srgb_to_linear())
+			surface.set_color(tint.srgb_to_linear() * lerpf(0.52,1.0,shade))
 			surface.add_vertex(v)
 			if row>=0 and col>=0:
 				var d := (row+1)*(WIDTH+3)+col+1

@@ -202,7 +202,7 @@ func open(which: String):
 			button(sheet,"Back",open.bind("menu"))
 		"menu":
 			heading("Station ledger")
-			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. F follows the train, T shows Main Street, L toggles dusk and M toggles sound.")
+			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. F follows the train, T shows Main Street, L toggles dusk, M toggles sound and H hides the controls.")
 			button(sheet,"Resume",close,RED)
 			button(sheet,"How to play",open.bind("welcome"))
 			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))

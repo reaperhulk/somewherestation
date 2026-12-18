@@ -2,6 +2,7 @@ extends Node3D
 
 const Model = preload("res://model.gd")
 var scenery := Model.new()
+var tunnel := Model.new()
 var street: Node3D
 var party := Model.new()
 var cargo := Model.new()
@@ -41,6 +42,8 @@ var peak_faces := 0
 func _ready():
 	add_child(scenery)
 	scenery.landscape(path)
+	add_child(tunnel)
+	tunnel.tunnel()
 	add_child(party)
 	party.travelers()
 	add_child(cargo)
@@ -120,6 +123,7 @@ func _ready():
 	refresh()
 	update_view()
 	if "--portrait" in args:
+		desk.controls.hide()
 		follow = true
 		pitch = 0.28
 		distance = 10
@@ -257,6 +261,12 @@ func lighting():
 
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and event.keycode==KEY_H:
+			desk.controls.visible = not desk.controls.visible
+			return
+		if desk.page=="" and not desk.controls.visible and event.keycode==KEY_ESCAPE:
+			desk.controls.show()
+			return
 		if event.keycode==KEY_ESCAPE:
 			if desk.page=="finale":
 				desk.acknowledge()
@@ -265,7 +275,7 @@ func _unhandled_input(event):
 			else:
 				desk.close()
 			return
-		if desk.page=="" and event.keycode>=KEY_1 and event.keycode<=KEY_5:
+		if desk.page=="" and desk.controls.visible and event.keycode>=KEY_1 and event.keycode<=KEY_5:
 			desk.choose(event.keycode-KEY_1)
 			return
 	if desk.page!="":
@@ -284,13 +294,18 @@ func _unhandled_input(event):
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		sunset = not sunset
+	if event is InputEventMagnifyGesture and event.factor>0:
+		distance = clampf(distance/event.factor,6,65)
+	if event is InputEventPanGesture:
+		follow = false
+		pan(event.delta*7)
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			yaw -= event.relative.x*0.006
 			pitch = clampf(pitch+event.relative.y*0.005,0.16,1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
-			focus -= Basis(Vector3.UP,yaw)*Vector3(event.relative.x,0,event.relative.y)*distance*0.001
+			pan(event.relative)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			distance = maxf(6,distance*0.9)
@@ -298,6 +313,10 @@ func _unhandled_input(event):
 			distance = minf(65,distance*1.1)
 	if event is InputEventKey and event.pressed and event.keycode==KEY_HOME:
 		reset_view()
+
+func pan(amount: Vector2):
+	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
+	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
 
 func street_view():
 	follow = false
@@ -326,13 +345,15 @@ func update_view():
 		var offset := fposmod(3.55-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
+	# Lift the mountain away for an unobstructed ride through the cut.
+	tunnel.visible = not follow
 	var heading := yaw
 	if follow:
 		focus = cars[0].position + Vector3.UP*1.25
 		heading += cars[0].rotation.y
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(pitch),cos(pitch))*distance
 	camera.look_at(focus)
-	camera.v_offset = -distance*0.054
+	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
 	camera.attributes.dof_blur_far_distance = distance*1.15
 	camera.attributes.dof_blur_near_distance = distance*0.74
 

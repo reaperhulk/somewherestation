@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v6.1.0
         id: cache
         with:
           path: |
@@ -45,7 +45,7 @@ jobs:
           mkdir -p "$target"
           unzip -jo templates.zip templates/linux_release.x86_64 templates/macos.zip -d "$target"
       - run: PATH="$HOME/.local/bin:$PATH" bash tests/build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: Somewhere-Station
           path: build/Station.*
@@ -61,7 +61,7 @@ jobs:
         run: |
           sudo apt-get install -y ffmpeg
           PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/film.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: Linux-views
           path: |
@@ -74,7 +74,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 12
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: Somewhere-Station
       - name: Compare presets on the same virtual GPU
