@@ -11,6 +11,7 @@ var page := ""
 var letter_route := 0
 var edition := 0
 var guest_page := 0
+var photo_page := 0
 var cover := preload("res://title.gd").new()
 var shade := ColorRect.new()
 var sheet := VBoxContainer.new()
@@ -212,6 +213,15 @@ func update():
 					jobs.append(inn.task(room))
 			if not jobs.is_empty():
 				hint = "Hotel    •    "+"    /    ".join(jobs)
+	if s.hotel.signatures()==3:
+		if s.album.selected>=0:
+			left.text = "Camera    •    "+s.album.SCENE[s.album.selected]
+			if game.moving:
+				hint = "The train will pause for your photograph."
+		elif not game.moving and not (s.done&3):
+			left.text = "Hotel album    •    %d / 3 prints"%s.album.count()
+			if s.album.count()==0:
+				hint = "Rosa left a camera for you. Look in Town at the Copper Hotel."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -267,7 +277,7 @@ func close():
 func open(which: String):
 	set_desk_focus(false)
 	page = which
-	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette","fair"] else 11)
+	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette","fair","hotel"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -283,6 +293,10 @@ func open(which: String):
 				fair_board()
 			else:
 				town()
+		"album":
+			album()
+		"print":
+			show_print()
 		"hotel":
 			hotel()
 		"guestbook":
@@ -629,6 +643,8 @@ func hotel():
 			copy("%s    •    %s to %s"%[inn.task(i),"Freight" if freight else "Passengers",target])
 	if s.district.pledge>=0:
 		copy("Hotel stays pause during donated trips.")
+	if inn.signatures()==3:
+		button(sheet,"Rosa’s camera    /    %d of 3 prints"%s.album.count(),open.bind("album"),RED)
 	button(sheet,"Read the guestbook    /    %d of 3"%inn.signatures(),open.bind("guestbook"))
 	button(sheet,"Visit the balcony",view.bind(game.hotel_view))
 	button(sheet,"Back to North Row",open.bind("town"),INK)
@@ -740,3 +756,70 @@ func view(change: Callable):
 	close()
 	change.call()
 	game.update_view()
+
+func album():
+	var book = s.album
+	heading("The Copper Hotel album")
+	if book.count()==3:
+		copy("Nell binds your prints in a piece of her quilt. As the girl plays Julián’s tune, Rosa passes the album down the table. For once, the night crew gets to watch the train go by.")
+		var binding := Control.new()
+		binding.custom_minimum_size = Vector2(512,22)
+		binding.draw.connect(quilt.bind(binding))
+		sheet.add_child(binding)
+		var strip := HBoxContainer.new()
+		sheet.add_child(strip)
+		for i in 3:
+			mount(strip,i,Vector2(166,94))
+		button(sheet,"Play the valley waltz" if not game.muted else "Waltz    /    Sound is off",game.start_waltz,RED).disabled = game.muted
+	else:
+		copy("Rosa leaves you her camera. Choose a scene, then dispatch any train. It will pause for you to frame the picture. Each trip carries one glass plate.")
+	for i in 3:
+		var taken: bool = book.plates[i]!=""
+		var title: String = book.SCENE[i]+("    /    See print" if taken else "    /    Plan photograph")
+		button(sheet,title,select_plate.bind(i))
+	if book.selected>=0:
+		button(sheet,"Cancel next shot    /    "+book.SCENE[book.selected],plan.bind(-1),RED)
+	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
+
+func select_plate(i: int):
+	if s.album.plates[i]=="":
+		plan(i)
+	else:
+		photo_page = i
+		open("print")
+
+func plan(i: int):
+	if s.plan_photo(i):
+		close()
+		game.store_progress()
+
+func mount(parent, i: int, size: Vector2):
+	var picture := TextureRect.new()
+	picture.texture = ImageTexture.create_from_image(s.album.photo(i))
+	picture.custom_minimum_size = size
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var tone := ShaderMaterial.new()
+	tone.shader = preload("res://print.gdshader")
+	picture.material = tone
+	parent.add_child(picture)
+
+func show_print():
+	heading(s.album.SCENE[photo_page])
+	mount(sheet,photo_page,Vector2(512,288))
+	copy(s.album.NOTES[photo_page])
+	button(sheet,"Back to the album",open.bind("album"))
+	button(sheet,"Retake next trip    /    Keep this print until then",plan.bind(photo_page),INK)
+
+func quilt(binding: Control):
+	# Flying geese pieced from the guests’ three coat colors.
+	var step := binding.size.x/24.0
+	var cloth := [Color("763548"),Color("33576a"),Color("497953")]
+	binding.draw_rect(Rect2(Vector2.ZERO,binding.size),Color("cb964f"))
+	for j in 24:
+		var x := step*j
+		var point := 18.0 if j%2 else 4.0
+		var base := 22.0-point
+		binding.draw_colored_polygon(PackedVector2Array([Vector2(x,base),Vector2(x+step*0.5,point),Vector2(x+step,base)]),cloth[j%3])
+	for y in [2,20]:
+		binding.draw_dashed_line(Vector2(0,y),Vector2(binding.size.x,y),Color(CREAM),1,4)

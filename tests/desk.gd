@@ -497,6 +497,7 @@ func run():
 	ui.controls.show()
 	game.update_view()
 	await check_hotel()
+	await check_album()
 	ui.views.pressed.emit()
 	await capture("views")
 	press("Back")
@@ -513,7 +514,7 @@ func run():
 	assert(ui.page=="")
 	ui.cover.show_cover()
 	assert(ui.cover.start_button.text=="Continue railway")
-	assert("3 of 3 signatures" in ui.cover.message.text)
+	assert("3 of 3 prints" in ui.cover.message.text)
 	await capture("resume")
 	print("Desk tests passed")
 	quit()
@@ -584,3 +585,77 @@ func check_hotel():
 	ui.controls.show()
 	game.reset_view()
 	game.update_view()
+
+func check_album():
+	var book = game.service.album
+	var key := InputEventKey.new()
+	key.pressed = true
+	for i in 4:
+		var slot := i%3
+		ui.choose(4)
+		press("Copper Hotel")
+		if i==0:
+			await capture("hotel-camera")
+		press("Rosa’s camera")
+		if i==0:
+			await capture("camera")
+			press(book.SCENE[2])
+			ui.choose(4)
+			press("Copper Hotel")
+			press("Rosa’s camera")
+			press("Cancel next shot")
+			assert(book.selected==-1)
+			ui.open("album")
+		if i==3:
+			press("Play the valley waltz")
+			await capture("album")
+		press(book.SCENE[slot])
+		if i==3:
+			await capture("print")
+			press("Retake next trip")
+		assert(ui.page=="" and book.selected==slot)
+		ui.reserve(0,slot)
+		ui.reserve(1,slot)
+		ui.choose(3)
+		game._process(15.0)
+		assert(game.moving and game.darkroom.visible and game.darkroom.mask.visible and not ui.controls.visible)
+		var frozen: float = game.journey
+		game._process(0.2)
+		assert(game.journey==frozen and is_equal_approx(frozen*14,book.SECONDS[slot]))
+		var previous: String = book.plates[slot]
+		if i==3:
+			key.keycode = KEY_ESCAPE
+			game._unhandled_input(key)
+			assert(book.plates[slot]==previous and book.count()==3)
+		else:
+			key.keycode = KEY_R
+			game._unhandled_input(key)
+			if i==2:
+				key.keycode = KEY_L
+				game._unhandled_input(key)
+				assert(game.evening==1)
+			if render:
+				await capture(["shutter","framing","evening-plate"][slot])
+				assert(root.get_visible_rect().encloses(game.darkroom.get_global_rect()))
+				key.keycode = KEY_ENTER
+				game._unhandled_input(key)
+				assert(game.darkroom.exposing and not game.darkroom.mask.visible)
+				await RenderingServer.frame_post_draw
+				await process_frame
+			else:
+				game.darkroom.develop(Image.create(1152,720,false,Image.FORMAT_RGB8))
+			assert(book.count()==i+1 and book.photo(slot).get_size()==Vector2i(960,540))
+		assert(ui.controls.visible and not game.darkroom.visible and book.selected==-1)
+		game._process(14.1)
+		assert(not game.moving)
+	# Round-trip all three prints together, using the rendered photographs in CI.
+	var restored = preload("res://service.gd").new()
+	var path := "user://album-test.cfg"
+	assert(game.service.save_game(path,1)==OK)
+	assert(restored.restore(path)==1 and restored.album.plates==book.plates)
+	assert(restored.plan_photo(1))
+	var retake := Image.create(320,180,false,Image.FORMAT_RGB8)
+	retake.fill(Color("bb6536"))
+	assert(restored.album.develop(retake))
+	for i in 3:
+		assert((restored.album.plates[i]==book.plates[i])==(i!=1))

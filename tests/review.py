@@ -20,6 +20,7 @@ sections = {
     "North Row and the Gazette": "commission north-row outings gazette shipment edition first-issue newsstand",
     "Railway mail": "mail-town postage mail mail-desk",
     "The Copper Hotel": "hotel-town rooms glass-plates stays guests-balcony guestbook photograph hotel",
+    "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
     "Controls and settings": "views menu resume",
 }
 gallery = []

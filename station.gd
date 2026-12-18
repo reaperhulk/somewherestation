@@ -47,6 +47,7 @@ var evening := 0.0
 var sunset := false
 var lamps := []
 var buttons := []
+var darkroom := preload("res://darkroom.gd").new()
 var desk := preload("res://desk.gd").new()
 var quality := 1
 var args := OS.get_cmdline_user_args()
@@ -125,6 +126,8 @@ func _ready():
 			build_shop(service.level)
 	add_child(desk)
 	desk.build(self)
+	desk.add_child(darkroom)
+	darkroom.build(self)
 	buttons = desk.actions
 	if persist:
 		var prefs := ConfigFile.new()
@@ -324,6 +327,16 @@ func lighting():
 		lamp.light_energy = 1.62*evening
 
 func _unhandled_input(event):
+	if darkroom.exposing:
+		return
+	if darkroom.visible and event is InputEventKey:
+		if event.pressed and not event.echo:
+			match event.keycode:
+				KEY_ENTER,KEY_KP_ENTER: darkroom.expose()
+				KEY_ESCAPE: darkroom.skip()
+				KEY_R: darkroom.frame()
+				KEY_L: darkroom.light()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if desk.page in ["passengers","freight"] and event.keycode==KEY_P:
 			desk.toggle_loading()
@@ -598,6 +611,9 @@ func update_view():
 			plume.emitting = near_stall
 
 func _process(delta):
+	if darkroom.visible or darkroom.exposing:
+		update_view()
+		return
 	sync_concert()
 	if desk.page=="cover":
 		desk.cover.animate(delta)
@@ -613,6 +629,11 @@ func _process(delta):
 		lighting()
 	if moving and not "--bench" in args:
 		journey += delta/14.0
+		var slot: int = service.album.selected
+		if slot>=0 and journey>=service.album.SECONDS[slot]/14.0:
+			journey = service.album.SECONDS[slot]/14.0
+			darkroom.begin()
+			return
 		if journey >= 1:
 			journey = 0
 			moving = false

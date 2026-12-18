@@ -37,7 +37,14 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var album := preload("res://album.gd").new()
 var hotel := preload("res://hotel.gd").new()
+
+func plan_photo(slot: int) -> bool:
+	if hotel.signatures()!=3 or slot not in range(-1,3):
+		return false
+	album.selected = slot
+	return true
 
 func furnish(room: int) -> bool:
 	if replies!=7 or room not in range(3) or hotel.rooms[room]!=hotel.CLOSED or funds<hotel.COST[room]:
@@ -214,6 +221,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","mail",[mail_town,replies])
 	if replies==7:
 		data.set_value("station","hotel",[hotel.rooms,hotel.stays])
+	if hotel.signatures()==3:
+		data.set_value("station","album",[album.selected,album.plates])
 	var result := data.save(path+".tmp")
 	if result != OK:
 		return result
@@ -258,6 +267,7 @@ func restore(path: String) -> int:
 		if fair.built[2]:
 			done |= 4
 	district = preload("res://district.gd").new()
+	album = preload("res://album.gd").new()
 	hotel = preload("res://hotel.gd").new()
 	mail_open = false
 	mail_town = -1
@@ -274,4 +284,6 @@ func restore(path: String) -> int:
 			replies = mail[1]
 			if replies==7:
 				hotel.restore(data.get_value("station","hotel",[]))
+	if hotel.signatures()==3:
+		album.restore(data.get_value("station","album",[]))
 	return state[4]

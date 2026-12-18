@@ -65,6 +65,19 @@ Book the guest’s passenger route, send the freight on a later train and book t
 
 One train can advance two stays. After Rosa arrives, take passengers and freight to Cottonwood to welcome Julián and deliver Rosa’s plates together. Check the balcony for guests and packed luggage. Each first checkout brings flowers to a window box and a signature to the guestbook. Open the guestbook and select a name to reread the whole story.
 
+### Rosa’s camera
+
+After the three guests sign out, open **Town → Copper Hotel → Rosa’s camera**. Pick a scene and dispatch any train. The trip pauses beside the depot, on the creek trestle or at the east tunnel. There’s no time limit. Drag to orbit, pinch or scroll to zoom, and use two fingers to pan. Shaded edges show which parts of the window will be cropped from the print.
+
+- **L** switches between daylight and dusk. **R** restores the original framing.
+- **Return** takes the photograph and resumes the journey. **Esc** skips it.
+- Open a print to read the guest’s note or plan a retake. The previous photo stays in the album until you press the shutter. Cancel a planned shot from the album before departure.
+- Fill all three spaces for Nell’s quilt binding and a chance to hear the valley waltz while looking through the prints.
+
+The shutter records only the game view. Each print is a 16∶9 JPEG up to 960 × 540, stored inside the station save and toned in sepia when displayed. Closing during a trip before the shutter leaves the camera ready for the next train. No image capture runs during ordinary play.
+
+### Controls
+
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town |

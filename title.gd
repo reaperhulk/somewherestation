@@ -55,7 +55,9 @@ func show_cover():
 	var detail := "Take charge of a desert depot. Bring three towns together, one train at a time."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
-		if s.hotel.rooms!=[0,0,0]:
+		if s.album.count()>0 or s.album.selected>=0:
+			chapter = "Hotel album    •    %d of 3 prints"%s.album.count()
+		elif s.hotel.rooms!=[0,0,0]:
 			chapter = "Copper Hotel    •    %d of 3 signatures"%s.hotel.signatures()
 		elif s.mail_open:
 			chapter = "Railway mail    •    %d of 3 replies"%s.replies_count()
