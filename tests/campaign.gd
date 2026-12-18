@@ -44,6 +44,7 @@ func _init():
 	assert(fair_routes())
 	assert(north_row())
 	assert(gazette())
+	assert(cider())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SLOT))
 	print("Campaign tests passed")
 	quit()
@@ -175,4 +176,42 @@ func gazette() -> bool:
 		data.set_value("station","editions",bad)
 		assert(data.save(SLOT)==OK)
 		assert(s.restore(SLOT)==1 and s.district.stories()==0 and s.district.publishing())
+	return true
+
+func cider() -> bool:
+	var legacy := ConfigFile.new()
+	assert(legacy.load(SLOT)==OK)
+	legacy.erase_section_key("station","recipes")
+	assert(legacy.save(SLOT)==OK)
+	var s = Service.new()
+	assert(s.restore(SLOT)==1 and s.fair.recipes==0)
+	assert(not s.fair.wants_recipe(-1))
+	# A free outing with freight to the same town may print a story but
+	# cannot double as a pair of paying bookings.
+	assert(s.donate(0,2) and s.select(1,2))
+	assert(s.dispatch()>0 and s.fair.recipes==0)
+	assert(s.select(0,0) and s.select(1,0) and s.select(0,1))
+	assert(s.dispatch()>0 and s.fair.recipes==0)
+	for town in [1,2,0]:
+		assert(s.fair.wants_recipe(town))
+		assert(s.request(0,town)==s.fair.CIDER[town][1])
+		assert(s.request(1,town)==s.fair.CIDER[town][2])
+		assert(s.select(0,town) and s.save_game(SLOT,2)==OK)
+		s = Service.new()
+		assert(s.restore(SLOT)==2 and s.select(1,town))
+		var price: int = s.quote()
+		var before: int = s.funds
+		assert(s.dispatch()==price and s.funds==before+price)
+		assert(not s.fair.wants_recipe(town))
+		var mask: int = s.fair.recipes
+		assert(s.select(0,town) and s.select(1,town))
+		assert(s.dispatch()>0 and s.fair.recipes==mask)
+	assert(s.save_game(SLOT,0)==OK)
+	s = Service.new()
+	assert(s.restore(SLOT)==0 and s.fair.recipes==7)
+	assert(legacy.load(SLOT)==OK)
+	for bad in [-1,8,"7",true]:
+		legacy.set_value("station","recipes",bad)
+		assert(legacy.save(SLOT)==OK)
+		assert(s.restore(SLOT)==0 and s.fair.recipes==0 and s.fair.opened)
 	return true

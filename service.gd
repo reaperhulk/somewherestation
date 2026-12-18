@@ -72,6 +72,8 @@ func request(kind: int, town: int) -> String:
 		return district.job(district.pledge)[2]
 	if kind==1 and town>=0 and district.assignment()==town:
 		return district.LOADS[district.pledge][manifest[0]]
+	if district.pledge<0 and fair.wants_recipe(town):
+		return fair.CIDER[town][kind+1]
 	if celebrated and fair.booking(kind,town)!="":
 		return fair.booking(kind,town)
 	var index: int = stamps[town] % 3
@@ -149,6 +151,7 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","letter",last_report)
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
+	data.set_value("station","recipes",fair.recipes)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
 	data.set_value("station","editions",district.printed)
 	var result := data.save(path+".tmp")
@@ -196,5 +199,8 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	if fair.opened:
+		var recipes = data.get_value("station","recipes",0)
+		if recipes is int and recipes in range(8):
+			fair.recipes = recipes
 		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
 	return state[4]

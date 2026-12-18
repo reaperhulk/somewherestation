@@ -25,6 +25,12 @@ After the dedication, open Town to plan the fair. Existing completed saves can s
 
 Bring all six groups and choose Open the fair in Town. Choose **Watch the band** to replay the waltz from the front of the stage. The two cornets and bass horn follow the music. Press Home to return to the layout. You can revisit the celebration or keep running trains indefinitely.
 
+### Inés’s cider stall
+
+Once the fair opens, match two paid bookings to a town to bring Inés a new recipe. Red Bluff sends dried chiles, Cottonwood supplies wildflower honey and Silver Bend sends winter pears. Each recipe adds a painted mug to the stall when the train returns. Finish the set for a copper urn. Both fares still pay in full. You can mix destinations or make donations without losing any mugs.
+
+Choose **Town → Valley fair and letters → Inés’s cider recipes** to see the missing ingredients, read the stories and visit the counter.
+
 ### North Row
 
 After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.
@@ -61,7 +67,7 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 Install matching release templates via Godot. Run these from the checkout with godot on PATH.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
-- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and thirty gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- `bash tests/render.sh` renders nine benchmark PNGs plus a locomotive close-up and thirty-three gameplay views and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - `godot -- --portrait` writes a locomotive close-up to build/engine.png after the build.
 - `bash tests/film.sh` records the Balanced pass and the bandstand at dusk. FFmpeg encodes the tour and concert as separate MP4s. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
@@ -78,7 +84,7 @@ The wheels and sound share one distance counter. Four exhaust pulses per drive w
 
 ### Measured scene cost
 
-Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (63 calls, 112,794 primitives) and completed town at dusk (73 calls, 124,980 primitives). The finished fair has its own street camera check (30 calls, 120,372 primitives). The platform close-up during simultaneous boarding and loading draws 65 calls and 110,644 primitives. The completed North Row view draws 56 calls and 155,966 primitives. The creek trestle with the train crossing draws 34 calls and 122,502 primitives. The completed newsstand close-up draws 25 calls and 122,956 primitives. The bandstand close-up during the waltz draws 28 calls and 134,648 primitives. Compare matching presets and camera paths.
+Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site. Separate 1280 × 720 Balanced captures track the occupied platform (63 calls, 112,794 primitives) and completed town at dusk (73 calls, 124,980 primitives). The finished fair has its own street camera check (30 calls, 121,980 primitives). The platform close-up during simultaneous boarding and loading draws 65 calls and 110,644 primitives. The completed North Row view draws 56 calls and 157,574 primitives. The creek trestle with the train crossing draws 34 calls and 122,502 primitives. The completed newsstand close-up draws 25 calls and 125,368 primitives. The bandstand close-up during the waltz draws 28 calls and 137,060 primitives. The finished cider stall draws 31 calls and 148,094 primitives up close. The steam only runs on close street views. Compare matching presets and camera paths.
 
 | Scene | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |

@@ -218,6 +218,7 @@ func play_effect(sample: AudioStream):
 
 func act(i):
 	var pledge: int = service.district.pledge
+	var previous_recipes: int = service.fair.recipes
 	var building: bool = pledge>=0 and service.district.stage[pledge]<3
 	if i < 3 and not moving:
 		if service.serve(i):
@@ -225,7 +226,7 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		if street_mode or platform_mode:
 			reset_view()
-		construction = building
+		construction = building or service.fair.recipes!=previous_recipes
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -256,7 +257,7 @@ func build_shop(level: int):
 			if service.district.stage[i]>0:
 				shop.north_lot(i,service.district.stage[i])
 			if service.fair.built[i]:
-				shop.venue(i,service.district.printed)
+				shop.venue(i,service.district.printed,service.fair.recipes)
 		shop.street_lamps()
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
 			var lamp := OmniLight3D.new()
@@ -267,6 +268,8 @@ func build_shop(level: int):
 			add_child(lamp)
 		lighting()
 	shop.finish()
+	# A rebuilt stall needs its camera-dependent effects refreshed even when stationary.
+	last_distance = -1.0
 	if shop.glass:
 		shop.glass.set_shader_parameter("dusk",evening)
 
@@ -439,6 +442,14 @@ func end_platform_view():
 		platform_mode = false
 		scenery.cutaway(false)
 
+func cider_view():
+	street_view()
+	focus = Vector3(-1.07,0.955,1.61)
+	yaw = -0.16
+	pitch = 0.135
+	distance = 4.35
+	update_view()
+
 func concert():
 	street_view()
 	focus = Vector3(3.01,0.91,1.61)
@@ -536,6 +547,12 @@ func update_view():
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
 	camera.attributes.dof_blur_far_distance = distance*1.15
 	camera.attributes.dof_blur_near_distance = distance*0.74
+	if street and street.cider_steam:
+		var plume := street.cider_steam
+		var near_stall := street_mode and camera.position.distance_squared_to(plume.global_position)<81
+		if near_stall!=plume.visible:
+			plume.visible = near_stall
+			plume.emitting = near_stall
 
 func _process(delta):
 	sync_concert()

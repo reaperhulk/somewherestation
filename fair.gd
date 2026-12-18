@@ -22,6 +22,15 @@ var loads := [0,0,0]
 var built := [false,false,false]
 var guests := [0,0,0]
 var opened := false
+var recipes := 0
+const CIDER = [
+	["Chile cider","The Ortega family","Dried red chiles","The Ortegas toast one chile over the stove. Inés fishes it out just as the cider starts to sing."],
+	["Honey cider","Orchard keepers","Wildflower honey","The last spoonful of honey goes to the youngest picker. He stirs it in with a cinnamon stick."],
+	["Pear cider","The Diaz brothers","Winter pears","The brothers bring pears wrapped in the Gazette. Inés saves the page with their names on it."]
+]
+
+func wants_recipe(town: int) -> bool:
+	return opened and town in range(3) and not (recipes & (1<<town))
 
 func ready() -> bool:
 	return guests.min()==2
@@ -37,6 +46,9 @@ func booking(kind: int, i: int) -> String:
 	return ""
 
 func deliver(people: int, freight: int) -> String:
+	if people==freight and wants_recipe(people):
+		recipes |= 1<<people
+		return "The copper urn is ready at the cider stall!" if recipes==7 else CIDER[people][0]+"    •    A new mug at the cider stall."
 	var report := []
 	if booking(1,freight)!="":
 		loads[freight] += 1

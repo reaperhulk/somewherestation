@@ -23,6 +23,7 @@ var landscape_boxes: MultiMesh
 var ride_boxes: MultiMesh
 var depot_offsets := []
 var depot_batches := {}
+var cider_steam: CPUParticles3D
 var musicians: MeshInstance3D
 var press: MeshInstance3D
 var signboard_depot: Label3D
@@ -687,7 +688,7 @@ func tunnel():
 			clearance_samples.append(item[0])
 	finish()
 
-func venue(i: int, editions: Array):
+func venue(i: int, editions: Array, recipes: int):
 	# Fit within the lane between the storefronts and the depot.
 	var x := -5.15+4.08*i
 	var tint := ["345e73","538145","a23e30"][i] as String
@@ -716,7 +717,16 @@ func venue(i: int, editions: Array):
 			part(Vector3(x+side*0.044,1.239,1.431),Vector3.ONE*0.022,"34261e",Vector3.ZERO,2)
 			part(Vector3(x+side*0.093,1.258,1.363),Vector3(0.054,0.128,0.083),"41271c",Vector3.ZERO,2)
 	else:
-		figure(Vector3(x,0.18,1.32),tint,"e1a767","b87243",1.04,true)
+		# Inés stands on a riser behind the counter.
+		part(Vector3(x,0.265,1.32),Vector3(0.82,0.17,0.57),WOOD)
+		figure(Vector3(x,0.35,1.32),"97512f","daa153","bf8056",1.13,true)
+		part(Vector3(x,1.374,1.32),Vector3(0.261,0.042,0.261),GREEN,Vector3.ZERO,1)
+		part(Vector3(x,1.22,1.25),Vector3(0.248,0.24,0.245),"381f1b",Vector3.ZERO,2)
+		part(Vector3(x,0.928,1.455),Vector3(0.225,0.271,0.022),"ffe8bd")
+		for side in [-1,1]:
+			part(Vector3(x+side*0.045,1.245,1.432),Vector3.ONE*0.022,"34261e",Vector3.ZERO,2)
+			part(Vector3(x+side*0.11,1.17,1.36),Vector3(0.071,0.32,0.113),"381f1b",Vector3.ZERO,2)
+			part(Vector3(x+side*0.11,1.11,1.41),Vector3.ONE*0.039,BRASS,Vector3.ZERO,2)
 	part(Vector3(x,0.42,1.89),Vector3(1.99,0.51,0.38),tint)
 	part(Vector3(x,0.69,1.89),Vector3(2.12,0.062,0.48),"b97b4a")
 	if i==0:
@@ -734,11 +744,78 @@ func venue(i: int, editions: Array):
 			part(Vector3(at,0.885,1.9),Vector3(0.318,0.425,0.052),"dec294",Vector3(-0.67,0,0))
 			part(Vector3(at,0.752,2.061),Vector3(0.35,0.063,0.039),"874422")
 		return
-	for j in 4:
-		var at := x-0.72+j*0.48
-		part(Vector3(at,0.84,1.89),Vector3(0.35,0.25,0.35),"b0703c",Vector3.ZERO,1)
-		for k in 5:
-			part(Vector3(at+cos(k*2.4)*0.1,0.99,1.89+sin(k*2.4)*0.1),Vector3.ONE*0.13,"b73520",Vector3.ZERO,3,0)
+	cider_counter(x,recipes)
+
+func cider_counter(x: float, recipes: int):
+	# Varnished rails, a painted apple and a leaf on the stall front.
+	for y in [0.21,0.62]:
+		part(Vector3(x,y,2.09),Vector3(1.97,0.04,0.038),"e2b471")
+	for side in [-1,1]:
+		part(Vector3(x+side*0.937,0.416,2.09),Vector3(0.036,0.4,0.038),"e2b471")
+		part(Vector3(x+side*0.547,0.416,2.09),Vector3(0.60,0.018,0.02),"f4ca87")
+		part(Vector3(x+side*0.055,0.379,2.098),Vector3(0.196,0.231,0.034),"bc3622",Vector3(0,0,-side*0.25),2)
+	part(Vector3(x+0.047,0.53,2.098),Vector3(0.13,0.048,0.028),"f6c66c",Vector3(0,0,0.47),2)
+	for side in [-1,1]:
+		var at: float = x+side*0.745
+		if side==1 and recipes==7:
+			# Copper hot cider urn, domed lid and a brass tap.
+			part(Vector3(at,0.98,1.88),Vector3(0.32,0.44,0.32),"ca663a",Vector3.ZERO,1,2)
+			part(Vector3(at,1.195,1.88),Vector3(0.341,0.154,0.341),"ba6034",Vector3.ZERO,2)
+			part(Vector3(at,1.278,1.88),Vector3.ONE*0.073,BRASS,Vector3.ZERO,2)
+			for y in [0.757,1.195]:
+				part(Vector3(at,y,1.88),Vector3(0.36,0.061,0.36),BRASS,Vector3.ZERO,1)
+			part(Vector3(at,0.912,2.063),Vector3(0.046,0.16,0.046),BRASS,Vector3(PI/2,0,0),1)
+			part(Vector3(at,0.902,2.139),Vector3(0.047,0.115,0.047),BRASS,Vector3.ZERO,1)
+			part(Vector3(at,0.97,2.139),Vector3(0.093,0.031,0.034),IRON)
+			continue
+		part(Vector3(at,0.838,1.89),Vector3(0.39,0.24,0.39),"b0703c",Vector3.ZERO,1)
+		for y in [0.75,0.924]:
+			part(Vector3(at,y,1.89),Vector3(0.398,0.023,0.398),"4c3e31",Vector3.ZERO,1)
+		for k in 10:
+			var radius := 0.12 if k<7 else 0.054
+			var fruit := Vector3(at+radius*cos(k*TAU/7),0.978 if k<7 else 1.055,1.89+radius*sin(k*TAU/7))
+			part(fruit,Vector3(0.114,0.117,0.114),["b32f16","e3a334","bc4720","902113"][k%4],Vector3(0,k,0.19),3,0)
+	if recipes==7:
+		hot_cider(x)
+	for town in 3:
+		var at := x+(town-1)*0.296
+		part(Vector3(at,0.732,1.94),Vector3(0.239,0.019,0.239),"7c4429",Vector3.ZERO,1)
+		if recipes & (1<<town):
+			var glaze: String = ["b53521","197a70","32558d"][town]
+			part(Vector3(at,0.819,1.94),Vector3(0.158,0.154,0.158),glaze,Vector3.ZERO,1)
+			part(Vector3(at,0.893,1.94),Vector3(0.165,0.017,0.165),"ffe5b5",Vector3.ZERO,1)
+			part(Vector3(at,0.902,1.94),Vector3(0.135,0.006,0.135),"983914",Vector3.ZERO,1)
+			for y in [0.786,0.859]:
+				part(Vector3(at+0.101,y,1.94),Vector3(0.066,0.02,0.02),glaze)
+			part(Vector3(at+0.13,0.822,1.94),Vector3(0.019,0.086,0.02),glaze)
+
+func hot_cider(x: float):
+	var steam := CPUParticles3D.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://steam.gdshader")
+	mat.set_shader_parameter("turbulence",preload("res://art/grit.png"))
+	var sprite := QuadMesh.new()
+	sprite.material = mat
+	steam.mesh = sprite
+	steam.position = Vector3(x,0.925,1.94)
+	steam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	steam.amount = 21
+	steam.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+	steam.emission_points = PackedVector3Array([Vector3.LEFT*0.296,Vector3.ZERO,Vector3.RIGHT*0.296])
+	steam.direction = Vector3.UP
+	steam.gravity = Vector3(0.044,0.06,0)
+	steam.spread = 8
+	steam.lifetime = 1.4
+	steam.initial_velocity_min = 0.18
+	steam.initial_velocity_max = 0.27
+	steam.scale_amount_min = 0.18
+	steam.scale_amount_max = 0.29
+	steam.color_ramp = Gradient.new()
+	steam.color_ramp.colors = PackedColorArray([Color(1,0.93,0.8,0.19),Color(1,1,1,0)])
+	steam.emitting = false
+	steam.visible = false
+	cider_steam = steam
+	add_child(steam)
 
 # The three north-facing lots sit between the hotel and the back curve.
 func north_lot(site: int, stage: int):

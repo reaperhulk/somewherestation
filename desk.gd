@@ -174,10 +174,13 @@ func update():
 						hint = "Ready for the Gazette    •    "+job[2]+"    /    "+s.request(1,target)
 					else:
 						hint = "Gazette    •    Book %s to %s in Freight."%[s.request(1,target),s.TOWNS[target]]
-			elif (s.done&3)==0 and s.district.stage==[0,0,0]:
+			elif s.done==7 and s.manifest[0]==s.manifest[1] and fair_recipe(s.manifest[0]):
+				hint = "Ready    •    "+s.fair.CIDER[s.manifest[0]][0]+" for Inés    •    Both fares paid"
+			elif (s.done&3)==0 and s.district.stage==[0,0,0] and s.fair.recipes==0:
 				hint = "Open Town to fund North Row with your earnings."
 			elif (s.done&3) in [1,2]:
-				hint = "Book a regular fare or open Town to donate space."
+				var booked: int = s.manifest[0] if s.done&1 else s.manifest[1]
+				hint = "Match %s for %s or mix fares."%[s.TOWNS[booked],s.fair.CIDER[booked][0]] if fair_recipe(booked) else "Book a regular fare or open Town to donate space."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -233,7 +236,7 @@ func close():
 func open(which: String):
 	set_desk_focus(false)
 	page = which
-	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette"] else 11)
+	sheet.add_theme_constant_override("separation",8 if page in ["town","views","gazette","fair"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
@@ -253,11 +256,14 @@ func open(which: String):
 			gazette()
 		"fair":
 			fair_board()
+		"cider":
+			cider_book()
 		"festival":
 			heading("The valley fair")
 			copy("The choir starts up just as the evening train pulls in. Mr. Bell misses his cue. He’s reading the Gazette’s account of his own concert.")
 			copy("Inés hands you a mug of cider. Around the square, the people whose names filled your ledger are finally here together.")
 			copy("Day %d    •    Three towns    •    Six visiting groups"%s.day)
+			button(sheet,"Inés’s cider recipes",open.bind("cider"))
 			button(sheet,"Watch the band",view.bind(game.concert))
 			button(sheet,"Back to the railway",close,RED)
 		"letters":
@@ -333,6 +339,9 @@ func copy(value: String):
 	body.custom_minimum_size.x = 515
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
+func fair_recipe(town: int) -> bool:
+	return s.district.pledge<0 and s.fair.wants_recipe(town)
+
 func booking(kind: int):
 	heading("Ticket office" if kind==0 else "Freight manifest")
 	var other: int = s.manifest[1-kind]
@@ -353,13 +362,17 @@ func booking(kind: int):
 			continue
 		if s.celebrated:
 			var story: bool = kind==1 and s.district.assignment()==i
-			var special: bool = story or s.fair.booking(kind,i)!=""
+			var special: bool = story or s.fair.booking(kind,i)!="" or (other==i and fair_recipe(i))
 			button(sheet,line,reserve.bind(kind,i),RED if special else GREEN)
 			var note := "Regular fare"
 			if s.district.pledge>=0 and s.district.job(s.district.pledge)[0]==kind:
 				note = "Replaces the donated booking"
 			elif story:
 				note = "Gazette story    /    "+s.TOWNS[s.manifest[0]]+" edition"
+			elif fair_recipe(i):
+				note = ("Makes " if i==other else "Match both fares for ")+s.fair.CIDER[i][0]
+				if kind==1 and s.district.printed[i]==7:
+					note += "    •    $4 Gazette bonus"
 			elif kind==1 and s.district.printed[i]==7:
 				note = "Includes the $4 Gazette bonus"
 			elif special:
@@ -457,6 +470,8 @@ func fair_board():
 				copy("Building now switches this ticket to "+fair.GUESTS[i][0]+".")
 			else:
 				copy(fair.PERKS[i])
+	if fair.opened:
+		button(sheet,"Inés’s cider recipes",open.bind("cider"))
 	if fair.ready():
 		button(sheet,"Revisit the fair" if fair.opened else "Open the fair",festival,RED)
 	button(sheet,"Letters from the valley",open.bind("letters"))
@@ -468,6 +483,22 @@ func build_venue(i: int):
 		game.play_effect(preload("res://audio/bell.wav"))
 		close()
 		game.store_progress()
+
+func cider_book():
+	heading("Inés’s cider recipes")
+	if s.fair.recipes==7:
+		copy("The coppersmith has fitted a tap to the new urn. Inés keeps the cider warm for the last train home.")
+	else:
+		copy("Send both paid bookings to the same town to earn its mug. Collect all three for a copper urn. Donations do not earn mugs.")
+	for town in 3:
+		var recipe: Array = s.fair.CIDER[town]
+		label(sheet,s.TOWNS[town]+"    /    "+recipe[0],18,GREEN,true)
+		if s.fair.wants_recipe(town):
+			copy(recipe[1]+"    •    "+recipe[2])
+		else:
+			copy(recipe[3])
+	button(sheet,"Visit the cider stall",view.bind(game.cider_view),RED)
+	button(sheet,"Back to the fair",open.bind("fair"),INK)
 
 func festival():
 	s.fair.opened = true
