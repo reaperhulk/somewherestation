@@ -2,6 +2,8 @@ extends Node3D
 
 const Model = preload("res://model.gd")
 var scenery := Model.new()
+const SAVE := "user://station.cfg"
+var persist := true
 var service = preload("res://service.gd").new()
 var path := Curve3D.new()
 var cars := []
@@ -48,6 +50,11 @@ func _ready():
 	sun.light_energy = 1.35
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 75
+	persist = not ("--bench" in args or "--smoke" in args)
+	if persist:
+		quality = service.restore(SAVE)
+		for level in range(1,service.level+1):
+			build_shop(level)
 	hud()
 	if "--eco" in args:
 		quality = 0
@@ -57,6 +64,16 @@ func _ready():
 	refresh()
 	update_view()
 	if "--smoke" in args:
+		for i in 4:
+			act(i)
+		if not moving or service.day!=2 or service.funds!=16:
+			get_tree().quit(1)
+			return
+		act(4)
+		_process(14.1)
+		if moving or service.level!=1 or service.funds!=0 or buttons[0].disabled:
+			get_tree().quit(1)
+			return
 		print("Station ready")
 		get_tree().quit()
 
@@ -107,14 +124,19 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch():
 		moving = true
 	elif i == 4 and service.improve():
-		var shop := Model.new()
-		add_child(shop)
-		shop.house(-9+service.level*3.6,-1.8,3,1.8+service.level*0.25,["87442c","81917a","b85834","d4b36f"][service.level-1])
-		shop.finish()
+		build_shop(service.level)
 	elif i == 5:
 		quality = (quality+1)%3
 		configure()
 	refresh()
+	if persist and service.save_game(SAVE,quality)!=OK:
+		status.text += "   •   Could not save"
+
+func build_shop(level: int):
+	var shop := Model.new()
+	add_child(shop)
+	shop.house(-9+level*3.6,-1.8,3,1.8+level*0.25,["87442c","81917a","b85834","d4b36f"][level-1])
+	shop.finish()
 
 func configure():
 	var shrubs := scenery.scatter.multimesh

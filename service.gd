@@ -29,3 +29,29 @@ func improve() -> bool:
 	funds -= COSTS[level]
 	level += 1
 	return true
+
+func save_game(path: String, quality: int) -> Error:
+	var data := ConfigFile.new()
+	data.set_value("station","service",[day,funds,level,done,quality])
+	var result := data.save(path+".tmp")
+	if result != OK:
+		return result
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))
+
+func restore(path: String) -> int:
+	var data := ConfigFile.new()
+	if data.load(path) != OK:
+		return 1
+	var state = data.get_value("station","service",[])
+	if not state is Array or state.size()!=5:
+		return 1
+	for value in state:
+		if not value is int:
+			return 1
+	if state[0]<1 or state[1]<0 or state[2] not in range(5) or state[3] not in range(8) or state[4] not in range(3):
+		return 1
+	day = state[0]
+	funds = state[1]
+	level = state[2]
+	done = state[3]
+	return state[4]
