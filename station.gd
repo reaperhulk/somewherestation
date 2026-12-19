@@ -369,7 +369,15 @@ func sync_platform():
 				parcel = service.library.packed
 			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1)
 
+const PinCase = preload("res://pin_case.gd")
+
 func refresh():
+	if service.letters.count() and (not scenery.pins or scenery.pins.count!=service.letters.count()):
+		if not scenery.pins:
+			scenery.pins = PinCase.new()
+			scenery.add_child(scenery.pins)
+		scenery.pins.mount(service.letters)
+		scenery.pins.visible = not scenery.cut_open
 	sync_platform()
 	desk.update()
 
@@ -510,7 +518,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if focus==LANTERN_FOCUS:
+	if focus in [LANTERN_FOCUS,PinCase.FOCUS]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
@@ -523,7 +531,7 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus==LANTERN_FOCUS else (0.07 if street_mode else 0.16),1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus in [LANTERN_FOCUS,PinCase.FOCUS] else (0.07 if street_mode else 0.16),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
@@ -595,7 +603,18 @@ func postcard_view():
 	distance = 16.3
 	update_view()
 
+func pin_view():
+	reset_view()
+	focus = PinCase.FOCUS
+	distance = 1.29
+	pitch = 0.075
+	yaw = -PI/2
+	update_view()
+
 func depot_view():
+	if scenery.pins and not follow and focus==OFFICE_FOCUS:
+		pin_view()
+		return
 	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
 	var office := not follow and focus==CLOCK_FOCUS and distance==5.9
 	reset_view()

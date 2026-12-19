@@ -29,6 +29,7 @@ var depot_offsets := []
 var before_boardwalk := 0
 var platform
 var crane
+var pins: MeshInstance3D
 var pots: MeshInstance3D
 var cut_open := false
 var depot_batches := {}
@@ -353,6 +354,8 @@ func show_lamps(count: int):
 
 func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
+	if pins:
+		pins.visible = not enabled
 	if pots:
 		pots.visible = not enabled
 	for batch in depot_batches:

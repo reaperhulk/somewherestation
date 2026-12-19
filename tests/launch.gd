@@ -398,5 +398,6 @@ func check():
 	root.add_child(g)
 	assert(g.service.letters.draft==-1 and g.service.letters.dates[3]==sent)
 	assert(g.service.letters.ANSWERS[3][0] in g.service.register.entries[0].notes)
+	assert(g.scenery.pins and g.scenery.pins.count==g.service.letters.count())
 	print("Launch tests passed")
 	quit()

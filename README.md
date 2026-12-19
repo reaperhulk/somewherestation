@@ -29,6 +29,8 @@ Tomás has a calf that can lift the latch. Take Ben to Cottonwood to teach her a
 
 One reply can wait at the station. Choose **Take back the reply** to change your mind before dispatch. The next regular train with the matching booking takes it for free. Unrelated trips and donations leave it at the depot. Read the outcome in **Log** or reopen the letter any time. All nine replies are optional and leave fares and construction requirements unchanged.
 
+Each reply adds an enamel pin beneath the ticket window. Open an answered letter and choose **Visit the pin case**, or press **D** once more from the ticket office. Red ribbons belong to Red Bluff, green to Cottonwood and blue to Silver Bend. Read each group from left to right in request order. The design records the choice you made. Tomás sends a pair of musical notes for Ben’s whistle or a brass latch for the freight delivery.
+
 ### The first night train
 
 Once you light Main Street, your dedication ticket shows the dates of all nine stamps. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
@@ -223,7 +225,7 @@ With all three signals working, a daily inspection pays $32 extra. The six possi
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
-| D | Cycle between the depot, stationmaster and ticket office. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
+| D | Cycle through the depot, stationmaster, ticket office and pin case once you have a pin. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
@@ -400,6 +402,8 @@ The three star club lanterns add 30 boxes to the depot’s existing glass and tr
 The three pots and fifteen flower stems share a single indexed mesh of 2,102 triangles in full bloom. It appears only after funding the garden, drops out beyond 26 units and hides with the rest of the depot during loading close-ups. Planting updates the mesh on arrival without rebuilding the town. The campaign run visits both displays and the launch test checks a restart during tending and again on the watering trip.
 
 The almanac stores its nine pairings in dispatch order. The campaign test walks all 2,592 valid page orders and checks that every printable choice leads to a complete set. The launch test closes the game at the first binding and checks the book after restart. The illustrated pages use two ink colors and draw only while open. Bound volumes share the town’s existing batches.
+
+The pin case uses one unshadowed mesh within nine world units of the camera. It is built when the first reply goes out and updated only as the collection grows or a save loads.
 
 The travelers and freight reuse box, cylinder and sphere batches. The face, hat and hair turn together. Each moving joint is calculated once per pose, so all the parts of a cornet follow one wrist transform. The railway test samples 84 frames of the wave to check that the head and elbow stay attached and the hand clears the hat brim.
 

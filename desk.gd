@@ -509,7 +509,7 @@ func open(which: String):
 			copy("Drag to orbit, right-drag to pan, scroll or pinch to zoom.")
 			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
 			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
-			button(sheet,"Depot    /    D    •    Cycle through clock and ticket office",view.bind(game.depot_view))
+			button(sheet,"Depot    /    D    •    Clock, ticket office"+(" and pin case" if s.letters.count() else ""),view.bind(game.depot_view))
 			button(sheet,"Water crane    /    W    •    Tower and wind pump",view.bind(game.water_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			if game.follow:
@@ -813,6 +813,7 @@ func answer():
 		var day: int = mail.dates[i]
 		label(sheet,"Day %d    /    "%absi(day)+mail.CHOICES[i][int(day<0)],17,GREEN,true)
 		copy(mail.outcome(i))
+		button(sheet,"Visit the pin case    /    %d of 9 at the ticket window"%mail.count(),view.bind(game.pin_view),RED)
 	elif mail.draft<0:
 		copy("Choose a reply. It travels free with the next matching booking to "+town+". You can change it before departure.")
 		for kind in 2:

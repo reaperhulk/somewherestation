@@ -1689,7 +1689,20 @@ func check_connections():
 	press("Letters from the valley")
 	press("No. 1")
 	await capture("calf-home")
-	press("Back to letters")
+	press("Visit the pin case")
+	var display = game.scenery.pins
+	assert(display.count==1 and game.focus==display.FOCUS and display.visible)
+	await capture("first-pin")
+	game.platform_view()
+	assert(not display.visible)
+	game.reset_view()
+	assert(display.visible)
+	for step in 4:
+		game.depot_view()
+	assert(game.focus==display.FOCUS)
+	game.reset_view()
+	ui.choose(4)
+	press("Letters from the valley")
 	press("Dedication ticket")
 	press("Ride the night train")
 	assert(game.special.lines[1][1]==s.letters.outcome(3))
@@ -1705,3 +1718,14 @@ func check_connections():
 	press("Back")
 	ui.choose(3)
 	assert(game.moving and s.day==receipt[0]+1 and s.funds==receipt[1]+receipt[2])
+	# Compare both sets of enamel work on the same ticket window.
+	game._process(16.)
+	for kind in [1,-1]:
+		for slot in 9:
+			if slot!=3:
+				s.letters.dates[slot] = kind*(slot+2)
+		s.letters.dates[3] = kind*5
+		display.mount(s.letters)
+		game.pin_view()
+		assert(display.mesh.get_surface_count()==1 and display.count==9)
+		await capture("coach-pins" if kind==1 else "freight-pins")
