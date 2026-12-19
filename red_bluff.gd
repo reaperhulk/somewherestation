@@ -171,6 +171,21 @@ func depot(m):
 	porch_light.hide()
 	add_child(porch_light)
 	m.part(base+Vector3.UP*.17,Vector3(7.6,.34,3.21),"a56438",Vector3.ZERO,0,m.DECKING,62)
+	# Leave the nosing, iron straps and left luggage on the dock when
+	# lifting the shed. Keep all three cart bays and the stairs clear.
+	m.part(base+Vector3(0,.266,1.595),Vector3(7.62,.142,.056),"774326")
+	m.part(base+Vector3(0,.342,1.553),Vector3(7.62,.009,.098),"f0c08a",Vector3.ZERO,5)
+	for i in 7:
+		m.part(base+Vector3((i-3)*1.19,.345,1.53),Vector3(.072,.013,.172),"604938",Vector3.ZERO,5)
+	for i in 2:
+		var p := base+Vector3(-3.04,.34+.176+i*.36,.81)
+		var width := .83-.17*i
+		m.part(p,Vector3(width,.35,.5),"2a5049" if not i else "924530")
+		m.part(p+Vector3.UP*.057,Vector3(width+.016,.034,.515),"bd874c",Vector3.ZERO,5)
+		for side in [-1,1]:
+			m.part(p+Vector3.RIGHT*(width*.34*side),Vector3(.064,.366,.524),"533328")
+			m.part(p+Vector3(width*.34*side,.045,-.271),Vector3(.082,.086,.024),m.BRASS,Vector3.ZERO,5)
+		m.part(p+Vector3(0,-.022,-.263),Vector3(.152,.052,.04),m.IRON)
 	for shape in [0,5]: deck_end[shape] = m.groups[shape].size()
 	for i in 33:
 		m.part(base+Vector3((i-16)*.14,1.53,-.45),Vector3(.139,2.35,1.93),"b95331" if i%3 else "ab492d")

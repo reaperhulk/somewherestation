@@ -1410,6 +1410,8 @@ func zoom_by(scale_factor: float):
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.
+	if not follow and (desk.ride_map.near_dock(focus,desk.ride_map.WEST) or desk.ride_map.near_dock(focus,desk.ride_map.EAST)):
+		nearest = 2.1
 	if distance<3.5:
 		nearest = 0.95
 	elif distance<nearest:
@@ -2247,7 +2249,8 @@ func update_view():
 				heading = yaw+.615
 				elevation = maxf(.23,pitch)
 				view_distance = maxf(2.1,distance*.61)
-		bluff.cutaway(dock)
+		var dock_view := not follow and desk.ride_map.near_dock(focus,desk.ride_map.WEST) and distance<12. and cos(yaw)<-.1
+		bluff.cutaway(dock or dock_view)
 		if dock:
 			focus = Vector3(-24.8,.79,4.46) if bluff.car==2 else Vector3(-24.62,.81,4.26)
 			heading = PI+yaw+.21
@@ -2263,7 +2266,9 @@ func update_view():
 		elevation = lerpf(elevation,.94-.45*rise if at<3.65 else .84,weight)
 		view_distance = lerpf(distance,5.26 if at<3.65 else 6.05,weight)
 	var riding_east := east!=null and east.active and follow and not (pilot_mode or cab_view or running_gear)
-	if east: east.landing_light.visible = riding_east and east.unloading(east_t)
+	if east:
+		var landing := not follow and desk.ride_map.near_dock(focus,desk.ride_map.EAST) and distance<12.
+		east.landing_light.visible = (riding_east or landing) and east.unloading(east_t)
 	if riding_east:
 		# Clear the high bank over the creek, then ease down to the platform.
 		var rim := smoothstep(26.,31.,focus.x)

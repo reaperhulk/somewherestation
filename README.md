@@ -59,6 +59,8 @@ On the Red Bluff, Juniper Halt, Silver Bend, Cottonwood or Valley Limited train,
 
 Choose **Watch** to see the train from the next stop or **Ride engine** to climb back aboard. On the Valley Limited you can watch both deliveries in one trip. The map advances to Cottonwood when the train leaves Red Bluff, then to Somewhere for the ride home. **A** hides the map without changing the camera. It closes automatically on arrival.
 
+**Watch Red Bluff** lifts the roof of the freight shed so you can see the cart roll down the ramp. Pan along the platform or pinch to look closer. Zoom out to see the whole shed again. **Watch Cottonwood** faces the coach steps and the lit landing. **Watch Silver Bend** looks down on the cable lift. On the way home, **Watch Somewhere** puts you beside the tracks as No. 7 draws up at the water tank.
+
 ### Stop at Silver Bend
 
 Send Mr. Bell’s band or the sheet music to Silver Bend. A new section of the model appears beyond the north ridge. Press **Shift B** or choose **V → Silver Bend → Visit the square** to look around. **Home** includes the new section in the overview.

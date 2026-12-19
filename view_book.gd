@@ -42,6 +42,7 @@ func caption(row: Array) -> String:
 	if row[0]==0:
 		var at: Vector3 = row[1]
 		if row[4]>=30: name_text = "Whole railway"
+		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
 		elif at.x>16: name_text = "Cottonwood"

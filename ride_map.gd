@@ -38,6 +38,23 @@ func build(ui, gap):
 	engine.size = Vector2(120,44)
 	hide()
 
+# Fixed trackside views look back at the doors from the unloading side.
+# The map occupies the upper left, so keep the activity near the center.
+const WEST := Vector3(-24.75,.96,4.43)
+const EAST := Vector3(22.68,.99,4.29)
+const LIFT := Vector3(1.55,1.84,-8.89)
+const HOME := Vector3(.65,1.4,6.96)
+
+static func near_dock(at: Vector3, target: Vector3) -> bool:
+	return absf(at.x-target.x)<2.9 and absf(at.z-target.z)<1.35 and at.y<2.5
+
+func watch(target: Vector3, bearing: float, elevation: float, distance: float):
+	game.reset_view()
+	game.focus = target
+	game.yaw = bearing
+	game.pitch = elevation
+	game.distance = distance
+
 func visit():
 	if visible and next>=0:
 		views[next].call()
@@ -72,15 +89,15 @@ func open():
 	for p in road: bounds = bounds.expand(Vector2(p.x,p.z))
 	for p in road: points.append(project(p))
 	if line==game.through:
-		add_stop(game.bluff,"Red Bluff",game.west_view,line.arrival,line.stop)
-		add_stop(game.east,"Cottonwood",game.cottonwood_view,line.second,line.second_stop)
-	elif line==game.bend_stop: add_stop(line,"Silver Bend",game.bend_view,line.arrival,line.stop)
-	elif line==game.east: add_stop(line,"Cottonwood",game.cottonwood_view,line.arrival,line.stop)
+		add_stop(game.bluff,"Red Bluff",watch.bind(WEST,PI-.39,.43,7.3),line.arrival,line.stop)
+		add_stop(game.east,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.second,line.second_stop)
+	elif line==game.bend_stop: add_stop(line,"Silver Bend",watch.bind(LIFT,PI-.32,.9,6.8),line.arrival,line.stop)
+	elif line==game.east: add_stop(line,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.arrival,line.stop)
 	elif line.juniper: add_stop(line,"Juniper Halt",game.halt_view,line.arrival,line.stop)
-	else: add_stop(line,"Red Bluff",game.west_view,line.arrival,line.stop)
+	else: add_stop(line,"Red Bluff",watch.bind(WEST,PI-.39,.43,7.3),line.arrival,line.stop)
 	stops.append(project(line.route.sample_baked(game.PARKED,true)))
 	names.append("Somewhere")
-	views.append(game.reset_view)
+	views.append(watch.bind(HOME,-.39,.31,13.))
 	times.append(line.duration)
 	loads.append("Homeward")
 	tick = -1
