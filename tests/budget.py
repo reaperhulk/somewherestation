@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-# Godot 4.7.2, Mesa software Vulkan, 960 x 540, with the continuous platform and ticket signs.
-BASELINES = {"eco": (60, 80262), "balanced": (60, 84130), "ultra": (74, 113460)}
+# Godot 4.7.2, Mesa software Vulkan, 960 x 540, with the animated engine crew.
+BASELINES = {"eco": (61, 82506), "balanced": (61, 86374), "ultra": (75, 116088)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)
@@ -27,10 +27,13 @@ if __name__ == "__main__":
     # Check stationary views separately at the campaign capture resolution.
     town = Path("build/town.log").read_text()
     views = {
-        "station": (66, 91814),
-        "pilot": (50, 86688),
-        "driving-wheels": (48, 88048),
-        "rods-moving": (36, 78652),
+        "station": (67, 91308),
+        "pilot": (51, 88716),
+        "driving-wheels": (49, 90076),
+        "engineer": (46, 77024),
+        "rods-moving": (37, 80680),
+        "crew-wave": (37, 70648),
+        "fireman": (33, 73156),
         "trackside": (38, 97530),
         "signal-creek": (37, 145122),
         "signal-north": (32, 138854),

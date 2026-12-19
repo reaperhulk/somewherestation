@@ -612,7 +612,8 @@ func open(which: String):
 			button(sheet,"Water crane    /    W    •    Tower and wind pump",view.bind(game.water_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			if game.follow:
-				button(sheet,"Driving wheels    /    N" if game.pilot_mode else "No. 7 close-up    /    N",view.bind(game.cycle_engine))
+				var closeup := "Driving wheels" if game.pilot_mode else "No. 7 close-up"
+				button(sheet,("Engine crew" if game.running_gear else closeup)+"    /    N",view.bind(game.cycle_engine))
 			else:
 				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge))

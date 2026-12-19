@@ -1,0 +1,78 @@
+extends RefCounted
+
+# Rig two seated figures in the locomotive's existing box and drum batches.
+# Only the enamel faces have their own close-range draw.
+const HEAD := 6
+const CENTER := Vector3(0.881,1.536,0.565)
+const ELBOW := Vector3(1.068,1.297,0.623)
+const HAND := 2
+var parts := {}
+var heads := []
+var arms := []
+var last := -1.0
+
+func build(model, side: int):
+	var coat := "41617e" if side>0 else "86533c"
+	var skin := "e3a56b" if side>0 else "bb7645"
+	var hat := "203950" if side>0 else "4b3026"
+	var hair := "52362b" if side>0 else "302120"
+	var center := CENTER*Vector3(1,1,side)
+	var elbow := ELBOW*Vector3(1,1,side)
+	model.part(Vector3(0.932,1.32,side*0.469),Vector3(0.26,0.29,0.24),coat,Vector3(side*0.43,0,0.18),1,29)
+	model.part(center-Vector3.UP*0.121,Vector3(0.207,0.057,0.197),"b4321d",Vector3.ZERO,1,29)
+	model.part(center+Vector3(-0.078,-0.163,side*0.038),Vector3(0.049,0.093,0.045),"992414",Vector3(0,0,-0.34),0,29)
+	var shoulder := Vector3(1.001,1.399,side*0.501)
+	var span := shoulder-elbow
+	model.part(elbow+span/2,Vector3(0.113,span.length()+0.041,0.112),coat,Basis(Quaternion(Vector3.UP,span.normalized())).get_euler(),1,29)
+
+	var head := []
+	# A shadow core stands in for the enamel beyond the visibility cutoff.
+	model.part(center,Vector3(0.119,0.14,0.136),skin,Vector3.ZERO,0,29)
+	attach(model,head,0,center)
+	model.groups[HEAD].append([Transform3D(Basis.IDENTITY,center-Vector3.UP*0.779),Color(skin),Color(hair)])
+	attach(model,head,HEAD,center)
+	model.part(center+Vector3.UP*0.128,Vector3(0.236,0.103,0.242),hat,Vector3.ZERO,1,30)
+	attach(model,head,1,center)
+	model.part(center+Vector3(0,0.08,0.107),Vector3(0.193,0.019,0.159),hat,Vector3(0.12,0,0),1,29)
+	attach(model,head,1,center)
+	model.part(center+Vector3(0,0.116,0.122),Vector3(0.041,0.044,0.009),model.BRASS)
+	attach(model,head,0,center)
+	heads.append(head)
+
+	var arm := []
+	for link in [[0.056,0.15,0.098,coat],[0.144,0.068,0.103,"e7cca3"],[0.203,0.08,0.072,skin]]:
+		model.part(elbow+Vector3.UP*link[0],Vector3(link[2],link[1],link[2]),link[3],Vector3.ZERO,1,31 if link[3]==skin else 29)
+		attach(model,arm,1,elbow)
+	model.part(elbow+Vector3(-0.039,0.198,0),Vector3(0.03,0.046,0.044),skin,Vector3(0,0,0.37),0,29)
+	attach(model,arm,0,elbow)
+	arms.append(arm)
+
+func attach(model, links: Array, shape: int, pivot: Vector3):
+	var group: Array = model.groups[shape]
+	var pose: Transform3D = group.back()[0]
+	pose.origin -= pivot
+	links.append([shape,group.size()-1,pose])
+
+func place(links: Array, frame: Transform3D):
+	for link in links:
+		parts[link[0]].set_instance_transform(link[1],frame*link[2])
+
+func salute(journey: float):
+	# The fireman answers the platform first. Both watch the line on the
+	# open track. Hold that pose without uploads until the return approach.
+	var t := journey if journey>0.85 else minf(journey,0.16)
+	if t==last:
+		return
+	last = t
+	for i in 2:
+		var side := 2*i-1
+		var mirror := Vector3(1,1,side)
+		var beat := journey*14.0-i*0.31
+		var lift := smoothstep(0.04,0.52,beat)*(1.-smoothstep(1.21,1.85,beat))
+		var look := 1.-smoothstep(1.18,2.07,beat)+smoothstep(0.85,1.,journey)
+		var yaw := -PI/2+side*(0.21+0.74*look)
+		var nod := 0.12*look+0.16*lift*sin(beat*5.2)
+		place(heads[i],Transform3D(Basis.from_euler(Vector3(nod,yaw,0)),CENTER*mirror))
+		var swing := lerpf(1.59,-0.11+0.32*sin(beat*10.),lift)
+		var wave := Basis(Vector3.RIGHT,side*lift*0.33)*Basis(Vector3.BACK,swing)
+		place(arms[i],Transform3D(wave,ELBOW*mirror))

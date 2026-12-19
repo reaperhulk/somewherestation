@@ -35,6 +35,7 @@ var street_mode := false:
 			for car in cars:
 				car.visible = not value
 			sync_platform()
+var cab_view := false
 var running_gear := false
 var pilot_mode := false
 var follow := false:
@@ -42,6 +43,7 @@ var follow := false:
 		if follow!=value:
 			pilot_mode = false
 			running_gear = false
+			cab_view = false
 			follow = value
 			scenery.ride(value)
 const PARKED := 3.55
@@ -575,7 +577,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
+	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
@@ -588,7 +590,7 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.02 if running_gear or porch>=0 or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.02 if cab_view or running_gear or porch>=0 or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
@@ -609,6 +611,14 @@ func toggle_dusk():
 	sunset = not sunset
 
 func cycle_engine():
+	if running_gear:
+		engine_view()
+		cab_view = true
+		distance = 1.86
+		yaw = -0.58
+		pitch = 0.105
+		update_view()
+		return
 	if not pilot_mode:
 		number_seven()
 		return
@@ -620,6 +630,7 @@ func cycle_engine():
 	update_view()
 
 func engine_view():
+	cab_view = false
 	pilot_mode = false
 	running_gear = false
 	end_platform_view()
@@ -1026,6 +1037,7 @@ func position_train():
 	# Skip jumps from cinematic cuts and large simulation steps.
 	var audible := (persist or record_train) and not muted and metres<=1.0
 	mechanism.advance(metres,audible)
+	cars[0].crew.salute(journey)
 	if audible and metres>0:
 		rail_sound.advance(travelled,progress)
 	travelled = progress
@@ -1057,6 +1069,8 @@ func update_view():
 	var heading := yaw
 	if follow:
 		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
+		if cab_view:
+			focus = cars[0].transform*Vector3(0.935,1.431,0.551)
 		heading += cars[0].rotation.y
 	# Rise gently over the high bank along the back curve without altering
 	# the player's chosen orbit for the rest of the circuit.

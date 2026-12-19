@@ -18,7 +18,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["driving-wheels","rods-moving","stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -99,6 +99,33 @@ func check_signs(model, rows: Array, boards: Array):
 	assert(fronts==(3 if model==game.street else 0))
 	assert(found==rows and decks==boards)
 
+func check_crew():
+	var crew = game.cars[0].crew
+	var faces: MultiMesh = crew.parts[crew.HEAD]
+	assert(faces.instance_count==2 and crew.parts.size()==3)
+	var raised := [false,false]
+	for step in 121:
+		var t := step/60.
+		crew.salute(t/14.)
+		for i in 2:
+			var face := faces.get_instance_transform(i)
+			var mirror := Vector3(1,1,i*2-1)
+			assert((face*(Vector3.UP*0.779)).is_equal_approx(crew.CENTER*mirror))
+			assert(face.basis.z.x<0 and face.basis.z.z*mirror.z>0)
+			var link: Array = crew.arms[i][crew.HAND]
+			var hand: Transform3D = crew.parts[link[0]].get_instance_transform(link[1])
+			assert(absf(hand.origin.distance_to(crew.ELBOW*mirror)-0.203)<0.0001)
+			if hand.origin.y>1.47:
+				raised[i] = true
+			if step==24:
+				assert(raised[0] and not raised[1])
+	assert(raised==[true,true])
+	crew.salute(0.3)
+	var parked: float = crew.last
+	crew.salute(0.83)
+	assert(crew.last==parked)
+	crew.salute(0.)
+
 func check_rods():
 	# Read the actual instance transforms. Headless has no instance buffers.
 	var drive = game.mechanism
@@ -166,6 +193,7 @@ func run():
 	await capture("station")
 	if render:
 		check_rods()
+		check_crew()
 	ui.views.pressed.emit()
 	press("Ride with")
 	assert(game.follow)
@@ -183,7 +211,13 @@ func run():
 	game._unhandled_input(zoom)
 	assert(game.distance==3.5)
 	case_key(KEY_N)
-	assert(game.pilot_mode and not game.running_gear)
+	assert(game.cab_view and game.follow and not game.running_gear)
+	await capture("engineer")
+	zoom.factor = 3
+	game._unhandled_input(zoom)
+	assert(game.distance==0.95)
+	case_key(KEY_N)
+	assert(game.pilot_mode and not game.running_gear and not game.cab_view)
 	ui.views.pressed.emit()
 	press("Driving wheels")
 	assert(game.running_gear)
@@ -444,6 +478,8 @@ func run():
 			game.number_seven()
 			game.cycle_engine()
 			await capture("rods-moving")
+			game.cycle_engine()
+			await capture("crew-wave")
 			game.bridge_view()
 			for step in 71:
 				game._process(1.0/30)

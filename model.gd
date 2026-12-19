@@ -7,6 +7,7 @@ var groups := [[], [], [], [], [], [], []]
 var pump: MeshInstance3D
 var large_wheels := false
 var metalwork: MeshInstance3D
+var crew
 # The small fruit and figure details under the awnings only receive shadows.
 var street_details := false
 var fair_offsets := []
@@ -202,6 +203,8 @@ func finish():
 		node.multimesh = batch
 		if not fair_offsets.is_empty() and fair_offsets[shape]<items.size():
 			fair_batches[batch] = fair_offsets[shape]
+		if crew:
+			crew.parts[shape] = batch
 		if not actors.is_empty():
 			batches[shape] = batch
 		if shape==0 and slide_start>=0:
@@ -222,7 +225,7 @@ func finish():
 				mail_batch = batch
 				batch.visible_instance_count = mail_sizes[0]
 		if shape==HEAD:
-			node.visibility_range_end = 14
+			node.visibility_range_end = 8 if crew else 14
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if shape in [3,4,5] or (shape==2 and street_details):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -574,6 +577,7 @@ func rolling_stock(engine: bool, freight := false):
 			part(Vector3(x,1.786,0),Vector3(0.213,0.418,0.213),IRON)
 		fittings()
 		pilot()
+		crew = preload("res://crew.gd").new()
 		cab()
 		part(Vector3(1,1.93,0),Vector3(1.33,0.15,1.25),IRON)
 	else:
@@ -701,22 +705,7 @@ func cab():
 	for x in [0.566,1.434]:
 		part(Vector3(x,1.5,0),Vector3(0.132,0.56,1.05),red)
 	for side in [-1,1]:
-		# The engineer and fireman lean out in different coats.
-		var coat := "47718a" if side>0 else "86533c"
-		var skin := "e3a56b" if side>0 else "bb7645"
-		var hat := "284358" if side>0 else "4b3026"
-		var center := Vector3(0.882,1.542,side*0.539)
-		part(Vector3(0.91,1.313,side*0.443),Vector3(0.224,0.263,0.23),coat,Vector3(side*0.35,0,0))
-		part(center+Vector3(0,-0.121,0),Vector3(0.193,0.049,0.166),"bb3922")
-		part(center,Vector3(0.191,0.18,0.191),skin,Vector3.ZERO,1)
-		part(center+Vector3(0.07,0.02,0),Vector3(0.063,0.14,0.15),"48332b")
-		part(center+Vector3(-0.088,0,side*0.05),Vector3(0.041,0.041,0.043),skin)
-		part(center+Vector3(-0.05,0.028,side*0.081),Vector3(0.022,0.03,0.018),IRON)
-		part(center+Vector3(0,0.116,0),Vector3(0.227,0.086,0.227),hat,Vector3.ZERO,1)
-		part(center+Vector3(-0.091,0.076,0),Vector3(0.141,0.02,0.174),hat)
-		part(Vector3(0.991,1.351,side*0.56),Vector3(0.093,0.196,0.102),coat,Vector3(-side*0.59,0,0.15))
-		part(Vector3(0.93,1.293,side*0.618),Vector3(0.174,0.086,0.092),"d8c5a6")
-		part(Vector3(0.807,1.287,side*0.619),Vector3(0.079,0.07,0.078),skin)
+		crew.build(self,side)
 		# Gilt seven on the enamel plate, mirrored about the track.
 		part(Vector3(1.03,1.161,side*0.592),Vector3(0.106,0.021,0.014),"ffe198")
 		part(Vector3(1.03,1.112,side*0.592),Vector3(0.024,0.118,0.014),"ffe198",Vector3(0,0,-side*0.55))

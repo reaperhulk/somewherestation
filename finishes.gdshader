@@ -27,7 +27,13 @@ void vertex(){
 		material = 0.0;
 	}
 	// Only the front face carries lettering. The frame and back stay wood.
-	if (material>26.5) {
+	if (material>28.5) {
+		// Flatten the palm along the wrist and round the fingertips.
+		if (material==31.0) {
+			VERTEX.z *= 0.72;
+			VERTEX.y += 0.16*(0.5-abs(VERTEX.x));
+		}
+	} else if (material>26.5) {
 		// Only the outer cap of each freight drum carries the optical face.
 		if (NORMAL.y<0.9) { material = 2.0; }
 	} else if (material>9.5 && (material>13.5 && material<19.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
@@ -98,6 +104,13 @@ void fragment(){
 		ALBEDO = mix(paint,vec3(0.081,0.073,0.076)+max(0.,reflection)*vec3(0.16,0.22,0.27),glass);
 		ROUGHNESS = 0.34;
 		EMISSION = vec3(1.,0.396,0.074)*glass*fill*(material<14.5 ? 0.35 : 1.67)*dusk;
+	} else if (material>28.5) {
+		NORMAL = N;
+		ALBEDO = paint*(0.86+0.12*wear);
+		if (material==30.0) {
+			float band = 1.-smoothstep(-0.33,-0.24,object_p.y);
+			ALBEDO = mix(ALBEDO,vec3(0.043,0.022,0.017),band);
+		}
 	} else if (material>27.5) {
 		// One continuous steel mainspring around the square arbor.
 		vec2 p = object_p.xz;
