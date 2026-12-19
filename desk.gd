@@ -46,6 +46,8 @@ var favorite_slot := -1
 var first_ride := false
 var letter_route := 0
 var letter_index := 0
+const HomeNote = preload("res://home_note.gd")
+var note_return := ""
 var tag_index := 0
 var tag_return := ""
 var waybill_town := 0
@@ -551,7 +553,7 @@ func open(which: String):
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers"]:
 		register_tab = 0
 	dedication_ticket = null
-	if which not in ["finale","first_lamp","tales","tale_index","postscripts"] and not (which=="seat" and seat_return=="tales"):
+	if which not in ["finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
 		before_fill.clear()
 		night_picks.fill(-1)
 	clear_fiddle()
@@ -778,6 +780,9 @@ func open(which: String):
 			copy(s.charter.needs(s,town))
 			button(sheet,"Preview stamp %d    /    "%(next+1)+s.TOWNS[town],preview_route.bind(s.charter.route(s,town)),RED)
 			button(sheet,"Back to freight tags    /    Esc",open.bind("tag_album"),INK)
+		"home_note":
+			note_return = previous
+			HomeNote.show_note(self,seat_index if previous=="seat" else tag_index,previous)
 		"freight_tag":
 			s.tags.page(self,tag_index)
 		"waybill":
@@ -1007,6 +1012,10 @@ func open(which: String):
 		focus_grid(sewing.cells,choices)
 	elif glazier and not glazier.cells.is_empty():
 		focus_grid(glazier.cells,choices)
+	elif previous=="home_note" and page in ["seat","freight_tag"]:
+		choices[-2].grab_focus()
+	elif page=="seat" and game.moving and s.seats.choices[seat_index]>=0:
+		choices[-1].grab_focus()
 	elif page in ["answer","waybill"] and previous=="freight_tag":
 		for choice in choices:
 			if choice.text.begins_with("Freight tag"): choice.grab_focus()
@@ -1686,6 +1695,10 @@ func read_tag(i: int):
 	if page=="" and not game.moving and guide.at_copy(): tag_return = "depot_copy"
 	open("freight_tag")
 
+func home_note_button(i: int):
+	if HomeNote.ready(s,i):
+		button(sheet,"A note from "+s.letters.WRITERS[i],open.bind("home_note"),RED)
+
 func mark_tag(pick: int):
 	if page!="freight_tag" or not s.tags.choose(s,tag_index,pick): return
 	game.desk_sound(game.CHECK_MARK if pick==0 else game.LOOP_MARK)
@@ -1813,6 +1826,7 @@ func window_seat():
 				copy("Finish the donated trip before inviting a passenger back.")
 			else:
 				button(sheet,"Preview reunion    /    "+town+" passengers    •    "+s.TOWNS[i%3]+" freight",preview_route.bind(i),RED)
+	if not ticket: home_note_button(i)
 	var back := "Back to the train"
 	if seat_return=="answer":
 		back = "Back to the letter"

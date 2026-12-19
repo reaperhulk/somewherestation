@@ -864,6 +864,8 @@ func _unhandled_input(event):
 				desk.open("porter_round")
 			elif desk.page in ["tag_due","porter_round"]:
 				desk.open("tag_album")
+			elif desk.page=="home_note":
+				desk.open(desk.note_return)
 			elif desk.page=="freight_tag":
 				desk.leave_tag()
 			elif desk.page=="seat":

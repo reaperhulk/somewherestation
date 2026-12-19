@@ -1093,12 +1093,26 @@ func check_errands():
 	s.district.pledge = 0
 	assert(board.ranked(s).is_empty())
 
+const HomeNote = preload("res://home_note.gd")
+
 func check_tags():
 	check_errands()
 	check_sketchbook()
 	var complete = Service.new()
 	complete.stamps.fill(3)
 	assert(not complete.tags.finished(complete))
+	var notes := {}
+	for i in 9:
+		assert(HomeNote.message(complete,i)=="")
+		assert(HomeNote.journey(complete,i)=="From the archives")
+		for seat in 2:
+			complete.seats.choices[i] = seat
+			for mark in 2:
+				complete.tags.choices[i] = mark
+				var note := HomeNote.message(complete,i)
+				assert(note.length()>60 and not notes.has(note))
+				notes[note] = true
+	assert(notes.size()==36)
 	var stories := {}
 	for mask in 512:
 		for i in 9: complete.tags.choices[i] = (mask>>i)&1
@@ -1118,6 +1132,13 @@ func check_tags():
 	assert(s.tags.aboard==-1 and s.stamps==[0,0,0])
 	assert(s.book_pair(2,1) and s.serve(2) and s.dispatch()>0)
 	assert(s.tags.aboard==3 and s.tags.choices[6]==1 and s.stamps==[0,1,1])
+	assert(not HomeNote.ready(s,6) and s.seats.choose(s,6,0))
+	assert(s.seats.choose(s,3,1) and not HomeNote.ready(s,3) and s.tags.choose(s,3,0))
+	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+	assert(HomeNote.journey(s,6)=="Freight on Day 1    •    Coach on Day 3")
+	assert(HomeNote.journey(s,3)=="Coach on Day 1    •    Freight on Day 3")
+	assert(HomeNote.message(s,6)==HomeNote.NOTES[6][1])
+	assert(HomeNote.message(s,3)==HomeNote.NOTES[3][2])
 
 func check_seats() -> bool:
 	check_tags()
@@ -1147,6 +1168,7 @@ func check_seats() -> bool:
 			assert(s.tags.TAGS[i][3+pick].length()>30)
 			assert(s.seats.choose(s,i,pick) and not s.seats.choose(s,i,1-pick))
 			assert("freight van" in s.seats.baggage(s,i))
+			assert(HomeNote.journey(s,i)=="On the same train    /    Day %d"%(i+1))
 			assert(s.funds==cash+fare and s.seats.days[i]==s.day-1)
 			assert(s.charter.caption(s,town*3+2)[1]==s.seats.STORIES[i][2][pick])
 		assert(s.save_game(SLOT,2)==OK)

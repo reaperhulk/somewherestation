@@ -47,6 +47,8 @@ The fare breakdown lists each charge once, including market day, postage and pro
 
 Press **2** during a charter shipment to help the porter. Tie a bell to a survey stake, choose the ornament for Edith’s press or pack something for the clinic. The train pauses while you read. Either choice is free and stays on the tag. Press **Esc** to leave the choice for later.
 
+Once you’ve earned the stamp and made both the **Window seat** and **Freight tag** choices, look for **A note from** the passenger on either the first ride or the marked tag. Each of the nine writers has four possible notes. Marta might hear her bell in the dip you traced or wrap it in the mountain you folded. The note lists the train dates in arrival order, including split deliveries. You can read it again on an existing save. Undated trips appear as **From the archives**.
+
 If the freight arrives first, find its tag in **Town → Waybills**. Bring the passengers to earn the stamp and read what happened in **Letters from the valley → Freight tag**. All nine tags are available through the letters even on older saves. A repeat shipment of local goods leaves the original tag alone.
 
 At the depot press **Shift + Y** or choose **Freight tags** in Station notes after your first trip. Use the arrow keys and Return to browse the three town columns. Choose a shipment due now to preview a train, or a later shipment to see what needs to arrive first. You can preview a connecting train from a tag still waiting for its passengers. Bookings change only when you confirm them in the planner.
