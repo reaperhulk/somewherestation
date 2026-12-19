@@ -527,6 +527,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
+	if juniper.party(): data.set_value("station","picnic_guests",juniper.guests)
 	if juniper.count(): data.set_value("station","juniper",juniper.dates)
 	if not parcels.ledger.is_empty(): data.set_value("station","bluff_parcels",parcels.ledger)
 	if bluff_street.count(): data.set_value("station","bluff_street",bluff_street.dates)
@@ -696,6 +697,7 @@ func try_restore(path: String) -> int:
 	parcels.restore(self,data.get_value("station","bluff_parcels",[]))
 	juniper = preload("res://juniper.gd").new()
 	juniper.restore(self,data.get_value("station","juniper",[]))
+	juniper.restore_guests(self,data.get_value("station","picnic_guests",[]))
 	done = state[3]
 	stamps = routes
 	manifest = chosen

@@ -944,7 +944,8 @@ func open(which: String):
 			button(sheet,"Bluff Street    /    "+shop_detail,open.bind("bluff_book"))
 			if s.bluff_street.count()==5: button(sheet,s.parcels.caption(s),open.bind("parcels"),RED)
 			if s.parcels.total()==10:
-				button(sheet,"Juniper Halt    /    %d of 4"%s.juniper.count(),open.bind("halt"),RED)
+				var progress: String = "Picnic   %d of 4"%s.juniper.party() if s.juniper.count()==4 else "%d of 4"%s.juniper.count()
+				button(sheet,"Juniper Halt    /    "+progress,open.bind("halt"),RED)
 			button(sheet,"Work the creek switch",work_switch)
 			var destinations := HBoxContainer.new()
 			sheet.add_child(destinations)

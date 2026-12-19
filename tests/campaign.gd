@@ -2600,7 +2600,24 @@ func check_return_parcels(s) -> bool:
 		assert(s.save_game(SLOT,2)==OK and resumed.try_restore(SLOT)==2)
 		assert(resumed.juniper.dates==s.juniper.dates)
 		s = resumed
-	assert(s.juniper.count()==4)
+	assert(s.juniper.count()==4 and s.juniper.party()==1)
+	var first_guest: int = s.juniper.guests[3]
+	assert(s.book_pair(1,1) and s.serve(2) and s.dispatch()>0 and s.juniper.party()==1)
+	for guest in [2,0,3,1]:
+		var invitation: int = s.juniper.KEYS[guest]
+		assert(s.book_pair(invitation/3,invitation%3) and s.serve(2))
+		assert(s.dispatch(true)>0)
+		assert(s.juniper.guests[guest]==(first_guest if guest==3 else s.day-1))
+		var copied = Service.new()
+		assert(s.save_game(SLOT,1)==OK and copied.try_restore(SLOT)==1)
+		assert(copied.juniper.guests==s.juniper.guests)
+		s = copied
+	assert(s.juniper.party()==4 and s.register.entries[0].notes.has("Rosa’s picnic portrait    •    6 → Juniper Halt"))
+	for corrupt in [[],[first_guest,first_guest,0,0],[s.day,0,0,0],[s.juniper.dates[0],0,0,0]]:
+		var partial = preload("res://juniper.gd").new()
+		partial.restore(s,s.juniper.dates)
+		partial.restore_guests(s,corrupt)
+		assert(partial.count()==4 and partial.party()==0)
 	for malformed in [[1],[1,0,0,0],[s.day,0,0,0],[s.day-1,s.day-1,0,0]]:
 		var halt = preload("res://juniper.gd").new()
 		halt.restore(s,malformed)

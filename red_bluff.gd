@@ -23,16 +23,31 @@ var arrival := 0.
 var juniper := false
 var halt_model: Node3D
 var halt_count := -1
+const Party = preload("res://picnic_party.gd")
+var party: Party
+var visitors := 0
 
 func mount_halt(s):
-	if s.parcels.total()!=10 or halt_count==s.juniper.count(): return
-	halt_count = s.juniper.count()
-	if halt_model: halt_model.free()
-	halt_model = preload("res://juniper_halt.gd").new()
-	add_child(halt_model)
-	halt_model.build(s.juniper.dates)
+	if s.parcels.total()!=10: return
+	if halt_count!=s.juniper.count():
+		halt_count = s.juniper.count()
+		if halt_model: halt_model.free()
+		halt_model = preload("res://juniper_halt.gd").new()
+		add_child(halt_model)
+		halt_model.build(s.juniper.dates)
+		visitors = 0
+		party = null
+	if visitors==s.juniper.party(): return
+	visitors = s.juniper.party()
+	if party: party.free()
+	party = null
+	if visitors:
+		party = Party.new()
+		halt_model.add_child(party)
+		party.gather_guests(s.juniper.guests)
 
 func start(game, halt := false):
+	if party: party.stop_visit()
 	juniper = halt
 	active = true
 	car = 3 if game.service.manifest[1]==0 else 2

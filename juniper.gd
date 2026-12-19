@@ -22,19 +22,39 @@ const FINISH := [
 	"The watch repairer waits until the minute hand touches the star. That becomes the hour of the annual picnic.",
 	"The miners hang their hats on the pegs. Nobody takes the last train. They sit talking until dawn."
 ]
+const GUESTS := ["Lila","Ben","Inez","Will"]
+const DISHES := ["Peach pie","Coffee","Biscuits","Tin cups"]
+const PICNIC := [
+	"Lila sets a peach pie on the bench she painted. A crescent of green still shows under one thumbnail.",
+	"Ben brewed the coffee in a pot made from a scrap of roof tin. It pours better from the wrong side.",
+	"Inez cut the biscuits with a spare clock ring. At half past four she breaks one exactly in two.",
+	"Will brings the cups up from the mine. A little mica rattles in the last one like a grain of sugar."
+]
+var guests := [0,0,0,0]
 var dates := [0,0,0,0]
 
 func count() -> int:
 	return 4-dates.count(0)
 
-func restore(s, data: Variant):
-	if s.parcels.total()!=10 or not s.integers(data,4,0): return
+func valid_dates(s, data: Variant, after: int) -> bool:
+	if not s.integers(data,4,0): return false
 	for i in 4:
 		var date: int = data[i]
 		if not date: continue
-		if date<=s.parcels.ledger.back()[2] or date>=s.day or data.count(date)>1: return
-		if not s.parcels.consistent(s,date,KEYS[i]): return
-	dates = data.duplicate()
+		if date<=after or date>=s.day or data.count(date)>1: return false
+		if not s.parcels.consistent(s,date,KEYS[i]): return false
+	return true
+
+func restore(s, data: Variant):
+	if s.parcels.total()==10 and valid_dates(s,data,s.parcels.ledger.back()[2]):
+		dates = data.duplicate()
+
+func restore_guests(s, data: Variant):
+	if count()==4 and valid_dates(s,data,dates.max()):
+		guests = data.duplicate()
+
+func party() -> int:
+	return 4-guests.count(0)
 
 func booking(s) -> int:
 	if s.parcels.total()!=10 or not s.parcels.available(s) or s.done!=7: return -1
@@ -43,6 +63,11 @@ func booking(s) -> int:
 func dispatch(s, notes: Array):
 	var i := booking(s)
 	if i<0: return
+	if count()==4 and not guests[i]:
+		guests[i] = s.day
+		notes.append("Juniper picnic    •    %s brings %s    /    %d of 4"%[GUESTS[i],DISHES[i].to_lower(),party()])
+		if party()==4: notes.append("Rosa’s picnic portrait    •    6 → Juniper Halt")
+		return
 	if dates[i]:
 		notes.append("Juniper Halt    •    Return visit")
 		return
@@ -51,19 +76,26 @@ func dispatch(s, notes: Array):
 
 func page(ui):
 	var s = ui.s
-	ui.heading("Juniper Halt    /    %d of 4"%count())
+	ui.heading("Juniper picnic    /    %d of 4"%party() if count()==4 else "Juniper Halt    /    %d of 4"%count())
 	if not s.parcels.available(s):
 		ui.copy("Finish the donation or photograph before taking the long route.")
+	elif party()==4:
+		ui.copy("Rosa counts to three. The dog sneezes on two. She keeps that picture because everybody is laughing. Visit the portrait or choose a guest to read their story.")
 	elif count()==4:
-		ui.copy(FINISH[dates.find(dates.max())]+" Choose any project to read its story or run another excursion.")
+		ui.copy(FINISH[dates.find(dates.max())]+" Invite all four builders back for a picnic. Take each project’s train again.")
 	else:
 		ui.copy("Ten letters persuaded the railway to lay a platform on the far bend. Pick a project, book both fares and fill the tender. Come back here to take the long route.")
 	if booking(s)>=0:
 		ui.button(ui.sheet,"Run to Juniper    /    26½ seconds    •    +$%d"%s.quote(),ui.game.run_west.bind(true,true),ui.RED)
 	for i in 4:
 		var line: String = WORK[i]+"    /    "+("Day %d"%dates[i] if dates[i] else s.TOWNS[KEYS[i]/3]+" + "+s.TOWNS[KEYS[i]%3])
+		if count()==4:
+			line = WORK[i]+"    /    "+(GUESTS[i]+" brought "+DISHES[i].to_lower() if guests[i] else "Invite "+GUESTS[i])
 		ui.button(ui.sheet,line,read.bind(ui,i))
-	ui.button(ui.sheet,"Visit the halt",ui.view.bind(ui.game.halt_view))
+	if party()==4:
+		ui.button(ui.sheet,"Rosa’s picnic portrait",ui.view.bind(ui.game.picnic_view),ui.RED)
+	else:
+		ui.button(ui.sheet,"Visit the halt",ui.view.bind(ui.game.halt_view))
 	ui.button(ui.sheet,"Back to the line",ui.open.bind("west"),ui.INK)
 
 func read(ui, i: int):
@@ -74,7 +106,13 @@ func note(ui):
 	var s = ui.s
 	var i: int = ui.halt_job
 	ui.heading(WORK[i])
-	ui.copy(STORIES[i] if dates[i] else INVITATIONS[i])
+	ui.copy("Day %d    /    "%dates[i]+STORIES[i] if dates[i] else INVITATIONS[i])
+	if count()==4:
+		if guests[i]:
+			ui.copy("Day %d    /    "%guests[i]+PICNIC[i])
+			ui.button(ui.sheet,"Visit "+GUESTS[i],ui.view.bind(ui.game.picnic_view.bind(i)))
+		else:
+			ui.copy("Invite %s back with %s for the picnic."%[GUESTS[i],DISHES[i].to_lower()])
 	var key: int = KEYS[i]
 	ui.copy("%s passengers and %s freight. Use 6 → Juniper Halt after filling the tender. The local train skips this stop."%[s.TOWNS[key/3],s.TOWNS[key%3]])
 	if booking(s)==i:

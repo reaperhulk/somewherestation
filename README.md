@@ -98,6 +98,12 @@ Listen for *Around the Bend*, a 6/8 air for guitar, flute and hammered strings. 
 
 Each crew leaves a permanent addition and a dated story. The last crew decides the celebration. Repeat trips keep the original dates and earn the usual fares.
 
+### The picnic at Juniper
+
+Once the lanterns, clock, bench and roof are in place, take each of the four excursions again. Choose **6 → Juniper Halt** and select a project to preview its invitation. Lila brings peach pie, Ben makes coffee, Inez supplies biscuits and Will packs the tin cups. They can arrive in any order. A local trip leaves the invitation open.
+
+The builders wave from the platform as the train pulls in. Choose a project again to read its two dated stories and visit the guest. After the fourth arrival, choose **Rosa’s picnic portrait** for a live group pose, a wagging tail and a reprise of *Around the Bend*. Press **L** to see the gathering by lantern light. The guests and their picnic stay on the model when you resume.
+
 ### Ten Letters
 
 Each local parcel delivery has a musical reply. Listen after the whistle for a flute on Cottonwood runs and hammered strings on Silver Bend runs. Both melodies fit the same guitar accompaniment. On the tenth delivery the two players meet in *Ten Letters*, whichever town receives the last parcel.

@@ -1,0 +1,120 @@
+extends "res://shopkeepers.gd"
+
+const SPOTS := [-2.03,-.99,.98,2.04]
+const JACKETS := ["326555","97391e","3a4368","976630"]
+const BRIMS := ["cc9157","453023","e9bd70","765039"]
+var tail := -1
+var rest_tail := Transform3D.IDENTITY
+
+func gather_guests(dates: Array):
+	position.y = .575
+	for i in 4:
+		if dates[i]:
+			var stance := Transform3D(Basis(Vector3.UP,-SPOTS[i]*.155),Vector3(SPOTS[i],0,.36))
+			dress_at(i,stance,JACKETS[i],BRIMS[i],i in [0,2],[0,1,2,1][i])
+			serve(i)
+	if actors.size()==4: puppy()
+	finish()
+	for node in get_children():
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not node.visibility_range_end: node.visibility_range_end = 18.
+	set_process(false)
+	contact_shadows()
+
+# One feathered patch per pair of boots, on the deck just above the
+# boards. Keep the little figures out of the directional shadow maps.
+func contact_shadows():
+	var shade := SurfaceTool.new()
+	shade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for actor in actors:
+		patch(shade,actor[1].origin,Vector2(.32,.219))
+	if tail>=0: patch(shade,Vector3(0,0,.405),Vector2(.34,.196))
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.vertex_color_use_as_albedo = true
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var shadows := MeshInstance3D.new()
+	shadows.mesh = shade.commit()
+	shadows.material_override = paint
+	shadows.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shadows.visibility_range_end = 18.
+	add_child(shadows)
+
+func patch(shade: SurfaceTool, center: Vector3, radius: Vector2):
+	for j in 12:
+		shade.set_color(Color(.035,.012,.006,.61))
+		shade.add_vertex(center+Vector3.UP*.003)
+		for k in [j,j+1]:
+			var edge := Vector2.from_angle(k*TAU/12.)*radius
+			shade.set_color(Color(.035,.012,.006,0.))
+			shade.add_vertex(center+Vector3(edge.x,.003,edge.y))
+
+func serve(i: int):
+	var p := Vector3([-.46,-.115,.176,.48][i],.37,-.096)
+	match i:
+		0:
+			part(p+Vector3.UP*.019,Vector3(.36,.038,.36),"e7d7b0",Vector3.ZERO,1)
+			part(p+Vector3.UP*.059,Vector3(.328,.05,.328),"af5526",Vector3.ZERO,1)
+			for j in 3:
+				for side in [-1,1]:
+					part(p+Vector3((j-1)*.063,.086,.0),Vector3(.027,.012,.21),"ffbb58",Vector3(0,.56*side,0))
+		1:
+			part(p+Vector3.UP*.122,Vector3(.183,.24,.183),"46748b",Vector3.ZERO,1,2)
+			part(p+Vector3.UP*.25,Vector3(.2,.026,.2),"ebcf96",Vector3.ZERO,1)
+			part(p+Vector3.UP*.28,Vector3.ONE*.06,IRON,Vector3.ZERO,2)
+			part(p+Vector3(-.116,.152,0),Vector3(.05,.175,.055),"46748b",Vector3(0,0,.67),1)
+			for y in [.06,.18]: part(p+Vector3(.112,y,0),Vector3(.084,.022,.023),IRON)
+			part(p+Vector3(.147,.12,0),Vector3(.023,.136,.023),IRON)
+		2:
+			part(p+Vector3.UP*.014,Vector3(.283,.027,.283),"feebcd",Vector3.ZERO,1)
+			for j in 6:
+				part(p+Vector3((j%2-.5)*.118,.052+.057*(j/2),0),Vector3(.114,.053,.12),"d89b50",Vector3.ZERO,1)
+		3:
+			for j in 4:
+				var cup := p+Vector3(.132*(j%2-.5),.065,.137*(j/2-.5))
+				part(cup,Vector3(.115,.129,.115),"abb7bd",Vector3.ZERO,1,2)
+				part(cup+Vector3.UP*.065,Vector3(.09,.004,.09),"493125",Vector3.ZERO,1)
+
+func puppy():
+	var p := Vector3(0,0,.405)
+	var fur := "a95929"
+	var cream := "f4d5aa"
+	part(p+Vector3(-.027,.161,0),Vector3(.367,.207,.19),fur,Vector3.ZERO,2)
+	part(p+Vector3(.102,.205,.014),Vector3(.163,.21,.18),cream,Vector3.ZERO,2)
+	part(p+Vector3(.111,.265,.018),Vector3(.157,.043,.154),"b72113",Vector3.ZERO,1)
+	part(p+Vector3(.132,.35,.051),Vector3(.208,.197,.192),fur,Vector3.ZERO,2)
+	part(p+Vector3(.142,.318,.139),Vector3(.124,.091,.121),cream,Vector3.ZERO,2)
+	part(p+Vector3(.143,.342,.19),Vector3(.056,.04,.037),"211619",Vector3.ZERO,2)
+	for side in [-1,1]:
+		part(p+Vector3(.138+side*.043,.368,.134),Vector3.ONE*.031,"271913",Vector3.ZERO,2)
+		part(p+Vector3(.132+side*.092,.36,.054),Vector3(.083,.14,.095),"52281b",Vector3(0,0,.35*side),2)
+		for x in [-.126,.106]:
+			part(p+Vector3(x,.083,.057*side),Vector3(.062,.16,.068),cream,Vector3.ZERO,1)
+			part(p+Vector3(x+.016,.025,.057*side),Vector3(.092,.056,.067),cream,Vector3.ZERO,2)
+	tail = groups[2].size()
+	part(p+Vector3(-.235,.246,0),Vector3(.063,.225,.063),fur,Vector3(0,0,.77),2)
+	rest_tail = groups[2][tail][0]
+
+func wag(angle: float):
+	if tail>=0:
+		var hinge := rest_tail.origin-rest_tail.basis.y*.44
+		batches[2].set_instance_transform(tail,pivot(Vector3.RIGHT,angle,hinge)*rest_tail)
+
+func stop_visit():
+	super.stop_visit()
+	wag(0.)
+
+func _process(delta):
+	super._process(delta)
+	if greeting>=0: wag(sin(elapsed*17.)*.72)
+
+func arrival(seconds: float):
+	if seconds<0. or seconds>=3.:
+		if greeting>=0: stop_visit()
+		return
+	greeting = GROUP
+	for actor in actors:
+		var t: float = seconds-.12*actor[0]
+		var lift := smoothstep(0.,.45,t)*(1.-smoothstep(2.15,2.62,t))
+		pose(actor,lift,.21*lift,t*9.)
+	wag(sin(seconds*17.)*.72)

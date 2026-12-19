@@ -390,6 +390,18 @@ func halt_view():
 	yaw = PI*.5-.39
 	update_view()
 
+func picnic_view(i := -1):
+	reset_view()
+	var group := i<0
+	var party = bluff.party
+	party.visit(party.GROUP if group else i)
+	if group: porch_music.begin(self,porch_music.JUNIPER)
+	focus = Vector3(-34.83,1.57 if group else 1.20,0. if group else -party.SPOTS[i])
+	distance = 6.5 if group else 2.82
+	pitch = .15 if group else .19
+	yaw = PI*.5 if group else PI*.5+.12*party.SPOTS[i]
+	update_view()
+
 func whole_line():
 	reset_view()
 	focus = Vector3(-10.,1.,0.)
@@ -1879,6 +1891,8 @@ func position_train():
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
+	if west and bluff.juniper and bluff.party:
+		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
 	if west and not bluff.juniper:
 		var seconds := journey*bluff.duration-bluff.arrival
 		var pool = bluff.rail if audible else null
@@ -1977,6 +1991,11 @@ func update_view():
 			focus = Vector3(-34.35,1.28,0.)
 			heading = PI*.5+yaw+.06
 			elevation = maxf(.62,pitch)
+			if bluff.party:
+				focus = Vector3(-34.85,1.1,0.)
+				heading = yaw+.615
+				elevation = maxf(.23,pitch)
+				view_distance = maxf(2.1,distance*.61)
 		bluff.cutaway(dock)
 		if dock:
 			focus = Vector3(-24.8,.79,4.46) if bluff.car==2 else Vector3(-24.62,.81,4.26)
@@ -2082,6 +2101,7 @@ func _process(delta):
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-bluff.extra)
 				if bluff.neighbors: bluff.neighbors.stop_visit()
+				if bluff.party: bluff.party.stop_visit()
 				if not bluff.juniper: loading[bluff.car-2].return_home(scenery.mail_batch.mesh.material)
 				bluff.active = false
 				bluff.juniper = false

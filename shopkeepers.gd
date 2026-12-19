@@ -7,6 +7,7 @@ const HATS := ["c69253","f4cf86","723d24","9c653a","ebae61"]
 const SKIN := ["b7794e","95552e","bf7746","cf8e5b","a35f39"]
 const HAIR := ["39241a","382119","251b16","613924","352019"]
 const SIZES := [1.08,1.15,1.04,1.09,1.02]
+const GROUP := 99
 var greeting := -1
 var elapsed := 0.
 
@@ -22,11 +23,14 @@ func gather(line, street):
 	set_process(false)
 
 func dress(i: int, x: float):
+	var root := Transform3D(Basis(Vector3.UP,PI+.12*(i%3-1)),Vector3(x+.51,0,0))
+	dress_at(i,root,COATS[i],HATS[i],i in [0,3,4],[0,1,1,2,0][i])
+
+func dress_at(i: int, root: Transform3D, coat: String, hat: String, skirt: bool, style: int):
 	var size: float = SIZES[i]
 	var first := []
 	for batch in groups: first.append(batch.size())
-	var skirt := i in [0,3,4]
-	figure(Vector3.ZERO,COATS[i],HATS[i],SKIN[i],size,skirt,HAIR[i])
+	figure(Vector3.ZERO,coat,hat,SKIN[i],size,skirt,HAIR[i])
 	# Split the right sleeve at the elbow, retaining a little overlap.
 	var sleeve: Array = groups[1][first[1]+3]
 	var upper: Transform3D = sleeve[0]
@@ -35,12 +39,11 @@ func dress(i: int, x: float):
 	var forearm: int = groups[1].size()
 	groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
 	sleeve[0] = upper.translated(offset)
-	tailor(Vector3.ZERO,size,HAIR[i],[0,1,1,2,0][i])
+	tailor(Vector3.ZERO,size,HAIR[i],style)
 	if skirt: part(Vector3(0,.75,-.14)*size,Vector3.ONE*.146*size,HAIR[i],Vector3.ZERO,2)
 	for j in 3: part(Vector3(0,.464+j*.058,.119)*size,Vector3.ONE*.023*size,BRASS)
 	if i in [2,4]:
 		part(Vector3(0,.49,.121)*size,Vector3(.202,.28,.026)*size,"61331d" if i==2 else "ffedc5")
-	var root := Transform3D(Basis(Vector3.UP,PI+.12*(i%3-1)),Vector3(x+.51,0,0))
 	var pieces := []
 	for shape in groups.size():
 		for j in range(first[shape],groups[shape].size()):
@@ -95,6 +98,9 @@ func _process(delta):
 	if elapsed>=2.4:
 		stop_visit()
 		return
-	var lift := smoothstep(0.,.54,elapsed)*(1.-smoothstep(1.82,2.4,elapsed))
+
 	for actor in actors:
-		if actor[0]==greeting: pose(actor,lift,-.18*lift,elapsed*9.)
+		if actor[0]!=greeting and greeting!=GROUP: continue
+		var t: float = elapsed-.09*actor[0] if greeting==GROUP else elapsed
+		var lift := smoothstep(0.,.54,t)*(1.-smoothstep(1.82,2.4,elapsed))
+		pose(actor,lift,-.18*lift,t*9.)
