@@ -1045,7 +1045,7 @@ To update the displayed quilts after changing the puzzle patterns, run `godot --
 
 The hotel portraits share a single texture. After changing the passengers, run `godot --audio-driver Dummy --resolution 640x840 -s tests/guest_art.gd` on a graphical display and then `godot --headless --import`. This renders the three miniatures into `art/guests.png` so reading a letter costs no additional 3D view.
 
-Run `python3 tests/office.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room. Reimport `art/office.png` with mipmaps enabled.
+Run `python3 tests/office.py` and `python3 tests/mercantile.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room and store shelves. Reimport `art/office.png` and `art/mercantile.png` with mipmaps enabled.
 
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 

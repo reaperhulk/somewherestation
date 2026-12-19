@@ -234,6 +234,8 @@ func part_mesh(shape: int) -> Mesh:
 		glass = ShaderMaterial.new()
 		glass.shader = preload("res://panes.gdshader")
 		glass.set_shader_parameter("sorting_room",preload("res://art/office.png"))
+		if street_details:
+			glass.set_shader_parameter("mercantile",preload("res://art/mercantile.png"))
 		mesh.material = glass
 	else:
 		var mat := StandardMaterial3D.new()

@@ -5,6 +5,7 @@ uniform vec3 designs = vec3(0.);
 uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D lanterns : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D sorting_room : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D mercantile : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 charts;
 uniform int postmarks = 0;
 varying vec2 pane;
@@ -36,21 +37,11 @@ vec3 office(vec2 at, vec2 ray, float aa, float evening, float offset) {
 // A second plane behind the counter moves more slowly as the camera orbits.
 vec3 shop_room(vec2 at, vec2 ray, float aa, float business) {
 	vec2 back = at-ray*0.41;
-	vec2 shelf = back*vec2(7.3,3.9);
-	vec2 cell = fract(shelf);
-	float id = fract(dot(floor(shelf),vec2(0.378,0.711)));
 	vec3 oak = vec3(0.26,0.091,0.025);
-	vec3 room = oak*0.31;
+	vec3 room;
 	if (business<4.5) {
-		// Colored glass bottles, paper labels and maple shelving.
-		float x = abs(cell.x-0.5);
-		float h = 0.59+0.31*id;
-		float width = 0.36-0.22*smoothstep(h-0.23,h-0.1,cell.y);
-		float bottle = 1.-smoothstep(0.,0.025+aa*6.,max(x-width,cell.y-h));
-		float label = 1.-smoothstep(0.073,0.091+aa*4.,abs(cell.y-0.32));
-		vec3 tint = id<0.4 ? vec3(0.054,0.194,0.122) : vec3(0.58,0.153,0.021);
-		room = mix(room,mix(tint,vec3(0.83,0.55,0.21),label),bottle);
-		room = mix(room,oak,1.-smoothstep(0.08,0.12+aa*3.,cell.y));
+		// Eight bottles across four shelves, keeping the original spacing.
+		room = texture(mercantile,back*vec2(7.3/8.,-3.9/4.)).rgb;
 	} else {
 		float fold = sin(back.x*45.);
 		float drape = smoothstep(0.155,0.195,abs(fract(back.x*0.933)-0.5)+0.113*(back.y-1.16));

@@ -1591,6 +1591,14 @@ func run():
 		game._unhandled_input(town_key)
 		assert(game.porch==i and is_equal_approx(game.focus.x,game.Model.SHOP_X[i]))
 		await capture(["porch-freight","porch-store","porch-hotel"][i])
+		if i==1:
+			game.window_view(i)
+			for light in [0.,1.]:
+				game.evening = light
+				game.lighting()
+				await capture("shelves-day" if light==0. else "shelves-dusk")
+			game.evening = prior_light
+			game.lighting()
 	game._unhandled_input(town_key)
 	assert(game.porch==-1 and game.focus==game.STREET_CENTER)
 	assert(game.street_mode and not game.cars[0].visible)
