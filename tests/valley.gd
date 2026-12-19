@@ -289,16 +289,26 @@ func check_trio():
 	band.select_detail(10.,810.)
 	assert(band.mesh==close and band.material_override==paint and band.beat==beat)
 	assert(other.beat==-1. and other.material_override!=paint)
-	assert(wide.surface_get_array_len(0)<close.surface_get_array_len(0)*.75)
+	assert(wide.surface_get_array_len(0)<=2968 and close.surface_get_array_len(0)<=3452)
 	for casting in [wide,close]:
 		assert(casting.get_surface_count()==1)
 		var faces: PackedVector3Array = casting.get_faces()
-		assert(faces.size()==3*(2246 if casting==wide else 3222))
+		assert(faces.size()==3*(2246 if casting==wide else 3192))
 		for i in range(0,faces.size(),3):
 			assert((faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).length_squared()>1e-15)
 		var tags: PackedVector2Array = casting.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		var finishes: PackedVector2Array = casting.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+		var faces_per_seat := [0,0,0]
+		var coats := [0,0,0]
+		for i in tags.size():
+			if finishes[i].y==0.: continue
+			assert(casting==close and tags[i].y==1.)
+			var seat := int(tags[i].x)
+			if finishes[i].y<0.: coats[seat] += 1
+			else: faces_per_seat[seat] += 1
 		for player in 3:
 			for joint in 3: assert(Vector2(player,joint) in tags)
+			if casting==close: assert(faces_per_seat[player]>=110 and coats[player]>=40)
 	band.free()
 	other.free()
 

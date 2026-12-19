@@ -11,14 +11,14 @@ const PROFILE = [
 ]
 const LONGITUDES = [-180,-145,-110,-88,-66,-48,-32,-20,-11,-6,0,6,11,20,32,48,66,88,110,145,180]
 
-static func cast() -> ArrayMesh:
+static func cast(sections := PROFILE, angles := LONGITUDES) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var stride := LONGITUDES.size()
-	for row in PROFILE.size():
-		var section: Array = PROFILE[row]
+	var stride := angles.size()
+	for row in sections.size():
+		var section: Array = sections[row]
 		for col in stride:
-			var degrees: float = LONGITUDES[col]
+			var degrees: float = angles[col]
 			var angle := deg_to_rad(degrees)
 			var depth: float = section[2 if absf(degrees)<90 else 3]*cos(angle)
 			depth += section[4]*(1.0-smoothstep(0,13,absf(degrees)))

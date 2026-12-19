@@ -8,6 +8,7 @@ static var shared_trio: ArrayMesh
 static var wide_trio: ArrayMesh
 var small := false
 var tool := SurfaceTool.new()
+var head: Array
 var player := 0
 var joint := 0
 var beat := -1.0
@@ -17,6 +18,10 @@ func profile(base: Vector3, axis: Vector3, rings: Array, tint: String, sides := 
 	# need fewer sides than the bell, shoulders or brim of a cap.
 	if small:
 		sides = 4 if sides<=6 else (6 if sides<=10 else 8)
+	# UV holds the moving joint. UV2.y marks the dress coat or the
+	# face atlas so all three players can stay in a single draw.
+	var coat := tint==COAT and joint==1 and not small
+	var finish := Vector2(float(tint==GOLD),-1. if coat else 0.)
 	var along := axis.normalized()
 	var right := Vector3.RIGHT if absf(along.x)<0.01 else along.cross(Vector3.BACK).normalized()
 	var back := right.cross(along)
@@ -38,7 +43,7 @@ func profile(base: Vector3, axis: Vector3, rings: Array, tint: String, sides := 
 				tool.set_normal((normal*length+along*slope).normalized())
 				tool.set_color(paint)
 				tool.set_uv(Vector2(player,joint))
-				tool.set_uv2(Vector2(float(tint==GOLD),0))
+				tool.set_uv2(finish)
 				tool.add_vertex(base+along*ring.x+radial*ring.y)
 
 func rod(a: Vector3, b: Vector3, radius: float, tint: String, sides := 6):
@@ -79,14 +84,22 @@ func musician():
 	profile(Vector3.ZERO,Vector3.UP,[Vector2(0.37,0.15),Vector2(0.49,0.132),Vector2(0.641,0.164),Vector2(0.69,0.091)],COAT,10,0.78)
 	rod(Vector3.UP*0.67,Vector3.UP*0.721,0.091,INK,10)
 	rod(Vector3.UP*0.68,Vector3.UP*0.694,0.097,GOLD,10)
-	for row in 4:
+	if small:
+		for row in 4:
+			for side in [-1,1]:
+				oval(Vector3(side*0.047,0.47+row*0.052,0.106+0.005*row),0.012,0.012,GOLD)
+		oval(Vector3.UP*0.787,0.101,0.13,skin)
 		for side in [-1,1]:
-			oval(Vector3(side*0.047,0.47+row*0.052,0.106+0.005*row),0.012,0.012,GOLD)
-	oval(Vector3.UP*0.787,0.101,0.13,skin)
-	for side in [-1,1]:
-		oval(Vector3(0.041*side,0.805,0.091),0.012,0.014,INK)
-		oval(Vector3(0.092*side,0.826,0),0.027,0.065,"402721",2.3)
-	oval(Vector3(0,0.772,0.101),0.017,0.022,skin)
+			oval(Vector3(0.041*side,0.805,0.091),0.012,0.014,INK)
+			oval(Vector3(0.092*side,0.826,0),0.027,0.065,"402721",2.3)
+		oval(Vector3(0,0.772,0.101),0.017,0.022,skin)
+	else:
+		tool.set_color(Color(skin).srgb_to_linear())
+		tool.set_uv(Vector2(player,joint))
+		for i in head[Mesh.ARRAY_INDEX]:
+			tool.set_uv2(head[Mesh.ARRAY_TEX_UV][i]+Vector2.DOWN)
+			tool.set_normal(head[Mesh.ARRAY_NORMAL][i])
+			tool.add_vertex(head[Mesh.ARRAY_VERTEX][i])
 	profile(Vector3.UP*0.871,Vector3.UP,[Vector2(0,0.159),Vector2(0.019,0.159),Vector2(0.019,0.113),Vector2(0.119,0.127),Vector2(0.125,0)],INK,12)
 	rod(Vector3.UP*0.904,Vector3.UP*0.924,0.121,GOLD,12)
 	joint = 2
@@ -124,10 +137,18 @@ func select_detail(depth: float, pixels_at_unit_depth: float):
 func _init():
 	if shared_trio==null:
 		wide_trio = build(true)
+		# Keep the bridge of the nose and jaw, simplifying the nape
+		# beneath the uniform cap. Reuse the same cast for all seats.
+		const Face = preload("res://face.gd")
+		var sections := []
+		for i in [1,2,4,5,6,7,8,10]: sections.append(Face.PROFILE[i])
+		head = Face.cast(sections,[-180,-125,-88,-55,-32,-14,-6,0,6,14,32,55,88,125,180]).surface_get_arrays(0)
 		shared_trio = build(false)
+		head.clear()
 	mesh = shared_trio
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://players.gdshader")
+	material.set_shader_parameter("enamel",preload("res://art/face.png"))
 	material_override = material
 	# Vertex shader offsets spread the players across the stage.
 	custom_aabb = AABB(Vector3(-1,-0.04,-0.45),Vector3(2,1.43,1.3))

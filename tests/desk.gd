@@ -2285,6 +2285,16 @@ func run():
 	ui.controls.hide()
 	game.update_view()
 	await capture("concert")
+	if render:
+		game.distance = 1.73
+		game.yaw = .33
+		game.update_view()
+		assert(not trio.small)
+		trio.material_override.set_shader_parameter("blink_phase",.25)
+		await capture("cornets")
+		trio.conduct(-1)
+		await capture("band-rest")
+		trio.material_override.set_shader_parameter("blink_phase",-1.)
 	trio.conduct(-1)
 	game.street_view()
 	game.update_view()
