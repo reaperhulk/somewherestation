@@ -438,6 +438,28 @@ func picnic_view(i := -1):
 	yaw = PI*.5 if group else PI*.5+.12*party.SPOTS[i]
 	update_view()
 
+const Dance = preload("res://harvest_dance.gd")
+var dance: Dance
+
+func harvest_dance():
+	if moving or service.orchard.count()!=6 or porch_music.unavailable(self): return
+	reset_view()
+	service.orchard.listen(self)
+	dance = Dance.new()
+	add_child(dance)
+	dance.gather_dancers(service.orchard,porch_music)
+	focus = dance.CENTER+Vector3.UP*.58
+	distance = 5.2
+	pitch = .42
+	yaw = .09
+	update_view()
+
+func clear_dance():
+	if dance:
+		if porch_music.stream==dance.tune: porch_music.silence()
+		dance.free()
+		dance = null
+
 func orchard_view(i := -1):
 	reset_view()
 	focus = Vector3(26.88,.65,.45) if i<0 else cottonwood.tree_at(i)+Vector3(.19,.37,.41)
@@ -499,6 +521,7 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active):
+		clear_dance()
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
 		if street and service.day-1 in service.yard.repairs.dates:
@@ -1931,6 +1954,7 @@ func street_view():
 	update_view()
 
 func reset_view():
+	clear_dance()
 	end_cutaway()
 	street_mode = false
 	follow = false
@@ -2139,6 +2163,7 @@ func update_view():
 func _process(delta):
 	if bluff: bluff.stand.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if dance: dance.sync(porch_music)
 	if chime.remaining>0:
 		chime.advance(delta)
 	if special:

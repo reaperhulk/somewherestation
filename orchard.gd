@@ -134,7 +134,13 @@ func page(ui):
 		play.disabled = music.unavailable(ui.game)
 		ui.button(row,"Stop music",music.silence)
 		if count()==6: ui.button(row,"Harvest order",reset_order.bind(ui)).disabled = order==harvest_order()
-	ui.button(ui.sheet,"Visit the orchard",ui.view.bind(ui.game.orchard_view))
+	var visits := HBoxContainer.new()
+	ui.sheet.add_child(visits)
+	ui.button(visits,"Visit the orchard",ui.view.bind(ui.game.orchard_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if count()==6:
+		var dance = ui.button(visits,"Harvest dance",ui.view.bind(ui.game.harvest_dance),ui.RED)
+		dance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dance.disabled = music.unavailable(ui.game)
 	ui.button(ui.sheet,"Back to the east line",ui.open.bind("east"),ui.INK)
 
 func story(ui):

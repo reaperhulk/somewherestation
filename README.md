@@ -72,6 +72,10 @@ After the third Cottonwood stamp, open **Shift E → Orchard songbook**. Pick a 
 
 Choose **Play tune** after any harvest to hear the phrases in picking order, with a shared ending. Open a picked tree to hear its flute, hammered strings or harmonica part. Once you have all six, use **Move to the end** on individual trees to arrange the tune. **Harvest order** restores the original sequence. Your arrangement stays in your save. Choose **Run with your harvest tune** on the east timetable to hear it on the train.
 
+Choose **Harvest dance** in the completed songbook to see two couples perform your arrangement between the schoolhouse and the platform. Each panel along the front of the floor takes its color from an apple crate and rises when its phrase plays. Winesap and Maiden Blush send the partners circling in opposite directions. Pippin brings them together, Russet gives each dancer a turn, Hubbardston cues a wave and Spitzenburg a rocking step. They bow together in the last two bars.
+
+Turn on both **Sound** and **Station music** to start the dance. Reopen **Shift E → Orchard songbook** to rearrange the tune or play the dance again. **Home** puts away the temporary floor and returns to the railway overview.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.

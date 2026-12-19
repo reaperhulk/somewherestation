@@ -7259,6 +7259,54 @@ func check_orchard():
 	assert(mixed.slice(0,solo.size())==solo)
 	await create_timer(.08).timeout
 	press("Stop music")
+	press("Harvest dance")
+	assert(ui.page=="" and player.playing and game.dance.order==book.order)
+	var dance = game.dance
+	assert(dance.actors.size()==4 and dance.tune.data==mixed)
+	await create_timer(.08).timeout
+	game._process(.08)
+	assert(dance.figure_index==2)
+	for i in 7:
+		dance.perform((i+.33)*3.6)
+		assert(dance.active_mark==i)
+		if render:
+			for j in 6:
+				var mark: Transform3D = dance.batches[0].get_instance_transform(dance.front+j)
+				assert((mark.origin.y>0.)==(i==j))
+		assert(dance.figure_index==(book.order[i] if i<6 else 6))
+		if i==0: await capture("harvest-spin")
+		if i==1: await capture("harvest-circle")
+		if i==6: await capture("harvest-bow")
+		if render:
+			for actor in dance.actors:
+				var face: Transform3D = dance.batches[dance.HEAD].get_instance_transform(actor[0])
+				assert(absf(face.origin.x)<1.55 and absf(face.origin.z)<.56)
+	if render:
+		# Every figure must resolve to the same stance before the next one.
+		dance.perform(0.)
+		var stance := []
+		for batch in dance.batches.values():
+			for j in batch.instance_count: stance.append(batch.get_instance_transform(j))
+		for i in range(1,8):
+			dance.perform(i*3.6)
+			var k := 0
+			for batch in dance.batches.values():
+				for j in batch.instance_count:
+					if batch!=dance.batches[0] or j not in range(dance.front,dance.front+6):
+						assert(batch.get_instance_transform(j).is_equal_approx(stance[k]))
+					k += 1
+	game.toggle_sound()
+	game._process(.1)
+	assert(not player.playing and not dance.tune)
+	game.toggle_sound()
+	case_key(KEY_E,true)
+	press("Orchard songbook")
+	press("Harvest dance")
+	assert(game.dance and player.playing)
+	game.reset_view()
+	assert(not game.dance and not player.playing)
+	case_key(KEY_E,true)
+	press("Orchard songbook")
 	press("Harvest order")
 	assert(book.order==[0,2,3,5,4,1])
 	press("1    Winesap")
