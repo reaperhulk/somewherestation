@@ -468,6 +468,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","library",[library.held,library.packed,library.seen])
 	if not glassworks.windows.is_empty() or not glassworks.draft.is_empty():
 		data.set_value("station","glassworks",[glassworks.windows,glassworks.draft,glassworks.delivered,glassworks.replacement])
+		if glassworks.windows.size()==3:
+			data.set_value("station","latest_door",glassworks.latest)
 	if quilt.given or not quilt.turns.is_empty():
 		data.set_value("station","quilt",[quilt.given,quilt.turns])
 	if lost.witness>=0 or lost.returned:
@@ -584,5 +586,5 @@ func restore(path: String) -> int:
 	if lost.returned==6:
 		quilt.restore(data.get_value("station","quilt",false))
 	if quilt.given==3:
-		glassworks.restore(data.get_value("station","glassworks",false))
+		glassworks.restore(data.get_value("station","glassworks",false),data.get_value("station","latest_door",-1))
 	return state[4]

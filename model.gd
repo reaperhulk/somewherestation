@@ -47,6 +47,7 @@ var musicians: MeshInstance3D
 var press: MeshInstance3D
 const OFFICE = 1 # Interior projection in the glass batch.
 const COACH_GLASS = 14
+const CLAPBOARD = 26
 const DECKING = 5
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
@@ -499,14 +500,15 @@ func depot():
 			part(Vector3(center.x,height,center.z)+axis*0.51,Vector3(0.07,1.04,0.07),WOOD,angles)
 
 func house(x,z,w,h,paint,station := false,shop := 0):
-	part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
-	for i in int(h/0.13):
-		if station:
+	if station:
+		part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
+		for i in int(h/0.13):
 			# The wall casts the shadow for the thin courses of siding.
 			part(Vector3(x,i*0.13+0.063,z+1.064),Vector3(w,0.123,0.029),
 				["dfbd88","d1aa74","e2bf8c","dab883"][i%4],Vector3(-0.105,0,0),5)
-		else:
-			part(Vector3(x,i*0.13,z+1.05),Vector3(w,0.024,0.04),WOOD)
+	else:
+		# Keep the course spacing in world units on all three false fronts.
+		part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint,Vector3.ZERO,0,CLAPBOARD)
 	for side in [-1,1]:
 		part(Vector3(x,h+0.34,z+side*0.86),Vector3(w+0.5,0.14,1.88),ROOF,Vector3(0.34*side,0,0))
 		# The shop roofs already carry standing seams in the rust shader.
@@ -790,7 +792,16 @@ func storefront(level: int):
 	part(Vector3(x,0.611,-0.984),Vector3(0.51,0.427,0.053),"416353")
 	part(Vector3(x,1.273,-0.984),Vector3(0.499,0.617,0.046),"ffbe56",Vector3.ZERO,4,SHOP_GLASS+level-1)
 	part(Vector3(x,0.923,-0.967),Vector3(0.579,0.045,0.07),trim)
-	part(Vector3(x+0.257,0.869,-0.929),Vector3(0.053,0.118,0.048),BRASS)
+	# Glazing beads, brass lock plate and round porcelain knob.
+	for side in [-1,1]:
+		part(Vector3(x+0.261*side,1.273,-0.965),Vector3(0.023,0.622,0.038),trim,Vector3.ZERO,5)
+		part(Vector3(x,1.273+0.321*side,-0.965),Vector3(0.545,0.025,0.038),trim,Vector3.ZERO,5)
+		part(Vector3(x+0.261*side,0.611,-0.956),Vector3(0.021,0.437,0.025),"789074",Vector3.ZERO,5)
+	var lock := Vector3(x+0.249,0.835,-0.94)
+	part(lock,Vector3(0.068,0.146,0.016),BRASS,Vector3.ZERO,5)
+	part(lock+Vector3(0,-0.039,0.009),Vector3(0.012,0.025,0.005),IRON,Vector3.ZERO,5)
+	part(lock+Vector3(0,0.025,0.022),Vector3(0.042,0.042,0.045),BRASS,Vector3.ZERO,5)
+	part(lock+Vector3(0,0.025,0.054),Vector3(0.076,0.076,0.066),"ffefc9",Vector3.ZERO,2)
 	part(Vector3(x,1.747,-0.985),Vector3(0.862,0.113,0.163),trim)
 	var coat: String = ["4a5570","722d38","a87944"][level-1]
 	var clerk := Vector3(x+1.16,0.29,-0.4)

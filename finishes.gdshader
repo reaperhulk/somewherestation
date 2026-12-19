@@ -34,7 +34,9 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL+vec3(0.,0.45,0.)); }
 		material = 4.0;
 	}
-	if(material==5.0) {
+	if (material==26.0) {
+		object_p.y = (p.y+size.y*0.5)/0.13;
+	} else if(material==5.0) {
 		// Project the plank count once per vertex, including the end grain.
 		object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
 		metres = n.y>0.7 ? p.zx : metres;
@@ -93,6 +95,14 @@ void fragment(){
 		ALBEDO = mix(paint,vec3(0.081,0.073,0.076)+max(0.,reflection)*vec3(0.16,0.22,0.27),glass);
 		ROUGHNESS = 0.34;
 		EMISSION = vec3(1.,0.396,0.074)*glass*fill*(material<14.5 ? 0.35 : 1.67)*dusk;
+	} else if (material>25.5) {
+		// Filter the narrow lap shadows to their average at valley scale.
+		float phase = fract(object_p.y);
+		float aa = min(0.5,fwidth(object_p.y));
+		float seam = 1.-smoothstep(0.016-aa,0.082+aa,min(phase,1.-phase));
+		float lip = 1.-smoothstep(0.0,0.045+aa,abs(phase-0.915));
+		float relief = 0.78+0.22*phase-0.55*seam+0.2*lip;
+		ALBEDO *= mix(relief,0.85,smoothstep(0.12,0.5,aa));
 	} else if (material>9.5) {
 		vec2 face = object_p.xy*vec2(1.0,-1.0)+0.5;
 		if (material>23.5) {

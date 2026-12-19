@@ -106,8 +106,13 @@ void fragment() {
 		int color = (design >> (2*tile)) & 3;
 		vec2 uv = (vec2(float(color),float(shop))+fract(pos))/3.;
 		vec3 glass = textureGrad(glasswork,uv,dFdx(pos)/3.,dFdy(pos)/3.).rgb;
-		ALBEDO = glass*0.35+sky*sky*0.044;
-		EMISSION = glass*(0.61+1.51*dusk)*(0.84+glow*0.41);
+		// Preserve saturated colors as the room lights come up. A rolled
+		// edge along the dark lead catches the sky when seen up close.
+		float lead = 1.-smoothstep(0.035,0.14,max(glass.r,max(glass.g,glass.b)));
+		vec2 slope = vec2(dFdx(lead),dFdy(lead))*(1.-smoothstep(0.002,0.009,aa));
+		NORMAL = normalize(NORMAL-vec3(slope*0.62,0.));
+		ALBEDO = glass*0.31+sky*sky*0.031+lead*0.047;
+		EMISSION = glass*(0.58+0.47*dusk)*(0.77+glow*0.36);
 	} else if (pane_type>1.5 && pane_type<2.5) {
 		// Etched stars in amber glass. Keep the points legible at the mail desk.
 		vec2 q = abs(pane)*vec2(1.,1.18);

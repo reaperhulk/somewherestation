@@ -20,6 +20,7 @@ const SEED := [0,1,2,1,2,0,2,0,1]
 var windows := []
 var draft := []
 var replacement := -1
+var latest := -1
 var delivered := -1 # -1 while designing, then one bit per completed row.
 
 func shop_index() -> int:
@@ -89,6 +90,7 @@ func deliver(p: int, f: int) -> String:
 	var shop: String = SHOPS[shop_index()]
 	if delivered!=7:
 		return shop+"    •    "+ROWS[row]+" row of glass arrived."
+	latest = shop_index()
 	if replacement>=0:
 		windows[replacement] = draft
 		replacement = -1
@@ -115,13 +117,15 @@ static func valid(a: Variant, shop: int) -> bool:
 		if shop>=0 and i in FIXED[shop] and a[i]!=SEED[i]: return false
 	return true
 
-func restore(data: Variant):
+func restore(data: Variant, recent: Variant = null):
 	if not data is Array or data.size()!=4 or not data[0] is Array or data[0].size()>3:
 		return
 	var full: bool = data[0].size()==3
 	for a in data[0]:
 		if not valid(a,-1 if full else windows.size()) or not fits(a): return
 		windows.append(a.duplicate())
+		latest = windows.size()-1
+	if full and recent is int and recent in range(3): latest = recent
 	if not data[3] is int or (data[3] not in range(3) if full else data[3]!=-1): return
 	if not valid(data[1],-1 if full else windows.size()): return
 	if not data[2] is int or data[2] not in range(-1,7): return

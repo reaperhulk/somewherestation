@@ -67,6 +67,7 @@ func check_signs(model, rows: Array, boards: Array):
 		return
 	var found := []
 	var decks := []
+	var fronts := 0
 	for node in model.get_children():
 		if not node is MultiMeshInstance3D or not node.multimesh.mesh is BoxMesh:
 			continue
@@ -83,11 +84,15 @@ func check_signs(model, rows: Array, boards: Array):
 				var deck := batch.get_instance_transform(i)
 				assert((deck*Vector3(0.5,0.5,0.5)).is_equal_approx(Vector3(5,0.34,6.35)))
 				assert((deck*Vector3(-0.5,-0.5,-0.5)).is_equal_approx(Vector3(-5,0,2.95)))
-			if id>=model.SIGN:
+			if id==model.CLAPBOARD:
+				assert(is_equal_approx(batch.get_instance_transform(i).origin.x,model.SHOP_X[fronts]))
+				fronts += 1
+			elif id>=model.SIGN:
 				assert(batch.mesh.material.get_shader_parameter("signs")==preload("res://art/signs.png"))
 				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
+	assert(fronts==(3 if model==game.street else 0))
 	assert(found==rows and decks==boards)
 
 func check_rods():
@@ -2353,7 +2358,7 @@ func check_glass():
 		projects_key()
 		press("Stained glass")
 	assert(game.street.glass.get_shader_parameter("designs")==g.designs() and old!=g.designs())
-	press("View Freight office")
+	assert(g.latest==0)
 	press("Visit the Freight office")
 	assert(game.porch==0)
 	ui.controls.hide()

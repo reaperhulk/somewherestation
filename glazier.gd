@@ -8,7 +8,7 @@ func build(ui, sample: int):
 	var g = ui.s.glassworks
 	var n: int = g.windows.size()
 	var active: bool = not g.draft.is_empty()
-	var shop: int = g.shop_index() if active or n==0 else (sample if sample>=0 else n-1)
+	var shop: int = g.shop_index() if active or n==0 else (sample if sample in range(n) else g.latest)
 	var editing: bool = active and g.delivered<0
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Stained glass    /    %d of 3 installed"%n)

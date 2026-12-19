@@ -477,7 +477,11 @@ The street cameras lift the depot and platform out together. The porch tour also
 
 The three semaphores share a single shadowless MultiMesh. Each adds 23 boxes, or 276 triangles. Only the blade, stripe and counterweight change transforms during a swing. The lamp changes color at the clear position. No signal geometry is allocated until the first installation.
 
+The workshop opens on the most recently installed door, including after a redesign and a reload.
+
 The door panes reuse the existing window geometry and glass material. The shader reads two bits per tile from each shop’s pattern and samples the same mipmapped 768 × 768 texture as the workshop. Only the pattern changes on arrival. The campaign gallery includes the three doors by day and at dusk. Regenerate the nine motifs with `python3 tests/glass_art.py` using Pillow. The campaign test enumerates all 19,683 arrangements and finds one, two and twelve possible patterns for the three initial commissions.
+
+Main Street uses filtered clapboard seams on the front walls in place of 56 projecting strips. The siding loses its tiny side profile. The glazing beads, brass locks and porcelain knobs share existing detail batches. With these changes, each door close-up at 1280 × 720 on Linux submitted 1,716 fewer primitives by day and at dusk. Draw calls stayed at 24, 22 and 26 respectively. These counts exclude shader cost, including the new relief along the lead around each pane.
 
 The three quilts share a 288-triangle cloth mesh and a mipmapped texture. The vertex shader moves the lower hems. Cloth stops drawing at 24 units, and the timber stands share the town batches. Comparing the same completed Main Street at 1280 × 720 before and after all three gifts, Eco went from 30 calls and 96,118 primitives to 31 and 97,558. Balanced went from 31 and 103,006 to 32 and 104,446. Ultra went from 41 and 151,472 to 42 and 153,272. These Linux software Vulkan counts exclude the cost of texture filtering and shading.
 
