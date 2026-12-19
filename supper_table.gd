@@ -79,8 +79,56 @@ func dish(c: Vector3, food: int):
 					["9b4818",skin,skin,skin,skin],9)
 				plank(pear+Vector3(0,.155,0),Vector3(.009,.032,.009),"593214")
 
+func place_card():
+	var c := Vector3(.239,.499,-.213)
+	plank(c+Vector3(0,.059,0),Vector3(.193,.118,.012),"ab672b")
+	plank(c+Vector3(0,.059,.007),Vector3(.181,.106,.004),CREAM)
+	# A printer’s miniature of No. 7 above two lines of type.
+	for i in 2:
+		plank(c+Vector3(0,.023+i*.014,.01),Vector3(.089+i*.04,.005,.002),"91462c")
+	plank(c+Vector3(0,.074,.01),Vector3(.103,.021,.003),BLUE)
+	plank(c+Vector3(-.035,.091,.01),Vector3(.035,.023,.003),BLUE)
+	plank(c+Vector3(.038,.092,.01),Vector3(.017,.017,.003),BLUE)
+	for i in 3:
+		plank(c+Vector3((i-1)*.034,.056,.01),Vector3(.018,.016,.003),BLUE)
+
+func chair():
+	var c := Vector3(1.034,0,.012)
+	for side in [-1,1]:
+		var foot := c+Vector3(0,0,side*.146)
+		plank(foot+Vector3(-.134,.135,0),Vector3(.034,.27,.034),"734025")
+		plank(foot+Vector3(.134,.32,0),Vector3(.038,.64,.038),"844427")
+		plank(foot+Vector3(0,.126,0),Vector3(.268,.027,.023),"9c582f")
+	# Brass straps cover the spliced leg.
+	for h in [.053,.099]:
+		plank(c+Vector3(.134,h,.146),Vector3(.043,.017,.043),"e9a240")
+	for h in [.43,.515,.60]:
+		plank(c+Vector3(.134,h,0),Vector3(.022,.055,.292),"b36730")
+	for i in 4:
+		plank(c+Vector3(-.128+.077*i,.279,0),Vector3(.074,.035,.354),"d99346" if i%2 else "bf7639")
+
+func sapling():
+	var base := Vector3(-1.045,-.36,.55)
+	turn(base,[Vector2(.033,0),Vector2(.021,.83),Vector2(.008,1.26)],["67412b","876035"],7)
+	for i in 16:
+		var angle := i*2.4
+		var direction := Vector3(sin(angle),0,cos(angle))
+		var root := base+Vector3.UP*(.85+i*.026)
+		var tip := root+direction*(.24-.008*i)+Vector3.UP*(.045+.039*(i%3))
+		var wing := direction.cross(Vector3.UP)*.058
+		var mid := root.lerp(tip,.55)
+		var ridge := mid+Vector3.UP*.037
+		for side in [-1,1]:
+			var edge: Vector3 = mid+wing*side
+			var normal := (tip-root).cross(wing).normalized()
+			if normal.y<0: normal = -normal
+			surface.set_color(Color(["719122","b8bf31","8ea531","97a726"][i%4]).srgb_to_linear())
+			surface.set_normal((normal+wing*side*9.).normalized())
+			for v in [root,edge,ridge,ridge,edge,tip] if side<0 else [root,ridge,edge,ridge,tip,edge]:
+				surface.add_vertex(v)
+
 func set_table(supper):
-	var key: int = supper.menu*8+supper.served
+	var key: int = supper.gifts*64+supper.menu*8+supper.served
 	if setting==key: return
 	setting = key
 	position = BASE
@@ -110,6 +158,9 @@ func set_table(supper):
 		if supper.served & (1<<p):
 			bottle(bottle_base(p),p)
 			dish(plate+Vector3.UP*.016,supper.ROUTES[supper.menu][p])
+	if supper.gifts & 1: place_card()
+	if supper.gifts & 2: sapling()
+	if supper.gifts & 4: chair()
 	var finish := StandardMaterial3D.new()
 	finish.vertex_color_use_as_albedo = true
 	finish.roughness = .46

@@ -558,7 +558,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
 	if cider.filled()==6: data.set_value("station","tastings",[cider.tasted]+cider.first)
-	if supper.menu>=0: data.set_value("station","supper",[supper.menu,supper.served]+supper.guests)
+	if supper.menu>=0: data.set_value("station","supper",[supper.menu,supper.served]+supper.guests+[supper.gifts])
 	if cider.omit.max()>=0: data.set_value("station","cider_plans",cider.omit)
 	if cider.index>=0: data.set_value("station","cider_orders",[cider.index,cider.sent]+cider.labels)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])

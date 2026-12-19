@@ -17,6 +17,9 @@ const LAST := [
 	"The orchard hands arrive with a sapling. They plant it beside the platform, just where the table will need shade next year.",
 	"The bridge crew arrives on the last whistle. Before they sit down they mend the short leg of your chair."
 ]
+const GIFTS := ["place card","sapling","mended chair"]
+const CODA := "You sit under the first two leaves of shade. The chair holds steady. On the back of your place card, in three different hands, someone has written “Supper again tomorrow?”"
+var gifts := 0
 var menu := -1
 var served := 0
 # Keep the last passenger town for each finished menu across replays.
@@ -38,19 +41,36 @@ func deliver(p: int) -> String:
 	served |= 1<<p
 	if served==7:
 		guests[menu] = p
+		gifts |= 1<<p
 		return "Supper is served    /    "+MENUS[menu][0]
 	return "Platform supper    /    "+DISHES[ROUTES[menu][p]]
 
 func restore(cider, data: Variant):
-	if cider.tasted!=511 or not data is Array or data.size()!=8: return
-	for i in data.size():
+	if cider.tasted!=511 or not data is Array or data.size() not in [8,9]: return
+	for i in 8:
 		if not data[i] is int: return
 		if i>=2 and data[i] not in range(-1,3): return
 	if data[0] not in range(6) or data[1] not in range(8): return
 	if data[1]==7 and data[2+data[0]]<0: return
 	menu = data[0]
 	served = data[1]
-	guests = data.slice(2)
+	guests = data.slice(2,8)
+	# Older stations only remember the last ending for each menu.
+	gifts = 0
+	for town in guests:
+		if town>=0: gifts |= 1<<town
+	if gifts and data.size()==9 and data[8] is int and data[8] in range(8):
+		gifts |= data[8]
+
+func gift_note(ui):
+	if gifts==7:
+		ui.copy(CODA)
+		return
+	var missing := []
+	for p in 3:
+		if not (gifts & (1<<p)): missing.append(ui.s.TOWNS[p]+" for the "+GIFTS[p])
+	if gifts: ui.copy("To keep another gift, finish a supper with "+" or ".join(missing)+".")
+	else: ui.copy("Each town leaves a different gift when its passengers arrive last.")
 
 func catalog(ui):
 	ui.heading("Platform supper    /    %d of 6"%(6-guests.count(-1)))
@@ -86,6 +106,7 @@ func page(ui, index: int):
 			ui.label(ui.sheet,"Served    /    "+row,17,ui.GREEN,true)
 		else:
 			ui.button(ui.sheet,"Preview "+row,ui.preview_route.bind(p*3+f)).disabled = ui.s.district.pledge>=0
+	if index==menu and (gifts!=7 or not active()): gift_note(ui)
 	if index==menu: ui.button(ui.sheet,"See the table",ui.view.bind(ui.game.supper_view))
 	if active():
 		ui.button(ui.sheet,"Back to tastings",ui.open.bind("tastings"),ui.INK)

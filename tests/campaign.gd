@@ -1969,7 +1969,19 @@ func check_platform_supper(s) -> bool:
 	assert(table.begin(s.cider,0))
 	for p in [2,1,0]:
 		assert(s.book_pair(p,p) and s.dispatch()>0)
-	assert(table.guests==[0,2,2,2,2,2])
+	assert(table.guests==[0,2,2,2,2,2] and table.gifts==5)
+	assert(table.begin(s.cider,0))
+	for p in [0,2,1]:
+		assert(s.book_pair(p,p) and s.dispatch()>0)
+	assert(table.guests==[1,2,2,2,2,2] and table.gifts==7)
+	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1 and s.supper.gifts==7)
+	var legacy := [0,7,1,2,2,2,2,2]
+	for data in [legacy,legacy+[true],legacy+[-1],legacy+[8],legacy+[0]]:
+		table.restore(s.cider,data)
+		assert(table.gifts==6 and table.guests==legacy.slice(2))
+	assert(s.supper.begin(s.cider,1))
+	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+	assert(s.supper.gifts==7 and s.supper.active() and not s.supper.served)
 	return true
 
 func check_orders(s) -> bool:

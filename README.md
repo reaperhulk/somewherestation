@@ -374,6 +374,8 @@ Choose **See the table** on the current menu to look behind the depot. Each arri
 
 Return through **Station notes** after the third train. The menu and the last party to arrive determine the supper story. **All menus** lets you revisit completed suppers or try another. Each menu remembers its most recent ending, even after a save. Choose **Set the table again** to try a different arrival order.
 
+Each town leaves a permanent gift the first time its passengers arrive last. Red Bluff brings a place card, Cottonwood plants a sapling and Silver Bend repairs your chair. Collect all three for one more scene. Replaying even a single menu in three orders works. Saves from before this update recover the gifts shown in their recorded endings.
+
 ### North Row
 
 After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.

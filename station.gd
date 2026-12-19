@@ -1332,7 +1332,7 @@ func supper_view():
 			break
 	yaw = PI+0.13
 	pitch = 0.55
-	distance = 2.28
+	distance = 2.78 if service.supper.gifts & 6 else 2.28
 	update_view()
 
 func goods_view():

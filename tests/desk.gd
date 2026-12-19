@@ -5611,6 +5611,17 @@ func check_blend_tiles():
 	await capture("supper-story")
 	press("See the table")
 	await capture("supper-full")
+	assert(table.gifts==2)
+	for last in [0,2]:
+		assert(table.begin(c,2))
+		for offset in [1,2,3]: table.deliver((last+offset)%3)
+		game.refresh()
+	assert(table.gifts==7)
+	ui.platform_supper()
+	assert(ui.sheet.get_children().any(func(child): return child is Label and child.text==table.CODA))
+	await capture("supper-gifts")
+	press("See the table")
+	await capture("supper-keepsakes")
 	for p in 3:
 		var cork: Vector3 = setting.to_global(setting.bottle_base(p)+Vector3.UP*.26)
 		assert(ui.guide.slot(game.camera.unproject_position(cork))==p)
