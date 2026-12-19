@@ -669,7 +669,7 @@ func _unhandled_input(event):
 				desk.open("makers")
 			elif desk.page=="notes":
 				desk.open("menu")
-			elif desk.page in ["first_lamp","tales"]:
+			elif desk.page in ["first_lamp","tales","tale_index"]:
 				desk.open("finale")
 			elif desk.page=="finale":
 				desk.leave_dedication()
@@ -727,6 +727,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if event.keycode==KEY_I and desk.page in ["finale","tales"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.open("tale_index")
 			return
 		if desk.page=="finale" and event.keycode>=KEY_1 and event.keycode<=KEY_9 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.dedication_ticket.pick(event.keycode-KEY_1)

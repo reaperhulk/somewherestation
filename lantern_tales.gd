@@ -136,4 +136,82 @@ func build(ui, n: int):
 			ui.button(browse,"Next printed tale",ui.read_tale.bind(printed_next)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if missing_next not in [-1,n]:
 			ui.button(browse,"Next unprinted tale",ui.read_tale.bind(missing_next)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	ui.button(footer,"Tale index    /    I",ui.open.bind("tale_index")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Back to the ticket    /    Esc",ui.open.bind("finale"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+# Match any stamps already on the ticket. Keep the last page when it fits.
+func match_ticket(picks: Array, current: int) -> int:
+	for step in 27:
+		var n := (current+step)%27
+		var trio := guests(n)
+		if (picks[0]<0 or picks[0]==trio[0]) and (picks[1]<0 or picks[1]==trio[1]) and (picks[2]<0 or picks[2]==trio[2]):
+			return n
+	return current
+
+func inscription(s) -> String:
+	if count()!=27 or -1 in s.seats.choices: return ""
+	if s.seats.choices[2]==0:
+		return "Edith’s apprentice binds the tales in blue cloth. Your old ticket is the bookplate. That first perfect E is still there."
+	return "Edith’s apprentice binds the tales in blue cloth. The endpapers are eastbound timetables. Every E is set in gold."
+
+func build_index(ui) -> Array:
+	var s = ui.s
+	var names: Array = s.letters.WRITERS
+	ui.sheet.add_theme_constant_override("separation",6)
+	ui.heading("Lantern tales    /    %d of 27 printed"%count())
+	ui.label(ui.sheet,"VALLEY GAZETTE     •     EVENING EDITIONS         /         Open any title to read it or choose its stamps.",15,ui.RED,true)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation",8)
+	grid.add_theme_constant_override("v_separation",4)
+	ui.sheet.add_child(grid)
+	for heading in ["Red Bluff","Cottonwood",names[6],names[7],names[8]]:
+		ui.label(grid,heading,16,ui.GREEN,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cells := []
+	for n in 27:
+		var trio := guests(n)
+		if n%3==0:
+			for town in 2:
+				var header: Label = ui.label(grid,names[trio[town]] if town or n%9==0 else "",16,ui.INK,town==0)
+				header.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var ready := bool(printed & (1<<n))
+		var unfinished := ready and ending(s,n).is_empty()
+		var mark := "?" if unfinished else ("•" if ready else "")
+		var title := "%02d%s   %s"%[n+1,mark,TALES[n][0]]
+		var cell: Button = ui.button(grid,title,ui.read_tale.bind(n),ui.RED if unfinished else ui.GREEN)
+		cell.custom_minimum_size = Vector2(246,37)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_font_size_override("font_size",15)
+		for state in ["normal","hover","pressed","focus"]:
+			var style := cell.get_theme_stylebox(state)
+			style.content_margin_top = 4
+			style.content_margin_bottom = 4
+			if state=="focus": style.border_color = Color("ff9e26")
+		if not ready:
+			cell.get_theme_stylebox("normal").bg_color = Color("ffefcb")
+			cell.add_theme_color_override("font_color",Color(ui.INK))
+			cell.add_theme_color_override("font_focus_color",Color(ui.INK))
+			cell.add_theme_color_override("font_hover_color",Color(ui.CREAM))
+		cell.tooltip_text = "%s    /    %s    /    %s"%[names[trio[0]],names[trio[1]],names[trio[2]]]
+		cells.append(cell)
+	var note := inscription(s)
+	ui.label(ui.sheet,note if note else "Plain paper    Unprinted                •    Printed                ?    Finish the window-seat conversation",15,ui.GREEN,true)
 	ui.button(ui.sheet,"Back to the ticket    /    Esc",ui.open.bind("finale"),ui.INK)
+	return cells
+
+func focus_index(cells: Array, back: Button, n: int):
+	for i in 27:
+		var key: Button = cells[i]
+		key.focus_next = key.get_path_to(cells[i+1] if i<26 else back)
+		key.focus_previous = key.get_path_to(cells[i-1] if i else back)
+		key.focus_neighbor_left = key.get_path_to(cells[i-1] if i%3 else key)
+		key.focus_neighbor_right = key.get_path_to(cells[i+1] if i%3<2 else key)
+		key.focus_neighbor_top = key.get_path_to(cells[i-3] if i>=3 else back)
+		key.focus_neighbor_bottom = key.get_path_to(cells[i+3] if i<24 else back)
+	back.focus_next = back.get_path_to(cells[0])
+	back.focus_neighbor_bottom = back.focus_next
+	back.focus_previous = back.get_path_to(cells[26])
+	back.focus_neighbor_top = back.focus_previous
+	cells[n].grab_focus()

@@ -183,6 +183,10 @@ Choose one stamp in each row and finish the circuit to print a **Lantern tale**.
 
 There are 27 trios and two possible endings for each story. Choose **Lantern tales** beside the ride button, browse the printed issues or find the next unprinted one. **Choose these stamps** sets all three passengers on the ticket for you. You can earn a lamp tile on the same circuit. Leaving early keeps that issue unprinted. Older saves start with an empty collection.
 
+Press **I** on the ticket or a story to open the **Tale index**. Follow the Red Bluff and Cottonwood names down the left and the Silver Bend names across the top. The index starts on a story matching your stamps, even if you only picked one or two. Click a title or use the arrow keys and Return. **Esc** goes back to the ticket. Browsing leaves your stamps alone until you choose a trio.
+
+Plain paper marks an unprinted tale. A **?** marks a printed issue waiting for a window-seat conversation. A **•** marks a finished story. Finish all 27 to see how Edith’s apprentice binds the collection. Look for a detail from your first ride together.
+
 With a stamp selected, the camera starts beside the coach and follows it out of the station. The first three occupied windows represent Red Bluff, Cottonwood and Silver Bend. The fourth represents the guest lighting the first lamp. Look for a pupil’s braids for Mrs. Reed, a cornet for Mr. Bell or a surveyor’s field glass for Marta. These silhouettes represent traveling parties and some share a design. Clear all three stamp choices for the locomotive opening.
 
 Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town without a selected stamp remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.

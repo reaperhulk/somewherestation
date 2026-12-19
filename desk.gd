@@ -531,7 +531,7 @@ func open(which: String):
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers"]:
 		register_tab = 0
 	dedication_ticket = null
-	if which not in ["finale","first_lamp","tales"] and not (which=="seat" and seat_return=="tales"):
+	if which not in ["finale","first_lamp","tales","tale_index"] and not (which=="seat" and seat_return=="tales"):
 		night_picks.fill(-1)
 	clear_fiddle()
 	set_desk_focus(false)
@@ -552,6 +552,7 @@ func open(which: String):
 	var reader := 0
 	var cab_cells := []
 	var song_cells := []
+	var tale_cells := []
 	if which not in ["papers","local_news"]: papers = null
 	page = which
 	guide.hide()
@@ -818,6 +819,9 @@ func open(which: String):
 			specials()
 		"tile":
 			counter_tile()
+		"tale_index":
+			if previous=="finale": tale_index = s.charter.tales.match_ticket(night_picks,tale_index)
+			tale_cells = s.charter.tales.build_index(self)
 		"tales":
 			s.charter.tales.build(self,tale_index)
 		"first_lamp":
@@ -839,6 +843,7 @@ func open(which: String):
 			button(ride,"Ride the night train    /    16 seconds",game.night_train,RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tale_button = button(ride,s.charter.tales.cover(night_picks),browse_tales)
 			tale_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(ride,"Index    /    I",open.bind("tale_index"),INK)
 			if s.seats.choices.count(-1)<9:
 				var name_text: String = "Stationmaster" if s.charter.lamp_guest<0 else s.letters.WRITERS[s.charter.lamp_guest]
 				button(sheet,"Light the first lamp    /    "+name_text,open.bind("first_lamp"))
@@ -881,7 +886,9 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if page=="postmarks":
+	if page=="tale_index":
+		s.charter.tales.focus_index(tale_cells,choices[-1],tale_index)
+	elif page=="postmarks":
 		focus_grid(cab_cells,choices)
 		cab_cells[postmark].grab_focus()
 	elif page=="songbook":
@@ -969,6 +976,8 @@ func open(which: String):
 		var lamp_index: int = 0 if selected<0 else selected+1-s.seats.choices.slice(0,selected).count(-1)
 		choices[lamp_index].grab_focus()
 	elif page=="finale" and previous=="first_lamp":
+		choices[3].grab_focus()
+	elif page=="finale" and previous=="tale_index":
 		choices[2].grab_focus()
 	elif page=="finale" and previous=="tales":
 		tale_button.grab_focus()

@@ -785,6 +785,10 @@ func check_connections() -> bool:
 	for n in 27:
 		var trio: Array = tales.guests(n)
 		assert(tales.number(trio)==n and trio[0] in range(3) and trio[1] in range(3,6) and trio[2] in range(6,9))
+		assert(tales.match_ticket(trio,(n+9)%27)==n)
+		var partial := [-1,trio[1],-1]
+		var match_id: int = tales.match_ticket(partial,(n+4)%27)
+		assert(tales.guests(match_id)[1]==trio[1] and tales.match_ticket(partial,n)==n)
 		assert(tales.publish(trio) and not tales.publish(trio) and tales.count()==n+1)
 		var tale: Array = tales.TALES[n]
 		assert(tale[0] not in titles and tale[2] in trio)
@@ -797,6 +801,12 @@ func check_connections() -> bool:
 			endings.append(last)
 		copy.seats.choices[tale[2]] = -1
 	assert(tales.next(26,true)==0 and tales.next(0,false)==-1)
+	assert(tales.inscription(copy)=="")
+	copy.seats.choices.fill(0)
+	assert(tales.inscription(copy).contains("ticket"))
+	copy.seats.choices[2] = 1
+	assert(tales.inscription(copy).contains("timetables"))
+	copy.seats.choices.fill(-1)
 	assert(copy.save_game(SLOT,2)==OK and copy.restore(SLOT)==2)
 	assert(copy.charter.tales.count()==27 and copy.charter.memories(copy)==scenes)
 	for bad in [-1,1<<27,"7",false]:
