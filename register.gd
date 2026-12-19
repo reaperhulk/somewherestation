@@ -19,7 +19,8 @@ const MAX_CHARGES := 15
 # A switch crew order can ride on a lantern train.
 # A sketchbook page may ride on the same service.
 # A tagged lending crate can share the freight car.
-const MAX_NOTES := 26
+# A western train can also open a shop on Bluff Street.
+const MAX_NOTES := 27
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

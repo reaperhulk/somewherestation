@@ -386,6 +386,14 @@ func whole_line():
 	yaw = -.14
 	update_view()
 
+func bluff_view(i := -1):
+	reset_view()
+	focus = Vector3(-24 if i<0 else bluff.lot(i),1.66,-2.4)
+	distance = 19.8 if i<0 else 8.5
+	pitch = .36 if i<0 else .235
+	yaw = PI-.19
+	update_view()
+
 func west_view():
 	reset_view()
 	focus = Vector3(-24,1.45,3.)
@@ -410,7 +418,7 @@ func act(i):
 			if i==2:
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
-	elif i == 3 and not moving and service.dispatch():
+	elif i == 3 and not moving and service.dispatch(westbound()):
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
 		if street and service.day-1 in service.yard.repairs.dates:
@@ -628,6 +636,7 @@ func refresh():
 		bluff = Bluff.new()
 		add_child(bluff)
 		bluff.build(self)
+	if bluff and not moving: bluff.populate(service.bluff_street)
 	paint_boxcar()
 	paint_coach()
 	var received: int = 9-service.keepsakes.dates.count(0)
@@ -833,6 +842,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page in ["bluff_letter","bluff_book"]:
+				desk.open("bluff_book" if desk.page=="bluff_letter" else "west")
+				return
 			if desk.page=="options":
 				desk.leave_settings()
 				return
@@ -1872,7 +1884,7 @@ func update_view():
 		position_train()
 	# Lift the mountain away for an unobstructed ride through the cut.
 	tunnel.visible = not follow
-	if bluff: bluff.ridge.visible = not follow
+	if bluff: bluff.ridge.visible = not follow and not (focus.x< -17. and focus.z<0. and cos(yaw)< -.3)
 	var heading := yaw
 	if follow:
 		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
@@ -1973,6 +1985,7 @@ func _process(delta):
 			var at := bluff.arrival/bluff.duration
 			var leave := (bluff.arrival+bluff.DWELL)/bluff.duration
 			if previous<at and journey>=at and journey<leave:
+				bluff.populate(service.bluff_street)
 				desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
 				play_effect(preload("res://audio/bell.wav"))
 			if previous<leave and journey>=leave and journey<1.:

@@ -101,6 +101,7 @@ var practice
 var prior_receipt
 var preview_cell := -1
 var loading_view: Button
+var bluff_shop := 0
 var west_button: Button
 var footer := HBoxContainer.new()
 var controls := VBoxContainer.new()
@@ -893,6 +894,10 @@ func open(which: String):
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
 			button(sheet,"Back",close,INK)
+		"bluff_book":
+			s.bluff_street.book(self)
+		"bluff_letter":
+			s.bluff_street.note(self,bluff_shop)
 		"west":
 			heading("The Red Bluff line")
 			copy("Marta’s survey crew found a way across the creek. The general store sends goods over the new trestles. The local train still takes the old curve.")
@@ -905,6 +910,9 @@ func open(which: String):
 			elif s.done!=7:
 				copy("Finish booking the train to depart.")
 			button(sheet,("Run west    /    26½ seconds    •    +$%d"%s.quote() if s.done==7 else "Run west    /    26½ seconds"),game.run_west,RED).disabled = not game.Bluff.eligible(s)
+			var shop: int = s.bluff_street.pending(s)
+			var shop_detail: String = "Open the "+s.bluff_street.SHOPS[shop].to_lower() if shop>=0 else "%d of 5 open"%s.bluff_street.count()
+			button(sheet,"Bluff Street    /    "+shop_detail,open.bind("bluff_book"))
 			button(sheet,"Visit Red Bluff",view.bind(game.west_view))
 			button(sheet,"See the whole railway",view.bind(game.whole_line))
 			button(sheet,"Back to the local train",close,INK)

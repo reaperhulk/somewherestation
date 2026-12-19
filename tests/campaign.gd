@@ -3,6 +3,7 @@ const Service = preload("res://service.gd")
 const SLOT = "user://campaign-test.cfg"
 
 func _init():
+	assert(check_bluff_street())
 	var mixed = Service.new()
 	assert(mixed.select(0,1) and mixed.select(1,2))
 	assert(mixed.quote()==27)
@@ -2505,3 +2506,44 @@ func check_tomorrow():
 		data.set_value("station","penciled",bad)
 		assert(data.save(SLOT)==OK)
 		assert(copy.try_restore(SLOT)==2 and copy.penciled.is_empty())
+
+func check_bluff_street() -> bool:
+	var s = Service.new()
+	for i in 6:
+		assert(s.book_pair(i%3,i%3) and s.serve(2) and s.dispatch()>0)
+		if i in [0,2,5]: assert(s.improve())
+	assert(s.level==3 and s.bluff_street.count()==0)
+	for last in 5:
+		var source = s
+		for step in 5:
+			var i := (last+1+step)%5
+			var key: int = source.bluff_street.TRAINS[i]
+			assert(source.book_pair(key/3,key%3) and source.serve(2))
+			assert(source.bluff_street.pending(source)==i)
+			var stamp: int = source.day
+			var cash: int = source.funds+source.quote()
+			assert(source.dispatch(true)>0)
+			assert(source.funds==cash and source.bluff_street.dates[i]==stamp)
+			assert(source.register.entries[0].notes[0].contains(source.bluff_street.SHOPS[i]))
+			assert(source.save_game(SLOT,2)==OK)
+			var next = Service.new()
+			assert(next.try_restore(SLOT)==2 and next.bluff_street.dates==source.bluff_street.dates)
+			assert(next.bluff_street.count()==step+1)
+			source = next
+		assert(source.bluff_street.dates.find(source.bluff_street.dates.max())==last)
+		var dates: Array = source.bluff_street.dates.duplicate()
+		assert(source.book_pair(0,0) and source.serve(2) and source.dispatch(true)>0)
+		assert(source.bluff_street.dates==dates)
+		s = Service.new()
+		s.level = 3
+		s.day = 7
+		s.stamps = [2,2,2]
+	var store = Service.new()
+	store.level = 2
+	store.day = 9
+	for data in [[4,0,4,0,0],[0,0,0,7,0],[0,9,0,0,0],[3,0,0,0,0],["map",0,0,0,0]]:
+		store.bluff_street.restore(store,data)
+		assert(store.bluff_street.count()==0)
+	store.bluff_street.restore(store,[4,6,7,0,0])
+	assert(store.bluff_street.count()==3)
+	return true

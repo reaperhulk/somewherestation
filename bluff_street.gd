@@ -1,0 +1,82 @@
+extends RefCounted
+
+# Planner keys, passenger row first. The store opens freight service,
+# then the hotel makes the last two connections possible.
+const TRAINS := [0,3,6,1,2]
+const SHOPS := ["Map room","Feed store","Tin shop","Reading room","Bakery"]
+const OWNERS := ["Marta","Tomás","Ramón","Edith","Elena"]
+const WORDS := [
+	"Marta spreads the survey across two desks. A boy runs his finger over the new line, right off the paper and up her sleeve. She fetches another sheet.",
+	"Tomás hangs an oat sack on the door to show the store is open. The first customer walks in on four legs, still hitched to a cart.",
+	"Ramón cuts a whistle from the last scrap of roof tin. Now the little ones along the fence can bring the whole procession to a halt.",
+	"Edith has left space for one more reader at the table. A freight hand pulls up the chair and reads the weather aloud to his sleeping daughter.",
+	"Elena sets a tray on the blue tile. The first five loaves are for the neighbors. The sixth rides back to the station in your hatbox."
+]
+const ENDINGS := [
+	"Marta draws a square around the five doorways and writes ‘town’ inside it.",
+	"Tomás leads the mare past five open doors. She knows which one keeps the oats.",
+	"Ramón blows his little whistle. Five shopkeepers step out onto the walk.",
+	"Edith sets five addresses in type. At last the Gazette has a street directory.",
+	"Elena makes a sixth delivery. This time the crew brings their own plates."
+]
+var dates := [0,0,0,0,0]
+
+func count() -> int:
+	return 5-dates.count(0)
+
+func restore(s, data: Variant):
+	if s.level<2 or not s.integers(data,5,0): return
+	for i in 5:
+		var day: int = data[i]
+		if not day: continue
+		if day>=s.day or day<4 or data.count(day)>1 or (i>=3 and (s.level<3 or day<7)): return
+		for row in s.register.entries:
+			if row.day==day and row.pair[0]*3+row.pair[1]!=TRAINS[i]: return
+	dates = data.duplicate()
+
+func pending(s) -> int:
+	if s.done!=7 or s.level<2 or s.district.pledge>=0 or s.album.selected>=0: return -1
+	var i := TRAINS.find(s.manifest[0]*3+s.manifest[1])
+	if i<0 or dates[i] or (i>=3 and s.level<3): return -1
+	return i
+
+func deliver(s, notes: Array):
+	var i := pending(s)
+	if i<0: return
+	dates[i] = s.day
+	notes.append("Red Bluff    •    "+SHOPS[i]+" opened")
+
+func book(ui):
+	var s = ui.s
+	ui.heading("Bluff Street    /    %d of 5"%count())
+	if count()==5:
+		ui.copy(ENDINGS[dates.find(dates.max())])
+	else:
+		ui.copy("Choose a shop to preview its train. Book both fares and fill the tender, then choose 6 and Run west. Local trains and donations leave the lot open.")
+		if s.district.pledge>=0: ui.copy("Finish or cancel the donation to plan a shop.")
+		elif s.album.selected>=0: ui.copy("Finish the photograph on the local line first.")
+	for i in 5:
+		var key: int = TRAINS[i]
+		if dates[i]:
+			ui.button(ui.sheet,"%s    /    Day %d    •    Read"%[SHOPS[i],dates[i]],read.bind(ui,i))
+		else:
+			var route := "%s passengers    •    %s freight"%[s.TOWNS[key/3],s.TOWNS[key%3]]
+			var locked: bool = i>=3 and s.level<3
+			if locked: route = "Build the Copper Hotel"
+			if pending(s)==i:
+				ui.button(ui.sheet,SHOPS[i]+"    /    Ready to run west",ui.open.bind("west"),ui.RED)
+			else:
+				ui.button(ui.sheet,SHOPS[i]+"    /    "+route,ui.preview_route.bind(key),ui.RED).disabled = locked or s.district.pledge>=0 or s.album.selected>=0
+	if count(): ui.button(ui.sheet,"Walk Bluff Street",ui.view.bind(ui.game.bluff_view))
+	ui.button(ui.sheet,"Back to the line",ui.open.bind("west"),ui.INK)
+
+func read(ui, i: int):
+	ui.bluff_shop = i
+	ui.open("bluff_letter")
+
+func note(ui, i: int):
+	ui.heading(SHOPS[i]+"    /    Day %d"%dates[i])
+	ui.label(ui.sheet,"Red Bluff    •    "+OWNERS[i],19,ui.GREEN,true)
+	ui.copy(WORDS[i])
+	ui.button(ui.sheet,"Visit the "+SHOPS[i].to_lower(),ui.view.bind(ui.game.bluff_view.bind(i)),ui.RED)
+	ui.button(ui.sheet,"Back to Bluff Street",ui.open.bind("bluff_book"),ui.INK)

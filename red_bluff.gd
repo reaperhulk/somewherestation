@@ -116,7 +116,7 @@ func height(terrain, x: float, z: float) -> float:
 	var margin := absf(Vector2(minf(x+28.,0.),z).length()-5.5)
 	var ridge_height := smoothstep(6.,10.,absf(z))*1.2
 	var hill: float = .32+.61*terrain.noise.get_noise_2d(x,z)+ridge_height
-	var yard := smoothstep(3.6,6.5,absf(x+24.))
+	var yard := maxf(smoothstep(6.5,7.5,absf(x+24.)),smoothstep(3.9,5.2,absf(z)))
 	var y: float = hill*yard*smoothstep(1.1,2.8,margin)-.012
 	return lerpf(y,terrain.elevation(-16.,z),smoothstep(-17.5,-16.,x))
 
@@ -156,7 +156,7 @@ func ground(terrain, model):
 	for i in 770:
 		var x := brush.rng.randf_range(-35.75,-16.3)
 		var z := brush.rng.randf_range(-9.7,9.7)
-		if absf(Vector2(minf(x+28.,0.),z).length()-5.5)<1. or (absf(x+24.)<4. and z>0.): continue
+		if absf(Vector2(minf(x+28.,0.),z).length()-5.5)<1. or (absf(x+24.)<4. and z>0.) or (absf(x+24.)<6.54 and z<0. and z> -4.): continue
 		var size := brush.rng.randf_range(.24,.73)
 		brush.plant(Vector3(x,height(terrain,x,z)-.05,z),size,size,[2,4,5,2,3][i%5])
 	brush.upload()
@@ -202,3 +202,111 @@ func depot(m):
 		m.part(crate,Vector3(.72,.65,.71),"c58b52")
 		for k in [-1,1]:
 			m.part(crate+Vector3(k*.23,0,0),Vector3(.046,.67,.73),"5c4733")
+
+var shops: Node3D
+var opened := 0
+
+static func lot(i: int) -> float:
+	return -24.+(2-i)*2.64
+
+func populate(street):
+	if opened==street.count(): return
+	if shops: shops.queue_free()
+	opened = street.count()
+	var walk := Model.new()
+	shops = walk
+	add_child(walk)
+	for i in 5:
+		if street.dates[i]: storefront(walk,i)
+	walk.finish()
+
+# Each facade faces the homebound rails. Group all five buildings into
+# common batches, with a shadowless batch for the fine joinery.
+func storefront(m, i: int):
+	var p := Vector3(lot(i),0,-1.95)
+	var height: float = [2.49,2.44,2.83,2.59,2.68][i]
+	var wall: String = ["cd8758","974733","396260","c2a068","dfab76"][i]
+	var trim: String = ["254956","f0bd76","efdbaf","38614e","aa462e"][i]
+	var ink: String = ["203944","5b241c","1c4142","284632","80331e"][i]
+	var adobe := i==0 or i==4
+	m.part(p+Vector3(0,.09,-.28),Vector3(2.63,.23,2.52),"9e663b",Vector3.ZERO,0,m.DECKING,22)
+	m.part(p+Vector3(0,height*.5,0),Vector3(2.38,height,1.83),wall,Vector3.ZERO,0,3 if adobe else 0)
+	m.part(p+Vector3(0,height+.03,0),Vector3(2.48,.14,1.95),"bd7954" if adobe else m.ROOF)
+	if adobe:
+		for x in [-1.13,1.13]:
+			m.part(p+Vector3(x,height+.16,0),Vector3(.16,.28,1.94),wall,Vector3.ZERO,0,3)
+		for j in 6:
+			m.part(p+Vector3((j-2.5)*.415,height-.055,-.99),Vector3(.109,.11,.34),m.WOOD)
+	else:
+		for j in 7:
+			m.part(p+Vector3(0,.39+.218*j,-.925),Vector3(2.38,.022,.025),ink,Vector3.ZERO,5)
+		m.part(p+Vector3(0,height+.1,-.89),Vector3(2.43,.48,.17),wall)
+		for x in [-1.15,1.15]:
+			m.part(p+Vector3(x,height*.5+.15,-.96),Vector3(.114,height+.29,.12),trim)
+		m.part(p+Vector3(0,height+.34,-.93),Vector3(2.56,.128,.28),trim)
+		m.part(p+Vector3(0,height+.22,-1.),Vector3(2.46,.08,.17),ink,Vector3.ZERO,5)
+	# Glazed door, recessed shop window, sill and painted sash.
+	m.part(p+Vector3(.68,.99,-.94),Vector3(.78,1.67,.11),trim)
+	m.part(p+Vector3(.68,.99,-1.01),Vector3(.62,1.54,.06),ink)
+	m.part(p+Vector3(.68,1.31,-1.05),Vector3(.49,.73,.044),"7ba4a1",Vector3.ZERO,5,2)
+	m.part(p+Vector3(.68,.56,-1.05),Vector3(.47,.48,.033),trim,Vector3.ZERO,5)
+	m.part(p+Vector3(.429,.945,-1.094),Vector3(.055,.07,.066),m.BRASS,Vector3.ZERO,5)
+	m.part(p+Vector3(-.46,1.19,-.97),Vector3(1.19,1.22,.14),trim)
+	m.part(p+Vector3(-.46,1.19,-1.046),Vector3(1.06,1.1,.05),"253e42",Vector3.ZERO,5,2)
+	m.part(p+Vector3(-.46,.59,-1.058),Vector3(1.23,.088,.24),trim)
+	for k in 2:
+		m.part(p+Vector3(-.64+.36*k,1.19,-1.088),Vector3(.034,1.12,.038),"f5cf91",Vector3.ZERO,5)
+	m.part(p+Vector3(-.46,1.34,-1.09),Vector3(1.09,.042,.042),"f5cf91",Vector3.ZERO,5)
+	var y := height-.31 if adobe else height+.009
+	m.part(p+Vector3(0,y,-1.014),Vector3(2.12,.36,.1),ink)
+	var sign := Label3D.new()
+	sign.position = p+Vector3(0,y,-1.079)
+	sign.rotation.y = PI
+	sign.font_size = 56
+	sign.pixel_size = .0042
+	sign.outline_size = 0
+	sign.modulate = Color("ffe3ad")
+	sign.double_sided = false
+	sign.visibility_range_end = 28.
+	sign.text = ["SURVEY","FEED & SEED","TINSMITH","READING ROOM","PANADERÍA"][i]
+	m.add_child(sign)
+	if i in [2,4]:
+		m.part(p+Vector3(-.71,height+.35,.46),Vector3(.35,.83,.38),"8d442c")
+		m.part(p+Vector3(-.71,height+.76,.46),Vector3(.46,.125,.47),"76362b")
+	if i==3:
+		for j in 12:
+			var h := .27+.06*(j%3)
+			m.part(p+Vector3(-.89+j*.079,.65+h*.5,-1.125),Vector3(.071,h,.085),["84582e","a34632","34674f","b98945"][j%4],Vector3.ZERO,5)
+	if i in [1,4]:
+		for j in 11:
+			m.part(p+Vector3((j-5)*.21,1.944,-1.263),Vector3(.21,.07,.64),trim if j%2 else "ffe6b3",Vector3(-.28,0,0),5)
+		for side in [-1,1]:
+			m.part(p+Vector3(1.02*side,1.,-1.432),Vector3(.062,1.68,.061),trim)
+	# A trade at each window, down to the little folded lip on the pails.
+	var sill := p+Vector3(-.46,.65,-1.18)
+	match i:
+		0:
+			for j in 4:
+				var roll := sill+Vector3((j-1.5)*.193,.07,-.03)
+				m.part(roll,Vector3(.14,.29,.14),"efd095",Vector3(PI*.5,0,0),1)
+				m.part(roll+Vector3(0,0,-.146),Vector3(.083,.008,.083),"75432c",Vector3(PI*.5,0,0),1)
+		1:
+			for j in 3:
+				var bale := sill+Vector3(.235 if j==0 else -.235 if j==1 else 0.,.118+.238*int(j==2),-.02)
+				m.part(bale,Vector3(.44,.22,.27),"daa451",Vector3.ZERO,5)
+				for side in [-1,1]:
+					m.part(bale+Vector3(.124*side,0,0),Vector3(.025,.232,.282),"713f24",Vector3.ZERO,5)
+		2:
+			for j in 3:
+				var jar := sill+Vector3((j-1)*.31,.0,0)
+				var h := .24+.083*j
+				m.part(jar+Vector3.UP*h*.5,Vector3(.25,h,.25),"a4b2b3",Vector3.ZERO,1,2)
+				m.part(jar+Vector3.UP*h,Vector3(.28,.033,.28),"ddede0",Vector3.ZERO,1,2)
+				m.part(jar+Vector3.UP*(h+.034),Vector3(.072,.05,.072),m.BRASS,Vector3.ZERO,1,2)
+		4:
+			m.part(sill+Vector3(0,.028,0),Vector3(1.08,.052,.36),"a66938",Vector3.ZERO,5)
+			for j in 3:
+				var loaf := sill+Vector3((j-1)*.343,.13,0)
+				m.part(loaf,Vector3(.322,.224,.275),"efaa4f",Vector3.ZERO,2)
+				for side in [-1,1]:
+					m.part(loaf+Vector3(.049*side,.093,0),Vector3(.024,.025,.134),"a7542a",Vector3(0,.35,0),5)

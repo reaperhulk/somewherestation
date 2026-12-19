@@ -44,6 +44,20 @@ Send survey stakes to Red Bluff and look for four red flags beyond the creek. Bu
 - The longer run takes about 26½ seconds. The camera follows the train and settles on the booked car during a three-second stop. The boxcar gets the dock when both bookings are for Red Bluff. Press **F** to leave the ride camera. The train returns along the original east tunnel track.
 - Either route advances one day and pays the quoted fare once at dispatch. Reloading an in-progress trip resumes at the home platform.
 
+### Build Bluff Street
+
+Open **6 → Bluff Street** to see the five lots facing the homebound rails. Choose an empty lot to preview both fares. Book them, fill the tender and choose **6 → Run west**. The general store opens the first three routes. Build the Copper Hotel for the last two.
+
+| Lot | Passengers | Freight |
+| --- | --- | --- |
+| Marta’s map room | Red Bluff | Red Bluff |
+| Tomás’s feed store | Cottonwood | Red Bluff |
+| Ramón’s tin shop | Silver Bend | Red Bluff |
+| Edith’s reading room | Red Bluff | Cottonwood |
+| Elena’s bakery | Red Bluff | Silver Bend |
+
+Each first delivery adds a dated story and a permanent storefront. Local and donated trips keep the lot available. Select a completed shop to read its story or go straight to its window. Choose **Walk Bluff Street** to see the row. The last shop to open determines how the neighbors celebrate. Existing railways start with empty lots.
+
 ### Connecting trains
 
 On day one, take Tomás and the ranch hands to Cottonwood and send the sheet music to Silver Bend. Both towns keep what you sent. Open **Town → Waybills** to see the arrival day on each received stub. When one train can finish both requests, the preview names the missing passengers and cargo beside their destinations. Once the train returns, press **G** and choose **Preview swap** to see the return fares. This shortcut appears on any register page where swapping the two towns would earn two stamps today. It leaves your tickets alone until you confirm. On day two, open **Town** or press **J**, then choose **Waybills**. The marks on each waybill show what arrived and what’s still due. Read the note from town and choose **Preview connection** to see a train that can finish the job.

@@ -25,6 +25,7 @@ const PROJECT_NOTES = [
 	"Open Red Bluff to passenger trains. Earn another $4 per trip.",
 	"Light the way home and celebrate the opening of the valley railway."
 ]
+var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
 var funds := 0
 var level := 0
@@ -365,7 +366,7 @@ func serve(index: int) -> bool:
 	done |= 1<<index
 	return true
 
-func dispatch() -> int:
+func dispatch(west := false) -> int:
 	if done != 7:
 		return 0
 	var charges := {}
@@ -377,6 +378,7 @@ func dispatch() -> int:
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
+	if west: bluff_street.deliver(self,notes)
 	if picnic.matches(self,town,manifest[1]):
 		notes.append(picnic.deliver(self,town))
 	elif introductions.aboard>=0:
@@ -521,6 +523,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
+	if bluff_street.count(): data.set_value("station","bluff_street",bluff_street.dates)
 	if not penciled.is_empty(): data.set_value("station","penciled",penciled)
 	data.set_value("station","stamps",stamps)
 	if charter.waiting():
@@ -681,6 +684,8 @@ func try_restore(path: String) -> int:
 	register.restore(data.get_value("station","register",[]),day)
 	funds = state[1]
 	level = state[2]
+	bluff_street = preload("res://bluff_street.gd").new()
+	bluff_street.restore(self,data.get_value("station","bluff_street",[]))
 	done = state[3]
 	stamps = routes
 	manifest = chosen
