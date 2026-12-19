@@ -39,6 +39,12 @@ Highlight a fare in the trip planner and press **F** or choose **Compare**. The 
 
 The fare breakdown lists each charge once, including market day, postage and project bonuses. Press **J** for the work each trip would do and **N** to turn the page. Differences come first, followed by the charges or jobs the two trips share. Press **Esc** to return to the original fare or choose **Preview alternative** to highlight the other one. Your train keeps its current bookings until you confirm a trip in the planner.
 
+### Mark a freight tag
+
+Press **2** during a charter shipment to help the porter. Tie a bell to a survey stake, choose the ornament for Edith’s press or pack something for the clinic. The train pauses while you read. Either choice is free and stays on the tag. Press **Esc** to leave the choice for later.
+
+If the freight arrives first, find its tag in **Town → Waybills**. Bring the passengers to earn the stamp and read what happened in **Letters from the valley → Freight tag**. All nine tags are available through the letters even on older saves. A repeat shipment of local goods leaves the original tag alone.
+
 ### Take a window seat
 
 During each of the nine charter passenger journeys, press **1** or choose **Window seat** to sit beside a traveler. The train pauses while you read. Help Marta trace the pass on her map, offer Ben some advice about horses or coax a first solo from a young cornet player. Pick one of two responses to keep that memory, or press **Esc** to carry on without choosing. Neither response changes the fare or stamps.

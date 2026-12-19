@@ -46,6 +46,8 @@ var favorite_slot := -1
 var first_ride := false
 var letter_route := 0
 var letter_index := 0
+var tag_index := 0
+var tag_return := ""
 var waybill_town := 0
 var edition := 0
 var gazette_focus := 0
@@ -481,6 +483,9 @@ func update():
 	if s.fair.opened:
 		actions[4].text = "5   Town   •   North Row"
 	actions[4].disabled = game.moving
+	if game.moving and s.tags.aboard>=0:
+		actions[1].disabled = false
+		actions[1].text = "2   Freight tag\n"+s.TOWNS[s.tags.aboard/3]
 	if game.moving and s.introductions.aboard>=0:
 		actions[0].disabled = false
 		actions[0].text = "1   Shared carriage"
@@ -498,7 +503,9 @@ func update():
 
 func choose(index: int):
 	if game.moving:
-		if index==0 and page=="" and s.introductions.aboard>=0:
+		if index==1 and page=="" and s.tags.aboard>=0:
+			read_tag(s.tags.aboard)
+		elif index==0 and page=="" and s.introductions.aboard>=0:
 			seat_return = ""
 			show_carriage(s.introductions.aboard)
 		elif index==0 and page=="" and s.seats.aboard>=0:
@@ -750,6 +757,8 @@ func open(which: String):
 			button(sheet,"Inés’s cider recipes",open.bind("cider"))
 			button(sheet,"Watch the band",view.bind(game.concert))
 			button(sheet,"Back to the railway",close,RED)
+		"freight_tag":
+			s.tags.page(self,tag_index)
 		"waybill":
 			waybill()
 		"signal_report":
@@ -940,7 +949,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -971,6 +980,9 @@ func open(which: String):
 		focus_grid(sewing.cells,choices)
 	elif glazier and not glazier.cells.is_empty():
 		focus_grid(glazier.cells,choices)
+	elif page in ["answer","waybill"] and previous=="freight_tag":
+		for choice in choices:
+			if choice.text.begins_with("Freight tag"): choice.grab_focus()
 	elif page=="yard" and previous=="repairs":
 		for choice in choices:
 			if choice.text.begins_with("Switch crew"): choice.grab_focus()
@@ -1614,7 +1626,10 @@ func answer():
 	if guide.reading:
 		button(sheet,"Back to the pin case",close,INK)
 	else:
-		seat_button(i)
+		var visits := HBoxContainer.new()
+		sheet.add_child(visits)
+		seat_button(i,visits)
+		button(visits,"Freight tag",read_tag.bind(i)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button(sheet,"Back to letters",open.bind("letters"),INK)
 
 func open_passenger_book():
@@ -1626,13 +1641,29 @@ func book_pair_story(i: int):
 	seat_return = "pairs"
 	show_carriage(i)
 
-func seat_button(i: int):
+func read_tag(i: int):
+	if not s.tags.available(s,i): return
+	tag_index = i
+	tag_return = page
+	open("freight_tag")
+
+func mark_tag(pick: int):
+	if page!="freight_tag" or not s.tags.choose(s,tag_index,pick): return
+	game.play_effect(preload("res://audio/clack.wav"))
+	open("freight_tag")
+	game.store_progress()
+
+func leave_tag():
+	if tag_return=="": close()
+	else: open(tag_return)
+
+func seat_button(i: int, parent = null):
 	var extra := ""
 	if s.seats.reunited[i]:
 		extra = "    •    Reunion on Day %d"%s.seats.reunited[i]
 	elif s.seats.choices[i]>=0:
 		extra = "    •    Plan reunion" if s.celebrated else "    •    Revisit"
-	button(sheet,"Window seat    /    "+s.letters.WRITERS[i]+extra,visit_seat.bind(i))
+	button(parent if parent else sheet,"Window seat    /    "+s.letters.WRITERS[i]+extra,visit_seat.bind(i)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func visit_seat(i: int):
 	if not s.seats.available(s,i):
@@ -2887,6 +2918,8 @@ func waybill():
 		return
 	if ledger.held[i]==ledger.PEOPLE:
 		seat_button(i*3+s.stamps[i])
+	elif ledger.held[i]==ledger.GOODS:
+		button(sheet,"Freight tag    /    "+s.CARGO[i][s.stamps[i]],read_tag.bind(i*3+s.stamps[i]))
 	button(sheet,"Next town    /    "+s.TOWNS[(i+1)%3],read_waybill.bind((i+1)%3))
 	button(sheet,"Back to Main Street",open.bind("town"),INK)
 

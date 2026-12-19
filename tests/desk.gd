@@ -1036,6 +1036,18 @@ func run():
 		assert(seats.aboard==seat and not ui.actions[0].disabled)
 		if trip==0:
 			await capture("seat-invitation")
+		assert(game.service.tags.aboard==seat and not ui.actions[1].disabled)
+		case_key(KEY_2)
+		assert(ui.page=="freight_tag" and ui.tag_index==seat)
+		game._process(1.)
+		assert(game.journey==0.)
+		if trip==0: await capture("tag-stakes")
+		var slip_text: Array = game.service.tags.TAGS[seat]
+		press(slip_text[1+trip%2])
+		assert(ui.sheet.get_children().any(func(child): return child is Label and child.text==slip_text[3+trip%2]))
+		if trip==0: await capture("tag-bell")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="" and game.moving)
 		var ticket_key := InputEventKey.new()
 		ticket_key.keycode = KEY_1
 		ticket_key.pressed = true
@@ -4309,6 +4321,11 @@ func check_connections():
 	assert(ui.sheet.get_child(2).arrivals==[0,1])
 	assert("Fence posts → Cottonwood" in ui.sheet.get_child(4).text)
 	await capture("sheet-music")
+	press("Freight tag")
+	press("A spare drumstick")
+	await capture("tag-waiting")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="waybill" and ui.waybill_town==2 and root.gui_get_focus_owner().text.begins_with("Freight tag"))
 	press("Preview connection")
 	assert(ui.planner.selected==7 and "2 stamps" in ui.planner.cells[7].text)
 	assert(s.manifest==[-1,-1] and s.charter.held==[0,1,2])
@@ -5231,6 +5248,10 @@ func check_carriage():
 			game.reset_view()
 		if i==0:
 			ui.read_letter(0)
+			press("Freight tag")
+			assert(ui.page=="freight_tag" and ui.tag_index==0)
+			press("Back to the letter")
+			assert(ui.page=="answer" and root.gui_get_focus_owner().text=="Freight tag")
 			press("Window seat")
 			press("Shared carriage")
 			press("Valley specials")

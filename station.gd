@@ -821,6 +821,8 @@ func _unhandled_input(event):
 				else: desk.open("seat")
 			elif desk.page=="keepsake":
 				desk.open("seat")
+			elif desk.page=="freight_tag":
+				desk.leave_tag()
 			elif desk.page=="seat":
 				desk.leave_seat()
 			elif desk.page=="answer":

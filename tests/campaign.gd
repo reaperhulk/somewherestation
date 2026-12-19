@@ -1036,7 +1036,21 @@ func check_supper() -> bool:
 	assert(split.charter.supper(split)==split.charter.TAKE_KEY[0][1]+" "+split.charter.SEND_HOME[0][1])
 	return endings.size()==36
 
+func check_tags():
+	var s = Service.new()
+	assert(s.book_pair(1,2) and s.serve(2) and s.dispatch()>0)
+	assert(s.tags.aboard==6 and not s.tags.available(s,3))
+	s.tags.restore(s,[0,1,0,1,0,1,2,1,"bad"])
+	assert(s.tags.choices.count(-1)==9)
+	assert(s.tags.choose(s,6,1) and s.save_game(SLOT,1)==OK)
+	assert(s.restore(SLOT)==1 and s.tags.choices[6]==1 and s.tags.aboard==-1)
+	assert(s.book_pair(1,2) and s.serve(2) and s.dispatch()>0)
+	assert(s.tags.aboard==-1 and s.stamps==[0,0,0])
+	assert(s.book_pair(2,1) and s.serve(2) and s.dispatch()>0)
+	assert(s.tags.aboard==3 and s.tags.choices[6]==1 and s.stamps==[0,1,1])
+
 func check_seats() -> bool:
+	check_tags()
 	assert(check_supper())
 	var test = Service.new()
 	var versions := {}
@@ -1059,6 +1073,8 @@ func check_seats() -> bool:
 			var fare: int = s.quote()
 			var cash: int = s.funds
 			assert(s.dispatch()==fare and s.seats.aboard==i)
+			assert(s.tags.aboard==i and s.tags.choose(s,i,pick) and not s.tags.choose(s,i,1-pick))
+			assert(s.tags.TAGS[i][3+pick].length()>30)
 			assert(s.seats.choose(s,i,pick) and not s.seats.choose(s,i,1-pick))
 			assert("freight van" in s.seats.baggage(s,i))
 			assert(s.funds==cash+fare and s.seats.days[i]==s.day-1)
@@ -1066,6 +1082,7 @@ func check_seats() -> bool:
 		assert(s.save_game(SLOT,2)==OK)
 		var copy = Service.new()
 		assert(copy.restore(SLOT)==2 and copy.seats.choices==s.seats.choices and copy.seats.days==s.seats.days)
+		assert(copy.tags.choices==s.tags.choices and copy.tags.choices.count(pick)==9)
 		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0 and s.seats.aboard==-1)
 		copy.funds = 250
 		for upgrade in 4:

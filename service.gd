@@ -42,6 +42,7 @@ var scales := preload("res://freight_scales.gd").new()
 var picnic := preload("res://picnic.gd").new()
 var introductions := preload("res://introductions.gd").new()
 var keepsakes := preload("res://pass_it_on.gd").new()
+var tags := preload("res://freight_tags.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
 var celebrated := false
@@ -371,6 +372,7 @@ func dispatch() -> int:
 	var revenue := pair_quote(town,manifest[1],charges)
 	picnic.aboard = -1
 	seats.board(self,town)
+	tags.board(self,manifest[1])
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
@@ -545,6 +547,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","spares",spares.choices+spares.dates+[spares.parcel])
 	if scales.rear.count(3)<9:
 		data.set_value("station","scales",scales.rear)
+	if tags.choices.count(-1)<9:
+		data.set_value("station","freight_tags",tags.choices)
 	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
 		data.set_value("station","seats",seats.days+seats.choices)
 	if introductions.invited>=0 or introductions.dates.count(0)<9:
@@ -695,6 +699,8 @@ func try_restore(path: String) -> int:
 		yard.restore_parked(data.get_value("station","parked",false))
 		yard.repairs.restore(yard.relays,day,data.get_value("station","switch_crew",[]))
 		yard.restore_encores(data.get_value("station","encores",false),day)
+	tags = preload("res://freight_tags.gd").new()
+	tags.restore(self,data.get_value("station","freight_tags",[]))
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))
 	charter.restore_freight(self,data.get_value("station","early_freight",false))
