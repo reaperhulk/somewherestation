@@ -608,8 +608,11 @@ func _unhandled_input(event):
 				desk.leave_picnic()
 			elif desk.page=="specials":
 				desk.open(desk.special_return)
+			elif desk.page in ["passenger_book","pairs"]:
+				desk.open("planner")
 			elif desk.page=="carriage":
 				if desk.seat_return=="": desk.close()
+				elif desk.seat_return=="pairs": desk.open("pairs")
 				else: desk.open("seat")
 			elif desk.page=="seat":
 				desk.leave_seat()
@@ -625,6 +628,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if event.keycode==KEY_W and desk.page=="planner":
+			desk.open_passenger_book()
 			return
 		if event.keycode==KEY_I and desk.page in ["","planner"] and not moving and desk.controls.visible and service.introductions.punched==7:
 			desk.open("picnic")

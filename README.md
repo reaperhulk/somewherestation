@@ -33,7 +33,9 @@ If the passengers arrived ahead of their freight, open **Town → Waybills** and
 
 ### Ride together again
 
-After the dedication, open **Letters from the valley**, choose a letter and select **Window seat**. Make your first choice if you missed it. **Preview reunion** highlights a passenger and freight pair in the planner. For Mr. Bell, take passengers to Silver Bend and freight to Red Bluff. His young soloist remembers how you helped her on the first ride.
+After the dedication, open the trip planner with **R**, then press **W** for the **Passenger book**. The book opens on the first unfinished reunion. Each ticket shows the train to take, a prompt to choose a memory, or the day you met again. Open a ticket to read it or preview its train. **Esc** returns to the book and then to your previous fare. Browsing keeps your bookings in place.
+
+You can also open **Letters from the valley**, choose a letter and select **Window seat**. Make your first choice if you missed it. **Preview reunion** highlights a passenger and freight pair in the planner. For Mr. Bell, take passengers to Silver Bend and freight to Red Bluff. His young soloist remembers how you helped her on the first ride.
 
 Each of the nine pairs brings back a different traveler once. Regular bookings count automatically, including fair deliveries and hotel trips. If you donate a booking, the reunion waits for the next regular service on that pair. Reunions leave the fare and shipment unchanged. Press **1** on the journey to read the new scene. The ticket fills in at departure, so you can close the game on the train and read it later through the letter.
 
@@ -41,7 +43,7 @@ Use **Next reunion** from a completed ticket to find a missing traveler. Once al
 
 ### Shared carriage
 
-After all nine reunions, open a keepsake and choose **Shared carriage**. Browse nine introductions with **Next pair**. The first traveler’s earlier conversation sets the passenger destination. The second sets the freight destination. Together they shape what happens when the travelers meet.
+After all nine reunions, the passenger book opens on **Shared carriages**. An invited pair takes priority over the next unfinished story. Choose **Reunion keepsakes** to return to the first nine tickets. You can also open a keepsake and choose **Shared carriage**. Browse nine introductions with **Next pair**. The first traveler’s earlier conversation sets the passenger destination. The second sets the freight destination. Together they shape what happens when the travelers meet.
 
 Choose **Invite both travelers**, then **Preview their train**. You can hold one invitation at a time. Take other jobs or run a donated trip while they wait. Press **R** with no bookings to find their train again, or withdraw the invitation in the carriage book. The pair boards on the next matching regular service at the usual fare.
 

@@ -224,7 +224,14 @@ func build(ui, previous: int):
 	if practice:
 		ui.button(ui.sheet,"Back to guide",ui.open.bind("welcome"),ui.INK)
 		return
-	ui.button(ui.sheet,"Station projects    ·    J",ui.open.bind("projects"))
+	var links = ui.sheet
+	if s.celebrated:
+		links = HBoxContainer.new()
+		ui.sheet.add_child(links)
+		var book: Button = ui.button(links,"Passenger book    ·    W",ui.open_passenger_book)
+		book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var projects: Button = ui.button(links,"Station projects    ·    J",ui.open.bind("projects"))
+	projects.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back to the train",ui.close,ui.INK)
 
 func focus_grid(choices: Array):

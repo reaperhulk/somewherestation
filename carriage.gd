@@ -55,4 +55,7 @@ func build(ui):
 			ui.button(ui.sheet,"Valley specials    /    "+book.RIDES[i%3],ui.open.bind("specials"),ui.RED)
 		var other := (i+1)%9
 		ui.button(ui.sheet,"Next pair    /    "+book.names(s,other),ui.show_carriage.bind(other))
-		ui.button(ui.sheet,"Back to the keepsake    /    Esc",ui.open.bind("seat"),ui.INK)
+		if ui.seat_return=="pairs":
+			ui.button(ui.sheet,"Back to the passenger book    /    Esc",ui.open.bind("pairs"),ui.INK)
+		else:
+			ui.button(ui.sheet,"Back to the keepsake    /    Esc",ui.open.bind("seat"),ui.INK)

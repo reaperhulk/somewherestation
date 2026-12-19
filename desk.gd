@@ -509,6 +509,7 @@ func open(which: String):
 	logbook = null
 	var previous := page
 	var directory
+	var reader := 0
 	page = which
 	guide.hide()
 	if which not in ["answer","waybill"]:
@@ -631,6 +632,9 @@ func open(which: String):
 			switching_board()
 		"scales":
 			scale_board()
+		"passenger_book","pairs":
+			reader = preload("res://passenger_book.gd").build(self,page=="pairs")
+			if previous in ["seat","carriage"]: reader = seat_index
 		"carriage":
 			preload("res://carriage.gd").new().build(self)
 		"seat":
@@ -745,7 +749,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["views","scales","yard","picnic"] and item is HBoxContainer:
+		if page in ["views","scales","yard","picnic","planner"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -792,6 +796,8 @@ func open(which: String):
 		choices[1].grab_focus()
 	elif page=="register":
 		logbook.focus_days()
+	elif page in ["passenger_book","pairs"]:
+		choices[reader].grab_focus()
 	elif page in ["planner","practice"]:
 		planner.focus_grid(choices)
 	elif page=="welcome" and previous in ["practice","practice_receipt"]:
@@ -1204,6 +1210,15 @@ func answer():
 		seat_button(i)
 		button(sheet,"Back to letters",open.bind("letters"),INK)
 
+func open_passenger_book():
+	if page=="planner" and s.celebrated:
+		open("passenger_book" if 0 in s.seats.reunited else "pairs")
+
+func book_pair_story(i: int):
+	first_ride = false
+	seat_return = "pairs"
+	show_carriage(i)
+
 func seat_button(i: int):
 	var extra := ""
 	if s.seats.reunited[i]:
@@ -1315,6 +1330,8 @@ func window_seat():
 	var back := "Back to the train"
 	if seat_return=="answer":
 		back = "Back to the letter"
+	elif seat_return=="passenger_book":
+		back = "Back to the passenger book"
 	elif seat_return=="waybill":
 		back = "Back to the waybill"
 	button(sheet,back+"    /    Esc",leave_seat,INK)
