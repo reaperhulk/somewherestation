@@ -58,6 +58,20 @@ The second Cottonwood stamp opens the **east line**. The rock cut behind the tun
 
 Press **4** for the 14-second local at the same fare. Timed album photographs use the local. As on other services, departure saves the delivery and reloading brings you back to the depot.
 
+### Six Trees by the Creek
+
+After the third Cottonwood stamp, open **Shift E → Orchard songbook**. Pick a tree to preview its train. Make both bookings, fill the tender and use **Shift E → Run east** to bring the pickers. Each harvest leaves a crate under the tree and adds a short story and two bars of music to the book.
+
+| Passengers | Freight | Apples |
+| --- | --- | --- |
+| Cottonwood | Red Bluff | Winesap |
+| Red Bluff | Cottonwood | Pippin |
+| Cottonwood | Cottonwood | Russet and Maiden Blush |
+| Cottonwood | Silver Bend | Hubbardston |
+| Silver Bend | Cottonwood | Spitzenburg |
+
+Choose **Play tune** after any harvest to hear the phrases in picking order, with a shared ending. Open a picked tree to hear its flute, hammered strings or harmonica part. Once you have all six, use **Move to the end** on individual trees to arrange the tune. **Harvest order** restores the original sequence. Your arrangement stays in your save. Choose **Run with your harvest tune** on the east timetable to hear it on the train.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.
@@ -927,7 +941,7 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the four gallery MP3s. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the five gallery MP3s. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 

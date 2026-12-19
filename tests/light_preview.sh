@@ -12,3 +12,5 @@ ffmpeg -v error -y -ss 2 -i audio/town_7.ogg -b:a 192k -metadata title="Nine Mil
   -metadata album="Somewhere Station" build/nine-miles-home.mp3
 ffmpeg -v error -y -i audio/schoolhouse.ogg -b:a 192k -metadata title="The Schoolhouse Run" \
   -metadata album="Somewhere Station" build/schoolhouse-run.mp3
+ffmpeg -v error -y -i audio/orchard.wav -b:a 192k -metadata title="Six Trees by the Creek" \
+  -metadata album="Somewhere Station" build/six-trees.mp3

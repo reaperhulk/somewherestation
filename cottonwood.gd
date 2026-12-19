@@ -8,6 +8,8 @@ var brush: Flora
 var plots
 var stage := -1
 var waiting := -1
+var picked := 0
+var baskets
 static var soil: ArrayMesh
 var terrain: Valley
 
@@ -104,6 +106,11 @@ func tree(p: Vector3, scale_tree: float, tall: bool):
 
 # Read the waybill only at arrival. Rebuild the lots independently of the land.
 func settle(s, dusk: float):
+	if picked!=s.orchard.count():
+		picked = s.orchard.count()
+		if baskets: baskets.free()
+		baskets = harvest(s.orchard)
+		add_child(baskets)
 	if stage==s.stamps[1] and waiting==s.charter.held[1]: return
 	stage = s.stamps[1]
 	waiting = s.charter.held[1]
@@ -202,7 +209,7 @@ func orchard(people: bool, goods: bool):
 		brush = Flora.new()
 		brush.rng.seed = 1892
 	for i in 6:
-		var p := Vector3(26.12+(i%2)*1.59,0.,-1.44+(i/2)*1.54)
+		var p := tree_at(i)
 		if people and goods:
 			tree(p,.55,false)
 		elif people:
@@ -216,3 +223,35 @@ func orchard(people: bool, goods: bool):
 	if goods:
 		add_child(brush)
 		brush.upload()
+
+static func tree_at(i: int) -> Vector3:
+	return Vector3(26.12+(i%2)*1.59,0.,-1.44+(i/2)*1.54)
+
+func harvest(book) -> Node3D:
+	var m := preload("res://model.gd").new()
+	m.street_details = true
+	for i in book.order:
+		var p := tree_at(i)+Vector3(.22,0,.49)
+		m.part(p+Vector3.UP*.107,Vector3(.536,.22,.384),"664027")
+		for side in [-1,1]:
+			m.part(p+Vector3(.275*side,.139,0),Vector3(.045,.283,.45),"955931")
+			for y in [.068,.186]:
+				m.part(p+Vector3(0,y,.213*side),Vector3(.577,.095,.032),"c38850")
+		m.part(p+Vector3(0,.169,.233),Vector3(.2,.091,.012),"ffe1ac",Vector3.ZERO,5)
+		m.part(p+Vector3(0,.17,.242),Vector3(.083,.055,.011),book.COLOR[i],Vector3.ZERO,5)
+		for j in 8:
+			var fruit := p+Vector3((j%4-1.5)*.128,.25+.025*sin(4.*j+i),.092 if j<4 else -.092)
+			m.part(fruit,Vector3(.139,.132,.135),book.COLOR[i] if j%4 else "ffc35f",Vector3.ZERO,2)
+			m.part(fruit+Vector3.UP*.069,Vector3(.011,.046,.012),WOOD,Vector3(0,0,.22),5)
+		if book.count()==6:
+			var root := tree_at(i)
+			for k in 4:
+				var angle: float = k*1.58+i
+				var apple := root+Vector3(.378*cos(angle),.69+.11*sin(2.4*k+i),.378*sin(angle))
+				m.part(apple,Vector3.ONE*.126,book.COLOR[i],Vector3.ZERO,2)
+	m.finish()
+	# The small fruit and stems drop out together beyond the town view.
+	for batch in m.get_children():
+		if batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			batch.visibility_range_end = 21.
+	return m

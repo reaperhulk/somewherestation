@@ -1,6 +1,7 @@
 extends "res://branch.gd"
 
 var landing_light := OmniLight3D.new()
+var harvest := false
 const START := 172
 const END := 267
 const STOP := Vector3(23.7,0.,5.5)

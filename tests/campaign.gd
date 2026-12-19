@@ -3,6 +3,7 @@ const Service = preload("res://service.gd")
 const SLOT = "user://campaign-test.cfg"
 
 func _init():
+	assert(check_orchard())
 	assert(check_bluff_street())
 	var mixed = Service.new()
 	assert(mixed.select(0,1) and mixed.select(1,2))
@@ -2630,4 +2631,45 @@ func check_return_parcels(s) -> bool:
 		var rejected = preload("res://bluff_parcels.gd").new()
 		rejected.restore(s,bad)
 		assert(rejected.ledger.is_empty())
+	return true
+
+func check_orchard() -> bool:
+	var s = Service.new()
+	for visit in 3:
+		assert(s.book_pair(1,1) and s.serve(2) and s.dispatch(false,visit==2)>0)
+	assert(s.stamps[1]==3 and s.orchard.count()==0)
+	for west in [false,true]:
+		assert(s.book_pair(1,0) and s.serve(2) and s.dispatch(west)>0)
+		assert(not s.orchard.count())
+	for key in [7,4,4,1,5,3]:
+		assert(s.book_pair(key/3,key%3) and s.serve(2))
+		var expected: Array = s.orchard.picking(s)
+		var previous: int = s.orchard.count()
+		var day: int = s.day
+		var revenue: int = s.quote()
+		assert(s.dispatch(false,true)==revenue)
+		assert(s.orchard.count()==previous+expected.size())
+		for i in expected:
+			assert(s.orchard.dates[i]==day and s.orchard.FRUIT[i] in s.register.entries[0].notes[0])
+		assert(s.save_game(SLOT,1)==OK)
+		var copy = Service.new()
+		assert(copy.try_restore(SLOT)==1 and copy.orchard.dates==s.orchard.dates)
+		assert(copy.orchard.order==s.orchard.order)
+		s = copy
+	assert(s.orchard.order==[5,2,3,1,4,0])
+	var mix: Array = s.orchard.order.duplicate()
+	mix.reverse()
+	s.orchard.order = mix
+	assert(s.save_game(SLOT,1)==OK and s.try_restore(SLOT)==1)
+	assert(s.orchard.order==mix)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	data.set_value("station","apple_tune",[0,1,2,3,4,4])
+	assert(data.save(SLOT)==OK and s.try_restore(SLOT)==1)
+	assert(s.orchard.order==[5,2,3,1,4,0])
+	for invalid in [[11,9,7,0,10,6],[11,9,7,7,10,3],[9,11,7,7,10,6],[],false]:
+		data.set_value("station","orchard",invalid)
+		assert(data.save(SLOT)==OK and s.try_restore(SLOT)==1)
+		assert(s.orchard.count()==0 and s.orchard.order.is_empty())
+	DirAccess.remove_absolute(SLOT)
 	return true

@@ -25,6 +25,7 @@ const PROJECT_NOTES = [
 	"Open Red Bluff to passenger trains. Earn another $4 per trip.",
 	"Light the way home and celebrate the opening of the valley railway."
 ]
+var orchard := preload("res://orchard.gd").new()
 var juniper := preload("res://juniper.gd").new()
 var parcels := preload("res://bluff_parcels.gd").new()
 var bluff_street := preload("res://bluff_street.gd").new()
@@ -368,7 +369,7 @@ func serve(index: int) -> bool:
 	done |= 1<<index
 	return true
 
-func dispatch(west := false) -> int:
+func dispatch(west := false, east := false) -> int:
 	if done != 7:
 		return 0
 	var charges := {}
@@ -380,6 +381,7 @@ func dispatch(west := false) -> int:
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
+	if east and not west: orchard.deliver(self,notes)
 	if west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
 	elif west: bluff_street.deliver(self,notes)
@@ -527,6 +529,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
+	if orchard.count():
+		data.set_value("station","orchard",orchard.dates)
+		if orchard.count()==6: data.set_value("station","apple_tune",orchard.order)
 	if juniper.party(): data.set_value("station","picnic_guests",juniper.guests)
 	if juniper.count(): data.set_value("station","juniper",juniper.dates)
 	if not parcels.ledger.is_empty(): data.set_value("station","bluff_parcels",parcels.ledger)
@@ -710,6 +715,8 @@ func try_restore(path: String) -> int:
 	last_report = str(data.get_value("station","letter",""))
 	charter = preload("res://charter.gd").new()
 	charter.restore_dates(data.get_value("station","charter_dates",false),self)
+	orchard = preload("res://orchard.gd").new()
+	orchard.restore(self,data.get_value("station","orchard",[]),data.get_value("station","apple_tune",[]))
 	letters = preload("res://correspondence.gd").new()
 	letters.restore(self,data.get_value("station","answers",false))
 	if level<4 and day>1:

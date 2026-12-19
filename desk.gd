@@ -103,6 +103,7 @@ var preview_cell := -1
 var loading_view: Button
 var switch_panel
 var halt_job := 0
+var tree_index := 0
 var bluff_shop := 0
 var west_button: Button
 var footer := HBoxContainer.new()
@@ -911,6 +912,10 @@ func open(which: String):
 			button(dusk,"Town tunes",open.bind("town_tunes")).disabled = game.moving
 			button(dusk,"Last Light    /    Shift L",open.bind("last_light")).disabled = game.moving
 			button(sheet,"Back",close,INK)
+		"orchard":
+			s.orchard.page(self)
+		"apple":
+			s.orchard.story(self)
 		"east":
 			heading("The Schoolhouse Run")
 			if not game.east:
@@ -921,6 +926,13 @@ func open(which: String):
 				elif not game.East.eligible(s): copy("Book passengers or freight for Cottonwood, fill the other car and top up the tender.")
 				else: copy("The "+("boxcar" if s.manifest[1]==1 else "coach")+" will stop at the platform. The local pays the same fare.")
 				button(sheet,"Run east    •    26½ seconds"+("    +$%d"%s.quote() if s.done==7 else ""),game.run_east,RED).disabled = not game.East.eligible(s)
+			if s.stamps[1]==3:
+				var fruit := PackedStringArray()
+				for tree in s.orchard.picking(s): fruit.append(s.orchard.FRUIT[tree])
+				if fruit.size(): copy("This train picks "+ " and ".join(fruit)+".")
+				button(sheet,"Orchard songbook    /    %d of 6"%s.orchard.count(),open.bind("orchard"))
+				if s.orchard.count()==6:
+					button(sheet,"Run with your harvest tune",game.run_east.bind(true),RED).disabled = not game.East.eligible(s) or game.porch_music.unavailable(game)
 			button(sheet,"Visit Cottonwood",view.bind(game.cottonwood_view))
 			button(sheet,"Back",close,INK)
 		"town_tunes":

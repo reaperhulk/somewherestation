@@ -276,6 +276,16 @@ func _ready():
 		if moving or service.level!=1 or service.funds!=0 or buttons[0].disabled:
 			get_tree().quit(1)
 			return
+		# Check the release importer preserves the PCM boundaries used by the songbook.
+		var song = service.orchard
+		song.order = [5,4,3,2,1,0]
+		song.listen(self)
+		if not porch_music.playing or not is_equal_approx(porch_music.stream.get_length(),25.2):
+			get_tree().quit(1)
+			return
+		await get_tree().create_timer(.15).timeout
+		porch_music.silence()
+		await get_tree().create_timer(.35).timeout
 		print("Station ready")
 		get_tree().quit()
 
@@ -379,10 +389,11 @@ func branch_line() -> Branch:
 	if east and east.active: return east
 	return bluff if westbound() else null
 
-func run_east():
+func run_east(harvest := false):
 	if moving or not east or not East.eligible(service): return
 	desk.close()
 	east.start(self)
+	east.harvest = harvest and service.orchard.count()==6
 	act(3)
 	engine_view()
 	update_view()
@@ -425,6 +436,14 @@ func picnic_view(i := -1):
 	distance = 6.5 if group else 2.82
 	pitch = .15 if group else .19
 	yaw = PI*.5 if group else PI*.5+.12*party.SPOTS[i]
+	update_view()
+
+func orchard_view(i := -1):
+	reset_view()
+	focus = Vector3(26.88,.65,.45) if i<0 else cottonwood.tree_at(i)+Vector3(.19,.37,.41)
+	distance = 7.65 if i<0 else (2.4 if i%2 else 1.65)
+	pitch = .69 if i<0 else .31
+	yaw = .87 if i<0 else (1.23 if i%2 else -1.16)
 	update_view()
 
 func cottonwood_view():
@@ -479,7 +498,7 @@ func act(i):
 			if i==2:
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
-	elif i == 3 and not moving and service.dispatch(westbound()):
+	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active):
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
 		if street and service.day-1 in service.yard.repairs.dates:
@@ -497,7 +516,9 @@ func act(i):
 		engine_bell.pull(true)
 		whistle()
 		if (persist or record_train) and not westbound():
-			if east and east.active: porch_music.begin(self,porch_music.EAST)
+			if east and east.active:
+				if east.harvest: service.orchard.listen(self)
+				else: porch_music.begin(self,porch_music.EAST)
 			else: porch_music.delivery(self)
 		if persist:
 			sunset = true
@@ -939,6 +960,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page in ["orchard","apple"]:
+				desk.open("east" if desk.page=="orchard" else "orchard")
+				return
 			if desk.page=="parcel_music":
 				desk.open("parcels")
 				return

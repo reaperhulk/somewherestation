@@ -2925,6 +2925,7 @@ func run():
 	await check_town_tunes()
 	await check_cottonwood()
 	await check_east()
+	await check_orchard()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -7196,4 +7197,87 @@ func check_east():
 		for i in stock.size():
 			assert(stock[i].origin.distance_to(game.cars[i].position)<.001)
 	game.toggle_sound()
+	await create_timer(.25).timeout
+
+func check_orchard():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	for i in 3:
+		ui.reserve(0,1)
+		ui.reserve(1,1)
+		ui.choose(2)
+		ui.choose(3)
+		game._process(14.1)
+	case_key(KEY_E,true)
+	press("Orchard songbook")
+	await capture("orchard-first")
+	press("Winesap")
+	assert(ui.page=="planner" and ui.planner.selected==3)
+	ui.close()
+	var book = s.orchard
+	for key in [3,4,7,5,1]:
+		ui.reserve(0,key/3)
+		ui.reserve(1,key%3)
+		ui.choose(2)
+		var before: int = book.count()
+		var pending: Array = book.picking(s)
+		case_key(KEY_E,true)
+		if key==4: await capture("orchard-through")
+		press("Run east")
+		assert(book.count()==before+pending.size() and game.cottonwood.picked==before)
+		game._process(game.east.arrival+.1)
+		assert(game.cottonwood.picked==book.count())
+		game._process(game.east.duration)
+		assert(not game.moving)
+		if key==4:
+			case_key(KEY_E,true)
+			press("Orchard songbook")
+			await capture("orchard-middle")
+			press("Visit the orchard")
+			await capture("orchard-crates")
+	assert(book.order==[0,2,3,5,4,1])
+	case_key(KEY_E,true)
+	press("Orchard songbook")
+	await capture("orchard-full")
+	press("1    Winesap")
+	await capture("orchard-letter")
+	press("Hear phrase")
+	var player = game.porch_music
+	assert(player.playing and is_equal_approx(player.stream.get_length(),3.6))
+	await create_timer(.08).timeout
+	player.silence()
+	press("Move to the end")
+	assert(book.order==[2,3,5,4,1,0])
+	press("Play tune")
+	assert(player.playing and is_equal_approx(player.stream.get_length(),25.2))
+	var mixed: PackedByteArray = player.stream.data
+	var solo: PackedByteArray = book.score(2).data
+	assert(mixed.slice(0,solo.size())==solo)
+	await create_timer(.08).timeout
+	press("Stop music")
+	press("Harvest order")
+	assert(book.order==[0,2,3,5,4,1])
+	press("1    Winesap")
+	press("Visit this tree")
+	await capture("orchard-tree")
+	game.orchard_view()
+	await capture("orchard-picking")
+	ui.reserve(0,1)
+	ui.reserve(1,1)
+	ui.choose(2)
+	case_key(KEY_E,true)
+	await capture("orchard-ride")
+	game.record_train = true
+	press("Run with your harvest tune")
+	game.record_train = false
+	assert(game.east.active and game.east.harvest and player.playing)
+	assert(player.stream.data==book.score().data)
+	await create_timer(.08).timeout
+	game.toggle_sound()
+	game._process(game.east.duration+.1)
+	assert(not game.moving and book.count()==6)
 	await create_timer(.25).timeout
