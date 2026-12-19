@@ -128,7 +128,16 @@ func check_trip():
 	var band := 0
 	var roof := fittings+12*18+20*19
 	var pipes := roof+222
-	assert(metal.distant.get_faces()==brass.slice(0,pipes*3))
+	var far: PackedVector3Array = metal.distant.get_faces()
+	var far_bell := 13*12*2+2*10*19
+	var far_roof := far_bell+bell_faces+12*6+12*19
+	assert(far.size()==(far_roof+222)*3 and metal.distant.get_surface_count()==1)
+	assert(far.slice(far_bell*3,(far_bell+bell_faces)*3)==brass.slice((stack+rivets+domes)*3,fittings*3))
+	assert(far.slice(far_roof*3)==brass.slice(roof*3,pipes*3))
+	for i in range(0,far.size(),3):
+		assert(Plane(far[i],far[i+1],far[i+2]).normal.is_normalized())
+		if i>=(far_bell+bell_faces)*3 and i<(far_bell+bell_faces+12*6)*3:
+			assert(is_equal_approx(far[i].x,-1.62))
 	assert(metal.distant.surface_get_material(0)==casting.surface_get_material(0))
 	var per_side := 136+48+60+96
 	assert(brass.size()/3==pipes+2*per_side)

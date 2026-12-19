@@ -17,79 +17,85 @@ func select_detail(reduced: bool):
 
 func _init():
 	if not casting:
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		spin(tool,-1.18,[
-			[1.56,0.204,BRONZE],[1.66,0.194,GILT],[1.69,0.169,STEEL],
-			[1.84,0.127,BRONZE],[1.87,0.158,"49464a"],[2.034,0.282,BRONZE],
-			[2.045,0.298,"65402b"],[2.095,0.298,GILT],[2.102,0.282,STEEL],
-			[2.197,0.181,BLACK],[2.218,0.181,GILT],[2.247,0.196,BRONZE],
-			[2.247,0.146,BLACK],[1.94,0.108]])
-		# Peened heads sit on the flats of the copper retaining band.
-		# Inset the feet slightly so the low pyramids meet the sheet.
-		for i in 16:
-			var radial := Vector3.RIGHT.rotated(Vector3.UP,(i+0.5)*TAU/16.)
-			var seat := Vector3(-1.18,2.07,0.)+radial*0.291
-			var along := Vector3.UP.cross(radial)*0.019
-			var rise := Vector3.UP*0.019
-			var corners := [along,rise,-along,-rise]
-			var tip := seat+radial*0.01
-			for j in 4:
-				var a: Vector3 = seat+corners[j]
-				var b: Vector3 = seat+corners[(j+1)%4]
-				tool.set_color(Color(GILT).srgb_to_linear())
-				tool.set_normal((b-a).cross(tip-a).normalized())
-				tool.add_vertex(a)
-				tool.add_vertex(tip)
-				tool.add_vertex(b)
-		for x in [-0.45,0.145]:
-			spin(tool,x,[
-				[1.56,0.226,BRONZE],[1.664,0.203,GILT],[1.695,0.178,BRONZE],
-				[1.711,0.161,RED],[1.873,0.161,GILT],[1.895,0.185,BRONZE],
-				[1.922,0.185,GILT],[1.992,0.147,GILT],[2.042,0.073,BRONZE],
-				[2.06,0.039,GILT],[2.075,0.0]])
-		# Vertex alpha selects the swinging shell or the clapper. The
-		# fixed bearings and pin share the same opaque metal surface.
-		moving_part = 0.5
-		spin(tool,-0.81,[
-			[1.791,0.043,BLACK],[1.703,0.093,BRONZE],[1.703,0.108,GILT],[1.722,0.109,BRONZE],[1.751,0.079,GILT],
-			[1.855,0.063,GILT],[1.882,0.0]],12)
-		moving_part = 0.
-		spin(tool,-0.81,[
-			[1.697,0.009,BRONZE],[1.715,0.021,BRONZE],[1.731,0.008,BLACK],[1.822,0.008]],6)
-		moving_part = 1.
-		for side in [-1,1]:
-			var mount := Transform3D(Basis.IDENTITY,Vector3(0,0,side*0.128))
-			spin(tool,-0.81,[[1.606,0.025,STEEL],[1.86,0.017,STEEL],[1.86,0.]],6,mount)
-		var pin := Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(-0.81,1.839,0))
-		spin(tool,0.,[[-0.15,0.013,BRONZE],[0.15,0.013,GILT],[0.15,0.]],6,pin)
-		# Twelve tapered hex heads on the smokebox. Local up points forward.
-		for bolt in 12:
-			var angle := bolt*TAU/12
-			var center := Vector3(-1.598,1.19+0.28*sin(angle),0.28*cos(angle))
-			var frame := Transform3D(Basis(Vector3.BACK,PI/2)*Basis(Vector3.UP,angle),center)
-			spin(tool,0.,[[0.,0.024,BRONZE],[0.022,0.021,GILT],[0.022,0.]],6,frame)
-		# Turn the rim, flat bolt seat, convex door and recessed enamel badge
-		# as one open shell. The existing shadow core closes the back.
-		var door := Transform3D(Basis(Vector3.BACK,PI/2),Vector3(-1.56,1.19,0))
-		spin(tool,0.,[
-			[0.,0.352,BLACK],[0.031,0.334,"736451"],[0.038,0.316,STEEL],
-			[0.038,0.248,BLACK],[0.03,0.237,"535056"],[0.058,0.215,"45434a"],
-			[0.079,0.106,BRONZE],[0.09,0.106,GILT],[0.095,0.089,BRONZE],
-			[0.089,0.085,RED],[0.089,0.]],20,door)
-		cab_roof(tool)
-		tool.index()
-		distant = tool.commit()
-		# Keep the same indexed bell, roof and stack at either distance.
-		tool.deindex()
-		for side in [-1,1]: feedwater(tool,side)
-		tool.index()
-		casting = tool.commit()
+		casting = build(false)
+		distant = build(true)
 		var enamel := ShaderMaterial.new()
 		enamel.shader = preload("res://metalwork.gdshader")
 		casting.surface_set_material(0,enamel)
 		distant.surface_set_material(0,enamel)
 	mesh = casting
+
+func build(reduced: bool) -> ArrayMesh:
+	# With the tire below 28 px across, a 12-sided smokebox and
+	# stack and 10-sided domes stay within half a pixel of round.
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	spin(tool,-1.18,[
+		[1.56,0.204,BRONZE],[1.66,0.194,GILT],[1.69,0.169,STEEL],
+		[1.84,0.127,BRONZE],[1.87,0.158,"49464a"],[2.034,0.282,BRONZE],
+		[2.045,0.298,"65402b"],[2.095,0.298,GILT],[2.102,0.282,STEEL],
+		[2.197,0.181,BLACK],[2.218,0.181,GILT],[2.247,0.196,BRONZE],
+		[2.247,0.146,BLACK],[1.94,0.108]],12 if reduced else 16)
+	# Peened heads sit on the flats of the copper retaining band.
+	# Inset the feet slightly so the low pyramids meet the sheet.
+	for i in (0 if reduced else 16):
+		var radial := Vector3.RIGHT.rotated(Vector3.UP,(i+0.5)*TAU/16.)
+		var seat := Vector3(-1.18,2.07,0.)+radial*0.291
+		var along := Vector3.UP.cross(radial)*0.019
+		var rise := Vector3.UP*0.019
+		var corners := [along,rise,-along,-rise]
+		var tip := seat+radial*0.01
+		for j in 4:
+			var a: Vector3 = seat+corners[j]
+			var b: Vector3 = seat+corners[(j+1)%4]
+			tool.set_color(Color(GILT).srgb_to_linear())
+			tool.set_normal((b-a).cross(tip-a).normalized())
+			tool.add_vertex(a)
+			tool.add_vertex(tip)
+			tool.add_vertex(b)
+	for x in [-0.45,0.145]:
+		spin(tool,x,[
+			[1.56,0.226,BRONZE],[1.664,0.203,GILT],[1.695,0.178,BRONZE],
+			[1.711,0.161,RED],[1.873,0.161,GILT],[1.895,0.185,BRONZE],
+			[1.922,0.185,GILT],[1.992,0.147,GILT],[2.042,0.073,BRONZE],
+			[2.06,0.039,GILT],[2.075,0.0]],10 if reduced else 16)
+	# Vertex alpha selects the swinging shell or the clapper. The
+	# fixed bearings and pin share the same opaque metal surface.
+	moving_part = 0.5
+	spin(tool,-0.81,[
+		[1.791,0.043,BLACK],[1.703,0.093,BRONZE],[1.703,0.108,GILT],[1.722,0.109,BRONZE],[1.751,0.079,GILT],
+		[1.855,0.063,GILT],[1.882,0.0]],12)
+	moving_part = 0.
+	spin(tool,-0.81,[
+		[1.697,0.009,BRONZE],[1.715,0.021,BRONZE],[1.731,0.008,BLACK],[1.822,0.008]],6)
+	moving_part = 1.
+	for side in [-1,1]:
+		var mount := Transform3D(Basis.IDENTITY,Vector3(0,0,side*0.128))
+		spin(tool,-0.81,[[1.606,0.025,STEEL],[1.86,0.017,STEEL],[1.86,0.]],6,mount)
+	var pin := Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(-0.81,1.839,0))
+	spin(tool,0.,[[-0.15,0.013,BRONZE],[0.15,0.013,GILT],[0.15,0.]],6,pin)
+	# Twelve tapered hex heads on the smokebox. Local up points forward.
+	for bolt in 12:
+		var angle := bolt*TAU/12
+		var center := Vector3(-1.598,1.19+0.28*sin(angle),0.28*cos(angle))
+		var frame := Transform3D(Basis(Vector3.BACK,PI/2)*Basis(Vector3.UP,angle),center)
+		# At distance keep the bright face and drop the subpixel walls.
+		var head := [[0.022,0.021,GILT],[0.022,0.]]
+		if not reduced: head.push_front([0.,0.024,BRONZE])
+		spin(tool,0.,head,6,frame)
+	# Turn the rim, flat bolt seat, convex door and recessed enamel badge
+	# as one open shell. The existing shadow core closes the back.
+	var door := Transform3D(Basis(Vector3.BACK,PI/2),Vector3(-1.56,1.19,0))
+	spin(tool,0.,[
+		[0.,0.352,BLACK],[0.031,0.334,"736451"],[0.038,0.316,STEEL],
+		[0.038,0.248,BLACK],[0.03,0.237,"535056"],[0.058,0.215,"45434a"],
+		[0.079,0.106,BRONZE],[0.09,0.106,GILT],[0.095,0.089,BRONZE],
+		[0.089,0.085,RED],[0.089,0.]],12 if reduced else 20,door)
+	cab_roof(tool)
+	if not reduced:
+		for side in [-1,1]: feedwater(tool,side)
+	tool.index()
+	return tool.commit()
 
 var moving_part := 1.
 
