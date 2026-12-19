@@ -283,6 +283,33 @@ func check_foliage(grove) -> PackedVector2Array:
 		areas.append(areas[-1]+Vector2(area,area*(1.-2.*crop.x)*(crop.z-crop.y)))
 	return areas
 
+func check_balcony():
+	var hotel := preload("res://hotel.gd").new()
+	var plants := preload("res://planters.gd").new()
+	var previous: Mesh
+	for room in [1,0,2]:
+		hotel.rooms[room] = hotel.READY
+		plants.balcony(hotel)
+		var buds := plants.mesh
+		assert(buds!=previous)
+		hotel.rooms[room] = hotel.VISITING
+		plants.balcony(hotel)
+		assert(plants.mesh==buds)
+		hotel.stays[room] = 1
+		hotel.rooms[room] = hotel.READY
+		plants.balcony(hotel)
+		previous = plants.mesh
+		assert(previous.get_faces().size()>buds.get_faces().size())
+		hotel.stays[room] = 4
+		hotel.rooms[room] = hotel.PACKED
+		var next := preload("res://planters.gd").new()
+		next.balcony(hotel)
+		assert(next.mesh==previous and next.mesh.surface_get_material(0)!=null)
+		assert(next.visibility_range_end==23. and next.scale==Vector3.ONE*0.5)
+		next.free()
+	assert(previous.get_faces().size()==3*(21*28+7*7*22))
+	plants.free()
+
 func check_keepsakes():
 	# An incomplete set still has fixed slots. Check every illustration
 	# with every possible recipient using the actual uploaded UVs.
@@ -310,6 +337,7 @@ func check_keepsakes():
 
 func _init():
 	check_rock_faces()
+	check_balcony()
 	check_keepsakes()
 	check_tender()
 	check_freight_roof()

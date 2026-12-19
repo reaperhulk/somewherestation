@@ -905,6 +905,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Valley postcard at dusk | 54 | 146,554 |
 | Occupied passenger coach at dusk | 64 | 168,670 |
 
+The hotel keeps one balcony flower mesh across street rebuilds. Furnishing a room adds stems and the first signature adds blooms. Later check-ins, packing and return trips reuse the same mesh and material. With all rooms in bloom, 40 consecutive rebuilds reused one 1,666-triangle mesh in place of generating 40. This saves CPU work and mesh uploads at arrival. Draw counts and triangle counts during play stay the same.
+
 The hotel’s guests use the boarding portraits and blink shader within 14 units. The nine souvenir pictures and their town ribbons share one shadowless surface with 36 triangles at full occupancy. It stops drawing beyond 10 units. Run `python3 tests/keepsakes.py` with Pillow and DejaVu Serif Bold to regenerate the artwork.
 
 In separate 1280 × 720 Linux software Vulkan captures of all three furnished rooms and nine souvenirs, replacing the spherical buds with stems, folded leaves and individual petals added one draw and 490 primitives in each close-up on all tiers. Rosa’s window with those flowers used 23 draws and 66,818 primitives on Eco, 23 and 70,670 on Balanced, and 27 and 84,062 on Ultra. Campaign captures include other town upgrades. The counters cannot predict frame rates on Apple Silicon.

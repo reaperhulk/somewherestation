@@ -3,6 +3,11 @@ extends MeshInstance3D
 # One local, unshadowed surface. All seed choices reuse the same pot profiles.
 var tool: SurfaceTool
 
+# Keep just the latest set across street rebuilds. Room occupancy, luggage
+# and repeat visits change the hotel but leave the plants alone.
+static var balcony_key := -1
+static var balcony_mesh: ArrayMesh
+
 func grow(garden):
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -23,11 +28,22 @@ func grow(garden):
 				stalk(base,end,angle,growth)
 				if key>=0:
 					flower(end,angle,i,Color(garden.COLORS[key]))
-	finish(Vector3(3.03,0.341,5.52),26.0)
+	mount(finish(),Vector3(3.03,0.341,5.52),26.0)
 
 # The smaller hotel flowers share the platform garden's castings. Build
 # at twice the scale so stalk, leaves and bloom shrink together.
 func balcony(hotel):
+	var key := 0
+	for room in 3:
+		if hotel.rooms[room]!=hotel.CLOSED:
+			key |= (2 if hotel.stays[room] else 1) << (room*2)
+	if key!=balcony_key:
+		balcony_mesh = cast_balcony(hotel)
+		balcony_key = key
+	mount(balcony_mesh,Vector3.ZERO,23.)
+	scale = Vector3.ONE*0.5
+
+func cast_balcony(hotel) -> ArrayMesh:
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for room in 3:
@@ -41,24 +57,27 @@ func balcony(hotel):
 			if hotel.stays[room]:
 				var color := Color(["ed422b","ffbf26","fff1cb"][room])
 				flower(bud*2,0.76*sin(angle),room,color)
-	finish(Vector3.ZERO,23.)
-	scale = Vector3.ONE*0.5
+	return finish()
 
-func finish(origin: Vector3, distance: float):
+func finish() -> ArrayMesh:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = 0.86
 	tool.generate_normals()
 	tool.index()
+	tool.set_material(mat)
+	var result := tool.commit()
+	tool = null
+	return result
+
+func mount(plants: ArrayMesh, origin: Vector3, distance: float):
 	name = "Planters"
-	mesh = tool.commit()
-	material_override = mat
+	mesh = plants
 	position = origin
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visibility_range_end = distance
 	visibility_range_end_margin = 2.0
-	tool = null
 
 func face(a: Vector3,b: Vector3,c: Vector3,paint: Color):
 	tool.set_color(paint.srgb_to_linear())
