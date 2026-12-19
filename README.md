@@ -25,6 +25,8 @@ Choose **Change train 2** on the practice register to keep your first trip and c
 
 On day one, take Tomás and the ranch hands to Cottonwood and send the sheet music to Silver Bend. Both towns keep what you sent. On day two, open **Town** or press **J**, then choose **Waybills**. The marks on each waybill show what arrived and what’s still due. Read the note from town and choose **Preview connection** to see a train that can finish the job.
 
+In the trip planner (**R**), a numbered passenger row or freight column marks the missing half of an open waybill. Click the town name or press **1** for Red Bluff, **2** for Cottonwood or **3** for Silver Bend. The planner keeps the other fare in your preview. On day two of this example, press **2** and **3** in either order. Check the two stamps and choose **Book this trip** to confirm.
+
 Take Mr. Bell’s brass band to Silver Bend and send fence posts to Cottonwood on the return trip. You’ll earn two stamps at once. Open **Log** with **G** to read both letters. You can also leave a request open for as many days as you like. Repeat bookings for the half already delivered earn regular fares. Each town awards up to three stamps. Older saves keep earned stamps and start with no partial deliveries.
 
 ### Take a window seat

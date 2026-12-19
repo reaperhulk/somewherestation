@@ -10,6 +10,7 @@ var goods: Label
 var notes: Label
 var confirm: Button
 var comparison: Label
+var connections := {}
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
@@ -157,6 +158,34 @@ func tag(s, p: int, f: int) -> String:
 func practice_total(cash: int, stamps: int) -> String:
 	return "$%d    •    %d %s"%[cash,stamps,"stamp" if stamps==1 else "stamps"]
 
+# The row or column for a missing delivery doubles as a shortcut.
+# Leave the other fare where the player put it, even on a local train.
+func town_heading(ui, grid: GridContainer, s, kind: int, town: int):
+	var due: bool = s.charter.held[town]==(s.charter.GOODS if kind==0 else s.charter.PEOPLE)
+	if not practice and not s.celebrated and due:
+		var link: Button = ui.button(grid,"%d  %s"%[town+1,s.TOWNS[town]],connect_town.bind(ui,town))
+		link.focus_mode = Control.FOCUS_NONE
+		link.custom_minimum_size.y = 34
+		link.add_theme_font_size_override("font_size",15)
+		link.tooltip_text = "Preview %s to %s"%[s.request(kind,town),s.TOWNS[town]]
+		for state in ["normal","hover","pressed"]:
+			link.add_theme_stylebox_override(state,ui.box({"normal":ui.GREEN,"hover":"34665a","pressed":ui.INK}[state],5,4))
+		if kind==1: link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		connections[town] = link
+		return
+	var title: Label = ui.label(grid,s.TOWNS[town],15,ui.GREEN,true)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if kind==1:
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func connect_town(ui, town: int):
+	if ui.planner!=self or ui.page!="planner" or not connections.has(town):
+		return
+	var key := town*3+selected%3 if ui.s.charter.held[town]==ui.s.charter.GOODS else selected/3*3+town
+	if cells.has(key):
+		cells[key].grab_focus()
+
 func build(ui, previous: int):
 	var s = practice if practice else ui.s
 	ui.sheet.add_theme_constant_override("separation",6)
@@ -174,7 +203,7 @@ func build(ui, previous: int):
 	elif s.district.pledge>=0:
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
 	elif not s.celebrated and s.charter.waiting():
-		ui.copy("Passengers run down the rows, freight across the columns. Finish a waiting request to collect its stamp.")
+		ui.copy("Click a numbered town or press its number to preview the missing passengers or freight.")
 	elif s.picnic.target>=0:
 		ui.copy("Picnic    /    "+s.picnic.advice(s)+"    •    I for details")
 	elif s.introductions.punched==7:
@@ -189,14 +218,11 @@ func build(ui, previous: int):
 	grid.add_theme_constant_override("v_separation",6)
 	ui.sheet.add_child(grid)
 	ui.label(grid,"FREIGHT  →",13,ui.RED)
-	for town in s.TOWNS:
-		var title: Label = ui.label(grid,town,15,ui.GREEN,true)
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for f in 3:
+		town_heading(ui,grid,s,1,f)
 	var best := -1
 	for p in 3:
-		var row: Label = ui.label(grid,s.TOWNS[p],15,ui.GREEN,true)
-		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		town_heading(ui,grid,s,0,p)
 		for f in 3:
 			var key := p*3+f
 			var available: bool = s.available_pair(p,f)
@@ -275,6 +301,9 @@ func preview(ui, key: int):
 	var f := key%3
 	cells[selected].add_theme_stylebox_override("normal",ui.box(ui.GREEN,6,11))
 	selected = key
+	for town in connections:
+		var included: bool = p==town if s.charter.held[town]==s.charter.GOODS else f==town
+		connections[town].add_theme_stylebox_override("normal",ui.box(ui.RED if included else ui.GREEN,5,4))
 	var cell: Button = cells[key]
 	cell.add_theme_stylebox_override("normal",ui.box(ui.RED,6,11))
 	confirm.focus_previous = confirm.get_path_to(cell)

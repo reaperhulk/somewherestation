@@ -696,6 +696,9 @@ func _unhandled_input(event):
 			else:
 				desk.close()
 			return
+		if desk.page=="planner" and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.planner.connect_town(desk,event.keycode-KEY_1)
+			return
 		if event.keycode==KEY_C and desk.page=="planner" and service.celebrated:
 			desk.open("cab_index")
 			return
