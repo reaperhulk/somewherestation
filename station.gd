@@ -497,6 +497,9 @@ func _unhandled_input(event):
 		if desk.page=="cover":
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page in ["practice","practice_receipt"]:
+				desk.open("welcome")
+				return
 			if desk.cover.visible:
 				desk.cover.return_to_cover()
 				return

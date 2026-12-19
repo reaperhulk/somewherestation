@@ -50,6 +50,7 @@ var glass_sample := -1
 var quilt_sample := -1
 var logbook
 var planner
+var practice
 var preview_cell := -1
 var loading_view: Button
 var footer := HBoxContainer.new()
@@ -468,6 +469,7 @@ func close():
 	logbook = null
 	preview_cell = -1
 	planner = null
+	practice = null
 	shade.hide()
 	menu.release_focus()
 	game.refresh()
@@ -475,9 +477,11 @@ func close():
 func open(which: String):
 	set_desk_focus(false)
 	# Keep the fare preview across ledger visits without retaining freed controls.
-	if planner:
+	if planner and page=="planner":
 		preview_cell = planner.selected
-		planner = null
+	planner = null
+	if which not in ["practice","practice_receipt"]:
+		practice = null
 	sewing = null
 	glazier = null
 	logbook = null
@@ -497,6 +501,12 @@ func open(which: String):
 		"register":
 			logbook = preload("res://logbook.gd").new()
 			logbook.build(self)
+		"practice":
+			planner = preload("res://planner.gd").new()
+			planner.practice = practice
+			planner.build(self,5 if practice.day==1 else -1)
+		"practice_receipt":
+			practice_receipt()
 		"planner":
 			planner = preload("res://planner.gd").new()
 			planner.build(self,preview_cell)
@@ -636,12 +646,13 @@ func open(which: String):
 			heading("Your first departure")
 			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
 			copy("1    Book passengers and freight. Match towns for a stamp or bring the missing half on a later train.")
-			copy("2    Fill the tender and dispatch the train. Each trip pays for a piece of Main Street.")
+			copy("2    Fill the tender and dispatch the train. Every trip earns fares, even without a stamp.")
 			copy("3    Open Town to spend your earnings. Collect three stamps from each town to light Main Street.")
 			if cover.visible:
 				button(sheet,"Back",cover.return_to_cover,RED)
 			else:
 				button(sheet,"Open the station",close,RED)
+			button(sheet,"Practice two trains",start_practice)
 		"specials":
 			if previous!="special":
 				special_return = previous
@@ -694,8 +705,10 @@ func open(which: String):
 		scale_focus = -1
 	elif page=="register":
 		logbook.focus_days()
-	elif page=="planner":
+	elif page in ["planner","practice"]:
 		planner.focus_grid(choices)
+	elif page=="welcome" and previous in ["practice","practice_receipt"]:
+		choices[-1].grab_focus()
 	elif directory:
 		directory.link_focus(choices[-1],previous)
 	elif page=="specials":
@@ -726,6 +739,33 @@ func focus_grid(cells: Array, choices: Array):
 	choices[-1].focus_next = choices[-1].get_path_to(cells[0])
 	choices[-1].focus_neighbor_bottom = choices[-1].focus_next
 	cells[0].grab_focus()
+
+func start_practice():
+	practice = preload("res://service.gd").new()
+	open("practice")
+
+func practice_trip(key: int):
+	if practice.book_pair(floori(key/3.0),key%3) and practice.serve(2):
+		practice.dispatch()
+		game.play_effect(preload("res://audio/clack.wav"))
+		open("practice" if practice.day==2 else "practice_receipt")
+
+func practice_receipt():
+	heading("Practice register")
+	var count: int = practice.stamps.reduce(func(a,b): return a+b,0)
+	label(sheet,"$%d earned    •    %d %s"%[practice.funds,count,"stamp" if count==1 else "stamps"],20,GREEN,true)
+	var receipt := preload("res://practice.gd").new()
+	receipt.setup(self)
+	sheet.add_child(receipt)
+	if practice.charter.waiting():
+		copy("Each town keeps its delivery. Send the missing half on a later train to earn the stamp.")
+	elif practice.stamps.count(1)==2 and practice.register.entries[1].pair[0]!=practice.register.entries[1].pair[1]:
+		copy("Two stamps on the second train! Each town got the half it was waiting for.")
+	else:
+		copy("Each matching pair earned a stamp. Try splitting the first load and swapping towns on the second train.")
+	copy("Practice leaves your railway unchanged. On your first day, earn $%d and open Town to build the freight office."%practice.COSTS[0])
+	button(sheet,"Back to guide",open.bind("welcome"),RED)
+	button(sheet,"Try again",start_practice)
 
 func heading(value: String):
 	label(sheet,value,29,INK,true)

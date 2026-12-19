@@ -115,6 +115,19 @@ func check():
 	g = Station.instantiate()
 	root.add_child(g)
 	assert(g.desk.page=="cover")
+	var before_practice := FileAccess.get_sha256(g.SAVE)
+	g.desk.cover.settings("welcome")
+	g.desk.start_practice()
+	for i in 2:
+		g.desk.planner.confirm.pressed.emit()
+	assert(g.desk.page=="practice_receipt" and g.service.stamps==[1,1,1])
+	var escape := InputEventKey.new()
+	escape.pressed = true
+	escape.keycode = KEY_ESCAPE
+	g._unhandled_input(escape)
+	assert(g.desk.page=="welcome" and g.desk.practice==null)
+	g._unhandled_input(escape)
+	assert(g.desk.page=="cover" and FileAccess.get_sha256(g.SAVE)==before_practice)
 	g.desk.cover.enter_station()
 	assert(g.desk.page=="finale" and g.evening==1)
 	assert(g.service.charter.dates==[-3,0,0,-3,0,0,1,0,0])

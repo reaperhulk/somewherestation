@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Cell keys run across the freight columns, then down passenger rows.
+var practice
 var watch_return := false
 var cells := {}
 var selected := -1
@@ -128,10 +129,18 @@ func tag(s, p: int, f: int) -> String:
 	return "Mail" if s.carries_mail(p) else "Regular"
 
 func build(ui, previous: int):
-	var s = ui.s
+	var s = practice if practice else ui.s
 	ui.sheet.add_theme_constant_override("separation",6)
-	ui.heading("Trip planner    /    Day %d"%s.day)
-	if s.district.pledge>=0:
+	ui.heading("Practice    /    Train %d of 2"%s.day if practice else "Trip planner    /    Day %d"%s.day)
+	if practice:
+		if s.day==1:
+			ui.copy("Choose a passenger row and a freight column. Try the highlighted split. Practice won’t change your railway.")
+		elif s.charter.waiting():
+			var first: Array = s.register.entries[0].pair
+			ui.copy("You earned $%d. For two stamps, take passengers to %s and freight to %s."%[s.funds,s.TOWNS[first[1]],s.TOWNS[first[0]]])
+		else:
+			ui.copy("You earned $%d and a stamp. Match towns for another stamp or split this load between two towns."%s.funds)
+	elif s.district.pledge>=0:
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
 	elif not s.celebrated and s.charter.waiting():
 		ui.copy("Passengers run down the rows, freight across the columns. Finish a waiting request to collect its stamp.")
@@ -194,6 +203,9 @@ func build(ui, previous: int):
 	# hotel jobs, tours and a photograph. Keep the grid still while browsing.
 	notes.custom_minimum_size = Vector2(684,101) if s.library.funded and s.district.pledge<0 else Vector2(515,60)
 	confirm = ui.button(ui.sheet,"",book.bind(ui),ui.RED)
+	if practice:
+		ui.button(ui.sheet,"Back to guide",ui.open.bind("welcome"),ui.INK)
+		return
 	ui.button(ui.sheet,"Station projects    ·    J",ui.open.bind("projects"))
 	ui.button(ui.sheet,"Back to the train",ui.close,ui.INK)
 
@@ -209,9 +221,9 @@ func focus_grid(choices: Array):
 	cells[selected].grab_focus()
 
 func preview(ui, key: int):
-	if ui.planner!=self or ui.page!="planner" or not cells.has(key):
+	if ui.planner!=self or ui.page not in ["planner","practice"] or not cells.has(key):
 		return
-	var s = ui.s
+	var s = practice if practice else ui.s
 	var p := floori(key/3.0)
 	var f := key%3
 	cells[selected].add_theme_stylebox_override("normal",ui.box(ui.GREEN,6,11))
@@ -226,11 +238,20 @@ func preview(ui, key: int):
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
 	var details := effects(s,p,f)
+	if practice:
+		notes.text = "\n".join(details)
+		confirm.text = "Send practice train    /    +$%d"%s.pair_quote(p,f)
+		return
 	notes.text = "    •    ".join(details) if not details.is_empty() else "Regular valley service"
 	confirm.text = ("Keep bookings" if s.manifest==[p,f] else "Book this trip")+"    /    +$%d"%s.pair_quote(p,f)
 
 func book(ui):
-	if ui.planner!=self or ui.page!="planner" or ui.game.moving:
+	if ui.planner!=self:
+		return
+	if practice and ui.page=="practice":
+		ui.practice_trip(selected)
+		return
+	if ui.page!="planner" or ui.game.moving:
 		return
 	var s = ui.s
 	var old: Array = s.manifest.duplicate()
