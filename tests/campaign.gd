@@ -749,6 +749,32 @@ func check_connections() -> bool:
 	assert(line.charter.connections()==9 and line.charter.dedication==10)
 	var scenes: Array = line.charter.memories(line)
 	assert(scenes[0][1]==line.charter.NIGHT[2][1] and "Connecting train" in scenes[0][0])
+	var stories := {}
+	for i in 9:
+		var town := i/3
+		for mode in [-1,0,1]:
+			var original_day: int = line.charter.dates[i]
+			line.charter.dates[i] = absi(original_day)*mode
+			var shot: Array = line.charter.punch_story(line,i)
+			assert(line.letters.WRITERS[i] in shot[0])
+			assert(("Connecting train" in shot[0])==(mode<0))
+			if mode==0:
+				assert(shot[1]==line.LETTERS[town][i%3] and "Day" not in shot[0])
+			else:
+				assert(not stories.has(shot[1]))
+				stories[shot[1]] = true
+			line.charter.dates[i] = original_day
+	assert(stories.size()==18)
+	for variation in 64:
+		var picks := [-1,-1,-1]
+		for town in 3:
+			var choice := (variation>>(2*town))&3
+			if choice: picks[town] = 3*town+choice-1
+		var program: Array = line.charter.memories(line,picks)
+		for scene in 3:
+			var index: int = picks[[2,0,1][scene]]
+			assert(program[scene]==(scenes[scene] if index<0 else line.charter.punch_story(line,index)))
+		assert(program[3]==scenes[3])
 	assert(line.save_game(SLOT,2)==OK)
 	var copy = Service.new()
 	assert(copy.restore(SLOT)==2 and copy.charter.memories(copy)==scenes)

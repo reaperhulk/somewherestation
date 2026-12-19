@@ -538,7 +538,7 @@ func night_train(ride := -1, ticket := -1):
 		return
 	var lines: Array
 	if ride==-1 and desk.page=="finale":
-		lines = service.charter.memories(service)
+		lines = service.charter.memories(service,desk.night_picks)
 	elif ride==service.charter.DAY_OFF and desk.page=="finale":
 		lines = service.charter.day_off(service)
 	elif ride==service.picnic.HOMEWARD and desk.page=="picnic":
@@ -695,6 +695,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if desk.page=="finale" and event.keycode>=KEY_1 and event.keycode<=KEY_9 and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.dedication_ticket.pick(event.keycode-KEY_1)
 			return
 		if desk.page=="planner" and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.planner.connect_town(desk,event.keycode-KEY_1)

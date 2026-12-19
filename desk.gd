@@ -32,6 +32,8 @@ var picnic_focus: Button
 var ticket_slot := -1
 var ticket_focus: Button
 var special_return := "finale"
+var night_picks := [-1,-1,-1]
+var dedication_ticket
 var special_focus := 0
 var favorite_slot := -1
 var first_ride := false
@@ -498,6 +500,8 @@ func set_desk_focus(enabled: bool):
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	night_picks.fill(-1)
+	dedication_ticket = null
 	clear_fiddle()
 	guide.reading = false
 	set_desk_focus(true)
@@ -514,6 +518,9 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	dedication_ticket = null
+	if which not in ["finale","first_lamp"]:
+		night_picks.fill(-1)
 	clear_fiddle()
 	set_desk_focus(false)
 	# Keep the fare preview across ledger visits without retaining freed controls.
@@ -785,9 +792,9 @@ func open(which: String):
 			lamp_invitations()
 		"finale":
 			heading("The first night train")
-			var ticket := preload("res://dedication.gd").new()
-			ticket.setup(self)
-			sheet.add_child(ticket)
+			dedication_ticket = preload("res://dedication.gd").new()
+			dedication_ticket.setup(self)
+			sheet.add_child(dedication_ticket)
 			if s.charter.tiles==511:
 				sheet.add_theme_constant_override("separation",5)
 				copy("Nine tiles, nine volunteers. Today the window seat is yours.")

@@ -171,7 +171,9 @@ At the depot, point at a hook or use **Left** and **Right** to browse. Click or 
 
 Once you light Main Street, your dedication ticket shows the dates of all nine stamps. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
 
-Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
+Click a stamp or press **1–9**, reading across each row, to choose one story per town. For example, press **2**, **5** and **8** to hear from Elena, Mrs. Reed and Ramón. Each story has a version for a single delivery and another for connecting trains. Filed stamps recall the original letter. Choose the same stamp again to restore the usual scene. Your selections stay on the ticket through lamp invitations and repeat rides, then clear when you leave the dedication. They don’t change your save.
+
+Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town without a selected stamp remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
 
 Press **Space** or click **Pause** on any night train, Valley special or Homeward ride to read all the captions so far. **Space** resumes the ride and music. **M** still toggles sound. **Esc** leaves without earning a ticket for an unfinished ride.
 

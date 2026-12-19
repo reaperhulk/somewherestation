@@ -248,7 +248,34 @@ func invite(s, guest: int) -> bool:
 	lamp_guest = guest
 	return true
 
-func memories(s) -> Array:
+# These stories belong to the original deliveries. The date sign records
+# whether the two halves arrived together, without assuming which came first.
+const PUNCHES := [
+	["Marta taps the window. On the ridge, a lantern hangs from the very first survey stake.",
+	 "Marta tied that red ribbon to the last stake. From here it looks like a tiny flag on the moon."],
+	["Elena opens the door to let us hear the rain on her new roof. It’s the boys up there with peas.",
+	 "Elena kept a strip of roofing tin. Tonight her boy is playing it with two wooden spoons."],
+	NIGHT[0],
+	["Tomás counts the calves by lantern light. One, two, three, four. The fifth is asleep on his boot.",
+	 "The meadowlark has a whole fence to choose from now. Tomás says she still prefers the first post."],
+	["Mrs. Reed’s pupils push their desks together. A paper train rolls down the long aisle by candlelight.",
+	 "A pencil rolls along a desk. Mrs. Reed catches it. “That’s how we know you’re coming.”"],
+	NIGHT[1],
+	["Mr. Bell has written a rest into the march. The engineer fills it with one long whistle.",
+	 "The porter whistles three bars from our sheet music. On the fourth, the whole band comes in."],
+	["Ramón floats a folded timetable in the fountain. It makes one slow circuit with us.",
+	 "The children have an ear to the new water pipe. Ramón taps out the rhythm of our wheels."],
+	NIGHT[2]
+]
+
+func punch_story(s, index: int) -> Array:
+	var d: int = dates[index]
+	var name_tag: String = s.TOWNS[index/3]+"    /    "+s.letters.WRITERS[index]
+	if d: name_tag += "    /    Day %d"%absi(d)
+	if d<0: name_tag += "    /    Connecting train"
+	return [name_tag,PUNCHES[index][int(d<0)] if d else s.LETTERS[index/3][index%3]]
+
+func memories(s, picks := [-1,-1,-1]) -> Array:
 	# Read the three towns in the order they earned their final stamp.
 	# On a tie put the earlier first request first.
 	var towns := [0,1,2]
@@ -260,7 +287,8 @@ func memories(s) -> Array:
 		return absi(dates[3*a])<absi(dates[3*b]))
 	var lines := []
 	for town in towns:
-		lines.append(caption(s,3*town+2))
+		var index: int = picks[town]
+		lines.append(punch_story(s,index) if index>=0 else caption(s,3*town+2))
 	if lamp_guest>=0 and s.seats.choices[lamp_guest]>=0:
 		lines.append(["The first lamp    /    "+s.letters.WRITERS[lamp_guest],FIRST_LIGHT[lamp_guest][s.seats.choices[lamp_guest]]])
 	else:
