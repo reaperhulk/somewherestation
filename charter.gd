@@ -395,6 +395,28 @@ const RELIEF := [
 	["The nurse shares her mints.", "The nurse calls the roll."]
 ]
 
+# The first charter passenger takes the key and the last one sends
+# the stationmaster home. Use boarding dates, even on split deliveries.
+const TAKE_KEY := [
+	["Marta inks her name in your ledger.", "Marta props the ledger on a paper ridge."],
+	["Ben holds out a palm for the key.", "Ben whispers, “I can lock up.”"],
+	["The girl faces the window to call the train.", "The girl hums as she sorts the mail."]
+]
+const SEND_HOME := [
+	["Edith grins. “E for early supper.”", "Edith says, “We’ll see the eastbound off.”"],
+	["Inés saves you five seeds for home.", "Inés tugs your ribbon. “Home for supper!”"],
+	["The nurse rattles the empty tin. “Hungry?”", "The nurse says, “You’re excused till dawn.”"]
+]
+
+func supper(s) -> String:
+	var days: Array = s.seats.days
+	if 0 not in days:
+		var first := days.find(days.min())
+		var last := days.find(days.max())
+		if first%3==0 and last%3==2:
+			return TAKE_KEY[first/3][s.seats.choices[first]]+" "+SEND_HOME[last/3][s.seats.choices[last]]
+	return "You reach for the key. Nine hands wave you on down the platform. “We’ve got the evening train too.”"
+
 func day_off(s) -> Array:
 	if tiles!=511 or -1 in s.seats.choices: return []
 	var lines := []
@@ -403,5 +425,5 @@ func day_off(s) -> Array:
 		for i in range(town*3,town*3+3):
 			voices.append(RELIEF[i][s.seats.choices[i]])
 		lines.append([s.TOWNS[town]+"    /    "+["At the counter","Your window seat","The last bend"][town]," ".join(voices)])
-	lines.append(["Somewhere Station    /    Suppertime","You reach for the key. Nine hands wave you on down the platform. “We’ve got the evening train too.”"])
+	lines.append(["Suppertime    /    The evening shift",supper(s)])
 	return lines

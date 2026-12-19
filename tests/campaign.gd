@@ -1001,7 +1001,43 @@ func check_quilts(s) -> bool:
 	assert(s.restore(SLOT)==2)
 	return true
 
+func check_supper() -> bool:
+	var endings := {}
+	for first in 3:
+		for last in 3:
+			var route := [first]
+			for town in 3:
+				for j in 3-int(town==first)-int(town==last):
+					route.append(town)
+			route.append(last)
+			var s = Service.new()
+			for town in route:
+				assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
+			s.charter.tiles = 511
+			s.seats.choices.fill(0)
+			for a in 2:
+				for b in 2:
+					s.seats.choices[first*3] = a
+					s.seats.choices[last*3+2] = b
+					var line: String = s.charter.day_off(s)[3][1]
+					assert(s.charter.TAKE_KEY[first][a] in line and s.charter.SEND_HOME[last][b] in line)
+					assert(line.length()<98 and not endings.has(line))
+					endings[line] = true
+			s.seats.days[4] = 0
+			assert("Nine hands" in s.charter.day_off(s)[3][1])
+	# Silver Bend earns both the first and last stamp. Red Bluff
+	# boards the first and last passengers while its freight travels separately.
+	var split = Service.new()
+	for pair in [[0,1],[2,2],[1,0],[0,0],[1,1],[2,2],[2,0],[1,1],[0,1],[1,2]]:
+		assert(split.book_pair(pair[0],pair[1]) and split.serve(2) and split.dispatch()>0)
+	assert(split.seats.days[0]==1 and split.seats.days[2]==9)
+	assert(abs(split.charter.dates[6])==2 and abs(split.charter.dates[8])==10)
+	split.seats.choices.fill(1)
+	assert(split.charter.supper(split)==split.charter.TAKE_KEY[0][1]+" "+split.charter.SEND_HOME[0][1])
+	return endings.size()==36
+
 func check_seats() -> bool:
+	assert(check_supper())
 	var test = Service.new()
 	var versions := {}
 	test.charter.tiles = 511
@@ -1050,7 +1086,10 @@ func check_seats() -> bool:
 			assert(copy.save_game(SLOT,2)==OK and copy.restore(SLOT)==2)
 			assert(copy.charter.lamp_guest==i and copy.charter.memories(copy)==scenes)
 			assert(copy.charter.tiles==(1<<(i+1))-1 and copy.charter.tile_count()==i+1)
-		assert(versions.has(copy.charter.day_off(copy)))
+		var holiday: Array = copy.charter.day_off(copy)
+		assert(holiday[3][1]==copy.charter.TAKE_KEY[0][pick]+" "+copy.charter.SEND_HOME[2][pick])
+		assert(copy.save_game(SLOT,2)==OK and copy.restore(SLOT)==2)
+		assert(copy.charter.day_off(copy)==holiday)
 		assert(copy.charter.invite(copy,-1) and copy.charter.memories(copy)==original)
 		assert(not copy.charter.set_tile())
 		copy.celebrated = true
