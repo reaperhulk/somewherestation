@@ -711,6 +711,10 @@ After smoothing, Godot reorders the terrain triangles so neighboring faces can r
 
 The east tunnel uses the same index optimization after smoothing. Its grouped vertex counts fell from 6,416 to 5,321 for 32 triangles and from 6,356 to 5,243 for 64. The mesas use four ledges at a time and draw their summit fans last. Their counts fell from 4,370 to 3,628 and from 3,405 to 3,309 respectively. Draw calls and triangle counts stayed the same in all 15 fixed-step comparisons. Only one pixel differed, by one level in the Eco depot view. These counts describe vertex reuse potential. They do not predict Mac frame rates.
 
+The terrain and tunnel now store vertices in the order each first appears in the optimized triangle list. For each group of 32 triangles, the valley test counts distinct blocks of eight consecutive vertices. Across the terrain the sum fell from 5,050 to 3,578 (29% fewer). The tunnel went from 1,337 to 787 (41% fewer). These are layout measurements. Cache lines and GPU timings depend on the device. All 15 fixed-step Linux images matched pixel for pixel.
+
+Repacking the two surfaces takes extra work once at startup. In an isolated 15-run Linux test, the median cost of rebuilding the indices and vertex tables was about 14 ms for the terrain and 2 ms for the tunnel. On restart the game reuses the terrain and creek meshes alongside the existing tunnel and mesa caches. Each scene keeps its own sand and water materials.
+
 Keep the tunnel’s full mesh for depth passes. An experimental position-only shadow mesh blacked out the sandstone on Eco under Linux software Vulkan. The gallery now shows the same train emerging from the tunnel in all three presets. Each capture checks for sunlit sandstone above the portal.
 
 The valley test checks area, winding, seams and stream clearance. It also compares the simplified surface with the original quarter-unit grid wherever edges cross. The largest height difference measured was 0.00745 world units. The largest difference in any linear color channel before texture and lighting was 0.018 on a scale of zero to one.

@@ -423,12 +423,12 @@ func _init():
 
 # Count each distinct vertex once per fixed-size group of triangles.
 # This is a repeatable locality metric, independent of GPU and frame rate.
-static func vertex_work(indices: PackedInt32Array, group_size: int) -> int:
+static func vertex_work(indices: PackedInt32Array, group_size: int, block_size := 1) -> int:
 	var seen := {}
 	var total := 0
 	for i in indices.size():
 		if i%(3*group_size)==0: seen.clear()
-		var id := indices[i]
+		var id := indices[i]/block_size
 		if not seen.has(id):
 			seen[id] = true
 			total += 1
@@ -447,11 +447,23 @@ func check_rock_faces():
 		var large := vertex_work(indices,64)
 		print("Sandstone grouped vertex counts ",small," / ",large)
 		assert(small<sample[2] and large<sample[3])
+	# Count blocks of eight adjacent vertex records per 32 triangles.
+	# The optimized triangle order alone touched 1,337 tunnel blocks.
+	var blocks := vertex_work(tunnel.surface_get_arrays(0)[Mesh.ARRAY_INDEX],32,8)
+	print("Tunnel grouped blocks ",blocks)
+	assert(blocks<850)
 	ridge.free()
 	pass_node.free()
 
 func check_terrain(terrain):
-	var mesh: ArrayMesh = terrain.terrain_mesh()
+	var next := preload("res://valley.gd").new()
+	terrain.build(null)
+	next.build(null)
+	for i in 2:
+		assert(terrain.get_child(i).mesh==next.get_child(i).mesh)
+		assert(terrain.get_child(i).material_override!=next.get_child(i).material_override)
+	next.free()
+	var mesh: ArrayMesh = terrain.get_child(0).mesh
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -461,6 +473,10 @@ func check_terrain(terrain):
 	var large := vertex_work(indices,64)
 	print("Terrain grouped vertex counts ",small," / ",large)
 	assert(small<16000 and large<14500)
+	# Before packing, the same triangles touched 5,050 blocks.
+	var blocks := vertex_work(indices,32,8)
+	print("Terrain grouped blocks ",blocks)
+	assert(blocks<3800)
 	var area := 0.0
 	var edges := {}
 	for i in range(0,indices.size(),3):

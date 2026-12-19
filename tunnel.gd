@@ -55,6 +55,9 @@ func _init():
 		tool.generate_normals()
 		# Reorder only after smoothing so the normals keep their exact sums.
 		tool.optimize_indices_for_cache()
+		# Pack positions, normals and colors in the new draw order.
+		tool.deindex()
+		tool.index()
 		var rock := ShaderMaterial.new()
 		rock.shader = preload("res://mesas.gdshader")
 		rock.set_shader_parameter("grit",preload("res://art/grit.png"))

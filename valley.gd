@@ -138,11 +138,23 @@ func terrain_mesh() -> ArrayMesh:
 	# Keep the same smoothing, then draw neighboring triangles together.
 	# In row order the shared edge of a strip can be 130 vertices away.
 	surface.optimize_indices_for_cache()
+	# Rebuild the vertex table in first-use order. Optimizing the
+	# indices alone still fetches distant rows from the vertex buffer.
+	surface.deindex()
+	surface.index()
 	return surface.commit()
 
+# The fixed 1887 layout survives a return to the title and a new game.
+# Keep only geometry shared. Each scene supplies its own materials.
+static var landscape: ArrayMesh
+static var creek: ArrayMesh
+
 func build(texture: Texture2D):
+	if not landscape:
+		landscape = terrain_mesh()
+		creek = stream_mesh()
 	var land := MeshInstance3D.new()
-	land.mesh = terrain_mesh()
+	land.mesh = landscape
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://sand.gdshader")
 	paint.set_shader_parameter("grain",texture)
@@ -151,7 +163,7 @@ func build(texture: Texture2D):
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)
 	var water := MeshInstance3D.new()
-	water.mesh = stream_mesh()
+	water.mesh = creek
 	var ripple := ShaderMaterial.new()
 	ripple.shader = preload("res://stream.gdshader")
 	ripple.set_shader_parameter("grain",texture)
