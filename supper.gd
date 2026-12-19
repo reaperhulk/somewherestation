@@ -65,6 +65,7 @@ func inspect_menu(ui, index: int):
 
 func start(ui, index: int):
 	if begin(ui.s.cider,index):
+		ui.game.refresh()
 		ui.game.store_progress()
 		inspect_menu(ui,index)
 
@@ -85,6 +86,7 @@ func page(ui, index: int):
 			ui.label(ui.sheet,"Served    /    "+row,17,ui.GREEN,true)
 		else:
 			ui.button(ui.sheet,"Preview "+row,ui.preview_route.bind(p*3+f)).disabled = ui.s.district.pledge>=0
+	if index==menu: ui.button(ui.sheet,"See the table",ui.view.bind(ui.game.supper_view))
 	if active():
 		ui.button(ui.sheet,"Back to tastings",ui.open.bind("tastings"),ui.INK)
 	else:

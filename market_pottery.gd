@@ -1,4 +1,4 @@
-extends MeshInstance3D
+extends "res://turned_mesh.gd"
 
 # One surface for the stand, turned clay and painted decoration.
 const GLAZE := ["ae351f","127052","224e83"]
@@ -7,22 +7,6 @@ const GOLD := "ffb22d"
 const INK := "321d22"
 const SIDES := 24
 var catalog := 0
-var surface: SurfaceTool
-
-func plank(center: Vector3, size: Vector3, color: String):
-	var block := BoxMesh.new()
-	block.size = size
-	var arrays := block.surface_get_arrays(0)
-	surface.set_color(Color(color).srgb_to_linear())
-	for i in arrays[Mesh.ARRAY_INDEX]:
-		surface.set_normal(arrays[Mesh.ARRAY_NORMAL][i])
-		surface.add_vertex(center+arrays[Mesh.ARRAY_VERTEX][i])
-
-func point(center: Vector3, profile: Vector2, slope: Vector2, i: float):
-	var angle := TAU*i/SIDES
-	var radial := Vector3(sin(angle),0,cos(angle))
-	surface.set_normal(radial*slope.y-Vector3.UP*slope.x)
-	surface.add_vertex(center+radial*profile.x+Vector3.UP*profile.y)
 
 func vessel(town: int, count: int):
 	var center := Vector3((town-1)*0.331,0.51,0)

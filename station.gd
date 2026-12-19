@@ -537,6 +537,7 @@ func painted_view():
 	update_view()
 
 const PorterLine = preload("res://porter_line.gd")
+const SupperTable = preload("res://supper_table.gd")
 const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
@@ -550,6 +551,15 @@ func refresh():
 		if scenery.porter_line.guests.size()!=received or scenery.porter_line.punched!=9-service.keepsakes.visits.count(0):
 			scenery.porter_line.mount(service.keepsakes)
 		scenery.porter_line.visible = not scenery.cut_open
+	if service.supper.menu>=0:
+		if not scenery.supper_table:
+			scenery.supper_table = SupperTable.new()
+			scenery.add_child(scenery.supper_table)
+		scenery.supper_table.set_table(service.supper)
+		scenery.supper_table.visible = not scenery.cut_open
+	elif scenery.supper_table:
+		scenery.supper_table.free()
+		scenery.supper_table = null
 	if service.charter.tales.printed:
 		if not scenery.evening_book:
 			scenery.evening_book = EveningBook.new()
@@ -1311,6 +1321,14 @@ func cycle_goods():
 	distance = 2.72
 	pitch = 0.082
 	yaw = PI-0.09
+	update_view()
+
+func supper_view():
+	goods_view()
+	focus = SupperTable.FOCUS
+	yaw = PI+0.13
+	pitch = 0.55
+	distance = 2.28
 	update_view()
 
 func goods_view():
