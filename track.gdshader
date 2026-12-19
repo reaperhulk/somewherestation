@@ -3,6 +3,13 @@ shader_type spatial;
 uniform float spacing = 12.;
 uniform sampler2D ballast : repeat_enable, filter_linear_mipmap;
 
+// Gravel extends slightly beyond [0,1]. Only rail vertices use 2–5.
+void vertex() {
+	float band = floor((UV.x+0.5)*0.5);
+	COLOR.r = band*0.5;
+	UV.x -= 2.*band;
+}
+
 void fragment() {
 	bool rail = COLOR.r > 0.25;
 	// 96 repeats close the seam at tie 240. The iron samples

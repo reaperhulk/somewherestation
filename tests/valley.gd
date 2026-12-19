@@ -423,7 +423,7 @@ func _init():
 
 # Count each distinct vertex once per fixed-size group of triangles.
 # This is a repeatable locality metric, independent of GPU and frame rate.
-func vertex_work(indices: PackedInt32Array, group_size: int) -> int:
+static func vertex_work(indices: PackedInt32Array, group_size: int) -> int:
 	var seen := {}
 	var total := 0
 	for i in indices.size():

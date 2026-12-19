@@ -567,6 +567,29 @@ func check_track(game):
 	var faces := track.get_faces()
 	assert(track.get_surface_count()==1 and faces.size()/3<2250)
 	var arrays := track.surface_get_arrays(0)
+	const ValleyChecks = preload("res://tests/valley.gd")
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var small := ValleyChecks.vertex_work(indices,32)
+	var large := ValleyChecks.vertex_work(indices,64)
+	print("Track grouped vertex counts ",small," / ",large)
+	assert(small<2200 and large<2150)
+	assert(not (track.surface_get_format(0)&Mesh.ARRAY_FORMAT_COLOR))
+	# Match the shader's U bands against the physical sections. No
+	# triangle may blend gravel with steel, even over the wrap at tie 240.
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var counts := [0,0,0]
+	for i in range(0,indices.size(),3):
+		var band := floori((uv[indices[i]].x+0.5)*0.5)
+		counts[band] += 1
+		for j in 3:
+			var u := uv[indices[i+j]].x-2.*band
+			var height := faces[i+j].y
+			if band==0:
+				assert(height<0.05 and u>= -0.18 and u<=1.18)
+			else:
+				assert(u==0. or u==1.)
+				assert(is_equal_approx(height,0.18) or (band==1 and is_equal_approx(height,0.102)))
+	assert(counts==[600,960,480])
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
 	assert(tangents.size()==normals.size()*4)
