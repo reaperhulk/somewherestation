@@ -94,6 +94,12 @@ func collect(ui) -> Array:
 		entries.append(["Cider order    /    "+s.cider.ORDERS[s.cider.index][0],ui.open.bind("orders")])
 	if s.cider.filled()==6 and (s.cider.count()<9 or s.cider.first.max()!=s.cider.CLOSED):
 		entries.append(["Cider tastings    /    %d of 9 blends"%s.cider.count(),ui.open.bind("tastings")])
+		for town in 3:
+			var c = s.cider
+			if c.omit[town]<0: continue
+			var id: int = town*3+c.omit[town]
+			var next: String = ui.blend_pair(id) if c.first[town]<0 else c.FLAVORS[3-c.omit[town]-c.first[town]]
+			entries.append(["Bottle %d    /    %s    /    %s"%[id+1,s.TOWNS[town],next],ui.pick_pitcher.bind(town)])
 	if s.celebrated and s.register.leaves.has(0):
 		var pick: int = s.register.suggestion(s)
 		var missing: int = s.register.leaves.count(0)

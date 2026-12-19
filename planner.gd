@@ -34,7 +34,14 @@ func effects(s, p: int, f: int) -> Array:
 		var k = s.keepsakes
 		if k.ticket>=0: result.append("Porter’s visit    /    "+k.ADDRESSES[k.ticket][int(k.dates[k.ticket]<0)][0])
 		else: result.append("Pass it on    /    "+s.seats.REUNIONS[k.waiting/2][0])
-	if s.cider.rides(s,p,f): result.append("%s cider +$%d"%[s.cider.FLAVORS[p],s.cider.FEE])
+	if s.cider.rides(s,p,f):
+		var c = s.cider
+		var cider_note: String = "%s cider +$%d"%[c.FLAVORS[p],c.FEE]
+		if c.omit[f]>=0:
+			if not c.suggested(f,p): cider_note += "   /   Changes blend"
+			elif c.first[f]>=0: cider_note += "   /   Finish bottle %d"%(f*3+c.omit[f]+1)
+			else: cider_note += "   /   Next "+c.FLAVORS[3-p-c.omit[f]]
+		result.append(cider_note)
 	var leaf: int = s.register.reply(s.day,p,f)
 	if leaf>=0: result.append("Cab notebook    /    "+s.register.LEAVES[leaf][0])
 	if s.picnic.matches(s,p,f):

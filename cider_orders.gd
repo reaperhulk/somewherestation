@@ -52,6 +52,8 @@ func rides(s, p: int, f: int) -> bool:
 
 func deliver(p: int, f: int) -> String:
 	if sent==7:
+		# A different first flavor or any completed pair retires the note.
+		if first[f]!=EMPTY or p==omit[f]: omit[f] = -1
 		if first[f]==EMPTY:
 			first[f] = p
 			return "Cider tasting    •    "+FLAVORS[p]+" arrived first"
@@ -91,6 +93,27 @@ const BLENDS := [
 ]
 var first := [CLOSED,CLOSED,CLOSED]
 var tasted := 0
+# A note suggests the two flavors other than this one. It never reserves
+# a train or prevents a paid delivery from changing the recipe.
+var omit := [-1,-1,-1]
+
+func plan(id: int) -> bool:
+	if id not in range(9) or tasted & (1<<id): return false
+	var town := id/3
+	if not host(town): return false
+	omit[town] = id%3
+	return true
+
+func suggested(town: int, flavor: int) -> bool:
+	return omit[town]>=0 and flavor!=omit[town] and flavor!=first[town]
+
+func restore_plans(data: Variant):
+	if not data is Array or data.size()!=3: return
+	for town in 3:
+		var skip = data[town]
+		if not skip is int or skip not in range(3): continue
+		if first[town] in [CLOSED,skip] or tasted & (1<<(town*3+skip)): continue
+		omit[town] = skip
 
 func host(town: int) -> bool:
 	if filled()!=6 or town not in range(3) or first[town]!=CLOSED: return false
@@ -113,3 +136,4 @@ func restore_tastings(data: Variant):
 		if not data[i] is int or data[i] not in range(CLOSED,3): return
 	tasted = data[0]
 	first = data.slice(1)
+	omit.fill(-1)

@@ -352,6 +352,8 @@ Inés hangs three labels from the striped awning for each filled order. Read eac
 
 After all eighteen deliveries, choose **Cider orders → Cider tastings**. Pick a town and **Open a tasting**. Send freight there twice, with a different taster on each paid train. Red Bluff passengers bring chile, Cottonwood brings honey and Silver Bend brings pear. Each qualifying cask earns $12. Donations and a second helping of the first flavor leave the pitcher as it was.
 
+To fill a gap in the window, choose **Plan** beside an untasted pair. The bottle number matches the label in the mercantile. Preview either marked flavor first. After it arrives, open the bottle in **Station notes** to preview the other train. Each town remembers its plan between sessions. You still choose and dispatch each train. Sending a different pair earns its usual reward and clears the note.
+
 For example, to make **Second whistle** in Silver Bend, send freight to Silver Bend with Red Bluff passengers on one train and Cottonwood passengers on the other. Either train can go first. Once you’ve tasted the blend, select its name in Silver Bend to read the bridge crew’s story.
 
 You can keep all three towns’ pitchers open at once. **Station notes** tracks unfinished tastings and undiscovered blends. Each pitcher survives a save. There are nine stories in all, and you can keep serving favorites from the cider orders page.

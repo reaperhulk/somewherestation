@@ -556,6 +556,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
 	if cider.filled()==6: data.set_value("station","tastings",[cider.tasted]+cider.first)
+	if cider.omit.max()>=0: data.set_value("station","cider_plans",cider.omit)
 	if cider.index>=0: data.set_value("station","cider_orders",[cider.index,cider.sent]+cider.labels)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
 	if not picnic.dates.is_empty():
@@ -741,6 +742,7 @@ func try_restore(path: String) -> int:
 			if recipes==7:
 				cider.restore(data.get_value("station","cider_orders",[]))
 				cider.restore_tastings(data.get_value("station","tastings",[]))
+				cider.restore_plans(data.get_value("station","cider_plans",[]))
 		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
 		district.clippings.restore(district,data.get_value("station","clippings",0))
 		var mail = data.get_value("station","mail",[])

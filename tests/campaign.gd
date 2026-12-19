@@ -1982,6 +1982,15 @@ func check_orders(s) -> bool:
 	for bad in [null,[],[512,-1,-1,-1],[4,0,-3,2],[4,1,1,true],[4,3,2,1]]:
 		book.restore_tastings(bad)
 		assert(book.first==[-2,-2,-2] and book.count()==0)
+	assert(not book.plan(-1) and not book.plan(9))
+	assert(book.plan(0))
+	book.deliver(0,0)
+	assert(book.first[0]==0 and book.omit[0]==-1)
+	book.restore_tastings([1,0,-2,-1])
+	for bad in [null,[],[1,2],[0,0,3],[0,1,true],[0,1,-2]]:
+		book.restore_plans(bad)
+		assert(book.omit==[-1,-1,-1])
+	book.restore_tastings([0,-2,-2,-2])
 	for reverse in [false,true]:
 		for skip in 3:
 			var a := (skip+1)%3
@@ -1990,7 +1999,13 @@ func check_orders(s) -> bool:
 				a = (skip+2)%3
 				b = (skip+1)%3
 			for town in 3:
-				assert(book.host(town) and not book.host(town))
+				var target: int = town*3+skip
+				if reverse:
+					assert(not book.plan(target) and book.host(town))
+				else:
+					assert(book.plan(target) and not book.plan(target))
+					assert(book.suggested(town,a) and book.suggested(town,b) and not book.suggested(town,skip))
+				assert(not book.host(town))
 				assert(s.donate(0,a) and s.book_pair(a,town) and s.dispatch()>0)
 				assert(book.first[town]==book.EMPTY and not s.register.entries[0].charges.has("Cider order"))
 				assert(s.book_pair(a,town) and book.rides(s,a,town))
@@ -2002,13 +2017,14 @@ func check_orders(s) -> bool:
 			assert(s.save_game(SLOT,1)==OK)
 			s = Service.new()
 			assert(s.restore(SLOT)==1 and s.cider.first==[a,a,a] and s.cider.tasted==book.tasted)
+			assert(s.cider.omit==([-1,-1,-1] if reverse else [skip,skip,skip]))
 			book = s.cider
 			for town in [2,0,1]:
 				assert(s.book_pair(b,town) and book.rides(s,b,town))
 				var pay: int = s.quote()
 				assert(s.dispatch()==pay and s.register.entries[0].charges["Cider order"]==12)
 				var blend: int = town*3+skip
-				assert(book.tasted & (1<<blend) and book.first[town]==book.CLOSED)
+				assert(book.tasted & (1<<blend) and book.first[town]==book.CLOSED and book.omit[town]==-1)
 				assert(s.register.entries[0].notes.any(func(note): return book.BLENDS[blend][0] in note))
 				assert(book.count(town)==(3 if reverse else skip+1))
 		assert(book.count()==9 and book.filled()==6)

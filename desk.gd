@@ -3601,8 +3601,9 @@ func pick_pitcher(town: int):
 	tasting_town = town
 	open("pitcher")
 
-func start_tasting():
-	if s.cider.host(tasting_town):
+func start_tasting(id := -1):
+	var opened: bool = s.cider.host(tasting_town) if id<0 else s.cider.plan(id)
+	if opened:
 		game.refresh()
 		open("pitcher")
 		game.store_progress()
@@ -3627,19 +3628,29 @@ func pitcher():
 			if c.tasted & (1<<id):
 				button(sheet,c.BLENDS[id][0]+"    /    "+blend_pair(id),read_blend.bind(id))
 			else:
-				label(sheet,blend_pair(id)+"    •    Untasted",18,GREEN,true)
+				button(sheet,"Plan "+blend_pair(id)+"    /    Bottle %d"%(id+1),start_tasting.bind(id))
 		button(sheet,"Open a tasting",start_tasting,RED)
 	else:
-		copy("Send a taster to the flavor’s home town and freight to "+s.TOWNS[town]+". Each matching train brings one cask.")
+		if c.omit[town]>=0:
+			var target: int = town*3+c.omit[town]
+			label(sheet,"Bottle %d    /    "%(target+1)+blend_pair(target),18,GREEN,true)
+			copy("Choose either flavor first. Send both trains with freight to "+s.TOWNS[town]+". A different pair replaces this plan." if first<0 else "Send the marked flavor with freight to "+s.TOWNS[town]+" to finish this bottle. Another flavor changes the blend.")
+		else:
+			copy("Send a taster to the flavor’s home town and freight to "+s.TOWNS[town]+". Each matching train brings one cask.")
 		if first>=0: label(sheet,c.FLAVORS[first]+" arrived first. Choose a second flavor.",18,GREEN,true)
 		if s.district.pledge>=0: copy("Finish or cancel the donation before sending cider.")
-		for i in 3:
+		var flavors := range(3)
+		if c.omit[town]>=0:
+			flavors.erase(c.omit[town])
+			flavors.append(c.omit[town])
+		for i in flavors:
 			if i==first: continue
 			var line: String = "Preview "+c.FLAVORS[i]+" from "+s.TOWNS[i]
 			if first>=0:
 				var id: int = c.blend_id(town,first,i)
 				line += "   /   "+(c.BLENDS[id][0] if c.tasted & (1<<id) else "New blend")
-			button(sheet,line,preview_route.bind(i*3+town)).disabled = s.district.pledge>=0
+			if c.suggested(town,i): line += "   /   Planned"
+			button(sheet,line,preview_route.bind(i*3+town),RED if c.suggested(town,i) else GREEN).disabled = s.district.pledge>=0
 	button(sheet,"Back to tastings",open.bind("tastings"),INK)
 
 func cider_orders():
