@@ -19,7 +19,7 @@ sections = {
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
     "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
-    "Lead the band": "echo-call echo-answer echo-finale",
+    "Lead the band": "echo-call echo-answer echo-dusk echo-finale",
     "The Silver Bend lift": "lift-party-door lift-party-deck lift-party-climb lift-party-top lift-party-square lift-freight-door lift-freight-deck lift-freight-climb lift-freight-top lift-freight-square",
     "Juniper picnic": "picnic-invitations picnic-arrival picnic-story picnic-guest-0 picnic-guest-1 picnic-guest-2 picnic-guest-3 picnic-portrait picnic-dusk juniper-clock-note juniper-clock-dusk juniper-clock-star",
     "Freight scales": "scale-entry scale-first scale-preview scale-label scale-press scale-complete spare-offer spare-packed spare-train spare-letter town-requests town-compare town-packed town-preview tag-replies crate-news local-letter local-paper paper-folded paper-answer paper-register paper-index paper-middle edition-proof edition-front printed-lead printed-revision rack-home rack-volume rack-card pinned-first pinned-full pinned-guided pinned-all tag-guide tag-first tag-stack freight-brands labels-telegraph freight-late",

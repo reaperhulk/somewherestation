@@ -66,6 +66,48 @@ func shelf():
 		for y in [.26,.57]: part(p+Vector3(1.1-side,y,0),Vector3(2.28,.098,.075),"b47446")
 	finish()
 
+var inlays := []
+var lantern: OmniLight3D
+const ENAMEL := ["e75632","ffe5a6","29cfca"]
+var angles := [0.,0.,0.]
+
+func balcony():
+	# Hang the eight settings from the two back uprights. The three
+	# heights let a player read the tune without distinguishing hues.
+	var center := SQUARE+Vector3(0,1.65,-1.31)
+	part(center,Vector3(2.8,.313,.107),"163c39")
+	for side in [-1,1]:
+		part(center+Vector3(0,side*.153,0),Vector3(2.83,.037,.15),TRIM)
+		part(center+Vector3(0,side*.119,.055),Vector3(2.8,.012,.007),BRASS,Vector3.ZERO,5)
+		var p := center+Vector3(side*1.37,-.13,.32)
+		part(p+Vector3.UP*.4,Vector3(.025,.43,.025),IRON)
+		part(p+Vector3.UP*.19,Vector3(.31,.121,.31),IRON,Vector3.ZERO,0,9)
+		part(p,Vector3(.181,.27,.181),"ffcc77",Vector3.ZERO,4)
+		part(p-Vector3.UP*.15,Vector3(.229,.055,.229),BRASS)
+		part(p-Vector3.UP*.204,Vector3.ONE*.079,BRASS,Vector3.ZERO,2)
+	for i in 8:
+		var socket := center+Vector3((i-3.5)*.29,0,.062)
+		part(socket,Vector3(.156,.156,.014),BRASS,Vector3(0,0,PI/4),5,0)
+		var slot: int = groups[5].size()
+		part(socket+Vector3.BACK*.011,Vector3(.1,.1,.012),IRON,Vector3(0,0,PI/4),5)
+		inlays.append([slot,groups[5][slot][0]])
+	# One shadowless fill shared by both lanterns.
+	lantern = OmniLight3D.new()
+	lantern.position = SQUARE+Vector3(0,1.76,.92)
+	lantern.omni_range = 2.6
+	lantern.light_color = Color("ffc27a")
+	add_child(lantern)
+
+func enamel(i: int, voice: int):
+	var tile: Transform3D = inlays[i][1]
+	if voice>=0: tile.origin.y += (voice-1)*.034
+	var batch: MultiMesh = batches[5]
+	batch.set_instance_transform(inlays[i][0],tile)
+	batch.set_instance_color(inlays[i][0],linear_paint(ENAMEL[voice] if voice>=0 else IRON))
+
+func display_score(parts: Array):
+	for i in inlays.size(): enamel(i,parts[i] if parts.size()==8 else -1)
+
 func populate(stage: int, waiting: int):
 	street_details = true
 	bandstand(stage>0,waiting==1)
@@ -77,6 +119,8 @@ var players_at := []
 var brass := []
 
 func conduct(i: int, angle: float):
+	if angles[i]==angle: return
+	angles[i] = angle
 	var pivot: Vector3 = players_at[i]
 	var motion := Transform3D(Basis(Vector3.RIGHT,angle),pivot)
 	motion.origin -= motion.basis*pivot
@@ -97,6 +141,7 @@ func bandstand(ready: bool, players: bool):
 		part(leg+Vector3.UP*1.29,Vector3(.103,1.91,.103),TRIM,Vector3.ZERO,1)
 		part(leg+Vector3.UP*.58,Vector3(.162,.46,.162),GREEN,Vector3.ZERO,1)
 	if ready:
+		balcony()
 		part(p+Vector3.UP*2.2,Vector3(3.93,.18,3.93),TRIM,Vector3.ZERO,1)
 		for i in 6:
 			part(p+Vector3.UP*(2.35+.115*i),Vector3(4.-.61*i,.135,4.-.61*i),"23625f",Vector3.ZERO,1)
@@ -134,6 +179,11 @@ func bandstand(ready: bool, players: bool):
 			for j in [hands,hands+1]: pieces.append([2,j,groups[2][j][0]])
 			brass.append(pieces)
 		if ready or not players:
+			var panel := a+Vector3(0,.483,.71)
+			var slope := Basis(Vector3.RIGHT,.33)
+			for edge in [-1,1]:
+				part(panel+slope*Vector3(0,edge*.091,.018),Vector3(.323,.009,.006),BRASS,Vector3(.33,0,0),5)
+			part(panel+slope*Vector3(0,0,.019),Vector3(.071,.071,.007),BRASS,Vector3(.33,0,PI/4),5)
 			part(a+Vector3(0,.235,.71),Vector3(.034,.47,.034),IRON)
 			part(a+Vector3(0,.483,.71),Vector3(.37,.237,.032),WOOD,Vector3(.33,0,0))
 			part(a+Vector3(0,.51,.686),Vector3(.299,.224,.012),TRIM,Vector3(.33,0,0),5)

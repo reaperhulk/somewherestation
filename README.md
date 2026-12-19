@@ -55,6 +55,8 @@ With the bandstand roof up, choose **Shift B → Lead the band** to play *Echoes
 
 The band plays all eight exchanges in 24 seconds. Pick a player while the bar fills. Once a reply starts, your next choice goes to the following exchange. Leave a cue alone to keep the written part. The last full performance becomes the starting score for **Play again** and survives a restart. **Esc** leaves early and keeps the previous score. **M** also mutes the game. Turn on sound and station music in Settings to conduct.
 
+Each reply fills a brass diamond on the back rail. A low red inlay marks the left player, a cream one in the middle marks Mr. Bell and a high turquoise one marks the right player. Press **L** during the tune to watch the oil lamps light the stage at dusk. Press it again for daylight. Leaving midway puts your previous pattern back on the rail.
+
 ### Visit Cottonwood
 
 After the first arrival carrying **either** passengers or freight for Cottonwood, choose **V → Cottonwood**. You can also pan past the east tunnel. The town grows from the bookings in your waybill book, including those in an existing save.
@@ -1125,6 +1127,22 @@ Run the paired check after importing the project on Linux with Mesa and Xvfb.
 
 ```sh
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/west_budget.gd -- --integration
+```
+
+During *Echoes at Silver Bend*, the camera faces away from the depot. The main board and lift sit behind it, so they can leave the renderer until you return to the timetable. A shorter shadow range covers the stage. Two lanterns share one shadowless light at dusk, and resting players skip arm and horn updates.
+
+These are draw calls / submitted primitives on Linux software Vulkan at 960 × 540, with all nine stamps and the general store. The first row uses the concert before the inlays and lighting changes. These counts measure rendering work. They cannot predict Mac frame rates.
+
+| Concert | Eco | Balanced | Ultra |
+| --- | ---: | ---: | ---: |
+| Daylight at `6057050` | 34 / 43,760 | 38 / 53,320 | 42 / 62,040 |
+| Daylight with inlays | 29 / 21,996 | 29 / 21,996 | 33 / 29,876 |
+| Dusk with inlays | 31 / 26,482 | 31 / 26,482 | 36 / 36,512 |
+
+To take the six comparison pictures, pause at the final reply with the following script. Each preset gets five frames to settle.
+
+```sh
+xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/bandstand_budget.gd -- --integration
 ```
 
 Before the Silver Bend expansion, commit `51627cd` recorded these draw calls and submitted primitives on Linux software Vulkan at 960 × 540 with all six apple crates in place. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. Mac frame rates still need hardware testing.

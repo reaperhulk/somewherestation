@@ -7,6 +7,7 @@ var parts := [0,2,1,0,2,1,0,2]
 var buttons := []
 var caption: Label
 var strip: ProgressBar
+var light: Button
 var next := 0
 var mixed := -1
 var done := false
@@ -18,11 +19,15 @@ func start(station):
 	ui.controls.hide()
 	ui.page = "conduct"
 	game.reset_view()
+	# The locked camera faces north from beyond the main board.
+	game.scenery.hide()
+	game.bend_stop.lift.hide()
 	game.focus = Vector3(0,3.19,-14.7)
 	game.distance = 3.22
 	game.pitch = .21
 	game.yaw = 0.
 	game.update_view()
+	game.frame_shadows()
 	ui.add_child(self)
 	add_theme_stylebox_override("panel",ui.box("142425f5",12,12))
 	var column := VBoxContainer.new()
@@ -41,8 +46,11 @@ func start(station):
 		var button = ui.button(row,"",choose.bind(i))
 		button.custom_minimum_size.x = 144
 		buttons.append(button)
+	light = ui.button(row,"",change_light)
+	light.custom_minimum_size.x = 136
+	light.text = "Daylight   L" if game.sunset else "Dusk   L"
 	ui.button(row,"Leave    Esc",leave,ui.RED)
-	custom_minimum_size.x = 610
+	custom_minimum_size.x = 744
 	set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM,PRESET_MODE_MINSIZE,14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	score.stream_count = 4
@@ -57,13 +65,19 @@ func play():
 	done = false
 	next = 0
 	mixed = -1
+	game.bend_stop.town.display_score([])
 	for button in buttons: button.show()
 	describe()
 	cue(0.)
 	game.porch_music.begin(game,score)
 
+func change_light():
+	game.toggle_dusk()
+	light.text = "Daylight   L" if game.sunset else "Dusk   L"
+
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
+	if event.keycode==KEY_L: change_light()
 	if event.keycode==KEY_M: game.toggle_sound()
 	if event.keycode in [KEY_ESCAPE,KEY_M]: leave()
 	elif event.keycode in [KEY_1,KEY_2,KEY_3]: choose(event.keycode-KEY_1)
@@ -97,6 +111,7 @@ func cue(at: float):
 	if beat>=1.5 and mixed!=bar:
 		for i in 3:
 			score.set_sync_stream_volume(i+1,-3. if parts[bar]==i else -100.)
+		for i in range(mixed+1,bar+1): game.bend_stop.town.enamel(i,parts[i])
 		mixed = bar
 		next = bar+1
 		describe()
@@ -111,6 +126,7 @@ func finish():
 	done = true
 	game.bend_stop.town.lower()
 	game.service.concert = parts.duplicate()
+	game.bend_stop.town.display_score(parts)
 	caption.text = "Mr. Bell pencils your eight replies into the score." if game.store_progress() else "Could not save the score. Check free disk space."
 	strip.value = 100.
 	buttons[0].text = "1   Play again"
@@ -120,9 +136,13 @@ func finish():
 func leave():
 	game.porch_music.silence()
 	game.bend_stop.town.lower()
+	game.bend_stop.town.display_score(game.service.concert)
 	game.conductor = null
+	game.scenery.show()
+	game.bend_stop.lift.show()
 	hide()
 	queue_free()
 	game.desk.controls.show()
 	game.bend_view()
+	game.frame_shadows()
 	game.desk.open("bend")

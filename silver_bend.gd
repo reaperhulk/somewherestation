@@ -31,9 +31,14 @@ func settle(s, dusk: float):
 	town = Plaza.new()
 	add_child(town)
 	town.populate(stage,waiting)
+	town.display_score(s.concert)
 	light_windows(dusk)
 
 func light_windows(dusk: float):
+	if town.lantern:
+		town.glass.set_shader_parameter("dusk",dusk)
+		town.lantern.light_energy = 1.26*dusk
+		town.lantern.visible = dusk>.01
 	if town.batches.has(5): town.batches[5].mesh.material.set_shader_parameter("dusk",dusk)
 
 static func eligible(s) -> bool:

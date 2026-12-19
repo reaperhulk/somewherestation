@@ -7426,6 +7426,9 @@ func check_bend():
 	assert(game.porch_music.get_playback_position()>0.)
 	case_key(KEY_3)
 	band.cue(.5)
+	var square = game.bend_stop.town
+	assert(not game.scenery.visible and not game.bend_stop.lift.visible)
+	assert(game.sun.directional_shadow_max_distance<=12 and square.inlays.size()==8)
 	await capture("echo-call")
 	band.cue(2.)
 	case_key(KEY_1)
@@ -7434,6 +7437,13 @@ func check_bend():
 	for j in range(1,8):
 		band.cue(3.*j+1.8)
 		assert(band.score.get_sync_stream_volume(band.parts[j]+1)==-3.)
+	case_key(KEY_L)
+	game.advance_light(3.)
+	assert(game.sunset and square.lantern.visible)
+	await capture("echo-dusk")
+	band.light.pressed.emit()
+	game.advance_light(3.)
+	assert(not game.sunset and not square.lantern.visible)
 	game.porch_music.silence()
 	game._process(.1)
 	assert(band.done and s.concert==band.parts)
@@ -7448,6 +7458,13 @@ func check_bend():
 	assert(not band.done and game.porch_music.playing and band.parts==s.concert)
 	case_key(KEY_2)
 	case_key(KEY_ESCAPE)
+	assert(game.scenery.visible and game.bend_stop.lift.visible and game.sun.directional_shadow_max_distance==75)
+	if render:
+		for i in 8:
+			var expected: Transform3D = square.inlays[i][1]
+			expected.origin.y += (s.concert[i]-1)*.034
+			var actual: Transform3D = square.batches[5].get_instance_transform(square.inlays[i][0])
+			assert(actual.is_equal_approx(expected))
 	assert(not game.conductor and not game.porch_music.playing and ui.page=="bend" and s.concert[0]==2)
 	game.toggle_sound()
 	await create_timer(.25).timeout

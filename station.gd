@@ -657,7 +657,7 @@ func configure():
 func frame_shadows():
 	# Concentrate the map on the foreground at model-scale viewing distances.
 	# Keep the distant projection for wide shots and full railway orbits.
-	var macro := distance<=2.0
+	var macro := distance<=2.0 or conductor!=null
 	sun.directional_shadow_mode = (1 if quality==2 else 0) if macro else quality
 	sun.directional_shadow_max_distance = (12.0 if quality==2 else 8.0) if macro else 75.0
 	sun.directional_shadow_split_1 = 0.35 if macro else 0.1
@@ -2205,10 +2205,16 @@ func update_view():
 			plume.visible = near_stall
 			plume.emitting = near_stall
 
+func advance_light(delta: float):
+	if evening != float(sunset):
+		evening = move_toward(evening,float(sunset),delta*0.45)
+		lighting()
+
 func _process(delta):
 	if bluff: bluff.stand.advance(delta)
 	if persist: porch_music.advance(self,delta)
 	if conductor:
+		advance_light(delta)
 		conductor.advance()
 		return
 	if dance: dance.sync(porch_music)
@@ -2242,9 +2248,7 @@ func _process(delta):
 		focus = RETURN_FOCUS+Vector3(1.67*across,0.39*climb,0.18*across+0.92*climb)
 	scenery.pump.advance(delta)
 	desk.progress.value = journey*100
-	if evening != float(sunset):
-		evening = move_toward(evening,float(sunset),delta*0.45)
-		lighting()
+	advance_light(delta)
 	if moving and not "--bench" in args:
 		var previous := journey
 		var branch := branch_line()
