@@ -638,7 +638,7 @@ func rolling_stock(engine: bool, freight := false):
 		pilot()
 		crew = preload("res://crew.gd").new()
 		cab()
-		part(Vector3(1,1.93,0),Vector3(1.33,0.15,1.25),IRON)
+		part(Vector3(1,1.875,0),Vector3(1.33,0.046,1.25),IRON)
 	else:
 		coach(freight)
 	finish()

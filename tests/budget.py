@@ -31,6 +31,7 @@ if __name__ == "__main__":
         "pilot": (51, 87792),
         "driving-wheels": (49, 90076),
         "engineer": (46, 77024),
+        "cab-roof": (58, 91796),
         "rods-moving": (37, 80680),
         "crew-wave": (37, 70648),
         "fireman": (33, 73156),

@@ -2,7 +2,7 @@ extends MeshInstance3D
 
 # Each row is height, radius and the metal on the way to the next row.
 # A single indexed surface serves the stack, sand and steam domes and bell,
-# plus the dished smokebox door and its fasteners.
+# plus the dished smokebox door, fasteners and arched cab roof.
 const STEEL := "303137"
 const BLACK := "141318"
 const GILT := "ecb957"
@@ -54,6 +54,7 @@ func _init():
 			[0.038,0.248,BLACK],[0.03,0.237,"535056"],[0.058,0.215,"45434a"],
 			[0.079,0.106,BRONZE],[0.09,0.106,GILT],[0.095,0.089,BRONZE],
 			[0.089,0.085,RED],[0.089,0.]],20,door)
+		cab_roof(tool)
 		tool.index()
 		casting = tool.commit()
 		var enamel := ShaderMaterial.new()
@@ -87,3 +88,73 @@ func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16, frame := Transf
 func point(tool: SurfaceTool, radial: Vector3, slope: Vector2, x: float, row: Array, frame: Transform3D):
 	tool.set_normal(frame.basis*(radial*slope.x+Vector3.UP*slope.y))
 	tool.add_vertex(frame*(Vector3(x,row[0],0)+radial*row[1]))
+
+# The arched tin skin shares the moving metalwork surface. Its lower
+# plate is a shadow-casting box, closing the underside above the crew.
+func panel(tool: SurfaceTool, paint: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward: Vector3):
+	var normal := (c-a).cross(b-a).normalized()
+	var reverse := normal.dot(outward)<0.
+	tool.set_normal(-normal if reverse else normal)
+	tool.set_color(Color(paint).srgb_to_linear())
+	for point in [a,d,c,a,c,b] if reverse else [a,b,c,a,c,d]:
+		tool.add_vertex(point)
+
+func crown(z: float) -> Vector3:
+	return Vector3(1.,2.046-0.31*z*z,z)
+
+func cab_roof(tool: SurfaceTool):
+	const HALF := 0.665
+	const EDGE := 0.625
+	const TIN := "353338"
+	var span := Vector3.RIGHT*HALF
+	for i in 8:
+		var a := crown(EDGE*(i-4)/4.)
+		var b := crown(EDGE*(i-3)/4.)
+		panel(tool,TIN,a-span,b-span,b+span,a+span,Vector3.UP)
+		for side in [-1.,1.]:
+			var out := Vector3.RIGHT*float(side)
+			var p := a+out*HALF
+			var q := b+out*HALF
+			var drop := Vector3.DOWN*0.018
+			panel(tool,"a67036",p,q,q+drop,p+drop,out)
+			panel(tool,"4d2520",p+drop,q+drop,Vector3(q.x,1.898,q.z),Vector3(p.x,1.898,p.z),out)
+			# Folded standing seams, raised just above the skin.
+			p = a+out*0.409
+			q = b+out*0.409
+			var ridge := Vector3.UP*0.013
+			for lip in [-1.,1.]:
+				var foot := out*(0.012*float(lip))
+				panel(tool,"65544a",p+foot,q+foot,q+ridge,p+ridge,Vector3.UP)
+	for side in [-1.,1.]:
+		var out := Vector3.BACK*float(side)
+		var rim := crown(EDGE*float(side))
+		var bead := rim+out*0.012+Vector3.DOWN*0.01
+		var base := Vector3(1.,1.898,rim.z)
+		panel(tool,BRONZE,rim-span,rim+span,bead+span,bead-span,out)
+		panel(tool,GILT,bead-span,bead+span,base+span,base-span,out)
+		# Close the triangular ends of the rolled eaves.
+		for end in [-1.,1.]:
+			tool.set_normal(Vector3.RIGHT*float(end))
+			var offset := span*float(end)
+			for point in [rim,base,bead] if end==side else [rim,bead,base]:
+				tool.add_vertex(point+offset)
+	# The ventilator has a dark throat between two flared rain lips.
+	var rings := [[2.027,0.263,0.188,BLACK],[2.077,0.263,0.188,BRONZE],
+		[2.064,0.286,0.211,GILT],[2.076,0.286,0.211,BLACK],
+		[2.087,0.263,0.188,BLACK],[2.119,0.263,0.188,STEEL],
+		[2.103,0.31,0.235,BRONZE],[2.117,0.31,0.235,TIN],
+		[2.146,0.267,0.192]]
+	var previous := PackedVector3Array()
+	for i in rings.size():
+		var ring: Array = rings[i]
+		var points := PackedVector3Array()
+		for corner in [Vector2.ONE,Vector2(-1,1),-Vector2.ONE,Vector2(1,-1)]:
+			points.append(Vector3(1.+corner.x*ring[1],ring[0],corner.y*ring[2]))
+		if i:
+			for j in 4:
+				var k := (j+1)%4
+				var out := (points[j]+points[k])*0.5-Vector3(1.,ring[0],0.)
+				if ring[0]<rings[i-1][0]: out = Vector3.DOWN
+				panel(tool,rings[i-1][3],previous[j],previous[k],points[k],points[j],out)
+		previous = points
+	panel(tool,TIN,previous[0],previous[1],previous[2],previous[3],Vector3.UP)

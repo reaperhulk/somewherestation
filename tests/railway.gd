@@ -116,7 +116,10 @@ func check_trip():
 	assert(casting.get_surface_count()==1)
 	var brass := casting.get_faces()
 	var fittings := 1012+48+36+36+18
-	assert(brass.size()/3==fittings+12*18+20*19)
+	var roof := fittings+12*18+20*19
+	assert(brass.size()/3==roof+222)
+	var peak := 0.
+	var eaves := 0
 	var bolts := PackedInt32Array()
 	bolts.resize(12)
 	for i in range(0,brass.size(),3):
@@ -125,7 +128,12 @@ func check_trip():
 		for j in 3:
 			var v := brass[i+j]
 			assert(v.is_finite())
-			if i>=(fittings+12*18)*3:
+			if i>=roof*3:
+				assert(v.x>=0.334 and v.x<=1.666 and absf(v.z)<0.64)
+				assert(v.y>=1.897 and v.y<2.15)
+				peak = maxf(peak,v.y)
+				if absf(v.z)>0.63: eaves |= 1 if v.z<0 else 2
+			elif i>=(fittings+12*18)*3:
 				var radius := Vector2(v.z,v.y-1.19).length()
 				assert(radius<=0.353 and v.x>=-1.656 and v.x<=-1.559)
 				if radius<0.085: assert(is_equal_approx(v.x,-1.649))
@@ -138,6 +146,7 @@ func check_trip():
 				bolts[slot] += 1
 			else:
 				assert(v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
+	assert(eaves==3 and is_equal_approx(peak,2.146))
 	for count in bolts: assert(count==18*3)
 	var cylinders := 0
 	var lamps := 0
