@@ -3,6 +3,8 @@ extends PanelContainer
 # A ceremonial circuit of the live layout. Keep the timetable, queued
 # bookings, photo stops and construction completely outside this ride.
 const SCORES := [preload("res://audio/sunset.ogg"),preload("res://audio/lamplight.ogg"),preload("res://audio/dawn.ogg")]
+const PICNIC_SCORES := [preload("res://audio/hop.ogg"),preload("res://audio/round.ogg")]
+var homeward := false
 var game
 var lines := []
 var elapsed := 0.0
@@ -17,6 +19,7 @@ func begin(station, captions: Array, index: int):
 	var ui = game.desk
 	lines = captions
 	ride = index
+	homeward = ride==game.service.picnic.HOMEWARD
 	before = game.evening
 	ui.page = "special"
 	ui.shade.hide()
@@ -35,6 +38,7 @@ func begin(station, captions: Array, index: int):
 	letter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var skip: Button = ui.button(row,"Return to ticket    ·    Esc" if ride<0 else "Valley specials    ·    Esc",finish,ui.GREEN)
 	skip.focus_mode = Control.FOCUS_NONE
+	if homeward: skip.text = "Crew picnic    ·    Esc"
 	game.reset_view()
 	game.scenery.crane.clear_track(game.scenery.platform.parts)
 	for sequence in game.loading:
@@ -43,7 +47,9 @@ func begin(station, captions: Array, index: int):
 	game.evening = 0. if ride==0 else 1.
 	game.lighting()
 	game.band.stop()
-	if ride>=0:
+	if homeward:
+		game.band.stream = PICNIC_SCORES[int(game.service.picnic.votes.count(1)>=2)]
+	elif ride>=0:
 		game.band.stream = SCORES[ride]
 	if not game.muted:
 		resume_music()
@@ -68,7 +74,8 @@ func advance(delta: float):
 		letter.text = lines[scene][1]
 		match scene:
 			0:
-				if ride<0: game.number_seven()
+				if homeward: game.painted_view()
+				elif ride<0: game.number_seven()
 				else: game.beside_cab()
 			1:
 				if ride==1: game.engine_view()
@@ -80,7 +87,10 @@ func advance(delta: float):
 	var t := smoothstep(0.,4.,fmod(elapsed,4.))
 	match scene:
 		0:
-			if ride<0:
+			if homeward:
+				game.distance = lerpf(3.45,9.,t)
+				game.pitch = lerpf(0.09,0.28,t)
+			elif ride<0:
 				game.distance = lerpf(6.6,10.,t)
 				game.yaw = lerpf(-1.03,-0.49,t)
 				game.pitch = lerpf(0.11,0.24,t)
@@ -120,6 +130,12 @@ func advance(delta: float):
 		game.lighting()
 	modulate.a = 0.77+0.23*smoothstep(0.,0.38,fmod(elapsed,4.))
 	game.journey = clampf((elapsed-1.)/14.,0.,1.)
+	if homeward and scene==0:
+		# Follow the painted coach as it rolls away from the platform.
+		game.position_train()
+		var coach = game.cars[2]
+		game.focus = coach.transform*Vector3(0,1.13,0.53)
+		game.yaw = coach.rotation.y-lerpf(0.1,0.64,t)
 	game.update_view()
 	game.advance_steam(delta)
 
@@ -141,6 +157,9 @@ func finish():
 	game.update_view()
 	hide()
 	queue_free()
+	if homeward:
+		game.desk.open("picnic")
+		return
 	var stamp: bool = ride>=0 and elapsed>=16. and not (game.service.introductions.punched & (1<<ride))
 	if stamp:
 		game.service.introductions.punched |= 1<<ride

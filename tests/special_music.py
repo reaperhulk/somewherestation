@@ -1,4 +1,4 @@
-"""Render three original sixteen-second scores with NumPy and FFmpeg."""
+"""Render five original sixteen-second scores with NumPy and FFmpeg."""
 from pathlib import Path
 import subprocess
 import numpy as np
@@ -108,3 +108,26 @@ for i, (bass, third, notes) in enumerate(dawn):
         if i<7 or j<2:
             play(2*i+.5*j+.19, third+(12 if j%2 else 0), .57, .53, -.43, "hammer")
 save("dawn")
+
+# Homeward. The games round hops on the offbeat. The singing round
+# stretches its first four notes into a flute and horn duet.
+for songs in [False, True]:
+    chords = [(41,57,60), (36,55,64), (38,53,57), (34,53,62),
+              (41,57,60), (34,53,62), (36,55,64), (41,57,60)]
+    tune = [(65,69,72,69), (67,64,60,62), (65,69,74,72), (70,65,62,60),
+            (65,69,72,77), (74,70,65,62), (64,67,72,70), (69,67,65,0)]
+    for i, (bass, third, fifth) in enumerate(chords):
+        bar = i*2
+        play(bar, bass, 1.42, .82, -.21, "guitar")
+        if songs:
+            play(bar+.08, third, 1.61, .29, -.42, "horn")
+            play(bar, tune[i][0], .92, .43, .29, "flute")
+            play(bar+1, tune[i][2], .81, .39, .29, "flute")
+            play(bar+.54, fifth, .79, .44, -.13, "guitar")
+        else:
+            for j, note in enumerate(tune[i]):
+                if note:
+                    play(bar+.5*j, note, .39, .71, .35, "hammer")
+                if i < 7:
+                    play(bar+.5*j+.23, [third, fifth][j%2], .29, .61, -.42, "guitar")
+    save("round" if songs else "hop")

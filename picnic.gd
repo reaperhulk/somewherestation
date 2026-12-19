@@ -133,3 +133,46 @@ func restore_votes(data: Variant):
 	for town in 3:
 		if data[town] is int:
 			vote(town,data[town])
+
+const HOMEWARD := 3
+const RETURN_TRIP := [
+	["Marta slips the treasure map into a timetable. There’s a new stop between here and the pie tin.",
+	 "Marta sings the passes in reverse. The engineer can manage the downhill part."],
+	["Elena’s window rabbit hops from lantern to lantern. Her boy falls asleep before it gets away.",
+	 "Elena hums the kitchen round. Three tired children turn imaginary millstones in their laps."],
+	["Edith offers tomorrow’s headline as a prize. The winner asks for the funny page instead.",
+	 "Edith tries to write the last verse down. The passengers keep improving it."],
+	["Tomás hangs the rope ring on a hook. Ben lands his hat in it from two seats away.",
+	 "Tomás taps the gallop on the sill. For half a mile the wheels keep up."],
+	["Mrs. Reed sends one last secret up the aisle. It reaches the cab as a request for pancakes.",
+	 "Mrs. Reed puts the spoons away. The children carry on with their heels."],
+	["Inés passes the last apple down the car. Each guess earns a slice until only the stem comes back.",
+	 "Inés sings about the top branch. A small hand reaches up to pull the lamp chain."],
+	["Mr. Bell asks for the hardest sound of all. The carriage goes perfectly quiet.",
+	 "Mr. Bell lets the little soloist lead. He takes the low part for once."],
+	["Ramón lines up the stones on the sill. One rolls away and the mule gets a shortcut home.",
+	 "Ramón whistles into the dark. Two rows back, a child answers in perfect wren."],
+	["Dr. Chen finds a second mint behind the fireman’s ear. This time he’s as surprised as the children.",
+	 "Dr. Chen saves the last line for the platform. The fireman wakes up just in time to sing it."]
+]
+const GOODNIGHTS := [
+	["A red pebble rattles out of a boot. The crew puts it on the desk to hold down the scorecard.",
+	 "From the steps, the crew sends one last chord up to the ledge. The echo sees them inside."],
+	["The engineer tips his hat. An apple drops out and rolls right across the finish line.",
+	 "The orchard tune follows the crew indoors. A night clerk picks it up halfway through the verse."],
+	["The ferry boy has sent a paper boat ahead. Inside, in very small letters, it says “I won.”",
+	 "Across the water, the lantern swings once more. The stationmaster answers with his own."]
+]
+
+func homeward(s) -> Array:
+	if encore()=="": return []
+	var days := dates.duplicate()
+	days.sort()
+	var lines := []
+	for day in days:
+		var town := dates.find(day)
+		var i := host(town)
+		lines.append([s.letters.WRITERS[i]+"    /    "+PLANS[i][votes[town]][0],RETURN_TRIP[i][votes[town]]])
+	var last := dates.find(days.back())
+	lines.append(["Home from "+s.TOWNS[last],GOODNIGHTS[last][int(votes.count(1)>=2)]])
+	return lines

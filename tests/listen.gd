@@ -74,9 +74,18 @@ func listen():
 	game.muted = false
 	game.desk.open("finale")
 	game.desk.open("specials")
-	for ride in 3:
-		game.night_train(ride)
-		assert(game.band.stream==game.special.SCORES[ride])
+	for ride in 5:
+		if ride<3:
+			game.night_train(ride)
+			assert(game.band.stream==game.special.SCORES[ride])
+		else:
+			var trip = game.service.picnic
+			trip.visits = [0,0,1]
+			trip.dates = [10,11,12]
+			trip.votes = [0,1,ride-3]
+			game.desk.open("picnic")
+			game.night_train(trip.HOMEWARD)
+			assert(game.band.stream==game.special.PICNIC_SCORES[ride-3])
 		assert(not game.band.stream.loop and is_equal_approx(game.band.stream.get_length(),16.))
 		for frame in 144:
 			if frame in [48,72]:

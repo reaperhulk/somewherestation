@@ -69,6 +69,8 @@ Press **1** on a picnic train to sit with your guest. Together you can vote for 
 
 After all three votes, the majority decides the closing scene. Each spot has its own ending for games and another for music. This is optional and the guests still bring their gifts if you skip the vote.
 
+After the vote, choose **Homeward special** to follow the painted coach out at dusk. The three guests tell their stories in boarding order. Their votes choose the individual scenes and the majority picks the music, a skipping game on struck strings or a singing round with flute and horn. The last guest’s town and the vote decide the goodnight. The 16-second trip is free and leaves the day and bookings alone. Press Esc to leave early. Replay it until you invite another group.
+
 The last guest chooses the spot. Finish in Red Bluff for the ledge, Cottonwood for the orchard or Silver Bend for the river. Press **I** to read the account. **Invite the next three** replaces the current account and rotates through the three sets of hosts on the special ticket. The count at each spot carries over.
 
 Each new picnic spot earns a landscape on both sides of the passenger coach. Choose **View painted coach** in the picnic book for a close look. The paintings stay on the train between picnics. Existing saves get the pictures for places they’ve already visited.
@@ -449,7 +451,7 @@ The lantern view was still above its 41-call reference after the pump change. Th
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
-The three Valley specials have original 16-second stereo scores. Run `python3 tests/special_music.py` with NumPy and FFmpeg with libvorbis to synthesize them. The game plays one compressed stream through the existing music player. The dedication keeps its shorter waltz so the train finishes the circuit on its own. The Linux film workflow mutes each special for one second, compares the resumed music to the source recording and checks for silence after leaving the ride.
+The three Valley specials and two versions of the Homeward special have original 16-second stereo scores. Run `python3 tests/special_music.py` with NumPy and FFmpeg with libvorbis to synthesize them. The game plays one compressed stream through the existing music player. The dedication keeps its shorter waltz so the train finishes the circuit on its own. The Linux film workflow mutes each special for one second, compares the resumed music to the source recording and checks for silence after leaving the ride.
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds each of isolated bridge and clock strikes. It checks creek attenuation, stereo direction, the three strokes of the hour, the 7 dB Quiet trim and silence after muting.
 

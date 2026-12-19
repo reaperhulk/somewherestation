@@ -1122,7 +1122,7 @@ func check_picnics(s) -> bool:
 		assert(s.picnic.begin(s) and not s.picnic.begin(s))
 		var round_no: int = s.picnic.number()
 		assert(s.picnic.votes==[-1,-1,-1] and not s.picnic.vote(0,1))
-		assert(s.picnic.encore()=="")
+		assert(s.picnic.encore()=="" and s.picnic.homeward(s).is_empty())
 		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.picnic.dates==[0,0,0])
 		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0)
 		assert(s.picnic.dates==[0,0,0] and s.picnic.aboard==-1)
@@ -1153,10 +1153,17 @@ func check_picnics(s) -> bool:
 		for mask in 8:
 			var table = preload("res://picnic.gd").new()
 			table.dates = s.picnic.dates.duplicate()
+			table.visits = s.picnic.visits.duplicate()
 			for guest in 3:
 				assert(table.vote(guest,(mask>>guest)&1))
 			var music := mask in [3,5,6,7]
 			assert(table.encore()==table.ENCORES[order[-1]][int(music)])
+			var scenes: Array = table.homeward(s)
+			for j in 3:
+				var visitor: int = table.host(order[j])
+				assert(s.letters.WRITERS[visitor] in scenes[j][0])
+				assert(scenes[j][1]==table.RETURN_TRIP[visitor][(mask>>order[j])&1])
+			assert(scenes[3][1]==table.GOODNIGHTS[order[-1]][int(music)])
 		assert(s.picnic.finished() and s.picnic.dates.find(s.picnic.dates.max())==order[-1])
 		assert(s.picnic.PLACES[order[-1]] in s.register.entries[0].notes[0])
 	assert(s.picnic.visits==[2,2,2])

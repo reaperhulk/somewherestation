@@ -485,6 +485,8 @@ func night_train(ride := -1):
 	var lines: Array
 	if ride==-1 and desk.page=="finale":
 		lines = service.charter.memories(service)
+	elif ride==service.picnic.HOMEWARD and desk.page=="picnic":
+		lines = service.picnic.homeward(service)
 	elif ride>=0 and desk.page=="specials":
 		lines = service.introductions.program(service,ride)
 	if lines.is_empty():

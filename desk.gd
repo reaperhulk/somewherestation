@@ -687,7 +687,7 @@ func open(which: String):
 		"picnic_guest":
 			picnic_guest()
 		"picnic":
-			if previous not in ["picnic","picnic_guest"]:
+			if previous not in ["picnic","picnic_guest","special"]:
 				picnic_return = previous
 			picnic_page()
 		"specials":
@@ -753,6 +753,8 @@ func open(which: String):
 	elif page=="favorites" and favorite_slot>=0:
 		choices[favorite_slot].grab_focus()
 		favorite_slot = -1
+	elif page=="picnic" and previous=="special":
+		choices[3].grab_focus()
 	elif page=="picnic" and previous=="picnic_guest" and picnic_focus:
 		picnic_focus.grab_focus()
 	elif page=="catalog" and previous=="craft":
@@ -2376,7 +2378,7 @@ func picnic_page():
 		var last: int = trip.dates.find(trip.dates.max())
 		sheet.add_child(preload("res://picnic_print.gd").new(last))
 		label(sheet,trip.PLACES[last],20,RED,true)
-		copy(trip.ENDINGS[last])
+		copy(trip.ENDINGS[last] if trip.encore()=="" else trip.encore())
 	else:
 		copy("Bring one guest from each town. Their first rides decide where to send freight. The last guest picks the picnic spot.")
 		if s.district.pledge>=0:
@@ -2401,7 +2403,8 @@ func picnic_page():
 			else:
 				button(sheet,"Preview    /    "+route,preview_route.bind(town*3+dest),RED)
 	if trip.encore()!="":
-		copy(trip.encore())
+		var score := "Singing round" if trip.votes.count(1)>=2 else "Skipping game"
+		button(sheet,"Homeward special    /    "+score,game.night_train.bind(trip.HOMEWARD))
 	if ready or complete:
 		button(sheet,"Invite the next three" if complete else "Invite the crew",begin_picnic,RED)
 	if trip.visits.max()>0:

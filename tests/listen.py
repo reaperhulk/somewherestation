@@ -49,8 +49,8 @@ assert energy(25.27,25.43)>100 and energy(26,27.9)<2
 # Every ride is muted during its third second. Compare the resumed signal
 # with the corresponding bar of the original, allowing for mixer latency.
 # Use short sparse windows to keep the check independent of NumPy.
-assert len(audio) >= 48000*47.4
-for i, name in enumerate(("sunset", "lamplight", "dawn")):
+assert len(audio) >= 48000*60.4
+for i, name in enumerate(("sunset", "lamplight", "dawn", "hop", "round")):
     start = 28 + i*6.5
     assert energy(start+.5,start+1.9)>100
     assert energy(start+2.2,start+2.9)<2
@@ -79,9 +79,9 @@ for i, name in enumerate(("sunset", "lamplight", "dawn")):
 
 # Two greeting pulls from either side, one long departure, then a
 # greeting cut off by master mute. The wall outlasts the direct pipe.
-assert len(audio)>=48000*59.4
+assert len(audio)>=48000*72.4
 for take in range(2):
-    start = 47.5 + 3*take
+    start = 60.5 + 3*take
     pan = balance(start)
     assert (pan if take==0 else -pan)>2
     first = energy(start+.19,start+.31)
@@ -92,7 +92,7 @@ for take in range(2):
     assert 100 < echo < .1*second
     assert energy(start+2,start+2.95)<2
     print(f"Greeting pan {pan:+.1f} dB, return {10*log10(echo/second):.1f} dB")
-assert energy(53.82,54.72)>10000
-assert energy(55.67,55.82)>10
-assert energy(56.69,56.81)>10000
-assert energy(57.1,59.4)<2
+assert energy(66.82,67.72)>10000
+assert energy(68.67,68.82)>10
+assert energy(69.69,69.81)>10000
+assert energy(70.1,72.4)<2
