@@ -38,6 +38,14 @@ func capture(title: String):
 				var pixel := image.get_pixel(image.get_width()*x/100,image.get_height()*y/100)
 				if pixel.r>0.44 and pixel.r>pixel.b+0.13: lit += 1
 		assert(lit>80,"Missing sandstone above tunnel in "+title)
+	if title=="boiler-jacket":
+		# The plugs sit on the first facet below the widest part of
+		# the 16-sided shell, midway between the raised brass bands.
+		for i in 3:
+			var plug := Vector3(-1.14+0.52*i,1.155,0.43-0.055*tan(PI/16.))
+			var at := Vector2i(game.camera.unproject_position(game.cars[0].transform*plug))
+			var brass := image.get_pixelv(at)
+			assert(brass.r>0.4 and brass.r>brass.b+0.17,"Missing boiler plug %d at %s, got %s"%[i,at,brass])
 	if title=="coach-paint-lamps":
 		# Each opening has a central bar. Sample the two halves separately.
 		for i in 10:
@@ -480,6 +488,11 @@ func run():
 		game.distance = 2.25
 		game.update_view()
 		await capture("spark-arrestor")
+		game.focus = game.cars[0].transform*Vector3(-0.54,1.2,0.33)
+		game.yaw = game.cars[0].rotation.y-0.19
+		game.distance = 2.96
+		game.update_view()
+		await capture("boiler-jacket")
 		var bell = game.engine_bell
 		game.focus = game.cars[0].transform*bell.PIN
 		game.yaw = game.cars[0].rotation.y-0.29

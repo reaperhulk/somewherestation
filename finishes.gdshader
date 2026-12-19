@@ -41,7 +41,16 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==46.) {
+	if (material==48.) {
+		material = n.z>0.9 ? -13. : 0.;
+		object_p.xy = p.xy;
+	} else if (material==47.) {
+		// The boiler axis points toward the pilot. X runs aft, Y is
+		// height above the bore, Z wraps once around the jacket.
+		material = n.y<0.1 ? -12. : 2.;
+		object_p = vec3(INSTANCE_CUSTOM.y-p.y,p.x,UV.x);
+		metres = vec2(-p.y,UV.x*2.7);
+	} else if (material==46.) {
 		// Read the same numeral from either side of the headlamp.
 		material = n.z>0.9 ? -11. : 2.;
 		object_p.x *= sign(NORMAL.z);
@@ -196,7 +205,7 @@ void fragment(){
 	vec3 paint = COLOR.rgb;
 	bool stone = (material>2.5 && material<3.5) || (material< -1.5 && material> -3.5);
 	bool roof = material>3.5 && material<4.5;
-	bool metal = (material>1.5 && material<2.5) || material>33.5;
+	bool metal = (material< -11.5 && material> -12.5) || (material>1.5 && material<2.5) || material>33.5;
 	vec3 tex = (stone || roof) ? texture(rock,metres*0.57).rgb : texture(wood,metres*vec2(0.32,0.92)).rgb;
 	float wear = tex.r;
 	vec3 N = normalize(NORMAL);
@@ -518,7 +527,55 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -10.5) {
+	if (material< -12.5) {
+		// Coach lining around the varnished cab sides and enamel number.
+		vec2 p = object_p.xy;
+		vec2 d = abs(p);
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0007,0.018);
+		float border = min(0.464-d.x,0.184-d.y);
+		border = min(border,(0.598-d.x-d.y)*0.707);
+		float fine = 1.-smoothstep(0.006,0.017,aa);
+		float lines = min(abs(border),abs(border-0.017)*1.9);
+		float gilt = 1.-smoothstep(0.002-aa,0.004+aa,lines);
+		vec2 plate = abs(p-vec2(0.03,0.104))-vec2(0.19,0.088);
+		float shadow = smoothstep(0.,0.043,length(max(plate,vec2(0.))));
+		float nail = length(d-vec2(0.457,0.174));
+		gilt = max(gilt,1.-smoothstep(0.006-aa,0.009+aa,nail));
+		ALBEDO = mix(ALBEDO,vec3(0.87,0.47,0.125)*(0.58+wear),gilt*fine);
+		ALBEDO *= (0.48+0.52*shadow)*(0.8+0.2*smoothstep(0.,0.016,border));
+		ROUGHNESS = 0.47-0.15*gilt;
+	} else if (material< -11.5) {
+		float x = object_p.x;
+		float y = object_p.y;
+		float pitch = (x+1.4)/0.52;
+		float band = abs(pitch-clamp(round(pitch),0.,3.))*0.52;
+		float aa = clamp(max(fwidth(x),fwidth(y))*0.5,0.0008,0.024);
+		float fine = 1.-smoothstep(0.006,0.023,aa);
+		// Darken the seam beneath each brass strap. The forward
+		// smokebox has a graphite finish and two rings of rivets.
+		float smoke = 1.-smoothstep(-0.90,-0.86,x);
+		float seat = smoothstep(0.016,0.057,band);
+		float bead = 1.-smoothstep(0.002-aa,0.004+aa,abs(band-0.036));
+		float ring = min(abs(x+1.475),abs(x+0.946));
+		vec2 stud = vec2(ring,(fract(object_p.z*32.+0.5)-0.5)*0.0844);
+		float r = length(stud);
+		float bolt = 1.-smoothstep(0.010-aa,0.014+aa,r);
+		// One hexagonal washout plug per panel on each side.
+		vec2 q = vec2(x+1.14-0.52*clamp(round(pitch-0.5),0.,2.),y+0.055);
+		vec2 h = abs(q);
+		float hex = max(h.x,dot(h,vec2(0.5,0.866)));
+		float plug = 1.-smoothstep(0.021-aa,0.024+aa,hex);
+		float collar = 1.-smoothstep(0.031-aa,0.036+aa,length(h));
+		float brass = max(plug,bead*0.67)*fine;
+		vec3 shell = mix(vec3(0.025,0.041,0.047),vec3(0.054,0.049,0.044),smoke);
+		shell *= (0.63+wear*0.72)*(0.58+0.42*seat);
+		shell *= 1.-0.53*smoothstep(0.22,0.42,y)*smoke;
+		shell *= 1.-0.68*collar*fine;
+		shell *= 1.-0.69*(1.-smoothstep(0.014,0.025,r))*fine;
+		shell += vec3(0.125,0.092,0.067)*bolt*fine*(1.+clamp(y*0.7,-0.3,0.3));
+		paint = mix(shell,vec3(0.67,0.325,0.074)*(0.75+0.25*wear),brass);
+		ALBEDO = paint*(0.68+0.44*wear);
+	} else if (material< -10.5) {
 		// Milk glass set into a japanned case with a clipped brass bezel.
 		vec2 p = object_p.xy;
 		vec2 q = abs(p);

@@ -684,8 +684,7 @@ func rolling_stock(engine: bool, freight := false):
 		for side in [-1,1]:
 			part(Vector3(x,0.42,side*0.465),Vector3(0.48,0.16,0.48),IRON,Vector3(PI/2,0,0),1,7)
 	if engine:
-		for i in 5:
-			part(Vector3(-0.42 if i==0 else -1.4+0.52*(i-1),1.21,0),Vector3(0.86,2.21 if i==0 else 0.031,0.86)*(1 if i==0 else 1.04),IRON if i==0 else BRASS,Vector3(0,0,PI/2),1)
+		boiler()
 		metalwork = preload("res://metalwork.gd").new()
 		add_child(metalwork)
 		# Solid cores inside the turned shells cast shadows in the frame's
@@ -881,7 +880,7 @@ func tender():
 func cab():
 	# Open side windows leave a sight line through to the opposite platform.
 	var red := "8c3022"
-	part(Vector3(1,1.008,0),Vector3(1,0.434,1.05),red)
+	part(Vector3(1,1.008,0),Vector3(1,0.434,1.05),red,Vector3.ZERO,0,48)
 	part(Vector3(1,1.814,0),Vector3(1,0.087,1.05),red)
 	for x in [0.566,1.434]:
 		part(Vector3(x,1.5,0),Vector3(0.132,0.56,1.05),red)
@@ -913,6 +912,12 @@ func pilot():
 			part(Vector3(-1.77,0.764,z*side),Vector3.ONE*0.039,BRASS)
 	part(Vector3(-1.828,0.795,0),Vector3(0.186,0.116,0.166),IRON)
 	part(Vector3(-1.866,0.868,0),Vector3(0.042,0.074,0.042),BRASS)
+
+func boiler():
+	var axle := Vector3(0,0,PI/2)
+	part(Vector3(-0.42,1.21,0),Vector3(0.86,2.21,0.86),IRON,axle,1,47)
+	for i in 4:
+		part(Vector3(-1.4+0.52*i,1.21,0),Vector3(0.86,0.031,0.86)*1.04,BRASS,axle,1)
 
 func fittings():
 	# Boiler door and brass trim.
@@ -952,8 +957,6 @@ func fittings():
 			part(Vector3(1,y,side*0.55),Vector3(0.98,0.048,0.055),BRASS)
 		part(Vector3(1.03,1.112,side*0.55),Vector3(0.38,0.176,0.04),"ce9238")
 		part(Vector3(1.03,1.112,side*0.578),Vector3(0.318,0.14,0.019),"752515")
-		for i in 6:
-			part(Vector3(-1.24+0.292*i,1.18,side*0.433),Vector3.ONE*0.039,BRASS)
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)
 
 func display_pottery(bits: int):
