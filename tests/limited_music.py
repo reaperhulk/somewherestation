@@ -34,4 +34,44 @@ for i,notes in enumerate(melody):
         band.play(at+.4*j,key,hold,.146,pan,lead)
         if i>=21 or (12<=i<18 and j%2==0):
             band.play(at+.4*j+.02,key-12,hold,.079,-.4,"harmonica")
+winds = band.mix.copy()
 band.save("limited")
+
+# A second line on the same changes. Anticipate the downbeat with a
+# light pickup, then let the hammered strings ring across the winds.
+answer = [
+    [55,59,62], [52,55,60], [55,50,47], [54,57,62],
+    [], [52,55,60], [54,57,62], [55,59,62],
+    [55,59,64], [52,55,60], [57,60,64], [54,57,62],
+    [67,62,59], [64,60,55], [62,59,55], [57,62,66],
+    [64,59,55], [60,55,52], [57,60,64], [],
+    [59,62,67], [60,55,52], [54,57,62], [55,59,62],
+]
+assert len(answer) == len(changes) == len(melody)
+for i, keys in enumerate(answer):
+    at = .22 + i*1.6
+    if not keys:
+        continue
+    if i == 23:
+        for j, key in enumerate(keys + [67]):
+            band.play(at+j*.07,key,1.42,.21,.22,"hammer")
+        continue
+    for j, key in enumerate(keys):
+        delay = (0,.6,1.0)[j] if i%2 == 0 else (0,.4,1.2)[j]
+        band.play(at+delay,key,.68,(.29,.20,.24)[j],.25,"hammer")
+    if i in (1,5,9,13,17,21):
+        band.play(at+1.41,keys[1],.22,.16,.28,"hammer")
+strings = band.mix.copy()
+# Alternate the thumb and the high strings beneath the boxcar rhythm.
+for i, change in enumerate(changes):
+    if i in (4,19):
+        continue
+    at = .22 + i*1.6
+    bass, *chord = chords[change]
+    for j, key in enumerate([bass,chord[1],chord[0],chord[2]]):
+        if i == 23 and j:
+            break
+        band.play(at+.4*j,key,.61,.38 if not j else .21,-.43,"guitar")
+band.save("brass_wire")
+band.mix[:] = winds + .78*strings
+band.save("two_tickets")

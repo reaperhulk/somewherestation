@@ -7543,6 +7543,18 @@ func check_limited():
 		else: case_key(KEY_E,true)
 		press("Valley Limited")
 		assert(ui.page=="limited")
+		press("Music of the Limited")
+		assert(ui.page=="limited_music")
+		assert(not game.Through.collected(s.little.dates,0))
+		assert(game.Through.collected(s.little.dates,1)==(p==0))
+		assert(not game.Through.collected(s.little.dates,2))
+		if not p:
+			press("The Valley Limited")
+			assert(game.porch_music.playing)
+			press("Stop music")
+			assert(not game.porch_music.playing)
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="limited")
 		await capture("limited-ticket-%d"%p)
 		var funds: int = s.funds+s.quote()
 		var day: int = s.day
@@ -7557,7 +7569,7 @@ func check_limited():
 		assert(absf(line.duration-39.)<.1 and line.route.get_baked_length()>148.)
 		assert(absf(line.rail.length-line.route.get_baked_length())<.002)
 		assert(line.west.car==2+p and line.east.car==3-p)
-		assert(game.porch_music.playing and game.porch_music.stream==game.porch_music.LIMITED)
+		assert(game.porch_music.playing and game.porch_music.stream.resource_path==("res://audio/limited.ogg" if p else "res://audio/brass_wire.ogg"))
 		await create_timer(.18).timeout
 		game.porch_music.silence()
 		var last := 0.
@@ -7621,6 +7633,16 @@ func check_limited():
 		game.refresh()
 		assert(game.music_box.cars==s.little.count())
 	case_key(KEY_6)
+	press("Valley Limited")
+	press("Music of the Limited")
+	await capture("limited-music")
+	var before := [s.funds,s.day,s.little.dates.duplicate(),s.manifest.duplicate()]
+	for tune in ["Brass Wire","The Valley Limited","Two Tickets"]:
+		press(tune)
+		assert(game.porch_music.playing and absf(game.porch_music.stream.get_length()-39.)<.01)
+	assert(game.porch_music.stream.resource_path=="res://audio/two_tickets.ogg")
+	assert(before==[s.funds,s.day,s.little.dates,s.manifest])
+	press("Stop music")
 	press("Valley Limited")
 	press("The Little Limited")
 	await capture("little-book")
@@ -7758,6 +7780,10 @@ func check_map():
 	press("Music of the valley")
 	assert(ui.page=="atlas_music")
 	await capture("music-map")
+	press("Music of the Limited")
+	assert(ui.page=="limited_music")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas_music")
 	for item in ui.sheet.find_children("*","Button",true,false):
 		if item.text.begins_with("The request book"): item.grab_focus()
 	press("The request book")

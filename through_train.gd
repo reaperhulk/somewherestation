@@ -59,6 +59,38 @@ func mileage(t: float) -> float:
 	elif remaining<2.: distance = run-2.-remaining*remaining*.25
 	return lerpf(stop,second_stop,distance/(run-2.))
 
+const SHEETS := ["brass_wire","limited","two_tickets"]
+const TITLES := ["Brass Wire","The Valley Limited","Two Tickets"]
+const PARTS := ["Red Bluff    /    Hammered strings","Cottonwood    /    Harmonica and flute","Duet    /    Six tickets"]
+
+static func score(index: int) -> AudioStream:
+	return load("res://audio/"+SHEETS[index]+".ogg")
+
+static func collected(dates: Array, index: int) -> bool:
+	if index==2: return dates.size()==6
+	return dates.any(func(day): return (day>0)==(index==1))
+
+static func perform(game, index: int):
+	game.porch_music.begin(game,score(index))
+
+static func music_page(ui):
+	var game = ui.game
+	var music = game.porch_music
+	var dates: Array = ui.s.little.dates
+	ui.heading("Music of the Limited")
+	if dates.size()==6:
+		ui.copy("Ramón threads brass wire over an empty apple crate. When the pupils play the school tune, he taps out the boxcar rhythm with two pencils.")
+	else:
+		ui.copy("Each passenger town brings its own tune. Keep one paid ticket for each town to hear both solos here. Collect all six to play them together.")
+	for i in 3:
+		var ready := collected(dates,i)
+		var title: String = TITLES[i] if ready else "Waiting"
+		ui.button(ui.sheet,title+"    •    "+PARTS[i],perform.bind(game,i),ui.GREEN if ready else ui.INK).disabled = not ready or music.unavailable(game)
+	if game.muted or not music.level: ui.copy("Turn on Sound and Station music in Settings to listen.")
+	elif game.band.playing: ui.copy("Come back when the band finishes playing.")
+	ui.button(ui.sheet,"Stop music",music.silence)
+	ui.button(ui.sheet,"Valley Limited",ui.open.bind("limited"),ui.INK)
+
 static func page(ui):
 	var s = ui.s
 	ui.heading("The Valley Limited")
@@ -74,5 +106,8 @@ static func page(ui):
 		ui.copy("Red Bluff takes the "+("boxcar" if s.manifest[1]==0 else "coach")+". Cottonwood takes the "+("coach." if s.manifest[1]==0 else "boxcar."))
 	else: ui.copy("Check both bookings and fill the tender before departure.")
 	ui.button(ui.sheet,"Run through    •    39 seconds"+("    +$%d"%s.quote() if eligible(s) else ""),ui.game.run_through,ui.RED).disabled = not eligible(s)
-	ui.button(ui.sheet,"The Little Limited    /    %d of 6 tickets"%s.little.dates.size(),ui.open.bind("little"))
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"Music of the Limited",ui.open.bind("limited_music")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"The Little Limited    /    %d of 6 tickets"%s.little.dates.size(),ui.open.bind("little")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back",ui.close,ui.INK)

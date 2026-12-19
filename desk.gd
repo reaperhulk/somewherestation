@@ -954,6 +954,8 @@ func open(which: String):
 			s.little.requests.note(self,school_guest)
 		"clockwork":
 			s.little.chapter(self,box_part)
+		"limited_music":
+			game.Through.music_page(self)
 		"limited":
 			game.Through.page(self)
 		"east":

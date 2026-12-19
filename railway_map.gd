@@ -56,11 +56,12 @@ func build(ui, songs: bool):
 		link(ui,music,"Last Light","last_light")
 		if s.parcels.total()==10: link(ui,music,"Ten Letters","parcel_music")
 		if s.stamps[1]==3: link(ui,music,"Orchard songbook","orchard")
-		if s.concert.size()==8 or s.little.count():
+		if s.concert.size()==8 or not s.little.dates.is_empty():
 			var players := row(ui)
+			if not s.little.dates.is_empty(): link(ui,players,"Music of the Limited","limited_music")
 			if s.concert.size()==8: link(ui,players,"Guest musicians","guest_music")
 			if s.little.count(): link(ui,players,"The Little Limited","little")
-			if s.little.count()==3: link(ui,players,"The request book    /    %d of 3"%s.little.requests.count(),"school_book")
+			if s.little.count()==3: link(ui,players,"The request book","school_book")
 	else:
 		if s.album.selected>=0: ui.copy("Your photograph needs the local train. Close the map and depart with 4.")
 		elif s.done==7: ui.copy("Choose a ready stop to check its timetable. Press 4 from the station for the local.")

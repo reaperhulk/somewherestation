@@ -23,7 +23,7 @@ sections = {
     "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
     "The request book": "school-book school-clues school-match school-ride school-letter",
     "The Little Limited": "little-first little-book little-last little-start little-side little-night",
-    "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0",
+    "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0 limited-music",
     "Guest musicians": "guest-trains guest-letter guest-complete guest-ensemble",
     "Lead the band": "echo-call echo-answer echo-dusk echo-finale",
     "The Silver Bend lift": "lift-party-door lift-party-deck lift-party-climb lift-party-top lift-party-square lift-freight-door lift-freight-deck lift-freight-climb lift-freight-top lift-freight-square",
@@ -73,6 +73,10 @@ if (build / "school-players.mp3").is_file():
 if (build / "valley-limited.mp3").is_file():
     gallery.append('<h2>The Valley Limited · Through train</h2>'
                    '<audio controls preload="none" aria-label="The Valley Limited" src="valley-limited.mp3"></audio>')
+for track, title in (("brass-wire","Brass Wire"), ("two-tickets","Two Tickets")):
+    if (build / f"{track}.mp3").is_file():
+        gallery.append(f'<h2>{title} · The Valley Limited</h2>'
+                       f'<audio controls preload="none" aria-label="{title}" src="{track}.mp3"></audio>')
 if (build / "echoes.mp3").is_file():
     gallery.append('<h2>Echoes at Silver Bend · Lead the band</h2>'
                    '<audio controls preload="none" aria-label="Echoes at Silver Bend" src="echoes.mp3"></audio>')

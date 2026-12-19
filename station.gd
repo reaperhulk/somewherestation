@@ -428,8 +428,9 @@ func run_through():
 		add_child(through)
 		through.build(self)
 	through.start(self)
+	var passenger: int = service.manifest[0]
 	act(3)
-	if (persist or record_train) and moving: porch_music.begin(self,porch_music.LIMITED)
+	if (persist or record_train) and moving: porch_music.begin(self,Through.score(passenger))
 	engine_view()
 	update_view()
 
@@ -1084,8 +1085,8 @@ func _unhandled_input(event):
 			if desk.page in ["school_book","school_note"]:
 				desk.open("little" if desk.page=="school_book" else "school_book")
 				return
-			if desk.page in ["little","clockwork"]:
-				desk.open("limited" if desk.page=="little" else "little")
+			if desk.page in ["little","clockwork","limited_music"]:
+				desk.open("little" if desk.page=="clockwork" else "limited")
 				return
 			if desk.page in ["orchard","apple"]:
 				desk.open("east" if desk.page=="orchard" else "orchard")
