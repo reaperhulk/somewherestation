@@ -16,7 +16,8 @@ const MAX_CHARGES := 15
 # One cider order can ride with the regular load.
 # Two copies of a local story earn one reply.
 # The porter can also carry a reunion keepsake.
-const MAX_NOTES := 23
+# A switch crew order can ride on a lantern train.
+const MAX_NOTES := 24
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

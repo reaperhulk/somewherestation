@@ -388,6 +388,8 @@ func dispatch() -> int:
 	if slide>=0:
 		yard.encores[slide] = day
 		notes.append("Lantern show    •    "+yard.TITLES_ON_GLASS[slide]+"    /    "+yard.INSTRUMENTS[slide])
+	var job := yard.repairs.pending(self,town,manifest[1])
+	if job>=0: notes.append(yard.repairs.deliver(self,job))
 	# District delivery clears the pledge before the register is finished.
 	var carries_reply := letters.rides(self,town,manifest[1])
 	garden.changed = false
@@ -533,6 +535,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if scales.count()==9 and (yard.in_progress() or yard.best[0]):
 		data.set_value("station","yard",yard.pack())
 		if not yard.parked.is_empty(): data.set_value("station","parked",yard.parked)
+		if yard.repairs.dates.count(0)<6:
+			data.set_value("station","switch_crew",yard.repairs.dates)
 		if yard.encores.count(0)<6:
 			data.set_value("station","encores",yard.encores)
 	if spares.edition>=0 or not spares.replies.is_empty():
@@ -689,6 +693,7 @@ func try_restore(path: String) -> int:
 	if scales.count()==9:
 		yard.restore(data.get_value("station","yard",false))
 		yard.restore_parked(data.get_value("station","parked",false))
+		yard.repairs.restore(yard.relays,day,data.get_value("station","switch_crew",[]))
 		yard.restore_encores(data.get_value("station","encores",false),day)
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))

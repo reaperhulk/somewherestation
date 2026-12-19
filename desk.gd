@@ -22,6 +22,7 @@ var yard_note := ""
 var yard_tip := Vector2i(-1,-1)
 var scale_focus := -1
 var scale_return := ""
+var repair_return := "notes"
 var seat_index := -1
 var sunday_page := 0
 var seat_return := ""
@@ -751,6 +752,9 @@ func open(which: String):
 			button(sheet,"Back to the railway",close,RED)
 		"waybill":
 			waybill()
+		"repairs":
+			repair_return = "yard" if previous=="yard" else "notes"
+			s.yard.repairs.page(self)
 		"yard":
 			switching_board()
 		"requests":
@@ -965,6 +969,9 @@ func open(which: String):
 		focus_grid(sewing.cells,choices)
 	elif glazier and not glazier.cells.is_empty():
 		focus_grid(glazier.cells,choices)
+	elif page=="yard" and previous=="repairs":
+		for choice in choices:
+			if choice.text.begins_with("Switch crew"): choice.grab_focus()
 	elif page=="yard" and s.yard.tracks!=s.yard.GOAL:
 		choices[yard_focus].grab_focus()
 	elif page in ["yard","scales"] and previous=="projection":
@@ -3246,7 +3253,10 @@ func switching_board():
 		copy(yard.receipt())
 		if relay:
 			button(sheet,"Next relay    /    Via "+s.TOWNS[yard.relays%3],yard_list.bind(yard.RELAY),RED)
-			button(sheet,"Lantern tour",yard_list.bind(yard.TOUR))
+			var crew := HBoxContainer.new()
+			sheet.add_child(crew)
+			button(crew,yard.repairs.title(),open.bind("repairs")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(crew,"Lantern tour",yard_list.bind(yard.TOUR)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif tour:
 			button(sheet,"Next stop    /    "+s.TOWNS[yard.LEGS[yard.shows%6].y] if yard.shows%6 else "Start another tour    /    New layouts",yard_list.bind(yard.TOUR),RED)
 			var visits := HBoxContainer.new()

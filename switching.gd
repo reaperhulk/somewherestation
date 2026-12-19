@@ -34,6 +34,7 @@ const RELAY_NOTES := [
 	"Dr. Chen sets his watch by the last car through Silver Bend. The crew asks him to give them a minute for tea."
 ]
 var relays := 0
+var repairs := preload("res://switch_repairs.gd").new()
 static var relay_paths := {}
 static var relay_lists := {}
 const LEGS := [Vector2i(0,1),Vector2i(1,2),Vector2i(2,0),Vector2i(0,2),Vector2i(2,1),Vector2i(1,0)]

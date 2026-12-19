@@ -745,6 +745,9 @@ func _unhandled_input(event):
 			if desk.page in ["local_news","requests"]:
 				desk.spare_slip(desk.scale_index)
 				return
+			if desk.page=="repairs":
+				desk.open(desk.repair_return)
+				return
 			if desk.page in ["yard","spares"]:
 				desk.open("scales")
 				return

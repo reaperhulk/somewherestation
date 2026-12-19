@@ -1771,10 +1771,34 @@ func check_yard() -> bool:
 				assert(s.yard.redo() and s.yard.pack()==state)
 		assert(s.yard.relays==number+1 and s.yard.minimum_moves()==shortest)
 		assert(s.yard.receipt()==Yard.RELAY_NOTES[number%6])
+		if number<6:
+			var repair = s.yard.repairs
+			var pair: Vector2i = repair.ROUTES[number]
+			assert(repair.pending(s,pair.x,pair.y)==number)
+			assert(repair.pending(s,pair.y,pair.x)==-1)
+			s.district.pledge = 0
+			assert(repair.pending(s,pair.x,pair.y)==-1)
+			s.district.pledge = -1
+			var board: Array = s.yard.pack().duplicate(true)
+			assert(s.book_pair(pair.x,pair.y) and s.serve(2))
+			var fare: int = s.quote()
+			var delivery: int = s.day
+			assert(s.dispatch()==fare and repair.dates[number]==delivery)
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.yard.repairs.dates==repair.dates and s.yard.pack()==board)
+			assert(s.yard.repairs.pending(s,pair.x,pair.y)==-1)
+			assert(s.register.entries[0].notes.any(func(note): return repair.JOBS[number] in note))
 		var restored := Yard.new()
 		restored.restore(s.yard.pack())
 		assert(restored.pack()==s.yard.pack())
 	assert(Yard.relay_row(cycle)==Yard.relay_row(0))
+	assert(0 not in s.yard.repairs.dates)
+	var damaged_crew = Yard.new().repairs
+	damaged_crew.restore(6,10,[4,4,3,2,7,10])
+	assert(damaged_crew.dates==[4,0,3,0,0,0])
+	var early_crew = Yard.new().repairs
+	early_crew.restore(4,10,[1,2,3,4,5,6])
+	assert(early_crew.dates==[1,2,3,4,0,0])
 	# The final relay goes through Silver Bend. A reversible move between
 	# the other two tracks still cannot be part of its saved history.
 	var bypass: Array = s.yard.pack().duplicate(true)

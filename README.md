@@ -199,6 +199,8 @@ Once all six lantern stops are complete, choose **Relay yard** on the tour board
 
 The relay siding rotates between towns. There are 246 puzzles in a cycle, with shortest solutions of seven to twelve moves. **H** always suggests a legal move under the repair rule. Return to **Lantern tour** at any time to park your relay. The two boards keep separate progress.
 
+Open **Switch crew** after solving a relay or from **Station notes**. The first three relays unlock deliveries of switch points, ties and a target lamp. Relays four through six unlock inspections for the same towns. Send the parts first, then reverse the passenger and freight stops to bring the inspectors and return the tools. You can solve ahead or work on several towns at once. Donated trips pause these orders. The last town inspected determines the closing scene. The relay puzzles continue after the repairs.
+
 Choose **Visit the toy train** after a relay to see the crew’s handiwork. The first three relays add a mesa to the Red Bluff car, an orchard to Cottonwood and a winding river to Silver Bend. Finish the next three to frame each scene in gold. The decorations stay on the freight office crates when you leave the yard.
 
 Choose **Lantern show** after a delivery or at the freight scales to see the slides on a sheet hung against the depot’s west wall. The show opens at dusk on the most recent delivery. Use **←** and **→** to browse the slides you’ve earned. **Space** advances, **L** switches between day and dusk, **M** toggles sound and **Esc** returns to the same board with your previous camera and light. Replaying the show leaves the timetable alone.

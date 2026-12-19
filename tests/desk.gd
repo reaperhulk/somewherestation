@@ -2972,6 +2972,16 @@ func check_scales():
 				case_key(KEY_1+step.y)
 			assert(yard.relays==1 and yard.receipt()==yard.RELAY_NOTES[0])
 			await capture("relay-done")
+			press("Switch crew")
+			await capture("switch-orders")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="yard" and root.gui_get_focus_owner().text.begins_with("Switch crew"))
+			press("Switch crew")
+			press("Switch points")
+			assert(ui.page=="planner" and ui.planner.selected==3 and "Switch points" in ui.planner.notes.text)
+			await capture("switch-plan")
+			press("Back to the train")
+			ui.open_yard()
 			assert(toy.relays==1)
 			for number in range(1,7):
 				press("Next relay")
@@ -2994,6 +3004,20 @@ func check_scales():
 					ui.open_scales()
 					press("Switching yard")
 			assert(toy.mesh.get_surface_count()==1 and toy.mesh.get_faces().size()<1208*3)
+			var repairs = yard.repairs
+			repairs.dates = [1,2,3,0,0,0]
+			press("Switch crew")
+			await capture("switch-tests")
+			case_key(KEY_ESCAPE)
+			for last in 3:
+				repairs.dates = [1,2,3,4,5,6]
+				repairs.dates[3+last] = 7
+				press("Switch crew")
+				assert(ui.sheet.get_children().any(func(item): return item is Label and item.text==repairs.LAST[last]))
+				if last==2: await capture("switch-complete")
+				case_key(KEY_ESCAPE)
+			repairs.dates.fill(0)
+			assert(ui.notes.collect(ui).any(func(entry): return entry[0]==repairs.title()))
 			press("Lantern tour")
 			assert(yard.tracks==yard.extra_row(26))
 			case_key(KEY_ESCAPE)
