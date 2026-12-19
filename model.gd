@@ -23,6 +23,7 @@ var track: MeshInstance3D
 var clearance_samples := []
 var sliders := []
 var slide_start := -1
+var landing_start := -1
 var slide_width := 0.0
 var slide_amount := -1.0
 var boxes: MultiMesh
@@ -631,7 +632,15 @@ func coach(freight: bool):
 				part(Vector3(x,1.34,side*0.535),Vector3(0.055,1.02,0.059),"542b20")
 			else:
 				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a",Vector3.ZERO,0,COACH_GLASS+(0 if freight else 1+j%4),j)
-	# Retract the loading steps before the train enters the tunnel.
+	if not freight:
+		# Fixed jamb and grab rail on the side opposite the sliding panel.
+		part(Vector3(-1.526,1.34,-0.531),Vector3(0.083,1.03,0.069),WOOD)
+		for y in [1.02,1.58]:
+			part(Vector3(-1.526,y,-0.607),Vector3(0.041,0.046,0.114),IRON)
+		part(Vector3(-1.526,1.30,-0.664),Vector3(0.026,0.594,0.026),BRASS)
+		part(Vector3(door+slide_width/2,1.83,-0.59),Vector3(2*slide_width+0.1,0.049,0.086),WOOD)
+		part(Vector3(door,0.814,-0.51),Vector3(slide_width,0.032,0.084),BRASS)
+	# Keep the sliding panel and all its fittings together.
 	slide_start = groups[0].size()
 	part(Vector3(door,1.34,-0.584),Vector3(slide_width,1.03,0.055),body)
 	part(Vector3(door-0.23,1.31,-0.626),Vector3(0.045,0.164,0.035),BRASS)
@@ -640,22 +649,34 @@ func coach(freight: bool):
 			part(Vector3(door,1.34,-0.621),Vector3(0.06,1.33,0.025),WOOD,Vector3(0,0,side*0.79))
 	else:
 		part(Vector3(door,1.51,-0.618),Vector3(0.31,0.42,0.018),"382729",Vector3.ZERO,0,COACH_GLASS+1)
+		part(Vector3(door,1.05,-0.618),Vector3(0.53,0.269,0.022),WOOD)
+		part(Vector3(door,1.05,-0.633),Vector3(0.49,0.229,0.013),"9c481e")
+	# Everything after the door extends towards the platform as one unit.
+	landing_start = groups[0].size()
 	if freight:
 		# A loading ramp and two brass runners reach the lower platform.
 		part(Vector3(door,0.53,-0.96),Vector3(0.88,0.06,1.01),WOOD,Vector3(-0.51,0,0))
 		for side in [-1,1]:
 			part(Vector3(door+side*0.324,0.57,-0.96),Vector3(0.051,0.028,1.01),BRASS,Vector3(-0.51,0,0))
 	else:
+		# Iron stringers rise from the lowest tread to the coach frame.
+		for side in [-1,1]:
+			part(Vector3(door+side*0.307,0.557,-0.798),Vector3(0.041,0.065,0.756),IRON,Vector3(-atan2(0.147,0.247),0,0))
+		for j in 3:
+			part(Vector3(door,0.742-j*0.147,-0.7765-j*0.247),Vector3(slide_width,0.034,0.012),BRASS)
 		for j in 3:
 			part(Vector3(door,0.73-j*0.147,-0.65-j*0.247),Vector3(slide_width,0.06,0.263),WOOD)
 
 func slide(amount: float):
 	if slide_amount==amount:
 		return
+	# Omit the stowed assembly from both camera and shadow passes.
+	if amount==0.0 or slide_amount<=0.0:
+		boxes.visible_instance_count = landing_start if amount==0.0 else boxes.instance_count
 	slide_amount = amount
 	for i in sliders.size():
 		var pose: Transform3D = sliders[i]
-		if i>=sliders.size()-3:
+		if slide_start+i>=landing_start:
 			pose.origin.z += (1.0-amount)*0.95
 		else:
 			pose.origin.x += amount*slide_width

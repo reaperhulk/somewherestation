@@ -199,11 +199,29 @@ func check_rods():
 	drive.phase = initial
 	drive.pose()
 
+func check_landing(car) -> bool:
+	var boxes: MultiMesh = car.boxes
+	assert(boxes.visible_instance_count==car.landing_start)
+	for amount in [0.25,1.0,0.5,0.0]:
+		car.slide(amount)
+		assert(boxes.visible_instance_count==(boxes.instance_count if amount else car.landing_start))
+		if not render: continue
+		for i in range(car.slide_start,boxes.visible_instance_count):
+			var expected: Transform3D = car.sliders[i-car.slide_start]
+			if i<car.landing_start:
+				expected.origin.x += car.slide_width*amount
+			else:
+				expected.origin.z += 0.95*(1.0-amount)
+			assert(boxes.get_instance_transform(i).is_equal_approx(expected))
+	return true
+
 func run():
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
 	assert(not game.persist)
+	for car in [game.cars[2],game.cars[3]]:
+		assert(check_landing(car))
 	ui = game.desk
 	ui.cover.show_cover()
 	assert(root.gui_get_focus_owner()==ui.cover.start_button)
