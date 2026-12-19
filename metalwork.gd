@@ -25,9 +25,21 @@ func _init():
 				[1.711,0.161,RED],[1.873,0.161,GILT],[1.895,0.185,BRONZE],
 				[1.922,0.185,GILT],[1.992,0.147,GILT],[2.042,0.073,BRONZE],
 				[2.06,0.039,GILT],[2.075,0.0]])
+		# Vertex alpha selects the swinging shell or the clapper. The
+		# fixed bearings and pin share the same opaque metal surface.
+		moving_part = 0.5
 		spin(tool,-0.81,[
-			[1.703,0.108,GILT],[1.722,0.109,BRONZE],[1.751,0.079,GILT],
+			[1.791,0.043,BLACK],[1.703,0.093,BRONZE],[1.703,0.108,GILT],[1.722,0.109,BRONZE],[1.751,0.079,GILT],
 			[1.855,0.063,GILT],[1.882,0.0]],12)
+		moving_part = 0.
+		spin(tool,-0.81,[
+			[1.697,0.009,BRONZE],[1.715,0.021,BRONZE],[1.731,0.008,BLACK],[1.822,0.008]],6)
+		moving_part = 1.
+		for side in [-1,1]:
+			var mount := Transform3D(Basis.IDENTITY,Vector3(0,0,side*0.128))
+			spin(tool,-0.81,[[1.606,0.025,STEEL],[1.86,0.017,STEEL],[1.86,0.]],6,mount)
+		var pin := Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(-0.81,1.839,0))
+		spin(tool,0.,[[-0.15,0.013,BRONZE],[0.15,0.013,GILT],[0.15,0.]],6,pin)
 		# Twelve tapered hex heads on the smokebox. Local up points forward.
 		for bolt in 12:
 			var angle := bolt*TAU/12
@@ -49,12 +61,16 @@ func _init():
 		casting.surface_set_material(0,enamel)
 	mesh = casting
 
+var moving_part := 1.
+
 func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16, frame := Transform3D.IDENTITY):
 	for i in rows.size()-1:
 		var a: Array = rows[i]
 		var b: Array = rows[i+1]
 		var slope := Vector2(b[0]-a[0],a[1]-b[1]).normalized()
-		tool.set_color(Color(a[2]).srgb_to_linear())
+		var paint := Color(a[2]).srgb_to_linear()
+		paint.a = moving_part
+		tool.set_color(paint)
 		for j in sides:
 			var angle := TAU*j/sides
 			var next := TAU*((j+1)%sides)/sides

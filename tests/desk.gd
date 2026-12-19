@@ -346,6 +346,20 @@ func run():
 		game.distance = 1.77
 		game.update_view()
 		await capture("headlamp")
+		var bell = game.engine_bell
+		game.focus = game.cars[0].transform*bell.PIN
+		game.yaw = game.cars[0].rotation.y-0.29
+		game.distance = 1.34
+		game.pitch = 0.09
+		game.update_view()
+		case_key(KEY_X,true)
+		for swing in 2:
+			bell.advance(0.24 if swing==0 else 0.48,false)
+			var pose: Vector4 = bell.casting.get_instance_shader_parameter("bell_pose")
+			assert(pose.y*pose.w<0. and (pose.y>0.)==(swing==0))
+			await capture("engine-bell-%d"%swing)
+		bell.advance(1.,false)
+		assert(bell.casting.get_instance_shader_parameter("bell_pose")==Vector4(1,0,1,0))
 		game.number_seven()
 	case_key(KEY_N)
 	assert(game.running_gear and game.follow)

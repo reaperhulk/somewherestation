@@ -52,6 +52,7 @@ var follow := false:
 			follow = value
 			scenery.ride(value)
 const PARKED := 3.55
+var engine_bell := preload("res://engine_bell.gd").new()
 var rail_sound := preload("res://rail_sound.gd").new()
 var record_train := false
 const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
@@ -113,6 +114,7 @@ func _ready():
 		loading.append(preload("res://boarding.gd").new(party if i==0 else cargo,cars[i+2],i==1))
 	cars[0].add_child(mechanism)
 	rail_sound.fit_whistle(cars[0])
+	engine_bell.fit(cars[0])
 	sounds.volume_db = -12
 	add_child(sounds)
 	band.volume_db = -14
@@ -331,6 +333,7 @@ func act(i):
 		planting = service.garden.changed
 		construction = previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
+		engine_bell.pull(true)
 		whistle()
 		if persist:
 			sunset = true
@@ -544,6 +547,7 @@ func night_train(ride := -1, ticket := -1):
 	if lines.is_empty():
 		return
 	chime.silence()
+	engine_bell.stow()
 	special = preload("res://night_train.gd").new()
 	special.begin(self,lines,ride,ticket)
 
@@ -690,8 +694,9 @@ func _unhandled_input(event):
 		if event.keycode==KEY_Y and desk.controls.visible and desk.page in ["","freight"] and not moving:
 			desk.open_scales()
 			return
-		if desk.page=="" and event.keycode==KEY_X and not event.alt_pressed and not event.shift_pressed:
-			whistle(true)
+		if desk.page=="" and event.keycode==KEY_X and not event.alt_pressed:
+			if event.shift_pressed: engine_bell.pull()
+			else: whistle(true)
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
@@ -1276,6 +1281,7 @@ var last_hud := false
 func silence_train():
 	mechanism.silence()
 	rail_sound.silence()
+	engine_bell.stop()
 
 func position_train():
 	last_journey = journey
@@ -1375,6 +1381,7 @@ func _process(delta):
 		return
 	if desk.page!="":
 		return
+	engine_bell.advance(delta,(persist or record_train) and not muted)
 	scenery.crane.advance(scenery.platform.parts,delta)
 	for sequence in loading:
 		sequence.advance(delta)

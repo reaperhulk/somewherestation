@@ -155,5 +155,21 @@ func listen():
 	game.special.finish()
 	for frame in 12:
 		await process_frame
+	# Hear the short pull on the left, the full departure on the right,
+	# then mute between reversals and unmute after the last contact.
+	game.desk.close()
+	game.record_train = true
+	key.shift_pressed = true
+	var bell = game.engine_bell
+	for take in 3:
+		ear.position = bell.global_position+Vector3(-5 if take==1 else 5,0,3)
+		for frame in 96:
+			if frame==0:
+				if take==1: bell.pull(true)
+				else: game._unhandled_input(key)
+			if take==2 and frame in [12,26]: game.toggle_sound()
+			bell.advance(1./24,not game.muted)
+			await process_frame
+		assert(bell.strokes==0 and bell.hits==(4 if take==1 else 2))
 	print("Valley recording finished")
 	quit()

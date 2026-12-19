@@ -111,3 +111,15 @@ assert len(audio)>=48000*84.95
 assert energy(79.,80.3)>100 and energy(80.7,81.4)<2 and energy(82.7,84.3)>100
 assert energy(84.7,84.95)<2
 check_bar("day_off", 78.5, 1)
+
+# The bell contacts its rim every half cycle, then settles quietly.
+assert len(audio)>=48000*96.95
+left, right = balance(85.1), balance(89.1)
+print(f"Engine bell pan {left:+.1f} / {right:+.1f} dB")
+assert left>2 and right< -2
+for start, count in ((85.,2), (89.,4), (93.,1)):
+    for hit in range(count):
+        at = start+0.24+hit*0.48
+        assert energy(at+.04,at+.16)>max(1000,1.5*energy(at-.16,at-.04))
+assert energy(87.85,88.95)<2 and energy(92.78,92.95)<2
+assert energy(93.7,96.9)<2

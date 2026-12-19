@@ -215,3 +215,16 @@ def reflection(name):
 render("greeting",.89,greeting)
 for call in ("whistle","greeting"):
     reflection(call)
+
+
+def engine_bell(t, noise):
+    # Bronze hum, prime, minor third and fifth. A slightly split rim
+    # gives the tail a slow beating distinct from the station clock.
+    partials = [(246, .078, 1.8), (491, .21, 2.1), (493.6, .16, 2.45),
+                (586, .114, 3.0), (741, .071, 3.1), (985, .112, 3.2),
+                (1322, .088, 4.3), (1787, .048, 5.), (2630, .036, 7.6)]
+    body = sum(a*sin(tau*f*t)*exp(-d*t) for f,a,d in partials)
+    return body + exp(-73*t)*(.31*noise+.11*sin(tau*158*t))
+
+
+render("engine_bell", 1.86, engine_bell)

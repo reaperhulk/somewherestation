@@ -115,7 +115,8 @@ func check_trip():
 	var casting: Mesh = game.cars[0].metalwork.mesh
 	assert(casting.get_surface_count()==1)
 	var brass := casting.get_faces()
-	assert(brass.size()/3==1012+12*18+20*19)
+	var fittings := 1012+48+36+36+18
+	assert(brass.size()/3==fittings+12*18+20*19)
 	var bolts := PackedInt32Array()
 	bolts.resize(12)
 	for i in range(0,brass.size(),3):
@@ -124,7 +125,7 @@ func check_trip():
 		for j in 3:
 			var v := brass[i+j]
 			assert(v.is_finite())
-			if i>=(1012+12*18)*3:
+			if i>=(fittings+12*18)*3:
 				var radius := Vector2(v.z,v.y-1.19).length()
 				assert(radius<=0.353 and v.x>=-1.656 and v.x<=-1.559)
 				if radius<0.085: assert(is_equal_approx(v.x,-1.649))
@@ -192,7 +193,30 @@ func check_trip():
 	var whistle = game.rail_sound
 	assert(whistle.valve.get_parent()==game.cars[0] and whistle.wall.get_parent()==whistle)
 	game.record_train = true
+	var bell = game.engine_bell
+	assert(bell.get_parent()==game.cars[0] and bell.position==bell.PIN)
 	key.keycode = KEY_X
+	key.shift_pressed = true
+	key.meta_pressed = true
+	game._unhandled_input(key)
+	assert(bell.strokes==0)
+	key.meta_pressed = false
+	game._unhandled_input(key)
+	assert(bell.strokes==2)
+	bell.advance(0.239,true)
+	assert(not bell.playing and bell.hits==0)
+	bell.advance(0.002,true)
+	assert(bell.playing and bell.hits==1)
+	game._unhandled_input(key)
+	assert(bell.hits==1 and bell.strokes==2)
+	bell.pull(true)
+	assert(bell.strokes==5)
+	bell.stop()
+	bell.advance(0.48,false)
+	assert(bell.hits==2 and not bell.playing)
+	bell.advance(6.,true)
+	assert(bell.strokes==0 and not bell.playing)
+	key.shift_pressed = false
 	key.meta_pressed = true
 	game._unhandled_input(key)
 	key.meta_pressed = false
@@ -267,6 +291,7 @@ func check_trip():
 	for action in 4:
 		game.act(action)
 	assert(coach.get_shader_parameter("occupied"))
+	assert(bell.strokes==4)
 	var checked_bank := false
 	for step in 140:
 		game._process(0.1)
@@ -283,6 +308,8 @@ func check_trip():
 			game.yaw = bank_yaw
 			game.update_view()
 			checked_bank = true
+		if step==26:
+			assert(bell.hits==4 and bell.strokes==0)
 		if step==21:
 			assert(platform.glance==1.0 and game.cars[0].position.x<platform.NECK.x)
 		if step==41:

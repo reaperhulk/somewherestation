@@ -52,6 +52,8 @@ func record():
 			game.distance = lerpf(6.0,10.5,t)
 			game.pitch = lerpf(0.15,0.29,t)
 			game.yaw = lerpf(-0.17,-0.65,t)
+		if (departure and frame==0) or (postcard and frame==42):
+			game.engine_bell.pull(true)
 		game.record_train = frame<frames-9
 		game._process(1.0/24.0)
 		if frame==frames-3:
