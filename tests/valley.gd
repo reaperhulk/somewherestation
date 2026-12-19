@@ -78,7 +78,25 @@ func check_casks():
 				assert(drums[half][2].basis.get_scale().is_equal_approx(Vector3(0.535,0.2795,0.535)))
 		cargo.free()
 
+func check_coach_paint():
+	var panels = preload("res://coach_panels.gd").new()
+	for mask in range(1,8):
+		panels.mount(mask)
+		var scenes := 0
+		for town in 3:
+			if mask & (1<<town): scenes += 1
+		assert(panels.mesh.get_surface_count()==1)
+		var faces: PackedVector3Array = panels.mesh.get_faces()
+		assert(faces.size()==12*scenes)
+		for v in faces:
+			assert(v.y>0.924 and v.y<1.146 and absf(v.x)<1.57)
+			# The door's right edge reaches -0.12 at full travel.
+			if v.z<0: assert(v.x> -0.12 and v.z< -0.50)
+			else: assert(v.z>0.525)
+	panels.free()
+
 func _init():
+	check_coach_paint()
 	check_casks()
 	check_caps(12)
 	check_caps(16)

@@ -18,7 +18,7 @@ sections = {
     "Freight scales": "scale-entry scale-first scale-label scale-press scale-complete freight-brands labels-telegraph freight-late",
     "Window seats": "seat-invitation seat-0 seat-choice seat-1 seat-2 seat-3 seat-4 seat-5 seat-6 seat-7 seat-8 seat-connection",
     "Valley specials": "specials-waiting specials valley-0-0 valley-0-3 valley-1-1 valley-1-3 valley-2-2 valley-2-3 specials-complete",
-    "Crew picnic": "picnic-invite picnic-plan picnic-grid picnic-orchard picnic-ledge picnic-river",
+    "Crew picnic": "picnic-invite picnic-plan picnic-grid picnic-orchard picnic-ledge picnic-river coach-paint-first coach-paint-day coach-paint-dusk coach-paint-door",
     "Shared carriage": "carriage-offer carriage-waiting carriage-plan carriage-0 carriage-1 carriage-2 carriage-3 carriage-4 carriage-5 carriage-6 carriage-7 carriage-8 carriage-archive",
     "Reunions": "reunion-ticket reunion-plan reunion-cornet reunion-complete keepsake-0 keepsake-1 keepsake-2 keepsake-3 keepsake-4 keepsake-5 keepsake-6 keepsake-7 keepsake-8",
     "The first night train": "special-engine special-valley special-tunnel special-home",

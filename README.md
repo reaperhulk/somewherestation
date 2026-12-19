@@ -65,6 +65,8 @@ Choose **Preview** to check a fare. Run the three services in any order, with as
 
 The last guest chooses the spot. Finish in Red Bluff for the ledge, Cottonwood for the orchard or Silver Bend for the river. Press **I** to read the account. **Invite the next three** replaces the current account and rotates through the three sets of hosts on the special ticket. The count at each spot carries over.
 
+Each new picnic spot earns a landscape on both sides of the passenger coach. Choose **View painted coach** in the picnic book for a close look. The paintings stay on the train between picnics. Existing saves get the pictures for places they’ve already visited.
+
 ### Balance the freight car
 
 Build the freight office, then press **Y** at the depot or choose **Freight → Freight scales**. Each charter shipment leaves a weigh slip as soon as you deliver the goods, even if the passengers are still waiting. Existing railways get credit for past shipments.
@@ -466,6 +468,8 @@ The terrain uses 17,872 triangles, down from 18,538 in the previous mesh and 23,
 The valley test checks area, winding, seams and stream clearance. It also compares the simplified surface with the original quarter-unit grid wherever edges cross. The largest height difference measured was 0.00745 world units. The largest difference in any linear color channel before texture and lighting was 0.018 on a scale of zero to one.
 
 The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
+
+The six picnic paintings share one surface on the passenger coach, with four triangles per earned destination and no shadow passes. Beyond 18 units the renderer skips the paintings. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when a new location is earned.
 
 The crew’s sleeves, caps, hands and head cores share the locomotive’s box and cylinder batches. The two sculpted faces use one shadowless draw within eight units. The crew holds still between 16% and 85% of the circuit, so the game skips all 18 joint transforms during that stretch. The rendered test samples the first two seconds at 60 Hz, checking the elbows, head pivots and staggered signals.
 

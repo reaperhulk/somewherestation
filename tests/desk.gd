@@ -18,7 +18,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -2602,6 +2602,11 @@ func check_carriage():
 	case_key(KEY_I)
 	assert(s.picnic.visits==[0,1,0] and ui.page=="picnic")
 	await capture("picnic-orchard")
+	assert(game.coach_panels.places==2 and game.coach_panels.mesh.get_faces().size()==12)
+	press("View painted coach")
+	assert(ui.page=="" and game.coach_panels.get_parent()==game.cars[2])
+	await capture("coach-paint-first")
+	case_key(KEY_I)
 	press("Invite the next three")
 	assert(s.picnic.host(0)==1 and s.picnic.dates==[0,0,0])
 	case_key(KEY_ESCAPE)
@@ -2618,9 +2623,38 @@ func check_carriage():
 		if last==0: press("Invite the next three")
 		case_key(KEY_ESCAPE)
 	assert(s.picnic.visits==[1,1,1])
+	case_key(KEY_I)
+	press("View painted coach")
+	var panels = game.coach_panels
+	assert(panels.places==7 and panels.mesh.get_surface_count()==1)
+	assert(panels.mesh.get_faces().size()==36 and not panels.cast_shadow)
+	var paint: Mesh = panels.mesh
+	game.refresh()
+	assert(paint==panels.mesh)
+	ui.controls.hide()
+	game.sunset = false
+	game._process(3.)
+	await capture("coach-paint-day")
+	game.sunset = true
+	game._process(3.)
+	await capture("coach-paint-dusk")
+	game.sunset = false
+	game._process(3.)
+	game.platform_view(0)
+	game.cars[2].slide(1.)
+	game.focus = game.cars[2].transform*Vector3(0.14,1.16,-0.51)
+	game.yaw = game.cars[2].rotation.y+PI
+	game.distance = 3.62
+	game.pitch = 0.25
+	game.update_view()
+	await capture("coach-paint-door")
+	game.cars[2].slide(0.)
+	game.reset_view()
+	ui.controls.show()
 	assert(s.restore(slot)==1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
 	game.refresh()
+	assert(not game.coach_panels)
 
 func check_north_load(style: String):
 	assert(game.cargo.packing==style and game.cargo.actors.size()==2)

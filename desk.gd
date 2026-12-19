@@ -2280,7 +2280,7 @@ func leave_picnic():
 
 func picnic_page():
 	var trip = s.picnic
-	sheet.add_theme_constant_override("separation",7)
+	sheet.add_theme_constant_override("separation",5)
 	heading("Crew picnic    /    No. %d"%trip.number())
 	var complete: bool = trip.finished()
 	var ready: bool = trip.dates.is_empty()
@@ -2312,6 +2312,7 @@ func picnic_page():
 	if ready or complete:
 		button(sheet,"Invite the next three" if complete else "Invite the crew",begin_picnic,RED)
 	if trip.visits.max()>0:
+		button(sheet,"View painted coach    /    %d of 3 landscapes"%(3-trip.visits.count(0)),view.bind(game.painted_view))
 		label(sheet,"Picnics    /    Red Bluff  %d    •    Cottonwood  %d    •    Silver Bend  %d"%trip.visits,15,RED)
 	var back: String = {"planner":"planner","specials":"specials"}.get(picnic_return,"train")
 	button(sheet,"Back to the "+back+"    /    Esc",leave_picnic,INK)

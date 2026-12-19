@@ -409,7 +409,34 @@ func sync_platform():
 
 const PinCase = preload("res://pin_case.gd")
 
+var coach_panels
+
+func paint_coach():
+	var places := 0
+	for town in 3:
+		if service.picnic.visits[town]:
+			places |= 1<<town
+	if not places:
+		if coach_panels:
+			coach_panels.queue_free()
+			coach_panels = null
+		return
+	if not coach_panels:
+		coach_panels = preload("res://coach_panels.gd").new()
+		cars[2].add_child(coach_panels)
+	if coach_panels.places!=places:
+		coach_panels.mount(places)
+
+func painted_view():
+	reset_view()
+	focus = cars[2].transform*Vector3(0,1.13,0.53)
+	yaw = cars[2].rotation.y-0.1
+	pitch = 0.09
+	distance = 3.45
+	update_view()
+
 func refresh():
+	paint_coach()
 	if service.letters.count() and (not scenery.pins or scenery.pins.count!=service.letters.count()):
 		if not scenery.pins:
 			scenery.pins = PinCase.new()
