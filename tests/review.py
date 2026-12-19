@@ -50,7 +50,7 @@ sections = {
     "Controls and settings": "projects views favorites-empty favorites menu resume station-notes notes-second",
 }
 gallery = []
-selected = {clip for clip in ("boarding", "special", "homeward") if "--"+clip in sys.argv}
+selected = {clip for clip in ("boarding", "special", "homeward", "day-off") if "--"+clip in sys.argv}
 if "--films" in sys.argv or selected:
     gallery.append('<h2>On the line</h2><div class="films">')
     for clip, poster, caption in [
@@ -58,6 +58,7 @@ if "--films" in sys.argv or selected:
         ("water", "water-crane", "Water for No. 7"),
         ("special", "first-light", "The first night train · Marta lights the lamps"),
         ("homeward", "homeward-0", "Home from the orchard · Singing round"),
+        ("day-off", "day-off-bend", "The stationmaster’s day off"),
         ("departure", "driving-wheels", "No. 7 leaves the station"),
         ("crossing", "creek", "Wheels over the creek"),
         ("sundown", "postcard", "Last train at sundown"),

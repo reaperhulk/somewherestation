@@ -34,11 +34,18 @@ def similarity(mix, music):
 
 
 def check(clip):
-    score = {"special": "fair.wav", "homeward": "round.ogg"}[clip]
+    score = {"special": "fair.wav", "homeward": "round.ogg", "day-off": "day_off.ogg"}[clip]
     path = f"build/{clip}.mp4"
-    streams = json.loads(check_output([
-        "ffprobe", "-v", "error", "-show_streams", "-of", "json", path
-    ]))["streams"]
+    info = json.loads(check_output([
+        "ffprobe", "-v", "error", "-show_streams", "-show_chapters", "-of", "json", path
+    ]))
+    chapters = info["chapters"]
+    assert len(chapters) == 4
+    for i, chapter in enumerate(chapters):
+        assert float(chapter["start_time"]) == 4*i
+        assert float(chapter["end_time"]) == 4*(i+1)
+        assert chapter["tags"]["title"].strip()
+    streams = info["streams"]
     video, = [s for s in streams if s["codec_type"] == "video"]
     audio, = [s for s in streams if s["codec_type"] == "audio"]
     assert (video["codec_name"], video["avg_frame_rate"], video["nb_frames"]) == ("h264", "24/1", "384")
