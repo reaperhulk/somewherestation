@@ -62,6 +62,7 @@ const CLAPBOARD = 26
 const Ramp = preload("res://loading_ramp.gd")
 const DECKING = 5
 const CANVAS := 37
+const EDGE_BEAM := 38
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -397,6 +398,7 @@ func show_lamps(club):
 func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
 	platform.dial.visible = not enabled
+	mail_batch.mesh.material.set_shader_parameter("platform_cutaway",enabled)
 	for node in depot_only:
 		node.visible = not enabled
 	if tiles:
@@ -497,7 +499,7 @@ func depot():
 			part(Vector3(x,y,6.078),Vector3(0.19,0.047,0.19),IRON)
 	for i in 16:
 		part(Vector3(-4.7+i*0.625,0.146,6.365),Vector3(0.093,0.29,0.086),WOOD)
-	part(Vector3(0,0.298,6.369),Vector3(10,0.081,0.069),"916039")
+	part(Vector3(0,0.298,6.369),Vector3(10,0.081,0.069),"916039",Vector3.ZERO,0,EDGE_BEAM)
 	for side in [-1,1]:
 		var x: float = 3.3+side*0.55
 		for z in [3.8,4.9]:

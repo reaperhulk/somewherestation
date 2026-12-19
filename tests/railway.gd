@@ -215,6 +215,7 @@ func check_trip():
 	var scenery = game.scenery
 	assert(scenery.depot_batches[scenery.mail_batch]==scenery.before_boardwalk+1)
 	scenery.cutaway(true)
+	assert(scenery.mail_batch.mesh.material.get_shader_parameter("platform_cutaway"))
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk+1)
 	scenery.cutaway(true,false)
 	assert(not scenery.platform.dial.visible)
@@ -223,6 +224,7 @@ func check_trip():
 		assert(not node.visible and node.multimesh.visible_instance_count==0)
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk)
 	scenery.cutaway(false)
+	assert(not scenery.mail_batch.mesh.material.get_shader_parameter("platform_cutaway"))
 	for node in scenery.depot_only: assert(node.visible)
 	var platform = game.scenery.platform
 	assert(platform.dial.visible and platform.hour_for(5)==1)

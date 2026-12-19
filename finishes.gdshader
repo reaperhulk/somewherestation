@@ -13,6 +13,7 @@ uniform vec4 cart_a;
 uniform vec4 cart_b;
 uniform vec4 cart_c;
 uniform vec3 contact_weight;
+uniform bool platform_cutaway;
 
 varying vec2 metres;
 varying float material;
@@ -35,7 +36,10 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==37.) {
+	if (material==38.) {
+		// The iron fastenings face the track.
+		material = NORMAL.z>0.9 ? 5. : 0.;
+	} else if (material==37.) {
 		// One stripe coordinate across both the canopy and its front drop.
 		object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
 		object_p.z = size.y>size.z ? VERTEX.y+0.5 : 1.;
@@ -84,9 +88,16 @@ void vertex(){
 		object_p.y = (p.y+size.y*0.5)/0.13;
 	} else if(material==5.0) {
 		// Project the plank count once per vertex, including the end grain.
-		object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
-		object_p.y = NORMAL.y>0.9 && INSTANCE_CUSTOM.w==80. ? 1. : 0.;
-		metres = n.y>0.7 ? p.zx : metres;
+		if (INSTANCE_CUSTOM.x==38. || (INSTANCE_CUSTOM.w==80. && n.y<0.7)) {
+			// Use metres on the rim and the retaining boards below it.
+			bool posts = NORMAL.z>0.9 && !platform_cutaway;
+			object_p = vec3(metres.x,INSTANCE_CUSTOM.x==38. ? -2. : (posts ? -1. : -3.),p.y);
+			metres.y *= 2.6;
+		} else {
+			object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
+			object_p.y = NORMAL.y>0.9 && INSTANCE_CUSTOM.w==80. ? 1. : 0.;
+			metres = n.y>0.7 ? p.zx : metres;
+		}
 	} else if(material==1.0) {
 		metres = UV*vec2(3.14159*size.x,size.y);
 	} else if(size.y > max(size.x,size.z) && n.y<0.7) {
@@ -301,6 +312,34 @@ void fragment(){
 		ROUGHNESS = 0.21;
 		EMISSION = glass*(vec3(1.,0.44,0.085)*(0.15+1.37*haze+ring*0.68)
 			+ vec3(4.,3.2,1.4)*fire + vec3(1.45,1.62,1.8)*shine);
+	} else if (material>4.5 && object_p.y< -0.5) {
+		// The sixteen posts are spaced five deck boards apart.
+		float x = object_p.x;
+		float y = object_p.z;
+		float post = abs(fract((x+4.7)/0.625+0.5)-0.5)*0.625;
+		vec2 pixel = max(fwidth(object_p.xz),vec2(0.0001));
+		if (abs(object_p.y+2.)<0.5) {
+			vec2 d = vec2(post,y);
+			float aa = max(pixel.x,pixel.y)*0.52;
+			float fade = 1.-smoothstep(0.009,0.032,aa);
+			float plate = 1.-smoothstep(0.026-aa,0.027+aa,max(post,abs(y)));
+			float head = 1.-smoothstep(0.013-aa,0.015+aa,length(d));
+			float glint = smoothstep(-0.009,0.012,y);
+			ALBEDO *= 0.8+0.46*smoothstep(-0.04,0.04,y);
+			ALBEDO = mix(ALBEDO,vec3(0.037,0.026,0.021),fade*plate);
+			ALBEDO = mix(ALBEDO,vec3(0.095,0.072,0.055)+0.43*glint,fade*head);
+			ROUGHNESS -= 0.42*head*fade;
+		} else {
+			// Two courses sit in the shade of the projecting cap.
+			float gap = abs(y+0.041);
+			float reveal = smoothstep(0.002,0.008+pixel.y*0.35,gap);
+			float shade = smoothstep(-0.18,-0.073,y)*(1.-smoothstep(0.039,0.098,y));
+			float pier = object_p.y> -1.5 ? smoothstep(0.042,0.092,post) : 1.;
+			pier = mix(pier,1.,smoothstep(0.043,0.15,pixel.x));
+			reveal = mix(reveal,0.96,smoothstep(0.017,0.061,pixel.y));
+			ALBEDO *= (0.34+0.43*shade)*(0.47+0.53*pier);
+			ALBEDO *= mix(0.18,0.81+0.27*step(-0.041,y),reveal);
+		}
 	} else if (material>4.5) {
 		// Fade the joints as boards become smaller than a pixel.
 		float board = object_p.x;
