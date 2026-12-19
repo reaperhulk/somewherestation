@@ -99,6 +99,11 @@ func build(ui):
 		var town := route(i,choices[i])%3
 		ui.label(ui.sheet,s.TOWNS[town]+"    /    Day %d"%dates[i],20,ui.RED,true)
 		ui.copy(LETTERS[i][choices[i]])
+		var count := neighbors(i).size()
+		if count:
+			ui.button(ui.sheet,"Local news    /    %d"%count,ui.read_local.bind(0))
+		else:
+			ui.copy("Send another parcel here to see the two gifts meet in the local paper.")
 		ui.button(ui.sheet,"View delivery tag",ui.view.bind(ui.game.crate_view.bind(i)),ui.RED)
 	elif parcel<0:
 		ui.copy("Choose a town for the spare material. You can unpack it until the train leaves.")
@@ -124,3 +129,88 @@ func build(ui):
 			ui.button(ui.sheet,"Next label    /    "+s.CARGO[other/3][other%3],ui.spare_slip.bind(other))
 			break
 	ui.button(ui.sheet,"Back to the scales    /    Esc",ui.open.bind("scales"),ui.INK)
+
+# Each town can receive six labels. Key the fifteen possible pairs by
+# their original crate numbers, independent of delivery order.
+const NEWS := [
+	{
+		34:["A pony takes the hill","Edith stamps a pony on the nose of Marta’s sled. From the bottom of the bank you can see it gallop, provided you blink at just the right time."],
+		35:["On the carrier’s time","A pony mark goes on each paper bag at the end of a week’s rounds. The oldest bag in Red Bluff now carries a herd of eleven."],
+		36:["Four hooves for a nickel","A pony beside a dish on the supper bill means the kitchen can send it out to the hitching rail. The riders order pie. Their horses get the apple cores."],
+		37:["The express comes early","Edith’s boy taps the store chimes in a gallop as he delivers the bills. Elena can hear the little horse on the paper all the way back in the pantry."],
+		38:["A bed for the mare","Edith cuts a pony-shaped hollow in the blue velvet beside the capital letters. She puts the stamp to bed there every night, facing the window."],
+		45:["Downhill edition","Marta lends her sled to the carriers on Sunday. They lash six full sacks aboard. At the foot of the bank the whole town gets its paper at once."],
+		46:["A moving supper","Marta hauls the cook’s great pot down the bank on her sled. The menus promise stew at six. It comes sliding into the square at ten minutes to."],
+		47:["A bell at the bend","The store lends Marta one copper pipe for the front of her sled. A single knock clears the sandy bend of chickens. Two bring them running back."],
+		48:["A soft landing","Edith finds a trail of blue velvet scraps from her type drawer to the hill. The sled has acquired a cushion exactly the size of a small passenger."],
+		56:["The supper round","The carriers tuck a singing menu into each paper bag. By the time the beans are ready, three streets have worked out the harmony."],
+		57:["No need to knock","The first carrier slips a paper through the store door and sets one pipe ringing. Elena hears the second note a block away. It’s the whistle of the boy on his way back."],
+		58:["Correction in blue","A speck of velvet catches under a letter in the press. The carriers empty their bags and help Edith put the missing dot on every i in Friday’s edition."],
+		67:["A tune at the door","Someone writes the three notes of the store chime on the supper menu. Now anyone who arrives late gets the whole room singing again."],
+		68:["A quiet kitchen","Edith sets the supper bill from the velvet drawer before dawn. She’s nearly done when the cook wakes everybody trying to find the pot lids."],
+		78:["The last customer","Across the street Edith can hear the store pipes ring even when she’s putting away type. At the last chime she beds the last letter in velvet and goes home."]
+	},
+	{
+		1:["An extra inch","The class moves the rain gauge into the bean beds. The row marked with a smiling face gets twice the rain of its neighbors. A small watering can is under investigation."],
+		2:["A garden on the boards","The painted stakes play a forest on the puppet stage. The sock mare stops mid-scene to eat a leaf. Three children in the front row cry out the name of the bean."],
+		6:["The bean song","Inés finds a new verse in the school songbook. Each line ends with a different bean. The singers walk along the stakes for the high notes."],
+		7:["Ben’s first customer","Ben fills a cup at the low spout and carries it to the bean with the saddest face. Inés paints a smile over the frown before he comes back."],
+		8:["A royal appointment","The pupil in the blue cape walks the rows at dusk. Every bean marked with a portrait is knighted with a long piece of grass."],
+		12:["Thunder by request","Mrs. Reed empties the rain gauge into a pan behind the puppet stage. The mare refuses to cross until the audience builds her a bridge of boots."],
+		16:["The rainy page","Each shower earns a mark in the gauge and a bar in the school songbook. Yesterday’s storm took two pages and all the breath the class could muster."],
+		17:["A dry spell ends","Ben can fill the tin measure at the fountain in eight seconds. Mrs. Reed draws a second scale down the side and calls it the speed of a drink."],
+		18:["The king keeps watch","The king’s blue cape comes back with a dark wet hem. His Majesty leaned a little too far over the gauge to see if the rain had reached an inch."],
+		26:["A mare in the chorus","The class sings from its stitched book while the puppet mare beats time. The last verse goes rather fast. One of her socks is coming loose."],
+		27:["The long ride","The sock mare makes a tour of the schoolyard after the show. Ben works the fountain while she drinks. She comes home a shade darker and twice as heavy."],
+		28:["Second curtain","The blue king walks onto the little oak stage and gives his crown to the mare. It slips over one ear. Tomás says she always did favor that side."],
+		67:["Music by the pump","Ben turns the spout on and off in time to a song from the schoolbook. Every child in line goes home with a full cup and wet shoes."],
+		68:["A borrowed tail","For the last song in the book, the king turns his blue cape into a jay’s tail. Mrs. Reed draws the bird opposite the music, crown and all."],
+		78:["A drink for the king","Ben offers the puppet king a drink from the low fountain. The king takes off his cape first. His Majesty has learned what velvet weighs when wet."]
+	},
+	{
+		1:["Music across the water","A rider ties the red ribbon high on the last stake. From the patched bandstand Mr. Bell sees the signal and plays the riders over the ford."],
+		2:["The crossing shelf","A map on the lowest shelf shows every stake across the ford. A small reader has added a dotted line for the way back and a good place to skip stones."],
+		3:["A difficult crossing","The band sets up a ford across the checkerboard with a strip of red ribbon. By sundown only the conductor has found a dry way over."],
+		4:["A wet measure","A tin cup hangs from the first stake at the ford. If the handle goes under, the riders wait at the pump and tell stories until it comes up again."],
+		5:["A signal at noon","From the last bed beneath the new shade a patient can see the red ribbon at the ford. Every afternoon her father stops there and waves his hat."],
+		12:["Under cover","The children carry books to the bandstand during a shower. With the tin roof quiet at last, even the little ones can hear the story over the rain."],
+		13:["Rain delay","The band plays checkers under the mended roof until the storm passes. The audience stays to watch. The winning jump gets a flourish on the cornet."],
+		14:["The percussion shelf","The drummer borrows three cups from the pump to show the children how the roof used to sound. He returns them in order of pitch."],
+		15:["A softer march","The clinic sends word that the last bed is asleep under the new shade. Mr. Bell brings out a strip of leftover felt and wraps the drumsticks."],
+		23:["An overdue king","Dr. Chen finds a cedar checker between two books on the low shelf. Three children claim it. Only one can show her the page it was keeping."],
+		24:["A library for mice","A book no bigger than a matchbox disappears from the bottom shelf. It turns up beside the thimble at the pump, open to a picture of cheese."],
+		25:["The long chapter","Dr. Chen moves a chair from the bookcase to the square of shade. By noon six children have pulled their stools over to hear how the chapter ends."],
+		34:["A new crown","The band has lost one checker. A thimble from the pump takes its place and is promptly made king. The mice get it back in time for supper."],
+		35:["The afternoon match","The band brings its cedar checkers to the clinic. The patient by the west window wins three games before the shade has crossed the board."],
+		45:["A cool round","Each afternoon the children carry cups from the pump to the shaded beds. The smallest visitor brings a thimbleful for the wooden mouse on the sill."]
+	}
+]
+
+func neighbors(i: int) -> Array:
+	var others := []
+	if not dates[i]: return others
+	var town := route(i,choices[i])%3
+	for j in 9:
+		if j!=i and dates[j] and route(j,choices[j])%3==town:
+			others.append(j)
+	others.sort_custom(func(a,b): return dates[a]>dates[b])
+	return others
+
+func article(i: int, j: int) -> Array:
+	return NEWS[route(i,choices[i])%3][10*mini(i,j)+maxi(i,j)]
+
+func paper(ui):
+	var i: int = ui.scale_index
+	var others := neighbors(i)
+	var j: int = others[ui.local_index]
+	var story := article(i,j)
+	var town: String = ui.s.TOWNS[route(i,choices[i])%3]
+	ui.heading(town+"    /    Local news")
+	ui.label(ui.sheet,"Day %d    •    Clipping %d of %d"%[maxi(dates[i],dates[j]),ui.local_index+1,others.size()],17,ui.GREEN,true)
+	ui.label(ui.sheet,story[0],23,ui.RED,true)
+	ui.copy(story[1])
+	ui.copy(OFFERS[i][choices[i]]+"    +    "+OFFERS[j][choices[j]])
+	if others.size()>1:
+		ui.button(ui.sheet,"Next clipping",ui.read_local.bind((ui.local_index+1)%others.size()))
+	ui.button(ui.sheet,"Other letter    /    "+ui.s.CARGO[j/3][j%3],ui.spare_slip.bind(j),ui.RED)
+	ui.button(ui.sheet,"Back to the letter    /    Esc",ui.spare_slip.bind(i),ui.INK)

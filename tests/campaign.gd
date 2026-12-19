@@ -1420,6 +1420,27 @@ func check_makers(s,path: String) -> bool:
 	return true
 
 func check_spares() -> bool:
+	var headlines := {}
+	for town in 3:
+		var archive = preload("res://second_uses.gd").new()
+		var labels := []
+		for i in 9:
+			if i/3==town: continue
+			archive.choices[i] = posmod(town-i/3-1,3)
+			assert(archive.neighbors(i).is_empty())
+			archive.dates[i] = 10+i
+			labels.push_front(i)
+		for i in labels:
+			var expected := labels.duplicate()
+			expected.erase(i)
+			assert(archive.neighbors(i)==expected)
+			for j in expected:
+				if j<i: continue
+				var story: Array = archive.article(i,j)
+				assert(story==archive.article(j,i) and not headlines.has(story[0]))
+				assert(story[1].length()>70)
+				headlines[story[0]] = true
+	assert(headlines.size()==45)
 	for pick in 2:
 		var s = Service.new()
 		s.day = 10
@@ -1448,6 +1469,9 @@ func check_spares() -> bool:
 			assert(s.spares.dates[i]==s.day-1 and s.spares.choices[i]==pick)
 			assert(not s.spares.pack(s,i,1-pick) and task in s.register.entries[0].notes[0])
 		assert(0 not in s.spares.dates)
+		for i in 9:
+			assert(s.spares.neighbors(i).size()==2)
+			assert(s.spares.article(i,s.spares.neighbors(i)[0]).size()==2)
 		var partial = preload("res://second_uses.gd").new()
 		partial.restore(s,[1,1,1,0,0,1,2,false,0,10,10,0,0,19,"a",13,14,-1,2])
 		assert(partial.dates.count(0)==8 and partial.parcel==2)

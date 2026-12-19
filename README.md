@@ -101,6 +101,10 @@ The first matching departure records your choice permanently. Return to **Second
 
 Each delivery adds a pointed tag below the original crate label. The tag names the receiving town. Choose **View delivery tag** in the letter or **Visit the crates** at the scales. Click a crate or move around the stack with the arrow keys and press Return. A balanced crate opens its second use after the dedication. Other available crates open their weigh slips. Hide the controls with **H** to frame a photograph.
 
+When two parcels reach the same town, open either delivery letter and choose **Local news**. Each pair gets its own story dated to the later delivery. In Red Bluff, for example, the newspaper carriers might borrow Marta’s sled for their Sunday rounds. **Next clipping** cycles through stories involving the current gift, starting with its most recently delivered companion. **Other letter** leads to the other shipment. Press **Esc** to return to the letter.
+
+There are 15 possible pairings per town and 45 stories across different campaigns. Your destinations determine which ones appear. Existing saves use the choices and dates already on the tags.
+
 ### Sort six boxcars
 
 Earn all nine freight labels, then press **Y** at the depot and choose **Switching yard**. On the freight office board, put two R cars at Red Bluff, two C cars at Cottonwood and two S cars at Silver Bend. Each siding holds three cars. A track marked **Ready** can still lend you space.

@@ -593,6 +593,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page=="local_news":
+				desk.spare_slip(desk.scale_index)
+				return
 			if desk.page in ["yard","spares"]:
 				desk.open("scales")
 				return

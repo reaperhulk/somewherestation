@@ -11,6 +11,7 @@ var page := ""
 var notes := preload("res://station_notes.gd").new()
 var guide := preload("res://pin_guide.gd").new()
 var scale_index := -1
+var local_index := 0
 var siding := -1
 var yard_focus := 0
 var yard_note := ""
@@ -630,6 +631,8 @@ func open(which: String):
 			waybill()
 		"yard":
 			switching_board()
+		"local_news":
+			s.spares.paper(self)
 		"spares":
 			s.spares.build(self)
 		"scales":
@@ -1005,6 +1008,10 @@ func shift_package(j: int):
 		game.play_effect(preload("res://audio/clack.wav"))
 	open("scales")
 	game.store_progress()
+
+func read_local(index: int):
+	local_index = index
+	open("local_news")
 
 func spare_slip(i: int):
 	scale_index = i

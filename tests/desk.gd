@@ -987,6 +987,19 @@ func run():
 				var receiving: int = spare.route(label,spare.choices[label])%3
 				for j in range(4,9): assert(floori(coords[label*9+j].x*3)==receiving)
 			await capture("tag-stack")
+			ui.spare_slip(5)
+			await capture("local-letter")
+			press("Local news")
+			assert(ui.page=="local_news" and ui.local_index==0)
+			await capture("local-paper")
+			press("Next clipping")
+			assert(ui.local_index==1)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="spares" and ui.scale_index==5)
+			press("Local news")
+			press("Other letter")
+			assert(ui.page=="spares" and ui.scale_index==8)
+			ui.close()
 			spare.dates = old_dates
 			spare.choices = picks
 			game.street.mark_crates(game.service)
