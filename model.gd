@@ -26,6 +26,8 @@ var track: MeshInstance3D
 var clearance_samples := []
 var sliders := []
 var slide_start := -1
+var truck_start := -1
+var truck_detail := false
 var landing_start := -1
 var slide_width := 0.0
 var slide_amount := -1.0
@@ -292,6 +294,7 @@ func finish():
 		if shape==0 and slide_start>=0:
 			boxes = batch
 			for j in range(slide_start,items.size()):
+				if j>=truck_start and j<landing_start: continue
 				sliders.append(items[j][0])
 		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
 			depot_batches[batch] = depot_offsets[shape]
@@ -714,6 +717,7 @@ func house(x,z,w,h,paint,station := false,shop := 0):
 
 const Motion = preload("res://motion.gd")
 const AXLES := [-1.28,-0.74,0.1,0.99]
+const CAR_AXLES := [-1.32,-0.68,0.68,1.32]
 const TENDER_AXLES := [-0.74,-0.32,0.32,0.74]
 
 func dome_cores():
@@ -725,7 +729,7 @@ func dome_cores():
 func rolling_stock(engine: bool, freight := false):
 	large_wheels = engine
 	part(Vector3(0,0.72,0),Vector3(3.38,0.22,0.75 if engine else 1.06),IRON)
-	for x in AXLES:
+	for x in (AXLES if engine else CAR_AXLES):
 		if engine and x>0:
 			# The open driving wheels spin around a continuous axle.
 			part(Vector3(x,0.60,0),Vector3(0.146,1.146,0.146),BRASS,Vector3(PI/2,0,0),1)
@@ -785,6 +789,32 @@ func freight_roof():
 
 const GRAB_RAIL := Vector3(-1.526,1.30,-0.664)
 
+# Two arch-bar trucks per car. Each journal sits just beyond the tire.
+# The fixed bars, door and retractable landing share the body batch.
+func trucks():
+	for pair in [0,2]:
+		var center: float = (CAR_AXLES[pair]+CAR_AXLES[pair+1])*0.5
+		for side in [-1,1]:
+			var z: float = side*0.57
+			part(Vector3(center,0.602,z),Vector3(0.81,0.064,0.106),"474144")
+			part(Vector3(center,0.333,z),Vector3(0.28,0.038,0.067),"554c43")
+			for j in 2:
+				var x: float = CAR_AXLES[pair+j]
+				var sign_x := 2*j-1
+				part(Vector3(x,0.495,z),Vector3(0.155,0.222,0.083),IRON)
+				part(Vector3(x,0.42,z+side*0.05),Vector3(0.124,0.115,0.033),"554c43")
+				part(Vector3(x,0.467,z+side*0.072),Vector3(0.138,0.022,0.02),BRASS)
+				part(Vector3(center+sign_x*0.2,0.37,z),Vector3(0.197,0.038,0.065),"554c43",Vector3(0,0,sign_x*0.41))
+				part(Vector3(center+sign_x*0.112,0.465,z),Vector3(0.036,0.24,0.071),"474144")
+			for y in [0.387,0.437,0.487,0.537]:
+				part(Vector3(center,y,z),Vector3(0.187,0.028,0.061),"795335")
+
+func fit_trucks(depth: float, pixels: float):
+	var detailed := pixels*0.48 > depth*(20. if truck_detail else 24.)
+	if detailed==truck_detail: return
+	truck_detail = detailed
+	if slide_amount==0.: boxes.visible_instance_count = landing_start if detailed else truck_start
+
 func coach(freight: bool):
 	var body := "91452b" if freight else "bc6826"
 	var door := -0.93 if freight else -1.14
@@ -843,7 +873,9 @@ func coach(freight: bool):
 		part(Vector3(door,1.51,-0.618),Vector3(0.31,0.42,0.018),"382729",Vector3.ZERO,0,COACH_GLASS+1)
 		part(Vector3(door,1.05,-0.618),Vector3(0.53,0.269,0.022),WOOD)
 		part(Vector3(door,1.05,-0.633),Vector3(0.49,0.229,0.013),"9c481e")
-	# Everything after the door extends towards the platform as one unit.
+	truck_start = groups[0].size()
+	trucks()
+	# The landing can extend at any zoom. Include the trucks while deployed.
 	landing_start = groups[0].size()
 	if freight:
 		# A loading ramp and two brass runners reach the lower platform.
@@ -867,15 +899,17 @@ func slide(amount: float):
 		return
 	# Omit the stowed assembly from both camera and shadow passes.
 	if amount==0.0 or slide_amount<=0.0:
-		boxes.visible_instance_count = landing_start if amount==0.0 else boxes.instance_count
+		boxes.visible_instance_count = (landing_start if truck_detail else truck_start) if amount==0.0 else boxes.instance_count
 	slide_amount = amount
 	for i in sliders.size():
 		var pose: Transform3D = sliders[i]
-		if slide_start+i>=landing_start:
+		var index := slide_start+i
+		if index>=truck_start:
+			index += landing_start-truck_start
 			pose.origin.z += (1.0-amount)*0.95
 		else:
 			pose.origin.x += amount*slide_width
-		boxes.set_instance_transform(slide_start+i,pose)
+		boxes.set_instance_transform(index,pose)
 
 func ranch():
 	# Raised wind pump at the east end of Main Street.

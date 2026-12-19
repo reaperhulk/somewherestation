@@ -464,18 +464,34 @@ func check_rods():
 
 func check_landing(car) -> bool:
 	var boxes: MultiMesh = car.boxes
-	assert(boxes.visible_instance_count==car.landing_start)
-	for amount in [0.25,1.0,0.5,0.0]:
-		car.slide(amount)
-		assert(boxes.visible_instance_count==(boxes.instance_count if amount else car.landing_start))
-		if not render: continue
-		for i in range(car.slide_start,boxes.visible_instance_count):
-			var expected: Transform3D = car.sliders[i-car.slide_start]
-			if i<car.landing_start:
-				expected.origin.x += car.slide_width*amount
-			else:
-				expected.origin.z += 0.95*(1.0-amount)
-			assert(boxes.get_instance_transform(i).is_equal_approx(expected))
+	var initial: bool = car.truck_detail
+	assert(car.landing_start-car.truck_start==64)
+	var frames: Array[Transform3D] = []
+	if render:
+		for i in range(car.truck_start,car.landing_start):
+			frames.append(boxes.get_instance_transform(i))
+	for sample in [[10.,true],[22.,true],[26.,false],[22.,false]]:
+		car.fit_trucks(sample[0],1000.)
+		var near_view: bool = sample[1]
+		assert(car.truck_detail==near_view)
+		var closed: int = car.landing_start if near_view else car.truck_start
+		assert(boxes.visible_instance_count==closed)
+		for amount in [0.25,1.0,0.5,0.0]:
+			car.slide(amount)
+			assert(boxes.visible_instance_count==(boxes.instance_count if amount else closed))
+			if not render: continue
+			for j in frames.size():
+				assert(boxes.get_instance_transform(car.truck_start+j).is_equal_approx(frames[j]))
+			for i in car.sliders.size():
+				var index: int = car.slide_start+i
+				var expected: Transform3D = car.sliders[i]
+				if index<car.truck_start:
+					expected.origin.x += car.slide_width*amount
+				else:
+					index += car.landing_start-car.truck_start
+					expected.origin.z += 0.95*(1.0-amount)
+				assert(boxes.get_instance_transform(index).is_equal_approx(expected))
+	car.fit_trucks(10. if initial else 30.,1000.)
 	return true
 
 func check_clerestory():
@@ -502,7 +518,7 @@ func check_clerestory():
 func check_boxcar():
 	var car = game.cars[3]
 	assert(car.boxes.mesh.material.get_shader_parameter("signs")==preload("res://art/boxcar.svg"))
-	assert(car.landing_start-car.slide_start==14)
+	assert(car.truck_start-car.slide_start==14)
 	game.platform_view(1)
 	game.focus = car.transform*Vector3(0.0,1.18,-0.51)
 	game.pitch = 0.13

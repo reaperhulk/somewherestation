@@ -569,7 +569,7 @@ func check_joints(game) -> bool:
 		assert(tie%track.JOINT_INTERVAL==0 and track.trestles[tie]==sounds.timber[i])
 		var match_count := 0
 		for car in 4:
-			for axle in (game.Model.TENDER_AXLES if car==1 else game.Model.AXLES):
+			for axle in (game.Model.TENDER_AXLES if car==1 else game.Model.AXLES if car==0 else game.Model.CAR_AXLES):
 				var centre: float = game.PARKED+d-game.CAR_OFFSETS[car]
 				if absf(wrapf(centre-axle-joint,-sounds.length/2,sounds.length/2))<0.001:
 					match_count += 1

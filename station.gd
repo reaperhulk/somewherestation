@@ -1712,6 +1712,11 @@ func fit_drivers():
 	var pile: Vector3 = cars[1].transform*Vector3(-0.33,1.55,0)
 	cars[1].bunker.select_detail((camera.position-pile).dot(camera.basis.z)-0.82,pixels_at_unit_depth)
 
+	# Bound both outer journals even when looking along the train.
+	for i in range(2,4):
+		var axles: Vector3 = cars[i].transform*Vector3(0,0.42,0)
+		cars[i].fit_trucks((camera.position-axles).dot(camera.basis.z)-1.5,pixels_at_unit_depth)
+
 func update_view():
 	# Leave stationary stock alone while the windmill and steam animate.
 	var train_changed := journey != last_journey

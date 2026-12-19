@@ -21,7 +21,7 @@ func build(path: Curve3D, track, parked: float, offsets: Array):
 		var joint := length*(i+0.5)/ties.size()
 		var point := path.sample_baked(joint)+Vector3.UP*0.18
 		for car in offsets.size():
-			var wheels: Array = stock.TENDER_AXLES if car==1 else stock.AXLES
+			var wheels: Array = stock.TENDER_AXLES if car==1 else stock.AXLES if car==0 else stock.CAR_AXLES
 			for axle in wheels.size():
 				# Timber carries every axle. On gravel, bring out just
 				# the leading and trailing wheels of the coach and van.
