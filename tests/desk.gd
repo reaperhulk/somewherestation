@@ -788,6 +788,7 @@ func run():
 	await check_garden()
 	await check_stars()
 	await check_signals()
+	await check_lost()
 	await check_busy_planner()
 	await check_connections()
 	print("Desk tests passed")
@@ -1788,3 +1789,46 @@ func click_hook(index: int):
 	for down in [true,false]:
 		event.pressed = down
 		game._unhandled_input(event)
+
+func check_lost():
+	var s = game.service
+	assert(s.lost.witness>=0)
+	projects_key()
+	await capture("lost-projects")
+	for i in 6:
+		press("Lost and found")
+		if i:
+			press("Preview inspection")
+			press("Book this trip")
+			ui.choose(3)
+			game._process(14.1)
+			projects_key()
+			press("Lost and found")
+		assert(s.lost.witness>=0 and not s.lost.matched)
+		var owner: int = s.lost.OWNERS[i]
+		var before := [s.funds,s.day,s.manifest.duplicate()]
+		press(s.lost.CLAIMS[i][(owner+1)%3])
+		assert(not s.lost.matched and ui.clue_open)
+		await capture("property-%d"%i)
+		press(s.lost.CLAIMS[i][owner])
+		assert(s.lost.matched and before==[s.funds,s.day,s.manifest])
+		if i==0: await capture("parcel-matched")
+		press("Preview return")
+		assert(ui.planner.selected==s.lost.route() and "Return " in ui.planner.notes.text)
+		if i==0: await capture("parcel-plan")
+		press("Book this trip")
+		ui.choose(3)
+		assert(s.lost.returned==i+1 and s.register.entries[0].charges.has("Lost and found"))
+		game._process(14.1)
+		projects_key()
+	press("Lost and found")
+	await capture("shelf-clear")
+	press("Thank-you notes")
+	assert(ui.memory==5)
+	await capture("parcel-home")
+	press("Next note")
+	assert(ui.memory==0)
+	press("Back to lost")
+	press("Station projects")
+	press("Back")
+	press("Back to the train")

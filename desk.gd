@@ -345,6 +345,17 @@ func update():
 			hint = "%s    /    +$%d"%[s.line.task(),extra]
 		elif not (s.done&3) and s.line.count()<3:
 			hint = "Signal line    •    Press J to "+("choose a site." if s.line.site<0 else s.line.task().to_lower()+".")
+	if s.line.count()==3 and s.district.pledge<0 and not game.moving:
+		var bonus: int = s.return_pay(s.manifest[0],s.manifest[1])
+		if bonus:
+			hint = "Returning "+s.lost.ITEMS[s.lost.returned].to_lower()+"    /    +$%d"%bonus
+		elif not (s.done&3):
+			if s.lost.witness>=0:
+				hint = s.lost.ITEMS[s.lost.returned]+"    •    Press J for Lost and found."
+			elif s.lost.returned<6:
+				hint = "Lost and found    •    Press J to send an inspection train."
+			else:
+				hint = "All six items home    •    Press J for $40 inspections."
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -446,6 +457,11 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"lost":
+			if previous!="lost": clue_open = false
+			lost_desk()
+		"receipts":
+			receipts()
 		"signals":
 			signal_board()
 		"stars":
@@ -1703,4 +1719,83 @@ func signal_board():
 		if line.built[i]:
 			copy(line.LETTERS[i])
 			button(sheet,"Watch "+line.SITES[i],view.bind(game.signal_view.bind(i)))
+	button(sheet,"Station projects",open.bind("projects"),INK)
+
+var clue_open := false
+var memory := 0
+
+func check_claim(town: int):
+	clue_open = not s.lost.identify(town)
+	if not clue_open:
+		game.store_progress()
+	open("lost")
+
+func read_receipt(index: int):
+	memory = index
+	open("receipts")
+
+func property_tag(i: int, caption: String):
+	var card := panel(sheet,"ffedcc",12)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",18)
+	card.add_child(row)
+	var picture := TextureRect.new()
+	var art := AtlasTexture.new()
+	art.atlas = preload("res://art/property.svg")
+	art.region = Rect2(i*240,0,240,240)
+	art.filter_clip = true
+	picture.texture = art
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.custom_minimum_size = Vector2(132,132)
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(picture)
+	var words := VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(words)
+	label(words,"No. %03d    /    "%(i+1)+s.lost.ITEMS[i],20,RED,true)
+	label(words,caption,16,GREEN,true)
+	var clue := label(words,s.lost.CLUES[i],17,INK)
+	clue.custom_minimum_size.x = 402
+	clue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func receipts():
+	var found = s.lost
+	heading("Back home    /    %d of %d"%[memory+1,found.returned])
+	property_tag(memory,"Returned to "+found.NAMES[memory])
+	copy(found.STORIES[memory])
+	if found.returned>1:
+		var next: int = (memory+1)%found.returned
+		button(sheet,"Next note    /    "+found.ITEMS[next],read_receipt.bind(next),RED)
+	button(sheet,"Back to lost and found",open.bind("lost"),INK)
+
+func lost_desk():
+	var found = s.lost
+	var i: int = found.returned
+	heading("Lost and found    /    %d of 6 returned"%i)
+	if found.witness<0:
+		if i<6:
+			copy("“When we stop to trim a lamp, we ask what folks have left behind. Could you keep a shelf free at the depot?”   — Ben")
+			copy("Send today’s inspection train to collect a misplaced item. Find its owner and send it home. There’s no time limit.")
+		else:
+			copy("Ben takes the last tag off the shelf. Six thank-you notes now hang in its place. The towns have raised the inspection fare from $32 to $40.")
+		if s.district.pledge<0:
+			var key: int = s.line.routes(s.day)[0]
+			button(sheet,"Preview inspection    /    +$%d"%s.line_pay(key/3,key%3),preview_route.bind(key),RED)
+		else:
+			copy("Inspections resume after the donated trip.")
+	else:
+		property_tag(i,"Found by the "+s.TOWNS[found.witness]+" crew")
+		if not found.matched:
+			copy(found.HINTS[i] if clue_open else "Which claim fits the evidence? You can try again for free.")
+			for town in 3:
+				button(sheet,found.CLAIMS[i][town],check_claim.bind(town))
+		else:
+			var owner: int = found.OWNERS[i]
+			copy("It belongs to "+found.NAMES[i]+". Take the witness home to "+s.TOWNS[found.witness]+" by coach and send the parcel to "+s.TOWNS[owner]+" by freight.")
+			if s.district.pledge>=0:
+				copy("The parcel waits during a donated trip.")
+			else:
+				button(sheet,"Preview return    /    +$%d"%found.reward(),preview_route.bind(found.route()),RED)
+	if i:
+		button(sheet,"Thank-you notes    /    "+found.ITEMS[i-1],read_receipt.bind(i-1))
 	button(sheet,"Station projects",open.bind("projects"),INK)

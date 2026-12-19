@@ -20,7 +20,11 @@ func effects(s, p: int, f: int) -> Array:
 		if d.assignment()==f:
 			result.append(s.TOWNS[p]+" Gazette story")
 		return result
+	if s.return_pay(p,f):
+		result.append("Return %s +$%d"%[s.lost.ITEMS[s.lost.returned].to_lower(),s.return_pay(p,f)])
 	if s.line_pay(p,f):
+		if s.line.count()==3 and s.lost.witness<0 and s.lost.returned<6:
+			result.append("Find "+s.lost.ITEMS[s.lost.returned].to_lower())
 		result.append("%s +$%d"%[s.line.task(),s.line_pay(p,f)])
 	var star: int = s.observation(p,f)
 	if star>=0:
@@ -75,6 +79,8 @@ func tag(s, p: int, f: int) -> String:
 		return "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.return_pay(p,f):
+		return "Return item"
 	if s.line_pay(p,f):
 		return "Signals"
 	if s.observation(p,f)>=0:
@@ -153,6 +159,7 @@ func build(ui, previous: int):
 			if s.print_bonus(p,f): score += 300
 			if s.garden.action(p,f)!="": score += 400
 			if s.observation(p,f)>=0: score += 500
+			if s.return_pay(p,f): score += 600
 			if score>best:
 				best = score
 				selected = key

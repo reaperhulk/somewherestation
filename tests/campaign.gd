@@ -586,6 +586,7 @@ func check_signals(s) -> bool:
 		assert(s.book_pair(key/3,key%3) and s.dispatch()>0)
 	assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2)
 	assert(s.line.count()==3 and s.register.entries[0].charges["Signal line"]==32)
+	assert(check_lost(s))
 	var data := ConfigFile.new()
 	assert(data.load(SLOT)==OK)
 	var blank := [false,false,false]
@@ -744,4 +745,48 @@ func check_connections() -> bool:
 	data.set_value("station","connections",[1,0,0])
 	assert(data.save(SLOT)==OK and line.restore(SLOT)==2 and line.charter.waiting()==0)
 	assert(line.book_pair(0,0) and line.serve(2) and line.dispatch()>0 and line.stamps[0]==3)
+	return true
+
+func check_lost(s) -> bool:
+	var overlap := false
+	for i in 6:
+		if s.lost.witness<0:
+			var trip: int = s.line.routes(s.day)[0]
+			assert(s.book_pair(trip/3,trip%3) and s.dispatch()>0)
+		var p: int = s.lost.witness
+		var f: int = s.lost.OWNERS[i]
+		assert(p in range(3) and not s.lost.matched and s.lost.returned==i)
+		for wrong in [(f+1)%3,(f+2)%3]:
+			assert(not s.lost.identify(wrong))
+		assert(s.return_pay(p,f)==0 and s.lost.identify(f) and not s.lost.identify(f))
+		assert(s.donate(0,p) and s.select(1,f) and not s.return_pay(p,f))
+		assert(s.dispatch()>0 and s.lost.matched)
+		assert(s.book_pair((p+1)%3,f) and s.dispatch()>0 and s.lost.witness==p)
+		if p!=f and not overlap:
+			for wait in 6:
+				if s.line_pay(p,f)>0:
+					overlap = true
+					break
+				assert(s.book_pair((p+1)%3,p) and s.dispatch()>0)
+		assert(s.book_pair(p,f))
+		var amount: int = s.quote()
+		var reward: int = s.lost.reward()
+		var inspection: int = s.line_pay(p,f)
+		assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2 and s.return_pay(p,f)==reward)
+		assert(s.dispatch()==amount and s.register.total(0)==amount)
+		var entry = s.register.entries[0]
+		assert(entry.charges["Lost and found"]==(120 if i==5 else 48))
+		assert(entry.charges.get("Signal line",0)==inspection)
+		assert(s.lost.returned==i+1 and s.lost.witness==-1 and not s.lost.matched)
+		assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2 and s.lost.returned==i+1)
+	assert(overlap)
+	var route: int = s.line.routes(s.day)[0]
+	assert(s.line_pay(route/3,route%3)==40)
+	assert(s.book_pair(route/3,route%3) and s.dispatch()>0 and s.lost.witness<0)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [false,[],[7,-1,false],[3,3,false],[6,1,false],[1,-1,true],[0,0,1]]:
+		data.set_value("station","lost",bad)
+		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(s.line.count()==3 and not s.lost.returned and s.lost.witness<0)
 	return true

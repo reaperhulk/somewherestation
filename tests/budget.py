@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-# Godot 4.7.2, Mesa software Vulkan, 960 x 540, with continuous rails and sloping ballast.
-BASELINES = {"eco": (60, 83046), "balanced": (60, 86914), "ultra": (74, 117752)}
+# Godot 4.7.2, Mesa software Vulkan, 960 x 540, with the simplified valley at 83bdbfb.
+BASELINES = {"eco": (60, 81966), "balanced": (60, 85834), "ultra": (74, 116964)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)

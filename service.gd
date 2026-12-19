@@ -40,6 +40,7 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var lost := preload("res://lost_property.gd").new()
 var line := preload("res://signal_line.gd").new()
 var stars := preload("res://stars.gd").new()
 var garden := preload("res://garden.gd").new()
@@ -58,7 +59,13 @@ func fund_garden() -> bool:
 	return true
 
 func line_pay(p: int, f: int) -> int:
-	return line.pay(p,f,day) if district.pledge<0 else 0
+	var pay := line.pay(p,f,day) if district.pledge<0 else 0
+	return pay+8 if pay and lost.returned==6 else pay
+
+func return_pay(p: int, f: int) -> int:
+	if district.pledge>=0 or not lost.matched or p!=lost.witness or f!=lost.OWNERS[lost.returned]:
+		return 0
+	return lost.reward()
 
 func observation(p: int, f: int) -> int:
 	return stars.match_star(p,f,day) if district.pledge<0 else -1
@@ -252,16 +259,18 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var wire_pay := wire_bonus(passenger,freight)
 	var ink := print_bonus(passenger,freight)
 	var flowers := garden_pay(freight)
+	var parcel := return_pay(passenger,freight)
 	var relay := line_pay(passenger,freight)
 	var sky := stars.reward(observation(passenger,freight))
 	if receipt!=null:
 		if tour: receipt["Traveling exhibition"] = tour
 		if wire_pay: receipt["Telegraph"] = wire_pay
 		if ink: receipt["Almanac reprint" if almanac.pages.size()==9 else "Children’s almanac"] = ink
+		if parcel: receipt["Lost and found"] = parcel
 		if relay: receipt["Signal line"] = relay
 		if sky: receipt["Star club"] = sky
 		if flowers: receipt["Platform garden"] = flowers
-	return tickets+tour+wire_pay+ink+flowers+sky+relay
+	return tickets+tour+wire_pay+ink+flowers+sky+relay+parcel
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -362,8 +371,17 @@ func dispatch() -> int:
 			last_report = stars.observe(star)
 			notes.append(last_report)
 		if charges.has("Signal line"):
+			var inspecting := line.count()==3
 			last_report = line.deliver(town)
 			notes.append(last_report)
+			if inspecting:
+				var found := lost.find_item(town)
+				if found:
+					last_report = found
+					notes.append(found)
+		if charges.has("Lost and found"):
+			notes.append(lost.deliver())
+			last_report = "Back home! Read the note in Lost and found."
 		if last_report=="":
 			last_report = "Regular valley service."
 	else:
@@ -423,6 +441,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","telegraph",[wire.stage,wire.typed])
 	if library.funded:
 		data.set_value("station","library",[library.held,library.packed,library.seen])
+	if lost.witness>=0 or lost.returned:
+		data.set_value("station","lost",[lost.returned,lost.witness,lost.matched])
 	if line.site>=0 or line.count():
 		data.set_value("station","line",[line.built,line.site,line.first,line.leg])
 	if stars.chart>=0:
@@ -483,6 +503,7 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	show = preload("res://exhibition.gd").new()
+	lost = preload("res://lost_property.gd").new()
 	line = preload("res://signal_line.gd").new()
 	stars = preload("res://stars.gd").new()
 	garden = preload("res://garden.gd").new()
@@ -522,4 +543,6 @@ func restore(path: String) -> int:
 		stars.restore(data.get_value("station","stars",false))
 	if stars.count()==3:
 		line.restore(data.get_value("station","line",false))
+	if line.count()==3:
+		lost.restore(data.get_value("station","lost",false))
 	return state[4]

@@ -456,6 +456,8 @@ func _unhandled_input(event):
 				desk.close()
 			elif desk.page=="finale":
 				desk.leave_dedication()
+			elif desk.page=="receipts":
+				desk.open("lost")
 			elif desk.page=="charts":
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="answer":
@@ -479,7 +481,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","answer","waybill"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","lost","receipts","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","answer","waybill"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:

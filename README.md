@@ -215,6 +215,16 @@ Click a route to preview it in the planner. Donated and unrelated trips leave yo
 
 With all three signals working, a daily inspection pays $32 extra. The six possible pairs of different towns rotate through the week. Missing a day carries no penalty.
 
+### Lost and found
+
+Once all three signals are working, press **J → Lost and found** and choose **Preview inspection**. Book the suggested train and dispatch it. The inspection crew brings one item back to the station. The train register records the find.
+
+1. Reopen **Lost and found**. Study the drawing and the marks on the item, then choose one of three claims. A mistaken guess reveals a hint. It costs nothing and leaves the train alone.
+2. Choose **Preview return**. The witness needs a passenger ticket home. The parcel goes by freight to the owner. The two destinations can be the same. You can take other jobs while the parcel waits, including more paid inspections.
+3. After dispatch, read **Thank-you notes** to see what happened. Send another inspection to collect the next item. The shelf holds one item at a time. A return that doubles as an inspection earns both payments and leaves the shelf empty.
+
+The first five returns earn $48 each. The sixth pays $120 and raises the daily inspection bonus to $40 permanently. Donated trips leave the shelf untouched. Your save remembers the current item, the witness, any confirmed match and all completed returns.
+
 ### Controls
 
 | Control | Action |
@@ -262,7 +272,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - To refresh the nine letter prints, run `godot --audio-driver Dummy --resolution 960x540 -s tests/letter_art.gd -- --integration` from the project root under Xvfb, then `godot --headless --import`. The letters share one 768 × 648 texture.
-- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The thirteen crops share a single 400 × 840 texture. Opening the directory uses no extra 3D views.
+- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The fourteen crops share a single 400 × 840 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the wind pump and water crane filling the tender, the full 16-second dedication ride, the departure of No. 7, the creek crossing, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the nine films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
@@ -328,6 +338,8 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Creek banks and terrain strips | 59 / 88,526 | 59 / 92,394 | 73 / 123,332 |
 | Water crane and cylinder caps | 59 / 89,142 | 59 / 93,010 | 73 / 123,848 |
 | Continuous rails and ballast | 60 / 83,046 | 60 / 86,914 | 74 / 117,752 |
+| Wind pump and crew, fb8ef37 | 60 / 83,896 | 60 / 87,764 | 74 / 118,894 |
+| Simplified valley, 83bdbfb | 60 / 81,966 | 60 / 85,834 | 74 / 116,964 |
 
 The rails and gravel bed now share one indexed surface. The 480 short rail boxes and 198 ballast boxes used 8,136 triangles. Sweeping the cross sections along the train path takes 2,040. The track receives shadows and adds one draw call. The gravel slopes away from the ends of the ties and stops at each trestle. Press **B** three times from the station to inspect the polished rail tops and joints, or see `build/trackside.png` in the Linux gallery. The railway test checks the height of both rails at 960 points and the ballast under every tie.
 
