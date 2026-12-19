@@ -2,6 +2,7 @@ extends RefCounted
 
 # Camera preferences are independent of railway time, lighting and bookings.
 # Follow shots keep their local angles so they can be recalled on any curve.
+const BAGGAGE_FOCUS := Vector3(-2.927,0.748,5.86)
 const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance"]
 var slots := [[],[],[]]
 
@@ -36,6 +37,7 @@ func restore(data: Variant):
 
 func caption(row: Array) -> String:
 	var name_text: String = MODES[row[0]]
+	if row[0]==8 and row[1]==BAGGAGE_FOCUS: name_text = "Baggage cart"
 	if row[0]==0:
 		var at: Vector3 = row[1]
 		if row[4]>=30: name_text = "Whole railway"

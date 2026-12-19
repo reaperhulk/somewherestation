@@ -764,7 +764,10 @@ func open(which: String):
 			var depot := HBoxContainer.new()
 			sheet.add_child(depot)
 			button(depot,"Depot    /    D    •    Ticket office"+(" and pins" if s.letters.count() else ""),view.bind(game.depot_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button(depot,"Stationmaster    /    C" if game.focus==game.scenery.platform.FACE else "Station clock    /    C",view.bind(game.clock_view))
+			var detail := "Station clock"
+			if game.focus==game.scenery.platform.FACE: detail = "Stationmaster"
+			elif not game.moving and game.focus==game.KEEPER_FOCUS: detail = "Baggage cart"
+			button(depot,detail+"    /    C",view.bind(game.clock_view))
 			var details := HBoxContainer.new()
 			sheet.add_child(details)
 			button(details,"Water crane    /    W    •    Tower and wind pump",view.bind(game.water_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL

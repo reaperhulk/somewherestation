@@ -535,7 +535,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera, save an angle or change the light. |
 | 7 / 8 / 9 | Recall a favorite view, including with the controls hidden. |
-| C | In the planner after dedication, open the cab index. At the station, look at the clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. |
+| C | In the planner after dedication, open the cab index. At the station, look at the clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. While parked, press C a third time to inspect the baggage cart and once more to return to the clock. |
 | Shift D | Inspect the sorting room and brass lamp behind the ticket window. |
 | D | Cycle through the depot, stationmaster and ticket office, then the pin case and painted tiles as you earn them. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
@@ -614,6 +614,8 @@ Press **N** three times at the station, then depart. The fireman signals from th
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
 Press **D** twice from the whole railway to see the route board by the stationmaster. Press **D** again for the ticket window and the Red Bluff travel poster, then **L** for dusk. Use **Shift D** or **Views → Oil lamp** for a closer look at the ticket desk. Orbit the bay to see the glass chimney, ledgers, pen and ink move against the numbered mail slots. The flame flickers behind the sash. The sorting wall and counter share a 512 × 1024 texture with mipmaps. The window shader projects two interior layers at different depths on opaque panes. The wall casts the shadow for the siding and the smaller trim pieces share a batch with the roof seams. The counters measure the geometry and draws, leaving the cost of shading the glass unmeasured.
+
+The baggage cart carries three trunks with stitched leather straps, buckles, tacked corners and raised brass locks. The straps wrap over the lids in the surface shader. The wheels use their existing round brass centers. Removing six belt boxes and four square axle caps saves 120 triangles per pass, with extra shading on the trunks at close range. The gallery checks each keyhole and both straps on the green case.
 
 The porter’s twine, wooden pegs and illustrated replies use one shadowless surface with 36 triangles for the cord and ten per reply. The mesh appears with the first delivery and stays out of distant views beyond 11 units. The pictures share the letter illustrations. The gallery shows the first reply, a full line and a dusk close-up.
 

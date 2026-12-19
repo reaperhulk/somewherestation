@@ -899,7 +899,7 @@ func orbit(amount: Vector2):
 
 func zoom_by(scale_factor: float):
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or not town.visible or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
+	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.
@@ -1051,7 +1051,18 @@ func near_clock() -> bool:
 
 const KEEPER_FOCUS := Vector3(-1.51,1.216,6.06)
 
+const BAGGAGE_FOCUS := preload("res://view_book.gd").BAGGAGE_FOCUS
+
 func clock_view():
+	if not moving and focus==KEEPER_FOCUS:
+		street_view()
+		scenery.cutaway(false)
+		focus = BAGGAGE_FOCUS
+		distance = 1.63
+		pitch = 0.19
+		yaw = 0.21
+		update_view()
+		return
 	var keeper: bool = focus==scenery.platform.FACE
 	reset_view()
 	focus = KEEPER_FOCUS if keeper else scenery.platform.FACE

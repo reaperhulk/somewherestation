@@ -38,6 +38,19 @@ func capture(title: String):
 				var pixel := image.get_pixel(image.get_width()*x/100,image.get_height()*y/100)
 				if pixel.r>0.44 and pixel.r>pixel.b+0.13: lit += 1
 		assert(lit>80,"Missing sandstone above tunnel in "+title)
+	if title=="baggage-cart":
+		# At the face of each raised plate, compare the keyhole with
+		# the brass beside it. Both must stay visible under the awning.
+		for point in [Vector3(-3.091,0.86666,6.042),Vector3(-2.592,0.81708,6.0085),Vector3(-3.106,1.0799,5.9915)]:
+			var hole := image.get_pixelv(Vector2i(game.camera.unproject_position(point)))
+			var brass := image.get_pixelv(Vector2i(game.camera.unproject_position(point+Vector3.RIGHT*0.018)))
+			assert(brass.r>hole.r+0.18 and brass.r>brass.b+0.15,"Missing lock at %s"%point)
+		# Both belts on the green case should stand out from the canvas.
+		for x in [-0.13133,0.13133]:
+			var front := Vector3(-2.592,0.745,5.9995)
+			var strap := image.get_pixelv(Vector2i(game.camera.unproject_position(front+Vector3.RIGHT*x)))
+			var canvas := image.get_pixelv(Vector2i(game.camera.unproject_position(front)))
+			assert(strap.r>canvas.r+0.18 and canvas.g>canvas.r)
 	if title=="valve-chest":
 		# Four brass nuts surround the enamel panel above the cylinder.
 		for x in [-0.179,0.179]:
@@ -183,6 +196,7 @@ func check_signs(model, rows: Array, boards: Array):
 	var fronts := 0
 	var siding := []
 	var chimneys := 0
+	var luggage := []
 	var beams := 0
 	var scales := 0
 	var canvas := []
@@ -226,11 +240,14 @@ func check_signs(model, rows: Array, boards: Array):
 			elif id==model.DEPOT_SIDING:
 				assert(model==game.scenery)
 				siding.append(roundi(data.a))
+			elif id in [50,51]:
+				luggage.append(id)
 			elif id>=model.SIGN:
 				assert(batch.mesh.material.get_shader_parameter("signs")==preload("res://art/signs.png"))
 				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
+	assert(luggage==([50,51,50,51,50,51] if model==game.scenery else []))
 	assert(beams==(1 if model==game.scenery else 0))
 	assert(scales==(1 if model==game.scenery else 0))
 	assert(siding==([1,0] if model==game.scenery else []))
@@ -620,6 +637,20 @@ func run():
 	game.clock_view()
 	assert(game.focus==game.KEEPER_FOCUS)
 	await capture("keeper-waiting")
+	case_key(KEY_C)
+	assert(game.focus==game.BAGGAGE_FOCUS and game.street_mode and not game.scenery.cut_open)
+	assert(not game.cars[0].visible and game.view_book.snapshot(game)[0]==8)
+	var baggage_slot: Array = game.view_book.snapshot(game)
+	assert(game.view_book.valid(baggage_slot) and game.view_book.caption(baggage_slot).begins_with("Baggage cart"))
+	game.zoom_by(3.0)
+	game.zoom_by(1.0/3.0)
+	assert(is_equal_approx(game.distance,baggage_slot[4]))
+	await capture("baggage-cart")
+	game.orbit(Vector2(160,20))
+	game.update_view()
+	await capture("trunk-ends")
+	case_key(KEY_C)
+	assert(game.focus==game.scenery.platform.FACE and game.cars[0].visible)
 	game.reset_view()
 	game.update_view()
 	if render:

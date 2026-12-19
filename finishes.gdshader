@@ -41,7 +41,17 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==49.) {
+	if (material==51.) {
+		material = NORMAL.z>0.9 ? -16. : 2.;
+		object_p.xy = p.xy;
+	} else if (material==50.) {
+		material = -15.;
+		// Keep the face coordinates in metres. A signed half-width
+		// distinguishes the end grain from the strapped faces.
+		vec2 half_size = (n.y>0.7 ? size.xz : n.x>0.7 ? size.zy : size.xy)*0.5;
+		object_p = vec3(half_size.x*(n.x>0.7 ? -1. : 1.),half_size.y,n.y);
+		metres -= INSTANCE_CUSTOM.yz;
+	} else if (material==49.) {
 		// Wrap the steam chest lid around both ends, keeping the same
 		// inset on the narrower ends as on the long sides.
 		material = n.y>0.9 ? 2. : -14.;
@@ -532,7 +542,51 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -13.5) {
+	if (material< -15.5) {
+		vec2 p = object_p.xy;
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0004,0.01);
+		float bevel = min(0.042-abs(p.x),0.0235-abs(p.y));
+		float hole = min(length(p-vec2(0.,0.004))-0.006,max(abs(p.x)+0.13*p.y-0.0027,abs(p.y+0.005)-0.006));
+		float pin = length(abs(p)-vec2(0.032,0.013));
+		float bright = 1.-smoothstep(0.002-aa,0.004+aa,pin);
+		ALBEDO = vec3(0.74,0.38,0.079)*(0.49+wear*0.57+bright+5.*p.y);
+		ALBEDO *= (0.31+0.69*smoothstep(0.,0.005,bevel))*smoothstep(-aa,aa,hole);
+		ROUGHNESS = 0.32;
+		METALLIC = 0.58;
+	} else if (material< -14.5) {
+		vec2 p = metres;
+		vec2 edge = abs(object_p.xy)-abs(p);
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0005,0.016);
+		float fine = 1.-smoothstep(0.003,0.014,aa);
+		float lid = p.y-0.34*object_p.y;
+		float seam = object_p.z>0.5 ? 1. : abs(lid);
+		float piping = min(min(edge.x,edge.y),seam);
+		float corner = 1.-smoothstep(0.052-aa,0.057+aa,edge.x+edge.y);
+		float tack = 1.-smoothstep(0.004-aa,0.006+aa,length(edge-vec2(0.016)));
+		vec3 leather = vec3(0.088,0.031,0.012);
+		vec3 trunk = mix(paint,leather,max(corner,1.-smoothstep(0.009-aa,0.013+aa,piping)));
+		trunk *= 0.32+0.68*smoothstep(0.,0.006+aa,seam);
+		float hardware = tack;
+		if (object_p.x>0.) {
+			float belt = abs(p.x)-0.684*object_p.x;
+			float width = abs(belt);
+			float strap = 1.-smoothstep(0.017-aa,0.019+aa,width);
+			float stitch = 1.-smoothstep(0.0007-aa,0.0014+aa,abs(width-0.013));
+			float thread = step(0.38,fract(p.y*112.))*stitch*fine;
+			vec3 hide = vec3(0.39,0.169,0.052)*(0.66+0.34*smoothstep(0.,0.005,0.018-width))+vec3(0.45,0.31,0.15)*thread;
+			trunk *= 0.42+0.58*smoothstep(0.017,0.026,width);
+			trunk = mix(trunk,hide,strap);
+			if (object_p.z<0.5) {
+				float rim = abs(max(width-0.022,abs(lid)-0.015));
+				float tongue = max(width-0.002,abs(lid+0.006)-0.012);
+				hardware = max(hardware,1.-smoothstep(-aa,aa+0.001,min(rim-0.003,tongue)));
+				trunk *= 0.42+0.58*smoothstep(0.,0.012,max(abs(p.x)-0.041,abs(lid)-0.024));
+			}
+		}
+		ALBEDO = mix(trunk,vec3(0.86,0.46,0.12),hardware*fine)*(0.69+0.51*wear);
+		METALLIC = hardware*fine*0.54;
+		ROUGHNESS = 0.64-0.32*hardware*fine;
+	} else if (material< -13.5) {
 		vec2 p = object_p.xy;
 		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0007,0.026);
 		float fine = 1.-smoothstep(0.005,0.018,aa);

@@ -128,13 +128,11 @@ func baggage_cart(m):
 		for x in [-0.36,0.36]:
 			var hub := p+Vector3(x,0.133,side*0.245)
 			m.part(hub,Vector3(0.266,0.052,0.266),m.IRON,Vector3(PI/2,0,0),1,7)
-			m.part(hub,Vector3(0.059,0.104,0.059),m.BRASS)
 		m.part(p+Vector3(-0.567,0.513,side*0.21),Vector3(0.038,0.54,0.038),m.IRON,Vector3(0,0,0.254))
 	m.part(p+Vector3(-0.632,0.764,0),Vector3(0.054,0.057,0.55),m.WOOD)
 	for i in 3:
 		var center: Vector3 = p+[Vector3(-0.193,0.472,0),Vector3(0.306,0.435,0),Vector3(-0.208,0.707,0)][i]
 		var size: Vector3 = [Vector3(0.537,0.298,0.406),Vector3(0.384,0.224,0.339),Vector3(0.414,0.17,0.305)][i]
-		m.part(center,size,["683a24","345049","b57433"][i])
-		for side in [-1,1]:
-			m.part(center+Vector3.RIGHT*side*size.x*0.342,Vector3(0.038,size.y+0.009,size.z+0.009),"d0a265")
-		m.part(center+Vector3.BACK*size.z*0.5,Vector3(0.115,0.038,0.027),m.BRASS)
+		# The strap wraps across the lid. Only the raised lock casts a shadow.
+		m.part(center,size,["683a24","345049","b57433"][i],Vector3.ZERO,0,50)
+		m.part(center+Vector3(0,size.y*0.17,size.z*0.5),Vector3(0.084,0.047,0.018),m.BRASS,Vector3.ZERO,0,51)
