@@ -11,6 +11,7 @@ var preview: Button
 var back: Button
 var notebook: Button
 var passenger: Button
+var swap: Button
 var traveler := -1
 var shared := false
 var original := false
@@ -61,6 +62,8 @@ func build(ui):
 	preview = ui.button(ui.sheet,"",plan.bind(ui),ui.RED)
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
+	swap = ui.button(footer,"",plan.bind(ui,true))
+	swap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	passenger = ui.button(footer,"",visit.bind(ui))
 	passenger.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.s.celebrated:
@@ -161,10 +164,16 @@ func select(ui, index: int):
 	preview.disabled = not s.available_pair(p,f)
 	preview.focus_mode = Control.FOCUS_NONE if preview.disabled else Control.FOCUS_ALL
 	preview.text = "Donation fixed    /    Cancel in Town to preview this route" if preview.disabled else "Preview these destinations today    /    +$%d"%s.pair_quote(p,f)
+	# Quote the two towns against today's waybills, even on older tabs.
+	swap.visible = not s.celebrated and p!=f and s.available_pair(f,p) and s.charter.awards(s,f,p).size()==2
+	if swap.visible:
+		swap.text = "Preview swap    /    2 stamps    +$%d"%s.pair_quote(f,p)
+		swap.tooltip_text = "Passengers to %s, freight to %s"%[s.TOWNS[f],s.TOWNS[p]]
 	ticket(s,row.day)
 	# Reconnect the active controls whenever the selected day changes.
 	var chain: Array[Button] = [tab]
 	if not preview.disabled: chain.append(preview)
+	if swap.visible: chain.append(swap)
 	if passenger.visible: chain.append(passenger)
 	if notebook: chain.append(notebook)
 	chain.append(back)
@@ -175,9 +184,8 @@ func select(ui, index: int):
 		item.focus_previous = item.get_path_to(chain[i-1])
 		item.focus_neighbor_top = item.focus_previous
 
-func plan(ui):
-	if ui.logbook!=self or preview.disabled:
+func plan(ui, reverse := false):
+	if ui.logbook!=self or (not swap.visible if reverse else preview.disabled):
 		return
 	var pair: Array = ui.s.register.entries[chosen].pair
-	ui.preview_cell = pair[0]*3+pair[1]
-	ui.open("planner")
+	ui.preview_route(pair[1]*3+pair[0] if reverse else pair[0]*3+pair[1])

@@ -213,7 +213,11 @@ func update():
 	if game.moving:
 		hint = "On the line    •    F to ride along    •    Sunset at the depot"
 	elif s.done==7:
-		hint = "Ready    •    "+"    •    ".join(s.charter.preview(s,s.manifest[0],s.manifest[1]))
+		var p: int = s.manifest[0]
+		var f: int = s.manifest[1]
+		hint = "Ready    •    "+"    •    ".join(s.charter.preview(s,p,f))
+		if p!=f and s.charter.after(s,p,p,f)==s.charter.PEOPLE and s.charter.after(s,f,p,f)==s.charter.GOODS:
+			hint += "    •    Swap towns next trip for 2 stamps"
 	elif (s.done&3)==3:
 		hint = "Fill the tender    •    W for a close-up of the water crane."
 	elif s.done&3:
