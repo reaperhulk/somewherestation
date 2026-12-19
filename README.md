@@ -35,6 +35,15 @@ Choose **Book day one** to start with those passengers and freight. The second t
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
+### Ride west to Red Bluff
+
+Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.
+
+- **4** still dispatches the 14-second local. Use it for a timed Copper Hotel photograph.
+- Book Red Bluff freight and any passengers, fill the tender and choose **6 → Run west**. After you build the **Copper Hotel**, a Red Bluff passenger booking with any freight works too.
+- The longer run takes about 26½ seconds. The camera follows the train and settles on the booked car during a three-second stop. The boxcar gets the dock when both bookings are for Red Bluff. Press **F** to leave the ride camera. The train returns along the original east tunnel track.
+- Either route advances one day and pays the quoted fare once at dispatch. Reloading an in-progress trip resumes at the home platform.
+
 ### Connecting trains
 
 On day one, take Tomás and the ranch hands to Cottonwood and send the sheet music to Silver Bend. Both towns keep what you sent. Open **Town → Waybills** to see the arrival day on each received stub. When one train can finish both requests, the preview names the missing passengers and cargo beside their destinations. Once the train returns, press **G** and choose **Preview swap** to see the return fares. This shortcut appears on any register page where swapping the two towns would earn two stamps today. It leaves your tickets alone until you confirm. On day two, open **Town** or press **J**, then choose **Waybills**. The marks on each waybill show what arrived and what’s still due. Read the note from town and choose **Preview connection** to see a train that can finish the job.
@@ -730,6 +739,14 @@ Install matching release templates via Godot. Run these from the Linux checkout 
 
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
 
+The Red Bluff line adds terrain, rail, timber, brush and a second depot when the general store opens. These Linux software Vulkan samples use a 960 × 540 window, Auto scale, daylight, hidden controls and two completed Main Street buildings. Each entry gives draw calls and rendered primitives, including shadow work. These are reference frames for future changes, not measured Apple Silicon frame rates.
+
+| View | Eco | Balanced | Ultra |
+| --- | --- | --- | --- |
+| See the whole railway | 63 / 108,986 | 63 / 113,358 | 63 / 115,904 |
+| Visit Red Bluff | 22 / 71,540 | 24 / 80,966 | 31 / 107,958 |
+| Home | 63 / 108,986 | 63 / 113,358 | 66 / 125,902 |
+
 Choose **Views → Valley postcard** or press S. Book passengers and press L to see seated travelers through the lit windows. The evening pictures in the Linux gallery show the whole scene, the pilot, the coach and a closer look at the four travelers after all three telegraph lines open. Look for the reader beside the cattleman and a child watching the scenery.
 
 As the camera lifts, the desert skyline fades back into the tabletop. The table and panorama share the inside of one box. This adds ten primitives to the original plane and keeps its single draw call. Close views use one texture sample for the distant mesas and clouds. The window sashes, blinds and passengers use the existing carriage panes. The work counters below do not measure shader cost.
@@ -1133,7 +1150,7 @@ The depot and three storefronts share one sheet of lettering. The shader paints 
 
 The two cottonwoods beside the ticket window lean away from one another. Three forks on each trunk carry six clusters of leaves, with the lower branches in shade. The **cottonwoods** gallery view looks toward the depot at dusk. The same 24 pieces of timber and 96 crossed pairs of foliage cards serve all three presets. The new clusters reduce the total area of the trimmed foliage cards at rest by 53.26 square units on every tier. The postcard and two opposing close-ups at 960 × 540 on Linux software Vulkan kept their draw calls and primitive counts. Card area measures potential overdraw. It does not predict Mac frame times.
 
-Each crossed pair of foliage cards shares its diagonal vertices, reducing the mesh from 12 vertices to 8 per instance while keeping four triangles. Eco draws 799 instances, Balanced 1,297 and Ultra 1,561. At 960 × 540 with the shader clock frozen, the postcard and trestle views matched pixel for pixel before and after indexing on all three tiers in Linux software Vulkan. Draw calls and submitted triangles stayed constant. Actual vertex shader savings depend on the GPU’s vertex cache.
+Each crossed pair of foliage cards shares its diagonal vertices, reducing the mesh from 12 vertices to 8 per instance while keeping four triangles. After clearing the Red Bluff approaches, the original table draws 775 instances on Eco, 1,257 on Balanced and 1,512 on Ultra. At 960 × 540 with the shader clock frozen, the postcard and trestle views matched pixel for pixel before and after indexing on all three tiers in Linux software Vulkan. Draw calls and submitted triangles stayed constant. Actual vertex shader savings depend on the GPU’s vertex cache.
 
 Platform and Main Street cutaways omit the last 96 instances of the active tier, where the cottonwood leaves sit. A preset change restores the strip of brush beneath the old canopy and positions the leaves at the new cutoff. Changing views only adjusts the visible count. The cost is retaining 288 transforms and colors on the CPU. Twelve paired 960 × 540 Linux software Vulkan captures (postcard, platform, Main Street and depot on each tier) matched pixel for pixel. Both cutaways submitted 384 fewer triangles per frame with unchanged draw counts. Mac frame times remain unmeasured.
 

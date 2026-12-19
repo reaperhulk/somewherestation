@@ -21,8 +21,8 @@ const LETTERS = [
 ]
 const PROJECT_NOTES = [
 	"Sort waybills at the depot and collect $4 more per trip.",
-	"Stock the shelves with goods from all three towns. Earn another $4 per trip.",
-	"Give overnight passengers a room above the square. Earn another $4 per trip.",
+	"Open the Red Bluff line to freight. Earn another $4 per trip.",
+	"Open Red Bluff to passenger trains. Earn another $4 per trip.",
 	"Light the way home and celebrate the opening of the valley railway."
 ]
 var day := 1

@@ -101,6 +101,7 @@ var practice
 var prior_receipt
 var preview_cell := -1
 var loading_view: Button
+var west_button: Button
 var footer := HBoxContainer.new()
 var controls := VBoxContainer.new()
 var title_font := SystemFont.new()
@@ -199,6 +200,8 @@ func build(station):
 		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item.custom_minimum_size.y = 58
 		actions.append(item)
+	west_button = button(footer,"6   Red Bluff",open.bind("west"))
+	west_button.hide()
 	add_child(guide)
 	guide.setup(self)
 	add_child(cover)
@@ -478,6 +481,8 @@ func update():
 		if destination>=0:
 			task += "\n%s  +$%d"%[s.TOWNS[destination],s.fare(i,destination)]
 		actions[i].text = str(i+1)+"   "+task
+	west_button.visible = not game.moving and s.level>=2
+	west_button.text = "6   Red Bluff"+("\nRun west" if game.Bluff.eligible(s) else "")
 	actions[3].disabled = game.moving or s.done!=7
 	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
 	actions[4].text = "5   Town"+("   •   Build" if s.ready_to_build() else "")
@@ -529,7 +534,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[menu,views,plan_button,books_button,log_button]:
+	for item in actions+[west_button,menu,views,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
@@ -888,6 +893,21 @@ func open(which: String):
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
 			button(sheet,"Back",close,INK)
+		"west":
+			heading("The Red Bluff line")
+			copy("Marta’s survey crew found a way across the creek. The general store sends goods over the new trestles. The local train still takes the old curve.")
+			if s.level<3:
+				copy("Book Red Bluff freight. The Copper Hotel will open the line to passenger bookings too.")
+			else:
+				copy("Book Red Bluff passengers or freight, then fill the tender. Both trains earn the same fares.")
+			if s.album.selected>=0:
+				copy("The photographer needs the local route for this plate.")
+			elif s.done!=7:
+				copy("Finish booking the train to depart.")
+			button(sheet,("Run west    /    26½ seconds    •    +$%d"%s.quote() if s.done==7 else "Run west    /    26½ seconds"),game.run_west,RED).disabled = not game.Bluff.eligible(s)
+			button(sheet,"Visit Red Bluff",view.bind(game.west_view))
+			button(sheet,"See the whole railway",view.bind(game.whole_line))
+			button(sheet,"Back to the local train",close,INK)
 		"options":
 			heading("Settings")
 			copy("Auto matches 3D scale to graphics quality. Lower it for smoother trains while keeping the lettering sharp.")

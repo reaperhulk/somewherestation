@@ -2,6 +2,7 @@ extends MeshInstance3D
 const JOINT_INTERVAL := 12
 var trestles := PackedByteArray()
 var index := 0
+var open_ends := false
 
 # Sample each station on the curve once for all three faces and both rails.
 func frames(path: Curve3D, count: int, start: float, end: float) -> Array[Transform3D]:
@@ -9,7 +10,7 @@ func frames(path: Curve3D, count: int, start: float, end: float) -> Array[Transf
 	var step := path.get_baked_length()/count
 	var at := start
 	while true:
-		samples.append(path.sample_baked_with_rotation(fposmod(at,count)*step))
+		samples.append(path.sample_baked_with_rotation((clampf(at,0,count) if open_ends else fposmod(at,count))*step))
 		if at==end: break
 		at = minf(at+2.,end)
 	return samples

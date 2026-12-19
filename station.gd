@@ -24,6 +24,10 @@ var persist := true
 var service = preload("res://service.gd").new()
 var semaphores := preload("res://semaphores.gd").new()
 var path := Curve3D.new()
+const Bluff = preload("res://red_bluff.gd")
+var bluff: Bluff
+var survey: Node3D
+
 var cars := []
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
@@ -363,6 +367,33 @@ func play_effect(sample: AudioStream):
 		sounds.stream = sample
 		sounds.play()
 
+func westbound() -> bool:
+	return bluff!=null and bluff.active
+
+func run_west():
+	if moving or not bluff or not Bluff.eligible(service): return
+	desk.close()
+	bluff.start(self)
+	act(3)
+	engine_view()
+	update_view()
+
+func whole_line():
+	reset_view()
+	focus = Vector3(-10.,1.,0.)
+	distance = 65.
+	pitch = .72
+	yaw = -.14
+	update_view()
+
+func west_view():
+	reset_view()
+	focus = Vector3(-24,1.45,3.)
+	distance = 14.
+	pitch = .32
+	yaw = -.23
+	update_view()
+
 func act(i):
 	var pledge: int = service.district.pledge
 	var volumes: int = service.almanac.volumes()
@@ -470,6 +501,7 @@ func fit_glass():
 func configure():
 	mechanism.smoke.configure(quality)
 	scenery.flora.configure(quality)
+	if bluff: bluff.brush.configure(quality)
 	scenery.scatter.configure(quality)
 	get_viewport().scaling_3d_scale = display.scale(quality)
 	get_viewport().msaa_3d = [0,0,2][quality]
@@ -586,6 +618,16 @@ const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
 func refresh():
+	if not moving and not survey and service.level<2 and (service.stamps[0]>0 or service.charter.held[0]==service.charter.GOODS):
+		survey = Bluff.survey()
+		add_child(survey)
+	if not bluff and service.level>=2:
+		if survey:
+			survey.queue_free()
+			survey = null
+		bluff = Bluff.new()
+		add_child(bluff)
+		bluff.build(self)
 	paint_boxcar()
 	paint_coach()
 	var received: int = 9-service.keepsakes.dates.count(0)
@@ -1000,6 +1042,9 @@ func _unhandled_input(event):
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
 			view_book.recall(event.keycode-KEY_7,self)
 			return
+		if desk.page=="" and desk.controls.visible and event.keycode==KEY_6 and desk.west_button.visible:
+			desk.open("west")
+			return
 		if desk.page=="" and desk.controls.visible and event.keycode>=KEY_1 and event.keycode<=KEY_5:
 			desk.choose(event.keycode-KEY_1)
 			return
@@ -1106,7 +1151,7 @@ func pan(amount: Vector2):
 		follow = false
 	watching_return = false
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
-	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
+	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-11),Vector3(16,6,11))
 
 func toggle_dusk():
 	sunset = not sunset
@@ -1742,13 +1787,16 @@ var last_hud := false
 func silence_train():
 	mechanism.silence()
 	rail_sound.silence()
+	if bluff: bluff.rail.silence()
 	engine_bell.stop()
 
 func position_train():
 	last_journey = journey
 	scenery.platform.set_time(service.day-int(moving),journey)
-	var length := path.get_baked_length()
-	var progress := length*smoothstep(0,1,journey)
+	var west := westbound()
+	var line := bluff.route if west else path
+	var length := line.get_baked_length()
+	var progress := bluff.mileage(journey) if west else length*smoothstep(0,1,journey)
 	var metres := progress-travelled
 	if metres < 0:
 		metres += length
@@ -1757,12 +1805,13 @@ func position_train():
 	mechanism.advance(metres,audible)
 	cars[0].crew.salute(journey)
 	if audible and metres>0:
-		rail_sound.advance(travelled,progress)
+		if west: bluff.rail.advance(travelled,progress)
+		else: rail_sound.advance(travelled,progress)
 	travelled = progress
-	if not semaphores.posts.is_empty(): semaphores.advance(progress)
+	if not semaphores.posts.is_empty(): semaphores.advance(bluff.local_offset(progress,PARKED) if west else progress)
 	for i in cars.size():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
-		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
+		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 # Project both depth faces of the print envelope onto a plane just
 # inside the solid depot wall. Only skip the layer if every corner falls
@@ -1823,12 +1872,21 @@ func update_view():
 		position_train()
 	# Lift the mountain away for an unobstructed ride through the cut.
 	tunnel.visible = not follow
+	if bluff: bluff.ridge.visible = not follow
 	var heading := yaw
 	if follow:
 		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
+		var bearing: float = cars[0].rotation.y
+		if westbound() and not running_gear and not pilot_mode and not cab_view:
+			# The engine is around the bend when the van reaches the dock.
+			# Ease the bearing as well as the target onto the booked car.
+			var weight := bluff.stop_weight(journey)
+			var docked: Node3D = cars[bluff.car]
+			focus = cars[0].position.lerp(docked.position,weight)+Vector3.UP*1.25
+			bearing = lerp_angle(bearing,docked.rotation.y,weight)
 		if cab_view:
 			focus = cars[0].transform*Vector3(0.935,1.431,-0.551 if fireman_view else 0.551)
-		heading += cars[0].rotation.y
+		heading += bearing
 	# Rise gently over the high bank along the back curve without altering
 	# the player's chosen orbit for the rest of the circuit.
 	var elevation := pitch
@@ -1906,11 +1964,20 @@ func _process(delta):
 		lighting()
 	if moving and not "--bench" in args:
 		var previous := journey
-		journey += delta/14.0
+		journey += delta/(bluff.duration if westbound() else 14.0)
 		var slot: int = service.album.selected
 		var photo: bool = slot>=0 and journey>=service.album.SECONDS[slot]/14.0
 		if photo:
 			journey = service.album.SECONDS[slot]/14.0
+		if westbound():
+			var at := bluff.arrival/bluff.duration
+			var leave := (bluff.arrival+bluff.DWELL)/bluff.duration
+			if previous<at and journey>=at and journey<leave:
+				desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
+				play_effect(preload("res://audio/bell.wav"))
+			if previous<leave and journey>=leave and journey<1.:
+				desk.actions[3].text = "Returning"
+				engine_bell.pull(true)
 		if previous<0.5 and journey>=0.5 and journey<1.0 and near_clock():
 			chime.strike(1,ambience.level,true)
 		scenery.crane.indicate(scenery.platform.parts,0.5+0.5*smoothstep(0.,1.,journey))
@@ -1919,6 +1986,10 @@ func _process(delta):
 			advance_steam(delta)
 			return
 		if journey >= 1:
+			if westbound():
+				# Map the last axle interval back to local mileage before wrapping.
+				travelled = maxf(0.,travelled-bluff.extra)
+				bluff.active = false
 			journey = 0
 			moving = false
 			if service.mail_open:

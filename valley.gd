@@ -22,9 +22,15 @@ func river(x: float,z: float) -> float:
 func rail(x: float,z: float) -> float:
 	return absf(Vector2(x/12,z/7.8).length()-1)*7.8
 
+# Reserve the two graded approaches to the Red Bluff turnouts.
+func grade(x: float,z: float) -> float:
+	if x> -6.5: return rail(x,z)
+	var west := 5.14+0.054*pow(maxf(0.,x+12.),2)
+	return minf(rail(x,z),absf(absf(z)-west))
+
 func elevation(x: float,z: float) -> float:
 	var n := noise.get_noise_2d(x,z)
-	var rough := smoothstep(0.72,2.4,rail(x,z))*smoothstep(0.0,2.0,maxf(absf(x)-6.9,absf(z)-6.3))
+	var rough := smoothstep(0.72,2.4,grade(x,z))*smoothstep(0.0,2.0,maxf(absf(x)-6.9,absf(z)-6.3))
 	var bank := river(x,z)+0.26*n
 	var cut := -BED*(1-smoothstep(0.68,1.82,bank))
 	var ridge := maxf(0,maxf(-z-6.4,absf(x)-12.2)-maxf(z+3,0)*0.58)

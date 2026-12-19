@@ -13,13 +13,25 @@ var timber := PackedByteArray()
 var pitches := PackedFloat32Array()
 var length := 0.
 
-func build(path: Curve3D, track, parked: float, offsets: Array):
+func build(path: Curve3D, track, parked: float, offsets: Array, branch = null):
 	length = path.get_baked_length()
+	if branch:
+		length += branch.extra
+		section(branch.section,branch.track,parked,offsets,branch.departure)
+	section(path,track,parked,offsets,0.,branch)
+
+func section(path: Curve3D, track, parked: float, offsets: Array, start: float, branch = null):
 	var stock := preload("res://model.gd")
 	var ties: PackedByteArray = track.trestles
 	for i in range(0,ties.size(),track.JOINT_INTERVAL):
-		var joint := length*(i+0.5)/ties.size()
+		var joint := path.get_baked_length()*(i+0.5)/ties.size()
 		var point := path.sample_baked(joint)+Vector3.UP*0.18
+		# The shared rails retain their original joints. Skip the local
+		# curve between turnouts and shift downstream mileage only.
+		if branch and joint>=branch.departure:
+			if joint<branch.departure+branch.section.get_baked_length()-branch.extra: continue
+			joint += branch.extra
+		joint += start
 		for car in offsets.size():
 			var wheels: Array = stock.TENDER_AXLES if car==1 else stock.AXLES if car==0 else stock.CAR_AXLES
 			for axle in wheels.size():
@@ -63,17 +75,19 @@ func advance(previous: float, current: float):
 		i += 1
 
 func silence():
-	valve.stop()
-	wall.stop()
+	if valve: valve.stop()
+	if wall: wall.stop()
 	for voice in voices:
 		voice.stop()
 
 # The valve moves with the engine. The return stays on the sandstone
 # wall where the sound was sent, even if the train rounds the bend.
-var valve := AudioStreamPlayer3D.new()
-var wall := AudioStreamPlayer3D.new()
+var valve: AudioStreamPlayer3D
+var wall: AudioStreamPlayer3D
 
 func fit_whistle(engine: Node3D):
+	valve = AudioStreamPlayer3D.new()
+	wall = AudioStreamPlayer3D.new()
 	engine.add_child(valve)
 	valve.position = Vector3(0.4,1.84,0)
 	valve.unit_size = 12

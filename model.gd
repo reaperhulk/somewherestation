@@ -420,7 +420,7 @@ func landscape(path: Curve3D):
 		var x := rng.randf_range(-15.86,15.86)
 		var z := rng.randf_range(-10.9,10.9)
 		var bank := valley.river(x,z)
-		if valley.rail(x,z)<0.75 or (absf(x)<7.1 and z>-3.7 and z<6.38):
+		if valley.grade(x,z)<0.75 or (absf(x)<7.1 and z>-3.7 and z<6.38):
 			continue
 		var y := valley.elevation(x,z)
 		var r := rng.randf_range(0.04,0.19)

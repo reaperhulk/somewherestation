@@ -5,7 +5,7 @@ extends MeshInstance3D
 const BUTTES = [
 	# Center x/z, footprint x/z radii, summit, segments
 	[-14.03,-8.32,1.61,1.94,3.83,22],
-	[-14.54,-6.11,0.85,0.79,2.91,12],
+	[-14.54,-7.01,0.85,0.79,2.91,12],
 	[-4.48,-9.81,2.68,1.02,4.84,26],
 	[-2.22,-10.05,0.71,0.71,3.64,12],
 	[3.8,-9.76,2.65,1.02,3.95,26],
@@ -25,26 +25,31 @@ const LEDGES = [
 ]
 static var cliffs: ArrayMesh
 
-func _init():
-	if cliffs==null:
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 1887
-		var base := 0
-		var caps := PackedInt32Array()
-		for spec in BUTTES:
-			butte(tool,rng,spec,base,caps)
-			base += spec[5]*LEDGES.size()+1
-		# Keep all summit fans together after the regular strips.
-		for index in caps: tool.add_index(index)
-		tool.generate_normals()
-		var rock := ShaderMaterial.new()
-		rock.shader = preload("res://mesas.gdshader")
-		rock.set_shader_parameter("grit",preload("res://art/grit.png"))
-		tool.set_material(rock)
-		cliffs = tool.commit()
+func _init(west := false):
+	if west:
+		mesh = cast([[-31.,-7.9,2.18,1.28,4.8,20],[-28.,-8.44,1.38,1.,3.1,14],[-23.,-8.7,3.13,1.44,5.9,24],[-20.3,-7.91,1.,.99,3.8,12],[-32.,7.98,1.7,1.35,2.38,16]])
+		return
+	if cliffs==null: cliffs = cast(BUTTES)
 	mesh = cliffs
+
+func cast(specs: Array) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1887
+	var base := 0
+	var caps := PackedInt32Array()
+	for spec in specs:
+		butte(tool,rng,spec,base,caps)
+		base += spec[5]*LEDGES.size()+1
+	# Keep all summit fans together after the regular strips.
+	for index in caps: tool.add_index(index)
+	tool.generate_normals()
+	var rock := ShaderMaterial.new()
+	rock.shader = preload("res://mesas.gdshader")
+	rock.set_shader_parameter("grit",preload("res://art/grit.png"))
+	tool.set_material(rock)
+	return tool.commit()
 
 func butte(tool: SurfaceTool, rng: RandomNumberGenerator, spec: Array, base: int, caps: PackedInt32Array):
 	var n: int = spec[5]

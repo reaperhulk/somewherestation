@@ -260,7 +260,7 @@ func check_brush():
 		grove.cutaway(true)
 		grove.configure(tier)
 		var count := batch.visible_instance_count
-		assert(count==[703,1201,1465][tier])
+		assert(count==[679,1161,1416][tier])
 		assert(batch.buffer.slice(0,count*stride)==full.slice(0,count*stride))
 		grove.cutaway(false)
 		assert(batch.visible_instance_count==count+canopy)
@@ -2918,6 +2918,7 @@ func run():
 	await check_porter_line()
 	await check_connections()
 	await check_cider_cart()
+	await check_red_bluff()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -6333,3 +6334,87 @@ func check_miniatures(yard):
 				assert(ui.guide.visible and ui.guide.selected==i)
 		game.reset_view()
 		game.update_view()
+
+func check_red_bluff():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	assert(not game.bluff and not ui.west_button.visible)
+	for i in 3:
+		ui.reserve(0,i)
+		ui.reserve(1,i)
+		ui.choose(2)
+		ui.choose(3)
+		game._process(14.1)
+		if i==0:
+			assert(game.survey and not game.bluff)
+			game.act(4)
+			assert(s.level==1)
+	game.act(4)
+	assert(s.level==2 and game.bluff and ui.west_button.visible and not game.survey)
+	var branch = game.bluff
+	assert(branch.duration>26.4 and branch.duration<26.6)
+	assert(branch.route.get_baked_length()>game.path.get_baked_length()*1.65)
+	assert(branch.rail.timber.count(1)>0)
+	var surface := TriangleMesh.new()
+	assert(surface.create_from_faces(branch.track.mesh.get_faces()))
+	for i in range(1,600):
+		var frame: Transform3D = branch.section.sample_baked_with_rotation(branch.section.get_baked_length()*i/600.)
+		for side in [-1,1]:
+			var p: Vector3 = frame*Vector3(.38*side,0,0)
+			var hit := surface.intersect_segment(p+Vector3.UP*.3,p)
+			assert(not hit.is_empty() and is_equal_approx(hit.position.y,.18))
+	for i in branch.rail.positions.size():
+		var joint: Vector3 = branch.rail.positions[i]
+		var at: float = branch.route.get_closest_offset(joint)
+		assert(branch.route.sample_baked(at).distance_to(joint-Vector3.UP*.18)<.002)
+	for car in [3,2]:
+		ui.reserve(0,0)
+		ui.reserve(1,1)
+		ui.choose(2)
+		if car==3:
+			assert(not branch.eligible(s))
+			ui.reserve(1,0)
+		assert(branch.eligible(s))
+		s.album.selected = 0
+		assert(not branch.eligible(s))
+		s.album.selected = -1
+		case_key(KEY_6)
+		assert(ui.page=="west")
+		if car==3:
+			await capture("west-ticket")
+			press("Visit Red Bluff")
+			await capture("west-dock")
+			ui.west_button.pressed.emit()
+			press("See the whole railway")
+			await capture("west-layout")
+			ui.west_button.pressed.emit()
+		var day: int = s.day
+		var funds: int = s.funds+s.quote()
+		press("Run west")
+		assert(game.moving and game.westbound() and game.follow and branch.car==car)
+		assert(s.day==day+1 and s.funds==funds)
+		game._process(branch.arrival+.1)
+		var parked: Vector3 = game.cars[car].position
+		assert(parked.distance_to(Vector3(-23.7,0,5.45))<.06)
+		game._process(2.8)
+		assert(game.cars[car].position==parked)
+		await capture("west-freight-stop" if car==3 else "west-coach-stop")
+		game._process(4.)
+		assert(game.cars[0].position.x< -16.)
+		game._process(branch.duration-branch.arrival-6.8)
+		assert(not game.moving and not game.westbound() and s.day==day+1 and s.funds==funds)
+		assert(game.cars[0].position.distance_to(game.path.sample_baked(game.PARKED,true))<.001)
+		if car==3:
+			for i in [1,2]:
+				ui.reserve(0,i)
+				ui.reserve(1,i)
+				ui.choose(2)
+				ui.choose(3)
+				game._process(14.1)
+				assert(not game.moving)
+			game.act(4)
+			assert(s.level==3)

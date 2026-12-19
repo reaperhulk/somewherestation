@@ -78,7 +78,7 @@ func bank_grass(terrain):
 			var along: float = z+rng.randf_range(-0.25,0.25)
 			var x: float = terrain.channel(along)+(1 if i<3 else -1)*rng.randf_range(0.96,1.37)
 			var y: float = terrain.elevation(x,along)
-			if y<terrain.WATER+0.06 or terrain.rail(x,along)<=0.91:
+			if y<terrain.WATER+0.06 or terrain.grade(x,along)<=0.91:
 				continue
 			var size := rng.randf_range(0.26,0.53)
 			plant(Vector3(x,y-0.045,along),size*0.76,size,1 if i%3==0 else 2)
@@ -93,7 +93,7 @@ func scatter(terrain):
 	for i in 4100:
 		var x := rng.randf_range(-15.75,15.75)
 		var z := rng.randf_range(-10.8,10.8)
-		if terrain.rail(x,z)<0.91 or (absf(x)<7.1 and z>-3.7 and z<6.38):
+		if terrain.grade(x,z)<0.91 or (absf(x)<7.1 and z>-3.7 and z<6.38):
 			continue
 		var y: float = terrain.elevation(x,z)
 		if y < -0.57 or y > 1.1 or (x>8.8 and z< -0.2 and z> -5.3):
@@ -137,6 +137,9 @@ static func card_table() -> PackedVector4Array:
 
 func build(terrain):
 	scatter(terrain)
+	upload()
+
+func upload():
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	var points := PackedVector3Array()

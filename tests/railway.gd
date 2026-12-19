@@ -1241,7 +1241,8 @@ func check_stones(game) -> bool:
 	var box := batch.mesh.get_aabb()
 	for level in [2,0,1,0,2]:
 		stones.configure(level)
-		var count: int = [378,564,688][level]
+		var count := int(stones.poses.size()*[.55,.82,1.][level])
+		assert(count<=[378,564,688][level])
 		camera.rotation = Vector3.ZERO
 		stones.frame(camera)
 		assert(batch.visible_instance_count>0 and batch.visible_instance_count<count)
