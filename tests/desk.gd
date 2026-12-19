@@ -931,7 +931,14 @@ func run():
 	assert(game.special.lines[3][1]==game.service.charter.FIRST_LIGHT[0][0])
 	assert(game.scenery.mail_batch.mesh.material.get_shader_parameter("contact_weight")==Vector3.ZERO)
 	assert(game.lamps[0].light_energy==0 and game.lamps[1].light_energy==0)
-	game._process(13.)
+	var night_glass: ShaderMaterial = game.cars[2].boxes.mesh.material
+	assert(game.special.coach_opening and night_glass.get_shader_parameter("profiles")==Vector4(3,7,0,5))
+	game._process(0.65)
+	await capture("windows-dedication")
+	game._process(1.55)
+	assert(game.focus.is_equal_approx(game.cars[2].transform*Vector3(0,1.13,0.53)))
+	await capture("dedication-departure")
+	game._process(10.8)
 	assert(game.lamps[0].light_energy>1 and game.lamps[1].light_energy==0)
 	await capture("first-light")
 	var frozen := [game.journey,game.camera.transform,game.evening,game.special.elapsed]
@@ -950,11 +957,13 @@ func run():
 	assert(not game.special and game.lamps[1].light_energy>1 and ui.page=="finale")
 	assert(not game.service.charter.tiles and not game.scenery.tiles)
 	assert(ui.night_picks==[1,4,7])
+	assert(not night_glass.get_shader_parameter("occupied"))
 	case_key(KEY_2)
 	case_key(KEY_5)
 	case_key(KEY_8)
 	assert(ui.night_picks==[-1,-1,-1])
 	press("Ride the night train")
+	assert(not game.special.coach_opening and night_glass.get_shader_parameter("profiles")==Vector4(0,1,2,5))
 	var ride_key := InputEventKey.new()
 	ride_key.pressed = true
 	ride_key.keycode = KEY_4

@@ -268,6 +268,14 @@ func check_trip():
 	assert(game.party.profiles("Mrs. Reed’s pupils")==Vector4(7,1,2,7))
 	assert(game.party.profiles("Dr. Chen & the nurses")==Vector4(6,1,3,6))
 	assert(game.party.profiles("Mr. Bell’s brass band")==Vector4(4,0,4,3))
+	assert(game.party.dedication_profiles(game.service,[-1,-1,-1])==Vector4(0,1,2,3))
+	for town in 3:
+		for request in 3:
+			var picks := [-1,-1,-1]
+			picks[town] = town*3+request
+			var expected := Vector4(0,1,2,3)
+			expected[town] = game.party.profiles(game.service.PEOPLE[town][request]).x
+			assert(game.party.dedication_profiles(game.service,picks)==expected)
 	assert(not coach.get_shader_parameter("occupied") and coach.get_shader_parameter("dusk")==1.0)
 	assert(game.tabletop.get_shader_parameter("dusk")==1.0)
 	# Keep the deck on screen for boarding and lift it away for Main Street.

@@ -105,6 +105,7 @@ if __name__ == "__main__":
         "bound-copies": (22, 123176),
         "postcard": (54, 148148),
         "night-coach": (63, 170200),
+        "windows-dedication": (59, 99898),
         "boarding": (70, 74114),
         "rosa-boarding": (41, 104524),
         "lanterns": (41, 112390),

@@ -173,6 +173,8 @@ Once you light Main Street, your dedication ticket shows the dates of all nine s
 
 Click a stamp or press **1–9**, reading across each row, to choose one story per town. For example, press **2**, **5** and **8** to hear from Elena, Mrs. Reed and Ramón. Each story has a version for a single delivery and another for connecting trains. Filed stamps recall the original letter. Choose the same stamp again to restore the usual scene. Your selections stay on the ticket through lamp invitations and repeat rides, then clear when you leave the dedication. They don’t change your save.
 
+With a stamp selected, the camera starts beside the coach and follows it out of the station. The first three occupied windows represent Red Bluff, Cottonwood and Silver Bend. The fourth represents the guest lighting the first lamp. Look for a pupil’s braids for Mrs. Reed, a cornet for Mr. Bell or a surveyor’s field glass for Marta. These silhouettes represent traveling parties and some share a design. Clear all three stamp choices for the locomotive opening.
+
 Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town without a selected stamp remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
 
 Press **Space** or click **Pause** on any night train, Valley special or Homeward ride to read all the captions so far. **Space** resumes the ride and music. **M** still toggles sound. **Esc** leaves without earning a ticket for an unfinished ride.
@@ -651,7 +653,7 @@ The water follows the channel in a 2.84-unit strip with 92 triangles. The old bo
 
 The window shader draws brass catches, sashes, blinds and four seated passengers on the existing coach panes. The booking picks their arrangement from eight illustrated profiles. Look for the field glass on Marta’s train, cornets in the band, braids on the school trip and folded caps with Dr. Chen. Other services can share the regular seating pattern. The departure register keeps the group together in motion. The passengers lean gently and shift behind the frame as you orbit.
 
-Both sides sample one 768 × 640 mipmapped mask only at occupied windows. The animation runs on the pane vertices and adds no geometry or draw calls. The people are silhouettes and the sky and ground reflection approximates the viewing angle. See `windows-survey.png`, `windows-band.png`, `windows-school.png` and `windows-clinic.png` in the Linux captures.
+Both sides sample one 768 × 640 mipmapped mask only at occupied windows. The animation runs on the pane vertices and adds no geometry or draw calls. The people are silhouettes and the sky and ground reflection approximates the viewing angle. See `windows-survey.png`, `windows-band.png`, `windows-school.png`, `windows-clinic.png` and `windows-dedication.png` in the Linux captures.
 
 The six picnic paintings and eighteen coach emblems share a single surface and a 960 × 960 texture. Each earned destination or shared ride adds four triangles across the two sides, up to 48 triangles in all. They cast no shadows and disappear beyond 18 units. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when the collection changes.
 

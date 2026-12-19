@@ -7,6 +7,7 @@ const PICNIC_SCORES := [preload("res://audio/hop.ogg"),preload("res://audio/roun
 var day_off := false
 var homeward := false
 var first_light := false
+var coach_opening := false
 var ticket := -1
 var game
 var lines := []
@@ -59,8 +60,15 @@ func begin(station, captions: Array, index: int, replay := -1):
 	game.scenery.crane.clear_track(game.scenery.platform.parts)
 	for sequence in game.loading:
 		sequence.sync(true,true,false)
-	game.cars[2].boxes.mesh.material.set_shader_parameter("occupied",true)
-	game.cars[2].boxes.mesh.material.set_shader_parameter("profiles",Vector4(3,7,2,0) if homeward else Vector4(0,1,2,3))
+	var seats := Vector4(0,1,2,3)
+	if homeward:
+		seats = Vector4(3,7,2,0)
+	elif ride==-1:
+		seats = game.party.dedication_profiles(game.service,ui.night_picks)
+	coach_opening = homeward or (ride==-1 and ui.night_picks.count(-1)<3)
+	var glazing: ShaderMaterial = game.cars[2].boxes.mesh.material
+	glazing.set_shader_parameter("occupied",true)
+	glazing.set_shader_parameter("profiles",seats)
 	game.evening = 0. if ride==0 or day_off else 1.
 	game.lighting()
 	game.band.stop()
@@ -131,7 +139,7 @@ func advance(delta: float):
 				1,2: game.engine_view()
 				3: game.postcard_view()
 		elif scene==0:
-			if homeward: game.painted_view()
+			if coach_opening: game.painted_view()
 			elif ride<0: game.number_seven()
 			else: game.beside_cab()
 		elif scene==3: game.postcard_view()
@@ -149,7 +157,7 @@ func advance(delta: float):
 		game.lighting()
 	modulate.a = 0.77+0.23*smoothstep(0.,0.38,fmod(elapsed,4.))
 	game.journey = clampf((elapsed-1.)/14.,0.,1.)
-	if homeward and scene==0:
+	if coach_opening and scene==0:
 		# Follow the painted coach as it rolls away from the platform.
 		game.position_train()
 		var coach = game.cars[2]
@@ -181,7 +189,7 @@ func relief_camera(t: float):
 func ride_camera(t: float):
 	match scene:
 		0:
-			if homeward:
+			if coach_opening:
 				game.distance = lerpf(3.45,9.,t)
 				game.pitch = lerpf(0.09,0.28,t)
 			elif ride<0:

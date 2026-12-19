@@ -28,6 +28,16 @@ static func profiles(request: String) -> Vector4:
 		"Inés & the orchard crew","Inés and the pickers","Orchard volunteers","Orchard keepers": return Vector4(1,3,7,0)
 	return Vector4(0,1,2,3)
 
+# For the dedication, show one representative from each selected
+# booking and one from the lamp guest's party in the fourth window.
+static func dedication_profiles(s, picks: Array) -> Vector4:
+	var seats := Vector4(0,1,2,3)
+	for slot in 4:
+		var index: int = picks[slot] if slot<3 else s.charter.lamp_guest
+		if index>=0:
+			seats[slot] = profiles(s.PEOPLE[index/3][index%3]).x
+	return seats
+
 func travelers():
 	prepare("")
 
