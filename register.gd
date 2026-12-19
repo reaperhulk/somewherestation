@@ -94,3 +94,39 @@ func restore_leaves(data: Variant, today: int):
 		var date = data[i]
 		if date is int and date>=2 and date<today and not leaves.has(date):
 			leaves[i] = date
+
+static func reverse_route(key: int) -> int:
+	return key%3*3+key/3
+
+# A same-town page needs two runs. For two opposite pages, A-B-A
+# finishes both in three runs. Yesterday may already supply the first.
+func trips_left(last: int) -> int:
+	var trips := 0
+	for i in 9:
+		if leaves[i]: continue
+		trips += 1
+		var other := reverse_route(i)
+		if other>=i or leaves[other]: trips += 1
+	if last>=0 and not leaves[last]: trips -= 1
+	return trips
+
+# Prefer an immediate answer, then an opening that can share today's
+# bookings or another passenger story. A pledge always takes priority.
+func suggestion(s) -> int:
+	var last := opening(s.day)
+	var best := -1
+	var score := -1
+	for i in 9:
+		if leaves[i]: continue
+		var key := reverse_route(i) if i==last else i
+		var p := key/3
+		var f := key%3
+		if not s.available_pair(p,f): continue
+		if i==last: return i
+		var value := int(s.manifest[0]==p)+int(s.manifest[1]==f)
+		if s.picnic.matches(s,p,f) or s.introductions.rides(s,p,f) or s.seats.reunion(s,p,f):
+			value += 1
+		if value>score:
+			best = i
+			score = value
+	return best

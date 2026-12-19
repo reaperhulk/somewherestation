@@ -78,6 +78,13 @@ func collect(ui) -> Array:
 		for i in 9:
 			if s.scales.rear[i]!=3 and not s.scales.balanced(i) and s.scales.available(s,i):
 				entries.append(["Freight scales    /    "+s.CARGO[i/3][i%3],slip.bind(ui,i)])
+	if s.celebrated and s.register.leaves.has(0):
+		var pick: int = s.register.suggestion(s)
+		var missing: int = s.register.leaves.count(0)
+		var detail := "1 page left" if missing==1 else "%d pages left"%missing
+		if pick>=0 and pick==s.register.opening(s.day):
+			detail = "Reply today    •    "+s.register.LEAVES[pick][0]
+		entries.append(["Cab index    /    "+detail,ui.open.bind("cab_index")])
 	return entries
 
 func carriage(ui, i: int):

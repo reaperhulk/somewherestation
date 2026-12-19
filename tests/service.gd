@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _init():
+	check_cab_routes()
 	var s = preload("res://service.gd").new()
 	assert(not s.improve())
 	for trip in 10:
@@ -62,3 +63,38 @@ func _init():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
 	print("Service tests passed")
 	quit()
+
+func check_cab_routes():
+	var s = preload("res://service.gd").new()
+	s.day = 20
+	s.celebrated = true
+	var book = s.register
+	assert(book.trips_left(-1)==15)
+	# Check every completion mask and previous route, including no history.
+	# No legal step can cut the estimate by more than one. The suggested
+	# step must always cut it by exactly one until all pages are filled.
+	for mask in 512:
+		for i in 9: book.leaves[i] = (i+2) if mask&(1<<i) else 0
+		for last in range(-1,9):
+			book.entries = [] if last<0 else [{"day":19,"pair":[last/3,last%3]}]
+			var remaining: int = book.trips_left(last)
+			var pick: int = book.suggestion(s)
+			if mask==511:
+				assert(remaining==0 and pick==-1)
+				continue
+			assert(remaining>0 and pick>=0 and book.leaves[pick]==0)
+			var suggested: int = book.reverse_route(pick) if pick==last else pick
+			for key in 9:
+				var reply: int = book.reply(s.day,key/3,key%3)
+				if reply>=0: book.leaves[reply] = s.day
+				var after: int = book.trips_left(key)
+				assert(after>=remaining-1)
+				if key==suggested: assert(after==remaining-1)
+				if reply>=0: book.leaves[reply] = 0
+	book.entries.clear()
+	book.leaves.fill(0)
+	s.manifest = [2,1]
+	assert(book.suggestion(s)==7)
+	s.manifest = [-1,-1]
+	s.seats.choices[5] = 1
+	assert(book.suggestion(s)==5)

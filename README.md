@@ -193,7 +193,11 @@ Press Tab and Return to preview the same destinations with today's passengers, f
 
 After the dedication, open **Log → Cab notebook**. The fireman starts a page on one train and the engineer answers on the very next departure. Swap the passenger and freight towns for the reply. For example, take passengers to Red Bluff and freight to Cottonwood, then passengers to Cottonwood and freight to Red Bluff. When both go to the same town, repeat that trip.
 
-Use **Previous page** and **Next page** to find a story. Preview either leg in the planner before committing your tickets. Another trip interrupts the exchange, but you can start it again any time. A reply can share a train with other jobs and adds no fare. Each of the nine completed pages keeps both dates after the register rolls over. Finish all nine to read the inscription inside the back cover.
+Press **C** in the planner for the **Cab index**, or follow the link in **Station notes**. Each square shows the first trip’s destinations, with the passenger town down the left and freight across the top. Pick a square to read it. The red square suggests a route, giving priority to a reply due today. Previewing leaves your bookings untouched.
+
+The index shows the fewest trains left when there’s no fixed donation. A fresh notebook takes 15 trips if you link opposite pages. For example, follow the two Red Bluff and Cottonwood trips above with the first one again. The middle train finishes one story and starts the other.
+
+Use **Previous page** and **Next page** to browse the notebook. Preview either leg in the planner before committing your tickets. Another trip interrupts the exchange, but you can start it again any time. A reply can share a train with other jobs and adds no fare. Each of the nine completed pages keeps both dates after the register rolls over. Finish all nine to read the inscription inside the back cover.
 
 ### The valley fair
 
@@ -416,7 +420,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera, save an angle or change the light. |
 | 7 / 8 / 9 | Recall a favorite view, including with the controls hidden. |
-| C | Look at the station clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. |
+| C | In the planner after dedication, open the cab index. At the station, look at the clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. |
 | D | Cycle through the depot, stationmaster and ticket office, then the pin case and painted tiles as you earn them. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |

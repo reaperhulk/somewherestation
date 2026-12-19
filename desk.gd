@@ -65,6 +65,8 @@ var glass_sample := -1
 var quilt_sample := -1
 var logbook
 var cab_leaf := 0
+var cab_return := ""
+var reading_index := false
 var planner
 var practice
 var preview_cell := -1
@@ -513,6 +515,7 @@ func open(which: String):
 	var previous := page
 	var directory
 	var reader := 0
+	var cab_cells := []
 	page = which
 	guide.hide()
 	if which not in ["answer","waybill"]:
@@ -524,8 +527,13 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
-		"notebook":
+		"cab_index":
 			if previous!="notebook":
+				cab_return = previous
+			cab_cells = cab_index()
+		"notebook":
+			if previous!="notebook" and previous!="cab_index":
+				reading_index = false
 				var recent: int = s.register.leaves.find(s.day-1)
 				cab_leaf = recent if recent>=0 else maxi(0,s.register.opening(s.day))
 			cab_notebook()
@@ -779,7 +787,11 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if sewing and not sewing.cells.is_empty():
+	if page=="cab_index":
+		focus_grid(cab_cells,choices)
+		var suggested: int = s.register.suggestion(s)
+		cab_cells[cab_leaf if previous=="notebook" else maxi(0,suggested)].grab_focus()
+	elif sewing and not sewing.cells.is_empty():
 		focus_grid(sewing.cells,choices)
 	elif glazier and not glazier.cells.is_empty():
 		focus_grid(glazier.cells,choices)
@@ -828,7 +840,7 @@ func open(which: String):
 		choices[1].grab_focus()
 	elif page=="register":
 		logbook.focus_days()
-		if previous=="notebook": logbook.notebook.grab_focus()
+		if previous in ["notebook","cab_index"]: logbook.notebook.grab_focus()
 	elif page in ["passenger_book","pairs"]:
 		choices[reader].grab_focus()
 	elif page in ["planner","practice"]:
@@ -2928,6 +2940,8 @@ func cab_notebook():
 	sheet.add_child(tabs)
 	for delta in [-1,1]:
 		button(tabs,"Previous page" if delta<0 else "Next page",turn_leaf.bind(delta)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not reading_index:
+		button(tabs,"Cab index",show_cab_index).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label(sheet,story[0],23,RED,true)
 	var p := cab_leaf/3
 	var f := cab_leaf%3
@@ -2949,4 +2963,64 @@ func cab_notebook():
 			button(sheet,action+"    /    "+s.TOWNS[key/3]+"  ·  "+s.TOWNS[key%3],preview_route.bind(key),RED)
 		else:
 			copy("A donation fixes another destination. Deliver it or cancel it in Town first.")
-	button(sheet,"Back to the register",open.bind("register"),INK)
+	button(sheet,"Back to the index" if reading_index else "Back to the register",leave_notebook,INK)
+
+func show_cab_index():
+	cab_return = "register"
+	open("cab_index")
+
+func leave_cab_index():
+	if cab_return in ["planner","register"]: open(cab_return)
+	else: close()
+
+func read_cab_leaf(i: int):
+	cab_leaf = i
+	reading_index = true
+	open("notebook")
+
+func leave_notebook():
+	open("cab_index" if reading_index else "register")
+
+func cab_index() -> Array:
+	var book = s.register
+	var last: int = book.opening(s.day)
+	var pick: int = book.suggestion(s)
+	var left: int = book.trips_left(last)
+	heading("Cab index    /    %d of 9 pages complete"%(9-book.leaves.count(0)))
+	if left:
+		copy("Find the first train by passenger row and freight column. Swap the towns on the next train for the engineer’s reply.")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation",6)
+	grid.add_theme_constant_override("v_separation",6)
+	sheet.add_child(grid)
+	label(grid,"FREIGHT  →",13,RED)
+	for town in s.TOWNS:
+		label(grid,town,15,GREEN,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cells := []
+	for i in 9:
+		if i%3==0:
+			label(grid,s.TOWNS[i/3],15,GREEN,true).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var status := "Reply today" if i==last else "First trip"
+		var route: int = book.reverse_route(i) if i==last else i
+		if book.leaves[i]: status = "Day %d"%book.leaves[i]
+		elif not s.available_pair(route/3,route%3): status = "Donation fixed"
+		var cell := button(grid,book.LEAVES[i][0]+"\n"+status,read_cab_leaf.bind(i),INK if book.leaves[i] else (RED if i==pick else GREEN))
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_font_size_override("font_size",15)
+		cells.append(cell)
+	if left==0:
+		copy("Every page has two voices. Open any one to read the inscription inside the back cover.")
+	elif pick<0:
+		copy("The donated booking rules out the remaining routes today. Deliver it or cancel it in Town.")
+	else:
+		if s.district.pledge>=0:
+			copy("The suggested train carries your donation.")
+		else:
+			copy("As few as %d more %s. A reply between different towns also starts the opposite page."%[left,"train" if left==1 else "trains"])
+		var key: int = book.reverse_route(pick) if pick==last else pick
+		var action := "Reply today" if pick==last else "First trip"
+		button(sheet,"Preview    /    %s    •    %s  ·  %s"%[action,s.TOWNS[key/3],s.TOWNS[key%3]],preview_route.bind(key),RED)
+	var back: String = {"planner":"planner","register":"register"}.get(cab_return,"train")
+	button(sheet,"Back to the "+back,leave_cab_index,INK)
+	return cells

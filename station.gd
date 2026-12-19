@@ -628,7 +628,9 @@ func _unhandled_input(event):
 			elif desk.page=="scales":
 				desk.leave_scales()
 			elif desk.page=="notebook":
-				desk.open("register")
+				desk.leave_notebook()
+			elif desk.page=="cab_index":
+				desk.leave_cab_index()
 			elif desk.page=="favorites":
 				desk.open("views")
 			elif desk.page=="tickets":
@@ -659,6 +661,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if event.keycode==KEY_C and desk.page=="planner" and service.celebrated:
+			desk.open("cab_index")
 			return
 		if event.keycode==KEY_W and desk.page=="planner":
 			desk.open_passenger_book()
