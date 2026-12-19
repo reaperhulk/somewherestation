@@ -6439,6 +6439,7 @@ func check_red_bluff():
 		assert(branch.opened==before and s.bluff_street.count()==before+1)
 		game._process(branch.arrival+.2)
 		assert(branch.opened==before+1)
+		assert(branch.sash.get_shader_parameter("dusk")==game.evening)
 		game._process(branch.duration)
 		assert(not game.moving)
 	case_key(KEY_6)
@@ -6451,6 +6452,21 @@ func check_red_bluff():
 	press("Walk Bluff Street")
 	assert(not branch.ridge.visible)
 	await capture("bluff-street")
+	var goods := 0
+	for batch in branch.shops.get_children():
+		if batch is MultiMeshInstance3D and batch.multimesh.mesh is ArrayMesh:
+			assert(batch.visibility_range_end==branch.WINDOW_RANGE)
+			assert(batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			goods += batch.multimesh.instance_count
+	assert(goods==26)
+	var daylight: float = game.evening
+	game.evening = 1.
+	game.lighting()
+	assert(branch.sash.get_shader_parameter("dusk")==1.)
+	await capture("bluff-dusk")
+	game.evening = daylight
+	game.lighting()
+	assert(branch.sash.get_shader_parameter("dusk")==daylight)
 	for i in 5:
 		case_key(KEY_6)
 		press("Bluff Street")

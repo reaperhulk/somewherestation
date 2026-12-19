@@ -637,7 +637,7 @@ func refresh():
 		bluff = Bluff.new()
 		add_child(bluff)
 		bluff.build(self)
-	if bluff and not moving: bluff.populate(service.bluff_street)
+	if bluff and not moving: bluff.populate(service.bluff_street,evening)
 	paint_boxcar()
 	paint_coach()
 	var received: int = 9-service.keepsakes.dates.count(0)
@@ -705,6 +705,7 @@ func refresh():
 	desk.update()
 
 func lighting():
+	if bluff: bluff.light_windows(evening)
 	woodsmoke.set_shader_parameter("dusk",evening)
 	mechanism.smoke.vapor.set_shader_parameter("dusk",evening)
 	if ambience.enabled:
@@ -1986,7 +1987,7 @@ func _process(delta):
 			var at := bluff.arrival/bluff.duration
 			var leave := (bluff.arrival+bluff.DWELL)/bluff.duration
 			if previous<at and journey>=at and journey<leave:
-				bluff.populate(service.bluff_street)
+				bluff.populate(service.bluff_street,evening)
 				desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
 				play_effect(preload("res://audio/bell.wav"))
 			if previous<leave and journey>=leave and journey<1.:

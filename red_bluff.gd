@@ -209,7 +209,13 @@ var opened := 0
 static func lot(i: int) -> float:
 	return -24.+(2-i)*2.64
 
-func populate(street):
+const WINDOW_RANGE := 28.
+var sash: ShaderMaterial
+
+func light_windows(evening: float):
+	if sash: sash.set_shader_parameter("dusk",evening)
+
+func populate(street, evening: float):
 	if opened==street.count(): return
 	if shops: shops.queue_free()
 	opened = street.count()
@@ -219,6 +225,18 @@ func populate(street):
 	for i in 5:
 		if street.dates[i]: storefront(walk,i)
 	walk.finish()
+	sash = null
+	for node in walk.get_children():
+		if not node is MultiMeshInstance3D: continue
+		var mesh: Mesh = node.multimesh.mesh
+		# The only round batches on this street are the rolls, tinware
+		# and bread. Keep them out of distant views and shadow cascades.
+		if mesh is ArrayMesh:
+			node.visibility_range_end = WINDOW_RANGE
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			sash = mesh.material
+	light_windows(evening)
 
 # Each facade faces the homebound rails. Group all five buildings into
 # common batches, with a shadowless batch for the fine joinery.
@@ -248,15 +266,14 @@ func storefront(m, i: int):
 	# Glazed door, recessed shop window, sill and painted sash.
 	m.part(p+Vector3(.68,.99,-.94),Vector3(.78,1.67,.11),trim)
 	m.part(p+Vector3(.68,.99,-1.01),Vector3(.62,1.54,.06),ink)
-	m.part(p+Vector3(.68,1.31,-1.05),Vector3(.49,.73,.044),"7ba4a1",Vector3.ZERO,5,2)
+	m.part(p+Vector3(.68,1.31,-1.05),Vector3(.49,.73,.044),"7ba4a1",Vector3.ZERO,5,14)
 	m.part(p+Vector3(.68,.56,-1.05),Vector3(.47,.48,.033),trim,Vector3.ZERO,5)
 	m.part(p+Vector3(.429,.945,-1.094),Vector3(.055,.07,.066),m.BRASS,Vector3.ZERO,5)
 	m.part(p+Vector3(-.46,1.19,-.97),Vector3(1.19,1.22,.14),trim)
-	m.part(p+Vector3(-.46,1.19,-1.046),Vector3(1.06,1.1,.05),"253e42",Vector3.ZERO,5,2)
+	m.part(p+Vector3(-.46,1.19,-1.046),Vector3(1.06,1.1,.05),"253e42",Vector3.ZERO,5,15)
 	m.part(p+Vector3(-.46,.59,-1.058),Vector3(1.23,.088,.24),trim)
 	for k in 2:
 		m.part(p+Vector3(-.64+.36*k,1.19,-1.088),Vector3(.034,1.12,.038),"f5cf91",Vector3.ZERO,5)
-	m.part(p+Vector3(-.46,1.34,-1.09),Vector3(1.09,.042,.042),"f5cf91",Vector3.ZERO,5)
 	var y := height-.31 if adobe else height+.009
 	m.part(p+Vector3(0,y,-1.014),Vector3(2.12,.36,.1),ink)
 	var sign := Label3D.new()
@@ -267,7 +284,7 @@ func storefront(m, i: int):
 	sign.outline_size = 0
 	sign.modulate = Color("ffe3ad")
 	sign.double_sided = false
-	sign.visibility_range_end = 28.
+	sign.visibility_range_end = WINDOW_RANGE
 	sign.text = ["SURVEY","FEED & SEED","TINSMITH","READING ROOM","PANADERÍA"][i]
 	m.add_child(sign)
 	if i in [2,4]:
@@ -309,4 +326,4 @@ func storefront(m, i: int):
 				var loaf := sill+Vector3((j-1)*.343,.13,0)
 				m.part(loaf,Vector3(.322,.224,.275),"efaa4f",Vector3.ZERO,2)
 				for side in [-1,1]:
-					m.part(loaf+Vector3(.049*side,.093,0),Vector3(.024,.025,.134),"a7542a",Vector3(0,.35,0),5)
+					m.part(loaf+Vector3(.049*side,.093,0),Vector3(.024,.025,.134),"a7542a",Vector3(0,.35,0),2)

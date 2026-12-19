@@ -56,7 +56,7 @@ Open **6 → Bluff Street** to see the five lots facing the homebound rails. Cho
 | Edith’s reading room | Red Bluff | Cottonwood |
 | Elena’s bakery | Red Bluff | Silver Bend |
 
-Each first delivery adds a dated story and a permanent storefront. Local and donated trips keep the lot available. Select a completed shop to read its story or go straight to its window. Choose **Walk Bluff Street** to see the row. The last shop to open determines how the neighbors celebrate. Existing railways start with empty lots.
+Each first delivery adds a dated story and a permanent storefront. Local and donated trips keep the lot available. Select a completed shop to read its story or go straight to its window. Choose **Walk Bluff Street** to see the row. Press **L** to see the shop windows light up at dusk. The last shop to open determines how the neighbors celebrate. Existing railways start with empty lots.
 
 The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip. Use **Station music** for both the porch and the western train.
 
@@ -762,6 +762,8 @@ The Red Bluff line adds terrain, rail, timber, brush and a second depot when the
 | See the whole railway | 63 / 108,986 | 63 / 113,358 | 63 / 115,904 |
 | Visit Red Bluff | 22 / 71,540 | 24 / 80,966 | 31 / 107,958 |
 | Home | 63 / 108,986 | 63 / 113,358 | 66 / 125,902 |
+
+With all five Bluff Street shops open, the whole railway took 66 draw calls on each preset, down from 70 at `9d90329`. The shops accounted for three calls and 3,000 primitives, down from seven and 4,796. These paired 960 × 540 Linux software Vulkan captures held Main Street at two buildings to isolate the western scenery. The 26 round pieces in the shop windows receive shadows and drop out at the same distance as the lettering. The sash and evening glow share the existing trim batch. The counters exclude the cost of shading each pixel.
 
 Choose **Views → Valley postcard** or press S. Book passengers and press L to see seated travelers through the lit windows. The evening pictures in the Linux gallery show the whole scene, the pilot, the coach and a closer look at the four travelers after all three telegraph lines open. Look for the reader beside the cattleman and a child watching the scenery.
 
