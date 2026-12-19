@@ -176,6 +176,17 @@ func _init():
 	grove.free()
 	grove = preload("res://flora.gd").new()
 	grove.build(terrain)
+	# Preserve winding, the atlas orientation and the hinge at the base
+	# when sharing vertices across each pair of foliage triangles.
+	var cards := grove.multimesh.mesh.surface_get_arrays(0)
+	var corners: PackedVector3Array = cards[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = cards[Mesh.ARRAY_TEX_UV]
+	var order: PackedInt32Array = cards[Mesh.ARRAY_INDEX]
+	assert(corners.size()==8 and order.size()==12)
+	for k in order.size():
+		var tile: Vector2 = [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN][k%6]
+		var v := Vector3(tile.x-0.5,1-tile.y,0).rotated(Vector3.UP,(k/6)*PI/2)
+		assert(corners[order[k]].is_equal_approx(v) and uv[order[k]]==tile)
 	var previous_count := 0
 	for quality in 3:
 		grove.configure(quality)

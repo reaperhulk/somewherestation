@@ -622,6 +622,8 @@ The exhibition prints use a single texture with three 512 × 288 regions. They s
 
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 
+Each crossed pair of foliage cards shares its diagonal vertices, reducing the mesh from 12 vertices to 8 per instance while keeping four triangles. Eco draws 799 instances, Balanced 1,297 and Ultra 1,561. At 960 × 540 with the shader clock frozen, the postcard and trestle views matched pixel for pixel before and after indexing on all three tiers in Linux software Vulkan. Draw calls and submitted triangles stayed constant. Actual vertex shader savings depend on the GPU’s vertex cache.
+
 Foliage opacity and texture sampling also cost GPU time that these counters cannot measure. When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
 
 Separate passes for land, water, lamps, the rotor, rolling stock and particles increased draw calls. The rail bed, ground cover and water receive light without drawing into every shadow cascade. Repeated wheel parts share a single batch. Treat these figures as a regression reference only. The runs shared CPU resources with other jobs and do not establish player frame rates.

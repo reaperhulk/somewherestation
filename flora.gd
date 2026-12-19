@@ -85,6 +85,8 @@ func build(terrain):
 			sheet.set_uv(uv)
 			sheet.add_vertex(Vector3(uv.x-0.5,1-uv.y,0).rotated(Vector3.UP,yaw))
 	sheet.generate_normals()
+	# The two triangles of each foliage card share their diagonal.
+	sheet.index()
 	var leaves := ShaderMaterial.new()
 	leaves.shader = preload("res://brush.gdshader")
 	leaves.set_shader_parameter("plants",preload("res://art/valley.png"))
