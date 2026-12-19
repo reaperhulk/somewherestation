@@ -2,6 +2,8 @@ extends RefCounted
 
 # Cell keys run across the freight columns, then down passenger rows.
 var practice
+var forecast
+var first := -1
 var watch_return := false
 var cells := {}
 var selected := -1
@@ -182,27 +184,37 @@ func town_heading(ui, grid: GridContainer, s, kind: int, town: int):
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func connect_town(ui, town: int):
-	if ui.planner!=self or ui.page!="planner" or not connections.has(town):
+	if ui.planner!=self or ui.page not in ["planner","tomorrow"] or not connections.has(town):
 		return
-	var key := town*3+selected%3 if ui.s.charter.held[town]==ui.s.charter.GOODS else selected/3*3+town
+	var service = forecast if forecast else ui.s
+	var key := town*3+selected%3 if service.charter.held[town]==service.charter.GOODS else selected/3*3+town
 	if cells.has(key):
 		cells[key].grab_focus()
 
 func build(ui, previous: int):
-	var s = practice if practice else ui.s
+	var s = practice if practice else (forecast if forecast else ui.s)
 	ui.sheet.add_theme_constant_override("separation",6)
-	ui.heading("Practice    /    Train %d of 2"%s.day if practice else "Trip planner    /    Day %d"%s.day)
-	if practice:
+	if forecast:
+		ui.heading("Tomorrow    /    Day %d"%s.day)
+		ui.copy("Today    /    %s passengers, %s freight    +$%d\nCompare tomorrow’s fares before any new construction."%[s.TOWNS[first/3],s.TOWNS[first%3],s.funds-ui.s.funds])
+	elif practice:
+		ui.heading("Practice    /    Train %d of 2"%s.day)
 		if s.day==1:
 			ui.copy("Choose a passenger row and a freight column. Try the highlighted split. Practice won’t change your railway.")
 		elif ui.prior_receipt:
 			comparison = ui.label(ui.sheet,"",17,ui.INK)
 		elif s.charter.waiting():
-			var first: Array = s.register.entries[0].pair
-			ui.copy("You earned $%d. For two stamps, take passengers to %s and freight to %s."%[s.funds,s.TOWNS[first[1]],s.TOWNS[first[0]]])
+			var pair: Array = s.register.entries[0].pair
+			ui.copy("You earned $%d. For two stamps, take passengers to %s and freight to %s."%[s.funds,s.TOWNS[pair[1]],s.TOWNS[pair[0]]])
 		else:
 			ui.copy("You earned $%d and a stamp. Match towns for another stamp or split this load between two towns."%s.funds)
-	elif s.district.pledge>=0:
+	else:
+		ui.heading("Trip planner    /    Day %d"%s.day)
+		instructions(ui,s)
+	build_grid(ui,s,previous)
+
+func instructions(ui,s):
+	if s.district.pledge>=0:
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
 	elif not s.celebrated and s.charter.waiting():
 		ui.copy("Click a numbered town or press its number to preview the missing passengers or freight.")
@@ -214,6 +226,8 @@ func build(ui, previous: int):
 		ui.copy("Choose a passenger row and a freight column to preview a trip.")
 	else:
 		ui.copy("Choose a passenger row and a freight column. Select a fare to see what the trip will deliver.")
+
+func build_grid(ui,s,previous: int):
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation",6)
@@ -259,6 +273,8 @@ func build(ui, previous: int):
 	elif not practice and not (s.done&3) and s.district.pledge<0:
 		var guest: int = s.picnic.next_guest()
 		if guest>=0: selected = guest*3+s.picnic.freight(s,guest)
+	if not practice and not forecast and not (s.done&3) and cells.has(s.reminder()):
+		selected = s.reminder()
 	if cells.has(previous):
 		selected = previous
 	people = ui.label(ui.sheet,"",16,ui.INK)
@@ -269,13 +285,21 @@ func build(ui, previous: int):
 	# hotel jobs, tours and a photograph. Keep the grid still while browsing.
 	notes.custom_minimum_size = Vector2(684,101) if s.library.funded and s.district.pledge<0 else Vector2(515,60)
 	confirm = ui.button(ui.sheet,"",book.bind(ui),ui.RED)
+	if forecast:
+		ui.button(ui.sheet,"Change today’s train    /    Esc",ui.open.bind("planner"),ui.INK)
+		return
 	if practice:
 		ui.button(ui.sheet,"Back to guide",ui.open.bind("welcome"),ui.INK)
 		return
 	var links = ui.sheet
-	if s.celebrated:
+	if s.celebrated or s.level<4:
 		links = HBoxContainer.new()
 		ui.sheet.add_child(links)
+	if s.level<4:
+		ui.button(links,"Plan tomorrow    ·    T",ui.open.bind("tomorrow")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if not s.penciled.is_empty():
+			ui.button(links,"Erase note",erase_note.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elif s.celebrated:
 		var book: Button = ui.button(links,"Passenger book    ·    W",ui.open_passenger_book)
 		book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var index: Button = ui.button(links,"Cab index    ·    C",ui.open.bind("cab_index"))
@@ -296,9 +320,9 @@ func focus_grid(choices: Array):
 	cells[selected].grab_focus()
 
 func preview(ui, key: int):
-	if ui.planner!=self or ui.page not in ["planner","practice"] or not cells.has(key):
+	if ui.planner!=self or ui.page not in ["planner","practice","tomorrow"] or not cells.has(key):
 		return
-	var s = practice if practice else ui.s
+	var s = practice if practice else (forecast if forecast else ui.s)
 	var p := floori(key/3.0)
 	var f := key%3
 	cells[selected].add_theme_stylebox_override("normal",ui.box(ui.GREEN,6,11))
@@ -316,6 +340,12 @@ func preview(ui, key: int):
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
 	var details := effects(s,p,f)
+	if forecast:
+		var cash: int = s.funds-ui.s.funds+s.pair_quote(p,f)
+		var stamps: int = ui.s.charter.awards(ui.s,first/3,first%3).size()+s.charter.awards(s,p,f).size()
+		notes.text = "    •    ".join(details)+"\nBoth days    /    "+practice_total(cash,stamps)
+		confirm.text = "Book today    •    Pencil in tomorrow"
+		return
 	if practice:
 		if comparison:
 			var last = ui.prior_receipt
@@ -326,8 +356,18 @@ func preview(ui, key: int):
 		notes.text = "\n".join(details)
 		confirm.text = "Send practice train    /    +$%d"%s.pair_quote(p,f)
 		return
+	if s.reminder()==key: details.push_front("Penciled in")
+	if s.reminder(1)>=0 and s.manifest==[p,f]:
+		var next: int = s.reminder(1)
+		details.append("Tomorrow    /    %s passengers, %s freight"%[s.TOWNS[next/3],s.TOWNS[next%3]])
 	notes.text = "    •    ".join(details) if not details.is_empty() else "Regular valley service"
 	confirm.text = ("Keep bookings" if s.manifest==[p,f] else "Book this trip")+"    /    +$%d"%s.pair_quote(p,f)
+
+func erase_note(ui):
+	if ui.planner!=self or ui.page!="planner" or ui.game.moving: return
+	ui.s.penciled.clear()
+	ui.open("planner")
+	ui.game.store_progress()
 
 func book(ui):
 	if ui.planner!=self:
@@ -335,12 +375,15 @@ func book(ui):
 	if practice and ui.page=="practice":
 		ui.practice_trip(selected)
 		return
-	if ui.page!="planner" or ui.game.moving:
+	if ui.page not in ["planner","tomorrow"] or ui.game.moving:
 		return
 	var s = ui.s
 	var old: Array = s.manifest.duplicate()
-	if not s.book_pair(floori(selected/3.0),selected%3):
+	var today := first if forecast else selected
+	if not s.book_pair(today/3,today%3):
 		return
+	if forecast:
+		s.penciled = [s.day+1,selected]
 	if watch_return and s.return_pay(s.manifest[0],s.manifest[1]):
 		ui.game.platform_view(2)
 	for kind in 2:

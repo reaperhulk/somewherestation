@@ -447,6 +447,10 @@ func update():
 			hint = "Shared carriage    •    "+guests+" aboard"
 		elif not (s.done&3):
 			hint = guests+" are waiting    •    R to plan their train"
+	if not game.moving and not (s.done&3) and s.reminder()>=0:
+		var route: int = s.reminder()
+		hint = "Penciled in    •    %s passengers, %s freight    /    R to review"%[s.TOWNS[route/3],s.TOWNS[route%3]]
+		if s.ready_to_build(): hint += "    •    Build in Town"
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -588,9 +592,14 @@ func open(which: String):
 			planner.build(self,cell)
 		"practice_receipt":
 			practice_receipt()
-		"planner":
+		"planner","tomorrow":
 			planner = preload("res://planner.gd").new()
-			planner.build(self,preview_cell)
+			if page=="tomorrow":
+				planner.first = preview_cell
+				planner.forecast = s.next_day(preview_cell)
+				planner.build(self,s.reminder(1) if s.manifest==[preview_cell/3,preview_cell%3] else -1)
+			else:
+				planner.build(self,preview_cell)
 		"projects":
 			directory = projects()
 		"passengers","freight":
@@ -965,7 +974,7 @@ func open(which: String):
 		if previous in ["notebook","cab_index"]: logbook.notebook.grab_focus()
 	elif page in ["passenger_book","pairs"]:
 		choices[reader].grab_focus()
-	elif page in ["planner","practice"]:
+	elif page in ["planner","practice","tomorrow"]:
 		planner.focus_grid(choices)
 	elif page=="welcome" and previous in ["practice","practice_receipt"]:
 		choices[-1].grab_focus()

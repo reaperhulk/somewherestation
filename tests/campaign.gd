@@ -50,6 +50,7 @@ func _init():
 	assert(check_connections())
 	assert(check_letters())
 	check_planner()
+	check_tomorrow()
 	assert(fair_routes())
 	assert(north_row())
 	assert(gazette())
@@ -1818,3 +1819,45 @@ func check_workroom() -> bool:
 	assert(inn.homes[2]==2 and inn.making==[-1,3,-1])
 	for file in [path,path+".home"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	return true
+
+func check_tomorrow():
+	for key in 9:
+		var line = Service.new()
+		assert(line.book_pair(1,2) and line.serve(2) and line.dispatch()==27)
+		assert(line.improve())
+		var future = line.next_day(key)
+		assert(line.day==2 and line.stamps==[0,0,0] and line.charter.held==[0,1,2])
+		assert(line.manifest==[-1,-1] and line.register.entries.size()==1)
+		assert(line.book_pair(key/3,key%3) and line.serve(2) and line.dispatch()>0)
+		assert(future.day==line.day and future.funds==line.funds and future.level==line.level)
+		assert(future.stamps==line.stamps and future.charter.held==line.charter.held)
+		for route in 9:
+			var p := route/3
+			var f := route%3
+			assert(future.pair_quote(p,f)==line.pair_quote(p,f))
+			assert(future.request(0,p)==line.request(0,p) and future.request(1,f)==line.request(1,f))
+			var actual = Service.new()
+			assert(actual.book_pair(1,2) and actual.serve(2) and actual.dispatch()==27 and actual.improve())
+			assert(actual.book_pair(key/3,key%3) and actual.serve(2) and actual.dispatch()>0)
+			assert(actual.book_pair(p,f) and actual.serve(2) and actual.dispatch()==future.pair_quote(p,f))
+			var awards: Array = future.charter.awards(future,p,f)
+			for town in 3:
+				assert(actual.stamps[town]==future.stamps[town]+int(actual.TOWNS[town] in awards))
+	var s = Service.new()
+	assert(s.book_pair(1,2))
+	s.penciled = [2,7]
+	assert(s.save_game(SLOT,1)==OK)
+	var copy = Service.new()
+	assert(copy.try_restore(SLOT)==1 and copy.reminder(1)==7)
+	assert(copy.select(0,0) and copy.penciled.is_empty())
+	assert(s.serve(2) and s.dispatch()==27 and s.reminder()==7)
+	assert(s.save_game(SLOT,2)==OK)
+	assert(copy.try_restore(SLOT)==2 and copy.reminder()==7 and copy.done==0)
+	assert(copy.improve() and copy.reminder()==7 and copy.pair_quote(2,1)==25)
+	assert(copy.book_pair(0,0) and copy.serve(2) and copy.dispatch()>0 and copy.penciled.is_empty())
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	for bad in [[1,7],[2,9],[3,1],[4,0],[2,false],-1,"7"]:
+		data.set_value("station","penciled",bad)
+		assert(data.save(SLOT)==OK)
+		assert(copy.try_restore(SLOT)==2 and copy.penciled.is_empty())

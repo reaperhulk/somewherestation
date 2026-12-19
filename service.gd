@@ -31,6 +31,8 @@ var level := 0
 var done := 0
 var manifest := [-1,-1]
 var stamps := [0,0,0]
+# Optional charter reminder [departure day, planner cell]. Never a booking.
+var penciled := []
 var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
 var last_report := ""
@@ -301,6 +303,24 @@ func available_pair(passenger: int, freight: int) -> bool:
 		return true
 	return district.matches(0,passenger) or district.matches(1,freight)
 
+# Project only the charter, with no construction between the two trains.
+# Use the same waybill transitions as dispatch, on independent arrays.
+func next_day(key: int):
+	if celebrated or level>=4 or key not in range(9): return null
+	var future = get_script().new()
+	future.day = day
+	future.level = level
+	future.stamps = stamps.duplicate()
+	future.charter.held = charter.held.duplicate()
+	future.funds = funds+pair_quote(key/3,key%3)
+	future.charter.deliver(future,key/3,key%3,[])
+	future.day += 1
+	return future
+
+func reminder(offset := 0) -> int:
+	if not penciled.is_empty() and penciled[0]==day+offset: return penciled[1]
+	return -1
+
 func book_pair(passenger: int, freight: int) -> bool:
 	if not available_pair(passenger,freight):
 		return false
@@ -316,6 +336,8 @@ func select(kind: int,town: int) -> bool:
 		return false
 	if district.pledge>=0 and district.job(district.pledge)[0]==kind:
 		district.cancel()
+	if manifest[kind]!=town and reminder(1)>=0:
+		penciled.clear()
 	manifest[kind] = town
 	done |= 1<<kind
 	return true
@@ -451,6 +473,7 @@ func dispatch() -> int:
 		notes.append("Cab notebook    •    "+register.LEAVES[leaf][0])
 	last_report += "    +$%d"%revenue
 	funds += revenue
+	if reminder()>=0: penciled.clear()
 	day += 1
 	done = 4 if fair.built[2] else 0
 	manifest = [-1,-1]
@@ -466,6 +489,7 @@ func improve() -> bool:
 	last_report = "%s opened. Fares increased by $4 per trip."%PROJECTS[level]
 	level += 1
 	if level==4:
+		penciled.clear()
 		charter.dedication = day
 	return true
 
@@ -474,6 +498,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
+	if not penciled.is_empty(): data.set_value("station","penciled",penciled)
 	data.set_value("station","stamps",stamps)
 	if charter.waiting():
 		data.set_value("station","connections",charter.held)
@@ -619,6 +644,10 @@ func try_restore(path: String) -> int:
 	done = state[3]
 	stamps = routes
 	manifest = chosen
+	penciled = []
+	var plan = data.get_value("station","penciled",[])
+	if level<4 and integers(plan,2,0) and plan[1]<9:
+		if plan[0]==day or (plan[0]==day+1 and (done&3)==3): penciled = plan
 	last_report = str(data.get_value("station","letter",""))
 	charter = preload("res://charter.gd").new()
 	charter.restore_dates(data.get_value("station","charter_dates",false),self)

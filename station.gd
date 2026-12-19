@@ -647,6 +647,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page=="tomorrow":
+				desk.open("planner")
+				return
 			if desk.page=="papers":
 				desk.open("register")
 				return
@@ -741,7 +744,10 @@ func _unhandled_input(event):
 		if desk.page=="finale" and event.keycode>=KEY_1 and event.keycode<=KEY_9 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.dedication_ticket.pick(event.keycode-KEY_1)
 			return
-		if desk.page=="planner" and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if event.keycode==KEY_T and desk.page=="planner" and service.level<4 and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.open("tomorrow")
+			return
+		if desk.page in ["planner","tomorrow"] and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.planner.connect_town(desk,event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_C and desk.page=="planner" and service.celebrated:

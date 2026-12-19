@@ -215,6 +215,14 @@ From day two, choose **Plan** or press **R** while the train is at the depot. Pa
 * **Station projects** or **J** opens the directory. After the fair opens, pictures show the projects you’ve unlocked. Red marks unfinished work. Look for the cost of the next building, a telegraph line ready to test, the next exhibition stop or a book waiting on the cart.
 * Use the arrows or Tab to browse, then Return to open a ledger. Press **J** from the ledger to return to its picture. Press **R** from the directory to resume your fare preview. Browsing leaves your tickets alone.
 
+### Plan two days during the charter
+
+From day two until you light Main Street, highlight today’s train in **R** and press **T** or choose **Plan tomorrow**. The second grid shows tomorrow’s requests, market fares and connections after today’s deliveries. Try a split and then swap towns. Check **Both days** for the combined earnings and new stamps. The forecast assumes you keep the same buildings. Building between trains raises the second fare by $4.
+
+**Esc** returns to today’s grid without changing either ticket. **Book today • Pencil in tomorrow** reserves only the first train. Fill the tender and depart as usual. Changing either destination before departure clears the note.
+
+After arrival, **R** highlights the penciled train. Book it, choose another pair or **Erase note**. The note survives saving and resuming, and expires when that day’s train leaves or the charter ends.
+
 ### Look back at a journey
 
 Choose **Log** or press **G** at the depot after your first trip. The train register keeps the last seven departures. Pick a day to see who rode, what you carried, each fare and bonus, and the deliveries that happened together. The total covers earnings before construction spending. A donated booking shows up as **Donated**. A photograph joins the notes once you develop it. Older saves start recording on the next departure.
