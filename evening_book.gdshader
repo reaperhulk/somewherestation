@@ -38,5 +38,22 @@ void fragment(){
 		float bars = min(abs(p.y),abs(abs(p.y)-0.143));
 		float e = min(max(abs(p.x+0.17)-0.04,abs(p.y)-0.16),max(abs(p.x)-0.2,bars-0.022));
 		ALBEDO = mix(layer.y==1. ? paper : vec3(0.36,0.03,0.018),layer.y==1. ? vec3(0.13,0.02,0.01) : gilt,1.-smoothstep(0.,0.01+fwidth(e),e));
+	} else if (layer.x==5.) {
+		// Exposed flap, two creases and a drop of sealing wax.
+		vec2 p = vec2((local.x-0.07)*2.03,local.z);
+		float aa = clamp(fwidth(p.x)+fwidth(p.y),0.015,0.24)*0.5;
+		float flap = p.y-0.14+abs(p.x)*0.75;
+		float fold = 1.-smoothstep(0.,0.024+aa,abs(flap));
+		float hem = 1.-smoothstep(0.,0.04+aa,0.5-abs(p.y));
+		vec3 wax = layer.y==0. ? vec3(0.52,0.024,0.009) :
+			(layer.y==1. ? vec3(0.01,0.22,0.11) : vec3(0.025,0.098,0.36));
+		vec2 seal = p-vec2(0.,0.09);
+		float r = length(seal);
+		float drop = 1.-smoothstep(0.185-aa,0.185+aa,r);
+		float rim = 1.-smoothstep(0.008,0.02+aa,abs(r-0.134));
+		wax *= 1.-0.42*rim-1.7*seal.y;
+		vec3 ivory = paper*(0.96-0.53*fold-0.23*hem-0.14*step(0.,flap));
+		ALBEDO = mix(ivory,wax,drop);
+		ROUGHNESS = 0.91-0.55*drop;
 	} else { ALBEDO = base; }
 }

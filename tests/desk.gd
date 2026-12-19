@@ -4151,9 +4151,36 @@ func check_connections():
 	case_key(KEY_I)
 	assert(ui.page=="tale_index" and ui.tale_index==0)
 	press("See the bound book")
-	assert(volume.binding==0 and volume.multimesh.instance_count==5)
+	assert(volume.binding==0 and volume.multimesh.instance_count==14 and volume.letters==511)
 	assert(volume.editions==27 and ui.guide.visible)
 	await capture("evening-bound")
+	for slot in range(1,10):
+		assert(ui.guide.slot(ui.guide.hook(slot))==slot)
+		case_key(KEY_DOWN)
+		assert(ui.guide.selected==slot)
+	await capture("evening-envelope")
+	case_key(KEY_ENTER)
+	assert(ui.page=="postscripts" and s.charter.tales.TALES[ui.tale_index][2]==8)
+	case_key(KEY_ESCAPE)
+	press("See the bound book")
+	assert(ui.guide.selected==0)
+	click_hook(5)
+	assert(ui.page=="postscripts" and s.charter.tales.TALES[ui.tale_index][2]==4)
+	case_key(KEY_ESCAPE)
+	press("See the bound book")
+	# A seat answer can add a tab to an existing stack at the same height.
+	s.charter.tales.printed = s.charter.tales.required[7]
+	s.seats.choices[7] = -1
+	game.refresh()
+	assert(volume.letters==0 and volume.multimesh.instance_count==3)
+	s.seats.choices[7] = 0
+	game.refresh()
+	assert(volume.letters==128 and volume.multimesh.instance_count==4)
+	assert(volume.step(0,-1)==8 and volume.step(8,1)==0)
+	assert(ui.guide.slot(ui.guide.hook(8))==8 and ui.guide.slot(ui.guide.hook(7))==-1)
+	await capture("evening-first-letter")
+	s.charter.tales.printed = (1<<27)-1
+	game.refresh()
 	game.platform_view()
 	assert(not volume.visible)
 	game.reset_view()

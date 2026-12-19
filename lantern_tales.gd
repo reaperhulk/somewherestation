@@ -195,6 +195,15 @@ const POSTSCRIPTS := [
 	"The children added one more name to the nurse’s list. It’s yours. They’ve put a chair by the window so you can see the evening train go by."]
 ]
 
+# The depot checks all nine letters on refresh. Share the issue masks
+# across games and avoid rebuilding each writer’s list during that check.
+static var required := PackedInt32Array()
+
+func _init():
+	if required.is_empty():
+		required.resize(9)
+		for n in TALES.size(): required[TALES[n][2]] |= 1<<n
+
 func issues(writer: int) -> Array[int]:
 	var result: Array[int] = []
 	for n in TALES.size():
@@ -204,8 +213,7 @@ func issues(writer: int) -> Array[int]:
 func postscript(s, writer: int) -> String:
 	var pick: int = s.seats.choices[writer]
 	if pick<0: return ""
-	for n in issues(writer):
-		if not (printed & (1<<n)): return ""
+	if (printed & required[writer])!=required[writer]: return ""
 	return POSTSCRIPTS[writer][pick]
 
 func build_postscripts(ui, n: int):

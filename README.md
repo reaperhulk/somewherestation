@@ -231,6 +231,10 @@ Print all three issues and answer the writer’s window-seat question to receive
 
 After the dedication, choose **See the papers** at the foot of the index to visit the barrel beside the ticket window. Each issue thickens the stack. When the collection is complete, choose **See the bound book** to see the blue cloth, gilt lantern and bookmark. Click the cover or press **Return** to reopen the index. You can also press **D** repeatedly to reach the barrel after the other depot views.
 
+Each completed postscript adds a folded envelope to the right edge of the papers. The seals follow the ticket rows, red for Red Bluff, green for Cottonwood and blue for Silver Bend. Click an envelope or use the arrow keys and **Return** to read the letter. The arrows skip empty spaces and wrap back to the cover. **Esc** returns to that passenger’s entry in the index.
+
+The nine envelopes share the book’s shadowless box batch. Each adds 12 triangles, with up to 108 extra triangles and no additional draw call. The whole display disappears beyond 11 units. Compare **evening-first-letter**, **evening-envelope** and **evening-gold** in the Linux gallery.
+
 With a stamp selected, the camera starts beside the coach and follows it out of the station. The first three occupied windows represent Red Bluff, Cottonwood and Silver Bend. The fourth represents the guest lighting the first lamp. Look for a pupil’s braids for Mrs. Reed, a cornet for Mr. Bell or a surveyor’s field glass for Marta. These silhouettes represent traveling parties and some share a design. Clear all three stamp choices for the locomotive opening.
 
 Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town without a selected stamp remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.

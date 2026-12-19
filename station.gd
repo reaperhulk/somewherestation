@@ -1122,6 +1122,7 @@ func porter_view(i: int):
 
 func evening_view():
 	reset_view()
+	desk.guide.select(0)
 	focus = EveningBook.FOCUS
 	yaw = -1.43
 	pitch = 1.08

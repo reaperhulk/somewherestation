@@ -105,7 +105,8 @@ func sync():
 	visible = available()
 	if visible:
 		if at_line(): selected = clampi(selected,0,ui.game.scenery.porter_line.guests.size()-1)
-		elif at_book(): selected = 0
+		elif at_book():
+			if not ui.game.scenery.evening_book.has_tab(selected): selected = 0
 		elif at_replies():
 			selected = clampi(selected,0,ui.s.spares.replies.size()-1)
 		elif at_pictures():
@@ -132,6 +133,8 @@ func hook(index: int, y := 0.0) -> Vector2:
 	if at_line(): return g.camera.unproject_position(g.PorterLine.center(index)+Vector3.UP*y)
 	if at_book():
 		var book = g.scenery.evening_book
+		if index>0:
+			return g.camera.unproject_position(book.to_global(book.envelope(index)+Vector3.BACK*y))
 		return g.camera.unproject_position(book.to_global(Vector3(0,book.height,y)))
 	if at_replies():
 		return g.camera.unproject_position(g.Replies.center(index)+Vector3.UP*y)
@@ -223,7 +226,9 @@ func show_picture(index: int):
 
 func visit(index: int):
 	if at_book():
-		ui.open("tale_index")
+		if index==0: ui.open("tale_index")
+		elif ui.game.scenery.evening_book.has_tab(index):
+			ui.show_postscripts(ui.s.charter.tales.issues(index-1)[0])
 		return
 	if at_pictures():
 		show_picture(index)
@@ -272,7 +277,11 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
-		if at_book() and event.keycode in [KEY_LEFT,KEY_RIGHT]: return false
+		if at_book() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			var book = ui.game.scenery.evening_book
+			if not book.letters: return false
+			select(book.step(selected,-1 if event.keycode in [KEY_LEFT,KEY_UP] else 1))
+			return true
 		if at_replies() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			var count: int = ui.s.spares.replies.size()
 			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
@@ -343,7 +352,12 @@ func _draw():
 		return
 	if at_book():
 		var book = ui.game.scenery.evening_book
-		draw_tip("Lantern tales","Open the book" if book.binding>=0 else "%d of 27 printed"%book.editions,0.16)
+		if selected:
+			draw_tip(ui.s.letters.WRITERS[selected-1],"Read postscript",0.014)
+		else:
+			var action := "Open the book" if book.binding>=0 else "%d of 27 printed"%book.editions
+			if book.letters: action += "    /    Arrows for letters"
+			draw_tip("Lantern tales",action,0.16)
 		return
 	if at_replies():
 		var key: int = ui.game.scenery.replies.keys[selected]
