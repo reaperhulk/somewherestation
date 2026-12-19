@@ -7,6 +7,16 @@ const SHADE := "561911"
 const TIRE := "74727a"
 const BRASS := "d89b4f"
 static var casting: ArrayMesh
+static var distant: ArrayMesh
+var small := false
+
+# At 28 pixels across, a twelve-sided tire deviates from the circle by
+# less than half a pixel. Keep the near casting until below 24 pixels.
+func select_detail(depth: float, diameter_at_unit_depth: float):
+	var reduced := depth*(28. if small else 24.)>diameter_at_unit_depth
+	if reduced==small: return
+	small = reduced
+	multimesh.mesh = distant if small else casting
 
 func _init():
 	if not casting:
@@ -17,13 +27,7 @@ func _init():
 			[0.378,0.08,RED],[0.339,0.08,SHADE],[0.339,-0.08,SHADE],[0.42,-0.08]])
 		for i in 12:
 			spoke(tool,TAU*i/12)
-		# A crescent of cast iron balances the crank on the opposite side.
-		turn(tool,[[0.36,0.088,RED],[0.244,0.088,SHADE],[0.244,-0.055,SHADE],
-			[0.36,-0.055,SHADE],[0.36,0.088]],8,16)
-		for i in [8,16]:
-			var r := radial(i)
-			var outward := r.cross(Vector3.BACK) * (1 if i==8 else -1)
-			panel(tool,r*0.244,r*0.36,-0.055,0.088,outward,SHADE)
+		counterweight(tool,1)
 		# The boss and rim carry the spoke ends. The crank pin rides on
 		# the wider first spoke, under the two connecting rods.
 		turn(tool,[[0.099,-0.057,RED],[0.099,0.084,BRASS],[0.082,0.10,BRASS],[0.065,0.10]],0,SEGMENTS,2)
@@ -32,11 +36,32 @@ func _init():
 		var paint := ShaderMaterial.new()
 		paint.shader = preload("res://metalwork.gdshader")
 		casting.surface_set_material(0,paint)
+		# Keep both faces of every spoke, the open gaps, the red rim
+		# and the counterweight. Merge the narrow bevels into the faces.
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		turn(tool,[[0.42,-0.08,TIRE],[0.42,0.08,"c4bdb0"],[0.378,0.08,RED],
+			[0.339,0.08,SHADE],[0.339,-0.08,SHADE],[0.42,-0.08]],0,SEGMENTS,2)
+		for i in 12:
+			spoke(tool,TAU*i/12)
+		counterweight(tool,2)
+		turn(tool,[[0.099,-0.057,RED],[0.099,0.10,BRASS],[0.065,0.10]],0,SEGMENTS,2)
+		tool.index()
+		distant = tool.commit()
+		distant.surface_set_material(0,paint)
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = casting
 	multimesh.instance_count = 4
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func counterweight(tool: SurfaceTool, step: int):
+	# A crescent of cast iron balances the crank on the opposite side.
+	turn(tool,[[0.36,0.088,RED],[0.244,0.088,SHADE],[0.244,-0.055,SHADE],
+		[0.36,-0.055,SHADE],[0.36,0.088]],8,16,step)
+	for i in [8,16]:
+		var r := radial(i)
+		var outward := r.cross(Vector3.BACK) * (1 if i==8 else -1)
+		panel(tool,r*0.244,r*0.36,-0.055,0.088,outward,SHADE)
 
 func radial(i: int) -> Vector3:
 	var angle := TAU*(i%SEGMENTS)/SEGMENTS

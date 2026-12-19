@@ -12,7 +12,7 @@ func check_trip():
 	assert(check_wave(game))
 	assert(check_steps(game))
 	assert(check_contacts(game))
-	assert(check_drivers(game.mechanism))
+	assert(check_driver_detail(game))
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
@@ -980,14 +980,31 @@ func check_wave(game) -> bool:
 	assert(boarding.joints[4].basis.is_equal_approx(Basis.IDENTITY))
 	return true
 
-func check_drivers(drive) -> bool:
+func check_driver_detail(game) -> bool:
+	var drive = game.mechanism
+	var wheels = drive.drivers
+	var initial: bool = wheels.small
+	var batch: MultiMesh = wheels.multimesh
+	var poses := []
+	for i in 4: poses.append(batch.get_instance_transform(i))
+	# Test both directions through the band between thresholds.
+	for diameter in [30,26,23,26,30]:
+		var expected: bool = wheels.small if diameter==26 else diameter<24
+		wheels.select_detail(10.,10.*diameter)
+		assert(wheels.small==expected and batch==wheels.multimesh)
+		assert(check_drivers(drive,expected))
+		for i in 4: assert(poses[i]==batch.get_instance_transform(i))
+	if initial: wheels.select_detail(10.,200.)
+	return true
+
+func check_drivers(drive, reduced: bool) -> bool:
 	var wheels: MultiMesh = drive.drivers.multimesh
 	assert(wheels.instance_count==4 and wheels.mesh.get_surface_count()==1)
 	var arrays := wheels.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	assert(indices.size()/3<=550)
+	assert(indices.size()/3==(300 if reduced else 524))
 	var tread := 0
 	for v in points:
 		var r := Vector2(v.x,v.y).length()

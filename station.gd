@@ -129,6 +129,7 @@ func _ready():
 	chime.position = scenery.platform.FACE
 	add_child(camera)
 	camera.fov = 37
+	get_viewport().size_changed.connect(scale_drivers)
 	camera.attributes = CameraAttributesPractical.new()
 	camera.environment = Environment.new()
 	var env := camera.environment
@@ -419,6 +420,7 @@ func configure():
 	shrubs.visible_instance_count = int(shrubs.instance_count*[0.55,0.82,1.0][quality])
 	get_viewport().scaling_3d_scale = [0.67,0.85,1.0][quality]
 	get_viewport().msaa_3d = [0,0,2][quality]
+	scale_drivers()
 	camera.environment.ssao_enabled = quality>0
 	camera.attributes.dof_blur_far_enabled = quality>0
 	camera.attributes.dof_blur_near_enabled = quality>0
@@ -1515,9 +1517,24 @@ static func behind_depot(eye: Vector3) -> bool:
 		if lerpf(eye.y,hi.y,t)>1.93: return false
 	return true
 
+var driver_pixels := 0.
+
+func scale_drivers():
+	var viewport := get_viewport()
+	driver_pixels = viewport.size.y*viewport.scaling_3d_scale*mechanism.RADIUS/tan(deg_to_rad(camera.fov*0.5))
+	fit_drivers()
+
+func fit_drivers():
+	# The four hubs lie within 0.65 units of their midpoint. Use
+	# camera depth to keep tires near the frame edges detailed too.
+	var center: Vector3 = cars[0].transform*Vector3(0.545,0.60,0.)
+	var depth := (camera.position-center).dot(camera.basis.z)
+	mechanism.drivers.select_detail(depth-0.65,driver_pixels)
+
 func update_view():
 	# Leave stationary stock alone while the windmill and steam animate.
-	if journey != last_journey:
+	var train_changed := journey != last_journey
+	if train_changed:
 		position_train()
 	# Lift the mountain away for an unobstructed ride through the cut.
 	tunnel.visible = not follow
@@ -1539,6 +1556,7 @@ func update_view():
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and distance==last_distance and desk.controls.visible==last_hud:
+		if train_changed: fit_drivers()
 		return
 	if last_distance<0 or (distance<=2.0)!=(last_distance<=2.0): frame_shadows()
 	last_focus = focus
@@ -1547,6 +1565,7 @@ func update_view():
 	last_hud = desk.controls.visible
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*distance
 	camera.look_at(focus)
+	fit_drivers()
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
