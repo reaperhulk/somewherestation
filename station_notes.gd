@@ -1,0 +1,120 @@
+extends RefCounted
+
+# Build links from the restored railway. No second list to sync with saves.
+const PER_PAGE := 6
+var page := 0
+
+func collect(ui) -> Array:
+	var s = ui.s
+	var entries := []
+	if s.done==7:
+		entries.append(["Return to train    /    Ready to depart    +$%d"%s.quote(),ui.close])
+	elif s.day>1:
+		entries.append(["Review today’s bookings    /    Fare planner",ui.open.bind("planner")])
+	else:
+		var kind := int(s.manifest[0]>=0)
+		if s.manifest[kind]<0:
+			entries.append(["Choose "+s.TASKS[kind].to_lower(),ui.choose.bind(kind)])
+		else:
+			entries.append(["Return to train    /    Fill the tender",ui.close])
+	for town in 3:
+		if s.charter.held[town]:
+			entries.append([s.TOWNS[town]+"    /    "+s.charter.needs(s,town),ui.read_waybill.bind(town)])
+	if s.district.pledge>=0:
+		entries.append(["Donated trip    /    "+s.district.NAMES[s.district.pledge],ui.open.bind("town")])
+	if s.letters.draft>=0:
+		var writer: int = s.letters.draft/2
+		entries.append(["Unsent reply    /    "+s.letters.WRITERS[writer],ui.read_letter.bind(writer)])
+	if s.introductions.invited>=0:
+		var i: int = s.introductions.invited
+		entries.append(["Shared carriage    /    "+s.introductions.names(s,i),carriage.bind(ui,i)])
+	var trip = s.picnic
+	if not trip.dates.is_empty():
+		if not trip.finished():
+			entries.append(["Crew picnic    /    %d of 3 guests"%[3-trip.dates.count(0)],ui.open.bind("picnic")])
+		elif -1 in trip.votes:
+			entries.append(["Crew picnic    /    %d of 3 votes"%[3-trip.votes.count(-1)],ui.open.bind("picnic")])
+	if not s.glassworks.draft.is_empty():
+		entries.append(["Stained glass    /    "+s.glassworks.SHOPS[s.glassworks.shop_index()],ui.open.bind("glassworks")])
+	if not s.quilt.turns.is_empty():
+		entries.append(["Valley quilt    /    %d of 9 squares"%s.quilt.count(),ui.open.bind("quilts")])
+	if s.lost.witness>=0:
+		entries.append(["Lost and found    /    "+s.lost.ITEMS[s.lost.returned],ui.open.bind("lost")])
+	if s.line.site>=0:
+		entries.append(["Signal line    /    "+s.line.SITES[s.line.site],ui.open.bind("signals")])
+	if s.stars.chart>=0 and s.stars.count()<3:
+		entries.append(["Star club    /    %d of 3 charts"%s.stars.count(),ui.open.bind("stars")])
+	if s.garden.seed>=0:
+		entries.append(["Platform garden    /    "+s.garden.SEEDS[s.garden.seed],ui.open.bind("garden")])
+	if s.library.packed>=0:
+		entries.append(["Library parcel    /    "+s.library.TITLES[s.library.packed],ui.open.bind("library")])
+	for town in 3:
+		if s.wire.stage[town]==s.wire.KEY:
+			entries.append(["Telegraph call    /    "+s.TOWNS[town],ui.begin_call.bind(town)])
+		elif s.wire.stage[town] in [s.wire.FREIGHT,s.wire.PASSENGER]:
+			entries.append(["Telegraph line    /    "+s.TOWNS[town],ui.open.bind("wire")])
+	if s.show.leg:
+		entries.append(["Exhibition    /    %d of 3 legs"%s.show.leg,ui.open.bind("exhibition")])
+	if s.album.selected>=0:
+		entries.append(["Photograph    /    "+s.album.SCENE[s.album.selected],ui.open.bind("album")])
+	for town in 3:
+		if s.hotel.rooms[town] in [s.hotel.VISITING,s.hotel.PACKED]:
+			entries.append(["Copper Hotel    /    "+s.hotel.task(town),ui.meet_guest.bind(town)])
+	if s.scales.count()==9:
+		var yard = s.yard
+		if yard.tracks!=yard.GOAL and (yard.moves or (yard.best[0] and 0 in yard.best)):
+			entries.append(["Switching yard    /    "+yard.TITLES[yard.index],switches.bind(ui)])
+		elif yard.best[0] and 0 in yard.best:
+			entries.append(["Switching yard    /    %d of 9 lists"%(9-yard.best.count(0)),switches.bind(ui)])
+	else:
+		for i in 9:
+			if s.scales.rear[i]!=3 and not s.scales.balanced(i) and s.scales.available(s,i):
+				entries.append(["Freight scales    /    "+s.CARGO[i/3][i%3],slip.bind(ui,i)])
+	return entries
+
+func carriage(ui, i: int):
+	ui.seat_return = ""
+	ui.show_carriage(i)
+
+func slip(ui, i: int):
+	ui.scale_return = ""
+	ui.next_slip(i)
+
+func switches(ui):
+	ui.scale_return = ""
+	ui.scale_index = ui.s.scales.next(ui.s)
+	ui.open_yard()
+
+func visit(ui, action: Callable):
+	if ui.cover.visible: ui.cover.enter_station()
+	else: ui.close()
+	action.call()
+
+func turn(ui, offset: int):
+	page += offset
+	ui.open("notes")
+
+func build(ui, previous: String):
+	if previous!="notes": page = 0
+	var entries := collect(ui)
+	var pages := ceili(float(entries.size())/PER_PAGE)
+	ui.sheet.add_theme_constant_override("separation",7)
+	ui.heading("Station notes    /    Day %d"%ui.s.day)
+	var towns := []
+	for i in 2:
+		var town: int = ui.s.manifest[i]
+		towns.append(ui.s.TOWNS[town] if town>=0 else "Open")
+	ui.label(ui.sheet,"Passengers    /    "+towns[0]+"     •     Freight    /    "+towns[1],17,ui.GREEN,true)
+	ui.label(ui.sheet,("Tender full" if ui.s.done&4 else "Needs water")+"    •    $%d on hand"%ui.s.funds,17,ui.RED,true)
+	ui.copy("Choose a note to return to work. Your train waits until you dispatch it.")
+	for index in range(page*PER_PAGE,mini(entries.size(),(page+1)*PER_PAGE)):
+		var entry: Array = entries[index]
+		ui.button(ui.sheet,entry[0],visit.bind(ui,entry[1]),ui.RED if index==0 else ui.GREEN)
+	if pages>1:
+		ui.label(ui.sheet,"Page %d of %d"%[page+1,pages],16,ui.GREEN,true)
+		if page+1<pages: ui.button(ui.sheet,"Next page",turn.bind(ui,1))
+		if page>0: ui.button(ui.sheet,"Previous page",turn.bind(ui,-1))
+	if ui.cover.visible:
+		ui.button(ui.sheet,"Back to title    /    Esc",ui.cover.return_to_cover,ui.INK)
+	else:
+		ui.button(ui.sheet,"Back to ledger    /    Esc",ui.open.bind("menu"),ui.INK)

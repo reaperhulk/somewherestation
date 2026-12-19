@@ -5,6 +5,7 @@ var desk
 var game
 var column := VBoxContainer.new()
 var start_button: Button
+var notes_button: Button
 var elapsed := 0.0
 var fresh := false
 var message: Label
@@ -38,6 +39,7 @@ func rule():
 	column.add_child(bar)
 
 func show_cover():
+	column.show()
 	for item in column.get_children():
 		column.remove_child(item)
 		item.queue_free()
@@ -100,6 +102,9 @@ func show_cover():
 	start_button = desk.button(column,"Begin your first day" if fresh else "Continue railway",enter_station,desk.RED)
 	start_button.custom_minimum_size.y = 56
 	start_button.add_theme_font_size_override("font_size",19)
+	notes_button = null
+	if not fresh and (s.level!=4 or s.celebrated):
+		notes_button = desk.button(column,"Station notes",settings.bind("notes"))
 	desk.button(column,"How to play",settings.bind("welcome"))
 	desk.button(column,"Settings",settings.bind("options"))
 	desk.button(column,"Quit",quit_game,desk.INK)
@@ -116,10 +121,12 @@ func settings(which: String):
 	desk.open(which)
 
 func return_to_cover():
+	var notes: bool = desk.page=="notes" and notes_button!=null
 	desk.page = "cover"
 	desk.shade.hide()
 	column.show()
-	start_button.grab_focus()
+	if notes: notes_button.grab_focus()
+	else: start_button.grab_focus()
 
 func enter_station():
 	hide()

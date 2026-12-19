@@ -8,6 +8,8 @@ Download **Somewhere-Station** from the latest successful [Railway run](https://
 
 Choose **Begin your first day** for a new game or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
+On a saved railway, choose **Station notes** on the title screen or press **Esc** at the depot and select it in the ledger. Check both bookings, the tender and available cash. Follow a note to an open waybill, an unsent reply, a waiting guest or a puzzle in progress. **Next page** appears when there are more than six notes. Opening a note never dispatches the train. The first night train keeps its own welcome screen.
+
 Choose **How to play** and **Practice two trains** to try the fare grid without changing your save. Use the arrow keys to compare fares, Tab to reach **Send practice train** and Return to dispatch. Follow the two highlighted fares to see how split deliveries earn two stamps, or choose your own routes. Escape returns to the guide.
 
 ### The stationmaster’s charter

@@ -542,6 +542,8 @@ func _unhandled_input(event):
 				return
 			if desk.guide.reading:
 				desk.close()
+			elif desk.page=="notes":
+				desk.open("menu")
 			elif desk.page=="finale":
 				desk.leave_dedication()
 			elif desk.page=="receipts":

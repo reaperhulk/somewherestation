@@ -8,6 +8,7 @@ const RED = "963e27"
 var game
 var s
 var page := ""
+var notes := preload("res://station_notes.gd").new()
 var guide := preload("res://pin_guide.gd").new()
 var scale_index := -1
 var siding := -1
@@ -700,10 +701,14 @@ func open(which: String):
 			copy("This replaces your active station. A copy of your current save will be kept in station.previous.cfg.")
 			button(sheet,"Start over",game.restart,RED)
 			button(sheet,"Back",open.bind("menu"))
+		"notes":
+			notes.build(self,previous)
 		"menu":
 			heading("Station ledger")
 			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. D shows the depot, F follows the train, P shows boarding, T cycles Main Street and the porches, L toggles dusk, M toggles sound and H hides the controls.")
 			button(sheet,"Resume",close,RED)
+			if not game.moving:
+				button(sheet,"Station notes",open.bind("notes"))
 			button(sheet,"How to play",open.bind("welcome"))
 			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
 			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
@@ -741,6 +746,8 @@ func open(which: String):
 		favorite_slot = -1
 	elif page=="picnic" and previous=="picnic_guest" and picnic_focus:
 		picnic_focus.grab_focus()
+	elif page=="menu" and previous=="notes":
+		choices[1].grab_focus()
 	elif page=="register":
 		logbook.focus_days()
 	elif page in ["planner","practice"]:
