@@ -7,11 +7,13 @@ varying vec2 metres;
 varying vec3 paint;
 
 void vertex() {
-	vec3 size = vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
-	vec3 p = VERTEX*size;
-	vec3 n = abs(NORMAL);
-	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
-	metres += MODEL_MATRIX[3].xz;
+	// This five-sided stone has only an equator and two poles. The
+	// equator projects at y=0 and the poles project at x=z=0, so only
+	// one horizontal scale contributes to the texture at any vertex.
+	bool side = abs(NORMAL.x)>0.7;
+	vec3 axis = side ? MODEL_MATRIX[2].xyz : MODEL_MATRIX[0].xyz;
+	float u = (side ? VERTEX.z : VERTEX.x)*length(axis);
+	metres = vec2(u,0.) + MODEL_MATRIX[3].xz;
 	paint = COLOR.rgb;
 }
 

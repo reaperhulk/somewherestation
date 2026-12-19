@@ -35,6 +35,16 @@ func check_stone(rock: ArrayMesh):
 	var indices: PackedInt32Array = before[Mesh.ARRAY_INDEX]
 	var faces: PackedInt32Array = after[Mesh.ARRAY_INDEX]
 	assert(rock.surface_get_array_len(0)==15 and faces.size()==30)
+	# Verify the single-axis shortcut in stone.gdshader against the
+	# full three-way projection with distinct scales on all axes.
+	var scale := Vector3(1.4,0.89,1)
+	for i in after[Mesh.ARRAY_VERTEX].size():
+		var point: Vector3 = after[Mesh.ARRAY_VERTEX][i]*scale
+		var n: Vector3 = after[Mesh.ARRAY_NORMAL][i].abs()
+		var full := Vector2(point.z if n.x>0.7 else point.x,point.y)
+		if n.y>0.7: full = Vector2(point.x,point.z)
+		var projected := Vector2(point.z if n.x>0.7 else point.x,0)
+		assert(full.distance_to(projected)<0.000001)
 	# Each corner must retain the original sector's tangent, even at
 	# coincident poles. The committed surface packs the tangent frame.
 	var cursor := 0
