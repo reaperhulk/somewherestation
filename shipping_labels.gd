@@ -6,12 +6,14 @@ const STEP := 0.39
 const PRINT := preload("res://art/brands.png")
 var count := 0
 var tags := 0
+var replies := 0
 
 static func crate(i: int) -> Vector3:
 	return CENTER+Vector3(i/3-1,1-i%3,0)*STEP
 
 func mount(s):
 	count = s.scales.count()
+	replies = s.spares.replies.size()
 	tags = 0
 	position = CENTER+Vector3.BACK*0.225
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -48,6 +50,18 @@ func mount(s):
 		for index in [0,1,3,0,3,4,1,2,3]: surface.add_index(base+index)
 		base += 5
 		tags += 1
+	# Each clipping belongs to two crates. Keep the newest at the top,
+	# in reading order. Five fit between the upper and lower battens.
+	for i in 9:
+		var others: Array = s.spares.neighbors(i)
+		for n in others.size():
+			var sealed := int(s.spares.sent(i,others[n])>=0)
+			var center := crate(i)-CENTER+Vector3(0.162,0.106-0.053*n,0.011)
+			for corner in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
+				surface.set_uv((Vector2(96*sealed+8,966)+corner*Vector2(80,52))/atlas)
+				surface.add_vertex(center+Vector3((corner.x-0.5)*0.049,(0.5-corner.y)*0.032,0))
+			for index in [0,1,2,0,2,3]: surface.add_index(base+index)
+			base += 4
 	var paint := StandardMaterial3D.new()
 	paint.albedo_texture = PRINT
 	paint.roughness = 0.9

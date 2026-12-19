@@ -366,7 +366,7 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
-		if street and street.brands and street.brands.tags!=9-service.spares.dates.count(0):
+		if street and street.brands and (street.brands.tags!=9-service.spares.dates.count(0) or street.brands.replies!=service.spares.replies.size()):
 			street.mark_crates(service)
 		chime.silence()
 		scenery.crane.clear_track(scenery.platform.parts)

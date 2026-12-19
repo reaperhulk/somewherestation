@@ -1762,8 +1762,8 @@ func run():
 			spare.choices = [0,1,0,1,0,1,0,1,0]
 			game.street.mark_crates(game.service)
 			var labels: Mesh = game.street.brands.mesh
-			assert(labels.get_surface_count()==1 and labels.get_faces().size()==189)
-			assert(game.street.brands.tags==9 and labels.surface_get_array_len(0)==117)
+			assert(labels.get_surface_count()==1 and labels.get_faces().size()==189+20*6)
+			assert(game.street.brands.tags==9 and labels.surface_get_array_len(0)==117+20*4)
 			var coords: PackedVector2Array = labels.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 			for label in 9:
 				var receiving: int = spare.route(label,spare.choices[label])%3
@@ -1789,6 +1789,29 @@ func run():
 			press("Ask Inés")
 			assert(spare.edition==58 and spare.paper_route()==5)
 			spare.send_paper(game.service)
+			game.street.mark_crates(game.service)
+			assert(game.street.brands.replies==1 and spare.unanswered(5)==[1,2])
+			var mail_uv: PackedVector2Array = game.street.brands.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+			var sealed := 0
+			for k in range(117,mail_uv.size(),4):
+				if mail_uv[k].x*768>96: sealed += 1
+			assert(sealed==2)
+			ui.close()
+			ui.controls.show()
+			game.crate_view(5)
+			game.update_view()
+			await capture("tag-replies")
+			case_key(KEY_U)
+			assert(ui.page=="local_news" and ui.guide.reading and ui.local_index==1 and ui.scale_index==5)
+			await capture("crate-news")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and ui.guide.visible and ui.guide.selected==5)
+			ui.controls.hide()
+			ui.spare_slip(5)
+			press("Unanswered")
+			assert(ui.local_index==1 and not ui.guide.reading)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="spares")
 			ui.spare_slip(5)
 			press("Local news")
 			await capture("paper-answer")
@@ -1848,6 +1871,9 @@ func run():
 			game.service.day = 28
 			game.refresh()
 			assert(board.keys.size()==18 and board.multimesh.instance_count==18)
+			game.street.mark_crates(game.service)
+			assert(game.street.brands.mesh.get_faces().size()==189+36*6)
+			for label in 9: assert(spare.unanswered(label).is_empty())
 			for i in 18: assert(ui.guide.slot(ui.guide.hook(i))==i)
 			await capture("pinned-full")
 			case_key(KEY_LEFT)

@@ -142,7 +142,12 @@ func build(ui):
 		ui.copy(LETTERS[i][choices[i]])
 		var count := neighbors(i).size()
 		if count:
-			ui.button(ui.sheet,"Local news    /    %d"%count,ui.read_local.bind(0))
+			var news := HBoxContainer.new()
+			ui.sheet.add_child(news)
+			ui.button(news,"Local news    /    %d"%count,ui.read_local.bind(0)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var pending := unanswered(i)
+			if not pending.is_empty():
+				ui.button(news,"Unanswered    /    %d"%pending.size(),ui.read_local.bind(pending[0]),ui.RED)
 		else:
 			ui.copy("Send another parcel here to see the two gifts meet in the local paper.")
 		if not requests(s,town).is_empty():
@@ -266,6 +271,14 @@ func sent(i: int, j: int) -> int:
 	if replies.has(10*j+i): return 10*j+i
 	return -1
 
+# Return a clipping index in the same order as Next clipping.
+func unanswered(i: int) -> Array:
+	var others := neighbors(i)
+	var indices := []
+	for n in others.size():
+		if sent(i,others[n])<0: indices.append(n)
+	return indices
+
 func valid_pair(key: Variant) -> bool:
 	return key is int and key in range(89) and key%10 in neighbors(key/10)
 
@@ -341,7 +354,8 @@ func paper(ui):
 	ui.copy(OFFERS[i][choices[i]]+"    +    "+OFFERS[j][choices[j]])
 	copies(ui,i,j)
 	if ui.guide.reading:
-		ui.button(ui.sheet,"Back to the doors    /    Esc",ui.close,ui.INK)
+		var back := "Back to the crates" if ui.guide.at_crates() else "Back to the doors"
+		ui.button(ui.sheet,back+"    /    Esc",ui.close,ui.INK)
 		return
 	if others.size()>1:
 		ui.button(ui.sheet,"Next clipping",ui.read_local.bind((ui.local_index+1)%others.size()))

@@ -1854,6 +1854,9 @@ func check_spares() -> bool:
 					assert(s.dispatch()==revenue and s.spares.edition==-1)
 					assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
 					assert(s.spares.sent(i,j)==key and s.spares.sent(j,i)==key)
+					for crate in [i,j]:
+						var open: Array = s.spares.unanswered(crate)
+						assert(open.size()==4 and s.spares.neighbors(crate).find(i+j-crate) not in open)
 					assert(s.spares.replies[key]==s.day-1 and not s.spares.fold(10*other+reader))
 					var note: String = s.register.entries[0].notes[0]
 					assert(story[0] in note and s.spares.POSTSCRIPTS[reader][archive.choices[reader]] in note)

@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 from math import sin, cos, pi
 
-sheet = Image.new("RGB",(768,960))
+sheet = Image.new("RGB",(768,1024))
 for i, title in enumerate(("STAKES","ROOF TIN","PRESS","POSTS","DESKS","SAPLINGS","MUSIC","PIPES","CLINIC")):
     town = i//3
     ink = ["#8f2c1c","#18523d","#24496a"][town]
@@ -83,4 +83,17 @@ for i, pounds in enumerate((70,160,460,150,100,100,18,340,250)):
     assert font.getlength(text)<188
     d.text((128,33),text,font=font,anchor="mm",fill="#361e16")
     sheet.paste(plate,(256*(i//3),768+64*(i%3)))
+# Two small envelopes for the right batten. Keep a gutter on each side.
+for i in range(2):
+    card = Image.new("RGB",(96,64),"#502810")
+    d = ImageDraw.Draw(card)
+    d.rectangle((8,6,87,57),fill="#f4cb84" if i else "#6e4832",outline="#311c16",width=3)
+    ink = "#74381a" if i else "#ffda89"
+    d.line((11,53,48,23,84,53),fill=ink,width=3)
+    d.polygon([(11,10),(84,10),(48,39)],fill="#ffe2a2" if i else "#6e4832")
+    d.line((11,10,48,39,84,10),fill=ink,width=4)
+    if i:
+        d.ellipse((36,23,60,47),fill="#9f1d13",outline="#671510",width=2)
+        d.arc((40,27,56,43),180,290,fill="#ffac54",width=3)
+    sheet.paste(card,(96*i,960))
 sheet.save("art/brands.png",optimize=True)

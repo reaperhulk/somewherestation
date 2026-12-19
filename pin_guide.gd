@@ -290,6 +290,14 @@ func handle(event: InputEvent) -> bool:
 				var rows := 1+(count-1-selected%6)/6
 				select(selected%6+6*posmod(selected/6+(-1 if event.keycode==KEY_UP else 1),rows))
 			return true
+		if at_crates() and event.keycode==KEY_U:
+			var pending: Array = ui.s.spares.unanswered(selected)
+			if not pending.is_empty():
+				reading = true
+				ui.scale_return = ""
+				ui.scale_index = selected
+				ui.read_local(pending[0])
+			return true
 		if at_crates() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			var column := selected/3
 			var row := selected%3
@@ -439,6 +447,11 @@ func draw_crate(cargo: String, action: String, gold: Color):
 	if ui.s.scales.balanced(selected):
 		lines.append("%d lb at each end"%ui.s.scales.weights(selected).x)
 	lines.append(action)
+	var pending: Array = ui.s.spares.unanswered(selected)
+	if not pending.is_empty():
+		lines.append("Unanswered    %d    /    U"%pending.size())
+	elif not ui.s.spares.neighbors(selected).is_empty():
+		lines.append("All stories answered")
 	if ui.s.scales.available(ui.s,selected): lines.append("Arrows to select    /    Return")
 	var width := 0.
 	for line in lines:
