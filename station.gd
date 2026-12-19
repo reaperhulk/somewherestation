@@ -744,6 +744,9 @@ func _unhandled_input(event):
 		if desk.page=="finale" and event.keycode>=KEY_1 and event.keycode<=KEY_9 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.dedication_ticket.pick(event.keycode-KEY_1)
 			return
+		if event.keycode==KEY_B and desk.page=="tomorrow" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.planner.toggle_project(desk)
+			return
 		if event.keycode==KEY_T and desk.page=="planner" and service.level<4 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.open("tomorrow")
 			return

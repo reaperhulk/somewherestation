@@ -450,7 +450,9 @@ func update():
 	if not game.moving and not (s.done&3) and s.reminder()>=0:
 		var route: int = s.reminder()
 		hint = "Penciled in    •    %s passengers, %s freight    /    R to review"%[s.TOWNS[route/3],s.TOWNS[route%3]]
-		if s.ready_to_build(): hint += "    •    Build in Town"
+		if s.planned_build():
+			hint = "Penciled in    •    "+s.PROJECTS[s.level]+" in Town    /    R to review the train"
+		elif s.ready_to_build(): hint += "    •    Build in Town"
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -885,7 +887,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["finale","tales","tale_index","views","scales","yard","picnic","mandolin","planner","carriage","notebook"] and item is HBoxContainer:
+		if page in ["finale","tales","tale_index","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

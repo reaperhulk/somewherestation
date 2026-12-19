@@ -31,7 +31,7 @@ var level := 0
 var done := 0
 var manifest := [-1,-1]
 var stamps := [0,0,0]
-# Optional charter reminder [departure day, planner cell]. Never a booking.
+# Optional charter reminder [departure day, planner cell, optional project]. Never a booking.
 var penciled := []
 var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
@@ -303,7 +303,7 @@ func available_pair(passenger: int, freight: int) -> bool:
 		return true
 	return district.matches(0,passenger) or district.matches(1,freight)
 
-# Project only the charter, with no construction between the two trains.
+# Project the charter through the first arrival, before construction.
 # Use the same waybill transitions as dispatch, on independent arrays.
 func next_day(key: int):
 	if celebrated or level>=4 or key not in range(9): return null
@@ -316,6 +316,10 @@ func next_day(key: int):
 	future.charter.deliver(future,key/3,key%3,[])
 	future.day += 1
 	return future
+
+# Optional third field records the proposed building, never a purchase.
+func planned_build() -> bool:
+	return penciled.size()==3 and penciled[2]==level and level<3
 
 func reminder(offset := 0) -> int:
 	if not penciled.is_empty() and penciled[0]==day+offset: return penciled[1]
@@ -487,6 +491,7 @@ func improve() -> bool:
 		return false
 	funds -= COSTS[level]
 	last_report = "%s opened. Fares increased by $4 per trip."%PROJECTS[level]
+	if planned_build(): penciled.resize(2)
 	level += 1
 	if level==4:
 		penciled.clear()
@@ -646,7 +651,9 @@ func try_restore(path: String) -> int:
 	manifest = chosen
 	penciled = []
 	var plan = data.get_value("station","penciled",[])
-	if level<4 and integers(plan,2,0) and plan[1]<9:
+	if integers(plan,3,0) and (plan[2]!=level or level>=3):
+		plan = plan.slice(0,2)
+	if level<4 and (integers(plan,2,0) or integers(plan,3,0)) and plan[1]<9:
 		if plan[0]==day or (plan[0]==day+1 and (done&3)==3): penciled = plan
 	last_report = str(data.get_value("station","letter",""))
 	charter = preload("res://charter.gd").new()

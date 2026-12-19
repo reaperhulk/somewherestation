@@ -217,9 +217,11 @@ From day two, choose **Plan** or press **R** while the train is at the depot. Pa
 
 ### Plan two days during the charter
 
-From day two until you light Main Street, highlight today’s train in **R** and press **T** or choose **Plan tomorrow**. The second grid shows tomorrow’s requests, market fares and connections after today’s deliveries. Try a split and then swap towns. Check **Both days** for the combined earnings and new stamps. The forecast assumes you keep the same buildings. Building between trains raises the second fare by $4.
+From day two until you light Main Street, highlight today’s train in **R** and press **T** or choose **Plan tomorrow**. The second grid shows tomorrow’s requests, market fares and connections after today’s deliveries. Try a split and then swap towns. Check **Both days** for the combined earnings and new stamps. The balance shows what you’ll have left after both trains.
 
-**Esc** returns to today’s grid without changing either ticket. **Book today • Pencil in tomorrow** reserves only the first train. Fill the tender and depart as usual. Changing either destination before departure clears the note.
+If the first train earns enough money and stamps to open the freight office, general store or Copper Hotel, press **B** to include that building in the forecast. All nine fares rise by $4 for tomorrow. The balance deducts the building cost. Press **B** again to compare delaying construction. Lighting Main Street ends the charter, so the lamps stay outside this comparison.
+
+**Esc** returns to today’s grid without changing either ticket. **Book today • Pencil in tomorrow** reserves only the first train. If you included a building, you’ll get a reminder to open it in Town after arrival. You decide when to spend the money. Fill the tender and depart as usual. Changing either destination before departure clears the note.
 
 After arrival, **R** highlights the penciled train. Book it, choose another pair or **Erase note**. The note survives saving and resuming, and expires when that day’s train leaves or the charter ends.
 

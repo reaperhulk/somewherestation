@@ -4,6 +4,8 @@ extends RefCounted
 var practice
 var forecast
 var first := -1
+var construction: Button
+var proposal: Label
 var watch_return := false
 var cells := {}
 var selected := -1
@@ -196,7 +198,8 @@ func build(ui, previous: int):
 	ui.sheet.add_theme_constant_override("separation",6)
 	if forecast:
 		ui.heading("Tomorrow    /    Day %d"%s.day)
-		ui.copy("Today    /    %s passengers, %s freight    +$%d\nCompare tomorrow’s fares before any new construction."%[s.TOWNS[first/3],s.TOWNS[first%3],s.funds-ui.s.funds])
+		ui.copy("Today    /    %s passengers, %s freight    +$%d"%[s.TOWNS[first/3],s.TOWNS[first%3],s.funds-ui.s.funds])
+		proposal = ui.label(ui.sheet,"",16,ui.GREEN)
 	elif practice:
 		ui.heading("Practice    /    Train %d of 2"%s.day)
 		if s.day==1:
@@ -286,7 +289,15 @@ func build_grid(ui,s,previous: int):
 	notes.custom_minimum_size = Vector2(684,101) if s.library.funded and s.district.pledge<0 else Vector2(515,60)
 	confirm = ui.button(ui.sheet,"",book.bind(ui),ui.RED)
 	if forecast:
-		ui.button(ui.sheet,"Change today’s train    /    Esc",ui.open.bind("planner"),ui.INK)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		if s.level<3 and s.ready_to_build():
+			construction = ui.button(row,"",toggle_project.bind(ui))
+			construction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(row,"Change today    /    Esc",ui.open.bind("planner"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if construction and previous>=0 and ui.s.planned_build():
+			forecast.improve()
+			update_fares()
 		return
 	if practice:
 		ui.button(ui.sheet,"Back to guide",ui.open.bind("welcome"),ui.INK)
@@ -307,6 +318,20 @@ func build_grid(ui,s,previous: int):
 	var projects: Button = ui.button(links,"Station projects    ·    J",ui.open.bind("projects"))
 	projects.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back to the train",ui.close,ui.INK)
+
+func update_fares():
+	for key in cells:
+		cells[key].text = "$%d\n%s"%[forecast.pair_quote(key/3,key%3),tag(forecast,key/3,key%3)]
+
+func toggle_project(ui):
+	if ui.planner!=self or ui.page!="tomorrow" or not construction: return
+	if forecast.level==ui.s.level:
+		if not forecast.improve(): return
+	else:
+		forecast = ui.s.next_day(first)
+	update_fares()
+	preview(ui,selected)
+	cells[selected].grab_focus()
 
 func focus_grid(choices: Array):
 	for key in cells:
@@ -334,14 +359,23 @@ func preview(ui, key: int):
 	cell.add_theme_stylebox_override("normal",ui.box(ui.RED,6,11))
 	confirm.focus_previous = confirm.get_path_to(cell)
 	confirm.focus_neighbor_top = confirm.focus_previous
-	var back: Button = ui.sheet.get_child(-1)
+	var back: Button = ui.sheet.get_child(-1).get_child(-1) if forecast else ui.sheet.get_child(-1)
 	back.focus_next = back.get_path_to(cell)
 	back.focus_neighbor_bottom = back.focus_next
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
 	var details := effects(s,p,f)
 	if forecast:
-		var cash: int = s.funds-ui.s.funds+s.pair_quote(p,f)
+		var cash: int = ui.s.pair_quote(first/3,first%3)+s.pair_quote(p,f)
+		var balance: int = s.funds+s.pair_quote(p,f)
+		var project: String = s.PROJECTS[ui.s.level]
+		var cost: int = s.COSTS[ui.s.level]
+		if construction:
+			var building: bool = s.level>ui.s.level
+			construction.text = ("Defer "+project if building else "Include "+project)+"    /    B"
+			proposal.text = ("%s  −$%d    •    +$4 tomorrow"%[project,cost] if building else "%s deferred  ($%d)"%[project,cost])+"    •    $%d left"%balance
+		else:
+			proposal.text = "$%d left after both trips    •    "%balance+("%s ends the charter"%project if s.ready_to_build() else "%s needs $%d and %d stamp%s per town"%[project,cost,s.level,"" if s.level==1 else "s"])
 		var stamps: int = ui.s.charter.awards(ui.s,first/3,first%3).size()+s.charter.awards(s,p,f).size()
 		notes.text = "    •    ".join(details)+"\nBoth days    /    "+practice_total(cash,stamps)
 		confirm.text = "Book today    •    Pencil in tomorrow"
@@ -356,7 +390,9 @@ func preview(ui, key: int):
 		notes.text = "\n".join(details)
 		confirm.text = "Send practice train    /    +$%d"%s.pair_quote(p,f)
 		return
-	if s.reminder()==key: details.push_front("Penciled in")
+	if s.reminder()==key:
+		details.push_front("Penciled in")
+		if s.planned_build(): details.append("Build "+s.PROJECTS[s.level]+" in Town for +$4")
 	if s.reminder(1)>=0 and s.manifest==[p,f]:
 		var next: int = s.reminder(1)
 		details.append("Tomorrow    /    %s passengers, %s freight"%[s.TOWNS[next/3],s.TOWNS[next%3]])
@@ -384,6 +420,7 @@ func book(ui):
 		return
 	if forecast:
 		s.penciled = [s.day+1,selected]
+		if forecast.level>s.level: s.penciled.append(s.level)
 	if watch_return and s.return_pay(s.manifest[0],s.manifest[1]):
 		ui.game.platform_view(2)
 	for kind in 2:
