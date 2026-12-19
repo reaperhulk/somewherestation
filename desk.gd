@@ -3165,6 +3165,13 @@ func yard_undo():
 		open_yard()
 		game.store_progress()
 
+func yard_redo():
+	if s.yard.redo():
+		var track: int = s.yard.undo_stack.back().x
+		game.desk_sound(game.SET_DOWN,SIDING_PITCH[track])
+		open_yard()
+		game.store_progress()
+
 func yard_list(i: int):
 	var resumed: bool = s.yard.parked.has(i)
 	s.yard.start(i)
@@ -3253,6 +3260,7 @@ func switching_board():
 		var tools := HBoxContainer.new()
 		sheet.add_child(tools)
 		button(tools,"Undo",yard_undo).disabled = yard.undo_stack.is_empty()
+		button(tools,"Redo",yard_redo).disabled = yard.redo_stack.is_empty()
 		button(tools,"Hide hint   H" if yard_tip.x>=0 else "Show a move   H",yard_help)
 		button(tools,"Reset list",yard_list.bind(n))
 		if relay:

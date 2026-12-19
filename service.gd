@@ -528,7 +528,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","lamp_tiles",charter.tiles)
 	if charter.lamp_guest>=0:
 		data.set_value("station","first_lamp",charter.lamp_guest)
-	if scales.count()==9 and (yard.moves or yard.best[0]):
+	if scales.count()==9 and (yard.in_progress() or yard.best[0]):
 		data.set_value("station","yard",yard.pack())
 		if not yard.parked.is_empty(): data.set_value("station","parked",yard.parked)
 		if yard.encores.count(0)<6:

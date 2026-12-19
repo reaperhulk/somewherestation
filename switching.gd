@@ -70,6 +70,7 @@ var tracks: Array = LISTS[0].duplicate()
 var moves := 0
 var best := [0,0,0,0,0,0,0,0,0]
 var undo_stack := []
+var redo_stack := []
 var parked := {}
 
 static func possible(row: Array, a: int, b: int) -> bool:
@@ -193,6 +194,7 @@ func move(a: int, b: int) -> bool:
 	if index==RELAY and relays%3!=a and relays%3!=b: return false
 	var next := transfer(tracks,a,b)
 	if index==TOUR and next==GOAL and Vector2i(a,b)!=LEGS[leg()]: return false
+	redo_stack.clear()
 	undo_stack.append(Vector2i(b,a))
 	if undo_stack.size()>32: undo_stack.pop_front()
 	tracks = next
@@ -212,9 +214,23 @@ func move(a: int, b: int) -> bool:
 func undo() -> bool:
 	if undo_stack.is_empty() or tracks==GOAL: return false
 	var reverse: Vector2i = undo_stack.pop_back()
+	redo_stack.append(Vector2i(reverse.y,reverse.x))
 	tracks = transfer(tracks,reverse.x,reverse.y)
 	moves -= 1
 	return true
+
+# Completed lists cannot be undone. A redo can only restore a position
+# before the final move, so no scores or rewards need to be replayed.
+func redo() -> bool:
+	if redo_stack.is_empty() or tracks==GOAL: return false
+	var step: Vector2i = redo_stack.pop_back()
+	undo_stack.append(Vector2i(step.y,step.x))
+	tracks = transfer(tracks,step.x,step.y)
+	moves += 1
+	return true
+
+func in_progress() -> bool:
+	return tracks!=GOAL and (moves>0 or not redo_stack.is_empty())
 
 func start(i: int):
 	if i==RELAY:
@@ -222,9 +238,10 @@ func start(i: int):
 	elif i==TOUR:
 		if cleared<6: return
 	elif i not in range(EXTRA+1) or (i>0 and not best[i-1]): return
-	if i!=index and moves>0 and tracks!=GOAL:
-		parked[index] = [tracks,moves,undo_stack]
+	if i!=index and in_progress():
+		parked[index] = [tracks,moves,undo_stack,redo_stack]
 		undo_stack = []
+		redo_stack = []
 	index = i
 	if parked.has(i):
 		var saved: Array = parked[i]
@@ -232,19 +249,21 @@ func start(i: int):
 		tracks = saved[0]
 		moves = saved[1]
 		undo_stack = saved[2]
+		redo_stack = saved[3]
 		return
 	if index==RELAY: tracks = relay_row(relays).duplicate()
 	elif index==TOUR: tracks = extra_row(20+shows).duplicate()
 	elif index==EXTRA: tracks = extra_row(cleared).duplicate()
 	else: tracks = LISTS[index].duplicate()
 	undo_stack.clear()
+	redo_stack.clear()
 	moves = 0
 
 func pack() -> Array:
-	return [index,best,tracks,moves,undo_stack,cleared,perfect,shows,relays]
+	return [index,best,tracks,moves,undo_stack,cleared,perfect,shows,relays,redo_stack]
 
 func restore(data: Variant):
-	if not data is Array or data.size() not in [5,7,8,9]: return
+	if not data is Array or data.size() not in [5,7,8,9,10]: return
 	if not data[0] is int or data[0] not in range(RELAY+1): return
 	if not data[1] is Array or data[1].size()!=9: return
 	if not data[2] is Array or data[2].size()!=3: return
@@ -267,14 +286,14 @@ func restore(data: Variant):
 	var stops = data[7] if data.size()>=8 else 0
 	if not stops is int or stops<0 or stops>1000000000: return
 	if (stops or slot==TOUR) and count<6: return
-	var runs = data[8] if data.size()==9 else 0
+	var runs = data[8] if data.size()>=9 else 0
 	if not runs is int or runs<0 or runs>1000000000: return
 	if (runs or slot==RELAY) and stops<6: return
 	var solved: bool = data[2]==GOAL
 	var lead := -1
 	var origin: Array
 	if slot==RELAY:
-		if data.size()!=9 or (solved and not runs): return
+		if data.size()<9 or (solved and not runs): return
 		var number: int = runs-int(solved)
 		lead = number%3
 		origin = relay_row(number)
@@ -316,6 +335,22 @@ func restore(data: Variant):
 	tracks = data[2].duplicate()
 	moves = data[3]
 	undo_stack = data[4].duplicate()
+	redo_stack = []
+	if not solved and data.size()==10:
+		restore_redo(data[9],lead)
+
+# Ignore a damaged redo branch without losing the current board.
+func restore_redo(branch: Variant, lead: int):
+	if not branch is Array or branch.size()>32-undo_stack.size(): return
+	if moves+branch.size()>1000000000: return
+	var future := tracks
+	for j in range(branch.size()-1,-1,-1):
+		var step = branch[j]
+		if not step is Vector2i or not possible(future,step.x,step.y): return
+		if lead>=0 and step.x!=lead and step.y!=lead: return
+		future = transfer(future,step.x,step.y)
+		if future==GOAL: return
+	redo_stack = branch.duplicate()
 
 # Paused boards own positions only. They must pass the same legality and
 # history checks as the main board using the current scores and tour stop.
@@ -324,11 +359,11 @@ func restore_parked(data: Variant):
 	for slot in data:
 		if not slot is int or slot==index or slot not in range(RELAY+1): continue
 		var row = data[slot]
-		if not row is Array or row.size()!=3: continue
+		if not row is Array or row.size() not in [3,4]: continue
 		var trial = get_script().new()
-		trial.restore([slot,best,row[0],row[1],row[2],cleared,perfect,shows,relays])
-		if trial.moves>0 and trial.tracks!=GOAL:
-			parked[slot] = [trial.tracks,trial.moves,trial.undo_stack]
+		trial.restore([slot,best,row[0],row[1],row[2],cleared,perfect,shows,relays,row[3] if row.size()==4 else []])
+		if trial.in_progress():
+			parked[slot] = [trial.tracks,trial.moves,trial.undo_stack,trial.redo_stack]
 
 func parked_title(slot: int) -> String:
 	if slot==RELAY: return "Relay No. %d"%(relays+1)

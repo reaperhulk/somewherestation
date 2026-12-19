@@ -628,8 +628,8 @@ func night_train(ride := -1, ticket := -1):
 func _unhandled_input(event):
 	# Leave system shortcuts such as Command-H and Command-M alone.
 	if event is InputEventKey and (event.meta_pressed or event.ctrl_pressed):
-		var undo_move: bool = event.keycode==KEY_Z and event.is_command_or_control_pressed() and not event.shift_pressed and not event.alt_pressed
-		if not undo_move or desk.page!="yard" or projection or special or darkroom.visible:
+		var edit_move: bool = event.keycode==KEY_Z and event.is_command_or_control_pressed() and not event.alt_pressed
+		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
 	if projection:
 		projection.handle(event)
@@ -692,12 +692,13 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
-		if desk.page=="yard" and not event.alt_pressed and not event.shift_pressed:
-			if event.keycode==KEY_H and not event.is_command_or_control_pressed():
+		if desk.page=="yard" and not event.alt_pressed:
+			if event.keycode==KEY_H and not event.shift_pressed and not event.is_command_or_control_pressed():
 				desk.yard_help()
 				return
 			if event.keycode==KEY_Z and event.is_command_or_control_pressed():
-				desk.yard_undo()
+				if event.shift_pressed: desk.yard_redo()
+				else: desk.yard_undo()
 				return
 		if desk.page=="yard" and event.keycode in [KEY_1,KEY_2,KEY_3]:
 			desk.pick_siding(event.keycode-KEY_1)

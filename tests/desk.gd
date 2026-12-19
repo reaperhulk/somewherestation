@@ -2622,6 +2622,14 @@ func check_scales():
 	undo_move.command_or_control_autoremap = true
 	game._unhandled_input(undo_move)
 	assert(yard.tracks==yard.LISTS[0] and yard.moves==0)
+	await capture("yard-redo")
+	undo_move.shift_pressed = true
+	game._unhandled_input(undo_move)
+	assert(yard.moves==1 and yard.redo_stack.is_empty())
+	press("Undo")
+	press("Redo")
+	assert(yard.moves==1)
+	press("Undo")
 	for n in 9:
 		assert(yard.index==n)
 		if n==8: await capture("yard-last")
