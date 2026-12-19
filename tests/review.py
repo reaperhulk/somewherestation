@@ -35,7 +35,7 @@ sections = {
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
     "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight tour-plan exhibition route-book gallery ribbons gallery-night",
     "Railway telegraph": "wire-plan brass-sounder insulators copper-wire sounder wire-pair wire-finale wire-office poles",
-    "Evening on the line": "postcard sunset night-coach",
+    "Evening on the line": "postcard sunset night-coach passenger-windows",
     "Traveling library": "late-projects library-plan library exchange book-cart readers library-finale lending-desk",
     "Train register": "register market-register market-notes",
     "Children’s almanac": "ink almanac binding print-plan printing-day night-train pear-tree crossing dedication-page bound-copies",

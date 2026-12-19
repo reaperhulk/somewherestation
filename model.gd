@@ -162,6 +162,8 @@ func part_mesh(shape: int) -> Mesh:
 		var mat := ShaderMaterial.new()
 		mat.shader = FINISH
 		if shape==0:
+			if slide_start>=0:
+				mat.set_shader_parameter("travelers",preload("res://art/travelers.svg"))
 			mat.set_shader_parameter("signs",preload("res://art/signs.png"))
 		mat.set_shader_parameter("wood",preload("res://art/timber.png"))
 		mat.set_shader_parameter("rock",preload("res://art/grit.png"))
@@ -614,7 +616,7 @@ func coach(freight: bool):
 			if freight and x<0.5:
 				part(Vector3(x,1.34,side*0.535),Vector3(0.055,1.02,0.059),"542b20")
 			else:
-				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a",Vector3.ZERO,0,COACH_GLASS+(0 if freight else 1+j%4))
+				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a",Vector3.ZERO,0,COACH_GLASS+(0 if freight else 1+j%4),j)
 	# Retract the loading steps before the train enters the tunnel.
 	slide_start = groups[0].size()
 	part(Vector3(door,1.34,-0.584),Vector3(slide_width,1.03,0.055),body)

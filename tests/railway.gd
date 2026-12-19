@@ -121,6 +121,7 @@ func check_trip():
 	game._process(3.0)
 	assert(game.evening==1 and game.lamps[0].visible)
 	var coach = game.cars[2].boxes.mesh.material
+	assert(coach.get_shader_parameter("travelers")==preload("res://art/travelers.svg"))
 	assert(not coach.get_shader_parameter("occupied") and coach.get_shader_parameter("dusk")==1.0)
 	assert(game.tabletop.get_shader_parameter("dusk")==1.0)
 	# Keep the deck on screen for boarding and lift it away for Main Street.

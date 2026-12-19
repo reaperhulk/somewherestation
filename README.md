@@ -368,7 +368,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
 
-Choose **Views → Valley postcard** or press S. Book passengers and press L to see seated travelers through the lit windows. The three evening pictures in the Linux gallery show the whole scene, the pilot and the coach after all three telegraph lines open.
+Choose **Views → Valley postcard** or press S. Book passengers and press L to see seated travelers through the lit windows. The evening pictures in the Linux gallery show the whole scene, the pilot, the coach and a closer look at the four travelers after all three telegraph lines open. Look for the reader beside the cattleman and a child watching the scenery.
 
 As the camera lifts, the desert skyline fades back into the tabletop. The table and panorama share the inside of one box. This adds ten primitives to the original plane and keeps its single draw call. Close views use one texture sample for the distant mesas and clouds. The window sashes, blinds and passengers use the existing carriage panes. The work counters below do not measure shader cost.
 
@@ -468,6 +468,8 @@ The terrain uses 17,872 triangles, down from 18,538 in the previous mesh and 23,
 The valley test checks area, winding, seams and stream clearance. It also compares the simplified surface with the original quarter-unit grid wherever edges cross. The largest height difference measured was 0.00745 world units. The largest difference in any linear color channel before texture and lighting was 0.018 on a scale of zero to one.
 
 The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
+
+The window shader draws brass catches, sashes, blinds and four illustrated silhouettes on the existing coach panes. The seated profiles shift behind the frame as you orbit. They use a single mipmapped mask sampled only for occupied seats. The sky and ground reflection is an approximation based on the viewing angle. The profiles represent the traveling public and stay the same across bookings.
 
 The six picnic paintings share one surface on the passenger coach, with four triangles per earned destination and no shadow passes. Beyond 18 units the renderer skips the paintings. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when a new location is earned.
 

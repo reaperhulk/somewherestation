@@ -4,6 +4,7 @@ shader_type spatial;
 uniform sampler2D signs : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
+uniform sampler2D travelers : filter_linear_mipmap, repeat_disable;
 uniform float dusk;
 uniform bool occupied;
 varying vec2 metres;
@@ -55,7 +56,11 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL+vec3(0.,0.45,0.)); }
 		material = 4.0;
 	}
-	if (material==26.0) {
+	if (material>13.5 && material<19.5) {
+		// Pane number is constant on both outer faces. The two banks have
+		// matching seats even though the door interrupts the inner wall.
+		object_p.z = INSTANCE_CUSTOM.w;
+	} else if (material==26.0) {
 		object_p.y = (p.y+size.y*0.5)/0.13;
 	} else if(material==5.0) {
 		// Project the plank count once per vertex, including the end grain.
@@ -94,28 +99,39 @@ void fragment(){
 		ROUGHNESS = 0.56;
 	}
 	if (material>13.5 && material<19.5) {
-		// Recessed coach windows. The blinds, sash and seated silhouettes
-		// are drawn on the existing panes on both sides of the train.
+		// Varnished sash, raised brass bead and a small center catch.
 		vec2 p = object_p.xy;
-		float aa = clamp(fwidth(p.x),0.009,0.25);
-		float rim = max(abs(p.x),abs(p.y)*0.96);
-		float pane = 1.-smoothstep(0.437-aa,0.45+aa,rim);
-		float sash = smoothstep(0.008,0.03+aa,abs(p.y-0.217));
-		float blind = smoothstep(0.11,0.13+aa,p.y)*float(material>17.5);
-		float dim = 1.-0.71*blind;
-		float fill = 0.55+0.45*max(0.,1.-length(p*vec2(1.7,1.35)));
+		float aa = clamp(fwidth(p.x)*0.52,0.006,0.21);
+		float rim = max(abs(p.x),abs(p.y)*0.936);
+		float rail = abs(p.y-0.212);
+		float glass = (1.-smoothstep(0.397-aa,0.409+aa,rim))*smoothstep(0.013-aa,0.023+aa,rail);
+		float bead = 1.-smoothstep(0.006-aa,0.016+aa,abs(rim-0.437));
+		float latch = 1.-smoothstep(0.017-aa,0.024+aa,max(rail,abs(p.x)*0.28));
+		vec3 frame = mix(vec3(0.067,0.019,0.008),vec3(0.61,0.29,0.074),max(bead,latch));
+		float pane = object_p.z;
+		float blind = smoothstep(-aa,aa,p.y-(pane<4.?0.058:-0.103))*float(material>17.5);
+		float gradient = 1.-smoothstep(0.34,0.47,rim);
+		float dim = (1.-0.77*blind)*(0.49+0.51*gradient);
+		// Look past the near sash toward a seat set back from the glass.
 		if (occupied && material>15.5 && material<17.5) {
-			p.x += material>16.5 ? 0.113 : -0.135;
-			p.y += material>16.5 ? 0.092 : 0.15;
-			float head = length(p*vec2(1.,1.38))-0.166;
-			float coat = length((p+vec2(0.,0.36))*vec2(0.78,1.))-0.243;
-			dim *= 0.07+0.93*smoothstep(-aa,aa,min(head,coat));
+			float cell = (pane>4.?2.:0.) + (material>16.5?1.:0.);
+			vec3 eye = mat3(INV_VIEW_MATRIX)*VIEW;
+			vec2 ray = vec2(dot(eye,normalize(MODEL_MATRIX[0].xyz)),eye.y);
+			vec2 seat = p-ray*vec2(0.31,0.19);
+			vec2 uv = clamp(seat*vec2(1.,-1.)+0.5,0.01,0.99);
+			float guest = texture(travelers,vec2((uv.x+cell)*0.25,uv.y)).r;
+			dim *= 1.-guest*0.961;
 		}
-		float glass = dim*pane*sash;
-		float reflection = (mat3(INV_VIEW_MATRIX)*reflect(-VIEW,N)).y;
-		ALBEDO = mix(paint,vec3(0.081,0.073,0.076)+max(0.,reflection)*vec3(0.16,0.22,0.27),glass);
-		ROUGHNESS = 0.34;
-		EMISSION = vec3(1.,0.396,0.074)*glass*fill*(material<14.5 ? 0.35 : 1.67)*dusk;
+		vec3 ray = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,N);
+		float horizon = ray.y+p.y*0.27+0.043*abs(ray.x+p.x*0.25);
+		float sky = smoothstep(-0.163,-0.095,horizon);
+		vec3 valley = mix(vec3(0.14,0.059,0.029),vec3(0.061,0.148,0.197),sky);
+		float fill = 0.62+0.38*max(0.,1.-length(p*vec2(1.7,1.35)));
+		vec3 room = mix(vec3(0.077,0.086,0.079),vec3(0.23,0.105,0.037),blind);
+		ALBEDO = mix(frame,dim*room+valley*(0.26+0.63*dim)*(1.-0.82*dusk),glass);
+		ROUGHNESS = 0.31+0.19*(1.-glass);
+		NORMAL = N;
+		EMISSION = vec3(1.,0.396,0.074)*glass*dim*fill*(material<14.5 ? 0.35 : 1.47)*dusk;
 	} else if (material>31.5) {
 		bool lid = material>32.5;
 		float plank = lid ? object_p.z*5.+0.5 : object_p.x;

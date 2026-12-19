@@ -1527,6 +1527,8 @@ func check_wire():
 		game.yaw = game.cars[2].rotation.y-0.35
 		game.update_view()
 		await capture("night-coach")
+		game.painted_view()
+		await capture("passenger-windows")
 		game.reset_view()
 		game.sunset = false
 		game._process(3)

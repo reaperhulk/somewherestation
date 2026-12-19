@@ -95,7 +95,22 @@ func check_coach_paint():
 			else: assert(v.z>0.525)
 	panels.free()
 
+func check_window_seats():
+	for freight in [false,true]:
+		var car = preload("res://model.gd").new()
+		car.coach(freight)
+		var rows := [[],[]]
+		for part in car.groups[0]:
+			var pane: Color = part[2]
+			if pane.r not in [16.,17.]: continue
+			var row := int(part[0].origin.z>0)
+			rows[row].append(int(pane.a))
+		# The door occupies the first two windows on the platform side.
+		assert(rows==([[],[]] if freight else [[2,5,6],[1,2,5,6]]))
+		car.free()
+
 func _init():
+	check_window_seats()
 	check_coach_paint()
 	check_casks()
 	check_caps(12)
