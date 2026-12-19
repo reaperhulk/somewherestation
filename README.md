@@ -843,6 +843,17 @@ A second pass moves the 2.2 power conversion from the vertex shader to the ten s
 
 The stone shader now measures one transform axis per vertex, down from three. The only ring sits at the equator, where the vertical coordinate is zero. Both poles map to the texture origin before the placement offset. At 15 distinct vertices per stone, that removes 11,340, 16,920 and 20,640 vector length calculations across the three presets if each vertex runs once. Actual savings depend on the compiler and vertex cache. The postcard, platform, street and depot views matched 5c1a079 pixel for pixel on all three presets at 960 × 540 with a fixed step on Linux software Vulkan. Draw calls and primitive counts were unchanged. Mac frame rates remain unmeasured.
 
+The stone batch keeps the same scatter sample on each preset. At setup it sorts the stones by the minimum Z of their transformed bounds. A preset change uploads that preset’s subset in sorted order. On camera or viewport changes, if all four corners of the view point toward negative Z, a binary search skips stones entirely behind the eye. Other angles restore the full subset. These stones cast no shadows.
+
+With the fair and North Row built, all twelve fixed-step images matched cee4fec pixel for pixel at 960 × 540 on Linux software Vulkan. Draw calls were unchanged. The table gives the reduction in submitted triangles per frame. This measures geometry savings only. Mac frame times remain unmeasured.
+
+| View | Eco | Balanced | Ultra |
+| --- | ---: | ---: | ---: |
+| Gazette stand | 980 | 1,520 | 1,780 |
+| Freight labels | 1,410 | 2,190 | 2,660 |
+| Mercantile window | 1,630 | 2,480 | 3,000 |
+| Main Street overview | 0 | 0 | 0 |
+
 The same cache now supplies paint for boxes, cylinders and trim. In a fresh integration launch the shared palette held 139 colors including the stone paints. The 1,308 parts using the finishes shader referenced 35,904 distinct vertices summed across instances before camera culling. Each vertex previously evaluated a three-channel power curve. The shader now reads the converted color directly. The number of actual vertex invocations varies with visibility, shadow passes and hardware.
 
 Compared with 48c9588, the same 15 fixed-step Linux Vulkan views at 960 × 540 differed at 22 of 7,776,000 pixels. The largest difference was two levels in one RGB channel on a scale of 0–255. All draw and primitive counts matched. These checks measure image stability and shader work. Apple Silicon frame times are unmeasured.

@@ -29,7 +29,8 @@ var slide_amount := -1.0
 var boxes: MultiMesh
 var actors := []
 var batches := {}
-var scatter: MultiMeshInstance3D
+const Stones = preload("res://stones.gd")
+var scatter: Stones
 var flora
 var mesas: MeshInstance3D
 var depot_offsets := []
@@ -263,12 +264,19 @@ func finish():
 		batch.use_custom_data = shape!=2 and shape!=3
 		batch.mesh = mesh
 		batch.instance_count = items.size()
-		for i in items.size():
-			batch.set_instance_transform(i,items[i][0])
-			batch.set_instance_color(i,items[i][1])
-			if batch.use_custom_data: batch.set_instance_custom_data(i,items[i][2])
-		var node := MultiMeshInstance3D.new()
-		node.multimesh = batch
+		var node: MultiMeshInstance3D
+		if shape==3:
+			scatter = Stones.new()
+			scatter.multimesh = batch
+			scatter.prepare(items)
+			node = scatter
+		else:
+			for i in items.size():
+				batch.set_instance_transform(i,items[i][0])
+				batch.set_instance_color(i,items[i][1])
+				if batch.use_custom_data: batch.set_instance_custom_data(i,items[i][2])
+			node = MultiMeshInstance3D.new()
+			node.multimesh = batch
 		if not fair_offsets.is_empty() and fair_offsets[shape]<items.size():
 			fair_batches[batch] = fair_offsets[shape]
 		if crew:
@@ -297,8 +305,6 @@ func finish():
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if shape in [3,4,5] or (shape==2 and street_details):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if shape==3:
-				scatter = node
 		add_child(node)
 		items.clear()
 

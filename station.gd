@@ -143,7 +143,7 @@ func _ready():
 	chime.position = scenery.platform.FACE
 	add_child(camera)
 	camera.fov = 37
-	get_viewport().size_changed.connect(scale_drivers)
+	get_viewport().size_changed.connect(scale_view)
 	camera.attributes = CameraAttributesPractical.new()
 	camera.environment = Environment.new()
 	var env := camera.environment
@@ -451,11 +451,10 @@ func fit_glass():
 func configure():
 	mechanism.smoke.configure(quality)
 	scenery.flora.configure(quality)
-	var shrubs := scenery.scatter.multimesh
-	shrubs.visible_instance_count = int(shrubs.instance_count*[0.55,0.82,1.0][quality])
+	scenery.scatter.configure(quality)
 	get_viewport().scaling_3d_scale = [0.67,0.85,1.0][quality]
 	get_viewport().msaa_3d = [0,0,2][quality]
-	scale_drivers()
+	scale_view()
 	camera.environment.ssao_enabled = quality>0
 	camera.attributes.dof_blur_far_enabled = quality>0
 	camera.attributes.dof_blur_near_enabled = quality>0
@@ -1615,7 +1614,8 @@ static func behind_depot(eye: Vector3) -> bool:
 
 var driver_pixels := 0.
 
-func scale_drivers():
+func scale_view():
+	scenery.scatter.frame(camera)
 	var viewport := get_viewport()
 	driver_pixels = viewport.size.y*viewport.scaling_3d_scale*mechanism.RADIUS/tan(deg_to_rad(camera.fov*0.5))
 	fit_drivers()
@@ -1665,6 +1665,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
+	scenery.scatter.frame(camera)
 	var prints := scenery.cut_open or not behind_depot(camera.get_camera_transform().origin)
 	if camera.get_cull_mask_value(Model.PRINT_LAYER)!=prints:
 		camera.set_cull_mask_value(Model.PRINT_LAYER,prints)

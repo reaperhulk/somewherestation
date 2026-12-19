@@ -14,6 +14,7 @@ func check_trip():
 	assert(check_steps(game))
 	assert(check_contacts(game))
 	assert(check_driver_detail(game))
+	assert(check_stones(game))
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
@@ -1092,4 +1093,38 @@ func check_lanterns(game) -> bool:
 		assert(is_equal_approx(game.sun.directional_shadow_split_1,0.1))
 	game.quality = tier
 	game.configure()
+	return true
+
+func check_stones(game) -> bool:
+	var stones = game.scenery.scatter
+	var batch: MultiMesh = stones.multimesh
+	var camera := Camera3D.new()
+	game.add_child(camera)
+	camera.fov = 37
+	camera.position = Vector3(-5,1,1)
+	var box := batch.mesh.get_aabb()
+	for level in [2,0,1,0,2]:
+		stones.configure(level)
+		var count: int = [378,564,688][level]
+		camera.rotation = Vector3.ZERO
+		stones.frame(camera)
+		assert(batch.visible_instance_count>0 and batch.visible_instance_count<count)
+		var slot := 0
+		for i in stones.order:
+			if i>=count: continue
+			var bounds: AABB = stones.poses[i]*box
+			if slot>=batch.visible_instance_count:
+				assert(bounds.position.z>camera.position.z)
+			else:
+				assert(bounds.position.z<=camera.position.z+0.001)
+			slot += 1
+		assert(slot==count)
+		# Restore even when only a corner sees beyond the eye.
+		for yaw in [1.49,PI/2,PI]:
+			camera.rotation.y = yaw
+			stones.frame(camera)
+			assert(batch.visible_instance_count==count)
+	camera.free()
+	stones.configure(game.quality)
+	stones.frame(game.camera)
 	return true
