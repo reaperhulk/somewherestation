@@ -465,6 +465,12 @@ func run():
 		game.distance = 1.77
 		game.update_view()
 		await capture("headlamp")
+		game.focus = game.cars[0].transform*Vector3(-1.31,1.805,0.)
+		game.yaw = game.cars[0].rotation.y-0.44
+		game.pitch = 0.08
+		game.distance = 2.25
+		game.update_view()
+		await capture("spark-arrestor")
 		var bell = game.engine_bell
 		game.focus = game.cars[0].transform*bell.PIN
 		game.yaw = game.cars[0].rotation.y-0.29

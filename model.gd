@@ -918,7 +918,7 @@ func fittings():
 		part(Vector3(-1.63,y,0.347),Vector3(0.047,0.091,0.043),BRASS)
 	# Kerosene headlamp with brass edging and a vented cap.
 	part(Vector3(-1.537,1.549,0),Vector3(0.172,0.087,0.212),"554c43")
-	part(Vector3(-1.566,1.758,0),Vector3(0.306,0.354,0.371),IRON)
+	part(Vector3(-1.566,1.758,0),Vector3(0.306,0.354,0.371),IRON,Vector3.ZERO,0,46)
 	for y in [1.574,1.938]:
 		part(Vector3(-1.566,y,0),Vector3(0.334,0.029,0.398),"99652f")
 	part(Vector3(-1.56,1.986,0),Vector3(0.126,0.09,0.126),IRON,Vector3.ZERO,1)

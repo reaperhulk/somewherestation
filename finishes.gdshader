@@ -41,7 +41,11 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==45.) {
+	if (material==46.) {
+		// Read the same numeral from either side of the headlamp.
+		material = n.z>0.9 ? -11. : 2.;
+		object_p.x *= sign(NORMAL.z);
+	} else if (material==45.) {
 		// Close both gables with one tapered box. Continue the
 		// clapboard courses around the ends and along the back wall.
 		if (INSTANCE_CUSTOM.w==0.) { VERTEX.z *= 0.5-VERTEX.y; }
@@ -493,7 +497,28 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -9.5) {
+	if (material< -10.5) {
+		// Milk glass set into a japanned case with a clipped brass bezel.
+		vec2 p = object_p.xy;
+		vec2 q = abs(p);
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.55,0.003,0.14);
+		float fine = 1.-smoothstep(0.035,0.12,aa);
+		float edge = max(max(q.x,q.y*1.16),(q.x+q.y)*0.626);
+		float bead = 1.-smoothstep(0.012-aa,0.016+aa,abs(edge-0.366));
+		float studs = 1.-smoothstep(0.022-aa,0.026+aa,length(q-vec2(0.395,0.35)));
+		float posts = smoothstep(0.439-aa,0.45+aa,q.x);
+		float brass = max(posts,max(studs,bead)*fine);
+		float face = 1.-smoothstep(0.317-aa,0.327+aa,edge);
+		float crossbar = max(q.x-0.192,abs(p.y-0.153)-0.039);
+		float stroke = max(abs(p.x-0.595*p.y-0.038)-0.043,abs(p.y+0.017)-0.18);
+		float glass = (1.-smoothstep(-aa,aa,min(crossbar,stroke)))*fine;
+		ALBEDO = mix(paint*1.4,vec3(0.145,0.016,0.009),face);
+		ALBEDO = mix(ALBEDO,vec3(0.76,0.39,0.093)*(0.58+wear),brass);
+		ALBEDO = mix(ALBEDO,vec3(0.97,0.8,0.54),glass);
+		EMISSION = vec3(1.,0.58,0.19)*(glass*1.12+0.033*face);
+		METALLIC = 0.28+0.39*brass;
+		ROUGHNESS = 0.32;
+	} else if (material< -9.5) {
 		vec2 q = object_p.xy;
 		vec2 aa = clamp(fwidth(q)*0.5,vec2(0.004),vec2(0.22));
 		float rim = max(abs(fract(q.x)-0.5),abs(q.y-0.085)*1.54);

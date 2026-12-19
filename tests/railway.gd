@@ -115,7 +115,12 @@ func check_trip():
 	var casting: Mesh = game.cars[0].metalwork.mesh
 	assert(casting.get_surface_count()==1)
 	var brass := casting.get_faces()
-	var fittings := 1012+48+36+36+18
+	var stack := 13*16*2
+	var rivets := 16*4
+	var domes := 2*16*19
+	var bell_faces := 12*11+36+36+18
+	var fittings := stack+rivets+domes+bell_faces
+	var band := 0
 	var roof := fittings+12*18+20*19
 	assert(brass.size()/3==roof+222)
 	var peak := 0.
@@ -128,7 +133,13 @@ func check_trip():
 		for j in 3:
 			var v := brass[i+j]
 			assert(v.is_finite())
-			if i>=roof*3:
+			if i>=stack*3 and i<(stack+rivets)*3:
+				var offset := v-Vector3(-1.18,2.07,0.)
+				assert(absf(offset.y)<0.02 and triangle.normal.dot(offset)>0.)
+				offset.y = 0.
+				assert(offset.length()>0.29 and offset.length()<0.302)
+				band |= 1<<posmod(floori(Vector2(offset.x,offset.z).angle()*16/TAU),16)
+			elif i>=roof*3:
 				assert(v.x>=0.334 and v.x<=1.666 and absf(v.z)<0.64)
 				assert(v.y>=1.897 and v.y<2.15)
 				peak = maxf(peak,v.y)
@@ -146,6 +157,7 @@ func check_trip():
 				bolts[slot] += 1
 			else:
 				assert(v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
+	assert(band==0xffff)
 	assert(eaves==3 and is_equal_approx(peak,2.146))
 	for count in bolts: assert(count==18*3)
 	var cylinders := 0
@@ -153,8 +165,13 @@ func check_trip():
 	var engine = preload("res://model.gd").new()
 	engine.fittings()
 	var straps := 0
+	var cases := 0
 	for box in engine.groups[0]:
 		var strap: Transform3D = box[0]
+		if box[2].r==46:
+			cases += 1
+			assert(strap.origin.is_equal_approx(Vector3(-1.566,1.758,0)))
+			assert(strap.basis.z.is_equal_approx(Vector3.BACK*0.371))
 		if strap.origin.x> -1.6 or strap.basis.z.length()<0.2: continue
 		assert(box[2].r==2)
 		var bounds := strap*AABB(-Vector3.ONE*0.5,Vector3.ONE)
@@ -162,7 +179,7 @@ func check_trip():
 			var center := Vector2.from_angle(slot*TAU/12)*0.28
 			assert(not bounds.grow(0.024).has_point(Vector3(-1.61,1.19+center.y,center.x)))
 		straps += 1
-	assert(straps==2)
+	assert(straps==2 and cases==1)
 	for drum in engine.groups[1]:
 		if drum[2].r==34:
 			var bore: Transform3D = drum[0]

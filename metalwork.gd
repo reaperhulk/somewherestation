@@ -16,9 +16,27 @@ func _init():
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		spin(tool,-1.18,[
 			[1.56,0.204,BRONZE],[1.66,0.194,GILT],[1.69,0.169,STEEL],
-			[1.84,0.127,BRONZE],[1.87,0.158,STEEL],[2.048,0.292,BLACK],
-			[2.092,0.292,STEEL],[2.21,0.181,GILT],[2.247,0.196,BRONZE],
+			[1.84,0.127,BRONZE],[1.87,0.158,"49464a"],[2.034,0.282,BRONZE],
+			[2.045,0.298,"65402b"],[2.095,0.298,GILT],[2.102,0.282,STEEL],
+			[2.197,0.181,BLACK],[2.218,0.181,GILT],[2.247,0.196,BRONZE],
 			[2.247,0.146,BLACK],[1.94,0.108]])
+		# Peened heads sit on the flats of the copper retaining band.
+		# Inset the feet slightly so the low pyramids meet the sheet.
+		for i in 16:
+			var radial := Vector3.RIGHT.rotated(Vector3.UP,(i+0.5)*TAU/16.)
+			var seat := Vector3(-1.18,2.07,0.)+radial*0.291
+			var along := Vector3.UP.cross(radial)*0.019
+			var rise := Vector3.UP*0.019
+			var corners := [along,rise,-along,-rise]
+			var tip := seat+radial*0.01
+			for j in 4:
+				var a: Vector3 = seat+corners[j]
+				var b: Vector3 = seat+corners[(j+1)%4]
+				tool.set_color(Color(GILT).srgb_to_linear())
+				tool.set_normal((b-a).cross(tip-a).normalized())
+				tool.add_vertex(a)
+				tool.add_vertex(tip)
+				tool.add_vertex(b)
 		for x in [-0.45,0.145]:
 			spin(tool,x,[
 				[1.56,0.226,BRONZE],[1.664,0.203,GILT],[1.695,0.178,BRONZE],
