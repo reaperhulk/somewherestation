@@ -1079,11 +1079,32 @@ func check_introductions(s) -> bool:
 		assert(s.introductions.aboard==-1 and s.introductions.invited==-1)
 		assert(s.introductions.dates[i]==s.day-1 and not s.introductions.invite(s,i))
 	assert(0 not in s.introductions.dates)
+	var book = s.introductions
+	for ride in 3:
+		var lines: Array = book.program(s,ride)
+		assert(lines.size()==4 and lines[3][1]==book.HOME[ride])
+		for town in 3:
+			var i := 3*town+ride
+			var original: Array = s.seats.choices.duplicate()
+			var versions := {}
+			for a in 2:
+				for b in 2:
+					s.seats.choices[i] = a
+					s.seats.choices[book.guest(i)] = b
+					versions[book.program(s,ride)[town][1]] = true
+			assert(versions.size()==4)
+			s.seats.choices = original
+	for bad in [true,{},-1,8,"7",null]:
+		book.restore_punches(bad)
+		assert(book.punched==0)
+	book.punched = 7
+	assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.introductions.punched==7)
 	var cfg := ConfigFile.new()
 	assert(cfg.load(path)==OK)
 	cfg.set_value("station","introductions",[s.day-1,s.day-1,s.day,1,"x",0,0,0,0,0])
 	assert(cfg.save(path)==OK and s.restore(path)==2)
 	assert(s.introductions.invited<0 and s.introductions.dates.count(0)==8)
+	assert(s.introductions.punched==0 and s.introductions.program(s,0).is_empty())
 	cfg.erase_section_key("station","reunions")
 	assert(cfg.save(path)==OK and s.restore(path)==2)
 	assert(s.introductions.dates.count(0)==9 and not s.introductions.invite(s,0))

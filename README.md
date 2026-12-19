@@ -43,6 +43,18 @@ Choose **Invite both travelers**, then **Preview their train**. You can hold one
 
 Press **1** during the ride to join them. Each scene is saved at departure. Return to any keepsake and use **Shared carriage → Next pair** to read it again.
 
+### Valley specials
+
+After the first pair meets, choose **Valley specials** from that meeting in **Shared carriage** or from the dedication ticket. Each special brings together one host from each town. **Meet** opens the next missing invitation.
+
+| Special | Hosts | Light |
+| --- | --- | --- |
+| The long way home | Marta, Tomás and Mr. Bell | Sunset |
+| An open door | Elena, Mrs. Reed and Ramón | Lamplight |
+| The morning round | Edith, Inés and Dr. Chen | Dawn |
+
+Each traveler’s first conversation shapes the next part of their story. Watch the whole 16-second circuit for a ticket punch. All three punches reveal a note from the crew. **Esc** returns to the same selection early. You can replay any unlocked ride without spending money, advancing the day or losing a booking. Saved introductions count toward the three specials.
+
 ### Balance the freight car
 
 Build the freight office, then press **Y** at the depot or choose **Freight → Freight scales**. Each charter shipment leaves a weigh slip as soon as you deliver the goods, even if the passengers are still waiting. Existing railways get credit for past shipments.

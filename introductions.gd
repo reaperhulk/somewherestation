@@ -96,3 +96,59 @@ func restore(s, data: Variant):
 			dates[i] = data[i]
 	if data[9] is int and data[9] in range(9) and not dates[data[9]]:
 		invited = data[9]
+
+# Each column brings one host from each town. The four combinations per
+# pair continue the two travelers’ choices from their original window seats.
+const RIDES := ["The long way home","An open door","The morning round"]
+const AFTERWORDS := [
+	["Marta chalks a pass on the slate.","Marta unfolds a paper mountain.",
+	"The mouse takes the high road.","A pencil taps out the climb."],
+	["Elena sets a paw print in clay.","Elena paints the gate blue.",
+	"Inés adds a star on each post.","Apple peel curls along the arch."],
+	["Edith saves the driver a seat.","Edith pins up a blue handbill.",
+	"The soloist faces the hills.","Two commas mark the duet."],
+	["Ben holds out his hat of oats.","Ben whispers the way home.",
+	"Ramón waits by the cottonwoods.","The mule is there already."],
+	["A mouse drives the clinic train.","Pencils keep time in the ward.",
+	"The nurse hands out mints.","Dr. Chen puts every child to work."],
+	["Inés counts five seeds.","Inés unrolls a ribbon of peel.",
+	"Marta names a pie for each stop.","A slice of apple props up the ridge."],
+	["The soloist tries one quiet note.","Mr. Bell starts the duet.",
+	"A tail beats time on the step.","The kitchen sings it back."],
+	["Ramón marks the spring with trees.","A hoofprint marks the spring.",
+	"Edith carves the sign in pear wood.","Edith inks the sign in blue."],
+	["The nurse sets out with her mints.","The doctor unfolds her list.",
+	"A tin rattles. Up comes the pony.","One whisper brings the pony."]
+]
+const HOME := [
+	"The children ask for one more mile. The engineer gives them two.",
+	"Every porch has a light. At the last gate, somebody waves you in.",
+	"The sun clears the roof. There’s a warm slice of pie on your desk."
+]
+var punched := 0
+
+func missing(ride: int) -> int:
+	for town in 3:
+		var host := 3*town+ride
+		if not dates[host]:
+			return host
+	return -1
+
+func program(s, ride: int) -> Array:
+	if ride not in range(3) or missing(ride)>=0:
+		return []
+	var lines := []
+	for town in 3:
+		var i := 3*town+ride
+		var story: Array = AFTERWORDS[i]
+		var caption: String = story[s.seats.choices[i]]+" "+story[2+s.seats.choices[guest(i)]]
+		lines.append([names(s,i)+"    /    Day %d"%dates[i],caption])
+	lines.append([RIDES[ride]+"    /    Somewhere Station",HOME[ride]])
+	return lines
+
+func restore_punches(value: Variant):
+	punched = 0
+	if value is int and value in range(8):
+		for ride in 3:
+			if missing(ride)<0:
+				punched |= value & (1<<ride)

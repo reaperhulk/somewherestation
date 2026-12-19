@@ -440,12 +440,19 @@ func lighting():
 		lamp.visible = evening>0.01
 		lamp.light_energy = 1.62*evening
 
-func night_train():
-	if special or moving or desk.page!="finale":
+func night_train(ride := -1):
+	if special or moving:
+		return
+	var lines: Array
+	if ride==-1 and desk.page=="finale":
+		lines = service.charter.memories(service)
+	elif ride>=0 and desk.page=="specials":
+		lines = service.introductions.program(service,ride)
+	if lines.is_empty():
 		return
 	chime.silence()
 	special = preload("res://night_train.gd").new()
-	special.begin(self)
+	special.begin(self,lines,ride)
 
 func _unhandled_input(event):
 	# Leave system shortcuts such as Command-H and Command-M alone.
@@ -501,6 +508,8 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="scales":
 				desk.leave_scales()
+			elif desk.page=="specials":
+				desk.open(desk.special_return)
 			elif desk.page=="carriage":
 				if desk.seat_return=="": desk.close()
 				else: desk.open("seat")
@@ -610,14 +619,17 @@ func pan(amount: Vector2):
 func toggle_dusk():
 	sunset = not sunset
 
+func beside_cab():
+	engine_view()
+	cab_view = true
+	distance = 1.86
+	yaw = -0.58
+	pitch = 0.105
+	update_view()
+
 func cycle_engine():
 	if running_gear:
-		engine_view()
-		cab_view = true
-		distance = 1.86
-		yaw = -0.58
-		pitch = 0.105
-		update_view()
+		beside_cab()
 		return
 	if not pilot_mode:
 		number_seven()

@@ -459,6 +459,8 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
+	if introductions.punched:
+		data.set_value("station","specials",introductions.punched)
 	data.set_value("station","editions",district.printed)
 	data.set_value("station","clippings",district.clippings.sent)
 	if mail_open:
@@ -541,6 +543,7 @@ func restore(path: String) -> int:
 	seats.restore_reunions(self,data.get_value("station","reunions",false))
 	introductions = preload("res://introductions.gd").new()
 	introductions.restore(self,data.get_value("station","introductions",false))
+	introductions.restore_punches(data.get_value("station","specials",0))
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))

@@ -6,14 +6,16 @@ var game
 var lines := []
 var elapsed := 0.0
 var scene := -1
+var ride := -1
 var before := 0.0
 var place: Label
 var letter: Label
 
-func begin(station):
+func begin(station, captions: Array, index: int):
 	game = station
 	var ui = game.desk
-	lines = game.service.charter.memories(game.service)
+	lines = captions
+	ride = index
 	before = game.evening
 	ui.page = "special"
 	ui.shade.hide()
@@ -30,14 +32,14 @@ func begin(station):
 	place = ui.label(text,"",17,ui.HONEY,true)
 	letter = ui.label(text,"",19)
 	letter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var skip: Button = ui.button(row,"Return to ticket    ·    Esc",finish,ui.GREEN)
+	var skip: Button = ui.button(row,"Return to ticket    ·    Esc" if ride<0 else "Valley specials    ·    Esc",finish,ui.GREEN)
 	skip.focus_mode = Control.FOCUS_NONE
 	game.reset_view()
 	game.scenery.crane.clear_track(game.scenery.platform.parts)
 	for sequence in game.loading:
 		sequence.sync(true,true,false)
 	game.cars[2].boxes.mesh.material.set_shader_parameter("occupied",true)
-	game.evening = 1.
+	game.evening = 0. if ride==0 else 1.
 	game.lighting()
 	if not game.muted:
 		game.start_waltz()
@@ -55,27 +57,57 @@ func advance(delta: float):
 		place.text = lines[scene][0]
 		letter.text = lines[scene][1]
 		match scene:
-			0: game.number_seven()
-			1: game.bridge_view()
-			2: game.tunnel_view()
+			0:
+				if ride<0: game.number_seven()
+				else: game.beside_cab()
+			1:
+				if ride==1: game.engine_view()
+				else: game.bridge_view()
+			2:
+				if ride==1: game.engine_view()
+				else: game.tunnel_view()
 			3: game.postcard_view()
 	var t := smoothstep(0.,4.,fmod(elapsed,4.))
 	match scene:
 		0:
-			game.distance = lerpf(6.6,10.,t)
-			game.yaw = lerpf(-1.03,-0.49,t)
-			game.pitch = lerpf(0.11,0.24,t)
+			if ride<0:
+				game.distance = lerpf(6.6,10.,t)
+				game.yaw = lerpf(-1.03,-0.49,t)
+				game.pitch = lerpf(0.11,0.24,t)
+			else:
+				game.distance = lerpf(1.86,6.2,t)
+				game.yaw = lerpf(-0.58,-0.19,t)
+				game.pitch = lerpf(0.105,0.25,t)
 		1:
-			game.focus = game.TRESTLE.lerp(Vector3(0.5,0.82,-5.36),t)
-			game.distance = lerpf(12.5,27.,t)
-			game.yaw = lerpf(-0.58,-1.27,t)
-			game.pitch = lerpf(0.43,0.76,t)
+			if ride==1:
+				game.distance = lerpf(7.,13.,t)
+				game.yaw = lerpf(PI+0.37,PI+0.8,t)
+				game.pitch = lerpf(0.62,0.79,t)
+			else:
+				game.focus = game.TRESTLE.lerp(Vector3(0.5,0.82,-5.36),t)
+				game.distance = lerpf(12.5,27.,t)
+				game.yaw = lerpf(-0.58,-1.27,t)
+				game.pitch = lerpf(0.43,0.76,t)
 		2:
-			game.focus.y = lerpf(1.75,0.46,t)
-			game.distance = lerpf(16.,14.,t)
-			game.yaw = lerpf(-0.52,-0.32,t)
+			if ride==1:
+				game.distance = lerpf(9.,6.6,t)
+				game.yaw = lerpf(-0.28,-0.95,t)
+			else:
+				game.focus.y = lerpf(1.75,0.46,t)
+				game.distance = lerpf(16.,14.,t)
+				game.yaw = lerpf(-0.52,-0.32,t)
 		3:
-			game.distance = lerpf(19.,14.,t)
+			if ride==1:
+				game.focus = Vector3(-1.1,1.43,5.82)
+				game.distance = lerpf(14.,9.,t)
+				game.yaw = lerpf(0.23,-0.19,t)
+				game.pitch = lerpf(0.41,0.18,t)
+			else:
+				game.distance = lerpf(19.,14.,t)
+	if ride in [0,2] and elapsed>1.:
+		var dusk := smoothstep(1.,14.,elapsed)
+		game.evening = dusk if ride==0 else 1.-dusk
+		game.lighting()
 	modulate.a = 0.77+0.23*smoothstep(0.,0.38,fmod(elapsed,4.))
 	game.journey = clampf((elapsed-1.)/14.,0.,1.)
 	game.update_view()
@@ -98,4 +130,9 @@ func finish():
 	game.update_view()
 	hide()
 	queue_free()
-	game.desk.open("finale")
+	var stamp: bool = ride>=0 and elapsed>=16. and not (game.service.introductions.punched & (1<<ride))
+	if stamp:
+		game.service.introductions.punched |= 1<<ride
+	game.desk.open("finale" if ride<0 else "specials")
+	if stamp:
+		game.store_progress()

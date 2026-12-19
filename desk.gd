@@ -14,6 +14,8 @@ var scale_focus := -1
 var scale_return := ""
 var seat_index := -1
 var seat_return := ""
+var special_return := "finale"
+var special_focus := 0
 var first_ride := false
 var letter_route := 0
 var letter_index := 0
@@ -640,6 +642,11 @@ func open(which: String):
 				button(sheet,"Back",cover.return_to_cover,RED)
 			else:
 				button(sheet,"Open the station",close,RED)
+		"specials":
+			if previous!="special":
+				special_return = previous
+				special_focus = seat_index%3 if previous=="carriage" else 0
+			specials()
 		"finale":
 			heading("The first night train")
 			var ticket := preload("res://dedication.gd").new()
@@ -647,6 +654,8 @@ func open(which: String):
 			sheet.add_child(ticket)
 			copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
 			button(sheet,"Ride the night train    /    16 seconds",game.night_train,RED)
+			if s.introductions.dates.count(0)<9:
+				button(sheet,"Valley specials",open.bind("specials"))
 			button(sheet,"Back to letters" if s.celebrated else "Keep running    /    Plan the valley fair",leave_dedication)
 		"restart":
 			heading("Start a new railway?")
@@ -689,6 +698,8 @@ func open(which: String):
 		planner.focus_grid(choices)
 	elif directory:
 		directory.link_focus(choices[-1],previous)
+	elif page=="specials":
+		choices[special_focus].grab_focus()
 	elif page=="gazette":
 		if previous=="clipping":
 			gazette_focus = clipping_site
@@ -2178,3 +2189,32 @@ func lost_desk():
 	if i:
 		button(sheet,"Thank-you notes    /    "+found.ITEMS[i-1],read_receipt.bind(i-1))
 	button(sheet,"Station projects",open.bind("projects"),INK)
+
+func specials():
+	var book = s.introductions
+	sheet.add_theme_constant_override("separation",7)
+	heading("Valley specials")
+	sheet.add_child(preload("res://special_ticket.gd").new(self))
+	copy("Bring three pairs together for each ride. Stay to the end for a punch. The day and your bookings stay the same.")
+	for ride in 3:
+		var host: int = book.missing(ride)
+		var title: String = book.RIDES[ride]
+		if host>=0:
+			button(sheet,"Meet    /    "+book.names(s,host),meet_for_special.bind(host))
+			copy(title+"    •    Waiting for a shared carriage")
+		else:
+			var status := "Replay" if book.punched & (1<<ride) else "Ride"
+			button(sheet,status+"    /    "+title+"    ·    16 seconds",ride_special.bind(ride),RED)
+			copy(["Sunset at the pass","A circuit by lamplight","First light on the valley"][ride]+"    •    "+("Punched" if status=="Replay" else "Admit one"))
+	if book.punched==7:
+		label(sheet,"Three punches    /    A note from the crew",18,GREEN,true)
+		copy("“We saved you the seat on the left. It’s the one where you can see the station twice on the curve.”")
+	button(sheet,"Back to the "+("carriage" if special_return=="carriage" else "ticket"),open.bind(special_return),INK)
+
+func meet_for_special(i: int):
+	seat_return = "answer"
+	show_carriage(i)
+
+func ride_special(ride: int):
+	special_focus = ride
+	game.night_train(ride)

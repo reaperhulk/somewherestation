@@ -51,6 +51,8 @@ func build(ui):
 	if ui.game.moving or ui.seat_return=="":
 		ui.button(ui.sheet,"Back to the train    /    Esc",ui.close,ui.INK)
 	else:
+		if day:
+			ui.button(ui.sheet,"Valley specials    /    "+book.RIDES[i%3],ui.open.bind("specials"),ui.RED)
 		var other := (i+1)%9
 		ui.button(ui.sheet,"Next pair    /    "+book.names(s,other),ui.show_carriage.bind(other))
 		ui.button(ui.sheet,"Back to the keepsake    /    Esc",ui.open.bind("seat"),ui.INK)
