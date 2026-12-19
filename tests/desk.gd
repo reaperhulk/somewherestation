@@ -21,7 +21,11 @@ func capture(title: String):
 	if title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["driving-wheels","rods-moving","stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
-		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
+		# Split camera and directional shadow draws out of the global counter.
+		# Keep the original fields first for the budget and gallery parsers.
+		var camera_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		var shadow_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		print("TOWN %s calls=%d primitives=%d camera_calls=%d shadow_calls=%d"%[title,calls,primitives,camera_calls,shadow_calls])
 	var image := root.get_texture().get_image()
 	assert(image.save_png("build/"+title+".png")==OK)
 

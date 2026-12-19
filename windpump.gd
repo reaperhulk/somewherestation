@@ -73,10 +73,33 @@ func wheel():
 	disc(0.158,0.53,0.21,RED)
 	disc(0.069,0.74,0.045,"dba45c")
 
+# The piston runs inside a single stepped casting. Share the wheel's
+# surface and leave an opening in the top for the square rod.
+const BARREL := [
+	Vector2(-0.065,0.135),Vector2(0.125,0.115),
+	Vector2(0.595,0.115),Vector2(0.63,0.135),
+	Vector2(0.665,0.115),Vector2(0.765,0.115),
+	Vector2(0.815,0.135),Vector2(0.815,0.039)
+]
+const FINISHES := [DARK,"295743",DARK,"aa6434","295743",DARK,"c08848"]
+
+func barrel():
+	var foot := Vector3(0,-HUB.y,0.135)
+	for i in 8:
+		var a := Vector3.BACK.rotated(Vector3.UP,i*TAU/8)
+		var b := Vector3.BACK.rotated(Vector3.UP,(i+1)*TAU/8)
+		for j in FINISHES.size():
+			var low: Vector3 = foot+Vector3.UP*BARREL[j].x
+			var high: Vector3 = foot+Vector3.UP*BARREL[j+1].x
+			var r: float = BARREL[j].y
+			var t: float = BARREL[j+1].y
+			quad(low+a*r,low+b*r,high+b*t,high+a*t,FINISHES[j],FIXED)
+
 func build():
 	position = HUB
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	wheel()
+	barrel()
 	# Iron axle, crank and fork above the sliding rod.
 	bar(Vector3(0,0,-0.23),Vector3(0,0,0.55),0.056,DARK)
 	disc(0.2,0.014,0.07,RED)
@@ -99,7 +122,7 @@ func build():
 	surface.set_material(finish)
 	mesh = surface.commit()
 	surface = null
-	custom_aabb = AABB(Vector3(-1.25,-3.65,-1.7),Vector3(2.85,4.9,2.55))
+	custom_aabb = AABB(Vector3(-1.25,-3.93,-1.7),Vector3(2.85,5.18,2.55))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	advance(0)
 

@@ -367,6 +367,20 @@ The third press of **W** frames the wind pump above the ranch fence. Press it on
 
 The wheel, tail vane and linkage share one shadowless surface. The CPU sends one vector per frame with the wheel angle as a cosine and sine, the pin offset and the slider height. A vertex shader rotates the wheel and tilts the connecting rod without stretching it. The timber braces use existing batches. With the new pump and frame, the Balanced tower view went from 94,338 to 95,408 primitives at the same 44 draw calls.
 
+The wheel mesh also carries the fixed pump barrel. Seven bands around an open bore replace four cylinders in the depot batch. A dark box inside the casting approximates its shadow. The tower ties receive shadows alongside the diagonal braces. Removing the last four cylinders outside the depot lets the boarding and street cameras hide the entire cylinder batch. The railway test checks the bore, the moving rod and the four batches hidden with the depot.
+
+Matched local captures at 1280 × 720 on Balanced used these counts before and after the pump change. The desk test records the viewport camera and shadow draws separately in the TOWN lines of `build/town.log`. Global calls also include interface work when controls are on screen. For example, band boarding drew 22 camera calls and 13 shadow calls within 59 global calls.
+
+| Camera | Earlier calls / primitives | Revised calls / primitives |
+| --- | ---: | ---: |
+| Main Street | 24 / 68,834 | 22 / 68,438 |
+| Hotel porch | 25 / 72,554 | 23 / 72,158 |
+| Valley fair | 26 / 79,900 | 24 / 79,504 |
+| Band boarding | 59 / 70,340 | 59 / 70,184 |
+| Star club lanterns | 48 / 140,170 | 47 / 136,934 |
+
+The lantern view remains above its 41-call reference. The full Linux CI sequence for 73db87c measured 28 calls for Main Street and 63 for band boarding at the same primitive counts as the earlier local run. Compare each sequence to itself. These figures measure submitted work and cannot establish frame rates on an M1 or M5 Max.
+
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds each of isolated bridge and clock strikes. It checks creek attenuation, stereo direction, the three strokes of the hour, the 7 dB Quiet trim and silence after muting.

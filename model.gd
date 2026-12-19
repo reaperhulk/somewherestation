@@ -36,6 +36,7 @@ var pins: MeshInstance3D
 var pots: MeshInstance3D
 var cut_open := false
 var depot_batches := {}
+var depot_only := []
 var mail_batch: MultiMesh
 var mail_sizes := []
 var mail_level := 0
@@ -204,6 +205,8 @@ func finish():
 				sliders.append(items[j][0])
 		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
 			depot_batches[batch] = depot_offsets[shape]
+			if depot_offsets[shape]==0:
+				depot_only.append(node)
 			if shape<3 or shape==HEAD:
 				platform.parts[shape] = batch
 			if shape in [4,5]:
@@ -367,6 +370,8 @@ func show_lamps(count: int):
 func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
 	platform.dial.visible = not enabled
+	for node in depot_only:
+		node.visible = not enabled
 	if pins:
 		pins.visible = not enabled
 	if pots:
@@ -634,15 +639,15 @@ func ranch():
 					b.z = -b.z
 				var brace := b-a
 				part((a+b)*0.5,Vector3(0.052,brace.length(),0.052),"905337",Basis(Quaternion(Vector3.UP,brace.normalized())).get_euler(),5)
+		# Horizontal ties share the shadowless detail batch with the braces.
 		for i in 4:
 			var t := 0.1+0.26*i
-			part(Vector3(7.7,t*3.62,(0.58-0.39*t)*side),Vector3(1.31-0.88*t,0.075,0.06),WOOD)
+			part(Vector3(7.7,t*3.62,(0.58-0.39*t)*side),Vector3(1.31-0.88*t,0.075,0.06),WOOD,Vector3.ZERO,5)
 	for side in [-1,1]:
 		part(Vector3(7.7+side*0.306,3.23,0),Vector3(0.36,0.095,0.75),WOOD)
 	part(Vector3(7.7,3.66,-0.15),Vector3(0.27,0.52,0.18),IRON)
-	part(Vector3(7.7,0.36,0.135),Vector3(0.23,0.85,0.23),GREEN,Vector3.ZERO,1)
-	for y in [0.1,0.63,0.79]:
-		part(Vector3(7.7,y,0.135),Vector3(0.27,0.05,0.27),IRON,Vector3.ZERO,1)
+	# A dark core casts the barrel shadow and closes the bore below the rod.
+	part(Vector3(7.7,0.36,0.135),Vector3(0.15,0.85,0.15),IRON)
 	for i in 8:
 		var x := 4.2+i*0.72
 		post(x,2.08,0.88,WOOD)

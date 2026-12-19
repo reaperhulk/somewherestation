@@ -129,8 +129,12 @@ func check_trip():
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk+1)
 	scenery.cutaway(true,false)
 	assert(not scenery.platform.dial.visible)
+	assert(scenery.depot_only.size()==4)
+	for node in scenery.depot_only:
+		assert(not node.visible and node.multimesh.visible_instance_count==0)
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk)
 	scenery.cutaway(false)
+	for node in scenery.depot_only: assert(node.visible)
 	var platform = game.scenery.platform
 	assert(platform.dial.visible and platform.hour_for(5)==1)
 	assert(platform.minute==540 and platform.raise_angle<0.2)
@@ -313,7 +317,16 @@ func check_joints(game) -> bool:
 
 func check_pump(pump) -> bool:
 	var faces: PackedVector3Array = pump.mesh.get_faces()
-	assert(pump.mesh.get_surface_count()==1 and faces.size()/3<=480)
+	# The one surface now includes the barrel (formerly four 44-face cylinders).
+	assert(pump.mesh.get_surface_count()==1 and faces.size()/3<=480+112)
+	var rim := 0
+	for point in faces:
+		var local := point+Vector3(0,pump.HUB.y,-0.135)
+		if is_equal_approx(local.y,0.815):
+			var r := Vector2(local.x,local.z).length()
+			assert(absf(r-0.135)<0.0001 or absf(r-0.039)<0.0001)
+			if r<0.04: rim+=1
+	assert(rim==24)
 	for i in range(0,faces.size(),3):
 		assert((faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).length()>0.00001)
 	for point in faces:
