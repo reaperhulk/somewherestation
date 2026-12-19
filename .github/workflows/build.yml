@@ -9,6 +9,10 @@ on:
         description: Record a Linux MP4 tour
         type: boolean
         default: false
+      homeward:
+        description: Record just the Homeward special on Linux
+        type: boolean
+        default: false
       metal:
         description: Run additional relative performance pass on Apple Silicon
         type: boolean
@@ -18,7 +22,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: ${{ inputs.movie && 55 || 25 }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/cache@v6.1.0
@@ -59,11 +63,17 @@ jobs:
           grep -E "BENCH|TOWN" build/*.log >> "$GITHUB_STEP_SUMMARY"
           python3 tests/budget.py
       - name: Film on Linux
-        if: github.event_name == 'workflow_dispatch' && inputs.movie
+        if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.homeward)
         run: |
           sudo apt-get install -y ffmpeg
-          PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/film.sh
-          python3 tests/review.py --films
+          export PATH="$HOME/.local/bin:$PATH"
+          if [[ "${{ inputs.movie }}" == true ]]; then
+            xvfb-run -a bash tests/film.sh
+            python3 tests/review.py --films
+          else
+            xvfb-run -a bash tests/film.sh --homeward
+            python3 tests/review.py --homeward
+          fi
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: Linux-views

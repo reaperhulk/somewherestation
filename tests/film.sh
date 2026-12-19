@@ -1,6 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p build
+film_train() {
+  local clip="$1"
+  shift
+  local script=tests/passage.gd
+  if [ "$clip" = boarding ]; then script=tests/boarding_film.gd; fi
+  if [[ "$clip" = special || "$clip" = homeward ]]; then script=tests/special_film.gd; fi
+  if [ "$clip" = water ]; then script=tests/water_film.gd; fi
+  timeout 400 godot --resolution 960x540 --write-movie build/${clip}.avi --fixed-fps 24 -s "$script" -- --integration "$@" 2>&1 | tee build/${clip}.log
+  if grep -q "ERROR:" build/${clip}.log; then exit 1; fi
+  if [ "$clip" = boarding ]; then grep -q "Boarding film finished" build/boarding.log; fi
+  if [[ "$clip" = special || "$clip" = homeward ]]; then grep -q "Special film finished" "build/$clip.log"; fi
+  if [ "$clip" = water ]; then grep -q "Water film finished" build/water.log; fi
+  # Movie Maker also writes a frame as the scene tree quits. The
+  # dedication returns to its ticket there, outside the 16-second ride.
+  local trim=()
+  if [[ "$clip" = special || "$clip" = homeward ]]; then trim=(-t 16); fi
+  ffmpeg -loglevel error -y -i build/${clip}.avi "${trim[@]}" -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/${clip}.mp4
+  test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/${clip}.mp4)" = aac
+  test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/${clip}.mp4)" -ge 120
+  if (( ${#trim[@]} )); then
+    test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/${clip}.mp4)" -eq 384
+  fi
+  # A silent track can pass the stream check even when no exhaust was recorded.
+  ffmpeg -v error -i build/${clip}.mp4 -vn -ac 1 -f s16le - | python3 -c 'import array,sys; assert max(array.array("h", sys.stdin.buffer.read()))>100'
+}
+if [ "${1:-}" = --homeward ]; then
+  film_train homeward --homeward
+  exit 0
+fi
 godot --resolution 960x540 --write-movie build/tour.avi --fixed-fps 24 -- --bench
 ffmpeg -loglevel error -y -i build/tour.avi -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart build/tour.mp4
 ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames build/tour.mp4
@@ -9,32 +38,10 @@ ffmpeg -loglevel error -y -i build/concert.avi -i audio/fair.wav -map 0:v -map 1
 ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames build/concert.mp4
 test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/concert.mp4)" = aac
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/concert.mp4)" -ge 328
-film_train() {
-  local clip="$1"
-  shift
-  local script=tests/passage.gd
-  if [ "$clip" = boarding ]; then script=tests/boarding_film.gd; fi
-  if [ "$clip" = special ]; then script=tests/special_film.gd; fi
-  if [ "$clip" = water ]; then script=tests/water_film.gd; fi
-  timeout 400 godot --resolution 960x540 --write-movie build/${clip}.avi --fixed-fps 24 -s "$script" -- --integration "$@" 2>&1 | tee build/${clip}.log
-  if grep -q "ERROR:" build/${clip}.log; then exit 1; fi
-  if [ "$clip" = boarding ]; then grep -q "Boarding film finished" build/boarding.log; fi
-  if [ "$clip" = special ]; then grep -q "Special film finished" build/special.log; fi
-  if [ "$clip" = water ]; then grep -q "Water film finished" build/water.log; fi
-  # Movie Maker also writes a frame as the scene tree quits. The
-  # dedication returns to its ticket there, outside the 16-second ride.
-  local trim=()
-  if [ "$clip" = special ]; then trim=(-t 16); fi
-  ffmpeg -loglevel error -y -i build/${clip}.avi "${trim[@]}" -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/${clip}.mp4
-  test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/${clip}.mp4)" = aac
-  test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/${clip}.mp4)" -ge 120
-  # A silent track can pass the stream check even when no exhaust was recorded.
-  ffmpeg -v error -i build/${clip}.mp4 -vn -ac 1 -f s16le - | python3 -c 'import array,sys; assert max(array.array("h", sys.stdin.buffer.read()))>100'
-}
 film_train boarding
 film_train water
 film_train special
-test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/special.mp4)" -eq 384
+film_train homeward --homeward
 film_train passage
 film_train departure --departure
 film_train crossing --crossing
