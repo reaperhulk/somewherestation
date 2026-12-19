@@ -92,10 +92,13 @@ func timepiece(m):
 static func hour_for(day: int) -> int:
 	return (day+7)%12+1
 
+static func minute_for(day: int, journey: float) -> int:
+	return hour_for(day)%12*60+floori(journey*60.0)
+
 func set_time(day: int, journey: float):
 	# One dial revolution per circuit, with the hour hand carrying over
 	# to the next departure. A stopped train needs no transform writes.
-	var ticks := hour_for(day)%12*60+floori(journey*60.0)
+	var ticks := minute_for(day,journey)
 	if ticks!=minute:
 		minute = ticks
 		for i in 2:

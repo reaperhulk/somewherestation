@@ -390,6 +390,14 @@ func halt_view():
 	yaw = PI*.5-.39
 	update_view()
 
+func juniper_clock_view():
+	reset_view()
+	focus = western_clock()
+	distance = 1.24
+	pitch = .033
+	yaw = PI*.5-.12
+	update_view()
+
 func picnic_view(i := -1):
 	reset_view()
 	var group := i<0
@@ -667,7 +675,7 @@ func refresh():
 		scenery.scatter.open_west()
 	if bluff and not moving:
 		bluff.populate(service.bluff_street,evening)
-		bluff.mount_halt(service)
+		bluff.mount_halt(service,evening)
 	if not moving and not service.parcels.ledger.is_empty():
 		if not scenery.parcel_tray:
 			scenery.parcel_tray = ParcelTray.new()
@@ -1344,8 +1352,17 @@ func pin_view(slot := -1):
 	yaw = -PI/2
 	update_view()
 
+func western_clock() -> Vector3:
+	return bluff.halt_model.to_global(bluff.halt_model.HUB+Vector3.BACK*.082)
+
+func nearby_dial() -> Vector3:
+	if bluff and bluff.halt_model and bluff.halt_model.hands>=0:
+		var west := western_clock()
+		if camera.position.distance_squared_to(west)<144: return west
+	return scenery.platform.FACE
+
 func near_clock() -> bool:
-	return ambience.enabled and not muted and not band.playing and camera.position.distance_squared_to(chime.position)<144
+	return ambience.enabled and not muted and not band.playing and camera.position.distance_squared_to(nearby_dial())<144
 
 const KEEPER_FOCUS := Vector3(-1.51,1.216,6.06)
 
@@ -1870,6 +1887,7 @@ func silence_train():
 func position_train():
 	last_journey = journey
 	scenery.platform.set_time(service.day-int(moving),journey)
+	if bluff and bluff.halt_model: bluff.halt_model.set_minute(scenery.platform.minute)
 	var west := westbound()
 	var line := bluff.route if west else path
 	var length := line.get_baked_length()
@@ -2080,7 +2098,7 @@ func _process(delta):
 			var leave := (bluff.arrival+bluff.DWELL)/bluff.duration
 			if previous<at and journey>=at and journey<leave:
 				if bluff.juniper:
-					bluff.mount_halt(service)
+					bluff.mount_halt(service,evening)
 					desk.actions[3].text = "Juniper\nHalt"
 				else:
 					bluff.populate(service.bluff_street,evening)
@@ -2090,6 +2108,7 @@ func _process(delta):
 				desk.actions[3].text = "Returning"
 				engine_bell.pull(true)
 		if previous<0.5 and journey>=0.5 and journey<1.0 and near_clock():
+			chime.position = nearby_dial()
 			chime.strike(1,ambience.level,true)
 		scenery.crane.indicate(scenery.platform.parts,0.5+0.5*smoothstep(0.,1.,journey))
 		if photo:
@@ -2130,6 +2149,7 @@ func _process(delta):
 				if gallery:
 					gallery.hang(service.album,service.show.mounted())
 			if near_clock():
+				chime.position = nearby_dial()
 				chime.strike(scenery.platform.hour_for(service.day),ambience.level)
 			else:
 				play_effect(preload("res://audio/bell.wav"))

@@ -98,6 +98,10 @@ Listen for *Around the Bend*, a 6/8 air for guitar, flute and hammered strings. 
 
 Each crew leaves a permanent addition and a dated story. The last crew decides the celebration. Repeat trips keep the original dates and earn the usual fares.
 
+After the watch repairer visits, choose **6 → Juniper Halt → Station clock → Inspect the clock**. Both clocks keep railway time. Watch the minute hand pass over the red star where seven used to be. With Ambience on, stay near either clock during a trip to hear the half hour and the returning train’s hour count.
+
+Press **L** after delivering the lanterns to see two pools of warm light reach the platform and the edge of the track. The hoods keep the roof dark.
+
 ### The picnic at Juniper
 
 Once the lanterns, clock, bench and roof are in place, take each of the four excursions again. Choose **6 → Juniper Halt** and select a project to preview its invitation. Lila brings peach pie, Ben makes coffee, Inez supplies biscuits and Will packs the tin cups. They can arrive in any order. A local trip leaves the invitation open.
@@ -857,7 +861,7 @@ The forearm uses one more 44-triangle cylinder in the depot batch. Across four 9
 
 The stitched linen flag hangs from the pole at rest. As the wrist turns, a fold travels out through twelve panels to the green edge. Compare **keeper-signal** and **keeper-fold** for two folds with the hand held still. The cloth uses 72 triangles without casting shadows and disappears beyond 30 units. In the same four close-ups, replacing the rigid flag added one draw call per view and 24 primitives on Eco and Balanced. Ultra’s primitive count stayed level. These counts exclude shader cost and do not predict Mac frame rates.
 
-The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. Near the depot, the clock sounds one high note halfway around the line and strikes the hour as the train returns. It follows the Ambience setting. From farther away, the usual arrival bell sounds. Starting another trip cuts the chimes short. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The enamel dial uses one shadow-free quad within 12 units of the camera. Beyond that, the hour markers in the depot batch remain visible. Regenerate the lettering with `python3 tests/dial.py` using Pillow and DejaVu Serif Bold. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
+The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. Near the depot, the clock sounds one high note halfway around the line and strikes the hour as the train returns. It follows the Ambience setting. From farther away, the usual arrival bell sounds. Starting another trip cuts the chimes short. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The enamel faces use the existing brass cylinder covers. Juniper uses its own dial texture on the shared mesh. Regenerate the depot lettering with `python3 tests/dial.py` and Juniper’s star with `python3 tests/dial.py --juniper` using Pillow and DejaVu Serif Bold. Import both with mipmaps enabled. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
 The wheels, sound and steam share one distance counter. Each quarter turn sends a puff out of the stack even with sound muted. Both cylinders vent as the engine starts. The exhaust keeps some forward speed before the breeze carries it away. At the depot, a smaller plume rises between trips. Photo stops freeze the steam along with the train. Press **F** before departure to follow the engine. The camera lifts over the outer banks and returns to your chosen angle as the ridge falls away.
 
@@ -1054,9 +1058,11 @@ The Red Bluff dock test freezes the scene and switches between this selection an
 
 | Preset | Stones submitted | Primitives submitted | Draw calls in both passes |
 | --- | --- | --- | --- |
-| Eco | 357 → 204 | 78,750 → 77,220 | 37 |
-| Balanced | 533 → 282 | 87,460 → 84,950 | 39 |
-| Ultra | 650 → 339 | 115,400 → 112,290 | 50 |
+| Eco | 357 → 204 | 78,882 → 77,352 | 37 |
+| Balanced | 533 → 282 | 87,592 → 85,082 | 39 |
+| Ultra | 650 → 339 | 116,148 → 113,038 | 51 |
+
+The same check compares the picnic portrait with the lantern beams on and off, sampling the light on each guest’s coat. The two short-range spotlights use no shadow maps, switch off during the day and fade out between 15 and 22 world units from the camera. Light changes kept draw calls and primitives constant in the portrait on all three presets. Shading the lit pixels still takes GPU work.
 
 Run the paired check after importing the project on Linux with Mesa and Xvfb.
 

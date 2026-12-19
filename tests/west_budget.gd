@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Optional paired capture on Mesa. Freeze the wind, smoke and camera so
-# the only variable between passes is the stone buffer and its prefix.
+# each pair isolates a single change in the renderer.
 func _init():
 	call_deferred("run")
 
@@ -9,7 +9,7 @@ func sample() -> Array:
 	for frame in 5: await RenderingServer.frame_post_draw
 	return [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
-		root.get_texture().get_image().get_data()]
+		root.get_texture().get_image()]
 
 func run():
 	if DisplayServer.get_name()=="headless" or "--integration" not in OS.get_cmdline_user_args():
@@ -43,9 +43,44 @@ func run():
 		stones.multimesh = stones.home
 		stones.home.visible_instance_count = stones.active.size()
 		var full := await sample()
-		var same: bool = trimmed[2]==full[2] and not trimmed[2].is_empty()
+		var same: bool = trimmed[2].get_data()==full[2].get_data() and not trimmed[2].is_empty()
 		print("DOCK ",tier," calls ",full[0]," -> ",trimmed[0]," primitives ",full[1]," -> ",trimmed[1]," identical ",same)
 		passed = passed and same and trimmed[0]<=full[0] and trimmed[1]>0 and trimmed[1]<full[1]
 		game.reset_view()
 		game.update_view()
+	game.service.juniper.guests = [30,31,32,33]
+	game.refresh()
+	game.evening = 1.
+	game.sunset = true
+	game.lighting()
+	game.picnic_view()
+	var party = game.bluff.party
+	party.stop_visit()
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		game.bluff.halt_model.light_platform(1.)
+		var lit := await sample()
+		game.bluff.halt_model.light_platform(0.)
+		var dim := await sample()
+		var warmed := 0
+		var scale := Vector2(lit[2].get_size())/root.get_visible_rect().size
+		for actor in party.actors:
+			var coat: Vector3 = party.to_global(actor[1].origin+Vector3.UP*.57)
+			var center := Vector2i(game.camera.unproject_position(coat)*scale)
+			if not Rect2i(Vector2i.ZERO,lit[2].get_size()).grow(-5).has_point(center): continue
+			var gain := Color(0,0,0,0)
+			for x in range(-5,6):
+				for y in range(-5,6):
+					var pixel := center+Vector2i(x,y)
+					gain += lit[2].get_pixelv(pixel)-dim[2].get_pixelv(pixel)
+			# Compare the average red and blue gains rather than absolute
+			# color. The jackets range from navy to bright red.
+			gain /= 121.
+			if gain.r-gain.b>.025 and gain.get_luminance()>.018:
+				warmed += 1
+			else:
+				printerr("Insufficient light at ",center," gain ",gain)
+		print("JUNIPER ",tier," calls ",lit[0]," primitives ",lit[1]," warmed ",warmed)
+		passed = passed and warmed==4 and lit[0]==dim[0] and lit[1]==dim[1]
 	quit(0 if passed else 1)

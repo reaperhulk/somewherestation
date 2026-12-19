@@ -113,6 +113,7 @@ func note(ui):
 			ui.button(ui.sheet,"Visit "+GUESTS[i],ui.view.bind(ui.game.picnic_view.bind(i)))
 		else:
 			ui.copy("Invite %s back with %s for the picnic."%[GUESTS[i],DISHES[i].to_lower()])
+	if i==2 and dates[i]: ui.button(ui.sheet,"Inspect the clock",ui.view.bind(ui.game.juniper_clock_view))
 	var key: int = KEYS[i]
 	ui.copy("%s passengers and %s freight. Use 6 → Juniper Halt after filling the tender. The local train skips this stop."%[s.TOWNS[key/3],s.TOWNS[key%3]])
 	if booking(s)==i:

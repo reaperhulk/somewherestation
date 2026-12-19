@@ -27,7 +27,7 @@ const Party = preload("res://picnic_party.gd")
 var party: Party
 var visitors := 0
 
-func mount_halt(s):
+func mount_halt(s, evening: float):
 	if s.parcels.total()!=10: return
 	if halt_count!=s.juniper.count():
 		halt_count = s.juniper.count()
@@ -35,6 +35,8 @@ func mount_halt(s):
 		halt_model = preload("res://juniper_halt.gd").new()
 		add_child(halt_model)
 		halt_model.build(s.juniper.dates)
+		halt_model.light_platform(evening)
+		halt_model.set_minute(preload("res://platform.gd").minute_for(s.day,0.))
 		visitors = 0
 		party = null
 	if visitors==s.juniper.party(): return
@@ -319,6 +321,7 @@ const Neighbors = preload("res://shopkeepers.gd")
 var neighbors: Neighbors
 
 func light_windows(evening: float):
+	if halt_model: halt_model.light_platform(evening)
 	if sash: sash.set_shader_parameter("dusk",evening)
 
 func populate(street, evening: float):
