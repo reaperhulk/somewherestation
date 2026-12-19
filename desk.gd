@@ -894,6 +894,8 @@ func open(which: String):
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
 			button(sheet,"Back",close,INK)
+		"parcels":
+			s.parcels.page(self)
 		"bluff_book":
 			s.bluff_street.book(self)
 		"bluff_letter":
@@ -913,6 +915,7 @@ func open(which: String):
 			var shop: int = s.bluff_street.pending(s)
 			var shop_detail: String = "Open the "+s.bluff_street.SHOPS[shop].to_lower() if shop>=0 else "%d of 5 open"%s.bluff_street.count()
 			button(sheet,"Bluff Street    /    "+shop_detail,open.bind("bluff_book"))
+			if s.bluff_street.count()==5: button(sheet,s.parcels.caption(s),open.bind("parcels"),RED)
 			button(sheet,"Visit Red Bluff",view.bind(game.west_view))
 			button(sheet,"See the whole railway",view.bind(game.whole_line))
 			button(sheet,"Back to the local train",close,INK)

@@ -2531,6 +2531,7 @@ func check_bluff_street() -> bool:
 			assert(next.bluff_street.count()==step+1)
 			source = next
 		assert(source.bluff_street.dates.find(source.bluff_street.dates.max())==last)
+		if last==4: assert(check_return_parcels(source))
 		var dates: Array = source.bluff_street.dates.duplicate()
 		assert(source.book_pair(0,0) and source.serve(2) and source.dispatch(true)>0)
 		assert(source.bluff_street.dates==dates)
@@ -2546,4 +2547,50 @@ func check_bluff_street() -> bool:
 		assert(store.bluff_street.count()==0)
 	store.bluff_street.restore(store,[4,6,7,0,0])
 	assert(store.bluff_street.count()==3)
+	return true
+
+func check_return_parcels(s) -> bool:
+	for i in 5:
+		var key: int = s.bluff_street.TRAINS[i]
+		var courier: int = s.parcels.COURIERS[i]
+		for town in [2,1]:
+			var sent: int = s.parcels.total()
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+			assert(s.parcels.pickup(s)==i)
+			s.district.pledge = 0
+			assert(s.parcels.pickup(s)==-1)
+			s.district.pledge = -1
+			assert(s.dispatch()>0 and s.parcels.waiting()==-1)
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+			var cash: int = s.funds+s.quote()
+			assert(s.dispatch(true)>0 and s.funds==cash and s.parcels.waiting()==i)
+			assert(s.save_game(SLOT,2)==OK)
+			var copy = Service.new()
+			assert(copy.try_restore(SLOT)==2 and copy.parcels.ledger==s.parcels.ledger)
+			s = copy
+			assert(s.book_pair(0,0) and s.serve(2) and s.dispatch(true)>0)
+			assert(s.book_pair(3-courier,town) and s.serve(2) and s.dispatch()>0)
+			if town==1:
+				assert(s.book_pair(courier,2) and s.serve(2) and s.dispatch()>0)
+			assert(s.parcels.waiting()==i and s.parcels.total()==sent)
+			assert(s.book_pair(courier,town) and s.serve(2))
+			var date: int = s.day
+			assert(s.dispatch()>0 and s.parcels.stamp(i,town)==date)
+			assert(s.parcels.total()==sent+1 and s.parcels.waiting()==-1)
+			assert(s.register.entries[0].notes[0].contains(s.bluff_street.OWNERS[i]))
+			assert(s.save_game(SLOT,2)==OK)
+			var loaded = Service.new()
+			assert(loaded.try_restore(SLOT)==2 and loaded.parcels.ledger==s.parcels.ledger)
+			s = loaded
+		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch(true)>0)
+		assert(s.parcels.full(i) and s.parcels.waiting()==-1)
+	assert(s.parcels.total()==10)
+	var start: int = s.bluff_street.dates.max()+1
+	var valid := [0,start,start+1,1]
+	for bad in [[0],[[0,start,0,1]],[[5,start,0,0]],[[0,start,start,2]],[[0,s.day,0,0]],
+			[[0,start-1,0,0]],[valid,[0,start+2,start+3,1]],[[1,start,0,0],[2,start+2,0,0]],
+			[valid,[0,start+2,start+3,2],[0,start+4,0,0]]]:
+		var rejected = preload("res://bluff_parcels.gd").new()
+		rejected.restore(s,bad)
+		assert(rejected.ledger.is_empty())
 	return true

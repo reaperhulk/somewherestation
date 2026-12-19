@@ -78,5 +78,6 @@ func note(ui, i: int):
 	ui.heading(SHOPS[i]+"    /    Day %d"%dates[i])
 	ui.label(ui.sheet,"Red Bluff    •    "+OWNERS[i],19,ui.GREEN,true)
 	ui.copy(WORDS[i])
+	ui.s.parcels.replies(ui,i)
 	ui.button(ui.sheet,"Visit the "+SHOPS[i].to_lower(),ui.view.bind(ui.game.bluff_view.bind(i)),ui.RED)
 	ui.button(ui.sheet,"Back to Bluff Street",ui.open.bind("bluff_book"),ui.INK)

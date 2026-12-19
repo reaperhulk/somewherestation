@@ -19,7 +19,7 @@ const MAX_CHARGES := 15
 # A switch crew order can ride on a lantern train.
 # A sketchbook page may ride on the same service.
 # A tagged lending crate can share the freight car.
-# A western train can also open a shop on Bluff Street.
+# One Bluff Street opening, collection or delivery can share a train.
 const MAX_NOTES := 27
 var entries := []
 

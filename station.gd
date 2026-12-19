@@ -845,7 +845,7 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
-			if desk.page in ["bluff_letter","bluff_book"]:
+			if desk.page in ["bluff_letter","bluff_book","parcels"]:
 				desk.open("bluff_book" if desk.page=="bluff_letter" else "west")
 				return
 			if desk.page=="options":

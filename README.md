@@ -62,6 +62,16 @@ Once the train leaves the western dock, look along the boardwalk on the return c
 
 The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip. Use **Station music** for both the porch and the western train.
 
+### Return parcels
+
+When all five doors are open, choose **6 → Return parcels**. Send trail maps, seed oats, tin cups, story sheets or bread rolls on a two-train journey.
+
+1. Choose a sender to preview the western booking that opened their shop. Book both fares and fill the tender. Choose **6 → Run west** to bring the parcel home. The trip that opens the fifth shop leaves the parcel shelf empty.
+2. Under **6**, choose the waiting parcel. Pick Cottonwood or Silver Bend for freight. The preview pairs your destination with the passengers who will carry the parcel. Book both fares, fill the tender and press **4** for the local train.
+3. Read the reply under **6 → Bluff Street** in the sender’s original note. The two towns tell different stories. Finish all ten deliveries to see Edith’s closing entry under **Return parcels**.
+
+The station holds one parcel at a time. Other trains can run while it waits, including trips to a town that already received those goods. Donations and photographic trips leave the shelf alone. Both legs earn their usual fares. The train register and parcel shelf update at dispatch, so you can quit during a trip and resume at the depot.
+
 ### Connecting trains
 
 On day one, take Tomás and the ranch hands to Cottonwood and send the sheet music to Silver Bend. Both towns keep what you sent. Open **Town → Waybills** to see the arrival day on each received stub. When one train can finish both requests, the preview names the missing passengers and cargo beside their destinations. Once the train returns, press **G** and choose **Preview swap** to see the return fares. This shortcut appears on any register page where swapping the two towns would earn two stamps today. It leaves your tickets alone until you confirm. On day two, open **Town** or press **J**, then choose **Waybills**. The marks on each waybill show what arrived and what’s still due. Read the note from town and choose **Preview connection** to see a train that can finish the job.
