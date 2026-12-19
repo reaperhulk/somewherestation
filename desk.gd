@@ -998,7 +998,7 @@ func shift_package(j: int):
 	if page!="scales" or not s.scales.move(s,scale_index,j):
 		return
 	if s.scales.balanced(scale_index):
-		game.street.mark_crates(s.scales)
+		game.street.mark_crates(s)
 		game.play_effect(preload("res://audio/bell.wav"))
 	else:
 		scale_focus = j

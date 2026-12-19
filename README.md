@@ -99,6 +99,8 @@ The guard has room for one parcel at a time. **Preview delivery** highlights its
 
 The first matching departure records your choice permanently. Return to **Second uses** and turn through **Next label** to read how the neighbors put your gift to work. The register also lists the delivery.
 
+Each delivery adds a pointed tag below the original crate label. The tag names the receiving town. Choose **View delivery tag** in the letter or **Visit the crates** at the scales. Click a crate or move around the stack with the arrow keys and press Return. A balanced crate opens its second use after the dedication. Other available crates open their weigh slips. Hide the controls with **H** to frame a photograph.
+
 ### Sort six boxcars
 
 Earn all nine freight labels, then press **Y** at the depot and choose **Switching yard**. On the freight office board, put two R cars at Red Bluff, two C cars at Cottonwood and two S cars at Silver Bend. Each siding holds three cars. A track marked **Ready** can still lend you space.
@@ -671,6 +673,8 @@ The three quilts share a 288-triangle cloth mesh and a mipmapped texture. The ve
 The three star club lanterns add 30 boxes to the depot’s existing glass and trim batches. Only earned lanterns draw, and the platform cutaway hides them. The glass shader reads the completed charts in schoolbook order, even when you finish Orion first. Regenerate the three plates from the school charts with `python3 tests/lantern_art.py` using Pillow. The school charts draw only while their ledger is open.
 
 At camera distances of two units or less, Eco and Balanced use one shadow map covering eight units. Ultra uses two splits across twelve units. The narrower range concentrates shadows on the subject. Distant shadows fade sooner and may change as you zoom across the threshold. Wide views retain the 75-unit range and the usual preset settings.
+
+The nine crate labels and their destination tags share one surface and one texture. Each tag uses five vertices and three triangles. A full stack has 81 vertices and 45 triangles. The lettering comes from the town names at the top of the original labels. With the controls hidden, a 1280 × 720 Linux software Vulkan capture stayed at 21 draw calls as the stack went from zero to nine tags. The primitive count rose from 66,560 to 66,587.
 
 The camera skips the crate labels and Gazette print only when the solid depot wall covers their entire bounds. The telegraph poles and wire still draw. A matched 1280 × 720 Balanced capture of the lanterns at dusk went from 47 calls and 136,934 primitives to 41 and 112,390. Four fewer shadow calls account for 24,498 primitives. The two hidden print surfaces account for another 46. This measurement excludes texture sampling cost.
 

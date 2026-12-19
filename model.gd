@@ -836,14 +836,14 @@ func display_train(yard):
 		add_child(toy)
 	toy.mount(9-yard.best.count(0),yard.cleared,yard.perfect)
 
-func mark_crates(scales):
-	if not scales.count():
+func mark_crates(s):
+	if not s.scales.count():
 		return
 	if not brands:
 		brands = Labels.new()
 		brands.layers = 1<<(PRINT_LAYER-1)
 		add_child(brands)
-	brands.mount(scales)
+	brands.mount(s)
 
 func storefront(level: int):
 	street_details = true

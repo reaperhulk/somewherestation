@@ -5,25 +5,41 @@ const FOCUS := CENTER+Vector3.BACK*0.22
 const STEP := 0.39
 const PRINT := preload("res://art/brands.png")
 var count := 0
+var tags := 0
 
 static func crate(i: int) -> Vector3:
 	return CENTER+Vector3(i/3-1,1-i%3,0)*STEP
 
-func mount(scales):
-	count = scales.count()
+func mount(s):
+	count = s.scales.count()
+	tags = 0
 	position = CENTER+Vector3.BACK*0.225
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visibility_range_end = 14
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_normal(Vector3.BACK)
+	var base := 0
 	for i in 9:
-		if not scales.balanced(i):
+		if not s.scales.balanced(i):
 			continue
 		var center := crate(i)-CENTER
-		for corner in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+		for corner in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
 			surface.set_uv((Vector2(i/3,i%3)+corner*0.98+Vector2.ONE*0.01)/3.0)
-			surface.set_normal(Vector3.BACK)
 			surface.add_vertex(center+Vector3(corner.x-0.5,0.5-corner.y,0)*0.274)
+		for index in [0,1,2,0,2,3]: surface.add_index(base+index)
+		base += 4
+		if not s.spares.dates[i]: continue
+		# Print the receiving town on the lower batten. Crop its masthead
+		# from the same sheet and fold the right edge into a point.
+		var town: int = s.spares.route(i,s.spares.choices[i])%3
+		for corner in [Vector2.ZERO,Vector2.RIGHT,Vector2(1.09,0.5),Vector2.ONE,Vector2.DOWN]:
+			var pixel := Vector2(town*256+14+minf(corner.x,1.)*228,17+corner.y*39)
+			surface.set_uv(pixel/768.)
+			surface.add_vertex(center+Vector3((corner.x-0.545)*0.265,-0.166+(0.5-corner.y)*0.044,0.011))
+		for index in [0,1,3,0,3,4,1,2,3]: surface.add_index(base+index)
+		base += 5
+		tags += 1
 	var paint := StandardMaterial3D.new()
 	paint.albedo_texture = PRINT
 	paint.roughness = 0.9

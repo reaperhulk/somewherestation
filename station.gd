@@ -320,6 +320,8 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
+		if street and street.brands and street.brands.tags!=9-service.spares.dates.count(0):
+			street.mark_crates(service)
 		chime.silence()
 		scenery.crane.clear_track(scenery.platform.parts)
 		if street_mode or platform_mode:
@@ -381,7 +383,7 @@ func build_shop(level: int):
 			add_child(lamp)
 		lighting()
 	shop.finish()
-	shop.mark_crates(service.scales)
+	shop.mark_crates(service)
 	shop.display_train(service.yard)
 	shop.display_pottery(service.makers.catalog)
 	if porch>=0:
@@ -1146,7 +1148,10 @@ func gallery_view():
 	distance = 3.55
 	update_view()
 
-func crate_view():
+func crate_view(index := -1):
+	if index<0:
+		index = desk.scale_index if desk.scale_index>=0 else 0
+	desk.guide.select(index)
 	street_view()
 	porch = 0
 	street.show_fair(false)

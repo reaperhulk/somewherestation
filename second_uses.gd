@@ -99,6 +99,7 @@ func build(ui):
 		var town := route(i,choices[i])%3
 		ui.label(ui.sheet,s.TOWNS[town]+"    /    Day %d"%dates[i],20,ui.RED,true)
 		ui.copy(LETTERS[i][choices[i]])
+		ui.button(ui.sheet,"View delivery tag",ui.view.bind(ui.game.crate_view.bind(i)),ui.RED)
 	elif parcel<0:
 		ui.copy("Choose a town for the spare material. You can unpack it until the train leaves.")
 		for pick in 2:

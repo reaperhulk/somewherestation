@@ -18,8 +18,15 @@ func setup(desk):
 func at_tiles() -> bool:
 	return ui.game.focus==ui.game.Tiles.FOCUS
 
+func at_crates() -> bool:
+	var g = ui.game
+	if not g.street_mode or g.porch!=0 or not g.street or not g.street.brands: return false
+	return g.focus==g.Model.Labels.FOCUS+Vector3.UP*(0.13 if g.street.toy else 0.)
+
 func available() -> bool:
 	var game = ui.game
+	if at_crates():
+		return not game.moving and not game.special and ui.controls.visible and ui.page=="" and game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.8 and game.pitch<0.65
 	var display: bool = (at_tiles() and game.scenery.tiles!=null) or (game.focus==game.PinCase.FOCUS and game.scenery.pins!=null)
 	return display and not game.moving and not game.special and ui.controls.visible and ui.page=="" and game.distance<=2.5 and absf(angle_difference(game.yaw,-PI/2))<0.8 and game.pitch<0.5
 
@@ -36,6 +43,8 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_crates():
+		return g.camera.unproject_position(g.Model.Labels.crate(index)+Vector3(0,y,0.225))
 	if at_tiles():
 		return g.camera.unproject_position(g.scenery.tiles.to_global(Vector3((index-4)*g.Tiles.WIDTH,y,0)))
 	var point := Vector3(g.PinCase.offset(index),y,0.035)
@@ -44,6 +53,15 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_crates():
+		var eye := camera.project_ray_origin(point)
+		var direction := camera.project_ray_normal(point)
+		if direction.z>=0: return -1
+		var offset: Vector3 = eye-g.street.brands.global_position
+		var hit := offset-direction*(offset.z/direction.z)
+		var column := 1+roundi(hit.x/g.Model.Labels.STEP)
+		var row := 1-roundi(hit.y/g.Model.Labels.STEP)
+		return 3*column+row if column in range(3) and row in range(3) else -1
 	var display: Node3D = g.scenery.tiles if at_tiles() else g.scenery.pins
 	var from := display.to_local(camera.project_ray_origin(point))
 	var ray := display.global_basis.inverse()*camera.project_ray_normal(point)
@@ -61,6 +79,12 @@ func slot(point: Vector2) -> int:
 
 func visit(index: int):
 	select(index)
+	if at_crates():
+		if not ui.s.scales.available(ui.s,index): return
+		ui.scale_return = ""
+		if ui.s.celebrated and ui.s.scales.balanced(index): ui.spare_slip(index)
+		else: ui.next_slip(index)
+		return
 	if at_tiles():
 		ui.open("tile")
 		return
@@ -73,6 +97,16 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_crates() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			var column := selected/3
+			var row := selected%3
+			match event.keycode:
+				KEY_LEFT: column -= 1
+				KEY_RIGHT: column += 1
+				KEY_UP: row -= 1
+				KEY_DOWN: row += 1
+			select(3*posmod(column,3)+posmod(row,3))
+			return true
 		if event.keycode in [KEY_LEFT,KEY_RIGHT]:
 			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),9))
 			return true
@@ -107,7 +141,17 @@ func _draw():
 	var town := selected/3
 	var nameplate: String = ui.s.TOWNS[town]+"   /   "+mail.WRITERS[selected]
 	var action := "Answer letter"
-	if at_tiles():
+	if at_crates():
+		nameplate = ui.s.CARGO[town][selected%3]
+		action = "Weigh shipment"
+		if ui.s.spares.dates[selected]:
+			var destination: int = ui.s.spares.route(selected,ui.s.spares.choices[selected])%3
+			action = "Letter from "+ui.s.TOWNS[destination]
+		elif not ui.s.scales.available(ui.s,selected):
+			action = "Awaiting freight"
+		elif ui.s.scales.balanced(selected):
+			action = "Second uses" if ui.s.celebrated else "Read label"
+	elif at_tiles():
 		if ui.s.charter.tiles & (1<<selected):
 			action = "Read the tile"
 		elif ui.s.seats.choices[selected]<0:
@@ -121,12 +165,35 @@ func _draw():
 	elif mail.draft>=0:
 		action = "Waiting reply" if mail.draft/2==selected else "Read letter"
 	var gold := Color(ui.HONEY)
+	if at_crates():
+		draw_crate(nameplate,action,gold)
+		return
 	var tip := hook(selected,-0.076 if at_tiles() else -0.10)
 	var triangle := PackedVector2Array([tip,tip+Vector2(-9,12),tip+Vector2(9,12)])
 	draw_colored_polygon(triangle,gold)
-	var line := "‹    "+nameplate+"    ›      •      "+action+"      /      Return"
+	var line := "‹    "+nameplate+"    ›      •      "+action
+	line += "      /      Return"
 	var font := get_theme_default_font()
 	var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
 	var pos := Vector2((size.x-width)*0.5,size.y-178).round()
 	draw_style_box(ui.box(ui.INK,7,0),Rect2(pos-Vector2(18,27),Vector2(width+36,42)))
 	draw_string(font,pos,line,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color(ui.CREAM))
+
+func draw_crate(cargo: String, action: String, gold: Color):
+	var g = ui.game
+	var center: Vector3 = g.Model.Labels.crate(selected)+Vector3.BACK*0.237
+	var outline := PackedVector2Array()
+	for corner in [Vector2(-1,1),Vector2.ONE,Vector2(1,-1),Vector2(-1,-1),Vector2(-1,1)]:
+		outline.append(g.camera.unproject_position(center+Vector3(corner.x,corner.y,0)*0.189))
+	draw_polyline(outline,gold,3.,true)
+	var font := get_theme_default_font()
+	var lines := [cargo,action]
+	if ui.s.scales.available(ui.s,selected): lines.append("Arrows to select    /    Return")
+	var width := 0.
+	for line in lines:
+		width = maxf(width,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x)
+	var x := size.x-width-44 if hook(selected).x<size.x*0.59 else 44.
+	var pos := Vector2(x,size.y*0.47).round()
+	draw_style_box(ui.box(ui.INK,8,0),Rect2(pos-Vector2(16,29),Vector2(width+32,lines.size()*28+16)))
+	for i in lines.size():
+		draw_string(font,pos+Vector2(0,i*28),lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,18,gold if i==0 else Color(ui.CREAM))

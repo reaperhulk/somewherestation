@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("tag-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -949,7 +949,50 @@ func run():
 			assert(game.service.spares.dates[5]==game.service.day-1)
 			ui.spare_slip(5)
 			await capture("spare-letter")
+			press("View delivery tag")
+			assert(ui.guide.visible and ui.guide.selected==5 and game.street.brands.tags==1)
+			for label in 9: assert(ui.guide.slot(ui.guide.hook(label))==label)
+			await capture("tag-guide")
+			game.orbit(Vector2(38,8))
+			game.zoom_by(0.91)
+			game.update_view()
+			for label in 9: assert(ui.guide.slot(ui.guide.hook(label))==label)
+			game.crate_view(5)
+			case_key(KEY_RIGHT)
+			assert(ui.guide.selected==8)
+			case_key(KEY_DOWN)
+			assert(ui.guide.selected==6)
+			case_key(KEY_UP)
+			case_key(KEY_LEFT)
+			case_key(KEY_ENTER)
+			assert(ui.page=="spares" and ui.scale_index==5)
+			press("View delivery tag")
+			click_hook(3)
+			assert(ui.page=="spares" and ui.scale_index==3)
 			ui.close()
+			ui.controls.hide()
+			game.update_view()
+			await capture("tag-first")
+			var spare = game.service.spares
+			var old_dates = spare.dates
+			var picks = spare.choices
+			spare.dates = [1,2,3,4,5,6,7,8,9]
+			spare.choices = [0,1,0,1,0,1,0,1,0]
+			game.street.mark_crates(game.service)
+			var labels: Mesh = game.street.brands.mesh
+			assert(labels.get_surface_count()==1 and labels.get_faces().size()==135)
+			assert(game.street.brands.tags==9 and labels.surface_get_array_len(0)==81)
+			var coords: PackedVector2Array = labels.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+			for label in 9:
+				var receiving: int = spare.route(label,spare.choices[label])%3
+				for j in range(4,9): assert(floori(coords[label*9+j].x*3)==receiving)
+			await capture("tag-stack")
+			spare.dates = old_dates
+			spare.choices = picks
+			game.street.mark_crates(game.service)
+			game.reset_view()
+			ui.controls.show()
+			game.update_view()
 			ui.open_scales()
 			press("Lantern show")
 			for step in 3: case_key(KEY_RIGHT)
