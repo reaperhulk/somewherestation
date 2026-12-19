@@ -1242,6 +1242,26 @@ func check_lanterns(game) -> bool:
 		assert(game.sun.directional_shadow_max_distance==(12 if level==2 else 8))
 		game.distance = 2.1
 		game.update_view()
+		var span := 18 if level==2 else 12
+		assert(game.sun.directional_shadow_mode==(1 if level==2 else 0))
+		assert(game.sun.directional_shadow_max_distance==span)
+		game.focus = game.MILL
+		game.update_view()
+		assert(game.sun.directional_shadow_max_distance==75)
+		for target in [game.CLOCK_FOCUS,game.OFFICE_FOCUS]:
+			game.focus = target
+			game.distance = 6.25
+			game.update_view()
+			assert(game.sun.directional_shadow_max_distance==span)
+			if level==2: assert(is_equal_approx(game.sun.directional_shadow_split_1*span,7.5))
+			game.follow = true
+			game.frame_shadows()
+			assert(game.sun.directional_shadow_max_distance==75)
+			game.follow = false
+			game.frame_shadows()
+			assert(game.sun.directional_shadow_max_distance==span)
+		game.distance = 6.3
+		game.update_view()
 		assert(game.sun.directional_shadow_mode==level and game.sun.directional_shadow_max_distance==75)
 		assert(is_equal_approx(game.sun.directional_shadow_split_1,0.1))
 	game.quality = tier

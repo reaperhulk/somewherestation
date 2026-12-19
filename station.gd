@@ -684,13 +684,35 @@ func configure():
 	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality<2 else Viewport.SCREEN_SPACE_AA_DISABLED
 	frame_shadows()
 
+# Small camera moves within the booking hall should not resize shadow
+# maps. Keep the whole line lit when riding through this same volume.
+const DEPOT_BOUNDS := AABB(Vector3(-4.9,.35,3.4),Vector3(6.9,1.85,2.95))
+enum ShadowRange { VALLEY, DEPOT, DETAIL }
+var shadow_range := -1
+var shadow_tier := -1
+
 func frame_shadows():
-	# Concentrate the map on the foreground at model-scale viewing distances.
-	# Keep the distant projection for wide shots and full railway orbits.
-	var macro := distance<=2.0 or conductor!=null
-	sun.directional_shadow_mode = (1 if quality==2 else 0) if macro else quality
-	sun.directional_shadow_max_distance = (12.0 if quality==2 else 8.0) if macro else 75.0
-	sun.directional_shadow_split_1 = 0.35 if macro else 0.1
+	var zone := ShadowRange.VALLEY
+	if distance<=2. or conductor!=null:
+		zone = ShadowRange.DETAIL
+	elif distance<=6.25 and not follow and not street_mode and not scenery.cut_open and DEPOT_BOUNDS.has_point(focus):
+		zone = ShadowRange.DEPOT
+	if zone==shadow_range and quality==shadow_tier: return
+	shadow_range = zone
+	shadow_tier = quality
+	var ultra := quality==2
+	sun.directional_shadow_mode = quality if zone==ShadowRange.VALLEY else (1 if ultra else 0)
+	match zone:
+		ShadowRange.DETAIL:
+			sun.directional_shadow_max_distance = 12. if ultra else 8.
+			sun.directional_shadow_split_1 = .35
+		ShadowRange.DEPOT:
+			sun.directional_shadow_max_distance = 18. if ultra else 12.
+			# Keep the original 7.5-unit near cascade for fine brasswork.
+			sun.directional_shadow_split_1 = 7.5/18.
+		ShadowRange.VALLEY:
+			sun.directional_shadow_max_distance = 75.
+			sun.directional_shadow_split_1 = .1
 
 func sync_platform():
 	scenery.counter.sync(service.manifest)
@@ -2259,7 +2281,7 @@ func update_view():
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
-	if last_distance<0 or (distance<=2.0)!=(last_distance<=2.0): frame_shadows()
+	frame_shadows()
 	last_focus = focus
 	last_angles = angles
 	last_distance = view_distance

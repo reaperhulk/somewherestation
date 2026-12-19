@@ -1369,6 +1369,25 @@ The three star club lanterns add 30 boxes to the depot’s existing glass and tr
 
 At camera distances of two units or less, Eco and Balanced use one shadow map covering eight units. Ultra uses two splits across twelve units. The narrower range concentrates shadows on the subject. Distant shadows fade sooner and may change as you zoom across the threshold. Wide views retain the 75-unit range and the usual preset settings.
 
+Between 2 and 6.25 units from a target inside the depot, Eco and Balanced now use one shadow map covering 12 units. Ultra uses two across 18 units, keeping the first split at 7.5. Train rides and cutaways skip this depot setting. Near the window this sharpens the shadows on Eco, particularly under the sill. Shadows on the far side of the railway fade earlier. Zooming out or panning away restores the long range.
+
+Daylight counts for the same camera with 75-unit shadows and with the shorter depot range, measured on Linux software Vulkan at 960 × 540, include both the main and shadow passes.
+
+| View | Preset | Draw calls | Primitives |
+| --- | --- | ---: | ---: |
+| Ticket office | Eco | 53 → 52 | 92,370 → 89,146 |
+| Ticket office | Balanced | 66 → 52 | 116,232 → 92,580 |
+| Ticket office | Ultra | 97 → 66 | 163,138 → 118,270 |
+| Platform window | Eco | 32 → 28 | 72,224 → 61,370 |
+| Platform window | Balanced | 37 → 28 | 85,062 → 64,804 |
+| Platform window | Ultra | 54 → 37 | 125,506 → 87,100 |
+
+Across the 12 daylight and dusk comparisons, visible geometry counts stayed identical. Every reduction came from shadow passes. These counts do not predict Mac frame times. To repeat the comparison and save paired images under `build/depot-*`, run the following from the project root.
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/depot_budget.gd -- --integration
+```
+
 The nine crate labels and their destination tags share one surface and one texture. Each tag uses five vertices and three triangles. A full stack has 81 vertices and 45 triangles. The lettering comes from the town names at the top of the original labels. With the controls hidden, a 1280 × 720 Linux software Vulkan capture stayed at 21 draw calls as the stack went from zero to nine tags. The primitive count rose from 66,560 to 66,587.
 
 The camera skips the crate labels and Gazette print only when the solid depot wall covers their entire bounds. The telegraph poles and wire still draw. A matched 1280 × 720 Balanced capture of the lanterns at dusk went from 47 calls and 136,934 primitives to 41 and 112,390. Four fewer shadow calls account for 24,498 primitives. The two hidden print surfaces account for another 46. This measurement excludes texture sampling cost.
