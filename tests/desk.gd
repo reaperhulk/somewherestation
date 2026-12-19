@@ -3176,11 +3176,21 @@ func check_hotel():
 	var display = game.street.keepsakes
 	assert(display.mesh.get_faces().size()==9*12 and display.visibility_range_end==10)
 	assert(display.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	var guests := 0
+	var faces: MultiMesh
 	for child in game.street.get_children():
 		if child is MultiMeshInstance3D and child.multimesh.mesh==game.street.part_mesh(game.Model.HEAD):
-			guests += child.multimesh.instance_count
-	assert(guests==3)
+			assert(not faces and child.visibility_range_end==14 and child.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			faces = child.multimesh
+	var vendors := int(s.fair.built[0])+int(s.fair.built[1])
+	assert(faces and faces.instance_count==6+vendors)
+	# Only a real renderer retains the transforms. The fair cutaway must
+	# leave both the clerks and the three balcony guests in the prefix.
+	if render:
+		for i in faces.instance_count:
+			var feet := faces.get_instance_transform(i).origin
+			if i<3: assert(feet.z<0 and feet.y<1)
+			elif i<6: assert(feet.y>2)
+			else: assert(feet.z>0)
 	for room in 3:
 		ui.meet_guest(room)
 		press("Workroom")

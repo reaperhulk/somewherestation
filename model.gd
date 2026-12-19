@@ -1039,10 +1039,18 @@ func storefront(level: int):
 	var coat: String = ["4a5570","722d38","a87944"][level-1]
 	# Leave the cider display visible from the boardwalk.
 	var clerk := Vector3(x+(0.51 if level==2 else 1.16),0.29,-0.4)
-	figure(clerk,coat,WOOD,"b66e42",1.0,level==2)
-	part(clerk+Vector3(0,0.799,-0.053),Vector3(0.206,0.174,0.142),"462822",Vector3.ZERO,2)
-	for side in [-1,1]:
-		part(clerk+Vector3(0.041*side,0.805,0.099),Vector3.ONE*0.027,"21140e",Vector3.ZERO,2)
+	var hair: String = ["482923","312021","a19a89"][level-1]
+	var felt: String = ["704833","c28446","373338"][level-1]
+	var skin: String = ["b66e42","ca8657","d19a76"][level-1]
+	figure(clerk,coat,felt,skin,1.0,level==2,hair)
+	tailor(clerk,1.0,hair,1 if level==3 else -1)
+	if level==2:
+		# A bun at the nape and a turquoise pin set in brass.
+		part(clerk+Vector3(0,0.755,-0.122),Vector3(0.136,0.129,0.106),hair,Vector3.ZERO,2)
+		part(clerk+Vector3(0,0.652,0.128),Vector3(0.055,0.066,0.022),BRASS,Vector3.ZERO,2)
+		part(clerk+Vector3(0,0.652,0.14),Vector3(0.039,0.05,0.016),"409e99",Vector3.ZERO,2)
+	elif level==1:
+		part(clerk+Vector3(0,0.607,0.123),Vector3(0.041,0.126,0.017),"96352c",Vector3.ZERO,5)
 	var top := h+0.94
 	part(Vector3(x,top-0.47,-1.05),Vector3(3.57,1.21,0.19),wall)
 	part(Vector3(x,top,-1.04),Vector3(3.79,0.14,0.35),trim)
@@ -1119,7 +1127,7 @@ func street_lamps():
 		for dx in [-0.114,0.114]:
 			part(Vector3(x+dx,2.05,0.586),Vector3(0.023,0.37,0.023),IRON)
 
-func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt := false, hair := ""):
+func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt: bool, hair: String):
 	# Scaled platform figures share the same batches as the station furniture.
 	for side in [-1,1]:
 		part(feet+Vector3(side*0.076,0.22,0)*size,Vector3(0.11,0.43,0.125)*size,"36313b",Vector3.ZERO,1)
@@ -1128,20 +1136,14 @@ func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: 
 		part(feet+Vector3(side*0.19,0.345,0.074)*size,Vector3.ONE*0.098*size,complexion,Vector3.ZERO,2)
 	if skirt:
 		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1,20)
-	if hair.is_empty():
-		part(feet+Vector3.UP*0.529*size,Vector3(0.287,0.38,0.23)*size,coat,Vector3.ZERO,1,21)
-		part(feet+Vector3.UP*0.678*size,Vector3(0.23,0.055,0.25)*size,"e3bc79",Vector3.ZERO,1)
-	else:
-		# Taper the shoulder seam into the collar on the same two cylinders.
-		part(feet+Vector3.UP*0.503*size,Vector3(0.287,0.328,0.23)*size,coat,Vector3.ZERO,1,21)
-		part(feet+Vector3.UP*0.689*size,Vector3(0.241,0.048,0.193)*size,coat,Vector3.ZERO,1,20)
-	# A small core keeps the silhouette and casts the shadow at all distances.
-	var core := Vector3(0.195,0.24,0.221) if hair.is_empty() else Vector3(0.184,0.215,0.204)
-	part(feet+Vector3.UP*0.779*size,core*size,complexion,Vector3.ZERO,2)
-	if not hair.is_empty():
-		groups[HEAD].append([Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),feet),Color(complexion),Color(hair)])
-		for side in [-1,1]:
-			part(feet+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,complexion,Vector3.ZERO,2)
+	# Taper the shoulder seam into the collar on the same two cylinders.
+	part(feet+Vector3.UP*0.503*size,Vector3(0.287,0.328,0.23)*size,coat,Vector3.ZERO,1,21)
+	part(feet+Vector3.UP*0.689*size,Vector3(0.241,0.048,0.193)*size,coat,Vector3.ZERO,1,20)
+	# Keep the silhouette when the detailed faces drop out at distance.
+	part(feet+Vector3.UP*0.779*size,Vector3(0.184,0.215,0.204)*size,complexion,Vector3.ZERO,2)
+	groups[HEAD].append([Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),feet),Color(complexion),Color(hair)])
+	for side in [-1,1]:
+		part(feet+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,complexion,Vector3.ZERO,2)
 	part(feet+Vector3.UP*0.874*size,Vector3(0.385,0.033,0.385)*size,hat,Vector3.ZERO,1)
 	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1)
 
@@ -1277,21 +1279,17 @@ func venue(i: int, editions: Array, recipes: int, orders: int, gifts):
 	if i==0:
 		# A raised duckboard keeps the news seller in sight over the paper rack.
 		part(Vector3(x,0.266,1.32),Vector3(0.79,0.172,0.58),WOOD)
-		figure(Vector3(x,0.352,1.32),tint,"e1a767","b87243",1.12,true)
+		figure(Vector3(x,0.352,1.32),tint,"e1a767","b87243",1.12,true,"41271c")
 		part(Vector3(x,1.375,1.32),Vector3(0.261,0.042,0.261),"83352b",Vector3.ZERO,1)
-		part(Vector3(x,1.23,1.264),Vector3(0.246,0.225,0.207),"41271c",Vector3.ZERO,2)
 		for side in [-1,1]:
-			part(Vector3(x+side*0.044,1.239,1.431),Vector3.ONE*0.022,"34261e",Vector3.ZERO,2)
 			part(Vector3(x+side*0.093,1.258,1.363),Vector3(0.054,0.128,0.083),"41271c",Vector3.ZERO,2)
 	else:
 		# Inés stands on a riser behind the counter.
 		part(Vector3(x,0.265,1.32),Vector3(0.82,0.17,0.57),WOOD)
-		figure(Vector3(x,0.35,1.32),"97512f","daa153","bf8056",1.13,true)
+		figure(Vector3(x,0.35,1.32),"97512f","daa153","bf8056",1.13,true,"381f1b")
 		part(Vector3(x,1.374,1.32),Vector3(0.261,0.042,0.261),GREEN,Vector3.ZERO,1)
-		part(Vector3(x,1.22,1.25),Vector3(0.248,0.24,0.245),"381f1b",Vector3.ZERO,2)
 		part(Vector3(x,0.928,1.455),Vector3(0.225,0.271,0.022),"ffe8bd")
 		for side in [-1,1]:
-			part(Vector3(x+side*0.045,1.245,1.432),Vector3.ONE*0.022,"34261e",Vector3.ZERO,2)
 			part(Vector3(x+side*0.11,1.17,1.36),Vector3(0.071,0.32,0.113),"381f1b",Vector3.ZERO,2)
 			part(Vector3(x+side*0.11,1.11,1.41),Vector3.ONE*0.039,BRASS,Vector3.ZERO,2)
 	part(Vector3(x,0.42,1.89),Vector3(1.99,0.51,0.38),tint)
