@@ -2,6 +2,7 @@ extends AudioStreamPlayer
 
 const LEVELS := ["Off","Quiet","Full"]
 const PORCH = preload("res://audio/porch.ogg")
+const JUNIPER = preload("res://audio/juniper.ogg")
 const WEST = [preload("res://audio/bluff_0.ogg"),preload("res://audio/bluff_1.ogg"),preload("res://audio/bluff_2.ogg")]
 const LOCAL = [preload("res://audio/cottonwood.ogg"),preload("res://audio/silver_bend.ogg"),preload("res://audio/ten_letters.ogg")]
 const TITLES := ["Cottonwood    /    Flute","Silver Bend    /    Hammered strings","Ten Letters    /    Duet"]
@@ -21,8 +22,8 @@ func silence():
 func unavailable(game) -> bool:
 	return game.muted or not level or game.special or game.projection or game.band.playing or game.desk.fiddle or game.desk.page in ["mandolin","sounder","day_off"]
 
-func depart(game, shops: int):
-	begin(game,WEST[2 if shops==5 else (1 if shops>=2 else 0)])
+func depart(game, shops: int, halt := false):
+	begin(game,JUNIPER if halt else WEST[2 if shops==5 else (1 if shops>=2 else 0)])
 
 func delivery(game):
 	# Dispatch has already advanced the date. A waiting parcel or an

@@ -20,10 +20,24 @@ var car := 3
 var stop := 0.
 var arrival := 0.
 
-func start(game):
+var juniper := false
+var halt_model: Node3D
+var halt_count := -1
+
+func mount_halt(s):
+	if s.parcels.total()!=10 or halt_count==s.juniper.count(): return
+	halt_count = s.juniper.count()
+	if halt_model: halt_model.free()
+	halt_model = preload("res://juniper_halt.gd").new()
+	add_child(halt_model)
+	halt_model.build(s.juniper.dates)
+
+func start(game, halt := false):
+	juniper = halt
 	active = true
 	car = 3 if game.service.manifest[1]==0 else 2
-	stop = route.get_closest_offset(Vector3(-23.7,0,5.45))+game.CAR_OFFSETS[car]-game.PARKED
+	var target := Vector3(-33.5,0,0) if halt else Vector3(-23.7,0,5.45)
+	stop = route.get_closest_offset(target)+game.CAR_OFFSETS[car]-game.PARKED
 	arrival = stop/route.get_baked_length()*(duration-DWELL)
 
 func mileage(t: float) -> float:
@@ -168,6 +182,7 @@ func height(terrain, x: float, z: float) -> float:
 	var hill: float = .32+.61*terrain.noise.get_noise_2d(x,z)+ridge_height
 	var yard := maxf(smoothstep(6.5,7.5,absf(x+24.)),smoothstep(3.9,5.2,absf(z)))
 	var y: float = hill*yard*smoothstep(1.1,2.8,margin)-.012
+	if x< -34.2 and absf(z)<2.85: y = minf(y,.22)
 	return lerpf(y,terrain.elevation(-16.,z),smoothstep(-17.5,-16.,x))
 
 func ground(terrain, model):
@@ -208,6 +223,7 @@ func ground(terrain, model):
 		var z := brush.rng.randf_range(-9.7,9.7)
 		if absf(Vector2(minf(x+28.,0.),z).length()-5.5)<1. or (absf(x+24.)<4. and z>0.) or (absf(x+24.)<6.54 and z<0. and z> -4.): continue
 		var size := brush.rng.randf_range(.24,.73)
+		if x< -34.18 and absf(z)<2.85: z += 3.*signf(z)
 		brush.plant(Vector3(x,height(terrain,x,z)-.05,z),size,size,[2,4,5,2,3][i%5])
 	brush.upload()
 

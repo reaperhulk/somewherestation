@@ -370,13 +370,24 @@ func play_effect(sample: AudioStream):
 func westbound() -> bool:
 	return bluff!=null and bluff.active
 
-func run_west(ride := true):
-	if moving or not bluff or not Bluff.eligible(service): return
+func run_west(ride := true, halt := false):
+	if moving or not bluff: return
+	if halt:
+		if service.juniper.booking(service)<0: return
+	elif not Bluff.eligible(service): return
 	desk.close()
-	bluff.start(self)
+	bluff.start(self,halt)
 	act(3)
-	if persist and moving: porch_music.depart(self,service.bluff_street.count())
+	if (persist or record_train) and moving: porch_music.depart(self,service.bluff_street.count(),halt)
 	if ride: engine_view()
+	update_view()
+
+func halt_view():
+	reset_view()
+	focus = Vector3(-35.,1.35,0.)
+	distance = 8.5
+	pitch = .22
+	yaw = PI*.5-.39
 	update_view()
 
 func whole_line():
@@ -641,7 +652,9 @@ func refresh():
 		bluff = Bluff.new()
 		add_child(bluff)
 		bluff.build(self)
-	if bluff and not moving: bluff.populate(service.bluff_street,evening)
+	if bluff and not moving:
+		bluff.populate(service.bluff_street,evening)
+		bluff.mount_halt(service)
 	if not moving and not service.parcels.ledger.is_empty():
 		if not scenery.parcel_tray:
 			scenery.parcel_tray = ParcelTray.new()
@@ -868,6 +881,9 @@ func _unhandled_input(event):
 				return
 			if desk.page in ["parcel_reply","parcels"] and desk.guide.reading:
 				desk.close()
+				return
+			if desk.page in ["halt","halt_note"]:
+				desk.open("west" if desk.page=="halt" else "halt")
 				return
 			if desk.page in ["bluff_letter","bluff_book","parcels"]:
 				desk.open("bluff_book" if desk.page=="bluff_letter" else "west")
@@ -1862,7 +1878,7 @@ func position_train():
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
-	if west:
+	if west and not bluff.juniper:
 		var seconds := journey*bluff.duration-bluff.arrival
 		var pool = bluff.rail if audible else null
 		if bluff.car==2: loading[0].disembark(seconds,pool)
@@ -1954,7 +1970,12 @@ func update_view():
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var view_distance := distance
 	if bluff:
-		var dock := bluff.unloading(journey) and follow and not (pilot_mode or cab_view or running_gear)
+		var stopped := bluff.unloading(journey) and follow and not (pilot_mode or cab_view or running_gear)
+		var dock := stopped and not bluff.juniper
+		if stopped and bluff.juniper:
+			focus = Vector3(-34.35,1.28,0.)
+			heading = PI*.5+yaw+.06
+			elevation = maxf(.62,pitch)
 		bluff.cutaway(dock)
 		if dock:
 			focus = Vector3(-24.8,.79,4.46) if bluff.car==2 else Vector3(-24.62,.81,4.26)
@@ -2038,8 +2059,12 @@ func _process(delta):
 			var at := bluff.arrival/bluff.duration
 			var leave := (bluff.arrival+bluff.DWELL)/bluff.duration
 			if previous<at and journey>=at and journey<leave:
-				bluff.populate(service.bluff_street,evening)
-				desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
+				if bluff.juniper:
+					bluff.mount_halt(service)
+					desk.actions[3].text = "Juniper\nHalt"
+				else:
+					bluff.populate(service.bluff_street,evening)
+					desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
 				play_effect(preload("res://audio/bell.wav"))
 			if previous<leave and journey>=leave and journey<1.:
 				desk.actions[3].text = "Returning"
@@ -2056,8 +2081,9 @@ func _process(delta):
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-bluff.extra)
 				if bluff.neighbors: bluff.neighbors.stop_visit()
-				loading[bluff.car-2].return_home(scenery.mail_batch.mesh.material)
+				if not bluff.juniper: loading[bluff.car-2].return_home(scenery.mail_batch.mesh.material)
 				bluff.active = false
+				bluff.juniper = false
 				bluff.stand.west = false
 			journey = 0
 			moving = false

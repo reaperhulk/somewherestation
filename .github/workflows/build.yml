@@ -111,6 +111,7 @@ jobs:
             build/index.html
             build/*.mp4
             build/last-light.mp3
+            build/around-the-bend.mp3
             build/*.log
   metal:
     if: github.event_name == 'workflow_dispatch' && inputs.metal

@@ -2585,6 +2585,26 @@ func check_return_parcels(s) -> bool:
 		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch(true)>0)
 		assert(s.parcels.full(i) and s.parcels.waiting()==-1)
 	assert(s.parcels.total()==10)
+	assert(s.book_pair(1,1) and s.serve(2) and s.dispatch()>0)
+	assert(s.juniper.count()==0)
+	for job in [3,1,0,2,3]:
+		var route_id: int = s.juniper.KEYS[job]
+		assert(s.book_pair(route_id/3,route_id%3) and s.serve(2))
+		s.district.pledge = 0
+		assert(s.juniper.booking(s)==-1)
+		s.district.pledge = -1
+		var stamp: int = s.juniper.dates[job] if s.juniper.dates[job] else s.day
+		assert(s.juniper.booking(s)==job and s.dispatch(true)>0)
+		assert(s.juniper.dates[job]==stamp)
+		var resumed = Service.new()
+		assert(s.save_game(SLOT,2)==OK and resumed.try_restore(SLOT)==2)
+		assert(resumed.juniper.dates==s.juniper.dates)
+		s = resumed
+	assert(s.juniper.count()==4)
+	for malformed in [[1],[1,0,0,0],[s.day,0,0,0],[s.day-1,s.day-1,0,0]]:
+		var halt = preload("res://juniper.gd").new()
+		halt.restore(s,malformed)
+		assert(halt.count()==0)
 	var start: int = s.bluff_street.dates.max()+1
 	var valid := [0,start,start+1,1]
 	for bad in [[0],[[0,start,0,1]],[[5,start,0,0]],[[0,start,start,2]],[[0,s.day,0,0]],

@@ -102,6 +102,7 @@ var prior_receipt
 var preview_cell := -1
 var loading_view: Button
 var switch_panel
+var halt_job := 0
 var bluff_shop := 0
 var west_button: Button
 var footer := HBoxContainer.new()
@@ -916,6 +917,10 @@ func open(which: String):
 			button(sheet,"Back to the sorting tray    /    Esc",close,INK)
 		"parcels":
 			s.parcels.page(self)
+		"halt":
+			s.juniper.page(self)
+		"halt_note":
+			s.juniper.note(self)
 		"bluff_book":
 			s.bluff_street.book(self)
 		"bluff_letter":
@@ -923,7 +928,9 @@ func open(which: String):
 		"west":
 			heading("The Red Bluff line")
 			copy("Marta’s survey crew found a way across the creek. The general store sends goods over the new trestles. The local train still takes the old curve.")
-			if s.level<3:
+			if s.parcels.total()==10:
+				copy("Book a Red Bluff fare for the dock. For Juniper Halt, book both fares to Cottonwood or Silver Bend in any combination.")
+			elif s.level<3:
 				copy("Book Red Bluff freight. The Copper Hotel will open the line to passenger bookings too.")
 			else:
 				copy("Book Red Bluff passengers or freight, then fill the tender. Both trains earn the same fares.")
@@ -936,9 +943,13 @@ func open(which: String):
 			var shop_detail: String = "Open the "+s.bluff_street.SHOPS[shop].to_lower() if shop>=0 else "%d of 5 open"%s.bluff_street.count()
 			button(sheet,"Bluff Street    /    "+shop_detail,open.bind("bluff_book"))
 			if s.bluff_street.count()==5: button(sheet,s.parcels.caption(s),open.bind("parcels"),RED)
+			if s.parcels.total()==10:
+				button(sheet,"Juniper Halt    /    %d of 4"%s.juniper.count(),open.bind("halt"),RED)
 			button(sheet,"Work the creek switch",work_switch)
-			button(sheet,"Visit Red Bluff",view.bind(game.west_view))
-			button(sheet,"See the whole railway",view.bind(game.whole_line))
+			var destinations := HBoxContainer.new()
+			sheet.add_child(destinations)
+			button(destinations,"Visit Red Bluff",view.bind(game.west_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(destinations,"See the whole railway",view.bind(game.whole_line)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Back to the local train",close,INK)
 		"options":
 			heading("Settings")
@@ -1052,7 +1063,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

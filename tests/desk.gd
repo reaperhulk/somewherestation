@@ -6793,3 +6793,48 @@ func check_red_bluff():
 	assert(game.cargo.visible and game.cargo.docked)
 	game._process(game.bluff.duration)
 	assert(not game.cargo.docked and not game.cargo.rolling and not game.moving)
+	s = game.service
+	branch = game.bluff
+	assert(branch.halt_count==0)
+	case_key(KEY_6)
+	press("Juniper Halt")
+	press("Visit the halt")
+	await capture("halt-first")
+	case_key(KEY_6)
+	press("Juniper Halt")
+	press("Painted bench")
+	assert(ui.page=="halt_note")
+	press("Preview both fares")
+	assert(ui.page=="planner" and ui.planner.selected==4)
+	ui.close()
+	for i in 4:
+		var pair_id: int = s.juniper.KEYS[i]
+		ui.reserve(0,pair_id/3)
+		ui.reserve(1,pair_id%3)
+		ui.choose(2)
+		var halt_day: int = s.day
+		var balance: int = s.funds+s.quote()
+		case_key(KEY_6)
+		press("Juniper Halt")
+		if not i: await capture("halt-plan")
+		game.record_train = true
+		press("Run to Juniper")
+		game.record_train = false
+		var tune_player = game.porch_music
+		assert(tune_player.playing and tune_player.stream==tune_player.JUNIPER)
+		assert(is_equal_approx(tune_player.stream.get_length(),26.) and not tune_player.stream.loop)
+		assert(absf(branch.arrival-8.74)<.1)
+		tune_player.silence()
+		assert(game.westbound() and branch.juniper and branch.halt_count==i)
+		game._process(branch.arrival+.1)
+		assert(game.cars[2].position.distance_to(Vector3(-33.5,0,0))<.06)
+		assert(branch.halt_count==i+1 and not game.cargo.visible)
+		if i==3: await capture("halt-ride")
+		game._process(branch.duration)
+		assert(not game.moving and not branch.active and not branch.juniper)
+		assert(s.day==halt_day+1 and s.funds==balance and s.juniper.dates[i]==halt_day)
+	game.halt_view()
+	game.sunset = true
+	game.evening = 1.
+	game.lighting()
+	await capture("halt-full")

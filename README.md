@@ -81,6 +81,23 @@ After your first pickup, choose **6**, open the waiting parcel or **Return parce
 
 Click the wrapped parcel to plan its delivery or an envelope to read the town’s reply. Use **← / →** to cycle through the occupied slots and **↑ / ↓** to switch towns when both letters have arrived. Press **Return** to open your selection and **Esc** to close it. After ten deliveries, choose Edith’s green book to browse the complete collection.
 
+### Juniper Halt
+
+The tenth reply opens a platform on the far western bend. Choose **6 → Juniper Halt → Visit the halt** to see it, or pick a project and preview its fares. Bring the crews in any order.
+
+| Project | Passengers | Freight |
+| --- | --- | --- |
+| Painted bench | Cottonwood | Cottonwood |
+| Tin roof | Cottonwood | Silver Bend |
+| Station clock | Silver Bend | Cottonwood |
+| Lanterns | Silver Bend | Silver Bend |
+
+Book both fares, fill the tender and choose **6 → Juniper Halt → Run to Juniper**. The western excursion takes about 26½ seconds and stops beside the new platform for three seconds. Pressing **4** runs the usual local trip and leaves the project for another day. Finish a donation or photograph before booking an excursion.
+
+Listen for *Around the Bend*, a 6/8 air for guitar, flute and hammered strings. The flute falls silent as the coach rolls in and returns after the departure bell.
+
+Each crew leaves a permanent addition and a dated story. The last crew decides the celebration. Repeat trips keep the original dates and earn the usual fares.
+
 ### Ten Letters
 
 Each local parcel delivery has a musical reply. Listen after the whistle for a flute on Cottonwood runs and hammered strings on Silver Bend runs. Both melodies fit the same guitar accompaniment. On the tenth delivery the two players meet in *Ten Letters*, whichever town receives the last parcel.
@@ -772,7 +789,7 @@ Install matching release templates via Godot. Run these from the Linux checkout 
 - For a shorter visual check after importing, run `bash tests/render.sh ticket-office yard-resumed keeper-blink`. Use gallery filenames without `.png`. This runs the desk campaign, captures the requested views and any required comparison or layout frames, and writes `build/selected.log`. Each requested view must be written during this run. The preset benchmarks, portrait and full gallery report still require the no-argument command. CI runs that full command.
 - To refresh the nine letter prints, run `godot --audio-driver Dummy --resolution 960x540 -s tests/letter_art.gd -- --integration` from the project root under Xvfb, then `godot --headless --import`. The letters share one 768 × 648 texture.
 - To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The sixteen crops share a single 400 × 960 texture. Opening the directory uses no extra 3D views.
-- Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files and `last-light.mp3` beside the page to hear the full trio. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
+- Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files, `last-light.mp3` and `around-the-bend.mp3` beside the page to see the captures and hear both pieces. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the wind pump and water crane filling the tender, the dedication ride, the Homeward special, the stationmaster’s day off, the departure of No. 7, the creek crossing, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the eleven films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - To film Marta lighting the lamps, run `bash tests/film.sh --special` after rendering the screenshots, then `python3 tests/review.py --special`. Open `build/index.html` or play `build/special.mp4`. Use `--homeward` for the orchard ride, `--day-off` for the nine painted tiles or `--boarding` for the musicians. Pass the same combination of flags to both commands. The Railway workflow offers the same four checkboxes. Download **Linux-views** for the films and gallery. The full tour includes all four. The three story rides keep their captions, hide the game controls and carry four named chapters for players such as QuickTime. Each 16-second ride checks all 384 frames and chapter boundaries and compares four excerpts of the encoded stereo mix to the original score.
@@ -878,7 +895,7 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to mix the gallery MP3. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make both gallery MP3s. Run `python3 tests/juniper_music.py` for *Around the Bend*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
