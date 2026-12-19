@@ -96,6 +96,8 @@ func check_trip():
 	game._unhandled_input(key)
 	assert(game.focus==game.CREEK and game.distance==8.05)
 	game._unhandled_input(key)
+	assert(game.focus==game.APPROACH and game.distance==4.25)
+	game._unhandled_input(key)
 	assert(game.focus==game.TRESTLE)
 	key.keycode = KEY_E
 	game._unhandled_input(key)
@@ -257,7 +259,37 @@ func send_key(code: Key):
 		root.push_input(key)
 		await process_frame
 
+func check_track(game):
+	var track: Mesh = game.scenery.track.mesh
+	var faces := track.get_faces()
+	assert(track.get_surface_count()==1 and faces.size()/3<2250)
+	for i in range(0,faces.size(),3):
+		var normal := (faces[i+2]-faces[i]).cross(faces[i+1]-faces[i])
+		assert(normal.is_finite() and normal.length()>0.001)
+		if absf(normal.normalized().y)>0.5:
+			assert(normal.y>0)
+	var surface := TriangleMesh.new()
+	assert(surface.create_from_faces(faces))
+	var valley := preload("res://valley.gd").new()
+	var path: Curve3D = game.path
+	for i in 960:
+		var pose := path.sample_baked_with_rotation(i*path.get_baked_length()/960.)
+		for side in [-1,1]:
+			var p := pose*Vector3(0.38*side,0,0)
+			var hit := surface.intersect_segment(p+Vector3.UP*0.3,p)
+			assert(not hit.is_empty() and is_equal_approx(hit.position.y,0.18))
+		if i%4==0:
+			var p := pose.origin
+			var bed := surface.intersect_segment(p+Vector3.UP*0.3,p)
+			if valley.river(p.x,p.z)<1.95:
+				assert(bed.is_empty())
+			else:
+				assert(not bed.is_empty() and is_equal_approx(bed.position.y,0.045))
+	valley.free()
+	return true
+
 func check_clearance(game):
+	assert(check_track(game))
 	# Project every oriented timber box onto Y. Even the high corner of
 	# an angled brace must stay below the underside of the ties.
 	assert(game.scenery.clearance_samples.size()>100)

@@ -621,15 +621,18 @@ func water_view():
 const TRESTLE := Vector3(-11.36,0.27,2.37)
 const CREEK := Vector3(-11.8,0.36,2.25)
 
+const APPROACH := Vector3(-6.82,0.23,6.41)
+
 func cycle_bridge():
-	if follow or focus!=TRESTLE:
+	if follow or focus not in [TRESTLE,CREEK]:
 		bridge_view()
 		return
+	var approach := focus==CREEK
 	reset_view()
-	focus = CREEK
-	distance = 8.05
-	pitch = 0.32
-	yaw = 2.39
+	focus = APPROACH if approach else CREEK
+	distance = 4.25 if approach else 8.05
+	pitch = 0.57 if approach else 0.32
+	yaw = -0.64 if approach else 2.39
 	update_view()
 
 func bridge_view():

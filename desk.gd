@@ -499,7 +499,7 @@ func open(which: String):
 				button(sheet,"No. 7 close-up    /    N",view.bind(game.number_seven))
 			else:
 				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
-			button(sheet,"Creek trestle    /    B    •    Cycle to the water’s edge",view.bind(game.cycle_bridge))
+			button(sheet,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge))
 			button(sheet,"East tunnel    /    E",view.bind(game.tunnel_view))
 			button(sheet,"Main Street    /    T",view.bind(game.cycle_street))
 			if s.fair.opened:

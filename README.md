@@ -201,7 +201,7 @@ Each new observation pays $22, with $80 for the last star on each chart. The chi
 | V | Open Views to choose a camera or change the light. |
 | D | Cycle between the depot, stationmaster and ticket office. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Frame the water crane above the tender. Press again for the tower. |
-| B | Press once for the trestle and again for the view from the creek. The engine crosses about three and a half seconds after departure. |
+| B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
 | T | Visit Main Street. Press again to tour each completed building, then return to the whole street. Home restores the railway. |
@@ -290,10 +290,13 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Depot siding and ticket office | 59 / 90,330 | 59 / 93,988 | 73 / 124,802 |
 | Creek banks and terrain strips | 59 / 88,526 | 59 / 92,394 | 73 / 123,332 |
 | Water crane and cylinder caps | 59 / 89,142 | 59 / 93,010 | 73 / 123,848 |
+| Continuous rails and ballast | 60 / 83,046 | 60 / 86,914 | 74 / 117,752 |
+
+The rails and gravel bed now share one indexed surface. The 480 short rail boxes and 198 ballast boxes used 8,136 triangles. Sweeping the cross sections along the train path takes 2,040. The track receives shadows and adds one draw call. The gravel slopes away from the ends of the ties and stops at each trestle. Press **B** three times from the station to inspect the polished rail tops and joints, or see `build/trackside.png` in the Linux gallery. The railway test checks the height of both rails at 960 points and the ballast under every tie.
 
 The crane reuses the depot batches. The stream and droplets occupy the last entries in two batches so the renderer can skip them between fills. Each 12-sided drum now takes 44 triangles and each 16-sided drum takes 60. Triangulating the caps from the rim saves four triangles per cylinder. Geometry tests compare the side strip, cap winding and area with the original mesh.
 
-The terrain uses 20,468 triangles, down from 23,400. Flat sand, footpaths and ballast share long strips wherever a sample and its eight neighbors agree. The grid keeps full resolution along slopes, shorelines and color changes. Tests check area, winding, seams and the clearance of both stream edges. The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and rail batches.
+The terrain uses 20,468 triangles, down from 23,400. Flat sand, footpaths and ballast share long strips wherever a sample and its eight neighbors agree. The grid keeps full resolution along slopes, shorelines and color changes. Tests check area, winding, seams and the clearance of both stream edges. The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
 
 The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra.
 

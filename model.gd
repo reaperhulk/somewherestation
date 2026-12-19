@@ -13,6 +13,7 @@ var fair_batches := {}
 const SHOP_GLASS := 3
 const SHOP_X := [-5.15,-1.07,3.01]
 var glass: ShaderMaterial
+var track: MeshInstance3D
 var clearance_samples := []
 var sliders := []
 var slide_start := -1
@@ -63,7 +64,7 @@ func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shap
 			finish_id = 4
 		elif paint in [IRON,BRASS,"ab301e","554c43","c1b5a2","795335","474144","522820"]:
 			finish_id = 2
-		elif paint=="897566" or shape==3:
+		elif shape==3:
 			finish_id = 3
 		elif shape==1 and paint=="b0703c":
 			finish_id = 1
@@ -275,11 +276,13 @@ func landscape(path: Curve3D):
 	var step := path.get_baked_length()/240
 	var bridge_start: int = groups[0].size()
 	var last_bent := Transform3D.IDENTITY
+	var bridges := PackedByteArray()
 	for i in 240:
 		var frame := path.sample_baked_with_rotation(i*step)
 		var yaw := frame.basis.get_euler().y
 		var rot := Vector3(0,yaw,0)
-		if valley.river(frame.origin.x,frame.origin.z) < 1.95:
+		bridges.append(int(valley.river(frame.origin.x,frame.origin.z) < 1.95))
+		if bridges[i]:
 			for side in [-1,1]:
 				part(frame*Vector3(0.48*side,-0.07,0),Vector3(0.15,0.19,step*1.15),WOOD,rot)
 			if i%4==0:
@@ -287,10 +290,10 @@ func landscape(path: Curve3D):
 				last_bent = frame
 		else:
 			last_bent = Transform3D.IDENTITY
-			part(frame.origin,Vector3(1.42,0.09,step*1.13),"897566",rot,5,5)
 		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5)
-		for side in [-1,1]:
-			part(frame*Vector3(side*0.38,0.14,0),Vector3(0.06,0.08,step*1.15),"554c43",rot,5)
+	track = preload("res://track.gd").new()
+	add_child(track)
+	track.build(path,bridges)
 	if "--integration" in OS.get_cmdline_user_args():
 		for i in range(bridge_start,groups[0].size()):
 			clearance_samples.append(groups[0][i][0])

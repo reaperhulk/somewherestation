@@ -46,9 +46,8 @@ void vertex(){
 void fragment(){
 	bool stone = material>2.5 && material<3.5;
 	bool roof = material>3.5 && material<4.5;
-	bool gravel = material>4.5 && material<5.5;
 	bool metal = material>1.5 && material<2.5;
-	vec3 tex = (stone || roof || gravel) ? texture(rock,metres*(gravel ? 1.14 : 0.57)).rgb : texture(wood,metres*vec2(0.32,0.92)).rgb;
+	vec3 tex = (stone || roof) ? texture(rock,metres*0.57).rgb : texture(wood,metres*vec2(0.32,0.92)).rgb;
 	float wear = tex.r;
 	vec3 N = normalize(NORMAL);
 	vec2 slope = (tex.gb-0.5)*(metal ? 0.12 : 0.49);
@@ -66,10 +65,6 @@ void fragment(){
 		ALBEDO = aged * (0.67+0.49*wear) * (0.84+0.16*smoothstep(0.,0.08,seam));
 		METALLIC = 0.28;
 		ROUGHNESS = 0.56;
-	}
-	if (gravel) {
-		float shade = 0.42+0.58*smoothstep(0.,0.14,abs(object_p.z));
-		ALBEDO = paint*(0.12+1.16*wear*wear)*shade;
 	}
 	if (material>13.5) {
 		// Recessed coach windows. The blinds, sash and seated silhouettes
