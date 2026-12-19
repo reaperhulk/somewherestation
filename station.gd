@@ -1307,8 +1307,7 @@ func _unhandled_input(event):
 			else: whistle(true)
 			return
 		if event.keycode==KEY_A and not event.alt_pressed and desk.map_button.is_visible_in_tree():
-			if desk.page=="": desk.open("atlas")
-			elif desk.page in desk.MAPS: desk.close()
+			desk.toggle_map()
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
@@ -2197,6 +2196,7 @@ func update_view():
 	var train_changed := journey != last_journey
 	if train_changed:
 		position_train()
+		if desk.ride_map.visible: desk.ride_map.sync()
 	# Lift the mountain away for an unobstructed ride through the cut.
 	tunnel.visible = not follow
 	if bluff: bluff.ridge.visible = not follow and not (focus.x< -17. and focus.z<0. and cos(yaw)< -.3)

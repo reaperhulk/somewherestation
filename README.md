@@ -53,6 +53,12 @@ Once both fares are booked and the tender is full, **Ready** marks the routes yo
 
 Choose **Music of the valley** on the map to find the songbooks you’ve opened. The orchard, Ten Letters, the guest musicians, the clockwork railway and the request book appear as you earn them. For the bandstand performance, choose **Silver Bend → Lead the band**.
 
+### Follow a train
+
+On the Red Bluff, Juniper Halt, Silver Bend, Cottonwood or Valley Limited train, press **A** or click **Trip** for a live map. The red dot follows the engine. The gold ring marks the next platform. The countdown shows when the coach or boxcar will arrive, then how long the train will wait.
+
+Choose **Watch** to see the train from the next stop or **Ride engine** to climb back aboard. On the Valley Limited you can watch both deliveries in one trip. The map advances to Cottonwood when the train leaves Red Bluff, then to Somewhere for the ride home. **A** hides the map without changing the camera. It closes automatically on arrival.
+
 ### Stop at Silver Bend
 
 Send Mr. Bell’s band or the sheet music to Silver Bend. A new section of the model appears beyond the north ridge. Press **Shift B** or choose **V → Silver Bend → Visit the square** to look around. **Home** includes the new section in the overview.
@@ -852,7 +858,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Shift + Y | Browse freight tags and preview missing connections. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
-| A | Open the valley railway map after the first trip. Choose a stop, visit Music of the valley or press A again to close the map. |
+| A | Open the valley railway map after the first trip. Choose a stop or visit Music of the valley. On branch trains, toggle the live trip map. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
 | I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |

@@ -81,6 +81,7 @@ var left: Label
 var menu: Button
 var views: Button
 var map_button: Button
+var ride_map := preload("res://ride_map.gd").new()
 var map_return := ""
 var map_focus := 0
 const MAPS := ["atlas","atlas_music"]
@@ -184,13 +185,14 @@ func build(station):
 	log_button = button(header,"Log · G",open.bind("register"),INK)
 	books_button = button(header,"Books · K",open.bind("library"),INK)
 	plan_button = button(header,"Plan · R",open.bind("planner"),INK)
-	map_button = button(header,"Map · A",open.bind("atlas"),INK)
+	map_button = button(header,"Map · A",toggle_map,INK)
 	views = button(header,"Views · V",open.bind("views"),INK)
 	menu = button(header,"Menu · Esc",open.bind("menu"),INK)
 	var gap := Control.new()
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	controls.add_child(gap)
+	ride_map.build(self,gap)
 	var dock := panel(controls,"142425f5",14)
 	var bottom := VBoxContainer.new()
 	dock.add_child(bottom)
@@ -232,6 +234,13 @@ func build(station):
 	sheet.add_theme_constant_override("separation",11)
 	shade.hide()
 
+func toggle_map():
+	if page in MAPS: close()
+	elif page=="":
+		if not game.moving: open("atlas")
+		elif ride_map.visible: ride_map.hide()
+		else: ride_map.open()
+
 func update():
 	guide.sync()
 	day_label.text = "1887   •   Day %d   •   $%d"%[s.day-int(game.moving),s.funds]
@@ -239,7 +248,10 @@ func update():
 	log_button.visible = not s.register.entries.is_empty() and not game.moving
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
-	map_button.visible = plan_button.visible
+	var riding: bool = game.moving and game.branch_line()!=null
+	if not riding: ride_map.hide()
+	map_button.visible = plan_button.visible or riding
+	map_button.text = "Trip · A" if riding else "Map · A"
 	left.text = "Main Street    %d / 4"%s.level
 	var hint := "Choose passengers and freight for the same town to earn a stamp."
 	if s.last_report!="":
@@ -554,7 +566,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[west_button,menu,views,map_button,plan_button,books_button,log_button]:
+	for item in actions+[west_button,menu,views,ride_map.platform,ride_map.engine,map_button,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
