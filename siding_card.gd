@@ -7,11 +7,13 @@ const IRON := Color("312923")
 var ui
 var yard
 var source: int
+var tip: Vector2i
 
 func _init(desk, selected: int):
 	ui = desk
 	yard = ui.s.yard
 	source = selected
+	tip = desk.yard_tip
 	custom_minimum_size = Vector2(588,225)
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND if yard.tracks!=yard.GOAL else CURSOR_ARROW
 
@@ -35,7 +37,18 @@ func _draw():
 			draw_rect(Rect2(181+j*21,y+59,12,8),Color("8d5e3e"))
 		draw_rect(Rect2(170,y+56,405,4),IRON)
 		draw_rect(Rect2(170,y+36,8,24),IRON)
-		for j in yard.tracks[i].length():
+		var count: int = yard.tracks[i].length()
+		if tip.y==i:
+			var letter: String = yard.tracks[tip.x].right(1)
+			var color: Color = INKS[yard.TOWNS.find(letter)]
+			var left := 188.+count*128.
+			var outline := Rect2(left,y+11,114,35)
+			draw_rect(outline,Color(color,0.17))
+			draw_rect(outline,color,false,2)
+			for hub in [17,96]:
+				draw_arc(Vector2(left+hub,y+48),8,0,TAU,20,color,2,true)
+			draw_string(face,Vector2(left,y+37),letter,HORIZONTAL_ALIGNMENT_CENTER,114,22,color)
+		for j in count:
 			var x: float = 188.+j*128.
 			var town: int = yard.TOWNS.find(yard.tracks[i][j])
 			var paint: Color = INKS[town]
@@ -51,7 +64,11 @@ func _draw():
 				draw_rect(Rect2(x+side+3,top+17,28,25),GOLD,false,1)
 				draw_line(Vector2(x+side+3,top+17),Vector2(x+side+31,top+42),GOLD,1,true)
 			draw_string(face,Vector2(x,top+38),yard.TOWNS[town],HORIZONTAL_ALIGNMENT_CENTER,114,23,PAPER)
-			if picked:
+			if tip.x==i and j==count-1:
+				var frame := Rect2(x-5,top+6,124,53)
+				draw_rect(frame,IRON,false,5)
+				draw_rect(frame,GOLD,false,3)
+			elif picked:
 				draw_rect(Rect2(x-3,y+2,120,51),Color("b75614"),false,2)
 	if yard.index==yard.TOUR and yard.tracks==yard.GOAL:
 		# Two cars per track leave the last column free for the glass slide.

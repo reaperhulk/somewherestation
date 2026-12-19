@@ -19,6 +19,7 @@ var request_pick := -1
 var siding := -1
 var yard_focus := 0
 var yard_note := ""
+var yard_tip := Vector2i(-1,-1)
 var scale_focus := -1
 var scale_return := ""
 var seat_index := -1
@@ -3081,6 +3082,7 @@ func project_slides():
 	game.projection.begin(self)
 
 func open_yard():
+	yard_tip = Vector2i(-1,-1)
 	siding = -1
 	yard_note = ""
 	yard_focus = 0
@@ -3091,6 +3093,11 @@ func pick_siding(i: int):
 	if page!="yard" or yard.tracks==yard.GOAL or i not in range(3): return
 	yard_note = ""
 	yard_focus = i
+	if siding>=0 or i!=yard_tip.x:
+		yard_tip = Vector2i(-1,-1)
+	else:
+		yard_focus = yard_tip.y
+		yard_note = "Set the car on track %d    •    Return or %d"%[yard_focus+1,yard_focus+1]
 	if siding==i:
 		siding = -1
 	elif siding<0:
@@ -3114,8 +3121,16 @@ func pick_siding(i: int):
 	open("yard")
 
 func yard_help():
+	if s.yard.tracks==s.yard.GOAL: return
+	if yard_tip.x>=0:
+		yard_tip = Vector2i(-1,-1)
+		yard_note = ""
+		if siding>=0: yard_focus = siding
+		open("yard")
+		return
 	var move: Vector3i = s.yard.hint()
 	siding = -1
+	yard_tip = Vector2i(move.x,move.y)
 	yard_focus = move.x
 	yard_note = "Try track %d to track %d. You can finish in %d move%s."%[move.x+1,move.y+1,move.z,"" if move.z==1 else "s"]
 	open("yard")
@@ -3199,7 +3214,7 @@ func switching_board():
 		var tools := HBoxContainer.new()
 		sheet.add_child(tools)
 		button(tools,"Undo",yard_undo).disabled = yard.undo_stack.is_empty()
-		button(tools,"Show a move",yard_help)
+		button(tools,"Hide hint   H" if yard_tip.x>=0 else "Show a move   H",yard_help)
 		button(tools,"Reset list",yard_list.bind(n))
 		if tour:
 			button(tools,"Extra work",yard_list.bind(yard.EXTRA))

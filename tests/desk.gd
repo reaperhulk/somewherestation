@@ -229,6 +229,7 @@ func check_signs(model, rows: Array, boards: Array):
 	var siding := []
 	var chimneys := 0
 	var luggage := []
+	var panels := 0
 	var limbs := 0
 	var beams := 0
 	var scales := 0
@@ -273,6 +274,9 @@ func check_signs(model, rows: Array, boards: Array):
 			elif id==model.DEPOT_SIDING:
 				assert(model==game.scenery)
 				siding.append(roundi(data.a))
+			elif id==model.BAY_PANEL:
+				assert(model==game.scenery and i>=model.depot_batches[batch])
+				panels += 1
 			elif id==preload("res://flora.gd").BARK:
 				assert(model==game.scenery and i>=model.depot_batches[batch])
 				limbs += 1
@@ -284,6 +288,7 @@ func check_signs(model, rows: Array, boards: Array):
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
 	assert(luggage==([50,51,50,51,50,51] if model==game.scenery else []))
+	assert(panels==(6 if model==game.scenery else 0))
 	assert(limbs==(24 if model==game.scenery else 0))
 	assert(beams==(1 if model==game.scenery else 0))
 	assert(scales==(1 if model==game.scenery else 0))
@@ -2548,7 +2553,23 @@ func check_scales():
 	press("Undo")
 	assert(yard.tracks==yard.LISTS[0] and yard.moves==0)
 	press("Show a move")
+	assert(ui.yard_tip==Vector2i(2,1) and yard.moves==0)
 	await capture("yard-hint")
+	case_key(KEY_H)
+	assert(ui.yard_tip.x==-1 and ui.siding==-1)
+	case_key(KEY_H)
+	assert(root.gui_get_focus_owner().text.begins_with("3"))
+	root.gui_get_focus_owner().pressed.emit()
+	assert(ui.siding==2 and ui.yard_tip.y==1 and root.gui_get_focus_owner().text.begins_with("2"))
+	await capture("yard-landing")
+	root.gui_get_focus_owner().pressed.emit()
+	assert(yard.moves==1 and ui.yard_tip.x==-1 and ui.siding==-1)
+	var undo_move := InputEventKey.new()
+	undo_move.pressed = true
+	undo_move.keycode = KEY_Z
+	undo_move.command_or_control_autoremap = true
+	game._unhandled_input(undo_move)
+	assert(yard.tracks==yard.LISTS[0] and yard.moves==0)
 	for n in 9:
 		assert(yard.index==n)
 		if n==8: await capture("yard-last")
@@ -2559,7 +2580,10 @@ func check_scales():
 		assert(yard.tracks==yard.GOAL and yard.best[n]==yard.minimum_moves())
 		assert(game.street.toy.pieces==1+(n+1)/3)
 		if n in [0,2,5,8]:
-			if n==0: await capture("yard-done")
+			if n==0:
+				case_key(KEY_H)
+				assert(ui.yard_tip.x==-1)
+				await capture("yard-done")
 			press("Visit the toy train")
 			assert(ui.page=="" and game.porch==0 and game.street_mode)
 			ui.controls.hide()

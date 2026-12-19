@@ -163,7 +163,7 @@ There are 15 possible pairings per town and 45 stories across different campaign
 
 Earn all nine freight labels, then press **Y** at the depot and choose **Switching yard**. On the freight office board, put two R cars at Red Bluff, two C cars at Cottonwood and two S cars at Silver Bend. Each siding holds three cars. A track marked **Ready** can still lend you space.
 
-Click a track or press **1**, **2** or **3** to lift its rightmost car. Choose another track to put it down, or the same track to cancel. **Show a move** suggests the first step of a shortest solution from your current position. **Undo** takes back up to 32 moves on an unfinished list.
+Click a track or press **1**, **2** or **3** to lift its rightmost car. Choose another track to put it down, or the same track to cancel. Press **H** or choose **Show a move** for the first step of a shortest solution from your current position. Gold outlines the car to lift, and a translucent copy shows where it will land. Press **Return** to lift the suggested car, then **Return** again to place it. You can choose a different track or press **H** to hide the hint. **Undo** (**⌘Z** on Mac, **Ctrl+Z** on Linux) takes back up to 32 moves on an unfinished list.
 
 Finish each list to read a note from the valley and unlock the next. The nine lists take between three and fifteen moves with perfect play. Replay any finished list to improve your record. The game saves your current arrangement, undo history and personal bests. **Esc** returns to the scales. The board leaves your train, fares and bookings alone.
 
