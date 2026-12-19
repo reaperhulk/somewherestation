@@ -796,7 +796,12 @@ func open(which: String):
 			sheet.add_child(details)
 			button(details,"Water crane    /    W    •    Tower and wind pump",view.bind(game.water_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(details,"Oil lamp    /    Shift D",view.bind(game.sorting_view))
-			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
+			var boarding := HBoxContainer.new()
+			sheet.add_child(boarding)
+			var platform_button := button(boarding,"Boarding platform    /    P",view.bind(game.platform_view))
+			platform_button.disabled = game.moving
+			platform_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(boarding,"Platform lantern    /    Shift C",view.bind(game.wick_view))
 			if game.follow:
 				var closeup := "Driving wheels" if game.pilot_mode else "No. 7 close-up"
 				var crew_row := HBoxContainer.new()

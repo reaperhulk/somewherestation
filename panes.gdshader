@@ -77,6 +77,8 @@ void vertex() {
 	warmth = fract(dot(INSTANCE_CUSTOM.yz,vec2(17.3,3.8)));
 	// The dedication lights the depot lanterns from west to east.
 	if (s.y<0.29) {
+		// For the post lanterns, keep the ray origin relative to the wick.
+		if (pane_type==0.) { world = VERTEX*s; }
 		float delay = clamp((INSTANCE_CUSTOM.y+3.7)*0.5,0.,2.7);
 		warmth = smoothstep(delay,delay+0.48,first_light);
 	}
@@ -107,7 +109,29 @@ void fragment() {
 	// their shelves and reflections when the glazier fits a new door.
 	int shop = clamp(int(pane_type)-3,0,2);
 	int design = int(designs[shop]);
-	if (pane_type>2.5 && extent.x<0.51 && design!=0) {
+	if (lantern && pane_type==0. && aa<0.025) {
+		// Project the wick onto the view ray so it stays in one place
+		// through both panes at a corner. The guards sit on the glass.
+		vec3 eye = mat3(INV_VIEW_MATRIX)*VIEW;
+		float t = dot(world.xz,eye.xz)/max(0.05,dot(eye.xz,eye.xz));
+		vec3 at = world-eye*t;
+		float r = length(at.xz);
+		float fire = sin(9.*TIME)*0.004+sin(17.*TIME)*0.002;
+		float h = at.y+0.013;
+		float flame = 1.-smoothstep(0.009,0.014+aa,length(vec2(r,(h-fire)*0.31))+h*0.104);
+		float halo = 0.00066/(0.00066+r*r+h*h*0.45);
+		float brass = 1.-smoothstep(0.,0.002+aa,max(h+0.029,r-0.016+min(0.,h+0.04)*0.59));
+		vec2 p = abs(pane*extent);
+		float guard = min(abs(p.x*1.37+p.y-0.087)*0.59,abs(p.y-0.081));
+		float wire = 1.-smoothstep(0.001,0.0028+aa*0.45,guard);
+		float detail = 1.-smoothstep(0.006,0.025,aa);
+		float collar = 1.-smoothstep(0.002,0.003+aa,abs(h+0.043));
+		vec3 metal = vec3(0.043,0.031,0.022)+vec3(0.32,0.14,0.035)*brass*(0.5+collar+0.69*halo);
+		vec3 oil = vec3(1.,0.34,0.045)*(0.17+halo*2.45)+vec3(1.,0.78,0.41)*flame*6.;
+		float clear = visible*(1.-wire)*(1.-brass);
+		ALBEDO = mix(ALBEDO,mix(metal,ALBEDO*0.36,clear),detail);
+		EMISSION = mix(EMISSION,oil*clear*warmth*(0.91+dusk),detail);
+	} else if (pane_type>2.5 && extent.x<0.51 && design!=0) {
 		vec2 pos = clamp(pane*vec2(1.,-1.)+0.5,vec2(0.),vec2(0.9999))*3.;
 		int tile = int(pos.y)*3+int(pos.x);
 		int color = (design >> (2*tile)) & 3;

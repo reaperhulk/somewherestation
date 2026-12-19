@@ -75,8 +75,9 @@ func build(m):
 
 func timepiece(m):
 	var axis := Vector3(PI/2,0,0)
-	m.part(FACE+Vector3(0,0.22,-0.038),Vector3(0.051,0.188,0.061),m.IRON)
-	m.part(FACE+Vector3(0,0.305,-0.096),Vector3(0.11,0.05,0.29),m.BRASS)
+	# Fit the bracket between the clock bezel and the lantern base.
+	m.part(FACE+Vector3(0,0.227,-0.038),Vector3(0.061,0.036,0.061),m.IRON)
+	m.part(FACE+Vector3(0,0.243,-0.126),Vector3(0.085,0.021,0.234),m.BRASS)
 	m.part(FACE-Vector3.BACK*0.085,Vector3(0.47,0.132,0.47),m.IRON,axis,1)
 	m.part(FACE-Vector3.BACK*0.026,Vector3(0.426,0.042,0.426),m.BRASS,axis,1)
 	m.part(FACE,Vector3(0.383,0.019,0.383),"fff3d6",axis,1)

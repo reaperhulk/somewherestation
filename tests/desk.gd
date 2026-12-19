@@ -785,6 +785,11 @@ func run():
 	await capture("trunk-ends")
 	case_key(KEY_C)
 	assert(game.focus==game.scenery.platform.FACE and game.cars[0].visible)
+	case_key(KEY_C,true)
+	assert(game.focus==game.view_book.WICK_FOCUS)
+	var wick: Array = game.view_book.snapshot(game)
+	assert(game.view_book.valid(wick) and game.view_book.caption(wick).begins_with("Platform lantern"))
+	await capture("wick-day")
 	game.reset_view()
 	game.update_view()
 	if render:
@@ -1135,6 +1140,10 @@ func run():
 			game.clock_view()
 			assert(game.focus==game.KEEPER_FOCUS)
 			await capture("keeper-dusk")
+			ui.views.pressed.emit()
+			press("Platform lantern")
+			assert(game.focus==game.view_book.WICK_FOCUS and game.evening==1.)
+			await capture("wick-dusk")
 			game.reset_view()
 			ui.controls.show()
 		elif trip==2:

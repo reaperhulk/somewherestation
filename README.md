@@ -579,6 +579,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera, save an angle or change the light. |
 | 7 / 8 / 9 | Recall a favorite view, including with the controls hidden. |
+| Shift C | Inspect the platform lantern beside the clock. Orbit to see the flame through the wire guards. |
 | C | In the planner after dedication, open the cab index. At the station, look at the clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. While parked, press C a third time to inspect the baggage cart and once more to return to the clock. |
 | Shift D | Inspect the sorting room and brass lamp behind the ticket window. |
 | D | Cycle through the depot, stationmaster and ticket office, then the pin case and painted tiles as you earn them. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
