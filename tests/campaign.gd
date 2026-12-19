@@ -44,6 +44,7 @@ func _init():
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
 	assert(check_scales())
+	assert(check_spares())
 	assert(check_yard())
 	assert(check_seats())
 	assert(check_connections())
@@ -1416,4 +1417,38 @@ func check_makers(s,path: String) -> bool:
 		var other = preload("res://makers.gd").new()
 		other.restore(s,bad)
 		assert(other.number==0)
+	return true
+
+func check_spares() -> bool:
+	for pick in 2:
+		var s = Service.new()
+		s.day = 10
+		s.stamps = [3,3,3]
+		s.level = 4
+		assert(not s.spares.pack(s,0,pick))
+		s.celebrated = true
+		assert(not s.spares.pack(s,0,pick))
+		s.scales.rear = [5,14,22,5,5,19,6,10,26]
+		for i in 9:
+			assert(s.spares.pack(s,i,1-pick) and not s.spares.pack(s,(i+1)%9,pick))
+			assert(s.spares.pack(s,i,-1) and s.spares.pack(s,i,pick))
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.spares.parcel==i and s.spares.choices[i]==pick)
+			var key: int = s.spares.route(i,pick)
+			var f: int = key%3
+			assert(f!=i/3 and not s.spares.rides(s,key/3,i/3))
+			s.district.pledge = 0
+			assert(not s.spares.rides(s,key/3,f))
+			s.district.pledge = -1
+			assert(s.book_pair(key/3,f) and s.serve(2))
+			var quote: int = s.quote()
+			var task: String = s.spares.task()
+			assert(s.dispatch()==quote and s.spares.parcel==-1)
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.spares.dates[i]==s.day-1 and s.spares.choices[i]==pick)
+			assert(not s.spares.pack(s,i,1-pick) and task in s.register.entries[0].notes[0])
+		assert(0 not in s.spares.dates)
+		var partial = preload("res://second_uses.gd").new()
+		partial.restore(s,[1,1,1,0,0,1,2,false,0,10,10,0,0,19,"a",13,14,-1,2])
+		assert(partial.dates.count(0)==8 and partial.parcel==2)
 	return true

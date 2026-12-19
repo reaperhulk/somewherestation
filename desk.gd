@@ -630,6 +630,8 @@ func open(which: String):
 			waybill()
 		"yard":
 			switching_board()
+		"spares":
+			s.spares.build(self)
 		"scales":
 			scale_board()
 		"passenger_book","pairs":
@@ -770,8 +772,11 @@ func open(which: String):
 			if choice.text.begins_with("Lantern show"):
 				choice.grab_focus()
 				break
-	elif page=="scales" and previous=="yard":
-		choices[1].grab_focus()
+	elif page=="scales" and previous in ["spares","yard"]:
+		for choice in choices:
+			if choice.text.begins_with("Second uses" if previous=="spares" else "Switching yard"):
+				choice.grab_focus()
+				break
 	elif page=="scales" and scale_focus>=0:
 		choices[scale_focus].grab_focus()
 		scale_focus = -1
@@ -1001,6 +1006,15 @@ func shift_package(j: int):
 	open("scales")
 	game.store_progress()
 
+func spare_slip(i: int):
+	scale_index = i
+	open("spares")
+
+func pack_spare(pick: int):
+	if page=="spares" and s.spares.pack(s,scale_index,pick):
+		game.store_progress()
+		open("spares")
+
 func scale_board():
 	var scales = s.scales
 	var i := scale_index
@@ -1043,7 +1057,13 @@ func scale_board():
 		label(sheet,"The %s is %d lb heavier. You can swap packages one at a time."%["front" if ends.x>ends.y else "rear",absi(ends.x-ends.y)],16,INK)
 	var next: int = scales.next(s,i)
 	if next>=0 and next!=i:
-		button(sheet,"Next shipment    /    "+s.CARGO[next/3][next%3],next_slip.bind(next))
+		var links = sheet
+		if complete and s.celebrated:
+			links = HBoxContainer.new()
+			sheet.add_child(links)
+		button(links,"Next shipment    /    "+s.CARGO[next/3][next%3],next_slip.bind(next)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if links!=sheet:
+			button(links,"Second uses    /    %d of 9"%(9-s.spares.dates.count(0)),spare_slip.bind(i)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elif not s.celebrated and scales.count()<9:
 		copy("Send freight for another charter request to unlock its weigh slip.")
 	if scales.count()==9:

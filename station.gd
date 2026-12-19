@@ -591,7 +591,7 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
-			if desk.page=="yard":
+			if desk.page in ["yard","spares"]:
 				desk.open("scales")
 				return
 			if desk.page in ["practice","practice_receipt"]:

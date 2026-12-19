@@ -25,6 +25,8 @@ func collect(ui) -> Array:
 	if s.letters.draft>=0:
 		var writer: int = s.letters.draft/2
 		entries.append(["Unsent reply    /    "+s.letters.WRITERS[writer],ui.read_letter.bind(writer)])
+	if s.spares.parcel>=0:
+		entries.append(["Second use    /    "+s.spares.task(),spare.bind(ui)])
 	if s.introductions.invited>=0:
 		var i: int = s.introductions.invited
 		entries.append(["Shared carriage    /    "+s.introductions.names(s,i),carriage.bind(ui,i)])
@@ -81,6 +83,10 @@ func collect(ui) -> Array:
 func carriage(ui, i: int):
 	ui.seat_return = ""
 	ui.show_carriage(i)
+
+func spare(ui):
+	ui.scale_return = ""
+	ui.spare_slip(ui.s.spares.parcel)
 
 func slip(ui, i: int):
 	ui.scale_return = ""

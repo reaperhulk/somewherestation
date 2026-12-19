@@ -35,6 +35,7 @@ var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
 var last_report := ""
 var yard := preload("res://switching.gd").new()
+var spares := preload("res://second_uses.gd").new()
 var scales := preload("res://freight_scales.gd").new()
 var picnic := preload("res://picnic.gd").new()
 var introductions := preload("res://introductions.gd").new()
@@ -339,6 +340,7 @@ func dispatch() -> int:
 		notes.append("Shared carriage    •    "+introductions.names(self,introductions.aboard))
 	elif seats.aboard>=0 and seats.reunited[seats.aboard]:
 		notes.append("Reunion with "+letters.WRITERS[seats.aboard]+"    •    "+seats.REUNIONS[seats.aboard][0])
+	if spares.rides(self,town,manifest[1]): notes.append(spares.deliver(self))
 	var slide: int = yard.pending(self,town,manifest[1])
 	if slide>=0:
 		yard.encores[slide] = day
@@ -471,6 +473,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","yard",yard.pack())
 		if yard.encores.count(0)<6:
 			data.set_value("station","encores",yard.encores)
+	if spares.choices.count(-1)<9:
+		data.set_value("station","spares",spares.choices+spares.dates+[spares.parcel])
 	if scales.rear.count(3)<9:
 		data.set_value("station","scales",scales.rear)
 	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
@@ -606,6 +610,8 @@ func try_restore(path: String) -> int:
 	if guest is int: charter.invite(self,guest)
 	charter.restore_tiles(self,data.get_value("station","lamp_tiles",0))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	spares = preload("res://second_uses.gd").new()
+	spares.restore(self,data.get_value("station","spares",false))
 	seats.restore_reunions(self,data.get_value("station","reunions",false))
 	introductions = preload("res://introductions.gd").new()
 	introductions.restore(self,data.get_value("station","introductions",false))
