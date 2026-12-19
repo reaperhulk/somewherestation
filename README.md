@@ -386,7 +386,11 @@ A library shipment puts a strapped book on the second crate. The cover matches i
 
 Choose **Ambience** in Settings or the station ledger to cycle through Quiet (default), Full and Off. Press B to hear running water by the trestle. Press L to hear the birds give way to crickets. Turning ambience off leaves the engine, station effects and music on. M mutes everything and remembers the ambience level.
 
-The menu includes instructions, graphics, sound, restart and quit. The game autosaves after each booking, dispatch or upgrade. Loading after dispatch resumes at the platform. Original prototype saves keep their cash and buildings and receive credit for completed project requirements. Starting over stores a copy in `user://station.previous.cfg`. On Mac, saves live in `~/Library/Application Support/Godot/app_userdata/Somewhere Station/`.
+The menu includes instructions, graphics, sound, restart and quit. The game autosaves after each booking, dispatch or upgrade. Loading after dispatch resumes at the platform. Original prototype saves keep their cash and buildings and receive credit for completed project requirements.
+
+After a second successful save, `user://station.recovery.cfg` holds the previous autosave. If the main file is missing, fails core checks or lacks the completion marker on a new-format save, the title screen shows the recovered day and balance. You may lose the last action. These checks cannot detect every kind of damage. If neither file loads, choose **Quit** and copy both files somewhere safe before starting a new railway.
+
+Starting over stores a copy in `user://station.previous.cfg`. On Mac, saves live in `~/Library/Application Support/Godot/app_userdata/Somewhere Station/`.
 
 ## Iterate on Linux
 

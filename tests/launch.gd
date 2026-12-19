@@ -606,5 +606,66 @@ func check():
 	key.keycode = KEY_ESCAPE
 	g._unhandled_input(key)
 	assert(g.desk.page=="seat")
+	assert(check_recovery(g))
 	print("Launch tests passed")
 	quit()
+
+func check_recovery(g) -> bool:
+	var primary: String = g.SAVE
+	var backup: String = g.RECOVERY
+	var original_day: int = g.service.day
+	var cash: int = g.service.funds
+	var entries: Array = g.service.register.entries.duplicate(true)
+	assert(g.service.album.count()==3 and g.store_progress())
+	var original := FileAccess.get_sha256(primary)
+	g.service.funds += 10
+	assert(g.store_progress() and FileAccess.get_sha256(backup)==original)
+	g.free()
+	# Cut at a valid line boundary in a long save, before the photos and footer.
+	var damaged := FileAccess.open(primary,FileAccess.WRITE)
+	damaged.store_string("[station]\nformat=1\nservice=[1, 0, 0, 0, 1]\n")
+	damaged.close()
+	var partial := FileAccess.get_sha256(primary)
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.recovered and not g.unreadable and "Recovered" in g.desk.cover.message.text)
+	assert(g.service.funds==cash and g.service.day==original_day)
+	assert(g.service.album.count()==3 and g.service.register.entries==entries)
+	assert(FileAccess.get_sha256(primary)==partial)
+	assert(g.store_progress() and not g.recovered and FileAccess.get_sha256(backup)==original)
+	g.free()
+	# Simulate interruption between the primary and temporary file renames.
+	assert(DirAccess.rename_absolute(primary,backup)==OK)
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.recovered and g.service.funds==cash)
+	g.service.funds += 20
+	assert(g.store_progress())
+	g.free()
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(not g.recovered and g.service.funds==cash+20)
+	g.free()
+	for path in [primary,backup]:
+		var invalid := ConfigFile.new()
+		invalid.set_value("station","service",[0,0,0,0,1])
+		assert(invalid.save(path)==OK)
+	var broken := FileAccess.get_sha256(primary)
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.unreadable and not g.recovered and root.gui_get_focus_owner().text=="Quit")
+	g.desk.cover.settings("options")
+	g.desk.cover.return_to_cover()
+	assert(root.gui_get_focus_owner()==g.desk.cover.quit_button)
+	assert(FileAccess.get_sha256(primary)==broken and FileAccess.get_sha256(backup)==broken)
+	g.desk.cover.start_button.pressed.emit()
+	assert(not g.desk.cover.visible and g.store_progress() and not g.unreadable)
+	g.free()
+	var legacy := ConfigFile.new()
+	legacy.set_value("station","service",[7,42,1,0,1])
+	assert(legacy.save(primary)==OK)
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(not g.recovered and not g.unreadable and g.service.day==7 and g.service.funds==42)
+	g.free()
+	return true

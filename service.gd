@@ -447,8 +447,9 @@ func improve() -> bool:
 		charter.dedication = day
 	return true
 
-func save_game(path: String, quality: int) -> Error:
+func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
+	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
 	data.set_value("station","stamps",stamps)
@@ -510,10 +511,27 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","garden",garden.pack())
 	if almanac.funded:
 		data.set_value("station","almanac",almanac.pages)
-	var result := data.save(path+".tmp")
-	if result != OK:
-		return result
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))
+	# A truncated config can still parse cleanly after a full line.
+	# Keep this section last so we can distinguish it from a legacy save.
+	data.set_value("checkpoint","complete",true)
+	var bytes := data.encode_to_text().to_utf8_buffer()
+	var file := FileAccess.open(path+".tmp",FileAccess.WRITE)
+	if not file: return FileAccess.get_open_error()
+	var written := file.store_buffer(bytes)
+	file.close()
+	if not written: return ERR_FILE_CANT_WRITE
+	file = FileAccess.open(path+".tmp",FileAccess.READ)
+	if not file: return FileAccess.get_open_error()
+	var size := file.get_length()
+	file.close()
+	if size!=bytes.size(): return ERR_FILE_CANT_WRITE
+	var target := ProjectSettings.globalize_path(path)
+	# Rotate only a known good primary. If the second rename is interrupted
+	# the previous railway is still loadable from the recovery path.
+	if backup!="" and FileAccess.file_exists(path):
+		var result := DirAccess.rename_absolute(target,ProjectSettings.globalize_path(backup))
+		if result!=OK: return result
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),target)
 
 func integers(values: Variant, length: int, minimum: int) -> bool:
 	if not values is Array or values.size()!=length:
@@ -524,22 +542,31 @@ func integers(values: Variant, length: int, minimum: int) -> bool:
 	return true
 
 func restore(path: String) -> int:
+	var tier := try_restore(path)
+	return 1 if tier<0 else tier
+
+# A valid Balanced save and an unreadable file used to both return 1.
+# Reject incomplete saves before changing any campaign state.
+func try_restore(path: String) -> int:
 	var data := ConfigFile.new()
 	if data.load(path) != OK:
-		return 1
+		return -1
+	if data.has_section_key("station","format"):
+		if not is_same(data.get_value("station","format"),1) or not is_same(data.get_value("checkpoint","complete",false),true):
+			return -1
 	var state = data.get_value("station","service",[])
 	if not integers(state,5,0) or state[0]<1 or state[2]>4 or state[3]>7 or state[4]>2:
-		return 1
+		return -1
 	# Old saves only tracked the four building levels and the service bitmask.
 	var credit: int = maxi(0,state[2]-1)
 	var routes = data.get_value("station","stamps",[credit,credit,credit])
 	var destination: int = (state[0]-1)%3
 	var chosen = data.get_value("station","manifest",[destination if state[3]&1 else -1,destination if state[3]&2 else -1])
 	if not integers(routes,3,0) or not integers(chosen,2,-1):
-		return 1
+		return -1
 	for i in 2:
 		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
-			return 1
+			return -1
 	day = state[0]
 	register.restore(data.get_value("station","register",[]),day)
 	funds = state[1]

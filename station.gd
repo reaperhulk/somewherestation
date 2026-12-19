@@ -12,6 +12,9 @@ var platform_mode := false
 var watching_return := false
 var platform_light := OmniLight3D.new()
 const SAVE := "user://station.cfg"
+const RECOVERY := "user://station.recovery.cfg"
+var recovered := false
+var unreadable := false
 var persist := true
 var service = preload("res://service.gd").new()
 var semaphores := preload("res://semaphores.gd").new()
@@ -154,7 +157,13 @@ func _ready():
 	lighting()
 	persist = not ("--bench" in args or "--smoke" in args or "--portrait" in args or "--integration" in args)
 	if persist:
-		quality = service.restore(SAVE)
+		quality = service.try_restore(SAVE)
+		if quality<0:
+			quality = service.try_restore(RECOVERY)
+			recovered = quality>=0
+			if not recovered:
+				quality = 1
+				unreadable = FileAccess.file_exists(SAVE) or FileAccess.file_exists(RECOVERY)
 		if service.mail_open:
 			scenery.show_mail(service.replies_count())
 		scenery.show_lamps(service.stars)
@@ -266,17 +275,22 @@ func exit_game():
 func restart():
 	if not persist:
 		return
-	if service.save_game("user://station.previous.cfg",quality)!=OK or preload("res://service.gd").new().save_game(SAVE,quality)!=OK:
+	var fresh = preload("res://service.gd").new()
+	if service.save_game("user://station.previous.cfg",quality)!=OK or fresh.save_game(RECOVERY,quality)!=OK or fresh.save_game(SAVE,quality)!=OK:
 		desk.copy("Could not save the backup or new game. Check free disk space.")
 		return
 	get_tree().reload_current_scene()
 
 func store_progress() -> bool:
-	if persist and service.save_game(SAVE,quality)!=OK:
+	if not persist: return true
+	var backup := "" if recovered or unreadable else RECOVERY
+	if service.save_game(SAVE,quality,backup)!=OK:
 		if desk.page!="":
 			desk.copy("Could not save. Check free disk space.")
 		desk.instruction.text = "Could not save. Check free disk space."
 		return false
+	recovered = false
+	unreadable = false
 	return true
 
 func whistle(short_call := false):

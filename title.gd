@@ -6,6 +6,7 @@ var game
 var column := VBoxContainer.new()
 var start_button: Button
 var notes_button: Button
+var quit_button: Button
 var elapsed := 0.0
 var fresh := false
 var message: Label
@@ -97,11 +98,17 @@ func show_cover():
 			var n: int = s.charter.waiting()
 			chapter = "Main Street    •    %d open waybill%s"%[n,"" if n==1 else "s"]
 		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
+	if game.recovered:
+		detail = "Recovered the previous autosave.\nDay %d    •    $%d"%[s.day,s.funds]
+	elif game.unreadable:
+		detail = "Couldn’t load either save. Quit to keep the files or start a new railway."
 	message = desk.label(column,detail,19)
 	message.custom_minimum_size = Vector2(400,62)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rule()
-	start_button = desk.button(column,"Begin your first day" if fresh else "Continue railway",enter_station,desk.RED)
+	var action := "Begin your first day" if fresh else "Continue railway"
+	if game.unreadable: action = "Start a new railway"
+	start_button = desk.button(column,action,enter_station,desk.RED)
 	start_button.custom_minimum_size.y = 56
 	start_button.add_theme_font_size_override("font_size",19)
 	notes_button = null
@@ -109,8 +116,9 @@ func show_cover():
 		notes_button = desk.button(column,"Station notes",settings.bind("notes"))
 	desk.button(column,"How to play",settings.bind("welcome"))
 	desk.button(column,"Settings",settings.bind("options"))
-	desk.button(column,"Quit",quit_game,desk.INK)
-	start_button.grab_focus()
+	quit_button = desk.button(column,"Quit",quit_game,desk.INK)
+	if game.unreadable: quit_button.grab_focus()
+	else: start_button.grab_focus()
 	game.depot_view()
 	game.focus = Vector3(-4.67,1.36,4.07)
 	game.distance = 12.7
@@ -127,7 +135,8 @@ func return_to_cover():
 	desk.page = "cover"
 	desk.shade.hide()
 	column.show()
-	if notes: notes_button.grab_focus()
+	if game.unreadable: quit_button.grab_focus()
+	elif notes: notes_button.grab_focus()
 	else: start_button.grab_focus()
 
 func enter_station():
