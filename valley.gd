@@ -37,52 +37,73 @@ func vertex_at(col: int,row: int) -> Vector3:
 	var edge := col<0 or row<0 or col>WIDTH or row>DEPTH
 	return Vector3(x,-1.89 if edge else elevation(x,z),z)
 
-# Rows share every retained vertex, including where a long sand strip meets
-# the original fine grid. Only skip samples surrounded by level, uniform sand.
+func tint_at(v: Vector3) -> Color:
+	var bank := river(v.x,v.z)
+	var trail := minf(absf(v.z-0.7-0.35*sin(v.x*0.71)),absf(v.x+1.0))
+	var tint := Color("eeb273").lerp(Color("b15d36"),smoothstep(0.18,1.6,v.y))
+	var shade := smoothstep(0.22,1.55,Vector2(v.x+6.0,v.z-3.0).length())
+	tint = tint.lerp(Color("ffdaa1"),(1-smoothstep(0.5,1.15,trail))*(1-smoothstep(4,7,v.z)))
+	tint = tint.lerp(Color("685441"),1-smoothstep(0.58,1.05,rail(v.x,v.z)))
+	tint = tint.lerp(Color("796f46"),1-smoothstep(0.8,2.4,bank))
+	if v.y < BED-0.1:
+		tint = Color("9c4e2e")
+	return tint.srgb_to_linear()*lerpf(0.52,1.0,shade)
+
+# Drop only a midpoint of a pair of quarter-unit intervals. A missing
+# midpoint changes the neighboring diagonals too, so check both rows of
+# quads for twist before changing them.
+func redundant(points: PackedVector3Array, colors: PackedColorArray, i: int) -> bool:
+	const STEP := WIDTH+3
+	var height := points[i].y
+	if height< -0.05:
+		return false
+	var slope := (points[i+1].y-points[i-1].y)*0.5
+	if absf(points[i+1].y-height-slope)>0.005:
+		return false
+	var tint := (colors[i+1]-colors[i-1])*0.5
+	for row in [i-STEP,i,i+STEP]:
+		for side in [-1,1]:
+			var j: int = row+side
+			if absf(points[j].y-points[row].y-side*slope)>0.015:
+				return false
+			var error: Color = colors[j]-colors[row]-tint*side
+			if maxf(absf(error.r),maxf(absf(error.g),absf(error.b)))>0.018:
+				return false
+	return true
+
+# A straight stripe can change color from one row to the next.
+# Test along the row so that paths and the creek bed stay narrow.
+func constant_run(points: PackedVector3Array, colors: PackedColorArray, i: int) -> bool:
+	const STEP := WIDTH+3
+	for j in [i-STEP,i,i+STEP]:
+		if points[j-1].y!=points[j].y or points[j+1].y!=points[j].y:
+			return false
+		if colors[j-1]!=colors[j] or colors[j+1]!=colors[j]:
+			return false
+	return true
+
 func terrain_mesh() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const STRIDE := WIDTH+3
-	var flat := PackedByteArray()
 	var positions := PackedVector3Array()
 	var colors := PackedColorArray()
 	for row in range(-1,DEPTH+2):
 		for col in range(-1,WIDTH+2):
 			var v := vertex_at(col,row)
-			var bank := river(v.x,v.z)
-			var trail := minf(absf(v.z-0.7-0.35*sin(v.x*0.71)),absf(v.x+1.0))
-			var tint := Color("eeb273").lerp(Color("b15d36"),smoothstep(0.18,1.6,v.y))
-			var shade := smoothstep(0.22,1.55,Vector2(v.x+6.0,v.z-3.0).length())
-			tint = tint.lerp(Color("ffdaa1"),(1-smoothstep(0.5,1.15,trail))*(1-smoothstep(4,7,v.z)))
-			tint = tint.lerp(Color("685441"),1-smoothstep(0.58,1.05,rail(v.x,v.z)))
-			tint = tint.lerp(Color("796f46"),1-smoothstep(0.8,2.4,bank))
-			if v.y < BED-0.1:
-				tint = Color("9c4e2e")
 			positions.append(v)
-			colors.append(tint.srgb_to_linear()*lerpf(0.52,1.0,shade))
-			# Keep separate runs for sand, footpaths and track ballast.
-			var patch := 0
-			if is_equal_approx(v.y,-0.012) and shade==1.0:
-				if tint==Color("eeb273"):
-					patch = 1
-				elif tint==Color("ffdaa1"):
-					patch = 2
-				elif tint==Color("685441"):
-					patch = 3
-			flat.append(patch)
+			colors.append(tint_at(v))
 	var above := PackedInt32Array()
 	var count := 0
 	for row in DEPTH+3:
 		var current := PackedInt32Array()
 		for col in STRIDE:
 			var i := row*STRIDE+col
-			var patch := flat[i]
-			var skip := patch>0 and col%16!=0
-			if skip:
-				for step in [-STRIDE,0,STRIDE]:
-					if flat[i+step-1]!=patch or flat[i+step]!=patch or flat[i+step+1]!=patch:
-						skip = false
-						break
+			# Retain the entire outside rim. Long fans along the vertical
+			# edges would stretch normals and dark streaks down the rock.
+			var skip := false
+			if col>1 and col<STRIDE-2 and col%16!=0 and row>1 and row<DEPTH+1:
+				skip = constant_run(positions,colors,i) or (col%2==1 and redundant(positions,colors,i))
 			if skip:
 				current.append(-1)
 			else:

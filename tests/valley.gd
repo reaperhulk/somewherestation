@@ -136,7 +136,7 @@ func check_terrain(terrain):
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	assert(indices.size()/3<=21000)
+	assert(indices.size()/3<=18600)
 	var area := 0.0
 	var edges := {}
 	for i in range(0,indices.size(),3):
@@ -159,8 +159,11 @@ func check_terrain(terrain):
 		# equal positions but have separate indices for the two wall normals.
 		var a := vertices[edge.x]
 		var b := vertices[edge.y]
+		if a.y< -1.85 and b.y< -1.85:
+			assert(a.distance_to(b)<=0.25)
 		assert(edges[edge]==1)
 		assert((a.y< -1.85 and b.y< -1.85) or (a.x==b.x and a.z==b.z and absf(a.x)==16 and absf(a.z)==11))
+	assert(check_reduction(terrain,vertices,edges))
 	var stream: ArrayMesh = terrain.stream_mesh()
 	var points: PackedVector3Array = stream.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	assert(stream.get_faces().size()/3==92)
@@ -171,3 +174,39 @@ func check_terrain(terrain):
 			assert(is_equal_approx(p.y,terrain.WATER))
 			assert(terrain.elevation(p.x,p.z)>terrain.WATER)
 			assert(terrain.elevation(terrain.channel(p.z),p.z)<terrain.WATER)
+
+# Intersect every new edge with the original grid columns and diagonals.
+# Both surfaces are piecewise linear, so the largest differences occur at
+# crossings or original vertices. The vertical rows are still intact.
+func check_reduction(terrain, vertices: PackedVector3Array, edges: Dictionary) -> bool:
+	var reference := PackedVector4Array()
+	var stride: int = terrain.WIDTH+1
+	for row in terrain.DEPTH+1:
+		for col in stride:
+			var p: Vector3 = terrain.vertex_at(col,row)
+			var c: Color = terrain.tint_at(p)
+			reference.append(Vector4(p.y,c.r,c.g,c.b))
+	var peak := Vector4.ZERO
+	for edge in edges:
+		var a := vertices[edge.x]
+		var b := vertices[edge.y]
+		if a.y< -1.8 or b.y< -1.8: continue
+		var u := Vector2i(roundi(a.x*4)+64,roundi(a.z*4)+44)
+		var v := Vector2i(roundi(b.x*4)+64,roundi(b.z*4)+44)
+		var delta := v-u
+		var left := reference[u.y*stride+u.x]
+		var right := reference[v.y*stride+v.x]
+		for n in [absi(delta.x),absi(delta.x-delta.y)]:
+			for j in range(1,n):
+				var t: float = float(j)/n
+				var pos := Vector2(u).lerp(Vector2(v),t)
+				var x := mini(floori(pos.x),terrain.WIDTH-1)
+				var z := mini(floori(pos.y),terrain.DEPTH-1)
+				var dx := pos.x-x
+				var dz := pos.y-z
+				var i := z*stride+x
+				var exact := reference[i]*(1.-maxf(dx,dz))+reference[i+stride+1]*minf(dx,dz)
+				exact += reference[i+(1 if dx>dz else stride)]*absf(dx-dz)
+				peak = peak.max((left.lerp(right,t)-exact).abs())
+	print("Terrain maximum deviation ",peak)
+	return peak.x<0.008 and maxf(peak.y,maxf(peak.z,peak.w))<0.025

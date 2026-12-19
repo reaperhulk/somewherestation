@@ -331,7 +331,11 @@ The rails and gravel bed now share one indexed surface. The 480 short rail boxes
 
 The crane reuses the depot batches. The stream and droplets occupy the last entries in two batches so the renderer can skip them between fills. Each 12-sided drum now takes 44 triangles and each 16-sided drum takes 60. Triangulating the caps from the rim saves four triangles per cylinder. Geometry tests compare the side strip, cap winding and area with the original mesh.
 
-The terrain uses 20,468 triangles, down from 23,400. Flat sand, footpaths and ballast share long strips wherever a sample and its eight neighbors agree. The grid keeps full resolution along slopes, shorelines and color changes. Tests check area, winding, seams and the clearance of both stream edges. The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
+The terrain uses 18,538 triangles, down from 20,468 in the previous mesh and 23,400 on the full grid. Straight strips follow uniform sand and paths. On gentle slopes, the mesh can drop a midpoint when the height and tint change almost linearly across neighboring rows. The exposed sides retain every sample to avoid stretching the shading across the rock.
+
+The valley test checks area, winding, seams and stream clearance. It also compares the simplified surface with the original quarter-unit grid wherever edges cross. The largest height difference measured was 0.00684 world units. The largest difference in any linear color channel before texture and lighting was 0.015 on a scale of zero to one.
+
+The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
 
 The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra.
 
