@@ -456,6 +456,7 @@ func show_lamps(club):
 func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
 	platform.dial.visible = not enabled
+	platform.flag.visible = not enabled
 	mail_batch.mesh.material.set_shader_parameter("platform_cutaway",enabled)
 	for node in depot_only:
 		node.visible = not enabled

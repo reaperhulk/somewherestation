@@ -303,7 +303,7 @@ func check_trip():
 	assert(scenery.mail_batch.mesh.material.get_shader_parameter("platform_cutaway"))
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk+1)
 	scenery.cutaway(true,false)
-	assert(not scenery.platform.dial.visible)
+	assert(not scenery.platform.dial.visible and not scenery.platform.flag.visible)
 	assert(scenery.depot_only.size()==4)
 	assert(not scenery.smoke.visible and scenery.smoke.multimesh.instance_count==1)
 	assert(scenery.smoke.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
@@ -320,7 +320,9 @@ func check_trip():
 	var platform = game.scenery.platform
 	assert(platform.dial.visible and platform.hour_for(5)==1)
 	assert(platform.minute==540 and platform.raise_angle<0.2)
-	assert(platform.staff+3<=game.scenery.mail_sizes[0])
+	assert(platform.staff<game.scenery.mail_sizes[0])
+	assert(platform.flag.visible and platform.flag.mesh.get_faces().size()==72*3)
+	assert(platform.flag.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var origin: Vector3 = game.cars[0].position
 	var smoke = game.mechanism.smoke
 	assert(smoke.top_level and smoke.pulses==0 and smoke.drains==0)

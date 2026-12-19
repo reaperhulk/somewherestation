@@ -87,6 +87,24 @@ func capture(title: String):
 					var at := center+Vector2i(x,y)
 					gain += image.get_pixelv(at).get_luminance()-pair.get_pixelv(at).get_luminance()
 			assert(absf(gain)<6. if i in [0,8] else gain>24.)
+	if title=="keeper-signal":
+		# Hold the grip and camera still. The cloth continues its
+		# stroke, while the hoist remains attached to the staff.
+		var flag: MeshInstance3D = game.scenery.platform.flag
+		var pose: Vector2 = flag.get_instance_shader_parameter("stroke")
+		assert(pose.y>0.9)
+		flag.set_instance_shader_parameter("stroke",Vector2(pose.x+PI,pose.y))
+		for frame in 4: await RenderingServer.frame_post_draw
+		var reverse := root.get_texture().get_image()
+		assert(reverse.save_png("build/keeper-fold.png")==OK)
+		flag.set_instance_shader_parameter("stroke",pose)
+		var center := Vector2i(game.camera.unproject_position(flag.transform*Vector3(0.16,-0.03,0)))
+		var changed := 0
+		for y in range(center.y-83,center.y+84,2):
+			for x in range(center.x-45,center.x+46,2):
+				var delta := image.get_pixel(x,y)-reverse.get_pixel(x,y)
+				if absf(delta.r)+absf(delta.g)+absf(delta.b)>0.17: changed += 1
+		assert(changed>300)
 	if title=="keeper-blink":
 		# Follow the eyelid across both eyes and verify that the portrait
 		# returns to the open pose after the slower upward stroke.
@@ -326,8 +344,10 @@ func check_signal_arm():
 		assert(is_equal_approx(elbow.distance_to(k.SHOULDER),k.UPPER))
 		assert((lower.origin+lower.basis.y.normalized()*(k.LOWER/2.-0.022)).is_equal_approx(elbow))
 		assert(is_equal_approx(elbow.distance_to(glove.origin),k.LOWER))
-		assert(glove.origin.is_equal_approx(pole.origin-pole.basis.y.normalized()*k.OFFSETS[0].y))
+		assert(glove.origin.is_equal_approx(pole.origin-pole.basis.y.normalized()*k.STAFF_CENTER.y))
 		assert(glove.basis.y.normalized().is_equal_approx(pole.basis.y.normalized()))
+		var grip := Transform3D(pole.basis.orthonormalized(),glove.origin)
+		assert(k.flag.transform.is_equal_approx(grip.translated_local(k.HOIST)))
 		if step: assert(prior.distance_to(glove.origin)<0.065)
 		prior = glove.origin
 		highest = maxf(highest,prior.y)

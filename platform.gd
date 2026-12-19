@@ -1,11 +1,12 @@
 extends RefCounted
 
-# All pieces stay in the depot's existing batches, including the moving
-# hands, sleeve and signal. Their indices precede every mail desk upgrade.
+# The moving hands, sleeve and pole precede every mail desk upgrade.
 const FACE := Vector3(-2.085,1.376,6.164)
 const SHOULDER := Vector3(-1.37,1.074,6.08)
-const OFFSETS = [Vector3(0,0.106,0),Vector3(0.12,0.208,0),Vector3(0.213,0.208,0)]
-const CUTS = [Vector3(0.025,0.37,0.025),Vector3(0.234,0.16,0.019),Vector3(0.04,0.16,0.022)]
+const STAFF_CENTER := Vector3(0,0.106,0)
+const STAFF_SIZE := Vector3(0.025,0.37,0.025)
+const HOIST := Vector3(0.011,0.208,0)
+var flag := MeshInstance3D.new()
 var dial := MeshInstance3D.new()
 var hands: int
 var sleeve: int
@@ -58,8 +59,19 @@ func build(m):
 	for j in 3:
 		m.part(base+Vector3(0,0.48+j*0.074,0.124),Vector3.ONE*0.026,m.BRASS)
 	staff = m.groups[0].size()
-	for i in 3:
-		m.part(base,CUTS[i],["ad7133","fff0ce","34795c"][i])
+	m.part(base,STAFF_SIZE,"ad7133")
+	var linen := QuadMesh.new()
+	linen.size = Vector2(0.226,0.16)
+	linen.subdivide_width = 11
+	linen.subdivide_depth = 2
+	var cloth := ShaderMaterial.new()
+	cloth.shader = preload("res://signal_flag.gdshader")
+	linen.material = cloth
+	flag.mesh = linen
+	flag.extra_cull_margin = 0.26
+	flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flag.visibility_range_end = 30.
+	m.add_child(flag)
 
 func timepiece(m):
 	var axis := Vector3(PI/2,0,0)
@@ -134,8 +146,9 @@ func set_time(day: int, journey: float):
 	parts[1].set_instance_transform(forearm,Transform3D(lower.scaled_local(Vector3(0.101,LOWER,0.102)),(elbow+hand)*0.5+lower.y*0.022))
 	var pole := Basis(Vector3.BACK,-0.15-lift*(0.24+0.092*sin(phase-0.43)))
 	parts[2].set_instance_transform(glove,Transform3D(pole.scaled_local(Vector3(0.098,0.115,0.107)),hand))
-	for i in 3:
-		parts[0].set_instance_transform(staff+i,Transform3D(pole.scaled_local(CUTS[i]),hand+pole*OFFSETS[i]))
+	parts[0].set_instance_transform(staff,Transform3D(pole.scaled_local(STAFF_SIZE),hand+pole*STAFF_CENTER))
+	flag.transform = Transform3D(pole,hand+pole*HOIST)
+	flag.set_instance_shader_parameter("stroke",Vector2(phase if lift>0. else 0.,lift))
 
 func baggage_cart(m):
 	var p := Vector3(-2.898,0.34,5.83)
