@@ -1149,7 +1149,28 @@ func run():
 			await capture("scale-first")
 			press("2   /")
 			assert(root.gui_get_focus_owner().text.begins_with("2   /"))
-			press("3   /")
+			var car = ui.sheet.get_children().filter(func(node): return node.get_script()==preload("res://scale_car.gd"))[0]
+			car.keys[2].grab_focus()
+			assert(car.selected==2 and car.caption.text.ends_with("Balanced!"))
+			assert(game.service.scales.rear[0]==1)
+			await capture("scale-preview")
+			if render:
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.position = car.boxes[2].get_center()
+				click.pressed = true
+				car._gui_input(click)
+				click.position = car.boxes[1].get_center()
+				click.pressed = false
+				car._gui_input(click)
+				assert(game.service.scales.rear[0]==1)
+				click.position = car.boxes[2].get_center()
+				click.pressed = true
+				car._gui_input(click)
+				click.pressed = false
+				car._gui_input(click)
+			else:
+				press("3   /")
 			assert(game.street.brands.count==1)
 			await capture("scale-label")
 			press("Back to freight")

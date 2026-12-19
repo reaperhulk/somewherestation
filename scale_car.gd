@@ -4,6 +4,12 @@ var loads: Array
 var rear: int
 var ends: Vector2i
 var face: Font
+var caption: Label
+var selected := -1
+var forecast: Array[Vector2i] = []
+var keys: Array[Button] = []
+var boxes: Array[Rect2] = []
+var held := -1
 
 func _init(ui, i: int):
 	custom_minimum_size = Vector2(592,174)
@@ -13,6 +19,42 @@ func _init(ui, i: int):
 	loads = scales.POUNDS[i]
 	rear = scales.rear[i]
 	ends = scales.weights(i)
+	if ends.x!=ends.y:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		boxes.resize(loads.size())
+		for j in loads.size():
+			forecast.append(scales.preview(i,j))
+
+func attach(item: Button, j: int):
+	keys.append(item)
+	item.focus_entered.connect(show_move.bind(j))
+	item.focus_exited.connect(show_move.bind(-1))
+	item.mouse_entered.connect(item.grab_focus)
+	show_move(-1)
+
+func show_move(j: int):
+	selected = j
+	if j<0:
+		caption.text = "The %s is %d lb heavier. Swap packages one at a time."%["front" if ends.x>ends.y else "rear",absi(ends.x-ends.y)]
+	else:
+		var result := forecast[j]
+		var outcome := "Balanced!" if result.x==result.y else "%d lb heavier at the %s"%[absi(result.x-result.y),"front" if result.x>result.y else "rear"]
+		caption.text = "Move %d to the %s    /    %s"%[j+1,"front" if rear&(1<<j) else "rear",outcome]
+	queue_redraw()
+
+func _gui_input(event: InputEvent):
+	if not (event is InputEventMouseMotion or event is InputEventMouseButton): return
+	var j := -1
+	for k in boxes.size():
+		if boxes[k].has_point(event.position):
+			j = k
+			break
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if j>=0 else Control.CURSOR_ARROW
+	if j>=0 and not keys[j].has_focus(): keys[j].grab_focus()
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		var commit: bool = not event.pressed and j>=0 and j==held
+		held = j if event.pressed else -1
+		if commit: keys[j].pressed.emit()
 
 func _draw():
 	var mid := size.x*0.5
@@ -25,6 +67,8 @@ func _draw():
 		var x := mid*side
 		var paint := Color("225644") if level or ends[side]<ends[1-side] else Color("973d25")
 		var title := ("FRONT" if side==0 else "REAR")+"    /    %d lb"%ends[side]
+		if selected>=0:
+			title += "  →  %d lb"%forecast[selected][side]
 		draw_string(face,Vector2(x,25),title,HORIZONTAL_ALIGNMENT_CENTER,mid,18,paint)
 		draw_rect(Rect2(x+18,38,mid-36,74),Color("552f23"))
 		for n in 11:
@@ -45,7 +89,9 @@ func _draw():
 				continue
 			var h: float = 36+28.0*loads[j]/loads.max()
 			var box := Rect2(left+1,109-h,step-2,h)
-			draw_rect(box,Color("dc9b55"))
+			if not level: boxes[j] = box
+			draw_rect(box,Color("ffe699" if j==selected else "dc9b55"))
+			if j==selected: draw_rect(box.grow(1),paper,false,2)
 			draw_rect(box.grow(-3),Color("844823"),false,2)
 			draw_string(face,Vector2(left,115-h/2),str(loads[j])+" lb" if level else str(j+1),HORIZONTAL_ALIGNMENT_CENTER,step,12 if level else 17,ink)
 			left += step

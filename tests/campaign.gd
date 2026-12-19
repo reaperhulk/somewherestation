@@ -1090,6 +1090,12 @@ func check_scales() -> bool:
 			s.scales.rear[i] = mask
 			if s.scales.balanced(i):
 				solutions.append(mask)
+				continue
+			for j in n:
+				var prediction: Vector2i = s.scales.preview(i,j)
+				assert(s.scales.rear[i]==mask)
+				assert(s.scales.move(s,i,j) and s.scales.weights(i)==prediction)
+				s.scales.rear[i] = mask
 		assert(solutions.size()==2 and 3 not in solutions)
 		assert((solutions[0]^solutions[1])==(1<<n)-1)
 	return true

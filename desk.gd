@@ -1300,7 +1300,8 @@ func scale_board():
 	sheet.add_theme_constant_override("separation",8)
 	heading("Freight scales    /    %d of 9 labels"%scales.count())
 	label(sheet,s.TOWNS[i/3]+"    •    "+s.CARGO[i/3][i%3]+"    /    %d lb per end"%((ends.x+ends.y)/2),18,GREEN,true)
-	sheet.add_child(preload("res://scale_car.gd").new(self,i))
+	var car := preload("res://scale_car.gd").new(self,i)
+	sheet.add_child(car)
 	if complete:
 		var card := panel(sheet,"fff1d4",12)
 		var row := HBoxContainer.new()
@@ -1323,14 +1324,15 @@ func scale_board():
 		note.custom_minimum_size.x = 395
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
-		copy("Move a numbered package to the other end of the car. Match the weights to earn a label for the freight office.")
+		copy("Point or tab to a package to check the weight. Click or press Return to move it. Balance the car to earn a label.")
 		var row := HBoxContainer.new()
 		sheet.add_child(row)
+		car.caption = label(sheet,"",16,INK)
 		for j in loads.size():
 			var rear: bool = bool(scales.rear[i]&(1<<j))
 			var item := button(row,"%d   /   %d lb\n%s"%[j+1,loads[j],"Rear" if rear else "Front"],shift_package.bind(j),RED if ends[int(rear)]>ends[int(not rear)] else GREEN)
 			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label(sheet,"The %s is %d lb heavier. You can swap packages one at a time."%["front" if ends.x>ends.y else "rear",absi(ends.x-ends.y)],16,INK)
+			car.attach(item,j)
 	var next: int = scales.next(s,i)
 	if next>=0 and next!=i:
 		var links = sheet

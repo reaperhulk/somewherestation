@@ -125,7 +125,9 @@ Each new picnic spot earns a landscape on both sides of the passenger coach. Cho
 
 Build the freight office, then press **Y** at the depot or choose **Freight → Freight scales**. Each charter shipment leaves a weigh slip as soon as you deliver the goods, even if the passengers are still waiting. Existing railways get credit for past shipments.
 
-Select a numbered package to move it between the front and rear of the car. The heavier end is red. Aim for equal weight at both ends. Sometimes you’ll need to swap two packages, moving one at a time. The office saves each move, and **Next shipment** lets you switch puzzles. The slips are optional and leave your current tickets, fares and stamps alone.
+Point at a crate in the drawing or use **Tab** to focus its numbered button. Each arrow shows the current weight and what that end would weigh after the move. The red end is currently heavier. Look below the buttons to see which end would be heavier afterward, or whether the car would balance.
+
+Click the crate or its button, or press **Return**, to move it between the front and rear of the car. Sometimes you’ll need to swap two packages, moving one at a time. The office saves each move, and **Next shipment** lets you switch puzzles. The slips are optional and leave your current tickets, fares and stamps alone.
 
 Each balanced car earns a painted label. Choose **Visit the crates** to see your collection on the freight office porch. Each column belongs to a town, with earlier shipments at the top. Finish all nine to fill the stack.
 

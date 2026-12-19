@@ -32,6 +32,10 @@ func weights(i: int) -> Vector2i:
 		result[(rear[i]>>j)&1] += POUNDS[i][j]
 	return result
 
+func preview(i: int, j: int) -> Vector2i:
+	var change: int = POUNDS[i][j] if rear[i]&(1<<j) else -POUNDS[i][j]
+	return weights(i)+Vector2i(change,-change)
+
 func balanced(i: int) -> bool:
 	var ends := weights(i)
 	return ends.x==ends.y
