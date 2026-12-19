@@ -76,3 +76,23 @@ for i, name in enumerate(("sunset", "lamplight", "dawn")):
     corr = max(similarity(j) for j in range(-2880,2881))
     print(f"{name} resumed RMS {rms_db:.1f} dBFS, correlation {corr:.3f}")
     assert corr > .80
+
+# Two greeting pulls from either side, one long departure, then a
+# greeting cut off by master mute. The wall outlasts the direct pipe.
+assert len(audio)>=48000*59.4
+for take in range(2):
+    start = 47.5 + 3*take
+    pan = balance(start)
+    assert (pan if take==0 else -pan)>2
+    first = energy(start+.19,start+.31)
+    gap = energy(start+.405,start+.475)
+    second = energy(start+.58,start+.72)
+    echo = energy(start+1.08,start+1.38)
+    assert min(first,second)>max(100,4*gap)
+    assert 100 < echo < .1*second
+    assert energy(start+2,start+2.95)<2
+    print(f"Greeting pan {pan:+.1f} dB, return {10*log10(echo/second):.1f} dB")
+assert energy(53.82,54.72)>10000
+assert energy(55.67,55.82)>10
+assert energy(56.69,56.81)>10000
+assert energy(57.1,59.4)<2

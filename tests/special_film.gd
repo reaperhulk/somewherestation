@@ -17,9 +17,9 @@ func record():
 	game.build_shop(4)
 	game.refresh()
 	game.desk.open("finale")
+	game.record_train = true
 	game.night_train()
-	game.sounds.stream = preload("res://audio/whistle.wav")
-	game.sounds.play()
+	assert(game.rail_sound.valve.playing)
 	for frame in 384:
 		game.record_train = frame<359
 		if frame:

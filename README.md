@@ -351,6 +351,7 @@ Give all three quilts, then open **J → Stained glass**. The freight clerk, In�
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / reset the view |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. F returns to the whole railway. |
+| X | Give two short whistle calls while parked or moving. |
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
 
@@ -404,6 +405,8 @@ Press **D** twice from the whole railway to see the route board by the stationma
 The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. Near the depot, the clock sounds one high note halfway around the line and strikes the hour as the train returns. It follows the Ambience setting. From farther away, the usual arrival bell sounds. Starting another trip cuts the chimes short. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The enamel dial uses one shadow-free quad within 12 units of the camera. Beyond that, the hour markers in the depot batch remain visible. Regenerate the lettering with `python3 tests/dial.py` using Pillow and DejaVu Serif Bold. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
 The wheels, sound and steam share one distance counter. Each quarter turn sends a puff out of the stack even with sound muted. Both cylinders vent as the engine starts. The exhaust keeps some forward speed before the breeze carries it away. At the depot, a smaller plume rises between trips. Photo stops freeze the steam along with the train. Press **F** before departure to follow the engine. The camera lifts over the outer banks and returns to your chosen angle as the ridge falls away.
+
+Press **X** for two short pulls on the whistle, even with the controls hidden. Departure sounds a longer call. Let the whistle finish before sounding it again. The valve travels with No. 7 while a second voice stays on the canyon wall. **M** cuts off both immediately. The echo uses six filtered copies delayed by 320 to 933 milliseconds, mixed offline by `python3 tests/sound.py`. The reflections suggest the larger valley around the tabletop. The Linux audio test records both sides of the locomotive, checks the gap between pulls and measures the echo after the valve closes.
 
 Press **B** twice before departure to listen from the creek. The four beats of the exhaust have separate steam recordings. As the engine recedes, the coach and boxcar keep crossing the rail joints. Each strike stays at its joint in the stereo field. The third crossing in the sound test checks that **M** cuts off the train even while wheels are on the bridge.
 

@@ -134,9 +134,38 @@ func check_trip():
 	game._unhandled_input(key)
 	assert(game.follow)
 	assert(not game.scenery.mesas.visible)
+	var whistle = game.rail_sound
+	assert(whistle.valve.get_parent()==game.cars[0] and whistle.wall.get_parent()==whistle)
+	game.record_train = true
+	key.keycode = KEY_X
+	key.meta_pressed = true
+	game._unhandled_input(key)
+	key.meta_pressed = false
+	key.echo = true
+	game._unhandled_input(key)
+	key.echo = false
+	game.desk.open("menu")
+	game._unhandled_input(key)
+	game.desk.close()
+	assert(not whistle.valve.playing and not whistle.wall.playing)
+	game._unhandled_input(key)
+	assert(whistle.valve.stream==preload("res://audio/greeting.wav") and whistle.wall.playing)
+	game.whistle()
+	game._unhandled_input(key)
+	assert(whistle.valve.stream==preload("res://audio/whistle.wav"))
+	assert(whistle.wall.stream==preload("res://audio/whistle_echo.wav"))
+	var cliff: Vector3 = whistle.wall.global_position
+	var start_position: Vector3 = whistle.valve.global_position
+	var parked: Vector3 = game.cars[0].position
+	game.cars[0].position += Vector3.LEFT*4
+	assert(whistle.wall.global_position==cliff and whistle.valve.global_position.distance_to(start_position)>1)
+	game.cars[0].position = parked
 	key.keycode = KEY_M
 	game._unhandled_input(key)
 	assert(game.muted)
+	game.whistle()
+	assert(not whistle.valve.playing and not whistle.wall.playing)
+	game.record_train = false
 	key.keycode = KEY_L
 	game._unhandled_input(key)
 	game._process(3.0)

@@ -97,5 +97,28 @@ func listen():
 	game.toggle_sound()
 	assert(not game.band.playing)
 	game.special.finish()
+	# Alternate sides for two greetings, then compare a full departure
+	# with a fourth call cut short before the reflected sound arrives.
+	game.desk.close()
+	game.record_train = true
+	var key := InputEventKey.new()
+	key.keycode = KEY_X
+	key.pressed = true
+	var source: Vector3 = joints.valve.global_position
+	for take in 4:
+		ear.position = source+Vector3(-6 if take==1 else 6,0,3)
+		for frame in 72:
+			if frame==3:
+				if take==2: game.whistle()
+				else: game._unhandled_input(key)
+				assert(joints.valve.playing and joints.wall.playing)
+				assert(joints.valve.stream.get_length()>1.9 if take==2 else joints.valve.stream.get_length()<1.)
+			if take==3 and frame==10:
+				game.toggle_sound()
+				assert(game.muted and not joints.valve.playing and not joints.wall.playing)
+			if take==3 and frame==20:
+				game.toggle_sound()
+				assert(not game.muted and not joints.wall.playing)
+			await process_frame
 	print("Valley recording finished")
 	quit()

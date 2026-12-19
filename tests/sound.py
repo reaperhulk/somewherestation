@@ -181,3 +181,37 @@ def clock(t, noise):
 
 
 render("clock",1.6,clock)
+
+
+def greeting(t, noise):
+    # Two short pulls. Pressure dips a little on the second.
+    second = t >= .37
+    u = t-.37 if second else t
+    release = max(0, u-(.23 if second else .145))
+    pressure = min(1,u*22)*exp(-release*21)
+    pitch = (u-.0034*(1-exp(-30*u))-.21*release**2)*(.992 if second else 1.)
+    pipes = sum(.2*sin(tau*f*pitch)+.046*sin(2*tau*f*pitch) for f in (372,456,551))
+    return pressure*(pipes+.18*noise)
+
+
+def reflection(name):
+    # Filter the direct recording once. The delayed returns live in a
+    # separate mono clip so Godot can pan the canyon independently.
+    with wave.open(str(Path("audio")/(name+".wav")), "rb") as source:
+        pcm = array.array("h", source.readframes(source.getnframes()))
+    wall = array.array("h", [0])*(len(pcm)+RATE)
+    for delay, gain, cutoff in ((.32,.63,.31),(.376,.34,.19),(.57,.27,.17),
+                                (.645,.17,.12),(.81,.12,.09),(.933,.08,.08)):
+        at = round(delay*RATE)
+        filtered = 0.
+        for i, x in enumerate(pcm):
+            filtered += cutoff*(x-filtered)
+            wall[at+i] += round(filtered*gain)
+    with wave.open(str(Path("audio")/(name+"_echo.wav")), "wb") as out:
+        out.setparams((1,2,RATE,0,"NONE","not compressed"))
+        out.writeframes(wall.tobytes())
+
+
+render("greeting",.89,greeting)
+for call in ("whistle","greeting"):
+    reflection(call)

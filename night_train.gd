@@ -47,7 +47,7 @@ func begin(station, captions: Array, index: int):
 		game.band.stream = SCORES[ride]
 	if not game.muted:
 		resume_music()
-	game.play_effect(preload("res://audio/whistle.wav"))
+	game.whistle()
 	advance(0.)
 
 func resume_music():

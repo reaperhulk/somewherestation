@@ -59,5 +59,36 @@ func advance(previous: float, current: float):
 		i += 1
 
 func silence():
+	valve.stop()
+	wall.stop()
 	for voice in voices:
 		voice.stop()
+
+# The valve moves with the engine. The return stays on the sandstone
+# wall where the sound was sent, even if the train rounds the bend.
+var valve := AudioStreamPlayer3D.new()
+var wall := AudioStreamPlayer3D.new()
+
+func fit_whistle(engine: Node3D):
+	engine.add_child(valve)
+	valve.position = Vector3(0.4,1.84,0)
+	valve.unit_size = 12
+	valve.volume_db = -12
+	valve.max_db = -11
+	valve.panning_strength = 0.82
+	add_child(wall)
+	wall.unit_size = 24
+	wall.volume_db = -23
+	wall.max_db = -21
+	wall.panning_strength = 0.92
+
+func whistle(short_call: bool):
+	# A departure takes priority over a greeting. Ignore extra pulls
+	# during a call and reuse the two voices across the entire trip.
+	if short_call and valve.playing: return
+	valve.stream = preload("res://audio/greeting.wav") if short_call else preload("res://audio/whistle.wav")
+	wall.stream = preload("res://audio/greeting_echo.wav") if short_call else preload("res://audio/whistle_echo.wav")
+	var origin := valve.global_position
+	wall.global_position = Vector3(-12.0 if origin.x<0 else 12.0,4.1,-8.4)
+	valve.play()
+	wall.play()

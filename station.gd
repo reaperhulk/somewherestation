@@ -105,6 +105,7 @@ func _ready():
 	for i in 2:
 		loading.append(preload("res://boarding.gd").new(party if i==0 else cargo,cars[i+2],i==1))
 	cars[0].add_child(mechanism)
+	rail_sound.fit_whistle(cars[0])
 	sounds.volume_db = -12
 	add_child(sounds)
 	band.volume_db = -14
@@ -278,6 +279,10 @@ func store_progress() -> bool:
 		return false
 	return true
 
+func whistle(short_call := false):
+	if (persist or record_train) and not muted:
+		rail_sound.whistle(short_call)
+
 func play_effect(sample: AudioStream):
 	if persist and not muted:
 		sounds.stream = sample
@@ -306,7 +311,7 @@ func act(i):
 		planting = service.garden.changed
 		construction = previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
-		play_effect(preload("res://audio/whistle.wav"))
+		whistle()
 		if persist:
 			sunset = true
 	elif i == 4 and service.improve():
@@ -599,6 +604,9 @@ func _unhandled_input(event):
 				return
 		if event.keycode==KEY_Y and desk.controls.visible and desk.page in ["","freight"] and not moving:
 			desk.open_scales()
+			return
+		if desk.page=="" and event.keycode==KEY_X and not event.alt_pressed and not event.shift_pressed:
+			whistle(true)
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
