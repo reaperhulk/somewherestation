@@ -315,6 +315,7 @@ func check_trip():
 		game.cargo.prepare(game.loading[1].request,2,item)
 		assert(game.cargo.parcel==2 and game.cargo.belonging==item)
 		assert(check_trucks(game,3))
+		if item==0: assert(check_swivels(game))
 	assert(check_north_trucks(game))
 	game.cargo.prepare(game.loading[1].request,2)
 	var elapsed: float = game.loading[1].elapsed
@@ -606,6 +607,46 @@ func check_north_trucks(game) -> bool:
 			assert(fittings==11) # Deck, two rails and eight wheel parts.
 	return true
 
+# Check each wheel against its path in world space, including the cart's
+# own turn. Replay out of sequence as when changing a fare during loading.
+func check_swivels(game) -> bool:
+	var carts = game.cargo
+	var car = game.cars[3]
+	var sill: Vector3 = car.transform*game.loading[1].doorway
+	for i in 3:
+		var turn = carts.approaches[i]
+		var previous := PackedVector3Array()
+		var distances := PackedFloat64Array([0.,0.,0.,0.])
+		for sample in 161:
+			var t: float = lerpf(turn.SWIVEL,turn.finish,sample/160.)
+			var frame: Transform3D = carts.truck_pose(i,t,car,sill)
+			carts.roll(i,t,car,sill)
+			for k in 4:
+				var pivot: Vector3 = turn.centers[k]-Vector3.UP*carts.PIVOT
+				var wheel: Transform3D = carts.swivels[k]
+				var center := frame*wheel*pivot
+				assert(center.is_equal_approx(frame*pivot))
+				assert(is_equal_approx(center.y,carts.Ramp.PLATFORM+carts.RADIUS))
+				if sample==0:
+					previous.append(center)
+					continue
+				var step := center-previous[k]
+				var orientation := frame.basis*wheel.basis
+				assert(absf(step.dot(orientation.x))<0.000025)
+				distances[k] += step.length()
+				var angle: float = distances[k]/carts.RADIUS
+				assert(orientation.y.distance_to(Vector3.UP.rotated(orientation.x,angle))<0.0001)
+				previous[k] = center
+		assert(distances[0]>distances[2] and distances[1]>distances[3])
+		carts.roll(i,0.54,car,sill)
+		var climbing: Array = carts.swivels.duplicate()
+		carts.roll(i,0.17,car,sill)
+		carts.roll(i,0.54,car,sill)
+		assert(carts.swivels==climbing)
+		for wheel in climbing:
+			assert(wheel.basis.x.is_equal_approx(Vector3.RIGHT))
+	return true
+
 # Compare the visible angle of each hub against a numerical integration
 # of the center path, independent of the analytical distance formula.
 func check_rolling(game) -> bool:
@@ -651,7 +692,7 @@ func check_trucks(game,count := 2) -> bool:
 			assert(frame.basis.is_conformal() and is_equal_approx(frame.basis.determinant(),1))
 			if sample==0:
 				assert(frame.origin.is_equal_approx(actor[0]))
-			if sample==70:
+			if sample==78:
 				assert(absf(frame.basis.z.y-sin(0.51))<0.01)
 			if sample==120:
 				assert(frame.basis.y.is_equal_approx(Vector3.UP))
