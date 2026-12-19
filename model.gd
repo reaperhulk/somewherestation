@@ -736,6 +736,8 @@ func freight_roof():
 	for i in 5:
 		part(Vector3(1.675,0.926+i*0.209,0),Vector3(0.033,0.033,0.374),"795335")
 
+const GRAB_RAIL := Vector3(-1.526,1.30,-0.664)
+
 func coach(freight: bool):
 	var body := "91452b" if freight else "bc6826"
 	var door := -0.93 if freight else -1.14
@@ -774,7 +776,7 @@ func coach(freight: bool):
 		part(Vector3(-1.526,1.34,-0.531),Vector3(0.083,1.03,0.069),WOOD)
 		for y in [1.02,1.58]:
 			part(Vector3(-1.526,y,-0.607),Vector3(0.041,0.046,0.114),IRON)
-		part(Vector3(-1.526,1.30,-0.664),Vector3(0.026,0.594,0.026),BRASS)
+		part(GRAB_RAIL,Vector3(0.026,0.594,0.026),BRASS)
 		part(Vector3(door+slide_width/2,1.83,-0.59),Vector3(2*slide_width+0.1,0.049,0.086),WOOD)
 		part(Vector3(door,0.814,-0.51),Vector3(slide_width,0.032,0.084),BRASS)
 	# Keep the sliding panel and all its fittings together.

@@ -14,7 +14,7 @@ var belonging := -1
 var visitor := -1
 var cider := -1
 # Signed limb indices distinguish left and right. Reserve a separate slot
-# for the waving upper arm (-5), the head (4) and the boots (±6).
+# for the left upper arm (-5), the head (4) and the boots (±6).
 var joints: Array[Transform3D] = []
 
 func _init(people_or_crates, coach, goods: bool):
@@ -138,7 +138,8 @@ func climb(actor: Array, phase: float):
 	var gap := support.y-boot.y
 	var low := (support.y+boot.y-sqrt(gap*gap+0.0004*shift*shift))*0.5
 	var height := low+sqrt(reach*reach-(mid-support.x)*(mid-support.x))-reach-0.006*shift
-	var root: Transform3D = car.transform*Transform3D(Basis.IDENTITY,Vector3(doorway.x,height,mid))
+	var origin := Vector3(doorway.x,height,mid)
+	var root: Transform3D = car.transform*Transform3D(Basis.IDENTITY,origin)
 	joints.fill(root)
 	for leg in [-1,1]:
 		var mark := boot if leg==side else support
@@ -155,10 +156,38 @@ func climb(actor: Array, phase: float):
 		joints[3*leg] = hip*pivoted(Vector3.RIGHT,flex,Vector3.UP*0.22*size)
 		joints[6*leg] = root.translated_local(Vector3(0.,offset.y,offset.x))
 		var arm: float = (boot.x-support.x)*leg*side
-		joints[2*leg] = root*pivoted(Vector3.RIGHT,arm,Vector3.UP*0.67*size)
+		joints[2*leg] = root*pivoted(Vector3.RIGHT,arm,SHOULDER*size)
 	joints[-5] = joints[-2]
+	var grip := smoothstep(1.96,3.,phase)*(1.-smoothstep(4.,4.95,phase))
+	if grip>0.:
+		reach_rail(root,origin,size,grip)
 	joints[4] = root*pivoted(Vector3.RIGHT,0.16*shift,Vector3.UP*0.699*size)
 	apply_pose(actor)
+
+const SHOULDER := Vector3(-0.143,0.681,-0.017)
+const ELBOW := Vector3(-0.167,0.523,0.02)
+const PALM := Vector3(-0.19,0.345,0.074)
+
+# Solve in the passenger's frame. Keep the grasp fixed in coach space
+# through the last high step, then blend back into the walking swing.
+func reach_rail(root: Transform3D, origin: Vector3, size: float, grip: float):
+	var shoulder := SHOULDER*size
+	var elbow := ELBOW*size
+	var upper := elbow-shoulder
+	var lower := PALM*size-elbow
+	var grasp: Vector3 = car.GRAB_RAIL+Vector3(0.035,0.68*(size-0.81)-0.106,-0.018)
+	var reach: Vector3 = grasp-origin-shoulder
+	var axis := reach.normalized()
+	var length := minf(reach.length(),upper.length()+lower.length()-0.001)
+	var along := (length*length+upper.length_squared()-lower.length_squared())/(2.*length)
+	# Point the elbow down and back so the sleeve clears the door jamb.
+	var bend := Vector3(0,-1,-0.54).slide(axis).normalized()
+	var joint := axis*along+bend*sqrt(maxf(0.,upper.length_squared()-along*along))
+	var swing := (root.basis.transposed()*joints[-2].basis).get_rotation_quaternion()
+	var arm := Basis(swing.slerp(Quaternion(upper.normalized(),joint.normalized()),grip))
+	var fore := Basis(swing.slerp(Quaternion(lower.normalized(),(axis*length-joint).normalized()),grip))
+	joints[-5] = root*Transform3D(arm,shoulder-arm*shoulder)
+	joints[-2] = Transform3D(root.basis*fore,joints[-5]*elbow-root.basis*fore*elbow)
 
 func pivoted(axis: Vector3, radians: float, center: Vector3) -> Transform3D:
 	var spin := Basis(axis,radians)
@@ -179,8 +208,8 @@ func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 
 			joints[6*side] = joints[3*side]
 		joints[-5] = joints[-2]
 	if wave>0:
-		var shoulder := Vector3(-0.143,0.681,-0.017)*size
-		var elbow := Vector3(-0.167,0.523,0.02)*size
+		var shoulder := SHOULDER*size
+		var elbow := ELBOW*size
 		joints[-5] = root*pivoted(Vector3.FORWARD,wave*2.04,shoulder)
 		joints[-2] = joints[-5]*pivoted(Vector3.FORWARD,wave*(0.97+0.41*sin(20*elapsed)),elbow)
 	if glance!=0 or wave!=0 or lift!=0:

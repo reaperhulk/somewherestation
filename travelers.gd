@@ -87,16 +87,15 @@ func prepare(request: String, room := -1, portrait := false):
 			thigh.basis = thigh.basis.scaled_local(Vector3(1,0.54,1))
 			groups[1][first[1]+side+1][0] = thigh
 			part(start+Vector3(side*0.076,0.133,0)*size,Vector3(0.1,0.203,0.111)*size,"36313b",Vector3.ZERO,1)
-		# Split the waving sleeve along its local axis, overlapping at the elbow.
-		var forearm := -1
-		if i==2:
-			var sleeve: Array = groups[1][first[1]+1]
-			var upper: Transform3D = sleeve[0]
-			var offset := upper.basis.y*0.234
-			upper.basis = upper.basis.scaled_local(Vector3(1,0.55,1))
-			forearm = groups[1].size()
-			groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
-			sleeve[0] = upper.translated(offset)
+		# The left arm waves and reaches for the rail. Keep the sleeves
+		# slightly overlapped at the elbow when the forearm bends.
+		var sleeve: Array = groups[1][first[1]+1]
+		var upper: Transform3D = sleeve[0]
+		var offset := upper.basis.y*0.234
+		upper.basis = upper.basis.scaled_local(Vector3(1,0.55,1))
+		var forearm: int = groups[1].size()
+		groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
+		sleeve[0] = upper.translated(offset)
 		tailor(start,size,hair,visitor)
 		part(start+Vector3.UP*0.902*size,Vector3(0.23,0.026,0.23)*size,"482822",Vector3.ZERO,1)
 		if i==1 or (visitor and guest!=1):
@@ -120,7 +119,7 @@ func prepare(request: String, room := -1, portrait := false):
 				if shape==0 and index<2:
 					limb = (index*2-1)*6
 				elif shape==1 and index<4:
-					limb = -5 if index==1 and forearm>=0 else [-1,-2,1,2][index]
+					limb = [-1,-5,1,2][index]
 				elif shape==1 and j in [shins,shins+1]:
 					limb = (2*(j-shins)-1)*3
 				elif shape==1 and j==forearm:

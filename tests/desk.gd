@@ -745,6 +745,13 @@ func run():
 				game.distance = 2.52
 				game.update_view()
 				await capture("coach-steps")
+				game._process(0.238)
+				game.focus = game.cars[2].transform*Vector3(-1.24,1.12,-0.77)
+				game.yaw = PI+1.04
+				game.pitch = 0.22
+				game.distance = 1.7
+				game.update_view()
+				await capture("grab-rail")
 				ui.controls.show()
 				game.platform_view(0)
 		if trip==0:

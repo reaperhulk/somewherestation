@@ -827,6 +827,10 @@ func check_steps(game) -> bool:
 		var size: float = actor[1]
 		var boots: Array = actor[2].filter(func(piece): return absi(piece[3])==6)
 		assert(boots.size()==2)
+		var palm: Array = actor[2].filter(func(piece): return piece[0]==2 and piece[3]==-2)
+		assert(palm.size()==1 and actor[2].any(func(piece): return piece[3]==-5))
+		var grip := Vector3.ZERO
+		var last_hand := Vector3.ZERO
 		var previous := Vector3.INF
 		for sample in 301:
 			var phase := sample/60.
@@ -835,6 +839,19 @@ func check_steps(game) -> bool:
 			var body := seq.joints[0]
 			if sample: assert(body.origin.distance_to(previous)<0.013)
 			previous = body.origin
+			var shoulder := seq.SHOULDER*size
+			var elbow := seq.ELBOW*size
+			assert((body*shoulder).is_equal_approx(seq.joints[-5]*shoulder))
+			assert((seq.joints[-5]*elbow).is_equal_approx(seq.joints[-2]*elbow))
+			var hand: Vector3 = inverse*seq.joints[-2]*palm[0][2].origin
+			if sample: assert(hand.distance_to(last_hand)<0.027)
+			last_hand = hand
+			if sample==180: grip = hand
+			if sample>=180 and sample<=240:
+				var delta: Vector3 = hand-coach.GRAB_RAIL
+				assert(absf(delta.y)<0.24 and Vector2(delta.x,delta.z).length()<0.049*size)
+				assert(hand.distance_to(grip)<0.0001,"Hand slipped at %s for size %s by %s"%[phase,size,hand.distance_to(grip)])
+			if sample==300: assert(hand.x>coach.GRAB_RAIL.x+0.17)
 			for piece in boots:
 				var side := signi(piece[3])
 				var shin := seq.joints[3*side]
