@@ -35,6 +35,7 @@ var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
 var last_report := ""
 var scales := preload("res://freight_scales.gd").new()
+var introductions := preload("res://introductions.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
 var celebrated := false
@@ -324,8 +325,11 @@ func dispatch() -> int:
 	var town: int = manifest[0]
 	var revenue := pair_quote(town,manifest[1],charges)
 	seats.board(self,town)
+	introductions.board(self,town,manifest[1])
 	var notes := register.record(self,charges)
-	if seats.aboard>=0 and seats.reunited[seats.aboard]:
+	if introductions.aboard>=0:
+		notes.append("Shared carriage    •    "+introductions.names(self,introductions.aboard))
+	elif seats.aboard>=0 and seats.reunited[seats.aboard]:
 		notes.append("Reunion with "+letters.WRITERS[seats.aboard]+"    •    "+seats.REUNIONS[seats.aboard][0])
 	# District delivery clears the pledge before the register is finished.
 	var carries_reply := letters.rides(self,town,manifest[1])
@@ -446,6 +450,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","scales",scales.rear)
 	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
 		data.set_value("station","seats",seats.days+seats.choices)
+	if introductions.invited>=0 or introductions.dates.count(0)<9:
+		data.set_value("station","introductions",introductions.dates+[introductions.invited])
 	if seats.reunited.count(0)<9:
 		data.set_value("station","reunions",seats.reunited)
 	data.set_value("station","register",register.entries)
@@ -532,6 +538,8 @@ func restore(path: String) -> int:
 	seats.restore(self,data.get_value("station","seats",false))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	seats.restore_reunions(self,data.get_value("station","reunions",false))
+	introductions = preload("res://introductions.gd").new()
+	introductions.restore(self,data.get_value("station","introductions",false))
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))

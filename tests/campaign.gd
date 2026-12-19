@@ -882,6 +882,7 @@ func check_seats() -> bool:
 		assert(copy.save_game(SLOT,2)==OK)
 		assert(s.restore(SLOT)==2 and s.seats.reunited==copy.seats.reunited and s.seats.aboard==-1)
 		assert(s.book_pair(2,1) and s.serve(2) and s.dispatch()>0 and s.seats.aboard==-1)
+		assert(check_introductions(s))
 		var old := ConfigFile.new()
 		assert(old.load(SLOT)==OK)
 		old.set_value("station","reunions",[10,10,9,4,-1,18.0,19,"bad",17])
@@ -1023,5 +1024,48 @@ func check_glass(s, path: String) -> bool:
 		cfg.set_value("station","glassworks",invalid)
 		assert(cfg.save(path)==OK and s.restore(path)==2 and s.quilt.given==3)
 		assert(s.glassworks.draft.is_empty() and s.glassworks.windows.is_empty())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return true
+
+func check_introductions(s) -> bool:
+	var path := SLOT+".pairs"
+	assert(not s.introductions.invite(s,9))
+	for i in 9:
+		var j: int = s.introductions.guest(i)
+		var original: Array = s.seats.choices.duplicate()
+		var scenes := {}
+		var trains := {}
+		for a in 2:
+			for b in 2:
+				s.seats.choices[i] = a
+				s.seats.choices[j] = b
+				scenes[s.introductions.scene(s,i)] = true
+				trains[s.introductions.route(s,i)] = true
+		assert(scenes.size()==4 and trains.size()==4)
+		s.seats.choices = original
+		assert(s.introductions.invite(s,i) and not s.introductions.invite(s,j))
+		var key: int = s.introductions.route(s,i)
+		s.district.pledge = 0
+		assert(not s.introductions.rides(s,key/3,key%3))
+		s.district.pledge = -1
+		assert(s.book_pair(key/3,(key+1)%3) and s.serve(2) and s.dispatch()>0)
+		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.introductions.invited==i)
+		assert(s.book_pair(key/3,key%3) and s.serve(2))
+		var fare: int = s.quote()
+		assert(s.dispatch()==fare and s.introductions.aboard==i and s.seats.aboard<0)
+		assert(s.introductions.names(s,i) in s.register.entries[0].notes[0])
+		assert(s.register.valid(s.register.entries[0],s.day))
+		assert(s.save_game(path,2)==OK and s.restore(path)==2)
+		assert(s.introductions.aboard==-1 and s.introductions.invited==-1)
+		assert(s.introductions.dates[i]==s.day-1 and not s.introductions.invite(s,i))
+	assert(0 not in s.introductions.dates)
+	var cfg := ConfigFile.new()
+	assert(cfg.load(path)==OK)
+	cfg.set_value("station","introductions",[s.day-1,s.day-1,s.day,1,"x",0,0,0,0,0])
+	assert(cfg.save(path)==OK and s.restore(path)==2)
+	assert(s.introductions.invited<0 and s.introductions.dates.count(0)==8)
+	cfg.erase_section_key("station","reunions")
+	assert(cfg.save(path)==OK and s.restore(path)==2)
+	assert(s.introductions.dates.count(0)==9 and not s.introductions.invite(s,0))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true

@@ -395,6 +395,12 @@ func update():
 			hint = ("Ready" if s.done==7 else "Booked")+"    •    Reply for "+s.letters.WRITERS[draft/2]+" aboard"
 		elif not (s.done&3):
 			hint = "Reply for "+s.letters.WRITERS[draft/2]+"    •    "+s.TASKS[draft%2]+" to "+s.TOWNS[draft/6]
+	if not game.moving and s.introductions.invited>=0 and s.district.pledge<0:
+		var guests: String = s.introductions.names(s,s.introductions.invited)
+		if s.introductions.rides(s,s.manifest[0],s.manifest[1]):
+			hint = "Shared carriage    •    "+guests+" aboard"
+		elif not (s.done&3):
+			hint = guests+" are waiting    •    R to plan their train"
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -418,7 +424,11 @@ func update():
 	if s.fair.opened:
 		actions[4].text = "5   Town   •   North Row"
 	actions[4].disabled = game.moving
-	if game.moving and s.seats.aboard>=0:
+	if game.moving and s.introductions.aboard>=0:
+		actions[0].disabled = false
+		actions[0].text = "1   Shared carriage"
+		instruction.text = s.introductions.names(s,s.introductions.aboard)+"    •    1 to join them"
+	elif game.moving and s.seats.aboard>=0:
 		var i: int = s.seats.aboard
 		actions[0].disabled = false
 		actions[0].text = ("1   Reunion\n" if s.seats.reunited[i] else "1   Window seat\n")+s.letters.WRITERS[i]
@@ -426,7 +436,10 @@ func update():
 
 func choose(index: int):
 	if game.moving:
-		if index==0 and page=="" and s.seats.aboard>=0:
+		if index==0 and page=="" and s.introductions.aboard>=0:
+			seat_return = ""
+			show_carriage(s.introductions.aboard)
+		elif index==0 and page=="" and s.seats.aboard>=0:
 			visit_seat(s.seats.aboard)
 		return
 	match index:
@@ -571,6 +584,8 @@ func open(which: String):
 			waybill()
 		"scales":
 			scale_board()
+		"carriage":
+			preload("res://carriage.gd").new().build(self)
 		"seat":
 			window_seat()
 		"answer":
@@ -1062,6 +1077,19 @@ func next_reunion(i: int):
 	seat_index = i
 	open("seat")
 
+func show_carriage(i: int):
+	if i not in range(9) or 0 in s.seats.reunited: return
+	seat_index = i
+	if seat_return=="answer":
+		letter_index = i
+		letter_route = i/3
+	open("carriage")
+
+func invite_pair(i: int):
+	if page=="carriage" and not game.moving and s.introductions.invite(s,i):
+		game.store_progress()
+		open("carriage")
+
 func window_seat():
 	var i := seat_index
 	var book = s.seats
@@ -1093,6 +1121,8 @@ func window_seat():
 		button(sheet,"Remember the first ride",switch_ride)
 		if not game.moving and book.reunited.count(0)==0:
 			var other := (i+1)%9
+			sheet.add_theme_constant_override("separation",6)
+			button(sheet,"Shared carriage    /    "+s.introductions.names(s,i),show_carriage.bind(i))
 			button(sheet,"Next keepsake    /    "+s.letters.WRITERS[other],next_reunion.bind(other),RED)
 		elif not game.moving:
 			for step in range(1,9):

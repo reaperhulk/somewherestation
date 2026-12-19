@@ -35,6 +35,14 @@ Each of the nine pairs brings back a different traveler once. Regular bookings c
 
 Use **Next reunion** from a completed ticket to find a missing traveler. Once all nine pictures are in place, **Next keepsake** lets you turn through the collection. **Remember the first ride** takes you back to the original conversation.
 
+### Shared carriage
+
+After all nine reunions, open a keepsake and choose **Shared carriage**. Browse nine introductions with **Next pair**. The first traveler’s earlier conversation sets the passenger destination. The second sets the freight destination. Together they shape what happens when the travelers meet.
+
+Choose **Invite both travelers**, then **Preview their train**. You can hold one invitation at a time. Take other jobs or run a donated trip while they wait. Press **R** with no bookings to find their train again, or withdraw the invitation in the carriage book. The pair boards on the next matching regular service at the usual fare.
+
+Press **1** during the ride to join them. Each scene is saved at departure. Return to any keepsake and use **Shared carriage → Next pair** to read it again.
+
 ### Balance the freight car
 
 Build the freight office, then press **Y** at the depot or choose **Freight → Freight scales**. Each charter shipment leaves a weigh slip as soon as you deliver the goods, even if the passengers are still waiting. Existing railways get credit for past shipments.
@@ -276,7 +284,7 @@ Give all three quilts, then open **J → Stained glass**. The freight clerk, In�
 
 | Control | Action |
 | --- | --- |
-| 1–5 | Passengers, freight, water, depart, town. On the train, 1 opens a window seat or reunion when available. |
+| 1–5 | Passengers, freight, water, depart, town. On the train, 1 opens a window seat, reunion or shared carriage when available. |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |

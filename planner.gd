@@ -15,7 +15,9 @@ func effects(s, p: int, f: int) -> Array:
 		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
-	if s.seats.reunion(s,p,f):
+	if s.introductions.rides(s,p,f):
+		result.append("Shared carriage with "+s.introductions.names(s,s.introductions.invited))
+	elif s.seats.reunion(s,p,f):
 		result.append("Reunion with "+s.letters.WRITERS[p*3+f])
 	var d = s.district
 	if d.pledge>=0:
@@ -77,6 +79,8 @@ func effects(s, p: int, f: int) -> Array:
 	return result
 
 func tag(s, p: int, f: int) -> String:
+	if s.introductions.rides(s,p,f):
+		return "Carriage"
 	if s.letters.rides(s,p,f):
 		return "Reply" if s.celebrated else ["Reply","Reply + stamp","Reply + 2 stamps"][s.charter.awards(s,p,f).size()]
 	if not s.celebrated:
@@ -178,6 +182,8 @@ func build(ui, previous: int):
 			if score>best:
 				best = score
 				selected = key
+	if s.introductions.invited>=0 and not (s.done&3) and s.district.pledge<0:
+		selected = s.introductions.route(s,s.introductions.invited)
 	if cells.has(previous):
 		selected = previous
 	people = ui.label(ui.sheet,"",16,ui.INK)
