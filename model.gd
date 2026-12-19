@@ -30,6 +30,8 @@ var depot_offsets := []
 var before_boardwalk := 0
 var platform
 var crane
+const Labels = preload("res://shipping_labels.gd")
+var brands: MeshInstance3D
 var pins: MeshInstance3D
 var pots: MeshInstance3D
 var cut_open := false
@@ -765,6 +767,14 @@ func fittings():
 			part(Vector3(-1.24+0.292*i,1.18,side*0.433),Vector3.ONE*0.039,BRASS)
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)
 
+func mark_crates(scales):
+	if not scales.count():
+		return
+	if not brands:
+		brands = Labels.new()
+		add_child(brands)
+	brands.mount(scales)
+
 func storefront(level: int):
 	street_details = true
 	var x: float = SHOP_X[level-1]
@@ -808,13 +818,11 @@ func storefront(level: int):
 	match level:
 		1:
 			part(Vector3(x,2.04,-0.57),Vector3(3.79,0.12,1.44),WOOD,Vector3(0.14,0,0))
-			for i in 4:
-				var pos := Vector3(x-1.27+(i%2)*0.56,0.57+(i/2)*0.58,-0.53)
-				part(pos,Vector3.ONE*0.55,"d69a61" if i%3 else "b8753b")
-				for y in [-0.239,0.239]:
-					part(pos+Vector3(0,y,0.28),Vector3(0.548,0.04,0.043),"efb973")
-				for d in [-1,1]:
-					part(pos+Vector3(0,0,0.28),Vector3(0.058,0.69,0.038),WOOD,Vector3(0,0,d*0.77))
+			for i in 9:
+				var pos := Labels.crate(i)
+				part(pos,Vector3(0.382,0.389,0.42),["bb7743","cf8a4e","af6936"][(i+i/3)%3])
+				for y in [-0.166,0.166]:
+					part(pos+Vector3(0,y,0.21),Vector3(0.38,0.042,0.04),"efb973",Vector3.ZERO,5)
 		2:
 			for i in 17:
 				var paint := "bf4326" if i%2==0 else "ffe6a8"

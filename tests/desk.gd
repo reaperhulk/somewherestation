@@ -18,7 +18,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -506,6 +506,20 @@ func run():
 				assert(game.porch==-1 and game.focus==game.STREET_CENTER)
 				game.reset_view()
 				game.update_view()
+		if trip==0:
+			ui.choose(1)
+			await capture("scale-entry")
+			press("Freight scales")
+			assert(ui.scale_index==0 and ui.page=="scales")
+			await capture("scale-first")
+			press("2   /")
+			assert(root.gui_get_focus_owner().text.begins_with("2   /"))
+			press("3   /")
+			assert(game.street.brands.count==1)
+			await capture("scale-label")
+			press("Back to freight")
+			assert(ui.page=="freight" and game.service.manifest==[-1,-1])
+			press("Back")
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
 	check_signs(game.scenery,[0,4,5,6])
@@ -530,6 +544,7 @@ func run():
 	press("Keep running")
 	assert(game.service.celebrated)
 	await capture("night")
+	await check_scales()
 	ui.controls.hide()
 	game.street_view()
 	await capture("main-street")
@@ -880,6 +895,41 @@ func run():
 	await check_connections()
 	print("Desk tests passed")
 	quit()
+
+func check_scales():
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_Y
+	key.meta_pressed = true
+	game._unhandled_input(key)
+	assert(ui.page=="")
+	key.meta_pressed = false
+	game._unhandled_input(key)
+	assert(ui.page=="scales" and ui.scale_index==1 and game.street.brands.count==1)
+	var scales = game.service.scales
+	var before: int = game.service.funds
+	for i in range(1,9):
+		assert(i==ui.scale_index)
+		if i==2:
+			await capture("scale-press")
+		var target: int = [5,14,22,5,5,19,6,10,26][i]
+		for j in scales.POUNDS[i].size():
+			if (scales.rear[i]^target)&(1<<j):
+				press("%d   /"%(j+1))
+		assert(scales.balanced(i) and game.street.brands.count==i+1)
+		if i!=8:
+			press("Next shipment")
+	assert(game.service.funds==before and game.service.manifest==[-1,-1])
+	assert(game.street.brands.mesh.get_faces().size()==54)
+	await capture("scale-complete")
+	press("Visit the crates")
+	assert(ui.page=="" and game.porch==0 and game.street_mode)
+	ui.controls.hide()
+	game.update_view()
+	await capture("freight-brands")
+	game.reset_view()
+	game.update_view()
+	ui.controls.show()
 
 func check_hotel():
 	var s = game.service
@@ -1248,6 +1298,9 @@ func check_wire():
 	var camera: Vector3 = game.camera.position
 	assert(Vector2(camera.x-pole.x,camera.z-pole.z).length()>1.0)
 	await capture("porch-telegraph")
+	assert(game.street.brands.count==9)
+	game.crate_view()
+	await capture("labels-telegraph")
 	ui.controls.show()
 	game.reset_view()
 	ui.plan_button.pressed.emit()
@@ -1460,6 +1513,14 @@ func check_busy_planner():
 	press("Back to the train")
 	ui.choose(1)
 	assert(ui.sheet.find_children("*","Label",true,false).any(func(item): return "The pear tree" in item.text))
+	await capture("freight-late")
+	press("Freight scales")
+	assert(ui.page=="scales" and s.scales.count()==9)
+	var leave := InputEventKey.new()
+	leave.pressed = true
+	leave.keycode = KEY_ESCAPE
+	game._unhandled_input(leave)
+	assert(ui.page=="freight" and s.manifest==[1,1])
 	press("Back")
 	var payment: int = s.quote()
 	var cash: int = s.funds

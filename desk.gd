@@ -9,6 +9,9 @@ var game
 var s
 var page := ""
 var guide := preload("res://pin_guide.gd").new()
+var scale_index := -1
+var scale_focus := -1
+var scale_return := ""
 var seat_index := -1
 var seat_return := ""
 var letter_route := 0
@@ -555,6 +558,8 @@ func open(which: String):
 			button(sheet,"Back to the railway",close,RED)
 		"waybill":
 			waybill()
+		"scales":
+			scale_board()
 		"seat":
 			window_seat()
 		"answer":
@@ -627,7 +632,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page=="views" and item is HBoxContainer:
+		if page in ["views","scales"] and item is HBoxContainer:
 			choices.append_array(item.get_children())
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -639,6 +644,9 @@ func open(which: String):
 		item.focus_neighbor_bottom = item.focus_next
 	if sewing and not sewing.cells.is_empty():
 		sewing.focus_grid(choices)
+	elif page=="scales" and scale_focus>=0:
+		choices[scale_focus].grab_focus()
+		scale_focus = -1
 	elif page=="register":
 		logbook.focus_days()
 	elif page=="planner":
@@ -749,8 +757,91 @@ func booking(kind: int):
 			caption = "Regular fare    •    "+caption
 		button(sheet,line,reserve.bind(kind,i),RED if name_text in wins else GREEN)
 		label(sheet,"    %d / 3    •    %s"%[mini(s.stamps[i],3),caption],14,INK)
+	if kind==1 and s.scales.next(s)>=0:
+		button(sheet,"Freight scales    /    Y    •    %d of 9 labels"%s.scales.count(),open_scales)
 	loading_view = button(sheet,loading_caption(),toggle_loading,INK)
 	button(sheet,"Back",close,INK)
+
+func open_scales():
+	var i: int = s.scales.next(s,-1,true)
+	if i<0:
+		i = s.scales.next(s)
+	if i<0 or game.moving:
+		return
+	scale_index = i
+	scale_return = page
+	open("scales")
+
+func leave_scales():
+	if scale_return=="freight":
+		open("freight")
+	else:
+		close()
+
+func next_slip(i: int):
+	scale_index = i
+	open("scales")
+
+func shift_package(j: int):
+	if page!="scales" or not s.scales.move(s,scale_index,j):
+		return
+	if s.scales.balanced(scale_index):
+		game.street.mark_crates(s.scales)
+		game.play_effect(preload("res://audio/bell.wav"))
+	else:
+		scale_focus = j
+		game.play_effect(preload("res://audio/clack.wav"))
+	open("scales")
+	game.store_progress()
+
+func scale_board():
+	var scales = s.scales
+	var i := scale_index
+	var loads: Array = scales.POUNDS[i]
+	var ends: Vector2i = scales.weights(i)
+	var complete := ends.x==ends.y
+	sheet.add_theme_constant_override("separation",8)
+	heading("Freight scales    /    %d of 9 labels"%scales.count())
+	label(sheet,s.TOWNS[i/3]+"    •    "+s.CARGO[i/3][i%3]+"    /    %d lb per end"%((ends.x+ends.y)/2),18,GREEN,true)
+	sheet.add_child(preload("res://scale_car.gd").new(self,i))
+	if complete:
+		var card := panel(sheet,"fff1d4",12)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",14)
+		card.add_child(row)
+		var mark := TextureRect.new()
+		var cut := AtlasTexture.new()
+		cut.atlas = game.Model.Labels.PRINT
+		cut.region = Rect2(256*(i/3),256*(i%3),256,256)
+		cut.filter_clip = true
+		mark.texture = cut
+		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mark.custom_minimum_size = Vector2(100,100)
+		row.add_child(mark)
+		var details := VBoxContainer.new()
+		details.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(details)
+		label(details,"Balanced    •    Label on the porch",19,RED,true)
+		var note := label(details,scales.NOTES[i],17,INK)
+		note.custom_minimum_size.x = 395
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		copy("Move a numbered package to the other end of the car. Match the weights to earn a label for the freight office.")
+		var row := HBoxContainer.new()
+		sheet.add_child(row)
+		for j in loads.size():
+			var rear: bool = bool(scales.rear[i]&(1<<j))
+			var item := button(row,"%d   /   %d lb\n%s"%[j+1,loads[j],"Rear" if rear else "Front"],shift_package.bind(j),RED if ends[int(rear)]>ends[int(not rear)] else GREEN)
+			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label(sheet,"The %s is %d lb heavier. You can swap packages one at a time."%["front" if ends.x>ends.y else "rear",absi(ends.x-ends.y)],16,INK)
+	var next: int = scales.next(s,i)
+	if next>=0 and next!=i:
+		button(sheet,"Next shipment    /    "+s.CARGO[next/3][next%3],next_slip.bind(next))
+	elif not s.celebrated and scales.count()<9:
+		copy("Send freight for another charter request to unlock its weigh slip.")
+	if scales.count():
+		button(sheet,"Visit the crates    /    Freight office",view.bind(game.crate_view),RED)
+	button(sheet,"Back to freight" if scale_return=="freight" else "Back to the train",leave_scales,INK)
 
 func loading_caption() -> String:
 	if game.platform_mode:

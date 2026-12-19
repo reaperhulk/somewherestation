@@ -43,6 +43,7 @@ func _init():
 	assert(legacy.save(SLOT)==OK)
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
+	assert(check_scales())
 	assert(check_seats())
 	assert(check_connections())
 	assert(check_letters())
@@ -884,4 +885,40 @@ func check_seats() -> bool:
 	data.erase_section_key("station","seats")
 	assert(data.save(SLOT)==OK and repaired.restore(SLOT)==1)
 	assert(repaired.seats.choose(repaired,0,0) and "archives" in repaired.seats.baggage(repaired,0))
+	return true
+
+func check_scales() -> bool:
+	var s = Service.new()
+	var scales = s.scales
+	assert(scales.next(s)==-1 and not scales.move(s,0,1))
+	assert(s.book_pair(0,1) and s.serve(2) and s.dispatch()>0)
+	assert(scales.next(s)==-1 and s.improve())
+	assert(scales.next(s)==3 and not scales.available(s,0))
+	assert(not scales.move(s,3,-1) and not scales.move(s,3,4))
+	assert(scales.move(s,3,1) and scales.move(s,3,2) and scales.count()==1)
+	assert(not scales.move(s,3,1) and scales.next(s,-1,true)==-1)
+	assert(s.save_game(SLOT,1)==OK)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	data.set_value("station","scales",[5,0,0,5,false,0,-1,0,64])
+	assert(data.save(SLOT)==OK and s.restore(SLOT)==1)
+	assert(s.scales.rear==[3,3,3,5,3,3,3,3,3])
+	assert(s.book_pair(1,0) and s.serve(2) and s.dispatch()>0)
+	assert(s.scales.balanced(3) and s.scales.next(s,-1,true)==0)
+	data.erase_section_key("station","scales")
+	assert(data.save(SLOT)==OK and s.restore(SLOT)==1 and s.scales.count()==0)
+	s.stamps = [3,3,3]
+	s.charter.held = [0,0,0]
+	s.scales.restore(s,[16,32,64,-1,false,3.3,18,"4",[]])
+	assert(s.scales.rear.count(3)==9)
+	for i in 9:
+		var n: int = s.scales.POUNDS[i].size()
+		assert(n==4+i%3)
+		var solutions := []
+		for mask in range(1<<n):
+			s.scales.rear[i] = mask
+			if s.scales.balanced(i):
+				solutions.append(mask)
+		assert(solutions.size()==2 and 3 not in solutions)
+		assert((solutions[0]^solutions[1])==(1<<n)-1)
 	return true

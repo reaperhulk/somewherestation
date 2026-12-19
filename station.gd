@@ -349,6 +349,7 @@ func build_shop(level: int):
 			add_child(lamp)
 		lighting()
 	shop.finish()
+	shop.mark_crates(service.scales)
 	if porch>=0:
 		shop.show_fair(false)
 	# A rebuilt stall needs its camera-dependent effects refreshed even when stationary.
@@ -478,6 +479,8 @@ func _unhandled_input(event):
 				desk.open("lost")
 			elif desk.page=="charts":
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
+			elif desk.page=="scales":
+				desk.leave_scales()
 			elif desk.page=="seat":
 				desk.leave_seat()
 			elif desk.page=="answer":
@@ -507,6 +510,9 @@ func _unhandled_input(event):
 			if event.keycode==KEY_R and desk.page in ["","projects"]:
 				desk.open("planner")
 				return
+		if event.keycode==KEY_Y and desk.controls.visible and desk.page in ["","freight"] and not moving:
+			desk.open_scales()
+			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return
@@ -546,7 +552,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS]:
+	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
@@ -882,6 +888,16 @@ func gallery_view():
 	yaw = -0.325
 	pitch = 0.082
 	distance = 3.55
+	update_view()
+
+func crate_view():
+	street_view()
+	porch = 0
+	street.show_fair(false)
+	focus = Model.Labels.FOCUS
+	distance = 2.65
+	yaw = 0.19
+	pitch = 0.085
 	update_view()
 
 func hotel_view():

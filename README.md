@@ -27,6 +27,14 @@ During each of the nine charter passenger journeys, press **1** or choose **Wind
 
 If the passengers arrived ahead of their freight, open **Town → Waybills** and find their town. Once you earn the stamp, open that passenger’s letter instead. Choose **Window seat** to catch up or reread the exchange. Earlier saves can use these same links. Tickets without a known boarding day are marked **From the archives**.
 
+### Balance the freight car
+
+Build the freight office, then press **Y** at the depot or choose **Freight → Freight scales**. Each charter shipment leaves a weigh slip as soon as you deliver the goods, even if the passengers are still waiting. Existing railways get credit for past shipments.
+
+Select a numbered package to move it between the front and rear of the car. The heavier end is red. Aim for equal weight at both ends. Sometimes you’ll need to swap two packages, moving one at a time. The office saves each move, and **Next shipment** lets you switch puzzles. The slips are optional and leave your current tickets, fares and stamps alone.
+
+Each balanced car earns a painted label. Choose **Visit the crates** to see your collection on the freight office porch. Each column belongs to a town, with earlier shipments at the top. Finish all nine to fill the stack.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.
@@ -254,6 +262,7 @@ The game saves the cloth and every turn. The train register records each new squ
 | 1–5 | Passengers, freight, water, depart, town. During a charter trip, 1 opens an available window seat. |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
+| Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
 | R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
@@ -454,6 +463,8 @@ The pin case uses one unshadowed mesh within nine world units of the camera. It 
 The travelers and freight reuse box, cylinder and sphere batches. Within 14 units, the platform passengers share one extra draw for their faces. The stationmaster uses the same 400-triangle mesh in a separate batch so he disappears with the depot during boarding. A smaller solid core casts the shadow. The clock view during a departure went from 29 calls and 82,492 primitives to 30 and 83,884 on Linux software Vulkan at 1280 × 720. These counts exclude the cost of shading and texture sampling. Run `python3 tests/face.py` with Pillow to regenerate the enamel masks before importing and refreshing the portraits.
 
 The face, hat and hair turn together. Each moving joint is calculated once per pose, so all the parts of a cornet follow one wrist transform. The railway test samples 84 frames of the wave to check that the head and elbow stay attached and the hand clears the hat brim.
+
+The nine shipping labels share one mipmapped texture. Run `python3 tests/brands.py` with Pillow and DejaVu Serif Bold to regenerate it. The porch displays only earned labels in a single surface of up to 18 triangles. This surface receives shadows and stops drawing beyond 14 units. The campaign test enumerates every load arrangement and checks for exactly one balanced division up to swapping ends.
 
 An ordinary freight booking adds two four-wheeled carts and a hauling line for each cart. A lost property return adds a third cart that can travel alongside a library parcel. Their wheels follow the two brass runners and the decks tilt with the axles. The railway test samples 121 poses per cart from platform to boxcar. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone. The six fair shipments reuse those same three batches. The campaign test limits each pair of loads to 94 moving pieces including both carts and captures each one 0.74 seconds into boarding.
 
