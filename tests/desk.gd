@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -3155,6 +3155,17 @@ func check_carriage():
 		await capture("carriage-%d"%i)
 		press("Back to the train")
 		game._process(14.1)
+		assert(game.coach_panels.stories==(1<<(i+1))-1)
+		if i in [0,4,8]:
+			ui.read_letter(i)
+			press("Window seat")
+			press("Shared carriage")
+			press("View coach emblem")
+			assert(ui.page=="" and not game.moving)
+			ui.controls.hide()
+			await capture("coach-emblem-%d"%i)
+			ui.controls.show()
+			game.reset_view()
 		if i==0:
 			ui.read_letter(0)
 			press("Window seat")
@@ -3284,7 +3295,7 @@ func check_carriage():
 	game._process(2.1)
 	assert(not game.special and ui.page=="picnic" and pairs.punched==7)
 	assert(picnic_state==[s.day,s.funds,s.manifest,s.done,s.register.entries,game.evening])
-	assert(game.coach_panels.places==2 and game.coach_panels.mesh.get_faces().size()==12)
+	assert(game.coach_panels.places==2 and game.coach_panels.mesh.get_faces().size()==120)
 	press("View painted coach")
 	assert(ui.page=="" and game.coach_panels.get_parent()==game.cars[2])
 	await capture("coach-paint-first")
@@ -3354,7 +3365,7 @@ func check_carriage():
 	press("View painted coach")
 	var panels = game.coach_panels
 	assert(panels.places==7 and panels.mesh.get_surface_count()==1)
-	assert(panels.mesh.get_faces().size()==36 and not panels.cast_shadow)
+	assert(panels.mesh.get_faces().size()==144 and not panels.cast_shadow)
 	var paint: Mesh = panels.mesh
 	game.refresh()
 	assert(paint==panels.mesh)

@@ -443,7 +443,10 @@ func paint_coach():
 	for town in 3:
 		if service.picnic.visits[town]:
 			places |= 1<<town
-	if not places:
+	var stories := 0
+	for i in 9:
+		if service.introductions.dates[i]: stories |= 1<<i
+	if not places and not stories:
 		if coach_panels:
 			coach_panels.queue_free()
 			coach_panels = null
@@ -451,8 +454,16 @@ func paint_coach():
 	if not coach_panels:
 		coach_panels = preload("res://coach_panels.gd").new()
 		cars[2].add_child(coach_panels)
-	if coach_panels.places!=places:
-		coach_panels.mount(places)
+	if coach_panels.places!=places or coach_panels.stories!=stories:
+		coach_panels.mount(places,stories)
+
+func story_view(i: int):
+	reset_view()
+	focus = cars[2].transform*Vector3((i-4)*coach_panels.SPACING,1.87,0.628)
+	yaw = cars[2].rotation.y
+	pitch = 0.04
+	distance = 1.07
+	update_view()
 
 func painted_view():
 	reset_view()

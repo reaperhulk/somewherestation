@@ -749,7 +749,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["views","scales","yard","picnic","planner"] and item is HBoxContainer:
+		if page in ["views","scales","yard","picnic","planner","carriage"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

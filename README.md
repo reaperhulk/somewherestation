@@ -47,6 +47,8 @@ After all nine reunions, the passenger book opens on **Shared carriages**. An in
 
 Choose **Invite both travelers**, then **Preview their train**. You can hold one invitation at a time. Take other jobs or run a donated trip while they wait. Press **R** with no bookings to find their train again, or withdraw the invitation in the carriage book. The pair boards on the next matching regular service at the usual fare.
 
+Each pair leaves an emblem above the coach windows. Marta and Mrs. Reed start with a folded map. The other pairs bring an orchard gate, a printer’s E, a horseshoe, a mouse, an apple, a duet, a spring and a doctor’s bag. Open a completed shared carriage while the train is parked and choose **View coach emblem** to see its place on the roof trim. Existing journeys count when you load a save.
+
 Press **1** during the ride to join them. Each scene is saved at departure. Return to any keepsake and use **Shared carriage → Next pair** to read it again.
 
 ### Valley specials
@@ -555,7 +557,7 @@ The water follows the channel in a 2.84-unit strip with 92 triangles. The old bo
 
 The window shader draws brass catches, sashes, blinds and four illustrated silhouettes on the existing coach panes. The seated profiles shift behind the frame as you orbit. They use a single mipmapped mask sampled only for occupied seats. The sky and ground reflection is an approximation based on the viewing angle. The profiles represent the traveling public and stay the same across bookings.
 
-The six picnic paintings share one surface on the passenger coach, with four triangles per earned destination and no shadow passes. Beyond 18 units the renderer skips the paintings. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when a new location is earned.
+The six picnic paintings and eighteen coach emblems share a single surface and a 960 × 960 texture. Each earned destination or shared ride adds four triangles across the two sides, up to 48 triangles in all. They cast no shadows and disappear beyond 18 units. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when the collection changes.
 
 The crew’s sleeves, caps, hands and head cores share the locomotive’s box and cylinder batches. The two sculpted faces use one shadowless draw within eight units. The crew holds still between 16% and 85% of the circuit, so the game skips all 18 joint transforms during that stretch. The rendered test samples the first two seconds at 60 Hz, checking the elbows, head pivots and staggered signals.
 

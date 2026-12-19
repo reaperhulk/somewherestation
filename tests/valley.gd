@@ -93,6 +93,18 @@ func check_coach_paint():
 			# The door's right edge reaches -0.12 at full travel.
 			if v.z<0: assert(v.x> -0.12 and v.z< -0.50)
 			else: assert(v.z>0.525)
+	for story in 9:
+		panels.mount(0,1<<story)
+		assert(panels.mesh.get_surface_count()==1)
+		var data: Array = panels.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+		assert(verts.size()==8 and panels.mesh.get_faces().size()==12)
+		for j in 8:
+			var v := verts[j]
+			assert(absf(v.z)>0.625 and v.y>1.855 and v.y<2.005 and absf(v.x)<1.7)
+			assert(absf(v.x*signf(v.z)-(story-4)*panels.SPACING)<0.183)
+			assert(floori(uv[j].x*3)==story%3 and floori(uv[j].y*8)==5+story/3)
 	panels.free()
 
 func check_window_seats():
