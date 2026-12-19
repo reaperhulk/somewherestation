@@ -48,6 +48,7 @@ const Labels = preload("res://shipping_labels.gd")
 var brands: MeshInstance3D
 var pottery: MeshInstance3D
 var toy: MeshInstance3D
+var loans: MeshInstance3D
 var pins: MeshInstance3D
 var tiles: MeshInstance3D
 var porter_line
@@ -1062,6 +1063,16 @@ func display_pottery(bits: int):
 		pottery.layers = 1<<(PRINT_LAYER-1)
 		add_child(pottery)
 	pottery.mount(bits)
+
+func display_loans(shelf):
+	if shelf.returned.is_empty(): return
+	if not loans:
+		loans = preload("res://loan_display.gd").new()
+		loans.layers = 1<<(PRINT_LAYER-1)
+		add_child(loans)
+	var bits := 0
+	for town in shelf.returned: bits |= 1<<town
+	loans.mount(bits)
 
 func display_train(yard):
 	if not yard.best[0]: return

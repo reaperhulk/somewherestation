@@ -371,6 +371,8 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
+		if street and not service.yard.lending.returned.is_empty():
+			street.display_loans(service.yard.lending)
 		if street and service.day-1 in service.yard.repairs.dates:
 			street.display_train(service.yard)
 		if street and street.brands and (street.brands.tags!=9-service.spares.dates.count(0) or street.brands.replies!=service.spares.replies.size()):
@@ -440,6 +442,7 @@ func build_shop(level: int):
 	shop.light_stoves(ribbon)
 	shop.mark_crates(service)
 	shop.display_train(service.yard)
+	shop.display_loans(service.yard.lending)
 	shop.display_pottery(service.makers.catalog)
 	shop.display_blends(service.cider.tasted)
 	if porch>=0:
@@ -1623,6 +1626,17 @@ func pottery_view():
 	distance = 1.84
 	yaw = -0.09
 	pitch = 0.197
+	update_view()
+
+func loan_view():
+	street_view()
+	porch = 0
+	street.show_fair(false)
+	focus = street.loans.FOCUS
+	desk.guide.select(service.yard.lending.returned.back())
+	distance = 1.52
+	yaw = .09
+	pitch = .069
 	update_view()
 
 func toy_view():

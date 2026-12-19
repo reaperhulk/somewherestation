@@ -94,6 +94,10 @@ func at_marks() -> bool:
 	var g = ui.game
 	return g.freight_marks!=null and g.focus.is_equal_approx(g.freight_marks.to_global(g.freight_marks.CENTER))
 
+func at_loans() -> bool:
+	var g = ui.game
+	return g.street_mode and g.porch==0 and g.street and g.street.loans and g.focus.is_equal_approx(g.street.loans.FOCUS)
+
 func at_toy() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch==0 and g.street and g.street.toy and g.street.toy.relays>0 and g.focus==g.street.toy.focus()
@@ -172,6 +176,7 @@ func available() -> bool:
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
 	if at_marks():
 		return game.distance<=3.4 and absf(angle_difference(game.yaw,game.cars[3].rotation.y))<0.6 and game.pitch<0.5
+	if at_loans(): return game.distance<=2.6 and absf(angle_difference(game.yaw,0.))<0.51 and game.pitch<0.29
 	if at_toy(): return game.distance<=2.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.24
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
@@ -196,6 +201,8 @@ func sync():
 		if at_marks():
 			var marks: Array = ui.game.freight_marks.marks
 			if selected not in range(9) or marks[selected]<0: selected = marks.find_custom(func(pick): return pick>=0)
+		elif at_loans():
+			if selected not in ui.s.yard.lending.returned: selected = ui.s.yard.lending.returned.back()
 		elif at_table() or at_toy() or at_copy(): selected = clampi(selected,0,2)
 		elif at_stand():
 			var items := stand_items()
@@ -235,6 +242,9 @@ func hook(index: int, y := 0.0) -> Vector2:
 	if at_marks():
 		var signs = g.freight_marks
 		return g.camera.unproject_position(signs.to_global(signs.center_of(index)+Vector3.UP*y))
+	if at_loans():
+		var shelf = g.street.loans
+		return g.camera.unproject_position(shelf.to_global(shelf.CENTERS[index]+Vector3.UP*y))
 	if at_toy():
 		var toy = g.street.toy
 		return g.camera.unproject_position(toy.to_global(toy.car(index)+Vector3(0,0.134+y,0.066)))
@@ -275,6 +285,7 @@ func slot(point: Vector2) -> int:
 	if at_bundle(): return g.scenery.note_bundle.pick(camera,point)
 	if at_copy(): return g.scenery.depot_copy.pick(camera,point)
 	if at_marks(): return g.freight_marks.pick(camera,point)
+	if at_loans(): return g.street.loans.pick(camera,point)
 	if at_toy(): return g.street.toy.pick(camera,point)
 	if at_table(): return g.scenery.supper_table.pick(camera,point)
 	if at_bottles():
@@ -374,6 +385,10 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_loans():
+		ui.open("loan_story")
+		reading = true
+		return
 	if at_copy():
 		ui.read_tag(ui.s.sketchbook.pages[index]*3+index)
 		return
@@ -502,6 +517,14 @@ func handle(event: InputEvent) -> bool:
 			if at_seals():
 				select(next_seal(selected,-1 if event.keycode==KEY_LEFT else 1))
 				return true
+			if at_loans():
+				var step := -1 if event.keycode==KEY_LEFT else 1
+				for n in range(1,4):
+					var item := posmod(selected+n*step,3)
+					if item in ui.s.yard.lending.returned:
+						select(item)
+						break
+				return true
 			var count: int = ui.s.cider.filled() if at_cider() else 9
 			if at_table() or at_toy() or at_copy(): count = 3
 			if at_line(): count = ui.game.scenery.porter_line.guests.size()
@@ -542,6 +565,9 @@ func _draw():
 		return
 	if at_marks():
 		draw_mark()
+		return
+	if at_loans():
+		draw_tip(ui.s.yard.lending.ITEMS[selected],"Read story",-.07-ui.game.street.loans.CENTERS[selected].y)
 		return
 	if at_toy():
 		var crew = ui.s.yard.repairs

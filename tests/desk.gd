@@ -3320,6 +3320,7 @@ func check_scales():
 			await capture("lending-home")
 			case_key(KEY_ESCAPE)
 			assert(ui.page=="notes")
+			await check_miniatures(yard)
 			yard.short_runs = 1
 			yard.lending = preload("res://lending.gd").new()
 			ui.open_yard()
@@ -6243,3 +6244,39 @@ func check_semaphores(toy, repairs, mask: int):
 		assert(ui.page=="signal_report")
 		case_key(KEY_ESCAPE)
 		ui.s.district.pledge = -1
+
+func check_miniatures(yard):
+	for mask in [1,2,4,3,5,6,7]:
+		yard.lending.returned = [1,2,0].filter(func(i): return mask & (1<<i))
+		game.street.display_loans(yard.lending)
+		var shelf = game.street.loans
+		assert(shelf.mask==mask and shelf.mesh.get_surface_count()==1)
+		var existing: Mesh = shelf.mesh
+		game.street.display_loans(yard.lending)
+		assert(existing==shelf.mesh and existing.get_faces().size()<=1100*3)
+		ui.open("lending")
+		press("See the miniatures")
+		assert(ui.guide.at_loans() and ui.guide.visible and ui.guide.selected==yard.lending.returned.back())
+		for i in 3:
+			assert(ui.guide.slot(ui.guide.hook(i))==(i if mask & (1<<i) else -1))
+		if mask==5:
+			case_key(KEY_RIGHT)
+			assert(ui.guide.selected==2)
+			case_key(KEY_LEFT)
+			assert(ui.guide.selected==0)
+			await capture("loan-pair")
+		if mask==7:
+			ui.controls.hide()
+			game.update_view()
+			await capture("loan-display")
+			ui.controls.show()
+			game.update_view()
+			for i in 3:
+				if i==0: case_key(KEY_ENTER)
+				else: click_hook(i)
+				assert(ui.page=="loan_story" and ui.guide.selected==i)
+				if i==0: await capture("loan-story")
+				case_key(KEY_ESCAPE)
+				assert(ui.guide.visible and ui.guide.selected==i)
+		game.reset_view()
+		game.update_view()

@@ -792,6 +792,8 @@ func open(which: String):
 			s.tags.page(self,tag_index)
 		"waybill":
 			waybill()
+		"loan_story":
+			s.yard.lending.story(self,guide.selected)
 		"signal_report":
 			s.yard.repairs.report(self,guide.selected)
 		"lending":

@@ -116,4 +116,19 @@ func page(ui):
 				ui.button(row,"Lend to "+s.TOWNS[to],tag.bind(ui,town,to)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if runs<3: ui.copy("Solve short siding %d for the %s."%[runs+1,ITEMS[runs].to_lower()])
 	if returned.size()==3: ui.copy(LAST[returned.back()])
-	ui.button(ui.sheet,"Back to the "+("yard" if ui.lending_return=="yard" else "station notes")+"    /    Esc",ui.open.bind(ui.lending_return),ui.INK)
+	var links := HBoxContainer.new()
+	ui.sheet.add_child(links)
+	if not returned.is_empty():
+		ui.button(links,"See the miniatures",ui.view.bind(ui.game.loan_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(links,"Back to the "+("yard" if ui.lending_return=="yard" else "station notes")+"    /    Esc",ui.open.bind(ui.lending_return),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func story(ui, town: int):
+	var other: int = borrowers[town]
+	var choice := int(other==(town+2)%3)
+	ui.heading(ITEMS[town]+"    /    Lending shelf")
+	ui.label(ui.sheet,"On loan to "+ui.s.TOWNS[other],18,ui.GREEN,true)
+	ui.copy(VISITS[town][choice])
+	ui.label(ui.sheet,"Home in "+ui.s.TOWNS[town],18,ui.GREEN,true)
+	ui.copy(RETURNS[town][choice])
+	if returned.size()==3 and town==returned.back(): ui.copy(LAST[town])
+	ui.button(ui.sheet,"Back to the miniatures    /    Esc",ui.close,ui.INK)
