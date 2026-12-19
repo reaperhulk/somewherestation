@@ -60,3 +60,14 @@ def save(name):
                     "-fflags", "+bitexact", str(Path("audio")/(name+".ogg"))],
                    input=mix.astype("<f4").tobytes(), check=True)
     mix.fill(0)
+
+
+def cornet(at, key, duration, pan, gain):
+    start = round(at * RATE)
+    t = np.arange(round((duration+.25)*RATE))/RATE
+    freq = 440 * 2**((key-69)/12)
+    phase = TAU * freq * (t+.00054*np.exp(-40*t)+.00013*np.sin(32*t)*np.minimum(t*3,1))
+    attack = 1-np.exp(-53*t)
+    breath = attack*np.exp(-25*np.maximum(0,t-duration))*(1-.21*t)
+    tone = sum(np.sin(n*phase)*(breath**(.19*n))/n**1.14 for n in range(1,9))
+    mix[start:start+len(t)] += (gain*tone*breath)[:,None]*np.sqrt([1-pan,1+pan])

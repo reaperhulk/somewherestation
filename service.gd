@@ -25,6 +25,7 @@ const PROJECT_NOTES = [
 	"Open Red Bluff to passenger trains. Earn another $4 per trip.",
 	"Light the way home and celebrate the opening of the valley railway."
 ]
+var concert := []
 var orchard := preload("res://orchard.gd").new()
 var juniper := preload("res://juniper.gd").new()
 var parcels := preload("res://bluff_parcels.gd").new()
@@ -529,6 +530,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
+	if concert.size()==8: data.set_value("station","concert",concert)
 	if orchard.count():
 		data.set_value("station","orchard",orchard.dates)
 		if orchard.count()==6: data.set_value("station","apple_tune",orchard.order)
@@ -705,6 +707,8 @@ func try_restore(path: String) -> int:
 	juniper.restore_guests(self,data.get_value("station","picnic_guests",[]))
 	done = state[3]
 	stamps = routes
+	var cornets = data.get_value("station","concert",[])
+	concert = cornets if stamps[2] and integers(cornets,8,0) and cornets.max()<=2 else []
 	manifest = chosen
 	penciled = []
 	var plan = data.get_value("station","penciled",[])

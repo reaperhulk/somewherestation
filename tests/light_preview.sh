@@ -16,3 +16,7 @@ ffmpeg -v error -y -i audio/orchard.wav -b:a 192k -metadata title="Six Trees by 
   -metadata album="Somewhere Station" build/six-trees.mp3
 ffmpeg -v error -y -i audio/fountain_steps.ogg -b:a 192k -metadata title="The Fountain Steps" \
   -metadata album="Somewhere Station" build/fountain-steps.mp3
+# The opening score alternates left, right and center for eight replies.
+ffmpeg -v error -y -i audio/echo_call.ogg -i audio/echo_0.ogg -i audio/echo_1.ogg -i audio/echo_2.ogg \
+  -filter_complex "[1:a]volume='if(lt(mod(t,9),3),0.707946,0)':eval=frame[l];[2:a]volume='if(gte(mod(t,9),6),0.707946,0)':eval=frame[c];[3:a]volume='if(between(mod(t,9),3,6),0.707946,0)':eval=frame[r];[0:a][l][c][r]amix=inputs=4:normalize=0" \
+  -b:a 192k -metadata title="Echoes at Silver Bend" -metadata album="Somewhere Station" build/echoes.mp3

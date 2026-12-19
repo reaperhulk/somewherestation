@@ -32,6 +32,7 @@ const Branch = preload("res://branch.gd")
 const East = preload("res://cottonwood_line.gd")
 var east: East
 const Bend = preload("res://silver_bend.gd")
+var conductor
 var bend_stop: Bend
 var survey: Node3D
 
@@ -917,6 +918,9 @@ func _unhandled_input(event):
 			return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
+		return
+	if conductor:
+		conductor.handle(event)
 		return
 	if desk.switch_panel:
 		desk.switch_panel.handle(event)
@@ -2204,6 +2208,9 @@ func update_view():
 func _process(delta):
 	if bluff: bluff.stand.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if conductor:
+		conductor.advance()
+		return
 	if dance: dance.sync(porch_music)
 	if chime.remaining>0:
 		chime.advance(delta)

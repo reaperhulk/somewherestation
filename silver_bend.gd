@@ -48,6 +48,11 @@ func start(game):
 func local_offset(progress: float, _parked: float) -> float:
 	return progress
 
+func conduct(game):
+	if game.conductor or game.moving or game.porch_music.unavailable(game): return
+	game.conductor = preload("res://bandstand.gd").new()
+	game.conductor.start(game)
+
 func timetable(ui):
 	var s = ui.s
 	ui.heading("Silver Bend    /    %d of 3"%stage)
@@ -58,5 +63,12 @@ func timetable(ui):
 	elif not eligible(s): ui.copy("Book passengers or freight for Silver Bend, fill the other car and top up the tender.")
 	else: ui.copy("The "+("boxcar" if s.manifest[1]==2 else "coach")+" stops below the bandstand. The local pays the same fare.")
 	ui.button(ui.sheet,"Stop at Silver Bend    •    17 seconds"+("    +$%d"%s.quote() if s.done==7 else ""),ui.game.run_bend,ui.RED).disabled = not eligible(s)
-	ui.button(ui.sheet,"Visit the square",ui.view.bind(ui.game.bend_view))
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"Visit the square",ui.view.bind(ui.game.bend_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if stage>0:
+		var button = ui.button(row,"Lead the band",conduct.bind(ui.game))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.disabled = ui.game.porch_music.unavailable(ui.game)
+		if button.disabled: button.tooltip_text = "Enable sound and station music. Wait for any concert to finish."
 	ui.button(ui.sheet,"Back",ui.close,ui.INK)

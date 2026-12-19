@@ -36,7 +36,9 @@ func capture(title: String):
 		return
 	for i in 4:
 		await RenderingServer.frame_post_draw
-	if ui.page=="projection":
+	if game.conductor:
+		assert(root.get_visible_rect().encloses(game.conductor.get_global_rect()))
+	elif ui.page=="projection":
 		assert(root.get_visible_rect().encloses(game.projection.get_global_rect()))
 	elif ui.page=="special":
 		assert(root.get_visible_rect().encloses(game.special.get_global_rect()))
@@ -7416,5 +7418,36 @@ func check_bend():
 		assert(line.town==square and line.stage==ride[2] and line.waiting==ride[3])
 	game.whole_line()
 	await capture("silver-layout")
+	case_key(KEY_B,true)
+	press("Lead the band")
+	var band = game.conductor
+	assert(band and ui.page=="conduct" and game.porch_music.playing)
+	await create_timer(.22).timeout
+	assert(game.porch_music.get_playback_position()>0.)
+	case_key(KEY_3)
+	band.cue(.5)
+	await capture("echo-call")
+	band.cue(2.)
+	case_key(KEY_1)
+	assert(band.score.get_sync_stream_volume(3)==-3. and band.parts.slice(0,2)==[2,0])
+	await capture("echo-answer")
+	for j in range(1,8):
+		band.cue(3.*j+1.8)
+		assert(band.score.get_sync_stream_volume(band.parts[j]+1)==-3.)
+	game.porch_music.silence()
+	game._process(.1)
+	assert(band.done and s.concert==band.parts)
+	await capture("echo-finale")
+	var saved := "user://cornet-%d.cfg"%OS.get_process_id()
+	assert(s.save_game(saved,1)==OK)
+	var restored = preload("res://service.gd").new()
+	assert(restored.try_restore(saved)==1 and restored.concert==band.parts)
+	DirAccess.remove_absolute(saved)
+	case_key(KEY_1)
+	await create_timer(.2).timeout
+	assert(not band.done and game.porch_music.playing and band.parts==s.concert)
+	case_key(KEY_2)
+	case_key(KEY_ESCAPE)
+	assert(not game.conductor and not game.porch_music.playing and ui.page=="bend" and s.concert[0]==2)
 	game.toggle_sound()
 	await create_timer(.25).timeout

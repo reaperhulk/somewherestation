@@ -73,12 +73,26 @@ func populate(stage: int, waiting: int):
 	if stage>=3 or (stage==2 and waiting): clinic(stage>=3 or waiting==1,stage>=3 or waiting==2)
 	finish(true)
 
+var players_at := []
+var brass := []
+
+func conduct(i: int, angle: float):
+	var pivot: Vector3 = players_at[i]
+	var motion := Transform3D(Basis(Vector3.RIGHT,angle),pivot)
+	motion.origin -= motion.basis*pivot
+	for item in brass[i]:
+		batches[item[0]].set_instance_transform(item[1],motion*item[2])
+
+func lower():
+	for i in brass.size(): conduct(i,0.)
+
 func bandstand(ready: bool, players: bool):
 	var p := SQUARE
 	part(p+Vector3.UP*.164,Vector3(3.46,.33,3.46),"965634",Vector3.ZERO,1)
 	part(p+Vector3.UP*.342,Vector3(3.62,.079,3.62),"daa468",Vector3.ZERO,1)
 	part(p+Vector3(0,.085,1.79),Vector3(1.45,.17,.412),WOOD)
 	for i in 8:
+		if i in [5,6]: continue
 		var leg := p+Vector3(1.55,0,0).rotated(Vector3.UP,(i+.5)*PI/4)
 		part(leg+Vector3.UP*1.29,Vector3(.103,1.91,.103),TRIM,Vector3.ZERO,1)
 		part(leg+Vector3.UP*.58,Vector3(.162,.46,.162),GREEN,Vector3.ZERO,1)
@@ -102,9 +116,23 @@ func bandstand(ready: bool, players: bool):
 				sleeve.basis = Basis(Quaternion(Vector3.UP,axis.normalized())).scaled_local(Vector3(.102,axis.length(),.102))
 				groups[1][sleeve_start+side*2][0] = sleeve
 				groups[2][hands+side][0].origin = a+hand
+			part(a+Vector3(0,.907,0),Vector3(.231,.028,.231),"a32b20",Vector3.ZERO,1)
+			for side in [-1,1]:
+				part(a+Vector3(side*.06,.632,.099),Vector3(.05,.047,.016),TRIM,Vector3(0,side*.35,side*.36))
+			var first: int = groups[1].size()
+			for valve in 3:
+				part(a+Vector3(0,.661,.28+valve*.043),Vector3(.032,.145,.032),BRASS,Vector3.ZERO,1)
+			part(a+Vector3(0,.591,.342),Vector3(.036,.213,.036),BRASS,Vector3(PI/2,0,0),1)
+			part(a+Vector3(0,.622,.444),Vector3(.036,.098,.036),BRASS,Vector3.ZERO,1)
 			part(a+Vector3(0,.66,.344),Vector3(.082,.49,.082),BRASS,Vector3(PI/2,0,0),1)
-			part(a+Vector3(0,.66,.55),Vector3(.217,.146,.217),BRASS,Vector3(-PI/2,0,0),1,20)
-			part(a+Vector3(0,.66,.628),Vector3(.151,.013,.151),"71331a",Vector3(PI/2,0,0),1)
+			part(a+Vector3(0,.66,.55),Vector3(.154,.146,.154),BRASS,Vector3(-PI/2,0,0),1,20)
+			part(a+Vector3(0,.66,.628),Vector3(.113,.013,.113),"71331a",Vector3(PI/2,0,0),1)
+			players_at.append(a+Vector3.UP*.654)
+			var pieces := []
+			for j in [sleeve_start,sleeve_start+2]+range(first,groups[1].size()):
+				pieces.append([1,j,groups[1][j][0]])
+			for j in [hands,hands+1]: pieces.append([2,j,groups[2][j][0]])
+			brass.append(pieces)
 		if ready or not players:
 			part(a+Vector3(0,.235,.71),Vector3(.034,.47,.034),IRON)
 			part(a+Vector3(0,.483,.71),Vector3(.37,.237,.032),WOOD,Vector3(.33,0,0))
