@@ -30,6 +30,8 @@ func collect(ui) -> Array:
 	if s.introductions.invited>=0:
 		var i: int = s.introductions.invited
 		entries.append(["Shared carriage    /    "+s.introductions.names(s,i),carriage.bind(ui,i)])
+	if s.replies==7 and s.postmarks.mask!=511:
+		entries.append(["Postmarks    /    %d of 9"%s.postmarks.count(),ui.open.bind("postmarks")])
 	var trip = s.picnic
 	if not trip.dates.is_empty():
 		if trip.target>=0:

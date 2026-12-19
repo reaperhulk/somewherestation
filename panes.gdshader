@@ -6,6 +6,7 @@ uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable
 uniform sampler2D lanterns : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D sorting_room : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 charts;
+uniform int postmarks = 0;
 varying vec2 pane;
 varying vec2 extent;
 varying float warmth;
@@ -79,6 +80,8 @@ void vertex() {
 		float delay = clamp((INSTANCE_CUSTOM.y+3.7)*0.5,0.,2.7);
 		warmth = smoothstep(delay,delay+0.48,first_light);
 	}
+	// The four sashes facing west use warmth for the album row.
+	if (pane_type==1.) { warmth = INSTANCE_CUSTOM.w-10.; }
 	if (pane_type==2.) {
 		warmth = charts[int(INSTANCE_CUSTOM.w)];
 		if (NORMAL.x>0.5 || NORMAL.z< -0.5) { pane.x = -pane.x; }
@@ -139,6 +142,28 @@ void fragment() {
 		// Keep the pools of lamplight legible when the shelves fall below a pixel.
 		float spill = pane_type>3.5 ? 0.12+0.59*glow : 0.047+0.19*glow;
 		EMISSION = visible*(interior+vec3(1.,0.38,0.07)*dusk*spill) * (pane_type>2.5 ? 0.61 : 1.);
+	}
+	// Colored paper seals on the inside of the ticket bay transoms.
+	if (postmarks!=0 && pane_type==1. && warmth>=-0.1 && pane.y>0.22) {
+		int row = int(round(warmth));
+		int col = clamp(int((pane.x+0.5)*3.),0,2);
+		bool award = row==3 && postmarks==511;
+		if (award || (postmarks & (1<<(row*3+col)))!=0) {
+			vec2 at = vec2(pane.x-(award ? 0. : float(col-1)*0.30), (pane.y-0.347)*2.95);
+			float r = length(at)*(award ? 0.54 : 1.);
+			float blur = clamp(aa*2.,0.002,0.055);
+			float disk = 1.-smoothstep(0.136-blur,0.14+blur,r);
+			float rim = smoothstep(0.093-blur,0.101+blur,r);
+			float gem = 1.-smoothstep(0.032-blur,0.049+blur,abs(at.x)+abs(at.y));
+			vec3 dye = row==0 ? vec3(0.63,0.046,0.015) : (row==1 ? vec3(0.016,0.24,0.14) : vec3(0.018,0.11,0.31));
+			if (award) {
+				dye = vec3(0.49,0.115,0.016);
+				gem = 1.-smoothstep(0.032-blur,0.046+blur,min(abs(at.x),abs(at.y))+r*0.21);
+			}
+			vec3 seal = mix(dye,vec3(0.97,0.66,0.23),max(rim,gem));
+			ALBEDO = mix(ALBEDO,seal,disk);
+			EMISSION = mix(EMISSION,seal*(0.33+dusk*0.7),disk);
+		}
 	}
 	ROUGHNESS = pane_type==2. ? 0.61 : 0.28;
 }

@@ -68,6 +68,7 @@ func effects(s, p: int, f: int) -> Array:
 		result.append(s.fair.CIDER[p][0])
 	if s.carries_mail(p):
 		result.append("Postage +$%d"%s.POSTAGE)
+		if s.postmarks.fresh(s,p,f): result.append("New postmark")
 	if s.mail_open and (s.mail_town<0 or s.carries_mail(p)):
 		result.append("Next bag for "+s.TOWNS[f])
 	for kind in 2:
@@ -146,6 +147,7 @@ func tag(s, p: int, f: int) -> String:
 		return "Hotel"
 	if s.seats.reunion(s,p,f):
 		return "Reunion"
+	if s.postmarks.fresh(s,p,f): return "Postmark"
 	return "Mail" if s.carries_mail(p) else "Regular"
 
 func build(ui, previous: int):

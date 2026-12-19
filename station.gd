@@ -171,7 +171,7 @@ func _ready():
 				quality = 1
 				unreadable = FileAccess.file_exists(SAVE) or FileAccess.file_exists(RECOVERY)
 		if service.mail_open:
-			scenery.show_mail(service.replies_count())
+			scenery.show_mail(service.replies_count(),service.postmarks.mask)
 		scenery.show_lamps(service.stars)
 		semaphores.install(path,service.line.built)
 		if service.garden.funded:
@@ -648,6 +648,10 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="scales":
 				desk.leave_scales()
+			elif desk.page=="postcard":
+				desk.open("postmarks")
+			elif desk.page=="postmarks":
+				desk.open("mail")
 			elif desk.page=="orders":
 				desk.open("cider")
 			elif desk.page=="notebook":
@@ -1449,7 +1453,7 @@ func _process(delta):
 			journey = 0
 			moving = false
 			if service.mail_open:
-				scenery.show_mail(service.replies_count())
+				scenery.show_mail(service.replies_count(),service.postmarks.mask)
 			if service.fair.built[2]:
 				scenery.crane.start()
 			scenery.show_lamps(service.stars)

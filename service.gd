@@ -171,6 +171,7 @@ const REPLIES = [
 	"Inés sends her sister a pressed apple blossom. A seed falls out when she unfolds the page.",
 	"Mr. Bell’s mother writes that she heard the band from her porch. He keeps the letter in his horn case."
 ]
+var postmarks := preload("res://postmarks.gd").new()
 var mail_open := false
 var mail_town := -1
 var replies := 0
@@ -365,7 +366,12 @@ func dispatch() -> int:
 					last_report = "New reply from "+TOWNS[town]+". Read it in Town."
 				else:
 					last_report += ("    " if last_report else "")+"Mail delivered to "+TOWNS[town]+"."
-				notes.append("Mail delivered to "+TOWNS[town]+(" with a new reply." if not (replies & (1<<town)) else "."))
+				var receipt: String = "Mail delivered to "+TOWNS[town]+(" with a new reply." if not (replies & (1<<town)) else ".")
+				if postmarks.fresh(self,town,manifest[1]):
+					var key: int = 3*town+manifest[1]
+					postmarks.mask |= 1<<key
+					receipt += "    •    Postmark    /    "+postmarks.CARDS[key][0]
+				notes.append(receipt)
 				replies |= 1<<town
 			mail_town = manifest[1]
 			notes.append("Next mail bag    •    "+TOWNS[mail_town])
@@ -511,6 +517,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","specials",introductions.punched)
 	data.set_value("station","editions",district.printed)
 	data.set_value("station","clippings",district.clippings.sent)
+	if postmarks.mask: data.set_value("station","postmarks",postmarks.mask)
 	if mail_open:
 		data.set_value("station","mail",[mail_town,replies])
 	if replies==7:
@@ -656,6 +663,7 @@ func try_restore(path: String) -> int:
 	wire = preload("res://telegraph.gd").new()
 	album = preload("res://album.gd").new()
 	hotel = preload("res://hotel.gd").new()
+	postmarks = preload("res://postmarks.gd").new()
 	mail_open = false
 	mail_town = -1
 	replies = 0
@@ -672,6 +680,7 @@ func try_restore(path: String) -> int:
 			mail_town = mail[0]
 			replies = mail[1]
 			if replies==7:
+				postmarks.restore(data.get_value("station","postmarks",0))
 				hotel.restore(data.get_value("station","hotel",[]))
 	if hotel.signatures()==3:
 		album.restore(data.get_value("station","album",[]))

@@ -446,7 +446,8 @@ func cutaway(enabled: bool, keep_platform := true):
 
 # The cabinet and each stack of letters occupy successive ranges at the
 # end of the depot box batch. Reveal them without rebuilding the railway.
-func show_mail(count: int):
+func show_mail(count: int, marks := 0):
+	glass.set_shader_parameter("postmarks",marks)
 	mail_level = 1+count
 	if not cut_open:
 		mail_batch.visible_instance_count = mail_sizes[mail_level]
@@ -1013,7 +1014,7 @@ func ticket_window():
 	part(bay+Vector3(-0.49,0.8,0),Vector3(0.077,1.53,1.34),GREEN)
 	for j in 4:
 		var z := -0.45+0.3*j
-		part(bay+Vector3(-0.54,0.97,z),Vector3(0.035,0.72,0.244),"e49b42",Vector3.ZERO,4,OFFICE)
+		part(bay+Vector3(-0.54,0.97,z),Vector3(0.035,0.72,0.244),"e49b42",Vector3.ZERO,4,OFFICE,10+j)
 		part(bay+Vector3(-0.54,0.28,z),Vector3(0.04,0.39,0.24),"f2d29a")
 	for y in [0.52,1.13,1.38]:
 		part(bay+Vector3(-0.58,y,0),Vector3(0.09,0.047,1.4),GREEN)

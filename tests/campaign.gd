@@ -276,6 +276,7 @@ func post(s) -> bool:
 		var cash: int = s.funds
 		assert(s.dispatch()==quote and s.funds==cash+quote and s.replies & (1<<town))
 	assert(s.replies_count()==3 and s.save_game(SLOT,1)==OK)
+	assert(s.postmarks.mask==1 and check_marks(s))
 	return true
 
 func cider() -> bool:
@@ -1584,4 +1585,44 @@ func check_orders(s) -> bool:
 		book = preload("res://cider_orders.gd").new()
 		book.restore(bad)
 		assert(book.index==-1)
+	return true
+
+func check_marks(s) -> bool:
+	var path := SLOT+".marks"
+	var album = preload("res://postmarks.gd").new()
+	for bad in [null,512,true,-1,"9",[]]:
+		album.restore(bad)
+		assert(album.mask==0)
+	# Verify the suggested leg and distance against every possible next
+	# bag, including collections that require a repeated route.
+	var plans := []
+	for mask in 512:
+		album.mask = mask
+		for town in 3:
+			var plan: Vector2i = album.plan(town)
+			assert(plan.y>=9-album.count())
+			if mask==0: assert(plan.y==9)
+			if mask==511: assert(plan==Vector2i(-1,0))
+			plans.append(plan)
+	for mask in 511:
+		for town in 3:
+			var plan: Vector2i = plans[mask*3+town]
+			assert(plan.x/3==town)
+			for dest in 3:
+				var route := town*3+dest
+				var next: Vector2i = plans[(mask|(1<<route))*3+dest]
+				assert(plan.y<=next.y+1)
+				if plan.x==route: assert(plan.y==next.y+1)
+	assert(s.donate(0,0) and s.select(1,1) and s.dispatch()>0 and s.postmarks.mask==1)
+	assert(s.book_pair(1,1) and s.dispatch()>0 and s.postmarks.mask==1)
+	assert(s.book_pair(0,0) and s.dispatch()>0 and s.postmarks.mask==1)
+	assert(not s.register.entries[0].notes.any(func(line): return "Postmark" in line))
+	for i in 8:
+		var key: int = s.postmarks.plan(s.mail_town).x
+		assert(s.book_pair(key/3,key%3) and s.dispatch()>0)
+		assert(s.register.entries[0].notes.any(func(line): return s.postmarks.CARDS[key][0] in line))
+		assert(s.save_game(path,1)==OK and s.restore(path)==1)
+		assert(s.postmarks.count()==i+2 and s.mail_town==key%3)
+	assert(s.postmarks.mask==511)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true

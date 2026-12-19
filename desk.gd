@@ -70,6 +70,7 @@ var quilt_sample := -1
 var logbook
 var cider_pick := -1
 var cider_message := ""
+var postmark := 0
 var cab_leaf := 0
 var cab_return := ""
 var reading_index := false
@@ -630,6 +631,10 @@ func open(which: String):
 			if inn.stays[guest_page]>0:
 				copy(inn.ENTRY[guest_page])
 			button(sheet,"Back to the guestbook",open.bind("guestbook"),INK)
+		"postmarks":
+			cab_cells = mark_album(previous)
+		"postcard":
+			mark_card()
 		"mail":
 			mail_desk()
 		"gazette":
@@ -817,7 +822,10 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if page=="songbook":
+	if page=="postmarks":
+		focus_grid(cab_cells,choices)
+		cab_cells[postmark].grab_focus()
+	elif page=="songbook":
 		Songbook.focus(song_cells,choices[-1],song_slot)
 	elif page=="picnic" and previous=="songbook":
 		song_button.grab_focus()
@@ -1790,6 +1798,8 @@ func mail_desk():
 				copy(s.TOWNS[i]+"    •    "+s.REPLIES[i])
 			else:
 				label(sheet,s.TOWNS[i]+"    /    Awaiting a delivery",16,INK)
+		if s.replies==7:
+			button(sheet,"Postmark album    /    %d of 9"%s.postmarks.count(),open.bind("postmarks"),RED)
 		button(sheet,"Visit the mail desk",view.bind(game.mail_view))
 	button(sheet,"Back to North Row",open.bind("town"),INK)
 
@@ -3146,3 +3156,63 @@ func cider_orders():
 				else:
 					button(sheet,"Preview "+line,preview_route.bind(i*3+f)).disabled = s.district.pledge>=0
 	button(sheet,"Back to recipes",open.bind("cider"),INK)
+
+func read_mark(i: int):
+	postmark = i
+	open("postcard")
+
+func mark_album(previous: String) -> Array:
+	var book = s.postmarks
+	var plan: Vector2i = book.plan(s.mail_town)
+	if previous!="postcard": postmark = maxi(plan.x,0)
+	heading("Postmark album    /    %d of 9"%book.count())
+	copy("Passengers deliver the waiting bag. Freight sets the next destination. Collect one postmark for each pairing.")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation",6)
+	grid.add_theme_constant_override("v_separation",6)
+	sheet.add_child(grid)
+	label(grid,"FREIGHT  →",13,RED)
+	for town in s.TOWNS:
+		label(grid,town,16,GREEN,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cells := []
+	for i in 9:
+		if i%3==0:
+			label(grid,s.TOWNS[i/3],16,GREEN,true).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var ready: bool = i/3==s.mail_town
+		var sent: bool = (book.mask & (1<<i))!=0
+		var title := "Read card" if sent else ("Ready" if ready else "Needs bag")
+		var cell := button(grid,title,read_mark.bind(i),RED if plan.x==i else (INK if sent else GREEN))
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cells.append(cell)
+	if plan.x<0:
+		copy("All nine cards are in. Edith fixes a gold seal to the last sash. “For the one who always knew where to send us.”")
+	elif s.district.pledge>=0:
+		copy("Donated trains leave the mail at the depot. Finish the donation or cancel it in Town.")
+	else:
+		copy("Waiting bag    /    %s    •    As few as %d more %s."%[s.TOWNS[s.mail_town],plan.y,"trains" if plan.y!=1 else "train"])
+		var job := "Move the bag" if book.mask & (1<<plan.x) else "New mark"
+		button(sheet,"Preview    /    %s    •    %s  →  %s"%[job,s.TOWNS[plan.x/3],s.TOWNS[plan.x%3]],preview_route.bind(plan.x),RED)
+	if book.mask: button(sheet,"See the seals at the ticket window",view.bind(game.sorting_view))
+	button(sheet,"Back to railway mail",open.bind("mail"),INK)
+	return cells
+
+func mark_card():
+	var book = s.postmarks
+	var p := postmark/3
+	var f := postmark%3
+	var sent: bool = (book.mask & (1<<postmark))!=0
+	heading(book.CARDS[postmark][0] if sent else "An empty page")
+	label(sheet,"%s passengers    •    %s freight"%[s.TOWNS[p],s.TOWNS[f]],18,GREEN,true)
+	if sent:
+		sheet.add_child(preload("res://picnic_print.gd").new(f))
+		copy(book.CARDS[postmark][1])
+	if s.district.pledge>=0:
+		copy("Complete your donation first. The bag will wait.")
+	elif p==s.mail_town:
+		if not sent: copy("Your bag is ready. Carry it on this train for the postmark.")
+		button(sheet,"Preview this train",preview_route.bind(postmark),RED)
+	else:
+		copy("First deliver the bag to %s with freight to %s. Then run the train above."%[s.TOWNS[s.mail_town],s.TOWNS[p]])
+		button(sheet,"Preview the first train",preview_route.bind(s.mail_town*3+p),RED)
+	button(sheet,"Back to the album",open.bind("postmarks"),INK)

@@ -259,6 +259,14 @@ For example, carry freight to Cottonwood, then send passengers to Cottonwood wit
 
 Each town’s first delivery unlocks a reply and fills a column of pigeonholes with tied bundles. Choose **Visit the mail desk** to see the cabinet. All three towns continue paying postage after their replies arrive. Earlier saves keep their Gazette progress and can build the desk when ready.
 
+### Postmark album
+
+After all three replies, open **Town → Railway mail → Postmark album**. Every paid train that delivers a waiting bag can earn a postmark. Each passenger row and freight column pair unlocks a different card. Select **Read card** to see what happened after the original letters arrived. Earlier saves start with a blank album.
+
+The highlighted train starts a shortest route through the missing marks. **Preview** opens the planner without changing bookings. Sometimes the shortest route needs an old mark to bring back the right bag. You can interrupt the route for other work. The album recalculates when you return. Station notes link to the unfinished album.
+
+Press **Shift D** to see the seals across the top of the ticket window. The first three panes stand for Red Bluff, Cottonwood and Silver Bend passengers. Within each pane the three positions follow the same order for freight. Collect all nine marks to earn Edith’s gold seal in the last pane.
+
 ### The Copper Hotel
 
 Collect all three railway mail replies, then choose **Town → Copper Hotel**. Furnish upstairs rooms in any order. Each room needs a single investment and can host as many stays as you like.

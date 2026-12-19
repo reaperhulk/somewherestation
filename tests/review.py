@@ -31,7 +31,7 @@ sections = {
     "Building the fair": "supply-printshop supply-type supply-mill supply-barrel ramp-wheels supply-timber supply-band",
     "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits recipes order-clues order-deliveries order-plan cider cider-tags cider-guide cider-story",
     "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment clipping clipping-retry clipping-reply edition extra-edition first-issue newsstand",
-    "Railway mail": "mail-town mail-projects postage mail mail-desk",
+    "Railway mail": "mail-town mail-projects postage mail mail-desk postmarks postmarks-full postmark-card postmark-seals",
     "The Copper Hotel": "hotel-town rooms rosa-card rosa-boarding glass-request glass-plates julian-boarding stays julian-card rosa-home nell-card nell-boarding guests-balcony guestbook photograph hotel",
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",
     "Traveling exhibition": "gallery-plan gallery-route first-frame gallery-freight tour-plan exhibition route-book gallery ribbons gallery-night",
