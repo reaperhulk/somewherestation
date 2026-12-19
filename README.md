@@ -47,13 +47,13 @@ Press **1** during the ride to join them. Each scene is saved at departure. Retu
 
 After the first pair meets, choose **Valley specials** from that meeting in **Shared carriage** or from the dedication ticket. Each special brings together one host from each town. **Meet** opens the next missing invitation.
 
-| Special | Hosts | Light |
-| --- | --- | --- |
-| The long way home | Marta, Tomás and Mr. Bell | Sunset |
-| An open door | Elena, Mrs. Reed and Ramón | Lamplight |
-| The morning round | Edith, Inés and Dr. Chen | Dawn |
+| Special | Hosts | Light | Score |
+| --- | --- | --- | --- |
+| The long way home | Marta, Tomás and Mr. Bell | Sunset | Fingerpicked guitars |
+| An open door | Elena, Mrs. Reed and Ramón | Lamplight | Muted brass |
+| The morning round | Edith, Inés and Dr. Chen | Dawn | Flute and hammered dulcimer |
 
-Each traveler’s first conversation shapes the next part of their story. Watch the whole 16-second circuit for a ticket punch. All three punches reveal a note from the crew. **Esc** returns to the same selection early. You can replay any unlocked ride without spending money, advancing the day or losing a booking. Saved introductions count toward the three specials.
+Each traveler’s first conversation shapes the next part of their story. Watch the whole 16-second circuit for a ticket punch. All three punches reveal a note from the crew. **Esc** returns to the same selection early. You can replay any unlocked ride without spending money, advancing the day or losing a booking. Saved introductions count toward the three specials. **M** mutes the train and music together. Press it again to hear the score from the current point in the ride.
 
 ### Balance the freight car
 
@@ -398,6 +398,8 @@ Matched local captures at 1280 × 720 on Balanced used these counts before and a
 The lantern view was still above its 41-call reference after the pump change. The full Linux CI sequence for 73db87c measured 28 calls for Main Street and 63 for band boarding at the same primitive counts as the earlier local run. Compare each sequence to itself. These figures measure submitted work and cannot establish frame rates on an M1 or M5 Max.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
+
+The three Valley specials have original 16-second stereo scores. Run `python3 tests/special_music.py` with NumPy and FFmpeg with libvorbis to synthesize them. The game plays one compressed stream through the existing music player. The dedication keeps its shorter waltz so the train finishes the circuit on its own. The Linux film workflow mutes each special for one second, compares the resumed music to the source recording and checks for silence after leaving the ride.
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds each of isolated bridge and clock strikes. It checks creek attenuation, stereo direction, the three strokes of the hour, the 7 dB Quiet trim and silence after muting.
 

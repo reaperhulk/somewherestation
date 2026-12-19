@@ -45,3 +45,34 @@ assert left>2 and right< -2 and -8<trim< -6
 for start in (19.25,19.85,20.45):
     assert energy(start,start+.25)>2*energy(start-.18,start-.03)
 assert energy(25.27,25.43)>100 and energy(26,27.9)<2
+
+# Every ride is muted during its third second. Compare the resumed signal
+# with the corresponding bar of the original, allowing for mixer latency.
+# Use short sparse windows to keep the check independent of NumPy.
+assert len(audio) >= 48000*47.4
+for i, name in enumerate(("sunset", "lamplight", "dawn")):
+    start = 28 + i*6.5
+    assert energy(start+.5,start+1.9)>100
+    assert energy(start+2.2,start+2.9)<2
+    resumed = energy(start+3.2,start+5.9)
+    rms_db = 10*log10(resumed/32768**2)
+    assert -36 < rms_db < -28
+    channels = audio[round((start+3.2)*48000):round((start+5.9)*48000)]
+    assert sum((l-r)**2 for l,r in zip(channels[::2],channels[1::2])) > .005*resumed*len(channels)
+    assert energy(start+6.2,start+6.45)<2
+    reference = array("h", subprocess.check_output([
+        "ffmpeg", "-loglevel", "error", "-i", f"audio/{name}.ogg", "-ar", "24000",
+        "-ac", "2", "-f", "s16le", "-"
+    ]))
+    assert len(reference)==16*48000
+    # Left channel, 1/2 second centered on the third measure.
+    lo = round((start+4.05)*48000)
+    excerpt = audio[lo:lo+24000:94]
+    power = sum(x*x for x in excerpt)
+    def similarity(offset):
+        first = round(4.05*48000) + 2*offset
+        pattern = reference[first:first+24000:94]
+        return sum(a*b for a,b in zip(excerpt,pattern))/(power*sum(x*x for x in pattern))**.5
+    corr = max(similarity(j) for j in range(-2880,2881))
+    print(f"{name} resumed RMS {rms_db:.1f} dBFS, correlation {corr:.3f}")
+    assert corr > .80

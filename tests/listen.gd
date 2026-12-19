@@ -67,5 +67,35 @@ func listen():
 				game.chime.advance(1.0/24)
 			await process_frame
 		assert(game.chime.remaining==0)
+	# The integration scene has no ambient bed or automatic wheel audio.
+	# Capture each score through the real ride player, skipping seconds 2–3.
+	game.service.introductions.dates = [1,2,3,4,5,6,7,8,9]
+	game.service.seats.choices.fill(0)
+	game.muted = false
+	game.desk.open("finale")
+	game.desk.open("specials")
+	for ride in 3:
+		game.night_train(ride)
+		assert(game.band.stream==game.special.SCORES[ride])
+		assert(not game.band.stream.loop and is_equal_approx(game.band.stream.get_length(),16.))
+		for frame in 144:
+			if frame in [48,72]:
+				game.toggle_sound()
+				assert(game.band.playing==(frame==72))
+			game._process(1./24)
+			await process_frame
+		assert(game.band.get_playback_position()>5.7)
+		game.special.finish()
+		assert(not game.band.playing and game.band.stream==preload("res://audio/fair.wav"))
+		for frame in 12:
+			await process_frame
+	# Unmuting during the last two seconds must not replay the opening.
+	game.desk.open("finale")
+	game.night_train()
+	game.toggle_sound()
+	game._process(14.1)
+	game.toggle_sound()
+	assert(not game.band.playing)
+	game.special.finish()
 	print("Valley recording finished")
 	quit()

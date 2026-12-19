@@ -2,6 +2,7 @@ extends PanelContainer
 
 # A ceremonial circuit of the live layout. Keep the timetable, queued
 # bookings, photo stops and construction completely outside this ride.
+const SCORES := [preload("res://audio/sunset.ogg"),preload("res://audio/lamplight.ogg"),preload("res://audio/dawn.ogg")]
 var game
 var lines := []
 var elapsed := 0.0
@@ -41,10 +42,19 @@ func begin(station, captions: Array, index: int):
 	game.cars[2].boxes.mesh.material.set_shader_parameter("occupied",true)
 	game.evening = 0. if ride==0 else 1.
 	game.lighting()
+	game.band.stop()
+	if ride>=0:
+		game.band.stream = SCORES[ride]
 	if not game.muted:
-		game.start_waltz()
+		resume_music()
 	game.play_effect(preload("res://audio/whistle.wav"))
 	advance(0.)
+
+func resume_music():
+	# Follow the scene clock across master mute. The dedication's shorter
+	# waltz leaves the last part of the ride to the train alone.
+	if elapsed<game.band.stream.get_length():
+		game.band.play(elapsed)
 
 func advance(delta: float):
 	elapsed += delta
@@ -118,6 +128,7 @@ func finish():
 		return
 	game.special = null
 	game.band.stop()
+	game.band.stream = preload("res://audio/fair.wav")
 	game.sounds.stop()
 	game.silence_train()
 	game.reset_view()

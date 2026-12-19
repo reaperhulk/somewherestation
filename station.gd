@@ -231,6 +231,8 @@ func toggle_sound():
 		sounds.stop()
 		band.stop()
 		silence_train()
+	elif special:
+		special.resume_music()
 	else:
 		play_effect(preload("res://audio/clack.wav"))
 	save_options()
