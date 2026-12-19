@@ -607,6 +607,23 @@ func truck(pos: Vector3) -> Array:
 func ramp_progress(i: int, t: float) -> float:
 	return Turn.eased(0.42,0.94,t) if i==2 else smoothstep(0.33,0.97,t)
 
+func ramp_run(i: int, t: float) -> float:
+	return lerpf(-0.26,1.32,ramp_progress(i,t))
+
+# At first contact the truck is level. The rear reaches the toe and
+# the front reaches the crest at full incline. It leaves the lip level.
+const SPAN := AXLE*Ramp.RUN/Ramp.LENGTH
+const JOINTS := [Ramp.TOE-AXLE,Ramp.TOE+SPAN,Ramp.CREST-SPAN,Ramp.RUN+AXLE]
+
+func axle_sounds(pool, i: int, previous: float, current: float, car: Node3D, sill: Vector3):
+	var start := ramp_run(i,previous)
+	var end := ramp_run(i,current)
+	for j in 4:
+		if start<JOINTS[j] and JOINTS[j]<=end:
+			var toe := sill-car.basis.z*Ramp.RUN-Vector3.UP*Ramp.RISE
+			var pitch := 0.89+0.046*i+0.075*(j%2)
+			pool.contact(toe if j<2 else sill,preload("res://audio/caster.wav"),pitch,-17 if j<2 else -19)
+
 # A truck straddles each change of grade. Sample the two axle heights,
 # then tilt the entire load about their midpoint, including tall saplings.
 func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
@@ -619,7 +636,7 @@ func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
 		turn = Turn.new(chord,car.rotation.y,i==2,Ramp.WIDTH,AXLE,RADIUS)
 		approaches[i] = turn
 	var align := turn.progress(t)
-	var run := lerpf(-0.26,1.32,ramp_progress(i,t))
+	var run := ramp_run(i,t)
 	var base := start+turn.offset(align)+car.basis.z*(run+0.26)
 	# Project the rigid wheelbase onto the horizontal axis. Only the
 	# transitions between grades need more than one correction.
@@ -648,7 +665,7 @@ func roll(i: int, t: float, car: Node3D, sill: Vector3):
 	var center := frame.origin-frame.basis.y*PIVOT
 	var height := center.y-Ramp.PLATFORM-RADIUS
 	shade(i,center,frame.basis.x,1.-smoothstep(0.,0.24,height))
-	var run := lerpf(-0.26,1.32,ramp_progress(i,t))
+	var run := ramp_run(i,t)
 	var pitch := -asin(frame.basis.z.y)
 	var lead := hub_spin(run,pitch,AXLE)
 	var rear := hub_spin(run,pitch,-AXLE)

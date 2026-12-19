@@ -11,6 +11,7 @@ func check_trip():
 	assert(check_roof())
 	assert(check_wave(game))
 	assert(check_steps(game))
+	assert(check_contacts(game))
 	assert(check_drivers(game.mechanism))
 	game.set_process(false)
 	var key := InputEventKey.new()
@@ -840,6 +841,45 @@ func check_trucks(game,count := 2) -> bool:
 				if wheel.z<=lip.z:
 					assert(absf(wheel.x-toe.x)<0.00001)
 				assert(absf(distance-load_group.RADIUS)<0.00001)
+	return true
+
+class ContactLog:
+	var samples := []
+	var heights := []
+	func contact(at: Vector3, sample: AudioStream, pitch: float, db: float):
+		assert(pitch>0.8 and pitch<1.2 and db<=-17)
+		samples.append(sample)
+		heights.append(roundi(at.y*1000))
+
+func check_contacts(game) -> bool:
+	for kind in 2:
+		var group = preload("res://freight.gd").new() if kind else preload("res://travelers.gd").new()
+		for rate in [12,24,60,120]:
+			var seq = preload("res://boarding.gd").new(group,game.cars[kind+2],kind==1)
+			seq.show_booking("Sheet music" if kind else "Mr. Bell’s brass band",-1,-1,0 if kind else -1)
+			var record = ContactLog.new()
+			seq.sync(false,false,false)
+			seq.begin()
+			for frame in 4*rate:
+				if frame==rate: seq.advance(0.,true,record)
+				seq.advance(1./rate,false,record)
+			assert(seq.finished)
+			if kind:
+				assert(record.samples.count(preload("res://audio/caster.wav"))==12)
+				assert(record.heights==[340,340,830,830,340,340,830,830,340,340,830,830])
+			else:
+				assert(record.samples.count(preload("res://audio/tread.wav"))==9)
+				assert(record.samples.count(preload("res://audio/board.wav"))==9)
+				for y in [340,466,613,760]: assert(record.heights.count(y)==3)
+				assert(record.heights.count(830)==6)
+			seq.sync(false,false,false)
+			seq.begin()
+			var quiet = ContactLog.new()
+			seq.advance(1.,false,quiet)
+			group.hide()
+			for frame in 4*rate: seq.advance(1./rate,false,quiet)
+			assert(seq.finished and quiet.samples.is_empty())
+		group.free()
 	return true
 
 func check_steps(game) -> bool:

@@ -2,7 +2,8 @@
 set -euo pipefail
 mkdir -p build
 touch build/.gdignore
-godot --headless --import
+godot --headless --import 2>&1 | tee build/import.log
+if grep -q 'ERROR:' build/import.log; then exit 1; fi
 # Godot can log a failed assertion in a nested function and still return 0.
 run_suite() {
   local suite="$1" result="$2"

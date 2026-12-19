@@ -171,5 +171,22 @@ func listen():
 			bell.advance(1./24,not game.muted)
 			await process_frame
 		assert(bell.strokes==0 and bell.hits==(4 if take==1 else 2))
+	# Hear the coach from one side, the boxcar from the other, then
+	# mute halfway up the steps. The scene is hidden to isolate the mix.
+	for take in 3:
+		var kind := take%2
+		var car = game.cars[kind+2]
+		var load = game.loading[kind]
+		ear.position = car.transform*load.doorway+Vector3(-3 if kind else 3,1,2)
+		if take==2:
+			load.sync(false,false,false)
+		game.desk.reserve(kind,2)
+		ear.make_current()
+		assert(load.elapsed==0 and game.record_train and not game.muted)
+		for frame in 84:
+			if take==2 and frame==25: game.toggle_sound()
+			game._process(1./24)
+			await process_frame
+		assert(load.finished and joints.voices.size()==joints.VOICES)
 	print("Valley recording finished")
 	quit()

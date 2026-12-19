@@ -1544,10 +1544,11 @@ func _process(delta):
 		return
 	if desk.page!="":
 		return
-	engine_bell.advance(delta,(persist or record_train) and not muted)
+	var audible := (persist or record_train) and not muted
+	engine_bell.advance(delta,audible)
 	scenery.crane.advance(scenery.platform.parts,delta)
 	for sequence in loading:
-		sequence.advance(delta)
+		sequence.advance(delta,false,rail_sound if audible else null)
 	if watching_return and cargo.belonging>=0:
 		var seconds: float = loading[1].elapsed
 		if loading[1].finished:

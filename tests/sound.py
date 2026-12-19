@@ -228,3 +228,33 @@ def engine_bell(t, noise):
 
 
 render("engine_bell", 1.86, engine_bell)
+
+
+def boot(t, noise, nosing):
+    # A heel compresses the board, followed by the softer sole. A tread
+    # on the coach has a short brass edge that rings above the timber.
+    sole = max(0., t-.029)
+    hit = (.34*noise*exp(-75*t)+.23*sin(tau*(143*t-98*t*t))*exp(-31*t)
+           +.13*sin(tau*319*t)*exp(-45*t)+.074*sin(tau*527*t)*exp(-59*t))
+    hit += min(1,sole*390)*exp(-54*sole)*(.28*noise+.12*sin(tau*197*sole))
+    if nosing:
+        hit += .049*sin(tau*1069*t)*exp(-22*t)+.031*sin(tau*1721*t)*exp(-26*t)
+    return hit
+
+
+def caster(t, noise):
+    # Paired wheel rims cross the joint just apart. The ramp flexes
+    # under the load, then the loose ironwork rattles back into place.
+    sound = .15*sin(tau*(116*t-53*t*t))*exp(-23*t)
+    for delay, amplitude in [(0,1),(.009,.67),(.043,.23)]:
+        u = t-delay
+        if u>0:
+            sound += amplitude*min(1,800*u)*(.47*noise*exp(-98*u)
+                      +.17*sin(tau*397*u)*exp(-43*u)+.081*sin(tau*1273*u)*exp(-28*u)
+                      +.047*sin(tau*1926*u)*exp(-54*u))
+    return sound
+
+
+render("board", .18, lambda t, noise: boot(t, noise, False))
+render("tread", .22, lambda t, noise: boot(t, noise, True))
+render("caster", .24, caster)

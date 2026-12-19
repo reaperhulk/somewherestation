@@ -34,6 +34,10 @@ func build(path: Curve3D, track, parked: float, offsets: Array):
 				pitches.insert(j,0.89+0.047*car+0.028*axle+0.021*(i/track.JOINT_INTERVAL%3))
 
 func strike(i: int):
+	contact(positions[i],WOOD if timber[i] else IRON,pitches[i],-12 if timber[i] else -16)
+
+# Reuse the idle axle voices for the platform while the train is parked.
+func contact(point: Vector3, sample: AudioStream, pitch: float, db: float):
 	if next==voices.size():
 		var source := AudioStreamPlayer3D.new()
 		source.unit_size = 8
@@ -43,10 +47,10 @@ func strike(i: int):
 		voices.append(source)
 	var voice := voices[next]
 	next = (next+1)%VOICES
-	voice.position = positions[i]
-	voice.stream = WOOD if timber[i] else IRON
-	voice.pitch_scale = pitches[i]
-	voice.volume_db = -12 if timber[i] else -16
+	voice.position = point
+	voice.stream = sample
+	voice.pitch_scale = pitch
+	voice.volume_db = db
 	voice.play()
 
 func advance(previous: float, current: float):

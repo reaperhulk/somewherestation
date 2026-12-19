@@ -123,3 +123,21 @@ for start, count in ((85.,2), (89.,4), (93.,1)):
         assert energy(at+.04,at+.16)>max(1000,1.5*energy(at-.16,at-.04))
 assert energy(87.85,88.95)<2 and energy(92.78,92.95)<2
 assert energy(93.7,96.9)<2
+
+# Three passengers, two trucks, then mute on the coach steps.
+assert len(audio)>=48000*107.45
+boots, wheels = balance(97.), balance(100.5)
+print(f"Boarding pan {boots:+.1f} / freight {wheels:+.1f} dB")
+assert boots>2 and wheels< -2
+for start in (97.,104.):
+    assert energy(start,start+.5)<2
+    assert energy(start+.58,start+.7)>1000 and energy(start+.75,start+.95)>1000
+for guest in range(3):
+    floor = 97.+guest*.63+1.19
+    assert energy(floor-.04,floor+.2)>1000
+assert energy(99.9,101.1)<2
+for cart in range(2):
+    for joint in (.73,.92,1.12,1.27):
+        at = 100.5+cart*.83+joint
+        assert energy(at-.05,at+.08)>1000
+assert energy(103.,103.95)<2 and energy(105.2,107.4)<2

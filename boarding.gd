@@ -60,9 +60,27 @@ func show_booking(value: String, parcel := -1, room := -1, item := -1, order := 
 		# has already passed through the door.
 		advance(0,true)
 
-func advance(delta: float, refresh_pose := false):
+const WALK := 1.4
+const APPROACH := 0.32
+const ENTER := 0.84
+
+func footsteps(pool, actor: Array, previous: float, current: float):
+	# One boot settles on the platform, three on the brass-edged
+	# treads, then two on the coach floor as the other foot catches up.
+	for step in 6:
+		var at := lerpf(APPROACH,ENTER,step/5.)
+		if previous<at and at<=current:
+			var mark: Vector2 = MARKS[mini(step,4)]
+			var side := 1. if step%2 else -1.
+			var point: Vector3 = car.transform*Vector3(doorway.x+side*0.076*actor[1],mark.y,mark.x)
+			var pitch: float = 1.24-0.28*actor[1]+0.031*side
+			var tread := step>0 and step<4
+			pool.contact(point,preload("res://audio/tread.wav") if tread else preload("res://audio/board.wav"),pitch,-19 if tread else -21)
+
+func advance(delta: float, refresh_pose := false, pool = null):
 	if elapsed<0:
 		return
+	var before := elapsed
 	elapsed += delta
 	var spacing := 0.83 if freight else 0.63
 	var end: float = 1.88 + spacing*(group.actors.size()-1)
@@ -83,10 +101,15 @@ func advance(delta: float, refresh_pose := false):
 			pose(last,last[0],turn*2.58,0,0,wave,glance*2.68-turn*2.58)
 			continue
 		# Write the final pose once, even when a frame skips over the sill.
-		if age<=0 or (not refresh_pose and age-delta>=1.4):
+		if age<=0 or (not refresh_pose and age-delta>=WALK):
 			continue
-		var t := minf(age/1.4,1.0)
+		var t := minf(age/WALK,1.0)
 		var sill: Vector3 = car.transform*doorway
+		# A rebooking seeks in place. Never replay a backlog after a pause.
+		if pool and group.visible and not refresh_pose and delta>0. and delta<=0.125:
+			var previous: float = (before-0.16-i*spacing)/WALK
+			if freight: group.axle_sounds(pool,i,previous,t,car,sill)
+			else: footsteps(pool,group.actors[i],previous,t)
 		if freight:
 			group.roll(i,t,car,sill)
 			continue
@@ -95,20 +118,18 @@ func advance(delta: float, refresh_pose := false):
 		needs_reset = true
 		var actor: Array = group.actors[i]
 		var start: Vector3 = actor[0]
-		var approach := 0.32
-		var enter := 0.84
-		if t>=approach and t<=enter:
-			climb(actor,5.*inverse_lerp(approach,enter,t))
+		if t>=APPROACH and t<=ENTER:
+			climb(actor,5.*inverse_lerp(APPROACH,ENTER,t))
 			continue
-		var walk := smoothstep(0.,approach,t)
-		var inside := smoothstep(enter,1.,t)
+		var walk := smoothstep(0.,APPROACH,t)
+		var inside := smoothstep(ENTER,1.,t)
 		var landing: Vector3 = car.transform*Vector3(doorway.x,start.y,MARKS[0].x)
-		var position: Vector3 = start.lerp(landing,walk) if t<approach else sill+car.basis.z*(MARKS[-1].x-doorway.z+inside*0.36)
+		var position: Vector3 = start.lerp(landing,walk) if t<APPROACH else sill+car.basis.z*(MARKS[-1].x-doorway.z+inside*0.36)
 		position += car.basis.x*(smoothstep(0.87,1.0,t)*0.78)
 		var angle: float = car.rotation.y*walk
 		var pace: float = t*TAU*(3.0+i)
 		angle += (1.36 if i>0 else 0.0)*sin(PI*walk)
-		var swing := 1.-smoothstep(0.22,approach,t) if t<approach else sin(PI*inside)
+		var swing := 1.-smoothstep(0.22,APPROACH,t) if t<APPROACH else sin(PI*inside)
 		var stride := sin(pace)*0.39*swing
 		var lift := cos(pace)*sin(PI*t)*swing
 		position.y += 0.036*absf(sin(pace))*swing
