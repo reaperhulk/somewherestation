@@ -492,9 +492,6 @@ func depot():
 	for i in 16:
 		part(Vector3(-4.7+i*0.625,0.146,6.365),Vector3(0.093,0.29,0.086),WOOD)
 	part(Vector3(0,0.298,6.369),Vector3(10,0.081,0.069),"916039")
-	part(Vector3(-1.14,3.04,3.72),Vector3(0.38,0.83,0.41),"804230")
-	for y in [3.32,3.47]:
-		part(Vector3(-1.14,y,3.72),Vector3(0.48,0.084,0.49),"a05538")
 	for side in [-1,1]:
 		var x: float = 3.3+side*0.55
 		for z in [3.8,4.9]:
@@ -534,6 +531,20 @@ func depot():
 			var axis := Basis.from_euler(angles)*Vector3.UP
 			part(Vector3(center.x,height,center.z)+axis*0.51,Vector3(0.07,1.04,0.07),WOOD,angles)
 
+# Back slope of the standing-seam roof. Set the shaft through the roof
+# and lap the flashing over the raised seams on both sides.
+const BRICK := 36
+func chimney(base: Vector3):
+	part(base+Vector3.UP*0.88,Vector3(0.38,1.12,0.41),"a35134",Vector3.ZERO,0,BRICK)
+	var flashing := 0.34+0.48*tan(0.34)+0.115
+	part(base+Vector3.UP*flashing,Vector3(0.555,0.041,0.55),"56453d",Vector3(-0.34,0,0),0,2)
+	# Projecting brick course below a soot-darkened, hollow coping.
+	part(base+Vector3.UP*1.32,Vector3(0.444,0.077,0.46),"88412b",Vector3.ZERO,5,3)
+	part(base+Vector3.UP*1.442,Vector3(0.32,0.01,0.32),"271f1e",Vector3.ZERO,5,3)
+	for side in [-1,1]:
+		part(base+Vector3(0,1.492,0.183*side),Vector3(0.48,0.11,0.124),"995037",Vector3.ZERO,5,3)
+		part(base+Vector3(0.18*side,1.492,0),Vector3(0.12,0.11,0.242),"81422e",Vector3.ZERO,5,3)
+
 func house(x,z,w,h,paint,station := false,shop := 0):
 	if station:
 		part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
@@ -558,8 +569,7 @@ func house(x,z,w,h,paint,station := false,shop := 0):
 			part(Vector3(wx,0.655,z+1.18),Vector3(0.876,0.072,0.19),"dbad6d")
 			part(Vector3(wx,1.68,z+1.16),Vector3(0.864,0.064,0.14),"dbad6d")
 	part(Vector3(x,0.86,z+1.12),Vector3(0.68,1.72,0.13),GREEN)
-	if not station:
-		part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
+	chimney(Vector3(x-0.14,h,z-0.38))
 
 const Motion = preload("res://motion.gd")
 const AXLES := [-1.28,-0.74,0.1,0.99]

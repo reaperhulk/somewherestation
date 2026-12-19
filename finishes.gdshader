@@ -28,7 +28,11 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==34.) {
+	if (material==36.) {
+		// Four half bricks across each face. Start each course at a corner.
+		object_p.xy = vec2((n.x>0.7 ? VERTEX.z : VERTEX.x)+0.5,VERTEX.y+0.5)*vec2(2.,14.);
+		material = -2.;
+	} else if (material==34.) {
 		// Both cylinder covers share a radial layout. Keep their tag
 		// separate from the jacket even at the common rim.
 		if (n.y>0.9) { material = 35.; }
@@ -81,7 +85,7 @@ void vertex(){
 
 void fragment(){
 	vec3 paint = base_paint;
-	bool stone = material>2.5 && material<3.5;
+	bool stone = (material>2.5 && material<3.5) || material< -1.5;
 	bool roof = material>3.5 && material<4.5;
 	bool metal = (material>1.5 && material<2.5) || material>33.5;
 	vec3 tex = (stone || roof) ? texture(rock,metres*0.57).rgb : texture(wood,metres*vec2(0.32,0.92)).rgb;
@@ -284,7 +288,20 @@ void fragment(){
 		// A worn path along the front edge.
 		ALBEDO *= 1.+0.16*smoothstep(0.13,0.44,object_p.z);
 	}
-	if (material<0.) {
+	if (material< -1.5) {
+		vec2 cell = object_p.xy;
+		vec2 footprint = fwidth(cell);
+		cell.x += 0.5*mod(floor(cell.y),2.);
+		vec2 edge = abs(fract(cell)-0.5);
+		vec2 aa = clamp(footprint*0.5,vec2(0.005),vec2(0.48));
+		vec2 joint = smoothstep(vec2(0.47,0.44)-aa,vec2(0.49,0.47)+aa,edge);
+		float fired = fract(dot(floor(cell),vec2(0.63,0.37)));
+		vec3 brick = ALBEDO*(0.81+0.47*fired);
+		vec3 mortar = vec3(0.34,0.245,0.175)*(0.42+wear);
+		float fade = smoothstep(0.3,1.,max(footprint.x,footprint.y));
+		ALBEDO = mix(mix(brick,mortar,max(joint.x,joint.y)),ALBEDO*1.08,fade);
+		ALBEDO *= 1.-0.54*smoothstep(11.,14.,cell.y);
+	} else if (material<0.) {
 		float ribbon = sin(30.*object_p.x+18.*object_p.z+sin(object_p.y*13.+TIME*27.));
 		float bubble = smoothstep(0.62,0.93,ribbon+sin(object_p.y*34.+TIME*38.)*0.35);
 		ALBEDO = mix(vec3(0.09,0.34,0.48),vec3(0.76,0.92,0.97),bubble);

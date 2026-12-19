@@ -8,6 +8,7 @@ func check_trip():
 	var game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
 	assert(not game.persist)
+	assert(check_roof())
 	assert(check_wave(game))
 	assert(check_drivers(game.mechanism))
 	game.set_process(false)
@@ -548,6 +549,30 @@ func check_clearance(game):
 			for side in [-1,1]:
 				var start := origin+Vector3.UP
 				assert(not shell.intersect_segment(start,start+normal*side*2).is_empty())
+
+func check_roof() -> bool:
+	# Each base corner must penetrate the rear roof plane, even downhill.
+	for station in [true,false]:
+		var model := preload("res://model.gd").new()
+		model.house(0.,0.,5.6 if station else 3.46,1.95,"b0875c",station,1)
+		var roof := Transform3D.IDENTITY
+		var shaft := Transform3D.IDENTITY
+		for item in model.groups[0]:
+			if item[2].r==4 and item[0].origin.z<0:
+				roof = item[0]
+			if item[2].r==model.BRICK:
+				shaft = item[0]
+		model.free()
+		assert(shaft!=Transform3D.IDENTITY and roof!=Transform3D.IDENTITY)
+		var local := roof.affine_inverse()*shaft
+		for x in [-0.5,0.5]:
+			for z in [-0.5,0.5]:
+				var bottom := local*Vector3(x,-0.5,z)
+				var top := local*Vector3(x,0.5,z)
+				assert(bottom.y<0.5 and top.y>0.5)
+				var hit := bottom.lerp(top,inverse_lerp(bottom.y,top.y,0.5))
+				assert(absf(hit.x)<0.5 and absf(hit.z)<0.5)
+	return true
 
 func check_depot(scenery):
 	for batch in scenery.depot_batches:
