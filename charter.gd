@@ -202,6 +202,25 @@ func caption(s, index: int) -> Array:
 # The last stop belongs to a passenger the player remembers, even if a
 # later letter has taken their place in one of the three town scenes.
 var lamp_guest := -1
+var tiles := 0
+
+func set_tile() -> bool:
+	if lamp_guest<0 or tiles & (1<<lamp_guest): return false
+	tiles |= 1<<lamp_guest
+	return true
+
+func restore_tiles(s, value: Variant):
+	if s.level!=4 or not value is int or value not in range(512): return
+	for i in 9:
+		if s.seats.choices[i]>=0:
+			tiles |= value & (1<<i)
+
+func tile_count() -> int:
+	var count := 0
+	for i in 9:
+		count += (tiles>>i)&1
+	return count
+
 const FIRST_LIGHT := [
 	["Marta holds your tracing up to the lamp. The light fits exactly in that little dip.",
 	 "Marta unfolds her map around the lamp. A tiny mountain range rises on the depot wall."],

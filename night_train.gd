@@ -201,6 +201,7 @@ func finish():
 	game.lighting()
 	game.journey = 0.
 	game.travelled = 0.
+	var new_tile: bool = first_light and elapsed>=16. and game.service.charter.set_tile()
 	game.desk.controls.show()
 	game.refresh()
 	game.update_view()
@@ -219,5 +220,5 @@ func finish():
 	if stamp:
 		game.service.introductions.punched |= 1<<ride
 	game.desk.open("finale" if ride<0 else "specials")
-	if stamp:
+	if stamp or new_tile:
 		game.store_progress()

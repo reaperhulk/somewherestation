@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="256" viewBox="0 0 1000 200">
+ <defs>
+  <g id="rim">
+   <rect x="1" y="1" width="98" height="98" rx="5"/>
+   <path fill="none" stroke="#edb95d" stroke-width="3" d="M6 6H94V94H6Z M50 9Q85 15 91 50Q85 85 50 91Q15 85 9 50Q15 15 50 9Z"/>
+   <path fill="#fff2c9" d="M11 11L27 12 12 27Z M89 11L73 12 88 27Z M11 89L27 88 12 73Z M89 89L73 88 88 73Z"/>
+  </g>
+  <g id="row">
+   <use xlink:href="#rim" fill="#225885"/><use xlink:href="#rim" x="100" fill="#b34126"/><use xlink:href="#rim" x="200" fill="#126d64"/>
+   <use xlink:href="#rim" x="300" fill="#126d64"/><use xlink:href="#rim" x="400" fill="#225885"/><use xlink:href="#rim" x="500" fill="#b34126"/>
+   <use xlink:href="#rim" x="600" fill="#b34126"/><use xlink:href="#rim" x="700" fill="#126d64"/><use xlink:href="#rim" x="800" fill="#225885"/>
+   <use xlink:href="#rim" x="900" fill="#745443" opacity=".66"/>
+   <path fill="#e5bd87" d="M950 28L956 44 972 50 956 56 950 72 944 56 928 50 944 44Z"/>
+  </g>
+  <g id="mint"><circle r="14"/><path d="M0 0Q5 -7 0 -14L10 -10Q8 -2 0 0Q7 5 14 0L10 10Q2 8 0 0Q-5 7 0 14L-10 10Q-8 2 0 0Q-7 -5 -14 0L-10 -10Q-2 -8 0 0" fill="#cc3924"/></g>
+ </defs>
+ <rect width="1000" height="200" fill="#412f25"/>
+ <use xlink:href="#row"/><use xlink:href="#row" y="100"/>
+ <g fill="#fff2cf">
+  <!-- Marta's pass and folded survey -->
+  <circle cx="59" cy="36" r="10" fill="#ffbf39"/>
+  <path d="M19 61L38 33 54 56 68 44 81 63 48 70Z M22 140L41 127V164L22 173Z M45 128L57 137V172L45 164Z M61 137L78 126V165L61 172Z"/>
+  <!-- Elena's step and stove -->
+  <path d="M122 66V55H143V42H165V29H175V66Z M131 143H168V165H131Z M134 138V119H143V138Z M125 137H174V141H125Z"/>
+  <path fill="#5dd7e1" d="M132 49H153V56H132Z M154 118H168V132H154Z"/>
+  <path fill="#b34126" d="M143 160Q138 155 150 145Q163 159 154 160Z"/>
+  <!-- Edith's first ticket and eastbound -->
+  <path d="M220 34H280V46Q271 50 280 54V66H220V54Q229 50 220 46Z M220 147H256V138L278 150 256 162V153H220Z"/>
+  <path fill="#126d64" d="M238 38H261V43H245V47H257V52H245V57H261V62H238Z"/>
+  <!-- Oats and a horse at dusk -->
+  <path d="M347 78V42Q330 43 328 28Q345 30 347 40Q342 28 350 19Q359 29 352 43Q357 30 373 29Q371 44 353 46V78Z M346 58Q327 58 324 43Q342 43 346 58 M354 63Q358 45 376 44Q373 61 354 63 M334 173Q353 151 343 150L328 157 321 148 342 128 339 118 350 126Q374 129 372 173Z"/>
+  <circle cx="345" cy="139" r="3" fill="#126d64"/>
+  <!-- Mrs. Reed's wheel and whistle -->
+  <g stroke="#fff2cf" stroke-width="5" fill="none"><circle cx="450" cy="50" r="23"/><path d="M450 27V73 M427 50H473 M434 34L466 66 M434 66L466 34 M433 139L425 133 M445 134V122 M457 139L464 129"/></g>
+  <path d="M432 144H477V153H457A17 17 0 1 1 432 144"/>
+  <!-- Inés's apple -->
+  <path d="M550 21L557 42 579 42 561 55 568 77 550 63 532 77 539 55 521 42 543 42Z"/>
+  <path stroke="#fff2cf" stroke-width="6" fill="none" d="M549 151C563 150 554 135 544 142C531 149 541 167 557 161C580 153 564 119 540 129C510 143 533 188 566 172"/>
+  <!-- The soloist's window and first notes -->
+  <path d="M628 73V42A22 22 0 0 1 672 42V73Z M638 161V136L670 128V158H665V139L643 145V161Z"/>
+  <path stroke="#b34126" stroke-width="5" d="M650 20V73 M628 44H672"/>
+  <ellipse cx="634" cy="163" rx="9" ry="7"/><ellipse cx="661" cy="158" rx="9" ry="7"/>
+  <!-- Cottonwoods and the mule's shoe -->
+  <path d="M747 76V61Q718 58 734 42Q729 28 743 28Q750 12 759 28Q775 28 768 44Q781 60 754 61V76Z"/>
+  <path stroke="#fff2cf" stroke-width="10" fill="none" d="M733 132C699 187 801 187 767 132"/>
+  <path stroke="#126d64" stroke-width="4" d="M728 146V151 M772 146V151 M738 165L742 167 M762 165L758 167"/>
+  <!-- Dr. Chen's two peppermints and the tin -->
+  <use xlink:href="#mint" x="838" y="39"/><use xlink:href="#mint" x="862" y="61"/>
+  <path d="M828 147H872V168H828Z M827 141L866 123 869 130 830 146Z"/>
+  <path fill="#cc3924" d="M847 149H853V155H859V161H853V166H847V161H841V155H847Z"/>
+ </g>
+</svg>

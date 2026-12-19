@@ -706,11 +706,18 @@ func open(which: String):
 			var ticket := preload("res://dedication.gd").new()
 			ticket.setup(self)
 			sheet.add_child(ticket)
-			copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
+			if s.charter.tiles==511:
+				copy("Nine painted tiles gleam beneath the ticket window. A child runs a finger along the row, telling the story of each ride.")
+			elif s.charter.tiles:
+				copy("The potter has set %d of 9 tiles beneath the ticket window. Invite another guest to light the first lamp."%s.charter.tile_count())
+			else:
+				copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
 			button(sheet,"Ride the night train    /    16 seconds",game.night_train,RED)
 			if s.seats.choices.count(-1)<9:
 				var name_text: String = "Stationmaster" if s.charter.lamp_guest<0 else s.letters.WRITERS[s.charter.lamp_guest]
 				button(sheet,"Light the first lamp    /    "+name_text,open.bind("first_lamp"))
+			if s.celebrated and s.charter.tiles:
+				button(sheet,"Visit the ticket counter    /    %d of 9 tiles"%s.charter.tile_count(),view.bind(game.tile_view))
 			if s.introductions.dates.count(0)<9:
 				button(sheet,"Valley specials",open.bind("specials"))
 			button(sheet,"Back to letters" if s.celebrated else "Keep running    /    Plan the valley fair",leave_dedication)
@@ -1349,13 +1356,14 @@ func construct():
 func lamp_invitations():
 	sheet.add_theme_constant_override("separation",3)
 	heading("Who lights the first lamp?")
-	copy("Invite someone from a window seat to close the night ride. You can change your invitation on every visit.")
+	copy("Finish a ride with a guest to set a tile at the ticket counter. Each design recalls your first ride together.")
 	button(sheet,"Stationmaster    /    All aboard for home",invite_guest.bind(-1),INK)
 	for i in 9:
 		var pick: int = s.seats.choices[i]
 		if pick<0: continue
 		var guest: String = s.letters.WRITERS[i]
 		var prompt: String = s.seats.STORIES[i][1][pick]
+		if s.charter.tiles & (1<<i): prompt += "    ✓"
 		button(sheet,guest+"    /    "+prompt,invite_guest.bind(i),RED if i==s.charter.lamp_guest else GREEN)
 	button(sheet,"Back to the ticket    /    Esc",open.bind("finale"),INK)
 

@@ -432,6 +432,7 @@ func sync_platform():
 				item = service.lost.returned
 			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item)
 
+const Tiles = preload("res://first_light.gd")
 const PinCase = preload("res://pin_case.gd")
 
 var coach_panels
@@ -462,6 +463,13 @@ func painted_view():
 
 func refresh():
 	paint_coach()
+	if service.charter.tiles:
+		if not scenery.tiles:
+			scenery.tiles = Tiles.new()
+			scenery.add_child(scenery.tiles)
+		if scenery.tiles.mask!=service.charter.tiles:
+			scenery.tiles.mount(service)
+		scenery.tiles.visible = not scenery.cut_open
 	if service.letters.count() and (not scenery.pins or scenery.pins.count!=service.letters.count()):
 		if not scenery.pins:
 			scenery.pins = PinCase.new()
@@ -726,7 +734,7 @@ func orbit(amount: Vector2):
 
 func zoom_by(scale_factor: float):
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
+	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.
@@ -830,6 +838,14 @@ func postcard_view():
 	yaw = -0.66
 	pitch = 0.17
 	distance = 16.3
+	update_view()
+
+func tile_view():
+	reset_view()
+	focus = Tiles.FOCUS
+	distance = 1.4
+	pitch = 0.075
+	yaw = -PI/2
 	update_view()
 
 func pin_view(slot := -1):

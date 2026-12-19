@@ -22,7 +22,7 @@ sections = {
     "Crew picnic": "picnic-invite picnic-plan picnic-grid picnic-guest picnic-music picnic-ballot picnic-orchard ticket-mark ticket-route ticket-vote homeward-tickets homeward-0 homeward-1 homeward-2 homeward-3 picnic-ledge picnic-river coach-paint-first coach-paint-day coach-paint-dusk coach-paint-door",
     "Shared carriage": "carriage-offer carriage-waiting carriage-plan carriage-0 carriage-1 carriage-2 carriage-3 carriage-4 carriage-5 carriage-6 carriage-7 carriage-8 carriage-archive",
     "Reunions": "reunion-ticket reunion-plan reunion-cornet reunion-complete keepsake-0 keepsake-1 keepsake-2 keepsake-3 keepsake-4 keepsake-5 keepsake-6 keepsake-7 keepsake-8",
-    "The first night train": "lamp-guests lamp-ticket special-engine special-valley special-tunnel first-light ride-paused ride-resumed special-home",
+    "The first night train": "lamp-guests lamp-ticket special-engine special-valley special-tunnel first-light ride-paused ride-resumed special-home first-tile tile-guests tile-ticket counter-tiles",
     "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
     "Letters from the valley": "calf-letter calf-reply reply-plan calf-home pin-gap pin-waybill first-pin pin-question coach-pins freight-pins reply-night",
     "Connecting trains": "split-fares split-departure connection-resume connection-notes connections ranch-hands sheet-music return-fares two-stamps",

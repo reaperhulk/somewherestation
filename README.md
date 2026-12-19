@@ -133,6 +133,10 @@ Press **Space** or click **Pause** on any night train, Valley special or Homewar
 
 Choose **Light the first lamp** to invite a passenger whose window-seat question you answered. The ticket records their name. As the train comes home the depot lamps light up in order, and your guest remembers the choice you made together. Each of the nine passengers has two possible closing scenes. Choose **Stationmaster** for the original farewell. You can change guests between rides, including after answering a question in the letters archive.
 
+Finish the circuit with a guest to set a painted tile along the ticket counter. Marta’s tile shows the skyline you traced or the map you folded. Each guest has one space and two possible designs. A check mark on the invitation means their tile is in place. Leaving early, riding alone or repeating a guest earns no extra tile.
+
+After **Keep running**, reopen the dedication ticket and choose **Visit the ticket counter** to see the row above the letter pins. Earlier saves start with an empty row. Replaying a guest’s ride fills their space.
+
 The ticket stays in **Letters from the valley**. Open **Town**, then **Valley fair and letters** if North Row is open. Replays use the railway as it looks today. They leave the calendar, bookings, train register and cash untouched. Quitting during the opening ride returns you to the ticket on your next visit.
 
 ### Plan the next train
