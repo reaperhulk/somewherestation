@@ -909,7 +909,7 @@ In separate 1280 × 720 Linux software Vulkan captures of all three furnished ro
 
 The street cameras lift the depot and platform out together. The porch tour also hides the fair by trimming the visible range of each shared batch. The fair overview went from 28 calls and 94,006 primitives to 26 and 91,334. The full layout at dusk stayed at 75 calls and grew from 109,570 primitives to 109,834. Storefronts use the roof shader’s standing seams. A single pane replaces four smaller boxes per ground-floor window. The new glass shader projects two layers behind the frame, so the geometry counts do not capture the full cost of shading the rooms.
 
-The mercantile and three fair stalls now use eight canvas pieces in place of 112 striped boxes. Each hanging edge shares the stripe spacing of the slope above it. The shader filters the dye at a distance and shades a narrow hem. A 1280 × 720 Linux software Vulkan comparison with all three North Row lots, stalls and quilts showed the following changes in the daytime street view.
+The mercantile and three fair stalls now use eight canvas pieces in place of 112 striped boxes. Each hanging edge shares the stripe spacing of the slope above it. The shader filters the dye at a distance. Up close, the hanging cloth has a scalloped braid and a diamond on each stripe. The embroidery fades as the camera pulls back. A 1280 × 720 Linux software Vulkan comparison with all three North Row lots, stalls and quilts showed the following changes in the daytime street view.
 
 | Preset | Primitives before | Primitives after | Draw calls in both |
 | --- | ---: | ---: | ---: |

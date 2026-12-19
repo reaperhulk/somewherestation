@@ -135,7 +135,7 @@ void vertex(){
 	} else if (material==37.) {
 		// One stripe coordinate across both the canopy and its front drop.
 		object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
-		object_p.z = size.y>size.z ? VERTEX.y+0.5 : 1.;
+		object_p.z = size.y>size.z && n.z>0.9 ? VERTEX.y+0.5 : 2.;
 		material = -3.;
 	} else if (material==36.) {
 		// Four half bricks across each face. Start each course at a corner.
@@ -871,8 +871,22 @@ void fragment(){
 		float fold = 1.-smoothstep(0.,0.033+aa,abs(d-0.5));
 		float fade = smoothstep(0.45,1.4,width);
 		vec3 cloth = mix(paint,vec3(1.,0.77,0.41),mix(ivory,0.5,fade));
-		float hem = 1.-smoothstep(0.03,0.08,object_p.z);
-		ALBEDO = cloth*(0.32+0.75*wear)*(1.-0.14*fold*(1.-fade)-0.2*hem);
+		// A scallop follows each panel of the valance. Use the same dye
+		// boundary on the roof and drop so the seam meets the high point.
+		float height = object_p.z;
+		float pixel = max(width,fwidth(height));
+		if (height<1.5) {
+			float x = min(d,1.-d);
+			float edge = height-0.14-1.12*x*x;
+			float feather = clamp(pixel*0.55,0.005,0.2);
+			float braid = 1.-smoothstep(0.035-feather,0.035+feather,abs(edge));
+			float diamond = 1.-smoothstep(0.12-feather,0.12+feather,x+abs(height-0.54)*0.78);
+			float detail = 1.-smoothstep(0.09,0.32,pixel);
+			vec3 thread = mix(vec3(1.,0.75,0.34),paint*0.72,ivory);
+			cloth = mix(cloth,thread,max(braid,diamond)*detail);
+			cloth *= 1.-0.35*(1.-smoothstep(0.01,0.11,height));
+		}
+		ALBEDO = cloth*(0.32+0.75*wear)*(1.-0.14*fold*(1.-fade));
 	} else if (material< -1.5) {
 		vec2 cell = object_p.xy;
 		vec2 footprint = fwidth(cell);
