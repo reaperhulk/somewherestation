@@ -7,7 +7,7 @@ var parcel := -1
 var belonging := -1
 var rolling := false
 var lines := []
-const RADIUS := 0.076
+const RADIUS := Ramp.RADIUS
 const AXLE := 0.186
 const DECK := 0.178
 const PIVOT := 0.28+DECK-RADIUS
@@ -56,7 +56,7 @@ func prepare(request: String, book := -1, item := -1):
 	if rolling and item>=0:
 		trucks.append(2.57)
 	for x in trucks:
-		var pos := Vector3(x,0.63+DECK,5.58) if rolling else Vector3(x,0.63,5.86)
+		var pos := Vector3(x,Ramp.PLATFORM+0.28+DECK,5.58) if rolling else Vector3(x,0.63,5.86)
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if actors.size()==2:
 			return_tray(pos-Vector3.UP*0.28,item)
@@ -499,7 +499,7 @@ func truck(pos: Vector3) -> Array:
 	var wheels := [groups[0].size(),groups[1].size()]
 	for side in [-1,1]:
 		for end in [-1,1]:
-			var wheel := hub+Vector3(0.324*side,0,AXLE*end)
+			var wheel := hub+Vector3(Ramp.WIDTH*side,0,AXLE*end)
 			part(wheel,Vector3(RADIUS*2,0.056,RADIUS*2),IRON,Vector3(0,0,PI/2),1)
 			part(wheel+Vector3(side*0.031,0,0),Vector3(0.022,0.072,0.072),BRASS)
 	return wheels
@@ -511,30 +511,49 @@ func ramp_progress(i: int, t: float) -> float:
 # then tilt the entire load about their midpoint, including tall saplings.
 func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
 	var start: Vector3 = actors[i][0]-Vector3.UP*PIVOT
-	var toe := sill-car.basis.z*0.87
+	var toe := sill-car.basis.z*Ramp.RUN
 	toe.y = start.y
 	# The last truck crosses two bays before it reaches the ramp.
-	var align := smoothstep(0.0,0.46 if i==2 else 0.35,t)
+	var approach := clampf(t/(0.395 if i==2 else 0.29),0.,1.)
+	# Ease into a steady crossing and stop before the first wheel climbs.
+	var edge := minf(approach,1.-approach)
+	var align := (2.5*edge*edge if edge<0.2 else edge-0.1)/0.8
+	if approach>0.5: align = 1.-align
 	var run := lerpf(-0.26,1.32,ramp_progress(i,t))
 	var waiting := toe-car.basis.z*0.26
 	var base := start.lerp(waiting,align)+car.basis.z*(run+0.26)
-	var rise := sill.y-(toe.y-RADIUS)
-	var front := clampf((run+AXLE)/0.87,0,1)*rise
-	var back := clampf((run-AXLE)/0.87,0,1)*rise
-	var pitch := -atan2(front-back,2*AXLE)
+	# Project the rigid wheelbase onto the horizontal axis. Only the
+	# transitions between grades need more than one correction.
+	var span := AXLE
+	for step in 7:
+		var half_rise := (Ramp.lift(run+span)-Ramp.lift(run-span))*0.5
+		var next := sqrt(AXLE*AXLE-half_rise*half_rise)
+		if absf(next-span)<0.000001: break
+		span = next
+	var front := Ramp.lift(run+span)
+	var back := Ramp.lift(run-span)
+	var pitch := -atan2(front-back,2*span)
 	base.y += (front+back)*0.5
 	base += car.basis.x*smoothstep(0.82,1.0,t)*0.69
 	var basis := Basis(Vector3.UP,car.rotation.y*align)*Basis(Vector3.RIGHT,pitch)
 	return Transform3D(basis,base+basis.y*PIVOT)
 
+func hub_spin(run: float, pitch: float, offset: float) -> Basis:
+	var z := run+offset*cos(pitch)
+	var distance := Ramp.travel(z)-Ramp.travel(-0.26+offset)
+	# Counteract the deck rotation. Both hubs on an axle share this turn.
+	return Basis(Vector3.RIGHT,distance/RADIUS-pitch)
+
 func roll(i: int, t: float, car: Node3D, sill: Vector3):
 	var frame := truck_pose(i,t,car,sill)
-	var distance := ramp_progress(i,t)*1.70
-	var spin := Basis(Vector3.RIGHT,distance/RADIUS)
+	var run := lerpf(-0.26,1.32,ramp_progress(i,t))
+	var pitch := -asin(frame.basis.z.y)
+	var lead := hub_spin(run,pitch,AXLE)
+	var rear := hub_spin(run,pitch,-AXLE)
 	for piece in actors[i][2]:
 		var local: Transform3D = piece[2]
 		if piece[3]==4:
-			local.basis = spin*local.basis
+			local.basis = (lead if local.origin.z>0 else rear)*local.basis
 		batches[piece[0]].set_instance_transform(piece[1],frame*local)
 	# Lead the rope along the right runner, clear of the goods.
 	var eye := frame*Vector3(-0.291,-PIVOT+0.048,0.265)

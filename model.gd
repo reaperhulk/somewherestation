@@ -59,6 +59,7 @@ var press: MeshInstance3D
 const OFFICE = 1 # Interior projection in the glass batch.
 const COACH_GLASS = 14
 const CLAPBOARD = 26
+const Ramp = preload("res://loading_ramp.gd")
 const DECKING = 5
 const CANVAS := 37
 const TICKETS = 23
@@ -658,9 +659,12 @@ func coach(freight: bool):
 	landing_start = groups[0].size()
 	if freight:
 		# A loading ramp and two brass runners reach the lower platform.
-		part(Vector3(door,0.53,-0.96),Vector3(0.88,0.06,1.01),WOOD,Vector3(-0.51,0,0))
+		var slope := Vector3(-Ramp.ANGLE,0,0)
+		var normal := Basis.from_euler(slope).y
+		var top := Vector3(door,Ramp.PLATFORM+Ramp.RISE/2,-0.525-Ramp.RUN/2)
+		part(top-normal*0.058,Vector3(0.88,0.06,Ramp.LENGTH),WOOD,slope)
 		for side in [-1,1]:
-			part(Vector3(door+side*0.324,0.57,-0.96),Vector3(0.051,0.028,1.01),BRASS,Vector3(-0.51,0,0))
+			part(top+Vector3.RIGHT*side*Ramp.WIDTH-normal*0.014,Vector3(0.051,0.028,Ramp.LENGTH),BRASS,slope)
 	else:
 		# Iron stringers rise from the lowest tread to the coach frame.
 		for side in [-1,1]:

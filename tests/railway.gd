@@ -310,6 +310,7 @@ func check_trip():
 	game._process(0.7)
 	assert(game.cargo.parcel==2)
 	assert(check_trucks(game))
+	assert(check_rolling(game))
 	for item in 6:
 		game.cargo.prepare(game.loading[1].request,2,item)
 		assert(game.cargo.parcel==2 and game.cargo.belonging==item)
@@ -605,11 +606,40 @@ func check_north_trucks(game) -> bool:
 			assert(fittings==11) # Deck, two rails and eight wheel parts.
 	return true
 
+# Compare the visible angle of each hub against a numerical integration
+# of the center path, independent of the analytical distance formula.
+func check_rolling(game) -> bool:
+	var carts = game.cargo
+	var car = game.cars[3]
+	var sill: Vector3 = car.transform*game.loading[1].doorway
+	for offset in [-carts.AXLE,carts.AXLE]:
+		var previous := Vector2.ZERO
+		var path := 0.
+		for j in 4001:
+			var t := j/4000.
+			var pose: Transform3D = carts.truck_pose(0,t,car,sill)
+			var run: float = lerpf(-0.26,1.32,carts.ramp_progress(0,t))
+			var axle := pose*Vector3(0,-carts.PIVOT,offset)
+			var center := Vector2(run+offset*pose.basis.y.y,axle.y)
+			if j: path += center.distance_to(previous)
+			previous = center
+			var pitch := -asin(pose.basis.z.y)
+			var hub: Basis = Basis(Vector3.RIGHT,pitch)*carts.hub_spin(run,pitch,offset)
+			assert(hub.y.distance_to(Vector3.UP.rotated(Vector3.RIGHT,path/carts.RADIUS))<0.001)
+	return true
+
 func check_trucks(game,count := 2) -> bool:
 	var load_group = game.cargo
 	var car = game.cars[3]
 	var sill: Vector3 = car.transform*game.loading[1].doorway
 	assert(load_group.rolling and load_group.lines.size()==count)
+	var runner: Transform3D = car.sliders[-1]
+	var toe := runner*Vector3(0,0.5,-0.5)
+	var lip := runner*Vector3(0,0.5,0.5)
+	assert(is_equal_approx(toe.y,0.34) and is_equal_approx(lip.y,sill.y))
+	var low := Vector2(toe.z,toe.y)
+	var high := Vector2(lip.z,lip.y)
+	var inverse: Transform3D = car.transform.affine_inverse()
 	for i in count:
 		var actor: Array = load_group.actors[i]
 		assert(actor[2].filter(func(piece): return piece[3]==4).size()==8)
@@ -626,11 +656,16 @@ func check_trucks(game,count := 2) -> bool:
 			if sample==120:
 				assert(frame.basis.y.is_equal_approx(Vector3.UP))
 				assert(is_equal_approx(frame.origin.y,sill.y+0.28+load_group.DECK))
+			if sample/120. < (0.395 if i==2 else 0.29): continue
 			for end in [-1,1]:
-				var wheel := frame*Vector3(0,-load_group.PIVOT,end*load_group.AXLE)
-				var z := (wheel-sill).dot(car.basis.z)
-				var rail := lerpf(0.35,sill.y,clampf(1+z/0.87,0,1))
-				assert(absf(wheel.y-load_group.RADIUS-rail)<0.017)
+				var wheel: Vector3 = inverse*frame*Vector3(load_group.Ramp.WIDTH,-load_group.PIVOT,end*load_group.AXLE)
+				var point := Vector2(wheel.z,wheel.y)
+				var distance := point.distance_to(Geometry2D.get_closest_point_to_segment(point,low,high))
+				if wheel.z<toe.z: distance = minf(distance,wheel.y-toe.y)
+				if wheel.z>lip.z: distance = minf(distance,wheel.y-lip.y)
+				if wheel.z<=lip.z:
+					assert(absf(wheel.x-toe.x)<0.00001)
+				assert(absf(distance-load_group.RADIUS)<0.00001)
 	return true
 
 func check_steps(game) -> bool:
