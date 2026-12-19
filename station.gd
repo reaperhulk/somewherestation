@@ -976,6 +976,7 @@ func clock_view():
 func sorting_view():
 	reset_view()
 	focus = SORTING_FOCUS
+	desk.guide.select(desk.guide.next_seal(-1,1))
 	distance = 2.27
 	yaw = -1.23
 	pitch = 0.055

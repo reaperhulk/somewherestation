@@ -527,7 +527,7 @@ func open(which: String):
 	var song_cells := []
 	page = which
 	guide.hide()
-	if which not in ["answer","waybill"]:
+	if which not in ["answer","waybill","postcard"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
@@ -3215,4 +3215,5 @@ func mark_card():
 	else:
 		copy("First deliver the bag to %s with freight to %s. Then run the train above."%[s.TOWNS[s.mail_town],s.TOWNS[p]])
 		button(sheet,"Preview the first train",preview_route.bind(s.mail_town*3+p),RED)
-	button(sheet,"Back to the album",open.bind("postmarks"),INK)
+	if guide.reading: button(sheet,"Back to the seals",close,INK)
+	else: button(sheet,"Back to the album",open.bind("postmarks"),INK)

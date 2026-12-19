@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("tag-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("tag-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -49,6 +49,22 @@ func capture(title: String):
 						var d: Color = poses[j].get_pixel(x,y)-opened.get_pixel(x,y)
 						if absf(d.r)+absf(d.g)+absf(d.b)>0.3: changes[j] += 1
 			assert(changes[0]>100 and changes[1]>changes[0]+100 and changes[2]<25)
+	if title=="postmark-guide":
+		# Check the actual paper behind each hit target. Round-tripping the
+		# same projection alone would miss a moved sash or shifted shader coordinates.
+		var glass = game.scenery.glass
+		glass.set_shader_parameter("postmarks",0)
+		for frame in 4: await RenderingServer.frame_post_draw
+		var bare := root.get_texture().get_image()
+		glass.set_shader_parameter("postmarks",ui.s.postmarks.mask)
+		for i in 10:
+			var center := Vector2i(ui.guide.hook(i))
+			var changed := 0
+			for x in range(center.x-8,center.x+9):
+				for y in range(center.y-8,center.y+9):
+					var delta := image.get_pixel(x,y)-bare.get_pixel(x,y)
+					if absf(delta.r)+absf(delta.g)+absf(delta.b)>0.22: changed += 1
+			assert(changed>145,"Missing paper seal %d at %s (%d pixels)"%[i,center,changed])
 	if title=="supply-barrel":
 		# Compare the same patch of deck with the parked barrel cart still
 		# present. The uniforms alone cannot detect a missing shader branch.
@@ -1597,12 +1613,44 @@ func run():
 	press("Back to the album")
 	press("See the seals")
 	assert(game.focus==game.SORTING_FOCUS and game.scenery.glass.get_shader_parameter("postmarks")==511)
+	assert(ui.guide.visible and ui.guide.selected==0)
+	for i in 10:
+		assert(ui.guide.slot(ui.guide.hook(i))==i)
+	case_key(KEY_LEFT)
+	assert(ui.guide.selected==9)
+	case_key(KEY_ENTER)
+	assert(ui.page=="postmarks")
+	press("See the seals")
+	click_hook(5)
+	assert(ui.page=="postcard" and ui.postmark==5)
+	press("Back to the seals")
+	assert(ui.page=="" and ui.guide.visible and ui.guide.selected==5)
+	await capture("postmark-guide")
 	ui.controls.hide()
 	game.update_view()
+	assert(not ui.guide.visible)
 	await capture("postmark-seals")
+	ui.controls.show()
+	s.postmarks.mask = (1<<2)|(1<<7)
+	game.scenery.show_mail(3,s.postmarks.mask)
+	game.yaw = -1.8
+	game.distance = 1.85
+	game.update_view()
+	assert(ui.guide.selected==2)
+	for i in 10:
+		assert(ui.guide.slot(ui.guide.hook(i))==(i if i in [2,7] else -1))
+	case_key(KEY_LEFT)
+	case_key(KEY_ENTER)
+	assert(ui.page=="postcard" and ui.postmark==7)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="" and ui.guide.visible)
+	case_key(KEY_RIGHT)
+	assert(ui.guide.selected==2)
+	game.sorting_view()
 	s.postmarks.mask = 0
 	game.scenery.show_mail(3)
-	ui.controls.show()
+	ui.guide.sync()
+	assert(not ui.guide.visible)
 	ui.open("postmarks")
 	case_key(KEY_ESCAPE)
 	press("Visit the mail desk")

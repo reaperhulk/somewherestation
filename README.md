@@ -265,7 +265,7 @@ After all three replies, open **Town → Railway mail → Postmark album**. Ever
 
 The highlighted train starts a shortest route through the missing marks. **Preview** opens the planner without changing bookings. Sometimes the shortest route needs an old mark to bring back the right bag. You can interrupt the route for other work. The album recalculates when you return. Station notes link to the unfinished album.
 
-Press **Shift D** to see the seals across the top of the ticket window. The first three panes stand for Red Bluff, Cottonwood and Silver Bend passengers. Within each pane the three positions follow the same order for freight. Collect all nine marks to earn Edith’s gold seal in the last pane.
+Press **Shift D** to see the seals across the top of the ticket window. The first three panes stand for Red Bluff, Cottonwood and Silver Bend passengers. Within each pane the three positions follow the same order for freight. Collect all nine marks to earn Edith’s gold seal in the last pane. Click a seal or use **← / →** and **Return** to read its card. **Esc** returns to that seal. The gold seal opens the full album.
 
 ### The Copper Hotel
 

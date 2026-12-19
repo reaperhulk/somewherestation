@@ -27,6 +27,24 @@ func at_cider() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch<0 and g.focus==g.Model.CIDER_FOCUS and ui.s.cider.filled()>0
 
+func at_seals() -> bool:
+	return ui.game.focus==ui.game.SORTING_FOCUS and ui.s.postmarks.mask!=0
+
+# The fourth transom carries the album seal once all nine cards are in.
+func has_seal(i: int) -> bool:
+	return ui.s.postmarks.mask==511 if i==9 else (ui.s.postmarks.mask & (1<<i))!=0
+
+func next_seal(i: int, step: int) -> int:
+	for n in 10:
+		i = posmod(i+step,10)
+		if has_seal(i): return i
+	return 0
+
+# Match the west face of Model.ticket_window and the paper in panes.gdshader.
+func seal_center(i: int) -> Vector3:
+	var column := 0 if i==9 else i%3-1
+	return Vector3(-4.4675,1.31+0.347*0.72,3.65+0.30*(i/3)+column*0.30*0.244)
+
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
@@ -34,13 +52,16 @@ func available() -> bool:
 		return game.distance>=2.6 and game.distance<=6.0 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.42
 	if at_crates():
 		return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.8 and game.pitch<0.65
-	var display: bool = (at_tiles() and game.scenery.tiles!=null) or (game.focus==game.PinCase.FOCUS and game.scenery.pins!=null)
+	var display: bool = at_seals() or (at_tiles() and game.scenery.tiles!=null) or (game.focus==game.PinCase.FOCUS and game.scenery.pins!=null)
 	return display and game.distance<=2.5 and absf(angle_difference(game.yaw,-PI/2))<0.8 and game.pitch<0.5
 
 func sync():
 	visible = available()
 	if visible:
 		if at_cider(): selected = clampi(selected,0,ui.s.cider.filled()-1)
+		elif at_seals():
+			if not has_seal(selected): selected = next_seal(-1,1)
+		else: selected = clampi(selected,0,8)
 		queue_redraw()
 	else:
 		pressed = -1
@@ -51,6 +72,8 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_seals():
+		return g.camera.unproject_position(seal_center(index)+Vector3.UP*y)
 	if at_cider():
 		return g.camera.unproject_position(g.street.to_global(g.Model.cider_label(index)+Vector3.UP*y))
 	if at_crates():
@@ -63,6 +86,15 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_seals():
+		var eye := camera.project_ray_origin(point)
+		var direction := camera.project_ray_normal(point)
+		if direction.x<=0: return -1
+		var touch := eye+direction*((seal_center(0).x-eye.x)/direction.x)
+		for i in 10:
+			if has_seal(i) and touch.distance_squared_to(seal_center(i))<= (0.075**2 if i==9 else 0.0365**2):
+				return i
+		return -1
 	if at_cider():
 		var base: Vector3 = g.street.to_global(g.Model.cider_label(0))
 		var ray := camera.project_ray_normal(point)
@@ -97,6 +129,12 @@ func slot(point: Vector2) -> int:
 
 func visit(index: int):
 	select(index)
+	if at_seals():
+		if index==9: ui.open("postmarks")
+		else:
+			reading = true
+			ui.read_mark(index)
+		return
 	if at_cider():
 		ui.open("cider_story")
 		return
@@ -129,6 +167,9 @@ func handle(event: InputEvent) -> bool:
 			select(3*posmod(column,3)+posmod(row,3))
 			return true
 		if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+			if at_seals():
+				select(next_seal(selected,-1 if event.keycode==KEY_LEFT else 1))
+				return true
 			var count: int = ui.s.cider.filled() if at_cider() else 9
 			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
 			return true
@@ -159,6 +200,12 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_seals():
+		if selected==9:
+			draw_tip("Edith’s gold seal","Open album",-0.075)
+		else:
+			draw_tip(ui.s.postmarks.CARDS[selected][0],ui.s.TOWNS[selected/3]+" → "+ui.s.TOWNS[selected%3],-0.045)
+		return
 	var mail = ui.s.letters
 	var town := selected/3
 	var nameplate: String = ui.s.TOWNS[town]+"   /   "+mail.WRITERS[selected]
@@ -193,7 +240,11 @@ func _draw():
 	if at_crates():
 		draw_crate(nameplate,action,gold)
 		return
-	var tip := hook(selected,-0.076 if at_tiles() else -0.10)
+	draw_tip(nameplate,action,-0.076 if at_tiles() else -0.10)
+
+func draw_tip(nameplate: String, action: String, offset: float):
+	var gold := Color(ui.HONEY)
+	var tip := hook(selected,offset)
 	var triangle := PackedVector2Array([tip,tip+Vector2(-9,12),tip+Vector2(9,12)])
 	draw_colored_polygon(triangle,gold)
 	var line := "‹    "+nameplate+"    ›      •      "+action
