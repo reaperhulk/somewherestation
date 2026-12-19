@@ -542,6 +542,7 @@ func _init():
 	second.free()
 	var terrain := preload("res://valley.gd").new()
 	check_terrain(terrain)
+	check_east_ground(terrain)
 	var bridges := 0
 	var previous := false
 	for i in 720:
@@ -766,3 +767,50 @@ func check_reduction(terrain, vertices: PackedVector3Array, edges: Dictionary) -
 				peak = peak.max((left.lerp(right,t)-exact).abs())
 	print("Terrain maximum deviation ",peak)
 	return peak.x<0.008 and maxf(peak.y,maxf(peak.z,peak.w))<0.025
+
+func check_east_ground(terrain):
+	var town = preload("res://cottonwood.gd").new()
+	var mesh: ArrayMesh = town.cut(terrain)
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var edges := {}
+	var area := 0.
+	for i in range(0,indices.size(),3):
+		var a := points[indices[i]]
+		var b := points[indices[i+1]]
+		var c := points[indices[i+2]]
+		var normal := (c-a).cross(b-a)
+		assert(normal.y>=0 and normal.length_squared()>1e-10)
+		area += normal.y*.5
+		for k in 3:
+			var u := indices[i+k]
+			var v := indices[i+(k+1)%3]
+			var edge := Vector2i(mini(u,v),maxi(u,v))
+			edges[edge] = edges.get(edge,0)+1
+	print("Cottonwood triangles ",indices.size()/3," grouped vertex count ",vertex_work(indices,32))
+	assert(indices.size()/3<=8500 and vertex_work(indices,32)<7200)
+	assert(is_equal_approx(area,20.*22.))
+	var seam := 0
+	for edge in edges:
+		var a := points[edge.x]
+		var b := points[edge.y]
+		if edges[edge]==1:
+			if a.x==16. and b.x==16.:
+				if a.z!=b.z:
+					assert(absf(a.z-b.z)==.25 and is_equal_approx(a.y,terrain.elevation(a.x,a.z)))
+					seam += 1
+			else:
+				assert((a.y< -1.85 and b.y< -1.85) or (a.x==36. and b.x==36. and a.z==b.z and absf(a.z)==11.))
+		else:
+			assert(edges[edge]==2)
+		# Every edge spanning removed grid columns must be on flat land.
+		if absf(a.x-b.x)>(.5 if minf(a.x,b.x)<27. else .25):
+			assert(a.y==b.y)
+			var x := minf(a.x,b.x)
+			while x<maxf(a.x,b.x):
+				assert(is_equal_approx(a.y,town.height(terrain,x,a.z)))
+				assert(is_equal_approx(b.y,town.height(terrain,x,b.z)))
+				x += .5 if x<27. else .25
+	assert(seam==88)
+	town.free()

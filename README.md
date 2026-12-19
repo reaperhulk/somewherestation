@@ -1106,14 +1106,23 @@ Run the paired check after importing the project on Linux with Mesa and Xvfb.
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/west_budget.gd -- --integration
 ```
 
-With the schoolhouse line open, these are draw calls and submitted primitives on Linux software Vulkan at 960 × 540. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. These numbers measure rendering work. Mac frame rates still need hardware testing.
+With the schoolhouse line open and all six apple crates in place, these are draw calls and submitted primitives on Linux software Vulkan at 960 × 540. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. Mac frame rates still need hardware testing.
 
 | View | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |
-| Cottonwood | 51 / 103,896 | 54 / 115,922 | 93 / 181,456 |
-| Whole railway | 59 / 110,670 | 59 / 115,908 | 59 / 118,906 |
-| Home depot overview | 84 / 139,436 | 84 / 144,674 | 87 / 157,094 |
-| Western dock | 22 / 66,886 | 24 / 74,546 | 31 / 99,568 |
+| Cottonwood | 55 / 105,666 | 58 / 117,704 | 99 / 184,358 |
+| Whole railway | 60 / 109,128 | 60 / 114,306 | 60 / 117,272 |
+| Home depot overview | 86 / 138,470 | 86 / 143,648 | 89 / 156,036 |
+| Orchard | 55 / 110,264 | 61 / 122,648 | 73 / 159,564 |
+| Pippin close-up | 70 / 129,186 | 78 / 154,212 | 93 / 190,364 |
+
+Cottonwood’s ground mesh joins flat stretches of the same color, retaining every row along the board seam. This cut the terrain from 10,616 triangles to 8,474. Compared with cbc1502, all 15 views submitted 2,142 fewer primitives at the same draw count. The largest mean absolute RGB difference was 0.012 or less on a 0–255 scale. At most 13 of 518,400 pixels per image changed by more than eight levels in any channel.
+
+To repeat the captures, run the following from the project root. Save the resulting `build/harvest-*.png` files before comparing revisions.
+
+```sh
+xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/harvest_budget.gd -- --integration
+```
 
 With the fair and North Row built, all twelve fixed-step images matched cee4fec pixel for pixel at 960 × 540 on Linux software Vulkan. Draw calls were unchanged. The table gives the reduction in submitted triangles per frame. This measures geometry savings only. Mac frame times remain unmeasured.
 

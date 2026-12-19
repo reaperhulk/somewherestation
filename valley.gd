@@ -83,6 +83,29 @@ func constant_run(bands: Array[Vector4i], i: int) -> bool:
 			return false
 	return true
 
+# Both boards keep every row. A -1 marks a column spanned by the next
+# triangle. Cottonwood has an open join at the left edge of the board.
+static func stitch(surface: SurfaceTool, above: PackedInt32Array, current: PackedInt32Array, skirt: bool, left_wall: bool):
+	var a := above[0]
+	var b := current[0]
+	for col in range(1,current.size()):
+		# Both skirts share the corner. The quad between them has no area.
+		if skirt and (col==current.size()-1 or (left_wall and col==1)):
+			a = above[col]
+			b = current[col]
+			continue
+		if above[col]>=0:
+			surface.add_index(a)
+			surface.add_index(above[col])
+			surface.add_index(current[col] if current[col]>=0 else b)
+		if current[col]>=0:
+			surface.add_index(a)
+			surface.add_index(current[col])
+			surface.add_index(b)
+			b = current[col]
+		if above[col]>=0:
+			a = above[col]
+
 func terrain_mesh() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -121,26 +144,7 @@ func terrain_mesh() -> ArrayMesh:
 				surface.add_vertex(positions[i])
 				current.append(count)
 				count += 1
-		if row:
-			var a := above[0]
-			var b := current[0]
-			for col in range(1,STRIDE):
-				# Both skirts share the corner. The quad between them has no area.
-				if (row==1 or row==DEPTH+2) and (col==1 or col==STRIDE-1):
-					a = above[col]
-					b = current[col]
-					continue
-				if above[col]>=0:
-					surface.add_index(a)
-					surface.add_index(above[col])
-					surface.add_index(current[col] if current[col]>=0 else b)
-				if current[col]>=0:
-					surface.add_index(a)
-					surface.add_index(current[col])
-					surface.add_index(b)
-					b = current[col]
-				if above[col]>=0:
-					a = above[col]
+		if row: stitch(surface,above,current,row==1 or row==DEPTH+2,true)
 		above = current
 	surface.generate_normals()
 	# Keep the same smoothing, then draw neighboring triangles together.

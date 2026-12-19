@@ -35,6 +35,15 @@ func height(v, x: float, z: float) -> float:
 	y -= 1.68*(1.-smoothstep(.68,1.82,bank))
 	return lerpf(v.elevation(16.,z),y,smoothstep(16.,18.4,x))
 
+# Collapse only level runs where the road tint is constant along each
+# of the three rows. Leave an extra sample beside slopes for normals.
+static func level_run(points: PackedVector3Array, colors: PackedColorArray, i: int, w: int) -> bool:
+	for j in [i-w,i,i+w]:
+		if colors[j-1]!=colors[j] or colors[j+1]!=colors[j]: return false
+		for k in range(j-2,j+3):
+			if points[k].y!=points[i].y: return false
+	return true
+
 func cut(v) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -44,6 +53,8 @@ func cut(v) -> ArrayMesh:
 	for i in 36: xs.append(27.25+i*.25)
 	xs.append(36.)
 	var w := xs.size()
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
 	for row in 91:
 		var z := clampf(row*.25-11.25,-11.,11.)
 		for col in w:
@@ -53,13 +64,27 @@ func cut(v) -> ArrayMesh:
 			var road := absf(z-2.4-.42*sin(x*1.6))
 			tint = tint.lerp(Color("ffd694"),(1.-smoothstep(.4,1.,road))*smoothstep(-.5,0.,y))
 			if y< -1.: tint = Color("9c4e2e")
-			tool.set_color(tint.srgb_to_linear())
-			tool.add_vertex(Vector3(x,y,z))
-			if row and col and not (row in [1,90] and col==w-1):
-				var i := row*w+col
-				for k in [-w-1,-w,0,-w-1,0,-1]: tool.add_index(i+k)
+			points.append(Vector3(x,y,z))
+			colors.append(tint.srgb_to_linear())
+	var above := PackedInt32Array()
+	var count := 0
+	for row in 91:
+		var current := PackedInt32Array()
+		for col in w:
+			var i := row*w+col
+			if row>1 and row<89 and col>=2 and col<w-2 and col%12 and level_run(points,colors,i,w):
+				current.append(-1)
+				continue
+			current.append(count)
+			count += 1
+			tool.set_color(colors[i])
+			tool.add_vertex(points[i])
+		if row: Valley.stitch(tool,above,current,row==1 or row==90,false)
+		above = current
 	tool.generate_normals()
 	tool.optimize_indices_for_cache()
+	tool.deindex()
+	tool.index()
 	return tool.commit()
 
 func build(quality: int):
