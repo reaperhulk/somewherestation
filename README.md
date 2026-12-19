@@ -57,6 +57,8 @@ Use **Next reunion** from a completed ticket to find a missing traveler. Once al
 
 ### Pass a keepsake on
 
+**Station notes** takes you directly to the keepsake the porter is carrying or the visit he has reserved. If he’s free, look for **Pass it on** or **Porter’s visit** at the end of the notes. Once all nine travelers have returned, **Reunion keepsakes** highlights the next errand. Completed errands drop off the list.
+
 Park at the depot after a reunion. Open **R → W**, choose **Reunion keepsakes** if the book opens on Shared carriages, then open a completed ticket and choose **Pass it on**. Each of the nine travelers offers two addresses. Send Mr. Bell’s solo to the Red Bluff Gazette to hear what happens when an apprentice sets music in type, or let Mrs. Reed try it with her class in Cottonwood.
 
 The first waybill decides which passenger train the porter rides. Follow the towns in order from Red Bluff to Cottonwood to Silver Bend and back to Red Bluff. If passengers and freight came together, start in the traveler’s town. If passengers came first, go one town forward. If freight came first, go one town back. Older records with no known order use the traveler’s town.

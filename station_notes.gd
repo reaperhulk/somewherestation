@@ -22,6 +22,12 @@ func collect(ui) -> Array:
 			entries.append([s.TOWNS[town]+"    /    "+s.charter.needs(s,town),ui.read_waybill.bind(town)])
 	if s.district.pledge>=0:
 		entries.append(["Donated trip    /    "+s.district.NAMES[s.district.pledge],ui.open.bind("town")])
+	var porter = s.keepsakes
+	var errand: int = porter.next_errand(s)
+	if porter.ticket>=0:
+		entries.append(["Porter’s ticket    /    "+s.TOWNS[porter.destination(errand)]+" passengers",parcel.bind(ui,errand)])
+	elif porter.waiting>=0:
+		entries.append(["With the porter    /    "+s.seats.REUNIONS[errand][0],parcel.bind(ui,errand)])
 	if s.letters.draft>=0:
 		var writer: int = s.letters.draft/2
 		entries.append(["Unsent reply    /    "+s.letters.WRITERS[writer],ui.read_letter.bind(writer)])
@@ -93,7 +99,16 @@ func collect(ui) -> Array:
 		if pick>=0 and pick==s.register.opening(s.day):
 			detail = "Reply today    •    "+s.register.LEAVES[pick][0]
 		entries.append(["Cab index    /    "+detail,ui.open.bind("cab_index")])
+	if errand>=0 and porter.ticket<0 and porter.waiting<0:
+		var action := "Pass it on" if 0 in porter.dates else "Porter’s visit"
+		entries.append([action+"    /    "+s.seats.REUNIONS[errand][0],parcel.bind(ui,errand)])
 	return entries
+
+func parcel(ui, i: int):
+	ui.first_ride = false
+	ui.seat_return = "passenger_book"
+	ui.seat_index = i
+	ui.open("keepsake")
 
 func carriage(ui, i: int):
 	ui.seat_return = ""

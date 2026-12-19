@@ -52,6 +52,16 @@ const VISITS := [
 var visits := [0,0,0,0,0,0,0,0,0]
 var ticket := -1
 
+# The register may have turned over since the reservation. Reconstruct the
+# next errand from the ticket and replies, skipping travelers still away.
+func next_errand(s) -> int:
+	if ticket>=0: return ticket
+	if waiting>=0: return waiting/2
+	if 0 not in dates: return visits.find(0)
+	for i in 9:
+		if s.seats.reunited[i] and not dates[i]: return i
+	return -1
+
 func destination(i: int) -> int:
 	return (i/3+1+int(dates[i]<0))%3
 

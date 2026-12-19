@@ -7,11 +7,15 @@ static func build(ui, pairs: bool) -> int:
 	var guests = s.introductions
 	var dates: Array = guests.dates if pairs else s.seats.reunited
 	var next := dates.find(0)
+	var errands := not pairs and next<0
+	if errands: next = s.keepsakes.next_errand(s)
 	if pairs and guests.invited>=0: next = guests.invited
 	ui.sheet.add_theme_constant_override("separation",4)
 	ui.heading(("Shared carriages" if pairs else "Reunions")+"    /    %d of 9"%(9-dates.count(0)))
 	if s.district.pledge>=0:
 		ui.copy("Finish the donated trip before inviting travelers.")
+	elif errands and next>=0:
+		ui.copy("Open the highlighted ticket to plan a visit." if 0 not in s.keepsakes.dates else "Open the highlighted ticket to pass a keepsake on.")
 	elif pairs:
 		ui.copy("Choose a pair to invite them or read about their journey.")
 	else:

@@ -1222,6 +1222,7 @@ func check_porter(s, side: int) -> bool:
 		s.district.pledge = -1
 		assert(s.book_pair(key/3,(key+1)%3) and s.serve(2) and s.dispatch()>0)
 		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.keepsakes.waiting==slip)
+		assert(s.keepsakes.next_errand(s)==i)
 		assert(s.book_pair(key/3,key%3) and s.serve(2))
 		var fare: int = s.quote()
 		assert(s.dispatch()==fare and s.keepsakes.waiting==-1)
@@ -1240,6 +1241,7 @@ func check_porter(s, side: int) -> bool:
 		s.district.pledge = -1
 		assert(s.book_pair(key%3,key/3) and s.serve(2) and s.dispatch()>0)
 		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.keepsakes.ticket==i)
+		assert(s.keepsakes.next_errand(s)==i)
 		assert(s.book_pair(key/3,key%3) and s.serve(2))
 		var fare: int = s.quote()
 		assert(s.dispatch()==fare and s.keepsakes.ticket==-1)
