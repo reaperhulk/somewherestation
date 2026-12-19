@@ -203,6 +203,8 @@ From day two, choose **Plan** or press **R** while the train is at the depot. Pa
 
 Choose **Log** or press **G** at the depot after your first trip. The train register keeps the last seven departures. Pick a day to see who rode, what you carried, each fare and bonus, and the deliveries that happened together. The total covers earnings before construction spending. A donated booking shows up as **Donated**. A photograph joins the notes once you develop it. Older saves start recording on the next departure.
 
+Choose **Window seat**, **Reunion** or **Shared carriage** at the foot of a departure to read that train’s conversation. You can still make a missed first choice here. On a split job, look for the day the passenger boarded, even if the stamp came later. **Esc** takes you back to the same day. The link appears only when there’s a recorded ride. Older stories remain in the letters and passenger book.
+
 Use Left and Right to change days. On a busy trip, scroll over the receipt with two fingers or the mouse wheel. Use Page Up and Page Down (Fn + ↑ or ↓ on a MacBook), or Home and End to jump to either end. The day tabs and booking controls stay in view.
 
 Press Tab and Return to preview the same destinations with today's passengers, freight and prices. Your current tickets stay in place until you choose **Book this trip**. A donation locks its destination, so incompatible previews stay unavailable until you cancel the donation in Town.

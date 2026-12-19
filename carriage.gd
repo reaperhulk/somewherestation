@@ -48,7 +48,9 @@ func build(ui):
 			ui.button(ui.sheet,"Invite both travelers",ui.invite_pair.bind(i),ui.RED)
 		if book.invited==i:
 			ui.button(ui.sheet,"Withdraw invitation",ui.invite_pair.bind(-1))
-	if ui.game.moving or ui.seat_return=="":
+	if ui.seat_return=="register":
+		ui.button(ui.sheet,"Back to the register    /    Esc",ui.leave_seat,ui.INK)
+	elif ui.game.moving or ui.seat_return=="":
 		ui.button(ui.sheet,"Back to the train    /    Esc",ui.close,ui.INK)
 	else:
 		if day:

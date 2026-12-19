@@ -72,6 +72,7 @@ var glazier
 var glass_sample := -1
 var quilt_sample := -1
 var logbook
+var register_tab := 0
 var cider_pick := -1
 var cider_message := ""
 var postmark := 0
@@ -518,6 +519,9 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if logbook: register_tab = logbook.chosen
+	if which=="register" and page not in ["notebook","cab_index","carriage","seat"]:
+		register_tab = 0
 	dedication_ticket = null
 	if which not in ["finale","first_lamp"]:
 		night_picks.fill(-1)
@@ -926,7 +930,7 @@ func open(which: String):
 	elif page=="menu" and previous=="notes":
 		choices[1].grab_focus()
 	elif page=="register":
-		logbook.focus_days()
+		logbook.focus_days(register_tab)
 		if previous in ["notebook","cab_index"]: logbook.notebook.grab_focus()
 	elif page in ["passenger_book","pairs"]:
 		choices[reader].grab_focus()
@@ -1488,7 +1492,7 @@ func window_seat():
 		label(sheet,story[1][pick],19,GREEN,true)
 		copy(book.outcome(i))
 		if first_ride:
-			button(sheet,"Return to the reunion",switch_ride)
+			button(sheet,"Return to the reunion" if date else "Plan a reunion",switch_ride)
 		elif ticket:
 			if s.district.pledge>=0:
 				copy("Finish the donated trip before inviting a passenger back.")
@@ -1499,6 +1503,8 @@ func window_seat():
 		back = "Back to the letter"
 	elif seat_return=="passenger_book":
 		back = "Back to the passenger book"
+	elif seat_return=="register":
+		back = "Back to the register"
 	elif seat_return=="waybill":
 		back = "Back to the waybill"
 	button(sheet,back+"    /    Esc",leave_seat,INK)

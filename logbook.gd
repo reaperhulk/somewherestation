@@ -10,6 +10,10 @@ var title: Label
 var preview: Button
 var back: Button
 var notebook: Button
+var passenger: Button
+var traveler := -1
+var shared := false
+var original := false
 
 func build(ui):
 	var archive = ui.s.register
@@ -57,6 +61,8 @@ func build(ui):
 	preview = ui.button(ui.sheet,"",plan.bind(ui),ui.RED)
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
+	passenger = ui.button(footer,"",visit.bind(ui))
+	passenger.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.s.celebrated:
 		notebook = ui.button(footer,"Cab notebook    ·    %d / 9"%(9-archive.leaves.count(0)),ui.open.bind("notebook"))
 		notebook.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -81,14 +87,38 @@ func page_key(key: Key):
 		KEY_HOME: scroll.scroll_vertical = 0
 		KEY_END: scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 
-func focus_days():
+func focus_days(index: int):
 	for i in days.size():
 		var tab: Button = days[i]
 		tab.focus_neighbor_left = tab.get_path_to(days[i-1])
 		tab.focus_neighbor_right = tab.get_path_to(days[(i+1)%days.size()])
 		tab.focus_neighbor_top = tab.get_path_to(back)
 		tab.focus_previous = tab.focus_neighbor_top
-	days[0].grab_focus()
+	days[clampi(index,0,days.size()-1)].grab_focus()
+
+func visit(ui):
+	if ui.logbook!=self or traveler<0: return
+	ui.seat_return = "register"
+	ui.seat_index = traveler
+	ui.first_ride = original and ui.s.celebrated
+	ui.open("carriage" if shared else "seat")
+
+func ticket(s, day: int):
+	# A delivery can complete two stamps. Only the recorded boarding
+	# day identifies the passenger who actually rode this train.
+	traveler = s.introductions.dates.find(day)
+	shared = traveler>=0
+	original = false
+	if shared:
+		passenger.text = "Shared carriage    /    "+s.introductions.names(s,traveler)
+	else:
+		traveler = s.seats.reunited.find(day)
+		if traveler<0:
+			traveler = s.seats.days.find(day)
+			original = traveler>=0
+		if traveler>=0:
+			passenger.text = ("Window seat" if original else "Reunion")+"    /    "+s.letters.WRITERS[traveler]
+	passenger.visible = traveler>=0
 
 func select(ui, index: int):
 	if ui.logbook!=self or chosen==index:
@@ -131,23 +161,19 @@ func select(ui, index: int):
 	preview.disabled = not s.available_pair(p,f)
 	preview.focus_mode = Control.FOCUS_NONE if preview.disabled else Control.FOCUS_ALL
 	preview.text = "Donation fixed    /    Cancel in Town to preview this route" if preview.disabled else "Preview these destinations today    /    +$%d"%s.pair_quote(p,f)
-	var last: Button = notebook if notebook else back
-	var next: Button = last if preview.disabled else preview
-	for day in days:
-		day.focus_next = day.get_path_to(next)
-		day.focus_neighbor_bottom = day.focus_next
-	next.focus_previous = next.get_path_to(tab)
-	next.focus_neighbor_top = next.focus_previous
-	last.focus_previous = last.get_path_to(tab if preview.disabled else preview)
-	last.focus_neighbor_top = last.focus_previous
-	if notebook:
-		notebook.focus_next = notebook.get_path_to(back)
-		back.focus_previous = back.get_path_to(notebook)
-		back.focus_neighbor_top = back.get_path_to(tab if preview.disabled else preview)
-		preview.focus_next = preview.get_path_to(notebook)
-		preview.focus_neighbor_bottom = preview.focus_next
-	back.focus_next = back.get_path_to(tab)
-	back.focus_neighbor_bottom = back.focus_next
+	ticket(s,row.day)
+	# Reconnect the active controls whenever the selected day changes.
+	var chain: Array[Button] = [tab]
+	if not preview.disabled: chain.append(preview)
+	if passenger.visible: chain.append(passenger)
+	if notebook: chain.append(notebook)
+	chain.append(back)
+	for i in chain.size():
+		var item := chain[i]
+		item.focus_next = item.get_path_to(chain[(i+1)%chain.size()])
+		item.focus_neighbor_bottom = item.focus_next
+		item.focus_previous = item.get_path_to(chain[i-1])
+		item.focus_neighbor_top = item.focus_previous
 
 func plan(ui):
 	if ui.logbook!=self or preview.disabled:

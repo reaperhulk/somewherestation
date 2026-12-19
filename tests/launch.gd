@@ -118,6 +118,7 @@ func check():
 	assert(g.service.register.total(0)==g.service.funds and first.day==1)
 	# Quit in transit and finish both open requests from the resumed planner.
 	g.desk.cover.enter_station()
+	assert(check_ticket(g,"Window seat","seat",6))
 	g.desk.read_letter(6)
 	g.desk.reply(1)
 	assert(g.service.letters.draft==13)
@@ -197,6 +198,7 @@ func check():
 	g.desk.cover.enter_station()
 	assert(not g.moving and g.service.seats.aboard<0)
 	assert(g.service.seats.reunited[6]==reunion_day and g.service.seats.choices[6]==1)
+	assert(check_ticket(g,"Reunion","seat",6))
 	g.desk.read_letter(6)
 	g.desk.visit_seat(6)
 	assert(g.desk.page=="seat" and g.desk.seat_return=="answer")
@@ -612,6 +614,7 @@ func check():
 	g.desk.cover.enter_station()
 	assert(g.service.introductions.invited<0 and g.service.introductions.dates[2]==g.service.day-1)
 	assert(g.service.introductions.scene(g.service,2)==conversation)
+	assert(check_ticket(g,"Shared carriage","carriage",2))
 	g.desk.read_letter(2)
 	g.desk.visit_seat(2)
 	g.desk.show_carriage(2)
@@ -622,6 +625,19 @@ func check():
 	assert(check_recovery(g))
 	print("Launch tests passed")
 	quit()
+
+func check_ticket(g, title: String, page: String, index: int) -> bool:
+	var before := [g.service.day,g.service.funds,g.service.manifest.duplicate(),g.service.register.entries.duplicate(true)]
+	g.desk.open("register")
+	var ticket: Button = g.desk.logbook.passenger
+	assert(ticket.visible and ticket.text.begins_with(title))
+	ticket.pressed.emit()
+	assert(g.desk.page==page and g.desk.seat_index==index and g.desk.seat_return=="register")
+	g.desk.leave_seat()
+	assert(g.desk.logbook.chosen==0)
+	g.desk.close()
+	assert(before==[g.service.day,g.service.funds,g.service.manifest,g.service.register.entries])
+	return true
 
 func check_recovery(g) -> bool:
 	var primary: String = g.SAVE
