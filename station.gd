@@ -91,6 +91,8 @@ var lamps := []
 var buttons := []
 var darkroom := preload("res://darkroom.gd").new()
 var desk := preload("res://desk.gd").new()
+var display := preload("res://display_options.gd").new()
+var porch_music := preload("res://porch_music.gd").new()
 var quality := 1
 var args := OS.get_cmdline_user_args()
 var frame := 0
@@ -141,6 +143,7 @@ func _ready():
 	band.volume_db = -14
 	band.stream = preload("res://audio/fair.wav")
 	add_child(band)
+	add_child(porch_music)
 	add_child(ambience)
 	add_child(chime)
 	chime.position = scenery.platform.FACE
@@ -213,6 +216,9 @@ func _ready():
 			var level = prefs.get_value("audio","ambience",1)
 			if level is int and level in range(3):
 				ambience.level = level
+			display.restore(prefs,get_window())
+			var music = prefs.get_value("audio","porch",1)
+			if music is int and music in range(3): porch_music.level = music
 			var tier = prefs.get_value("video","tier",quality)
 			if tier is int and tier in range(3):
 				quality = tier
@@ -269,6 +275,7 @@ func toggle_sound():
 	if desk.fiddle: desk.fiddle_caption()
 	ambience.mix_at(evening,persist and not muted)
 	if muted:
+		porch_music.silence()
 		chime.silence()
 		if desk.mandolin:
 			for voice in desk.mandolin.voices: voice.stop()
@@ -295,6 +302,8 @@ func save_options():
 	prefs.set_value("camera","favorites",view_book.slots)
 	prefs.set_value("audio","muted",muted)
 	prefs.set_value("audio","ambience",ambience.level)
+	display.store(prefs)
+	prefs.set_value("audio","porch",porch_music.level)
 	prefs.set_value("video","tier",quality)
 	if prefs.save("user://options.cfg")!=OK:
 		desk.instruction.text = "Could not save preferences. Check free disk space."
@@ -462,7 +471,7 @@ func configure():
 	mechanism.smoke.configure(quality)
 	scenery.flora.configure(quality)
 	scenery.scatter.configure(quality)
-	get_viewport().scaling_3d_scale = [0.67,0.85,1.0][quality]
+	get_viewport().scaling_3d_scale = display.scale(quality)
 	get_viewport().msaa_3d = [0,0,2][quality]
 	scale_view()
 	camera.environment.ssao_enabled = quality>0
@@ -694,6 +703,9 @@ func _unhandled_input(event):
 		var edit_move: bool = event.keycode==KEY_Z and event.is_command_or_control_pressed() and not event.alt_pressed
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
+	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
+		display.toggle(self)
+		return
 	if projection:
 		projection.handle(event)
 		return
@@ -779,6 +791,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page=="options":
+				desk.leave_settings()
+				return
 			if desk.page in ["tomorrow","estimate","compare"]:
 				desk.open("planner")
 				return
@@ -1767,6 +1782,7 @@ var driver_pixels := 0.
 var pixels_at_unit_depth := 0.
 
 func scale_view():
+	if desk.page=="options" and is_instance_valid(desk.scale_button): display.refresh(desk)
 	scenery.scatter.frame(camera)
 	var viewport := get_viewport()
 	pixels_at_unit_depth = viewport.size.y*viewport.scaling_3d_scale*0.5/tan(deg_to_rad(camera.fov*0.5))
@@ -1854,6 +1870,7 @@ func update_view():
 			plume.emitting = near_stall
 
 func _process(delta):
+	if persist: porch_music.advance(self,delta)
 	if chime.remaining>0:
 		chime.advance(delta)
 	if special:

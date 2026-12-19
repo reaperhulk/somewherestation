@@ -8,6 +8,9 @@ const RED = "963e27"
 var game
 var s
 var page := ""
+var window_button: Button
+var mode_button: Button
+var scale_button: Button
 var fiddle: AudioStreamPlayer
 var listen_button: Button
 var notes := preload("res://station_notes.gd").new()
@@ -887,11 +890,16 @@ func open(which: String):
 			button(sheet,"Back",close,INK)
 		"options":
 			heading("Settings")
-			copy("Eco reduces shadows and turns off depth blur. Balanced keeps the tilt-shift effect. Ultra draws at full resolution with smoother edges.")
+			copy("Auto matches 3D scale to graphics quality. Lower it for smoother trains while keeping the lettering sharp.")
+			mode_button = button(sheet,"",game.display.toggle.bind(game))
+			window_button = button(sheet,"",game.display.cycle_size.bind(game))
+			scale_button = button(sheet,"",game.display.cycle_scale.bind(game))
+			game.display.refresh(self)
 			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
 			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
 			button(sheet,"Ambience    /    "+game.ambience.LEVELS[game.ambience.level],settings.bind(7))
-			button(sheet,"Back",cover.return_to_cover,INK)
+			button(sheet,"Station music    /    "+game.porch_music.LEVELS[game.porch_music.level],settings.bind(8))
+			button(sheet,"Back",leave_settings,INK)
 		"welcome":
 			heading("Your first departure")
 			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
@@ -986,9 +994,7 @@ func open(which: String):
 			if not game.moving:
 				button(sheet,"Station notes",open.bind("notes"))
 			button(sheet,"How to play",open.bind("welcome"))
-			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
-			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
-			button(sheet,"Ambience    /    "+game.ambience.LEVELS[game.ambience.level],settings.bind(7))
+			button(sheet,"Settings",open.bind("options"))
 			button(sheet,"New railway",open.bind("restart"))
 			button(sheet,"Save and quit",game.exit_game)
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
@@ -1104,6 +1110,9 @@ func open(which: String):
 	elif page=="notes" and previous=="errands":
 		for choice in choices:
 			if choice.text.begins_with("Errands by train"): choice.grab_focus()
+	elif page=="menu" and previous=="options":
+		for choice in choices:
+			if choice.text=="Settings": choice.grab_focus()
 	elif page=="menu" and previous=="notes":
 		choices[1].grab_focus()
 	elif page=="home_edition":
@@ -2012,13 +2021,18 @@ func acknowledge():
 	close()
 	game.store_progress()
 
+func leave_settings():
+	if cover.visible: cover.return_to_cover()
+	else: open("menu")
+
 func settings(index: int):
 	match index:
 		5: game.act(5)
 		6: game.toggle_sound()
 		7: game.cycle_ambience()
-	var prefix: String = ["Graphics","Sound","Ambience"][index-5]
-	var values := [["Eco","Balanced","Ultra"][game.quality],"Off" if game.muted else "On",game.ambience.LEVELS[game.ambience.level]]
+		8: game.porch_music.cycle(game)
+	var prefix: String = ["Graphics","Sound","Ambience","Station music"][index-5]
+	var values := [["Eco","Balanced","Ultra"][game.quality],"Off" if game.muted else "On",game.ambience.LEVELS[game.ambience.level],game.porch_music.LEVELS[game.porch_music.level]]
 	for node in sheet.get_children():
 		if node is Button and node.text.begins_with(prefix):
 			node.text = prefix+"    /    "+values[index-5]

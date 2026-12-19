@@ -4,6 +4,7 @@ config/name="Somewhere Station"
 run/main_scene="res://station.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 [display]
+window/dpi/allow_hidpi=true
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"

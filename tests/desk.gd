@@ -2856,6 +2856,17 @@ func run():
 	press("New railway")
 	assert(root.gui_get_focus_owner().text=="Back")
 	press("Back")
+	press("Settings")
+	assert(ui.page=="options")
+	await capture("settings")
+	for scale in [50,67,75,85,100,0]:
+		press("3D scale")
+		assert(game.display.percent==scale and root.gui_get_focus_owner()==ui.scale_button)
+		assert(is_equal_approx(root.scaling_3d_scale,scale*.01 if scale else .85))
+	assert(game.display.next_size(Vector2i(1280,720),Vector2i(1900,1000))==Vector2i(1600,900))
+	assert(game.display.next_size(Vector2i(1920,1080),Vector2i(1920,1040))==Vector2i(960,540))
+	press("Station music")
+	assert(game.porch_music.level==2)
 	press("Ambience")
 	assert(game.ambience.level==2 and not game.ambience.enabled)
 	press("Sound")
@@ -2865,7 +2876,9 @@ func run():
 	if not render:
 		await create_timer(1.0).timeout
 	press("Graphics")
-	assert(game.quality==2)
+	assert(game.quality==2 and is_equal_approx(root.scaling_3d_scale,1.))
+	press("Back")
+	assert(ui.page=="menu" and root.gui_get_focus_owner().text=="Settings")
 	await capture("menu")
 	press("Station notes")
 	await capture("station-notes")

@@ -51,7 +51,7 @@ def save(name):
         n = round(RATE*seconds)
         mix[n:] += mix[:-n, ::-1]*gain
     time = np.arange(SIZE)/RATE
-    mix[:] *= (np.minimum(1, time/1.65)*np.minimum(1, (16-time)/.84))[:, None]
+    mix[:] *= (np.minimum(1, time/1.65)*np.minimum(1, (SIZE/RATE-time)/.84))[:, None]
     mix[:] *= .118/np.sqrt(np.mean(mix**2))
     print(name, "peak", abs(mix).max())
     assert abs(mix).max() < .94

@@ -8,6 +8,12 @@ Download **Somewhere-Station** from the latest successful [Railway run](https://
 
 Choose **Begin your first day** for a new game or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
+Open **Settings** from the title screen or press **Esc → Settings** at the station.
+
+- **Window size** cycles through 16∶9 sizes from 960 × 540 to 3840 × 2160 that fit the current desktop. You can also drag the window edges. **Enter fullscreen** uses your display’s resolution. Press **F11** to switch back, or use Settings if macOS reserves that key.
+- **3D scale** shows the approximate pixel dimensions of the scenery. Auto follows Graphics at 67% on Eco, 85% on Balanced and 100% on Ultra. Cycle through 50%, 67%, 75%, 85% and 100% to override it while keeping the interface at window resolution. On a Retina screen, try Balanced at 50% on an M1 or Ultra on Auto on an M5 Max. These are starting points. Linux software rendering cannot predict Mac frame rates.
+- **Station music** controls *Through the Cottonwoods*, a 48-second guitar and flute piece. It starts quietly at the title and leaves at least 90 seconds of quiet station time between performances. Switch to Full or Off independently of the fair band, passenger music and ambience. **M** mutes all sound at the depot.
+
 On a saved railway, choose **Station notes** on the title screen or press **Esc** at the depot and select it in the ledger. Check both bookings, the tender and available cash. Follow a note to an open waybill, an unsent reply, a waiting guest or a puzzle in progress. **Next page** appears when there are more than six notes. Opening a note never dispatches the train. The first night train keeps its own welcome screen.
 
 When a train can finish a split delivery or carry a waiting errand, the first page of Station notes offers **Errands by train**. Each row shows the passenger town on the left, the freight town on the right and the total fare. Routes that keep your bookings come first. Within each group, the trains that can do the most errands come first. **Changes ticket** means that confirming the preview would replace at least one booking.
@@ -696,7 +702,7 @@ Watch Red Bluff’s third shipment for Edith’s hand press and a cabinet of mov
 
 A library shipment puts a strapped book on the second crate. The cover matches its spine at the lending desk. If a full shelf prevents delivery, booking passengers to the same town makes room for the exchange. You can see the parcel change as long as freight is still boarding.
 
-Choose **Ambience** in Settings or the station ledger to cycle through Quiet (default), Full and Off. Press B to hear running water by the trestle. Press L to hear the birds give way to crickets. Turning ambience off leaves the engine, station effects and music on. M mutes everything and remembers the ambience level.
+Choose **Ambience** in Settings to cycle through Quiet (default), Full and Off. Press B to hear running water by the trestle. Press L to hear the birds give way to crickets. Turning ambience off leaves the engine, station effects and music on. M mutes everything and remembers the ambience level.
 
 The menu includes instructions, graphics, sound, restart and quit. The game autosaves after each booking, dispatch or upgrade. Loading after dispatch resumes at the platform. Original prototype saves keep their cash and buildings and receive credit for completed project requirements.
 
@@ -797,6 +803,8 @@ The switching yard shares these two players. Lifting a car gives a light wooden 
 Opening a freight tag slides the card across the desk with a faint ring from its brass eyelet. The first choice makes a short pencil stroke followed by a long one. The second draws a loop and taps the card. You can mark the tag while it’s still sliding.
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
+
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
