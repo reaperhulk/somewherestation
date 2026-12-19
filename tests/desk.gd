@@ -549,6 +549,14 @@ func run():
 	assert(game.service.celebrated)
 	await capture("night")
 	await check_scales()
+	ui.read_letter(6)
+	press("Window seat")
+	await capture("reunion-ticket")
+	press("Preview reunion")
+	assert(ui.planner.selected==6 and "Reunion with Mr. Bell" in ui.planner.notes.text)
+	await capture("reunion-plan")
+	press("Back to the train")
+	assert(game.service.manifest==[-1,-1])
 	ui.controls.hide()
 	game.street_view()
 	await capture("main-street")
@@ -588,7 +596,28 @@ func run():
 		ui.choose(2)
 		ui.choose(3)
 		assert(game.moving)
+		if trip==0:
+			assert(game.service.seats.aboard==6 and "Reunion" in ui.actions[0].text)
+			assert("Reunion with Mr. Bell" in game.service.register.entries[0].notes[0])
+			case_key(KEY_1)
+			assert(ui.seat_index==6 and ui.page=="seat")
+			await capture("reunion-cornet")
+			press("Remember the first ride")
+			assert(ui.first_ride)
+			press("Return to the reunion")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and game.moving)
+		elif trip==1:
+			assert(game.service.seats.aboard<0)
 		game._process(14.1)
+		if trip==0:
+			ui.read_letter(6)
+			press("Window seat")
+			press("Next reunion")
+			assert(ui.seat_index==7)
+			press("Back to the letter")
+			assert(ui.letter_index==7 and ui.letter_route==2)
+			ui.close()
 		if trip>=6:
 			assert(game.service.done==4 and ui.actions[2].disabled)
 			game._process(0.86)
@@ -896,6 +925,17 @@ func run():
 	await check_lost()
 	await check_sewing()
 	await check_market_register()
+	ui.read_letter(6)
+	press("Window seat")
+	assert(game.service.seats.reunited.count(0)==0)
+	await capture("reunion-complete")
+	for i in 9:
+		press("Next keepsake")
+		assert(ui.seat_index==(7+i)%9)
+		await capture("keepsake-%d"%ui.seat_index)
+	press("Back to the letter")
+	assert(ui.letter_index==6 and ui.letter_route==2)
+	ui.close()
 	await check_busy_planner()
 	await check_connections()
 	print("Desk tests passed")
@@ -1490,6 +1530,7 @@ func check_busy_planner():
 	game.service.stars = preload("res://stars.gd").new()
 	game.service.garden = preload("res://garden.gd").new()
 	var s = game.service
+	s.seats.reunited[4] = 0
 	s.fair.recipes = 0
 	s.hotel.rooms = [s.hotel.VISITING,s.hotel.PACKED,s.hotel.READY]
 	s.album.selected = 0
@@ -2097,7 +2138,7 @@ func check_market_register():
 		var long_row: Dictionary = row.duplicate(true)
 		long_row.loads[1] = "W".repeat(64)
 		long_row.notes.clear()
-		for i in 15:
+		for i in s.register.MAX_NOTES:
 			long_row.notes.append("W".repeat(220))
 		assert(s.register.valid(long_row,s.day))
 		book.days[1].grab_focus()

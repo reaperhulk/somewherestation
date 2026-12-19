@@ -17,6 +17,7 @@ sections = {
     "The stationmaster’s charter": "cover guide station freight boarding planner first-receipt town letters dedication transfer-ticket night",
     "Freight scales": "scale-entry scale-first scale-label scale-press scale-complete freight-brands labels-telegraph freight-late",
     "Window seats": "seat-invitation seat-0 seat-choice seat-1 seat-2 seat-3 seat-4 seat-5 seat-6 seat-7 seat-8 seat-connection",
+    "Reunions": "reunion-ticket reunion-plan reunion-cornet reunion-complete keepsake-0 keepsake-1 keepsake-2 keepsake-3 keepsake-4 keepsake-5 keepsake-6 keepsake-7 keepsake-8",
     "The first night train": "special-engine special-valley special-tunnel special-home",
     "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
     "Letters from the valley": "calf-letter calf-reply reply-plan calf-home pin-gap pin-waybill first-pin pin-question coach-pins freight-pins reply-night",

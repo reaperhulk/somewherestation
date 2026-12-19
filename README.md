@@ -27,6 +27,14 @@ During each of the nine charter passenger journeys, press **1** or choose **Wind
 
 If the passengers arrived ahead of their freight, open **Town → Waybills** and find their town. Once you earn the stamp, open that passenger’s letter instead. Choose **Window seat** to catch up or reread the exchange. Earlier saves can use these same links. Tickets without a known boarding day are marked **From the archives**.
 
+### Ride together again
+
+After the dedication, open **Letters from the valley**, choose a letter and select **Window seat**. Make your first choice if you missed it. **Preview reunion** highlights a passenger and freight pair in the planner. For Mr. Bell, take passengers to Silver Bend and freight to Red Bluff. His young soloist remembers how you helped her on the first ride.
+
+Each of the nine pairs brings back a different traveler once. Regular bookings count automatically, including fair deliveries and hotel trips. If you donate a booking, the reunion waits for the next regular service on that pair. Reunions leave the fare and shipment unchanged. Press **1** on the journey to read the new scene. The ticket fills in at departure, so you can close the game on the train and read it later through the letter.
+
+Use **Next reunion** from a completed ticket to find a missing traveler. Once all nine pictures are in place, **Next keepsake** lets you turn through the collection. **Remember the first ride** takes you back to the original conversation.
+
 ### Balance the freight car
 
 Build the freight office, then press **Y** at the depot or choose **Freight → Freight scales**. Each charter shipment leaves a weigh slip as soon as you deliver the goods, even if the passengers are still waiting. Existing railways get credit for past shipments.
@@ -259,7 +267,7 @@ The game saves the cloth and every turn. The train register records each new squ
 
 | Control | Action |
 | --- | --- |
-| 1–5 | Passengers, freight, water, depart, town. During a charter trip, 1 opens an available window seat. |
+| 1–5 | Passengers, freight, water, depart, town. On the train, 1 opens a window seat or reunion when available. |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |

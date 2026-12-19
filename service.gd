@@ -324,6 +324,8 @@ func dispatch() -> int:
 	var revenue := pair_quote(town,manifest[1],charges)
 	seats.board(self,town)
 	var notes := register.record(self,charges)
+	if seats.aboard>=0 and seats.reunited[seats.aboard]:
+		notes.append("Reunion with "+letters.WRITERS[seats.aboard]+"    •    "+seats.REUNIONS[seats.aboard][0])
 	# District delivery clears the pledge before the register is finished.
 	var carries_reply := letters.rides(self,town,manifest[1])
 	garden.changed = false
@@ -439,6 +441,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","scales",scales.rear)
 	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
 		data.set_value("station","seats",seats.days+seats.choices)
+	if seats.reunited.count(0)<9:
+		data.set_value("station","reunions",seats.reunited)
 	data.set_value("station","register",register.entries)
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
@@ -518,6 +522,7 @@ func restore(path: String) -> int:
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	seats.restore_reunions(self,data.get_value("station","reunions",false))
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))

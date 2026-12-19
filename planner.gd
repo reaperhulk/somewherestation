@@ -15,6 +15,8 @@ func effects(s, p: int, f: int) -> Array:
 		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
+	if s.seats.reunion(s,p,f):
+		result.append("Reunion with "+s.letters.WRITERS[p*3+f])
 	var d = s.district
 	if d.pledge>=0:
 		result.append("Donation for "+d.NAMES[d.pledge])
@@ -113,6 +115,8 @@ func tag(s, p: int, f: int) -> String:
 		return "Fair"
 	if s.hotel_job(0,p)>=0 or s.hotel_job(1,f)>=0:
 		return "Hotel"
+	if s.seats.reunion(s,p,f):
+		return "Reunion"
 	return "Mail" if s.carries_mail(p) else "Regular"
 
 func build(ui, previous: int):

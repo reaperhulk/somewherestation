@@ -14,6 +14,7 @@ var scale_focus := -1
 var scale_return := ""
 var seat_index := -1
 var seat_return := ""
+var first_ride := false
 var letter_route := 0
 var letter_index := 0
 var waybill_town := 0
@@ -416,7 +417,7 @@ func update():
 	if game.moving and s.seats.aboard>=0:
 		var i: int = s.seats.aboard
 		actions[0].disabled = false
-		actions[0].text = "1   Window seat\n"+s.letters.WRITERS[i]
+		actions[0].text = ("1   Reunion\n" if s.seats.reunited[i] else "1   Window seat\n")+s.letters.WRITERS[i]
 		instruction.text = "Ride with "+s.letters.WRITERS[i]+"    •    1 to sit together    •    F to ride with the engine"
 
 func choose(index: int):
@@ -994,11 +995,17 @@ func answer():
 		button(sheet,"Back to letters",open.bind("letters"),INK)
 
 func seat_button(i: int):
-	button(sheet,"Window seat    /    "+s.letters.WRITERS[i]+("    •    Revisit" if s.seats.choices[i]>=0 else ""),visit_seat.bind(i))
+	var extra := ""
+	if s.seats.reunited[i]:
+		extra = "    •    Reunion on Day %d"%s.seats.reunited[i]
+	elif s.seats.choices[i]>=0:
+		extra = "    •    Plan reunion" if s.celebrated else "    •    Revisit"
+	button(sheet,"Window seat    /    "+s.letters.WRITERS[i]+extra,visit_seat.bind(i))
 
 func visit_seat(i: int):
 	if not s.seats.available(s,i):
 		return
+	first_ride = false
 	seat_index = i
 	seat_return = page
 	open("seat")
@@ -1016,34 +1023,70 @@ func share_seat(pick: int):
 	open("seat")
 	game.store_progress()
 
+func switch_ride():
+	first_ride = not first_ride
+	open("seat")
+
+func next_reunion(i: int):
+	if seat_return=="answer":
+		letter_index = i
+		letter_route = i/3
+	first_ride = false
+	seat_index = i
+	open("seat")
+
 func window_seat():
 	var i := seat_index
 	var book = s.seats
 	var story: Array = book.STORIES[i]
 	var pick: int = book.choices[i]
-	heading("A seat beside "+s.letters.WRITERS[i])
+	var ticket: bool = s.celebrated and pick>=0 and not first_ride
+	var date: int = book.reunited[i]
+	heading(("Reunion with " if ticket and date else "A seat beside ")+s.letters.WRITERS[i])
 	var card := panel(sheet,"fff1d4",14)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",20)
 	card.add_child(row)
-	row.add_child(preload("res://coach_window.gd").new(self,i))
+	row.add_child(preload("res://reunion_card.gd").new(self,i) if ticket else preload("res://coach_window.gd").new(self,i))
 	var column := VBoxContainer.new()
 	row.add_child(column)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation",10)
 	var town: String = s.TOWNS[i/3]
-	label(column,town+("    /    Day %d"%book.days[i] if book.days[i] else "    /    1887"),19,RED,true)
-	var note := label(column,"“"+story[0]+"”",18,INK)
+	var day: int = date if ticket and date else book.days[i]
+	label(column,town+("    /    Day %d"%day if day else "    /    1887"),19,RED,true)
+	var reunion: Array = book.REUNIONS[i]
+	var message: String = reunion[pick+1] if ticket and date else "“"+story[0]+"”"
+	var note := label(column,message,18,INK)
 	note.custom_minimum_size.x = 386
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label(column,book.baggage(s,i),15,GREEN,true)
-	if pick<0:
+	label(column,reunion[0]+"    •    "+s.TOWNS[i%3]+" freight" if ticket and date else book.baggage(s,i),15,GREEN,true)
+	if ticket and date:
+		label(sheet,"On your first ride    /    "+story[1][pick],17,GREEN,true)
+		button(sheet,"Remember the first ride",switch_ride)
+		if not game.moving and book.reunited.count(0)==0:
+			var other := (i+1)%9
+			button(sheet,"Next keepsake    /    "+s.letters.WRITERS[other],next_reunion.bind(other),RED)
+		elif not game.moving:
+			for step in range(1,9):
+				var other := (i+step)%9
+				if not book.reunited[other] and book.available(s,other):
+					button(sheet,"Next reunion    /    "+s.letters.WRITERS[other],next_reunion.bind(other),RED)
+					break
+	elif pick<0:
 		copy("Choose a moment to remember. You can also come back later.")
 		for n in 2:
 			button(sheet,story[1][n],share_seat.bind(n),GREEN if n==0 else RED)
 	else:
 		label(sheet,story[1][pick],19,GREEN,true)
 		copy(book.outcome(i))
+		if first_ride:
+			button(sheet,"Return to the reunion",switch_ride)
+		elif ticket:
+			if s.district.pledge>=0:
+				copy("Finish the donated trip before inviting a passenger back.")
+			else:
+				button(sheet,"Preview reunion    /    "+town+" passengers    •    "+s.TOWNS[i%3]+" freight",preview_route.bind(i),RED)
 	var back := "Back to the train"
 	if seat_return=="answer":
 		back = "Back to the letter"

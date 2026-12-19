@@ -46,6 +46,10 @@ var aboard := -1
 
 func board(s, town: int):
 	aboard = -1
+	if reunion(s,town,s.manifest[1]):
+		aboard = town*3+s.manifest[1]
+		reunited[aboard] = s.day
+		return
 	if s.celebrated or s.stamps[town]>=3 or s.charter.held[town]==s.charter.PEOPLE:
 		return
 	aboard = town*3+s.stamps[town]
@@ -100,3 +104,44 @@ func restore(s, data: Variant):
 			continue
 		days[i] = day
 		choices[i] = pick
+
+# After the dedication, each passenger row has one visitor for each
+# freight column. Their keepsake fits in a pocket, alongside paid jobs.
+const REUNIONS := [
+	["The pass","Marta unrolls a new map. Your line is still there, down to the wobble where the train crossed the bridge. The stage now goes through that little dip.",
+		"Marta sets a paper mountain on the sill. Each fold marks a bend in the new stage road. With one finger she walks you over the pass."],
+	["Blue tile","Elena’s son brings a clay tile for the Cottonwood school. Two boot prints fit side by side. The dog has signed it too.",
+		"Elena has painted a little stove tile for the schoolhouse at Cottonwood. Her boy insists the white streak in the sky is steam from No. 7."],
+	["The first E","Edith’s apprentice has printed tickets for the Silver Bend concert. She shows you the first one. Under ADMIT ONE she has set, in tiny type, AND THE ENGINEER.",
+		"Edith hands you the Silver Bend timetable. Her apprentice has set every eastbound train in blue. One backward E survives in the corner, her printer’s mark."],
+	["Ben’s pony","Tomás brings a sketch of Ben riding to Red Bluff. The pony has her nose buried in his hat. “He keeps a few oats there for the steep parts.”",
+		"Tomás unfolds a drawing for the Red Bluff paper. Ben is whispering into the pony’s ear. The caption reads, “She tells me things too.”"],
+	["The class train","Mrs. Reed opens a schoolbook. The mouse at the throttle has acquired a uniform and eight wheels, each drawn by a different child.",
+		"Mrs. Reed taps the old rhythm. From the next carriage comes a perfect answer. The children have written a whole piece for pencils and window glass."],
+	["Orchard gifts","Inés opens a packet for the clinic at Silver Bend. Inside are dried apple slices with little stars for windows. One star is for you.",
+		"Inés has packed apple rings for the nurses at Silver Bend. Around each packet she’s tied a ribbon of peel, wound as neatly as a watch spring."],
+	["First solo","Mr. Bell brings a score for the players at Red Bluff. Above the quietest passage his young soloist has written, “Look out of the window here.”",
+		"Mr. Bell shows you the new duet for Red Bluff. The cornet starts on your wrong note. The second horn joins in and suddenly it sounds exactly right."],
+	["Water map","Ramón’s new map for the Cottonwood school has no words. A row of green trees leads to each spring. Even the youngest pupils can read it.",
+		"Ramón’s map for the school has a new symbol. A small hoofprint marks every spring the mule found first. She has earned a place in the legend."],
+	["The mint tin","Dr. Chen opens a fresh tin. Her youngest nurse has tucked a note beneath the lid. “For the doctor on difficult mornings. Take three.”",
+		"Dr. Chen passes you a battered tin. Inside, in the nurse’s small hand, is a list of names. A tiny star marks every child who came back just to say hello."]
+]
+
+var reunited := [0,0,0,0,0,0,0,0,0]
+
+func reunion(s, p: int, f: int) -> bool:
+	if not s.celebrated or s.district.pledge>=0 or p not in range(3) or f not in range(3):
+		return false
+	var i := p*3+f
+	return choices[i]>=0 and not reunited[i]
+
+func restore_reunions(s, data: Variant):
+	if not s.celebrated or not data is Array or data.size()!=9:
+		return
+	for i in 9:
+		var date = data[i]
+		if choices[i]<0 or not date is int or date<=days[i] or date>=s.day or date in reunited:
+			continue
+		if date>=s.charter.dedication and date>absi(s.charter.dates[i]):
+			reunited[i] = date

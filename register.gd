@@ -7,6 +7,8 @@ const LIMIT := 7
 # Exhibition and telegraph pay on mutually exclusive town pairs.
 # A quilt replaces lost property and can only go on a same-town train.
 const MAX_CHARGES := 14
+# Allow a reunion alongside the existing fifteen delivery and photo notes.
+const MAX_NOTES := 16
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:
@@ -43,7 +45,7 @@ func valid(row: Variant, today: int) -> bool:
 	for key in row.charges:
 		if not valid_text(key,40) or not row.charges[key] is int or row.charges[key] not in range(1000):
 			return false
-	if not row.notes is Array or row.notes.is_empty() or row.notes.size()>15:
+	if not row.notes is Array or row.notes.is_empty() or row.notes.size()>MAX_NOTES:
 		return false
 	for note in row.notes:
 		if not valid_text(note,220):

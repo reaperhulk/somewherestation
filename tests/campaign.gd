@@ -860,6 +860,35 @@ func check_seats() -> bool:
 		var copy = Service.new()
 		assert(copy.restore(SLOT)==2 and copy.seats.choices==s.seats.choices and copy.seats.days==s.seats.days)
 		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0 and s.seats.aboard==-1)
+		copy.funds = 250
+		for upgrade in 4:
+			assert(copy.improve())
+		copy.celebrated = true
+		assert(not copy.seats.reunion(copy,1,-1))
+		copy.district.pledge = 1
+		assert(not copy.seats.reunion(copy,1,0))
+		copy.district.pledge = -1
+		for i in 9:
+			assert(copy.book_pair(i/3,i%3) and copy.serve(2))
+			var fare: int = copy.quote()
+			var day: int = copy.day
+			assert(copy.seats.reunion(copy,i/3,i%3))
+			assert(copy.dispatch()==fare and copy.seats.aboard==i)
+			assert(copy.seats.reunited[i]==day and not copy.seats.reunion(copy,i/3,i%3))
+			assert(copy.letters.WRITERS[i] in copy.register.entries[0].notes[0])
+			assert(copy.register.total(0)==fare and copy.register.valid(copy.register.entries[0],copy.day))
+			assert(copy.seats.REUNIONS[i][1]!=copy.seats.REUNIONS[i][2])
+		assert(copy.save_game(SLOT,2)==OK)
+		assert(s.restore(SLOT)==2 and s.seats.reunited==copy.seats.reunited and s.seats.aboard==-1)
+		assert(s.book_pair(2,1) and s.serve(2) and s.dispatch()>0 and s.seats.aboard==-1)
+		var old := ConfigFile.new()
+		assert(old.load(SLOT)==OK)
+		old.set_value("station","reunions",[10,10,9,4,-1,18.0,19,"bad",17])
+		assert(old.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(s.seats.reunited==[10,0,0,0,0,0,0,0,17])
+		old.erase_section_key("station","reunions")
+		assert(old.save(SLOT)==OK and s.restore(SLOT)==2 and s.seats.reunited.count(0)==9)
+		assert(s.seats.reunion(s,0,0))
 	var line = Service.new()
 	assert(line.book_pair(0,1) and line.serve(2) and line.dispatch()>0)
 	assert(line.seats.choose(line,0,1) and not line.seats.available(line,3))
