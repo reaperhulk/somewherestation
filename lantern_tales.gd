@@ -139,6 +139,7 @@ func build(ui, n: int):
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
 	ui.button(footer,"Tale index    /    I",ui.open.bind("tale_index")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Postscripts    /    P",ui.show_postscripts).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(footer,"Back to the ticket    /    Esc",ui.open.bind("finale"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func fits(picks: Array, n: int) -> bool:
@@ -170,6 +171,77 @@ func inscription(s) -> String:
 	if s.seats.choices[2]==0:
 		return "Edith’s apprentice binds the tales in blue cloth. Your old ticket is the bookplate. That first perfect E is still there."
 	return "Edith’s apprentice binds the tales in blue cloth. The endpapers are eastbound timetables. Every E is set in gold."
+
+# Each passenger closes three issues. The letter is reconstructed from
+# the printed mask and their window-seat answer, including on older saves.
+const POSTSCRIPTS := [
+	["I took your tracing up to the pass. A man with a bass drum had beaten me there. He’d cut a little notch in his map just where your pencil slipped.",
+	"I sent the folded map to the school. They sent it back with a paper moon tucked behind the ridge and a note asking me to leave it there."],
+	["My boy counted twelve guests on the blue tile. The band swears there were only eleven. We found the twelfth asleep under the table, nose in a spoon.",
+	"The steam cleared off the blue tile this morning. Someone had drawn a little white cloud in the flour below it. I left it for the next class."],
+	["My apprentice has earned a drawer of her own. She keeps your ticket in the place for capital E. We have to ask her permission to spell Evening.",
+	"The eastbound arrived a minute early. My apprentice used the spare minute to read the timetable aloud to the mule, right down to the fine print."],
+	["I woke up with an empty hat and a new bill from the band. It seems Ben hired the mare for the season. She takes her wages in oats.",
+	"Ben whispered a question to the mare. She answered in three beats. I’m told they’ve agreed to give dancing lessons on the porch."],
+	["The class sent the clinic a second clock. The mouse drives this one in the opposite direction. Our youngest says it gives the doctor back an hour.",
+	"Edith heard pencils tapping outside her door this morning. By the time she found her last letter, the children had timed the whole edition."],
+	["Marta sent back the seeds from her night watch. I planted them along the ditch in the shape of a star. In a few years you’ll see it from the ridge.",
+	"Ramón returned my ribbon of peel, dried stiff in the shape of his hat. Mr. Bell has been trying to play it all morning."],
+	["At the last note we turned round. The little cornet player had gone halfway home. She came back for her apple and played the whole thing again.",
+	"Our soloist has written a duet. Your part is one note long. She says you know which one, and this time she wants it exactly as you played it."],
+	["I walked the green line past the springs this morning. Someone had hung an empty cup on each cottonwood. I filled them on the way back.",
+	"The mule has worn a second trail to the orchard. I marked it on the map. My brother says it’s the express line, for days when the apples are ripe."],
+	["I asked the night nurse where all the peppermints went. She pointed to nine small pillows. There were two left in the tin, one for each of us.",
+	"The children added one more name to the nurse’s list. It’s yours. They’ve put a chair by the window so you can see the evening train go by."]
+]
+
+func issues(writer: int) -> Array[int]:
+	var result: Array[int] = []
+	for n in TALES.size():
+		if TALES[n][2]==writer: result.append(n)
+	return result
+
+func postscript(s, writer: int) -> String:
+	var pick: int = s.seats.choices[writer]
+	if pick<0: return ""
+	for n in issues(writer):
+		if not (printed & (1<<n)): return ""
+	return POSTSCRIPTS[writer][pick]
+
+func build_postscripts(ui, n: int):
+	var s = ui.s
+	var writer: int = TALES[n][2]
+	var pages := issues(writer)
+	var letter := postscript(s,writer)
+	var total := 0
+	for i in 9:
+		if not postscript(s,i).is_empty(): total += 1
+	ui.heading("Postscripts    /    %d of 9 letters"%total)
+	ui.label(ui.sheet,"VALLEY GAZETTE    •    "+s.TOWNS[writer/3].to_upper(),15,ui.RED,true)
+	var page := VBoxContainer.new()
+	ui.panel(ui.sheet,"ffedc5",16).add_child(page)
+	page.add_theme_constant_override("separation",8)
+	ui.label(page,"From "+s.letters.WRITERS[writer],23,ui.GREEN,true)
+	var text := letter
+	if text.is_empty():
+		text = "Print all three tales to receive a letter."
+		if s.seats.choices[writer]<0:
+			text += " Open a printed issue and choose “Finish the story” to answer the passenger’s question."
+	var body: Label = ui.label(page,text,18,ui.INK)
+	body.custom_minimum_size.x = 575
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for issue in pages:
+		var ready := bool(printed & (1<<issue))
+		var state := "Finished" if ready else "Choose stamps"
+		if ready and letter.is_empty() and s.seats.choices[writer]<0: state = "Finish the story"
+		ui.button(ui.sheet,"%02d   %s    /    %s"%[issue+1,TALES[issue][0],state],ui.read_tale.bind(issue),ui.GREEN if state=="Finished" else ui.RED)
+	var links := HBoxContainer.new()
+	ui.sheet.add_child(links)
+	for step in [-1,1]:
+		var other := posmod(writer+step,9)
+		var title := "Previous" if step<0 else "Next"
+		ui.button(links,title+"    /    "+s.letters.WRITERS[other],ui.show_postscripts.bind(issues(other)[0])).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(ui.sheet,"Back to the index    /    Esc",ui.open.bind("tale_index"),ui.INK)
 
 func build_index(ui) -> Array:
 	var s = ui.s
@@ -210,6 +282,7 @@ func build_index(ui) -> Array:
 			cell.add_theme_color_override("font_focus_color",Color(ui.INK))
 			cell.add_theme_color_override("font_hover_color",Color(ui.CREAM))
 		cell.tooltip_text = "%s    /    %s    /    %s"%[names[trio[0]],names[trio[1]],names[trio[2]]]
+		cell.focus_entered.connect(func(): ui.tale_index = n)
 		cells.append(cell)
 	var note := inscription(s)
 	ui.label(ui.sheet,note if note else "Plain paper    Unprinted                •    Printed                ?    Finish the window-seat conversation",15,ui.GREEN,true)
@@ -218,6 +291,7 @@ func build_index(ui) -> Array:
 	if printed and s.celebrated:
 		var label := "See the bound book" if note else "See the papers"
 		ui.button(footer,label+"    /    Ticket window",ui.view.bind(ui.game.evening_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Postscripts    /    P",ui.show_postscripts).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(footer,"Back to the ticket    /    Esc",ui.open.bind("finale"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return cells
 

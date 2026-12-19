@@ -541,7 +541,7 @@ func open(which: String):
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers"]:
 		register_tab = 0
 	dedication_ticket = null
-	if which not in ["finale","first_lamp","tales","tale_index"] and not (which=="seat" and seat_return=="tales"):
+	if which not in ["finale","first_lamp","tales","tale_index","postscripts"] and not (which=="seat" and seat_return=="tales"):
 		before_fill.clear()
 		night_picks.fill(-1)
 	clear_fiddle()
@@ -852,6 +852,8 @@ func open(which: String):
 			specials()
 		"tile":
 			counter_tile()
+		"postscripts":
+			s.charter.tales.build_postscripts(self,tale_index)
 		"tale_index":
 			if previous=="finale": tale_index = s.charter.tales.match_ticket(night_picks,tale_index)
 			tale_cells = s.charter.tales.build_index(self)
@@ -909,7 +911,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["compare","finale","tales","tale_index","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["compare","finale","tales","tale_index","postscripts","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -921,6 +923,10 @@ func open(which: String):
 		item.focus_neighbor_bottom = item.focus_next
 	if page=="tale_index":
 		s.charter.tales.focus_index(tale_cells,choices,tale_index)
+	elif page=="postscripts":
+		var tales = s.charter.tales
+		var row: int = tales.issues(tales.TALES[tale_index][2]).find(tale_index)
+		choices[row].grab_focus()
 	elif page=="postmarks":
 		focus_grid(cab_cells,choices)
 		cab_cells[postmark].grab_focus()
@@ -1774,6 +1780,10 @@ func choose_tile(i: int, pick: int):
 func browse_tales():
 	var n: int = s.charter.tales.number(night_picks)
 	read_tale(n if n>=0 else tale_index)
+
+func show_postscripts(n := -1):
+	if n>=0: tale_index = n
+	open("postscripts")
 
 func read_tale(n: int):
 	var current := get_viewport().gui_get_focus_owner()

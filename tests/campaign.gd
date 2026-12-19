@@ -833,6 +833,21 @@ func check_connections() -> bool:
 	assert(tales.suggest(copy,blank,0)==-1)
 	assert(tales.next(26,true)==0 and tales.next(0,false)==-1)
 	assert(tales.inscription(copy)=="")
+	var notes := []
+	for writer in 9:
+		var issues: Array = tales.issues(writer)
+		assert(issues.size()==3 and tales.postscript(copy,writer)=="")
+		for answer in 2:
+			copy.seats.choices[writer] = answer
+			var note: String = tales.postscript(copy,writer)
+			assert(note.length()>60 and note not in notes)
+			notes.append(note)
+			for issue in issues:
+				assert(tales.TALES[issue][2]==writer)
+				tales.printed ^= 1<<issue
+				assert(tales.postscript(copy,writer)=="")
+				tales.printed |= 1<<issue
+		copy.seats.choices[writer] = -1
 	copy.seats.choices.fill(0)
 	assert(tales.inscription(copy).contains("ticket"))
 	copy.seats.choices[2] = 1
