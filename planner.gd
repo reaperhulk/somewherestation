@@ -16,7 +16,9 @@ func effects(s, p: int, f: int) -> Array:
 		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
-	if s.introductions.rides(s,p,f):
+	if s.picnic.matches(s,p,f):
+		result.append("Picnic    /    "+s.picnic.gift(s,p))
+	elif s.introductions.rides(s,p,f):
 		result.append("Shared carriage with "+s.introductions.names(s,s.introductions.invited))
 	elif s.seats.reunion(s,p,f):
 		result.append("Reunion with "+s.letters.WRITERS[p*3+f])
@@ -82,6 +84,7 @@ func effects(s, p: int, f: int) -> Array:
 func tag(s, p: int, f: int) -> String:
 	if s.introductions.rides(s,p,f):
 		return "Carriage"
+	if s.picnic.matches(s,p,f): return "Picnic"
 	if s.letters.rides(s,p,f):
 		return "Reply" if s.celebrated else ["Reply","Reply + stamp","Reply + 2 stamps"][s.charter.awards(s,p,f).size()]
 	if not s.celebrated:
@@ -144,6 +147,8 @@ func build(ui, previous: int):
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
 	elif not s.celebrated and s.charter.waiting():
 		ui.copy("Passengers run down the rows, freight across the columns. Finish a waiting request to collect its stamp.")
+	elif s.introductions.punched==7:
+		ui.copy("Choose a passenger row and a freight column. Press I for the crew picnic.")
 	elif s.library.funded:
 		ui.copy("Choose a passenger row and a freight column to preview a trip.")
 	else:

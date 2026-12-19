@@ -513,6 +513,8 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="scales":
 				desk.leave_scales()
+			elif desk.page=="picnic":
+				desk.leave_picnic()
 			elif desk.page=="specials":
 				desk.open(desk.special_return)
 			elif desk.page=="carriage":
@@ -532,6 +534,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if event.keycode==KEY_I and desk.page in ["","planner"] and not moving and desk.controls.visible and service.introductions.punched==7:
+			desk.open("picnic")
 			return
 		if event.keycode==KEY_G and desk.log_button.is_visible_in_tree():
 			if desk.page=="register":

@@ -35,6 +35,7 @@ var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
 var last_report := ""
 var scales := preload("res://freight_scales.gd").new()
+var picnic := preload("res://picnic.gd").new()
 var introductions := preload("res://introductions.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
@@ -327,7 +328,9 @@ func dispatch() -> int:
 	seats.board(self,town)
 	introductions.board(self,town,manifest[1])
 	var notes := register.record(self,charges)
-	if introductions.aboard>=0:
+	if picnic.matches(self,town,manifest[1]):
+		notes.append(picnic.deliver(self,town))
+	elif introductions.aboard>=0:
 		notes.append("Shared carriage    •    "+introductions.names(self,introductions.aboard))
 	elif seats.aboard>=0 and seats.reunited[seats.aboard]:
 		notes.append("Reunion with "+letters.WRITERS[seats.aboard]+"    •    "+seats.REUNIONS[seats.aboard][0])
@@ -459,6 +462,8 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
+	if not picnic.dates.is_empty():
+		data.set_value("station","picnic",picnic.dates+picnic.visits)
 	if introductions.punched:
 		data.set_value("station","specials",introductions.punched)
 	data.set_value("station","editions",district.printed)
@@ -544,6 +549,8 @@ func restore(path: String) -> int:
 	introductions = preload("res://introductions.gd").new()
 	introductions.restore(self,data.get_value("station","introductions",false))
 	introductions.restore_punches(data.get_value("station","specials",0))
+	picnic = preload("res://picnic.gd").new()
+	picnic.restore(self,data.get_value("station","picnic",false))
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))

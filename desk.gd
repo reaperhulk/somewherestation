@@ -14,6 +14,7 @@ var scale_focus := -1
 var scale_return := ""
 var seat_index := -1
 var seat_return := ""
+var picnic_return := ""
 var special_return := "finale"
 var special_focus := 0
 var first_ride := false
@@ -653,8 +654,12 @@ func open(which: String):
 			else:
 				button(sheet,"Open the station",close,RED)
 			button(sheet,"Practice two trains",start_practice)
+		"picnic":
+			if previous!="picnic":
+				picnic_return = previous
+			picnic_page()
 		"specials":
-			if previous!="special":
+			if previous not in ["special","picnic"]:
 				special_return = previous
 				special_focus = seat_index%3 if previous=="carriage" else 0
 			specials()
@@ -712,7 +717,7 @@ func open(which: String):
 	elif directory:
 		directory.link_focus(choices[-1],previous)
 	elif page=="specials":
-		choices[special_focus].grab_focus()
+		choices[3 if previous=="picnic" else special_focus].grab_focus()
 	elif page=="gazette":
 		if previous=="clipping":
 			gazette_focus = clipping_site
@@ -2235,7 +2240,8 @@ func specials():
 	sheet.add_theme_constant_override("separation",7)
 	heading("Valley specials")
 	sheet.add_child(preload("res://special_ticket.gd").new(self))
-	copy("Bring three pairs together for each ride. Stay to the end for a punch. The day and your bookings stay the same.")
+	if book.punched!=7:
+		copy("Bring three pairs together for each ride. Stay to the end for a punch. The day and your bookings stay the same.")
 	for ride in 3:
 		var host: int = book.missing(ride)
 		var title: String = book.RIDES[ride]
@@ -2249,6 +2255,7 @@ func specials():
 	if book.punched==7:
 		label(sheet,"Three punches    /    A note from the crew",18,GREEN,true)
 		copy("“We saved you the seat on the left. It’s the one where you can see the station twice on the curve.”")
+		button(sheet,"Crew picnic    /    I",open.bind("picnic"))
 	button(sheet,"Back to the "+("carriage" if special_return=="carriage" else "ticket"),open.bind(special_return),INK)
 
 func meet_for_special(i: int):
@@ -2258,3 +2265,53 @@ func meet_for_special(i: int):
 func ride_special(ride: int):
 	special_focus = ride
 	game.night_train(ride)
+
+func begin_picnic():
+	if page=="picnic" and s.picnic.begin(s):
+		game.store_progress()
+		game.play_effect(preload("res://audio/clack.wav"))
+		open("picnic")
+
+func leave_picnic():
+	if picnic_return=="":
+		close()
+	else:
+		open(picnic_return)
+
+func picnic_page():
+	var trip = s.picnic
+	sheet.add_theme_constant_override("separation",7)
+	heading("Crew picnic    /    No. %d"%trip.number())
+	var complete: bool = trip.finished()
+	var ready: bool = trip.dates.is_empty()
+	if complete:
+		var last: int = trip.dates.find(trip.dates.max())
+		sheet.add_child(preload("res://picnic_print.gd").new(last))
+		label(sheet,trip.PLACES[last],20,RED,true)
+		copy(trip.ENDINGS[last])
+	else:
+		copy("Bring one guest from each town. Their first rides decide where to send freight. The last guest picks the picnic spot.")
+		if s.district.pledge>=0:
+			copy("Finish the donation first. Your guests will wait.")
+		else:
+			copy("Any order works. Press I at the depot to return.")
+	for town in 3:
+		var i: int = trip.host(town)
+		var name_text: String = s.letters.WRITERS[i]
+		var dest: int = trip.freight(s,town)
+		if not ready and trip.dates[town]:
+			label(sheet,"%s    /    Day %d    •    %s"%[name_text,trip.dates[town],trip.gift(s,town)],17,GREEN,true)
+			copy(trip.MOMENTS[i][s.seats.choices[i]])
+		else:
+			label(sheet,name_text+"    /    "+trip.gift(s,town)+"    •    "+trip.PLACES[town],17,GREEN,true)
+			var route: String = s.TOWNS[town]+" passengers    •    "+s.TOWNS[dest]+" freight"
+			if ready or s.district.pledge>=0:
+				copy(route)
+			else:
+				button(sheet,"Preview    /    "+route,preview_route.bind(town*3+dest),RED)
+	if ready or complete:
+		button(sheet,"Invite the next three" if complete else "Invite the crew",begin_picnic,RED)
+	if trip.visits.max()>0:
+		label(sheet,"Picnics    /    Red Bluff  %d    •    Cottonwood  %d    •    Silver Bend  %d"%trip.visits,15,RED)
+	var back: String = {"planner":"planner","specials":"specials"}.get(picnic_return,"train")
+	button(sheet,"Back to the "+back+"    /    Esc",leave_picnic,INK)

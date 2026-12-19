@@ -57,6 +57,14 @@ After the first pair meets, choose **Valley specials** from that meeting in **Sh
 
 Each traveler’s first conversation shapes the next part of their story. Watch the whole 16-second circuit for a ticket punch. All three punches reveal a note from the crew. **Esc** returns to the same selection early. You can replay any unlocked ride without spending money, advancing the day or losing a booking. Saved introductions count toward the three specials. **M** mutes the train and music together. Press it again to hear the score from the current point in the ride.
 
+### The crew picnic
+
+Once the crew punches all three Valley specials, choose **Crew picnic** on the ticket or press **I** at the depot. **Invite the crew** starts a picnic without changing any bookings. Each guest needs a passenger train to their town and a freight booking on the same train. Your first conversation with that guest determines the freight destination and what they bring to the table.
+
+Choose **Preview** to check a fare. Run the three services in any order, with as many ordinary trips in between as you like. Donated trips leave the invitation open. A picnic earns the regular fare and can share a train with other work. Progress saves at departure.
+
+The last guest chooses the spot. Finish in Red Bluff for the ledge, Cottonwood for the orchard or Silver Bend for the river. Press **I** to read the account. **Invite the next three** replaces the current account and rotates through the three sets of hosts on the special ticket. The count at each spot carries over.
+
 ### Balance the freight car
 
 Build the freight office, then press **Y** at the depot or choose **Freight → Freight scales**. Each charter shipment leaves a weigh slip as soon as you deliver the goods, even if the passengers are still waiting. Existing railways get credit for past shipments.
@@ -308,6 +316,7 @@ Give all three quilts, then open **J → Stained glass**. The freight clerk, In�
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
 | R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
+| I | Visit the crew picnic at the depot or in the planner after all three Valley specials are punched. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |

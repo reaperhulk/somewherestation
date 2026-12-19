@@ -1097,7 +1097,9 @@ func check_introductions(s) -> bool:
 	for bad in [true,{},-1,8,"7",null]:
 		book.restore_punches(bad)
 		assert(book.punched==0)
+	assert(not s.picnic.begin(s))
 	book.punched = 7
+	assert(check_picnics(s))
 	assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.introductions.punched==7)
 	var cfg := ConfigFile.new()
 	assert(cfg.load(path)==OK)
@@ -1108,5 +1110,44 @@ func check_introductions(s) -> bool:
 	cfg.erase_section_key("station","reunions")
 	assert(cfg.save(path)==OK and s.restore(path)==2)
 	assert(s.introductions.dates.count(0)==9 and not s.introductions.invite(s,0))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return true
+
+func check_picnics(s) -> bool:
+	var path := SLOT+".picnic"
+	assert(s.picnic.dates.is_empty())
+	for order in [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]:
+		assert(s.picnic.begin(s) and not s.picnic.begin(s))
+		var round_no: int = s.picnic.number()
+		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.picnic.dates==[0,0,0])
+		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0)
+		assert(s.picnic.dates==[0,0,0])
+		for town in order:
+			var host: int = s.picnic.host(town)
+			assert(host==town*3+(round_no-1)%3)
+			var freight: int = s.picnic.freight(s,town)
+			s.seats.choices[host] ^= 1
+			assert(freight!=s.picnic.freight(s,town))
+			s.seats.choices[host] ^= 1
+			s.district.pledge = 0
+			assert(not s.picnic.matches(s,town,freight))
+			s.district.pledge = -1
+			assert(s.picnic.matches(s,town,freight))
+			assert(s.book_pair(town,freight) and s.serve(2))
+			var fare: int = s.quote()
+			assert(s.dispatch()==fare and not s.picnic.matches(s,town,freight))
+			assert("Crew picnic" in s.register.entries[0].notes[0])
+			assert(s.register.valid(s.register.entries[0],s.day))
+			assert(s.save_game(path,2)==OK and s.restore(path)==2)
+			assert(s.picnic.dates[town]==s.day-1 and s.picnic.number()==round_no)
+		assert(s.picnic.finished() and s.picnic.dates.find(s.picnic.dates.max())==order[-1])
+		assert(s.picnic.PLACES[order[-1]] in s.register.entries[0].notes[0])
+	assert(s.picnic.visits==[2,2,2])
+	var cfg := ConfigFile.new()
+	assert(cfg.load(path)==OK)
+	for bad in [[1,2],{},[1,1,0,0,0,0],[s.day,0,0,0,0,0],[s.day-1,s.day-1,0,0,0,0],[0,0,0,s.day,0,0],[0,0,0,0,0,"0"]]:
+		cfg.set_value("station","picnic",bad)
+		assert(cfg.save(path)==OK and s.restore(path)==2 and s.picnic.dates.is_empty())
+		assert(s.introductions.punched==7)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true
