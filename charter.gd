@@ -93,6 +93,7 @@ func deliver(s, p: int, f: int, notes: Array) -> String:
 			letter = s.LETTERS[town][s.stamps[town]-1]
 			notes.append(letter)
 		else:
+			if next==GOODS: early_freight[3*town+s.stamps[town]] = s.day
 			held[town] = next
 			opened.append(s.TOWNS[town])
 			notes.append(s.TOWNS[town]+"    •    "+story(s,town))
@@ -168,6 +169,66 @@ func restore_dates(data: Variant, s):
 			return
 	dates = data.slice(0,9)
 	dedication = data[9]
+
+# A freight-first arrival is the only date missing from the stamp and
+# passenger book. Keep it even when the register rolls over.
+var early_freight := [0,0,0,0,0,0,0,0,0]
+
+func restore_freight(s, data: Variant):
+	if not s.integers(data,9,0): return
+	for i in 9:
+		var day: int = data[i]
+		if not day or day>=s.day or day in early_freight: continue
+		if i%3 and day<=absi(dates[i-1]): continue
+		if dates[i]<0:
+			if day>= -dates[i] or s.seats.days[i]!=-dates[i]: continue
+		elif i%3!=s.stamps[i/3] or held[i/3]!=GOODS:
+			continue
+		early_freight[i] = day
+
+func freight_day(s, i: int) -> int:
+	if dates[i]>0: return dates[i]
+	if dates[i]<0 and s.seats.days[i]>0 and s.seats.days[i]< -dates[i]:
+		return -dates[i]
+	return early_freight[i]
+
+# On the back of the ticket, the people who waited get the last word.
+# Each row is a through train, passengers first, then freight first.
+const MARGINS := [
+	["Marta marked the last stake with the stub of her ticket. The road begins where the punch went through.",
+	 "Marta used her shadow for the first survey mark. By the time the stakes came, the road had turned a little.",
+	 "We left the ribbon on the summit stake. Marta could pick it out from the train before we even stopped."],
+	["The boys rode home on the cart with the tin. Elena says you could hear them coming over every rut.",
+	 "The Ortegas kept the bucket from that first supper. Now it catches peaches from the porch roof.",
+	 "Elena knew which house was hers by the noise the rain made on the stack of tin."],
+	["Edith printed one ticket on the new press before we got it off the wagon. It says GOOD FOR ONE PUSH.",
+	 "Edith had the type ready. We could read the first headline in the mirror behind the barber’s chair.",
+	 "The blank page in the window filled up with penciled news. Edith printed it just as she found it."],
+	["Ben rode the last fence post down the ramp. Tomás charged him a nickel for the ride and gave him change.",
+	 "The calves stepped over the string. When the posts came, Ben tied it across the gate for a finish line.",
+	 "Tomás moved the whole fence a foot to the left so the meadowlark could keep her post."],
+	["The class counted the desks through the slats. They counted one twice and had to invent another pupil.",
+	 "The children had learned to write on the windowsills. Mrs. Reed put the new desks up against the glass.",
+	 "The porter sharpened every pencil. The class gave him all the shavings in a little paper hat."],
+	["Inés took the trees down to the creek in the same wagon that carried the pickers. Everyone held a branch.",
+	 "The children filled the six holes with water each morning. When the trees came, they had six little ponds.",
+	 "The agent brought the wet sacking back to Inés. She cut him a garden apron with a pocket for his watch."],
+	["Mr. Bell handed out the march on the train. The drummer had to turn the pages for both horns.",
+	 "The band knew one bar by heart. When the music came, Mr. Bell found they’d been playing the ending.",
+	 "Our porter knew the first three lines by heart. Mr. Bell gave him the fourth all to himself."],
+	["Ramón rolled a marble down the first pipe. His brother caught it in his hat at the fountain.",
+	 "The brothers marked the spring with a cup. By the time the pipes came, somebody had added a saucer.",
+	 "The children had named both ends of the pipe. Ramón let them decide which town got the fountain."],
+	["Dr. Chen and the nurses unpacked the crate on the way. The first bandage went on the porter’s thumb.",
+	 "The nurses kept the kettle on while they waited. By sundown the whole block had been in for tea.",
+	 "Dr. Chen kept the blue thread from the key. It still marks the page of her first house call."]
+]
+
+func margin(s, i: int) -> String:
+	if dates[i]>0: return MARGINS[i][0]
+	if dates[i]<0 and s.seats.days[i]:
+		return MARGINS[i][2 if s.seats.days[i]==-dates[i] else 1]
+	return s.LETTERS[i/3][i%3]
 
 func connections() -> int:
 	return dates.filter(func(d): return d<0).size()

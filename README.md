@@ -177,6 +177,10 @@ At the depot, point at a hook or use **Left** and **Right** to browse. Click or 
 
 Once you light Main Street, your dedication ticket shows the dates of all nine stamps. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
 
+Choose **Turn over** or press **F** to read the notes on the back. Each of the nine requests has three versions, depending on whether the travelers arrived first, the freight got there first or they rode together. The ticket keeps both dates even after the trip leaves the register. Older records may say **Earlier train** when the freight date is missing.
+
+On the back, click a number or press **1–9** to browse without changing the ride. Press **P** to pick or remove the stamp you’re reading. **F** or **Esc** turns the ticket face up.
+
 Click a stamp or press **1–9**, reading across each row, to choose one story per town. For example, press **2**, **5** and **8** to hear from Elena, Mrs. Reed and Ramón. Each story has a version for a single delivery and another for connecting trains. Filed stamps recall the original letter. Choose the same stamp again to restore the usual scene. Your selections stay on the ticket through lamp invitations and repeat rides, then clear when you leave the dedication. The Gazette keeps the stories you print.
 
 Choose one stamp in each row and finish the circuit to print a **Lantern tale**. For example, **2**, **5** and **8** print *A lesson in blue*. Elena’s answer to the class depends on where you suggested putting the blue tile. Choose **Read tale** back at the ticket. If you missed the window-seat conversation that supplies the ending, choose **Finish the story** and answer it there. Esc brings you back to the page.

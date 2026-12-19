@@ -724,6 +724,7 @@ func check_connections() -> bool:
 				for key in 9:
 					var s = Service.new()
 					assert(s.restore(SLOT)==2 and s.charter.held==first.charter.held)
+					assert(s.charter.freight_day(s,f*3+step)==1)
 					var a: int = key/3
 					var b: int = key%3
 					var forecast: Array = s.charter.awards(s,a,b)
@@ -731,6 +732,15 @@ func check_connections() -> bool:
 					assert(s.charter.held==first.charter.held)
 					var price: int = s.quote()
 					assert(s.dispatch()==price and s.register.total(0)==price)
+					if a==f:
+						assert(s.charter.margin(s,f*3+step)==s.charter.MARGINS[f*3+step][2])
+						assert(s.charter.freight_day(s,f*3+step)==1)
+					if b==p:
+						assert(s.charter.margin(s,p*3+step)==s.charter.MARGINS[p*3+step][1])
+						assert(s.charter.freight_day(s,p*3+step)==2)
+					if a==b and a!=p and a!=f:
+						assert(s.charter.margin(s,a*3+step)==s.charter.MARGINS[a*3+step][0])
+						assert(s.charter.freight_day(s,a*3+step)==2)
 					for i in 3:
 						var people := p==i or a==i
 						var goods := f==i or b==i
@@ -814,6 +824,17 @@ func check_connections() -> bool:
 		line.charter.tales.restore(line,bad)
 		assert(line.charter.tales.printed==0)
 	assert(copy.charter.dates==line.charter.dates and copy.charter.dedication==10)
+	assert(copy.charter.early_freight==[2,5,8,0,0,0,1,4,7])
+	var archive := ConfigFile.new()
+	assert(archive.load(SLOT)==OK)
+	archive.erase_section_key("station","early_freight")
+	assert(archive.save(SLOT)==OK and copy.restore(SLOT)==2)
+	assert(copy.charter.freight_day(copy,0)==0 and copy.charter.freight_day(copy,3)==3)
+	assert(copy.charter.margin(copy,0)==line.charter.margin(line,0))
+	for bad in [false,[1],["2",5,8,0,0,0,1,4,7],[3,2,6,1,1,1,2,9,10]]:
+		archive.set_value("station","early_freight",bad)
+		assert(archive.save(SLOT)==OK and copy.restore(SLOT)==2)
+		assert(copy.charter.early_freight.count(0)==9 and copy.charter.dates==line.charter.dates)
 	for bad in [false,[0],["1",0,0,0,0,0,0,0,0,10],[10,0,0,0,0,0,0,0,0,10],[3,2,0,0,0,0,0,0,0,10],[1,2,3,0,0,0,0,0,0,2]]:
 		var broken := ConfigFile.new()
 		assert(broken.load(SLOT)==OK)

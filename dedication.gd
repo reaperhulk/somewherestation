@@ -4,6 +4,8 @@ extends Control
 var desk
 var ledger
 var face: Font
+var reverse := false
+var entry := 0
 const GOLD := Color("ce9b50")
 const GREEN := Color("18463e")
 const RED := Color("963e27")
@@ -13,6 +15,8 @@ func setup(ui):
 	desk = ui
 	ledger = ui.s
 	face = ui.title_font
+	for choice in desk.night_picks:
+		if choice>=0: entry = choice
 	custom_minimum_size = Vector2(612,214)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
@@ -22,28 +26,81 @@ func stamp_rect(index: int) -> Rect2:
 
 func pick(index: int):
 	if desk.dedication_ticket!=self or desk.page!="finale": return
+	entry = index
+	if reverse:
+		queue_redraw()
+		return
+	mark()
+
+func mark():
+	var index := entry
 	var town := index/3
 	desk.night_picks[town] = -1 if desk.night_picks[town]==index else index
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
 
-func _get_tooltip(at: Vector2) -> String:
+func flip():
+	reverse = not reverse
+	queue_redraw()
+
+func turn_rect() -> Rect2:
+	return Rect2(size.x-158,15,138,31)
+
+func tab_rect(i: int) -> Rect2:
+	return Rect2(23+i*46,164,40,32)
+
+func mark_rect() -> Rect2:
+	return Rect2(size.x-168,164,145,32)
+
+func target(at: Vector2) -> int:
+	if turn_rect().has_point(at): return 9
+	if reverse and mark_rect().has_point(at): return 10
 	for i in 9:
-		if stamp_rect(i).has_point(at):
-			if desk.night_picks[i/3]==i: return "Restore the usual story"
-			return "Ride with "+ledger.letters.WRITERS[i]+"    /    "+ledger.CARGO[i/3][i%3]
-	return ""
+		var rect := tab_rect(i) if reverse else stamp_rect(i)
+		if rect.has_point(at): return i
+	return -1
+
+func _get_tooltip(at: Vector2) -> String:
+	var i := target(at)
+	if i==9: return "Back to the stamps" if reverse else "Read the notes on the back"
+	if i<0 or i==10: return ""
+	if not reverse and desk.night_picks[i/3]==i: return "Restore the usual story"
+	return ("Read about " if reverse else "Ride with ")+ledger.letters.WRITERS[i]+"    /    "+ledger.CARGO[i/3][i%3]
 
 func _gui_input(event):
 	if not (event is InputEventMouseMotion or event is InputEventMouseButton): return
-	mouse_default_cursor_shape = Control.CURSOR_ARROW
+	var i := target(event.position)
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if i>=0 else Control.CURSOR_ARROW
+	if i<0 or not event is InputEventMouseButton or not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT: return
+	if i==9: flip()
+	elif i==10: mark()
+	else: pick(i)
+	accept_event()
+
+func ink_button(rect: Rect2, text: String, color: Color, filled := true):
+	draw_rect(rect,color,filled,-1. if filled else 1.5)
+	draw_string(get_theme_default_font(),rect.position+Vector2(0,21),text,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,15,PAPER if filled else color)
+
+func draw_back(sans: Font):
+	var town := entry/3
+	var slot := entry%3
+	var book = ledger.charter
+	var title: String = "%d    /    %s    •    %s"%[entry+1,ledger.TOWNS[town],ledger.letters.WRITERS[entry]]
+	draw_string(face,Vector2(24,37),title,HORIZONTAL_ALIGNMENT_LEFT,-1,19,GREEN)
+	var goods: int = book.freight_day(ledger,entry)
+	var boarding: int = ledger.seats.days[entry]
+	for kind in 2:
+		var y := 72+23*kind
+		var day: int = boarding if kind==0 else goods
+		var when := "Day %d"%day if day else "Filed"
+		if not day and kind==1 and boarding and book.dates[entry]==-boarding: when = "Earlier train"
+		draw_string(sans,Vector2(24,y),when,HORIZONTAL_ALIGNMENT_LEFT,-1,15,RED)
+		draw_string(sans,Vector2(144,y),ledger.PEOPLE[town][slot] if kind==0 else ledger.CARGO[town][slot],HORIZONTAL_ALIGNMENT_LEFT,-1,16,GREEN)
+	draw_multiline_string(face,Vector2(24,123),book.margin(ledger,entry),HORIZONTAL_ALIGNMENT_LEFT,size.x-48,16,2,GREEN)
 	for i in 9:
-		if not stamp_rect(i).has_point(event.position): continue
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
-			pick(i)
-			accept_event()
-		return
+		var chosen: bool = desk.night_picks[i/3]==i
+		ink_button(tab_rect(i),str(i+1),RED if i==entry else GREEN,chosen or i==entry)
+	ink_button(mark_rect(),"Remove    /    P" if desk.night_picks[town]==entry else "Pick stamp    /    P",RED)
 
 func _draw():
 	var w := size.x
@@ -52,10 +109,14 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),PAPER)
 	for i in [4,8]:
 		draw_rect(Rect2(i,i,w-2*i,size.y-2*i),GOLD,false,1)
+	ink_button(turn_rect(),"Stamps    /    F" if reverse else "Turn over    /    F",GREEN)
+	draw_dashed_line(Vector2(10,52),Vector2(w-10,52),GOLD,1,5)
+	if reverse:
+		draw_back(sans)
+		return
 	draw_string(face,Vector2(25,37),"Click a stamp or press 1–9",HORIZONTAL_ALIGNMENT_LEFT,-1,16,GREEN)
 	var day := "DAY %d"%book.dedication if book.dedication else "1887"
-	draw_string(sans,Vector2(0,36),"DEDICATION     /     "+day,HORIZONTAL_ALIGNMENT_RIGHT,w-24,15,RED)
-	draw_dashed_line(Vector2(10,49),Vector2(w-10,49),GOLD,1,5)
+	draw_string(sans,Vector2(0,36),"DEDICATION    /    "+day,HORIZONTAL_ALIGNMENT_RIGHT,w-177,14,RED)
 	for town in 3:
 		var y := 74.0+town*40.0
 		draw_string(face,Vector2(25,y+6),ledger.TOWNS[town],HORIZONTAL_ALIGNMENT_LEFT,-1,18,GREEN)

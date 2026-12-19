@@ -511,6 +511,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if letters.count() or letters.draft>=0:
 		data.set_value("station","answers",letters.dates+[letters.draft])
 	data.set_value("station","charter_dates",charter.dates+[charter.dedication])
+	if charter.early_freight.count(0)<9:
+		data.set_value("station","early_freight",charter.early_freight)
 	if charter.tales.printed:
 		data.set_value("station","lantern_tales",charter.tales.printed)
 	if charter.tiles:
@@ -670,6 +672,7 @@ func try_restore(path: String) -> int:
 		yard.restore_encores(data.get_value("station","encores",false),day)
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))
+	charter.restore_freight(self,data.get_value("station","early_freight",false))
 	var guest = data.get_value("station","first_lamp",-1)
 	if guest is int: charter.invite(self,guest)
 	charter.tales.restore(self,data.get_value("station","lantern_tales",0))

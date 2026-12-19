@@ -682,7 +682,8 @@ func _unhandled_input(event):
 			elif desk.page in ["first_lamp","tales","tale_index"]:
 				desk.open("finale")
 			elif desk.page=="finale":
-				desk.leave_dedication()
+				if desk.dedication_ticket.reverse: desk.dedication_ticket.flip()
+				else: desk.leave_dedication()
 			elif desk.page=="receipts":
 				desk.open("lost")
 			elif desk.page=="charts":
@@ -741,6 +742,13 @@ func _unhandled_input(event):
 		if event.keycode==KEY_I and desk.page in ["finale","tales"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.open("tale_index")
 			return
+		if desk.page=="finale" and not event.alt_pressed:
+			if event.keycode==KEY_F:
+				desk.dedication_ticket.flip()
+				return
+			if event.keycode==KEY_P and desk.dedication_ticket.reverse:
+				desk.dedication_ticket.mark()
+				return
 		if desk.page=="finale" and event.keycode>=KEY_1 and event.keycode<=KEY_9 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.dedication_ticket.pick(event.keycode-KEY_1)
 			return
