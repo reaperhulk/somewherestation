@@ -1,0 +1,48 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 640 640">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0.7">
+    <stop stop-color="#b16935"/><stop offset=".26" stop-color="#ffe19e"/>
+    <stop offset=".5" stop-color="#cb8942"/><stop offset=".78" stop-color="#fff2be"/>
+    <stop offset="1" stop-color="#ac5423"/>
+  </linearGradient>
+  <radialGradient id="pool">
+    <stop offset=".4" stop-color="#072e39"/><stop offset=".58" stop-color="#177574"/>
+    <stop offset=".92" stop-color="#0d484e"/><stop offset="1" stop-color="#092c34"/>
+  </radialGradient>
+  <g id="spoke">
+    <path d="M-12 -305H12V-235H-12Z" fill="#632919"/>
+    <path d="M-10 -305H8V-235H-10Z" fill="#be6838"/>
+    <path d="M-9 -304V-236" stroke="#f4b564" stroke-width="3"/>
+    <circle cy="-271" r="5" fill="#572717"/><circle cy="-272" r="3.5" fill="#f7d182"/>
+  </g>
+  <g id="petal">
+    <path d="M0 -200Q-48 -154 0 -110Q48 -154 0 -200Z" fill="#b73921" stroke="#ffce70" stroke-width="3"/>
+    <path d="M0 -185L9 -157L0 -135L-9 -157Z" fill="#ffe49e"/>
+    <path d="M-25 -123Q-64 -138 -47 -189Q-21 -168 -25 -123" fill="#51ac95" stroke="#edc47a" stroke-width="2"/>
+    <circle cx="-32" cy="-196" r="5" fill="#f8d791"/>
+  </g>
+  <g id="quarter">
+    <use xlink:href="#spoke"/><use xlink:href="#spoke" transform="rotate(11.25)"/>
+    <use xlink:href="#spoke" transform="rotate(22.5)"/><use xlink:href="#spoke" transform="rotate(33.75)"/>
+    <use xlink:href="#spoke" transform="rotate(45)"/><use xlink:href="#spoke" transform="rotate(56.25)"/>
+    <use xlink:href="#spoke" transform="rotate(67.5)"/><use xlink:href="#spoke" transform="rotate(78.75)"/>
+    <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(30)"/><use xlink:href="#petal" transform="rotate(60)"/>
+  </g>
+</defs>
+<g transform="translate(320 320)">
+  <rect x="-320" y="-320" width="640" height="640" fill="#491b10"/>
+  <rect x="-315" y="-315" width="630" height="630" rx="16" fill="#7a291e" stroke="url(#gold)" stroke-width="4"/>
+  <circle r="310" fill="#112634"/>
+  <circle r="214" fill="url(#pool)" stroke="#b7632d" stroke-width="5"/>
+  <circle r="207" fill="none" stroke="#ffdf8f" stroke-width="2"/>
+  <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90)"/>
+  <use xlink:href="#quarter" transform="rotate(180)"/><use xlink:href="#quarter" transform="rotate(270)"/>
+  <g fill="none" stroke="url(#gold)">
+    <circle r="313" stroke-width="10"/><circle r="226" stroke-width="10"/>
+    <circle r="114" stroke-width="5"/>
+  </g>
+  <g fill="none" stroke="#fff1bc" stroke-width="2">
+    <circle r="310"/><circle r="223"/>
+  </g>
+</g>
+</svg>

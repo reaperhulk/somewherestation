@@ -14,22 +14,33 @@ func build(n: int):
 		for z in [-.231,.231]:
 			part(Vector3(x,-.432,z),Vector3(.069,.566,.069),WOOD)
 			part(Vector3(x,-.22,z),Vector3(.077,.049,.077),BRASS)
-	for trim in [[-.174,.052,.661,"67331c"],[-.137,.018,.64,BRASS],[-.081,.097,.606,"146360"],[-.03,.019,.629,BRASS],[-.012,.026,.642,"7f4126"]]:
+	for trim in [[-.174,.052,.661,"67331c"],[-.137,.018,.64,BRASS],[-.081,.097,.606,"146360"],[-.03,.019,.629,BRASS],[-.008,.034,.642,"7f4126"]]:
 		part(Vector3.UP*trim[0],Vector3(trim[2],trim[1],trim[2]),trim[3])
 	for i in 3:
 		var p := Vector3((i-1)*.154,-.082,-.306)
 		part(p,Vector3(.052,.052,.009),BRASS,Vector3(0,0,PI/4))
 		part(p+Vector3.FORWARD*.008,Vector3(.034,.034,.011),TRIM if i<n else IRON,Vector3(0,0,PI/4))
-	for pair in [[.591,BRASS],[.569,IRON],[.477,BRASS],[.452,"287664"]]:
-		part(Vector3.UP*(.014-.021*pair[0]),Vector3(pair[0],.014,pair[0]),pair[1],Vector3.ZERO,1)
-	for i in 24:
-		var angle := i*TAU/24.
-		part(Vector3(.261,.011,0).rotated(Vector3.UP,angle),Vector3(.048,.009,.013),"b07544",Vector3(0,angle,0))
-	part(Vector3.UP*.046,Vector3(.195,.076,.195),"9c3c27",Vector3.ZERO,1)
-	part(Vector3.UP*.092,Vector3(.213,.023,.213),BRASS,Vector3.ZERO,1)
 	finish()
+	# The wheel centers sit 65 mm either side of each car's midpoint.
+	# Their paths have radii hypot(261 ± 45, 65) = 226 and 313 mm.
+	var plate := MeshInstance3D.new()
+	var enamel := StandardMaterial3D.new()
+	enamel.albedo_texture = preload("res://art/clockwork.svg")
+	enamel.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	enamel.metallic = .23
+	enamel.roughness = .38
+	var face := PlaneMesh.new()
+	face.size = Vector2(.64,.64)
+	face.material = enamel
+	plate.mesh = face
+	plate.position.y = .01
+	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plate.visibility_range_end = 16.
+	add_child(plate)
 	train = preload("res://model.gd").new()
 	add_child(train)
+	train.part(Vector3.UP*.046,Vector3(.195,.076,.195),"9c3c27",Vector3.ZERO,1)
+	train.part(Vector3.UP*.092,Vector3(.213,.023,.213),BRASS,Vector3.ZERO,1)
 	train.part(Vector3.UP*.145,Vector3(.037,.102,.037),BRASS,Vector3.ZERO,1)
 	for side in [-1,1]:
 		train.part(Vector3(.033*side,.201,0),Vector3(.079,.014,.079),BRASS,Vector3(PI/2,0,0),1)
@@ -52,9 +63,13 @@ func carriage(i: int):
 	train.part(Vector3.UP*.049,Vector3(.208,.027,.103),["902d22","774126","c54327"][i])
 	for side in [-1,1]:
 		for x in [-.065,.065]:
-			train.part(Vector3(x,.032,side*.049),Vector3(.044,.014,.044),IRON,Vector3(PI/2,0,0),1)
-			train.part(Vector3(x,.032,side*.057),Vector3(.022,.006,.022),BRASS,Vector3(PI/2,0,0),1)
+			train.part(Vector3(x,.032,side*.045),Vector3(.044,.014,.044),IRON,Vector3(PI/2,0,0),1)
+			train.part(Vector3(x,.032,side*.053),Vector3(.022,.006,.022),BRASS,Vector3(PI/2,0,0),1)
 	if i==0:
+		train.part(Vector3(.103,.096,0),Vector3(.069,.012,.069),IRON,Vector3(0,0,PI/2),1)
+		train.part(Vector3(.112,.096,0),Vector3(.038,.009,.038),TRIM,Vector3(0,0,PI/2),1)
+		for side in [-1,1]:
+			train.part(Vector3(.026,.069,side*.044),Vector3(.124,.008,.009),BRASS)
 		train.part(Vector3(.033,.096,0),Vector3(.081,.14,.081),IRON,Vector3(0,0,PI/2),1)
 		for x in [.098,.014]: train.part(Vector3(x,.096,0),Vector3(.086,.012,.086),BRASS,Vector3(0,0,PI/2),1)
 		train.part(Vector3(.066,.15,0),Vector3(.042,.064,.042),IRON,Vector3.ZERO,1)
@@ -65,10 +80,12 @@ func carriage(i: int):
 	else:
 		train.part(Vector3.UP*.101,Vector3(.187,.085,.095),"aa6129" if i==1 else "b4351c")
 		train.part(Vector3.UP*.149,Vector3(.204,.019,.111),TRIM)
+		for h in [.076,.135]:
+			train.part(Vector3.UP*h,Vector3(.19,.005,.098),BRASS)
 		if i==1:
 			for k in 4: train.part(Vector3((k-1.5)*.042,.108,0),Vector3(.031,.042,.099),"ffd582")
 		else:
-			for tilt in [-.75,.75]: train.part(Vector3.UP*.103,Vector3(.012,.102,.098),WOOD,Vector3(0,0,tilt))
+			for tilt in [-.75,.75]: train.part(Vector3.UP*.103,Vector3(.012,.102,.1),WOOD,Vector3(0,0,tilt))
 
 func wind(book, game):
 	melody = book.score()

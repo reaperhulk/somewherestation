@@ -1197,6 +1197,20 @@ To repeat the captures, run the following from the project root. Save the result
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/harvest_budget.gd -- --integration
 ```
 
+The Little Limited’s enamel face carries the rails and sleepers in one textured plane. The wheels follow circles of radius 226 and 313 mm on the tabletop. Compared with 70294e2, each close-up submits 302 fewer visible primitives and 304 fewer shadow primitives, saving one shadow draw. The texture adds a 1024 × 1024 image with mipmaps. These are submission counts on Linux software Vulkan at 960 × 540. They do not measure GPU time on a Mac.
+
+| Music box close-up | Visible calls / primitives | Shadow calls / primitives |
+| --- | ---: | ---: |
+| Eco | 13 / 20,534 | 7 / 5,652 |
+| Balanced | 13 / 21,750 | 7 / 5,652 |
+| Ultra | 13 / 22,398 | 9 / 8,112 |
+
+The benchmark saves two positions per preset in `build/box-*.png` and also checks the whole railway. At that distance, hiding the music box explicitly must leave both the visible and shadow counts unchanged.
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/clockwork_budget.gd -- --integration
+```
+
 With the fair and North Row built, all twelve fixed-step images matched cee4fec pixel for pixel at 960 × 540 on Linux software Vulkan. Draw calls were unchanged. The table gives the reduction in submitted triangles per frame. This measures geometry savings only. Mac frame times remain unmeasured.
 
 | View | Eco | Balanced | Ultra |
