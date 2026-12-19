@@ -1153,6 +1153,11 @@ func run():
 			assert(hand.y>keeper.SHOULDER.y)
 			var head: Transform3D = keeper.parts[game.scenery.HEAD].get_instance_transform(0)
 			assert(head.basis.z.x< -0.3)
+			if render:
+				var face: Transform3D = keeper.parts[1].get_instance_transform(keeper.bezel)
+				assert(keeper.parts[1].get_instance_custom_data(keeper.bezel).r==keeper.DIAL)
+				assert((face*(Vector3.UP*.5)).is_equal_approx(keeper.FACE+Vector3.BACK*.019))
+				assert((face*(Vector3.BACK*.4)).y<keeper.FACE.y)
 			var minutes: Transform3D = keeper.parts[0].get_instance_transform(keeper.hands)
 			assert(minutes.basis.y.normalized().x>0.92)
 			await capture("ticket-window")

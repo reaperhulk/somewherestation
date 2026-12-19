@@ -4,6 +4,7 @@ shader_type spatial;
 uniform sampler2D signs : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
+uniform sampler2D dial : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D travelers : filter_linear_mipmap, repeat_disable;
 uniform float dusk;
 uniform bool occupied;
@@ -65,6 +66,10 @@ void vertex(){
 		}
 		VERTEX.y += rise*down/(band ? .022 : .44);
 		material = 0.;
+	} else if (material==60.) {
+		// The bezel turns a quarter turn about X. Local +Z runs down.
+		material = NORMAL.y>.9 ? -22. : 2.;
+		object_p.xy = p.xz/.389+.5;
 	} else if (material==59.) {
 		// Lay the lining out in metres on vertical faces. Turn the fascia
 		// and center the shaft pattern between its two wooden collars.
@@ -631,6 +636,18 @@ void fragment(){
 			if (contact_weight.y!=0.) shade = max(shade,cart_shade(at,cart_b,contact_weight.y));
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
+		}
+	} else if (material< -21.5) {
+		vec4 enamel = texture(dial,object_p.xy);
+		// The last texel touches the rim at three o’clock. Keep clamped
+		// edge samples from streaking out across the surrounding brass.
+		vec2 offset = object_p.xy-.5;
+		if (dot(offset,offset)<=.25 && enamel.a>=.5) {
+			ALBEDO = enamel.rgb;
+			NORMAL = N;
+			ROUGHNESS = 1.;
+		} else {
+			metal = true;
 		}
 	} else if (material< -20.5) {
 		vec2 p = object_p.xy;

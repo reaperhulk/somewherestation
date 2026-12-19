@@ -7,7 +7,8 @@ const STAFF_CENTER := Vector3(0,0.106,0)
 const STAFF_SIZE := Vector3(0.025,0.37,0.025)
 const HOIST := Vector3(0.011,0.208,0)
 var flag := MeshInstance3D.new()
-var dial := MeshInstance3D.new()
+const DIAL := 60
+var bezel: int
 var hands: int
 var sleeve: int
 var glove: int
@@ -79,24 +80,10 @@ func timepiece(m):
 	m.part(FACE+Vector3(0,0.227,-0.038),Vector3(0.061,0.036,0.061),m.IRON)
 	m.part(FACE+Vector3(0,0.243,-0.126),Vector3(0.085,0.021,0.234),m.BRASS)
 	m.part(FACE-Vector3.BACK*0.085,Vector3(0.47,0.132,0.47),m.IRON,axis,1)
-	m.part(FACE-Vector3.BACK*0.026,Vector3(0.426,0.042,0.426),m.BRASS,axis,1)
-	m.part(FACE,Vector3(0.383,0.019,0.383),"fff3d6",axis,1)
-	for i in 12:
-		var angle := TAU*i/12
-		m.part(FACE+Vector3(0,0.157,0.013).rotated(Vector3.BACK,angle),Vector3(0.023 if i%3==0 else 0.013,0.043,0.008),m.IRON,Vector3(0,0,angle))
-	# One cutout over the large, legible hour marks near the station.
-	var paint := StandardMaterial3D.new()
-	paint.albedo_texture = preload("res://art/dial.png")
-	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	paint.alpha_scissor_threshold = 0.5
-	var plate := QuadMesh.new()
-	plate.size = Vector2.ONE*0.389
-	plate.material = paint
-	dial.mesh = plate
-	dial.position = FACE+Vector3.BACK*0.019
-	dial.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	dial.visibility_range_end = 12
-	m.add_child(dial)
+	# Bring the brass face up to the old dial plane, just behind the
+	# minute hand. Both the enamel and hour marks live on this cap.
+	bezel = m.groups[1].size()
+	m.part(FACE-Vector3.BACK*.014,Vector3(.426,.066,.426),m.BRASS,axis,1,DIAL)
 	m.part(FACE+Vector3.BACK*0.045,Vector3(0.032,0.017,0.032),m.BRASS,axis,1)
 	hands = m.groups[0].size()
 	for i in 4:

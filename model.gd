@@ -235,6 +235,7 @@ func part_mesh(shape: int) -> Mesh:
 				mat.set_shader_parameter("travelers",preload("res://art/travelers.svg"))
 			mat.set_shader_parameter("signs",preload("res://art/signs.png"))
 		elif shape==1:
+			if not large_wheels: mat.set_shader_parameter("dial",preload("res://art/dial.png"))
 			mat.set_shader_parameter("signs",preload("res://art/cask_marks.svg"))
 		mat.set_shader_parameter("wood",preload("res://art/timber.png"))
 		mat.set_shader_parameter("rock",preload("res://art/grit.png"))
@@ -474,7 +475,6 @@ func show_lamps(club):
 
 func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
-	platform.dial.visible = not enabled
 	platform.flag.visible = not enabled
 	mail_batch.mesh.material.set_shader_parameter("platform_cutaway",enabled)
 	for node in depot_only:
