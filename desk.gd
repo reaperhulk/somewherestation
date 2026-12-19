@@ -1016,7 +1016,8 @@ func scale_board():
 	elif not s.celebrated and scales.count()<9:
 		copy("Send freight for another charter request to unlock its weigh slip.")
 	if scales.count()==9:
-		button(sheet,"Switching yard    /    %d of 9 lists"%(9-s.yard.best.count(0)),open_yard)
+		var progress: String = "%d of 9 lists"%(9-s.yard.best.count(0)) if 0 in s.yard.best else "%d extras cleared"%s.yard.cleared
+		button(sheet,"Switching yard    /    "+progress,open_yard)
 	if scales.count():
 		button(sheet,"Visit the crates    /    Freight office",view.bind(game.crate_view),RED)
 	button(sheet,"Back to freight" if scale_return=="freight" else "Back to the train",leave_scales,INK)
@@ -2495,9 +2496,13 @@ func switching_board():
 	var yard = s.yard
 	var n: int = yard.index
 	sheet.add_theme_constant_override("separation",7)
-	heading("Switching yard    /    "+yard.TITLES[n])
-	var record: String = "Best  %d"%yard.best[n] if yard.best[n] else "First run"
-	label(sheet,"List %d of 9    •    Moves  %d    •    %s"%[n+1,yard.moves,record],17,GREEN,true)
+	heading("Switching yard    /    "+yard.title())
+	var extra: bool = n==yard.EXTRA
+	if extra:
+		label(sheet,"Moves  %d    •    Shortest  %d    •    Cleared  %d    •    Perfect  %d"%[yard.moves,yard.minimum_moves(),yard.cleared,yard.perfect],17,GREEN,true)
+	else:
+		var record: String = "Best  %d"%yard.best[n] if yard.best[n] else "First run"
+		label(sheet,"List %d of 9    •    Moves  %d    •    %s"%[n+1,yard.moves,record],17,GREEN,true)
 	var done: bool = yard.tracks==yard.GOAL
 	if not done:
 		copy("Match each car’s letter to its town. Choose a track to lift the rightmost car, then another to set it down. Three cars fit on a track.")
@@ -2505,9 +2510,17 @@ func switching_board():
 	if done:
 		var perfect: bool = yard.moves==yard.minimum_moves()
 		label(sheet,"All three tracks ready"+("    •    Fewest possible moves" if perfect else ""),18,GREEN,true)
-		copy(yard.NOTES[n])
-		button(sheet,"Next list    /    "+yard.TITLES[(n+1)%9],yard_list.bind((n+1)%9),RED)
-		button(sheet,"Run this list again",yard_list.bind(n))
+		copy(yard.receipt())
+		if extra:
+			button(sheet,"Next extra    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA),RED)
+			button(sheet,"Return to the nine lists",yard_list.bind(0))
+		else:
+			button(sheet,"Next list    /    "+yard.TITLES[(n+1)%9],yard_list.bind((n+1)%9),RED)
+			var replay := HBoxContainer.new()
+			sheet.add_child(replay)
+			button(replay,"Run this list again",yard_list.bind(n)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if 0 not in yard.best:
+				button(replay,"Extra work    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cars: int = (9-yard.best.count(0))/3
 		var gift: String = ["Wooden engine","Red Bluff car","Cottonwood car","Silver Bend car"][cars]
 		button(sheet,"Visit the toy train    /    "+gift,view.bind(game.toy_view))
@@ -2524,8 +2537,12 @@ func switching_board():
 		button(tools,"Undo",yard_undo).disabled = yard.undo_stack.is_empty()
 		button(tools,"Show a move",yard_help)
 		button(tools,"Reset list",yard_list.bind(n))
-		if yard.best[n]:
+		if extra:
+			button(tools,"Nine lists",yard_list.bind(0))
+		elif yard.best[n]:
 			button(tools,"Next list",yard_list.bind((n+1)%9))
+			if 0 not in yard.best:
+				button(tools,"Extra work",yard_list.bind(yard.EXTRA))
 		for item in tools.get_children():
 			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button(sheet,"Back to freight scales    /    Esc",open.bind("scales"),INK)

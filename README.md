@@ -91,6 +91,8 @@ Click a track or press **1**, **2** or **3** to lift its rightmost car. Choose a
 
 Finish each list to read a note from the valley and unlock the next. The nine lists take between three and fifteen moves with perfect play. Replay any finished list to improve your record. The game saves your current arrangement, undo history and personal bests. **Esc** returns to the scales. The board leaves your train, fares and bookings alone.
 
+After list nine, choose **Extra work** for a rotating set of 838 more puzzles. None repeats until you’ve played the whole set. Each takes five to fifteen moves on its shortest route. The board keeps separate counts for extras cleared and perfect finishes. The last car you move decides which of six delivery notes you’ll read. Leave with **Esc** to keep your place. Switching back to **Nine lists** resets the unfinished board and keeps both counts.
+
 After your first list the crew leaves a wooden engine on the freight office crates. Lists three, six and nine add painted cars for Red Bluff, Cottonwood and Silver Bend. Choose **Visit the toy train** on a finished list for a close-up, or **Visit the crates** at the scales to see it above the labels. Your best scores determine which pieces appear, including in older saves.
 
 ### Answer the letters

@@ -64,8 +64,8 @@ func collect(ui) -> Array:
 			entries.append(["Copper Hotel    /    "+s.hotel.task(town),ui.meet_guest.bind(town)])
 	if s.scales.count()==9:
 		var yard = s.yard
-		if yard.tracks!=yard.GOAL and (yard.moves or (yard.best[0] and 0 in yard.best)):
-			entries.append(["Switching yard    /    "+yard.TITLES[yard.index],switches.bind(ui)])
+		if yard.tracks!=yard.GOAL and (yard.index==yard.EXTRA or yard.moves or (yard.best[0] and 0 in yard.best)):
+			entries.append(["Switching yard    /    "+yard.title(),switches.bind(ui)])
 		elif yard.best[0] and 0 in yard.best:
 			entries.append(["Switching yard    /    %d of 9 lists"%(9-yard.best.count(0)),switches.bind(ui)])
 	else:

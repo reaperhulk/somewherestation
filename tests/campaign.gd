@@ -1225,6 +1225,8 @@ func check_yard() -> bool:
 					var neighbor := Yard.transfer(row,a,b)
 					assert(Yard.transfer(neighbor,b,a)==row)
 					assert(absi(Yard.guide[neighbor].z-move.z)<=1)
+	s.yard.start(Yard.EXTRA)
+	assert(s.yard.index==0)
 	s.yard.start(1)
 	assert(s.yard.index==0 and not s.yard.move(1,1) and not s.yard.move(-1,0))
 	for n in 9:
@@ -1241,6 +1243,42 @@ func check_yard() -> bool:
 				assert(s.yard.move(step.x,step.y))
 		assert(s.yard.tracks==Yard.GOAL and s.yard.best[n]==s.yard.minimum_moves())
 		assert(not s.yard.undo() and not s.yard.move(0,1))
+	var classic := Yard.new()
+	classic.restore(s.yard.pack().slice(0,5))
+	assert(classic.best==s.yard.best and classic.index==8 and not classic.cleared)
+	assert(Yard.extras.size()==838)
+	var seen := {}
+	var notes := {}
+	for serial in Yard.extras.size():
+		s.yard.start(Yard.EXTRA)
+		var row: Array = s.yard.tracks
+		assert(not seen.has(row) and row not in Yard.LISTS and s.yard.minimum_moves()>=5)
+		seen[row] = true
+		var target: int = s.yard.minimum_moves()
+		for j in target:
+			var hint: Vector3i = s.yard.hint()
+			assert(s.yard.move(hint.x,hint.y))
+			if serial==0 and j in [0,target-1]:
+				var saved: Array = s.yard.pack().duplicate(true)
+				assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2 and s.yard.pack()==saved)
+				if j==0:
+					assert(s.yard.undo() and s.yard.tracks==row and s.yard.move(hint.x,hint.y))
+		assert(s.yard.tracks==Yard.GOAL and s.yard.cleared==serial+1 and s.yard.perfect==serial+1)
+		notes[s.yard.receipt()] = true
+	assert(notes.size()==6 and Yard.extra_row(seen.size())==Yard.extra_row(0))
+	for invalid in [[-1,0],[2,3],[false,1],[0,0]]:
+		var broken: Array = s.yard.pack().slice(0,5)+invalid
+		var fresh := Yard.new()
+		fresh.restore(broken)
+		assert(fresh.index==0 and not fresh.best[0])
+	s.yard.start(Yard.EXTRA)
+	var detour: Vector3i = s.yard.hint()
+	assert(s.yard.move(detour.x,detour.y) and s.yard.move(detour.y,detour.x))
+	for j in s.yard.minimum_moves():
+		var step: Vector3i = s.yard.hint()
+		assert(s.yard.move(step.x,step.y))
+	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+	assert(s.yard.cleared==839 and s.yard.perfect==838 and s.yard.moves==s.yard.minimum_moves()+2)
 	s.yard.start(0)
 	for i in 20:
 		assert(s.yard.move(0,1) and s.yard.move(1,0))
