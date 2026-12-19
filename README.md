@@ -502,6 +502,8 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Animated engine crew | 61 / 82,506 | 61 / 86,374 | 75 / 116,088 |
 | Tapered oak casks | 61 / 82,154 | 61 / 86,022 | 75 / 115,560 |
 | Kerosene reflector and smokebox fasteners | 61 / 81,962 | 61 / 85,830 | 75 / 115,164 |
+| Before tender rebuild, 7400b10 | 61 / 82,058 | 61 / 85,926 | 75 / 115,260 |
+| Riveted tender and coal bunker | 61 / 81,878 | 61 / 85,746 | 75 / 114,990 |
 
 The depot casks and apple and honey shipments use two tapered halves apiece. Four iron hoops, rivets, stave joints and a fitted lid share those surfaces. Each depot cask now takes 88 triangles per pass, down from 132. Each freight cask dropped from 220 to 88. The route counters include the depot. They do not measure the extra shading on visible casks or predict Mac frame rates.
 
@@ -528,6 +530,8 @@ The window shader draws brass catches, sashes, blinds and four illustrated silho
 The six picnic paintings share one surface on the passenger coach, with four triangles per earned destination and no shadow passes. Beyond 18 units the renderer skips the paintings. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when a new location is earned.
 
 The crew’s sleeves, caps, hands and head cores share the locomotive’s box and cylinder batches. The two sculpted faces use one shadowless draw within eight units. The crew holds still between 16% and 85% of the circuit, so the game skips all 18 joint transforms during that stretch. The rendered test samples the first two seconds at 60 Hz, checking the elbows, head pivots and staggered signals.
+
+Press **W** to look down into the coal bunker or open the **tender** image in the Linux gallery. The load has 63 lumps with shared seams and individually tilted ridges. The tank, timber frame, bunker walls and coal use one cached surface. Painted double lining and rivets replace the eight raised trim bars. This takes 450 triangles per pass, down from 540. The valley test checks the projected area, winding and clearance around the filler neck. The wheel and hatch cylinders draw separately. The earlier measurements came from Linux CI and the new ones from local software Vulkan. These counts omit pixel shading costs and cannot predict Mac frame rates.
 
 The tender and carriages use 12 segments per small wheel while the engine keeps 16. The four large drivers share one 524-triangle casting with a 24-sided tire, 12 tapered spokes, a counterweight opposite the crank and a 12-sided hub. Two solid axles cast shadows. The wheels and rods receive shadows and skip the shadow pass. Updating four wheels and twelve linkage parts takes 16 instance transforms per movement step, down from 36.
 

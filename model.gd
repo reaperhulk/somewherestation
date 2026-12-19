@@ -699,25 +699,14 @@ func ranch():
 				part(Vector3(x+0.36,y,2.08),Vector3(0.73,0.1,0.06),"b67842")
 
 func tender():
-	part(Vector3(0,0.64,0),Vector3(2.12,0.21,1.04),WOOD)
-	part(Vector3(0,1.06,0),Vector3(1.99,0.74,1.01),IRON)
+	add_child(preload("res://tender.gd").new())
 	for z in [-0.52,0.52]:
-		for y in [0.82,1.33]:
-			part(Vector3(0,y,z),Vector3(1.92,0.032,0.04),BRASS)
-		for x in [-0.96,0.96]:
-			part(Vector3(x,1.06,z),Vector3(0.032,0.53,0.04),BRASS)
 		for x in TENDER_AXLES:
 			part(Vector3(x,0.38,z*0.84),Vector3(0.39,0.115,0.39),IRON,Vector3(PI/2,0,0),1,7)
-	rng.seed = 902
 	# Leave the rear deck clear for the filler neck.
 	var neck := preload("res://water_crane.gd").HATCH
 	for ring in [[-0.054,0.127,0.41,IRON],[0.003,0.035,0.43,BRASS],[0.022,0.007,0.34,"12191c"]]:
 		part(neck+Vector3.UP*ring[0],Vector3(ring[2],ring[1],ring[2]),ring[3],Vector3.ZERO,1)
-	part(Vector3(0.31,1.49,0),Vector3(0.05,0.19,0.965),"343536")
-	for i in 34:
-		var x := rng.randf_range(-0.85,0.188)
-		var z := rng.randf_range(-0.38,0.38)
-		part(Vector3(x,1.51-absf(z)*0.23,z),Vector3.ONE*rng.randf_range(0.12,0.29),["333335","17161a","484347"][i%3],Vector3(0.4,i,0.7))
 	finish()
 
 func cab():

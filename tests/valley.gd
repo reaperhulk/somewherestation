@@ -109,7 +109,33 @@ func check_window_seats():
 		assert(rows==([[],[]] if freight else [[2,5,6],[1,2,5,6]]))
 		car.free()
 
+func check_tender():
+	var tank := preload("res://tender.gd").new()
+	assert(tank.mesh.get_surface_count()==1)
+	var arrays := tank.mesh.surface_get_arrays(0)
+	var faces := tank.mesh.get_faces()
+	assert(faces.size()<45*12*3)
+	var area := 0.
+	var highest := 0.
+	for i in range(0,faces.size(),3):
+		var index: int = arrays[Mesh.ARRAY_INDEX][i]
+		if arrays[Mesh.ARRAY_TEX_UV][index].x<2.5: continue
+		var a := faces[i]
+		var b := faces[i+1]
+		var c := faces[i+2]
+		var normal := (c-a).cross(b-a)
+		assert(normal.y>0.)
+		area += normal.y*0.5
+		for point in [a,b,c]:
+			assert(point.y>1.43 and absf(point.z)<0.483 and point.x> -0.965)
+			assert(point.x<preload("res://water_crane.gd").HATCH.x-0.215)
+			highest = maxf(highest,point.y)
+	assert(highest>1.68 and highest<1.8)
+	assert(absf(area-1.245*0.922)<0.00001)
+	tank.free()
+
 func _init():
+	check_tender()
 	check_window_seats()
 	check_coach_paint()
 	check_casks()
