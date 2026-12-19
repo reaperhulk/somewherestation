@@ -18,7 +18,8 @@ const MAX_CHARGES := 15
 # The porter can also carry a reunion keepsake.
 # A switch crew order can ride on a lantern train.
 # A sketchbook page may ride on the same service.
-const MAX_NOTES := 25
+# A tagged lending crate can share the freight car.
+const MAX_NOTES := 26
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

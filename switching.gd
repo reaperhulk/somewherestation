@@ -35,6 +35,7 @@ const SHORT_NOTES := [
 	"Ramón plugs the drain with a cork. The blue tub makes it across the river with two boys and a very dry dog."
 ]
 var short_runs := 0
+var lending := preload("res://lending.gd").new()
 static var short_paths := {}
 static var short_lists := {}
 const RELAY_NOTES := [

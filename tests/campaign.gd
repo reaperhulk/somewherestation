@@ -1963,6 +1963,7 @@ func check_yard() -> bool:
 		complete.restore(s.yard.pack())
 		assert(complete.pack()==s.yard.pack())
 	assert(Yard.short_row(78)==Yard.short_row(0))
+	assert(check_lending(s))
 	s.yard.start(Yard.SHORT)
 	assert(s.yard.move(1,0) and not s.yard.move(2,0))
 	var full: Array = s.yard.pack().duplicate(true)
@@ -1982,6 +1983,58 @@ func check_yard() -> bool:
 	s.scales.rear[0] = 3
 	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1 and s.yard.moves==0)
 	return true
+
+func check_lending(s) -> bool:
+	const Shelf = preload("res://lending.gd")
+	var early := Shelf.new()
+	early.restore(2,[[1,1,0],[0,0,1],0,1])
+	assert(early.pack()==[[1,-1,-1],[],-1,-1])
+	assert(not early.reserve(3,0,1) and not early.reserve(4,0,2))
+	assert(early.reserve(4,0,1) and early.route()==3)
+	early.clear()
+	assert(not early.reserve(6,-1,1) and not early.reserve(6,1,1))
+	for mask in 8:
+		var loan := Shelf.new()
+		for town in 3:
+			var host := (town+1+((mask>>town)&1))%3
+			assert(not loan.reserve(town,town,host))
+			assert(loan.reserve(town+1,town,host))
+			assert(not loan.reserve(6,host,town))
+			assert(loan.rides(s,town,host) and not loan.rides(s,host,town))
+			loan.deliver(s)
+		for last in 3:
+			var copy := Shelf.new()
+			copy.restore(6,loan.pack())
+			for turn in [1,2,0]:
+				var town: int = (turn+last)%3
+				var other: int = copy.borrowers[town]
+				assert(copy.reserve(6,town,other) and copy.rides(s,other,town))
+				copy.deliver(s)
+				assert(not copy.reserve(6,town,other))
+			assert(copy.returned.back()==last)
+	var before: Array = s.yard.pack().duplicate(true)
+	for leg in 6:
+		var town := leg%3
+		var loan = s.yard.lending
+		assert(loan.reserve(s.yard.short_runs,town,(town+1)%3))
+		var key: int = loan.route()
+		var task: String = loan.task()
+		s.district.pledge = 0
+		assert(not loan.rides(s,key/3,key%3))
+		s.district.pledge = -1
+		assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+		assert(s.yard.lending.pack()==loan.pack())
+		if not leg:
+			assert(s.book_pair(0,2) and s.serve(2) and s.dispatch()>0)
+			assert(s.yard.lending.pack()==loan.pack())
+		assert(s.book_pair(key/3,key%3) and s.serve(2))
+		var fare: int = s.quote()
+		assert(s.dispatch()==fare and s.yard.lending.owner==-1)
+		var after: Array = s.yard.lending.pack().duplicate(true)
+		assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+		assert(s.yard.lending.pack()==after and s.yard.pack()==before)
+		assert(s.register.entries[0].notes.any(func(note): return task in note))
+	return s.yard.lending.returned==[0,1,2]
 
 func check_makers(s,path: String) -> bool:
 	s.funds = s.makers.FEE-1

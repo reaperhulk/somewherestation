@@ -22,6 +22,7 @@ var yard_note := ""
 var yard_tip := Vector2i(-1,-1)
 var scale_focus := -1
 var scale_return := ""
+var lending_return := "notes"
 var repair_return := "notes"
 var seat_index := -1
 var sunday_page := 0
@@ -793,6 +794,9 @@ func open(which: String):
 			waybill()
 		"signal_report":
 			s.yard.repairs.report(self,guide.selected)
+		"lending":
+			if previous!="lending": lending_return = "yard" if previous=="yard" else "notes"
+			s.yard.lending.page(self)
 		"repairs":
 			repair_return = "yard" if previous=="yard" else "notes"
 			s.yard.repairs.page(self)
@@ -1024,6 +1028,9 @@ func open(which: String):
 	elif page in ["answer","waybill"] and previous=="freight_tag":
 		for choice in choices:
 			if choice.text.begins_with("Freight tag"): choice.grab_focus()
+	elif page=="yard" and previous=="lending":
+		for choice in choices:
+			if choice.text.begins_with("Lending shelf"): choice.grab_focus()
 	elif page=="yard" and previous=="repairs":
 		for choice in choices:
 			if choice.text.begins_with("Switch crew"): choice.grab_focus()
@@ -3372,7 +3379,10 @@ func switching_board():
 		copy(yard.receipt())
 		if limited>=0:
 			button(sheet,"Next short siding    /    "+s.TOWNS[yard.short_runs%3],yard_list.bind(yard.SHORT),RED)
-			button(sheet,"Relay yard",yard_list.bind(yard.RELAY))
+			var shelf := HBoxContainer.new()
+			sheet.add_child(shelf)
+			button(shelf,yard.lending.title(),open.bind("lending")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(shelf,"Relay yard",yard_list.bind(yard.RELAY)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif relay:
 			button(sheet,"Next relay    /    Via "+s.TOWNS[yard.relays%3],yard_list.bind(yard.RELAY),RED)
 			var crew := HBoxContainer.new()
