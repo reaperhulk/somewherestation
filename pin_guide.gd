@@ -3,7 +3,8 @@ extends Control
 # Project the hooks from the ticket window so hit testing follows the
 # window size, camera offset and zoom. Leave orbit gestures to the station.
 var ui
-var selected := -1
+# A saved camera can enter either display before the first guided visit.
+var selected := 0
 var pressed := -1
 var origin := Vector2.ZERO
 var reading := false
@@ -14,9 +15,13 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_tiles() -> bool:
+	return ui.game.focus==ui.game.Tiles.FOCUS
+
 func available() -> bool:
 	var game = ui.game
-	return game.focus==game.PinCase.FOCUS and game.scenery.pins and not game.moving and not game.special and ui.controls.visible and ui.page=="" and game.distance<=2.5 and absf(angle_difference(game.yaw,-PI/2))<0.8 and game.pitch<0.5
+	var display: bool = (at_tiles() and game.scenery.tiles!=null) or (game.focus==game.PinCase.FOCUS and game.scenery.pins!=null)
+	return display and not game.moving and not game.special and ui.controls.visible and ui.page=="" and game.distance<=2.5 and absf(angle_difference(game.yaw,-PI/2))<0.8 and game.pitch<0.5
 
 func sync():
 	visible = available()
@@ -31,17 +36,23 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_tiles():
+		return g.camera.unproject_position(g.scenery.tiles.to_global(Vector3((index-4)*g.Tiles.WIDTH,y,0)))
 	var point := Vector3(g.PinCase.offset(index),y,0.035)
 	return g.camera.unproject_position(g.scenery.pins.to_global(point))
 
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
-	var pins: Node3D = g.scenery.pins
-	var from := pins.to_local(camera.project_ray_origin(point))
-	var ray := pins.global_basis.inverse()*camera.project_ray_normal(point)
+	var display: Node3D = g.scenery.tiles if at_tiles() else g.scenery.pins
+	var from := display.to_local(camera.project_ray_origin(point))
+	var ray := display.global_basis.inverse()*camera.project_ray_normal(point)
 	if ray.z>=0: return -1
-	var hit := from+ray*((0.035-from.z)/ray.z)
+	var plane := 0.0 if at_tiles() else 0.035
+	var hit := from+ray*((plane-from.z)/ray.z)
+	if at_tiles():
+		var index := floori(hit.x/g.Tiles.WIDTH+4.5)
+		return index if index in range(9) and absf(hit.y)<=g.Tiles.WIDTH/2 else -1
 	if absf(hit.y)>0.132: return -1
 	for i in 9:
 		if absf(hit.x-g.PinCase.offset(i))<=0.0605:
@@ -49,8 +60,11 @@ func slot(point: Vector2) -> int:
 	return -1
 
 func visit(index: int):
-	reading = true
 	select(index)
+	if at_tiles():
+		ui.open("tile")
+		return
+	reading = true
 	if ui.s.stamps[index/3]>index%3:
 		ui.read_letter(index)
 	else:
@@ -93,14 +107,21 @@ func _draw():
 	var town := selected/3
 	var nameplate: String = ui.s.TOWNS[town]+"   /   "+mail.WRITERS[selected]
 	var action := "Answer letter"
-	if mail.dates[selected]:
+	if at_tiles():
+		if ui.s.charter.tiles & (1<<selected):
+			action = "Read the tile"
+		elif ui.s.seats.choices[selected]<0:
+			action = "Take a window seat"
+		else:
+			action = "Invite to light the lamp"
+	elif mail.dates[selected]:
 		action = "Read reply from day %d"%absi(mail.dates[selected])
 	elif ui.s.stamps[town]<=selected%3:
 		action = "View waybill No. %03d"%(town*3+ui.s.stamps[town]+1)
 	elif mail.draft>=0:
 		action = "Waiting reply" if mail.draft/2==selected else "Read letter"
 	var gold := Color(ui.HONEY)
-	var tip := hook(selected,-0.10)
+	var tip := hook(selected,-0.076 if at_tiles() else -0.10)
 	var triangle := PackedVector2Array([tip,tip+Vector2(-9,12),tip+Vector2(9,12)])
 	draw_colored_polygon(triangle,gold)
 	var line := "‹    "+nameplate+"    ›      •      "+action+"      /      Return"

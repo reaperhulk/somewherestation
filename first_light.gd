@@ -2,6 +2,7 @@ extends MeshInstance3D
 
 # A ceramic fascia on the ticket counter, above the letter pins.
 const FOCUS := Vector3(-4.621,0.884,4.1)
+const WIDTH := 0.14
 const ART := preload("res://art/first_light.svg")
 var mask := 0
 
@@ -30,7 +31,7 @@ func mount(s):
 		var cell := Vector2(i,s.seats.choices[i]) if mask & (1<<i) else Vector2(9,0)
 		for corner in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
 			tool.set_uv((cell+corner*0.994+Vector2.ONE*0.003)/Vector2(10,2))
-			tool.add_vertex(Vector3(i-4.5+corner.x,0.5-corner.y,0)*0.14)
+			tool.add_vertex(Vector3(i-4.5+corner.x,0.5-corner.y,0)*WIDTH)
 		for j in [0,1,2,0,2,3]:
 			tool.add_index(i*4+j)
 	# Return the edges to the oak shelf so the tiles have depth in profile.

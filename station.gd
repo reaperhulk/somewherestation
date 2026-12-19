@@ -842,6 +842,12 @@ func postcard_view():
 
 func tile_view():
 	reset_view()
+	var slot: int = maxi(0,service.charter.lamp_guest)
+	for i in 9:
+		if not (service.charter.tiles & (1<<i)):
+			slot = i
+			break
+	desk.guide.select(slot)
 	focus = Tiles.FOCUS
 	distance = 1.4
 	pitch = 0.075
@@ -881,6 +887,9 @@ func clock_view():
 func depot_view():
 	if scenery.pins and not follow and focus==OFFICE_FOCUS:
 		pin_view()
+		return
+	if scenery.tiles and not follow and focus in [OFFICE_FOCUS,PinCase.FOCUS]:
+		tile_view()
 		return
 	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
 	var office := not follow and focus==CLOCK_FOCUS and distance==5.9

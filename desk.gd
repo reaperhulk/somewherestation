@@ -699,6 +699,8 @@ func open(which: String):
 				special_return = previous
 				special_focus = seat_index%3 if previous=="carriage" else 0
 			specials()
+		"tile":
+			counter_tile()
 		"first_lamp":
 			lamp_invitations()
 		"finale":
@@ -1353,6 +1355,48 @@ func construct():
 		game.lighting()
 		open("finale")
 
+func counter_tile():
+	var i: int = guide.selected
+	var guest: String = s.letters.WRITERS[i]
+	var pick: int = s.seats.choices[i]
+	var painted: bool = (s.charter.tiles & (1<<i))!=0
+	heading(guest+"    /    "+s.TOWNS[i/3])
+	var card := panel(sheet,"fff1d4",16)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",18)
+	card.add_child(row)
+	var art := AtlasTexture.new()
+	art.atlas = game.Tiles.ART
+	var cell := Vector2(i,pick) if painted else Vector2(9,0)
+	art.region = Rect2(cell*128,Vector2(128,128))
+	var picture := TextureRect.new()
+	picture.texture = art
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(picture)
+	var text := VBoxContainer.new()
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(text)
+	label(text,"Tile %d of 9    /    "%(i+1)+("First light" if painted else "Reserved"),17,RED,true)
+	var story: Array = s.seats.STORIES[i]
+	var quote := label(text,s.charter.FIRST_LIGHT[i][pick] if painted else "“"+story[0]+"”",18,INK)
+	quote.custom_minimum_size.x = 345
+	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if pick<0:
+		copy("Choose a memory from the first ride. It will shape the tile when you light the lamp together.")
+		for n in 2:
+			button(sheet,story[1][n],choose_tile.bind(i,n))
+	else:
+		label(sheet,"At the window    /    "+story[1][pick],17,GREEN,true)
+		copy(s.seats.outcome(i))
+		button(sheet,("Invite again    /    " if painted else "Invite ")+guest+"    /    Dedication ticket",invite_guest.bind(i),RED)
+	button(sheet,"Back to the counter    /    Esc",close,INK)
+
+func choose_tile(i: int, pick: int):
+	if page!="tile" or guide.selected!=i or not s.seats.choose(s,i,pick): return
+	game.play_effect(preload("res://audio/clack.wav"))
+	open("tile")
+	game.store_progress()
+
 func lamp_invitations():
 	sheet.add_theme_constant_override("separation",3)
 	heading("Who lights the first lamp?")
@@ -1368,7 +1412,7 @@ func lamp_invitations():
 	button(sheet,"Back to the ticket    /    Esc",open.bind("finale"),INK)
 
 func invite_guest(i: int):
-	if page!="first_lamp" or not s.charter.invite(s,i): return
+	if page not in ["first_lamp","tile"] or not s.charter.invite(s,i): return
 	open("finale")
 	game.store_progress()
 

@@ -135,7 +135,7 @@ Choose **Light the first lamp** to invite a passenger whose window-seat question
 
 Finish the circuit with a guest to set a painted tile along the ticket counter. Marta’s tile shows the skyline you traced or the map you folded. Each guest has one space and two possible designs. A check mark on the invitation means their tile is in place. Leaving early, riding alone or repeating a guest earns no extra tile.
 
-After **Keep running**, reopen the dedication ticket and choose **Visit the ticket counter** to see the row above the letter pins. Earlier saves start with an empty row. Replaying a guest’s ride fills their space.
+After **Keep running**, reopen the dedication ticket and choose **Visit the ticket counter** to see the row above the letter pins. The pointer starts at the first empty space. Click a tile or use **←** and **→** followed by **Return**. A finished tile recalls the first conversation and the moment the guest lit the lamp. At an empty space you can answer a missed window-seat question and invite that passenger directly from the counter. **Esc** returns to the row. Earlier saves start with an empty row. Replaying a guest’s ride fills their space.
 
 The ticket stays in **Letters from the valley**. Open **Town**, then **Valley fair and letters** if North Row is open. Replays use the railway as it looks today. They leave the calendar, bookings, train register and cash untouched. Quitting during the opening ride returns you to the ticket on your next visit.
 
@@ -379,7 +379,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | V | Open Views to choose a camera, save an angle or change the light. |
 | 7 / 8 / 9 | Recall a favorite view, including with the controls hidden. |
 | C | Look at the station clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. |
-| D | Cycle through the depot, stationmaster, ticket office and pin case once you have a pin. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
+| D | Cycle through the depot, stationmaster and ticket office, then the pin case and painted tiles as you earn them. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
