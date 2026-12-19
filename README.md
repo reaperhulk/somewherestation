@@ -21,11 +21,19 @@ On day one, take Tomás and the ranch hands to Cottonwood and send the sheet mus
 
 Take Mr. Bell’s brass band to Silver Bend and send fence posts to Cottonwood on the return trip. You’ll earn two stamps at once. Open **Log** with **G** to read both letters. You can also leave a request open for as many days as you like. Repeat bookings for the half already delivered earn regular fares. Each town awards up to three stamps. Older saves keep earned stamps and start with no partial deliveries.
 
+### Answer the letters
+
+Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.
+
+Tomás has a calf that can lift the latch. Take Ben to Cottonwood to teach her a whistle, or send a second latch by freight. **Preview train** shows a matching trip. Choose **Book this trip** to set the tickets or **Back to the train** to keep your bookings.
+
+One reply can wait at the station. Choose **Take back the reply** to change your mind before dispatch. The next regular train with the matching booking takes it for free. Unrelated trips and donations leave it at the depot. Read the outcome in **Log** or reopen the letter any time. All nine replies are optional and leave fares and construction requirements unchanged.
+
 ### The first night train
 
 Once you light Main Street, your dedication ticket shows the dates of all nine stamps. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
 
-Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Their stories change if you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
+Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town remembers the last letter you answered there. Until then, its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
 
 The ticket stays in **Letters from the valley**. Open **Town**, then **Valley fair and letters** if North Row is open. Replays use the railway as it looks today. They leave the calendar, bookings, train register and cash untouched. Quitting during the opening ride returns you to the ticket on your next visit.
 
@@ -249,6 +257,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
+- To refresh the nine letter prints, run `godot --audio-driver Dummy --resolution 960x540 -s tests/letter_art.gd -- --integration` from the project root under Xvfb, then `godot --headless --import`. The letters share one 768 × 648 texture.
 - To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The thirteen crops share a single 400 × 840 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.

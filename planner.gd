@@ -10,8 +10,10 @@ var confirm: Button
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
+	if s.letters.rides(s,p,f):
+		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
 	if not s.celebrated:
-		return s.charter.preview(s,p,f)
+		return result+s.charter.preview(s,p,f)
 	var d = s.district
 	if d.pledge>=0:
 		result.append("Donation for "+d.NAMES[d.pledge])
@@ -61,6 +63,8 @@ func effects(s, p: int, f: int) -> Array:
 	return result
 
 func tag(s, p: int, f: int) -> String:
+	if s.letters.rides(s,p,f):
+		return "Reply" if s.celebrated else ["Reply","Reply + stamp","Reply + 2 stamps"][s.charter.awards(s,p,f).size()]
 	if not s.celebrated:
 		var count: int = s.charter.awards(s,p,f).size()
 		if count>0:

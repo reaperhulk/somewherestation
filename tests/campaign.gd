@@ -44,6 +44,7 @@ func _init():
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
 	assert(check_connections())
+	assert(check_letters())
 	check_planner()
 	assert(fair_routes())
 	assert(north_row())
@@ -294,6 +295,7 @@ func cider() -> bool:
 func exhibitions() -> bool:
 	var s = Service.new()
 	s.level = 4
+	s.stamps.fill(3)
 	s.celebrated = true
 	s.fair.unpack([[2,2,2],[true,true,true],[2,2,2],true])
 	s.district.stage = [3,3,3]
@@ -598,9 +600,12 @@ func check_stars(s) -> bool:
 	assert(s.stars.chart==-1 and s.observation(1,1)<0)
 	s.stars.chart = 0
 	assert(s.observation(1,1)==3 and s.observation(0,2)<0)
+	assert(s.letters.write(s,3,1))
 	assert(s.donate(0,1) and s.select(1,1) and s.observation(1,1)<0)
 	assert(s.dispatch()>0 and s.stars.marks==[0,0,0])
+	assert(s.letters.draft==7 and not s.letters.dates[3])
 	assert(s.book_pair(1,1) and s.dispatch()>0 and s.stars.options(s.day)==[2,4])
+	assert(s.letters.dates[3]==1-s.day and s.letters.draft==-1)
 	assert(s.book_pair(1,1) and s.dispatch()>0 and s.stars.marks[0]==8)
 	for i in [1,0,2]:
 		s.stars.chart = i
@@ -630,6 +635,43 @@ func check_stars(s) -> bool:
 		data.set_value("station","stars",bad)
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
 		assert(s.stars.chart==-1 and s.garden.history.size()==6)
+	return true
+
+func check_letters() -> bool:
+	for kind in 2:
+		var s = Service.new()
+		assert(not s.letters.write(s,0,kind))
+		for trip in 9:
+			var town := trip%3
+			assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
+			s.improve()
+		s.celebrated = true
+		for i in 9:
+			var town := i/3
+			var other := (town+1)%3
+			var p := town if kind==0 else other
+			var f := other if kind==0 else town
+			var fare: int = s.pair_quote(p,f)
+			assert(s.letters.write(s,i,kind) and not s.letters.write(s,i,1-kind))
+			assert(s.pair_quote(p,f)==fare and s.letters.rides(s,p,f))
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.letters.draft==i*2+kind and s.letters.count()==i)
+			assert(s.book_pair(f,p) and s.serve(2) and s.dispatch()>0)
+			assert(s.letters.draft==i*2+kind and not s.letters.dates[i])
+			var day: int = s.day
+			assert(s.book_pair(p,f) and s.serve(2) and s.dispatch()>0)
+			assert(s.letters.dates[i]==(day if kind==0 else -day))
+			assert(s.letters.ANSWERS[i][kind] in s.register.entries[0].notes)
+			assert(s.letters.draft<0 and not s.letters.write(s,i,kind))
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.charter.caption(s,3*town+2)[1]==s.letters.ANSWERS[i][kind])
+		assert(s.letters.count()==9)
+		var data := ConfigFile.new()
+		assert(data.load(SLOT)==OK)
+		for bad in [false,[1],[0,0,0,0,0,0,0,0,0,18],[1,0,0,0,0,0,0,0,0,-1],[10,10,0,0,0,0,0,0,0,-1],[10,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,-s.day,-1]]:
+			data.set_value("station","answers",bad)
+			assert(data.save(SLOT)==OK and s.restore(SLOT)==1)
+			assert(s.stamps==[3,3,3] and not s.letters.count() and s.letters.draft==-1)
 	return true
 
 func check_connections() -> bool:

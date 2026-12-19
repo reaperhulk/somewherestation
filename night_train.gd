@@ -29,6 +29,7 @@ func begin(station):
 	row.add_child(text)
 	place = ui.label(text,"",17,ui.HONEY,true)
 	letter = ui.label(text,"",19)
+	letter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var skip: Button = ui.button(row,"Return to ticket    ·    Esc",finish,ui.GREEN)
 	skip.focus_mode = Control.FOCUS_NONE
 	game.reset_view()

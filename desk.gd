@@ -9,6 +9,7 @@ var game
 var s
 var page := ""
 var letter_route := 0
+var letter_index := 0
 var waybill_town := 0
 var edition := 0
 var guest_page := 0
@@ -346,6 +347,12 @@ func update():
 		elif (s.done&3) in [1,2]:
 			var other := 1 if s.done&1 else 0
 			hint = "Open %s. Choose %s for a stamp or connect two towns."%[s.TASKS[other],s.TOWNS[s.manifest[1-other]]]
+	if not game.moving and s.letters.draft>=0 and s.district.pledge<0:
+		var draft: int = s.letters.draft
+		if s.letters.rides(s,s.manifest[0],s.manifest[1]):
+			hint = ("Ready" if s.done==7 else "Booked")+"    •    Reply for "+s.letters.WRITERS[draft/2]+" aboard"
+		elif not (s.done&3):
+			hint = "Reply for "+s.letters.WRITERS[draft/2]+"    •    "+s.TASKS[draft%2]+" to "+s.TOWNS[draft/6]
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -492,6 +499,8 @@ func open(which: String):
 			button(sheet,"Back to the railway",close,RED)
 		"waybill":
 			waybill()
+		"answer":
+			answer()
 		"letters":
 			letters()
 		"views":
@@ -707,7 +716,7 @@ func projects():
 		copy("Each request needs passengers and freight. Deliver both on one train or finish the connection on another day.")
 		button(sheet,"Main Street    /    %d of 4 built"%s.level,open.bind("town"),RED)
 		waybill_button()
-		button(sheet,"Letters from the valley",open.bind("letters"))
+		letter_button()
 	elif not s.fair.opened:
 		copy("Send supplies, build each venue and bring the guests. Passengers and freight can visit different towns.")
 		button(sheet,"Valley fair    /    %d of 3 venues"%s.fair.built.count(true),open.bind("town"),RED)
@@ -737,14 +746,103 @@ func town():
 	else:
 		copy("The railway is complete. Keep running trains for the valley.")
 	waybill_button()
-	button(sheet,"Letters from the valley",open.bind("letters"))
+	letter_button()
 	button(sheet,"Back",close,INK)
 
+func letter_button():
+	var outstanding: int = s.stamps.reduce(func(a,b): return a+mini(b,3),0)-s.letters.count()
+	var status := ""
+	if s.letters.draft>=0:
+		status = "    /    Reply for "+s.letters.WRITERS[s.letters.draft/2]
+	elif outstanding:
+		status = "    /    %d to answer"%outstanding
+	button(sheet,"Letters from the valley"+status,open_letters)
+
+func open_letters():
+	if s.letters.draft>=0:
+		letter_route = s.letters.draft/6
+	elif not s.stamps[letter_route]:
+		for town in 3:
+			if s.stamps[town]:
+				letter_route = town
+				break
+	open("letters")
+
+func read_letter(i: int):
+	letter_index = i
+	letter_route = i/3
+	open("answer")
+
+func reply(kind: int):
+	if kind<0:
+		s.letters.draft = -1
+	elif not s.letters.write(s,letter_index,kind):
+		return
+	game.store_progress()
+	open("answer")
+
+func answer():
+	var mail = s.letters
+	var i := letter_index
+	var date: int = s.charter.dates[i]
+	var town: String = s.TOWNS[i/3]
+	sheet.add_theme_constant_override("separation",8)
+	heading("A letter from "+mail.WRITERS[i])
+	var card := panel(sheet,"fff1d4",15)
+	var body := HBoxContainer.new()
+	card.add_child(body)
+	body.add_theme_constant_override("separation",20)
+	var print_image := TextureRect.new()
+	var photo := AtlasTexture.new()
+	photo.atlas = preload("res://art/letters.png")
+	photo.region = Rect2(i%3*256,i/3*216,256,216)
+	photo.filter_clip = true
+	print_image.texture = photo
+	print_image.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	body.add_child(print_image)
+	var words := VBoxContainer.new()
+	body.add_child(words)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation",8)
+	label(words,town+("    /    Day %d"%absi(date) if date else "    /    1887"),18,RED,true)
+	var note := label(words,"“"+mail.QUESTIONS[i]+"”",18,INK)
+	note.custom_minimum_size.x = 388
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label(words,("Connecting train    •    " if date<0 else "")+s.CARGO[i/3][i%3],15,GREEN,true)
+	if mail.dates[i]:
+		var day: int = mail.dates[i]
+		label(sheet,"Day %d    /    "%absi(day)+mail.CHOICES[i][int(day<0)],17,GREEN,true)
+		copy(mail.outcome(i))
+	elif mail.draft<0:
+		copy("Choose a reply. It travels free with the next matching booking to "+town+". You can change it before departure.")
+		for kind in 2:
+			button(sheet,mail.CHOICES[i][kind]+"    /    "+s.TASKS[kind],reply.bind(kind),GREEN if kind==0 else RED)
+	elif mail.draft/2==i:
+		var kind: int = mail.draft%2
+		label(sheet,"Your reply    /    "+mail.CHOICES[i][kind],18,GREEN,true)
+		if s.district.pledge>=0:
+			copy("Your reply waits until the donated trip is done.")
+		else:
+			copy("Send "+s.TASKS[kind].to_lower()+" to "+town+". Other trips leave the letter here.")
+			button(sheet,"Preview train    /    "+s.TASKS[kind]+" to "+town,preview_route.bind(mail.route(s)),RED)
+		button(sheet,"Take back the reply",reply.bind(-1))
+	else:
+		copy("The conductor has room for one reply on each train.")
+		button(sheet,"Read the waiting reply    /    "+mail.WRITERS[mail.draft/2],read_letter.bind(mail.draft/2))
+	button(sheet,"Back to letters",open.bind("letters"),INK)
+
 func letters():
-	heading("Letters from "+s.TOWNS[letter_route])
+	sheet.add_theme_constant_override("separation",7)
+	heading("Letters from "+s.TOWNS[letter_route]+"    /    %d of 9 answered"%s.letters.count())
 	for i in 3:
 		var received: bool = s.stamps[letter_route]>i
-		label(sheet,"No. %d     /     %s"%[i+1,s.PEOPLE[letter_route][i]],18,GREEN,true)
+		var title := "No. %d     /     %s"%[i+1,s.PEOPLE[letter_route][i]]
+		var index := letter_route*3+i
+		if received:
+			var status := "Read" if s.letters.dates[index] else ("Waiting" if s.letters.draft>=0 and s.letters.draft/2==index else "Answer")
+			button(sheet,title+"    •    "+status,read_letter.bind(index),GREEN if s.letters.dates[index] else RED)
+		else:
+			label(sheet,title,18,GREEN,true)
 		if received:
 			copy(s.LETTERS[letter_route][i])
 		elif s.stamps[letter_route]==i:
@@ -814,7 +912,7 @@ func fair_board():
 		button(sheet,"Inés’s cider recipes",open.bind("cider"))
 	if fair.ready():
 		button(sheet,"Revisit the fair" if fair.opened else "Open the fair",festival,RED)
-	button(sheet,"Letters from the valley",open.bind("letters"))
+	letter_button()
 	button(sheet,"Back",close,INK)
 
 func build_venue(i: int):

@@ -188,6 +188,9 @@ func caption(s, index: int) -> Array:
 		place += "    /    Day %d"%absi(d)
 	if d<0:
 		place += "    /    Connecting train"
+	var reply: int = s.letters.latest(index/3)
+	if reply>=0:
+		return [s.TOWNS[index/3]+"    /    "+s.letters.WRITERS[reply]+"    /    Day %d"%absi(s.letters.dates[reply]),s.letters.outcome(reply)]
 	return [place,NIGHT[index/3][int(d<0)]]
 
 func memories(s) -> Array:

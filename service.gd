@@ -31,6 +31,7 @@ var level := 0
 var done := 0
 var manifest := [-1,-1]
 var stamps := [0,0,0]
+var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
 var last_report := ""
 var register := preload("res://register.gd").new()
@@ -306,6 +307,8 @@ func dispatch() -> int:
 	var town: int = manifest[0]
 	var revenue := pair_quote(town,manifest[1],charges)
 	var notes := register.record(self,charges)
+	# District delivery clears the pledge before the register is finished.
+	var carries_reply := letters.rides(self,town,manifest[1])
 	garden.changed = false
 	assert(register.total(0)==revenue)
 	if district.pledge>=0:
@@ -365,6 +368,10 @@ func dispatch() -> int:
 			last_report = "Regular valley service."
 	else:
 		last_report = charter.deliver(self,town,manifest[1],notes)
+	if carries_reply:
+		var writer: String = letters.WRITERS[letters.draft/2]
+		notes.append(letters.deliver(day))
+		last_report = "A note from "+writer+"    •    Read it in the Log."
 	if notes.is_empty():
 		notes.append(last_report)
 	last_report += "    +$%d"%revenue
@@ -395,6 +402,8 @@ func save_game(path: String, quality: int) -> Error:
 	if charter.waiting():
 		data.set_value("station","connections",charter.held)
 	data.set_value("station","letter",last_report)
+	if letters.count() or letters.draft>=0:
+		data.set_value("station","answers",letters.dates+[letters.draft])
 	data.set_value("station","charter_dates",charter.dates+[charter.dedication])
 	data.set_value("station","register",register.entries)
 	data.set_value("station","celebrated",celebrated)
@@ -462,6 +471,8 @@ func restore(path: String) -> int:
 	last_report = str(data.get_value("station","letter",""))
 	charter = preload("res://charter.gd").new()
 	charter.restore_dates(data.get_value("station","charter_dates",false),self)
+	letters = preload("res://correspondence.gd").new()
+	letters.restore(self,data.get_value("station","answers",false))
 	if level<4 and day>1:
 		charter.restore(data.get_value("station","connections",false),stamps)
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
