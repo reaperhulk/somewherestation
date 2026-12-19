@@ -70,6 +70,7 @@ const EDGE_BEAM := 38
 const GAUGE := 39
 const COACH_WALL := 40
 const BOXCAR := 42
+const CLERESTORY := 44
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -669,6 +670,20 @@ func rolling_stock(engine: bool, freight := false):
 	if freight:
 		boxes.mesh.material.set_shader_parameter("signs",preload("res://art/boxcar.svg"))
 
+# The fascia under the clerestory carries the earned story plates.
+# Keep the crown and both sloping ends inside the tunnel clearance.
+func clerestory():
+	part(Vector3(0,2.065,0),Vector3(2.84,0.15,0.668),"853c1c",Vector3.ZERO,0,CLERESTORY)
+	for side in [-1,1]:
+		part(Vector3(0,2.018,side*0.341),Vector3(2.91,0.027,0.042),BRASS)
+		part(Vector3(side*1.52,2.019,0),Vector3(0.27,0.138,0.665),WOOD,Vector3(0,0,-side*0.57))
+		part(Vector3(side*1.571,2.085,0),Vector3(0.265,0.043,0.786),"493932",Vector3(0,0,-side*0.57),0,4)
+	# Five overlapping strips follow a shallow circular barrel vault.
+	for i in range(-2,3):
+		var angle := i*0.115
+		var center := Vector3(0,2.17-1.4*(1.-cos(angle)),1.4*sin(angle))
+		part(center,Vector3(2.946,0.052,0.169),"493932",Vector3(angle,0,0),0,4)
+
 func coach(freight: bool):
 	var body := "91452b" if freight else "bc6826"
 	var door := -0.93 if freight else -1.14
@@ -676,7 +691,10 @@ func coach(freight: bool):
 	var edge := door + slide_width/2
 	# Recess the entrance, leaving the outer sill and rear wall intact.
 	part(Vector3(0,1.93,0),Vector3(3.4,0.15,1.25),IRON)
-	part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
+	if freight:
+		part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
+	else:
+		clerestory()
 	var wall := BOXCAR if freight else COACH_WALL
 	part(Vector3(0,1.34,0.46),Vector3(3.14,1.03,0.13),body,Vector3.ZERO,0,wall,1)
 	part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body,Vector3.ZERO,0,wall,-1)

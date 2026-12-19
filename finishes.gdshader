@@ -41,7 +41,11 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==43.) {
+	if (material==44.) {
+		// Glaze the long sides alone. Ten lights under each eave.
+		material = n.z>0.9 ? -10. : 0.;
+		object_p.xy = vec2((VERTEX.x+0.5)*10.,VERTEX.y);
+	} else if (material==43.) {
 		// Only the fair detail batch binds the row of nine ceramic designs.
 		int id = int(INSTANCE_CUSTOM.w);
 		bool earned = (blends & (1<<id))!=0;
@@ -484,7 +488,20 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -7.5) {
+	if (material< -9.5) {
+		vec2 q = object_p.xy;
+		vec2 aa = clamp(fwidth(q)*0.5,vec2(0.004),vec2(0.22));
+		float rim = max(abs(fract(q.x)-0.5),abs(q.y-0.085)*1.54);
+		float blur = max(aa.x,aa.y*1.54);
+		float pane = 1.-smoothstep(0.374-blur,0.395+blur,rim);
+		float bead = 1.-smoothstep(0.006-blur,0.023+blur,abs(rim-0.42));
+		float bar = 1.-smoothstep(0.006-aa.x,0.017+aa.x,abs(fract(q.x)-0.5));
+		float glass = pane*(1.-bar);
+		vec3 sky = mix(vec3(0.036,0.075,0.072),vec3(0.11,0.28,0.36),smoothstep(-0.16,0.21,q.y));
+		ALBEDO = mix(mix(ALBEDO,vec3(0.82,0.44,0.12),bead),sky*(1.-dusk),glass);
+		EMISSION = vec3(1.,0.45,0.115)*glass*dusk*(1.1-0.54*rim);
+		ROUGHNESS = 0.68-0.43*glass;
+	} else if (material< -7.5) {
 		vec3 glaze = pow(texture(signs,object_p.xy).rgb,vec3(2.2));
 		ALBEDO = (material< -8.5 ? vec3(0.058,0.026,0.016)+glaze*0.067 : glaze)*(0.89+wear*0.23);
 		ROUGHNESS = material< -8.5 ? 0.82 : 0.28;

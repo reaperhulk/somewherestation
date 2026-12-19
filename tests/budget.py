@@ -115,6 +115,8 @@ if __name__ == "__main__":
         "lending-desk": (22, 126320),
         "bound-copies": (22, 123176),
         "postcard": (54, 148148),
+        "coach-paint-roof": (48, 54734),
+        "coach-paint-lamps": (71, 84714),
         "night-coach": (63, 170200),
         "windows-dedication": (59, 99898),
         "boarding": (70, 74114),

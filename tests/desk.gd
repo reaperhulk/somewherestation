@@ -29,6 +29,14 @@ func capture(title: String):
 		var shadow_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		print("TOWN %s calls=%d primitives=%d camera_calls=%d shadow_calls=%d"%[title,calls,primitives,camera_calls,shadow_calls])
 	var image := root.get_texture().get_image()
+	if title=="coach-paint-lamps":
+		# Each opening has a central bar. Sample the two halves separately.
+		for i in 10:
+			for half in [0.32,0.68]:
+				var point := Vector3((i+half-5.)*0.284,2.076,0.334)
+				var at := Vector2i(game.camera.unproject_position(game.cars[2].transform*point))
+				var lamp := image.get_pixelv(at)
+				assert(lamp.r>0.7 and lamp.g>0.45 and lamp.r>lamp.b)
 	if title=="blend-tiles":
 		# The same camera frames both shots. The seven new glazes brighten
 		# on arrival while the two designs at the ends remain lit.
@@ -306,6 +314,27 @@ func check_landing(car) -> bool:
 			assert(boxes.get_instance_transform(i).is_equal_approx(expected))
 	return true
 
+func check_clerestory():
+	var car = game.cars[2]
+	game.platform_view(0)
+	game.focus = car.transform*Vector3(0.0,1.82,0.07)
+	game.distance = 3.94
+	game.pitch = 0.27
+	game.yaw = car.rotation.y+PI+0.48
+	game.update_view()
+	await capture("coach-paint-roof")
+	game.pitch = 0.094
+	game.yaw = car.rotation.y-0.31
+	var light: float = game.evening
+	game.evening = 1.
+	game.lighting()
+	game.update_view()
+	await capture("coach-paint-lamps")
+	game.evening = light
+	game.lighting()
+	game.reset_view()
+	game.update_view()
+
 func check_boxcar():
 	var car = game.cars[3]
 	assert(car.boxes.mesh.material.get_shader_parameter("signs")==preload("res://art/boxcar.svg"))
@@ -336,6 +365,7 @@ func run():
 		assert(check_landing(car))
 	ui = game.desk
 	await check_boxcar()
+	await check_clerestory()
 	ui.cover.show_cover()
 	assert(root.gui_get_focus_owner()==ui.cover.start_button)
 	await capture("cover")

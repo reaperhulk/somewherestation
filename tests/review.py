@@ -26,7 +26,7 @@ sections = {
     "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
     "Letters from the valley": "calf-letter calf-reply reply-plan calf-home pin-gap pin-waybill first-pin pin-question coach-pins freight-pins reply-night",
     "Connecting trains": "split-fares split-departure connection-resume connection-notes connections ranch-hands sheet-music return-split return-fares two-stamps",
-    "On the platform": "surveyors stakes water-crane tender water-tower tank-gauge wind-pump wind-wheel band-boarding coach-steps pipes hand-press saplings nurses medical-supplies",
+    "On the platform": "surveyors stakes water-crane tender water-tower tank-gauge wind-pump wind-wheel band-boarding coach-steps coach-paint-roof coach-paint-lamps pipes hand-press saplings nurses medical-supplies",
     "North Row freight": "supply-slates supply-lenses supply-knives supply-hives supply-peaches supply-lantern supply-spring",
     "Building the fair": "supply-car-closed supply-car-open supply-car-far supply-printshop supply-type supply-mill supply-barrel ramp-wheels supply-timber supply-band",
     "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits supply-chiles supply-pears recipes order-clues order-deliveries order-plan supply-cider-0 supply-cider-1 supply-cider-2 cider cider-tags cider-guide cider-story tastings pitcher tasting-story blend-pair blend-tiles",

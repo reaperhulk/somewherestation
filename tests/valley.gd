@@ -136,6 +136,30 @@ func check_coach_paint():
 			assert(floori(uv[j].x*3)==story%3 and floori(uv[j].y*8)==5+story/3)
 	panels.free()
 
+func check_clerestory():
+	var car = preload("res://model.gd").new()
+	car.clerestory()
+	assert(car.groups[0].size()<=12)
+	var lights := 0
+	for item in car.groups[0]:
+		var pose: Transform3D = item[0]
+		if item[2].r==car.CLERESTORY: lights += 1
+		# Keep the assembly within the volume swept in the tunnel test
+		# and inset from the story plates carried by the fascia.
+		for i in 8:
+			var corner := pose*Vector3((i&1)-0.5,((i>>1)&1)-0.5,((i>>2)&1)-0.5)
+			assert(absf(corner.x)<1.70 and absf(corner.z)<0.42)
+			assert(corner.y>1.855 and corner.y<2.28)
+	assert(lights==1)
+	# The sloped wooden ends must reach the fascia and meet the tin.
+	for side in [-1,1]:
+		var cap: Transform3D = car.groups[0][3 if side<0 else 6][0]
+		var support: Transform3D = car.groups[0][2 if side<0 else 5][0]
+		var seat := cap.affine_inverse()*(support*Vector3(0,0.5,0))
+		assert(absf(seat.x)<0.5 and absf(seat.y)<0.5)
+		assert((support*Vector3(0.5*side,0.5,0)).y<=2.005)
+	car.free()
+
 func check_window_seats():
 	for freight in [false,true]:
 		var car = preload("res://model.gd").new()
@@ -237,6 +261,7 @@ func check_keepsakes():
 func _init():
 	check_keepsakes()
 	check_tender()
+	check_clerestory()
 	check_window_seats()
 	check_coach_paint()
 	check_casks()
