@@ -1325,6 +1325,22 @@ func run():
 	assert(not game.street_mode and game.cars[0].visible)
 	ui.controls.show()
 	for trip in 8:
+		if trip==1:
+			ui.open("planner")
+			press("Passenger book")
+			press("Mr. Bell")
+			press("Pass it on")
+			press("Preview train")
+			assert(ui.planner.selected==6 and "Pass it on" in ui.planner.notes.text)
+			await capture("porter-route")
+			ui.close()
+		elif trip==2:
+			ui.open("planner")
+			press("Passenger book")
+			press("Mr. Bell")
+			press("Read the reply")
+			await capture("porter-reply")
+			ui.close()
 		var freight := int(trip/2)%3
 		var people := (freight+2)%3
 		for kind in 2:
@@ -1380,12 +1396,23 @@ func run():
 			assert(ui.page=="" and game.moving)
 		elif trip==1:
 			assert(game.service.seats.aboard<0)
+			assert(ui.s.keepsakes.dates[6]==ui.s.day-1 and ui.s.keepsakes.waiting==-1)
 		game._process(14.1)
 		if trip==0:
 			case_key(KEY_G)
 			await capture("log-reunion")
 			press("Reunion    /    Mr. Bell")
 			assert(ui.page=="seat" and not ui.first_ride and ui.seat_index==6)
+			press("Pass it on")
+			await capture("porter-score")
+			press("Schoolhouse")
+			assert(ui.s.keepsakes.waiting==13)
+			press("Take back")
+			press("Gazette")
+			assert(ui.s.keepsakes.waiting==12)
+			await capture("porter-address")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="seat")
 			press("Remember the first ride")
 			press("Back to the register")
 			assert(ui.logbook.chosen==0 and root.gui_get_focus_owner()==ui.logbook.days[0])

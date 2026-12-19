@@ -41,6 +41,7 @@ var spares := preload("res://second_uses.gd").new()
 var scales := preload("res://freight_scales.gd").new()
 var picnic := preload("res://picnic.gd").new()
 var introductions := preload("res://introductions.gd").new()
+var keepsakes := preload("res://pass_it_on.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
 var celebrated := false
@@ -371,6 +372,7 @@ func dispatch() -> int:
 		notes.append("Shared carriage    •    "+introductions.names(self,introductions.aboard))
 	elif seats.aboard>=0 and seats.reunited[seats.aboard]:
 		notes.append("Reunion with "+letters.WRITERS[seats.aboard]+"    •    "+seats.REUNIONS[seats.aboard][0])
+	if keepsakes.rides(self,town,manifest[1]): notes.append(keepsakes.deliver(self))
 	if spares.carries_paper(self,town,manifest[1]): notes.append(spares.send_paper(self))
 	if spares.rides(self,town,manifest[1]): notes.append(spares.deliver(self))
 	var slide: int = yard.pending(self,town,manifest[1])
@@ -535,6 +537,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","introductions",introductions.dates+[introductions.invited])
 	if seats.reunited.count(0)<9:
 		data.set_value("station","reunions",seats.reunited)
+	if keepsakes.waiting>=0 or keepsakes.dates.count(0)<9:
+		data.set_value("station","keepsakes",keepsakes.dates+[keepsakes.waiting])
 	data.set_value("station","register",register.entries)
 	if register.leaves.count(0)<9:
 		data.set_value("station","cab_notes",register.leaves)
@@ -683,6 +687,8 @@ func try_restore(path: String) -> int:
 	spares.restore(self,data.get_value("station","spares",false))
 	spares.restore_papers(day,data.get_value("station","papers",false))
 	seats.restore_reunions(self,data.get_value("station","reunions",false))
+	keepsakes = preload("res://pass_it_on.gd").new()
+	keepsakes.restore(self,data.get_value("station","keepsakes",false))
 	introductions = preload("res://introductions.gd").new()
 	introductions.restore(self,data.get_value("station","introductions",false))
 	introductions.restore_punches(data.get_value("station","specials",0))

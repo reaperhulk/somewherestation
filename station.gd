@@ -722,6 +722,8 @@ func _unhandled_input(event):
 				if desk.seat_return=="": desk.close()
 				elif desk.seat_return in ["pairs","register"]: desk.leave_seat()
 				else: desk.open("seat")
+			elif desk.page=="keepsake":
+				desk.open("seat")
 			elif desk.page=="seat":
 				desk.leave_seat()
 			elif desk.page=="answer":

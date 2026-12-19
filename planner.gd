@@ -30,6 +30,7 @@ func effects(s, p: int, f: int) -> Array:
 	if slide>=0: result.append("Music for "+s.yard.TITLES_ON_GLASS[slide])
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
+	if s.keepsakes.rides(s,p,f): result.append("Pass it on    /    "+s.seats.REUNIONS[s.keepsakes.waiting/2][0])
 	if s.cider.rides(s,p,f): result.append("%s cider +$%d"%[s.cider.FLAVORS[p],s.cider.FEE])
 	var leaf: int = s.register.reply(s.day,p,f)
 	if leaf>=0: result.append("Cab notebook    /    "+s.register.LEAVES[leaf][0])
@@ -112,6 +113,7 @@ func tag(s, p: int, f: int) -> String:
 		return "Picnic"
 	if s.letters.rides(s,p,f):
 		return "Reply" if s.celebrated else ["Reply","Reply + stamp","Reply + 2 stamps"][s.charter.awards(s,p,f).size()]
+	if s.keepsakes.rides(s,p,f): return "Keepsake"
 	if s.spares.rides(s,p,f): return "Second use"
 	if s.yard.pending(s,p,f)>=0: return "Lantern music"
 	if not s.celebrated:

@@ -1018,6 +1018,7 @@ func check_seats() -> bool:
 			assert(copy.register.total(0)==fare and copy.register.valid(copy.register.entries[0],copy.day))
 			assert(copy.seats.REUNIONS[i][1]!=copy.seats.REUNIONS[i][2])
 		assert(copy.save_game(SLOT,2)==OK)
+		assert(check_porter(copy,pick))
 		assert(s.restore(SLOT)==2 and s.seats.reunited==copy.seats.reunited and s.seats.aboard==-1)
 		assert(s.book_pair(2,1) and s.serve(2) and s.dispatch()>0 and s.seats.aboard==-1)
 		assert(check_introductions(s))
@@ -1038,6 +1039,7 @@ func check_seats() -> bool:
 	assert(resumed.restore(SLOT)==1 and resumed.seats.choices[0]==1)
 	assert(resumed.book_pair(1,0) and resumed.serve(2) and resumed.dispatch()>0)
 	assert(resumed.seats.days[0]==1 and resumed.seats.days[3]==3)
+	assert(resumed.keepsakes.route(resumed,0)/3==1 and resumed.keepsakes.route(resumed,6)/3==0)
 	assert(resumed.letters.write(resumed,0,0))
 	assert(resumed.book_pair(0,0) and resumed.serve(2) and resumed.dispatch()>0)
 	assert(resumed.charter.caption(resumed,2)[1]==resumed.letters.outcome(0))
@@ -1164,6 +1166,34 @@ func check_glass(s, path: String) -> bool:
 		assert(cfg.save(path)==OK and s.restore(path)==2 and s.quilt.given==3)
 		assert(s.glassworks.draft.is_empty() and s.glassworks.windows.is_empty())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return true
+
+func check_porter(s, side: int) -> bool:
+	var path := SLOT+".porter"
+	assert(not s.keepsakes.request(s,-1) and not s.keepsakes.request(s,18))
+	for i in 9:
+		var slip := i*2+side
+		var key: int = s.keepsakes.route(s,slip)
+		assert(key/3==i/3 and key%3==(i/3+side+1)%3)
+		assert(s.keepsakes.request(s,slip) and not s.keepsakes.request(s,slip^1))
+		s.district.pledge = 0
+		assert(not s.keepsakes.rides(s,key/3,key%3))
+		s.district.pledge = -1
+		assert(s.book_pair(key/3,(key+1)%3) and s.serve(2) and s.dispatch()>0)
+		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.keepsakes.waiting==slip)
+		assert(s.book_pair(key/3,key%3) and s.serve(2))
+		var fare: int = s.quote()
+		assert(s.dispatch()==fare and s.keepsakes.waiting==-1)
+		assert(s.keepsakes.ADDRESSES[i][side][1] in s.register.entries[0].notes[0])
+		assert(s.register.valid(s.register.entries[0],s.day))
+		assert(s.save_game(path,2)==OK and s.restore(path)==2)
+		assert(s.keepsakes.dates[i]==(s.day-1)*(1-2*side) and not s.keepsakes.request(s,slip^1))
+	assert(0 not in s.keepsakes.dates)
+	var bad := ConfigFile.new()
+	assert(bad.load(path)==OK)
+	bad.set_value("station","keepsakes",[19,-19,1,-1,true,3.5,"bad",s.day,-s.day,0])
+	assert(bad.save(path)==OK and s.restore(path)==2)
+	assert(s.keepsakes.dates==[19,0,0,0,0,0,0,0,0] and s.keepsakes.waiting==-1)
 	return true
 
 func check_introductions(s) -> bool:

@@ -742,6 +742,8 @@ func open(which: String):
 			if previous in ["seat","carriage"]: reader = seat_index
 		"carriage":
 			preload("res://carriage.gd").new().build(self)
+		"keepsake":
+			s.keepsakes.build(self,seat_index)
 		"seat":
 			window_seat()
 		"answer":
@@ -1590,6 +1592,9 @@ func window_seat():
 	if ticket and date:
 		label(sheet,"On your first ride    /    "+story[1][pick],17,GREEN,true)
 		button(sheet,"Remember the first ride",switch_ride)
+		if not game.moving:
+			sheet.add_theme_constant_override("separation",6)
+			button(sheet,"Read the reply" if s.keepsakes.dates[i] else "Pass it on    /    "+reunion[0],open.bind("keepsake"))
 		if not game.moving and book.reunited.count(0)==0:
 			var other := (i+1)%9
 			sheet.add_theme_constant_override("separation",6)

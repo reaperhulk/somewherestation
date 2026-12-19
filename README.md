@@ -45,6 +45,14 @@ Each of the nine pairs brings back a different traveler once. Regular bookings c
 
 Use **Next reunion** from a completed ticket to find a missing traveler. Once all nine pictures are in place, **Next keepsake** lets you turn through the collection. **Remember the first ride** takes you back to the original conversation.
 
+### Pass a keepsake on
+
+Park at the depot after a reunion. Open **R → W**, choose **Reunion keepsakes** if the book opens on Shared carriages, then open a completed ticket and choose **Pass it on**. Each of the nine travelers offers two addresses. Send Mr. Bell’s solo to the Red Bluff Gazette to hear what happens when an apprentice sets music in type, or let Mrs. Reed try it with her class in Cottonwood.
+
+The first waybill decides which passenger train the porter rides. Follow the towns in order from Red Bluff to Cottonwood to Silver Bend and back to Red Bluff. If passengers and freight came together, start in the traveler’s town. If passengers came first, go one town forward. If freight came first, go one town back. Older records with no known order use the traveler’s town.
+
+Pick the freight address and choose **Preview train**. You can take back the keepsake or change the address until its train leaves. The porter keeps one parcel through other trips, donations and saved games. It travels alongside the regular shipment without changing either fare. Departure fixes the address and adds the reply to the train register. Open the same ticket to **Read the reply** even after the register rolls over. Collect nine replies to finish the porter’s string of letters.
+
 ### Shared carriage
 
 After all nine reunions, the passenger book opens on **Shared carriages**. An invited pair takes priority over the next unfinished story. Choose **Reunion keepsakes** to return to the first nine tickets. You can also open a keepsake and choose **Shared carriage**. Browse nine introductions with **Next pair**. The first traveler’s earlier conversation sets the passenger destination. The second sets the freight destination. Together they shape what happens when the travelers meet.
