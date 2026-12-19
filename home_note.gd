@@ -105,14 +105,16 @@ static func title(s) -> String:
 
 # Each town’s third stamp is its last delivery. A connecting train
 # can finish two towns on the same day, even with opposite manifests.
-static func binding(s) -> String:
+static func style(s) -> int:
 	var dates := [absi(s.charter.dates[2]),absi(s.charter.dates[5]),absi(s.charter.dates[8])]
-	if 0 in dates:
-		return "Nine notes tucked in an old timetable. A scrap of blue ribbon still marks the page for Somewhere Station."
+	if 0 in dates: return 4
 	var last: int = dates.max()
-	if dates.count(last)>1:
-		return "Two towns finished on the same train. The porter ties the nine notes with two ribbons, one from each end of the platform."
-	match dates.find(last):
+	return 3 if dates.count(last)>1 else dates.find(last)
+
+static func binding(s) -> String:
+	match style(s):
+		4: return "Nine notes tucked in an old timetable. A scrap of blue ribbon still marks the page for Somewhere Station."
+		3: return "Two towns finished on the same train. The porter ties the nine notes with two ribbons, one from each end of the platform."
 		0: return "Edith prints a cover for all nine notes. In tiny type at the foot of the page she gives you credit for the deliveries."
 		1: return "Inés ties the nine notes in a bundle with orchard twine. A pressed apple blossom slips out when you loosen the knot."
 		_: return "Dr. Chen sends a peppermint tin just wide enough for all nine notes. A child has painted your engine on the lid."
@@ -147,7 +149,12 @@ static func index_page(ui) -> Array:
 			cell.expand_icon = true
 			cell.add_theme_constant_override("icon_max_width",68)
 			cells.append(cell)
-	ui.button(ui.sheet,"Back to freight tags    /    Esc",ui.open.bind("tag_album"),ui.INK)
+	if total(s)==9 and not ui.notes_from_barrel:
+		ui.button(ui.sheet,"See the notes by the water tower",ui.view.bind(ui.game.bundle_view),ui.RED)
+	if ui.notes_from_barrel:
+		ui.button(ui.sheet,"Back to the water tower    /    Esc",ui.close,ui.INK)
+	else:
+		ui.button(ui.sheet,"Back to freight tags    /    Esc",ui.open.bind("tag_album"),ui.INK)
 	return cells
 
 static func illustration(i: int) -> AtlasTexture:

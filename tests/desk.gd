@@ -1263,6 +1263,42 @@ func run():
 			await capture("tags-complete")
 			press("Passenger notes    /    9 of 9")
 			await capture("notes-complete")
+			press("See the notes by the water tower")
+			var bundle = game.scenery.note_bundle
+			assert(bundle.style==2 and bundle.multimesh.instance_count==4)
+			assert(ui.guide.at_bundle() and ui.guide.visible)
+			assert(ui.guide.slot(ui.guide.hook(0))==0 and ui.guide.slot(ui.guide.hook(0,.14))==-1)
+			var dates: Array = game.service.charter.dates.duplicate()
+			for finish in 5:
+				game.service.charter.dates = [1,2,3,4,5,6,7,8,9]
+				if finish<3: game.service.charter.dates[3*finish+2] = 10
+				elif finish==3:
+					game.service.charter.dates[2] = -9
+					game.service.charter.dates[8] = -9
+				else: game.service.charter.dates.fill(0)
+				game.refresh()
+				assert(bundle.style==finish)
+				await capture("bundle-"+["print","blossom","tin","ribbons","timetable"][finish])
+			game.service.charter.dates = dates
+			game.refresh()
+			game.scenery.cutaway(true)
+			assert(not bundle.visible)
+			game.scenery.cutaway(false)
+			click_hook(0)
+			assert(ui.page=="note_index" and ui.notes_from_barrel)
+			press("Marta")
+			case_key(KEY_ESCAPE)
+			press("Back to the water tower")
+			assert(ui.page=="" and ui.guide.visible)
+			case_key(KEY_ENTER)
+			assert(ui.page=="note_index")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and ui.guide.visible)
+			game.reset_view()
+			game.update_view()
+			case_key(KEY_Y,true)
+			press("Passenger notes")
+			assert(not ui.notes_from_barrel)
 			for i in 9:
 				press(game.service.letters.WRITERS[i]+"\nRead note")
 				assert(ui.page=="home_note" and ui.tag_index==i and ui.note_return=="note_index")

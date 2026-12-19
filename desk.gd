@@ -48,6 +48,7 @@ var letter_route := 0
 var letter_index := 0
 const HomeNote = preload("res://home_note.gd")
 var note_return := ""
+var notes_from_barrel := false
 var tag_index := 0
 var tag_return := ""
 var waybill_town := 0
@@ -761,6 +762,7 @@ func open(which: String):
 			button(sheet,"Watch the band",view.bind(game.concert))
 			button(sheet,"Back to the railway",close,RED)
 		"note_index":
+			if previous!="home_note": notes_from_barrel = previous=="" and guide.at_bundle()
 			tag_cells = HomeNote.index_page(self)
 		"tag_album":
 			if previous not in ["freight_tag","tag_due","porter_round","note_index"]: tag_index = s.tags.first(s)

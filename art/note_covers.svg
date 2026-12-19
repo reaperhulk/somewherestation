@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="1200" viewBox="0 0 360 1200">
+ <defs>
+  <g id="rim" fill="none" stroke="#f5c16b">
+   <rect x="9" y="9" width="342" height="222" rx="5" stroke-width="5"/>
+   <path stroke-width="2" d="M35 18H325Q325 35 342 35V205Q325 205 325 222H35Q35 205 18 205V35Q35 35 35 18Z"/>
+   <path fill="#ffc45a" d="M30 120l8-14 8 14-8 14ZM314 120l8-14 8 14-8 14Z"/>
+  </g>
+  <g id="wheel">
+   <circle r="29" fill="#23382f" stroke="#f5dc9d" stroke-width="5"/>
+   <path stroke="#df5640" stroke-width="5" d="M0-24V24M-24 0H24M-17-17L17 17M-17 17L17-17"/>
+   <circle r="7" fill="#fdc558"/>
+  </g>
+  <g id="engine">
+   <path d="M65 139H287L316 172H288L269 151H65Z" fill="#f55932"/>
+   <path fill="#142a31" stroke="#ffc65b" stroke-width="4" d="M77 138V72H157V94H271V138Z"/>
+   <path fill="#df3f23" d="M68 63H166L161 76H73ZM225 49H266L253 76V93H238V76Z"/>
+   <path fill="#ffdb8d" d="M88 85H112V112H88ZM121 85H145V112H121ZM176 93V78Q193 58 209 78V93ZM174 103H184V132H174ZM215 103H225V132H215ZM279 98H294V118H279Z"/>
+   <use xlink:href="#wheel" x="108" y="150"/><use xlink:href="#wheel" x="182" y="150"/>
+   <use xlink:href="#wheel" transform="translate(259 160) scale(.61)"/>
+   <path stroke="#f9df99" stroke-width="6" d="M115 147H189L238 134"/>
+   <path fill="#fff4ca" d="M225 42Q197 23 156 45Q124 58 85 40Q123 48 153 35Q199 17 225 42"/>
+   <path stroke="#f3c478" stroke-width="5" d="M54 185H308M94 195H268"/>
+  </g>
+  <g id="letter">
+   <rect width="360" height="240" fill="#e8c890"/>
+   <path fill="#f7dfac" stroke="#ba8852" stroke-width="3" d="M0 240L180 83L360 240ZM0 0L180 155L360 0Z"/>
+   <circle cx="180" cy="144" r="25" fill="#962d24" stroke="#c64424" stroke-width="6"/>
+   <path fill="#edaa50" d="M180 126L191 144L180 162L169 144Z"/>
+  </g>
+  <g id="ribbon">
+   <path fill="#b63726" d="M66 0H99V240H66Z"/>
+   <path stroke="#ffb966" stroke-width="2" d="M71 0V240M94 0V240"/>
+  </g>
+  <g id="bud" fill="#fff5d1" stroke="#d98760" stroke-width="2">
+   <ellipse cy="-15" rx="12" ry="14"/><ellipse cx="15" rx="14" ry="12"/><ellipse cy="15" rx="12" ry="14"/><ellipse cx="-15" rx="14" ry="12"/>
+   <circle r="9" fill="#f9ad19"/>
+  </g>
+ </defs>
+ <rect width="360" height="240" fill="#80291d"/>
+ <use xlink:href="#rim"/>
+ <g fill="#ffdb88">
+  <path d="M55 85H305V90H55ZM55 151H305V156H55ZM103 69H257V73H103ZM103 168H257V172H103Z"/>
+  <g transform="translate(34 0)">
+  <path d="M65 100H73L86 126V100H93V141H85L72 115V141H65ZM101 100H126V141H101ZM134 100H162V107H152V141H144V107H134ZM169 100H194V107H177V117H192V124H177V134H194V141H169ZM202 100H227V107H210V117H227V141H202V134H219V124H202Z"/>
+  <rect x="108" y="107" width="11" height="27" fill="#80291d"/>
+  </g>
+  <path d="M179 34L201 48L179 62L157 48Z"/>
+
+  <path d="M125 192H235V195H125ZM141 201H219V204H141Z"/>
+ </g>
+ <g transform="translate(0 240)">
+  <use xlink:href="#letter"/>
+  <path fill="none" stroke="#84502d" stroke-width="9" d="M0 84L360 91M271 0L262 240M0 93L360 98"/>
+  <path fill="none" stroke="#d09045" stroke-width="3" d="M0 82L360 89M269 0L260 240M0 91L360 96"/>
+  <path fill="#45613d" d="M265 90Q210 98 205 48Q251 44 265 90Q277 35 317 33Q314 71 265 90"/>
+  <use xlink:href="#bud" x="265" y="88"/>
+ </g>
+ <g transform="translate(0 480)">
+  <rect width="360" height="240" fill="#174859"/>
+  <use xlink:href="#rim"/><use xlink:href="#engine"/>
+ </g>
+ <g transform="translate(0 720)">
+  <use xlink:href="#letter"/><use xlink:href="#ribbon"/><use xlink:href="#ribbon" x="195"/>
+ </g>
+ <g transform="translate(0 960)">
+  <rect width="360" height="240" fill="#f5deb0"/>
+  <path fill="none" stroke="#653826" stroke-width="4" d="M21 23H339V216H21ZM21 64H339M90 64V216M171 64V216M245 64V216M21 91H339M21 120H339M21 149H339M21 178H339M55 37H305M88 48H272"/>
+  <path stroke="#774937" stroke-width="6" d="M28 78h29m-29 26h38m-38 31h44m-44 30h23m-23 30h34m120-117h36m-36 26h42m-42 31h31m-31 30h46m-46 30h24m52-117h57m-57 26h38m-38 31h48m-48 30h25m-25 30h62"/>
+  <rect x="95" width="34" height="240" fill="#235a83"/>
+ </g>
+</svg>

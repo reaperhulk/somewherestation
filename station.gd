@@ -567,6 +567,8 @@ func painted_view():
 
 const PorterLine = preload("res://porter_line.gd")
 const SupperTable = preload("res://supper_table.gd")
+const NoteBundle = preload("res://note_bundle.gd")
+const HomeNote = preload("res://home_note.gd")
 const DepotCopy = preload("res://depot_copy.gd")
 const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
@@ -591,6 +593,15 @@ func refresh():
 	elif scenery.supper_table:
 		scenery.supper_table.free()
 		scenery.supper_table = null
+	if HomeNote.total(service)==9:
+		if not scenery.note_bundle:
+			scenery.note_bundle = NoteBundle.new()
+			scenery.add_child(scenery.note_bundle)
+		scenery.note_bundle.mount(HomeNote.style(service))
+		scenery.note_bundle.visible = not scenery.cut_open
+	elif scenery.note_bundle:
+		scenery.note_bundle.free()
+		scenery.note_bundle = null
 	if service.sketchbook.pages.size()==3:
 		if not scenery.depot_copy:
 			scenery.depot_copy = DepotCopy.new()
@@ -862,6 +873,8 @@ func _unhandled_input(event):
 				desk.open("seat")
 			elif desk.page=="sketchbook":
 				desk.open("porter_round")
+			elif desk.page=="note_index" and desk.notes_from_barrel:
+				desk.close()
 			elif desk.page in ["tag_due","porter_round","note_index"]:
 				desk.open("tag_album")
 			elif desk.page=="home_note":
@@ -1258,6 +1271,14 @@ func evening_view():
 	distance = 0.98
 	update_view()
 
+func bundle_view():
+	reset_view()
+	focus = NoteBundle.FOCUS
+	yaw = .32
+	pitch = 1.02
+	distance = .94
+	update_view()
+
 func copy_view():
 	reset_view()
 	desk.guide.select(0)
@@ -1279,6 +1300,9 @@ func depot_view():
 		return
 	if scenery.depot_copy and not follow and focus in [OFFICE_FOCUS,PinCase.FOCUS,Tiles.FOCUS,EveningBook.FOCUS]:
 		copy_view()
+		return
+	if scenery.note_bundle and not follow and focus in [OFFICE_FOCUS,PinCase.FOCUS,Tiles.FOCUS,EveningBook.FOCUS,DepotCopy.FOCUS]:
+		bundle_view()
 		return
 	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
 	var office := not follow and focus==CLOCK_FOCUS and distance==5.9

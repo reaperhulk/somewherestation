@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_bundle() -> bool:
+	var g = ui.game
+	return g.scenery.note_bundle!=null and g.scenery.note_bundle.visible and g.focus.is_equal_approx(g.NoteBundle.FOCUS)
+
 func at_copy() -> bool:
 	var g = ui.game
 	return g.scenery.depot_copy!=null and g.scenery.depot_copy.visible and g.focus.is_equal_approx(g.DepotCopy.FOCUS)
@@ -172,7 +176,7 @@ func available() -> bool:
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
-	if at_book() or at_copy(): return game.distance<=2.5 and game.pitch>0.36
+	if at_book() or at_copy() or at_bundle(): return game.distance<=2.5 and game.pitch>0.36
 	if at_replies():
 		return game.distance<=5 and absf(angle_difference(game.yaw,PI))<0.78 and game.pitch<0.49
 	if at_pictures():
@@ -222,6 +226,9 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_bundle():
+		var bundle = g.scenery.note_bundle
+		return g.camera.unproject_position(bundle.to_global(bundle.TOP+Vector3.BACK*y))
 	if at_copy():
 		var book = g.scenery.depot_copy
 		return g.camera.unproject_position(book.to_global(book.center_of(index)+Vector3.BACK*y))
@@ -265,6 +272,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_bundle(): return g.scenery.note_bundle.pick(camera,point)
 	if at_copy(): return g.scenery.depot_copy.pick(camera,point)
 	if at_marks(): return g.freight_marks.pick(camera,point)
 	if at_toy(): return g.street.toy.pick(camera,point)
@@ -351,6 +359,10 @@ func show_picture(index: int):
 	select(index)
 
 func visit(index: int):
+	if at_bundle():
+		ui.game.desk_sound(ui.game.LEAF)
+		ui.open("note_index")
+		return
 	if at_book():
 		if index==0: ui.open("tale_index")
 		elif ui.game.scenery.evening_book.has_tab(index):
@@ -522,6 +534,9 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_bundle():
+		draw_tip("Passenger notes","Read",.112)
+		return
 	if at_copy():
 		draw_tip(ui.s.TOWNS[ui.s.sketchbook.pages[selected]],"Read freight tag",.034)
 		return
@@ -692,7 +707,7 @@ func draw_tip(nameplate: String, action: String, offset: float, above := false):
 		if at_table():
 			draw_colored_polygon(PackedVector2Array([tip+Vector2(0,-5),tip+Vector2(-15,15),tip+Vector2(15,15)]),Color(ui.INK))
 		draw_colored_polygon(triangle,gold)
-	var line := (nameplate if at_book() or close else "‹    "+nameplate+"    ›")+"      •      "+action
+	var line := (nameplate if at_book() or at_bundle() or close else "‹    "+nameplate+"    ›")+"      •      "+action
 	line += "      /      Return"
 	var font := get_theme_default_font()
 	var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x

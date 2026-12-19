@@ -51,6 +51,8 @@ Once you’ve earned the stamp and made both the **Window seat** and **Freight t
 
 To find a note later, press **Shift + Y** at the depot and choose **Passenger notes**. Use the arrow keys and Return to select a writer. Green cards open completed notes. Red cards take you to a window seat or a freight tag you can still choose. Dark cards preview the train for that town’s next stamp. Press **Esc** from a note to return to its writer. When all nine notes are ready, the last town to earn its third stamp chooses how to keep them together. Finish two towns on the same train for a shared ending.
 
+Choose **See the notes by the water tower** or cycle through the depot views with **D** after completing the set. Click the keepsake on the east barrel or press **Return** to read the notes. Red Bluff sends a printed cover, Cottonwood uses orchard twine and Silver Bend sends a painted peppermint tin. A shared ending has two red ribbons. If the old stamp dates are missing, the notes come tucked in a timetable.
+
 If the freight arrives first, find its tag in **Town → Waybills**. Bring the passengers to earn the stamp and read what happened in **Letters from the valley → Freight tag**. All nine tags are available through the letters even on older saves. A repeat shipment of local goods leaves the original tag alone.
 
 At the depot press **Shift + Y** or choose **Freight tags** in Station notes after your first trip. Use the arrow keys and Return to browse the three town columns. Choose a shipment due now to preview a train, or a later shipment to see what needs to arrive first. You can preview a connecting train from a tag still waiting for its passengers. Bookings change only when you confirm them in the planner.
