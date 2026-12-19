@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_counter() -> bool:
+	var g = ui.game
+	return g.focus.is_equal_approx(g.Counter.FOCUS) and g.scenery.counter.visible
+
 func at_tray() -> bool:
 	var g = ui.game
 	return g.scenery.parcel_tray!=null and g.scenery.parcel_tray.visible and g.focus.is_equal_approx(g.ParcelTray.FOCUS)
@@ -185,6 +189,7 @@ func available() -> bool:
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
+	if at_counter(): return game.distance<=2.5 and game.pitch>.4 and absf(angle_difference(game.yaw,-PI/2))<.88
 	if at_tray(): return game.distance<=2.5 and game.pitch>.55
 	if at_book() or at_copy() or at_bundle(): return game.distance<=2.5 and game.pitch>0.36
 	if at_replies():
@@ -211,7 +216,7 @@ func sync():
 			if selected not in range(9) or marks[selected]<0: selected = marks.find_custom(func(pick): return pick>=0)
 		elif at_loans():
 			if selected not in ui.s.yard.lending.returned: selected = ui.s.yard.lending.returned.back()
-		elif at_table() or at_toy() or at_copy(): selected = clampi(selected,0,2)
+		elif at_table() or at_toy() or at_copy() or at_counter(): selected = clampi(selected,0,2)
 		elif at_stand():
 			var items := stand_items()
 			if selected not in items: selected = items[0]
@@ -241,6 +246,9 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_counter():
+		var desk = g.scenery.counter
+		return g.camera.unproject_position(desk.to_global(desk.CENTERS[index]+Vector3.BACK*y))
 	if at_tray():
 		var tray = g.scenery.parcel_tray
 		return g.camera.unproject_position(tray.to_global(tray.top(index)+Vector3.BACK*y))
@@ -293,6 +301,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_counter(): return g.scenery.counter.pick(camera,point)
 	if at_tray(): return g.scenery.parcel_tray.pick(camera,point)
 	if at_bundle(): return g.scenery.note_bundle.pick(camera,point)
 	if at_copy(): return g.scenery.depot_copy.pick(camera,point)
@@ -382,6 +391,11 @@ func show_picture(index: int):
 	select(index)
 
 func visit(index: int):
+	if at_counter():
+		select(index)
+		if index==1: ui.game.scenery.counter.strike(ui.game)
+		else: ui.choose(index/2)
+		return
 	if at_tray():
 		select(index)
 		ui.game.desk_sound(ui.game.LEAF)
@@ -553,7 +567,7 @@ func handle(event: InputEvent) -> bool:
 						break
 				return true
 			var count: int = ui.s.cider.filled() if at_cider() else 9
-			if at_table() or at_toy() or at_copy(): count = 3
+			if at_table() or at_toy() or at_copy() or at_counter(): count = 3
 			if at_line(): count = ui.game.scenery.porter_line.guests.size()
 			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
 			return true
@@ -584,6 +598,12 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_counter():
+		if selected==1: draw_tip("Service bell","Ring" if ui.s.done&4 else "Fill the tender",.115)
+		else:
+			var kind := selected/2
+			draw_tip(ui.s.TASKS[kind],"Change booking" if ui.s.manifest[kind]>=0 else "Choose a town",.082)
+		return
 	if at_tray():
 		var tray = ui.game.scenery.parcel_tray
 		if selected==10:

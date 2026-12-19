@@ -2813,9 +2813,9 @@ func run():
 	ui.views.pressed.emit()
 	await capture("views")
 	var stop: Button = root.gui_get_focus_owner()
-	for i in 4:
+	for expected in ["Favorite views","Valley postcard","Ticket counter","Depot","Station clock"]:
 		stop = stop.get_node(stop.focus_next)
-	assert(stop.text.begins_with("Station clock"))
+		assert(stop.text.begins_with(expected))
 	press("Station clock")
 	assert(game.focus==game.scenery.platform.FACE)
 	ui.views.pressed.emit()
@@ -2931,6 +2931,7 @@ func run():
 	await check_bend()
 	await check_limited()
 	await check_map()
+	await check_counter()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -7772,3 +7773,56 @@ func check_map():
 		assert(ui.page=="atlas")
 	press("See the whole railway")
 	assert(ui.page=="" and game.distance==84. and not game.moving)
+
+func check_counter():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	var counter = game.scenery.counter
+	case_key(KEY_P,true)
+	assert(ui.guide.visible and ui.guide.at_counter() and ui.guide.selected==0)
+	assert(counter.pair==Vector2i(-1,-1))
+	await capture("counter-empty")
+	for i in 3: assert(ui.guide.slot(ui.guide.hook(i))==i)
+	click_hook(0)
+	assert(ui.page=="passengers")
+	press("Red Bluff")
+	assert(counter.pair==Vector2i(0,-1))
+	case_key(KEY_RIGHT)
+	case_key(KEY_RIGHT)
+	assert(ui.guide.selected==2)
+	case_key(KEY_ENTER)
+	assert(ui.page=="freight")
+	press("Silver Bend")
+	assert(counter.pair==Vector2i(0,2))
+	await capture("counter-pair")
+	game.record_train = true
+	click_hook(1)
+	game.record_train = false
+	assert(s.done==7 and counter.remaining>0. and counter.paint.get_shader_parameter("press")>0.)
+	assert(game.desk_voices.any(func(voice): return voice.playing and voice.stream==counter.RING))
+	assert(not game.moving and s.day==1)
+	game._process(.33)
+	assert(counter.remaining==0. and counter.paint.get_shader_parameter("press")==0.)
+	game.evening = 1.
+	game.lighting()
+	await capture("counter-bell")
+	game.orbit(Vector2(-24,8))
+	game.update_view()
+	click_hook(2)
+	assert(ui.page=="freight")
+	press("Cottonwood")
+	assert(s.manifest==[0,1] and counter.pair==Vector2i(0,1))
+	case_key(KEY_P)
+	assert(not counter.visible and game.platform_mode)
+	case_key(KEY_V)
+	press("Ticket counter")
+	assert(counter.visible and not game.platform_mode and ui.guide.selected==1)
+	assert(game.view_book.caption(game.view_book.snapshot(game)).begins_with("Ticket counter"))
+	ui.choose(3)
+	assert(game.moving and counter.pair==Vector2i(-1,-1) and not ui.guide.visible)
+	game.toggle_sound()
+	await create_timer(.25).timeout

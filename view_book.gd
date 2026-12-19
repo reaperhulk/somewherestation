@@ -46,6 +46,7 @@ func caption(row: Array) -> String:
 		elif at.x< -8: name_text = "Creek"
 		elif at.x>16: name_text = "Cottonwood"
 		elif at.x>9: name_text = "East tunnel"
+		elif at==preload("res://counter.gd").FOCUS: name_text = "Ticket counter"
 		elif at==WICK_FOCUS: name_text = "Platform lantern"
 		elif at.z>4: name_text = "Depot"
 		elif at.z< -11: name_text = "Silver Bend"

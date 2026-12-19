@@ -1,6 +1,7 @@
 extends Node3D
 
 const Model = preload("res://model.gd")
+const Counter = preload("res://counter.gd")
 var scenery := Model.new()
 var tunnel := preload("res://tunnel.gd").new()
 # The goods-door camera lifts Main Street away as one assembly.
@@ -122,6 +123,8 @@ func _ready():
 	add_child(scenery)
 	add_child(semaphores)
 	scenery.landscape(path)
+	scenery.counter = Counter.new()
+	scenery.add_child(scenery.counter)
 	woodsmoke.shader = preload("res://woodsmoke.gdshader")
 	woodsmoke.set_shader_parameter("grit",preload("res://art/grit.png"))
 	ribbon.subdivide_depth = 11
@@ -690,6 +693,7 @@ func frame_shadows():
 	sun.directional_shadow_split_1 = 0.35 if macro else 0.1
 
 func sync_platform():
+	scenery.counter.sync(service.manifest)
 	# Dispatch clears the manifest and advances the charter. Keep the
 	# actual travelers on board until the train reaches the depot.
 	var coach: ShaderMaterial = cars[2].boxes.mesh.material
@@ -903,6 +907,7 @@ func lighting():
 	if ambience.enabled:
 		ambience.mix_at(evening,true)
 	scenery.glass.set_shader_parameter("dusk",evening)
+	scenery.counter.paint.set_shader_parameter("dusk",evening)
 	for i in [2,3]:
 		cars[i].boxes.mesh.material.set_shader_parameter("dusk",evening)
 	if street and street.glass:
@@ -1316,7 +1321,9 @@ func _unhandled_input(event):
 		if event.shift_pressed: cycle_goods()
 		else: cycle_street()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
-		if platform_mode:
+		if event.shift_pressed and not moving:
+			counter_view()
+		elif platform_mode:
 			reset_view()
 		elif not moving:
 			platform_view()
@@ -1619,6 +1626,15 @@ func copy_view():
 	pitch = 1.04
 	distance = .91
 	update_view()
+
+func counter_view():
+	reset_view()
+	focus = Counter.FOCUS
+	distance = 1.
+	pitch = .92
+	yaw = -PI/2
+	update_view()
+	desk.guide.select(0 if service.manifest[0]<0 else (2 if service.manifest[1]<0 else 1))
 
 func depot_view():
 	if scenery.pins and not follow and focus==OFFICE_FOCUS:
@@ -2302,6 +2318,7 @@ func _process(delta):
 		advance_light(delta)
 		conductor.advance()
 		return
+	if scenery.counter.remaining>0.: scenery.counter.advance(delta)
 	if music_box: music_box.sync(porch_music)
 	if dance: dance.sync(porch_music)
 	if chime.remaining>0:

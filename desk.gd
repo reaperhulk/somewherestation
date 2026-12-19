@@ -882,7 +882,10 @@ func open(which: String):
 			sheet.add_child(top)
 			button(top,"Whole railway    /    Home",view.bind(game.whole_line),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(top,"Favorite views    /    7–9",open.bind("favorites")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
+			var cards := HBoxContainer.new()
+			sheet.add_child(cards)
+			button(cards,"Valley postcard    /    S",view.bind(game.postcard_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(cards,"Ticket counter    /    Shift P",view.bind(game.counter_view)).disabled = game.moving
 			var depot := HBoxContainer.new()
 			sheet.add_child(depot)
 			button(depot,"Depot    /    D    •    Ticket office"+(" and pins" if s.letters.count() else ""),view.bind(game.depot_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL

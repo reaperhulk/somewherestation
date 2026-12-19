@@ -39,6 +39,12 @@ Choose **Book day one** to start with those passengers and freight. The second t
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
+### Work the ticket counter
+
+Press **Shift P** while parked, or choose **Views → Ticket counter**. Click the cream passenger ticket on the left or the salmon freight bill on the right. Pick a destination and its name appears on the card. Change either fare until departure. The counter and the planner share the same bookings, including after you continue a saved game.
+
+Ring the brass bell between the cards to call for water. Once the tender is full you can still ring the bell. To use the counter from the keyboard, move between the cards and bell with **←** and **→** and press **Return**. **1**, **2** and **3** also work here. Depart with **4** or open the map to pick a branch. Press **Home** to see the whole railway again.
+
 ### Find a train or a song
 
 After the first trip, press **A** or choose **Map** while parked. The diagram shows the local circuit and the lines to Red Bluff, Silver Bend and Cottonwood. Pick a stop to open its timetable. Before the line opens, that button takes you to the relevant town project or previews a delivery in the planner. Build the freight office and general store to extend the railway west, complete the bandstand to open the northern stop, and finish the schoolhouse to lay track east.
@@ -858,6 +864,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | E | Look toward the east tunnel. On the local the locomotive emerges about nine seconds after departure. |
 | Shift B | Open the Silver Bend timetable while parked after the first Silver Bend delivery. |
 | Shift E | Open the Cottonwood timetable while parked after the first Cottonwood delivery. |
+| Shift P | Visit the ticket counter to book either car or ring for water. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
 | Shift T | See the goods entrance. Press again after the first newspaper reply to inspect the envelopes. |
 | T | Visit Main Street. Press again to tour each completed building, then return to the whole street. Home restores the railway. |
@@ -1014,6 +1021,8 @@ The switching yard shares these two players. Lifting a car gives a light wooden 
 Opening a freight tag slides the card across the desk with a faint ring from its brass eyelet. The first choice makes a short pencil stroke followed by a long one. The second draws a loop and taps the card. You can mark the tag while it’s still sliding.
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
+
+Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
 Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the eleven gallery MP3s. Run `python3 tests/little_music.py` to regenerate the six phrases of *The Little Limited*. Then run `python3 tests/requests_music.py` to mix in the three school visitors. Keep WAV compression disabled for both recordings so the game can cut it at exact sample boundaries. Run `python3 tests/limited_music.py` for *The Valley Limited*. Run `python3 tests/bandstand_music.py` to render the six synchronized tracks of *Echoes at Silver Bend*, including the two guest parts. Run `python3 tests/silver_music.py` for *The Fountain Steps*. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 

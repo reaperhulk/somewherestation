@@ -57,6 +57,7 @@ var pins: MeshInstance3D
 var tiles: MeshInstance3D
 var porter_line
 var supper_table: MeshInstance3D
+var counter
 var depot_copy: MultiMeshInstance3D
 var parcel_tray
 var note_bundle
@@ -491,6 +492,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	if replies: replies.visible = not enabled
 	if porter_line: porter_line.visible = not enabled
 	if supper_table: supper_table.visible = not enabled
+	if counter: counter.visible = not enabled
 	if depot_copy: depot_copy.visible = not enabled
 	if parcel_tray: parcel_tray.visible = not enabled
 	if note_bundle: note_bundle.visible = not enabled
@@ -1305,7 +1307,9 @@ func ticket_window():
 		part(bay+Vector3(-0.55,0.933,0.646*side),Vector3(0.085,1.22,0.085),"365842")
 		part(bay+Vector3(0,0.53,0.71*side),Vector3(1.15,0.061,0.13),"3f6046",Vector3.ZERO,5)
 		part(bay+Vector3(0,0.27,0.69*side),Vector3(0.79,0.32,0.034),"dfb780",Vector3.ZERO,5,BAY_PANEL,side)
-	part(bay+Vector3(-0.62,0.558,0),Vector3(0.166,0.041,1.48),"966134")
+	part(bay+Vector3(-.683,.558,0),Vector3(.29,.041,1.48),"966134")
+	part(bay+Vector3(-.809,.53,0),Vector3(.031,.024,1.45),"674122",Vector3.ZERO,5)
+	part(bay+Vector3(-.828,.557,0),Vector3(.004,.009,1.43),BRASS,Vector3.ZERO,5)
 	part(bay+Vector3(-0.56,0.062,0),Vector3(0.092,0.09,1.41),"365842")
 	part(Vector3(-3.882,2.242,4.1),Vector3(0.074,0.397,0.356),GREEN)
 	for i in 5:
