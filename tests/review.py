@@ -19,6 +19,7 @@ sections = {
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
     "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
+    "Guest musicians": "guest-trains guest-letter guest-complete guest-ensemble",
     "Lead the band": "echo-call echo-answer echo-dusk echo-finale",
     "The Silver Bend lift": "lift-party-door lift-party-deck lift-party-climb lift-party-top lift-party-square lift-freight-door lift-freight-deck lift-freight-climb lift-freight-top lift-freight-square",
     "Juniper picnic": "picnic-invitations picnic-arrival picnic-story picnic-guest-0 picnic-guest-1 picnic-guest-2 picnic-guest-3 picnic-portrait picnic-dusk juniper-clock-note juniper-clock-dusk juniper-clock-star",
@@ -61,6 +62,9 @@ gallery = []
 if (build / "echoes.mp3").is_file():
     gallery.append('<h2>Echoes at Silver Bend · Lead the band</h2>'
                    '<audio controls preload="none" aria-label="Echoes at Silver Bend" src="echoes.mp3"></audio>')
+if (build / "guest-players.mp3").is_file():
+    gallery.append('<h2>Echoes at Silver Bend · With Marta and Mrs. Reed</h2>'
+                   '<audio controls preload="none" aria-label="Guest musicians" src="guest-players.mp3"></audio>')
 if (build / "fountain-steps.mp3").is_file():
     gallery.append('<h2>The Fountain Steps · Silver Bend</h2>'
                    '<audio controls preload="none" aria-label="The Fountain Steps" src="fountain-steps.mp3"></audio>')

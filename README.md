@@ -57,6 +57,21 @@ The band plays all eight exchanges in 24 seconds. Pick a player while the bar fi
 
 Each reply fills a brass diamond on the back rail. A low red inlay marks the left player, a cream one in the middle marks Mr. Bell and a high turquoise one marks the right player. Press **L** during the tune to watch the oil lamps light the stage at dusk. Press it again for daylight. Leaving midway puts your previous pattern back on the rail.
 
+### Invite guest musicians
+
+Finish *Echoes at Silver Bend* once. Open **Shift B → Guest musicians** to take the band on tour. Select a ticket to preview both fares in the planner. Use the regular departures and keep the normal fares. The players and their instrument cases share space with the usual bookings.
+
+| Ticket | Passengers | Freight |
+| --- | --- | --- |
+| Band to Red Bluff | Red Bluff | Silver Bend |
+| Bring Marta | Silver Bend | Red Bluff |
+| Band to Cottonwood | Cottonwood | Silver Bend |
+| Bring Mrs. Reed | Silver Bend | Cottonwood |
+
+You can take the four trips in any order. Each pair earns one guest, even if you bring the guest first. Dated tickets open a story. Repeat trains and donated trips leave your progress alone. Each guest stays on the bandstand after you quit and return.
+
+Lead the band again. **4** brings Marta’s harmonica in and out. **5** does the same for Mrs. Reed’s flute. Both guests start in when you enter the concert. **Play again** keeps the current mix. The eight cornet choices stay yours. Listen for the harmonica under the guitar and the flute taking over the last two beats of a call.
+
 ### Visit Cottonwood
 
 After the first arrival carrying **either** passengers or freight for Cottonwood, choose **V → Cottonwood**. You can also pan past the east tunnel. The town grows from the bookings in your waybill book, including those in an existing save.
@@ -964,7 +979,7 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the seven gallery MP3s. Run `python3 tests/bandstand_music.py` to render the four synchronized tracks of *Echoes at Silver Bend*. Run `python3 tests/silver_music.py` for *The Fountain Steps*. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the eight gallery MP3s. Run `python3 tests/bandstand_music.py` to render the six synchronized tracks of *Echoes at Silver Bend*, including the two guest parts. Run `python3 tests/silver_music.py` for *The Fountain Steps*. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 

@@ -11,6 +11,10 @@ var light: Button
 var next := 0
 var mixed := -1
 var done := false
+var guests := [null,null]
+var tracks := [-1,-1]
+var playing := [true,true]
+const GAIN := [-10.,-12.]
 
 func start(station):
 	game = station
@@ -46,19 +50,40 @@ func start(station):
 		var button = ui.button(row,"",choose.bind(i))
 		button.custom_minimum_size.x = 144
 		buttons.append(button)
+	var count := 4
+	for i in 2:
+		if not game.service.exchange.ready(i): continue
+		guests[i] = ui.button(row,"",toggle_guest.bind(i))
+		guests[i].custom_minimum_size.x = 181
+		tracks[i] = count
+		count += 1
 	light = ui.button(row,"",change_light)
 	light.custom_minimum_size.x = 136
 	light.text = "Daylight   L" if game.sunset else "Dusk   L"
 	ui.button(row,"Leave    Esc",leave,ui.RED)
-	custom_minimum_size.x = 744
+	custom_minimum_size.x = 744+185*(count-4)
 	set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM,PRESET_MODE_MINSIZE,14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	score.stream_count = 4
+	score.stream_count = count
 	score.set_sync_stream(0,preload("res://audio/echo_call.ogg"))
 	score.set_sync_stream(1,preload("res://audio/echo_0.ogg"))
 	score.set_sync_stream(2,preload("res://audio/echo_1.ogg"))
 	score.set_sync_stream(3,preload("res://audio/echo_2.ogg"))
+	for i in 2:
+		if guests[i]:
+			score.set_sync_stream(tracks[i],load("res://audio/echo_"+["reeds","flute"][i]+".ogg"))
 	play()
+
+func toggle_guest(i: int):
+	if not guests[i]: return
+	playing[i] = not playing[i]
+	mix_guest(i)
+
+func mix_guest(i: int):
+	score.set_sync_stream_volume(tracks[i],GAIN[i] if playing[i] else -100.)
+	var square = game.bend_stop.town
+	square.conduct(square.visitors[i],0. if playing[i] else .95)
+	guests[i].text = "%d   %s    %s"%[4+i,game.service.exchange.VOICES[i],"In" if playing[i] else "Out"]
 
 func play():
 	if game.service.concert.size()==8: parts = game.service.concert.duplicate()
@@ -67,6 +92,8 @@ func play():
 	mixed = -1
 	game.bend_stop.town.display_score([])
 	for button in buttons: button.show()
+	for i in 2:
+		if guests[i]: mix_guest(i)
 	describe()
 	cue(0.)
 	game.porch_music.begin(game,score)
@@ -77,6 +104,7 @@ func change_light():
 
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
+	if event.keycode in [KEY_4,KEY_5]: toggle_guest(event.keycode-KEY_4)
 	if event.keycode==KEY_L: change_light()
 	if event.keycode==KEY_M: game.toggle_sound()
 	if event.keycode in [KEY_ESCAPE,KEY_M]: leave()

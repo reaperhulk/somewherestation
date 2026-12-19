@@ -108,9 +108,48 @@ func enamel(i: int, voice: int):
 func display_score(parts: Array):
 	for i in inlays.size(): enamel(i,parts[i] if parts.size()==8 else -1)
 
-func populate(stage: int, waiting: int):
+var visitors := [-1,-1]
+
+func guest(i: int):
+	var a := SQUARE+Vector3(-.49 if i==0 else .49,.39,-.48)
+	var coat := "216b68" if i==0 else "425996"
+	var hair := "2c1912" if i==0 else "765544"
+	var sleeve: int = groups[1].size()+1
+	var hands: int = groups[2].size()
+	figure(a,coat,"bb8542" if i==0 else "f4dea8","b5724c" if i==0 else "e6af7e",1.,true,hair)
+	tailor(a,1.,hair,i*2)
+	var pieces := []
+	for side in 2:
+		var hand := Vector3((side*2-1)*.074,.695,.169)
+		if i==1: hand = Vector3(-.255+.18*side,.686+.025*side,.166)
+		var shoulder := Vector3((2*side-1)*.14,.644,0)
+		var axis := hand-shoulder
+		var arm := Transform3D(Basis(Quaternion(Vector3.UP,axis.normalized())).scaled_local(Vector3(.09,axis.length(),.09)),a+shoulder.lerp(hand,.5))
+		groups[1][sleeve+side*2][0] = arm
+		groups[2][hands+side][0].origin = a+hand
+		pieces.append([1,sleeve+side*2,arm])
+		pieces.append([2,hands+side,groups[2][hands+side][0]])
+	var first: int = groups[5].size()
+	var mouth := a+Vector3(0,.72,.128)
+	if i==0:
+		part(mouth,Vector3(.183,.047,.059),IRON,Vector3.ZERO,5)
+		for h in [-.018,.018]: part(mouth+Vector3.UP*h,Vector3(.19,.012,.065),BRASS,Vector3.ZERO,5)
+	else:
+		var tilt := Vector3(0,0,.14)
+		part(mouth+Vector3(-.167,-.023,0),Vector3(.516,.031,.034),"57311c",tilt,5)
+		for j in 6:
+			part(mouth+Vector3(.062-j*.092,.009-j*.013,0),Vector3(.014,.038,.041),BRASS,tilt,5)
+	for j in range(first,groups[5].size()): pieces.append([5,j,groups[5][j][0]])
+	visitors[i] = brass.size()
+	players_at.append(a+Vector3.UP*.644)
+	angles.append(0.)
+	brass.append(pieces)
+
+func populate(stage: int, waiting: int, lineup: int):
 	street_details = true
 	bandstand(stage>0,waiting==1)
+	for i in 2:
+		if lineup & (1<<i): guest(i)
 	if stage>=2 or (stage==1 and waiting): spring(stage>=2,waiting==1)
 	if stage>=3 or (stage==2 and waiting): clinic(stage>=3 or waiting==1,stage>=3 or waiting==2)
 	finish(true)

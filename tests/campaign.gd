@@ -3,6 +3,7 @@ const Service = preload("res://service.gd")
 const SLOT = "user://campaign-test.cfg"
 
 func _init():
+	assert(check_exchange())
 	assert(check_orchard())
 	assert(check_bluff_street())
 	var mixed = Service.new()
@@ -2672,4 +2673,37 @@ func check_orchard() -> bool:
 		assert(data.save(SLOT)==OK and s.try_restore(SLOT)==1)
 		assert(s.orchard.count()==0 and s.orchard.order.is_empty())
 	DirAccess.remove_absolute(SLOT)
+	return true
+
+func check_exchange() -> bool:
+	for order in [[2,6,5,7],[7,5,6,2],[6,5,2,7]]:
+		var s = Service.new()
+		assert(s.book_pair(2,2) and s.serve(2) and s.dispatch()>0)
+		assert(s.book_pair(0,2) and s.serve(2) and s.dispatch()>0)
+		assert(s.exchange.dates.count(0)==4)
+		s.concert = [0,2,2,1,1,0,1,0]
+		for route in order:
+			var slot: int = s.exchange.ROUTES.find(route)
+			var today: int = s.day
+			assert(s.book_pair(route/3,route%3) and s.serve(2))
+			s.district.pledge = 0
+			s.exchange.travel(s,[])
+			s.district.pledge = -1
+			assert(not s.exchange.dates[slot])
+			var quote: int = s.quote()
+			assert(s.dispatch()==quote and s.exchange.dates[slot]==today)
+			assert("Silver Bend" in s.register.entries[0].notes[0])
+			assert(s.save_game(SLOT,1)==OK)
+			var copy = Service.new()
+			assert(copy.try_restore(SLOT)==1 and copy.exchange.dates==s.exchange.dates)
+			s = copy
+			assert(s.book_pair(route/3,route%3) and s.serve(2) and s.dispatch()>0)
+			assert(s.exchange.dates[slot]==today)
+		assert(s.exchange.ready(0) and s.exchange.ready(1))
+		var cfg := ConfigFile.new()
+		assert(cfg.load(SLOT)==OK)
+		for invalid in [false,[2,2,3,4],[0,0,0,s.day],[1,0,0,0],[-1,0,0,0],[0],["two",0,0,0]]:
+			cfg.set_value("station","musicians",invalid)
+			assert(cfg.save(SLOT)==OK and s.try_restore(SLOT)==1)
+			assert(s.concert.size()==8 and s.exchange.dates.count(0)==4)
 	return true

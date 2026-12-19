@@ -21,7 +21,8 @@ const MAX_CHARGES := 15
 # A tagged lending crate can share the freight car.
 # One Bluff Street opening, collection or delivery can share a train.
 # An eastbound harvest can share a train with a return parcel.
-const MAX_NOTES := 28
+# A visiting musician can bring a case on the same train.
+const MAX_NOTES := 29
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

@@ -99,6 +99,7 @@ var planner
 var fare_book
 var practice
 var prior_receipt
+var guest_leg := 0
 var preview_cell := -1
 var loading_view: Button
 var switch_panel
@@ -918,6 +919,10 @@ func open(which: String):
 			button(dusk,"Town tunes",open.bind("town_tunes")).disabled = game.moving
 			button(dusk,"Last Light    /    Shift L",open.bind("last_light")).disabled = game.moving
 			button(sheet,"Back",close,INK)
+		"guest_music":
+			s.exchange.page(self)
+		"guest_ticket":
+			s.exchange.story(self,guest_leg)
 		"bend":
 			game.bend_stop.timetable(self)
 		"orchard":

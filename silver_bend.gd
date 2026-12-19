@@ -6,6 +6,7 @@ const STOP := Vector3(0,0,-7.8)
 const Plaza = preload("res://silver_plaza.gd")
 var stage := -1
 var waiting := -1
+var guests := 0
 var town: Plaza
 var lift := preload("res://silver_lift.gd").new()
 
@@ -24,13 +25,14 @@ func build(game):
 	lift.build()
 
 func settle(s, dusk: float):
-	if stage==s.stamps[2] and waiting==s.charter.held[2]: return
+	if stage==s.stamps[2] and waiting==s.charter.held[2] and guests==s.exchange.lineup(): return
+	guests = s.exchange.lineup()
 	stage = s.stamps[2]
 	waiting = s.charter.held[2]
 	if town: town.free()
 	town = Plaza.new()
 	add_child(town)
-	town.populate(stage,waiting)
+	town.populate(stage,waiting,guests)
 	town.display_score(s.concert)
 	light_windows(dusk)
 
@@ -76,4 +78,6 @@ func timetable(ui):
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = ui.game.porch_music.unavailable(ui.game)
 		if button.disabled: button.tooltip_text = "Enable sound and station music. Wait for any concert to finish."
+	if s.concert.size()==8:
+		ui.button(row,"Guest musicians",ui.open.bind("guest_music")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back",ui.close,ui.INK)
