@@ -800,6 +800,12 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="last_light" and event.keycode in [KEY_1,KEY_2,KEY_3]:
+			porch_music.light.toggle(desk,event.keycode-KEY_1)
+			return
+		if desk.page=="" and event.keycode==KEY_L and event.shift_pressed and desk.controls.visible and not moving:
+			desk.open("last_light")
+			return
 		if desk.fiddle and event.keycode in [KEY_M,KEY_L]:
 			if event.keycode==KEY_M: toggle_sound()
 			elif not muted: desk.play_fiddle()

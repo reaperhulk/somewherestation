@@ -898,8 +898,13 @@ func open(which: String):
 			button(lane,"Pinned replies    /    Shift T" if letters else "Goods entrance    /    Shift T",view.bind(game.cycle_goods)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if s.fair.opened:
 				button(sheet,"North Row",view.bind(game.row_view))
-			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
+			var dusk := HBoxContainer.new()
+			sheet.add_child(dusk)
+			button(dusk,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(dusk,"Last Light    /    Shift L",open.bind("last_light")).disabled = game.moving
 			button(sheet,"Back",close,INK)
+		"last_light":
+			game.porch_music.light.page(self)
 		"parcel_music":
 			game.porch_music.song_page(self)
 		"parcel_reply":

@@ -5,6 +5,7 @@ const PORCH = preload("res://audio/porch.ogg")
 const WEST = [preload("res://audio/bluff_0.ogg"),preload("res://audio/bluff_1.ogg"),preload("res://audio/bluff_2.ogg")]
 const LOCAL = [preload("res://audio/cottonwood.ogg"),preload("res://audio/silver_bend.ogg"),preload("res://audio/ten_letters.ogg")]
 const TITLES := ["Cottonwood    /    Flute","Silver Bend    /    Hammered strings","Ten Letters    /    Duet"]
+var light := preload("res://last_light.gd").new()
 var level := 1
 var rest := 0.
 
@@ -59,9 +60,11 @@ func advance(game, delta: float):
 	if game.moving or game.desk.page not in ["cover","","options"]: return
 	rest = maxf(0.,rest-delta)
 	if not rest:
-		stream = PORCH
-		volume_db = -19. if level==1 else -12.
-		play()
+		if game.sunset and game.desk.page!="cover":
+			light.mix(game.service.level)
+			begin(game,light)
+		else:
+			begin(game,PORCH)
 
 func cycle(game):
 	level = (level+1)%LEVELS.size()

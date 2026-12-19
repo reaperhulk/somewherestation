@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Match the live trio's relative gains, with a little headroom for MP3.
+set -euo pipefail
+mkdir -p build
+ffmpeg -v error -y -i audio/light_guitar.ogg -i audio/light_harmonica.ogg -i audio/light_mandolin.ogg \
+  -filter_complex "amix=inputs=3:weights='1 0.794328 0.630957':normalize=0,volume=0.75" \
+  -b:a 192k -metadata title="Last Light" -metadata album="Somewhere Station" build/last-light.mp3
