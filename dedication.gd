@@ -43,11 +43,13 @@ func fill_seats():
 	if not desk.before_fill.is_empty():
 		desk.night_picks.assign(desk.before_fill)
 		desk.before_fill.clear()
+		desk.game.paper_sound(desk.game.LEAF,1.12)
 	elif -1 in desk.night_picks:
 		var n := suggestion()
 		if n<0: return
 		desk.before_fill = desk.night_picks.duplicate()
 		desk.night_picks = ledger.charter.tales.guests(n)
+		desk.game.paper_sound(desk.game.PUNCH,0.91)
 	else:
 		return
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
@@ -58,11 +60,14 @@ func mark():
 	var index := entry
 	var town := index/3
 	desk.night_picks[town] = -1 if desk.night_picks[town]==index else index
+	if desk.night_picks[town]<0: desk.game.paper_sound(desk.game.LEAF,1.12)
+	else: desk.game.paper_sound(desk.game.PUNCH,0.96+town*0.04)
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
 
 func flip():
 	reverse = not reverse
+	desk.game.paper_sound(desk.game.LEAF,1.04 if reverse else 0.94)
 	queue_redraw()
 
 func turn_rect() -> Rect2:

@@ -27,6 +27,10 @@ var path := Curve3D.new()
 var cars := []
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
+var paper_voices: Array[AudioStreamPlayer] = []
+const LEAF = preload("res://audio/leaf.wav")
+const UNFOLD = preload("res://audio/unfold.wav")
+const PUNCH = preload("res://audio/punch.wav")
 var band := AudioStreamPlayer.new()
 var band_latency := 0.0
 var muted := false
@@ -260,6 +264,7 @@ func toggle_sound():
 	ambience.mix_at(evening,persist and not muted)
 	if muted:
 		chime.silence()
+		for voice in paper_voices: voice.stop()
 		sounds.stop()
 		band.stop()
 		silence_train()
@@ -316,6 +321,25 @@ func store_progress() -> bool:
 func whistle(short_call := false):
 	if (persist or record_train) and not muted:
 		rail_sound.whistle(short_call)
+
+# A page can settle while the punch closes. Skip excess taps rather
+# than cutting a sample in half or taking over the station bell.
+func paper_sound(sample: AudioStream, pitch := 1.0):
+	if muted or not (persist or record_train): return
+	var player: AudioStreamPlayer
+	for voice in paper_voices:
+		if not voice.playing:
+			player = voice
+			break
+	if not player:
+		if paper_voices.size()>=2: return
+		player = AudioStreamPlayer.new()
+		add_child(player)
+		paper_voices.append(player)
+	player.stream = sample
+	player.volume_db = -15 if sample==PUNCH else -21
+	player.pitch_scale = pitch
+	player.play()
 
 func play_effect(sample: AudioStream):
 	if persist and not muted:

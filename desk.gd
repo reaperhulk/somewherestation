@@ -1498,6 +1498,7 @@ func open_letters():
 	open("letters")
 
 func read_letter(i: int):
+	game.paper_sound(game.UNFOLD)
 	letter_index = i
 	letter_route = i/3
 	open("answer")
@@ -1784,10 +1785,12 @@ func browse_tales():
 func show_postscripts(n := -1):
 	if n>=0: tale_index = n
 	open("postscripts")
+	game.paper_sound(game.UNFOLD if s.charter.tales.postscript(s,s.charter.tales.TALES[tale_index][2]) else game.LEAF)
 
 func read_tale(n: int):
 	var current := get_viewport().gui_get_focus_owner()
 	var keep: String = current.text if page=="tales" and current is Button else ""
+	game.paper_sound(game.LEAF,0.96 if n<tale_index else 1.0)
 	tale_index = n
 	open("tales")
 	for row in sheet.get_children():

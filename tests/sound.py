@@ -258,3 +258,46 @@ def caster(t, noise):
 render("board", .18, lambda t, noise: boot(t, noise, False))
 render("tread", .22, lambda t, noise: boot(t, noise, True))
 render("caster", .24, caster)
+
+
+def paper(envelope):
+    # A leaf flexes, slides and lands flat. A folded letter has a
+    # second, shorter pull as the last crease opens.
+    strokes = [(.002, .105, .67), (.086, .129, 1.)] if envelope else [(.003, .136, .89)]
+    land = .209 if envelope else .129
+    smooth = previous = 0.
+    def sample(t, noise):
+        nonlocal smooth, previous
+        smooth += (noise-smooth)*.19
+        fibre = noise-previous
+        previous = noise
+        value = 0.
+        for start, duration, force in strokes:
+            x = (t-start)/duration
+            if 0 < x < 1:
+                arc = sin(tau*.5*x)**1.4
+                flutter = .83+.17*sin(tau*(3*x+4*x*x))
+                value += force*arc*flutter*(1.24*smooth+.25*noise+.29*x*fibre)
+        for start, level in [(land, 1.), (land+.019, .32)]:
+            u = t-start
+            if u>0:
+                value += level*min(1,u*900)*exp(-62*u)*(.49*noise+.22*sin(tau*(218*u-430*u*u)))
+        return value
+    return sample
+
+
+def punch(t, noise):
+    # Jaws meet through card stock, followed by the return spring.
+    value = 0.
+    for delay, strength, tone in [(0,.56,497),(.012,1.,264),(.069,.41,831)]:
+        u = t-delay
+        if u>0:
+            value += strength*min(1,900*u)*(.64*noise*exp(-140*u)
+                     + .32*sin(tau*tone*u)*exp(-71*u)
+                     + .10*sin(tau*2143*u)*exp(-48*u))
+    return value
+
+
+render("leaf", .20, paper(False))
+render("unfold", .28, paper(True))
+render("punch", .17, punch)

@@ -188,5 +188,30 @@ func listen():
 			game._process(1./24)
 			await process_frame
 		assert(load.finished and joints.voices.size()==joints.VOICES)
+	# Open the ticket while muted, then turn, punch and open a letter.
+	# A rapid third tap leaves the first two voices intact.
+	game.desk.open("finale")
+	var ticket = game.desk.dedication_ticket
+	assert(game.muted and game.paper_voices.is_empty())
+	ticket.flip()
+	assert(game.paper_voices.is_empty())
+	game.toggle_sound()
+	for frame in 72:
+		match frame:
+			0: ticket.flip()
+			12: ticket.pick(0)
+			24: game.desk.read_letter(0)
+			36:
+				game.desk.read_tale(0)
+				game.paper_sound(game.PUNCH)
+				game.paper_sound(game.UNFOLD)
+				assert(game.paper_voices.size()==2)
+				assert(game.paper_voices[0].stream==game.LEAF and game.paper_voices[1].stream==game.PUNCH)
+			48: game.desk.read_letter(0)
+			51:
+				game.toggle_sound()
+				for voice in game.paper_voices: assert(not voice.playing)
+			60: game.desk.read_tale(0)
+		await process_frame
 	print("Valley recording finished")
 	quit()

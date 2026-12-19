@@ -141,3 +141,16 @@ for cart in range(2):
         at = 100.5+cart*.83+joint
         assert energy(at-.05,at+.08)>1000
 assert energy(103.,103.95)<2 and energy(105.2,107.4)<2
+
+# The desk pool stays centered and gives each short sound a quiet tail.
+assert len(audio)>=48000*110.45
+for i, name in enumerate(("page", "punch", "letter", "page and punch", "interrupted letter")):
+    # Actions run before the frame is written. Include the leading
+    # frame so the short attack of the punch is inside the window.
+    at = 107.5 + i*.5 - 1/24
+    level = energy(at,at+.20)
+    hit = audio[round(48000*at):round(48000*(at+.2))]
+    assert hit[::2] == hit[1::2]
+    print(f"{name} RMS {level**.5:.1f}")
+    assert 1000 < level < 1000000 and energy(at+.36,at+.47)<2
+assert energy(109.76,110.45)<2
