@@ -697,6 +697,9 @@ func _unhandled_input(event):
 			if desk.page=="papers":
 				desk.open("register")
 				return
+			if desk.page=="sunday":
+				desk.open("keepsake")
+				return
 			if desk.page=="local_news" and desk.guide.reading:
 				desk.close()
 				return

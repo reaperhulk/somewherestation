@@ -1248,10 +1248,17 @@ func check_porter(s, side: int) -> bool:
 		assert(s.save_game(path,2)==OK and s.restore(path)==2)
 		assert(s.keepsakes.visits[i]==s.day-1 and not s.keepsakes.reserve(i))
 	assert(0 not in s.keepsakes.visits)
+	assert(s.keepsakes.sunday_order()==range(9))
+	s.keepsakes.visits.reverse()
+	assert(s.keepsakes.sunday_order()==range(8,-1,-1))
+	for i in 9:
+		assert(s.keepsakes.SUNDAY[i][side]!=s.keepsakes.SUNDAY[i][1-side])
+		assert(s.keepsakes.TOAST[i][side]!=s.keepsakes.TOAST[i][1-side])
 	var bad := ConfigFile.new()
 	assert(bad.load(path)==OK)
 	bad.set_value("station","keepsakes",[19,-19,1,-1,true,3.5,"bad",s.day,-s.day,0])
 	assert(bad.save(path)==OK and s.restore(path)==2)
+	assert(s.keepsakes.sunday_order().is_empty())
 	assert(s.keepsakes.visits.count(0)==9 and s.keepsakes.ticket==-1 and not s.keepsakes.reserve(0))
 	assert(s.keepsakes.dates==[19,0,0,0,0,0,0,0,0] and s.keepsakes.waiting==-1)
 	return true

@@ -69,6 +69,8 @@ Once all nine replies arrive, open any one of them and choose **Reserve a seat**
 
 A punched ticket appears under each reply he visits. Click it to read his account. The nine visits can happen in any order, with a different story for each of the 18 possible addresses. The reunion book marks reserved and visited tickets. The last visit adds a closing note to the collection.
 
+After all nine visits, open any reply and choose **The porter’s Sunday**. Guests come to the depot in the order the porter visited them. The addresses you chose decide what each guest brings. The traveler behind the last ticket raises a toast that remembers your first conversation. **Esc** returns to the same reply. You can reread all three pages without advancing the railway clock.
+
 ### Shared carriage
 
 After all nine reunions, the passenger book opens on **Shared carriages**. An invited pair takes priority over the next unfinished story. Choose **Reunion keepsakes** to return to the first nine tickets. You can also open a keepsake and choose **Shared carriage**. Browse nine introductions with **Next pair**. The first traveler’s earlier conversation sets the passenger destination. The second sets the freight destination. Together they shape what happens when the travelers meet.

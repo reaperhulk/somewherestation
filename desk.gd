@@ -22,6 +22,7 @@ var yard_note := ""
 var scale_focus := -1
 var scale_return := ""
 var seat_index := -1
+var sunday_page := 0
 var seat_return := ""
 var picnic_return := ""
 var picnic_town := -1
@@ -572,7 +573,7 @@ func open(which: String):
 	if which not in ["papers","local_news"]: papers = null
 	page = which
 	guide.hide()
-	if which not in ["keepsake","answer","waybill","postcard","souvenir","blend","local_news"]:
+	if which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","local_news"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
@@ -757,6 +758,8 @@ func open(which: String):
 			if previous in ["seat","carriage"]: reader = seat_index
 		"carriage":
 			preload("res://carriage.gd").new().build(self)
+		"sunday":
+			s.keepsakes.sunday(self)
 		"keepsake":
 			s.keepsakes.build(self,seat_index)
 		"seat":
