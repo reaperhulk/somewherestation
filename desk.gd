@@ -34,6 +34,7 @@ var clipping_site := 0
 var missed_reader := -1
 var stall_town := 0
 var catalog_page := 0
+var craft_index := 0
 var guest_page := 0
 var guest_focus: Button
 var reader_town := 0
@@ -545,6 +546,7 @@ func open(which: String):
 		"makers": market_board()
 		"stall": stall_board()
 		"catalog": market_catalog()
+		"craft": craft_card()
 		"glassworks":
 			glazier = preload("res://glazier.gd").new()
 			glazier.build(self,glass_sample)
@@ -753,6 +755,8 @@ func open(which: String):
 		favorite_slot = -1
 	elif page=="picnic" and previous=="picnic_guest" and picnic_focus:
 		picnic_focus.grab_focus()
+	elif page=="catalog" and previous=="craft":
+		choices[craft_index%6].grab_focus()
 	elif page=="makers" and previous=="stall":
 		choices[stall_town].grab_focus()
 	elif page=="menu" and previous=="notes":
@@ -2593,13 +2597,50 @@ func show_catalog(theme: int):
 
 func market_catalog():
 	var m = s.makers
+	sheet.add_theme_constant_override("separation",5)
 	heading("Catalog    /    "+m.FAIRS[catalog_page])
-	copy("Each line names the first parcel. A check marks a piece sold at market.")
+	copy("Choose a piece to see its route. A check marks a story you can read again.")
 	for town in 3:
-		label(sheet,s.TOWNS[town],18,GREEN,true)
+		label(sheet,s.TOWNS[town],17,GREEN,true)
 		for j in 2:
 			var i := catalog_page*6+town*2+j
-			var material: String = m.GOODS[catalog_page][(town+j+1)%3]
-			label(sheet,("✓    " if m.catalog&(1<<i) else "–    ")+material+"    /    "+m.CRAFTS[i][0],17,INK)
-	button(sheet,"Next page    /    "+m.FAIRS[(catalog_page+1)%3],show_catalog.bind((catalog_page+1)%3))
+			var material: String = m.GOODS[catalog_page][m.supplier(i)]
+			var sold: bool = (m.catalog&(1<<i))!=0
+			var caption: String = ("✓    " if sold else "")+m.CRAFTS[i][0]+"    /    "+material+" first"
+			button(sheet,caption,read_craft.bind(i),GREEN if sold else INK)
+	button(sheet,"Next page    /    "+m.FAIRS[(catalog_page+1)%3],show_catalog.bind((catalog_page+1)%3),RED)
 	button(sheet,"Back to the market    /    Esc",open.bind("makers"),INK)
+
+func read_craft(index: int):
+	craft_index = index
+	open("craft")
+
+func craft_card():
+	var m = s.makers
+	var town := craft_index%6/2
+	var goods: Array = m.GOODS[catalog_page]
+	heading(m.CRAFTS[craft_index][0])
+	sheet.add_child(preload("res://picnic_print.gd").new(town))
+	label(sheet,s.TOWNS[town]+"    /    "+m.FAIRS[catalog_page],18,GREEN,true)
+	if m.catalog&(1<<craft_index):
+		copy(m.CRAFTS[craft_index][1])
+	else:
+		copy("Open the stall with this piece to hear who takes it home.")
+	for leg in 2:
+		var p: int = m.supplier(craft_index^leg)
+		label(sheet,"%d    /    %s from %s"%[leg+1,goods[p],s.TOWNS[p]],17,GREEN,true)
+	var route: int = m.next_route(craft_index)
+	if route>=0:
+		if s.district.pledge>=0:
+			copy("Finish the donation before sending another market train.")
+		else:
+			button(sheet,"Preview    /    "+m.task(route/3,town),preview_route.bind(route),RED)
+	elif m.theme()!=catalog_page:
+		copy("This design returns with the market for “%s”."%m.FAIRS[catalog_page])
+	elif m.orders[town].size()==3:
+		copy("This stall is open. Its next design will begin at the next market.")
+	else:
+		var current: int = m.piece(town,m.orders[town][0])
+		copy("The first parcel set this workshop’s design for today’s market.")
+		button(sheet,"See current design    /    "+m.CRAFTS[current][0],read_craft.bind(current))
+	button(sheet,"Back to the catalog    /    Esc",open.bind("catalog"),INK)

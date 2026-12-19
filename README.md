@@ -331,6 +331,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 * Pick a workshop and preview a supplier. The passenger rides to the supplier and the freight goes to the workshop. The first material determines the piece. For example, sending applewood to Red Bluff first makes a grater. Sending tin first makes a lunch box.
 * Bring the other material, then send both passengers and freight to the workshop town to open the stall and earn an extra $96. A donation leaves the order untouched.
 * Open all three stalls to begin another market. The themes rotate through the kitchen, the trail and the evening dance. Check the catalog before choosing a first parcel to collect all 18 pieces. Station notes will take you back to a market in progress.
+* Open **Catalog** and choose a piece to see the two suppliers in order. Checked entries keep their stories across markets. If the design is still possible at the current market, **Preview** selects the next trip without booking it. Press Esc to return to the same catalog entry.
 * Choose **Visit the pottery** at the market to see the mercantile display. Each town sends a painted vessel with its first sale. A gold diamond marks each distinct piece sold by that workshop. A full set has six diamonds on each vessel.
 
 ### Controls

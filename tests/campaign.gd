@@ -1242,6 +1242,9 @@ func check_makers(s,path: String) -> bool:
 		for leg in 3:
 			for f in 3:
 				var p: int = f if leg==2 else (f+1+(leg if year<3 else 1-leg))%3
+				var piece: int = year%3*6+f*2+int(year>=3)
+				assert(s.makers.next_route(piece)==p*3+f)
+				if leg: assert(s.makers.next_route(piece^1)==-1)
 				assert(s.makers.available(p,f) and s.book_pair(p,f))
 				var fare: int = s.quote()
 				assert(s.dispatch()==fare and not s.makers.available(p,f))
@@ -1252,6 +1255,7 @@ func check_makers(s,path: String) -> bool:
 				assert(s.makers.number==year+1 and s.makers.orders[f].size()==leg+1)
 				assert(s.makers.count()==year*3+(f+1 if leg==2 else 0))
 		assert(s.makers.opened()==3)
+		for i in 18: assert(s.makers.next_route(i)==-1)
 	assert(s.makers.catalog==(1<<18)-1)
 	for bad in [[1,[[1,1],[],[]],0],[1,[[0],[],[]],0],[1,[[],[],[]],1],[2,[[],[],[]],0]]:
 		var other = preload("res://makers.gd").new()

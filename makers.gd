@@ -98,3 +98,15 @@ func restore(s, data: Variant):
 	number = data[0]
 	orders = data[1].duplicate(true)
 	catalog = data[2]
+
+# Each pair of catalog entries reverses the two suppliers.
+func supplier(index: int) -> int:
+	return (index%6/2+1+index%2)%3
+
+func next_route(index: int) -> int:
+	if not number or index not in range(CRAFTS.size()) or index/6!=theme(): return -1
+	var town := index%6/2
+	var order: Array = orders[town]
+	if order.size()==3 or (order and order[0]!=supplier(index)): return -1
+	var p := town if order.size()==2 else supplier(index^order.size())
+	return p*3+town
