@@ -28,20 +28,28 @@ void vertex(){
 	vec3 n = abs(NORMAL);
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	material = INSTANCE_CUSTOM.x;
-	if (material==6.0 && NORMAL.y<0.9) { material = 2.0; }
-	if (material==8.) {
-		if (NORMAL.y<0.9) { material = 0.; }
-		else { object_p.xz = p.xz; }
-	}
-	if (material==22.0) { material = -1.0; }
-	// Profile the skirt and jacket in the existing cylinder batch.
-	if (material==20.0 || material==21.0) {
+	// Timber, hardware and roofing skip the specialized profile tests.
+	if (material<9.5) {
+		if (material==6.0 && NORMAL.y<0.9) {
+			material = 2.0;
+		} else if (material==8.) {
+			if (NORMAL.y<0.9) { material = 0.; }
+			else { object_p.xz = p.xz; }
+		} else if (material==9.) {
+			float taper = 0.55 - VERTEX.y*0.9;
+			VERTEX.xz *= taper;
+			if (n.y<0.1) { NORMAL = normalize(NORMAL+vec3(0.,0.45,0.)); }
+			material = 4.0;
+		}
+	} else if (material==22.0) {
+		material = -1.0;
+	} else if (material==20.0 || material==21.0) {
+		// Profile the skirt and jacket in the existing cylinder batch.
 		float taper = material==20.0 ? -0.55 : 0.13;
 		VERTEX.xz *= 1.0 + VERTEX.y*taper;
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
-	}
-	if (material==54.) {
+	} else if (material==54.) {
 		// Taper each limb toward its fork and run the bark up the stem.
 		VERTEX.xz *= 1.-0.62*VERTEX.y;
 		metres.y *= 3.6;
@@ -169,13 +177,7 @@ void vertex(){
 	} else if (material>26.5) {
 		// Only the outer cap of each freight drum carries the optical face.
 		if (NORMAL.y<0.9) { material = 2.0; }
-	} else if (material>9.5 && (material>13.5 && material<19.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
-	if (material>8.5 && material<9.5) {
-		float taper = 0.55 - VERTEX.y*0.9;
-		VERTEX.xz *= taper;
-		if (n.y<0.1) { NORMAL = normalize(NORMAL+vec3(0.,0.45,0.)); }
-		material = 4.0;
-	}
+	} else if ((material>13.5 && material<19.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
 	if (material>13.5 && material<19.5) {
 		// Pane number is constant on both outer faces. The two banks have
 		// matching seats even though the door interrupts the inner wall.
@@ -239,38 +241,40 @@ void fragment(){
 	NORMAL = normalize(N + TANGENT*slope.x + BINORMAL*slope.y);
 	ALBEDO = paint * (stone ? 0.22+wear*1.05 : 0.18+wear*0.93);
 	ROUGHNESS = 0.84;
-	if (abs(material-1.)<0.1 && object_p.z>1.5) {
-		// Integral count around the tank keeps the last stave flush with the first.
-		float u = object_p.x;
-		float aa = clamp(fwidth(u)*0.5,0.004,0.49);
-		float fade = 1.-smoothstep(0.18,0.49,aa);
-		float d = abs(fract(u)-0.5);
-		float groove = smoothstep(0.461-aa,0.49+aa,d);
-		float tint = fract(floor(u)*0.618);
-		float h = object_p.y;
-		float runoff = smoothstep(0.36,0.82,-h+wear*0.14+tint*0.08);
-		ALBEDO *= (1.-0.47*runoff)*(1.+fade*(0.38*(tint-0.5)-0.68*groove));
-		float dy = clamp(fwidth(h)*0.5,0.001,0.039);
-		float ring = abs(h-round(h/0.36)*0.36);
-		float iron = 1.-smoothstep(0.016-dy,0.019+dy,ring);
-		float bolt = 1.-smoothstep(0.009-dy,0.012+dy,length(vec2((fract(u*0.25)-0.5)*0.5,ring)));
-		ALBEDO *= 0.61+0.39*smoothstep(0.016,0.048,ring);
-		ALBEDO = mix(ALBEDO,vec3(0.079,0.048,0.036)*(0.39+wear)+bolt*0.24*fade,iron);
-		METALLIC = iron*0.61;
-		ROUGHNESS -= iron*0.43;
-	} else if (abs(material-1.0)<0.1) {
-		float seam = abs(fract(metres.x*7.0)-0.5);
-		ALBEDO *= (0.65 + 0.35*smoothstep(0.0,0.065,seam));
-	}
-	if (roof) {
-		float rust = smoothstep(0.39,0.78,wear);
-		vec3 aged = mix(vec3(0.085,0.073,0.063),paint*1.46,rust);
-		float seam = abs(fract(metres.x*4.0)-0.5);
-		ALBEDO = aged * (0.67+0.49*wear) * (0.84+0.16*smoothstep(0.,0.08,seam));
-		METALLIC = 0.28;
-		ROUGHNESS = 0.56;
-	}
-	if (material>13.5 && material<19.5) {
+	// The base texture and final metal pass suffice for plain wood,
+	// stone and iron. Only staves and tin need extra work in this group.
+	if (material>=0. && material<4.5) {
+		if (abs(material-1.)<0.1 && object_p.z>1.5) {
+			// Integral count around the tank keeps the last stave flush with the first.
+			float u = object_p.x;
+			float aa = clamp(fwidth(u)*0.5,0.004,0.49);
+			float fade = 1.-smoothstep(0.18,0.49,aa);
+			float d = abs(fract(u)-0.5);
+			float groove = smoothstep(0.461-aa,0.49+aa,d);
+			float tint = fract(floor(u)*0.618);
+			float h = object_p.y;
+			float runoff = smoothstep(0.36,0.82,-h+wear*0.14+tint*0.08);
+			ALBEDO *= (1.-0.47*runoff)*(1.+fade*(0.38*(tint-0.5)-0.68*groove));
+			float dy = clamp(fwidth(h)*0.5,0.001,0.039);
+			float ring = abs(h-round(h/0.36)*0.36);
+			float iron = 1.-smoothstep(0.016-dy,0.019+dy,ring);
+			float bolt = 1.-smoothstep(0.009-dy,0.012+dy,length(vec2((fract(u*0.25)-0.5)*0.5,ring)));
+			ALBEDO *= 0.61+0.39*smoothstep(0.016,0.048,ring);
+			ALBEDO = mix(ALBEDO,vec3(0.079,0.048,0.036)*(0.39+wear)+bolt*0.24*fade,iron);
+			METALLIC = iron*0.61;
+			ROUGHNESS -= iron*0.43;
+		} else if (abs(material-1.0)<0.1) {
+			float seam = abs(fract(metres.x*7.0)-0.5);
+			ALBEDO *= (0.65 + 0.35*smoothstep(0.0,0.065,seam));
+		} else if (roof) {
+			float rust = smoothstep(0.39,0.78,wear);
+			vec3 aged = mix(vec3(0.085,0.073,0.063),paint*1.46,rust);
+			float seam = abs(fract(metres.x*4.0)-0.5);
+			ALBEDO = aged * (0.67+0.49*wear) * (0.84+0.16*smoothstep(0.,0.08,seam));
+			METALLIC = 0.28;
+			ROUGHNESS = 0.56;
+		}
+	} else if (material>13.5 && material<19.5) {
 		// Varnished sash, raised brass bead and a small center catch.
 		vec2 p = object_p.xy;
 		float aa = clamp(fwidth(p.x)*0.52,0.006,0.21);
@@ -552,8 +556,7 @@ void fragment(){
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
 		}
-	}
-	if (material< -17.5) {
+	} else if (material< -17.5) {
 		// Fold five sectors of the cap badge onto one point of the star.
 		vec2 p = object_p.xy;
 		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.57,0.01,0.35);

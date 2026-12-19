@@ -968,6 +968,8 @@ Press **Shift T** or choose **Views → Goods entrance** to see the sorting room
 
 The newspaper replies use a single batch of opaque cards within 13 units of the doors. At 1280 × 720 on Linux Vulkan the same close-up with one reply and all 18 replies measured 76 calls in both cases. The 17 additional envelopes added 34 triangles. See `pinned-first.png` and `pinned-full.png` for the comparison.
 
+The shared finish shader handles ordinary timber, hardware and roofing before testing specialized shapes. At the opening postcard, 32,896 of 37,178 mesh vertices in visible finish batches use this shorter path on each preset. This counts vertices per instance before camera culling, across 1,332 parts. Plain wood, stone and iron pixels also skip the window, lettering and trim branches. Actual savings depend on the GPU compiler and which materials run together on the GPU.
+
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 
 The two cottonwoods beside the ticket window lean away from one another. Three forks on each trunk carry six clusters of leaves, with the lower branches in shade. The **cottonwoods** gallery view looks toward the depot at dusk. The same 24 pieces of timber and 96 crossed pairs of foliage cards serve all three presets. The new clusters reduce the total area of the trimmed foliage cards at rest by 53.26 square units on every tier. The postcard and two opposing close-ups at 960 × 540 on Linux software Vulkan kept their draw calls and primitive counts. Card area measures potential overdraw. It does not predict Mac frame times.
