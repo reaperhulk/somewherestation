@@ -22,6 +22,7 @@ const BACK := [
 ]
 var dates := []
 var flips := 0
+var requests := preload("res://school_requests.gd").new()
 
 func count() -> int:
 	return dates.size()/2
@@ -62,11 +63,16 @@ func score() -> AudioStreamWAV:
 	stream.format = source.format
 	stream.stereo = source.stereo
 	var pcm := source.data
+	var replies := PackedByteArray()
+	if requests.voices:
+		var duets: AudioStreamWAV = load("res://audio/requests.wav")
+		replies = duets.data
 	var length := pcm.size()/6
 	var selected := PackedByteArray()
 	for i in count():
 		var start := length*pattern(i)
-		selected.append_array(pcm.slice(start,start+length))
+		var take := replies if requests.voices&(1<<i) else pcm
+		selected.append_array(take.slice(start,start+length))
 	stream.data = selected
 	return stream
 
@@ -79,6 +85,8 @@ func page(ui):
 	for i in 3:
 		var status: String = TUNES[pattern(i)] if i<count() else ("One ticket" if 2*i<dates.size() else "Waiting")
 		ui.button(ui.sheet,NAMES[i]+"    /    "+status,read_part.bind(ui,i)).disabled = i>count()
+	if count()==3:
+		ui.button(ui.sheet,"The request book    /    %d of 3"%requests.count(),ui.open.bind("school_book"))
 	if count():
 		ui.button(ui.sheet,"Wind the key    •    %d seconds"%(4*count()),ui.view.bind(ui.game.wind_box),ui.RED).disabled = ui.game.porch_music.unavailable(ui.game)
 		if ui.game.muted or not ui.game.porch_music.level: ui.copy("Turn on sound and station music to wind the key.")

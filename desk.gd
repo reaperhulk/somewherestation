@@ -100,6 +100,7 @@ var fare_book
 var practice
 var prior_receipt
 var box_part := 0
+var school_guest := 0
 var guest_leg := 0
 var preview_cell := -1
 var loading_view: Button
@@ -932,6 +933,10 @@ func open(which: String):
 			s.orchard.story(self)
 		"little":
 			s.little.page(self)
+		"school_book":
+			s.little.requests.page(self)
+		"school_note":
+			s.little.requests.note(self,school_guest)
 		"clockwork":
 			s.little.chapter(self,box_part)
 		"limited":
@@ -945,6 +950,8 @@ func open(which: String):
 				if s.album.selected>=0: copy("Use the local for your timed photograph.")
 				elif not game.East.eligible(s): copy("Book passengers or freight for Cottonwood, fill the other car and top up the tender.")
 				else: copy("The "+("boxcar" if s.manifest[1]==1 else "coach")+" will stop at the platform. The local pays the same fare.")
+				var visitor: int = s.little.requests.pending(s)
+				if visitor>=0: copy(s.little.requests.GUESTS[visitor]+" will play along with the Little Limited.")
 				button(sheet,"Run east    •    26½ seconds"+("    +$%d"%s.quote() if s.done==7 else ""),game.run_east,RED).disabled = not game.East.eligible(s)
 			if s.stamps[1]==3:
 				var fruit := PackedStringArray()
@@ -1123,7 +1130,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1278,6 +1285,8 @@ func open(which: String):
 		choices[gazette_focus].grab_focus()
 	elif page=="clipping" and missed_reader>=0:
 		choices[(missed_reader+1)%3].grab_focus()
+	elif page=="school_book" and previous=="school_note":
+		choices[school_guest].grab_focus()
 	elif page=="hotel" and previous=="guest":
 		guest_focus.grab_focus()
 	elif not choices.is_empty():

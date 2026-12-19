@@ -4,6 +4,7 @@ const SLOT = "user://campaign-test.cfg"
 
 func _init():
 	assert(check_little())
+	assert(check_school_requests())
 	assert(check_exchange())
 	assert(check_orchard())
 	assert(check_bluff_street())
@@ -2748,4 +2749,59 @@ func check_little() -> bool:
 		assert(cfg.save(SLOT)==OK)
 		var s = Service.new()
 		assert(s.try_restore(SLOT)==1 and s.little.dates.is_empty() and s.little.flips==0)
+	return true
+
+func check_school_requests() -> bool:
+	var s = Service.new()
+	s.level = 3
+	s.stamps = [3,3,3]
+	s.day = 10
+	for i in 3:
+		for p in [1,0]:
+			assert(s.book_pair(p,1-p) and s.serve(2) and s.dispatch(true,true)>0)
+	var book = s.little
+	var requests = book.requests
+	for i in [2,0,1]:
+		var before: int = requests.count()
+		book.flips = requests.PATTERNS[i]^1
+		assert(s.book_pair(1,i) and s.serve(2) and requests.pending(s)<0)
+		assert(s.dispatch(false,true)>0 and requests.count()==before)
+		book.flips ^= 1
+		assert(s.book_pair(1,(i+1)%3) and s.serve(2) and requests.pending(s)<0)
+		assert(s.dispatch(false,true)>0 and requests.count()==before)
+		assert(s.book_pair(1,i) and s.serve(2))
+		s.district.pledge = 0
+		assert(requests.pending(s)<0)
+		s.district.pledge = -1
+		assert(s.dispatch()>0 and requests.count()==before)
+		if i==0:
+			assert(s.book_pair(1,i) and s.serve(2) and s.dispatch(true,true)>0 and requests.count()==before)
+		assert(s.book_pair(1,i) and s.serve(2) and requests.pending(s)==i)
+		var day: int = s.day
+		assert(s.dispatch(false,true)==s.register.total(0) and requests.days[i]==day)
+		assert(requests.receipt(i) in s.register.entries[0].notes)
+		assert(s.book_pair(1,i) and s.serve(2) and requests.pending(s)<0)
+		assert(s.dispatch(false,true)>0 and requests.days[i]==day)
+		assert(s.save_game(SLOT,1)==OK)
+		var copy = Service.new()
+		assert(copy.try_restore(SLOT)==1 and copy.little.requests.days==requests.days)
+		assert(copy.little.requests.voices==requests.voices)
+	assert(requests.voices==7)
+	var unique := {}
+	for mode in 8:
+		book.flips = mode
+		for voices in 8:
+			requests.voices = voices
+			var song = book.score()
+			assert(song.get_length()==12. and song.stereo and song.mix_rate==24000)
+			unique[hash(song.data)] = true
+	assert(unique.size()==64)
+	requests.voices = 2
+	assert(s.save_game(SLOT,1)==OK and s.try_restore(SLOT)==1 and s.little.requests.voices==2)
+	var cfg := ConfigFile.new()
+	assert(cfg.load(SLOT)==OK)
+	for raw in [false,[10,0,0],[16,16,0],[s.day,0,0],[0,"x",0],[0,0,s.day-1]]:
+		cfg.set_value("station","school_visits",raw)
+		assert(cfg.save(SLOT)==OK and s.try_restore(SLOT)==1)
+		assert(s.little.count()==3 and not s.little.requests.count() and not s.little.requests.voices)
 	return true

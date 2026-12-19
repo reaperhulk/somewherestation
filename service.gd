@@ -388,6 +388,7 @@ func dispatch(west := false, east := false) -> int:
 	if west and east:
 		var part: String = little.ticket(self)
 		notes.append("Valley Limited    •    "+(part if part!="" else "Red Bluff and Cottonwood"))
+	if east and not west: little.requests.deliver(self,notes)
 	if east: orchard.deliver(self,notes)
 	if west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
@@ -539,6 +540,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if little.dates.size():
 		data.set_value("station","clockwork",little.dates)
 		data.set_value("station","cylinders",little.flips)
+	if little.requests.count():
+		data.set_value("station","school_visits",little.requests.days)
+		data.set_value("station","school_parts",little.requests.voices)
 	if concert.size()==8:
 		data.set_value("station","concert",concert)
 		data.set_value("station","musicians",exchange.dates)
@@ -734,6 +738,7 @@ func try_restore(path: String) -> int:
 	exchange.restore(self,data.get_value("station","musicians",[]))
 	little = preload("res://little_limited.gd").new()
 	little.restore(self,data.get_value("station","clockwork",[]),data.get_value("station","cylinders",0))
+	little.requests.restore(self,data.get_value("station","school_visits",[]),data.get_value("station","school_parts",-1))
 	orchard = preload("res://orchard.gd").new()
 	orchard.restore(self,data.get_value("station","orchard",[]),data.get_value("station","apple_tune",[]))
 	letters = preload("res://correspondence.gd").new()

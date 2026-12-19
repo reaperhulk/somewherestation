@@ -1048,6 +1048,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page in ["school_book","school_note"]:
+				desk.open("little" if desk.page=="school_book" else "school_book")
+				return
 			if desk.page in ["little","clockwork"]:
 				desk.open("limited" if desk.page=="little" else "little")
 				return
