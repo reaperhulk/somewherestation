@@ -594,6 +594,8 @@ func open(which: String):
 			planner.build(self,cell)
 		"practice_receipt":
 			practice_receipt()
+		"estimate":
+			building_estimate()
 		"planner","tomorrow":
 			planner = preload("res://planner.gd").new()
 			if page=="tomorrow":
@@ -1003,7 +1005,7 @@ func open(which: String):
 	elif page=="hotel" and previous=="guest":
 		guest_focus.grab_focus()
 	elif not choices.is_empty():
-		choices[-1 if page=="restart" else 0].grab_focus()
+		choices[-1 if page in ["restart","estimate"] else 0].grab_focus()
 
 
 func focus_grid(cells: Array, choices: Array):
@@ -1337,6 +1339,55 @@ func projects():
 		directory.build(self)
 	button(sheet,"Back to the planner    ·    R",open.bind("planner"),INK)
 	return directory
+
+func building_estimate():
+	var future = s.next_day(preview_cell)
+	var level: int = s.level
+	var cost: int = s.COSTS[level]
+	var p := preview_cell/3
+	var f := preview_cell%3
+	heading("%s    /    $%d"%[s.PROJECTS[level],cost])
+	copy(s.PROJECT_NOTES[level])
+	label(sheet,"Today    $%d     •     After the trip    $%d"%[s.funds,future.funds],18,GREEN,true)
+	copy("%s passengers and %s freight earn $%d."%[s.TOWNS[p],s.TOWNS[f],future.funds-s.funds])
+	if level:
+		copy("You need %d stamp%s from each town."%[level,"" if level==1 else "s"])
+		for town in 3:
+			var count: int = s.stamps[town]
+			var caption := "%s    /    %d → %d"%[s.TOWNS[town],count,future.stamps[town]]
+			if count>=level:
+				label(sheet,caption+"    •    Ready",17,GREEN)
+			elif future.stamps[town]>count:
+				label(sheet,caption+"    •    Stamp on this train",17,GREEN,true)
+			else:
+				# Keep the unrelated fare when half the waybill is in town.
+				var row: int = p if s.charter.held[town]==s.charter.PEOPLE else town
+				var column: int = f if s.charter.held[town]==s.charter.GOODS else town
+				button(sheet,caption+"    •    Preview a stamp",estimate_route.bind(row*3+column))
+	if s.ready_to_build():
+		var balance: int = future.funds-cost+4
+		copy("Open now to earn $%d on this trip and finish with $%d."%[future.funds-s.funds+4,balance] if level<3 else "Lighting Main Street opens the dedication. Your tickets stay as they are.")
+		button(sheet,"Build %s now    /    $%d"%[s.PROJECTS[level],cost],build_from_estimate.bind(level),RED)
+	elif future.ready_to_build():
+		copy("Ready after this train. Build then and keep $%d."%[future.funds-cost])
+	elif future.funds<cost:
+		copy("You’ll still need $%d after this trip."%[cost-future.funds])
+	else:
+		copy("The fares cover the cost. Collect the remaining stamps to open.")
+	button(sheet,"Back to fares    /    Esc",open.bind("planner"),INK)
+
+func estimate_route(key: int):
+	if page!="estimate": return
+	preview_cell = key
+	open("planner")
+
+func build_from_estimate(level: int):
+	if page!="estimate" or game.moving or s.level!=level or not s.ready_to_build(): return
+	var key := preview_cell
+	construct()
+	if level<3:
+		preview_cell = key
+		open("planner")
 
 func town():
 	sheet.add_theme_constant_override("separation",6)

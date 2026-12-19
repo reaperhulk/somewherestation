@@ -647,7 +647,7 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
-			if desk.page=="tomorrow":
+			if desk.page in ["tomorrow","estimate"]:
 				desk.open("planner")
 				return
 			if desk.page=="papers":
@@ -751,6 +751,9 @@ func _unhandled_input(event):
 				return
 		if desk.page=="finale" and event.keycode>=KEY_1 and event.keycode<=KEY_9 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.dedication_ticket.pick(event.keycode-KEY_1)
+			return
+		if event.keycode==KEY_B and desk.page=="planner" and service.level<4 and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.open("estimate")
 			return
 		if event.keycode==KEY_B and desk.page=="tomorrow" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.planner.toggle_project(desk)

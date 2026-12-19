@@ -219,13 +219,19 @@ From day two, choose **Plan** or press **R** while the train is at the depot. Pa
 * **Station projects** or **J** opens the directory. After the fair opens, pictures show the projects you’ve unlocked. Red marks unfinished work. Look for the cost of the next building, a telegraph line ready to test, the next exhibition stop or a book waiting on the cart.
 * Use the arrows or Tab to browse, then Return to open a ledger. Press **J** from the ledger to return to its picture. Press **R** from the directory to resume your fare preview. Browsing leaves your tickets alone.
 
+### Work toward the next building
+
+During the charter, press **R**, highlight a train and press **B** for a **Building estimate**. Compare your cash and stamps now with what you’ll have on arrival. If the train leaves a town short, choose **Preview a stamp** to try a different route. When passengers or freight are already there, the preview changes only the missing half. **Esc** returns to the same fare. Neither action changes your tickets.
+
+Once you have enough cash and stamps, **Build** opens the building immediately. The planner returns to your highlighted train with its new fare. Lighting Main Street opens the dedication instead. The estimate starts with **Back to fares** focused, so pressing Return won’t spend money by accident.
+
 ### Plan two days during the charter
 
 From day two until you light Main Street, highlight today’s train in **R** and press **T** or choose **Plan tomorrow**. The second grid shows tomorrow’s requests, market fares and connections after today’s deliveries. Try a split and then swap towns. Check **Both days** for the combined earnings and new stamps. The balance shows what you’ll have left after both trains.
 
 If the first train earns enough money and stamps to open the freight office, general store or Copper Hotel, press **B** to include that building in the forecast. All nine fares rise by $4 for tomorrow. The balance deducts the building cost. Press **B** again to compare delaying construction. Lighting Main Street ends the charter, so the lamps stay outside this comparison.
 
-**Esc** returns to today’s grid without changing either ticket. **Book today • Pencil in tomorrow** reserves only the first train. If you included a building, you’ll get a reminder to open it in Town after arrival. You decide when to spend the money. Fill the tender and depart as usual. Changing either destination before departure clears the note.
+**Esc** returns to today’s grid without changing either ticket. **Book today • Pencil in tomorrow** reserves only the first train. If you included a building, you’ll get a reminder after arrival. Open it in Town or press **R**, then **B** to review the estimate. You decide when to spend the money. Fill the tender and depart as usual. Changing either destination before departure clears the note.
 
 After arrival, **R** highlights the penciled train. Book it, choose another pair or **Erase note**. The note survives saving and resuming, and expires when that day’s train leaves or the charter ends.
 

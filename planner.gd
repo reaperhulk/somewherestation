@@ -317,7 +317,12 @@ func build_grid(ui,s,previous: int):
 		index.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var projects: Button = ui.button(links,"Station projects    ·    J",ui.open.bind("projects"))
 	projects.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(ui.sheet,"Back to the train",ui.close,ui.INK)
+	var footer = ui.sheet
+	if s.level<4:
+		footer = HBoxContainer.new()
+		ui.sheet.add_child(footer)
+		ui.button(footer,"Building estimate    ·    B",ui.open.bind("estimate")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Back to the train",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func update_fares():
 	for key in cells:
@@ -359,7 +364,7 @@ func preview(ui, key: int):
 	cell.add_theme_stylebox_override("normal",ui.box(ui.RED,6,11))
 	confirm.focus_previous = confirm.get_path_to(cell)
 	confirm.focus_neighbor_top = confirm.focus_previous
-	var back: Button = ui.sheet.get_child(-1).get_child(-1) if forecast else ui.sheet.get_child(-1)
+	var back: Button = ui.sheet.get_child(-1).get_child(-1) if forecast or (not practice and s.level<4) else ui.sheet.get_child(-1)
 	back.focus_next = back.get_path_to(cell)
 	back.focus_neighbor_bottom = back.focus_next
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
@@ -392,7 +397,7 @@ func preview(ui, key: int):
 		return
 	if s.reminder()==key:
 		details.push_front("Penciled in")
-		if s.planned_build(): details.append("Build "+s.PROJECTS[s.level]+" in Town for +$4")
+		if s.planned_build(): details.append("Build "+s.PROJECTS[s.level]+" for +$4    /    B")
 	if s.reminder(1)>=0 and s.manifest==[p,f]:
 		var next: int = s.reminder(1)
 		details.append("Tomorrow    /    %s passengers, %s freight"%[s.TOWNS[next/3],s.TOWNS[next%3]])
