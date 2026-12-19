@@ -793,6 +793,15 @@ The platform uses one solid deck. Its shader draws 80 boards with grain running 
 
 The rails and gravel bed now share one indexed surface. The 480 short rail boxes and 198 ballast boxes used 8,136 triangles. Sweeping the cross sections along the train path takes 2,040. The track receives shadows and adds one draw call. The gravel slopes away from the ends of the ties and stops at each trestle. Press **B** three times from the station and pinch to zoom in on the joint bars, bolts and staggered spike heads. Press **B** again to return to the trestle. The Linux gallery includes `build/trackside.png` and `build/rail-joint.png`. The hardware is shaded on the existing rails and ties. A repeating 512 × 512 crushed stone texture adds relief to the gravel, with its lighting aligned to the track through the curves. The railway test checks the height of both rails at 960 points and the ballast under every tie.
 
+The tie shader limits spike detail to two strips each 164 mm wide on a 1.15 m tie. The rail shader skips the joint bars and bolts beyond 0.87 tie spacings on either side of a joint, including the widest antialiasing filter. That excludes about 71% of each tie’s length and at least 85% of the rail sides by track coordinate. GPU execution depends on pixel coverage and how neighboring fragments branch. Neither percentage predicts frame time. At 960 × 540 on Linux software Vulkan, all 15 views matched 745a471 pixel for pixel, with identical draw and primitive counts.
+
+For an opt-in image check, use the same Godot build, renderer and display for both runs. Record before editing, then compare after editing. The first command replaces the local reference set in `build/track-reference`. The second exits with an error for missing references or any changed RGB pixel and saves changed views as `build/changed-*.png`.
+
+```sh
+godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/track_views.gd -- --integration --record
+godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/track_views.gd -- --integration --compare
+```
+
 Both rails now reuse one set of curve samples at startup. The gravel, rail sides and polished tops occupy three ranges of the same texture coordinate, saving a four-byte color attribute on each of 2,070 vertices. Drawing one face at a time reduced grouped vertex references from 2,436 to 2,184 for groups of 32 triangles and from 2,250 to 2,126 for groups of 64. The 15 fixed-step views described below matched pixel for pixel on Linux software Vulkan. The grouping test measures opportunities for reuse. It cannot predict Apple GPU timings.
 
 The crane reuses the depot batches. The stream and droplets occupy the last entries in two batches so the renderer can skip them between fills. Each 12-sided drum now takes 44 triangles and each 16-sided drum takes 60. Triangulating the caps from the rim saves four triangles per cylinder. Geometry tests compare the side strip, cap winding and area with the original mesh.

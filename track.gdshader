@@ -40,18 +40,22 @@ void fragment() {
 			// Recessed web, forged joint bar and two bolts on each side
 			// of the gap. Both faces use the same mirrored coordinates.
 			float width = fwidth(UV.x);
-			float fade = 1.-smoothstep(0.16,0.65,width);
 			float aa = clamp(width*0.5,0.01,0.18);
 			ALBEDO *= 0.52+0.64*smoothstep(0.24-aa,0.36+aa,edge);
-			float bar = (1.-smoothstep(0.54-blur,0.57+blur,joint))*
-				(1.-smoothstep(0.27-aa,0.29+aa,edge))*fade;
-			float d = length(vec2((abs(joint-0.27)-0.145)*3.35,UV.x-0.5));
-			float bolt = 1.-smoothstep(0.085-aa,0.119+aa,d);
-			vec3 iron = oxide*0.59+0.035+0.11*smoothstep(0.19,0.27,edge);
-			iron *= 0.48+0.52*smoothstep(0.10,0.19,d);
-			ALBEDO = mix(ALBEDO,iron+bolt*vec3(0.21,0.17,0.13),bar);
-			METALLIC += 0.35*bar;
-			ROUGHNESS -= 0.27*bolt*bar;
+			// The web shading continues between joints. Once either
+			// smoothstep saturates the entire bar contribution is zero.
+			if (joint<0.57+blur && width<0.65) {
+				float fade = 1.-smoothstep(0.16,0.65,width);
+				float bar = (1.-smoothstep(0.54-blur,0.57+blur,joint))*
+					(1.-smoothstep(0.27-aa,0.29+aa,edge))*fade;
+				float d = length(vec2((abs(joint-0.27)-0.145)*3.35,UV.x-0.5));
+				float bolt = 1.-smoothstep(0.085-aa,0.119+aa,d);
+				vec3 iron = oxide*0.59+0.035+0.11*smoothstep(0.19,0.27,edge);
+				iron *= 0.48+0.52*smoothstep(0.10,0.19,d);
+				ALBEDO = mix(ALBEDO,iron+bolt*vec3(0.21,0.17,0.13),bar);
+				METALLIC += 0.35*bar;
+				ROUGHNESS -= 0.27*bolt*bar;
+			}
 		}
 	}
 }
