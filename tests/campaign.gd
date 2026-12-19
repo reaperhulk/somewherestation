@@ -5,6 +5,7 @@ const SLOT = "user://campaign-test.cfg"
 func _init():
 	assert(check_little())
 	assert(check_branch_jobs())
+	assert(check_players())
 	assert(check_dock_chimes())
 	assert(check_school_requests())
 	assert(check_exchange())
@@ -2898,4 +2899,46 @@ func check_branch_jobs() -> bool:
 	s.album.selected = -1
 	s.district.pledge = 0
 	assert(board.ranked(s).is_empty())
+	return true
+
+func check_players() -> bool:
+	var s = Service.new()
+	for i in 9:
+		assert(s.book_pair(i%3,i%3) and s.serve(2) and s.dispatch()>0)
+		s.improve()
+	assert(s.level==4)
+	var board = preload("res://branch_jobs.gd").new()
+	assert(s.book_pair(2,0) and s.serve(2) and s.dispatch(true)>0)
+	assert(s.players.prep==[0,0])
+	s.celebrated = true
+	assert(s.book_pair(2,0) and s.serve(2) and s.dispatch()>0)
+	assert(s.players.prep==[0,0])
+	for production in 7:
+		var show := production%3
+		assert(s.players.play()==show and s.players.prep==[0,0])
+		for i in ([0,1,2] if production<3 else [1,0,3]):
+			var key: int = s.players.KEYS[show][i] if i<2 else [1,3][i-2]
+			var train: String = ["west","east","limited","limited"][i]
+			var choices := 0
+			for row in board.ranked(s):
+				if row.key==key and row.train==train:
+					assert(s.players.title(i) in row.items)
+					choices += 1
+			assert(choices==1)
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+			var day: int = s.day
+			var fare: int = s.quote()
+			assert(s.dispatch(i!=1,i!=0)==fare)
+			assert(s.players.note(show,i) in s.register.entries[0].notes)
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.try_restore(SLOT)==1)
+			if i<2: assert(s.players.prep[i]==day)
+			else: assert(s.players.dates[2*show+i-2]==day)
+	assert(not s.players.dates.has(0))
+	for bad in [false,[1,2],[-1,0,0,0,0,0,0,0],[0,0,0,0,0,0,15,15],[0,0,0,0,0,0,s.day-1,0],[0,0,0,0,0,0,0,s.day]]:
+		var restored = preload("res://traveling_players.gd").new()
+		restored.restore(s,bad)
+		assert(not restored.prep.max() and not restored.dates.max())
+	DirAccess.remove_absolute(SLOT)
 	return true

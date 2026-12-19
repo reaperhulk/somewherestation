@@ -24,7 +24,8 @@ const MAX_CHARGES := 15
 # A visiting musician can bring a case on the same train.
 # One through ticket and a second destination delivery.
 # One pipe for the Red Bluff dock chimes.
-const MAX_NOTES := 32
+# One rehearsal or premiere for the traveling players.
+const MAX_NOTES := 33
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

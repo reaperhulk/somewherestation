@@ -84,6 +84,7 @@ var map_button: Button
 var ride_map := preload("res://ride_map.gd").new()
 var map_return := ""
 var map_focus := 0
+var review_index := 0
 var branch_jobs := preload("res://branch_jobs.gd").new()
 const MAPS := ["atlas","atlas_music"]
 const RailwayMap = preload("res://railway_map.gd")
@@ -642,6 +643,12 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"playbill":
+			s.players.page(self)
+		"reviews":
+			s.players.letters(self)
+		"review":
+			s.players.review(self)
 		"branch_jobs":
 			branch_jobs.build(self,previous)
 		"job_ticket":

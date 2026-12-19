@@ -11,6 +11,7 @@ var origin := "atlas"
 var page := 0
 var selected := {}
 var focus := 0
+var from_players := false
 
 # Give dispatch's eligibility checks a proposed manifest and a full
 # tender. All project data stays read-only, including tomorrow's plan.
@@ -56,6 +57,14 @@ func ranked(s) -> Array:
 		if j>=0:
 			if not s.juniper.dates[j]: halt.append("Build the "+s.juniper.WORK[j].to_lower())
 			elif s.juniper.count()==4 and not s.juniper.guests[j]: halt.append("Invite "+s.juniper.GUESTS[j]+" to the picnic")
+		if s.celebrated:
+			for line in ["west","east","limited"]:
+				var act: int = s.players.task(key,line)
+				if act>=0:
+					var text: String = s.players.title(act)
+					if line=="west": west.push_front(text)
+					elif line=="east": visitors.push_front(text)
+					else: through.push_front(text)
 		var change: bool = s.manifest[0] not in [-1,p] or s.manifest[1] not in [-1,f]
 		var ordinary := "bend" if Bend.eligible(trip) else "local"
 		var jobs := {"west":west,"east":east+visitors,"halt":halt}
@@ -77,6 +86,7 @@ func turn(ui, step: int):
 	ui.open("branch_jobs")
 
 func choose(ui, row: Dictionary):
+	from_players = ui.page=="playbill"
 	selected = row
 	ui.open("job_ticket")
 
@@ -84,7 +94,7 @@ func build(ui, previous: String):
 	var s = ui.s
 	var rows := ranked(s)
 	var pages := maxi(1,ceili(float(rows.size())/PER_PAGE))
-	if previous not in ["branch_jobs","job_ticket"]:
+	if previous not in ["branch_jobs","job_ticket","playbill"]:
 		page = 0
 		origin = previous if previous in ui.MAPS else "atlas"
 	focus = 0
@@ -110,6 +120,7 @@ func build(ui, previous: String):
 		ui.copy(line)
 	var nav := HBoxContainer.new()
 	ui.sheet.add_child(nav)
+	if s.celebrated: ui.button(nav,"The players",ui.open.bind("playbill")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if page: ui.button(nav,"Previous trains",turn.bind(ui,-1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if page+1<pages: ui.button(nav,"Next trains",turn.bind(ui,1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(nav,"Railway map",ui.open.bind(origin),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -146,4 +157,4 @@ func ticket(ui):
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
-	ui.button(ui.sheet,"Town work",ui.open.bind("branch_jobs"),ui.INK)
+	ui.button(ui.sheet,"The players" if from_players else "Town work",ui.open.bind("playbill" if from_players else "branch_jobs"),ui.INK)

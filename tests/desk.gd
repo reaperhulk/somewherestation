@@ -2933,6 +2933,7 @@ func run():
 	await check_map()
 	await check_counter()
 	await check_branch_jobs()
+	await check_players()
 	await check_pipes()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
@@ -8068,4 +8069,52 @@ func check_branch_jobs():
 	case_key(KEY_ESCAPE)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="atlas_music" and not s.done)
+	ui.close()
+
+func check_players():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 22
+	s.level = 4
+	s.celebrated = true
+	s.stamps = [3,3,3]
+	game.build_shop(4)
+	game.refresh()
+	for i in 3:
+		case_key(KEY_A)
+		press("Town work")
+		if not i:
+			press("Next trains")
+			await capture("players-board")
+		press("The players")
+		assert(ui.page=="playbill")
+		if i==0: await capture("players-first")
+		if i==2: await capture("players-premiere")
+		var job: String = ["Teach the rain song","Sew the river","Premiere for Cottonwood"][i]
+		press(job)
+		assert(ui.page=="job_ticket")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="playbill")
+		press(job)
+		press("Book both fares")
+		press("Fill the tender")
+		assert(root.gui_get_focus_owner().text=="The players")
+		press("Depart")
+		assert(game.moving and s.day==23+i)
+		game._process(game.branch_line().duration+.1)
+	assert(s.players.dates[1]==24 and s.players.play()==1)
+	case_key(KEY_A)
+	press("Town work")
+	press("The players")
+	press("Audience letters")
+	press("A River of Blue")
+	assert(ui.page=="review" and ui.review_index==1)
+	await capture("players-letter")
+	for target in ["reviews","playbill","branch_jobs","atlas"]:
+		case_key(KEY_ESCAPE)
+		assert(ui.page==target)
 	ui.close()

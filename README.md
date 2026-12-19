@@ -57,6 +57,18 @@ Choose **Town work** on either map page to find trains that advance town project
 
 Select a row to check the fare and every listed job. Booking, filling the tender and departing each take a separate action. **Esc** returns to the board without undoing a booking. Finish a pledged donation or a photograph before using the board. For other work such as carriage reunions and waybills, use the regular planner.
 
+### The traveling players
+
+After the Main Street dedication, open **A → Town work → The players**. Three plays rotate through the valley. Each needs two paid trains in either order. Pick a job on the playbill to see the fares and book the right route.
+
+| Play | Red Bluff train, passengers / freight | Schoolhouse Run, passengers / freight |
+| --- | --- | --- |
+| A River of Blue | Silver Bend / Red Bluff | Cottonwood / Silver Bend |
+| The Moon Thief | Red Bluff / Silver Bend | Silver Bend / Cottonwood |
+| A Spur for Sunday | Red Bluff / Red Bluff | Cottonwood / Cottonwood |
+
+After both preparations, take the **Valley Limited** with Red Bluff passengers and Cottonwood freight, or swap them. The passengers decide the ending. Read their letter under **The players → Audience letters**. Try the other audience when the play comes round again to collect all six endings. Encores update the date on that letter. Fares stay the same, and you can take unrelated trips between acts. The game saves each stage on departure.
+
 ### Follow a train
 
 On the Red Bluff, Juniper Halt, Silver Bend, Cottonwood or Valley Limited train, press **A** or click **Trip** for a live map. The red dot follows the engine. The gold ring marks the next platform. The countdown shows when the coach or boxcar will arrive, then how long the train will wait.
