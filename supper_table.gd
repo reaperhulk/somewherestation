@@ -5,7 +5,31 @@ const FOCUS := BASE+Vector3.UP*0.56
 const CREAM := "fff2cb"
 const BLUE := "214666"
 const SEALS := ["cb3823","24835c","3561b4"]
+const STEP := 0.53
 var setting := -1
+
+func place(p: int) -> Vector3:
+	return Vector3((p-1)*STEP,.504,.07)
+
+func bottle_base(p: int) -> Vector3:
+	return place(p)+Vector3(-.087,-.001,-.246)
+
+func pick(camera: Camera3D, point: Vector2) -> int:
+	var eye := to_local(camera.project_ray_origin(point))
+	var ray := global_basis.inverse()*camera.project_ray_normal(point)
+	var nearest := INF
+	var selected := -1
+	for p in 3:
+		var filled := (setting & (1<<p))!=0
+		var boxes := [AABB(place(p)-Vector3(.17,0,.17),Vector3(.34,.19 if filled else .04,.34))]
+		if filled:
+			boxes.append(AABB(bottle_base(p)-Vector3(.05,0,.05),Vector3(.1,.277,.1)))
+		for box in boxes:
+			var hit = box.intersects_ray(eye,ray)
+			if hit!=null and eye.distance_squared_to(hit)<nearest:
+				nearest = eye.distance_squared_to(hit)
+				selected = p
+	return selected
 
 func turn(center: Vector3, profile: Array, colors: Array, sides := 12):
 	for j in colors.size():
@@ -72,11 +96,11 @@ func set_table(supper):
 	plank(Vector3(0,.15,0),Vector3(1.42,.048,.04),"854a28")
 	plank(Vector3(0,.44,0),Vector3(1.65,.12,.57),"ae3926")
 	for p in 3:
-		var x := (p-1)*.53
+		var x := place(p).x
 		plank(Vector3(x,.412,0),Vector3(.392,.18,.576),CREAM)
 		for side in [-1,1]:
 			plank(Vector3(x+side*.17,.412,0),Vector3(.014,.182,.58),BLUE)
-		var plate := Vector3(x,.504,.07)
+		var plate := place(p)
 		turn(plate,[Vector2(.146,0),Vector2(.108,.001),Vector2(.155,.031),
 			Vector2(.142,.031),Vector2(.119,.016),Vector2(0,.016)],
 			["ad8260","d8cba6",BLUE,CREAM,CREAM],20)
@@ -84,7 +108,7 @@ func set_table(supper):
 		plank(Vector3(x+.226,.515,.102),Vector3(.014,.009,.181),"838482")
 		turn(Vector3(x+.226,.511,-.005),[Vector2(.02,0),Vector2(.024,.014),Vector2(0,.01)],["aaa497","82786d"],8)
 		if supper.served & (1<<p):
-			bottle(Vector3(x-.087,.503,-.176),p)
+			bottle(bottle_base(p),p)
 			dish(plate+Vector3.UP*.016,supper.ROUTES[supper.menu][p])
 	var finish := StandardMaterial3D.new()
 	finish.vertex_color_use_as_albedo = true

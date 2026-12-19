@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_table() -> bool:
+	var g = ui.game
+	return g.scenery.supper_table!=null and g.scenery.supper_table.visible and g.focus.is_equal_approx(g.SupperTable.FOCUS)
+
 func at_line() -> bool:
 	var g = ui.game
 	return g.scenery.porter_line!=null and g.scenery.porter_line.visible and g.focus.is_equal_approx(g.PorterLine.FOCUS)
@@ -150,6 +154,7 @@ func seal_center(i: int) -> Vector3:
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
 	if at_book(): return game.distance<=2.5 and game.pitch>0.36
@@ -169,7 +174,8 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_stand():
+		if at_table(): selected = clampi(selected,0,2)
+		elif at_stand():
 			var items := stand_items()
 			if selected not in items: selected = items[0]
 		elif at_line(): selected = clampi(selected,0,ui.game.scenery.porter_line.guests.size()-1)
@@ -198,6 +204,9 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_table():
+		var table = g.scenery.supper_table
+		return g.camera.unproject_position(table.to_global(table.place(index)+Vector3(0,.03,y)))
 	if at_bottles(): return g.camera.unproject_position(bottle_center(index)+Vector3.UP*y)
 	if at_stand():
 		var stand = g.street.press
@@ -229,6 +238,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_table(): return g.scenery.supper_table.pick(camera,point)
 	if at_bottles():
 		var ray := camera.project_ray_normal(point)
 		if ray.z>=0: return -1
@@ -322,6 +332,15 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_table():
+		var meal = ui.s.supper
+		var f: int = meal.ROUTES[meal.menu][index]
+		if meal.matches(ui.s,index,f):
+			ui.preview_route(index*3+f)
+		else:
+			ui.platform_supper()
+			reading = true
+		return
 	if at_bottles():
 		reading = true
 		ui.tasting_town = index/3
@@ -424,6 +443,7 @@ func handle(event: InputEvent) -> bool:
 				select(next_seal(selected,-1 if event.keycode==KEY_LEFT else 1))
 				return true
 			var count: int = ui.s.cider.filled() if at_cider() else 9
+			if at_table(): count = 3
 			if at_line(): count = ui.game.scenery.porter_line.guests.size()
 			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
 			return true
@@ -454,6 +474,15 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_table():
+		var meal = ui.s.supper
+		var f: int = meal.ROUTES[meal.menu][selected]
+		var label: String = ui.s.TOWNS[selected]+"    /    "+meal.DISHES[f]
+		var action := "Preview train" if meal.matches(ui.s,selected,f) else "See menu"
+		if not meal.active(): action = "Read supper story"
+		elif meal.served & (1<<selected): action = "Served    /    See menu"
+		draw_tip(label,action,.18)
+		return
 	if at_bottles():
 		draw_bottle()
 		return
@@ -577,7 +606,10 @@ func draw_tip(nameplate: String, action: String, offset: float, above := false):
 	var rack := at_stand()
 	var close: bool = rack and not ui.game.focus.is_equal_approx(ui.game.street.press.FOCUS)
 	if rack: outline_issue()
-	else: draw_colored_polygon(triangle,gold)
+	else:
+		if at_table():
+			draw_colored_polygon(PackedVector2Array([tip+Vector2(0,-5),tip+Vector2(-15,15),tip+Vector2(15,15)]),Color(ui.INK))
+		draw_colored_polygon(triangle,gold)
 	var line := (nameplate if at_book() or close else "‹    "+nameplate+"    ›")+"      •      "+action
 	line += "      /      Return"
 	var font := get_theme_default_font()

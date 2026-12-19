@@ -370,7 +370,7 @@ Once all nine bottles are in the window, choose **Cider tastings → Platform su
 
 For **The honey train**, for example, send Red Bluff passengers with Cottonwood freight to bring Hot type and honey cakes. Choose a row to preview the train in Plan, then book and dispatch it as usual. The three trains can arrive in any order. Other trips, repeat deliveries and donations leave the table as it was. Supper adds a story to the register and pays the usual fares.
 
-Choose **See the table** on the current menu to look behind the depot. Each arriving train adds its dish and a bottle with a seal in the passenger town’s color. The table stays set until you start another menu.
+Choose **See the table** on the current menu to look behind the depot. Each arriving train adds its dish and a bottle with a seal in the passenger town’s color. Click a plate or use **← →** and **Return** to preview a missing train. A filled plate or bottle opens the menu, including the story once everyone arrives. **Esc** returns to the table. The table stays set until you start another menu.
 
 Return through **Station notes** after the third train. The menu and the last party to arrive determine the supper story. **All menus** lets you revisit completed suppers or try another. Each menu remembers its most recent ending, even after a save. Choose **Set the table again** to try a different arrival order.
 

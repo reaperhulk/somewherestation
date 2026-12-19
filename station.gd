@@ -1326,6 +1326,10 @@ func cycle_goods():
 func supper_view():
 	goods_view()
 	focus = SupperTable.FOCUS
+	for p in 3:
+		if service.supper.served==7 or not (service.supper.served & (1<<p)):
+			desk.guide.select(p)
+			break
 	yaw = PI+0.13
 	pitch = 0.55
 	distance = 2.28
