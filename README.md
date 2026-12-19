@@ -58,6 +58,8 @@ Open **6 → Bluff Street** to see the five lots facing the homebound rails. Cho
 
 Each first delivery adds a dated story and a permanent storefront. Local and donated trips keep the lot available. Select a completed shop to read its story or go straight to its window. Choose **Walk Bluff Street** to see the row. The last shop to open determines how the neighbors celebrate. Existing railways start with empty lots.
 
+The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip. Use **Station music** for both the porch and the western train.
+
 ### Connecting trains
 
 On day one, take Tomás and the ranch hands to Cottonwood and send the sheet music to Silver Bend. Both towns keep what you sent. Open **Town → Waybills** to see the arrival day on each received stub. When one train can finish both requests, the preview names the missing passengers and cargo beside their destinations. Once the train returns, press **G** and choose **Preview swap** to see the return fares. This shortcut appears on any register page where swapping the two towns would earn two stamps today. It leaves your tickets alone until you confirm. On day two, open **Town** or press **J**, then choose **Waybills**. The marks on each waybill show what arrived and what’s still due. Read the note from town and choose **Preview connection** to see a train that can finish the job.
@@ -835,7 +837,7 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/bluff_music.py` for the three western arrangements.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 

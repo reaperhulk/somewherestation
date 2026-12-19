@@ -375,6 +375,7 @@ func run_west():
 	desk.close()
 	bluff.start(self)
 	act(3)
+	if persist and moving: porch_music.depart(self,service.bluff_street.count())
 	engine_view()
 	update_view()
 
