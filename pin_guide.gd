@@ -26,6 +26,58 @@ func at_book() -> bool:
 func at_tiles() -> bool:
 	return ui.game.focus==ui.game.Tiles.FOCUS
 
+func at_stand() -> bool:
+	var g = ui.game
+	if not g.street_mode or not g.street or not g.street.press or not g.street.press.visible: return false
+	var stand = g.street.press
+	if g.focus.is_equal_approx(stand.FOCUS): return ui.s.district.publishing()
+	return stand.headline>=0 and g.focus.is_equal_approx(stand.to_global(stand.rack(stand.headline/15)))
+
+func stand_items() -> Array:
+	var stand = ui.game.street.press
+	if not ui.game.focus.is_equal_approx(stand.FOCUS): return [9+stand.headline/15]
+	var items := [9,10,11]
+	if stand.editions==[7,7,7]: items.append(12)
+	for site in 3:
+		for town in 3:
+			if stand.editions[town] & (1<<site): items.append(town*3+site)
+	return items
+
+func step_stand(key: Key):
+	var items := stand_items()
+	var step := -1 if key in [KEY_LEFT,KEY_UP] else 1
+	if key in [KEY_LEFT,KEY_RIGHT]:
+		select(items[posmod(items.find(selected)+step,items.size())])
+		return
+	# Follow the town column, skipping empty cards. The collector’s
+	# volume at the far right shares the Silver Bend column.
+	var column := mini(selected-9,2) if selected>=9 else selected/3
+	var row := 0 if selected>=9 else selected%3+1
+	for n in range(1,5):
+		var target := posmod(row+n*step,4)
+		var index := column+9 if not target else column*3+target-1
+		if index in items:
+			select(index)
+			return
+
+func open_issue(index: int):
+	var d = ui.s.district
+	reading = true
+	if index<9:
+		ui.edition = index/3
+		ui.read_clipping(index%3)
+	elif index==12:
+		if d.clippings.count()==9: ui.open("extra")
+		else:
+			var next: int = d.clippings.next_story(d,0)
+			ui.edition = next/3
+			ui.read_clipping(next%3)
+	elif ui.game.street.press.headline>=0 and index-9==ui.game.street.press.headline/15:
+		ui.home_edition()
+	else:
+		ui.edition = index-9
+		ui.open("gazette")
+
 func at_crates() -> bool:
 	var g = ui.game
 	if not g.street_mode or g.porch!=0 or not g.street or not g.street.brands: return false
@@ -86,6 +138,7 @@ func seal_center(i: int) -> Vector3:
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
 	if at_book(): return game.distance<=2.5 and game.pitch>0.36
 	if at_replies():
@@ -104,7 +157,10 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_line(): selected = clampi(selected,0,ui.game.scenery.porter_line.guests.size()-1)
+		if at_stand():
+			var items := stand_items()
+			if selected not in items: selected = items[0]
+		elif at_line(): selected = clampi(selected,0,ui.game.scenery.porter_line.guests.size()-1)
 		elif at_book():
 			if not ui.game.scenery.evening_book.has_tab(selected): selected = 0
 		elif at_replies():
@@ -130,6 +186,10 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_stand():
+		var stand = g.street.press
+		var center: Vector3 = stand.card(index) if index<9 else stand.rack(index-9)
+		return g.camera.unproject_position(stand.to_global(center+Vector3.UP*y))
 	if at_line(): return g.camera.unproject_position(g.PorterLine.center(index)+Vector3.UP*y)
 	if at_book():
 		var book = g.scenery.evening_book
@@ -156,6 +216,9 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_stand():
+		var index: int = g.street.press.pick(camera,point)
+		return index if index in stand_items() else -1
 	if at_line(): return g.scenery.porter_line.pick(camera,point)
 	if at_book(): return g.scenery.evening_book.pick(camera,point)
 	if at_replies(): return g.scenery.replies.pick(camera,point)
@@ -236,6 +299,9 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_stand():
+		open_issue(index)
+		return
 	if at_line():
 		reading = true
 		ui.seat_index = ui.game.scenery.porter_line.guests[index]
@@ -277,6 +343,9 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_stand() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			step_stand(event.keycode)
+			return true
 		if at_book() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			var book = ui.game.scenery.evening_book
 			if not book.letters: return false
@@ -354,6 +423,18 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_stand():
+		var d = ui.s.district
+		var stand = ui.game.street.press
+		if selected<9:
+			draw_tip(d.clippings.HEADLINES[selected],"Read reply" if d.clippings.delivered(selected) else "Send clipping",0.068,true)
+		elif selected==12:
+			draw_tip("Collector’s volume","Extra edition" if d.clippings.count()==9 else "Next clipping",0.18,true)
+		elif stand.headline>=0 and selected-9==stand.headline/15:
+			draw_tip("Home edition","Read the front page",0.18,true)
+		else:
+			draw_tip(ui.s.TOWNS[selected-9]+" Gazette","Open paper",0.18,true)
+		return
 	if at_line():
 		var guest: int = ui.game.scenery.porter_line.guests[selected]
 		draw_tip(ui.s.seats.REUNIONS[guest][0],ui.s.letters.WRITERS[guest]+"    /    Day %d"%absi(ui.s.keepsakes.dates[guest]),-0.063)
@@ -421,17 +502,33 @@ func _draw():
 		return
 	draw_tip(nameplate,action,-0.076 if at_tiles() else -0.10)
 
+func outline_issue():
+	var g = ui.game
+	var stand = g.street.press
+	var center: Vector3 = stand.card(selected) if selected<9 else stand.rack(selected-9)
+	var outline := PackedVector2Array()
+	for corner in [Vector2(-1,1),Vector2.ONE,Vector2(1,-1),Vector2(-1,-1),Vector2(-1,1)]:
+		var edge := Vector3(corner.x*0.296,corner.y*0.069,0)
+		if selected>=9:
+			edge = Vector3(corner.x*0.155,corner.y*0.209,0).rotated(Vector3.RIGHT,stand.TILT)
+		outline.append(g.camera.unproject_position(stand.to_global(center+edge)))
+	draw_polyline(outline,Color(ui.INK),5.,true)
+	draw_polyline(outline,Color(ui.HONEY),3.,true)
+
 func draw_tip(nameplate: String, action: String, offset: float, above := false):
 	var gold := Color(ui.HONEY)
 	var tip := hook(selected,offset)
 	var dy := -12 if above else 12
 	var triangle := PackedVector2Array([tip,tip+Vector2(-9,dy),tip+Vector2(9,dy)])
-	draw_colored_polygon(triangle,gold)
-	var line := (nameplate if at_book() else "‹    "+nameplate+"    ›")+"      •      "+action
+	var rack := at_stand()
+	var close: bool = rack and not ui.game.focus.is_equal_approx(ui.game.street.press.FOCUS)
+	if rack: outline_issue()
+	else: draw_colored_polygon(triangle,gold)
+	var line := (nameplate if at_book() or close else "‹    "+nameplate+"    ›")+"      •      "+action
 	line += "      /      Return"
 	var font := get_theme_default_font()
 	var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
-	var pos := Vector2((size.x-width)*0.5,size.y-178).round()
+	var pos := Vector2((size.x-width)*0.5,size.y*0.33 if rack and not close else size.y-178).round()
 	draw_style_box(ui.box(ui.INK,7,0),Rect2(pos-Vector2(18,27),Vector2(width+36,42)))
 	draw_string(font,pos,line,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color(ui.CREAM))
 

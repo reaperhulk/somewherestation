@@ -665,7 +665,8 @@ func _unhandled_input(event):
 			return
 		if desk.page=="home_edition":
 			if event.keycode==KEY_ESCAPE:
-				desk.open("papers")
+				if desk.guide.reading: desk.close()
+				else: desk.open("papers")
 				return
 			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
 				desk.papers.turn_lead(desk,-1 if event.keycode==KEY_LEFT else 1)
@@ -1406,7 +1407,8 @@ func front_page_view():
 
 func press_view():
 	street_view()
-	focus = Vector3(-5.15,1.02,1.82)
+	focus = preload("res://press.gd").FOCUS
+	desk.guide.select(9+desk.edition)
 	yaw = -0.12
 	pitch = 0.086
 	distance = 4.45

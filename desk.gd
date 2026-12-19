@@ -574,7 +574,7 @@ func open(which: String):
 	if which not in ["papers","local_news","home_edition"]: papers = null
 	page = which
 	guide.hide()
-	if which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","local_news"]:
+	if which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","local_news","gazette","clipping","extra","home_edition"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
@@ -2250,7 +2250,8 @@ func gazette():
 			label(sheet,hint+"    /    %d of 9 replies"%c.count(),16,RED)
 	button(sheet,"Visit the newsstand",view.bind(game.press_view))
 	button(sheet,"Next edition    /    "+s.TOWNS[(edition+1)%3],next_edition)
-	button(sheet,"Back to North Row",open.bind("town"),INK)
+	if guide.reading: button(sheet,"Back to the stand    /    Esc",close,INK)
+	else: button(sheet,"Back to North Row",open.bind("town"),INK)
 
 func read_clipping(site: int):
 	clipping_site = site
@@ -2288,7 +2289,8 @@ func clipping():
 			copy(c.READERS[missed_reader]+" asked for a different story. Try another reader.")
 		else:
 			copy("Match the story to a request. Nine replies unlock Edith’s extra edition.")
-	button(sheet,"Back to "+s.TOWNS[edition]+" Gazette",open.bind("gazette"),INK)
+	if guide.reading: button(sheet,"Back to the stand    /    Esc",close,INK)
+	else: button(sheet,"Back to "+s.TOWNS[edition]+" Gazette",open.bind("gazette"),INK)
 
 func extra_edition():
 	heading("The waiting room")
@@ -2297,7 +2299,8 @@ func extra_edition():
 	copy("At six this evening a stranger missed the train. At seven he was still here, reading a red cloth book that Edith had left on the bench.")
 	copy("Nine stories on the left, nine letters on the right. He turned back to the first page and took a pencil from his pocket.")
 	copy("“There’s room at the bottom,” he said. “May I write to Nell?”")
-	button(sheet,"Back to the Gazette",open.bind("gazette"),INK)
+	if guide.reading: button(sheet,"Back to the stand    /    Esc",close,INK)
+	else: button(sheet,"Back to the Gazette",open.bind("gazette"),INK)
 
 func next_edition():
 	edition = (edition+1)%3

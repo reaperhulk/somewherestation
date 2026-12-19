@@ -126,7 +126,13 @@ func print_lead(ui, key: int):
 		gifts.lead = prior
 		return
 	if ui.game.street and ui.game.street.press:
-		ui.game.street.press.update_issues(ui.s.district.printed,gifts)
+		var stand = ui.game.street.press
+		stand.update_issues(ui.s.district.printed,gifts)
+		if ui.guide.reading:
+			ui.guide.select(9+stand.headline/15)
+			if not ui.game.focus.is_equal_approx(stand.FOCUS):
+				ui.game.focus = stand.to_global(stand.rack(stand.headline/15))
+				ui.game.update_view()
 	locate(key)
 	ui.open("home_edition")
 
@@ -156,4 +162,5 @@ func front(ui):
 			ui.button(ui.sheet,"See your copy at the newsstand",ui.view.bind(ui.game.front_page_view),ui.RED)
 		else:
 			ui.copy("Your front page is in print. Look for it at the Gazette stand once built.")
-	ui.button(ui.sheet,"Back to the papers    /    Esc",ui.open.bind("papers"),ui.INK)
+	if ui.guide.reading: ui.button(ui.sheet,"Back to the stand    /    Esc",ui.close,ui.INK)
+	else: ui.button(ui.sheet,"Back to the papers    /    Esc",ui.open.bind("papers"),ui.INK)

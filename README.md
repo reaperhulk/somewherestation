@@ -372,6 +372,8 @@ Once all three buildings open, choose **Town → Gazette**. Pick a town with Nex
 
 Each edition collects three short stories. Finish one to earn an extra $4 on every future shipment to that town. Choose **Visit the newsstand** in the Gazette to inspect the new headlines after the train returns. All nine stories earn a red cloth volume on the counter. You can reread stories in Town after resuming a saved railway. Saves from before the Gazette keep their excursion count and begin with blank editions.
 
+At the stand, click a paper or headline card, or use **←** and **→** to browse and **Return** to open. **↑** and **↓** follow one town’s column and skip empty slots. **Esc** returns to the stand. The cloth volume opens the next clipping still waiting for a reader, then the extra edition once all nine replies arrive. If you have printed a home edition, open it directly from the receiving town’s rack or its close-up. **H** hides the guide for photographs.
+
 Choose **Clip** beside any printed headline. Read the story, then pick the request it answers. Nell runs a print shop, Silas tends a nursery and Ada plays in the band. A missed match costs nothing and leaves the story available. Press **Esc** to return to the same headline. **Reply** reopens a reader’s letter.
 
 Collect all nine replies across the three towns to unlock **Extra edition** and Edith’s illustrated account of a stranger in the waiting room. Existing stories qualify as soon as you load your railway. Clippings are optional and leave the railway mail schedule and fares alone.

@@ -5,12 +5,42 @@ extends MeshInstance3D
 var editions := []
 var headline := -1
 var writer := -1
+const FOCUS := Vector3(-5.15,1.02,1.82)
 const TILT := -0.67
 
 static func rack(town: int) -> Vector3:
 	return Vector3(-0.72+town*0.48,0.905,1.926)
 
 var surface := SurfaceTool.new()
+
+static func card(index: int) -> Vector3:
+	return Vector3((index/3-1)*0.638,0.568-index%3*0.144,2.092)
+
+# Headline cards are upright. The four papers lean back on a second
+# plane, so intersect their actual faces even after orbiting the stand.
+func pick(camera: Camera3D, point: Vector2) -> int:
+	var eye := to_local(camera.project_ray_origin(point))
+	var ray := global_basis.inverse()*camera.project_ray_normal(point)
+	for row in 2:
+		var normal := Vector3.BACK.rotated(Vector3.RIGHT,TILT if row else 0.)
+		var plane := rack(0) if row else card(0)
+		var slope := normal.dot(ray)
+		if slope>=-0.001: continue
+		var distance := normal.dot(plane-eye)/slope
+		if distance<=0: continue
+		var hit := eye+ray*distance
+		if row:
+			var column := roundi((hit.x+0.72)/0.48)
+			if column not in range(4): continue
+			var delta := (hit-rack(column)).rotated(Vector3.RIGHT,-TILT)
+			if absf(delta.x)<=0.152 and absf(delta.y)<=0.205: return 9+column
+		else:
+			var town := 1+roundi(hit.x/0.638)
+			var site := roundi((0.568-hit.y)/0.144)
+			if town not in range(3) or site not in range(3) or not editions[town] & (1<<site): continue
+			var offset := hit-card(town*3+site)
+			if absf(offset.x)<=0.292 and absf(offset.y)<=0.066: return town*3+site
+	return -1
 
 func _init():
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -64,7 +94,7 @@ func update_issues(printed: Array, gifts):
 	for town in 3:
 		for site in 3:
 			if printed[town] & (1<<site):
-				face(Vector3((town-1)*0.638,0.568-site*0.144,2.092),Vector2(0.584,0.132),Rect2(town*336,576+site*144,336,144))
+				face(card(town*3+site),Vector2(0.584,0.132),Rect2(town*336,576+site*144,336,144))
 	# Three local papers, plus the collector's copy when all nine are printed.
 	for i in 4:
 		if i==town_slot:
