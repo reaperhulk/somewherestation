@@ -367,6 +367,7 @@ func build_shop(level: int):
 	shop.finish()
 	shop.mark_crates(service.scales)
 	shop.display_train(service.yard)
+	shop.display_pottery(service.makers.catalog)
 	if porch>=0:
 		shop.show_fair(false)
 	# A rebuilt stall needs its camera-dependent effects refreshed even when stationary.
@@ -1053,6 +1054,16 @@ func crate_view():
 	pitch = 0.21 if street.toy else 0.32
 	update_view()
 
+func pottery_view():
+	street_view()
+	porch = 1
+	street.show_fair(false)
+	focus = street.pottery.position+Vector3.UP*0.595
+	distance = 1.84
+	yaw = -0.09
+	pitch = 0.197
+	update_view()
+
 func toy_view():
 	crate_view()
 	focus = street.toy.position+Vector3.UP*0.10
@@ -1272,7 +1283,9 @@ func _process(delta):
 				build_shop(4)
 				construction = false
 			else:
-				if street: fit_glass()
+				if street:
+					fit_glass()
+					street.display_pottery(service.makers.catalog)
 				if street and street.press:
 					street.press.update_issues(service.district.printed)
 				if gallery:

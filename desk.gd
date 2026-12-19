@@ -2557,6 +2557,8 @@ func market_board():
 		copy("Choose a workshop. You can supply the three towns in any order.")
 	if m.count():
 		button(sheet,"Catalog    /    %d of 18 pieces"%m.count(),show_catalog.bind(m.theme()))
+		if game.street.pottery:
+			button(sheet,"Visit the pottery    /    One gold mark per piece",view.bind(game.pottery_view))
 	button(sheet,"Back to projects    /    J",open.bind("projects"),INK)
 
 func stall_board():

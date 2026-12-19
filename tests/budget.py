@@ -63,6 +63,8 @@ if __name__ == "__main__":
         "glass-door-day-2": (26, 104886),
         "glass-door-dusk-2": (26, 104886),
         "porch-store": (23, 69856),
+        "makers-pottery": (20, 79018),
+        "makers-pottery-dusk": (20, 79018),
         "cloth-day-0": (36, 129048),
         "cloth-dusk-0": (37, 129048),
         "cloth-day-1": (27, 108344),

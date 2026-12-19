@@ -331,6 +331,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 * Pick a workshop and preview a supplier. The passenger rides to the supplier and the freight goes to the workshop. The first material determines the piece. For example, sending applewood to Red Bluff first makes a grater. Sending tin first makes a lunch box.
 * Bring the other material, then send both passengers and freight to the workshop town to open the stall and earn an extra $96. A donation leaves the order untouched.
 * Open all three stalls to begin another market. The themes rotate through the kitchen, the trail and the evening dance. Check the catalog before choosing a first parcel to collect all 18 pieces. Station notes will take you back to a market in progress.
+* Choose **Visit the pottery** at the market to see the mercantile display. Each town sends a painted vessel with its first sale. A gold diamond marks each distinct piece sold by that workshop. A full set has six diamonds on each vessel.
 
 ### Controls
 
@@ -634,3 +635,5 @@ The hotel portraits share a single texture. After changing the passengers, run `
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 
 The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. Its printed surface changes only when new stories arrive and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.
+
+The mercantile pottery stand uses one mesh rebuilt when the market catalog changes or the street loads. In a 1280 × 720 Linux software Vulkan comparison, the fully decorated stand added one draw call and 2,388 primitives at close range on Eco, Balanced and Ultra. From 14 units away, the counters were identical with the stand visible or hidden on each tier. These measurements describe geometry and draw submissions. They do not predict Mac frame rates.

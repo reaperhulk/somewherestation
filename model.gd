@@ -37,6 +37,7 @@ var platform
 var crane
 const Labels = preload("res://shipping_labels.gd")
 var brands: MeshInstance3D
+var pottery: MeshInstance3D
 var toy: MeshInstance3D
 var pins: MeshInstance3D
 var pots: MeshInstance3D
@@ -785,6 +786,14 @@ func fittings():
 		for i in 6:
 			part(Vector3(-1.24+0.292*i,1.18,side*0.433),Vector3.ONE*0.039,BRASS)
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)
+
+func display_pottery(bits: int):
+	if not bits: return
+	if not pottery:
+		pottery = preload("res://market_pottery.gd").new()
+		pottery.layers = 1<<(PRINT_LAYER-1)
+		add_child(pottery)
+	pottery.mount(bits)
 
 func display_train(yard):
 	if not yard.best[0]: return
