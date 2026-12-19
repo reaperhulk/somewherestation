@@ -500,6 +500,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
+| Shift T | See the goods entrance on the town side of the depot. |
 | T | Visit Main Street. Press again to tour each completed building, then return to the whole street. Home restores the railway. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
@@ -847,7 +848,7 @@ The lower freight camera shows the turning hubs and the ramp. At 1280 × 720 the
 
 The exhibition prints use a single texture with three 512 × 288 regions. They share one draw call without shadows. The game allocates the gallery only after funding it and updates the texture when a new or replacement print arrives. Rebuilding other parts of the street keeps the texture in place.
 
-Orbit behind the depot to see the town entrance and the sorting room through the paired sashes. Compare `goods-door.png` and `goods-door-dusk.png` in the Linux gallery. One tapered attic closes both gables. The walls cast shadows for the door fittings and window trim. Across five fixed 960 × 540 Linux Vulkan views per preset, adding the entrance and replacing the stepped gable kept draw calls unchanged. Eco drew 96–120 more primitives per frame, Balanced drew up to 24 fewer and Ultra drew 240–264 fewer. These counts include shadow passes and exclude the pixel cost of the new windows.
+Press **Shift T** or choose **Views → Goods entrance** to see the sorting room through the paired sashes. This cutaway lifts Main Street, its lamps and the market stalls out of the way. Drag to orbit, pinch to zoom or save the angle as a favorite. Press **T** to face the shops or **Home** (Fn + ← on a MacBook) to restore the whole railway. Compare `goods-door.png` and `goods-door-dusk.png` in the Linux gallery. One tapered attic closes both gables. The walls cast shadows for the door fittings and window trim. Across five fixed 960 × 540 Linux Vulkan views per preset, adding the entrance and replacing the stepped gable kept draw calls unchanged. Eco drew 96–120 more primitives per frame, Balanced drew up to 24 fewer and Ultra drew 240–264 fewer. These counts include shadow passes and exclude the pixel cost of the new windows.
 
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 

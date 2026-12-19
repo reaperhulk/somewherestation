@@ -44,6 +44,7 @@ if __name__ == "__main__":
         "ticket-office": (59, 109058),
         "goods-door": (50, 93274),
         "goods-door-dusk": (57, 100048),
+        "goods-door-town": (82, 101600),
         "oil-lamp": (36, 92586),
         "water-crane": (48, 100910),
         "water-tower": (44, 95408),

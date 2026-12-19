@@ -526,11 +526,8 @@ func run():
 	case_key(KEY_D,true)
 	assert(game.focus==game.SORTING_FOCUS and not game.follow)
 	await capture("mail-slots")
-	game.focus = Vector3(-0.6,1.55,3.6)
-	game.pitch = 0.28
-	game.distance = 8.4
-	game.yaw = PI-0.35
-	game.update_view()
+	case_key(KEY_T,true)
+	assert(not game.town.visible and not game.scenery.cut_open)
 	await capture("goods-door")
 	game.evening = 1.0
 	game.lighting()
@@ -1174,6 +1171,33 @@ func run():
 	ui.controls.hide()
 	game.street_view()
 	await capture("main-street")
+	ui.controls.show()
+	ui.views.pressed.emit()
+	press("Goods entrance")
+	assert(not game.street.is_visible_in_tree() and game.street.visible)
+	assert(not game.street_mode and game.cars[0].visible and not game.scenery.cut_open)
+	await capture("goods-door-town")
+	game.pan(Vector2(25,3))
+	game.orbit(Vector2(-32,8))
+	game.zoom_by(0.55)
+	game.update_view()
+	var shot: Array = game.view_book.snapshot(game)
+	assert(shot[0]==10 and game.view_book.valid(shot) and game.distance<6)
+	var saved: Array = game.view_book.slots.duplicate(true)
+	game.view_book.slots[0] = shot
+	game.view_book.restore(game.view_book.slots.duplicate(true))
+	case_key(KEY_HOME)
+	assert(game.street.is_visible_in_tree())
+	ui.controls.hide()
+	case_key(KEY_7)
+	assert(not game.town.visible and game.view_book.snapshot(game)==shot)
+	game.view_book.slots = saved
+	case_key(KEY_P)
+	assert(game.platform_mode and game.street.is_visible_in_tree())
+	case_key(KEY_T,true)
+	assert(not game.platform_mode and not game.town.visible)
+	case_key(KEY_T)
+	assert(game.street_mode and game.town.visible and game.focus==game.STREET_CENTER)
 	var town_key := InputEventKey.new()
 	town_key.pressed = true
 	town_key.keycode = KEY_T

@@ -762,7 +762,10 @@ func open(which: String):
 				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge))
 			button(sheet,"East tunnel    /    E",view.bind(game.tunnel_view))
-			button(sheet,"Main Street    /    T",view.bind(game.cycle_street))
+			var lane := HBoxContainer.new()
+			sheet.add_child(lane)
+			button(lane,"Main Street    /    T",view.bind(game.cycle_street)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(lane,"Goods entrance    /    Shift T",view.bind(game.goods_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if s.fair.opened:
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))

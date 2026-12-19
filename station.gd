@@ -3,6 +3,9 @@ extends Node3D
 const Model = preload("res://model.gd")
 var scenery := Model.new()
 var tunnel := preload("res://tunnel.gd").new()
+# The goods-door camera lifts Main Street away as one assembly.
+# Child visibility (fair stalls, photographs and dusk lamps) stays intact.
+var town := Node3D.new()
 var street: Model
 var gallery
 var party := preload("res://travelers.gd").new()
@@ -85,6 +88,7 @@ var peak_calls := 0
 var peak_faces := 0
 
 func _ready():
+	add_child(town)
 	add_child(scenery)
 	add_child(semaphores)
 	scenery.landscape(path)
@@ -331,7 +335,7 @@ func act(i):
 			street.mark_crates(service)
 		chime.silence()
 		scenery.crane.clear_track(scenery.platform.parts)
-		if street_mode or platform_mode:
+		if street_mode or platform_mode or not town.visible:
 			reset_view()
 		planting = service.garden.changed
 		construction = previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
@@ -354,11 +358,11 @@ func act(i):
 func build_shop(level: int):
 	# Keep the completed street in one set of batches as the town grows.
 	if street:
-		remove_child(street)
+		town.remove_child(street)
 		street.queue_free()
 	var shop := Model.new()
 	street = shop
-	add_child(shop)
+	town.add_child(shop)
 	for i in range(1,mini(level,3)+1):
 		shop.storefront(i)
 	if level==4:
@@ -368,7 +372,7 @@ func build_shop(level: int):
 		if service.show.funded:
 			if not gallery:
 				gallery = preload("res://gallery.gd").new()
-				add_child(gallery)
+				town.add_child(gallery)
 			gallery.cabinet(shop,service.show)
 			gallery.hang(service.album,service.show.mounted())
 		if service.wire.built():
@@ -388,7 +392,7 @@ func build_shop(level: int):
 			lamp.omni_range = 3.25
 			lamp.position = Vector3(x,2.01,0.47)
 			lamps.append(lamp)
-			add_child(lamp)
+			town.add_child(lamp)
 		lighting()
 	shop.finish()
 	shop.mark_crates(service)
@@ -778,7 +782,8 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
 		tunnel_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
-		cycle_street()
+		if event.shift_pressed: goods_view()
+		else: cycle_street()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
 		if platform_mode:
 			reset_view()
@@ -840,7 +845,7 @@ func orbit(amount: Vector2):
 	pitch = clampf(pitch+amount.y*0.005,minf(pitch,floor_angle),1.3)
 
 func zoom_by(scale_factor: float):
-	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
+	var nearest := 3.5 if running_gear or street_mode or platform_mode or not town.visible or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
 	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
@@ -904,7 +909,7 @@ func engine_view():
 	cab_view = false
 	pilot_mode = false
 	running_gear = false
-	end_platform_view()
+	end_cutaway()
 	street_mode = false
 	follow = true
 	distance = 10
@@ -1122,7 +1127,17 @@ func row_view():
 
 const RETURN_FOCUS := Vector3(2.7,0.94,5.57)
 
+func goods_view():
+	reset_view()
+	town.hide()
+	focus = Vector3(-0.6,1.55,3.6)
+	pitch = 0.28
+	distance = 8.4
+	yaw = PI-0.35
+	update_view()
+
 func platform_view(kind := -1):
+	town.show()
 	street_mode = false
 	follow = false
 	platform_mode = true
@@ -1145,7 +1160,8 @@ func platform_view(kind := -1):
 		yaw = PI+(-0.36 if kind==0 else 0.50)
 	update_view()
 
-func end_platform_view():
+func end_cutaway():
+	town.show()
 	if platform_mode:
 		platform_mode = false
 		watching_return = false
@@ -1338,7 +1354,7 @@ func cycle_street():
 
 func street_view():
 	leave_porch()
-	end_platform_view()
+	end_cutaway()
 	street_mode = true
 	scenery.cutaway(true,false)
 	follow = false
@@ -1349,7 +1365,7 @@ func street_view():
 	update_view()
 
 func reset_view():
-	end_platform_view()
+	end_cutaway()
 	street_mode = false
 	follow = false
 	focus = Vector3(0,1,1)
