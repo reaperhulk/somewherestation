@@ -83,27 +83,42 @@ func scatter(terrain):
 			y = terrain.elevation(x,z)
 		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)
 
+# Each pair of cards uses the same four corners in the same order.
+# Store the atlas coordinates, width and hinge height once per tile corner.
+const CORNERS := [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]
+
+static func card_table() -> PackedVector4Array:
+	var table := PackedVector4Array()
+	for i in TRIM.size():
+		var bounds: Vector3 = TRIM[i]
+		var width := 1.-2.*bounds.x
+		for corner in CORNERS:
+			var uv := Vector2(bounds.x+corner.x*width,lerpf(bounds.y,bounds.z,corner.y))
+			var atlas := (Vector2.ONE*0.009+uv*0.982+Vector2(i%3,i/3))/Vector2(3,2)
+			table.append(Vector4(atlas.x,atlas.y,width,1.-uv.y))
+	return table
+
 func build(terrain):
 	scatter(terrain)
-	var sheet := SurfaceTool.new()
-	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for yaw in [0.0,PI/2]:
-		for corner in [0,1,2,0,2,3]:
-			var uv: Vector2 = [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN][corner]
-			sheet.set_uv(uv)
-			sheet.add_vertex(Vector3(uv.x-0.5,1-uv.y,0).rotated(Vector3.UP,yaw))
-	sheet.generate_normals()
-	# The two triangles of each foliage card share their diagonal.
-	sheet.index()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var points := PackedVector3Array()
+	for axis in [Vector3.RIGHT,Vector3.FORWARD]:
+		for corner in CORNERS:
+			points.append(axis*(corner.x-0.5)+Vector3.UP*(1.-corner.y))
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0,1,2,0,2,3,4,5,6,4,6,7])
+	var sheet := ArrayMesh.new()
+	sheet.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	var leaves := ShaderMaterial.new()
 	leaves.shader = preload("res://brush.gdshader")
-	leaves.set_shader_parameter("trim",PackedVector3Array(TRIM))
+	leaves.set_shader_parameter("corners",card_table())
 	leaves.set_shader_parameter("plants",preload("res://art/valley.png"))
-	sheet.set_material(leaves)
+	sheet.surface_set_material(0,leaves)
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_custom_data = true
-	batch.mesh = sheet.commit()
+	batch.mesh = sheet
 	batch.instance_count = poses.size()
 	for i in poses.size():
 		batch.set_instance_transform(i,poses[i])

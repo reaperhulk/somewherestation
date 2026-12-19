@@ -257,13 +257,23 @@ func _init():
 	# when sharing vertices across each pair of foliage triangles.
 	var cards := grove.multimesh.mesh.surface_get_arrays(0)
 	var corners: PackedVector3Array = cards[Mesh.ARRAY_VERTEX]
-	var uv: PackedVector2Array = cards[Mesh.ARRAY_TEX_UV]
+	assert(cards[Mesh.ARRAY_TEX_UV]==null and cards[Mesh.ARRAY_NORMAL]==null)
+	var table: PackedVector4Array = grove.card_table()
+	assert(table.size()==24)
 	var order: PackedInt32Array = cards[Mesh.ARRAY_INDEX]
 	assert(corners.size()==8 and order.size()==12)
 	for k in order.size():
 		var tile: Vector2 = [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN][k%6]
 		var v := Vector3(tile.x-0.5,1-tile.y,0).rotated(Vector3.UP,(k/6)*PI/2)
-		assert(corners[order[k]].is_equal_approx(v) and uv[order[k]]==tile)
+		assert(corners[order[k]].is_equal_approx(v))
+		for t in 6:
+			var crop: Vector3 = grove.TRIM[t]
+			var uv := Vector2(lerpf(crop.x,1.-crop.x,tile.x),lerpf(crop.y,crop.z,tile.y))
+			var atlas := (Vector2(lerpf(0.009,0.991,uv.x),lerpf(0.009,0.991,uv.y))+Vector2(t%3,t/3))/Vector2(3,2)
+			var record := table[4*t+order[k]%4]
+			assert(Vector2(record.x,record.y).is_equal_approx(atlas))
+			assert(is_equal_approx(record.z,1.-2.*crop.x))
+			assert(is_equal_approx(record.w,1.-uv.y))
 	var previous_count := 0
 	for quality in 3:
 		grove.configure(quality)

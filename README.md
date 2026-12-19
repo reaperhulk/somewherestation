@@ -580,6 +580,7 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Before tender rebuild, 7400b10 | 61 / 82,058 | 61 / 85,926 | 75 / 115,260 |
 | Riveted tender and coal bunker | 61 / 81,878 | 61 / 85,746 | 75 / 114,990 |
 | Before and after stone shader, from 17abf92 | 61 / 81,946 | 61 / 85,814 | 75 / 114,902 |
+| Bronze bell and foliage corner table | 61 / 82,084 | 61 / 85,952 | 75 / 115,040 |
 
 The depot casks and apple and honey shipments use two tapered halves apiece. Four iron hoops, rivets, stave joints and a fitted lid share those surfaces. Each depot cask now takes 88 triangles per pass, down from 132. Each freight cask dropped from 220 to 88. The route counters include the depot. They do not measure the extra shading on visible casks or predict Mac frame rates.
 
@@ -749,6 +750,10 @@ The exhibition prints use a single texture with three 512 × 288 regions. They s
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 
 Each crossed pair of foliage cards shares its diagonal vertices, reducing the mesh from 12 vertices to 8 per instance while keeping four triangles. Eco draws 799 instances, Balanced 1,297 and Ultra 1,561. At 960 × 540 with the shader clock frozen, the postcard and trestle views matched pixel for pixel before and after indexing on all three tiers in Linux software Vulkan. Draw calls and submitted triangles stayed constant. Actual vertex shader savings depend on the GPU’s vertex cache.
+
+The crossed cards now carry positions alone. Each of the six plant designs has four precomputed corners with its atlas coordinates, width and height above the hinge. The shader looks up one corner per vertex and applies wind. This replaces the per-vertex crop and atlas arithmetic and removes the normal and UV streams. The table grows from 6 to 24 uniform entries. The balance between arithmetic and cache cost depends on the GPU.
+
+Across 15 matched 960 × 540 Linux software Vulkan frames comparing this change with 4b7d432, two pixels changed by more than eight levels in any RGB channel on a 0–255 scale. On Ultra the largest difference was one level. This comparison covers five views on each tier and measures image differences only.
 
 The foliage shader trims transparent margins from each of the six plant designs before rasterization. Shading and wind still use the original coordinates. The valley test checks the silhouette against the atlas and sums the area of the visible cards at rest. Eco sheds 15.01% of this area, Balanced 15.47% and Ultra 15.73%, with the same plants and triangles. This measures potential savings in texture sampling. The effect on frame time depends on the camera, overlap and GPU.
 
