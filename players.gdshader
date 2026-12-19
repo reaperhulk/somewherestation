@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform bool solo = false;
 uniform vec4 score = vec4(-1.,0.,0.,0.);
 #include "res://face_paint.gdshaderinc"
 varying flat float finish;
@@ -26,6 +27,7 @@ void vertex(){
 	}
 	float bar = mod(max(beat,0.0),3.0);
 	float playing = smoothstep(-0.25,0.13,beat)*(1.0-smoothstep(23.72,25.1,beat));
+	if (solo && abs(seat)>.5) { playing *= smoothstep(5.35,6.,beat); }
 	if (UV.y>1.5) {
 		mat2 lift = turn(mix(0.52,0.0,playing));
 		VERTEX.yz = lift*(VERTEX.yz-vec2(0.63,0.0))+vec2(0.63,0.0);

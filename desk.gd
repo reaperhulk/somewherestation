@@ -761,6 +761,13 @@ func open(which: String):
 			copy("Day %d    •    Three towns    •    Six visiting groups"%s.day)
 			button(sheet,"Inés’s cider recipes",open.bind("cider"))
 			button(sheet,"Watch the band",view.bind(game.concert))
+			var solo: int = s.seats.choices[6]
+			if solo<0:
+				button(sheet,"Help the soloist    /    Mr. Bell’s window seat",visit_seat.bind(6))
+			else:
+				copy(["She turns toward the hotel window. Two bars alone, just as on the train. In the glass she can see you listening.",
+					"She plays your wrong note on purpose. When she plays the right one, Mr. Bell has to hide his grin behind his horn."][solo])
+				button(sheet,"Encore    /    "+["In the Glass","The Wrong Note"][solo]+("    /    Sound is off" if game.muted else ""),view.bind(game.concert.bind(solo)),GREEN).disabled = game.muted
 			button(sheet,"Back to the railway",close,RED)
 		"note_index":
 			if previous!="home_note": notes_from_barrel = previous=="" and guide.at_bundle()
@@ -1799,7 +1806,7 @@ func window_seat():
 	var book = s.seats
 	var story: Array = book.STORIES[i]
 	var pick: int = book.choices[i]
-	var ticket: bool = s.celebrated and pick>=0 and not first_ride and seat_return!="tales"
+	var ticket: bool = s.celebrated and pick>=0 and not first_ride and seat_return not in ["tales","festival"]
 	var date: int = book.reunited[i]
 	heading(("Reunion with " if ticket and date else "A seat beside ")+s.letters.WRITERS[i])
 	var card := panel(sheet,"fff1d4",14)
@@ -1861,6 +1868,8 @@ func window_seat():
 		back = "Back to the passenger book"
 	elif seat_return=="register":
 		back = "Back to the register"
+	elif seat_return=="festival":
+		back = "Back to the fair"
 	elif seat_return=="tales":
 		back = "Back to the tale"
 	elif seat_return=="waybill":

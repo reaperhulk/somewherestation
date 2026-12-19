@@ -1,5 +1,6 @@
 """Generate original 22 kHz mono station effects. No external sample libraries."""
 import array
+import json
 from math import sin, exp, tau
 from pathlib import Path
 import random
@@ -80,7 +81,7 @@ def water(t, noise):
     return flow*surge*(0.77*noise+0.065*ring) + strike
 
 
-def waltz():
+def waltz(filename="fair", solo=None):
     """Score a short original 3/4 dedication for two cornets and low brass."""
     beat = 60/112
     mix = [0.0] * int(14*RATE)
@@ -110,6 +111,14 @@ def waltz():
         (39,55,58,[(75,2.75)])]
     for bar,(root,third,fifth,notes) in enumerate(bars):
         start = bar*3
+        if solo:
+            notes = [(key,1) for key in solo[start:start+3]] if bar<7 else [(solo[start],2.75)]
+            # Give her the first two bars to herself.
+            if bar < 2:
+                for key,length in notes:
+                    horn(start,key,.88,.175,1)
+                    start += length
+                continue
         horn(start,root,0.85 if bar<7 else 2.7,0.136,0.14)
         for offset in ([1,2] if bar<7 else [0]):
             for key in (third,fifth):
@@ -120,7 +129,7 @@ def waltz():
     def sample(t, noise):
         i = round(t*RATE)
         return mix[i] + (0.18*mix[i-2183] if i>=2183 else 0.0)
-    render('fair', 13.7, sample)
+    render(filename, 13.7, sample)
 
 
 # Preserve the original noise sequence for the score and telegraph.
@@ -350,3 +359,12 @@ def pencil(strokes):
 render("tag", .26, tag)
 render("check_mark", .30, pencil([(0,.061,.87),(.085,.185,1.)]))
 render("loop_mark", .34, pencil([(0,.20,.91),(.252,.054,1.)]))
+
+
+# Keep the cornet animation and the two passenger encores on one score.
+for name, line in zip(("glass", "mistake"), ("GLASS", "MISTAKE")):
+    prefix = f"const {line} := "
+    notes = next(json.loads(row[len(prefix):]) for row in Path("players.gd").read_text().splitlines()
+                 if row.startswith(prefix))
+    assert len(notes)==24 and notes[-3:]==[75]*3
+    waltz(name, notes)

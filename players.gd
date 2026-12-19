@@ -201,7 +201,14 @@ const MELODY := [3,0,1, 0,0,0, 1,1,0, 0,0,0, 3,0,1, 1,1,0, 1,0,0, 1,1,1]
 const HARMONY := [0,0,5,3,0,5,3,0]
 const BASS := [0,0,1,0,0,1,0,0]
 
-static func fingering(t: float) -> int:
+# Concert pitches. tests/sound.py reads these same notes to render the
+# encores. The last three beats are one sustained note.
+const GLASS := [67,70,75, 79,77,75, 72,75,80, 77,74,70, 75,70,67, 68,72,75, 77,74,70, 75,75,75]
+const MISTAKE := [67,69,70, 67,70,75, 80,75,72, 70,74,77, 79,75,70, 72,75,80, 77,70,74, 75,75,75]
+const VALVES := {67:3,68:1,69:2,70:0,72:1,74:0,75:1,77:0,79:3,80:1}
+var arrangement := -1
+
+static func fingering(t: float, encore := -1) -> int:
 	if t<0. or t>=24.: return 0
 	var n := int(t)
 	var bar := n/3
@@ -210,17 +217,22 @@ static func fingering(t: float) -> int:
 	if n==16 and t>=16.4: melody = 3 if t<16.9 else 0
 	var harmony: int = HARMONY[bar] if n%3 else 0
 	var bass: int = BASS[bar] if n%3==0 else 0
+	if encore>=0:
+		melody = VALVES[GLASS[n] if encore==0 else MISTAKE[n]]
+		if bar<2: return melody<<3
 	return harmony | (melody<<3) | (bass<<6)
 
-static func pose(t: float) -> Vector4:
+static func pose(t: float, encore := -1) -> Vector4:
 	# Reconstruct each stroke from playback time, including on a seek.
 	var start := floorf(t)
-	if t>=3.5 and t<4. or t>=13.5 and t<14.: start += .5
-	if t>=16.4 and t<17.: start = 16.4 if t<16.9 else 16.9
-	return Vector4(t,fingering(start-.01),fingering(t),smoothstep(0.,.085,t-start))
+	if encore<0 and (t>=3.5 and t<4. or t>=13.5 and t<14.): start += .5
+	if encore<0 and t>=16.4 and t<17.: start = 16.4 if t<16.9 else 16.9
+	return Vector4(t,fingering(start-.01,encore),fingering(t,encore),smoothstep(0.,.085,t-start))
 
-func conduct(seconds: float):
+func conduct(seconds: float, encore := -1):
 	var next := seconds*112.0/60.0 if seconds>=0 else -1.0
-	if beat!=next:
+	if beat!=next or arrangement!=encore:
+		if arrangement!=encore: material_override.set_shader_parameter("solo",encore>=0)
+		arrangement = encore
 		beat = next
-		material_override.set_shader_parameter("score",pose(beat))
+		material_override.set_shader_parameter("score",pose(beat,encore))

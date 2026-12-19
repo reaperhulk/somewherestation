@@ -375,6 +375,8 @@ After the dedication, open Town to plan the fair. Existing completed saves can s
 
 Bring all six groups and choose Open the fair in Town. Choose **Watch the band** to replay the waltz from the front of the stage. The two cornets and bass horn follow the music. Press Home to return to the layout. You can revisit the celebration or keep running trains indefinitely.
 
+Mr. Bell’s young cornet player gets the stage to herself for the first two bars of an **Encore**. Turn toward the coach window to hear *In the Glass*, or hum along to hear *The Wrong Note*. If you missed the conversation on the train, choose **Help the soloist** at the fair, answer Mr. Bell and press Esc to return. Your original answer stays with you on every visit. **Watch the band** still plays the original waltz.
+
 ### Inés’s cider stall
 
 Once the fair opens, match two paid bookings to a town to bring Inés a new recipe. Red Bluff sends dried chiles, Cottonwood supplies wildflower honey and Silver Bend sends winter pears. Each recipe adds a painted mug to the stall when the train returns. Finish the set for a copper urn. Both fares still pay in full. You can mix destinations or make donations without losing any mugs.

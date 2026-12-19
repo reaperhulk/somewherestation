@@ -1506,7 +1506,9 @@ func blend_view():
 	desk.guide.select(6+desk.guide.next_blend(-1,1))
 	update_view()
 
-func concert():
+const ENCORES = [preload("res://audio/glass.wav"), preload("res://audio/mistake.wav")]
+
+func concert(encore := -1):
 	street_view()
 	focus = Vector3(3.01,0.91,1.61)
 	yaw = -0.35
@@ -1514,9 +1516,10 @@ func concert():
 	distance = 4.35
 	update_view()
 	if not muted:
-		start_waltz()
+		start_waltz(encore)
 
-func start_waltz():
+func start_waltz(encore := -1):
+	band.stream = ENCORES[encore] if encore>=0 else preload("res://audio/fair.wav")
 	chime.silence()
 	band_latency = AudioServer.get_output_latency()
 	band.play()
@@ -1527,7 +1530,7 @@ func sync_concert():
 	var performers = street.musicians
 	if performers.visible and band.playing and camera.position.distance_squared_to(performers.global_position)<576:
 		var cursor := band.get_playback_position()+AudioServer.get_time_since_last_mix()
-		performers.conduct(maxf(0,cursor-band_latency))
+		performers.conduct(maxf(0,cursor-band_latency),ENCORES.find(band.stream))
 	elif performers.beat>=0:
 		performers.conduct(-1)
 

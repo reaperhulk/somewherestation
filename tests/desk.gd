@@ -2255,7 +2255,6 @@ func run():
 	ui.choose(4)
 	press("Open the fair")
 	assert(game.service.fair.opened)
-	await create_timer(0.12).timeout
 	assert(game.band.playing and game.band.stream.get_length()>13)
 	var trio = game.street.musicians
 	assert(trio.mesh.get_surface_count()==1)
@@ -2269,9 +2268,28 @@ func run():
 	await create_timer(1.0).timeout
 	game.toggle_sound()
 	await capture("festival")
+	var choices: Array = game.service.seats.choices.duplicate()
+	for solo in 2:
+		game.service.seats.choices[6] = -1
+		ui.open("festival")
+		press("Help the soloist")
+		assert(ui.page=="seat" and ui.seat_index==6)
+		press(game.service.seats.STORIES[6][1][solo])
+		press("Back to the fair")
+		assert(ui.page=="festival")
+		if solo==1: await capture("encore")
+		press("Encore")
+		assert(game.band.stream==game.ENCORES[solo] and game.band.playing)
+		game.sync_concert()
+		assert(trio.arrangement==solo)
+		game.band.stop()
+		trio.conduct(.65,solo)
+		if solo==0: await capture("soloist")
+	game.service.seats.choices = choices
+	ui.open("festival")
 	press("Watch the band")
+	assert(game.band.stream==preload("res://audio/fair.wav"))
 	assert(ui.page=="" and game.street_mode and game.distance<5)
-	await create_timer(0.12).timeout
 	game.sync_concert()
 	assert(game.band.playing and trio.beat>=0)
 	game.reset_view()
