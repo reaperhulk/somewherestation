@@ -776,6 +776,22 @@ func check_connections() -> bool:
 				stories[shot[1]] = true
 			line.charter.dates[i] = original_day
 	assert(stories.size()==18)
+	for i in 9:
+		var day: int = line.seats.days[i]
+		var early: int = line.charter.early_freight[i]
+		line.seats.days[i] = 0
+		line.charter.early_freight[i] = 0
+		var legacy: Array = line.charter.punch_story(line,i)
+		assert(legacy[0].ends_with("Connecting train") and legacy[1]==line.charter.PUNCHES[i][1])
+		for first in 2:
+			line.seats.days[i] = -line.charter.dates[i]-first
+			var caption: Array = line.charter.punch_story(line,i)
+			assert(caption[0].ends_with(["Freight first","Passengers first"][first]))
+			assert(caption[1]==(line.charter.PASSENGERS_FIRST[i] if first else legacy[1]))
+			stories[caption[1]] = true
+		line.seats.days[i] = day
+		line.charter.early_freight[i] = early
+	assert(stories.size()==27)
 	for variation in 64:
 		var picks := [-1,-1,-1]
 		for town in 3:

@@ -248,7 +248,7 @@ func caption(s, index: int) -> Array:
 	if d:
 		place += "    /    Day %d"%absi(d)
 	if d<0:
-		place += "    /    Connecting train"
+		place += connection_label(s,index)
 	var reply: int = s.letters.latest(index/3)
 	if reply>=0:
 		return [s.TOWNS[index/3]+"    /    "+s.letters.WRITERS[reply]+"    /    Day %d"%absi(s.letters.dates[reply]),s.letters.outcome(reply)]
@@ -258,7 +258,7 @@ func caption(s, index: int) -> Array:
 		if s.seats.days[seat]:
 			name_tag += "    /    Day %d"%s.seats.days[seat]
 		return [name_tag,s.seats.outcome(seat)]
-	return [place,NIGHT[index/3][int(d<0)]]
+	return [place,night_story(s,index)]
 
 # The last stop belongs to a passenger the player remembers, even if a
 # later letter has taken their place in one of the three town scenes.
@@ -310,8 +310,8 @@ func invite(s, guest: int) -> bool:
 	lamp_guest = guest
 	return true
 
-# These stories belong to the original deliveries. The date sign records
-# whether the two halves arrived together, without assuming which came first.
+# Keep the original connecting scenes for freight-first deliveries and
+# older tickets where the station never recorded who arrived first.
 const PUNCHES := [
 	["Marta taps the window. On the ridge, a lantern hangs from the very first survey stake.",
 	 "Marta tied that red ribbon to the last stake. From here it looks like a tiny flag on the moon."],
@@ -330,12 +330,35 @@ const PUNCHES := [
 	NIGHT[2]
 ]
 
+const PASSENGERS_FIRST := [
+	"Marta points to the bend she marked with her shadow. Tonight the moon lays it straight across the road.",
+	"Elena’s boy holds up the old rain bucket. He’s punched holes in it. A hundred stars turn on the porch.",
+	"Edith brings the line of type she set while she waited. Read in the window glass it says PRESS ARRIVES.",
+	"Tomás has strung lanterns along the old corral string. Ben ducks under it. The calves still step over.",
+	"Mrs. Reed opens the school windows. Nine names in chalk on the sills, nine little lamps on the desks.",
+	"Inés shows us six moons in the creek. The children have dug a little pond beside each new tree.",
+	"Mr. Bell raises his hands. The band plays the one bar they knew before the music came. A perfect ending.",
+	"Ramón sets the old tin cup under the fountain. We hear it fill just as the wheels go quiet.",
+	"Dr. Chen has the kettle on again. All the neighbors who came for tea are back to wash the cups."
+]
+
+func connection_label(s, i: int) -> String:
+	var label := "    /    Connecting train"
+	if s.seats.days[i]>0 and s.seats.days[i]< -dates[i]: return label+"    •    Passengers first"
+	if s.seats.days[i]==-dates[i] or early_freight[i]>0: return label+"    •    Freight first"
+	return label
+
+func night_story(s, i: int) -> String:
+	if dates[i]<0 and s.seats.days[i]>0 and s.seats.days[i]< -dates[i]:
+		return PASSENGERS_FIRST[i]
+	return PUNCHES[i][int(dates[i]<0)]
+
 func punch_story(s, index: int) -> Array:
 	var d: int = dates[index]
 	var name_tag: String = s.TOWNS[index/3]+"    /    "+s.letters.WRITERS[index]
 	if d: name_tag += "    /    Day %d"%absi(d)
-	if d<0: name_tag += "    /    Connecting train"
-	return [name_tag,PUNCHES[index][int(d<0)] if d else s.LETTERS[index/3][index%3]]
+	if d<0: name_tag += connection_label(s,index)
+	return [name_tag,night_story(s,index) if d else s.LETTERS[index/3][index%3]]
 
 func memories(s, picks := [-1,-1,-1]) -> Array:
 	# Read the three towns in the order they earned their final stamp.
