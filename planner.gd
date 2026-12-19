@@ -90,6 +90,9 @@ func effects(s, p: int, f: int) -> Array:
 			var item: int = s.hotel.making[room] if kind==0 else s.hotel.commission(room,p)
 			if item>=0:
 				result.append(s.hotel.WORKS[item][0]+" to "+s.TOWNS[f] if kind==0 else "Make "+s.hotel.WORKS[item][0])
+				if kind==0:
+					var page: String = s.guestbook_preview(p,f)
+					if page!="": result.append(page)
 	if s.library.bonus(p):
 		result.append("Reading +$%d"%s.library.bonus(p))
 	if s.library.packed>=0:
@@ -291,7 +294,13 @@ func build_grid(ui,s,previous: int):
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Reserve four lines once reading and printing can overlap with fares,
 	# hotel jobs, tours and a photograph. Keep the grid still while browsing.
-	notes.custom_minimum_size = Vector2(684,101) if s.library.funded and s.district.pledge<0 else Vector2(515,60)
+	notes.custom_minimum_size = Vector2(515,60)
+	if s.district.pledge<0:
+		if s.library.funded:
+			notes.custom_minimum_size = Vector2(684,101)
+		elif s.hotel.making.count(-1)<3:
+			# The third shipment can add a guestbook preview before the library opens.
+			notes.custom_minimum_size = Vector2(684,80)
 	confirm = ui.button(ui.sheet,"",book.bind(ui),ui.RED)
 	if forecast:
 		var row := HBoxContainer.new()

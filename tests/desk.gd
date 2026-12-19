@@ -2922,6 +2922,36 @@ func check_hotel():
 	press("Send to Silver Bend")
 	assert(ui.planner.selected==2 and "The pear thief to Silver Bend" in ui.planner.notes.text)
 	press("Back to the train")
+	assert(s.guestbook_preview(0,2)=="")
+	inn.stays[0] = 3
+	inn.homes[0] = 0
+	inn.homes[2] = 1
+	var original_manifest: Array = s.manifest.duplicate()
+	assert(s.guestbook_preview(-1,2)=="" and s.guestbook_preview(0,-1)=="")
+	assert(s.guestbook_preview(1,2)=="")
+	ui.meet_guest(0)
+	press("Workroom")
+	await capture("guestbook-destinations")
+	press("Send to Silver Bend    /    Guestbook · All three towns")
+	var booking_y := -1.0
+	for f in 3:
+		ui.planner.preview(ui,f)
+		for frame in 3: await process_frame
+		if f==0: booking_y = ui.planner.confirm.global_position.y
+		assert(ui.planner.confirm.global_position.y==booking_y)
+		assert(("Guestbook · "+[s.TOWNS[0],s.TOWNS[1],"All three towns"][f]) in ui.planner.notes.text)
+	await capture("guestbook-plan")
+	press("Back to the train")
+	assert(s.manifest==original_manifest and inn.homes[1]==-1)
+	s.manifest = [0,2]
+	ui.choose(1)
+	await capture("guestbook-freight")
+	press("Back")
+	ui.choose(0)
+	await capture("guestbook-passengers")
+	press("Back")
+	s.manifest = original_manifest
+	inn.homes.fill(-1)
 	inn.making[0] = -1
 	inn.rooms[0] = inn.VISITING
 	assert(not game.street.keepsakes)

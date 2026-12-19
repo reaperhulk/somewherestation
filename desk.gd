@@ -1221,6 +1221,9 @@ func booking(kind: int):
 				var plant: String = s.garden.action(i,-1) if kind==0 else s.garden.action(-1,i)
 				if plant!="":
 					note = "Garden    /    "+plant+("    •    Trip +$36" if s.garden.helper>=0 else "")
+			var ending: String = s.guestbook_preview(i,other) if kind==0 else s.guestbook_preview(other,i)
+			if ending!="":
+				note = ending if note=="Regular fare" else ending+"    •    "+note
 			label(sheet,"    "+note,14,INK)
 			continue
 		var p := i if kind==0 else other
@@ -2102,7 +2105,10 @@ func workroom():
 		if inn.finished(room)==2:
 			copy("The town with the most originals inspires the last guestbook page. Send one to each and all three towns share it.")
 		for f in 3:
-			button(sheet,"Send to "+s.TOWNS[f],preview_route.bind(3*room+f)).disabled = s.district.pledge>=0
+			var ending: String = s.guestbook_preview(room,f)
+			var place: String = "Send to "+s.TOWNS[f]
+			if ending!="": place += "    /    "+ending
+			button(sheet,place,preview_route.bind(3*room+f)).disabled = s.district.pledge>=0
 	else:
 		if inn.finished(room)<3:
 			copy("On a return visit, send %s via %s. The passengers on that train bring a story. Choose new passengers for each piece."%[inn.PARCEL[room].to_lower(),s.TOWNS[supply]])

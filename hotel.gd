@@ -148,8 +148,11 @@ const LAST_PAGES := [
 	"Three parcels of scraps came back, one from each town. I made the porter’s dog his pillow at last. In the morning he’d dragged it under Rosa’s photograph."]
 ]
 
-func last_page(room: int) -> int:
+func last_page(room: int, freight := -1) -> int:
 	var destinations := homes.slice(room*3,room*3+3)
+	# Project the packed original onto a copy while browsing fares.
+	if freight>=0 and making[room]>=0:
+		destinations[making[room]%3] = freight
 	if -1 in destinations: return -1
 	for town in 3:
 		if destinations.count(town)>=2: return town

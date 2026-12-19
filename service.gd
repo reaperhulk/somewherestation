@@ -144,6 +144,13 @@ func furnish(room: int) -> bool:
 func hotel_job(kind: int, town: int) -> int:
 	return hotel.match_room(kind,town) if district.pledge<0 else -1
 
+func guestbook_preview(p: int, f: int) -> String:
+	if f not in range(3) or hotel_job(0,p)<0 or hotel.making[p]<0:
+		return ""
+	var ending := hotel.last_page(p,f)
+	if ending<0: return ""
+	return "Guestbook · "+(TOWNS[ending] if ending<3 else "All three towns")
+
 # Preserve the other ticket. For an open slot prefer a second guest,
 # then the best fare, using the same quotes as the planner.
 func hotel_preview(room: int) -> int:

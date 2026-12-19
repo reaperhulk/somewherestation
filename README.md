@@ -400,7 +400,7 @@ After a guest signs out once, open their room in **Town → Copper Hotel** and c
 
 For example, welcome Rosa back on a Red Bluff passenger train. Then send her glass plates with both tickets for Cottonwood to make *The pear thief*. Take Rosa home on the Red Bluff passenger route. Choose Silver Bend freight on that train and the band will put her photograph on a playbill. The workroom keeps a record of the original and its new home.
 
-Once all three originals from one guest have shipped, open **Read the guestbook** and choose their name for one last page. A town that received two or more originals inspires the entry. Send one to each town for a story that brings all three together. Each guest has four possible endings, including on existing saves.
+Once all three originals from one guest have shipped, open **Read the guestbook** and choose their name for one last page. A town that received two or more originals inspires the entry. Send one to each town for a story that brings all three together. The workroom previews the result beside each destination for the third original. Check **Plan** or either ticket with the other fare selected to see which town will feature before you depart. Each guest has four possible endings, including on existing saves.
 
 Workroom buttons preview the train. The freight destination becomes permanent when you dispatch the guest’s trip home. A repeat of a finished piece leaves the original where it is. Donations pause both steps. Older saves keep existing stays and start with empty workrooms. Guests already packed at the time of the update can start making pieces on their next visit.
 
