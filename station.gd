@@ -652,6 +652,7 @@ func refresh():
 		bluff = Bluff.new()
 		add_child(bluff)
 		bluff.build(self)
+		scenery.scatter.open_west()
 	if bluff and not moving:
 		bluff.populate(service.bluff_street,evening)
 		bluff.mount_halt(service)

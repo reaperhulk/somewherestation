@@ -1278,6 +1278,45 @@ func check_stones(game) -> bool:
 			camera.rotation.y = yaw
 			stones.frame(camera)
 			assert(batch.visible_instance_count==count)
+	stones.open_west()
+	for level in [2,0,1,2]:
+		stones.configure(level)
+		var count := int(stones.poses.size()*stones.DENSITY[level])
+		for offset in [0.,-.756]:
+			camera.v_offset = offset
+			for yaw in [-.23,-.52,.18,PI*.5,-PI*.5]:
+				camera.rotation = Vector3(-.32,yaw,0.)
+				camera.position = Vector3(-24,1.45,3)+camera.basis.z*14.
+				stones.frame(camera)
+				if yaw==-.23:
+					assert(stones.multimesh==stones.west)
+					assert(stones.west.visible_instance_count>0 and stones.west.visible_instance_count<count)
+				if stones.multimesh!=stones.west: continue
+				var planes := camera.get_frustum()
+				var rank := 0
+				for i in stones.western_order:
+					if i>=count: continue
+					var bounds: AABB = stones.poses[i]*box
+					assert(is_equal_approx(bounds.position.x,stones.western_active[rank]))
+					if rank>=stones.west.visible_instance_count:
+						# An omitted stone needs a separating plane for its entire box.
+						var outside := false
+						for plane in planes:
+							var separated := true
+							for corner in 8:
+								if not plane.is_point_over(bounds.get_endpoint(corner)):
+									separated = false
+									break
+							if separated:
+								outside = true
+								break
+						assert(outside)
+					rank += 1
+				assert(rank==count)
+		camera.position = Vector3(0,2,18)
+		camera.rotation = Vector3.ZERO
+		stones.frame(camera)
+		assert(stones.multimesh==batch and batch.visible_instance_count==count)
 	camera.free()
 	stones.configure(game.quality)
 	stones.frame(game.camera)
