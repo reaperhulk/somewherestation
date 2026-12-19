@@ -198,20 +198,27 @@ func build_index(ui) -> Array:
 		cells.append(cell)
 	var note := inscription(s)
 	ui.label(ui.sheet,note if note else "Plain paper    Unprinted                •    Printed                ?    Finish the window-seat conversation",15,ui.GREEN,true)
-	ui.button(ui.sheet,"Back to the ticket    /    Esc",ui.open.bind("finale"),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if printed and s.celebrated:
+		var label := "See the bound book" if note else "See the papers"
+		ui.button(footer,label+"    /    Ticket window",ui.view.bind(ui.game.evening_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Back to the ticket    /    Esc",ui.open.bind("finale"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return cells
 
-func focus_index(cells: Array, back: Button, n: int):
+func focus_index(cells: Array, footer: Array, n: int):
+	var back: Button = footer[-1]
+	var first: Button = footer[0]
 	for i in 27:
 		var key: Button = cells[i]
-		key.focus_next = key.get_path_to(cells[i+1] if i<26 else back)
+		key.focus_next = key.get_path_to(cells[i+1] if i<26 else first)
 		key.focus_previous = key.get_path_to(cells[i-1] if i else back)
 		key.focus_neighbor_left = key.get_path_to(cells[i-1] if i%3 else key)
 		key.focus_neighbor_right = key.get_path_to(cells[i+1] if i%3<2 else key)
 		key.focus_neighbor_top = key.get_path_to(cells[i-3] if i>=3 else back)
-		key.focus_neighbor_bottom = key.get_path_to(cells[i+3] if i<24 else back)
+		key.focus_neighbor_bottom = key.get_path_to(cells[i+3] if i<24 else first)
 	back.focus_next = back.get_path_to(cells[0])
 	back.focus_neighbor_bottom = back.focus_next
-	back.focus_previous = back.get_path_to(cells[26])
-	back.focus_neighbor_top = back.focus_previous
+	first.focus_previous = first.get_path_to(cells[26])
+	first.focus_neighbor_top = first.focus_previous
 	cells[n].grab_focus()

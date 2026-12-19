@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("pinned-") or title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("evening-") or title.begins_with("pinned-") or title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -3602,7 +3602,17 @@ func check_connections():
 	case_key(KEY_I)
 	assert(root.gui_get_focus_owner().text.begins_with("01?"))
 	await capture("tale-index-partial")
+	press("See the papers")
+	var volume = game.scenery.evening_book
+	assert(ui.page=="" and ui.guide.visible and ui.guide.at_book())
+	assert(volume.editions==2 and volume.binding<0 and volume.multimesh.instance_count==3)
+	assert(ui.guide.slot(Vector2.ZERO)==-1)
+	await capture("evening-papers")
+	click_hook(0)
+	assert(ui.page=="tale_index")
 	press("01?")
+	press("Choose these stamps")
+	press("Read tale")
 	press("Finish the story")
 	assert(ui.seat_index==0 and ui.page=="seat")
 	press("Trace the skyline")
@@ -3618,6 +3628,26 @@ func check_connections():
 	s.charter.tales.printed = (1<<27)-1
 	press("Index    /    I")
 	await capture("tale-index-bound")
+	press("See the bound book")
+	assert(volume.binding==0 and volume.multimesh.instance_count==5)
+	assert(volume.editions==27 and ui.guide.visible)
+	await capture("evening-bound")
+	game.platform_view()
+	assert(not volume.visible)
+	game.reset_view()
+	assert(volume.visible)
+	s.seats.choices[2] = 1
+	game.refresh()
+	game.evening_view()
+	assert(volume.binding==1)
+	var prior: float = game.evening
+	game.evening = 1.
+	game.lighting()
+	await capture("evening-gold")
+	game.evening = prior
+	game.lighting()
+	case_key(KEY_ENTER)
+	assert(ui.page=="tale_index")
 	case_key(KEY_ESCAPE)
 	s.seats.choices = answers
 	s.charter.tales.printed = editions
@@ -3640,6 +3670,8 @@ func check_connections():
 	game.reset_view()
 	for step in 5: game.depot_view()
 	assert(game.focus==game.Tiles.FOCUS)
+	game.depot_view()
+	assert(game.focus==game.EveningBook.FOCUS and ui.guide.visible and volume.editions==2)
 	assert(receipt==[s.day,s.funds,s.quote(),s.done,s.manifest,s.register.entries])
 	game.reset_view()
 	ui.choose(3)

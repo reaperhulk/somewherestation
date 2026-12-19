@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_book() -> bool:
+	var g = ui.game
+	return g.scenery.evening_book!=null and g.scenery.evening_book.visible and g.focus.is_equal_approx(g.EveningBook.FOCUS)
+
 func at_tiles() -> bool:
 	return ui.game.focus==ui.game.Tiles.FOCUS
 
@@ -78,6 +82,7 @@ func seal_center(i: int) -> Vector3:
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_book(): return game.distance<=2.5 and game.pitch>0.36
 	if at_replies():
 		return game.distance<=5 and absf(angle_difference(game.yaw,PI))<0.78 and game.pitch<0.49
 	if at_pictures():
@@ -94,7 +99,8 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_replies():
+		if at_book(): selected = 0
+		elif at_replies():
 			selected = clampi(selected,0,ui.s.spares.replies.size()-1)
 		elif at_pictures():
 			var room := picture_room()
@@ -117,6 +123,9 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_book():
+		var book = g.scenery.evening_book
+		return g.camera.unproject_position(book.to_global(Vector3(0,book.height,y)))
 	if at_replies():
 		return g.camera.unproject_position(g.Replies.center(index)+Vector3.UP*y)
 	if at_pictures():
@@ -137,6 +146,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_book(): return g.scenery.evening_book.pick(camera,point)
 	if at_replies(): return g.scenery.replies.pick(camera,point)
 	if at_pictures():
 		var ray := camera.project_ray_normal(point)
@@ -204,6 +214,9 @@ func show_picture(index: int):
 	select(index)
 
 func visit(index: int):
+	if at_book():
+		ui.open("tale_index")
+		return
 	if at_pictures():
 		show_picture(index)
 		reading = true
@@ -246,6 +259,7 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_book() and event.keycode in [KEY_LEFT,KEY_RIGHT]: return false
 		if at_replies() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			var count: int = ui.s.spares.replies.size()
 			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
@@ -309,6 +323,10 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_book():
+		var book = ui.game.scenery.evening_book
+		draw_tip("Lantern tales","Open the book" if book.binding>=0 else "%d of 27 printed"%book.editions,0.16)
+		return
 	if at_replies():
 		var key: int = ui.game.scenery.replies.keys[selected]
 		draw_tip(ui.s.spares.article(key/10,key%10)[0],ui.s.letters.WRITERS[key/10]+"    /    Day %d"%ui.s.spares.replies[key],0.085,true)
@@ -369,7 +387,7 @@ func draw_tip(nameplate: String, action: String, offset: float, above := false):
 	var dy := -12 if above else 12
 	var triangle := PackedVector2Array([tip,tip+Vector2(-9,dy),tip+Vector2(9,dy)])
 	draw_colored_polygon(triangle,gold)
-	var line := "‹    "+nameplate+"    ›      •      "+action
+	var line := (nameplate if at_book() else "‹    "+nameplate+"    ›")+"      •      "+action
 	line += "      /      Return"
 	var font := get_theme_default_font()
 	var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x

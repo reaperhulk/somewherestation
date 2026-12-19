@@ -44,6 +44,7 @@ var pottery: MeshInstance3D
 var toy: MeshInstance3D
 var pins: MeshInstance3D
 var tiles: MeshInstance3D
+var evening_book: MultiMeshInstance3D
 var replies
 var pots: MeshInstance3D
 var cut_open := false
@@ -456,6 +457,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	for node in depot_only:
 		node.visible = not enabled
 	if replies: replies.visible = not enabled
+	if evening_book: evening_book.visible = not enabled
 	if tiles:
 		tiles.visible = not enabled
 	if pins:

@@ -187,6 +187,8 @@ Press **I** on the ticket or a story to open the **Tale index**. Follow the Red 
 
 Plain paper marks an unprinted tale. A **?** marks a printed issue waiting for a window-seat conversation. A **•** marks a finished story. Finish all 27 to see how Edith’s apprentice binds the collection. Look for a detail from your first ride together.
 
+After the dedication, choose **See the papers** at the foot of the index to visit the barrel beside the ticket window. Each issue thickens the stack. When the collection is complete, choose **See the bound book** to see the blue cloth, gilt lantern and bookmark. Click the cover or press **Return** to reopen the index. You can also press **D** repeatedly to reach the barrel after the other depot views.
+
 With a stamp selected, the camera starts beside the coach and follows it out of the station. The first three occupied windows represent Red Bluff, Cottonwood and Silver Bend. The fourth represents the guest lighting the first lamp. Look for a pupil’s braids for Mrs. Reed, a cornet for Mr. Bell or a surveyor’s field glass for Marta. These silhouettes represent traveling parties and some share a design. Clear all three stamp choices for the locomotive opening.
 
 Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town without a selected stamp remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.

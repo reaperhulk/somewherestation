@@ -876,7 +876,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["finale","tales","views","scales","yard","picnic","mandolin","planner","carriage","notebook"] and item is HBoxContainer:
+		if page in ["finale","tales","tale_index","views","scales","yard","picnic","mandolin","planner","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -887,7 +887,7 @@ func open(which: String):
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
 	if page=="tale_index":
-		s.charter.tales.focus_index(tale_cells,choices[-1],tale_index)
+		s.charter.tales.focus_index(tale_cells,choices,tale_index)
 	elif page=="postmarks":
 		focus_grid(cab_cells,choices)
 		cab_cells[postmark].grab_focus()

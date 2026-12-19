@@ -500,10 +500,17 @@ func painted_view():
 	distance = 3.45
 	update_view()
 
+const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
 func refresh():
 	paint_coach()
+	if service.charter.tales.printed:
+		if not scenery.evening_book:
+			scenery.evening_book = EveningBook.new()
+			scenery.add_child(scenery.evening_book)
+		scenery.evening_book.mount(service)
+		scenery.evening_book.visible = not scenery.cut_open
 	if not service.spares.replies.is_empty() or scenery.replies:
 		if not scenery.replies:
 			scenery.replies = Replies.new()
@@ -1031,12 +1038,23 @@ func sorting_view():
 	pitch = 0.055
 	update_view()
 
+func evening_view():
+	reset_view()
+	focus = EveningBook.FOCUS
+	yaw = -1.43
+	pitch = 1.08
+	distance = 0.98
+	update_view()
+
 func depot_view():
 	if scenery.pins and not follow and focus==OFFICE_FOCUS:
 		pin_view()
 		return
 	if scenery.tiles and not follow and focus in [OFFICE_FOCUS,PinCase.FOCUS]:
 		tile_view()
+		return
+	if scenery.evening_book and not follow and focus in [OFFICE_FOCUS,PinCase.FOCUS,Tiles.FOCUS]:
+		evening_view()
 		return
 	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
 	var office := not follow and focus==CLOCK_FOCUS and distance==5.9
