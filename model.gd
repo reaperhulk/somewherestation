@@ -1088,8 +1088,9 @@ func hotel_balcony(hotel):
 		for y in [-0.085,0.085]:
 			part(box+Vector3(0,y,0.134),Vector3(0.914,0.024,0.025),BRASS)
 		if hotel.rooms[i] in [hotel.VISITING,hotel.PACKED]:
-			figure(Vector3(x,2.16,-0.49),hotel.COAT[i],hotel.HAT[i],hotel.SKIN[i],1.09,i!=1,hotel.HAIR[i])
-			part(Vector3(x,3.14,-0.49),Vector3(0.252,0.028,0.252),"623927",Vector3.ZERO,1)
+			var feet := Vector3(x,2.16,-0.49)
+			figure(feet,hotel.COAT[i],hotel.HAT[i],hotel.SKIN[i],1.09,i!=1,hotel.HAIR[i])
+			tailor(feet,1.09,hotel.HAIR[i],i)
 			if hotel.rooms[i]==hotel.PACKED:
 				part(Vector3(x+0.34,2.51,-0.365),Vector3(0.31,0.708,0.38),WOOD)
 				part(Vector3(x+0.34,2.9,-0.365),Vector3(0.115,0.073,0.048),IRON)
@@ -1132,6 +1133,27 @@ func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: 
 			part(feet+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,complexion,Vector3.ZERO,2)
 	part(feet+Vector3.UP*0.874*size,Vector3(0.385,0.033,0.385)*size,hat,Vector3.ZERO,1)
 	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1)
+
+# The same collar, hat band and personal details travel from the train
+# to the balcony. The hem is hidden behind the balcony floor and rail.
+func tailor(start: Vector3, size: float, hair: String, room: int):
+	var cloth := 5 if street_details else 0
+	for side in [-1,1]:
+		part(start+Vector3(side*0.056,0.654,0.109)*size,Vector3(0.079,0.086,0.015)*size,"ffeec9",Vector3(0,side*0.29,-0.56*side),cloth)
+	if room==1:
+		for side in [-1,1]:
+			part(start+Vector3(side*0.026,0.756,0.112)*size,Vector3(0.071,0.024,0.027)*size,hair,Vector3(0,0,-side*0.21),2)
+			part(start+Vector3(0.026*side,0.648,0.132)*size,Vector3(0.048,0.041,0.022)*size,"982c1f",Vector3(0,0,0.23*side),cloth)
+	elif room>=0:
+		var trim := "fac760" if room==0 else "f4cfb1"
+		if not street_details:
+			part(start+Vector3.UP*0.112*size,Vector3(0.477,0.022,0.41)*size,trim,Vector3.ZERO,1)
+		part(start+Vector3(0,0.65,0.124)*size,Vector3(0.044,0.059,0.028)*size,trim,Vector3.ZERO,2)
+		for i in 5:
+			var petal := Vector3(0.025,0,0).rotated(Vector3.BACK,i*TAU/5)
+			part(start+(Vector3(-0.075,0.921,0.094)+petal)*size,Vector3.ONE*0.044*size,"ae293a" if room==0 else "eee0c7",Vector3.ZERO,2)
+		part(start+Vector3(-0.075,0.921,0.112)*size,Vector3.ONE*0.036*size,BRASS,Vector3.ZERO,2)
+	part(start+Vector3.UP*0.902*size,Vector3(0.23,0.026,0.23)*size,"482822",Vector3.ZERO,1)
 
 func ticket_window():
 	var bay := Vector3(-3.91,0.34,4.1)

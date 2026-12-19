@@ -283,6 +283,23 @@ func check_foliage(grove) -> PackedVector2Array:
 		areas.append(areas[-1]+Vector2(area,area*(1.-2.*crop.x)*(crop.z-crop.y)))
 	return areas
 
+func check_guest_costumes():
+	var hotel := preload("res://hotel.gd").new()
+	for room in 3:
+		var train := preload("res://travelers.gd").new()
+		var balcony := preload("res://model.gd").new()
+		balcony.street_details = true
+		for model in [train,balcony]:
+			model.tailor(Vector3.ZERO,1.0,hotel.HAIR[room],room)
+		# Lace and the bow tie move to the shadowless box batch. Round
+		# details keep the same paint and position relative to the head.
+		assert(balcony.groups[5]==train.groups[0])
+		assert(balcony.groups[2]==train.groups[2])
+		assert(balcony.groups[2].size()==(2 if room==1 else 7))
+		assert(balcony.groups[1]==[train.groups[1].back()])
+		train.free()
+		balcony.free()
+
 func check_balcony():
 	var hotel := preload("res://hotel.gd").new()
 	var plants := preload("res://planters.gd").new()
@@ -337,6 +354,7 @@ func check_keepsakes():
 
 func _init():
 	check_rock_faces()
+	check_guest_costumes()
 	check_balcony()
 	check_keepsakes()
 	check_tender()

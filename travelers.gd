@@ -96,8 +96,7 @@ func prepare(request: String, room := -1, portrait := false):
 		var forearm: int = groups[1].size()
 		groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
 		sleeve[0] = upper.translated(offset)
-		tailor(start,size,hair,visitor)
-		part(start+Vector3.UP*0.902*size,Vector3(0.23,0.026,0.23)*size,"482822",Vector3.ZERO,1)
+		tailor(start,size,hair,guest if visitor else -1)
 		if i==1 or (visitor and guest!=1):
 			part(start+Vector3(0,0.75,-0.14)*size,Vector3.ONE*0.146*size,hair,Vector3.ZERO,2)
 		for j in 3:
@@ -168,25 +167,6 @@ func carry(start: Vector3, size: float):
 			if kit=="medical":
 				for angle in [0,PI/2]:
 					part(bag+Vector3.RIGHT*0.067*size,Vector3(0.011,0.151,0.039)*size,"a72521",Vector3(angle,0,0))
-
-# The named passenger travels last, with the left hand free to wave.
-func tailor(start: Vector3, size: float, hair: String, visitor: bool):
-	for side in [-1,1]:
-		part(start+Vector3(side*0.056,0.654,0.109)*size,Vector3(0.079,0.086,0.015)*size,"ffeec9",Vector3(0,side*0.29,-0.56*side))
-	if not visitor:
-		return
-	if guest==1:
-		for side in [-1,1]:
-			part(start+Vector3(side*0.026,0.756,0.112)*size,Vector3(0.071,0.024,0.027)*size,hair,Vector3(0,0,-side*0.21),2)
-			part(start+Vector3(0.026*side,0.648,0.132)*size,Vector3(0.048,0.041,0.022)*size,"982c1f",Vector3(0,0,0.23*side))
-	else:
-		var trim := "fac760" if guest==0 else "f4cfb1"
-		part(start+Vector3.UP*0.112*size,Vector3(0.477,0.022,0.41)*size,trim,Vector3.ZERO,1)
-		part(start+Vector3(0,0.65,0.124)*size,Vector3(0.044,0.059,0.028)*size,trim,Vector3.ZERO,2)
-		for i in 5:
-			var petal := Vector3(0.025,0,0).rotated(Vector3.BACK,i*TAU/5)
-			part(start+(Vector3(-0.075,0.921,0.094)+petal)*size,Vector3.ONE*0.044*size,"ae293a" if guest==0 else "eee0c7",Vector3.ZERO,2)
-		part(start+Vector3(-0.075,0.921,0.112)*size,Vector3.ONE*0.036*size,BRASS,Vector3.ZERO,2)
 
 func keepsake(start: Vector3, size: float):
 	var hand := start+Vector3(0.263,0.343,0.074)*size
