@@ -29,6 +29,26 @@ func capture(title: String):
 		var shadow_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		print("TOWN %s calls=%d primitives=%d camera_calls=%d shadow_calls=%d"%[title,calls,primitives,camera_calls,shadow_calls])
 	var image := root.get_texture().get_image()
+	if title=="keeper-blink":
+		# Follow the eyelid across both eyes and verify that the portrait
+		# returns to the open pose after the slower upward stroke.
+		var paint: ShaderMaterial = game.scenery.platform.parts[game.scenery.HEAD].mesh.surface_get_material(0)
+		var opened := Image.load_from_file("build/keeper-waving.png")
+		var lowering := Image.load_from_file("build/keeper-lowering.png")
+		paint.set_shader_parameter("blink_phase",0.25)
+		for frame in 4: await RenderingServer.frame_post_draw
+		var returned := root.get_texture().get_image()
+		var face: Transform3D = game.scenery.platform.parts[game.scenery.HEAD].get_instance_transform(0)
+		for side in [-1,1]:
+			var eye := Vector2i(game.camera.unproject_position(face*Vector3(0.039*side,0.802,0.096)))
+			var changes := [0,0,0]
+			var poses := [lowering,image,returned]
+			for x in range(eye.x-34,eye.x+34):
+				for y in range(eye.y-21,eye.y+21):
+					for j in 3:
+						var d: Color = poses[j].get_pixel(x,y)-opened.get_pixel(x,y)
+						if absf(d.r)+absf(d.g)+absf(d.b)>0.3: changes[j] += 1
+			assert(changes[0]>100 and changes[1]>changes[0]+100 and changes[2]<25)
 	if title=="supply-barrel":
 		# Compare the same patch of deck with the parked barrel cart still
 		# present. The uniforms alone cannot detect a missing shader branch.
@@ -659,7 +679,15 @@ func run():
 			await capture("clock-day")
 			game.clock_view()
 			assert(game.focus==game.KEEPER_FOCUS)
-			await capture("keeper-waving")
+			if render:
+				var enamel: ShaderMaterial = keeper.parts[game.scenery.HEAD].mesh.surface_get_material(0)
+				enamel.set_shader_parameter("blink_phase",0.)
+				await capture("keeper-waving")
+				enamel.set_shader_parameter("blink_phase",0.04)
+				await capture("keeper-lowering")
+				enamel.set_shader_parameter("blink_phase",0.086)
+				await capture("keeper-blink")
+				enamel.set_shader_parameter("blink_phase",-1.)
 			game.focus = Vector3(-0.6,1.15,4.9)
 			game.distance = 11.5
 			game.yaw = -0.58
