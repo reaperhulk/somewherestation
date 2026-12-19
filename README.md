@@ -814,6 +814,10 @@ godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/track_vi
 godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/track_views.gd -- --integration --compare
 ```
 
+Append `--deck` to both commands to compare the depot across all three presets. This stores a separate set of 15 frames with the postcard, posts, barrels, platform and exposed cart shadows. The tests move the train out of the way for two close-ups and hide the loads to check the full shadow edges.
+
+The deck shader limits nail detail to five 42 mm strips along the joists, covering 6.2% of the 3.4 m deck depth. Barrel shading runs in the outer 16.4% of the deck width. Post shading runs within 183 mm of the post row. Cart shadows use bounds in axle coordinates so the checks follow each turn. These bounds include the widest filtered edges. All 15 images matched 6602831 pixel for pixel at 960 × 540 on Linux software Vulkan, with identical draw and primitive counts. Actual GPU savings depend on the camera, resolution and how the device handles branching.
+
 Both rails now reuse one set of curve samples at startup. The gravel, rail sides and polished tops occupy three ranges of the same texture coordinate, saving a four-byte color attribute on each of 2,070 vertices. Drawing one face at a time reduced grouped vertex references from 2,436 to 2,184 for groups of 32 triangles and from 2,250 to 2,126 for groups of 64. The 15 fixed-step views described below matched pixel for pixel on Linux software Vulkan. The grouping test measures opportunities for reuse. It cannot predict Apple GPU timings.
 
 The crane reuses the depot batches. The stream and droplets occupy the last entries in two batches so the renderer can skip them between fills. Each 12-sided drum now takes 44 triangles and each 16-sided drum takes 60. Triangulating the caps from the rim saves four triangles per cylinder. Geometry tests compare the side strip, cap winding and area with the original mesh.

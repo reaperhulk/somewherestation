@@ -233,6 +233,9 @@ void vertex(){
 float cart_shade(vec2 at, vec4 pose, float weight) {
 	vec2 delta = at-pose.xy;
 	vec2 p = abs(vec2(dot(delta,pose.zw),dot(delta,vec2(-pose.w,pose.z))));
+	// Body fades out 0.30 m beyond its edges. Even the outer tire
+	// ends at 0.324 + sqrt(0.012), inside the same rectangle.
+	if (p.x>0.471 || p.y>0.481) return 0.;
 	vec2 edge = max(p-vec2(0.17,0.18),vec2(0.));
 	float body = 1.-smoothstep(0.,0.09,dot(edge,edge));
 	if (weight<0.) return 0.82*body;
@@ -574,17 +577,33 @@ void fragment(){
 		if (object_p.y>0.5) {
 			vec2 deck = vec2((board-40.)*0.125,4.65+object_p.z*3.4);
 			// Two recessed nail heads per plank over each joist.
-			float nail = length(vec2((joint-0.265)*0.125,mod(deck.y-3.07+0.395,0.79)-0.395));
-			float width = min(aa*0.0625,0.012);
-			ALBEDO *= 1.-0.73*(1.-smoothstep(0.005-width,0.008+width,nail))*(1.-smoothstep(0.08,0.23,aa));
+			// No contribution past the fade or outside the widest
+			// filtered radius (8 mm head plus 12 mm antialiasing).
+			if (aa<0.23) {
+				float joist = mod(deck.y-3.07+0.395,0.79)-0.395;
+				if (abs(joist)<0.021) {
+					float nail = length(vec2((joint-0.265)*0.125,joist));
+					float width = min(aa*0.0625,0.012);
+					ALBEDO *= 1.-0.73*(1.-smoothstep(0.005-width,0.008+width,nail))*(1.-smoothstep(0.08,0.23,aa));
+				}
+			}
 			if (!platform_cutaway && deck.y>4.) {
-				vec2 d = deck-(deck.x<0. ? vec2(-4.3,5.4) : vec2(4.68,4.74));
-				d.y = abs(d.y)-0.28;
-				float foot = 1.-smoothstep(0.033,0.091,dot(d,d));
-				vec4 posts = abs(deck.x-vec4(-3.7,-2.,0.,1.7));
-				float near_post = min(min(posts.x,posts.y),min(posts.z,posts.w));
-				vec2 gap = max(vec2(near_post,abs(deck.y-5.95))-0.087,vec2(0.));
-				ALBEDO *= 1.-0.78*max(foot,1.-smoothstep(0.,0.009,dot(gap,gap)));
+				float shade = 0.;
+				// Only the end bays carry barrels. Their contact radius
+				// is sqrt(0.091), about 302 mm.
+				if (deck.x< -3.99 || deck.x>4.37) {
+					vec2 d = deck-(deck.x<0. ? vec2(-4.3,5.4) : vec2(4.68,4.74));
+					d.y = abs(d.y)-0.28;
+					shade = 1.-smoothstep(0.033,0.091,dot(d,d));
+				}
+				// Posts reach 87 mm from center plus sqrt(0.009) falloff.
+				if (abs(deck.y-5.95)<0.183) {
+					vec4 posts = abs(deck.x-vec4(-3.7,-2.,0.,1.7));
+					float near_post = min(min(posts.x,posts.y),min(posts.z,posts.w));
+					vec2 gap = max(vec2(near_post,abs(deck.y-5.95))-0.087,vec2(0.));
+					shade = max(shade,1.-smoothstep(0.,0.009,dot(gap,gap)));
+				}
+				ALBEDO *= 1.-0.78*shade;
 			}
 		}
 		if (object_p.y>0.5 && object_p.x>55. && object_p.z>0.08 && any(notEqual(contact_weight,vec3(0.)))) {
