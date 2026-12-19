@@ -59,6 +59,8 @@ Choose **Preview train** to check the route before booking. You can unpack a bla
 
 All six town orders work. The last town binds the depot copy. Reopen the sketchbook to see your three paintings, read their stories and find out how the cover was made.
 
+Choose **See the depot copy** in the bound book or cycle through the depot views with **D**. The book rests on the second barrel by the ticket bay. Look for a red cover from Red Bluff, orchard green from Cottonwood or clinic blue from Silver Bend. The three gold-framed paintings follow your page order. Click a painting or use **Left**, **Right** and **Return** to read the original freight tag. **Esc** returns to that painting.
+
 ### Take a window seat
 
 During each of the nine charter passenger journeys, press **1** or choose **Window seat** to sit beside a traveler. The train pauses while you read. Help Marta trace the pass on her map, offer Ben some advice about horses or coax a first solo from a young cornet player. Pick one of two responses to keep that memory, or press **Esc** to carry on without choosing. Neither response changes the fare or stamps.
@@ -888,6 +890,8 @@ Press **W** to look down into the coal bunker or open the **tender** image in th
 Across Eco, Balanced and Ultra at 960 × 540 on Linux software Vulkan, the six close and middle comparisons at distances 4.5 and 15 matched pixel for pixel. At distance 32 the coal silhouette and shading change slightly. Submitted primitives fell by 516 on Eco and Balanced and 774 on Ultra. The whole layout saved 516 on all three presets. Draw calls stayed level in all twelve comparisons. The wheel and hatch cylinders draw separately. The earlier measurements came from Linux CI and the new ones from local software Vulkan. These counts omit pixel shading costs and cannot predict Mac frame rates.
 
 The boxcar paintings use a mipmapped sheet of 18 emblems. Each marked tag adds two triangles to one surface, with no shadow pass. The surface stops drawing at 12 units. The camera for **See the boxcar paintings** is on the fixed side opposite the sliding door.
+
+The depot sketchbook shares the boxcar’s painting atlas. Its six pieces use one batch without a shadow pass. In paired 960×540 Linux captures with the book shown and hidden, all three presets added one draw call and 72 primitives up close. The full layout showed no difference in either count. Run `python3 tests/sketch_cover.py` with Pillow and DejaVu Serif Bold to regenerate the gold lettering.
 
 The coach and boxcar each ride on two pairs of axles spaced 0.64 units apart. Their rail sounds follow those wheel centers. Close views show the arch bars, springs and brass journal hinges. Each car adds 64 pieces to the existing body batch. With the steps or ramp stowed, the frames come into view above a projected wheel diameter of 24 pixels and drop out below 20. Deploying the steps or ramp keeps the frames visible at any zoom.
 

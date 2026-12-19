@@ -79,6 +79,7 @@ func show_book(ui):
 		picture(ui,town,row,DRAWINGS[i][s.tags.choices[i]])
 	if pages.size()==3:
 		ui.copy(BINDINGS[pages.back()])
+		ui.button(ui.sheet,"See the depot copy",ui.view.bind(ui.game.copy_view),ui.RED)
 	elif packed>=0:
 		var key := route(s,packed)
 		picture(ui,packed,pages.size(),"The porter has packed a blank page for this town.")

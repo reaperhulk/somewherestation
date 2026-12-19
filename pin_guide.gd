@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_copy() -> bool:
+	var g = ui.game
+	return g.scenery.depot_copy!=null and g.scenery.depot_copy.visible and g.focus.is_equal_approx(g.DepotCopy.FOCUS)
+
 func at_table() -> bool:
 	var g = ui.game
 	return g.scenery.supper_table!=null and g.scenery.supper_table.visible and g.focus.is_equal_approx(g.SupperTable.FOCUS)
@@ -168,7 +172,7 @@ func available() -> bool:
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
-	if at_book(): return game.distance<=2.5 and game.pitch>0.36
+	if at_book() or at_copy(): return game.distance<=2.5 and game.pitch>0.36
 	if at_replies():
 		return game.distance<=5 and absf(angle_difference(game.yaw,PI))<0.78 and game.pitch<0.49
 	if at_pictures():
@@ -188,7 +192,7 @@ func sync():
 		if at_marks():
 			var marks: Array = ui.game.freight_marks.marks
 			if selected not in range(9) or marks[selected]<0: selected = marks.find_custom(func(pick): return pick>=0)
-		elif at_table() or at_toy(): selected = clampi(selected,0,2)
+		elif at_table() or at_toy() or at_copy(): selected = clampi(selected,0,2)
 		elif at_stand():
 			var items := stand_items()
 			if selected not in items: selected = items[0]
@@ -218,6 +222,9 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_copy():
+		var book = g.scenery.depot_copy
+		return g.camera.unproject_position(book.to_global(book.center_of(index)+Vector3.BACK*y))
 	if at_marks():
 		var signs = g.freight_marks
 		return g.camera.unproject_position(signs.to_global(signs.center_of(index)+Vector3.UP*y))
@@ -258,6 +265,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_copy(): return g.scenery.depot_copy.pick(camera,point)
 	if at_marks(): return g.freight_marks.pick(camera,point)
 	if at_toy(): return g.street.toy.pick(camera,point)
 	if at_table(): return g.scenery.supper_table.pick(camera,point)
@@ -354,6 +362,9 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_copy():
+		ui.read_tag(ui.s.sketchbook.pages[index]*3+index)
+		return
 	if at_marks():
 		ui.read_tag(index)
 		return
@@ -480,7 +491,7 @@ func handle(event: InputEvent) -> bool:
 				select(next_seal(selected,-1 if event.keycode==KEY_LEFT else 1))
 				return true
 			var count: int = ui.s.cider.filled() if at_cider() else 9
-			if at_table() or at_toy(): count = 3
+			if at_table() or at_toy() or at_copy(): count = 3
 			if at_line(): count = ui.game.scenery.porter_line.guests.size()
 			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
 			return true
@@ -511,6 +522,9 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_copy():
+		draw_tip(ui.s.TOWNS[ui.s.sketchbook.pages[selected]],"Read freight tag",.034)
+		return
 	if at_marks():
 		draw_mark()
 		return

@@ -97,6 +97,7 @@ func page(ui, i: int):
 	if ui.tag_return in ["tag_album","boxcar"] and i%3==s.stamps[i/3]:
 		ui.button(ui.sheet,"Preview connection    /    "+s.TOWNS[i/3],ui.preview_route.bind(s.charter.route(s,i/3)))
 	var back := "the train"
+	if ui.tag_return=="depot_copy": back = "the depot copy"
 	if ui.tag_return=="boxcar": back = "the boxcar"
 	if ui.tag_return=="tag_album": back = "freight tags"
 	if ui.tag_return=="waybill": back = "the waybill"

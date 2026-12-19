@@ -1678,6 +1678,7 @@ func read_tag(i: int):
 	game.desk_sound(game.TAG)
 	tag_index = i
 	tag_return = "boxcar" if page=="" and not game.moving and guide.at_marks() else page
+	if page=="" and not game.moving and guide.at_copy(): tag_return = "depot_copy"
 	open("freight_tag")
 
 func mark_tag(pick: int):
@@ -1693,7 +1694,7 @@ func pack_page(town: int):
 	open("sketchbook")
 
 func leave_tag():
-	if tag_return in ["","boxcar"]: close()
+	if tag_return in ["","boxcar","depot_copy"]: close()
 	else: open(tag_return)
 
 func seat_button(i: int, parent = null):

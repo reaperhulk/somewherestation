@@ -567,6 +567,7 @@ func painted_view():
 
 const PorterLine = preload("res://porter_line.gd")
 const SupperTable = preload("res://supper_table.gd")
+const DepotCopy = preload("res://depot_copy.gd")
 const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
@@ -590,6 +591,15 @@ func refresh():
 	elif scenery.supper_table:
 		scenery.supper_table.free()
 		scenery.supper_table = null
+	if service.sketchbook.pages.size()==3:
+		if not scenery.depot_copy:
+			scenery.depot_copy = DepotCopy.new()
+			scenery.add_child(scenery.depot_copy)
+		scenery.depot_copy.mount(service)
+		scenery.depot_copy.visible = not scenery.cut_open
+	elif scenery.depot_copy:
+		scenery.depot_copy.free()
+		scenery.depot_copy = null
 	if service.charter.tales.printed:
 		if not scenery.evening_book:
 			scenery.evening_book = EveningBook.new()
@@ -1243,6 +1253,15 @@ func evening_view():
 	distance = 0.98
 	update_view()
 
+func copy_view():
+	reset_view()
+	desk.guide.select(0)
+	focus = DepotCopy.FOCUS
+	yaw = -1.58
+	pitch = 1.04
+	distance = .91
+	update_view()
+
 func depot_view():
 	if scenery.pins and not follow and focus==OFFICE_FOCUS:
 		pin_view()
@@ -1252,6 +1271,9 @@ func depot_view():
 		return
 	if scenery.evening_book and not follow and focus in [OFFICE_FOCUS,PinCase.FOCUS,Tiles.FOCUS]:
 		evening_view()
+		return
+	if scenery.depot_copy and not follow and focus in [OFFICE_FOCUS,PinCase.FOCUS,Tiles.FOCUS,EveningBook.FOCUS]:
+		copy_view()
 		return
 	var close_up := not follow and focus==DEPOT_FOCUS and distance==10.8
 	var office := not follow and focus==CLOCK_FOCUS and distance==5.9

@@ -52,6 +52,7 @@ var pins: MeshInstance3D
 var tiles: MeshInstance3D
 var porter_line
 var supper_table: MeshInstance3D
+var depot_copy: MultiMeshInstance3D
 var evening_book: MultiMeshInstance3D
 var replies
 var pots: MeshInstance3D
@@ -480,6 +481,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	if replies: replies.visible = not enabled
 	if porter_line: porter_line.visible = not enabled
 	if supper_table: supper_table.visible = not enabled
+	if depot_copy: depot_copy.visible = not enabled
 	if evening_book: evening_book.visible = not enabled
 	if tiles:
 		tiles.visible = not enabled
