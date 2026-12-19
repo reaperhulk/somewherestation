@@ -73,7 +73,7 @@ func advance(delta: float, engine: Transform3D, angle: float, starting: bool):
 		pulses += 1
 		if starting:
 			for side in [-1,1]:
-				var port := pose*Vector3(-1.22,0.49,side*0.62)
+				var port := pose*Vector3(-1.22,0.49,side*0.73)
 				release(port,born,2,pose.basis*Vector3(-0.68,0,side*0.74))
 				drains += 1
 	phase = angle

@@ -164,8 +164,13 @@ func check_rods():
 			assert(is_equal_approx(joint.y,piston.origin.y))
 			assert(is_equal_approx(piston.origin.x+piston.basis.x.x*0.5,joint.x))
 			# The shaft stays inside the cylinder even at full extension.
-			assert(piston.origin.x-piston.basis.x.x*0.5 < -0.742)
-			assert(joint.x > -0.742)
+			var shaft_tip: float = piston.origin.x-piston.basis.x.x*0.5
+			var back: float = drive.BORE.x+drive.BARREL.y*0.5
+			assert(is_equal_approx(piston.origin.z,side*drive.BORE.z))
+			assert(is_equal_approx(piston.origin.y,drive.BORE.y))
+			assert(shaft_tip<back-0.01 and shaft_tip>back-drive.BARREL.y)
+			var half_width: float = drive.gear.get_instance_transform(end-2).basis.x.length()*0.5
+			assert(joint.x-half_width>back)
 	drive.phase = initial
 	drive.pose()
 

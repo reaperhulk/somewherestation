@@ -9,7 +9,7 @@ uniform float dusk;
 uniform bool occupied;
 varying vec2 metres;
 varying float material;
-varying vec3 paint;
+varying vec3 base_paint;
 varying vec3 object_p;
 
 void vertex(){
@@ -28,8 +28,11 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	// Only the front face carries lettering. The frame and back stay wood.
-	if (material>=32.) {
+	if (material==34.) {
+		// Both cylinder covers share a radial layout. Keep their tag
+		// separate from the jacket even at the common rim.
+		if (n.y>0.9) { material = 35.; }
+	} else if (material>=32.) {
 		// The two half drums share the widest ring and its radial normals.
 		float h = VERTEX.y + material - 32.5;
 		VERTEX.xz *= 1. - abs(h)*0.161;
@@ -73,13 +76,14 @@ void vertex(){
 		metres = metres.yx;
 	}
 	metres += INSTANCE_CUSTOM.yz;
-	paint = pow(COLOR.rgb,vec3(2.2));
+	base_paint = pow(COLOR.rgb,vec3(2.2));
 }
 
 void fragment(){
+	vec3 paint = base_paint;
 	bool stone = material>2.5 && material<3.5;
 	bool roof = material>3.5 && material<4.5;
-	bool metal = material>1.5 && material<2.5;
+	bool metal = (material>1.5 && material<2.5) || material>33.5;
 	vec3 tex = (stone || roof) ? texture(rock,metres*0.57).rgb : texture(wood,metres*vec2(0.32,0.92)).rgb;
 	float wear = tex.r;
 	vec3 N = normalize(NORMAL);
@@ -133,6 +137,28 @@ void fragment(){
 		ROUGHNESS = 0.31+0.19*(1.-glass);
 		NORMAL = N;
 		EMISSION = vec3(1.,0.396,0.074)*glass*dim*fill*(material<14.5 ? 0.35 : 1.47)*dusk;
+	} else if (material>33.5) {
+		vec3 bronze = vec3(0.67,0.32,0.078);
+		vec3 iron = vec3(0.065,0.046,0.042);
+		if (material<34.5) {
+			float edge = abs(object_p.y);
+			float aa = clamp(fwidth(edge)*0.5,0.001,0.055);
+			float band = 1.-smoothstep(0.016-aa,0.023+aa,abs(edge-0.423));
+			float lip = smoothstep(0.463-aa,0.467+aa,edge);
+			paint = mix(mix(paint,bronze,band),iron,lip);
+		} else {
+			vec2 p = abs(object_p.xz)*2.;
+			float r = length(p);
+			float aa = clamp(fwidth(r)*0.5,0.008,0.22);
+			float ring = 1.-smoothstep(0.027-aa,0.039+aa,abs(r-0.56));
+			// Reflect one octant to place eight studs without a polar seam.
+			p = vec2(max(p.x,p.y),min(p.x,p.y));
+			float d = min(length(p-vec2(0.76,0.)),length(p-vec2(0.5374)));
+			float stud = 1.-smoothstep(0.067-aa,0.086+aa,d);
+			float hub = 1.-smoothstep(0.31-aa,0.34+aa,r);
+			paint = mix(iron,bronze,max(stud,max(ring,hub)));
+		}
+		ALBEDO = paint*(0.44+0.55*wear);
 	} else if (material>31.5) {
 		bool lid = material>32.5;
 		float plank = lid ? object_p.z*5.+0.5 : object_p.x;

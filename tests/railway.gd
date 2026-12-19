@@ -131,16 +131,25 @@ func check_trip():
 			else:
 				assert(v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
 	for count in bolts: assert(count==18*3)
+	var cylinders := 0
 	var lamps := 0
 	var engine = preload("res://model.gd").new()
 	engine.fittings()
 	for drum in engine.groups[1]:
+		if drum[2].r==34:
+			var bore: Transform3D = drum[0]
+			var drive = game.mechanism
+			assert(bore.origin.abs().is_equal_approx(drive.BORE.abs()))
+			assert(bore.basis.y.is_equal_approx(Vector3.LEFT*drive.BARREL.y))
+			# Leading wheels are 0.16 wide, centered 0.465 from the frame.
+			assert(absf(bore.origin.z)-bore.basis.z.length()*0.5>0.465+0.08)
+			cylinders |= 1 if bore.origin.z<0 else 2
 		if drum[2].r==6:
 			lamps += 1
 			var barrel: Transform3D = drum[0]
 			assert((barrel*(Vector3.UP*0.5)).is_equal_approx(Vector3(-1.781,1.758,0)))
 	engine.free()
-	assert(lamps==1)
+	assert(lamps==1 and cylinders==3)
 	key.keycode = KEY_N
 	game._unhandled_input(key)
 	assert(game.follow and game.distance==6.6 and game.pitch==0.11)

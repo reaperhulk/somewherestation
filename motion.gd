@@ -6,6 +6,11 @@ const PER_SIDE := 6
 const PARTS := 2*PER_SIDE
 const ROD := 1.43
 const THROW := 0.244
+# Outboard of the leading wheel tires. Both covers and the sliding rod
+# share this axis, with the stuffing box at the rear of the cylinder.
+const BORE := Vector3(-1.09,0.60,0.674)
+const BARREL := Vector3(0.247,0.65,0.247)
+const SHAFT := 0.59
 var drivers := preload("res://driver.gd").new()
 var gear := MultiMesh.new()
 var exhaust: Array[AudioStreamPlayer3D] = []
@@ -67,8 +72,8 @@ func pose():
 		var slide := Vector3(pin.x-reach,0.60,pin.z)
 		var joint := Basis(Vector3.BACK,atan2(crank.y,reach))
 		gear.set_instance_transform(index,Transform3D(joint.scaled_local(Vector3(ROD,0.055,0.04)),(pin+slide)*0.5))
-		gear.set_instance_transform(index+1,Transform3D(Basis.IDENTITY.scaled(Vector3(0.115,0.13,0.125)),Vector3(slide.x,0.60,side*0.633)))
-		gear.set_instance_transform(index+2,Transform3D(Basis.IDENTITY.scaled(Vector3(0.57,0.049,0.049)),Vector3(slide.x-0.285,0.60,side*0.6)))
+		gear.set_instance_transform(index+1,Transform3D(Basis.IDENTITY.scaled(Vector3(0.115,0.13,0.125)),Vector3(slide.x,BORE.y,side*0.65)))
+		gear.set_instance_transform(index+2,Transform3D(Basis.IDENTITY.scaled(Vector3(SHAFT,0.049,0.049)),Vector3(slide.x-SHAFT/2,BORE.y,side*BORE.z)))
 		index += 3
 
 func advance(metres: float, audible: bool):

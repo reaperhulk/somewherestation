@@ -561,6 +561,7 @@ func house(x,z,w,h,paint,station := false,shop := 0):
 	if not station:
 		part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
 
+const Motion = preload("res://motion.gd")
 const AXLES := [-1.28,-0.74,0.1,0.99]
 const TENDER_AXLES := [-0.74,-0.32,0.32,0.74]
 
@@ -773,8 +774,10 @@ func fittings():
 		for i in 4:
 			part(Vector3(-1.29+i*0.49,1.37,side*0.41),Vector3(0.045,0.072,0.086),IRON)
 		part(Vector3(-0.93,0.94,side*0.49),Vector3(1.34,0.056,0.23),"514443")
-		part(Vector3(-1.067,0.6,side*0.574),Vector3(0.247,0.65,0.247),"795335",axle,1)
-		part(Vector3(-0.463,0.693,side*0.6),Vector3(0.633,0.035,0.069),"554c43")
+		# The valve chest seats the outboard barrel under the running board.
+		part(Vector3(Motion.BORE.x,0.809,side*0.548),Vector3(0.414,0.222,0.38),IRON)
+		part(Motion.BORE*Vector3(1,1,side),Motion.BARREL,"795335",axle,1,34)
+		part(Vector3(-0.496,0.683,side*Motion.BORE.z),Vector3(0.574,0.035,0.069),"554c43")
 		for y in [1.05,1.54]:
 			part(Vector3(-0.44,y,side*(0.27 if y>1.4 else 0.39)),Vector3(1.89,0.027,0.036),BRASS)
 		for x in [0.642,1.11,1.358]:
