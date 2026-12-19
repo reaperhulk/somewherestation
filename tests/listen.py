@@ -106,3 +106,8 @@ assert energy(70.1,72.4)<2
 assert len(audio)>=48000*78.45
 assert energy(73.,74.3)>100 and energy(74.7,75.4)<2 and energy(75.7,77.9)>100
 check_bar("sunset", 72.5, 1)
+
+assert len(audio)>=48000*84.95
+assert energy(79.,80.3)>100 and energy(80.7,81.4)<2 and energy(82.7,84.3)>100
+assert energy(84.7,84.95)<2
+check_bar("day_off", 78.5, 1)

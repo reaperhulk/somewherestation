@@ -721,7 +721,8 @@ func open(which: String):
 			ticket.setup(self)
 			sheet.add_child(ticket)
 			if s.charter.tiles==511:
-				copy("Nine painted tiles gleam beneath the ticket window. A child runs a finger along the row, telling the story of each ride.")
+				sheet.add_theme_constant_override("separation",5)
+				copy("Nine tiles, nine volunteers. Today the window seat is yours.")
 			elif s.charter.tiles:
 				copy("The potter has set %d of 9 tiles beneath the ticket window. Invite another guest to light the first lamp."%s.charter.tile_count())
 			else:
@@ -730,6 +731,8 @@ func open(which: String):
 			if s.seats.choices.count(-1)<9:
 				var name_text: String = "Stationmaster" if s.charter.lamp_guest<0 else s.letters.WRITERS[s.charter.lamp_guest]
 				button(sheet,"Light the first lamp    /    "+name_text,open.bind("first_lamp"))
+			if s.charter.tiles==511:
+				button(sheet,"The stationmaster’s day off    /    16 seconds",game.night_train.bind(s.charter.DAY_OFF))
 			if s.celebrated and s.charter.tiles:
 				button(sheet,"Visit the ticket counter    /    %d of 9 tiles"%s.charter.tile_count(),view.bind(game.tile_view))
 			if s.introductions.dates.count(0)<9:

@@ -866,6 +866,18 @@ func check_quilts(s) -> bool:
 	return true
 
 func check_seats() -> bool:
+	var test = Service.new()
+	var versions := {}
+	test.charter.tiles = 511
+	assert(test.charter.day_off(test).is_empty())
+	for mask in 512:
+		for i in 9:
+			test.seats.choices[i] = (mask>>i)&1
+		var story: Array = test.charter.day_off(test)
+		assert(story.size()==4 and not versions.has(story))
+		versions[story] = true
+		for i in 9:
+			assert(test.charter.RELIEF[i][test.seats.choices[i]] in story[i/3][1])
 	for pick in 2:
 		var s = Service.new()
 		for i in 9:
@@ -893,6 +905,7 @@ func check_seats() -> bool:
 		var original: Array = copy.charter.memories(copy)
 		assert(not s.charter.invite(s,0) and not copy.charter.invite(copy,9))
 		for i in 9:
+			assert(copy.charter.day_off(copy).is_empty())
 			assert(copy.charter.invite(copy,i))
 			assert(copy.charter.set_tile() and not copy.charter.set_tile())
 			var scenes: Array = copy.charter.memories(copy)
@@ -901,6 +914,7 @@ func check_seats() -> bool:
 			assert(copy.save_game(SLOT,2)==OK and copy.restore(SLOT)==2)
 			assert(copy.charter.lamp_guest==i and copy.charter.memories(copy)==scenes)
 			assert(copy.charter.tiles==(1<<(i+1))-1 and copy.charter.tile_count()==i+1)
+		assert(versions.has(copy.charter.day_off(copy)))
 		assert(copy.charter.invite(copy,-1) and copy.charter.memories(copy)==original)
 		assert(not copy.charter.set_tile())
 		copy.celebrated = true

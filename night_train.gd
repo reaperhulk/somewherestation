@@ -4,6 +4,7 @@ extends PanelContainer
 # bookings, photo stops and construction completely outside this ride.
 const SCORES := [preload("res://audio/sunset.ogg"),preload("res://audio/lamplight.ogg"),preload("res://audio/dawn.ogg")]
 const PICNIC_SCORES := [preload("res://audio/hop.ogg"),preload("res://audio/round.ogg")]
+var day_off := false
 var homeward := false
 var first_light := false
 var ticket := -1
@@ -26,7 +27,8 @@ func begin(station, captions: Array, index: int, replay := -1):
 	lines = captions
 	ride = index
 	homeward = ride==game.service.picnic.HOMEWARD
-	first_light = ride<0 and game.service.charter.lamp_guest>=0
+	day_off = ride==game.service.charter.DAY_OFF
+	first_light = ride==-1 and game.service.charter.lamp_guest>=0
 	before = game.evening
 	ui.page = "special"
 	ui.shade.hide()
@@ -59,10 +61,12 @@ func begin(station, captions: Array, index: int, replay := -1):
 		sequence.sync(true,true,false)
 	game.cars[2].boxes.mesh.material.set_shader_parameter("occupied",true)
 	game.cars[2].boxes.mesh.material.set_shader_parameter("profiles",Vector4(3,7,2,0) if homeward else Vector4(0,1,2,3))
-	game.evening = 0. if ride==0 else 1.
+	game.evening = 0. if ride==0 or day_off else 1.
 	game.lighting()
 	game.band.stop()
-	if homeward:
+	if day_off:
+		game.band.stream = preload("res://audio/day_off.ogg")
+	elif homeward:
 		game.band.stream = PICNIC_SCORES[ticket%2 if ticket>=0 else int(game.service.picnic.votes.count(1)>=2)]
 	elif ride>=0:
 		game.band.stream = SCORES[ride]
@@ -121,19 +125,60 @@ func advance(delta: float):
 		scene = shot
 		place.text = lines[scene][0]
 		letter.text = lines[scene][1]
-		match scene:
-			0:
-				if homeward: game.painted_view()
-				elif ride<0: game.number_seven()
-				else: game.beside_cab()
-			1:
-				if ride==1: game.engine_view()
-				else: game.bridge_view()
-			2:
-				if ride==1: game.engine_view()
-				else: game.tunnel_view()
-			3: game.postcard_view()
+		if day_off:
+			match scene:
+				0: game.tile_view()
+				1,2: game.engine_view()
+				3: game.postcard_view()
+		elif scene==0:
+			if homeward: game.painted_view()
+			elif ride<0: game.number_seven()
+			else: game.beside_cab()
+		elif scene==3: game.postcard_view()
+		elif ride==1: game.engine_view()
+		elif scene==1: game.bridge_view()
+		else: game.tunnel_view()
 	var t := smoothstep(0.,4.,fmod(elapsed,4.))
+	if day_off:
+		relief_camera(t)
+	else:
+		ride_camera(t)
+	if (ride in [0,2] or day_off) and elapsed>1.:
+		var dusk := smoothstep(1.,14.,elapsed)
+		game.evening = dusk if ride==0 or day_off else 1.-dusk
+		game.lighting()
+	modulate.a = 0.77+0.23*smoothstep(0.,0.38,fmod(elapsed,4.))
+	game.journey = clampf((elapsed-1.)/14.,0.,1.)
+	if homeward and scene==0:
+		# Follow the painted coach as it rolls away from the platform.
+		game.position_train()
+		var coach = game.cars[2]
+		game.focus = coach.transform*Vector3(0,1.13,0.53)
+		game.yaw = coach.rotation.y-lerpf(0.1,0.64,t)
+	game.update_view()
+	game.advance_steam(delta)
+
+func relief_camera(t: float):
+	match scene:
+		0:
+			# Follow the three groups of tiles as the dulcimer sounds.
+			game.focus = game.Tiles.FOCUS+Vector3(0,0,lerpf(-0.36,0.,t))
+			game.distance = lerpf(0.72,1.45,t)
+			game.pitch = 0.045
+		1:
+			game.distance = lerpf(14.,7.,t)
+			game.yaw = lerpf(PI+0.64,PI+0.21,t)
+			game.pitch = lerpf(0.83,0.65,t)
+		2:
+			game.distance = lerpf(7.6,12.,t)
+			game.yaw = lerpf(-0.49,-1.18,t)
+			game.pitch = lerpf(0.18,0.46,t)
+		3:
+			game.distance = lerpf(14.,32.,t)
+			game.yaw = lerpf(-0.58,-0.24,t)
+			game.pitch = lerpf(0.19,0.59,t)
+
+func ride_camera(t: float):
 	match scene:
 		0:
 			if homeward:
@@ -173,20 +218,6 @@ func advance(delta: float):
 				game.pitch = lerpf(0.41,0.18,t)
 			else:
 				game.distance = lerpf(19.,14.,t)
-	if ride in [0,2] and elapsed>1.:
-		var dusk := smoothstep(1.,14.,elapsed)
-		game.evening = dusk if ride==0 else 1.-dusk
-		game.lighting()
-	modulate.a = 0.77+0.23*smoothstep(0.,0.38,fmod(elapsed,4.))
-	game.journey = clampf((elapsed-1.)/14.,0.,1.)
-	if homeward and scene==0:
-		# Follow the painted coach as it rolls away from the platform.
-		game.position_train()
-		var coach = game.cars[2]
-		game.focus = coach.transform*Vector3(0,1.13,0.53)
-		game.yaw = coach.rotation.y-lerpf(0.1,0.64,t)
-	game.update_view()
-	game.advance_steam(delta)
 
 func finish():
 	if not game or game.special!=self:

@@ -266,3 +266,29 @@ func memories(s) -> Array:
 	else:
 		lines.append(["Somewhere Station    /    1887","All aboard for home. The lamps will stay lit until the last of you is in."])
 	return lines
+
+# All nine painted tiles make one invitation. Each guest remembers the
+# stationmaster’s answer, even on a railway saved before this ride existed.
+const DAY_OFF := -2
+const RELIEF := [
+	["Marta traces your pass.", "Marta folds a paper mountain."],
+	["Elena’s dog guards the step.", "Elena packs hot tortillas."],
+	["Edith prints your ticket. E for Excused.", "Edith marks you off the timetable."],
+	["Ben feeds the team.", "Ben whispers to the team."],
+	["Mrs. Reed counts eight wheels.", "Mrs. Reed taps the glass."],
+	["Inés passes you an apple star.", "Inés pins a curl of peel to your coat."],
+	["A cornet plays behind you.", "The cornet starts on your wrong note."],
+	["Ramón points out both springs.", "Ramón spots the mule."],
+	["The nurse shares her mints.", "The nurse calls the roll."]
+]
+
+func day_off(s) -> Array:
+	if tiles!=511 or -1 in s.seats.choices: return []
+	var lines := []
+	for town in 3:
+		var voices := PackedStringArray()
+		for i in range(town*3,town*3+3):
+			voices.append(RELIEF[i][s.seats.choices[i]])
+		lines.append([s.TOWNS[town]+"    /    "+["At the counter","Your window seat","The last bend"][town]," ".join(voices)])
+	lines.append(["Somewhere Station    /    Suppertime","You reach for the key. Nine hands wave you on down the platform. “We’ve got the evening train too.”"])
+	return lines

@@ -142,5 +142,18 @@ func listen():
 		await process_frame
 	assert(game.band.playing and is_equal_approx(game.special.elapsed,5.))
 	game.special.finish()
+	# The nine tiles open a separate relief crew ride. Hold the dulcimer
+	# phrase for a second, then check that the flute enters on cue.
+	game.service.charter.tiles = 511
+	game.refresh()
+	game.desk.open("finale")
+	game.night_train(game.service.charter.DAY_OFF)
+	for frame in 144:
+		if frame in [48,72]: game.special.toggle_reading()
+		game._process(1./24)
+		await process_frame
+	game.special.finish()
+	for frame in 12:
+		await process_frame
 	print("Valley recording finished")
 	quit()
