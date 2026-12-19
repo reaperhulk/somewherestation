@@ -477,6 +477,10 @@ func check_terrain(terrain):
 	var blocks := vertex_work(indices,32,8)
 	print("Terrain grouped blocks ",blocks)
 	assert(blocks<3800)
+	# Conservative coverage of the terrain shader's fast paths. Count
+	# a whole triangle only if all interpolated heights qualify.
+	var plateau := 0.0
+	var dry := 0.0
 	var area := 0.0
 	var edges := {}
 	for i in range(0,indices.size(),3):
@@ -486,12 +490,17 @@ func check_terrain(terrain):
 		var normal := (c-a).cross(b-a)
 		assert(normal.y>=0 and normal.length_squared()>1e-10)
 		area += normal.y*0.5
+		var low := minf(a.y,minf(b.y,c.y))
+		if low>=-0.1: plateau += normal.y*0.5
+		if low>=-1.08: dry += normal.y*0.5
 		for j in 3:
 			var start := indices[i+j]
 			var end := indices[i+(j+1)%3]
 			var edge := Vector2i(mini(start,end),maxi(start,end))
 			edges[edge] = edges.get(edge,0)+1
 	assert(is_equal_approx(area,32*22))
+	print("Terrain plan area above strata and water mark ",plateau," / ",dry," of ",area)
+	assert(plateau>area*0.85 and dry>area*0.9)
 	for edge in edges:
 		if edges[edge]==2:
 			continue
