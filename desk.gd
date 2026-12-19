@@ -2818,7 +2818,10 @@ func waybill():
 		var p := floori(key/3.0)
 		var f := key%3
 		var count: int = ledger.awards(s,p,f).size()
-		label(sheet,"Passengers to %s    •    Freight to %s"%[s.TOWNS[p],s.TOWNS[f]],17,GREEN,true)
+		var route := "Passengers to %s    •    Freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
+		if count==2:
+			route = "%s → %s    •    %s → %s"%[s.PEOPLE[p][s.stamps[p]],s.TOWNS[p],s.CARGO[f][s.stamps[f]],s.TOWNS[f]]
+		label(sheet,route,16 if count==2 else 17,GREEN,count!=2)
 		button(sheet,"Preview connection    /    %d %s    •    +$%d"%[count,"stamp" if count==1 else "stamps",s.pair_quote(p,f)],preview_route.bind(key),RED)
 	if guide.reading:
 		button(sheet,"Back to the pin case",close,INK)

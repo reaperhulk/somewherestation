@@ -5,6 +5,7 @@ var town: String
 var number: int
 var tickets: Array
 var held: int
+var arrivals: Array
 var face: Font
 const PAPER := Color("ffefcc")
 const INK := Color("39291f")
@@ -21,6 +22,7 @@ func setup(ui, i: int):
 	number = 1+i*3+request
 	tickets = [s.PEOPLE[i][request],s.CARGO[i][request]]
 	held = 3 if s.stamps[i]>=3 else s.charter.held[i]
+	arrivals = [s.seats.days[number-1],s.charter.freight_day(s,number-1)]
 	face = ui.title_font
 
 func _draw():
@@ -42,7 +44,7 @@ func _draw():
 		var paint := GREEN if received else RED
 		draw_string(sans,margin+Vector2(0,87),["P A S S E N G E R S","F R E I G H T"][kind],HORIZONTAL_ALIGNMENT_CENTER,width/2-16,14,INK)
 		draw_string(face,margin+Vector2(0,118),tickets[kind],HORIZONTAL_ALIGNMENT_CENTER,width/2-16,17,INK)
-		draw_set_transform(Vector2(start+width/4,166),-0.06 if received else 0.0)
+		draw_set_transform(Vector2(start+width/4,158),-0.06 if received else 0.0)
 		draw_rect(Rect2(-84,-21,168,42),paint,false,2,true)
 		if received:
 			draw_rect(Rect2(-80,-17,160,34),paint,false,1,true)
@@ -50,3 +52,7 @@ func _draw():
 				draw_circle(Vector2(side*65,0),3,paint,true,-1,true)
 		draw_string(sans,Vector2(-80,6),"RECEIVED" if received else "DUE",HORIZONTAL_ALIGNMENT_CENTER,160,16,paint)
 		draw_set_transform(Vector2.ZERO)
+		var note := "Send on any train"
+		if received:
+			note = "Arrived on day %d"%arrivals[kind] if arrivals[kind] else "On file"
+		draw_string(sans,margin+Vector2(0,205),note,HORIZONTAL_ALIGNMENT_CENTER,width/2-16,14,paint)
