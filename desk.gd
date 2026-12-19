@@ -3224,7 +3224,9 @@ func switching_board():
 				button(replay,"Extra work    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cars: int = (9-yard.best.count(0))/3
 		var gift: String = ["Wooden engine","Red Bluff car","Cottonwood car","Silver Bend car"][cars]
-		if tour:
+		if relay:
+			gift = ["Mesa","Orchard","River","Gilded mesa","Gilded orchard","Gilded river"][yard.relays-1] if yard.relays<=6 else "Painted valley"
+		elif tour:
 			gift = "First show" if yard.shows==1 else "%d shows delivered"%yard.shows
 		elif extra:
 			gift = "Brass trim" if perfect and yard.perfect==1 else "Painted cars"

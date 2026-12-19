@@ -9,6 +9,7 @@ const PAINT := ["b23223","167054","245587"]
 var pieces := 0
 var badges := 0
 var brass := false
+var relays := 0
 var surface: SurfaceTool
 var block: BoxMesh
 var wheel: CylinderMesh
@@ -66,10 +67,44 @@ func emblem(x: float, town: int):
 				stripe(center,stem,stem+Vector2(0,35),5)
 				disc(center+Vector3(stem.x-4,stem.y,0.5)*0.001,0.008,ink,10)
 
-func mount(count: int, cleared: int, perfect: int):
+# Paint two panels per car. The light comes from opposite ends of
+# the train on the two sides of each badge. Coordinates are millimetres.
+func landscape(x: float, town: int, gilded: bool):
+	var cream := "fff1bb"
+	for side in [-1,1]:
+		var panel := Vector3(x+0.084*side,0.133,0.0605)
+		surface.set_normal(Vector3.BACK)
+		if gilded:
+			surface.set_color(Color(GOLD).srgb_to_linear())
+			for edge in [-1,1]:
+				stripe(panel,Vector2(-27,45*edge),Vector2(27,45*edge),3)
+				stripe(panel,Vector2(26*edge,-45),Vector2(26*edge,45),3)
+		panel.z += 0.0005
+		disc(panel+Vector3(0.012*side,0.024,0),0.008,GOLD,10)
+		surface.set_color(Color(cream).srgb_to_linear())
+		match town:
+			0: # Flat-topped butte with a lower shelf.
+				stripe(panel,Vector2(-21,-23),Vector2(21,-23),4)
+				stripe(panel,Vector2(-6*side,-21),Vector2(-6*side,8),16)
+				stripe(panel,Vector2(10*side,-21),Vector2(10*side,-8),10)
+				stripe(panel,Vector2(-17*side,9),Vector2(5*side,9),4)
+			1: # A cottonwood with a fork in the trunk.
+				stripe(panel,Vector2(0,-27),Vector2(0,3),5)
+				for branch in [-1,1]:
+					stripe(panel,Vector2(0,-14),Vector2(13*branch,0),4)
+					disc(panel+Vector3(0.012*branch,0,0),0.008,cream,8)
+				disc(panel+Vector3(0,0.008,0),0.011,cream,10)
+			2: # The water doubles back below the horizon.
+				stripe(panel,Vector2(-20,5),Vector2(20,5),3)
+				var bend := [Vector2(4,5),Vector2(-11,-5),Vector2(10,-14),Vector2(-15,-27)]
+				for j in 3:
+					stripe(panel,bend[j],bend[j+1],3+j*1.5)
+
+func mount(count: int, cleared: int, perfect: int, relay_count: int):
 	var total := 1+count/3
 	var marks := int(cleared>=1)+int(cleared>=3)+int(cleared>=6)
-	if pieces==total and badges==marks and brass==(perfect>0): return
+	if pieces==total and badges==marks and brass==(perfect>0) and relays==mini(6,relay_count): return
+	relays = mini(6,relay_count)
 	pieces = total
 	badges = marks
 	brass = perfect>0
@@ -116,6 +151,7 @@ func mount(count: int, cleared: int, perfect: int):
 				part(Vector3(x+side*0.047,0.133,0.061),Vector3(0.009,0.11,0.008),GOLD)
 			if i<=badges:
 				emblem(x,i-1)
+				if relays>=i: landscape(x,i-1,relays>=i+3)
 			else:
 				disc(Vector3(x,0.134,0.065),0.024,GOLD)
 	var varnish := StandardMaterial3D.new()
