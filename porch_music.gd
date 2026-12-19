@@ -6,6 +6,7 @@ const JUNIPER = preload("res://audio/juniper.ogg")
 const WEST = [preload("res://audio/bluff_0.ogg"),preload("res://audio/bluff_1.ogg"),preload("res://audio/bluff_2.ogg")]
 const LOCAL = [preload("res://audio/cottonwood.ogg"),preload("res://audio/silver_bend.ogg"),preload("res://audio/ten_letters.ogg")]
 const TITLES := ["Cottonwood    /    Flute","Silver Bend    /    Hammered strings","Ten Letters    /    Duet"]
+var towns := preload("res://town_tunes.gd").new()
 var light := preload("res://last_light.gd").new()
 var level := 1
 var rest := 0.
@@ -26,8 +27,12 @@ func depart(game, shops: int, halt := false):
 	begin(game,JUNIPER if halt else WEST[2 if shops==5 else (1 if shops>=2 else 0)])
 
 func delivery(game):
-	# Dispatch has already advanced the date. A waiting parcel or an
-	# unrelated local train must leave any current station music alone.
+	# Charter music follows the stamps earned on this particular train.
+	# Keep playing the current track on a trip without a stamp or parcel.
+	var mask := towns.departure(game.service)
+	if mask:
+		if not unavailable(game): begin(game,towns.score(mask))
+		return
 	var parcels = game.service.parcels
 	if parcels.ledger.is_empty(): return
 	var last: Array = parcels.ledger.back()

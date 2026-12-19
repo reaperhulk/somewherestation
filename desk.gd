@@ -902,8 +902,11 @@ func open(which: String):
 			var dusk := HBoxContainer.new()
 			sheet.add_child(dusk)
 			button(dusk,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(dusk,"Town tunes",open.bind("town_tunes")).disabled = game.moving
 			button(dusk,"Last Light    /    Shift L",open.bind("last_light")).disabled = game.moving
 			button(sheet,"Back",close,INK)
+		"town_tunes":
+			game.porch_music.towns.page(self)
 		"last_light":
 			game.porch_music.light.page(self)
 		"parcel_music":
@@ -1064,7 +1067,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

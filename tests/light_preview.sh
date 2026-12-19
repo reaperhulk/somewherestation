@@ -7,3 +7,6 @@ ffmpeg -v error -y -i audio/light_guitar.ogg -i audio/light_harmonica.ogg -i aud
   -b:a 192k -metadata title="Last Light" -metadata album="Somewhere Station" build/last-light.mp3
 ffmpeg -v error -y -i audio/juniper.ogg -b:a 192k -metadata title="Around the Bend" \
   -metadata album="Somewhere Station" build/around-the-bend.mp3
+# Skip the whistle gap for the gallery.
+ffmpeg -v error -y -ss 2 -i audio/town_7.ogg -b:a 192k -metadata title="Nine Miles Home" \
+  -metadata album="Somewhere Station" build/nine-miles-home.mp3

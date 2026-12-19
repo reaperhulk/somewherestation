@@ -2921,6 +2921,7 @@ func run():
 	await check_connections()
 	await check_cider_cart()
 	await check_red_bluff()
+	await check_town_tunes()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -6950,3 +6951,77 @@ func check_red_bluff():
 	# Drain the last clock strikes and the ambient streams before teardown.
 	game.toggle_sound()
 	for frame in 4: await process_frame
+
+func check_town_tunes():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	var music = game.porch_music
+	var book = music.towns
+	case_key(KEY_V)
+	press("Town tunes")
+	assert(ui.page=="town_tunes" and not book.earned(s,1))
+	await capture("town-tunes-first")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="")
+	# Through service, two connecting trains, the other six stamps,
+	# then a regular train. Only the stamp days should cue a tune.
+	for ride in [[0,0,1],[1,2,0],[2,1,6],[1,1,2],[0,0,1],[2,2,4],[0,0,1],[1,1,2],[2,2,7],[0,0,0]]:
+		ui.reserve(0,ride[0])
+		ui.reserve(1,ride[1])
+		ui.choose(2)
+		game.record_train = true
+		ui.choose(3)
+		game.record_train = false
+		var mask: int = ride[2]
+		assert(game.moving and book.departure(s)==mask)
+		assert(music.playing==(mask!=0))
+		if mask:
+			assert(music.stream==book.score(mask) and music.volume_db==-19.)
+			assert(is_equal_approx(music.stream.get_length(),14.))
+			# Let the dummy mixer start each stream before stopping it.
+			await process_frame
+			await create_timer(.06).timeout
+			music.silence()
+		game._process(14.1)
+		if mask==6:
+			var ticket := "user://tunes-%d.cfg"%OS.get_process_id()
+			assert(s.save_game(ticket,1)==OK)
+			var copy = preload("res://service.gd").new()
+			assert(copy.try_restore(ticket)==1)
+			DirAccess.remove_absolute(ticket)
+			assert(book.earned(copy,6) and not book.earned(copy,3) and not book.earned(copy,7))
+			case_key(KEY_V)
+			press("Town tunes")
+			await capture("town-tunes-duet")
+			press("Cottonwood + Silver Bend")
+			assert(music.playing and music.stream==book.score(6))
+			await process_frame
+			await create_timer(.06).timeout
+			press("Stop music")
+			case_key(KEY_ESCAPE)
+	assert(s.stamps==[3,3,3])
+	case_key(KEY_V)
+	press("Town tunes")
+	await capture("town-tunes-full")
+	for mask in range(1,8):
+		assert(book.earned(s,mask))
+		var score = book.score(mask)
+		assert(score.resource_path=="res://audio/town_%d.ogg"%mask)
+		assert(not score.loop and is_equal_approx(score.get_length(),14.))
+	press("All three towns")
+	assert(music.playing and music.stream==book.score(7))
+	await process_frame
+	await create_timer(.06).timeout
+	press("Stop music")
+	music.level = 0
+	book.replay(game,1)
+	assert(not music.playing)
+	case_key(KEY_ESCAPE)
+	game.toggle_sound()
+	# Allow the audio mixer to release the overlapping test departures.
+	await process_frame
+	await create_timer(.25).timeout
