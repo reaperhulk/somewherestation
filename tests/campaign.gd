@@ -780,6 +780,7 @@ func check_lost(s) -> bool:
 		assert(s.lost.returned==i+1 and s.lost.witness==-1 and not s.lost.matched)
 		assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2 and s.lost.returned==i+1)
 	assert(overlap)
+	assert(check_quilts(s))
 	var route: int = s.line.routes(s.day)[0]
 	assert(s.line_pay(route/3,route%3)==40)
 	assert(s.book_pair(route/3,route%3) and s.dispatch()>0 and s.lost.witness<0)
@@ -789,4 +790,52 @@ func check_lost(s) -> bool:
 		data.set_value("station","lost",bad)
 		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
 		assert(s.line.count()==3 and not s.lost.returned and s.lost.witness<0)
+	return true
+
+func check_quilts(s) -> bool:
+	assert(s.save_game(SLOT,2)==OK)
+	var work := SLOT+".quilts"
+	assert(s.restore(SLOT)==2 and s.quilt.given==0 and s.quilt.turns.is_empty())
+	var cash: int = s.funds
+	s.funds = 179
+	assert(not s.quilt.start(s))
+	s.funds = cash
+	for town in 3:
+		assert(s.quilt.given==town)
+		cash = s.funds
+		assert(s.quilt.start(s) and not s.quilt.start(s) and s.funds==cash-180)
+		assert(s.donate(0,0) and s.book_pair(0,1) and s.dispatch()>0 and s.quilt.count()==0)
+		for key in [7,7,0,3,8,4,2,1,6,5]:
+			var count: int = s.quilt.count()
+			assert(s.book_pair(key/3,key%3) and s.dispatch()>0)
+			assert(s.quilt.count()==count+int(count!=1 or key!=7))
+			var before: Array = s.quilt.turns.duplicate()
+			assert(s.save_game(work,2)==OK and s.restore(work)==2)
+			assert(s.quilt.turns==before and s.quilt.given==town)
+		assert(not s.quilt.ready())
+		for i in 9:
+			for turn in 4:
+				if s.quilt.edges(i)==s.quilt.PATTERNS[town][i]: break
+				s.quilt.rotate(i)
+		assert(s.quilt.ready() and s.quilt.trail().size()==9)
+		s.quilt.rotate(4)
+		assert(not s.quilt.ready())
+		for j in 3: s.quilt.rotate(4)
+		assert(s.donate(0,town) and s.book_pair(town,town) and s.dispatch()>0)
+		assert(s.quilt.ready() and s.quilt.given==town)
+		assert(s.book_pair(town,town))
+		var amount: int = s.quote()
+		assert(s.save_game(work,2)==OK and s.restore(work)==2 and s.quilt.ready())
+		assert(s.dispatch()==amount and s.register.entries[0].charges["Valley quilt"]==360)
+		assert(s.save_game(work,2)==OK and s.restore(work)==2 and s.quilt.given==town+1)
+		assert(s.wire_bonus(town,town)==36 and s.quilt.turns.is_empty())
+	assert(not s.quilt.start(s))
+	var cfg := ConfigFile.new()
+	assert(cfg.load(work)==OK)
+	for invalid in [false,[4,[]],[-1,[]],[0,[1,0,2]],[0,[1,1,1,1,1,1,1,1,4]],[0,[true,0,0,0,0,0,0,0,0]]]:
+		cfg.set_value("station","quilt",invalid)
+		assert(cfg.save(work)==OK and s.restore(work)==2)
+		assert(s.lost.returned==6 and s.quilt.turns.is_empty() and s.quilt.given==0)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(work))
+	assert(s.restore(SLOT)==2)
 	return true

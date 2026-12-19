@@ -10,10 +10,11 @@ const SHOTS := [
 	["cider",159,91,151], ["concert",155,99,153],
 	["garden",148,83,156], ["north-star",187,76,77],
 	["signal-north",139,56,110], ["ticket-window",108,100,103],
+	["quilt-ready",108,83,83],
 ]
 
 func _init():
-	var atlas := Image.create_empty(400,840,false,Image.FORMAT_RGB8)
+	var atlas := Image.create_empty(400,960,false,Image.FORMAT_RGB8)
 	for i in SHOTS.size():
 		var shot: Array = SHOTS[i]
 		var source := Image.load_from_file("build/"+shot[0]+".png")

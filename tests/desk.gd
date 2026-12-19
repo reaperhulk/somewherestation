@@ -794,6 +794,7 @@ func run():
 	await check_stars()
 	await check_signals()
 	await check_lost()
+	await check_sewing()
 	await check_market_register()
 	await check_busy_planner()
 	await check_connections()
@@ -1958,3 +1959,68 @@ func check_market_register():
 	assert(book.chosen==1 and book.scroll.scroll_vertical==0)
 	press("Back to the train")
 	entries[0] = old
+
+func check_sewing():
+	var s = game.service
+	var slot := "user://test-sewing-%d.cfg"%OS.get_process_id()
+	assert(s.save_game(slot,1)==OK)
+	projects_key()
+	var first: Button = root.gui_get_focus_owner()
+	assert(first.name=="quilts" and first.get_node(first.focus_neighbor_bottom).name=="stars")
+	assert(first.get_node(first.focus_neighbor_right).name=="lost")
+	await capture("quilt-projects")
+	press("Valley quilts")
+	await capture("quilt-offer")
+	for town in 3:
+		press("Start "+s.quilt.NAMES[town])
+		assert(ui.sewing.cells.size()==9 and root.gui_get_focus_owner()==ui.sewing.cells[0])
+		if town==0:
+			await capture("quilt-blank")
+			for key in [KEY_RIGHT,KEY_DOWN]:
+				for down in [true,false]:
+					var arrow := InputEventKey.new()
+					arrow.keycode = key
+					arrow.pressed = down
+					root.push_input(arrow)
+					await process_frame
+			assert(root.gui_get_focus_owner()==ui.sewing.cells[4])
+		for i in 9:
+			ui.sewing.cells[i].grab_focus()
+			ui.sewing.cells[i].pressed.emit()
+			assert(ui.planner.selected==i and "New quilt square" in ui.planner.notes.text)
+			if town==0 and i==4: await capture("quilt-plan")
+			press("Book this trip")
+			ui.choose(3)
+			game._process(14.1)
+			assert(s.quilt.count()==i+1 and "Quilt square" in s.register.entries[0].notes.back())
+			projects_key()
+			press("Valley quilts")
+			if town==0 and i==4: await capture("quilt-half")
+		if town==0: await capture("quilt-turn")
+		for i in 9:
+			for turn in 4:
+				if s.quilt.edges(i)==s.quilt.PATTERNS[town][i]: break
+				ui.sewing.cells[i].pressed.emit()
+				assert(root.gui_get_focus_owner()==ui.sewing.cells[i])
+		assert(s.quilt.ready())
+		await capture(["quilt-ready","quilt-ladder","quilt-bend"][town])
+		press("Preview delivery")
+		assert(ui.planner.selected==town*4 and "Deliver quilt +$360" in ui.planner.notes.text)
+		press("Book this trip")
+		ui.choose(3)
+		game._process(14.1)
+		projects_key()
+		press("Valley quilts")
+		assert(s.quilt.given==town+1 and ui.sewing.cells.is_empty())
+		await capture("quilt-letter-%d"%town)
+	press("View Sunset Crossing")
+	assert(ui.sewing.sample==0)
+	press("View Orchard Ladder")
+	assert(ui.sewing.sample==1)
+	press("Back to the quilting circle")
+	projects_key()
+	press("Back to the planner")
+	press("Back to the train")
+	assert(s.restore(slot)==1)
+	game.refresh()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))

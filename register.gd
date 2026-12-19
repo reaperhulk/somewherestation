@@ -5,6 +5,7 @@ extends RefCounted
 const LIMIT := 7
 # Eight possible ticket lines plus six overlapping route bonuses.
 # Exhibition and telegraph pay on mutually exclusive town pairs.
+# A quilt replaces lost property and can only go on a same-town train.
 const MAX_CHARGES := 14
 var entries := []
 

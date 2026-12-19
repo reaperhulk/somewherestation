@@ -24,6 +24,10 @@ func build(ui):
 	add_theme_constant_override("v_separation",8)
 	var s = ui.s
 	var d = s.district
+	if s.lost.returned==6:
+		columns = 3
+		var detail := "%d of 3 given"%s.quilt.given if s.quilt.turns.is_empty() else "%d of 9 squares"%s.quilt.count()
+		card(ui,14,"Valley quilts",detail,"quilts",s.quilt.given<3)
 	if s.line.count()==3:
 		var detail := "%d of 6 returned"%s.lost.returned
 		if s.lost.witness>=0: detail = s.lost.ITEMS[s.lost.returned]
@@ -85,7 +89,7 @@ func build(ui):
 			item.custom_minimum_size.y = 58 if get_child_count()>=13 else 68
 			item.add_theme_constant_override("icon_max_width",74)
 	# When there is room beside the fair, leave a note about the next opening.
-	if get_child_count()%2:
+	if get_child_count()%columns:
 		var next := ""
 		if s.stars.count()==3:
 			next = "All three signals unlock daily inspection trains." if s.line.count()<3 else "Visit the signal line for today’s inspection."
@@ -112,10 +116,10 @@ func link_focus(back: Button, previous: String):
 		var item: Button = cards[i]
 		item.focus_previous = item.get_path_to(cards[i-1] if i else back)
 		item.focus_next = item.get_path_to(cards[i+1] if i+1<cards.size() else back)
-		item.focus_neighbor_top = item.get_path_to(cards[i-2] if i>=2 else back)
-		item.focus_neighbor_bottom = item.get_path_to(cards[i+2] if i+2<cards.size() else back)
-		item.focus_neighbor_left = item.get_path_to(cards[i-1] if i%2 else item)
-		item.focus_neighbor_right = item.get_path_to(cards[i+1] if i%2==0 and i+1<cards.size() else item)
+		item.focus_neighbor_top = item.get_path_to(cards[i-columns] if i>=columns else back)
+		item.focus_neighbor_bottom = item.get_path_to(cards[i+columns] if i+columns<cards.size() else back)
+		item.focus_neighbor_left = item.get_path_to(cards[i-1] if i%columns else item)
+		item.focus_neighbor_right = item.get_path_to(cards[i+1] if i%columns<columns-1 and i+1<cards.size() else item)
 	back.focus_next = back.get_path_to(cards[0])
 	back.focus_previous = back.get_path_to(cards[-1])
 	back.focus_neighbor_top = back.focus_previous

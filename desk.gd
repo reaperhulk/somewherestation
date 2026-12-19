@@ -33,6 +33,8 @@ var views: Button
 var plan_button: Button
 var books_button: Button
 var log_button: Button
+var sewing
+var quilt_sample := -1
 var logbook
 var planner
 var preview_cell := -1
@@ -355,7 +357,22 @@ func update():
 			elif s.lost.returned<6:
 				hint = "Lost and found    •    Press J to send an inspection train."
 			else:
-				hint = "All six items home    •    Press J for $40 inspections."
+				hint = "All six items home    •    Press J for Valley quilts."
+	if s.lost.returned==6 and s.district.pledge<0 and not game.moving:
+		var q = s.quilt
+		if q.given==3:
+			if not (s.done&3):
+				hint = "Three quilts given    •    Same-town trains earn $36 for the telegraph."
+			elif s.wire_bonus(s.manifest[0],s.manifest[1]):
+				hint = "Valley quilts    •    $36 telegraph bonus included."
+		elif not q.turns.is_empty():
+			left.text = "%s    •    %d / 9 squares"%[q.NAMES[q.given],q.count()]
+			if q.gift(s.manifest[0],s.manifest[1]):
+				hint = "Deliver quilt    /    +$%d"%q.GIFT
+			elif q.scraps(s.manifest[0],s.manifest[1]):
+				hint = "A new square for the "+q.PLACES[q.given]
+			elif not (s.done&3):
+				hint = "Press J to "+("deliver the quilt." if q.ready() else "visit the quilting circle.")
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -411,6 +428,7 @@ func close():
 	guide.reading = false
 	set_desk_focus(true)
 	page = ""
+	sewing = null
 	logbook = null
 	preview_cell = -1
 	planner = null
@@ -424,6 +442,7 @@ func open(which: String):
 	if planner:
 		preview_cell = planner.selected
 		planner = null
+	sewing = null
 	logbook = null
 	var previous := page
 	var directory
@@ -457,6 +476,10 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"quilts":
+			sewing = preload("res://sewing.gd").new()
+			sewing.build(self,quilt_sample)
+			quilt_sample = -1
 		"lost":
 			if previous!="lost": clue_open = false
 			lost_desk()
@@ -598,7 +621,9 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if page=="register":
+	if sewing and not sewing.cells.is_empty():
+		sewing.focus_grid(choices)
+	elif page=="register":
 		logbook.focus_days()
 	elif page=="planner":
 		planner.focus_grid(choices)
@@ -1328,7 +1353,7 @@ func wire_board():
 			wire.PASSENGER:
 				copy("Passengers to "+town+"    •    Bring "+wire.OPERATOR[i]+" to the key.")
 			wire.LIVE:
-				label(sheet,town+"    /    On the wire",17,GREEN,true)
+				label(sheet,town+"    /    On the wire"+("    •    Quilt bonus +$12" if i<s.quilt.given else ""),17,GREEN,true)
 				copy(wire.MESSAGE[i])
 	if wire.built():
 		button(sheet,"Visit the telegraph office",view.bind(game.wire_view))

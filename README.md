@@ -229,6 +229,16 @@ Once all three signals are working, press **J → Lost and found** and choose **
 
 The first five returns earn $48 each. The sixth pays $120 and raises the daily inspection bonus to $40 permanently. Donated trips leave the shelf untouched. Your save remembers the current item, the witness, any confirmed match and all completed returns.
 
+### Valley quilts
+
+After all six lost items go home, choose **J → Valley quilts**. The families have saved scraps for three quilts. Start Sunset Crossing for $180. The next two commissions are Orchard Ladder and River Bend.
+
+* Each blank square represents a different passenger and freight pairing. Select it with the mouse or the arrow keys and Return to preview its train. Book and dispatch the trip to bring the cloth home. Repeats leave your work intact. Donated trips carry no squares.
+* Select a filled square to rotate it clockwise. Join the two gold diamonds with one continuous track through all nine squares. The track turns gold as it connects from the first diamond. You can start sewing before all the cloth arrives. There is no fee for turning a square.
+* Choose **Preview delivery** once the track connects. Book both tickets to the recipient’s town and send the train for an extra $360. The town’s same-destination telegraph bonus permanently rises from $24 to $36. Return to the quilting circle to read the letter, see the finished pattern and start the next quilt.
+
+The game saves the cloth and every turn. The train register records each new square and each delivery. An older save with six completed returns can start immediately.
+
 ### Controls
 
 | Control | Action |
@@ -276,7 +286,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - To refresh the nine letter prints, run `godot --audio-driver Dummy --resolution 960x540 -s tests/letter_art.gd -- --integration` from the project root under Xvfb, then `godot --headless --import`. The letters share one 768 × 648 texture.
-- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The fourteen crops share a single 400 × 840 texture. Opening the directory uses no extra 3D views.
+- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The fifteen crops share a single 400 × 960 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the wind pump and water crane filling the tender, the full 16-second dedication ride, the departure of No. 7, the creek crossing, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the nine films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.

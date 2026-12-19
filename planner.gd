@@ -21,6 +21,10 @@ func effects(s, p: int, f: int) -> Array:
 		if d.assignment()==f:
 			result.append(s.TOWNS[p]+" Gazette story")
 		return result
+	if s.quilt.gift(p,f):
+		result.append("Deliver quilt +$%d"%s.quilt.GIFT)
+	elif s.quilt.scraps(p,f):
+		result.append("New quilt square")
 	if s.return_pay(p,f):
 		result.append("Return %s +$%d"%[s.lost.ITEMS[s.lost.returned].to_lower(),s.return_pay(p,f)])
 	if s.line_pay(p,f):
@@ -57,7 +61,7 @@ func effects(s, p: int, f: int) -> Array:
 	for town in s.wire.targets(p,f):
 		result.append("Wire to "+s.TOWNS[town])
 	if s.wire_bonus(p,f):
-		result.append("Telegraph +$%d"%s.wire.BONUS)
+		result.append("Telegraph +$%d"%s.wire_bonus(p,f))
 	var extra: int = s.show_bonus(p,f)
 	if extra:
 		result.append("Exhibition +$%d"%extra)
@@ -80,6 +84,8 @@ func tag(s, p: int, f: int) -> String:
 		return "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.quilt.gift(p,f): return "Give quilt"
+	if s.quilt.scraps(p,f): return "Square"
 	if s.return_pay(p,f):
 		return "Return item"
 	if s.line_pay(p,f):

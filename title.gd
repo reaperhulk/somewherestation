@@ -55,7 +55,9 @@ func show_cover():
 	var detail := "Take charge of a desert depot. Bring three towns together, one train at a time."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
-		if s.line.count()==3:
+		if s.lost.returned==6:
+			chapter = "Valley quilts    •    %d of 3 given"%s.quilt.given
+		elif s.line.count()==3:
 			chapter = "Lost and found    •    %d of 6 returned"%s.lost.returned
 		elif s.line.site>=0 or s.line.count():
 			chapter = "Signal line    •    %d of 3 in service"%s.line.count()
