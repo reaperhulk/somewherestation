@@ -1,5 +1,6 @@
 shader_type spatial;
 uniform float dusk = 0.0;
+uniform float first_light = 4.0;
 uniform vec3 designs = vec3(0.);
 uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D lanterns : source_color, filter_linear_mipmap, repeat_disable;
@@ -81,6 +82,11 @@ void vertex() {
 	pane = abs(NORMAL.x)>0.5 ? VERTEX.zy : VERTEX.xy;
 	extent = abs(NORMAL.x)>0.5 ? s.zy : s.xy;
 	warmth = fract(dot(INSTANCE_CUSTOM.yz,vec2(17.3,3.8)));
+	// The dedication lights the depot lanterns from west to east.
+	if (s.y<0.29) {
+		float delay = clamp((INSTANCE_CUSTOM.y+3.7)*0.5,0.,2.7);
+		warmth = smoothstep(delay,delay+0.48,first_light);
+	}
 	if (pane_type==2.) {
 		warmth = charts[int(INSTANCE_CUSTOM.w)];
 		if (NORMAL.x>0.5 || NORMAL.z< -0.5) { pane.x = -pane.x; }
@@ -98,7 +104,7 @@ void fragment() {
 	}
 	float glow = 1.0 - min(1.,length(pane*vec2(1.25,1.75)));
 	float sky = clamp((mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y+0.45,0.,1.);
-	float lamp = lantern ? 1.55 : 0.22+0.48*warmth;
+	float lamp = lantern ? 1.55*warmth : 0.22+0.48*warmth;
 	float light = visible*lamp*(0.38+1.4*glow);
 	ALBEDO = mix(vec3(0.097,0.05,0.022),vec3(0.058,0.042,0.028)+sky*vec3(0.16,0.16,0.2),visible);
 	EMISSION = vec3(1.,0.41+glow*0.13,0.094)*light*(lantern ? 1.2+dusk : 0.6+2.2*dusk);

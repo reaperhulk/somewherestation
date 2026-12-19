@@ -699,6 +699,8 @@ func open(which: String):
 				special_return = previous
 				special_focus = seat_index%3 if previous=="carriage" else 0
 			specials()
+		"first_lamp":
+			lamp_invitations()
 		"finale":
 			heading("The first night train")
 			var ticket := preload("res://dedication.gd").new()
@@ -706,6 +708,9 @@ func open(which: String):
 			sheet.add_child(ticket)
 			copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
 			button(sheet,"Ride the night train    /    16 seconds",game.night_train,RED)
+			if s.seats.choices.count(-1)<9:
+				var name_text: String = "Stationmaster" if s.charter.lamp_guest<0 else s.letters.WRITERS[s.charter.lamp_guest]
+				button(sheet,"Light the first lamp    /    "+name_text,open.bind("first_lamp"))
 			if s.introductions.dates.count(0)<9:
 				button(sheet,"Valley specials",open.bind("specials"))
 			button(sheet,"Back to letters" if s.celebrated else "Keep running    /    Plan the valley fair",leave_dedication)
@@ -779,6 +784,12 @@ func open(which: String):
 		choices[-1].grab_focus()
 	elif directory:
 		directory.link_focus(choices[-1],previous)
+	elif page=="first_lamp":
+		var selected: int = s.charter.lamp_guest
+		var lamp_index: int = 0 if selected<0 else selected+1-s.seats.choices.slice(0,selected).count(-1)
+		choices[lamp_index].grab_focus()
+	elif page=="finale" and previous=="first_lamp":
+		choices[1].grab_focus()
 	elif page=="specials":
 		choices[3 if previous=="picnic" else special_focus].grab_focus()
 	elif page=="gazette":
@@ -1322,6 +1333,24 @@ func construct():
 		game.evening = 1
 		game.lighting()
 		open("finale")
+
+func lamp_invitations():
+	sheet.add_theme_constant_override("separation",3)
+	heading("Who lights the first lamp?")
+	copy("Invite someone from a window seat to close the night ride. You can change your invitation on every visit.")
+	button(sheet,"Stationmaster    /    All aboard for home",invite_guest.bind(-1),INK)
+	for i in 9:
+		var pick: int = s.seats.choices[i]
+		if pick<0: continue
+		var guest: String = s.letters.WRITERS[i]
+		var prompt: String = s.seats.STORIES[i][1][pick]
+		button(sheet,guest+"    /    "+prompt,invite_guest.bind(i),RED if i==s.charter.lamp_guest else GREEN)
+	button(sheet,"Back to the ticket    /    Esc",open.bind("finale"),INK)
+
+func invite_guest(i: int):
+	if page!="first_lamp" or not s.charter.invite(s,i): return
+	open("finale")
+	game.store_progress()
 
 func leave_dedication():
 	if s.celebrated:

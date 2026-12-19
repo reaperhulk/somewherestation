@@ -885,6 +885,16 @@ func check_seats() -> bool:
 		copy.funds = 250
 		for upgrade in 4:
 			assert(copy.improve())
+		var original: Array = copy.charter.memories(copy)
+		assert(not s.charter.invite(s,0) and not copy.charter.invite(copy,9))
+		for i in 9:
+			assert(copy.charter.invite(copy,i))
+			var scenes: Array = copy.charter.memories(copy)
+			assert(scenes.slice(0,3)==original.slice(0,3))
+			assert(copy.letters.WRITERS[i] in scenes[3][0] and scenes[3][1]==copy.charter.FIRST_LIGHT[i][pick])
+			assert(copy.save_game(SLOT,2)==OK and copy.restore(SLOT)==2)
+			assert(copy.charter.lamp_guest==i and copy.charter.memories(copy)==scenes)
+		assert(copy.charter.invite(copy,-1) and copy.charter.memories(copy)==original)
 		copy.celebrated = true
 		assert(not copy.seats.reunion(copy,1,-1))
 		copy.district.pledge = 1

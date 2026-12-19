@@ -115,6 +115,8 @@ Once you light Main Street, your dedication ticket shows the dates of all nine s
 
 Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
 
+Choose **Light the first lamp** to invite a passenger whose window-seat question you answered. The ticket records their name. As the train comes home the depot lamps light up in order, and your guest remembers the choice you made together. Each of the nine passengers has two possible closing scenes. Choose **Stationmaster** for the original farewell. You can change guests between rides, including after answering a question in the letters archive.
+
 The ticket stays in **Letters from the valley**. Open **Town**, then **Valley fair and letters** if North Row is open. Replays use the railway as it looks today. They leave the calendar, bookings, train register and cash untouched. Quitting during the opening ride returns you to the ticket on your next visit.
 
 ### Plan the next train

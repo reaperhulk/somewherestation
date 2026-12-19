@@ -199,6 +199,36 @@ func caption(s, index: int) -> Array:
 		return [name_tag,s.seats.outcome(seat)]
 	return [place,NIGHT[index/3][int(d<0)]]
 
+# The last stop belongs to a passenger the player remembers, even if a
+# later letter has taken their place in one of the three town scenes.
+var lamp_guest := -1
+const FIRST_LIGHT := [
+	["Marta holds your tracing up to the lamp. The light fits exactly in that little dip.",
+	 "Marta unfolds her map around the lamp. A tiny mountain range rises on the depot wall."],
+	["Elena lights the lamp. On the blue step at home, her boy and the dog are waiting side by side.",
+	 "Elena turns up the wick. “There. Just the color of the flame under my little square of sky.”"],
+	["Edith holds your ticket to the light. The apprentice has printed VENING after that first E.",
+	 "Edith opens the timetable by lamplight. A fresh E marks the first eastbound train after dark."],
+	["Tomás lights the wick. Ben opens his palm to show the last oat, saved for the ride home.",
+	 "Tomás cups the flame. All down the platform, the children whisper good evening to the horses."],
+	["Mrs. Reed lights the lamp. In its glow a chalk mouse drives eight wheels across the platform.",
+	 "Mrs. Reed lifts the lamp on the beat. Nine little pencils stop just in time for the whistle."],
+	["Inés holds a slice up to the lamp. Five points of light fall on the engineer’s sleeve.",
+	 "Inés lights the lamp with a curl of apple peel still hanging from her coat like a watch chain."],
+	["Mr. Bell turns down the wick. A cornet plays in the dark, and everybody looks out the window.",
+	 "Mr. Bell lights the lamp. The girl plays your wrong note first. This time it belongs in the tune."],
+	["Ramón lights the lamp. Two more wink back, one at each spring along the cottonwoods.",
+	 "Ramón raises the lamp over a row of hoofprints. The mule has found the water tower."],
+	["Dr. Chen lights the lamp. The nurse slips two mints into your palm and takes three for herself.",
+	 "Dr. Chen lifts the lamp. The nurse calls every child by name as they step down into the light."]
+]
+
+func invite(s, guest: int) -> bool:
+	if s.level!=4 or guest< -1 or guest>=9: return false
+	if guest>=0 and s.seats.choices[guest]<0: return false
+	lamp_guest = guest
+	return true
+
 func memories(s) -> Array:
 	# Read the three towns in the order they earned their final stamp.
 	# On a tie put the earlier first request first.
@@ -212,5 +242,8 @@ func memories(s) -> Array:
 	var lines := []
 	for town in towns:
 		lines.append(caption(s,3*town+2))
-	lines.append(["Somewhere Station    /    1887","All aboard for home. The lamps will stay lit until the last of you is in."])
+	if lamp_guest>=0 and s.seats.choices[lamp_guest]>=0:
+		lines.append(["The first lamp    /    "+s.letters.WRITERS[lamp_guest],FIRST_LIGHT[lamp_guest][s.seats.choices[lamp_guest]]])
+	else:
+		lines.append(["Somewhere Station    /    1887","All aboard for home. The lamps will stay lit until the last of you is in."])
 	return lines

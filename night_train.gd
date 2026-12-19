@@ -5,6 +5,7 @@ extends PanelContainer
 const SCORES := [preload("res://audio/sunset.ogg"),preload("res://audio/lamplight.ogg"),preload("res://audio/dawn.ogg")]
 const PICNIC_SCORES := [preload("res://audio/hop.ogg"),preload("res://audio/round.ogg")]
 var homeward := false
+var first_light := false
 var ticket := -1
 var game
 var lines := []
@@ -22,6 +23,7 @@ func begin(station, captions: Array, index: int, replay := -1):
 	lines = captions
 	ride = index
 	homeward = ride==game.service.picnic.HOMEWARD
+	first_light = ride<0 and game.service.charter.lamp_guest>=0
 	before = game.evening
 	ui.page = "special"
 	ui.shade.hide()
@@ -69,6 +71,12 @@ func advance(delta: float):
 	if elapsed>=16.:
 		finish()
 		return
+	if first_light and (elapsed==0. or elapsed>=12.):
+		var progress := clampf((elapsed-12.3)*1.4,0.,4.)
+		game.scenery.glass.set_shader_parameter("first_light",progress)
+		# Two existing lights cover the four lanterns in pairs.
+		game.lamps[0].light_energy = 1.62*smoothstep(0.,0.64,progress)
+		game.lamps[1].light_energy = 1.62*smoothstep(1.85,2.49,progress)
 	var shot := int(elapsed/4.)
 	if shot!=scene:
 		scene = shot
@@ -150,6 +158,7 @@ func finish():
 	game.sounds.stop()
 	game.silence_train()
 	game.reset_view()
+	if first_light: game.scenery.glass.set_shader_parameter("first_light",4.)
 	game.evening = before
 	game.lighting()
 	game.journey = 0.

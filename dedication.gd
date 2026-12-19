@@ -42,4 +42,5 @@ func _draw():
 	var count: int = book.connections()
 	var key := "Red marks a connecting train    •    %d of 9"%count if count else "All nine requests filled"
 	draw_string(sans,Vector2(25,195),key,HORIZONTAL_ALIGNMENT_LEFT,-1,15,RED)
-	draw_string(sans,Vector2(0,195),"No. 7    /    ADMIT ONE",HORIZONTAL_ALIGNMENT_RIGHT,w-25,14,GREEN)
+	var admission: String = "No. 7    /    ADMIT ONE" if book.lamp_guest<0 else "FIRST LAMP    /    "+ledger.letters.WRITERS[book.lamp_guest]
+	draw_string(sans,Vector2(0,195),admission,HORIZONTAL_ALIGNMENT_RIGHT,w-25,14,GREEN)
