@@ -1037,6 +1037,17 @@ func check_supper() -> bool:
 	return endings.size()==36
 
 func check_tags():
+	var complete = Service.new()
+	complete.stamps.fill(3)
+	assert(not complete.tags.finished(complete))
+	var stories := {}
+	for mask in 512:
+		for i in 9: complete.tags.choices[i] = (mask>>i)&1
+		assert(complete.tags.finished(complete))
+		var story := ""
+		for town in 3: story += complete.tags.round_story(town)
+		assert(not stories.has(story))
+		stories[story] = true
 	var s = Service.new()
 	assert(s.book_pair(1,2) and s.serve(2) and s.dispatch()>0)
 	assert(s.tags.aboard==6 and not s.tags.available(s,3))

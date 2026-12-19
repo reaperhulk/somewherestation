@@ -117,6 +117,7 @@ func collect(ui) -> Array:
 	if errand>=0 and porter.ticket<0 and porter.waiting<0:
 		var action := "Pass it on" if 0 in porter.dates else "Porter’s visit"
 		entries.append([action+"    /    "+s.seats.REUNIONS[errand][0],parcel.bind(ui,errand)])
+	if s.day>1: entries.append([s.tags.title(),ui.open.bind("tag_album")])
 	return entries
 
 func parcel(ui, i: int):

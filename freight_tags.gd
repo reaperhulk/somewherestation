@@ -72,11 +72,7 @@ func page(ui, i: int):
 	card.add_child(row)
 	row.add_theme_constant_override("separation",22)
 	var image := TextureRect.new()
-	var print := AtlasTexture.new()
-	print.atlas = preload("res://art/brands.png")
-	print.region = Rect2(i/3*256,i%3*256,256,256)
-	print.filter_clip = true
-	image.texture = print
+	image.texture = brand(i)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.custom_minimum_size = Vector2(176,176)
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -98,7 +94,90 @@ func page(ui, i: int):
 		ui.label(ui.sheet,tag[pick+1],19,ui.GREEN,true)
 		if i%3<s.stamps[i/3]: ui.copy(tag[pick+3])
 		else: ui.copy("The porter has put your tag on the shipment. Bring "+s.PEOPLE[i/3][i%3]+" to "+s.TOWNS[i/3]+" to hear how it turns out.")
+	if ui.tag_return=="tag_album" and i%3==s.stamps[i/3]:
+		ui.button(ui.sheet,"Preview connection    /    "+s.TOWNS[i/3],ui.preview_route.bind(s.charter.route(s,i/3)))
 	var back := "the train"
+	if ui.tag_return=="tag_album": back = "freight tags"
 	if ui.tag_return=="waybill": back = "the waybill"
 	elif ui.tag_return=="answer": back = "the letter"
 	ui.button(ui.sheet,"Back to "+back+"    /    Esc",ui.leave_tag,ui.INK)
+
+# The porter's last round follows the three packages sent to each town.
+# Reconstruct it from the nine marks so older saves need no extra flags.
+const ROUND := [
+	["The bell on the rim rings me into Red Bluff.", "A white pennant shows me the last turn into Red Bluff."],
+	["Elena fills my cup from the rain jug.", "Elena’s tin rooster points me down the street."],
+	["A printed hand directs me to the press, where Edith has my paper folded.", "Edith has saved me a night timetable with a yellow moon."],
+	["At Ben’s gate I have to wait for the swing to stop.", "The gate says visitors are welcome. A calf comes along to make sure."],
+	["The children lend me a slate for my sums.", "A paper bird comes sailing out of the schoolhouse."],
+	["I find Inés by following a row of sunflowers taller than my hat.", "Inés pins a sweet pea to my lapel for the ride home."],
+	["At Silver Bend a drumstick taps twice for the last dance.", "At Silver Bend the cane whistle calls us in for the last dance."],
+	["A blue fish marks the spot where I stop to wash the dust off my boots.", "I follow the painted arrows to the fountain and wash my boots."],
+	["At the clinic a child wakes his wooden train. Time we both went home.", "At the clinic a girl deals me a picture card. It shows a train coming home."]
+]
+
+func finished(s) -> bool:
+	return -1 not in choices and s.stamps.min()>=3
+
+func round_story(town: int) -> String:
+	var lines := []
+	for i in range(town*3,town*3+3):
+		lines.append(ROUND[i][choices[i]])
+	return " ".join(lines)
+
+func title() -> String:
+	return "Freight tags    /    %d of 9 marked"%(9-choices.count(-1))
+
+func first(s) -> int:
+	for i in 9:
+		if choices[i]<0 and available(s,i): return i
+	for town in 3:
+		if s.charter.held[town]: return town*3+s.stamps[town]
+	for town in 3:
+		if s.stamps[town]<3: return town*3+s.stamps[town]
+	return 0
+
+func album(ui) -> Array:
+	var s = ui.s
+	ui.heading(title())
+	ui.copy("Open a tag to mark it or read its story. Choose a shipment still due to preview a train. Each town fills its column from the top.")
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation",8)
+	grid.add_theme_constant_override("v_separation",8)
+	ui.sheet.add_child(grid)
+	for name in s.TOWNS:
+		var town = ui.label(grid,name,18,ui.GREEN,true)
+		town.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cells := []
+	for row in 3:
+		for town in 3:
+			var i := town*3+row
+			var status := "Preview train"
+			var color = ui.RED
+			if available(s,i):
+				status = "Mark tag"
+				if choices[i]>=0:
+					status = "Read story" if row<s.stamps[town] else "Needs passengers"
+					color = ui.GREEN
+			elif row>s.stamps[town]:
+				status = "After stamp %d"%row
+				color = ui.INK
+			var cell = ui.button(grid,s.CARGO[town][row]+"\n"+status,ui.tag_cell.bind(i),color)
+			cell.custom_minimum_size = Vector2(210,74)
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cell.add_theme_font_size_override("font_size",15)
+			cell.icon = brand(i)
+			cell.expand_icon = true
+			cell.add_theme_constant_override("icon_max_width",44)
+			cells.append(cell)
+	if finished(s): ui.button(ui.sheet,"The porter’s last round",ui.open.bind("porter_round"),ui.RED)
+	ui.button(ui.sheet,"Back to the train    /    Esc",ui.close,ui.INK)
+	return cells
+
+func brand(i: int) -> AtlasTexture:
+	var badge := AtlasTexture.new()
+	badge.atlas = preload("res://art/brands.png")
+	badge.region = Rect2(i/3*256,i%3*256,256,256)
+	badge.filter_clip = true
+	return badge

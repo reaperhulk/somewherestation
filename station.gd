@@ -821,6 +821,8 @@ func _unhandled_input(event):
 				else: desk.open("seat")
 			elif desk.page=="keepsake":
 				desk.open("seat")
+			elif desk.page in ["tag_due","porter_round"]:
+				desk.open("tag_album")
 			elif desk.page=="freight_tag":
 				desk.leave_tag()
 			elif desk.page=="seat":
@@ -908,7 +910,8 @@ func _unhandled_input(event):
 				desk.open("planner")
 				return
 		if event.keycode==KEY_Y and desk.controls.visible and desk.page in ["","freight"] and not moving:
-			desk.open_scales()
+			if event.shift_pressed: desk.open("tag_album")
+			else: desk.open_scales()
 			return
 		if desk.page=="" and event.keycode==KEY_X and not event.alt_pressed:
 			if event.shift_pressed: engine_bell.pull()

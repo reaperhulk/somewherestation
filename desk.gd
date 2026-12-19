@@ -579,6 +579,7 @@ func open(which: String):
 	var cab_cells := []
 	var song_cells := []
 	var tale_cells := []
+	var tag_cells := []
 	if which not in ["papers","local_news","home_edition"]: papers = null
 	page = which
 	guide.hide()
@@ -757,6 +758,23 @@ func open(which: String):
 			button(sheet,"Inés’s cider recipes",open.bind("cider"))
 			button(sheet,"Watch the band",view.bind(game.concert))
 			button(sheet,"Back to the railway",close,RED)
+		"tag_album":
+			if previous not in ["freight_tag","tag_due","porter_round"]: tag_index = s.tags.first(s)
+			tag_cells = s.tags.album(self)
+		"porter_round":
+			heading("The porter’s last round")
+			for town in 3:
+				label(sheet,s.TOWNS[town],18,GREEN,true)
+				copy(s.tags.round_story(town))
+			button(sheet,"Back to freight tags    /    Esc",open.bind("tag_album"),INK)
+		"tag_due":
+			var town := tag_index/3
+			var next: int = s.stamps[town]
+			heading(s.TOWNS[town]+"    /    "+s.CARGO[town][tag_index%3])
+			copy("Earn stamp %d to unlock this shipment. The next request is for "%(tag_index%3)+s.PEOPLE[town][next]+" and "+s.CARGO[town][next].to_lower()+".")
+			copy(s.charter.needs(s,town))
+			button(sheet,"Preview stamp %d    /    "%(next+1)+s.TOWNS[town],preview_route.bind(s.charter.route(s,town)),RED)
+			button(sheet,"Back to freight tags    /    Esc",open.bind("tag_album"),INK)
 		"freight_tag":
 			s.tags.page(self,tag_index)
 		"waybill":
@@ -959,7 +977,11 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if page=="tale_index":
+	if page=="tag_album":
+		focus_grid(tag_cells,choices)
+		if previous=="porter_round": choices[0].grab_focus()
+		else: tag_cells[tag_index%3*3+tag_index/3].grab_focus()
+	elif page=="tale_index":
 		s.charter.tales.focus_index(tale_cells,choices,tale_index)
 	elif page=="postscripts":
 		var tales = s.charter.tales
@@ -1640,6 +1662,13 @@ func book_pair_story(i: int):
 	first_ride = false
 	seat_return = "pairs"
 	show_carriage(i)
+
+func tag_cell(i: int):
+	if page!="tag_album": return
+	tag_index = i
+	if s.tags.available(s,i): read_tag(i)
+	elif i%3>s.stamps[i/3]: open("tag_due")
+	else: preview_route(s.charter.route(s,i/3))
 
 func read_tag(i: int):
 	if not s.tags.available(s,i): return

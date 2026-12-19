@@ -45,6 +45,10 @@ Press **2** during a charter shipment to help the porter. Tie a bell to a survey
 
 If the freight arrives first, find its tag in **Town → Waybills**. Bring the passengers to earn the stamp and read what happened in **Letters from the valley → Freight tag**. All nine tags are available through the letters even on older saves. A repeat shipment of local goods leaves the original tag alone.
 
+At the depot press **Shift + Y** or choose **Freight tags** in Station notes after your first trip. Use the arrow keys and Return to browse the three town columns. Choose a shipment due now to preview a train, or a later shipment to see what needs to arrive first. You can preview a connecting train from a tag still waiting for its passengers. Bookings change only when you confirm them in the planner.
+
+Earn all nine stamps and mark every tag to read **The porter’s last round** in the album. Each stop on his walk recalls the three choices you made for that town.
+
 ### Take a window seat
 
 During each of the nine charter passenger journeys, press **1** or choose **Window seat** to sit beside a traveler. The train pauses while you read. Help Marta trace the pass on her map, offer Ben some advice about horses or coax a first solo from a young cornet player. Pick one of two responses to keep that memory, or press **Esc** to carry on without choosing. Neither response changes the fare or stamps.
@@ -611,6 +615,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Drag / Shift-drag or right drag / scroll | Orbit / pan / zoom |
 | Arrows / Shift-arrows / + or − | Orbit / pan / zoom with controls hidden or while composing a photograph |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
+| Shift + Y | Browse freight tags and preview missing connections. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
