@@ -394,6 +394,7 @@ func build_shop(level: int):
 	shop.mark_crates(service)
 	shop.display_train(service.yard)
 	shop.display_pottery(service.makers.catalog)
+	shop.display_blends(service.cider.tasted)
 	if porch>=0:
 		shop.show_fair(false)
 	# A rebuilt stall needs its camera-dependent effects refreshed even when stationary.
@@ -1154,6 +1155,15 @@ func cider_view():
 	distance = 4.35
 	update_view()
 
+func blend_view():
+	street_view()
+	focus = Model.BLEND_FOCUS
+	yaw = -0.07
+	pitch = 0.09
+	distance = 2.1
+	desk.guide.select(6+desk.guide.next_blend(-1,1))
+	update_view()
+
 func concert():
 	street_view()
 	focus = Vector3(3.01,0.91,1.61)
@@ -1500,6 +1510,7 @@ func _process(delta):
 				if street:
 					fit_glass()
 					street.display_pottery(service.makers.catalog)
+					street.display_blends(service.cider.tasted)
 				if street and street.press:
 					street.press.update_issues(service.district.printed)
 				if gallery:

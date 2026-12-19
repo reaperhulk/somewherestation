@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -29,6 +29,18 @@ func capture(title: String):
 		var shadow_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		print("TOWN %s calls=%d primitives=%d camera_calls=%d shadow_calls=%d"%[title,calls,primitives,camera_calls,shadow_calls])
 	var image := root.get_texture().get_image()
+	if title=="blend-tiles":
+		# The same camera frames both shots. The seven new glazes brighten
+		# on arrival while the two designs at the ends remain lit.
+		var pair := Image.load_from_file("build/blend-pair.png")
+		for i in 9:
+			var center := Vector2i(ui.guide.hook(6+i))
+			var gain := 0.
+			for x in range(-20,21,4):
+				for y in range(-20,21,4):
+					var at := center+Vector2i(x,y)
+					gain += image.get_pixelv(at).get_luminance()-pair.get_pixelv(at).get_luminance()
+			assert(absf(gain)<6. if i in [0,8] else gain>24.)
 	if title=="keeper-blink":
 		# Follow the eyelid across both eyes and verify that the portrait
 		# returns to the open pose after the slower upward stroke.
@@ -1647,6 +1659,7 @@ func run():
 		assert(ui.page=="cider_story" and ui.guide.selected==j)
 		press("Back to the cider stall")
 		assert(ui.guide.visible)
+	await check_blend_tiles()
 	s.cider.restore([2,-1,1,2,0])
 	game.build_shop(4)
 	game.cider_view()
@@ -4144,6 +4157,47 @@ func check_carriage():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
 	game.refresh()
 	assert(not game.coach_panels)
+
+func check_blend_tiles():
+	var c = game.service.cider
+	c.restore_tastings([257,-2,-2,-2])
+	game.street.display_blends(c.tasted)
+	game.cider_view()
+	case_key(KEY_DOWN)
+	assert(ui.guide.selected==6)
+	case_key(KEY_LEFT)
+	assert(ui.guide.selected==14)
+	click_hook(14)
+	assert(ui.page=="blend" and ui.tasting_blend==8)
+	case_key(KEY_ESCAPE)
+	assert(ui.guide.visible and ui.guide.selected==14)
+	case_key(KEY_UP)
+	assert(ui.guide.selected==0)
+	ui.open("tastings")
+	press("Visit the painted tiles")
+	assert(ui.guide.visible and ui.guide.selected==6)
+	for i in 9:
+		assert(ui.guide.slot(ui.guide.hook(6+i))==(6+i if i in [0,8] else -1))
+	await capture("blend-pair")
+	case_key(KEY_RIGHT)
+	case_key(KEY_ENTER)
+	assert(ui.page=="blend" and ui.tasting_town==2)
+	press("Back to the stall")
+	c.restore_tastings([511,-2,-2,-2])
+	game.street.display_blends(c.tasted)
+	game.blend_view()
+	await capture("blend-tiles")
+	game.build_shop(4)
+	assert(game.street.tile_glaze.get_shader_parameter("blends")==511)
+	game.orbit(Vector2(31,3))
+	game.zoom_by(0.94)
+	game.update_view()
+	for i in 9:
+		click_hook(6+i)
+		assert(ui.page=="blend" and ui.tasting_town==i/3 and ui.tasting_blend==i)
+		case_key(KEY_ESCAPE)
+		assert(ui.guide.visible and ui.guide.selected==6+i)
+	c.restore_tastings([0,-2,-2,-2])
 
 func check_cider_cart():
 	var s = game.service

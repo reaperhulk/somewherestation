@@ -27,6 +27,16 @@ func at_cider() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch<0 and g.focus==g.Model.CIDER_FOCUS and ui.s.cider.filled()>0
 
+func at_blends() -> bool:
+	var g = ui.game
+	return g.street_mode and g.porch<0 and g.focus==g.Model.BLEND_FOCUS and ui.s.cider.tasted!=0
+
+func next_blend(index: int, step: int) -> int:
+	for j in 9:
+		index = posmod(index+step,9)
+		if ui.s.cider.tasted & (1<<index): return index
+	return -1
+
 func at_pictures() -> bool:
 	return picture_room()>=0
 
@@ -66,6 +76,8 @@ func available() -> bool:
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
 	if at_pictures():
 		return game.distance<=3.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.48
+	if at_blends():
+		return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.42
 	if at_cider():
 		return game.distance>=2.6 and game.distance<=6.0 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.42
 	if at_crates():
@@ -80,7 +92,10 @@ func sync():
 			var room := picture_room()
 			if selected not in range(9) or ui.s.hotel.homes[selected]<0 or selected/3!=room:
 				selected = next_picture(room*3-1,1)
-		elif at_cider(): selected = clampi(selected,0,ui.s.cider.filled()-1)
+		elif at_cider() or at_blends():
+			if selected not in range(6,15) or not (ui.s.cider.tasted & (1<<(selected-6))):
+				if at_blends(): selected = 6+next_blend(-1,1)
+				else: selected = clampi(selected,0,ui.s.cider.filled()-1)
 		elif at_seals():
 			if not has_seal(selected): selected = next_seal(-1,1)
 		else: selected = clampi(selected,0,8)
@@ -98,6 +113,8 @@ func hook(index: int, y := 0.0) -> Vector2:
 		return g.camera.unproject_position(g.Model.Keepsakes.center_of(index)+Vector3.UP*y)
 	if at_seals():
 		return g.camera.unproject_position(seal_center(index)+Vector3.UP*y)
+	if at_blends() or (at_cider() and index>=6):
+		return g.camera.unproject_position(g.street.to_global(g.Model.blend_tile(index-6)+Vector3.UP*y))
 	if at_cider():
 		return g.camera.unproject_position(g.street.to_global(g.Model.cider_label(index)+Vector3.UP*y))
 	if at_crates():
@@ -129,6 +146,15 @@ func slot(point: Vector2) -> int:
 			if has_seal(i) and touch.distance_squared_to(seal_center(i))<= (0.075**2 if i==9 else 0.0365**2):
 				return i
 		return -1
+	if (at_cider() or at_blends()) and ui.s.cider.tasted:
+		var ray := camera.project_ray_normal(point)
+		if ray.z>=0: return -1
+		var offset: Vector3 = camera.project_ray_origin(point)-g.street.to_global(g.Model.blend_tile(0))
+		var hit := offset-ray*(offset.z/ray.z)
+		var tile := roundi(hit.x/g.Model.TILE_STEP)
+		if absf(hit.y)<=0.095 and tile in range(9) and ui.s.cider.tasted & (1<<tile):
+			return 6+tile
+		if at_blends(): return -1
 	if at_cider():
 		var base: Vector3 = g.street.to_global(g.Model.cider_label(0))
 		var ray := camera.project_ray_normal(point)
@@ -179,6 +205,11 @@ func visit(index: int):
 			reading = true
 			ui.read_mark(index)
 		return
+	if at_blends() or (at_cider() and index>=6):
+		reading = true
+		ui.tasting_town = (index-6)/3
+		ui.read_blend(index-6)
+		return
 	if at_cider():
 		ui.open("cider_story")
 		return
@@ -210,7 +241,14 @@ func handle(event: InputEvent) -> bool:
 				KEY_DOWN: row += 1
 			select(3*posmod(column,3)+posmod(row,3))
 			return true
+		if at_cider() and ui.s.cider.tasted and event.keycode in [KEY_UP,KEY_DOWN]:
+			if event.keycode==KEY_DOWN: select(6+next_blend(-1,1))
+			else: select(0)
+			return true
 		if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+			if at_blends() or (at_cider() and selected>=6):
+				select(6+next_blend(selected-6,-1 if event.keycode==KEY_LEFT else 1))
+				return true
 			if at_pictures():
 				var item := next_picture(selected,-1 if event.keycode==KEY_LEFT else 1)
 				show_picture(item)
@@ -257,6 +295,10 @@ func _draw():
 			draw_tip("Edith’s gold seal","Open album",-0.075)
 		else:
 			draw_tip(ui.s.postmarks.CARDS[selected][0],ui.s.TOWNS[selected/3]+" → "+ui.s.TOWNS[selected%3],-0.045)
+		return
+	if at_blends() or (at_cider() and selected>=6):
+		var id := selected-6
+		draw_tip(ui.s.cider.BLENDS[id][0],ui.s.TOWNS[id/3]+"   /   "+ui.blend_pair(id),0.105,true)
 		return
 	var mail = ui.s.letters
 	var town := selected/3

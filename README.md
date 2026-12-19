@@ -254,6 +254,10 @@ For example, to make **Second whistle** in Silver Bend, send freight to Silver B
 
 You can keep all three towns’ pitchers open at once. **Station notes** tracks unfinished tastings and undiscovered blends. Each pitcher survives a save. There are nine stories in all, and you can keep serving favorites from the cider orders page.
 
+After the sixth order, Inés fits nine tiles to the counter. Each blend you serve brings out the colors on one tile. The red, green and blue borders mark Red Bluff, Cottonwood and Silver Bend. Look for the chile, honeycomb and pear in the center.
+
+Choose **Visit the painted tiles** in Cider tastings for a close look. Click a colored tile or use **← / →** and **Return** to read the story. **Esc** returns to the same tile. At the full stall, press **↓** to move from the shipping labels to the tiles and **↑** to go back.
+
 ### North Row
 
 After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.
@@ -745,7 +749,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Valley fair | 26 | 91,334 |
 | North Row | 54 | 138,106 |
 | Completed newsstand | 23 | 101,934 |
-| Completed cider stall | 28 | 117,528 |
+| Cider stall with copper urn | 28 | 117,528 |
+| Tasting tiles with two or nine blends, including controls | 53 | 97,217 |
 | Copper Hotel balcony | 28 | 102,788 |
 | Rosa’s balcony pictures | 23 | 82,094 |
 | Julián’s balcony pictures | 22 | 82,002 |

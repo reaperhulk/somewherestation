@@ -79,6 +79,8 @@ if __name__ == "__main__":
         "fair": (24, 77296),
         "concert": (29, 112620),
         "cider": (28, 117528),
+        "blend-pair": (53, 97217),
+        "blend-tiles": (53, 97217),
         "stakes": (48, 71290),
         "hand-press": (52, 71328),
         "supply-car-closed": (40, 48362),

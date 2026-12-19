@@ -54,6 +54,8 @@ var mail_level := 0
 var lamps := 0
 var lamp_mask := 0
 var lamp_batches := {}
+var tasting_rack := false
+var tile_glaze: ShaderMaterial
 var cider_steam: CPUParticles3D
 var quilts := []
 var musicians: MeshInstance3D
@@ -243,6 +245,9 @@ func finish():
 		if items.is_empty():
 			continue
 		var mesh := part_mesh(shape)
+		if shape==5 and tasting_rack:
+			tile_glaze = mesh.material
+			tile_glaze.set_shader_parameter("signs",preload("res://art/blends.svg"))
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
@@ -1113,6 +1118,15 @@ func show_fair(enabled: bool):
 const CIDER_FOCUS := Vector3(-1.07,0.955,1.61)
 const LABEL_STEP := 0.321
 
+const TILE_STEP := 0.20
+const BLEND_FOCUS := Vector3(-1.07,0.42,2.125)
+
+static func blend_tile(index: int) -> Vector3:
+	return BLEND_FOCUS+Vector3.RIGHT*((index-4)*TILE_STEP)
+
+func display_blends(mask: int):
+	if tile_glaze: tile_glaze.set_shader_parameter("blends",mask)
+
 static func cider_label(index: int) -> Vector3:
 	return Vector3(CIDER_FOCUS.x+(index-2.5)*LABEL_STEP,1.438,2.246)
 
@@ -1183,6 +1197,7 @@ func venue(i: int, editions: Array, recipes: int, orders := 0):
 			part(at,Vector3(0.079,0.15,0.012),"ffe2aa",tilt,5)
 			part(at+Vector3(0,-0.035,0.009),Vector3(0.064,0.061,0.009),["b53521","197a70","32558d"][town],tilt,5)
 			part(at+Vector3(0,0.042,0.009),Vector3(0.024,0.019,0.009),BRASS,tilt,5)
+	tasting_rack = orders==6
 	cider_counter(x,recipes)
 
 func cider_counter(x: float, recipes: int):
@@ -1191,9 +1206,15 @@ func cider_counter(x: float, recipes: int):
 		part(Vector3(x,y,2.09),Vector3(1.97,0.04,0.038),"e2b471")
 	for side in [-1,1]:
 		part(Vector3(x+side*0.937,0.416,2.09),Vector3(0.036,0.4,0.038),"e2b471")
-		part(Vector3(x+side*0.547,0.416,2.09),Vector3(0.60,0.018,0.02),"f4ca87")
-		part(Vector3(x+side*0.055,0.379,2.098),Vector3(0.196,0.231,0.034),"bc3622",Vector3(0,0,-side*0.25),2)
-	part(Vector3(x+0.047,0.53,2.098),Vector3(0.13,0.048,0.028),"f6c66c",Vector3(0,0,0.47),2)
+	if tasting_rack:
+		part(Vector3(x,0.42,2.085),Vector3(1.815,0.232,0.03),"452b21",Vector3.ZERO,5)
+		for i in 9:
+			part(blend_tile(i)-Vector3.BACK*0.014,Vector3(0.189,0.189,0.028),"be854d",Vector3.ZERO,5,43,i)
+	else:
+		for side in [-1,1]:
+			part(Vector3(x+side*0.547,0.416,2.09),Vector3(0.60,0.018,0.02),"f4ca87")
+			part(Vector3(x+side*0.055,0.379,2.098),Vector3(0.196,0.231,0.034),"bc3622",Vector3(0,0,-side*0.25),2)
+		part(Vector3(x+0.047,0.53,2.098),Vector3(0.13,0.048,0.028),"f6c66c",Vector3(0,0,0.47),2)
 	for side in [-1,1]:
 		var at: float = x+side*0.745
 		if side==1 and recipes==7:

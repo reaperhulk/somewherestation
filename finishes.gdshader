@@ -7,6 +7,7 @@ uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
 uniform sampler2D travelers : filter_linear_mipmap, repeat_disable;
 uniform float dusk;
 uniform bool occupied;
+uniform int blends;
 uniform vec4 profiles = vec4(0.,1.,2.,3.);
 // Only the boardwalk material receives these. xy is the axle midpoint
 // in world xz, zw the unit vector across the deck.
@@ -41,7 +42,13 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==42.) {
+	if (material==43.) {
+		// Only the fair detail batch binds the row of nine ceramic designs.
+		int id = int(INSTANCE_CUSTOM.w);
+		bool earned = (blends & (1<<id))!=0;
+		material = NORMAL.z>0.9 ? (earned ? -8. : -9.) : 0.;
+		object_p.xy = vec2((float(id)+0.5+VERTEX.x*0.974)/9.,0.5-VERTEX.y*0.974);
+	} else if (material==42.) {
 		// The sliding leaf uses its own local origin and carries no lettering.
 		float side = INSTANCE_CUSTOM.w;
 		material = NORMAL.z*(side==0. ? -1. : side)>0.9 ? -7. : 0.;
@@ -479,7 +486,11 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -6.5) {
+	if (material< -7.5) {
+		vec3 glaze = pow(texture(signs,object_p.xy).rgb,vec3(2.2));
+		ALBEDO = (material< -8.5 ? vec3(0.058,0.026,0.016)+glaze*0.067 : glaze)*(0.89+wear*0.23);
+		ROUGHNESS = material< -8.5 ? 0.82 : 0.28;
+	} else if (material< -6.5) {
 		// Vertical tongue-and-groove boards, pitched four to each window.
 		float board = object_p.x/0.095;
 		float aa = max(fwidth(board)*0.5,0.004);
