@@ -194,6 +194,20 @@ func check_trip():
 			lamps += 1
 			var barrel: Transform3D = drum[0]
 			assert((barrel*(Vector3.UP*0.5)).is_equal_approx(Vector3(-1.781,1.758,0)))
+	engine.groups[0].clear()
+	engine.pilot()
+	var faces := 0
+	for box in engine.groups[0]:
+		if box[2].r!=55: continue
+		var frame: Transform3D = box[0]
+		if frame.basis.z.length()<0.2:
+			assert(frame.origin.is_equal_approx(Vector3(-1.828,0.795,0)))
+			faces |= 1
+		else:
+			assert(frame.origin.is_equal_approx(Vector3(-1.692,0.75,0)))
+			assert(frame.basis.z.length()>2.0*(0.58+0.029))
+			faces |= 2
+	assert(faces==3 and engine.groups[0].size()==21)
 	engine.free()
 	assert(lamps==1 and cylinders==3)
 	key.keycode = KEY_N

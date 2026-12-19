@@ -49,6 +49,10 @@ void vertex(){
 		VERTEX.xz *= 1.0 + VERTEX.y*taper;
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
+	} else if (material==55.) {
+		// Only the forward face carries the pilot beam or link pocket.
+		material = NORMAL.x< -0.9 ? -19. : (size.z<0.2 ? 2. : 0.);
+		object_p = vec3(p.zy,size.z);
 	} else if (material==54.) {
 		// Taper each limb toward its fork and run the bark up the stem.
 		VERTEX.xz *= 1.-0.62*VERTEX.y;
@@ -555,6 +559,35 @@ void fragment(){
 			if (contact_weight.y!=0.) shade = max(shade,cart_shade(at,cart_b,contact_weight.y));
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
+		}
+	} else if (material< -18.5) {
+		vec2 p = object_p.xy;
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0006,0.028);
+		if (object_p.z<0.2) {
+			// A worn iron lip around the link-and-pin opening.
+			vec2 q = abs(p)-vec2(0.047,0.011);
+			float slot = length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-0.015;
+			float lip = 1.-smoothstep(0.003-aa,0.009+aa,abs(slot-0.006));
+			float rim = smoothstep(-aa,aa,slot);
+			ALBEDO = mix(vec3(0.003),ALBEDO+lip*(0.11+0.08*wear-2.*p.y),rim);
+			METALLIC = 0.51*rim;
+			ROUGHNESS = 0.66-0.33*lip;
+		} else {
+			// Mirror the coach lining and two brass hex nuts about the drawbar.
+			float u = abs(p.x);
+			vec2 edge = vec2(0.254-abs(u-0.388),0.046-abs(p.y-0.013));
+			float border = min(min(edge.x,edge.y),0.7071*(edge.x+edge.y-0.022));
+			float gilt = 1.-smoothstep(0.002-aa,0.004+aa,abs(border));
+			vec2 bolt = vec2(abs(u-0.405)-0.175,p.y-0.014);
+			vec2 b = abs(bolt);
+			float hex = max(b.x,dot(b,vec2(0.5,0.866)));
+			float head = 1.-smoothstep(0.016-aa,0.019+aa,hex);
+			float washer = 1.-smoothstep(0.026-aa,0.029+aa,length(b));
+			float shine = max(head,gilt*(1.-smoothstep(0.005,0.017,aa)));
+			ALBEDO *= (1.-0.84*washer)*(0.58+0.42*smoothstep(0.08,0.16,u));
+			ALBEDO = mix(ALBEDO,vec3(0.84,0.39,0.08)*(0.82+bolt.y*12.),shine);
+			METALLIC = 0.19+0.48*shine;
+			ROUGHNESS = 0.51-0.24*shine;
 		}
 	} else if (material< -17.5) {
 		// Fold five sectors of the cap badge onto one point of the star.

@@ -574,6 +574,12 @@ func run():
 	await capture("pilot")
 	if render:
 		game.follow = false
+		game.focus = game.cars[0].transform*Vector3(-1.79,0.72,0.)
+		game.yaw = game.cars[0].rotation.y-1.25
+		game.pitch = 0.08
+		game.distance = 2.05
+		game.update_view()
+		await capture("pilot-beam")
 		game.focus = game.cars[0].transform*Vector3(-1.68,1.495,0.)
 		game.yaw = game.cars[0].rotation.y-1.48
 		game.pitch = 0.05
