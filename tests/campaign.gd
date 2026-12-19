@@ -1605,6 +1605,18 @@ func check_spares() -> bool:
 		var partial = preload("res://second_uses.gd").new()
 		partial.restore(s,[1,1,1,0,0,1,2,false,0,10,10,0,0,19,"a",13,14,-1,2])
 		assert(partial.dates.count(0)==8 and partial.parcel==2)
+		# The article and reply survive beyond the seven-day register.
+		assert(s.spares.fold(10))
+		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0)
+		var reply_day: int = s.day-1
+		for trip in s.register.LIMIT:
+			assert(s.book_pair(2,1) and s.serve(2) and s.dispatch()>0)
+		assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+		assert(s.register.entries[-1].day>reply_day and s.spares.replies[10]==reply_day)
+		var papers = preload("res://paper_index.gd").new(s.spares,s.day-1)
+		assert(papers.stories.size()==9 and papers.selected==0)
+		papers.locate(10)
+		assert(papers.stories[papers.selected]==[s.spares.dates[1],1])
 	return true
 
 func check_orders(s) -> bool:

@@ -13,6 +13,7 @@ var listen_button: Button
 var notes := preload("res://station_notes.gd").new()
 var guide := preload("res://pin_guide.gd").new()
 var scale_index := -1
+var papers
 var local_index := 0
 var request_pick := -1
 var siding := -1
@@ -505,6 +506,7 @@ func set_desk_focus(enabled: bool):
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	papers = null
 	night_picks.fill(-1)
 	dedication_ticket = null
 	clear_fiddle()
@@ -524,7 +526,7 @@ func close():
 
 func open(which: String):
 	if logbook: register_tab = logbook.chosen
-	if which=="register" and page not in ["notebook","cab_index","carriage","seat"]:
+	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers"]:
 		register_tab = 0
 	dedication_ticket = null
 	if which not in ["finale","first_lamp"]:
@@ -548,6 +550,7 @@ func open(which: String):
 	var reader := 0
 	var cab_cells := []
 	var song_cells := []
+	if which not in ["papers","local_news"]: papers = null
 	page = which
 	guide.hide()
 	if which not in ["answer","waybill","postcard","souvenir","blend"]:
@@ -710,6 +713,8 @@ func open(which: String):
 			switching_board()
 		"requests":
 			s.spares.request_board(self)
+		"papers":
+			papers.build(self)
 		"local_news":
 			s.spares.paper(self)
 		"spares":
@@ -933,8 +938,11 @@ func open(which: String):
 		choices[stall_town].grab_focus()
 	elif page=="menu" and previous=="notes":
 		choices[1].grab_focus()
+	elif page=="papers":
+		choices[papers.selected%papers.PER_PAGE].grab_focus()
 	elif page=="register":
 		logbook.focus_days(register_tab)
+		if previous=="papers": logbook.press.grab_focus()
 		if previous in ["notebook","cab_index"]: logbook.notebook.grab_focus()
 	elif page in ["passenger_book","pairs"]:
 		choices[reader].grab_focus()
@@ -1162,8 +1170,15 @@ func fold_paper(key: int):
 		game.store_progress()
 		open("local_news")
 
+func browse_papers():
+	if page!="register": return
+	papers = preload("res://paper_index.gd").new(s.spares,s.register.entries[logbook.chosen].day)
+	open("papers")
+
 func open_paper():
-	var key: int = s.spares.edition
+	read_pair(s.spares.edition)
+
+func read_pair(key: int):
 	if key<0: return
 	scale_return = ""
 	scale_index = key/10
@@ -1171,6 +1186,7 @@ func open_paper():
 
 func read_local(index: int):
 	local_index = index
+	if papers: papers.locate(10*scale_index+s.spares.neighbors(scale_index)[index])
 	open("local_news")
 
 func spare_slip(i: int):

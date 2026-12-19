@@ -343,4 +343,7 @@ func paper(ui):
 	if others.size()>1:
 		ui.button(ui.sheet,"Next clipping",ui.read_local.bind((ui.local_index+1)%others.size()))
 	ui.button(ui.sheet,"Other letter    /    "+ui.s.CARGO[j/3][j%3],ui.spare_slip.bind(j),ui.RED)
-	ui.button(ui.sheet,"Back to the letter    /    Esc",ui.spare_slip.bind(i),ui.INK)
+	if ui.papers:
+		ui.button(ui.sheet,"Back to the papers    /    Esc",ui.open.bind("papers"),ui.INK)
+	else:
+		ui.button(ui.sheet,"Back to the letter    /    Esc",ui.spare_slip.bind(i),ui.INK)

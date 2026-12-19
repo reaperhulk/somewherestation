@@ -209,6 +209,8 @@ Choose **Log** or press **G** at the depot after your first trip. The train regi
 
 Choose **Window seat**, **Reunion** or **Shared carriage** at the foot of a departure to read that train’s conversation. You can still make a missed first choice here. On a split job, look for the day the passenger boarded, even if the stamp came later. **Esc** takes you back to the same day. The link appears only when there’s a recorded ride. Older stories remain in the letters and passenger book.
 
+Once two gifts reach the same town, press **G → Local news** to browse every story in your railway’s papers. Each headline appears once, newest first. Select a day with a reply in the register and the index highlights its story. On other days it starts on any folded copies, then defaults to the newest story. Choose a headline to send copies or reread the reply. Press **Esc** to return to that headline and again to return to the same train. Stories stay in the index after the trip leaves the seven-day register.
+
 Use Left and Right to change days. On a busy trip, scroll over the receipt with two fingers or the mouse wheel. Use Page Up and Page Down (Fn + ↑ or ↓ on a MacBook), or Home and End to jump to either end. The day tabs and booking controls stay in view.
 
 Press Tab and Return to preview the same destinations with today's passengers, freight and prices. Your current tickets stay in place until you choose **Book this trip**. A donation locks its destination, so incompatible previews stay unavailable until you cancel the donation in Town.

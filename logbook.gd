@@ -10,6 +10,7 @@ var title: Label
 var preview: Button
 var back: Button
 var notebook: Button
+var press: Button
 var passenger: Button
 var swap: Button
 var traveler := -1
@@ -67,6 +68,11 @@ func build(ui):
 	passenger = ui.button(footer,"",visit.bind(ui))
 	passenger.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.s.celebrated:
+		for i in 3:
+			if ui.s.spares.delivered(i)<2: continue
+			press = ui.button(footer,"Local news",ui.browse_papers)
+			press.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			break
 		notebook = ui.button(footer,"Cab notebook    ·    %d / 9"%(9-archive.leaves.count(0)),ui.open.bind("notebook"))
 		notebook.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back = ui.button(footer,"Back to the train    ·    G",ui.close,ui.INK)
@@ -175,6 +181,7 @@ func select(ui, index: int):
 	if not preview.disabled: chain.append(preview)
 	if swap.visible: chain.append(swap)
 	if passenger.visible: chain.append(passenger)
+	if press: chain.append(press)
 	if notebook: chain.append(notebook)
 	chain.append(back)
 	for i in chain.size():
