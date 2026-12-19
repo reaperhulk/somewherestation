@@ -9,6 +9,7 @@ var people: Label
 var goods: Label
 var notes: Label
 var confirm: Button
+var comparison: Label
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
@@ -153,6 +154,9 @@ func tag(s, p: int, f: int) -> String:
 	if s.postmarks.fresh(s,p,f): return "Postmark"
 	return "Mail" if s.carries_mail(p) else "Regular"
 
+func practice_total(cash: int, stamps: int) -> String:
+	return "$%d    •    %d %s"%[cash,stamps,"stamp" if stamps==1 else "stamps"]
+
 func build(ui, previous: int):
 	var s = practice if practice else ui.s
 	ui.sheet.add_theme_constant_override("separation",6)
@@ -160,6 +164,8 @@ func build(ui, previous: int):
 	if practice:
 		if s.day==1:
 			ui.copy("Choose a passenger row and a freight column. Try the highlighted split. Practice won’t change your railway.")
+		elif ui.prior_receipt:
+			comparison = ui.label(ui.sheet,"",17,ui.INK)
 		elif s.charter.waiting():
 			var first: Array = s.register.entries[0].pair
 			ui.copy("You earned $%d. For two stamps, take passengers to %s and freight to %s."%[s.funds,s.TOWNS[first[1]],s.TOWNS[first[0]]])
@@ -280,6 +286,12 @@ func preview(ui, key: int):
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
 	var details := effects(s,p,f)
 	if practice:
+		if comparison:
+			var last = ui.prior_receipt
+			var before := practice_total(last.funds,last.stamps.reduce(func(a,b): return a+b))
+			var count: int = s.stamps.reduce(func(a,b): return a+b)+s.charter.awards(s,p,f).size()
+			var after := practice_total(s.funds+s.pair_quote(p,f),count)
+			comparison.text = "Both trains last time    /    "+before+"\nWith this return trip    /    "+after
 		notes.text = "\n".join(details)
 		confirm.text = "Send practice train    /    +$%d"%s.pair_quote(p,f)
 		return

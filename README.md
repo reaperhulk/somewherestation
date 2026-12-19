@@ -12,6 +12,8 @@ On a saved railway, choose **Station notes** on the title screen or press **Esc*
 
 Choose **How to play** and **Practice two trains** to try the fare grid without changing your save. Use the arrow keys to compare fares, Tab to reach **Send practice train** and Return to dispatch. Follow the two highlighted fares to see how split deliveries earn two stamps, or choose your own routes. Escape returns to the guide.
 
+Choose **Change train 2** on the practice register to keep your first trip and compare two-train totals. After the suggested trips, move one square left. The band still rides to Silver Bend, but taking survey stakes to Red Bluff instead of fence posts to Cottonwood earns $54 and one stamp across both trains. Taking the posts earns $48 and two stamps. After each dispatch you can compare again, or choose **Try again** to change the first train too.
+
 ### The stationmaster’s charter
 
 1. Book one passenger group and one shipment. Each town needs both to earn a stamp. Send them together or on separate trains. Revise either booking any time before departure.

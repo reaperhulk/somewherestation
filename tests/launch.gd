@@ -159,6 +159,11 @@ func check():
 	for i in 2:
 		g.desk.planner.confirm.pressed.emit()
 	assert(g.desk.page=="practice_receipt" and g.service.stamps==[1,1,1])
+	g.desk.change_second_train()
+	g.desk.planner.cells[6].grab_focus()
+	g.desk.planner.confirm.pressed.emit()
+	assert(g.desk.practice.funds==54 and g.service.stamps==[1,1,1])
+	g.desk.change_second_train()
 	var escape := InputEventKey.new()
 	escape.pressed = true
 	escape.keycode = KEY_ESCAPE

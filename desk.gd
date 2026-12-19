@@ -78,6 +78,7 @@ var cab_return := ""
 var reading_index := false
 var planner
 var practice
+var prior_receipt
 var preview_cell := -1
 var loading_view: Button
 var footer := HBoxContainer.new()
@@ -507,6 +508,7 @@ func close():
 	preview_cell = -1
 	planner = null
 	practice = null
+	prior_receipt = null
 	shade.hide()
 	menu.release_focus()
 	game.refresh()
@@ -518,6 +520,8 @@ func open(which: String):
 	if planner and page=="planner":
 		preview_cell = planner.selected
 	planner = null
+	if which!="practice":
+		prior_receipt = null
 	if which not in ["practice","practice_receipt"]:
 		practice = null
 	sewing = null
@@ -556,7 +560,11 @@ func open(which: String):
 		"practice":
 			planner = preload("res://planner.gd").new()
 			planner.practice = practice
-			planner.build(self,5 if practice.day==1 else -1)
+			var cell := 5 if practice.day==1 else -1
+			if prior_receipt:
+				var pair: Array = prior_receipt.register.entries[0].pair
+				cell = pair[0]*3+pair[1]
+			planner.build(self,cell)
 		"practice_receipt":
 			practice_receipt()
 		"planner":
@@ -948,7 +956,18 @@ func practice_trip(key: int):
 		game.play_effect(preload("res://audio/clack.wav"))
 		open("practice" if practice.day==2 else "practice_receipt")
 
+func change_second_train():
+	if page!="practice_receipt":
+		return
+	# Replay just the first booking on a fresh practice railway so the
+	# market, requests and register agree even after repeated comparisons.
+	prior_receipt = practice
+	var first: Array = practice.register.entries[1].pair
+	practice = preload("res://service.gd").new()
+	practice_trip(first[0]*3+first[1])
+
 func practice_receipt():
+	sheet.add_theme_constant_override("separation",7)
 	heading("Practice register")
 	var count: int = practice.stamps.reduce(func(a,b): return a+b,0)
 	label(sheet,"$%d earned    •    %d %s"%[practice.funds,count,"stamp" if count==1 else "stamps"],20,GREEN,true)
@@ -963,6 +982,7 @@ func practice_receipt():
 		copy("Each matching pair earned a stamp. Try splitting the first load and swapping towns on the second train.")
 	copy("Practice leaves your railway unchanged. On your first day, earn $%d and open Town to build the freight office."%practice.COSTS[0])
 	button(sheet,"Back to guide",open.bind("welcome"),RED)
+	button(sheet,"Change train 2",change_second_train)
 	button(sheet,"Try again",start_practice)
 
 func heading(value: String):
