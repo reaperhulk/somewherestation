@@ -78,6 +78,8 @@ func collect(ui) -> Array:
 		for i in 9:
 			if s.scales.rear[i]!=3 and not s.scales.balanced(i) and s.scales.available(s,i):
 				entries.append(["Freight scales    /    "+s.CARGO[i/3][i%3],slip.bind(ui,i)])
+	if s.cider.index>=0 and s.cider.sent!=7:
+		entries.append(["Cider order    /    "+s.cider.ORDERS[s.cider.index][0],ui.open.bind("orders")])
 	if s.celebrated and s.register.leaves.has(0):
 		var pick: int = s.register.suggestion(s)
 		var missing: int = s.register.leaves.count(0)

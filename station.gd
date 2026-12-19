@@ -314,6 +314,7 @@ func act(i):
 	var readings: int = service.library.seen
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
+	var previous_casks: int = service.cider.filled()
 	var previous_recipes: int = service.fair.recipes
 	var previous_quilts: int = service.quilt.given
 	var previous_rooms: Array = service.hotel.rooms.duplicate()
@@ -331,7 +332,7 @@ func act(i):
 		if street_mode or platform_mode:
 			reset_view()
 		planting = service.garden.changed
-		construction = previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		construction = previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		engine_bell.pull(true)
 		whistle()
@@ -376,7 +377,7 @@ func build_shop(level: int):
 			shop.hang_quilt(i)
 		for i in 3:
 			if service.fair.built[i]:
-				shop.venue(i,service.district.printed,service.fair.recipes)
+				shop.venue(i,service.district.printed,service.fair.recipes,service.cider.filled())
 		if service.quilt.given==3:
 			shop.hang_quilt(2)
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
@@ -631,6 +632,8 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="scales":
 				desk.leave_scales()
+			elif desk.page=="orders":
+				desk.open("cider")
 			elif desk.page=="notebook":
 				desk.leave_notebook()
 			elif desk.page=="cab_index":

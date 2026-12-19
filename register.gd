@@ -6,13 +6,15 @@ const LIMIT := 7
 # Eight possible ticket lines plus six overlapping route bonuses.
 # Exhibition and telegraph pay on mutually exclusive town pairs.
 # A quilt replaces lost property and can only go on a same-town train.
-const MAX_CHARGES := 14
+# A sealed cider cask has its own fee.
+const MAX_CHARGES := 15
 # A stall opening follows all quilts and also needs a same-town train.
 # Market parcels may add a note alongside a reunion and a photograph.
 # A lantern score can travel alongside the other jobs.
 # One parcel can ride with the guard.
 # One reply in the cab notebook.
-const MAX_NOTES := 20
+# One cider order can ride with the regular load.
+const MAX_NOTES := 21
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

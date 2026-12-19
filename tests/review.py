@@ -29,7 +29,7 @@ sections = {
     "On the platform": "surveyors stakes water-crane tender water-tower wind-pump wind-wheel band-boarding coach-steps pipes hand-press saplings nurses medical-supplies",
     "North Row freight": "supply-slates supply-lenses supply-knives supply-hives supply-lantern supply-spring",
     "Building the fair": "supply-printshop supply-type supply-mill supply-barrel ramp-wheels supply-timber supply-band",
-    "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits recipes cider",
+    "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits recipes order-clues order-deliveries order-plan cider cider-tags",
     "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment clipping clipping-retry clipping-reply edition extra-edition first-issue newsstand",
     "Railway mail": "mail-town mail-projects postage mail mail-desk",
     "The Copper Hotel": "hotel-town rooms rosa-card rosa-boarding glass-request glass-plates julian-boarding stays julian-card rosa-home nell-card nell-boarding guests-balcony guestbook photograph hotel",

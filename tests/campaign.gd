@@ -310,6 +310,7 @@ func cider() -> bool:
 	s = Service.new()
 	assert(s.restore(SLOT)==0 and s.fair.recipes==7)
 	assert(legacy.load(SLOT)==OK)
+	assert(check_orders(s))
 	for bad in [-1,8,"7",true]:
 		legacy.set_value("station","recipes",bad)
 		assert(legacy.save(SLOT)==OK)
@@ -1498,4 +1499,46 @@ func check_spares() -> bool:
 		var partial = preload("res://second_uses.gd").new()
 		partial.restore(s,[1,1,1,0,0,1,2,false,0,10,10,0,0,19,"a",13,14,-1,2])
 		assert(partial.dates.count(0)==8 and partial.parcel==2)
+	return true
+
+func check_orders(s) -> bool:
+	var book = s.cider
+	assert(book.index==-1 and book.filled()==0)
+	var seen := []
+	for i in 6:
+		assert(book.next(s) and book.index==i and book.sent==-1)
+		assert(not book.next(s) and not book.seal())
+		assert(not book.swap(-1,1) and not book.swap(1,1))
+		var route: Array = book.ROUTES[i]
+		assert(route not in seen)
+		seen.append(route)
+		for j in 3:
+			if book.labels[j]!=route[j]:
+				assert(book.swap(j,book.labels.find(route[j])))
+				assert(s.save_game(SLOT,1)==OK)
+				s = Service.new()
+				assert(s.restore(SLOT)==1 and s.cider.labels==book.labels)
+				book = s.cider
+		assert(book.seal() and not book.swap(1,0))
+		assert(s.donate(0,0) and s.book_pair(0,route[0]) and s.dispatch()>0)
+		assert(book.sent==0 and not s.register.entries[0].charges.has("Cider order"))
+		assert(s.book_pair(0,(route[0]+1)%3) and s.dispatch()>0 and book.sent==0)
+		for j in [2,0,1]:
+			assert(s.book_pair(j,route[j]))
+			var charges := {}
+			var quote: int = s.pair_quote(j,route[j],charges)
+			assert(charges["Cider order"]==12 and s.quote()==quote)
+			assert(s.dispatch()==quote and s.register.total(0)==quote)
+			assert(s.register.entries[0].notes.any(func(note): return book.ORDERS[i][0] in note))
+			assert(not book.rides(s,j,route[j]))
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.restore(SLOT)==1 and s.cider.index==i and s.cider.sent==book.sent)
+			book = s.cider
+		assert(book.filled()==i+1 and book.sent==7)
+	assert(not book.next(s) and seen.size()==6)
+	for bad in [null, [], [6,0,0,1,2],[0,8,1,0,2],[0,0,0,1,2],[1,-1,2,2,2],[0,0,true,0,2]]:
+		book = preload("res://cider_orders.gd").new()
+		book.restore(bad)
+		assert(book.index==-1)
 	return true

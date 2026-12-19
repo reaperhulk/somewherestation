@@ -215,6 +215,16 @@ Once the fair opens, match two paid bookings to a town to bring Inés a new reci
 
 Choose **Town → Valley fair and letters → Inés’s cider recipes** to see the missing ingredients, read the stories and visit the counter.
 
+### Cider orders
+
+After you earn the copper urn, open **Inés’s cider recipes → Cider orders**. Inés has six orders for the valley, each with three loose shipping labels. Read the clues and choose two casks to swap their labels. **Check and seal** locks a correct set. You can keep trying without losing money.
+
+* Choose a cask to preview its train. A taster takes the passenger booking to the recipe’s home town, and the freight goes to the town on its label.
+* The order adds $12 to each matching paid trip. Deliver the three casks in any order. Other trains and donations leave the casks at the stall.
+* Return through **Station notes** while sorting or shipping. The game saves every swap and delivery. Once the third cask arrives, return to **Cider orders** to read the story and take the next order.
+
+Inés hangs three labels from the striped awning for each filled order. Read each group from left to right for chile, honey and pear. Red goes to Red Bluff, green to Cottonwood and blue to Silver Bend.
+
 ### North Row
 
 After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.

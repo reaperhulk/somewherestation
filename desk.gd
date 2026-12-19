@@ -64,6 +64,8 @@ var glazier
 var glass_sample := -1
 var quilt_sample := -1
 var logbook
+var cider_pick := -1
+var cider_message := ""
 var cab_leaf := 0
 var cab_return := ""
 var reading_index := false
@@ -632,6 +634,11 @@ func open(which: String):
 			extra_edition()
 		"fair":
 			fair_board()
+		"orders":
+			if previous!="orders":
+				cider_pick = -1
+				cider_message = ""
+			cider_orders()
 		"cider":
 			cider_book()
 		"festival":
@@ -802,6 +809,8 @@ func open(which: String):
 			if choice.text.begins_with("Lantern show"):
 				choice.grab_focus()
 				break
+	elif page=="cider" and previous=="orders":
+		choices[0].grab_focus()
 	elif page=="spares" and previous=="requests":
 		if request_pick>=0:
 			choices[request_pick].grab_focus()
@@ -1569,6 +1578,8 @@ func cider_book():
 			copy(recipe[1]+"    •    "+recipe[2])
 		else:
 			copy(recipe[3])
+	if s.fair.recipes==7:
+		button(sheet,"Cider orders    /    %d of 6 filled"%s.cider.filled(),open.bind("orders"))
 	button(sheet,"Visit the cider stall",view.bind(game.cider_view),RED)
 	button(sheet,"Back to the fair",open.bind("fair"),INK)
 
@@ -3024,3 +3035,68 @@ func cab_index() -> Array:
 	var back: String = {"planner":"planner","register":"register"}.get(cab_return,"train")
 	button(sheet,"Back to the "+back,leave_cab_index,INK)
 	return cells
+
+func begin_order():
+	if s.cider.next(s):
+		cider_message = ""
+		open("orders")
+		game.store_progress()
+
+func pick_address(i: int):
+	if cider_pick<0:
+		cider_pick = i
+	else:
+		if s.cider.swap(i,cider_pick):
+			game.play_effect(preload("res://audio/clack.wav"))
+			game.store_progress()
+		cider_pick = -1
+	cider_message = ""
+	open("orders")
+	sheet.get_node("Cask%d"%i).grab_focus()
+
+func seal_order():
+	cider_pick = -1
+	if s.cider.seal():
+		game.play_effect(preload("res://audio/bell.wav"))
+		game.store_progress()
+	else:
+		cider_message = "Check the clues again. The labels can still move."
+	open("orders")
+
+func cider_orders():
+	var c = s.cider
+	if c.index<0:
+		heading("Inés’s cider orders")
+		copy("“The labels came loose on the cart. Can you help me sort these before the train gets here?”")
+		copy("Each order sends three casks to three different towns. Match the labels, then carry a taster and a cask on each paid train for an extra $12.")
+		button(sheet,"Take the first order",begin_order,RED)
+	else:
+		var order: Array = c.ORDERS[c.index]
+		heading("Cider order    /    %d of 6"%(c.index+1))
+		label(sheet,order[0],21,GREEN,true)
+		if c.sent<0:
+			copy(order[1])
+			copy("Choose two casks to swap their shipping labels." if cider_pick<0 else "Choose another label to swap with "+c.FLAVORS[cider_pick].to_lower()+", or the same one to cancel.")
+			for i in 3:
+				var line := "%s from %s    →    %s"%[c.FLAVORS[i],s.TOWNS[i],s.TOWNS[c.labels[i]]]
+				var tag := button(sheet,line,pick_address.bind(i),RED if cider_pick==i else GREEN)
+				tag.name = "Cask%d"%i
+			if not cider_message.is_empty(): copy(cider_message)
+			button(sheet,"Check and seal the order",seal_order,RED)
+		elif c.sent==7:
+			copy(order[2])
+			if c.index+1<c.ORDERS.size():
+				button(sheet,"Take the next order",begin_order,RED)
+			else:
+				copy("All eighteen casks delivered. Inés hangs your shipping labels above the copper urn.")
+		else:
+			copy("Send a taster to the recipe’s town and freight to the label’s town. Each cask adds $12 to the two paid fares.")
+			if s.district.pledge>=0: copy("Finish the donation or cancel it in Town before sending cider.")
+			for i in 3:
+				var f: int = c.labels[i]
+				var line := "%s    /    %s  →  %s"%[c.FLAVORS[i],s.TOWNS[i],s.TOWNS[f]]
+				if c.sent & (1<<i):
+					label(sheet,"Delivered    •    "+line,17,GREEN,true)
+				else:
+					button(sheet,"Preview "+line,preview_route.bind(i*3+f)).disabled = s.district.pledge>=0
+	button(sheet,"Back to recipes",open.bind("cider"),INK)

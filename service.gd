@@ -42,6 +42,7 @@ var introductions := preload("res://introductions.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
 var celebrated := false
+var cider := preload("res://cider_orders.gd").new()
 var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
@@ -275,7 +276,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var relay := line_pay(passenger,freight)
 	var sale: int = makers.SALE if district.pledge<0 and passenger==freight and makers.available(passenger,freight) else 0
 	var sky := stars.reward(observation(passenger,freight))
+	var cask: int = cider.FEE if cider.rides(self,passenger,freight) else 0
 	if receipt!=null:
+		if cask: receipt["Cider order"] = cask
 		if sale: receipt["Makers’ market"] = sale
 		if tour: receipt["Traveling exhibition"] = tour
 		if wire_pay: receipt["Telegraph"] = wire_pay
@@ -285,7 +288,7 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		if relay: receipt["Signal line"] = relay
 		if sky: receipt["Star club"] = sky
 		if flowers: receipt["Platform garden"] = flowers
-	return tickets+tour+wire_pay+ink+flowers+sky+relay+parcel+gift+sale
+	return tickets+tour+wire_pay+ink+flowers+sky+relay+parcel+gift+sale+cask
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -434,6 +437,8 @@ func dispatch() -> int:
 		last_report = "A note from "+writer+"    •    Read it in the Log."
 	if notes.is_empty():
 		notes.append(last_report)
+	if charges.has("Cider order"):
+		notes.append(cider.deliver(town))
 	if leaf>=0:
 		register.leaves[leaf] = day
 		notes.append("Cab notebook    •    "+register.LEAVES[leaf][0])
@@ -493,6 +498,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
+	if cider.index>=0: data.set_value("station","cider_orders",[cider.index,cider.sent]+cider.labels)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
 	if not picnic.dates.is_empty():
 		data.set_value("station","picnic",picnic.dates+picnic.visits)
@@ -628,6 +634,7 @@ func try_restore(path: String) -> int:
 	picnic.restore_votes(data.get_value("station","picnic_votes",false))
 	picnic.restore_tickets(self,data.get_value("station","homeward",false))
 	picnic.mark(data.get_value("station","ticket_target",-1))
+	cider = preload("res://cider_orders.gd").new()
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))
@@ -654,6 +661,7 @@ func try_restore(path: String) -> int:
 		var recipes = data.get_value("station","recipes",0)
 		if recipes is int and recipes in range(8):
 			fair.recipes = recipes
+			if recipes==7: cider.restore(data.get_value("station","cider_orders",[]))
 		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
 		district.clippings.restore(district,data.get_value("station","clippings",0))
 		var mail = data.get_value("station","mail",[])
