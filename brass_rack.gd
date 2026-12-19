@@ -18,6 +18,43 @@ var beat := .54
 var cursor := 0
 var swinging := 0
 
+# Distance down the hanging assembly and outer radius, in metres.
+# Split normals at each change of slope and close the tip with a fan.
+const PROFILE := [
+	[0.,.011],[.119,.011],[.147,.069],
+	[.175,.069],[.184,.061],[1.115,.061],[1.124,.069],
+	[1.157,.057],[1.157,.013],[1.232,.013],[1.257,.039],[1.288,.031],[1.304,0.]
+]
+
+func part_mesh(shape: int) -> Mesh:
+	if shape!=1: return super.part_mesh(shape)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SIDES := 12
+	for j in PROFILE.size()-1:
+		var height: float = PROFILE[j+1][0]-PROFILE[j][0]
+		var taper: float = PROFILE[j+1][1]-PROFILE[j][1]
+		var offset := j*(SIDES+1)*2
+		for k in SIDES+1:
+			var phase := float(k)/SIDES
+			var axis := Vector3(sin(TAU*phase),0.,cos(TAU*phase))
+			var normal := (axis*height+Vector3.UP*taper).normalized()
+			for h in [j,j+1]:
+				var y: float = PROFILE[h][0]
+				surface.set_normal(normal)
+				surface.set_uv(Vector2(phase,y))
+				surface.add_vertex(axis*float(PROFILE[h][1])+Vector3.DOWN*y)
+			if k<SIDES:
+				var i := offset+2*k
+				for n in [i,i+2,i+1]: surface.add_index(n)
+				if PROFILE[j+1][1]>0.:
+					for n in [i+1,i+2,i+3]: surface.add_index(n)
+	var finish_pipe := ShaderMaterial.new()
+	finish_pipe.shader = preload("res://pipe_finish.gdshader")
+	finish_pipe.set_shader_parameter("patina",noise_texture())
+	surface.set_material(finish_pipe)
+	return surface.commit()
+
 func build(sequence: Array):
 	order = sequence
 	position = CENTER
@@ -26,10 +63,15 @@ func build(sequence: Array):
 		part(p+Vector3.DOWN*.235,Vector3(.093,1.87,.11),GREEN)
 		part(p+Vector3.DOWN*1.07,Vector3(.17,.2,.25),IRON)
 		part(p+Vector3.UP*.72,Vector3(.138,.09,.15),BRASS)
-		part(p+Vector3(.0,.58,-.075),Vector3(.045,.045,.04),BRASS,Vector3(PI/2,0,0),1)
+		part(p+Vector3(.0,.58,-.075),Vector3(.045,.045,.04),BRASS,Vector3(0,0,PI/4))
+		for y in [.45,-.97]:
+			part(p+Vector3.UP*y,Vector3(.119,.042,.137),BRASS)
+		part(p+Vector3(0,-.27,-.06),Vector3(.014,1.37,.012),"b99250")
 	part(Vector3.UP*.58,Vector3(1.26,.14,.135),"983e25")
 	part(Vector3.UP*.654,Vector3(1.3,.032,.165),"ecc587")
 	# Brass studs and a painted lozenge above each hanging point.
+	for h in [.525,.633]:
+		part(Vector3(0,h,-.075),Vector3(1.23,.014,.015),"eabc73")
 	for k in range(-1,2):
 		var center := Vector3(k*.31,.58,-.072)
 		part(center,Vector3(.086,.086,.012),"f2c374",Vector3(0,0,PI/4))
@@ -38,16 +80,9 @@ func build(sequence: Array):
 			part(center+Vector3(.096*side,0,0),Vector3(.058,.012,.012),BRASS)
 	for i in sequence:
 		var pivot := Vector3((1-i)*.31,.513,0)
-		var length: float = [1.18,.94,.78][i]
-		var index: int = groups[1].size()
-		part(pivot+Vector3.DOWN*.074,Vector3(.023,.15,.023),IRON,Vector3.ZERO,1)
-		part(pivot+Vector3.DOWN*(.14+length*.5),Vector3(.123,length,.123),BRASS,Vector3.ZERO,1)
-		for h in [.18,.14+length-.05]:
-			part(pivot+Vector3.DOWN*h,Vector3(.137,.038,.137),"99521e",Vector3.ZERO,1)
-		part(pivot+Vector3.DOWN*(.14+length),Vector3(.094,.009,.094),IRON,Vector3.ZERO,1)
-		part(pivot+Vector3.DOWN*(.18+length),Vector3(.028,.08,.028),IRON,Vector3.ZERO,1)
-		part(pivot+Vector3.DOWN*(.23+length),Vector3(.076,.068,.076),"ab301e",Vector3.ZERO,1)
-		pivots[i] = [pivot,index,groups[1].size()]
+		var scale_y: float = [1.18,.94,.78][i]
+		pivots[i] = groups[1].size()
+		part(pivot,Vector3(1.,scale_y,1.),BRASS,Vector3.ZERO,1)
 		var voice := AudioStreamPlayer.new()
 		voice.stream = TONES[i]
 		add_child(voice)
@@ -61,11 +96,10 @@ func silence():
 	for player in voices.values(): player.stop()
 
 func tilt(i: int, angle: float):
-	var pivot: Vector3 = pivots[i][0]
-	var rot := Basis(Vector3.BACK,angle)
-	var swing := Transform3D(rot,pivot-rot*pivot)
-	for j in range(pivots[i][1],pivots[i][2]):
-		batches[1].set_instance_transform(j,swing*resting[j])
+	var slot: int = pivots[i]
+	var pose: Transform3D = resting[slot]
+	if angle!=0.: pose.basis = Basis(Vector3.BACK,angle)*pose.basis
+	batches[1].set_instance_transform(slot,pose)
 
 func perform(game):
 	if order.size()!=3 or game.porch_music.unavailable(game): return

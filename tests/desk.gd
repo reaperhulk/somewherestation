@@ -7963,7 +7963,7 @@ func check_pipes():
 		await process_frame
 		await create_timer(.08).timeout
 		assert(rack.cursor==1 and rack.voices[1].playing)
-		var slot: int = rack.pivots[1][1]
+		var slot: int = rack.pivots[1]
 		if render: assert(rack.batches[1].get_instance_transform(slot)!=rack.resting[slot])
 		game.toggle_sound()
 		assert(not rack.voices[1].playing)

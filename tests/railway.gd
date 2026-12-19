@@ -1361,13 +1361,30 @@ class PipeLog extends "res://brass_rack.gd":
 	var writes := 0
 	var angles := [0.,0.,0.]
 	func tilt(i: int, angle: float):
-		writes += pivots[i][2]-pivots[i][1]
+		writes += 1
 		angles[i] = angle
 
 func check_rack(game) -> bool:
 	var rack := PipeLog.new()
 	game.add_child(rack)
 	rack.build([1,2,0])
+	assert(rack.batches.size()==2 and rack.batches[1].instance_count==3)
+	var triangles := 0
+	for batch in rack.batches.values():
+		triangles += batch.instance_count*(batch.mesh.get_faces().size()/3)
+	assert(triangles<=1188)
+	var mesh: Mesh = rack.batches[1].mesh
+	var arrays := mesh.surface_get_arrays(0)
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	assert(mesh.get_surface_count()==1 and indices.size()/3<=276)
+	for j in range(0,indices.size(),3):
+		var a := points[indices[j]]
+		var b := points[indices[j+1]]
+		var c := points[indices[j+2]]
+		var face := (c-a).cross(b-a).normalized()
+		for k in 3: assert(face.dot(normals[indices[j+k]])>.96)
 	var origin: Vector3 = game.camera.position
 	for recital in [false,true]:
 		for rate in [12,60,120]:
@@ -1386,8 +1403,8 @@ func check_rack(game) -> bool:
 							if rack.strokes[j]==i and age>=0. and age<1.5:
 								expected += .136*sin(12.*age)*exp(-3.3*age)
 					assert(is_equal_approx(expected,rack.angles[i]))
-			assert(rack.elapsed<0. and not rack.swinging and rack.writes<frames*21)
-			if rate==60: print("Chime transforms ",frames*21," -> ",rack.writes)
+			assert(rack.elapsed<0. and not rack.swinging and rack.writes<frames*3)
+			if rate==60: print("Chime transforms ",rack.writes*7," -> ",rack.writes)
 	rack.ring(false)
 	rack.advance(game,.12)
 	assert(rack.swinging==2 and rack.angles[1]!=0.)
@@ -1399,7 +1416,7 @@ func check_rack(game) -> bool:
 	assert(not rack.writes and rack.cursor==2)
 	game.camera.position = rack.CENTER+Vector3.BACK*4.
 	rack.advance(game,.1)
-	assert(rack.swinging==6 and rack.writes==14)
+	assert(rack.swinging==6 and rack.writes==2)
 	rack.stop()
 	assert(rack.angles==[0.,0.,0.] and not rack.swinging)
 	game.camera.position = origin
