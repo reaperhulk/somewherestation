@@ -503,6 +503,27 @@ func sync_platform():
 const Tiles = preload("res://first_light.gd")
 const PinCase = preload("res://pin_case.gd")
 
+var freight_marks
+
+func paint_boxcar():
+	if service.tags.choices.count(-1)==9:
+		if freight_marks:
+			freight_marks.free()
+			freight_marks = null
+		return
+	if not freight_marks:
+		freight_marks = preload("res://freight_marks.gd").new()
+		cars[3].add_child(freight_marks)
+	freight_marks.mount(service.tags.choices)
+
+func marks_view():
+	reset_view()
+	focus = cars[3].transform*freight_marks.CENTER
+	yaw = cars[3].rotation.y+0.095
+	pitch = 0.06
+	distance = 1.68
+	update_view()
+
 var coach_panels
 
 func paint_coach():
@@ -546,6 +567,7 @@ const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
 func refresh():
+	paint_boxcar()
 	paint_coach()
 	var received: int = 9-service.keepsakes.dates.count(0)
 	if received:

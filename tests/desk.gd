@@ -1048,6 +1048,13 @@ func run():
 		if trip==0: await capture("tag-bell")
 		case_key(KEY_ESCAPE)
 		assert(ui.page=="" and game.moving)
+		var plaques = game.freight_marks
+		assert(plaques.get_parent()==game.cars[3] and plaques.marks==game.service.tags.choices)
+		assert(plaques.mesh.get_surface_count()==1 and plaques.mesh.get_faces().size()==6*(trip+1))
+		assert(not plaques.cast_shadow and plaques.PRINT.get_image().has_mipmaps())
+		var plaque_mesh: Mesh = plaques.mesh
+		game.paint_boxcar()
+		assert(plaques.mesh==plaque_mesh)
 		var ticket_key := InputEventKey.new()
 		ticket_key.keycode = KEY_1
 		ticket_key.pressed = true
@@ -1220,7 +1227,20 @@ func run():
 			await capture("tags-round")
 			case_key(KEY_ESCAPE)
 			assert(root.gui_get_focus_owner().text=="The porter’s last round")
-			case_key(KEY_ESCAPE)
+			press("See the boxcar paintings")
+			assert(ui.page=="" and game.focus.is_equal_approx(game.freight_marks.global_transform*game.freight_marks.CENTER))
+			ui.controls.hide()
+			var saved_light: float = game.evening
+			for light in [0.,1.]:
+				game.evening = light
+				game.lighting()
+				game.update_view()
+				await capture("boxcar-paint" if light==0. else "boxcar-dusk")
+			game.evening = saved_light
+			game.lighting()
+			ui.controls.show()
+			game.reset_view()
+			game.update_view()
 		if game.service.ready_to_build():
 			ui.actions[4].pressed.emit()
 			if trip==8:

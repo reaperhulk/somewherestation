@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="300" viewBox="0 0 960 300">
+ <defs>
+  <linearGradient id="gold" x2="0%" y2="100%"><stop stop-color="#fff1b0"/><stop offset=".5" stop-color="#d98d38"/><stop offset=".78" stop-color="#ffe19a"/><stop offset="1" stop-color="#c07728"/></linearGradient>
+  <g id="plate">
+   <rect x="4" y="4" width="152" height="92" fill="none" stroke="url(#gold)" stroke-width="7"/>
+   <path fill="none" stroke="#ffdd86" stroke-width="2" d="M24 12H136Q136 24 148 24V76Q136 76 136 88H24Q24 76 12 76V24Q24 24 24 12Z"/>
+   <path fill="#ffd37c" d="M18 50L27 45L39 50L27 55ZM142 50L133 45L121 50L133 55Z"/>
+  </g>
+  <g id="row"><use xlink:href="#plate"/><use xlink:href="#plate" x="160"/><use xlink:href="#plate" x="320"/><use xlink:href="#plate" x="480"/><use xlink:href="#plate" x="640"/><use xlink:href="#plate" x="800"/></g>
+ </defs>
+ <path fill="#8d2118" d="M0 0H320V300H0Z"/>
+ <path fill="#0a483d" d="M320 0H640V300H320Z"/>
+ <path fill="#133463" d="M640 0H960V300H640Z"/>
+ <use xlink:href="#row"/><use xlink:href="#row" y="100"/><use xlink:href="#row" y="200"/>
+ <g fill="#ffedb9">
+  <!-- Survey bell and muslin pennant -->
+  <circle cx="80" cy="73" r="6" fill="#ffbc42"/>
+  <path fill="url(#gold)" d="M76 22Q80 14 84 22V27C107 32 91 50 111 66H49C69 50 53 32 76 27Z"/>
+  <path d="M49 65H111V70H49ZM70 49Q68 33 79 32Q74 38 75 49Z"/>
+  <path d="M212 20H218V80H212ZM222 25C240 13 251 39 276 26L270 55C250 68 238 41 222 55Z"/>
+  <!-- Gutter and weathercock -->
+  <path d="M43 129H116L109 145H51ZM72 145H85V157L105 169L97 178L72 165Z"/>
+  <path fill="#62cad6" d="M111 151Q122 165 111 166Q100 165 111 151"/>
+  <path d="M238 154Q252 154 252 135Q251 123 263 129L275 135L264 139Q267 165 245 163L241 173H255V178H223V173H235L238 162Q229 161 222 144Q204 154 202 165Q196 111 234 141Q218 115 200 135Q223 102 242 145L225 139Z"/>
+  <circle cx="257" cy="133" r="2" fill="#79251b"/>
+  <!-- Printer's pointing hand and moon -->
+  <path d="M43 237H57V267H43ZM62 239L75 230H113Q122 235 113 240H88L96 244L97 260L88 268H72L62 264Z"/>
+  <path stroke="#8d2118" stroke-width="3" d="M81 248H98M82 256H98"/>
+  <path d="M250 221A30 30 0 1 0 270 260A28 28 0 0 1 250 221M258 228L262 238L272 242L262 245L258 255L254 245L244 242L254 238Z"/>
+  <!-- Gate and welcome sign -->
+  <path fill="none" stroke="#ffe7a1" stroke-width="7" d="M369 77V24M431 24V77M368 36H431V65H368ZM369 65L431 36"/>
+  <path fill="none" stroke="#edbd60" stroke-width="4" d="M530 42L560 21L590 42"/>
+  <path d="M524 39H596V74H524Z"/>
+  <path fill="#0a483d" d="M534 45H543L550 60L557 45H563L571 60L578 45H587L575 69H568L560 55L553 69H546Z"/>
+  <!-- Slate and folded bird -->
+  <path fill="#efab57" d="M365 125H435V175H365Z"/>
+  <path fill="#272635" d="M371 131H429V169H371Z"/>
+  <path stroke="#fff6d8" fill="none" stroke-width="5" d="M381 142L387 139V161M397 151H411M404 144V158M416 142L421 139V161"/>
+  <path d="M521 159L535 141L549 150L562 120L570 151L602 133L565 175L543 159L535 149Z"/>
+  <path fill="#df9c4b" d="M549 150L565 175L570 151L562 120L560 153Z"/>
+  <!-- Sunflower and sweet peas -->
+  <path fill="#ffd458" d="M400 217L409 232L424 227L419 242L434 250L419 258L424 273L409 268L400 283L391 268L376 273L381 258L366 250L381 242L376 227L391 232Z"/>
+  <circle cx="400" cy="250" r="14" fill="#8e381e"/>
+  <path fill="none" stroke="#cee57a" stroke-width="5" d="M540 279Q564 259 563 232M555 262L582 250M552 266L538 249"/>
+  <path fill="#ffc6c8" d="M563 243Q535 223 562 221Q589 217 563 243M541 256Q512 245 530 236Q547 231 541 256M575 255Q578 230 593 240Q608 258 575 255"/>
+  <!-- Drumstick and cane whistle -->
+  <path fill="url(#gold)" d="M690 73L749 26L754 34L698 81Z"/>
+  <circle cx="748" cy="29" r="10"/>
+  <path stroke="#ffefc3" stroke-width="4" d="M689 47L703 56M704 34L712 46M690 67H682"/>
+  <g transform="rotate(-27 880 50)">
+   <path d="M841 42H918V58H841Z"/>
+   <path fill="#173862" d="M850 42H859V49H850Z"/>
+   <g fill="#173862"><circle cx="876" cy="50" r="4"/><circle cx="890" cy="50" r="4"/><circle cx="904" cy="50" r="4"/></g>
+  </g>
+  <!-- Fish and water arrow -->
+  <path fill="#68dbff" d="M682 150Q713 115 740 146L757 133V167L740 154Q713 185 682 150"/>
+  <circle fill="#142f52" cx="700" cy="148" r="4"/>
+  <path d="M842 144H888V128L918 150L888 172V156H842Z"/>
+  <!-- Flannel and picture cards -->
+  <path fill="#db7161" d="M689 224H751V276H689Z"/>
+  <path stroke="#ffe4a1" stroke-width="5" d="M701 224V276M739 224V276M689 236H751M689 264H751"/>
+  <path d="M845 232L892 217L907 264L860 279ZM864 234H914V276H864Z"/>
+  <path fill="#42698d" d="M870 240H908V270H870Z"/>
+  <path d="M870 270L884 252L892 260L899 254L908 270Z"/>
+  <circle cx="899" cy="247" r="5" fill="#ffdb62"/>
+ </g>
+</svg>

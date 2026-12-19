@@ -47,6 +47,8 @@ If the freight arrives first, find its tag in **Town → Waybills**. Bring the p
 
 At the depot press **Shift + Y** or choose **Freight tags** in Station notes after your first trip. Use the arrow keys and Return to browse the three town columns. Choose a shipment due now to preview a train, or a later shipment to see what needs to arrive first. You can preview a connecting train from a tag still waiting for its passengers. Bookings change only when you confirm them in the planner.
 
+After your first mark, choose **See the boxcar paintings** in the freight album. The porter paints a reminder on the outer wall of V.R. 27 for each marked tag. Look for the brass bell or the white pennant in the first Red Bluff panel. Cottonwood has the middle column and Silver Bend the right.
+
 Earn all nine stamps and mark every tag to read **The porter’s last round** in the album. Each stop on his walk recalls the three choices you made for that town.
 
 ### Take a window seat
@@ -874,6 +876,8 @@ The crew’s sleeves, caps, hands and head cores share the locomotive’s box an
 Press **W** to look down into the coal bunker or open the **tender** image in the Linux gallery. The load has 63 lumps with shared seams and individually tilted ridges. The tank, timber frame, bunker walls and coal use one cached surface. The **valley-railway** gallery view shows the tender’s arched gold lettering. Both faces share one mipmapped grayscale mask for the lettering, double lining, stars and rivets. Rebuild it with `python3 tests/tender.py` using Pillow and DejaVu Serif Bold. The mask replaces the procedural border and rivet calculations with one filtered sample per side pixel. The close mesh uses 450 triangles per pass, down from 540. When individual lumps shrink below roughly four internal pixels, a second cached mesh keeps the tank and replaces the coal with 20 larger lumps for 192 triangles total. Separate zoom thresholds prevent rapid switching. The valley test checks both meshes for projected area, winding and clearance around the filler neck.
 
 Across Eco, Balanced and Ultra at 960 × 540 on Linux software Vulkan, the six close and middle comparisons at distances 4.5 and 15 matched pixel for pixel. At distance 32 the coal silhouette and shading change slightly. Submitted primitives fell by 516 on Eco and Balanced and 774 on Ultra. The whole layout saved 516 on all three presets. Draw calls stayed level in all twelve comparisons. The wheel and hatch cylinders draw separately. The earlier measurements came from Linux CI and the new ones from local software Vulkan. These counts omit pixel shading costs and cannot predict Mac frame rates.
+
+The boxcar paintings use a mipmapped sheet of 18 emblems. Each marked tag adds two triangles to one surface, with no shadow pass. The surface stops drawing at 12 units. The camera for **See the boxcar paintings** is on the fixed side opposite the sliding door.
 
 The tender and carriages use 12 segments per small wheel while the engine keeps 16. Up close, the four large drivers share one 524-triangle casting with a 24-sided tire, 12 tapered spokes, a counterweight opposite the crank and a 12-sided hub. Fine gold lining follows the driving rims and the inner arcs of the balance weights. Three inset fasteners turn with each weight. These details fade with distance and only the close casting runs their shader. Two solid axles cast shadows. The wheels and rods receive shadows and skip the shadow pass. Updating four wheels and twelve linkage parts takes 16 instance transforms per movement step, down from 36.
 

@@ -140,7 +140,10 @@ func first(s) -> int:
 func album(ui) -> Array:
 	var s = ui.s
 	ui.heading(title())
-	ui.copy("Open a tag to mark it or read its story. Choose a shipment still due to preview a train. Each town fills its column from the top.")
+	if finished(s):
+		ui.copy("The porter has painted your nine choices on the boxcar. Open a tag to read its story or follow him on his last round.")
+	else:
+		ui.copy("Open a tag to mark it or read its story. Choose a shipment still due to preview a train. Each town fills its column from the top.")
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation",8)
@@ -172,6 +175,7 @@ func album(ui) -> Array:
 			cell.add_theme_constant_override("icon_max_width",44)
 			cells.append(cell)
 	if finished(s): ui.button(ui.sheet,"The porter’s last round",ui.open.bind("porter_round"),ui.RED)
+	if choices.count(-1)<9: ui.button(ui.sheet,"See the boxcar paintings",ui.view.bind(ui.game.marks_view))
 	ui.button(ui.sheet,"Back to the train    /    Esc",ui.close,ui.INK)
 	return cells
 
