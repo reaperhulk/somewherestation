@@ -1,0 +1,72 @@
+extends "res://branch.gd"
+
+const START := 172
+const END := 267
+const STOP := Vector3(23.7,0.,5.5)
+
+static func eligible(s) -> bool:
+	return s.stamps[1]>=2 and s.done==7 and s.album.selected<0 and 1 in s.manifest
+
+func start(game):
+	active = true
+	car = 3 if game.service.manifest[1]==1 else 2
+	stop = route.get_closest_offset(STOP)+game.CAR_OFFSETS[car]-game.PARKED
+	arrival = stop/route.get_baked_length()*(duration-DWELL)
+
+func alignment(oval: Curve3D):
+	for i in START: route.add_point(oval.get_point_position(i))
+	var p := oval.get_point_position(START)
+	var tangent := oval.get_point_position(START+1)-oval.get_point_position(START-1)
+	var q := p+tangent.normalized()*2.35
+	var pass_end := Vector3(15,0,-7.55)
+	for i in 51:
+		section.add_point(p.bezier_interpolate(q,Vector3(10,0,-7.55),pass_end,i/50.))
+	for i in range(1,66):
+		var x := 15.+13.*i/65.
+		section.add_point(Vector3(x,0,-5.5-2.05*(1.-smoothstep(15.,26.,x))))
+	for i in range(1,81):
+		var a := PI*i/80.
+		section.add_point(Vector3(28.+5.5*sin(a),0,-5.5*cos(a)))
+	var end := oval.get_point_position(END)
+	var back := oval.get_point_position(END-1)-oval.get_point_position(END+1)
+	var r := end+back.normalized()*3.7
+	for i in range(89,-1,-1):
+		section.add_point(end.bezier_interpolate(r,Vector3(16,0,5.5),Vector3(28,0,5.5),i/90.))
+	for i in section.point_count: route.add_point(section.get_point_position(i))
+	for i in range(END+1,oval.point_count): route.add_point(oval.get_point_position(i))
+	departure = oval.get_closest_offset(p)
+	extra = route.get_baked_length()-oval.get_baked_length()
+	duration = DWELL+14.*route.get_baked_length()/oval.get_baked_length()
+
+func build(game):
+	alignment(game.path)
+	game.tunnel.cut(true)
+	var ridge = game.scenery.mesas
+	var specs: Array = ridge.BUTTES.duplicate()
+	specs[6] = [23.7,-9.45,2.86,1.43,5.61,26]
+	specs[7] = [26.58,-8.73,1.56,1.44,3.34,18]
+	ridge.mesh = ridge.cast(specs)
+	add_child(rail)
+	var m := Model.new()
+	add_child(m)
+	lay(game,m,game.cottonwood)
+	platform(m)
+	m.finish()
+
+func platform(m):
+	var base := STOP+Vector3.BACK*1.53
+	m.part(base+Vector3.UP*.21,Vector3(6.52,.42,1.39),"ad7646",Vector3.ZERO,0,m.DECKING,48)
+	m.part(base+Vector3(0,.33,-.691),Vector3(6.54,.138,.064),"e3ad67")
+	for side in [-1,1]:
+		for i in 2:
+			m.part(base+Vector3(side*(3.4+i*.29),.14-i*.07,0),Vector3(.31,.28-i*.14,1.18),"895530")
+		m.part(base+Vector3(side*2.53,1.19,.53),Vector3(.112,1.62,.112),m.GREEN)
+		m.part(base+Vector3(side*2.53,1.99,.53),Vector3(.19,.092,.19),m.BRASS)
+		m.part(base+Vector3(side*2.53,2.17,.53),Vector3(.14,.26,.14),"ffdd91")
+		m.part(base+Vector3(side*2.53,2.325,.53),Vector3(.204,.067,.204),m.GREEN)
+		for x in [-.4,.4]:
+			m.part(base+Vector3(1.66*side+x,.586,.255),Vector3(.084,.413,.29),m.GREEN)
+		m.part(base+Vector3(1.66*side,.753,.255),Vector3(1.14,.069,.34),"a25530")
+		m.part(base+Vector3(1.66*side,.96,.415),Vector3(1.14,.341,.065),"a25530")
+	m.figure(base+Vector3(.57,.42,-.14),"305467","dca552","b16e48",.98,false,"30252a")
+	m.figure(base+Vector3(-.36,.42,.18),"9d3428","f6dfb4","c48053",.86,true,"352422")

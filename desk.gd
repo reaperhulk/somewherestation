@@ -488,6 +488,7 @@ func update():
 	west_button.text = "6   Red Bluff"+("\nRun west" if game.Bluff.eligible(s) else "")
 	actions[3].disabled = game.moving or s.done!=7
 	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
+	if not game.moving and game.East.eligible(s): actions[3].text += "\nShift E   East line"
 	actions[4].text = "5   Town"+("   •   Build" if s.ready_to_build() else "")
 	if s.celebrated:
 		for i in 3:
@@ -862,7 +863,7 @@ func open(which: String):
 			copy("Press H for keyboard framing    •    Arrows, Shift-arrows, + or −")
 			var top := HBoxContainer.new()
 			sheet.add_child(top)
-			button(top,"Whole railway    /    Home",view.bind(game.reset_view),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(top,"Whole railway    /    Home",view.bind(game.whole_line),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(top,"Favorite views    /    7–9",open.bind("favorites")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
 			var depot := HBoxContainer.new()
@@ -894,7 +895,9 @@ func open(which: String):
 			var east := HBoxContainer.new()
 			sheet.add_child(east)
 			button(east,"East tunnel    /    E",view.bind(game.tunnel_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			if game.cottonwood: button(east,"Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.cottonwood:
+				button(east,"Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if not game.moving: button(east,"East line    /    Shift E",open.bind("east"))
 			var lane := HBoxContainer.new()
 			sheet.add_child(lane)
 			button(lane,"Main Street    /    T",view.bind(game.cycle_street)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -907,6 +910,18 @@ func open(which: String):
 			button(dusk,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(dusk,"Town tunes",open.bind("town_tunes")).disabled = game.moving
 			button(dusk,"Last Light    /    Shift L",open.bind("last_light")).disabled = game.moving
+			button(sheet,"Back",close,INK)
+		"east":
+			heading("The Schoolhouse Run")
+			if not game.east:
+				copy("Complete the corral and schoolhouse in Cottonwood to open the eastern line. Bring Tomás the fence posts, then send Mrs. Reed’s pupils and the desks.")
+			else:
+				copy("Two creek crossings and a stop by the school. Listen for the flute on the way out and the hammered strings over the water.")
+				if s.album.selected>=0: copy("Use the local for your timed photograph.")
+				elif not game.East.eligible(s): copy("Book passengers or freight for Cottonwood, fill the other car and top up the tender.")
+				else: copy("The "+("boxcar" if s.manifest[1]==1 else "coach")+" will stop at the platform. The local pays the same fare.")
+				button(sheet,"Run east    •    26½ seconds"+("    +$%d"%s.quote() if s.done==7 else ""),game.run_east,RED).disabled = not game.East.eligible(s)
+			button(sheet,"Visit Cottonwood",view.bind(game.cottonwood_view))
 			button(sheet,"Back",close,INK)
 		"town_tunes":
 			game.porch_music.towns.page(self)

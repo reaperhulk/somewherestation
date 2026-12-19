@@ -47,7 +47,15 @@ After the first arrival carrying **either** passengers or freight for Cottonwood
 - The next delivery opens the red schoolhouse. Look for the pupils on the porch, the desks in rows and the brass bell above the door. Press **L** to see the windows at dusk.
 - Find Inés’s six planting holes or the bundled saplings by the creek. Bring both halves to plant the orchard.
 
-The local still circles the home station. Cottonwood currently grows beside the railway. The western branch below is the rideable extension.
+### Ride east on the Schoolhouse Run
+
+The second Cottonwood stamp opens the **east line**. The rock cut behind the tunnel now leads across the creek and back, so you can take the orchard crew or their saplings on the new track.
+
+1. Book Cottonwood for at least one car, fill the other booking and top up the tender.
+2. Press **Shift E** or choose **V → East line**, then **Run east**. The ride takes about 26½ seconds, including three seconds at the schoolhouse platform. The camera follows the booked car. Freight gets the stop when both cars are for Cottonwood.
+3. Listen for *The Schoolhouse Run*, a guitar two-step with flute and hammered strings. **Station music** controls the score. Each trestle has its own axle sounds.
+
+Press **4** for the 14-second local at the same fare. Timed album photographs use the local. As on other services, departure saves the delivery and reloading brings you back to the depot.
 
 ### Ride west to Red Bluff
 
@@ -759,13 +767,14 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | D | Cycle through the depot, stationmaster and ticket office, then the pin case and painted tiles as you earn them. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
-| E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
+| E | Look toward the east tunnel. On the local the locomotive emerges about nine seconds after departure. |
+| Shift E | Open the Cottonwood timetable while parked after the first Cottonwood delivery. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
 | Shift T | See the goods entrance. Press again after the first newspaper reply to inspect the envelopes. |
 | T | Visit Main Street. Press again to tour each completed building, then return to the whole street. Home restores the railway. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
-| F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / reset the view |
+| F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / frame all unlocked boards |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
 | Shift + N | Ride with the fireman. In a cab view, swap windows while keeping your zoom and tilt. |
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. F returns to the whole railway. |
@@ -917,7 +926,7 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the three gallery MP3s. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the four gallery MP3s. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
@@ -1082,14 +1091,14 @@ Run the paired check after importing the project on Linux with Mesa and Xvfb.
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/west_budget.gd -- --integration
 ```
 
-For the east extension, these are draw calls and submitted primitives on Linux software Vulkan at 960 × 540. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. These numbers measure rendering work. Mac frame rates still need hardware testing.
+With the schoolhouse line open, these are draw calls and submitted primitives on Linux software Vulkan at 960 × 540. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. These numbers measure rendering work. Mac frame rates still need hardware testing.
 
 | View | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |
-| Cottonwood | 42 / 93,782 | 44 / 104,166 | 76 / 159,474 |
-| Whole railway | 54 / 104,328 | 54 / 109,868 | 54 / 113,034 |
-| Home depot overview | 76 / 130,122 | 76 / 135,662 | 79 / 148,250 |
-| Western dock | 22 / 67,886 | 24 / 75,616 | 31 / 100,780 |
+| Cottonwood | 51 / 103,896 | 54 / 115,922 | 93 / 181,456 |
+| Whole railway | 59 / 110,670 | 59 / 115,908 | 59 / 118,906 |
+| Home depot overview | 84 / 139,436 | 84 / 144,674 | 87 / 157,094 |
+| Western dock | 22 / 66,886 | 24 / 74,546 | 31 / 99,568 |
 
 With the fair and North Row built, all twelve fixed-step images matched cee4fec pixel for pixel at 960 × 540 on Linux software Vulkan. Draw calls were unchanged. The table gives the reduction in submitted triangles per frame. This measures geometry savings only. Mac frame times remain unmeasured.
 

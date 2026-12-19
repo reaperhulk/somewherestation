@@ -15,16 +15,20 @@ const RIM = [
 	Vector3(0,4.12,0.93)
 ]
 const HALF = 14
-static var pass_mesh: ArrayMesh
+static var passes := {}
 
 func _init():
-	if pass_mesh==null:
+	cut(false)
+
+# The railroad cuts back the northern face for the east turnout.
+func cut(east: bool):
+	if not passes.has(east):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var outer := []
 		var bore := []
 		for i in STEPS+1:
-			var angle := 0.70*i/STEPS
+			var angle := (.44 if east else .70)*i/STEPS
 			var origin := Vector3(12*cos(angle),0,-7.8*sin(angle))
 			var turn := Basis(Vector3.UP,atan2(12*sin(angle),7.8*cos(angle)))
 			var frame := Transform3D(turn,origin)
@@ -62,8 +66,8 @@ func _init():
 		rock.shader = preload("res://mesas.gdshader")
 		rock.set_shader_parameter("grit",preload("res://art/grit.png"))
 		tool.set_material(rock)
-		pass_mesh = tool.commit()
-	mesh = pass_mesh
+		passes[east] = tool.commit()
+	mesh = passes[east]
 
 func shell(tool: SurfaceTool, outer: Array, bore: Array):
 	for i in STEPS:

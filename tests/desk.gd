@@ -262,7 +262,7 @@ func check_brush():
 		grove.cutaway(true)
 		grove.configure(tier)
 		var count := batch.visible_instance_count
-		assert(count==[679,1161,1416][tier])
+		assert(count==[631,1078,1315][tier])
 		assert(batch.buffer.slice(0,count*stride)==full.slice(0,count*stride))
 		grove.cutaway(false)
 		assert(batch.visible_instance_count==count+canopy)
@@ -2923,6 +2923,7 @@ func run():
 	await check_red_bluff()
 	await check_town_tunes()
 	await check_cottonwood()
+	await check_east()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -7083,3 +7084,88 @@ func check_cottonwood():
 		s.charter.held[1] = s.charter.PEOPLE if stage==1 else s.charter.GOODS
 		game.cottonwood.settle(s,0.)
 		assert(game.cottonwood.stage==stage and game.cottonwood.waiting==s.charter.held[1])
+
+func check_east():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	var stock := []
+	for car in game.cars: stock.append(car.transform)
+	for i in 2:
+		ui.reserve(0,1)
+		ui.reserve(1,1)
+		ui.choose(2)
+		assert(not game.east and not game.East.eligible(s))
+		ui.choose(3)
+		game._process(14.1)
+		if not i:
+			case_key(KEY_E,true)
+			assert(ui.page=="east")
+			press("Visit Cottonwood")
+	var line = game.east
+	assert(line and not game.bluff and absf(line.duration-26.5)<.1)
+	case_key(KEY_HOME)
+	assert(game.focus.x==10. and game.distance==65.)
+	await capture("east-layout")
+	assert(line.rail.timber.count(1)>0 and line.route.get_baked_length()>105.)
+	var crossings := 0
+	for i in line.track.trestles.size():
+		if i and line.track.trestles[i] and not line.track.trestles[i-1]: crossings += 1
+	assert(crossings==2)
+	for x in [19.9,23.7,27.5]:
+		assert(game.cottonwood.elevation(x,7.7)<0.)
+	for i in 300:
+		var p: Vector3 = line.section.sample_baked(line.section.get_baked_length()*i/300.)
+		if p.x>=16.: assert(game.cottonwood.elevation(p.x,p.z)<.02)
+	# The longer tunnel and the two old mesas would intersect this roadbed.
+	for node in [game.tunnel,game.scenery.mesas]:
+		for p in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if p.y>2.5: continue
+			var ground := Vector3(p.x,0.,p.z)
+			assert(ground.distance_to(line.section.get_closest_point(ground))>1.25)
+	for pair in [[1,0,2],[2,1,3]]:
+		ui.reserve(0,pair[0])
+		ui.reserve(1,pair[1])
+		ui.choose(2)
+		assert(game.East.eligible(s))
+		s.album.selected = 0
+		assert(not game.East.eligible(s))
+		s.album.selected = -1
+		var balance: int = s.funds+s.quote()
+		if pair[2]==2:
+			case_key(KEY_V)
+			await capture("east-views")
+			press("East line")
+			await capture("east-booking")
+		else:
+			case_key(KEY_E,true)
+		assert(ui.page=="east")
+		game.record_train = true
+		press("Run east")
+		game.record_train = false
+		assert(game.branch_line()==line and game.moving and game.follow and line.car==pair[2])
+		assert(s.funds==balance and game.porch_music.stream==game.porch_music.EAST and game.porch_music.playing)
+		assert(is_equal_approx(game.porch_music.stream.get_length(),26.) and not game.porch_music.stream.loop)
+		await process_frame
+		await create_timer(.08).timeout
+		game.porch_music.silence()
+		game._process(14.2)
+		if pair[2]==2: await capture("east-crossing")
+		game._process(line.arrival+.1-14.2)
+		assert(line.unloading(game.journey) and game.cars[line.car].position.distance_to(line.STOP)<.12)
+		assert(game.cottonwood.stage==(2 if pair[2]==2 else 3))
+		await capture("east-stop-%d"%pair[2])
+		var parked: Transform3D = game.cars[0].transform
+		game._process(2.7)
+		assert(game.cars[0].transform.is_equal_approx(parked))
+		game._process(.4)
+		assert(not line.unloading(game.journey) and ui.actions[3].text=="Returning")
+		game._process(line.duration-line.arrival-3.)
+		assert(not game.moving and not game.branch_line())
+		for i in stock.size():
+			assert(stock[i].origin.distance_to(game.cars[i].position)<.001)
+	game.toggle_sound()
+	await create_timer(.25).timeout

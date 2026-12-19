@@ -620,6 +620,7 @@ func check():
 	g = Station.instantiate()
 	root.add_child(g)
 	g.desk.cover.notes_button.pressed.emit()
+	assert(g.east and g.bluff and not g.branch_line() and g.cottonwood.stage==3)
 	var original_save := FileAccess.get_sha256(g.SAVE)
 	var errands = g.desk.sheet.get_children().filter(func(item): return item is Button and item.text.begins_with("Errands by train"))
 	assert(errands.size()==1)

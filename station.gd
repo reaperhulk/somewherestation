@@ -28,6 +28,9 @@ const Bluff = preload("res://red_bluff.gd")
 var bluff: Bluff
 const Cottonwood = preload("res://cottonwood.gd")
 var cottonwood: Cottonwood
+const Branch = preload("res://branch.gd")
+const East = preload("res://cottonwood_line.gd")
+var east: East
 var survey: Node3D
 
 var cars := []
@@ -372,6 +375,18 @@ func play_effect(sample: AudioStream):
 func westbound() -> bool:
 	return bluff!=null and bluff.active
 
+func branch_line() -> Branch:
+	if east and east.active: return east
+	return bluff if westbound() else null
+
+func run_east():
+	if moving or not east or not East.eligible(service): return
+	desk.close()
+	east.start(self)
+	act(3)
+	engine_view()
+	update_view()
+
 func run_west(ride := true, halt := false):
 	if moving or not bluff: return
 	if halt:
@@ -422,8 +437,11 @@ func cottonwood_view():
 
 func whole_line():
 	reset_view()
-	focus = Vector3(0. if cottonwood else -10.,1.,0.)
-	distance = 84. if cottonwood else 65.
+	if not cottonwood and not bluff:
+		update_view()
+		return
+	focus = Vector3(0. if cottonwood and bluff else (10. if cottonwood else -10.),1.,0.)
+	distance = 84. if cottonwood and bluff else 65.
 	pitch = .72
 	yaw = -.14
 	update_view()
@@ -478,7 +496,9 @@ func act(i):
 		moving = true
 		engine_bell.pull(true)
 		whistle()
-		if (persist or record_train) and not westbound(): porch_music.delivery(self)
+		if (persist or record_train) and not westbound():
+			if east and east.active: porch_music.begin(self,porch_music.EAST)
+			else: porch_music.delivery(self)
 		if persist:
 			sunset = true
 	elif i == 4 and service.improve():
@@ -679,6 +699,10 @@ func refresh():
 			add_child(cottonwood)
 			cottonwood.build(quality)
 		cottonwood.settle(service,evening)
+		if not east and cottonwood.stage>=2:
+			east = East.new()
+			add_child(east)
+			east.build(self)
 	if not moving and not survey and service.level<2 and (service.stamps[0]>0 or service.charter.held[0]==service.charter.GOODS):
 		survey = Bluff.survey()
 		add_child(survey)
@@ -1157,7 +1181,8 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
 		cycle_bridge()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
-		tunnel_view()
+		if event.shift_pressed and cottonwood and not moving: desk.open("east")
+		else: tunnel_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
 		if event.shift_pressed: cycle_goods()
 		else: cycle_street()
@@ -1182,7 +1207,7 @@ func _unhandled_input(event):
 		toggle_dusk()
 	if event is InputEventKey:
 		camera_key(event)
-		if event.pressed and event.keycode==KEY_HOME: reset_view()
+		if event.pressed and event.keycode==KEY_HOME: whole_line()
 	elif event is InputEventMagnifyGesture and event.factor>0 and is_finite(event.factor):
 		zoom_by(1.0/event.factor)
 	elif event is InputEventPanGesture:
@@ -1900,6 +1925,7 @@ func silence_train():
 	mechanism.silence()
 	rail_sound.silence()
 	if bluff: bluff.rail.silence()
+	if east: east.rail.silence()
 	engine_bell.stop()
 
 func position_train():
@@ -1907,9 +1933,10 @@ func position_train():
 	scenery.platform.set_time(service.day-int(moving),journey)
 	if bluff and bluff.halt_model: bluff.halt_model.set_minute(scenery.platform.minute)
 	var west := westbound()
-	var line := bluff.route if west else path
+	var branch := branch_line()
+	var line := branch.route if branch else path
 	var length := line.get_baked_length()
-	var progress := bluff.mileage(journey) if west else length*smoothstep(0,1,journey)
+	var progress := branch.mileage(journey) if branch else length*smoothstep(0,1,journey)
 	var metres := progress-travelled
 	if metres < 0:
 		metres += length
@@ -1918,10 +1945,10 @@ func position_train():
 	mechanism.advance(metres,audible)
 	cars[0].crew.salute(journey)
 	if audible and metres>0:
-		if west: bluff.rail.advance(travelled,progress)
+		if branch: branch.rail.advance(travelled,progress)
 		else: rail_sound.advance(travelled,progress)
 	travelled = progress
-	if not semaphores.posts.is_empty(): semaphores.advance(bluff.local_offset(progress,PARKED) if west else progress)
+	if not semaphores.posts.is_empty(): semaphores.advance(branch.local_offset(progress,PARKED) if branch else progress)
 	for i in cars.size():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
@@ -1999,11 +2026,12 @@ func update_view():
 	if follow:
 		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
 		var bearing: float = cars[0].rotation.y
-		if westbound() and not running_gear and not pilot_mode and not cab_view:
+		var branch := branch_line()
+		if branch and not running_gear and not pilot_mode and not cab_view:
 			# The engine is around the bend when the van reaches the dock.
 			# Ease the bearing as well as the target onto the booked car.
-			var weight := bluff.stop_weight(journey)
-			var docked: Node3D = cars[bluff.car]
+			var weight := branch.stop_weight(journey)
+			var docked: Node3D = cars[branch.car]
 			focus = cars[0].position.lerp(docked.position,weight)+Vector3.UP*1.25
 			bearing = lerp_angle(bearing,docked.rotation.y,weight)
 		if cab_view:
@@ -2038,6 +2066,15 @@ func update_view():
 			heading = PI+yaw+.21
 			elevation = pitch if bluff.car==2 else minf(1.3,pitch+.16)
 			view_distance = maxf(2.1,distance*.47)
+	if east and east.active and follow and not (pilot_mode or cab_view or running_gear):
+		# Clear the high bank over the creek, then ease down to the platform.
+		var rim := smoothstep(26.,31.,focus.x)
+		elevation = lerpf(elevation,maxf(.57,elevation),rim)
+		var weight := east.stop_weight(journey)
+		focus = focus.lerp(Vector3(23.7,1.02,5.55),weight)
+		heading = lerp_angle(heading,yaw+.24,weight)
+		elevation = lerpf(elevation,maxf(.36,pitch),weight)
+		view_distance = lerpf(distance,maxf(3.,distance*.94),weight)
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
@@ -2106,16 +2143,20 @@ func _process(delta):
 		lighting()
 	if moving and not "--bench" in args:
 		var previous := journey
-		journey += delta/(bluff.duration if westbound() else 14.0)
+		var branch := branch_line()
+		journey += delta/(branch.duration if branch else 14.0)
 		var slot: int = service.album.selected
 		var photo: bool = slot>=0 and journey>=service.album.SECONDS[slot]/14.0
 		if photo:
 			journey = service.album.SECONDS[slot]/14.0
-		if westbound():
-			var at := bluff.arrival/bluff.duration
-			var leave := (bluff.arrival+bluff.DWELL)/bluff.duration
+		if branch:
+			var at := branch.arrival/branch.duration
+			var leave := (branch.arrival+branch.DWELL)/branch.duration
 			if previous<at and journey>=at and journey<leave:
-				if bluff.juniper:
+				if branch==east:
+					cottonwood.settle(service,evening)
+					desk.actions[3].text = "Cottonwood\n"+("Freight" if east.car==3 else "Passengers")
+				elif bluff.juniper:
 					bluff.mount_halt(service,evening)
 					desk.actions[3].text = "Juniper\nHalt"
 				else:
@@ -2134,13 +2175,14 @@ func _process(delta):
 			advance_steam(delta)
 			return
 		if journey >= 1:
-			if westbound():
+			if branch:
 				# Map the last axle interval back to local mileage before wrapping.
-				travelled = maxf(0.,travelled-bluff.extra)
+				travelled = maxf(0.,travelled-branch.extra)
+				branch.active = false
+			if branch and branch==bluff:
 				if bluff.neighbors: bluff.neighbors.stop_visit()
 				if bluff.party: bluff.party.stop_visit()
 				if not bluff.juniper: loading[bluff.car-2].return_home(scenery.mail_batch.mesh.material)
-				bluff.active = false
 				bluff.juniper = false
 				bluff.stand.west = false
 			journey = 0

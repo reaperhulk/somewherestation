@@ -10,3 +10,5 @@ ffmpeg -v error -y -i audio/juniper.ogg -b:a 192k -metadata title="Around the Be
 # Skip the whistle gap for the gallery.
 ffmpeg -v error -y -ss 2 -i audio/town_7.ogg -b:a 192k -metadata title="Nine Miles Home" \
   -metadata album="Somewhere Station" build/nine-miles-home.mp3
+ffmpeg -v error -y -i audio/schoolhouse.ogg -b:a 192k -metadata title="The Schoolhouse Run" \
+  -metadata album="Somewhere Station" build/schoolhouse-run.mp3

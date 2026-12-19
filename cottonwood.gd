@@ -9,11 +9,26 @@ var plots
 var stage := -1
 var waiting := -1
 static var soil: ArrayMesh
+var terrain: Valley
+
+func river(x: float,z: float) -> float:
+	return terrain.river(x-SHIFT,z)
+
+func elevation(x: float,z: float) -> float:
+	return height(terrain,x,z)
+
+# Reserve the two approaches and the return curve across the creek.
+static func margin(x: float,z: float) -> float:
+	if z<0. and x<24.: return absf(z+5.5+2.05*(1.-smoothstep(15.,26.,x)))
+	return absf(Vector2(maxf(0.,x-28.),z).length()-5.5)
 
 func height(v, x: float, z: float) -> float:
 	var n: float = v.noise.get_noise_2d(x,z)
 	var bank: float = v.river(x-SHIFT,z)+.19*n
 	var hills := maxf(smoothstep(6.5,10.8,absf(z)),smoothstep(32.,36.,x))
+	hills *= smoothstep(1.,2.4,margin(x,z))
+	# Grade the boarding platform, its end steps and the path behind the benches.
+	if z>5.: hills *= smoothstep(0.,1.8,maxf(absf(x-23.7)-4.1,z-8.))
 	var y := hills*(1.34+1.23*n)*smoothstep(1.5,3.,bank)-.012
 	y -= 1.68*(1.-smoothstep(.68,1.82,bank))
 	return lerpf(v.elevation(16.,z),y,smoothstep(16.,18.4,x))
@@ -48,6 +63,7 @@ func cut(v) -> ArrayMesh:
 func build(quality: int):
 	brush = Flora.new()
 	var v := Valley.new()
+	terrain = v
 	if not soil: soil = cut(v)
 	v.mount(noise_texture(),soil,Valley.creek,SHIFT)
 	add_child(v)
@@ -61,10 +77,11 @@ func build(quality: int):
 	for i in 1330:
 		var x := brush.rng.randf_range(16.12,35.85)
 		var z := brush.rng.randf_range(-10.8,10.8)
-		if absf(absf(z)-5.5)<.91 or (x<28.6 and x>18.15 and z> -2.2 and z<3.1): continue
+		if margin(x,z)<1.01 or (x<28.6 and x>18.15 and z> -2.2 and z<3.1): continue
 		var y := height(v,x,z)
 		if y< -1.: continue
 		var r := brush.rng.randf_range(.21,.65)
+		if absf(x-23.7)<4.05 and z>5.7 and z<8.: continue
 		brush.plant(Vector3(x,y-.042,z),r,r,1 if y< -.15 else [2,4,5,2,3][i%5])
 	brush.upload()
 	brush.configure(quality)

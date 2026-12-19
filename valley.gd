@@ -24,6 +24,8 @@ func rail(x: float,z: float) -> float:
 
 # Reserve the two graded approaches to the Red Bluff turnouts.
 func grade(x: float,z: float) -> float:
+	if x>4.7 and z< -5.: return minf(rail(x,z),maxf(0.,absf(z+7.25)-.48))
+	if x>7. and z>4.: return minf(rail(x,z),maxf(0.,absf(z-5.56)-.36))
 	if x> -6.5: return rail(x,z)
 	var west := 5.14+0.054*pow(maxf(0.,x+12.),2)
 	return minf(rail(x,z),absf(absf(z)-west))
