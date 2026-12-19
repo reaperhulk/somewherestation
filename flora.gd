@@ -21,15 +21,49 @@ func plant(p: Vector3, width: float, height: float, tile: int):
 	var phase := p.x*0.74+p.z*0.6
 	variants.append(Color(tile%3,tile/3,brightness,phase))
 
-func canopy(center: Vector3, width: float):
+# Each fork supports two sprays. The same endpoints guide both the
+# tapered timber in the depot batch and the windblown foliage cards.
+const ROOTS := [Vector3(-5.76,0,3.1),Vector3(-7.04,0,3.4)]
+const TRUNK := [Vector3(0,-0.08,0),Vector3(0.035,0.31,-0.025),Vector3(-0.08,0.94,0.045),Vector3(0.07,1.56,0.02)]
+const FORKS := [Vector3(-0.46,2.04,0.25),Vector3(0.43,2.23,0.33),Vector3(0.025,2.57,-0.37)]
+const TIPS := [
+	Vector3(-0.99,2.49,0.31),Vector3(-0.57,3.21,0.68),
+	Vector3(0.52,2.97,0.96),Vector3(1.03,2.77,0.03),
+	Vector3(-0.51,3.36,-0.72),Vector3(0.29,3.94,-0.29)
+]
+const BARK := 54
+
+static func shape(tree: int) -> Basis:
+	return Basis.IDENTITY if tree==0 else Basis(Vector3.UP,2.27).scaled(Vector3(0.84,0.79,0.74))
+
+static func limb(model, a: Vector3, b: Vector3, width: float):
+	var span := b-a
+	var angles := Basis(Quaternion(Vector3.UP,span.normalized())).get_euler()
+	model.part((a+b)*0.5,Vector3(width,span.length()+width*0.43,width),"69452e",angles,0,BARK)
+
+func trunks(model):
+	for tree in ROOTS.size():
+		var frame := Transform3D(shape(tree),ROOTS[tree])
+		var scale := 1. if tree==0 else 0.78
+		for j in 3:
+			limb(model,frame*TRUNK[j],frame*TRUNK[j+1],scale*[0.284,0.196,0.159][j])
+			limb(model,frame*TRUNK[-1],frame*FORKS[j],scale*0.113)
+		for j in TIPS.size():
+			limb(model,frame*FORKS[j/2],frame*TIPS[j],scale*0.069)
+
+func canopy(tree: int):
+	var frame := Transform3D(shape(tree),ROOTS[tree])
 	for i in 48:
 		var phi := rng.randf_range(0,TAU)
 		var dy := rng.randf_range(-1,1)
 		var horizontal := sqrt(1-dy*dy)
 		var direction := Vector3(cos(phi)*horizontal,dy,sin(phi)*horizontal)
-		var pos := center+direction*width*rng.randf_range(0.36,0.86)
-		var r := width*rng.randf_range(0.55,1.12)
+		var offset := direction*rng.randf_range(0.14,0.51)
+		var pos: Vector3 = frame*(TIPS[i/8]+offset)
+		var r := rng.randf_range(0.64,1.16)*(1. if tree==0 else 0.78)
 		plant(pos-Vector3.UP*r*0.46,r,r,0)
+		# Lower sprays sit in the shade of the two leaders.
+		variants[-1].b *= lerpf(0.71,1.04,smoothstep(2.3,3.95,TIPS[i/8].y+offset.y))
 
 func bank_grass(terrain):
 	# The first clumps stay on every tier. Restore the seed sequence so the
@@ -48,8 +82,7 @@ func bank_grass(terrain):
 
 func scatter(terrain):
 	rng.seed = 31887
-	canopy(Vector3(-5.76,3.1,3.1),1.31)
-	canopy(Vector3(-7.04,2.47,3.4),1.0)
+	for tree in ROOTS.size(): canopy(tree)
 	canopy_count = poses.size()
 	bank_grass(terrain)
 	# Put all hero trees first, then scatter samples evenly in world space.

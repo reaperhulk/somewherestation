@@ -598,13 +598,7 @@ func depot():
 		part(Vector3(2.35,0.47+j*0.21,4.83),Vector3(0.05,0.033,0.37),"b07b41",Vector3.ZERO,5)
 	part(Vector3(4.31,1.65,4.35),Vector3(0.125,3.34,0.125),IRON,Vector3.ZERO,1)
 	part(Vector3(4.2,3.23,4.35),Vector3(0.16,0.43,0.16),IRON,Vector3(0,0,PI/2),1)
-	for center in [Vector3(-5.76,3.1,3.1),Vector3(-7.04,2.47,3.4)]:
-		post(center.x,center.z,center.y*0.84,"543424",0.16)
-		for j in 11:
-			var height: float = center.y*rng.randf_range(0.48,0.8)
-			var angles := Vector3(0,j*2.4,rng.randf_range(0.28,0.99))
-			var axis := Basis.from_euler(angles)*Vector3.UP
-			part(Vector3(center.x,height,center.z)+axis*0.51,Vector3(0.07,1.04,0.07),WOOD,angles)
+	flora.trunks(self)
 
 # Back slope of the standing-seam roof. Set the shaft through the roof
 # and lap the flashing over the raised seams on both sides.

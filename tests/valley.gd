@@ -240,6 +240,24 @@ func check_tender():
 	assert(absf(area-1.245*0.922)<0.00001)
 	tank.free()
 
+func check_cottonwoods(grove):
+	var depot := preload("res://model.gd").new()
+	grove.trunks(depot)
+	assert(depot.groups[0].size()==24 and grove.canopy_count==96)
+	for tree in 2:
+		for j in 6:
+			var limb: Transform3D = depot.groups[0][tree*12+6+j][0]
+			var axis := limb.basis.y.normalized()
+			var half := (limb.basis.y.length()-limb.basis.x.length()*0.43)*0.5
+			var fork: Transform3D = depot.groups[0][tree*12+2*(j/2)+1][0]
+			assert((limb.origin-axis*half).distance_to(fork.origin+fork.basis.y*0.5)<0.03)
+			var tip := limb.origin+axis*half
+			for k in 8:
+				var card: Transform3D = grove.poses[tree*48+j*8+k]
+				var center := card.origin+Vector3.UP*card.basis.y.length()*0.46
+				assert(center.distance_to(tip)<0.511)
+	depot.free()
+
 func check_foliage(grove) -> PackedVector2Array:
 	# Crop only fully transparent strips of each tile. The existing atlas
 	# sampler already insets all four edges by 0.009 to avoid bleeding.
@@ -377,6 +395,7 @@ func _init():
 	# Read generated positions before upload. Headless MultiMesh reads
 	# can return identity transforms for every instance.
 	grove.scatter(terrain)
+	check_cottonwoods(grove)
 	var areas := check_foliage(grove)
 	for i in range(grove.canopy_count,grove.poses.size()):
 		var position := grove.poses[i].origin

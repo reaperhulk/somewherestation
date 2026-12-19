@@ -229,6 +229,7 @@ func check_signs(model, rows: Array, boards: Array):
 	var siding := []
 	var chimneys := 0
 	var luggage := []
+	var limbs := 0
 	var beams := 0
 	var scales := 0
 	var canvas := []
@@ -272,6 +273,9 @@ func check_signs(model, rows: Array, boards: Array):
 			elif id==model.DEPOT_SIDING:
 				assert(model==game.scenery)
 				siding.append(roundi(data.a))
+			elif id==preload("res://flora.gd").BARK:
+				assert(model==game.scenery and i>=model.depot_batches[batch])
+				limbs += 1
 			elif id in [50,51]:
 				luggage.append(id)
 			elif id>=model.SIGN:
@@ -280,6 +284,7 @@ func check_signs(model, rows: Array, boards: Array):
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
 	assert(luggage==([50,51,50,51,50,51] if model==game.scenery else []))
+	assert(limbs==(24 if model==game.scenery else 0))
 	assert(beams==(1 if model==game.scenery else 0))
 	assert(scales==(1 if model==game.scenery else 0))
 	assert(siding==([1,0] if model==game.scenery else []))
@@ -1142,6 +1147,20 @@ func run():
 				game.reset_view()
 				game.update_view()
 		if trip==0:
+			if render:
+				ui.controls.hide()
+				game.sunset = true
+				game._process(3.0)
+				game.focus = Vector3(-6.4,2.24,3.26)
+				game.yaw = -0.44
+				game.pitch = 0.17
+				game.distance = 8.8
+				game.update_view()
+				await capture("cottonwoods")
+				game.sunset = false
+				game.reset_view()
+				game._process(3.0)
+				ui.controls.show()
 			ui.choose(1)
 			await capture("scale-entry")
 			press("Freight scales")

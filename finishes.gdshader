@@ -41,7 +41,12 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==53.) {
+	if (material==54.) {
+		// Taper each limb toward its fork and run the bark up the stem.
+		VERTEX.xz *= 1.-0.62*VERTEX.y;
+		metres.y *= 3.6;
+		material = 0.;
+	} else if (material==53.) {
 		material = NORMAL.y>0.9 ? -18. : 2.;
 		object_p.xy = vec2(VERTEX.x,-VERTEX.z)*2.;
 	} else if (material==52.) {
