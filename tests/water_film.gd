@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Follow the crane down from the tank, hold on the stream and lift with the arm.
+# Follow the water from the wind pump to the tower and the tender.
 func _init():
 	call_deferred("record")
 
@@ -18,6 +18,21 @@ func record():
 	var far: Vector3 = game.focus
 	var wide_distance: float = game.distance
 	var wide_angle: float = game.yaw
+	game.water_view()
+	var mill: Vector3 = game.focus
+	game.water_view()
+	var wheel: Vector3 = game.focus
+	var start: float = game.scenery.pump.phase
+	for frame in 96:
+		var back := smoothstep(12.,61.,frame)
+		var pan := smoothstep(45.,95.,frame)
+		game.focus = wheel.lerp(mill,back).lerp(far,pan)
+		game.distance = lerpf(lerpf(5.75,11.6,back),wide_distance,pan)
+		game.yaw = lerpf(lerpf(-0.36,0.52,back),wide_angle,pan)
+		game.pitch = lerpf(lerpf(0.11,0.24,back),0.34,pan)
+		game._process(1.0/24)
+		await RenderingServer.frame_post_draw
+	assert(game.scenery.pump.phase-start>2.5)
 	for frame in 132:
 		if frame==49:
 			game.act(2)

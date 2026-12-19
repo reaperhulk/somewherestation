@@ -18,7 +18,7 @@ sections = {
     "The first night train": "special-engine special-valley special-tunnel special-home",
     "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
     "Connecting trains": "split-fares split-departure connection-resume connections ranch-hands sheet-music return-fares two-stamps",
-    "On the platform": "surveyors stakes water-crane water-tower band-boarding pipes hand-press saplings nurses medical-supplies",
+    "On the platform": "surveyors stakes water-crane water-tower wind-pump wind-wheel band-boarding pipes hand-press saplings nurses medical-supplies",
     "Building the fair": "supply-printshop supply-type supply-mill supply-barrel supply-timber supply-band",
     "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits recipes cider",
     "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment edition first-issue newsstand",

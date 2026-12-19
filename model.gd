@@ -3,7 +3,7 @@ extends Node3D
 # Batch repeated parts per moving assembly, keeping paint as per-instance data.
 const FINISH = preload("res://finishes.gdshader")
 var groups := [[], [], [], [], [], []]
-var fan: MultiMeshInstance3D
+var pump: MeshInstance3D
 var large_wheels := false
 var metalwork: MeshInstance3D
 # The small fruit and figure details under the awnings only receive shadows.
@@ -444,11 +444,13 @@ func depot():
 	part(Vector3(-1.14,3.04,3.72),Vector3(0.38,0.83,0.41),"804230")
 	for y in [3.32,3.47]:
 		part(Vector3(-1.14,y,3.72),Vector3(0.48,0.084,0.49),"a05538")
-	for x in [2.75,3.85]:
+	for side in [-1,1]:
+		var x: float = 3.3+side*0.55
 		for z in [3.8,4.9]:
 			post(x,z,2.35,WOOD,0.18)
-			for sign_x in [-1,1]:
-				part(Vector3(3.3,1.3,z),Vector3(0.1,2.1,0.1),WOOD,Vector3(0,0,sign_x*0.55))
+		for tilt in [-0.55,0.55]:
+			part(Vector3(3.3,1.3,4.35+side*0.55),Vector3(0.1,2.1,0.1),WOOD,Vector3(0,0,tilt))
+			part(Vector3(x,1.3,4.35),Vector3(0.1,2.1,0.1),WOOD,Vector3(tilt,0,0))
 	# The tank rests on paired timber stringers and a plank deck.
 	for x in [2.75,3.85]:
 		part(Vector3(x,2.105,4.35),Vector3(0.19,0.195,1.98),"74402a")
@@ -593,32 +595,34 @@ func slide(amount: float):
 
 func ranch():
 	# Raised wind pump at the east end of Main Street.
-	var hub := Vector3(7.7,3.85,0.35)
+	pump = preload("res://windpump.gd").new()
+	add_child(pump)
+	pump.build()
 	for side in [-1,1]:
 		for depth in [-1,1]:
-			part(Vector3(7.7+0.37*side,1.76,0.32*depth),Vector3(0.105,3.7,0.105),WOOD,Vector3(-0.12*depth,0,0.13*side))
+			var foot := Vector3(7.7+0.59*side,0,0.52*depth)
+			var top := Vector3(7.7+0.15*side,3.62,0.13*depth)
+			var span := top-foot
+			part(foot,Vector3(0.22,0.28,0.22),"716050",Vector3.ZERO,0,3)
+			part((foot+top)*0.5,Vector3(0.105,span.length(),0.105),WOOD,Basis(Quaternion(Vector3.UP,span.normalized())).get_euler())
+			for i in 3:
+				var a := foot.lerp(top,0.1+0.26*i)
+				var b := foot.lerp(top,0.36+0.26*i)
+				if side==depth:
+					b.x = 15.4-b.x
+				else:
+					b.z = -b.z
+				var brace := b-a
+				part((a+b)*0.5,Vector3(0.052,brace.length(),0.052),"905337",Basis(Quaternion(Vector3.UP,brace.normalized())).get_euler(),5)
 		for i in 4:
-			part(Vector3(7.7,0.42+i*0.8,0.45*side),Vector3(1.17-0.15*i,0.07,0.1),WOOD)
-	part(Vector3(7.7,3.27,0),Vector3(0.95,0.11,0.75),WOOD)
-	var rotor := MultiMesh.new()
-	rotor.transform_format = MultiMesh.TRANSFORM_3D
-	rotor.mesh = BoxMesh.new()
-	var zinc := StandardMaterial3D.new()
-	zinc.albedo_color = Color("ac9780")
-	zinc.metallic = 0.38
-	rotor.mesh.material = zinc
-	rotor.instance_count = 16
-	for blade in 16:
-		var angle := blade*TAU/16
-		var offset := Vector3(0,0.66,0).rotated(Vector3.BACK,angle)
-		var basis_blade := Basis(Vector3.BACK,angle)*Basis(Vector3.UP,0.49)
-		rotor.set_instance_transform(blade,Transform3D(basis_blade.scaled_local(Vector3(0.19,0.8,0.035)),offset))
-	fan = MultiMeshInstance3D.new()
-	fan.multimesh = rotor
-	fan.position = hub
-	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(fan)
-	part(hub,Vector3.ONE*0.55,ROOF,Vector3.ZERO,2)
+			var t := 0.1+0.26*i
+			part(Vector3(7.7,t*3.62,(0.58-0.39*t)*side),Vector3(1.31-0.88*t,0.075,0.06),WOOD)
+	for side in [-1,1]:
+		part(Vector3(7.7+side*0.306,3.23,0),Vector3(0.36,0.095,0.75),WOOD)
+	part(Vector3(7.7,3.66,-0.15),Vector3(0.27,0.52,0.18),IRON)
+	part(Vector3(7.7,0.36,0.135),Vector3(0.23,0.85,0.23),GREEN,Vector3.ZERO,1)
+	for y in [0.1,0.63,0.79]:
+		part(Vector3(7.7,y,0.135),Vector3(0.27,0.05,0.27),IRON,Vector3.ZERO,1)
 	for i in 8:
 		var x := 4.2+i*0.72
 		post(x,2.08,0.88,WOOD)

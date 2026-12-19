@@ -216,7 +216,7 @@ With all three signals working, a daily inspection pays $32 extra. The six possi
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
 | D | Cycle between the depot, stationmaster and ticket office. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
-| W | Frame the water crane above the tender. Press again for the tower. |
+| W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
@@ -252,7 +252,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The thirteen crops share a single 400 × 840 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
-- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the water crane filling the tender, the full 16-second dedication ride, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the eight films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
+- `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the wind pump and water crane filling the tender, the full 16-second dedication ride, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the eight films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
 
 ## Performance practice
@@ -278,6 +278,10 @@ The wheels, sound and steam share one distance counter. Each quarter turn sends 
 One shadowless MultiMesh draws the stack exhaust and both cylinder jets. Eco uses up to 24 quads with fewer idle wisps. Balanced and Ultra use up to 32. The CPU writes each release position once and the shader handles drift, expansion and fading. The Linux gallery includes the first departure and the bend at the trestle.
 
 Press **W** or choose **Views → Water crane** before pressing **3**. The counterweighted spout lowers over the tender hatch. You’ll hear the valve open, water rushing into the tank and the catch closing as the spout rises. Dispatch at any point to lift the spout immediately. The fill saves when you press **3**. After Silver Bend hires its water crew, watch the same movement automatically on arrival. Press **W** again to inspect the tower.
+
+The third press of **W** frames the wind pump above the ranch fence. Press it once more for a close look at the eighteen curved sails. Orbit around the back to see the crank lift the rod. The breeze varies the wheel speed. The pump keeps turning on the title screen and pauses in the station ledgers. It adds no wait to filling the tender.
+
+The wheel, tail vane and linkage share one shadowless surface. The CPU sends one vector per frame with the wheel angle as a cosine and sine, the pin offset and the slider height. A vertex shader rotates the wheel and tilts the connecting rod without stretching it. The timber braces use existing batches. With the new pump and frame, the Balanced tower view went from 94,338 to 95,408 primitives at the same 44 draw calls.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the six station sounds and both telegraph key strokes. No sample packs are needed.
 
@@ -326,8 +330,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
-| Occupied platform | 65 | 97,590 |
-| No. 7 close-up | 45 | 92,768 |
+| Occupied platform | 66 | 92,664 |
+| No. 7 close-up | 46 | 88,334 |
 | Ticket office with train parked | 58 | 118,788 |
 | Ticket office at dusk | 35 | 102,528 |
 | Stationmaster at departure | 32 | 93,790 |
@@ -339,8 +343,10 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Glass insulators | 60 | 108,064 |
 | Copper wire | 60 | 107,678 |
 | Traveling library parcel | 64 | 107,192 |
-| Water crane pouring | 47 | 105,936 |
-| Water tower | 43 | 100,434 |
+| Water crane pouring | 48 | 100,910 |
+| Water tower | 44 | 95,408 |
+| Wind pump | 29 | 90,902 |
+| Wind wheel | 19 | 88,820 |
 | Edith’s hand press and type cabinet | 52 | 71,328 |
 | Gazette press and ink kit | 55 | 83,624 |
 | Two type cabinets | 54 | 81,982 |

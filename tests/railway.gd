@@ -17,6 +17,10 @@ func check_trip():
 	assert(game.focus==game.SPOUT)
 	game._unhandled_input(key)
 	assert(game.focus==game.TANK)
+	for target in [game.MILL,game.SAILS,game.SPOUT]:
+		game._unhandled_input(key)
+		assert(game.focus==target)
+	assert(check_pump(game.scenery.pump))
 	game.reset_view()
 	game.update_view()
 	key.keycode = KEY_S
@@ -258,6 +262,24 @@ func send_key(code: Key):
 		key.keycode = code
 		root.push_input(key)
 		await process_frame
+
+func check_pump(pump) -> bool:
+	var faces: PackedVector3Array = pump.mesh.get_faces()
+	assert(pump.mesh.get_surface_count()==1 and faces.size()/3<=480)
+	for i in range(0,faces.size(),3):
+		assert((faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).length()>0.00001)
+	for point in faces:
+		assert(point.is_finite() and pump.custom_aabb.has_point(point))
+	for j in 180:
+		var pose: Vector4 = pump.stroke(j*TAU/180)
+		var pin: Vector2 = Vector2(pose.x,pose.y)*pump.THROW
+		assert(is_equal_approx(pin.x,pose.z))
+		assert(is_equal_approx(pin.distance_to(Vector2(0,pose.w)),pump.LINK))
+		assert(absf(pose.w+pump.LINK)<=pump.THROW+0.00001)
+		# The rod stays inside the pump barrel throughout its stroke.
+		var tip: float = pump.position.y-3.42+pose.w+pump.LINK
+		assert(tip>0.1 and tip<0.63)
+	return true
 
 func check_track(game):
 	var track: Mesh = game.scenery.track.mesh

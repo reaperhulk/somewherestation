@@ -612,13 +612,33 @@ func depot_view():
 const SPOUT := Vector3(0.64,1.98,7.03)
 const TANK := Vector3(3.3,2.43,4.35)
 
+const MILL := Vector3(7.7,2.38,0)
+const SAILS := Vector3(7.7,3.85,0.48)
+
 func water_view():
-	var tower := focus==SPOUT
+	var previous := focus
 	reset_view()
-	focus = TANK if tower else SPOUT
-	distance = 8.65 if tower else 4.95
-	yaw = 0.88 if tower else -0.16
-	pitch = 0.34 if tower else 0.42
+	match previous:
+		SPOUT:
+			focus = TANK
+			distance = 8.65
+			yaw = 0.88
+			pitch = 0.34
+		TANK:
+			focus = MILL
+			distance = 10.7
+			yaw = 0.52
+			pitch = 0.18
+		MILL:
+			focus = SAILS
+			distance = 5.75
+			yaw = -0.36
+			pitch = 0.11
+		_:
+			focus = SPOUT
+			distance = 4.95
+			yaw = -0.16
+			pitch = 0.42
 	update_view()
 
 const TRESTLE := Vector3(-11.36,0.27,2.37)
@@ -902,7 +922,7 @@ func _process(delta):
 	scenery.crane.advance(scenery.platform.parts,delta)
 	for sequence in loading:
 		sequence.advance(delta)
-	scenery.fan.rotate_z(delta*0.56)
+	scenery.pump.advance(delta)
 	desk.progress.value = journey*100
 	if evening != float(sunset):
 		evening = move_toward(evening,float(sunset),delta*0.45)

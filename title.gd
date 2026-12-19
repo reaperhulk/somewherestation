@@ -133,6 +133,6 @@ func quit_game():
 
 func animate(delta: float):
 	elapsed += delta
-	game.scenery.fan.rotate_z(delta*0.56)
+	game.scenery.pump.advance(delta)
 	game.yaw = -0.54+0.053*sin(elapsed*0.18)
 	game.update_view()
