@@ -45,6 +45,7 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var makers := preload("res://makers.gd").new()
 var glassworks := preload("res://glassworks.gd").new()
 var quilt := preload("res://quilt.gd").new()
 var lost := preload("res://lost_property.gd").new()
@@ -271,8 +272,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var gift: int = quilt.GIFT if district.pledge<0 and quilt.gift(passenger,freight) else 0
 	var parcel := return_pay(passenger,freight)
 	var relay := line_pay(passenger,freight)
+	var sale: int = makers.SALE if district.pledge<0 and passenger==freight and makers.available(passenger,freight) else 0
 	var sky := stars.reward(observation(passenger,freight))
 	if receipt!=null:
+		if sale: receipt["Makers’ market"] = sale
 		if tour: receipt["Traveling exhibition"] = tour
 		if wire_pay: receipt["Telegraph"] = wire_pay
 		if ink: receipt["Almanac reprint" if almanac.pages.size()==9 else "Children’s almanac"] = ink
@@ -281,7 +284,7 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		if relay: receipt["Signal line"] = relay
 		if sky: receipt["Star club"] = sky
 		if flowers: receipt["Platform garden"] = flowers
-	return tickets+tour+wire_pay+ink+flowers+sky+relay+parcel+gift
+	return tickets+tour+wire_pay+ink+flowers+sky+relay+parcel+gift+sale
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -410,6 +413,10 @@ func dispatch() -> int:
 		if charges.has("Lost and found"):
 			notes.append(lost.deliver())
 			last_report = "Back home! Read the note in Lost and found."
+		var stall := makers.deliver(self,town,manifest[1])
+		if stall!="":
+			notes.append(stall)
+			last_report = stall
 		if last_report=="":
 			last_report = "Regular valley service."
 	else:
@@ -489,6 +496,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","glassworks",[glassworks.windows,glassworks.draft,glassworks.delivered,glassworks.replacement])
 		if glassworks.windows.size()==3:
 			data.set_value("station","latest_door",glassworks.latest)
+	if makers.number:
+		data.set_value("station","makers",[makers.number,makers.orders,makers.catalog])
 	if quilt.given or not quilt.turns.is_empty():
 		data.set_value("station","quilt",[quilt.given,quilt.turns])
 	if lost.witness>=0 or lost.returned:
@@ -567,6 +576,7 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	show = preload("res://exhibition.gd").new()
+	makers = preload("res://makers.gd").new()
 	glassworks = preload("res://glassworks.gd").new()
 	quilt = preload("res://quilt.gd").new()
 	lost = preload("res://lost_property.gd").new()
@@ -616,4 +626,5 @@ func restore(path: String) -> int:
 		quilt.restore(data.get_value("station","quilt",false))
 	if quilt.given==3:
 		glassworks.restore(data.get_value("station","glassworks",false),data.get_value("station","latest_door",-1))
+	makers.restore(self,data.get_value("station","makers",false))
 	return state[4]

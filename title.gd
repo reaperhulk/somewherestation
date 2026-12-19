@@ -57,7 +57,9 @@ func show_cover():
 	var detail := "Take charge of a desert depot. Bring three towns together, one train at a time."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
-		if s.quilt.given==3:
+		if s.makers.number:
+			chapter = "Makers’ market    •    %d of 18 pieces"%s.makers.count()
+		elif s.quilt.given==3:
 			chapter = "Stained glass    •    %d of 3 installed"%s.glassworks.windows.size()
 		elif s.lost.returned==6:
 			chapter = "Valley quilts    •    %d of 3 given"%s.quilt.given

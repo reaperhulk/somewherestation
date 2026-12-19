@@ -2623,6 +2623,33 @@ func check_glass():
 	ui.controls.show()
 	projects_key()
 
+	await capture("makers-projects")
+	press("Makers’ market")
+	await capture("makers-offer")
+	press("Open market")
+	for leg in 3:
+		for f in 3:
+			var p: int = f if leg==2 else (f+1+leg)%3
+			press(s.TOWNS[f])
+			if f==0 and leg==0: await capture("makers-first")
+			if f==0 and leg==2: await capture("makers-ready")
+			press("Preview    /    "+s.TOWNS[p])
+			if f==0 and leg==0: await capture("makers-plan")
+			press("Book this trip")
+			ui.choose(3)
+			game._process(14.1)
+			projects_key()
+			press("Makers’ market")
+	assert(s.makers.opened()==3 and s.makers.count()==3)
+	await capture("makers-complete")
+	press("Catalog")
+	await capture("makers-catalog")
+	press("Next page")
+	press("Back to the market")
+	press("Open market")
+	assert(s.makers.number==2 and not s.makers.opened())
+	projects_key()
+
 func check_carriage():
 	var s = game.service
 	var pairs = s.introductions

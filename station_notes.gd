@@ -34,6 +34,8 @@ func collect(ui) -> Array:
 			entries.append(["Crew picnic    /    %d of 3 guests"%[3-trip.dates.count(0)],ui.open.bind("picnic")])
 		elif -1 in trip.votes:
 			entries.append(["Crew picnic    /    %d of 3 votes"%[3-trip.votes.count(-1)],ui.open.bind("picnic")])
+	if s.makers.number and s.makers.opened()<3:
+		entries.append(["Makers’ market    /    %d of 3 stalls"%s.makers.opened(),ui.open.bind("makers")])
 	if not s.glassworks.draft.is_empty():
 		entries.append(["Stained glass    /    "+s.glassworks.SHOPS[s.glassworks.shop_index()],ui.open.bind("glassworks")])
 	if not s.quilt.turns.is_empty():

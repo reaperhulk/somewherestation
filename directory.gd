@@ -24,6 +24,10 @@ func build(ui):
 	add_theme_constant_override("v_separation",8)
 	var s = ui.s
 	var d = s.district
+	if s.glassworks.windows.size()==3:
+		var m = s.makers
+		var status := "Rent stalls  ·  $%d"%m.FEE if not m.number else "%d stalls  ·  %d of 18"%[m.opened(),m.count()]
+		card(ui,8,"Makers’ market",status,"makers",m.count()<18)
 	if s.quilt.given==3:
 		var n: int = s.glassworks.windows.size()
 		var detail := "Redesign in progress" if s.glassworks.replacement>=0 else "%d of 3 installed"%n

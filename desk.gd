@@ -32,6 +32,8 @@ var edition := 0
 var gazette_focus := 0
 var clipping_site := 0
 var missed_reader := -1
+var stall_town := 0
+var catalog_page := 0
 var guest_page := 0
 var guest_focus: Button
 var reader_town := 0
@@ -384,9 +386,11 @@ func update():
 		var q = s.quilt
 		if q.given==3:
 			if not (s.done&3):
-				hint = "Press J for Stained glass    •    Design a window for Main Street." if s.glassworks.windows.size()<3 or not s.glassworks.draft.is_empty() else "Three windows lit    •    Press J to visit the doors at dusk."
+				hint = "Press J for Stained glass    •    Design a window for Main Street." if s.glassworks.windows.size()<3 or not s.glassworks.draft.is_empty() else "Three windows lit    •    Press J for the Makers’ market."
 			elif s.glassworks.pending(s.manifest[0],s.manifest[1])>=0:
 				hint = s.glassworks.SHOPS[s.glassworks.shop_index()]+"    •    Stained glass aboard"
+			elif s.makers.available(s.manifest[0],s.manifest[1]):
+				hint = s.TOWNS[s.manifest[1]]+"    •    "+s.makers.task(s.manifest[0],s.manifest[1])
 			elif s.wire_bonus(s.manifest[0],s.manifest[1]):
 				hint = "Valley quilts    •    $36 telegraph bonus included."
 		elif not q.turns.is_empty():
@@ -538,6 +542,9 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"makers": market_board()
+		"stall": stall_board()
+		"catalog": market_catalog()
 		"glassworks":
 			glazier = preload("res://glazier.gd").new()
 			glazier.build(self,glass_sample)
@@ -746,6 +753,8 @@ func open(which: String):
 		favorite_slot = -1
 	elif page=="picnic" and previous=="picnic_guest" and picnic_focus:
 		picnic_focus.grab_focus()
+	elif page=="makers" and previous=="stall":
+		choices[stall_town].grab_focus()
 	elif page=="menu" and previous=="notes":
 		choices[1].grab_focus()
 	elif page=="register":
@@ -2517,3 +2526,78 @@ func picnic_guest():
 	if trip.encore()!="":
 		copy(trip.encore())
 	button(sheet,"Back to the train    /    Esc" if game.moving else "Back to the picnic    /    Esc",leave_picnic_guest,INK)
+
+func begin_market():
+	if page=="makers" and s.makers.begin(s):
+		game.store_progress()
+		open("makers")
+
+func visit_stall(town: int):
+	stall_town = town
+	open("stall")
+
+func market_board():
+	var m = s.makers
+	sheet.add_theme_constant_override("separation",6)
+	heading("Makers’ market")
+	if m.number:
+		label(sheet,"%s    •    %d of 3 stalls open"%[m.FAIRS[m.theme()],m.opened()],18,GREEN,true)
+		for town in 3:
+			var order: Array = m.orders[town]
+			var item: String = "Choose a material" if not order else m.CRAFTS[m.piece(town,order[0])][0]
+			var stage: String = ["","1 of 2","Ready","Open"][order.size()]
+			button(sheet,s.TOWNS[town]+"    /    "+item+"    "+stage,visit_stall.bind(town))
+	else:
+		sheet.add_child(preload("res://picnic_print.gd").new(1))
+		copy("Under the new windows, three makers unfold their tables. Each needs a parcel from both neighboring towns. The first parcel decides what they make.")
+	if not m.number or m.opened()==3:
+		copy("Rent all three tables for $%d. Each stall earns $%d when it opens. You have $%d."%[m.FEE,m.SALE,s.funds])
+		button(sheet,"Open market    /    "+m.FAIRS[m.number%3],begin_market,RED).disabled = s.funds<m.FEE
+	else:
+		copy("Choose a workshop. You can supply the three towns in any order.")
+	if m.count():
+		button(sheet,"Catalog    /    %d of 18 pieces"%m.count(),show_catalog.bind(m.theme()))
+	button(sheet,"Back to projects    /    J",open.bind("projects"),INK)
+
+func stall_board():
+	var m = s.makers
+	var town := stall_town
+	var order: Array = m.orders[town]
+	heading(s.TOWNS[town]+"    /    "+m.FAIRS[m.theme()])
+	sheet.add_child(preload("res://picnic_print.gd").new(town))
+	if order:
+		var craft: Array = m.CRAFTS[m.piece(town,order[0])]
+		label(sheet,craft[0]+"    •    "+["","One parcel in","Ready to sell","Stall open"][order.size()],18,GREEN,true)
+		if order.size()==3: copy(craft[1])
+	if order.size()<3:
+		if s.district.pledge>=0:
+			copy("Finish the donation first. The stall will keep your place.")
+		elif order.size()==2:
+			copy("Send the buyers and their goods home together to open the stall.")
+		else:
+			copy("Send a passenger to each supplier with freight bound for "+s.TOWNS[town]+". The first material sets the design.")
+		for p in 3:
+			if not m.available(p,town): continue
+			var cargo: String = m.task(p,town) if p==town else m.GOODS[m.theme()][p]
+			if not order:
+				var index: int = m.piece(town,p)
+				cargo += "   →   "+m.CRAFTS[index][0]+("   ✓" if m.catalog&(1<<index) else "")
+			button(sheet,"Preview    /    "+s.TOWNS[p]+"    /    "+cargo,preview_route.bind(p*3+town),RED).disabled = s.district.pledge>=0
+	button(sheet,"Back to the market    /    Esc",open.bind("makers"),INK)
+
+func show_catalog(theme: int):
+	catalog_page = theme
+	open("catalog")
+
+func market_catalog():
+	var m = s.makers
+	heading("Catalog    /    "+m.FAIRS[catalog_page])
+	copy("Each line names the first parcel. A check marks a piece sold at market.")
+	for town in 3:
+		label(sheet,s.TOWNS[town],18,GREEN,true)
+		for j in 2:
+			var i := catalog_page*6+town*2+j
+			var material: String = m.GOODS[catalog_page][(town+j+1)%3]
+			label(sheet,("✓    " if m.catalog&(1<<i) else "–    ")+material+"    /    "+m.CRAFTS[i][0],17,INK)
+	button(sheet,"Next page    /    "+m.FAIRS[(catalog_page+1)%3],show_catalog.bind((catalog_page+1)%3))
+	button(sheet,"Back to the market    /    Esc",open.bind("makers"),INK)

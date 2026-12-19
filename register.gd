@@ -7,8 +7,9 @@ const LIMIT := 7
 # Exhibition and telegraph pay on mutually exclusive town pairs.
 # A quilt replaces lost property and can only go on a same-town train.
 const MAX_CHARGES := 14
-# Allow a reunion alongside the existing fifteen delivery and photo notes.
-const MAX_NOTES := 16
+# A stall opening follows all quilts and also needs a same-town train.
+# Market parcels may add a note alongside a reunion and a photograph.
+const MAX_NOTES := 17
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

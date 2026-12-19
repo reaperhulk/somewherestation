@@ -43,6 +43,7 @@ sections = {
     "Platform garden": "garden-project seed-packets gardeners garden-plan garden garden-letter second-bloom garden-finale",
     "Marta’s star club": "star-projects star-invitation dipper star-plan north-star cassiopeia orion lantern-day lanterns",
     "Stained glass": "glass-projects glass-offer glass-blank glass-design-0 glass-plan glass-order glass-letter-0 glass-door-day-0 glass-door-dusk-0 glass-design-1 glass-letter-1 glass-door-day-1 glass-door-dusk-1 glass-design-2 glass-letter-2 glass-door-day-2 glass-door-dusk-2 glass-redesign glass-remade",
+    "Makers’ market": "makers-projects makers-offer makers-first makers-plan makers-ready makers-complete makers-catalog",
     "Valley quilts": "quilt-projects quilt-offer quilt-blank quilt-plan quilt-half quilt-turn quilt-ready quilt-letter-0 quilt-ladder quilt-letter-1 quilt-bend quilt-letter-2 cloth-day-0 cloth-dusk-0 cloth-day-1 cloth-dusk-1 cloth-day-2 cloth-dusk-2",
     "Lost and found": "lost-projects property-0 property-1 property-2 property-3 property-4 property-5 parcel-matched parcel-plan return-cart-0 return-cart-1 return-cart-2 return-cart-3 return-cart-4 return-cart-5 return-ramp parcel-home shelf-clear",
     "Signal line": "signal-projects signal-offer signal-circuit signal-plan signal-creek signal-north signal-east signal-inspection signal-clear",

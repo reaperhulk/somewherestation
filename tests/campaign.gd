@@ -1030,6 +1030,7 @@ func check_glass(s, path: String) -> bool:
 		assert(s.book_pair(pair/3,pair%3) and s.dispatch()>0)
 		assert(s.save_game(path,2)==OK and s.restore(path)==2)
 	assert(s.glassworks.windows.size()==3 and s.glassworks.windows[0]!=original)
+	assert(check_makers(s,path))
 	assert(s.glassworks.latest==0)
 	assert(s.glassworks.replacement==-1 and not s.glassworks.renew(s,3))
 	var cfg := ConfigFile.new()
@@ -1040,7 +1041,7 @@ func check_glass(s, path: String) -> bool:
 	assert(cfg.save(path)==OK and s.restore(path)==2 and s.glassworks.latest==2)
 	cfg.set_value("station","glassworks",[[book.SEED,[1]],[],-1,-1])
 	assert(cfg.save(path)==OK and s.restore(path)==2 and s.glassworks.latest==0)
-	assert(s.glassworks.windows==[book.SEED])
+	assert(s.glassworks.windows==[book.SEED] and not s.makers.number)
 	for invalid in [false,[[[1]],[],0,-1],[[],book.SEED,7,-1],[[],book.SEED,true,-1],[[],[0,1,2,1,2,0,2,0,0],3,-1],[[],book.SEED,0,2]]:
 		cfg.set_value("station","glassworks",invalid)
 		assert(cfg.save(path)==OK and s.restore(path)==2 and s.quilt.given==3)
@@ -1225,4 +1226,35 @@ func check_yard() -> bool:
 	assert(clean.moves==0 and not clean.best[0])
 	s.scales.rear[0] = 3
 	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1 and s.yard.moves==0)
+	return true
+
+func check_makers(s,path: String) -> bool:
+	s.funds = s.makers.FEE-1
+	assert(not s.makers.begin(s))
+	s.funds = 5000
+	for year in 6:
+		var cash: int = s.funds
+		assert(s.makers.begin(s) and s.funds==cash-s.makers.FEE)
+		assert(not s.makers.begin(s) and not s.makers.available(0,0))
+		if year==0:
+			assert(s.donate(0,0) and s.book_pair(0,2) and s.dispatch()>0)
+			assert(s.makers.orders==[[],[],[]])
+		for leg in 3:
+			for f in 3:
+				var p: int = f if leg==2 else (f+1+(leg if year<3 else 1-leg))%3
+				assert(s.makers.available(p,f) and s.book_pair(p,f))
+				var fare: int = s.quote()
+				assert(s.dispatch()==fare and not s.makers.available(p,f))
+				var row = s.register.entries[0]
+				assert(s.register.valid(row,s.day))
+				assert(row.charges.get("Makers’ market",0)==(96 if p==f else 0))
+				assert(s.save_game(path,2)==OK and s.restore(path)==2)
+				assert(s.makers.number==year+1 and s.makers.orders[f].size()==leg+1)
+				assert(s.makers.count()==year*3+(f+1 if leg==2 else 0))
+		assert(s.makers.opened()==3)
+	assert(s.makers.catalog==(1<<18)-1)
+	for bad in [[1,[[1,1],[],[]],0],[1,[[0],[],[]],0],[1,[[],[],[]],1],[2,[[],[],[]],0]]:
+		var other = preload("res://makers.gd").new()
+		other.restore(s,bad)
+		assert(other.number==0)
 	return true

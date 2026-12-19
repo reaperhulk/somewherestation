@@ -324,6 +324,14 @@ Give all three quilts, then open **J → Stained glass**. The freight clerk, In�
 * The glazier installs your pattern when the third row arrives. Read the shopkeeper’s letter and choose **Visit** for a close look. Press **L** for dusk or **H** to hide the controls. Your save includes unfinished designs, delivered rows and installed windows.
 * Once all three doors are complete, browse to any of them and choose **Redesign this window**. Each new commission costs $240. You can move every pane, including formerly pinned pieces. The old pattern stays on the door until all three replacement rows arrive.
 
+### Makers’ market
+
+Once Main Street has all three stained-glass windows, press **J → Makers’ market**. Rent three stalls for $180. Each town needs supplies from both neighbors. You can switch between workshops after any trip.
+
+* Pick a workshop and preview a supplier. The passenger rides to the supplier and the freight goes to the workshop. The first material determines the piece. For example, sending applewood to Red Bluff first makes a grater. Sending tin first makes a lunch box.
+* Bring the other material, then send both passengers and freight to the workshop town to open the stall and earn an extra $96. A donation leaves the order untouched.
+* Open all three stalls to begin another market. The themes rotate through the kitchen, the trail and the evening dance. Check the catalog before choosing a first parcel to collect all 18 pieces. Station notes will take you back to a market in progress.
+
 ### Controls
 
 | Control | Action |

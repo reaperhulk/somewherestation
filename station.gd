@@ -547,6 +547,8 @@ func _unhandled_input(event):
 				return
 			if desk.guide.reading:
 				desk.close()
+			elif desk.page in ["stall","catalog"]:
+				desk.open("makers")
 			elif desk.page=="notes":
 				desk.open("menu")
 			elif desk.page=="finale":
@@ -596,7 +598,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","lost","receipts","quilts","glassworks","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","answer","waybill"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","lost","receipts","quilts","glassworks","makers","stall","catalog","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","answer","waybill"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:
