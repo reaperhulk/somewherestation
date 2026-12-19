@@ -10,6 +10,11 @@ var dial := MeshInstance3D.new()
 var hands: int
 var sleeve: int
 var glove: int
+var forearm: int
+const UPPER := 0.181
+const LOWER := 0.181
+const CUFF := 52
+const BADGE := 53
 var staff: int
 var minute := -1
 var raise_angle := -1.0
@@ -32,7 +37,7 @@ func build(m):
 	m.part(base+Vector3.UP*0.966,Vector3(0.253,0.035,0.253),m.IRON,Vector3.ZERO,1)
 	m.part(base+Vector3.UP*0.982,Vector3(0.258,0.009,0.258),m.BRASS,Vector3.ZERO,1)
 	m.part(base+Vector3.UP*1.041,Vector3(0.284,0.047,0.284),"284051",Vector3.ZERO,1)
-	m.part(base+Vector3(0,1.003,0.143),Vector3(0.059,0.036,0.048),m.BRASS,Vector3(PI/2,0,0),1)
+	m.part(base+Vector3(0,1.003,0.143),Vector3(0.059,0.036,0.048),m.BRASS,Vector3(PI/2,0,0),1,BADGE)
 	for side in [-1,1]:
 		m.part(base+Vector3(side*0.03,0.818,0.111),Vector3(0.077,0.026,0.03),"513122",Vector3(0,side*0.24,-side*0.22),2)
 		m.part(base+Vector3(side*0.058,0.808,0.102),Vector3(0.027,0.014,0.021),"513122",Vector3(0,0,side*0.37),2)
@@ -40,6 +45,11 @@ func build(m):
 		for i in range(first[shape],m.groups[shape].size()):
 			head.append([shape,i,m.groups[shape][i][0]])
 	head.append([m.HEAD,0,m.groups[m.HEAD][0][0]])
+	# Keep the extra sleeve out of the head pivot. The two cuffs
+	# share a finish and measure their braid from the wrist end.
+	m.groups[1][sleeve-2][2].r = CUFF
+	forearm = m.groups[1].size()
+	m.part(base,Vector3.ONE,"284051",Vector3.ZERO,1,CUFF)
 	for side in [-1,1]:
 		m.part(base+Vector3(side*0.051,0.706,0.12),Vector3(0.068,0.074,0.015),"fff0d6",Vector3(0,side*0.31,-side*0.58))
 		m.part(base+Vector3(side*0.029,0.69,0.144),Vector3(0.051,0.036,0.022),"82291b",Vector3(0,0,side*0.19))
@@ -108,15 +118,22 @@ func set_time(day: int, journey: float):
 		for piece in head:
 			parts[piece[0]].set_instance_transform(piece[1],pivot*piece[2])
 	var lift := smoothstep(0.0,0.055,journey)*(1.0-smoothstep(0.314,0.38,journey))
-	var angle := 0.14+lift*(1.79+0.25*sin(journey*TAU*10))
-	if angle==raise_angle:
+	var phase := journey*TAU*10.
+	var angle := 0.14+lift*(1.52+0.12*sin(phase))
+	if angle==raise_angle and lift==0.:
 		return
 	raise_angle = angle
-	var arm := Basis(Vector3.BACK,angle)*Basis(Vector3.RIGHT,-0.37)
-	var hand := SHOULDER-arm.y*0.362
-	parts[1].set_instance_transform(sleeve,Transform3D(arm.scaled_local(Vector3(0.105,0.36,0.108)),SHOULDER-arm.y*0.18))
-	parts[2].set_instance_transform(glove,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*0.111),hand))
-	var pole := Basis(Vector3.BACK,-0.15-0.24*lift)
+	var upper := Basis(Vector3.BACK,angle)*Basis(Vector3.RIGHT,-0.26)
+	var elbow := SHOULDER-upper.y*UPPER
+	# The forearm leads the stroke, then the pole rocks in the grip.
+	# The model lengths stay fixed through the lift and recovery.
+	var bend := 0.052+lift*(0.53+0.31*sin(phase+0.6))
+	var lower := Basis(Vector3.BACK,angle+bend)*Basis(Vector3.RIGHT,-0.48)
+	var hand := elbow-lower.y*LOWER
+	parts[1].set_instance_transform(sleeve,Transform3D(upper.scaled_local(Vector3(0.108,UPPER+0.046,0.11)),(SHOULDER+elbow)*0.5))
+	parts[1].set_instance_transform(forearm,Transform3D(lower.scaled_local(Vector3(0.101,LOWER,0.102)),(elbow+hand)*0.5+lower.y*0.022))
+	var pole := Basis(Vector3.BACK,-0.15-lift*(0.24+0.092*sin(phase-0.43)))
+	parts[2].set_instance_transform(glove,Transform3D(pole.scaled_local(Vector3(0.098,0.115,0.107)),hand))
 	for i in 3:
 		parts[0].set_instance_transform(staff+i,Transform3D(pole.scaled_local(CUTS[i]),hand+pole*OFFSETS[i]))
 

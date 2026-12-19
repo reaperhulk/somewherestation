@@ -41,7 +41,13 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==51.) {
+	if (material==53.) {
+		material = NORMAL.y>0.9 ? -18. : 2.;
+		object_p.xy = vec2(VERTEX.x,-VERTEX.z)*2.;
+	} else if (material==52.) {
+		material = -17.;
+		object_p.y = p.y+size.y*0.5;
+	} else if (material==51.) {
 		material = NORMAL.z>0.9 ? -16. : 2.;
 		object_p.xy = p.xy;
 	} else if (material==50.) {
@@ -542,7 +548,30 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -15.5) {
+	if (material< -17.5) {
+		// Fold five sectors of the cap badge onto one point of the star.
+		vec2 p = object_p.xy;
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.57,0.01,0.35);
+		float r = length(p);
+		float a = abs(mod(atan(p.x,p.y+0.00001)+0.62832,1.25664)-0.62832);
+		float edge = r*(cos(a)+2.75*sin(a));
+		float gold = 1.-smoothstep(0.69-aa,0.69+aa,edge);
+		gold = max(gold,smoothstep(0.72-aa,0.72+aa,r));
+		vec3 brass = vec3(0.94,0.49,0.086)*(1.08+0.29*p.y-0.48*smoothstep(0.89,1.,r));
+		ALBEDO = mix(vec3(0.009,0.028,0.04),brass,gold);
+		NORMAL = normalize(N+0.18*gold*(p.x*TANGENT+p.y*BINORMAL));
+		ROUGHNESS = 0.42;
+		METALLIC = 0.55*gold;
+	} else if (material< -16.5) {
+		float h = object_p.y;
+		float aa = clamp(fwidth(h)*0.5,0.0005,0.02);
+		float braid = min(abs(h-0.045)-0.006,abs(h-0.062)-0.002);
+		float gold = (1.-smoothstep(-aa,aa,braid))*(1.-smoothstep(0.005,0.02,aa));
+		vec3 wool = paint*(0.78+0.28*wear)*(0.64+0.36*smoothstep(0.071,0.075,h));
+		ALBEDO = mix(wool,vec3(0.84,0.45,0.09),gold);
+		METALLIC = 0.27*gold;
+		NORMAL = normalize(mix(NORMAL,N,0.8));
+	} else if (material< -15.5) {
 		vec2 p = object_p.xy;
 		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0004,0.01);
 		float bevel = min(0.042-abs(p.x),0.0235-abs(p.y));

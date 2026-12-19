@@ -311,6 +311,30 @@ func check_crew():
 	assert(crew.last==parked)
 	crew.salute(0.)
 
+func check_signal_arm():
+	var k = game.scenery.platform
+	var prior := Vector3.ZERO
+	var highest := 0.
+	var bend := 0.
+	for step in 161:
+		k.set_time(1,step/400.)
+		var upper: Transform3D = k.parts[1].get_instance_transform(k.sleeve)
+		var lower: Transform3D = k.parts[1].get_instance_transform(k.forearm)
+		var glove: Transform3D = k.parts[2].get_instance_transform(k.glove)
+		var pole: Transform3D = k.parts[0].get_instance_transform(k.staff)
+		var elbow: Vector3 = 2.*upper.origin-k.SHOULDER
+		assert(is_equal_approx(elbow.distance_to(k.SHOULDER),k.UPPER))
+		assert((lower.origin+lower.basis.y.normalized()*(k.LOWER/2.-0.022)).is_equal_approx(elbow))
+		assert(is_equal_approx(elbow.distance_to(glove.origin),k.LOWER))
+		assert(glove.origin.is_equal_approx(pole.origin-pole.basis.y.normalized()*k.OFFSETS[0].y))
+		assert(glove.basis.y.normalized().is_equal_approx(pole.basis.y.normalized()))
+		if step: assert(prior.distance_to(glove.origin)<0.065)
+		prior = glove.origin
+		highest = maxf(highest,prior.y)
+		bend = maxf(bend,upper.basis.y.angle_to(lower.basis.y))
+	assert(highest>1.24 and prior.y<0.78 and bend>0.64)
+	k.set_time(1,0.)
+
 func check_rods():
 	# Read the actual instance transforms. Headless has no instance buffers.
 	var drive = game.mechanism
@@ -511,6 +535,7 @@ func run():
 	assert(ui.page=="")
 	await capture("station")
 	if render:
+		check_signal_arm()
 		check_rods()
 		check_crew()
 	ui.views.pressed.emit()
@@ -993,6 +1018,12 @@ func run():
 				enamel.set_shader_parameter("blink_phase",0.086)
 				await capture("keeper-blink")
 				enamel.set_shader_parameter("blink_phase",-1.)
+				game.focus = Vector3(-1.2,1.24,6.15)
+				game.distance = 1.41
+				game.pitch = 0.07
+				game.yaw = 0.08
+				game.update_view()
+				await capture("keeper-signal")
 			game.focus = Vector3(-0.6,1.15,4.9)
 			game.distance = 11.5
 			game.yaw = -0.58
