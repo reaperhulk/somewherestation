@@ -3592,7 +3592,9 @@ func tastings():
 		if c.first[town]==c.EMPTY: state = "Waiting for a train"
 		elif c.first[town]>=0: state = c.FLAVORS[c.first[town]]+" in the pitcher"
 		button(sheet,s.TOWNS[town]+"    /    "+state,pick_pitcher.bind(town))
-	if c.tasted: button(sheet,"Visit the painted tiles",view.bind(game.blend_view),RED)
+	if c.tasted:
+		button(sheet,"Visit the painted tiles",view.bind(game.blend_view),RED)
+		button(sheet,"See the bottles at the mercantile",view.bind(game.bottle_view))
 	button(sheet,"Back to orders",open.bind("orders"),INK)
 
 func pick_pitcher(town: int):

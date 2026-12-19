@@ -6,6 +6,8 @@ uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable
 uniform sampler2D lanterns : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D sorting_room : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D mercantile : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D cider_window : source_color, filter_linear_mipmap, repeat_disable;
+uniform int bottles = 0;
 uniform vec3 charts;
 uniform int postmarks = 0;
 varying vec2 pane;
@@ -39,7 +41,19 @@ vec3 shop_room(vec2 at, vec2 ray, float aa, float business) {
 	vec2 back = at-ray*0.41;
 	vec3 oak = vec3(0.26,0.091,0.025);
 	vec3 room;
-	if (business<4.5) {
+	// The right sash holds three town signs and nine numbered bottles.
+	// Redirect unearned bays to the empty fourth row of the same texture.
+	if (business==6. && bottles!=0) {
+		vec2 grid = clamp((pane-ray*0.023/extent)*vec2(4.,-3.38)+vec2(2.,1.304),vec2(0.),vec2(3.999,2.999));
+		int col = int(grid.x);
+		int id = int(grid.y)*3+col-1;
+		vec2 uv = grid*0.25;
+		if (col>0 && (bottles & (1<<max(0,id)))==0) {
+			uv.y = (3.+fract(grid.y))*0.25;
+		}
+		return textureGrad(cider_window,uv,dFdx(grid)*0.25,dFdy(grid)*0.25).rgb*(0.98+0.36*dusk);
+	}
+	if (business!=5.) {
 		// Eight bottles across four shelves, keeping the original spacing.
 		room = texture(mercantile,back*vec2(7.3/8.,-3.9/4.)).rgb;
 	} else {

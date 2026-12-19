@@ -17,7 +17,9 @@ var fair_batches := {}
 const PRINT_LAYER := 2
 const PRINT_BOUNDS := AABB(Vector3(-6.8,0,-0.4),Vector3(2.8,1.91,2.7))
 const SHOP_GLASS := 3
+const CIDER_WINDOW := 6
 const SHOP_X := [-5.15,-1.07,3.01]
+const STORE_WINDOW := Vector3(SHOP_X[1]+3.46*0.31,1.16,-0.96)
 var glass: ShaderMaterial
 var track: MeshInstance3D
 var clearance_samples := []
@@ -689,7 +691,7 @@ func house(x,z,w,h,paint,station := false,shop := 0):
 		if station:
 			part(Vector3(wx,1.16,z+1.16),Vector3(0.651,0.846,0.042),"ffbe56",Vector3.ZERO,4,OFFICE)
 		else:
-			part(Vector3(wx,1.16,z+1.16),Vector3(0.655,0.858,0.04),"ffbe56",Vector3.ZERO,4,SHOP_GLASS+shop-1)
+			part(Vector3(wx,1.16,z+1.16),Vector3(0.655,0.858,0.04),"ffbe56",Vector3.ZERO,4,CIDER_WINDOW if shop==2 and side==1 else SHOP_GLASS+shop-1)
 			part(Vector3(wx,0.655,z+1.18),Vector3(0.876,0.072,0.19),"dbad6d")
 			part(Vector3(wx,1.68,z+1.16),Vector3(0.864,0.064,0.14),"dbad6d")
 	part(Vector3(x,0.86,z+1.12),Vector3(0.68,1.72,0.13),GREEN)
@@ -1035,7 +1037,8 @@ func storefront(level: int):
 	part(lock+Vector3(0,0.025,0.054),Vector3(0.076,0.076,0.066),"ffefc9",Vector3.ZERO,2)
 	part(Vector3(x,1.747,-0.985),Vector3(0.862,0.113,0.163),trim)
 	var coat: String = ["4a5570","722d38","a87944"][level-1]
-	var clerk := Vector3(x+1.16,0.29,-0.4)
+	# Leave the cider display visible from the boardwalk.
+	var clerk := Vector3(x+(0.51 if level==2 else 1.16),0.29,-0.4)
 	figure(clerk,coat,WOOD,"b66e42",1.0,level==2)
 	part(clerk+Vector3(0,0.799,-0.053),Vector3(0.206,0.174,0.142),"462822",Vector3.ZERO,2)
 	for side in [-1,1]:
@@ -1246,6 +1249,9 @@ static func blend_tile(index: int) -> Vector3:
 
 func display_blends(mask: int):
 	if tile_glaze: tile_glaze.set_shader_parameter("blends",mask)
+	if glass:
+		if mask: glass.set_shader_parameter("cider_window",preload("res://art/cider_window.png"))
+		glass.set_shader_parameter("bottles",mask)
 
 static func cider_label(index: int) -> Vector3:
 	return Vector3(CIDER_FOCUS.x+(index-2.5)*LABEL_STEP,1.438,2.246)

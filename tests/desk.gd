@@ -5441,6 +5441,17 @@ func check_blend_tiles():
 	case_key(KEY_UP)
 	assert(ui.guide.selected==0)
 	ui.open("tastings")
+	press("See the bottles at the mercantile")
+	assert(game.focus==game.Model.STORE_WINDOW and game.porch==1 and game.view_book.valid(game.view_book.snapshot(game)))
+	assert(game.street.glass.get_shader_parameter("bottles")==257)
+	var saved: Array = game.view_book.slots[0]
+	game.view_book.slots[0] = game.view_book.snapshot(game)
+	game.reset_view()
+	game.view_book.recall(0,game)
+	game.view_book.slots[0] = saved
+	assert(game.focus==game.Model.STORE_WINDOW and game.porch==1)
+	await capture("bottles-pair")
+	ui.open("tastings")
 	press("Visit the painted tiles")
 	assert(ui.guide.visible and ui.guide.selected==6)
 	for i in 9:
@@ -5456,6 +5467,10 @@ func check_blend_tiles():
 	await capture("blend-tiles")
 	game.build_shop(4)
 	assert(game.street.tile_glaze.get_shader_parameter("blends")==511)
+	assert(game.street.glass.get_shader_parameter("bottles")==511)
+	game.bottle_view()
+	await capture("bottles-full")
+	game.blend_view()
 	game.orbit(Vector2(31,3))
 	game.zoom_by(0.94)
 	game.update_view()

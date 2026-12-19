@@ -360,6 +360,8 @@ After the sixth order, Inés fits nine tiles to the counter. Each blend you serv
 
 Choose **Visit the painted tiles** in Cider tastings for a close look. Click a colored tile or use **← / →** and **Return** to read the story. **Esc** returns to the same tile. At the full stall, press **↓** to move from the shipping labels to the tiles and **↑** to go back.
 
+After your first blend, choose **See the bottles at the mercantile** in Cider tastings. Inés keeps one numbered bottle of each blend in the right window. Read across each town’s shelf from honey and pear to chile and pear, then chile and honey. Empty spaces show which pairs you still have to try. You can save this close-up in **Favorite views** and come back as the shelves fill.
+
 ### North Row
 
 After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.
@@ -1045,7 +1047,7 @@ To update the displayed quilts after changing the puzzle patterns, run `godot --
 
 The hotel portraits share a single texture. After changing the passengers, run `godot --audio-driver Dummy --resolution 640x840 -s tests/guest_art.gd` on a graphical display and then `godot --headless --import`. This renders the three miniatures into `art/guests.png` so reading a letter costs no additional 3D view.
 
-Run `python3 tests/office.py` and `python3 tests/mercantile.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room and store shelves. Reimport `art/office.png` and `art/mercantile.png` with mipmaps enabled.
+Run `python3 tests/office.py`, `python3 tests/mercantile.py` and `python3 tests/cider_window.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room, store shelves and cider display. Reimport `art/office.png`, `art/mercantile.png` and `art/cider_window.png` with mipmaps enabled.
 
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 

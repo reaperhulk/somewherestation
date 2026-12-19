@@ -1361,6 +1361,14 @@ func cider_view():
 	distance = 4.35
 	update_view()
 
+func bottle_view():
+	window_view(1)
+	focus = Model.STORE_WINDOW
+	yaw = 0.
+	pitch = 0.
+	distance = 2.02
+	update_view()
+
 func blend_view():
 	street_view()
 	focus = Model.BLEND_FOCUS
