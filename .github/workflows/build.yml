@@ -9,8 +9,12 @@ on:
         description: Record a Linux MP4 tour
         type: boolean
         default: false
+      special:
+        description: Record the first night train with Marta on Linux
+        type: boolean
+        default: false
       homeward:
-        description: Record just the Homeward special on Linux
+        description: Record the Homeward special on Linux
         type: boolean
         default: false
       metal:
@@ -63,7 +67,7 @@ jobs:
           grep -E "BENCH|TOWN" build/*.log >> "$GITHUB_STEP_SUMMARY"
           python3 tests/budget.py
       - name: Film on Linux
-        if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.homeward)
+        if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.special || inputs.homeward)
         run: |
           sudo apt-get install -y ffmpeg
           export PATH="$HOME/.local/bin:$PATH"
@@ -71,8 +75,11 @@ jobs:
             xvfb-run -a bash tests/film.sh
             python3 tests/review.py --films
           else
-            xvfb-run -a bash tests/film.sh --homeward
-            python3 tests/review.py --homeward
+            clips=()
+            if [[ "${{ inputs.special }}" == true ]]; then clips+=(--special); fi
+            if [[ "${{ inputs.homeward }}" == true ]]; then clips+=(--homeward); fi
+            xvfb-run -a bash tests/film.sh "${clips[@]}"
+            python3 tests/review.py "${clips[@]}"
           fi
       - uses: actions/upload-artifact@v7.0.2
         with:

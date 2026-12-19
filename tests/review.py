@@ -50,12 +50,13 @@ sections = {
     "Controls and settings": "projects views favorites-empty favorites menu resume station-notes notes-second",
 }
 gallery = []
-if "--films" in sys.argv or "--homeward" in sys.argv:
+selected = {clip for clip in ("special", "homeward") if "--"+clip in sys.argv}
+if "--films" in sys.argv or selected:
     gallery.append('<h2>On the line</h2><div class="films">')
     for clip, poster, caption in [
         ("boarding", "band-boarding", "All aboard for Silver Bend"),
         ("water", "water-crane", "Water for No. 7"),
-        ("special", "special-engine", "The first night train"),
+        ("special", "first-light", "The first night train · Marta lights the lamps"),
         ("homeward", "homeward-0", "Home from the orchard · Singing round"),
         ("departure", "driving-wheels", "No. 7 leaves the station"),
         ("crossing", "creek", "Wheels over the creek"),
@@ -64,7 +65,7 @@ if "--films" in sys.argv or "--homeward" in sys.argv:
         ("concert", "concert", "The valley fair waltz"),
         ("tour", "diorama", "Around the valley · silent"),
     ]:
-        if "--films" not in sys.argv and clip != "homeward":
+        if "--films" not in sys.argv and clip not in selected:
             continue
         if not (build / (clip+".mp4")).stat().st_size:
             raise ValueError(f"Empty film {clip}")

@@ -14,6 +14,8 @@ func record():
 		var passenger := (trip+1)%3
 		assert(s.book_pair(passenger,(passenger+1)%3) and s.serve(2))
 		assert(s.dispatch()>0)
+		if not homeward and s.seats.aboard==0:
+			assert(s.seats.choose(s,0,0))
 		s.improve()
 	assert(s.charter.connections()==9 and s.level==4)
 	if homeward:
@@ -25,6 +27,8 @@ func record():
 			assert(s.book_pair(town,s.picnic.freight(s,town)))
 			if not (s.done&4): assert(s.serve(2))
 			assert(s.dispatch()>0 and s.picnic.vote(town,int(town!=0)))
+	else:
+		assert(s.charter.invite(s,0))
 	var page := "picnic" if homeward else "finale"
 	var day: int = s.day
 	game.build_shop(4)
@@ -35,12 +39,19 @@ func record():
 	assert(game.special and game.special.homeward==homeward)
 	if homeward:
 		assert(game.coach_panels.places==2 and game.band.stream==game.special.PICNIC_SCORES[1])
-	assert(game.rail_sound.valve.playing)
+	else:
+		assert(game.special.first_light and game.special.lines[3][1]==s.charter.FIRST_LIGHT[0][0])
+		assert(game.band.stream==preload("res://audio/fair.wav"))
+	assert(game.band.playing and game.rail_sound.valve.playing)
 	for frame in 384:
 		game.record_train = frame<359
 		if frame:
 			game._process(1./24.)
 		assert(game.special.scene==frame/96 or (frame%96==0 and game.special.scene==frame/96-1))
+		if not homeward and frame in [288,312,360]:
+			assert((game.lamps[0].light_energy>1)==(frame>=312))
+			assert((game.lamps[1].light_energy>1)==(frame>=360))
+			if frame==312: assert(game.special.letter.text==s.charter.FIRST_LIGHT[0][0])
 		await RenderingServer.frame_post_draw
 	game._process(0.05)
 	assert(game.desk.page==page and s.day==day)

@@ -21,13 +21,19 @@ film_train() {
   test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/${clip}.mp4)" = aac
   test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/${clip}.mp4)" -ge 120
   if (( ${#trim[@]} )); then
-    test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/${clip}.mp4)" -eq 384
+    python3 tests/film_score.py "$clip"
   fi
   # A silent track can pass the stream check even when no exhaust was recorded.
   ffmpeg -v error -i build/${clip}.mp4 -vn -ac 1 -f s16le - | python3 -c 'import array,sys; assert max(array.array("h", sys.stdin.buffer.read()))>100'
 }
-if [ "${1:-}" = --homeward ]; then
-  film_train homeward --homeward
+if (( $# )); then
+  for choice in "$@"; do
+    case "$choice" in
+      --special) film_train special ;;
+      --homeward) film_train homeward --homeward ;;
+      *) echo "Unknown film $choice" >&2; exit 2 ;;
+    esac
+  done
   exit 0
 fi
 godot --resolution 960x540 --write-movie build/tour.avi --fixed-fps 24 -- --bench
