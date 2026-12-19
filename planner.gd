@@ -30,6 +30,7 @@ func effects(s, p: int, f: int) -> Array:
 	if job>=0: result.append("Switch crew    /    "+s.yard.repairs.JOBS[job])
 	var slide: int = s.yard.pending(s,p,f)
 	if slide>=0: result.append("Music for "+s.yard.TITLES_ON_GLASS[slide])
+	if s.sketchbook.rides(s,p,f): result.append("Sketchbook    /    Page %d"%(s.sketchbook.pages.size()+1))
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
 	if s.keepsakes.rides(s,p,f):
@@ -133,6 +134,7 @@ func tag(s, p: int, f: int) -> String:
 	if s.spares.rides(s,p,f): return "Second use"
 	if s.yard.repairs.pending(s,p,f)>=0: return "Switch crew"
 	if s.yard.pending(s,p,f)>=0: return "Lantern music"
+	if s.sketchbook.rides(s,p,f): return "Sketchbook"
 	if not s.celebrated:
 		var count: int = s.charter.awards(s,p,f).size()
 		if count>0:

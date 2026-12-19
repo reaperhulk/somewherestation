@@ -1036,7 +1036,40 @@ func check_supper() -> bool:
 	assert(split.charter.supper(split)==split.charter.TAKE_KEY[0][1]+" "+split.charter.SEND_HOME[0][1])
 	return endings.size()==36
 
+func check_sketchbook():
+	var empty = Service.new()
+	assert(not empty.sketchbook.pack(empty,0))
+	for pick in 2:
+		for first in 3:
+			for step in [1,2]:
+				var s = Service.new()
+				for i in 9:
+					assert(s.book_pair(i/3,i/3) and s.serve(2) and s.dispatch()>0)
+					assert(s.tags.choose(s,i,pick))
+				var book = s.sketchbook
+				for bad in [[1,1],[-1,2,2],[2,3],[-1,"x"],[1.2],[-2],false]:
+					book.restore(s,bad)
+					assert(book.pages.is_empty() and book.packed==-1)
+				for row in 3:
+					var town: int = (first+step*row)%3
+					assert(book.pack(s,town))
+					assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
+					assert(book.packed==town and book.pages.size()==row)
+					assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+					book = s.sketchbook
+					assert(book.packed==town and book.pages.size()==row)
+					var freight := (town+1+pick)%3
+					assert(book.route(s,town)==town*3+freight)
+					assert(s.book_pair(town,freight) and s.serve(2))
+					var fare: int = s.quote()
+					assert(s.dispatch()==fare and book.pages[row]==town)
+					assert(book.packed==-1 and not book.pack(s,town))
+					assert("Sketchbook" in str(s.register.entries[0].notes))
+				assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+				assert(s.sketchbook.pages==book.pages)
+
 func check_tags():
+	check_sketchbook()
 	var complete = Service.new()
 	complete.stamps.fill(3)
 	assert(not complete.tags.finished(complete))

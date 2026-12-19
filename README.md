@@ -51,6 +51,14 @@ After your first mark, choose **See the boxcar paintings** in the freight album.
 
 Earn all nine stamps and mark every tag to read **The porter’s last round** in the album. Each stop on his walk recalls the three choices you made for that town.
 
+### The traveling sketchbook
+
+Open **Shift + Y → The porter’s last round → The traveling sketchbook** after marking all nine shipments and earning all nine stamps. Choose a passenger town to draw the first page. Its painting in the top row of the boxcar decides the freight address. The next town draws from the middle row and the last town from the bottom row.
+
+Choose **Preview train** to check the route before booking. You can unpack a blank page and change your mind. District jobs and unrelated trains leave the book safely at the depot. Each matching departure adds a page and a line in the register, with no change to the fare.
+
+All six town orders work. The last town binds the depot copy. Reopen the sketchbook to see your three paintings, read their stories and find out how the cover was made.
+
 ### Take a window seat
 
 During each of the nine charter passenger journeys, press **1** or choose **Window seat** to sit beside a traveler. The train pauses while you read. Help Marta trace the pass on her map, offer Ben some advice about horses or coax a first solo from a young cornet player. Pick one of two responses to keep that memory, or press **Esc** to carry on without choosing. Neither response changes the fare or stamps.

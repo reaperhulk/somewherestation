@@ -42,6 +42,7 @@ var scales := preload("res://freight_scales.gd").new()
 var picnic := preload("res://picnic.gd").new()
 var introductions := preload("res://introductions.gd").new()
 var keepsakes := preload("res://pass_it_on.gd").new()
+var sketchbook := preload("res://sketchbook.gd").new()
 var tags := preload("res://freight_tags.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
@@ -385,6 +386,7 @@ func dispatch() -> int:
 	if keepsakes.rides(self,town,manifest[1]): notes.append(keepsakes.deliver(self))
 	if spares.carries_paper(self,town,manifest[1]): notes.append(spares.send_paper(self))
 	if spares.rides(self,town,manifest[1]): notes.append(spares.deliver(self))
+	if sketchbook.rides(self,town,manifest[1]): notes.append(sketchbook.arrive(self))
 	if supper.matches(self,town,manifest[1]): notes.append(supper.deliver(town))
 	var slide: int = yard.pending(self,town,manifest[1])
 	if slide>=0:
@@ -547,6 +549,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","spares",spares.choices+spares.dates+[spares.parcel])
 	if scales.rear.count(3)<9:
 		data.set_value("station","scales",scales.rear)
+	if sketchbook.packed>=0 or not sketchbook.pages.is_empty():
+		data.set_value("station","sketchbook",[sketchbook.packed]+sketchbook.pages)
 	if tags.choices.count(-1)<9:
 		data.set_value("station","freight_tags",tags.choices)
 	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
@@ -701,6 +705,8 @@ func try_restore(path: String) -> int:
 		yard.restore_encores(data.get_value("station","encores",false),day)
 	tags = preload("res://freight_tags.gd").new()
 	tags.restore(self,data.get_value("station","freight_tags",[]))
+	sketchbook = preload("res://sketchbook.gd").new()
+	sketchbook.restore(self,data.get_value("station","sketchbook",[]))
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))
 	charter.restore_freight(self,data.get_value("station","early_freight",false))

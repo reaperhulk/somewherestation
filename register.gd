@@ -17,7 +17,8 @@ const MAX_CHARGES := 15
 # Two copies of a local story earn one reply.
 # The porter can also carry a reunion keepsake.
 # A switch crew order can ride on a lantern train.
-const MAX_NOTES := 24
+# A sketchbook page may ride on the same service.
+const MAX_NOTES := 25
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

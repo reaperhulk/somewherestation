@@ -142,7 +142,13 @@ func album(ui) -> Array:
 	var s = ui.s
 	ui.heading(title())
 	if finished(s):
-		ui.copy("The porter has painted your nine choices on the boxcar. Open a tag to read its story or follow him on his last round.")
+		var book = s.sketchbook
+		if book.packed>=0:
+			ui.copy("Sketchbook page %d    •    %s passengers and %s freight. Open the porter’s last round to preview the train."%[book.pages.size()+1,s.TOWNS[book.packed],s.TOWNS[book.route(s,book.packed)%3]])
+		elif book.pages.size()==3:
+			ui.copy("Your depot copy is bound. Open the porter’s last round to read the traveling sketchbook.")
+		else:
+			ui.copy("The porter has painted all nine choices on the boxcar. Follow him on his last round to send the traveling sketchbook.")
 	else:
 		ui.copy("Open a tag to mark it or read its story. Choose a shipment still due to preview a train. Each town fills its column from the top.")
 	var grid := GridContainer.new()

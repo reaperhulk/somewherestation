@@ -761,11 +761,14 @@ func open(which: String):
 		"tag_album":
 			if previous not in ["freight_tag","tag_due","porter_round"]: tag_index = s.tags.first(s)
 			tag_cells = s.tags.album(self)
+		"sketchbook":
+			s.sketchbook.show_book(self)
 		"porter_round":
 			heading("The porter’s last round")
 			for town in 3:
 				label(sheet,s.TOWNS[town],18,GREEN,true)
 				copy(s.tags.round_story(town))
+			button(sheet,"The traveling sketchbook    /    %d of 3"%s.sketchbook.pages.size(),open.bind("sketchbook"),RED)
 			button(sheet,"Back to freight tags    /    Esc",open.bind("tag_album"),INK)
 		"tag_due":
 			var town := tag_index/3
@@ -1682,6 +1685,12 @@ func mark_tag(pick: int):
 	game.desk_sound(game.CHECK_MARK if pick==0 else game.LOOP_MARK)
 	open("freight_tag")
 	game.store_progress()
+
+func pack_page(town: int):
+	if page!="sketchbook" or not s.sketchbook.pack(s,town): return
+	game.desk_sound(game.LEAF)
+	game.store_progress()
+	open("sketchbook")
 
 func leave_tag():
 	if tag_return in ["","boxcar"]: close()
