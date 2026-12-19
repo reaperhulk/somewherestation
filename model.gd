@@ -73,15 +73,16 @@ const BOXCAR := 42
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
-static var stone_paints := {}
+static var linear_paints := {}
 
-# Match the original 2.2 power curve once per paint. The stone shader
-# receives linear values through the floating-point instance buffer.
-static func stone_paint(paint: String) -> Color:
-	if not stone_paints.has(paint):
+# Finishes and stone use the same 2.2 curve. Convert each tint once and
+# pass it through the floating-point instance buffer. Round props, faces
+# and glass retain their own material conventions.
+static func linear_paint(paint: String) -> Color:
+	if not linear_paints.has(paint):
 		var c := Color(paint)
-		stone_paints[paint] = Color(pow(c.r,2.2),pow(c.g,2.2),pow(c.b,2.2))
-	return stone_paints[paint]
+		linear_paints[paint] = Color(pow(c.r,2.2),pow(c.g,2.2),pow(c.b,2.2))
+	return linear_paints[paint]
 
 static func noise_texture() -> Texture2D:
 	if not grain:
@@ -108,7 +109,7 @@ func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shap
 			finish_id = 1
 		else:
 			finish_id = 0
-	var color := stone_paint(paint) if shape==3 else Color(paint)
+	var color := Color(paint) if shape==2 or shape==4 or shape==HEAD else linear_paint(paint)
 	groups[shape].append([transform_part,color,Color(finish_id,p.x,p.z,boards)])
 
 func post(x, z, h, color, width = 0.1):

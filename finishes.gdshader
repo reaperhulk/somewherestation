@@ -19,7 +19,6 @@ uniform bool platform_cutaway;
 
 varying vec2 metres;
 varying float material;
-varying vec3 base_paint;
 varying vec3 object_p;
 
 void vertex(){
@@ -165,7 +164,6 @@ void vertex(){
 		float phase = TIME*(1.3+0.12*profile)+float(slot)*2.3;
 		object_p.z = (VERTEX.y+0.38)*(0.062*sin(phase)+0.027*sin(phase*2.));
 	}
-	base_paint = pow(COLOR.rgb,vec3(2.2));
 }
 
 float cart_shade(vec2 at, vec4 pose, float weight) {
@@ -181,7 +179,7 @@ float cart_shade(vec2 at, vec4 pose, float weight) {
 }
 
 void fragment(){
-	vec3 paint = base_paint;
+	vec3 paint = COLOR.rgb;
 	bool stone = (material>2.5 && material<3.5) || (material< -1.5 && material> -3.5);
 	bool roof = material>3.5 && material<4.5;
 	bool metal = (material>1.5 && material<2.5) || material>33.5;

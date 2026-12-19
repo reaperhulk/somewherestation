@@ -258,7 +258,14 @@ func _init():
 		first.part(Vector3.ZERO,Vector3.ONE,"73422b",Vector3.ZERO,shape)
 	var paint := Color("73422b")
 	assert(first.groups[2][0][1]==paint)
-	assert(first.groups[3][0][1].is_equal_approx(Color(pow(paint.r,2.2),pow(paint.g,2.2),pow(paint.b,2.2))))
+	var linear := Color(pow(paint.r,2.2),pow(paint.g,2.2),pow(paint.b,2.2))
+	assert(first.groups[3][0][1].is_equal_approx(linear))
+	# Check the colors before upload so the dummy renderer can run this too.
+	var palette_size: int = first.linear_paints.size()
+	for shape in [0,1,4,5]:
+		second.part(Vector3.ZERO,Vector3.ONE,"73422b",Vector3.ZERO,shape)
+		assert(second.groups[shape][0][1].is_equal_approx(paint if shape==4 else linear))
+	assert(first.linear_paints.size()==palette_size)
 	first.finish()
 	assert(first.get_child_count()==2)
 	for node in first.get_children():
