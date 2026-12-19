@@ -8,6 +8,8 @@ const RED = "963e27"
 var game
 var s
 var page := ""
+var fiddle: AudioStreamPlayer
+var listen_button: Button
 var notes := preload("res://station_notes.gd").new()
 var guide := preload("res://pin_guide.gd").new()
 var scale_index := -1
@@ -495,6 +497,7 @@ func set_desk_focus(enabled: bool):
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	clear_fiddle()
 	guide.reading = false
 	set_desk_focus(true)
 	page = ""
@@ -509,6 +512,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	clear_fiddle()
 	set_desk_focus(false)
 	# Keep the fare preview across ledger visits without retaining freed controls.
 	if planner and page=="planner":
@@ -1753,6 +1757,32 @@ func guest_card():
 		copy("Hotel stays pause during donated trips. Cancel the donation in Town to plan this trip.")
 	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
 
+func clear_fiddle():
+	if fiddle:
+		fiddle.stop()
+		fiddle.queue_free()
+		fiddle = null
+		listen_button = null
+
+func fiddle_caption():
+	if not fiddle: return
+	if game.muted:
+		fiddle.stop()
+		listen_button.text = "Unmute    /    M"
+	else:
+		var part: String = ["River drone","Orchard strings","Bandstand horn"][s.hotel.homes[guide.selected]]
+		listen_button.text = ("Stop" if fiddle.playing else "Listen")+"    /    L    •    "+part+"    •    M to mute"
+
+func play_fiddle():
+	if not fiddle: return
+	if game.muted: game.toggle_sound()
+	elif fiddle.playing: fiddle.stop()
+	else:
+		game.chime.silence()
+		game.band.stop()
+		fiddle.play()
+	fiddle_caption()
+
 func souvenir():
 	var inn = s.hotel
 	var item: int = guide.selected
@@ -1770,6 +1800,14 @@ func souvenir():
 	copy(inn.WORKS[item][1])
 	label(sheet,"A letter from %s to %s"%[s.TOWNS[town],inn.GUEST[item/3]],19,GREEN,true)
 	copy("“"+inn.THANKS[item][town]+"”")
+	if item/3==1:
+		fiddle = AudioStreamPlayer.new()
+		fiddle.stream = load("res://audio/fiddle_%d_%d.ogg"%[item%3,town])
+		fiddle.volume_db = -4.
+		fiddle.finished.connect(fiddle_caption)
+		add_child(fiddle)
+		listen_button = button(sheet,"",play_fiddle,RED)
+		fiddle_caption()
 	button(sheet,"Back to the balcony",close,INK)
 
 func workroom():

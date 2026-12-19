@@ -244,6 +244,7 @@ func _ready():
 
 func toggle_sound():
 	muted = not muted
+	if desk.fiddle: desk.fiddle_caption()
 	ambience.mix_at(evening,persist and not muted)
 	if muted:
 		chime.silence()
@@ -585,6 +586,10 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.fiddle and event.keycode in [KEY_M,KEY_L]:
+			if event.keycode==KEY_M: toggle_sound()
+			elif not muted: desk.play_fiddle()
+			return
 		if desk.page=="mandolin":
 			if event.keycode==KEY_M:
 				toggle_sound()

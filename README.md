@@ -297,6 +297,8 @@ After your first delivery, select **See the balcony pictures** in that guest’s
 
 Click a picture or its ribbon to read a thank-you letter from the receiving town. Each of the nine works has a different reply for each town. Use **← / →** to browse delivered pieces across all three windows and **Return** to open a letter. **Esc** returns to the same picture. Press **H** to hide the controls for a photograph.
 
+In Julián’s letters select **Listen** or press **L** to play or stop his fiddle. *The ferry bell*, *Picking time* and *Two bows* each have three arrangements. Red Bluff adds a low drone, Cottonwood adds plucked strings and Silver Bend adds a horn. The freight stop you chose on the trip home determines the arrangement. **M** toggles sound. Unmuting leaves the tune stopped so you can start it again from the beginning. Leaving the letter stops it too.
+
 ### Rosa’s camera
 
 After the three guests sign out, open **Town → Copper Hotel → Rosa’s camera**. Pick a scene and dispatch any train. The trip pauses beside the depot, on the creek trestle or at the east tunnel. There’s no time limit. Drag to orbit, pinch or scroll to zoom, and use two fingers to pan. Shaded edges show which parts of the window will be cropped from the print.
@@ -574,6 +576,8 @@ The lantern view was still above its 41-call reference after the pump change. Th
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
 The three Valley specials and two versions of the Homeward special have original 16-second stereo scores. Run `python3 tests/special_music.py` with NumPy and FFmpeg with libvorbis to synthesize them. Run `python3 tests/day_off_music.py` for the nine notes at the counter and the flute and horn tune on the stationmaster’s day off. Run `python3 tests/lantern_music.py` with the same dependencies to recreate the six 16-second lantern accompaniments. All three scripts use the instruments in `tests/instruments.py`. The lantern show stops the station band and loads only the current slide’s music. The dedication keeps its shorter waltz so the train finishes the circuit on its own. The Linux film workflow mutes each special for one second, compares the resumed music to the source recording and checks for silence after leaving the ride.
+
+Run `python3 tests/fiddle.py` with NumPy, SciPy and FFmpeg with libvorbis to render the nine stereo arrangements for the hotel. The synthesizer uses a bowed string with a short burst of bow noise, a resonant body and delayed vibrato. Opening a letter loads only its arrangement. Starting the fiddle stops the fair waltz.
 
 The four mandolin samples pair two slightly detuned strings per pitch. Run `python3 tests/mandolin.py` with NumPy to regenerate them.
 
