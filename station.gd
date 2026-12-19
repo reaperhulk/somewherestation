@@ -1660,11 +1660,13 @@ static func behind_depot(eye: Vector3) -> bool:
 	return true
 
 var driver_pixels := 0.
+var pixels_at_unit_depth := 0.
 
 func scale_view():
 	scenery.scatter.frame(camera)
 	var viewport := get_viewport()
-	driver_pixels = viewport.size.y*viewport.scaling_3d_scale*mechanism.RADIUS/tan(deg_to_rad(camera.fov*0.5))
+	pixels_at_unit_depth = viewport.size.y*viewport.scaling_3d_scale*0.5/tan(deg_to_rad(camera.fov*0.5))
+	driver_pixels = pixels_at_unit_depth*(2.*mechanism.RADIUS)
 	fit_drivers()
 
 func fit_drivers():
@@ -1674,6 +1676,10 @@ func fit_drivers():
 	var depth := (camera.position-center).dot(camera.basis.z)
 	mechanism.drivers.select_detail(depth-0.65,driver_pixels)
 	cars[0].metalwork.select_detail(mechanism.drivers.small)
+	# The tender follows a different arc. Bound the coal separately
+	# so zooming in from behind the engine keeps the full load.
+	var pile: Vector3 = cars[1].transform*Vector3(-0.33,1.55,0)
+	cars[1].bunker.select_detail((camera.position-pile).dot(camera.basis.z)-0.82,pixels_at_unit_depth)
 
 func update_view():
 	# Leave stationary stock alone while the windmill and steam animate.

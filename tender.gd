@@ -2,30 +2,42 @@ extends MeshInstance3D
 
 # The tank, bunker and load move as one. Keep them in one cached surface.
 static var casting: ArrayMesh
-const COLS := 9
-const ROWS := 7
+static var distant: ArrayMesh
+var small := false
 
 func _init():
 	if not casting:
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var box := BoxMesh.new().get_mesh_arrays()
-		panel(tool,box,Vector3(0,0.64,0),Vector3(2.12,0.21,1.04),0)
-		panel(tool,box,Vector3(0,1.06,0),Vector3(1.99,0.74,1.01),1)
-		for x in [-0.965,0.31]:
-			panel(tool,box,Vector3(x,1.49,0),Vector3(0.05,0.19,0.965),2)
-		for z in [-0.466,0.466]:
-			panel(tool,box,Vector3(-0.3275,1.467,z),Vector3(1.23,0.13,0.034),2)
-		load_coal(tool)
-		tool.index()
-		casting = tool.commit()
 		var paint := ShaderMaterial.new()
 		paint.shader = preload("res://tender.gdshader")
 		paint.set_shader_parameter("wood",preload("res://art/timber.png"))
 		paint.set_shader_parameter("grit",preload("res://art/grit.png"))
 		paint.set_shader_parameter("lining",preload("res://art/tender.png"))
-		casting.surface_set_material(0,paint)
+		casting = build(9,7,paint)
+		distant = build(5,4,paint)
 	mesh = casting
+
+# One near lump spans about 0.14 units. Change the grid below four
+# internal pixels per lump and keep the current grid in the overlap.
+func select_detail(depth: float, pixels_at_unit_depth: float):
+	var reduced := depth*(32. if small else 27.)>pixels_at_unit_depth
+	if reduced==small: return
+	small = reduced
+	mesh = distant if small else casting
+
+func build(cols: int, rows: int, paint: ShaderMaterial) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var box := BoxMesh.new().get_mesh_arrays()
+	panel(tool,box,Vector3(0,0.64,0),Vector3(2.12,0.21,1.04),0)
+	panel(tool,box,Vector3(0,1.06,0),Vector3(1.99,0.74,1.01),1)
+	for x in [-0.965,0.31]:
+		panel(tool,box,Vector3(x,1.49,0),Vector3(0.05,0.19,0.965),2)
+	for z in [-0.466,0.466]:
+		panel(tool,box,Vector3(-0.3275,1.467,z),Vector3(1.23,0.13,0.034),2)
+	load_coal(tool,cols,rows)
+	tool.index()
+	tool.set_material(paint)
+	return tool.commit()
 
 func panel(tool: SurfaceTool, box: Array, center: Vector3, size: Vector3, finish: int):
 	for i in box[Mesh.ARRAY_INDEX]:
@@ -33,22 +45,22 @@ func panel(tool: SurfaceTool, box: Array, center: Vector3, size: Vector3, finish
 		tool.set_normal(box[Mesh.ARRAY_NORMAL][i])
 		tool.add_vertex(center+box[Mesh.ARRAY_VERTEX][i]*size)
 
-func load_coal(tool: SurfaceTool):
+func load_coal(tool: SurfaceTool, cols: int, rows: int):
 	# Jitter the shared valleys, then split each lump along a short ridge.
 	# Sink the outer row into the bunker walls to seal the silhouette.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 902
 	var seams := PackedVector3Array()
-	for row in ROWS+1:
-		for col in COLS+1:
-			var u := (col+(0. if col in [0,COLS] else rng.randf_range(-0.18,0.18)))/COLS
-			var v := (row+(0. if row in [0,ROWS] else rng.randf_range(-0.18,0.18)))/ROWS
+	for row in rows+1:
+		for col in cols+1:
+			var u := (col+(0. if col in [0,cols] else rng.randf_range(-0.18,0.18)))/cols
+			var v := (row+(0. if row in [0,rows] else rng.randf_range(-0.18,0.18)))/rows
 			var mound := sin(PI*u)*sin(PI*v)
 			seams.append(Vector3(-0.95+1.245*u,1.444+0.185*mound+rng.randf_range(0.,0.047),0.922*v-0.461))
-	for row in ROWS:
-		for col in COLS:
-			var i := row*(COLS+1)+col
-			var corners := [seams[i],seams[i+1],seams[i+COLS+2],seams[i+COLS+1]]
+	for row in rows:
+		for col in cols:
+			var i := row*(cols+1)+col
+			var corners := [seams[i],seams[i+1],seams[i+cols+2],seams[i+cols+1]]
 			if rng.randf()<0.5: corners.push_back(corners.pop_front())
 			var a: Vector3 = corners[0]
 			var b: Vector3 = corners[1]

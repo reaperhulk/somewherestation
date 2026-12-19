@@ -7,6 +7,7 @@ var groups := [[], [], [], [], [], [], []]
 var pump: MeshInstance3D
 var large_wheels := false
 var metalwork: MeshInstance3D
+var bunker: MeshInstance3D
 var crew
 # The small fruit and figure details under the awnings only receive shadows.
 var street_details := false
@@ -914,7 +915,8 @@ func ranch():
 				part(Vector3(x+0.36,y,2.08),Vector3(0.73,0.1,0.06),"b67842")
 
 func tender():
-	add_child(preload("res://tender.gd").new())
+	bunker = preload("res://tender.gd").new()
+	add_child(bunker)
 	for z in [-0.52,0.52]:
 		for x in TENDER_AXLES:
 			part(Vector3(x,0.38,z*0.84),Vector3(0.39,0.115,0.39),IRON,Vector3(PI/2,0,0),1,7)

@@ -227,12 +227,27 @@ func check_window_seats():
 
 func check_tender():
 	var tank := preload("res://tender.gd").new()
-	assert(tank.mesh.get_surface_count()==1)
-	var leaf: Texture2D = tank.mesh.surface_get_material(0).get_shader_parameter("lining")
+	var close: Mesh = tank.mesh
+	check_pile(close,450)
+	tank.select_detail(10.,290.)
+	assert(tank.mesh==close)
+	tank.select_detail(10.,260.)
+	var far: Mesh = tank.mesh
+	check_pile(far,192)
+	assert(close.surface_get_material(0)==far.surface_get_material(0))
+	tank.select_detail(10.,290.)
+	assert(tank.mesh==far)
+	tank.select_detail(10.,330.)
+	assert(tank.mesh==close)
+	tank.free()
+
+func check_pile(pile: Mesh, triangles: int):
+	assert(pile.get_surface_count()==1)
+	var leaf: Texture2D = pile.surface_get_material(0).get_shader_parameter("lining")
 	assert(leaf.get_size()==Vector2(1024,384) and leaf.get_image().has_mipmaps())
-	var arrays := tank.mesh.surface_get_arrays(0)
-	var faces := tank.mesh.get_faces()
-	assert(faces.size()<45*12*3)
+	var arrays := pile.surface_get_arrays(0)
+	var faces := pile.get_faces()
+	assert(faces.size()==triangles*3)
 	var area := 0.
 	var highest := 0.
 	for i in range(0,faces.size(),3):
@@ -250,7 +265,6 @@ func check_tender():
 			highest = maxf(highest,point.y)
 	assert(highest>1.68 and highest<1.8)
 	assert(absf(area-1.245*0.922)<0.00001)
-	tank.free()
 
 func check_cottonwoods(grove):
 	var depot := preload("res://model.gd").new()
