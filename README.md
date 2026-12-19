@@ -95,6 +95,8 @@ Each balanced car earns a painted label. Choose **Visit the crates** to see your
 
 After the dedication, open a balanced weigh slip with **Y** and **Next shipment**. Choose **Second uses** to decide where to send the leftover material. Each of the nine labels has two offers. For example, Inés’s apple saplings arrived wrapped in sacking. You can send it to Silver Bend for a clinic shade or to Red Bluff for newspaper bags.
 
+Under each offer, check the passenger town, how many gifts have arrived and how many stories this delivery would add. The planner previews the story count on the matching train and the register records it at departure.
+
 The guard has room for one parcel at a time. **Preview delivery** highlights its regular passenger and freight combination. The fare stays the same, and other jobs can travel on that train. A donated trip leaves the parcel at the station. **Station notes** takes you back to a packed parcel. **Unpack the parcel** lets you change your mind until departure.
 
 The first matching departure records your choice permanently. Return to **Second uses** and turn through **Next label** to read how the neighbors put your gift to work. The register also lists the delivery.
@@ -102,6 +104,8 @@ The first matching departure records your choice permanently. Return to **Second
 Each delivery adds a pointed tag below the original crate label. The tag names the receiving town. Choose **View delivery tag** in the letter or **Visit the crates** at the scales. Click a crate or move around the stack with the arrow keys and press Return. A balanced crate opens its second use after the dedication. Other available crates open their weigh slips. Hide the controls with **H** to frame a photograph.
 
 When two parcels reach the same town, open either delivery letter and choose **Local news**. Each pair gets its own story dated to the later delivery. In Red Bluff, for example, the newspaper carriers might borrow Marta’s sled for their Sunday rounds. **Next clipping** cycles through stories involving the current gift, starting with its most recently delivered companion. **Other letter** leads to the other shipment. Press **Esc** to return to the letter.
+
+To send another gift to the same town, open **More requests** in its delivery letter while the guard’s bench is empty. The list shows outstanding requests for that town. **Weigh** takes you to an unfinished slip. A balanced request opens both offers with the matching one highlighted. Press Return to pack it or use the arrow keys to change destinations. Esc from the request list takes you back to the letter.
 
 There are 15 possible pairings per town and 45 stories across different campaigns. Your destinations determine which ones appear. Existing saves use the choices and dates already on the tags.
 

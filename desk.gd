@@ -12,6 +12,7 @@ var notes := preload("res://station_notes.gd").new()
 var guide := preload("res://pin_guide.gd").new()
 var scale_index := -1
 var local_index := 0
+var request_pick := -1
 var siding := -1
 var yard_focus := 0
 var yard_note := ""
@@ -631,6 +632,8 @@ func open(which: String):
 			waybill()
 		"yard":
 			switching_board()
+		"requests":
+			s.spares.request_board(self)
 		"local_news":
 			s.spares.paper(self)
 		"spares":
@@ -775,6 +778,15 @@ func open(which: String):
 			if choice.text.begins_with("Lantern show"):
 				choice.grab_focus()
 				break
+	elif page=="spares" and previous=="requests":
+		if request_pick>=0:
+			choices[request_pick].grab_focus()
+			request_pick = -1
+		else:
+			for choice in choices:
+				if choice.text.begins_with("More requests"):
+					choice.grab_focus()
+					break
 	elif page=="scales" and previous in ["spares","yard"]:
 		for choice in choices:
 			if choice.text.begins_with("Second uses" if previous=="spares" else "Switching yard"):
@@ -1008,6 +1020,10 @@ func shift_package(j: int):
 		game.play_effect(preload("res://audio/clack.wav"))
 	open("scales")
 	game.store_progress()
+
+func compare_request(i: int, pick: int):
+	request_pick = pick
+	spare_slip(i)
 
 func read_local(index: int):
 	local_index = index

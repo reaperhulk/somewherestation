@@ -71,6 +71,8 @@ func rides(s, p: int, f: int) -> bool:
 func deliver(s) -> String:
 	var i := parcel
 	var report: String = "Second use    •    "+task()+"    /    "+s.TOWNS[s.manifest[1]]
+	var count := delivered(s.manifest[1])
+	if count: report += "    •    "+news_count(count)
 	dates[i] = s.day
 	parcel = -1
 	return report
@@ -89,6 +91,45 @@ func restore(s, data: Variant):
 			continue
 		choices[i] = data[i]
 
+func delivered(town: int) -> int:
+	var total := 0
+	for i in 9:
+		if dates[i] and route(i,choices[i])%3==town:
+			total += 1
+	return total
+
+func news_count(count: int) -> String:
+	return "1 new story" if count==1 else "%d new stories"%count
+
+func outlook(town: int) -> String:
+	var count := delivered(town)
+	if not count: return "First gift"
+	return ("1 gift" if count==1 else "%d gifts"%count)+" here    •    "+news_count(count)
+
+func requests(s, town: int) -> Array:
+	var labels := []
+	if parcel>=0: return labels
+	for i in 9:
+		if i/3!=town and not dates[i] and s.scales.available(s,i):
+			labels.append(i)
+	return labels
+
+func request_board(ui):
+	var s = ui.s
+	var i: int = ui.scale_index
+	var town := route(i,choices[i])%3
+	ui.heading(s.TOWNS[town]+"    /    Requests")
+	ui.copy("Each delivery here will bring "+news_count(delivered(town))+". Choose a request to compare towns or balance its shipment.")
+	for j in requests(s,town):
+		var pick := int(route(j,0)%3!=town)
+		var ready: bool = s.scales.balanced(j)
+		var title: String = OFFERS[j][pick]+"    /    "+s.CARGO[j/3][j%3]
+		if ready:
+			ui.button(ui.sheet,title,ui.compare_request.bind(j,pick))
+		else:
+			ui.button(ui.sheet,"Weigh    /    "+title,ui.next_slip.bind(j),ui.RED)
+	ui.button(ui.sheet,"Back to the letter    /    Esc",ui.spare_slip.bind(i),ui.INK)
+
 func build(ui):
 	var s = ui.s
 	var i: int = ui.scale_index
@@ -104,16 +145,21 @@ func build(ui):
 			ui.button(ui.sheet,"Local news    /    %d"%count,ui.read_local.bind(0))
 		else:
 			ui.copy("Send another parcel here to see the two gifts meet in the local paper.")
+		if not requests(s,town).is_empty():
+			ui.button(ui.sheet,"More requests    /    "+s.TOWNS[town],ui.open.bind("requests"))
 		ui.button(ui.sheet,"View delivery tag",ui.view.bind(ui.game.crate_view.bind(i)),ui.RED)
 	elif parcel<0:
-		ui.copy("Choose a town for the spare material. You can unpack it until the train leaves.")
+		ui.copy("Choose a freight destination. You can unpack the parcel until the train leaves.")
 		for pick in 2:
-			var town := route(i,pick)%3
+			var key := route(i,pick)
+			var town := key%3
 			ui.button(ui.sheet,s.TOWNS[town]+"    /    "+OFFERS[i][pick],ui.pack_spare.bind(pick))
+			ui.label(ui.sheet,s.TOWNS[key/3]+" passengers    •    "+outlook(town),16,ui.INK)
 	elif parcel==i:
 		var key := route(i,choices[i])
 		ui.label(ui.sheet,task(),20,ui.RED,true)
 		ui.copy("Send %s passengers and %s freight. The parcel travels at no extra charge."%[s.TOWNS[key/3],s.TOWNS[key%3]])
+		ui.label(ui.sheet,outlook(key%3),17,ui.GREEN,true)
 		if s.district.pledge>=0:
 			ui.copy("Finish your donation first. The parcel will wait.")
 		else:

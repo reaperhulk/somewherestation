@@ -14,7 +14,10 @@ func effects(s, p: int, f: int) -> Array:
 	var result := []
 	if s.letters.rides(s,p,f):
 		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
-	if s.spares.rides(s,p,f): result.append("Second use    /    "+s.spares.task())
+	if s.spares.rides(s,p,f):
+		result.append("Second use    /    "+s.spares.task())
+		var stories: int = s.spares.delivered(f)
+		if stories: result.append(s.spares.news_count(stories))
 	var slide: int = s.yard.pending(s,p,f)
 	if slide>=0: result.append("Music for "+s.yard.TITLES_ON_GLASS[slide])
 	if not s.celebrated:

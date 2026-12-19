@@ -1451,10 +1451,16 @@ func check_spares() -> bool:
 		assert(not s.spares.pack(s,0,pick))
 		s.scales.rear = [5,14,22,5,5,19,6,10,26]
 		for i in 9:
+			var destination: int = s.spares.route(i,pick)%3
+			assert(i in s.spares.requests(s,destination))
+			assert(i not in s.spares.requests(s,i/3))
 			assert(s.spares.pack(s,i,1-pick) and not s.spares.pack(s,(i+1)%9,pick))
 			assert(s.spares.pack(s,i,-1) and s.spares.pack(s,i,pick))
 			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
 			assert(s.spares.parcel==i and s.spares.choices[i]==pick)
+			assert(s.spares.requests(s,destination).is_empty())
+			var forecast: int = s.spares.delivered(destination)
+			assert(forecast==i%3)
 			var key: int = s.spares.route(i,pick)
 			var f: int = key%3
 			assert(f!=i/3 and not s.spares.rides(s,key/3,i/3))
@@ -1466,6 +1472,9 @@ func check_spares() -> bool:
 			var task: String = s.spares.task()
 			assert(s.dispatch()==quote and s.spares.parcel==-1)
 			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(i not in s.spares.requests(s,destination))
+			assert(s.spares.neighbors(i).size()==forecast)
+			if forecast: assert(s.spares.news_count(forecast) in s.register.entries[0].notes[0])
 			assert(s.spares.dates[i]==s.day-1 and s.spares.choices[i]==pick)
 			assert(not s.spares.pack(s,i,1-pick) and task in s.register.entries[0].notes[0])
 		assert(0 not in s.spares.dates)
