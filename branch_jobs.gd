@@ -1,0 +1,149 @@
+extends RefCounted
+
+const Bend = preload("res://silver_bend.gd")
+const West = preload("res://red_bluff.gd")
+const East = preload("res://cottonwood_line.gd")
+const Limited = preload("res://through_train.gd")
+const PER_PAGE := 3
+const TRAINS := {"local":"Local","bend":"Silver Bend","west":"Red Bluff","east":"Schoolhouse Run","limited":"Valley Limited","halt":"Juniper Halt"}
+const TIMES := {"local":"14","bend":"17","west":"26½","east":"26½","limited":"39","halt":"26½"}
+var origin := "atlas"
+var page := 0
+var selected := {}
+var focus := 0
+
+# Give dispatch's eligibility checks a proposed manifest and a full
+# tender. All project data stays read-only, including tomorrow's plan.
+func ranked(s) -> Array:
+	var rows := []
+	if s.district.pledge>=0 or s.album.selected>=0: return rows
+	var trip := {"done":7,"day":s.day,"level":s.level,"stamps":s.stamps,"album":s.album,
+		"district":s.district,"little":s.little,"bluff_street":s.bluff_street,
+		"parcels":s.parcels,"concert":s.concert}
+	for key in 9:
+		var p := key/3
+		var f := key%3
+		trip.manifest = [p,f]
+		var common := []
+		if not s.celebrated:
+			for name in s.charter.awards(s,p,f): common.append(name+" stamp")
+		var leg: int = s.exchange.pending(trip)
+		if leg>=0: common.append("Band exchange with "+s.TOWNS[leg/2])
+		var outbound := []
+		var delivery: int = s.parcels.dropoff(trip)
+		if delivery>=0: outbound.append("Deliver "+s.parcels.GOODS[delivery].to_lower())
+		var west := []
+		var east := []
+		var through := []
+		var visitors := []
+		var halt := []
+		if West.eligible(trip):
+			var street = s.bluff_street
+			var shop: int = street.pending(trip)
+			if shop>=0: west.append("Open the "+street.SHOPS[shop].to_lower())
+			var pickup: int = s.parcels.pickup(trip)
+			if pickup>=0: west.append("Collect "+s.parcels.GOODS[pickup].to_lower())
+			var pipe: int = street.pipes.pending(trip)
+			if pipe>=0: west.append("Hang the %s (%s)"%[street.pipes.NAMES[pipe].to_lower(),street.pipes.NOTES[pipe]])
+		if East.eligible(trip):
+			for tree in s.orchard.picking(trip): east.append("Pick "+s.orchard.FRUIT[tree])
+			var book = s.little.requests
+			var guest: int = book.pending(trip)
+			if guest>=0: visitors.append("Bring "+book.GUESTS[guest]+" to school")
+		if Limited.eligible(trip) and s.little.wants(p):
+			through.append("Clockwork ticket %d of 6"%(s.little.dates.size()+1))
+		var j: int = s.juniper.booking(trip)
+		if j>=0:
+			if not s.juniper.dates[j]: halt.append("Build the "+s.juniper.WORK[j].to_lower())
+			elif s.juniper.count()==4 and not s.juniper.guests[j]: halt.append("Invite "+s.juniper.GUESTS[j]+" to the picnic")
+		var change: bool = s.manifest[0] not in [-1,p] or s.manifest[1] not in [-1,f]
+		var ordinary := "bend" if Bend.eligible(trip) else "local"
+		var jobs := {"west":west,"east":east+visitors,"halt":halt}
+		jobs[ordinary] = outbound
+		if Limited.eligible(trip) and (through.size() or (west.size() and east.size())):
+			jobs.limited = west+east+through
+		for train in jobs:
+			if jobs[train].is_empty() and (train!=ordinary or common.is_empty()): continue
+			var list: Array = jobs[train]+common
+			if train=="east": list.append_array(outbound)
+			var rank := (0 if change else 1000)+list.size()*10-key
+			rows.append({"key":key,"train":train,"items":list,"change":change,"rank":rank})
+	rows.sort_custom(func(a,b): return a.rank>b.rank)
+	return rows
+
+func turn(ui, step: int):
+	page += step
+	focus = 0
+	ui.open("branch_jobs")
+
+func choose(ui, row: Dictionary):
+	selected = row
+	ui.open("job_ticket")
+
+func build(ui, previous: String):
+	var s = ui.s
+	var rows := ranked(s)
+	var pages := maxi(1,ceili(float(rows.size())/PER_PAGE))
+	if previous not in ["branch_jobs","job_ticket"]:
+		page = 0
+		origin = previous if previous in ui.MAPS else "atlas"
+	focus = 0
+	if previous=="job_ticket":
+		for i in rows.size():
+			if rows[i].key==selected.key and rows[i].train==selected.train:
+				page = i/PER_PAGE
+				focus = i%PER_PAGE
+	page = clampi(page,0,pages-1)
+	ui.heading("Town work    /    %d of %d"%[page+1,pages])
+	if s.district.pledge>=0: ui.copy("Finish or cancel the donation before planning a paid train.")
+	elif s.album.selected>=0: ui.copy("Take the local for your photograph first.")
+	elif rows.is_empty():
+		ui.copy("No town projects on the board today. Check the map for new lines, or visit Music of the valley for requests and concerts.")
+	else:
+		ui.copy("Passengers first, freight second. Trains that keep your bookings come first. Choose a train to see the work and fare.")
+	for i in range(page*PER_PAGE,mini(rows.size(),(page+1)*PER_PAGE)):
+		var row = rows[i]
+		var title := "%s   •   %s  /  %s   •   $%d"%[TRAINS[row.train],s.TOWNS[row.key/3],s.TOWNS[row.key%3],s.pair_quote(row.key/3,row.key%3)]
+		ui.button(ui.sheet,title,choose.bind(ui,row),ui.RED if row.change else ui.GREEN)
+		var line := "    •    ".join(row.items.slice(0,2))
+		if row.items.size()>2: line += "    +%d more"%(row.items.size()-2)
+		ui.copy(line)
+	var nav := HBoxContainer.new()
+	ui.sheet.add_child(nav)
+	if page: ui.button(nav,"Previous trains",turn.bind(ui,-1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if page+1<pages: ui.button(nav,"Next trains",turn.bind(ui,1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(nav,"Railway map",ui.open.bind(origin),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func book(ui):
+	preload("res://planner.gd").reserve_plan(ui,selected.key,-1,false)
+	ui.open("job_ticket")
+
+func fill(ui):
+	ui.game.act(2)
+	ui.open("job_ticket")
+
+func depart(ui):
+	if ui.game.moving or ui.s.done!=7 or ui.s.manifest!=[selected.key/3,selected.key%3]: return
+	match selected.train:
+		"west": ui.game.run_west()
+		"east": ui.game.run_east()
+		"limited": ui.game.run_through()
+		"halt": ui.game.run_west(true,true)
+		"bend": ui.game.run_bend()
+		"local":
+			ui.close()
+			ui.game.act(3)
+
+func ticket(ui):
+	var s = ui.s
+	var p: int = selected.key/3
+	var f: int = selected.key%3
+	ui.heading(TRAINS[selected.train]+"    /    "+TIMES[selected.train]+" seconds")
+	ui.copy("%s passengers    •    %s freight    •    +$%d"%[s.TOWNS[p],s.TOWNS[f],s.pair_quote(p,f)])
+	for job in selected.items: ui.label(ui.sheet,"•    "+job,18,ui.GREEN,true)
+	if s.manifest!=[p,f]:
+		if selected.change: ui.copy("Booking this train replaces a ticket you already hold.")
+		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
+	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
+	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
+	ui.button(ui.sheet,"Town work",ui.open.bind("branch_jobs"),ui.INK)

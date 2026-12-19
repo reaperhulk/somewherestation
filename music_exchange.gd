@@ -28,10 +28,14 @@ func restore(s, data: Variant):
 		if not s.parcels.consistent(s,day,ROUTES[i]): return
 	dates = data.duplicate()
 
-func travel(s, notes: Array):
-	if s.concert.is_empty() or s.district.pledge>=0: return
+func pending(s) -> int:
+	if s.concert.is_empty() or s.district.pledge>=0: return -1
 	var leg := ROUTES.find(s.manifest[0]*3+s.manifest[1])
-	if leg<0 or dates[leg]: return
+	return leg if leg>=0 and not dates[leg] else -1
+
+func travel(s, notes: Array):
+	var leg := pending(s)
+	if leg<0: return
 	dates[leg] = s.day
 	var voice: int = leg/2
 	var message: String = VOICES[voice]+(" joins the band" if ready(voice) else " exchange    /    1 of 2")

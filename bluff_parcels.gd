@@ -66,6 +66,12 @@ func pickup(s) -> int:
 	var i: int = s.bluff_street.TRAINS.find(s.manifest[0]*3+s.manifest[1])
 	return i if i>=0 and not full(i) else -1
 
+func dropoff(s) -> int:
+	var i := waiting()
+	if i<0 or not available(s) or s.manifest[0]!=COURIERS[i]: return -1
+	var town: int = s.manifest[1]
+	return i if town in [1,2] and not stamp(i,town) else -1
+
 func dispatch(s, west: bool, notes: Array):
 	if west:
 		var shop := pickup(s)
@@ -73,10 +79,9 @@ func dispatch(s, west: bool, notes: Array):
 			ledger.append([shop,s.day,0,0])
 			notes.append("Back from Red Bluff    •    "+GOODS[shop]+"    /    Choose a town under 6")
 		return
-	var i := waiting()
-	if i<0 or not available(s) or s.manifest[0]!=COURIERS[i]: return
+	var i := dropoff(s)
+	if i<0: return
 	var town: int = s.manifest[1]
-	if town not in [1,2] or stamp(i,town): return
 	ledger.back()[2] = s.day
 	ledger.back()[3] = town
 	notes.append(GOODS[i]+" to "+s.TOWNS[town]+"    •    Reply for "+s.bluff_street.OWNERS[i]+"    /    %d of 10"%total())

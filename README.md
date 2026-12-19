@@ -53,6 +53,10 @@ Once both fares are booked and the tender is full, **Ready** marks the routes yo
 
 Choose **Music of the valley** on the map to find the songbooks you’ve opened. The orchard, Ten Letters, the guest musicians, the clockwork railway and the request book appear as you earn them. For the bandstand performance, choose **Silver Bend → Lead the band**.
 
+Choose **Town work** on either map page to find trains that advance town projects. The board favors trains that keep your tickets, then those that can do the most jobs. Each row lists passengers first and freight second. For example, the Valley Limited can take Cottonwood passengers and Red Bluff freight to pick Winesap apples, collect seed oats, hang the middle chime and earn a clockwork ticket in one trip. The order you hang the chimes sets the melody.
+
+Select a row to check the fare and every listed job. Booking, filling the tender and departing each take a separate action. **Esc** returns to the board without undoing a booking. Finish a pledged donation or a photograph before using the board. For other work such as carriage reunions and waybills, use the regular planner.
+
 ### Follow a train
 
 On the Red Bluff, Juniper Halt, Silver Bend, Cottonwood or Valley Limited train, press **A** or click **Trip** for a live map. The red dot follows the engine. The gold ring marks the next platform. The countdown shows when the coach or boxcar will arrive, then how long the train will wait.

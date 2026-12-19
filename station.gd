@@ -1084,6 +1084,9 @@ func _unhandled_input(event):
 			if desk.map_return!="":
 				desk.open(desk.map_return)
 				return
+			if desk.page in ["branch_jobs","job_ticket"]:
+				desk.open(desk.branch_jobs.origin if desk.page=="branch_jobs" else "branch_jobs")
+				return
 			if desk.page=="atlas_music":
 				desk.open("atlas")
 				return

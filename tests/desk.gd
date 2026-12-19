@@ -2932,6 +2932,7 @@ func run():
 	await check_limited()
 	await check_map()
 	await check_counter()
+	await check_branch_jobs()
 	await check_pipes()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
@@ -7989,3 +7990,59 @@ func check_pipes():
 	await process_frame
 	# Drain the final stopped playback before the suite exits.
 	await create_timer(.25).timeout
+
+func check_branch_jobs():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.level = 3
+	s.day = 18
+	s.stamps = [3,3,3]
+	s.bluff_street.dates = [4,5,6,7,8]
+	s.concert = [0,1,0,1,2,1,0,1]
+	s.funds = 200
+	game.build_shop(3)
+	game.refresh()
+	case_key(KEY_A)
+	press("Town work")
+	assert(ui.page=="branch_jobs" and ui.branch_jobs.page==0)
+	await capture("town-work")
+	press("Next trains")
+	assert(ui.branch_jobs.page==1)
+	await capture("town-work-more")
+	press("Previous trains")
+	press("Valley Limited")
+	assert(ui.page=="job_ticket" and ui.branch_jobs.selected.key==3)
+	assert(ui.branch_jobs.selected.items.size()==4 and not s.done)
+	await capture("work-ticket")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="branch_jobs" and root.gui_get_focus_owner().text.begins_with("Valley Limited"))
+	press("Valley Limited")
+	press("Book both fares")
+	assert(ui.page=="job_ticket" and s.manifest==[1,0] and s.done==3 and not game.moving)
+	press("Fill the tender")
+	assert(s.done==7 and ui.page=="job_ticket" and root.gui_get_focus_owner().text=="Town work")
+	await capture("work-ready")
+	var cash: int = s.funds+s.quote()
+	press("Depart")
+	assert(ui.page=="" and game.moving and game.branch_line()==game.through)
+	assert(s.funds==cash and s.day==19 and s.bluff_street.pipes.dates[1]==18)
+	assert(s.orchard.dates[0]==18 and s.little.dates==[18] and s.parcels.waiting()==1)
+	game._process(game.through.duration+.1)
+	case_key(KEY_A)
+	press("Music of the valley")
+	press("Town work")
+	press("Next trains")
+	assert(ui.branch_jobs.page==1)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas_music")
+	press("Town work")
+	press("Valley Limited")
+	assert(ui.branch_jobs.selected.key==1)
+	case_key(KEY_ESCAPE)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas_music" and not s.done)
+	ui.close()

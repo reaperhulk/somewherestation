@@ -84,6 +84,7 @@ func build(ui, songs: bool):
 			if s.little.count()==3: link(ui,school,"The request book    /    %d of 3"%s.little.requests.count(),"school_book")
 	var bottom := row(ui)
 	link(ui,bottom,"Timetables" if songs else "Music of the valley","atlas" if songs else "atlas_music")
+	link(ui,bottom,"Town work","branch_jobs")
 	ui.button(bottom,"See the whole railway",ui.view.bind(game.whole_line)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(bottom,"Close    /    A",ui.close,ui.INK)
 

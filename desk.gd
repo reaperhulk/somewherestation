@@ -84,6 +84,7 @@ var map_button: Button
 var ride_map := preload("res://ride_map.gd").new()
 var map_return := ""
 var map_focus := 0
+var branch_jobs := preload("res://branch_jobs.gd").new()
 const MAPS := ["atlas","atlas_music"]
 const RailwayMap = preload("res://railway_map.gd")
 var plan_button: Button
@@ -620,7 +621,7 @@ func open(which: String):
 	logbook = null
 	mandolin = null
 	var previous := page
-	var returning := which==map_return and which!=""
+	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin)
 	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
 	var reader := 0
@@ -641,6 +642,10 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"branch_jobs":
+			branch_jobs.build(self,previous)
+		"job_ticket":
+			branch_jobs.ticket(self)
 		"atlas","atlas_music":
 			RailwayMap.new().build(self,page=="atlas_music")
 		"cab_index":
@@ -1165,7 +1170,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap: choices.append_array(item.links)
-		if page in ["atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1180,7 +1185,11 @@ func open(which: String):
 			choices[i].focus_entered.connect(func(): map_focus = i)
 		choices[mini(map_focus,choices.size()-1) if returning else 0].grab_focus()
 		return
-	if page in ["tag_album","note_index"]:
+	if page=="branch_jobs":
+		choices[branch_jobs.focus].grab_focus()
+	elif page=="job_ticket" and s.done==7 and s.manifest==[branch_jobs.selected.key/3,branch_jobs.selected.key%3]:
+		choices[-1].grab_focus()
+	elif page in ["tag_album","note_index"]:
 		focus_grid(tag_cells,choices)
 		if previous=="porter_round": choices[0].grab_focus()
 		elif previous=="note_index": choices[int(s.tags.finished(s))].grab_focus()

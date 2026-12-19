@@ -4,6 +4,7 @@ const SLOT = "user://campaign-test.cfg"
 
 func _init():
 	assert(check_little())
+	assert(check_branch_jobs())
 	assert(check_dock_chimes())
 	assert(check_school_requests())
 	assert(check_exchange())
@@ -2838,4 +2839,58 @@ func check_dock_chimes() -> bool:
 			restored.restore(s,bad)
 			assert(not restored.count())
 	DirAccess.remove_absolute(SLOT)
+	return true
+
+func work_sample(stage: int):
+	var s = Service.new()
+	s.day = 60
+	if stage==0:
+		s.charter.held = [1,2,0]
+		return s
+	s.level = 3
+	s.stamps = [3,3,3]
+	s.concert = [0,1,0,1,2,1,0,1]
+	if stage>=2: s.bluff_street.dates = [4,5,6,7,8]
+	if stage==3: s.parcels.ledger = [[0,15,0,0]]
+	if stage>=4:
+		for i in 5:
+			for town in [1,2]:
+				var day: int = 9+4*i+2*(town-1)
+				s.parcels.ledger.append([i,day,day+1,town])
+	if stage==5:
+		s.juniper.dates = [30,31,32,33]
+		s.little.dates = [10,-11,12,-13,14,-15]
+		s.little.flips = 5
+	return s
+
+func work_count(s) -> int:
+	return (s.stamps[0]+s.stamps[1]+s.stamps[2]+s.bluff_street.count()+s.bluff_street.pipes.count()
+		+s.parcels.total()+s.parcels.ledger.size()+s.juniper.count()+s.juniper.party()
+		+s.little.dates.size()+s.little.requests.count()+s.orchard.count()+4-s.exchange.dates.count(0))
+
+func check_branch_jobs() -> bool:
+	var board = preload("res://branch_jobs.gd").new()
+	var seen := {}
+	for stage in 6:
+		var sample = work_sample(stage)
+		var rows = board.ranked(sample)
+		assert(rows.size()>0 and sample.done==0 and sample.manifest==[-1,-1])
+		for row in rows:
+			var s = work_sample(stage)
+			var before := work_count(s)
+			assert(s.book_pair(row.key/3,row.key%3) and s.serve(2))
+			var fare: int = s.quote()
+			assert(s.dispatch(row.train in ["west","halt","limited"],row.train in ["east","limited"])==fare)
+			assert(work_count(s)-before==row.items.size(),str(stage," ",row))
+			seen[row.train] = true
+	assert(seen.size()==board.TRAINS.size())
+	var s = work_sample(2)
+	s.select(0,2)
+	var rows = board.ranked(s)
+	assert(rows.front().key/3==2 and rows.back().change and s.manifest==[2,-1])
+	s.album.selected = 0
+	assert(board.ranked(s).is_empty())
+	s.album.selected = -1
+	s.district.pledge = 0
+	assert(board.ranked(s).is_empty())
 	return true

@@ -35,10 +35,14 @@ func restore(s, raw: Variant):
 			if row.day==day and (row.pair!=[i,0] or entry(i) not in row.notes): return
 	dates = raw.duplicate()
 
-func deliver(s, notes: Array):
-	if not s.bluff_street.dates[2] or s.bluff_street.dates[2]>=s.day or s.district.pledge>=0 or s.album.selected>=0: return
+func pending(s) -> int:
+	if not s.bluff_street.dates[2] or s.bluff_street.dates[2]>=s.day or s.district.pledge>=0 or s.album.selected>=0: return -1
 	var i: int = s.manifest[0]
-	if s.manifest[1] or dates[i]: return
+	return i if not s.manifest[1] and not dates[i] else -1
+
+func deliver(s, notes: Array):
+	var i := pending(s)
+	if i<0: return
 	dates[i] = s.day
 	notes.append(entry(i))
 
