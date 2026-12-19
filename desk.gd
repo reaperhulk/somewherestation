@@ -113,6 +113,7 @@ var loading_view: Button
 var switch_panel
 var halt_job := 0
 var tree_index := 0
+var pipe_index := 0
 var bluff_shop := 0
 var west_button: Button
 var footer := HBoxContainer.new()
@@ -1013,6 +1014,10 @@ func open(which: String):
 			s.juniper.page(self)
 		"halt_note":
 			s.juniper.note(self)
+		"pipes":
+			s.bluff_street.pipes.page(self)
+		"pipe_letter":
+			s.bluff_street.pipes.letter(self)
 		"bluff_book":
 			s.bluff_street.book(self)
 		"bluff_letter":

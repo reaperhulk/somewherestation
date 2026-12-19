@@ -25,6 +25,7 @@ sections = {
     "The Little Limited": "little-first little-book little-last little-start little-side little-night",
     "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0 limited-music",
     "From the platform": "trip-west trip-west-party trip-cut trip-east trip-east-party trip-lift-party trip-lift-freight trip-home",
+    "The dock chimes": "pipes-book pipes-first pipes-letter pipes-full pipes-night",
     "Guest musicians": "guest-trains guest-letter guest-complete guest-ensemble",
     "Lead the band": "echo-call echo-answer echo-dusk echo-finale",
     "The Silver Bend lift": "lift-party-door lift-party-deck lift-party-climb lift-party-top lift-party-square lift-freight-door lift-freight-deck lift-freight-climb lift-freight-top lift-freight-square",
@@ -65,6 +66,9 @@ sections = {
     "Controls and settings": "projects views town-tunes-first town-tunes-duet town-tunes-full last-light-solo last-light-trio favorites-empty favorites menu settings resume station-notes notes-second errand-notes errand-first errand-middle",
 }
 gallery = []
+if (build / "dock-chimes.mp3").is_file():
+    gallery.append('<h2>The dock chimes · Cottonwood, Silver Bend, Red Bluff</h2>'
+                   '<audio controls preload="none" aria-label="The dock chimes" src="dock-chimes.mp3"></audio>')
 if (build / "little-limited.mp3").is_file():
     gallery.append('<h2>The Little Limited · Cottonwood music box</h2>'
                    '<audio controls preload="none" aria-label="The Little Limited" src="little-limited.mp3"></audio>')

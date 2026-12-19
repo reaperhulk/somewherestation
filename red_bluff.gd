@@ -178,7 +178,7 @@ func depot(m):
 	for i in 7:
 		m.part(base+Vector3((i-3)*1.19,.345,1.53),Vector3(.072,.013,.172),"604938",Vector3.ZERO,5)
 	for i in 2:
-		var p := base+Vector3(-3.04,.34+.176+i*.36,.81)
+		var p := base+Vector3(-3.04,.34+.176+i*.36,.43)
 		var width := .83-.17*i
 		m.part(p,Vector3(width,.35,.5),"2a5049" if not i else "924530")
 		m.part(p+Vector3.UP*.057,Vector3(width+.016,.034,.515),"bd874c",Vector3.ZERO,5)
@@ -241,7 +241,23 @@ func light_windows(evening: float):
 	if halt_model: halt_model.light_platform(evening)
 	if sash: sash.set_shader_parameter("dusk",evening)
 
+const Rack = preload("res://brass_rack.gd")
+var rack: Rack
+
+func ring(game):
+	game.reset_view()
+	game.focus = Rack.CENTER-Vector3.UP*.08
+	game.yaw = PI-.63
+	game.pitch = .2
+	game.distance = 4.18
+	rack.ring(true)
+
 func populate(street, evening: float):
+	if street.pipes.count() and (not rack or rack.order.size()!=street.pipes.count()):
+		if rack: rack.free()
+		rack = Rack.new()
+		add_child(rack)
+		rack.build(street.pipes.tune())
 	if opened==street.count(): return
 	if shops:
 		shops.hide()

@@ -393,6 +393,7 @@ func dispatch(west := false, east := false) -> int:
 	if west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
 	elif west: bluff_street.deliver(self,notes)
+	if west: bluff_street.pipes.deliver(self,notes)
 	if picnic.matches(self,town,manifest[1]):
 		notes.append(picnic.deliver(self,town))
 	elif introductions.aboard>=0:
@@ -552,6 +553,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if juniper.party(): data.set_value("station","picnic_guests",juniper.guests)
 	if juniper.count(): data.set_value("station","juniper",juniper.dates)
 	if not parcels.ledger.is_empty(): data.set_value("station","bluff_parcels",parcels.ledger)
+	if bluff_street.pipes.count(): data.set_value("station","dock_chimes",bluff_street.pipes.dates)
 	if bluff_street.count(): data.set_value("station","bluff_street",bluff_street.dates)
 	if not penciled.is_empty(): data.set_value("station","penciled",penciled)
 	data.set_value("station","stamps",stamps)
@@ -715,6 +717,7 @@ func try_restore(path: String) -> int:
 	level = state[2]
 	bluff_street = preload("res://bluff_street.gd").new()
 	bluff_street.restore(self,data.get_value("station","bluff_street",[]))
+	bluff_street.pipes.restore(self,data.get_value("station","dock_chimes",[]))
 	parcels = preload("res://bluff_parcels.gd").new()
 	parcels.restore(self,data.get_value("station","bluff_parcels",[]))
 	juniper = preload("res://juniper.gd").new()

@@ -192,6 +192,20 @@ Once the train leaves the western dock, look along the boardwalk on the return c
 
 The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip. Use **Station music** for the porch, the western train and the local parcel tunes.
 
+### Hang the dock chimes
+
+Open Ramón’s tin shop with Silver Bend passengers and Red Bluff freight on the west line. On a later day, choose **6 → Bluff Street → The dock chimes**. Each pipe needs a paid freight delivery to Red Bluff. Pick the passenger town to choose the note.
+
+| Passengers | Pipe | Note |
+| --- | --- | --- |
+| Red Bluff | Long | Low D |
+| Cottonwood | Middle | A |
+| Silver Bend | Short | High D |
+
+Choose **Run west** after booking both fares and filling the tender. The Valley Limited can also deliver the middle pipe. Local trains and donations leave the pipes waiting. You can collect a return parcel on the same train.
+
+The pipes replace the arrival bell at Red Bluff and sound in the order you delivered them. All six orders are possible. Repeating a booking keeps the original order. Open a delivered pipe to read its story. Choose **Visit the chimes** to watch them swing. The full rack plays a six-note version at the dock. **M** mutes the chimes along with other station sounds. Older saves with the tin shop open start with three deliveries available.
+
 ### Return parcels
 
 When all five doors are open, choose **6 → Return parcels**. Send trail maps, seed oats, tin cups, story sheets or bread rolls on a two-train journey.
@@ -1036,7 +1050,7 @@ The Linux sound test covers both pencil marks, page turns, punches, unfolding, o
 
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the thirteen gallery MP3s. Run `python3 tests/little_music.py` to regenerate the six phrases of *The Little Limited*. Then run `python3 tests/requests_music.py` to mix in the three school visitors. Keep WAV compression disabled for both recordings so the game can cut it at exact sample boundaries. Run `python3 tests/limited_music.py` for *The Valley Limited*, *Brass Wire* and *Two Tickets*. Run `python3 tests/bandstand_music.py` to render the six synchronized tracks of *Echoes at Silver Bend*, including the two guest parts. Run `python3 tests/silver_music.py` for *The Fountain Steps*. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the fourteen gallery MP3s. Run `python3 tests/little_music.py` to regenerate the six phrases of *The Little Limited*. Then run `python3 tests/requests_music.py` to mix in the three school visitors. Keep WAV compression disabled for both recordings so the game can cut it at exact sample boundaries. Run `python3 tests/limited_music.py` for *The Valley Limited*, *Brass Wire* and *Two Tickets*. Run `python3 tests/bandstand_music.py` to render the six synchronized tracks of *Echoes at Silver Bend*, including the two guest parts. Run `python3 tests/silver_music.py` for *The Fountain Steps*. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/dock_music.py` for the brass pipes at Red Bluff. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 

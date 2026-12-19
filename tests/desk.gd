@@ -2932,6 +2932,7 @@ func run():
 	await check_limited()
 	await check_map()
 	await check_counter()
+	await check_pipes()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -7910,3 +7911,75 @@ func check_counter():
 	assert(game.moving and counter.pair==Vector2i(-1,-1) and not ui.guide.visible)
 	game.toggle_sound()
 	await create_timer(.25).timeout
+
+func check_pipes():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 10
+	s.level = 3
+	s.stamps = [3,3,3]
+	s.funds = 200
+	s.bluff_street.dates = [4,5,6,7,8]
+	game.build_shop(3)
+	game.refresh()
+	var street = s.bluff_street
+	case_key(KEY_6)
+	press("Bluff Street")
+	press("The dock chimes")
+	await capture("pipes-book")
+	press("Middle pipe")
+	assert(ui.page=="planner" and ui.planner.selected==3)
+	ui.close()
+	var delivered := []
+	for town in [1,2,0]:
+		assert(s.book_pair(town,0) and s.serve(2))
+		game.refresh()
+		case_key(KEY_6)
+		press("Bluff Street")
+		press("The dock chimes")
+		press(street.pipes.NAMES[town])
+		press("Run west")
+		var line = game.bluff
+		assert(game.moving and (not line.rack or line.rack.order==delivered))
+		game._process(line.arrival+.01)
+		delivered.append(town)
+		var rack = line.rack
+		assert(rack.order==delivered and rack.elapsed==0.)
+		game.record_train = true
+		game._process(.12)
+		game.record_train = false
+		assert(rack.cursor==1 and rack.voices[1].playing)
+		var slot: int = rack.pivots[1][1]
+		if render: assert(rack.batches[1].get_instance_transform(slot)!=rack.resting[slot])
+		game.toggle_sound()
+		assert(not rack.voices[1].playing)
+		game.toggle_sound()
+		game._process(line.duration)
+		assert(not game.moving and rack.elapsed<0.)
+		if render: assert(rack.batches[1].get_instance_transform(slot).is_equal_approx(rack.resting[slot]))
+		case_key(KEY_6)
+		press("Bluff Street")
+		press("The dock chimes")
+		press(street.pipes.NAMES[town])
+		assert(ui.page=="pipe_letter")
+		if not town: await capture("pipes-letter")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="pipes")
+		press("Visit the chimes")
+		assert(ui.page=="" and line.open and game.focus.distance_to(rack.CENTER)<.2)
+		game._process(.12)
+		if town==1: await capture("pipes-first")
+		if not town:
+			assert(rack.strokes==[1,2,0,2,0,1])
+			await capture("pipes-full")
+			game.toggle_dusk()
+			game._process(2.36)
+			await capture("pipes-night")
+		case_key(KEY_HOME)
+		assert(not line.open)
+		game._process(5.)
+	await process_frame

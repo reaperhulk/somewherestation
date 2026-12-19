@@ -4,6 +4,7 @@ const SLOT = "user://campaign-test.cfg"
 
 func _init():
 	assert(check_little())
+	assert(check_dock_chimes())
 	assert(check_school_requests())
 	assert(check_exchange())
 	assert(check_orchard())
@@ -2804,4 +2805,37 @@ func check_school_requests() -> bool:
 		cfg.set_value("station","school_visits",raw)
 		assert(cfg.save(SLOT)==OK and s.try_restore(SLOT)==1)
 		assert(s.little.count()==3 and not s.little.requests.count() and not s.little.requests.voices)
+	return true
+
+func check_dock_chimes() -> bool:
+	for order in [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,1,0],[2,0,1]]:
+		var s = Service.new()
+		for i in 6:
+			assert(s.book_pair(i%3,i%3) and s.serve(2) and s.dispatch()>0)
+			if i in [0,2,5]: assert(s.improve())
+		assert(s.book_pair(2,0) and s.serve(2) and s.dispatch(true)>0)
+		assert(s.bluff_street.dates[2]==7 and not s.bluff_street.pipes.count())
+		assert(s.book_pair(1,0) and s.serve(2) and s.dispatch()>0)
+		assert(not s.bluff_street.pipes.count())
+		var expected := []
+		for i in order:
+			assert(s.book_pair(i,0) and s.serve(2))
+			s.district.pledge = 0
+			s.bluff_street.pipes.deliver(s,[])
+			assert(not s.bluff_street.pipes.dates[i])
+			s.district.pledge = -1
+			var today: int = s.day
+			assert(s.dispatch(true,i==1)>0)
+			assert(s.bluff_street.pipes.dates[i]==today)
+			expected.append(i)
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.try_restore(SLOT)==1 and s.bluff_street.pipes.tune()==expected)
+			assert(s.book_pair(i,0) and s.serve(2) and s.dispatch(true)>0)
+			assert(s.bluff_street.pipes.dates[i]==today)
+		for bad in [false,[1,2],[7,0,0],[0,s.day,0],[8,0,0],[9,9,9],[0,-1,0],[9.,0,0]]:
+			var restored = preload("res://dock_chimes.gd").new()
+			restored.restore(s,bad)
+			assert(not restored.count())
+	DirAccess.remove_absolute(SLOT)
 	return true

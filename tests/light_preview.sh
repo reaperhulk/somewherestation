@@ -32,3 +32,8 @@ ffmpeg -v error -y -i audio/little_limited.wav \
 ffmpeg -v error -y -i audio/requests.wav \
   -filter_complex "[0:a]asplit=3[a][b][c];[a]atrim=0:4,asetpts=PTS-STARTPTS[p];[b]atrim=8:12,asetpts=PTS-STARTPTS[q];[c]atrim=16:20,asetpts=PTS-STARTPTS[r];[p][q][r]concat=n=3:v=0:a=1[out]" \
   -map "[out]" -b:a 192k -metadata title="The Request Book" -metadata album="Somewhere Station" build/school-players.mp3
+# Cottonwood, Silver Bend, Red Bluff. The complete rack plays a six-stroke
+# answer at 490 ms per note, including overlapping tails from the brass.
+ffmpeg -v error -y -i audio/dock_0.wav -i audio/dock_1.wav -i audio/dock_2.wav \
+  -filter_complex "[0:a]asplit=2[d][dd];[1:a]asplit=2[a][aa];[2:a]asplit=2[h][hh];[h]adelay=490[b];[d]adelay=980[c];[hh]adelay=1470[e];[dd]adelay=1960[f];[aa]adelay=2450[g];[a][b][c][e][f][g]amix=inputs=6:normalize=0,volume=0.85" \
+  -b:a 128k -metadata title="The Dock Chimes" -metadata album="Somewhere Station" build/dock-chimes.mp3

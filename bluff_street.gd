@@ -19,6 +19,7 @@ const ENDINGS := [
 	"Edith sets five addresses in type. At last the Gazette has a street directory.",
 	"Elena makes a sixth delivery. This time the crew brings their own plates."
 ]
+var pipes := preload("res://dock_chimes.gd").new()
 var dates := [0,0,0,0,0]
 
 func count() -> int:
@@ -67,7 +68,12 @@ func book(ui):
 				ui.button(ui.sheet,SHOPS[i]+"    /    Ready to run west",ui.open.bind("west"),ui.RED)
 			else:
 				ui.button(ui.sheet,SHOPS[i]+"    /    "+route,ui.preview_route.bind(key),ui.RED).disabled = locked or s.district.pledge>=0 or s.album.selected>=0
-	if count(): ui.button(ui.sheet,"Walk Bluff Street",ui.view.bind(ui.game.bluff_view))
+	if count():
+		var visits := HBoxContainer.new()
+		ui.sheet.add_child(visits)
+		ui.button(visits,"Walk Bluff Street",ui.view.bind(ui.game.bluff_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if dates[2]:
+			ui.button(visits,"The dock chimes    /    %d of 3"%pipes.count(),ui.open.bind("pipes")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back to the line",ui.open.bind("west"),ui.INK)
 
 func read(ui, i: int):

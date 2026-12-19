@@ -309,6 +309,7 @@ func toggle_sound():
 		if desk.mandolin:
 			for voice in desk.mandolin.voices: voice.stop()
 		for voice in desk_voices: voice.stop()
+		if bluff and bluff.rack: bluff.rack.silence()
 		sounds.stop()
 		band.stop()
 		silence_train()
@@ -589,6 +590,7 @@ func act(i):
 		planting = service.garden.changed
 		construction = previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
+		if bluff and bluff.rack: bluff.rack.stop()
 		engine_bell.pull(true)
 		whistle()
 		if (persist or record_train) and not westbound():
@@ -1099,6 +1101,9 @@ func _unhandled_input(event):
 				return
 			if desk.page in ["halt","halt_note"]:
 				desk.open("west" if desk.page=="halt" else "halt")
+				return
+			if desk.page in ["pipes","pipe_letter"]:
+				desk.open("pipes" if desk.page=="pipe_letter" else "bluff_book")
 				return
 			if desk.page in ["bluff_letter","bluff_book","parcels"]:
 				desk.open("bluff_book" if desk.page=="bluff_letter" else "west")
@@ -2328,8 +2333,9 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 			desk.actions[3].text = "Juniper\nHalt"
 		else:
 			bluff.populate(service.bluff_street,evening)
+			if bluff.rack: bluff.rack.ring(false)
 			desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
-		play_effect(preload("res://audio/bell.wav"))
+		if branch!=bluff or bluff.juniper or not bluff.rack: play_effect(preload("res://audio/bell.wav"))
 	if previous<leave and journey>=leave and journey<1.:
 		desk.actions[3].text = "To Cottonwood" if onward else "Returning"
 		engine_bell.pull(true)
@@ -2364,6 +2370,7 @@ func _process(delta):
 		return
 	if desk.page!="":
 		return
+	if bluff and bluff.rack and bluff.rack.elapsed>=0.: bluff.rack.advance(self,delta)
 	var audible := (persist or record_train) and not muted
 	engine_bell.advance(delta,audible)
 	scenery.crane.advance(scenery.platform.parts,delta)

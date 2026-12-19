@@ -23,7 +23,8 @@ const MAX_CHARGES := 15
 # An eastbound harvest can share a train with a return parcel.
 # A visiting musician can bring a case on the same train.
 # One through ticket and a second destination delivery.
-const MAX_NOTES := 31
+# One pipe for the Red Bluff dock chimes.
+const MAX_NOTES := 32
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:
