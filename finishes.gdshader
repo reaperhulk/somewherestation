@@ -41,7 +41,12 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==39.) {
+	if (material==40.) {
+		// Fixed coach sides have different origins around the sliding door.
+		float side = INSTANCE_CUSTOM.w;
+		material = NORMAL.z*side>0.9 ? -5. : 0.;
+		object_p = vec3(p.x+INSTANCE_CUSTOM.y,p.y+1.34,side);
+	} else if (material==39.) {
 		material = NORMAL.z>0.9 ? -4. : 0.;
 	} else if (material==38.) {
 		// The iron fastenings face the track.
@@ -464,7 +469,45 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -3.5) {
+	if (material< -4.5) {
+		// The earned paintings sit just inside these three panel frames.
+		float x = object_p.x;
+		float y = object_p.y;
+		float aa = clamp(0.5*max(fwidth(x),fwidth(y)),0.0008,0.046);
+		float fade = 1.-smoothstep(0.009,0.039,aa);
+		bool upper = y>1.17;
+		bool outside = object_p.z>0.;
+		float pitch = outside ? 1.02 : 0.54;
+		float center = outside ? 0. : 0.749;
+		vec2 q = vec2(x-center-clamp(round((x-center)/pitch),-1.,1.)*pitch,y-1.035);
+		vec2 half_size = vec2(pitch*0.5-0.019,0.105);
+		if (!outside && x< -0.061) {
+			q.x = x+0.4305;
+			half_size.x = 0.3505;
+		}
+		if (upper) {
+			q = vec2(x-(clamp(floor(x/0.38),outside ? -4. : -2.,3.)+0.5)*0.38,y-1.48);
+			half_size = vec2(0.155,0.245);
+		}
+		vec2 edge = abs(q)-half_size;
+		float rim = max(edge.x,edge.y);
+		float joint = 1.-smoothstep(0.001-aa,0.006+aa,abs(rim-0.009));
+		float bead = 1.-smoothstep(0.003-aa,0.007+aa,abs(rim));
+		float light = edge.x>edge.y ? -sign(q.x) : sign(q.y);
+		float inset = 1.-smoothstep(-0.009-aa,0.003+aa,rim);
+		vec3 varnish = ALBEDO*mix(vec3(1.),vec3(0.72,0.51,0.41),inset);
+		varnish *= (1.-joint*0.69)*(1.+bead*light*0.53);
+		float stripe = abs(rim+(upper ? 0.010 : 0.018));
+		if (!upper) {
+			// Clipped corners and a pair of gold lozenges.
+			stripe = abs(max(rim+0.018,edge.x+edge.y+0.068));
+			float diamond = abs(edge.x+0.072)*0.59+abs(q.y);
+			stripe = min(stripe,max(0.,diamond-0.019));
+		}
+		float leaf = 1.-smoothstep(0.002-aa,0.005+aa,stripe);
+		ALBEDO = mix(ALBEDO,mix(varnish,vec3(0.98,0.57,0.14)*(0.63+wear*0.6),leaf),fade);
+		ROUGHNESS = mix(0.68,0.33,leaf*fade);
+	} else if (material< -3.5) {
 		// Sixteen divisions on the enamel float scale, four per quarter.
 		vec2 p = object_p.xy;
 		float y = p.y*1.53/1.32*16.;

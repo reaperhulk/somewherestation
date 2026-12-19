@@ -141,11 +141,20 @@ func check_window_seats():
 		var car = preload("res://model.gd").new()
 		car.coach(freight)
 		var rows := [[],[]]
+		var walls := []
 		for part in car.groups[0]:
 			var pane: Color = part[2]
+			if pane.r==car.COACH_WALL:
+				var frame: Transform3D = part[0]
+				assert(is_equal_approx(pane.g,frame.origin.x))
+				assert(is_equal_approx(frame.origin.y,1.34))
+				var surface := frame.origin.z+pane.a*frame.basis.z.z/2
+				assert(is_equal_approx(surface,0.525 if pane.a>0 else -0.5))
+				walls.append(int(pane.a))
 			if pane.r not in [16.,17.]: continue
 			var row := int(part[0].origin.z>0)
 			rows[row].append(int(pane.a))
+		assert(walls==([] if freight else [1,-1]))
 		# The door occupies the first two windows on the platform side.
 		assert(rows==([[],[]] if freight else [[2,5,6],[1,2,5,6]]))
 		car.free()

@@ -66,6 +66,7 @@ const DECKING = 5
 const CANVAS := 37
 const EDGE_BEAM := 38
 const GAUGE := 39
+const COACH_WALL := 40
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -667,8 +668,9 @@ func coach(freight: bool):
 	# Recess the entrance, leaving the outer sill and rear wall intact.
 	part(Vector3(0,1.93,0),Vector3(3.4,0.15,1.25),IRON)
 	part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
-	part(Vector3(0,1.34,0.46),Vector3(3.14,1.03,0.13),body)
-	part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body)
+	var wall := 0 if freight else COACH_WALL
+	part(Vector3(0,1.34,0.46),Vector3(3.14,1.03,0.13),body,Vector3.ZERO,0,wall,1)
+	part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body,Vector3.ZERO,0,wall,-1)
 	part(Vector3(-1.52,1.34,-0.03),Vector3(0.1,1.03,0.94),body)
 	part(Vector3(door,1.34,0.38),Vector3(slide_width,1.03,0.04),IRON)
 	for side in [-1,1]:
