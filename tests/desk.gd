@@ -2294,6 +2294,18 @@ func run():
 		await capture("cornets")
 		trio.conduct(-1)
 		await capture("band-rest")
+		game.focus = Vector3(3.01,.94,1.75)
+		game.distance = .83
+		game.pitch = .16
+		game.yaw = -.89
+		game.update_view()
+		trio.conduct(.3*60./112.)
+		await capture("valve-grip")
+		game.focus += Vector3(.61,-.085,0.)
+		game.yaw = -.58
+		game.update_view()
+		trio.conduct(6.2*60./112.)
+		await capture("bass-grip")
 		trio.material_override.set_shader_parameter("blink_phase",-1.)
 	trio.conduct(-1)
 	game.street_view()

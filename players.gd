@@ -13,7 +13,7 @@ var player := 0
 var joint := 0
 var beat := -1.0
 
-func profile(base: Vector3, axis: Vector3, rings: Array, tint: String, sides := 8, depth := 1.0):
+func profile(base: Vector3, axis: Vector3, rings: Array, tint: String, sides := 8, depth := 1.0, valve_joint := 2, moving_ring := 99):
 	# Keep every joint and paint boundary in the wide view. Thin tubes
 	# need fewer sides than the bell, shoulders or brim of a cap.
 	if small:
@@ -42,7 +42,7 @@ func profile(base: Vector3, axis: Vector3, rings: Array, tint: String, sides := 
 				var normal := right*cos(angle)+back*sin(angle)/depth
 				tool.set_normal((normal*length+along*slope).normalized())
 				tool.set_color(paint)
-				tool.set_uv(Vector2(player,joint))
+				tool.set_uv(Vector2(player,valve_joint if row-1+k/2>=moving_ring else joint))
 				tool.set_uv2(finish)
 				tool.add_vertex(base+along*ring.x+radial*ring.y)
 
@@ -55,9 +55,37 @@ func oval(p: Vector3, radius: float, h: float, tint: String, depth := 1.0):
 		return
 	profile(p,Vector3.UP,[Vector2(-h,0),Vector2(-h*0.45,radius),Vector2(h*0.45,radius),Vector2(h,0)],tint,8,depth)
 
-func horn():
+# Support the instrument with the left hand. The player's right hand
+# reaches the valve buttons from the opposite side of the casing.
+func grip(side: int) -> Vector3:
+	if player==2:
+		return Vector3(-.051,.688,.323) if side<0 else Vector3(.145,.575,.239)
+	return Vector3(-.075,.764,.283) if side<0 else Vector3(.038,.678,.285)
+
+func valve(i: int) -> Vector3:
+	return Vector3(-.039+.032*i,.57,.268) if player==2 else Vector3(0,.638,.246+.038*i)
+
+func finger(i: int, skin: String):
+	var tip := valve(i)+Vector3.UP*.16
+	var base := grip(-1)
+	if player==2:
+		base.x += (i-1)*.025
+	else:
+		base.z += (i-1)*.026
+	var bend := tip+Vector3.UP*.024
+	var length := base.distance_to(bend)
+	# Fix the knuckle in the palm and let the distal joint ride the key.
+	profile(base,bend-base,[Vector2(0,.012),Vector2(length,.011)],skin,5,1.,3+i,1)
+	profile(tip,Vector3.UP,[Vector2(0,.009),Vector2(.024,.012),Vector2(.03,0)],skin,5,1.,3+i,0)
+
+	# The other hand wraps around the valve block or the bass bow.
+	var grip_point := grip(1)+Vector3.UP*((i-1)*.021)
+	var curl := Vector3(-.035,.002,.038) if player==2 else Vector3(-.027,.007,.056)
+	profile(grip_point,curl,[Vector2(0,.012),Vector2(curl.length(),.01),Vector2(curl.length()+.008,0)],skin,5)
+
+func horn(skin: String):
 	var bass := player==2
-	var mouth := Vector3(0,0.747,0.092)
+	var mouth := Vector3(0,0.746,0.098)
 	var end := Vector3(0.119,1.042,0.23) if bass else Vector3(0,0.759,0.526)
 	var neck := Vector3(0.119,0.61,0.23) if bass else mouth
 	var size := 0.147 if bass else 0.096
@@ -67,10 +95,19 @@ func horn():
 	var length := end.distance_to(neck)
 	profile(neck,end-neck,[Vector2(0,0.014),Vector2(length-0.13,0.024),Vector2(length-0.05,size*0.51),Vector2(length,size),Vector2(length+0.009,size-0.008)],GOLD,14)
 	profile(end,end-neck,[Vector2(0.009,size-0.008),Vector2(-0.045,size*0.44),Vector2(-0.096,0)],"69390e",14)
+	if bass and not small:
+		# Tie the three valve casings to the return pipe and the bell.
+		for h in [.575,.683]:
+			rod(Vector3(-.072,h,.246),Vector3(.119,h,.246),.019,GOLD)
 	for i in 3:
-		var p := Vector3(-0.039+0.032*i,0.57,0.268) if bass else Vector3(0,0.638,0.246+0.038*i)
-		rod(p,p+Vector3.UP*0.151,0.012,GOLD)
-		rod(p+Vector3.UP*0.151,p+Vector3.UP*0.161,0.018,"eedeb8")
+		var p := valve(i)
+		if small:
+			rod(p,p+Vector3.UP*.151,.012,GOLD)
+			rod(p+Vector3.UP*.151,p+Vector3.UP*.161,.018,"eedeb8")
+		else:
+			profile(p,Vector3.UP,[Vector2(0,.012),Vector2(.151,.012)],GOLD,6,1.,3+i,1)
+			profile(p,Vector3.UP,[Vector2(.151,.016),Vector2(.161,.016),Vector2(.161,0)],"eedeb8",6,1.,3+i,0)
+			finger(i,skin)
 
 func musician():
 	var skin: String = ["cc8861","b5764b","925032"][player]
@@ -106,16 +143,19 @@ func musician():
 	for side in [-1,1]:
 		var shoulder := Vector3(0.135*side,0.629,0)
 		var elbow := Vector3(0.21*side,0.506,0.13)
-		var hand := Vector3(0.055*side,0.705+0.035*side,0.279)
-		if player==2:
-			hand = Vector3(0.089*side,0.637+0.042*side,0.242)
+		var hand: Vector3 = grip(side)
+		var cuff := elbow.lerp(hand,.86)
 		oval(shoulder,0.06,0.065,COAT)
 		rod(shoulder,elbow,0.058,COAT,8)
 		oval(elbow,0.057,0.057,COAT)
-		rod(elbow,hand,0.047,COAT,8)
-		rod(elbow.lerp(hand,0.72),elbow.lerp(hand,0.81),0.051,GOLD,8)
-		oval(hand,0.051,0.054,skin)
-	horn()
+		rod(elbow,cuff,0.04,COAT,8)
+		rod(elbow.lerp(hand,.765),cuff,.043,GOLD,8)
+		if small:
+			oval(hand,.047,.052,skin)
+		else:
+			var span := cuff.distance_to(hand)
+			profile(cuff,hand-cuff,[Vector2(-.003,.034),Vector2(span,.04),Vector2(span+.022,0)],skin,8,1.13)
+	horn(skin)
 
 func build(reduced: bool) -> ArrayMesh:
 	small = reduced
@@ -154,8 +194,33 @@ func _init():
 	custom_aabb = AABB(Vector3(-1,-0.04,-0.45),Vector3(2,1.43,1.3))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+# Valve combinations for the B-flat cornets and E-flat bass. The low
+# three bits belong to the harmony, the next three to the tune and
+# the upper three to the bass. Offbeats follow tests/sound.py.
+const MELODY := [3,0,1, 0,0,0, 1,1,0, 0,0,0, 3,0,1, 1,1,0, 1,0,0, 1,1,1]
+const HARMONY := [0,0,5,3,0,5,3,0]
+const BASS := [0,0,1,0,0,1,0,0]
+
+static func fingering(t: float) -> int:
+	if t<0. or t>=24.: return 0
+	var n := int(t)
+	var bar := n/3
+	var melody: int = MELODY[n]
+	if n==3 and t>=3.5 or n==13 and t>=13.5: melody = 1
+	if n==16 and t>=16.4: melody = 3 if t<16.9 else 0
+	var harmony: int = HARMONY[bar] if n%3 else 0
+	var bass: int = BASS[bar] if n%3==0 else 0
+	return harmony | (melody<<3) | (bass<<6)
+
+static func pose(t: float) -> Vector4:
+	# Reconstruct each stroke from playback time, including on a seek.
+	var start := floorf(t)
+	if t>=3.5 and t<4. or t>=13.5 and t<14.: start += .5
+	if t>=16.4 and t<17.: start = 16.4 if t<16.9 else 16.9
+	return Vector4(t,fingering(start-.01),fingering(t),smoothstep(0.,.085,t-start))
+
 func conduct(seconds: float):
 	var next := seconds*112.0/60.0 if seconds>=0 else -1.0
 	if beat!=next:
 		beat = next
-		material_override.set_shader_parameter("beat",beat)
+		material_override.set_shader_parameter("score",pose(beat))

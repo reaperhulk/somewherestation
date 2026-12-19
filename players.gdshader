@@ -1,5 +1,5 @@
 shader_type spatial;
-uniform float beat = -1.0;
+uniform vec4 score = vec4(-1.,0.,0.,0.);
 #include "res://face_paint.gdshaderinc"
 varying flat float finish;
 varying flat float lids;
@@ -15,7 +15,15 @@ void vertex(){
 		local.xy = UV2-vec2(0.,1.);
 		lids = eyelid(0.21+UV.x*0.32,TIME);
 	}
+	float beat = score.x;
 	float seat = UV.x - 1.0;
+	if (UV.y>2.5) {
+		// The stem top, valve cap and fingertip share one stroke.
+		int bit = 1 << int(UV.x*3.+UV.y-3.);
+		float prior = (int(score.y)&bit)!=0 ? 1. : 0.;
+		float next = (int(score.z)&bit)!=0 ? 1. : 0.;
+		VERTEX.y -= .015*mix(prior,next,score.w);
+	}
 	float bar = mod(max(beat,0.0),3.0);
 	float playing = smoothstep(-0.25,0.13,beat)*(1.0-smoothstep(23.72,25.1,beat));
 	if (UV.y>1.5) {

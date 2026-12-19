@@ -276,6 +276,17 @@ func check_trio():
 	var other := Players.new()
 	var close := band.mesh
 	assert(other.mesh==close)
+	assert(Players.fingering(-1.)==0 and Players.fingering(24.)==0)
+	assert(Players.fingering(.1)==24 and Players.fingering(1.1)==0)
+	assert(Players.fingering(3.49)==0 and Players.fingering(3.5)==8)
+	assert(Players.fingering(6.4)==72 and Players.fingering(7.4)==13)
+	assert(Players.fingering(13.49)==0 and Players.fingering(13.5)==8)
+	assert(Players.fingering(16.39)==13 and Players.fingering(16.4)==29)
+	assert(Players.fingering(16.9)==5 and Players.fingering(22.)==8)
+	for change in [1.,3.5,6.,7.,13.5,16.4,16.9,24.]:
+		var stroke := Players.pose(change+.0425)
+		assert(stroke.y==Players.fingering(change-.01) and stroke.z==Players.fingering(change))
+		assert(is_equal_approx(stroke.w,.5))
 	band.conduct(1.75)
 	var beat := band.beat
 	var paint := band.material_override
@@ -289,15 +300,30 @@ func check_trio():
 	band.select_detail(10.,810.)
 	assert(band.mesh==close and band.material_override==paint and band.beat==beat)
 	assert(other.beat==-1. and other.material_override!=paint)
-	assert(wide.surface_get_array_len(0)<=2968 and close.surface_get_array_len(0)<=3452)
+	assert(wide.surface_get_array_len(0)<=2968 and close.surface_get_array_len(0)<=3893)
 	for casting in [wide,close]:
 		assert(casting.get_surface_count()==1)
 		var faces: PackedVector3Array = casting.get_faces()
-		assert(faces.size()==3*(2246 if casting==wide else 3192))
+		assert(faces.size()==3*(2246 if casting==wide else 3582))
 		for i in range(0,faces.size(),3):
 			assert((faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).length_squared()>1e-15)
 		var tags: PackedVector2Array = casting.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 		var finishes: PackedVector2Array = casting.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+		var vertices: PackedVector3Array = casting.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var contacts := [0,0,0,0,0,0,0,0,0]
+		for i in tags.size():
+			if tags[i].y<3: continue
+			assert(casting==close)
+			var seat := int(tags[i].x)
+			var key := int(tags[i].y)-3
+			band.player = seat
+			var delta: Vector3 = vertices[i]-band.valve(key)
+			assert(delta.y>=.15 and delta.y<.195)
+			# The fingertip and button overlap by a millimetre. They
+			# carry the same joint tag throughout the 15 mm stroke.
+			if absf(delta.y-.16)<.0001: contacts[seat*3+key] |= 1
+			if absf(delta.y-.161)<.0001: contacts[seat*3+key] |= 2
+		assert(contacts.count(3 if casting==close else 0)==9)
 		var faces_per_seat := [0,0,0]
 		var coats := [0,0,0]
 		for i in tags.size():
