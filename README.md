@@ -263,6 +263,15 @@ After delivery, open **J → Valley quilts** and choose **Visit the schoolhouse*
 
 The game saves the cloth and every turn. The train register records each new square and each delivery. An older save with six completed returns can start immediately.
 
+### Stained glass
+
+Give all three quilts, then open **J → Stained glass**. The freight clerk, Inés and Nell each commission a door for Main Street. Each design costs $240. The shopkeeper pins a few panes in place for the first two commissions.
+
+* Click a pane or use the arrow keys and Return to change it. Fit one amber sun, one jade leaf and one cobalt star in every row and column. When all six lines are complete, choose **Approve design** to lock the pattern.
+* Each row needs one regular train. The left pane sets the passenger destination for the glazier and the right pane sets the freight destination. Amber means Red Bluff, jade means Cottonwood and cobalt means Silver Bend. Select any unfinished row to preview both bookings. Donated trips and repeat deliveries leave the order unchanged.
+* The glazier installs your pattern when the third row arrives. Read the shopkeeper’s letter and choose **Visit** for a close look. Press **L** for dusk or **H** to hide the controls. Your save includes unfinished designs, delivered rows and installed windows.
+* Once all three doors are complete, browse to any of them and choose **Redesign this window**. Each new commission costs $240. You can move every pane, including formerly pinned pieces. The old pattern stays on the door until all three replacement rows arrive.
+
 ### Controls
 
 | Control | Action |
@@ -312,7 +321,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - To refresh the nine letter prints, run `godot --audio-driver Dummy --resolution 960x540 -s tests/letter_art.gd -- --integration` from the project root under Xvfb, then `godot --headless --import`. The letters share one 768 × 648 texture.
-- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The fifteen crops share a single 400 × 960 texture. Opening the directory uses no extra 3D views.
+- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The sixteen crops share a single 400 × 960 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the wind pump and water crane filling the tender, the full 16-second dedication ride, the departure of No. 7, the creek crossing, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the nine films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
@@ -467,6 +476,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 The street cameras lift the depot and platform out together. The porch tour also hides the fair by trimming the visible range of each shared batch. The fair overview went from 28 calls and 94,006 primitives to 26 and 91,334. The full layout at dusk stayed at 75 calls and grew from 109,570 primitives to 109,834. Storefronts use the roof shader’s standing seams. A single pane replaces four smaller boxes per ground-floor window. The new glass shader projects two layers behind the frame, so the geometry counts do not capture the full cost of shading the rooms.
 
 The three semaphores share a single shadowless MultiMesh. Each adds 23 boxes, or 276 triangles. Only the blade, stripe and counterweight change transforms during a swing. The lamp changes color at the clear position. No signal geometry is allocated until the first installation.
+
+The door panes reuse the existing window geometry and glass material. The shader reads two bits per tile from each shop’s pattern and samples the same mipmapped 768 × 768 texture as the workshop. Only the pattern changes on arrival. The campaign gallery includes the three doors by day and at dusk. Regenerate the nine motifs with `python3 tests/glass_art.py` using Pillow. The campaign test enumerates all 19,683 arrangements and finds one, two and twelve possible patterns for the three initial commissions.
 
 The three quilts share a 288-triangle cloth mesh and a mipmapped texture. The vertex shader moves the lower hems. Cloth stops drawing at 24 units, and the timber stands share the town batches. Comparing the same completed Main Street at 1280 × 720 before and after all three gifts, Eco went from 30 calls and 96,118 primitives to 31 and 97,558. Balanced went from 31 and 103,006 to 32 and 104,446. Ultra went from 41 and 151,472 to 42 and 153,272. These Linux software Vulkan counts exclude the cost of texture filtering and shading.
 

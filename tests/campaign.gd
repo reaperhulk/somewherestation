@@ -832,6 +832,7 @@ func check_quilts(s) -> bool:
 		assert(s.save_game(work,2)==OK and s.restore(work)==2 and s.quilt.given==town+1)
 		assert(s.wire_bonus(town,town)==36 and s.quilt.turns.is_empty())
 	assert(not s.quilt.start(s))
+	assert(check_glass(s,work+".glass"))
 	var cfg := ConfigFile.new()
 	assert(cfg.load(work)==OK)
 	for invalid in [false,[4,[]],[-1,[]],[0,[1,0,2]],[0,[1,1,1,1,1,1,1,1,4]],[0,[true,0,0,0,0,0,0,0,0]]]:
@@ -950,4 +951,69 @@ func check_scales() -> bool:
 				solutions.append(mask)
 		assert(solutions.size()==2 and 3 not in solutions)
 		assert((solutions[0]^solutions[1])==(1<<n)-1)
+	return true
+
+func check_glass(s, path: String) -> bool:
+	var book = s.glassworks
+	# Enumerate all possible designs, including alternatives to the sample.
+	var totals := [0,0,0]
+	for encoded in 19683:
+		var value := encoded
+		var design := []
+		for i in 9:
+			design.append(value%3)
+			value /= 3
+		if not book.fits(design): continue
+		for shop in 3:
+			if book.valid(design,shop): totals[shop] += 1
+		var keys := []
+		for i in 3:
+			var key: int = design[i*3]*3+design[i*3+2]
+			assert(key not in keys and key/3!=key%3)
+			keys.append(key)
+	assert(totals==[1,2,12])
+	s.funds = book.COST-1
+	assert(not book.start(s))
+	s.funds = 1200
+	for shop in 3:
+		var cash: int = s.funds
+		assert(s.glassworks.start(s) and not s.glassworks.start(s))
+		assert(s.funds==cash-book.COST and not s.glassworks.approve())
+		for i in 9:
+			if i in book.FIXED[shop]:
+				assert(not s.glassworks.change(i))
+			for j in 2:
+				if s.glassworks.draft[i]!=book.SEED[i]: assert(s.glassworks.change(i))
+		assert(s.save_game(path,1)==OK and s.restore(path)==1)
+		assert(s.glassworks.approve() and not s.glassworks.change(1))
+		assert(s.donate(0,0) and s.book_pair(0,2) and s.dispatch()>0 and s.glassworks.delivered==0)
+		for row in [0,0,2,1]:
+			var key: int = s.glassworks.route(row)
+			assert(s.book_pair(key/3,key%3))
+			var fare: int = s.quote()
+			assert(s.dispatch()==fare and s.register.valid(s.register.entries[0],s.day))
+			assert(s.save_game(path,2)==OK and s.restore(path)==2)
+			if row!=1: assert(s.glassworks.pending(key/3,key%3)<0)
+		assert(s.glassworks.windows.size()==shop+1 and s.glassworks.draft.is_empty())
+		for i in 9:
+			assert(((int(s.glassworks.designs()[shop])>>(i*2))&3)==book.SEED[i])
+	assert(not s.glassworks.start(s))
+	var original: Array = s.glassworks.windows[0].duplicate()
+	assert(s.glassworks.renew(s,0) and not s.glassworks.approve())
+	for i in 9: assert(s.glassworks.change(i))
+	assert(s.glassworks.approve())
+	for row in 3:
+		assert(s.glassworks.windows[0]==original)
+		var pair: int = s.glassworks.route(row)
+		assert(s.book_pair(pair/3,pair%3) and s.dispatch()>0)
+		assert(s.save_game(path,2)==OK and s.restore(path)==2)
+	assert(s.glassworks.windows.size()==3 and s.glassworks.windows[0]!=original)
+	assert(s.glassworks.replacement==-1 and not s.glassworks.renew(s,3))
+	var cfg := ConfigFile.new()
+	assert(cfg.load(path)==OK)
+	for invalid in [false,[[[1]],[],0,-1],[[],book.SEED,7,-1],[[],book.SEED,true,-1],[[],[0,1,2,1,2,0,2,0,0],3,-1],[[],book.SEED,0,2]]:
+		cfg.set_value("station","glassworks",invalid)
+		assert(cfg.save(path)==OK and s.restore(path)==2 and s.quilt.given==3)
+		assert(s.glassworks.draft.is_empty() and s.glassworks.windows.is_empty())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true

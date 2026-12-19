@@ -42,6 +42,7 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var glassworks := preload("res://glassworks.gd").new()
 var quilt := preload("res://quilt.gd").new()
 var lost := preload("res://lost_property.gd").new()
 var line := preload("res://signal_line.gd").new()
@@ -389,6 +390,10 @@ func dispatch() -> int:
 				if found:
 					last_report = found
 					notes.append(found)
+		var panes := glassworks.deliver(town,manifest[1])
+		if panes!="":
+			notes.append(panes)
+			last_report = panes
 		var stitching := quilt.deliver(town,manifest[1])
 		if stitching!="":
 			last_report = stitching
@@ -461,6 +466,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","telegraph",[wire.stage,wire.typed])
 	if library.funded:
 		data.set_value("station","library",[library.held,library.packed,library.seen])
+	if not glassworks.windows.is_empty() or not glassworks.draft.is_empty():
+		data.set_value("station","glassworks",[glassworks.windows,glassworks.draft,glassworks.delivered,glassworks.replacement])
 	if quilt.given or not quilt.turns.is_empty():
 		data.set_value("station","quilt",[quilt.given,quilt.turns])
 	if lost.witness>=0 or lost.returned:
@@ -530,6 +537,7 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	show = preload("res://exhibition.gd").new()
+	glassworks = preload("res://glassworks.gd").new()
 	quilt = preload("res://quilt.gd").new()
 	lost = preload("res://lost_property.gd").new()
 	line = preload("res://signal_line.gd").new()
@@ -575,4 +583,6 @@ func restore(path: String) -> int:
 		lost.restore(data.get_value("station","lost",false))
 	if lost.returned==6:
 		quilt.restore(data.get_value("station","quilt",false))
+	if quilt.given==3:
+		glassworks.restore(data.get_value("station","glassworks",false))
 	return state[4]

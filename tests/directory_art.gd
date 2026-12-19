@@ -10,7 +10,7 @@ const SHOTS := [
 	["cider",159,91,151], ["concert",155,99,153],
 	["garden",148,83,156], ["north-star",187,76,77],
 	["signal-north",139,56,110], ["ticket-window",108,100,103],
-	["quilt-ready",108,83,83],
+	["quilt-ready",108,83,83], ["glass-door-day-1",155,84,92],
 ]
 
 func _init():

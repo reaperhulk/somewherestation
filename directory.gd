@@ -24,6 +24,10 @@ func build(ui):
 	add_theme_constant_override("v_separation",8)
 	var s = ui.s
 	var d = s.district
+	if s.quilt.given==3:
+		var n: int = s.glassworks.windows.size()
+		var detail := "Redesign in progress" if s.glassworks.replacement>=0 else "%d of 3 installed"%n
+		card(ui,15,"Stained glass",detail,"glassworks",n<3 or s.glassworks.replacement>=0)
 	if s.lost.returned==6:
 		columns = 3
 		var detail := "%d of 3 given"%s.quilt.given if s.quilt.turns.is_empty() else "%d of 9 squares"%s.quilt.count()
@@ -89,7 +93,7 @@ func build(ui):
 			item.custom_minimum_size.y = 58 if get_child_count()>=13 else 68
 			item.add_theme_constant_override("icon_max_width",74)
 	# When there is room beside the fair, leave a note about the next opening.
-	if get_child_count()%columns:
+	if get_child_count()%columns and get_child_count()<16:
 		var next := ""
 		if s.stars.count()==3:
 			next = "All three signals unlock daily inspection trains." if s.line.count()<3 else "Visit the signal line for today’s inspection."

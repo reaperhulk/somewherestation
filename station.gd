@@ -360,6 +360,12 @@ func build_shop(level: int):
 	last_distance = -1.0
 	if shop.glass:
 		shop.glass.set_shader_parameter("dusk",evening)
+		fit_glass()
+
+func fit_glass():
+	if not service.glassworks.windows.is_empty():
+		street.glass.set_shader_parameter("glasswork",preload("res://art/glass.png"))
+		street.glass.set_shader_parameter("designs",service.glassworks.designs())
 
 func configure():
 	mechanism.smoke.configure(quality)
@@ -508,7 +514,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","lost","receipts","quilts","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","answer","waybill"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","lost","receipts","quilts","glassworks","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","answer","waybill"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:
@@ -556,7 +562,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
+	if (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
@@ -569,7 +575,7 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.02 if running_gear or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.02 if running_gear or porch>=0 or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
@@ -888,6 +894,16 @@ func pole_view():
 	focus += Vector3.BACK*1.2
 	update_view()
 
+func window_view(i: int):
+	street_view()
+	porch = i
+	street.show_fair(false)
+	focus = Vector3(Model.SHOP_X[i],1.273,-0.96)
+	yaw = -0.18
+	pitch = 0.045
+	distance = 1.82
+	update_view()
+
 func quilt_view(i: int):
 	street_view()
 	if i==1:
@@ -1108,6 +1124,7 @@ func _process(delta):
 				build_shop(4)
 				construction = false
 			else:
+				if street: fit_glass()
 				if street and street.press:
 					street.press.update_issues(service.district.printed)
 				if gallery:

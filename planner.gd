@@ -23,6 +23,9 @@ func effects(s, p: int, f: int) -> Array:
 		if d.assignment()==f:
 			result.append(s.TOWNS[p]+" Gazette story")
 		return result
+	var row: int = s.glassworks.pending(p,f)
+	if row>=0:
+		result.append(s.glassworks.ROWS[row]+" row of glass")
 	if s.quilt.gift(p,f):
 		result.append("Deliver quilt +$%d"%s.quilt.GIFT)
 	elif s.quilt.scraps(p,f):
@@ -86,6 +89,7 @@ func tag(s, p: int, f: int) -> String:
 		return "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.glassworks.pending(p,f)>=0: return "Glass"
 	if s.quilt.gift(p,f): return "Give quilt"
 	if s.quilt.scraps(p,f): return "Square"
 	if s.return_pay(p,f):

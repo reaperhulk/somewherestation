@@ -1,5 +1,7 @@
 shader_type spatial;
 uniform float dusk = 0.0;
+uniform vec3 designs = vec3(0.);
+uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable;
 varying vec2 pane;
 varying vec2 extent;
 varying float warmth;
@@ -94,7 +96,19 @@ void fragment() {
 	float light = visible*lamp*(0.38+1.4*glow);
 	ALBEDO = mix(vec3(0.097,0.05,0.022),vec3(0.058,0.042,0.028)+sky*vec3(0.16,0.16,0.2),visible);
 	EMISSION = vec3(1.,0.41+glow*0.13,0.094)*light*(lantern ? 1.2+dusk : 0.6+2.2*dusk);
-	if (pane_type>1.5 && pane_type<2.5) {
+	// Only the shop door panes are this narrow. The side windows keep
+	// their shelves and reflections when the glazier fits a new door.
+	int shop = clamp(int(pane_type)-3,0,2);
+	int design = int(designs[shop]);
+	if (pane_type>2.5 && extent.x<0.51 && design!=0) {
+		vec2 pos = clamp(pane*vec2(1.,-1.)+0.5,vec2(0.),vec2(0.9999))*3.;
+		int tile = int(pos.y)*3+int(pos.x);
+		int color = (design >> (2*tile)) & 3;
+		vec2 uv = (vec2(float(color),float(shop))+fract(pos))/3.;
+		vec3 glass = textureGrad(glasswork,uv,dFdx(pos)/3.,dFdy(pos)/3.).rgb;
+		ALBEDO = glass*0.35+sky*sky*0.044;
+		EMISSION = glass*(0.61+1.51*dusk)*(0.84+glow*0.41);
+	} else if (pane_type>1.5 && pane_type<2.5) {
 		// Etched stars in amber glass. Keep the points legible at the mail desk.
 		vec2 q = abs(pane)*vec2(1.,1.18);
 		float star = max(q.x,q.y)+2.5*min(q.x,q.y);

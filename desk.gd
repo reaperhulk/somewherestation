@@ -40,6 +40,8 @@ var plan_button: Button
 var books_button: Button
 var log_button: Button
 var sewing
+var glazier
+var glass_sample := -1
 var quilt_sample := -1
 var logbook
 var planner
@@ -368,7 +370,9 @@ func update():
 		var q = s.quilt
 		if q.given==3:
 			if not (s.done&3):
-				hint = "Three quilts given    •    Same-town trains earn $36 for the telegraph."
+				hint = "Press J for Stained glass    •    Design a window for Main Street." if s.glassworks.windows.size()<3 or not s.glassworks.draft.is_empty() else "Three windows lit    •    Press J to visit the doors at dusk."
+			elif s.glassworks.pending(s.manifest[0],s.manifest[1])>=0:
+				hint = s.glassworks.SHOPS[s.glassworks.shop_index()]+"    •    Stained glass aboard"
 			elif s.wire_bonus(s.manifest[0],s.manifest[1]):
 				hint = "Valley quilts    •    $36 telegraph bonus included."
 		elif not q.turns.is_empty():
@@ -442,6 +446,7 @@ func close():
 	set_desk_focus(true)
 	page = ""
 	sewing = null
+	glazier = null
 	logbook = null
 	preview_cell = -1
 	planner = null
@@ -456,6 +461,7 @@ func open(which: String):
 		preview_cell = planner.selected
 		planner = null
 	sewing = null
+	glazier = null
 	logbook = null
 	var previous := page
 	var directory
@@ -489,6 +495,10 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"glassworks":
+			glazier = preload("res://glazier.gd").new()
+			glazier.build(self,glass_sample)
+			glass_sample = -1
 		"quilts":
 			sewing = preload("res://sewing.gd").new()
 			sewing.build(self,quilt_sample)
@@ -644,7 +654,9 @@ func open(which: String):
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
 	if sewing and not sewing.cells.is_empty():
-		sewing.focus_grid(choices)
+		focus_grid(sewing.cells,choices)
+	elif glazier and not glazier.cells.is_empty():
+		focus_grid(glazier.cells,choices)
 	elif page=="scales" and scale_focus>=0:
 		choices[scale_focus].grab_focus()
 		scale_focus = -1
@@ -659,6 +671,21 @@ func open(which: String):
 	elif not choices.is_empty():
 		choices[-1 if page=="restart" else 0].grab_focus()
 
+
+func focus_grid(cells: Array, choices: Array):
+	for i in 9:
+		var tile: Button = cells[i]
+		tile.focus_neighbor_left = tile.get_path_to(cells[i-1] if i%3 else tile)
+		tile.focus_neighbor_right = tile.get_path_to(cells[i+1] if i%3!=2 else tile)
+		tile.focus_neighbor_top = tile.get_path_to(cells[i-3] if i>=3 else choices[-1])
+		tile.focus_neighbor_bottom = tile.get_path_to(cells[i+3] if i<6 else choices[0])
+		tile.focus_next = tile.get_path_to(choices[0])
+		tile.focus_previous = tile.get_path_to(choices[-1])
+	choices[0].focus_previous = choices[0].get_path_to(cells[0])
+	choices[0].focus_neighbor_top = choices[0].focus_previous
+	choices[-1].focus_next = choices[-1].get_path_to(cells[0])
+	choices[-1].focus_neighbor_bottom = choices[-1].focus_next
+	cells[0].grab_focus()
 
 func heading(value: String):
 	label(sheet,value,29,INK,true)

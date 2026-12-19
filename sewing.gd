@@ -118,21 +118,6 @@ func activate(ui, i: int):
 	ui.sewing.cells[i].grab_focus()
 	ui.game.store_progress()
 
-func focus_grid(choices: Array):
-	for i in 9:
-		var tile: Button = cells[i]
-		tile.focus_neighbor_left = tile.get_path_to(cells[i-1] if i%3 else tile)
-		tile.focus_neighbor_right = tile.get_path_to(cells[i+1] if i%3!=2 else tile)
-		tile.focus_neighbor_top = tile.get_path_to(cells[i-3] if i>=3 else choices[-1])
-		tile.focus_neighbor_bottom = tile.get_path_to(cells[i+3] if i<6 else choices[0])
-		tile.focus_next = tile.get_path_to(choices[0])
-		tile.focus_previous = tile.get_path_to(choices[-1])
-	choices[0].focus_previous = choices[0].get_path_to(cells[0])
-	choices[0].focus_neighbor_top = choices[0].focus_previous
-	choices[-1].focus_next = choices[-1].get_path_to(cells[0])
-	choices[-1].focus_neighbor_bottom = choices[-1].focus_next
-	cells[0].grab_focus()
-
 func stitch(tile: Button, index: int, edges: int, linked: bool, start: int, finish: int):
 	var center := tile.size*0.5
 	var ink := THREAD if edges else Color("9a683d")
