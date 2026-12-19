@@ -668,6 +668,16 @@ func open(which: String):
 			extra_edition()
 		"fair":
 			fair_board()
+		"tastings":
+			tastings()
+		"pitcher":
+			pitcher()
+		"blend":
+			var blend: Array = s.cider.BLENDS[tasting_blend]
+			heading(blend[0])
+			label(sheet,s.TOWNS[tasting_town]+"    /    "+blend_pair(tasting_blend),19,GREEN,true)
+			copy(blend[1])
+			button(sheet,"Back to "+s.TOWNS[tasting_town],open.bind("pitcher"),INK)
 		"orders":
 			if previous!="orders":
 				cider_pick = -1
@@ -865,6 +875,13 @@ func open(which: String):
 	elif page in ["yard","scales"] and previous=="projection":
 		for choice in choices:
 			if choice.text.begins_with("Lantern show"):
+				choice.grab_focus()
+				break
+	elif page=="tastings" and previous=="pitcher":
+		choices[tasting_town].grab_focus()
+	elif page=="pitcher" and previous=="blend":
+		for choice in choices:
+			if choice.text.begins_with(s.cider.BLENDS[tasting_blend][0]):
 				choice.grab_focus()
 				break
 	elif page=="cider" and previous=="orders":
@@ -3245,6 +3262,66 @@ func seal_order():
 		cider_message = "Check the clues again. The labels can still move."
 	open("orders")
 
+var tasting_town := 0
+var tasting_blend := 0
+
+func tastings():
+	var c = s.cider
+	heading("Cider tastings    /    %d of 9"%c.count())
+	copy("“I’ve got three empty pitchers,” says Inés. “What if we let two trains fill each one?”" if c.tasted==0 and c.first.max()==c.CLOSED else "Each town keeps its own pitcher. Try all three pairs in each town or pour a favorite again.")
+	copy("Open a tasting, then send two different flavors to that town on paid trains. Either flavor can arrive first. Each cask earns $12.")
+	for town in 3:
+		var state: String = "%d of 3"%c.count(town)
+		if c.first[town]==c.EMPTY: state = "Waiting for a train"
+		elif c.first[town]>=0: state = c.FLAVORS[c.first[town]]+" in the pitcher"
+		button(sheet,s.TOWNS[town]+"    /    "+state,pick_pitcher.bind(town))
+	button(sheet,"Back to orders",open.bind("orders"),INK)
+
+func pick_pitcher(town: int):
+	tasting_town = town
+	open("pitcher")
+
+func start_tasting():
+	if s.cider.host(tasting_town):
+		game.refresh()
+		open("pitcher")
+		game.store_progress()
+
+func read_blend(id: int):
+	tasting_blend = id
+	open("blend")
+
+func blend_pair(id: int) -> String:
+	var flavors: Array = s.cider.FLAVORS.duplicate()
+	flavors.remove_at(id%3)
+	return " + ".join(flavors)
+
+func pitcher():
+	var c = s.cider
+	var town := tasting_town
+	var first: int = c.first[town]
+	heading(s.TOWNS[town]+"    /    %d of 3 blends"%c.count(town))
+	if first==c.CLOSED:
+		for i in 3:
+			var id := town*3+i
+			if c.tasted & (1<<id):
+				button(sheet,c.BLENDS[id][0]+"    /    "+blend_pair(id),read_blend.bind(id))
+			else:
+				label(sheet,blend_pair(id)+"    •    Untasted",18,GREEN,true)
+		button(sheet,"Open a tasting",start_tasting,RED)
+	else:
+		copy("Send a taster to the flavor’s home town and freight to "+s.TOWNS[town]+". Each matching train brings one cask.")
+		if first>=0: label(sheet,c.FLAVORS[first]+" arrived first. Choose a second flavor.",18,GREEN,true)
+		if s.district.pledge>=0: copy("Finish or cancel the donation before sending cider.")
+		for i in 3:
+			if i==first: continue
+			var line: String = "Preview "+c.FLAVORS[i]+" from "+s.TOWNS[i]
+			if first>=0:
+				var id: int = c.blend_id(town,first,i)
+				line += "   /   "+(c.BLENDS[id][0] if c.tasted & (1<<id) else "New blend")
+			button(sheet,line,preview_route.bind(i*3+town)).disabled = s.district.pledge>=0
+	button(sheet,"Back to tastings",open.bind("tastings"),INK)
+
 func cider_orders():
 	var c = s.cider
 	if c.index<0:
@@ -3271,6 +3348,7 @@ func cider_orders():
 				button(sheet,"Take the next order",begin_order,RED)
 			else:
 				copy("All eighteen casks delivered. Inés hangs your shipping labels above the copper urn.")
+				button(sheet,"Cider tastings    /    %d of 9 blends"%c.count(),open.bind("tastings"),RED)
 		else:
 			copy("Send a taster to the recipe’s town and freight to the label’s town. Each cask adds $12 to the two paid fares.")
 			if s.district.pledge>=0: copy("Finish the donation or cancel it in Town before sending cider.")

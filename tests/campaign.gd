@@ -1574,7 +1574,7 @@ func check_spares() -> bool:
 
 func check_orders(s) -> bool:
 	var book = s.cider
-	assert(book.index==-1 and book.filled()==0)
+	assert(book.index==-1 and book.filled()==0 and not book.host(0))
 	var seen := []
 	for i in 6:
 		assert(book.next(s) and book.index==i and book.sent==-1)
@@ -1608,6 +1608,40 @@ func check_orders(s) -> bool:
 			book = s.cider
 		assert(book.filled()==i+1 and book.sent==7)
 	assert(not book.next(s) and seen.size()==6)
+	assert(not book.host(-1) and not book.host(3))
+	for bad in [null,[],[512,-1,-1,-1],[4,0,-3,2],[4,1,1,true],[4,3,2,1]]:
+		book.restore_tastings(bad)
+		assert(book.first==[-2,-2,-2] and book.count()==0)
+	for reverse in [false,true]:
+		for skip in 3:
+			var a := (skip+1)%3
+			var b := (skip+2)%3
+			if reverse:
+				a = (skip+2)%3
+				b = (skip+1)%3
+			for town in 3:
+				assert(book.host(town) and not book.host(town))
+				assert(s.donate(0,a) and s.book_pair(a,town) and s.dispatch()>0)
+				assert(book.first[town]==book.EMPTY and not s.register.entries[0].charges.has("Cider order"))
+				assert(s.book_pair(a,town) and book.rides(s,a,town))
+				var pay: int = s.quote()
+				assert(s.dispatch()==pay and s.register.entries[0].charges["Cider order"]==12)
+				assert(book.first[town]==a and not book.rides(s,a,town))
+				assert(s.book_pair(a,town) and s.dispatch()>0 and book.first[town]==a)
+				assert(not s.register.entries[0].charges.has("Cider order"))
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.restore(SLOT)==1 and s.cider.first==[a,a,a] and s.cider.tasted==book.tasted)
+			book = s.cider
+			for town in [2,0,1]:
+				assert(s.book_pair(b,town) and book.rides(s,b,town))
+				var pay: int = s.quote()
+				assert(s.dispatch()==pay and s.register.entries[0].charges["Cider order"]==12)
+				var blend: int = town*3+skip
+				assert(book.tasted & (1<<blend) and book.first[town]==book.CLOSED)
+				assert(s.register.entries[0].notes.any(func(note): return book.BLENDS[blend][0] in note))
+				assert(book.count(town)==(3 if reverse else skip+1))
+		assert(book.count()==9 and book.filled()==6)
 	for bad in [null, [], [6,0,0,1,2],[0,8,1,0,2],[0,0,0,1,2],[1,-1,2,2,2],[0,0,true,0,2]]:
 		book = preload("res://cider_orders.gd").new()
 		book.restore(bad)

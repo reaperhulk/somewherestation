@@ -444,7 +444,7 @@ func dispatch() -> int:
 	if notes.is_empty():
 		notes.append(last_report)
 	if charges.has("Cider order"):
-		notes.append(cider.deliver(town))
+		notes.append(cider.deliver(town,manifest[1]))
 	if leaf>=0:
 		register.leaves[leaf] = day
 		notes.append("Cab notebook    •    "+register.LEAVES[leaf][0])
@@ -504,6 +504,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
+	if cider.filled()==6: data.set_value("station","tastings",[cider.tasted]+cider.first)
 	if cider.index>=0: data.set_value("station","cider_orders",[cider.index,cider.sent]+cider.labels)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
 	if not picnic.dates.is_empty():
@@ -673,7 +674,9 @@ func try_restore(path: String) -> int:
 		var recipes = data.get_value("station","recipes",0)
 		if recipes is int and recipes in range(8):
 			fair.recipes = recipes
-			if recipes==7: cider.restore(data.get_value("station","cider_orders",[]))
+			if recipes==7:
+				cider.restore(data.get_value("station","cider_orders",[]))
+				cider.restore_tastings(data.get_value("station","tastings",[]))
 		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
 		district.clippings.restore(district,data.get_value("station","clippings",0))
 		var mail = data.get_value("station","mail",[])

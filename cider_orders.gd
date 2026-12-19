@@ -46,9 +46,19 @@ func seal() -> bool:
 	return true
 
 func rides(s, p: int, f: int) -> bool:
-	return sent in range(7) and s.district.pledge<0 and p in range(3) and labels[p]==f and not (sent & (1<<p))
+	if s.district.pledge>=0 or p not in range(3) or f not in range(3): return false
+	if sent in range(7): return labels[p]==f and not (sent & (1<<p))
+	return filled()==6 and first[f]!=CLOSED and first[f]!=p
 
-func deliver(p: int) -> String:
+func deliver(p: int, f: int) -> String:
+	if sent==7:
+		if first[f]==EMPTY:
+			first[f] = p
+			return "Cider tasting    •    "+FLAVORS[p]+" arrived first"
+		var blend := blend_id(f,first[f],p)
+		first[f] = CLOSED
+		tasted |= 1<<blend
+		return "Cider tasting    •    "+BLENDS[blend][0]
 	sent |= 1<<p
 	return "Cider order    •    "+ORDERS[index][0]+"    /    "+FLAVORS[p]+("    •    All three delivered" if sent==7 else "")
 
@@ -62,3 +72,44 @@ func restore(data: Variant):
 	index = data[0]
 	sent = data[1]
 	labels = tags
+
+
+# Each town can keep a pitcher open between trains. The omitted flavor
+# indexes the blend, so reversing the two deliveries makes the same drink.
+const CLOSED := -2
+const EMPTY := -1
+const BLENDS := [
+	["Printer’s gold","Edith holds her glass to the light. By sundown the Gazette has a new ink for its masthead, mixed to the color of pears in honey."],
+	["Hot type","The typesetter sneezes into his sleeve. A row of little lead letters tumbles into the tray. He puts them back as HOT PEAR, all capitals."],
+	["The night edition","The press jams at midnight. By the time the last sheet dries, the boy with the honey and chile has a longer line than the newsstand."],
+	["Bee supper","Inés pours honey and pear cider in the orchard. The pickers save a spoonful for a bee that rode all the way home on a hat."],
+	["The long ladder","A pear picker calls down for something warm. They send his cup up in a pail. It comes back with six pears and a request for more chile."],
+	["Ember cake","The baker brushes a loaf with the last of the honey and chile. Inés writes down the recipe before anyone can ask about the scorched corner."],
+	["River light","The boatman sets three jars of pear and honey on the rail. The setting sun throws three gold windows on the cabin wall."],
+	["Bend in the ice","The ferryman thaws the knot in his rope with a splash of hot pear and chile. His daughter makes him promise to use water next time."],
+	["Second whistle","The bridge crew warms its hands around cups of honey and chile. A boy whistles through a gap in his teeth and the engine answers."]
+]
+var first := [CLOSED,CLOSED,CLOSED]
+var tasted := 0
+
+func host(town: int) -> bool:
+	if filled()!=6 or town not in range(3) or first[town]!=CLOSED: return false
+	first[town] = EMPTY
+	return true
+
+func blend_id(town: int, a: int, b: int) -> int:
+	return town*3+3-a-b
+
+func count(town := -1) -> int:
+	var total := 0
+	for i in 9:
+		if town<0 or i/3==town: total += (tasted>>i)&1
+	return total
+
+func restore_tastings(data: Variant):
+	if filled()!=6 or not data is Array or data.size()!=4: return
+	if not data[0] is int or data[0] not in range(512): return
+	for i in range(1,4):
+		if not data[i] is int or data[i] not in range(CLOSED,3): return
+	tasted = data[0]
+	first = data.slice(1)

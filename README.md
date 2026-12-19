@@ -246,6 +246,14 @@ After you earn the copper urn, open **Inés’s cider recipes → Cider orders**
 
 Inés hangs three labels from the striped awning for each filled order. Read each group from left to right for chile, honey and pear. Red goes to Red Bluff, green to Cottonwood and blue to Silver Bend. Choose **Visit the cider stall** and click any group to read its delivery story again. You can also use **← / →** and **Return**. **Esc** takes you back to the stall.
 
+### Cider tastings
+
+After all eighteen deliveries, choose **Cider orders → Cider tastings**. Pick a town and **Open a tasting**. Send freight there twice, with a different taster on each paid train. Red Bluff passengers bring chile, Cottonwood brings honey and Silver Bend brings pear. Each qualifying cask earns $12. Donations and a second helping of the first flavor leave the pitcher as it was.
+
+For example, to make **Second whistle** in Silver Bend, send freight to Silver Bend with Red Bluff passengers on one train and Cottonwood passengers on the other. Either train can go first. Once you’ve tasted the blend, select its name in Silver Bend to read the bridge crew’s story.
+
+You can keep all three towns’ pitchers open at once. **Station notes** tracks unfinished tastings and undiscovered blends. Each pitcher survives a save. There are nine stories in all, and you can keep serving favorites from the cider orders page.
+
 ### North Row
 
 After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.

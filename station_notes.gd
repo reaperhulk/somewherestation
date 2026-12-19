@@ -82,6 +82,8 @@ func collect(ui) -> Array:
 				entries.append(["Freight scales    /    "+s.CARGO[i/3][i%3],slip.bind(ui,i)])
 	if s.cider.index>=0 and s.cider.sent!=7:
 		entries.append(["Cider order    /    "+s.cider.ORDERS[s.cider.index][0],ui.open.bind("orders")])
+	if s.cider.filled()==6 and (s.cider.count()<9 or s.cider.first.max()!=s.cider.CLOSED):
+		entries.append(["Cider tastings    /    %d of 9 blends"%s.cider.count(),ui.open.bind("tastings")])
 	if s.celebrated and s.register.leaves.has(0):
 		var pick: int = s.register.suggestion(s)
 		var missing: int = s.register.leaves.count(0)

@@ -660,6 +660,12 @@ func _unhandled_input(event):
 				desk.open("postmarks")
 			elif desk.page=="postmarks":
 				desk.open("mail")
+			elif desk.page=="blend":
+				desk.open("pitcher")
+			elif desk.page=="pitcher":
+				desk.open("tastings")
+			elif desk.page=="tastings":
+				desk.open("orders")
 			elif desk.page=="orders":
 				desk.open("cider")
 			elif desk.page=="notebook":
