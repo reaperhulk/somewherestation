@@ -32,6 +32,18 @@ func _draw():
 		draw_rect(Rect2(12,y+13,141,48),GOLD,false,1)
 		draw_string(face,Vector2(8,y+34),ui.s.TOWNS[i],HORIZONTAL_ALIGNMENT_CENTER,149,16,PAPER)
 		var next := "READY" if yard.tracks[i]==yard.GOAL[i] else "TRACK %d"%(i+1)
+		var offset := 0.
+		if i==yard.short_track():
+			offset = 128.
+			next = "SHORT   /   %d"%(i+1)
+			draw_rect(Rect2(8,y+9,149,56),GOLD,false,3)
+			for pos in [Vector2(198,30),Vector2(247,30),Vector2(222,5)]:
+				var box := Rect2(pos+Vector2(0,y),Vector2(49,25))
+				draw_rect(box,Color("bc8041"))
+				draw_rect(box,IRON,false,2)
+				draw_line(box.position+Vector2(3,3),box.end-Vector2(3,3),GOLD,3,true)
+				draw_line(box.position+Vector2(3,22),box.end-Vector2(3,22),GOLD,3,true)
+			draw_rect(Rect2(298,y+31,8,26),IRON)
 		if yard.index==yard.RELAY and yard.relay_number()%3==i:
 			next = "RELAY   /   %d"%(i+1)
 			draw_rect(Rect2(8,y+9,149,56),GOLD,false,3)
@@ -44,7 +56,7 @@ func _draw():
 		if tip.y==i:
 			var letter: String = yard.tracks[tip.x].right(1)
 			var color: Color = INKS[yard.TOWNS.find(letter)]
-			var left := 188.+count*128.
+			var left := 188.+offset+count*128.
 			var outline := Rect2(left,y+11,114,35)
 			draw_rect(outline,Color(color,0.17))
 			draw_rect(outline,color,false,2)
@@ -52,7 +64,7 @@ func _draw():
 				draw_arc(Vector2(left+hub,y+48),8,0,TAU,20,color,2,true)
 			draw_string(face,Vector2(left,y+37),letter,HORIZONTAL_ALIGNMENT_CENTER,114,22,color)
 		for j in count:
-			var x: float = 188.+j*128.
+			var x: float = 188.+offset+j*128.
 			var town: int = yard.TOWNS.find(yard.tracks[i][j])
 			var paint: Color = INKS[town]
 			var picked: bool = source==i and j+1==yard.tracks[i].length()

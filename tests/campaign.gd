@@ -1851,6 +1851,8 @@ func check_yard() -> bool:
 	var legacy := Yard.new()
 	legacy.restore(s.yard.pack().slice(0,8))
 	assert(legacy.shows==6 and legacy.relays==0)
+	legacy.start(Yard.SHORT)
+	assert(legacy.index!=Yard.SHORT)
 	for lead in 3:
 		Yard.relay_row(lead)
 		var paths: Dictionary = Yard.relay_paths[lead]
@@ -1931,6 +1933,52 @@ func check_yard() -> bool:
 	var clean := Yard.new()
 	clean.restore(bad)
 	assert(clean.moves==0 and not clean.best[0])
+	var prior := Yard.new()
+	prior.restore(s.yard.pack().slice(0,10))
+	assert(prior.relays==cycle and prior.short_runs==0)
+	var layouts := {}
+	for n in 78:
+		s.yard.start(Yard.SHORT)
+		var limited := n%3
+		assert(s.yard.short_track()==limited and Yard.short_paths[limited].size()==72)
+		var key := [limited,s.yard.tracks]
+		assert(not layouts.has(key))
+		layouts[key] = true
+		var shortest: int = s.yard.minimum_moves()
+		assert(shortest in [7,8])
+		for j in shortest:
+			var hint: Vector3i = s.yard.hint()
+			assert(hint.z==shortest-j and s.yard.move(hint.x,hint.y))
+			assert(s.yard.tracks[limited].length()<=2)
+			if j==1 and n<3:
+				assert(s.yard.undo())
+				var paused: Array = s.yard.pack().duplicate(true)
+				s.yard.start(Yard.RELAY)
+				assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+				s.yard.start(Yard.SHORT)
+				assert(s.yard.pack()==paused and s.yard.redo())
+		assert(s.yard.short_runs==n+1 and s.yard.short_track()==limited)
+		assert(s.yard.receipt()==Yard.SHORT_NOTES[n%6])
+		var complete := Yard.new()
+		complete.restore(s.yard.pack())
+		assert(complete.pack()==s.yard.pack())
+	assert(Yard.short_row(78)==Yard.short_row(0))
+	s.yard.start(Yard.SHORT)
+	assert(s.yard.move(1,0) and not s.yard.move(2,0))
+	var full: Array = s.yard.pack().duplicate(true)
+	full[9] = [Vector2i(2,0)]
+	var safe := Yard.new()
+	safe.restore(full)
+	assert(safe.index==Yard.SHORT and not safe.redo())
+	full[4] = [Vector2i(2,0)]
+	full[3] = 3
+	var illegal := Yard.new()
+	illegal.restore(full)
+	assert(illegal.index==0)
+	full[2] = Yard.transfer(full[2],2,0)
+	full[4] = []
+	illegal.restore(full)
+	assert(illegal.index==0)
 	s.scales.rear[0] = 3
 	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1 and s.yard.moves==0)
 	return true

@@ -25,6 +25,18 @@ const NOTES := [
 const EXTRA := 9
 const TOUR := 10
 const RELAY := 11
+const SHORT := 12
+const SHORT_NOTES := [
+	"Marta opens the first crate at Red Bluff. Six brass telescopes. The crew takes turns looking back at the depot.",
+	"Ben unpacks a dozen little beehives. By the time he gets the last one down, the first has a tenant.",
+	"The ferry boy helps Ramón lift out a blue bathtub. He asks if they can launch it from the landing.",
+	"The school borrows a telescope. That night Marta finds a chalk map of the moon on the loading dock.",
+	"Inés brings the first comb to the yard. The crew cuts it into six squares with a length of clean thread.",
+	"Ramón plugs the drain with a cork. The blue tub makes it across the river with two boys and a very dry dog."
+]
+var short_runs := 0
+static var short_paths := {}
+static var short_lists := {}
 const RELAY_NOTES := [
 	"Marta lays a ruler along the Red Bluff lead. The crew has worn a bright line through yesterday’s rust.",
 	"Inés counts the cars past the orchard twice. The second time, each brakeman has a pear in his pocket.",
@@ -74,8 +86,8 @@ var undo_stack := []
 var redo_stack := []
 var parked := {}
 
-static func possible(row: Array, a: int, b: int) -> bool:
-	return a in range(3) and b in range(3) and a!=b and not row[a].is_empty() and row[b].length()<3
+static func possible(row: Array, a: int, b: int, limited := -1) -> bool:
+	return a in range(3) and b in range(3) and a!=b and not row[a].is_empty() and row[b].length()<(2 if b==limited else 3)
 
 static func transfer(row: Array, a: int, b: int) -> Array:
 	var result := row.duplicate()
@@ -85,7 +97,7 @@ static func transfer(row: Array, a: int, b: int) -> Array:
 
 # For the lantern tour, grow the search from the required penultimate
 # position. Mark the goal visited so a route cannot finish another way.
-static func expand(paths: Dictionary, first: Array, lead := -1) -> Array:
+static func expand(paths: Dictionary, first: Array, lead := -1, limited := -1) -> Array:
 	var queue := [first]
 	var cursor := 0
 	while cursor<queue.size():
@@ -94,7 +106,7 @@ static func expand(paths: Dictionary, first: Array, lead := -1) -> Array:
 		for a in 3:
 			for b in 3:
 				if lead>=0 and a!=lead and b!=lead: continue
-				if not possible(row,a,b): continue
+				if not possible(row,a,b,limited): continue
 				var other := transfer(row,a,b)
 				if paths.has(other): continue
 				paths[other] = Vector3i(b,a,paths[row].z+1)
@@ -156,22 +168,45 @@ static func relay_row(serial: int) -> Array:
 	var lists: Array = relay_lists[lead]
 	return lists[(serial/3)%lists.size()]
 
+# A stack of crates occupies the innermost space on one track. Only
+# 72 layouts per town are connected to the goal with two free spaces.
+static func short_row(serial: int) -> Array:
+	var limited := serial%3
+	if not short_paths.has(limited):
+		var paths := {GOAL:Vector3i(-1,-1,0)}
+		var boards := []
+		for row in expand(paths,GOAL,-1,limited):
+			if paths[row].z>=7: boards.append(row)
+		short_paths[limited] = paths
+		short_lists[limited] = boards
+	var lists: Array = short_lists[limited]
+	return lists[(serial/3)%lists.size()]
+
+func short_number() -> int:
+	return short_runs-int(tracks==GOAL)
+
+func short_track() -> int:
+	return short_number()%3 if index==SHORT else -1
+
 func relay_number() -> int:
 	return relays-int(tracks==GOAL)
 
 func initial() -> Array:
+	if index==SHORT: return short_row(short_number())
 	if index==RELAY: return relay_row(relay_number())
 	if index==TOUR: return extra_row(20+shows-int(tracks==GOAL))
 	if index!=EXTRA: return LISTS[index]
 	return extra_row(cleared-int(tracks==GOAL))
 
 func title() -> String:
+	if index==SHORT: return "Short siding No. %d"%(short_number()+1)
 	if index==RELAY: return "Relay No. %d"%(relay_number()+1)
 	if index==TOUR: return "Lantern tour    /    %d of 6"%(leg()+1)
 	if index!=EXTRA: return TITLES[index]
 	return "Extra No. %d"%(cleared+int(tracks!=GOAL))
 
 func receipt() -> String:
+	if index==SHORT: return SHORT_NOTES[short_number()%SHORT_NOTES.size()]
 	if index==RELAY: return RELAY_NOTES[relay_number()%RELAY_NOTES.size()]
 	if index==TOUR: return SLIDES[leg()]
 	if index!=EXTRA: return NOTES[index]
@@ -179,6 +214,7 @@ func receipt() -> String:
 	return RECEIPTS[last.x][int(last.y==(last.x+2)%3)]
 
 func current_paths() -> Dictionary:
+	if index==SHORT: return short_paths[short_track()]
 	if index==RELAY: return relay_paths[relay_number()%3]
 	if index==TOUR: return paths_for(leg())
 	prepare()
@@ -191,7 +227,7 @@ func hint() -> Vector3i:
 	return current_paths()[tracks]
 
 func move(a: int, b: int) -> bool:
-	if tracks==GOAL or not possible(tracks,a,b): return false
+	if tracks==GOAL or not possible(tracks,a,b,short_track()): return false
 	if index==RELAY and relays%3!=a and relays%3!=b: return false
 	var next := transfer(tracks,a,b)
 	if index==TOUR and next==GOAL and Vector2i(a,b)!=LEGS[leg()]: return false
@@ -201,7 +237,9 @@ func move(a: int, b: int) -> bool:
 	tracks = next
 	moves += 1
 	if tracks==GOAL:
-		if index==RELAY:
+		if index==SHORT:
+			short_runs += 1
+		elif index==RELAY:
 			relays += 1
 		elif index==TOUR:
 			shows += 1
@@ -234,7 +272,9 @@ func in_progress() -> bool:
 	return tracks!=GOAL and (moves>0 or not redo_stack.is_empty())
 
 func start(i: int):
-	if i==RELAY:
+	if i==SHORT:
+		if relays<6: return
+	elif i==RELAY:
 		if shows<6: return
 	elif i==TOUR:
 		if cleared<6: return
@@ -252,7 +292,8 @@ func start(i: int):
 		undo_stack = saved[2]
 		redo_stack = saved[3]
 		return
-	if index==RELAY: tracks = relay_row(relays).duplicate()
+	if index==SHORT: tracks = short_row(short_runs).duplicate()
+	elif index==RELAY: tracks = relay_row(relays).duplicate()
 	elif index==TOUR: tracks = extra_row(20+shows).duplicate()
 	elif index==EXTRA: tracks = extra_row(cleared).duplicate()
 	else: tracks = LISTS[index].duplicate()
@@ -261,11 +302,11 @@ func start(i: int):
 	moves = 0
 
 func pack() -> Array:
-	return [index,best,tracks,moves,undo_stack,cleared,perfect,shows,relays,redo_stack]
+	return [index,best,tracks,moves,undo_stack,cleared,perfect,shows,relays,redo_stack,short_runs]
 
 func restore(data: Variant):
-	if not data is Array or data.size() not in [5,7,8,9,10]: return
-	if not data[0] is int or data[0] not in range(RELAY+1): return
+	if not data is Array or data.size() not in [5,7,8,9,10,11]: return
+	if not data[0] is int or data[0] not in range(SHORT+1): return
 	if not data[1] is Array or data[1].size()!=9: return
 	if not data[2] is Array or data[2].size()!=3: return
 	for row in data[2]:
@@ -290,10 +331,21 @@ func restore(data: Variant):
 	var runs = data[8] if data.size()>=9 else 0
 	if not runs is int or runs<0 or runs>1000000000: return
 	if (runs or slot==RELAY) and stops<6: return
+	var shorts = data[10] if data.size()>=11 else 0
+	if not shorts is int or shorts<0 or shorts>1000000000: return
+	if (shorts or slot==SHORT) and runs<6: return
+	var limited := -1
 	var solved: bool = data[2]==GOAL
 	var lead := -1
 	var origin: Array
-	if slot==RELAY:
+	if slot==SHORT:
+		if data.size()<11 or (solved and not shorts): return
+		var serial: int = shorts-int(solved)
+		limited = serial%3
+		origin = short_row(serial)
+		if not short_paths[limited].has(data[2]): return
+		if solved and (not data[4] is Array or data[4].is_empty() or data[3]<short_paths[limited][origin].z): return
+	elif slot==RELAY:
 		if data.size()<9 or (solved and not runs): return
 		var number: int = runs-int(solved)
 		lead = number%3
@@ -309,7 +361,7 @@ func restore(data: Variant):
 	var before: Array = data[2]
 	for j in range(data[4].size()-1,-1,-1):
 		var action = data[4][j]
-		if not action is Vector2i or not possible(before,action.x,action.y): return
+		if not action is Vector2i or not possible(before,action.x,action.y,limited): return
 		if lead>=0 and action.x!=lead and action.y!=lead: return
 		before = transfer(before,action.x,action.y)
 		if before==GOAL: return
@@ -321,12 +373,13 @@ func restore(data: Variant):
 			if data[4].is_empty() or data[4].back()!=Vector2i(route.y,route.x): return
 			if data[3]<paths_for(serial%LEGS.size())[origin].z: return
 	elif slot==EXTRA: origin = extra_row(count-int(solved))
-	elif slot!=RELAY: origin = LISTS[slot]
+	elif slot not in [RELAY,SHORT]: origin = LISTS[slot]
 	if data[3]==data[4].size() and before!=origin: return
 	if slot==EXTRA and solved:
 		if data[4].is_empty() or data[3]<guide[origin].z: return
 		if data[3]==guide[origin].z and not medals: return
 		if data[3]>guide[origin].z and medals==count: return
+	short_runs = shorts
 	relays = runs
 	shows = stops
 	cleared = count
@@ -337,7 +390,7 @@ func restore(data: Variant):
 	moves = data[3]
 	undo_stack = data[4].duplicate()
 	redo_stack = []
-	if not solved and data.size()==10:
+	if not solved and data.size()>=10:
 		restore_redo(data[9],lead)
 
 # Ignore a damaged redo branch without losing the current board.
@@ -347,7 +400,7 @@ func restore_redo(branch: Variant, lead: int):
 	var future := tracks
 	for j in range(branch.size()-1,-1,-1):
 		var step = branch[j]
-		if not step is Vector2i or not possible(future,step.x,step.y): return
+		if not step is Vector2i or not possible(future,step.x,step.y,short_track()): return
 		if lead>=0 and step.x!=lead and step.y!=lead: return
 		future = transfer(future,step.x,step.y)
 		if future==GOAL: return
@@ -356,17 +409,18 @@ func restore_redo(branch: Variant, lead: int):
 # Paused boards own positions only. They must pass the same legality and
 # history checks as the main board using the current scores and tour stop.
 func restore_parked(data: Variant):
-	if not best[0] or not data is Dictionary or data.size()>RELAY: return
+	if not best[0] or not data is Dictionary or data.size()>SHORT: return
 	for slot in data:
-		if not slot is int or slot==index or slot not in range(RELAY+1): continue
+		if not slot is int or slot==index or slot not in range(SHORT+1): continue
 		var row = data[slot]
 		if not row is Array or row.size() not in [3,4]: continue
 		var trial = get_script().new()
-		trial.restore([slot,best,row[0],row[1],row[2],cleared,perfect,shows,relays,row[3] if row.size()==4 else []])
+		trial.restore([slot,best,row[0],row[1],row[2],cleared,perfect,shows,relays,row[3] if row.size()==4 else [],short_runs])
 		if trial.in_progress():
 			parked[slot] = [trial.tracks,trial.moves,trial.undo_stack,trial.redo_stack]
 
 func parked_title(slot: int) -> String:
+	if slot==SHORT: return "Short siding No. %d"%(short_runs+1)
 	if slot==RELAY: return "Relay No. %d"%(relays+1)
 	if slot==EXTRA: return "Extra No. %d"%(cleared+1)
 	if slot==TOUR: return "Lantern tour    /    Stop %d"%(shows%6+1)

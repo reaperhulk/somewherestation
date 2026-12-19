@@ -84,7 +84,7 @@ func collect(ui) -> Array:
 	if s.scales.count()==9:
 		var yard = s.yard
 		if yard.relays: entries.append([yard.repairs.title(),ui.open.bind("repairs")])
-		if yard.tracks!=yard.GOAL and (yard.index in [yard.EXTRA,yard.TOUR,yard.RELAY] or yard.in_progress() or (yard.best[0] and 0 in yard.best)):
+		if yard.tracks!=yard.GOAL and (yard.index in [yard.EXTRA,yard.TOUR,yard.RELAY,yard.SHORT] or yard.in_progress() or (yard.best[0] and 0 in yard.best)):
 			entries.append(["Switching yard    /    "+yard.title(),switches.bind(ui)])
 		elif yard.best[0] and 0 in yard.best:
 			entries.append(["Switching yard    /    %d of 9 lists"%(9-yard.best.count(0)),switches.bind(ui)])
