@@ -979,6 +979,21 @@ func check_steps(game) -> bool:
 			seq.climb(actor,phase)
 			var support := -1 if mini(4,int(phase))%2==0 else 1
 			var body := seq.joints[0]
+			var hips := seq.joints[5]
+			var waist := Vector3.UP*0.42*size
+			var neck := Vector3.UP*0.699*size
+			var bag_side := seq.SHOULDER*Vector3(-1,1,1)*size
+			assert((hips*waist).is_equal_approx(body*waist))
+			assert((body*neck).is_equal_approx(seq.joints[4]*neck))
+			assert((body*bag_side).is_equal_approx(seq.joints[2]*bag_side))
+			assert(hips.basis.is_equal_approx(coach.basis))
+			if sample%60==30:
+				var chest := hips.affine_inverse()*(body*neck)
+				assert(chest.x*support>0.015*size and chest.z>0.014*size)
+			if sample==0 or sample==300:
+				assert(body.is_equal_approx(hips) and seq.joints[4].is_equal_approx(hips))
+			if sample==120: assert(seq.joints[4].basis.z.y< -0.20)
+			if sample==270: assert(absf(seq.joints[4].basis.z.y)<0.001)
 			if sample: assert(body.origin.distance_to(previous)<0.013)
 			previous = body.origin
 			var shoulder := seq.SHOULDER*size

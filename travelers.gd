@@ -129,6 +129,9 @@ func prepare(request: String, room := -1, portrait := false):
 					limb = 2
 				elif pose.origin.y>0.71*size:
 					limb = 4
+				elif pose.origin.y<0.44*size:
+					# Belt, skirt and hem follow the hips as the coat leans.
+					limb = 5
 				pieces.append([shape,j,pose,limb])
 		actors.append([start,size,pieces])
 	repack()
