@@ -105,6 +105,8 @@ If the last move would take the lantern the wrong way, the car stays put. **Show
 
 **Esc** keeps your board and undo history. Switching between **Extra work** and **Lantern tour** resets the unfinished board. Each mode remembers its own next puzzle. Shows leave the extra and perfect counts unchanged.
 
+Choose **Lantern show** after a delivery or at the freight scales to see the slides on a sheet hung against the depot’s west wall. The show opens at dusk on the most recent delivery. Use **←** and **→** to browse the slides you’ve earned. **Space** advances, **L** switches between day and dusk, **M** toggles sound and **Esc** returns to the same board with your previous camera and light. Replaying the show leaves the timetable alone.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.

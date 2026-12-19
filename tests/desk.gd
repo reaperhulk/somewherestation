@@ -12,13 +12,15 @@ func capture(title: String):
 		return
 	for i in 4:
 		await RenderingServer.frame_post_draw
-	if ui.page=="special":
+	if ui.page=="projection":
+		assert(root.get_visible_rect().encloses(game.projection.get_global_rect()))
+	elif ui.page=="special":
 		assert(root.get_visible_rect().encloses(game.special.get_global_rect()))
 	elif ui.page=="cover":
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("makers-pottery") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -27,6 +29,16 @@ func capture(title: String):
 		var shadow_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		print("TOWN %s calls=%d primitives=%d camera_calls=%d shadow_calls=%d"%[title,calls,primitives,camera_calls,shadow_calls])
 	var image := root.get_texture().get_image()
+	if title=="projected-engine":
+		# Both dusk pictures use the same lens. A buried screen can change
+		# the caption but cannot change the picture in the middle of the bay.
+		var peach := Image.load_from_file("build/projected-peach.png")
+		var changed := 0
+		for x in range(520,760,6):
+			for y in range(190,430,6):
+				var delta := image.get_pixel(x,y)-peach.get_pixel(x,y)
+				if absf(delta.r)+absf(delta.g)+absf(delta.b)>0.24: changed += 1
+		assert(changed>250)
 	assert(image.save_png("build/"+title+".png")==OK)
 
 func press(title: String):
@@ -1352,10 +1364,37 @@ func check_scales():
 					ui.pick_siding(step.x)
 					ui.pick_siding(step.y)
 				assert(yard.shows==stop+1 and yard.receipt()==yard.SLIDES[stop])
+				if stop==0:
+					press("Lantern show")
+					case_key(KEY_RIGHT)
+					assert(game.projection.current==0 and game.projection.count==1)
+					await capture("projected-peach")
+					case_key(KEY_ESCAPE)
+					assert(ui.page=="yard" and game.projection==null)
+					assert(root.gui_get_focus_owner().text.begins_with("Lantern show"))
 				if stop<5:
 					await capture("lantern-slide-%d"%stop)
 					press("Next stop")
 			await capture("lantern-home")
+			var saved_view = game.camera.transform
+			var light_before = game.evening
+			var state = yard.pack().duplicate(true)
+			press("Lantern show")
+			assert(game.projection.current==5 and game.projection.count==6)
+			assert(root.get_camera_3d()==game.projection.lens and game.evening==1.)
+			await capture("projected-engine")
+			case_key(KEY_RIGHT)
+			assert(game.projection.current==0)
+			case_key(KEY_SPACE)
+			assert(game.projection.current==1)
+			case_key(KEY_L)
+			assert(game.evening==0.)
+			await capture("projected-trout")
+			case_key(KEY_LEFT)
+			assert(game.projection.current==0)
+			case_key(KEY_ESCAPE)
+			assert(root.get_camera_3d()==game.camera and game.camera.transform==saved_view)
+			assert(game.evening==light_before and yard.pack()==state)
 			press("Start another tour")
 			assert(yard.tracks==yard.extra_row(26))
 			case_key(KEY_ESCAPE)
@@ -1376,6 +1415,12 @@ func check_scales():
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="scales" and root.gui_get_focus_owner().text.begins_with("Switching yard"))
 	assert(game.service.funds==before and game.service.manifest==[-1,-1])
+	game.street_view()
+	press("Lantern show")
+	assert(not game.scenery.cut_open)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="scales" and game.scenery.cut_open)
+	assert(root.gui_get_focus_owner().text.begins_with("Lantern show"))
 	press("Visit the crates")
 	assert(ui.page=="" and game.porch==0 and game.street_mode)
 	ui.controls.hide()

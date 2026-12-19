@@ -62,6 +62,7 @@ var yaw := -0.31
 var pitch := 0.59
 var distance := 48.5
 var special
+var projection
 var journey := 0.0
 var moving := false
 var construction := false
@@ -514,6 +515,9 @@ func night_train(ride := -1, ticket := -1):
 func _unhandled_input(event):
 	# Leave system shortcuts such as Command-H and Command-M alone.
 	if event is InputEventKey and (event.meta_pressed or event.ctrl_pressed):
+		return
+	if projection:
+		projection.handle(event)
 		return
 	if special:
 		if event is InputEventKey and event.pressed and not event.echo:

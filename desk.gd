@@ -752,6 +752,11 @@ func open(which: String):
 		focus_grid(glazier.cells,choices)
 	elif page=="yard" and s.yard.tracks!=s.yard.GOAL:
 		choices[yard_focus].grab_focus()
+	elif page in ["yard","scales"] and previous=="projection":
+		for choice in choices:
+			if choice.text.begins_with("Lantern show"):
+				choice.grab_focus()
+				break
 	elif page=="scales" and previous=="yard":
 		choices[1].grab_focus()
 	elif page=="scales" and scale_focus>=0:
@@ -1031,7 +1036,13 @@ func scale_board():
 		if s.yard.index==s.yard.TOUR: progress = s.yard.title()
 		button(sheet,"Switching yard    /    "+progress,open_yard)
 	if scales.count():
-		button(sheet,"Visit the crates    /    Freight office",view.bind(game.crate_view),RED)
+		if s.yard.shows:
+			var visits := HBoxContainer.new()
+			sheet.add_child(visits)
+			button(visits,"Visit the crates",view.bind(game.crate_view),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(visits,"Lantern show    /    %d of 6"%mini(6,s.yard.shows),project_slides).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else:
+			button(sheet,"Visit the crates    /    Freight office",view.bind(game.crate_view),RED)
 	button(sheet,"Back to freight" if scale_return=="freight" else "Back to the train",leave_scales,INK)
 
 func loading_caption() -> String:
@@ -2475,6 +2486,11 @@ func picnic_page():
 	var back: String = {"planner":"planner","specials":"specials"}.get(picnic_return,"train")
 	button(sheet,"Back to the "+back+"    /    Esc",leave_picnic,INK)
 
+func project_slides():
+	if game.projection or not s.yard.shows or page not in ["scales","yard"]: return
+	game.projection = preload("res://projection.gd").new()
+	game.projection.begin(self)
+
 func open_yard():
 	siding = -1
 	yard_note = ""
@@ -2555,7 +2571,10 @@ func switching_board():
 		copy(yard.receipt())
 		if tour:
 			button(sheet,"Next stop    /    "+s.TOWNS[yard.LEGS[yard.shows%6].y] if yard.shows%6 else "Start another tour    /    New layouts",yard_list.bind(yard.TOUR),RED)
-			button(sheet,"Return to extra work",yard_list.bind(yard.EXTRA))
+			var visits := HBoxContainer.new()
+			sheet.add_child(visits)
+			button(visits,"Lantern show    /    Depot",project_slides).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(visits,"Return to extra work",yard_list.bind(yard.EXTRA)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif extra:
 			var options := HBoxContainer.new()
 			sheet.add_child(options)
