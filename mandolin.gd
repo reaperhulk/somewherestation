@@ -17,7 +17,11 @@ var count: Button
 var strings := []
 var voices := []
 
-func build(desk):
+var from_book := false
+var lesson := -1
+
+func build(desk, book := false):
+	from_book = book
 	ui = desk
 	var trip = ui.s.picnic
 	ui.heading("The picnic mandolin")
@@ -41,8 +45,13 @@ func build(desk):
 		voices.append(player)
 	ui.button(ui.sheet,"Listen again    /    L",listen,ui.RED)
 	count = ui.button(ui.sheet,"",browse)
-	ui.button(ui.sheet,"Back to the guest    /    Esc",ui.open.bind("picnic_guest"),ui.INK)
-	load_tune(trip.lesson(ui.picnic_town))
+	ui.button(ui.sheet,"Back to the "+("songbook" if book else "guest")+"    /    Esc",leave,ui.INK)
+	lesson = ui.song_slot if book else trip.lesson(ui.picnic_town)
+	load_tune(lesson)
+
+func leave():
+	if from_book: ui.song_slot = slot
+	ui.open("songbook" if from_book else "picnic_guest")
 
 func load_tune(index: int):
 	var trip = ui.s.picnic
@@ -56,14 +65,14 @@ func load_tune(index: int):
 
 func update_count():
 	var trip = ui.s.picnic
-	var more: int = trip.songs & ~(1<<trip.lesson(ui.picnic_town))
+	var more: int = trip.songs & ~(1<<lesson)
 	count.text = ("Next tune" if more else "Start over")+"    /    %d of 18 learned"%trip.learned()
 
 func browse():
 	var trip = ui.s.picnic
 	for step in range(1,19):
 		var next := (slot+step)%18
-		if next==trip.lesson(ui.picnic_town) or trip.songs & (1<<next):
+		if next==lesson or trip.songs & (1<<next):
 			load_tune(next)
 			return
 
@@ -100,7 +109,7 @@ func strike(i: int):
 		cursor += 1
 		if cursor==melody.length():
 			var trip = ui.s.picnic
-			if slot==trip.lesson(ui.picnic_town) and not (trip.songs & (1<<slot)):
+			if slot==trip.lesson(slot/6) and not (trip.songs & (1<<slot)):
 				trip.songs |= 1<<slot
 				ui.game.store_progress()
 				update_count()

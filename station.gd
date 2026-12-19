@@ -598,7 +598,7 @@ func _unhandled_input(event):
 				desk.mandolin.listen()
 				return
 			if event.keycode==KEY_ESCAPE:
-				desk.open("picnic_guest")
+				desk.mandolin.leave()
 				return
 		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
 			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
@@ -656,7 +656,7 @@ func _unhandled_input(event):
 				desk.leave_cab_index()
 			elif desk.page=="favorites":
 				desk.open("views")
-			elif desk.page=="tickets":
+			elif desk.page in ["tickets","songbook"]:
 				desk.open("picnic")
 			elif desk.page=="picnic_guest":
 				desk.leave_picnic_guest()
@@ -690,6 +690,9 @@ func _unhandled_input(event):
 			return
 		if event.keycode==KEY_W and desk.page=="planner":
 			desk.open_passenger_book()
+			return
+		if event.keycode==KEY_I and event.shift_pressed and desk.page in ["","planner","picnic"] and not moving and desk.controls.visible and service.introductions.punched==7:
+			desk.open("songbook")
 			return
 		if event.keycode==KEY_I and desk.page in ["","planner"] and not moving and desk.controls.visible and service.introductions.punched==7:
 			desk.open("picnic")

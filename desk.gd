@@ -23,6 +23,9 @@ var seat_return := ""
 var picnic_return := ""
 var picnic_town := -1
 var mandolin
+var song_slot := 0
+var song_button: Button
+const Songbook = preload("res://songbook.gd")
 var picnic_focus: Button
 var ticket_slot := -1
 var ticket_focus: Button
@@ -520,6 +523,7 @@ func open(which: String):
 	var directory
 	var reader := 0
 	var cab_cells := []
+	var song_cells := []
 	page = which
 	guide.hide()
 	if which not in ["answer","waybill"]:
@@ -726,15 +730,24 @@ func open(which: String):
 			else:
 				button(sheet,"Open the station",close,RED)
 			button(sheet,"Practice two trains",start_practice)
+		"songbook":
+			if previous in ["","planner"]: picnic_return = previous
+			if previous!="mandolin":
+				song_slot = 0
+				for slot in 18:
+					if Songbook.status(s,slot)=="Learn":
+						song_slot = slot
+						break
+			song_cells = Songbook.build(self)
 		"mandolin":
 			mandolin = preload("res://mandolin.gd").new()
-			mandolin.build(self)
+			mandolin.build(self,previous=="songbook")
 		"picnic_guest":
 			picnic_guest()
 		"tickets":
 			ticket_album()
 		"picnic":
-			if previous not in ["picnic","picnic_guest","special","tickets"]:
+			if previous not in ["picnic","picnic_guest","special","tickets","songbook"]:
 				picnic_return = previous
 			picnic_page()
 		"specials":
@@ -801,7 +814,11 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if page=="cab_index":
+	if page=="songbook":
+		Songbook.focus(song_cells,choices[-1],song_slot)
+	elif page=="picnic" and previous=="songbook":
+		song_button.grab_focus()
+	elif page=="cab_index":
 		focus_grid(cab_cells,choices)
 		var suggested: int = s.register.suggestion(s)
 		cab_cells[cab_leaf if previous=="notebook" else maxi(0,suggested)].grab_focus()
@@ -2664,7 +2681,11 @@ func picnic_page():
 		else:
 			label(sheet,"Picnics    /    Red Bluff  %d    •    Cottonwood  %d    •    Silver Bend  %d"%trip.visits,15,RED)
 	var back: String = {"planner":"planner","specials":"specials"}.get(picnic_return,"train")
-	button(sheet,"Back to the "+back+"    /    Esc",leave_picnic,INK)
+	var footer := HBoxContainer.new()
+	sheet.add_child(footer)
+	song_button = button(footer,"Songbook    /    Shift I",open.bind("songbook"))
+	song_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button(footer,"Back to the "+back+"    /    Esc",leave_picnic,INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func project_slides():
 	if game.projection or not s.yard.shows or page not in ["scales","yard"]: return

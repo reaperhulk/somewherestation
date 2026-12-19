@@ -1163,6 +1163,20 @@ func check_picnics(s) -> bool:
 		library.restore_songs(song_bits)
 		assert(library.learned()==3*(outing+1))
 		assert(library.songs==song_bits)
+	for number in range(1,10):
+		for ballot in [-1,0,1]:
+			var visit = preload("res://picnic.gd").new()
+			visit.visits[0] = number-1
+			visit.dates = [1,2,0]
+			visit.votes = [ballot,ballot,-1]
+			for slot in 18:
+				var first: int = visit.outing(slot)
+				assert(first>=number and first<=number+3)
+				assert((first-1)%3==slot/2%3)
+				var now: bool = slot/2==visit.host(slot/6)
+				var blocked: bool = visit.votes[slot/6]==1-slot%2
+				assert((first==number)==(now and not blocked))
+				assert(visit.can_play(slot)==(now and visit.votes[slot/6]==slot%2))
 	var phrases := []
 	for slot in 18:
 		var phrase: String = s.picnic.tune(s,slot)

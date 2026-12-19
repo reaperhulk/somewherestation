@@ -75,6 +75,12 @@ After voting, choose **Play the mandolin**. Follow the moving gold ring and answ
 
 Each of the nine guests teaches one game tune and one song. Your first window-seat choice sets the final two notes. Complete all seven notes to save a tune. **Next tune** cycles through the current lesson and the tunes you’ve learned at earlier picnics. Starting a new lesson resets any unfinished phrase. When a guest returns three picnics later, choose the other vote to learn the other tune.
 
+Open **Songbook** at the picnic or press **Shift I** at the depot or in the planner. Each guest has a row with a game tune and a song. Use the arrow keys or point to a cell to see its title.
+
+* **Play** reopens a saved tune, even after the guest has gone home. **Learn** opens a lesson from this picnic. Press **Esc** to return to the tune you last played.
+* **Preview** shows the train that will bring a guest. **Vote** takes you to their seat, where you choose the activity.
+* A picnic number tells you when that guest can teach the tune. Once you vote, the other tune moves to the guest’s next visit.
+
 After all three votes, the majority decides the closing scene. Each spot has its own ending for games and another for music. This is optional and the guests still bring their gifts if you skip the vote.
 
 After the vote, choose **Homeward special** to follow the painted coach out at dusk. The three guests tell their stories in boarding order. Their votes choose the individual scenes and the majority picks the music, a skipping game on struck strings or a singing round with flute and horn. The last guest’s town and the vote decide the goodnight. The 16-second trip is free and leaves the day and bookings alone. Press Esc to leave early. Finish the ride to keep a ticket. **Ticket album** saves the first complete ride for each of the six goodnights, two per town. Replay the original guests, votes and music on your present railway even after inviting a new group. Press Esc to return to the same ticket.
@@ -429,7 +435,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
 | R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
-| I | Visit the crew picnic at the depot or in the planner after all three Valley specials are punched. |
+| I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera, save an angle or change the light. |

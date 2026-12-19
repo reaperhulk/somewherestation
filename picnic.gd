@@ -292,3 +292,14 @@ func restore_songs(mask: Variant):
 		if active>=0: remaining &= ~(1<<active)
 		if remaining==0 or earlier>=2 or (earlier==1 and remaining!=(3<<(2*i))):
 			songs |= pair
+
+# The same three guests return every third picnic. Once a vote is cast
+# the other tune has to wait for that guest's next visit.
+func outing(slot: int) -> int:
+	var town := slot/6
+	var offset := posmod(slot/2-host(town),3)
+	if offset==0 and votes[town]==1-slot%2: offset = 3
+	return number()+offset
+
+func can_play(slot: int) -> bool:
+	return slot in range(18) and ((songs & (1<<slot))!=0 or lesson(slot/6)==slot)
