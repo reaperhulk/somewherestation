@@ -490,6 +490,7 @@ func update():
 	actions[3].disabled = game.moving or s.done!=7
 	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
 	if not game.moving and game.East.eligible(s): actions[3].text += "\nShift E   East line"
+	elif not game.moving and game.Bend.eligible(s): actions[3].text += "\nShift B   Silver Bend"
 	actions[4].text = "5   Town"+("   •   Build" if s.ready_to_build() else "")
 	if s.celebrated:
 		for i in 3:
@@ -892,7 +893,12 @@ func open(which: String):
 				button(crew_row,("Engineer" if game.fireman_view else "Fireman")+"    /    Shift+N",view.bind(game.switch_crew))
 			else:
 				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
-			button(sheet,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge))
+			var creek := HBoxContainer.new()
+			sheet.add_child(creek)
+			button(creek,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.bend_stop:
+				if game.moving: button(creek,"Silver Bend",view.bind(game.bend_view))
+				else: button(creek,"Silver Bend    /    Shift B",open.bind("bend"))
 			var east := HBoxContainer.new()
 			sheet.add_child(east)
 			button(east,"East tunnel    /    E",view.bind(game.tunnel_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -912,6 +918,8 @@ func open(which: String):
 			button(dusk,"Town tunes",open.bind("town_tunes")).disabled = game.moving
 			button(dusk,"Last Light    /    Shift L",open.bind("last_light")).disabled = game.moving
 			button(sheet,"Back",close,INK)
+		"bend":
+			game.bend_stop.timetable(self)
 		"orchard":
 			s.orchard.page(self)
 		"apple":

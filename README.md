@@ -39,6 +39,14 @@ Choose **Book day one** to start with those passengers and freight. The second t
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
+### Stop at Silver Bend
+
+Send Mr. Bell’s band or the sheet music to Silver Bend. A new section of the model appears beyond the north ridge. Press **Shift B** or choose **V → Silver Bend → Visit the square** to look around. **Home** includes the new section in the overview.
+
+Once both halves arrive, the musicians have a roof and the flag stop opens. Book Silver Bend for either car, fill the other booking and top up the tender. Choose **Shift B → Stop at Silver Bend**. The train follows the original loop with a three-second stop at the stairs. The boxcar takes the platform when it carries Silver Bend freight. Otherwise the coach stops there. The 17-second trip plays *The Fountain Steps*, a two-step for guitar and two cornets. The band leaves a rest for the station bell.
+
+Use **Plan the fountain** to bring the Diaz brothers and pipes, then **Plan the clinic** for Dr. Chen and medical supplies. Either half can arrive first. On the stopping train the square changes when the train reaches the platform. Press **4** for the 14-second local at the same fare, including timed photographs.
+
 ### Visit Cottonwood
 
 After the first arrival carrying **either** passengers or freight for Cottonwood, choose **V → Cottonwood**. You can also pan past the east tunnel. The town grows from the bookings in your waybill book, including those in an existing save.
@@ -787,6 +795,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. On the local the locomotive emerges about nine seconds after departure. |
+| Shift B | Open the Silver Bend timetable while parked after the first Silver Bend delivery. |
 | Shift E | Open the Cottonwood timetable while parked after the first Cottonwood delivery. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
 | Shift T | See the goods entrance. Press again after the first newspaper reply to inspect the envelopes. |
@@ -945,7 +954,7 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the five gallery MP3s. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the six gallery MP3s. Run `python3 tests/silver_music.py` for *The Fountain Steps*. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
@@ -1110,7 +1119,7 @@ Run the paired check after importing the project on Linux with Mesa and Xvfb.
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/west_budget.gd -- --integration
 ```
 
-With the schoolhouse line open and all six apple crates in place, these are draw calls and submitted primitives on Linux software Vulkan at 960 × 540. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. Mac frame rates still need hardware testing.
+Before the Silver Bend expansion, commit `51627cd` recorded these draw calls and submitted primitives on Linux software Vulkan at 960 × 540 with all six apple crates in place. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. Mac frame rates still need hardware testing.
 
 | View | Eco | Balanced | Ultra |
 | --- | ---: | ---: | ---: |

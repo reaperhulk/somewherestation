@@ -2926,6 +2926,7 @@ func run():
 	await check_cottonwood()
 	await check_east()
 	await check_orchard()
+	await check_bend()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -7328,4 +7329,63 @@ func check_orchard():
 	game.toggle_sound()
 	game._process(game.east.duration+.1)
 	assert(not game.moving and book.count()==6)
+	await create_timer(.25).timeout
+
+func check_bend():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	assert(not game.bend_stop)
+	for ride in [[2,0,0,1],[0,2,1,0],[0,2,1,2],[2,1,2,0],[2,1,2,1],[1,2,3,0]]:
+		ui.reserve(0,ride[0])
+		ui.reserve(1,ride[1])
+		ui.choose(2)
+		var line = game.bend_stop
+		var quote: int = s.quote()
+		var funds: int = s.funds
+		if not line or not line.stage:
+			ui.choose(3)
+			game._process(14.1)
+		else:
+			var prior: int = line.stage
+			assert(game.Bend.eligible(s))
+			s.album.selected = 0
+			assert(not game.Bend.eligible(s))
+			s.album.selected = -1
+			case_key(KEY_B,true)
+			if ride[3]==2: await capture("silver-ticket")
+			game.record_train = true
+			press("Stop at Silver Bend")
+			game.record_train = false
+			assert(game.porch_music.playing and game.porch_music.stream==game.porch_music.BEND)
+			assert(game.moving and game.branch_line()==line and line.stage==prior)
+			game._process(line.arrival+.15)
+			assert(line.stage==ride[2] and line.car==(3 if ride[1]==2 else 2))
+			assert(game.cars[line.car].position.distance_to(line.STOP)<.01)
+			assert(ui.actions[3].text.begins_with("Silver Bend"))
+			if ride[2]==2 and not ride[3]: await capture("silver-stop")
+			game._process(17.)
+			assert(not game.moving and not game.branch_line())
+		assert(s.funds==funds+quote)
+		line = game.bend_stop
+		assert(line.stage==ride[2] and line.waiting==ride[3])
+		case_key(KEY_V)
+		press("Silver Bend")
+		press("Visit the square")
+		assert(game.focus.z< -11. and game.view_book.valid(game.view_book.snapshot(game)))
+		await capture("silver-%d-%d"%[ride[2],ride[3]])
+		var slot := "user://bend-%d.cfg"%OS.get_process_id()
+		assert(s.save_game(slot,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(slot)==1)
+		DirAccess.remove_absolute(slot)
+		var square = line.town
+		line.settle(copy,0.)
+		assert(line.town==square and line.stage==ride[2] and line.waiting==ride[3])
+	game.whole_line()
+	await capture("silver-layout")
+	game.porch_music.silence()
 	await create_timer(.25).timeout

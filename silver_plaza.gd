@@ -1,0 +1,152 @@
+extends "res://model.gd"
+
+const SQUARE := Vector3(0,2.25,-15.)
+const TRIM := "ffe0b2"
+
+func courtyard():
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var flora := preload("res://flora.gd").new()
+	flora.rng.seed = 1890
+	for j in 17:
+		for i in 33:
+			var x := (i-16)*.5
+			var z := (j-8)*.5
+			var path := minf(absf(x),absf(z-1.89+.23*cos(x*1.5)))
+			var sun := Color("fac582").lerp(Color("d88e58"),smoothstep(.23,1.,path))
+			var shade := smoothstep(2.,3.3,-z)
+			tool.set_color(sun.lerp(Color("9c5436"),shade*.67).srgb_to_linear())
+			tool.add_vertex(SQUARE+Vector3(x,0,z))
+			if i and j:
+				for k in [-34,-33,0,-34,0,-1]: tool.add_index(j*33+i+k)
+	tool.generate_normals()
+	var top := MeshInstance3D.new()
+	top.mesh = tool.commit()
+	top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://sand.gdshader")
+	paint.set_shader_parameter("grain",noise_texture())
+	paint.set_shader_parameter("grit_tex",preload("res://art/grit.png"))
+	top.material_override = paint
+	add_child(top)
+	for i in 190:
+		var x := flora.rng.randf_range(-7.8,7.8)
+		var z := flora.rng.randf_range(-3.8,3.8)
+		if absf(x)<6. and z> -2. and (z<2.38 or absf(x)<1.66): continue
+		var r := flora.rng.randf_range(.22,.85)
+		flora.plant(SQUARE+Vector3(x,-.035,z),r,r,[2,3,5,4][i%4])
+	add_child(flora)
+	flora.upload()
+
+func shelf():
+	# Match the stacked stain, brass bead and varnished base of the valley.
+	for trim in [[-2.11,.35,8.4,"452620"],[-2.225,.10,8.4,"71381e"],[-1.99,.048,8.315,"ca864a"],[-1.92,.09,8.115,"a66532"]]:
+		part(Vector3(0,trim[0],-15.),Vector3(16.+2.*(trim[2]-8.),trim[1],trim[2]),trim[3])
+	for layer in 7:
+		part(Vector3(0,-1.61+.59*layer,-15.),Vector3(16.-.14*(layer%3),.6,8.-.08*(layer%3)),["9b5334","b9663c","cb7143"][layer%3])
+	courtyard()
+	var ridge := preload("res://mesas.gd").new()
+	ridge.mesh = ridge.cast([[-6.48,-17.41,1.42,1.26,3.17,16],[6.92,-16.39,.92,1.71,2.54,16],[-1.03,-17.92,2.57,.85,3.88,20]])
+	ridge.position.y = SQUARE.y
+	add_child(ridge)
+	# The short station stair climbs between the two original mesas.
+	part(Vector3(0,.148,-8.77),Vector3(3.14,.42,.6),"ba7846",Vector3.ZERO,0,DECKING,21)
+	for i in 11:
+		var y := .36+(SQUARE.y-.36)*(i+1)/11.
+		part(Vector3(0,y*.5,-8.98-i*.11),Vector3(1.58,y,.115),"995531")
+		part(Vector3(0,y,-8.98-i*.11),Vector3(1.64,.044,.128),"eab877")
+		if i%5==0:
+			for side in [-1,1]: part(Vector3(.806*side,y+.294,-8.98-i*.11),Vector3(.072,.62,.072),WOOD)
+	part(Vector3(0,2.08,-10.53),Vector3(1.64,.34,1.),"ae6d3d",Vector3.ZERO,0,DECKING,10)
+	for side in [-1,1]:
+		part(Vector3(.806*side,2.,-9.53),Vector3(.092,.085,2.1),WOOD,Vector3(1.,0,0))
+		var p := SQUARE+Vector3(side*5.22,0,2.72)
+		for j in 4:
+			part(p+Vector3(j*.73-side,.38,0),Vector3(.105,.8,.105),WOOD)
+		for y in [.26,.57]: part(p+Vector3(1.1-side,y,0),Vector3(2.28,.098,.075),"b47446")
+	finish()
+
+func populate(stage: int, waiting: int):
+	street_details = true
+	bandstand(stage>0,waiting==1)
+	if stage>=2 or (stage==1 and waiting): spring(stage>=2,waiting==1)
+	if stage>=3 or (stage==2 and waiting): clinic(stage>=3 or waiting==1,stage>=3 or waiting==2)
+	finish(true)
+
+func bandstand(ready: bool, players: bool):
+	var p := SQUARE
+	part(p+Vector3.UP*.164,Vector3(3.46,.33,3.46),"965634",Vector3.ZERO,1)
+	part(p+Vector3.UP*.342,Vector3(3.62,.079,3.62),"daa468",Vector3.ZERO,1)
+	part(p+Vector3(0,.085,1.79),Vector3(1.45,.17,.412),WOOD)
+	for i in 8:
+		var leg := p+Vector3(1.55,0,0).rotated(Vector3.UP,(i+.5)*PI/4)
+		part(leg+Vector3.UP*1.29,Vector3(.103,1.91,.103),TRIM,Vector3.ZERO,1)
+		part(leg+Vector3.UP*.58,Vector3(.162,.46,.162),GREEN,Vector3.ZERO,1)
+	if ready:
+		part(p+Vector3.UP*2.2,Vector3(3.93,.18,3.93),TRIM,Vector3.ZERO,1)
+		for i in 6:
+			part(p+Vector3.UP*(2.35+.115*i),Vector3(4.-.61*i,.135,4.-.61*i),"23625f",Vector3.ZERO,1)
+		part(p+Vector3.UP*3.11,Vector3.ONE*.267,BRASS,Vector3.ZERO,2)
+	for i in 3:
+		var a := p+Vector3((i-1)*.86,.39,.37 if i==1 else .01)
+		if ready or players:
+			var sleeve_start: int = groups[1].size()+1
+			var hands: int = groups[2].size()
+			figure(a,"9c2822","42271c",["b47349","e9b97e","9e643b"][i],1.,false,"402516")
+			for side in 2:
+				var hand := Vector3(side*.146-.073,.648,.266+.124*side)
+				var shoulder := Vector3((2*side-1)*.14,.644,0)
+				var axis := hand-shoulder
+				var sleeve: Transform3D = groups[1][sleeve_start+side*2][0]
+				sleeve.origin = a+shoulder.lerp(hand,.5)
+				sleeve.basis = Basis(Quaternion(Vector3.UP,axis.normalized())).scaled_local(Vector3(.102,axis.length(),.102))
+				groups[1][sleeve_start+side*2][0] = sleeve
+				groups[2][hands+side][0].origin = a+hand
+			part(a+Vector3(0,.66,.344),Vector3(.082,.49,.082),BRASS,Vector3(PI/2,0,0),1)
+			part(a+Vector3(0,.66,.55),Vector3(.217,.146,.217),BRASS,Vector3(-PI/2,0,0),1,20)
+			part(a+Vector3(0,.66,.628),Vector3(.151,.013,.151),"71331a",Vector3(PI/2,0,0),1)
+		if ready or not players:
+			part(a+Vector3(0,.235,.71),Vector3(.034,.47,.034),IRON)
+			part(a+Vector3(0,.483,.71),Vector3(.37,.237,.032),WOOD,Vector3(.33,0,0))
+			part(a+Vector3(0,.51,.686),Vector3(.299,.224,.012),TRIM,Vector3(.33,0,0),5)
+
+func spring(done: bool, people: bool):
+	var p := SQUARE+Vector3(-4.,0,0)
+	for h in [0.,.26]: part(p+Vector3.UP*(.065+h),Vector3(2.37,.13,2.37),"c68a5d",Vector3.ZERO,1)
+	part(p+Vector3.UP*.19,Vector3(2.14,.28,2.14),"b36e48",Vector3.ZERO,1)
+	part(p+Vector3.UP*.397,Vector3(2.08,.04,2.08),"439893" if done else "78482e",Vector3.ZERO,1)
+	if done or people:
+		part(p+Vector3.UP*.83,Vector3(.29,1.,.29),TRIM,Vector3.ZERO,1)
+		part(p+Vector3.UP*1.32,Vector3(.83,.29,.83),"daac76",Vector3.ZERO,1,21)
+		part(p+Vector3.UP*1.6,Vector3.ONE*.29,BRASS,Vector3.ZERO,2)
+		for side in [-1,1]:
+			figure(p+Vector3(side*1.36,0,.48),GREEN,"d7a152","b77551",.98,false,"3e2116")
+	if done:
+		for j in 8:
+			part(p+Vector3(.42,.91,0).rotated(Vector3.UP,j*PI/4),Vector3(.043,1.,.043),"91e5db",Vector3(0,j*PI/4,.16),1)
+	elif not people:
+		for i in 4: part(p+Vector3(0,.102+.19*(i/2),1.42+.183*(i%2)),Vector3(.18,1.56,.18),IRON,Vector3(0,0,PI/2),1)
+
+func clinic(people: bool, goods: bool):
+	var p := SQUARE+Vector3(4.,0,-.31)
+	part(p+Vector3.UP*1.13,Vector3(3.44,2.26,2.76),"ecb673")
+	part(p+Vector3.UP*2.33,Vector3(3.65,.21,2.98),TRIM)
+	part(p+Vector3.UP*2.445,Vector3(3.28,.029,2.64),"bc7551")
+	part(p+Vector3(0,.09,1.69),Vector3(1.2,.18,.63),"945237")
+	part(p+Vector3(0,1.79,1.42),Vector3(1.05,.14,.18),WOOD)
+	part(p+Vector3(.261,.84,1.46),Vector3.ONE*.076,BRASS,Vector3.ZERO,2)
+	for side in [-1,1]:
+		part(p+Vector3(side*1.64,1.07,1.388),Vector3(.139,2.14,.101),TRIM)
+	for i in 8: part(p+Vector3((i-3.5)*.43,2.09,1.48),Vector3(.143,.39,.143),WOOD,Vector3(PI/2,0,0),1)
+	part(p+Vector3(0,.85,1.405),Vector3(.77,1.7,.09),GREEN)
+	for side in [-1,1]:
+		var pane := p+Vector3(side*1.067,1.11,1.402)
+		part(pane,Vector3(.65,1.07,.052),"23404a",Vector3.ZERO,5,15)
+		for x in [-.34,0,.34]: part(pane+Vector3(x,0,.033),Vector3(.048,1.14,.05),TRIM)
+		for y in [-.54,0,.54]: part(pane+Vector3(0,y,.033),Vector3(.74,.054,.05),TRIM)
+	if people: figure(p+Vector3(-.41,.18,1.804),"efe1cb","fbdfad","c58e63",1.06,true,"251d16")
+	if goods:
+		for i in 3:
+			var box := p+Vector3(.84+(i%2)*.5,.19+(i/2)*.39,1.75)
+			part(box,Vector3(.462,.374,.45),"fff2cb")
+			for w in [.063,.235]: part(box+Vector3(0,0,.23),Vector3(w,.015/w,.012),"245987",Vector3.ZERO,5)

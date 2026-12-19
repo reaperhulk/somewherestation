@@ -31,6 +31,8 @@ var cottonwood: Cottonwood
 const Branch = preload("res://branch.gd")
 const East = preload("res://cottonwood_line.gd")
 var east: East
+const Bend = preload("res://silver_bend.gd")
+var bend_stop: Bend
 var survey: Node3D
 
 var cars := []
@@ -385,7 +387,24 @@ func play_effect(sample: AudioStream):
 func westbound() -> bool:
 	return bluff!=null and bluff.active
 
+func run_bend():
+	if moving or not bend_stop or not Bend.eligible(service): return
+	desk.close()
+	bend_stop.start(self)
+	act(3)
+	engine_view()
+	update_view()
+
+func bend_view():
+	reset_view()
+	focus = Vector3(0,2.98,-14.6)
+	distance = 13.4
+	pitch = .69
+	yaw = -.15
+	update_view()
+
 func branch_line() -> Branch:
+	if bend_stop and bend_stop.active: return bend_stop
 	if east and east.active: return east
 	return bluff if westbound() else null
 
@@ -479,10 +498,12 @@ func cottonwood_view():
 func whole_line():
 	reset_view()
 	if not cottonwood and not bluff:
+		if bend_stop: focus.z = -3.5
 		update_view()
 		return
 	focus = Vector3(0. if cottonwood and bluff else (10. if cottonwood else -10.),1.,0.)
 	distance = 84. if cottonwood and bluff else 65.
+	if bend_stop: focus.z = -3.5
 	pitch = .72
 	yaw = -.14
 	update_view()
@@ -542,6 +563,7 @@ func act(i):
 			if east and east.active:
 				if east.harvest: service.orchard.listen(self)
 				else: porch_music.begin(self,porch_music.EAST)
+			elif bend_stop and bend_stop.active: porch_music.begin(self,porch_music.BEND)
 			else: porch_music.delivery(self)
 		if persist:
 			sunset = true
@@ -737,6 +759,12 @@ const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
 func refresh():
+	if not moving and (service.stamps[2] or service.charter.held[2]):
+		if not bend_stop:
+			bend_stop = Bend.new()
+			add_child(bend_stop)
+			bend_stop.build(self)
+		bend_stop.settle(service,evening)
 	if not moving and (service.stamps[1] or service.charter.held[1]):
 		if not cottonwood:
 			cottonwood = Cottonwood.new()
@@ -836,6 +864,7 @@ func refresh():
 func lighting():
 	if bluff: bluff.light_windows(evening)
 	if cottonwood: cottonwood.light_windows(evening)
+	if bend_stop: bend_stop.light_windows(evening)
 	woodsmoke.set_shader_parameter("dusk",evening)
 	mechanism.smoke.vapor.set_shader_parameter("dusk",evening)
 	if ambience.enabled:
@@ -1226,7 +1255,8 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
 		water_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
-		cycle_bridge()
+		if event.shift_pressed and bend_stop and not moving: desk.open("bend")
+		else: cycle_bridge()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
 		if event.shift_pressed and cottonwood and not moving: desk.open("east")
 		else: tunnel_view()
@@ -1317,7 +1347,7 @@ func pan(amount: Vector2):
 		follow = false
 	watching_return = false
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
-	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-11),Vector3(36 if cottonwood else 16,6,11))
+	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-19 if bend_stop else -11),Vector3(36 if cottonwood else 16,6,11))
 
 func toggle_dusk():
 	sunset = not sunset
@@ -2004,7 +2034,7 @@ func position_train():
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
 	if west and bluff.juniper and bluff.party:
 		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
-	if branch and not (west and bluff.juniper):
+	if branch and branch!=bend_stop and not (west and bluff.juniper):
 		var seconds := journey*branch.duration-branch.arrival
 		var pool = branch.rail if audible else null
 		if branch.car==2: loading[0].disembark(seconds,pool,branch.dock_x)
@@ -2114,6 +2144,12 @@ func update_view():
 			heading = PI+yaw+.21
 			elevation = pitch if bluff.car==2 else minf(1.3,pitch+.16)
 			view_distance = maxf(2.1,distance*.47)
+	if bend_stop and bend_stop.active and follow and not (pilot_mode or cab_view or running_gear):
+		var weight := bend_stop.stop_weight(journey)
+		focus = focus.lerp(Vector3(0,1.33,-9.35),weight)
+		heading = lerp_angle(heading,yaw+.24,weight)
+		elevation = lerpf(elevation,.54,weight)
+		view_distance = lerpf(distance,10.8,weight)
 	var riding_east := east!=null and east.active and follow and not (pilot_mode or cab_view or running_gear)
 	if east: east.landing_light.visible = riding_east and east.unloading(journey)
 	if riding_east:
@@ -2209,7 +2245,10 @@ func _process(delta):
 			var at := branch.arrival/branch.duration
 			var leave := (branch.arrival+branch.DWELL)/branch.duration
 			if previous<at and journey>=at and journey<leave:
-				if branch==east:
+				if branch==bend_stop:
+					bend_stop.settle(service,evening)
+					desk.actions[3].text = "Silver Bend\n"+("Freight" if branch.car==3 else "Passengers")
+				elif branch==east:
 					cottonwood.settle(service,evening)
 					desk.actions[3].text = "Cottonwood\n"+("Freight" if east.car==3 else "Passengers")
 				elif bluff.juniper:
@@ -2234,7 +2273,7 @@ func _process(delta):
 			if branch:
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-branch.extra)
-				if branch==east or not bluff.juniper:
+				if branch!=bend_stop and (branch==east or not bluff.juniper):
 					loading[branch.car-2].return_home(scenery.mail_batch.mesh.material)
 				branch.active = false
 			if branch and branch==bluff:

@@ -14,3 +14,5 @@ ffmpeg -v error -y -i audio/schoolhouse.ogg -b:a 192k -metadata title="The Schoo
   -metadata album="Somewhere Station" build/schoolhouse-run.mp3
 ffmpeg -v error -y -i audio/orchard.wav -b:a 192k -metadata title="Six Trees by the Creek" \
   -metadata album="Somewhere Station" build/six-trees.mp3
+ffmpeg -v error -y -i audio/fountain_steps.ogg -b:a 192k -metadata title="The Fountain Steps" \
+  -metadata album="Somewhere Station" build/fountain-steps.mp3

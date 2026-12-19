@@ -18,6 +18,7 @@ sections = {
     "Red Bluff line": "west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
+    "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
     "Juniper picnic": "picnic-invitations picnic-arrival picnic-story picnic-guest-0 picnic-guest-1 picnic-guest-2 picnic-guest-3 picnic-portrait picnic-dusk juniper-clock-note juniper-clock-dusk juniper-clock-star",
     "Freight scales": "scale-entry scale-first scale-preview scale-label scale-press scale-complete spare-offer spare-packed spare-train spare-letter town-requests town-compare town-packed town-preview tag-replies crate-news local-letter local-paper paper-folded paper-answer paper-register paper-index paper-middle edition-proof edition-front printed-lead printed-revision rack-home rack-volume rack-card pinned-first pinned-full pinned-guided pinned-all tag-guide tag-first tag-stack freight-brands labels-telegraph freight-late",
     "Switching yard": "yard-first yard-lift yard-hint yard-landing yard-redo yard-done yard-last yard-complete yard-extra yard-receipt lantern-invite lantern-order lantern-detour yard-paused yard-resumed relay-yard relay-done short-full short-hint short-done lending-first lending-plan lending-away lending-tag lending-home loan-pair loan-display loan-story switch-orders switch-plan switch-tests switch-complete relay-paint relay-gold toy-signals-7 toy-signals-23 toy-signals-63 toy-locked toy-choose toy-report lantern-slide-0 lantern-slide-1 lantern-slide-2 lantern-slide-3 lantern-slide-4 lantern-home projected-peach projected-engine projected-trout lantern-plan lantern-score lantern-iris lantern-pause lantern-end yard-toy-0 yard-toy-2 yard-toy-5 yard-toy-8 yard-emblems",
@@ -55,6 +56,9 @@ sections = {
     "Controls and settings": "projects views town-tunes-first town-tunes-duet town-tunes-full last-light-solo last-light-trio favorites-empty favorites menu settings resume station-notes notes-second errand-notes errand-first errand-middle",
 }
 gallery = []
+if (build / "fountain-steps.mp3").is_file():
+    gallery.append('<h2>The Fountain Steps · Silver Bend</h2>'
+                   '<audio controls preload="none" aria-label="The Fountain Steps" src="fountain-steps.mp3"></audio>')
 if (build / "six-trees.mp3").is_file():
     gallery.append('<h2>Six Trees by the Creek · Orchard songbook</h2>'
                    '<audio controls preload="none" aria-label="Six Trees by the Creek" src="six-trees.mp3"></audio>')

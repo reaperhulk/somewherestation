@@ -115,6 +115,7 @@ jobs:
             build/nine-miles-home.mp3
             build/schoolhouse-run.mp3
             build/six-trees.mp3
+            build/fountain-steps.mp3
             build/*.log
   metal:
     if: github.event_name == 'workflow_dispatch' && inputs.metal

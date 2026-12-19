@@ -4,6 +4,7 @@ const LEVELS := ["Off","Quiet","Full"]
 const PORCH = preload("res://audio/porch.ogg")
 const JUNIPER = preload("res://audio/juniper.ogg")
 const EAST = preload("res://audio/schoolhouse.ogg")
+const BEND = preload("res://audio/fountain_steps.ogg")
 const WEST = [preload("res://audio/bluff_0.ogg"),preload("res://audio/bluff_1.ogg"),preload("res://audio/bluff_2.ogg")]
 const LOCAL = [preload("res://audio/cottonwood.ogg"),preload("res://audio/silver_bend.ogg"),preload("res://audio/ten_letters.ogg")]
 const TITLES := ["Cottonwood    /    Flute","Silver Bend    /    Hammered strings","Ten Letters    /    Duet"]
