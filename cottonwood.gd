@@ -1,0 +1,200 @@
+extends "res://model.gd"
+
+# The second creek shares the valley's water mesh and local shader coordinates.
+const Valley = preload("res://valley.gd")
+const SHIFT := 41.
+const Flora = preload("res://flora.gd")
+var brush: Flora
+var plots
+var stage := -1
+var waiting := -1
+static var soil: ArrayMesh
+
+func height(v, x: float, z: float) -> float:
+	var n: float = v.noise.get_noise_2d(x,z)
+	var bank: float = v.river(x-SHIFT,z)+.19*n
+	var hills := maxf(smoothstep(6.5,10.8,absf(z)),smoothstep(32.,36.,x))
+	var y := hills*(1.34+1.23*n)*smoothstep(1.5,3.,bank)-.012
+	y -= 1.68*(1.-smoothstep(.68,1.82,bank))
+	return lerpf(v.elevation(16.,z),y,smoothstep(16.,18.4,x))
+
+func cut(v) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Match the quarter-unit seam. Only the creek needs fine spacing across it.
+	var xs := PackedFloat32Array()
+	for i in 23: xs.append(16.+i*.5)
+	for i in 36: xs.append(27.25+i*.25)
+	xs.append(36.)
+	var w := xs.size()
+	for row in 91:
+		var z := clampf(row*.25-11.25,-11.,11.)
+		for col in w:
+			var x := xs[col]
+			var y := -1.89 if row==0 or row==90 or col==w-1 else height(v,x,z)
+			var tint := Color("eeb273").lerp(Color("ac522a"),smoothstep(.15,1.4,y))
+			var road := absf(z-2.4-.42*sin(x*1.6))
+			tint = tint.lerp(Color("ffd694"),(1.-smoothstep(.4,1.,road))*smoothstep(-.5,0.,y))
+			if y< -1.: tint = Color("9c4e2e")
+			tool.set_color(tint.srgb_to_linear())
+			tool.add_vertex(Vector3(x,y,z))
+			if row and col and not (row in [1,90] and col==w-1):
+				var i := row*w+col
+				for k in [-w-1,-w,0,-w-1,0,-1]: tool.add_index(i+k)
+	tool.generate_normals()
+	tool.optimize_indices_for_cache()
+	return tool.commit()
+
+func build(quality: int):
+	brush = Flora.new()
+	var v := Valley.new()
+	if not soil: soil = cut(v)
+	v.mount(noise_texture(),soil,Valley.creek,SHIFT)
+	add_child(v)
+	for trim in [[-2.11,.35,22.6,"452620"],[-2.225,.10,22.8,"71381e"],[-1.99,.048,22.63,"ca864a"],[-1.92,.09,22.23,"a66532"]]:
+		part(Vector3(26.16,trim[0],0),Vector3(20.,trim[1],trim[2]),trim[3])
+	add_child(brush)
+	brush.rng.seed = 1888
+	for p in [Vector3(18.72,0,-1.77),Vector3(21.47,0,-1.82),Vector3(28.66,0,-2.4)]:
+		tree(p,1.1,true)
+	# These cottonwoods never need a cutaway. Keep them first on all tiers.
+	for i in 1330:
+		var x := brush.rng.randf_range(16.12,35.85)
+		var z := brush.rng.randf_range(-10.8,10.8)
+		if absf(absf(z)-5.5)<.91 or (x<28.6 and x>18.15 and z> -2.2 and z<3.1): continue
+		var y := height(v,x,z)
+		if y< -1.: continue
+		var r := brush.rng.randf_range(.21,.65)
+		brush.plant(Vector3(x,y-.042,z),r,r,1 if y< -.15 else [2,4,5,2,3][i%5])
+	brush.upload()
+	brush.configure(quality)
+	finish()
+
+func tree(p: Vector3, scale_tree: float, tall: bool):
+	var b = brush
+	var top := p+Vector3(-.04,.78,0)*scale_tree
+	Flora.limb(self,p,top,.143*scale_tree)
+	for i in 5:
+		var tip := top+Vector3(.66,1.18+i*.22 if tall else .55+i*.084,0).rotated(Vector3.UP,i*2.4)*scale_tree
+		var joint := top.lerp(tip,.54)+Vector3(.08,-.12,.04)*scale_tree
+		Flora.limb(self,top,joint,.087*scale_tree)
+		Flora.limb(self,joint,tip,.054*scale_tree)
+		for j in (10 if tall else 5):
+			var offset := Vector3(b.rng.randf_range(-.41,.41),b.rng.randf_range(-.4,.4),b.rng.randf_range(-.41,.41))
+			var r: float = scale_tree*b.rng.randf_range(.77,1.27)
+			b.plant(tip+offset*scale_tree-Vector3.UP*r*.44,r,r,0)
+
+# Read the waybill only at arrival. Rebuild the lots independently of the land.
+func settle(s, dusk: float):
+	if stage==s.stamps[1] and waiting==s.charter.held[1]: return
+	stage = s.stamps[1]
+	waiting = s.charter.held[1]
+	if plots: plots.free()
+	plots = new()
+	add_child(plots)
+	plots.corral(stage>0,waiting==s.charter.PEOPLE)
+	if stage>=2 or (stage==1 and waiting):
+		plots.school(stage>=2 or waiting==s.charter.PEOPLE,stage>=2 or waiting==s.charter.GOODS)
+	if stage>=3 or (stage==2 and waiting):
+		plots.orchard(stage>=3 or waiting==s.charter.PEOPLE,stage>=3 or waiting==s.charter.GOODS)
+	plots.finish(true)
+	light_windows(dusk)
+
+func light_windows(dusk: float):
+	if plots and plots.batches.has(5):
+		plots.batches[5].mesh.material.set_shader_parameter("dusk",dusk)
+
+func corral(done: bool, people: bool):
+	var p := Vector3(20.1,0,0)
+	if done:
+		for side in [-1,1]:
+			for j in 5:
+				post(p.x+(j-2)*.88,1.35*side,.85,"784530",.108)
+			for j in 2:
+				post(p.x+side*1.76,(j-.5)*.9,.85,"784530",.108)
+			for y in [.28,.57]:
+				part(p+Vector3(0,y,1.36*side),Vector3(3.63,.113,.072),"ad7346")
+				part(p+Vector3(side*1.77,y,0),Vector3(.072,.113,2.77),"99603b")
+		part(p+Vector3(.86,.435,1.42),Vector3(1.82,.085,.05),WOOD,Vector3(0,0,.29))
+	elif people:
+		part(p+Vector3(0,.31,-1.78),Vector3(2.78,.025,.025),"ffdf92")
+	else:
+		for i in 12:
+			part(p+Vector3((i%4)*.15,.065+(i/4)*.14,0),Vector3(.14,.14,1.12),"a86742")
+	if done or people:
+		figure(p+Vector3(-1.47,0,1.62),"407082","eaba74","aa623b",1.,false,"31232a")
+		for i in 2:
+			var a := p+Vector3(-.75+1.47*i,0,-.5+i*.91)
+			var hide := "95492c" if i else "523730"
+			part(a+Vector3.UP*.53,Vector3(.53,.49,1.),hide,Vector3.ZERO,2)
+			for x in [-.14,.14]:
+				for z in [-.28,.28]:
+					part(a+Vector3(x,.21,z),Vector3(.097,.43,.11),hide,Vector3.ZERO,1)
+				part(a+Vector3(x,.76,.47),Vector3(.23,.085,.093),hide,Vector3(0,0,x),2)
+			part(a+Vector3(0,.68,.51),Vector3(.316,.36,.36),"f9dcb5",Vector3.ZERO,2)
+			part(a+Vector3(0,.615,.66),Vector3(.24,.155,.15),"472e29",Vector3.ZERO,2)
+			for x in [-.102,.102]:
+				part(a+Vector3(x,.716,.638),Vector3.ONE*.04,IRON,Vector3.ZERO,2)
+
+func school(people: bool, goods: bool):
+	var p := Vector3(23.72,0,-.69)
+	var trim := "ffe0ac"
+	part(p+Vector3.UP*.12,Vector3(3.3,.26,3.56),"865338",Vector3.ZERO,0,DECKING,24)
+	part(p+Vector3(0,.055,1.91),Vector3(1.31,.15,.34),WOOD)
+	part(p+Vector3(0,1.32,-.29),Vector3(3.,2.18,2.54),"a53626",Vector3.ZERO,0,45,18)
+	for side in [-1,1]:
+		part(p+Vector3(side*1.47,1.32,1.),Vector3(.141,2.18,.14),trim)
+		part(p+Vector3(side*.83,2.74,-.29),Vector3(1.91,.121,3.04),"394349",Vector3(0,0,-side*.45),0,TIN_SHEETS,14)
+		part(p+Vector3(side*.83,2.74,1.24),Vector3(1.91,.15,.1),trim,Vector3(0,0,-side*.45))
+		var pane := p+Vector3(side*.925,1.36,1.012)
+		part(pane,Vector3(.612,1.08,.081),"213b43",Vector3.ZERO,5,15)
+		for dx in [-.32,0,.32]:
+			part(pane+Vector3(dx,0,.052),Vector3(.045,1.18,.05),trim,Vector3.ZERO,5)
+		for dy in [-.56,0,.56]:
+			part(pane+Vector3(0,dy,.06),Vector3(.72,.061,.082),trim,Vector3.ZERO,5)
+	for j in 10:
+		part(p+Vector3(0,2.43+j*.07,-.29),Vector3(2.92-j*.293,.075,2.53),"a53626")
+	part(p+Vector3(0,2.34,1.03),Vector3(3.2,.145,.149),trim)
+	part(p+Vector3(0,1.105,1.022),Vector3(.85,1.71,.12),trim)
+	part(p+Vector3(0,1.06,1.095),Vector3(.687,1.61,.074),GREEN)
+	part(p+Vector3(.235,1.01,1.15),Vector3.ONE*.079,BRASS,Vector3.ZERO,2)
+	var bell := p+Vector3(0,3.44,.58)
+	for y in [-.36,.36]:
+		part(bell+Vector3.UP*y,Vector3(.89,.113,.85),trim)
+	for x in [-.316,.316]:
+		for z in [-.311,.311]:
+			part(bell+Vector3(x,0,z),Vector3(.089,.7,.089),"a53626")
+	part(bell+Vector3.UP*.48,Vector3(.71,.17,.69),"364345")
+	part(bell+Vector3.UP*.17,Vector3(.067,.317,.067),IRON)
+	part(bell,Vector3(.37,.31,.37),BRASS,Vector3.ZERO,1,20)
+	part(bell-Vector3.UP*.146,Vector3(.46,.064,.46),BRASS,Vector3.ZERO,1)
+	if goods:
+		for i in (2 if people else 6):
+			var d := p+Vector3(.974*(-1 if i%2 else 1),.26 if i<2 else 0.,1.45+i/2*.89)
+			part(d+Vector3.UP*.37,Vector3(.56,.055,.34),"d29451")
+			part(d+Vector3(.03,.405,.013),Vector3(.21,.017,.15),"f9deac",Vector3.ZERO,5)
+			for dx in [-.19,.19]:
+				part(d+Vector3(dx,.19,0),Vector3(.061,.37,.28),WOOD)
+	if people:
+		figure(p+Vector3(-.32,.25,1.51),"457078","ac6b46","be805b",.71,false,"693525")
+		figure(p+Vector3(.36,.25,1.48),"b75636","e6b885","b36c45",.64,true,"432621")
+
+func orchard(people: bool, goods: bool):
+	if goods:
+		brush = Flora.new()
+		brush.rng.seed = 1892
+	for i in 6:
+		var p := Vector3(26.12+(i%2)*1.59,0.,-1.44+(i/2)*1.54)
+		if people and goods:
+			tree(p,.55,false)
+		elif people:
+			part(p,Vector3(.54,.043,.54),"643926",Vector3.ZERO,1)
+		else:
+			var sack := Vector3(25.73+i%3*.45,.149,-1.+i/3*.48)
+			part(sack,Vector3(.416,.331,.412),"ba854b",Vector3.ZERO,2)
+			tree(sack,.39,false)
+	if people:
+		figure(Vector3(26.92,0,2.22),"365846","dba655","aa6541",.97,true,"352321")
+	if goods:
+		add_child(brush)
+		brush.upload()

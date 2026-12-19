@@ -891,7 +891,10 @@ func open(which: String):
 			else:
 				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge))
-			button(sheet,"East tunnel    /    E",view.bind(game.tunnel_view))
+			var east := HBoxContainer.new()
+			sheet.add_child(east)
+			button(east,"East tunnel    /    E",view.bind(game.tunnel_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.cottonwood: button(east,"Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var lane := HBoxContainer.new()
 			sheet.add_child(lane)
 			button(lane,"Main Street    /    T",view.bind(game.cycle_street)).size_flags_horizontal = Control.SIZE_EXPAND_FILL

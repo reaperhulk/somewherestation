@@ -162,6 +162,7 @@ func check():
 	root.add_child(g)
 	assert(g.service.letters.draft==13)
 	assert(g.service.charter.held==[2,1,0] and "2 open waybills" in g.desk.cover.message.text)
+	assert(g.cottonwood.stage==0 and g.cottonwood.waiting==g.service.charter.PEOPLE)
 	g.desk.cover.enter_station()
 	g.desk.open("planner")
 	assert(g.desk.planner.selected==1)
@@ -173,6 +174,7 @@ func check():
 	g = Station.instantiate()
 	root.add_child(g)
 	assert(g.service.stamps==[1,1,1] and g.service.register.entries[0].notes.size()==4)
+	assert(g.cottonwood.stage==1 and g.cottonwood.waiting==g.service.charter.EMPTY)
 	g.service.level=4
 	g.service.celebrated=false
 	assert(g.store_progress())

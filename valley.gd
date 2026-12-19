@@ -159,8 +159,11 @@ func build(texture: Texture2D):
 	if not landscape:
 		landscape = terrain_mesh()
 		creek = stream_mesh()
+	mount(texture,landscape,creek,0.)
+
+func mount(texture: Texture2D, ground: ArrayMesh, stream: ArrayMesh, offset: float):
 	var land := MeshInstance3D.new()
-	land.mesh = landscape
+	land.mesh = ground
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://sand.gdshader")
 	paint.set_shader_parameter("grain",texture)
@@ -169,7 +172,8 @@ func build(texture: Texture2D):
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)
 	var water := MeshInstance3D.new()
-	water.mesh = creek
+	water.mesh = stream
+	water.position.x = offset
 	var ripple := ShaderMaterial.new()
 	ripple.shader = preload("res://stream.gdshader")
 	ripple.set_shader_parameter("grain",texture)

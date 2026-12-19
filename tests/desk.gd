@@ -46,7 +46,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("evening-") or title.begins_with("pinned-") or title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("cottonwood-") or title.begins_with("evening-") or title.begins_with("pinned-") or title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -2922,6 +2922,7 @@ func run():
 	await check_cider_cart()
 	await check_red_bluff()
 	await check_town_tunes()
+	await check_cottonwood()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -6825,6 +6826,8 @@ func check_red_bluff():
 		assert(tune_player.playing and tune_player.stream==tune_player.JUNIPER)
 		assert(is_equal_approx(tune_player.stream.get_length(),26.) and not tune_player.stream.loop)
 		assert(absf(branch.arrival-8.74)<.1)
+		await process_frame
+		await create_timer(.06).timeout
 		tune_player.silence()
 		assert(game.westbound() and branch.juniper and branch.halt_count==i)
 		game._process(branch.arrival+.1)
@@ -7025,3 +7028,58 @@ func check_town_tunes():
 	# Allow the audio mixer to release the overlapping test departures.
 	await process_frame
 	await create_timer(.25).timeout
+
+func check_cottonwood():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	assert(not game.cottonwood)
+	for ride in [[1,0,0,1],[0,1,1,0],[2,1,1,2],[1,2,2,0],[1,1,3,0]]:
+		var before: int = game.cottonwood.stage if game.cottonwood else -1
+		ui.reserve(0,ride[0])
+		ui.reserve(1,ride[1])
+		ui.choose(2)
+		ui.choose(3)
+		assert(game.moving)
+		assert((game.cottonwood.stage if game.cottonwood else -1)==before)
+		game._process(14.1)
+		assert(game.cottonwood and game.cottonwood.stage==ride[2] and game.cottonwood.waiting==ride[3])
+		case_key(KEY_V)
+		press("Cottonwood")
+		assert(game.focus.x>20 and ui.page=="")
+		await capture("cottonwood-%d-%d"%[ride[2],ride[3]])
+		var ticket := "user://east-%d.cfg"%OS.get_process_id()
+		assert(game.service.save_game(ticket,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(ticket)==1)
+		DirAccess.remove_absolute(ticket)
+		var lots = game.cottonwood.plots
+		game.cottonwood.settle(copy,0.)
+		assert(lots==game.cottonwood.plots)
+		var rebuilt = game.Cottonwood.new()
+		rebuilt.settle(copy,0.)
+		for shape in lots.batches:
+			assert(rebuilt.plots.batches[shape].instance_count==lots.batches[shape].instance_count)
+		rebuilt.free()
+	game.evening = 1.
+	game.sunset = true
+	game.lighting()
+	await capture("cottonwood-dusk")
+	var shot = game.view_book.snapshot(game)
+	assert(game.view_book.valid(shot) and "Cottonwood" in game.view_book.caption(shot))
+	for tier in [0,1,2,1]:
+		game.quality = tier
+		game.configure()
+		assert(game.cottonwood.brush.multimesh.visible_instance_count>=150)
+	game.toggle_sound()
+	await create_timer(.25).timeout
+
+	# Check the complementary halves of each waybill, including unplanted trees.
+	var s = game.service
+	for stage in 3:
+		s.stamps[1] = stage
+		s.charter.held[1] = s.charter.PEOPLE if stage==1 else s.charter.GOODS
+		game.cottonwood.settle(s,0.)
+		assert(game.cottonwood.stage==stage and game.cottonwood.waiting==s.charter.held[1])

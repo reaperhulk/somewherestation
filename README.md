@@ -39,6 +39,16 @@ Choose **Book day one** to start with those passengers and freight. The second t
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
+### Visit Cottonwood
+
+After the first arrival carrying **either** passengers or freight for Cottonwood, choose **V → Cottonwood**. You can also pan past the east tunnel. The town grows from the bookings in your waybill book, including those in an existing save.
+
+- Tomás and the calves wait by two trees until the fence posts arrive. Send the posts first and you’ll find a stack of timber. Together they finish the corral.
+- The next delivery opens the red schoolhouse. Look for the pupils on the porch, the desks in rows and the brass bell above the door. Press **L** to see the windows at dusk.
+- Find Inés’s six planting holes or the bundled saplings by the creek. Bring both halves to plant the orchard.
+
+The local still circles the home station. Cottonwood currently grows beside the railway. The western branch below is the rideable extension.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.
@@ -1071,6 +1081,15 @@ Run the paired check after importing the project on Linux with Mesa and Xvfb.
 ```sh
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/west_budget.gd -- --integration
 ```
+
+For the east extension, these are draw calls and submitted primitives on Linux software Vulkan at 960 × 540. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. These numbers measure rendering work. Mac frame rates still need hardware testing.
+
+| View | Eco | Balanced | Ultra |
+| --- | ---: | ---: | ---: |
+| Cottonwood | 42 / 93,782 | 44 / 104,166 | 76 / 159,474 |
+| Whole railway | 54 / 104,328 | 54 / 109,868 | 54 / 113,034 |
+| Home depot overview | 76 / 130,122 | 76 / 135,662 | 79 / 148,250 |
+| Western dock | 22 / 67,886 | 24 / 75,616 | 31 / 100,780 |
 
 With the fair and North Row built, all twelve fixed-step images matched cee4fec pixel for pixel at 960 × 540 on Linux software Vulkan. Draw calls were unchanged. The table gives the reduction in submitted triangles per frame. This measures geometry savings only. Mac frame times remain unmeasured.
 

@@ -26,6 +26,8 @@ var semaphores := preload("res://semaphores.gd").new()
 var path := Curve3D.new()
 const Bluff = preload("res://red_bluff.gd")
 var bluff: Bluff
+const Cottonwood = preload("res://cottonwood.gd")
+var cottonwood: Cottonwood
 var survey: Node3D
 
 var cars := []
@@ -410,10 +412,18 @@ func picnic_view(i := -1):
 	yaw = PI*.5 if group else PI*.5+.12*party.SPOTS[i]
 	update_view()
 
+func cottonwood_view():
+	reset_view()
+	focus = Vector3(23.7,1.45,0.)
+	distance = 14.8
+	pitch = .47
+	yaw = -.29
+	update_view()
+
 func whole_line():
 	reset_view()
-	focus = Vector3(-10.,1.,0.)
-	distance = 65.
+	focus = Vector3(0. if cottonwood else -10.,1.,0.)
+	distance = 84. if cottonwood else 65.
 	pitch = .72
 	yaw = -.14
 	update_view()
@@ -545,6 +555,7 @@ func configure():
 	mechanism.smoke.configure(quality)
 	scenery.flora.configure(quality)
 	if bluff: bluff.brush.configure(quality)
+	if cottonwood: cottonwood.brush.configure(quality)
 	scenery.scatter.configure(quality)
 	get_viewport().scaling_3d_scale = display.scale(quality)
 	get_viewport().msaa_3d = [0,0,2][quality]
@@ -662,6 +673,12 @@ const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
 func refresh():
+	if not moving and (service.stamps[1] or service.charter.held[1]):
+		if not cottonwood:
+			cottonwood = Cottonwood.new()
+			add_child(cottonwood)
+			cottonwood.build(quality)
+		cottonwood.settle(service,evening)
 	if not moving and not survey and service.level<2 and (service.stamps[0]>0 or service.charter.held[0]==service.charter.GOODS):
 		survey = Bluff.survey()
 		add_child(survey)
@@ -750,6 +767,7 @@ func refresh():
 
 func lighting():
 	if bluff: bluff.light_windows(evening)
+	if cottonwood: cottonwood.light_windows(evening)
 	woodsmoke.set_shader_parameter("dusk",evening)
 	mechanism.smoke.vapor.set_shader_parameter("dusk",evening)
 	if ambience.enabled:
@@ -1213,7 +1231,7 @@ func zoom_by(scale_factor: float):
 		nearest = 0.95
 	elif distance<nearest:
 		nearest = 3.5
-	distance = clampf(distance*scale_factor,nearest,65)
+	distance = clampf(distance*scale_factor,nearest,84 if cottonwood else 65)
 
 func pan(amount: Vector2):
 	if amount.is_zero_approx() or not amount.is_finite(): return
@@ -1227,7 +1245,7 @@ func pan(amount: Vector2):
 		follow = false
 	watching_return = false
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
-	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-11),Vector3(16,6,11))
+	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-11),Vector3(36 if cottonwood else 16,6,11))
 
 func toggle_dusk():
 	sunset = not sunset
