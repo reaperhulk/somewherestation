@@ -35,6 +35,7 @@ if __name__ == "__main__":
         "crew-wave": (37, 70648),
         "fireman": (33, 73156),
         "trackside": (38, 97530),
+        "rail-joint": (18, 67720),
         "signal-creek": (37, 145122),
         "signal-north": (32, 138854),
         "signal-east": (31, 140882),

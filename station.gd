@@ -775,7 +775,7 @@ func orbit(amount: Vector2):
 
 func zoom_by(scale_factor: float):
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
+	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.

@@ -178,6 +178,8 @@ func check_trip():
 	assert(game.focus==game.CREEK and game.distance==8.05)
 	game._unhandled_input(key)
 	assert(game.focus==game.APPROACH and game.distance==4.25)
+	game.zoom_by(0.1)
+	assert(game.focus==game.APPROACH and game.distance==0.95)
 	game._unhandled_input(key)
 	assert(game.focus==game.TRESTLE)
 	key.keycode = KEY_E
@@ -492,6 +494,16 @@ func check_track(game):
 	var track: Mesh = game.scenery.track.mesh
 	var faces := track.get_faces()
 	assert(track.get_surface_count()==1 and faces.size()/3<2250)
+	var arrays := track.surface_get_arrays(0)
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	assert(tangents.size()==normals.size()*4)
+	for i in normals.size():
+		var t := Vector3(tangents[i*4],tangents[i*4+1],tangents[i*4+2])
+		assert(absf(t.length()-1.)<0.001 and absf(normals[i].dot(t))<0.001)
+		assert(tangents[i*4+3]>0.)
+	var ballast := preload("res://art/ballast.png").get_image()
+	assert(ballast.has_mipmaps() and ballast.get_size()==Vector2i(512,512))
 	for i in range(0,faces.size(),3):
 		var normal := (faces[i+2]-faces[i]).cross(faces[i+1]-faces[i])
 		assert(normal.is_finite() and normal.length()>0.001)

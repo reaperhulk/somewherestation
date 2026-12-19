@@ -29,6 +29,10 @@ void vertex(){
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	material = INSTANCE_CUSTOM.x;
 	if (material==6.0 && NORMAL.y<0.9) { material = 2.0; }
+	if (material==8.) {
+		if (NORMAL.y<0.9) { material = 0.; }
+		else { object_p.xz = p.xz; }
+	}
 	if (material==22.0) { material = -1.0; }
 	// Profile the skirt and jacket in the existing cylinder batch.
 	if (material==20.0 || material==21.0) {
@@ -337,6 +341,21 @@ void fragment(){
 		float lettering = texture(signs,face).r;
 		vec3 enamel = vec3(1.0,0.81,0.49)*(0.81+0.33*wear);
 		ALBEDO = mix(ALBEDO,enamel,lettering);
+	} else if (material>7.5) {
+		// Two forged spike heads staggered across each rail foot.
+		float offset = abs(object_p.x)-0.38;
+		vec2 p = vec2(abs(offset)-0.048,object_p.z-sign(offset)*0.021);
+		float width = max(fwidth(object_p.x),fwidth(object_p.z));
+		float aa = clamp(width*0.5,0.001,0.018);
+		float edge = max(abs(p.x),abs(p.y)*1.26);
+		float fade = 1.-smoothstep(0.016,0.048,width);
+		float spike = (1.-smoothstep(0.016-aa,0.016+aa,edge))*fade;
+		float seat = 1.-smoothstep(0.027,0.079,abs(offset));
+		ALBEDO *= (1.-0.67*seat)*(1.-0.48*(1.-smoothstep(0.014,0.03,edge))*fade);
+		float lip = smoothstep(0.006,0.014,p.y-0.36*p.x);
+		ALBEDO = mix(ALBEDO,vec3(0.053,0.043,0.034)+0.24*lip,spike);
+		ROUGHNESS -= 0.42*spike;
+		METALLIC = 0.52*spike;
 	} else if (material>6.5) {
 		float radius = length(object_p.xz)*2.0;
 		float aa = clamp(fwidth(radius),0.013,0.23);

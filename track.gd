@@ -13,6 +13,8 @@ func strip(surface: SurfaceTool, path: Curve3D, count: int, section: PackedVecto
 		for j in 3:
 			var edge := section[j+1]-section[j]
 			var normal := frame.basis*Vector3(-edge.y,edge.x,0).normalized()
+			var across := frame.basis*Vector3(edge.x,edge.y,0).normalized()
+			surface.set_tangent(Plane(across,1.))
 			surface.set_color(Color((1. if j==1 else 0.5) if rail else 0.,0.,0.))
 			for k in 2:
 				var point := section[j+k]
@@ -52,7 +54,7 @@ func build(path: Curve3D, bridges: PackedByteArray):
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://track.gdshader")
 	finish.set_shader_parameter("spacing",float(JOINT_INTERVAL))
-	finish.set_shader_parameter("grit",preload("res://art/grit.png"))
+	finish.set_shader_parameter("ballast",preload("res://art/ballast.png"))
 	surface.set_material(finish)
 	mesh = surface.commit()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

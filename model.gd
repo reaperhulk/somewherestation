@@ -348,7 +348,7 @@ func landscape(path: Curve3D):
 				last_bent = frame
 		else:
 			last_bent = Transform3D.IDENTITY
-		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5)
+		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5,8)
 	track = preload("res://track.gd").new()
 	add_child(track)
 	track.build(path,bridges)
