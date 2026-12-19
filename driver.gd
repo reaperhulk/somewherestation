@@ -34,7 +34,7 @@ func _init():
 		tool.index()
 		casting = tool.commit()
 		var paint := ShaderMaterial.new()
-		paint.shader = preload("res://metalwork.gdshader")
+		paint.shader = preload("res://driver.gdshader")
 		casting.surface_set_material(0,paint)
 		# Keep both faces of every spoke, the open gaps, the red rim
 		# and the counterweight. Merge the narrow bevels into the faces.
@@ -47,7 +47,9 @@ func _init():
 		turn(tool,[[0.099,-0.057,RED],[0.099,0.10,BRASS],[0.065,0.10]],0,SEGMENTS,2)
 		tool.index()
 		distant = tool.commit()
-		distant.surface_set_material(0,paint)
+		var plain := ShaderMaterial.new()
+		plain.shader = preload("res://metalwork.gdshader")
+		distant.surface_set_material(0,plain)
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = casting

@@ -1041,6 +1041,8 @@ func check_driver_detail(game) -> bool:
 func check_drivers(drive, reduced: bool) -> bool:
 	var wheels: MultiMesh = drive.drivers.multimesh
 	assert(wheels.instance_count==4 and wheels.mesh.get_surface_count()==1)
+	var paint: ShaderMaterial = wheels.mesh.surface_get_material(0)
+	assert(paint.shader==(preload("res://metalwork.gdshader") if reduced else preload("res://driver.gdshader")))
 	var arrays := wheels.mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
