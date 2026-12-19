@@ -362,7 +362,7 @@ After the sixth order, Inés fits nine tiles to the counter. Each blend you serv
 
 Choose **Visit the painted tiles** in Cider tastings for a close look. Click a colored tile or use **← / →** and **Return** to read the story. **Esc** returns to the same tile. At the full stall, press **↓** to move from the shipping labels to the tiles and **↑** to go back.
 
-After your first blend, choose **See the bottles at the mercantile** in Cider tastings. Inés keeps one numbered bottle of each blend in the right window. Read across each town’s shelf from honey and pear to chile and pear, then chile and honey. Empty spaces show which pairs you still have to try. You can save this close-up in **Favorite views** and come back as the shelves fill.
+After your first blend, choose **See the bottles at the mercantile** in Cider tastings. Inés keeps one numbered bottle of each blend in the right window. Read across each town’s shelf from honey and pear to chile and pear, then chile and honey. Click a bottle to read its story or an empty space to highlight its recipe. Confirm **Plan** to open that tasting. If the town already has an open pitcher, you’ll see its current choices instead. The arrow keys move between spaces, **Return** opens one and **Esc** brings you back to the same shelf. You can save this close-up in **Favorite views** and come back as the shelves fill.
 
 ### North Row
 

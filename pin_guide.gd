@@ -87,6 +87,18 @@ func at_cider() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch<0 and g.focus==g.Model.CIDER_FOCUS and ui.s.cider.filled()>0
 
+func at_bottles() -> bool:
+	var g = ui.game
+	return g.street_mode and g.porch==1 and g.focus==g.Model.STORE_WINDOW and ui.s.cider.tasted!=0
+
+# Invert the mercantile grid in panes.gdshader. Column zero is signage.
+# The painted display sits 23 mm behind the front surface of the sash.
+const BAY := Vector2(0.655/4.,0.858/3.38)
+
+func bottle_center(index: int) -> Vector3:
+	var g = ui.game
+	return g.street.to_global(g.Model.STORE_WINDOW+Vector3((index%3-0.5)*BAY.x,(0.804-index/3)*BAY.y,-0.063))
+
 func at_blends() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch<0 and g.focus==g.Model.BLEND_FOCUS and ui.s.cider.tasted!=0
@@ -145,7 +157,7 @@ func available() -> bool:
 		return game.distance<=5 and absf(angle_difference(game.yaw,PI))<0.78 and game.pitch<0.49
 	if at_pictures():
 		return game.distance<=3.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.48
-	if at_blends():
+	if at_blends() or at_bottles():
 		return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.42
 	if at_cider():
 		return game.distance>=2.6 and game.distance<=6.0 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.42
@@ -186,6 +198,7 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_bottles(): return g.camera.unproject_position(bottle_center(index)+Vector3.UP*y)
 	if at_stand():
 		var stand = g.street.press
 		var center: Vector3 = stand.card(index) if index<9 else stand.rack(index-9)
@@ -216,6 +229,16 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_bottles():
+		var ray := camera.project_ray_normal(point)
+		if ray.z>=0: return -1
+		var eye := camera.project_ray_origin(point)-bottle_center(0)
+		var hit := eye-ray*(eye.z/ray.z)
+		var col := roundi(hit.x/BAY.x)
+		var row := roundi(-hit.y/BAY.y)
+		if col not in range(3) or row not in range(3): return -1
+		if absf(hit.x-col*BAY.x)>0.073 or absf(hit.y+row*BAY.y)>0.106: return -1
+		return row*3+col
 	if at_stand():
 		var index: int = g.street.press.pick(camera,point)
 		return index if index in stand_items() else -1
@@ -299,6 +322,12 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_bottles():
+		reading = true
+		ui.tasting_town = index/3
+		ui.tasting_blend = index
+		ui.open("blend" if ui.s.cider.tasted & (1<<index) else "pitcher")
+		return
 	if at_stand():
 		open_issue(index)
 		return
@@ -367,15 +396,17 @@ func handle(event: InputEvent) -> bool:
 				ui.scale_index = selected
 				ui.read_local(pending[0])
 			return true
-		if at_crates() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
-			var column := selected/3
-			var row := selected%3
+		if (at_crates() or at_bottles()) and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			var column := selected%3 if at_bottles() else selected/3
+			var row := selected/3 if at_bottles() else selected%3
 			match event.keycode:
 				KEY_LEFT: column -= 1
 				KEY_RIGHT: column += 1
 				KEY_UP: row -= 1
 				KEY_DOWN: row += 1
-			select(3*posmod(column,3)+posmod(row,3))
+			column = posmod(column,3)
+			row = posmod(row,3)
+			select(3*row+column if at_bottles() else 3*column+row)
 			return true
 		if at_cider() and ui.s.cider.tasted and event.keycode in [KEY_UP,KEY_DOWN]:
 			if event.keycode==KEY_DOWN: select(6+next_blend(-1,1))
@@ -423,6 +454,9 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_bottles():
+		draw_bottle()
+		return
 	if at_stand():
 		var d = ui.s.district
 		var stand = ui.game.street.press
@@ -501,6 +535,26 @@ func _draw():
 		draw_crate(nameplate,action,gold)
 		return
 	draw_tip(nameplate,action,-0.076 if at_tiles() else -0.10)
+
+func draw_bottle():
+	var center := bottle_center(selected)
+	var outline := PackedVector2Array()
+	for corner in [Vector2(-1,1),Vector2.ONE,Vector2(1,-1),Vector2(-1,-1),Vector2(-1,1)]:
+		outline.append(ui.game.camera.unproject_position(center+Vector3(corner.x*0.073,corner.y*0.106,0)))
+	draw_polyline(outline,Color(ui.INK),5.,true)
+	draw_polyline(outline,Color(ui.HONEY),3.,true)
+	var c = ui.s.cider
+	var filled: bool = (c.tasted & (1<<selected))!=0
+	var action := "Read story" if filled else ("Plan" if c.first[selected/3]==c.CLOSED else "See pitcher")
+	var lines := ["Bottle %d    /    %s"%[selected+1,ui.s.TOWNS[selected/3]],
+		c.BLENDS[selected][0] if filled else ui.blend_pair(selected),action+"    /    Return"]
+	var font := get_theme_default_font()
+	# Prefer the clear wall on the right, away from the clerk.
+	var x := size.x-266. if hook(selected).x<size.x-326. else 24.
+	var pos := Vector2(x,size.y*0.43).round()
+	draw_style_box(ui.box(ui.INK,7,0),Rect2(pos,Vector2(242,102)))
+	for i in lines.size():
+		draw_string(font,pos+Vector2(0,27+i*28),lines[i],HORIZONTAL_ALIGNMENT_CENTER,242,18,Color(ui.HONEY if i==2 else ui.CREAM))
 
 func outline_issue():
 	var g = ui.game

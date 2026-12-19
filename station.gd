@@ -1364,6 +1364,7 @@ func cider_view():
 func bottle_view():
 	window_view(1)
 	focus = Model.STORE_WINDOW
+	desk.guide.select(0)
 	yaw = 0.
 	pitch = 0.
 	distance = 2.02

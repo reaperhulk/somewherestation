@@ -574,7 +574,7 @@ func open(which: String):
 	if which not in ["papers","local_news","home_edition"]: papers = null
 	page = which
 	guide.hide()
-	if which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","local_news","gazette","clipping","extra","home_edition"]:
+	if which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","pitcher","local_news","gazette","clipping","extra","home_edition"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
@@ -726,7 +726,7 @@ func open(which: String):
 			heading(blend[0])
 			label(sheet,s.TOWNS[tasting_town]+"    /    "+blend_pair(tasting_blend),19,GREEN,true)
 			copy(blend[1])
-			if guide.reading: button(sheet,"Back to the stall",close,INK)
+			if guide.reading: button(sheet,"Back to the window" if guide.at_bottles() else "Back to the stall",close,INK)
 			else: button(sheet,"Back to "+s.TOWNS[tasting_town],open.bind("pitcher"),INK)
 		"orders":
 			if previous!="orders":
@@ -967,6 +967,8 @@ func open(which: String):
 				break
 	elif page=="tastings" and previous=="pitcher":
 		choices[tasting_town].grab_focus()
+	elif page=="pitcher" and guide.reading and s.cider.first[tasting_town]==s.cider.CLOSED:
+		choices[tasting_blend%3].grab_focus()
 	elif page=="pitcher" and previous=="blend":
 		for choice in choices:
 			if choice.text.begins_with(s.cider.BLENDS[tasting_blend][0]):
@@ -3651,7 +3653,8 @@ func pitcher():
 				line += "   /   "+(c.BLENDS[id][0] if c.tasted & (1<<id) else "New blend")
 			if c.suggested(town,i): line += "   /   Planned"
 			button(sheet,line,preview_route.bind(i*3+town),RED if c.suggested(town,i) else GREEN).disabled = s.district.pledge>=0
-	button(sheet,"Back to tastings",open.bind("tastings"),INK)
+	if guide.reading: button(sheet,"Back to the window",close,INK)
+	else: button(sheet,"Back to tastings",open.bind("tastings"),INK)
 
 func cider_orders():
 	var c = s.cider
