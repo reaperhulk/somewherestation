@@ -555,7 +555,9 @@ The valley test checks area, winding, seams and stream clearance. It also compar
 
 The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
 
-The window shader draws brass catches, sashes, blinds and four illustrated silhouettes on the existing coach panes. The seated profiles shift behind the frame as you orbit. They use a single mipmapped mask sampled only for occupied seats. The sky and ground reflection is an approximation based on the viewing angle. The profiles represent the traveling public and stay the same across bookings.
+The window shader draws brass catches, sashes, blinds and four seated passengers on the existing coach panes. The booking picks their arrangement from eight illustrated profiles. Look for the field glass on Marta’s train, cornets in the band, braids on the school trip and folded caps with Dr. Chen. Other services can share the regular seating pattern. The departure register keeps the group together in motion. The passengers lean gently and shift behind the frame as you orbit.
+
+Both sides sample one 768 × 640 mipmapped mask only at occupied windows. The animation runs on the pane vertices and adds no geometry or draw calls. The people are silhouettes and the sky and ground reflection approximates the viewing angle. See `windows-survey.png`, `windows-band.png`, `windows-school.png` and `windows-clinic.png` in the Linux captures.
 
 The six picnic paintings and eighteen coach emblems share a single surface and a 960 × 960 texture. Each earned destination or shared ride adds four triangles across the two sides, up to 48 triangles in all. They cast no shadows and disappear beyond 18 units. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when the collection changes.
 

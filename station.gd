@@ -420,7 +420,16 @@ func frame_shadows():
 	sun.directional_shadow_split_1 = 0.35 if macro else 0.1
 
 func sync_platform():
-	cars[2].boxes.mesh.material.set_shader_parameter("occupied",moving or service.manifest[0]>=0)
+	# Dispatch clears the manifest and advances the charter. Keep the
+	# actual travelers on board until the train reaches the depot.
+	var coach: ShaderMaterial = cars[2].boxes.mesh.material
+	var passengers := ""
+	if moving and not service.register.entries.is_empty():
+		passengers = service.register.entries[0].loads[0]
+	elif service.manifest[0]>=0:
+		passengers = service.request(0,service.manifest[0])
+	coach.set_shader_parameter("occupied",moving or passengers!="")
+	coach.set_shader_parameter("profiles",party.profiles(passengers))
 	for i in loading.size():
 		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
 		if not moving:

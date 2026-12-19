@@ -58,6 +58,7 @@ func begin(station, captions: Array, index: int, replay := -1):
 	for sequence in game.loading:
 		sequence.sync(true,true,false)
 	game.cars[2].boxes.mesh.material.set_shader_parameter("occupied",true)
+	game.cars[2].boxes.mesh.material.set_shader_parameter("profiles",Vector4(3,7,2,0) if homeward else Vector4(0,1,2,3))
 	game.evening = 0. if ride==0 else 1.
 	game.lighting()
 	game.band.stop()

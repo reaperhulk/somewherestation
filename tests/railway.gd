@@ -209,6 +209,14 @@ func check_trip():
 	assert(game.evening==1 and game.lamps[0].visible)
 	var coach = game.cars[2].boxes.mesh.material
 	assert(coach.get_shader_parameter("travelers")==preload("res://art/travelers.svg"))
+	assert(coach.get_shader_parameter("travelers").get_size()==Vector2(768,640))
+	for town in 3:
+		for group in 3:
+			var seating: Vector4 = game.party.profiles(game.service.PEOPLE[town][group])
+			for i in 4: assert(int(seating[i]) in range(8))
+	assert(game.party.profiles("Mrs. Reed’s pupils")==Vector4(7,1,2,7))
+	assert(game.party.profiles("Dr. Chen & the nurses")==Vector4(6,1,3,6))
+	assert(game.party.profiles("Mr. Bell’s brass band")==Vector4(4,0,4,3))
 	assert(not coach.get_shader_parameter("occupied") and coach.get_shader_parameter("dusk")==1.0)
 	assert(game.tabletop.get_shader_parameter("dusk")==1.0)
 	# Keep the deck on screen for boarding and lift it away for Main Street.

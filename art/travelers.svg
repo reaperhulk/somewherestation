@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="768" height="320" viewBox="0 0 480 200">
- <path fill="#000" d="M0 0H480V200H0Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="640" viewBox="0 0 480 400">
+ <path fill="#000" d="M0 0H480V400H0Z"/>
  <g fill="#fff">
   <!-- A cattleman under a broad brim -->
   <path d="M8 200Q8 171 18 160L36 145L35 140L42 136L40 128Q32 122 31 104L69 100L72 110L77 118L71 120L71 125L68 126Q72 136 64 136H56L57 141L63 142L65 148Q88 158 95 174L100 200Z"/>
@@ -23,6 +23,36 @@
    <path d="M14 101Q23 95 40 94Q46 76 58 77Q75 74 82 93L106 97Q96 112 45 108L21 104Z"/>
    <path d="M66 92Q65 69 89 60L104 59L92 67L97 67Q86 78 73 80L72 91Z"/>
    <circle cx="85" cy="119" r="10"/>
+  </g>
+ </g>
+ <!-- The lower row holds specialist passengers. -->
+ <g fill="#fff" transform="translate(0 200)">
+  <!-- Cornet player, looking right -->
+  <path d="M8 200L12 158Q15 146 29 143L31 131L22 119L18 97L51 96L54 111L59 120L54 121L54 129L50 135H42L43 140L61 157L73 155L80 162L64 180L66 200Z"/>
+  <path d="M16 103L13 90Q32 79 56 89L53 101L68 105Q57 109 16 103"/>
+  <path d="M54 125L88 120Q98 118 106 105L111 138Q99 129 89 128L55 129Z"/>
+  <path fill="none" stroke="#fff" stroke-width="5" d="M64 126L66 139Q67 145 78 142L88 139L86 125M71 131L69 117M78 130L76 116M85 128L83 115"/>
+  <path d="M38 175L63 139L66 128L74 130L75 145L56 186ZM68 158L77 140L78 132L86 133L89 142L80 166Z"/>
+  <!-- Surveyor with a field glass -->
+  <g transform="translate(120)">
+   <path d="M10 200Q10 161 24 152L37 140L39 126Q23 118 27 100Q34 75 57 87L66 101L66 113L72 120L66 121L65 130L53 133L55 143L74 157L84 200Z"/>
+   <path d="M11 104L26 98Q28 72 48 75Q68 76 71 95L90 97Q72 109 11 104"/>
+   <path d="M60 108L100 96L104 92L110 108L103 109L60 113Z"/>
+   <path d="M36 158Q42 146 63 151L78 139L75 113L79 102L86 104L86 114L92 144L59 179Z"/>
+  </g>
+  <!-- A nurse with a folded cap and a bun -->
+  <g transform="translate(240)">
+   <circle cx="90" cy="114" r="12"/>
+   <path d="M11 200L18 163Q22 148 51 142L55 136L55 131L43 130L41 124L42 119L35 117L42 105L43 94L86 94Q96 107 76 126L77 136L100 158L111 200Z"/>
+   <path d="M45 100L33 79L48 74L68 80L91 76L84 102Q58 92 45 100"/>
+   <path d="M42 143L46 134L66 143L78 133L90 140L71 158Z"/>
+  </g>
+  <!-- A pupil in braids with a bow -->
+  <g transform="translate(360)">
+   <path d="M14 200Q20 171 46 167L50 155Q31 139 45 121Q61 106 79 118L84 134L91 142L85 144Q85 157 72 156L72 166Q96 174 103 200Z"/>
+   <path d="M42 122L27 108L25 128L41 127L54 106L36 103Z"/>
+   <circle cx="38" cy="135" r="8"/><circle cx="34" cy="146" r="7"/><circle cx="30" cy="155" r="6"/>
+   <path d="M31 155L16 168L30 170Z"/>
   </g>
  </g>
 </svg>

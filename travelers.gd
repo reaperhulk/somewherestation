@@ -13,6 +13,21 @@ const TRUNKS := ["camera","violin","quilt"]
 var guest := -1
 var kit := ""
 
+# Four occupied windows in coach order. Both sides use the same seats.
+# The first row of the atlas holds regular passengers. The second has a
+# cornet player, a surveyor, a nurse and a pupil with braids.
+static func profiles(request: String) -> Vector4:
+	match request:
+		"Marta & her survey crew","Marta’s star club","Night sky visitors": return Vector4(5,1,0,5)
+		"Mr. Bell’s brass band","Mr. Bell’s quartet": return Vector4(4,0,4,3)
+		"Dr. Chen & the nurses": return Vector4(6,1,3,6)
+		"Mrs. Reed’s pupils","Mrs. Reed’s class","School excursion","The school choir": return Vector4(7,1,2,7)
+		"Edith & her apprentices","Edith and the printers","The paper carriers": return Vector4(1,2,0,1)
+		"The Ortega family": return Vector4(3,7,2,0)
+		"Tomás & the ranch hands","The Diaz brothers": return Vector4(0,2,0,1)
+		"Inés & the orchard crew","Inés and the pickers","Orchard volunteers","Orchard keepers": return Vector4(1,3,7,0)
+	return Vector4(0,1,2,3)
+
 func travelers():
 	prepare("")
 

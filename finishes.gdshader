@@ -7,6 +7,7 @@ uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
 uniform sampler2D travelers : filter_linear_mipmap, repeat_disable;
 uniform float dusk;
 uniform bool occupied;
+uniform vec4 profiles = vec4(0.,1.,2.,3.);
 // Only the boardwalk material receives these. xy is the axle midpoint
 // in world xz, zw the unit vector across the deck.
 uniform vec4 cart_a;
@@ -104,6 +105,15 @@ void vertex(){
 		metres = metres.yx;
 	}
 	metres += INSTANCE_CUSTOM.yz;
+	if (occupied && material>15.5 && material<17.5) {
+		// Glazing overrides the timber finish. Reuse its coordinates for
+		// the atlas cell and shift the profile gently above the seat back.
+		int slot = (object_p.z>4. ? 2 : 0) + (material>16.5 ? 1 : 0);
+		float profile = profiles[slot];
+		metres = vec2(mod(profile,4.),floor(profile*0.25));
+		float phase = TIME*(1.3+0.12*profile)+float(slot)*2.3;
+		object_p.z = (VERTEX.y+0.38)*(0.062*sin(phase)+0.027*sin(phase*2.));
+	}
 	base_paint = pow(COLOR.rgb,vec3(2.2));
 }
 
@@ -159,12 +169,12 @@ void fragment(){
 		float dim = (1.-0.77*blind)*(0.49+0.51*gradient);
 		// Look past the near sash toward a seat set back from the glass.
 		if (occupied && material>15.5 && material<17.5) {
-			float cell = (pane>4.?2.:0.) + (material>16.5?1.:0.);
 			vec3 eye = mat3(INV_VIEW_MATRIX)*VIEW;
 			vec2 ray = vec2(dot(eye,normalize(MODEL_MATRIX[0].xyz)),eye.y);
 			vec2 seat = p-ray*vec2(0.31,0.19);
+			seat.x += object_p.z;
 			vec2 uv = clamp(seat*vec2(1.,-1.)+0.5,0.01,0.99);
-			float guest = texture(travelers,vec2((uv.x+cell)*0.25,uv.y)).r;
+			float guest = texture(travelers,(uv+metres)*vec2(0.25,0.5)).r;
 			dim *= 1.-guest*0.961;
 		}
 		vec3 ray = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,N);
