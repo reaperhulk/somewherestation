@@ -1133,9 +1133,15 @@ func check_picnics(s) -> bool:
 		assert(s.picnic.begin(s) and not s.picnic.begin(s))
 		var round_no: int = s.picnic.number()
 		var singing: bool = s.picnic.visits[order[-1]]>0
+		var wanted: int = order[-1]*2+int(singing)
+		assert(not s.picnic.mark(-1) and not s.picnic.mark(6) and not s.picnic.mark("1"))
+		assert(s.picnic.mark(wanted)==(round_no>1))
 		assert(s.picnic.votes==[-1,-1,-1] and not s.picnic.vote(0,1))
 		assert(s.picnic.encore()=="" and s.picnic.homeward(s).is_empty())
 		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.picnic.dates==[0,0,0])
+		if round_no>1:
+			assert(s.picnic.target==wanted and s.picnic.reachable())
+			assert(s.picnic.next_guest()!=order[-1])
 		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0)
 		assert(s.picnic.dates==[0,0,0] and s.picnic.aboard==-1)
 		for town in order:
@@ -1152,6 +1158,8 @@ func check_picnics(s) -> bool:
 			assert(s.book_pair(town,freight) and s.serve(2))
 			var fare: int = s.quote()
 			assert(s.dispatch()==fare and not s.picnic.matches(s,town,freight))
+			if round_no>1 and s.picnic.dates.count(0)==1:
+				assert(s.picnic.next_guest()==order[-1])
 			assert(s.picnic.aboard==town and not s.picnic.vote(town,2))
 			var pick: int = int(singing)^int(town==1)
 			assert(s.picnic.vote(town,pick) and not s.picnic.vote(town,1-pick))
@@ -1170,6 +1178,11 @@ func check_picnics(s) -> bool:
 				assert(table.vote(guest,(mask>>guest)&1))
 			var music := mask in [3,5,6,7]
 			assert(table.encore()==table.ENCORES[order[-1]][int(music)])
+			for slot in 6:
+				table.target = slot
+				assert(table.reachable()==(slot==table.souvenir()))
+				assert(("Next picnic" in table.advice(s))==not table.reachable())
+				assert(table.next_guest()== -1)
 			var scenes: Array = table.homeward(s)
 			for j in 3:
 				var visitor: int = table.host(order[j])
@@ -1180,7 +1193,9 @@ func check_picnics(s) -> bool:
 		assert(s.picnic.PLACES[order[-1]] in s.register.entries[0].notes[0])
 		var slot: int = order[-1]*2+int(singing)
 		replays[slot] = s.picnic.homeward(s)
+		if round_no>1: assert(s.picnic.target==slot and "Ride" in s.picnic.advice(s))
 		assert(s.picnic.punch() and not s.picnic.punch())
+		assert(s.picnic.target== -1 and not s.picnic.mark(slot))
 		assert(s.save_game(path,2)==OK and s.restore(path)==2)
 		assert(s.picnic.collected()==round_no)
 		for key in replays:

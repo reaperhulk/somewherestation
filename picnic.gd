@@ -168,6 +168,40 @@ const GOODNIGHTS := [
 # boarding order and votes so a replay can use the current live layout.
 var tickets := [[],[],[],[],[],[]]
 
+# Mark one missing goodnight without committing to a booking or vote.
+const TUNES := ["Skipping game","Singing round"]
+var target := -1
+
+func mark(slot: Variant) -> bool:
+	if not slot is int or slot not in range(6) or not tickets[slot].is_empty() or visits.max()==0:
+		return false
+	target = -1 if target==slot else slot
+	return true
+
+func reachable() -> bool:
+	if target<0 or dates.is_empty() or votes.count(1-target%2)>=2: return false
+	var town := target/2
+	return dates[town]==0 or (finished() and dates[town]==dates.max())
+
+func advice(s) -> String:
+	if target<0: return ""
+	var town := target/2
+	var tune := target%2
+	if not reachable(): return "Next picnic    /    "+PLACES[town]+"    •    "+TUNES[tune]
+	if souvenir()==target: return "Ride the Homeward special to keep this ticket."
+	var need := 2-votes.count(tune)
+	var ballot := "Music chosen" if tune==1 else "Games chosen"
+	if finished(): ballot = "Ask the last guest"
+	if need>0: ballot = "%d more vote%s for %s"%[need,"" if need==1 else "s","games" if tune==0 else "music"]
+	if finished(): return PLACES[town]+"    /    "+ballot
+	return "Bring %s last    •    %s"%[s.letters.WRITERS[host(town)],ballot]
+
+func next_guest() -> int:
+	if not reachable() or finished(): return -1
+	for town in 3:
+		if dates[town]==0 and town!=target/2: return town
+	return target/2
+
 func collected() -> int:
 	return tickets.size()-tickets.count([])
 
@@ -180,6 +214,7 @@ func punch() -> bool:
 	if slot<0 or not tickets[slot].is_empty(): return false
 	var order := dates.duplicate()
 	order.sort()
+	if target==slot: target = -1
 	tickets[slot] = [number(),dates.find(order[0]),dates.find(order[1]),dates.find(order[2])]+votes
 	return true
 

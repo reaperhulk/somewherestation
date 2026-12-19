@@ -85,7 +85,10 @@ func effects(s, p: int, f: int) -> Array:
 func tag(s, p: int, f: int) -> String:
 	if s.introductions.rides(s,p,f):
 		return "Carriage"
-	if s.picnic.matches(s,p,f): return "Picnic"
+	if s.picnic.matches(s,p,f):
+		if s.picnic.reachable() and p==s.picnic.target/2:
+			return "Save for last" if s.picnic.dates.count(0)>1 else "Last guest"
+		return "Picnic"
 	if s.letters.rides(s,p,f):
 		return "Reply" if s.celebrated else ["Reply","Reply + stamp","Reply + 2 stamps"][s.charter.awards(s,p,f).size()]
 	if not s.celebrated:
@@ -149,6 +152,8 @@ func build(ui, previous: int):
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
 	elif not s.celebrated and s.charter.waiting():
 		ui.copy("Passengers run down the rows, freight across the columns. Finish a waiting request to collect its stamp.")
+	elif s.picnic.target>=0:
+		ui.copy("Picnic    /    "+s.picnic.advice(s)+"    •    I for details")
 	elif s.introductions.punched==7:
 		ui.copy("Choose a passenger row and a freight column. Press I for the crew picnic.")
 	elif s.library.funded:
@@ -200,6 +205,9 @@ func build(ui, previous: int):
 				selected = key
 	if s.introductions.invited>=0 and not (s.done&3) and s.district.pledge<0:
 		selected = s.introductions.route(s,s.introductions.invited)
+	elif not practice and not (s.done&3) and s.district.pledge<0:
+		var guest: int = s.picnic.next_guest()
+		if guest>=0: selected = guest*3+s.picnic.freight(s,guest)
 	if cells.has(previous):
 		selected = previous
 	people = ui.label(ui.sheet,"",16,ui.INK)

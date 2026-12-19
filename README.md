@@ -71,6 +71,10 @@ After all three votes, the majority decides the closing scene. Each spot has its
 
 After the vote, choose **Homeward special** to follow the painted coach out at dusk. The three guests tell their stories in boarding order. Their votes choose the individual scenes and the majority picks the music, a skipping game on struck strings or a singing round with flute and horn. The last guest’s town and the vote decide the goodnight. The 16-second trip is free and leaves the day and bookings alone. Press Esc to leave early. Finish the ride to keep a ticket. **Ticket album** saves the first complete ride for each of the six goodnights, two per town. Replay the original guests, votes and music on your present railway even after inviting a new group. Press Esc to return to the same ticket.
 
+After the first picnic, open **Ticket album** and mark a missing ticket. Station notes, the picnic book and the planner show whom to bring last and how many votes you still need. With no bookings or other invitations, the planner highlights a guest you can bring next. **Save for last** changes to **Last guest** when the other two have arrived. You can still choose any fare or vote.
+
+If a guest arrives early or the vote goes the other way, the mark carries over to the next picnic. Watch the matching special to the end to clear the mark, or choose **Unmark** in the album. The game saves your mark between visits.
+
 The last guest chooses the spot. Finish in Red Bluff for the ledge, Cottonwood for the orchard or Silver Bend for the river. Press **I** to read the account. **Invite the next three** replaces the current account and rotates through the three sets of hosts on the special ticket. The count at each spot carries over.
 
 Each new picnic spot earns a landscape on both sides of the passenger coach. Choose **View painted coach** in the picnic book for a close look. The paintings stay on the train between picnics. Existing saves get the pictures for places they’ve already visited.

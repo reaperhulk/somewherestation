@@ -30,10 +30,14 @@ func collect(ui) -> Array:
 		entries.append(["Shared carriage    /    "+s.introductions.names(s,i),carriage.bind(ui,i)])
 	var trip = s.picnic
 	if not trip.dates.is_empty():
-		if not trip.finished():
+		if trip.target>=0:
+			entries.append(["Ticket    /    "+trip.advice(s),ui.open.bind("picnic")])
+		elif not trip.finished():
 			entries.append(["Crew picnic    /    %d of 3 guests"%[3-trip.dates.count(0)],ui.open.bind("picnic")])
 		elif -1 in trip.votes:
 			entries.append(["Crew picnic    /    %d of 3 votes"%[3-trip.votes.count(-1)],ui.open.bind("picnic")])
+		elif trip.souvenir()>=0 and trip.tickets[trip.souvenir()].is_empty():
+			entries.append(["Homeward special    /    "+trip.PLACES[trip.souvenir()/2],ui.open.bind("picnic")])
 	if s.makers.number and s.makers.opened()<3:
 		entries.append(["Makers’ market    /    %d of 3 stalls"%s.makers.opened(),ui.open.bind("makers")])
 	if not s.glassworks.draft.is_empty():

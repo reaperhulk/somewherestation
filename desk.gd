@@ -2417,19 +2417,27 @@ func leave_picnic():
 	else:
 		open(picnic_return)
 
+func mark_ticket(slot: int):
+	if page!="tickets" or not s.picnic.mark(slot): return
+	ticket_slot = slot
+	game.store_progress()
+	open("tickets")
+
 func ticket_album():
 	sheet.add_theme_constant_override("separation",6)
 	var trip = s.picnic
 	ticket_focus = null
 	heading("Homeward tickets    /    %d of 6"%trip.collected())
-	copy("The last guest picks the stop. Two votes decide the tune. Ride all the way home to keep the first ticket for each ending.")
+	copy(trip.advice(s) if trip.target>=0 else "Mark a missing ticket for route and voting hints. The last guest picks the stop. Two votes decide the tune.")
 	for town in 3:
 		label(sheet,trip.PLACES[town],18,RED,true)
 		for tune in 2:
 			var slot := town*2+tune
-			var title := "Skipping game" if tune==0 else "Singing round"
+			var title: String = trip.TUNES[tune]
 			if trip.tickets[slot].is_empty():
-				label(sheet,title+"    /    No ticket yet",16,INK)
+				var marked: bool = slot==trip.target
+				var pin := button(sheet,("Unmark" if marked else "Mark")+"    /    "+title,mark_ticket.bind(slot),RED if marked else INK)
+				if slot==ticket_slot: ticket_focus = pin
 			else:
 				var play := button(sheet,"Ride    /    %s    •    Picnic %d"%[title,trip.tickets[slot][0]],game.night_train.bind(trip.HOMEWARD,slot))
 				if slot==ticket_slot: ticket_focus = play
@@ -2438,7 +2446,7 @@ func ticket_album():
 func picnic_page():
 	picnic_focus = null
 	var trip = s.picnic
-	sheet.add_theme_constant_override("separation",5)
+	sheet.add_theme_constant_override("separation",4)
 	heading("Crew picnic    /    No. %d"%trip.number())
 	var complete: bool = trip.finished()
 	var ready: bool = trip.dates.is_empty()
@@ -2452,7 +2460,7 @@ func picnic_page():
 		if s.district.pledge>=0:
 			copy("Finish the donation first. Your guests will wait.")
 		else:
-			copy("Any order works. Press I at the depot to return.")
+			copy(trip.advice(s) if trip.target>=0 else "Any order works. Press I at the depot to return.")
 	for town in 3:
 		var i: int = trip.host(town)
 		var name_text: String = s.letters.WRITERS[i]
@@ -2471,7 +2479,7 @@ func picnic_page():
 			else:
 				button(sheet,"Preview    /    "+route,preview_route.bind(town*3+dest),RED)
 	if trip.encore()!="":
-		var score := "Singing round" if trip.votes.count(1)>=2 else "Skipping game"
+		var score: String = trip.TUNES[int(trip.votes.count(1)>=2)]
 		button(sheet,"Homeward special    /    "+score,game.night_train.bind(trip.HOMEWARD))
 	if ready or complete:
 		button(sheet,"Invite the next three" if complete else "Invite the crew",begin_picnic,RED)
@@ -2482,7 +2490,10 @@ func picnic_page():
 		ticket_focus = button(row,"Ticket album    /    %d of 6"%trip.collected(),open.bind("tickets"))
 		coach.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ticket_focus.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label(sheet,"Picnics    /    Red Bluff  %d    •    Cottonwood  %d    •    Silver Bend  %d"%trip.visits,15,RED)
+		if complete and trip.target>=0:
+			label(sheet,trip.advice(s),15,RED)
+		else:
+			label(sheet,"Picnics    /    Red Bluff  %d    •    Cottonwood  %d    •    Silver Bend  %d"%trip.visits,15,RED)
 	var back: String = {"planner":"planner","specials":"specials"}.get(picnic_return,"train")
 	button(sheet,"Back to the "+back+"    /    Esc",leave_picnic,INK)
 
@@ -2649,6 +2660,7 @@ func picnic_guest():
 	sheet.add_child(preload("res://picnic_print.gd").new(town))
 	label(sheet,"Day %d    •    %s    /    %s"%[trip.dates[town],s.TOWNS[town],trip.gift(s,town)],18,GREEN,true)
 	copy(trip.MOMENTS[i][s.seats.choices[i]])
+	if trip.target>=0: label(sheet,trip.advice(s),16,RED,true)
 	if vote<0:
 		copy("What shall we do after supper? Each guest gets one vote. Two decide between games and music.")
 		for pick in 2:
