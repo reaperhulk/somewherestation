@@ -18,7 +18,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -185,6 +185,9 @@ func run():
 	await capture("diorama")
 	game.clock_view()
 	await capture("clock-parked")
+	game.clock_view()
+	assert(game.focus==game.KEEPER_FOCUS)
+	await capture("keeper-waiting")
 	game.reset_view()
 	game.update_view()
 	if render:
@@ -271,6 +274,10 @@ func run():
 				ankle = game.party.batches[0].get_instance_transform(0).origin
 				# The free hand of the last passenger rises above the hat brim.
 				var last = game.party.actors[2]
+				var face: Transform3D = game.party.batches[game.party.HEAD].get_instance_transform(2)
+				var neck := Vector3.UP*0.699
+				var fixed_neck: Vector3 = last[0]+neck*last[1]
+				assert((face*neck).distance_to(fixed_neck)<0.001)
 				var wrist: int = last[2].filter(func(item): return item[0]==2 and item[3]==-2)[0][1]
 				assert(game.party.batches[2].get_instance_transform(wrist).origin.y>last[0].y+0.88*last[1])
 			ui.reserve(0,2)
@@ -278,7 +285,7 @@ func run():
 			if render:
 				assert(ankle.is_equal_approx(game.party.batches[0].get_instance_transform(0).origin))
 			ui.reserve(0,town)
-			assert(game.party.kit=="staff" and game.party.get_child_count()==3)
+			assert(game.party.kit=="staff" and game.party.get_child_count()==4)
 			assert(game.loading[0].elapsed==before)
 			var wheel: Transform3D
 			if render:
@@ -387,11 +394,16 @@ func run():
 			var keeper = game.scenery.platform
 			var hand: Vector3 = keeper.parts[2].get_instance_transform(keeper.glove).origin
 			assert(hand.y>keeper.SHOULDER.y)
+			var head: Transform3D = keeper.parts[game.scenery.HEAD].get_instance_transform(0)
+			assert(head.basis.z.x< -0.3)
 			var minutes: Transform3D = keeper.parts[0].get_instance_transform(keeper.hands)
 			assert(minutes.basis.y.normalized().x>0.92)
 			await capture("ticket-window")
 			game.clock_view()
 			await capture("clock-day")
+			game.clock_view()
+			assert(game.focus==game.KEEPER_FOCUS)
+			await capture("keeper-waving")
 			game.focus = Vector3(-0.6,1.15,4.9)
 			game.distance = 11.5
 			game.yaw = -0.58
@@ -406,6 +418,9 @@ func run():
 			await capture("oil-lamp")
 			game.clock_view()
 			await capture("clock-dusk")
+			game.clock_view()
+			assert(game.focus==game.KEEPER_FOCUS)
+			await capture("keeper-dusk")
 			game.reset_view()
 			ui.controls.show()
 		elif trip==2:
@@ -805,6 +820,9 @@ func run():
 	assert(stop.text.begins_with("Station clock"))
 	press("Station clock")
 	assert(game.focus==game.scenery.platform.FACE)
+	ui.views.pressed.emit()
+	press("Stationmaster")
+	assert(game.focus==game.KEEPER_FOCUS)
 	game.reset_view()
 	ui.views.pressed.emit()
 	press("Back")

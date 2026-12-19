@@ -2,7 +2,8 @@ extends Node3D
 
 # Batch repeated parts per moving assembly, keeping paint as per-instance data.
 const FINISH = preload("res://finishes.gdshader")
-var groups := [[], [], [], [], [], []]
+const HEAD := 6
+var groups := [[], [], [], [], [], [], []]
 var pump: MeshInstance3D
 var large_wheels := false
 var metalwork: MeshInstance3D
@@ -128,6 +129,9 @@ func part_mesh(shape: int) -> Mesh:
 		return drums[large_wheels]
 	if round_parts.has(shape):
 		return round_parts[shape]
+	if shape==HEAD:
+		round_parts[HEAD] = preload("res://face.gd").cast()
+		return round_parts[HEAD]
 	var mesh: Mesh
 	match shape:
 		0, 4, 5: mesh = BoxMesh.new()
@@ -197,7 +201,7 @@ func finish():
 				sliders.append(items[j][0])
 		if not depot_offsets.is_empty() and depot_offsets[shape]<items.size():
 			depot_batches[batch] = depot_offsets[shape]
-			if shape<3:
+			if shape<3 or shape==HEAD:
 				platform.parts[shape] = batch
 			if shape in [4,5]:
 				var per_lamp := 1 if shape==4 else 9
@@ -206,6 +210,9 @@ func finish():
 			if shape==0:
 				mail_batch = batch
 				batch.visible_instance_count = mail_sizes[0]
+		if shape==HEAD:
+			node.visibility_range_end = 14
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if shape in [3,4,5] or (shape==2 and street_details):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if shape==3:
@@ -861,7 +868,7 @@ func street_lamps():
 		for dx in [-0.114,0.114]:
 			part(Vector3(x+dx,2.05,0.586),Vector3(0.023,0.37,0.023),IRON)
 
-func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt := false):
+func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt := false, hair := ""):
 	# Scaled platform figures share the same batches as the station furniture.
 	for side in [-1,1]:
 		part(feet+Vector3(side*0.076,0.22,0)*size,Vector3(0.11,0.43,0.125)*size,"36313b",Vector3.ZERO,1)
@@ -870,9 +877,20 @@ func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: 
 		part(feet+Vector3(side*0.19,0.345,0.074)*size,Vector3.ONE*0.098*size,complexion,Vector3.ZERO,2)
 	if skirt:
 		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1,20)
-	part(feet+Vector3.UP*0.529*size,Vector3(0.287,0.38,0.23)*size,coat,Vector3.ZERO,1,21)
-	part(feet+Vector3.UP*0.678*size,Vector3(0.23,0.055,0.25)*size,"e3bc79",Vector3.ZERO,1)
-	part(feet+Vector3.UP*0.779*size,Vector3(0.195,0.24,0.221)*size,complexion,Vector3.ZERO,2)
+	if hair.is_empty():
+		part(feet+Vector3.UP*0.529*size,Vector3(0.287,0.38,0.23)*size,coat,Vector3.ZERO,1,21)
+		part(feet+Vector3.UP*0.678*size,Vector3(0.23,0.055,0.25)*size,"e3bc79",Vector3.ZERO,1)
+	else:
+		# Taper the shoulder seam into the collar on the same two cylinders.
+		part(feet+Vector3.UP*0.503*size,Vector3(0.287,0.328,0.23)*size,coat,Vector3.ZERO,1,21)
+		part(feet+Vector3.UP*0.689*size,Vector3(0.241,0.048,0.193)*size,coat,Vector3.ZERO,1,20)
+	# A small core keeps the silhouette and casts the shadow at all distances.
+	var core := Vector3(0.195,0.24,0.221) if hair.is_empty() else Vector3(0.184,0.215,0.204)
+	part(feet+Vector3.UP*0.779*size,core*size,complexion,Vector3.ZERO,2)
+	if not hair.is_empty():
+		groups[HEAD].append([Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),feet),Color(complexion),Color(hair)])
+		for side in [-1,1]:
+			part(feet+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,complexion,Vector3.ZERO,2)
 	part(feet+Vector3.UP*0.874*size,Vector3(0.385,0.033,0.385)*size,hat,Vector3.ZERO,1)
 	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1)
 

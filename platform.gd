@@ -14,6 +14,9 @@ var staff: int
 var minute := -1
 var raise_angle := -1.0
 var parts := {}
+const NECK := Vector3(-1.55,1.095,6.06)
+var head := []
+var glance := -1.0
 
 func build(m):
 	baggage_cart(m)
@@ -21,11 +24,27 @@ func build(m):
 	var base := Vector3(-1.55,0.34,6.06)
 	sleeve = m.groups[1].size()+3
 	glove = m.groups[2].size()+1
-	m.figure(base,"284051","23363c","de975e",1.08)
+	var first := [m.groups[0].size()+2,m.groups[1].size()+6,m.groups[2].size()+2]
+	m.figure(base,"284051","23363c","de975e",1.08,false,"513122")
+	# Pull the brim forward as a leather visor. The brass cord sits above it.
+	var brim: int = first[1]
+	m.groups[1][brim][0] = Transform3D(Basis(Vector3.RIGHT,0.09).scaled_local(Vector3(0.267,0.019,0.294)),base+Vector3(0,0.941,0.046))
+	m.part(base+Vector3.UP*0.966,Vector3(0.253,0.035,0.253),m.IRON,Vector3.ZERO,1)
+	m.part(base+Vector3.UP*0.982,Vector3(0.258,0.009,0.258),m.BRASS,Vector3.ZERO,1)
+	m.part(base+Vector3.UP*1.041,Vector3(0.284,0.047,0.284),"284051",Vector3.ZERO,1)
+	m.part(base+Vector3(0,1.003,0.143),Vector3(0.059,0.036,0.048),m.BRASS,Vector3(PI/2,0,0),1)
 	for side in [-1,1]:
-		m.part(base+Vector3(side*0.048,0.864,0.104),Vector3(0.022,0.031,0.019),m.IRON)
-	m.part(base+Vector3(0,0.805,0.11),Vector3(0.098,0.029,0.028),"563224")
-	m.part(base+Vector3(0,0.986,0.119),Vector3(0.09,0.044,0.034),m.BRASS)
+		m.part(base+Vector3(side*0.03,0.818,0.111),Vector3(0.077,0.026,0.03),"513122",Vector3(0,side*0.24,-side*0.22),2)
+		m.part(base+Vector3(side*0.058,0.808,0.102),Vector3(0.027,0.014,0.021),"513122",Vector3(0,0,side*0.37),2)
+	for shape in 3:
+		for i in range(first[shape],m.groups[shape].size()):
+			head.append([shape,i,m.groups[shape][i][0]])
+	head.append([m.HEAD,0,m.groups[m.HEAD][0][0]])
+	for side in [-1,1]:
+		m.part(base+Vector3(side*0.051,0.706,0.12),Vector3(0.068,0.074,0.015),"fff0d6",Vector3(0,side*0.31,-side*0.58))
+		m.part(base+Vector3(side*0.029,0.69,0.144),Vector3(0.051,0.036,0.022),"82291b",Vector3(0,0,side*0.19))
+		m.part(base+Vector3(side*0.067,0.587,0.102),Vector3(0.026,0.15,0.019),"172836",Vector3(0,side*0.42,-side*0.34))
+	m.part(base+Vector3(0,0.69,0.152),Vector3.ONE*0.033,"b43923",Vector3.ZERO,2)
 	for j in 3:
 		m.part(base+Vector3(0,0.48+j*0.074,0.124),Vector3.ONE*0.026,m.BRASS)
 	staff = m.groups[0].size()
@@ -80,6 +99,14 @@ func set_time(day: int, journey: float):
 			var diamond := b*Basis(Vector3.BACK,PI/4)
 			var width := 0.021+i*0.008
 			parts[0].set_instance_transform(hands+i+2,Transform3D(diamond.scaled_local(Vector3(width,width,0.007)),tip))
+	# Follow the departing engine, then look back along the platform.
+	var look := smoothstep(0.0,0.11,journey)*(1.0-smoothstep(0.23,0.39,journey))
+	if look!=glance:
+		glance = look
+		var turn := Basis(Vector3.UP,-0.78*look)*Basis(Vector3.RIGHT,-0.11*look)
+		var pivot := Transform3D(turn,NECK-turn*NECK)
+		for piece in head:
+			parts[piece[0]].set_instance_transform(piece[1],pivot*piece[2])
 	var lift := smoothstep(0.0,0.055,journey)*(1.0-smoothstep(0.314,0.38,journey))
 	var angle := 0.14+lift*(1.79+0.25*sin(journey*TAU*10))
 	if angle==raise_angle:

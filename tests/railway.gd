@@ -161,7 +161,10 @@ func check_trip():
 			game.yaw = bank_yaw
 			game.update_view()
 			checked_bank = true
+		if step==21:
+			assert(platform.glance==1.0 and game.cars[0].position.x<platform.NECK.x)
 		if step==41:
+			assert(platform.glance>0.5 and platform.glance<0.65)
 			assert(platform.raise_angle>1.6 and absi(platform.minute-558)<=1)
 		if step==69:
 			assert(platform.raise_angle<0.2 and absi(platform.minute-570)<=1)
@@ -171,6 +174,7 @@ func check_trip():
 	game._process(0.1)
 	assert(not game.moving and game.cars[0].position.is_equal_approx(origin))
 	assert(not coach.get_shader_parameter("occupied"))
+	assert(platform.glance==0.0)
 	assert(platform.minute==600 and platform.raise_angle<0.2)
 	var path_length: float = game.path.get_baked_length()
 	var rolling_distance: float = (game.mechanism.phase-before)*game.mechanism.RADIUS
@@ -467,7 +471,12 @@ func check_wave(game) -> bool:
 	var previous: Vector3 = last[0]+hand
 	var peak := 0.
 	assert(last[2].any(func(piece): return piece[3]==-5))
-	assert(last[2].filter(func(piece): return piece[3]==4).size()>=12)
+	var head_parts: Array = last[2].filter(func(piece): return piece[3]==4)
+	assert(head_parts.size()==7)
+	assert(head_parts.any(func(piece): return piece[0]==party.HEAD))
+	var mesh: Mesh = party.batches[party.HEAD].mesh
+	assert(mesh.get_faces().size()/3==400 and mesh.get_surface_count()==1)
+	assert(party.batches[party.HEAD].visible_instance_count in [-1,3])
 	boarding.begin()
 	for frame in 84:
 		boarding.advance(1./60.)

@@ -1,6 +1,6 @@
 extends "res://model.gd"
 
-# Outfit changes and hand luggage reuse the same three platform batches.
+# Outfits and luggage reuse three prop batches. Faces share a fourth up close.
 const SURVEY = ["8a4924","435f4c","415672"]
 const BAND = ["ae211e","8b1b25","ae211e"]
 const ORCHARD = ["456449","bd7027","808638"]
@@ -45,12 +45,15 @@ func prepare(request: String, room := -1, portrait := false):
 		var start := Vector3.ZERO if portrait else Vector3(1.04-i*0.7,0.34,6.2)
 		var size := [1.02,0.95,0.81][i] as float
 		var skin: String = Hotel.SKIN[guest] if visitor else ["905331","ce8a5f","b5794b"][i]
+		var hair := ["3b2118","512c1a","291914"][i] as String
+		if visitor:
+			hair = ["322422","271916","827362"][guest]
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if visitor:
 			size = [0.97,1.02,0.95][guest]
-			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],skin,size,guest!=1)
+			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],skin,size,guest!=1,hair)
 		else:
-			figure(start,coats[i],["b88d5b","f0c673","724327"][i],skin,size,i==1)
+			figure(start,coats[i],["b88d5b","f0c673","724327"][i],skin,size,i==1,hair)
 		# Keep the upper leg and shin separate so the boot clears the steps.
 		var shins: int = groups[1].size()
 		for side in [-1,1]:
@@ -69,13 +72,7 @@ func prepare(request: String, room := -1, portrait := false):
 			forearm = groups[1].size()
 			groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
 			sleeve[0] = upper.translated(offset)
-		var hair := ["3b2118","512c1a","291914"][i] as String
-		if visitor:
-			hair = ["322422","271916","827362"][guest]
-		tailor(start,size,hair,skin,visitor)
-		part(start+Vector3(0,0.787,-0.051)*size,Vector3(0.215,0.206,0.174)*size,hair,Vector3.ZERO,2)
-		for side in [-1,1]:
-			part(start+Vector3(side*0.044,0.803,0.101)*size,Vector3(0.019,0.025,0.014)*size,"211816",Vector3(0,side*0.35,0))
+		tailor(start,size,hair,visitor)
 		part(start+Vector3.UP*0.902*size,Vector3(0.23,0.026,0.23)*size,"482822",Vector3.ZERO,1)
 		if i==1 or (visitor and guest!=1):
 			part(start+Vector3(0,0.75,-0.14)*size,Vector3.ONE*0.146*size,hair,Vector3.ZERO,2)
@@ -87,7 +84,8 @@ func prepare(request: String, room := -1, portrait := false):
 			keepsake(start,size)
 		elif i!=1 or kit=="cornet":
 			carry(start,size)
-		var pieces := []
+		var face: int = groups[HEAD].size()-1
+		var pieces := [[HEAD,face,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),Vector3.ZERO),4]]
 		for shape in 3:
 			for j in range(first[shape],groups[shape].size()):
 				var pose: Transform3D = groups[shape][j][0]
@@ -148,13 +146,9 @@ func carry(start: Vector3, size: float):
 					part(bag+Vector3.RIGHT*0.067*size,Vector3(0.011,0.151,0.039)*size,"a72521",Vector3(angle,0,0))
 
 # The named passenger travels last, with the left hand free to wave.
-func tailor(start: Vector3, size: float, hair: String, skin: String, visitor: bool):
+func tailor(start: Vector3, size: float, hair: String, visitor: bool):
 	for side in [-1,1]:
-		part(start+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,skin,Vector3.ZERO,2)
-		part(start+Vector3(side*0.042,0.826,0.098)*size,Vector3(0.04,0.01,0.012)*size,hair,Vector3(0,0.31*side,-0.11*side))
 		part(start+Vector3(side*0.056,0.654,0.109)*size,Vector3(0.079,0.086,0.015)*size,"ffeec9",Vector3(0,side*0.29,-0.56*side))
-	part(start+Vector3(0,0.774,0.106)*size,Vector3(0.039,0.058,0.048)*size,skin,Vector3.ZERO,2)
-	part(start+Vector3(0,0.743,0.105)*size,Vector3(0.046,0.009,0.009)*size,"843c31")
 	if not visitor:
 		return
 	if guest==1:

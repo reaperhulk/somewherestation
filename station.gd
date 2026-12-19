@@ -544,7 +544,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE]:
+	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
@@ -557,7 +557,7 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE] else (0.07 if street_mode else 0.16),1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
@@ -649,12 +649,15 @@ func pin_view(slot := -1):
 func near_clock() -> bool:
 	return ambience.enabled and not muted and not band.playing and camera.position.distance_squared_to(chime.position)<144
 
+const KEEPER_FOCUS := Vector3(-1.51,1.216,6.06)
+
 func clock_view():
+	var keeper: bool = focus==scenery.platform.FACE
 	reset_view()
-	focus = scenery.platform.FACE
+	focus = KEEPER_FOCUS if keeper else scenery.platform.FACE
 	distance = 0.96 # On the platform side of the coach, clear of its window posts.
 	pitch = 0.06
-	yaw = -0.16
+	yaw = -0.34 if keeper else -0.16
 	update_view()
 
 func depot_view():

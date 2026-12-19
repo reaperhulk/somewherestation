@@ -253,7 +253,7 @@ The game saves the cloth and every turn. The train register records each new squ
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
-| C | Look at the station clock. Stay here during a trip to hear the half hour and count the strokes on arrival. |
+| C | Look at the station clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. |
 | D | Cycle through the depot, stationmaster, ticket office and pin case once you have a pin. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
@@ -445,7 +445,9 @@ The almanac stores its nine pairings in dispatch order. The campaign test walks 
 
 The pin case uses one unshadowed mesh within nine world units of the camera. It is built when the first reply goes out and updated only as the collection grows or a save loads.
 
-The travelers and freight reuse box, cylinder and sphere batches. The face, hat and hair turn together. Each moving joint is calculated once per pose, so all the parts of a cornet follow one wrist transform. The railway test samples 84 frames of the wave to check that the head and elbow stay attached and the hand clears the hat brim.
+The travelers and freight reuse box, cylinder and sphere batches. Within 14 units, the platform passengers share one extra draw for their faces. The stationmaster uses the same 400-triangle mesh in a separate batch so he disappears with the depot during boarding. A smaller solid core casts the shadow. The clock view during a departure went from 29 calls and 82,492 primitives to 30 and 83,884 on Linux software Vulkan at 1280 × 720. These counts exclude the cost of shading and texture sampling. Run `python3 tests/face.py` with Pillow to regenerate the enamel masks before importing and refreshing the portraits.
+
+The face, hat and hair turn together. Each moving joint is calculated once per pose, so all the parts of a cornet follow one wrist transform. The railway test samples 84 frames of the wave to check that the head and elbow stay attached and the hand clears the hat brim.
 
 An ordinary freight booking adds two four-wheeled carts and a hauling line for each cart. A lost property return adds a third cart that can travel alongside a library parcel. Their wheels follow the two brass runners and the decks tilt with the axles. The railway test samples 121 poses per cart from platform to boxcar. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone. The six fair shipments reuse those same three batches. The campaign test limits each pair of loads to 94 moving pieces including both carts and captures each one 0.74 seconds into boarding.
 
