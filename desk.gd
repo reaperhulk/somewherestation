@@ -760,8 +760,10 @@ func open(which: String):
 			button(sheet,"Inés’s cider recipes",open.bind("cider"))
 			button(sheet,"Watch the band",view.bind(game.concert))
 			button(sheet,"Back to the railway",close,RED)
+		"note_index":
+			tag_cells = HomeNote.index_page(self)
 		"tag_album":
-			if previous not in ["freight_tag","tag_due","porter_round"]: tag_index = s.tags.first(s)
+			if previous not in ["freight_tag","tag_due","porter_round","note_index"]: tag_index = s.tags.first(s)
 			tag_cells = s.tags.album(self)
 		"sketchbook":
 			s.sketchbook.show_book(self)
@@ -987,9 +989,10 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
-	if page=="tag_album":
+	if page in ["tag_album","note_index"]:
 		focus_grid(tag_cells,choices)
 		if previous=="porter_round": choices[0].grab_focus()
+		elif previous=="note_index": choices[int(s.tags.finished(s))].grab_focus()
 		else: tag_cells[tag_index%3*3+tag_index/3].grab_focus()
 	elif page=="tale_index":
 		s.charter.tales.focus_index(tale_cells,choices,tale_index)
@@ -1680,6 +1683,17 @@ func book_pair_story(i: int):
 	seat_return = "pairs"
 	show_carriage(i)
 
+func note_cell(i: int):
+	if page!="note_index": return
+	tag_index = i
+	match HomeNote.action(s,i):
+		HomeNote.Action.READ:
+			game.desk_sound(game.LEAF)
+			open("home_note")
+		HomeNote.Action.SEAT: visit_seat(i)
+		HomeNote.Action.TAG: read_tag(i)
+		HomeNote.Action.TRAIN: preview_route(s.charter.route(s,i/3))
+
 func tag_cell(i: int):
 	if page!="tag_album": return
 	tag_index = i
@@ -1830,6 +1844,8 @@ func window_seat():
 	var back := "Back to the train"
 	if seat_return=="answer":
 		back = "Back to the letter"
+	elif seat_return=="note_index":
+		back = "Back to passenger notes"
 	elif seat_return=="passenger_book":
 		back = "Back to the passenger book"
 	elif seat_return=="register":

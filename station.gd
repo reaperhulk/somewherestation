@@ -862,7 +862,7 @@ func _unhandled_input(event):
 				desk.open("seat")
 			elif desk.page=="sketchbook":
 				desk.open("porter_round")
-			elif desk.page in ["tag_due","porter_round"]:
+			elif desk.page in ["tag_due","porter_round","note_index"]:
 				desk.open("tag_album")
 			elif desk.page=="home_note":
 				desk.open(desk.note_return)

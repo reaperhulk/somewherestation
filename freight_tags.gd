@@ -101,6 +101,7 @@ func page(ui, i: int):
 	if ui.tag_return=="depot_copy": back = "the depot copy"
 	if ui.tag_return=="boxcar": back = "the boxcar"
 	if ui.tag_return=="tag_album": back = "freight tags"
+	if ui.tag_return=="note_index": back = "passenger notes"
 	if ui.tag_return=="waybill": back = "the waybill"
 	elif ui.tag_return=="answer": back = "the letter"
 	ui.button(ui.sheet,"Back to "+back+"    /    Esc",ui.leave_tag,ui.INK)
@@ -142,6 +143,7 @@ func first(s) -> int:
 
 func album(ui) -> Array:
 	var s = ui.s
+	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading(title())
 	if finished(s):
 		var book = s.sketchbook
@@ -184,6 +186,7 @@ func album(ui) -> Array:
 			cell.add_theme_constant_override("icon_max_width",44)
 			cells.append(cell)
 	if finished(s): ui.button(ui.sheet,"The porter’s last round",ui.open.bind("porter_round"),ui.RED)
+	ui.button(ui.sheet,ui.HomeNote.title(s),ui.open.bind("note_index"))
 	if choices.count(-1)<9: ui.button(ui.sheet,"See the boxcar paintings",ui.view.bind(ui.game.marks_view))
 	ui.button(ui.sheet,"Back to the train    /    Esc",ui.close,ui.INK)
 	return cells

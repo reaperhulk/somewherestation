@@ -1112,7 +1112,14 @@ func check_tags():
 				var note := HomeNote.message(complete,i)
 				assert(note.length()>60 and not notes.has(note))
 				notes[note] = true
-	assert(notes.size()==36)
+	assert(notes.size()==36 and HomeNote.total(complete)==9)
+	assert("timetable" in HomeNote.binding(complete))
+	for last in 3:
+		complete.charter.dates = [1,2,3,4,5,6,7,8,9]
+		complete.charter.dates[last*3+2] = -10
+		assert(["Edith","Inés","Dr. Chen"][last] in HomeNote.binding(complete))
+		complete.charter.dates[((last+1)%3)*3+2] = -10
+		assert("two ribbons" in HomeNote.binding(complete))
 	var stories := {}
 	for mask in 512:
 		for i in 9: complete.tags.choices[i] = (mask>>i)&1

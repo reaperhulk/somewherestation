@@ -64,11 +64,7 @@ static func show_note(ui, i: int, back: String):
 	paper.add_child(row)
 	row.add_theme_constant_override("separation",18)
 	var picture := TextureRect.new()
-	var art := AtlasTexture.new()
-	art.atlas = preload("res://art/letters.png")
-	art.region = Rect2(i%3*256,i/3*216,256,216)
-	art.filter_clip = true
-	picture.texture = art
+	picture.texture = illustration(i)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.custom_minimum_size = Vector2(192,162)
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -84,4 +80,79 @@ static func show_note(ui, i: int, back: String):
 	ui.label(ui.sheet,journey(s,i),18,ui.GREEN,true)
 	ui.copy("Window seat    /    "+s.seats.STORIES[i][1][s.seats.choices[i]])
 	ui.copy("Freight tag    /    "+s.tags.TAGS[i][1+s.tags.choices[i]])
-	ui.button(ui.sheet,("Back to the window seat" if back=="seat" else "Back to the freight tag")+"    /    Esc",ui.open.bind(back),ui.INK)
+	var label := "the window seat" if back=="seat" else "the freight tag"
+	if back=="note_index": label = "passenger notes"
+	ui.button(ui.sheet,"Back to "+label+"    /    Esc",ui.open.bind(back),ui.INK)
+
+# The index uses the same town columns and stamp rows as the freight album.
+# A split trip may unlock either choice before its matching stamp arrives.
+enum Action { READ, SEAT, TAG, TRAIN }
+
+static func action(s, i: int) -> Action:
+	if ready(s,i): return Action.READ
+	if s.seats.choices[i]<0 and s.seats.available(s,i): return Action.SEAT
+	if s.tags.choices[i]<0 and s.tags.available(s,i): return Action.TAG
+	return Action.TRAIN
+
+static func total(s) -> int:
+	var count := 0
+	for i in 9:
+		if ready(s,i): count += 1
+	return count
+
+static func title(s) -> String:
+	return "Passenger notes    /    %d of 9"%total(s)
+
+# Each town’s third stamp is its last delivery. A connecting train
+# can finish two towns on the same day, even with opposite manifests.
+static func binding(s) -> String:
+	var dates := [absi(s.charter.dates[2]),absi(s.charter.dates[5]),absi(s.charter.dates[8])]
+	if 0 in dates:
+		return "Nine notes tucked in an old timetable. A scrap of blue ribbon still marks the page for Somewhere Station."
+	var last: int = dates.max()
+	if dates.count(last)>1:
+		return "Two towns finished on the same train. The porter ties the nine notes with two ribbons, one from each end of the platform."
+	match dates.find(last):
+		0: return "Edith prints a cover for all nine notes. In tiny type at the foot of the page she gives you credit for the deliveries."
+		1: return "Inés ties the nine notes in a bundle with orchard twine. A pressed apple blossom slips out when you loosen the knot."
+		_: return "Dr. Chen sends a peppermint tin just wide enough for all nine notes. A child has painted your engine on the lid."
+
+static func index_page(ui) -> Array:
+	var s = ui.s
+	ui.heading(title(s))
+	if total(s)==9:
+		ui.copy(binding(s))
+	else:
+		ui.copy("Choose a window seat reply and mark the freight tag for each writer. Preview a town’s next train to earn the stamp that brings them together.")
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation",8)
+	grid.add_theme_constant_override("v_separation",8)
+	ui.sheet.add_child(grid)
+	for name in s.TOWNS:
+		var town = ui.label(grid,name,18,ui.GREEN,true)
+		town.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cells := []
+	for row in 3:
+		for town in 3:
+			var i := town*3+row
+			var step := action(s,i)
+			var status: String = ["Read note","Window seat","Mark tag","Preview stamp %d"%(s.stamps[town]+1)][step]
+			var tint = ui.GREEN if step==Action.READ else (ui.INK if step==Action.TRAIN else ui.RED)
+			var cell = ui.button(grid,s.letters.WRITERS[i]+"\n"+status,ui.note_cell.bind(i),tint)
+			cell.custom_minimum_size = Vector2(210,82)
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cell.add_theme_font_size_override("font_size",15)
+			cell.icon = illustration(i)
+			cell.expand_icon = true
+			cell.add_theme_constant_override("icon_max_width",68)
+			cells.append(cell)
+	ui.button(ui.sheet,"Back to freight tags    /    Esc",ui.open.bind("tag_album"),ui.INK)
+	return cells
+
+static func illustration(i: int) -> AtlasTexture:
+	var art := AtlasTexture.new()
+	art.atlas = preload("res://art/letters.png")
+	art.region = Rect2(i%3*256,i/3*216,256,216)
+	art.filter_clip = true
+	return art
