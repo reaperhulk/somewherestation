@@ -274,6 +274,7 @@ func act(i):
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
 	var previous_recipes: int = service.fair.recipes
+	var previous_quilts: int = service.quilt.given
 	var previous_rooms: Array = service.hotel.rooms.duplicate()
 	var building: bool = pledge>=0 and service.district.stage[pledge]<3
 	if i < 3 and not moving:
@@ -286,7 +287,7 @@ func act(i):
 		if street_mode or platform_mode:
 			reset_view()
 		planting = service.garden.changed
-		construction = volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		construction = previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		moving = true
 		play_effect(preload("res://audio/whistle.wav"))
 		if persist:
@@ -326,9 +327,13 @@ func build_shop(level: int):
 			preload("res://wire_office.gd").build(shop,service.wire,service.library,service.almanac)
 		shop.hotel_balcony(service.hotel)
 		shop.street_lamps()
+		for i in mini(service.quilt.given,2):
+			shop.hang_quilt(i)
 		for i in 3:
 			if service.fair.built[i]:
 				shop.venue(i,service.district.printed,service.fair.recipes)
+		if service.quilt.given==3:
+			shop.hang_quilt(2)
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
 			var lamp := OmniLight3D.new()
 			lamp.light_color = Color("ffba67")
@@ -831,6 +836,18 @@ func pole_view():
 	pitch = 0.37
 	yaw = -0.6
 	focus += Vector3.BACK*1.2
+	update_view()
+
+func quilt_view(i: int):
+	street_view()
+	if i==1:
+		porch = 2
+		street.show_fair(false)
+	var display = street.quilts[i]
+	focus = display.position+Vector3.UP*0.12
+	yaw = display.rotation.y+[-0.23,0.13,-0.18][i]
+	pitch = [0.145,0.091,0.14][i]
+	distance = 3.65
 	update_view()
 
 func gallery_view():

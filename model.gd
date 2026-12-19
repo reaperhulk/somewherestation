@@ -39,6 +39,7 @@ var mail_level := 0
 var lamps := 0
 var lamp_batches := {}
 var cider_steam: CPUParticles3D
+var quilts := []
 var musicians: MeshInstance3D
 var press: MeshInstance3D
 const OFFICE = 1 # Interior projection in the glass batch.
@@ -931,9 +932,17 @@ func ticket_window():
 		part(bay+Vector3(-0.556,1.223,side*0.641),Vector3(0.118,0.051,0.118),"ba9959",Vector3.ZERO,5)
 		part(bay+Vector3(-0.556,0.68,side*0.641),Vector3(0.118,0.051,0.118),"ba9959",Vector3.ZERO,5)
 
+func hang_quilt(i: int):
+	var cloth := preload("res://cloth.gd").new()
+	add_child(cloth)
+	cloth.hang(self,i)
+	quilts.append(cloth)
+
 # Fair geometry is appended last in each shape batch. Lift it out of the
 # way for a porch visit without rebuilding the town or duplicating meshes.
 func show_fair(enabled: bool):
+	if quilts.size()==3:
+		quilts[2].visible = enabled
 	for batch in fair_batches:
 		batch.visible_instance_count = -1 if enabled else fair_batches[batch]
 	for detail in [press,musicians]:

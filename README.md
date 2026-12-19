@@ -237,6 +237,8 @@ After all six lost items go home, choose **J → Valley quilts**. The families h
 * Select a filled square to rotate it clockwise. Join the two gold diamonds with one continuous track through all nine squares. The track turns gold as it connects from the first diamond. You can start sewing before all the cloth arrives. There is no fee for turning a square.
 * Choose **Preview delivery** once the track connects. Book both tickets to the recipient’s town and send the train for an extra $360. The town’s same-destination telegraph bonus permanently rises from $24 to $36. Return to the quilting circle to read the letter, see the finished pattern and start the next quilt.
 
+After delivery, open **J → Valley quilts** and choose **Visit the schoolhouse**, **Visit the hotel porch** or **Visit the bandstand** from the corresponding letter. Press **L** for dusk or **H** to hide the controls. Once the next quilt is underway you can still see the earlier displays by orbiting the town.
+
 The game saves the cloth and every turn. The train register records each new square and each delivery. An older save with six completed returns can start immediately.
 
 ### Controls
@@ -432,6 +434,8 @@ The street cameras lift the depot and platform out together. The porch tour also
 
 The three semaphores share a single shadowless MultiMesh. Each adds 23 boxes, or 276 triangles. Only the blade, stripe and counterweight change transforms during a swing. The lamp changes color at the clear position. No signal geometry is allocated until the first installation.
 
+The three quilts share a 288-triangle cloth mesh and a mipmapped texture. The vertex shader moves the lower hems. Cloth stops drawing at 24 units, and the timber stands share the town batches. Comparing the same completed Main Street at 1280 × 720 before and after all three gifts, Eco went from 30 calls and 96,118 primitives to 31 and 97,558. Balanced went from 31 and 103,006 to 32 and 104,446. Ultra went from 41 and 151,472 to 42 and 153,272. These Linux software Vulkan counts exclude the cost of texture filtering and shading.
+
 The three star club lanterns add 30 boxes to the depot’s existing glass and trim batches. Only earned lanterns draw, and the platform cutaway hides them. The stars on the panes use the glass shader. The school charts draw only while their ledger is open.
 
 The three pots and fifteen flower stems share a single indexed mesh of 2,102 triangles in full bloom. It appears only after funding the garden, drops out beyond 26 units and hides with the rest of the depot during loading close-ups. Planting updates the mesh on arrival without rebuilding the town. The campaign run visits both displays and the launch test checks a restart during tending and again on the watering trip.
@@ -459,6 +463,8 @@ Separate passes for land, water, lamps, the rotor, rolling stock and particles i
 The desert panorama, foliage atlas, timber grain and mineral texture in art/ are original procedural assets. The PNGs are included for normal play. To regenerate them, install Pillow, NumPy and SciPy and run `python3 tests/horizon.py`, `python3 tests/flora.py` and `python3 tests/surfaces.py` from the project root, then reimport in Godot. The horizon texture stores ridge depth, sunlit relief and cloud density in red, green and blue. The timber and grit textures pack value into red and relief slopes into green and blue. Keep their data in linear color space.
 
 Each plant uses two intersecting planes in one shared MultiMesh. The quality switch varies the number of desert plants, leaving the full cottonwood crowns in place. The tabletop and contact shadow are shaded procedurally.
+
+To update the displayed quilts after changing the puzzle patterns, run `godot --audio-driver Dummy --resolution 384x384 -s tests/quilt_art.gd` on a graphical display and then `godot --headless --import`. Keep mipmaps enabled for `art/quilts.png`.
 
 The hotel portraits share a single texture. After changing the passengers, run `godot --audio-driver Dummy --resolution 640x840 -s tests/guest_art.gd` on a graphical display and then `godot --headless --import`. This renders the three miniatures into `art/guests.png` so reading a letter costs no additional 3D view.
 

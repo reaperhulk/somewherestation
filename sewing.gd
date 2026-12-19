@@ -18,6 +18,7 @@ func paragraph(ui, parent, words: String, size := 17) -> Label:
 	return text
 
 func build(ui, album := -1):
+	ui.sheet.add_theme_constant_override("separation",6)
 	var q = ui.s.quilt
 	sample = album
 	var active: bool = sample<0 and not q.turns.is_empty()
@@ -82,6 +83,7 @@ func build(ui, album := -1):
 		start.disabled = ui.s.funds<q.COST
 		if start.disabled: start.focus_mode = Control.FOCUS_NONE
 	if q.given>0 and (sample>=0 or not active):
+		ui.button(ui.sheet,"Visit the "+["schoolhouse","hotel porch","bandstand"][pattern],ui.view.bind(ui.game.quilt_view.bind(pattern)))
 		var next: int = (pattern+1)%q.given
 		if q.given>1:
 			ui.button(ui.sheet,"View "+q.NAMES[next],browse.bind(ui,next))
