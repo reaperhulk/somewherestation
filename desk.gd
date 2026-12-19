@@ -953,6 +953,8 @@ func open(which: String):
 			copy("This replaces your active station. A copy of your current save will be kept in station.previous.cfg.")
 			button(sheet,"Start over",game.restart,RED)
 			button(sheet,"Back",open.bind("menu"))
+		"errands":
+			notes.trains.build(self,previous)
 		"notes":
 			notes.build(self,previous)
 		"menu":
@@ -1069,6 +1071,9 @@ func open(which: String):
 		choices[craft_index%6].grab_focus()
 	elif page=="makers" and previous=="stall":
 		choices[stall_town].grab_focus()
+	elif page=="notes" and previous=="errands":
+		for choice in choices:
+			if choice.text.begins_with("Errands by train"): choice.grab_focus()
 	elif page=="menu" and previous=="notes":
 		choices[1].grab_focus()
 	elif page=="home_edition":

@@ -3,6 +3,7 @@ extends RefCounted
 # Build links from the restored railway. No second list to sync with saves.
 const PER_PAGE := 6
 var page := 0
+var trains := preload("res://errand_trains.gd").new()
 
 func collect(ui) -> Array:
 	var s = ui.s
@@ -169,10 +170,13 @@ func build(ui, previous: String):
 		towns.append(ui.s.TOWNS[town] if town>=0 else "Open")
 	ui.label(ui.sheet,"Passengers    /    "+towns[0]+"     •     Freight    /    "+towns[1],17,ui.GREEN,true)
 	ui.label(ui.sheet,("Tender full" if ui.s.done&4 else "Needs water")+"    •    $%d on hand"%ui.s.funds,17,ui.RED,true)
-	ui.copy("Choose a note to return to work. Your train waits until you dispatch it.")
+	var routes := trains.ranked(ui.s).size() if page==0 else 0
+	if routes==0: ui.copy("Choose a note to return to work. Your train waits until you dispatch it.")
 	for index in range(page*PER_PAGE,mini(entries.size(),(page+1)*PER_PAGE)):
 		var entry: Array = entries[index]
 		ui.button(ui.sheet,entry[0],visit.bind(ui,entry[1]),ui.RED if index==0 else ui.GREEN)
+	if routes:
+		ui.button(ui.sheet,"Errands by train    /    %d route%s"%[routes,"" if routes==1 else "s"],ui.open.bind("errands"),ui.INK)
 	if pages>1:
 		ui.label(ui.sheet,"Page %d of %d"%[page+1,pages],16,ui.GREEN,true)
 		if page+1<pages: ui.button(ui.sheet,"Next page",turn.bind(ui,1))

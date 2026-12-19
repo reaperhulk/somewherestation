@@ -48,7 +48,7 @@ sections = {
     "Valley quilts": "quilt-projects quilt-offer quilt-blank quilt-plan quilt-half quilt-turn quilt-ready quilt-letter-0 quilt-ladder quilt-letter-1 quilt-bend quilt-letter-2 cloth-day-0 cloth-dusk-0 cloth-day-1 cloth-dusk-1 cloth-day-2 cloth-dusk-2",
     "Lost and found": "lost-projects property-0 property-1 property-2 property-3 property-4 property-5 parcel-matched parcel-plan return-cart-0 return-cart-1 return-cart-2 return-cart-3 return-cart-4 return-cart-5 return-swivels return-ramp parcel-home shelf-clear",
     "Signal line": "signal-projects signal-offer signal-circuit signal-plan signal-creek signal-north signal-east signal-inspection signal-clear",
-    "Controls and settings": "projects views favorites-empty favorites menu resume station-notes notes-second",
+    "Controls and settings": "projects views favorites-empty favorites menu resume station-notes notes-second errand-notes errand-first errand-middle",
 }
 gallery = []
 selected = {clip for clip in ("boarding", "special", "homeward", "day-off") if "--"+clip in sys.argv}

@@ -1068,7 +1068,33 @@ func check_sketchbook():
 				assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
 				assert(s.sketchbook.pages==book.pages)
 
+func check_errands():
+	var board = preload("res://errand_trains.gd").new()
+	var s = Service.new()
+	assert(board.ranked(s).is_empty())
+	assert(s.book_pair(0,1) and s.serve(2) and s.dispatch()>0)
+	var connections: Array = board.ranked(s)
+	assert(connections.size()==5 and connections[0].key==3)
+	assert(connections[0].jobs==["Red Bluff stamp","Cottonwood stamp"])
+	assert(s.book_pair(2,0) and board.ranked(s)[0].key==6)
+	assert(s.manifest==[2,0] and s.day==2)
+	s = Service.new()
+	s.stamps.fill(3)
+	s.tags.choices.fill(0)
+	s.celebrated = true
+	s.library.funded = true
+	assert(s.library.pack(0) and s.letters.write(s,0,0) and s.sketchbook.pack(s,0))
+	var shared: Array = board.ranked(s)
+	assert(shared.size()==9 and shared[0].key==1 and shared[0].jobs.size()==3)
+	assert(s.book_pair(0,1) and s.serve(2) and s.dispatch()>0)
+	assert(s.sketchbook.pages==[0] and s.library.held[1]==0 and s.letters.draft==-1)
+	assert(board.ranked(s).is_empty())
+	assert(s.sketchbook.pack(s,1))
+	s.district.pledge = 0
+	assert(board.ranked(s).is_empty())
+
 func check_tags():
+	check_errands()
 	check_sketchbook()
 	var complete = Service.new()
 	complete.stamps.fill(3)
