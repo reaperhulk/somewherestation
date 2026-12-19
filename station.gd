@@ -389,6 +389,7 @@ func whole_line():
 
 func bluff_view(i := -1):
 	reset_view()
+	if bluff.neighbors: bluff.neighbors.visit(i)
 	focus = Vector3(-24 if i<0 else bluff.lot(i),1.66,-2.4)
 	distance = 19.8 if i<0 else 8.5
 	pitch = .36 if i<0 else .235
@@ -1827,6 +1828,8 @@ func position_train():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
+	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
+
 # Project both depth faces of the print envelope onto a plane just
 # inside the solid depot wall. Only skip the layer if every corner falls
 # inside. The wall runs from -3.8 to 1.8 and up to 1.95 at z=5.15.
@@ -2004,6 +2007,7 @@ func _process(delta):
 			if westbound():
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-bluff.extra)
+				if bluff.neighbors: bluff.neighbors.stop_visit()
 				bluff.active = false
 			journey = 0
 			moving = false

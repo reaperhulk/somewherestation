@@ -6440,6 +6440,17 @@ func check_red_bluff():
 		game._process(branch.arrival+.2)
 		assert(branch.opened==before+1)
 		assert(branch.sash.get_shader_parameter("dusk")==game.evening)
+		assert(branch.neighbors.actors.size()==branch.opened)
+		if branch.opened==5:
+			var greeted := {}
+			for step in 75:
+				game._process(.2)
+				for owner in branch.neighbors.actors:
+					if owner[3]:
+						assert(game.cars[0].position.z< -4.)
+						greeted[owner[0]] = true
+			assert(greeted.size()==5)
+			for owner in branch.neighbors.actors: assert(not owner[3])
 		game._process(branch.duration)
 		assert(not game.moving)
 	case_key(KEY_6)
@@ -6475,7 +6486,21 @@ func check_red_bluff():
 		press("Visit the ")
 		assert(ui.page=="" and is_equal_approx(game.focus.x,branch.lot(i)))
 		assert(not branch.ridge.visible)
+		var owners = branch.neighbors
+		assert(owners.is_processing() and owners.greeting==i)
+		owners.set_process(false)
+		var wrist: Array
+		for piece in owners.actors[i][2]:
+			if piece[0]==2 and piece[3]==2: wrist = piece
+		var hands: MultiMesh = owners.batches[2]
+		var rest := hands.get_instance_transform(wrist[1])
+		owners._process(.78)
+		assert(owners.actors[i][3])
+		if render: assert(hands.get_instance_transform(wrist[1]).origin.y>rest.origin.y+.44)
 		await capture("bluff-shop-%d"%i)
+		owners._process(1.7)
+		assert(owners.greeting<0 and not owners.actors[i][3])
+		assert(hands.get_instance_transform(wrist[1]).is_equal_approx(rest))
 	game.whole_line()
 	assert(branch.ridge.visible)
 	await capture("bluff-layout")

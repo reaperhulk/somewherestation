@@ -58,6 +58,8 @@ Open **6 → Bluff Street** to see the five lots facing the homebound rails. Cho
 
 Each first delivery adds a dated story and a permanent storefront. Local and donated trips keep the lot available. Select a completed shop to read its story or go straight to its window. Choose **Walk Bluff Street** to see the row. Press **L** to see the shop windows light up at dusk. The last shop to open determines how the neighbors celebrate. Existing railways start with empty lots.
 
+Once the train leaves the western dock, look along the boardwalk on the return curve. Each shopkeeper turns and waves as the engine passes their door. Choose **6 → Bluff Street**, read a shopkeeper’s note and select **Visit** for a personal greeting. The five figures share four batches at close range. Their detailed faces drop out beyond 14 world units and the figures beyond 28.
+
 The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip. Use **Station music** for both the porch and the western train.
 
 ### Connecting trains

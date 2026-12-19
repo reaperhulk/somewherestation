@@ -211,6 +211,8 @@ static func lot(i: int) -> float:
 
 const WINDOW_RANGE := 28.
 var sash: ShaderMaterial
+const Neighbors = preload("res://shopkeepers.gd")
+var neighbors: Neighbors
 
 func light_windows(evening: float):
 	if sash: sash.set_shader_parameter("dusk",evening)
@@ -237,6 +239,9 @@ func populate(street, evening: float):
 		elif node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			sash = mesh.material
 	light_windows(evening)
+	neighbors = Neighbors.new()
+	walk.add_child(neighbors)
+	neighbors.gather(self,street)
 
 # Each facade faces the homebound rails. Group all five buildings into
 # common batches, with a shadowless batch for the fine joinery.
