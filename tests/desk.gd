@@ -29,6 +29,22 @@ func capture(title: String):
 		var shadow_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		print("TOWN %s calls=%d primitives=%d camera_calls=%d shadow_calls=%d"%[title,calls,primitives,camera_calls,shadow_calls])
 	var image := root.get_texture().get_image()
+	if title=="supply-barrel":
+		# Compare the same patch of deck with the parked barrel cart still
+		# present. The uniforms alone cannot detect a missing shader branch.
+		var cargo = game.cargo
+		var center: Vector3 = cargo.actors[1][0]
+		center.y = cargo.Ramp.PLATFORM
+		var near := Vector2i(game.camera.unproject_position(center))
+		cargo.boardwalk.set_shader_parameter("contact_weight",Vector3.ZERO)
+		for frame in 4: await RenderingServer.frame_post_draw
+		var unshaded := root.get_texture().get_image()
+		cargo.sync_shade()
+		var shaded := 0
+		for x in range(near.x-95,near.x+95,4):
+			for y in range(near.y-40,near.y+55,4):
+				if unshaded.get_pixel(x,y).r-image.get_pixel(x,y).r>0.1: shaded += 1
+		assert(shaded>50)
 	if title=="projected-engine":
 		# Both dusk pictures use the same lens. A buried screen can change
 		# the caption but cannot change the picture in the middle of the bay.
@@ -730,6 +746,7 @@ func run():
 	var receipts: Array = game.service.register.entries.duplicate(true)
 	press("Ride the night train")
 	assert(game.special and not game.moving and not game.cargo.visible)
+	assert(game.scenery.mail_batch.mesh.material.get_shader_parameter("contact_weight")==Vector3.ZERO)
 	assert(game.lamps[0].light_energy==0 and game.lamps[1].light_energy==0)
 	game._process(13.)
 	assert(game.lamps[0].light_energy>1 and game.lamps[1].light_energy==0)
@@ -2616,13 +2633,19 @@ func check_lost():
 		if i==0: await capture("parcel-plan")
 		press("Book this trip")
 		assert(game.cargo.belonging==i and game.cargo.actors.size()==3 and game.platform_mode)
+		var boards: ShaderMaterial = game.scenery.mail_batch.mesh.material
+		assert(boards.get_shader_parameter("contact_weight")==Vector3.ONE)
 		game._process(0.76)
 		await capture("return-cart-%d"%i)
 		ui.reserve(0,(s.lost.witness+1)%3)
 		assert(game.cargo.belonging==-1 and game.cargo.actors.size()==2)
+		assert(boards.get_shader_parameter("contact_weight").z==0.)
 		ui.reserve(0,s.lost.witness)
 		assert(game.cargo.belonging==i and game.cargo.actors.size()==3)
 		game._process(1.36)
+		assert(boards.get_shader_parameter("contact_weight")==Vector3.BACK)
+		var footprint: Vector4 = boards.get_shader_parameter("cart_c")
+		assert(footprint.x>3.2 and footprint.x<3.7 and absf(footprint.w)>0.1)
 		if i==0:
 			ui.controls.hide()
 			game.update_view()
@@ -2633,6 +2656,7 @@ func check_lost():
 		if i==0: await capture("return-ramp")
 		game._process(1.0)
 		assert(not game.cargo.visible and game.loading[1].finished)
+		assert(boards.get_shader_parameter("contact_weight")==Vector3.ZERO)
 		ui.choose(3)
 		assert(not game.cargo.visible and not game.watching_return)
 		assert(s.lost.returned==i+1 and s.register.entries[0].charges.has("Lost and found"))

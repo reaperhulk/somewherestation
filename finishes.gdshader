@@ -7,6 +7,13 @@ uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
 uniform sampler2D travelers : filter_linear_mipmap, repeat_disable;
 uniform float dusk;
 uniform bool occupied;
+// Only the boardwalk material receives these. xy is the axle midpoint
+// in world xz, zw the unit vector across the deck.
+uniform vec4 cart_a;
+uniform vec4 cart_b;
+uniform vec4 cart_c;
+uniform vec3 contact_weight;
+
 varying vec2 metres;
 varying float material;
 varying vec3 base_paint;
@@ -78,6 +85,7 @@ void vertex(){
 	} else if(material==5.0) {
 		// Project the plank count once per vertex, including the end grain.
 		object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
+		object_p.y = NORMAL.y>0.9 && INSTANCE_CUSTOM.w==80. ? 1. : 0.;
 		metres = n.y>0.7 ? p.zx : metres;
 	} else if(material==1.0) {
 		metres = UV*vec2(3.14159*size.x,size.y);
@@ -86,6 +94,18 @@ void vertex(){
 	}
 	metres += INSTANCE_CUSTOM.yz;
 	base_paint = pow(COLOR.rgb,vec3(2.2));
+}
+
+float cart_shade(vec2 at, vec4 pose, float weight) {
+	vec2 delta = at-pose.xy;
+	vec2 p = abs(vec2(dot(delta,pose.zw),dot(delta,vec2(-pose.w,pose.z))));
+	vec2 edge = max(p-vec2(0.17,0.18),vec2(0.));
+	float body = 1.-smoothstep(0.,0.09,dot(edge,edge));
+	if (weight<0.) return 0.82*body;
+	// Fold the footprint around both axes to cover all four wheels.
+	vec2 hub = p-vec2(0.324,0.186);
+	float tire = 1.-smoothstep(0.,0.012,dot(hub,hub));
+	return weight*(0.64*body+0.47*tire);
 }
 
 void fragment(){
@@ -292,6 +312,14 @@ void fragment(){
 		ALBEDO *= mix(grain,0.97,smoothstep(0.24,0.97,aa));
 		// A worn path along the front edge.
 		ALBEDO *= 1.+0.16*smoothstep(0.13,0.44,object_p.z);
+		if (object_p.y>0.5 && object_p.x>55. && object_p.z>0.08 && any(notEqual(contact_weight,vec3(0.)))) {
+			vec2 at = (INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz;
+			float shade = 0.;
+			if (contact_weight.x!=0.) shade = cart_shade(at,cart_a,contact_weight.x);
+			if (contact_weight.y!=0.) shade = max(shade,cart_shade(at,cart_b,contact_weight.y));
+			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
+			ALBEDO *= 1.-min(shade,0.94);
+		}
 	}
 	if (material< -2.5) {
 		// Distance from the center of a dyed stripe, in stripe widths.

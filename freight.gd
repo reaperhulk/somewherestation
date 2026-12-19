@@ -15,6 +15,25 @@ var approaches: Array[Turn] = [null,null,null]
 var swivels: Array[Transform3D] = [Transform3D.IDENTITY,Transform3D.IDENTITY,Transform3D.IDENTITY,Transform3D.IDENTITY]
 const PIVOT := 0.28+DECK-RADIUS
 
+var boardwalk: ShaderMaterial
+var weights := Vector3.ZERO
+const CONTACTS := [&"cart_a",&"cart_b",&"cart_c"]
+
+func bind_platform(surface: ShaderMaterial):
+	boardwalk = surface
+	visibility_changed.connect(sync_shade)
+
+func sync_shade():
+	boardwalk.set_shader_parameter("contact_weight",weights if visible else Vector3.ZERO)
+
+func shade(i: int, center: Vector3, across: Vector3, weight: float):
+	if not boardwalk: return
+	if weight:
+		boardwalk.set_shader_parameter(CONTACTS[i],Vector4(center.x,center.z,across.x,across.z))
+	if weights[i]!=weight:
+		weights[i] = weight
+		sync_shade()
+
 func baggage():
 	prepare("")
 
@@ -53,6 +72,7 @@ func prepare(request: String, book := -1, item := -1):
 	belonging = item
 	packing = style
 	actors.clear()
+	weights = Vector3.ZERO
 	lines.clear()
 	rolling = request!=""
 	var trucks := [4.07,3.32] if rolling else [3.99,3.3]
@@ -60,6 +80,7 @@ func prepare(request: String, book := -1, item := -1):
 		trucks.append(2.57)
 	for x in trucks:
 		var pos := Vector3(x,Ramp.PLATFORM+0.28+DECK,5.58) if rolling else Vector3(x,0.63,5.86)
+		shade(actors.size(),pos,Vector3.RIGHT,1. if rolling else -1.)
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if actors.size()==2:
 			return_tray(pos-Vector3.UP*0.28,item)
@@ -548,6 +569,9 @@ func hub_spin(run: float, pitch: float, offset: float) -> Basis:
 
 func roll(i: int, t: float, car: Node3D, sill: Vector3):
 	var frame := truck_pose(i,t,car,sill)
+	var center := frame.origin-frame.basis.y*PIVOT
+	var height := center.y-Ramp.PLATFORM-RADIUS
+	shade(i,center,frame.basis.x,1.-smoothstep(0.,0.24,height))
 	var run := lerpf(-0.26,1.32,ramp_progress(i,t))
 	var pitch := -asin(frame.basis.z.y)
 	var lead := hub_spin(run,pitch,AXLE)

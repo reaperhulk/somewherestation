@@ -97,6 +97,7 @@ func _ready():
 	platform_light.hide()
 	add_child(platform_light)
 	add_child(cargo)
+	cargo.bind_platform(scenery.mail_batch.mesh.material)
 	cargo.baggage()
 	for i in CAR_OFFSETS.size():
 		var car := Model.new()
