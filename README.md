@@ -75,6 +75,14 @@ Select a numbered package to move it between the front and rear of the car. The 
 
 Each balanced car earns a painted label. Choose **Visit the crates** to see your collection on the freight office porch. Each column belongs to a town, with earlier shipments at the top. Finish all nine to fill the stack.
 
+### Sort six boxcars
+
+Earn all nine freight labels, then press **Y** at the depot and choose **Switching yard**. On the freight office board, put two R cars at Red Bluff, two C cars at Cottonwood and two S cars at Silver Bend. Each siding holds three cars. A track marked **Ready** can still lend you space.
+
+Click a track or press **1**, **2** or **3** to lift its rightmost car. Choose another track to put it down, or the same track to cancel. **Show a move** suggests the first step of a shortest solution from your current position. **Undo** takes back up to 32 moves on an unfinished list.
+
+Finish each list to read a note from the valley and unlock the next. The nine lists take between three and fifteen moves with perfect play. Replay any finished list to improve your record. The game saves your current arrangement, undo history and personal bests. **Esc** returns to the scales. The board leaves your train, fares and bookings alone.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.

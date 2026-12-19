@@ -34,6 +34,7 @@ var stamps := [0,0,0]
 var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
 var last_report := ""
+var yard := preload("res://switching.gd").new()
 var scales := preload("res://freight_scales.gd").new()
 var picnic := preload("res://picnic.gd").new()
 var introductions := preload("res://introductions.gd").new()
@@ -449,6 +450,8 @@ func save_game(path: String, quality: int) -> Error:
 	if letters.count() or letters.draft>=0:
 		data.set_value("station","answers",letters.dates+[letters.draft])
 	data.set_value("station","charter_dates",charter.dates+[charter.dedication])
+	if scales.count()==9 and (yard.moves or yard.best[0]):
+		data.set_value("station","yard",yard.pack())
 	if scales.rear.count(3)<9:
 		data.set_value("station","scales",scales.rear)
 	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
@@ -542,6 +545,9 @@ func restore(path: String) -> int:
 		charter.restore(data.get_value("station","connections",false),stamps)
 	scales = preload("res://freight_scales.gd").new()
 	scales.restore(self,data.get_value("station","scales",false))
+	yard = preload("res://switching.gd").new()
+	if scales.count()==9:
+		yard.restore(data.get_value("station","yard",false))
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true

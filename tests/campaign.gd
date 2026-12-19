@@ -44,6 +44,7 @@ func _init():
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
 	assert(check_scales())
+	assert(check_yard())
 	assert(check_seats())
 	assert(check_connections())
 	assert(check_letters())
@@ -1150,4 +1151,57 @@ func check_picnics(s) -> bool:
 		assert(cfg.save(path)==OK and s.restore(path)==2 and s.picnic.dates.is_empty())
 		assert(s.introductions.punched==7)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return true
+
+func check_yard() -> bool:
+	const Yard = preload("res://switching.gd")
+	var s = Service.new()
+	s.level = 1
+	s.stamps = [3,3,3]
+	s.scales.rear = [5,14,22,5,5,19,6,10,26]
+	Yard.prepare()
+	assert(Yard.guide.size()==900)
+	for row in Yard.guide:
+		var move: Vector3i = Yard.guide[row]
+		if row==Yard.GOAL:
+			assert(move.z==0)
+			continue
+		assert(Yard.possible(row,move.x,move.y))
+		var after := Yard.transfer(row,move.x,move.y)
+		assert(Yard.guide[after].z==move.z-1)
+		for a in 3:
+			for b in 3:
+				if Yard.possible(row,a,b):
+					var neighbor := Yard.transfer(row,a,b)
+					assert(Yard.transfer(neighbor,b,a)==row)
+					assert(absi(Yard.guide[neighbor].z-move.z)<=1)
+	s.yard.start(1)
+	assert(s.yard.index==0 and not s.yard.move(1,1) and not s.yard.move(-1,0))
+	for n in 9:
+		s.yard.start(n)
+		assert(s.yard.minimum_moves()==[3,4,5,7,8,10,11,13,15][n])
+		for j in s.yard.minimum_moves():
+			var step: Vector3i = s.yard.hint()
+			assert(s.yard.move(step.x,step.y))
+			var saved: Array = s.yard.pack().duplicate(true)
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.yard.pack()==saved)
+			if j==0:
+				assert(s.yard.undo() and s.yard.tracks==Yard.LISTS[n])
+				assert(s.yard.move(step.x,step.y))
+		assert(s.yard.tracks==Yard.GOAL and s.yard.best[n]==s.yard.minimum_moves())
+		assert(not s.yard.undo() and not s.yard.move(0,1))
+	s.yard.start(0)
+	for i in 20:
+		assert(s.yard.move(0,1) and s.yard.move(1,0))
+	assert(s.yard.undo_stack.size()==32 and s.yard.undo())
+	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+	assert(s.yard.moves==39 and s.yard.undo() and s.yard.tracks==Yard.LISTS[0])
+	var bad: Array = s.yard.pack().duplicate(true)
+	bad[2] = ["RRR","C","SS"]
+	var clean := Yard.new()
+	clean.restore(bad)
+	assert(clean.moves==0 and not clean.best[0])
+	s.scales.rear[0] = 3
+	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1 and s.yard.moves==0)
 	return true

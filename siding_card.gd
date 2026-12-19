@@ -1,0 +1,55 @@
+extends Control
+
+const INKS := [Color("9d3827"),Color("17604b"),Color("294e6f")]
+const PAPER := Color("fff1cf")
+const GOLD := Color("e5ac53")
+const IRON := Color("312923")
+var ui
+var yard
+var source: int
+
+func _init(desk, selected: int):
+	ui = desk
+	yard = ui.s.yard
+	source = selected
+	custom_minimum_size = Vector2(588,225)
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND if yard.tracks!=yard.GOAL else CURSOR_ARROW
+
+func _gui_input(event):
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		accept_event()
+		ui.pick_siding(clampi(int(event.position.y/75),0,2))
+
+func _draw():
+	var face: Font = ui.title_font
+	for i in 3:
+		var y := i*75.
+		var ink: Color = INKS[i]
+		draw_rect(Rect2(0,y,size.x,74),PAPER if source!=i else Color("f7d28e"))
+		draw_rect(Rect2(8,y+9,149,56),ink)
+		draw_rect(Rect2(12,y+13,141,48),GOLD,false,1)
+		draw_string(face,Vector2(8,y+34),ui.s.TOWNS[i],HORIZONTAL_ALIGNMENT_CENTER,149,16,PAPER)
+		var next := "READY" if yard.tracks[i]==yard.GOAL[i] else "TRACK %d"%(i+1)
+		draw_string(get_theme_default_font(),Vector2(8,y+52),next,HORIZONTAL_ALIGNMENT_CENTER,149,12,GOLD)
+		for j in 19:
+			draw_rect(Rect2(181+j*21,y+59,12,8),Color("8d5e3e"))
+		draw_rect(Rect2(170,y+56,405,4),IRON)
+		draw_rect(Rect2(170,y+36,8,24),IRON)
+		for j in yard.tracks[i].length():
+			var x: float = 188.+j*128.
+			var town: int = yard.TOWNS.find(yard.tracks[i][j])
+			var paint: Color = INKS[town]
+			var picked: bool = source==i and j+1==yard.tracks[i].length()
+			var top: float = y-(6 if picked else 0)
+			draw_rect(Rect2(x-6,top+39,127,5),IRON)
+			for hub in [17,96]:
+				draw_circle(Vector2(x+hub,top+47),10,IRON,true,-1,true)
+				draw_circle(Vector2(x+hub,top+47),4,GOLD,true,-1,true)
+			draw_rect(Rect2(x,top+13,114,33),paint)
+			draw_rect(Rect2(x-2,top+10,118,5),IRON)
+			for side in [0,80]:
+				draw_rect(Rect2(x+side+3,top+17,28,25),GOLD,false,1)
+				draw_line(Vector2(x+side+3,top+17),Vector2(x+side+31,top+42),GOLD,1,true)
+			draw_string(face,Vector2(x,top+38),yard.TOWNS[town],HORIZONTAL_ALIGNMENT_CENTER,114,23,PAPER)
+			if picked:
+				draw_rect(Rect2(x-3,y+2,120,51),Color("b75614"),false,2)

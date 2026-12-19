@@ -10,6 +10,9 @@ var s
 var page := ""
 var guide := preload("res://pin_guide.gd").new()
 var scale_index := -1
+var siding := -1
+var yard_focus := 0
+var yard_note := ""
 var scale_focus := -1
 var scale_return := ""
 var seat_index := -1
@@ -603,6 +606,8 @@ func open(which: String):
 			button(sheet,"Back to the railway",close,RED)
 		"waybill":
 			waybill()
+		"yard":
+			switching_board()
 		"scales":
 			scale_board()
 		"carriage":
@@ -697,8 +702,8 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["views","scales"] and item is HBoxContainer:
-			choices.append_array(item.get_children())
+		if page in ["views","scales","yard"] and item is HBoxContainer:
+			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
 	for i in choices.size():
@@ -711,6 +716,10 @@ func open(which: String):
 		focus_grid(sewing.cells,choices)
 	elif glazier and not glazier.cells.is_empty():
 		focus_grid(glazier.cells,choices)
+	elif page=="yard" and s.yard.tracks!=s.yard.GOAL:
+		choices[yard_focus].grab_focus()
+	elif page=="scales" and previous=="yard":
+		choices[1].grab_focus()
 	elif page=="scales" and scale_focus>=0:
 		choices[scale_focus].grab_focus()
 		scale_focus = -1
@@ -963,6 +972,8 @@ func scale_board():
 		button(sheet,"Next shipment    /    "+s.CARGO[next/3][next%3],next_slip.bind(next))
 	elif not s.celebrated and scales.count()<9:
 		copy("Send freight for another charter request to unlock its weigh slip.")
+	if scales.count()==9:
+		button(sheet,"Switching yard    /    %d of 9 lists"%(9-s.yard.best.count(0)),open_yard)
 	if scales.count():
 		button(sheet,"Visit the crates    /    Freight office",view.bind(game.crate_view),RED)
 	button(sheet,"Back to freight" if scale_return=="freight" else "Back to the train",leave_scales,INK)
@@ -2359,3 +2370,84 @@ func picnic_page():
 		label(sheet,"Picnics    /    Red Bluff  %d    •    Cottonwood  %d    •    Silver Bend  %d"%trip.visits,15,RED)
 	var back: String = {"planner":"planner","specials":"specials"}.get(picnic_return,"train")
 	button(sheet,"Back to the "+back+"    /    Esc",leave_picnic,INK)
+
+func open_yard():
+	siding = -1
+	yard_note = ""
+	yard_focus = 0
+	open("yard")
+
+func pick_siding(i: int):
+	var yard = s.yard
+	if page!="yard" or yard.tracks==yard.GOAL or i not in range(3): return
+	yard_note = ""
+	yard_focus = i
+	if siding==i:
+		siding = -1
+	elif siding<0:
+		if yard.tracks[i].is_empty():
+			yard_note = "Choose a track with a car on it."
+		else:
+			siding = i
+	elif yard.move(siding,i):
+		siding = -1
+		game.play_effect(preload("res://audio/bell.wav") if yard.tracks==yard.GOAL else preload("res://audio/clack.wav"))
+		open("yard")
+		game.store_progress()
+		return
+	else:
+		yard_note = "That track is full. Choose another or select the first track again."
+	open("yard")
+
+func yard_help():
+	var move: Vector3i = s.yard.hint()
+	siding = -1
+	yard_focus = move.x
+	yard_note = "Try track %d to track %d. You can finish in %d move%s."%[move.x+1,move.y+1,move.z,"" if move.z==1 else "s"]
+	open("yard")
+
+func yard_undo():
+	if s.yard.undo():
+		open_yard()
+		game.store_progress()
+
+func yard_list(i: int):
+	s.yard.start(i)
+	open_yard()
+	game.store_progress()
+
+func switching_board():
+	var yard = s.yard
+	var n: int = yard.index
+	sheet.add_theme_constant_override("separation",7)
+	heading("Switching yard    /    "+yard.TITLES[n])
+	var record: String = "Best  %d"%yard.best[n] if yard.best[n] else "First run"
+	label(sheet,"List %d of 9    •    Moves  %d    •    %s"%[n+1,yard.moves,record],17,GREEN,true)
+	var done: bool = yard.tracks==yard.GOAL
+	if not done:
+		copy("Match each car’s letter to its town. Choose a track to lift the rightmost car, then another to set it down. Three cars fit on a track.")
+	sheet.add_child(preload("res://siding_card.gd").new(self,siding))
+	if done:
+		var perfect: bool = yard.moves==yard.minimum_moves()
+		label(sheet,"All three tracks ready"+("    •    Fewest possible moves" if perfect else ""),18,GREEN,true)
+		copy(yard.NOTES[n])
+		button(sheet,"Next list    /    "+yard.TITLES[(n+1)%9],yard_list.bind((n+1)%9),RED)
+		button(sheet,"Run this list again",yard_list.bind(n))
+	else:
+		var row := HBoxContainer.new()
+		sheet.add_child(row)
+		for i in 3:
+			var item := button(row,"%d    /    %s"%[i+1,s.TOWNS[i]],pick_siding.bind(i),RED if i==siding else GREEN)
+			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var line: String = "Choose a track    •    1, 2 or 3" if siding<0 else "From "+s.TOWNS[siding]+"    •    Choose a destination or select again to cancel."
+		label(sheet,yard_note if yard_note!="" else line,16,RED)
+		var tools := HBoxContainer.new()
+		sheet.add_child(tools)
+		button(tools,"Undo",yard_undo).disabled = yard.undo_stack.is_empty()
+		button(tools,"Show a move",yard_help)
+		button(tools,"Reset list",yard_list.bind(n))
+		if yard.best[n]:
+			button(tools,"Next list",yard_list.bind((n+1)%9))
+		for item in tools.get_children():
+			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button(sheet,"Back to freight scales    /    Esc",open.bind("scales"),INK)

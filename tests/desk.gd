@@ -1147,6 +1147,50 @@ func check_scales():
 	assert(game.service.funds==before and game.service.manifest==[-1,-1])
 	assert(game.street.brands.mesh.get_faces().size()==54)
 	await capture("scale-complete")
+	press("Switching yard")
+	var yard = game.service.yard
+	assert(ui.page=="yard" and yard.index==0)
+	await capture("yard-first")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(220,180)
+	for item in ui.sheet.get_children():
+		if item.get_script()==preload("res://siding_card.gd"):
+			item._gui_input(click)
+			break
+	assert(ui.siding==2)
+	case_key(KEY_3)
+	assert(ui.siding==-1 and yard.moves==0)
+	case_key(KEY_1)
+	assert(ui.siding==0)
+	await capture("yard-lift")
+	case_key(KEY_2)
+	assert(yard.moves==1)
+	press("Undo")
+	assert(yard.tracks==yard.LISTS[0] and yard.moves==0)
+	press("Show a move")
+	await capture("yard-hint")
+	for n in 9:
+		assert(yard.index==n)
+		if n==8: await capture("yard-last")
+		for j in yard.minimum_moves():
+			var step: Vector3i = yard.hint()
+			case_key([KEY_1,KEY_2,KEY_3][step.x])
+			case_key([KEY_1,KEY_2,KEY_3][step.y])
+		assert(yard.tracks==yard.GOAL and yard.best[n]==yard.minimum_moves())
+		if n==0: await capture("yard-done")
+		if n==8: await capture("yard-complete")
+		press("Next list")
+		await process_frame
+	assert(yard.index==0 and 0 not in yard.best)
+	case_key(KEY_1)
+	case_key(KEY_2)
+	press("Reset list")
+	assert(yard.moves==0 and yard.best[0]==3)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="scales" and root.gui_get_focus_owner().text.begins_with("Switching yard"))
+	assert(game.service.funds==before and game.service.manifest==[-1,-1])
 	press("Visit the crates")
 	assert(ui.page=="" and game.porch==0 and game.street_mode)
 	ui.controls.hide()
