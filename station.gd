@@ -27,10 +27,13 @@ var path := Curve3D.new()
 var cars := []
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
-var paper_voices: Array[AudioStreamPlayer] = []
+var desk_voices: Array[AudioStreamPlayer] = []
 const LEAF = preload("res://audio/leaf.wav")
 const UNFOLD = preload("res://audio/unfold.wav")
 const PUNCH = preload("res://audio/punch.wav")
+const LIFT = preload("res://audio/lift.wav")
+const SET_DOWN = preload("res://audio/set_down.wav")
+const ROLL_BACK = preload("res://audio/roll_back.wav")
 var band := AudioStreamPlayer.new()
 var band_latency := 0.0
 var muted := false
@@ -264,7 +267,7 @@ func toggle_sound():
 	ambience.mix_at(evening,persist and not muted)
 	if muted:
 		chime.silence()
-		for voice in paper_voices: voice.stop()
+		for voice in desk_voices: voice.stop()
 		sounds.stop()
 		band.stop()
 		silence_train()
@@ -324,20 +327,20 @@ func whistle(short_call := false):
 
 # A page can settle while the punch closes. Skip excess taps rather
 # than cutting a sample in half or taking over the station bell.
-func paper_sound(sample: AudioStream, pitch := 1.0):
+func desk_sound(sample: AudioStream, pitch := 1.0):
 	if muted or not (persist or record_train): return
 	var player: AudioStreamPlayer
-	for voice in paper_voices:
+	for voice in desk_voices:
 		if not voice.playing:
 			player = voice
 			break
 	if not player:
-		if paper_voices.size()>=2: return
+		if desk_voices.size()>=2: return
 		player = AudioStreamPlayer.new()
 		add_child(player)
-		paper_voices.append(player)
+		desk_voices.append(player)
 	player.stream = sample
-	player.volume_db = -15 if sample==PUNCH else -21
+	player.volume_db = -21 if sample==LEAF or sample==UNFOLD else -15
 	player.pitch_scale = pitch
 	player.play()
 

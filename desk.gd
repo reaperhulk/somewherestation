@@ -1510,7 +1510,7 @@ func open_letters():
 	open("letters")
 
 func read_letter(i: int):
-	game.paper_sound(game.UNFOLD)
+	game.desk_sound(game.UNFOLD)
 	letter_index = i
 	letter_route = i/3
 	open("answer")
@@ -1797,12 +1797,12 @@ func browse_tales():
 func show_postscripts(n := -1):
 	if n>=0: tale_index = n
 	open("postscripts")
-	game.paper_sound(game.UNFOLD if s.charter.tales.postscript(s,s.charter.tales.TALES[tale_index][2]) else game.LEAF)
+	game.desk_sound(game.UNFOLD if s.charter.tales.postscript(s,s.charter.tales.TALES[tale_index][2]) else game.LEAF)
 
 func read_tale(n: int):
 	var current := get_viewport().gui_get_focus_owner()
 	var keep: String = current.text if page=="tales" and current is Button else ""
-	game.paper_sound(game.LEAF,0.96 if n<tale_index else 1.0)
+	game.desk_sound(game.LEAF,0.96 if n<tale_index else 1.0)
 	tale_index = n
 	open("tales")
 	for row in sheet.get_children():
@@ -3102,6 +3102,10 @@ func open_yard(note := ""):
 	yard_focus = 0
 	open("yard")
 
+# A rising major triad identifies the three tracks even when the
+# destination is picked from the keyboard with the hint hidden.
+const SIDING_PITCH := [0.88,1.10,1.32]
+
 func pick_siding(i: int):
 	var yard = s.yard
 	if page!="yard" or yard.tracks==yard.GOAL or i not in range(3): return
@@ -3119,11 +3123,14 @@ func pick_siding(i: int):
 			yard_note = "Choose a track with a car on it."
 		else:
 			siding = i
+			game.desk_sound(game.LIFT,SIDING_PITCH[i])
 	elif yard.move(siding,i):
 		siding = -1
 		if yard.tracks==yard.GOAL:
 			game.street.display_train(yard)
-		game.play_effect(preload("res://audio/bell.wav") if yard.tracks==yard.GOAL else preload("res://audio/clack.wav"))
+			game.play_effect(preload("res://audio/bell.wav"))
+		else:
+			game.desk_sound(game.SET_DOWN,SIDING_PITCH[i])
 		open("yard")
 		game.store_progress()
 		return
@@ -3154,6 +3161,7 @@ func yard_help():
 
 func yard_undo():
 	if s.yard.undo():
+		game.desk_sound(game.ROLL_BACK)
 		open_yard()
 		game.store_progress()
 

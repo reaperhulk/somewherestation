@@ -301,3 +301,24 @@ def punch(t, noise):
 render("leaf", .20, paper(False))
 render("unfold", .28, paper(True))
 render("punch", .17, punch)
+
+
+def boxcar(contacts):
+    # A wooden wheel releases with a light click. Setting down the
+    # two axles excites the lower modes of the hollow board.
+    def sample(t, noise):
+        result = 0.
+        for start, pitch, force in contacts:
+            u = t-start
+            if u <= 0:
+                continue
+            wood = sum(gain*sin(tau*pitch*ratio*u)*exp(-decay*u)
+                       for ratio, gain, decay in [(1., .33, 34), (2.71, .16, 49), (4.4, .09, 76)])
+            result += force*min(1, u*1150)*(wood+.43*noise*exp(-123*u))
+        return result
+    return sample
+
+
+render("lift", .15, boxcar([(0, 542, .48), (.025, 728, .62)]))
+render("set_down", .21, boxcar([(0, 365, .78), (.037, 244, .91), (.059, 465, .21)]))
+render("roll_back", .26, boxcar([(0, 470, .5), (.044, 383, .57), (.107, 294, .7)]))

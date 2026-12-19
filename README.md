@@ -712,7 +712,9 @@ The lantern view was still above its 41-call reference after the pump change. Th
 
 At the desk, turning over a ticket or a Gazette page makes a short rustle. Opening a letter or completed postscript unfolds the paper in two strokes. Selecting a stamp closes a spring punch, with a slightly different pitch for each town. Removing a stamp slides the ticket back. Two players handle the paper sounds independently of the station bell. Extra taps still change the ticket while both players are busy. **M** silences both immediately.
 
-The final three seconds of the Linux sound test cover page turns, punches, unfolding, overlapping sounds and muting mid-letter. Run `python3 tests/sound.py` to regenerate the three mono samples with the other station effects.
+The switching yard shares these two players. Lifting a car gives a light wooden click. Setting it down sounds both axles against the board. Track 1 has the lowest pitch and track 3 the highest. Undo rolls the wheels back in three beats. Finishing a puzzle rings the station bell.
+
+The Linux sound test covers page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 

@@ -1,6 +1,7 @@
 """Check the stereo mix captured by Godot Movie Maker under Xvfb."""
 from array import array
-from math import log10
+from math import log10, tau
+from cmath import exp
 import subprocess
 
 audio = array("h", subprocess.check_output([
@@ -154,3 +155,21 @@ for i, name in enumerate(("page", "punch", "letter", "page and punch", "interrup
     print(f"{name} RMS {level**.5:.1f}")
     assert 1000 < level < 1000000 and energy(at+.36,at+.47)<2
 assert energy(109.76,110.45)<2
+
+# The yard shares the desk voices. Check a move, its reversal and
+# pickups from all three tracks, with silent actions on either side.
+assert len(audio)>=48000*113.95
+assert energy(110.5,110.9)<2 and energy(113.5,113.95)<2
+for i, action in enumerate(("Lift 1", "Set down", "Undo", "Lift 2", "Lift 3")):
+    at = 111 + i*.5 - 1/24
+    level = energy(at,at+.23)
+    print(f"{action} RMS {level**.5:.1f}")
+    assert 1000 < level < 1000000 and energy(at+.32,at+.46)<2
+    if action.startswith("Lift"):
+        # Identify the higher of the two pickup clicks in the recorded mix.
+        hit = audio[round(48000*at):round(48000*(at+.22)):2]
+        def strength(pitch):
+            phase = -1j*tau*728*pitch/24000
+            return abs(sum(value*exp(phase*j) for j,value in enumerate(hit)))
+        tones = [strength(pitch) for pitch in (.88,1.10,1.32)]
+        assert tones.index(max(tones))==int(action[-1])-1

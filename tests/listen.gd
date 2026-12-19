@@ -192,9 +192,9 @@ func listen():
 	# A rapid third tap leaves the first two voices intact.
 	game.desk.open("finale")
 	var ticket = game.desk.dedication_ticket
-	assert(game.muted and game.paper_voices.is_empty())
+	assert(game.muted and game.desk_voices.is_empty())
 	ticket.flip()
-	assert(game.paper_voices.is_empty())
+	assert(game.desk_voices.is_empty())
 	game.toggle_sound()
 	for frame in 72:
 		match frame:
@@ -203,15 +203,38 @@ func listen():
 			24: game.desk.read_letter(0)
 			36:
 				game.desk.read_tale(0)
-				game.paper_sound(game.PUNCH)
-				game.paper_sound(game.UNFOLD)
-				assert(game.paper_voices.size()==2)
-				assert(game.paper_voices[0].stream==game.LEAF and game.paper_voices[1].stream==game.PUNCH)
+				game.desk_sound(game.PUNCH)
+				game.desk_sound(game.UNFOLD)
+				assert(game.desk_voices.size()==2)
+				assert(game.desk_voices[0].stream==game.LEAF and game.desk_voices[1].stream==game.PUNCH)
 			48: game.desk.read_letter(0)
 			51:
 				game.toggle_sound()
-				for voice in game.paper_voices: assert(not voice.playing)
+				for voice in game.desk_voices: assert(not voice.playing)
 			60: game.desk.read_tale(0)
 		await process_frame
+	# Leave a beat between actions so the recording can isolate each
+	# wheel contact. The first pickup and final return happen under mute.
+	var desk = game.desk
+	desk.open_yard()
+	for frame in 84:
+		match frame:
+			0:
+				desk.pick_siding(0)
+				desk.pick_siding(0)
+			12:
+				game.toggle_sound()
+				desk.pick_siding(0)
+			24: desk.pick_siding(1)
+			36: desk.yard_undo()
+			48: desk.pick_siding(1)
+			54: desk.pick_siding(1)
+			60: desk.pick_siding(2)
+			72:
+				game.toggle_sound()
+				desk.pick_siding(0)
+				desk.yard_undo()
+		await process_frame
+	assert(game.service.yard.moves==0 and game.desk_voices.size()==2)
 	print("Valley recording finished")
 	quit()
