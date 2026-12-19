@@ -46,6 +46,10 @@ func deliver(s, notes: Array):
 	dates[i] = s.day
 	notes.append(entry(i))
 
+func recording() -> AudioStream:
+	if count()<3: return null
+	return load("res://audio/brass_%d%d%d.ogg"%tune())
+
 func page(ui):
 	var s = ui.s
 	ui.heading("The dock chimes    /    %d of 3"%count())
@@ -64,6 +68,12 @@ func page(ui):
 		var names := PackedStringArray()
 		for i in tune(): names.append(NOTES[i])
 		ui.button(ui.sheet,"Visit the chimes    •    "+"  /  ".join(names),ui.view.bind(ui.game.bluff.ring.bind(ui.game)))
+	if count()==3:
+		var music = ui.game.porch_music
+		var title := "Play Brass at Sundown    •    Guitar, flute & chimes"
+		if ui.game.muted or not music.level: title = "Brass at Sundown    /    Enable sound and station music"
+		elif music.unavailable(ui.game): title = "Brass at Sundown    /    Wait for the band"
+		ui.button(ui.sheet,title,ui.view.bind(ui.game.bluff.ring.bind(ui.game,true)),ui.RED).disabled = music.unavailable(ui.game)
 	ui.button(ui.sheet,"Bluff Street",ui.open.bind("bluff_book"),ui.INK)
 
 func read(ui, i: int):

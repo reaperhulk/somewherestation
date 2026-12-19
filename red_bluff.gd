@@ -244,13 +244,14 @@ func light_windows(evening: float):
 const Rack = preload("res://brass_rack.gd")
 var rack: Rack
 
-func ring(game):
+func ring(game, ensemble := false):
 	game.reset_view()
 	game.focus = Rack.CENTER-Vector3.UP*.08
 	game.yaw = PI-.63
 	game.pitch = .2
 	game.distance = 4.18
-	rack.ring(true)
+	if ensemble: rack.perform(game)
+	else: rack.ring(true)
 
 func populate(street, evening: float):
 	if street.pipes.count() and (not rack or rack.order.size()!=street.pipes.count()):

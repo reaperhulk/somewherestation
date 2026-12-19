@@ -2834,6 +2834,11 @@ func check_dock_chimes() -> bool:
 			assert(s.try_restore(SLOT)==1 and s.bluff_street.pipes.tune()==expected)
 			assert(s.book_pair(i,0) and s.serve(2) and s.dispatch(true)>0)
 			assert(s.bluff_street.pipes.dates[i]==today)
+			var score = s.bluff_street.pipes.recording()
+			if expected.size()<3: assert(score==null)
+			else:
+				assert(score.resource_path=="res://audio/brass_%d%d%d.ogg"%order)
+				assert(absf(score.get_length()-20.)<.01 and not score.loop)
 		for bad in [false,[1,2],[7,0,0],[0,s.day,0],[8,0,0],[9,9,9],[0,-1,0],[9.,0,0]]:
 			var restored = preload("res://dock_chimes.gd").new()
 			restored.restore(s,bad)

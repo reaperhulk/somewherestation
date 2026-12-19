@@ -26,7 +26,7 @@ sections = {
     "The Little Limited": "little-first little-book little-last little-start little-side little-night",
     "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0 limited-music",
     "From the platform": "trip-west trip-west-party trip-cut trip-east trip-east-party trip-lift-party trip-lift-freight trip-home",
-    "The dock chimes": "pipes-book pipes-first pipes-letter pipes-full pipes-night",
+    "The dock chimes": "pipes-book pipes-first pipes-letter pipes-full pipes-night brass-song",
     "Guest musicians": "guest-trains guest-letter guest-complete guest-ensemble",
     "Lead the band": "echo-call echo-answer echo-dusk echo-finale",
     "The Silver Bend lift": "lift-party-door lift-party-deck lift-party-climb lift-party-top lift-party-square lift-freight-door lift-freight-deck lift-freight-climb lift-freight-top lift-freight-square",

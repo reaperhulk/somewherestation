@@ -7837,6 +7837,11 @@ func check_map():
 	assert(ui.page=="limited")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="atlas")
+	s.bluff_street.dates = [3,4,5,6,7]
+	for shop in 5:
+		for town in [1,2]:
+			var day: int = 8+4*shop+2*(town-1)
+			s.parcels.ledger.append([shop,day,day+1,town])
 	press("Music of the valley")
 	assert(ui.page=="atlas_music")
 	await capture("music-map")
@@ -7988,6 +7993,24 @@ func check_pipes():
 		assert(not line.open)
 		game._process(5.)
 	await process_frame
+	case_key(KEY_A)
+	press("Music of the valley")
+	press("Dock chimes")
+	await capture("brass-song")
+	press("Play Brass at Sundown")
+	var band = game.porch_music
+	var player = game.bluff.rack
+	assert(ui.page=="" and band.playing and player.score==band.stream and not s.done)
+	assert(player.strokes==[1,2,0,2,0,1,0,2,1,1,2,0])
+	await create_timer(.15).timeout
+	band.seek(10.03)
+	await create_timer(.12).timeout
+	game._process(.01)
+	assert(player.cursor>=7 and not player.voices[0].playing)
+	game.toggle_sound()
+	game._process(.01)
+	assert(not band.playing and not player.score and not player.swinging and player.elapsed<0.)
+	game.toggle_sound()
 	# Drain the final stopped playback before the suite exits.
 	await create_timer(.25).timeout
 

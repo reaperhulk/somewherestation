@@ -3,6 +3,11 @@ extends "res://model.gd"
 const CENTER := Vector3(-26.91,1.51,3.88)
 const RANGE := 28.
 const TONES = [preload("res://audio/dock_0.wav"),preload("res://audio/dock_1.wav"),preload("res://audio/dock_2.wav")]
+# These are the twelve recorded blows in tests/brass_music.py.
+const STRIKES := [1,2,3,7,8,9,19,20,21,31,32,33]
+var accompaniment: AudioStreamPlayer
+var score: AudioStream
+var latency := 0.
 var order := []
 var strokes := []
 var pivots := {}
@@ -62,7 +67,25 @@ func tilt(i: int, angle: float):
 	for j in range(pivots[i][1],pivots[i][2]):
 		batches[1].set_instance_transform(j,swing*resting[j])
 
+func perform(game):
+	if order.size()!=3 or game.porch_music.unavailable(game): return
+	stop()
+	accompaniment = game.porch_music
+	score = game.service.bluff_street.pipes.recording()
+	latency = AudioServer.get_output_latency()
+	strokes = order+[order[1],order[2],order[0],order[2],order[1],order[0]]+order
+	cursor = 0
+	elapsed = 0.
+	beat = .52
+	accompaniment.begin(game,score)
+
+func onset(index: int) -> float:
+	return (STRIKES[index] if score else index)*beat
+
 func stop():
+	if accompaniment and accompaniment.stream==score: accompaniment.silence()
+	accompaniment = null
+	score = null
 	silence()
 	for i in order:
 		if swinging&(1<<i): tilt(i,0.)
@@ -80,9 +103,15 @@ func ring(recital: bool):
 
 func advance(game, delta: float):
 	if elapsed<0.: return
-	elapsed += delta
-	while cursor<strokes.size() and elapsed>=cursor*beat:
-		if elapsed-cursor*beat<.25 and not game.muted and (game.persist or game.record_train):
+	if score:
+		if not accompaniment.playing or accompaniment.stream!=score:
+			stop()
+			return
+		elapsed = maxf(elapsed,accompaniment.get_playback_position()+AudioServer.get_time_since_last_mix()-latency)
+	else:
+		elapsed += delta
+	while cursor<strokes.size() and elapsed>=onset(cursor):
+		if not score and elapsed-onset(cursor)<.25 and not game.muted and (game.persist or game.record_train):
 			var player: AudioStreamPlayer = voices[strokes[cursor]]
 			player.volume_db = -17. if game.moving else -11.
 			player.play()
@@ -96,11 +125,11 @@ func advance(game, delta: float):
 		if near:
 			for j in cursor:
 				if strokes[j]!=i: continue
-				var age := elapsed-j*beat
+				var age := elapsed-onset(j)
 				if age<1.5:
 					active |= 1<<i
 					angle += .136*sin(12.*age)*exp(-3.3*age)
 		# Write the rest transform exactly once after the last swing.
 		if (active|swinging)&(1<<i): tilt(i,angle)
 	swinging = active
-	if elapsed>=(strokes.size()-1)*beat+1.5: elapsed = -1.
+	if not score and elapsed>=(strokes.size()-1)*beat+1.5: elapsed = -1.

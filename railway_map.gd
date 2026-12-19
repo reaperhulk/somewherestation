@@ -54,6 +54,7 @@ func build(ui, songs: bool):
 		var music := row(ui)
 		link(ui,music,"Town tunes","town_tunes")
 		link(ui,music,"Last Light","last_light")
+		if game.bluff and s.bluff_street.dates[2]: link(ui,music,"Dock chimes","pipes")
 		if s.parcels.total()==10: link(ui,music,"Ten Letters","parcel_music")
 		if s.stamps[1]==3: link(ui,music,"Orchard songbook","orchard")
 		if s.concert.size()==8 or not s.little.dates.is_empty():
