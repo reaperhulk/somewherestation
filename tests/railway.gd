@@ -127,9 +127,11 @@ func check_trip():
 	scenery.cutaway(true)
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk+1)
 	scenery.cutaway(true,false)
+	assert(not scenery.platform.dial.visible)
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk)
 	scenery.cutaway(false)
 	var platform = game.scenery.platform
+	assert(platform.dial.visible and platform.hour_for(5)==1)
 	assert(platform.minute==540 and platform.raise_angle<0.2)
 	assert(platform.staff+3<=game.scenery.mail_sizes[0])
 	var origin: Vector3 = game.cars[0].position

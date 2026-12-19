@@ -166,3 +166,18 @@ def trestle(t, noise):
 
 render("joint",.145,splice)
 render("trestle",.25,trestle)
+
+
+def clock(t, noise):
+    # Hammer lift and the beating of two nearly coincident gong modes.
+    lift = (.17*noise+.09*sin(tau*186*t))*exp(-86*t)
+    u = t-.042
+    if u<0:
+        return lift
+    ring = sum(amp*exp(-decay*u)*sin(tau*freq*u) for freq,amp,decay in
+               [(391,.31,2.9),(392.4,.22,3.1),(776,.14,4.6),
+                (1037,.11,6),(1575,.083,9),(2060,.075,15)])
+    return lift+min(1,450*u)*(ring+.27*noise*exp(-115*u))
+
+
+render("clock",1.6,clock)

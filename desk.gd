@@ -556,7 +556,10 @@ func open(which: String):
 			copy("Drag to orbit, right-drag to pan, scroll or pinch to zoom.")
 			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
 			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
-			button(sheet,"Depot    /    D    •    Clock, ticket office"+(" and pin case" if s.letters.count() else ""),view.bind(game.depot_view))
+			var depot := HBoxContainer.new()
+			sheet.add_child(depot)
+			button(depot,"Depot    /    D    •    Ticket office"+(" and pins" if s.letters.count() else ""),view.bind(game.depot_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(depot,"Station clock    /    C",view.bind(game.clock_view))
 			button(sheet,"Water crane    /    W    •    Tower and wind pump",view.bind(game.water_view))
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			if game.follow:
@@ -613,6 +616,8 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
+		if page=="views" and item is HBoxContainer:
+			choices.append_array(item.get_children())
 		if item is Button and not item.disabled:
 			choices.append(item)
 	for i in choices.size():

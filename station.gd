@@ -22,6 +22,7 @@ var sounds := AudioStreamPlayer.new()
 var band := AudioStreamPlayer.new()
 var band_latency := 0.0
 var muted := false
+var chime := preload("res://clock_chime.gd").new()
 var ambience := preload("res://ambience.gd").new()
 var travelled := 0.0
 var porch := -1
@@ -103,6 +104,8 @@ func _ready():
 	band.stream = preload("res://audio/fair.wav")
 	add_child(band)
 	add_child(ambience)
+	add_child(chime)
+	chime.position = scenery.platform.FACE
 	add_child(camera)
 	camera.fov = 37
 	camera.attributes = CameraAttributesPractical.new()
@@ -218,6 +221,7 @@ func toggle_sound():
 	muted = not muted
 	ambience.mix_at(evening,persist and not muted)
 	if muted:
+		chime.silence()
 		sounds.stop()
 		band.stop()
 		silence_train()
@@ -226,6 +230,7 @@ func toggle_sound():
 	save_options()
 
 func cycle_ambience():
+	chime.silence()
 	ambience.level = (ambience.level+1)%3
 	ambience.mix_at(evening,persist and not muted)
 	save_options()
@@ -283,6 +288,7 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
+		chime.silence()
 		scenery.crane.clear_track(scenery.platform.parts)
 		if street_mode or platform_mode:
 			reset_view()
@@ -416,6 +422,7 @@ func lighting():
 func night_train():
 	if special or moving or desk.page!="finale":
 		return
+	chime.silence()
 	special = preload("res://night_train.gd").new()
 	special.begin(self)
 
@@ -510,6 +517,8 @@ func _unhandled_input(event):
 		postcard_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D:
 		depot_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
+		clock_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
 		water_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
@@ -535,7 +544,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS]:
+	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
@@ -548,7 +557,7 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus in [LANTERN_FOCUS,PinCase.FOCUS] else (0.07 if street_mode else 0.16),1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE] else (0.07 if street_mode else 0.16),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
@@ -635,6 +644,17 @@ func pin_view(slot := -1):
 	distance = 1.29
 	pitch = 0.075
 	yaw = -PI/2
+	update_view()
+
+func near_clock() -> bool:
+	return ambience.enabled and not muted and not band.playing and camera.position.distance_squared_to(chime.position)<144
+
+func clock_view():
+	reset_view()
+	focus = scenery.platform.FACE
+	distance = 0.96 # On the platform side of the coach, clear of its window posts.
+	pitch = 0.06
+	yaw = -0.16
 	update_view()
 
 func depot_view():
@@ -794,6 +814,7 @@ func concert():
 		start_waltz()
 
 func start_waltz():
+	chime.silence()
 	band_latency = AudioServer.get_output_latency()
 	band.play()
 
@@ -988,6 +1009,8 @@ func update_view():
 			plume.emitting = near_stall
 
 func _process(delta):
+	if chime.remaining>0:
+		chime.advance(delta)
 	if special:
 		special.advance(delta)
 		return
@@ -1018,10 +1041,15 @@ func _process(delta):
 		evening = move_toward(evening,float(sunset),delta*0.45)
 		lighting()
 	if moving and not "--bench" in args:
+		var previous := journey
 		journey += delta/14.0
 		var slot: int = service.album.selected
-		if slot>=0 and journey>=service.album.SECONDS[slot]/14.0:
+		var photo: bool = slot>=0 and journey>=service.album.SECONDS[slot]/14.0
+		if photo:
 			journey = service.album.SECONDS[slot]/14.0
+		if previous<0.5 and journey>=0.5 and journey<1.0 and near_clock():
+			chime.strike(1,ambience.level,true)
+		if photo:
 			darkroom.begin()
 			advance_steam(delta)
 			return
@@ -1045,7 +1073,10 @@ func _process(delta):
 					street.press.update_issues(service.district.printed)
 				if gallery:
 					gallery.hang(service.album,service.show.mounted())
-			play_effect(preload("res://audio/bell.wav"))
+			if near_clock():
+				chime.strike(scenery.platform.hour_for(service.day),ambience.level)
+			else:
+				play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
 	if "--bench" in args:

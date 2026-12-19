@@ -36,3 +36,12 @@ left, right = balance(10.1), balance(13.1)
 print(f"Bridge pan {left:+.1f} / {right:+.1f} dB")
 assert left>2 and right< -2
 assert energy(16.25,16.9)>100 and energy(17.35,18.9)<2
+
+assert len(audio) >= 48000*27.9
+left, right = balance(19.1), balance(22.1)
+trim = 10*log10(energy(22.1,24.9)/energy(19.1,21.9))
+print(f"Clock pan {left:+.1f} / {right:+.1f} dB, Quiet {trim:+.1f} dB")
+assert left>2 and right< -2 and -8<trim< -6
+for start in (19.25,19.85,20.45):
+    assert energy(start,start+.25)>2*energy(start-.18,start-.03)
+assert energy(25.27,25.43)>100 and energy(26,27.9)<2

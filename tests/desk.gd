@@ -18,7 +18,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -183,6 +183,10 @@ func run():
 	ui.controls.hide()
 	game.update_view()
 	await capture("diorama")
+	game.clock_view()
+	await capture("clock-parked")
+	game.reset_view()
+	game.update_view()
 	if render:
 		game.focus = Vector3(-4.5,2.4,-9.36)
 		game.yaw = -0.21
@@ -386,6 +390,8 @@ func run():
 			var minutes: Transform3D = keeper.parts[0].get_instance_transform(keeper.hands)
 			assert(minutes.basis.y.normalized().x>0.92)
 			await capture("ticket-window")
+			game.clock_view()
+			await capture("clock-day")
 			game.focus = Vector3(-0.6,1.15,4.9)
 			game.distance = 11.5
 			game.yaw = -0.58
@@ -398,8 +404,25 @@ func run():
 				game.depot_view()
 			assert(game.focus==game.OFFICE_FOCUS and game.evening==1.0)
 			await capture("oil-lamp")
+			game.clock_view()
+			await capture("clock-dusk")
 			game.reset_view()
 			ui.controls.show()
+		elif trip==2:
+			var key := InputEventKey.new()
+			key.pressed = true
+			key.keycode = KEY_C
+			key.meta_pressed = true
+			game._unhandled_input(key)
+			assert(game.focus!=game.scenery.platform.FACE)
+			key.meta_pressed = false
+			game._unhandled_input(key)
+			game.ambience.mix_at(0,true)
+			assert(game.near_clock())
+			game._process(6.99)
+			assert(not game.chime.playing)
+			game._process(0.02)
+			assert(game.chime.playing and game.chime.pitch_scale==1.5)
 		else:
 			game._process(7)
 		if render and trip==1:
@@ -413,6 +436,14 @@ func run():
 			game._process(4.9)
 		else:
 			game._process(7.1)
+		if trip==2:
+			assert(game.chime.remaining==11 and game.chime.pitch_scale==1.0)
+			game.chime.advance(2)
+			assert(game.chime.remaining==10)
+			game.cycle_ambience()
+			assert(not game.chime.playing and game.chime.remaining==0)
+			game.ambience.level = 1
+			game.reset_view()
 		assert(not game.moving and game.party.visible and game.cargo.visible)
 		if game.service.ready_to_build():
 			ui.actions[4].pressed.emit()
@@ -768,6 +799,14 @@ func run():
 	await check_almanac()
 	ui.views.pressed.emit()
 	await capture("views")
+	var stop: Button = root.gui_get_focus_owner()
+	for i in 3:
+		stop = stop.get_node(stop.focus_next)
+	assert(stop.text.begins_with("Station clock"))
+	press("Station clock")
+	assert(game.focus==game.scenery.platform.FACE)
+	game.reset_view()
+	ui.views.pressed.emit()
 	press("Back")
 	ui.open("menu")
 	press("New railway")

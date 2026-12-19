@@ -253,6 +253,7 @@ The game saves the cloth and every turn. The train register records each new squ
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
 | V | Open Views to choose a camera or change the light. |
+| C | Look at the station clock. Stay here during a trip to hear the half hour and count the strokes on arrival. |
 | D | Cycle through the depot, stationmaster, ticket office and pin case once you have a pin. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
@@ -310,7 +311,7 @@ Use Run workflow with the Metal option only for occasional relative checks on a 
 
 Press **D** twice from the whole railway to see the route board by the stationmaster. Press **D** again for the ticket window and the Red Bluff travel poster, then **L** for dusk. Orbit the ticket bay to see the brass lamp move against the sorting shelves behind it. The window shader projects two interior layers at different depths on opaque panes. The wall casts the shadow for the siding and the smaller trim pieces share a batch with the roof seams. The counters measure the geometry and draws, leaving the cost of shading the glass unmeasured.
 
-The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
+The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. Near the depot, the clock sounds one high note halfway around the line and strikes the hour as the train returns. It follows the Ambience setting. From farther away, the usual arrival bell sounds. Starting another trip cuts the chimes short. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The enamel dial uses one shadow-free quad within 12 units of the camera. Beyond that, the hour markers in the depot batch remain visible. Regenerate the lettering with `python3 tests/dial.py` using Pillow and DejaVu Serif Bold. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
 The wheels, sound and steam share one distance counter. Each quarter turn sends a puff out of the stack even with sound muted. Both cylinders vent as the engine starts. The exhaust keeps some forward speed before the breeze carries it away. At the depot, a smaller plume rises between trips. Photo stops freeze the steam along with the train. Press **F** before departure to follow the engine. The camera lifts over the outer banks and returns to your chosen angle as the ridge falls away.
 
@@ -328,7 +329,7 @@ The wheel, tail vane and linkage share one shadowless surface. The CPU sends one
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
-The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds of isolated bridge strikes. It checks creek attenuation, stereo direction and silence after muting.
+The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds each of isolated bridge and clock strikes. It checks creek attenuation, stereo direction, the three strokes of the hour, the 7 dB Quiet trim and silence after muting.
 
 ### Measured scene cost
 

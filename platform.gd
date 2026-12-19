@@ -6,6 +6,7 @@ const FACE := Vector3(-2.085,1.376,6.164)
 const SHOULDER := Vector3(-1.37,1.074,6.08)
 const OFFSETS = [Vector3(0,0.106,0),Vector3(0.12,0.208,0),Vector3(0.213,0.208,0)]
 const CUTS = [Vector3(0.025,0.37,0.025),Vector3(0.234,0.16,0.019),Vector3(0.04,0.16,0.022)]
+var dial := MeshInstance3D.new()
 var hands: int
 var sleeve: int
 var glove: int
@@ -41,23 +42,44 @@ func timepiece(m):
 	for i in 12:
 		var angle := TAU*i/12
 		m.part(FACE+Vector3(0,0.157,0.013).rotated(Vector3.BACK,angle),Vector3(0.023 if i%3==0 else 0.013,0.043,0.008),m.IRON,Vector3(0,0,angle))
-	m.part(FACE+Vector3.BACK*0.037,Vector3.ONE*0.031,m.BRASS)
+	# One cutout over the large, legible hour marks near the station.
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = preload("res://art/dial.png")
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	paint.alpha_scissor_threshold = 0.5
+	var plate := QuadMesh.new()
+	plate.size = Vector2.ONE*0.389
+	plate.material = paint
+	dial.mesh = plate
+	dial.position = FACE+Vector3.BACK*0.019
+	dial.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dial.visibility_range_end = 12
+	m.add_child(dial)
+	m.part(FACE+Vector3.BACK*0.045,Vector3(0.032,0.017,0.032),m.BRASS,axis,1)
 	hands = m.groups[0].size()
-	for i in 2:
+	for i in 4:
 		m.part(FACE,Vector3.ONE*0.01,m.IRON)
+
+static func hour_for(day: int) -> int:
+	return (day+7)%12+1
 
 func set_time(day: int, journey: float):
 	# One dial revolution per circuit, with the hour hand carrying over
 	# to the next departure. A stopped train needs no transform writes.
-	var ticks := ((day+8)%12)*60+floori(journey*60.0)
+	var ticks := hour_for(day)%12*60+floori(journey*60.0)
 	if ticks!=minute:
 		minute = ticks
 		for i in 2:
 			var angle := -TAU*ticks/(60 if i==0 else 720)
-			var h := 0.147 if i==0 else 0.103
+			var h := 0.168 if i==0 else 0.113
 			var b := Basis(Vector3.BACK,angle)
-			var center := FACE+b*Vector3(0,h*0.38,0.021+i*0.008)
-			parts[0].set_instance_transform(hands+i,Transform3D(b.scaled_local(Vector3(0.018+i*0.009,h,0.01)),center))
+			var depth := 0.027+i*0.009
+			var center := FACE+b*Vector3(0,h*0.4,depth)
+			parts[0].set_instance_transform(hands+i,Transform3D(b.scaled_local(Vector3(0.008+i*0.005,h,0.006)),center))
+			var tip := FACE+b*Vector3(0,h*0.78,depth)
+			var diamond := b*Basis(Vector3.BACK,PI/4)
+			var width := 0.021+i*0.008
+			parts[0].set_instance_transform(hands+i+2,Transform3D(diamond.scaled_local(Vector3(width,width,0.007)),tip))
 	var lift := smoothstep(0.0,0.055,journey)*(1.0-smoothstep(0.314,0.38,journey))
 	var angle := 0.14+lift*(1.79+0.25*sin(journey*TAU*10))
 	if angle==raise_angle:

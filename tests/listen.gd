@@ -53,5 +53,19 @@ func listen():
 				joints.advance(at-0.001,at)
 			await process_frame
 		assert(joints.voices.size()==joints.VOICES)
+	# Listen from both sides of the gong, then cut a sequence short.
+	game.muted = false
+	for pass_index in 3:
+		ear.position = game.chime.position+Vector3(-0.8 if pass_index==1 else 0.8,0,0.6)
+		for frame in 72:
+			if frame==4:
+				game.chime.strike(3,1 if pass_index==1 else 2)
+			elif frame==12 and pass_index==2:
+				game.toggle_sound()
+				assert(not game.chime.playing and game.chime.remaining==0)
+			elif game.chime.remaining:
+				game.chime.advance(1.0/24)
+			await process_frame
+		assert(game.chime.remaining==0)
 	print("Valley recording finished")
 	quit()

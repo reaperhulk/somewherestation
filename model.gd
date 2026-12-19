@@ -356,6 +356,7 @@ func show_lamps(count: int):
 
 func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
+	platform.dial.visible = not enabled
 	if pins:
 		pins.visible = not enabled
 	if pots:
