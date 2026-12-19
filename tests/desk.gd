@@ -7361,6 +7361,9 @@ func check_bend():
 			press("Stop at Silver Bend")
 			game.record_train = false
 			assert(game.porch_music.playing and game.porch_music.stream==game.porch_music.BEND)
+			# The simulated stop skips 17 seconds in a few milliseconds. Let
+			# the audio thread mix the departure before the next train.
+			await create_timer(.15).timeout
 			assert(game.moving and game.branch_line()==line and line.stage==prior)
 			game._process(line.arrival+.15)
 			assert(line.stage==ride[2] and line.car==(3 if ride[1]==2 else 2))
@@ -7369,6 +7372,9 @@ func check_bend():
 			if ride[2]==2 and not ride[3]: await capture("silver-stop")
 			game._process(17.)
 			assert(not game.moving and not game.branch_line())
+			game.porch_music.silence()
+			game.silence_train()
+			await create_timer(.25).timeout
 		assert(s.funds==funds+quote)
 		line = game.bend_stop
 		assert(line.stage==ride[2] and line.waiting==ride[3])
@@ -7387,5 +7393,5 @@ func check_bend():
 		assert(line.town==square and line.stage==ride[2] and line.waiting==ride[3])
 	game.whole_line()
 	await capture("silver-layout")
-	game.porch_music.silence()
+	game.toggle_sound()
 	await create_timer(.25).timeout
