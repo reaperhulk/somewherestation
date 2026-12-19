@@ -2391,6 +2391,8 @@ func pick_siding(i: int):
 			siding = i
 	elif yard.move(siding,i):
 		siding = -1
+		if yard.tracks==yard.GOAL:
+			game.street.display_train(yard)
 		game.play_effect(preload("res://audio/bell.wav") if yard.tracks==yard.GOAL else preload("res://audio/clack.wav"))
 		open("yard")
 		game.store_progress()
@@ -2433,6 +2435,9 @@ func switching_board():
 		copy(yard.NOTES[n])
 		button(sheet,"Next list    /    "+yard.TITLES[(n+1)%9],yard_list.bind((n+1)%9),RED)
 		button(sheet,"Run this list again",yard_list.bind(n))
+		var cars: int = (9-yard.best.count(0))/3
+		var gift: String = ["Wooden engine","Red Bluff car","Cottonwood car","Silver Bend car"][cars]
+		button(sheet,"Visit the toy train    /    "+gift,view.bind(game.toy_view))
 	else:
 		var row := HBoxContainer.new()
 		sheet.add_child(row)

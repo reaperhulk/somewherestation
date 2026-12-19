@@ -37,6 +37,7 @@ var platform
 var crane
 const Labels = preload("res://shipping_labels.gd")
 var brands: MeshInstance3D
+var toy: MeshInstance3D
 var pins: MeshInstance3D
 var pots: MeshInstance3D
 var cut_open := false
@@ -787,6 +788,14 @@ func fittings():
 		for i in 6:
 			part(Vector3(-1.24+0.292*i,1.18,side*0.433),Vector3.ONE*0.039,BRASS)
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)
+
+func display_train(yard):
+	if not yard.best[0]: return
+	if not toy:
+		toy = preload("res://yard_train.gd").new()
+		toy.layers = 1<<(PRINT_LAYER-1)
+		add_child(toy)
+	toy.mount(9-yard.best.count(0))
 
 func mark_crates(scales):
 	if not scales.count():

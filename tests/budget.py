@@ -54,7 +54,7 @@ if __name__ == "__main__":
         "keeper-dusk": (43, 96772),
         "night": (73, 110928),
         "main-street": (24, 68834),
-        "freight-brands": (19, 70810),
+        "freight-brands": (21, 67608),
         "porch-freight": (22, 65406),
         "glass-door-day-0": (24, 94880),
         "glass-door-dusk-0": (24, 94880),

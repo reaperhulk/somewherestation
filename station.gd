@@ -361,6 +361,7 @@ func build_shop(level: int):
 		lighting()
 	shop.finish()
 	shop.mark_crates(service.scales)
+	shop.display_train(service.yard)
 	if porch>=0:
 		shop.show_fair(false)
 	# A rebuilt stall needs its camera-dependent effects refreshed even when stationary.
@@ -1031,8 +1032,19 @@ func crate_view():
 	street.show_fair(false)
 	focus = Model.Labels.FOCUS
 	distance = 2.65
+	if street.toy:
+		focus.y += 0.13
+		distance = 2.97
 	yaw = 0.19
-	pitch = 0.32
+	pitch = 0.21 if street.toy else 0.32
+	update_view()
+
+func toy_view():
+	crate_view()
+	focus = street.toy.position+Vector3.UP*0.10
+	distance = 1.65 if street.toy.pieces>=3 else 1.18
+	yaw = 0.23 if street.toy.pieces>=3 else -0.29
+	pitch = 0.16
 	update_view()
 
 func hotel_view():
