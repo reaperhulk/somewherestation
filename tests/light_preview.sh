@@ -21,3 +21,5 @@ ffmpeg -v error -y -i audio/echo_call.ogg -i audio/echo_0.ogg -i audio/echo_1.og
   -filter_complex "[1:a]volume='if(lt(mod(t,9),3),0.707946,0)':eval=frame[l];[2:a]volume='if(gte(mod(t,9),6),0.707946,0)':eval=frame[c];[3:a]volume='if(between(mod(t,9),3,6),0.707946,0)':eval=frame[r];[0:a][l][c][r]amix=inputs=4:normalize=0,asplit[original][base];[base][4:a][5:a]amix=inputs=3:weights='1 0.316228 0.251189':normalize=0[guests]" \
   -map "[original]" -b:a 192k -metadata title="Echoes at Silver Bend" -metadata album="Somewhere Station" build/echoes.mp3 \
   -map "[guests]" -b:a 192k -metadata title="Echoes with Marta and Mrs. Reed" -metadata album="Somewhere Station" build/guest-players.mp3
+ffmpeg -v error -y -i audio/limited.ogg -b:a 192k -metadata title="The Valley Limited" \
+  -metadata album="Somewhere Station" build/valley-limited.mp3

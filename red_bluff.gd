@@ -156,6 +156,7 @@ func cutaway(value: bool):
 	if value==open: return
 	open = value
 	station_sign.visible = not value
+	if shops: shops.visible = not value
 	porch_light.visible = value
 	for batch in shelter:
 		batch.visible_instance_count = shelter[batch] if value else -1
@@ -227,10 +228,13 @@ func light_windows(evening: float):
 
 func populate(street, evening: float):
 	if opened==street.count(): return
-	if shops: shops.queue_free()
+	if shops:
+		shops.hide()
+		shops.queue_free()
 	opened = street.count()
 	var walk := Model.new()
 	shops = walk
+	shops.visible = not open
 	add_child(walk)
 	for i in 5:
 		if street.dates[i]: storefront(walk,i)

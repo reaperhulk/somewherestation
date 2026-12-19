@@ -2929,6 +2929,7 @@ func run():
 	await check_east()
 	await check_orchard()
 	await check_bend()
+	await check_limited()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -7506,5 +7507,101 @@ func check_bend():
 	band.cue(14.)
 	await capture("guest-ensemble")
 	case_key(KEY_ESCAPE)
+	game.toggle_sound()
+	await create_timer(.25).timeout
+
+func check_limited():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 10
+	s.level = 2
+	s.stamps = [3,3,3]
+	s.funds = 200
+	game.build_shop(2)
+	game.refresh()
+	var stock := []
+	for car in game.cars: stock.append(car.transform)
+	for p in [1,0]:
+		if p==0:
+			game.act(4)
+			assert(s.level==3)
+		ui.reserve(0,p)
+		ui.reserve(1,1-p)
+		assert(not game.Through.eligible(s))
+		ui.choose(2)
+		s.album.selected = 0
+		assert(not game.Through.eligible(s))
+		s.album.selected = -1
+		assert(game.Through.eligible(s))
+		if p==1: case_key(KEY_6)
+		else: case_key(KEY_E,true)
+		press("Valley Limited")
+		assert(ui.page=="limited")
+		await capture("limited-ticket-%d"%p)
+		var funds: int = s.funds+s.quote()
+		var day: int = s.day
+		game.record_train = true
+		press("Run through")
+		game.record_train = false
+		var line = game.through
+		assert(line and game.branch_line()==line and line.active and game.moving and game.follow)
+		assert(s.day==day+1 and s.funds==funds and s.register.entries[0].day==day)
+		assert("Valley Limited" in s.register.entries[0].notes[0])
+		assert(s.orchard.dates[1-p]==day and s.bluff_street.dates[1 if p else 3]==day)
+		assert(absf(line.duration-39.)<.1 and line.route.get_baked_length()>148.)
+		assert(absf(line.rail.length-line.route.get_baked_length())<.002)
+		assert(line.west.car==2+p and line.east.car==3-p)
+		assert(game.porch_music.playing and game.porch_music.stream==game.porch_music.LIMITED)
+		await create_timer(.18).timeout
+		game.porch_music.silence()
+		var last := 0.
+		var mileage := 0.
+		for j in range(1,781):
+			var d: float = line.mileage(j/780.)
+			var local: float = line.local_offset(d,game.PARKED)
+			assert(d>=mileage-.0001 and d-mileage<.36 and local>=last-.001 and local-last<.36)
+			mileage = d
+			last = local
+		assert(absf(last-game.path.get_baked_length())<.002)
+		for point in line.rail.positions:
+			var ground: Vector3 = point-Vector3.UP*.18
+			assert(line.route.get_closest_point(ground).distance_to(ground)<.02)
+		game._process(line.arrival+1.3)
+		var first = game.loading[p]
+		var next = game.loading[1-p]
+		assert(first.group.visible and first.car.slide_amount==1. and next.landed<0.)
+		assert(absf(first.car.position.x+23.7)<.03 and ui.actions[3].text.begins_with("Red Bluff"))
+		assert(not game.bluff.shops.visible)
+		await capture("limited-west-%d"%p)
+		game._process(2.)
+		assert(first.car.slide_amount==0. and ui.actions[3].text=="To Cottonwood")
+		game._process(line.duration*.5-line.arrival-3.3)
+		assert(game.path.get_closest_point(game.cars[0].position).distance_to(game.cars[0].position)<.01)
+		assert(not game.bend_stop.lift.visible and game.bluff.shops.visible)
+		if p: await capture("limited-cut")
+		case_key(KEY_F)
+		game.update_view()
+		assert(game.bend_stop.lift.visible)
+		case_key(KEY_F)
+		game.update_view()
+		var file := "user://limited-%d.cfg"%OS.get_process_id()
+		assert(s.save_game(file,1)==OK)
+		var restored = preload("res://service.gd").new()
+		assert(restored.try_restore(file)==1 and restored.day==day+1 and restored.funds==funds)
+		assert(restored.orchard.dates==s.orchard.dates and restored.bluff_street.dates==s.bluff_street.dates)
+		assert(restored.register.entries[0].notes==s.register.entries[0].notes)
+		DirAccess.remove_absolute(file)
+		game._process(line.second+1.3-line.duration*.5)
+		assert(next.group.visible and next.car.slide_amount==1. and game.east.landing_light.visible)
+		assert(absf(next.car.position.x-23.7)<.03 and ui.actions[3].text.begins_with("Cottonwood"))
+		await capture("limited-east-%d"%p)
+		game._process(line.duration-line.second-1.2)
+		assert(not game.moving and not game.branch_line() and not game.east.landing_light.visible)
+		assert(not game.cargo.docked and not game.bluff.stand.west and first.landed<0. and next.landed<0.)
+		for i in stock.size(): assert(stock[i].origin.distance_to(game.cars[i].position)<.001)
 	game.toggle_sound()
 	await create_timer(.25).timeout

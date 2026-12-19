@@ -384,7 +384,8 @@ func dispatch(west := false, east := false) -> int:
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
 	exchange.travel(self,notes)
-	if east and not west: orchard.deliver(self,notes)
+	if west and east: notes.append("Valley Limited    •    Red Bluff and Cottonwood")
+	if east: orchard.deliver(self,notes)
 	if west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
 	elif west: bluff_street.deliver(self,notes)

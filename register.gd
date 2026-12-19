@@ -22,7 +22,8 @@ const MAX_CHARGES := 15
 # One Bluff Street opening, collection or delivery can share a train.
 # An eastbound harvest can share a train with a return parcel.
 # A visiting musician can bring a case on the same train.
-const MAX_NOTES := 29
+# One through ticket and a second destination delivery.
+const MAX_NOTES := 31
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

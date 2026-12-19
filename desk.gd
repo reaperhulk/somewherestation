@@ -929,6 +929,8 @@ func open(which: String):
 			s.orchard.page(self)
 		"apple":
 			s.orchard.story(self)
+		"limited":
+			game.Through.page(self)
 		"east":
 			heading("The Schoolhouse Run")
 			if not game.east:
@@ -946,7 +948,10 @@ func open(which: String):
 				button(sheet,"Orchard songbook    /    %d of 6"%s.orchard.count(),open.bind("orchard"))
 				if s.orchard.count()==6:
 					button(sheet,"Run with your harvest tune",game.run_east.bind(true),RED).disabled = not game.East.eligible(s) or game.porch_music.unavailable(game)
-			button(sheet,"Visit Cottonwood",view.bind(game.cottonwood_view))
+			var routes := HBoxContainer.new()
+			sheet.add_child(routes)
+			button(routes,"Visit Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.bluff and game.east: button(routes,"Valley Limited",open.bind("limited")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Back",close,INK)
 		"town_tunes":
 			game.porch_music.towns.page(self)
@@ -992,7 +997,10 @@ func open(which: String):
 			if s.parcels.total()==10:
 				var progress: String = "Picnic   %d of 4"%s.juniper.party() if s.juniper.count()==4 else "%d of 4"%s.juniper.count()
 				button(sheet,"Juniper Halt    /    "+progress,open.bind("halt"),RED)
-			button(sheet,"Work the creek switch",work_switch)
+			var switches := HBoxContainer.new()
+			sheet.add_child(switches)
+			button(switches,"Work the creek switch",work_switch).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.east: button(switches,"Valley Limited",open.bind("limited")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var destinations := HBoxContainer.new()
 			sheet.add_child(destinations)
 			button(destinations,"Visit Red Bluff",view.bind(game.west_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1110,7 +1118,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

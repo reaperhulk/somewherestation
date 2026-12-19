@@ -13,14 +13,16 @@ var timber := PackedByteArray()
 var pitches := PackedFloat32Array()
 var length := 0.
 
-func build(path: Curve3D, track, parked: float, offsets: Array, branch = null):
+func build(path: Curve3D, track, parked: float, offsets: Array, branch = null, east = null):
 	length = path.get_baked_length()
 	if branch:
-		length += branch.extra
+		length += branch.extra+(east.extra if east else 0.)
 		section(branch.section,branch.track,parked,offsets,branch.departure)
-	section(path,track,parked,offsets,0.,branch)
+	if east:
+		section(east.section,east.track,parked,offsets,east.departure+branch.extra)
+	section(path,track,parked,offsets,0.,branch,east)
 
-func section(path: Curve3D, track, parked: float, offsets: Array, start: float, branch = null):
+func section(path: Curve3D, track, parked: float, offsets: Array, start: float, branch = null, east = null):
 	var stock := preload("res://model.gd")
 	var ties: PackedByteArray = track.trestles
 	for i in range(0,ties.size(),track.JOINT_INTERVAL):
@@ -28,6 +30,9 @@ func section(path: Curve3D, track, parked: float, offsets: Array, start: float, 
 		var point := path.sample_baked(joint)+Vector3.UP*0.18
 		# The shared rails retain their original joints. Skip the local
 		# curve between turnouts and shift downstream mileage only.
+		if east and joint>=east.departure:
+			if joint<east.departure+east.section.get_baked_length()-east.extra: continue
+			joint += east.extra
 		if branch and joint>=branch.departure:
 			if joint<branch.departure+branch.section.get_baked_length()-branch.extra: continue
 			joint += branch.extra
