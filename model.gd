@@ -778,15 +778,12 @@ func pilot():
 func fittings():
 	# Boiler door and brass trim.
 	var axle := Vector3(0,0,PI/2)
-	for i in 3:
-		var d := [0.74,0.65,0.21][i] as float
-		part(Vector3(-1.54-0.034*i,1.19,0),Vector3(d,0.05,d),[IRON,"474144",BRASS][i],axle,1)
-	# Gilt seven on a red centre plate and a pair of smokebox hinges.
-	part(Vector3(-1.64,1.19,0),Vector3(0.167,0.015,0.167),"812718",axle,1)
-	part(Vector3(-1.651,1.245,0),Vector3(0.012,0.021,0.083),"ffe198")
-	part(Vector3(-1.651,1.19,0),Vector3(0.012,0.125,0.019),"ffe198",Vector3(0.46,0,0))
-	for y in [1.065,1.315]:
-		part(Vector3(-1.61,y,0.252),Vector3(0.046,0.048,0.223),"554c43")
+	# Shadow core behind the spun door. Keep straps between the bolt heads.
+	part(Vector3(-1.54,1.19,0),Vector3(0.74,0.05,0.74),IRON,axle,1)
+	part(Vector3(-1.655,1.245,0),Vector3(0.012,0.021,0.083),"ffe198")
+	part(Vector3(-1.655,1.19,0),Vector3(0.012,0.125,0.019),"ffe198",Vector3(0.46,0,0))
+	for y in [1.12,1.26]:
+		part(Vector3(-1.608,y,0.252),Vector3(0.054,0.043,0.223),"715743",Vector3.ZERO,0,2)
 		part(Vector3(-1.63,y,0.347),Vector3(0.047,0.091,0.043),BRASS)
 	# Kerosene headlamp with brass edging and a vented cap.
 	part(Vector3(-1.537,1.549,0),Vector3(0.172,0.087,0.212),"554c43")

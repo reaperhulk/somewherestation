@@ -1,7 +1,8 @@
 extends MeshInstance3D
 
 # Each row is height, radius and the metal on the way to the next row.
-# A single indexed surface serves the stack, sand and steam domes and bell.
+# A single indexed surface serves the stack, sand and steam domes and bell,
+# plus the dished smokebox door and its fasteners.
 const STEEL := "303137"
 const BLACK := "141318"
 const GILT := "ecb957"
@@ -33,6 +34,14 @@ func _init():
 			var center := Vector3(-1.598,1.19+0.28*sin(angle),0.28*cos(angle))
 			var frame := Transform3D(Basis(Vector3.BACK,PI/2)*Basis(Vector3.UP,angle),center)
 			spin(tool,0.,[[0.,0.024,BRONZE],[0.022,0.021,GILT],[0.022,0.]],6,frame)
+		# Turn the rim, flat bolt seat, convex door and recessed enamel badge
+		# as one open shell. The existing shadow core closes the back.
+		var door := Transform3D(Basis(Vector3.BACK,PI/2),Vector3(-1.56,1.19,0))
+		spin(tool,0.,[
+			[0.,0.352,BLACK],[0.031,0.334,"736451"],[0.038,0.316,STEEL],
+			[0.038,0.248,BLACK],[0.03,0.237,"535056"],[0.058,0.215,"45434a"],
+			[0.079,0.106,BRONZE],[0.09,0.106,GILT],[0.095,0.089,BRONZE],
+			[0.089,0.085,RED],[0.089,0.]],20,door)
 		tool.index()
 		casting = tool.commit()
 		var enamel := ShaderMaterial.new()

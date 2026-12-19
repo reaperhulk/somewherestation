@@ -115,7 +115,7 @@ func check_trip():
 	var casting: Mesh = game.cars[0].metalwork.mesh
 	assert(casting.get_surface_count()==1)
 	var brass := casting.get_faces()
-	assert(brass.size()/3==1012+12*18)
+	assert(brass.size()/3==1012+12*18+20*19)
 	var bolts := PackedInt32Array()
 	bolts.resize(12)
 	for i in range(0,brass.size(),3):
@@ -124,7 +124,12 @@ func check_trip():
 		for j in 3:
 			var v := brass[i+j]
 			assert(v.is_finite())
-			if v.x< -1.59:
+			if i>=(1012+12*18)*3:
+				var radius := Vector2(v.z,v.y-1.19).length()
+				assert(radius<=0.353 and v.x>=-1.656 and v.x<=-1.559)
+				if radius<0.085: assert(is_equal_approx(v.x,-1.649))
+				if radius>0.246 and radius<0.318: assert(is_equal_approx(v.x,-1.598))
+			elif v.x< -1.59:
 				var radial := Vector2(v.z,v.y-1.19)
 				var slot := posmod(roundi(radial.angle()*12/TAU),12)
 				var center := Vector2.from_angle(slot*TAU/12)*0.28
@@ -137,6 +142,17 @@ func check_trip():
 	var lamps := 0
 	var engine = preload("res://model.gd").new()
 	engine.fittings()
+	var straps := 0
+	for box in engine.groups[0]:
+		var strap: Transform3D = box[0]
+		if strap.origin.x> -1.6 or strap.basis.z.length()<0.2: continue
+		assert(box[2].r==2)
+		var bounds := strap*AABB(-Vector3.ONE*0.5,Vector3.ONE)
+		for slot in 12:
+			var center := Vector2.from_angle(slot*TAU/12)*0.28
+			assert(not bounds.grow(0.024).has_point(Vector3(-1.61,1.19+center.y,center.x)))
+		straps += 1
+	assert(straps==2)
 	for drum in engine.groups[1]:
 		if drum[2].r==34:
 			var bore: Transform3D = drum[0]
