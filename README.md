@@ -220,7 +220,9 @@ With all three signals working, a daily inspection pays $32 extra. The six possi
 Once all three signals are working, press **J → Lost and found** and choose **Preview inspection**. Book the suggested train and dispatch it. The inspection crew brings one item back to the station. The train register records the find.
 
 1. Reopen **Lost and found**. Study the drawing and the marks on the item, then choose one of three claims. A mistaken guess reveals a hint. It costs nothing and leaves the train alone.
-2. Choose **Preview return**. The witness needs a passenger ticket home. The parcel goes by freight to the owner. The two destinations can be the same. You can take other jobs while the parcel waits, including more paid inspections.
+2. Choose **Preview return**. If the freight slot is still open, you can choose **Watch loading** instead. Confirm with **Book this trip** to follow the third cart up the ramp. Press **P** to return to the overview.
+
+   The witness needs a passenger ticket home. The parcel goes by freight to the owner. The two destinations can be the same. You can take other jobs while the parcel waits, including more paid inspections.
 3. After dispatch, read **Thank-you notes** to see what happened. Send another inspection to collect the next item. The shelf holds one item at a time. A return that doubles as an inspection earns both payments and leaves the shelf empty.
 
 The first five returns earn $48 each. The sixth pays $120 and raises the daily inspection bonus to $40 permanently. Donated trips leave the shelf untouched. Your save remembers the current item, the witness, any confirmed match and all completed returns.

@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Cell keys run across the freight columns, then down passenger rows.
+var watch_return := false
 var cells := {}
 var selected := -1
 var people: Label
@@ -215,6 +216,8 @@ func book(ui):
 	var old: Array = s.manifest.duplicate()
 	if not s.book_pair(floori(selected/3.0),selected%3):
 		return
+	if watch_return and s.return_pay(s.manifest[0],s.manifest[1]):
+		ui.game.platform_view(2)
 	for kind in 2:
 		if old[kind]!=s.manifest[kind]:
 			ui.game.loading[kind].begin()

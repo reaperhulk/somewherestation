@@ -1079,6 +1079,10 @@ func guest_card():
 		copy("Hotel stays pause during donated trips. Cancel the donation in Town to plan this trip.")
 	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
 
+func watch_return():
+	preview_route(s.lost.route())
+	planner.watch_return = true
+
 func preview_route(key: int):
 	preview_cell = key
 	open("planner")
@@ -1796,6 +1800,8 @@ func lost_desk():
 				copy("The parcel waits during a donated trip.")
 			else:
 				button(sheet,"Preview return    /    +$%d"%found.reward(),preview_route.bind(found.route()),RED)
+				if s.manifest[1]<0:
+					button(sheet,"Watch loading    /    Follow the cart when booked",watch_return)
 	if i:
 		button(sheet,"Thank-you notes    /    "+found.ITEMS[i-1],read_receipt.bind(i-1))
 	button(sheet,"Station projects",open.bind("projects"),INK)

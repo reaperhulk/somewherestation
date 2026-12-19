@@ -1,9 +1,10 @@
 extends "res://model.gd"
 
-# Each pair of loads uses the same box batch. Repack it only when the
+# All loads share the same batches. Repack it only when the
 # manifest changes, including an amended booking while the ramp is down.
 var packing := ""
 var parcel := -1
+var belonging := -1
 var rolling := false
 var lines := []
 const RADIUS := 0.076
@@ -14,7 +15,7 @@ const PIVOT := 0.28+DECK-RADIUS
 func baggage():
 	prepare("")
 
-func prepare(request: String, book := -1):
+func prepare(request: String, book := -1, item := -1):
 	var style := "case"
 	match request:
 		"Brass sounder": style = "sounder"
@@ -37,17 +38,23 @@ func prepare(request: String, book := -1):
 		"Type cases": style = "type"
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
-	if packing==style and parcel==book and rolling==(request!="") and style!="fruit":
+	if packing==style and parcel==book and belonging==item and rolling==(request!="") and style!="fruit":
 		return
 	parcel = book
+	belonging = item
 	packing = style
 	actors.clear()
 	lines.clear()
 	rolling = request!=""
-	for x in ([4.07,3.32] if rolling else [3.99,3.3]):
+	var trucks := [4.07,3.32] if rolling else [3.99,3.3]
+	if rolling and item>=0:
+		trucks.append(2.57)
+	for x in trucks:
 		var pos := Vector3(x,0.63+DECK,5.58) if rolling else Vector3(x,0.63,5.86)
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
-		if parcel>=0 and actors.size()==1:
+		if actors.size()==2:
+			return_tray(pos-Vector3.UP*0.28,item)
+		elif parcel>=0 and actors.size()==1:
 			book_crate(pos,parcel)
 		else:
 			load_parts(pos,request)
@@ -64,6 +71,75 @@ func prepare(request: String, book := -1):
 			lines.append(groups[0].size())
 			part(pos,Vector3.ONE*0.001,"d09b52")
 	repack()
+
+# A felt-lined case keeps even the smallest keepsakes visible above the truck.
+func return_tray(base: Vector3, item: int):
+	part(base+Vector3.UP*0.103,Vector3(0.55,0.206,0.5),"773821")
+	part(base+Vector3.UP*0.21,Vector3(0.568,0.032,0.518),"cc8849")
+	part(base+Vector3.UP*0.227,Vector3(0.52,0.023,0.47),"214843")
+	for side in [-1,1]:
+		part(base+Vector3(0.216*side,0.103,0),Vector3(0.046,0.206,0.51),BRASS)
+	part(base+Vector3(0,0.107,-0.255),Vector3(0.232,0.106,0.018),"f7d099")
+	for y in [0.09,0.123]:
+		part(base+Vector3(0,y,-0.267),Vector3(0.14,0.012,0.008),IRON)
+	var p := base+Vector3.UP*0.238
+	var silver := "c1b5a2"
+	var face := Vector3(PI/2,0,0)
+	match item:
+		0: # Tinned pail with a copper repair on the bail
+			part(p+Vector3.UP*0.15,Vector3(0.35,0.3,0.35),silver,Vector3.ZERO,1)
+			for y in [0.018,0.184,0.268]:
+				part(p+Vector3.UP*y,Vector3(0.362,0.022,0.362),IRON,Vector3.ZERO,1)
+			part(p+Vector3.UP*0.305,Vector3(0.38,0.034,0.38),silver,Vector3.ZERO,1)
+			for side in [-1,1]:
+				part(p+Vector3(side*0.16,0.332,0),Vector3(0.024,0.27,0.024),IRON,Vector3(0,0,side*0.39))
+			part(p+Vector3.UP*0.452,Vector3(0.244,0.027,0.027),IRON)
+			part(p+Vector3.UP*0.452,Vector3(0.064,0.168,0.064),"b0703c",Vector3(0,0,PI/2),1)
+		1: # Thimble
+			for j in 4:
+				var d := 0.311-j*0.019
+				part(p+Vector3.UP*(0.045+0.071*j),Vector3(d,0.09,d),silver,Vector3.ZERO,1)
+			part(p+Vector3.UP*0.052,Vector3(0.328,0.045,0.328),"254b86",Vector3.ZERO,1)
+			for j in 3:
+				for k in 7:
+					var a := (k-3)*0.38+0.13*(j%2)
+					part(p+Vector3(sin(a)*(0.147-0.0095*j),0.124+j*0.063,-cos(a)*(0.147-0.0095*j)),Vector3(0.022,0.019,0.008),IRON,Vector3(0,-a,0))
+		2: # Compass with a painted needle
+			p.y += 0.212
+			part(p,Vector3(0.428,0.12,0.428),BRASS,face,1)
+			part(p+Vector3.FORWARD*0.06,Vector3(0.357,0.02,0.357),"f9e6b3",face,1)
+			for k in 8:
+				var a := k*PI/4
+				part(p+Vector3(-sin(a)*0.14,cos(a)*0.14,-0.072),Vector3(0.016,0.051,0.008),IRON,Vector3(0,0,a))
+			for side in [-1,1]:
+				part(p+Vector3(0.041*side,0.063*side,-0.089),Vector3(0.05,0.15,0.016),"ab301e" if side>0 else IRON,Vector3(0,0,-0.58))
+			part(p+Vector3.FORWARD*0.104,Vector3(0.05,0.02,0.05),BRASS,face,1)
+		3: # Bow tied around a parcel
+			part(p+Vector3.UP*0.164,Vector3(0.434,0.328,0.334),"e9bd7f")
+			part(p+Vector3.UP*0.164,Vector3(0.072,0.334,0.342),"234999")
+			for side in [-1,1]:
+				part(p+Vector3(0.066*side,0.138,-0.185),Vector3(0.084,0.21,0.018),"244899",Vector3(0,0,side*0.46))
+				part(p+Vector3(0.115*side,0.242,-0.192),Vector3(0.205,0.147,0.094),"3465ca",Vector3(0,0,side*0.26),2)
+			part(p+Vector3(0,0.22,-0.216),Vector3(0.093,0.104,0.084),"152f68")
+		4: # Brass key pinned to a newspaper cutting
+			part(p+Vector3.UP*0.195,Vector3(0.4,0.39,0.042),"efce96")
+			for j in 6:
+				part(p+Vector3(0,0.06+j*0.053,-0.022),Vector3(0.32,0.009,0.005),"916447")
+			for j in 12:
+				var angle := j*TAU/12
+				part(p+Vector3(-0.077+0.08*cos(angle),0.273+0.08*sin(angle),-0.049),Vector3(0.035,0.052,0.04),BRASS,Vector3(0,0,angle))
+			part(p+Vector3(0.052,0.135,-0.049),Vector3(0.04,0.244,0.04),BRASS,Vector3(0,0,0.75))
+			for j in 2:
+				part(p+Vector3(0.063+j*0.04,0.065-j*0.04,-0.049),Vector3(0.09,0.032,0.04),BRASS,Vector3(0,0,0.75))
+		5: # Carved bird
+			for side in [-1,1]:
+				part(p+Vector3(side*0.049,0.067,0),Vector3(0.023,0.134,0.025),WOOD)
+			part(p+Vector3(0,0.19,0),Vector3(0.335,0.248,0.213),"b35a26",Vector3(0,0,-0.25),2)
+			part(p+Vector3(-0.114,0.306,0),Vector3.ONE*0.196,"d38339",Vector3.ZERO,2)
+			part(p+Vector3(-0.219,0.305,0),Vector3(0.084,0.044,0.058),BRASS)
+			part(p+Vector3(-0.143,0.332,-0.089),Vector3.ONE*0.04,IRON,Vector3.ZERO,2)
+			part(p+Vector3(0.164,0.237,0),Vector3(0.2,0.052,0.127),"783621",Vector3(0,0,0.53))
+			part(p+Vector3(0.05,0.197,-0.083),Vector3(0.21,0.138,0.068),"f0b34a",Vector3(0,0,0.28),2)
 
 func book_crate(pos: Vector3, book: int):
 	var base := pos-Vector3.UP*0.28
@@ -327,14 +403,18 @@ func truck(pos: Vector3) -> Array:
 			part(wheel+Vector3(side*0.031,0,0),Vector3(0.022,0.072,0.072),BRASS)
 	return wheels
 
+func ramp_progress(i: int, t: float) -> float:
+	return smoothstep(0.33,0.94,t) if i==2 else smoothstep(0.21,0.97,t)
+
 # A truck straddles each change of grade. Sample the two axle heights,
 # then tilt the entire load about their midpoint, including tall saplings.
 func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
 	var start: Vector3 = actors[i][0]-Vector3.UP*PIVOT
 	var toe := sill-car.basis.z*0.87
 	toe.y = start.y
-	var align := smoothstep(0.0,0.35,t)
-	var run := lerpf(-0.26,1.32,smoothstep(0.21,0.97,t))
+	# The last truck crosses two bays before it reaches the ramp.
+	var align := smoothstep(0.0,0.46 if i==2 else 0.35,t)
+	var run := lerpf(-0.26,1.32,ramp_progress(i,t))
 	var waiting := toe-car.basis.z*0.26
 	var base := start.lerp(waiting,align)+car.basis.z*(run+0.26)
 	var rise := sill.y-(toe.y-RADIUS)
@@ -348,7 +428,7 @@ func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
 
 func roll(i: int, t: float, car: Node3D, sill: Vector3):
 	var frame := truck_pose(i,t,car,sill)
-	var distance := smoothstep(0.21,0.97,t)*1.70
+	var distance := ramp_progress(i,t)*1.70
 	var spin := Basis(Vector3.RIGHT,distance/RADIUS)
 	for piece in actors[i][2]:
 		var local: Transform3D = piece[2]

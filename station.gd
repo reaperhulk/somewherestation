@@ -9,6 +9,7 @@ var party := preload("res://travelers.gd").new()
 var cargo := preload("res://freight.gd").new()
 var loading := []
 var platform_mode := false
+var watching_return := false
 var platform_light := OmniLight3D.new()
 const SAVE := "user://station.cfg"
 var persist := true
@@ -367,7 +368,10 @@ func sync_platform():
 			var parcel := -1
 			if i==1 and service.district.pledge<0 and service.library.sends(service.manifest[0],town):
 				parcel = service.library.packed
-			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1)
+			var item := -1
+			if i==1 and service.return_pay(service.manifest[0],town):
+				item = service.lost.returned
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item)
 
 const PinCase = preload("res://pin_case.gd")
 
@@ -524,7 +528,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
 	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if focus in [LANTERN_FOCUS,PinCase.FOCUS]:
+	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
 		distance = clampf(distance/event.factor,nearest,65)
@@ -550,6 +554,7 @@ func _unhandled_input(event):
 		reset_view()
 
 func pan(amount: Vector2):
+	watching_return = false
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
 	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))
 
@@ -731,17 +736,25 @@ func row_view():
 	yaw = PI
 	update_view()
 
+const RETURN_FOCUS := Vector3(2.7,0.94,5.57)
+
 func platform_view(kind := -1):
 	street_mode = false
 	follow = false
 	platform_mode = true
+	watching_return = kind==2
 	platform_light.show()
 	scenery.cutaway(true)
 	focus = Vector3(2.63,1.12,6.48)
 	distance = 6.8
 	pitch = 0.41
 	yaw = PI+0.15
-	if kind>=0:
+	if kind==2:
+		focus = RETURN_FOCUS
+		distance = 2.32
+		pitch = 0.34
+		yaw = PI-0.23
+	elif kind>=0:
 		focus = Vector3(0.61 if kind==0 else 3.88,0.98 if kind==0 else 0.66,6.41)
 		distance = 3.7 if kind==0 else 4.12
 		pitch = 0.29 if kind==0 else 0.33
@@ -751,6 +764,7 @@ func platform_view(kind := -1):
 func end_platform_view():
 	if platform_mode:
 		platform_mode = false
+		watching_return = false
 		platform_light.hide()
 		scenery.cutaway(false)
 
@@ -971,6 +985,14 @@ func _process(delta):
 	scenery.crane.advance(scenery.platform.parts,delta)
 	for sequence in loading:
 		sequence.advance(delta)
+	if watching_return and cargo.belonging>=0:
+		var seconds: float = loading[1].elapsed
+		if loading[1].finished:
+			seconds = 3.54
+		# Ease across the platform ahead of the cart, then rise with the load.
+		var across := smoothstep(1.46,2.61,seconds)
+		var climb := smoothstep(2.19,3.19,seconds)
+		focus = RETURN_FOCUS+Vector3(1.67*across,0.39*climb,0.18*across+0.92*climb)
 	scenery.pump.advance(delta)
 	desk.progress.value = journey*100
 	if evening != float(sunset):

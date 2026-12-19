@@ -202,6 +202,11 @@ func check_trip():
 	game._process(0.7)
 	assert(game.cargo.parcel==2)
 	assert(check_trucks(game))
+	for item in 6:
+		game.cargo.prepare(game.loading[1].request,2,item)
+		assert(game.cargo.parcel==2 and game.cargo.belonging==item)
+		assert(check_trucks(game,3))
+	game.cargo.prepare(game.loading[1].request,2)
 	var elapsed: float = game.loading[1].elapsed
 	ui.reserve(0,2)
 	assert(game.cargo.parcel==-1 and game.loading[1].elapsed==elapsed)
@@ -413,12 +418,12 @@ func check_depot(scenery):
 			expected = batch.instance_count-7
 		assert(batch.visible_instance_count==expected)
 
-func check_trucks(game) -> bool:
+func check_trucks(game,count := 2) -> bool:
 	var load_group = game.cargo
 	var car = game.cars[3]
 	var sill: Vector3 = car.transform*game.loading[1].doorway
-	assert(load_group.rolling and load_group.lines.size()==2)
-	for i in 2:
+	assert(load_group.rolling and load_group.lines.size()==count)
+	for i in count:
 		var actor: Array = load_group.actors[i]
 		assert(actor[2].filter(func(piece): return piece[3]==4).size()==8)
 		var previous: Vector3 = actor[0]

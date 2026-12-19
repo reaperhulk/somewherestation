@@ -10,6 +10,7 @@ var needs_reset := false
 var doorway: Vector3
 var request := ""
 var book := -1
+var belonging := -1
 var visitor := -1
 # Signed limb indices distinguish left and right. Reserve a separate slot
 # for the waving upper arm (-5) and the head (4).
@@ -41,14 +42,15 @@ func sync(booked: bool, moving: bool, hidden: bool):
 			needs_reset = false
 	group.visible = not hidden and not finished
 
-func show_booking(value: String, parcel := -1, room := -1):
-	if finished or (value==request and book==parcel and visitor==room):
+func show_booking(value: String, parcel := -1, room := -1, item := -1):
+	if finished or (value==request and book==parcel and visitor==room and belonging==item):
 		return
 	request = value
 	book = parcel
 	visitor = room
 	if freight:
-		group.prepare(request,book)
+		belonging = item
+		group.prepare(request,book,item)
 	else:
 		group.prepare(request,visitor)
 	if elapsed>=0:
