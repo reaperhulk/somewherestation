@@ -99,6 +99,7 @@ var planner
 var fare_book
 var practice
 var prior_receipt
+var box_part := 0
 var guest_leg := 0
 var preview_cell := -1
 var loading_view: Button
@@ -929,6 +930,10 @@ func open(which: String):
 			s.orchard.page(self)
 		"apple":
 			s.orchard.story(self)
+		"little":
+			s.little.page(self)
+		"clockwork":
+			s.little.chapter(self,box_part)
 		"limited":
 			game.Through.page(self)
 		"east":

@@ -19,6 +19,7 @@ sections = {
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
     "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
+    "The Little Limited": "little-first little-book little-last little-start little-side little-night",
     "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0",
     "Guest musicians": "guest-trains guest-letter guest-complete guest-ensemble",
     "Lead the band": "echo-call echo-answer echo-dusk echo-finale",
@@ -60,6 +61,9 @@ sections = {
     "Controls and settings": "projects views town-tunes-first town-tunes-duet town-tunes-full last-light-solo last-light-trio favorites-empty favorites menu settings resume station-notes notes-second errand-notes errand-first errand-middle",
 }
 gallery = []
+if (build / "little-limited.mp3").is_file():
+    gallery.append('<h2>The Little Limited · Cottonwood music box</h2>'
+                   '<audio controls preload="none" aria-label="The Little Limited" src="little-limited.mp3"></audio>')
 if (build / "valley-limited.mp3").is_file():
     gallery.append('<h2>The Valley Limited · Through train</h2>'
                    '<audio controls preload="none" aria-label="The Valley Limited" src="valley-limited.mp3"></audio>')

@@ -74,4 +74,5 @@ static func page(ui):
 		ui.copy("Red Bluff takes the "+("boxcar" if s.manifest[1]==0 else "coach")+". Cottonwood takes the "+("coach." if s.manifest[1]==0 else "boxcar."))
 	else: ui.copy("Check both bookings and fill the tender before departure.")
 	ui.button(ui.sheet,"Run through    •    39 seconds"+("    +$%d"%s.quote() if eligible(s) else ""),ui.game.run_through,ui.RED).disabled = not eligible(s)
+	ui.button(ui.sheet,"The Little Limited    /    %d of 6 tickets"%s.little.dates.size(),ui.open.bind("little"))
 	ui.button(ui.sheet,"Back",ui.close,ui.INK)

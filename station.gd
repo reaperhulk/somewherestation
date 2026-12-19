@@ -33,6 +33,8 @@ const East = preload("res://cottonwood_line.gd")
 var east: East
 const Through = preload("res://through_train.gd")
 var through: Through
+const Clockwork = preload("res://clockwork.gd")
+var music_box: Clockwork
 const Bend = preload("res://silver_bend.gd")
 var conductor
 var bend_stop: Bend
@@ -404,6 +406,15 @@ func bend_view():
 	distance = 13.4
 	pitch = .69
 	yaw = -.15
+	update_view()
+
+func wind_box():
+	reset_view()
+	focus = Clockwork.CENTER+Vector3.UP*.069
+	distance = 1.16
+	pitch = .52
+	yaw = PI+.32
+	music_box.wind(service.little,self)
 	update_view()
 
 func run_through():
@@ -792,6 +803,11 @@ func refresh():
 			east = East.new()
 			add_child(east)
 			east.build(self)
+	if not moving and east and service.little.count() and (not music_box or music_box.cars!=service.little.count()):
+		if music_box: music_box.free()
+		music_box = Clockwork.new()
+		east.add_child(music_box)
+		music_box.build(service.little.count())
 	if not moving and not survey and service.level<2 and (service.stamps[0]>0 or service.charter.held[0]==service.charter.GOODS):
 		survey = Bluff.survey()
 		add_child(survey)
@@ -1032,6 +1048,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page in ["little","clockwork"]:
+				desk.open("limited" if desk.page=="little" else "little")
+				return
 			if desk.page in ["orchard","apple"]:
 				desk.open("east" if desk.page=="orchard" else "orchard")
 				return
@@ -2270,6 +2289,7 @@ func _process(delta):
 		advance_light(delta)
 		conductor.advance()
 		return
+	if music_box: music_box.sync(porch_music)
 	if dance: dance.sync(porch_music)
 	if chime.remaining>0:
 		chime.advance(delta)

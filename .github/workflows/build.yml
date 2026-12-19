@@ -119,6 +119,7 @@ jobs:
             build/echoes.mp3
             build/guest-players.mp3
             build/valley-limited.mp3
+            build/little-limited.mp3
             build/*.log
   metal:
     if: github.event_name == 'workflow_dispatch' && inputs.metal

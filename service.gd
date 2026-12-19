@@ -26,6 +26,7 @@ const PROJECT_NOTES = [
 	"Light the way home and celebrate the opening of the valley railway."
 ]
 var exchange := preload("res://music_exchange.gd").new()
+var little := preload("res://little_limited.gd").new()
 var concert := []
 var orchard := preload("res://orchard.gd").new()
 var juniper := preload("res://juniper.gd").new()
@@ -384,7 +385,9 @@ func dispatch(west := false, east := false) -> int:
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
 	exchange.travel(self,notes)
-	if west and east: notes.append("Valley Limited    •    Red Bluff and Cottonwood")
+	if west and east:
+		var part: String = little.ticket(self)
+		notes.append("Valley Limited    •    "+(part if part!="" else "Red Bluff and Cottonwood"))
 	if east: orchard.deliver(self,notes)
 	if west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
@@ -533,6 +536,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
+	if little.dates.size():
+		data.set_value("station","clockwork",little.dates)
+		data.set_value("station","cylinders",little.flips)
 	if concert.size()==8:
 		data.set_value("station","concert",concert)
 		data.set_value("station","musicians",exchange.dates)
@@ -726,6 +732,8 @@ func try_restore(path: String) -> int:
 	charter.restore_dates(data.get_value("station","charter_dates",false),self)
 	exchange = preload("res://music_exchange.gd").new()
 	exchange.restore(self,data.get_value("station","musicians",[]))
+	little = preload("res://little_limited.gd").new()
+	little.restore(self,data.get_value("station","clockwork",[]),data.get_value("station","cylinders",0))
 	orchard = preload("res://orchard.gd").new()
 	orchard.restore(self,data.get_value("station","orchard",[]),data.get_value("station","apple_tune",[]))
 	letters = preload("res://correspondence.gd").new()

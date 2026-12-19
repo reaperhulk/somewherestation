@@ -23,3 +23,7 @@ ffmpeg -v error -y -i audio/echo_call.ogg -i audio/echo_0.ogg -i audio/echo_1.og
   -map "[guests]" -b:a 192k -metadata title="Echoes with Marta and Mrs. Reed" -metadata album="Somewhere Station" build/guest-players.mp3
 ffmpeg -v error -y -i audio/limited.ogg -b:a 192k -metadata title="The Valley Limited" \
   -metadata album="Somewhere Station" build/valley-limited.mp3
+# High whistle, Roll call and Good night, one turn of the key each.
+ffmpeg -v error -y -i audio/little_limited.wav \
+  -filter_complex "[0:a]asplit=3[a][b][c];[a]atrim=0:4,asetpts=PTS-STARTPTS[p];[b]atrim=8:12,asetpts=PTS-STARTPTS[q];[c]atrim=16:20,asetpts=PTS-STARTPTS[r];[p][q][r]concat=n=3:v=0:a=1[out]" \
+  -map "[out]" -b:a 192k -metadata title="The Little Limited" -metadata album="Somewhere Station" build/little-limited.mp3

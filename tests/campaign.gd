@@ -3,6 +3,7 @@ const Service = preload("res://service.gd")
 const SLOT = "user://campaign-test.cfg"
 
 func _init():
+	assert(check_little())
 	assert(check_exchange())
 	assert(check_orchard())
 	assert(check_bluff_street())
@@ -2706,4 +2707,45 @@ func check_exchange() -> bool:
 			cfg.set_value("station","musicians",invalid)
 			assert(cfg.save(SLOT)==OK and s.try_restore(SLOT)==1)
 			assert(s.concert.size()==8 and s.exchange.dates.count(0)==4)
+	return true
+
+func check_little() -> bool:
+	var versions := []
+	for mode in 8:
+		var s = Service.new()
+		s.level = 3
+		s.stamps = [3,3,3]
+		s.day = 10
+		for i in 3:
+			var first := 1-((mode>>i)&1)
+			for p in [first,first,1-first]:
+				var n: int = s.little.dates.size()
+				assert(s.book_pair(p,1-p) and s.serve(2) and s.dispatch()>0)
+				assert(s.little.dates.size()==n)
+				assert(s.book_pair(p,1-p) and s.serve(2))
+				s.district.pledge = 0
+				assert(s.little.ticket(s)=="")
+				s.district.pledge = -1
+				var price: int = s.quote()
+				assert(s.dispatch(true,true)==price)
+				assert(s.little.dates.size()==2*i+(1 if p==first else 2))
+				assert(s.save_game(SLOT,1)==OK)
+				var copy = Service.new()
+				assert(copy.try_restore(SLOT)==1 and copy.little.dates==s.little.dates)
+				s = copy
+			assert(s.little.count()==i+1 and s.little.pattern(i)==2*i+((mode>>i)&1))
+		var tune = s.little.score()
+		assert(tune.get_length()==12. and not tune.data in versions)
+		versions.append(tune.data)
+		s.little.flips = 7
+		assert(s.save_game(SLOT,1)==OK and s.try_restore(SLOT)==1 and s.little.flips==7)
+		for i in 3: assert(s.little.pattern(i)==2*i+1-((mode>>i)&1))
+		assert(s.book_pair(1,0) and s.serve(2) and s.dispatch(true,true)>0 and s.little.dates.size()==6)
+	var cfg := ConfigFile.new()
+	assert(cfg.load(SLOT)==OK)
+	for raw in [[4,5],[5,-5],[5,-4],[-2,5],[0],[999],false,["4"],[4,-5,6,-7,8,-9,10]]:
+		cfg.set_value("station","clockwork",raw)
+		assert(cfg.save(SLOT)==OK)
+		var s = Service.new()
+		assert(s.try_restore(SLOT)==1 and s.little.dates.is_empty() and s.little.flips==0)
 	return true
