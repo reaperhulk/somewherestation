@@ -1942,8 +1942,39 @@ func check_spares() -> bool:
 		assert(s.spares.lead==-1 and not s.spares.ready_to_print() and s.spares.replies.size()==8)
 	return true
 
+func check_platform_supper(s) -> bool:
+	var table = s.supper
+	for bad in [null,[],[0,7,-1,-1,-1,-1,-1,-1],[0,8,0,1,2,0,1,2],[1,0,false,0,1,2,0,1],[6,0,0,0,0,0,0,0]]:
+		table.restore(s.cider,bad)
+		assert(table.menu==-1)
+	for i in 6:
+		assert(table.begin(s.cider,i) and not table.begin(s.cider,i))
+		var route: Array = table.ROUTES[i]
+		assert(route.has(0) and route.has(1) and route.has(2))
+		for p in 3:
+			var f: int = route[p]
+			assert(not table.matches(s,p,(f+1)%3))
+			if i==0 and p==0:
+				assert(s.donate(0,p) and s.book_pair(p,f) and s.dispatch()>0 and table.served==0)
+			assert(table.matches(s,p,f) and s.book_pair(p,f))
+			var quote: int = s.quote()
+			assert(s.dispatch()==quote and not table.matches(s,p,f))
+			assert(s.register.entries[0].notes.any(func(row): return "supper" in row.to_lower()))
+			if p==0: assert(s.book_pair(p,f) and s.dispatch()>0 and table.served==1)
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			table = s.supper
+			assert(table.menu==i and table.served==(1<<(p+1))-1)
+		assert(not table.active() and table.guests[i]==2)
+	assert(table.guests==[2,2,2,2,2,2])
+	assert(table.begin(s.cider,0))
+	for p in [2,1,0]:
+		assert(s.book_pair(p,p) and s.dispatch()>0)
+	assert(table.guests==[0,2,2,2,2,2])
+	return true
+
 func check_orders(s) -> bool:
 	var book = s.cider
+	assert(not s.supper.begin(book,0))
 	assert(book.index==-1 and book.filled()==0 and not book.host(0))
 	var seen := []
 	for i in 6:
@@ -2028,6 +2059,7 @@ func check_orders(s) -> bool:
 				assert(s.register.entries[0].notes.any(func(note): return book.BLENDS[blend][0] in note))
 				assert(book.count(town)==(3 if reverse else skip+1))
 		assert(book.count()==9 and book.filled()==6)
+	assert(check_platform_supper(s))
 	for bad in [null, [], [6,0,0,1,2],[0,8,1,0,2],[0,0,0,1,2],[1,-1,2,2,2],[0,0,true,0,2]]:
 		book = preload("res://cider_orders.gd").new()
 		book.restore(bad)

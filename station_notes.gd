@@ -90,6 +90,10 @@ func collect(ui) -> Array:
 		for i in 9:
 			if s.scales.rear[i]!=3 and not s.scales.balanced(i) and s.scales.available(s,i):
 				entries.append(["Freight scales    /    "+s.CARGO[i/3][i%3],slip.bind(ui,i)])
+	if s.cider.tasted==511:
+		var table = s.supper
+		var item: String = "Choose a menu" if table.menu<0 else table.MENUS[table.menu][0]
+		entries.append(["Platform supper    /    "+item,ui.platform_supper])
 	if s.cider.index>=0 and s.cider.sent!=7:
 		entries.append(["Cider order    /    "+s.cider.ORDERS[s.cider.index][0],ui.open.bind("orders")])
 	if s.cider.filled()==6 and (s.cider.count()<9 or s.cider.first.max()!=s.cider.CLOSED):

@@ -719,6 +719,10 @@ func open(which: String):
 			fair_board()
 		"tastings":
 			tastings()
+		"menus":
+			s.supper.catalog(self)
+		"supper":
+			s.supper.page(self,supper_choice)
 		"pitcher":
 			pitcher()
 		"blend":
@@ -965,6 +969,10 @@ func open(which: String):
 			if choice.text.begins_with("Lantern show"):
 				choice.grab_focus()
 				break
+	elif page=="menus" and previous=="supper":
+		choices[supper_choice].grab_focus()
+	elif page=="tastings" and previous in ["menus","supper"]:
+		choices[3].grab_focus()
 	elif page=="tastings" and previous=="pitcher":
 		choices[tasting_town].grab_focus()
 	elif page=="pitcher" and guide.reading and s.cider.first[tasting_town]==s.cider.CLOSED:
@@ -3581,6 +3589,12 @@ func seal_order():
 		cider_message = "Check the clues again. The labels can still move."
 	open("orders")
 
+var supper_choice := 0
+
+func platform_supper():
+	if s.supper.menu<0: open("menus")
+	else: s.supper.inspect_menu(self,s.supper.menu)
+
 var tasting_town := 0
 var tasting_blend := 0
 
@@ -3594,6 +3608,8 @@ func tastings():
 		if c.first[town]==c.EMPTY: state = "Waiting for a train"
 		elif c.first[town]>=0: state = c.FLAVORS[c.first[town]]+" in the pitcher"
 		button(sheet,s.TOWNS[town]+"    /    "+state,pick_pitcher.bind(town))
+	if c.tasted==511:
+		button(sheet,"Platform supper",platform_supper,RED)
 	if c.tasted:
 		button(sheet,"Visit the painted tiles",view.bind(game.blend_view),RED)
 		button(sheet,"See the bottles at the mercantile",view.bind(game.bottle_view))

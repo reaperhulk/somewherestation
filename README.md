@@ -364,6 +364,14 @@ Choose **Visit the painted tiles** in Cider tastings for a close look. Click a c
 
 After your first blend, choose **See the bottles at the mercantile** in Cider tastings. Inés keeps one numbered bottle of each blend in the right window. Read across each town’s shelf from honey and pear to chile and pear, then chile and honey. Click a bottle to read its story or an empty space to highlight its recipe. Confirm **Plan** to open that tasting. If the town already has an open pitcher, you’ll see its current choices instead. The arrow keys move between spaces, **Return** opens one and **Esc** brings you back to the same shelf. You can save this close-up in **Favorite views** and come back as the shelves fill.
 
+### Platform supper
+
+Once all nine bottles are in the window, choose **Cider tastings → Platform supper** or follow the link in **Station notes**. Read any of the six menus and choose **Set the table**. Each row shows the passenger town first and the freight stop second. The town sends a bottle and the freight stop supplies a dish made from the flavor missing from that blend.
+
+For **The honey train**, for example, send Red Bluff passengers with Cottonwood freight to bring Hot type and honey cakes. Choose a row to preview the train in Plan, then book and dispatch it as usual. The three trains can arrive in any order. Other trips, repeat deliveries and donations leave the table as it was. Supper adds a story to the register and pays the usual fares.
+
+Return through **Station notes** after the third train. The menu and the last party to arrive determine the supper story. **All menus** lets you revisit completed suppers or try another. Each menu remembers its most recent ending, even after a save. Choose **Set the table again** to try a different arrival order.
+
 ### North Row
 
 After opening the fair, choose Town to spend railway earnings on a schoolhouse ($115), glasshouse ($145) or observatory ($175). Fund them in any order. Choose Donate to reserve one booking for free. The other fare earns money as usual. Two donations on separate trips finish each building. Regular paid trips are always available.

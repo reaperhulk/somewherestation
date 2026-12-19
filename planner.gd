@@ -34,6 +34,7 @@ func effects(s, p: int, f: int) -> Array:
 		var k = s.keepsakes
 		if k.ticket>=0: result.append("Porter’s visit    /    "+k.ADDRESSES[k.ticket][int(k.dates[k.ticket]<0)][0])
 		else: result.append("Pass it on    /    "+s.seats.REUNIONS[k.waiting/2][0])
+	if s.supper.matches(s,p,f): result.append("Platform supper    /    "+s.supper.DISHES[f])
 	if s.cider.rides(s,p,f):
 		var c = s.cider
 		var cider_note: String = "%s cider +$%d"%[c.FLAVORS[p],c.FEE]
@@ -139,6 +140,7 @@ func tag(s, p: int, f: int) -> String:
 		return "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.supper.matches(s,p,f): return "Supper"
 	if s.cider.rides(s,p,f): return "Cider order"
 	if s.makers.available(p,f): return "Stall" if p==f else "Market"
 	if s.glassworks.pending(p,f)>=0: return "Glass"

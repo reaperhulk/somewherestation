@@ -768,7 +768,9 @@ func _unhandled_input(event):
 				desk.open("mail")
 			elif desk.page=="blend":
 				desk.open("pitcher")
-			elif desk.page=="pitcher":
+			elif desk.page=="supper" and not service.supper.active():
+				desk.open("menus")
+			elif desk.page in ["pitcher","menus","supper"]:
 				desk.open("tastings")
 			elif desk.page=="tastings":
 				desk.open("orders")

@@ -45,6 +45,7 @@ var keepsakes := preload("res://pass_it_on.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
 var celebrated := false
+var supper := preload("res://supper.gd").new()
 var cider := preload("res://cider_orders.gd").new()
 var fair := preload("res://fair.gd").new()
 
@@ -382,6 +383,7 @@ func dispatch() -> int:
 	if keepsakes.rides(self,town,manifest[1]): notes.append(keepsakes.deliver(self))
 	if spares.carries_paper(self,town,manifest[1]): notes.append(spares.send_paper(self))
 	if spares.rides(self,town,manifest[1]): notes.append(spares.deliver(self))
+	if supper.matches(self,town,manifest[1]): notes.append(supper.deliver(town))
 	var slide: int = yard.pending(self,town,manifest[1])
 	if slide>=0:
 		yard.encores[slide] = day
@@ -556,6 +558,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
 	if cider.filled()==6: data.set_value("station","tastings",[cider.tasted]+cider.first)
+	if supper.menu>=0: data.set_value("station","supper",[supper.menu,supper.served]+supper.guests)
 	if cider.omit.max()>=0: data.set_value("station","cider_plans",cider.omit)
 	if cider.index>=0: data.set_value("station","cider_orders",[cider.index,cider.sent]+cider.labels)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
@@ -711,6 +714,7 @@ func try_restore(path: String) -> int:
 	picnic.restore_songs(data.get_value("station","picnic_songs",0))
 	picnic.restore_tickets(self,data.get_value("station","homeward",false))
 	picnic.mark(data.get_value("station","ticket_target",-1))
+	supper = preload("res://supper.gd").new()
 	cider = preload("res://cider_orders.gd").new()
 	fair = preload("res://fair.gd").new()
 	if celebrated:
@@ -743,6 +747,7 @@ func try_restore(path: String) -> int:
 				cider.restore(data.get_value("station","cider_orders",[]))
 				cider.restore_tastings(data.get_value("station","tastings",[]))
 				cider.restore_plans(data.get_value("station","cider_plans",[]))
+				supper.restore(cider,data.get_value("station","supper",[]))
 		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
 		district.clippings.restore(district,data.get_value("station","clippings",0))
 		var mail = data.get_value("station","mail",[])
