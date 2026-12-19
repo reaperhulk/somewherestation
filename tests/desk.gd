@@ -6485,14 +6485,38 @@ func check_red_bluff():
 		game._process(branch.arrival+.1)
 		var parked: Vector3 = game.cars[car].position
 		assert(parked.distance_to(Vector3(-23.7,0,5.45))<.06)
-		game._process(2.8)
+		if car==2:
+			assert(branch.open and game.party.visible and branch.porch_light.visible)
+			game._process(.54)
+			assert(game.cars[2].slide_amount==1.)
+			await capture("west-steps")
+			case_key(KEY_F)
+			game.update_view()
+			assert(not branch.open and branch.station_sign.visible and not branch.porch_light.visible)
+			case_key(KEY_F)
+			game.update_view()
+			assert(branch.open)
+			game._process(.78)
+			await capture("west-landing")
+			game.sunset = true
+			game.evening = 1.
+			game.lighting()
+			game._process(1.48)
+			assert(game.loading[0].landed>2.85)
+			if render: assert(not game.cars[2].boxes.mesh.material.get_shader_parameter("occupied"))
+		else:
+			assert(not branch.open and not game.party.visible and game.cars[2].slide_amount==0.)
+			game._process(2.8)
 		assert(game.cars[car].position==parked)
 		await capture("west-freight-stop" if car==3 else "west-coach-stop")
 		game._process(4.)
+		assert(not branch.open and branch.station_sign.visible and game.cars[2].slide_amount==0.)
+		assert(game.party.visible==(car==2))
 		assert(game.cars[0].position.x< -16.)
 		game._process(branch.duration-branch.arrival-6.8)
 		assert(not game.moving and not game.westbound() and s.day==day+1 and s.funds==funds)
 		assert(game.cars[0].position.distance_to(game.path.sample_baked(game.PARKED,true))<.001)
+		assert(game.loading[0].landed<0 and not game.loading[0].needs_reset and game.party.visible)
 		if car==3:
 			for i in [1,2]:
 				ui.reserve(0,i)

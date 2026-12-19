@@ -542,7 +542,7 @@ func sync_platform():
 		passengers = service.register.entries[0].loads[0]
 	elif service.manifest[0]>=0:
 		passengers = service.request(0,service.manifest[0])
-	coach.set_shader_parameter("occupied",moving or passengers!="")
+	coach.set_shader_parameter("occupied",(moving or passengers!="") and loading[0].landed<loading[0].EMPTY_AT)
 	coach.set_shader_parameter("profiles",party.profiles(passengers))
 	for i in loading.size():
 		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
@@ -1862,6 +1862,8 @@ func position_train():
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
+	if west and bluff.car==2:
+		loading[0].disembark(journey*bluff.duration-bluff.arrival,bluff.rail if audible else null)
 
 # Project both depth faces of the print envelope onto a plane just
 # inside the solid depot wall. Only skip the layer if every corner falls
@@ -1947,29 +1949,38 @@ func update_view():
 		var outer := smoothstep(0.0,0.62,signf(focus.x)*sin(heading))
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
+	var view_distance := distance
+	if bluff:
+		var dock := bluff.unloading(journey) and follow and not (pilot_mode or cab_view or running_gear)
+		bluff.cutaway(dock)
+		if dock:
+			focus = Vector3(-24.8,.79,4.46)
+			heading = PI+yaw+.21
+			elevation = pitch
+			view_distance = maxf(2.1,distance*.47)
 	var angles := Vector2(heading,elevation)
-	if focus==last_focus and angles==last_angles and distance==last_distance and desk.controls.visible==last_hud:
+	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
 	if last_distance<0 or (distance<=2.0)!=(last_distance<=2.0): frame_shadows()
 	last_focus = focus
 	last_angles = angles
-	last_distance = distance
+	last_distance = view_distance
 	last_hud = desk.controls.visible
-	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*distance
+	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
 	camera.look_at(focus)
 	fit_drivers()
 	fit_band()
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
-	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
+	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
 	scenery.scatter.frame(camera)
 	var prints := scenery.cut_open or not behind_depot(camera.get_camera_transform().origin)
 	if camera.get_cull_mask_value(Model.PRINT_LAYER)!=prints:
 		camera.set_cull_mask_value(Model.PRINT_LAYER,prints)
 	desk.guide.sync()
-	camera.attributes.dof_blur_far_distance = distance*1.15
-	camera.attributes.dof_blur_near_distance = distance*0.74
+	camera.attributes.dof_blur_far_distance = view_distance*1.15
+	camera.attributes.dof_blur_near_distance = view_distance*0.74
 	if street and street.cider_steam:
 		var plume := street.cider_steam
 		var near_stall := street_mode and porch<0 and camera.position.distance_squared_to(plume.global_position)<81
@@ -2042,6 +2053,8 @@ func _process(delta):
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-bluff.extra)
 				if bluff.neighbors: bluff.neighbors.stop_visit()
+				loading[0].landed = -1.
+				cars[2].slide(0.)
 				bluff.active = false
 				bluff.stand.west = false
 			journey = 0

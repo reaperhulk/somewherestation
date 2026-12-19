@@ -989,6 +989,15 @@ func check_contacts(game) -> bool:
 				assert(record.samples.count(preload("res://audio/board.wav"))==9)
 				for y in [340,466,613,760]: assert(record.heights.count(y)==3)
 				assert(record.heights.count(830)==6)
+				var arrival = ContactLog.new()
+				for frame in 3*rate+1:
+					seq.disembark(float(frame)/rate,arrival)
+				assert(arrival.samples.count(preload("res://audio/tread.wav"))==9)
+				assert(arrival.samples.count(preload("res://audio/board.wav"))==9)
+				for y in [340,466,613,760]: assert(arrival.heights.count(y)==3)
+				assert(arrival.heights.count(830)==6)
+				assert(seq.car.slide_amount==0. and group.visible)
+				seq.landed = -1.
 			seq.sync(false,false,false)
 			seq.begin()
 			var quiet = ContactLog.new()

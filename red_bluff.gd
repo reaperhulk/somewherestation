@@ -31,6 +31,10 @@ func mileage(t: float) -> float:
 	if seconds<=arrival: return stop*smoothstep(0.,arrival,seconds)
 	return lerpf(stop,route.get_baked_length(),smoothstep(arrival+DWELL,duration,seconds))
 
+func unloading(t: float) -> bool:
+	var seconds := t*duration-arrival
+	return active and car==2 and seconds>=0 and seconds<DWELL
+
 func stop_weight(t: float) -> float:
 	var at := t*duration-arrival
 	return smoothstep(-2.8,0.,at)*(1.-smoothstep(DWELL,DWELL+2.8,at))
@@ -152,7 +156,8 @@ func build(game):
 	track.build(section,bridges)
 	rail.build(game.path,game.scenery.track,game.PARKED,game.CAR_OFFSETS,self)
 	depot(model)
-	model.finish()
+	model.finish(true)
+	for shape in [0,5]: shelter[model.batches[shape]] = deck_end[shape]
 	brush.configure(game.quality)
 	terrain.free()
 
@@ -205,10 +210,31 @@ func ground(terrain, model):
 		brush.plant(Vector3(x,height(terrain,x,z)-.05,z),size,size,[2,4,5,2,3][i%5])
 	brush.upload()
 
+var shelter := {}
+var deck_end := {}
+var station_sign: Label3D
+var porch_light := OmniLight3D.new()
+var open := false
+
+func cutaway(value: bool):
+	if value==open: return
+	open = value
+	station_sign.visible = not value
+	porch_light.visible = value
+	for batch in shelter:
+		batch.visible_instance_count = shelter[batch] if value else -1
+
 func depot(m):
 	# Timber freight shelter with a pitched tin roof and loading dock.
 	var base := Vector3(-24,0,2.73)
-	m.part(base+Vector3.UP*.19,Vector3(7.6,.38,3.21),"a56438",Vector3.ZERO,0,m.DECKING,62)
+	porch_light.position = Vector3(-24.45,2.52,2.22)
+	porch_light.omni_range = 4.9
+	porch_light.light_energy = 2.85
+	porch_light.light_color = Color("ffdfac")
+	porch_light.hide()
+	add_child(porch_light)
+	m.part(base+Vector3.UP*.17,Vector3(7.6,.34,3.21),"a56438",Vector3.ZERO,0,m.DECKING,62)
+	for shape in [0,5]: deck_end[shape] = m.groups[shape].size()
 	for i in 33:
 		m.part(base+Vector3((i-16)*.14,1.53,-.45),Vector3(.139,2.35,1.93),"b95331" if i%3 else "ab492d")
 	for side in [-1,1]:
@@ -233,6 +259,7 @@ func depot(m):
 		m.part(base+Vector3((i-4.5)*.16,1.25,.619),Vector3(.152,1.72,.04),"285150")
 	m.part(base+Vector3(0,2.36,2.01),Vector3(2.13,.46,.09),"223b36")
 	var sign := Label3D.new()
+	station_sign = sign
 	sign.text = "RED BLUFF"
 	sign.position = base+Vector3(0,2.36,2.066)
 	sign.modulate = Color("ffe1aa")
@@ -242,7 +269,7 @@ func depot(m):
 	sign.double_sided = false
 	add_child(sign)
 	for i in 3:
-		var crate := base+Vector3(3.14,.71 if i<2 else 1.37,.74*(i%2))
+		var crate := base+Vector3(3.14,.665 if i<2 else 1.315,.74*(i%2))
 		m.part(crate,Vector3(.72,.65,.71),"c58b52")
 		for k in [-1,1]:
 			m.part(crate+Vector3(k*.23,0,0),Vector3(.046,.67,.73),"5c4733")

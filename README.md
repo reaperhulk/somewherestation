@@ -44,6 +44,7 @@ Send survey stakes to Red Bluff and look for four red flags beyond the creek. Bu
 - **4** still dispatches the 14-second local. Use it for a timed Copper Hotel photograph.
 - Book Red Bluff freight and any passengers, fill the tender and choose **6 → Run west**. After you build the **Copper Hotel**, a Red Bluff passenger booking with any freight works too.
 - The longer run takes about 26½ seconds. The camera follows the train and settles on the booked car during a three-second stop. The boxcar gets the dock when both bookings are for Red Bluff. Press **F** to leave the ride camera. The train returns along the original east tunnel track.
+- For a passenger stop, send Red Bluff passengers with freight for Cottonwood or Silver Bend. Stay in the ride camera for a view from the depot steps. The booked party backs down the coach steps with its luggage, then turns toward you. The last traveler waves. **F** leaves or rejoins the ride. The cab, driving wheels and trackside cameras keep their own angles.
 - To watch from the trestle, choose **6 → Work the creek switch**. Press **1** for the local curve (green bar) or **2** for Red Bluff (red diamond). You can try either before booking. **Esc** returns to your previous view without changing your ticket. With a valid booking, press **Return** to depart, then **F** to ride along.
 - Either route advances one day and pays the quoted fare once at dispatch. Reloading an in-progress trip resumes at the home platform.
 

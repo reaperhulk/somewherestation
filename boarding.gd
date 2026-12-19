@@ -41,7 +41,7 @@ func sync(booked: bool, moving: bool, hidden: bool):
 			for actor in group.actors:
 				pose(actor,actor[0],0,0)
 			needs_reset = false
-	group.visible = not hidden and not finished
+	group.visible = not hidden and (not finished or landed>=0.)
 
 func show_booking(value: String, parcel := -1, room := -1, item := -1, order := -1):
 	if finished or (value==request and book==parcel and visitor==room and belonging==item and cider==order):
@@ -257,7 +257,7 @@ func pivoted(axis: Vector3, radians: float, center: Vector3) -> Transform3D:
 	var spin := Basis(axis,radians)
 	return Transform3D(spin,center-spin*center)
 
-func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 0.0, wave := 0.0, glance := 0.0, gather := 0.0):
+func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 0.0, wave := 0.0, glance := 0.0, gather := 0.0, clock := elapsed):
 	var root := Transform3D(Basis(Vector3.UP,angle),position)
 	var size: float = actor[1]
 	if actor[3]>=0:
@@ -278,7 +278,7 @@ func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 
 		var shoulder := SHOULDER*size
 		var elbow := ELBOW*size
 		joints[-5] = root*pivoted(Vector3.FORWARD,wave*2.04,shoulder)
-		joints[-2] = joints[-5]*pivoted(Vector3.FORWARD,wave*(0.97+0.41*sin(20*elapsed)),elbow)
+		joints[-2] = joints[-5]*pivoted(Vector3.FORWARD,wave*(0.97+0.41*sin(20*clock)),elbow)
 	if glance!=0 or wave!=0 or lift!=0:
 		var neck := Vector3.UP*0.699*size
 		joints[4] = root*pivoted(Vector3.UP,glance,neck)*pivoted(Vector3.RIGHT,0.1*absf(lift)-0.11*wave,neck)
@@ -287,3 +287,45 @@ func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 
 func apply_pose(actor: Array):
 	for piece in actor[2]:
 		group.batches[piece[0]].set_instance_transform(piece[1],joints[piece[3]]*piece[2])
+
+# Red Bluff has the same tread and deck heights as the home platform.
+# Back down holding the rail, then clear the foot of the steps for the
+# next traveler. Leave the party on the dock until the run ends.
+const EMPTY_AT := 1.55
+var landed := -1.
+
+func disembark(seconds: float, pool):
+	if seconds<0 or landed>=3.: return
+	var previous := landed
+	if seconds>=EMPTY_AT and previous<EMPTY_AT:
+		car.boxes.mesh.material.set_shader_parameter("occupied",false)
+	landed = seconds
+	needs_reset = true
+	group.show()
+	car.slide(smoothstep(0.,.22,seconds)*(1.-smoothstep(2.64,2.97,seconds)))
+	for i in group.actors.size():
+		var actor: Array = group.actors[i]
+		var age: float = seconds-.23-i*.68
+		if age<0.:
+			var approach := smoothstep(-.17,0.,age)
+			var offset := clampf((-age-.17)*2.,0.,.78)
+			var feet := Vector3(doorway.x+offset,.83,lerpf(-.12,MARKS[-1].x,approach))
+			pose(actor,car.transform*feet,car.rotation.y,0.)
+			continue
+		if pool and seconds-previous<=.125 and age<.84:
+			# Reverse the existing footfall timeline with the descent.
+			var from := lerpf(ENTER,APPROACH,age/.71)
+			var to := lerpf(ENTER,APPROACH,(age-(seconds-previous))/.71)
+			footsteps(pool,actor,from,to)
+		if age<.71:
+			climb(actor,5.*(1.-age/.71))
+			continue
+		var walk := smoothstep(.71,1.6 if i<2 else 1.19,age)
+		var start: Vector3 = car.transform*Vector3(doorway.x,.34,MARKS[0].x)
+		var point := start.lerp(Vector3([-23.63,-25.92,-24.84][i],.34,3.75),walk)
+		var side := 1. if i==0 else -1.
+		var turn := side*(smoothstep(0.,.3,walk)*1.76+smoothstep(.64,1.,walk)*(1.63 if i<2 else 1.12))
+		var pace := TAU*walk*(.5 if i==2 else 2.)
+		var wave := smoothstep(.96,1.21,age)*(1.-smoothstep(1.29,1.41,age)) if i==2 else 0.
+		var glance := side*(.34*sin(PI*walk)-.15*walk)
+		pose(actor,point,turn,sin(pace)*.4,cos(pace)*sin(PI*walk),wave,glance,1.-walk,seconds)

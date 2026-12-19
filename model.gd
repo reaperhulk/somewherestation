@@ -264,7 +264,7 @@ func part_mesh(shape: int) -> Mesh:
 		round_parts[shape] = mesh
 	return mesh
 
-func finish():
+func finish(keep_batches := false):
 	for shape in groups.size():
 		var items: Array = groups[shape]
 		if items.is_empty():
@@ -297,7 +297,7 @@ func finish():
 			fair_batches[batch] = fair_offsets[shape]
 		if crew:
 			crew.parts[shape] = batch
-		if not actors.is_empty():
+		if keep_batches or not actors.is_empty():
 			batches[shape] = batch
 		if shape==0 and slide_start>=0:
 			boxes = batch
