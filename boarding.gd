@@ -12,6 +12,7 @@ var request := ""
 var book := -1
 var belonging := -1
 var visitor := -1
+var cider := -1
 # Signed limb indices distinguish left and right. Reserve a separate slot
 # for the waving upper arm (-5), the head (4) and the boots (±6).
 var joints: Array[Transform3D] = []
@@ -42,15 +43,16 @@ func sync(booked: bool, moving: bool, hidden: bool):
 			needs_reset = false
 	group.visible = not hidden and not finished
 
-func show_booking(value: String, parcel := -1, room := -1, item := -1):
-	if finished or (value==request and book==parcel and visitor==room and belonging==item):
+func show_booking(value: String, parcel := -1, room := -1, item := -1, order := -1):
+	if finished or (value==request and book==parcel and visitor==room and belonging==item and cider==order):
 		return
 	request = value
 	book = parcel
 	visitor = room
 	if freight:
 		belonging = item
-		group.prepare(request,book,item)
+		cider = order
+		group.prepare(request,book,item,order)
 	else:
 		group.prepare(request,visitor)
 	if elapsed>=0:

@@ -4,6 +4,8 @@ extends "res://model.gd"
 # manifest changes, including an amended booking while the ramp is down.
 var packing := ""
 var parcel := -1
+var cider := -1
+const ADDRESS := 41
 var belonging := -1
 var rolling := false
 var lines := []
@@ -37,7 +39,13 @@ func shade(i: int, center: Vector3, across: Vector3, weight: float):
 func baggage():
 	prepare("")
 
-func prepare(request: String, book := -1, item := -1):
+func part_mesh(shape: int) -> Mesh:
+	var mesh := super.part_mesh(shape)
+	if shape==0:
+		mesh.material.set_shader_parameter("signs",Labels.PRINT)
+	return mesh
+
+func prepare(request: String, book := -1, item := -1, order := -1):
 	var style := "case"
 	match request:
 		"Slate and chalk": style = "slates"
@@ -68,8 +76,9 @@ func prepare(request: String, book := -1, item := -1):
 		"Type cases": style = "type"
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
-	if packing==style and parcel==book and belonging==item and rolling==(request!=""):
+	if packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order:
 		return
+	cider = order
 	parcel = book
 	belonging = item
 	packing = style
@@ -86,6 +95,8 @@ func prepare(request: String, book := -1, item := -1):
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if actors.size()==2:
 			return_tray(pos-Vector3.UP*0.28,item)
+		elif cider>=0 and actors.size()==1:
+			cider_cask(pos-Vector3.UP*0.28,cider,parcel)
 		elif parcel>=0 and actors.size()==1:
 			book_crate(pos,parcel)
 		else:
@@ -173,18 +184,38 @@ func return_tray(base: Vector3, item: int):
 			part(p+Vector3(0.164,0.237,0),Vector3(0.2,0.052,0.127),"783621",Vector3(0,0,0.53))
 			part(p+Vector3(0.05,0.197,-0.083),Vector3(0.21,0.138,0.068),"f0b34a",Vector3(0,0,0.28),2)
 
+func cider_cask(base: Vector3, order: int, book: int):
+	var flavor := order/3
+	var ribbon: String = ["b82a18","ebb331","678839"][flavor]
+	var height := 0.49 if book>=0 else 0.62
+	var center := base+Vector3.UP*(height*0.5)
+	cask(center,0.51,height,"b27538",0.26)
+	# A ribbon at the neck identifies the recipe. The board faces the
+	# platform and carries the town masthead from the freight labels.
+	part(base+Vector3.UP*(height*0.81),Vector3(0.481,0.063,0.481),ribbon,Vector3(0,0.26,0),1)
+	part(center+Vector3.FORWARD*0.256,Vector3(0.429,0.128,0.031),BRASS)
+	part(center+Vector3.FORWARD*0.276,Vector3(0.405,0.096,0.014),WOOD,Vector3.ZERO,0,ADDRESS,order%3)
+	if book>=0:
+		bound_volume(base+Vector3.UP*(height-0.322),book)
+		for side in [-1,1]:
+			part(base+Vector3(0,0.654,side*0.105),Vector3(0.46,0.018,0.035),ribbon)
+			part(base+Vector3(side*0.229,0.553,0),Vector3(0.015,0.207,0.238),WOOD)
+
 func book_crate(pos: Vector3, book: int):
 	var base := pos-Vector3.UP*0.28
 	part(base+Vector3.UP*0.152,Vector3(0.55,0.30,0.51),WOOD)
 	part(base+Vector3.UP*0.303,Vector3(0.57,0.038,0.52),"cd8950")
+	bound_volume(base,book)
+	for side in [-1,1]:
+		part(base+Vector3(0.15*side,0.241,0),Vector3(0.032,0.486,0.522),"eabc79")
+		part(base+Vector3(0.15*side,0.245,-0.267),Vector3(0.053,0.061,0.013),BRASS)
+
+func bound_volume(base: Vector3, book: int):
 	var cover: String = preload("res://library.gd").COVERS[book]
 	part(base+Vector3.UP*0.401,Vector3(0.42,0.115,0.36),"ffe5ab")
 	for y in [0.337,0.467]:
 		part(base+Vector3.UP*y,Vector3(0.456,0.026,0.382),cover)
 	part(base+Vector3(0,0.401,-0.186),Vector3(0.456,0.152,0.021),cover)
-	for side in [-1,1]:
-		part(base+Vector3(0.15*side,0.241,0),Vector3(0.032,0.486,0.522),"eabc79")
-		part(base+Vector3(0.15*side,0.245,-0.267),Vector3(0.053,0.061,0.013),BRASS)
 
 func load_parts(pos: Vector3, request: String):
 	var p := pos-Vector3.UP*0.28

@@ -1826,6 +1826,7 @@ func run():
 	await check_carriage()
 	await check_busy_planner()
 	await check_connections()
+	await check_cider_cart()
 	print("Desk tests passed")
 	quit()
 
@@ -4094,6 +4095,43 @@ func check_carriage():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
 	game.refresh()
 	assert(not game.coach_panels)
+
+func check_cider_cart():
+	var s = game.service
+	game.reset_view()
+	s.celebrated = true
+	s.cider.restore([0,0,1,0,2])
+	ui.reserve(1,1)
+	game.platform_view(1)
+	game._process(0.74)
+	assert(game.cargo.cider==-1)
+	var clock: float = game.loading[1].elapsed
+	var lead: Transform3D = game.cargo.batches[0].get_instance_transform(0)
+	for flavor in 3:
+		var town: int = s.cider.labels[flavor]
+		ui.reserve(0,flavor)
+		if flavor: ui.reserve(1,town)
+		assert(game.cargo.cider==flavor*3+town and game.loading[1].elapsed==clock)
+		if flavor==0: assert(game.cargo.batches[0].get_instance_transform(0).is_equal_approx(lead))
+		var boxes: MultiMesh = game.cargo.batches[0]
+		assert(boxes.mesh.material.get_shader_parameter("signs")==game.Model.Labels.PRINT)
+		# The dummy renderer returns default colors for custom data.
+		if render:
+			var labels := 0
+			for j in boxes.visible_instance_count:
+				var tag := boxes.get_instance_custom_data(j)
+				if tag.r==game.cargo.ADDRESS:
+					assert(tag.a==town)
+					labels += 1
+			assert(labels==1)
+		game.focus = Vector3(3.32,0.88,5.58)
+		game.distance = 1.85
+		game.pitch = 0.18
+		game.yaw = PI+0.22
+		game.update_view()
+		await capture("supply-cider-"+str(flavor))
+		ui.reserve(0,(flavor+1)%3)
+		assert(game.cargo.cider==-1 and game.loading[1].elapsed==clock)
 
 func check_produce(style: String):
 	assert(game.cargo.packing==style and game.cargo.actors.size()==2)

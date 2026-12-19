@@ -389,6 +389,16 @@ func check_trip():
 		assert(check_trucks(game,3))
 		if item==0: assert(check_swivels(game))
 	assert(check_north_trucks(game))
+	# On a combined trip the book rides on the cider cask. The first
+	# shipment and the third cart's return tray stay in place.
+	game.cargo.prepare("Survey stakes",2,0,1)
+	assert(game.cargo.parcel==2 and game.cargo.belonging==0 and game.cargo.cider==1)
+	assert(check_trucks(game,3))
+	var crate: Array = game.cargo.actors[1][2]
+	assert(crate.size()==24)
+	for piece in crate:
+		var local: Transform3D = piece[2]
+		assert(local.origin.y+local.basis.y.length()/2<0.42)
 	game.cargo.prepare(game.loading[1].request,2)
 	var elapsed: float = game.loading[1].elapsed
 	ui.reserve(0,2)

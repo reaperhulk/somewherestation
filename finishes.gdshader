@@ -41,7 +41,11 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==40.) {
+	if (material==41.) {
+		// The freight batch binds the 768px label sheet to the sign sampler.
+		material = NORMAL.z< -0.9 ? -6. : 0.;
+		object_p.xy = (vec2(INSTANCE_CUSTOM.w*256.+14.,17.)+(0.5-VERTEX.xy)*vec2(228.,39.))/768.;
+	} else if (material==40.) {
 		// Fixed coach sides have different origins around the sliding door.
 		float side = INSTANCE_CUSTOM.w;
 		material = NORMAL.z*side>0.9 ? -5. : 0.;
@@ -469,7 +473,10 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -4.5) {
+	if (material< -5.5) {
+		ALBEDO = pow(texture(signs,object_p.xy).rgb,vec3(2.2))*(0.82+wear*0.36);
+		ROUGHNESS = 0.56;
+	} else if (material< -4.5) {
 		// The earned paintings sit just inside these three panel frames.
 		float x = object_p.x;
 		float y = object_p.y;

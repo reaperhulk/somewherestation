@@ -450,7 +450,10 @@ func sync_platform():
 			var item := -1
 			if i==1 and service.return_pay(service.manifest[0],town):
 				item = service.lost.returned
-			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item)
+			var cider := -1
+			if i==1 and service.cider.rides(service,service.manifest[0],town):
+				cider = service.manifest[0]*3+town
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider)
 
 const Tiles = preload("res://first_light.gd")
 const PinCase = preload("res://pin_case.gd")
