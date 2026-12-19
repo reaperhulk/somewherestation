@@ -229,7 +229,7 @@ After the sixth garden letter, open **J → Marta’s star club**. Choose the Bi
 
 For example, send both bookings to Cottonwood for Megrez. Next, choose Alioth (Cottonwood passengers and Red Bluff freight) or Phecda (Silver Bend passengers and Cottonwood freight). You can switch charts between trips. Only the chart you’ve selected advances. Donations and unrelated pairs leave your marks in place.
 
-Each new observation pays $22, with $80 for the last star on each chart. The children hang a lantern on the depot when the train returns. Choose **Visit the lanterns** and press **L** for dusk. Finishing all 19 stars unlocks a rotating **Night class** on each chart. Teaching a class earns $22 and keeps your completed charts intact.
+Each new observation pays $22, with $80 for the last star on each chart. The children hang a lantern on the depot when the train returns. Match the stars on its glass to the chart you finished. Look for the Big Dipper in blue, Cassiopeia in green and Orion in ruby glass. Choose **Visit the lanterns** and press **L** for dusk. Finishing all 19 stars unlocks a rotating **Night class** on each chart. Teaching a class earns $22 and keeps your completed charts intact.
 
 ### The signal line
 
@@ -379,7 +379,7 @@ Matched local captures at 1280 × 720 on Balanced used these counts before and a
 | Band boarding | 59 / 70,340 | 59 / 70,184 |
 | Star club lanterns | 48 / 140,170 | 47 / 136,934 |
 
-The lantern view remains above its 41-call reference. The full Linux CI sequence for 73db87c measured 28 calls for Main Street and 63 for band boarding at the same primitive counts as the earlier local run. Compare each sequence to itself. These figures measure submitted work and cannot establish frame rates on an M1 or M5 Max.
+The lantern view was still above its 41-call reference after the pump change. The full Linux CI sequence for 73db87c measured 28 calls for Main Street and 63 for band boarding at the same primitive counts as the earlier local run. Compare each sequence to itself. These figures measure submitted work and cannot establish frame rates on an M1 or M5 Max.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
@@ -507,7 +507,11 @@ Main Street uses filtered clapboard seams on the front walls in place of 56 proj
 
 The three quilts share a 288-triangle cloth mesh and a mipmapped texture. The vertex shader moves the lower hems. Cloth stops drawing at 24 units, and the timber stands share the town batches. Comparing the same completed Main Street at 1280 × 720 before and after all three gifts, Eco went from 30 calls and 96,118 primitives to 31 and 97,558. Balanced went from 31 and 103,006 to 32 and 104,446. Ultra went from 41 and 151,472 to 42 and 153,272. These Linux software Vulkan counts exclude the cost of texture filtering and shading.
 
-The three star club lanterns add 30 boxes to the depot’s existing glass and trim batches. Only earned lanterns draw, and the platform cutaway hides them. The stars on the panes use the glass shader. The school charts draw only while their ledger is open.
+The three star club lanterns add 30 boxes to the depot’s existing glass and trim batches. Only earned lanterns draw, and the platform cutaway hides them. The glass shader reads the completed charts in schoolbook order, even when you finish Orion first. Regenerate the three plates from the school charts with `python3 tests/lantern_art.py` using Pillow. The school charts draw only while their ledger is open.
+
+At camera distances of two units or less, Eco and Balanced use one shadow map covering eight units. Ultra uses two splits across twelve units. The narrower range concentrates shadows on the subject. Distant shadows fade sooner and may change as you zoom across the threshold. Wide views retain the 75-unit range and the usual preset settings.
+
+The camera skips the crate labels and Gazette print only when the solid depot wall covers their entire bounds. The telegraph poles and wire still draw. A matched 1280 × 720 Balanced capture of the lanterns at dusk went from 47 calls and 136,934 primitives to 41 and 112,390. Four fewer shadow calls account for 24,498 primitives. The two hidden print surfaces account for another 46. This measurement excludes texture sampling cost.
 
 The three pots and fifteen flower stems share a single indexed mesh of 2,102 triangles in full bloom. It appears only after funding the garden, drops out beyond 26 units and hides with the rest of the depot during loading close-ups. Planting updates the mesh on arrival without rebuilding the town. The campaign run visits both displays and the launch test checks a restart during tending and again on the watering trip.
 

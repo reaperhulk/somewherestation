@@ -2,6 +2,8 @@ shader_type spatial;
 uniform float dusk = 0.0;
 uniform vec3 designs = vec3(0.);
 uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D lanterns : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec3 charts;
 varying vec2 pane;
 varying vec2 extent;
 varying float warmth;
@@ -79,6 +81,10 @@ void vertex() {
 	pane = abs(NORMAL.x)>0.5 ? VERTEX.zy : VERTEX.xy;
 	extent = abs(NORMAL.x)>0.5 ? s.zy : s.xy;
 	warmth = fract(dot(INSTANCE_CUSTOM.yz,vec2(17.3,3.8)));
+	if (pane_type==2.) {
+		warmth = charts[int(INSTANCE_CUSTOM.w)];
+		if (NORMAL.x>0.5 || NORMAL.z< -0.5) { pane.x = -pane.x; }
+	}
 }
 void fragment() {
 	vec2 edge = (0.5-abs(pane))*extent;
@@ -114,11 +120,12 @@ void fragment() {
 		ALBEDO = glass*0.31+sky*sky*0.031+lead*0.047;
 		EMISSION = glass*(0.58+0.47*dusk)*(0.77+glow*0.36);
 	} else if (pane_type>1.5 && pane_type<2.5) {
-		// Etched stars in amber glass. Keep the points legible at the mail desk.
-		vec2 q = abs(pane)*vec2(1.,1.18);
-		float star = max(q.x,q.y)+2.5*min(q.x,q.y);
-		float shine = 1.-smoothstep(0.285,0.31+aa*5.,star);
-		EMISSION = visible*(vec3(0.55,0.09,0.016)+vec3(1.8,0.93,0.32)*shine)*(0.57+dusk);
+		// The slot selects the same plate on all four sides of a lantern.
+		vec2 uv = (pane*vec2(1.,-1.)+0.5)*vec2(0.79,0.85)+vec2(0.105,0.075);
+		uv.x = (uv.x+warmth)/3.;
+		vec3 enamel = texture(lanterns,uv).rgb;
+		ALBEDO = enamel*0.26;
+		EMISSION = enamel*(0.58+1.01*dusk)*(0.81+0.54*glow);
 	} else if (pane_type>0.5) {
 		vec3 eye = mat3(INV_VIEW_MATRIX)*VIEW;
 		vec3 n = mat3(INV_VIEW_MATRIX)*NORMAL;
@@ -134,5 +141,5 @@ void fragment() {
 		// Keep the pools of lamplight legible when the shelves fall below a pixel.
 		EMISSION = visible*(interior+vec3(1.,0.38,0.07)*dusk*(0.12+0.59*glow)) * (pane_type>2.5 ? 0.61 : 1.);
 	}
-	ROUGHNESS = 0.28;
+	ROUGHNESS = pane_type==2. ? 0.61 : 0.28;
 }

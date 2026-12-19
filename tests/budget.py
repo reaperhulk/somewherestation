@@ -90,7 +90,7 @@ if __name__ == "__main__":
         "night-coach": (63, 170200),
         "boarding": (70, 74114),
         "rosa-boarding": (41, 104524),
-        "lanterns": (41, 152562),
+        "lanterns": (41, 112390),
         "band-boarding": (57, 82264),
         # Lower camera with wheeled carts in the three freight close-ups.
         "insulators": (60, 108064),

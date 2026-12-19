@@ -23,6 +23,7 @@ func check_trip():
 		game._unhandled_input(key)
 		assert(game.focus==target)
 	assert(check_pump(game.scenery.pump))
+	assert(check_lanterns(game))
 	game.reset_view()
 	game.update_view()
 	key.keycode = KEY_S
@@ -534,4 +535,34 @@ func check_drivers(drive) -> bool:
 		var face := (c-a).cross(b-a).normalized()
 		for k in 3:
 			assert(face.dot(normals[indices[i+k]])>0.96)
+	return true
+
+func check_lanterns(game) -> bool:
+	var club = preload("res://stars.gd").new()
+	var depot = game.scenery
+	for mask in [4,2,6,5,1,3,7,0]:
+		var expected := Vector3.ZERO
+		var n := 0
+		for i in 3:
+			club.marks[i] = club.full(i) if mask&(1<<i) else 0
+			if club.marks[i]:
+				expected[n] = i
+				n += 1
+		depot.show_lamps(club)
+		assert(depot.lamps==n and depot.glass.get_shader_parameter("charts")==expected)
+		for batch in depot.lamp_batches:
+			assert(batch.visible_instance_count==batch.instance_count-(3-n)*depot.lamp_batches[batch])
+	var tier: int = game.quality
+	for level in 3:
+		game.lantern_view()
+		game.quality = level
+		game.configure()
+		assert(game.sun.directional_shadow_mode==(1 if level==2 else 0))
+		assert(game.sun.directional_shadow_max_distance==(12 if level==2 else 8))
+		game.distance = 2.1
+		game.update_view()
+		assert(game.sun.directional_shadow_mode==level and game.sun.directional_shadow_max_distance==75)
+		assert(is_equal_approx(game.sun.directional_shadow_split_1,0.1))
+	game.quality = tier
+	game.configure()
 	return true

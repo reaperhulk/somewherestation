@@ -153,7 +153,7 @@ func _ready():
 		quality = service.restore(SAVE)
 		if service.mail_open:
 			scenery.show_mail(service.replies_count())
-		scenery.show_lamps(service.stars.count())
+		scenery.show_lamps(service.stars)
 		semaphores.install(path,service.line.built)
 		if service.garden.funded:
 			grow_garden()
@@ -379,7 +379,15 @@ func configure():
 	camera.attributes.dof_blur_near_enabled = quality>0
 	camera.attributes.dof_blur_amount = 0.023
 	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality<2 else Viewport.SCREEN_SPACE_AA_DISABLED
-	sun.directional_shadow_mode = [0,1,2][quality]
+	frame_shadows()
+
+func frame_shadows():
+	# Concentrate the map on the foreground at model-scale viewing distances.
+	# Keep the distant projection for wide shots and full railway orbits.
+	var macro := distance<=2.0
+	sun.directional_shadow_mode = (1 if quality==2 else 0) if macro else quality
+	sun.directional_shadow_max_distance = (12.0 if quality==2 else 8.0) if macro else 75.0
+	sun.directional_shadow_split_1 = 0.35 if macro else 0.1
 
 func sync_platform():
 	cars[2].boxes.mesh.material.set_shader_parameter("occupied",moving or service.manifest[0]>=0)
@@ -1024,6 +1032,20 @@ func position_train():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
+# Project both depth faces of the print envelope onto a plane just
+# inside the solid depot wall. Only skip the layer if every corner falls
+# inside. The wall runs from -3.8 to 1.8 and up to 1.95 at z=5.15.
+static func behind_depot(eye: Vector3) -> bool:
+	if eye.z<5.3 or eye.y<0: return false
+	var lo := Model.PRINT_BOUNDS.position
+	var hi := Model.PRINT_BOUNDS.end
+	for i in 2:
+		var t := (eye.z-5.12)/(eye.z-(lo.z if i==0 else hi.z))
+		if lerpf(eye.x,lo.x,t)< -3.77 or lerpf(eye.x,hi.x,t)>1.77:
+			return false
+		if lerpf(eye.y,hi.y,t)>1.93: return false
+	return true
+
 func update_view():
 	# Leave stationary stock alone while the windmill and steam animate.
 	if journey != last_journey:
@@ -1047,6 +1069,7 @@ func update_view():
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and distance==last_distance and desk.controls.visible==last_hud:
 		return
+	if last_distance<0 or (distance<=2.0)!=(last_distance<=2.0): frame_shadows()
 	last_focus = focus
 	last_angles = angles
 	last_distance = distance
@@ -1056,6 +1079,9 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
+	var prints := scenery.cut_open or not behind_depot(camera.get_camera_transform().origin)
+	if camera.get_cull_mask_value(Model.PRINT_LAYER)!=prints:
+		camera.set_cull_mask_value(Model.PRINT_LAYER,prints)
 	desk.guide.sync()
 	camera.attributes.dof_blur_far_distance = distance*1.15
 	camera.attributes.dof_blur_near_distance = distance*0.74
@@ -1118,7 +1144,7 @@ func _process(delta):
 				scenery.show_mail(service.replies_count())
 			if service.fair.built[2]:
 				scenery.crane.start()
-			scenery.show_lamps(service.stars.count())
+			scenery.show_lamps(service.stars)
 			semaphores.install(path,service.line.built)
 			if planting:
 				grow_garden()

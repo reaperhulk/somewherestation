@@ -11,6 +11,10 @@ var metalwork: MeshInstance3D
 var street_details := false
 var fair_offsets := []
 var fair_batches := {}
+# Shadowless print surfaces behind the depot. Keep all crate labels
+# and all editions of the Gazette within this world-space envelope.
+const PRINT_LAYER := 2
+const PRINT_BOUNDS := AABB(Vector3(-6.8,0,-0.4),Vector3(2.8,1.91,2.7))
 const SHOP_GLASS := 3
 const SHOP_X := [-5.15,-1.07,3.01]
 var glass: ShaderMaterial
@@ -41,6 +45,7 @@ var mail_batch: MultiMesh
 var mail_sizes := []
 var mail_level := 0
 var lamps := 0
+var lamp_mask := 0
 var lamp_batches := {}
 var cider_steam: CPUParticles3D
 var quilts := []
@@ -348,7 +353,7 @@ func landscape(path: Curve3D):
 		var center := Vector3([0.82,0.36,1.28][i],1.645+(i-1)*0.025,6.059)
 		var hook := 1.93-center.y-0.11
 		part(center+Vector3.UP*(0.11+hook/2),Vector3(0.014,hook,0.014),IRON,Vector3.ZERO,5)
-		part(center,Vector3(0.146,0.18,0.146),"ffc545",Vector3.ZERO,4,2)
+		part(center,Vector3(0.146,0.18,0.146),"ffc545",Vector3.ZERO,4,2,i)
 		for side in [-1,1]:
 			part(center+Vector3.UP*0.094*side,Vector3(0.186,0.022,0.186),BRASS,Vector3.ZERO,5)
 			part(center+Vector3.UP*0.115*side,Vector3(0.132,0.022,0.132),GREEN,Vector3.ZERO,5)
@@ -359,10 +364,21 @@ func landscape(path: Curve3D):
 func ride(enabled: bool):
 	mesas.visible = not enabled
 
-func show_lamps(count: int):
-	if lamps==count:
-		return
+func show_lamps(club):
+	# Pack earned plates in chart order even when Orion was solved first.
+	var plates := Vector3.ZERO
+	var count := 0
+	var mask := 0
+	for i in 3:
+		if club.marks[i]==club.full(i):
+			plates[count] = i
+			mask |= 1<<i
+			count += 1
+	if mask==lamp_mask: return
+	lamp_mask = mask
 	lamps = count
+	glass.set_shader_parameter("charts",plates)
+	glass.set_shader_parameter("lanterns",preload("res://art/lanterns.png") if count else null)
 	if not cut_open:
 		for batch in lamp_batches:
 			batch.visible_instance_count = batch.instance_count-(3-lamps)*lamp_batches[batch]
@@ -779,6 +795,7 @@ func mark_crates(scales):
 		return
 	if not brands:
 		brands = Labels.new()
+		brands.layers = 1<<(PRINT_LAYER-1)
 		add_child(brands)
 	brands.mount(scales)
 
@@ -1036,6 +1053,7 @@ func venue(i: int, editions: Array, recipes: int):
 	part(Vector3(x,0.69,1.89),Vector3(2.12,0.062,0.48),"b97b4a")
 	if i==0:
 		press = preload("res://press.gd").new()
+		press.layers = 1<<(PRINT_LAYER-1)
 		add_child(press)
 		press.position.x = x
 		press.update_issues(editions)

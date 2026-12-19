@@ -1757,10 +1757,20 @@ func check_stars():
 	game._unhandled_input(zoom)
 	assert(game.distance<1.39)
 	game.lantern_view()
+	ui.controls.hide()
+	game.sunset = false
+	game._process(3.0)
+	assert(not game.camera.get_cull_mask_value(game.Model.PRINT_LAYER))
+	for face in [game.street.press,game.street.brands]:
+		assert(face.layers==1<<(game.Model.PRINT_LAYER-1))
+		assert(game.Model.PRINT_BOUNDS.encloses(face.global_transform*face.get_aabb()))
+	await capture("lantern-day")
 	game.sunset = true
 	game._process(3.0)
 	ui.controls.hide()
 	await capture("lanterns")
+	game.street_view()
+	assert(game.camera.get_cull_mask_value(game.Model.PRINT_LAYER))
 	ui.controls.show()
 	game.reset_view()
 	game.platform_view()
