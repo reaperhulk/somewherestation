@@ -10,6 +10,7 @@ func check_trip():
 	assert(not game.persist)
 	assert(check_roof())
 	assert(check_wave(game))
+	assert(check_steps(game))
 	assert(check_drivers(game.mechanism))
 	game.set_process(false)
 	var key := InputEventKey.new()
@@ -630,6 +631,49 @@ func check_trucks(game,count := 2) -> bool:
 				var z := (wheel-sill).dot(car.basis.z)
 				var rail := lerpf(0.35,sill.y,clampf(1+z/0.87,0,1))
 				assert(absf(wheel.y-load_group.RADIUS-rail)<0.017)
+	return true
+
+func check_steps(game) -> bool:
+	var coach = game.cars[2]
+	var seq := preload("res://boarding.gd").new(game.party,coach,false)
+	var inverse: Transform3D = coach.transform.affine_inverse()
+	for actor in game.party.actors:
+		var size: float = actor[1]
+		var boots: Array = actor[2].filter(func(piece): return absi(piece[3])==6)
+		assert(boots.size()==2)
+		var previous := Vector3.INF
+		for sample in 301:
+			var phase := sample/60.
+			seq.climb(actor,phase)
+			var support := -1 if mini(4,int(phase))%2==0 else 1
+			var body := seq.joints[0]
+			if sample: assert(body.origin.distance_to(previous)<0.013)
+			previous = body.origin
+			for piece in boots:
+				var side := signi(piece[3])
+				var shin := seq.joints[3*side]
+				var foot := seq.joints[6*side]
+				var knee := Vector3.UP*0.22*size
+				var ankle := Vector3.UP*0.04*size
+				assert((seq.joints[side]*knee).is_equal_approx(shin*knee))
+				assert((shin*ankle).is_equal_approx(foot*ankle))
+				var boot: Transform3D = inverse*foot*piece[2]
+				assert(boot.basis.y.normalized().is_equal_approx(Vector3.UP))
+				var toe := boot*Vector3(0,-0.5,0.5)
+				var heel := boot*Vector3(0,-0.5,-0.5)
+				var floor_y := 0.34
+				for step in coach.sliders.slice(-3):
+					var front: Vector3 = step*Vector3(0,0.5,-0.5)
+					if toe.z>=front.z: floor_y = maxf(floor_y,front.y)
+				if toe.z>= -0.53: floor_y = 0.83
+				assert(toe.y>=floor_y-0.0011)
+				if side==support or sample%60==0:
+					assert(absf(toe.y-floor_y)<0.0011)
+					var mark: Vector2 = seq.MARKS[mini(4,int(phase))]
+					if side==support:
+						assert(absf(boot.origin.z-mark.x-0.034*size)<0.00001)
+						assert(heel.z<mark.x and toe.z>mark.x)
+		seq.pose(actor,actor[0],0,0)
 	return true
 
 func check_wave(game) -> bool:

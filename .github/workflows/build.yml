@@ -9,6 +9,10 @@ on:
         description: Record a Linux MP4 tour
         type: boolean
         default: false
+      boarding:
+        description: Record passenger boarding on Linux
+        type: boolean
+        default: false
       special:
         description: Record the first night train with Marta on Linux
         type: boolean
@@ -67,7 +71,7 @@ jobs:
           grep -E "BENCH|TOWN" build/*.log >> "$GITHUB_STEP_SUMMARY"
           python3 tests/budget.py
       - name: Film on Linux
-        if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.special || inputs.homeward)
+        if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.boarding || inputs.special || inputs.homeward)
         run: |
           sudo apt-get install -y ffmpeg
           export PATH="$HOME/.local/bin:$PATH"
@@ -76,6 +80,7 @@ jobs:
             python3 tests/review.py --films
           else
             clips=()
+            if [[ "${{ inputs.boarding }}" == true ]]; then clips+=(--boarding); fi
             if [[ "${{ inputs.special }}" == true ]]; then clips+=(--special); fi
             if [[ "${{ inputs.homeward }}" == true ]]; then clips+=(--homeward); fi
             xvfb-run -a bash tests/film.sh "${clips[@]}"

@@ -13,11 +13,11 @@ var book := -1
 var belonging := -1
 var visitor := -1
 # Signed limb indices distinguish left and right. Reserve a separate slot
-# for the waving upper arm (-5) and the head (4).
+# for the waving upper arm (-5), the head (4) and the boots (±6).
 var joints: Array[Transform3D] = []
 
 func _init(people_or_crates, coach, goods: bool):
-	joints.resize(11)
+	joints.resize(13)
 	group = people_or_crates
 	car = coach
 	freight = goods
@@ -93,21 +93,70 @@ func advance(delta: float, refresh_pose := false):
 		needs_reset = true
 		var actor: Array = group.actors[i]
 		var start: Vector3 = actor[0]
-		var forward: Vector3 = car.basis.z
-		var landing := sill-forward*0.84
-		landing.y = start.y
-		var walk := smoothstep(0,0.39,t)
-		var climb := smoothstep(0.28,0.81,t)
-		var inside := smoothstep(0.75,1.0,t)
-		var position := start.lerp(landing,walk).lerp(sill,climb)+forward*(inside*0.48)
+		var approach := 0.32
+		var enter := 0.84
+		if t>=approach and t<=enter:
+			climb(actor,5.*inverse_lerp(approach,enter,t))
+			continue
+		var walk := smoothstep(0.,approach,t)
+		var inside := smoothstep(enter,1.,t)
+		var landing: Vector3 = car.transform*Vector3(doorway.x,start.y,MARKS[0].x)
+		var position: Vector3 = start.lerp(landing,walk) if t<approach else sill+car.basis.z*(MARKS[-1].x-doorway.z+inside*0.36)
 		position += car.basis.x*(smoothstep(0.87,1.0,t)*0.78)
 		var angle: float = car.rotation.y*walk
 		var pace: float = t*TAU*(3.0+i)
 		angle += (1.36 if i>0 else 0.0)*sin(PI*walk)
-		var stride := sin(pace)*0.39
-		var lift := cos(pace)*sin(PI*t)
-		position.y += 0.036*absf(sin(pace))
+		var swing := 1.-smoothstep(0.22,approach,t) if t<approach else sin(PI*inside)
+		var stride := sin(pace)*0.39*swing
+		var lift := cos(pace)*sin(PI*t)*swing
+		position.y += 0.036*absf(sin(pace))*swing
 		pose(actor,position,angle,stride,lift,0,-0.32*sin(PI*walk) if i>0 else 0.)
+
+# Ankle marks in coach space (forward, height). The ball of each boot
+# sits over the middle of a tread. Both feet meet again beyond the sill.
+const MARKS := [Vector2(-1.435,0.34),Vector2(-1.178,0.466),Vector2(-0.931,0.613),
+	Vector2(-0.684,0.76),Vector2(-0.405,0.83)]
+
+func climb(actor: Array, phase: float):
+	var step := mini(4,int(phase))
+	var t := phase-step
+	var side := 1 if step%2==0 else -1
+	var support: Vector2 = MARKS[step]
+	var start: Vector2 = MARKS[maxi(0,step-1)]
+	var end: Vector2 = MARKS[mini(4,step+1)]
+	# Lift before swinging forward so the toe passes above the riser.
+	var boot := Vector2(lerpf(start.x,end.x,smoothstep(0.24,0.96,t)),
+		lerpf(start.y,end.y,smoothstep(0.,0.69,t))+0.052*sin(t*PI))
+	var size: float = actor[1]
+	var mid := (support.x+boot.x)*0.5
+	var reach := 0.38*size
+	# Ease the weight transfer where the lower leg changes sides. Keep
+	# both knees just short of full extension while climbing.
+	var shift := sin(PI*phase/5.)
+	var gap := support.y-boot.y
+	var low := (support.y+boot.y-sqrt(gap*gap+0.0004*shift*shift))*0.5
+	var height := low+sqrt(reach*reach-(mid-support.x)*(mid-support.x))-reach-0.006*shift
+	var root: Transform3D = car.transform*Transform3D(Basis.IDENTITY,Vector3(doorway.x,height,mid))
+	joints.fill(root)
+	for leg in [-1,1]:
+		var mark := boot if leg==side else support
+		var offset := mark-Vector2(mid,height)
+		# Solve in the plane of the stairs. Two rigid bones share the knee.
+		var down := reach-offset.y
+		var length := Vector2(offset.x,down).length()
+		var thigh := 0.20*size
+		var shin := 0.18*size
+		var flex := acos(clampf((length*length-thigh*thigh-shin*shin)/(2.*thigh*shin),-1.,1.))
+		var pitch := atan2(-offset.x,down)-atan2(shin*sin(flex),thigh+shin*cos(flex))
+		var hip := root*pivoted(Vector3.RIGHT,pitch,Vector3.UP*0.42*size)
+		joints[leg] = hip
+		joints[3*leg] = hip*pivoted(Vector3.RIGHT,flex,Vector3.UP*0.22*size)
+		joints[6*leg] = root.translated_local(Vector3(0.,offset.y,offset.x))
+		var arm: float = (boot.x-support.x)*leg*side
+		joints[2*leg] = root*pivoted(Vector3.RIGHT,arm,Vector3.UP*0.67*size)
+	joints[-5] = joints[-2]
+	joints[4] = root*pivoted(Vector3.RIGHT,0.16*shift,Vector3.UP*0.699*size)
+	apply_pose(actor)
 
 func pivoted(axis: Vector3, radians: float, center: Vector3) -> Transform3D:
 	var spin := Basis(axis,radians)
@@ -125,6 +174,7 @@ func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 
 			joints[side] = hip
 			joints[3*side] = hip*pivoted(Vector3.RIGHT,bend*1.05,Vector3.UP*0.22*size) if bend>0 else hip
 			joints[2*side] = root*pivoted(Vector3.RIGHT,-stride*side*0.63,Vector3.UP*0.67*size)
+			joints[6*side] = joints[3*side]
 		joints[-5] = joints[-2]
 	if wave>0:
 		var shoulder := Vector3(-0.143,0.681,-0.017)*size
@@ -134,5 +184,8 @@ func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 
 	if glance!=0 or wave!=0 or lift!=0:
 		var neck := Vector3.UP*0.699*size
 		joints[4] = root*pivoted(Vector3.UP,glance,neck)*pivoted(Vector3.RIGHT,0.1*absf(lift)-0.11*wave,neck)
+	apply_pose(actor)
+
+func apply_pose(actor: Array):
 	for piece in actor[2]:
 		group.batches[piece[0]].set_instance_transform(piece[1],joints[piece[3]]*piece[2])

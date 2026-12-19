@@ -29,6 +29,7 @@ film_train() {
 if (( $# )); then
   for choice in "$@"; do
     case "$choice" in
+      --boarding) film_train boarding ;;
       --special) film_train special ;;
       --homeward) film_train homeward --homeward ;;
       *) echo "Unknown film $choice" >&2; exit 2 ;;

@@ -26,7 +26,7 @@ sections = {
     "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
     "Letters from the valley": "calf-letter calf-reply reply-plan calf-home pin-gap pin-waybill first-pin pin-question coach-pins freight-pins reply-night",
     "Connecting trains": "split-fares split-departure connection-resume connection-notes connections ranch-hands sheet-music return-fares two-stamps",
-    "On the platform": "surveyors stakes water-crane tender water-tower wind-pump wind-wheel band-boarding pipes hand-press saplings nurses medical-supplies",
+    "On the platform": "surveyors stakes water-crane tender water-tower wind-pump wind-wheel band-boarding coach-steps pipes hand-press saplings nurses medical-supplies",
     "North Row freight": "supply-slates supply-lenses supply-knives supply-hives supply-lantern supply-spring",
     "Building the fair": "supply-printshop supply-type supply-mill supply-barrel supply-timber supply-band",
     "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits recipes cider",
@@ -50,7 +50,7 @@ sections = {
     "Controls and settings": "projects views favorites-empty favorites menu resume station-notes notes-second",
 }
 gallery = []
-selected = {clip for clip in ("special", "homeward") if "--"+clip in sys.argv}
+selected = {clip for clip in ("boarding", "special", "homeward") if "--"+clip in sys.argv}
 if "--films" in sys.argv or selected:
     gallery.append('<h2>On the line</h2><div class="films">')
     for clip, poster, caption in [

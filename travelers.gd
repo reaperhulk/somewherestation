@@ -93,7 +93,7 @@ func prepare(request: String, room := -1, portrait := false):
 				var limb := 0
 				var index: int = j-first[shape]
 				if shape==0 and index<2:
-					limb = (index*2-1)*3
+					limb = (index*2-1)*6
 				elif shape==1 and index<4:
 					limb = -5 if index==1 and forearm>=0 else [-1,-2,1,2][index]
 				elif shape==1 and j in [shins,shins+1]:
