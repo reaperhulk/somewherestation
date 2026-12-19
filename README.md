@@ -73,6 +73,8 @@ On premiere and encore trains the usual Valley Limited music gives way to the pl
 
 Open an audience letter to replay its entire score or jump to the last verse. Letters already in your save unlock their music too. Playback uses **Station music** and **M** mutes it with the other sounds.
 
+After the first premiere, a playbill case appears beside the Copper Hotel door. Open an audience letter and choose **Visit the hotel playbill** to display that show on the porch. Each town that has seen it leaves an admission ticket below the print. Click a ticket or use **← / →** and **Return** to reopen the letter and listen. **Home** returns to the railway. The next premiere replaces the poster. Loading a save displays the most recent show.
+
 ### Follow a train
 
 On the Red Bluff, Juniper Halt, Silver Bend, Cottonwood or Valley Limited train, press **A** or click **Trip** for a live map. The red dot follows the engine. The gold ring marks the next platform. The countdown shows when the coach or boxcar will arrive, then how long the train will wait.
@@ -1071,6 +1073,8 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
+
+Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
 
 Run `python3 tests/play_music.py` with NumPy and FFmpeg with libvorbis to regenerate the six theater recordings. It checks the decoded length, peak levels, both bell windows, shared openings and distinct endings.
 

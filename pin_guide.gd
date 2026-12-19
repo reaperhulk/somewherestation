@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_playbill() -> bool:
+	var g = ui.game
+	return g.playbill!=null and g.town.visible and g.focus.is_equal_approx(g.Playbill.FOCUS)
+
 func at_counter() -> bool:
 	var g = ui.game
 	return g.focus.is_equal_approx(g.Counter.FOCUS) and g.scenery.counter.visible
@@ -189,6 +193,7 @@ func available() -> bool:
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
+	if at_playbill(): return game.distance<=4. and absf(angle_difference(game.yaw,0.))<.68 and game.pitch<.42
 	if at_counter(): return game.distance<=2.5 and game.pitch>.4 and absf(angle_difference(game.yaw,-PI/2))<.88
 	if at_tray(): return game.distance<=2.5 and game.pitch>.55
 	if at_book() or at_copy() or at_bundle(): return game.distance<=2.5 and game.pitch>0.36
@@ -208,7 +213,9 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_tray():
+		if at_playbill():
+			if selected not in ui.game.playbill.tickets: selected = ui.game.playbill.tickets[0]
+		elif at_tray():
 			var slots: Array = ui.game.scenery.parcel_tray.slots
 			if selected not in slots: selected = slots[0]
 		elif at_marks():
@@ -246,6 +253,8 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_playbill():
+		return g.camera.unproject_position(g.playbill.to_global(g.playbill.stub(index)+Vector3.UP*y))
 	if at_counter():
 		var desk = g.scenery.counter
 		return g.camera.unproject_position(desk.to_global(desk.CENTERS[index]+Vector3.BACK*y))
@@ -301,6 +310,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_playbill(): return g.playbill.pick(camera,point)
 	if at_counter(): return g.scenery.counter.pick(camera,point)
 	if at_tray(): return g.scenery.parcel_tray.pick(camera,point)
 	if at_bundle(): return g.scenery.note_bundle.pick(camera,point)
@@ -391,6 +401,10 @@ func show_picture(index: int):
 	select(index)
 
 func visit(index: int):
+	if at_playbill():
+		select(index)
+		ui.s.players.read(ui,ui.game.playbill.show_index*2+index)
+		return
 	if at_counter():
 		select(index)
 		if index==1: ui.game.scenery.counter.strike(ui.game)
@@ -548,6 +562,9 @@ func handle(event: InputEvent) -> bool:
 			else: select(0)
 			return true
 		if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+			if at_playbill():
+				if ui.game.playbill.tickets.size()==2: select(1-selected)
+				return true
 			if at_blends() or (at_cider() and selected>=6):
 				select(6+next_blend(selected-6,-1 if event.keycode==KEY_LEFT else 1))
 				return true
@@ -598,6 +615,9 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_playbill():
+		draw_tip(ui.s.TOWNS[selected],"Audience letter",-.057)
+		return
 	if at_counter():
 		if selected==1: draw_tip("Service bell","Ring" if ui.s.done&4 else "Fill the tender",.115)
 		else:

@@ -8,6 +8,8 @@ var tunnel := preload("res://tunnel.gd").new()
 # Child visibility (fair stalls, photographs and dusk lamps) stays intact.
 var town := Node3D.new()
 var street: Model
+const Playbill = preload("res://playbill.gd")
+var playbill: Playbill
 var ribbon := QuadMesh.new()
 var woodsmoke := ShaderMaterial.new()
 var gallery
@@ -824,6 +826,12 @@ const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
 func refresh():
+	var dates: Array = service.players.dates
+	if not moving and dates.max() and (not playbill or playbill.last_day!=dates.max()):
+		if not playbill:
+			playbill = Playbill.new()
+			town.add_child(playbill)
+		playbill.display(dates,dates.find(dates.max()))
 	if not moving and (service.stamps[2] or service.charter.held[2]):
 		if not bend_stop:
 			bend_stop = Bend.new()
@@ -2051,6 +2059,20 @@ func keepsake_view(room: int):
 	yaw = 0.045*(1-room)
 	pitch = 0.055
 	update_view()
+
+func playbill_view(index: int):
+	if not playbill or not service.players.dates[index]: return
+	street_view()
+	porch = 2
+	street.show_fair(false)
+	playbill.display(service.players.dates,index)
+	focus = Playbill.FOCUS
+	distance = 3.02
+	yaw = -.105
+	pitch = .055
+	desk.guide.select(index%2)
+	update_view()
+	desk.guide.sync()
 
 func hotel_view():
 	street_view()

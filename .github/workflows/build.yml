@@ -38,7 +38,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off) && 55 || 25 }}
+    timeout-minutes: ${{ (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off) && 55 || 40 }}
     env:
       FILMS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.films_only && !inputs.movie && !inputs.metal && (inputs.boarding || inputs.special || inputs.homeward || inputs.day_off) }}
     steps:

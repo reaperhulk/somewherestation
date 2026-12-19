@@ -144,4 +144,5 @@ func review(ui):
 		ui.button(ui.sheet,"Play the score    /    39 seconds",perform.bind(ui.game,i,0.),ui.RED)
 		ui.button(ui.sheet,"Hear the last verse",perform.bind(ui.game,i,CURTAIN))
 		ui.button(ui.sheet,"Stop music",music.silence)
+	ui.button(ui.sheet,"Visit the hotel playbill",ui.view.bind(ui.game.playbill_view.bind(i)))
 	ui.button(ui.sheet,"Audience letters",ui.open.bind("reviews"),ui.INK)
