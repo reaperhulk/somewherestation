@@ -38,6 +38,14 @@ func capture(title: String):
 				var pixel := image.get_pixel(image.get_width()*x/100,image.get_height()*y/100)
 				if pixel.r>0.44 and pixel.r>pixel.b+0.13: lit += 1
 		assert(lit>80,"Missing sandstone above tunnel in "+title)
+	if title=="valve-chest":
+		# Four brass nuts surround the enamel panel above the cylinder.
+		for x in [-0.179,0.179]:
+			for y in [-0.086,0.05]:
+				var nut := Vector3(-1.09+x,0.809+y,0.738)
+				var at := Vector2i(game.camera.unproject_position(game.cars[0].transform*nut))
+				var brass := image.get_pixelv(at)
+				assert(brass.r>0.4 and brass.g>brass.b+0.08,"Missing chest nut at %s, got %s"%[at,brass])
 	if title=="boiler-jacket":
 		# The plugs sit on the first facet below the widest part of
 		# the 16-sided shell, midway between the raised brass bands.
@@ -493,6 +501,11 @@ func run():
 		game.distance = 2.96
 		game.update_view()
 		await capture("boiler-jacket")
+		game.focus = game.cars[0].transform*Vector3(-1.09,0.74,0.69)
+		game.yaw = game.cars[0].rotation.y-0.58
+		game.distance = 1.47
+		game.update_view()
+		await capture("valve-chest")
 		var bell = game.engine_bell
 		game.focus = game.cars[0].transform*bell.PIN
 		game.yaw = game.cars[0].rotation.y-0.29

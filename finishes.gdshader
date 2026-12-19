@@ -41,7 +41,12 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==48.) {
+	if (material==49.) {
+		// Wrap the steam chest lid around both ends, keeping the same
+		// inset on the narrower ends as on the long sides.
+		material = n.y>0.9 ? 2. : -14.;
+		object_p = vec3(metres, n.z>0.9 ? size.x*0.5 : size.z*0.5);
+	} else if (material==48.) {
 		material = n.z>0.9 ? -13. : 0.;
 		object_p.xy = p.xy;
 	} else if (material==47.) {
@@ -527,7 +532,32 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -12.5) {
+	if (material< -13.5) {
+		vec2 p = object_p.xy;
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0007,0.026);
+		float fine = 1.-smoothstep(0.005,0.018,aa);
+		float edge = object_p.z-abs(p.x);
+		float seam = p.y-0.074;
+		float lid = smoothstep(-aa,aa,seam);
+		// Clipped corners on a lake-red inset. The four nuts sit
+		// outside the lining in dark, oil-stained washers.
+		vec2 d = vec2(edge-0.036,0.066-abs(p.y+0.018));
+		float border = min(min(d.x,d.y),(d.x+d.y-0.031)*0.7071);
+		float panel = smoothstep(-aa,aa,border);
+		float line = 1.-smoothstep(0.002-aa,0.004+aa,abs(border-0.011));
+		vec2 nut = abs(d-vec2(-0.008,-0.002));
+		float hex = max(nut.x,dot(nut,vec2(0.5,0.866)));
+		float head = 1.-smoothstep(0.010-aa,0.013+aa,hex);
+		float washer = 1.-smoothstep(0.016-aa,0.022+aa,length(nut));
+		vec3 body = mix(vec3(0.042,0.046,0.051),vec3(0.21,0.014,0.012),panel);
+		body *= 1.-0.76*washer*fine;
+		body = mix(body,vec3(0.80,0.39,0.09),max(line,head)*fine);
+		body += vec3(0.067,0.052,0.039)*lid;
+		body *= 0.26+0.74*smoothstep(0.002,0.012+aa,abs(seam));
+		ALBEDO = body*(0.66+0.59*wear);
+		METALLIC = 0.32+0.34*lid;
+		ROUGHNESS = 0.45-0.14*panel;
+	} else if (material< -12.5) {
 		// Coach lining around the varnished cab sides and enamel number.
 		vec2 p = object_p.xy;
 		vec2 d = abs(p);
