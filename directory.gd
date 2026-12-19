@@ -24,6 +24,8 @@ func build(ui):
 	add_theme_constant_override("v_separation",8)
 	var s = ui.s
 	var d = s.district
+	if s.stars.count()==3:
+		card(ui,12,"Signal line","%d of 3 in service"%s.line.count(),"signals",s.line.count()<3)
 	if s.garden.history.size()==6:
 		card(ui,11,"Marta’s star club","%d of 3 charts"%s.stars.count(),"stars",s.stars.count()<3)
 		card(ui,0,"Traveling library","Children’s almanac","library")
@@ -72,14 +74,18 @@ func build(ui):
 	card(ui,8,"Inés’s cider","%d of 3 recipes"%recipes,"cider",recipes<3)
 	card(ui,9,"Valley fair and letters","Watch the band","fair")
 
-	if get_child_count()==12:
+	if get_child_count()==13:
+		add_theme_constant_override("v_separation",4)
+	if get_child_count()>=12:
 		for item in get_children():
-			item.custom_minimum_size.y = 68
+			item.custom_minimum_size.y = 58 if get_child_count()==13 else 68
 			item.add_theme_constant_override("icon_max_width",74)
 	# When there is room beside the fair, leave a note about the next opening.
 	if get_child_count()%2:
 		var next := ""
-		if not d.publishing():
+		if s.stars.count()==3:
+			next = "All three signals unlock daily inspection trains." if s.line.count()<3 else "Visit the signal line for today’s inspection."
+		elif not d.publishing():
 			next = "Finish all three buildings on North Row to print the Gazette."
 		elif s.replies!=7:
 			next = "Collect a mail reply from each town to welcome guests at the Copper Hotel."

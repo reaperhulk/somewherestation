@@ -18,7 +18,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -783,6 +783,7 @@ func run():
 	await capture("resume")
 	await check_garden()
 	await check_stars()
+	await check_signals()
 	await check_busy_planner()
 	await check_connections()
 	print("Desk tests passed")
@@ -1335,6 +1336,7 @@ func check_almanac():
 func check_busy_planner():
 	# Recreate a trip where both hotel bookings, a photo stop, a recipe,
 	# mail, an exchange and printing all compete for space on the sheet.
+	game.service.line = preload("res://signal_line.gd").new()
 	game.service.stars = preload("res://stars.gd").new()
 	game.service.garden = preload("res://garden.gd").new()
 	var s = game.service
@@ -1530,6 +1532,54 @@ func check_stars():
 	ui.choose(3)
 	assert(s.register.entries[0].charges["Star club"]==22)
 	game._process(14.1)
+
+func check_signals():
+	var s = game.service
+	projects_key()
+	await capture("signal-projects")
+	press("Signal line")
+	await capture("signal-offer")
+	for site in 3:
+		press("Start "+s.line.SITES[site])
+		for leg in 3:
+			var key: int = s.line.routes(s.day).front()
+			if site==1 and leg==0: await capture("signal-circuit")
+			press(s.TOWNS[key/3]+" passengers")
+			assert(ui.planner.selected==key and "Signals" in ui.planner.cells[key].text)
+			assert(s.line.task() in ui.planner.notes.text)
+			if site==1 and leg==1: await capture("signal-plan")
+			press("Book this trip")
+			ui.choose(3)
+			assert(game.moving and game.semaphores.posts.size()==site)
+			game._process(14.1)
+			projects_key()
+			press("Signal line")
+		assert(game.semaphores.posts.size()==site+1)
+		assert(game.semaphores.multimesh.instance_count==(site+1)*23)
+		press("Watch "+s.line.SITES[site])
+		ui.controls.hide()
+		game.update_view()
+		await capture(["signal-creek","signal-north","signal-east"][site])
+		ui.controls.show()
+		projects_key()
+		press("Signal line")
+	await capture("signal-inspection")
+	var key: int = s.line.routes(s.day)[0]
+	press(s.TOWNS[key/3]+" passengers")
+	press("Book this trip")
+	ui.choose(3)
+	assert(s.register.entries[0].charges["Signal line"]==32)
+	game.signal_view(1)
+	ui.controls.hide()
+	for frame in 140:
+		game._process(0.1)
+		if frame==51:
+			assert(game.semaphores.angles[1]>0.8)
+			await capture("signal-clear")
+		if frame==70: assert(game.semaphores.angles[1]==0)
+	game._process(0.2)
+	assert(not game.moving and game.semaphores.angles[0]>0.8)
+	ui.controls.show()
 
 func check_connections():
 	game.free()

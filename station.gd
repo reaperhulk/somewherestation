@@ -13,6 +13,7 @@ var platform_light := OmniLight3D.new()
 const SAVE := "user://station.cfg"
 var persist := true
 var service = preload("res://service.gd").new()
+var semaphores := preload("res://semaphores.gd").new()
 var path := Curve3D.new()
 var cars := []
 var mechanism := preload("res://motion.gd").new()
@@ -66,6 +67,7 @@ var peak_faces := 0
 
 func _ready():
 	add_child(scenery)
+	add_child(semaphores)
 	scenery.landscape(path)
 	add_child(tunnel)
 	add_child(party)
@@ -139,6 +141,7 @@ func _ready():
 		if service.mail_open:
 			scenery.show_mail(service.replies_count())
 		scenery.show_lamps(service.stars.count())
+		semaphores.install(path,service.line.built)
 		if service.garden.funded:
 			grow_garden()
 		if service.level>0:
@@ -457,7 +460,7 @@ func _unhandled_input(event):
 			desk.open("library")
 			return
 		if desk.plan_button.is_visible_in_tree():
-			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","waybill"]:
+			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","waybill"]:
 				desk.open("projects")
 				return
 			if event.keycode==KEY_R and desk.page in ["","projects"]:
@@ -633,6 +636,15 @@ func cycle_bridge():
 	distance = 4.25 if approach else 8.05
 	pitch = 0.57 if approach else 0.32
 	yaw = -0.64 if approach else 2.39
+	update_view()
+
+func signal_view(i: int):
+	reset_view()
+	var frame: Transform3D = semaphores.posts[i]
+	focus = frame*Vector3(0.06,1.46,0)
+	yaw = frame.basis.get_euler().y+(-0.72 if i==0 else 0.42)
+	pitch = 0.17
+	distance = 7.3
 	update_view()
 
 func bridge_view():
@@ -827,6 +839,7 @@ func position_train():
 		metres += length
 	mechanism.advance(metres,persist and not muted)
 	travelled = progress
+	if not semaphores.posts.is_empty(): semaphores.advance(progress)
 	for i in cars.size():
 		var offset := fposmod(3.55-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
@@ -910,6 +923,7 @@ func _process(delta):
 			if service.fair.built[2]:
 				scenery.crane.start()
 			scenery.show_lamps(service.stars.count())
+			semaphores.install(path,service.line.built)
 			if planting:
 				grow_garden()
 				planting = false

@@ -334,6 +334,12 @@ func update():
 			hint = "Press J for "+("tonight’s class." if sky.count()==3 else "the next star on the chart.")
 			if sky.options(s.day).is_empty():
 				hint = "Chart complete    •    Press J to choose another sky."
+	if s.stars.count()==3 and s.district.pledge<0 and not game.moving:
+		var extra: int = s.line_pay(s.manifest[0],s.manifest[1])
+		if extra:
+			hint = "%s    /    +$%d"%[s.line.task(),extra]
+		elif not (s.done&3) and s.line.count()<3:
+			hint = "Signal line    •    Press J to "+("choose a site." if s.line.site<0 else s.line.task().to_lower()+".")
 	if s.day==1 and not game.moving:
 		if not (s.done&3):
 			hint = "Start with Passengers. Choose a town for your first train."
@@ -425,6 +431,8 @@ func open(which: String):
 				town()
 		"library":
 			library_board()
+		"signals":
+			signal_board()
 		"stars":
 			star_club()
 		"charts":
@@ -1512,6 +1520,8 @@ func star_club():
 			button(sheet,"%s    •    %s passengers, %s freight"%[name_text,s.TOWNS[key/3],s.TOWNS[key%3]],preview_route.bind(key),RED)
 	if sky.count():
 		button(sheet,"Visit the lanterns    /    %d of 3"%sky.count(),view.bind(game.lantern_view))
+	if sky.count()==3:
+		button(sheet,"Signal line    /    Three sites",open.bind("signals"))
 	button(sheet,"Choose a chart",open.bind("charts"))
 	button(sheet,"Station projects",open.bind("projects"),INK)
 
@@ -1547,3 +1557,36 @@ func waybill():
 		button(sheet,"Preview connection    /    %d %s    •    +$%d"%[count,"stamp" if count==1 else "stamps",s.pair_quote(p,f)],preview_route.bind(key),RED)
 	button(sheet,"Next town    /    "+s.TOWNS[(i+1)%3],read_waybill.bind((i+1)%3))
 	button(sheet,"Back to Main Street",open.bind("town"),INK)
+
+func start_signal(i: int):
+	if s.line.commission(s,i):
+		game.store_progress()
+		open("signals")
+
+func signal_board():
+	var line = s.line
+	sheet.add_theme_constant_override("separation",7)
+	heading("Signal line    /    %d of 3    •    $%d"%[line.count(),s.funds])
+	if line.site<0 and line.count()<3:
+		copy("“From the school roof we can see three bends in the line. Could we put up a signal at each one?”   — Ben")
+		copy("Choose a site. Three trains will bring the mast, blade and lamp. Each freight town sends the next crew.")
+		for i in 3:
+			if not line.built[i]:
+				button(sheet,"Start "+line.SITES[i]+"    /    $%d"%line.COST,start_signal.bind(i),RED).disabled = s.funds<line.COST
+	elif line.site>=0:
+		label(sheet,"%s    •    %d / 3    •    %s"%[line.SITES[line.site],line.leg+1,line.task()],19,GREEN,true)
+		copy("Pick a crew. Its town will receive the last load of the circuit." if line.leg==0 else "The freight has arrived. Take the next crew from its town and bring the circuit back to "+s.TOWNS[line.first]+".")
+	else:
+		copy("The line is open. Each morning a different crew can inspect the signals. Watch the arm dip to clear the train and rise behind the engine.")
+	if s.district.pledge>=0:
+		copy("Signal crews wait during donated trips.")
+	else:
+		for key in line.routes(s.day):
+			var p: int = key/3
+			var f: int = key%3
+			button(sheet,"%s passengers    •    %s freight    /    +$%d"%[s.TOWNS[p],s.TOWNS[f],s.line_pay(p,f)],preview_route.bind(key),RED)
+	for i in 3:
+		if line.built[i]:
+			copy(line.LETTERS[i])
+			button(sheet,"Watch "+line.SITES[i],view.bind(game.signal_view.bind(i)))
+	button(sheet,"Station projects",open.bind("projects"),INK)

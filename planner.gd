@@ -18,6 +18,8 @@ func effects(s, p: int, f: int) -> Array:
 		if d.assignment()==f:
 			result.append(s.TOWNS[p]+" Gazette story")
 		return result
+	if s.line_pay(p,f):
+		result.append("%s +$%d"%[s.line.task(),s.line_pay(p,f)])
 	var star: int = s.observation(p,f)
 	if star>=0:
 		result.append("%s +$%d"%[s.stars.NAMES[s.stars.chart][star],s.stars.reward(star)])
@@ -69,6 +71,8 @@ func tag(s, p: int, f: int) -> String:
 		return "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.line_pay(p,f):
+		return "Signals"
 	if s.observation(p,f)>=0:
 		return "Star club"
 	if s.garden.action(p,f)!="":

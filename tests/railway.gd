@@ -286,6 +286,25 @@ func check_track(game):
 			else:
 				assert(not bed.is_empty() and is_equal_approx(bed.position.y,0.045))
 	valley.free()
+	# Sweep the same conservative 2.22 by 0.71 half-extents as the tunnel.
+	# Include the ladder and the rotating counterweight on the track side.
+	var line := preload("res://semaphores.gd").new()
+	line.install(path,[true,true,true])
+	var cliffs := TriangleMesh.new()
+	assert(cliffs.create_from_faces(game.scenery.mesas.mesh.get_faces()))
+	for i in 3:
+		for step in 31:
+			var pivot: Transform3D = line.posts[i]*Transform3D(Basis(Vector3.BACK,step*0.92/30.),line.PIVOT)
+			for y in [-0.1,0.1]:
+				for z in [-0.035,0.035]:
+					assert(cliffs.intersect_segment(pivot.origin,pivot*Vector3(-1.15,y,z)).is_empty())
+		for j in range(-150,151):
+			var car := path.sample_baked_with_rotation(line.OFFSETS[i]+j*0.02,true)
+			for z in [-0.19,0.19]:
+				var corner: Vector3 = line.posts[i]*Vector3(0.35,0,z)
+				var local := car.affine_inverse()*corner
+				assert(absf(local.z)>2.22 or absf(local.x)>0.71)
+	line.free()
 	return true
 
 func check_clearance(game):

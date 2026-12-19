@@ -359,5 +359,23 @@ func check():
 	root.add_child(g)
 	assert(g.scenery.lamps==3 and "3 of 3 charts" in g.desk.cover.message.text)
 	assert(g.service.register.entries[0].charges["Star club"]==80)
+	g.desk.cover.enter_station()
+	g.desk.start_signal(0)
+	assert(g.service.line.site==0)
+	for pair in [[1,0],[0,2],[2,1]]:
+		assert(g.service.book_pair(pair[0],pair[1]))
+		g.act(3)
+		assert(g.moving)
+		paid = g.service.funds
+		g.free()
+		g = Station.instantiate()
+		root.add_child(g)
+		assert(g.service.funds==paid and not g.moving)
+		if pair[0]!=2:
+			assert(g.semaphores.posts.is_empty())
+			g.desk.cover.enter_station()
+	assert(g.semaphores.posts.has(0) and g.semaphores.clear[0])
+	assert("1 of 3 in service" in g.desk.cover.message.text)
+	assert(g.service.register.entries[0].charges["Signal line"]==110)
 	print("Launch tests passed")
 	quit()

@@ -187,6 +187,22 @@ For example, send both bookings to Cottonwood for Megrez. Next, choose Alioth (C
 
 Each new observation pays $22, with $80 for the last star on each chart. The children hang a lantern on the depot when the train returns. Choose **Visit the lanterns** and press **L** for dusk. Finishing all 19 stars unlocks a rotating **Night class** on each chart. Teaching a class earns $22 and keeps your completed charts intact.
 
+### The signal line
+
+Complete Marta’s three charts and open **J → Signal line**. Ben has found three places where the schoolchildren can watch No. 7. Pick a site and pay $120 to start a semaphore. You can build the three sites in any order.
+
+Each signal takes three trips. Choose one of the two starting crews. On each leg, your freight destination becomes the passenger town for the next train. For example, the creek signal can take this circuit.
+
+| Work | Passengers | Freight | Extra pay |
+| --- | --- | --- | ---: |
+| Set the mast | Cottonwood | Red Bluff | $18 |
+| Fit the blade | Red Bluff | Silver Bend | $24 |
+| Test the lamp | Silver Bend | Cottonwood | $110 |
+
+Click a route to preview it in the planner. Donated and unrelated trips leave your circuit in place. After the third leg, read the letter and choose **Watch** at that site. Dispatch a train from this view to see the red arm dip and the lamp change from red to warm white. The arm returns to horizontal as the engine passes.
+
+With all three signals working, a daily inspection pays $32 extra. The six possible pairs of different towns rotate through the week. Missing a day carries no penalty.
+
 ### Controls
 
 | Control | Action |
@@ -233,7 +249,7 @@ Install matching release templates via Godot. Run these from the checkout with g
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
-- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The twelve crops share a single 400 × 720 texture. Opening the directory uses no extra 3D views.
+- To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The thirteen crops share a single 400 × 840 texture. Opening the directory uses no extra 3D views.
 - Extract the **Linux-views** artifact and open `index.html` in Safari to compare Eco, Balanced and Ultra. Select a camera angle, choose two presets and drag the divider. Keep the PNG files beside the page. The gallery below the comparison links to the full-size campaign captures. The same page is generated locally as `build/index.html`.
 - `godot -- --portrait` writes the locomotive portrait and a close view of the cab and rods to `build/engine.png` and `build/cab.png`.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the water crane filling the tender, the full 16-second dedication ride, the departure of No. 7, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the eight films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
@@ -357,6 +373,8 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Occupied passenger coach at dusk | 64 | 168,670 |
 
 The street cameras lift the depot and platform out together. The porch tour also hides the fair by trimming the visible range of each shared batch. The fair overview went from 28 calls and 94,006 primitives to 26 and 91,334. The full layout at dusk stayed at 75 calls and grew from 109,570 primitives to 109,834. Storefronts use the roof shader’s standing seams. A single pane replaces four smaller boxes per ground-floor window. The new glass shader projects two layers behind the frame, so the geometry counts do not capture the full cost of shading the rooms.
+
+The three semaphores share a single shadowless MultiMesh. Each adds 23 boxes, or 276 triangles. Only the blade, stripe and counterweight change transforms during a swing. The lamp changes color at the clear position. No signal geometry is allocated until the first installation.
 
 The three star club lanterns add 30 boxes to the depot’s existing glass and trim batches. Only earned lanterns draw, and the platform cutaway hides them. The stars on the panes use the glass shader. The school charts draw only while their ledger is open.
 

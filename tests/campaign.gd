@@ -548,7 +548,53 @@ func check_garden(s) -> bool:
 		assert(not s.garden.funded and s.almanac.volumes()==3)
 	return true
 
+func check_signals(s) -> bool:
+	var funds: int = s.funds
+	s.funds = 119
+	assert(not s.line.commission(s,1))
+	s.funds = funds
+	for site in [2,0,1]:
+		var before: int = s.funds
+		assert(s.line.commission(s,site) and s.funds==before-120)
+		assert(not s.line.commission(s,0))
+		assert(s.line.routes(s.day).size()==2)
+		assert(s.book_pair(0,0) and s.dispatch()>0 and s.line.leg==0)
+		var towns := []
+		for leg in 3:
+			var key: int = s.line.routes(s.day).back()
+			var p := key/3
+			var f := key%3
+			assert(p not in towns and p!=f)
+			towns.append(p)
+			assert(s.line_pay(p,f)==[18,24,110][leg])
+			if leg==1:
+				assert(s.donate(0,1) and s.line_pay(p,f)==0 and s.select(1,1))
+				assert(s.dispatch()>0 and s.line.leg==leg)
+			assert(s.book_pair(p,f))
+			var amount: int = s.quote()
+			assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2)
+			assert(s.line.site==site and s.line.leg==leg and key in s.line.routes(s.day))
+			assert(s.dispatch()==amount and s.register.entries[0].charges["Signal line"]==[18,24,110][leg])
+		assert(s.line.built[site] and not s.line.commission(s,site))
+	var visits := []
+	for i in 6:
+		var key: int = s.line.routes(s.day)[0]
+		assert(key not in visits and s.line_pay(key/3,key%3)==32)
+		visits.append(key)
+		assert(s.book_pair(key/3,key%3) and s.dispatch()>0)
+	assert(s.save_game(SLOT,2)==OK and s.restore(SLOT)==2)
+	assert(s.line.count()==3 and s.register.entries[0].charges["Signal line"]==32)
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	var blank := [false,false,false]
+	for bad in [false,[],[blank,0,0,1],[blank,-1,2,2],[blank,0,1,0],[blank,4,-1,0],[blank,1,false,1],[[true,false,false],0,-1,0]]:
+		data.set_value("station","line",bad)
+		assert(data.save(SLOT)==OK and s.restore(SLOT)==2)
+		assert(s.stars.count()==3 and s.line.site==-1 and s.line.count()==0)
+	return true
+
 func check_stars(s) -> bool:
+	assert(not s.line.commission(s,0))
 	assert(s.stars.chart==-1 and s.observation(1,1)<0)
 	s.stars.chart = 0
 	assert(s.observation(1,1)==3 and s.observation(0,2)<0)
@@ -572,6 +618,7 @@ func check_stars(s) -> bool:
 			assert(s.register.entries[0].charges["Star club"]==(80 if complete else 22))
 		if i!=2: assert(s.stars.options(s.day).is_empty())
 	assert(s.stars.count()==3)
+	assert(check_signals(s))
 	for i in 9:
 		var key: int = s.stars.ROUTES[2][s.day%7]
 		assert(s.book_pair(key/3,key%3) and s.dispatch()>0)

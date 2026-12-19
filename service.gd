@@ -39,6 +39,7 @@ var fair := preload("res://fair.gd").new()
 
 var district := preload("res://district.gd").new()
 
+var line := preload("res://signal_line.gd").new()
 var stars := preload("res://stars.gd").new()
 var garden := preload("res://garden.gd").new()
 var almanac := preload("res://almanac.gd").new()
@@ -54,6 +55,9 @@ func fund_garden() -> bool:
 	funds -= garden.COST
 	garden.funded = true
 	return true
+
+func line_pay(p: int, f: int) -> int:
+	return line.pay(p,f,day) if district.pledge<0 else 0
 
 func observation(p: int, f: int) -> int:
 	return stars.match_star(p,f,day) if district.pledge<0 else -1
@@ -247,14 +251,16 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var wire_pay := wire_bonus(passenger,freight)
 	var ink := print_bonus(passenger,freight)
 	var flowers := garden_pay(freight)
+	var relay := line_pay(passenger,freight)
 	var sky := stars.reward(observation(passenger,freight))
 	if receipt!=null:
 		if tour: receipt["Traveling exhibition"] = tour
 		if wire_pay: receipt["Telegraph"] = wire_pay
 		if ink: receipt["Almanac reprint" if almanac.pages.size()==9 else "Children’s almanac"] = ink
+		if relay: receipt["Signal line"] = relay
 		if sky: receipt["Star club"] = sky
 		if flowers: receipt["Platform garden"] = flowers
-	return tickets+tour+wire_pay+ink+flowers+sky
+	return tickets+tour+wire_pay+ink+flowers+sky+relay
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -352,6 +358,9 @@ func dispatch() -> int:
 		if star>=0:
 			last_report = stars.observe(star)
 			notes.append(last_report)
+		if charges.has("Signal line"):
+			last_report = line.deliver(town)
+			notes.append(last_report)
 		if last_report=="":
 			last_report = "Regular valley service."
 	else:
@@ -405,6 +414,8 @@ func save_game(path: String, quality: int) -> Error:
 		data.set_value("station","telegraph",[wire.stage,wire.typed])
 	if library.funded:
 		data.set_value("station","library",[library.held,library.packed,library.seen])
+	if line.site>=0 or line.count():
+		data.set_value("station","line",[line.built,line.site,line.first,line.leg])
 	if stars.chart>=0:
 		data.set_value("station","stars",[stars.chart,stars.marks])
 	if garden.funded:
@@ -461,6 +472,7 @@ func restore(path: String) -> int:
 			done |= 4
 	district = preload("res://district.gd").new()
 	show = preload("res://exhibition.gd").new()
+	line = preload("res://signal_line.gd").new()
 	stars = preload("res://stars.gd").new()
 	garden = preload("res://garden.gd").new()
 	almanac = preload("res://almanac.gd").new()
@@ -497,4 +509,6 @@ func restore(path: String) -> int:
 		garden.restore(data.get_value("station","garden",false))
 	if garden.history.size()==6:
 		stars.restore(data.get_value("station","stars",false))
+	if stars.count()==3:
+		line.restore(data.get_value("station","line",false))
 	return state[4]
