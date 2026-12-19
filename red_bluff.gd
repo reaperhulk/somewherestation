@@ -4,6 +4,7 @@ const Model = preload("res://model.gd")
 const Track = preload("res://track.gd")
 const START := 28
 const END := 122
+var stand := preload("res://switch_stand.gd").new()
 var route := Curve3D.new()
 var section := Curve3D.new()
 var track := Track.new()
@@ -76,6 +77,8 @@ func local_offset(progress: float, parked: float) -> float:
 
 func build(game):
 	alignment(game.path)
+	add_child(stand)
+	stand.build(section)
 	var terrain := preload("res://valley.gd").new()
 	var model := Model.new()
 	add_child(model)

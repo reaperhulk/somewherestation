@@ -40,6 +40,8 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(game.projection.get_global_rect()))
 	elif ui.page=="special":
 		assert(root.get_visible_rect().encloses(game.special.get_global_rect()))
+	elif ui.page=="creek_switch":
+		assert(root.get_visible_rect().encloses(ui.switch_panel.get_global_rect()))
 	elif ui.page=="cover":
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
@@ -6371,6 +6373,24 @@ func check_red_bluff():
 		var joint: Vector3 = branch.rail.positions[i]
 		var at: float = branch.route.get_closest_offset(joint)
 		assert(branch.route.sample_baked(at).distance_to(joint-Vector3.UP*.18)<.002)
+	var original: Vector3 = game.focus
+	case_key(KEY_6)
+	press("Work the creek switch")
+	assert(ui.page=="creek_switch" and not ui.controls.visible and ui.switch_panel.send.disabled)
+	await capture("creek-local")
+	case_key(KEY_2)
+	game._process(.24)
+	assert(is_equal_approx(branch.stand.amount,.5))
+	game._process(.3)
+	assert(branch.stand.amount==1.)
+	await capture("creek-west")
+	case_key(KEY_ENTER)
+	assert(not game.moving and s.day==4)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="west" and ui.controls.visible and game.focus==original and not branch.stand.west)
+	ui.close()
+	game._process(.5)
+	assert(branch.stand.amount==0.)
 	for car in [3,2]:
 		ui.reserve(0,0)
 		ui.reserve(1,1)
@@ -6611,3 +6631,31 @@ func check_red_bluff():
 	assert(not box.visible and not ui.guide.visible)
 	game.tray_view()
 	assert(box.visible and ui.guide.visible)
+	case_key(KEY_6)
+	await capture("creek-book")
+	ui.close()
+	for west in [true,false]:
+		ui.reserve(0,0 if west else 1)
+		ui.reserve(1,0 if west else 2)
+		ui.choose(2)
+		var before: int = s.day
+		var expected: int = s.funds+s.quote()
+		case_key(KEY_6)
+		press("Work the creek switch")
+		case_key(KEY_RIGHT)
+		assert(ui.switch_panel.send.disabled!=west)
+		if not west: case_key(KEY_LEFT)
+		game._process(.5)
+		if west: case_key(KEY_ENTER)
+		else: ui.switch_panel.send.pressed.emit()
+		assert(game.moving and game.westbound()==west and not game.follow and ui.controls.visible)
+		assert(s.day==before+1 and s.funds==expected)
+		if west:
+			game._process(1.35)
+			await capture("creek-passing")
+			game._process(.42)
+			game.beside_cab(true)
+			await capture("creek-cab")
+		game._process(branch.duration)
+		game._process(.5)
+		assert(not game.moving and branch.stand.amount==0. and s.day==before+1)

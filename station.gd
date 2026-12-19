@@ -370,13 +370,13 @@ func play_effect(sample: AudioStream):
 func westbound() -> bool:
 	return bluff!=null and bluff.active
 
-func run_west():
+func run_west(ride := true):
 	if moving or not bluff or not Bluff.eligible(service): return
 	desk.close()
 	bluff.start(self)
 	act(3)
 	if persist and moving: porch_music.depart(self,service.bluff_street.count())
-	engine_view()
+	if ride: engine_view()
 	update_view()
 
 func whole_line():
@@ -427,6 +427,7 @@ func act(i):
 			street.display_train(service.yard)
 		if street and street.brands and (street.brands.tags!=9-service.spares.dates.count(0) or street.brands.replies!=service.spares.replies.size()):
 			street.mark_crates(service)
+		if bluff: bluff.stand.west = westbound()
 		chime.silence()
 		scenery.crane.clear_track(scenery.platform.parts)
 		if street_mode or platform_mode or not town.visible:
@@ -767,6 +768,9 @@ func _unhandled_input(event):
 			return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
+		return
+	if desk.switch_panel:
+		desk.switch_panel.handle(event)
 		return
 	if projection:
 		projection.handle(event)
@@ -1968,6 +1972,7 @@ func update_view():
 			plume.emitting = near_stall
 
 func _process(delta):
+	if bluff: bluff.stand.advance(delta)
 	if persist: porch_music.advance(self,delta)
 	if chime.remaining>0:
 		chime.advance(delta)
@@ -2032,6 +2037,7 @@ func _process(delta):
 				travelled = maxf(0.,travelled-bluff.extra)
 				if bluff.neighbors: bluff.neighbors.stop_visit()
 				bluff.active = false
+				bluff.stand.west = false
 			journey = 0
 			moving = false
 			if service.mail_open:

@@ -101,6 +101,7 @@ var practice
 var prior_receipt
 var preview_cell := -1
 var loading_view: Button
+var switch_panel
 var bluff_shop := 0
 var west_button: Button
 var footer := HBoxContainer.new()
@@ -514,6 +515,10 @@ func update():
 		actions[0].text = "1   Picnic guest\n"+guest
 		instruction.text = "Ride with "+guest+"    •    1 to plan the picnic together"
 
+func work_switch():
+	switch_panel = preload("res://creek_switch.gd").new()
+	switch_panel.show_switch(self)
+
 func choose(index: int):
 	if game.moving:
 		if index==1 and page=="" and s.tags.aboard>=0:
@@ -926,6 +931,7 @@ func open(which: String):
 			var shop_detail: String = "Open the "+s.bluff_street.SHOPS[shop].to_lower() if shop>=0 else "%d of 5 open"%s.bluff_street.count()
 			button(sheet,"Bluff Street    /    "+shop_detail,open.bind("bluff_book"))
 			if s.bluff_street.count()==5: button(sheet,s.parcels.caption(s),open.bind("parcels"),RED)
+			button(sheet,"Work the creek switch",work_switch)
 			button(sheet,"Visit Red Bluff",view.bind(game.west_view))
 			button(sheet,"See the whole railway",view.bind(game.whole_line))
 			button(sheet,"Back to the local train",close,INK)
