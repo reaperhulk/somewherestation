@@ -55,7 +55,31 @@ func check_caps(n: int):
 			expected += (original[k+2]-original[k]).cross(original[k+1]-original[k]).length()*0.5
 		assert(absf(area-expected)<0.000001)
 
+func check_casks():
+	var model = preload("res://model.gd").new()
+	var center := Vector3(-4.3,0.57,5.68)
+	model.cask(center,0.48,0.49,"b57742",1.38)
+	assert(model.groups[1].size()==2)
+	for half in 2:
+		var ring: Array = model.groups[1][half]
+		var pose: Transform3D = ring[0]
+		assert(ring[2].r==32+half)
+		assert(pose.basis.get_scale().is_equal_approx(Vector3(0.48,0.245,0.48)))
+		assert((pose*Vector3(0,0.5-half,0)).is_equal_approx(center))
+	model.free()
+	for request in ["Apple barrels","Wildflower honey"]:
+		var cargo = preload("res://freight.gd").new()
+		cargo.prepare(request)
+		assert(cargo.packing=="barrel" and cargo.actors.size()==2)
+		for cart in cargo.actors:
+			var drums: Array = cart[2].filter(func(part): return part[0]==1 and part[3]==0)
+			assert(drums.size()==2)
+			for half in 2:
+				assert(drums[half][2].basis.get_scale().is_equal_approx(Vector3(0.535,0.2795,0.535)))
+		cargo.free()
+
 func _init():
+	check_casks()
 	check_caps(12)
 	check_caps(16)
 	check_sphere(5,1)

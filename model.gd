@@ -446,12 +446,19 @@ func mail_desk():
 			part(slot+Vector3(0,0.009*(3+i+j),0.171),Vector3(0.024,0.018*(3+i+j),0.107),"ac3020")
 		mail_sizes.append(groups[0].size())
 
+# Two opposed tapers reuse the drum batch. The shader continues the staves
+# across the waist and fits the hoops, lid and bung to the same surfaces.
+const CASK := 32
+
+func cask(center: Vector3, diameter: float, height: float, oak: String, turn: float):
+	for half in 2:
+		var y := (half-0.5)*height*0.5
+		part(center+Vector3.UP*y,Vector3(diameter,height*0.5,diameter),oak,Vector3(0,turn,0),1,CASK+half)
+
 func depot():
 	for x in [-4.3,4.4]:
 		for z in [5.68,5.12]:
-			part(Vector3(x,0.57,z),Vector3(0.46,0.49,0.46),"a46334",Vector3.ZERO,1)
-			for y in [0.43,0.7]:
-				part(Vector3(x,y,z),Vector3(0.48,0.045,0.48),IRON,Vector3.ZERO,1)
+			cask(Vector3(x,0.57,z),0.48,0.49,"b57742" if z>5.5 else "986138",x+z)
 	platform = preload("res://platform.gd").new()
 	platform.build(self)
 	house(-1,4.1,5.6,1.95,"b0875c",true)

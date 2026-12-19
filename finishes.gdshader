@@ -27,7 +27,19 @@ void vertex(){
 		material = 0.0;
 	}
 	// Only the front face carries lettering. The frame and back stay wood.
-	if (material>28.5) {
+	if (material>=32.) {
+		// The two half drums share the widest ring and its radial normals.
+		float h = VERTEX.y + material - 32.5;
+		VERTEX.xz *= 1. - abs(h)*0.161;
+		if (n.y<0.1) {
+			NORMAL = normalize(NORMAL + vec3(0.,h*0.161,0.));
+			object_p.xy = vec2(UV.x*16.,h);
+			metres = vec2(h*size.y,UV.x*3.14159*size.x);
+			material = 32.;
+		} else {
+			material = 33.;
+		}
+	} else if (material>28.5) {
 		// Flatten the palm along the wrist and round the fingertips.
 		if (material==31.0) {
 			VERTEX.z *= 0.72;
@@ -104,6 +116,33 @@ void fragment(){
 		ALBEDO = mix(paint,vec3(0.081,0.073,0.076)+max(0.,reflection)*vec3(0.16,0.22,0.27),glass);
 		ROUGHNESS = 0.34;
 		EMISSION = vec3(1.,0.396,0.074)*glass*fill*(material<14.5 ? 0.35 : 1.67)*dusk;
+	} else if (material>31.5) {
+		bool lid = material>32.5;
+		float plank = lid ? object_p.z*5.+0.5 : object_p.x;
+		float aa = clamp(fwidth(plank)*0.5,0.006,0.49);
+		float groove = smoothstep(0.45-aa,0.493+aa,abs(fract(plank)-0.5));
+		float tint = fract(floor(plank)*0.618);
+		ALBEDO *= mix(0.82+0.38*tint-0.64*groove,0.94,smoothstep(0.19,0.48,aa));
+		if (lid) {
+			float r = length(object_p.xz);
+			float blur = clamp(fwidth(r)*0.5,0.003,0.09);
+			float rim = smoothstep(0.405-blur,0.419+blur,r);
+			float plug = length(object_p.xz-vec2(0.18,0.));
+			ALBEDO *= 1.-0.71*rim+0.9*smoothstep(0.427-blur,0.446+blur,r);
+			ALBEDO = mix(ALBEDO,vec3(0.071,0.029,0.012),1.-smoothstep(0.05-blur,0.063+blur,plug));
+		} else {
+			float h = abs(object_p.y);
+			float edge = min(abs(h-0.32),abs(h-0.86));
+			float blur = clamp(fwidth(object_p.y)*0.5,0.005,0.17);
+			float hoop = 1.-smoothstep(0.047-blur,0.061+blur,edge);
+			float lip = smoothstep(0.028-blur,0.051+blur,edge);
+			float stud = length(vec2((fract(plank*0.25)-0.5)*1.5,edge));
+			float rivet = 1.-smoothstep(0.017-blur,0.033+blur,stud);
+			ALBEDO *= 0.54+0.46*smoothstep(0.05-blur,0.105+blur,edge);
+			ALBEDO = mix(ALBEDO,vec3(0.036,0.031,0.029)*(0.5+wear+lip*1.86+rivet*3.),hoop);
+			METALLIC = hoop*0.64;
+			ROUGHNESS -= hoop*0.4;
+		}
 	} else if (material>28.5) {
 		NORMAL = N;
 		ALBEDO = paint*(0.86+0.12*wear);

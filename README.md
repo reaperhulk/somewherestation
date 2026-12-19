@@ -436,8 +436,11 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Revised terrain strips | 60 / 80,530 | 60 / 84,398 | 74 / 114,216 |
 | Before cab animation, 3f1845b | 61 / 81,306 | 61 / 85,174 | 75 / 114,288 |
 | Animated engine crew | 61 / 82,506 | 61 / 86,374 | 75 / 116,088 |
+| Tapered oak casks | 61 / 82,154 | 61 / 86,022 | 75 / 115,560 |
 
-The wide route retained the same peak draw counts across the three presets. Primitives rose by 1,200 on Eco and Balanced and 1,800 on Ultra. In the Balanced pilot view the two faces add one camera draw. Total primitives there rose from 86,116 to 88,716 including the crew’s clothing and shadows. The earlier counters came from Linux CI and the new ones from local Linux software Vulkan. Neither run measures Apple GPU frame rates.
+The depot casks and apple and honey shipments use two tapered halves apiece. Four iron hoops, rivets, stave joints and a fitted lid share those surfaces. Each depot cask now takes 88 triangles per pass, down from 132. Each freight cask dropped from 220 to 88. The route counters include the depot. They do not measure the extra shading on visible casks or predict Mac frame rates.
+
+Adding the engine crew kept peak draw counts steady across the three presets. Primitives rose by 1,200 on Eco and Balanced and 1,800 on Ultra. In the Balanced pilot view the two faces add one camera draw. Total primitives there rose from 86,116 to 88,716 including the crew’s clothing and shadows. The earlier counters came from Linux CI and the new ones from local Linux software Vulkan. Neither run measures Apple GPU frame rates.
 
 The storefronts and fair stalls use the same plank shader as the depot. The three porches have 23 boards each and the stalls have 16 each. Their original outer dimensions and step heights remain intact. Drawing the seams on six solid decks saves 1,332 triangles per full pass. The narrow gaps between boards no longer let light through.
 

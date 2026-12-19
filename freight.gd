@@ -242,10 +242,7 @@ func load_parts(pos: Vector3, request: String):
 					part(p+Vector3(0,0.205+edge*0.198,side*0.16),Vector3(0.53,0.018,0.048),BRASS if metal else IRON)
 					part(p+Vector3(edge*0.259,0.205,side*0.16),Vector3(0.014,0.4,0.048),BRASS if metal else IRON)
 		"barrel":
-			part(pos,Vector3(0.514,0.559,0.514),"b0703c",Vector3.ZERO,1)
-			part(pos+Vector3.UP*0.286,Vector3(0.481,0.02,0.481),oak,Vector3.ZERO,1)
-			for y in [-0.225,0,0.225]:
-				part(pos+Vector3.UP*y,Vector3(0.535,0.042,0.535),IRON,Vector3.ZERO,1)
+			cask(pos,0.535,0.559,"be8046",0.67)
 		"paper":
 			for i in 4:
 				var center := p+Vector3(0,0.056+i*0.114,0)
