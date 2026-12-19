@@ -566,6 +566,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","picnic",picnic.dates+picnic.visits)
 		data.set_value("station","picnic_votes",picnic.votes)
 		if picnic.songs: data.set_value("station","picnic_songs",picnic.songs)
+		if picnic.duets: data.set_value("station","picnic_duets",picnic.duets)
 		if picnic.target>=0: data.set_value("station","ticket_target",picnic.target)
 		if picnic.collected():
 			data.set_value("station","homeward",picnic.tickets)
@@ -712,6 +713,7 @@ func try_restore(path: String) -> int:
 	picnic.restore(self,data.get_value("station","picnic",false))
 	picnic.restore_votes(data.get_value("station","picnic_votes",false))
 	picnic.restore_songs(data.get_value("station","picnic_songs",0))
+	picnic.restore_duets(data.get_value("station","picnic_duets",0))
 	picnic.restore_tickets(self,data.get_value("station","homeward",false))
 	picnic.mark(data.get_value("station","ticket_target",-1))
 	supper = preload("res://supper.gd").new()

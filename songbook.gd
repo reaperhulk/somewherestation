@@ -20,7 +20,10 @@ static func describe(ui, slot: int, info: Label):
 	var action: String = ["Game","Music"][slot%2]
 	var detail := ""
 	match status(s,slot):
-		"Play": detail = "Play again whenever you like."
+		"Play":
+			if trip.duets & (1<<slot): detail = "Duet played. Play again to hear the ending."
+			elif trip.paired(slot): detail = "Both tunes learned. Open this tune for a new duet."
+			else: detail = "Learn the other tune in this row to play a duet."
 		"Learn": detail = "Play all seven notes to keep this tune."
 		"Invite": detail = "Invite the crew in the picnic book first."
 		"Vote": detail = "Sit with "+name+" and choose "+action+"."

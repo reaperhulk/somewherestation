@@ -107,6 +107,8 @@ After voting, choose **Play the mandolin**. Follow the moving gold ring and answ
 
 Each of the nine guests teaches one game tune and one song. Your first window-seat choice sets the final two notes. Complete all seven notes to save a tune. **Next tune** cycles through the current lesson and the tunes you’ve learned at earlier picnics. Starting a new lesson resets any unfinished phrase. When a guest returns three picnics later, choose the other vote to learn the other tune.
 
+Once you learn both tunes from a guest, open either one and press **D** for a duet. Play the opening five notes, the other tune’s five-note answer and your original two-note ending. The guest accompanies you on the low strings. Start with the opposite tune to hear a different closing story. The game saves all 18 performances individually. **D** returns to solo play.
+
 Open **Songbook** at the picnic or press **Shift I** at the depot or in the planner. Each guest has a row with a game tune and a song. Use the arrow keys or point to a cell to see its title.
 
 * **Play** reopens a saved tune, even after the guest has gone home. **Learn** opens a lesson from this picnic. Press **Esc** to return to the tune you last played.

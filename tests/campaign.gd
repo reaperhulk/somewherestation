@@ -1401,6 +1401,19 @@ func check_picnics(s) -> bool:
 		library.restore_songs(song_bits)
 		assert(library.learned()==3*(outing+1))
 		assert(library.songs==song_bits)
+		library.restore_duets((1<<18)-1)
+		assert(library.performed()==maxi(0,outing-2)*6)
+	var arrangements := []
+	var replies := []
+	for slot in 18:
+		var duet: String = library.medley(s,slot)
+		assert(duet.length()==12 and duet not in arrangements)
+		assert(duet.begins_with(library.CALLS[slot/2][slot%2]) and duet.ends_with(library.tune(s,slot^1)))
+		arrangements.append(duet)
+		assert(library.DUETS[slot/2][slot%2] not in replies)
+		replies.append(library.DUETS[slot/2][slot%2])
+		assert(not library.perform(slot))
+	assert(not library.perform(-1) and not library.perform(18))
 	for number in range(1,10):
 		for ballot in [-1,0,1]:
 			var visit = preload("res://picnic.gd").new()
@@ -1501,6 +1514,15 @@ func check_picnics(s) -> bool:
 		for key in replays:
 			assert(s.picnic.homeward(s,key)==replays[key])
 	assert(s.picnic.visits==[2,2,2] and s.picnic.collected()==6)
+	for invalid in [-1,1<<18,"7",true]:
+		s.picnic.restore_duets(invalid)
+		assert(s.picnic.duets==0)
+	for slot in 18:
+		assert(s.picnic.perform(slot)==s.picnic.paired(slot))
+		assert(not s.picnic.perform(slot))
+	var played: int = s.picnic.duets
+	assert(played>0 and s.save_game(path,2)==OK and s.restore(path)==2)
+	assert(s.picnic.duets==played)
 	for invalid in [-1,1<<18,"7",true]:
 		s.picnic.songs = 0
 		s.picnic.restore_songs(invalid)

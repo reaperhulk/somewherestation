@@ -692,6 +692,9 @@ func _unhandled_input(event):
 			if event.keycode==KEY_L:
 				desk.mandolin.listen()
 				return
+			if event.keycode==KEY_D and not event.is_command_or_control_pressed():
+				desk.mandolin.toggle_duet()
+				return
 			if event.keycode==KEY_ESCAPE:
 				desk.mandolin.leave()
 				return

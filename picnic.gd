@@ -303,3 +303,50 @@ func outing(slot: int) -> int:
 
 func can_play(slot: int) -> bool:
 	return slot in range(18) and ((songs & (1<<slot))!=0 or lesson(slot/6)==slot)
+
+# Lead with either five-note call. The other guest tune answers before
+# the two-note cadence the passenger chose on their first journey.
+const DUETS := [
+	["Marta draws a staff across the map. Your last note lands on the pass.",
+	 "Marta folds the score. A valley full of tiny black birds rises from the page."],
+	["Elena’s boy makes a rabbit bow on the wall. Its long ears keep time.",
+	 "Elena brings the hot pan in on the last beat. The tortillas puff up together."],
+	["Edith sets a question mark on its side. “There. A note with a mind of its own.”",
+	 "The apprentice prints your names in equal type. Edith buys the first copy."],
+	["Ben spins the rope ring on one finger. It falls neatly over the mandolin’s neck.",
+	 "The pony walks a little faster each time Tomás comes to the high part."],
+	["Mrs. Reed passes the last note down the aisle. It comes back an octave higher.",
+	 "A spoon slips from the boy’s hand. Mrs. Reed writes the clatter into the score."],
+	["Inés can tell who picked each apple by the thunk it makes on the table.",
+	 "Inés hangs the score in the orchard. A finch has picked out the first line."],
+	["The little soloist answers from the baggage car. Mr. Bell guesses her in one note.",
+	 "Mr. Bell turns the page for the girl. She waits until he sits down to play his part."],
+	["Ramón marks the rests with white stones. The mule noses two of them together.",
+	 "The canyon wren answers Ramón. For once the two of you let the bird finish."],
+	["The nurse opens her hand. A little silver pick lies among the peppermints.",
+	 "Dr. Chen sings so softly that the fireman takes his boots off to applaud."]
+]
+var duets := 0
+
+func paired(slot: int) -> bool:
+	return slot in range(18) and ((songs>>(slot/2*2))&3)==3
+
+func medley(s, slot: int) -> String:
+	if not paired(slot): return ""
+	return CALLS[slot/2][slot%2]+tune(s,slot^1)
+
+func perform(slot: int) -> bool:
+	if not paired(slot) or duets & (1<<slot): return false
+	duets |= 1<<slot
+	return true
+
+func restore_duets(mask: Variant):
+	if not mask is int or mask not in range(1<<18): return
+	for slot in 18:
+		if mask & (1<<slot): perform(slot)
+
+func performed() -> int:
+	var count := 0
+	for i in 18:
+		if duets & (1<<i): count += 1
+	return count

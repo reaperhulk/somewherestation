@@ -17,6 +17,9 @@ var count: Button
 var strings := []
 var voices := []
 
+var duet := false
+var partner: AudioStreamPlayer
+var together: Button
 var from_book := false
 var lesson := -1
 
@@ -31,6 +34,8 @@ func build(desk, book := false):
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.sheet.add_child(self)
 	message = ui.label(ui.sheet,"",17,ui.INK)
+	message.custom_minimum_size = Vector2(510,48)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var keyboard := HBoxContainer.new()
 	ui.sheet.add_child(keyboard)
 	for i in 4:
@@ -43,6 +48,12 @@ func build(desk, book := false):
 		player.max_polyphony = 3
 		add_child(player)
 		voices.append(player)
+	partner = AudioStreamPlayer.new()
+	partner.pitch_scale = .5
+	partner.volume_db = -13.
+	add_child(partner)
+	voices.append(partner)
+	together = ui.button(ui.sheet,"",toggle_duet)
 	ui.button(ui.sheet,"Listen again    /    L",listen,ui.RED)
 	count = ui.button(ui.sheet,"",browse)
 	ui.button(ui.sheet,"Back to the "+("songbook" if book else "guest")+"    /    Esc",leave,ui.INK)
@@ -53,18 +64,33 @@ func leave():
 	if from_book: ui.song_slot = slot
 	ui.open("songbook" if from_book else "picnic_guest")
 
-func load_tune(index: int):
+func toggle_duet():
+	var trip = ui.s.picnic
+	if not trip.paired(slot):
+		playing = -1
+		message.text = "Learn both Game and Music with "+ui.s.letters.WRITERS[slot/2]+" to play together."
+		queue_redraw()
+		return
+	load_tune(slot,not duet)
+
+func load_tune(index: int, paired := false):
 	var trip = ui.s.picnic
 	slot = index
-	melody = trip.tune(ui.s,slot)
+	duet = paired
+	for voice in voices: voice.stop()
+	melody = trip.medley(ui.s,slot) if duet else trip.tune(ui.s,slot)
 	title.text = trip.PLANS[slot/2][slot%2][0]
 	author.text = ui.s.letters.WRITERS[slot/2]+"    •    "+("Game" if slot%2==0 else "Music")
+	if duet: author.text += " first    /    Duet"
 	cursor = 0
 	update_count()
 	listen()
 
 func update_count():
 	var trip = ui.s.picnic
+	var action := "Back to solo" if duet else ("Replay duet" if trip.duets & (1<<slot) else "Play duet")
+	if not trip.paired(slot): action = "How to unlock a duet"
+	together.text = action+"    /    D    •    %d of 18 played"%trip.performed()
 	var more: int = trip.songs & ~(1<<lesson)
 	count.text = ("Next tune" if more else "Start over")+"    /    %d of 18 learned"%trip.learned()
 
@@ -76,8 +102,13 @@ func browse():
 			load_tune(next)
 			return
 
-func sound(i: int):
-	if not ui.game.muted: voices[i].play()
+func sound(i: int, beat: int):
+	if ui.game.muted: return
+	voices[i].play()
+	# The guest answers on the accents with low D or F sharp.
+	if duet and beat in [0,2,5,7,10,11] and i+1==int(melody[beat]):
+		partner.stream = NOTES[[0,0,0,1][i]]
+		partner.play()
 
 func listen():
 	if cursor==melody.length(): cursor = 0
@@ -94,21 +125,28 @@ func _process(delta):
 		playing = -1
 		message.text = "Your turn. Take your time. L plays the tune again."
 	else:
-		sound(int(melody[playing])-1)
-		wait = BEATS[playing]
+		sound(int(melody[playing])-1,playing)
+		wait = BEATS[playing-5 if duet and playing>=5 else playing]
 		playing += 1
 	queue_redraw()
 
 func strike(i: int):
 	playing = -1
 	if cursor==melody.length(): cursor = 0
-	sound(i)
+	sound(i,cursor)
 	if i+1!=int(melody[cursor]):
 		message.text = "Try key "+melody[cursor]+" here. Your earlier notes still count."
 	else:
 		cursor += 1
 		if cursor==melody.length():
 			var trip = ui.s.picnic
+			if duet:
+				if trip.perform(slot):
+					ui.game.store_progress()
+					update_count()
+				message.text = trip.DUETS[slot/2][slot%2]
+				queue_redraw()
+				return
 			if slot==trip.lesson(slot/6) and not (trip.songs & (1<<slot)):
 				trip.songs |= 1<<slot
 				ui.game.store_progress()
@@ -125,9 +163,9 @@ func _draw():
 		draw_line(Vector2(12,y),Vector2(size.x-12,y),Color("c5a577"),2.)
 	var font := get_theme_default_font()
 	for i in melody.length():
-		var p := Vector2((i+0.5)*size.x/7.,85.-(int(melody[i])-1)*pitch_step).round()
+		var p := Vector2((i+0.5)*size.x/melody.length(),85.-(int(melody[i])-1)*pitch_step).round()
 		var active := i==playing-1 if playing>=0 else i==cursor
 		var done := i<playing if playing>=0 else i<cursor
-		if active: draw_circle(p,23.,Color(ui.HONEY),true,-1,true)
+		if active: draw_circle(p,21. if duet else 23.,Color(ui.HONEY),true,-1,true)
 		draw_circle(p,18.,Color(ui.RED if active else (ui.GREEN if done else ui.INK)),true,-1,true)
 		draw_string(font,p+Vector2(-17,6),melody[i],HORIZONTAL_ALIGNMENT_CENTER,34,18,Color(ui.CREAM))
