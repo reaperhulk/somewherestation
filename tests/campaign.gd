@@ -153,6 +153,8 @@ func gazette() -> bool:
 	assert(data.save(SLOT)==OK)
 	var s = Service.new()
 	assert(s.restore(SLOT)==0 and s.district.stories()==0 and s.district.rides==7)
+	assert(s.district.clippings.count()==0)
+	assert(not s.district.clippings.send(s.district,0,0))
 	assert(not s.donate(1,3))
 	assert(s.donate(2,1) and s.manifest[0]==1)
 	assert(s.select(1,0) and s.request(1,0)=="Red lanterns")
@@ -172,6 +174,18 @@ func gazette() -> bool:
 			var price: int = s.quote()
 			assert(price==s.fare(1,freight) and s.dispatch()==price)
 			assert(s.district.published(site,town))
+			var c = s.district.clippings
+			var index: int = town*3+site
+			assert(c.count()==s.district.stories()-1)
+			for start in 3:
+				assert(c.next_story(s.district,start)==index)
+			for reader in range(-1,4):
+				if reader!=c.OWNER[index]:
+					assert(not c.send(s.district,index,reader))
+			assert(c.send(s.district,index,c.OWNER[index]))
+			assert(not c.send(s.district,index,c.OWNER[index]))
+			assert(c.count()==s.district.stories())
+			assert(c.next_story(s.district,town)==-1)
 		var ordinary: int = 22+(6 if town==(s.day+1)%3 else 0)
 		assert(s.fare(1,town)==ordinary+4)
 		assert(s.donate(1,town) and s.district.assignment()==-1)
@@ -179,6 +193,11 @@ func gazette() -> bool:
 	assert(s.save_game(SLOT,1)==OK)
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.district.stories()==9)
+	assert(s.district.clippings.count()==9)
+	for bad in [512,-1,true,"9",[],null]:
+		s.district.clippings.restore(s.district,bad)
+		assert(s.district.clippings.count()==0)
+	s.district.clippings.restore(s.district,511)
 	assert(not s.mail_open and not s.furnish(0))
 	assert(post(s))
 	assert(s.restore(SLOT)==1 and s.replies==7 and s.mail_town==0)
@@ -193,6 +212,7 @@ func gazette() -> bool:
 		data.set_value("station","editions",bad)
 		assert(data.save(SLOT)==OK)
 		assert(s.restore(SLOT)==1 and s.district.stories()==0 and s.district.publishing())
+		assert(s.district.clippings.count()==0)
 	return true
 
 func rooms(s) -> bool:

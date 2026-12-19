@@ -460,6 +460,7 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","recipes",fair.recipes)
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
 	data.set_value("station","editions",district.printed)
+	data.set_value("station","clippings",district.clippings.sent)
 	if mail_open:
 		data.set_value("station","mail",[mail_town,replies])
 	if replies==7:
@@ -566,6 +567,7 @@ func restore(path: String) -> int:
 		if recipes is int and recipes in range(8):
 			fair.recipes = recipes
 		district.restore(data.get_value("station","district",[]),manifest,data.get_value("station","editions",[]))
+		district.clippings.restore(district,data.get_value("station","clippings",0))
 		var mail = data.get_value("station","mail",[])
 		if district.stories()==9 and integers(mail,2,-1) and mail[0]<=2 and mail[1] in range(8) and (mail[0]>=0 or mail[1]==0):
 			mail_open = true

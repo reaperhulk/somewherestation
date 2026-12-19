@@ -19,6 +19,9 @@ var letter_route := 0
 var letter_index := 0
 var waybill_town := 0
 var edition := 0
+var gazette_focus := 0
+var clipping_site := 0
+var missed_reader := -1
 var guest_page := 0
 var guest_focus: Button
 var reader_town := 0
@@ -568,6 +571,10 @@ func open(which: String):
 			mail_desk()
 		"gazette":
 			gazette()
+		"clipping":
+			clipping()
+		"extra":
+			extra_edition()
 		"fair":
 			fair_board()
 		"cider":
@@ -681,6 +688,12 @@ func open(which: String):
 		planner.focus_grid(choices)
 	elif directory:
 		directory.link_focus(choices[-1],previous)
+	elif page=="gazette":
+		if previous=="clipping":
+			gazette_focus = clipping_site
+		choices[gazette_focus].grab_focus()
+	elif page=="clipping" and missed_reader>=0:
+		choices[(missed_reader+1)%3].grab_focus()
 	elif page=="hotel" and previous=="guest":
 		guest_focus.grab_focus()
 	elif not choices.is_empty():
@@ -1436,23 +1449,89 @@ func build_mail():
 
 func gazette():
 	var d = s.district
+	var c = d.clippings
 	var town: String = s.TOWNS[edition]
 	heading(town+" Gazette")
 	if d.printed[edition]==7:
-		copy("The whole valley is in print. Edith binds the nine stories in a red cloth cover for the waiting room." if d.stories()==9 else "The edition is out. The newsboys are waiting for the morning train.")
 		label(sheet,"Freight to "+town+" earns $4 extra.",16,RED)
 	else:
-		copy("Give a group free passage to "+town+", then book the listed freight. Print all three stories for $4 more on every shipment to "+town+".")
+		copy("Give a group free passage to "+town+" and book the listed freight. Three stories earn $4 more per shipment here.")
 	for i in 3:
 		if d.published(i,edition):
-			label(sheet,d.OUTINGS[i],18,GREEN,true)
-			copy(d.NOTES[i][edition])
+			var index := edition*3+i
+			var verb := "Reply" if c.delivered(index) else "Clip"
+			button(sheet,verb+"    /    "+c.HEADLINES[index],read_clipping.bind(i))
 		else:
 			button(sheet,"Book    /    "+d.OUTINGS[i],donate.bind(i,edition),RED)
 			copy("%s to %s"%[d.LOADS[i][edition],s.TOWNS[d.shipment(i,edition)]])
+	gazette_focus = 3
+	if c.count()==9:
+		button(sheet,"Extra edition    /    The waiting room",open.bind("extra"),RED)
+	else:
+		var next: int = c.next_story(d,edition)
+		var hint := "Print another story"
+		if next>=0:
+			hint = "Clip a story in "+s.TOWNS[next/3]
+			if next/3==edition:
+				gazette_focus = next%3
+		if gazette_focus==3:
+			gazette_focus = 4 # Next edition if all three stories here have replies.
+			for i in 3:
+				if not d.published(i,edition):
+					gazette_focus = i
+					break
+		if d.stories()>0:
+			label(sheet,hint+"    /    %d of 9 replies"%c.count(),16,RED)
 	button(sheet,"Visit the newsstand",view.bind(game.press_view))
 	button(sheet,"Next edition    /    "+s.TOWNS[(edition+1)%3],next_edition)
 	button(sheet,"Back to North Row",open.bind("town"),INK)
+
+func read_clipping(site: int):
+	clipping_site = site
+	missed_reader = -1
+	open("clipping")
+
+func send_clipping(reader: int):
+	var c = s.district.clippings
+	if c.send(s.district,edition*3+clipping_site,reader):
+		game.store_progress()
+		missed_reader = -1
+	else:
+		missed_reader = reader
+	open("clipping")
+
+func clipping():
+	var d = s.district
+	var c = d.clippings
+	var index := edition*3+clipping_site
+	heading(c.HEADLINES[index])
+	label(sheet,s.TOWNS[edition]+" Gazette    /    "+d.OUTINGS[clipping_site],16,RED)
+	copy(d.NOTES[clipping_site][edition])
+	sheet.add_child(HSeparator.new())
+	if c.delivered(index):
+		var reader: int = c.OWNER[index]
+		label(sheet,c.BYLINES[reader]+"    /    %d of 9 replies"%c.count(),18,GREEN,true)
+		copy("“"+c.REPLIES[index]+"”")
+		if c.count()==9:
+			button(sheet,"Read the extra edition",open.bind("extra"),RED)
+	else:
+		label(sheet,"Who asked for this clipping?",19,GREEN,true)
+		for i in 3:
+			button(sheet,c.READERS[i]+"    /    "+c.REQUESTS[index][i],send_clipping.bind(i))
+		if missed_reader>=0:
+			copy(c.READERS[missed_reader]+" asked for a different story. Try another reader.")
+		else:
+			copy("Match the story to a request. Nine replies unlock Edith’s extra edition.")
+	button(sheet,"Back to "+s.TOWNS[edition]+" Gazette",open.bind("gazette"),INK)
+
+func extra_edition():
+	heading("The waiting room")
+	label(sheet,"THE VALLEY GAZETTE     /     EXTRA     /     1887",16,RED)
+	sheet.add_child(preload("res://woodcut.gd").new(3))
+	copy("At six this evening a stranger missed the train. At seven he was still here, reading a red cloth book that Edith had left on the bench.")
+	copy("Nine stories on the left, nine letters on the right. He turned back to the first page and took a pencil from his pocket.")
+	copy("“There’s room at the bottom,” he said. “May I write to Nell?”")
+	button(sheet,"Back to the Gazette",open.bind("gazette"),INK)
 
 func next_edition():
 	edition = (edition+1)%3

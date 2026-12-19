@@ -795,6 +795,9 @@ func run():
 		assert(ui.edition==town)
 		for site in 3:
 			if town==1 and site==1:
+				press("Back to North Row")
+				press("Gazette")
+				assert(root.gui_get_focus_owner().text.begins_with("Book"))
 				await capture("gazette")
 			press("Book    /    "+d.OUTINGS[site])
 			assert(s.manifest[0]==town and s.fare(0,town)==0)
@@ -835,6 +838,36 @@ func run():
 				game.update_view()
 			ui.choose(4)
 			press("Gazette")
+			var index := town*3+site
+			var c = d.clippings
+			assert(root.gui_get_focus_owner().text=="Clip    /    "+c.HEADLINES[index])
+			press("Clip    /    "+c.HEADLINES[index])
+			assert(ui.page=="clipping" and ui.clipping_site==site)
+			var reader: int = c.OWNER[index]
+			if index==0:
+				await capture("clipping")
+				press(c.READERS[(reader+1)%3])
+				assert(ui.missed_reader==1 and c.count()==0)
+				await capture("clipping-retry")
+				case_key(KEY_ESCAPE)
+				assert(ui.page=="gazette" and root.gui_get_focus_owner().text.begins_with("Clip"))
+				press("Clip")
+			press(c.READERS[reader])
+			assert(c.count()==index+1 and ui.page=="clipping")
+			if index==0:
+				await capture("clipping-reply")
+			if index==8:
+				press("Read the extra edition")
+				assert(ui.page=="extra")
+				await capture("extra-edition")
+				case_key(KEY_ESCAPE)
+				assert(root.gui_get_focus_owner().text.begins_with("Extra edition"))
+			else:
+				press("Back to ")
+			press("Reply    /    "+c.HEADLINES[index])
+			assert(ui.page=="clipping" and ui.clipping_site==site)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="gazette" and root.gui_get_focus_owner().text.ends_with(c.HEADLINES[index]))
 		press("Back to North Row")
 		press("Back")
 	assert(d.rides==10 and d.stories()==9)

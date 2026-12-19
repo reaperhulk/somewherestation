@@ -27,7 +27,7 @@ sections = {
     "North Row freight": "supply-slates supply-lenses supply-knives supply-hives supply-lantern supply-spring",
     "Building the fair": "supply-printshop supply-type supply-mill supply-barrel supply-timber supply-band",
     "The valley fair": "guests fair-board festival fair concert fair-projects fair-visits recipes cider",
-    "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment edition first-issue newsstand",
+    "North Row and the Gazette": "commission north-row outings gazette pledge-plan shipment clipping clipping-retry clipping-reply edition extra-edition first-issue newsstand",
     "Railway mail": "mail-town mail-projects postage mail mail-desk",
     "The Copper Hotel": "hotel-town rooms rosa-card rosa-boarding glass-request glass-plates julian-boarding stays julian-card rosa-home nell-card nell-boarding guests-balcony guestbook photograph hotel",
     "Rosa’s camera": "hotel-camera camera shutter framing evening-plate album print",

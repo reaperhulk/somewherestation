@@ -77,7 +77,8 @@ func build(ui):
 		var detail := "%d of 3 replies"%s.replies_count() if s.mail_open else "Mail desk  ·  $%d"%s.MAIL_COST
 		card(ui,5,"Railway mail",detail,"mail",s.replies!=7)
 	if d.publishing():
-		card(ui,6,"Gazette","%d of 9 stories"%d.stories(),"gazette",d.stories()<9)
+		var detail := "%d of 9 stories"%d.stories() if d.stories()<9 else "%d of 9 replies"%d.clippings.count()
+		card(ui,6,"Gazette",detail,"gazette",d.clippings.count()<9)
 	var sites: int = d.stage.count(3)
 	card(ui,7,"North Row","%d of 3 built"%sites,"town",sites<3)
 	var recipes := 0

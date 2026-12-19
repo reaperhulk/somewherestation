@@ -91,3 +91,31 @@ func _draw():
 			line(88,49,416,49)
 			for i in 6:
 				line(124+i*40,123-i%2*6,157+i*40,123-i%2*6,3,RED)
+		3:
+			# The waiting room on the night of the extra edition.
+			rect(121,62,251,53)
+			for i in 8:
+				line(122,66+6*i,370,66+6*i,1,PAPER)
+			for i in 10:
+				line(138-i*3,35+3*i,353+i*3,35+3*i,3)
+			rect(307,22,15,16)
+			rect(304,20,21,4)
+			for x in [142,184,284,326]:
+				rect(x,72,22,30,PAPER)
+				line(x+11,72,x+11,102)
+				line(x,84,x+22,84)
+			rect(218,58,56,57)
+			rect(222,63,48,17,PAPER)
+			rect(226,66,40,11,RED)
+			rect(231,85,30,30,PAPER)
+			line(246,85,246,115,3)
+			line(116,116,377,116,5)
+			for x in [84,416]:
+				line(x,35,x,120,5)
+				line(x-14,43,x+14,43,4)
+				for dx in [-10,10]:
+					dot(x+dx,39,3,RED)
+			for i in 3:
+				rect(153+i*53,121,40,13,RED)
+				line(153+i*53,121,173+i*53,130,1,PAPER)
+				line(173+i*53,130,193+i*53,121,1,PAPER)

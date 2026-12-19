@@ -115,7 +115,11 @@ Visit North Row to watch the building sites change. Completed buildings offer fr
 
 Once all three buildings open, choose **Town → Gazette**. Pick a town with Next edition, then book a school excursion, orchard volunteers or night sky visitors. Open Freight and take the marked shipment on the same train. It may be bound for a different stop. Another shipment still pays and the excursion still counts. You can try the story again whenever you like.
 
-Each edition collects three short stories. Finish one to earn an extra $4 on every future shipment to that town. Choose **Visit the newsstand** in the Gazette to inspect the new headlines after the train returns. All nine stories earn a red cloth volume on the counter. You can reread stories in Town after resuming a saved railway. Earlier saves keep their excursion count and begin with blank editions.
+Each edition collects three short stories. Finish one to earn an extra $4 on every future shipment to that town. Choose **Visit the newsstand** in the Gazette to inspect the new headlines after the train returns. All nine stories earn a red cloth volume on the counter. You can reread stories in Town after resuming a saved railway. Saves from before the Gazette keep their excursion count and begin with blank editions.
+
+Choose **Clip** beside any printed headline. Read the story, then pick the request it answers. Nell runs a print shop, Silas tends a nursery and Ada plays in the band. A missed match costs nothing and leaves the story available. Press **Esc** to return to the same headline. **Reply** reopens a reader’s letter.
+
+Collect all nine replies across the three towns to unlock **Extra edition** and Edith’s illustrated account of a stranger in the waiting room. Existing stories qualify as soon as you load your railway. Clippings are optional and leave the railway mail schedule and fares alone.
 
 ### Railway mail
 

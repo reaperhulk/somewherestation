@@ -44,6 +44,7 @@ var rides := 0
 var pledge := -1
 var printed := [0,0,0] # One bit per group in each destination's edition.
 var reserved_town := -1
+var clippings := preload("res://clippings.gd").new()
 
 func publishing() -> bool:
 	return stage.count(3)==3

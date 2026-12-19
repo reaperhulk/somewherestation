@@ -508,6 +508,8 @@ func _unhandled_input(event):
 				desk.open("letters")
 			elif desk.page=="guest":
 				desk.open("hotel")
+			elif desk.page in ["clipping","extra"]:
+				desk.open("gazette")
 			elif desk.page in ["letters","gazette","waybill"]:
 				desk.open("town")
 			elif desk.page=="":
