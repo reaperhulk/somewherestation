@@ -45,6 +45,9 @@ func pin(x: float, slot: int, freight: bool):
 		vertex(center+a*0.054,(uv+Vector2(a.x,-a.y)*0.5)/grid)
 		vertex(center+b*0.054,(uv+Vector2(b.x,-b.y)*0.5)/grid)
 
+static func offset(slot: int) -> float:
+	return (slot/3-1)*0.398+(slot%3-1)*0.121
+
 func mount(mail):
 	count = mail.count()
 	position = FOCUS
@@ -67,7 +70,7 @@ func mount(mail):
 		panel(middle,-0.004,0.366,0.251,0.015,"233638")
 		for job in 3:
 			var slot := town*3+job
-			var x := middle+(job-1)*0.121
+			var x := offset(slot)
 			panel(x,0.083,0.086,0.022,0.021,"120f13")
 			panel(x,0.09,0.081,0.013,0.024,GOLD)
 			if not mail.dates[slot]:

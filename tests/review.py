@@ -17,7 +17,7 @@ sections = {
     "The stationmaster’s charter": "cover guide station freight boarding planner first-receipt town letters dedication transfer-ticket night",
     "The first night train": "special-engine special-valley special-tunnel special-home",
     "Main Street": "main-street porch-freight porch-store porch-hotel porch-day porch-telegraph",
-    "Letters from the valley": "calf-letter calf-reply reply-plan calf-home first-pin coach-pins freight-pins reply-night",
+    "Letters from the valley": "calf-letter calf-reply reply-plan calf-home pin-gap pin-waybill first-pin pin-question coach-pins freight-pins reply-night",
     "Connecting trains": "split-fares split-departure connection-resume connections ranch-hands sheet-music return-fares two-stamps",
     "On the platform": "surveyors stakes water-crane water-tower wind-pump wind-wheel band-boarding pipes hand-press saplings nurses medical-supplies",
     "Building the fair": "supply-printshop supply-type supply-mill supply-barrel supply-timber supply-band",

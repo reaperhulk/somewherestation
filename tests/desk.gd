@@ -1672,6 +1672,36 @@ func check_connections():
 		assert(s.book_pair(town,town) and s.serve(2))
 		game.act(3)
 		game._process(14.1)
+		if s.day==6:
+			game.pin_view()
+			assert(ui.guide.visible and s.stamps[2]==1)
+			for i in 9:
+				assert(ui.guide.slot(ui.guide.hook(i))==i)
+			game.distance = 1.58
+			game.yaw += 0.19
+			game.update_view()
+			for i in 9:
+				assert(ui.guide.slot(ui.guide.hook(i))==i)
+			game.pin_view()
+			click_hook(8)
+			assert(ui.page=="waybill" and ui.waybill_town==2)
+			await capture("pin-waybill")
+			press("Back to the pin case")
+			assert(ui.guide.visible)
+			case_key(KEY_RIGHT)
+			assert(ui.guide.selected==0)
+			case_key(KEY_ENTER)
+			assert(ui.page=="answer" and ui.letter_index==0)
+			press("Invite a guide")
+			assert(s.letters.draft==0)
+			press("Take back")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and ui.guide.visible and s.letters.draft==-1)
+			case_key(KEY_LEFT)
+			await capture("pin-gap")
+			game.reset_view()
+			game.update_view()
+			assert(not ui.guide.visible)
 		if s.ready_to_build():
 			ui.choose(4)
 			press("Build")
@@ -1687,12 +1717,27 @@ func check_connections():
 	var receipt := [s.day,s.funds,s.quote(),s.done,s.manifest.duplicate(),s.register.entries.duplicate(true)]
 	ui.choose(4)
 	press("Letters from the valley")
+	assert(ui.letter_route==0)
+	press("Next town")
 	press("No. 1")
 	await capture("calf-home")
 	press("Visit the pin case")
 	var display = game.scenery.pins
 	assert(display.count==1 and game.focus==display.FOCUS and display.visible)
+	assert(ui.guide.visible and ui.guide.selected==3)
 	await capture("first-pin")
+	click_hook(3)
+	assert(ui.page=="answer" and ui.letter_index==3)
+	press("Back to the pin case")
+	case_key(KEY_RIGHT)
+	assert(ui.guide.selected==4)
+	await capture("pin-question")
+	case_key(KEY_H)
+	game.update_view()
+	assert(not ui.guide.visible)
+	case_key(KEY_H)
+	game.update_view()
+	assert(ui.guide.visible)
 	game.platform_view()
 	assert(not display.visible)
 	game.reset_view()
@@ -1729,3 +1774,17 @@ func check_connections():
 		game.pin_view()
 		assert(display.mesh.get_surface_count()==1 and display.count==9)
 		await capture("coach-pins" if kind==1 else "freight-pins")
+
+func case_key(code: Key):
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	game._unhandled_input(event)
+
+func click_hook(index: int):
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = ui.guide.hook(index)
+	for down in [true,false]:
+		event.pressed = down
+		game._unhandled_input(event)

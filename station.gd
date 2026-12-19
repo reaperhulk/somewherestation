@@ -431,6 +431,8 @@ func _unhandled_input(event):
 				KEY_R: darkroom.frame()
 				KEY_L: darkroom.light()
 		return
+	if desk.guide.handle(event):
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
 			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
@@ -450,7 +452,9 @@ func _unhandled_input(event):
 			if desk.cover.visible:
 				desk.cover.return_to_cover()
 				return
-			if desk.page=="finale":
+			if desk.guide.reading:
+				desk.close()
+			elif desk.page=="finale":
 				desk.leave_dedication()
 			elif desk.page=="charts":
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
@@ -603,8 +607,16 @@ func postcard_view():
 	distance = 16.3
 	update_view()
 
-func pin_view():
+func pin_view(slot := -1):
 	reset_view()
+	if slot<0:
+		slot = service.letters.draft/2 if service.letters.draft>=0 else 0
+		if service.letters.draft<0:
+			for i in 9:
+				if service.letters.available(service,i):
+					slot = i
+					break
+	desk.guide.select(slot)
 	focus = PinCase.FOCUS
 	distance = 1.29
 	pitch = 0.075
@@ -930,6 +942,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015
+	desk.guide.sync()
 	camera.attributes.dof_blur_far_distance = distance*1.15
 	camera.attributes.dof_blur_near_distance = distance*0.74
 	if street and street.cider_steam:

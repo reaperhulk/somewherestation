@@ -8,6 +8,7 @@ const RED = "963e27"
 var game
 var s
 var page := ""
+var guide := preload("res://pin_guide.gd").new()
 var letter_route := 0
 var letter_index := 0
 var waybill_town := 0
@@ -134,6 +135,8 @@ func build(station):
 		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item.custom_minimum_size.y = 58
 		actions.append(item)
+	add_child(guide)
+	guide.setup(self)
 	add_child(cover)
 	cover.build(self)
 	cover.hide()
@@ -150,6 +153,7 @@ func build(station):
 	shade.hide()
 
 func update():
+	guide.sync()
 	day_label.text = "1887     •     Day %d     •     $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
 	log_button.visible = not s.register.entries.is_empty() and not game.moving
@@ -393,6 +397,7 @@ func set_desk_focus(enabled: bool):
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	guide.reading = false
 	set_desk_focus(true)
 	page = ""
 	logbook = null
@@ -412,6 +417,9 @@ func open(which: String):
 	var previous := page
 	var directory
 	page = which
+	guide.hide()
+	if which not in ["answer","waybill"]:
+		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
 		sheet.remove_child(child)
@@ -813,7 +821,8 @@ func answer():
 		var day: int = mail.dates[i]
 		label(sheet,"Day %d    /    "%absi(day)+mail.CHOICES[i][int(day<0)],17,GREEN,true)
 		copy(mail.outcome(i))
-		button(sheet,"Visit the pin case    /    %d of 9 at the ticket window"%mail.count(),view.bind(game.pin_view),RED)
+		if not guide.reading:
+			button(sheet,"Visit the pin case    /    %d of 9 at the ticket window"%mail.count(),view.bind(game.pin_view.bind(i)),RED)
 	elif mail.draft<0:
 		copy("Choose a reply. It travels free with the next matching booking to "+town+". You can change it before departure.")
 		for kind in 2:
@@ -830,7 +839,10 @@ func answer():
 	else:
 		copy("The conductor has room for one reply on each train.")
 		button(sheet,"Read the waiting reply    /    "+mail.WRITERS[mail.draft/2],read_letter.bind(mail.draft/2))
-	button(sheet,"Back to letters",open.bind("letters"),INK)
+	if guide.reading:
+		button(sheet,"Back to the pin case",close,INK)
+	else:
+		button(sheet,"Back to letters",open.bind("letters"),INK)
 
 func letters():
 	sheet.add_theme_constant_override("separation",7)
@@ -1654,6 +1666,9 @@ func waybill():
 		var count: int = ledger.awards(s,p,f).size()
 		label(sheet,"Passengers to %s    •    Freight to %s"%[s.TOWNS[p],s.TOWNS[f]],17,GREEN,true)
 		button(sheet,"Preview connection    /    %d %s    •    +$%d"%[count,"stamp" if count==1 else "stamps",s.pair_quote(p,f)],preview_route.bind(key),RED)
+	if guide.reading:
+		button(sheet,"Back to the pin case",close,INK)
+		return
 	button(sheet,"Next town    /    "+s.TOWNS[(i+1)%3],read_waybill.bind((i+1)%3))
 	button(sheet,"Back to Main Street",open.bind("town"),INK)
 

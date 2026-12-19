@@ -31,6 +31,8 @@ One reply can wait at the station. Choose **Take back the reply** to change your
 
 Each reply adds an enamel pin beneath the ticket window. Open an answered letter and choose **Visit the pin case**, or press **D** once more from the ticket office. Red ribbons belong to Red Bluff, green to Cottonwood and blue to Silver Bend. Read each group from left to right in request order. The design records the choice you made. Tomás sends a pair of musical notes for Ben’s whistle or a brass latch for the freight delivery.
 
+At the depot, point at a hook or use **Left** and **Right** to browse. Click or press **Return** to read the story behind a pin, answer an open letter or see the next waybill for a missing stamp. Press **Esc** to return to the case. You can still drag to orbit or pinch to zoom. The guide hides while the train is away and when you turn away from the case. Press **H** to hide it for a picture.
+
 ### The first night train
 
 Once you light Main Street, your dedication ticket shows the dates of all nine stamps. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
