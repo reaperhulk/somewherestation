@@ -83,6 +83,7 @@ const COACH_WALL := 40
 const BOXCAR := 42
 const CLERESTORY := 44
 const BAY_PANEL := 56
+const PORCH_TRIM := 59
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -576,7 +577,7 @@ func depot():
 		part(Vector3(-1+side*0.143,0.636,5.296),Vector3(0.219,0.424,0.039),"37604a")
 	part(Vector3(-0.78,0.916,5.335),Vector3(0.069,0.094,0.067),BRASS)
 	for x in [-3.7,-2,0,1.7]:
-		post(x,5.95,1.96,GREEN)
+		part(Vector3(x,0.98,5.95),Vector3(0.1,1.96,0.1),GREEN,Vector3.ZERO,0,PORCH_TRIM)
 		for y in [0.765,1.57]:
 			part(Vector3(x,y,5.95),Vector3(0.147,0.048,0.147),"466953",Vector3.ZERO,5)
 		part(Vector3(x,0.35,5.95),Vector3(0.2,0.063,0.2),"294137",Vector3.ZERO,5)
@@ -1258,11 +1259,11 @@ func ticket_window():
 		part(Vector3(-4,2.26,4.1+0.86*side),Vector3(0.09,0.124,1.92),GREEN,Vector3(0.34*side,0,0))
 	for x in [-3.7,-2,0,1.7]:
 		for side in [-1,1]:
-			part(Vector3(x+side*0.17,1.71,5.95),Vector3(0.063,0.53,0.07),GREEN,Vector3(0,0,-0.7*side))
-		part(Vector3(x,0.55,5.95),Vector3(0.17,0.41,0.17),GREEN)
+			part(Vector3(x+side*0.17,1.71,5.95),Vector3(0.063,0.53,0.07),GREEN,Vector3(0,0,-0.7*side),0,PORCH_TRIM)
+		part(Vector3(x,0.55,5.95),Vector3(0.17,0.41,0.17),GREEN,Vector3.ZERO,0,PORCH_TRIM)
 	# Porch fascia, station sign and roof ridge.
 	tin_pitch(Vector3(-1,2.04,5.72),6.09,0.08,0.83,0.15)
-	part(Vector3(-1,1.96,6.12),Vector3(6.15,0.1,0.062),GREEN)
+	part(Vector3(-1,1.96,6.12),Vector3(6.15,0.1,0.062),GREEN,Vector3.ZERO,0,PORCH_TRIM)
 	part(Vector3(-1,1.684,5.86),Vector3(6.12,0.127,0.115),GREEN)
 	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")
 	part(Vector3(-1,1.63,5.97),Vector3(1.81,0.26,0.094),GREEN,Vector3.ZERO,0,SIGN)

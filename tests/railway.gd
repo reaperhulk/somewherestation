@@ -785,6 +785,31 @@ func check_roof() -> bool:
 func check_bay() -> bool:
 	var bay = preload("res://model.gd").new()
 	bay.ticket_window()
+	# The shader uses local face width to distinguish the fascia,
+	# sloping knees and plinths. Keep each knee paired with its post.
+	var trim := Vector3i.ZERO
+	var knees := []
+	var posts := []
+	for item in bay.groups[0]:
+		if item[2].r!=bay.PORCH_TRIM: continue
+		var pose: Transform3D = item[0]
+		var width := pose.basis.x.length()
+		if width>1.:
+			assert(is_equal_approx(width,.205*30) and is_equal_approx(pose.basis.y.length(),.1))
+			trim.x += 1
+		elif width<.08:
+			knees.append(pose*Vector3(0,-.5,0))
+			trim.y += 1
+		else:
+			assert(width>.14 and pose.basis.y.length()>.38)
+			posts.append(pose.origin)
+			trim.z += 1
+	assert(trim==Vector3i(1,8,4))
+	for base: Vector3 in posts:
+		var feet := 0
+		for foot: Vector3 in knees:
+			if absf(foot.x-base.x)<.05 and is_equal_approx(foot.z,base.z): feet += 1
+		assert(feet==2)
 	var fronts := 0
 	var sides := 0
 	for shape in [0,5]:

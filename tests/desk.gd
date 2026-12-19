@@ -279,6 +279,7 @@ func check_signs(model, rows: Array, boards: Array):
 	var chimneys := 0
 	var luggage := []
 	var panels := 0
+	var trim := 0
 	var limbs := 0
 	var beams := 0
 	var scales := 0
@@ -323,6 +324,9 @@ func check_signs(model, rows: Array, boards: Array):
 			elif id==model.DEPOT_SIDING:
 				assert(model==game.scenery)
 				siding.append(roundi(data.a))
+			elif id==model.PORCH_TRIM:
+				assert(model==game.scenery and i>=model.depot_batches[batch])
+				trim += 1
 			elif id==model.BAY_PANEL:
 				assert(model==game.scenery and i>=model.depot_batches[batch])
 				panels += 1
@@ -338,6 +342,7 @@ func check_signs(model, rows: Array, boards: Array):
 					assert(i>=model.depot_batches[batch])
 	assert(luggage==([50,51,50,51,50,51] if model==game.scenery else []))
 	assert(panels==(6 if model==game.scenery else 0))
+	assert(trim==(17 if model==game.scenery else 0))
 	assert(limbs==(24 if model==game.scenery else 0))
 	assert(beams==(1 if model==game.scenery else 0))
 	assert(scales==(1 if model==game.scenery else 0))
@@ -1190,6 +1195,10 @@ func run():
 			game.zoom_by(0.87)
 			game.update_view()
 			await capture("lamp-orbit")
+			game.depot_view()
+			game.depot_view()
+			assert(game.focus==game.CLOCK_FOCUS and game.evening==1.)
+			await capture("ticket-window-dusk")
 			game.clock_view()
 			await capture("clock-dusk")
 			game.clock_view()

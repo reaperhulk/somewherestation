@@ -65,6 +65,12 @@ void vertex(){
 		}
 		VERTEX.y += rise*down/(band ? .022 : .44);
 		material = 0.;
+	} else if (material==59.) {
+		// Lay the lining out in metres on vertical faces. Turn the fascia
+		// and center the shaft pattern between its two wooden collars.
+		bool fascia = size.x>1.;
+		material = (fascia || size.x<.08 ? n.z : 1.-n.y)>.9 ? -21. : 0.;
+		object_p = fascia ? vec3(p.y,p.x,0.) : vec3(metres.x,p.y-(size.y>1. ? .1875 : 0.),size.x);
 	} else if (material==56.) {
 		// The counter faces west. Its two returns face north and south.
 		bool front = size.x<0.1;
@@ -625,6 +631,38 @@ void fragment(){
 			if (contact_weight.y!=0.) shade = max(shade,cart_shade(at,cart_b,contact_weight.y));
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
+		}
+	} else if (material< -20.5) {
+		vec2 p = object_p.xy;
+		float aa = max(fwidth(p.x),fwidth(p.y))*.5;
+		// Leave the original green paint alone in the wide view.
+		if (aa<.019) {
+			aa = max(.0005,aa);
+			float fine = 1.-smoothstep(.004,.019,aa);
+			float width = object_p.z;
+			vec2 q = abs(p);
+			float stripe;
+			float flower;
+			if (width<.01) {
+				// One lozenge per handspan, between parallel rules.
+				float repeat_x = abs(fract(p.y/.205)-.5)*.205;
+				stripe = abs(q.x-.035);
+				flower = q.x+.42*repeat_x;
+			} else {
+				bool base = width>.14;
+				bool brace = width<.08;
+				vec2 field = vec2(width*.31,base ? .142 : (brace ? .196 : .335));
+				vec2 edge = field-q;
+				float corner = min(edge.x,edge.y);
+				stripe = abs(min(corner,(edge.x+edge.y-field.x*.65)*.707));
+				flower = (q.x+.46*q.y)*(base ? .52 : (brace ? 1.55 : 1.));
+				ALBEDO *= 1.+fine*(.26*smoothstep(-aa,aa,corner)-.49*(1.-smoothstep(.003-aa,.009+aa,abs(stripe-.011))));
+			}
+			float line = 1.-smoothstep(.002-aa,.005+aa,stripe);
+			float diamond = 1.-smoothstep(.016-aa,.021+aa,flower);
+			float seed = 1.-smoothstep(.005-aa,.009+aa,flower);
+			vec3 paintwork = mix(vec3(.9,.65,.31),vec3(.57,.14,.025),seed);
+			ALBEDO = mix(ALBEDO,paintwork,fine*max(line,diamond)*(.54+.42*wear));
 		}
 	} else if (material< -19.5) {
 		// Raised cream field, a painted quirk and a four-petal stencil.
