@@ -27,6 +27,8 @@ var sleepers: MultiMesh
 var tie_indices := PackedInt32Array()
 var clearance_samples := []
 var sliders := []
+var outer_panel := {}
+var outer_amount := 0.
 var slide_start := -1
 var truck_start := -1
 var truck_detail := false
@@ -849,14 +851,24 @@ func coach(freight: bool):
 		part(Vector3(0,1.93,0),Vector3(3.4,0.15,1.25),IRON)
 		clerestory()
 	var wall := BOXCAR if freight else COACH_WALL
-	part(Vector3(0,1.34,0.46),Vector3(3.14,1.03,0.13),body,Vector3.ZERO,0,wall,1)
+	# The north platform is on the other side of the car. Its sliding
+	# panel and trim stay in the existing box batch with the fixed wall.
+	var rear: int = groups[0].size()
+	part(Vector3((edge+1.57)/2,1.34,.46),Vector3(1.57-edge,1.03,.13),body,Vector3.ZERO,0,wall,1)
+	part(Vector3(door,1.34,.474),Vector3(slide_width,1.03,.13),body,Vector3.ZERO,0,BOXCAR if freight else 0,1)
+	part(Vector3(-1.52,1.34,.46),Vector3(.1,1.03,.13),WOOD)
 	part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body,Vector3.ZERO,0,wall,-1)
 	part(Vector3(-1.52,1.34,-0.03),Vector3(0.1,1.03,0.94),body)
 	part(Vector3(door,1.34,0.38),Vector3(slide_width,1.03,0.04),IRON)
+	if not freight:
+		# Keep the first outer passenger portrait in the door glass.
+		part(Vector3(door,1.51,.56),Vector3(.31,.42,.018),"382729",Vector3.ZERO,0,COACH_GLASS+2,1)
 	for side in [-1,1]:
-		var start := edge if side<0 else -1.57
+		var start := edge
 		for y in [0.9,1.17,1.78]:
 			part(Vector3((start+1.57)/2,y,side*0.528),Vector3(1.57-start,0.048,0.046),WOOD)
+			if side>0:
+				part(Vector3(door,y,.557),Vector3(slide_width,.048,.046),WOOD)
 		for j in 8:
 			var x := j*0.38-1.33
 			if x-0.139<start:
@@ -865,6 +877,11 @@ func coach(freight: bool):
 				part(Vector3(x,1.34,side*0.535),Vector3(0.055,1.02,0.059),"542b20")
 			else:
 				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a",Vector3.ZERO,0,COACH_GLASS+(0 if freight else 1+j%4),j)
+	part(Vector3(door+.23,1.31,.587),Vector3(.045,.164,.035),BRASS)
+	for i in range(rear,groups[0].size()):
+		var item: Transform3D = groups[0][i][0]
+		if item.origin.z>0. and absf(item.origin.x-door)<.26:
+			outer_panel[i] = item
 	if freight:
 		# Fixed runner above the door. Keep the sill flush with the ramp.
 		part(Vector3(edge,1.833,-0.629),Vector3(2.16,0.044,0.044),IRON)
@@ -915,6 +932,15 @@ func coach(freight: bool):
 			part(Vector3(door,0.742-j*0.147,-0.7765-j*0.247),Vector3(slide_width,0.034,0.012),BRASS)
 		for j in 3:
 			part(Vector3(door,0.73-j*0.147,-0.65-j*0.247),Vector3(slide_width,0.06,0.263),WOOD)
+
+func slide_outer(amount: float):
+	if outer_amount==amount: return
+	outer_amount = amount
+	for i in outer_panel:
+		var panel: Transform3D = outer_panel[i]
+		panel.origin.x += amount*slide_width
+		panel.origin.z += smoothstep(0.,.12,amount)*.2
+		boxes.set_instance_transform(i,panel)
 
 func slide(amount: float):
 	if slide_amount==amount:

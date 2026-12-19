@@ -2034,7 +2034,9 @@ func position_train():
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
 	if west and bluff.juniper and bluff.party:
 		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
-	if branch and branch!=bend_stop and not (west and bluff.juniper):
+	if branch and branch==bend_stop:
+		bend_stop.lift.transfer(loading[branch.car-2],journey*branch.duration-branch.arrival,branch.rail if audible else null)
+	elif branch and not (west and bluff.juniper):
 		var seconds := journey*branch.duration-branch.arrival
 		var pool = branch.rail if audible else null
 		if branch.car==2: loading[0].disembark(seconds,pool,branch.dock_x)
@@ -2145,11 +2147,14 @@ func update_view():
 			elevation = pitch if bluff.car==2 else minf(1.3,pitch+.16)
 			view_distance = maxf(2.1,distance*.47)
 	if bend_stop and bend_stop.active and follow and not (pilot_mode or cab_view or running_gear):
-		var weight := bend_stop.stop_weight(journey)
-		focus = focus.lerp(Vector3(0,1.33,-9.35),weight)
-		heading = lerp_angle(heading,yaw+.24,weight)
-		elevation = lerpf(elevation,.54,weight)
-		view_distance = lerpf(distance,10.8,weight)
+		var at := journey*bend_stop.duration-bend_stop.arrival
+		var weight := smoothstep(-2.8,0.,at)*(1.-smoothstep(4.94,6.14,at))
+		var rise := smoothstep(2.12,3.46,at)
+		var walk := smoothstep(3.49,5.14,at)
+		focus = focus.lerp(Vector3(1.54,1.48+rise*1.42,-8.78-walk*3.18),weight)
+		heading = lerp_angle(heading,PI+yaw+.21 if at<3.65 else yaw-.34,weight)
+		elevation = lerpf(elevation,.94-.45*rise if at<3.65 else .84,weight)
+		view_distance = lerpf(distance,5.26 if at<3.65 else 6.05,weight)
 	var riding_east := east!=null and east.active and follow and not (pilot_mode or cab_view or running_gear)
 	if east: east.landing_light.visible = riding_east and east.unloading(journey)
 	if riding_east:
@@ -2273,7 +2278,11 @@ func _process(delta):
 			if branch:
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-branch.extra)
-				if branch!=bend_stop and (branch==east or not bluff.juniper):
+				if branch==bend_stop:
+					cars[branch.car].slide_outer(0.)
+					bend_stop.lift.raise_to(bend_stop.lift.LOW)
+					bend_stop.lift.extend_bridge(0.)
+				if branch!=bluff or not bluff.juniper:
 					loading[branch.car-2].return_home(scenery.mail_batch.mesh.material)
 				branch.active = false
 			if branch and branch==bluff:

@@ -43,11 +43,7 @@ func alignment(oval: Curve3D):
 func build(game):
 	alignment(game.path)
 	game.tunnel.cut(true)
-	var ridge = game.scenery.mesas
-	var specs: Array = ridge.BUTTES.duplicate()
-	specs[6] = [23.7,-9.45,2.86,1.43,5.61,26]
-	specs[7] = [26.58,-8.73,1.56,1.44,3.34,18]
-	ridge.mesh = ridge.cast(specs)
+	game.scenery.mesas.open_passes(true,game.bend_stop!=null)
 	add_child(rail)
 	var m := Model.new()
 	add_child(m)

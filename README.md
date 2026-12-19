@@ -45,6 +45,8 @@ Send Mr. Bell’s band or the sheet music to Silver Bend. A new section of the m
 
 Once both halves arrive, the musicians have a roof and the flag stop opens. Book Silver Bend for either car, fill the other booking and top up the tender. Choose **Shift B → Stop at Silver Bend**. The train follows the original loop with a three-second stop at the stairs. The boxcar takes the platform when it carries Silver Bend freight. Otherwise the coach stops there. The 17-second trip plays *The Fountain Steps*, a two-step for guitar and two cornets. The band leaves a rest for the station bell.
 
+Stay in the ride camera to watch the outer door open beside the cable lift. The same travelers or carts you loaded at the depot ride up to the square. The gangway slides out as the lift rises, and the view switches to the upper landing as the train leaves. Press **F** to leave or return to the ride camera.
+
 Use **Plan the fountain** to bring the Diaz brothers and pipes, then **Plan the clinic** for Dr. Chen and medical supplies. Either half can arrive first. On the stopping train the square changes when the train reaches the platform. Press **4** for the 14-second local at the same fare, including timed photographs.
 
 ### Visit Cottonwood

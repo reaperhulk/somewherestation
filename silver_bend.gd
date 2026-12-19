@@ -7,6 +7,7 @@ const Plaza = preload("res://silver_plaza.gd")
 var stage := -1
 var waiting := -1
 var town: Plaza
+var lift := preload("res://silver_lift.gd").new()
 
 func build(game):
 	track.free()
@@ -18,6 +19,9 @@ func build(game):
 	var ground := Plaza.new()
 	add_child(ground)
 	ground.shelf()
+	game.scenery.mesas.open_passes(game.east!=null,true)
+	add_child(lift)
+	lift.build()
 
 func settle(s, dusk: float):
 	if stage==s.stamps[2] and waiting==s.charter.held[2]: return

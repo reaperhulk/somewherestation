@@ -50,16 +50,16 @@ func shelf():
 	ridge.position.y = SQUARE.y
 	add_child(ridge)
 	# The short station stair climbs between the two original mesas.
-	part(Vector3(0,.148,-8.77),Vector3(3.14,.42,.6),"ba7846",Vector3.ZERO,0,DECKING,21)
+	part(Vector3(-.66,.148,-8.77),Vector3(1.9,.42,.6),"ba7846",Vector3.ZERO,0,DECKING,21)
 	for i in 11:
 		var y := .36+(SQUARE.y-.36)*(i+1)/11.
-		part(Vector3(0,y*.5,-8.98-i*.11),Vector3(1.58,y,.115),"995531")
-		part(Vector3(0,y,-8.98-i*.11),Vector3(1.64,.044,.128),"eab877")
+		part(Vector3(-.66,y*.5,-8.98-i*.11),Vector3(1.58,y,.115),"995531")
+		part(Vector3(-.66,y,-8.98-i*.11),Vector3(1.64,.044,.128),"eab877")
 		if i%5==0:
-			for side in [-1,1]: part(Vector3(.806*side,y+.294,-8.98-i*.11),Vector3(.072,.62,.072),WOOD)
-	part(Vector3(0,2.08,-10.53),Vector3(1.64,.34,1.),"ae6d3d",Vector3.ZERO,0,DECKING,10)
+			for side in [-1,1]: part(Vector3(-.66+.806*side,y+.294,-8.98-i*.11),Vector3(.072,.62,.072),WOOD)
+	part(Vector3(-.66,2.08,-10.53),Vector3(1.64,.34,1.),"ae6d3d",Vector3.ZERO,0,DECKING,10)
 	for side in [-1,1]:
-		part(Vector3(.806*side,2.,-9.53),Vector3(.092,.085,2.1),WOOD,Vector3(1.,0,0))
+		part(Vector3(-.66+.806*side,2.,-9.53),Vector3(.092,.085,2.1),WOOD,Vector3(1.,0,0))
 		var p := SQUARE+Vector3(side*5.22,0,2.72)
 		for j in 4:
 			part(p+Vector3(j*.73-side,.38,0),Vector3(.105,.8,.105),WOOD)

@@ -7370,11 +7370,34 @@ func check_bend():
 			assert(game.cars[line.car].position.distance_to(line.STOP)<.01)
 			assert(ui.actions[3].text.begins_with("Silver Bend"))
 			if ride[2]==2 and not ride[3]: await capture("silver-stop")
+			var seq = game.loading[line.car-2]
+			assert(seq.group.visible and seq.landed>0. and seq.car.outer_amount>0.)
+			var kind := "freight" if line.car==3 else "party"
+			var sample: bool = ride[2]==2 and not ride[3] or ride[2]==3
+			game._process(.82)
+			assert(seq.car.outer_amount==1. and line.lift.height==line.lift.LOW)
+			assert(line.lift.span==0. and seq.car.slide_amount==0.)
+			if render:
+				for index in seq.car.outer_panel:
+					var panel: Transform3D = seq.car.outer_panel[index]
+					assert(seq.car.boxes.get_instance_transform(index).origin.x>panel.origin.x+.6)
+			if sample: await capture("lift-"+kind+"-door")
+			game._process(.93)
+			if sample: await capture("lift-"+kind+"-deck")
+			game._process(.91)
+			assert(seq.car.outer_amount==0. and line.lift.height>1. and line.lift.height<2.)
+			if sample: await capture("lift-"+kind+"-climb")
+			game._process(.73)
+			assert(line.lift.height==line.lift.HIGH and line.lift.span==1.)
+			if sample: await capture("lift-"+kind+"-top")
+			game._process(1.52)
+			if sample: await capture("lift-"+kind+"-square")
 			game._process(17.)
 			assert(not game.moving and not game.branch_line())
 			game.porch_music.silence()
 			game.silence_train()
 			await create_timer(.25).timeout
+			assert(seq.landed<0. and line.lift.span==0. and line.lift.height==line.lift.LOW and not game.cargo.docked)
 		assert(s.funds==funds+quote)
 		line = game.bend_stop
 		assert(line.stage==ride[2] and line.waiting==ride[3])

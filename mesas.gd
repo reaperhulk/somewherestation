@@ -32,6 +32,18 @@ func _init(west := false):
 	if cliffs==null: cliffs = cast(BUTTES)
 	mesh = cliffs
 
+# Recut both approaches from the original formations so the second
+# town to open never puts rock back across the first town’s landing.
+func open_passes(east: bool, silver: bool):
+	var specs: Array = BUTTES.duplicate()
+	if east:
+		specs[6] = [23.7,-9.45,2.86,1.43,5.61,26]
+		specs[7] = [26.58,-8.73,1.56,1.44,3.34,18]
+	if silver:
+		specs[4] = [5.32,-9.76,1.83,1.02,3.95,26]
+		specs[9] = [4.12,-9.76,.75,.83,3.54,12]
+	mesh = cast(specs)
+
 func cast(specs: Array) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

@@ -722,3 +722,17 @@ func unload(car: Node3D, sill: Vector3, previous: float, seconds: float, pool):
 		if pool and previous>=0. and seconds-previous<=.125:
 			axle_sounds(pool,i,t,minf(1.,t+(seconds-previous)/run),car,sill)
 		roll(i,t,car,sill,.85*smoothstep(0.,.39,-age))
+
+# The north lift is level with the van and its upper landing. Reuse
+# the booked load and its casters, stowing the ramp rope under the deck.
+func on_lift(i: int, feet: Vector3, travel: float):
+	var frame := Transform3D(Basis.IDENTITY,feet+Vector3.UP*(DECK+.28))
+	shade(i,feet,Vector3.RIGHT,1.)
+	var spin := Basis(Vector3.RIGHT,-travel/RADIUS)
+	for piece in actors[i][2]:
+		var local: Transform3D = piece[2]
+		if piece[3]==4:
+			var center := Vector3(signf(local.origin.x)*Ramp.WIDTH,-PIVOT,signf(local.origin.z)*AXLE)
+			local = Transform3D(spin,center-spin*center)*local
+		batches[piece[0]].set_instance_transform(piece[1],frame*local)
+	batches[0].set_instance_transform(lines[i],Transform3D(Basis.from_scale(Vector3.ONE*.001),feet))
