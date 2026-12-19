@@ -28,7 +28,12 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==36.) {
+	if (material==37.) {
+		// One stripe coordinate across both the canopy and its front drop.
+		object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
+		object_p.z = size.y>size.z ? VERTEX.y+0.5 : 1.;
+		material = -3.;
+	} else if (material==36.) {
 		// Four half bricks across each face. Start each course at a corner.
 		object_p.xy = vec2((n.x>0.7 ? VERTEX.z : VERTEX.x)+0.5,VERTEX.y+0.5)*vec2(2.,14.);
 		material = -2.;
@@ -288,7 +293,19 @@ void fragment(){
 		// A worn path along the front edge.
 		ALBEDO *= 1.+0.16*smoothstep(0.13,0.44,object_p.z);
 	}
-	if (material< -1.5) {
+	if (material< -2.5) {
+		// Distance from the center of a dyed stripe, in stripe widths.
+		// Fade to the average dye below pixel scale to avoid shimmer.
+		float d = abs(fract(object_p.x*0.5+0.25)*2.-1.);
+		float width = fwidth(object_p.x);
+		float aa = clamp(width*0.5,0.002,0.5);
+		float ivory = smoothstep(0.5-aa,0.5+aa,d);
+		float fold = 1.-smoothstep(0.,0.033+aa,abs(d-0.5));
+		float fade = smoothstep(0.45,1.4,width);
+		vec3 cloth = mix(paint,vec3(1.,0.77,0.41),mix(ivory,0.5,fade));
+		float hem = 1.-smoothstep(0.03,0.08,object_p.z);
+		ALBEDO = cloth*(0.32+0.75*wear)*(1.-0.14*fold*(1.-fade)-0.2*hem);
+	} else if (material< -1.5) {
 		vec2 cell = object_p.xy;
 		vec2 footprint = fwidth(cell);
 		cell.x += 0.5*mod(floor(cell.y),2.);

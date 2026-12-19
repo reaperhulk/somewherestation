@@ -593,6 +593,16 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 
 The street cameras lift the depot and platform out together. The porch tour also hides the fair by trimming the visible range of each shared batch. The fair overview went from 28 calls and 94,006 primitives to 26 and 91,334. The full layout at dusk stayed at 75 calls and grew from 109,570 primitives to 109,834. Storefronts use the roof shader’s standing seams. A single pane replaces four smaller boxes per ground-floor window. The new glass shader projects two layers behind the frame, so the geometry counts do not capture the full cost of shading the rooms.
 
+The mercantile and three fair stalls now use eight canvas pieces in place of 112 striped boxes. Each hanging edge shares the stripe spacing of the slope above it. The shader filters the dye at a distance and shades a narrow hem. A 1280 × 720 Linux software Vulkan comparison with all three North Row lots, stalls and quilts showed the following changes in the daytime street view.
+
+| Preset | Primitives before | Primitives after | Draw calls in both |
+| --- | ---: | ---: | ---: |
+| Eco | 79,746 | 77,250 | 24 |
+| Balanced | 86,550 | 84,054 | 25 |
+| Ultra | 120,752 | 115,760 | 33 |
+
+These counts include shadow passes. They measure geometry submitted to the renderer. The canvas adds fragment shading work, and the effect on Apple Silicon frame time remains unmeasured.
+
 The three semaphores share a single shadowless MultiMesh. Each adds 23 boxes, or 276 triangles. Only the blade, stripe and counterweight change transforms during a swing. The lamp changes color at the clear position. No signal geometry is allocated until the first installation.
 
 The workshop opens on the most recently installed door, including after a redesign and a reload.

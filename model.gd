@@ -58,6 +58,7 @@ const OFFICE = 1 # Interior projection in the glass batch.
 const COACH_GLASS = 14
 const CLAPBOARD = 26
 const DECKING = 5
+const CANVAS := 37
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -882,10 +883,8 @@ func storefront(level: int):
 				for y in [-0.166,0.166]:
 					part(pos+Vector3(0,y,0.21),Vector3(0.38,0.042,0.04),"efb973",Vector3.ZERO,5)
 		2:
-			for i in 17:
-				var paint := "bf4326" if i%2==0 else "ffe6a8"
-				part(Vector3(x-1.76+i*0.22,2.21,-0.52),Vector3(0.22,0.1,1.48),paint,Vector3(0.31,0,0))
-				part(Vector3(x-1.76+i*0.22,1.92,0.16),Vector3(0.22,0.23,0.07),paint)
+			part(Vector3(x,2.21,-0.52),Vector3(3.74,0.1,1.48),"bf4326",Vector3(0.31,0,0),0,CANVAS,17)
+			part(Vector3(x,1.92,0.16),Vector3(3.74,0.23,0.07),"bf4326",Vector3.ZERO,0,CANVAS,17)
 		3:
 			part(Vector3(x,2.07,-0.59),Vector3(3.63,0.17,1.15),WOOD)
 			part(Vector3(x,2.7,-0.06),Vector3(3.63,0.085,0.09),trim)
@@ -1045,11 +1044,8 @@ func venue(i: int, editions: Array, recipes: int):
 	for side in [-1,1]:
 		post(x+side*1.03,1.12,1.8,tint,0.095)
 		post(x+side*1.03,1.97,1.62,tint,0.095)
-	for j in 13:
-		var stripe := tint if j%2==0 else "ffdfab"
-		var at := x-1.08+j*0.18
-		part(Vector3(at,1.77,1.51),Vector3(0.18,0.056,1.45),stripe,Vector3(0.2,0,0))
-		part(Vector3(at,1.55,2.21),Vector3(0.18,0.18,0.05),stripe)
+	part(Vector3(x,1.77,1.51),Vector3(2.34,0.056,1.45),tint,Vector3(0.2,0,0),0,CANVAS,13)
+	part(Vector3(x,1.55,2.21),Vector3(2.34,0.18,0.05),tint,Vector3.ZERO,0,CANVAS,13)
 	if i==2:
 		musicians = preload("res://players.gd").new()
 		musicians.position = Vector3(x,0.19,1.49)

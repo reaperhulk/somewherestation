@@ -73,6 +73,7 @@ func check_signs(model, rows: Array, boards: Array):
 	var decks := []
 	var fronts := 0
 	var chimneys := 0
+	var canvas := []
 	for node in model.get_children():
 		if not node is MultiMeshInstance3D or not node.multimesh.mesh is BoxMesh:
 			continue
@@ -94,6 +95,10 @@ func check_signs(model, rows: Array, boards: Array):
 				fronts += 1
 			elif id==model.BRICK:
 				chimneys += 1
+			elif id==model.CANVAS:
+				var width := batch.get_instance_transform(i).basis.x.length()
+				assert(is_equal_approx(width,3.74 if data.a==17 else 2.34))
+				canvas.append(roundi(data.a))
 			elif id>=model.SIGN:
 				assert(batch.mesh.material.get_shader_parameter("signs")==preload("res://art/signs.png"))
 				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)
@@ -101,6 +106,10 @@ func check_signs(model, rows: Array, boards: Array):
 					assert(i>=model.depot_batches[batch])
 	assert(fronts==(3 if model==game.street else 0))
 	assert(chimneys==(3 if model==game.street else 1))
+	var expected := [17,17] if model==game.street else []
+	for stall in boards.count(16):
+		expected.append_array([13,13])
+	assert(canvas==expected)
 	assert(found==rows and decks==boards)
 
 func check_crew():
