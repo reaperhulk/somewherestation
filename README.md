@@ -285,6 +285,14 @@ Press **P** in the passenger ticket office before you book to see Rosa’s camer
 
 One train can advance two stays. After Rosa arrives, take passengers and freight to Cottonwood to welcome Julián and deliver Rosa’s plates together. Check the balcony for guests and packed luggage. Each first checkout brings flowers to a window box and a signature to the guestbook. Open the guestbook and select a name to reread the whole story.
 
+### The hotel workrooms
+
+After a guest signs out once, open their room in **Town → Copper Hotel** and choose **Workroom**. On the next visit, the passengers aboard the supply train inspire a new photograph, piece of music or sewing project. Each guest has three stories, one for each passenger destination.
+
+For example, welcome Rosa back on a Red Bluff passenger train. Then send her glass plates with both tickets for Cottonwood to make *The pear thief*. Take Rosa home on the Red Bluff passenger route. Choose Silver Bend freight on that train and the band will put her photograph on a playbill. The workroom keeps a record of the original and its new home.
+
+Workroom buttons preview the train. The freight destination becomes permanent when you dispatch the guest’s trip home. A repeat of a finished piece leaves the original where it is. Donations pause both steps. Older saves keep existing stays and start with empty workrooms. Guests already packed at the time of the update can start making pieces on their next visit.
+
 ### Rosa’s camera
 
 After the three guests sign out, open **Town → Copper Hotel → Rosa’s camera**. Pick a scene and dispatch any train. The trip pauses beside the depot, on the creek trestle or at the east tunnel. There’s no time limit. Drag to orbit, pinch or scroll to zoom, and use two fingers to pan. Shaded edges show which parts of the window will be cropped from the print.

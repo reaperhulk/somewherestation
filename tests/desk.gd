@@ -2131,6 +2131,35 @@ func check_hotel():
 			press("Back to North Row")
 			press("Back")
 	assert(inn.rooms==[2,2,2] and inn.signatures()==3)
+	ui.meet_guest(0)
+	await capture("repeat-guest")
+	press("Workroom")
+	await capture("workroom")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="guest" and ui.guest_page==0)
+	press("Workroom")
+	press("The pear thief")
+	assert(ui.planner.selected==4 and "Make The pear thief" in ui.planner.notes.text)
+	press("Back to the train")
+	inn.rooms[0] = inn.PACKED
+	inn.making[0] = 1
+	ui.meet_guest(0)
+	await capture("packed-work")
+	press("Workroom")
+	await capture("send-work")
+	press("Send to Silver Bend")
+	assert(ui.planner.selected==2 and "The pear thief to Silver Bend" in ui.planner.notes.text)
+	press("Back to the train")
+	inn.making[0] = -1
+	inn.rooms[0] = inn.VISITING
+	inn.stays[0] = 4
+	inn.homes = [0,2,1,-1,-1,-1,-1,-1,-1]
+	ui.open("workroom")
+	await capture("completed-work")
+	press("Back to Rosa")
+	ui.close()
+	inn.homes.fill(-1)
+	inn.stays[0] = 1
 	game.hotel_view()
 	ui.controls.hide()
 	game.update_view()

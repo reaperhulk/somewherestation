@@ -620,6 +620,8 @@ func open(which: String):
 			hotel()
 		"guest":
 			guest_card()
+		"workroom":
+			workroom()
 		"guestbook":
 			guestbook()
 		"stay":
@@ -1689,6 +1691,7 @@ func hotel():
 			var freight: bool = inn.rooms[i]==inn.VISITING
 			var target: String = s.TOWNS[inn.shipment(i) if freight else i]
 			var line := "%s    •    %s to %s"%[inn.task(i),"Freight" if freight else "Passengers",target]
+			if inn.making[i]>=0: line = "Send "+inn.WORKS[inn.making[i]][0]+"    •    Choose freight"
 			var entry := button(sheet,title+"    ›\n"+line,meet_guest.bind(i))
 			if i==guest_page:
 				guest_focus = entry
@@ -1727,10 +1730,14 @@ func guest_card():
 	row.add_child(column)
 	var count: int = inn.stays[room]
 	label(column,"%s    /    %d %s"%[s.TOWNS[room],count,"stay" if count==1 else "stays"],17,RED,true)
-	var note := label(column,"“"+inn.LETTERS[room][inn.rooms[room]-inn.READY]+"”",18,INK)
+	var note := label(column,"“"+inn.letter(room)+"”",18,INK)
 	note.custom_minimum_size.x = 345
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label(column,inn.task(room),18,GREEN,true)
+	if count>0:
+		var caption := "Workroom    /    %d of 3 pieces"%inn.finished(room)
+		if inn.making[room]>=0: caption = "Workroom    /    Send "+inn.WORKS[inn.making[room]][0]
+		button(sheet,caption,open.bind("workroom"))
 	var key: int = s.hotel_preview(room)
 	if key>=0:
 		var p := floori(key/3.0)
@@ -1743,6 +1750,38 @@ func guest_card():
 	else:
 		copy("Hotel stays pause during donated trips. Cancel the donation in Town to plan this trip.")
 	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
+
+func workroom():
+	var inn = s.hotel
+	var room := guest_page
+	var item: int = inn.making[room]
+	var supply: int = inn.shipment(room)
+	heading("%s’s workroom    /    %d of 3"%[inn.GUEST[room],inn.finished(room)])
+	if item>=0:
+		label(sheet,inn.WORKS[item][0],20,GREEN,true)
+		copy(inn.WORKS[item][1])
+		copy("Take %s home to %s. The freight stop on that train keeps the original. Choose a town to preview the trip."%[inn.GUEST[room],s.TOWNS[room]])
+		for f in 3:
+			button(sheet,"Send to "+s.TOWNS[f],preview_route.bind(3*room+f)).disabled = s.district.pledge>=0
+	else:
+		if inn.finished(room)<3:
+			copy("On a return visit, send %s via %s. The passengers on that train bring a story. Choose new passengers for each piece."%[inn.PARCEL[room].to_lower(),s.TOWNS[supply]])
+		for p in 3:
+			var i := 3*room+p
+			var home: int = inn.homes[i]
+			if home>=0:
+				label(sheet,inn.WORKS[i][0]+"    /    "+s.TOWNS[home],18,GREEN,true)
+				copy(inn.WORKS[i][1]+" "+inn.HOMES[room][home])
+			else:
+				var title: String = inn.WORKS[i][0]+"    /    "+s.TOWNS[p]+" passengers"
+				if inn.rooms[room]==inn.VISITING:
+					button(sheet,title,preview_route.bind(3*p+supply)).disabled = s.district.pledge>=0
+				else: label(sheet,title,17,INK)
+		if inn.finished(room)<3 and inn.rooms[room]!=inn.VISITING and s.district.pledge<0:
+			var action := "Welcome " if inn.rooms[room]==inn.READY else "Take home    /    "
+			button(sheet,action+inn.GUEST[room],preview_route.bind(s.hotel_preview(room)),RED)
+	if s.district.pledge>=0: copy("Hotel work waits during donations.")
+	button(sheet,"Back to "+inn.GUEST[room],open.bind("guest"),INK)
 
 func watch_return():
 	preview_route(s.lost.route())

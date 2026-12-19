@@ -72,6 +72,11 @@ func settle(passenger: int, freight: int) -> String:
 	var report := []
 	if arrivals>=0:
 		if rooms[arrivals]==PACKED:
+			var item: int = making[arrivals]
+			if item>=0:
+				homes[item] = freight
+				making[arrivals] = -1
+				report.append(WORKS[item][0]+" sent")
 			stays[arrivals] += 1
 			rooms[arrivals] = READY
 			report.append(GUEST[arrivals]+" signed out")
@@ -79,6 +84,8 @@ func settle(passenger: int, freight: int) -> String:
 			rooms[arrivals] = VISITING
 			report.append(GUEST[arrivals]+" checked in")
 	if parcel>=0:
+		making[parcel] = commission(parcel,passenger)
+		if making[parcel]>=0: report.append("Made "+WORKS[making[parcel]][0])
 		rooms[parcel] = PACKED
 		report.append(GUEST[parcel]+" received a parcel")
 	return "    •    ".join(report)
@@ -97,3 +104,67 @@ func restore(data: Variant):
 			return
 	rooms = data[0]
 	stays = data[1]
+
+# A repeat visitor works from a story brought by the passengers on the
+# supply train. Freight on the journey home carries the original away.
+const WORKS := [
+	["High water","A ferryman points to a nick in the cliff. Rosa sets him on a ladder with his hat level with the flood of ’62."],
+	["The pear thief","The orchard boys swear it was a bear. Rosa’s plate shows a mule with one ear through the fence."],
+	["Sunday shoes","The band asks for a formal portrait. Below the polished horns Rosa catches twelve pairs of bare feet in the creek."],
+	["The ferry bell","A boatman hums the pitch of his old bell. Julián fits a little fiddle with a single low string to match it."],
+	["Picking time","A girl taps out the rhythm of the ladders moving along the rows. Julián writes it down in the lid of a fiddle case."],
+	["Two bows","A fiddler with a stiff wrist shows Julián his grip. The new short bow weighs less than the ribbon tied around it."],
+	["Red steps","A mason sketches the stair he cut into the bluff. Nell pieces each step from a different shade of red."],
+	["Late frost","A grower brings a twig of frozen blossoms. Nell leaves half a dozen white knots on the dark blue quilt."],
+	["The bend","A conductor draws the river from memory. Nell lets it run off one edge of the quilt and back in at the foot."]
+]
+const HOMES := [
+	["The print hangs by the ferry timetable.","The fruit packers mount it above the scale.","The band puts the picture on its next playbill."],
+	["The ferryman’s daughter plays for the last crossing.","The pickers try it out at the harvest dance.","The band makes room for a fiddle in the front row."],
+	["It warms the watchman on the night ferry.","The nursery hangs it behind the cradle.","The players spread it on the bank between sets."]
+]
+var making := [-1,-1,-1]
+var homes := [-1,-1,-1,-1,-1,-1,-1,-1,-1]
+
+func finished(room: int) -> int:
+	return 3-homes.slice(3*room,3*room+3).count(-1)
+
+func commission(room: int, passenger: int) -> int:
+	var item := room*3+passenger
+	if rooms[room]==VISITING and stays[room]>0 and homes[item]<0: return item
+	return -1
+
+func restore_work(data: Variant):
+	if not data is Array or data.size()!=2: return
+	var current = data[0]
+	var places = data[1]
+	if not current is Array or current.size()!=3 or not places is Array or places.size()!=9: return
+	for i in 9:
+		if not places[i] is int or places[i] not in range(-1,3): return
+	for room in 3:
+		var item = current[room]
+		if not item is int: return
+		if item!=-1:
+			if item not in range(9) or item/3!=room or rooms[room]!=PACKED or stays[room]<1 or places[item]!=-1: return
+		var count: int = 3-places.slice(room*3,room*3+3).count(-1)
+		if count>maxi(0,stays[room]-1): return
+	making = current
+	homes = places
+
+const RETURN_NOTES := [
+	["The porter’s dog knows my step now. Leave the key with him if you like.",
+	"Send the glass plates on a train with good company. I’d like to hear what they saw on the way here.",
+	"I’ve wrapped the lens in my shawl again. Remind me to unpack it before the wind gets up."],
+	["Has the girl upstairs learned another waltz? I’ve worn the first one out.",
+	"I need maple blanks and a little conversation. A fellow can hear a tune in the way people talk.",
+	"I’ll take the early train. I promised to tune a piano before supper."],
+	["Save a corner of that table for me. I’ll bring my own lamp this time.",
+	"Send along the indigo cloth. Ask the passengers what they’d put beside it.",
+	"I’ve swept up every scrap and still there’s a blue thread on your sleeve."]
+]
+
+func letter(room: int) -> String:
+	if making[room]>=0:
+		return "I’ve finished ‘%s’. Give it a good home, will you? I’ll see it onto the freight car myself."%WORKS[making[room]][0]
+	var notes := RETURN_NOTES if stays[room]>0 else LETTERS
+	return notes[room][rooms[room]-READY]

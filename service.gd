@@ -522,6 +522,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","mail",[mail_town,replies])
 	if replies==7:
 		data.set_value("station","hotel",[hotel.rooms,hotel.stays])
+		if hotel.making.count(-1)<3 or hotel.homes.count(-1)<9:
+			data.set_value("station","workroom",[hotel.making,hotel.homes])
 	if hotel.signatures()==3:
 		data.set_value("station","album",[album.selected,album.plates])
 	if show.funded:
@@ -682,6 +684,7 @@ func try_restore(path: String) -> int:
 			if replies==7:
 				postmarks.restore(data.get_value("station","postmarks",0))
 				hotel.restore(data.get_value("station","hotel",[]))
+				hotel.restore_work(data.get_value("station","workroom",[]))
 	if hotel.signatures()==3:
 		album.restore(data.get_value("station","album",[]))
 	if album.count()==3:

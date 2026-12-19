@@ -678,6 +678,8 @@ func _unhandled_input(event):
 				desk.leave_seat()
 			elif desk.page=="answer":
 				desk.open("letters")
+			elif desk.page=="workroom":
+				desk.open("guest")
 			elif desk.page=="guest":
 				desk.open("hotel")
 			elif desk.page in ["clipping","extra"]:

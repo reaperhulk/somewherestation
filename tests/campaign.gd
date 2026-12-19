@@ -203,6 +203,7 @@ func gazette() -> bool:
 	assert(not s.mail_open and not s.furnish(0))
 	assert(post(s))
 	assert(s.restore(SLOT)==1 and s.replies==7 and s.mail_town==0)
+	assert(check_workroom())
 	assert(rooms(s))
 	assert(data.load(SLOT)==OK)
 	for bad in [[3,0],[-1,1],[1,8],[false,0],"mail",null]:
@@ -1625,4 +1626,49 @@ func check_marks(s) -> bool:
 		assert(s.postmarks.count()==i+2 and s.mail_town==key%3)
 	assert(s.postmarks.mask==511)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return true
+
+func check_workroom() -> bool:
+	var path := SLOT+".work"
+	for room in 3:
+		for p in 3:
+			var s = Service.new()
+			assert(s.restore(SLOT)==1)
+			s.funds = 900
+			assert(s.furnish(room))
+			var f: int = s.hotel.shipment(room)
+			var i := 3*room+p
+			for visit in 2:
+				for route in [[room,f],[p,f]]:
+					assert(s.select(0,route[0]) and s.select(1,route[1]) and s.dispatch()>0)
+				assert(s.hotel.rooms[room]==s.hotel.PACKED)
+				assert(s.hotel.making[room]==(-1 if visit==0 else i))
+				if visit: assert(s.hotel.WORKS[i][0] in s.hotel.letter(room))
+				if visit==0:
+					assert(s.select(0,room) and s.select(1,f) and s.dispatch()>0)
+			assert(s.donate(1,room) and s.select(1,f) and s.dispatch()>0)
+			assert(s.hotel.making[room]==i and s.save_game(path,1)==OK)
+			for home in 3:
+				assert(s.restore(path)==1 and s.hotel.making[room]==i)
+				assert(s.select(0,room) and s.select(1,home) and s.dispatch()>0)
+				assert(s.hotel.homes[i]==home and s.hotel.finished(room)==1)
+				assert(s.hotel.making[room]==-1 and s.hotel.stays[room]==2)
+				assert(s.save_game(path+".home",1)==OK and s.restore(path+".home")==1)
+				assert(s.hotel.homes[i]==home)
+				s.hotel.settle(room,f)
+				s.hotel.settle(p,f)
+				assert(s.hotel.making[room]==-1)
+				s.hotel.settle(room,(home+1)%3)
+				assert(s.hotel.homes[i]==home)
+	var inn = preload("res://hotel.gd").new()
+	inn.rooms = [inn.PACKED,inn.VISITING,inn.READY]
+	inn.stays = [1,1,1]
+	var blank: Array = inn.homes.duplicate()
+	for bad in [null,[],[null,blank],[[3,-1,-1],blank],[[0,-1,-1],[0]],[[true,-1,-1],blank],[[-1,4,-1],blank],[[0,-1,-1],[0,-1,-1,-1,-1,-1,-1,-1,-1]]]:
+		inn.restore_work(bad)
+		assert(inn.making==[-1,-1,-1] and inn.homes==blank)
+	inn.restore_work([[2,-1,-1],blank])
+	inn.settle(0,2)
+	assert(inn.homes[2]==2 and inn.making==[-1,3,-1])
+	for file in [path,path+".home"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	return true

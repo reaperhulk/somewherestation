@@ -75,6 +75,9 @@ func effects(s, p: int, f: int) -> Array:
 		var room: int = s.hotel_job(kind,p if kind==0 else f)
 		if room>=0:
 			result.append(s.hotel.task(room))
+			var item: int = s.hotel.making[room] if kind==0 else s.hotel.commission(room,p)
+			if item>=0:
+				result.append(s.hotel.WORKS[item][0]+" to "+s.TOWNS[f] if kind==0 else "Make "+s.hotel.WORKS[item][0])
 	if s.library.bonus(p):
 		result.append("Reading +$%d"%s.library.bonus(p))
 	if s.library.packed>=0:
