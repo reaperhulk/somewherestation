@@ -1,6 +1,7 @@
 shader_type spatial;
 uniform sampler2D slides : source_color, filter_linear, repeat_disable;
 uniform int slide;
+uniform float iris = 1.;
 
 void vertex() {
 	float ripple = sin(VERTEX.x*27.)+0.35*sin(VERTEX.x*49.);
@@ -17,7 +18,11 @@ void fragment() {
 	float thread = 0.96+0.04*sin(UV.y*760.)*sin(UV.x*940.);
 	vec2 glass = p*vec2(1.36,1.11)+0.5;
 	vec4 ink = texture(slides,(clamp(glass,0.001,0.999)+vec2(float(slide),0.))/vec2(6.,1.));
-	float spill = max(0.,1.-length(glass-0.5)*1.54);
+	float radius = length(glass-0.5);
+	float rim = iris*0.87-0.085;
+	float light = 1.-smoothstep(rim,rim+0.08,radius);
+	ink.a *= light;
+	float spill = light*max(0.,1.-radius*1.54);
 	ALBEDO = vec3(0.73,0.58,0.39)*thread*fold*(1.-ink.a*0.96);
 	EMISSION = (vec3(0.15,0.077,0.024)*spill+ink.rgb*ink.a*1.12)*fold*thread;
 	ROUGHNESS = 0.94;

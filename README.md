@@ -115,6 +115,10 @@ Each slide has a piece of music to collect. On a silent slide, **Plan music** (*
 
 The show remembers the day you earned each score. Return to the slide to hear it automatically. **R** replays the tune, **M** mutes or restarts it, and turning the slide or leaving the show stops it.
 
+With two or more slides, choose **Play all** (**P**) to start at *Orchard moon*. The lantern closes between pictures and stays lit on the last one. Each silent picture lasts eight seconds. Scored pictures last sixteen seconds even when muted, giving a full collection a 96-second show.
+
+During the show, **P** or **Space** pauses and resumes both the picture and the music. **M** toggles sound at the current point in the piece. **B** stops on this slide, the arrows return to browsing on an adjacent slide, and **Esc** leaves the show. You can plan a train again once you’re browsing.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.

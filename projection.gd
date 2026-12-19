@@ -6,6 +6,11 @@ const TRACKS := ["moon","trout","riverboat","pass","hand","last_show"]
 var score := AudioStreamPlayer.new()
 var action: Button
 var credit: Label
+var programme: Button
+var running := false
+var held := false
+var elapsed := 0.
+const CHANGE := 0.65
 const CENTER := Vector3(-4.655,1.025,4.10)
 var game
 var ui
@@ -72,27 +77,42 @@ func begin(desk):
 	caption = ui.label(text,"",19)
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	credit = ui.label(text,"",16,ui.HONEY)
-	action = ui.button(row,"",music_action,ui.GREEN)
+	var buttons := GridContainer.new()
+	buttons.columns = 3
+	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(buttons)
 	if count>1:
-		ui.button(row,"Previous   ←",turn.bind(-1))
-		ui.button(row,"Next   →",turn.bind(1))
-	ui.button(row,"Light   ·   L",light)
-	ui.button(row,"Back   ·   Esc",finish,ui.RED)
-	for item in row.get_children():
-		if item is Button:
-			item.focus_mode = Control.FOCUS_NONE
-			item.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		programme = ui.button(buttons,"Play all   ·   P",toggle_show,"7e5026")
+		ui.button(buttons,"Previous   ←",turn.bind(-1))
+		ui.button(buttons,"Next   →",turn.bind(1))
+	action = ui.button(buttons,"",music_action,ui.GREEN)
+	ui.button(buttons,"Light   ·   L",light)
+	ui.button(buttons,"Back   ·   Esc",finish,ui.RED)
+	for item in buttons.get_children():
+		item.focus_mode = Control.FOCUS_NONE
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	game.evening = 1.
 	game.lighting()
 	turn(0)
 
-func turn(step: int):
+func turn(step: int, sound := true):
 	if game.projection!=self: return
-	current = posmod(current+step,count)
+	running = false
+	held = false
+	if programme: programme.text = "Play all   ·   P"
+	set_process(false)
+	lamp.set_shader_parameter("iris",1.)
+	show_plate(posmod(current+step,count),sound)
+	if step and count>1: game.play_effect(preload("res://audio/clack.wav"))
+
+func show_plate(index: int, sound := true):
+	current = index
+	elapsed = 0.
 	title.text = "Lantern show    /    %s    /    %d of %d"%[yard.TITLES_ON_GLASS[current],current+1,count]
 	caption.text = yard.SLIDES[current]
 	lamp.set_shader_parameter("slide",current)
 	score.stop()
+	score.stream_paused = false
 	score.stream = null
 	var date: int = yard.encores[current]
 	var route: Vector2i = yard.LEGS[current]
@@ -101,12 +121,46 @@ func turn(step: int):
 		score.stream = load("res://audio/slide_%s.ogg"%TRACKS[current])
 		action.text = "Replay    ·    R"
 		action.disabled = false
-		play_music()
+		if sound or game.muted: play_music()
 	else:
 		credit.text = "Music    /    %s passengers    •    %s freight"%[ui.s.TOWNS[route.x],ui.s.TOWNS[route.y]]
 		action.disabled = ui.s.district.pledge>=0
 		action.text = "After donation" if action.disabled else "Plan music    ·    R"
-	if step and count>1: game.play_effect(preload("res://audio/clack.wav"))
+	if running:
+		action.disabled = false
+		action.text = "Browse   ·   B"
+
+func toggle_show():
+	if not programme or game.projection!=self: return
+	if not running:
+		running = true
+		show_plate(0)
+		set_process(true)
+		shutter()
+	else:
+		held = not held
+		if score.stream and not game.muted: score.stream_paused = held
+	programme.text = "Resume   ·   P" if held else "Pause   ·   P"
+
+func duration() -> float:
+	return 16. if score.stream else 8.
+
+func shutter():
+	# Close the lantern between plates. Leave the final picture lit.
+	var left := duration()-elapsed if current<count-1 else CHANGE
+	lamp.set_shader_parameter("iris",smoothstep(0.,CHANGE,minf(elapsed,left)))
+
+func _process(delta: float):
+	if not running or held or game.projection!=self: return
+	elapsed += delta
+	if elapsed>=duration():
+		if current==count-1:
+			turn(0,false)
+			title.text += "    /    The end"
+			return
+		game.play_effect(preload("res://audio/clack.wav"))
+		show_plate(current+1)
+	shutter()
 
 func play_music():
 	if game.muted:
@@ -117,7 +171,9 @@ func play_music():
 
 func music_action():
 	if game.projection!=self or action.disabled: return
-	if score.stream:
+	if running:
+		turn(0,false)
+	elif score.stream:
 		if game.muted: game.toggle_sound()
 		play_music()
 	else:
@@ -133,13 +189,24 @@ func handle(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_LEFT: turn(-1)
-			KEY_RIGHT,KEY_SPACE: turn(1)
+			KEY_RIGHT: turn(1)
+			KEY_SPACE:
+				if running: toggle_show()
+				else: turn(1)
+			KEY_P: toggle_show()
+			KEY_B:
+				if running: turn(0,false)
 			KEY_L: light()
 			KEY_R:
-				if not score.stream or not game.muted: music_action()
+				if not running and (not score.stream or not game.muted): music_action()
 			KEY_M:
 				game.toggle_sound()
-				if score.stream:
+				if running and score.stream:
+					if game.muted: score.stop()
+					else:
+						score.play(elapsed)
+						score.stream_paused = held
+				elif score.stream:
 					if game.muted:
 						score.stop()
 						action.text = "Unmute    ·    M"
