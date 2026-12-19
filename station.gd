@@ -552,6 +552,8 @@ func _unhandled_input(event):
 				desk.leave_scales()
 			elif desk.page=="favorites":
 				desk.open("views")
+			elif desk.page=="picnic_guest":
+				desk.leave_picnic_guest()
 			elif desk.page=="picnic":
 				desk.leave_picnic()
 			elif desk.page=="specials":

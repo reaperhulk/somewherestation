@@ -326,6 +326,7 @@ func dispatch() -> int:
 	var charges := {}
 	var town: int = manifest[0]
 	var revenue := pair_quote(town,manifest[1],charges)
+	picnic.aboard = -1
 	seats.board(self,town)
 	introductions.board(self,town,manifest[1])
 	var notes := register.record(self,charges)
@@ -467,6 +468,7 @@ func save_game(path: String, quality: int) -> Error:
 	data.set_value("station","district",[district.stage,district.rides,district.pledge])
 	if not picnic.dates.is_empty():
 		data.set_value("station","picnic",picnic.dates+picnic.visits)
+		data.set_value("station","picnic_votes",picnic.votes)
 	if introductions.punched:
 		data.set_value("station","specials",introductions.punched)
 	data.set_value("station","editions",district.printed)
@@ -557,6 +559,7 @@ func restore(path: String) -> int:
 	introductions.restore_punches(data.get_value("station","specials",0))
 	picnic = preload("res://picnic.gd").new()
 	picnic.restore(self,data.get_value("station","picnic",false))
+	picnic.restore_votes(data.get_value("station","picnic_votes",false))
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))

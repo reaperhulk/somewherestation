@@ -63,6 +63,10 @@ Once the crew punches all three Valley specials, choose **Crew picnic** on the t
 
 Choose **Preview** to check a fare. Run the three services in any order, with as many ordinary trips in between as you like. Donated trips leave the invitation open. A picnic earns the regular fare and can share a train with other work. Progress saves at departure.
 
+Press **1** on a picnic train to sit with your guest. Together you can vote for a game or music after supper. The ride pauses while you decide. Each guest has two scenes, from Marta’s treasure hunt to Dr. Chen’s lullaby. Votes save immediately and are final for that picnic. If you miss a guest, press **I** at the depot and choose **Sit with** before starting another picnic.
+
+After all three votes, the majority decides the closing scene. Each spot has its own ending for games and another for music. This is optional and the guests still bring their gifts if you skip the vote.
+
 The last guest chooses the spot. Finish in Red Bluff for the ledge, Cottonwood for the orchard or Silver Bend for the river. Press **I** to read the account. **Invite the next three** replaces the current account and rotates through the three sets of hosts on the special ticket. The count at each spot carries over.
 
 Each new picnic spot earns a landscape on both sides of the passenger coach. Choose **View painted coach** in the picnic book for a close look. The paintings stay on the train between picnics. Existing saves get the pictures for places they’ve already visited.
@@ -322,7 +326,7 @@ Give all three quilts, then open **J → Stained glass**. The freight clerk, In�
 
 | Control | Action |
 | --- | --- |
-| 1–5 | Passengers, freight, water, depart, town. On the train, 1 opens a window seat, reunion or shared carriage when available. |
+| 1–5 | Passengers, freight, water, depart, town. On the train, 1 opens a window seat, reunion, shared carriage or picnic conversation when available. |
 | Left drag / right drag / scroll | Orbit / pan / zoom |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |

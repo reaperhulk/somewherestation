@@ -18,6 +18,8 @@ var scale_return := ""
 var seat_index := -1
 var seat_return := ""
 var picnic_return := ""
+var picnic_town := -1
+var picnic_focus: Button
 var special_return := "finale"
 var special_focus := 0
 var favorite_slot := -1
@@ -444,6 +446,11 @@ func update():
 		actions[0].disabled = false
 		actions[0].text = ("1   Reunion\n" if s.seats.reunited[i] else "1   Window seat\n")+s.letters.WRITERS[i]
 		instruction.text = "Ride with "+s.letters.WRITERS[i]+"    •    1 to sit together    •    F to ride with the engine"
+	elif game.moving and s.picnic.aboard>=0:
+		var guest: String = s.letters.WRITERS[s.picnic.host(s.picnic.aboard)]
+		actions[0].disabled = false
+		actions[0].text = "1   Picnic guest\n"+guest
+		instruction.text = "Ride with "+guest+"    •    1 to plan the picnic together"
 
 func choose(index: int):
 	if game.moving:
@@ -452,6 +459,8 @@ func choose(index: int):
 			show_carriage(s.introductions.aboard)
 		elif index==0 and page=="" and s.seats.aboard>=0:
 			visit_seat(s.seats.aboard)
+		elif index==0 and page=="" and s.picnic.aboard>=0:
+			visit_picnic_guest(s.picnic.aboard)
 		return
 	match index:
 		0: open("passengers")
@@ -665,8 +674,10 @@ func open(which: String):
 			else:
 				button(sheet,"Open the station",close,RED)
 			button(sheet,"Practice two trains",start_practice)
+		"picnic_guest":
+			picnic_guest()
 		"picnic":
-			if previous!="picnic":
+			if previous not in ["picnic","picnic_guest"]:
 				picnic_return = previous
 			picnic_page()
 		"specials":
@@ -728,6 +739,8 @@ func open(which: String):
 	elif page=="favorites" and favorite_slot>=0:
 		choices[favorite_slot].grab_focus()
 		favorite_slot = -1
+	elif page=="picnic" and previous=="picnic_guest" and picnic_focus:
+		picnic_focus.grab_focus()
 	elif page=="register":
 		logbook.focus_days()
 	elif page in ["planner","practice"]:
@@ -2333,6 +2346,7 @@ func leave_picnic():
 		open(picnic_return)
 
 func picnic_page():
+	picnic_focus = null
 	var trip = s.picnic
 	sheet.add_theme_constant_override("separation",5)
 	heading("Crew picnic    /    No. %d"%trip.number())
@@ -2355,7 +2369,10 @@ func picnic_page():
 		var dest: int = trip.freight(s,town)
 		if not ready and trip.dates[town]:
 			label(sheet,"%s    /    Day %d    •    %s"%[name_text,trip.dates[town],trip.gift(s,town)],17,GREEN,true)
-			copy(trip.MOMENTS[i][s.seats.choices[i]])
+			var vote: int = trip.votes[town]
+			var plan: String = "Plan a game or song" if vote<0 else trip.PLANS[i][vote][0]
+			var sit := button(sheet,"Sit with "+name_text+"    /    "+plan,visit_picnic_guest.bind(town))
+			if town==picnic_town: picnic_focus = sit
 		else:
 			label(sheet,name_text+"    /    "+trip.gift(s,town)+"    •    "+trip.PLACES[town],17,GREEN,true)
 			var route: String = s.TOWNS[town]+" passengers    •    "+s.TOWNS[dest]+" freight"
@@ -2363,6 +2380,8 @@ func picnic_page():
 				copy(route)
 			else:
 				button(sheet,"Preview    /    "+route,preview_route.bind(town*3+dest),RED)
+	if trip.encore()!="":
+		copy(trip.encore())
 	if ready or complete:
 		button(sheet,"Invite the next three" if complete else "Invite the crew",begin_picnic,RED)
 	if trip.visits.max()>0:
@@ -2456,3 +2475,38 @@ func switching_board():
 		for item in tools.get_children():
 			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button(sheet,"Back to freight scales    /    Esc",open.bind("scales"),INK)
+
+func visit_picnic_guest(town: int):
+	picnic_town = town
+	open("picnic_guest")
+
+func leave_picnic_guest():
+	if game.moving: close()
+	else: open("picnic")
+
+func picnic_vote(pick: int):
+	if page=="picnic_guest" and s.picnic.vote(picnic_town,pick):
+		game.store_progress()
+		game.play_effect(preload("res://audio/clack.wav"))
+		open("picnic_guest")
+
+func picnic_guest():
+	var trip = s.picnic
+	var town := picnic_town
+	var i: int = trip.host(town)
+	var vote: int = trip.votes[town]
+	heading("A seat beside "+s.letters.WRITERS[i])
+	sheet.add_child(preload("res://picnic_print.gd").new(town))
+	label(sheet,"Day %d    •    %s    /    %s"%[trip.dates[town],s.TOWNS[town],trip.gift(s,town)],18,GREEN,true)
+	copy(trip.MOMENTS[i][s.seats.choices[i]])
+	if vote<0:
+		copy("What shall we do after supper? Each guest gets one vote. Two decide between games and music.")
+		for pick in 2:
+			button(sheet,("Game" if pick==0 else "Music")+"    /    "+trip.PLANS[i][pick][0],picnic_vote.bind(pick),GREEN if pick==0 else RED)
+	else:
+		label(sheet,trip.PLANS[i][vote][0],18,RED,true)
+		copy(trip.PLANS[i][vote][1])
+	label(sheet,"Games  %d    •    Music  %d    •    Still to ask  %d"%[trip.votes.count(0),trip.votes.count(1),trip.votes.count(-1)],16,GREEN,true)
+	if trip.encore()!="":
+		copy(trip.encore())
+	button(sheet,"Back to the train    /    Esc" if game.moving else "Back to the picnic    /    Esc",leave_picnic_guest,INK)

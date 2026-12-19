@@ -45,6 +45,8 @@ func host(town: int) -> int:
 func begin(s) -> bool:
 	if s.introductions.punched!=7 or (dates.size() and not finished()):
 		return false
+	votes.fill(-1)
+	aboard = -1
 	dates = [0,0,0]
 	return true
 
@@ -59,6 +61,7 @@ func gift(s, town: int) -> String:
 	return GIFTS[i][s.seats.choices[i]]
 
 func deliver(s, town: int) -> String:
+	aboard = town
 	dates[town] = s.day
 	if finished():
 		visits[town] += 1
@@ -82,3 +85,51 @@ func restore(s, data: Variant):
 		if day and (day<=last+prior*3 or day>=s.day or days.count(day)>1): return
 	dates = days
 	visits = counts
+
+# Each guest casts one vote for the after-supper entertainment.
+const PLANS := [
+	[["Hide a trail on the map","Marta marks the pie with an X. Three false trails end at the pickle jar."],
+	 ["Sing the names of the passes","Marta puts the steepest climb on the highest note. The engineer takes a very deep breath."]],
+	[["Play shadow animals","Elena makes a rabbit with her hands. Her son supplies a remarkably convincing bark."],
+	 ["Teach a kitchen round","Elena starts a verse about grinding corn. By the second verse everybody’s hands are turning."]],
+	[["Set a newspaper riddle","Edith reads a headline one word at a time. The crew guesses the story before she gets to the verb."],
+	 ["Print a chorus","Edith leaves a gap in the last line. Every time around, somebody gets to fill it in."]],
+	[["Toss a rope ring","Tomás knots a loop just big enough to fall over a boot. Ben refuses to stand still."],
+	 ["Sing a riding tune","Tomás starts at a walk, breaks into a trot and finishes with a snort that wakes the dog."]],
+	[["Pass a secret down the line","Mrs. Reed whispers “a little red engine.” The last child reports a fiddle and a pigeon."],
+	 ["Keep time with spoons","Mrs. Reed gives the children the offbeat. The grown-ups have to practice theirs twice."]],
+	[["Guess the apple by its scent","Inés ties a napkin over the cook’s eyes. He names the orchard and almost gets the tree."],
+	 ["Sing a picking song","Inés raises her arms on the high notes. Two children climb up beside her to reach the top branch."]],
+	[["Name that sound","Mr. Bell hides behind a blanket. A very good imitation of a steam whistle turns out to be the train."],
+	 ["Trade verses with the cornet","Mr. Bell gives the little soloist the last word. She plays it three times, quieter each time."]],
+	[["Follow a trail of stones","Ramón lays out a winding trail. The mule moves a stone and saves everyone half a mile."],
+	 ["Whistle like a canyon wren","Ramón whistles a little cascade of notes. From the far bank a bird adds the one he missed."]],
+	[["Guess which hand","Dr. Chen opens two empty hands. A peppermint drops out of the engineer’s sleeve."],
+	 ["Teach a lullaby","Dr. Chen sings the tune she uses on house calls. The fireman is asleep before the second verse."]]
+]
+const ENCORES := [
+	["The ledge games end in a draw. The prize is a seat on the rim, so everyone wins.",
+	 "The last note comes back across the canyon. The crew waits until the echo takes its bow."],
+	["The orchard champions get first pick of the windfalls. They choose a basket for the train home.",
+	 "A low branch makes a fine conductor’s baton. The breeze calls for one more verse."],
+	["The ferry boy keeps score in the sand. A wave washes it clean and he declares a rematch.",
+	 "Across the river a lantern swings in time. Someone on the night shift knows the song."]
+]
+var votes := [-1,-1,-1]
+var aboard := -1
+
+func vote(town: int, pick: int) -> bool:
+	if town not in range(3) or dates.is_empty() or not dates[town]: return false
+	if votes[town]!=-1 or pick not in [0,1]: return false
+	votes[town] = pick
+	return true
+
+func encore() -> String:
+	if not finished() or -1 in votes: return ""
+	return ENCORES[dates.find(dates.max())][int(votes.count(1)>=2)]
+
+func restore_votes(data: Variant):
+	if not data is Array or data.size()!=3: return
+	for town in 3:
+		if data[town] is int:
+			vote(town,data[town])
