@@ -141,13 +141,28 @@ func build(ui, n: int):
 	ui.button(footer,"Tale index    /    I",ui.open.bind("tale_index")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(footer,"Back to the ticket    /    Esc",ui.open.bind("finale"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
+func fits(picks: Array, n: int) -> bool:
+	var trio := guests(n)
+	for town in 3:
+		if picks[town]>=0 and picks[town]!=trio[town]: return false
+	return true
+
+# Start at the last page visited. Favor an issue the player can read
+# through to the end, then the first compatible unfinished story.
+func suggest(s, picks: Array, current: int) -> int:
+	var fallback := -1
+	for step in 27:
+		var n := (current+step)%27
+		if printed & (1<<n) or not fits(picks,n): continue
+		if s.seats.choices[TALES[n][2]]>=0: return n
+		if fallback<0: fallback = n
+	return fallback
+
 # Match any stamps already on the ticket. Keep the last page when it fits.
 func match_ticket(picks: Array, current: int) -> int:
 	for step in 27:
 		var n := (current+step)%27
-		var trio := guests(n)
-		if (picks[0]<0 or picks[0]==trio[0]) and (picks[1]<0 or picks[1]==trio[1]) and (picks[2]<0 or picks[2]==trio[2]):
-			return n
+		if fits(picks,n): return n
 	return current
 
 func inscription(s) -> String:

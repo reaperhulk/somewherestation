@@ -768,6 +768,9 @@ func _unhandled_input(event):
 			desk.open("tale_index")
 			return
 		if desk.page=="finale" and not event.alt_pressed:
+			if event.keycode==KEY_N and not event.is_command_or_control_pressed():
+				desk.dedication_ticket.fill_seats()
+				return
 			if event.keycode==KEY_F:
 				desk.dedication_ticket.flip()
 				return

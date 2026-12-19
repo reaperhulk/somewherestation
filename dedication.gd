@@ -32,7 +32,29 @@ func pick(index: int):
 		return
 	mark()
 
+func fill_rect() -> Rect2:
+	return Rect2(size.x-306,15,138,31)
+
+func suggestion() -> int:
+	return ledger.charter.tales.suggest(ledger,desk.night_picks,desk.tale_index)
+
+func fill_seats():
+	if reverse or desk.dedication_ticket!=self: return
+	if not desk.before_fill.is_empty():
+		desk.night_picks.assign(desk.before_fill)
+		desk.before_fill.clear()
+	elif -1 in desk.night_picks:
+		var n := suggestion()
+		if n<0: return
+		desk.before_fill = desk.night_picks.duplicate()
+		desk.night_picks = ledger.charter.tales.guests(n)
+	else:
+		return
+	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
+	queue_redraw()
+
 func mark():
+	desk.before_fill.clear()
 	var index := entry
 	var town := index/3
 	desk.night_picks[town] = -1 if desk.night_picks[town]==index else index
@@ -55,6 +77,8 @@ func mark_rect() -> Rect2:
 func target(at: Vector2) -> int:
 	if turn_rect().has_point(at): return 9
 	if reverse and mark_rect().has_point(at): return 10
+	if not reverse and fill_rect().has_point(at):
+		if not desk.before_fill.is_empty() or (-1 in desk.night_picks and suggestion()>=0): return 11
 	for i in 9:
 		var rect := tab_rect(i) if reverse else stamp_rect(i)
 		if rect.has_point(at): return i
@@ -62,6 +86,9 @@ func target(at: Vector2) -> int:
 
 func _get_tooltip(at: Vector2) -> String:
 	var i := target(at)
+	if i==11:
+		if not desk.before_fill.is_empty(): return "Restore your own stamp choices"
+		return "Keep your picks and add guests for “%s”"%ledger.charter.tales.TALES[suggestion()][0]
 	if i==9: return "Back to the stamps" if reverse else "Read the notes on the back"
 	if i<0 or i==10: return ""
 	if not reverse and desk.night_picks[i/3]==i: return "Restore the usual story"
@@ -74,6 +101,7 @@ func _gui_input(event):
 	if i<0 or not event is InputEventMouseButton or not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT: return
 	if i==9: flip()
 	elif i==10: mark()
+	elif i==11: fill_seats()
 	else: pick(i)
 	accept_event()
 
@@ -114,9 +142,16 @@ func _draw():
 	if reverse:
 		draw_back(sans)
 		return
-	draw_string(face,Vector2(25,37),"Click a stamp or press 1–9",HORIZONTAL_ALIGNMENT_LEFT,-1,16,GREEN)
-	var day := "DAY %d"%book.dedication if book.dedication else "1887"
-	draw_string(sans,Vector2(0,36),"DEDICATION    /    "+day,HORIZONTAL_ALIGNMENT_RIGHT,w-177,14,RED)
+	draw_string(face,Vector2(25,37),"Stamps 1–9",HORIZONTAL_ALIGNMENT_LEFT,-1,16,GREEN)
+	var day := "DAY %d   ·   1887"%book.dedication if book.dedication else "1887"
+	draw_string(sans,Vector2(0,36),day,HORIZONTAL_ALIGNMENT_RIGHT,w-321,14,RED)
+	if not desk.before_fill.is_empty():
+		ink_button(fill_rect(),"Undo fill    /    N",RED)
+	elif -1 in desk.night_picks:
+		if suggestion()>=0:
+			ink_button(fill_rect(),"Fill seats    /    N",GREEN)
+		else:
+			draw_string(sans,fill_rect().position+Vector2(0,21),"All matches printed",HORIZONTAL_ALIGNMENT_CENTER,138,13,RED)
 	for town in 3:
 		var y := 74.0+town*40.0
 		draw_string(face,Vector2(25,y+6),ledger.TOWNS[town],HORIZONTAL_ALIGNMENT_LEFT,-1,18,GREEN)
@@ -136,6 +171,8 @@ func _draw():
 			draw_set_transform(Vector2.ZERO)
 	var count: int = book.connections()
 	var key := "Red marks a connecting train    •    %d of 9"%count if count else "All nine requests filled"
+	var issue: int = book.tales.number(desk.night_picks)
+	if issue>=0: key = book.tales.TALES[issue][0]
 	draw_string(sans,Vector2(25,195),key,HORIZONTAL_ALIGNMENT_LEFT,-1,15,RED)
 	var admission: String = "No. 7    /    ADMIT ONE" if book.lamp_guest<0 else "FIRST LAMP    /    "+ledger.letters.WRITERS[book.lamp_guest]
 	draw_string(sans,Vector2(0,195),admission,HORIZONTAL_ALIGNMENT_RIGHT,w-25,14,GREEN)

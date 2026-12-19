@@ -791,6 +791,15 @@ func check_connections() -> bool:
 	assert(copy.restore(SLOT)==2 and copy.charter.memories(copy)==scenes)
 	var tales = copy.charter.tales
 	assert(tales.printed==0 and not tales.publish([1,-1,7]))
+	var saved_answers: Array = copy.seats.choices.duplicate()
+	copy.seats.choices.fill(-1)
+	var blank := [-1,-1,-1]
+	assert(tales.suggest(copy,blank,26)==26)
+	copy.seats.choices[0] = 1
+	assert(tales.suggest(copy,blank,26)==0)
+	assert(tales.suggest(copy,[1,-1,8],0)==11)
+	copy.seats.choices.assign(saved_answers)
+	assert(blank==[-1,-1,-1] and tales.printed==0)
 	var titles := []
 	var endings := []
 	for n in 27:
@@ -800,6 +809,16 @@ func check_connections() -> bool:
 		var partial := [-1,trio[1],-1]
 		var match_id: int = tales.match_ticket(partial,(n+4)%27)
 		assert(tales.guests(match_id)[1]==trio[1] and tales.match_ticket(partial,n)==n)
+		# Leave just this issue unprinted and test every subset of its stamps.
+		var prior: int = tales.printed
+		tales.printed = ((1<<27)-1) ^ (1<<n)
+		for mask in 8:
+			var stamps := [-1,-1,-1]
+			for town in 3:
+				if mask & (1<<town): stamps[town] = trio[town]
+			assert(tales.suggest(copy,stamps,(n+1)%27)==n)
+		assert(tales.suggest(copy,[(trio[0]+1)%3,-1,-1],n)==-1)
+		tales.printed = prior
 		assert(tales.publish(trio) and not tales.publish(trio) and tales.count()==n+1)
 		var tale: Array = tales.TALES[n]
 		assert(tale[0] not in titles and tale[2] in trio)
@@ -811,6 +830,7 @@ func check_connections() -> bool:
 			assert(last.length()>25 and last not in endings)
 			endings.append(last)
 		copy.seats.choices[tale[2]] = -1
+	assert(tales.suggest(copy,blank,0)==-1)
 	assert(tales.next(26,true)==0 and tales.next(0,false)==-1)
 	assert(tales.inscription(copy)=="")
 	copy.seats.choices.fill(0)

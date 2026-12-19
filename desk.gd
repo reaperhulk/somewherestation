@@ -35,6 +35,7 @@ var ticket_focus: Button
 var special_return := "finale"
 var tale_index := 0
 var tale_button: Button
+var before_fill := []
 var night_picks := [-1,-1,-1]
 var dedication_ticket
 var special_focus := 0
@@ -516,6 +517,7 @@ func set_desk_focus(enabled: bool):
 
 func close():
 	papers = null
+	before_fill.clear()
 	night_picks.fill(-1)
 	dedication_ticket = null
 	clear_fiddle()
@@ -540,6 +542,7 @@ func open(which: String):
 		register_tab = 0
 	dedication_ticket = null
 	if which not in ["finale","first_lamp","tales","tale_index"] and not (which=="seat" and seat_return=="tales"):
+		before_fill.clear()
 		night_picks.fill(-1)
 	clear_fiddle()
 	set_desk_focus(false)
@@ -1785,6 +1788,7 @@ func read_tale(n: int):
 					return
 
 func choose_trio(n: int):
+	before_fill.clear()
 	night_picks = s.charter.tales.guests(n)
 	open("finale")
 	tale_button.get_node(tale_button.focus_previous).grab_focus()

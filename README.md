@@ -209,6 +209,10 @@ On the back, click a number or press **1–9** to browse without changing the ri
 
 Click a stamp or press **1–9**, reading across each row, to choose one story per town. For example, press **2**, **5** and **8** to hear from Elena, Mrs. Reed and Ramón. Each story has a version for a single delivery and another for connecting trains. Filed stamps recall the original letter. Choose the same stamp again to restore the usual scene. Your selections stay on the ticket through lamp invitations and repeat rides, then clear when you leave the dedication. The Gazette keeps the stories you print.
 
+To keep a favorite passenger and find new company, pick one or two stamps and press **N** or click **Fill seats**. You can also start with an empty ticket. The Gazette looks for an unprinted story that fits, starting at the last issue you browsed. It favors stories with a window-seat answer already on file. If all the matches need an answer, you can still print a tale and finish it later.
+
+The title appears at the foot of the ticket. **Undo fill** or **N** restores your original stamps, even after a preview. Picking a stamp by hand or choosing another trio ends that undo. If the ticket says **All matches printed**, clear a stamp to widen the search.
+
 Choose one stamp in each row and finish the circuit to print a **Lantern tale**. For example, **2**, **5** and **8** print *A lesson in blue*. Elena’s answer to the class depends on where you suggested putting the blue tile. Choose **Read tale** back at the ticket. If you missed the window-seat conversation that supplies the ending, choose **Finish the story** and answer it there. Esc brings you back to the page.
 
 There are 27 trios and two possible endings for each story. Choose **Lantern tales** beside the ride button, browse the printed issues or find the next unprinted one. **Choose these stamps** sets all three passengers on the ticket for you. You can earn a lamp tile on the same circuit. Leaving early keeps that issue unprinted. Older saves start with an empty collection.
