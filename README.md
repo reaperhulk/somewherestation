@@ -847,6 +847,8 @@ The lower freight camera shows the turning hubs and the ramp. At 1280 × 720 the
 
 The exhibition prints use a single texture with three 512 × 288 regions. They share one draw call without shadows. The game allocates the gallery only after funding it and updates the texture when a new or replacement print arrives. Rebuilding other parts of the street keeps the texture in place.
 
+Orbit behind the depot to see the town entrance and the sorting room through the paired sashes. Compare `goods-door.png` and `goods-door-dusk.png` in the Linux gallery. One tapered attic closes both gables. The walls cast shadows for the door fittings and window trim. Across five fixed 960 × 540 Linux Vulkan views per preset, adding the entrance and replacing the stepped gable kept draw calls unchanged. Eco drew 96–120 more primitives per frame, Balanced drew up to 24 fewer and Ultra drew 240–264 fewer. These counts include shadow passes and exclude the pixel cost of the new windows.
+
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 
 Each crossed pair of foliage cards shares its diagonal vertices, reducing the mesh from 12 vertices to 8 per instance while keeping four triangles. Eco draws 799 instances, Balanced 1,297 and Ultra 1,561. At 960 × 540 with the shader clock frozen, the postcard and trestle views matched pixel for pixel before and after indexing on all three tiers in Linux software Vulkan. Draw calls and submitted triangles stayed constant. Actual vertex shader savings depend on the GPU’s vertex cache.

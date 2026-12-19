@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -156,6 +156,7 @@ func check_signs(model, rows: Array, boards: Array):
 	var found := []
 	var decks := []
 	var fronts := 0
+	var siding := []
 	var chimneys := 0
 	var beams := 0
 	var scales := 0
@@ -197,6 +198,9 @@ func check_signs(model, rows: Array, boards: Array):
 					var post := batch.get_instance_transform(i-16+j)
 					assert(is_equal_approx(post.origin.x,beam.origin.x-4.7+0.625*j))
 					assert(post.origin.y+post.basis.y.length()*0.5>beam.origin.y-beam.basis.y.length()*0.5)
+			elif id==model.DEPOT_SIDING:
+				assert(model==game.scenery)
+				siding.append(roundi(data.a))
 			elif id>=model.SIGN:
 				assert(batch.mesh.material.get_shader_parameter("signs")==preload("res://art/signs.png"))
 				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)
@@ -204,6 +208,7 @@ func check_signs(model, rows: Array, boards: Array):
 					assert(i>=model.depot_batches[batch])
 	assert(beams==(1 if model==game.scenery else 0))
 	assert(scales==(1 if model==game.scenery else 0))
+	assert(siding==([1,0] if model==game.scenery else []))
 	assert(fronts==(3 if model==game.street else 0))
 	assert(chimneys==(3 if model==game.street else 1))
 	var expected := [17,17] if model==game.street else []
@@ -521,6 +526,17 @@ func run():
 	case_key(KEY_D,true)
 	assert(game.focus==game.SORTING_FOCUS and not game.follow)
 	await capture("mail-slots")
+	game.focus = Vector3(-0.6,1.55,3.6)
+	game.pitch = 0.28
+	game.distance = 8.4
+	game.yaw = PI-0.35
+	game.update_view()
+	await capture("goods-door")
+	game.evening = 1.0
+	game.lighting()
+	await capture("goods-door-dusk")
+	game.evening = 0.0
+	game.lighting()
 	ui.controls.show()
 	ui.views.pressed.emit()
 	press("Creek trestle")

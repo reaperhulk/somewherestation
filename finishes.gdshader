@@ -41,7 +41,12 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==44.) {
+	if (material==45.) {
+		// Close both gables with one tapered box. Continue the
+		// clapboard courses around the ends and along the back wall.
+		if (INSTANCE_CUSTOM.w==0.) { VERTEX.z *= 0.5-VERTEX.y; }
+		material = n.x>0.9 || NORMAL.z< -0.9 ? 26. : 0.;
+	} else if (material==44.) {
 		// Glaze the long sides alone. Ten lights under each eave.
 		material = n.z>0.9 ? -10. : 0.;
 		object_p.xy = vec2((VERTEX.x+0.5)*10.,VERTEX.y);

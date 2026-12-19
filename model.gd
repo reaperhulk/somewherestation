@@ -529,6 +529,7 @@ func depot():
 	platform.build(self)
 	house(-1,4.1,5.6,1.95,"b0875c",true)
 	ticket_window()
+	goods_entrance()
 	for x in [-3.78,1.78]:
 		part(Vector3(x,1.12,5.155),Vector3(0.109,1.58,0.122),GREEN)
 	for x in [-2.736,0.736]:
@@ -607,9 +608,36 @@ func chimney(base: Vector3):
 		part(base+Vector3(0,1.492,0.183*side),Vector3(0.48,0.11,0.124),"995037",Vector3.ZERO,5,3)
 		part(base+Vector3(0.18*side,1.492,0),Vector3(0.12,0.11,0.242),"81422e",Vector3.ZERO,5,3)
 
+# Town side of the depot. The wall backs the thin trim and door hardware,
+# so only the projecting hood needs to cast an additional shadow.
+const DEPOT_SIDING := 45
+func goods_entrance():
+	for side in [-1,1]:
+		var x: float = -1+side*1.81
+		part(Vector3(x,1.157,3.016),Vector3(0.774,0.983,0.088),GREEN,Vector3.ZERO,5)
+		part(Vector3(x,1.157,2.962),Vector3(0.645,0.84,0.033),"ffbe56",Vector3.ZERO,4,OFFICE)
+		part(Vector3(x,1.157,2.927),Vector3(0.041,0.90,0.043),"41634d",Vector3.ZERO,5)
+		part(Vector3(x,0.673,2.982),Vector3(0.912,0.058,0.205),GREEN,Vector3.ZERO,5)
+		part(Vector3(x,1.675,2.985),Vector3(0.896,0.089,0.154),"406450",Vector3.ZERO,5)
+		part(Vector3(-1+side*2.775,1.136,3.05),Vector3(0.107,1.618,0.124),GREEN,Vector3.ZERO,5)
+		# Paired ledged doors with rising braces, hinge straps and pulls.
+		var leaf: float = -1+side*0.381
+		part(Vector3(-1+side*0.801,1.05,2.99),Vector3(0.09,1.45,0.137),GREEN,Vector3.ZERO,5)
+		part(Vector3(leaf,1.036,3.008),Vector3(0.752,1.39,0.105),"3d624c",Vector3.ZERO,5)
+		part(Vector3(leaf,1.036,2.936),Vector3(0.078,1.45,0.044),GREEN,Vector3(0,0,side*0.478),5)
+		for y in [0.451,1.623]:
+			part(Vector3(leaf,y,2.93),Vector3(0.75,0.119,0.059),GREEN,Vector3.ZERO,5)
+			part(Vector3(leaf+side*0.251,y,2.891),Vector3(0.342,0.044,0.023),IRON,Vector3.ZERO,5)
+		part(Vector3(-1+side*0.081,1.054,2.924),Vector3(0.04,0.141,0.075),BRASS,Vector3.ZERO,5)
+	part(Vector3(-1,1.802,2.921),Vector3(1.946,0.083,0.398),ROOF,Vector3(-0.23,0,0))
+	part(Vector3(-1,0.272,2.82),Vector3(1.829,0.136,0.305),"a57149",Vector3.ZERO,5)
+	part(Vector3(-1,0.104,2.684),Vector3(1.829,0.208,0.576),"835134",Vector3.ZERO,5)
+
 func house(x,z,w,h,paint,station := false,shop := 0):
 	if station:
-		part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint)
+		part(Vector3(x,h/2,z),Vector3(w,h,2.1),"d2a56f",Vector3.ZERO,0,DEPOT_SIDING)
+		# One attic spans both gables and closes the gaps under the eaves.
+		part(Vector3(x,h+0.287,z),Vector3(w+0.11,0.58,3.32),"d2a56f",Vector3.ZERO,0,DEPOT_SIDING,0)
 		for i in int(h/0.13):
 			# The wall casts the shadow for the thin courses of siding.
 			part(Vector3(x,i*0.13+0.063,z+1.064),Vector3(w,0.123,0.029),
@@ -1102,8 +1130,6 @@ func ticket_window():
 	part(Vector3(-3.882,2.242,4.1),Vector3(0.074,0.397,0.356),GREEN)
 	for i in 5:
 		part(Vector3(-3.932,2.107+i*0.065,4.1),Vector3(0.063,0.027,0.272),"59705a",Vector3(0,0,0.49),5)
-	for i in 12:
-		part(Vector3(-3.81,1.96+i*0.05,4.1),Vector3(0.09,0.052,3.25-i*0.26),"d2a56f")
 	for side in [-1,1]:
 		part(Vector3(-4,2.26,4.1+0.86*side),Vector3(0.09,0.124,1.92),GREEN,Vector3(0.34*side,0,0))
 	for x in [-3.7,-2,0,1.7]:
