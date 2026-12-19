@@ -676,7 +676,7 @@ func check_depot(scenery):
 func check_north_trucks(game) -> bool:
 	var unit := AABB(-Vector3.ONE*0.5,Vector3.ONE)
 	var space := AABB(Vector3(-0.29,-0.281,-0.328),Vector3(0.58,0.701,0.656))
-	for order in ["Slate and chalk","Telescope lenses","Grafting knives","Honeybee boxes","Red lanterns","Clock springs"]:
+	for order in ["Slate and chalk","Telescope lenses","Grafting knives","Honeybee boxes","Red lanterns","Clock springs","Dried red chiles","Winter pears","Peach baskets"]:
 		game.cargo.prepare(order)
 		assert(check_trucks(game))
 		for cart in game.cargo.actors:

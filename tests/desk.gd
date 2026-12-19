@@ -1451,8 +1451,10 @@ func run():
 				await capture("shipment")
 			press(s.TOWNS[freight])
 			assert("Ready for the Gazette" in ui.instruction.text)
-			var supplies := [["ink","paper","paper"],["knives","hives","fruit"],["paper","lantern","spring"]]
+			var supplies := [["ink","paper","paper"],["knives","hives","peaches"],["paper","lantern","spring"]]
 			assert(game.cargo.packing==supplies[site][town])
+			if site==1 and town==2:
+				await check_produce("peaches")
 			if (site==1 and town<2) or (site==2 and town>0):
 				await check_north_load(supplies[site][town])
 			ui.choose(3)
@@ -1522,6 +1524,8 @@ func run():
 		for kind in [1,0]:
 			ui.choose(kind)
 			press(s.TOWNS[town])
+		if town!=1:
+			await check_produce("chiles" if town==0 else "pears")
 		assert(s.fair.CIDER[town][0] in ui.instruction.text)
 		ui.choose(3)
 		assert(game.construction)
@@ -4090,6 +4094,19 @@ func check_carriage():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
 	game.refresh()
 	assert(not game.coach_panels)
+
+func check_produce(style: String):
+	assert(game.cargo.packing==style and game.cargo.actors.size()==2)
+	for item in game.cargo.actors:
+		assert(item[2].size()<=47)
+	game.platform_view(1)
+	game._process(0.74)
+	assert(game.cargo.visible and game.loading[1].elapsed>0)
+	game.focus = Vector3(3.79,0.87,5.93)
+	game.distance = 2.55
+	game.pitch = 0.64
+	game.update_view()
+	await capture("supply-"+style)
 
 func check_north_load(style: String):
 	assert(game.cargo.packing==style and game.cargo.actors.size()==2)

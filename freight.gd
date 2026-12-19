@@ -59,14 +59,16 @@ func prepare(request: String, book := -1, item := -1):
 		"Apple barrels","Wildflower honey": style = "barrel"
 		"Printer’s ink": style = "ink"
 		"Medical supplies": style = "medicine"
-		"Dried red chiles","Winter pears","Peach baskets": style = "fruit"
+		"Dried red chiles": style = "chiles"
+		"Winter pears": style = "pears"
+		"Peach baskets": style = "peaches"
 		"Glass plates","Indigo cloth": style = "trunk"
 		"A printing press": style = "press"
 		"Hand press": style = "printshop"
 		"Type cases": style = "type"
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
-	if packing==style and parcel==book and belonging==item and rolling==(request!="") and style!="fruit":
+	if packing==style and parcel==book and belonging==item and rolling==(request!=""):
 		return
 	parcel = book
 	belonging = item
@@ -280,7 +282,7 @@ func load_parts(pos: Vector3, request: String):
 			part(p+Vector3.UP*0.36,Vector3(0.51,0.085,0.41),WOOD)
 			part(p+Vector3.UP*0.45,Vector3(0.57,0.058,0.49),oak)
 			part(p+Vector3(0,0.48,-0.18),Vector3(0.32,0.014,0.035),IRON)
-		"trees","fruit":
+		"trees","peaches","pears","chiles":
 			part(p+Vector3.UP*0.118,Vector3(0.49,0.227,0.39),"59371e")
 			for i in 3:
 				for side in [-1,1]:
@@ -295,8 +297,7 @@ func load_parts(pos: Vector3, request: String):
 						var sign_x := 1 if j%2 else -1
 						part(stem+Vector3(0.052*sign_x,0.18+j*0.065,0),Vector3(0.185,0.126,0.141),["456236","729036","94a93a"][j%3],Vector3(0,j*0.26,0.57*sign_x),2)
 			else:
-				for i in 12:
-					part(p+Vector3(i%4*0.119-0.179,0.286,0.116*(i/4-1)),Vector3(0.114,0.111,0.11),"c33117" if request=="Dried red chiles" else "ecaa3d",Vector3(i,0.4,i*0.5),2)
+				produce(p,leading)
 		_:
 			var trunk := packing=="trunk"
 			part(pos,Vector3(0.56,0.56,0.53),"35454b" if trunk else "d9944e")
@@ -311,6 +312,47 @@ func load_parts(pos: Vector3, request: String):
 				part(pos+Vector3(0,0,-0.271),Vector3(0.35,0.35,0.018),"fff0d2")
 				for i in 2:
 					part(pos+Vector3(0,0,-0.282),Vector3(0.075,0.269,0.01),"225168",Vector3(0,0,i*PI/2))
+
+# The short side of the crate faces the ramp. Keep the second cart's
+# load slightly different without consuming any scenery random numbers.
+func produce(p: Vector3, leading: bool):
+	var turn := 1. if leading else -1.
+	if packing=="chiles":
+		# Two ranks of dried pods. The narrow ends curl back over the stems.
+		for i in 8:
+			var flip := turn if i%2 else -turn
+			var pod := p+Vector3((i%4-1.5)*0.113,0.277+(i%3)*0.009,(i/4-0.5)*0.172)
+			var tint: String = ["a92112","d43b16","922316","be2511"][i%4]
+			part(pod,Vector3(0.085,0.080,0.134),tint,Vector3(0.21*flip,0.08,0),2)
+			part(pod+Vector3(0.018,0.019,-0.064*flip),Vector3(0.044,0.049,0.093),tint,Vector3(0.42*flip,-0.52*flip,0),2)
+			part(pod+Vector3(0,0.008,0.065*flip),Vector3(0.022,0.022,0.060),"7b8a2d",Vector3(-0.62*flip,0,0))
+		return
+	for i in 6:
+		var center := p+Vector3((i%3-1)*0.147,0.29,(i/3-0.5)*0.17)
+		var tilt := turn*(0.29 if i%2 else -0.32)
+		if packing=="pears":
+			var tint: String = ["9fa740","d8bd48","b8bc57"][i%3]
+			var axis := Vector3.UP.rotated(Vector3.BACK,tilt)
+			part(center,Vector3(0.14,0.14,0.146),tint,Vector3(0,i,tilt),2)
+			part(center+axis*0.063,Vector3(0.089,0.12,0.096),tint,Vector3(0,0,tilt),2)
+			part(center+axis*0.128,Vector3(0.014,0.056,0.014),"604020",Vector3(0,0,tilt*1.48))
+		else:
+			# A red cheek and a leaf at the cleft of each peach.
+			var along := Vector3.RIGHT.rotated(Vector3.UP,tilt)
+			for side in [-1,1]:
+				part(center+along*0.022*side,Vector3(0.105,0.142,0.152),"ec993c" if side<0 else "df5932",Vector3(0,tilt,0.13*side),2)
+			part(center+Vector3(tilt*0.067,0.074,0),Vector3(0.089,0.025,0.048),"537135",Vector3(0,i,tilt),2)
+	if packing=="pears":
+		# Pale folds of the Gazette tucked between the pears.
+		for column in [-1,1]:
+			part(p+Vector3(0.074*column,0.291,0),Vector3(0.009,0.122,0.374),"f7dfb0",Vector3(0.068*column,0,0))
+			part(p+Vector3(0.084*column,0.351,0),Vector3(0.028,0.009,0.374),"c6b596",Vector3(0.068*column,0,-0.34*column))
+	else:
+		# Bent ash handle fastened to both end boards.
+		for side in [-1,1]:
+			part(p+Vector3(0.252*side,0.338,0),Vector3(0.029,0.19,0.046),"cb8741")
+			part(p+Vector3(0.20*side,0.477,0),Vector3(0.029,0.153,0.046),"daa355",Vector3(0,0,side*PI/4))
+		part(p+Vector3(0,0.529,0),Vector3(0.31,0.03,0.046),"d4a45b")
 
 # North Row supplies. The presentation face points toward the loading
 # platform (-Z). Each pair keeps its signature piece on the first cart.
