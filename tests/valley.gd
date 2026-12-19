@@ -148,6 +148,31 @@ func check_tender():
 	assert(absf(area-1.245*0.922)<0.00001)
 	tank.free()
 
+func check_foliage(grove) -> PackedVector2Array:
+	# Crop only fully transparent strips of each tile. The existing atlas
+	# sampler already insets all four edges by 0.009 to avoid bleeding.
+	var atlas := preload("res://art/valley.png").get_image()
+	assert(atlas.get_size()==Vector2i(1536,1024))
+	for i in 6:
+		var tile := atlas.get_region(Rect2i((i%3)*512,(i/3)*512,512,512))
+		var ink := Rect2(tile.get_used_rect())
+		var crop: Vector3 = grove.TRIM[i]
+		var low := (Vector2(crop.x,crop.y)*0.982+Vector2.ONE*0.009)*512
+		var high := (Vector2(1.-crop.x,crop.z)*0.982+Vector2.ONE*0.009)*512
+		if crop.x>0:
+			assert(low.x+8<ink.position.x and high.x-8>ink.end.x)
+		assert(low.y+8<ink.position.y)
+		if crop.z<1: assert(high.y-8>ink.end.y)
+	# Measure both crossed planes in world units before the wind shear.
+	var areas := PackedVector2Array([Vector2.ZERO])
+	for i in grove.poses.size():
+		var basis: Basis = grove.poses[i].basis
+		var area := 2.*basis.x.length()*basis.y.length()
+		var tag: Color = grove.variants[i]
+		var crop: Vector3 = grove.TRIM[int(tag.r+3*tag.g)]
+		areas.append(areas[-1]+Vector2(area,area*(1.-2.*crop.x)*(crop.z-crop.y)))
+	return areas
+
 func _init():
 	check_tender()
 	check_window_seats()
@@ -220,6 +245,7 @@ func _init():
 	# Read generated positions before upload. Headless MultiMesh reads
 	# can return identity transforms for every instance.
 	grove.scatter(terrain)
+	var areas := check_foliage(grove)
 	for i in range(grove.canopy_count,grove.poses.size()):
 		var position := grove.poses[i].origin
 		assert(terrain.rail(position.x,position.z)>0.90)
@@ -243,6 +269,9 @@ func _init():
 		grove.configure(quality)
 		var amount := grove.multimesh.visible_instance_count
 		assert(amount>previous_count and amount>grove.canopy_count)
+		var area := areas[amount]
+		print("Foliage tier %d   %.2f to %.2f   %.2f%% less area"%[quality,area.x,area.y,100.*(1.-area.y/area.x)])
+		assert(area.y<area.x*0.88)
 		previous_count = amount
 	assert(previous_count==grove.multimesh.instance_count)
 	grove.free()

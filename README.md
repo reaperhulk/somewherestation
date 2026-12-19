@@ -731,7 +731,11 @@ The depot and three storefronts share one sheet of lettering. The shader paints 
 
 Each crossed pair of foliage cards shares its diagonal vertices, reducing the mesh from 12 vertices to 8 per instance while keeping four triangles. Eco draws 799 instances, Balanced 1,297 and Ultra 1,561. At 960 × 540 with the shader clock frozen, the postcard and trestle views matched pixel for pixel before and after indexing on all three tiers in Linux software Vulkan. Draw calls and submitted triangles stayed constant. Actual vertex shader savings depend on the GPU’s vertex cache.
 
-Foliage opacity and texture sampling also cost GPU time that these counters cannot measure. When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
+The foliage shader trims transparent margins from each of the six plant designs before rasterization. Shading and wind still use the original coordinates. The valley test checks the silhouette against the atlas and sums the area of the visible cards at rest. Eco sheds 15.01% of this area, Balanced 15.47% and Ultra 15.73%, with the same plants and triangles. This measures potential savings in texture sampling. The effect on frame time depends on the camera, overlap and GPU.
+
+In 15 fixed-step Linux Vulkan comparisons at 960 × 540 (postcard, trestle, tunnel, depot and water tower on each tier), the largest mean absolute RGB difference was under 0.015 on a 0–255 scale. Leaf edges can sample differently after the trim. At most 36 pixels per image changed by more than 32 levels in any channel.
+
+When the train stops, the game skips recalculating car transforms, and a stationary camera skips redundant focus and pose updates.
 
 Separate passes for land, water, lamps, the rotor, rolling stock and particles increased draw calls. The rail bed, ground cover and water receive light without drawing into every shadow cascade. Repeated wheel parts share a single batch. Treat these figures as a regression reference only. The runs shared CPU resources with other jobs and do not establish player frame rates.
 

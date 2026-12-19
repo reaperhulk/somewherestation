@@ -1,5 +1,13 @@
 extends MultiMeshInstance3D
 
+# Atlas tiles in reading order. Each entry gives a symmetric horizontal
+# inset and the first and last vertical coordinates in the original card.
+# Leave a margin for the texture filter around the painted silhouettes.
+const TRIM := [
+	Vector3(0.035,0.04,0.99), Vector3(0,0.13,1), Vector3(0.015,0.19,1),
+	Vector3(0,0.085,1), Vector3(0,0.19,1), Vector3(0.045,0.15,0.97)
+]
+
 var rng := RandomNumberGenerator.new()
 var poses: Array[Transform3D] = []
 var variants: Array[Color] = []
@@ -89,6 +97,7 @@ func build(terrain):
 	sheet.index()
 	var leaves := ShaderMaterial.new()
 	leaves.shader = preload("res://brush.gdshader")
+	leaves.set_shader_parameter("trim",PackedVector3Array(TRIM))
 	leaves.set_shader_parameter("plants",preload("res://art/valley.png"))
 	sheet.set_material(leaves)
 	var batch := MultiMesh.new()
