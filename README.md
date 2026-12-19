@@ -72,6 +72,10 @@ When all five doors are open, choose **6 → Return parcels**. Send trail maps, 
 
 The station holds one parcel at a time. Other trains can run while it waits, including trips to a town that already received those goods. Donations and photographic trips leave the shelf alone. Both legs earn their usual fares. The train register and parcel shelf update at dispatch, so you can quit during a trip and resume at the depot.
 
+After your first pickup, choose **6**, open the waiting parcel or **Return parcels**, then choose **Inspect the sorting tray**. Look on the barrel by the water tower. The top row holds red seals from Cottonwood and the bottom row holds green seals from Silver Bend. Each column belongs to a shop, in the same order as the sender list.
+
+Click the wrapped parcel to plan its delivery or an envelope to read the town’s reply. Use **← / →** to cycle through the occupied slots and **↑ / ↓** to switch towns when both letters have arrived. Press **Return** to open your selection and **Esc** to close it. After ten deliveries, choose Edith’s green book to browse the complete collection.
+
 ### Connecting trains
 
 On day one, take Tomás and the ranch hands to Cottonwood and send the sheet music to Silver Bend. Both towns keep what you sent. Open **Town → Waybills** to see the arrival day on each received stub. When one train can finish both requests, the preview names the missing passengers and cargo beside their destinations. Once the train returns, press **G** and choose **Preview swap** to see the return fares. This shortcut appears on any register page where swapping the two towns would earn two stamps today. It leaves your tickets alone until you confirm. On day two, open **Town** or press **J**, then choose **Waybills**. The marks on each waybill show what arrived and what’s still due. Read the note from town and choose **Preview connection** to see a train that can finish the job.
@@ -1207,6 +1211,8 @@ To update the displayed quilts after changing the puzzle patterns, run `godot --
 The hotel portraits share a single texture. After changing the passengers, run `godot --audio-driver Dummy --resolution 640x840 -s tests/guest_art.gd` on a graphical display and then `godot --headless --import`. This renders the three miniatures into `art/guests.png` so reading a letter costs no additional 3D view.
 
 Run `python3 tests/office.py`, `python3 tests/mercantile.py` and `python3 tests/cider_window.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room, store shelves and cider display. Reimport `art/office.png`, `art/mercantile.png` and `art/cider_window.png` with mipmaps enabled.
+
+The sorting tray uses one box batch within nine world units of the camera. It holds up to 41 parts including the brass corners, ten envelopes with wax seals and Edith’s book. Run `python3 tests/parcel_type.py` with Pillow and DejaVu Serif Bold to rebuild the sender tags and cover lettering.
 
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 

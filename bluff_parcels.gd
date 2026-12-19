@@ -120,6 +120,7 @@ func page(ui):
 				for town in [1,2]:
 					if stamp(i,town): left = s.TOWNS[3-town]
 				ui.button(ui.sheet,label+"    •    "+left,ui.preview_route.bind(street.TRAINS[i]),ui.RED).disabled = not available(s)
+	if not ledger.is_empty(): ui.button(ui.sheet,"Inspect the sorting tray",ui.view.bind(ui.game.tray_view))
 	ui.button(ui.sheet,"Back to the line",ui.open.bind("west"),ui.INK)
 
 func replies(ui, i: int):

@@ -894,6 +894,13 @@ func open(which: String):
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
 			button(sheet,"Back",close,INK)
+		"parcel_reply":
+			var sender := guide.selected%5
+			var destination := 1+guide.selected/5
+			heading("From "+s.TOWNS[destination])
+			label(sheet,"%s for %s    •    Day %d"%[s.parcels.GOODS[sender],s.bluff_street.OWNERS[sender],s.parcels.stamp(sender,destination)],18,GREEN,true)
+			copy(s.parcels.LETTERS[sender][destination-1])
+			button(sheet,"Back to the sorting tray    /    Esc",close,INK)
 		"parcels":
 			s.parcels.page(self)
 		"bluff_book":

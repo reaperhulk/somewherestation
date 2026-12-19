@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_tray() -> bool:
+	var g = ui.game
+	return g.scenery.parcel_tray!=null and g.scenery.parcel_tray.visible and g.focus.is_equal_approx(g.ParcelTray.FOCUS)
+
 func at_bundle() -> bool:
 	var g = ui.game
 	return g.scenery.note_bundle!=null and g.scenery.note_bundle.visible and g.focus.is_equal_approx(g.NoteBundle.FOCUS)
@@ -181,6 +185,7 @@ func available() -> bool:
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
+	if at_tray(): return game.distance<=2.5 and game.pitch>.55
 	if at_book() or at_copy() or at_bundle(): return game.distance<=2.5 and game.pitch>0.36
 	if at_replies():
 		return game.distance<=5 and absf(angle_difference(game.yaw,PI))<0.78 and game.pitch<0.49
@@ -198,7 +203,10 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_marks():
+		if at_tray():
+			var slots: Array = ui.game.scenery.parcel_tray.slots
+			if selected not in slots: selected = slots[0]
+		elif at_marks():
 			var marks: Array = ui.game.freight_marks.marks
 			if selected not in range(9) or marks[selected]<0: selected = marks.find_custom(func(pick): return pick>=0)
 		elif at_loans():
@@ -233,6 +241,9 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_tray():
+		var tray = g.scenery.parcel_tray
+		return g.camera.unproject_position(tray.to_global(tray.top(index)+Vector3.BACK*y))
 	if at_bundle():
 		var bundle = g.scenery.note_bundle
 		return g.camera.unproject_position(bundle.to_global(bundle.TOP+Vector3.BACK*y))
@@ -282,6 +293,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_tray(): return g.scenery.parcel_tray.pick(camera,point)
 	if at_bundle(): return g.scenery.note_bundle.pick(camera,point)
 	if at_copy(): return g.scenery.depot_copy.pick(camera,point)
 	if at_marks(): return g.freight_marks.pick(camera,point)
@@ -370,6 +382,12 @@ func show_picture(index: int):
 	select(index)
 
 func visit(index: int):
+	if at_tray():
+		select(index)
+		ui.game.desk_sound(ui.game.LEAF)
+		ui.open("parcels" if index==10 else "parcel_reply")
+		reading = true
+		return
 	if at_bundle():
 		ui.game.desk_sound(ui.game.LEAF)
 		ui.open("note_index")
@@ -463,6 +481,15 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_tray() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			var slots: Array = ui.game.scenery.parcel_tray.slots
+			var other := (selected+5)%10
+			if selected<10 and event.keycode in [KEY_UP,KEY_DOWN] and other in slots:
+				select(other)
+			else:
+				var step := -1 if event.keycode in [KEY_LEFT,KEY_UP] else 1
+				select(slots[posmod(slots.find(selected)+step,slots.size())])
+			return true
 		if at_marks() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			select(ui.game.freight_marks.step(selected,event.keycode))
 			return true
@@ -557,6 +584,13 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_tray():
+		var tray = ui.game.scenery.parcel_tray
+		if selected==10:
+			draw_tip("Edith’s book" if tray.finished else ui.s.parcels.GOODS[tray.sender],"Read" if tray.finished else "Plan delivery",.04)
+		else:
+			draw_tip(ui.s.bluff_street.OWNERS[selected%5]+"    /    "+ui.s.TOWNS[1+selected/5],"Read reply",.018)
+		return
 	if at_bundle():
 		draw_tip("Passenger notes","Read",.112)
 		return

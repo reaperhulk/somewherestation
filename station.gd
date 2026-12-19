@@ -621,6 +621,7 @@ func painted_view():
 
 const PorterLine = preload("res://porter_line.gd")
 const SupperTable = preload("res://supper_table.gd")
+const ParcelTray = preload("res://parcel_tray.gd")
 const NoteBundle = preload("res://note_bundle.gd")
 const HomeNote = preload("res://home_note.gd")
 const DepotCopy = preload("res://depot_copy.gd")
@@ -639,6 +640,12 @@ func refresh():
 		add_child(bluff)
 		bluff.build(self)
 	if bluff and not moving: bluff.populate(service.bluff_street,evening)
+	if not moving and not service.parcels.ledger.is_empty():
+		if not scenery.parcel_tray:
+			scenery.parcel_tray = ParcelTray.new()
+			scenery.add_child(scenery.parcel_tray)
+		scenery.parcel_tray.mount(service.parcels)
+		scenery.parcel_tray.visible = not scenery.cut_open
 	paint_boxcar()
 	paint_coach()
 	var received: int = 9-service.keepsakes.dates.count(0)
@@ -845,6 +852,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page in ["parcel_reply","parcels"] and desk.guide.reading:
+				desk.close()
+				return
 			if desk.page in ["bluff_letter","bluff_book","parcels"]:
 				desk.open("bluff_book" if desk.page=="bluff_letter" else "west")
 				return
@@ -1350,6 +1360,15 @@ func evening_view():
 	yaw = -1.43
 	pitch = 1.08
 	distance = 0.98
+	update_view()
+
+func tray_view():
+	reset_view()
+	focus = ParcelTray.FOCUS
+	desk.guide.select(scenery.parcel_tray.slots[0])
+	yaw = 1.31
+	pitch = 1.1
+	distance = .91
 	update_view()
 
 func bundle_view():
