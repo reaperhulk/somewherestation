@@ -55,6 +55,10 @@ Pick the freight address and choose **Preview train**. You can take back the kee
 
 Choose **View the porter’s line** on a delivered reply to see the pictures pegged above the baggage cart. They hang in delivery order, earliest on the left. Each border marks the town that wrote back. Red is Red Bluff, green is Cottonwood and blue is Silver Bend. Click a picture or use **←** and **→**, then **Return** to read it. **Esc** returns to the same place on the line. You can save this camera angle like other depot views.
 
+Once all nine replies arrive, open any one of them and choose **Reserve a seat**. The porter gets to visit the person who wrote back. Choose **Preview train** to see the matching service. Passengers go to the recipient’s town and freight goes back to the sender’s town. Other trains and donations leave his reservation in place. You can return his ticket before departure.
+
+A punched ticket appears under each reply he visits. Click it to read his account. The nine visits can happen in any order, with a different story for each of the 18 possible addresses. The reunion book marks reserved and visited tickets. The last visit adds a closing note to the collection.
+
 ### Shared carriage
 
 After all nine reunions, the passenger book opens on **Shared carriages**. An invited pair takes priority over the next unfinished story. Choose **Reunion keepsakes** to return to the first nine tickets. You can also open a keepsake and choose **Shared carriage**. Browse nine introductions with **Next pair**. The first traveler’s earlier conversation sets the passenger destination. The second sets the freight destination. Together they shape what happens when the travelers meet.
@@ -617,7 +621,7 @@ Press **D** twice from the whole railway to see the route board by the stationma
 
 The baggage cart carries three trunks with stitched leather straps, buckles, tacked corners and raised brass locks. The straps wrap over the lids in the surface shader. The wheels use their existing round brass centers. Removing six belt boxes and four square axle caps saves 120 triangles per pass, with extra shading on the trunks at close range. The gallery checks each keyhole and both straps on the green case.
 
-The porter’s twine, wooden pegs and illustrated replies use one shadowless surface with 36 triangles for the cord and ten per reply. The mesh appears with the first delivery and stays out of distant views beyond 11 units. The pictures share the letter illustrations. The gallery shows the first reply, a full line and a dusk close-up.
+The porter’s twine, wooden pegs and illustrated replies use one shadowless surface with 36 triangles for the cord and ten per reply. Each completed visit adds six triangles for a punched ticket in the same surface. The mesh appears with the first delivery and stays out of distant views beyond 11 units. The pictures share the letter illustrations. The gallery shows the first reply, a full line and a dusk close-up.
 
 The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. Near the depot, the clock sounds one high note halfway around the line and strikes the hour as the train returns. It follows the Ambience setting. From farther away, the usual arrival bell sounds. Starting another trip cuts the chimes short. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The enamel dial uses one shadow-free quad within 12 units of the camera. Beyond that, the hour markers in the depot batch remain visible. Regenerate the lettering with `python3 tests/dial.py` using Pillow and DejaVu Serif Bold. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 

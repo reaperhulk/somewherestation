@@ -537,6 +537,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","introductions",introductions.dates+[introductions.invited])
 	if seats.reunited.count(0)<9:
 		data.set_value("station","reunions",seats.reunited)
+	if keepsakes.ticket>=0 or keepsakes.visits.count(0)<9:
+		data.set_value("station","porter_visits",keepsakes.visits+[keepsakes.ticket])
 	if keepsakes.waiting>=0 or keepsakes.dates.count(0)<9:
 		data.set_value("station","keepsakes",keepsakes.dates+[keepsakes.waiting])
 	data.set_value("station","register",register.entries)
@@ -689,6 +691,7 @@ func try_restore(path: String) -> int:
 	seats.restore_reunions(self,data.get_value("station","reunions",false))
 	keepsakes = preload("res://pass_it_on.gd").new()
 	keepsakes.restore(self,data.get_value("station","keepsakes",false))
+	keepsakes.restore_visits(self,data.get_value("station","porter_visits",false))
 	introductions = preload("res://introductions.gd").new()
 	introductions.restore(self,data.get_value("station","introductions",false))
 	introductions.restore_punches(data.get_value("station","specials",0))

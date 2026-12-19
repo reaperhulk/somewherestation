@@ -23,7 +23,9 @@ static func build(ui, pairs: bool) -> int:
 		if dates[i]:
 			status = "Day %d    /    "%dates[i]+(guests.SCENES[i][0] if pairs else s.seats.REUNIONS[i][0])
 			if not pairs:
-				if s.keepsakes.dates[i]: status += "    •    Reply"
+				if s.keepsakes.visits[i]: status += "    •    Visited"
+				elif s.keepsakes.ticket==i: status += "    •    Reserved"
+				elif s.keepsakes.dates[i]: status += "    •    Reply"
 				elif s.keepsakes.waiting==2*i or s.keepsakes.waiting==2*i+1: status += "    •    With porter"
 		elif not pairs and s.seats.choices[i]<0:
 			status = "Choose a memory"

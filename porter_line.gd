@@ -5,6 +5,8 @@ const FOCUS := Vector3(-2.976,1.457,6.021)
 const SIZE := Vector2(0.131,0.112)
 const DYES := ["a13621","246344","274c79"]
 var guests := []
+var punched := 0
+var stubs := []
 
 func _init():
 	visibility_range_end = 11.
@@ -29,6 +31,8 @@ func quad(tool: SurfaceTool, frame: Transform3D, size: Vector2, paint: Color, pi
 
 func mount(book):
 	guests.clear()
+	stubs.clear()
+	punched = 9-book.visits.count(0)
 	for i in 9:
 		if book.dates[i]: guests.append(i)
 	guests.sort_custom(func(a,b): return absi(book.dates[a])<absi(book.dates[b]))
@@ -41,11 +45,17 @@ func mount(book):
 		quad(tool,frame,Vector2(a.distance_to(b)+0.002,0.007),Color("a87336").srgb_to_linear())
 	for j in guests.size():
 		var i: int = guests[j]
-		var town := (i/3+1+int(book.dates[i]<0))%3
+		var town: int = book.destination(i)
 		var frame := Transform3D(Basis(Vector3.BACK,tilt(j)),center(j))
 		quad(tool,frame,SIZE,Color("ffdfac").srgb_to_linear())
 		quad(tool,frame.translated(Vector3.BACK*0.001),Vector2(0.12,0.099),Color(DYES[town]).srgb_to_linear())
 		quad(tool,frame.translated(Vector3.BACK*0.002),Vector2(0.108,0.088),Color.WHITE,i)
+		if book.visits[i]:
+			stubs.append(j)
+			var ticket := frame.translated_local(Vector3(0,-0.06,0.003))
+			quad(tool,ticket,Vector2(0.079,0.028),Color("ffd37d").srgb_to_linear())
+			quad(tool,ticket.translated_local(Vector3(-0.022,0,0.001)),Vector2(0.005,0.028),Color(DYES[town]).srgb_to_linear())
+			quad(tool,ticket.translated_local(Vector3(0.022,0,0.001)),Vector2(0.009,0.009),Color("4a2919").srgb_to_linear())
 		var peg := frame.translated_local(Vector3(0,0.053,0.005))
 		quad(tool,peg,Vector2(0.019,0.049),Color("734020").srgb_to_linear())
 		quad(tool,peg.translated_local(Vector3(-0.003,0.002,0.001)),Vector2(0.011,0.044),Color("d39a53").srgb_to_linear())
@@ -64,4 +74,5 @@ func pick(camera: Camera3D, point: Vector2) -> int:
 	for j in guests.size():
 		var p := (hit-center(j)).rotated(Vector3.BACK,-tilt(j))
 		if absf(p.x)<=SIZE.x/2 and absf(p.y)<=SIZE.y/2: return j
+		if j in stubs and absf(p.x)<=0.04 and p.y>=-0.074 and p.y<0: return j
 	return -1

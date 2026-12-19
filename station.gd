@@ -511,7 +511,7 @@ func refresh():
 		if not scenery.porter_line:
 			scenery.porter_line = PorterLine.new()
 			scenery.add_child(scenery.porter_line)
-		if scenery.porter_line.guests.size()!=received:
+		if scenery.porter_line.guests.size()!=received or scenery.porter_line.punched!=9-service.keepsakes.visits.count(0):
 			scenery.porter_line.mount(service.keepsakes)
 		scenery.porter_line.visible = not scenery.cut_open
 	if service.charter.tales.printed:

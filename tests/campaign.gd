@@ -1189,10 +1189,29 @@ func check_porter(s, side: int) -> bool:
 		assert(s.save_game(path,2)==OK and s.restore(path)==2)
 		assert(s.keepsakes.dates[i]==(s.day-1)*(1-2*side) and not s.keepsakes.request(s,slip^1))
 	assert(0 not in s.keepsakes.dates)
+	assert(not s.keepsakes.reserve(-1) and not s.keepsakes.reserve(9))
+	for i in 9:
+		var key: int = s.keepsakes.visit_key(i)
+		assert(key/3==(i/3+1+side)%3 and key%3==i/3)
+		assert(s.keepsakes.reserve(i) and not s.keepsakes.reserve((i+1)%9))
+		s.district.pledge = 1
+		assert(not s.keepsakes.rides(s,key/3,key%3))
+		s.district.pledge = -1
+		assert(s.book_pair(key%3,key/3) and s.serve(2) and s.dispatch()>0)
+		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.keepsakes.ticket==i)
+		assert(s.book_pair(key/3,key%3) and s.serve(2))
+		var fare: int = s.quote()
+		assert(s.dispatch()==fare and s.keepsakes.ticket==-1)
+		assert(s.keepsakes.VISITS[i][side] in s.register.entries[0].notes[0])
+		assert(s.register.valid(s.register.entries[0],s.day))
+		assert(s.save_game(path,2)==OK and s.restore(path)==2)
+		assert(s.keepsakes.visits[i]==s.day-1 and not s.keepsakes.reserve(i))
+	assert(0 not in s.keepsakes.visits)
 	var bad := ConfigFile.new()
 	assert(bad.load(path)==OK)
 	bad.set_value("station","keepsakes",[19,-19,1,-1,true,3.5,"bad",s.day,-s.day,0])
 	assert(bad.save(path)==OK and s.restore(path)==2)
+	assert(s.keepsakes.visits.count(0)==9 and s.keepsakes.ticket==-1 and not s.keepsakes.reserve(0))
 	assert(s.keepsakes.dates==[19,0,0,0,0,0,0,0,0] and s.keepsakes.waiting==-1)
 	return true
 
