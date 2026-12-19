@@ -23,6 +23,7 @@ func _init():
 		paint.shader = preload("res://tender.gdshader")
 		paint.set_shader_parameter("wood",preload("res://art/timber.png"))
 		paint.set_shader_parameter("grit",preload("res://art/grit.png"))
+		paint.set_shader_parameter("lining",preload("res://art/tender.png"))
 		casting.surface_set_material(0,paint)
 	mesh = casting
 

@@ -228,6 +228,8 @@ func check_window_seats():
 func check_tender():
 	var tank := preload("res://tender.gd").new()
 	assert(tank.mesh.get_surface_count()==1)
+	var leaf: Texture2D = tank.mesh.surface_get_material(0).get_shader_parameter("lining")
+	assert(leaf.get_size()==Vector2(1024,384) and leaf.get_image().has_mipmaps())
 	var arrays := tank.mesh.surface_get_arrays(0)
 	var faces := tank.mesh.get_faces()
 	assert(faces.size()<45*12*3)

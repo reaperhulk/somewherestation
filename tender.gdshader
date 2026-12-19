@@ -1,6 +1,7 @@
 shader_type spatial;
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform sampler2D grit : filter_linear_mipmap, repeat_enable;
+uniform sampler2D lining : filter_linear_mipmap, repeat_disable;
 varying vec3 local;
 
 void vertex() {
@@ -24,15 +25,11 @@ void fragment() {
 	} else {
 		ALBEDO = vec3(0.018,0.019,0.026);
 		if (UV.x<1.5 && UV.y>0.5) {
-			vec2 edge = abs(p-vec2(0.,1.075));
-			float rim = max(edge.x-0.95,edge.y-0.255);
-			float aa = clamp(fwidth(rim)*0.53,0.001,0.05);
-			float gold = 1.-smoothstep(0.012-aa,0.012+aa,abs(rim));
-			gold += 0.85*(1.-smoothstep(0.004-aa,0.004+aa,abs(rim+0.036)));
-			vec2 stud = vec2(fract(p.x*10.+0.5)-0.5,(edge.y-0.304)*10.);
-			float rivet = 1.-smoothstep(0.085,0.14+aa*8.,length(stud));
-			ALBEDO += vec3(0.095)*rivet*clamp(stud.y*6.+0.5,0.,1.);
-			ALBEDO = mix(ALBEDO,vec3(0.79,0.415,0.105),gold);
+			// Read from the front of each side, with the same orientation
+			// on both banks. One filtered mask includes the rivets and rules.
+			vec2 st = vec2(p.x*sign(local.z)*0.5,(1.06-p.y)/0.75)+0.5;
+			float gold = texture(lining,st).r;
+			ALBEDO = mix(ALBEDO,vec3(0.86,0.48,0.13),gold);
 		}
 	}
 }

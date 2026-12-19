@@ -688,6 +688,13 @@ func run():
 		game.distance = 3.95
 		game.update_view()
 		await capture("cab-roof")
+		game.reset_view()
+		game.focus = game.cars[1].transform*Vector3(0,1.07,0)
+		game.pitch = 0.11
+		game.yaw = game.cars[1].rotation.y+0.12
+		game.distance = 3.78
+		game.update_view()
+		await capture("valley-railway")
 		game.beside_cab()
 	zoom.factor = 3
 	game._unhandled_input(zoom)
