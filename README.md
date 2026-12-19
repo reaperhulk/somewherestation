@@ -421,6 +421,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / reset the view |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
+| Shift + N | Ride with the fireman. In a cab view, swap windows while keeping your zoom and tilt. |
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. F returns to the whole railway. |
 | X | Give two short whistle calls while parked or moving. |
 | L / M | Toggle dusk / mute all sound |
@@ -476,7 +477,7 @@ As the camera lifts, the desert skyline fades back into the tabletop. The table 
 
 Press **N** twice to ride beside No. 7’s driving wheels. To use the mouse, choose **Views → Ride with the engine**, then reopen Views and choose **No. 7 close-up** for the pilot and **Driving wheels** for the rods. The side camera tracks the axles and rises over the far bank. Pinch to zoom and drag to orbit. Press **N** again or choose **Engine crew** for the cab, then **N** to return to the pilot. The Linux gallery includes all three views and the departure film opens with two seconds beside the wheels.
 
-Press **N** three times at the station, then depart. The fireman signals from the platform side and the engineer answers a third of a second later. Both look down the line as the engine picks up speed. Drag to orbit to the fireman’s side. The two main rods follow crank pins a quarter turn apart. The render test checks both piston strokes and all four crank pins against their spokes at 64 angles. When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
+Press **N** three times at the station, then depart. The fireman signals from the platform side and the engineer answers a third of a second later. Both look down the line as the engine picks up speed. Choose **Views → Fireman** or press **Shift + N** to switch sides. Favorite views remember the crew member. Zoom in to see the stamped No. 7 shields, striped caps and printed neckerchiefs. These details reuse the existing crew meshes. The two main rods follow crank pins a quarter turn apart. The render test checks both piston strokes and all four crank pins against their spokes at 64 angles. When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 

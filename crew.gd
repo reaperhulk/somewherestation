@@ -6,6 +6,10 @@ const HEAD := 6
 const CENTER := Vector3(0.881,1.536,0.565)
 const ELBOW := Vector3(1.068,1.297,0.623)
 const HAND := 2
+# The last custom component selects a detail on the crew cloth material.
+const KERCHIEF := 2
+const FOLD := 3
+const BADGE := 4
 var parts := {}
 var heads := []
 var arms := []
@@ -19,8 +23,8 @@ func build(model, side: int):
 	var center := CENTER*Vector3(1,1,side)
 	var elbow := ELBOW*Vector3(1,1,side)
 	model.part(Vector3(0.932,1.32,side*0.469),Vector3(0.26,0.29,0.24),coat,Vector3(side*0.43,0,0.18),1,29)
-	model.part(center-Vector3.UP*0.121,Vector3(0.207,0.057,0.197),"b4321d",Vector3.ZERO,1,29)
-	model.part(center+Vector3(-0.078,-0.163,side*0.038),Vector3(0.049,0.093,0.045),"992414",Vector3(0,0,-0.34),0,29)
+	model.part(center-Vector3.UP*0.121,Vector3(0.217,0.061,0.204),"aa291c",Vector3.ZERO,1,29,KERCHIEF)
+	model.part(center+Vector3(-0.08,-0.166,side*0.052),Vector3(0.065,0.106,0.043),"a12716",Vector3(0,side*-0.58,-0.34),0,29,FOLD)
 	var shoulder := Vector3(1.001,1.399,side*0.501)
 	var span := shoulder-elbow
 	model.part(elbow+span/2,Vector3(0.113,span.length()+0.041,0.112),coat,Basis(Quaternion(Vector3.UP,span.normalized())).get_euler(),1,29)
@@ -31,11 +35,11 @@ func build(model, side: int):
 	attach(model,head,0,center)
 	model.groups[HEAD].append([Transform3D(Basis.IDENTITY,center-Vector3.UP*0.779),Color(skin),Color(hair)])
 	attach(model,head,HEAD,center)
-	model.part(center+Vector3.UP*0.128,Vector3(0.236,0.103,0.242),hat,Vector3.ZERO,1,30)
+	model.part(center+Vector3.UP*0.128,Vector3(0.244,0.103,0.245),hat,Vector3.ZERO,1,30)
 	attach(model,head,1,center)
-	model.part(center+Vector3(0,0.08,0.107),Vector3(0.193,0.019,0.159),hat,Vector3(0.12,0,0),1,29)
+	model.part(center+Vector3(0,0.08,0.107),Vector3(0.193,0.019,0.159),"2f231f",Vector3(0.12,0,0),1,29)
 	attach(model,head,1,center)
-	model.part(center+Vector3(0,0.116,0.122),Vector3(0.041,0.044,0.009),model.BRASS)
+	model.part(center+Vector3(0,0.12,0.123),Vector3(0.06,0.054,0.013),model.BRASS,Vector3.ZERO,0,29,BADGE)
 	attach(model,head,0,center)
 	heads.append(head)
 

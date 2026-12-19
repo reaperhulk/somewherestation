@@ -2,13 +2,13 @@ extends RefCounted
 
 # Camera preferences are independent of railway time, lighting and bookings.
 # Follow shots keep their local angles so they can be recalled on any curve.
-const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden"]
+const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman"]
 var slots := [[],[],[]]
 
 func snapshot(game) -> Array:
 	var mode := 0
 	if game.follow:
-		mode = 4 if game.cab_view else (3 if game.running_gear else (2 if game.pilot_mode else 1))
+		mode = (9 if game.fireman_view else 4) if game.cab_view else (3 if game.running_gear else (2 if game.pilot_mode else 1))
 	elif game.platform_mode:
 		mode = 5
 	elif game.street_mode:
@@ -44,7 +44,7 @@ func caption(row: Array) -> String:
 	return "%s    ·    %.1f×"%[name_text,48.5/row[4]]
 
 func wait_for_depot(i: int, game) -> bool:
-	return game.moving and not slots[i].is_empty() and slots[i][0]>=5
+	return game.moving and not slots[i].is_empty() and slots[i][0] in [5,6,7,8]
 
 func recall(i: int, game):
 	var row: Array = slots[i]
@@ -56,7 +56,7 @@ func recall(i: int, game):
 		3:
 			game.engine_view()
 			game.running_gear = true
-		4: game.beside_cab()
+		4,9: game.beside_cab(row[0]==9)
 		5: game.platform_view()
 		6,7,8:
 			game.street_view()

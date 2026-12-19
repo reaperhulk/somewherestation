@@ -670,7 +670,10 @@ func open(which: String):
 			button(sheet,"Boarding platform    /    P",view.bind(game.platform_view)).disabled = game.moving
 			if game.follow:
 				var closeup := "Driving wheels" if game.pilot_mode else "No. 7 close-up"
-				button(sheet,("Engine crew" if game.running_gear else closeup)+"    /    N",view.bind(game.cycle_engine))
+				var crew_row := HBoxContainer.new()
+				sheet.add_child(crew_row)
+				button(crew_row,("Engine crew" if game.running_gear else closeup)+"    /    N",view.bind(game.cycle_engine)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				button(crew_row,("Engineer" if game.fireman_view else "Fireman")+"    /    Shift+N",view.bind(game.switch_crew))
 			else:
 				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
 			button(sheet,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge))

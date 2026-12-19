@@ -174,6 +174,14 @@ func check_crew():
 	var crew = game.cars[0].crew
 	var faces: MultiMesh = crew.parts[crew.HEAD]
 	assert(faces.instance_count==2 and crew.parts.size()==3)
+	var details := []
+	for shape in [0,1]:
+		var mesh: MultiMesh = crew.parts[shape]
+		for j in mesh.instance_count:
+			var tag := mesh.get_instance_custom_data(j)
+			if tag.r==29: details.append(int(tag.a))
+	for detail in [crew.KERCHIEF,crew.FOLD,crew.BADGE]:
+		assert(details.count(detail)==2)
 	var raised := [false,false]
 	for step in 121:
 		var t := step/60.
@@ -183,6 +191,9 @@ func check_crew():
 			var mirror := Vector3(1,1,i*2-1)
 			assert((face*(Vector3.UP*0.779)).is_equal_approx(crew.CENTER*mirror))
 			assert(face.basis.z.x<0 and face.basis.z.z*mirror.z>0)
+			var badge: Array = crew.heads[i].back()
+			var shield: Transform3D = crew.parts[badge[0]].get_instance_transform(badge[1])
+			assert(shield.origin.is_equal_approx(face*Vector3(0,0.899,0.123)))
 			var link: Array = crew.arms[i][crew.HAND]
 			var hand: Transform3D = crew.parts[link[0]].get_instance_transform(link[1])
 			assert(absf(hand.origin.distance_to(crew.ELBOW*mirror)-0.203)<0.0001)
@@ -349,6 +360,15 @@ func run():
 	zoom.factor = 3
 	game._unhandled_input(zoom)
 	assert(game.distance==0.95)
+	game.update_view()
+	await capture("engineer-cap")
+	var original: Transform3D = game.camera.global_transform
+	case_key(KEY_N,true)
+	assert(game.fireman_view and game.follow and game.distance==0.95)
+	assert(game.focus.is_equal_approx(game.cars[0].transform*Vector3(0.935,1.431,-0.551)))
+	await capture("fireman-cap")
+	case_key(KEY_N,true)
+	assert(not game.fireman_view and game.camera.global_transform.is_equal_approx(original))
 	case_key(KEY_N)
 	assert(game.pilot_mode and not game.running_gear and not game.cab_view)
 	ui.views.pressed.emit()
@@ -1491,6 +1511,9 @@ func run():
 	case_key(KEY_N)
 	assert(game.cab_view)
 	case_key(KEY_V)
+	press("Fireman")
+	assert(game.fireman_view)
+	case_key(KEY_V)
 	press("Favorite views")
 	press("Save here    /    9")
 	await capture("favorites")
@@ -1498,7 +1521,7 @@ func run():
 	assert(game.street_mode and game.porch==1 and not game.follow)
 	case_key(KEY_H)
 	case_key(KEY_9)
-	assert(game.follow and game.cab_view and not game.street_mode and game.porch<0)
+	assert(game.follow and game.cab_view and game.fireman_view and not game.street_mode and game.porch<0)
 	case_key(KEY_7)
 	assert(not game.follow and game.focus==game.KEEPER_FOCUS)
 	case_key(KEY_H)
@@ -2862,8 +2885,9 @@ func check_connections():
 		assert(display.mesh.get_surface_count()==1 and display.count==9)
 		await capture("coach-pins" if kind==1 else "freight-pins")
 
-func case_key(code: Key):
+func case_key(code: Key, shift := false):
 	var event := InputEventKey.new()
+	event.shift_pressed = shift
 	event.keycode = code
 	event.pressed = true
 	game._unhandled_input(event)

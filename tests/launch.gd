@@ -52,6 +52,10 @@ func check():
 	g.beside_cab()
 	g.desk.open("favorites")
 	g.desk.save_view(1)
+	g.desk.close()
+	g.switch_crew()
+	g.desk.open("favorites")
+	g.desk.save_view(2)
 	assert(FileAccess.get_sha256(g.SAVE)==digest)
 	g.free()
 	g = Station.instantiate()
@@ -95,6 +99,9 @@ func check():
 	key.keycode = KEY_7
 	g._unhandled_input(key)
 	assert(not g.platform_mode and g.moving)
+	key.keycode = KEY_9
+	g._unhandled_input(key)
+	assert(g.moving and g.follow and g.cab_view and g.fireman_view)
 	g.desk.choose(0)
 	assert(g.desk.page=="seat" and g.desk.seat_index==6)
 	g.desk.share_seat(1)

@@ -70,6 +70,25 @@ void vertex(){
 		if (material==31.0) {
 			VERTEX.z *= 0.72;
 			VERTEX.y += 0.16*(0.5-abs(VERTEX.x));
+		} else if (material==30.) {
+			// Flare the crown slightly above the leather hatband.
+			VERTEX.xz *= 1.+VERTEX.y*0.11;
+			VERTEX.y -= VERTEX.z*0.13*(VERTEX.y+0.5);
+			object_p.x = UV.x*64.;
+			object_p.z = n.y;
+		} else {
+			object_p.z = INSTANCE_CUSTOM.w;
+			if (object_p.z==2.) {
+				// A gathered edge under the jaw dips towards the knot.
+				VERTEX.y += (VERTEX.x-0.1)*(0.45-0.42*VERTEX.y);
+				VERTEX.xz *= 1.-VERTEX.y*0.22;
+				object_p.x = UV.x*24.;
+			} else if (object_p.z==3.) {
+				VERTEX.x *= 1.-0.65*VERTEX.y;
+				VERTEX.y += 0.38*VERTEX.x*(0.5-VERTEX.y);
+			} else if (object_p.z==4.) {
+				VERTEX.x *= 0.87+0.26*VERTEX.y;
+			}
 		}
 	} else if (material>26.5) {
 		// Only the outer cap of each freight drum carries the optical face.
@@ -239,9 +258,40 @@ void fragment(){
 	} else if (material>28.5) {
 		NORMAL = N;
 		ALBEDO = paint*(0.86+0.12*wear);
-		if (material==30.0) {
-			float band = 1.-smoothstep(-0.33,-0.24,object_p.y);
-			ALBEDO = mix(ALBEDO,vec3(0.043,0.022,0.017),band);
+		float detail = round(object_p.z);
+		if (round(material)==30.) {
+			float y = object_p.y;
+			float aa = clamp(fwidth(y),0.014,0.22);
+			float band = 1.-smoothstep(-0.23-aa,-0.23+aa,y);
+			float cord = 1.-smoothstep(0.,0.057+aa,abs(y+0.20));
+			float width = fwidth(object_p.x);
+			float stripe = 1.-smoothstep(0.04,0.21,abs(fract(object_p.x)-0.5));
+			float fine = (1.-smoothstep(0.18,0.66,width))*(1.-object_p.z);
+			ALBEDO += vec3(0.19,0.19,0.17)*stripe*fine;
+			ALBEDO = mix(ALBEDO,vec3(0.028,0.014,0.009),band);
+			ALBEDO += vec3(0.69,0.35,0.088)*cord*(1.-smoothstep(0.06,0.21,aa));
+		} else if (material<29.5 && detail==4.) {
+			// Press the engine number into a brass shield.
+			vec2 p = object_p.xy;
+			float aa = clamp(fwidth(p.y),0.012,0.2);
+			float edge = max(abs(p.x),abs(p.y));
+			float bar = max(abs(p.x)-0.23,abs(p.y-0.23)-0.06);
+			float stem = max(abs(p.x-0.51*p.y-0.034)-0.067,abs(p.y+0.04)-0.24);
+			float seven = 1.-smoothstep(-aa,aa,min(bar,stem));
+			ALBEDO *= 0.95+0.28*p.y;
+			ALBEDO += vec3(0.39,0.28,0.16)*smoothstep(0.36-aa,0.45+aa,edge);
+			ALBEDO = mix(ALBEDO,vec3(0.058,0.014,0.006),seven*(1.-smoothstep(0.09,0.2,aa)));
+			METALLIC = 0.4;
+			ROUGHNESS = 0.35;
+		} else if (material<29.5 && (detail==2. || detail==3.)) {
+			vec2 p = object_p.xy;
+			if (detail==3.) { p.x *= 2.; p.y *= 1.6; }
+			vec2 cell = abs(fract(p*vec2(1.,2.)+0.5)-0.5);
+			float aa = clamp(max(fwidth(p.x),2.*fwidth(p.y)),0.015,0.48);
+			float diamond = 1.-smoothstep(0.12-aa,0.22+aa,cell.x+cell.y);
+			float hem = 1.-smoothstep(0.012,0.045+aa,abs(p.y+0.36));
+			ALBEDO *= 0.72+0.28*cos(14.*p.y+sin(p.x*1.57));
+			ALBEDO = mix(ALBEDO,vec3(0.84,0.64,0.38),max(diamond,hem)*0.77*(1.-smoothstep(0.14,0.48,aa)));
 		}
 	} else if (material>27.5) {
 		// One continuous steel mainspring around the square arbor.

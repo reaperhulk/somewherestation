@@ -39,6 +39,7 @@ var street_mode := false:
 				car.visible = not value
 			sync_platform()
 var cab_view := false
+var fireman_view := false
 var running_gear := false
 var pilot_mode := false
 var follow := false:
@@ -47,6 +48,7 @@ var follow := false:
 			pilot_mode = false
 			running_gear = false
 			cab_view = false
+			fireman_view = false
 			follow = value
 			scenery.ride(value)
 const PARKED := 3.55
@@ -715,7 +717,10 @@ func _unhandled_input(event):
 		elif not moving:
 			platform_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_N:
-		cycle_engine()
+		if event.shift_pressed:
+			switch_crew()
+		else:
+			cycle_engine()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
 		if follow:
 			reset_view()
@@ -795,11 +800,20 @@ func pan(amount: Vector2):
 func toggle_dusk():
 	sunset = not sunset
 
-func beside_cab():
+func switch_crew():
+	if not cab_view:
+		beside_cab(true)
+		return
+	fireman_view = not fireman_view
+	yaw = wrapf(PI-yaw,-PI,PI)
+	update_view()
+
+func beside_cab(fireman := false):
 	engine_view()
 	cab_view = true
+	fireman_view = fireman
 	distance = 1.86
-	yaw = -0.58
+	yaw = -PI+0.58 if fireman else -0.58
 	pitch = 0.105
 	update_view()
 
@@ -818,6 +832,7 @@ func cycle_engine():
 	update_view()
 
 func engine_view():
+	fireman_view = false
 	cab_view = false
 	pilot_mode = false
 	running_gear = false
@@ -1299,7 +1314,7 @@ func update_view():
 	if follow:
 		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
 		if cab_view:
-			focus = cars[0].transform*Vector3(0.935,1.431,0.551)
+			focus = cars[0].transform*Vector3(0.935,1.431,-0.551 if fireman_view else 0.551)
 		heading += cars[0].rotation.y
 	# Rise gently over the high bank along the back curve without altering
 	# the player's chosen orbit for the rest of the circuit.
