@@ -69,6 +69,15 @@ const GAUGE := 39
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
+static var stone_paints := {}
+
+# Match the original 2.2 power curve once per paint. The stone shader
+# receives linear values through the floating-point instance buffer.
+static func stone_paint(paint: String) -> Color:
+	if not stone_paints.has(paint):
+		var c := Color(paint)
+		stone_paints[paint] = Color(pow(c.r,2.2),pow(c.g,2.2),pow(c.b,2.2))
+	return stone_paints[paint]
 
 static func noise_texture() -> Texture2D:
 	if not grain:
@@ -95,7 +104,8 @@ func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shap
 			finish_id = 1
 		else:
 			finish_id = 0
-	groups[shape].append([transform_part,Color(paint),Color(finish_id,p.x,p.z,boards)])
+	var color := stone_paint(paint) if shape==3 else Color(paint)
+	groups[shape].append([transform_part,color,Color(finish_id,p.x,p.z,boards)])
 
 func post(x, z, h, color, width = 0.1):
 	part(Vector3(x,h/2,z),Vector3(width,h,width),color)
@@ -118,21 +128,27 @@ static func round_mesh(source: SphereMesh) -> ArrayMesh:
 	# Rocks retain per-sector tangents for the grit normal map. The
 	# solid paint on round props permits joining both poles and the seam.
 	arrays[Mesh.ARRAY_TEX_UV] = null
-	if source.material is StandardMaterial3D:
-		var joined := {}
-		var points := PackedVector3Array()
-		var normals := PackedVector3Array()
-		for j in faces.size():
-			var k := faces[j]
-			var key := vertices[k].snapped(Vector3.ONE*0.00001)
-			if not joined.has(key):
-				joined[key] = points.size()
-				points.append(vertices[k])
-				normals.append(arrays[Mesh.ARRAY_NORMAL][k])
-			faces[j] = joined[key]
-		arrays[Mesh.ARRAY_VERTEX] = points
-		arrays[Mesh.ARRAY_NORMAL] = normals
-		arrays[Mesh.ARRAY_TANGENT] = null
+	var textured := not source.material is StandardMaterial3D
+	var joined := {}
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	for j in faces.size():
+		var k := faces[j]
+		var key: Variant = vertices[k].snapped(Vector3.ONE*0.00001)
+		var tangent := PackedFloat32Array()
+		if textured:
+			tangent = arrays[Mesh.ARRAY_TANGENT].slice(k*4,k*4+4)
+			key = [vertices[k],arrays[Mesh.ARRAY_NORMAL][k],tangent]
+		if not joined.has(key):
+			joined[key] = points.size()
+			points.append(vertices[k])
+			normals.append(arrays[Mesh.ARRAY_NORMAL][k])
+			tangents.append_array(tangent)
+		faces[j] = joined[key]
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents if textured else null
 	arrays[Mesh.ARRAY_INDEX] = faces
 	var result := ArrayMesh.new()
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)

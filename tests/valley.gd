@@ -26,6 +26,33 @@ func check_sphere(segments: int, rings: int):
 			cursor += 1
 	assert(cursor==actual.size())
 
+func check_stone(rock: ArrayMesh):
+	var source := SphereMesh.new()
+	source.radial_segments = 5
+	source.rings = 1
+	var before := source.get_mesh_arrays()
+	var after := rock.surface_get_arrays(0)
+	var indices: PackedInt32Array = before[Mesh.ARRAY_INDEX]
+	var faces: PackedInt32Array = after[Mesh.ARRAY_INDEX]
+	assert(rock.surface_get_array_len(0)==15 and faces.size()==30)
+	# Each corner must retain the original sector's tangent, even at
+	# coincident poles. The committed surface packs the tangent frame.
+	var cursor := 0
+	for i in range(0,indices.size(),3):
+		var a: Vector3 = before[Mesh.ARRAY_VERTEX][indices[i]]
+		var b: Vector3 = before[Mesh.ARRAY_VERTEX][indices[i+1]]
+		var c: Vector3 = before[Mesh.ARRAY_VERTEX][indices[i+2]]
+		if (b-a).cross(c-a).length_squared()<1e-10: continue
+		for j in 3:
+			var old := indices[i+j]
+			var current := faces[cursor]
+			assert(before[Mesh.ARRAY_VERTEX][old]==after[Mesh.ARRAY_VERTEX][current])
+			assert(before[Mesh.ARRAY_NORMAL][old].distance_to(after[Mesh.ARRAY_NORMAL][current])<0.0002)
+			for lane in 4:
+				assert(absf(before[Mesh.ARRAY_TANGENT][old*4+lane]-after[Mesh.ARRAY_TANGENT][current*4+lane])<0.0002)
+			cursor += 1
+	assert(cursor==faces.size())
+
 func check_caps(n: int):
 	var source := CylinderMesh.new()
 	source.radial_segments = n
@@ -214,11 +241,15 @@ func _init():
 		assert(first.part_mesh(shape)==second.part_mesh(shape))
 	# Scattered rocks keep their tangent frames for the grit normal map.
 	var rock: Mesh = first.part_mesh(3)
+	check_stone(rock)
 	assert(rock.surface_get_format(0)&Mesh.ARRAY_FORMAT_TANGENT)
 	assert(not (rock.surface_get_format(0)&Mesh.ARRAY_FORMAT_TEX_UV))
 	assert(rock.surface_get_material(0).shader==preload("res://stone.gdshader"))
 	for shape in [2,3]:
 		first.part(Vector3.ZERO,Vector3.ONE,"73422b",Vector3.ZERO,shape)
+	var paint := Color("73422b")
+	assert(first.groups[2][0][1]==paint)
+	assert(first.groups[3][0][1].is_equal_approx(Color(pow(paint.r,2.2),pow(paint.g,2.2),pow(paint.b,2.2))))
 	first.finish()
 	assert(first.get_child_count()==2)
 	for node in first.get_children():

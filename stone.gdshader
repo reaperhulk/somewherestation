@@ -12,7 +12,7 @@ void vertex() {
 	vec3 n = abs(NORMAL);
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	metres += MODEL_MATRIX[3].xz;
-	paint = pow(COLOR.rgb,vec3(2.2));
+	paint = COLOR.rgb;
 }
 
 void fragment() {
