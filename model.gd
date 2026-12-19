@@ -684,16 +684,32 @@ func clerestory():
 		var center := Vector3(0,2.17-1.4*(1.-cos(angle)),1.4*sin(angle))
 		part(center,Vector3(2.946,0.052,0.169),"493932",Vector3(angle,0,0),0,4)
 
+func freight_roof():
+	# Shallow tin slopes lap over the fascia and meet beneath the walk.
+	part(Vector3(0,1.915,0),Vector3(3.32,0.12,1.16),"552e22")
+	for side in [-1,1]:
+		part(Vector3(0,1.978,side*0.314),Vector3(3.4,0.115,0.658),"684940",Vector3(side*0.15,0,0),0,4)
+	# Raised cleats keep the running boards clear of the ridge.
+	for i in range(-2,3):
+		part(Vector3(i*0.78,2.099,0),Vector3(0.065,0.052,0.36),WOOD)
+	for i in 3:
+		part(Vector3(0,2.142,(i-1)*0.112),Vector3(3.46,0.036,0.102),["996640","a77650","905937"][i])
+	# Strap ladder on the trailing end, clear of the sliding side door.
+	for side in [-1,1]:
+		part(Vector3(1.618,1.344,side*0.159),Vector3(0.097,1.036,0.033),"474144")
+	for i in 5:
+		part(Vector3(1.675,0.926+i*0.209,0),Vector3(0.033,0.033,0.374),"795335")
+
 func coach(freight: bool):
 	var body := "91452b" if freight else "bc6826"
 	var door := -0.93 if freight else -1.14
 	slide_width = 1.04 if freight else 0.68
 	var edge := door + slide_width/2
 	# Recess the entrance, leaving the outer sill and rear wall intact.
-	part(Vector3(0,1.93,0),Vector3(3.4,0.15,1.25),IRON)
 	if freight:
-		part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
+		freight_roof()
 	else:
+		part(Vector3(0,1.93,0),Vector3(3.4,0.15,1.25),IRON)
 		clerestory()
 	var wall := BOXCAR if freight else COACH_WALL
 	part(Vector3(0,1.34,0.46),Vector3(3.14,1.03,0.13),body,Vector3.ZERO,0,wall,1)

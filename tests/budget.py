@@ -86,6 +86,7 @@ if __name__ == "__main__":
         "supply-car-closed": (40, 48362),
         "supply-car-open": (40, 48434),
         "supply-car-far": (67, 85388),
+        "supply-car-roof": (50, 84624),
         "supply-printshop": (55, 83624),
         "supply-type": (54, 81982),
         "supply-mill": (55, 81950),

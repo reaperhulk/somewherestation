@@ -136,6 +136,29 @@ func check_coach_paint():
 			assert(floori(uv[j].x*3)==story%3 and floori(uv[j].y*8)==5+story/3)
 	panels.free()
 
+func check_freight_roof():
+	var car = preload("res://model.gd").new()
+	car.freight_roof()
+	var walk := []
+	var cleats := []
+	assert(car.groups[0].size()<=18)
+	for item in car.groups[0]:
+		var pose: Transform3D = item[0]
+		for i in 8:
+			var corner := pose*Vector3((i&1)-0.5,((i>>1)&1)-0.5,((i>>2)&1)-0.5)
+			assert(absf(corner.x)<1.74 and absf(corner.z)<0.65)
+			assert(corner.y<2.28 and corner.y>0.82)
+			if corner.y<1.855: assert(corner.x>1.56)
+		if pose.origin.y>2.12: walk.append(pose)
+		elif pose.origin.y>2.09: cleats.append(pose)
+	assert(walk.size()==3 and cleats.size()==5)
+	for rail in walk:
+		for base in cleats:
+			var contact: Vector3 = rail.affine_inverse()*(base*Vector3(0,0.5,0))
+			assert(absf(contact.x)<0.5 and contact.y>=-0.5 and contact.y< -0.45)
+			assert(absf(rail.origin.z)+rail.basis.z.length()/2<base.basis.z.length()/2)
+	car.free()
+
 func check_clerestory():
 	var car = preload("res://model.gd").new()
 	car.clerestory()
@@ -261,6 +284,7 @@ func check_keepsakes():
 func _init():
 	check_keepsakes()
 	check_tender()
+	check_freight_roof()
 	check_clerestory()
 	check_window_seats()
 	check_coach_paint()

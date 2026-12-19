@@ -353,6 +353,14 @@ func check_boxcar():
 	game.yaw = car.rotation.y+0.18
 	game.update_view()
 	await capture("supply-car-far")
+	game.focus = car.transform*Vector3(0.0,1.56,0.0)
+	game.pitch = 0.48
+	game.yaw = car.rotation.y+0.82
+	game.distance = 4.52
+	game.update_view()
+	ui.controls.hide()
+	await capture("supply-car-roof")
+	ui.controls.show()
 	game.reset_view()
 	game.update_view()
 
