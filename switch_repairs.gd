@@ -38,6 +38,26 @@ func restore(relays: int, day: int, data: Variant):
 		if not date is int or date<=0 or date>=day or date in dates: continue
 		if ready(relays,job) and (job<3 or date>dates[job-3]): dates[job] = date
 
+func next_job(s, town: int) -> int:
+	var job := town+3 if dates[town] else town
+	return job if s.district.pledge<0 and ready(s.yard.relays,job) else -1
+
+func report(ui, town: int):
+	var s = ui.s
+	ui.heading(s.TOWNS[town]+"    /    Switch crew")
+	for job in [town,town+3]:
+		if dates[job]:
+			ui.label(ui.sheet,JOBS[job]+"    •    Day %d"%dates[job],18,ui.GREEN,true)
+			ui.copy(REPORTS[job])
+		else:
+			if s.yard.relays<=job:
+				ui.copy("Solve relay %d to unlock the %s."%[job+1,JOBS[job].to_lower()])
+			else:
+				ui.copy("Finish or cancel the donation to send the %s."%JOBS[job].to_lower())
+			break
+	if 0 not in dates and dates[town+3]==dates.max(): ui.copy(LAST[town])
+	ui.button(ui.sheet,"Back to the toy train    /    Esc",ui.close,ui.INK)
+
 func title() -> String:
 	return "Switch crew    /    %d of 6"%(6-dates.count(0))
 

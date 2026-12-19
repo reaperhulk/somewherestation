@@ -1540,7 +1540,8 @@ func pottery_view():
 
 func toy_view():
 	crate_view()
-	focus = street.toy.position+Vector3.UP*(0.17 if street.toy.signals else 0.10)
+	focus = street.toy.focus()
+	desk.guide.select(0)
 	distance = 1.65 if street.toy.pieces>=3 else 1.18
 	yaw = 0.23 if street.toy.pieces>=3 else -0.29
 	pitch = 0.065 if street.toy.signals else 0.16

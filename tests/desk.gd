@@ -2983,6 +2983,20 @@ func check_scales():
 			press("Back to the train")
 			ui.open_yard()
 			assert(toy.relays==1)
+			press("Visit the toy train")
+			case_key(KEY_LEFT)
+			assert(ui.guide.selected==2)
+			case_key(KEY_ENTER)
+			assert(ui.page=="signal_report")
+			await capture("toy-locked")
+			case_key(KEY_ESCAPE)
+			case_key(KEY_RIGHT)
+			case_key(KEY_ENTER)
+			assert(ui.page=="planner" and ui.planner.selected==3)
+			case_key(KEY_ESCAPE)
+			assert(ui.guide.visible and ui.guide.selected==0)
+			game.reset_view()
+			ui.open_yard()
 			for number in range(1,7):
 				press("Next relay")
 				assert(yard.relay_number()==number)
@@ -3028,6 +3042,9 @@ func check_scales():
 				assert(ui.page=="" and game.street_mode)
 				ui.controls.hide()
 				await capture("toy-signals-%d"%signal_mask)
+				ui.controls.show()
+				game.update_view()
+				await check_semaphores(toy,repairs,signal_mask)
 				game.reset_view()
 				game.update_view()
 				ui.controls.show()
@@ -5821,3 +5838,25 @@ func check_north_load(style: String):
 	game._process(0.74)
 	assert(game.cargo.visible and game.loading[1].elapsed>0)
 	await capture("supply-"+style)
+
+func check_semaphores(toy, repairs, mask: int):
+	assert(ui.guide.visible and ui.guide.at_toy())
+	for town in 3:
+		var pivot: Vector3 = toy.to_global(toy.car(town)+toy.PIVOT)
+		assert(ui.guide.slot(game.camera.unproject_position(pivot))==town)
+		assert(ui.guide.slot(ui.guide.hook(town))==town)
+		if town==1 and mask==23: await capture("toy-choose")
+		click_hook(town)
+		if repairs.dates[town+3]:
+			assert(ui.page=="signal_report")
+			if town==1 and mask==23: await capture("toy-report")
+		else:
+			assert(ui.page=="planner" and ui.planner.selected==[1,5,6][town])
+		case_key(KEY_ESCAPE)
+		assert(ui.guide.visible and ui.guide.selected==town and ui.s.manifest==[-1,-1])
+	if mask==7:
+		ui.s.district.pledge = 0
+		case_key(KEY_ENTER)
+		assert(ui.page=="signal_report")
+		case_key(KEY_ESCAPE)
+		ui.s.district.pledge = -1

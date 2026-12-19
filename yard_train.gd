@@ -6,6 +6,8 @@ const WOOD := "c58140"
 const GOLD := "ffca62"
 const BLACK := "27212a"
 const PAINT := ["b23223","167054","245587"]
+const PITCH := 0.281
+const PIVOT := Vector3(-0.06,0.281,-0.087)
 var pieces := 0
 var badges := 0
 var brass := false
@@ -104,7 +106,7 @@ func landscape(x: float, town: int, gilded: bool):
 # Lower-quadrant semaphore behind each boxcar. The arm drops on
 # inspection so the indication is legible even without the lens color.
 func semaphore(x: float, clear: bool):
-	var pivot := Vector3(x-0.06,0.281,-0.087)
+	var pivot := Vector3.RIGHT*x+PIVOT
 	part(Vector3(pivot.x,0.1485,-0.087),Vector3(0.021,0.309,0.016),"f5c990")
 	part(pivot+Vector3.UP*0.024,Vector3(0.036,0.009,0.021),BLACK)
 	var arm := Vector2(0.9,-0.436) if clear else Vector2.RIGHT
@@ -121,6 +123,27 @@ func semaphore(x: float, clear: bool):
 	disc(center+Vector3.BACK*0.003,0.029,GOLD,16)
 	disc(center+Vector3.BACK*0.004,0.022,"13aa73" if clear else "ef3017",16)
 	disc(center+Vector3(-0.007,0.008,0.005),0.006,"fff1bb",8)
+
+func focus() -> Vector3:
+	return position+Vector3.UP*(0.17 if signals else 0.10)
+
+func car(town: int) -> Vector3:
+	return Vector3.RIGHT*((town-0.5)*PITCH)
+
+# Pick the painted car front and the semaphore behind it at their own
+# depths. Leave the gaps between cars free for camera drags.
+func pick(camera: Camera3D, point: Vector2) -> int:
+	var ray := camera.project_ray_normal(point)
+	if ray.z>=0: return -1
+	var eye := to_local(camera.project_ray_origin(point))
+	for town in 3:
+		var local := eye-car(town)
+		var hit := local+ray*((0.065-local.z)/ray.z)
+		if absf(hit.x)<=0.127 and hit.y>=0 and hit.y<=0.205: return town
+		if not (signals & (1<<town)): continue
+		hit = local+ray*((PIVOT.z+0.013-local.z)/ray.z)-PIVOT
+		if hit.x>=-0.04 and hit.x<=0.106 and hit.y>=-0.073 and hit.y<=0.04: return town
+	return -1
 
 func mount(count: int, cleared: int, perfect: int, relay_count: int, indications: int):
 	var total := 1+count/3
@@ -141,12 +164,12 @@ func mount(count: int, cleared: int, perfect: int, relay_count: int, indications
 	wheel.height = 1
 	wheel.radial_segments = 10
 	wheel.rings = 0
-	var length := pieces*0.281+0.028
+	var length := pieces*PITCH+0.028
 	part(Vector3(0,-0.015,0),Vector3(length,0.019,0.19),"63361e")
 	for rail in [-0.064,0.064]:
 		part(Vector3(0,-0.003,rail),Vector3(length,0.007,0.02),"e1a756")
 	for i in pieces:
-		var x := (i-(pieces-1)*0.5)*0.281
+		var x := (i-(pieces-1)*0.5)*PITCH
 		part(Vector3(x,0.064,0),Vector3(0.27,0.029,0.134),WOOD)
 		for offset in [-0.078,0.078]:
 			part(Vector3(x+offset,0.038,0),Vector3(0.076,0.159,0.076),BLACK,Vector3.RIGHT)

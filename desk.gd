@@ -752,6 +752,8 @@ func open(which: String):
 			button(sheet,"Back to the railway",close,RED)
 		"waybill":
 			waybill()
+		"signal_report":
+			s.yard.repairs.report(self,guide.selected)
 		"repairs":
 			repair_return = "yard" if previous=="yard" else "notes"
 			s.yard.repairs.page(self)
