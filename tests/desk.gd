@@ -139,6 +139,20 @@ func capture(title: String):
 			for y in range(near.y-40,near.y+55,4):
 				if unshaded.get_pixel(x,y).r-image.get_pixel(x,y).r>0.1: shaded += 1
 		assert(shaded>50)
+	if title=="stove-day":
+		# Move only the smoke clock. The air immediately above the
+		# opening should change while the masonry stays put.
+		var mouth := Vector2i(game.camera.unproject_position(game.scenery.flues[0]))
+		var time: float = game.mechanism.smoke.clock
+		game.woodsmoke.set_shader_parameter("clock",time+1.1)
+		for frame in 4: await RenderingServer.frame_post_draw
+		var later := root.get_texture().get_image()
+		game.woodsmoke.set_shader_parameter("clock",time)
+		var changed := 0
+		for x in range(mouth.x-55,mouth.x+80,2):
+			for y in range(mouth.y-178,mouth.y-25,2):
+				if absf(later.get_pixel(x,y).b-image.get_pixel(x,y).b)>0.025: changed += 1
+		assert(changed>75)
 	if title=="projected-engine":
 		# Both dusk pictures use the same lens. A buried screen can change
 		# the caption but cannot change the picture in the middle of the bay.
@@ -1313,12 +1327,31 @@ func run():
 	assert(game.service.manifest==[-1,-1])
 	ui.controls.hide()
 	game.street_view()
+	assert(game.street.smoke.multimesh.instance_count==3 and not game.scenery.smoke.visible)
+	assert(game.street.smoke.multimesh.mesh==game.scenery.smoke.multimesh.mesh)
 	await capture("main-street")
+	game.reset_view()
+	game.focus = game.scenery.flues[0]+Vector3(0.12,0.57,0)
+	game.distance = 5.4
+	game.pitch = 0.18
+	game.yaw = -0.45
+	game.update_view()
+	var prior_light: float = game.evening
+	for light in [0.,1.]:
+		game.evening = light
+		game.lighting()
+		game.advance_steam(0.75)
+		assert(is_equal_approx(game.woodsmoke.get_shader_parameter("clock"),game.mechanism.smoke.clock))
+		await capture("stove-day" if light==0. else "stove-dusk")
+	game.evening = prior_light
+	game.lighting()
+	game.street_view()
 	ui.controls.show()
 	ui.views.pressed.emit()
 	press("Goods entrance")
 	assert(not game.street.is_visible_in_tree() and game.street.visible)
 	assert(not game.street_mode and game.cars[0].visible and not game.scenery.cut_open)
+	assert(not game.street.smoke.is_visible_in_tree() and game.scenery.smoke.is_visible_in_tree())
 	await capture("goods-door-town")
 	game.pan(Vector2(25,3))
 	game.orbit(Vector2(-32,8))

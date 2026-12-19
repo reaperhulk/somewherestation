@@ -305,12 +305,18 @@ func check_trip():
 	scenery.cutaway(true,false)
 	assert(not scenery.platform.dial.visible)
 	assert(scenery.depot_only.size()==4)
+	assert(not scenery.smoke.visible and scenery.smoke.multimesh.instance_count==1)
+	assert(scenery.smoke.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	assert(scenery.flues[0].is_equal_approx(Vector3(-1.14,3.46,3.72)))
+	assert(game.woodsmoke.get_shader_parameter("dusk")==1.)
+	assert(game.ribbon.get_faces().size()==24*3)
 	for node in scenery.depot_only:
 		assert(not node.visible and node.multimesh.visible_instance_count==0)
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk)
 	scenery.cutaway(false)
 	assert(not scenery.mail_batch.mesh.material.get_shader_parameter("platform_cutaway"))
 	for node in scenery.depot_only: assert(node.visible)
+	assert(scenery.smoke.visible)
 	var platform = game.scenery.platform
 	assert(platform.dial.visible and platform.hour_for(5)==1)
 	assert(platform.minute==540 and platform.raise_angle<0.2)

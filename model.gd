@@ -459,6 +459,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	mail_batch.mesh.material.set_shader_parameter("platform_cutaway",enabled)
 	for node in depot_only:
 		node.visible = not enabled
+	if smoke: smoke.visible = not enabled
 	if replies: replies.visible = not enabled
 	if porter_line: porter_line.visible = not enabled
 	if evening_book: evening_book.visible = not enabled
@@ -607,7 +608,26 @@ func depot():
 # Back slope of the standing-seam roof. Set the shaft through the roof
 # and lap the flashing over the raised seams on both sides.
 const BRICK := 36
+var flues: Array[Vector3] = []
+var smoke: MultiMeshInstance3D
+
+func light_stoves(ribbon: QuadMesh):
+	if flues.is_empty(): return
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = ribbon
+	batch.instance_count = flues.size()
+	for i in flues.size():
+		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,flues[i]))
+	smoke = MultiMeshInstance3D.new()
+	smoke.multimesh = batch
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	smoke.extra_cull_margin = 2.5
+	smoke.visibility_range_end = 45. if street_details else 40.
+	add_child(smoke)
+
 func chimney(base: Vector3):
+	flues.append(base+Vector3.UP*1.51)
 	part(base+Vector3.UP*0.88,Vector3(0.38,1.12,0.41),"a35134",Vector3.ZERO,0,BRICK)
 	var flashing := 0.34+0.48*tan(0.34)+0.115
 	part(base+Vector3.UP*flashing,Vector3(0.555,0.041,0.55),"56453d",Vector3(-0.34,0,0),0,2)

@@ -7,6 +7,8 @@ var tunnel := preload("res://tunnel.gd").new()
 # Child visibility (fair stalls, photographs and dusk lamps) stays intact.
 var town := Node3D.new()
 var street: Model
+var ribbon := QuadMesh.new()
+var woodsmoke := ShaderMaterial.new()
 var gallery
 var party := preload("res://travelers.gd").new()
 var cargo := preload("res://freight.gd").new()
@@ -92,6 +94,11 @@ func _ready():
 	add_child(scenery)
 	add_child(semaphores)
 	scenery.landscape(path)
+	woodsmoke.shader = preload("res://woodsmoke.gdshader")
+	woodsmoke.set_shader_parameter("grit",preload("res://art/grit.png"))
+	ribbon.subdivide_depth = 11
+	ribbon.material = woodsmoke
+	scenery.light_stoves(ribbon)
 	add_child(rail_sound)
 	rail_sound.build(path,scenery.track,PARKED,CAR_OFFSETS)
 	add_child(tunnel)
@@ -396,6 +403,7 @@ func build_shop(level: int):
 			town.add_child(lamp)
 		lighting()
 	shop.finish()
+	shop.light_stoves(ribbon)
 	shop.mark_crates(service)
 	shop.display_train(service.yard)
 	shop.display_pottery(service.makers.catalog)
@@ -546,6 +554,7 @@ func refresh():
 	desk.update()
 
 func lighting():
+	woodsmoke.set_shader_parameter("dusk",evening)
 	mechanism.smoke.vapor.set_shader_parameter("dusk",evening)
 	if ambience.enabled:
 		ambience.mix_at(evening,true)
@@ -1667,6 +1676,7 @@ func _process(delta):
 
 func advance_steam(delta: float):
 	mechanism.smoke.advance(delta,cars[0].transform,mechanism.phase,(moving or special!=null) and journey<0.12)
+	woodsmoke.set_shader_parameter("clock",mechanism.smoke.clock)
 
 func benchmark():
 	frame += 1
