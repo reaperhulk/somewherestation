@@ -267,6 +267,8 @@ func toggle_sound():
 	ambience.mix_at(evening,persist and not muted)
 	if muted:
 		chime.silence()
+		if desk.mandolin:
+			for voice in desk.mandolin.voices: voice.stop()
 		for voice in desk_voices: voice.stop()
 		sounds.stop()
 		band.stop()
@@ -683,8 +685,6 @@ func _unhandled_input(event):
 		if desk.page=="mandolin":
 			if event.keycode==KEY_M:
 				toggle_sound()
-				if muted:
-					for voice in desk.mandolin.voices: voice.stop()
 				return
 			if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
 				desk.mandolin.strike(event.keycode-KEY_1)

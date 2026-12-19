@@ -107,7 +107,7 @@ After voting, choose **Play the mandolin**. Follow the moving gold ring and answ
 
 Each of the nine guests teaches one game tune and one song. Your first window-seat choice sets the final two notes. Complete all seven notes to save a tune. **Next tune** cycles through the current lesson and the tunes you’ve learned at earlier picnics. Starting a new lesson resets any unfinished phrase. When a guest returns three picnics later, choose the other vote to learn the other tune.
 
-Once you learn both tunes from a guest, open either one and press **D** for a duet. Play the opening five notes, the other tune’s five-note answer and your original two-note ending. The guest accompanies you on the low strings. Start with the opposite tune to hear a different closing story. The game saves all 18 performances individually. **D** returns to solo play.
+Once you learn both tunes from a guest, open either one and press **D** for a duet. Play the opening five notes, the other tune’s five-note answer and your original two-note ending. The guest plays fingerpicked guitar on six accents. Start with the opposite tune to hear a different closing story. The game saves all 18 performances individually. **D** returns to solo play.
 
 Open **Songbook** at the picnic or press **Shift I** at the depot or in the planner. Each guest has a row with a game tune and a song. Use the arrow keys or point to a cell to see its title.
 
@@ -755,7 +755,7 @@ The three Valley specials and two versions of the Homeward special have original
 
 Run `python3 tests/fiddle.py` with NumPy, SciPy and FFmpeg with libvorbis to render the nine stereo arrangements for the hotel. The synthesizer uses a bowed string with a short burst of bow noise, a resonant body and delayed vibrato. Opening a letter loads only its arrangement. Starting the fiddle stops the fair waltz.
 
-The four mandolin samples pair two slightly detuned strings per pitch. Run `python3 tests/mandolin.py` with NumPy to regenerate them.
+The four mandolin samples pair two slightly detuned strings per pitch. Three stereo guitar samples pair a thumb stroke with a softer treble note 49 ms later. Each chord can ring across the next accent. The Linux audio test records Inés’s apple duet, measures the lead and both guitar pitches and checks that mute cuts off the tails. Run `python3 tests/mandolin.py` with NumPy to regenerate them.
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds each of isolated bridge and clock strikes. It checks creek attenuation, stereo direction, the three strokes of the hour, the 7 dB Quiet trim and silence after muting.
 

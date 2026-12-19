@@ -236,5 +236,25 @@ func listen():
 				desk.yard_undo()
 		await process_frame
 	assert(game.service.yard.moves==0 and game.desk_voices.size()==2)
+	# Inés starts with the apple game. Space the attacks half a second
+	# apart to isolate the bass, then cut both parts during the last note.
+	game.service.picnic.songs = 3<<10
+	desk.open("songbook")
+	desk.song_slot = 10
+	desk.open("mandolin")
+	var lute = desk.mandolin
+	lute.set_process(false)
+	lute.toggle_duet()
+	assert(game.muted and lute.melody=="324211232421")
+	for frame in 168:
+		if frame==12: game.muted = false
+		if frame>=12 and frame<=144 and frame%12==0:
+			lute.strike(int(lute.melody[lute.cursor])-1)
+		if frame==148:
+			assert(lute.cursor==12 and lute.voices[5].playing)
+			game.toggle_sound()
+			assert(lute.voices.all(func(voice): return not voice.playing))
+		if frame==156: lute.strike(2)
+		await process_frame
 	print("Valley recording finished")
 	quit()

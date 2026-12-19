@@ -173,3 +173,38 @@ for i, action in enumerate(("Lift 1", "Set down", "Undo", "Lift 2", "Lift 3")):
             return abs(sum(value*exp(phase*j) for j,value in enumerate(hit)))
         tones = [strength(pitch) for pitch in (.88,1.10,1.32)]
         assert tones.index(max(tones))==int(action[-1])-1
+
+# Inés plays twelve notes with a centered mandolin and a guitar to the
+# right. Distinguish the three fingerings by both strings below middle C.
+assert len(audio)>=48000*120.95
+assert energy(114.1,114.4)<2 and energy(120.35,120.95)<2
+chords = {0:(50,54), 2:(47,54), 5:(50,54), 7:(50,54), 10:(50,57), 11:(50,54)}
+
+
+def amplitude(samples, midi):
+    frequency = 440 * 2 ** ((midi-69)/12)
+    phase = -1j*tau*frequency/24000
+    return abs(sum(x*exp(phase*i) for i,x in enumerate(samples)))/len(samples)
+
+
+previous = 0.
+for beat, digit in enumerate("324211232421"):
+    start = 114.5 + beat*.5
+    end = start+(.10 if beat==11 else .25)
+    hit = audio[round(48000*start):round(48000*end)]
+    left, right = hit[::2], hit[1::2]
+    pitches = [amplitude(left, midi) for midi in (62,66,69,71)]
+    lead = pitches[int(digit)-1]
+    side = [r-l for l,r in zip(left,right)]
+    bass = {note: amplitude(side,note) for note in (47,50,54,57)}
+    print(f"Duet beat {beat+1} lead {lead:.1f} guitar", [round(x,1) for x in bass.values()])
+    assert lead==max(pitches) and lead>50
+    if beat in chords:
+        assert set(sorted(bass,key=bass.get)[-2:])==set(chords[beat])
+        assert min(bass[note] for note in chords[beat])>40
+        assert 0.05*lead < max(bass.values()) < 0.4*lead
+    else:
+        # Let a chord ring out. Half a second later even the low B
+        # must have decayed by at least 12 dB without a new attack.
+        assert max(bass.values()) < max(4., previous*.25)
+    previous = max(bass.values())
