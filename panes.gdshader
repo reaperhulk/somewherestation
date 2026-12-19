@@ -4,6 +4,7 @@ uniform float first_light = 4.0;
 uniform vec3 designs = vec3(0.);
 uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D lanterns : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D sorting_room : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 charts;
 varying vec2 pane;
 varying vec2 extent;
@@ -13,30 +14,21 @@ varying flat float pane_type;
 // The depot glass stays opaque. Trace through it to two parallel planes
 // so that the mail slots move behind the lamp when the camera orbits.
 vec3 office(vec2 at, vec2 ray, float aa, float evening, float offset) {
-	vec2 back = at - ray*0.49;
-	vec2 slot = back*vec2(3.2,4.4);
-	vec2 cell = fract(slot);
-	vec2 edge = min(cell,1.-cell);
-	float id = fract(dot(floor(slot),vec2(0.73,0.37)));
-	float open_slot = smoothstep(0.025,0.07+aa*5.,min(edge.x,edge.y));
-	float letters = step(0.43,id)*smoothstep(0.06,0.11+aa*4.,edge.x)*
-		(1.-smoothstep(0.16+id*0.31,0.2+id*0.31+aa*5.,cell.y));
-	vec3 wood = vec3(0.17,0.056,0.018);
-	vec3 room = mix(wood,vec3(0.025,0.012,0.008)+letters*vec3(0.35,0.19,0.065),open_slot);
-	room = mix(room,wood*0.44,smoothstep(0.012,0.036,aa));
-	vec2 desk = at-ray*0.16;
-	float x = fract(desk.x*0.78+offset)-0.5;
-	float d = length(vec2(x*1.32,desk.y-1.22));
-	float stem = 1.-smoothstep(0.014,0.018+aa,abs(x));
-	float lamp = 1.-smoothstep(0.045,0.051+aa,d);
-	float shade = 1.-smoothstep(0.057,0.061+aa,abs(desk.y-1.309)+abs(x)*0.66);
-	float foot = 1.-smoothstep(0.044,0.049+aa,abs(desk.y-0.98)+abs(x)*0.74);
-	float counter = smoothstep(0.943-aa,0.955+aa,desk.y);
-	float brass = max(max(shade,foot),stem*counter);
-	room = mix(room*counter,vec3(0.32,0.127,0.032),brass);
-	room += wood*0.85*(1.-smoothstep(0.014,0.019+aa,abs(desk.y-0.931)));
-	room *= 0.5+0.9*evening;
-	room += vec3(1.,0.48,0.13)*(0.42+evening)*(lamp*2.1+0.023/(0.032+d*d*6.));
+	// Both layers repeat horizontally every 1.28 m. Keep the vertical
+	// lookup inside its half of the atlas even at grazing angles.
+	vec2 back = (at-ray*0.49)*0.78125;
+	vec2 desk = (at-ray*0.16)*0.78125;
+	vec2 shelf_uv = vec2(back.x+offset,clamp(1.9*0.78125-back.y,0.04,0.96)*0.5);
+	vec2 desk_uv = vec2(desk.x+offset,0.5+clamp(1.68*0.78125-desk.y,0.04,0.96)*0.5);
+	vec3 wall = texture(sorting_room,shelf_uv).rgb;
+	vec4 counter = texture(sorting_room,desk_uv);
+	vec3 room = mix(wall*0.49,counter.rgb,counter.a);
+	vec2 p = vec2(fract(desk_uv.x)-0.5,desk.y-1.215*0.78125);
+	float flame = 1.-smoothstep(0.012,0.019+aa,length(p*vec2(1.,0.44)));
+	float halo = 0.003/(0.003+dot(p,p));
+	float fire = 1.+0.042*sin(TIME*8.3)+0.029*sin(TIME*13.);
+	room *= (0.65+0.62*evening)*vec3(1.,0.92,0.78);
+	room += vec3(1.,0.51,0.14)*(0.36+evening)*fire*(flame*3.8+halo*0.57);
 	return room;
 }
 
@@ -145,7 +137,8 @@ void fragment() {
 		float glint = sky*sky*(0.045+0.21*(1.-dusk));
 		ALBEDO = mix(vec3(0.28,0.134,0.036),vec3(0.023,0.034,0.045)+vec3(0.54,0.72,0.96)*glint,visible);
 		// Keep the pools of lamplight legible when the shelves fall below a pixel.
-		EMISSION = visible*(interior+vec3(1.,0.38,0.07)*dusk*(0.12+0.59*glow)) * (pane_type>2.5 ? 0.61 : 1.);
+		float spill = pane_type>3.5 ? 0.12+0.59*glow : 0.047+0.19*glow;
+		EMISSION = visible*(interior+vec3(1.,0.38,0.07)*dusk*spill) * (pane_type>2.5 ? 0.61 : 1.);
 	}
 	ROUGHNESS = pane_type==2. ? 0.61 : 0.28;
 }

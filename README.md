@@ -441,6 +441,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | V | Open Views to choose a camera, save an angle or change the light. |
 | 7 / 8 / 9 | Recall a favorite view, including with the controls hidden. |
 | C | In the planner after dedication, open the cab index. At the station, look at the clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. |
+| Shift D | Inspect the sorting room and brass lamp behind the ticket window. |
 | D | Cycle through the depot, stationmaster and ticket office, then the pin case and painted tiles as you earn them. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
@@ -512,7 +513,7 @@ Press **N** three times at the station, then depart. The fireman signals from th
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
-Press **D** twice from the whole railway to see the route board by the stationmaster. Press **D** again for the ticket window and the Red Bluff travel poster, then **L** for dusk. Orbit the ticket bay to see the brass lamp move against the sorting shelves behind it. The window shader projects two interior layers at different depths on opaque panes. The wall casts the shadow for the siding and the smaller trim pieces share a batch with the roof seams. The counters measure the geometry and draws, leaving the cost of shading the glass unmeasured.
+Press **D** twice from the whole railway to see the route board by the stationmaster. Press **D** again for the ticket window and the Red Bluff travel poster, then **L** for dusk. Use **Shift D** or **Views → Oil lamp** for a closer look at the ticket desk. Orbit the bay to see the glass chimney, ledgers, pen and ink move against the numbered mail slots. The flame flickers behind the sash. The sorting wall and counter share a 512 × 1024 texture with mipmaps. The window shader projects two interior layers at different depths on opaque panes. The wall casts the shadow for the siding and the smaller trim pieces share a batch with the roof seams. The counters measure the geometry and draws, leaving the cost of shading the glass unmeasured.
 
 The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. Near the depot, the clock sounds one high note halfway around the line and strikes the hour as the train returns. It follows the Ambience setting. From farther away, the usual arrival bell sounds. Starting another trip cuts the chimes short. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The enamel dial uses one shadow-free quad within 12 units of the camera. Beyond that, the hour markers in the depot batch remain visible. Regenerate the lettering with `python3 tests/dial.py` using Pillow and DejaVu Serif Bold. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
@@ -786,6 +787,8 @@ Each plant uses two intersecting planes in one shared MultiMesh. The quality swi
 To update the displayed quilts after changing the puzzle patterns, run `godot --audio-driver Dummy --resolution 384x384 -s tests/quilt_art.gd` on a graphical display and then `godot --headless --import`. Keep mipmaps enabled for `art/quilts.png`.
 
 The hotel portraits share a single texture. After changing the passengers, run `godot --audio-driver Dummy --resolution 640x840 -s tests/guest_art.gd` on a graphical display and then `godot --headless --import`. This renders the three miniatures into `art/guests.png` so reading a letter costs no additional 3D view.
+
+Run `python3 tests/office.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room. Reimport `art/office.png` with mipmaps enabled.
 
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 

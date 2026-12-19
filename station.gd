@@ -734,7 +734,8 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_S:
 		postcard_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D:
-		depot_view()
+		if event.shift_pressed: sorting_view()
+		else: depot_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		clock_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
@@ -807,7 +808,7 @@ func orbit(amount: Vector2):
 
 func zoom_by(scale_factor: float):
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
+	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.
@@ -887,6 +888,7 @@ func number_seven():
 
 const DEPOT_FOCUS := Vector3(-2.0,1.21,5.22)
 const CLOCK_FOCUS := Vector3(-1.85,1.09,5.97)
+const SORTING_FOCUS := Vector3(-4.42,1.32,4.1)
 const OFFICE_FOCUS := Vector3(-3.64,1.28,4.55)
 
 func grow_garden():
@@ -965,6 +967,14 @@ func clock_view():
 	distance = 0.96 # On the platform side of the coach, clear of its window posts.
 	pitch = 0.06
 	yaw = -0.34 if keeper else -0.16
+	update_view()
+
+func sorting_view():
+	reset_view()
+	focus = SORTING_FOCUS
+	distance = 2.27
+	yaw = -1.23
+	pitch = 0.055
 	update_view()
 
 func depot_view():
