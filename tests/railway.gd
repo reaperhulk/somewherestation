@@ -69,6 +69,32 @@ func check_trip():
 	key.keycode = KEY_H
 	game._unhandled_input(key)
 	assert(not game.desk.controls.visible)
+	var saved_yaw: float = game.yaw
+	var saved_focus: Vector3 = game.focus
+	var saved_distance: float = game.distance
+	key.keycode = KEY_RIGHT
+	game._unhandled_input(key)
+	assert(game.yaw<saved_yaw and game.focus==saved_focus)
+	key.shift_pressed = true
+	game._unhandled_input(key)
+	assert(game.focus!=saved_focus)
+	var shifted: Vector3 = game.focus
+	orbit.shift_pressed = true
+	orbit.relative = Vector2(-16,0)
+	game._unhandled_input(orbit)
+	assert(game.focus.is_equal_approx(saved_focus) and shifted!=game.focus)
+	orbit.shift_pressed = false
+	key.shift_pressed = false
+	key.keycode = KEY_EQUAL
+	key.meta_pressed = true
+	game._unhandled_input(key)
+	assert(game.distance==saved_distance)
+	key.meta_pressed = false
+	game._unhandled_input(key)
+	assert(game.distance<saved_distance)
+	key.keycode = KEY_MINUS
+	game._unhandled_input(key)
+	assert(is_equal_approx(game.distance,saved_distance))
 	key.keycode = KEY_ESCAPE
 	game._unhandled_input(key)
 	assert(game.desk.controls.visible and game.desk.page=="")

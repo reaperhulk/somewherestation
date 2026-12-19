@@ -1400,6 +1400,13 @@ func check_album():
 		ui.choose(3)
 		game._process(15.0)
 		assert(game.moving and game.darkroom.visible and game.darkroom.mask.visible and not ui.controls.visible)
+		var initial_zoom: float = game.distance
+		var initial_yaw: float = game.yaw
+		case_key(KEY_RIGHT)
+		case_key(KEY_EQUAL)
+		assert(game.yaw!=initial_yaw and game.distance<initial_zoom)
+		case_key(KEY_R)
+		assert(is_equal_approx(game.yaw,initial_yaw) and is_equal_approx(game.distance,initial_zoom))
 		var frozen: float = game.journey
 		var clock: float = game.mechanism.smoke.clock
 		game._process(0.2)

@@ -339,7 +339,8 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town. On the train, 1 opens a window seat, reunion, shared carriage or picnic conversation when available. |
-| Left drag / right drag / scroll | Orbit / pan / zoom |
+| Drag / Shift-drag or right drag / scroll | Orbit / pan / zoom |
+| Arrows / Shift-arrows / + or − | Orbit / pan / zoom with controls hidden or while composing a photograph |
 | Period / minus | Send a short or long tap while testing a telegraph line. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
@@ -366,6 +367,8 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Esc | Open the pause menu or close a panel |
 
 Frame a shot and choose **Views → Favorite views**. Select **Save here** for an empty number or **Replace** to change an existing one. Use **Return** or the corresponding number key to revisit it. The angle, zoom and framing carry across launches and new railways. Lighting and train progress stay live. Engine views track No. 7 wherever it is. Platform and street views wait until the train is back at the depot.
+
+For keyboard framing, press **H** to hide the controls. Tap the arrow keys for small adjustments or hold them to keep moving. Hold **Shift** with the arrows to pan. Press **=** or **+** to zoom in and **−** to zoom out. Press **Esc** to bring the controls back. In Rosa’s camera the framing keys work immediately and **R** restores the original composition.
 
 On a trackpad, pinch to zoom and pan with two fingers. Panning while following the engine leaves the camera looking in the same direction as the train moves on. Use **Home** or **Views → Whole railway** to reset.
 

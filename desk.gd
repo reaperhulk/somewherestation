@@ -642,7 +642,7 @@ func open(which: String):
 		"views":
 			sheet.add_theme_constant_override("separation",2)
 			heading("Around the railway")
-			copy("Drag to orbit, right-drag to pan, scroll or pinch to zoom.")
+			copy("Press H for keyboard framing    •    Arrows, Shift-arrows, + or −")
 			var top := HBoxContainer.new()
 			sheet.add_child(top)
 			button(top,"Whole railway    /    Home",view.bind(game.reset_view),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -714,7 +714,7 @@ func open(which: String):
 			notes.build(self,previous)
 		"menu":
 			heading("Station ledger")
-			copy("Drag to orbit, right-drag to pan, scroll to zoom. Home resets the view. D shows the depot, F follows the train, P shows boarding, T cycles Main Street and the porches, L toggles dusk, X sounds the whistle, M toggles sound and H hides the controls.")
+			copy("Drag to orbit, Shift-drag to pan, scroll or pinch to zoom. Home resets the view. D shows the depot, F follows the train, P shows boarding, T cycles Main Street and the porches, L toggles dusk, X sounds the whistle, M toggles sound and H hides the controls.")
 			button(sheet,"Resume",close,RED)
 			if not game.moving:
 				button(sheet,"Station notes",open.bind("notes"))

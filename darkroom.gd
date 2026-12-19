@@ -52,7 +52,7 @@ func begin():
 	had_controls = game.desk.controls.visible
 	game.desk.controls.hide()
 	previous_dusk = game.sunset
-	caption.text = "Drag to orbit    /    Scroll to zoom"
+	caption.text = "Orbit  Arrows    /    Pan  Shift + arrows    /    Zoom  + −"
 	show()
 	frame()
 

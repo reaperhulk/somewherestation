@@ -507,6 +507,7 @@ func _unhandled_input(event):
 	if darkroom.exposing:
 		return
 	if darkroom.visible and event is InputEventKey:
+		camera_key(event)
 		if event.pressed and not event.echo:
 			match event.keycode:
 				KEY_ENTER,KEY_KP_ENTER: darkroom.expose()
@@ -654,6 +655,48 @@ func _unhandled_input(event):
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
+	if event is InputEventKey:
+		camera_key(event)
+		if event.pressed and event.keycode==KEY_HOME: reset_view()
+	elif event is InputEventMagnifyGesture and event.factor>0 and is_finite(event.factor):
+		zoom_by(1.0/event.factor)
+	elif event is InputEventPanGesture:
+		pan(event.delta*7)
+	elif event is InputEventMouseMotion:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT and not event.shift_pressed:
+			orbit(event.relative)
+		elif event.button_mask & (MOUSE_BUTTON_MASK_RIGHT|MOUSE_BUTTON_MASK_LEFT):
+			pan(event.relative)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index==MOUSE_BUTTON_WHEEL_UP: zoom_by(0.9)
+		if event.button_index==MOUSE_BUTTON_WHEEL_DOWN: zoom_by(1.1)
+
+func camera_key(event: InputEventKey):
+	# Keep arrows for keyboard focus until the player hides the controls.
+	if desk.controls.visible or not event.pressed or event.alt_pressed: return
+	var step := Vector2.ZERO
+	match event.keycode:
+		KEY_LEFT: step = Vector2.LEFT
+		KEY_RIGHT: step = Vector2.RIGHT
+		KEY_UP: step = Vector2.UP
+		KEY_DOWN: step = Vector2.DOWN
+		KEY_EQUAL,KEY_PLUS,KEY_KP_ADD: zoom_by(1.0/1.05)
+		KEY_MINUS,KEY_KP_SUBTRACT: zoom_by(1.05)
+	if step==Vector2.ZERO: return
+	if event.shift_pressed:
+		pan(step*16)
+	else:
+		orbit(step*6)
+
+func orbit(amount: Vector2):
+	# Keep the depot open throughout a platform inspection.
+	if distance>=6.0 and not platform_mode and porch<0:
+		street_mode = false
+	yaw -= amount.x*0.006
+	var floor_angle := 0.02 if distance<3.5 or cab_view or running_gear or porch>=0 else (0.07 if street_mode else 0.16)
+	pitch = clampf(pitch+amount.y*0.005,minf(pitch,floor_angle),1.3)
+
+func zoom_by(scale_factor: float):
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
 	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
@@ -663,27 +706,7 @@ func _unhandled_input(event):
 		nearest = 0.95
 	elif distance<nearest:
 		nearest = 3.5
-	if event is InputEventMagnifyGesture and event.factor>0 and is_finite(event.factor):
-		distance = clampf(distance/event.factor,nearest,65)
-	if event is InputEventPanGesture:
-		pan(event.delta*7)
-	if event is InputEventMouseMotion:
-		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			# Keep the depot open throughout a platform inspection.
-			if distance>=6.0 and not platform_mode and porch<0:
-				street_mode = false
-			yaw -= event.relative.x*0.006
-			var floor_angle := 0.02 if distance<3.5 or cab_view or running_gear or porch>=0 else (0.07 if street_mode else 0.16)
-			pitch = clampf(pitch+event.relative.y*0.005,minf(pitch,floor_angle),1.3)
-		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
-			pan(event.relative)
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			distance = maxf(nearest,distance*0.9)
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			distance = minf(65,distance*1.1)
-	if event is InputEventKey and event.pressed and event.keycode==KEY_HOME:
-		reset_view()
+	distance = clampf(distance*scale_factor,nearest,65)
 
 func pan(amount: Vector2):
 	if amount.is_zero_approx() or not amount.is_finite(): return
