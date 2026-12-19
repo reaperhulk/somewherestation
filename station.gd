@@ -202,6 +202,7 @@ func _ready():
 	refresh()
 	update_view()
 	scenery.crane.align(scenery.platform.parts,cars[1].transform)
+	scenery.crane.indicate(scenery.platform.parts,0.5 if service.done & 4 else 1.)
 	mechanism.smoke.prime(cars[0].transform)
 	if persist:
 		ambience.mix_at(evening,not muted)
@@ -1411,6 +1412,7 @@ func _process(delta):
 			journey = service.album.SECONDS[slot]/14.0
 		if previous<0.5 and journey>=0.5 and journey<1.0 and near_clock():
 			chime.strike(1,ambience.level,true)
+		scenery.crane.indicate(scenery.platform.parts,0.5+0.5*smoothstep(0.,1.,journey))
 		if photo:
 			darkroom.begin()
 			advance_steam(delta)

@@ -122,6 +122,7 @@ func check_signs(model, rows: Array, boards: Array):
 	var fronts := 0
 	var chimneys := 0
 	var beams := 0
+	var scales := 0
 	var canvas := []
 	for node in model.get_children():
 		if not node is MultiMeshInstance3D or not node.multimesh.mesh is BoxMesh:
@@ -148,6 +149,10 @@ func check_signs(model, rows: Array, boards: Array):
 				var width := batch.get_instance_transform(i).basis.x.length()
 				assert(is_equal_approx(width,3.74 if data.a==17 else 2.34))
 				canvas.append(roundi(data.a))
+			elif id==model.GAUGE:
+				scales += 1
+				assert(model==game.scenery and batch==model.mail_batch)
+				assert(i+3==model.crane.gauge)
 			elif id==model.EDGE_BEAM:
 				beams += 1
 				var beam := batch.get_instance_transform(i)
@@ -162,6 +167,7 @@ func check_signs(model, rows: Array, boards: Array):
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
 	assert(beams==(1 if model==game.scenery else 0))
+	assert(scales==(1 if model==game.scenery else 0))
 	assert(fronts==(3 if model==game.street else 0))
 	assert(chimneys==(3 if model==game.street else 1))
 	var expected := [17,17] if model==game.street else []
@@ -618,6 +624,16 @@ func run():
 				game.focus = game.SPOUT
 			game.water_view()
 			await capture("water-tower")
+			if render:
+				var needle: Transform3D = game.scenery.platform.parts[0].get_instance_transform(crane.gauge)
+				assert(is_equal_approx(needle.origin.y,crane.TANK.y+(crane.level-0.5)*1.32))
+				game.focus = crane.TANK
+				game.pitch = 0.08
+				game.distance = 4.3
+				game.yaw = 0.67
+				game.update_view()
+				await capture("tank-gauge")
+				game.focus = game.TANK
 			game.water_view()
 			await capture("wind-pump")
 			game.water_view()
@@ -629,7 +645,7 @@ func run():
 		var booked: Vector4 = glazing.get_shader_parameter("profiles")
 		assert(booked==game.party.profiles(game.service.PEOPLE[town][trip/3]))
 		ui.actions[3].pressed.emit()
-		assert(game.moving and game.scenery.crane.elapsed<0)
+		assert(game.moving and game.scenery.crane.elapsed<0 and game.scenery.crane.level==0.5)
 		assert(glazing.get_shader_parameter("profiles")==booked)
 		if render and trip in [0,2,4,8]:
 			var daylight: float = game.evening
@@ -764,6 +780,7 @@ func run():
 			assert(game.chime.playing and game.chime.pitch_scale==1.5)
 		else:
 			game._process(7)
+			assert(is_equal_approx(game.scenery.crane.level,0.75))
 		if render and trip==1:
 			ui.controls.hide()
 			game.tunnel_view()
@@ -784,6 +801,7 @@ func run():
 			game.ambience.level = 1
 			game.reset_view()
 		assert(not game.moving and game.party.visible and game.cargo.visible)
+		assert(game.scenery.crane.level==1.)
 		if game.service.ready_to_build():
 			ui.actions[4].pressed.emit()
 			if trip==8:

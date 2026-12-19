@@ -94,6 +94,7 @@ func check():
 	assert(root.gui_get_focus_owner().text.begins_with("Return to train    /    Ready to depart"))
 	root.gui_get_focus_owner().pressed.emit()
 	assert(g.service.done==7 and g.scenery.crane.elapsed<0 and g.desk.actions[2].disabled)
+	assert(g.scenery.crane.level==0.5)
 	g.desk.choose(3)
 	assert(g.moving and g.service.stamps==[0,0,1] and not g.desk.log_button.visible)
 	key.keycode = KEY_7

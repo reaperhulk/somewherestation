@@ -9,6 +9,11 @@ const LOWERED := -0.123
 const DROP := 0.235
 const DURATION := 2.34
 const COPPER := "ac5834"
+const TANK := Vector3(3.3,3.09,4.35)
+const FACE := PI/4
+var gauge: int
+var pointer: Transform3D
+var level := 1.0
 var elapsed := -1.0
 var angle := RAISED
 var mouth := Vector3.ZERO
@@ -23,6 +28,15 @@ var spray: int
 var cut_open := false
 
 func build(m):
+	# Inspection scale stands just proud of the flat between two staves.
+	var out := Vector3.BACK.rotated(Vector3.UP,FACE)
+	var rot := Vector3(0,FACE,0)
+	m.part(TANK+out*0.97,Vector3(0.185,1.53,0.055),m.GREEN,rot,0,m.GAUGE)
+	for side in [-1,1]:
+		m.part(TANK+out*0.978+Vector3.UP*side*0.737,Vector3(0.211,0.041,0.065),m.BRASS,rot)
+	gauge = m.groups[0].size()
+	m.part(TANK+out*1.014,Vector3(0.216,0.056,0.036),"ee3821",rot,0,2)
+	pointer = m.groups[0][gauge][0]
 	var base := Vector3(PIVOT.x,0,PIVOT.z)
 	for row in [[1.43,2.24,0.155,m.IRON],[0.454,0.24,0.276,m.GREEN],[0.594,0.062,0.3,m.BRASS],
 			[1.27,0.175,0.198,m.GREEN],[2.33,0.051,0.214,m.BRASS],[2.485,0.225,0.206,m.IRON]]:
@@ -44,6 +58,10 @@ func build(m):
 	spray = m.groups[2].size()
 	for i in 7:
 		m.part(PIVOT,Vector3.ONE*0.001,"d3f8ff",Vector3.ZERO,2)
+
+func indicate(parts: Dictionary, amount: float):
+	level = clampf(amount,0.,1.)
+	parts[0].set_instance_transform(gauge,pointer.translated(Vector3.UP*(level-0.5)*1.32))
 
 func align(parts: Dictionary, tender: Transform3D):
 	landing = tender*HATCH
@@ -99,6 +117,8 @@ func advance(parts: Dictionary, delta: float):
 	if next!=angle:
 		swing(parts[1],next)
 	var strength := smoothstep(0.45,0.59,elapsed)*(1.0-smoothstep(1.71,1.88,elapsed))
+	if elapsed>=0.45 and level>0.5:
+		indicate(parts,1.-0.5*smoothstep(0.45,1.88,elapsed))
 	if strength>0 or flow>0:
 		pour(parts,strength)
 	if elapsed>=DURATION:

@@ -63,6 +63,7 @@ const Ramp = preload("res://loading_ramp.gd")
 const DECKING = 5
 const CANVAS := 37
 const EDGE_BEAM := 38
+const GAUGE := 39
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -536,10 +537,10 @@ func depot():
 		part(Vector3(x,2.105,4.35),Vector3(0.19,0.195,1.98),"74402a")
 	for j in 9:
 		part(Vector3(3.3,2.21,3.43+0.23*j),Vector3(2.08,0.118,0.225),"975d36",Vector3.ZERO,5)
-	# One continuous stave barrel beneath four iron hoops.
-	part(Vector3(3.3,3.085,4.35),Vector3(1.92,1.69,1.92),"b0703c",Vector3.ZERO,1)
-	for i in 4:
-		part(Vector3(3.3,2.36+i*0.42,4.35),Vector3(1.96,0.055,1.96),IRON,Vector3.ZERO,1)
+	# The upper and lower bands stand proud of the three inner hoops.
+	part(Vector3(3.3,3.085,4.35),Vector3(1.92,1.69,1.92),"be804a",Vector3.ZERO,1,1,48)
+	for i in [0,4]:
+		part(Vector3(3.3,2.37+i*0.36,4.35),Vector3(1.96,0.055,1.96),IRON,Vector3.ZERO,1)
 	# Sheet-metal cap, inspection ladder, hoops and supply pipe.
 	part(Vector3(3.3,4.27,4.35),Vector3(2.22,0.54,2.22),ROOF,Vector3.ZERO,1,9)
 	part(Vector3(3.3,4.02,4.35),Vector3(2.23,0.054,2.23),IRON,Vector3.ZERO,1)

@@ -41,7 +41,9 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==38.) {
+	if (material==39.) {
+		material = NORMAL.z>0.9 ? -4. : 0.;
+	} else if (material==38.) {
 		// The iron fastenings face the track.
 		material = NORMAL.z>0.9 ? 5. : 0.;
 	} else if (material==37.) {
@@ -124,6 +126,10 @@ void vertex(){
 		}
 	} else if(material==1.0) {
 		metres = UV*vec2(3.14159*size.x,size.y);
+		if (INSTANCE_CUSTOM.w==48. && n.y<0.1) {
+			object_p = vec3(48.*UV.x,p.y-0.005,2.);
+			metres = metres.yx;
+		}
 	} else if(size.y > max(size.x,size.z) && n.y<0.7) {
 		metres = metres.yx;
 	}
@@ -154,7 +160,7 @@ float cart_shade(vec2 at, vec4 pose, float weight) {
 
 void fragment(){
 	vec3 paint = base_paint;
-	bool stone = (material>2.5 && material<3.5) || material< -1.5;
+	bool stone = (material>2.5 && material<3.5) || (material< -1.5 && material> -3.5);
 	bool roof = material>3.5 && material<4.5;
 	bool metal = (material>1.5 && material<2.5) || material>33.5;
 	vec3 tex = (stone || roof) ? texture(rock,metres*0.57).rgb : texture(wood,metres*vec2(0.32,0.92)).rgb;
@@ -164,7 +170,26 @@ void fragment(){
 	NORMAL = normalize(N + TANGENT*slope.x + BINORMAL*slope.y);
 	ALBEDO = paint * (stone ? 0.22+wear*1.05 : 0.18+wear*0.93);
 	ROUGHNESS = 0.84;
-	if (abs(material-1.0)<0.1) {
+	if (abs(material-1.)<0.1 && object_p.z>1.5) {
+		// Integral count around the tank keeps the last stave flush with the first.
+		float u = object_p.x;
+		float aa = clamp(fwidth(u)*0.5,0.004,0.49);
+		float fade = 1.-smoothstep(0.18,0.49,aa);
+		float d = abs(fract(u)-0.5);
+		float groove = smoothstep(0.461-aa,0.49+aa,d);
+		float tint = fract(floor(u)*0.618);
+		float h = object_p.y;
+		float runoff = smoothstep(0.36,0.82,-h+wear*0.14+tint*0.08);
+		ALBEDO *= (1.-0.47*runoff)*(1.+fade*(0.38*(tint-0.5)-0.68*groove));
+		float dy = clamp(fwidth(h)*0.5,0.001,0.039);
+		float ring = abs(h-round(h/0.36)*0.36);
+		float iron = 1.-smoothstep(0.016-dy,0.019+dy,ring);
+		float bolt = 1.-smoothstep(0.009-dy,0.012+dy,length(vec2((fract(u*0.25)-0.5)*0.5,ring)));
+		ALBEDO *= 0.61+0.39*smoothstep(0.016,0.048,ring);
+		ALBEDO = mix(ALBEDO,vec3(0.079,0.048,0.036)*(0.39+wear)+bolt*0.24*fade,iron);
+		METALLIC = iron*0.61;
+		ROUGHNESS -= iron*0.43;
+	} else if (abs(material-1.0)<0.1) {
 		float seam = abs(fract(metres.x*7.0)-0.5);
 		ALBEDO *= (0.65 + 0.35*smoothstep(0.0,0.065,seam));
 	}
@@ -439,7 +464,18 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -2.5) {
+	if (material< -3.5) {
+		// Sixteen divisions on the enamel float scale, four per quarter.
+		vec2 p = object_p.xy;
+		float y = p.y*1.53/1.32*16.;
+		float tick = abs(y-round(y));
+		float aa = clamp(fwidth(y)*0.5,0.01,0.46);
+		float width = mod(round(y),4.)==0. ? 0.36 : 0.19;
+		float ink = (1.-smoothstep(0.06-aa,0.09+aa,tick))*step(abs(p.x),width);
+		vec3 enamel = mix(vec3(0.98,0.83,0.49),vec3(0.023,0.034,0.029),ink);
+		ALBEDO = mix(enamel*(0.67+wear*0.44),paint,smoothstep(0.38,0.45,abs(p.x)));
+		ROUGHNESS = 0.49;
+	} else if (material< -2.5) {
 		// Distance from the center of a dyed stripe, in stripe widths.
 		// Fade to the average dye below pixel scale to avoid shimmer.
 		float d = abs(fract(object_p.x*0.5+0.25)*2.-1.);

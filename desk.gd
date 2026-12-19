@@ -1562,6 +1562,7 @@ func fair_board():
 
 func build_venue(i: int):
 	if s.build_venue(i):
+		if i==2 and game.scenery.crane.level==1.: game.scenery.crane.start()
 		game.build_shop(4)
 		game.play_effect(preload("res://audio/bell.wav"))
 		close()

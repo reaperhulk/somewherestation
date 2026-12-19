@@ -518,7 +518,9 @@ The rail shader and sound use the same twelve-tie joint spacing. The game comput
 
 One shadowless MultiMesh draws the stack exhaust and both cylinder jets. Eco uses up to 24 quads with fewer idle wisps. Balanced and Ultra use up to 32. The CPU writes each release position once and the shader handles drift, expansion and fading. The Linux gallery includes the first departure and the bend at the trestle.
 
-Press **W** or choose **Views → Water crane** before pressing **3**. The counterweighted spout lowers over the tender hatch. You’ll hear the valve open, water rushing into the tank and the catch closing as the spout rises. Dispatch at any point to lift the spout immediately. The fill saves when you press **3**. After Silver Bend hires its water crew, watch the same movement automatically on arrival. Press **W** again to inspect the tower.
+Press **W** or choose **Views → Water crane** before pressing **3**. The counterweighted spout lowers over the tender hatch. You’ll hear the valve open, water rushing into the tank and the catch closing as the spout rises. Dispatch at any point to lift the spout immediately. The fill saves when you press **3**. After Silver Bend hires its water crew, watch the same movement automatically on arrival. Press **W** again to inspect the tower. Watch the red pointer on the enamel scale. It falls from full to half as the tender fills, then rises as the pump replenishes the tank during the trip.
+
+The tank has 48 weathered staves. The surface shader draws three riveted hoops between two raised iron bands. Removing two cylinders saves 88 triangles per pass. The gauge adds four boxes (48 triangles) to the depot batch. Its pointer moves with the pour and the return trip, and the saved tender status sets its position on resume.
 
 The third press of **W** frames the wind pump above the ranch fence. Press it once more for a close look at the eighteen curved sails. Orbit around the back to see the crank lift the rod. The breeze varies the wheel speed. The pump keeps turning on the title screen and pauses in the station ledgers. It adds no wait to filling the tender.
 
