@@ -111,6 +111,8 @@ Once you learn both tunes from a guest, open either one and press **D** for a du
 
 Open **Songbook** at the picnic or press **Shift I** at the depot or in the planner. Each guest has a row with a game tune and a song. Use the arrow keys or point to a cell to see its title.
 
+Press **D** in the songbook to see all 18 duets. **Ready** starts an unplayed arrangement. **Replay** shows its ending when you focus or hover over it, and opens the duet when you select it. **Find Game** and **Find Music** take you to the missing tune. **Next duet** cycles through unlocked arrangements. **Esc** returns to the same duet, then to its opening tune in the songbook.
+
 * **Play** reopens a saved tune, even after the guest has gone home. **Learn** opens a lesson from this picnic. Press **Esc** to return to the tune you last played.
 * **Preview** shows the train that will bring a guest. **Vote** takes you to their seat, where you choose the activity.
 * A picnic number tells you when that guest can teach the tune. Once you vote, the other tune moves to the guest’s next visit.

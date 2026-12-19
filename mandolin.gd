@@ -25,7 +25,10 @@ var together: Button
 var from_book := false
 var lesson := -1
 
-func build(desk, book := false):
+var from_duets := false
+
+func build(desk, book := false, pairs := false):
+	from_duets = pairs
 	from_book = book
 	ui = desk
 	var trip = ui.s.picnic
@@ -53,13 +56,13 @@ func build(desk, book := false):
 	together = ui.button(ui.sheet,"",toggle_duet)
 	ui.button(ui.sheet,"Listen again    /    L",listen,ui.RED)
 	count = ui.button(ui.sheet,"",browse)
-	ui.button(ui.sheet,"Back to the "+("songbook" if book else "guest")+"    /    Esc",leave,ui.INK)
+	ui.button(ui.sheet,"Back to the "+("duets" if pairs else ("songbook" if book else "guest"))+"    /    Esc",leave,ui.INK)
 	lesson = ui.song_slot if book else trip.lesson(ui.picnic_town)
-	load_tune(lesson)
+	load_tune(lesson,pairs)
 
 func leave():
 	if from_book: ui.song_slot = slot
-	ui.open("songbook" if from_book else "picnic_guest")
+	ui.open("duets" if from_duets else ("songbook" if from_book else "picnic_guest"))
 
 func toggle_duet():
 	var trip = ui.s.picnic
@@ -96,6 +99,10 @@ func update_count():
 	var action := "Back to solo" if duet else ("Replay duet" if trip.duets & (1<<slot) else "Play duet")
 	if not trip.paired(slot): action = "How to unlock a duet"
 	together.text = action+"    /    D    •    %d of 18 played"%trip.performed()
+	if from_duets:
+		together.text = action+"    /    D"
+		count.text = "Next duet    /    %d of 18 played"%trip.performed()
+		return
 	var more: int = trip.songs & ~(1<<lesson)
 	count.text = ("Next tune" if more else "Start over")+"    /    %d of 18 learned"%trip.learned()
 
@@ -103,6 +110,10 @@ func browse():
 	var trip = ui.s.picnic
 	for step in range(1,19):
 		var next := (slot+step)%18
+		if from_duets:
+			if not trip.paired(next): continue
+			load_tune(next,true)
+			return
 		if next==lesson or trip.songs & (1<<next):
 			load_tune(next)
 			return

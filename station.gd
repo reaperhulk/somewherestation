@@ -682,6 +682,9 @@ func _unhandled_input(event):
 			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
 				desk.papers.turn_lead(desk,-1 if event.keycode==KEY_LEFT else 1)
 				return
+		if desk.page=="songbook" and event.keycode==KEY_D and not event.is_command_or_control_pressed():
+			desk.open("duets")
+			return
 		if desk.page=="mandolin":
 			if event.keycode==KEY_M:
 				toggle_sound()
@@ -795,6 +798,8 @@ func _unhandled_input(event):
 				desk.leave_cab_index()
 			elif desk.page=="favorites":
 				desk.open("views")
+			elif desk.page=="duets":
+				desk.open("songbook")
 			elif desk.page in ["tickets","songbook"]:
 				desk.open("picnic")
 			elif desk.page=="picnic_guest":

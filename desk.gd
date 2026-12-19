@@ -845,9 +845,12 @@ func open(which: String):
 			else:
 				button(sheet,"Open the station",close,RED)
 			button(sheet,"Practice two trains",start_practice)
+		"duets":
+			if previous!="mandolin": song_slot = Songbook.first_duet(s.picnic)
+			song_cells = Songbook.build(self)
 		"songbook":
 			if previous in ["","planner"]: picnic_return = previous
-			if previous!="mandolin":
+			if previous not in ["mandolin","duets"]:
 				song_slot = 0
 				for slot in 18:
 					if Songbook.status(s,slot)=="Learn":
@@ -856,7 +859,7 @@ func open(which: String):
 			song_cells = Songbook.build(self)
 		"mandolin":
 			mandolin = preload("res://mandolin.gd").new()
-			mandolin.build(self,previous=="songbook")
+			mandolin.build(self,previous in ["songbook","duets"],previous=="duets")
 		"picnic_guest":
 			picnic_guest()
 		"tickets":
@@ -950,8 +953,8 @@ func open(which: String):
 	elif page=="postmarks":
 		focus_grid(cab_cells,choices)
 		cab_cells[postmark].grab_focus()
-	elif page=="songbook":
-		Songbook.focus(song_cells,choices[-1],song_slot)
+	elif page in ["songbook","duets"]:
+		Songbook.focus(song_cells,choices,song_slot)
 	elif page=="picnic" and previous=="songbook":
 		song_button.grab_focus()
 	elif page=="cab_index":
