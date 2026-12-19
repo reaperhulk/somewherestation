@@ -53,7 +53,8 @@ The second Cottonwood stamp opens the **east line**. The rock cut behind the tun
 
 1. Book Cottonwood for at least one car, fill the other booking and top up the tender.
 2. Press **Shift E** or choose **V → East line**, then **Run east**. The ride takes about 26½ seconds, including three seconds at the schoolhouse platform. The camera follows the booked car. Freight gets the stop when both cars are for Cottonwood.
-3. Listen for *The Schoolhouse Run*, a guitar two-step with flute and hammered strings. **Station music** controls the score. Each trestle has its own axle sounds.
+3. Stay in the ride camera to watch the school-side landing. Passengers take the steps one at a time and the last turns to wave. Freight carts come down the brass runners and turn into separate bays. Each sapling crate holds three young trees for the orchard. Press **F** to leave or rejoin the ride during the stop.
+4. Listen for *The Schoolhouse Run*, a guitar two-step with flute and hammered strings. **Station music** controls the score. Each trestle has its own axle sounds.
 
 Press **4** for the 14-second local at the same fare. Timed album photographs use the local. As on other services, departure saves the delivery and reloading brings you back to the depot.
 

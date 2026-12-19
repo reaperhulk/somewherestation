@@ -12,6 +12,9 @@ var extra := 0.
 var active := false
 const DWELL := 3.
 var car := 3
+var deck: ShaderMaterial
+# Use the center of the stopped car for the lateral layout of the dock.
+var dock_x := -23.7
 var stop := 0.
 var arrival := 0.
 

@@ -290,13 +290,13 @@ func apply_pose(actor: Array):
 	for piece in actor[2]:
 		group.batches[piece[0]].set_instance_transform(piece[1],joints[piece[3]]*piece[2])
 
-# Red Bluff has the same tread and deck heights as the home platform.
+# Both branch docks share the tread and deck heights of the home platform.
 # Back down holding the rail, then clear the foot of the steps for the
 # next traveler. Leave the party on the dock until the run ends.
 const EMPTY_AT := 1.55
 var landed := -1.
 
-func disembark(seconds: float, pool):
+func disembark(seconds: float, pool, dock_x := -23.7):
 	if seconds<0 or landed>=3.: return
 	var previous := landed
 	if seconds>=EMPTY_AT and previous<EMPTY_AT:
@@ -324,7 +324,7 @@ func disembark(seconds: float, pool):
 			continue
 		var walk := smoothstep(.71,1.6 if i<2 else 1.19,age)
 		var start: Vector3 = car.transform*Vector3(doorway.x,.34,MARKS[0].x)
-		var point := start.lerp(Vector3([-23.63,-25.92,-24.84][i],.34,3.75),walk)
+		var point := start.lerp(Vector3(dock_x+[.07,-2.22,-1.14][i],.34,3.75),walk)
 		var side := 1. if i==0 else -1.
 		var turn := side*(smoothstep(0.,.3,walk)*1.76+smoothstep(.64,1.,walk)*(1.63 if i<2 else 1.12))
 		var pace := TAU*walk*(.5 if i==2 else 2.)
@@ -332,10 +332,11 @@ func disembark(seconds: float, pool):
 		var glance := side*(.34*sin(PI*walk)-.15*walk)
 		pose(actor,point,turn,sin(pace)*.4,cos(pace)*sin(PI*walk),wave,glance,1.-walk,seconds)
 
-func unload(seconds: float, pool, deck: ShaderMaterial):
+func unload(seconds: float, pool, deck: ShaderMaterial, dock_x := -23.7):
 	if seconds<0. or landed>=3.: return
 	if landed<0.:
 		group.docked = true
+		group.dock_x = dock_x
 		group.boardwalk = deck
 		group.show()
 	car.slide(smoothstep(0.,.21,seconds)*(1.-smoothstep(2.61,2.98,seconds)))

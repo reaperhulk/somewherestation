@@ -148,7 +148,6 @@ func ground(terrain, model):
 
 var shelter := {}
 var deck_end := {}
-var deck: ShaderMaterial
 var station_sign: Label3D
 var porch_light := OmniLight3D.new()
 var open := false

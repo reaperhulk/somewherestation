@@ -20,7 +20,8 @@ const PIVOT := 0.28+DECK-RADIUS
 
 # Outside bays clear the ramp. A third truck with a returned belonging
 # can park straight ahead of the boxcar door.
-const BAYS := [-23.49,-25.72,-24.61]
+const BAYS := [.21,-2.02,-.91]
+var dock_x := -23.7
 var docked := false
 var boardwalk: ShaderMaterial
 var weights := Vector3.ZERO
@@ -329,11 +330,22 @@ func load_parts(pos: Vector3, request: String):
 				part(p+Vector3(side*0.256,0.14,0),Vector3(0.044,0.28,0.407),WOOD)
 			if packing=="trees":
 				for i in 3:
-					var stem := p+Vector3(0.15*(i-1),0.22,0.08*cos(i*3))
-					part(stem+Vector3.UP*0.218,Vector3(0.025,0.45,0.025),WOOD)
+					# Five alternating leaves around a slender leader. The two
+					# crates carry six trees for the six holes beside the creek.
+					var stem := p+Vector3(.144*(i-1),.22,.069*cos(i*3))
+					var length := .385+.048*sin(i*2.1+(.4 if leading else 2.2))
+					part(stem+Vector3.UP*(length*.5),Vector3(.019,length,.019),WOOD)
 					for j in 5:
-						var sign_x := 1 if j%2 else -1
-						part(stem+Vector3(0.052*sign_x,0.18+j*0.065,0),Vector3(0.185,0.126,0.141),["456236","729036","94a93a"][j%3],Vector3(0,j*0.26,0.57*sign_x),2)
+						var angle := 2.4*j+i*1.5+(.6 if leading else .1)
+						var slope := .27+.085*j
+						var blade := Vector3(.162-j*.012,.031,.081-j*.005)
+						var root := stem+Vector3.UP*(length*(.38+j*.145))
+						var rot := Vector3(.33*sin(i+j),angle,slope)
+						var tip := Basis.from_euler(rot).x*blade.x
+						part(root+tip*.46,blade,["507030","7c942c","4f7d31","99aa40","b3b449"][j],rot,2)
+					part(stem+Vector3(0,.101,.008),Vector3(.038,.035,.04),"ca9b60")
+				part(p+Vector3(.05,.15,-.234),Vector3(.19,.09,.014),"eed297",Vector3(0,0,-.08))
+				part(p+Vector3(.05,.15,-.244),Vector3(.047,.047,.009),"b63b21",Vector3(0,0,.74))
 			else:
 				produce(p,leading)
 		_:
@@ -632,7 +644,7 @@ func axle_sounds(pool, i: int, previous: float, current: float, car: Node3D, sil
 # then tilt the entire load about their midpoint, including tall saplings.
 func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
 	var start: Vector3 = actors[i][0]-Vector3.UP*PIVOT
-	if docked: start = Vector3(BAYS[i],Ramp.PLATFORM+RADIUS,3.76)
+	if docked: start = Vector3(dock_x+BAYS[i],Ramp.PLATFORM+RADIUS,3.76)
 	var toe := sill-car.basis.z*Ramp.RUN
 	toe.y = start.y
 	var chord := toe-car.basis.z*0.26-start

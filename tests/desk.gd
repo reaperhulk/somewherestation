@@ -168,13 +168,14 @@ func capture(title: String):
 					var delta := image.get_pixel(x,y)-bare.get_pixel(x,y)
 					if absf(delta.r)+absf(delta.g)+absf(delta.b)>0.22: changed += 1
 			assert(changed>145,"Missing paper seal %d at %s (%d pixels)"%[i,center,changed])
-	if title=="supply-barrel":
-		# Compare the same patch of deck with the parked barrel cart still
+	if title in ["supply-barrel","east-stop-3"]:
+		# Compare the same patch of deck with the parked cart still
 		# present. The uniforms alone cannot detect a missing shader branch.
 		var cargo = game.cargo
-		var center: Vector3 = cargo.actors[1][0]
+		var center: Vector3 = cargo.actors[1][0] if not cargo.docked else Vector3(cargo.dock_x+cargo.BAYS[1],0.,3.76)
 		center.y = cargo.Ramp.PLATFORM
-		var near := Vector2i(game.camera.unproject_position(center))
+		var scale := Vector2(image.get_size())/root.get_visible_rect().size
+		var near := Vector2i(game.camera.unproject_position(center)*scale)
 		cargo.boardwalk.set_shader_parameter("contact_weight",Vector3.ZERO)
 		for frame in 4: await RenderingServer.frame_post_draw
 		var unshaded := root.get_texture().get_image()
@@ -183,7 +184,7 @@ func capture(title: String):
 		for x in range(near.x-95,near.x+95,4):
 			for y in range(near.y-40,near.y+55,4):
 				if unshaded.get_pixel(x,y).r-image.get_pixel(x,y).r>0.1: shaded += 1
-		assert(shaded>50)
+		assert(shaded>50,"Only %d samples shaded under %s"%[shaded,title])
 	if title=="stove-day":
 		# Move only the smoke clock. The air immediately above the
 		# opening should change while the masonry stays put.
@@ -7157,14 +7158,41 @@ func check_east():
 		game._process(line.arrival+.1-14.2)
 		assert(line.unloading(game.journey) and game.cars[line.car].position.distance_to(line.STOP)<.12)
 		assert(game.cottonwood.stage==(2 if pair[2]==2 else 3))
-		await capture("east-stop-%d"%pair[2])
 		var parked: Transform3D = game.cars[0].transform
-		game._process(2.7)
+		var seq = game.loading[line.car-2]
+		assert(seq.group.visible and seq.landed>=0. and line.landing_light.visible)
+		game._process(.62)
+		assert(seq.car.slide_amount==1.)
+		await capture("east-steps" if line.car==2 else "east-ramp")
+		case_key(KEY_F)
+		game.update_view()
+		assert(not line.landing_light.visible and seq.group.visible)
+		case_key(KEY_F)
+		game.update_view()
+		assert(line.landing_light.visible and seq.car.slide_amount==1.)
+		game._process(.81)
+		await capture("east-landing" if line.car==2 else "east-carts")
+		game._process(1.27)
+		if line.car==2:
+			assert(game.party.actors.size()==3 and not game.cargo.visible)
+			assert(seq.joints[0].origin.distance_to(Vector3(22.56,.34,3.75))<.01)
+		else:
+			assert(game.cargo.docked and game.cargo.boardwalk==line.deck)
+			assert(game.cargo.weights.is_equal_approx(Vector3(1,1,0)))
+			assert(game.cargo.dock_x==line.STOP.x)
+		await capture("east-stop-%d"%pair[2])
+		if line.car==3:
+			game.sunset = true
+			game.evening = 1.
+			game.lighting()
+			await capture("east-dusk")
 		assert(game.cars[0].transform.is_equal_approx(parked))
 		game._process(.4)
-		assert(not line.unloading(game.journey) and ui.actions[3].text=="Returning")
+		assert(not line.unloading(game.journey) and not line.landing_light.visible and ui.actions[3].text=="Returning")
 		game._process(line.duration-line.arrival-3.)
 		assert(not game.moving and not game.branch_line())
+		assert(seq.landed<0. and seq.car.slide_amount==0. and not game.cargo.docked)
+		assert(game.cargo.boardwalk==game.scenery.mail_batch.mesh.material)
 		for i in stock.size():
 			assert(stock[i].origin.distance_to(game.cars[i].position)<.001)
 	game.toggle_sound()

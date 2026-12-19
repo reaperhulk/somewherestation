@@ -82,6 +82,7 @@ func build(quality: int):
 		if y< -1.: continue
 		var r := brush.rng.randf_range(.21,.65)
 		if absf(x-23.7)<4.05 and z>5.7 and z<8.: continue
+		if absf(x-22.7)<3.34 and z>2.12 and z<4.68: continue
 		brush.plant(Vector3(x,y-.042,z),r,r,1 if y< -.15 else [2,4,5,2,3][i%5])
 	brush.upload()
 	brush.configure(quality)

@@ -1956,11 +1956,11 @@ func position_train():
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
 	if west and bluff.juniper and bluff.party:
 		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
-	if west and not bluff.juniper:
-		var seconds := journey*bluff.duration-bluff.arrival
-		var pool = bluff.rail if audible else null
-		if bluff.car==2: loading[0].disembark(seconds,pool)
-		else: loading[1].unload(seconds,pool,bluff.deck)
+	if branch and not (west and bluff.juniper):
+		var seconds := journey*branch.duration-branch.arrival
+		var pool = branch.rail if audible else null
+		if branch.car==2: loading[0].disembark(seconds,pool,branch.dock_x)
+		else: loading[1].unload(seconds,pool,branch.deck,branch.dock_x)
 
 # Project both depth faces of the print envelope onto a plane just
 # inside the solid depot wall. Only skip the layer if every corner falls
@@ -2066,7 +2066,9 @@ func update_view():
 			heading = PI+yaw+.21
 			elevation = pitch if bluff.car==2 else minf(1.3,pitch+.16)
 			view_distance = maxf(2.1,distance*.47)
-	if east and east.active and follow and not (pilot_mode or cab_view or running_gear):
+	var riding_east := east!=null and east.active and follow and not (pilot_mode or cab_view or running_gear)
+	if east: east.landing_light.visible = riding_east and east.unloading(journey)
+	if riding_east:
 		# Clear the high bank over the creek, then ease down to the platform.
 		var rim := smoothstep(26.,31.,focus.x)
 		elevation = lerpf(elevation,maxf(.57,elevation),rim)
@@ -2075,6 +2077,11 @@ func update_view():
 		heading = lerp_angle(heading,yaw+.24,weight)
 		elevation = lerpf(elevation,maxf(.36,pitch),weight)
 		view_distance = lerpf(distance,maxf(3.,distance*.94),weight)
+		if east.unloading(journey):
+			focus = Vector3(22.63,.76,4.21)
+			heading = PI+yaw+.72
+			elevation = clampf(pitch+.16,.35,1.3)
+			view_distance = clampf(distance*.424,2.1,4.24)
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
@@ -2178,11 +2185,12 @@ func _process(delta):
 			if branch:
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-branch.extra)
+				if branch==east or not bluff.juniper:
+					loading[branch.car-2].return_home(scenery.mail_batch.mesh.material)
 				branch.active = false
 			if branch and branch==bluff:
 				if bluff.neighbors: bluff.neighbors.stop_visit()
 				if bluff.party: bluff.party.stop_visit()
-				if not bluff.juniper: loading[bluff.car-2].return_home(scenery.mail_batch.mesh.material)
 				bluff.juniper = false
 				bluff.stand.west = false
 			journey = 0

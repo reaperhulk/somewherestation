@@ -1,5 +1,6 @@
 extends "res://branch.gd"
 
+var landing_light := OmniLight3D.new()
 const START := 172
 const END := 267
 const STOP := Vector3(23.7,0.,5.5)
@@ -51,7 +52,34 @@ func build(game):
 	add_child(m)
 	lay(game,m,game.cottonwood)
 	platform(m)
-	m.finish()
+	dock_x = STOP.x
+	landing(m)
+	m.finish(true)
+	deck = m.batches[0].mesh.material
+
+# The passenger door and freight runners both open on the school side.
+# Keep the landing clear between the brass edge and the town steps.
+func landing(m):
+	var p := STOP+Vector3(-1.,0.,-1.87)
+	landing_light.position = p+Vector3(.63,2.86,-1.02)
+	landing_light.light_color = Color("ffdfaf")
+	landing_light.omni_range = 5.
+	landing_light.light_energy = 2.65
+	landing_light.hide()
+	add_child(landing_light)
+	# The 62-board finish receives the carts’ contact shadows.
+	m.part(p+Vector3.UP*.17,Vector3(6.18,.34,1.52),"ba7944",Vector3.ZERO,0,m.DECKING,62)
+	m.part(p+Vector3(0,.271,.755),Vector3(6.2,.135,.072),m.WOOD)
+	m.part(p+Vector3(0,.343,.722),Vector3(6.17,.009,.068),"e6b369",Vector3.ZERO,5)
+	for i in 2:
+		m.part(p+Vector3(0,.112-.056*i,-.904-i*.281),Vector3(2.83,.224-.112*i,.29),"995936",Vector3.ZERO,0,m.DECKING,21)
+	for side in [-1,1]:
+		var end := p+Vector3(side*2.73,.34,-.43)
+		m.part(end+Vector3.UP*.28,Vector3(.55,.56,.54),"804830",Vector3.ZERO,0,m.DECKING,5)
+		for dy in [.063,.503]:
+			m.part(end+Vector3.UP*dy,Vector3(.581,.075,.562),"d1975a",Vector3.ZERO,5)
+		m.part(end+Vector3(0,.28,.286),Vector3(.33,.154,.019),"edd5a0",Vector3.ZERO,5)
+		m.part(end+Vector3(0,.287,-.28),Vector3(.33,.154,.019),"edd5a0",Vector3.ZERO,5)
 
 func platform(m):
 	var base := STOP+Vector3.BACK*1.53

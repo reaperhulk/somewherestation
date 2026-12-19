@@ -635,7 +635,9 @@ void fragment(){
 				ALBEDO *= 1.-0.78*shade;
 			}
 		}
-		if ((object_p.y>1.5 || (object_p.y>0.5 && object_p.x>55.)) && object_p.z>0.08 && any(notEqual(contact_weight,vec3(0.)))) {
+		// The home queue uses only the front strip. At branch stops the
+		// carts cross the middle of the deck, including the near pair of wheels.
+		if ((object_p.y>1.5 || (object_p.y>0.5 && object_p.x>55. && object_p.z>0.08)) && any(notEqual(contact_weight,vec3(0.)))) {
 			vec2 at = (INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz;
 			float shade = 0.;
 			if (contact_weight.x!=0.) shade = cart_shade(at,cart_a,contact_weight.x);
