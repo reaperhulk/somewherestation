@@ -1048,6 +1048,12 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.map_return!="":
+				desk.open(desk.map_return)
+				return
+			if desk.page=="atlas_music":
+				desk.open("atlas")
+				return
 			if desk.page in ["school_book","school_note"]:
 				desk.open("little" if desk.page=="school_book" else "school_book")
 				return
@@ -1271,6 +1277,10 @@ func _unhandled_input(event):
 		if desk.page=="" and event.keycode==KEY_X and not event.alt_pressed:
 			if event.shift_pressed: engine_bell.pull()
 			else: whistle(true)
+			return
+		if event.keycode==KEY_A and not event.alt_pressed and desk.map_button.is_visible_in_tree():
+			if desk.page=="": desk.open("atlas")
+			elif desk.page in desk.MAPS: desk.close()
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")

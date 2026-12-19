@@ -2930,6 +2930,7 @@ func run():
 	await check_orchard()
 	await check_bend()
 	await check_limited()
+	await check_map()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
@@ -7684,3 +7685,90 @@ func check_limited():
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="little")
 	ui.close()
+
+func check_map():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	case_key(KEY_A)
+	assert(ui.page=="" and not ui.map_button.visible)
+	ui.reserve(0,0)
+	ui.reserve(1,0)
+	ui.choose(2)
+	ui.choose(3)
+	case_key(KEY_A)
+	assert(game.moving and ui.page=="" and not ui.map_button.visible)
+	game._process(14.1)
+	assert(ui.map_button.visible)
+	ui.map_button.pressed.emit()
+	assert(ui.page=="atlas")
+	await capture("survey-map")
+	press("Cottonwood")
+	assert(ui.page=="planner" and ui.planner.selected==4 and not s.done)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas")
+	press("Silver Bend")
+	assert(ui.page=="planner" and ui.planner.selected==8)
+	case_key(KEY_ESCAPE)
+	press("Red Bluff")
+	assert(ui.page=="town")
+	case_key(KEY_ESCAPE)
+	case_key(KEY_A)
+	assert(ui.page=="")
+	s.day = 46
+	s.level = 4
+	s.stamps = [3,3,3]
+	s.wire.stage.fill(s.wire.LIVE)
+	s.funds = 12780
+	s.little.dates = [10,-11,12,-13,-14,15]
+	s.concert = [0,1,0,1,2,1,0,1]
+	game.build_shop(4)
+	game.refresh()
+	for i in [0,2,1]:
+		for j in [0,2,1]:
+			assert(s.book_pair(i,j))
+			if not s.done&4: assert(s.serve(2))
+			game.refresh()
+			case_key(KEY_A)
+			assert(ui.page=="atlas")
+			var chart = ui.sheet.get_child(2)
+			assert(chart.runnable==[0 in [i,j],1 in [i,j],2 in [i,j]])
+			assert(chart.laid==[true,true,true])
+			for b in chart.links:
+				assert(b.position.x>=0 and b.position.y>=0 and b.position.x+b.size.x<=700)
+			case_key(KEY_A)
+			assert(not game.moving and s.manifest==[i,j] and s.day==46)
+	s.album.selected = 0
+	case_key(KEY_A)
+	assert(not ui.sheet.get_child(2).runnable.has(true))
+	ui.close()
+	s.album.selected = -1
+	await capture("map-header")
+	if render: assert(root.get_visible_rect().encloses(ui.menu.get_global_rect()))
+	case_key(KEY_A)
+	await capture("full-map")
+	press("Valley Limited")
+	assert(ui.page=="limited")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas")
+	press("Music of the valley")
+	assert(ui.page=="atlas_music")
+	await capture("music-map")
+	for item in ui.sheet.find_children("*","Button",true,false):
+		if item.text.begins_with("The request book"): item.grab_focus()
+	press("The request book")
+	assert(ui.page=="school_book")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas_music" and root.gui_get_focus_owner().text.begins_with("The request book"))
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas")
+	for title in ["Red Bluff","Silver Bend","Cottonwood"]:
+		press(title)
+		assert(ui.page in ["west","east","bend"])
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="atlas")
+	press("See the whole railway")
+	assert(ui.page=="" and game.distance==84. and not game.moving)

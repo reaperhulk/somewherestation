@@ -80,6 +80,11 @@ var progress := ProgressBar.new()
 var left: Label
 var menu: Button
 var views: Button
+var map_button: Button
+var map_return := ""
+var map_focus := 0
+const MAPS := ["atlas","atlas_music"]
+const RailwayMap = preload("res://railway_map.gd")
 var plan_button: Button
 var books_button: Button
 var log_button: Button
@@ -176,11 +181,12 @@ func build(station):
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
 	header.add_theme_constant_override("separation",10)
-	log_button = button(header,"  Log   ·   G  ",open.bind("register"),INK)
-	books_button = button(header,"  Books   ·   K  ",open.bind("library"),INK)
-	plan_button = button(header,"  Plan   ·   R  ",open.bind("planner"),INK)
-	views = button(header,"  Views   ·   V  ",open.bind("views"),INK)
-	menu = button(header,"  Menu   ·   Esc  ",open.bind("menu"),INK)
+	log_button = button(header,"Log · G",open.bind("register"),INK)
+	books_button = button(header,"Books · K",open.bind("library"),INK)
+	plan_button = button(header,"Plan · R",open.bind("planner"),INK)
+	map_button = button(header,"Map · A",open.bind("atlas"),INK)
+	views = button(header,"Views · V",open.bind("views"),INK)
+	menu = button(header,"Menu · Esc",open.bind("menu"),INK)
 	var gap := Control.new()
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -228,11 +234,12 @@ func build(station):
 
 func update():
 	guide.sync()
-	day_label.text = "1887     •     Day %d     •     $%d"%[s.day-int(game.moving),s.funds]
+	day_label.text = "1887   •   Day %d   •   $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
 	log_button.visible = not s.register.entries.is_empty() and not game.moving
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
+	map_button.visible = plan_button.visible
 	left.text = "Main Street    %d / 4"%s.level
 	var hint := "Choose passengers and freight for the same town to earn a stamp."
 	if s.last_report!="":
@@ -547,10 +554,11 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[west_button,menu,views,plan_button,books_button,log_button]:
+	for item in actions+[west_button,menu,views,map_button,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	map_return = ""
 	papers = null
 	before_fill.clear()
 	night_picks.fill(-1)
@@ -599,6 +607,8 @@ func open(which: String):
 	logbook = null
 	mandolin = null
 	var previous := page
+	var returning := which==map_return and which!=""
+	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
 	var reader := 0
 	var cab_cells := []
@@ -618,6 +628,8 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"atlas","atlas_music":
+			RailwayMap.new().build(self,page=="atlas_music")
 		"cab_index":
 			if previous!="notebook":
 				cab_return = previous
@@ -1130,7 +1142,8 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if item is RailwayMap: choices.append_array(item.links)
+		if page in ["atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1140,6 +1153,11 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
+	if page in MAPS:
+		for i in choices.size():
+			choices[i].focus_entered.connect(func(): map_focus = i)
+		choices[mini(map_focus,choices.size()-1) if returning else 0].grab_focus()
+		return
 	if page in ["tag_album","note_index"]:
 		focus_grid(tag_cells,choices)
 		if previous=="porter_round": choices[0].grab_focus()

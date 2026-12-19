@@ -39,6 +39,14 @@ Choose **Book day one** to start with those passengers and freight. The second t
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
+### Find a train or a song
+
+After the first trip, press **A** or choose **Map** while parked. The diagram shows the local circuit and the lines to Red Bluff, Silver Bend and Cottonwood. Pick a stop to open its timetable. Before the line opens, that button takes you to the relevant town project or previews a delivery in the planner. Build the freight office and general store to extend the railway west, complete the bandstand to open the northern stop, and finish the schoolhouse to lay track east.
+
+Once both fares are booked and the tender is full, **Ready** marks the routes you can take. A split booking can light up several choices at once. Choose **Valley Limited** for both stops when eligible. The map never dispatches a train. Press **Esc** from a timetable to return to the map, or **A** while looking at the map to close it. **4** at the depot still takes the local.
+
+Choose **Music of the valley** on the map to find the songbooks you’ve opened. The orchard, Ten Letters, the guest musicians, the clockwork railway and the request book appear as you earn them. For the bandstand performance, choose **Silver Bend → Lead the band**.
+
 ### Stop at Silver Bend
 
 Send Mr. Bell’s band or the sheet music to Silver Bend. A new section of the model appears beyond the north ridge. Press **Shift B** or choose **V → Silver Bend → Visit the square** to look around. **Home** includes the new section in the overview.
@@ -834,6 +842,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Shift + Y | Browse freight tags and preview missing connections. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
+| A | Open the valley railway map after the first trip. Choose a stop, visit Music of the valley or press A again to close the map. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
 | I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
