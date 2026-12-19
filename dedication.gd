@@ -24,6 +24,7 @@ func pick(index: int):
 	if desk.dedication_ticket!=self or desk.page!="finale": return
 	var town := index/3
 	desk.night_picks[town] = -1 if desk.night_picks[town]==index else index
+	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
 
 func _get_tooltip(at: Vector2) -> String:

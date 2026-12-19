@@ -669,7 +669,7 @@ func _unhandled_input(event):
 				desk.open("makers")
 			elif desk.page=="notes":
 				desk.open("menu")
-			elif desk.page=="first_lamp":
+			elif desk.page in ["first_lamp","tales"]:
 				desk.open("finale")
 			elif desk.page=="finale":
 				desk.leave_dedication()

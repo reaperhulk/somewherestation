@@ -778,6 +778,30 @@ func check_connections() -> bool:
 	assert(line.save_game(SLOT,2)==OK)
 	var copy = Service.new()
 	assert(copy.restore(SLOT)==2 and copy.charter.memories(copy)==scenes)
+	var tales = copy.charter.tales
+	assert(tales.printed==0 and not tales.publish([1,-1,7]))
+	var titles := []
+	var endings := []
+	for n in 27:
+		var trio: Array = tales.guests(n)
+		assert(tales.number(trio)==n and trio[0] in range(3) and trio[1] in range(3,6) and trio[2] in range(6,9))
+		assert(tales.publish(trio) and not tales.publish(trio) and tales.count()==n+1)
+		var tale: Array = tales.TALES[n]
+		assert(tale[0] not in titles and tale[2] in trio)
+		titles.append(tale[0])
+		assert(tales.ending(copy,n)=="")
+		for answer in 2:
+			copy.seats.choices[tale[2]] = answer
+			var last: String = tales.ending(copy,n)
+			assert(last.length()>25 and last not in endings)
+			endings.append(last)
+		copy.seats.choices[tale[2]] = -1
+	assert(tales.next(26,true)==0 and tales.next(0,false)==-1)
+	assert(copy.save_game(SLOT,2)==OK and copy.restore(SLOT)==2)
+	assert(copy.charter.tales.count()==27 and copy.charter.memories(copy)==scenes)
+	for bad in [-1,1<<27,"7",false]:
+		line.charter.tales.restore(line,bad)
+		assert(line.charter.tales.printed==0)
 	assert(copy.charter.dates==line.charter.dates and copy.charter.dedication==10)
 	for bad in [false,[0],["1",0,0,0,0,0,0,0,0,10],[10,0,0,0,0,0,0,0,0,10],[3,2,0,0,0,0,0,0,0,10],[1,2,3,0,0,0,0,0,0,2]]:
 		var broken := ConfigFile.new()

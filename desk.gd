@@ -33,6 +33,8 @@ var picnic_focus: Button
 var ticket_slot := -1
 var ticket_focus: Button
 var special_return := "finale"
+var tale_index := 0
+var tale_button: Button
 var night_picks := [-1,-1,-1]
 var dedication_ticket
 var special_focus := 0
@@ -529,7 +531,7 @@ func open(which: String):
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers"]:
 		register_tab = 0
 	dedication_ticket = null
-	if which not in ["finale","first_lamp"]:
+	if which not in ["finale","first_lamp","tales"] and not (which=="seat" and seat_return=="tales"):
 		night_picks.fill(-1)
 	clear_fiddle()
 	set_desk_focus(false)
@@ -816,6 +818,8 @@ func open(which: String):
 			specials()
 		"tile":
 			counter_tile()
+		"tales":
+			s.charter.tales.build(self,tale_index)
 		"first_lamp":
 			lamp_invitations()
 		"finale":
@@ -830,7 +834,11 @@ func open(which: String):
 				copy("The potter has set %d of 9 tiles beneath the ticket window. Invite another guest to light the first lamp."%s.charter.tile_count())
 			else:
 				copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
-			button(sheet,"Ride the night train    /    16 seconds",game.night_train,RED)
+			var ride := HBoxContainer.new()
+			sheet.add_child(ride)
+			button(ride,"Ride the night train    /    16 seconds",game.night_train,RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tale_button = button(ride,s.charter.tales.cover(night_picks),browse_tales)
+			tale_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if s.seats.choices.count(-1)<9:
 				var name_text: String = "Stationmaster" if s.charter.lamp_guest<0 else s.letters.WRITERS[s.charter.lamp_guest]
 				button(sheet,"Light the first lamp    /    "+name_text,open.bind("first_lamp"))
@@ -863,7 +871,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["views","scales","yard","picnic","mandolin","planner","carriage","notebook"] and item is HBoxContainer:
+		if page in ["finale","tales","views","scales","yard","picnic","mandolin","planner","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -961,7 +969,9 @@ func open(which: String):
 		var lamp_index: int = 0 if selected<0 else selected+1-s.seats.choices.slice(0,selected).count(-1)
 		choices[lamp_index].grab_focus()
 	elif page=="finale" and previous=="first_lamp":
-		choices[1].grab_focus()
+		choices[2].grab_focus()
+	elif page=="finale" and previous=="tales":
+		tale_button.grab_focus()
 	elif page=="specials":
 		choices[3 if previous=="picnic" else special_focus].grab_focus()
 	elif page=="gazette":
@@ -1485,7 +1495,7 @@ func window_seat():
 	var book = s.seats
 	var story: Array = book.STORIES[i]
 	var pick: int = book.choices[i]
-	var ticket: bool = s.celebrated and pick>=0 and not first_ride
+	var ticket: bool = s.celebrated and pick>=0 and not first_ride and seat_return!="tales"
 	var date: int = book.reunited[i]
 	heading(("Reunion with " if ticket and date else "A seat beside ")+s.letters.WRITERS[i])
 	var card := panel(sheet,"fff1d4",14)
@@ -1541,6 +1551,8 @@ func window_seat():
 		back = "Back to the passenger book"
 	elif seat_return=="register":
 		back = "Back to the register"
+	elif seat_return=="tales":
+		back = "Back to the tale"
 	elif seat_return=="waybill":
 		back = "Back to the waybill"
 	button(sheet,back+"    /    Esc",leave_seat,INK)
@@ -1622,6 +1634,27 @@ func choose_tile(i: int, pick: int):
 	game.play_effect(preload("res://audio/clack.wav"))
 	open("tile")
 	game.store_progress()
+
+func browse_tales():
+	var n: int = s.charter.tales.number(night_picks)
+	read_tale(n if n>=0 else tale_index)
+
+func read_tale(n: int):
+	var current := get_viewport().gui_get_focus_owner()
+	var keep: String = current.text if page=="tales" and current is Button else ""
+	tale_index = n
+	open("tales")
+	for row in sheet.get_children():
+		if row is HBoxContainer:
+			for link in row.get_children():
+				if link.text==keep:
+					link.grab_focus()
+					return
+
+func choose_trio(n: int):
+	night_picks = s.charter.tales.guests(n)
+	open("finale")
+	tale_button.get_node(tale_button.focus_previous).grab_focus()
 
 func lamp_invitations():
 	sheet.add_theme_constant_override("separation",3)

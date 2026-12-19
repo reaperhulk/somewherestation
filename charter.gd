@@ -201,6 +201,7 @@ func caption(s, index: int) -> Array:
 
 # The last stop belongs to a passenger the player remembers, even if a
 # later letter has taken their place in one of the three town scenes.
+var tales := preload("res://lantern_tales.gd").new()
 var lamp_guest := -1
 var tiles := 0
 
