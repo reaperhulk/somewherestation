@@ -435,6 +435,8 @@ func _unhandled_input(event):
 				KEY_R: darkroom.frame()
 				KEY_L: darkroom.light()
 		return
+	if desk.logbook and event is InputEventKey and event.pressed:
+		desk.logbook.page_key(event.keycode)
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:

@@ -3,6 +3,9 @@ extends RefCounted
 # Newest first. A dispatch is already paid when the train leaves, including
 # on a quit mid-journey. Archive its fares before any ongoing jobs advance.
 const LIMIT := 7
+# Eight possible ticket lines plus six overlapping route bonuses.
+# Exhibition and telegraph pay on mutually exclusive town pairs.
+const MAX_CHARGES := 14
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:
@@ -34,7 +37,7 @@ func valid(row: Variant, today: int) -> bool:
 	for i in 2:
 		if not row.pair[i] is int or row.pair[i] not in range(3) or not valid_text(row.loads[i],64):
 			return false
-	if not row.charges is Dictionary or row.charges.size()>13 or not row.charges.has_all(["Passengers","Freight"]):
+	if not row.charges is Dictionary or row.charges.size()>MAX_CHARGES or not row.charges.has_all(["Passengers","Freight"]):
 		return false
 	for key in row.charges:
 		if not valid_text(key,40) or not row.charges[key] is int or row.charges[key] not in range(1000):

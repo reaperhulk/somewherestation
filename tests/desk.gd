@@ -794,6 +794,7 @@ func run():
 	await check_stars()
 	await check_signals()
 	await check_lost()
+	await check_market_register()
 	await check_busy_planner()
 	await check_connections()
 	print("Desk tests passed")
@@ -1858,3 +1859,102 @@ func check_lost():
 	press("Station projects")
 	press("Back")
 	press("Back to the train")
+
+func check_market_register():
+	# A Cottonwood market day coincides with the Silver Bend freight market,
+	# Mizar, a reprint, a signal inspection and the return of the lunch pail.
+	var slot := "user://test-register-market-%d.cfg"%OS.get_process_id()
+	var s = preload("res://service.gd").new()
+	assert(game.service.save_game(slot,1)==OK and s.restore(slot)==1)
+	s.day = 211
+	s.almanac.pages = [0,4,8,1,5,6,2,3,7]
+	s.stars.chart = 0
+	s.lost.returned = 0
+	s.lost.witness = 1
+	assert(s.lost.identify(2))
+	s.library.held = [-1,0,-1]
+	s.library.packed = 1
+	s.hotel.rooms[1] = s.hotel.PACKED
+	s.show.leg = 0
+	s.show.route = -1
+	s.mail_town = 1
+	s.garden.resting = false
+	s.garden.seed = 0
+	s.garden.helper = 1
+	assert(s.book_pair(1,2))
+	var amount: int = s.quote()
+	assert(s.dispatch()==amount)
+	var row: Dictionary = s.register.entries[0].duplicate(true)
+	assert(row.charges.size()==14 and amount==277)
+	var extra: Dictionary = row.duplicate(true)
+	extra.charges["Unexpected charge"] = 1
+	assert(not s.register.valid(extra,s.day))
+	assert(s.save_game(slot,1)==OK and s.restore(slot)==1)
+	assert(s.register.entries[0]==row and s.register.total(0)==amount)
+	assert(s.register.entries.slice(1)==game.service.register.entries.slice(0,6))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+	var entries: Array = game.service.register.entries
+	var old: Dictionary = entries[0]
+	entries[0] = row
+	ui.log_button.pressed.emit()
+	var book = ui.logbook
+	await capture("market-register")
+	if render:
+		var bar: VScrollBar = book.scroll.get_v_scroll_bar()
+		assert(bar.visible and bar.max_value>bar.page and book.paging.text.contains("More below"))
+		var bounds: Rect2 = ui.sheet.get_parent().get_global_rect()
+		assert(root.get_visible_rect().encloses(bounds))
+		var key := InputEventKey.new()
+		key.pressed = true
+		key.keycode = KEY_PAGEDOWN
+		root.push_input(key)
+		await capture("market-notes")
+		assert(book.scroll.scroll_vertical>0 and book.paging.text.contains("Page Up"))
+		var last: Label = book.body.get_child(1).get_child(-1)
+		assert(last.text==row.notes.back() and book.scroll.get_global_rect().encloses(last.get_global_rect()))
+		assert(ui.sheet.get_parent().get_global_rect()==bounds)
+		key.keycode = KEY_HOME
+		root.push_input(key)
+		assert(book.scroll.scroll_vertical==0)
+		var wheel := InputEventMouseButton.new()
+		wheel.position = book.scroll.get_global_rect().get_center()
+		wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		wheel.pressed = true
+		root.push_input(wheel,true)
+		assert(book.scroll.scroll_vertical>0)
+		wheel.pressed = false
+		root.push_input(wheel,true)
+		key.keycode = KEY_PAGEUP
+		root.push_input(key)
+		assert(book.scroll.scroll_vertical==0)
+		var pan := InputEventPanGesture.new()
+		pan.position = wheel.position
+		pan.delta = Vector2(0,2)
+		root.push_input(pan,true)
+		assert(book.scroll.scroll_vertical>0)
+		key.keycode = KEY_END
+		root.push_input(key)
+		assert(is_equal_approx(bar.value,bar.max_value-bar.page))
+		# Exercise several pages of wrapped lines at the restore limits.
+		var long_row: Dictionary = row.duplicate(true)
+		long_row.loads[1] = "W".repeat(64)
+		long_row.notes.clear()
+		for i in 15:
+			long_row.notes.append("W".repeat(220))
+		assert(s.register.valid(long_row,s.day))
+		book.days[1].grab_focus()
+		entries[0] = long_row
+		book.days[0].grab_focus()
+		for i in 5: await process_frame
+		assert(ui.sheet.get_parent().get_global_rect()==bounds)
+		assert(book.scroll.scroll_vertical==0 and bar.max_value>bar.page*3)
+		assert(book.body.size.x<=book.scroll.size.x)
+		root.push_input(key)
+		await process_frame
+		await process_frame
+		last = book.body.get_child(1).get_child(-1)
+		assert(book.scroll.get_global_rect().encloses(last.get_global_rect()))
+	book.days[1].grab_focus()
+	assert(book.chosen==1 and book.scroll.scroll_vertical==0)
+	press("Back to the train")
+	entries[0] = old

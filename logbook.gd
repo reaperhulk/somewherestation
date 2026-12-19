@@ -4,6 +4,8 @@ extends RefCounted
 var days := []
 var chosen := -1
 var body := HBoxContainer.new()
+var scroll := ScrollContainer.new()
+var paging: Label
 var title: Label
 var preview: Button
 var back: Button
@@ -32,12 +34,45 @@ func build(ui):
 		tab.focus_entered.connect(select.bind(ui,i))
 		tab.tooltip_text = "Passengers to %s, freight to %s"%[ui.s.TOWNS[row.pair[0]],ui.s.TOWNS[row.pair[1]]]
 		days.append(tab)
-	title = ui.label(ui.sheet,"",20,ui.INK,true)
+	var summary := HBoxContainer.new()
+	ui.sheet.add_child(summary)
+	title = ui.label(summary,"",20,ui.INK,true)
+	paging = ui.label(summary,"",14,ui.RED)
+	paging.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	paging.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	paging.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	scroll.custom_minimum_size = Vector2(928,336)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ui.sheet.add_child(scroll)
+	var bar := scroll.get_v_scroll_bar()
+	bar.add_theme_stylebox_override("scroll",ui.box("dfc699",5,6))
+	for state in ["grabber","grabber_highlight","grabber_pressed"]:
+		bar.add_theme_stylebox_override(state,ui.box(ui.GREEN if state=="grabber" else ui.RED,5,6))
+	bar.changed.connect(update_paging)
+	bar.value_changed.connect(update_paging.unbind(1))
 	body.add_theme_constant_override("separation",28)
-	body.custom_minimum_size = Vector2(904,336)
-	ui.sheet.add_child(body)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
 	preview = ui.button(ui.sheet,"",plan.bind(ui),ui.RED)
 	back = ui.button(ui.sheet,"Back to the train    ·    G",ui.close,ui.INK)
+
+func update_paging():
+	var bar := scroll.get_v_scroll_bar()
+	var end := bar.max_value-bar.page
+	if end<=0:
+		paging.text = ""
+	elif bar.value>=end-1:
+		paging.text = "↑   Scroll up   ·   Page Up"
+	else:
+		paging.text = "↓   More below   ·   Scroll or Page Down"
+
+func page_key(key: Key):
+	var step := maxi(1,int(scroll.size.y)-42)
+	match key:
+		KEY_PAGEUP: scroll.scroll_vertical -= step
+		KEY_PAGEDOWN: scroll.scroll_vertical += step
+		KEY_HOME: scroll.scroll_vertical = 0
+		KEY_END: scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 
 func focus_days():
 	for i in days.size():
@@ -55,6 +90,7 @@ func select(ui, index: int):
 	if chosen>=0:
 		days[chosen].add_theme_stylebox_override("normal",ui.box(ui.GREEN,6,11))
 	chosen = index
+	scroll.scroll_vertical = 0
 	var tab: Button = days[chosen]
 	tab.add_theme_stylebox_override("normal",ui.box(ui.RED,6,11))
 	for child in body.get_children():
@@ -70,19 +106,19 @@ func select(ui, index: int):
 	body.add_child(journal)
 	for i in 2:
 		ui.label(journal,s.TASKS[i]+" to "+s.TOWNS[row.pair[i]],17,ui.GREEN,true)
-		ui.label(journal,row.loads[i],16,ui.INK)
+		ui.label(journal,row.loads[i],16,ui.INK).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ui.label(money,"FARES AND BONUSES",14,ui.RED)
 	for item in row.charges:
 		var line := HBoxContainer.new()
 		money.add_child(line)
 		var name: Label = ui.label(line,item,16,ui.INK)
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ui.label(line,"$%d"%row.charges[item] if row.charges[item] else "Donated",16,ui.GREEN,true)
 	ui.label(journal,"DELIVERY NOTES",14,ui.RED)
 	for note in row.notes:
 		var text: Label = ui.label(journal,note,16,ui.INK)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.custom_minimum_size.x = 518
 	var p: int = row.pair[0]
 	var f: int = row.pair[1]
 	preview.disabled = not s.available_pair(p,f)
