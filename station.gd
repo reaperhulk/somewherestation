@@ -51,6 +51,7 @@ var rail_sound := preload("res://rail_sound.gd").new()
 var record_train := false
 const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
 var camera := Camera3D.new()
+var view_book := preload("res://view_book.gd").new()
 var tabletop := ShaderMaterial.new()
 var sun := DirectionalLight3D.new()
 var focus := Vector3(0,1,1)
@@ -169,6 +170,7 @@ func _ready():
 	if persist:
 		var prefs := ConfigFile.new()
 		if prefs.load("user://options.cfg")==OK:
+			view_book.restore(prefs.get_value("camera","favorites",[]))
 			muted = prefs.get_value("audio","muted",false)==true
 			var level = prefs.get_value("audio","ambience",1)
 			if level is int and level in range(3):
@@ -247,6 +249,7 @@ func save_options():
 	if not persist:
 		return
 	var prefs := ConfigFile.new()
+	prefs.set_value("camera","favorites",view_book.slots)
 	prefs.set_value("audio","muted",muted)
 	prefs.set_value("audio","ambience",ambience.level)
 	prefs.set_value("video","tier",quality)
@@ -540,6 +543,8 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="scales":
 				desk.leave_scales()
+			elif desk.page=="favorites":
+				desk.open("views")
 			elif desk.page=="picnic":
 				desk.leave_picnic()
 			elif desk.page=="specials":
@@ -587,6 +592,9 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return
+		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
+			view_book.recall(event.keycode-KEY_7,self)
+			return
 		if desk.page=="" and desk.controls.visible and event.keycode>=KEY_1 and event.keycode<=KEY_5:
 			desk.choose(event.keycode-KEY_1)
 			return
@@ -625,10 +633,15 @@ func _unhandled_input(event):
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
 	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
-	if event is InputEventMagnifyGesture and event.factor>0:
+	# A close-up may already be inside the ordinary orbit limit, even
+	# after a pan changes the focus. Never push it back on an inward pinch.
+	if distance<3.5:
+		nearest = 0.95
+	elif distance<nearest:
+		nearest = 3.5
+	if event is InputEventMagnifyGesture and event.factor>0 and is_finite(event.factor):
 		distance = clampf(distance/event.factor,nearest,65)
 	if event is InputEventPanGesture:
-		follow = false
 		pan(event.delta*7)
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -636,9 +649,9 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.02 if cab_view or running_gear or porch>=0 or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
+			var floor_angle := 0.02 if distance<3.5 or cab_view or running_gear or porch>=0 else (0.07 if street_mode else 0.16)
+			pitch = clampf(pitch+event.relative.y*0.005,minf(pitch,floor_angle),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
-			follow = false
 			pan(event.relative)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -649,6 +662,15 @@ func _unhandled_input(event):
 		reset_view()
 
 func pan(amount: Vector2):
+	if amount.is_zero_approx() or not amount.is_finite(): return
+	if follow:
+		# The ride camera uses train-relative yaw and rises over the cut.
+		# Keep the actual view direction when handing control to the player.
+		update_view()
+		var offset: Vector3 = (camera.position-focus).normalized()
+		yaw = atan2(offset.x,offset.z)
+		pitch = asin(clampf(offset.y,-1.,1.))
+		follow = false
 	watching_return = false
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
 	focus = focus.clamp(Vector3(-16,0,-11),Vector3(16,6,11))

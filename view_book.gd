@@ -1,0 +1,73 @@
+extends RefCounted
+
+# Camera preferences are independent of railway time, lighting and bookings.
+# Follow shots keep their local angles so they can be recalled on any curve.
+const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden"]
+var slots := [[],[],[]]
+
+func snapshot(game) -> Array:
+	var mode := 0
+	if game.follow:
+		mode = 4 if game.cab_view else (3 if game.running_gear else (2 if game.pilot_mode else 1))
+	elif game.platform_mode:
+		mode = 5
+	elif game.street_mode:
+		mode = 7 if game.porch>=0 else (6 if game.scenery.cut_open else 8)
+	return [mode,game.focus,wrapf(game.yaw,-PI,PI),game.pitch,game.distance,game.porch]
+
+func valid(row: Variant) -> bool:
+	if not row is Array or row.size()!=6: return false
+	if not row[0] is int or row[0] not in range(MODES.size()): return false
+	if not row[1] is Vector3 or not row[1].is_finite(): return false
+	if not row[1].is_equal_approx(row[1].clamp(Vector3(-17,-1,-12),Vector3(17,7,12))): return false
+	for i in [2,3,4]:
+		if not (row[i] is float or row[i] is int) or not is_finite(row[i]): return false
+	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<0.95 or row[4]>65: return false
+	return row[5] is int and (row[5] in range(3) if row[0]==7 else row[5]==-1)
+
+func restore(data: Variant):
+	slots = [[],[],[]]
+	if not data is Array or data.size()!=3: return
+	for i in 3:
+		if valid(data[i]):
+			slots[i] = data[i].duplicate()
+
+func caption(row: Array) -> String:
+	var name_text: String = MODES[row[0]]
+	if row[0]==0:
+		var at: Vector3 = row[1]
+		if row[4]>=30: name_text = "Whole railway"
+		elif at.x< -8: name_text = "Creek"
+		elif at.x>9: name_text = "East tunnel"
+		elif at.z>4: name_text = "Depot"
+		elif at.z< -3: name_text = "North Row"
+	return "%s    ·    %.1f×"%[name_text,48.5/row[4]]
+
+func wait_for_depot(i: int, game) -> bool:
+	return game.moving and not slots[i].is_empty() and slots[i][0]>=5
+
+func recall(i: int, game):
+	var row: Array = slots[i]
+	if row.is_empty() or wait_for_depot(i,game): return
+	game.reset_view()
+	match row[0]:
+		1: game.engine_view()
+		2: game.number_seven()
+		3:
+			game.engine_view()
+			game.running_gear = true
+		4: game.beside_cab()
+		5: game.platform_view()
+		6,7,8:
+			game.street_view()
+			if row[0]==8:
+				game.scenery.cutaway(false)
+			elif row[0]==7 and game.street and row[5]<game.service.level:
+				game.porch = row[5]
+				game.street.show_fair(false)
+	game.focus = row[1]
+	game.yaw = row[2]
+	game.pitch = row[3]
+	game.distance = row[4]
+	game.update_view()
+	game.desk.guide.sync()

@@ -17,6 +17,7 @@ var seat_return := ""
 var picnic_return := ""
 var special_return := "finale"
 var special_focus := 0
+var favorite_slot := -1
 var first_ride := false
 var letter_route := 0
 var letter_index := 0
@@ -612,11 +613,16 @@ func open(which: String):
 			answer()
 		"letters":
 			letters()
+		"favorites":
+			favorites()
 		"views":
 			sheet.add_theme_constant_override("separation",2)
 			heading("Around the railway")
 			copy("Drag to orbit, right-drag to pan, scroll or pinch to zoom.")
-			button(sheet,"Whole railway    /    Home",view.bind(game.reset_view),RED)
+			var top := HBoxContainer.new()
+			sheet.add_child(top)
+			button(top,"Whole railway    /    Home",view.bind(game.reset_view),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(top,"Favorite views    /    7–9",open.bind("favorites")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Valley postcard    /    S",view.bind(game.postcard_view))
 			var depot := HBoxContainer.new()
 			sheet.add_child(depot)
@@ -708,6 +714,11 @@ func open(which: String):
 	elif page=="scales" and scale_focus>=0:
 		choices[scale_focus].grab_focus()
 		scale_focus = -1
+	elif page=="views" and previous=="favorites":
+		choices[1].grab_focus()
+	elif page=="favorites" and favorite_slot>=0:
+		choices[favorite_slot].grab_focus()
+		favorite_slot = -1
 	elif page=="register":
 		logbook.focus_days()
 	elif page in ["planner","practice"]:
@@ -1616,6 +1627,38 @@ func cancel_donation():
 
 func visit_row():
 	view(game.row_view)
+
+func favorites():
+	var book = game.view_book
+	heading("Favorite views")
+	copy("Save this angle to a number. Press 7, 8 or 9 on the railway to return, even with the controls hidden.")
+	label(sheet,"Here now    /    "+book.caption(book.snapshot(game)),18,RED,true)
+	for i in 3:
+		var slot: Array = book.slots[i]
+		var number := str(7+i)
+		if slot.is_empty():
+			button(sheet,"Save here    /    "+number,save_view.bind(i))
+		elif book.wait_for_depot(i,game):
+			label(sheet,number+"    /    "+book.caption(slot)+"    •    At the depot",17,GREEN)
+			button(sheet,"Replace    /    "+number,save_view.bind(i))
+		else:
+			button(sheet,"Return    /    "+number+"    •    "+book.caption(slot),recall_view.bind(i),RED)
+			button(sheet,"Replace    /    "+number,save_view.bind(i))
+	button(sheet,"Back to Views    /    Esc",open.bind("views"),INK)
+
+func save_view(slot: int):
+	var book = game.view_book
+	book.slots[slot] = book.snapshot(game)
+	favorite_slot = 0
+	for i in slot:
+		favorite_slot += 1 if book.slots[i].is_empty() or book.wait_for_depot(i,game) else 2
+	open("favorites")
+	game.save_options()
+	game.play_effect(preload("res://audio/clack.wav"))
+
+func recall_view(slot: int):
+	close()
+	game.view_book.recall(slot,game)
 
 func view(change: Callable):
 	close()

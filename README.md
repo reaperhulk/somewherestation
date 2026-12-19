@@ -6,7 +6,7 @@ Run a desert depot in 1887, connect three towns and light Main Street for the fi
 
 Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The universal app includes native arm64 and x86_64 code. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.7.2 editor and press F5. On Linux run `chmod +x Station.x86_64 && ./Station.x86_64`.
 
-Choose **Begin your first day** for a new game or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Both preferences live in `options.cfg`, separate from your railway save.
+Choose **Begin your first day** for a new game or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
 Choose **How to play** and **Practice two trains** to try the fare grid without changing your save. Use the arrow keys to compare fares, Tab to reach **Send practice train** and Return to dispatch. Follow the two highlighted fares to see how split deliveries earn two stamps, or choose your own routes. Escape returns to the guide.
 
@@ -321,7 +321,8 @@ Give all three quilts, then open **J → Stained glass**. The freight clerk, In�
 | I | Visit the crew picnic at the depot or in the planner after all three Valley specials are punched. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |
-| V | Open Views to choose a camera or change the light. |
+| V | Open Views to choose a camera, save an angle or change the light. |
+| 7 / 8 / 9 | Recall a favorite view, including with the controls hidden. |
 | C | Look at the station clock. Press C again to see the stationmaster turn and wave as the train pulls away. Both views let you hear the half hour and count the strokes on arrival. |
 | D | Cycle through the depot, stationmaster, ticket office and pin case once you have a pin. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
@@ -336,6 +337,10 @@ Give all three quilts, then open **J → Stained glass**. The freight clerk, In�
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. F returns to the whole railway. |
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
+
+Frame a shot and choose **Views → Favorite views**. Select **Save here** for an empty number or **Replace** to change an existing one. Use **Return** or the corresponding number key to revisit it. The angle, zoom and framing carry across launches and new railways. Lighting and train progress stay live. Engine views track No. 7 wherever it is. Platform and street views wait until the train is back at the depot.
+
+On a trackpad, pinch to zoom and pan with two fingers. Panning while following the engine leaves the camera looking in the same direction as the train moves on. Use **Home** or **Views → Whole railway** to reset.
 
 Choose **Views → Main Street** or press **T**. As you build, the freight office, mercantile and Copper Hotel join the tour. Press **L** to light the windows and **H** for a clear view. When you visit a porch the fair stalls lift away. Drag or pinch to inspect the windows. The stalls return when you leave the porch tour.
 

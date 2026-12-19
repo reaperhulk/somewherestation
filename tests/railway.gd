@@ -280,6 +280,34 @@ func check_trip():
 	await send_key(KEY_R)
 	assert(ui.page=="planner" and ui.planner.selected==3)
 	assert(game.service.manifest==[1,1] and books.packed==1)
+	ui.close()
+	game.painted_view()
+	game._unhandled_input(pinch)
+	assert(is_equal_approx(game.distance,3.45/2))
+	orbit.relative = Vector2(2,0)
+	game._unhandled_input(orbit)
+	assert(is_equal_approx(game.pitch,0.09))
+	game.beside_cab()
+	game.view_book.slots[2] = game.view_book.snapshot(game)
+	game.reset_view()
+	game.journey = 0.5
+	game.update_view()
+	await send_key(KEY_9)
+	assert(game.follow and game.cab_view and game.focus.is_equal_approx(game.cars[0].transform*Vector3(0.935,1.431,0.551)))
+	var direction: Basis = game.camera.basis
+	drag.delta = Vector2(0.5,-0.25)
+	game._unhandled_input(drag)
+	game.update_view()
+	assert(not game.follow and game.camera.basis.is_equal_approx(direction))
+	game.journey = 0
+	game.update_view()
+	var book = game.view_book
+	var row: Array = book.snapshot(game)
+	assert(book.valid(row))
+	for invalid in [[0,Vector3.INF,0.,0.,1.,-1],[0,Vector3.ZERO,NAN,0.,2.,-1],[7,Vector3.ZERO,0,0,2,9],[2,Vector3.ZERO,0,0,-1,-1],null,[0]]:
+		book.restore([invalid,row,[]])
+		assert(book.slots[0].is_empty() and book.slots[1]==row)
+	book.restore([])
 	print("Railway tests passed")
 	quit()
 
