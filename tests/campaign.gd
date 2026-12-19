@@ -43,6 +43,7 @@ func _init():
 	assert(legacy.save(SLOT)==OK)
 	s = Service.new()
 	assert(s.restore(SLOT)==1 and s.day==1)
+	assert(check_seats())
 	assert(check_connections())
 	assert(check_letters())
 	check_planner()
@@ -838,4 +839,49 @@ func check_quilts(s) -> bool:
 		assert(s.lost.returned==6 and s.quilt.turns.is_empty() and s.quilt.given==0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(work))
 	assert(s.restore(SLOT)==2)
+	return true
+
+func check_seats() -> bool:
+	for pick in 2:
+		var s = Service.new()
+		for i in 9:
+			var town := i/3
+			assert(not s.seats.choose(s,i,pick))
+			assert(s.book_pair(town,town) and s.serve(2))
+			var fare: int = s.quote()
+			var cash: int = s.funds
+			assert(s.dispatch()==fare and s.seats.aboard==i)
+			assert(s.seats.choose(s,i,pick) and not s.seats.choose(s,i,1-pick))
+			assert("freight van" in s.seats.baggage(s,i))
+			assert(s.funds==cash+fare and s.seats.days[i]==s.day-1)
+			assert(s.charter.caption(s,town*3+2)[1]==s.seats.STORIES[i][2][pick])
+		assert(s.save_game(SLOT,2)==OK)
+		var copy = Service.new()
+		assert(copy.restore(SLOT)==2 and copy.seats.choices==s.seats.choices and copy.seats.days==s.seats.days)
+		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0 and s.seats.aboard==-1)
+	var line = Service.new()
+	assert(line.book_pair(0,1) and line.serve(2) and line.dispatch()>0)
+	assert(line.seats.choose(line,0,1) and not line.seats.available(line,3))
+	assert(line.book_pair(0,1) and line.serve(2) and line.dispatch()>0 and line.seats.aboard==-1)
+	assert(line.save_game(SLOT,1)==OK)
+	var resumed = Service.new()
+	assert(resumed.restore(SLOT)==1 and resumed.seats.choices[0]==1)
+	assert(resumed.book_pair(1,0) and resumed.serve(2) and resumed.dispatch()>0)
+	assert(resumed.seats.days[0]==1 and resumed.seats.days[3]==3)
+	assert(resumed.letters.write(resumed,0,0))
+	assert(resumed.book_pair(0,0) and resumed.serve(2) and resumed.dispatch()>0)
+	assert(resumed.charter.caption(resumed,2)[1]==resumed.letters.outcome(0))
+	var data := ConfigFile.new()
+	assert(data.load(SLOT)==OK)
+	var damaged: Array = data.get_value("station","seats")
+	damaged[0] = 50
+	damaged[3] = "invalid"
+	damaged[10] = 1
+	data.set_value("station","seats",damaged)
+	assert(data.save(SLOT)==OK)
+	var repaired = Service.new()
+	assert(repaired.restore(SLOT)==1 and repaired.seats.choices.count(-1)==9)
+	data.erase_section_key("station","seats")
+	assert(data.save(SLOT)==OK and repaired.restore(SLOT)==1)
+	assert(repaired.seats.choose(repaired,0,0) and "archives" in repaired.seats.baggage(repaired,0))
 	return true

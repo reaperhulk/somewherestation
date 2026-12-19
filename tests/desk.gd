@@ -355,6 +355,29 @@ func run():
 		assert(not ui.actions[3].disabled)
 		ui.actions[3].pressed.emit()
 		assert(game.moving and game.scenery.crane.elapsed<0)
+		var seats = game.service.seats
+		var seat: int = (trip%3)*3+trip/3
+		assert(seats.aboard==seat and not ui.actions[0].disabled)
+		if trip==0:
+			await capture("seat-invitation")
+		var ticket_key := InputEventKey.new()
+		ticket_key.keycode = KEY_1
+		ticket_key.pressed = true
+		game._unhandled_input(ticket_key)
+		assert(ui.page=="seat" and ui.seat_index==seat)
+		game._process(3.4)
+		assert(game.journey==0.0)
+		await capture("seat-%d"%seat)
+		press(seats.STORIES[seat][1][trip%2])
+		assert(seats.choices[seat]==trip%2 and ui.page=="seat")
+		if trip==0:
+			await capture("seat-choice")
+		ticket_key.keycode = KEY_ESCAPE
+		game._unhandled_input(ticket_key)
+		assert(ui.page=="" and game.moving)
+		ui.actions[0].pressed.emit()
+		assert(ui.page=="seat" and root.gui_get_focus_owner().text.begins_with("Back to the train"))
+		press("Back to the train")
 		assert(not game.party.visible and not game.cargo.visible and not game.platform_mode)
 		for car in [game.cars[2],game.cars[3]]:
 			assert(car.slide_amount==0)
@@ -1678,6 +1701,12 @@ func check_connections():
 	press("Waybills")
 	assert(ui.waybill_town==1 and ui.sheet.get_child(2).held==1)
 	await capture("ranch-hands")
+	press("Window seat")
+	assert(ui.seat_index==3 and "To follow" in s.seats.baggage(s,3))
+	await capture("seat-connection")
+	press("Offer a palmful")
+	press("Back to the waybill")
+	assert(ui.page=="waybill" and ui.waybill_town==1)
 	press("Next town")
 	assert(ui.waybill_town==2 and ui.sheet.get_child(2).held==2)
 	await capture("sheet-music")
@@ -1691,6 +1720,7 @@ func check_connections():
 	ui.choose(3)
 	game._process(14.1)
 	assert(s.charter.waiting()==0 and s.stamps==[0,1,1])
+	assert("Waiting at" in s.seats.baggage(s,6) and "To follow" in s.seats.baggage(s,3))
 	ui.log_button.pressed.emit()
 	assert(s.LETTERS[1][0] in s.register.entries[0].notes and s.LETTERS[2][0] in s.register.entries[0].notes)
 	await capture("two-stamps")
@@ -1708,6 +1738,10 @@ func check_connections():
 	press("No. 1")
 	assert(ui.page=="answer" and ui.letter_index==3)
 	await capture("calf-letter")
+	press("Window seat")
+	assert(ui.seat_index==3 and s.seats.choices[3]==0)
+	press("Back to the letter")
+	assert(ui.page=="answer" and ui.letter_index==3)
 	press("Ask Ben")
 	assert(s.letters.draft==6 and s.manifest==[-1,-1])
 	press("Take back")

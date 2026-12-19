@@ -34,6 +34,7 @@ var stamps := [0,0,0]
 var letters := preload("res://correspondence.gd").new()
 var charter := preload("res://charter.gd").new()
 var last_report := ""
+var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
 var celebrated := false
 var fair := preload("res://fair.gd").new()
@@ -320,6 +321,7 @@ func dispatch() -> int:
 	var charges := {}
 	var town: int = manifest[0]
 	var revenue := pair_quote(town,manifest[1],charges)
+	seats.board(self,town)
 	var notes := register.record(self,charges)
 	# District delivery clears the pledge before the register is finished.
 	var carries_reply := letters.rides(self,town,manifest[1])
@@ -432,6 +434,8 @@ func save_game(path: String, quality: int) -> Error:
 	if letters.count() or letters.draft>=0:
 		data.set_value("station","answers",letters.dates+[letters.draft])
 	data.set_value("station","charter_dates",charter.dates+[charter.dedication])
+	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
+		data.set_value("station","seats",seats.days+seats.choices)
 	data.set_value("station","register",register.entries)
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
@@ -506,6 +510,8 @@ func restore(path: String) -> int:
 	letters.restore(self,data.get_value("station","answers",false))
 	if level<4 and day>1:
 		charter.restore(data.get_value("station","connections",false),stamps)
+	seats = preload("res://window_seat.gd").new()
+	seats.restore(self,data.get_value("station","seats",false))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	fair = preload("res://fair.gd").new()
 	if celebrated:

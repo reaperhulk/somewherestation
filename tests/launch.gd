@@ -66,6 +66,10 @@ func check():
 	assert(g.service.done==7 and g.scenery.crane.elapsed<0 and g.desk.actions[2].disabled)
 	g.desk.choose(3)
 	assert(g.moving and g.service.stamps==[0,0,1] and not g.desk.log_button.visible)
+	g.desk.choose(0)
+	assert(g.desk.page=="seat" and g.desk.seat_index==6)
+	g.desk.share_seat(1)
+	assert(g.service.seats.choices[6]==1 and g.moving)
 	var first: Dictionary = g.service.register.entries.front().duplicate(true)
 	g.free()
 	g = Station.instantiate()
@@ -73,6 +77,7 @@ func check():
 	assert(g.quality==0 and g.muted and "Day 2" in g.desk.cover.message.text)
 	assert(g.service.day==2 and not g.moving)
 	assert(g.service.register.entries==[first] and first.pair==[2,2])
+	assert(g.service.seats.days[6]==1 and g.service.seats.choices[6]==1 and g.service.seats.aboard<0)
 	assert(g.service.register.total(0)==g.service.funds and first.day==1)
 	# Quit in transit and finish both open requests from the resumed planner.
 	g.desk.cover.enter_station()

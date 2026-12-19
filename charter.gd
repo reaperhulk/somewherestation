@@ -191,6 +191,12 @@ func caption(s, index: int) -> Array:
 	var reply: int = s.letters.latest(index/3)
 	if reply>=0:
 		return [s.TOWNS[index/3]+"    /    "+s.letters.WRITERS[reply]+"    /    Day %d"%absi(s.letters.dates[reply]),s.letters.outcome(reply)]
+	var seat: int = s.seats.latest(index/3)
+	if seat>=0:
+		var name_tag: String = s.TOWNS[index/3]+"    /    "+s.letters.WRITERS[seat]
+		if s.seats.days[seat]:
+			name_tag += "    /    Day %d"%s.seats.days[seat]
+		return [name_tag,s.seats.outcome(seat)]
 	return [place,NIGHT[index/3][int(d<0)]]
 
 func memories(s) -> Array:

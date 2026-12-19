@@ -9,6 +9,8 @@ var game
 var s
 var page := ""
 var guide := preload("res://pin_guide.gd").new()
+var seat_index := -1
+var seat_return := ""
 var letter_route := 0
 var letter_index := 0
 var waybill_town := 0
@@ -408,9 +410,16 @@ func update():
 	if s.fair.opened:
 		actions[4].text = "5   Town   •   North Row"
 	actions[4].disabled = game.moving
+	if game.moving and s.seats.aboard>=0:
+		var i: int = s.seats.aboard
+		actions[0].disabled = false
+		actions[0].text = "1   Window seat\n"+s.letters.WRITERS[i]
+		instruction.text = "Ride with "+s.letters.WRITERS[i]+"    •    1 to sit together    •    F to ride with the engine"
 
 func choose(index: int):
 	if game.moving:
+		if index==0 and page=="" and s.seats.aboard>=0:
+			visit_seat(s.seats.aboard)
 		return
 	match index:
 		0: open("passengers")
@@ -546,6 +555,8 @@ func open(which: String):
 			button(sheet,"Back to the railway",close,RED)
 		"waybill":
 			waybill()
+		"seat":
+			window_seat()
 		"answer":
 			answer()
 		"letters":
@@ -888,7 +899,66 @@ func answer():
 	if guide.reading:
 		button(sheet,"Back to the pin case",close,INK)
 	else:
+		seat_button(i)
 		button(sheet,"Back to letters",open.bind("letters"),INK)
+
+func seat_button(i: int):
+	button(sheet,"Window seat    /    "+s.letters.WRITERS[i]+("    •    Revisit" if s.seats.choices[i]>=0 else ""),visit_seat.bind(i))
+
+func visit_seat(i: int):
+	if not s.seats.available(s,i):
+		return
+	seat_index = i
+	seat_return = page
+	open("seat")
+
+func leave_seat():
+	if seat_return=="":
+		close()
+	else:
+		open(seat_return)
+
+func share_seat(pick: int):
+	if page!="seat" or not s.seats.choose(s,seat_index,pick):
+		return
+	game.play_effect(preload("res://audio/clack.wav"))
+	open("seat")
+	game.store_progress()
+
+func window_seat():
+	var i := seat_index
+	var book = s.seats
+	var story: Array = book.STORIES[i]
+	var pick: int = book.choices[i]
+	heading("A seat beside "+s.letters.WRITERS[i])
+	var card := panel(sheet,"fff1d4",14)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",20)
+	card.add_child(row)
+	row.add_child(preload("res://coach_window.gd").new(self,i))
+	var column := VBoxContainer.new()
+	row.add_child(column)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation",10)
+	var town: String = s.TOWNS[i/3]
+	label(column,town+("    /    Day %d"%book.days[i] if book.days[i] else "    /    1887"),19,RED,true)
+	var note := label(column,"“"+story[0]+"”",18,INK)
+	note.custom_minimum_size.x = 386
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label(column,book.baggage(s,i),15,GREEN,true)
+	if pick<0:
+		copy("Choose a moment to remember. You can also come back later.")
+		for n in 2:
+			button(sheet,story[1][n],share_seat.bind(n),GREEN if n==0 else RED)
+	else:
+		label(sheet,story[1][pick],19,GREEN,true)
+		copy(book.outcome(i))
+	var back := "Back to the train"
+	if seat_return=="answer":
+		back = "Back to the letter"
+	elif seat_return=="waybill":
+		back = "Back to the waybill"
+	button(sheet,back+"    /    Esc",leave_seat,INK)
 
 func letters():
 	sheet.add_theme_constant_override("separation",7)
@@ -1719,6 +1789,8 @@ func waybill():
 	if guide.reading:
 		button(sheet,"Back to the pin case",close,INK)
 		return
+	if ledger.held[i]==ledger.PEOPLE:
+		seat_button(i*3+s.stamps[i])
 	button(sheet,"Next town    /    "+s.TOWNS[(i+1)%3],read_waybill.bind((i+1)%3))
 	button(sheet,"Back to Main Street",open.bind("town"),INK)
 

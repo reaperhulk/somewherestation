@@ -478,6 +478,8 @@ func _unhandled_input(event):
 				desk.open("lost")
 			elif desk.page=="charts":
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
+			elif desk.page=="seat":
+				desk.leave_seat()
 			elif desk.page=="answer":
 				desk.open("letters")
 			elif desk.page=="guest":
