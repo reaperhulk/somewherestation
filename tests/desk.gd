@@ -760,6 +760,8 @@ func run():
 				assert(d.pledge==site and s.manifest==[0,0])
 			else:
 				ui.reserve(1-job[0],site)
+			if stage==0 and site!=1:
+				await check_north_load("slates" if site==0 else "lenses")
 			var before: int = s.funds
 			var fare: int = s.quote()
 			ui.choose(3)
@@ -810,6 +812,10 @@ func run():
 				await capture("shipment")
 			press(s.TOWNS[freight])
 			assert("Ready for the Gazette" in ui.instruction.text)
+			var supplies := [["ink","paper","paper"],["knives","hives","fruit"],["paper","lantern","spring"]]
+			assert(game.cargo.packing==supplies[site][town])
+			if (site==1 and town<2) or (site==2 and town>0):
+				await check_north_load(supplies[site][town])
 			ui.choose(3)
 			assert(game.moving and d.published(site,town))
 			assert(stall.editions!=d.printed)
@@ -2428,3 +2434,15 @@ func check_carriage():
 	assert(s.restore(slot)==1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
 	game.refresh()
+
+func check_north_load(style: String):
+	assert(game.cargo.packing==style and game.cargo.actors.size()==2)
+	var pieces := 0
+	for item in game.cargo.actors:
+		pieces+=item[2].size()
+	assert(pieces<=94 and game.cargo.get_child_count()==3)
+	assert(game.cargo.get_children().filter(func(node): return node.visible).size()==2)
+	game.platform_view(1)
+	game._process(0.74)
+	assert(game.cargo.visible and game.loading[1].elapsed>0)
+	await capture("supply-"+style)

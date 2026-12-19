@@ -18,6 +18,12 @@ func baggage():
 func prepare(request: String, book := -1, item := -1):
 	var style := "case"
 	match request:
+		"Slate and chalk": style = "slates"
+		"Telescope lenses": style = "lenses"
+		"Grafting knives": style = "knives"
+		"Honeybee boxes": style = "hives"
+		"Red lanterns": style = "lantern"
+		"Clock springs": style = "spring"
 		"Brass sounder": style = "sounder"
 		"Glass insulators": style = "glass"
 		"Copper wire": style = "copper"
@@ -160,6 +166,12 @@ func load_parts(pos: Vector3, request: String):
 	# The leading piece also travels alone when a library parcel takes the second slot.
 	var leading := actors.is_empty()
 	match packing:
+		"slates": slates(p,leading)
+		"lenses": lens(p,leading)
+		"knives": grafting_tools(p,leading)
+		"hives": beehive(p,leading)
+		"lantern": red_lantern(p)
+		"spring": clock_spring(p,leading)
 		"press","printshop":
 			if leading:
 				hand_press(p)
@@ -278,6 +290,98 @@ func load_parts(pos: Vector3, request: String):
 				part(pos+Vector3(0,0,-0.271),Vector3(0.35,0.35,0.018),"fff0d2")
 				for i in 2:
 					part(pos+Vector3(0,0,-0.282),Vector3(0.075,0.269,0.01),"225168",Vector3(0,0,i*PI/2))
+
+# North Row supplies. The presentation face points toward the loading
+# platform (-Z). Each pair keeps its signature piece on the first cart.
+func slates(p: Vector3, leading: bool):
+	for i in 3:
+		var center := p+Vector3(0,0.224,0.14-0.09*i)
+		part(center,Vector3(0.517,0.446,0.079),"ca9052" if i==2 else WOOD)
+		part(center+Vector3.FORWARD*0.042,Vector3(0.452,0.381,0.012),"223839")
+	var chalk := "f8ebc4"
+	var face := p+Vector3(0,0.24,-0.094)
+	for i in (4 if leading else 3):
+		part(face+Vector3((i-1.5)*0.07,0,0),Vector3(0.013,0.177,0.007),chalk,Vector3(0,0,0.08))
+	if leading:
+		part(face,Vector3(0.013,0.341,0.008),chalk,Vector3(0,0,1.93))
+	part(p+Vector3(0,0.06,-0.16),Vector3(0.462,0.12,0.194),"94512d")
+	for i in 6:
+		part(p+Vector3((i-2.5)*0.069,0.104,-0.16),Vector3(0.043,0.158+0.042*sin(i),0.043),chalk,Vector3(0,0,0.085*cos(i)),1)
+
+func lens(p: Vector3, leading: bool):
+	var axis := Vector3(-PI/2,0,0)
+	var center := p+Vector3(0,0.342,0)
+	part(p+Vector3.UP*0.054,Vector3(0.55,0.108,0.47),WOOD)
+	for side in [-1,1]:
+		part(p+Vector3(0.199*side,0.152,0),Vector3(0.078,0.156,0.329),"b37641")
+	part(center,Vector3(0.476,0.25,0.476),"28413d",axis,1)
+	for side in [-1,1]:
+		part(center+Vector3.BACK*side*0.112,Vector3(0.503,0.063,0.503),BRASS,axis,1)
+	part(center+Vector3.FORWARD*0.145,Vector3(0.44,0.017,0.44),IRON,axis,1)
+	part(center+Vector3.FORWARD*0.155,Vector3(0.399,0.014,0.399),"427988" if leading else "508978",axis,1,27)
+	for i in 6:
+		var a := TAU*i/6
+		part(center+Vector3(0.234*cos(a),0.234*sin(a),-0.147),Vector3(0.022,0.016,0.022),IRON,axis,1)
+
+func grafting_tools(p: Vector3, leading: bool):
+	part(p+Vector3.UP*0.066,Vector3(0.55,0.132,0.496),WOOD)
+	part(p+Vector3(0,0.319,0.118),Vector3(0.54,0.438,0.083),"c4874c")
+	part(p+Vector3(0,0.319,0.069),Vector3(0.493,0.39,0.022),"224737")
+	for i in 3:
+		var x := (i-1)*0.145
+		part(p+Vector3(x,0.232,0.02),Vector3(0.065,0.169,0.064),"ad4c22" if leading else "e2b26c")
+		for y in [0.189,0.264]:
+			part(p+Vector3(x,y,-0.017),Vector3.ONE*0.019,BRASS)
+		part(p+Vector3(x,0.319,0.02),Vector3(0.078,0.035,0.073),BRASS)
+		part(p+Vector3(x,0.39,0.02),Vector3(0.059,0.111,0.024),"c1b5a2")
+		part(p+Vector3(x+0.019,0.458,0.02),Vector3(0.043,0.071,0.024),"c1b5a2",Vector3(0,0,-0.65))
+	for side in [-1,1]:
+		var spool := p+Vector3(side*0.129,0.195,-0.129)
+		part(spool,Vector3(0.153,0.115,0.153),"ead298",Vector3.ZERO,1)
+		for y in [-0.057,0.057]:
+			part(spool+Vector3.UP*y,Vector3(0.181,0.014,0.181),"bd834c",Vector3.ZERO,1)
+
+func beehive(p: Vector3, leading: bool):
+	part(p+Vector3.UP*0.024,Vector3(0.545,0.048,0.55),WOOD)
+	part(p+Vector3(0,0.076,-0.215),Vector3(0.411,0.053,0.022),IRON)
+	part(p+Vector3(0,0.073,0.023),Vector3(0.469,0.057,0.427),"ab6530")
+	for i in 3:
+		var tier := p+Vector3.UP*(0.163+0.129*i)
+		part(tier,Vector3(0.494,0.123,0.46),"efb63c" if leading else "eac787")
+		part(tier+Vector3.FORWARD*0.231,Vector3(0.177,0.036,0.014),"6c381d")
+		part(tier+Vector3(0,0.026,-0.248),Vector3(0.212,0.025,0.051),"ad6029")
+	part(p+Vector3.UP*0.499,Vector3(0.54,0.043,0.508),"265b50")
+	for side in [-1,1]:
+		part(p+Vector3(0.191*side,0.282,0),Vector3(0.028,0.531,0.523),"693325")
+
+func red_lantern(p: Vector3):
+	var red := "a52c1d"
+	for ring in [[0.047,0.094,0.394,red],[0.109,0.046,0.346,BRASS],
+			[0.251,0.244,0.281,"cf2416"],[0.39,0.049,0.362,red],
+			[0.434,0.046,0.251,IRON],[0.473,0.038,0.203,red]]:
+		part(p+Vector3.UP*ring[0],Vector3(ring[2],ring[1],ring[2]),ring[3],Vector3.ZERO,1)
+	for y in [0.156,0.332]:
+		part(p+Vector3.UP*y,Vector3(0.296,0.016,0.296),BRASS,Vector3.ZERO,1)
+	for side in [-1,1]:
+		part(p+Vector3(0.185*side,0.255,0),Vector3(0.033,0.346,0.048),red)
+		part(p+Vector3(0.124*side,0.512,0),Vector3(0.024,0.269,0.024),IRON,Vector3(0,0,side*0.514))
+		for depth in [-1,1]:
+			part(p+Vector3(side*0.087,0.252,depth*0.127),Vector3(0.015,0.256,0.015),IRON)
+	part(p+Vector3.UP*0.626,Vector3(0.154,0.025,0.025),WOOD)
+
+func clock_spring(p: Vector3, leading: bool):
+	var axis := Vector3(-PI/2,0,0)
+	var center := p+Vector3(0,0.319,0)
+	part(p+Vector3.UP*0.042,Vector3(0.549,0.084,0.507),WOOD)
+	part(center,Vector3(0.509,0.181,0.509),BRASS,axis,1)
+	part(center+Vector3.FORWARD*0.092,Vector3(0.467,0.015,0.467),IRON,axis,1,28)
+	part(center+Vector3.FORWARD*0.118,Vector3(0.081,0.07,0.081),BRASS,axis,1)
+	part(center+Vector3.FORWARD*0.16,Vector3.ONE*0.029,IRON)
+	for side in [-1,1]:
+		part(p+Vector3(0.202*side,0.134,0),Vector3(0.086,0.109,0.364),"b87941")
+	var key := p+Vector3(0.127 if leading else -0.127,0.111,-0.19)
+	part(key,Vector3(0.142,0.037,0.038),BRASS)
+	part(key+Vector3.UP*0.052,Vector3(0.033,0.101,0.033),BRASS)
 
 func hand_press(p: Vector3):
 	var enamel := "20433c"

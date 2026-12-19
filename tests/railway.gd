@@ -226,6 +226,7 @@ func check_trip():
 		game.cargo.prepare(game.loading[1].request,2,item)
 		assert(game.cargo.parcel==2 and game.cargo.belonging==item)
 		assert(check_trucks(game,3))
+	assert(check_north_trucks(game))
 	game.cargo.prepare(game.loading[1].request,2)
 	var elapsed: float = game.loading[1].elapsed
 	ui.reserve(0,2)
@@ -446,6 +447,23 @@ func check_depot(scenery):
 		elif batch==scenery.platform.parts[2]:
 			expected = batch.instance_count-7
 		assert(batch.visible_instance_count==expected)
+
+func check_north_trucks(game) -> bool:
+	var unit := AABB(-Vector3.ONE*0.5,Vector3.ONE)
+	var space := AABB(Vector3(-0.29,-0.281,-0.328),Vector3(0.58,0.701,0.656))
+	for order in ["Slate and chalk","Telescope lenses","Grafting knives","Honeybee boxes","Red lanterns","Clock springs"]:
+		game.cargo.prepare(order)
+		assert(check_trucks(game))
+		for cart in game.cargo.actors:
+			var fittings := 0
+			for piece in cart[2]:
+				var pose: Transform3D = piece[2]
+				if pose.origin.y < -0.28:
+					fittings+=1
+				else:
+					assert(space.encloses(pose*unit),order)
+			assert(fittings==11) # Deck, two rails and eight wheel parts.
+	return true
 
 func check_trucks(game,count := 2) -> bool:
 	var load_group = game.cargo

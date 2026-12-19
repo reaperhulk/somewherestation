@@ -27,7 +27,10 @@ void vertex(){
 		material = 0.0;
 	}
 	// Only the front face carries lettering. The frame and back stay wood.
-	if (material>9.5 && (material>13.5 && material<19.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
+	if (material>26.5) {
+		// Only the outer cap of each freight drum carries the optical face.
+		if (NORMAL.y<0.9) { material = 2.0; }
+	} else if (material>9.5 && (material>13.5 && material<19.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
 	if (material>8.5 && material<9.5) {
 		float taper = 0.55 - VERTEX.y*0.9;
 		VERTEX.xz *= taper;
@@ -95,6 +98,30 @@ void fragment(){
 		ALBEDO = mix(paint,vec3(0.081,0.073,0.076)+max(0.,reflection)*vec3(0.16,0.22,0.27),glass);
 		ROUGHNESS = 0.34;
 		EMISSION = vec3(1.,0.396,0.074)*glass*fill*(material<14.5 ? 0.35 : 1.67)*dusk;
+	} else if (material>27.5) {
+		// One continuous steel mainspring around the square arbor.
+		vec2 p = object_p.xz;
+		float r = length(p);
+		float turn = r*12.0-atan(p.y,p.x)*0.159155;
+		float aa = clamp(fwidth(r)*8.,0.015,0.5);
+		float strip = 1.-smoothstep(0.13-aa,0.17+aa,abs(fract(turn)-0.5));
+		float glint = 0.51+0.42*abs(dot(normalize(p+0.0001),vec2(0.71,0.704)));
+		ALBEDO = vec3(0.028,0.021,0.018)+vec3(0.78,0.82,0.85)*strip*glint;
+		ROUGHNESS = 0.39;
+		METALLIC = 0.34;
+	} else if (material>26.5) {
+		// Convex reflection over a blue-green objective in its brass cell.
+		vec2 p = object_p.xz;
+		vec3 offset = mat3(MODEL_MATRIX)*vec3(p.x,0.,p.y);
+		vec3 lens = normalize(N+mat3(VIEW_MATRIX)*offset*3.1);
+		vec3 sky = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,lens);
+		float rim = smoothstep(0.34,0.5,length(p));
+		float light = smoothstep(-0.08,0.14,sky.y);
+		float glint = smoothstep(0.91,0.997,dot(sky,normalize(vec3(0.25,0.31,-1.))));
+		ALBEDO = paint*(0.85-0.6*rim)+vec3(0.31,0.47,0.61)*light;
+		EMISSION = vec3(0.14,0.23,0.27)*(light+rim*0.32)+vec3(1.5,1.38,1.14)*glint;
+		ROUGHNESS = 0.17;
+		NORMAL = lens;
 	} else if (material>25.5) {
 		// Filter the narrow lap shadows to their average at valley scale.
 		float phase = fract(object_p.y);
