@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="240" viewBox="0 0 720 120">
+<defs>
+ <radialGradient id="glass"><stop stop-color="#fff9cf"/><stop offset=".74" stop-color="#ffdf94"/><stop offset="1" stop-color="#c47840"/></radialGradient>
+</defs>
+<g fill="url(#glass)" stroke="#f4bf63" stroke-width="2">
+ <circle cx="60" cy="60" r="55"/><circle cx="180" cy="60" r="55"/><circle cx="300" cy="60" r="55"/>
+ <circle cx="420" cy="60" r="55"/><circle cx="540" cy="60" r="55"/><circle cx="660" cy="60" r="55"/>
+</g>
+<g stroke="#502d29" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+ <!-- Orchard -->
+ <path fill="#e05e36" d="M58 40C23 24 12 75 50 93L61 99C106 84 106 24 58 40Z"/>
+ <path fill="#ff9b4d" d="M58 40Q89 67 61 99C40 95 23 71 30 54Q39 32 58 40Z"/>
+ <path fill="#396744" d="M58 41Q62 15 93 26Q82 42 58 41Z"/>
+ <path fill="none" stroke-width="4" d="M58 42L51 25"/>
+ <path stroke="#ffe2a2" stroke-width="5" d="M39 58Q41 50 48 49"/>
+ <!-- Trout -->
+ <g transform="translate(120)" fill="#28706c">
+  <path d="M20 57Q37 34 56 40L66 29L72 46L84 54L101 40L97 58L101 73L83 66Q40 93 20 57Z"/>
+  <path fill="#e47b46" d="M20 57Q44 69 83 60Q51 92 20 57Z"/>
+  <path fill="#fcca70" d="M42 44Q51 56 43 71M47 61L65 57L56 70Z"/>
+  <circle cx="34" cy="54" r="3" fill="#fff6db"/>
+  <path d="M53 49h2m5 4h2m6 1h1M34 84q6 6 12 0t12 0t12 0t12 0" fill="none"/>
+ </g>
+ <!-- River steamer -->
+ <g transform="translate(240)">
+  <path fill="#993624" d="M17 69H102L90 83H31Z"/>
+  <path fill="#fff6cb" d="M31 69V50H82V69ZM46 50V39H69V50Z"/>
+  <path fill="#263c42" d="M76 50V26H83V50ZM39 56h6v8h-6zm14 0h6v8h-6z"/>
+  <circle cx="76" cy="70" r="12" fill="#da6a31"/>
+  <path fill="none" d="M76 58v24M64 70h24M28 50h57M34 88q6 5 12 0t12 0t12 0t12 0"/>
+  <path fill="#fbefd0" stroke="none" d="M78 24Q69 22 63 26C35 34 37 16 53 20Q69 13 78 24"/>
+ </g>
+ <!-- The pass -->
+ <g transform="translate(360)">
+  <circle cx="69" cy="37" r="15" fill="#e75b33" stroke="none"/>
+  <path fill="#a64232" d="M15 67L30 54L35 30H46L53 55L68 65L79 51L83 42H91L104 68L94 80H27Z"/>
+  <path fill="#de803c" d="M15 67L40 60L51 70L80 61L104 68L85 91H34Z"/>
+  <path fill="#347878" d="M32 72Q113 63 72 80T81 100L52 105Q25 94 61 82T32 72Z"/>
+ </g>
+ <!-- Handprint -->
+ <path transform="translate(480)" fill="#b94028" d="M45 97L42 83L23 62Q20 51 30 56L41 65L34 38Q34 28 42 33L51 56L50 24Q55 15 60 24L62 54L68 25Q76 19 77 29L73 57L84 38Q94 34 91 45L81 73Q79 81 70 87L71 97Z"/>
+ <!-- Last show -->
+ <g transform="translate(600)">
+  <path fill="#9a3628" d="M60 73V37H91V73ZM22 84L26 69H94V78H29Z"/>
+  <path fill="#243e41" d="M24 69V48H65V69ZM31 48V41L25 29H46L39 41V48ZM57 37V32H96V37Z"/>
+  <path fill="#fff0b2" d="M70 44H84V59H70ZM25 53H64V57H25Z"/>
+  <circle cx="42" cy="77" r="10" fill="#cf562b"/><circle cx="73" cy="77" r="13" fill="#cf562b"/>
+  <path stroke="#f6c361" stroke-width="4" d="M42 80H74"/>
+  <path d="M28 91H92"/>
+ </g>
+</g>
+</svg>

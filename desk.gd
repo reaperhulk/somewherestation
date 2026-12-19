@@ -1028,6 +1028,7 @@ func scale_board():
 		copy("Send freight for another charter request to unlock its weigh slip.")
 	if scales.count()==9:
 		var progress: String = "%d of 9 lists"%(9-s.yard.best.count(0)) if 0 in s.yard.best else "%d extras cleared"%s.yard.cleared
+		if s.yard.index==s.yard.TOUR: progress = s.yard.title()
 		button(sheet,"Switching yard    /    "+progress,open_yard)
 	if scales.count():
 		button(sheet,"Visit the crates    /    Freight office",view.bind(game.crate_view),RED)
@@ -2500,6 +2501,9 @@ func pick_siding(i: int):
 		open("yard")
 		game.store_progress()
 		return
+	elif yard.index==yard.TOUR and yard.tracks[i].length()<3:
+		yard_note = "Leave the lantern car for last. Try Show a move."
+		siding = -1
 	else:
 		yard_note = "That track is full. Choose another or select the first track again."
 	open("yard")
@@ -2527,13 +2531,20 @@ func switching_board():
 	sheet.add_theme_constant_override("separation",7)
 	heading("Switching yard    /    "+yard.title())
 	var extra: bool = n==yard.EXTRA
-	if extra:
+	var tour: bool = n==yard.TOUR
+	if tour:
+		var route: Vector2i = yard.LEGS[yard.leg()]
+		label(sheet,"Last car    /    %s (%d) to %s (%d)"%[s.TOWNS[route.x],route.x+1,s.TOWNS[route.y],route.y+1],18,GREEN,true)
+	elif extra:
 		label(sheet,"Moves  %d    •    Shortest  %d    •    Cleared  %d    •    Perfect  %d"%[yard.moves,yard.minimum_moves(),yard.cleared,yard.perfect],17,GREEN,true)
 	else:
 		var record: String = "Best  %d"%yard.best[n] if yard.best[n] else "First run"
 		label(sheet,"List %d of 9    •    Moves  %d    •    %s"%[n+1,yard.moves,record],17,GREEN,true)
 	var done: bool = yard.tracks==yard.GOAL
-	if not done and extra and (yard.cleared<6 or not yard.perfect):
+	if not done and tour:
+		var leg: Vector2i = yard.LEGS[yard.leg()]
+		copy("Sort the cars. Finish by moving a %s car from track %d to track %d.\nMoves %d    /    Shortest %d"%[yard.TOWNS[leg.y],leg.x+1,leg.y+1,yard.moves,yard.minimum_moves()])
+	elif not done and extra and (yard.cleared<6 or not yard.perfect):
 		copy("The crew paints the toy cars after extras 1, 3 and 6. Finish any extra in the fewest moves to earn brass trim for the engine.")
 	elif not done:
 		copy("Match each car’s letter to its town. Choose a track to lift the rightmost car, then another to set it down. Three cars fit on a track.")
@@ -2542,8 +2553,15 @@ func switching_board():
 		var perfect: bool = yard.moves==yard.minimum_moves()
 		label(sheet,"All three tracks ready"+("    •    Fewest possible moves" if perfect else ""),18,GREEN,true)
 		copy(yard.receipt())
-		if extra:
-			button(sheet,"Next extra    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA),RED)
+		if tour:
+			button(sheet,"Next stop    /    "+s.TOWNS[yard.LEGS[yard.shows%6].y] if yard.shows%6 else "Start another tour    /    New layouts",yard_list.bind(yard.TOUR),RED)
+			button(sheet,"Return to extra work",yard_list.bind(yard.EXTRA))
+		elif extra:
+			var options := HBoxContainer.new()
+			sheet.add_child(options)
+			button(options,"Next extra    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if yard.cleared>=6:
+				button(options,"Lantern tour    /    Stop %d"%(yard.shows%6+1),yard_list.bind(yard.TOUR)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Return to the nine lists",yard_list.bind(0))
 		else:
 			button(sheet,"Next list    /    "+yard.TITLES[(n+1)%9],yard_list.bind((n+1)%9),RED)
@@ -2554,7 +2572,9 @@ func switching_board():
 				button(replay,"Extra work    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cars: int = (9-yard.best.count(0))/3
 		var gift: String = ["Wooden engine","Red Bluff car","Cottonwood car","Silver Bend car"][cars]
-		if extra:
+		if tour:
+			gift = "First show" if yard.shows==1 else "%d shows delivered"%yard.shows
+		elif extra:
 			gift = "Brass trim" if perfect and yard.perfect==1 else "Painted cars"
 			if yard.cleared in [1,3,6]:
 				gift = {1:"Compass rose",3:"Orchard fence",6:"Band notes"}[yard.cleared]
@@ -2573,7 +2593,11 @@ func switching_board():
 		button(tools,"Undo",yard_undo).disabled = yard.undo_stack.is_empty()
 		button(tools,"Show a move",yard_help)
 		button(tools,"Reset list",yard_list.bind(n))
-		if extra:
+		if tour:
+			button(tools,"Extra work",yard_list.bind(yard.EXTRA))
+		elif extra:
+			if yard.cleared>=6:
+				button(tools,"Lantern tour",yard_list.bind(yard.TOUR))
 			button(tools,"Nine lists",yard_list.bind(0))
 		elif yard.best[n]:
 			button(tools,"Next list",yard_list.bind((n+1)%9))

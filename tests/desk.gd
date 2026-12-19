@@ -1334,7 +1334,35 @@ func check_scales():
 			ui.controls.show()
 			ui.open_scales()
 			press("Switching yard")
-			press("Return to the nine lists")
+			await capture("lantern-invite")
+			press("Lantern tour")
+			assert(yard.index==yard.TOUR and yard.minimum_moves()==12)
+			await capture("lantern-order")
+			for j in yard.guide[yard.tracks].z:
+				var step: Vector3i = yard.guide[yard.tracks]
+				ui.pick_siding(step.x)
+				ui.pick_siding(step.y)
+			assert("last" in ui.yard_note and yard.moves==8 and ui.siding== -1)
+			await capture("lantern-detour")
+			press("Reset list")
+			for stop in 6:
+				press("Show a move")
+				for j in yard.minimum_moves():
+					var step: Vector3i = yard.hint()
+					ui.pick_siding(step.x)
+					ui.pick_siding(step.y)
+				assert(yard.shows==stop+1 and yard.receipt()==yard.SLIDES[stop])
+				if stop<5:
+					await capture("lantern-slide-%d"%stop)
+					press("Next stop")
+			await capture("lantern-home")
+			press("Start another tour")
+			assert(yard.tracks==yard.extra_row(26))
+			case_key(KEY_ESCAPE)
+			press("Switching yard")
+			press("Extra work")
+			assert(yard.cleared==6 and yard.perfect==6 and yard.tracks==yard.extra_row(6))
+			press("Nine lists")
 			break
 		press("Next list")
 		await process_frame

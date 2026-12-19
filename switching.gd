@@ -23,6 +23,19 @@ const NOTES := [
 	"The crew hangs a lamp on the last car. Each town gets two small red stars in the dusk."
 ]
 const EXTRA := 9
+const TOUR := 10
+const LEGS := [Vector2i(0,1),Vector2i(1,2),Vector2i(2,0),Vector2i(0,2),Vector2i(2,1),Vector2i(1,0)]
+const SLIDES := [
+	"Edith sends a magic lantern to the school. Mrs. Reed pins up a sheet. The first picture is a peach as big as the moon.",
+	"The children paint fish on glass. At Silver Bend a trout swims across Mr. Bell’s waistcoat while he conducts.",
+	"Mr. Bell draws a steamboat. Edith slides a second pane behind it, and white smoke curls up the print shop wall.",
+	"Edith paints the valley upside down. Dr. Chen turns the slide over. Now the river runs across the ceiling.",
+	"Dr. Chen sends a picture of a little hand. Mrs. Reed asks whose it is. Every hand in the room goes up.",
+	"Six panes come home in a flour sack. Edith lights them one by one on the depot wall. The crew stays for a second show."
+]
+var shows := 0
+var last_leg := -1
+var tour_guide := {}
 # The last car comes off one siding and goes home to another. Stories are
 # indexed by its destination, then by which neighboring town sent it.
 const RECEIPTS := [
@@ -52,10 +65,10 @@ static func transfer(row: Array, a: int, b: int) -> Array:
 	result[a] = row[a].left(-1)
 	return result
 
-static func prepare():
-	if not guide.is_empty(): return
-	var queue := [GOAL]
-	guide[GOAL] = Vector3i(-1,-1,0)
+# For the lantern tour, grow the search from the required penultimate
+# position. Mark the goal visited so a route cannot finish another way.
+static func expand(paths: Dictionary, first: Array) -> Array:
+	var queue := [first]
 	var cursor := 0
 	while cursor<queue.size():
 		var row: Array = queue[cursor]
@@ -64,9 +77,15 @@ static func prepare():
 			for b in 3:
 				if not possible(row,a,b): continue
 				var other := transfer(row,a,b)
-				if guide.has(other): continue
-				guide[other] = Vector3i(b,a,guide[row].z+1)
+				if paths.has(other): continue
+				paths[other] = Vector3i(b,a,paths[row].z+1)
 				queue.append(other)
+	return queue
+
+static func prepare():
+	if not guide.is_empty(): return
+	guide[GOAL] = Vector3i(-1,-1,0)
+	var queue := expand(guide,GOAL)
 	# Preserve traversal order for saved games. Step 97 is coprime to 838,
 	# spreading the short and long lists across a full cycle without repeats.
 	for row in queue:
@@ -77,35 +96,55 @@ static func extra_row(serial: int) -> Array:
 	prepare()
 	return extras[(serial%extras.size())*97%extras.size()]
 
+func leg() -> int:
+	return (shows-int(tracks==GOAL))%LEGS.size()
+
+func paths_for(stop: int) -> Dictionary:
+	if stop!=last_leg:
+		last_leg = stop
+		var route: Vector2i = LEGS[stop]
+		var penultimate := transfer(GOAL,route.y,route.x)
+		tour_guide = {GOAL:Vector3i(-1,-1,0)}
+		tour_guide[penultimate] = Vector3i(route.x,route.y,1)
+		expand(tour_guide,penultimate)
+	return tour_guide
+
 func initial() -> Array:
+	if index==TOUR: return extra_row(20+shows-int(tracks==GOAL))
 	if index!=EXTRA: return LISTS[index]
 	return extra_row(cleared-int(tracks==GOAL))
 
 func title() -> String:
+	if index==TOUR: return "Lantern tour    /    %d of 6"%(leg()+1)
 	if index!=EXTRA: return TITLES[index]
 	return "Extra No. %d"%(cleared+int(tracks!=GOAL))
 
 func receipt() -> String:
+	if index==TOUR: return SLIDES[leg()]
 	if index!=EXTRA: return NOTES[index]
 	var last: Vector2i = undo_stack.back()
 	return RECEIPTS[last.x][int(last.y==(last.x+2)%3)]
 
 func minimum_moves() -> int:
 	prepare()
-	return guide[initial()].z
+	return (paths_for(leg()) if index==TOUR else guide)[initial()].z
 
 func hint() -> Vector3i:
 	prepare()
-	return guide[tracks]
+	return (paths_for(leg()) if index==TOUR else guide)[tracks]
 
 func move(a: int, b: int) -> bool:
 	if tracks==GOAL or not possible(tracks,a,b): return false
+	var next := transfer(tracks,a,b)
+	if index==TOUR and next==GOAL and Vector2i(a,b)!=LEGS[leg()]: return false
 	undo_stack.append(Vector2i(b,a))
 	if undo_stack.size()>32: undo_stack.pop_front()
-	tracks = transfer(tracks,a,b)
+	tracks = next
 	moves += 1
 	if tracks==GOAL:
-		if index==EXTRA:
+		if index==TOUR:
+			shows += 1
+		elif index==EXTRA:
 			cleared += 1
 			if moves==minimum_moves(): perfect += 1
 		elif not best[index] or moves<best[index]:
@@ -120,18 +159,22 @@ func undo() -> bool:
 	return true
 
 func start(i: int):
-	if i not in range(EXTRA+1) or (i>0 and not best[i-1]): return
+	if i==TOUR:
+		if cleared<6: return
+	elif i not in range(EXTRA+1) or (i>0 and not best[i-1]): return
 	index = i
-	tracks = extra_row(cleared).duplicate() if index==EXTRA else LISTS[index].duplicate()
+	if index==TOUR: tracks = extra_row(20+shows).duplicate()
+	elif index==EXTRA: tracks = extra_row(cleared).duplicate()
+	else: tracks = LISTS[index].duplicate()
 	undo_stack.clear()
 	moves = 0
 
 func pack() -> Array:
-	return [index,best,tracks,moves,undo_stack,cleared,perfect]
+	return [index,best,tracks,moves,undo_stack,cleared,perfect,shows]
 
 func restore(data: Variant):
-	if not data is Array or data.size() not in [5,7]: return
-	if not data[0] is int or data[0] not in range(EXTRA+1): return
+	if not data is Array or data.size() not in [5,7,8]: return
+	if not data[0] is int or data[0] not in range(TOUR+1): return
 	if not data[1] is Array or data[1].size()!=9: return
 	if not data[2] is Array or data[2].size()!=3: return
 	for row in data[2]:
@@ -144,15 +187,20 @@ func restore(data: Variant):
 		if not score is int or score<0 or score>1000000000: return
 		if score and (score<guide[LISTS[i]].z or (i and not data[1][i-1])): return
 	var slot: int = data[0]
-	if slot and not data[1][slot-1]: return
-	var count = data[5] if data.size()==7 else 0
-	var medals = data[6] if data.size()==7 else 0
+	if slot and not data[1][mini(slot,EXTRA)-1]: return
+	var count = data[5] if data.size()>=7 else 0
+	var medals = data[6] if data.size()>=7 else 0
 	if not count is int or count<0 or count>1000000000: return
 	if not medals is int or medals<0 or medals>count: return
 	if count and not data[1].back(): return
+	var stops = data[7] if data.size()==8 else 0
+	if not stops is int or stops<0 or stops>1000000000: return
+	if (stops or slot==TOUR) and count<6: return
 	var solved: bool = data[2]==GOAL
-	if slot==EXTRA:
-		if data.size()!=7 or (solved and not count): return
+	if slot==TOUR:
+		if data.size()!=8 or (solved and not stops): return
+	elif slot==EXTRA:
+		if data.size()<7 or (solved and not count): return
 	elif solved and (not data[1][slot] or data[1][slot]>data[3]): return
 	if not data[4] is Array or data[4].size()>mini(data[3],32): return
 	var before: Array = data[2]
@@ -161,12 +209,22 @@ func restore(data: Variant):
 		if not action is Vector2i or not possible(before,action.x,action.y): return
 		before = transfer(before,action.x,action.y)
 		if before==GOAL: return
-	var origin: Array = extra_row(count-int(solved)) if slot==EXTRA else LISTS[slot]
+	var origin: Array
+	if slot==TOUR:
+		var serial: int = stops-int(solved)
+		origin = extra_row(20+serial)
+		if solved:
+			var route: Vector2i = LEGS[serial%LEGS.size()]
+			if data[4].is_empty() or data[4].back()!=Vector2i(route.y,route.x): return
+			if data[3]<paths_for(serial%LEGS.size())[origin].z: return
+	elif slot==EXTRA: origin = extra_row(count-int(solved))
+	else: origin = LISTS[slot]
 	if data[3]==data[4].size() and before!=origin: return
 	if slot==EXTRA and solved:
 		if data[4].is_empty() or data[3]<guide[origin].z: return
 		if data[3]==guide[origin].z and not medals: return
 		if data[3]>guide[origin].z and medals==count: return
+	shows = stops
 	cleared = count
 	perfect = medals
 	index = slot

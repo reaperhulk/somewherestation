@@ -16,7 +16,7 @@ sections = {
     "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle creek trackside engine pilot headlamp driving-wheels rods-moving engineer crew-wave cab cylinder-steam fireman express clock-parked clock-day clock-dusk keeper-waiting keeper-waving keeper-dusk ticket-window ticket-office oil-lamp lamplight",
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt station freight boarding planner first-receipt town letters dedication transfer-ticket night",
     "Freight scales": "scale-entry scale-first scale-label scale-press scale-complete freight-brands labels-telegraph freight-late",
-    "Switching yard": "yard-first yard-lift yard-hint yard-done yard-last yard-complete yard-extra yard-receipt yard-toy-0 yard-toy-2 yard-toy-5 yard-toy-8 yard-emblems",
+    "Switching yard": "yard-first yard-lift yard-hint yard-done yard-last yard-complete yard-extra yard-receipt lantern-invite lantern-order lantern-detour lantern-slide-0 lantern-slide-1 lantern-slide-2 lantern-slide-3 lantern-slide-4 lantern-home yard-toy-0 yard-toy-2 yard-toy-5 yard-toy-8 yard-emblems",
     "Window seats": "seat-invitation seat-0 seat-choice seat-1 seat-2 seat-3 seat-4 seat-5 seat-6 seat-7 seat-8 seat-connection",
     "Valley specials": "specials-waiting specials valley-0-0 valley-0-3 valley-1-1 valley-1-3 valley-2-2 valley-2-3 specials-complete",
     "Crew picnic": "picnic-invite picnic-plan picnic-grid picnic-guest picnic-music picnic-ballot picnic-orchard homeward-tickets homeward-0 homeward-1 homeward-2 homeward-3 picnic-ledge picnic-river coach-paint-first coach-paint-day coach-paint-dusk coach-paint-door",

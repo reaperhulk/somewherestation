@@ -1235,6 +1235,8 @@ func check_yard() -> bool:
 					var neighbor := Yard.transfer(row,a,b)
 					assert(Yard.transfer(neighbor,b,a)==row)
 					assert(absi(Yard.guide[neighbor].z-move.z)<=1)
+	s.yard.start(Yard.TOUR)
+	assert(s.yard.index==0)
 	s.yard.start(Yard.EXTRA)
 	assert(s.yard.index==0)
 	s.yard.start(1)
@@ -1289,6 +1291,43 @@ func check_yard() -> bool:
 		assert(s.yard.move(step.x,step.y))
 	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
 	assert(s.yard.cleared==839 and s.yard.perfect==838 and s.yard.moves==s.yard.minimum_moves()+2)
+	var old := Yard.new()
+	old.restore(s.yard.pack().slice(0,7))
+	assert(old.cleared==839 and old.perfect==838 and old.shows==0)
+	for stop in 6:
+		s.yard.start(Yard.TOUR)
+		assert(s.yard.leg()==stop and s.yard.minimum_moves()==[12,12,12,13,13,15][stop])
+		var route: Vector2i = Yard.LEGS[stop]
+		var paths: Dictionary = s.yard.paths_for(stop)
+		assert(paths.size()==900)
+		for row in paths:
+			if row==Yard.GOAL: continue
+			var step: Vector3i = paths[row]
+			assert(Yard.possible(row,step.x,step.y))
+			var next := Yard.transfer(row,step.x,step.y)
+			assert(paths[next].z==step.z-1)
+			if next==Yard.GOAL: assert(Vector2i(step.x,step.y)==route)
+			for a in 3:
+				for b in 3:
+					if not Yard.possible(row,a,b): continue
+					var other := Yard.transfer(row,a,b)
+					if other!=Yard.GOAL: assert(absi(paths[other].z-step.z)<=1)
+		for j in s.yard.minimum_moves():
+			var step: Vector3i = s.yard.hint()
+			assert(s.yard.move(step.x,step.y))
+			if j==0 or s.yard.tracks==Yard.GOAL:
+				var saved: Array = s.yard.pack().duplicate(true)
+				assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1 and s.yard.pack()==saved)
+				if j==0:
+					assert(s.yard.undo() and s.yard.tracks==s.yard.initial())
+					assert(s.yard.move(step.x,step.y))
+				else:
+					saved[7] += 1
+					var invalid := Yard.new()
+					invalid.restore(saved)
+					assert(invalid.index==0)
+		assert(s.yard.shows==stop+1 and s.yard.receipt()==Yard.SLIDES[stop])
+	assert(s.yard.cleared==839 and s.yard.perfect==838)
 	s.yard.start(0)
 	for i in 20:
 		assert(s.yard.move(0,1) and s.yard.move(1,0))

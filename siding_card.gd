@@ -53,3 +53,10 @@ func _draw():
 			draw_string(face,Vector2(x,top+38),yard.TOWNS[town],HORIZONTAL_ALIGNMENT_CENTER,114,23,PAPER)
 			if picked:
 				draw_rect(Rect2(x-3,y+2,120,51),Color("b75614"),false,2)
+	if yard.index==yard.TOUR and yard.tracks==yard.GOAL:
+		# Two cars per track leave the last column free for the glass slide.
+		var side := minf(162.,size.x-454.)
+		var frame := Rect2(441+(size.x-441-side)/2.,(size.y-side)/2.,side,side)
+		draw_rect(frame.grow(6),IRON)
+		draw_rect(frame.grow(2),GOLD,false,1)
+		draw_texture_rect_region(preload("res://art/lantern.svg"),frame,Rect2(240*yard.leg(),0,240,240))

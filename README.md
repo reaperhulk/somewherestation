@@ -97,6 +97,14 @@ After your first list the crew leaves a wooden engine on the freight office crat
 
 Extra lists one, three and six add a compass rose, orchard fence and pair of musical notes to the toy boxcars. Look for the matching signs on the crates below. Complete any extra in the fewest possible moves to earn a brass cab trim and coupling rod. Hints and undo are welcome.
 
+### Carry the magic lantern
+
+After six extras, choose **Lantern tour** in the switching yard. Edith sends a projector and painted glass slides around the valley. Sort all six cars as usual, but save the specified move for last. On the first stop, a Cottonwood car must travel from track 1 to track 2 to finish the board. You can move either Cottonwood car earlier.
+
+If the last move would take the lantern the wrong way, the car stays put. **Show a move** finds a shortest route from there, even if you have to pull a car off a ready track. The first six stops take 12 to 15 moves apiece with perfect play. Read a new scene at each stop, then start the tour again with different layouts.
+
+**Esc** keeps your board and undo history. Switching between **Extra work** and **Lantern tour** resets the unfinished board. Each mode remembers its own next puzzle. Shows leave the extra and perfect counts unchanged.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.
