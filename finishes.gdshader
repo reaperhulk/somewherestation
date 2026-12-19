@@ -49,6 +49,11 @@ void vertex(){
 		VERTEX.xz *= 1.0 + VERTEX.y*taper;
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
+	} else if (material==56.) {
+		// The counter faces west. Its two returns face north and south.
+		bool front = size.x<0.1;
+		material = (front ? NORMAL.x< -0.9 : NORMAL.z*INSTANCE_CUSTOM.w>0.9) ? -20. : 0.;
+		object_p = vec3(front ? p.zy : p.xy,(front ? size.z : size.x)*0.5);
 	} else if (material==55.) {
 		// Only the forward face carries the pilot beam or link pocket.
 		material = NORMAL.x< -0.9 ? -19. : (size.z<0.2 ? 2. : 0.);
@@ -560,6 +565,29 @@ void fragment(){
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
 		}
+	} else if (material< -19.5) {
+		// Raised cream field, a painted quirk and a four-petal stencil.
+		vec2 p = object_p.xy;
+		bool front = object_p.z<0.2;
+		if (front) { p.y -= 0.011; }
+		vec2 edge = vec2(object_p.z,front ? 0.178 : 0.16)-abs(p);
+		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0005,0.035);
+		float fine = 1.-smoothstep(0.005,0.018,aa);
+		float d = min(edge.x,edge.y);
+		float groove = 1.-smoothstep(0.002-aa,0.006+aa,abs(d-0.021));
+		float bevel = 1.-smoothstep(0.005-aa,0.010+aa,abs(d-0.032));
+		float slope = edge.x<edge.y ? -0.31*sign(p.x) : 0.43*sign(p.y);
+		ALBEDO *= (0.52+0.48*smoothstep(0.,0.046,d))*(1.+fine*(slope*bevel-0.68*groove));
+		// Repeat the same stencil along the wider return panels.
+		if (!front) { p.x -= 0.21*clamp(round(p.x/0.21),-1.,1.); }
+		vec2 q = vec2(max(abs(p.x),abs(p.y)),min(abs(p.x),abs(p.y)));
+		float leaf = abs(q.x-0.040)+1.65*q.y;
+		float petals = 1.-smoothstep(0.022-aa,0.026+aa,leaf);
+		float lining = 1.-smoothstep(0.001-aa,0.004+aa,abs(d-0.047));
+		float heart = 1.-smoothstep(0.009-aa,0.014+aa,length(q));
+		float ink = fine*(0.66+0.32*wear);
+		ALBEDO = mix(ALBEDO,vec3(0.026,0.092,0.058),max(lining,petals)*ink);
+		ALBEDO = mix(ALBEDO,vec3(0.48,0.12,0.024),heart*ink);
 	} else if (material< -18.5) {
 		vec2 p = object_p.xy;
 		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0006,0.028);

@@ -9,6 +9,7 @@ func check_trip():
 	root.add_child(game)
 	assert(not game.persist)
 	assert(check_roof())
+	assert(check_bay())
 	assert(check_wave(game))
 	assert(check_steps(game))
 	assert(check_contacts(game))
@@ -732,6 +733,24 @@ func check_roof() -> bool:
 				var hit := bottom.lerp(top,inverse_lerp(bottom.y,top.y,0.5))
 				assert(absf(hit.x)<0.5 and absf(hit.z)<0.5)
 	return true
+
+func check_bay() -> bool:
+	var bay = preload("res://model.gd").new()
+	bay.ticket_window()
+	var fronts := 0
+	var sides := 0
+	for shape in [0,5]:
+		for part in bay.groups[shape]:
+			if part[2].r!=bay.BAY_PANEL: continue
+			var panel: Transform3D = part[0]
+			if shape==0:
+				assert(panel.basis.x.length()<0.1 and panel.basis.z.length()<0.4)
+				fronts += 1
+			else:
+				assert(panel.basis.x.length()>0.4 and part[2].a==signf(panel.origin.z-4.1))
+				sides |= 1 if part[2].a<0 else 2
+	bay.free()
+	return fronts==4 and sides==3
 
 func check_depot(scenery):
 	for batch in scenery.depot_batches:

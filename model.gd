@@ -74,6 +74,7 @@ const GAUGE := 39
 const COACH_WALL := 40
 const BOXCAR := 42
 const CLERESTORY := 44
+const BAY_PANEL := 56
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -1145,14 +1146,14 @@ func ticket_window():
 	for j in 4:
 		var z := -0.45+0.3*j
 		part(bay+Vector3(-0.54,0.97,z),Vector3(0.035,0.72,0.244),"e49b42",Vector3.ZERO,4,OFFICE,10+j)
-		part(bay+Vector3(-0.54,0.28,z),Vector3(0.04,0.39,0.24),"f2d29a")
+		part(bay+Vector3(-0.54,0.28,z),Vector3(0.04,0.39,0.24),"f2d29a",Vector3.ZERO,0,BAY_PANEL)
 	for y in [0.52,1.13,1.38]:
 		part(bay+Vector3(-0.58,y,0),Vector3(0.09,0.047,1.4),GREEN)
 	# Panel mouldings, an oak counter and an attic vent over the bay.
 	for side in [-1,1]:
 		part(bay+Vector3(-0.55,0.933,0.646*side),Vector3(0.085,1.22,0.085),"365842")
 		part(bay+Vector3(0,0.53,0.71*side),Vector3(1.15,0.061,0.13),"3f6046",Vector3.ZERO,5)
-		part(bay+Vector3(0,0.27,0.69*side),Vector3(0.79,0.32,0.034),"dfb780",Vector3.ZERO,5)
+		part(bay+Vector3(0,0.27,0.69*side),Vector3(0.79,0.32,0.034),"dfb780",Vector3.ZERO,5,BAY_PANEL,side)
 	part(bay+Vector3(-0.62,0.558,0),Vector3(0.166,0.041,1.48),"966134")
 	part(bay+Vector3(-0.56,0.062,0),Vector3(0.092,0.09,1.41),"365842")
 	part(Vector3(-3.882,2.242,4.1),Vector3(0.074,0.397,0.356),GREEN)
