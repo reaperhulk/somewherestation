@@ -23,16 +23,24 @@ func at_crates() -> bool:
 	if not g.street_mode or g.porch!=0 or not g.street or not g.street.brands: return false
 	return g.focus==g.Model.Labels.FOCUS+Vector3.UP*(0.13 if g.street.toy else 0.)
 
+func at_cider() -> bool:
+	var g = ui.game
+	return g.street_mode and g.porch<0 and g.focus==g.Model.CIDER_FOCUS and ui.s.cider.filled()>0
+
 func available() -> bool:
 	var game = ui.game
+	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_cider():
+		return game.distance>=2.6 and game.distance<=6.0 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.42
 	if at_crates():
-		return not game.moving and not game.special and ui.controls.visible and ui.page=="" and game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.8 and game.pitch<0.65
+		return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.8 and game.pitch<0.65
 	var display: bool = (at_tiles() and game.scenery.tiles!=null) or (game.focus==game.PinCase.FOCUS and game.scenery.pins!=null)
-	return display and not game.moving and not game.special and ui.controls.visible and ui.page=="" and game.distance<=2.5 and absf(angle_difference(game.yaw,-PI/2))<0.8 and game.pitch<0.5
+	return display and game.distance<=2.5 and absf(angle_difference(game.yaw,-PI/2))<0.8 and game.pitch<0.5
 
 func sync():
 	visible = available()
 	if visible:
+		if at_cider(): selected = clampi(selected,0,ui.s.cider.filled()-1)
 		queue_redraw()
 	else:
 		pressed = -1
@@ -43,6 +51,8 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_cider():
+		return g.camera.unproject_position(g.street.to_global(g.Model.cider_label(index)+Vector3.UP*y))
 	if at_crates():
 		return g.camera.unproject_position(g.Model.Labels.crate(index)+Vector3(0,y,0.225))
 	if at_tiles():
@@ -53,6 +63,14 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_cider():
+		var base: Vector3 = g.street.to_global(g.Model.cider_label(0))
+		var ray := camera.project_ray_normal(point)
+		if ray.z>=0: return -1
+		var offset := camera.project_ray_origin(point)-base
+		var hit := offset-ray*(offset.z/ray.z)
+		var index := roundi(hit.x/g.Model.LABEL_STEP)
+		return index if index in range(ui.s.cider.filled()) and absf(hit.y)<=0.095 else -1
 	if at_crates():
 		var eye := camera.project_ray_origin(point)
 		var direction := camera.project_ray_normal(point)
@@ -79,6 +97,9 @@ func slot(point: Vector2) -> int:
 
 func visit(index: int):
 	select(index)
+	if at_cider():
+		ui.open("cider_story")
+		return
 	if at_crates():
 		if not ui.s.scales.available(ui.s,index): return
 		ui.scale_return = ""
@@ -108,7 +129,8 @@ func handle(event: InputEvent) -> bool:
 			select(3*posmod(column,3)+posmod(row,3))
 			return true
 		if event.keycode in [KEY_LEFT,KEY_RIGHT]:
-			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),9))
+			var count: int = ui.s.cider.filled() if at_cider() else 9
+			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
 			return true
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
 			visit(selected)
@@ -141,7 +163,10 @@ func _draw():
 	var town := selected/3
 	var nameplate: String = ui.s.TOWNS[town]+"   /   "+mail.WRITERS[selected]
 	var action := "Answer letter"
-	if at_crates():
+	if at_cider():
+		nameplate = ui.s.cider.ORDERS[selected][0]
+		action = "Read shipping labels"
+	elif at_crates():
 		nameplate = ui.s.CARGO[town][selected%3]
 		action = "Weigh shipment"
 		if ui.s.spares.dates[selected]:

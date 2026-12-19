@@ -1091,7 +1091,8 @@ func end_platform_view():
 
 func cider_view():
 	street_view()
-	focus = Vector3(-1.07,0.955,1.61)
+	desk.guide.select(maxi(0,service.cider.filled()-1))
+	focus = Model.CIDER_FOCUS
 	yaw = -0.16
 	pitch = 0.135
 	distance = 4.35

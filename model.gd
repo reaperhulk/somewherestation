@@ -1073,6 +1073,12 @@ func show_fair(enabled: bool):
 		if detail:
 			detail.visible = enabled
 
+const CIDER_FOCUS := Vector3(-1.07,0.955,1.61)
+const LABEL_STEP := 0.321
+
+static func cider_label(index: int) -> Vector3:
+	return Vector3(CIDER_FOCUS.x+(index-2.5)*LABEL_STEP,1.438,2.246)
+
 func venue(i: int, editions: Array, recipes: int, orders := 0):
 	if fair_offsets.is_empty():
 		for group in groups:
@@ -1132,10 +1138,10 @@ func venue(i: int, editions: Array, recipes: int, orders := 0):
 	# Shipping tags hang in batches of three from the awning. Their
 	# colors record the destination of each cask, in recipe order.
 	for j in orders:
-		var center := x+(j-2.5)*0.321
+		var center := cider_label(j)
 		for k in 3:
 			var town: int = preload("res://cider_orders.gd").ROUTES[j][k]
-			var at := Vector3(center+0.089*(k-1),1.438,2.246)
+			var at := center+Vector3.RIGHT*(0.089*(k-1))
 			var tilt := Vector3(0,0,0.06*sin(j*3+k))
 			part(at,Vector3(0.079,0.15,0.012),"ffe2aa",tilt,5)
 			part(at+Vector3(0,-0.035,0.009),Vector3(0.064,0.061,0.009),["b53521","197a70","32558d"][town],tilt,5)

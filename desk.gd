@@ -639,6 +639,8 @@ func open(which: String):
 				cider_pick = -1
 				cider_message = ""
 			cider_orders()
+		"cider_story":
+			cider_story()
 		"cider":
 			cider_book()
 		"festival":
@@ -1564,6 +1566,17 @@ func build_venue(i: int):
 		game.play_effect(preload("res://audio/bell.wav"))
 		close()
 		game.store_progress()
+
+func cider_story():
+	var c = s.cider
+	var index: int = guide.selected
+	heading(c.ORDERS[index][0])
+	label(sheet,"Inés’s shipping labels    /    Order %d"%(index+1),19,GREEN,true)
+	for i in 3:
+		var town: int = c.ROUTES[index][i]
+		label(sheet,"%s from %s    →    %s"%[c.FLAVORS[i],s.TOWNS[i],s.TOWNS[town]],18,["993822","19664f","32558d"][town],true)
+	copy(c.ORDERS[index][2])
+	button(sheet,"Back to the cider stall",close,INK)
 
 func cider_book():
 	heading("Inés’s cider recipes")

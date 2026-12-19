@@ -223,7 +223,7 @@ After you earn the copper urn, open **Inés’s cider recipes → Cider orders**
 * The order adds $12 to each matching paid trip. Deliver the three casks in any order. Other trains and donations leave the casks at the stall.
 * Return through **Station notes** while sorting or shipping. The game saves every swap and delivery. Once the third cask arrives, return to **Cider orders** to read the story and take the next order.
 
-Inés hangs three labels from the striped awning for each filled order. Read each group from left to right for chile, honey and pear. Red goes to Red Bluff, green to Cottonwood and blue to Silver Bend.
+Inés hangs three labels from the striped awning for each filled order. Read each group from left to right for chile, honey and pear. Red goes to Red Bluff, green to Cottonwood and blue to Silver Bend. Choose **Visit the cider stall** and click any group to read its delivery story again. You can also use **← / →** and **Return**. **Esc** takes you back to the stall.
 
 ### North Row
 
