@@ -322,3 +322,31 @@ def boxcar(contacts):
 render("lift", .15, boxcar([(0, 542, .48), (.025, 728, .62)]))
 render("set_down", .21, boxcar([(0, 365, .78), (.037, 244, .91), (.059, 465, .21)]))
 render("roll_back", .26, boxcar([(0, 470, .5), (.044, 383, .57), (.107, 294, .7)]))
+
+
+def tag(t, noise):
+    # Stiff card slides over wood and pulls the little brass eyelet taut.
+    slide = .39*noise*sin(tau*.5*min(1,t/.156))**2*(1+.24*sin(tau*71*t))
+    u = max(0,t-.122)
+    ring = .13*sin(tau*1820*u)+.054*sin(tau*2990*u)
+    return slide + ring*exp(-36*u) + .19*sin(tau*302*u)*exp(-54*u)
+
+
+def pencil(strokes):
+    def sample(t, noise):
+        sound = 0.
+        for start, duration, pressure in strokes:
+            u = t-start
+            if not 0 < u < duration:
+                continue
+            # Tip touches down, then catches on the grain as pressure changes.
+            tap = .17*sin(tau*614*u)*exp(-115*u)
+            grain = 1+.28*sin(tau*(108*u+191*u*u))+.17*sin(tau*61*u)
+            sound += pressure*(tap + .48*noise*grain*sin(tau*.5*u/duration))
+        return sound
+    return sample
+
+
+render("tag", .26, tag)
+render("check_mark", .30, pencil([(0,.061,.87),(.085,.185,1.)]))
+render("loop_mark", .34, pencil([(0,.20,.91),(.252,.054,1.)]))

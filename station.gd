@@ -28,6 +28,9 @@ var cars := []
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
 var desk_voices: Array[AudioStreamPlayer] = []
+const TAG = preload("res://audio/tag.wav")
+const CHECK_MARK = preload("res://audio/check_mark.wav")
+const LOOP_MARK = preload("res://audio/loop_mark.wav")
 const LEAF = preload("res://audio/leaf.wav")
 const UNFOLD = preload("res://audio/unfold.wav")
 const PUNCH = preload("res://audio/punch.wav")
@@ -342,7 +345,7 @@ func desk_sound(sample: AudioStream, pitch := 1.0):
 		add_child(player)
 		desk_voices.append(player)
 	player.stream = sample
-	player.volume_db = -21 if sample==LEAF or sample==UNFOLD else -15
+	player.volume_db = -21 if sample==LEAF or sample==UNFOLD or sample==TAG else -15
 	player.pitch_scale = pitch
 	player.play()
 

@@ -764,7 +764,9 @@ At the desk, turning over a ticket or a Gazette page makes a short rustle. Openi
 
 The switching yard shares these two players. Lifting a car gives a light wooden click. Setting it down sounds both axles against the board. Track 1 has the lowest pitch and track 3 the highest. Undo rolls the wheels back in three beats. Finishing a puzzle rings the station bell.
 
-The Linux sound test covers page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
+Opening a freight tag slides the card across the desk with a faint ring from its brass eyelet. The first choice makes a short pencil stroke followed by a long one. The second draws a loop and taps the card. You can mark the tag while it’s still sliding.
+
+The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 

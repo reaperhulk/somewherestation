@@ -256,5 +256,23 @@ func listen():
 			assert(lute.voices.all(func(voice): return not voice.playing))
 		if frame==156: lute.strike(2)
 		await process_frame
+	# Isolate both pencil rhythms, then mark a tag while it is still moving.
+	game.service.stamps.fill(3)
+	for frame in 84:
+		match frame:
+			0: desk.read_tag(0)
+			12:
+				game.muted = false
+				desk.read_tag(0)
+			24: desk.mark_tag(0)
+			36: desk.read_tag(1)
+			48: desk.mark_tag(1)
+			60:
+				desk.read_tag(2)
+				desk.mark_tag(1)
+				assert(game.desk_voices.all(func(voice): return voice.playing))
+			63: game.toggle_sound()
+			72: desk.read_tag(0)
+		await process_frame
 	print("Valley recording finished")
 	quit()

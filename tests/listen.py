@@ -208,3 +208,19 @@ for beat, digit in enumerate("324211232421"):
         # must have decayed by at least 12 dB without a new attack.
         assert max(bass.values()) < max(4., previous*.25)
     previous = max(bass.values())
+
+# Freight card, check and loop. The loop ends with an isolated pencil tap.
+assert len(audio)>=48000*124.45
+assert energy(121,121.4)<2 and energy(123.72,124.45)<2
+for i, action in enumerate(("Slide", "Check", "Slide", "Loop", "Slide and loop")):
+    at = 121.5 + i*.5 - 1/24
+    level = energy(at,at+.2)
+    print(f"{action} RMS {level**.5:.1f}")
+    assert 1000 < level < 1000000 and energy(at+.38,at+.46)<2
+    if action in ("Check", "Loop"):
+        sweep = energy(at+.14,at+.18)
+        tap = energy(at+.27,at+.31)
+        if action=="Check":
+            assert sweep>10000 and tap<sweep*.1
+        else:
+            assert tap>10000 and tap>energy(at+.21,at+.24)

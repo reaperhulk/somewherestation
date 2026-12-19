@@ -1672,13 +1672,14 @@ func tag_cell(i: int):
 
 func read_tag(i: int):
 	if not s.tags.available(s,i): return
+	game.desk_sound(game.TAG)
 	tag_index = i
 	tag_return = "boxcar" if page=="" and not game.moving and guide.at_marks() else page
 	open("freight_tag")
 
 func mark_tag(pick: int):
 	if page!="freight_tag" or not s.tags.choose(s,tag_index,pick): return
-	game.play_effect(preload("res://audio/clack.wav"))
+	game.desk_sound(game.CHECK_MARK if pick==0 else game.LOOP_MARK)
 	open("freight_tag")
 	game.store_progress()
 
