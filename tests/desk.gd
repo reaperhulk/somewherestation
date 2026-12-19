@@ -7952,6 +7952,10 @@ func check_pipes():
 		game.record_train = true
 		game._process(.12)
 		game.record_train = false
+		# One simulated trip can start and mute a WAV in the very same
+		# frame. Let the dummy mixer consume the start before testing M.
+		await process_frame
+		await create_timer(.08).timeout
 		assert(rack.cursor==1 and rack.voices[1].playing)
 		var slot: int = rack.pivots[1][1]
 		if render: assert(rack.batches[1].get_instance_transform(slot)!=rack.resting[slot])
@@ -7983,3 +7987,5 @@ func check_pipes():
 		assert(not line.open)
 		game._process(5.)
 	await process_frame
+	# Drain the final stopped playback before the suite exits.
+	await create_timer(.25).timeout

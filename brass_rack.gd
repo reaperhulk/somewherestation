@@ -1,6 +1,7 @@
 extends "res://model.gd"
 
 const CENTER := Vector3(-26.91,1.51,3.88)
+const RANGE := 28.
 const TONES = [preload("res://audio/dock_0.wav"),preload("res://audio/dock_1.wav"),preload("res://audio/dock_2.wav")]
 var order := []
 var strokes := []
@@ -10,6 +11,7 @@ var resting := []
 var elapsed := -1.
 var beat := .54
 var cursor := 0
+var swinging := 0
 
 func build(sequence: Array):
 	order = sequence
@@ -48,7 +50,7 @@ func build(sequence: Array):
 	for piece in groups[1]: resting.append(piece[0])
 	finish(true)
 	for node in get_children():
-		if node is MultiMeshInstance3D: node.visibility_range_end = 28.
+		if node is MultiMeshInstance3D: node.visibility_range_end = RANGE
 
 func silence():
 	for player in voices.values(): player.stop()
@@ -62,8 +64,9 @@ func tilt(i: int, angle: float):
 
 func stop():
 	silence()
-	if elapsed>=0.:
-		for i in order: tilt(i,0.)
+	for i in order:
+		if swinging&(1<<i): tilt(i,0.)
+	swinging = 0
 	elapsed = -1.
 
 func ring(recital: bool):
@@ -84,11 +87,20 @@ func advance(game, delta: float):
 			player.volume_db = -17. if game.moving else -11.
 			player.play()
 		cursor += 1
+	# Keep sound and the strike clock live beyond the mesh range. A
+	# two-unit margin covers both batches' bounds and the camera offset.
+	var near: bool = game.camera.position.distance_squared_to(global_position)<(RANGE+2.)*(RANGE+2.)
+	var active := 0
 	for i in order:
 		var angle := 0.
-		for j in cursor:
-			if strokes[j]!=i: continue
-			var age := elapsed-j*beat
-			if age<1.5: angle += .136*sin(12.*age)*exp(-3.3*age)
-		tilt(i,angle)
+		if near:
+			for j in cursor:
+				if strokes[j]!=i: continue
+				var age := elapsed-j*beat
+				if age<1.5:
+					active |= 1<<i
+					angle += .136*sin(12.*age)*exp(-3.3*age)
+		# Write the rest transform exactly once after the last swing.
+		if (active|swinging)&(1<<i): tilt(i,angle)
+	swinging = active
 	if elapsed>=(strokes.size()-1)*beat+1.5: elapsed = -1.

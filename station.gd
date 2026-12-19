@@ -690,7 +690,7 @@ func configure():
 # Small camera moves within the booking hall should not resize shadow
 # maps. Keep the whole line lit when riding through this same volume.
 const DEPOT_BOUNDS := AABB(Vector3(-4.9,.35,3.4),Vector3(6.9,1.85,2.95))
-enum ShadowRange { VALLEY, DEPOT, DETAIL }
+enum ShadowRange { VALLEY, PLATFORM, DETAIL }
 var shadow_range := -1
 var shadow_tier := -1
 
@@ -698,8 +698,11 @@ func frame_shadows():
 	var zone := ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
-	elif distance<=6.25 and not follow and not street_mode and not scenery.cut_open and DEPOT_BOUNDS.has_point(focus):
-		zone = ShadowRange.DEPOT
+	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
+		var chart = desk.ride_map
+		var depot := distance<=6.25 and DEPOT_BOUNDS.has_point(focus)
+		if depot or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
+			zone = ShadowRange.PLATFORM
 	if zone==shadow_range and quality==shadow_tier: return
 	shadow_range = zone
 	shadow_tier = quality
@@ -709,7 +712,7 @@ func frame_shadows():
 		ShadowRange.DETAIL:
 			sun.directional_shadow_max_distance = 12. if ultra else 8.
 			sun.directional_shadow_split_1 = .35
-		ShadowRange.DEPOT:
+		ShadowRange.PLATFORM:
 			sun.directional_shadow_max_distance = 18. if ultra else 12.
 			# Keep the original 7.5-unit near cascade for fine brasswork.
 			sun.directional_shadow_split_1 = 7.5/18.

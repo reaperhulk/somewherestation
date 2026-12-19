@@ -14,6 +14,7 @@ func check_trip():
 	assert(check_steps(game))
 	assert(check_hems(game))
 	assert(check_contacts(game))
+	assert(check_rack(game))
 	assert(check_driver_detail(game))
 	assert(check_stones(game))
 	game.set_process(false)
@@ -1260,6 +1261,20 @@ func check_lanterns(game) -> bool:
 			game.follow = false
 			game.frame_shadows()
 			assert(game.sun.directional_shadow_max_distance==span)
+		var chart = game.desk.ride_map
+		for target in [chart.WEST,chart.EAST,chart.LIFT]:
+			game.focus = target
+			game.distance = 7.5
+			game.update_view()
+			assert(game.sun.directional_shadow_max_distance==span)
+			game.follow = true
+			game.frame_shadows()
+			assert(game.sun.directional_shadow_max_distance==75.)
+			game.follow = false
+			game.distance = 7.6
+			game.update_view()
+			assert(game.sun.directional_shadow_max_distance==75.)
+		game.focus = game.OFFICE_FOCUS
 		game.distance = 6.3
 		game.update_view()
 		assert(game.sun.directional_shadow_mode==level and game.sun.directional_shadow_max_distance==75)
@@ -1340,4 +1355,53 @@ func check_stones(game) -> bool:
 	camera.free()
 	stones.configure(game.quality)
 	stones.frame(game.camera)
+	return true
+
+class PipeLog extends "res://brass_rack.gd":
+	var writes := 0
+	var angles := [0.,0.,0.]
+	func tilt(i: int, angle: float):
+		writes += pivots[i][2]-pivots[i][1]
+		angles[i] = angle
+
+func check_rack(game) -> bool:
+	var rack := PipeLog.new()
+	game.add_child(rack)
+	rack.build([1,2,0])
+	var origin: Vector3 = game.camera.position
+	for recital in [false,true]:
+		for rate in [12,60,120]:
+			rack.ring(recital)
+			game.camera.position = rack.CENTER+Vector3.BACK*4.
+			rack.writes = 0
+			var frames := 0
+			while rack.elapsed>=0. and frames<rate*5:
+				rack.advance(game,1./rate)
+				frames += 1
+				for i in 3:
+					var expected := 0.
+					if rack.elapsed>=0.:
+						for j in rack.strokes.size():
+							var age := rack.elapsed-j*rack.beat
+							if rack.strokes[j]==i and age>=0. and age<1.5:
+								expected += .136*sin(12.*age)*exp(-3.3*age)
+					assert(is_equal_approx(expected,rack.angles[i]))
+			assert(rack.elapsed<0. and not rack.swinging and rack.writes<frames*21)
+			if rate==60: print("Chime transforms ",frames*21," -> ",rack.writes)
+	rack.ring(false)
+	rack.advance(game,.12)
+	assert(rack.swinging==2 and rack.angles[1]!=0.)
+	game.camera.position = origin+Vector3.BACK*100.
+	rack.advance(game,.1)
+	assert(not rack.swinging and rack.angles==[0.,0.,0.])
+	rack.writes = 0
+	rack.advance(game,.56)
+	assert(not rack.writes and rack.cursor==2)
+	game.camera.position = rack.CENTER+Vector3.BACK*4.
+	rack.advance(game,.1)
+	assert(rack.swinging==6 and rack.writes==14)
+	rack.stop()
+	assert(rack.angles==[0.,0.,0.] and not rack.swinging)
+	game.camera.position = origin
+	rack.free()
 	return true

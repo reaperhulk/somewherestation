@@ -1414,6 +1414,27 @@ Across the 12 daylight and dusk comparisons, visible geometry counts stayed iden
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/depot_budget.gd -- --integration
 ```
 
+### Branch platforms and dock chimes
+
+The stationary platform cameras at Red Bluff, Cottonwood and Silver Bend use the depot shadow settings within 7.5 units of their subjects. Distant shadows fade earlier in those close-ups. Ride cameras and the full railway keep the longer shadow range.
+
+At 960 × 540 on Linux software Vulkan, the following daylight counts changed when switching from valley shadows to platform shadows. Each cell counts shadow draw calls only.
+
+| Platform | Eco | Balanced | Ultra |
+| --- | --- | --- | --- |
+| Red Bluff chimes | 4 → 4 | 6 → 4 | 7 → 6 |
+| Red Bluff freight | 14 → 14 | 28 → 14 | 30 → 28 |
+| Cottonwood passengers | 19 → 19 | 31 → 19 | 32 → 31 |
+| Silver Bend lift | 23 → 22 | 36 → 22 | 43 → 36 |
+
+The test compares camera and shadow geometry separately across all presets in daylight and at dusk. It also checks that hiding the chime rack in the whole-railway view changes neither count. To repeat the measurements and save the paired images under `build/dock-*`, run
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration
+```
+
+Each pipe updates its seven moving parts while swinging and resets them once at rest. Beyond 30 units the sound continues while the animation skips those writes. At 60 simulated steps per second a three-note arrival dropped from 3,381 to 1,911 transform updates, and a six-note recital from 4,998 to 3,374. The railway suite compares each pipe angle against the full motion at 12, 60 and 120 steps per second. Mac frame rates still require hardware measurements.
+
 The nine crate labels and their destination tags share one surface and one texture. Each tag uses five vertices and three triangles. A full stack has 81 vertices and 45 triangles. The lettering comes from the town names at the top of the original labels. With the controls hidden, a 1280 × 720 Linux software Vulkan capture stayed at 21 draw calls as the stack went from zero to nine tags. The primitive count rose from 66,560 to 66,587.
 
 The camera skips the crate labels and Gazette print only when the solid depot wall covers their entire bounds. The telegraph poles and wire still draw. A matched 1280 × 720 Balanced capture of the lanterns at dusk went from 47 calls and 136,934 primitives to 41 and 112,390. Four fewer shadow calls account for 24,498 primitives. The two hidden print surfaces account for another 46. This measurement excludes texture sampling cost.
