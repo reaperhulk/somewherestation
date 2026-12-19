@@ -25,6 +25,22 @@ const REVIEWS := [
 	"The blacksmith rode the barrel through two encores. His mare watched from the door, chewing the ribbon on his prize.",
 	"The barrel broke loose. The children kept up the gallop all the way to the school gate, where the rider finally dismounted."
 ]
+const MUSIC := ["Rain on Tin","The Orchard Owl","Six Half Gourds"]
+const SOUNDS := [
+	"Listen for peas falling on tin as the river winds across the stage.",
+	"An owl calls from the orchard between the hammered notes.",
+	"Two halves of a gourd give the wooden horse its gallop."
+]
+const CURTAIN := 25.6
+
+func recording(i: int) -> AudioStream:
+	if i not in range(6) or not dates[i]: return null
+	return load("res://audio/play_%d_%d.ogg"%[i/2,i%2])
+
+func perform(game, i: int, offset: float):
+	var score := recording(i)
+	if score: game.porch_music.begin(game,score,offset)
+
 var prep := [0,0]
 var dates := [0,0,0,0,0,0]
 
@@ -79,7 +95,10 @@ func restore(s, raw: Variant):
 func page(ui):
 	var s = ui.s
 	ui.heading(TITLES[play()])
-	ui.copy("The players need a set at Red Bluff and a rehearsal at Cottonwood. Do either first. Then bring an audience on the Valley Limited.")
+	if prep.has(0):
+		ui.copy("The players need a set at Red Bluff and a rehearsal at Cottonwood. Do either first. Then bring an audience on the Valley Limited.")
+	else:
+		ui.copy("Choose the audience for "+MUSIC[play()]+". Red Bluff brings hammered strings for the last verse. Cottonwood brings a flute.")
 	for side in 2:
 		if prep[side]:
 			ui.copy("Day %d    •    "%prep[side]+SCENES[play()][side])
@@ -114,4 +133,15 @@ func review(ui):
 	ui.heading(TITLES[i/2])
 	ui.copy("From "+ui.s.TOWNS[i%2]+"    •    Day %d"%dates[i])
 	ui.copy(REVIEWS[i])
+	var music = ui.game.porch_music
+	ui.label(ui.sheet,MUSIC[i/2]+"    /    "+("Flute" if i%2 else "Hammered strings"),20,ui.GREEN,true)
+	ui.copy(SOUNDS[i/2])
+	if music.unavailable(ui.game):
+		if ui.game.muted: ui.copy("Press M to turn sound back on.")
+		elif not music.level: ui.copy("Turn on Station music in Settings to listen.")
+		else: ui.copy("Come back after the concert.")
+	else:
+		ui.button(ui.sheet,"Play the score    /    39 seconds",perform.bind(ui.game,i,0.),ui.RED)
+		ui.button(ui.sheet,"Hear the last verse",perform.bind(ui.game,i,CURTAIN))
+		ui.button(ui.sheet,"Stop music",music.silence)
 	ui.button(ui.sheet,"Audience letters",ui.open.bind("reviews"),ui.INK)

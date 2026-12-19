@@ -69,6 +69,10 @@ After the Main Street dedication, open **A → Town work → The players**. Thre
 
 After both preparations, take the **Valley Limited** with Red Bluff passengers and Cottonwood freight, or swap them. The passengers decide the ending. Read their letter under **The players → Audience letters**. Try the other audience when the play comes round again to collect all six endings. Encores update the date on that letter. Fares stay the same, and you can take unrelated trips between acts. The game saves each stage on departure.
 
+On premiere and encore trains the usual Valley Limited music gives way to the play’s score. Listen for peas tapping a tin cup in *Rain on Tin*, a call in the dark in *The Orchard Owl*, and the gourd gallop in *Six Half Gourds*. Each piece leaves room for both platform bells. In the last verse Red Bluff answers with hammered strings and Cottonwood with a flute.
+
+Open an audience letter to replay its entire score or jump to the last verse. Letters already in your save unlock their music too. Playback uses **Station music** and **M** mutes it with the other sounds.
+
 ### Follow a train
 
 On the Red Bluff, Juniper Halt, Silver Bend, Cottonwood or Valley Limited train, press **A** or click **Trip** for a live map. The red dot follows the engine. The gold ring marks the next platform. The countdown shows when the coach or boxcar will arrive, then how long the train will wait.
@@ -142,7 +146,7 @@ The second pairing needs the Copper Hotel. Each paid through trip can open its B
 
 The train runs for about 39 seconds. It takes the western turnout, stops at Red Bluff, follows the cut below Silver Bend and crosses the eastern trestles for Cottonwood. Press **F** to leave or rejoin the ride camera. Each stop gets three seconds for the booked car to unload. The trip earns the quoted fare once and advances one day. Departure saves both deliveries. Reopening the game puts the train back at the depot. Timed photographs still use **4**.
 
-The coach decides the music. Take passengers to Cottonwood to hear the harmonica pass its melody to the flute in *The Valley Limited*. Take passengers to Red Bluff for *Brass Wire*, a hammered-string tune over fingerpicked guitar. Both pieces leave room for the station bells.
+Outside the traveling players’ performances, the coach decides the music. Take passengers to Cottonwood to hear the harmonica pass its melody to the flute in *The Valley Limited*. Take passengers to Red Bluff for *Brass Wire*, a hammered-string tune over fingerpicked guitar. Both pieces leave room for the station bells.
 
 Open **6 → Valley Limited → Music of the Limited** to replay either tune once you’ve earned a paid ticket to its town. All six clockwork tickets unlock *Two Tickets*, which brings the two melodies together. Existing tickets count. You can also open the collection from **A → Music of the valley**. You can leave the music playing as you look around or choose **Stop music**.
 
@@ -1067,6 +1071,8 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
+
+Run `python3 tests/play_music.py` with NumPy and FFmpeg with libvorbis to regenerate the six theater recordings. It checks the decoded length, peak levels, both bell windows, shared openings and distinct endings.
 
 Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/last_light.py` to regenerate the three synchronized parts of *Last Light* and `bash tests/light_preview.sh` to make the fourteen gallery MP3s. Run `python3 tests/little_music.py` to regenerate the six phrases of *The Little Limited*. Then run `python3 tests/requests_music.py` to mix in the three school visitors. Keep WAV compression disabled for both recordings so the game can cut it at exact sample boundaries. Run `python3 tests/limited_music.py` for *The Valley Limited*, *Brass Wire* and *Two Tickets*. Run `python3 tests/bandstand_music.py` to render the six synchronized tracks of *Echoes at Silver Bend*, including the two guest parts. Run `python3 tests/silver_music.py` for *The Fountain Steps*. Run `python3 tests/orchard_music.py` to render the six interchangeable phrases and ending of *Six Trees by the Creek*. Run `python3 tests/town_music.py` to mix the four parts of *Nine Miles Home* and check all seven arrangements after encoding. Each train plays a single stereo stream. Run `python3 tests/juniper_music.py` for *Around the Bend* and `python3 tests/east_music.py` for *The Schoolhouse Run*. Run `python3 tests/dock_music.py` for the brass pipes at Red Bluff. Then run `python3 tests/brass_music.py` for all six versions of *Brass at Sundown* and `python3 tests/check_brass.py` to verify the recorded pitches, duration and peak levels. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 

@@ -431,7 +431,12 @@ func run_through():
 	through.start(self)
 	var passenger: int = service.manifest[0]
 	act(3)
-	if (persist or record_train) and moving: porch_music.begin(self,Through.score(passenger))
+	if (persist or record_train) and moving:
+		# Dispatch records the audience and advances to the next play.
+		# Use today's dated letter for both the premiere and any encores.
+		var letter: int = service.players.dates.find(service.day-1)
+		if letter>=0: service.players.perform(self,letter,0.)
+		else: porch_music.begin(self,Through.score(passenger))
 	engine_view()
 	update_view()
 
@@ -1018,6 +1023,10 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="review" and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			toggle_sound()
+			desk.open("review")
+			return
 		if desk.page=="last_light" and event.keycode in [KEY_1,KEY_2,KEY_3]:
 			porch_music.light.toggle(desk,event.keycode-KEY_1)
 			return

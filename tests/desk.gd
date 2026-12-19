@@ -8103,7 +8103,13 @@ func check_players():
 		press("Book both fares")
 		press("Fill the tender")
 		assert(root.gui_get_focus_owner().text=="The players")
+		game.record_train = i==2
 		press("Depart")
+		game.record_train = false
+		if i==2:
+			assert(game.porch_music.playing and game.porch_music.stream==s.players.recording(1))
+			await create_timer(.18).timeout
+			game.porch_music.silence()
 		assert(game.moving and s.day==23+i)
 		game._process(game.branch_line().duration+.1)
 	assert(s.players.dates[1]==24 and s.players.play()==1)
@@ -8114,6 +8120,22 @@ func check_players():
 	press("A River of Blue")
 	assert(ui.page=="review" and ui.review_index==1)
 	await capture("players-letter")
+	var music = game.porch_music
+	press("Hear the last verse")
+	await create_timer(.18).timeout
+	assert(music.stream==s.players.recording(1) and music.playing and music.get_playback_position()>=25.)
+	press("Stop music")
+	assert(not music.playing)
+	press("Play the score")
+	await create_timer(.18).timeout
+	assert(music.playing and music.get_playback_position()<10.)
+	case_key(KEY_M)
+	assert(game.muted and not music.playing and ui.page=="review")
+	await capture("players-muted")
+	case_key(KEY_M)
+	assert(not game.muted and not music.playing)
+	assert(s.day==25 and s.players.dates[1]==24)
+	await create_timer(.2).timeout
 	for target in ["reviews","playbill","branch_jobs","atlas"]:
 		case_key(KEY_ESCAPE)
 		assert(ui.page==target)

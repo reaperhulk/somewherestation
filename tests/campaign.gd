@@ -2934,7 +2934,13 @@ func check_players() -> bool:
 			s = Service.new()
 			assert(s.try_restore(SLOT)==1)
 			if i<2: assert(s.players.prep[i]==day)
-			else: assert(s.players.dates[2*show+i-2]==day)
+			else:
+				var index: int = 2*show+i-2
+				assert(s.players.dates[index]==day)
+				var score = s.players.recording(index)
+				assert(score.resource_path=="res://audio/play_%d_%d.ogg"%[show,i-2])
+				assert(absf(score.get_length()-39.)<.01 and not score.loop)
+				if production<3: assert(s.players.recording(index+1)==null)
 	assert(not s.players.dates.has(0))
 	for bad in [false,[1,2],[-1,0,0,0,0,0,0,0],[0,0,0,0,0,0,15,15],[0,0,0,0,0,0,s.day-1,0],[0,0,0,0,0,0,0,s.day]]:
 		var restored = preload("res://traveling_players.gd").new()

@@ -17,7 +17,7 @@ sections = {
     "Ticket counter": "ticket-office counter-empty counter-pair counter-bell",
     "Valley railway map": "survey-map map-header full-map music-map",
     "Town work": "town-work town-work-more work-ticket work-ready",
-    "The traveling players": "players-board players-first players-premiere players-letter",
+    "The traveling players": "players-board players-first players-premiere players-letter players-muted",
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete town letters dedication transfer-ticket night",
     "Red Bluff line": "west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
