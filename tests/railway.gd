@@ -12,6 +12,7 @@ func check_trip():
 	assert(check_bay())
 	assert(check_wave(game))
 	assert(check_steps(game))
+	assert(check_hems(game))
 	assert(check_contacts(game))
 	assert(check_driver_detail(game))
 	assert(check_stones(game))
@@ -959,6 +960,48 @@ func check_contacts(game) -> bool:
 			for frame in 4*rate: seq.advance(1./rate,false,quiet)
 			assert(seq.finished and quiet.samples.is_empty())
 		group.free()
+	return true
+
+func check_hems(game) -> bool:
+	var coach = game.cars[2]
+	var party = game.party
+	var seq = game.loading[0]
+	var inverse: Transform3D = coach.transform.affine_inverse()
+	# Check the collision envelope against the modeled brass nosings.
+	for i in 3:
+		var edge: Vector2 = seq.EDGES[i]
+		var brass: Transform3D = coach.sliders[-4-i]
+		var front := brass*Vector3(0,.5,-.5)
+		assert(edge.x<=front.z and front.z-edge.x<.012)
+		assert(edge.y>=front.y-.0001 and edge.y-front.y<.01)
+	for room in [-1,0,1,2]:
+		party.prepare("",room)
+		assert(party.actors[0][3]==-1 and party.actors[0][4]==-1)
+		assert((party.actors[2][3]>=0)==(room in [0,2]))
+		assert((party.actors[2][4]>=0)==(room in [0,2]))
+		if room==1: continue
+		var actor: Array = party.actors[1 if room<0 else 2]
+		assert(actor[3]>=0 and (actor[4]>=0)==(room>=0))
+		var size: float = actor[1]
+		var last := Vector3.ZERO
+		for sample in 301:
+			var phase := sample/60.
+			seq.climb(actor,phase)
+			var hip: Vector3 = inverse*seq.joints[5].origin
+			var motion: Vector3 = seq.hem(size,hip.z,hip.y,phase)
+			if sample: assert(motion.distance_to(last)<.025)
+			last = motion
+			# Check the whole lower rim against each leading brass edge.
+			for j in 48:
+				var angle := j*TAU/48.
+				var z: float = size*seq.HEM_RADIUS*cos(angle)
+				var x := size*.195*1.275*sin(angle)
+				var y := hip.y+size*(.046+motion.x)+motion.y*z+motion.z*x
+				assert(y>=.34 and y<hip.y+.39*size)
+				for edge: Vector2 in seq.EDGES:
+					if hip.z+z>=edge.x: assert(y>=edge.y)
+		assert(last.is_zero_approx())
+	party.prepare("")
 	return true
 
 func check_steps(game) -> bool:

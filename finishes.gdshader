@@ -53,6 +53,18 @@ void vertex(){
 		VERTEX.xz *= 1.0 + VERTEX.y*taper;
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
+	} else if (material==57. || material==58.) {
+		// Offset the lower ring only. The trim sits 15% up the same
+		// tapered panel, so its corners follow the same generators.
+		bool band = material==58.;
+		float down = band ? .85-.05*VERTEX.y : .5-VERTEX.y;
+		float rise = INSTANCE_CUSTOM.y + .4335*VERTEX.z*INSTANCE_CUSTOM.z + .49725*VERTEX.x*INSTANCE_CUSTOM.w;
+		if (!band) {
+			VERTEX.xz *= 1.-.55*VERTEX.y;
+			if (n.y<.1) NORMAL = normalize(NORMAL+vec3(0.,.275,0.));
+		}
+		VERTEX.y += rise*down/(band ? .022 : .44);
+		material = 0.;
 	} else if (material==56.) {
 		// The counter faces west. Its two returns face north and south.
 		bool front = size.x<0.1;

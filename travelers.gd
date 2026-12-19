@@ -82,6 +82,10 @@ func prepare(request: String, room := -1, portrait := false):
 		# Keep the upper leg and shin separate so the boot clears the steps.
 		var shins: int = groups[1].size()
 		for side in [-1,1]:
+			# A slimmer boot keeps the heel inside the gathered fabric.
+			if i==1 or (visitor and guest!=1):
+				var shoe: Array = groups[0][first[0]+(1 if side>0 else 0)]
+				shoe[0].basis = shoe[0].basis.scaled_local(Vector3(.8,1,.8))
 			var thigh: Transform3D = groups[1][first[1]+side+1][0]
 			thigh.origin.y += 0.098*size
 			thigh.basis = thigh.basis.scaled_local(Vector3(1,0.54,1))
@@ -108,6 +112,8 @@ func prepare(request: String, room := -1, portrait := false):
 		elif i!=1 or kit=="cornet":
 			carry(start,size)
 		var face: int = groups[HEAD].size()-1
+		var skirt := -1
+		var trim := -1
 		var pieces := [[HEAD,face,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),Vector3.ZERO),4]]
 		for shape in 3:
 			for j in range(first[shape],groups[shape].size()):
@@ -132,8 +138,10 @@ func prepare(request: String, room := -1, portrait := false):
 				elif pose.origin.y<0.44*size:
 					# Belt, skirt and hem follow the hips as the coat leans.
 					limb = 5
+					if shape==1 and groups[shape][j][2].r==20.: skirt = j
+					elif shape==1 and pose.origin.y<0.15*size: trim = j
 				pieces.append([shape,j,pose,limb])
-		actors.append([start,size,pieces])
+		actors.append([start,size,pieces,skirt,trim])
 	repack()
 
 func carry(start: Vector3, size: float):

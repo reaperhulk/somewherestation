@@ -133,12 +133,37 @@ func advance(delta: float, refresh_pose := false, pool = null):
 		var stride := sin(pace)*0.39*swing
 		var lift := cos(pace)*sin(PI*t)*swing
 		position.y += 0.036*absf(sin(pace))*swing
-		pose(actor,position,angle,stride,lift,0,-0.32*sin(PI*walk) if i>0 else 0.)
+		pose(actor,position,angle,stride,lift,0,-0.32*sin(PI*walk) if i>0 else 0.,smoothstep(0.12,0.26,t) if t<APPROACH else 0.)
 
 # Ankle marks in coach space (forward, height). The ball of each boot
 # sits over the middle of a tread. Both feet meet again beyond the sill.
 const MARKS := [Vector2(-1.435,0.34),Vector2(-1.178,0.466),Vector2(-0.931,0.613),
 	Vector2(-0.684,0.76),Vector2(-0.405,0.83)]
+
+# Lower rim of the tapered dress. Raise the front before the first
+# brass edge and gradually lower it again as the feet clear the sill.
+const HEM_RADIUS := 0.17*1.275
+const EDGES := [Vector2(-1.2875,.466),Vector2(-1.0405,.613),Vector2(-.7935,.76),Vector2(-.53,.83)]
+
+func hem(size: float, mid: float, height: float, phase: float) -> Vector3:
+	var radius := HEM_RADIUS*size
+	var slope := (.32+.16*smoothstep(0.,1.5,phase))*(1.-smoothstep(3.,4.9,phase))
+	var sway := .032*sin(PI*phase)
+	var rest := height+.046*size
+	var center := maxf(rest,.35+radius*slope)
+	for edge: Vector2 in EDGES:
+		var distance := edge.x-mid
+		if distance>radius+.11: break
+		var clearance := edge.y+.012-clampf(distance,-radius,radius)*slope
+		var approach := 1.-smoothstep(radius,radius+.11,distance)
+		center = lerpf(center,maxf(center,clearance),approach)
+	return Vector3((center-rest)/size,slope,sway)
+
+func drape(actor: Array, motion: Vector3):
+	# The skirt and its contrasting stripe share the same rim plane.
+	group.batches[1].set_instance_custom_data(actor[3],Color(57,motion.x,motion.y,motion.z))
+	if actor[4]>=0:
+		group.batches[1].set_instance_custom_data(actor[4],Color(58,motion.x,motion.y,motion.z))
 
 func climb(actor: Array, phase: float):
 	var step := mini(4,int(phase))
@@ -159,6 +184,7 @@ func climb(actor: Array, phase: float):
 	var gap := support.y-boot.y
 	var low := (support.y+boot.y-sqrt(gap*gap+0.0004*shift*shift))*0.5
 	var height := low+sqrt(reach*reach-(mid-support.x)*(mid-support.x))-reach-0.006*shift
+	if actor[3]>=0: drape(actor,hem(size,mid,height,phase))
 	var origin := Vector3(doorway.x,height,mid)
 	var root: Transform3D = car.transform*Transform3D(Basis.IDENTITY,origin)
 	joints.fill(root)
@@ -231,9 +257,12 @@ func pivoted(axis: Vector3, radians: float, center: Vector3) -> Transform3D:
 	var spin := Basis(axis,radians)
 	return Transform3D(spin,center-spin*center)
 
-func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 0.0, wave := 0.0, glance := 0.0):
+func pose(actor: Array, position: Vector3, angle: float, stride: float, lift := 0.0, wave := 0.0, glance := 0.0, gather := 0.0):
 	var root := Transform3D(Basis(Vector3.UP,angle),position)
 	var size: float = actor[1]
+	if actor[3]>=0:
+		var motion := hem(size,MARKS[0].x,MARKS[0].y,0.)*gather if gather>0. else Vector3.ZERO
+		drape(actor,motion)
 	# Compute each joint once. Luggage follows the same wrist as the hand.
 	joints.fill(root)
 	if stride!=0 or lift!=0:

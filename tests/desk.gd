@@ -3302,6 +3302,19 @@ func check_hotel():
 			ui.controls.hide()
 			game.update_view()
 			await capture(["rosa-boarding","julian-boarding","nell-boarding"][visitor])
+			if visitor!=1 and render:
+				game._process(1.46 if visitor==0 else 1.16)
+				game.focus = game.cars[2].transform*Vector3(-1.14,1.03,-.90)
+				game.yaw = PI+1.13
+				game.pitch = .09
+				game.distance = 2.35
+				game.update_view()
+				var actor: Array = game.party.actors[2]
+				var fabric: Color = game.party.batches[1].get_instance_custom_data(actor[3])
+				var band: Color = game.party.batches[1].get_instance_custom_data(actor[4])
+				assert(fabric.r==57 and band.r==58 and fabric.b>.3)
+				assert(Vector3(fabric.g,fabric.b,fabric.a)==Vector3(band.g,band.b,band.a))
+				await capture("rosa-sill" if visitor==0 else "nell-steps")
 			ui.controls.show()
 			game.reset_view()
 			game.update_view()
