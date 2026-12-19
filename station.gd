@@ -1862,8 +1862,11 @@ func position_train():
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
-	if west and bluff.car==2:
-		loading[0].disembark(journey*bluff.duration-bluff.arrival,bluff.rail if audible else null)
+	if west:
+		var seconds := journey*bluff.duration-bluff.arrival
+		var pool = bluff.rail if audible else null
+		if bluff.car==2: loading[0].disembark(seconds,pool)
+		else: loading[1].unload(seconds,pool,bluff.deck)
 
 # Project both depth faces of the print envelope onto a plane just
 # inside the solid depot wall. Only skip the layer if every corner falls
@@ -1954,9 +1957,9 @@ func update_view():
 		var dock := bluff.unloading(journey) and follow and not (pilot_mode or cab_view or running_gear)
 		bluff.cutaway(dock)
 		if dock:
-			focus = Vector3(-24.8,.79,4.46)
+			focus = Vector3(-24.8,.79,4.46) if bluff.car==2 else Vector3(-24.62,.81,4.26)
 			heading = PI+yaw+.21
-			elevation = pitch
+			elevation = pitch if bluff.car==2 else minf(1.3,pitch+.16)
 			view_distance = maxf(2.1,distance*.47)
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
@@ -2053,8 +2056,7 @@ func _process(delta):
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-bluff.extra)
 				if bluff.neighbors: bluff.neighbors.stop_visit()
-				loading[0].landed = -1.
-				cars[2].slide(0.)
+				loading[bluff.car-2].return_home(scenery.mail_batch.mesh.material)
 				bluff.active = false
 				bluff.stand.west = false
 			journey = 0

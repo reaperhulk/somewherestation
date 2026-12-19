@@ -33,7 +33,7 @@ func mileage(t: float) -> float:
 
 func unloading(t: float) -> bool:
 	var seconds := t*duration-arrival
-	return active and car==2 and seconds>=0 and seconds<DWELL
+	return active and seconds>=0 and seconds<DWELL
 
 func stop_weight(t: float) -> float:
 	var at := t*duration-arrival
@@ -157,6 +157,7 @@ func build(game):
 	rail.build(game.path,game.scenery.track,game.PARKED,game.CAR_OFFSETS,self)
 	depot(model)
 	model.finish(true)
+	deck = model.batches[0].mesh.material
 	for shape in [0,5]: shelter[model.batches[shape]] = deck_end[shape]
 	brush.configure(game.quality)
 	terrain.free()
@@ -212,6 +213,7 @@ func ground(terrain, model):
 
 var shelter := {}
 var deck_end := {}
+var deck: ShaderMaterial
 var station_sign: Label3D
 var porch_light := OmniLight3D.new()
 var open := false

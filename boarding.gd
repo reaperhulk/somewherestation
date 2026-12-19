@@ -44,7 +44,9 @@ func sync(booked: bool, moving: bool, hidden: bool):
 	group.visible = not hidden and (not finished or landed>=0.)
 
 func show_booking(value: String, parcel := -1, room := -1, item := -1, order := -1):
-	if finished or (value==request and book==parcel and visitor==room and belonging==item and cider==order):
+	# A resumed train can already be loaded. Rebuild its hidden models
+	# from the booking so the destination has the same party and cargo.
+	if value==request and book==parcel and visitor==room and belonging==item and cider==order:
 		return
 	request = value
 	book = parcel
@@ -329,3 +331,21 @@ func disembark(seconds: float, pool):
 		var wave := smoothstep(.96,1.21,age)*(1.-smoothstep(1.29,1.41,age)) if i==2 else 0.
 		var glance := side*(.34*sin(PI*walk)-.15*walk)
 		pose(actor,point,turn,sin(pace)*.4,cos(pace)*sin(PI*walk),wave,glance,1.-walk,seconds)
+
+func unload(seconds: float, pool, deck: ShaderMaterial):
+	if seconds<0. or landed>=3.: return
+	if landed<0.:
+		group.docked = true
+		group.boardwalk = deck
+		group.show()
+	car.slide(smoothstep(0.,.21,seconds)*(1.-smoothstep(2.61,2.98,seconds)))
+	group.unload(car,car.transform*doorway,landed,seconds,pool)
+	landed = seconds
+
+func return_home(home: ShaderMaterial):
+	if freight and group.docked:
+		group.hide()
+		group.docked = false
+		group.boardwalk = home
+	landed = -1.
+	car.slide(0.)

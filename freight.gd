@@ -18,6 +18,10 @@ var approaches: Array[Turn] = [null,null,null]
 var swivels: Array[Transform3D] = [Transform3D.IDENTITY,Transform3D.IDENTITY,Transform3D.IDENTITY,Transform3D.IDENTITY]
 const PIVOT := 0.28+DECK-RADIUS
 
+# Outside bays clear the ramp. A third truck with a returned belonging
+# can park straight ahead of the boxcar door.
+const BAYS := [-23.49,-25.72,-24.61]
+var docked := false
 var boardwalk: ShaderMaterial
 var weights := Vector3.ZERO
 const CONTACTS := [&"cart_a",&"cart_b",&"cart_c"]
@@ -628,6 +632,7 @@ func axle_sounds(pool, i: int, previous: float, current: float, car: Node3D, sil
 # then tilt the entire load about their midpoint, including tall saplings.
 func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
 	var start: Vector3 = actors[i][0]-Vector3.UP*PIVOT
+	if docked: start = Vector3(BAYS[i],Ramp.PLATFORM+RADIUS,3.76)
 	var toe := sill-car.basis.z*Ramp.RUN
 	toe.y = start.y
 	var chord := toe-car.basis.z*0.26-start
@@ -660,8 +665,9 @@ func hub_spin(run: float, pitch: float, offset: float) -> Basis:
 	# Counteract the deck rotation. Both hubs on an axle share this turn.
 	return Basis(Vector3.RIGHT,distance/RADIUS-pitch)
 
-func roll(i: int, t: float, car: Node3D, sill: Vector3):
+func roll(i: int, t: float, car: Node3D, sill: Vector3, inside := 0.):
 	var frame := truck_pose(i,t,car,sill)
+	if inside: frame.origin += car.basis.x*inside
 	var center := frame.origin-frame.basis.y*PIVOT
 	var height := center.y-Ramp.PLATFORM-RADIUS
 	shade(i,center,frame.basis.x,1.-smoothstep(0.,0.24,height))
@@ -690,3 +696,17 @@ func roll(i: int, t: float, car: Node3D, sill: Vector3):
 		var direction := Basis(Quaternion(Vector3.UP,span.normalized()))
 		rope = Transform3D(direction.scaled_local(Vector3(0.026,span.length(),0.026)),(eye+guide)*0.5)
 	batches[0].set_instance_transform(lines[i],rope)
+
+# Reverse the home ramp solution, including each caster swivel. Keep
+# queued loads behind the solid wall until the previous cart clears.
+func unload(car: Node3D, sill: Vector3, previous: float, seconds: float, pool):
+	var three := actors.size()==3
+	var spacing := .79 if three else 1.03
+	var run := 1.19 if three else 1.58
+	for i in actors.size():
+		var age: float = seconds-.21-spacing*i
+		if previous>=0. and (age<-.39 or previous-.21-spacing*i>=run): continue
+		var t := clampf(1.-age/run,0.,1.)
+		if pool and previous>=0. and seconds-previous<=.125:
+			axle_sounds(pool,i,t,minf(1.,t+(seconds-previous)/run),car,sill)
+		roll(i,t,car,sill,.85*smoothstep(0.,.39,-age))

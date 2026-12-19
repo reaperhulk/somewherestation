@@ -984,6 +984,14 @@ func check_contacts(game) -> bool:
 			if kind:
 				assert(record.samples.count(preload("res://audio/caster.wav"))==12)
 				assert(record.heights==[340,340,830,830,340,340,830,830,340,340,830,830])
+				var unload = ContactLog.new()
+				for frame in 3*rate+1:
+					seq.unload(float(frame)/rate,unload,null)
+				assert(unload.samples.count(preload("res://audio/caster.wav"))==12)
+				assert(unload.heights==[830,830,340,340,830,830,340,340,830,830,340,340])
+				assert(seq.car.slide_amount==0. and group.visible and group.docked)
+				seq.return_home(null)
+				assert(not group.visible and not group.docked)
 			else:
 				assert(record.samples.count(preload("res://audio/tread.wav"))==9)
 				assert(record.samples.count(preload("res://audio/board.wav"))==9)

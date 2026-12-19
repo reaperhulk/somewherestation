@@ -232,7 +232,7 @@ void vertex(){
 			metres.y *= 2.6;
 		} else {
 			object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
-			object_p.y = NORMAL.y>0.9 && INSTANCE_CUSTOM.w==80. ? 1. : 0.;
+			object_p.y = NORMAL.y>0.9 ? (INSTANCE_CUSTOM.w==80. ? 1. : (INSTANCE_CUSTOM.w==62. ? 2. : 0.)) : 0.;
 			metres = n.y>0.7 ? p.zx : metres;
 		}
 	} else if(material==1.0) {
@@ -603,7 +603,7 @@ void fragment(){
 		ALBEDO *= mix(grain,0.97,smoothstep(0.24,0.97,aa));
 		// A worn path along the front edge.
 		ALBEDO *= 1.+0.16*smoothstep(0.13,0.44,object_p.z);
-		if (object_p.y>0.5) {
+		if (object_p.y>0.5 && object_p.y<1.5) {
 			vec2 deck = vec2((board-40.)*0.125,4.65+object_p.z*3.4);
 			// Two recessed nail heads per plank over each joist.
 			// No contribution past the fade or outside the widest
@@ -635,7 +635,7 @@ void fragment(){
 				ALBEDO *= 1.-0.78*shade;
 			}
 		}
-		if (object_p.y>0.5 && object_p.x>55. && object_p.z>0.08 && any(notEqual(contact_weight,vec3(0.)))) {
+		if ((object_p.y>1.5 || (object_p.y>0.5 && object_p.x>55.)) && object_p.z>0.08 && any(notEqual(contact_weight,vec3(0.)))) {
 			vec2 at = (INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz;
 			float shade = 0.;
 			if (contact_weight.x!=0.) shade = cart_shade(at,cart_a,contact_weight.x);
