@@ -135,6 +135,9 @@ func terrain_mesh() -> ArrayMesh:
 					a = above[col]
 		above = current
 	surface.generate_normals()
+	# Keep the same smoothing, then draw neighboring triangles together.
+	# In row order the shared edge of a strip can be 130 vertices away.
+	surface.optimize_indices_for_cache()
 	return surface.commit()
 
 func build(texture: Texture2D):

@@ -289,12 +289,30 @@ func _init():
 	print("Valley tests passed")
 	quit()
 
+# Count each distinct vertex once per fixed-size group of triangles.
+# This is a repeatable locality metric, independent of GPU and frame rate.
+func vertex_work(indices: PackedInt32Array, group_size: int) -> int:
+	var seen := {}
+	var total := 0
+	for i in indices.size():
+		if i%(3*group_size)==0: seen.clear()
+		var id := indices[i]
+		if not seen.has(id):
+			seen[id] = true
+			total += 1
+	return total
+
 func check_terrain(terrain):
 	var mesh: ArrayMesh = terrain.terrain_mesh()
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	assert(indices.size()/3<=17900)
+	# The unoptimized strips needed 19,612 and 18,837 references.
+	var small := vertex_work(indices,32)
+	var large := vertex_work(indices,64)
+	print("Terrain grouped vertex counts ",small," / ",large)
+	assert(small<16000 and large<14500)
 	var area := 0.0
 	var edges := {}
 	for i in range(0,indices.size(),3):
