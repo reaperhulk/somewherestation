@@ -19,6 +19,7 @@ void vertex(){
 	vec3 n = abs(NORMAL);
 	metres = n.y>0.7 ? p.xz : n.x>0.7 ? p.zy : p.xy;
 	material = INSTANCE_CUSTOM.x;
+	if (material==6.0 && NORMAL.y<0.9) { material = 2.0; }
 	if (material==22.0) { material = -1.0; }
 	// Profile the skirt and jacket in the existing cylinder batch.
 	if (material==20.0 || material==21.0) {
@@ -224,7 +225,27 @@ void fragment(){
 		ROUGHNESS = 0.47-flange*0.18;
 		METALLIC = 0.37;
 	} else if (material>5.5) {
-		EMISSION = vec3(3.4,1.83,0.46);
+		// Kerosene lamp. The brass rim, silvered bowl and flame share
+		// one cap. Offset the wick behind the glass as the viewer moves.
+		vec2 face = object_p.zx*2.;
+		float r = length(face);
+		float aa = clamp(fwidth(r),0.012,0.17);
+		float glass = 1.-smoothstep(0.76-aa,0.76+aa,r);
+		vec3 eye = mat3(INV_VIEW_MATRIX)*VIEW;
+		vec3 axis = mat3(INV_VIEW_MATRIX)*N;
+		vec2 shift = vec2(dot(eye,cross(axis,vec3(0.,1.,0.))),-eye.y);
+		vec2 flame = face + shift*0.30;
+		flame.x *= 1.9+flame.y*1.4;
+		float fire = 1.-smoothstep(0.11-aa,0.32+aa,length(flame));
+		float ring = 1.-smoothstep(0.015,0.08+aa,abs(r-0.62));
+		float lip = 1.-smoothstep(0.02,0.075+aa,abs(r-0.86));
+		float haze = max(0.,1.-r*1.32);
+		float shine = 1.-smoothstep(0.03,0.14+aa,length(face-vec2(-0.31,0.36)+shift*0.4));
+		ALBEDO = mix(paint*(0.34+lip),vec3(0.13,0.053,0.018),glass);
+		METALLIC = 0.68-0.47*glass;
+		ROUGHNESS = 0.21;
+		EMISSION = glass*(vec3(1.,0.44,0.085)*(0.15+1.37*haze+ring*0.68)
+			+ vec3(4.,3.2,1.4)*fire + vec3(1.45,1.62,1.8)*shine);
 	} else if (material>4.5) {
 		// Fade the joints as boards become smaller than a pixel.
 		float board = object_p.x;

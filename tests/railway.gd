@@ -87,13 +87,34 @@ func check_trip():
 	var casting: Mesh = game.cars[0].metalwork.mesh
 	assert(casting.get_surface_count()==1)
 	var brass := casting.get_faces()
-	assert(brass.size()/3<=1100 and brass.size()>0)
+	assert(brass.size()/3==1012+12*18)
+	var bolts := PackedInt32Array()
+	bolts.resize(12)
 	for i in range(0,brass.size(),3):
 		var triangle := Plane(brass[i],brass[i+1],brass[i+2])
 		assert(triangle.normal.is_normalized())
 		for j in 3:
 			var v := brass[i+j]
-			assert(v.is_finite() and v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
+			assert(v.is_finite())
+			if v.x< -1.59:
+				var radial := Vector2(v.z,v.y-1.19)
+				var slot := posmod(roundi(radial.angle()*12/TAU),12)
+				var center := Vector2.from_angle(slot*TAU/12)*0.28
+				assert(radial.distance_to(center)<0.0241 and v.x>=-1.621)
+				bolts[slot] += 1
+			else:
+				assert(v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
+	for count in bolts: assert(count==18*3)
+	var lamps := 0
+	var engine = preload("res://model.gd").new()
+	engine.fittings()
+	for drum in engine.groups[1]:
+		if drum[2].r==6:
+			lamps += 1
+			var barrel: Transform3D = drum[0]
+			assert((barrel*(Vector3.UP*0.5)).is_equal_approx(Vector3(-1.781,1.758,0)))
+	engine.free()
+	assert(lamps==1)
 	key.keycode = KEY_N
 	game._unhandled_input(key)
 	assert(game.follow and game.distance==6.6 and game.pitch==0.11)

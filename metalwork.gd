@@ -27,6 +27,12 @@ func _init():
 		spin(tool,-0.81,[
 			[1.703,0.108,GILT],[1.722,0.109,BRONZE],[1.751,0.079,GILT],
 			[1.855,0.063,GILT],[1.882,0.0]],12)
+		# Twelve tapered hex heads on the smokebox. Local up points forward.
+		for bolt in 12:
+			var angle := bolt*TAU/12
+			var center := Vector3(-1.598,1.19+0.28*sin(angle),0.28*cos(angle))
+			var frame := Transform3D(Basis(Vector3.BACK,PI/2)*Basis(Vector3.UP,angle),center)
+			spin(tool,0.,[[0.,0.024,BRONZE],[0.022,0.021,GILT],[0.022,0.]],6,frame)
 		tool.index()
 		casting = tool.commit()
 		var enamel := ShaderMaterial.new()
@@ -34,7 +40,7 @@ func _init():
 		casting.surface_set_material(0,enamel)
 	mesh = casting
 
-func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16):
+func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16, frame := Transform3D.IDENTITY):
 	for i in rows.size()-1:
 		var a: Array = rows[i]
 		var b: Array = rows[i+1]
@@ -45,14 +51,14 @@ func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16):
 			var next := TAU*((j+1)%sides)/sides
 			var p := Vector3(cos(angle),0,sin(angle))
 			var q := Vector3(cos(next),0,sin(next))
-			point(tool,p,slope,x,a)
-			point(tool,q,slope,x,a)
-			point(tool,p,slope,x,b)
+			point(tool,p,slope,x,a,frame)
+			point(tool,q,slope,x,a,frame)
+			point(tool,p,slope,x,b,frame)
 			if b[1]>0:
-				point(tool,p,slope,x,b)
-				point(tool,q,slope,x,a)
-				point(tool,q,slope,x,b)
+				point(tool,p,slope,x,b,frame)
+				point(tool,q,slope,x,a,frame)
+				point(tool,q,slope,x,b,frame)
 
-func point(tool: SurfaceTool, radial: Vector3, slope: Vector2, x: float, row: Array):
-	tool.set_normal(radial*slope.x+Vector3.UP*slope.y)
-	tool.add_vertex(Vector3(x,row[0],0)+radial*row[1])
+func point(tool: SurfaceTool, radial: Vector3, slope: Vector2, x: float, row: Array, frame: Transform3D):
+	tool.set_normal(frame.basis*(radial*slope.x+Vector3.UP*slope.y))
+	tool.add_vertex(frame*(Vector3(x,row[0],0)+radial*row[1]))

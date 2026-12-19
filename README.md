@@ -467,6 +467,7 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Before cab animation, 3f1845b | 61 / 81,306 | 61 / 85,174 | 75 / 114,288 |
 | Animated engine crew | 61 / 82,506 | 61 / 86,374 | 75 / 116,088 |
 | Tapered oak casks | 61 / 82,154 | 61 / 86,022 | 75 / 115,560 |
+| Kerosene reflector and smokebox fasteners | 61 / 81,962 | 61 / 85,830 | 75 / 115,164 |
 
 The depot casks and apple and honey shipments use two tapered halves apiece. Four iron hoops, rivets, stave joints and a fitted lid share those surfaces. Each depot cask now takes 88 triangles per pass, down from 132. Each freight cask dropped from 220 to 88. The route counters include the depot. They do not measure the extra shading on visible casks or predict Mac frame rates.
 
@@ -500,7 +501,9 @@ The route and campaign budgets use the shared meshes. Godot’s latitude grid pr
 
 The open wheels add one draw call in the 1280 × 720 pilot view. Against 7f23fa7, the same parked camera on Linux software Vulkan went from 70,472 to 71,560 primitives on Eco, 85,960 to 86,688 on Balanced and 122,328 to 122,336 on Ultra. Removing the solid drums saves more shadow geometry where additional cascades cover the engine. The close-up shader draws flutes and nuts on the rods. These counters exclude its shading cost.
 
-The flared stack, bell and two enamel domes share one indexed surface with 1,012 triangles. The V-shaped pilot, lamp and smokebox hardware share the locomotive’s existing box and cylinder batches. Four solid cores inside the stack and domes cast approximate shadows in the frame batch. The thin brass bell receives shadows. With full profile shadows the 1280 × 720 Balanced close-up used 47 draw calls and 101,874 primitives. The cores bring it down to 45 and 99,994. The same view before the new metalwork used 44 and 100,242. The tunnel test now sweeps both ends out to 2.22 units from the locomotive’s centre to cover the tip of the pilot.
+The flared stack, bell, two enamel domes and twelve tapered hex heads share one indexed surface with 1,228 triangles. The V-shaped pilot, lamp housing and smokebox door share the locomotive’s existing box and cylinder batches. Four solid cores inside the stack and domes cast approximate shadows in the frame batch. The thin brass bell receives shadows. With full profile shadows the 1280 × 720 Balanced close-up used 47 draw calls and 101,874 primitives. The cores bring it down to 45 and 99,994. The same view before the new metalwork used 44 and 100,242. The tunnel test now sweeps both ends out to 2.22 units from the locomotive’s centre to cover the tip of the pilot.
+
+The kerosene flame, reflector and glass highlight use the front face of the lamp’s brass barrel. As the camera moves, the flame shifts behind the glass. The effect does not cast light down the track. Combining the barrel and lens removed one 60-triangle cylinder. The smokebox fasteners replace twelve shadow-casting boxes with 216 triangles in the camera pass alone. Against 6ef1f3d, the parked 1280 × 720 Ultra pilot view fell from 124,164 to 123,360 primitives at 81 calls. The tighter front view fell from 93,616 to 93,220 at 51 calls. These counts exclude the extra shading on the lamp face.
 
 The curved tunnel, both arches and all 66 bevelled stones share one indexed surface with 3,224 triangles. The earlier assembly used 448 boxes with 5,376 triangles. The clearance test sweeps carriage corners and the smokestack through the actual mesh and checks for a roof and walls along the bend.
 

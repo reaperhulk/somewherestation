@@ -13,7 +13,7 @@ for i, name in enumerate(("Eco", "Balanced", "Ultra")):
     stats.append(f"<div>{name}<span>{calls} calls · {int(primitives):,} primitives</span></div>")
 
 sections = {
-    "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle creek trackside engine pilot driving-wheels rods-moving engineer crew-wave cab cylinder-steam fireman express clock-parked clock-day clock-dusk keeper-waiting keeper-waving keeper-dusk ticket-window ticket-office oil-lamp lamplight",
+    "Around the railway": "diorama sandstone sandstone-arch east-tunnel trestle creek trackside engine pilot headlamp driving-wheels rods-moving engineer crew-wave cab cylinder-steam fireman express clock-parked clock-day clock-dusk keeper-waiting keeper-waving keeper-dusk ticket-window ticket-office oil-lamp lamplight",
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt station freight boarding planner first-receipt town letters dedication transfer-ticket night",
     "Freight scales": "scale-entry scale-first scale-label scale-press scale-complete freight-brands labels-telegraph freight-late",
     "Switching yard": "yard-first yard-lift yard-hint yard-done yard-last yard-complete yard-toy-0 yard-toy-2 yard-toy-5 yard-toy-8",

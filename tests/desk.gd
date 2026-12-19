@@ -233,6 +233,15 @@ func run():
 	ui.controls.hide()
 	game.update_view()
 	await capture("pilot")
+	if render:
+		game.follow = false
+		game.focus = game.cars[0].transform*Vector3(-1.68,1.495,0.)
+		game.yaw = game.cars[0].rotation.y-1.48
+		game.pitch = 0.05
+		game.distance = 1.77
+		game.update_view()
+		await capture("headlamp")
+		game.number_seven()
 	case_key(KEY_N)
 	assert(game.running_gear and game.follow)
 	await capture("driving-wheels")

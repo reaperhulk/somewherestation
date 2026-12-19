@@ -749,9 +749,6 @@ func fittings():
 	for i in 3:
 		var d := [0.74,0.65,0.21][i] as float
 		part(Vector3(-1.54-0.034*i,1.19,0),Vector3(d,0.05,d),[IRON,"474144",BRASS][i],axle,1)
-	for i in 12:
-		var phi := i*TAU/12
-		part(Vector3(-1.61,1.19+0.28*sin(phi),0.28*cos(phi)),Vector3.ONE*0.041,"bb915b")
 	# Gilt seven on a red centre plate and a pair of smokebox hinges.
 	part(Vector3(-1.64,1.19,0),Vector3(0.167,0.015,0.167),"812718",axle,1)
 	part(Vector3(-1.651,1.245,0),Vector3(0.012,0.021,0.083),"ffe198")
@@ -766,8 +763,8 @@ func fittings():
 		part(Vector3(-1.566,y,0),Vector3(0.334,0.029,0.398),"99652f")
 	part(Vector3(-1.56,1.986,0),Vector3(0.126,0.09,0.126),IRON,Vector3.ZERO,1)
 	part(Vector3(-1.56,2.033,0),Vector3(0.182,0.024,0.182),BRASS,Vector3.ZERO,1)
-	part(Vector3(-1.732,1.758,0),Vector3(0.314,0.054,0.314),BRASS,axle,1)
-	part(Vector3(-1.766,1.758,0),Vector3(0.237,0.031,0.237),"ffdd73",axle,1,6)
+	# The reflector and glass occupy the front cap of the brass barrel.
+	part(Vector3(-1.743,1.758,0),Vector3(0.314,0.076,0.314),BRASS,axle,1,6)
 	part(Vector3(-0.81,1.875,0),Vector3(0.035,0.037,0.264),BRASS)
 	for side in [-1,1]:
 		part(Vector3(-0.81,1.753,side*0.128),Vector3(0.035,0.278,0.038),IRON)
