@@ -669,6 +669,16 @@ func goods_entrance():
 	part(Vector3(-1,0.272,2.82),Vector3(1.829,0.136,0.305),"a57149",Vector3.ZERO,5)
 	part(Vector3(-1,0.104,2.684),Vector3(1.829,0.208,0.576),"835134",Vector3.ZERO,5)
 
+# The signed sheet count gives the shader both seam spacing and the
+# downhill direction. Seat each folded rib in the pitched surface.
+const TIN_SHEETS := 24
+func tin_pitch(center: Vector3, width: float, thickness: float, depth: float, angle: float):
+	var rot := Vector3(angle,0,0)
+	part(center,Vector3(width,thickness,depth),ROOF,rot,0,4,int(signf(angle))*TIN_SHEETS)
+	for j in range(1,TIN_SHEETS):
+		var local := Vector3(width*(float(j)/TIN_SHEETS-0.5),thickness*0.5+0.009,0)
+		part(center+local.rotated(Vector3.RIGHT,angle),Vector3(0.023,0.029,depth),"a15439",rot,5,2)
+
 func house(x,z,w,h,paint,station := false,shop := 0):
 	if station:
 		part(Vector3(x,h/2,z),Vector3(w,h,2.1),"d2a56f",Vector3.ZERO,0,DEPOT_SIDING)
@@ -682,10 +692,12 @@ func house(x,z,w,h,paint,station := false,shop := 0):
 		# Keep the course spacing in world units on all three false fronts.
 		part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint,Vector3.ZERO,0,CLAPBOARD)
 	for side in [-1,1]:
-		part(Vector3(x,h+0.34,z+side*0.86),Vector3(w+0.5,0.14,1.88),ROOF,Vector3(0.34*side,0,0))
-		# The shop roofs already carry standing seams in the rust shader.
-		for j in (int(w*4) if station else 0):
-			part(Vector3(x-w/2+j*0.25,h+0.42,z+side*0.86),Vector3(0.028,0.034,1.88),"763725",Vector3(0.34*side,0,0),5 if station else 0)
+		var center := Vector3(x,h+0.34,z+side*0.86)
+		var angle: float = 0.34*side
+		if station:
+			tin_pitch(center,w+0.5,0.14,1.88,angle)
+		else:
+			part(center,Vector3(w+0.5,0.14,1.88),ROOF,Vector3(angle,0,0))
 		var wx = x+side*w*0.31
 		part(Vector3(wx,1.16,z+1.1),Vector3(0.78,1,0.09),GREEN)
 		if station:
@@ -1201,9 +1213,7 @@ func ticket_window():
 			part(Vector3(x+side*0.17,1.71,5.95),Vector3(0.063,0.53,0.07),GREEN,Vector3(0,0,-0.7*side))
 		part(Vector3(x,0.55,5.95),Vector3(0.17,0.41,0.17),GREEN)
 	# Porch fascia, station sign and roof ridge.
-	part(Vector3(-1,2.04,5.72),Vector3(6.09,0.08,0.83),ROOF,Vector3(0.15,0,0))
-	for j in 24:
-		part(Vector3(-3.95+j*0.25,2.089,5.72),Vector3(0.024,0.043,0.84),WOOD,Vector3(0.15,0,0),5)
+	tin_pitch(Vector3(-1,2.04,5.72),6.09,0.08,0.83,0.15)
 	part(Vector3(-1,1.96,6.12),Vector3(6.15,0.1,0.062),GREEN)
 	part(Vector3(-1,1.684,5.86),Vector3(6.12,0.127,0.115),GREEN)
 	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")

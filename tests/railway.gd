@@ -712,6 +712,23 @@ func check_clearance(game):
 				assert(not shell.intersect_segment(start,start+normal*side*2).is_empty())
 
 func check_roof() -> bool:
+	# Each raised fold must meet the matching painted seam all the way
+	# from ridge to eave, with its underside embedded in the sheet.
+	for angle in [-0.34,0.34,0.15]:
+		var tin := preload("res://model.gd").new()
+		tin.tin_pitch(Vector3(-1,2,4),6.1,0.14,1.88,angle)
+		var pitch: Transform3D = tin.groups[0][0][0]
+		assert(tin.groups[0][0][2].a==signf(angle)*tin.TIN_SHEETS)
+		assert(tin.groups[5].size()==tin.TIN_SHEETS-1)
+		for j in tin.groups[5].size():
+			var rib: Transform3D = pitch.affine_inverse()*tin.groups[5][j][0]
+			for end in [-0.5,0.5]:
+				var bottom := rib*Vector3(0,-0.5,end)
+				var top := rib*Vector3(0,0.5,end)
+				assert(bottom.y<0.5 and top.y>0.5)
+				assert(is_equal_approx(bottom.z,end))
+				assert(is_equal_approx((bottom.x+0.5)*tin.TIN_SHEETS,j+1.))
+		tin.free()
 	# Each base corner must penetrate the rear roof plane, even downhill.
 	for station in [true,false]:
 		var model := preload("res://model.gd").new()

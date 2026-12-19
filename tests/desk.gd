@@ -1541,6 +1541,13 @@ func run():
 	assert(game.street.smoke.multimesh.mesh==game.scenery.smoke.multimesh.mesh)
 	await capture("main-street")
 	game.reset_view()
+	if render:
+		game.focus = Vector3(-2.67,2.21,4.65)
+		game.distance = 4.7
+		game.pitch = 0.67
+		game.yaw = -0.45
+		game.update_view()
+		await capture("depot-tin")
 	game.focus = game.scenery.flues[0]+Vector3(0.12,0.57,0)
 	game.distance = 5.4
 	game.pitch = 0.18

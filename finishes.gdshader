@@ -30,7 +30,11 @@ void vertex(){
 	material = INSTANCE_CUSTOM.x;
 	// Timber, hardware and roofing skip the specialized profile tests.
 	if (material<9.5) {
-		if (material==6.0 && NORMAL.y<0.9) {
+		if (material==4. && abs(INSTANCE_CUSTOM.w)>1. && NORMAL.y>0.9) {
+			// Sheet index across the slope, then distance from the drip edge.
+			object_p = vec3((VERTEX.x+0.5)*abs(INSTANCE_CUSTOM.w),
+				size.z*0.5-p.z*sign(INSTANCE_CUSTOM.w),size.z+2.);
+		} else if (material==6.0 && NORMAL.y<0.9) {
 			material = 2.0;
 		} else if (material==8.) {
 			if (NORMAL.y<0.9) { material = 0.; }
@@ -275,6 +279,28 @@ void fragment(){
 		} else if (abs(material-1.0)<0.1) {
 			float seam = abs(fract(metres.x*7.0)-0.5);
 			ALBEDO *= (0.65 + 0.35*smoothstep(0.0,0.065,seam));
+		} else if (roof && object_p.z>2.) {
+			// Water leaves tracks running down the fall of each tin sheet.
+			float u = object_p.x;
+			float h = object_p.y;
+			float batch = fract(floor(u)*0.618+0.23);
+			float rain = texture(rock,metres*vec2(2.7,0.093)).r;
+			float dark = 1.-smoothstep(0.,0.26,h+rain*0.12);
+			float oxide = smoothstep(0.13,0.72,wear*0.55+rain*0.33+batch*0.26);
+			vec3 tin = mix(vec3(0.122,0.106,0.089),paint*1.84,oxide);
+			float du = clamp(fwidth(u)*0.5,0.001,0.38);
+			float dh = clamp(fwidth(h)*0.5,0.001,0.06);
+			float fold = abs(fract(u+0.5)-0.5);
+			float shade = smoothstep(0.02-du,0.14+du,fold);
+			// One overlapping transverse lap on the longer slopes.
+			float lap = h-(0.87+0.17*step(0.5,fract(floor(u)*0.5)));
+			float joint = 1.-smoothstep(0.004-dh,0.013+dh,abs(lap));
+			float lip = 1.-smoothstep(0.003-dh,0.009+dh,abs(lap-0.016));
+			float fade = 1.-smoothstep(0.014,0.055,dh);
+			ALBEDO = tin*(0.53+wear*0.54+0.42*batch)*(0.55+0.45*shade)*(1.-dark*0.51);
+			ALBEDO *= 1.+fade*(0.4*lip-0.56*joint);
+			METALLIC = 0.53-0.35*oxide;
+			ROUGHNESS = 0.39+0.29*oxide;
 		} else if (roof) {
 			float rust = smoothstep(0.39,0.78,wear);
 			vec3 aged = mix(vec3(0.085,0.073,0.063),paint*1.46,rust);
