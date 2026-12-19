@@ -1,5 +1,7 @@
 """Typeset the newsstand atlas. Run from the project root with Pillow and DejaVu."""
 import random
+import re
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 rng = random.Random(1887)
@@ -7,7 +9,7 @@ stock = "#efdfb6"
 ink = "#2c211e"
 gold = "#f2c775"
 red = "#78261c"
-atlas = Image.new("RGB", (1024, 1024), stock)
+atlas = Image.new("RGB", (1024, 1536), stock)
 pen = ImageDraw.Draw(atlas)
 
 
@@ -66,5 +68,22 @@ border(0, 384, 1024, 192, gold)
 line(512, 478, 734, 104, "G A Z E T T E", stock)
 for x in [84, 940]:
     star(x, 480, 29, gold)
+
+# Match the insertion order of the three NEWS dictionaries and WRITERS.
+news = Path("second_uses.gd").read_text().split("const NEWS :=")[1].split("func neighbors")[0]
+titles = re.findall(r'^\s*\d+:\["([^"]+)"', news, re.M)
+writers = Path("correspondence.gd").read_text().split("const WRITERS :=")[1].split("]")[0]
+names = re.findall(r'"([^"]+)"', writers)
+assert len(titles)==45 and len(names)==9
+for i, text in enumerate(titles+["A letter from "+name for name in names]+["HOME EDITION"]):
+    x, y = i%4*256, 1024+i//4*36
+    if i==54:
+        pen.rectangle((x,y,x+255,y+35),fill=red)
+        for dx in (31,225):
+            star(x+dx,y+18,7,gold)
+    line(x+128,y+17,167 if i==54 else 230,22 if i<45 else 17,text,
+         ink if i<45 else (gold if i==54 else red))
+    for dx in (7,249):
+        pen.line((x+dx,y,x+dx,y+35),fill=ink,width=3)
 
 atlas.save("art/press.png", optimize=True)

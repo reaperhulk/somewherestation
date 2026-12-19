@@ -125,6 +125,8 @@ func print_lead(ui, key: int):
 	if not ui.game.store_progress():
 		gifts.lead = prior
 		return
+	if ui.game.street and ui.game.street.press:
+		ui.game.street.press.update_issues(ui.s.district.printed,gifts)
 	locate(key)
 	ui.open("home_edition")
 
@@ -150,5 +152,8 @@ func front(ui):
 	if gifts.lead!=key:
 		ui.button(ui.sheet,"Print this edition" if gifts.lead<0 else "Replace the front page",print_lead.bind(ui,key),ui.RED)
 	else:
-		ui.copy("Your front page is in print. You can choose a new lead any time.")
+		if ui.game.street and ui.game.street.press and not ui.game.moving:
+			ui.button(ui.sheet,"See your copy at the newsstand",ui.view.bind(ui.game.front_page_view),ui.RED)
+		else:
+			ui.copy("Your front page is in print. Look for it at the Gazette stand once built.")
 	ui.button(ui.sheet,"Back to the papers    /    Esc",ui.open.bind("papers"),ui.INK)

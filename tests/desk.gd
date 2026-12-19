@@ -2238,6 +2238,7 @@ func run():
 	ui.controls.show()
 	game.build_shop(4)
 	assert(game.street.press.editions==[7,7,7])
+	await check_front_page()
 	assert(s.fair.recipes==0)
 	for town in [2,0,1]:
 		for kind in [1,0]:
@@ -2579,6 +2580,47 @@ func run():
 		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
 	quit()
+
+func check_front_page():
+	var s = game.service
+	var prior = s.spares
+	var gifts := preload("res://second_uses.gd").new()
+	s.spares = gifts
+	gifts.dates = [1,2,3,4,5,6,7,8,9]
+	gifts.choices = [0,1,0,1,0,1,0,1,0]
+	for i in 9:
+		for j in gifts.neighbors(i):
+			if i>j: gifts.replies[10*i+j] = gifts.replies.size()+10
+	assert(gifts.choose_lead(85))
+	game.build_shop(4)
+	var stand = game.street.press
+	assert(stand.headline==11 and stand.writer==8)
+	assert(stand.mesh.get_surface_count()==1 and stand.mesh.get_faces().size()==36*3)
+	var saved: Mesh = stand.mesh
+	stand.update_issues(s.district.printed,gifts)
+	assert(stand.mesh==saved)
+	ui.home_edition()
+	press("See your copy")
+	assert(game.street_mode and game.distance==1.04 and game.view_book.valid(game.view_book.snapshot(game)))
+	ui.controls.hide()
+	game.update_view()
+	await capture("printed-lead")
+	ui.controls.show()
+	ui.home_edition()
+	ui.papers.locate(20)
+	ui.papers.proof = ui.papers.selected
+	ui.open("home_edition")
+	press("Replace the front page")
+	assert(stand.headline==16 and stand.writer==2 and stand.mesh!=saved)
+	press("See your copy")
+	ui.controls.hide()
+	game.update_view()
+	await capture("printed-revision")
+	s.spares = prior
+	ui.controls.show()
+	stand.update_issues(s.district.printed,prior)
+	assert(stand.headline==-1 and stand.mesh.get_faces().size()==28*3)
+	game.press_view()
 
 func check_scales():
 	var key := InputEventKey.new()

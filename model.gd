@@ -1242,7 +1242,7 @@ func display_blends(mask: int):
 static func cider_label(index: int) -> Vector3:
 	return Vector3(CIDER_FOCUS.x+(index-2.5)*LABEL_STEP,1.438,2.246)
 
-func venue(i: int, editions: Array, recipes: int, orders := 0):
+func venue(i: int, editions: Array, recipes: int, orders: int, gifts):
 	if fair_offsets.is_empty():
 		for group in groups:
 			fair_offsets.append(group.size())
@@ -1287,7 +1287,7 @@ func venue(i: int, editions: Array, recipes: int, orders := 0):
 		press.layers = 1<<(PRINT_LAYER-1)
 		add_child(press)
 		press.position.x = x
-		press.update_issues(editions)
+		press.update_issues(editions,gifts)
 		part(Vector3(x,1.69,2.236),Vector3(2.22,0.41,0.074),"643725")
 		part(Vector3(x,0.425,2.083),Vector3(1.94,0.472,0.012),"28383c")
 		for j in 4:

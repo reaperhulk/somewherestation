@@ -418,7 +418,7 @@ func build_shop(level: int):
 			shop.hang_quilt(i)
 		for i in 3:
 			if service.fair.built[i]:
-				shop.venue(i,service.district.printed,service.fair.recipes,service.cider.filled())
+				shop.venue(i,service.district.printed,service.fair.recipes,service.cider.filled(),service.spares)
 		if service.quilt.given==3:
 			shop.hang_quilt(2)
 		for x in [-6.8,-3.1,1.03,4.9] if lamps.size()==2 else []:
@@ -1395,6 +1395,15 @@ func sync_concert():
 	elif performers.beat>=0:
 		performers.conduct(-1)
 
+func front_page_view():
+	if not street or not street.press or street.press.headline<0: return
+	street_view()
+	focus = street.press.to_global(street.press.rack(street.press.headline/15))
+	yaw = 0.
+	pitch = 0.59
+	distance = 1.04
+	update_view()
+
 func press_view():
 	street_view()
 	focus = Vector3(-5.15,1.02,1.82)
@@ -1736,7 +1745,7 @@ func _process(delta):
 					street.display_pottery(service.makers.catalog)
 					street.display_blends(service.cider.tasted)
 				if street and street.press:
-					street.press.update_issues(service.district.printed)
+					street.press.update_issues(service.district.printed,service.spares)
 				if gallery:
 					gallery.hang(service.album,service.show.mounted())
 			if near_clock():

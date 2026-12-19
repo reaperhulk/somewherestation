@@ -167,6 +167,8 @@ Deliver all nine gifts and get one reply to every story your gifts created. Depe
 
 Use **←** and **→** to try different lead stories. Each proof includes a new column from the donor who wrote back, recalling how the receiving town used the gift. **Print this edition** saves the front page. Find it again under **Local news → Read the home edition**. Choose **Replace the front page** to reprint with a different lead. **Esc** leaves the proof without printing. There is no fare or time cost.
 
+Once you build the **Gazette stand** at the valley fair, choose **See your copy at the newsstand** on the printed page. The receiving town’s paper shows your headline and the name of the person who wrote back. Printing another lead updates the rack, even if a different town ran the story. You can print before the stand opens and your copy will be there when it does.
+
 ### Sort six boxcars
 
 Earn all nine freight labels, then press **Y** at the depot and choose **Switching yard**. On the freight office board, put two R cars at Red Bluff, two C cars at Cottonwood and two S cars at Silver Bend. Each siding holds three cars. A track marked **Ready** can still lend you space.
@@ -1034,6 +1036,6 @@ Run `python3 tests/office.py` with NumPy, Pillow and DejaVu Serif Bold to redraw
 
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 
-The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. Its printed surface changes only when new stories arrive and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.
+The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. The home edition adds eight triangles on the same surface. Its headline and byline come from a 1024 × 512 extension to the sheet. Rebuild the sheet if you change the titles or order of local stories in `second_uses.gd` or the writer list in `correspondence.gd`. The printed surface changes when stories arrive or the lead changes and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.
 
 The mercantile pottery stand uses one mesh rebuilt when the market catalog changes or the street loads. In a 1280 × 720 Linux software Vulkan comparison, the fully decorated stand added one draw call and 2,388 primitives at close range on Eco, Balanced and Ultra. From 14 units away, the counters were identical with the stand visible or hidden on each tier. These measurements describe geometry and draw submissions. They do not predict Mac frame rates.
