@@ -21,6 +21,19 @@ XDG_DATA_HOME="$(mktemp -d "$PWD/build/launch-XXXXXX")" run_suite launch Launch
 godot --headless --export-release Linux build/Station.x86_64
 chmod +x build/Station.x86_64
 timeout 90 build/Station.x86_64 --headless -- --smoke | grep 'Station ready'
+python3 tests/mac_template.py
 godot --headless --export-release Mac build/Station.zip
-unzip -p build/Station.zip '*/MacOS/*' > build/mac-bin
-file build/mac-bin | grep arm64
+# A universal binary also matches a text search for arm64. Require a
+# single little-endian Mach-O executable with CPU_TYPE_ARM64.
+python3 - <<'CHECK'
+from struct import unpack
+from zipfile import ZipFile
+
+with ZipFile("build/Station.zip") as archive:
+    binaries = [name for name in archive.namelist() if "/Contents/MacOS/" in name and not name.endswith("/")]
+    assert len(binaries) == 1, binaries
+    with archive.open(binaries[0]) as app:
+        magic, cpu, _, kind = unpack("<4I", app.read(16))
+    assert (magic, cpu, kind) == (0xFEEDFACF, 0x0100000C, 2), (hex(magic), hex(cpu), kind)
+    print(f"{binaries[0]} is an arm64-only Mach-O executable")
+CHECK

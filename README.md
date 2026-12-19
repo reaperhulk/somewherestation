@@ -4,7 +4,7 @@ Run a desert depot in 1887, connect three towns and light Main Street for the fi
 
 ## Play
 
-Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The universal app includes native arm64 and x86_64 code. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.7.2 editor and press F5. On Linux run `chmod +x Station.x86_64 && ./Station.x86_64`.
+Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The app requires Apple Silicon. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.7.2 editor and press F5.
 
 Choose **Begin your first day** for a new game or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
@@ -375,9 +375,9 @@ The menu includes instructions, graphics, sound, restart and quit. The game auto
 
 ## Iterate on Linux
 
-Install matching release templates via Godot. Run these from the checkout with godot on PATH.
+Install matching release templates via Godot. Run these from the Linux checkout with godot on PATH. The build script runs `python3 tests/mac_template.py` to extract the arm64 release template into `build/` before Godot signs the app. Run it once before using the Mac preset directly.
 
-- `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, exports Mac and verifies arm64 in the Mach-O binary.
+- `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, then cross-exports an Apple Silicon app and verifies that the executable contains only arm64. CI uploads just `Station.zip` to **Somewhere-Station**. For local Linux play, run `./build/Station.x86_64` after the build.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host.
 - To refresh the nine letter prints, run `godot --audio-driver Dummy --resolution 960x540 -s tests/letter_art.gd -- --integration` from the project root under Xvfb, then `godot --headless --import`. The letters share one 768 × 648 texture.
 - To refresh the directory pictures after a scenery change, run `godot --headless -s tests/directory_art.gd` after rendering, then `godot --headless --import`. The sixteen crops share a single 400 × 960 texture. Opening the directory uses no extra 3D views.

@@ -48,7 +48,9 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: Somewhere-Station
-          path: build/Station.*
+          path: build/Station.zip
+          if-no-files-found: error
+          compression-level: 0
       - name: Render all tiers with Linux software Vulkan
         run: |
           sudo apt-get update -qq
