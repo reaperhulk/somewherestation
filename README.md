@@ -552,6 +552,7 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Kerosene reflector and smokebox fasteners | 61 / 81,962 | 61 / 85,830 | 75 / 115,164 |
 | Before tender rebuild, 7400b10 | 61 / 82,058 | 61 / 85,926 | 75 / 115,260 |
 | Riveted tender and coal bunker | 61 / 81,878 | 61 / 85,746 | 75 / 114,990 |
+| Before and after stone shader, from 17abf92 | 61 / 81,946 | 61 / 85,814 | 75 / 114,902 |
 
 The depot casks and apple and honey shipments use two tapered halves apiece. Four iron hoops, rivets, stave joints and a fitted lid share those surfaces. Each depot cask now takes 88 triangles per pass, down from 132. Each freight cask dropped from 220 to 88. The route counters include the depot. They do not measure the extra shading on visible casks or predict Mac frame rates.
 
@@ -588,6 +589,8 @@ The tender and carriages use 12 segments per small wheel while the engine keeps 
 The cylinder barrels sit outside the leading tires. Each piston stays on the bore axis as the crosshead travels between the covers and the forward crank. The render test checks both sides at 64 positions per revolution. The shader adds brass hoops and eight studs on each cover. Two valve chests add 24 triangles to the frame batch. At 1280 × 720 on Linux software Vulkan, the chests added 72 submitted primitives including shadows. Draw calls stayed at 49 for the parked drivers and 37 in motion.
 
 The route and campaign budgets use the shared meshes. Godot’s latitude grid produces collapsed triangles at both poles. Skipping them reduces each desert rock from 20 to 10 triangles and each round prop from 42 to 28. The occupied coach view fell from 177,648 to 170,008 primitives at 63 draw calls. The GPU can discard collapsed triangles early, so the counts alone cannot predict how much frame time this saves.
+
+The 688 creek and desert stones have a dedicated shader. It reads the texture offset from each stone’s placement and keeps the grit texture and tangent frames. Removing four redundant floats per stone reduced the Godot instance buffer from 55,040 to 44,032 bytes. The presets draw 378, 564 and 688 stones respectively. Round props with solid paint also omit those four floats. Joining duplicate vertices on their seam and poles leaves 16 vertices for the same 28 triangles. With a fixed simulation step, the postcard, trestle and tunnel views matched pixel for pixel at 960 × 540 on all three presets in Linux software Vulkan. The route counters stayed constant. Concurrent software rendering made frame timings unsuitable for comparison.
 
 The open wheels add one draw call in the 1280 × 720 pilot view. Against 7f23fa7, the same parked camera on Linux software Vulkan went from 70,472 to 71,560 primitives on Eco, 85,960 to 86,688 on Balanced and 122,328 to 122,336 on Ultra. Removing the solid drums saves more shadow geometry where additional cascades cover the engine. The close-up shader draws flutes and nuts on the rods. These counters exclude its shading cost.
 

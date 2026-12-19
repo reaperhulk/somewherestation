@@ -7,6 +7,8 @@ func check_sphere(segments: int, rings: int):
 	source.material = StandardMaterial3D.new()
 	var reduced := preload("res://model.gd").round_mesh(source)
 	assert(reduced.surface_get_material(0)==source.material)
+	assert(reduced.surface_get_array_len(0)==2+segments*rings)
+	assert(not (reduced.surface_get_format(0)&Mesh.ARRAY_FORMAT_TEX_UV))
 	var actual := reduced.get_faces()
 	assert(actual.size()==segments*rings*6)
 	var original := source.get_faces()
@@ -159,6 +161,17 @@ func _init():
 	var second := preload("res://model.gd").new()
 	for shape in [1,2,3]:
 		assert(first.part_mesh(shape)==second.part_mesh(shape))
+	# Scattered rocks keep their tangent frames for the grit normal map.
+	var rock: Mesh = first.part_mesh(3)
+	assert(rock.surface_get_format(0)&Mesh.ARRAY_FORMAT_TANGENT)
+	assert(not (rock.surface_get_format(0)&Mesh.ARRAY_FORMAT_TEX_UV))
+	assert(rock.surface_get_material(0).shader==preload("res://stone.gdshader"))
+	for shape in [2,3]:
+		first.part(Vector3.ZERO,Vector3.ONE,"73422b",Vector3.ZERO,shape)
+	first.finish()
+	assert(first.get_child_count()==2)
+	for node in first.get_children():
+		assert(node.multimesh.use_colors and not node.multimesh.use_custom_data)
 	# Coach occupancy and dusk values must stay independent.
 	for shape in [0,4]:
 		assert(first.part_mesh(shape).material!=second.part_mesh(shape).material)

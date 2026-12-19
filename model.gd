@@ -112,6 +112,24 @@ static func round_mesh(source: SphereMesh) -> ArrayMesh:
 			faces.append(indices[i])
 			faces.append(indices[i+1])
 			faces.append(indices[i+2])
+	# Rocks retain per-sector tangents for the grit normal map. The
+	# solid paint on round props permits joining both poles and the seam.
+	arrays[Mesh.ARRAY_TEX_UV] = null
+	if source.material is StandardMaterial3D:
+		var joined := {}
+		var points := PackedVector3Array()
+		var normals := PackedVector3Array()
+		for j in faces.size():
+			var k := faces[j]
+			var key := vertices[k].snapped(Vector3.ONE*0.00001)
+			if not joined.has(key):
+				joined[key] = points.size()
+				points.append(vertices[k])
+				normals.append(arrays[Mesh.ARRAY_NORMAL][k])
+			faces[j] = joined[key]
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TANGENT] = null
 	arrays[Mesh.ARRAY_INDEX] = faces
 	var result := ArrayMesh.new()
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
@@ -165,7 +183,12 @@ func part_mesh(shape: int) -> Mesh:
 			rock.radial_segments = 5 if shape==3 else 7
 			rock.rings = 1 if shape==3 else 2
 			mesh = rock
-	if shape in [0,1,3,5]:
+	if shape==3:
+		var stone := ShaderMaterial.new()
+		stone.shader = preload("res://stone.gdshader")
+		stone.set_shader_parameter("rock",preload("res://art/grit.png"))
+		mesh.material = stone
+	elif shape in [0,1,5]:
 		var mat := ShaderMaterial.new()
 		mat.shader = FINISH
 		if shape==0:
@@ -201,13 +224,14 @@ func finish():
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_colors = true
-		batch.use_custom_data = true
+		# Solid-colored props and the stationary rocks only need paint.
+		batch.use_custom_data = shape!=2 and shape!=3
 		batch.mesh = mesh
 		batch.instance_count = items.size()
 		for i in items.size():
 			batch.set_instance_transform(i,items[i][0])
 			batch.set_instance_color(i,items[i][1])
-			batch.set_instance_custom_data(i,items[i][2])
+			if batch.use_custom_data: batch.set_instance_custom_data(i,items[i][2])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = batch
 		if not fair_offsets.is_empty() and fair_offsets[shape]<items.size():
@@ -253,7 +277,7 @@ func repack():
 		for j in items.size():
 			batch.set_instance_transform(j,items[j][0])
 			batch.set_instance_color(j,items[j][1])
-			batch.set_instance_custom_data(j,items[j][2])
+			if batch.use_custom_data: batch.set_instance_custom_data(j,items[j][2])
 		batch.visible_instance_count = items.size()
 		items.clear()
 	finish()
