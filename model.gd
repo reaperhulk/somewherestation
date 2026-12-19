@@ -64,7 +64,7 @@ static func noise_texture() -> Texture2D:
 
 var rng := RandomNumberGenerator.new()
 
-func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shape := 0, finish_id := -1):
+func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shape := 0, finish_id := -1, boards := 1):
 	var transform_part := Transform3D(Basis.from_euler(angles).scaled_local(size), p)
 	if finish_id<0:
 		if paint==ROOF:
@@ -77,7 +77,7 @@ func part(p: Vector3, size: Vector3, paint: String, angles := Vector3.ZERO, shap
 			finish_id = 1
 		else:
 			finish_id = 0
-	groups[shape].append([transform_part,Color(paint),Color(finish_id,p.x,p.z,1.0)])
+	groups[shape].append([transform_part,Color(paint),Color(finish_id,p.x,p.z,boards)])
 
 func post(x, z, h, color, width = 0.1):
 	part(Vector3(x,h/2,z),Vector3(width,h,width),color)
@@ -330,7 +330,7 @@ func landscape(path: Curve3D):
 		part(Vector3(x,y-0.01,z),Vector3(r*1.4,r*0.89,r),paint,Vector3(0,i,0.2),3)
 	ranch()
 	before_boardwalk = groups[0].size()
-	part(Vector3(0,0.17,4.65),Vector3(10,0.34,3.4),"ad7247",Vector3.ZERO,0,DECKING)
+	part(Vector3(0,0.17,4.65),Vector3(10,0.34,3.4),"ad7247",Vector3.ZERO,0,DECKING,80)
 	# Keep the removable depot at the end of each batch, with no extra draws.
 	for group in groups:
 		depot_offsets.append(group.size())
@@ -782,8 +782,7 @@ func storefront(level: int):
 	var h := [1.85,2.17,3.47][level-1] as float
 	house(x,-2.18,3.46,h,wall,false,level)
 	# Boardwalk with false fronts, cornices and painted shop signs.
-	for j in 23:
-		part(Vector3(x-1.65+j*0.15,0.14,-0.59),Vector3(0.143,0.28,1.1),["a77746","ba8552","d09a60"][j%3])
+	part(Vector3(x,0.14,-0.59),Vector3(3.443,0.28,1.1),"ba8552",Vector3.ZERO,0,DECKING,23)
 	var trim := "f0ce8b" if level!=1 else "aa663c"
 	# Paneled door, lintel, brass latch and a short step down to the lane.
 	part(Vector3(x,0.149,0.074),Vector3(1.074,0.17,0.232),"a36b40")
@@ -983,8 +982,7 @@ func venue(i: int, editions: Array, recipes: int):
 	# Fit within the lane between the storefronts and the depot.
 	var x := -5.15+4.08*i
 	var tint := ["345e73","538145","a23e30"][i] as String
-	for j in 16:
-		part(Vector3(x-1.05+0.14*j,0.09,1.49),Vector3(0.136,0.18,1.25),WOOD)
+	part(Vector3(x,0.09,1.49),Vector3(2.236,0.18,1.25),WOOD,Vector3.ZERO,0,DECKING,16)
 	for side in [-1,1]:
 		post(x+side*1.03,1.12,1.8,tint,0.095)
 		post(x+side*1.03,1.97,1.62,tint,0.095)

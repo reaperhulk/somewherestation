@@ -61,19 +61,23 @@ func check_directory(count: int, opening := ""):
 			assert(card.size.x>300 and card.size.y>=82)
 	assert(back.get_node(back.focus_previous)==cards[-1])
 
-func check_signs(model, rows: Array):
+func check_signs(model, rows: Array, boards: Array):
 	# The headless renderer does not retain instance buffers.
 	if not render:
 		return
 	var found := []
+	var decks := []
 	for node in model.get_children():
 		if not node is MultiMeshInstance3D or not node.multimesh.mesh is BoxMesh:
 			continue
 		var batch: MultiMesh = node.multimesh
-		if not batch.use_custom_data:
+		if not batch.use_custom_data or batch.mesh.material.shader!=model.FINISH:
 			continue
 		for i in batch.instance_count:
-			var id := roundi(batch.get_instance_custom_data(i).r)
+			var data := batch.get_instance_custom_data(i)
+			var id := roundi(data.r)
+			if id==model.DECKING:
+				decks.append(roundi(data.a))
 			if model==game.scenery and batch==model.mail_batch and i==model.before_boardwalk:
 				assert(id==model.DECKING)
 				var deck := batch.get_instance_transform(i)
@@ -84,7 +88,7 @@ func check_signs(model, rows: Array):
 				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
-	assert(found==rows)
+	assert(found==rows and decks==boards)
 
 func check_rods():
 	# Read the actual instance transforms. Headless has no instance buffers.
@@ -522,8 +526,8 @@ func run():
 			press("Back")
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
-	check_signs(game.scenery,[0,4,5,6])
-	check_signs(game.street,[1,2,3])
+	check_signs(game.scenery,[0,4,5,6],[80])
+	check_signs(game.street,[1,2,3],[23,23,23])
 	await capture("dedication")
 	var charter_cash: int = game.service.funds
 	var receipts: Array = game.service.register.entries.duplicate(true)
@@ -632,6 +636,7 @@ func run():
 	trio.conduct(-1)
 	game.street_view()
 	game.update_view()
+	check_signs(game.street,[1,2,3],[23,23,23,16,16,16])
 	await capture("fair")
 	game.cycle_street()
 	game.cycle_street()

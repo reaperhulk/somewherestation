@@ -373,6 +373,12 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Wind pump and crew, fb8ef37 | 60 / 83,896 | 60 / 87,764 | 74 / 118,894 |
 | Simplified valley, 83bdbfb | 60 / 81,966 | 60 / 85,834 | 74 / 116,964 |
 | Continuous platform and ticket signs | 60 / 80,262 | 60 / 84,130 | 74 / 113,460 |
+| Shipping labels, 1554bcc | 60 / 81,196 | 60 / 85,064 | 74 / 114,882 |
+| Revised terrain strips | 60 / 80,530 | 60 / 84,398 | 74 / 114,216 |
+
+The storefronts and fair stalls use the same plank shader as the depot. The three porches have 23 boards each and the stalls have 16 each. Their original outer dimensions and step heights remain intact. Drawing the seams on six solid decks saves 1,332 triangles per full pass. The narrow gaps between boards no longer let light through.
+
+In a separate Balanced comparison at 1280 × 720 with the revised terrain in both runs, the new decks reduced Main Street from 71,426 to 69,842 primitives, the freight porch from 69,498 to 67,122 and the concert from 99,816 to 95,820. Matching the capture sequence gave 24, 22 and 28 calls respectively in both runs. The counters include shadow passes. Changing the earlier views in the sequence affected draw counts, so compare like sequences.
 
 The platform uses one solid deck. Its shader draws 80 boards with grain running toward the track and fades the joints at a distance. This removes 79 boxes, saving 948 triangles each time the deck draws. The ticket sign, notices and trim add 12 boxes, eight of which skip the shadow pass. The lettering shares the existing sign texture, now 1024 × 1536. The ticket office, dusk and stationmaster views each draw 2,604 fewer primitives than in 8336120, with unchanged draw counts. Geometry counters exclude the added shader work and texture memory.
 
@@ -380,9 +386,9 @@ The rails and gravel bed now share one indexed surface. The 480 short rail boxes
 
 The crane reuses the depot batches. The stream and droplets occupy the last entries in two batches so the renderer can skip them between fills. Each 12-sided drum now takes 44 triangles and each 16-sided drum takes 60. Triangulating the caps from the rim saves four triangles per cylinder. Geometry tests compare the side strip, cap winding and area with the original mesh.
 
-The terrain uses 18,538 triangles, down from 20,468 in the previous mesh and 23,400 on the full grid. Straight strips follow uniform sand and paths. On gentle slopes, the mesh can drop a midpoint when the height and tint change almost linearly across neighboring rows. The exposed sides retain every sample to avoid stretching the shading across the rock.
+The terrain uses 17,872 triangles, down from 18,538 in the previous mesh and 23,400 on the full grid. The generator groups samples with similar heights and tints into strips while keeping the original vertex values. Between strips it checks a proposed edge and both neighboring diagonals before dropping a midpoint. The exposed sides retain every sample to avoid stretching the shading across the rock.
 
-The valley test checks area, winding, seams and stream clearance. It also compares the simplified surface with the original quarter-unit grid wherever edges cross. The largest height difference measured was 0.00684 world units. The largest difference in any linear color channel before texture and lighting was 0.015 on a scale of zero to one.
+The valley test checks area, winding, seams and stream clearance. It also compares the simplified surface with the original quarter-unit grid wherever edges cross. The largest height difference measured was 0.00745 world units. The largest difference in any linear color channel before texture and lighting was 0.018 on a scale of zero to one.
 
 The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
 

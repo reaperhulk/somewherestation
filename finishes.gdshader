@@ -35,7 +35,8 @@ void vertex(){
 		material = 4.0;
 	}
 	if(material==5.0) {
-		// The depot planks run from the office to the track.
+		// Project the plank count once per vertex, including the end grain.
+		object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
 		metres = n.y>0.7 ? p.zx : metres;
 	} else if(material==1.0) {
 		metres = UV*vec2(3.14159*size.x,size.y);
@@ -121,14 +122,14 @@ void fragment(){
 		EMISSION = vec3(3.4,1.83,0.46);
 	} else if (material>4.5) {
 		// Fade the joints as boards become smaller than a pixel.
-		float board = (object_p.x+0.5)*80.0;
+		float board = object_p.x;
 		float aa = fwidth(board);
 		float joint = abs(fract(board)-0.5);
 		float seam = smoothstep(0.449-aa*0.5,0.49+aa*0.5,joint);
 		float tint = fract(floor(board)*0.618);
 		float grain = 0.87+0.26*tint-0.59*seam;
 		ALBEDO *= mix(grain,0.97,smoothstep(0.24,0.97,aa));
-		// A worn path beside the platform edge.
+		// A worn path along the front edge.
 		ALBEDO *= 1.+0.16*smoothstep(0.13,0.44,object_p.z);
 	}
 	if (material<0.) {

@@ -49,36 +49,29 @@ func tint_at(v: Vector3) -> Color:
 		tint = Color("9c4e2e")
 	return tint.srgb_to_linear()*lerpf(0.52,1.0,shade)
 
-# Drop only a midpoint of a pair of quarter-unit intervals. A missing
-# midpoint changes the neighboring diagonals too, so check both rows of
-# quads for twist before changing them.
+# Compare the two possible interpolations at an edge crossing. The
+# midpoint weights are 1/2, so the limits here are twice the error.
+func matches(points: PackedVector3Array, colors: PackedColorArray, a: int, b: int, c: int, d: int) -> bool:
+	if absf(points[a].y+points[b].y-points[c].y-points[d].y)>0.015:
+		return false
+	var error := colors[a]+colors[b]-colors[c]-colors[d]
+	return maxf(absf(error.r),maxf(absf(error.g),absf(error.b)))<=0.036
+
 func redundant(points: PackedVector3Array, colors: PackedColorArray, i: int) -> bool:
 	const STEP := WIDTH+3
-	var height := points[i].y
-	if height< -0.05:
-		return false
-	var slope := (points[i+1].y-points[i-1].y)*0.5
-	if absf(points[i+1].y-height-slope)>0.005:
-		return false
-	var tint := (colors[i+1]-colors[i-1])*0.5
-	for row in [i-STEP,i,i+STEP]:
-		for side in [-1,1]:
-			var j: int = row+side
-			if absf(points[j].y-points[row].y-side*slope)>0.015:
-				return false
-			var error: Color = colors[j]-colors[row]-tint*side
-			if maxf(absf(error.r),maxf(absf(error.g),absf(error.b)))>0.018:
-				return false
-	return true
+	# The new horizontal edge spans the missing vertex. Above it the
+	# strip can flip a diagonal. Below it a longer diagonal crosses the
+	# old vertical edge. Check all three before removing the sample.
+	return matches(points,colors,i-1,i+1,i,i) \
+		and matches(points,colors,i-STEP,i-1,i-STEP-1,i) \
+		and matches(points,colors,i-1,i+STEP+1,i,i+STEP)
 
 # A straight stripe can change color from one row to the next.
 # Test along the row so that paths and the creek bed stay narrow.
-func constant_run(points: PackedVector3Array, colors: PackedColorArray, i: int) -> bool:
+func constant_run(bands: Array[Vector4i], i: int) -> bool:
 	const STEP := WIDTH+3
 	for j in [i-STEP,i,i+STEP]:
-		if points[j-1].y!=points[j].y or points[j+1].y!=points[j].y:
-			return false
-		if colors[j-1]!=colors[j] or colors[j+1]!=colors[j]:
+		if bands[j-1]!=bands[j] or bands[j+1]!=bands[j]:
 			return false
 	return true
 
@@ -93,6 +86,12 @@ func terrain_mesh() -> ArrayMesh:
 			var v := vertex_at(col,row)
 			positions.append(v)
 			colors.append(tint_at(v))
+	# Points in a common band differ by at most one step. Use the
+	# bands only for strip selection, keeping full precision in the mesh.
+	var bands: Array[Vector4i] = []
+	for i in positions.size():
+		var c := colors[i]
+		bands.append(Vector4i(roundi(positions[i].y/0.007),roundi(c.r/0.017),roundi(c.g/0.017),roundi(c.b/0.017)))
 	var above := PackedInt32Array()
 	var count := 0
 	for row in DEPTH+3:
@@ -103,7 +102,10 @@ func terrain_mesh() -> ArrayMesh:
 			# edges would stretch normals and dark streaks down the rock.
 			var skip := false
 			if col>1 and col<STRIDE-2 and col%16!=0 and row>1 and row<DEPTH+1:
-				skip = constant_run(positions,colors,i) or (col%2==1 and redundant(positions,colors,i))
+				skip = constant_run(bands,i)
+				if not skip and current[col-1]>=0 and redundant(positions,colors,i):
+					# Keep both endpoints of longer uniform runs.
+					skip = not constant_run(bands,i+1)
 			if skip:
 				current.append(-1)
 			else:

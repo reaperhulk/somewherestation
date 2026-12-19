@@ -136,7 +136,7 @@ func check_terrain(terrain):
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	assert(indices.size()/3<=18600)
+	assert(indices.size()/3<=17900)
 	var area := 0.0
 	var edges := {}
 	for i in range(0,indices.size(),3):
