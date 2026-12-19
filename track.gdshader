@@ -1,5 +1,6 @@
 shader_type spatial;
 
+uniform float spacing = 12.;
 uniform sampler2D grit : repeat_enable, filter_linear_mipmap;
 
 void fragment() {
@@ -15,7 +16,7 @@ void fragment() {
 		ALBEDO = vec3(0.26,0.19,0.143)*(0.12+1.16*wear*wear)*shade;
 		ROUGHNESS = 0.98;
 	} else {
-		float joint = abs(fract((UV.y-0.5)/12.+0.5)-0.5)*12.;
+		float joint = abs(fract((UV.y-0.5)/spacing+0.5)-0.5)*spacing;
 		float steel = COLOR.r>0.75 ? 1.-smoothstep(0.29,0.5,abs(UV.x-0.5)) : 0.;
 		vec3 oxide = mix(vec3(0.055,0.024,0.015),vec3(0.24,0.096,0.038),wear);
 		ALBEDO = mix(oxide,vec3(0.44,0.45,0.48),steel)*(0.38+0.62*smoothstep(0.,0.075+blur,joint));

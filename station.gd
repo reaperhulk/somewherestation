@@ -38,6 +38,9 @@ var follow := false:
 		if follow!=value:
 			follow = value
 			scenery.ride(value)
+const PARKED := 3.55
+var rail_sound := preload("res://rail_sound.gd").new()
+var record_train := false
 const CAR_OFFSETS := [0.0, 2.91, 5.79, 9.34]
 var camera := Camera3D.new()
 var tabletop := ShaderMaterial.new()
@@ -69,6 +72,8 @@ func _ready():
 	add_child(scenery)
 	add_child(semaphores)
 	scenery.landscape(path)
+	add_child(rail_sound)
+	rail_sound.build(path,scenery.track,PARKED,CAR_OFFSETS)
 	add_child(tunnel)
 	add_child(party)
 	party.travelers()
@@ -214,7 +219,7 @@ func toggle_sound():
 	if muted:
 		sounds.stop()
 		band.stop()
-		mechanism.exhaust.stop()
+		silence_train()
 	else:
 		play_effect(preload("res://audio/clack.wav"))
 	save_options()
@@ -849,6 +854,10 @@ var last_angles := Vector2.INF
 var last_distance := -1.0
 var last_hud := false
 
+func silence_train():
+	mechanism.silence()
+	rail_sound.silence()
+
 func position_train():
 	last_journey = journey
 	scenery.platform.set_time(service.day-int(moving),journey)
@@ -857,11 +866,15 @@ func position_train():
 	var metres := progress-travelled
 	if metres < 0:
 		metres += length
-	mechanism.advance(metres,persist and not muted)
+	# Skip jumps from cinematic cuts and large simulation steps.
+	var audible := (persist or record_train) and not muted and metres<=1.0
+	mechanism.advance(metres,audible)
+	if audible and metres>0:
+		rail_sound.advance(travelled,progress)
 	travelled = progress
 	if not semaphores.posts.is_empty(): semaphores.advance(progress)
 	for i in cars.size():
-		var offset := fposmod(3.55-CAR_OFFSETS[i]+progress,length)
+		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = path.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
 func update_view():

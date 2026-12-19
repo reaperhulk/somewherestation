@@ -21,11 +21,9 @@ func record():
 	game.sounds.stream = preload("res://audio/whistle.wav")
 	game.sounds.play()
 	for frame in 384:
-		var beat: int = game.mechanism.last_beat
+		game.record_train = frame<359
 		if frame:
 			game._process(1./24.)
-		if frame<359 and game.mechanism.last_beat!=beat:
-			game.mechanism.puff(game.mechanism.last_beat)
 		await RenderingServer.frame_post_draw
 	game._process(0.05)
 	assert(game.desk.page=="finale" and s.day==10)

@@ -263,6 +263,33 @@ func send_key(code: Key):
 		root.push_input(key)
 		await process_frame
 
+func check_joints(game) -> bool:
+	var sounds = game.rail_sound
+	assert(sounds.voices.is_empty() and sounds.distances.size()==116)
+	assert(sounds.timber.count(1)==48)
+	var counts := {}
+	var track = game.scenery.track
+	var step: float = sounds.length/track.trestles.size()
+	for i in sounds.distances.size():
+		var d: float = sounds.distances[i]
+		assert(d>0 and d<sounds.length and (i==0 or d>sounds.distances[i-1]))
+		var p: Vector3 = sounds.positions[i]
+		var joint: float = game.path.get_closest_offset(p)
+		var tie := roundi(joint/step-0.5)
+		assert(tie%track.JOINT_INTERVAL==0 and track.trestles[tie]==sounds.timber[i])
+		var match_count := 0
+		for car in 4:
+			for axle in (game.Model.TENDER_AXLES if car==1 else game.Model.AXLES):
+				var centre: float = game.PARKED+d-game.CAR_OFFSETS[car]
+				if absf(wrapf(centre-axle-joint,-sounds.length/2,sounds.length/2))<0.001:
+					match_count += 1
+		assert(match_count==1)
+		counts[tie] = counts.get(tie,0)+1
+	assert(counts.size()==20)
+	for tie in counts:
+		assert(counts[tie]==(16 if track.trestles[tie] else 4))
+	return true
+
 func check_pump(pump) -> bool:
 	var faces: PackedVector3Array = pump.mesh.get_faces()
 	assert(pump.mesh.get_surface_count()==1 and faces.size()/3<=480)
@@ -331,6 +358,7 @@ func check_track(game):
 
 func check_clearance(game):
 	assert(check_track(game))
+	assert(check_joints(game))
 	# Project every oriented timber box onto Y. Even the high corner of
 	# an angled brace must stay below the underside of the ties.
 	assert(game.scenery.clearance_samples.size()>100)

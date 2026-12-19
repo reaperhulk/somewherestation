@@ -37,9 +37,10 @@ film_train special
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/special.mp4)" -eq 384
 film_train passage
 film_train departure --departure
+film_train crossing --crossing
 film_train sundown --postcard
 # Movie Maker requires a render target even for this audio measurement.
-godot --write-movie build/listen.avi --fixed-fps 24 -s tests/listen.gd 2>&1 | tee build/listen.log
+godot --write-movie build/listen.avi --fixed-fps 24 -s tests/listen.gd -- --integration 2>&1 | tee build/listen.log
 grep -q "Valley recording finished" build/listen.log
 if grep -q "ERROR:" build/listen.log; then exit 1; fi
 python3 tests/listen.py | tee -a build/listen.log

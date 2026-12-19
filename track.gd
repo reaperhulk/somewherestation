@@ -1,4 +1,6 @@
 extends MeshInstance3D
+const JOINT_INTERVAL := 12
+var trestles := PackedByteArray()
 var index := 0
 
 # Sweep open sections along the same curve the axles follow. U runs across
@@ -26,6 +28,7 @@ func strip(surface: SurfaceTool, path: Curve3D, count: int, section: PackedVecto
 		at = minf(at+2.,end)
 
 func build(path: Curve3D, bridges: PackedByteArray):
+	trestles = bridges
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	index = 0
@@ -48,6 +51,7 @@ func build(path: Curve3D, bridges: PackedByteArray):
 		strip(surface,path,bridges.size(),bed,false,first-0.5,i-0.5)
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://track.gdshader")
+	finish.set_shader_parameter("spacing",float(JOINT_INTERVAL))
 	finish.set_shader_parameter("grit",preload("res://art/grit.png"))
 	surface.set_material(finish)
 	mesh = surface.commit()

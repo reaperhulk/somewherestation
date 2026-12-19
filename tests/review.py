@@ -43,6 +43,7 @@ if "--films" in sys.argv:
         ("water", "water-crane", "Water for No. 7"),
         ("special", "special-engine", "The first night train"),
         ("departure", "cab", "No. 7 leaves the station"),
+        ("crossing", "creek", "Wheels over the creek"),
         ("sundown", "postcard", "Last train at sundown"),
         ("passage", "east-tunnel", "Through the east tunnel"),
         ("concert", "concert", "The valley fair waltz"),

@@ -8,7 +8,7 @@ const PARTS := 2*PER_SIDE
 const ROD := 1.43
 const THROW := 0.244
 var gear := MultiMesh.new()
-var exhaust := AudioStreamPlayer3D.new()
+var exhaust: Array[AudioStreamPlayer3D] = []
 var smoke := preload("res://plume.gd").new()
 var last_beat := 0
 var phase := 0.0
@@ -34,11 +34,15 @@ func _ready():
 		gear.set_instance_color(i,Color("d3c5b1" if slot>=PER_SIDE-3 else paint))
 	pose()
 	add_child(smoke)
-	exhaust.stream = preload("res://audio/exhaust.wav")
-	exhaust.max_polyphony = 4
-	exhaust.unit_size = 12
-	exhaust.volume_db = -7
-	add_child(exhaust)
+	for clip in [preload("res://audio/exhaust.wav"),preload("res://audio/exhaust1.wav"),
+			preload("res://audio/exhaust2.wav"),preload("res://audio/exhaust3.wav")]:
+		var source := AudioStreamPlayer3D.new()
+		source.stream = clip
+		source.unit_size = 12
+		source.volume_db = -9
+		source.max_db = -6
+		add_child(source)
+		exhaust.append(source)
 
 func pose():
 	var index := 0
@@ -80,5 +84,10 @@ func advance(metres: float, audible: bool):
 	pose()
 
 func puff(beat: int):
-	exhaust.pitch_scale = [0.92,1.02,0.95,1.08][beat%4]
-	exhaust.play()
+	var source := exhaust[beat%4]
+	source.pitch_scale = 0.95+0.014*((beat*7)%9)
+	source.play()
+
+func silence():
+	for source in exhaust:
+		source.stop()

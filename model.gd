@@ -509,10 +509,13 @@ func house(x,z,w,h,paint,station := false,shop := 0):
 	if not station:
 		part(Vector3(x-0.12,h+0.62,z-0.38),Vector3(0.35,1.12,0.38),"894529")
 
+const AXLES := [-1.28,-0.74,0.1,0.99]
+const TENDER_AXLES := [-0.74,-0.32,0.32,0.74]
+
 func rolling_stock(engine: bool, freight := false):
 	large_wheels = engine
 	part(Vector3(0,0.72,0),Vector3(3.38,0.22,1.06),IRON)
-	for x in [-1.28,-0.74,0.1,0.99]:
+	for x in AXLES:
 		var d = 0.84 if engine and x>0 else 0.48
 		for side in [-1,1]:
 			# One machined face per wheel. Only the drivers need raised crank bosses.
@@ -638,7 +641,7 @@ func tender():
 			part(Vector3(0,y,z),Vector3(1.92,0.032,0.04),BRASS)
 		for x in [-0.96,0.96]:
 			part(Vector3(x,1.06,z),Vector3(0.032,0.53,0.04),BRASS)
-		for x in [-0.74,-0.32,0.32,0.74]:
+		for x in TENDER_AXLES:
 			part(Vector3(x,0.38,z*0.84),Vector3(0.39,0.115,0.39),IRON,Vector3(PI/2,0,0),1,7)
 	rng.seed = 902
 	# Leave the rear deck clear for the filler neck.

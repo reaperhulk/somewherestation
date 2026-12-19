@@ -6,6 +6,7 @@ func _init():
 	call_deferred("listen")
 
 func listen():
+	assert("--integration" in OS.get_cmdline_user_args())
 	var ear := Camera3D.new()
 	root.add_child(ear)
 	var valley := preload("res://ambience.gd").new()
@@ -27,5 +28,30 @@ func listen():
 		if frame==216:
 			valley.mix_at(1,false)
 		await process_frame
+	# Isolate the same 16 axles over one bridge splice twice, moving
+	# the listener across it. Mute in the middle of a third crossing.
+	var game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.hide()
+	game.desk.hide()
+	ear.make_current()
+	var joints = game.rail_sound
+	var bridge: Vector3 = joints.positions[joints.timber.find(1)]
+	var hits := []
+	for i in joints.positions.size():
+		if joints.positions[i]==bridge: hits.append(i)
+	assert(hits.size()==16)
+	for pass_index in 3:
+		ear.position = bridge+Vector3(-7 if pass_index==1 else 7,1,3)
+		for frame in 72:
+			if frame==24 and pass_index==2:
+				game.toggle_sound()
+				assert(game.muted)
+			if frame>=4 and frame<52 and frame%3==1 and not game.muted:
+				var at: float = joints.distances[hits[(frame-4)/3]]
+				joints.advance(at-0.001,at)
+			await process_frame
+		assert(joints.voices.size()==joints.VOICES)
 	print("Valley recording finished")
 	quit()

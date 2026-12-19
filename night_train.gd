@@ -86,7 +86,7 @@ func finish():
 	game.special = null
 	game.band.stop()
 	game.sounds.stop()
-	game.mechanism.exhaust.stop()
+	game.silence_train()
 	game.reset_view()
 	game.evening = before
 	game.lighting()

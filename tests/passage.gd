@@ -1,7 +1,7 @@
 extends SceneTree
 
-# Capture the departure or last bend at normal game speed. Integration mode suppresses
-# gameplay sounds and saves, so record the exhaust pulses from wheel travel.
+# Record travel at normal game speed. Only the rolling sounds are enabled
+# after the cut to the first frame. Integration mode keeps saves untouched.
 func _init():
 	call_deferred("record")
 
@@ -12,7 +12,13 @@ func record():
 	game.desk.controls.hide()
 	var departure := "--departure" in OS.get_cmdline_user_args()
 	var postcard := "--postcard" in OS.get_cmdline_user_args()
-	if postcard:
+	var crossing := "--crossing" in OS.get_cmdline_user_args()
+	if crossing:
+		game.bridge_view()
+		game.cycle_bridge()
+		game.journey = 1.6/14.
+		game.ambience.mix_at(0,true)
+	elif postcard:
 		game.service.fair.built = [true,true,true]
 		game.build_shop(4)
 		game.postcard_view()
@@ -26,7 +32,14 @@ func record():
 	game.update_view()
 	game.moving = true
 	game.sync_platform()
-	for frame in 120:
+	var frames := 168 if crossing else 120
+	for frame in frames:
+		if crossing:
+			var t := smoothstep(0.,1.,frame/167.)
+			game.distance = lerpf(9.3,12.6,t)
+			game.pitch = lerpf(0.24,0.41,t)
+			game.yaw = lerpf(2.39,2.93,t)
+			game.focus = game.CREEK.lerp(Vector3(-11.8,0.58,0.55),t)
 		# Let the lamps warm up before the last train leaves.
 		if postcard:
 			game.moving = frame>=42
@@ -37,11 +50,10 @@ func record():
 			game.distance = lerpf(6.0,10.5,t)
 			game.pitch = lerpf(0.15,0.29,t)
 			game.yaw = lerpf(-0.17,-0.65,t)
-		var beat: int = game.mechanism.last_beat
+		game.record_train = frame<frames-9
 		game._process(1.0/24.0)
-		if frame<111 and game.mechanism.last_beat!=beat:
-			game.mechanism.puff(game.mechanism.last_beat)
-		if frame==117:
-			game.mechanism.exhaust.stop()
+		if frame==frames-3:
+			if crossing: game.ambience.mix_at(0,false)
+			game.silence_train()
 		await RenderingServer.frame_post_draw
 	quit()

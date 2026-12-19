@@ -32,14 +32,12 @@ func record():
 		game.distance = lerpf(3.7,6.8,t)
 		game.pitch = lerpf(0.29,0.41,t)
 		game.yaw = lerpf(near_yaw,PI+0.15,t)
-		var beat: int = game.mechanism.last_beat
+		game.record_train = frame<146
 		game._process(1.0/24.0)
-		if frame<146 and game.mechanism.last_beat!=beat:
-			game.mechanism.puff(game.mechanism.last_beat)
 		if frame==151:
 			game.ambience.mix_at(0,false)
 			game.sounds.stop()
-			game.mechanism.exhaust.stop()
+			game.silence_train()
 		await RenderingServer.frame_post_draw
 	print("Boarding film finished")
 	quit()

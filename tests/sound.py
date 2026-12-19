@@ -39,8 +39,19 @@ def bell(t, noise):
                [(678,0.28,2.4),(681,0.25,2.6),(1260,0.19,3),(1730,0.12,4),(2814,0.05,5)])
 
 
-def exhaust(t, noise):
-    return (1-exp(-135*t))*exp(-18*t)*(noise*1.1+0.21*sin(tau*(104-84*t)*t))
+def steam(stroke):
+    # Steam expands through the nozzle then disperses. Vary the two
+    # cylinders and both ends of each stroke without a repeated noise loop.
+    chest = rumble = 0.
+    def pulse(t, noise):
+        nonlocal chest, rumble
+        chest += (noise-chest)*(.39 if stroke%2 else .31)
+        rumble += (chest-rumble)*.11
+        jet = .36*noise + 1.22*chest + 2.3*rumble
+        body = .079*sin(tau*((91+stroke*4)*t-53*t*t))
+        attack = (1-exp(-66*t))**2
+        return attack*exp(-t*(10.5+stroke*.85))*(jet+body)
+    return pulse
 
 
 def clack(t, noise):
@@ -50,7 +61,7 @@ def clack(t, noise):
 Path('audio').mkdir(exist_ok=True)
 render('whistle',2,whistle)
 render('bell',2,bell)
-render('exhaust',0.29,exhaust)
+render('exhaust',0.29,steam(0))
 render('clack',0.12,clack)
 
 
@@ -133,3 +144,25 @@ render("dot",0.21,sounder(.083))
 render("dash",0.38,sounder(.249))
 
 render("water",2.36,water)
+
+for i in range(1,4):
+    render("exhaust"+str(i),.34,steam(i))
+
+
+def splice(t, noise):
+    # Wheel on the head of a jointed rail. A second faint tick comes
+    # from the opposite rail, followed by the short ring of the steel.
+    attack = exp(-115*t)*(.86*noise+.29*sin(tau*362*t))
+    ring = sum(amp*exp(-t*decay)*sin(tau*freq*t) for freq,amp,decay in
+               [(735,.12,46),(1287,.075,39),(2044,.061,31),(3162,.048,53)])
+    return attack+ring+(noise*.34*exp(-110*(t-.011)) if t>.011 else 0)
+
+
+def trestle(t, noise):
+    timber = sum(amp*exp(-t*decay)*sin(tau*freq*t) for freq,amp,decay in
+                 [(81,.22,19),(137,.18,29),(268,.17,24),(439,.081,32)])
+    return splice(t,noise)*.63+timber+.19*noise*exp(-28*t)
+
+
+render("joint",.145,splice)
+render("trestle",.25,trestle)
