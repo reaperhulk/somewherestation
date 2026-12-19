@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="256" viewBox="0 0 768 256">
+<rect width="768" height="256" fill="black"/>
+<g stroke="white" fill="none" stroke-width="10">
+<circle cx="128" cy="128" r="115"/><circle cx="384" cy="128" r="115"/><circle cx="640" cy="128" r="115"/>
+<!-- Winged driving wheel -->
+<circle cx="128" cy="128" r="50" stroke-width="16"/>
+<path d="M78 128h100M128 78v100M93 93l70 70M93 163l70-70"/>
+<circle cx="128" cy="128" r="11"/>
+<path d="M44 104h41m-35 22h28m-17 22h21m89-44h41m-34 22h28m-32 22h21" stroke-width="14"/>
+<path fill="white" stroke="none" d="M128 29l7 12 14 3-10 10 2 14-13-7-13 7 2-14-10-10 14-3zM128 227l-16-22 16-12 16 12z"/>
+<!-- Orchard -->
+<path fill="white" stroke="none" d="M384 94C319 54 291 127 332 185Q352 213 384 200Q416 213 436 185C477 127 449 54 384 94M387 78Q391 35 439 40Q430 79 387 78"/>
+<path d="M384 102q-2-41-24-52"/><path stroke="black" stroke-linecap="round" d="M337 145q-4-26 15-32"/>
+<!-- Honeybee -->
+<path d="M640 154Q552 178 556 117Q564 65 640 135Q716 65 724 117Q728 178 640 154Z" stroke-width="13"/>
+<path d="M640 91q-4-25-30-42M640 91q4-25 30-42"/>
+<circle fill="white" cx="640" cy="98" r="21"/>
+<path fill="white" d="M640 206Q573 124 640 118Q707 124 640 206"/>
+<path stroke="black" d="M610 142h60m-58 25h56"/>
+</g></svg>

@@ -103,6 +103,7 @@ void vertex(){
 			metres = vec2(h*size.y,UV.x*3.14159*size.x);
 			material = 32.;
 		} else {
+			object_p.y = INSTANCE_CUSTOM.w;
 			material = 33.;
 		}
 	} else if (material>28.5) {
@@ -302,6 +303,10 @@ void fragment(){
 			float blur = clamp(fwidth(r)*0.5,0.003,0.09);
 			float rim = smoothstep(0.405-blur,0.419+blur,r);
 			float plug = length(object_p.xz-vec2(0.18,0.));
+			// Offset the cooper's iron to clear the bung.
+			vec2 stamp = (object_p.xz+vec2(0.105,0.)) / 0.45 + 0.5;
+			float ink = texture(signs,vec2((clamp(stamp.x,0.002,0.998)+object_p.y)/3.,stamp.y)).r;
+			ALBEDO *= 1.-ink*(0.94-0.22*wear)*(1.-smoothstep(0.06,0.19,aa));
 			ALBEDO *= 1.-0.71*rim+0.9*smoothstep(0.427-blur,0.446+blur,r);
 			ALBEDO = mix(ALBEDO,vec3(0.071,0.029,0.012),1.-smoothstep(0.05-blur,0.063+blur,plug));
 		} else {
@@ -488,6 +493,22 @@ void fragment(){
 		ALBEDO *= mix(grain,0.97,smoothstep(0.24,0.97,aa));
 		// A worn path along the front edge.
 		ALBEDO *= 1.+0.16*smoothstep(0.13,0.44,object_p.z);
+		if (object_p.y>0.5) {
+			vec2 deck = vec2((board-40.)*0.125,4.65+object_p.z*3.4);
+			// Two recessed nail heads per plank over each joist.
+			float nail = length(vec2((joint-0.265)*0.125,mod(deck.y-3.07+0.395,0.79)-0.395));
+			float width = min(aa*0.0625,0.012);
+			ALBEDO *= 1.-0.73*(1.-smoothstep(0.005-width,0.008+width,nail))*(1.-smoothstep(0.08,0.23,aa));
+			if (!platform_cutaway && deck.y>4.) {
+				vec2 d = deck-(deck.x<0. ? vec2(-4.3,5.4) : vec2(4.68,4.74));
+				d.y = abs(d.y)-0.28;
+				float foot = 1.-smoothstep(0.033,0.091,dot(d,d));
+				vec4 posts = abs(deck.x-vec4(-3.7,-2.,0.,1.7));
+				float near_post = min(min(posts.x,posts.y),min(posts.z,posts.w));
+				vec2 gap = max(vec2(near_post,abs(deck.y-5.95))-0.087,vec2(0.));
+				ALBEDO *= 1.-0.78*max(foot,1.-smoothstep(0.,0.009,dot(gap,gap)));
+			}
+		}
 		if (object_p.y>0.5 && object_p.x>55. && object_p.z>0.08 && any(notEqual(contact_weight,vec3(0.)))) {
 			vec2 at = (INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz;
 			float shade = 0.;

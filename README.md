@@ -675,7 +675,7 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Before and after stone shader, from 17abf92 | 61 / 81,946 | 61 / 85,814 | 75 / 114,902 |
 | Bronze bell and foliage corner table | 61 / 82,084 | 61 / 85,952 | 75 / 115,040 |
 
-The depot casks and apple and honey shipments use two tapered halves apiece. Four iron hoops, rivets, stave joints and a fitted lid share those surfaces. Each depot cask now takes 88 triangles per pass, down from 132. Each freight cask dropped from 220 to 88. The route counters include the depot. They do not measure the extra shading on visible casks or predict Mac frame rates.
+The depot casks and apple and honey shipments use two tapered halves apiece. Four iron hoops, rivets, stave joints and a fitted lid share those surfaces. Look for the winged wheel burned into the depot lids, an apple for orchard freight and cider, and a bee for wildflower honey. These marks share a single mipmapped texture. Each depot cask now takes 88 triangles per pass, down from 132. Each freight cask dropped from 220 to 88. The route counters include the depot. They do not measure the extra shading on visible casks or predict Mac frame rates.
 
 Adding the engine crew kept peak draw counts steady across the three presets. Primitives rose by 1,200 on Eco and Balanced and 1,800 on Ultra. In the Balanced pilot view the two faces add one camera draw. Total primitives there rose from 86,116 to 88,716 including the crew’s clothing and shadows. The earlier counters came from Linux CI and the new ones from local Linux software Vulkan. Neither run measures Apple GPU frame rates.
 

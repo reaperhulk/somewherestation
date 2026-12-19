@@ -3,6 +3,7 @@ extends "res://model.gd"
 # All loads share the same batches. Repack it only when the
 # manifest changes, including an amended booking while the ramp is down.
 var packing := ""
+var barrel_mark := 0
 var parcel := -1
 var cider := -1
 const ADDRESS := 41
@@ -76,11 +77,13 @@ func prepare(request: String, book := -1, item := -1, order := -1):
 		"Type cases": style = "type"
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
-	if packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order:
+	var mark := 2 if request=="Wildflower honey" else (1 if style=="barrel" else 0)
+	if barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order:
 		return
 	cider = order
 	parcel = book
 	belonging = item
+	barrel_mark = mark
 	packing = style
 	actors.clear()
 	weights = Vector3.ZERO
@@ -189,7 +192,7 @@ func cider_cask(base: Vector3, order: int, book: int):
 	var ribbon: String = ["b82a18","ebb331","678839"][flavor]
 	var height := 0.49 if book>=0 else 0.62
 	var center := base+Vector3.UP*(height*0.5)
-	cask(center,0.51,height,"b27538",0.26)
+	cask(center,0.51,height,"b27538",0.26,1)
 	# A ribbon at the neck identifies the recipe. The board faces the
 	# platform and carries the town masthead from the freight labels.
 	part(base+Vector3.UP*(height*0.81),Vector3(0.481,0.063,0.481),ribbon,Vector3(0,0.26,0),1)
@@ -299,7 +302,7 @@ func load_parts(pos: Vector3, request: String):
 					part(p+Vector3(0,0.205+edge*0.198,side*0.16),Vector3(0.53,0.018,0.048),BRASS if metal else IRON)
 					part(p+Vector3(edge*0.259,0.205,side*0.16),Vector3(0.014,0.4,0.048),BRASS if metal else IRON)
 		"barrel":
-			cask(pos,0.535,0.559,"be8046",0.67)
+			cask(pos,0.535,0.559,"be8046",0.67,barrel_mark)
 		"paper":
 			for i in 4:
 				var center := p+Vector3(0,0.056+i*0.114,0)

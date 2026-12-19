@@ -84,6 +84,13 @@ func check_caps(n: int):
 			expected += (original[k+2]-original[k]).cross(original[k+1]-original[k]).length()*0.5
 		assert(absf(area-expected)<0.000001)
 
+# The headless renderer discards custom data. Inspect it before upload.
+class FreightProbe extends "res://freight.gd":
+	var marks: Array
+	func repack():
+		marks = groups[1].map(func(piece): return piece[2].a)
+		super.repack()
+
 func check_casks():
 	var model = preload("res://model.gd").new()
 	var center := Vector3(-4.3,0.57,5.68)
@@ -96,8 +103,9 @@ func check_casks():
 		assert(pose.basis.get_scale().is_equal_approx(Vector3(0.48,0.245,0.48)))
 		assert((pose*Vector3(0,0.5-half,0)).is_equal_approx(center))
 	model.free()
-	for request in ["Apple barrels","Wildflower honey"]:
-		var cargo = preload("res://freight.gd").new()
+	# Rebooking the same shape must still rebrand both loads.
+	var cargo := FreightProbe.new()
+	for request in ["Apple barrels","Wildflower honey","Apple barrels"]:
 		cargo.prepare(request)
 		assert(cargo.packing=="barrel" and cargo.actors.size()==2)
 		for cart in cargo.actors:
@@ -105,7 +113,8 @@ func check_casks():
 			assert(drums.size()==2)
 			for half in 2:
 				assert(drums[half][2].basis.get_scale().is_equal_approx(Vector3(0.535,0.2795,0.535)))
-		cargo.free()
+				assert(cargo.marks[drums[half][1]]==(2 if request=="Wildflower honey" else 1))
+	cargo.free()
 
 func check_coach_paint():
 	var panels = preload("res://coach_panels.gd").new()

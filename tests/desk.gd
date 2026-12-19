@@ -1291,6 +1291,16 @@ func run():
 			game._process(0.74)
 			await capture("supply-"+load_name)
 			if load_name=="barrel":
+				if render:
+					ui.controls.hide()
+					game.focus = (game.cargo.actors[0][0]+game.cargo.actors[1][0])*0.5+Vector3.UP*0.21
+					game.yaw = 0.67
+					game.pitch = 1.04
+					game.distance = 1.68
+					game.update_view()
+					await capture("cooperage")
+					ui.controls.show()
+					game.platform_view(1)
 				game._process(0.24)
 				ui.controls.hide()
 				game.focus = game.cars[3].transform*Vector3(-0.93,0.88,-0.96)

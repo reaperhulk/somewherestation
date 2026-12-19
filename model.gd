@@ -222,6 +222,8 @@ func part_mesh(shape: int) -> Mesh:
 			if slide_start>=0:
 				mat.set_shader_parameter("travelers",preload("res://art/travelers.svg"))
 			mat.set_shader_parameter("signs",preload("res://art/signs.png"))
+		elif shape==1:
+			mat.set_shader_parameter("signs",preload("res://art/cask_marks.svg"))
 		mat.set_shader_parameter("wood",preload("res://art/timber.png"))
 		mat.set_shader_parameter("rock",preload("res://art/grit.png"))
 		mesh.material = mat
@@ -520,15 +522,17 @@ func mail_desk():
 # across the waist and fits the hoops, lid and bung to the same surfaces.
 const CASK := 32
 
-func cask(center: Vector3, diameter: float, height: float, oak: String, turn: float):
+func cask(center: Vector3, diameter: float, height: float, oak: String, turn: float, mark := 0):
 	for half in 2:
 		var y := (half-0.5)*height*0.5
-		part(center+Vector3.UP*y,Vector3(diameter,height*0.5,diameter),oak,Vector3(0,turn,0),1,CASK+half)
+		part(center+Vector3.UP*y,Vector3(diameter,height*0.5,diameter),oak,Vector3(0,turn,0),1,CASK+half,mark)
 
 func depot():
-	for x in [-4.3,4.4]:
+	# Leave the turning truck clear at the east end. Keep the two
+	# footprints in sync with the boardwalk shade in finishes.gdshader.
+	for x in [-4.3,4.68]:
 		for z in [5.68,5.12]:
-			cask(Vector3(x,0.57,z),0.48,0.49,"b57742" if z>5.5 else "986138",x+z)
+			cask(Vector3(x,0.57,z if x<0 else z-0.66),0.48,0.49,"b57742" if z>5.5 else "986138",x+z)
 	platform = preload("res://platform.gd").new()
 	platform.build(self)
 	house(-1,4.1,5.6,1.95,"b0875c",true)
