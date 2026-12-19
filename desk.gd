@@ -527,7 +527,7 @@ func open(which: String):
 	var song_cells := []
 	page = which
 	guide.hide()
-	if which not in ["answer","waybill","postcard"]:
+	if which not in ["answer","waybill","postcard","souvenir"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
@@ -620,6 +620,8 @@ func open(which: String):
 			hotel()
 		"guest":
 			guest_card()
+		"souvenir":
+			souvenir()
 		"workroom":
 			workroom()
 		"guestbook":
@@ -1750,6 +1752,25 @@ func guest_card():
 	else:
 		copy("Hotel stays pause during donated trips. Cancel the donation in Town to plan this trip.")
 	button(sheet,"Back to the hotel",open.bind("hotel"),INK)
+
+func souvenir():
+	var inn = s.hotel
+	var item: int = guide.selected
+	var town: int = inn.homes[item]
+	heading(inn.WORKS[item][0])
+	var print_atlas := AtlasTexture.new()
+	print_atlas.atlas = game.Model.Keepsakes.PRINT
+	print_atlas.region = Rect2(256*(item%3),112*(item/3),256,112)
+	print_atlas.filter_clip = true
+	var picture := TextureRect.new()
+	picture.texture = print_atlas
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size.y = 154
+	sheet.add_child(picture)
+	copy(inn.WORKS[item][1])
+	label(sheet,"A letter from %s to %s"%[s.TOWNS[town],inn.GUEST[item/3]],19,GREEN,true)
+	copy("“"+inn.THANKS[item][town]+"”")
+	button(sheet,"Back to the balcony",close,INK)
 
 func workroom():
 	var inn = s.hotel

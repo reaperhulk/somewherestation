@@ -1256,7 +1256,8 @@ func toy_view():
 
 func keepsake_view(room: int):
 	street_view()
-	focus = Model.Keepsakes.box(room)+Vector3(0,0.22,0.09)
+	focus = Model.Keepsakes.focus(room)
+	desk.guide.select(desk.guide.next_picture(room*3-1,1))
 	distance = 1.68
 	yaw = 0.045*(1-room)
 	pitch = 0.055

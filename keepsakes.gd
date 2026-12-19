@@ -6,6 +6,12 @@ const STEP := 0.289
 static func box(room: int) -> Vector3:
 	return Vector3(3.01+(room-1)*1.14,2.48,0.109)
 
+static func focus(room: int) -> Vector3:
+	return box(room)+Vector3(0,0.22,0.09)
+
+static func center_of(i: int) -> Vector3:
+	return box(i/3)+Vector3((i%3-1)*STEP,0,0.133)
+
 func mount(homes: Array):
 	visibility_range_end = 10
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -15,7 +21,7 @@ func mount(homes: Array):
 	var base := 0
 	for i in 9:
 		if homes[i]<0: continue
-		var center := box(i/3)+Vector3((i%3-1)*STEP,0,0.133)
+		var center := center_of(i)
 		for ribbon in [false,true]:
 			var start := Vector2(256*homes[i],336) if ribbon else Vector2(256*(i%3),112*(i/3))
 			var height := 48 if ribbon else 112

@@ -27,6 +27,22 @@ func at_cider() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch<0 and g.focus==g.Model.CIDER_FOCUS and ui.s.cider.filled()>0
 
+func at_pictures() -> bool:
+	return picture_room()>=0
+
+func picture_room() -> int:
+	var g = ui.game
+	if not g.street_mode or not g.street or not g.street.keepsakes: return -1
+	for room in 3:
+		if g.focus.is_equal_approx(g.Model.Keepsakes.focus(room)): return room
+	return -1
+
+func next_picture(index: int, step: int) -> int:
+	for j in 9:
+		index = posmod(index+step,9)
+		if ui.s.hotel.homes[index]>=0: return index
+	return -1
+
 func at_seals() -> bool:
 	return ui.game.focus==ui.game.SORTING_FOCUS and ui.s.postmarks.mask!=0
 
@@ -48,6 +64,8 @@ func seal_center(i: int) -> Vector3:
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_pictures():
+		return game.distance<=3.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.48
 	if at_cider():
 		return game.distance>=2.6 and game.distance<=6.0 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.42
 	if at_crates():
@@ -58,7 +76,11 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_cider(): selected = clampi(selected,0,ui.s.cider.filled()-1)
+		if at_pictures():
+			var room := picture_room()
+			if selected not in range(9) or ui.s.hotel.homes[selected]<0 or selected/3!=room:
+				selected = next_picture(room*3-1,1)
+		elif at_cider(): selected = clampi(selected,0,ui.s.cider.filled()-1)
 		elif at_seals():
 			if not has_seal(selected): selected = next_seal(-1,1)
 		else: selected = clampi(selected,0,8)
@@ -72,6 +94,8 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_pictures():
+		return g.camera.unproject_position(g.Model.Keepsakes.center_of(index)+Vector3.UP*y)
 	if at_seals():
 		return g.camera.unproject_position(seal_center(index)+Vector3.UP*y)
 	if at_cider():
@@ -86,6 +110,16 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_pictures():
+		var ray := camera.project_ray_normal(point)
+		if ray.z>=0: return -1
+		var eye := camera.project_ray_origin(point)
+		var hit: Vector3 = eye+ray*((g.Model.Keepsakes.center_of(0).z-eye.z)/ray.z)
+		for i in 9:
+			if ui.s.hotel.homes[i]<0: continue
+			var delta: Vector3 = hit-g.Model.Keepsakes.center_of(i)
+			if absf(delta.x)<=0.139 and absf(delta.y)<=0.076: return i
+		return -1
 	if at_seals():
 		var eye := camera.project_ray_origin(point)
 		var direction := camera.project_ray_normal(point)
@@ -127,7 +161,17 @@ func slot(point: Vector2) -> int:
 			return i
 	return -1
 
+func show_picture(index: int):
+	if index/3!=picture_room():
+		ui.game.keepsake_view(index/3)
+	select(index)
+
 func visit(index: int):
+	if at_pictures():
+		show_picture(index)
+		reading = true
+		ui.open("souvenir")
+		return
 	select(index)
 	if at_seals():
 		if index==9: ui.open("postmarks")
@@ -167,6 +211,10 @@ func handle(event: InputEvent) -> bool:
 			select(3*posmod(column,3)+posmod(row,3))
 			return true
 		if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+			if at_pictures():
+				var item := next_picture(selected,-1 if event.keycode==KEY_LEFT else 1)
+				show_picture(item)
+				return true
 			if at_seals():
 				select(next_seal(selected,-1 if event.keycode==KEY_LEFT else 1))
 				return true
@@ -200,6 +248,10 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_pictures():
+		var inn = ui.s.hotel
+		draw_tip(inn.WORKS[selected][0],"Letter from "+ui.s.TOWNS[inn.homes[selected]],0.083,true)
+		return
 	if at_seals():
 		if selected==9:
 			draw_tip("Edith’s gold seal","Open album",-0.075)
@@ -242,10 +294,11 @@ func _draw():
 		return
 	draw_tip(nameplate,action,-0.076 if at_tiles() else -0.10)
 
-func draw_tip(nameplate: String, action: String, offset: float):
+func draw_tip(nameplate: String, action: String, offset: float, above := false):
 	var gold := Color(ui.HONEY)
 	var tip := hook(selected,offset)
-	var triangle := PackedVector2Array([tip,tip+Vector2(-9,12),tip+Vector2(9,12)])
+	var dy := -12 if above else 12
+	var triangle := PackedVector2Array([tip,tip+Vector2(-9,dy),tip+Vector2(9,dy)])
 	draw_colored_polygon(triangle,gold)
 	var line := "‹    "+nameplate+"    ›      •      "+action
 	line += "      /      Return"

@@ -293,7 +293,9 @@ For example, welcome Rosa back on a Red Bluff passenger train. Then send her gla
 
 Workroom buttons preview the train. The freight destination becomes permanent when you dispatch the guest’s trip home. A repeat of a finished piece leaves the original where it is. Donations pause both steps. Older saves keep existing stays and start with empty workrooms. Guests already packed at the time of the update can start making pieces on their next visit.
 
-After your first delivery, select **See the balcony pictures** in that guest’s workroom. The hotel fastens a little copy of each work to the flower box under the guest’s window. The ribbon below it names the town that received the original. Each box has three places in passenger order from left to right. Press **H** to hide the controls for a photograph.
+After your first delivery, select **See the balcony pictures** in that guest’s workroom. The hotel fastens a little copy of each work to the flower box under the guest’s window. The ribbon below it names the town that received the original. Each box has three places in passenger order from left to right.
+
+Click a picture or its ribbon to read a thank-you letter from the receiving town. Each of the nine works has a different reply for each town. Use **← / →** to browse delivered pieces across all three windows and **Return** to open a letter. **Esc** returns to the same picture. Press **H** to hide the controls for a photograph.
 
 ### Rosa’s camera
 

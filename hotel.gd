@@ -169,3 +169,35 @@ func letter(room: int) -> String:
 		return "I’ve finished ‘%s’. Give it a good home, will you? I’ll see it onto the freight car myself."%WORKS[making[room]][0]
 	var notes := RETURN_NOTES if stays[room]>0 else LETTERS
 	return notes[room][rooms[room]-READY]
+
+# Each town writes back about the original. The copy on the flower box
+# preserves both the work and the destination of the homeward freight.
+const THANKS := [
+	["He says the water was higher. We gave him a pencil and let him put a mark on the frame.",
+	"Our tallest picker stood beside the ladder in the picture. He could have saved the ferryman a rung.",
+	"The old cornet player remembers that flood. His horn came downriver in a wash tub, still in its case."],
+	["The mule came across on Tuesday. We knew him by the ear and charged him a pear.",
+	"We’ve moved the fence back a foot. He’s taken to waiting at the gate with a basket.",
+	"We called the dance The Pear Thief. At the end of every figure you trade partners and keep the pear."],
+	["We found a pair of boots in the reeds. Ask the third man from the left if he takes a ten.",
+	"Our crew posed for a picture too. We kept our boots on and hung our hats in the trees.",
+	"People bring towels to our concerts now. We play the last number standing ankle deep."],
+	["She can fool the boatman with that low note. Twice he’s put out from shore with nobody aboard.",
+	"It sounds just like the dinner bell. We’ve agreed to save that string for the end of the dance.",
+	"With that low note under the horns you can almost feel the deck move."],
+	["She plays the ladder tune a little slower. The oars fall in with it all the way across.",
+	"The girl who taught you the tune has added a verse. It takes a whole row of trees to sing it.",
+	"We left a bar for the sound of the ladder. Our drummer brings a little wooden step."],
+	["The short bow fits in her coat. She plays on the way home while her father rows.",
+	"Our fiddler played all evening. This morning he could still button his own cuffs.",
+	"The fellow with the stiff wrist took the solo. He came back for an encore without the ribbon."],
+	["The watchman counted the steps. You even got the chipped one just above the landing.",
+	"The little ones climb the red steps with two fingers. At the top they turn around and try the other hand.",
+	"On picnic days the smallest player sits on the top step. He calls it the best seat in the house."],
+	["He runs a thumb over the six knots on cold nights. He says it helps him count the hours till dawn.",
+	"The first blossom on the nursery tree opened today. We put a seventh knot beside yours.",
+	"Someone left real blossoms on the quilt after rehearsal. We pressed them in the book of marches."],
+	["He folds the quilt till the two ends of the river meet. That way the boat always comes home.",
+	"The children sail a walnut shell along the blue strip. A button at the far end marks the landing.",
+	"We laid it out beside the creek. The conductor got the bend exactly right, down to the little island."]
+]

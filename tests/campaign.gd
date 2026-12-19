@@ -1630,6 +1630,7 @@ func check_marks(s) -> bool:
 
 func check_workroom() -> bool:
 	var path := SLOT+".work"
+	var letters := {}
 	for room in 3:
 		for p in 3:
 			var s = Service.new()
@@ -1652,6 +1653,9 @@ func check_workroom() -> bool:
 				assert(s.restore(path)==1 and s.hotel.making[room]==i)
 				assert(s.select(0,room) and s.select(1,home) and s.dispatch()>0)
 				assert(s.hotel.homes[i]==home and s.hotel.finished(room)==1)
+				var note: String = s.hotel.THANKS[i][s.hotel.homes[i]]
+				assert(not note.is_empty() and not letters.has(note))
+				letters[note] = true
 				assert(s.hotel.making[room]==-1 and s.hotel.stays[room]==2)
 				assert(s.save_game(path+".home",1)==OK and s.restore(path+".home")==1)
 				assert(s.hotel.homes[i]==home)
@@ -1660,6 +1664,7 @@ func check_workroom() -> bool:
 				assert(s.hotel.making[room]==-1)
 				s.hotel.settle(room,(home+1)%3)
 				assert(s.hotel.homes[i]==home)
+	assert(letters.size()==27)
 	var inn = preload("res://hotel.gd").new()
 	inn.rooms = [inn.PACKED,inn.VISITING,inn.READY]
 	inn.stays = [1,1,1]
