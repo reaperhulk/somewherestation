@@ -41,7 +41,13 @@ void vertex(){
 		if (n.y<0.1) { NORMAL = normalize(NORMAL-vec3(0.,0.5*taper,0.)); }
 		material = 0.0;
 	}
-	if (material==41.) {
+	if (material==42.) {
+		// The sliding leaf uses its own local origin and carries no lettering.
+		float side = INSTANCE_CUSTOM.w;
+		material = NORMAL.z*(side==0. ? -1. : side)>0.9 ? -7. : 0.;
+		object_p = vec3(p.x+INSTANCE_CUSTOM.y,p.y+1.34,side);
+		metres = metres.yx;
+	} else if (material==41.) {
 		// The freight batch binds the 768px label sheet to the sign sampler.
 		material = NORMAL.z< -0.9 ? -6. : 0.;
 		object_p.xy = (vec2(INSTANCE_CUSTOM.w*256.+14.,17.)+(0.5-VERTEX.xy)*vec2(228.,39.))/768.;
@@ -473,7 +479,21 @@ void fragment(){
 			ALBEDO *= 1.-min(shade,0.94);
 		}
 	}
-	if (material< -5.5) {
+	if (material< -6.5) {
+		// Vertical tongue-and-groove boards, pitched four to each window.
+		float board = object_p.x/0.095;
+		float aa = max(fwidth(board)*0.5,0.004);
+		float fade = 1.-smoothstep(0.12,0.5,aa);
+		float seam = fract(board+0.5)-0.5;
+		float joint = 1.-smoothstep(0.012-aa,0.031+aa,abs(seam));
+		float lip = 1.-smoothstep(0.008-aa,0.022+aa,abs(seam-0.047));
+		if (object_p.z!=0.) {
+			vec2 mark = vec2((object_p.x-1.105)*object_p.z,1.035-object_p.y);
+			float ink = texture(signs,mark/vec2(0.706,0.176)+0.5).a;
+			ALBEDO = mix(ALBEDO,vec3(0.91,0.73,0.43),ink*(0.66+0.32*wear));
+		}
+		ALBEDO *= 1.+fade*(0.30*lip-0.69*joint+0.085*sin(floor(board)*4.23));
+	} else if (material< -5.5) {
 		ALBEDO = pow(texture(signs,object_p.xy).rgb,vec3(2.2))*(0.82+wear*0.36);
 		ROUGHNESS = 0.56;
 	} else if (material< -4.5) {

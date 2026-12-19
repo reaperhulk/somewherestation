@@ -67,6 +67,7 @@ const CANVAS := 37
 const EDGE_BEAM := 38
 const GAUGE := 39
 const COACH_WALL := 40
+const BOXCAR := 42
 const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
@@ -659,6 +660,8 @@ func rolling_stock(engine: bool, freight := false):
 	else:
 		coach(freight)
 	finish()
+	if freight:
+		boxes.mesh.material.set_shader_parameter("signs",preload("res://art/boxcar.svg"))
 
 func coach(freight: bool):
 	var body := "91452b" if freight else "bc6826"
@@ -668,7 +671,7 @@ func coach(freight: bool):
 	# Recess the entrance, leaving the outer sill and rear wall intact.
 	part(Vector3(0,1.93,0),Vector3(3.4,0.15,1.25),IRON)
 	part(Vector3(0,2.05,0),Vector3(2.98,0.16,0.72),"594339")
-	var wall := 0 if freight else COACH_WALL
+	var wall := BOXCAR if freight else COACH_WALL
 	part(Vector3(0,1.34,0.46),Vector3(3.14,1.03,0.13),body,Vector3.ZERO,0,wall,1)
 	part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body,Vector3.ZERO,0,wall,-1)
 	part(Vector3(-1.52,1.34,-0.03),Vector3(0.1,1.03,0.94),body)
@@ -685,7 +688,12 @@ func coach(freight: bool):
 				part(Vector3(x,1.34,side*0.535),Vector3(0.055,1.02,0.059),"542b20")
 			else:
 				part(Vector3(x,1.48,side*0.53),Vector3(0.27,0.45,0.028),"392b2a",Vector3.ZERO,0,COACH_GLASS+(0 if freight else 1+j%4),j)
-	if not freight:
+	if freight:
+		# Fixed runner above the door. Keep the sill flush with the ramp.
+		part(Vector3(edge,1.833,-0.629),Vector3(2.16,0.044,0.044),IRON)
+		for x in [-1.52,1.535]:
+			part(Vector3(x,1.34,-0.531),Vector3(0.063,1.03,0.056),WOOD)
+	else:
 		# Fixed jamb and grab rail on the side opposite the sliding panel.
 		part(Vector3(-1.526,1.34,-0.531),Vector3(0.083,1.03,0.069),WOOD)
 		for y in [1.02,1.58]:
@@ -695,11 +703,17 @@ func coach(freight: bool):
 		part(Vector3(door,0.814,-0.51),Vector3(slide_width,0.032,0.084),BRASS)
 	# Keep the sliding panel and all its fittings together.
 	slide_start = groups[0].size()
-	part(Vector3(door,1.34,-0.584),Vector3(slide_width,1.03,0.055),body)
+	part(Vector3(door,1.34,-0.584),Vector3(slide_width,1.03,0.055),body,Vector3.ZERO,0,BOXCAR if freight else 0,0)
 	part(Vector3(door-0.23,1.31,-0.626),Vector3(0.045,0.164,0.035),BRASS)
 	if freight:
 		for side in [-1,1]:
 			part(Vector3(door,1.34,-0.621),Vector3(0.06,1.33,0.025),WOOD,Vector3(0,0,side*0.79))
+			part(Vector3(door+side*0.49,1.34,-0.623),Vector3(0.06,1.03,0.029),WOOD)
+			part(Vector3(door,1.34+side*0.485,-0.623),Vector3(0.93,0.06,0.029),WOOD)
+			var hanger: float = door+side*0.372
+			part(Vector3(hanger,1.765,-0.658),Vector3(0.055,0.194,0.018),IRON)
+			part(Vector3(hanger,1.829,-0.676),Vector3(0.107,0.077,0.023),IRON)
+			part(Vector3(hanger,1.828,-0.691),Vector3(0.034,0.034,0.011),BRASS)
 	else:
 		part(Vector3(door,1.51,-0.618),Vector3(0.31,0.42,0.018),"382729",Vector3.ZERO,0,COACH_GLASS+1)
 		part(Vector3(door,1.05,-0.618),Vector3(0.53,0.269,0.022),WOOD)

@@ -294,6 +294,27 @@ func check_landing(car) -> bool:
 			assert(boxes.get_instance_transform(i).is_equal_approx(expected))
 	return true
 
+func check_boxcar():
+	var car = game.cars[3]
+	assert(car.boxes.mesh.material.get_shader_parameter("signs")==preload("res://art/boxcar.svg"))
+	assert(car.landing_start-car.slide_start==14)
+	game.platform_view(1)
+	game.focus = car.transform*Vector3(0.0,1.18,-0.51)
+	game.pitch = 0.13
+	game.yaw = car.rotation.y+PI+0.19
+	game.distance = 3.76
+	game.update_view()
+	await capture("supply-car-closed")
+	car.slide(1.0)
+	await capture("supply-car-open")
+	car.slide(0.0)
+	game.focus = car.transform*Vector3(0.0,1.18,0.51)
+	game.yaw = car.rotation.y+0.18
+	game.update_view()
+	await capture("supply-car-far")
+	game.reset_view()
+	game.update_view()
+
 func run():
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
@@ -302,6 +323,7 @@ func run():
 	for car in [game.cars[2],game.cars[3]]:
 		assert(check_landing(car))
 	ui = game.desk
+	await check_boxcar()
 	ui.cover.show_cover()
 	assert(root.gui_get_focus_owner()==ui.cover.start_button)
 	await capture("cover")
