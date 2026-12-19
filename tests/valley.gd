@@ -101,6 +101,35 @@ class FreightProbe extends "res://freight.gd":
 		marks = groups[1].map(func(piece): return piece[2].a)
 		super.repack()
 
+func check_tower():
+	var tower = preload("res://model.gd").new()
+	tower.water_tower()
+	var unit := AABB(-Vector3.ONE*0.5,Vector3.ONE)
+	var tank: AABB = tower.groups[1][0][0]*unit
+	var rim: AABB = tower.groups[1][4][0]*unit
+	assert(rim.position.y<=tank.end.y and rim.end.y>=tank.end.y)
+	var deck: AABB
+	for part in tower.groups[5]:
+		if part[2].r==tower.DECKING:
+			assert(not deck.has_volume() and part[2].a==9)
+			deck = part[0]*unit
+	assert(deck.has_volume() and deck.intersects(tank))
+	# Check both rails from platform to roof and both band supports.
+	var rails := 0
+	for part in tower.groups[0]:
+		var rail: AABB = part[0]*unit
+		if rail.size.y<3.: continue
+		assert(is_equal_approx(rail.position.y,0.34) and rail.end.y>rim.end.y)
+		assert(not rail.intersects(deck) and not rail.intersects(rim))
+		var supports := 0
+		for fitting in tower.groups[5]:
+			var box: AABB = fitting[0]*unit
+			if box.intersects(rail) and box.intersects(tank): supports += 1
+		assert(supports==2)
+		rails += 1
+	assert(rails==2 and tower.groups[5].size()<=36)
+	tower.free()
+
 func check_casks():
 	var model = preload("res://model.gd").new()
 	var center := Vector3(-4.3,0.57,5.68)
@@ -405,6 +434,7 @@ func _init():
 	check_clerestory()
 	check_window_seats()
 	check_coach_paint()
+	check_tower()
 	check_casks()
 	check_caps(12)
 	check_caps(16)

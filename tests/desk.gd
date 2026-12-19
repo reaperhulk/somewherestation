@@ -1482,7 +1482,7 @@ func run():
 			press("Back")
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
-	check_signs(game.scenery,[0,4,5,6],[80])
+	check_signs(game.scenery,[0,4,5,6],[80,9])
 	check_signs(game.street,[1,2,3],[23,23,23])
 	await capture("dedication")
 	var punch := InputEventMouseButton.new()

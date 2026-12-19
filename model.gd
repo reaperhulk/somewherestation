@@ -589,6 +589,10 @@ func depot():
 	for i in 16:
 		part(Vector3(-4.7+i*0.625,0.146,6.365),Vector3(0.093,0.29,0.086),WOOD)
 	part(Vector3(0,0.298,6.369),Vector3(10,0.081,0.069),"916039",Vector3.ZERO,0,EDGE_BEAM)
+	water_tower()
+	flora.trunks(self)
+
+func water_tower():
 	for side in [-1,1]:
 		var x: float = 3.3+side*0.55
 		for z in [3.8,4.9]:
@@ -599,28 +603,34 @@ func depot():
 	# The tank rests on paired timber stringers and a plank deck.
 	for x in [2.75,3.85]:
 		part(Vector3(x,2.105,4.35),Vector3(0.19,0.195,1.98),"74402a")
-	for j in 9:
-		part(Vector3(3.3,2.21,3.43+0.23*j),Vector3(2.08,0.118,0.225),"975d36",Vector3.ZERO,5)
+	part(Vector3(3.3,2.21,4.35),Vector3(2.065,0.118,2.08),"975d36",Vector3(0,PI/2,0),5,DECKING,9)
 	# The upper and lower bands stand proud of the three inner hoops.
 	part(Vector3(3.3,3.085,4.35),Vector3(1.92,1.69,1.92),"be804a",Vector3.ZERO,1,1,48)
 	for i in [0,4]:
 		part(Vector3(3.3,2.37+i*0.36,4.35),Vector3(1.96,0.055,1.96),IRON,Vector3.ZERO,1)
 	# Sheet-metal cap, inspection ladder, hoops and supply pipe.
-	part(Vector3(3.3,4.27,4.35),Vector3(2.22,0.54,2.22),ROOF,Vector3.ZERO,1,9)
-	part(Vector3(3.3,4.02,4.35),Vector3(2.23,0.054,2.23),IRON,Vector3.ZERO,1)
-	part(Vector3(3.3,4.59,4.35),Vector3(0.14,0.16,0.14),IRON,Vector3.ZERO,1)
+	part(Vector3(3.3,4.20,4.35),Vector3(2.22,0.54,2.22),ROOF,Vector3.ZERO,1,9)
+	part(Vector3(3.3,3.95,4.35),Vector3(2.23,0.054,2.23),IRON,Vector3.ZERO,1)
+	part(Vector3(3.3,4.52,4.35),Vector3(0.14,0.16,0.14),IRON,Vector3.ZERO,1)
 	for j in 12:
 		var angle := TAU*j/12.0
 		var radius := Vector3(sin(angle),0,cos(angle))
-		var center := Vector3(3.3,4.28,4.35)+radius*0.616
+		var center := Vector3(3.3,4.21,4.35)+radius*0.616
 		part(center,Vector3(0.026,0.03,1.113),"653625",Vector3(0.493,angle,0),5)
+	# Clear both the deck and the drip edge. The outer stile needs
+	# longer stand-offs to reach the hoops around the curved tank.
 	for side in [-1,1]:
-		part(Vector3(2.35,2.25,4.83+side*0.145),Vector3(0.043,3.73,0.041),WOOD)
+		var z: float = 4.91+side*0.145
+		part(Vector3(2.16,2.23,z),Vector3(0.043,3.78,0.041),WOOD)
+		var reach := 0.52 if side>0 else 0.33
+		for y in [2.37,3.81]:
+			part(Vector3(2.127+reach*0.5,y,z),Vector3(reach,0.049,0.062),IRON,Vector3.ZERO,5)
 	for j in 17:
-		part(Vector3(2.35,0.47+j*0.21,4.83),Vector3(0.05,0.033,0.37),"b07b41",Vector3.ZERO,5)
+		part(Vector3(2.16,0.47+j*0.21,4.91),Vector3(0.05,0.033,0.37),"b07b41",Vector3.ZERO,5)
+	for y in [2.37,3.09]:
+		part(Vector3(4.29,y,4.35),Vector3(0.197,0.051,0.157),"ac5834",Vector3.ZERO,5,2)
 	part(Vector3(4.31,1.65,4.35),Vector3(0.125,3.34,0.125),IRON,Vector3.ZERO,1)
 	part(Vector3(4.2,3.23,4.35),Vector3(0.16,0.43,0.16),IRON,Vector3(0,0,PI/2),1)
-	flora.trunks(self)
 
 # Back slope of the standing-seam roof. Set the shaft through the roof
 # and lap the flashing over the raised seams on both sides.
