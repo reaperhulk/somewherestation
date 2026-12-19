@@ -815,7 +815,7 @@ func display_train(yard):
 		toy = preload("res://yard_train.gd").new()
 		toy.layers = 1<<(PRINT_LAYER-1)
 		add_child(toy)
-	toy.mount(9-yard.best.count(0))
+	toy.mount(9-yard.best.count(0),yard.cleared,yard.perfect)
 
 func mark_crates(scales):
 	if not scales.count():

@@ -2504,7 +2504,9 @@ func switching_board():
 		var record: String = "Best  %d"%yard.best[n] if yard.best[n] else "First run"
 		label(sheet,"List %d of 9    •    Moves  %d    •    %s"%[n+1,yard.moves,record],17,GREEN,true)
 	var done: bool = yard.tracks==yard.GOAL
-	if not done:
+	if not done and extra and (yard.cleared<6 or not yard.perfect):
+		copy("The crew paints the toy cars after extras 1, 3 and 6. Finish any extra in the fewest moves to earn brass trim for the engine.")
+	elif not done:
 		copy("Match each car’s letter to its town. Choose a track to lift the rightmost car, then another to set it down. Three cars fit on a track.")
 	sheet.add_child(preload("res://siding_card.gd").new(self,siding))
 	if done:
@@ -2523,6 +2525,11 @@ func switching_board():
 				button(replay,"Extra work    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cars: int = (9-yard.best.count(0))/3
 		var gift: String = ["Wooden engine","Red Bluff car","Cottonwood car","Silver Bend car"][cars]
+		if extra:
+			gift = "Brass trim" if perfect and yard.perfect==1 else "Painted cars"
+			if yard.cleared in [1,3,6]:
+				gift = {1:"Compass rose",3:"Orchard fence",6:"Band notes"}[yard.cleared]
+				if perfect and yard.perfect==1: gift += " and brass trim"
 		button(sheet,"Visit the toy train    /    "+gift,view.bind(game.toy_view))
 	else:
 		var row := HBoxContainer.new()

@@ -7,6 +7,8 @@ const GOLD := "ffca62"
 const BLACK := "27212a"
 const PAINT := ["b23223","167054","245587"]
 var pieces := 0
+var badges := 0
+var brass := false
 var surface: SurfaceTool
 var block: BoxMesh
 var wheel: CylinderMesh
@@ -22,10 +24,55 @@ func part(center: Vector3, size: Vector3, paint: String, axis := Vector3.ZERO):
 		surface.set_normal(rotation_basis*normals[index])
 		surface.add_vertex(center+rotation_basis*(size*points[index]))
 
-func mount(count: int):
+# Paint directly onto the front of the turned wheels and car doors.
+# Keep the flat work on the same surface as the carved pieces.
+func disc(center: Vector3, radius: float, paint: String, sides := 12):
+	surface.set_color(Color(paint).srgb_to_linear())
+	surface.set_normal(Vector3.BACK)
+	for i in range(1,sides-1):
+		for j in [0,i,i+1]:
+			var angle: float = TAU*j/sides
+			surface.add_vertex(center+Vector3(cos(angle),-sin(angle),0)*radius)
+
+func stripe(center: Vector3, a: Vector2, b: Vector2, width: float):
+	var normal := (b-a).orthogonal().normalized()*width*0.5
+	for point in [a-normal,b-normal,b+normal,a-normal,b+normal,a+normal]:
+		surface.add_vertex(center+Vector3(point.x,point.y,0)*0.001)
+
+func emblem(x: float, town: int):
+	var center := Vector3(x,0.134,0.066)
+	var ink: String = ["751711","103a28","132d53"][town]
+	disc(center,0.038,GOLD,20)
+	center.z += 0.001
+	surface.set_color(Color(ink).srgb_to_linear())
+	match town:
+		0: # Survey compass
+			for i in 16:
+				surface.add_vertex(center)
+				for j in [i,i+1]:
+					var angle: float = -TAU*j/16
+					var r: float = [0.032,0.011,0.023,0.011][j%4]
+					surface.add_vertex(center+Vector3(cos(angle),sin(angle),0)*r)
+			disc(center+Vector3.BACK*0.001,0.005,GOLD,8)
+		1: # Orchard fence
+			for offset in [-16,0,16]:
+				stripe(center,Vector2(offset,-22),Vector2(offset,21),7)
+			for y in [-9,9]:
+				stripe(center,Vector2(-25,y),Vector2(25,y),5)
+		2: # The Silver Bend band
+			stripe(center,Vector2(-12,16),Vector2(18,23),7)
+			for i in 2:
+				var stem := Vector2(-13+i*29,-17+i*7)
+				stripe(center,stem,stem+Vector2(0,35),5)
+				disc(center+Vector3(stem.x-4,stem.y,0.5)*0.001,0.008,ink,10)
+
+func mount(count: int, cleared: int, perfect: int):
 	var total := 1+count/3
-	if pieces==total: return
+	var marks := int(cleared>=1)+int(cleared>=3)+int(cleared>=6)
+	if pieces==total and badges==marks and brass==(perfect>0): return
 	pieces = total
+	badges = marks
+	brass = perfect>0
 	position = Vector3(-6.14,1.479,-0.43)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visibility_range_end = 8
@@ -45,8 +92,14 @@ func mount(count: int):
 		part(Vector3(x,0.064,0),Vector3(0.27,0.029,0.134),WOOD)
 		for offset in [-0.078,0.078]:
 			part(Vector3(x+offset,0.038,0),Vector3(0.076,0.159,0.076),BLACK,Vector3.RIGHT)
-			part(Vector3(x+offset,0.038,0.084),Vector3(0.027,0.011,0.027),GOLD,Vector3.RIGHT)
+			disc(Vector3(x+offset,0.038,0.081),0.014,GOLD,10)
 		if i==0:
+			if brass:
+				part(Vector3(x,0.029,0.085),Vector3(0.175,0.011,0.006),GOLD)
+				part(Vector3(x+0.074,0.214,0.075),Vector3(0.132,0.009,0.012),GOLD)
+				part(Vector3(x+0.074,0.122,0.062),Vector3(0.086,0.008,0.008),GOLD)
+				for pin in [-0.078,0.078]:
+					disc(Vector3(x+pin,0.029,0.089),0.006,"9d4023",8)
 			part(Vector3(x+0.074,0.145,0),Vector3(0.1,0.145,0.122),"ae291b")
 			part(Vector3(x+0.074,0.164,0.062),Vector3(0.06,0.062,0.006),BLACK)
 			part(Vector3(x+0.074,0.223,0),Vector3(0.132,0.022,0.159),BLACK)
@@ -61,7 +114,10 @@ func mount(count: int):
 			part(Vector3(x,0.196,0),Vector3(0.253,0.018,0.138),"f5c990")
 			for side in [-1,1]:
 				part(Vector3(x+side*0.047,0.133,0.061),Vector3(0.009,0.11,0.008),GOLD)
-			part(Vector3(x,0.134,0.062),Vector3(0.048,0.008,0.048),GOLD,Vector3.RIGHT)
+			if i<=badges:
+				emblem(x,i-1)
+			else:
+				disc(Vector3(x,0.134,0.065),0.024,GOLD)
 	var varnish := StandardMaterial3D.new()
 	varnish.vertex_color_use_as_albedo = true
 	varnish.roughness = 0.55

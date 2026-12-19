@@ -1275,13 +1275,34 @@ func check_scales():
 			press("Nine lists")
 			press("Extra work")
 			assert(yard.tracks==yard.extra_row(1))
-			press("Nine lists")
+			var toy = game.street.toy
+			assert(toy.badges==1 and toy.brass)
+			for serial in range(2,7):
+				var prior: Mesh = toy.mesh
+				for j in yard.minimum_moves():
+					var hint: Vector3i = yard.hint()
+					ui.pick_siding(hint.x)
+					ui.pick_siding(hint.y)
+				assert(yard.cleared==serial and toy.badges==[1,2,2,2,3][serial-2])
+				assert((prior!=toy.mesh)==(serial in [3,6]))
+				if serial<6: press("Next extra")
+			assert(toy.mesh.get_surface_count()==1 and toy.mesh.get_faces().size()<1208*3)
+			press("Visit the toy train")
+			ui.controls.hide()
+			game.update_view()
+			await capture("yard-emblems")
+			game.reset_view()
+			game.update_view()
+			ui.controls.show()
+			ui.open_scales()
+			press("Switching yard")
+			press("Return to the nine lists")
 			break
 		press("Next list")
 		await process_frame
 	assert(yard.index==0 and 0 not in yard.best)
 	game.build_shop(game.service.level)
-	assert(game.street.toy.pieces==4)
+	assert(game.street.toy.pieces==4 and game.street.toy.badges==3 and game.street.toy.brass)
 	case_key(KEY_1)
 	case_key(KEY_2)
 	press("Reset list")

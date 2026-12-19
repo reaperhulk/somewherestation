@@ -95,6 +95,8 @@ After list nine, choose **Extra work** for a rotating set of 838 more puzzles. N
 
 After your first list the crew leaves a wooden engine on the freight office crates. Lists three, six and nine add painted cars for Red Bluff, Cottonwood and Silver Bend. Choose **Visit the toy train** on a finished list for a close-up, or **Visit the crates** at the scales to see it above the labels. Your best scores determine which pieces appear, including in older saves.
 
+Extra lists one, three and six add a compass rose, orchard fence and pair of musical notes to the toy boxcars. Look for the matching signs on the crates below. Complete any extra in the fewest possible moves to earn a brass cab trim and coupling rod. Hints and undo are welcome.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.
@@ -613,7 +615,7 @@ The door panes reuse the existing window geometry and glass material. The shader
 
 Main Street uses filtered clapboard seams on the front walls in place of 56 projecting strips. The siding loses its tiny side profile. The glazing beads, brass locks and porcelain knobs share existing detail batches. With these changes, each door close-up at 1280 × 720 on Linux submitted 1,716 fewer primitives by day and at dusk. Draw calls stayed at 24, 22 and 26 respectively. These counts exclude shader cost, including the new relief along the lead around each pane.
 
-The freight office toy train uses one vertex-colored mesh and stops drawing at eight units. With the same crate view at 1280 × 720, showing the complete set added one draw call and 1,208 primitives on every preset. Eco went from 17 calls to 18, Balanced from 20 to 21 and Ultra from 22 to 23. These Linux software Vulkan counters measure geometry work and do not predict Mac frame rates.
+The freight office toy train uses one vertex-colored mesh and stops drawing at eight units. Painted hub faces replace solid hub cylinders. With all three badges and brass fittings the train uses 988 triangles, down from 1,208 before the decorations. In the Balanced close-up at 1280 × 720 the scene went from 56,426 to 56,206 primitives at 17 draw calls. These Linux software Vulkan counters measure geometry work and do not predict Mac frame rates.
 
 The three quilts share a 288-triangle cloth mesh and a mipmapped texture. The vertex shader moves the lower hems. Cloth stops drawing at 24 units, and the timber stands share the town batches. Comparing the same completed Main Street at 1280 × 720 before and after all three gifts, Eco went from 30 calls and 96,118 primitives to 31 and 97,558. Balanced went from 31 and 103,006 to 32 and 104,446. Ultra went from 41 and 151,472 to 42 and 153,272. These Linux software Vulkan counts exclude the cost of texture filtering and shading.
 
