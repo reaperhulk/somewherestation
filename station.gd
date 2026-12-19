@@ -436,6 +436,7 @@ func act(i):
 		moving = true
 		engine_bell.pull(true)
 		whistle()
+		if (persist or record_train) and not westbound(): porch_music.delivery(self)
 		if persist:
 			sunset = true
 	elif i == 4 and service.improve():
@@ -852,6 +853,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page=="parcel_music":
+				desk.open("parcels")
+				return
 			if desk.page in ["parcel_reply","parcels"] and desk.guide.reading:
 				desk.close()
 				return

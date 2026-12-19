@@ -6543,7 +6543,14 @@ func check_red_bluff():
 			case_key(KEY_6)
 			press(s.parcels.GOODS[i])
 			press(s.TOWNS[town]+"    /    Ready")
+			game.record_train = true
 			ui.choose(3)
+			game.record_train = false
+			var music = game.porch_music
+			var tune: int = 2 if s.parcels.total()==10 else town-1
+			assert(music.playing and music.stream==music.LOCAL[tune] and not music.stream.loop)
+			assert(music.volume_db==-19. and is_equal_approx(music.stream.get_length(),14.))
+			music.silence()
 			game._process(14.1)
 			assert(s.parcels.stamp(i,town)==s.day-1)
 			assert(tray.sender==-1 and i+5*(town-1) in tray.slots)
@@ -6579,6 +6586,24 @@ func check_red_bluff():
 	assert(ui.page=="parcel_reply" and ui.guide.selected==9)
 	press("Back to the sorting tray")
 	click_hook(10)
+	assert(ui.page=="parcels")
+	press("Play the music")
+	assert(ui.page=="parcel_music")
+	await capture("ten-letters")
+	for i in 3:
+		press(game.porch_music.TITLES[i])
+		assert(game.porch_music.playing and game.porch_music.stream==game.porch_music.LOCAL[i])
+	press("Stop music")
+	assert(not game.porch_music.playing)
+	game.toggle_sound()
+	game.porch_music.delivery(game)
+	assert(not game.porch_music.playing)
+	game.toggle_sound()
+	game.porch_music.level = 0
+	game.porch_music.delivery(game)
+	assert(not game.porch_music.playing)
+	game.porch_music.level = 1
+	case_key(KEY_ESCAPE)
 	assert(ui.page=="parcels")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="" and ui.guide.at_tray())

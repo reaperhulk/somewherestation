@@ -60,7 +60,7 @@ Each first delivery adds a dated story and a permanent storefront. Local and don
 
 Once the train leaves the western dock, look along the boardwalk on the return curve. Each shopkeeper turns and waves as the engine passes their door. Choose **6 → Bluff Street**, read a shopkeeper’s note and select **Visit** for a personal greeting. The five figures share four batches at close range. Their detailed faces drop out beyond 14 world units and the figures beyond 28.
 
-The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip. Use **Station music** for both the porch and the western train.
+The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip. Use **Station music** for the porch, the western train and the local parcel tunes.
 
 ### Return parcels
 
@@ -75,6 +75,12 @@ The station holds one parcel at a time. Other trains can run while it waits, inc
 After your first pickup, choose **6**, open the waiting parcel or **Return parcels**, then choose **Inspect the sorting tray**. Look on the barrel by the water tower. The top row holds red seals from Cottonwood and the bottom row holds green seals from Silver Bend. Each column belongs to a shop, in the same order as the sender list.
 
 Click the wrapped parcel to plan its delivery or an envelope to read the town’s reply. Use **← / →** to cycle through the occupied slots and **↑ / ↓** to switch towns when both letters have arrived. Press **Return** to open your selection and **Esc** to close it. After ten deliveries, choose Edith’s green book to browse the complete collection.
+
+### Ten Letters
+
+Each local parcel delivery has a musical reply. Listen after the whistle for a flute on Cottonwood runs and hammered strings on Silver Bend runs. Both melodies fit the same guitar accompaniment. On the tenth delivery the two players meet in *Ten Letters*, whichever town receives the last parcel.
+
+To hear all three arrangements again, open **6 → Return parcels → Play the music inside the cover**. You can also open Edith’s book directly from the sorting tray. Replays skip the whistle pause. Choose **Stop music** to end a performance or press **Esc** to leave it playing while you look around.
 
 ### Connecting trains
 
@@ -855,7 +861,7 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
-Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/bluff_music.py` for the three western arrangements.
+Run `python3 tests/porch_music.py` with NumPy and FFmpeg with libvorbis to regenerate the stereo station theme. Run `python3 tests/bluff_music.py` for the three western arrangements and `python3 tests/parcel_music.py` for the two local tunes and their duet.
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. In close views, each player supports the horn with the left hand and works three valves with the right. The fingerings follow the melody, upper harmony and bass of the eight bars, including half-beat changes. Look at `valve-grip.png` and `bass-grip.png` in the Linux gallery. The wide mesh leaves out the individual fingers and valve movements. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 

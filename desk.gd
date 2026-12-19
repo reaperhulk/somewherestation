@@ -596,7 +596,8 @@ func open(which: String):
 	if which not in ["papers","local_news","home_edition"]: papers = null
 	page = which
 	guide.hide()
-	if which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","pitcher","local_news","gazette","clipping","extra","home_edition"]:
+	var from_tray := previous in ["parcels","parcel_music"] and which in ["parcels","parcel_music"]
+	if not from_tray and which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","pitcher","local_news","gazette","clipping","extra","home_edition"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
@@ -894,6 +895,8 @@ func open(which: String):
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))
 			button(sheet,"Back",close,INK)
+		"parcel_music":
+			game.porch_music.song_page(self)
 		"parcel_reply":
 			var sender := guide.selected%5
 			var destination := 1+guide.selected/5
