@@ -9,6 +9,11 @@ const GILT := "ecb957"
 const BRONZE := "955123"
 const RED := "87231b"
 static var casting: ArrayMesh
+static var distant: ArrayMesh
+
+func select_detail(reduced: bool):
+	var target := distant if reduced else casting
+	if mesh!=target: mesh = target
 
 func _init():
 	if not casting:
@@ -74,10 +79,16 @@ func _init():
 			[0.089,0.085,RED],[0.089,0.]],20,door)
 		cab_roof(tool)
 		tool.index()
+		distant = tool.commit()
+		# Keep the same indexed bell, roof and stack at either distance.
+		tool.deindex()
+		for side in [-1,1]: feedwater(tool,side)
+		tool.index()
 		casting = tool.commit()
 		var enamel := ShaderMaterial.new()
 		enamel.shader = preload("res://metalwork.gdshader")
 		casting.surface_set_material(0,enamel)
+		distant.surface_set_material(0,enamel)
 	mesh = casting
 
 var moving_part := 1.
@@ -176,3 +187,27 @@ func cab_roof(tool: SurfaceTool):
 				panel(tool,rings[i-1][3],previous[j],previous[k],points[k],points[j],out)
 		previous = points
 	panel(tool,TIN,previous[0],previous[1],previous[2],previous[3],Vector3.UP)
+
+# Each injector feeds a non-return valve ahead of the sand dome. Run
+# the pipe above the tire and below the washout plugs, into the cab.
+func feedwater(tool: SurfaceTool, side: int):
+	const COPPER := "c87441"
+	const X := -0.731
+	const Z := 0.484
+	const Y := 1.102
+	var body := Transform3D(Basis.IDENTITY,Vector3(X,0,Z*side))
+	spin(tool,0.,[
+		[1.062,.018,BRONZE],[1.075,.041,GILT],[1.126,.041,BRONZE],
+		[1.142,.03,COPPER],[1.184,.036,GILT],[1.199,.051,BRONZE],
+		[1.237,.051,STEEL],[1.246,.04,GILT],[1.271,.035,BRONZE],
+		[1.271,0.]],8,body)
+	var out := Basis(Vector3.RIGHT,side*PI/2)
+	var tap := Transform3D(out,Vector3(X,1.215,0))
+	spin(tool,0.,[[.39,.068,BRONZE],[.437,.068,GILT],[.448,.032,BRONZE],[.47,.032]],8,tap)
+	var pipe := Transform3D(Basis(Vector3.BACK,-PI/2),Vector3(0,Y,Z*side))
+	spin(tool,0.,[[X,.027,BRONZE],[-.67,.027,GILT],[-.644,.033,COPPER],[-.628,.019,COPPER],[.456,.019,GILT],[.51,.032]],6,pipe)
+	# Straps fastened to the two aft boiler bands.
+	for x in [-.36,.16]:
+		var saddle := Transform3D(out,Vector3(x,Y,0))
+		spin(tool,0.,[[.397,.014,STEEL],[.484,.014]],6,saddle)
+		spin(tool,0.,[[x-.022,.018,BRONZE],[x-.018,.026,GILT],[x+.018,.026,BRONZE],[x+.022,.018]],6,pipe)

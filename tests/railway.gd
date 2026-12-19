@@ -115,7 +115,8 @@ func check_trip():
 	game.reset_view()
 	check_clearance(game)
 	assert(game.cars[0].metalwork.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	var casting: Mesh = game.cars[0].metalwork.mesh
+	var metal = game.cars[0].metalwork
+	var casting: Mesh = metal.casting
 	assert(casting.get_surface_count()==1)
 	var brass := casting.get_faces()
 	var stack := 13*16*2
@@ -125,7 +126,11 @@ func check_trip():
 	var fittings := stack+rivets+domes+bell_faces
 	var band := 0
 	var roof := fittings+12*18+20*19
-	assert(brass.size()/3==roof+222)
+	var pipes := roof+222
+	assert(metal.distant.get_faces()==brass.slice(0,pipes*3))
+	assert(metal.distant.surface_get_material(0)==casting.surface_get_material(0))
+	var per_side := 136+48+60+96
+	assert(brass.size()/3==pipes+2*per_side)
 	var peak := 0.
 	var eaves := 0
 	var bolts := PackedInt32Array()
@@ -142,6 +147,11 @@ func check_trip():
 				offset.y = 0.
 				assert(offset.length()>0.29 and offset.length()<0.302)
 				band |= 1<<posmod(floori(Vector2(offset.x,offset.z).angle()*16/TAU),16)
+			elif i>=pipes*3:
+				var side := -1 if i<(pipes+per_side)*3 else 1
+				assert(v.y>0.60+game.mechanism.RADIUS and v.y<1.284)
+				assert(v.z*side>0.38 and v.z*side<0.54)
+				assert(v.x>=-.80 and v.x<=.511)
 			elif i>=roof*3:
 				assert(v.x>=0.334 and v.x<=1.666 and absf(v.z)<0.64)
 				assert(v.y>=1.897 and v.y<2.15)
@@ -183,6 +193,16 @@ func check_trip():
 			assert(not bounds.grow(0.024).has_point(Vector3(-1.61,1.19+center.y,center.x)))
 		straps += 1
 	assert(straps==2 and cases==1)
+	var start_cores: int = engine.groups[0].size()
+	engine.dome_cores()
+	assert(engine.groups[0].size()==start_cores+2)
+	for box in engine.groups[0].slice(start_cores):
+		var core: Transform3D = box[0]
+		var top := core*(Vector3.ONE*0.5)
+		var radius := lerpf(.185,.147,inverse_lerp(1.922,1.992,top.y))
+		# Use the inscribed circle of the sixteen-sided crown.
+		assert(top.y>=1.922 and top.y<1.992)
+		assert(Vector2(top.x-core.origin.x,top.z).length()<radius*cos(PI/16))
 	for drum in engine.groups[1]:
 		if drum[2].r==34:
 			var bore: Transform3D = drum[0]
@@ -1052,8 +1072,12 @@ func check_driver_detail(game) -> bool:
 		wheels.select_detail(10.,10.*diameter)
 		assert(wheels.small==expected and batch==wheels.multimesh)
 		assert(check_drivers(drive,expected))
+		var metal = game.cars[0].metalwork
+		metal.select_detail(wheels.small)
+		assert(metal.mesh==(metal.distant if expected else metal.casting))
 		for i in 4: assert(poses[i]==batch.get_instance_transform(i))
 	if initial: wheels.select_detail(10.,200.)
+	game.cars[0].metalwork.select_detail(initial)
 	return true
 
 func check_drivers(drive, reduced: bool) -> bool:

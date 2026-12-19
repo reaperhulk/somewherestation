@@ -905,6 +905,8 @@ The kerosene flame, reflector and glass highlight use the front face of the lamp
 
 The face of No. 7 now turns inward at the bolt circle and bows outward to a recessed red enamel number plate. The new 380-triangle profile uses the same indexed metal surface as the stack and fasteners (1,608 triangles before adding the moving bell). It replaces three closed cylinders. The backing plate casts the shadow for the door, so the curved face and thin brass bezel only draw in the camera pass. In the parked 1280 × 720 pilot view on Linux software Vulkan, the change brought the count from 87,768 to 87,608 primitives at 51 draw calls. The difference depends on shadow coverage and does not predict Mac frame times.
 
+A pair of copper feedwater pipes runs forward from the cab to the brass check valves. The pipe saddles line up with the boiler bands. The fittings add 680 triangles to the existing metalwork surface and share its material. They switch out with the distant driving wheels, so the wide view keeps the original mesh and the bell can keep swinging through the transition.
+
 The bell’s inner rim, clapper, bearings and pin add 138 triangles to the same casting. Vertex colors mark which parts swing. One four-component shader parameter rotates the bell and clapper in opposite directions, and updates stop when the bell settles. The gallery shows the two extremes in `engine-bell-0.png` and `engine-bell-1.png`.
 
 The curved tunnel, both arches and all 66 bevelled stones share one indexed surface with 3,224 triangles. The earlier assembly used 448 boxes with 5,376 triangles. The clearance test sweeps carriage corners and the smokestack through the actual mesh and checks for a roof and walls along the bend.

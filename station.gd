@@ -1659,6 +1659,7 @@ func fit_drivers():
 	var center: Vector3 = cars[0].transform*Vector3(0.545,0.60,0.)
 	var depth := (camera.position-center).dot(camera.basis.z)
 	mechanism.drivers.select_detail(depth-0.65,driver_pixels)
+	cars[0].metalwork.select_detail(mechanism.drivers.small)
 
 func update_view():
 	# Leave stationary stock alone while the windmill and steam animate.

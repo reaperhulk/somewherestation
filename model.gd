@@ -715,6 +715,12 @@ const Motion = preload("res://motion.gd")
 const AXLES := [-1.28,-0.74,0.1,0.99]
 const TENDER_AXLES := [-0.74,-0.32,0.32,0.74]
 
+func dome_cores():
+	# Stop below the narrowing brass crown. The square corners are
+	# 151 mm from the axis, outside the 147 mm ring at y=1.992.
+	for x in [-0.45,0.145]:
+		part(Vector3(x,1.773,0),Vector3(0.213,0.392,0.213),IRON)
+
 func rolling_stock(engine: bool, freight := false):
 	large_wheels = engine
 	part(Vector3(0,0.72,0),Vector3(3.38,0.22,0.75 if engine else 1.06),IRON)
@@ -734,8 +740,7 @@ func rolling_stock(engine: bool, freight := false):
 		metalwork.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part(Vector3(-1.18,1.816,0),Vector3(0.173,0.487,0.173),IRON)
 		part(Vector3(-1.18,2.053,0),Vector3(0.303,0.151,0.303),IRON)
-		for x in [-0.45,0.145]:
-			part(Vector3(x,1.786,0),Vector3(0.213,0.418,0.213),IRON)
+		dome_cores()
 		fittings()
 		pilot()
 		crew = preload("res://crew.gd").new()
