@@ -15,6 +15,10 @@ func setup(desk):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
+func at_line() -> bool:
+	var g = ui.game
+	return g.scenery.porter_line!=null and g.scenery.porter_line.visible and g.focus.is_equal_approx(g.PorterLine.FOCUS)
+
 func at_book() -> bool:
 	var g = ui.game
 	return g.scenery.evening_book!=null and g.scenery.evening_book.visible and g.focus.is_equal_approx(g.EveningBook.FOCUS)
@@ -82,6 +86,7 @@ func seal_center(i: int) -> Vector3:
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
 	if at_book(): return game.distance<=2.5 and game.pitch>0.36
 	if at_replies():
 		return game.distance<=5 and absf(angle_difference(game.yaw,PI))<0.78 and game.pitch<0.49
@@ -99,7 +104,8 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_book(): selected = 0
+		if at_line(): selected = clampi(selected,0,ui.game.scenery.porter_line.guests.size()-1)
+		elif at_book(): selected = 0
 		elif at_replies():
 			selected = clampi(selected,0,ui.s.spares.replies.size()-1)
 		elif at_pictures():
@@ -123,6 +129,7 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_line(): return g.camera.unproject_position(g.PorterLine.center(index)+Vector3.UP*y)
 	if at_book():
 		var book = g.scenery.evening_book
 		return g.camera.unproject_position(book.to_global(Vector3(0,book.height,y)))
@@ -146,6 +153,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_line(): return g.scenery.porter_line.pick(camera,point)
 	if at_book(): return g.scenery.evening_book.pick(camera,point)
 	if at_replies(): return g.scenery.replies.pick(camera,point)
 	if at_pictures():
@@ -223,6 +231,11 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_line():
+		reading = true
+		ui.seat_index = ui.game.scenery.porter_line.guests[index]
+		ui.open("keepsake")
+		return
 	if at_replies():
 		reading = true
 		ui.read_pair(ui.game.scenery.replies.keys[index])
@@ -294,6 +307,7 @@ func handle(event: InputEvent) -> bool:
 				select(next_seal(selected,-1 if event.keycode==KEY_LEFT else 1))
 				return true
 			var count: int = ui.s.cider.filled() if at_cider() else 9
+			if at_line(): count = ui.game.scenery.porter_line.guests.size()
 			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
 			return true
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
@@ -323,6 +337,10 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_line():
+		var guest: int = ui.game.scenery.porter_line.guests[selected]
+		draw_tip(ui.s.seats.REUNIONS[guest][0],ui.s.letters.WRITERS[guest]+"    /    Day %d"%absi(ui.s.keepsakes.dates[guest]),-0.063)
+		return
 	if at_book():
 		var book = ui.game.scenery.evening_book
 		draw_tip("Lantern tales","Open the book" if book.binding>=0 else "%d of 27 printed"%book.editions,0.16)

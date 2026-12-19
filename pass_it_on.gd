@@ -71,7 +71,7 @@ func build(ui, i: int):
 		ui.label(ui.sheet,"%s, %s    /    Day %d"%[ADDRESSES[i][side][0],town,absi(dates[i])],18,ui.GREEN,true)
 		ui.copy(ADDRESSES[i][side][1])
 		if 0 not in dates:
-			ui.copy("All nine have written back. The porter strings the replies across the waiting room. He leaves the last inch of twine for his own ticket.")
+			ui.copy("All nine have written back. The porter strings the replies above the baggage cart. He leaves the last inch of twine for his own ticket.")
 	elif waiting>=0:
 		var key := route(s,waiting)
 		ui.copy("The porter has room for one keepsake. He’s carrying "+s.seats.REUNIONS[waiting/2][0]+" to the "+ADDRESSES[waiting/2][waiting%2][0].to_lower()+" in "+s.TOWNS[key%3]+".")
@@ -87,7 +87,11 @@ func build(ui, i: int):
 			var slip := i*2+side
 			ui.button(ui.sheet,ADDRESSES[i][side][0]+"    /    "+s.TOWNS[route(s,slip)%3]+" freight",address_slip.bind(ui,slip))
 	ui.label(ui.sheet,"%d of 9 replies"%(9-dates.count(0)),16,ui.GREEN,true)
-	ui.button(ui.sheet,"Back to the reunion    /    Esc",ui.open.bind("seat"),ui.INK)
+	if ui.guide.reading:
+		ui.button(ui.sheet,"Back to the line    /    Esc",ui.close,ui.INK)
+	else:
+		if dates[i]: ui.button(ui.sheet,"View the porter’s line",ui.view.bind(ui.game.porter_view.bind(i)))
+		ui.button(ui.sheet,"Back to the reunion    /    Esc",ui.open.bind("seat"),ui.INK)
 
 func address_slip(ui, slip: int):
 	if ui.page!="keepsake" or ui.game.moving: return

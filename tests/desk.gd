@@ -1340,7 +1340,17 @@ func run():
 			press("Mr. Bell")
 			press("Read the reply")
 			await capture("porter-reply")
-			ui.close()
+			press("View the porter")
+			assert(ui.guide.visible and ui.guide.at_line() and game.scenery.porter_line.guests==[6])
+			await capture("porter-first")
+			case_key(KEY_LEFT)
+			assert(ui.guide.selected==0)
+			click_hook(0)
+			assert(ui.page=="keepsake" and ui.seat_index==6 and ui.guide.reading)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and ui.guide.visible)
+			game.reset_view()
+			game.update_view()
 		var freight := int(trip/2)%3
 		var people := (freight+2)%3
 		for kind in 2:
@@ -2220,6 +2230,7 @@ func run():
 	ui.close()
 	await check_carriage()
 	await check_busy_planner()
+	await check_porter_line()
 	await check_connections()
 	await check_cider_cart()
 	print("Desk tests passed")
@@ -3463,6 +3474,46 @@ func check_signals():
 	game._process(0.2)
 	assert(not game.moving and game.semaphores.angles[0]>0.8)
 	ui.controls.show()
+
+func check_porter_line():
+	ui.close()
+	ui.controls.show()
+	var line = game.scenery.porter_line
+	ui.s.keepsakes.dates = [122,-132,112,119,127,-111,11,130,-114]
+	game.refresh()
+	check_line_mesh(line)
+	game.porter_view(6)
+	assert(ui.guide.visible and ui.guide.selected==0)
+	await capture("porter-line")
+	case_key(KEY_LEFT)
+	assert(ui.guide.selected==8)
+	case_key(KEY_ENTER)
+	assert(ui.page=="keepsake" and ui.seat_index==1)
+	press("Back to the line")
+	game.orbit(Vector2(37,7))
+	game.zoom_by(0.96)
+	game.update_view()
+	for j in 9:
+		assert(ui.guide.slot(ui.guide.hook(j))==j)
+	click_hook(3)
+	assert(ui.page=="keepsake" and ui.seat_index==8)
+	case_key(KEY_ESCAPE)
+	ui.controls.hide()
+	game.evening = 1.
+	game.lighting()
+	game.update_view()
+	await capture("porter-dusk")
+	game.platform_view()
+	assert(not line.visible)
+	game.reset_view()
+	assert(line.visible)
+
+func check_line_mesh(line):
+	assert(line.guests==[6,5,2,8,3,0,4,7,1])
+	assert(line.mesh.get_surface_count()==1 and line.mesh.get_faces().size()==126*3)
+	var before: Mesh = line.mesh
+	game.refresh()
+	assert(before==line.mesh)
 
 func check_connections():
 	game.free()

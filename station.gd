@@ -500,11 +500,20 @@ func painted_view():
 	distance = 3.45
 	update_view()
 
+const PorterLine = preload("res://porter_line.gd")
 const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
 func refresh():
 	paint_coach()
+	var received: int = 9-service.keepsakes.dates.count(0)
+	if received:
+		if not scenery.porter_line:
+			scenery.porter_line = PorterLine.new()
+			scenery.add_child(scenery.porter_line)
+		if scenery.porter_line.guests.size()!=received:
+			scenery.porter_line.mount(service.keepsakes)
+		scenery.porter_line.visible = not scenery.cut_open
 	if service.charter.tales.printed:
 		if not scenery.evening_book:
 			scenery.evening_book = EveningBook.new()
@@ -1058,6 +1067,16 @@ func sorting_view():
 	distance = 2.27
 	yaw = -1.23
 	pitch = 0.055
+	update_view()
+
+func porter_view(i: int):
+	street_view()
+	scenery.cutaway(false)
+	desk.guide.select(scenery.porter_line.guests.find(i))
+	focus = PorterLine.FOCUS
+	yaw = -0.045
+	pitch = 0.048
+	distance = 1.46
 	update_view()
 
 func evening_view():

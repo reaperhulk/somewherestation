@@ -562,7 +562,7 @@ func open(which: String):
 	if which not in ["papers","local_news"]: papers = null
 	page = which
 	guide.hide()
-	if which not in ["answer","waybill","postcard","souvenir","blend","local_news"]:
+	if which not in ["keepsake","answer","waybill","postcard","souvenir","blend","local_news"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
