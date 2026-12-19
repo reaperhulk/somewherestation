@@ -270,6 +270,38 @@ func check_boxcar_navigation():
 		assert(found.size()==signs.marks.count(0))
 	signs.free()
 
+func check_trio():
+	const Players = preload("res://players.gd")
+	var band := Players.new()
+	var other := Players.new()
+	var close := band.mesh
+	assert(other.mesh==close)
+	band.conduct(1.75)
+	var beat := band.beat
+	var paint := band.material_override
+	band.select_detail(10.,720.)
+	assert(band.mesh==close)
+	band.select_detail(10.,660.)
+	var wide := band.mesh
+	assert(wide!=close and other.mesh==close)
+	band.select_detail(10.,720.)
+	assert(band.mesh==wide)
+	band.select_detail(10.,810.)
+	assert(band.mesh==close and band.material_override==paint and band.beat==beat)
+	assert(other.beat==-1. and other.material_override!=paint)
+	assert(wide.surface_get_array_len(0)<close.surface_get_array_len(0)*.75)
+	for casting in [wide,close]:
+		assert(casting.get_surface_count()==1)
+		var faces: PackedVector3Array = casting.get_faces()
+		assert(faces.size()==3*(2246 if casting==wide else 3222))
+		for i in range(0,faces.size(),3):
+			assert((faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).length_squared()>1e-15)
+		var tags: PackedVector2Array = casting.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		for player in 3:
+			for joint in 3: assert(Vector2(player,joint) in tags)
+	band.free()
+	other.free()
+
 func check_tender():
 	var tank := preload("res://tender.gd").new()
 	var close: Mesh = tank.mesh
@@ -428,6 +460,7 @@ func _init():
 	check_guest_costumes()
 	check_balcony()
 	check_keepsakes()
+	check_trio()
 	check_tender()
 	check_boxcar_navigation()
 	check_freight_roof()

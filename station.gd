@@ -1769,6 +1769,16 @@ func scale_view():
 	pixels_at_unit_depth = viewport.size.y*viewport.scaling_3d_scale*0.5/tan(deg_to_rad(camera.fov*0.5))
 	driver_pixels = pixels_at_unit_depth*(2.*mechanism.RADIUS)
 	fit_drivers()
+	fit_band()
+
+func fit_band():
+	# The stage is fixed. Only a camera or viewport change needs this
+	# check. Allow for the outer players and the full reach of a horn.
+	if not street or not street.musicians: return
+	var trio = street.musicians
+	var center: Vector3 = trio.global_position+Vector3.UP*.53
+	var depth := (camera.position-center).dot(camera.basis.z)
+	trio.select_detail(depth-1.2,pixels_at_unit_depth)
 
 func fit_drivers():
 	# The four hubs lie within 0.65 units of their midpoint. Use
@@ -1822,6 +1832,7 @@ func update_view():
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*distance
 	camera.look_at(focus)
 	fit_drivers()
+	fit_band()
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -distance*0.054 if desk.controls.visible else -distance*0.015

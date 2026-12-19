@@ -5,12 +5,18 @@ const GOLD = "edaf48"
 const INK = "242235"
 const COAT = "a42525"
 static var shared_trio: ArrayMesh
+static var wide_trio: ArrayMesh
+var small := false
 var tool := SurfaceTool.new()
 var player := 0
 var joint := 0
 var beat := -1.0
 
 func profile(base: Vector3, axis: Vector3, rings: Array, tint: String, sides := 8, depth := 1.0):
+	# Keep every joint and paint boundary in the wide view. Thin tubes
+	# need fewer sides than the bell, shoulders or brim of a cap.
+	if small:
+		sides = 4 if sides<=6 else (6 if sides<=10 else 8)
 	var along := axis.normalized()
 	var right := Vector3.RIGHT if absf(along.x)<0.01 else along.cross(Vector3.BACK).normalized()
 	var back := right.cross(along)
@@ -18,8 +24,13 @@ func profile(base: Vector3, axis: Vector3, rings: Array, tint: String, sides := 
 	for row in range(1,rings.size()):
 		var length: float = rings[row].x-rings[row-1].x
 		var slope: float = rings[row-1].y-rings[row].y
+		# A ring on the axis has just one position. Keep the surviving
+		# triangle's original corner so its normal is unchanged.
+		var corners := [0,1,2,1,3,2]
+		if rings[row-1].y==0.: corners = [1,3,2]
+		elif rings[row].y==0.: corners = [0,1,2]
 		for i in sides:
-			for k in [0,1,2,1,3,2]:
+			for k in corners:
 				var ring: Vector2 = rings[row-1+k/2]
 				var angle: float = TAU*((i+k%2)%sides)/sides
 				var radial := right*cos(angle)+back*sin(angle)*depth
@@ -93,15 +104,27 @@ func musician():
 		oval(hand,0.051,0.054,skin)
 	horn()
 
+func build(reduced: bool) -> ArrayMesh:
+	small = reduced
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 3:
+		player = i
+		musician()
+	tool.index()
+	var result := tool.commit()
+	tool.clear()
+	return result
+
+func select_detail(depth: float, pixels_at_unit_depth: float):
+	var reduced := depth*(80. if small else 68.)>pixels_at_unit_depth
+	if reduced==small: return
+	small = reduced
+	mesh = wide_trio if small else shared_trio
+
 func _init():
 	if shared_trio==null:
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for i in 3:
-			player = i
-			musician()
-		tool.index()
-		shared_trio = tool.commit()
-		tool.clear()
+		wide_trio = build(true)
+		shared_trio = build(false)
 	mesh = shared_trio
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://players.gdshader")
