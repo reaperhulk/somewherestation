@@ -1923,6 +1923,23 @@ func check_spares() -> bool:
 		assert(papers.stories.size()==9 and papers.selected==0)
 		papers.locate(10)
 		assert(papers.stories[papers.selected]==[s.spares.dates[1],1])
+		assert(not s.spares.choose_lead(10))
+		for story in papers.stories:
+			var key: int = story[1]
+			if key==1: continue
+			assert(s.spares.fold(key))
+			var trip: int = s.spares.paper_route()
+			assert(s.book_pair(trip/3,trip%3) and s.serve(2) and s.dispatch()>0)
+		assert(s.spares.ready_to_print() and s.spares.replies.size()==9)
+		assert(not s.spares.choose_lead(1) and s.spares.choose_lead(10))
+		assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1 and s.spares.lead==10)
+		var bad := ConfigFile.new()
+		assert(bad.load(SLOT)==OK)
+		var data = bad.get_value("station","papers")
+		data.replies.erase(2)
+		bad.set_value("station","papers",data)
+		assert(bad.save(SLOT)==OK and s.restore(SLOT)==1)
+		assert(s.spares.lead==-1 and not s.spares.ready_to_print() and s.spares.replies.size()==8)
 	return true
 
 func check_orders(s) -> bool:

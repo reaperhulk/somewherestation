@@ -663,6 +663,13 @@ func _unhandled_input(event):
 			if event.keycode==KEY_M: toggle_sound()
 			elif not muted: desk.play_fiddle()
 			return
+		if desk.page=="home_edition":
+			if event.keycode==KEY_ESCAPE:
+				desk.open("papers")
+				return
+			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+				desk.papers.turn_lead(desk,-1 if event.keycode==KEY_LEFT else 1)
+				return
 		if desk.page=="mandolin":
 			if event.keycode==KEY_M:
 				toggle_sound()

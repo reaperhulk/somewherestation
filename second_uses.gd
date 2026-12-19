@@ -254,6 +254,21 @@ func article(i: int, j: int) -> Array:
 # goes home with the freight. Both letters lead to the same reply.
 var edition := -1
 var replies := {}
+# Keep the signed reply key, even when the writer has the higher crate
+# number. Only stories from this railway count toward the home edition.
+var lead := -1
+
+func ready_to_print() -> bool:
+	if 0 in dates: return false
+	for i in 9:
+		if not unanswered(i).is_empty(): return false
+	return true
+
+func choose_lead(key: int) -> bool:
+	if not replies.has(key) or not ready_to_print(): return false
+	lead = key
+	return true
+
 const POSTSCRIPTS := [
 	["I’ve drawn the beans a little map of the way up their poles.","I’ll put the ford on my next map. What color shall I make the ribbon?"],
 	["I’d like a copy of that scale. We’ve been measuring rain by the number of pots on the floor.","I read this to the roofer. He’s taking his fiddle along on the next job."],
@@ -301,6 +316,8 @@ func restore_papers(today: int, data: Variant):
 				replies[key] = day
 	var pending = data.get("edition")
 	if valid_pair(pending): fold(pending)
+	var saved = data.get("lead")
+	if saved is int: choose_lead(saved)
 
 func paper_route() -> int:
 	return (edition/10/3)*3+(edition%10)/3

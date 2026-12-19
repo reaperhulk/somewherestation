@@ -33,6 +33,8 @@ func collect(ui) -> Array:
 		entries.append(["Unsent reply    /    "+s.letters.WRITERS[writer],ui.read_letter.bind(writer)])
 	if s.spares.edition>=0:
 		entries.append(["Local news    /    "+s.spares.headline(),ui.open_paper])
+	if s.spares.lead<0 and s.spares.ready_to_print():
+		entries.append(["Choose the front page    /    Home edition",ui.home_edition])
 	if s.spares.parcel>=0:
 		entries.append(["Second use    /    "+s.spares.task(),spare.bind(ui)])
 	if s.introductions.invited>=0:

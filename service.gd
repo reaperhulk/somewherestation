@@ -534,7 +534,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if yard.encores.count(0)<6:
 			data.set_value("station","encores",yard.encores)
 	if spares.edition>=0 or not spares.replies.is_empty():
-		data.set_value("station","papers",{"edition":spares.edition,"replies":spares.replies})
+		data.set_value("station","papers",{"edition":spares.edition,"replies":spares.replies,"lead":spares.lead})
 	if spares.choices.count(-1)<9:
 		data.set_value("station","spares",spares.choices+spares.dates+[spares.parcel])
 	if scales.rear.count(3)<9:

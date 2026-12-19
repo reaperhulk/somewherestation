@@ -571,7 +571,7 @@ func open(which: String):
 	var cab_cells := []
 	var song_cells := []
 	var tale_cells := []
-	if which not in ["papers","local_news"]: papers = null
+	if which not in ["papers","local_news","home_edition"]: papers = null
 	page = which
 	guide.hide()
 	if which not in ["sunday","keepsake","answer","waybill","postcard","souvenir","blend","local_news"]:
@@ -751,6 +751,8 @@ func open(which: String):
 			switching_board()
 		"requests":
 			s.spares.request_board(self)
+		"home_edition":
+			papers.front(self)
 		"papers":
 			papers.build(self)
 		"local_news":
@@ -925,8 +927,8 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["compare","finale","tales","tale_index","postscripts","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
-			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
+		if page in ["papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
 	for i in choices.size():
@@ -1009,6 +1011,10 @@ func open(which: String):
 	elif page=="makers" and previous=="stall":
 		choices[stall_town].grab_focus()
 	elif page=="menu" and previous=="notes":
+		choices[1].grab_focus()
+	elif page=="home_edition":
+		for choice in choices:
+			choice.gui_input.connect(papers.proof_key.bind(self,choice))
 		choices[1].grab_focus()
 	elif page=="papers":
 		choices[papers.selected%papers.PER_PAGE].grab_focus()
@@ -1288,6 +1294,11 @@ func fold_paper(key: int):
 	if page=="local_news" and s.spares.fold(key):
 		game.store_progress()
 		open("local_news")
+
+func home_edition():
+	if not s.spares.ready_to_print(): return
+	papers = preload("res://paper_index.gd").new(s.spares,s.day-1)
+	papers.preview(self)
 
 func browse_papers():
 	if page!="register": return

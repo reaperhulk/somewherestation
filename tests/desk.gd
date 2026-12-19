@@ -1876,6 +1876,38 @@ func run():
 			for label in 9: assert(spare.unanswered(label).is_empty())
 			for i in 18: assert(ui.guide.slot(ui.guide.hook(i))==i)
 			await capture("pinned-full")
+			assert(ui.notes.collect(ui).any(func(entry): return entry[0].begins_with("Choose the front page")))
+			ui.open("register")
+			press("Local news")
+			var original_story: int = ui.papers.selected
+			press("Choose the front page")
+			assert(ui.page=="home_edition" and spare.lead==-1)
+			case_key(KEY_LEFT)
+			assert(ui.papers.proof==posmod(original_story-1,18))
+			await capture("edition-proof")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="papers" and ui.papers.selected==original_story and spare.lead==-1)
+			press("Choose the front page")
+			press("Next lead")
+			press("Print this edition")
+			var printed_story: int = spare.lead
+			assert(spare.replies.has(printed_story))
+			await capture("edition-front")
+			for down in [true,false]:
+				var proof_key := InputEventKey.new()
+				proof_key.keycode = KEY_RIGHT
+				proof_key.pressed = down
+				root.push_input(proof_key)
+				await process_frame
+			assert(ui.papers.proof==posmod(original_story+2,18))
+			press("Replace the front page")
+			assert(spare.lead!=printed_story and not ui.notes.collect(ui).any(func(entry): return entry[0].begins_with("Choose the front page")))
+			var chosen_story: int = ui.papers.proof
+			press("Back to the papers")
+			press("Read the home edition")
+			assert(ui.papers.proof==chosen_story)
+			ui.close()
+			spare.lead = -1
 			case_key(KEY_LEFT)
 			assert(ui.guide.selected==17)
 			case_key(KEY_UP)

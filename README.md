@@ -161,6 +161,12 @@ To send another gift to the same town, open **More requests** in its delivery le
 
 There are 15 possible pairings per town and 45 stories across different campaigns. Your destinations determine which ones appear. Existing saves use the choices and dates already on the tags.
 
+### Print the home edition
+
+Deliver all nine gifts and get one reply to every story your gifts created. Depending on the destinations, a complete run has 9 to 18 stories. Open **Station notes → Choose the front page**, or press **G** and choose **Local news → Choose the front page**.
+
+Use **←** and **→** to try different lead stories. Each proof includes a new column from the donor who wrote back, recalling how the receiving town used the gift. **Print this edition** saves the front page. Find it again under **Local news → Read the home edition**. Choose **Replace the front page** to reprint with a different lead. **Esc** leaves the proof without printing. There is no fare or time cost.
+
 ### Sort six boxcars
 
 Earn all nine freight labels, then press **Y** at the depot and choose **Switching yard**. On the freight office board, put two R cars at Red Bluff, two C cars at Cottonwood and two S cars at Silver Bend. Each siding holds three cars. A track marked **Ready** can still lend you space.
