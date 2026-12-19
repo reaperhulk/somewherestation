@@ -64,6 +64,7 @@ var glazier
 var glass_sample := -1
 var quilt_sample := -1
 var logbook
+var cab_leaf := 0
 var planner
 var practice
 var preview_cell := -1
@@ -523,6 +524,11 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"notebook":
+			if previous!="notebook":
+				var recent: int = s.register.leaves.find(s.day-1)
+				cab_leaf = recent if recent>=0 else maxi(0,s.register.opening(s.day))
+			cab_notebook()
 		"register":
 			logbook = preload("res://logbook.gd").new()
 			logbook.build(self)
@@ -763,7 +769,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["views","scales","yard","picnic","planner","carriage"] and item is HBoxContainer:
+		if page in ["views","scales","yard","picnic","planner","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -822,6 +828,7 @@ func open(which: String):
 		choices[1].grab_focus()
 	elif page=="register":
 		logbook.focus_days()
+		if previous=="notebook": logbook.notebook.grab_focus()
 	elif page in ["passenger_book","pairs"]:
 		choices[reader].grab_focus()
 	elif page in ["planner","practice"]:
@@ -2904,3 +2911,42 @@ func craft_card():
 		copy("The first parcel set this workshop’s design for today’s market.")
 		button(sheet,"See current design    /    "+m.CRAFTS[current][0],read_craft.bind(current))
 	button(sheet,"Back to the catalog    /    Esc",open.bind("catalog"),INK)
+
+func turn_leaf(delta: int):
+	cab_leaf = posmod(cab_leaf+delta,9)
+	open("notebook")
+	sheet.get_node("LeafTabs").get_child(0 if delta<0 else 1).grab_focus()
+
+func cab_notebook():
+	var archive = s.register
+	var story: Array = archive.LEAVES[cab_leaf]
+	var date: int = archive.leaves[cab_leaf]
+	var underway: bool = archive.opening(s.day)==cab_leaf
+	heading("Cab notebook    /    %d of 9"%(cab_leaf+1))
+	var tabs := HBoxContainer.new()
+	tabs.name = "LeafTabs"
+	sheet.add_child(tabs)
+	for delta in [-1,1]:
+		button(tabs,"Previous page" if delta<0 else "Next page",turn_leaf.bind(delta)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label(sheet,story[0],23,RED,true)
+	var p := cab_leaf/3
+	var f := cab_leaf%3
+	if date or underway:
+		label(sheet,"FIREMAN    /    DAY %d"%((date if date else s.day)-1),14,GREEN)
+		copy(story[1])
+	else:
+		copy("Take passengers to %s and freight to %s. The fireman will start this page."%[s.TOWNS[p],s.TOWNS[f]])
+	if date:
+		label(sheet,"ENGINEER    /    DAY %d"%date,14,GREEN)
+		copy(story[2])
+		if not archive.leaves.has(0):
+			copy("Inside the back cover, in two hands — “For the keeper who always left us a light.”")
+	else:
+		copy("On the very next train, %s. You can start again any time."%("repeat both destinations" if p==f else "swap the destinations"))
+		var key := f*3+p if underway else cab_leaf
+		var action := "Preview the reply" if underway else "Preview the first trip"
+		if s.available_pair(key/3,key%3):
+			button(sheet,action+"    /    "+s.TOWNS[key/3]+"  ·  "+s.TOWNS[key%3],preview_route.bind(key),RED)
+		else:
+			copy("A donation fixes another destination. Deliver it or cancel it in Town first.")
+	button(sheet,"Back to the register",open.bind("register"),INK)

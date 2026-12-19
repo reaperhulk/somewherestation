@@ -22,6 +22,8 @@ func effects(s, p: int, f: int) -> Array:
 	if slide>=0: result.append("Music for "+s.yard.TITLES_ON_GLASS[slide])
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
+	var leaf: int = s.register.reply(s.day,p,f)
+	if leaf>=0: result.append("Cab notebook    /    "+s.register.LEAVES[leaf][0])
 	if s.picnic.matches(s,p,f):
 		result.append("Picnic    /    "+s.picnic.gift(s,p))
 	elif s.introductions.rides(s,p,f):

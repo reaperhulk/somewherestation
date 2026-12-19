@@ -627,6 +627,8 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="scales":
 				desk.leave_scales()
+			elif desk.page=="notebook":
+				desk.open("register")
 			elif desk.page=="favorites":
 				desk.open("views")
 			elif desk.page=="tickets":

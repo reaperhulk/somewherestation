@@ -333,6 +333,7 @@ func dispatch() -> int:
 	picnic.aboard = -1
 	seats.board(self,town)
 	introductions.board(self,town,manifest[1])
+	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
 	if picnic.matches(self,town,manifest[1]):
 		notes.append(picnic.deliver(self,town))
@@ -433,6 +434,9 @@ func dispatch() -> int:
 		last_report = "A note from "+writer+"    •    Read it in the Log."
 	if notes.is_empty():
 		notes.append(last_report)
+	if leaf>=0:
+		register.leaves[leaf] = day
+		notes.append("Cab notebook    •    "+register.LEAVES[leaf][0])
 	last_report += "    +$%d"%revenue
 	funds += revenue
 	day += 1
@@ -484,6 +488,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if seats.reunited.count(0)<9:
 		data.set_value("station","reunions",seats.reunited)
 	data.set_value("station","register",register.entries)
+	if register.leaves.count(0)<9:
+		data.set_value("station","cab_notes",register.leaves)
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
@@ -610,6 +616,7 @@ func try_restore(path: String) -> int:
 	if guest is int: charter.invite(self,guest)
 	charter.restore_tiles(self,data.get_value("station","lamp_tiles",0))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	register.restore_leaves(data.get_value("station","cab_notes",[]) if celebrated else [],day)
 	spares = preload("res://second_uses.gd").new()
 	spares.restore(self,data.get_value("station","spares",false))
 	seats.restore_reunions(self,data.get_value("station","reunions",false))

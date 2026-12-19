@@ -9,6 +9,7 @@ var paging: Label
 var title: Label
 var preview: Button
 var back: Button
+var notebook: Button
 
 func build(ui):
 	var archive = ui.s.register
@@ -54,7 +55,13 @@ func build(ui):
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
 	preview = ui.button(ui.sheet,"",plan.bind(ui),ui.RED)
-	back = ui.button(ui.sheet,"Back to the train    ·    G",ui.close,ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if ui.s.celebrated:
+		notebook = ui.button(footer,"Cab notebook    ·    %d / 9"%(9-archive.leaves.count(0)),ui.open.bind("notebook"))
+		notebook.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back = ui.button(footer,"Back to the train    ·    G",ui.close,ui.INK)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func update_paging():
 	var bar := scroll.get_v_scroll_bar()
@@ -124,14 +131,21 @@ func select(ui, index: int):
 	preview.disabled = not s.available_pair(p,f)
 	preview.focus_mode = Control.FOCUS_NONE if preview.disabled else Control.FOCUS_ALL
 	preview.text = "Donation fixed    /    Cancel in Town to preview this route" if preview.disabled else "Preview these destinations today    /    +$%d"%s.pair_quote(p,f)
-	var next: Button = back if preview.disabled else preview
+	var last: Button = notebook if notebook else back
+	var next: Button = last if preview.disabled else preview
 	for day in days:
 		day.focus_next = day.get_path_to(next)
 		day.focus_neighbor_bottom = day.focus_next
 	next.focus_previous = next.get_path_to(tab)
 	next.focus_neighbor_top = next.focus_previous
-	back.focus_previous = back.get_path_to(tab if preview.disabled else preview)
-	back.focus_neighbor_top = back.focus_previous
+	last.focus_previous = last.get_path_to(tab if preview.disabled else preview)
+	last.focus_neighbor_top = last.focus_previous
+	if notebook:
+		notebook.focus_next = notebook.get_path_to(back)
+		back.focus_previous = back.get_path_to(notebook)
+		back.focus_neighbor_top = back.get_path_to(tab if preview.disabled else preview)
+		preview.focus_next = preview.get_path_to(notebook)
+		preview.focus_neighbor_bottom = preview.focus_next
 	back.focus_next = back.get_path_to(tab)
 	back.focus_neighbor_bottom = back.focus_next
 

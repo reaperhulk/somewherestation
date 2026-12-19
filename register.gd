@@ -11,7 +11,8 @@ const MAX_CHARGES := 14
 # Market parcels may add a note alongside a reunion and a photograph.
 # A lantern score can travel alongside the other jobs.
 # One parcel can ride with the guard.
-const MAX_NOTES := 19
+# One reply in the cab notebook.
+const MAX_NOTES := 20
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:
@@ -62,3 +63,34 @@ func restore(data: Variant, today: int):
 			if valid(row,today):
 				entries.append(row)
 				today = row.day
+
+# Each leaf starts with a passenger row and freight column. On tomorrow's
+# train the engineer gets to see what the fireman spotted on the first run.
+const LEAVES := [
+	["The high mark","Someone’s drawn a chalk line across the bluff. From here it looks level with my cap.","We stopped under it today. I stood on the cab roof and still came up short by a hat."],
+	["Two shadows","A little girl at the crossing ran a stick along our shadow all the way to the orchard.","She caught mine on the way back. There’s a charcoal likeness of my nose on the gate."],
+	["The fourth beat","Three hammer blows from the canyon every time we pass. I’ve been answering with my shovel.","Found the fourth beat at Silver Bend. The smith waits for us now, hammer in the air."],
+	["Windfall","An apple rolled down the footplate on the grade. I put it in the empty lunch pail.","Cut it in two at the summit. We’ve each saved a pip for the bare patch by the water crane."],
+	["A green flag","A green flag at the orchard fence today. I leaned out for a better look and it vanished.","Green apron. The cook waves it when the pies come out. We took on two at the crossing."],
+	["The bell rope","A length of red yarn hung from the bell rope this morning. I tied it round my wrist.","A boy at Silver Bend held up the other end of a ball. His first scarf is just long enough for a whistle."],
+	["A borrowed star","A star came along beside the tender in broad daylight. Lost it halfway up the grade.","A pocket mirror on the survey hill flashed again. I tipped the lid of my watch and sent it back."],
+	["The quiet mile","For one mile past the bend, all I could hear above the wheels was a high, clear note.","We coasted past the orchard today. Wind in an empty bottle on a fence post. I left it there."],
+	["Sunday shoes","A pair of fine black shoes rode on the toolbox today. Nobody claimed them at the bend.","They’re mine. I’ve been teaching myself the waltz while you take on water. Mind the next turn."]
+]
+var leaves := [0,0,0,0,0,0,0,0,0]
+
+func opening(day: int) -> int:
+	if entries.is_empty() or entries[0].day!=day-1: return -1
+	return entries[0].pair[0]*3+entries[0].pair[1]
+
+func reply(day: int, p: int, f: int) -> int:
+	var leaf := f*3+p
+	return leaf if opening(day)==leaf and leaves[leaf]==0 else -1
+
+func restore_leaves(data: Variant, today: int):
+	leaves.fill(0)
+	if not data is Array or data.size()!=9: return
+	for i in 9:
+		var date = data[i]
+		if date is int and date>=2 and date<today and not leaves.has(date):
+			leaves[i] = date

@@ -189,6 +189,12 @@ Use Left and Right to change days. On a busy trip, scroll over the receipt with 
 
 Press Tab and Return to preview the same destinations with today's passengers, freight and prices. Your current tickets stay in place until you choose **Book this trip**. A donation locks its destination, so incompatible previews stay unavailable until you cancel the donation in Town.
 
+### Read the cab notebook
+
+After the dedication, open **Log → Cab notebook**. The fireman starts a page on one train and the engineer answers on the very next departure. Swap the passenger and freight towns for the reply. For example, take passengers to Red Bluff and freight to Cottonwood, then passengers to Cottonwood and freight to Red Bluff. When both go to the same town, repeat that trip.
+
+Use **Previous page** and **Next page** to find a story. Preview either leg in the planner before committing your tickets. Another trip interrupts the exchange, but you can start it again any time. A reply can share a train with other jobs and adds no fare. Each of the nine completed pages keeps both dates after the register rolls over. Finish all nine to read the inscription inside the back cover.
+
 ### The valley fair
 
 After the dedication, open Town to plan the fair. Existing completed saves can start here. Send two loads of freight to a town and spend $70 to build its venue. Then bring its two guest groups by passenger train. You can carry guests for one venue while hauling equipment for another.
