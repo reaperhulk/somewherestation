@@ -4,30 +4,44 @@ var trestles := PackedByteArray()
 var index := 0
 var open_ends := false
 
-# Sample each station on the curve once for all three faces and both rails.
-func frames(path: Curve3D, count: int, start: float, end: float) -> Array[Transform3D]:
+class Sweep:
 	var samples: Array[Transform3D] = []
+	var stations := PackedFloat32Array()
+
+# Sample each station on the curve once for all three faces and both rails.
+func frames(path: Curve3D, count: int, start: float, end: float) -> Sweep:
+	var sweep := Sweep.new()
 	var step := path.get_baked_length()/count
 	var at := start
 	while true:
-		samples.append(path.sample_baked_with_rotation((clampf(at,0,count) if open_ends else fposmod(at,count))*step))
+		sweep.stations.append(at)
+		sweep.samples.append(path.sample_baked_with_rotation((clampf(at,0,count) if open_ends else fposmod(at,count))*step))
 		if at==end: break
+		# On the long western tangents, double the span if the chord
+		# midpoint stays within .003 of the curve. Keep UVs in tie units so the
+		# visible joints still line up with the axle sounds.
+		if open_ends and at+4.<=end:
+			var mid := path.sample_baked((at+2.)*step)
+			var chord: Vector3 = sweep.samples.back().origin.lerp(path.sample_baked((at+4.)*step),.5)
+			if mid.distance_squared_to(chord)<.003*.003:
+				at += 4.
+				continue
 		at = minf(at+2.,end)
-	return samples
+	return sweep
 
 # Sweep one face at a time so successive triangles share their last edge.
 # V counts ties. The three disjoint U ranges identify gravel, web and head.
-func strip(surface: SurfaceTool, samples: Array[Transform3D], section: PackedVector2Array, rail: bool, start: float, end: float):
+func strip(surface: SurfaceTool, sweep: Sweep, section: PackedVector2Array, rail: bool):
 	for j in 3:
 		var edge := section[j+1]-section[j]
 		var normal := Vector3(-edge.y,edge.x,0).normalized()
 		var across := Vector3(edge.x,edge.y,0).normalized()
 		var u := 4. if j==1 else 2.
-		for i in samples.size():
-			var frame := samples[i]
+		for i in sweep.samples.size():
+			var frame := sweep.samples[i]
 			surface.set_tangent(Plane(frame.basis*across,1.))
 			surface.set_normal(frame.basis*normal)
-			var at := minf(start+2.*i,end)
+			var at := sweep.stations[i]
 			for k in 2:
 				var point := section[j+k]
 				surface.set_uv(Vector2(u+k if rail else point.x/1.18+0.5,at))
@@ -47,7 +61,7 @@ func build(path: Curve3D, bridges: PackedByteArray):
 		strip(surface,rails,PackedVector2Array([
 			Vector2(x-0.024,0.102),Vector2(x-0.03,0.18),
 			Vector2(x+0.03,0.18),Vector2(x+0.024,0.102)
-		]),true,0,bridges.size())
+		]),true)
 	# Begin each shoulder halfway between the last bridge tie and dry land.
 	var bed := PackedVector2Array([Vector2(-0.79,-0.05),Vector2(-0.59,0.045),
 		Vector2(0.59,0.045),Vector2(0.79,-0.05)])
@@ -60,7 +74,7 @@ func build(path: Curve3D, bridges: PackedByteArray):
 		while i<bridges.size() and not bridges[i]:
 			i += 1
 		var gravel := frames(path,bridges.size(),first-0.5,i-0.5)
-		strip(surface,gravel,bed,false,first-0.5,i-0.5)
+		strip(surface,gravel,bed,false)
 	var finish := ShaderMaterial.new()
 	finish.shader = preload("res://track.gdshader")
 	finish.set_shader_parameter("spacing",float(JOINT_INTERVAL))

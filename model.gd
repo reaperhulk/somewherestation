@@ -23,6 +23,8 @@ const SHOP_X := [-5.15,-1.07,3.01]
 const STORE_WINDOW := Vector3(SHOP_X[1]+3.46*0.31,1.16,-0.96)
 var glass: ShaderMaterial
 var track: MeshInstance3D
+var sleepers: MultiMesh
+var tie_indices := PackedInt32Array()
 var clearance_samples := []
 var sliders := []
 var slide_start := -1
@@ -308,6 +310,7 @@ func finish():
 				depot_only.append(node)
 			if shape<3 or shape==HEAD:
 				platform.parts[shape] = batch
+			if shape==5: sleepers = batch
 			if shape in [4,5]:
 				var per_lamp := 1 if shape==4 else 9
 				lamp_batches[batch] = per_lamp
@@ -404,6 +407,7 @@ func landscape(path: Curve3D):
 				last_bent = frame
 		else:
 			last_bent = Transform3D.IDENTITY
+		tie_indices.append(groups[5].size())
 		part(frame.origin+Vector3.UP*0.075,Vector3(1.15,0.08,0.13),WOOD,rot,5,8)
 	track = preload("res://track.gd").new()
 	add_child(track)

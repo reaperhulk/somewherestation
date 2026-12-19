@@ -786,6 +786,17 @@ The Red Bluff line adds terrain, rail, timber, brush and a second depot when the
 | Visit Red Bluff | 22 / 71,540 | 24 / 80,966 | 31 / 107,958 |
 | Home | 63 / 108,986 | 63 / 113,358 | 66 / 125,902 |
 
+The next comparison used the same settings with the creek switch installed. Both junctions now share long ties, each bridge beam spans adjacent supports, and rail and gravel strips use longer triangles on gently curved sections. Each cell shows rendered primitives before (`c7ffbbe`) and after. Draw calls stayed constant in all twelve comparisons.
+
+| View | Eco | Balanced | Ultra |
+| --- | --- | --- | --- |
+| Outbound junction | 67,638 → 65,718 | 86,808 → 84,312 | 101,900 → 98,252 |
+| Return junction | 67,390 → 65,470 | 86,742 → 84,246 | 98,930 → 95,858 |
+| Whole railway | 108,782 → 106,862 | 113,014 → 111,094 | 115,484 → 113,564 |
+| Red Bluff dock | 71,336 → 69,416 | 80,622 → 78,126 | 107,538 → 103,890 |
+
+Run `bash tests/render.sh creek-fan creek-merge creek-passing` on Linux with a Vulkan display to review the two junctions and the approaching train. The rendered test reads the shared ties back from the mesh and checks both sets of rail seats against the train paths.
+
 With all five Bluff Street shops open, the whole railway took 66 draw calls on each preset, down from 70 at `9d90329`. The shops accounted for three calls and 3,000 primitives, down from seven and 4,796. These paired 960 × 540 Linux software Vulkan captures held Main Street at two buildings to isolate the western scenery. The 26 round pieces in the shop windows receive shadows and drop out at the same distance as the lettering. The sash and evening glow share the existing trim batch. The counters exclude the cost of shading each pixel.
 
 Choose **Views → Valley postcard** or press S. Book passengers and press L to see seated travelers through the lit windows. The evening pictures in the Linux gallery show the whole scene, the pilot, the coach and a closer look at the four travelers after all three telegraph lines open. Look for the reader beside the cattleman and a child watching the scenery.

@@ -6361,6 +6361,30 @@ func check_red_bluff():
 	assert(branch.duration>26.4 and branch.duration<26.6)
 	assert(branch.route.get_baked_length()>game.path.get_baked_length()*1.65)
 	assert(branch.rail.timber.count(1)>0)
+	assert(branch.track.mesh.get_faces().size()/3<1600)
+	# The dummy renderer does not retain instance transforms. Read back
+	# both sets of rail seats on the actual rendered sleepers.
+	if render:
+		var counts := [0,0]
+		for slot in game.scenery.tie_indices:
+			var timber: Transform3D = game.scenery.sleepers.get_instance_transform(slot)
+			var spread := timber.basis.x.length()-1.15
+			if spread<=.001: continue
+			var center := timber.origin-Vector3.UP*.075
+			var across := timber.basis.x.normalized()*spread*.5
+			assert((center+across).distance_to(game.path.get_closest_point(center+across))<.001)
+			assert((center-across).distance_to(branch.section.get_closest_point(center-across))<.001)
+			counts[int(center.z<0)] += 1
+		assert(counts==[16,16])
+		for side in [1,-1]:
+			game.focus = Vector3(-9.3,.15,5.17*side)
+			game.distance = 6.9
+			game.yaw = -.37 if side==1 else -2.77
+			game.pitch = 1.26
+			game.update_view()
+			await capture("creek-fan" if side==1 else "creek-merge")
+		game.reset_view()
+		game.update_view()
 	var surface := TriangleMesh.new()
 	assert(surface.create_from_faces(branch.track.mesh.get_faces()))
 	for i in range(1,600):

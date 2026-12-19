@@ -39,7 +39,10 @@ void vertex(){
 			material = 2.0;
 		} else if (material==8.) {
 			if (NORMAL.y<0.9) { material = 0.; }
-			else { object_p.xz = p.xz; }
+			else {
+				// Long turnout timbers carry two pairs of rail seats.
+				object_p = vec3(p.x,max(0.,(size.x-1.15)*0.5),p.z);
+			}
 		} else if (material==9.) {
 			float taper = 0.55 - VERTEX.y*0.9;
 			VERTEX.xz *= taper;
@@ -506,7 +509,10 @@ void fragment(){
 		ALBEDO = mix(ALBEDO,enamel,lettering);
 	} else if (material>7.5) {
 		// Two forged spike heads staggered across each rail foot.
-		float offset = abs(object_p.x)-0.38;
+		float seat_x = abs(object_p.x);
+		float offset = abs(seat_x-object_p.y)-0.38;
+		float inner = seat_x+object_p.y-0.38;
+		if (abs(inner)<abs(offset)) { offset = inner; }
 		float width = max(fwidth(object_p.x),fwidth(object_p.z));
 		// Measure derivatives before branching. The seat ends at 79 mm
 		// and the filtered head reaches at most 48 + 16 + 18 mm.
