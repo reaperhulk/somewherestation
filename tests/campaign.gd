@@ -1117,10 +1117,12 @@ func check_introductions(s) -> bool:
 
 func check_picnics(s) -> bool:
 	var path := SLOT+".picnic"
+	var replays := {}
 	assert(s.picnic.dates.is_empty())
 	for order in [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]:
 		assert(s.picnic.begin(s) and not s.picnic.begin(s))
 		var round_no: int = s.picnic.number()
+		var singing: bool = s.picnic.visits[order[-1]]>0
 		assert(s.picnic.votes==[-1,-1,-1] and not s.picnic.vote(0,1))
 		assert(s.picnic.encore()=="" and s.picnic.homeward(s).is_empty())
 		assert(s.save_game(path,2)==OK and s.restore(path)==2 and s.picnic.dates==[0,0,0])
@@ -1141,7 +1143,7 @@ func check_picnics(s) -> bool:
 			var fare: int = s.quote()
 			assert(s.dispatch()==fare and not s.picnic.matches(s,town,freight))
 			assert(s.picnic.aboard==town and not s.picnic.vote(town,2))
-			var pick: int = int(round_no>3)^int(town==1)
+			var pick: int = int(singing)^int(town==1)
 			assert(s.picnic.vote(town,pick) and not s.picnic.vote(town,1-pick))
 			assert("Crew picnic" in s.register.entries[0].notes[0])
 			assert(s.register.valid(s.register.entries[0],s.day))
@@ -1149,7 +1151,7 @@ func check_picnics(s) -> bool:
 			assert(s.picnic.dates[town]==s.day-1 and s.picnic.number()==round_no)
 			assert(s.picnic.votes[town]==pick and s.picnic.aboard==-1)
 			assert(s.picnic.finished()==(s.picnic.encore()!=""))
-		assert(s.picnic.encore()==s.picnic.ENCORES[order[-1]][int(round_no>3)])
+		assert(s.picnic.encore()==s.picnic.ENCORES[order[-1]][int(singing)])
 		for mask in 8:
 			var table = preload("res://picnic.gd").new()
 			table.dates = s.picnic.dates.duplicate()
@@ -1166,9 +1168,28 @@ func check_picnics(s) -> bool:
 			assert(scenes[3][1]==table.GOODNIGHTS[order[-1]][int(music)])
 		assert(s.picnic.finished() and s.picnic.dates.find(s.picnic.dates.max())==order[-1])
 		assert(s.picnic.PLACES[order[-1]] in s.register.entries[0].notes[0])
-	assert(s.picnic.visits==[2,2,2])
+		var slot: int = order[-1]*2+int(singing)
+		replays[slot] = s.picnic.homeward(s)
+		assert(s.picnic.punch() and not s.picnic.punch())
+		assert(s.save_game(path,2)==OK and s.restore(path)==2)
+		assert(s.picnic.collected()==round_no)
+		for key in replays:
+			assert(s.picnic.homeward(s,key)==replays[key])
+	assert(s.picnic.visits==[2,2,2] and s.picnic.collected()==6)
+	var damaged: Array = s.picnic.tickets.duplicate(true)
+	damaged[0][1] = damaged[0][2]
+	damaged[1][4] = 2
+	damaged[2][0] = 99
+	damaged[3] = false
+	damaged[4] = ["zero"]
+	var partial := ConfigFile.new()
+	assert(partial.load(path)==OK)
+	partial.set_value("station","homeward",damaged)
+	assert(partial.save(path)==OK and s.restore(path)==2)
+	assert(s.picnic.collected()==1 and s.picnic.homeward(s,5)==replays[5])
 	var old := ConfigFile.new()
 	assert(old.load(path)==OK)
+	old.erase_section_key("station","homeward")
 	old.erase_section_key("station","picnic_votes")
 	assert(old.save(path)==OK and s.restore(path)==2 and s.picnic.votes==[-1,-1,-1])
 	s.picnic.restore_votes(["0",false,2])

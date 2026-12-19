@@ -164,15 +164,61 @@ const GOODNIGHTS := [
 	 "Across the water, the lantern swings once more. The stationmaster answers with his own."]
 ]
 
-func homeward(s) -> Array:
-	if encore()=="": return []
-	var days := dates.duplicate()
-	days.sort()
+# First complete performance of each goodnight. Store the picnic number,
+# boarding order and votes so a replay can use the current live layout.
+var tickets := [[],[],[],[],[],[]]
+
+func collected() -> int:
+	return tickets.size()-tickets.count([])
+
+func souvenir() -> int:
+	if encore()=="": return -1
+	return dates.find(dates.max())*2+int(votes.count(1)>=2)
+
+func punch() -> bool:
+	var slot := souvenir()
+	if slot<0 or not tickets[slot].is_empty(): return false
+	var order := dates.duplicate()
+	order.sort()
+	tickets[slot] = [number(),dates.find(order[0]),dates.find(order[1]),dates.find(order[2])]+votes
+	return true
+
+func restore_tickets(s, data: Variant):
+	if not data is Array or data.size()!=6 or dates.is_empty(): return
+	var seen := []
+	var remaining := visits.duplicate()
+	for slot in 6:
+		var row = data[slot]
+		if not s.integers(row,7,0): continue
+		if row[0]<1 or row[0]>visits[0]+visits[1]+visits[2] or row[0] in seen: continue
+		var order: Array = row.slice(1,4)
+		if 0 not in order or 1 not in order or 2 not in order: continue
+		var picks: Array = row.slice(4)
+		if picks.max()>1 or order[2]*2+int(picks.count(1)>=2)!=slot: continue
+		if not remaining[order[2]]: continue
+		if row[0]==number() and (slot!=souvenir() or picks!=votes or dates[order[0]]>dates[order[1]]): continue
+		remaining[order[2]] -= 1
+		seen.append(row[0])
+		tickets[slot] = row.duplicate()
+
+func homeward(s, slot := -1) -> Array:
+	var order := []
+	var picks := votes
+	var round_no := number()
+	if slot==-1:
+		if encore()=="": return []
+		var days := dates.duplicate()
+		days.sort()
+		for day in days: order.append(dates.find(day))
+	else:
+		if slot not in range(6) or tickets[slot].is_empty(): return []
+		round_no = tickets[slot][0]
+		order = tickets[slot].slice(1,4)
+		picks = tickets[slot].slice(4)
 	var lines := []
-	for day in days:
-		var town := dates.find(day)
-		var i := host(town)
-		lines.append([s.letters.WRITERS[i]+"    /    "+PLANS[i][votes[town]][0],RETURN_TRIP[i][votes[town]]])
-	var last := dates.find(days.back())
-	lines.append(["Home from "+s.TOWNS[last],GOODNIGHTS[last][int(votes.count(1)>=2)]])
+	for town in order:
+		var i: int = town*3+(round_no-1)%3
+		lines.append([s.letters.WRITERS[i]+"    /    "+PLANS[i][picks[town]][0],RETURN_TRIP[i][picks[town]]])
+	var last: int = order.back()
+	lines.append(["Home from "+s.TOWNS[last],GOODNIGHTS[last][int(picks.count(1)>=2)]])
 	return lines

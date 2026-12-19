@@ -21,6 +21,8 @@ var seat_return := ""
 var picnic_return := ""
 var picnic_town := -1
 var picnic_focus: Button
+var ticket_slot := -1
+var ticket_focus: Button
 var special_return := "finale"
 var special_focus := 0
 var favorite_slot := -1
@@ -686,8 +688,10 @@ func open(which: String):
 			button(sheet,"Practice two trains",start_practice)
 		"picnic_guest":
 			picnic_guest()
+		"tickets":
+			ticket_album()
 		"picnic":
-			if previous not in ["picnic","picnic_guest","special"]:
+			if previous not in ["picnic","picnic_guest","special","tickets"]:
 				picnic_return = previous
 			picnic_page()
 		"specials":
@@ -727,7 +731,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["views","scales","yard"] and item is HBoxContainer:
+		if page in ["views","scales","yard","picnic"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -753,6 +757,10 @@ func open(which: String):
 	elif page=="favorites" and favorite_slot>=0:
 		choices[favorite_slot].grab_focus()
 		favorite_slot = -1
+	elif page=="tickets" and ticket_focus:
+		ticket_focus.grab_focus()
+	elif page=="picnic" and previous=="tickets":
+		ticket_focus.grab_focus()
 	elif page=="picnic" and previous=="special":
 		choices[3].grab_focus()
 	elif page=="picnic" and previous=="picnic_guest" and picnic_focus:
@@ -2367,6 +2375,24 @@ func leave_picnic():
 	else:
 		open(picnic_return)
 
+func ticket_album():
+	sheet.add_theme_constant_override("separation",6)
+	var trip = s.picnic
+	ticket_focus = null
+	heading("Homeward tickets    /    %d of 6"%trip.collected())
+	copy("The last guest picks the stop. Two votes decide the tune. Ride all the way home to keep the first ticket for each ending.")
+	for town in 3:
+		label(sheet,trip.PLACES[town],18,RED,true)
+		for tune in 2:
+			var slot := town*2+tune
+			var title := "Skipping game" if tune==0 else "Singing round"
+			if trip.tickets[slot].is_empty():
+				label(sheet,title+"    /    No ticket yet",16,INK)
+			else:
+				var play := button(sheet,"Ride    /    %s    •    Picnic %d"%[title,trip.tickets[slot][0]],game.night_train.bind(trip.HOMEWARD,slot))
+				if slot==ticket_slot: ticket_focus = play
+	button(sheet,"Back to the picnic    /    Esc",open.bind("picnic"),INK)
+
 func picnic_page():
 	picnic_focus = null
 	var trip = s.picnic
@@ -2408,7 +2434,12 @@ func picnic_page():
 	if ready or complete:
 		button(sheet,"Invite the next three" if complete else "Invite the crew",begin_picnic,RED)
 	if trip.visits.max()>0:
-		button(sheet,"View painted coach    /    %d of 3 landscapes"%(3-trip.visits.count(0)),view.bind(game.painted_view))
+		var row := HBoxContainer.new()
+		sheet.add_child(row)
+		var coach := button(row,"View painted coach    /    %d of 3"%(3-trip.visits.count(0)),view.bind(game.painted_view))
+		ticket_focus = button(row,"Ticket album    /    %d of 6"%trip.collected(),open.bind("tickets"))
+		coach.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ticket_focus.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label(sheet,"Picnics    /    Red Bluff  %d    •    Cottonwood  %d    •    Silver Bend  %d"%trip.visits,15,RED)
 	var back: String = {"planner":"planner","specials":"specials"}.get(picnic_return,"train")
 	button(sheet,"Back to the "+back+"    /    Esc",leave_picnic,INK)

@@ -477,6 +477,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if not picnic.dates.is_empty():
 		data.set_value("station","picnic",picnic.dates+picnic.visits)
 		data.set_value("station","picnic_votes",picnic.votes)
+		if picnic.collected():
+			data.set_value("station","homeward",picnic.tickets)
 	if introductions.punched:
 		data.set_value("station","specials",introductions.punched)
 	data.set_value("station","editions",district.printed)
@@ -596,6 +598,7 @@ func try_restore(path: String) -> int:
 	picnic = preload("res://picnic.gd").new()
 	picnic.restore(self,data.get_value("station","picnic",false))
 	picnic.restore_votes(data.get_value("station","picnic_votes",false))
+	picnic.restore_tickets(self,data.get_value("station","homeward",false))
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))

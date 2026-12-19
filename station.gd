@@ -493,7 +493,7 @@ func lighting():
 		lamp.visible = evening>0.01
 		lamp.light_energy = 1.62*evening
 
-func night_train(ride := -1):
+func night_train(ride := -1, ticket := -1):
 	if special or moving:
 		return
 	var lines: Array
@@ -501,13 +501,15 @@ func night_train(ride := -1):
 		lines = service.charter.memories(service)
 	elif ride==service.picnic.HOMEWARD and desk.page=="picnic":
 		lines = service.picnic.homeward(service)
+	elif ride==service.picnic.HOMEWARD and desk.page=="tickets" and ticket>=0:
+		lines = service.picnic.homeward(service,ticket)
 	elif ride>=0 and desk.page=="specials":
 		lines = service.introductions.program(service,ride)
 	if lines.is_empty():
 		return
 	chime.silence()
 	special = preload("res://night_train.gd").new()
-	special.begin(self,lines,ride)
+	special.begin(self,lines,ride,ticket)
 
 func _unhandled_input(event):
 	# Leave system shortcuts such as Command-H and Command-M alone.
@@ -581,6 +583,8 @@ func _unhandled_input(event):
 				desk.leave_scales()
 			elif desk.page=="favorites":
 				desk.open("views")
+			elif desk.page=="tickets":
+				desk.open("picnic")
 			elif desk.page=="picnic_guest":
 				desk.leave_picnic_guest()
 			elif desk.page=="picnic":

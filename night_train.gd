@@ -5,6 +5,7 @@ extends PanelContainer
 const SCORES := [preload("res://audio/sunset.ogg"),preload("res://audio/lamplight.ogg"),preload("res://audio/dawn.ogg")]
 const PICNIC_SCORES := [preload("res://audio/hop.ogg"),preload("res://audio/round.ogg")]
 var homeward := false
+var ticket := -1
 var game
 var lines := []
 var elapsed := 0.0
@@ -14,7 +15,8 @@ var before := 0.0
 var place: Label
 var letter: Label
 
-func begin(station, captions: Array, index: int):
+func begin(station, captions: Array, index: int, replay := -1):
+	ticket = replay
 	game = station
 	var ui = game.desk
 	lines = captions
@@ -38,7 +40,7 @@ func begin(station, captions: Array, index: int):
 	letter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var skip: Button = ui.button(row,"Return to ticket    ·    Esc" if ride<0 else "Valley specials    ·    Esc",finish,ui.GREEN)
 	skip.focus_mode = Control.FOCUS_NONE
-	if homeward: skip.text = "Crew picnic    ·    Esc"
+	if homeward: skip.text = "Ticket album    ·    Esc" if ticket>=0 else "Crew picnic    ·    Esc"
 	game.reset_view()
 	game.scenery.crane.clear_track(game.scenery.platform.parts)
 	for sequence in game.loading:
@@ -48,7 +50,7 @@ func begin(station, captions: Array, index: int):
 	game.lighting()
 	game.band.stop()
 	if homeward:
-		game.band.stream = PICNIC_SCORES[int(game.service.picnic.votes.count(1)>=2)]
+		game.band.stream = PICNIC_SCORES[ticket%2 if ticket>=0 else int(game.service.picnic.votes.count(1)>=2)]
 	elif ride>=0:
 		game.band.stream = SCORES[ride]
 	if not game.muted:
@@ -158,7 +160,13 @@ func finish():
 	hide()
 	queue_free()
 	if homeward:
-		game.desk.open("picnic")
+		if ticket>=0:
+			game.desk.ticket_slot = ticket
+			game.desk.open("tickets")
+		else:
+			var saved: bool = elapsed>=16. and game.service.picnic.punch()
+			game.desk.open("picnic")
+			if saved: game.store_progress()
 		return
 	var stamp: bool = ride>=0 and elapsed>=16. and not (game.service.introductions.punched & (1<<ride))
 	if stamp:
