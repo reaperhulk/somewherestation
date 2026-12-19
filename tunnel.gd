@@ -53,6 +53,8 @@ func _init():
 		shell(tool,outer,bore)
 		tool.index()
 		tool.generate_normals()
+		# Reorder only after smoothing so the normals keep their exact sums.
+		tool.optimize_indices_for_cache()
 		var rock := ShaderMaterial.new()
 		rock.shader = preload("res://mesas.gdshader")
 		rock.set_shader_parameter("grit",preload("res://art/grit.png"))

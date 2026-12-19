@@ -32,9 +32,12 @@ func _init():
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 1887
 		var base := 0
+		var caps := PackedInt32Array()
 		for spec in BUTTES:
-			butte(tool,rng,spec,base)
+			butte(tool,rng,spec,base,caps)
 			base += spec[5]*LEDGES.size()+1
+		# Keep all summit fans together after the regular strips.
+		for index in caps: tool.add_index(index)
 		tool.generate_normals()
 		var rock := ShaderMaterial.new()
 		rock.shader = preload("res://mesas.gdshader")
@@ -43,7 +46,7 @@ func _init():
 		cliffs = tool.commit()
 	mesh = cliffs
 
-func butte(tool: SurfaceTool, rng: RandomNumberGenerator, spec: Array, base: int):
+func butte(tool: SurfaceTool, rng: RandomNumberGenerator, spec: Array, base: int, caps: PackedInt32Array):
 	var n: int = spec[5]
 	var lean := Vector2(rng.randf_range(-0.28,0.28),rng.randf_range(-0.075,0.075))
 	var tilt := rng.randf_range(-0.13,0.13)
@@ -63,14 +66,19 @@ func butte(tool: SurfaceTool, rng: RandomNumberGenerator, spec: Array, base: int
 			tool.set_color(Color(shade,shade,shade))
 			tool.add_vertex(Vector3(p.x,y,p.y))
 	var count := LEDGES.size()
-	var center := base+n*count
 	tool.set_color(Color.WHITE)
 	tool.add_vertex(Vector3(spec[0]+lean.x,spec[4],spec[1]+lean.y))
+	# Four by four patches keep neighboring strips in the same batch.
+	for row in range(0,count-1,4):
+		for i in n:
+			var a := base+i*count
+			var b := base+((i+1)%n)*count
+			for j in range(row,mini(row+4,count-1)):
+				for index in [a+j,b+j,a+j+1,b+j,b+j+1,a+j+1]:
+					tool.add_index(index)
+	var center := base+n*count
 	for i in n:
 		var a := base+i*count
 		var b := base+((i+1)%n)*count
-		for j in count-1:
-			for index in [a+j,b+j,a+j+1,b+j,b+j+1,a+j+1]:
-				tool.add_index(index)
 		for index in [a+count-1,b+count-1,center]:
-			tool.add_index(index)
+			caps.append(index)

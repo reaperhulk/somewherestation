@@ -29,6 +29,15 @@ func capture(title: String):
 		var shadow_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		print("TOWN %s calls=%d primitives=%d camera_calls=%d shadow_calls=%d"%[title,calls,primitives,camera_calls,shadow_calls])
 	var image := root.get_texture().get_image()
+	if title.begins_with("east-tunnel"):
+		# Sunlit sandstone above the arch. A broken depth prepass can
+		# black out just this mesh when the Eco preset disables SSAO.
+		var lit := 0
+		for x in range(42,55):
+			for y in range(13,22):
+				var pixel := image.get_pixel(image.get_width()*x/100,image.get_height()*y/100)
+				if pixel.r>0.44 and pixel.r>pixel.b+0.13: lit += 1
+		assert(lit>80,"Missing sandstone above tunnel in "+title)
 	if title=="coach-paint-lamps":
 		# Each opening has a central bar. Sample the two halves separately.
 		for i in 10:
@@ -933,7 +942,15 @@ func run():
 			game.tunnel_view()
 			game._process(2.2)
 			assert(game.cars[0].position.z>2 and game.cars[0].position.z<2.2)
+			var tier: int = game.quality
+			assert(tier==1)
 			await capture("east-tunnel")
+			for mode in [0,2]:
+				game.quality = mode
+				game.configure()
+				await capture("east-tunnel-eco" if mode==0 else "east-tunnel-ultra")
+			game.quality = tier
+			game.configure()
 			game.reset_view()
 			ui.controls.show()
 			game._process(4.9)

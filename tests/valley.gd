@@ -282,6 +282,7 @@ func check_keepsakes():
 	display.free()
 
 func _init():
+	check_rock_faces()
 	check_keepsakes()
 	check_tender()
 	check_freight_roof()
@@ -423,6 +424,22 @@ func vertex_work(indices: PackedInt32Array, group_size: int) -> int:
 			seen[id] = true
 			total += 1
 	return total
+
+func check_rock_faces():
+	var ridge = preload("res://mesas.gd").new()
+	var pass_node = preload("res://tunnel.gd").new()
+	var tunnel: ArrayMesh = pass_node.mesh
+	# Original 32 / 64 triangle groups used 4,370 / 3,405 references
+	# on the mesas and 6,416 / 6,356 on the tunnel.
+	for sample in [[ridge.mesh,4450,3700,3350],[tunnel,3224,5500,5400]]:
+		var indices: PackedInt32Array = sample[0].surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+		assert(indices.size()==3*sample[1])
+		var small := vertex_work(indices,32)
+		var large := vertex_work(indices,64)
+		print("Sandstone grouped vertex counts ",small," / ",large)
+		assert(small<sample[2] and large<sample[3])
+	ridge.free()
+	pass_node.free()
 
 func check_terrain(terrain):
 	var mesh: ArrayMesh = terrain.terrain_mesh()
