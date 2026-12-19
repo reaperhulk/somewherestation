@@ -322,10 +322,10 @@ func build_grid(ui,s,previous: int):
 		index.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var projects: Button = ui.button(links,"Station projects    ·    J",ui.open.bind("projects"))
 	projects.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var footer = ui.sheet
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	ui.button(footer,"Compare    ·    F",ui.open.bind("compare")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if s.level<4:
-		footer = HBoxContainer.new()
-		ui.sheet.add_child(footer)
 		ui.button(footer,"Building estimate    ·    B",ui.open.bind("estimate")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(footer,"Back to the train",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -369,7 +369,7 @@ func preview(ui, key: int):
 	cell.add_theme_stylebox_override("normal",ui.box(ui.RED,6,11))
 	confirm.focus_previous = confirm.get_path_to(cell)
 	confirm.focus_neighbor_top = confirm.focus_previous
-	var back: Button = ui.sheet.get_child(-1).get_child(-1) if forecast or (not practice and s.level<4) else ui.sheet.get_child(-1)
+	var back: Button = ui.sheet.get_child(-1).get_child(-1) if not practice else ui.sheet.get_child(-1)
 	back.focus_next = back.get_path_to(cell)
 	back.focus_neighbor_bottom = back.focus_next
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]

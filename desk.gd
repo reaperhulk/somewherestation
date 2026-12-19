@@ -83,6 +83,7 @@ var cab_leaf := 0
 var cab_return := ""
 var reading_index := false
 var planner
+var fare_book
 var practice
 var prior_receipt
 var preview_cell := -1
@@ -525,6 +526,7 @@ func close():
 	glazier = null
 	logbook = null
 	preview_cell = -1
+	fare_book = null
 	planner = null
 	practice = null
 	prior_receipt = null
@@ -544,6 +546,11 @@ func open(which: String):
 	# Keep the fare preview across ledger visits without retaining freed controls.
 	if planner and page=="planner":
 		preview_cell = planner.selected
+		if which=="compare":
+			fare_book = preload("res://fare_book.gd").new(s,preview_cell)
+			fare_book.watch_return = planner.watch_return
+	var follow_cart: bool = fare_book!=null and fare_book.watch_return
+	if which!="compare": fare_book = null
 	planner = null
 	if which!="practice":
 		prior_receipt = null
@@ -596,6 +603,8 @@ func open(which: String):
 			practice_receipt()
 		"estimate":
 			building_estimate()
+		"compare":
+			fare_book.build(self)
 		"planner","tomorrow":
 			planner = preload("res://planner.gd").new()
 			if page=="tomorrow":
@@ -603,6 +612,7 @@ func open(which: String):
 				planner.forecast = s.next_day(preview_cell)
 				planner.build(self,s.reminder(1) if s.manifest==[preview_cell/3,preview_cell%3] else -1)
 			else:
+				planner.watch_return = follow_cart
 				planner.build(self,preview_cell)
 		"projects":
 			directory = projects()
@@ -894,7 +904,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["finale","tales","tale_index","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["compare","finale","tales","tale_index","views","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -983,6 +993,8 @@ func open(which: String):
 		if previous in ["notebook","cab_index"]: logbook.notebook.grab_focus()
 	elif page in ["passenger_book","pairs"]:
 		choices[reader].grab_focus()
+	elif page=="compare":
+		choices[fare_book.focus].grab_focus()
 	elif page in ["planner","practice","tomorrow"]:
 		planner.focus_grid(choices)
 	elif page=="welcome" and previous in ["practice","practice_receipt"]:

@@ -29,6 +29,12 @@ In the trip planner (**R**), a numbered passenger row or freight column marks th
 
 Take Mr. Bell’s brass band to Silver Bend and send fence posts to Cottonwood on the return trip. You’ll earn two stamps at once. Open **Log** with **G** to read both letters. You can also leave a request open for as many days as you like. Repeat bookings for the half already delivered earn regular fares. Each town awards up to three stamps. Older saves keep earned stamps and start with no partial deliveries.
 
+### Compare two trips
+
+Highlight a fare in the trip planner and press **F** or choose **Compare**. The left column holds that trip. The right starts with the highest-paying other trip you can run today. Press **A** or **D** to change the alternative. A donation keeps its promised passenger or freight town fixed, with $0 on that line.
+
+The fare breakdown lists each charge once, including market day, postage and project bonuses. Press **J** for the work each trip would do and **N** to turn the page. Differences come first, followed by the charges or jobs the two trips share. Press **Esc** to return to the original fare or choose **Preview alternative** to highlight the other one. Your train keeps its current bookings until you confirm a trip in the planner.
+
 ### Take a window seat
 
 During each of the nine charter passenger journeys, press **1** or choose **Window seat** to sit beside a traveler. The train pauses while you read. Help Marta trace the pass on her map, offer Ben some advice about horses or coax a first solo from a young cornet player. Pick one of two responses to keep that memory, or press **Esc** to carry on without choosing. Neither response changes the fare or stamps.
@@ -533,7 +539,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Period / minus | Send a short or long tap while testing a telegraph line. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
-| R | Open the trip planner at the depot from day two. When framing a photograph, R resets the framing. |
+| R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
 | I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |
 | J | Open Station projects at the depot from day two, in the planner or from a project ledger. |
 | K | Open the traveling library at the depot once all three telegraph lines are working. |

@@ -704,6 +704,20 @@ func run():
 			assert(cell.get_node(cell.focus_neighbor_bottom)==ui.planner.cells[7])
 			assert(game.service.manifest==[-1,-1])
 			await capture("planner")
+			case_key(KEY_F)
+			assert(ui.page=="compare" and ui.fare_book.left==4 and ui.fare_book.options.size()==8)
+			var alt: int = ui.fare_book.right
+			case_key(KEY_A)
+			assert(ui.fare_book.right!=alt)
+			case_key(KEY_D)
+			assert(ui.fare_book.right==alt)
+			await capture("compare-charter")
+			press("Jobs")
+			assert(ui.fare_book.rows.has(["Stamp for Cottonwood","Yes","—"]))
+			press("Preview alternative")
+			assert(ui.planner.selected==alt and root.gui_get_focus_owner()==ui.planner.cells[alt])
+			assert(game.service.manifest==[-1,-1])
+			ui.planner.cells[4].grab_focus()
 			press("Station projects")
 			press("Back to the planner")
 			assert(ui.planner.selected==4 and root.gui_get_focus_owner()==ui.planner.cells[4])
@@ -1886,6 +1900,12 @@ func run():
 				ui.planner.cells[3+freight].grab_focus()
 				assert("Gazette story" in ui.planner.notes.text)
 				await capture("pledge-plan")
+				press("Compare")
+				assert(ui.fare_book.options.size()==2 and ui.fare_book.rows.has(["Passengers","$0","$0"]))
+				for key in ui.fare_book.options: assert(key/3==1)
+				await capture("compare-pledge")
+				case_key(KEY_ESCAPE)
+				assert(ui.planner.selected==3+freight and s.manifest[0]==1)
 				press("Back to the train")
 			ui.choose(1)
 			if town==1 and site==1:
@@ -3239,6 +3259,30 @@ func check_busy_planner():
 	assert(ui.planner.selected==4 and "Glass plates" in ui.planner.notes.text)
 	assert("Reading" in ui.planner.notes.text and "Photo stop" in ui.planner.notes.text)
 	await capture("printing-day")
+	case_key(KEY_F)
+	var fares = ui.fare_book
+	assert(fares.left==4 and fares.totals[0]==s.quote())
+	for key in 8:
+		for i in 2:
+			var total := 0
+			for row in fares.rows:
+				total += int(row[1+i].trim_prefix("$"))
+			assert(total==fares.totals[i])
+		case_key(KEY_D)
+	await capture("compare-fares")
+	case_key(KEY_J)
+	assert(fares.jobs and fares.pages>=2)
+	assert(fares.rows.has(["Photo stop","Yes","Yes"]))
+	await capture("compare-work")
+	press("Next page")
+	assert(fares.leaf==1)
+	await capture("compare-next")
+	case_key(KEY_N)
+	assert(fares.leaf==2%fares.pages)
+	case_key(KEY_ESCAPE)
+	assert(ui.planner.selected==4 and s.manifest==[1,1] and ui.fare_book==null)
+	await process_frame
+	await process_frame
 	if render:
 		var paper: Control = ui.sheet.get_parent()
 		var bounds := paper.get_global_rect()
@@ -4074,7 +4118,11 @@ func check_lost():
 		press("Watch loading")
 		assert(ui.planner.watch_return and game.focus==prior_focus)
 		assert(ui.planner.selected==s.lost.route() and "Return " in ui.planner.notes.text)
-		if i==0: await capture("parcel-plan")
+		if i==0:
+			case_key(KEY_F)
+			case_key(KEY_ESCAPE)
+			assert(ui.planner.watch_return and ui.planner.selected==s.lost.route())
+			await capture("parcel-plan")
 		press("Book this trip")
 		assert(game.cargo.belonging==i and game.cargo.actors.size()==3 and game.platform_mode)
 		var boards: ShaderMaterial = game.scenery.mail_batch.mesh.material
