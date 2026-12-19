@@ -27,14 +27,17 @@ void vertex(){
 		material = 0.0;
 	}
 	// Only the front face carries lettering. The frame and back stay wood.
-	if (material>9.5 && (material>13.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
+	if (material>9.5 && (material>13.5 && material<19.5 ? n.z : NORMAL.z)<0.9) { material = 0.0; }
 	if (material>8.5 && material<9.5) {
 		float taper = 0.55 - VERTEX.y*0.9;
 		VERTEX.xz *= taper;
 		if (n.y<0.1) { NORMAL = normalize(NORMAL+vec3(0.,0.45,0.)); }
 		material = 4.0;
 	}
-	if(material==1.0) {
+	if(material==5.0) {
+		// The depot planks run from the office to the track.
+		metres = n.y>0.7 ? p.zx : metres;
+	} else if(material==1.0) {
 		metres = UV*vec2(3.14159*size.x,size.y);
 	} else if(size.y > max(size.x,size.z) && n.y<0.7) {
 		metres = metres.yx;
@@ -66,7 +69,7 @@ void fragment(){
 		METALLIC = 0.28;
 		ROUGHNESS = 0.56;
 	}
-	if (material>13.5) {
+	if (material>13.5 && material<19.5) {
 		// Recessed coach windows. The blinds, sash and seated silhouettes
 		// are drawn on the existing panes on both sides of the train.
 		vec2 p = object_p.xy;
@@ -91,7 +94,13 @@ void fragment(){
 		EMISSION = vec3(1.,0.396,0.074)*glass*fill*(material<14.5 ? 0.35 : 1.67)*dusk;
 	} else if (material>9.5) {
 		vec2 face = object_p.xy*vec2(1.0,-1.0)+0.5;
-		face.y = (face.y+round(material)-10.0)*0.25;
+		if (material>23.5) {
+			face.x = (face.x+round(material)-24.)*0.5;
+			face.y = 0.625+face.y*0.375;
+		} else {
+			float row = material>22.5 ? 4.0 : round(material)-10.0;
+			face.y = (face.y+row)*0.125;
+		}
 		float lettering = texture(signs,face).r;
 		vec3 enamel = vec3(1.0,0.81,0.49)*(0.81+0.33*wear);
 		ALBEDO = mix(ALBEDO,enamel,lettering);
@@ -110,6 +119,17 @@ void fragment(){
 		METALLIC = 0.37;
 	} else if (material>5.5) {
 		EMISSION = vec3(3.4,1.83,0.46);
+	} else if (material>4.5) {
+		// Fade the joints as boards become smaller than a pixel.
+		float board = (object_p.x+0.5)*80.0;
+		float aa = fwidth(board);
+		float joint = abs(fract(board)-0.5);
+		float seam = smoothstep(0.449-aa*0.5,0.49+aa*0.5,joint);
+		float tint = fract(floor(board)*0.618);
+		float grain = 0.87+0.26*tint-0.59*seam;
+		ALBEDO *= mix(grain,0.97,smoothstep(0.24,0.97,aa));
+		// A worn path beside the platform edge.
+		ALBEDO *= 1.+0.16*smoothstep(0.13,0.44,object_p.z);
 	}
 	if (material<0.) {
 		float ribbon = sin(30.*object_p.x+18.*object_p.z+sin(object_p.y*13.+TIME*27.));

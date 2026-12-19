@@ -43,6 +43,8 @@ var musicians: MeshInstance3D
 var press: MeshInstance3D
 const OFFICE = 1 # Interior projection in the glass batch.
 const COACH_GLASS = 14
+const DECKING = 5
+const TICKETS = 23
 const SIGN = 10 # Depot followed by the three Main Street signs.
 static var grain: ImageTexture
 
@@ -318,8 +320,7 @@ func landscape(path: Curve3D):
 		part(Vector3(x,y-0.01,z),Vector3(r*1.4,r*0.89,r),paint,Vector3(0,i,0.2),3)
 	ranch()
 	before_boardwalk = groups[0].size()
-	for i in 80:
-		part(Vector3(-4.94+i*0.125,0.17,4.65),Vector3(0.121,0.34,3.4),["b37747","a8683c","b87c51"][i%3])
+	part(Vector3(0,0.17,4.65),Vector3(10,0.34,3.4),"ad7247",Vector3.ZERO,0,DECKING)
 	# Keep the removable depot at the end of each batch, with no extra draws.
 	for group in groups:
 		depot_offsets.append(group.size())
@@ -915,6 +916,20 @@ func ticket_window():
 	part(Vector3(-1,1.684,5.86),Vector3(6.12,0.127,0.115),GREEN)
 	part(Vector3(-1,2.636,4.1),Vector3(6.14,0.075,0.11),"5e2a20")
 	part(Vector3(-1,1.63,5.97),Vector3(1.81,0.26,0.094),GREEN,Vector3.ZERO,0,SIGN)
+
+	# Painted ticket board, framed route list and a Red Bluff broadside.
+	var west := Vector3(0,-PI/2,0)
+	part(Vector3(-4.50,1.834,4.1),Vector3(1.19,0.209,0.14),GREEN,west,0,TICKETS)
+	for h in [1.717,1.951]:
+		part(Vector3(-4.535,h,4.1),Vector3(0.097,0.032,1.243),"89522d",Vector3.ZERO,5)
+	part(Vector3(-0.12,1.21,5.213),Vector3(0.612,0.7,0.054),"6a3b24")
+	part(Vector3(-0.12,1.21,5.245),Vector3(0.546,0.614,0.019),"213630",Vector3.ZERO,0,TICKETS+1)
+	part(Vector3(-3.811,1.283,4.936),Vector3(0.296,0.333,0.027),"892c19",west,0,TICKETS+2)
+	# Cast brackets and painted trim under the bay counter.
+	for side in [-1,1]:
+		part(bay+Vector3(-0.603,0.444,0.492*side),Vector3(0.049,0.205,0.062),GREEN,Vector3(0,0,0.615),5)
+		part(bay+Vector3(-0.556,1.223,side*0.641),Vector3(0.118,0.051,0.118),"ba9959",Vector3.ZERO,5)
+		part(bay+Vector3(-0.556,0.68,side*0.641),Vector3(0.118,0.051,0.118),"ba9959",Vector3.ZERO,5)
 
 # Fair geometry is appended last in each shape batch. Lift it out of the
 # way for a porch visit without rebuilding the town or duplicating meshes.

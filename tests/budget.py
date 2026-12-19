@@ -2,8 +2,8 @@
 import re
 from pathlib import Path
 
-# Godot 4.7.2, Mesa software Vulkan, 960 x 540, with the simplified valley at 83bdbfb.
-BASELINES = {"eco": (60, 81966), "balanced": (60, 85834), "ultra": (74, 116964)}
+# Godot 4.7.2, Mesa software Vulkan, 960 x 540, with the continuous platform and ticket signs.
+BASELINES = {"eco": (60, 80262), "balanced": (60, 84130), "ultra": (74, 113460)}
 
 def inspect(log, baseline):
     matches = re.findall(r"peak_calls=(\d+) peak_primitives=(\d+)", log)
@@ -34,13 +34,13 @@ if __name__ == "__main__":
         "signal-north": (32, 138854),
         "signal-east": (31, 140882),
         "signal-clear": (44, 150378),
-        "ticket-office": (58, 118788),
-        "oil-lamp": (35, 102528),
+        "ticket-office": (59, 109058),
+        "oil-lamp": (36, 92586),
         "water-crane": (48, 100910),
         "water-tower": (44, 95408),
         "wind-pump": (29, 90902),
         "wind-wheel": (19, 88820),
-        "ticket-window": (32, 93790),
+        "ticket-window": (33, 83948),
         "night": (73, 110928),
         "main-street": (24, 79188),
         "porch-freight": (22, 77992),
@@ -67,7 +67,7 @@ if __name__ == "__main__":
         "bound-copies": (22, 123176),
         "postcard": (54, 148148),
         "night-coach": (63, 170200),
-        "boarding": (65, 84844),
+        "boarding": (70, 74114),
         "rosa-boarding": (41, 104524),
         "lanterns": (41, 152562),
         "band-boarding": (57, 82264),

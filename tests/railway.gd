@@ -121,6 +121,14 @@ func check_trip():
 	var coach = game.cars[2].boxes.mesh.material
 	assert(not coach.get_shader_parameter("occupied") and coach.get_shader_parameter("dusk")==1.0)
 	assert(game.tabletop.get_shader_parameter("dusk")==1.0)
+	# Keep the deck on screen for boarding and lift it away for Main Street.
+	var scenery = game.scenery
+	assert(scenery.depot_batches[scenery.mail_batch]==scenery.before_boardwalk+1)
+	scenery.cutaway(true)
+	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk+1)
+	scenery.cutaway(true,false)
+	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk)
+	scenery.cutaway(false)
 	var platform = game.scenery.platform
 	assert(platform.minute==540 and platform.raise_angle<0.2)
 	assert(platform.staff+3<=game.scenery.mail_sizes[0])

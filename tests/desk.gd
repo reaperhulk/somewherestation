@@ -74,9 +74,14 @@ func check_signs(model, rows: Array):
 			continue
 		for i in batch.instance_count:
 			var id := roundi(batch.get_instance_custom_data(i).r)
+			if model==game.scenery and batch==model.mail_batch and i==model.before_boardwalk:
+				assert(id==model.DECKING)
+				var deck := batch.get_instance_transform(i)
+				assert((deck*Vector3(0.5,0.5,0.5)).is_equal_approx(Vector3(5,0.34,6.35)))
+				assert((deck*Vector3(-0.5,-0.5,-0.5)).is_equal_approx(Vector3(-5,0,2.95)))
 			if id>=model.SIGN:
 				assert(batch.mesh.material.get_shader_parameter("signs")==preload("res://art/signs.png"))
-				found.append(id-model.SIGN)
+				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
 	assert(found==rows)
@@ -434,7 +439,7 @@ func run():
 				game.update_view()
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
-	check_signs(game.scenery,[0])
+	check_signs(game.scenery,[0,4,5,6])
 	check_signs(game.street,[1,2,3])
 	await capture("dedication")
 	var charter_cash: int = game.service.funds

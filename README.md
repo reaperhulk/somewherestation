@@ -294,7 +294,7 @@ Press F and zoom in alongside the cab to see the engineer. Orbit to the other si
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
-Press **D** three times from the whole railway, then **L** for dusk. Orbit the ticket bay to see the brass lamp move against the sorting shelves behind it. The window shader projects two interior layers at different depths on opaque panes. The wall casts the shadow for the siding and the smaller trim pieces share a batch with the roof seams. The counters measure the geometry and draws, leaving the cost of shading the glass unmeasured.
+Press **D** twice from the whole railway to see the route board by the stationmaster. Press **D** again for the ticket window and the Red Bluff travel poster, then **L** for dusk. Orbit the ticket bay to see the brass lamp move against the sorting shelves behind it. The window shader projects two interior layers at different depths on opaque panes. The wall casts the shadow for the siding and the smaller trim pieces share a batch with the roof seams. The counters measure the geometry and draws, leaving the cost of shading the glass unmeasured.
 
 The platform clock starts at nine and advances one hour per trip. The hands move once per simulated minute. The stationmaster waves the flag until the last car clears the depot. Only the moving parts receive new transforms. The canopy seams share the rails’ shadow-free batch, and the water tank uses one cylinder under the iron hoops.
 
@@ -342,6 +342,9 @@ Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell g
 | Continuous rails and ballast | 60 / 83,046 | 60 / 86,914 | 74 / 117,752 |
 | Wind pump and crew, fb8ef37 | 60 / 83,896 | 60 / 87,764 | 74 / 118,894 |
 | Simplified valley, 83bdbfb | 60 / 81,966 | 60 / 85,834 | 74 / 116,964 |
+| Continuous platform and ticket signs | 60 / 80,262 | 60 / 84,130 | 74 / 113,460 |
+
+The platform uses one solid deck. Its shader draws 80 boards with grain running toward the track and fades the joints at a distance. This removes 79 boxes, saving 948 triangles each time the deck draws. The ticket sign, notices and trim add 12 boxes, eight of which skip the shadow pass. The lettering shares the existing sign texture, now 1024 × 1536. The ticket office, dusk and stationmaster views each draw 2,604 fewer primitives than in 8336120, with unchanged draw counts. Geometry counters exclude the added shader work and texture memory.
 
 The rails and gravel bed now share one indexed surface. The 480 short rail boxes and 198 ballast boxes used 8,136 triangles. Sweeping the cross sections along the train path takes 2,040. The track receives shadows and adds one draw call. The gravel slopes away from the ends of the ties and stops at each trestle. Press **B** three times from the station to inspect the polished rail tops and joints, or see `build/trackside.png` in the Linux gallery. The railway test checks the height of both rails at 960 points and the ballast under every tie.
 
@@ -367,9 +370,9 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | --- | ---: | ---: |
 | Occupied platform | 66 | 92,664 |
 | No. 7 close-up | 46 | 88,334 |
-| Ticket office with train parked | 58 | 118,788 |
-| Ticket office at dusk | 35 | 102,528 |
-| Stationmaster at departure | 32 | 93,790 |
+| Ticket office with train parked | 59 | 109,058 |
+| Ticket office at dusk | 36 | 92,586 |
+| Stationmaster at departure | 33 | 83,948 |
 | Loading survey stakes | 48 | 71,290 |
 | Boarding with survey stakes | 66 | 83,612 |
 | Rosa boarding | 38 | 102,792 |
@@ -427,7 +430,7 @@ The pin case uses one unshadowed mesh within nine world units of the camera. It 
 
 The travelers and freight reuse box, cylinder and sphere batches. The face, hat and hair turn together. Each moving joint is calculated once per pose, so all the parts of a cornet follow one wrist transform. The railway test samples 84 frames of the wave to check that the head and elbow stay attached and the hand clears the hat brim.
 
-A booking adds two four-wheeled carts and a hauling line for each cart. Their wheels follow the two brass runners and the decks tilt with the axles. The railway test samples 121 poses per cart from platform to boxcar. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone. The six fair shipments reuse those same three batches. The campaign test limits each pair of loads to 94 moving pieces including both carts and captures each one 0.74 seconds into boarding.
+An ordinary freight booking adds two four-wheeled carts and a hauling line for each cart. A lost property return adds a third cart that can travel alongside a library parcel. Their wheels follow the two brass runners and the decks tilt with the axles. The railway test samples 121 poses per cart from platform to boxcar. A shadowless fill light runs only while the depot is cut away for loading. Its shading cost is outside these geometry counts. Hidden batches skip rendering once the loads are gone. The six fair shipments reuse those same three batches. The campaign test limits each pair of loads to 94 moving pieces including both carts and captures each one 0.74 seconds into boarding.
 
 The lower freight camera shows the turning hubs and the ramp. At 1280 × 720 the copper wire view rose from 54 calls and 104,574 primitives to 60 and 107,678. The book cart went from 58 and 103,228 to 64 and 107,192. A closer camera saved two calls on the wire shot but left almost no clearance between the wheels and ticket bar. These counts include the changed framing and visible scenery. The carts are absent before a booking and hidden once loaded.
 
@@ -447,6 +450,6 @@ Each plant uses two intersecting planes in one shared MultiMesh. The quality swi
 
 The hotel portraits share a single texture. After changing the passengers, run `godot --audio-driver Dummy --resolution 640x840 -s tests/guest_art.gd` on a graphical display and then `godot --headless --import`. This renders the three miniatures into `art/guests.png` so reading a letter costs no additional 3D view.
 
-Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the four painted signs. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
+Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 
 The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. Its printed surface changes only when new stories arrive and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.
