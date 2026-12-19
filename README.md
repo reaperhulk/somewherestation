@@ -47,7 +47,7 @@ If the freight arrives first, find its tag in **Town → Waybills**. Bring the p
 
 At the depot press **Shift + Y** or choose **Freight tags** in Station notes after your first trip. Use the arrow keys and Return to browse the three town columns. Choose a shipment due now to preview a train, or a later shipment to see what needs to arrive first. You can preview a connecting train from a tag still waiting for its passengers. Bookings change only when you confirm them in the planner.
 
-After your first mark, choose **See the boxcar paintings** in the freight album. The porter paints a reminder on the outer wall of V.R. 27 for each marked tag. Look for the brass bell or the white pennant in the first Red Bluff panel. Cottonwood has the middle column and Silver Bend the right.
+After your first mark, choose **See the boxcar paintings** in the freight album. The porter paints a reminder on the outer wall of V.R. 27 for each marked tag. Look for the brass bell or the white pennant in the first Red Bluff panel. Cottonwood has the middle column and Silver Bend the right. Click a painting or use the arrow keys and Return to read its tag. Left and Right skip empty towns. Up and Down cycle through the paintings in one town. **Esc** returns to the same painting. If the freight is still waiting, choose **Preview connection** to see a train for its passengers.
 
 Earn all nine stamps and mark every tag to read **The porter’s last round** in the album. Each stop on his walk recalls the three choices you made for that town.
 

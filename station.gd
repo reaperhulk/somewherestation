@@ -518,7 +518,8 @@ func paint_boxcar():
 
 func marks_view():
 	reset_view()
-	focus = cars[3].transform*freight_marks.CENTER
+	focus = freight_marks.to_global(freight_marks.CENTER)
+	desk.guide.select(desk.tag_index)
 	yaw = cars[3].rotation.y+0.095
 	pitch = 0.06
 	distance = 1.68

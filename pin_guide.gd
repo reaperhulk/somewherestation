@@ -82,6 +82,10 @@ func open_issue(index: int):
 		ui.edition = index-9
 		ui.open("gazette")
 
+func at_marks() -> bool:
+	var g = ui.game
+	return g.freight_marks!=null and g.focus.is_equal_approx(g.freight_marks.to_global(g.freight_marks.CENTER))
+
 func at_toy() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch==0 and g.street and g.street.toy and g.street.toy.relays>0 and g.focus==g.street.toy.focus()
@@ -158,6 +162,8 @@ func seal_center(i: int) -> Vector3:
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_marks():
+		return game.distance<=3.4 and absf(angle_difference(game.yaw,game.cars[3].rotation.y))<0.6 and game.pitch<0.5
 	if at_toy(): return game.distance<=2.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.24
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
@@ -179,7 +185,10 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_table() or at_toy(): selected = clampi(selected,0,2)
+		if at_marks():
+			var marks: Array = ui.game.freight_marks.marks
+			if selected not in range(9) or marks[selected]<0: selected = marks.find_custom(func(pick): return pick>=0)
+		elif at_table() or at_toy(): selected = clampi(selected,0,2)
 		elif at_stand():
 			var items := stand_items()
 			if selected not in items: selected = items[0]
@@ -209,6 +218,9 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_marks():
+		var signs = g.freight_marks
+		return g.camera.unproject_position(signs.to_global(signs.center_of(index)+Vector3.UP*y))
 	if at_toy():
 		var toy = g.street.toy
 		return g.camera.unproject_position(toy.to_global(toy.car(index)+Vector3(0,0.134+y,0.066)))
@@ -246,6 +258,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_marks(): return g.freight_marks.pick(camera,point)
 	if at_toy(): return g.street.toy.pick(camera,point)
 	if at_table(): return g.scenery.supper_table.pick(camera,point)
 	if at_bottles():
@@ -341,6 +354,9 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_marks():
+		ui.read_tag(index)
+		return
 	if at_toy():
 		var job: int = ui.s.yard.repairs.next_job(ui.s,index)
 		if job>=0:
@@ -409,6 +425,9 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_marks() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			select(ui.game.freight_marks.step(selected,event.keycode))
+			return true
 		if at_stand() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			step_stand(event.keycode)
 			return true
@@ -492,6 +511,9 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_marks():
+		draw_mark()
+		return
 	if at_toy():
 		var crew = ui.s.yard.repairs
 		var job: int = crew.next_job(ui.s,selected)
@@ -589,6 +611,26 @@ func _draw():
 		return
 	draw_tip(nameplate,action,-0.076 if at_tiles() else -0.10)
 
+func draw_mark():
+	var signs = ui.game.freight_marks
+	var outline := PackedVector2Array()
+	for corner in [Vector2(-1,1),Vector2.ONE,Vector2(1,-1),Vector2(-1,-1),Vector2(-1,1)]:
+		var edge: Vector2 = corner*signs.HALF
+		var point: Vector3 = signs.center_of(selected)+Vector3(edge.x,edge.y,0)
+		outline.append(ui.game.camera.unproject_position(signs.to_global(point)))
+	draw_polyline(outline,Color(ui.INK),6.,true)
+	draw_polyline(outline,Color(ui.HONEY),3.,true)
+	# The plaques already have gold edges. Point into the timber gap
+	# beside the selected one so the cursor stands out against the frame.
+	var edge_mid := (outline[0]+outline[3])*0.5
+	var pointer := PackedVector2Array([edge_mid,edge_mid+Vector2(-19,-12),edge_mid+Vector2(-19,12)])
+	draw_colored_polygon(pointer,Color(ui.HONEY))
+	pointer.append(edge_mid)
+	draw_polyline(pointer,Color(ui.INK),3.,true)
+	var lines := [ui.s.TOWNS[selected/3],ui.s.CARGO[selected/3][selected%3],"Read tag    /    Return"]
+	var x := 22. if hook(selected).x>size.x*0.5 else size.x-244.
+	side_card(lines,x,222)
+
 func draw_bottle():
 	var center := bottle_center(selected)
 	var outline := PackedVector2Array()
@@ -601,13 +643,15 @@ func draw_bottle():
 	var action := "Read story" if filled else ("Plan" if c.first[selected/3]==c.CLOSED else "See pitcher")
 	var lines := ["Bottle %d    /    %s"%[selected+1,ui.s.TOWNS[selected/3]],
 		c.BLENDS[selected][0] if filled else ui.blend_pair(selected),action+"    /    Return"]
-	var font := get_theme_default_font()
 	# Prefer the clear wall on the right, away from the clerk.
-	var x := size.x-266. if hook(selected).x<size.x-326. else 24.
+	side_card(lines,size.x-266. if hook(selected).x<size.x-326. else 24.,242)
+
+func side_card(lines: Array, x: float, width: float):
+	var font := get_theme_default_font()
 	var pos := Vector2(x,size.y*0.43).round()
-	draw_style_box(ui.box(ui.INK,7,0),Rect2(pos,Vector2(242,102)))
+	draw_style_box(ui.box(ui.INK,7,0),Rect2(pos,Vector2(width,102)))
 	for i in lines.size():
-		draw_string(font,pos+Vector2(0,27+i*28),lines[i],HORIZONTAL_ALIGNMENT_CENTER,242,18,Color(ui.HONEY if i==2 else ui.CREAM))
+		draw_string(font,pos+Vector2(0,27+i*28),lines[i],HORIZONTAL_ALIGNMENT_CENTER,width,18,Color(ui.HONEY if i==2 else ui.CREAM))
 
 func outline_issue():
 	var g = ui.game

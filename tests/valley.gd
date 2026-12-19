@@ -225,6 +225,22 @@ func check_window_seats():
 		assert(rows==([[],[]] if freight else [[2,5,6],[1,2,5,6]]))
 		car.free()
 
+func check_boxcar_navigation():
+	var signs := preload("res://freight_marks.gd").new()
+	for mask in range(1,512):
+		signs.marks.clear()
+		for i in 9: signs.marks.append(0 if mask & (1<<i) else -1)
+		var found := [signs.marks.find(0)]
+		var cursor := 0
+		while cursor<found.size():
+			for key in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+				var target := signs.step(found[cursor],key)
+				assert(signs.marks[target]==0)
+				if target not in found: found.append(target)
+			cursor += 1
+		assert(found.size()==signs.marks.count(0))
+	signs.free()
+
 func check_tender():
 	var tank := preload("res://tender.gd").new()
 	var close: Mesh = tank.mesh
@@ -384,6 +400,7 @@ func _init():
 	check_balcony()
 	check_keepsakes()
 	check_tender()
+	check_boxcar_navigation()
 	check_freight_roof()
 	check_clerestory()
 	check_window_seats()

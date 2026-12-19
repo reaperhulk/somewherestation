@@ -1673,7 +1673,7 @@ func tag_cell(i: int):
 func read_tag(i: int):
 	if not s.tags.available(s,i): return
 	tag_index = i
-	tag_return = page
+	tag_return = "boxcar" if page=="" and not game.moving and guide.at_marks() else page
 	open("freight_tag")
 
 func mark_tag(pick: int):
@@ -1683,7 +1683,7 @@ func mark_tag(pick: int):
 	game.store_progress()
 
 func leave_tag():
-	if tag_return=="": close()
+	if tag_return in ["","boxcar"]: close()
 	else: open(tag_return)
 
 func seat_button(i: int, parent = null):

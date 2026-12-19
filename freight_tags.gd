@@ -94,9 +94,10 @@ func page(ui, i: int):
 		ui.label(ui.sheet,tag[pick+1],19,ui.GREEN,true)
 		if i%3<s.stamps[i/3]: ui.copy(tag[pick+3])
 		else: ui.copy("The porter has put your tag on the shipment. Bring "+s.PEOPLE[i/3][i%3]+" to "+s.TOWNS[i/3]+" to hear how it turns out.")
-	if ui.tag_return=="tag_album" and i%3==s.stamps[i/3]:
+	if ui.tag_return in ["tag_album","boxcar"] and i%3==s.stamps[i/3]:
 		ui.button(ui.sheet,"Preview connection    /    "+s.TOWNS[i/3],ui.preview_route.bind(s.charter.route(s,i/3)))
 	var back := "the train"
+	if ui.tag_return=="boxcar": back = "the boxcar"
 	if ui.tag_return=="tag_album": back = "freight tags"
 	if ui.tag_return=="waybill": back = "the waybill"
 	elif ui.tag_return=="answer": back = "the letter"
