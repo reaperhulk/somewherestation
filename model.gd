@@ -480,7 +480,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	crane.cut_open = enabled
 	if not enabled:
 		crane.show_flow(platform.parts)
-	flora.multimesh.mesh.surface_get_material(0).set_shader_parameter("cutaway",enabled)
+	flora.cutaway(enabled)
 
 # The cabinet and each stack of letters occupy successive ranges at the
 # end of the depot box batch. Reveal them without rebuilding the railway.

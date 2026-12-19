@@ -245,6 +245,29 @@ func check_directory(count: int, opening := ""):
 			assert(card.size.x>300 and card.size.y>=82)
 	assert(back.get_node(back.focus_previous)==cards[-1])
 
+func check_brush():
+	# The dummy renderer does not retain instance buffers. Compare each
+	# visible prefix and the full restored buffer under software Vulkan.
+	var grove = game.scenery.flora
+	var batch: MultiMesh = grove.multimesh
+	grove.configure(2)
+	var full := batch.buffer
+	var canopy: int = grove.canopy_count
+	var stride := full.size()/batch.instance_count
+	assert(stride==16)
+	var leaves := full.slice(full.size()-stride*canopy)
+	for tier in [1,0,2,0,1,2]:
+		grove.cutaway(true)
+		grove.configure(tier)
+		var count := batch.visible_instance_count
+		assert(count==[703,1201,1465][tier])
+		assert(batch.buffer.slice(0,count*stride)==full.slice(0,count*stride))
+		grove.cutaway(false)
+		assert(batch.visible_instance_count==count+canopy)
+		assert(batch.buffer.slice(count*stride,(count+canopy)*stride)==leaves)
+	assert(batch.buffer==full)
+	grove.configure(game.quality)
+
 func check_signs(model, rows: Array, boards: Array):
 	# The headless renderer does not retain instance buffers.
 	if not render:
@@ -591,6 +614,7 @@ func run():
 	assert(ui.page=="")
 	await capture("station")
 	if render:
+		check_brush()
 		check_signal_arm()
 		check_rods()
 		check_crew()

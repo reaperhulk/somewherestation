@@ -12,6 +12,10 @@ var rng := RandomNumberGenerator.new()
 var poses: Array[Transform3D] = []
 var variants: Array[Color] = []
 var canopy_count := 0
+var canopy_start := 0
+var cut_open := false
+var displaced := {}
+const DENSITY := [0.48,0.82,1.0]
 
 func plant(p: Vector3, width: float, height: float, tile: int):
 	var rotation_y := rng.randf_range(0,PI)
@@ -153,14 +157,39 @@ func build(terrain):
 	batch.use_custom_data = true
 	batch.mesh = sheet
 	batch.instance_count = poses.size()
+	# Upload brush in scatter order, followed by the two cottonwoods.
+	# A lower tier temporarily covers one strip of unused brush with leaves.
+	canopy_start = poses.size()-canopy_count
 	for i in poses.size():
-		batch.set_instance_transform(i,poses[i])
-		batch.set_instance_custom_data(i,variants[i])
+		var src := (i+canopy_count)%poses.size()
+		batch.set_instance_transform(i,poses[src])
+		batch.set_instance_custom_data(i,variants[src])
+	for density in DENSITY:
+		var offset := int(canopy_start*density)
+		if offset==canopy_start: continue
+		var begin := offset+canopy_count
+		displaced[offset] = [poses.slice(begin,begin+canopy_count),variants.slice(begin,begin+canopy_count)]
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	multimesh = batch
-	poses.clear()
-	variants.clear()
+	poses.resize(canopy_count)
+	variants.resize(canopy_count)
+
+func write_strip(start: int, transforms: Array, colors: Array):
+	for i in canopy_count:
+		multimesh.set_instance_transform(start+i,transforms[i])
+		multimesh.set_instance_custom_data(start+i,colors[i])
 
 func configure(quality: int):
 	var extra := multimesh.instance_count-canopy_count
-	multimesh.visible_instance_count = canopy_count+int(extra*[0.48,0.82,1.0][quality])
+	var offset := int(extra*DENSITY[quality])
+	if offset!=canopy_start:
+		if displaced.has(canopy_start):
+			var strip: Array = displaced[canopy_start]
+			write_strip(canopy_start,strip[0],strip[1])
+		canopy_start = offset
+		if offset!=extra: write_strip(offset,poses,variants)
+	cutaway(cut_open)
+
+func cutaway(enabled: bool):
+	cut_open = enabled
+	multimesh.visible_instance_count = canopy_start+(0 if enabled else canopy_count)

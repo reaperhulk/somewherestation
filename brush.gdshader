@@ -2,7 +2,6 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D plants : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 corners[24];
-uniform bool cutaway = false;
 varying vec2 atlas;
 varying float shade;
 
@@ -15,9 +14,6 @@ void vertex() {
 	VERTEX.y = corner.w;
 	shade = INSTANCE_CUSTOM.z * (0.72 + corner.w*0.70);
 	VERTEX.x += 0.027 * VERTEX.y * sin(TIME*1.6+INSTANCE_CUSTOM.w);
-	if (cutaway && tile == 0) {
-		VERTEX = vec3(0.);
-	}
 }
 void fragment() {
 	vec4 leaf = texture(plants,atlas);
