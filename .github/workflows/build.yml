@@ -124,6 +124,7 @@ jobs:
             build/little-limited.mp3
             build/school-players.mp3
             build/dock-chimes.mp3
+            build/listen-*.mp3
             build/*.log
   metal:
     if: github.event_name == 'workflow_dispatch' && inputs.metal

@@ -13,6 +13,8 @@ class StopOnError extends Logger:
 
 var selected := {}
 var written := {}
+var captures := 0
+var capture_frames := 0
 const PAIRS := {
 	"blend-tiles":["blend-pair"],
 	"keeper-fold":["keeper-signal"],
@@ -21,6 +23,25 @@ const PAIRS := {
 }
 # These frame boundaries also exercise layout, scrolling and picking.
 const LAYOUT := ["scale-first","scale-preview","printing-day","register","market-register","market-notes"]
+
+const PROFILE_PREFIXES := [
+	"cottonwood-", "evening-", "pinned-", "goods-door", "tag-", "balcony-art-", "windows-",
+	"projected-", "makers-pottery", "coach-emblem", "coach-paint", "glass-door-", "keeper-",
+	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-"
+]
+const PROFILE_VIEWS := [
+	"postmark-guide", "postmark-seals", "freight-brands", "blend-pair", "blend-tiles",
+	"main-street", "ramp-wheels", "coach-steps", "engineer", "cab-roof", "crew-wave", "fireman",
+	"driving-wheels", "rods-moving", "stakes", "hand-press", "water-crane", "tender",
+	"water-tower", "wind-pump", "wind-wheel", "lanterns", "rosa-boarding", "band-boarding",
+	"copper-wire", "insulators", "book-cart", "garden", "lending-desk", "bound-copies", "postcard",
+	"night-coach", "wire-office", "station", "pilot", "night", "gallery", "ticket-window",
+	"ticket-office", "oil-lamp", "fair", "boarding", "pipes", "hotel", "north-row", "trestle",
+	"creek", "trackside", "rail-joint", "east-tunnel", "newsstand", "concert", "cider"
+]
+const PROBES := [
+	"cover", "baggage-cart", "valve-chest", "boiler-jacket", "east-stop-3", "stove-day"
+]
 
 func _init():
 	OS.add_logger(StopOnError.new())
@@ -34,7 +55,18 @@ func _init():
 func capture(title: String):
 	if not render or (not selected.is_empty() and not selected.has(title) and title not in LAYOUT):
 		return
-	for i in 4:
+	# Let the layout pass and the resulting draw finish. Keep the full
+	# four-frame window for GPU counters, pixel probes and reference pairs.
+	var profile := title in PROFILE_VIEWS
+	for prefix in PROFILE_PREFIXES:
+		if title.begins_with(prefix):
+			profile = true
+			break
+	var probe := title in PROBES or title.begins_with("east-tunnel")
+	var frames := 4 if profile or probe else 2
+	captures += 1
+	capture_frames += frames
+	for i in frames:
 		await RenderingServer.frame_post_draw
 	if game.conductor:
 		assert(root.get_visible_rect().encloses(game.conductor.get_global_rect()))
@@ -48,7 +80,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("cottonwood-") or title.begins_with("evening-") or title.begins_with("pinned-") or title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if profile:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -2937,6 +2969,7 @@ func run():
 	await check_pipes()
 	for title in selected:
 		assert(written.has(title),"No capture for view '%s'"%title)
+	if render: print("Gallery    •    %d captures    •    %d initial draw waits (was %d)"%[captures,capture_frames,4*captures])
 	print("Desk tests passed")
 	quit()
 

@@ -68,6 +68,33 @@ sections = {
     "Controls and settings": "projects views town-tunes-first town-tunes-duet town-tunes-full last-light-solo last-light-trio favorites-empty favorites menu settings resume station-notes notes-second errand-notes errand-first errand-middle",
 }
 gallery = []
+# Keep paths relative so the extracted gallery works offline.
+music = [
+    ("Rain on Tin", "bill-river", "Peas patter on a tin cup."),
+    ("The Orchard Owl", "bill-owl", "An owl answers the players from the orchard."),
+    ("Six Half Gourds", "bill-spur", "The pupils beat out a gallop on hollow gourds."),
+    ("Brass at Sundown", "pipes-night", "The flute answers the pipes in the order they reached Red Bluff."),
+]
+editions = [("Red Bluff · Hammered strings", "Cottonwood · Flute")] * 3
+orders = ("012", "021", "102", "120", "201", "210")
+editions.append(tuple(" → ".join(("Low D", "A", "High D")[int(k)] for k in order) for order in orders))
+if any(build.glob("listen-*.mp3")):
+    gallery.append('<section id="listen"><h2>Music from the valley</h2><div class="recording">'
+                   '<a id="print"><img alt="" id="scene"></a><div>'
+                   '<label>Score<select id="score">')
+    for i, (title, view, hint) in enumerate(music):
+        gallery.append(f'<option value="{i}" data-image="{view}" data-hint="{hint}">{title}</option>')
+    gallery.append('</select></label><label>Arrangement<select id="edition">')
+    for i, choices in enumerate(editions):
+        for j, label in enumerate(choices):
+            stem = f"play_{i}_{j}" if i < 3 else f"brass_{orders[j]}"
+            track = build / f"listen-{stem}.mp3"
+            if not track.is_file() or not track.stat().st_size:
+                raise ValueError(f"Missing recording {track}")
+            gallery.append(f'<option value="{track.name}" data-song="{i}">{label}</option>')
+    gallery.append('</select></label><p id="hint"></p><audio controls preload="metadata" id="player" '
+                   'aria-label="Selected score"></audio><button id="cue">Hear the last verse</button>'
+                   '</div></div><p>Change the arrangement to keep your place in the music.</p></section>')
 if (build / "dock-chimes.mp3").is_file():
     gallery.append('<h2>The dock chimes · Cottonwood, Silver Bend, Red Bluff</h2>'
                    '<audio controls preload="none" aria-label="The dock chimes" src="dock-chimes.mp3"></audio>')
