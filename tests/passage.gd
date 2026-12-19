@@ -24,8 +24,8 @@ func record():
 		game.postcard_view()
 		game.sunset = true
 	elif departure:
-		game.engine_view()
-		game.pitch = 0.15
+		game.number_seven()
+		game.cycle_engine()
 	else:
 		game.tunnel_view()
 		game.journey = 7.2/14.0
@@ -44,9 +44,11 @@ func record():
 		if postcard:
 			game.moving = frame>=42
 			game.distance = lerpf(13.0,16.3,smoothstep(0.,1.,frame/90.0))
-		if departure:
-			# Pull out from the driving wheels to include the tender on the curve.
-			var t := smoothstep(0.14,1.0,frame/119.0)
+		if departure and frame>=48:
+			# Cut from the crank pins to the whole engine on the bend.
+			if frame==48:
+				game.engine_view()
+			var t := smoothstep(48.,119.,float(frame))
 			game.distance = lerpf(6.0,10.5,t)
 			game.pitch = lerpf(0.15,0.29,t)
 			game.yaw = lerpf(-0.17,-0.65,t)

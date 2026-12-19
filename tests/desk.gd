@@ -18,7 +18,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
+	if title=="freight-brands" or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["driving-wheels","rods-moving","stakes","hand-press","water-crane","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		print("TOWN %s calls=%d primitives=%d"%[title,calls,primitives])
@@ -98,6 +98,24 @@ func check_rods():
 		drive.phase = TAU*step/64
 		drive.pose()
 		for end in [drive.PER_SIDE,drive.PARTS]:
+			var side := 1 if end==drive.PARTS else -1
+			for axle in 2:
+				var wheel: Transform3D = drive.drivers.multimesh.get_instance_transform(axle+(2 if side>0 else 0))
+				assert(is_equal_approx(wheel.basis.determinant(),1.0))
+				assert(wheel.basis.z.is_equal_approx(Vector3.BACK*side))
+				assert(is_equal_approx(wheel.origin.x,drive.DRIVERS[axle]))
+				# The crank runs on the wide spoke, opposite the counterweight.
+				var stud: Transform3D = drive.gear.get_instance_transform(end-6+axle)
+				var arm: Vector3 = wheel*Vector3(drive.THROW,0,0.041)
+				assert(arm.distance_to(stud.origin-stud.basis.z*side*0.5)<0.0001)
+				var tip := absf(stud.origin.z)+stud.basis.z.length()*0.5
+				var rod: Transform3D = drive.gear.get_instance_transform(end-3)
+				var coupling: Transform3D = drive.gear.get_instance_transform(end-4)
+				assert(tip>absf(coupling.origin.z)+coupling.basis.z.length()*0.5)
+				if axle==0:
+					assert(tip<absf(rod.origin.z)-rod.basis.z.length()*0.5)
+				else:
+					assert(tip>absf(rod.origin.z)+rod.basis.z.length()*0.5)
 			var pin: Vector3 = drive.gear.get_instance_transform(end-5).origin
 			var main: Transform3D = drive.gear.get_instance_transform(end-3)
 			var joint: Vector3 = drive.gear.get_instance_transform(end-2).origin
@@ -148,6 +166,20 @@ func run():
 	ui.controls.hide()
 	game.update_view()
 	await capture("pilot")
+	case_key(KEY_N)
+	assert(game.running_gear and game.follow)
+	await capture("driving-wheels")
+	var zoom := InputEventMagnifyGesture.new()
+	zoom.factor = 1.4
+	game._unhandled_input(zoom)
+	assert(game.distance==3.5)
+	case_key(KEY_N)
+	assert(game.pilot_mode and not game.running_gear)
+	ui.views.pressed.emit()
+	press("Driving wheels")
+	assert(game.running_gear)
+	game.update_view()
+	assert(game.focus.is_equal_approx(game.cars[0].transform*Vector3(0.27,0.68,0.49)))
 	game.depot_view()
 	game.depot_view()
 	game.depot_view()
@@ -400,6 +432,9 @@ func run():
 			for step in 34:
 				game._process(1.0/30)
 			await capture("cylinder-steam")
+			game.number_seven()
+			game.cycle_engine()
+			await capture("rods-moving")
 			game.bridge_view()
 			for step in 71:
 				game._process(1.0/30)

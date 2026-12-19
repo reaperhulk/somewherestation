@@ -529,14 +529,14 @@ const TENDER_AXLES := [-0.74,-0.32,0.32,0.74]
 
 func rolling_stock(engine: bool, freight := false):
 	large_wheels = engine
-	part(Vector3(0,0.72,0),Vector3(3.38,0.22,1.06),IRON)
+	part(Vector3(0,0.72,0),Vector3(3.38,0.22,0.75 if engine else 1.06),IRON)
 	for x in AXLES:
-		var d = 0.84 if engine and x>0 else 0.48
+		if engine and x>0:
+			# The open driving wheels spin around a continuous axle.
+			part(Vector3(x,0.60,0),Vector3(0.146,1.146,0.146),BRASS,Vector3(PI/2,0,0),1)
+			continue
 		for side in [-1,1]:
-			# One machined face per wheel. Only the drivers need raised crank bosses.
-			part(Vector3(x,0.18+d/2,side*0.465),Vector3(d,0.16,d),IRON,Vector3(PI/2,0,0),1,8 if d>0.5 else 7)
-			if d>0.5:
-				part(Vector3(x,0.18+d/2,side*0.565),Vector3(0.194,0.09,0.194),BRASS,Vector3(PI/2,0,0),1)
+			part(Vector3(x,0.42,side*0.465),Vector3(0.48,0.16,0.48),IRON,Vector3(PI/2,0,0),1,7)
 	if engine:
 		for i in 5:
 			part(Vector3(-0.42 if i==0 else -1.4+0.52*(i-1),1.21,0),Vector3(0.86,2.21 if i==0 else 0.031,0.86)*(1 if i==0 else 1.04),IRON if i==0 else BRASS,Vector3(0,0,PI/2),1)
@@ -752,7 +752,7 @@ func fittings():
 		part(Vector3(-0.5,1.37,side*0.444),Vector3(0.032,1.76,0.032),BRASS,axle,1)
 		for i in 4:
 			part(Vector3(-1.29+i*0.49,1.37,side*0.41),Vector3(0.045,0.072,0.086),IRON)
-		part(Vector3(-0.81,0.94,side*0.49),Vector3(1.58,0.056,0.23),"514443")
+		part(Vector3(-0.93,0.94,side*0.49),Vector3(1.34,0.056,0.23),"514443")
 		part(Vector3(-1.067,0.6,side*0.574),Vector3(0.247,0.65,0.247),"795335",axle,1)
 		part(Vector3(-0.463,0.693,side*0.6),Vector3(0.633,0.035,0.069),"554c43")
 		for y in [1.05,1.54]:

@@ -9,6 +9,7 @@ func check_trip():
 	root.add_child(game)
 	assert(not game.persist)
 	assert(check_wave(game))
+	assert(check_drivers(game.mechanism))
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
@@ -496,4 +497,28 @@ func check_wave(game) -> bool:
 	boarding.sync(false,true,false)
 	boarding.sync(false,false,false)
 	assert(boarding.joints[4].basis.is_equal_approx(Basis.IDENTITY))
+	return true
+
+func check_drivers(drive) -> bool:
+	var wheels: MultiMesh = drive.drivers.multimesh
+	assert(wheels.instance_count==4 and wheels.mesh.get_surface_count()==1)
+	var arrays := wheels.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	assert(indices.size()/3<=550)
+	var tread := 0
+	for v in points:
+		var r := Vector2(v.x,v.y).length()
+		assert(v.is_finite() and r<=drive.RADIUS+0.00001 and absf(v.z)<=0.101)
+		if is_equal_approx(r,drive.RADIUS):
+			tread += 1
+	assert(tread>=2*drive.drivers.SEGMENTS)
+	for i in range(0,indices.size(),3):
+		var a := points[indices[i]]
+		var b := points[indices[i+1]]
+		var c := points[indices[i+2]]
+		var face := (c-a).cross(b-a).normalized()
+		for k in 3:
+			assert(face.dot(normals[indices[i+k]])>0.96)
 	return true

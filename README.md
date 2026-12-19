@@ -287,7 +287,7 @@ The game saves the cloth and every turn. The train register records each new squ
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / reset the view |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
-| N | Ride ahead of No. 7 for a close-up of the headlamp and pilot. Press F to return to the whole railway. |
+| N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels. F returns to the whole railway. |
 | L / M | Toggle dusk / mute all sound |
 | Esc | Open the pause menu or close a panel |
 
@@ -326,9 +326,9 @@ Choose **Views → Valley postcard** or press S. Book passengers and press L to 
 
 As the camera lifts, the desert skyline fades back into the tabletop. The table and panorama share the inside of one box. This adds ten primitives to the original plane and keeps its single draw call. Close views use one texture sample for the distant mesas and clouds. The window sashes, blinds and passengers use the existing carriage panes. The work counters below do not measure shader cost.
 
-Press N for the front of No. 7. To use the mouse, choose **Views → Ride with the engine**, then reopen Views and choose **No. 7 close-up**. The camera rides just above the rails and lifts on the far bank. The Linux campaign records this view in `build/pilot.png`.
+Press **N** twice to ride beside No. 7’s driving wheels. To use the mouse, choose **Views → Ride with the engine**, then reopen Views and choose **No. 7 close-up** for the pilot and **Driving wheels** for the rods. The side camera tracks the axles and rises over the far bank. Pinch to zoom and drag to orbit. **N** switches back to the pilot. The Linux gallery includes both views and the departure film opens with two seconds beside the wheels.
 
-Press F and zoom in alongside the cab to see the engineer. Orbit to the other side for the fireman. The two main rods follow crank pins a quarter turn apart. The render test checks both piston strokes at 64 angles. When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
+Press F and zoom in alongside the cab to see the engineer. Orbit to the other side for the fireman. The two main rods follow crank pins a quarter turn apart. The render test checks both piston strokes and all four crank pins against their spokes at 64 angles. When following the engine, the tunnel and ridge lift away like the removable mountain on a model railway.
 
 Use Run workflow with the Metal option only for occasional relative checks on a GPU-capable Apple Silicon runner. Compare repeated passes on the same VM. Physical M1 and M5 Max measurements remain separate.
 
@@ -400,9 +400,11 @@ The valley test checks area, winding, seams and stream clearance. It also compar
 
 The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
 
-The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. Each pair of driving wheels shares six spoke rotations. The extra motion and cab detail cost 184 additional peak primitives on Eco and Balanced and 240 on Ultra, with the same draw calls. The depot update adds 528 peak primitives on Eco and Balanced and 216 on Ultra.
+The crew shares the locomotive’s existing geometry batches. The tender and carriages use 12 segments per small wheel while the engine keeps 16. The four large drivers share one 524-triangle casting with a 24-sided tire, 12 tapered spokes, a counterweight opposite the crank and a 12-sided hub. Two solid axles cast shadows. The wheels and rods receive shadows and skip the shadow pass. Updating four wheels and twelve linkage parts takes 16 instance transforms per movement step, down from 36.
 
 The route and campaign budgets use the shared meshes. Godot’s latitude grid produces collapsed triangles at both poles. Skipping them reduces each desert rock from 20 to 10 triangles and each round prop from 42 to 28. The occupied coach view fell from 177,648 to 170,008 primitives at 63 draw calls. The GPU can discard collapsed triangles early, so the counts alone cannot predict how much frame time this saves.
+
+The open wheels add one draw call in the 1280 × 720 pilot view. Against 7f23fa7, the same parked camera on Linux software Vulkan went from 70,472 to 71,560 primitives on Eco, 85,960 to 86,688 on Balanced and 122,328 to 122,336 on Ultra. Removing the solid drums saves more shadow geometry where additional cascades cover the engine. The close-up shader draws flutes and nuts on the rods. These counters exclude its shading cost.
 
 The flared stack, bell and two enamel domes share one indexed surface with 1,012 triangles. The V-shaped pilot, lamp and smokebox hardware share the locomotive’s existing box and cylinder batches. Four solid cores inside the stack and domes cast approximate shadows in the frame batch. The thin brass bell receives shadows. With full profile shadows the 1280 × 720 Balanced close-up used 47 draw calls and 101,874 primitives. The cores bring it down to 45 and 99,994. The same view before the new metalwork used 44 and 100,242. The tunnel test now sweeps both ends out to 2.22 units from the locomotive’s centre to cover the tip of the pilot.
 
@@ -413,7 +415,9 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Balanced at 1280 × 720 | Draw calls | Primitives |
 | --- | ---: | ---: |
 | Occupied platform | 66 | 92,664 |
-| No. 7 close-up | 46 | 88,334 |
+| No. 7 close-up | 50 | 86,688 |
+| Driving wheels at rest | 48 | 88,048 |
+| Driving wheels in motion | 36 | 78,652 |
 | Ticket office with train parked | 59 | 109,058 |
 | Ticket office at dusk | 36 | 92,586 |
 | Stationmaster at departure | 33 | 83,948 |

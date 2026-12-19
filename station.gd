@@ -35,9 +35,13 @@ var street_mode := false:
 			for car in cars:
 				car.visible = not value
 			sync_platform()
+var running_gear := false
+var pilot_mode := false
 var follow := false:
 	set(value):
 		if follow!=value:
+			pilot_mode = false
+			running_gear = false
 			follow = value
 			scenery.ride(value)
 const PARKED := 3.55
@@ -541,7 +545,7 @@ func _unhandled_input(event):
 		elif not moving:
 			platform_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_N:
-		number_seven()
+		cycle_engine()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
 		if follow:
 			reset_view()
@@ -551,7 +555,7 @@ func _unhandled_input(event):
 		toggle_sound()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L:
 		toggle_dusk()
-	var nearest := 3.5 if street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
+	var nearest := 3.5 if running_gear or street_mode or platform_mode or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
 	if watching_return or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	if event is InputEventMagnifyGesture and event.factor>0:
@@ -565,7 +569,7 @@ func _unhandled_input(event):
 			if distance>=6.0 and not platform_mode and porch<0:
 				street_mode = false
 			yaw -= event.relative.x*0.006
-			pitch = clampf(pitch+event.relative.y*0.005,0.02 if focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
+			pitch = clampf(pitch+event.relative.y*0.005,0.02 if running_gear or focus in [LANTERN_FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS] else (0.07 if street_mode else 0.16),1.3)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			follow = false
 			pan(event.relative)
@@ -585,7 +589,20 @@ func pan(amount: Vector2):
 func toggle_dusk():
 	sunset = not sunset
 
+func cycle_engine():
+	if not pilot_mode:
+		number_seven()
+		return
+	engine_view()
+	running_gear = true
+	distance = 3.56
+	yaw = -0.095
+	pitch = 0.32
+	update_view()
+
 func engine_view():
+	pilot_mode = false
+	running_gear = false
 	end_platform_view()
 	street_mode = false
 	follow = true
@@ -595,6 +612,7 @@ func engine_view():
 
 func number_seven():
 	engine_view()
+	pilot_mode = true
 	distance = 6.6
 	pitch = 0.11
 	yaw = -1.03
@@ -897,7 +915,7 @@ func crate_view():
 	focus = Model.Labels.FOCUS
 	distance = 2.65
 	yaw = 0.19
-	pitch = 0.085
+	pitch = 0.32
 	update_view()
 
 func hotel_view():
@@ -995,7 +1013,7 @@ func update_view():
 	tunnel.visible = not follow
 	var heading := yaw
 	if follow:
-		focus = cars[0].position + Vector3.UP*1.25
+		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
 		heading += cars[0].rotation.y
 	# Rise gently over the high bank along the back curve without altering
 	# the player's chosen orbit for the rest of the circuit.
@@ -1006,7 +1024,7 @@ func update_view():
 		# Leave the low angle alone when looking across from inside the oval.
 		var outer := smoothstep(0.0,0.62,signf(focus.x)*sin(heading))
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
-		elevation = lerpf(pitch,maxf(pitch,0.62),maxf(back,bend*outer))
+		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and distance==last_distance and desk.controls.visible==last_hud:
 		return

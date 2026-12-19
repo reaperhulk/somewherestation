@@ -111,7 +111,7 @@ void fragment(){
 		float rim = smoothstep(0.72-aa,0.72+aa,radius)-smoothstep(0.88-aa,0.88+aa,radius);
 		float flange = smoothstep(0.91-aa,0.91+aa,radius);
 		float hub = 1.-smoothstep(0.25-aa,0.25+aa,radius);
-		vec3 center = material>7.5 ? vec3(0.028,0.018,0.018) : vec3(0.18,0.036,0.018);
+		vec3 center = vec3(0.125,0.026,0.014);
 		vec3 wheel = mix(center,vec3(0.52,0.061,0.016),rim);
 		wheel = mix(wheel,vec3(0.8,0.42,0.12),hub);
 		wheel = mix(wheel,vec3(0.19,0.17,0.16),flange);

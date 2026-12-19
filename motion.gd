@@ -2,11 +2,11 @@ extends Node3D
 
 const RADIUS := 0.42
 const DRIVERS := [0.1,0.99]
-const SPOKES := 6
-const PER_SIDE := 2*SPOKES+6
+const PER_SIDE := 6
 const PARTS := 2*PER_SIDE
 const ROD := 1.43
 const THROW := 0.244
+var drivers := preload("res://driver.gd").new()
 var gear := MultiMesh.new()
 var exhaust: Array[AudioStreamPlayer3D] = []
 var smoke := preload("res://plume.gd").new()
@@ -14,13 +14,10 @@ var last_beat := 0
 var phase := 0.0
 
 func _ready():
-	var steel := StandardMaterial3D.new()
-	steel.vertex_color_use_as_albedo = true
-	steel.vertex_color_is_srgb = true
-	steel.metallic = 0.47
-	steel.roughness = 0.35
+	add_child(drivers)
+	var steel := ShaderMaterial.new()
+	steel.shader = preload("res://linkage.gdshader")
 	gear.transform_format = MultiMesh.TRANSFORM_3D
-	gear.use_colors = true
 	gear.mesh = BoxMesh.new()
 	gear.mesh.material = steel
 	gear.instance_count = PARTS
@@ -28,10 +25,6 @@ func _ready():
 	running_gear.multimesh = gear
 	running_gear.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(running_gear)
-	for i in PARTS:
-		var slot := i%PER_SIDE
-		var paint := "c64726" if slot<2*SPOKES else "eab971"
-		gear.set_instance_color(i,Color("d3c5b1" if slot>=PER_SIDE-3 else paint))
 	pose()
 	add_child(smoke)
 	for clip in [preload("res://audio/exhaust.wav"),preload("res://audio/exhaust1.wav"),
@@ -46,19 +39,24 @@ func _ready():
 
 func pose():
 	var index := 0
+	var wheel := 0
 	for side in [-1,1]:
 		# The cranks on opposite sides are offset by a quarter turn.
 		var angle := phase+PI/2 if side>0 else phase
-		# Both drivers on one side share a spoke angle and crank throw.
-		for spoke in SPOKES:
-			var spin := Basis(Vector3.BACK,angle+PI*spoke/SPOKES)
-			var bar := spin.scaled_local(Vector3(0.70,0.042,0.028))
-			for x in DRIVERS:
-				gear.set_instance_transform(index,Transform3D(bar,Vector3(x,0.60,side*0.56)))
-				index += 1
-		var crank := Vector3(THROW*cos(angle),THROW*sin(angle),0)
+		var spin := Basis(Vector3.BACK,angle)
+		if side<0:
+			spin *= Basis(Vector3.RIGHT,PI)
 		for x in DRIVERS:
-			gear.set_instance_transform(index,Transform3D(Basis.IDENTITY.scaled(Vector3(0.12,0.12,0.14)),crank+Vector3(x,0.60,side*0.61)))
+			drivers.multimesh.set_instance_transform(wheel,Transform3D(spin,Vector3(x,0.60,side*0.465)))
+			wheel += 1
+		var crank := Vector3(THROW*cos(angle),THROW*sin(angle),0)
+		# The front pin stops just beyond the coupling rod. The main rod
+		# slides past it on the way to the longer rear pin.
+		for axle in DRIVERS.size():
+			var end := 0.643 if axle==0 else 0.694
+			var pin_size := Vector3(0.117,0.117,end-0.506)
+			var center := Vector3(DRIVERS[axle],0.60,side*(end+0.506)*0.5)
+			gear.set_instance_transform(index,Transform3D(Basis.IDENTITY.scaled(pin_size),crank+center))
 			index += 1
 		gear.set_instance_transform(index,Transform3D(Basis.IDENTITY.scaled(Vector3(0.93,0.073,0.049)),crank+Vector3(0.545,0.60,side*0.615)))
 		index += 1
@@ -69,7 +67,7 @@ func pose():
 		var slide := Vector3(pin.x-reach,0.60,pin.z)
 		var joint := Basis(Vector3.BACK,atan2(crank.y,reach))
 		gear.set_instance_transform(index,Transform3D(joint.scaled_local(Vector3(ROD,0.055,0.04)),(pin+slide)*0.5))
-		gear.set_instance_transform(index+1,Transform3D(Basis.IDENTITY.scaled(Vector3(0.11,0.13,0.106)),Vector3(slide.x,0.60,side*0.633)))
+		gear.set_instance_transform(index+1,Transform3D(Basis.IDENTITY.scaled(Vector3(0.115,0.13,0.125)),Vector3(slide.x,0.60,side*0.633)))
 		gear.set_instance_transform(index+2,Transform3D(Basis.IDENTITY.scaled(Vector3(0.57,0.049,0.049)),Vector3(slide.x-0.285,0.60,side*0.6)))
 		index += 3
 

@@ -28,7 +28,9 @@ if __name__ == "__main__":
     town = Path("build/town.log").read_text()
     views = {
         "station": (66, 91814),
-        "pilot": (46, 87236),
+        "pilot": (50, 86688),
+        "driving-wheels": (48, 88048),
+        "rods-moving": (36, 78652),
         "trackside": (38, 97530),
         "signal-creek": (37, 145122),
         "signal-north": (32, 138854),
