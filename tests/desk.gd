@@ -4,11 +4,35 @@ var game
 var ui
 var render := "--pictures" in OS.get_cmdline_user_args()
 
+# A failed assertion can leave the suite awaiting a signal forever. Preserve
+# the original error in the log and stop on the next main-loop iteration.
+class StopOnError extends Logger:
+	func _log_error(_function, _file, _line, _code, _rationale, _notify, kind, _traces):
+		if kind!=Logger.ERROR_TYPE_WARNING:
+			Engine.get_main_loop().call_deferred("quit",1)
+
+var selected := {}
+var written := {}
+const PAIRS := {
+	"blend-tiles":["blend-pair"],
+	"keeper-fold":["keeper-signal"],
+	"keeper-blink":["keeper-waving","keeper-lowering"],
+	"projected-engine":["projected-peach"]
+}
+# These frame boundaries also exercise layout, scrolling and picking.
+const LAYOUT := ["scale-first","scale-preview","printing-day","register","market-register","market-notes"]
+
 func _init():
+	OS.add_logger(StopOnError.new())
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--view="):
+			var title := arg.trim_prefix("--view=")
+			selected[title] = true
+			for other in PAIRS.get(title,[]): selected[other] = true
 	call_deferred("run")
 
 func capture(title: String):
-	if not render:
+	if not render or (not selected.is_empty() and not selected.has(title) and title not in LAYOUT):
 		return
 	for i in 4:
 		await RenderingServer.frame_post_draw
@@ -97,6 +121,7 @@ func capture(title: String):
 		for frame in 4: await RenderingServer.frame_post_draw
 		var reverse := root.get_texture().get_image()
 		assert(reverse.save_png("build/keeper-fold.png")==OK)
+		written["keeper-fold"] = true
 		flag.set_instance_shader_parameter("stroke",pose)
 		var center := Vector2i(game.camera.unproject_position(flag.transform*Vector3(0.16,-0.03,0)))
 		var changed := 0
@@ -182,6 +207,7 @@ func capture(title: String):
 				if absf(delta.r)+absf(delta.g)+absf(delta.b)>0.24: changed += 1
 		assert(changed>250)
 	assert(image.save_png("build/"+title+".png")==OK)
+	written[title] = true
 
 func press(title: String):
 	for node in ui.sheet.find_children("*","Button",true,false):
@@ -2453,6 +2479,8 @@ func run():
 	await check_porter_line()
 	await check_connections()
 	await check_cider_cart()
+	for title in selected:
+		assert(written.has(title),"No capture for view '%s'"%title)
 	print("Desk tests passed")
 	quit()
 
