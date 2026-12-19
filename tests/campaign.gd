@@ -1515,6 +1515,8 @@ func check_yard() -> bool:
 					var neighbor := Yard.transfer(row,a,b)
 					assert(Yard.transfer(neighbor,b,a)==row)
 					assert(absi(Yard.guide[neighbor].z-move.z)<=1)
+	s.yard.start(Yard.RELAY)
+	assert(s.yard.index==0)
 	s.yard.start(Yard.TOUR)
 	assert(s.yard.index==0)
 	s.yard.start(Yard.EXTRA)
@@ -1648,6 +1650,60 @@ func check_yard() -> bool:
 	assert(s.yard.parked.is_empty() and s.yard.cleared==839 and s.yard.shows==6)
 	s.yard.restore_parked({0:[Yard.GOAL,1,[]],1:["bad",1,[]],2:[Yard.LISTS[2],1,[Vector2i(7,1)]],Yard.TOUR:[],12:[]})
 	assert(s.yard.parked.is_empty())
+	var legacy := Yard.new()
+	legacy.restore(s.yard.pack().slice(0,8))
+	assert(legacy.shows==6 and legacy.relays==0)
+	for lead in 3:
+		Yard.relay_row(lead)
+		var paths: Dictionary = Yard.relay_paths[lead]
+		assert(paths.size()==120)
+		for row in paths:
+			for a in 3:
+				for b in 3:
+					if not Yard.possible(row,a,b): continue
+					if lead not in [a,b]: continue
+					var neighbor := Yard.transfer(row,a,b)
+					assert(paths.has(neighbor) and absi(paths[row].z-paths[neighbor].z)<=1)
+	var cycle: int = Yard.relay_lists[0].size()*3
+	assert(cycle==246)
+	var seen_relays := {}
+	for number in cycle:
+		s.yard.start(Yard.RELAY)
+		var lead := number%3
+		var key := [lead,s.yard.tracks]
+		assert(not seen_relays.has(key))
+		seen_relays[key] = true
+		var shortest: int = s.yard.minimum_moves()
+		assert(shortest>=7 and shortest<=12)
+		for j in shortest:
+			var step: Vector3i = s.yard.hint()
+			assert(step.z==shortest-j and lead in [step.x,step.y])
+			assert(not s.yard.move((lead+1)%3,(lead+2)%3))
+			assert(s.yard.move(step.x,step.y))
+			if j==0 and number<3:
+				var state: Array = s.yard.pack().duplicate(true)
+				s.yard.start(Yard.TOUR)
+				assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+				s.yard.start(Yard.RELAY)
+				assert(s.yard.pack()==state and s.yard.undo())
+				assert(s.yard.move(step.x,step.y))
+		assert(s.yard.relays==number+1 and s.yard.minimum_moves()==shortest)
+		assert(s.yard.receipt()==Yard.RELAY_NOTES[number%6])
+		var restored := Yard.new()
+		restored.restore(s.yard.pack())
+		assert(restored.pack()==s.yard.pack())
+	assert(Yard.relay_row(cycle)==Yard.relay_row(0))
+	# The final relay goes through Silver Bend. A reversible move between
+	# the other two tracks still cannot be part of its saved history.
+	var bypass: Array = s.yard.pack().duplicate(true)
+	bypass[4] = [Vector2i(0,1)]
+	var rejected := Yard.new()
+	rejected.restore(bypass)
+	assert(rejected.index==0)
+	var locked: Array = s.yard.pack().duplicate(true)
+	locked[7] = 5
+	rejected.restore(locked)
+	assert(rejected.index==0)
 	var bad: Array = s.yard.pack().duplicate(true)
 	bad[2] = ["RRR","C","SS"]
 	var clean := Yard.new()

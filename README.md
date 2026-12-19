@@ -179,7 +179,11 @@ After six extras, choose **Lantern tour** in the switching yard. Edith sends a p
 
 If the last move would take the lantern the wrong way, the car stays put. **Show a move** finds a shortest route from there, even if you have to pull a car off a ready track. The first six stops take 12 to 15 moves apiece with perfect play. Read a new scene at each stop, then start the tour again with different layouts.
 
-**Esc** keeps your board and undo history. You can leave a puzzle in progress on each of the nine lists, on **Extra work** and on **Lantern tour**. Return to its list or choose **Resume** in **Station notes** to recover the cars, move count and undo history. **Reset list** starts only the current puzzle over. Shows leave the extra and perfect counts unchanged.
+**Esc** keeps your board and undo history. You can leave a puzzle in progress on each of the nine lists, on **Extra work**, on **Lantern tour** and in the **Relay yard**. Return to its list or choose **Resume** in **Station notes** to recover the cars, move count and undo history. **Reset list** starts only the current puzzle over. Shows leave the extra and perfect counts unchanged.
+
+Once all six lantern stops are complete, choose **Relay yard** on the tour board. One switch is under repair. Every move must start or end at the siding marked **RELAY** in gold. On the first board that’s Red Bluff, so moving a car from Cottonwood to Silver Bend takes two moves through Red Bluff. Leave a space there for the transfer.
+
+The relay siding rotates between towns. There are 246 puzzles in a cycle, with shortest solutions of seven to twelve moves. **H** always suggests a legal move under the repair rule. Return to **Lantern tour** at any time to park your relay. The two boards keep separate progress.
 
 Choose **Lantern show** after a delivery or at the freight scales to see the slides on a sheet hung against the depot’s west wall. The show opens at dusk on the most recent delivery. Use **←** and **→** to browse the slides you’ve earned. **Space** advances, **L** switches between day and dusk, **M** toggles sound and **Esc** returns to the same board with your previous camera and light. Replaying the show leaves the timetable alone.
 

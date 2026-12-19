@@ -32,6 +32,9 @@ func _draw():
 		draw_rect(Rect2(12,y+13,141,48),GOLD,false,1)
 		draw_string(face,Vector2(8,y+34),ui.s.TOWNS[i],HORIZONTAL_ALIGNMENT_CENTER,149,16,PAPER)
 		var next := "READY" if yard.tracks[i]==yard.GOAL[i] else "TRACK %d"%(i+1)
+		if yard.index==yard.RELAY and yard.relay_number()%3==i:
+			next = "RELAY   /   %d"%(i+1)
+			draw_rect(Rect2(8,y+9,149,56),GOLD,false,3)
 		draw_string(get_theme_default_font(),Vector2(8,y+52),next,HORIZONTAL_ALIGNMENT_CENTER,149,12,GOLD)
 		for j in 19:
 			draw_rect(Rect2(181+j*21,y+59,12,8),Color("8d5e3e"))
