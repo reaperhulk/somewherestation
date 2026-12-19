@@ -1960,6 +1960,28 @@ func check_workroom() -> bool:
 				assert(s.hotel.homes[i]==home)
 	assert(letters.size()==27)
 	var inn = preload("res://hotel.gd").new()
+	var pages := {}
+	for room in 3:
+		for a in 3:
+			for b in 3:
+				for c in 3:
+					var guest = preload("res://hotel.gd").new()
+					guest.stays[room] = 1
+					guest.rooms[room] = guest.READY
+					for i in 3:
+						guest.settle(room,0)
+						guest.settle(i,guest.shipment(room))
+						assert(guest.last_page(room)==-1)
+						var receipt: String = guest.settle(room,[a,b,c][i])
+						assert(("New guestbook page" in receipt)==(i==2))
+					var expected := a if a==b or a==c else (b if b==c else 3)
+					assert(guest.last_page(room)==expected)
+					inn.stays[room] = 4
+					inn.restore_work([guest.making,guest.homes])
+					assert(inn.last_page(room)==expected)
+					pages[inn.LAST_PAGES[room][expected]] = true
+	assert(pages.size()==12)
+	inn.homes = [-1,-1,-1,-1,-1,-1,-1,-1,-1]
 	inn.rooms = [inn.PACKED,inn.VISITING,inn.READY]
 	inn.stays = [1,1,1]
 	var blank: Array = inn.homes.duplicate()

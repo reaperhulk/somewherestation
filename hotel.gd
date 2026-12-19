@@ -78,6 +78,7 @@ func settle(passenger: int, freight: int) -> String:
 				homes[item] = freight
 				making[arrivals] = -1
 				report.append(WORKS[item][0]+" sent")
+				if finished(arrivals)==3: report.append("New guestbook page")
 			stays[arrivals] += 1
 			rooms[arrivals] = READY
 			report.append(GUEST[arrivals]+" signed out")
@@ -129,6 +130,30 @@ var homes := [-1,-1,-1,-1,-1,-1,-1,-1,-1]
 
 func finished(room: int) -> int:
 	return 3-homes.slice(3*room,3*room+3).count(-1)
+
+# The town with two or more originals sends the last page. With one
+# in each town, the guest hears from the whole line instead.
+const LAST_PAGES := [
+	["The ferry clerk put my pictures on hinges over the timetable. He swears the boat runs just as often. Folks have taken to missing it on purpose.",
+	"The packers sent me a photograph of my photographs. Down in the corner, reflected in the glass, there’s a boy on a crate working the shutter with a string.",
+	"The band has taken to posing between numbers. They hold still till a little fellow in the front row shouts ‘Next plate!’ Then the cornet comes in.",
+	"I got a strip of paper by mail, folded like a little book. Somebody traced the horizon in each of my pictures and joined the three with a single pencil line."],
+	["The ferryman’s daughter plays down on the landing now. When her father gets to the far bank he lifts one oar. That means play it again.",
+	"The pickers asked me to mend a fiddle with pear juice in it. I shook out two seeds. We planted them by the dance floor.",
+	"The band sent me a chair with my name painted on the back. I went down on Sunday to explain I’m a maker. They handed me a bow.",
+	"Three envelopes came for the girl upstairs, each with four bars of music. She played them in the order the mail came in. Then she tried the order the trains go out."],
+	["The ferry watchman asked for a pocket in every quilt. I sewed him one big enough for his pipe. He sent a drawing of a kitten asleep in it.",
+	"The nursery children lie awake counting my stitches. Their teacher says I might leave a nice stretch of plain cloth next time.",
+	"The band took my sewing down to the river. By dusk the little ones were asleep on it and the drummer was keeping time with his thumbs.",
+	"Three parcels of scraps came back, one from each town. I made the porter’s dog his pillow at last. In the morning he’d dragged it under Rosa’s photograph."]
+]
+
+func last_page(room: int) -> int:
+	var destinations := homes.slice(room*3,room*3+3)
+	if -1 in destinations: return -1
+	for town in 3:
+		if destinations.count(town)>=2: return town
+	return 3
 
 func commission(room: int, passenger: int) -> int:
 	var item := room*3+passenger

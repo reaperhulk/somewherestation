@@ -2927,6 +2927,14 @@ func check_hotel():
 	assert(not game.street.keepsakes)
 	inn.stays.fill(4)
 	inn.homes = [0,2,1,1,0,2,2,1,0]
+	ui.open("guestbook")
+	for room in 3:
+		press(inn.GUEST[room])
+		assert("All three towns" in ui.sheet.get_child(5).text)
+		assert(inn.LAST_PAGES[room][3] in ui.sheet.get_child(6).text)
+		if room==2: await capture("last-guestbook-page")
+		press("Back to the guestbook")
+	ui.close()
 	game.build_shop(4)
 	var display = game.street.keepsakes
 	assert(display.mesh.get_faces().size()==9*12 and display.visibility_range_end==10)

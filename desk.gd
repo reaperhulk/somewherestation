@@ -697,6 +697,11 @@ func open(which: String):
 				copy(inn.DEPARTURE[guest_page])
 			if inn.stays[guest_page]>0:
 				copy(inn.ENTRY[guest_page])
+			var ending: int = inn.last_page(guest_page)
+			if ending>=0:
+				var place: String = s.TOWNS[ending] if ending<3 else "All three towns"
+				label(sheet,"One last page    /    "+place,19,GREEN,true)
+				copy("“"+inn.LAST_PAGES[guest_page][ending]+"”")
 			button(sheet,"Back to the guestbook",open.bind("guestbook"),INK)
 		"postmarks":
 			cab_cells = mark_album(previous)
@@ -2094,6 +2099,8 @@ func workroom():
 		label(sheet,inn.WORKS[item][0],20,GREEN,true)
 		copy(inn.WORKS[item][1])
 		copy("Take %s home to %s. The freight stop on that train keeps the original. Choose a town to preview the trip."%[inn.GUEST[room],s.TOWNS[room]])
+		if inn.finished(room)==2:
+			copy("The town with the most originals inspires the last guestbook page. Send one to each and all three towns share it.")
 		for f in 3:
 			button(sheet,"Send to "+s.TOWNS[f],preview_route.bind(3*room+f)).disabled = s.district.pledge>=0
 	else:
@@ -2140,7 +2147,8 @@ func guestbook():
 	for i in 3:
 		var count := "%d stays"%inn.stays[i] if inn.stays[i]!=1 else "1 stay"
 		if inn.stays[i]>0 or inn.rooms[i] in [inn.VISITING,inn.PACKED]:
-			button(sheet,"%s    /    %s    •    Read story"%[inn.GUEST[i],count],read_stay.bind(i))
+			var action := "Read story" if inn.last_page(i)<0 else "Story & last page"
+			button(sheet,"%s    /    %s    •    %s"%[inn.GUEST[i],count,action],read_stay.bind(i))
 		else:
 			label(sheet,inn.GUEST[i],18,GREEN,true)
 		if inn.stays[i]>0:
