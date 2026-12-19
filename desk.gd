@@ -553,7 +553,7 @@ func open(which: String):
 	if which not in ["papers","local_news"]: papers = null
 	page = which
 	guide.hide()
-	if which not in ["answer","waybill","postcard","souvenir","blend"]:
+	if which not in ["answer","waybill","postcard","souvenir","blend","local_news"]:
 		guide.reading = false
 	sheet.add_theme_constant_override("separation",8 if page in ["wire","projects","town","gazette","fair","hotel","album","exhibition"] else 11)
 	for child in sheet.get_children():
@@ -765,7 +765,8 @@ func open(which: String):
 			var lane := HBoxContainer.new()
 			sheet.add_child(lane)
 			button(lane,"Main Street    /    T",view.bind(game.cycle_street)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button(lane,"Goods entrance    /    Shift T",view.bind(game.goods_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var letters: bool = not game.town.visible and not s.spares.replies.is_empty() and game.focus!=game.Replies.FOCUS
+			button(lane,"Pinned replies    /    Shift T" if letters else "Goods entrance    /    Shift T",view.bind(game.cycle_goods)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if s.fair.opened:
 				button(sheet,"North Row",view.bind(game.row_view))
 			button(sheet,"Daylight    /    L" if game.sunset else "Dusk    /    L",view.bind(game.toggle_dusk))

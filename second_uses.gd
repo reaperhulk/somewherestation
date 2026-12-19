@@ -340,6 +340,9 @@ func paper(ui):
 	ui.copy(story[1])
 	ui.copy(OFFERS[i][choices[i]]+"    +    "+OFFERS[j][choices[j]])
 	copies(ui,i,j)
+	if ui.guide.reading:
+		ui.button(ui.sheet,"Back to the doors    /    Esc",ui.close,ui.INK)
+		return
 	if others.size()>1:
 		ui.button(ui.sheet,"Next clipping",ui.read_local.bind((ui.local_index+1)%others.size()))
 	ui.button(ui.sheet,"Other letter    /    "+ui.s.CARGO[j/3][j%3],ui.spare_slip.bind(j),ui.RED)

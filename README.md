@@ -123,6 +123,8 @@ Choose **Ask** under a story to send two copies home. The donor you choose reads
 
 **Preview copies** opens the planner. **Take back copies** lets you change readers until departure. You can carry one story at a time alongside a parcel. Donations and unrelated trips leave both copies waiting. Find them again in **Station notes**. The first matching paid trip records the reply in the register and on the clipping under both gifts. Older saves can send any story already in the paper.
 
+Each newspaper reply adds an envelope to the goods doors. Press **Shift T** twice or choose **Views → Goods entrance**, then **Views → Pinned replies**. The envelopes fill from left to right in delivery order. The wax matches the town that printed the story. Red Bluff uses red, Cottonwood uses green and Silver Bend uses blue. Click an envelope or use the arrows and **Return** to read its clipping and reply. **Esc** takes you back to the same envelope. Press **H** to hide the guide for a photograph.
+
 To send another gift to the same town, open **More requests** in its delivery letter while the guard’s bench is empty. The list shows outstanding requests for that town. **Weigh** takes you to an unfinished slip. A balanced request opens both offers with the matching one highlighted. Press Return to pack it or use the arrow keys to change destinations. Esc from the request list takes you back to the letter.
 
 There are 15 possible pairings per town and 45 stories across different campaigns. Your destinations determine which ones appear. Existing saves use the choices and dates already on the tags.
@@ -500,7 +502,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. The locomotive emerges about nine seconds after departure. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
-| Shift T | See the goods entrance on the town side of the depot. |
+| Shift T | See the goods entrance. Press again after the first newspaper reply to inspect the envelopes. |
 | T | Visit Main Street. Press again to tour each completed building, then return to the whole street. Home restores the railway. |
 | H | Hide or restore controls for a clean view. Esc also restores them. |
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
@@ -849,6 +851,8 @@ The lower freight camera shows the turning hubs and the ramp. At 1280 × 720 the
 The exhibition prints use a single texture with three 512 × 288 regions. They share one draw call without shadows. The game allocates the gallery only after funding it and updates the texture when a new or replacement print arrives. Rebuilding other parts of the street keeps the texture in place.
 
 Press **Shift T** or choose **Views → Goods entrance** to see the sorting room through the paired sashes. This cutaway lifts Main Street, its lamps and the market stalls out of the way. Drag to orbit, pinch to zoom or save the angle as a favorite. Press **T** to face the shops or **Home** (Fn + ← on a MacBook) to restore the whole railway. Compare `goods-door.png` and `goods-door-dusk.png` in the Linux gallery. One tapered attic closes both gables. The walls cast shadows for the door fittings and window trim. Across five fixed 960 × 540 Linux Vulkan views per preset, adding the entrance and replacing the stepped gable kept draw calls unchanged. Eco drew 96–120 more primitives per frame, Balanced drew up to 24 fewer and Ultra drew 240–264 fewer. These counts include shadow passes and exclude the pixel cost of the new windows.
+
+The newspaper replies use a single batch of opaque cards within 13 units of the doors. At 1280 × 720 on Linux Vulkan the same close-up with one reply and all 18 replies measured 76 calls in both cases. The 17 additional envelopes added 34 triangles. See `pinned-first.png` and `pinned-full.png` for the comparison.
 
 The depot and three storefronts share one sheet of lettering. The shader paints it onto the wooden boards in the existing building batch. Fruit, faces and hands under the awnings receive shadows but skip the shadow pass.
 

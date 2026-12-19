@@ -500,8 +500,17 @@ func painted_view():
 	distance = 3.45
 	update_view()
 
+const Replies = preload("res://reply_board.gd")
+
 func refresh():
 	paint_coach()
+	if not service.spares.replies.is_empty() or scenery.replies:
+		if not scenery.replies:
+			scenery.replies = Replies.new()
+			scenery.add_child(scenery.replies)
+		if scenery.replies.keys.size()!=service.spares.replies.size():
+			scenery.replies.mount(service.spares)
+		scenery.replies.visible = not scenery.cut_open
 	if service.charter.tiles:
 		if not scenery.tiles:
 			scenery.tiles = Tiles.new()
@@ -633,6 +642,9 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE:
 			if desk.page=="papers":
 				desk.open("register")
+				return
+			if desk.page=="local_news" and desk.guide.reading:
+				desk.close()
 				return
 			if desk.page=="local_news" and desk.papers:
 				desk.open("papers")
@@ -782,7 +794,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
 		tunnel_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
-		if event.shift_pressed: goods_view()
+		if event.shift_pressed: cycle_goods()
 		else: cycle_street()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_P:
 		if platform_mode:
@@ -1126,6 +1138,18 @@ func row_view():
 	update_view()
 
 const RETURN_FOCUS := Vector3(2.7,0.94,5.57)
+
+func cycle_goods():
+	var letters = scenery.replies
+	if town.visible or not letters or letters.keys.is_empty() or focus==Replies.FOCUS:
+		goods_view()
+		return
+	desk.guide.select(letters.keys.size()-1)
+	focus = Replies.FOCUS
+	distance = 2.72
+	pitch = 0.082
+	yaw = PI-0.09
+	update_view()
 
 func goods_view():
 	reset_view()

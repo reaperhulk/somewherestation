@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("pinned-") or title.begins_with("goods-door") or title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands","blend-pair","blend-tiles"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","cab-roof","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -1392,7 +1392,52 @@ func run():
 			case_key(KEY_ESCAPE)
 			assert(ui.page=="register" and root.gui_get_focus_owner()==ui.logbook.press)
 			ui.close()
+			var board = game.scenery.replies
+			assert(board.keys==[58])
+			ui.controls.show()
+			case_key(KEY_T,true)
+			ui.views.pressed.emit()
+			press("Pinned replies")
+			assert(ui.guide.at_replies() and ui.guide.visible)
+			await capture("pinned-first")
+			case_key(KEY_ENTER)
+			assert(ui.page=="local_news" and ui.guide.reading and ui.scale_index==5)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and ui.guide.visible)
+			for i in 9:
+				for j in spare.neighbors(i):
+					if i<j and spare.sent(i,j)<0: spare.replies[10*i+j] = 10+spare.replies.size()
+			var real_day = game.service.day
+			game.service.day = 28
+			game.refresh()
+			assert(board.keys.size()==18 and board.multimesh.instance_count==18)
+			for i in 18: assert(ui.guide.slot(ui.guide.hook(i))==i)
+			await capture("pinned-full")
+			case_key(KEY_LEFT)
+			assert(ui.guide.selected==17)
+			case_key(KEY_UP)
+			assert(ui.guide.selected==11)
+			case_key(KEY_DOWN)
+			assert(ui.guide.selected==17)
+			game.orbit(Vector2(29,4))
+			game.update_view()
+			for i in 18: assert(ui.guide.slot(ui.guide.hook(i))==i)
+			await capture("pinned-guided")
+			click_hook(0)
+			assert(ui.page=="local_news" and ui.scale_index==5)
+			press("Back to the doors")
+			case_key(KEY_H)
+			game.evening = 0.
+			game.lighting()
+			game.update_view()
+			await capture("pinned-all")
+			game.evening = 1.
+			game.lighting()
+			case_key(KEY_P)
+			assert(not board.visible)
+			game.service.day = real_day
 			spare.replies.clear()
+			game.refresh()
 			spare.dates = old_dates
 			spare.choices = picks
 			game.street.mark_crates(game.service)

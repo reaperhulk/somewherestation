@@ -53,6 +53,10 @@ func next_picture(index: int, step: int) -> int:
 		if ui.s.hotel.homes[index]>=0: return index
 	return -1
 
+func at_replies() -> bool:
+	var game = ui.game
+	return not game.town.visible and game.focus==game.Replies.FOCUS and not ui.s.spares.replies.is_empty()
+
 func at_seals() -> bool:
 	return ui.game.focus==ui.game.SORTING_FOCUS and ui.s.postmarks.mask!=0
 
@@ -74,6 +78,8 @@ func seal_center(i: int) -> Vector3:
 func available() -> bool:
 	var game = ui.game
 	if game.moving or game.special or not ui.controls.visible or ui.page!="": return false
+	if at_replies():
+		return game.distance<=5 and absf(angle_difference(game.yaw,PI))<0.78 and game.pitch<0.49
 	if at_pictures():
 		return game.distance<=3.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.48
 	if at_blends():
@@ -88,7 +94,9 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_pictures():
+		if at_replies():
+			selected = clampi(selected,0,ui.s.spares.replies.size()-1)
+		elif at_pictures():
 			var room := picture_room()
 			if selected not in range(9) or ui.s.hotel.homes[selected]<0 or selected/3!=room:
 				selected = next_picture(room*3-1,1)
@@ -109,6 +117,8 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if at_replies():
+		return g.camera.unproject_position(g.Replies.center(index)+Vector3.UP*y)
 	if at_pictures():
 		return g.camera.unproject_position(g.Model.Keepsakes.center_of(index)+Vector3.UP*y)
 	if at_seals():
@@ -127,6 +137,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if at_replies(): return g.scenery.replies.pick(camera,point)
 	if at_pictures():
 		var ray := camera.project_ray_normal(point)
 		if ray.z>=0: return -1
@@ -199,6 +210,10 @@ func visit(index: int):
 		ui.open("souvenir")
 		return
 	select(index)
+	if at_replies():
+		reading = true
+		ui.read_pair(ui.game.scenery.replies.keys[index])
+		return
 	if at_seals():
 		if index==9: ui.open("postmarks")
 		else:
@@ -231,6 +246,14 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_replies() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			var count: int = ui.s.spares.replies.size()
+			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+				select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
+			else:
+				var rows := 1+(count-1-selected%6)/6
+				select(selected%6+6*posmod(selected/6+(-1 if event.keycode==KEY_UP else 1),rows))
+			return true
 		if at_crates() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			var column := selected/3
 			var row := selected%3
@@ -286,6 +309,10 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if at_replies():
+		var key: int = ui.game.scenery.replies.keys[selected]
+		draw_tip(ui.s.spares.article(key/10,key%10)[0],ui.s.letters.WRITERS[key/10]+"    /    Day %d"%ui.s.spares.replies[key],0.085,true)
+		return
 	if at_pictures():
 		var inn = ui.s.hotel
 		draw_tip(inn.WORKS[selected][0],"Letter from "+ui.s.TOWNS[inn.homes[selected]],0.083,true)

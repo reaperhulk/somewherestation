@@ -44,6 +44,7 @@ var pottery: MeshInstance3D
 var toy: MeshInstance3D
 var pins: MeshInstance3D
 var tiles: MeshInstance3D
+var replies
 var pots: MeshInstance3D
 var cut_open := false
 var depot_batches := {}
@@ -454,6 +455,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	mail_batch.mesh.material.set_shader_parameter("platform_cutaway",enabled)
 	for node in depot_only:
 		node.visible = not enabled
+	if replies: replies.visible = not enabled
 	if tiles:
 		tiles.visible = not enabled
 	if pins:
