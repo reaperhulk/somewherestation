@@ -10,6 +10,7 @@ var pieces := 0
 var badges := 0
 var brass := false
 var relays := 0
+var signals := 0
 var surface: SurfaceTool
 var block: BoxMesh
 var wheel: CylinderMesh
@@ -100,10 +101,32 @@ func landscape(x: float, town: int, gilded: bool):
 				for j in 3:
 					stripe(panel,bend[j],bend[j+1],3+j*1.5)
 
-func mount(count: int, cleared: int, perfect: int, relay_count: int):
+# Lower-quadrant semaphore behind each boxcar. The arm drops on
+# inspection so the indication is legible even without the lens color.
+func semaphore(x: float, clear: bool):
+	var pivot := Vector3(x-0.06,0.281,-0.087)
+	part(Vector3(pivot.x,0.1485,-0.087),Vector3(0.021,0.309,0.016),"f5c990")
+	part(pivot+Vector3.UP*0.024,Vector3(0.036,0.009,0.021),BLACK)
+	var arm := Vector2(0.9,-0.436) if clear else Vector2.RIGHT
+	var center := pivot+Vector3.BACK*0.011
+	surface.set_normal(Vector3.BACK)
+	surface.set_color(Color(BLACK).srgb_to_linear())
+	stripe(center,arm*12,arm*102,32)
+	center.z += 0.001
+	surface.set_color(Color("bb2719").srgb_to_linear())
+	stripe(center,arm*12,arm*99,26)
+	surface.set_color(Color("fff1bb").srgb_to_linear())
+	stripe(center+Vector3.BACK*0.001,arm*68,arm*82,26)
+	disc(center+Vector3.BACK*0.002,0.036,BLACK,16)
+	disc(center+Vector3.BACK*0.003,0.029,GOLD,16)
+	disc(center+Vector3.BACK*0.004,0.022,"13aa73" if clear else "ef3017",16)
+	disc(center+Vector3(-0.007,0.008,0.005),0.006,"fff1bb",8)
+
+func mount(count: int, cleared: int, perfect: int, relay_count: int, indications: int):
 	var total := 1+count/3
 	var marks := int(cleared>=1)+int(cleared>=3)+int(cleared>=6)
-	if pieces==total and badges==marks and brass==(perfect>0) and relays==mini(6,relay_count): return
+	if pieces==total and badges==marks and brass==(perfect>0) and relays==mini(6,relay_count) and signals==indications: return
+	signals = indications
 	relays = mini(6,relay_count)
 	pieces = total
 	badges = marks
@@ -145,6 +168,7 @@ func mount(count: int, cleared: int, perfect: int, relay_count: int):
 			part(Vector3(x-0.087,0.205,0),Vector3(0.039,0.064,0.039),BLACK)
 			part(Vector3(x-0.087,0.238,0),Vector3(0.058,0.018,0.058),GOLD)
 		else:
+			if signals & (1<<(i-1)): semaphore(x,bool(signals & (1<<(i+2))))
 			part(Vector3(x,0.133,0),Vector3(0.234,0.115,0.119),PAINT[i-1])
 			part(Vector3(x,0.196,0),Vector3(0.253,0.018,0.138),"f5c990")
 			for side in [-1,1]:

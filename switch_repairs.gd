@@ -63,4 +63,8 @@ func page(ui):
 		var line: String = JOBS[job]+"    /    "+s.TOWNS[pair.x]+" → "+s.TOWNS[pair.y]
 		ui.button(ui.sheet,line,ui.preview_route.bind(pair.x*3+pair.y)).disabled = s.district.pledge>=0
 	if 0 not in dates: ui.copy(LAST[dates.find(dates.max())%3])
-	ui.button(ui.sheet,"Back to the "+("yard" if ui.repair_return=="yard" else "station notes")+"    /    Esc",ui.open.bind(ui.repair_return),ui.INK)
+	var visits := HBoxContainer.new()
+	ui.sheet.add_child(visits)
+	if dates.count(0)<6:
+		ui.button(visits,"See the toy signals",ui.view.bind(ui.game.toy_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(visits,"Back to the "+("yard" if ui.repair_return=="yard" else "station notes")+"    /    Esc",ui.open.bind(ui.repair_return),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -368,6 +368,8 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch():
+		if street and service.day-1 in service.yard.repairs.dates:
+			street.display_train(service.yard)
 		if street and street.brands and (street.brands.tags!=9-service.spares.dates.count(0) or street.brands.replies!=service.spares.replies.size()):
 			street.mark_crates(service)
 		chime.silence()
@@ -1538,10 +1540,10 @@ func pottery_view():
 
 func toy_view():
 	crate_view()
-	focus = street.toy.position+Vector3.UP*0.10
+	focus = street.toy.position+Vector3.UP*(0.17 if street.toy.signals else 0.10)
 	distance = 1.65 if street.toy.pieces>=3 else 1.18
 	yaw = 0.23 if street.toy.pieces>=3 else -0.29
-	pitch = 0.16
+	pitch = 0.065 if street.toy.signals else 0.16
 	update_view()
 
 func keepsake_view(room: int):

@@ -1018,7 +1018,10 @@ func display_train(yard):
 		toy = preload("res://yard_train.gd").new()
 		toy.layers = 1<<(PRINT_LAYER-1)
 		add_child(toy)
-	toy.mount(9-yard.best.count(0),yard.cleared,yard.perfect,yard.relays)
+	var signals := 0
+	for i in 6:
+		if yard.repairs.dates[i]: signals |= 1<<i
+	toy.mount(9-yard.best.count(0),yard.cleared,yard.perfect,yard.relays,signals)
 
 func mark_crates(s):
 	if not s.scales.count():
