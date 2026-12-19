@@ -685,6 +685,9 @@ func _unhandled_input(event):
 			if desk.page in ["yard","spares"]:
 				desk.open("scales")
 				return
+			if desk.page=="practice_plan":
+				desk.open("practice_receipt")
+				return
 			if desk.page in ["practice","practice_receipt"]:
 				desk.open("welcome")
 				return

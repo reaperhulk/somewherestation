@@ -160,6 +160,7 @@ func check():
 	for i in 2:
 		g.desk.planner.confirm.pressed.emit()
 	assert(g.desk.page=="practice_receipt" and g.service.stamps==[1,1,1])
+	assert(not g.desk.fresh_departure())
 	g.desk.change_second_train()
 	g.desk.planner.cells[6].grab_focus()
 	g.desk.planner.confirm.pressed.emit()
@@ -623,6 +624,7 @@ func check():
 	g._unhandled_input(key)
 	assert(g.desk.page=="seat")
 	assert(check_recovery(g))
+	assert(check_first_plan())
 	print("Launch tests passed")
 	quit()
 
@@ -697,4 +699,52 @@ func check_recovery(g) -> bool:
 	root.add_child(g)
 	assert(not g.recovered and not g.unreadable and g.service.day==7 and g.service.funds==42)
 	g.free()
+	return true
+
+func check_first_plan() -> bool:
+	# The launch suite has a private profile. Start from a saved,
+	# untouched railway so even a premature autosave can be detected.
+	for office in [false,true]:
+		var blank = preload("res://service.gd").new()
+		assert(blank.save_game("user://station.cfg",1)==OK)
+		var g = Station.instantiate()
+		root.add_child(g)
+		var ui = g.desk
+		var before := FileAccess.get_sha256(g.SAVE)
+		ui.cover.settings("welcome")
+		ui.start_practice()
+		ui.planner.confirm.pressed.emit()
+		if not office: ui.planner.cells[6].grab_focus()
+		ui.planner.confirm.pressed.emit()
+		ui.sheet.get_child(-1).pressed.emit()
+		assert(ui.page=="practice_plan" and ui.cover.visible and g.service.done==0)
+		assert(FileAccess.get_sha256(g.SAVE)==before and g.service.penciled.is_empty())
+		var commit: Button = ui.sheet.get_child(-1 if office else -2)
+		commit.pressed.emit()
+		assert(not ui.cover.visible and ui.page=="" and ui.controls.visible)
+		assert(g.service.manifest==[1,2] and g.service.done==3 and not g.moving)
+		assert(g.service.funds==0 and g.service.stamps==[0,0,0] and g.service.register.entries.is_empty())
+		assert(ui.practice==null and not ui.fresh_departure())
+		g.free()
+		g = Station.instantiate()
+		root.add_child(g)
+		assert(g.service.manifest==[1,2] and g.service.planned_build()==office)
+		assert(g.service.reminder(1)==(7 if office else 6))
+		g.desk.cover.enter_station()
+		if office:
+			g.act(2)
+			g.act(3)
+			g._process(14.1)
+			assert(g.service.funds==27 and g.service.reminder()==7 and g.service.level==0)
+			g.act(4)
+			g.desk.open("planner")
+			assert(g.desk.planner.selected==7 and g.service.funds==11)
+			g.desk.planner.confirm.pressed.emit()
+			g.act(2)
+			g.act(3)
+			assert(g.service.stamps==[0,1,1] and g.service.funds==36)
+		else:
+			g.desk.reserve(1,0)
+			assert(g.service.penciled.is_empty())
+		g.free()
 	return true

@@ -14,6 +14,10 @@ Choose **How to play** and **Practice two trains** to try the fare grid without 
 
 Choose **Change train 2** on the practice register to keep your first trip and compare two-train totals. After the suggested trips, move one square left. The band still rides to Silver Bend, but taking survey stakes to Red Bluff instead of fence posts to Cottonwood earns $54 and one stamp across both trains. Taking the posts earns $48 and two stamps. After each dispatch you can compare again, or choose **Try again** to change the first train too.
 
+Before you make any bookings or fill the tender on day one, the practice register offers **Review these trips for your railway**. Check the fares, the two loads and what you’d have left if you built the freight office. **Esc** returns to practice without saving anything.
+
+Choose **Book day one** to start with those passengers and freight. The second trip becomes a pencil note for **R** on day two. The office option adds a construction reminder. You still decide when to spend the $16 in Town. With the suggested split and return, building between trips raises the second fare from $21 to $25, leaving $36 and two stamps after both trips. Changing either destination before departure clears the note. Practice earnings and stamps stay in practice.
+
 ### The stationmaster’s charter
 
 1. Book one passenger group and one shipment. Each town needs both to earn a stamp. Send them together or on separate trains. Revise either booking any time before departure.

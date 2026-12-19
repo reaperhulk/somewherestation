@@ -554,7 +554,7 @@ func open(which: String):
 	planner = null
 	if which!="practice":
 		prior_receipt = null
-	if which not in ["practice","practice_receipt"]:
+	if which not in ["practice","practice_receipt","practice_plan"]:
 		practice = null
 	sewing = null
 	glazier = null
@@ -601,6 +601,8 @@ func open(which: String):
 			planner.build(self,cell)
 		"practice_receipt":
 			practice_receipt()
+		"practice_plan":
+			practice_plan()
 		"estimate":
 			building_estimate()
 		"compare":
@@ -997,6 +999,8 @@ func open(which: String):
 		choices[fare_book.focus].grab_focus()
 	elif page in ["planner","practice","tomorrow"]:
 		planner.focus_grid(choices)
+	elif page=="practice_receipt" and previous=="practice_plan":
+		choices[-1].grab_focus()
 	elif page=="welcome" and previous in ["practice","practice_receipt"]:
 		choices[-1].grab_focus()
 	elif directory:
@@ -1078,6 +1082,42 @@ func practice_receipt():
 	button(sheet,"Back to guide",open.bind("welcome"),RED)
 	button(sheet,"Change train 2",change_second_train)
 	button(sheet,"Try again",start_practice)
+	if fresh_departure():
+		button(sheet,"Review these trips for your railway",open.bind("practice_plan"),INK)
+
+func fresh_departure() -> bool:
+	return s.day==1 and s.level==0 and s.done==0 and not game.moving and not game.unreadable and not game.recovered
+
+func practice_plan():
+	var trips: Array = practice.register.entries
+	var first: Array = trips[1].pair
+	var next: Array = trips[0].pair
+	var today: int = first[0]*3+first[1]
+	var tomorrow: int = next[0]*3+next[1]
+	var future = s.next_day(today)
+	sheet.add_theme_constant_override("separation",8)
+	heading("Your first two trains")
+	copy("Book both fares for day one and leave a note for day two. You’ll still fill the tender and send each train yourself.")
+	for i in 2:
+		var entry: Dictionary = trips[1-i]
+		var pair: Array = entry.pair
+		label(sheet,"Day %d    •    %s passengers    /    %s freight"%[i+1,s.TOWNS[pair[0]],s.TOWNS[pair[1]]],18,GREEN,true)
+		label(sheet,"%s    •    %s    +$%d"%[entry.loads[0],entry.loads[1],practice.register.total(1-i)],16,INK)
+	var balance: int = future.funds+future.pair_quote(next[0],next[1])
+	label(sheet,"After both trips    /    $%d without building"%balance,18,RED,true)
+	if future.improve():
+		var second: int = future.pair_quote(next[0],next[1])
+		copy("Build the freight office in Town after the first trip for $%d. Day two then pays $%d, leaving $%d. A reminder won’t spend your money."%[s.COSTS[0],second,future.funds+second])
+	copy("Changing either destination today erases the note. Practice earnings and stamps stay here.")
+	button(sheet,"Back to practice    /    Esc",open.bind("practice_receipt"),INK)
+	button(sheet,"Book day one    •    Pencil in day two",adopt_trips.bind(today,tomorrow,false),RED)
+	if future.level==1:
+		button(sheet,"Book day one    •    Pencil in day two and the office",adopt_trips.bind(today,tomorrow,true))
+
+func adopt_trips(today: int, tomorrow: int, office: bool):
+	if page!="practice_plan" or not fresh_departure(): return
+	if cover.visible: cover.enter_station()
+	preload("res://planner.gd").reserve_plan(self,today,tomorrow,office)
 
 func heading(value: String):
 	label(sheet,value,29,INK,true)

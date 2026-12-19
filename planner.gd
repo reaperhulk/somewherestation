@@ -423,15 +423,18 @@ func book(ui):
 		return
 	if ui.page not in ["planner","tomorrow"] or ui.game.moving:
 		return
+	var today := first if forecast else selected
+	reserve_plan(ui,today,selected if forecast else -1,forecast!=null and forecast.level>ui.s.level,watch_return)
+
+static func reserve_plan(ui, today: int, tomorrow: int, build_first: bool, follow_cart := false):
 	var s = ui.s
 	var old: Array = s.manifest.duplicate()
-	var today := first if forecast else selected
 	if not s.book_pair(today/3,today%3):
 		return
-	if forecast:
-		s.penciled = [s.day+1,selected]
-		if forecast.level>s.level: s.penciled.append(s.level)
-	if watch_return and s.return_pay(s.manifest[0],s.manifest[1]):
+	if tomorrow>=0:
+		s.penciled = [s.day+1,tomorrow]
+		if build_first: s.penciled.append(s.level)
+	if follow_cart and s.return_pay(s.manifest[0],s.manifest[1]):
 		ui.game.platform_view(2)
 	for kind in 2:
 		if old[kind]!=s.manifest[kind]:
