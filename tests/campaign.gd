@@ -1526,6 +1526,41 @@ func check_spares() -> bool:
 				assert(story==archive.article(j,i) and not headlines.has(story[0]))
 				assert(story[1].length()>70)
 				headlines[story[0]] = true
+				for reader in [i,j]:
+					var other: int = i+j-reader
+					var key: int = 10*reader+other
+					var s = Service.new()
+					s.day = 20
+					s.level = 4
+					s.stamps = [3,3,3]
+					s.celebrated = true
+					s.scales.rear = [5,14,22,5,5,19,6,10,26]
+					s.spares.choices = archive.choices.duplicate()
+					s.spares.dates = archive.dates.duplicate()
+					assert(s.spares.fold(key) and not s.spares.fold(key))
+					assert(s.spares.fold(-1) and s.spares.fold(key))
+					assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+					assert(s.spares.edition==key and s.spares.headline()==story[0])
+					s.district.pledge = 0
+					assert(not s.spares.carries_paper(s,reader/3,other/3))
+					s.district.pledge = -1
+					assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
+					assert(s.spares.edition==key and s.spares.replies.is_empty())
+					assert(s.book_pair(reader/3,other/3) and s.serve(2))
+					var revenue: int = s.quote()
+					assert(s.dispatch()==revenue and s.spares.edition==-1)
+					assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+					assert(s.spares.sent(i,j)==key and s.spares.sent(j,i)==key)
+					assert(s.spares.replies[key]==s.day-1 and not s.spares.fold(10*other+reader))
+					var note: String = s.register.entries[0].notes[0]
+					assert(story[0] in note and s.spares.POSTSCRIPTS[reader][archive.choices[reader]] in note)
+		# Ignore bad keys, replies before a gift arrived, duplicates and
+		# an old pending clipping that was already answered in reverse.
+		var first: int = labels[0]*10+labels[1]
+		var reverse: int = labels[1]*10+labels[0]
+		var early: int = labels[0]*10+labels[2]
+		archive.restore_papers(25,{"replies":{first:20,reverse:21,early:10,99:22,"0":23},"edition":reverse})
+		assert(archive.replies.size()==1 and archive.replies[first]==20 and archive.edition==-1)
 	assert(headlines.size()==45)
 	for pick in 2:
 		var s = Service.new()

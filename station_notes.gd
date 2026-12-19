@@ -25,6 +25,8 @@ func collect(ui) -> Array:
 	if s.letters.draft>=0:
 		var writer: int = s.letters.draft/2
 		entries.append(["Unsent reply    /    "+s.letters.WRITERS[writer],ui.read_letter.bind(writer)])
+	if s.spares.edition>=0:
+		entries.append(["Local news    /    "+s.spares.headline(),ui.open_paper])
 	if s.spares.parcel>=0:
 		entries.append(["Second use    /    "+s.spares.task(),spare.bind(ui)])
 	if s.introductions.invited>=0:

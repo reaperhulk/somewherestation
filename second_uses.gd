@@ -245,7 +245,90 @@ func neighbors(i: int) -> Array:
 func article(i: int, j: int) -> Array:
 	return NEWS[route(i,choices[i])%3][10*mini(i,j)+maxi(i,j)]
 
+# The tens digit identifies the reader in the coach. A second copy
+# goes home with the freight. Both letters lead to the same reply.
+var edition := -1
+var replies := {}
+const POSTSCRIPTS := [
+	["I’ve drawn the beans a little map of the way up their poles.","I’ll put the ford on my next map. What color shall I make the ribbon?"],
+	["I’d like a copy of that scale. We’ve been measuring rain by the number of pots on the floor.","I read this to the roofer. He’s taking his fiddle along on the next job."],
+	["Send me the mare’s name. Even an actress made of socks ought to get a billing.","I’ll save my shortest stories for the bottom shelf."],
+	["There’s a matching knot here on the gate. Ben tips his hat every time we pass.","I held the paper to my mare’s nose. She left you a wet signature."],
+	["We’ve voted to send a second thimble. The mice may have company.","The class wants to know how far a sled will go on level ground. Please try it twice."],
+	["That cloth used to keep the roots cool. I like knowing it still has a summer job.","I’ll leave a pear in each sack when the carriers come by."],
+	["I’d forgotten the middle eight until I turned the supper bill over.","Please leave a page for the meadowlark. I’m still trying to write down the last note."],
+	["I tapped the offcuts in my shed. Your door and my workbench are in tune.","I’m enclosing a washer for the spout. Ben will know which way it goes."],
+	["I’d like to order a quiet drawer for my spoons. The ward hears me coming.","Please tell His Majesty his cape used to keep my spectacles safe."]
+]
+
+func sent(i: int, j: int) -> int:
+	if replies.has(10*i+j): return 10*i+j
+	if replies.has(10*j+i): return 10*j+i
+	return -1
+
+func valid_pair(key: Variant) -> bool:
+	return key is int and key in range(89) and key%10 in neighbors(key/10)
+
+func fold(key: int) -> bool:
+	if key==-1 and edition>=0:
+		edition = -1
+		return true
+	if edition>=0 or not valid_pair(key) or sent(key/10,key%10)>=0: return false
+	edition = key
+	return true
+
+func restore_papers(today: int, data: Variant):
+	if not data is Dictionary: return
+	var history = data.get("replies")
+	if history is Dictionary:
+		for key in history:
+			if not valid_pair(key) or sent(key/10,key%10)>=0: continue
+			var day = history[key]
+			if day is int and day>maxi(dates[key/10],dates[key%10]) and day<today and day not in replies.values():
+				replies[key] = day
+	var pending = data.get("edition")
+	if valid_pair(pending): fold(pending)
+
+func paper_route() -> int:
+	return (edition/10/3)*3+(edition%10)/3
+
+func carries_paper(s, p: int, f: int) -> bool:
+	return edition>=0 and s.district.pledge<0 and p in range(3) and f in range(3) and paper_route()==3*p+f
+
+func headline() -> String:
+	return article(edition/10,edition%10)[0]
+
+func send_paper(s) -> String:
+	var i := edition/10
+	var report: String = headline()+"    •    "+s.letters.WRITERS[i]+"    /    "+POSTSCRIPTS[i][choices[i]]
+	replies[edition] = s.day
+	edition = -1
+	return report
+
+func copies(ui, i: int, j: int):
+	var s = ui.s
+	var key := sent(i,j)
+	if key>=0:
+		var writer := key/10
+		ui.label(ui.sheet,"%s    /    Day %d"%[s.letters.WRITERS[writer],replies[key]],17,ui.GREEN,true)
+		ui.copy(POSTSCRIPTS[writer][choices[writer]])
+	elif edition<0:
+		ui.copy("Send a copy to each donor. Who will read it in the coach and write back?")
+		for reader in [i,j]:
+			var other: int = j if reader==i else i
+			ui.button(ui.sheet,"Ask %s    /    %s passengers    •    %s freight"%[s.letters.WRITERS[reader],s.TOWNS[reader/3],s.TOWNS[other/3]],ui.fold_paper.bind(10*reader+other))
+	elif edition in [10*i+j,10*j+i]:
+		ui.copy("%s will read on the way to %s. Send the second copy with freight to %s."%[s.letters.WRITERS[edition/10],s.TOWNS[edition/10/3],s.TOWNS[(edition%10)/3]])
+		if s.district.pledge<0:
+			ui.button(ui.sheet,"Preview copies",ui.preview_route.bind(paper_route()),ui.RED)
+		else:
+			ui.copy("Finish your donation first. The copies will wait.")
+		ui.button(ui.sheet,"Take back copies",ui.fold_paper.bind(-1))
+	else:
+		ui.button(ui.sheet,"Folded    /    "+headline(),ui.open_paper)
+
 func paper(ui):
+	ui.sheet.add_theme_constant_override("separation",6)
 	var i: int = ui.scale_index
 	var others := neighbors(i)
 	var j: int = others[ui.local_index]
@@ -256,6 +339,7 @@ func paper(ui):
 	ui.label(ui.sheet,story[0],23,ui.RED,true)
 	ui.copy(story[1])
 	ui.copy(OFFERS[i][choices[i]]+"    +    "+OFFERS[j][choices[j]])
+	copies(ui,i,j)
 	if others.size()>1:
 		ui.button(ui.sheet,"Next clipping",ui.read_local.bind((ui.local_index+1)%others.size()))
 	ui.button(ui.sheet,"Other letter    /    "+ui.s.CARGO[j/3][j%3],ui.spare_slip.bind(j),ui.RED)

@@ -16,6 +16,8 @@ func effects(s, p: int, f: int) -> Array:
 	var result := []
 	if s.letters.rides(s,p,f):
 		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
+	if s.spares.carries_paper(s,p,f):
+		result.append("Local news    /    "+s.spares.headline())
 	if s.spares.rides(s,p,f):
 		result.append("Second use    /    "+s.spares.task())
 		var stories: int = s.spares.delivered(f)

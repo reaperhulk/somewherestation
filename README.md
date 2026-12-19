@@ -119,6 +119,10 @@ Each delivery adds a pointed tag below the original crate label. The tag names t
 
 When two parcels reach the same town, open either delivery letter and choose **Local news**. Each pair gets its own story dated to the later delivery. In Red Bluff, for example, the newspaper carriers might borrow Marta’s sled for their Sunday rounds. **Next clipping** cycles through stories involving the current gift, starting with its most recently delivered companion. **Other letter** leads to the other shipment. Press **Esc** to return to the letter.
 
+Choose **Ask** under a story to send two copies home. The donor you choose reads one on the passenger train and writes back. The other gets a copy with the freight. For example, if Red Bluff uses Inés’s sacking and Dr. Chen’s velvet, ask Inés for Cottonwood passengers and Silver Bend freight. Ask Dr. Chen to reverse the trip. When both donors live in the same town, the choice still changes the reply.
+
+**Preview copies** opens the planner. **Take back copies** lets you change readers until departure. You can carry one story at a time alongside a parcel. Donations and unrelated trips leave both copies waiting. Find them again in **Station notes**. The first matching paid trip records the reply in the register and on the clipping under both gifts. Older saves can send any story already in the paper.
+
 To send another gift to the same town, open **More requests** in its delivery letter while the guard’s bench is empty. The list shows outstanding requests for that town. **Weigh** takes you to an unfinished slip. A balanced request opens both offers with the matching one highlighted. Press Return to pack it or use the arrow keys to change destinations. Esc from the request list takes you back to the letter.
 
 There are 15 possible pairings per town and 45 stories across different campaigns. Your destinations determine which ones appear. Existing saves use the choices and dates already on the tags.

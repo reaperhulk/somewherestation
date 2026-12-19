@@ -345,6 +345,7 @@ func dispatch() -> int:
 		notes.append("Shared carriage    •    "+introductions.names(self,introductions.aboard))
 	elif seats.aboard>=0 and seats.reunited[seats.aboard]:
 		notes.append("Reunion with "+letters.WRITERS[seats.aboard]+"    •    "+seats.REUNIONS[seats.aboard][0])
+	if spares.carries_paper(self,town,manifest[1]): notes.append(spares.send_paper(self))
 	if spares.rides(self,town,manifest[1]): notes.append(spares.deliver(self))
 	var slide: int = yard.pending(self,town,manifest[1])
 	if slide>=0:
@@ -488,6 +489,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","yard",yard.pack())
 		if yard.encores.count(0)<6:
 			data.set_value("station","encores",yard.encores)
+	if spares.edition>=0 or not spares.replies.is_empty():
+		data.set_value("station","papers",{"edition":spares.edition,"replies":spares.replies})
 	if spares.choices.count(-1)<9:
 		data.set_value("station","spares",spares.choices+spares.dates+[spares.parcel])
 	if scales.rear.count(3)<9:
@@ -636,6 +639,7 @@ func try_restore(path: String) -> int:
 	register.restore_leaves(data.get_value("station","cab_notes",[]) if celebrated else [],day)
 	spares = preload("res://second_uses.gd").new()
 	spares.restore(self,data.get_value("station","spares",false))
+	spares.restore_papers(day,data.get_value("station","papers",false))
 	seats.restore_reunions(self,data.get_value("station","reunions",false))
 	introductions = preload("res://introductions.gd").new()
 	introductions.restore(self,data.get_value("station","introductions",false))

@@ -1157,6 +1157,18 @@ func compare_request(i: int, pick: int):
 	request_pick = pick
 	spare_slip(i)
 
+func fold_paper(key: int):
+	if page=="local_news" and s.spares.fold(key):
+		game.store_progress()
+		open("local_news")
+
+func open_paper():
+	var key: int = s.spares.edition
+	if key<0: return
+	scale_return = ""
+	scale_index = key/10
+	read_local(s.spares.neighbors(scale_index).find(key%10))
+
 func read_local(index: int):
 	local_index = index
 	open("local_news")

@@ -14,7 +14,8 @@ const MAX_CHARGES := 15
 # One parcel can ride with the guard.
 # One reply in the cab notebook.
 # One cider order can ride with the regular load.
-const MAX_NOTES := 21
+# Two copies of a local story earn one reply.
+const MAX_NOTES := 22
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:
