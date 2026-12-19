@@ -339,6 +339,10 @@ func dispatch() -> int:
 		notes.append("Shared carriage    •    "+introductions.names(self,introductions.aboard))
 	elif seats.aboard>=0 and seats.reunited[seats.aboard]:
 		notes.append("Reunion with "+letters.WRITERS[seats.aboard]+"    •    "+seats.REUNIONS[seats.aboard][0])
+	var slide: int = yard.pending(self,town,manifest[1])
+	if slide>=0:
+		yard.encores[slide] = day
+		notes.append("Lantern show    •    "+yard.TITLES_ON_GLASS[slide]+"    /    "+yard.INSTRUMENTS[slide])
 	# District delivery clears the pledge before the register is finished.
 	var carries_reply := letters.rides(self,town,manifest[1])
 	garden.changed = false
@@ -465,6 +469,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","first_lamp",charter.lamp_guest)
 	if scales.count()==9 and (yard.moves or yard.best[0]):
 		data.set_value("station","yard",yard.pack())
+		if yard.encores.count(0)<6:
+			data.set_value("station","encores",yard.encores)
 	if scales.rear.count(3)<9:
 		data.set_value("station","scales",scales.rear)
 	if seats.days.count(0)<9 or seats.choices.count(-1)<9:
@@ -593,6 +599,7 @@ func try_restore(path: String) -> int:
 	yard = preload("res://switching.gd").new()
 	if scales.count()==9:
 		yard.restore(data.get_value("station","yard",false))
+		yard.restore_encores(data.get_value("station","encores",false),day)
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))
 	var guest = data.get_value("station","first_lamp",-1)

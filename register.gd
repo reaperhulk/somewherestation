@@ -9,7 +9,8 @@ const LIMIT := 7
 const MAX_CHARGES := 14
 # A stall opening follows all quilts and also needs a same-town train.
 # Market parcels may add a note alongside a reunion and a photograph.
-const MAX_NOTES := 17
+# A lantern score can travel alongside the other jobs.
+const MAX_NOTES := 18
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

@@ -14,6 +14,8 @@ func effects(s, p: int, f: int) -> Array:
 	var result := []
 	if s.letters.rides(s,p,f):
 		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
+	var slide: int = s.yard.pending(s,p,f)
+	if slide>=0: result.append("Music for "+s.yard.TITLES_ON_GLASS[slide])
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
 	if s.picnic.matches(s,p,f):
@@ -91,6 +93,7 @@ func tag(s, p: int, f: int) -> String:
 		return "Picnic"
 	if s.letters.rides(s,p,f):
 		return "Reply" if s.celebrated else ["Reply","Reply + stamp","Reply + 2 stamps"][s.charter.awards(s,p,f).size()]
+	if s.yard.pending(s,p,f)>=0: return "Lantern music"
 	if not s.celebrated:
 		var count: int = s.charter.awards(s,p,f).size()
 		if count>0:

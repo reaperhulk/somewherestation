@@ -111,6 +111,10 @@ If the last move would take the lantern the wrong way, the car stays put. **Show
 
 Choose **Lantern show** after a delivery or at the freight scales to see the slides on a sheet hung against the depot’s west wall. The show opens at dusk on the most recent delivery. Use **←** and **→** to browse the slides you’ve earned. **Space** advances, **L** switches between day and dusk, **M** toggles sound and **Esc** returns to the same board with your previous camera and light. Replaying the show leaves the timetable alone.
 
+Each slide has a piece of music to collect. On a silent slide, **Plan music** (**R**) previews the regular train that brings the musicians and their instruments. For *Orchard moon*, take passengers to Red Bluff and freight to Cottonwood. You can back out before booking. The train earns its usual fares and can carry a reunion too. Finish any pledged donation first.
+
+The show remembers the day you earned each score. Return to the slide to hear it automatically. **R** replays the tune, **M** mutes or restarts it, and turning the slide or leaving the show stops it.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.
@@ -483,7 +487,7 @@ The lantern view was still above its 41-call reference after the pump change. Th
 
 Opening or revisiting the fair plays an original eight-bar waltz for cornets and low brass. The live performance uses the audio playback position at 112 beats per minute. When the stage is far away or playback ends, the musicians lower their horns and stop updating. Run `python3 tests/sound.py` at the repository root to regenerate the station effects, wheel sounds, fair waltz and telegraph key strokes. No sample packs are needed.
 
-The three Valley specials and two versions of the Homeward special have original 16-second stereo scores. Run `python3 tests/special_music.py` with NumPy and FFmpeg with libvorbis to synthesize them. The game plays one compressed stream through the existing music player. The dedication keeps its shorter waltz so the train finishes the circuit on its own. The Linux film workflow mutes each special for one second, compares the resumed music to the source recording and checks for silence after leaving the ride.
+The three Valley specials and two versions of the Homeward special have original 16-second stereo scores. Run `python3 tests/special_music.py` with NumPy and FFmpeg with libvorbis to synthesize them. Run `python3 tests/lantern_music.py` with the same dependencies to recreate the six 16-second lantern accompaniments. Both scripts use the instruments in `tests/instruments.py`. The lantern show stops the station band and loads only the current slide’s music. The dedication keeps its shorter waltz so the train finishes the circuit on its own. The Linux film workflow mutes each special for one second, compares the resumed music to the source recording and checks for silence after leaving the ride.
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds each of isolated bridge and clock strikes. It checks creek attenuation, stereo direction, the three strokes of the hour, the 7 dB Quiet trim and silence after muting.
 

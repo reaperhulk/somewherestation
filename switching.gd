@@ -33,6 +33,9 @@ const SLIDES := [
 	"Dr. Chen sends a picture of a little hand. Mrs. Reed asks whose it is. Every hand in the room goes up.",
 	"Six panes come home in a flour sack. Edith lights them one by one on the depot wall. The crew stays for a second show."
 ]
+const TITLES_ON_GLASS := ["Orchard moon","The trout","Riverboat","The pass","A little hand","Last show"]
+const INSTRUMENTS := ["Flute and guitar","Guitar and dulcimer","Horn and guitar","Flute and dulcimer","Dulcimer and guitar","Horn, flute and guitar"]
+var encores := [0,0,0,0,0,0]
 var shows := 0
 var last_leg := -1
 var tour_guide := {}
@@ -95,6 +98,20 @@ static func prepare():
 static func extra_row(serial: int) -> Array:
 	prepare()
 	return extras[(serial%extras.size())*97%extras.size()]
+
+# The last move of a lantern puzzle supplies the two towns. The players
+# take the coach to the first, their instruments ride on to the second.
+func pending(s, p: int, f: int) -> int:
+	if not shows or s.district.pledge>=0: return -1
+	var slide := LEGS.find(Vector2i(p,f))
+	return slide if slide>=0 and slide<shows and not encores[slide] else -1
+
+func restore_encores(data: Variant, day: int):
+	if not data is Array or data.size()!=6: return
+	for i in mini(6,shows):
+		var date = data[i]
+		if date is int and date>0 and date<day and date not in encores:
+			encores[i] = date
 
 func leg() -> int:
 	return (shows-int(tracks==GOAL))%LEGS.size()

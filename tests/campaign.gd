@@ -1349,6 +1349,24 @@ func check_yard() -> bool:
 					invalid.restore(saved)
 					assert(invalid.index==0)
 		assert(s.yard.shows==stop+1 and s.yard.receipt()==Yard.SLIDES[stop])
+		assert(s.yard.pending(s,route.x,route.y)==stop)
+		s.district.pledge = 0
+		assert(s.yard.pending(s,route.x,route.y)==-1)
+		s.district.pledge = -1
+		assert(s.yard.pending(s,route.y,route.x)==-1)
+		assert(s.book_pair(route.x,route.y) and s.serve(2))
+		var today: int = s.day
+		var quote: int = s.quote()
+		assert(s.dispatch()==quote and s.yard.encores[stop]==today)
+		assert(s.yard.pending(s,route.x,route.y)==-1)
+		assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+		assert(s.yard.encores[stop]==today and s.register.total(0)==quote)
+		assert(Yard.TITLES_ON_GLASS[stop] in s.register.entries[0].notes[0])
+	assert(s.yard.encores.count(0)==0)
+	var partial := Yard.new()
+	partial.shows = 5
+	partial.restore_encores([2,2,3.0,-1,8,1],8)
+	assert(partial.encores==[2,0,0,0,0,0])
 	assert(s.yard.cleared==839 and s.yard.perfect==838)
 	s.yard.start(0)
 	for i in 20:
