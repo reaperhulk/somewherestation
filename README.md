@@ -129,7 +129,7 @@ Point at a crate in the drawing or use **Tab** to focus its numbered button. Eac
 
 Click the crate or its button, or press **Return**, to move it between the front and rear of the car. Sometimes you’ll need to swap two packages, moving one at a time. The office saves each move, and **Next shipment** lets you switch puzzles. The slips are optional and leave your current tickets, fares and stamps alone.
 
-Each balanced car earns a painted label. Choose **Visit the crates** to see your collection on the freight office porch. Each column belongs to a town, with earlier shipments at the top. Finish all nine to fill the stack.
+Each balanced car earns a painted label and a brass plate showing the weight at each end. For example, **2 × 70 LB** means 70 pounds at the front and 70 at the rear. Select a crate to see the weight in larger type. Choose **Visit the crates** to see your collection on the freight office porch. Each column belongs to a town, with earlier shipments at the top. Finish all nine to fill the stack.
 
 ### Find a second use
 
@@ -924,7 +924,7 @@ The travelers plant their boots on each of the three wooden steps and bring both
 
 The face, hat and hair turn together. Each moving joint is calculated once per pose, so all the parts of a cornet follow one wrist transform. The railway test samples 84 frames of the wave to check that the head and elbow stay attached and the hand clears the hat brim.
 
-The nine shipping labels share one mipmapped texture. Run `python3 tests/brands.py` with Pillow and DejaVu Serif Bold to regenerate it. The porch displays only earned labels in a single surface of up to 18 triangles. This surface receives shadows and stops drawing beyond 14 units. The campaign test enumerates every load arrangement and checks for exactly one balanced division up to swapping ends.
+The nine shipping labels, brass plates and delivery tags share one mipmapped texture. Run `python3 tests/brands.py` with Pillow and DejaVu Serif Bold to regenerate it. The porch displays earned labels and plates on a single surface with four triangles per shipment. Delivery tags add three triangles each, for a maximum of 63 triangles across nine shipments. This surface receives shadows and stops drawing beyond 14 units. The campaign test enumerates every load arrangement and checks for exactly one balanced division up to swapping ends.
 
 The freight car carries Valley Railway No. 27 under the windows on both sides. The door hangers travel on a fixed overhead rail. The shader draws the vertical board seams and faded lettering on the existing walls. Compare `supply-car-closed.png`, `supply-car-open.png` and `supply-car-far.png` in the Linux gallery. At 1280 × 720 the 13 extra parts added 312 primitives including shadows and kept the platform views at 40 draw calls and the far side at 67. These figures exclude the cost of shading the boards.
 

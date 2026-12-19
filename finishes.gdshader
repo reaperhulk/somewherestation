@@ -97,9 +97,9 @@ void vertex(){
 		object_p = vec3(p.x+INSTANCE_CUSTOM.y,p.y+1.34,side);
 		metres = metres.yx;
 	} else if (material==41.) {
-		// The freight batch binds the 768px label sheet to the sign sampler.
+		// The freight batch binds the label sheet to the sign sampler.
 		material = NORMAL.z< -0.9 ? -6. : 0.;
-		object_p.xy = (vec2(INSTANCE_CUSTOM.w*256.+14.,17.)+(0.5-VERTEX.xy)*vec2(228.,39.))/768.;
+		object_p.xy = (vec2(INSTANCE_CUSTOM.w*256.+14.,17.)+(0.5-VERTEX.xy)*vec2(228.,39.))/vec2(textureSize(signs,0));
 	} else if (material==40.) {
 		// Fixed coach sides have different origins around the sliding door.
 		float side = INSTANCE_CUSTOM.w;

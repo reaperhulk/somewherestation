@@ -1646,12 +1646,15 @@ func run():
 			spare.choices = [0,1,0,1,0,1,0,1,0]
 			game.street.mark_crates(game.service)
 			var labels: Mesh = game.street.brands.mesh
-			assert(labels.get_surface_count()==1 and labels.get_faces().size()==135)
-			assert(game.street.brands.tags==9 and labels.surface_get_array_len(0)==81)
+			assert(labels.get_surface_count()==1 and labels.get_faces().size()==189)
+			assert(game.street.brands.tags==9 and labels.surface_get_array_len(0)==117)
 			var coords: PackedVector2Array = labels.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 			for label in 9:
 				var receiving: int = spare.route(label,spare.choices[label])%3
-				for j in range(4,9): assert(floori(coords[label*9+j].x*3)==receiving)
+				var plate: Vector2 = coords[label*13+4]*game.Model.Labels.PRINT.get_size()
+				assert(floori(plate.x/256)==label/3 and floori((plate.y-768)/64)==label%3)
+				assert(game.service.scales.weights(label).x==[70,160,460,150,100,100,18,340,250][label])
+				for j in range(8,13): assert(floori(coords[label*13+j].x*3)==receiving)
 			await capture("tag-stack")
 			ui.spare_slip(5)
 			await capture("local-letter")
@@ -2441,7 +2444,7 @@ func check_scales():
 		if i!=8:
 			press("Next shipment")
 	assert(game.service.funds==before and game.service.manifest==[-1,-1])
-	assert(game.street.brands.mesh.get_faces().size()==54)
+	assert(game.street.brands.mesh.get_faces().size()==108)
 	assert(not game.street.toy)
 	await capture("scale-complete")
 	press("Second uses")

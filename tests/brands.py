@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 from math import sin, cos, pi
 
-sheet = Image.new("RGB",(768,768))
+sheet = Image.new("RGB",(768,960))
 for i, title in enumerate(("STAKES","ROOF TIN","PRESS","POSTS","DESKS","SAPLINGS","MUSIC","PIPES","CLINIC")):
     town = i//3
     ink = ["#8f2c1c","#18523d","#24496a"][town]
@@ -65,4 +65,22 @@ for i, title in enumerate(("STAKES","ROOF TIN","PRESS","POSTS","DESKS","SAPLINGS
         d.rectangle((113,125,143,133),fill=paper)
         d.rectangle((124,114,132,144),fill=paper)
     sheet.paste(card,(256*town,256*(i%3)))
+# Brass balance plates in the lower three rows. Keep a gutter for mipmaps.
+font = ImageFont.truetype("DejaVuSerif-Bold.ttf",30)
+for i, pounds in enumerate((70,160,460,150,100,100,18,340,250)):
+    plate = Image.new("RGB",(256,64),"#7d471e")
+    d = ImageDraw.Draw(plate)
+    for y in range(12,52):
+        t = (y-12)/40
+        d.line((9,y,246,y),fill=(int(249-44*t),int(203-69*t),int(115-60*t)))
+    d.rectangle((9,12,246,51),outline="#502810",width=2)
+    d.line((11,49,11,14,244,14),fill="#ffeb9f",width=2)
+    for x in (24,231):
+        d.ellipse((x-6,27,x+6,39),fill="#5f351b")
+        d.ellipse((x-5,26,x+5,36),fill="#f6c576")
+        d.line((x-3,34,x+3,28),fill="#562a19",width=2)
+    text = "2 × %d LB"%pounds
+    assert font.getlength(text)<188
+    d.text((128,33),text,font=font,anchor="mm",fill="#361e16")
+    sheet.paste(plate,(256*(i//3),768+64*(i%3)))
 sheet.save("art/brands.png",optimize=True)

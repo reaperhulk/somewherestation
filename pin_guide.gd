@@ -421,7 +421,10 @@ func draw_crate(cargo: String, action: String, gold: Color):
 		outline.append(g.camera.unproject_position(center+Vector3(corner.x,corner.y,0)*0.189))
 	draw_polyline(outline,gold,3.,true)
 	var font := get_theme_default_font()
-	var lines := [cargo,action]
+	var lines := [cargo]
+	if ui.s.scales.balanced(selected):
+		lines.append("%d lb at each end"%ui.s.scales.weights(selected).x)
+	lines.append(action)
 	if ui.s.scales.available(ui.s,selected): lines.append("Arrows to select    /    Return")
 	var width := 0.
 	for line in lines:
