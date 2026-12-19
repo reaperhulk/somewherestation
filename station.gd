@@ -585,6 +585,21 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="mandolin":
+			if event.keycode==KEY_M:
+				toggle_sound()
+				if muted:
+					for voice in desk.mandolin.voices: voice.stop()
+				return
+			if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
+				desk.mandolin.strike(event.keycode-KEY_1)
+				return
+			if event.keycode==KEY_L:
+				desk.mandolin.listen()
+				return
+			if event.keycode==KEY_ESCAPE:
+				desk.open("picnic_guest")
+				return
 		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
 			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
 			return

@@ -257,3 +257,38 @@ func homeward(s, slot := -1) -> Array:
 	var last: int = order.back()
 	lines.append(["Home from "+s.TOWNS[last],GOODNIGHTS[last][int(picks.count(1)>=2)]])
 	return lines
+
+# Two calls per guest. Their first window-seat decision supplies the cadence.
+const CALLS := [
+	["12134","12343"], ["31324","23234"], ["11231","33214"],
+	["13134","13243"], ["42213","21232"], ["32421","12324"],
+	["34321","32123"], ["21342","43242"], ["41423","43213"]
+]
+const CADENCE := ["21","31"]
+var songs := 0
+
+func lesson(town: int) -> int:
+	if town not in range(3) or votes[town]<0: return -1
+	return host(town)*2+votes[town]
+
+func tune(s, slot: int) -> String:
+	return CALLS[slot/2][slot%2]+CADENCE[s.seats.choices[slot/2]]
+
+func learned() -> int:
+	var count := 0
+	for i in 18:
+		if songs & (1<<i): count += 1
+	return count
+
+func restore_songs(mask: Variant):
+	if dates.is_empty() or not mask is int or mask not in range(1<<18): return
+	# Hosts repeat every third outing. The current vote can only award
+	# its own tune. Each earlier visit could have taught one of the two.
+	for i in 9:
+		var earlier := (number()-1+2-i%3)/3
+		var pair: int = mask & (3<<(2*i))
+		var active := lesson(i/3)
+		var remaining: int = pair
+		if active>=0: remaining &= ~(1<<active)
+		if remaining==0 or earlier>=2 or (earlier==1 and remaining!=(3<<(2*i))):
+			songs |= pair

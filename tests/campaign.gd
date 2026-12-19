@@ -1152,6 +1152,26 @@ func check_picnics(s) -> bool:
 	var path := SLOT+".picnic"
 	var replays := {}
 	assert(s.picnic.dates.is_empty())
+	var library = preload("res://picnic.gd").new()
+	library.dates = [11,12,13]
+	var song_bits := 0
+	for outing in 6:
+		library.visits[0] += 1
+		library.votes.fill(outing/3)
+		for town in 3: song_bits |= 1<<library.lesson(town)
+		library.songs = 0
+		library.restore_songs(song_bits)
+		assert(library.learned()==3*(outing+1))
+		assert(library.songs==song_bits)
+	var phrases := []
+	for slot in 18:
+		var phrase: String = s.picnic.tune(s,slot)
+		assert(phrase.length()==7 and phrase not in phrases)
+		for digit in phrase: assert(digit in "1234")
+		phrases.append(phrase)
+		s.seats.choices[slot/2] ^= 1
+		assert(s.picnic.tune(s,slot)!=phrase)
+		s.seats.choices[slot/2] ^= 1
 	for order in [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]:
 		assert(s.picnic.begin(s) and not s.picnic.begin(s))
 		var round_no: int = s.picnic.number()
@@ -1186,9 +1206,14 @@ func check_picnics(s) -> bool:
 			assert(s.picnic.aboard==town and not s.picnic.vote(town,2))
 			var pick: int = int(singing)^int(town==1)
 			assert(s.picnic.vote(town,pick) and not s.picnic.vote(town,1-pick))
+			var lesson: int = s.picnic.lesson(town)
+			assert(lesson==2*host+pick)
+			s.picnic.songs |= 1<<lesson
+			var saved: int = s.picnic.songs
 			assert("Crew picnic" in s.register.entries[0].notes[0])
 			assert(s.register.valid(s.register.entries[0],s.day))
 			assert(s.save_game(path,2)==OK and s.restore(path)==2)
+			assert(s.picnic.songs==saved)
 			assert(s.picnic.dates[town]==s.day-1 and s.picnic.number()==round_no)
 			assert(s.picnic.votes[town]==pick and s.picnic.aboard==-1)
 			assert(s.picnic.finished()==(s.picnic.encore()!=""))
@@ -1224,6 +1249,10 @@ func check_picnics(s) -> bool:
 		for key in replays:
 			assert(s.picnic.homeward(s,key)==replays[key])
 	assert(s.picnic.visits==[2,2,2] and s.picnic.collected()==6)
+	for invalid in [-1,1<<18,"7",true]:
+		s.picnic.songs = 0
+		s.picnic.restore_songs(invalid)
+		assert(s.picnic.learned()==0)
 	var damaged: Array = s.picnic.tickets.duplicate(true)
 	damaged[0][1] = damaged[0][2]
 	damaged[1][4] = 2

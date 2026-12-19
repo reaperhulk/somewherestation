@@ -22,6 +22,7 @@ var seat_index := -1
 var seat_return := ""
 var picnic_return := ""
 var picnic_town := -1
+var mandolin
 var picnic_focus: Button
 var ticket_slot := -1
 var ticket_focus: Button
@@ -514,6 +515,7 @@ func open(which: String):
 	sewing = null
 	glazier = null
 	logbook = null
+	mandolin = null
 	var previous := page
 	var directory
 	var reader := 0
@@ -724,6 +726,9 @@ func open(which: String):
 			else:
 				button(sheet,"Open the station",close,RED)
 			button(sheet,"Practice two trains",start_practice)
+		"mandolin":
+			mandolin = preload("res://mandolin.gd").new()
+			mandolin.build(self)
 		"picnic_guest":
 			picnic_guest()
 		"tickets":
@@ -786,7 +791,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if page in ["views","scales","yard","picnic","planner","carriage","notebook"] and item is HBoxContainer:
+		if page in ["views","scales","yard","picnic","mandolin","planner","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -841,6 +846,8 @@ func open(which: String):
 		ticket_focus.grab_focus()
 	elif page=="picnic" and previous=="special":
 		choices[3].grab_focus()
+	elif page=="picnic_guest" and previous=="mandolin":
+		choices[0].grab_focus()
 	elif page=="picnic" and previous=="picnic_guest" and picnic_focus:
 		picnic_focus.grab_focus()
 	elif page=="catalog" and previous=="craft":
@@ -2830,6 +2837,7 @@ func picnic_guest():
 	else:
 		label(sheet,trip.PLANS[i][vote][0],18,RED,true)
 		copy(trip.PLANS[i][vote][1])
+		button(sheet,"Play the mandolin    /    %d of 18 learned"%trip.learned(),open.bind("mandolin"),RED)
 	label(sheet,"Games  %d    •    Music  %d    •    Still to ask  %d"%[trip.votes.count(0),trip.votes.count(1),trip.votes.count(-1)],16,GREEN,true)
 	if trip.encore()!="":
 		copy(trip.encore())
