@@ -129,5 +129,18 @@ func listen():
 				game.toggle_sound()
 				assert(not game.muted and not joints.wall.playing)
 			await process_frame
+	# Hold the train for a second after two bars, including a mute cycle.
+	game.record_train = false
+	game.desk.open("specials")
+	game.night_train(0)
+	for frame in 144:
+		if frame in [48,72]: game.special.toggle_reading()
+		if frame in [55,64]: game.toggle_sound()
+		game._process(1./24)
+		if frame in range(48,72):
+			assert(not game.band.playing and is_equal_approx(game.special.elapsed,2.))
+		await process_frame
+	assert(game.band.playing and is_equal_approx(game.special.elapsed,5.))
+	game.special.finish()
 	print("Valley recording finished")
 	quit()

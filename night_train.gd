@@ -15,6 +15,9 @@ var ride := -1
 var before := 0.0
 var place: Label
 var letter: Label
+var reading := false
+var pause_button: Button
+var history := VBoxContainer.new()
 
 func begin(station, captions: Array, index: int, replay := -1):
 	ticket = replay
@@ -30,6 +33,7 @@ func begin(station, captions: Array, index: int, replay := -1):
 	ui.controls.hide()
 	ui.add_child(self)
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE,26)
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	offset_top = -118
 	add_theme_stylebox_override("panel",ui.box("122826ed",14,15))
 	var row := HBoxContainer.new()
@@ -37,11 +41,17 @@ func begin(station, captions: Array, index: int, replay := -1):
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
+	text.add_child(history)
+	history.hide()
 	place = ui.label(text,"",17,ui.HONEY,true)
 	letter = ui.label(text,"",19)
 	letter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pause_button = ui.button(row,"Pause    ·    Space",toggle_reading,ui.INK)
+	pause_button.focus_mode = Control.FOCUS_NONE
+	pause_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var skip: Button = ui.button(row,"Return to ticket    ·    Esc" if ride<0 else "Valley specials    ·    Esc",finish,ui.GREEN)
 	skip.focus_mode = Control.FOCUS_NONE
+	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if homeward: skip.text = "Ticket album    ·    Esc" if ticket>=0 else "Crew picnic    ·    Esc"
 	game.reset_view()
 	game.scenery.crane.clear_track(game.scenery.platform.parts)
@@ -60,13 +70,41 @@ func begin(station, captions: Array, index: int, replay := -1):
 	game.whistle()
 	advance(0.)
 
+# Freeze the ride clock, including the last lamp and the ticket punch.
+# The score resumes at the same musical phrase even after a mute change.
+func toggle_reading():
+	if game.special!=self: return
+	reading = not reading
+	if reading:
+		game.band.stop()
+		game.sounds.stop()
+		game.silence_train()
+		pause_button.text = "Resume    ·    Space"
+		modulate.a = 1.
+		var ui = game.desk
+		ui.label(history,"Paused    /    %d of 4"%(scene+1),16,ui.CREAM)
+		for i in scene:
+			ui.label(history,lines[i][0],17,ui.HONEY,true)
+			var line: Label = ui.label(history,lines[i][1],19)
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		history.show()
+	else:
+		history.hide()
+		for item in history.get_children():
+			history.remove_child(item)
+			item.queue_free()
+		pause_button.text = "Pause    ·    Space"
+		offset_top = -118
+		if not game.muted: resume_music()
+
 func resume_music():
 	# Follow the scene clock across master mute. The dedication's shorter
 	# waltz leaves the last part of the ride to the train alone.
-	if elapsed<game.band.stream.get_length():
+	if not reading and elapsed<game.band.stream.get_length():
 		game.band.play(elapsed)
 
 func advance(delta: float):
+	if reading: return
 	elapsed += delta
 	if elapsed>=16.:
 		finish()

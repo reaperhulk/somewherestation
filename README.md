@@ -115,6 +115,8 @@ Once you light Main Street, your dedication ticket shows the dates of all nine s
 
 Choose **Ride the night train** for a 16-second circuit with the band. The three towns appear in the order you finished their requests. Each town remembers the last letter you answered there. If you haven’t answered one, it recalls the most recent charter passenger you shared a moment with. Otherwise its story depends on whether you split the last delivery. Esc or **Return to ticket** ends the ride early. Choose **Keep running** on the ticket to start the fair.
 
+Press **Space** or click **Pause** on any night train, Valley special or Homeward ride to read all the captions so far. **Space** resumes the ride and music. **M** still toggles sound. **Esc** leaves without earning a ticket for an unfinished ride.
+
 Choose **Light the first lamp** to invite a passenger whose window-seat question you answered. The ticket records their name. As the train comes home the depot lamps light up in order, and your guest remembers the choice you made together. Each of the nine passengers has two possible closing scenes. Choose **Stationmaster** for the original farewell. You can change guests between rides, including after answering a question in the letters archive.
 
 The ticket stays in **Letters from the valley**. Open **Town**, then **Valley fair and letters** if North Row is open. Replays use the railway as it looks today. They leave the calendar, bookings, train register and cash untouched. Quitting during the opening ride returns you to the ticket on your next visit.
@@ -372,6 +374,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. F returns to the whole railway. |
 | X | Give two short whistle calls while parked or moving. |
 | L / M | Toggle dusk / mute all sound |
+| Space | Pause a special ride to read earlier captions or resume the ride |
 | Esc | Open the pause menu or close a panel |
 
 Frame a shot and choose **Views → Favorite views**. Select **Save here** for an empty number or **Replace** to change an existing one. Use **Return** or the corresponding number key to revisit it. The angle, zoom and framing carry across launches and new railways. Lighting and train progress stay live. Engine views track No. 7 wherever it is. Platform and street views wait until the train is back at the depot.

@@ -50,6 +50,26 @@ assert energy(25.27,25.43)>100 and energy(26,27.9)<2
 # with the corresponding bar of the original, allowing for mixer latency.
 # Use short sparse windows to keep the check independent of NumPy.
 assert len(audio) >= 48000*60.4
+
+
+def check_bar(name, start, delay=0):
+    reference = array("h", subprocess.check_output([
+        "ffmpeg", "-loglevel", "error", "-i", f"audio/{name}.ogg", "-ar", "24000",
+        "-ac", "2", "-f", "s16le", "-"
+    ]))
+    assert len(reference)==16*48000
+    lo = round((start+4.05+delay)*48000)
+    excerpt = audio[lo:lo+24000:94]
+    power = sum(x*x for x in excerpt)
+    def similarity(offset):
+        first = round(4.05*48000) + 2*offset
+        pattern = reference[first:first+24000:94]
+        return sum(a*b for a,b in zip(excerpt,pattern))/(power*sum(x*x for x in pattern))**.5
+    corr = max(similarity(j) for j in range(-2880,2881))
+    print(f"{name} resumed after {delay}s pause, correlation {corr:.3f}")
+    assert corr > .80
+
+
 for i, name in enumerate(("sunset", "lamplight", "dawn", "hop", "round")):
     start = 28 + i*6.5
     assert energy(start+.5,start+1.9)>100
@@ -60,22 +80,7 @@ for i, name in enumerate(("sunset", "lamplight", "dawn", "hop", "round")):
     channels = audio[round((start+3.2)*48000):round((start+5.9)*48000)]
     assert sum((l-r)**2 for l,r in zip(channels[::2],channels[1::2])) > .005*resumed*len(channels)
     assert energy(start+6.2,start+6.45)<2
-    reference = array("h", subprocess.check_output([
-        "ffmpeg", "-loglevel", "error", "-i", f"audio/{name}.ogg", "-ar", "24000",
-        "-ac", "2", "-f", "s16le", "-"
-    ]))
-    assert len(reference)==16*48000
-    # Left channel, 1/2 second centered on the third measure.
-    lo = round((start+4.05)*48000)
-    excerpt = audio[lo:lo+24000:94]
-    power = sum(x*x for x in excerpt)
-    def similarity(offset):
-        first = round(4.05*48000) + 2*offset
-        pattern = reference[first:first+24000:94]
-        return sum(a*b for a,b in zip(excerpt,pattern))/(power*sum(x*x for x in pattern))**.5
-    corr = max(similarity(j) for j in range(-2880,2881))
-    print(f"{name} resumed RMS {rms_db:.1f} dBFS, correlation {corr:.3f}")
-    assert corr > .80
+    check_bar(name, start)
 
 # Two greeting pulls from either side, one long departure, then a
 # greeting cut off by master mute. The wall outlasts the direct pipe.
@@ -96,3 +101,8 @@ assert energy(66.82,67.72)>10000
 assert energy(68.67,68.82)>10
 assert energy(69.69,69.81)>10000
 assert energy(70.1,72.4)<2
+
+# Space holds the music, unlike mute which follows the moving train.
+assert len(audio)>=48000*78.45
+assert energy(73.,74.3)>100 and energy(74.7,75.4)<2 and energy(75.7,77.9)>100
+check_bar("sunset", 72.5, 1)

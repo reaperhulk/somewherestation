@@ -519,6 +519,8 @@ func _unhandled_input(event):
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode==KEY_ESCAPE:
 				special.finish()
+			elif event.keycode==KEY_SPACE:
+				special.toggle_reading()
 			elif event.keycode==KEY_M:
 				toggle_sound()
 		return
