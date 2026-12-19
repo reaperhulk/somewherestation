@@ -8,6 +8,7 @@ func check_trip():
 	var game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
 	assert(not game.persist)
+	assert(check_wave(game))
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
@@ -438,4 +439,37 @@ func check_trucks(game) -> bool:
 				var z := (wheel-sill).dot(car.basis.z)
 				var rail := lerpf(0.35,sill.y,clampf(1+z/0.87,0,1))
 				assert(absf(wheel.y-load_group.RADIUS-rail)<0.017)
+	return true
+
+func check_wave(game) -> bool:
+	var party = game.party
+	var boarding := preload("res://boarding.gd").new(party,game.cars[2],false)
+	var last: Array = party.actors[2]
+	var size: float = last[1]
+	var elbow := Vector3(-0.167,0.523,0.02)*size
+	var neck := Vector3.UP*0.699*size
+	var hand := Vector3(-0.19,0.345,0.074)*size
+	var previous: Vector3 = last[0]+hand
+	var peak := 0.
+	assert(last[2].any(func(piece): return piece[3]==-5))
+	assert(last[2].filter(func(piece): return piece[3]==4).size()>=12)
+	boarding.begin()
+	for frame in 84:
+		boarding.advance(1./60.)
+		var body := boarding.joints[0]
+		var head := boarding.joints[4]
+		var wrist := boarding.joints[-2]*hand
+		assert((body*neck).is_equal_approx(head*neck))
+		assert((boarding.joints[-5]*elbow).is_equal_approx(boarding.joints[-2]*elbow))
+		assert(wrist.distance_to(previous)<0.08)
+		previous = wrist
+		peak = maxf(peak,(wrist.y-last[0].y)/size)
+		if frame==15:
+			assert(head.basis.z.x>body.basis.z.x)
+		if frame==52:
+			assert(not boarding.joints[-5].basis.is_equal_approx(boarding.joints[-2].basis))
+	assert(peak>0.93 and absf(previous.y-hand.y-last[0].y)<0.001)
+	boarding.sync(false,true,false)
+	boarding.sync(false,false,false)
+	assert(boarding.joints[4].basis.is_equal_approx(Basis.IDENTITY))
 	return true

@@ -44,12 +44,13 @@ func prepare(request: String, room := -1, portrait := false):
 			continue
 		var start := Vector3.ZERO if portrait else Vector3(1.04-i*0.7,0.34,6.2)
 		var size := [1.02,0.95,0.81][i] as float
+		var skin: String = Hotel.SKIN[guest] if visitor else ["905331","ce8a5f","b5794b"][i]
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if visitor:
 			size = [0.97,1.02,0.95][guest]
-			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],Hotel.SKIN[guest],size,guest!=1)
+			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],skin,size,guest!=1)
 		else:
-			figure(start,coats[i],["b88d5b","f0c673","724327"][i],["905331","ce8a5f","b5794b"][i],size,i==1)
+			figure(start,coats[i],["b88d5b","f0c673","724327"][i],skin,size,i==1)
 		# Keep the upper leg and shin separate so the boot clears the steps.
 		var shins: int = groups[1].size()
 		for side in [-1,1]:
@@ -58,13 +59,23 @@ func prepare(request: String, room := -1, portrait := false):
 			thigh.basis = thigh.basis.scaled_local(Vector3(1,0.54,1))
 			groups[1][first[1]+side+1][0] = thigh
 			part(start+Vector3(side*0.076,0.133,0)*size,Vector3(0.1,0.203,0.111)*size,"36313b",Vector3.ZERO,1)
+		# Split the waving sleeve along its local axis, overlapping at the elbow.
+		var forearm := -1
+		if i==2:
+			var sleeve: Array = groups[1][first[1]+1]
+			var upper: Transform3D = sleeve[0]
+			var offset := upper.basis.y*0.234
+			upper.basis = upper.basis.scaled_local(Vector3(1,0.55,1))
+			forearm = groups[1].size()
+			groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
+			sleeve[0] = upper.translated(offset)
 		var hair := ["3b2118","512c1a","291914"][i] as String
 		if visitor:
 			hair = ["322422","271916","827362"][guest]
-			tailor(start,size,hair)
+		tailor(start,size,hair,skin,visitor)
 		part(start+Vector3(0,0.787,-0.051)*size,Vector3(0.215,0.206,0.174)*size,hair,Vector3.ZERO,2)
 		for side in [-1,1]:
-			part(start+Vector3(side*0.044,0.803,0.101)*size,Vector3.ONE*0.024*size,IRON,Vector3.ZERO,2)
+			part(start+Vector3(side*0.044,0.803,0.101)*size,Vector3(0.019,0.025,0.014)*size,"211816",Vector3(0,side*0.35,0))
 		part(start+Vector3.UP*0.902*size,Vector3(0.23,0.026,0.23)*size,"482822",Vector3.ZERO,1)
 		if i==1 or (visitor and guest!=1):
 			part(start+Vector3(0,0.75,-0.14)*size,Vector3.ONE*0.146*size,hair,Vector3.ZERO,2)
@@ -86,13 +97,17 @@ func prepare(request: String, room := -1, portrait := false):
 				if shape==0 and index<2:
 					limb = (index*2-1)*3
 				elif shape==1 and index<4:
-					limb = [-1,-2,1,2][index]
+					limb = -5 if index==1 and forearm>=0 else [-1,-2,1,2][index]
 				elif shape==1 and j in [shins,shins+1]:
 					limb = (2*(j-shins)-1)*3
+				elif shape==1 and j==forearm:
+					limb = -2
 				elif shape==2 and index<2:
 					limb = (index*2-1)*2
 				elif j>=luggage[shape]:
 					limb = 2
+				elif pose.origin.y>0.71*size:
+					limb = 4
 				pieces.append([shape,j,pose,limb])
 		actors.append([start,size,pieces])
 	repack()
@@ -133,14 +148,15 @@ func carry(start: Vector3, size: float):
 					part(bag+Vector3.RIGHT*0.067*size,Vector3(0.011,0.151,0.039)*size,"a72521",Vector3(angle,0,0))
 
 # The named passenger travels last, with the left hand free to wave.
-func tailor(start: Vector3, size: float, hair: String):
-	var skin: String = Hotel.SKIN[guest]
+func tailor(start: Vector3, size: float, hair: String, skin: String, visitor: bool):
 	for side in [-1,1]:
 		part(start+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,skin,Vector3.ZERO,2)
-		part(start+Vector3(side*0.042,0.826,0.098)*size,Vector3(0.04,0.01,0.012)*size,hair,Vector3(0,0.31*side,0.08*side))
+		part(start+Vector3(side*0.042,0.826,0.098)*size,Vector3(0.04,0.01,0.012)*size,hair,Vector3(0,0.31*side,-0.11*side))
 		part(start+Vector3(side*0.056,0.654,0.109)*size,Vector3(0.079,0.086,0.015)*size,"ffeec9",Vector3(0,side*0.29,-0.56*side))
 	part(start+Vector3(0,0.774,0.106)*size,Vector3(0.039,0.058,0.048)*size,skin,Vector3.ZERO,2)
 	part(start+Vector3(0,0.743,0.105)*size,Vector3(0.046,0.009,0.009)*size,"843c31")
+	if not visitor:
+		return
 	if guest==1:
 		for side in [-1,1]:
 			part(start+Vector3(side*0.026,0.756,0.112)*size,Vector3(0.071,0.024,0.027)*size,hair,Vector3(0,0,-side*0.21),2)
