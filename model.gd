@@ -36,6 +36,8 @@ var depot_offsets := []
 var before_boardwalk := 0
 var platform
 var crane
+const Keepsakes = preload("res://keepsakes.gd")
+var keepsakes: MeshInstance3D
 const Labels = preload("res://shipping_labels.gd")
 var brands: MeshInstance3D
 var pottery: MeshInstance3D
@@ -940,25 +942,25 @@ func storefront(level: int):
 					part(Vector3(wx+0.14*side,2.82,-0.96),Vector3(0.22,0.84,0.04),"f2bb72",Vector3.ZERO,4)
 
 func hotel_balcony(hotel):
+	if hotel.rooms.count(hotel.CLOSED)==3: return
+	var flowers := preload("res://planters.gd").new()
+	flowers.balcony(hotel)
+	add_child(flowers)
+	if hotel.homes.count(-1)<9:
+		keepsakes = Keepsakes.new()
+		keepsakes.mount(hotel.homes)
+		add_child(keepsakes)
 	for i in 3:
 		if hotel.rooms[i]==hotel.CLOSED:
 			continue
-		var x := 3.01+(i-1)*1.14
-		var box := Vector3(x,2.48,0.109)
+		var box := Keepsakes.box(i)
+		var x := box.x
 		part(box,Vector3(0.88,0.222,0.255),GREEN)
 		for y in [-0.085,0.085]:
 			part(box+Vector3(0,y,0.134),Vector3(0.914,0.024,0.025),BRASS)
-		for j in 7:
-			var bud := box+Vector3((j-3)*0.119,0.16+0.052*sin(j*4.2),0.067*cos(j))
-			part(bud,Vector3(0.207,0.129,0.152),"507238",Vector3(0,0,0.58*sin(j)),2)
-			if hotel.stays[i]>0:
-				part(bud+Vector3(0,0.064,0.052),Vector3(0.103,0.091,0.11),["ed5341","ffd147","fff0ca"][i],Vector3.ZERO,2)
 		if hotel.rooms[i] in [hotel.VISITING,hotel.PACKED]:
-			figure(Vector3(x,2.16,-0.49),hotel.COAT[i],hotel.HAT[i],hotel.SKIN[i],1.09,i!=1)
+			figure(Vector3(x,2.16,-0.49),hotel.COAT[i],hotel.HAT[i],hotel.SKIN[i],1.09,i!=1,hotel.HAIR[i])
 			part(Vector3(x,3.14,-0.49),Vector3(0.252,0.028,0.252),"623927",Vector3.ZERO,1)
-			part(Vector3(x,3.017,-0.561),Vector3(0.241,0.187,0.149),"432b22",Vector3.ZERO,2)
-			for side in [-1,1]:
-				part(Vector3(x+side*0.047,3.033,-0.38),Vector3.ONE*0.028,"241814",Vector3.ZERO,2)
 			if hotel.rooms[i]==hotel.PACKED:
 				part(Vector3(x+0.34,2.51,-0.365),Vector3(0.31,0.708,0.38),WOOD)
 				part(Vector3(x+0.34,2.9,-0.365),Vector3(0.115,0.073,0.048),IRON)

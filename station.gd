@@ -1254,6 +1254,14 @@ func toy_view():
 	pitch = 0.16
 	update_view()
 
+func keepsake_view(room: int):
+	street_view()
+	focus = Model.Keepsakes.box(room)+Vector3(0,0.22,0.09)
+	distance = 1.68
+	yaw = 0.045*(1-room)
+	pitch = 0.055
+	update_view()
+
 func hotel_view():
 	street_view()
 	focus = Vector3(3.01,3.02,-0.4)

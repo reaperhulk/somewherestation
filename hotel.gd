@@ -7,6 +7,7 @@ const TRADE = ["photographer","violin maker","quilter"]
 const PARCEL = ["Glass plates","Maple blanks","Indigo cloth"]
 const BONUS = 18
 const COAT := ["763548","33576a","497953"]
+const HAIR := ["322422","271916","827362"]
 const HAT := ["e8bd75","35261f","c77a34"]
 const SKIN := ["c7824a","945b32","dea575"]
 

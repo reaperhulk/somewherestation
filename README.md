@@ -293,6 +293,8 @@ For example, welcome Rosa back on a Red Bluff passenger train. Then send her gla
 
 Workroom buttons preview the train. The freight destination becomes permanent when you dispatch the guest’s trip home. A repeat of a finished piece leaves the original where it is. Donations pause both steps. Older saves keep existing stays and start with empty workrooms. Guests already packed at the time of the update can start making pieces on their next visit.
 
+After your first delivery, select **See the balcony pictures** in that guest’s workroom. The hotel fastens a little copy of each work to the flower box under the guest’s window. The ribbon below it names the town that received the original. Each box has three places in passenger order from left to right. Press **H** to hide the controls for a photograph.
+
 ### Rosa’s camera
 
 After the three guests sign out, open **Town → Copper Hotel → Rosa’s camera**. Pick a scene and dispatch any train. The trip pauses beside the depot, on the creek trestle or at the east tunnel. There’s no time limit. Drag to orbit, pinch or scroll to zoom, and use two fingers to pan. Shaded edges show which parts of the window will be cropped from the print.
@@ -713,7 +715,10 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | North Row | 54 | 138,106 |
 | Completed newsstand | 23 | 101,934 |
 | Completed cider stall | 28 | 117,528 |
-| Copper Hotel balcony | 25 | 123,882 |
+| Copper Hotel balcony | 28 | 102,788 |
+| Rosa’s balcony pictures | 23 | 82,094 |
+| Julián’s balcony pictures | 22 | 82,002 |
+| Nell’s balcony pictures | 23 | 82,572 |
 | Traveling exhibition | 26 | 125,326 |
 | Telegraph office with all three lamps | 22 | 123,776 |
 | Library with nine readings | 22 | 126,320 |
@@ -721,6 +726,10 @@ The sandstone ridge uses one indexed surface with 4,450 triangles in place of 66
 | Platform garden in bloom | 32 | 150,240 |
 | Valley postcard at dusk | 54 | 146,554 |
 | Occupied passenger coach at dusk | 64 | 168,670 |
+
+The hotel’s guests use the boarding portraits and blink shader within 14 units. The nine souvenir pictures and their town ribbons share one shadowless surface with 36 triangles at full occupancy. It stops drawing beyond 10 units. Run `python3 tests/keepsakes.py` with Pillow and DejaVu Serif Bold to regenerate the artwork.
+
+In separate 1280 × 720 Linux software Vulkan captures of all three furnished rooms and nine souvenirs, replacing the spherical buds with stems, folded leaves and individual petals added one draw and 490 primitives in each close-up on all tiers. Rosa’s window with those flowers used 23 draws and 66,818 primitives on Eco, 23 and 70,670 on Balanced, and 27 and 84,062 on Ultra. Campaign captures include other town upgrades. The counters cannot predict frame rates on Apple Silicon.
 
 The street cameras lift the depot and platform out together. The porch tour also hides the fair by trimming the visible range of each shared batch. The fair overview went from 28 calls and 94,006 primitives to 26 and 91,334. The full layout at dusk stayed at 75 calls and grew from 109,570 primitives to 109,834. Storefronts use the roof shader’s standing seams. A single pane replaces four smaller boxes per ground-floor window. The new glass shader projects two layers behind the frame, so the geometry counts do not capture the full cost of shading the rooms.
 

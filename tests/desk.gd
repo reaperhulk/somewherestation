@@ -20,7 +20,7 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(ui.cover.column.get_global_rect()))
 	elif ui.page!="":
 		assert(root.get_visible_rect().encloses(ui.sheet.get_global_rect()))
-	if title.begins_with("tag-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
+	if title.begins_with("tag-") or title.begins_with("balcony-art-") or title.begins_with("windows-") or title.begins_with("projected-") or title.begins_with("makers-pottery") or title.begins_with("coach-emblem") or title.begins_with("coach-paint") or title.begins_with("glass-door-") or title in ["postmark-guide","postmark-seals","freight-brands"] or title.begins_with("keeper-") or title.begins_with("clock-") or title.begins_with("cloth-") or title.begins_with("return-") or title.begins_with("signal-") or title.begins_with("porch-") or title=="main-street" or title.begins_with("supply-") or title in ["ramp-wheels","coach-steps","engineer","crew-wave","fireman","driving-wheels","rods-moving","stakes","hand-press","water-crane","tender","water-tower","wind-pump","wind-wheel","lanterns","rosa-boarding","band-boarding","copper-wire","insulators","book-cart","garden","lending-desk","bound-copies","postcard","night-coach","wire-office","station","pilot","night","gallery","ticket-window","ticket-office","oil-lamp","fair","boarding","pipes","hotel","north-row","trestle","creek","trackside","rail-joint","east-tunnel","newsstand","concert","cider"]:
 		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 		# Split camera and directional shadow draws out of the global counter.
@@ -2152,14 +2152,32 @@ func check_hotel():
 	press("Back to the train")
 	inn.making[0] = -1
 	inn.rooms[0] = inn.VISITING
-	inn.stays[0] = 4
-	inn.homes = [0,2,1,-1,-1,-1,-1,-1,-1]
-	ui.open("workroom")
-	await capture("completed-work")
-	press("Back to Rosa")
-	ui.close()
+	assert(not game.street.keepsakes)
+	inn.stays.fill(4)
+	inn.homes = [0,2,1,1,0,2,2,1,0]
+	game.build_shop(4)
+	var display = game.street.keepsakes
+	assert(display.mesh.get_faces().size()==9*12 and display.visibility_range_end==10)
+	assert(display.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var guests := 0
+	for child in game.street.get_children():
+		if child is MultiMeshInstance3D and child.multimesh.mesh==game.street.part_mesh(game.Model.HEAD):
+			guests += child.multimesh.instance_count
+	assert(guests==3)
+	for room in 3:
+		ui.meet_guest(room)
+		press("Workroom")
+		if room==0: await capture("completed-work")
+		press("See the balcony pictures")
+		assert(game.street_mode and game.focus.x==game.Model.Keepsakes.box(room).x)
+		ui.controls.hide()
+		game.update_view()
+		await capture("balcony-art-"+str(room))
+		ui.controls.show()
 	inn.homes.fill(-1)
-	inn.stays[0] = 1
+	inn.stays.fill(1)
+	game.build_shop(4)
+	assert(not game.street.keepsakes)
 	game.hotel_view()
 	ui.controls.hide()
 	game.update_view()

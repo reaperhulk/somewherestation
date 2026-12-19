@@ -1781,6 +1781,7 @@ func workroom():
 			var action := "Welcome " if inn.rooms[room]==inn.READY else "Take home    /    "
 			button(sheet,action+inn.GUEST[room],preview_route.bind(s.hotel_preview(room)),RED)
 	if s.district.pledge>=0: copy("Hotel work waits during donations.")
+	if inn.finished(room): button(sheet,"See the balcony pictures",view.bind(game.keepsake_view.bind(room)),RED)
 	button(sheet,"Back to "+inn.GUEST[room],open.bind("guest"),INK)
 
 func watch_return():

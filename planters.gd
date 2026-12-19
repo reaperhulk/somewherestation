@@ -23,6 +23,28 @@ func grow(garden):
 				stalk(base,end,angle,growth)
 				if key>=0:
 					flower(end,angle,i,Color(garden.COLORS[key]))
+	finish(Vector3(3.03,0.341,5.52),26.0)
+
+# The smaller hotel flowers share the platform garden's castings. Build
+# at twice the scale so stalk, leaves and bloom shrink together.
+func balcony(hotel):
+	tool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for room in 3:
+		if hotel.rooms[room]==hotel.CLOSED: continue
+		var center := preload("res://keepsakes.gd").box(room)
+		for j in 7:
+			var angle := 2.4*j+room
+			var base := center+Vector3((j-3)*0.119,0.104,0.03*cos(angle))
+			var bud := base+Vector3(0.025*cos(angle),0.132+0.047*sin(j*4.2+room),0.033*sin(angle))
+			stalk(base*2,bud*2,angle,1.06)
+			if hotel.stays[room]:
+				var color := Color(["ed422b","ffbf26","fff1cb"][room])
+				flower(bud*2,0.76*sin(angle),room,color)
+	finish(Vector3.ZERO,23.)
+	scale = Vector3.ONE*0.5
+
+func finish(origin: Vector3, distance: float):
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -32,9 +54,9 @@ func grow(garden):
 	name = "Planters"
 	mesh = tool.commit()
 	material_override = mat
-	position = Vector3(3.03,0.341,5.52)
+	position = origin
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	visibility_range_end = 26.0
+	visibility_range_end = distance
 	visibility_range_end_margin = 2.0
 	tool = null
 

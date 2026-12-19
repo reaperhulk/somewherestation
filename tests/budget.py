@@ -93,7 +93,11 @@ if __name__ == "__main__":
         "supply-lantern": (56, 78308),
         "supply-spring": (56, 77292),
         "pipes": (71, 89868),
-        "hotel": (25, 123882),
+        # Balcony portraits and a single surface for the three flower boxes.
+        "hotel": (28, 102788),
+        "balcony-art-0": (23, 82094),
+        "balcony-art-1": (22, 82002),
+        "balcony-art-2": (23, 82572),
         "gallery": (26, 125326),
         "wire-office": (22, 123776),
         "lending-desk": (22, 126320),

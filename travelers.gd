@@ -62,7 +62,7 @@ func prepare(request: String, room := -1, portrait := false):
 		var skin: String = Hotel.SKIN[guest] if visitor else ["905331","ce8a5f","b5794b"][i]
 		var hair := ["3b2118","512c1a","291914"][i] as String
 		if visitor:
-			hair = ["322422","271916","827362"][guest]
+			hair = Hotel.HAIR[guest]
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if visitor:
 			size = [0.97,1.02,0.95][guest]

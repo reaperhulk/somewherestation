@@ -173,7 +173,33 @@ func check_foliage(grove) -> PackedVector2Array:
 		areas.append(areas[-1]+Vector2(area,area*(1.-2.*crop.x)*(crop.z-crop.y)))
 	return areas
 
+func check_keepsakes():
+	# An incomplete set still has fixed slots. Check every illustration
+	# with every possible recipient using the actual uploaded UVs.
+	var display := preload("res://keepsakes.gd").new()
+	assert(display.PRINT.get_image().has_mipmaps())
+	for item in 9:
+		for town in 3:
+			var homes := [-1,-1,-1,-1,-1,-1,-1,-1,-1]
+			homes[item] = town
+			display.mount(homes)
+			var arrays := display.mesh.surface_get_arrays(0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			assert(points.size()==8 and uv.size()==8)
+			for j in 8:
+				var pixel := uv[j]*Vector2(768,384)
+				var local := points[j]-display.box(item/3)
+				assert(roundi(local.x/display.STEP)==item%3-1)
+				assert(absf(local.y)<0.073 and local.z>0.128)
+				if j<4:
+					assert(int(pixel.x/256)==item%3 and int(pixel.y/112)==item/3)
+				else:
+					assert(int(pixel.x/256)==town and pixel.y>336)
+	display.free()
+
 func _init():
+	check_keepsakes()
 	check_tender()
 	check_window_seats()
 	check_coach_paint()
