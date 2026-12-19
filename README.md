@@ -167,7 +167,7 @@ Click a track or press **1**, **2** or **3** to lift its rightmost car. Choose a
 
 Finish each list to read a note from the valley and unlock the next. The nine lists take between three and fifteen moves with perfect play. Replay any finished list to improve your record. The game saves your current arrangement, undo history and personal bests. **Esc** returns to the scales. The board leaves your train, fares and bookings alone.
 
-After list nine, choose **Extra work** for a rotating set of 838 more puzzles. None repeats until you’ve played the whole set. Each takes five to fifteen moves on its shortest route. The board keeps separate counts for extras cleared and perfect finishes. The last car you move decides which of six delivery notes you’ll read. Leave with **Esc** to keep your place. Switching back to **Nine lists** resets the unfinished board and keeps both counts.
+After list nine, choose **Extra work** for a rotating set of 838 more puzzles. None repeats until you’ve played the whole set. Each takes five to fifteen moves on its shortest route. The board keeps separate counts for extras cleared and perfect finishes. The last car you move decides which of six delivery notes you’ll read. Leave with **Esc** to keep your place. Switching back to **Nine lists** saves the unfinished extra and keeps both counts.
 
 After your first list the crew leaves a wooden engine on the freight office crates. Lists three, six and nine add painted cars for Red Bluff, Cottonwood and Silver Bend. Choose **Visit the toy train** on a finished list for a close-up, or **Visit the crates** at the scales to see it above the labels. Your best scores determine which pieces appear, including in older saves.
 
@@ -179,7 +179,7 @@ After six extras, choose **Lantern tour** in the switching yard. Edith sends a p
 
 If the last move would take the lantern the wrong way, the car stays put. **Show a move** finds a shortest route from there, even if you have to pull a car off a ready track. The first six stops take 12 to 15 moves apiece with perfect play. Read a new scene at each stop, then start the tour again with different layouts.
 
-**Esc** keeps your board and undo history. Switching between **Extra work** and **Lantern tour** resets the unfinished board. Each mode remembers its own next puzzle. Shows leave the extra and perfect counts unchanged.
+**Esc** keeps your board and undo history. You can leave a puzzle in progress on each of the nine lists, on **Extra work** and on **Lantern tour**. Return to its list or choose **Resume** in **Station notes** to recover the cars, move count and undo history. **Reset list** starts only the current puzzle over. Shows leave the extra and perfect counts unchanged.
 
 Choose **Lantern show** after a delivery or at the freight scales to see the slides on a sheet hung against the depot’s west wall. The show opens at dusk on the most recent delivery. Use **←** and **→** to browse the slides you’ve earned. **Space** advances, **L** switches between day and dusk, **M** toggles sound and **Esc** returns to the same board with your previous camera and light. Replaying the show leaves the timetable alone.
 

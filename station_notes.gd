@@ -99,6 +99,8 @@ func collect(ui) -> Array:
 		if pick>=0 and pick==s.register.opening(s.day):
 			detail = "Reply today    •    "+s.register.LEAVES[pick][0]
 		entries.append(["Cab index    /    "+detail,ui.open.bind("cab_index")])
+	for slot in s.yard.parked:
+		entries.append(["Resume    /    "+s.yard.parked_title(slot),resume_yard.bind(ui,slot)])
 	if errand>=0 and porter.ticket<0 and porter.waiting<0:
 		var action := "Pass it on" if 0 in porter.dates else "Porter’s visit"
 		entries.append([action+"    /    "+s.seats.REUNIONS[errand][0],parcel.bind(ui,errand)])
@@ -121,6 +123,11 @@ func spare(ui):
 func slip(ui, i: int):
 	ui.scale_return = ""
 	ui.next_slip(i)
+
+func resume_yard(ui, slot: int):
+	ui.scale_return = ""
+	ui.scale_index = ui.s.scales.next(ui.s)
+	ui.yard_list(slot)
 
 func switches(ui):
 	ui.scale_return = ""

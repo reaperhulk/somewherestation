@@ -58,6 +58,7 @@ var tracks: Array = LISTS[0].duplicate()
 var moves := 0
 var best := [0,0,0,0,0,0,0,0,0]
 var undo_stack := []
+var parked := {}
 
 static func possible(row: Array, a: int, b: int) -> bool:
 	return a in range(3) and b in range(3) and a!=b and not row[a].is_empty() and row[b].length()<3
@@ -179,7 +180,17 @@ func start(i: int):
 	if i==TOUR:
 		if cleared<6: return
 	elif i not in range(EXTRA+1) or (i>0 and not best[i-1]): return
+	if i!=index and moves>0 and tracks!=GOAL:
+		parked[index] = [tracks,moves,undo_stack]
+		undo_stack = []
 	index = i
+	if parked.has(i):
+		var saved: Array = parked[i]
+		parked.erase(i)
+		tracks = saved[0]
+		moves = saved[1]
+		undo_stack = saved[2]
+		return
 	if index==TOUR: tracks = extra_row(20+shows).duplicate()
 	elif index==EXTRA: tracks = extra_row(cleared).duplicate()
 	else: tracks = LISTS[index].duplicate()
@@ -249,3 +260,21 @@ func restore(data: Variant):
 	tracks = data[2].duplicate()
 	moves = data[3]
 	undo_stack = data[4].duplicate()
+
+# Paused boards own positions only. They must pass the same legality and
+# history checks as the main board using the current scores and tour stop.
+func restore_parked(data: Variant):
+	if not best[0] or not data is Dictionary or data.size()>TOUR: return
+	for slot in data:
+		if not slot is int or slot==index or slot not in range(TOUR+1): continue
+		var row = data[slot]
+		if not row is Array or row.size()!=3: continue
+		var trial = get_script().new()
+		trial.restore([slot,best,row[0],row[1],row[2],cleared,perfect,shows])
+		if trial.moves>0 and trial.tracks!=GOAL:
+			parked[slot] = [trial.tracks,trial.moves,trial.undo_stack]
+
+func parked_title(slot: int) -> String:
+	if slot==EXTRA: return "Extra No. %d"%(cleared+1)
+	if slot==TOUR: return "Lantern tour    /    Stop %d"%(shows%6+1)
+	return TITLES[slot]

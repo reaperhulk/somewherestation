@@ -523,6 +523,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","first_lamp",charter.lamp_guest)
 	if scales.count()==9 and (yard.moves or yard.best[0]):
 		data.set_value("station","yard",yard.pack())
+		if not yard.parked.is_empty(): data.set_value("station","parked",yard.parked)
 		if yard.encores.count(0)<6:
 			data.set_value("station","encores",yard.encores)
 	if spares.edition>=0 or not spares.replies.is_empty():
@@ -675,6 +676,7 @@ func try_restore(path: String) -> int:
 	yard = preload("res://switching.gd").new()
 	if scales.count()==9:
 		yard.restore(data.get_value("station","yard",false))
+		yard.restore_parked(data.get_value("station","parked",false))
 		yard.restore_encores(data.get_value("station","encores",false),day)
 	seats = preload("res://window_seat.gd").new()
 	seats.restore(self,data.get_value("station","seats",false))

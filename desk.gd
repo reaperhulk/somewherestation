@@ -3081,10 +3081,10 @@ func project_slides():
 	game.projection = preload("res://projection.gd").new()
 	game.projection.begin(self)
 
-func open_yard():
+func open_yard(note := ""):
 	yard_tip = Vector2i(-1,-1)
 	siding = -1
-	yard_note = ""
+	yard_note = note
 	yard_focus = 0
 	open("yard")
 
@@ -3141,8 +3141,9 @@ func yard_undo():
 		game.store_progress()
 
 func yard_list(i: int):
+	var resumed: bool = s.yard.parked.has(i)
 	s.yard.start(i)
-	open_yard()
+	open_yard("Resumed    •    Choose a track to keep sorting." if resumed else "")
 	game.store_progress()
 
 func switching_board():

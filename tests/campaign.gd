@@ -1616,6 +1616,22 @@ func check_yard() -> bool:
 	assert(s.yard.undo_stack.size()==32 and s.yard.undo())
 	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
 	assert(s.yard.moves==39 and s.yard.undo() and s.yard.tracks==Yard.LISTS[0])
+	var history := {}
+	for slot in [0,Yard.EXTRA,Yard.TOUR]:
+		s.yard.start(slot)
+		var step: Vector3i = s.yard.hint()
+		assert(s.yard.move(step.x,step.y))
+		history[slot] = s.yard.pack().duplicate(true)
+	assert(s.yard.parked.size()==2)
+	assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+	assert(s.yard.parked.size()==2)
+	for slot in [Yard.EXTRA,0,Yard.TOUR]:
+		s.yard.start(slot)
+		assert(s.yard.pack()==history[slot] and s.yard.undo())
+		assert(s.yard.tracks==s.yard.initial() and not s.yard.moves)
+	assert(s.yard.parked.is_empty() and s.yard.cleared==839 and s.yard.shows==6)
+	s.yard.restore_parked({0:[Yard.GOAL,1,[]],1:["bad",1,[]],2:[Yard.LISTS[2],1,[Vector2i(7,1)]],Yard.TOUR:[],12:[]})
+	assert(s.yard.parked.is_empty())
 	var bad: Array = s.yard.pack().duplicate(true)
 	bad[2] = ["RRR","C","SS"]
 	var clean := Yard.new()

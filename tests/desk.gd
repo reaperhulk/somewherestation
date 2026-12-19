@@ -2649,6 +2649,21 @@ func check_scales():
 				ui.pick_siding(step.y)
 			assert("last" in ui.yard_note and yard.moves==8 and ui.siding== -1)
 			await capture("lantern-detour")
+			var detour: Array = yard.pack().duplicate(true)
+			press("Extra work")
+			assert(yard.index==yard.EXTRA and yard.parked.has(yard.TOUR))
+			ui.close()
+			ui.open("menu")
+			press("Station notes")
+			while not ui.sheet.get_children().any(func(item): return item is Button and item.text.begins_with("Resume    /    Lantern tour")):
+				var prior: int = ui.notes.page
+				press("Next page")
+				assert(ui.notes.page>prior)
+			await capture("yard-paused")
+			press("Resume    /    Lantern tour")
+			assert(ui.page=="yard" and yard.pack()==detour and yard.parked.is_empty())
+			assert(ui.yard_note.begins_with("Resumed"))
+			await capture("yard-resumed")
 			press("Reset list")
 			for stop in 6:
 				press("Show a move")
