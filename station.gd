@@ -575,6 +575,16 @@ func bluff_view(i := -1):
 	yaw = PI-.19
 	update_view()
 
+func trade_view(i := -1):
+	reset_view()
+	bluff.neighbors.visit(service.mailbag.orders.LOTS[i] if i>=0 else -1)
+	focus = bluff.signs.anchor(i if i>=0 else 2)
+	if i<0: focus.y += .12
+	distance = 2.17 if i>=0 else 8.4
+	pitch = .07 if i>=0 else .36
+	yaw = PI-.23 if i>=0 else PI-.055
+	update_view()
+
 func west_view():
 	reset_view()
 	focus = Vector3(-24,1.45,3.)
@@ -614,11 +624,13 @@ func act(i):
 		if bluff: bluff.stand.west = westbound()
 		chime.silence()
 		scenery.crane.clear_track(scenery.platform.parts)
+		# Leaving street mode syncs the platform. Dispatch has already
+		# cleared the manifest, so preserve the party and trucks in transit.
+		moving = true
 		if street_mode or platform_mode or not town.visible:
 			reset_view()
 		planting = service.garden.changed
 		construction = previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
-		moving = true
 		if bluff and bluff.rack: bluff.rack.stop()
 		engine_bell.pull(true)
 		whistle()
@@ -888,7 +900,7 @@ func refresh():
 		bluff.build(self)
 		scenery.scatter.open_west()
 	if bluff and not moving:
-		bluff.populate(service.bluff_street,evening)
+		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 		bluff.mount_halt(service,evening)
 	if not moving and not service.parcels.ledger.is_empty():
 		if not scenery.parcel_tray:
@@ -1125,6 +1137,9 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE:
 			if desk.map_return!="":
 				desk.open(desk.map_return)
+				return
+			if desk.page=="trade_order":
+				desk.open("canyon_letter")
 				return
 			if desk.page in ["canyon_bag","canyon_letter"]:
 				desk.open("canyon_bag" if desk.page=="canyon_letter" else "canyon")
@@ -2438,7 +2453,7 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 			bluff.mount_halt(service,evening)
 			desk.actions[3].text = "Juniper\nHalt"
 		else:
-			bluff.populate(service.bluff_street,evening)
+			bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 			if bluff.rack: bluff.rack.ring(false)
 			desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
 		if branch!=bluff or bluff.juniper or not bluff.rack: play_effect(preload("res://audio/bell.wav"))

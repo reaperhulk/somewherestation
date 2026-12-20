@@ -291,13 +291,18 @@ func ring(game, ensemble := false):
 	if ensemble: rack.perform(game)
 	else: rack.ring(true)
 
-func populate(street, evening: float):
+var signs
+
+func populate(street, evening: float, mask := 0):
 	if street.pipes.count() and (not rack or rack.order.size()!=street.pipes.count()):
 		if rack: rack.free()
 		rack = Rack.new()
 		add_child(rack)
 		rack.build(street.pipes.tune())
-	if opened==street.count(): return
+	if opened==street.count():
+		if mask: hang_signs(mask)
+		return
+	signs = null
 	if shops:
 		shops.hide()
 		shops.queue_free()
@@ -324,6 +329,13 @@ func populate(street, evening: float):
 	neighbors = Neighbors.new()
 	walk.add_child(neighbors)
 	neighbors.gather(self,street)
+	if mask: hang_signs(mask)
+
+func hang_signs(mask: int):
+	if not signs:
+		signs = preload("res://trade_signs.gd").new(self)
+		shops.add_child(signs)
+	signs.display(mask)
 
 # Each facade faces the homebound rails. Group all five buildings into
 # common batches, with a shadowless batch for the fine joinery.

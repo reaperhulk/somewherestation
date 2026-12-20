@@ -170,6 +170,18 @@ Only one letter travels at a time. **Put the letter back** to change your mind. 
 
 Finish any exchange of four letters to hear its part under **Mailbag → Play the letter**. Finish two for a duet or all twelve letters for the trio. Choose **Watch at the depot** to see the players line up on the platform. Watch the cornet valves, guitar picking hand and harmonica as they trade the melody. Each part lasts 16 seconds and starts on the same beat. You can reread the dated exchanges in any order.
 
+### The signs of Bluff Street
+
+After the fourth letter in an exchange, reopen it in **A → Canyon Mail → Mailbag** and choose **A sign for** the shopkeeper. Choose **Book the sign train → Fill the tender → Run west**. A matching paid trip west also fills the order automatically. You keep the regular fares.
+
+| Exchange | Sign | Passengers | Freight |
+| --- | --- | --- | --- |
+| The bent key | Ramón’s Golden Horn | Cottonwood | Red Bluff |
+| A loaf on a string | Elena’s Prize Loaf | Red Bluff | Red Bluff |
+| The night edition | Edith’s Midnight Press | Red Bluff | Cottonwood |
+
+Edith’s train opens the reading room if its lot is still empty. Reopen the exchange after delivery to read the shopkeeper’s note and **Visit the sign**. Once all three signs are up, choose **See all three signs** to look down the street from the curve.
+
 ### Ride the Valley Limited
 
 Build the **general store** and finish Cottonwood’s **schoolhouse**. Press **6 → Valley Limited** or **Shift E → Valley Limited** to preview a through booking. Choose the pairing, confirm it in the planner and fill the tender. Return to either timetable and choose **Valley Limited → Run through**.

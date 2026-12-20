@@ -24,6 +24,7 @@ const LETTERS := [
 	"Edith, here is our sketch of the new gallery. We got the headline right on the third try. The first two are still good for a laugh.",
 	"Brothers, the night edition is yours. I put the jokes on the outside so the cook can still wrap the sandwiches."]
 ]
+var orders := preload("res://trade_orders.gd").new()
 var dates := [[],[],[]]
 var selected := -1
 
@@ -128,6 +129,7 @@ func page(ui):
 		var n: int = dates[i].size()
 		if n==4: voices.append(VOICES[i])
 		var status: String = VOICES[i] if n==4 else ui.s.TOWNS[destination(i,n)]
+		if n==4: status += "    •    "+("Sign hung" if orders.dates[i] else "Sign order")
 		if i==selected: status = "Sealed for "+status
 		ui.button(ui.sheet,"%s    /    %d of 4    •    %s"%[TITLES[i],n,status],read.bind(ui,i))
 	if voices.size():
@@ -156,6 +158,8 @@ func chapter(ui, i: int):
 			ui.copy(LETTERS[i][step])
 	if n==4:
 		ui.copy(VOICES[i]+" now plays in A Letter in Three Hands.")
+		var caption := "Visit the sign" if orders.dates[i] else "A sign for "+str(s.bluff_street.OWNERS[orders.LOTS[i]])
+		ui.button(ui.sheet,caption+"    /    "+orders.SIGNS[i],ui.open.bind("trade_order"),ui.RED)
 	else:
 		ui.label(ui.sheet,address(s,i,n),20,ui.GREEN,true)
 		ui.copy(LETTERS[i][n])

@@ -398,6 +398,7 @@ func dispatch(west := false, east := false, canyon := false) -> int:
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
 	elif west: bluff_street.deliver(self,notes)
 	if west: bluff_street.pipes.deliver(self,notes)
+	if west: mailbag.orders.deliver(self,notes)
 	if picnic.matches(self,town,manifest[1]):
 		notes.append(picnic.deliver(self,town))
 	elif introductions.aboard>=0:
@@ -605,6 +606,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","keepsakes",keepsakes.dates+[keepsakes.waiting])
 	if mailbag.total() or mailbag.selected>=0:
 		data.set_value("station","canyon_letters",mailbag.dates)
+		if mailbag.orders.mask(): data.set_value("station","trade_orders",mailbag.orders.dates)
 		data.set_value("station","canyon_seal",mailbag.selected)
 	if players.dates.max() or players.prep.max():
 		data.set_value("station","players",players.dates+players.prep)
@@ -780,6 +782,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	mailbag = preload("res://canyon_letters.gd").new()
 	mailbag.restore(self,data.get_value("station","canyon_letters",[]),data.get_value("station","canyon_seal",-1))
+	mailbag.orders.restore(self,data.get_value("station","trade_orders",[]))
 	players = preload("res://traveling_players.gd").new()
 	players.restore(self,data.get_value("station","players",[]))
 	register.restore_leaves(data.get_value("station","cab_notes",[]) if celebrated else [],day)

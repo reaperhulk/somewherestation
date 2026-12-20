@@ -2989,7 +2989,27 @@ func check_mailbag() -> bool:
 		assert(tune.stream_count==s.mailbag.total()/4 and absf(tune.get_length()-16.)<.01)
 		for part in tune.stream_count:
 			assert(not tune.get_sync_stream(part).loop)
-	assert(s.mailbag.total()==12)
+	assert(s.mailbag.total()==12 and not s.mailbag.orders.mask())
+	for i in [2,0,1]:
+		var key: int = s.mailbag.orders.KEYS[i]
+		for west in [false,true]:
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+			var day: int = s.day
+			var fare: int = s.quote()
+			assert(s.dispatch(west)==fare)
+			assert(s.mailbag.orders.dates[i]==(day if west else 0))
+			if west:
+				assert(s.mailbag.orders.entry(i) in s.register.entries[0].notes)
+				if i==2: assert(s.bluff_street.dates[3]==day)
+				var dates = s.mailbag.orders.dates
+				assert(s.save_game(SLOT,1)==OK)
+				s = Service.new()
+				assert(s.try_restore(SLOT)==1 and s.mailbag.orders.dates==dates)
+	assert(s.mailbag.orders.mask()==7)
+	for bad in [[s.day,0,0],[s.day-1,0,0],[0,false,1],[s.day-1,s.day-1,0],[0,0,6]]:
+		var orders = preload("res://trade_orders.gd").new()
+		orders.restore(s,bad)
+		assert(not orders.mask())
 	for bad in [false,[[],[]],[[false],[],[]],[[3,2],[],[]],[[1,2,3,4,5],[],[]],[[1],[1],[]],[[s.day],[],[]],[[s.day-1],[],[]]]:
 		var test = preload("res://canyon_letters.gd").new()
 		test.restore(s,bad,0)

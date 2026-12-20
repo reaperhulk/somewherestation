@@ -982,6 +982,8 @@ func open(which: String):
 			s.little.chapter(self,box_part)
 		"canyon_bag":
 			s.mailbag.page(self)
+		"trade_order":
+			s.mailbag.orders.page(self,canyon_slot)
 		"canyon_letter":
 			s.mailbag.chapter(self,canyon_slot)
 		"canyon":

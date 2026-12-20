@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="1152" height="384">
+<path fill="#133d39" d="M0 0h100v100H0z"/>
+<path fill="#84291a" d="M100 0h100v100H100z"/>
+<path fill="#152d51" d="M200 0h100v100H200z"/>
+<g fill="none" stroke="#ffcd70" stroke-width="1.2">
+<circle cx="50" cy="50" r="46"/><circle cx="150" cy="50" r="46"/><circle cx="250" cy="50" r="46"/>
+</g>
+<g fill="none" stroke="#be8536" stroke-width=".55">
+<circle cx="50" cy="50" r="43.5"/><circle cx="150" cy="50" r="43.5"/><circle cx="250" cy="50" r="43.5"/>
+</g>
+<g transform="rotate(-20 50 50)" stroke-linejoin="round">
+<path d="M18 43h45q12 0 17-13v30q-5-12-17-12H30q-7 0-7 6t7 6h30q6 0 6-5t-6-4" fill="none" stroke="#eeb356" stroke-width="4"/>
+<path d="M58 42q17 0 22-11v27q-6-10-22-10" fill="#e6a338"/>
+<path d="M15 41v8m65-19v30M36 40v24m8-24v24m8-24v24" fill="none" stroke="#ffde85" stroke-width="4"/>
+<path d="M17 44h46l15-4M34 37h4m4 0h4m4 0h4" fill="none" stroke="#fff6c7" stroke-width="2"/>
+<path d="M34 53h20" stroke="#864222" stroke-width="1.3"/>
+</g>
+<path d="M121 56q-3-27 30-29t28 28q-24 11-58 1" fill="#cd6724" stroke="#ffe0a0" stroke-width="2"/>
+<path d="M123 48q4-19 29-19 19 0 25 16-25 9-54 3" fill="#f5b650"/>
+<path d="M143 29q-8 7-6 15-8-10 0-13m16-2q-7 6-3 16-11-10-3-16m15 1q-4 8 0 13-10-7-6-14" fill="#9e401b"/>
+<path d="M145 61l-8 18 7-2 3 5 4-17 6 17 3-6 7 2-10-18" fill="#529bc2" stroke="#ffe5af"/>
+<circle cx="151" cy="58" r="10" fill="#1b4d8b" stroke="#ffe2ab" stroke-width="2"/>
+<path d="M150 53h3v9h2v1h-8v-1h3v-7h-2z" fill="#ffe9a7"/>
+<path d="M273 20a12 12 0 1 0 9 18q-13 0-9-18" fill="#ffc863"/>
+<g transform="rotate(10 250 50)">
+<path d="M231 31h41v46h-41z" fill="#b98645"/>
+<path d="M226 27h42v46h-42z" fill="#ffedbe"/>
+<path d="M230 32h34v6h-34zM230 43h15v13h-15z" fill="#1b3049"/>
+<path d="M230 41h34m-16 4h16m-16 4h16m-16 4h16m-16 3h16m-34 4h34m-34 4h34m-34 4h24" stroke="#263954" stroke-width="1.5"/>
+<path d="M231 54l4-6 3 3 3-4 3 7z" fill="#eab064"/>
+</g>
+<path fill="#ffdf90" d="M36 24l4-1 1-5 1 5 4 1-4 1-1 5-1-5zm22 49 4-1 1-5 1 5 4 1-4 1-1 5-1-5zm188-54 4-1 1-5 1 5 4 1-4 1-1 5-1-5z"/>
+</svg>

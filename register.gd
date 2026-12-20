@@ -25,7 +25,8 @@ const MAX_CHARGES := 15
 # One through ticket and a second destination delivery.
 # One pipe for the Red Bluff dock chimes.
 # One rehearsal or premiere for the traveling players.
-const MAX_NOTES := 33
+# A painted trade sign can arrive with a shop opening.
+const MAX_NOTES := 34
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:
