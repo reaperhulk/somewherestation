@@ -36,7 +36,8 @@ func valid(row: Variant) -> bool:
 	if not row[1].is_equal_approx(row[1].clamp(Vector3(-37,-1,-20),Vector3(52,7,12))): return false
 	for i in [2,3,4]:
 		if not (row[i] is float or row[i] is int) or not is_finite(row[i]): return false
-	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<0.95 or row[4]>174: return false
+	var minimum := .42 if row[0]==0 and row[1].is_equal_approx(preload("res://counter.gd").PASS_FOCUS) else .95
+	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<minimum or row[4]>174: return false
 	return row[5] is int and (row[5] in range(3) if row[0]==7 else row[5]==-1)
 
 func restore(data: Variant):
@@ -64,6 +65,7 @@ func caption(row: Array) -> String:
 		elif at.x>16: name_text = "Cottonwood"
 		elif at.x>9: name_text = "East tunnel"
 		elif at==preload("res://counter.gd").FOCUS: name_text = "Ticket counter"
+		elif at.is_equal_approx(preload("res://counter.gd").PASS_FOCUS): name_text = "Conductor’s pass"
 		elif at==WICK_FOCUS: name_text = "Platform lantern"
 		elif at.z>4: name_text = "Depot"
 		elif at.distance_squared_to(preload("res://fountain.gd").CENTER)<1.: name_text = "Silver Bend fountain"

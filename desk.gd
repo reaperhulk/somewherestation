@@ -707,7 +707,7 @@ func open(which: String):
 			cab_notebook()
 		"route_pass":
 			pass_book = preload("res://route_pass.gd").new()
-			pass_book.build(self)
+			pass_book.build(self,previous=="" and guide.at_pass())
 		"register":
 			logbook = preload("res://logbook.gd").new()
 			logbook.build(self)
@@ -1432,7 +1432,7 @@ func open(which: String):
 		choices[papers.selected%papers.PER_PAGE].grab_focus()
 	elif page=="route_pass":
 		focus_grid(pass_book.cells,choices)
-		var train = s.register.entries[register_tab].get("train","local")
+		var train = s.register.entries[register_tab].get("train","local") if previous=="register" else "local"
 		pass_book.cells[s.register.LINES.find(train)].grab_focus()
 	elif page=="register":
 		logbook.focus_days(register_tab)

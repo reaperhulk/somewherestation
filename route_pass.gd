@@ -29,7 +29,7 @@ var action: Button
 var selected := -1
 var key := -1
 
-func build(ui):
+func build(ui, from_counter := false):
 	var book = ui.s.register
 	ui.heading("Conductor’s pass    /    %d of 9"%book.punches.size())
 	ui.copy("“Nine holes in my ticket. I put it against the lamp tonight and saw the valley full of stars.”" if book.punches.size()==9 else "Ride each service to punch its ticket and read a line from the conductor’s diary.")
@@ -51,7 +51,14 @@ func build(ui):
 	note.custom_minimum_size.y = 84
 	advice = ui.label(ui.sheet,"",16,ui.GREEN)
 	action = ui.button(ui.sheet,"",plan.bind(ui),ui.RED)
-	ui.button(ui.sheet,"Back to the register    /    Esc",ui.open.bind("register"),ui.INK)
+	if from_counter:
+		ui.button(ui.sheet,"Back to the counter    /    Esc",ui.close,ui.INK)
+	else:
+		if book.punches: ui.button(ui.sheet,"Inspect the paper pass",inspect.bind(ui))
+		ui.button(ui.sheet,"Back to the register    /    Esc",ui.open.bind("register"),ui.INK)
+
+func inspect(ui):
+	ui.view(ui.game.pass_view.bind(selected))
 
 # Try the same departure checks as the station desk. Prefer keeping a
 # booking, then completing requests, then the highest fare.

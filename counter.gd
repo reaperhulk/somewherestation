@@ -11,12 +11,76 @@ var paint := ShaderMaterial.new()
 var pair := Vector2i(-2,-2)
 var remaining := 0.
 
+# A card at the right end of the oak sill. Coordinates on the engraved
+# sheet run from (0,0) to (600,800), 0.25 mm per unit.
+const PAPER := Vector3(.631,.0025,-.008)
+const PASS_FOCUS := Vector3(-4.627,.921,4.731)
+const SLOT := Vector2(160,150)
+const FIRST := Vector2(140,292)
+var stock: ArrayMesh
+var punched := 0
+
+static func punch_center(i: int) -> Vector2:
+	return FIRST+SLOT*Vector2(i%3,i/3)
+
+static func paper_point(p: Vector2) -> Vector3:
+	return PAPER+Vector3(p.x-300.,0,p.y-400.)*.00025
+
+func paper_triangle(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2):
+	for p in [a,b,c]:
+		st.set_uv(p/Vector2(600,800))
+		st.add_vertex(paper_point(p))
+
+func paper_strip(st: SurfaceTool, start: Vector2, extent: Vector2):
+	var end := start+extent
+	paper_triangle(st,start,Vector2(end.x,start.y),end)
+	paper_triangle(st,start,end,Vector2(start.x,end.y))
+
+func punch(book):
+	var mask := 0
+	for i in 9:
+		if book.punches.has(book.LINES[i]): mask |= 1<<i
+	if mask==punched: return
+	punched = mask
+	if not mask:
+		mesh = stock
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(paint)
+	st.set_color(Color(0,0,.2))
+	st.set_normal(Vector3.UP)
+	paper_strip(st,Vector2.ZERO,Vector2(600,217))
+	paper_strip(st,Vector2(0,667),Vector2(600,133))
+	for x in [0,540]: paper_strip(st,Vector2(x,217),Vector2(60,450))
+	for i in 9:
+		var center := punch_center(i)
+		if not mask & (1<<i):
+			paper_strip(st,center-SLOT*.5,SLOT)
+			continue
+		# The twelve-sided cutout exposes the wood below. Divide each
+		# outside edge in thirds so the four corners meet exactly.
+		var corners := [Vector2(-80,-75),Vector2(80,-75),Vector2(80,75),Vector2(-80,75)]
+		for j in 12:
+			var a: Vector2 = corners[j/3]
+			var b: Vector2 = corners[(j/3+1)%4]
+			var v := a.lerp(b,(j%3)/3.)
+			var w := a.lerp(b,(j%3+1)/3.)
+			var inner := center+v.normalized()*30.
+			var next := center+w.normalized()*30.
+			paper_triangle(st,center+v,center+w,next)
+			paper_triangle(st,center+v,next,inner)
+	st.index()
+	st.append_from(stock,0,Transform3D.IDENTITY)
+	mesh = st.commit()
+
 func _init():
 	position = BASE
 	rotation.y = -PI/2
 	visibility_range_end = 8.
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	paint.shader = preload("res://counter.gdshader")
+	paint.set_shader_parameter("pass_form",preload("res://art/conductor.svg"))
 	paint.set_shader_parameter("forms",preload("res://art/counter.svg"))
 	paint.set_shader_parameter("leather",preload("res://art/grit.png"))
 	var st := SurfaceTool.new()
@@ -49,7 +113,8 @@ func _init():
 	turn(st,[[73,19],[74,24],[71,26],[67,27],[65,43],[60,55],[51,65],[39,73],[25,78],[13,79],[13,83],[6,83]],1)
 	turn(st,[[6,65],[7,99],[20,99],[22,102],[21,106],[12,109],[0,110]],2)
 	st.index()
-	mesh = st.commit()
+	stock = st.commit()
+	mesh = stock
 
 func turn(st: SurfaceTool, profile: Array, metal: int):
 	for h in range(1,profile.size()):
@@ -86,6 +151,18 @@ func advance(delta: float):
 	remaining = maxf(0.,remaining-delta)
 	paint.set_shader_parameter("press",.013*smoothstep(.08,.22,remaining))
 
+func pick_punch(camera: Camera3D, point: Vector2, whole := false) -> int:
+	if not punched: return -1
+	var ray := camera.project_ray_normal(point)
+	if ray.y>=0.: return -1
+	var eye := camera.project_ray_origin(point)
+	var hit := to_local(eye+ray*((BASE.y+PAPER.y-eye.y)/ray.y))-PAPER
+	var p := Vector2(hit.x,hit.z)*4000.+Vector2(300,400)
+	if whole: return 3 if Rect2(0,0,600,800).has_point(p) else -1
+	for i in 9:
+		if Rect2(punch_center(i)-SLOT*.5,SLOT).has_point(p): return i
+	return -1
+
 func pick(camera: Camera3D, point: Vector2) -> int:
 	var ray := camera.project_ray_normal(point)
 	if ray.y>=0.: return -1
@@ -98,4 +175,4 @@ func pick(camera: Camera3D, point: Vector2) -> int:
 		else:
 			var d: Vector3 = (hit-CENTERS[i]).rotated(Vector3.UP,-ANGLES[i]).abs()
 			if d.x<=HALF.x and d.z<=HALF.z: return i
-	return -1
+	return pick_punch(camera,point,true)

@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform sampler2D pass_form : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D forms : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec2 towns;
 uniform float press;
@@ -34,6 +35,11 @@ void fragment(){
 		vec2 pos=(vec2(mix(towns.x,towns.y,COLOR.r),COLOR.r)+.006+.988*UV)/vec2(4.,2.);
 		ink=texture(forms,pos).rgb;
 		if(COLOR.g<.5) ink=vec3(.56,.34,.17)*(.8+.18*cos(42.*UV.y));
+	}else if(COLOR.b<.26){
+		vec2 edge=min(UV,1.-UV)*vec2(600.,800.);
+		float grain=texture(leather,UV*1.6).r;
+		ink=texture(pass_form,UV).rgb*(.89+.23*grain);
+		ink*=.56+.44*smoothstep(0.,7.,min(edge.x,edge.y));
 	}else if(COLOR.b<.5){
 		ink=vec3(.11,.038,.016)*(.85+.14*sin(UV.y*2400.));
 	}else{

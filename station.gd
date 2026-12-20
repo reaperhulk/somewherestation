@@ -1003,6 +1003,7 @@ const Replies = preload("res://reply_board.gd")
 var street_flowers: MeshInstance3D
 
 func refresh():
+	if not moving: scenery.counter.punch(service.register)
 	if not moving and (street_flowers or service.seeds.lamps.size()):
 		if not street_flowers:
 			street_flowers = preload("res://street_flowers.gd").new()
@@ -1375,7 +1376,7 @@ func _unhandled_input(event):
 			if desk.page in ["tomorrow","estimate","compare"]:
 				desk.open("planner")
 				return
-			if desk.page in ["papers","route_pass"]:
+			if desk.page=="papers" or (desk.page=="route_pass" and not desk.guide.reading):
 				desk.open("register")
 				return
 			if desk.page=="sunday":
@@ -1691,6 +1692,7 @@ func zoom_by(scale_factor: float):
 		nearest = 0.95
 	elif distance<nearest:
 		nearest = 3.5
+	if focus.is_equal_approx(Counter.PASS_FOCUS): nearest = .42
 	var limit := 84. if cottonwood else 65.
 	if bluff or cottonwood: limit = maxf(limit,board_distance())
 	distance = clampf(distance*scale_factor,nearest,maxf(distance,limit))
@@ -1965,10 +1967,19 @@ func copy_view():
 	distance = .91
 	update_view()
 
+func pass_view(index := 0):
+	reset_view()
+	focus = Counter.PASS_FOCUS
+	distance = .61
+	pitch = 1.21
+	yaw = -PI/2+.055
+	update_view()
+	desk.guide.select(index)
+
 func counter_view():
 	reset_view()
 	focus = Counter.FOCUS
-	distance = 1.
+	distance = 1.29 if scenery.counter.punched else 1.
 	pitch = .92
 	yaw = -PI/2
 	update_view()

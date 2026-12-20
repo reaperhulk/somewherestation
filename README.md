@@ -52,6 +52,8 @@ Press **Shift P** while parked, or choose **Views → Ticket counter**. Click th
 
 Ring the brass bell between the cards to call for water. Once the tender is full you can still ring the bell. To use the counter from the keyboard, move between the cards and bell with **←** and **→** and press **Return**. **1**, **2** and **3** also work here. Press **4** to send the local or **Shift 4** to compare available trains. Press **Home** to see the whole railway again.
 
+After the first punch, the [paper pass](docs/paper-pass.png) rests on the oak sill just beyond the freight slips. Choose it at the counter or open **G → Conductor’s pass → Inspect the paper pass**. Click a hole to read the conductor’s diary or a number to find that service. You can also use the arrow keys and **Return**. **Esc** closes the diary and keeps the selected hole in view. Use **Shift P** to see the whole counter again.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.
@@ -1358,6 +1360,8 @@ Opening a freight tag slides the card across the desk with a faint ring from its
 The Linux sound test covers both pencil marks, page turns, punches, unfolding, overlapping sounds, muting mid-letter and switching cars on all three tracks. Run `python3 tests/sound.py` to regenerate the mono samples with the other station effects.
 
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
+
+Run `python3 tests/pass_art.py` to set the conductor’s pass. Its punched cells expose the counter through twelve-sided holes. The counter reuses the same mesh between punches. At 960 × 540 on Linux software Vulkan, twelve paired images across Eco, Balanced and Ultra showed unchanged draw calls with and without the paper. Four punches added 114 primitives and the complete card added 224. The card shares the counter’s eight-unit visibility limit. These measurements do not predict Mac frame times.
 
 Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
 
