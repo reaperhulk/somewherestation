@@ -88,6 +88,12 @@ func score() -> AudioStreamSynchronized:
 		tune.set_sync_stream_volume(j,linear_to_db(1./sqrt(float(parts.size()))))
 	return tune
 
+func watch(game):
+	var voices := 0
+	for i in 3:
+		if dates[i].size()==4: voices |= 1<<i
+	if voices: game.play_letters(score(),voices)
+
 func listen(game):
 	var tune := score()
 	if tune: game.porch_music.begin(game,tune)
@@ -128,7 +134,12 @@ func page(ui):
 		ui.label(ui.sheet,"A Letter in Three Hands",20,ui.GREEN,true)
 		ui.copy("    •    ".join(voices))
 		var player = ui.game.porch_music
-		ui.button(ui.sheet,"Play the letter    /    16 seconds",listen.bind(ui.game),ui.RED).disabled = player.unavailable(ui.game)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		var play = ui.button(row,"Play the letter    /    16 seconds",listen.bind(ui.game),ui.RED)
+		play.disabled = player.unavailable(ui.game)
+		play.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(row,"Watch at the depot",watch.bind(ui.game)).disabled = play.disabled
 		if ui.game.muted or not player.level: ui.copy("Turn on Sound and Station music to listen.")
 		ui.button(ui.sheet,"Stop music",player.silence)
 	ui.button(ui.sheet,"Canyon Mail",ui.open.bind("canyon"),ui.INK)

@@ -109,6 +109,9 @@ func horn(skin: String):
 			profile(p,Vector3.UP,[Vector2(.151,.016),Vector2(.161,.016),Vector2(.161,0)],"eedeb8",6,1.,3+i,0)
 			finger(i,skin)
 
+func sleeve(_side: int) -> int:
+	return 2
+
 func musician():
 	var skin: String = ["cc8861","b5764b","925032"][player]
 	joint = 0
@@ -139,8 +142,8 @@ func musician():
 			tool.add_vertex(head[Mesh.ARRAY_VERTEX][i])
 	profile(Vector3.UP*0.871,Vector3.UP,[Vector2(0,0.159),Vector2(0.019,0.159),Vector2(0.019,0.113),Vector2(0.119,0.127),Vector2(0.125,0)],INK,12)
 	rod(Vector3.UP*0.904,Vector3.UP*0.924,0.121,GOLD,12)
-	joint = 2
 	for side in [-1,1]:
+		joint = sleeve(side)
 		var shoulder := Vector3(0.135*side,0.629,0)
 		var elbow := Vector3(0.21*side,0.506,0.13)
 		var hand: Vector3 = grip(side)
@@ -155,6 +158,7 @@ func musician():
 		else:
 			var span := cuff.distance_to(hand)
 			profile(cuff,hand-cuff,[Vector2(-.003,.034),Vector2(span,.04),Vector2(span+.022,0)],skin,8,1.13)
+	joint = 2
 	horn(skin)
 
 func build(reduced: bool) -> ArrayMesh:
@@ -174,20 +178,29 @@ func select_detail(depth: float, pixels_at_unit_depth: float):
 	small = reduced
 	mesh = wide_trio if small else shared_trio
 
-func _init():
+func cast_head():
+	# Keep the bridge of the nose and jaw, simplifying the nape
+	# beneath the uniform cap. Reuse the same cast for all seats.
+	const Face = preload("res://face.gd")
+	var sections := []
+	for i in [1,2,4,5,6,7,8,10]: sections.append(Face.PROFILE[i])
+	head = Face.cast(sections,[-180,-125,-88,-55,-32,-14,-6,0,6,14,32,55,88,125,180]).surface_get_arrays(0)
+
+func setup():
 	if shared_trio==null:
 		wide_trio = build(true)
-		# Keep the bridge of the nose and jaw, simplifying the nape
-		# beneath the uniform cap. Reuse the same cast for all seats.
-		const Face = preload("res://face.gd")
-		var sections := []
-		for i in [1,2,4,5,6,7,8,10]: sections.append(Face.PROFILE[i])
-		head = Face.cast(sections,[-180,-125,-88,-55,-32,-14,-6,0,6,14,32,55,88,125,180]).surface_get_arrays(0)
+		cast_head()
 		shared_trio = build(false)
 		head.clear()
 	mesh = shared_trio
+
+func paint_shader() -> Shader:
+	return preload("res://players.gdshader")
+
+func _init():
+	setup()
 	var material := ShaderMaterial.new()
-	material.shader = preload("res://players.gdshader")
+	material.shader = paint_shader()
 	material.set_shader_parameter("enamel",preload("res://art/face.png"))
 	material_override = material
 	# Vertex shader offsets spread the players across the stage.

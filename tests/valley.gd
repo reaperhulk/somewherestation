@@ -337,6 +337,18 @@ func check_trio():
 			if casting==close: assert(faces_per_seat[player]>=110 and coats[player]>=40)
 	band.free()
 	other.free()
+	var group := preload("res://letter_band.gd").new()
+	for mask in range(1,8):
+		group.arrange(mask)
+		assert(group.mesh.get_surface_count()==1 and group.mesh.get_faces().size()<18000)
+		var tags: PackedVector2Array = group.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		for i in 3: assert((Vector2(i,0) in tags)==bool(mask&(1<<i)))
+		assert((Vector2(0,5) in tags)==bool(mask&1))
+		assert((Vector2(1,6) in tags)==bool(mask&2))
+		group.perform(1.09)
+		var score: Vector4 = group.material_override.get_shader_parameter("score")
+		assert(score.y==3 and score.z==0 and is_equal_approx(score.w,.5))
+	group.free()
 
 func check_tender():
 	var tank := preload("res://tender.gd").new()

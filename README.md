@@ -168,7 +168,7 @@ Press **A** on the ride to see the parcel name and watch it roll down the ramp a
 
 Only one letter travels at a time. **Put the letter back** to change your mind. A sealed letter waits through other trains, mismatched bookings and saves. You can also depart from the ordinary Canyon Mail timetable when the bag says **On board**. The register records the packet on departure. The regular fares and Bluff Street work still count.
 
-Finish any exchange of four letters to hear its part under **Mailbag → Play the letter**. Finish two for a duet or all twelve letters for the trio. Each part lasts 16 seconds and starts on the same beat. You can reread the dated exchanges in any order.
+Finish any exchange of four letters to hear its part under **Mailbag → Play the letter**. Finish two for a duet or all twelve letters for the trio. Choose **Watch at the depot** to see the players line up on the platform. Watch the cornet valves, guitar picking hand and harmonica as they trade the melody. Each part lasts 16 seconds and starts on the same beat. You can reread the dated exchanges in any order.
 
 ### Ride the Valley Limited
 

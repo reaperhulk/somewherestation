@@ -2116,6 +2116,27 @@ func hotel_view():
 	pitch = 0.09
 	update_view()
 
+var letter_band
+
+func play_letters(tune: AudioStream, voices: int):
+	if moving or porch_music.unavailable(self): return
+	desk.close()
+	mail_view()
+	if not letter_band:
+		letter_band = preload("res://letter_band.gd").new()
+		add_child(letter_band)
+	letter_band.arrange(voices)
+	letter_band.tune = tune
+	letter_band.latency = AudioServer.get_output_latency()
+	letter_band.show()
+	focus = letter_band.position+Vector3.UP*.574
+	pitch = .11
+	yaw = -.53 if voices==1 else -.19
+	distance = 3.22 if voices==7 else (2.42 if voices in [1,2,4] else 2.74)
+	update_view()
+	porch_music.begin(self,tune)
+	letter_band.sync(porch_music)
+
 func mail_view():
 	street_view()
 	scenery.cutaway(false)
@@ -2449,6 +2470,11 @@ func _process(delta):
 		update_view()
 		return
 	sync_concert()
+	if letter_band and letter_band.visible:
+		if not street_mode or scenery.cut_open:
+			letter_band.hide()
+			letter_band.tune = null
+		elif letter_band.tune: letter_band.sync(porch_music)
 	if desk.page=="cover":
 		desk.cover.animate(delta)
 		advance_steam(delta)
