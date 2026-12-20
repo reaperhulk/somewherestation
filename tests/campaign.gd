@@ -1089,6 +1089,13 @@ func check_errands():
 	var connections: Array = board.ranked(s)
 	assert(connections.size()==5 and connections[0].key==3)
 	assert(connections[0].jobs==["Red Bluff stamp","Cottonwood stamp"])
+	assert(board.options(connections)=={"Red Bluff stamp":3,"Cottonwood stamp":3})
+	board.wanted = ["Red Bluff stamp"]
+	assert(board.options(connections)=={"Cottonwood stamp":1})
+	board.wanted.append("Cottonwood stamp")
+	assert(board.matching(connections)==[connections[0]])
+	assert(board.options(connections).is_empty())
+	board.wanted.clear()
 	assert(s.book_pair(2,0) and board.ranked(s)[0].key==6)
 	assert(s.manifest==[2,0] and s.day==2)
 	s = Service.new()
@@ -1099,6 +1106,21 @@ func check_errands():
 	assert(s.library.pack(0) and s.letters.write(s,0,0) and s.sketchbook.pack(s,0))
 	var shared: Array = board.ranked(s)
 	assert(shared.size()==9 and shared[0].key==1 and shared[0].jobs.size()==3)
+	for job in shared[0].jobs:
+		board.wanted = [job]
+		var counts: Dictionary = board.options(shared)
+		for other in counts:
+			board.wanted = [job,other]
+			var matches: Array = board.matching(shared)
+			assert(matches.size()==counts[other] and matches[0]==shared[0])
+			assert(matches.all(func(row): return job in row.jobs and other in row.jobs))
+	board.wanted.clear()
+	var exclusive := [{"jobs":["one","two"]},{"jobs":["two","three"]}]
+	board.wanted = ["one"]
+	assert(board.options(exclusive)=={"two":1})
+	board.wanted.append("three")
+	assert(board.matching(exclusive).is_empty())
+	board.wanted.clear()
 	assert(s.book_pair(0,1) and s.serve(2) and s.dispatch()>0)
 	assert(s.sketchbook.pages==[0] and s.library.held[1]==0 and s.letters.draft==-1)
 	assert(board.ranked(s).is_empty())

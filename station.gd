@@ -1451,8 +1451,11 @@ func _unhandled_input(event):
 			if desk.page in ["practice","practice_receipt"]:
 				desk.open("welcome")
 				return
+			if desk.page=="errand_pick" or (desk.page=="planner" and desk.notes.trains.return_key>=0):
+				desk.open("errands")
+				return
 			if desk.page=="errands":
-				desk.open("notes")
+				desk.notes.trains.back(desk)
 				return
 			if desk.cover.visible:
 				desk.cover.return_to_cover()

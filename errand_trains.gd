@@ -55,27 +55,113 @@ func ranked(s) -> Array:
 	rows.sort_custom(func(a,b): return a.score>b.score)
 	return rows
 
+# The sheet stays open over a paused station. Match the same job names
+# the player sees, and discard the selection on a fresh visit from Notes.
+const JOBS_PER_PAGE := 5
+var wanted := []
+var job_page := 0
+var return_key := -1
+var last_job := ""
+
+func matching(rows: Array) -> Array:
+	return rows.filter(func(row): return wanted.all(func(job): return job in row.jobs))
+
+func options(rows: Array) -> Dictionary:
+	var counts := {}
+	for row in matching(rows):
+		for job in row.jobs:
+			if job not in wanted: counts[job] = counts.get(job,0)+1
+	counts.sort()
+	return counts
+
 func turn(ui, step: int):
 	page += step
 	ui.open("errands")
 
+func pick(ui, index := 0):
+	job_page = index
+	ui.open("errand_pick")
+
+func choose(ui, job: String):
+	wanted.append(job)
+	page = 0
+	ui.open("errands")
+
+func back(ui):
+	if wanted.is_empty():
+		ui.open("notes")
+		return
+	last_job = wanted.pop_back()
+	var index := options(ranked(ui.s)).keys().find(last_job)
+	pick(ui,maxi(0,index)/JOBS_PER_PAGE)
+
+func picker(ui):
+	var counts := options(ranked(ui.s))
+	var jobs := counts.keys()
+	var pages := maxi(1,ceili(float(jobs.size())/JOBS_PER_PAGE))
+	ui.sheet.add_theme_constant_override("separation",7)
+	ui.heading("Find by errand    /    %d of %d"%[job_page+1,pages])
+	if wanted.is_empty():
+		ui.copy("Choose a job to see which trains can carry it today.")
+	else:
+		ui.copy("First errand    /    "+wanted[0]+"\nChoose a second job for the same train.")
+	for i in range(job_page*JOBS_PER_PAGE,mini(jobs.size(),(job_page+1)*JOBS_PER_PAGE)):
+		var job: String = jobs[i]
+		var count: int = counts[job]
+		ui.button(ui.sheet,"%s    /    %d train%s"%[job,count,"" if count==1 else "s"],choose.bind(ui,job))
+	if job_page+1<pages: ui.button(ui.sheet,"Next errands",pick.bind(ui,job_page+1))
+	if job_page>0: ui.button(ui.sheet,"Previous errands",pick.bind(ui,job_page-1))
+	ui.button(ui.sheet,"Back to trains    /    Esc",ui.open.bind("errands"),ui.INK)
+
+func inspect_trip(ui,key: int):
+	return_key = key
+	ui.preview_route(key)
+
 func build(ui, previous: String):
-	var rows := ranked(ui.s)
+	if previous not in ["errands","errand_pick","planner"]:
+		wanted.clear()
+		page = 0
+	var all_rows := ranked(ui.s)
+	var rows := matching(all_rows)
 	var pages := maxi(1,ceili(float(rows.size())/PER_PAGE))
-	page = clampi(page,0,pages-1) if previous=="errands" else 0
-	ui.sheet.add_theme_constant_override("separation",8)
+	page = clampi(page,0,pages-1)
+	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Errands by train    /    %d of %d"%[page+1,pages])
-	ui.copy("Passengers on the left, freight on the right. Choose a train to preview it. Your bookings stay in place until you confirm.")
+	if wanted.is_empty():
+		ui.copy("Passengers on the left, freight on the right. Preview any train. Bookings stay in place until you confirm.")
+	else:
+		ui.copy("Requested    /    "+"    +    ".join(wanted))
+		ui.label(ui.sheet,"Passengers    →    Freight         •         Preview only",16,ui.GREEN,true)
 	for i in range(page*PER_PAGE,mini(rows.size(),(page+1)*PER_PAGE)):
 		var row = rows[i]
 		var p: int = row.key/3
 		var f: int = row.key%3
 		var ticket := "    •    Changes ticket" if row.change else ""
 		var title := "%s    →    %s    /    $%d%s"%[ui.s.TOWNS[p],ui.s.TOWNS[f],ui.s.pair_quote(p,f),ticket]
-		ui.button(ui.sheet,title,ui.notes.visit.bind(ui,ui.preview_route.bind(row.key)),ui.RED if row.change else ui.GREEN)
-		var line := "    •    ".join(row.jobs.slice(0,3))
-		if row.jobs.size()>3: line += "    +%d more"%(row.jobs.size()-3)
-		ui.copy(line)
-	if page+1<pages: ui.button(ui.sheet,"Next trains",turn.bind(ui,1))
-	if page>0: ui.button(ui.sheet,"Previous trains",turn.bind(ui,-1))
-	ui.button(ui.sheet,"Station notes    /    Esc",ui.open.bind("notes"),ui.INK)
+		var link = ui.button(ui.sheet,title,ui.notes.visit.bind(ui,inspect_trip.bind(ui,row.key)),ui.RED if row.change else ui.GREEN)
+		link.set_meta("train",row.key)
+		var jobs: Array = row.jobs.filter(func(job): return job not in wanted)
+		var line := "    •    ".join(jobs.slice(0,3))
+		if jobs.size()>3: line += "    +%d more"%(jobs.size()-3)
+		if line: ui.copy(line if wanted.is_empty() else "Also    /    "+line)
+	var nav := HBoxContainer.new()
+	ui.sheet.add_child(nav)
+	if wanted.size()<2 and not options(all_rows).is_empty():
+		var label := "Find by errand" if wanted.is_empty() else "Add an errand"
+		ui.button(nav,label,pick.bind(ui)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if page+1<pages: ui.button(nav,"Next trains",turn.bind(ui,1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if page>0: ui.button(nav,"Previous trains",turn.bind(ui,-1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not nav.get_child_count(): nav.free()
+	var exit := "Station notes" if wanted.is_empty() else "Change errand"
+	ui.button(ui.sheet,exit+"    /    Esc",back.bind(ui),ui.INK)
+
+func focus(ui,choices: Array):
+	var target: Button = choices[0]
+	for choice in choices:
+		if ui.page=="errands" and return_key>=0 and choice.get_meta("train",-1)==return_key:
+			target = choice
+		elif ui.page=="errand_pick" and last_job and choice.text.begins_with(last_job+"    /"):
+			target = choice
+	last_job = ""
+	return_key = -1
+	target.grab_focus()

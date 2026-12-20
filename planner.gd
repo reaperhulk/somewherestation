@@ -15,6 +15,7 @@ var notes: Label
 var confirm: Button
 var comparison: Label
 var connections := {}
+var errand_labels := {}
 var inset
 
 func effects(s, p: int, f: int) -> Array:
@@ -260,7 +261,12 @@ func build(ui, previous: int):
 	build_grid(ui,s,previous)
 
 func instructions(ui,s):
-	if s.district.pledge>=0:
+	var finder = ui.notes.trains
+	if finder.return_key>=0 and not finder.wanted.is_empty():
+		if finder.wanted.size()==2: ui.sheet.add_theme_constant_override("separation",3)
+		for job in finder.wanted:
+			errand_labels[job] = ui.label(ui.sheet,"",16,ui.GREEN,true)
+	elif s.district.pledge>=0:
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
 	elif not s.celebrated and s.charter.waiting():
 		ui.copy("Click a numbered town or press its number to preview the missing passengers or freight.")
@@ -382,7 +388,10 @@ func build_grid(ui,s,previous: int):
 	ui.button(footer,"Compare    ·    F",ui.open.bind("compare")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if s.level<4:
 		ui.button(footer,"Building estimate    ·    B",ui.open.bind("estimate")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(footer,"Back to the train",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if ui.notes.trains.return_key>=0:
+		ui.button(footer,"Back to errands",ui.open.bind("errands"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		ui.button(footer,"Back to the train",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func update_fares():
 	for key in cells:
@@ -429,6 +438,13 @@ func preview(ui, key: int):
 	back.focus_neighbor_bottom = back.focus_next
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
+	if not errand_labels.is_empty():
+		var jobs: Array = ui.notes.trains.errands(s,p,f)
+		for job in errand_labels:
+			var fits: bool = job in jobs
+			var label: Label = errand_labels[job]
+			label.text = ("On this train    /    " if fits else "Left behind    /    ")+job
+			label.add_theme_color_override("font_color",Color(ui.GREEN if fits else ui.RED))
 	var details := effects(s,p,f)
 	var halt := juniper_job(s,key)
 	if halt: details.push_front("Juniper Halt    /    "+halt)
