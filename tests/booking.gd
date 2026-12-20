@@ -2287,6 +2287,21 @@ func check_keeps(room,path: String):
 	case_key(KEY_Z)
 	assert(game.at_bindings() and game.at_porch())
 	await capture("bindings")
+	if render and (selected.is_empty() or selected.has("bindings")):
+		var photo := root.get_texture().get_image()
+		for j in 6:
+			var y: float = .569+.61*display.book_height(display.volumes[j])
+			var local := Vector3(display.FIRST_BOOK+display.BOOK_STEP*j,y,.528)
+			var center := Vector2i(game.camera.unproject_position(display.to_global(local)))
+			var light := 0.
+			var dark := 1.
+			for x in range(-12,13):
+				for dy in range(-9,10):
+					var value := photo.get_pixelv(center+Vector2i(x,dy)).get_luminance()
+					light = maxf(light,value)
+					dark = minf(dark,value)
+			print("BINDING ",j+1," label contrast ",light-dark)
+			assert(light-dark>.20)
 	for i in 6:
 		var point := Vector3(display.FIRST_BOOK+display.BOOK_STEP*i,.68,.522)
 		var pixel: Vector2 = game.camera.unproject_position(display.to_global(point))

@@ -165,7 +165,7 @@ func oil_lamp():
 
 # The last .36 units of the bench are clear of Pepper's ears.
 # Bindings face the platform in the order the players sent the books.
-const BINDINGS := Vector3(-.624,.681,.498)
+const BINDINGS := Vector3(-.657,.681,.498)
 const FIRST_BOOK := -.795
 const BOOK_STEP := .055
 
@@ -191,15 +191,18 @@ func bindings():
 		var key: int = volumes[i]
 		var x := FIRST_BOOK+BOOK_STEP*i
 		var h := book_height(key)
-		tool.set_uv(Vector2(-1.25,h))
 		var center := Vector3(x,.569+h*.5,.444)
 		plank(center,Vector3(.042,h-.01,.132),"d9af73")
 		for side in [-1,1]:
 			plank(center+Vector3(side*.023,0,0),Vector3(.004,h,.148),dye[key])
+		tool.set_uv(Vector2(-1.25,h))
 		plank(center+Vector3(0,0,.072),Vector3(.042,h,.012),dye[key])
+		tool.set_uv(Vector2(-1,0))
 		for along in [.026,h-.029]:
 			plank(Vector3(x,.569+along,.525),Vector3(.044,.006,.006),GOLD)
+		tool.set_uv(Vector2(-1.375,h))
 		plank(Vector3(x,.569+h*.61,.525),Vector3(.023,.026,.006),CREAM)
+		tool.set_uv(Vector2(-1,0))
 		if marked&(1<<key):
 			# A ribbon leaves the page block and folds over the top band.
 			var silk: String = ["e85634","36bfa0","5ca9ed"][key%3]
