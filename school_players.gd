@@ -113,7 +113,7 @@ func perform(model, edition: int, seconds: float):
 
 func sync(model, music, camera):
 	if music.playing and camera.position.distance_squared_to(FEET[0])<225.:
-		var edition: int = music.SCHOOL.find(music.stream.resource_path)
+		var edition: int = music.school_edition()
 		if edition>=0 and camera.is_position_in_frustum(FEET[0]+Vector3.UP*.4):
 			perform(model,edition,music.get_playback_position())
 			return

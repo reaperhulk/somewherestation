@@ -3045,6 +3045,7 @@ func run():
 	await check_map()
 	await check_final_connections()
 	await check_flyer()
+	await check_seed_reel()
 	await check_counter()
 	await check_branch_jobs()
 	await check_players()
@@ -9683,3 +9684,55 @@ func check_mail_jobs():
 		assert(s.mailbag.selected==-i and s.mailbag.post.order()==["f","fp"][i])
 		game._process(game.canyon.duration+.1)
 	assert(s.bluff_street.dates[4]==31 and s.bluff_street.dates[2]==32)
+
+func check_seed_reel():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 26
+	s.level = 4
+	s.stamps = [3,3,3]
+	s.celebrated = true
+	s.seeds.dates = [22,23,24,25]
+	game.build_shop(4)
+	game.refresh()
+	var reel = s.seeds.reel
+	for job in [1,0,2,3]:
+		case_key(KEY_E,true)
+		press("Listen to the class")
+		if job==1: await capture("reel-class")
+		press("The Seed Tin Reel")
+		if job==3: break
+		if job==1:
+			await capture("reel-first")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="school_music")
+			press("The Seed Tin Reel")
+		press(reel.JOBS[job])
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.reel==job)
+		if job==2: await capture("reel-ticket")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="reel")
+		press(reel.JOBS[job])
+		press("Book both fares")
+		press("Fill the tender")
+		game.record_train = true
+		press("Depart")
+		game.record_train = false
+		assert(game.moving and game.branch_line()==game.east and reel.dates[job]==s.day-1)
+		if job==2: assert(game.porch_music.stream.resource_path==reel.TRACKS[1])
+		game.porch_music.silence()
+		game._process(game.east.duration+.1)
+	await capture("reel-program")
+	press("Watch the reel")
+	assert(ui.page=="" and game.porch_music.playing and game.porch_music.stream.resource_path==reel.TRACKS[1])
+	assert(s.day==29 and game.distance==3.2 and game.porch_music.school_edition()==2)
+	game._process(.02)
+	var model = game.cottonwood.plots
+	assert(model.players.active)
+	model.players.perform(model,2,3.85)
+	await capture("reel-porch")
+	game.porch_music.silence()

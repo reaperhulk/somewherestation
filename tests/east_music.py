@@ -86,8 +86,8 @@ for bar in range(2, 16):
 bass = band.mix.copy()
 
 
-def render(name, parts):
-    band.mix[:] = backing + parts
+def render(name, parts, bed=backing):
+    band.mix[:] = bed + parts
     band.save(name)
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", f"audio/{name}.ogg",
                                    "-f", "f32le", "-"])
@@ -113,3 +113,48 @@ for solo in (coach, freight):
             assert rms > .019
         else:
             assert rms < .009
+
+# The Seed Tin Reel. Keep Ben's jug and the mandolin's pick strokes in
+# step with the porch animation. Two soloists trade four-bar phrases.
+reel = [
+    [71,74,76,74,71,67,69,71], [72,76,79,76,72,67,64,67],
+    [71,69,67,62,59,62,67,71], [69,66,62,66,69,72,71,69],
+    [67,71,76,79,78,76,74,71], [72,67,64,67,72,76,74,72],
+    [69,74,72,69,66,62,64,66], [67,71,74,71,67,0,0,0],
+    [74,71,67,71,74,79,78,74], [76,72,67,64,60,64,67,72],
+    [71,74,71,67,62,59,62,67], [], [],
+    [64,67,72,76,79,76,72,67], [66,69,74,78,76,74,72,69],
+    [67,71,74,79]
+]
+band.mix.fill(0)
+for bar, phrase in enumerate(reel):
+    if not phrase:
+        continue
+    start = .1+bar*1.6
+    root, low, mid, high = chords[bar%8]
+    for tick, key in enumerate([root, high, low, mid, root+7, mid, low, high][:len(phrase)]):
+        band.play(start+tick*.2, key, .41, .24 if tick%4==0 else .13, -.29, "guitar")
+        if bar in (0, 15):
+            continue
+        # A handful of dry beans glances off the tin in short clusters.
+        first = round((start+tick*.2-.025)*band.RATE)
+        t = np.arange(round(.12*band.RATE))/band.RATE
+        grains = band.rng.normal(size=len(t))
+        hiss = np.diff(grains, prepend=0)*np.exp(-27*t)*np.minimum(1, t*170)
+        band.mix[first:first+len(t)] += (hiss*(.024 if tick%4==2 else .009))[:, None]*[.65,1]
+rhythm = band.mix.copy()+bass+mandolin
+takes = []
+for name, first, second in [("reel_coach","flute","reed"), ("reel_tins","reed","flute")]:
+    band.mix[:] = rhythm
+    for bar, phrase in enumerate(reel):
+        voice = first if bar in (0,1,2,3,8,9,10) else second
+        for tick, key in enumerate(phrase):
+            if not key:
+                continue
+            length = .63 if (bar,tick) in ((7,4),(15,3)) else .157
+            band.play(.114+bar*1.6+tick*.2, key, length,
+                      .148 if voice=="flute" else .12, .24, voice)
+    takes.append(render(name, band.mix, bed=0))
+for take in takes:
+    assert abs(take[round(18.6*band.RATE):round(20.8*band.RATE)]).max() < .003
+assert np.sqrt(np.mean((takes[0]-takes[1])**2)) > .04

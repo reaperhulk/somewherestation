@@ -617,7 +617,7 @@ func orchard_view(i := -1):
 
 func players_view():
 	reset_view()
-	if not porch_music.playing or porch_music.stream.resource_path not in porch_music.SCHOOL:
+	if not porch_music.playing or porch_music.school_edition()<0:
 		porch_music.school(self,2)
 	focus = view_book.PLAYERS_FOCUS
 	distance = 1.85
@@ -743,6 +743,7 @@ func act(i):
 			if east and east.active:
 				if flyer and flyer.active: service.seeds.depart(self)
 				elif flats and flats.active: service.packing.listen(self,flats.tune)
+				elif service.seeds.reel.dates[2]==service.day-1: service.seeds.reel.play(self)
 				elif east.harvest: service.orchard.listen(self)
 				else: porch_music.school(self,east.arrangement)
 			elif bend_stop and bend_stop.active: porch_music.begin(self,load(porch_music.CLINIC) if bend_stop.lullaby else porch_music.BEND)
@@ -1302,6 +1303,9 @@ func _unhandled_input(event):
 				return
 			if desk.page=="packing_story":
 				desk.open("packing")
+				return
+			if desk.page=="reel":
+				desk.open("school_music")
 				return
 			if desk.page in ["packing","school_music"]:
 				desk.open("east")

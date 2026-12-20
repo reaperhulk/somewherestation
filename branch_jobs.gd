@@ -20,7 +20,7 @@ func ranked(s) -> Array:
 	if s.district.pledge>=0 or s.album.selected>=0: return rows
 	var trip := {"celebrated":s.celebrated,"mailbag":s.mailbag,"done":7,"day":s.day,"level":s.level,"stamps":s.stamps,"album":s.album,
 		"district":s.district,"little":s.little,"bluff_street":s.bluff_street,
-		"parcels":s.parcels,"concert":s.concert,"orchard":s.orchard}
+		"parcels":s.parcels,"concert":s.concert,"orchard":s.orchard,"seeds":s.seeds}
 	for key in 9:
 		var p := key/3
 		var f := key%3
@@ -76,6 +76,8 @@ func ranked(s) -> Array:
 		var change: bool = s.manifest[0] not in [-1,p] or s.manifest[1] not in [-1,f]
 		var ordinary := "bend" if Bend.eligible(trip) else "local"
 		var jobs := {"west":west,"east":east+visitors,"halt":halt}
+		var reel: int = s.seeds.reel.pending(trip) if East.eligible(trip) else -1
+		if reel>=0: jobs.east.push_front(s.seeds.reel.JOBS[reel])
 		jobs[ordinary] = outbound
 		var post = s.mailbag.post
 		var kind := -1
@@ -101,6 +103,7 @@ func ranked(s) -> Array:
 			if train in ["east","flyer","flats"]: list.append_array(outbound)
 			var rank := (0 if change else 1000)+list.size()*10-key
 			var offer := {"key":key,"train":train,"items":list,"change":change,"rank":rank}
+			if train=="east" and reel>=0: offer.reel = reel
 			if train=="canyon" and kind>=0:
 				offer.voice = post.VOICES[kind][post.counts()[kind]]
 			# The Limited can collect a parcel, but its westbound leg
@@ -144,7 +147,7 @@ func turn(ui, step: int):
 	ui.open("branch_jobs")
 
 func choose(ui, row: Dictionary):
-	ticket_origin = ui.page if ui.page in ["playbill","west","east","crossing","packing","bend","atlas"] else "branch_jobs"
+	ticket_origin = ui.page if ui.page in ["reel","playbill","west","east","crossing","packing","bend","atlas"] else "branch_jobs"
 	selected = row
 	ui.open("job_ticket")
 
@@ -213,6 +216,10 @@ func ticket(ui):
 	var f: int = selected.key%3
 	ui.heading(TRAINS[selected.train]+"    /    "+TIMES[selected.train]+" seconds")
 	ui.copy("%s passengers    •    %s freight    •    +$%d"%[s.TOWNS[p],s.TOWNS[f],s.pair_quote(p,f)])
+	if selected.has("reel"):
+		var concert = s.seeds.reel
+		var first: int = selected.reel if concert.dates.count(0)==3 else concert.lead()
+		ui.copy("The Seed Tin Reel    •    The "+concert.LEADS[first]+" plays first.")
 	if selected.train=="canyon":
 		var post = s.mailbag.post
 		if selected.has("voice"):
@@ -246,5 +253,5 @@ func ticket(ui):
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
-	var back := {"atlas":"Railway map","bend":"Silver Bend","playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","branch_jobs":"Town work"}
+	var back := {"reel":"The Seed Tin Reel","atlas":"Railway map","bend":"Silver Bend","playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","branch_jobs":"Town work"}
 	ui.button(ui.sheet,back[ticket_origin],ui.open.bind(ticket_origin),ui.INK)

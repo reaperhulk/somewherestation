@@ -11,6 +11,7 @@ func _init():
 	assert(check_hill_post())
 	assert(check_dock_chimes())
 	assert(check_school_requests())
+	assert(check_seed_reel())
 	assert(check_exchange())
 	assert(check_orchard())
 	assert(check_bluff_street())
@@ -3194,4 +3195,42 @@ func check_last_connections() -> bool:
 	held.album.selected = -1
 	held.district.pledge = 0
 	assert(board.connections(held).is_empty())
+	return true
+
+func check_seed_reel() -> bool:
+	var board = preload("res://branch_jobs.gd").new()
+	for first in 2:
+		var s = Service.new()
+		s.day = 22
+		s.level = 4
+		s.stamps = [3,3,3]
+		s.celebrated = true
+		assert(s.book_pair(1,2) and s.serve(2) and s.dispatch(false,true)>0)
+		assert(s.seeds.reel.dates==[0,0,0])
+		for key in s.seeds.PAIRS:
+			assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch(false,true,false,false,true)>0)
+		for mode in [[false,false,false],[true,true,false],[true,false,true]]:
+			assert(s.book_pair(1,2) and s.serve(2) and s.dispatch(false,mode[0],false,mode[1],mode[2])>0)
+		assert(s.book_pair(1,1) and s.serve(2) and s.dispatch(false,true)>0)
+		assert(s.seeds.reel.dates==[0,0,0])
+		var days := [0,0,0]
+		for i in [first,1-first,2]:
+			var reel = s.seeds.reel
+			var offers = board.ranked(s).filter(func(row): return row.has("reel"))
+			assert(offers.size()==(2 if i==first else 1))
+			var row = offers.filter(func(r): return r.reel==i).front()
+			assert(row.train=="east" and row.items[0]==reel.JOBS[i])
+			assert(s.book_pair(row.key/3,row.key%3) and s.serve(2))
+			days[i] = s.day
+			var fare: int = s.quote()
+			assert(s.dispatch(false,true)==fare and reel.entry(i) in s.register.entries[0].notes)
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.try_restore(SLOT)==1 and s.seeds.reel.dates==days and s.seeds.reel.lead()==first)
+		assert(not board.ranked(s).any(func(r): return r.has("reel")))
+		for bad in [[1,0,0],[0,0,days[2]],[days[0],days[0],0],[days[1],days[0],days[2]],[0,s.day,0],null]:
+			var copy = preload("res://seed_reel.gd").new()
+			copy.restore(s,bad)
+			assert(copy.dates==[0,0,0])
+	DirAccess.remove_absolute(SLOT)
 	return true

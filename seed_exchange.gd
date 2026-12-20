@@ -18,6 +18,7 @@ const LETTERS := [
 const SONGS := ["A Pocketful of Seeds","Sun on the Wall"]
 const TRACKS := ["res://audio/flyer.ogg","res://audio/sun_wall.ogg"]
 var dates := []
+var reel := preload("res://seed_reel.gd").new()
 # Positive days mark sunflower deliveries, negative days mark runner beans.
 var lamps := []
 const SHOPS := ["Freight office","General store","Copper Hotel"]

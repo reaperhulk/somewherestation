@@ -1024,6 +1024,7 @@ func open(which: String):
 			game.Through.music_page(self)
 		"limited":
 			game.Through.page(self)
+		"reel": s.seeds.reel.page(self)
 		"school_music":
 			game.porch_music.school_page(self)
 		"east":

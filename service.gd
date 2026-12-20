@@ -388,6 +388,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
+	if east and not (west or flyer or water): seeds.reel.deliver(self,notes)
 	if flyer and east and not west: seeds.deliver(self,notes)
 	if canyon:
 		notes.append("Canyon Mail    •    "+mailbag.stamp(self))
@@ -583,6 +584,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","concert",concert)
 		data.set_value("station","musicians",exchange.dates)
 	if seeds.dates.size(): data.set_value("station","seed_exchange",seeds.dates)
+	if seeds.reel.dates.count(0)<3: data.set_value("station","seed_reel",seeds.reel.dates)
 	if seeds.lamps.size(): data.set_value("station","street_flowers",seeds.lamps)
 	if seeds.dates.size()==4: data.set_value("station","harvest_parts",seeds.parts)
 	if packing.verses: data.set_value("station","cup_verses",packing.verses)
@@ -822,6 +824,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	seeds = preload("res://seed_exchange.gd").new()
 	seeds.restore(self,data.get_value("station","seed_exchange",[]),data.get_value("station","harvest_parts",15))
+	seeds.reel.restore(self,data.get_value("station","seed_reel",[]))
 	seeds.restore_lamps(self,data.get_value("station","street_flowers",[]))
 	mailbag = preload("res://canyon_letters.gd").new()
 	mailbag.restore(self,data.get_value("station","canyon_letters",[]),data.get_value("station","canyon_seal",-1))

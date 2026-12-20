@@ -35,6 +35,10 @@ func silence():
 func unavailable(game) -> bool:
 	return game.muted or not level or game.special or game.projection or game.band.playing or game.desk.fiddle or game.desk.page in ["mandolin","sounder","day_off"]
 
+func school_edition() -> int:
+	if stream.resource_path in preload("res://seed_reel.gd").TRACKS: return 2
+	return SCHOOL.find(stream.resource_path)
+
 func school(game, edition: int, compare := false):
 	if unavailable(game): return
 	var offset := 0.
@@ -56,6 +60,8 @@ func school_page(ui):
 	ui.button(views,"Visit the schoolhouse",ui.view.bind(ui.game.school_view),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(views,"Watch the players",ui.view.bind(ui.game.players_view)).disabled = off
 	ui.button(ui.sheet,"Stop music",silence)
+	if ui.s.seeds.dates.size()==4:
+		ui.button(ui.sheet,"The Seed Tin Reel    /    %d of 3"%(3-ui.s.seeds.reel.dates.count(0)),ui.open.bind("reel"))
 	ui.button(ui.sheet,"East line",ui.open.bind("east"),ui.INK)
 
 func depart(game, shops: int, halt := false, shop := -1):
