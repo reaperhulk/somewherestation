@@ -13,11 +13,19 @@ var amount := 0.
 var lever := 0
 var target := 0
 var rod := 0
+var local_track: MeshInstance3D
+var west_track: MeshInstance3D
+const STROKE := .062
+
+func link(main: MeshInstance3D, branch: MeshInstance3D):
+	local_track = main
+	west_track = branch
+	pose()
 
 func part(p: Vector3, size: Vector3, paint: String, tilt := 0., glow := 0.):
 	parts.append([Transform3D(Basis(Vector3.FORWARD,tilt).scaled_local(size),p),Color(paint).srgb_to_linear(),glow])
 
-func build(section: Curve3D):
+func build(section: Curve3D, creek := false):
 	transform = section.sample_baked_with_rotation(1.1)
 	visibility_range_end = 22.
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -52,9 +60,16 @@ func build(section: Curve3D):
 	part(Vector3(0,1.333,0),Vector3(.19,.12,.12),"ff541a",0.,.77)
 	part(Vector3(0,1.473,0),Vector3(.109,.066,.109),BRASS)
 	rod = parts.size()
-	part(Vector3(-.29,.125,0),Vector3(1.54,.02,.056),"403735")
-	for side in [-1,1]:
-		part(Vector3(.28*side,.14,0),Vector3(.097,.03,.09),BRASS)
+	if creek:
+		# Run between the ties below both rail feet. Brass clips rise
+		# only at the moving ends of the two switch blades.
+		part(Vector3(-.34,.08,-.076),Vector3(1.53,.021,.048),"403735")
+		for x in [-.299,.359]:
+			part(Vector3(x,.104,-.076),Vector3(.038,.043,.042),BRASS)
+	else:
+		part(Vector3(-.29,.125,0),Vector3(1.54,.02,.056),"403735")
+		for side in [-1,1]:
+			part(Vector3(.28*side,.14,0),Vector3(.097,.03,.09),BRASS)
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_colors = true
@@ -75,7 +90,12 @@ func pose():
 	var t := smoothstep(0.,1.,amount)
 	var handle := Transform3D(Basis(Vector3.UP,PI*.5)*Basis(Vector3.FORWARD,lerpf(.19,2.95,t)),AXLE)
 	var mast := Transform3D(Basis(Vector3.UP,PI*.5*t),BASE)
-	var slide := Transform3D(Basis.IDENTITY,Vector3.RIGHT*lerpf(-.056,.056,t))
+	var stroke := STROKE if local_track else .112
+	var slide := Transform3D(Basis.IDENTITY,Vector3.RIGHT*stroke*(t-.5))
+	if local_track:
+		var step := Vector2(basis.x.x,basis.x.z)*(STROKE/3.)
+		local_track.set_instance_shader_parameter("throw_step",step*t)
+		west_track.set_instance_shader_parameter("throw_step",step*(t-1.))
 	for i in range(lever,parts.size()):
 		var pivot := handle if i<target else (mast if i<rod else slide)
 		multimesh.set_instance_transform(i,pivot*parts[i][0])

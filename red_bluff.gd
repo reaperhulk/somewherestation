@@ -108,7 +108,7 @@ func alignment(oval: Curve3D):
 func build(game):
 	alignment(game.path)
 	add_child(stand)
-	stand.build(section)
+	stand.build(section,true)
 	var terrain := preload("res://valley.gd").new()
 	var model := Model.new()
 	add_child(model)
@@ -116,7 +116,7 @@ func build(game):
 	add_child(ridge)
 	add_child(brush)
 	ground(terrain,model)
-	lay(game,model,terrain)
+	lay(game,model,terrain,stand)
 	depot(model)
 	model.finish(true)
 	deck = model.batches[0].mesh.material

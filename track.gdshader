@@ -1,11 +1,18 @@
 shader_type spatial;
 
 uniform sampler2D rolled : repeat_enable, filter_linear_mipmap;
+instance uniform vec2 throw_step = vec2(0.);
 uniform float spacing = 12.;
 uniform sampler2D ballast : repeat_enable, filter_linear_mipmap;
 
 // Gravel extends slightly beyond [0,1]. Only rail vertices use 2–5.
 void vertex() {
+	// Higher U bands encode the three moving cross sections.
+	if (UV.x>8.) {
+		float weight = floor(UV.x*.125);
+		VERTEX.xz += throw_step*weight;
+		UV.x -= 8.*weight;
+	}
 	float band = floor((UV.x+0.5)*0.5);
 	COLOR.r = band*0.5;
 	UV.x -= 2.*band;

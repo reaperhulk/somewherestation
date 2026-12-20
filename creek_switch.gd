@@ -2,6 +2,8 @@ extends PanelContainer
 
 # Optional dispatch desk. Route selection is a preview until departure.
 var ui
+var detail := false
+var inspect: Button
 var caption: Label
 var send: Button
 var previous := preload("res://view_book.gd").new()
@@ -18,8 +20,13 @@ func show_switch(desk):
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",12)
 	add_child(stack)
-	caption = ui.label(stack,"",18,ui.HONEY,true)
+	var top := HBoxContainer.new()
+	stack.add_child(top)
+	caption = ui.label(top,"",18,ui.HONEY,true)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inspect = ui.button(top,"Points    /    Space",toggle_view)
+	inspect.focus_mode = Control.FOCUS_NONE
 	var keys := HBoxContainer.new()
 	stack.add_child(keys)
 	keys.add_theme_constant_override("separation",10)
@@ -34,6 +41,23 @@ func show_switch(desk):
 	offset_top -= 24.
 	offset_bottom -= 24.
 	g.reset_view()
+	frame()
+
+func toggle_view():
+	detail = not detail
+	inspect.text = "Stand    /    Space" if detail else "Points    /    Space"
+	frame()
+
+func frame():
+	var g = ui.game
+	if detail:
+		var stand = g.bluff.stand
+		g.focus = stand.transform*Vector3(-.09,.12,.07)
+		g.distance = 2.49
+		g.yaw = stand.rotation.y+.32
+		g.pitch = 1.08
+		g.update_view()
+		return
 	g.focus = g.bluff.stand.transform*Vector3(-.24,.54,-.54)
 	g.distance = 5.75
 	g.yaw = -1.82
@@ -67,6 +91,7 @@ func cancel():
 func depart():
 	if send.disabled: return
 	var west: bool = ui.game.bluff.stand.west
+	if detail: toggle_view()
 	leave()
 	if west: ui.game.run_west(false)
 	else: ui.game.act(3)
@@ -78,4 +103,5 @@ func handle(event):
 		KEY_2,KEY_RIGHT: choose(true)
 		KEY_ENTER,KEY_KP_ENTER: depart()
 		KEY_ESCAPE: cancel()
+		KEY_SPACE: toggle_view()
 		KEY_M: ui.game.toggle_sound()

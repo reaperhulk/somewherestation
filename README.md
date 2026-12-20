@@ -440,7 +440,7 @@ At dusk, orbit around the freight house to see the high windows over the trunks.
 - The longer run takes about 26½ seconds. The camera follows the train and settles on the booked car during a three-second stop. The boxcar gets the dock when both bookings are for Red Bluff. Press **F** to leave the ride camera. The train returns along the original east tunnel track.
 - For a freight stop, book **Red Bluff freight**. The boxcar opens and two loaded carts roll down the brass runners into separate bays. A lost-property return adds a third cart in the middle. You can stay on the ride camera for a close-up or keep watching from trackside. The carts stay on the dock until the train reaches home.
 - For a passenger stop, send Red Bluff passengers with freight for Cottonwood or Silver Bend. Stay in the ride camera for a view from the depot steps. The booked party backs down the coach steps with its luggage, then turns toward you. The last traveler waves. **F** leaves or rejoins the ride. The cab, driving wheels and trackside cameras keep their own angles.
-- To watch from the trestle, choose **6 → Work the creek switch**. Press **1** for the local curve (green bar) or **2** for Red Bluff (red diamond). You can try either before booking. **Esc** returns to your previous view without changing your ticket. With a valid booking, press **Return** to depart, then **F** to ride along.
+- To watch from the trestle, choose **6 → Work the creek switch**. Press **1** for the local curve (green bar) or **2** for Red Bluff (red diamond). You can try either before booking. Press **Space** or click **Points** to look straight down the rails. Use **1** and **2** to watch the blades slide across, then **Space** to return to the stand. **Esc** returns to your previous view without changing your ticket. With a valid booking, press **Return** to depart, then **F** to ride along.
 - Either route advances one day and pays the quoted fare once at dispatch. Reloading an in-progress trip resumes at the home platform.
 
 ### Build Bluff Street
@@ -1431,6 +1431,12 @@ The next comparison used the same settings with the creek switch installed. Both
 | Return junction | 67,390 → 65,470 | 86,742 → 84,246 | 98,930 → 95,858 |
 | Whole railway | 108,782 → 106,862 | 113,014 → 111,094 | 115,484 → 113,564 |
 | Red Bluff dock | 71,336 → 69,416 | 80,622 → 78,126 | 107,538 → 103,890 |
+
+[Watch the creek switch move](docs/throw.mp4). At the outbound junction the lever, target, rod and two tapered rails move together over 0.48 seconds. The [local setting](docs/points-local.png) closes the left blade. The [Red Bluff setting](docs/points-west.png) closes the right. The connecting rod passes between two ties underneath the rails. Leaving this close-up to dispatch restores the wider camera before the locomotive reaches the switch.
+
+The desk suite checks both rail tips and samples tread support every centimetre for three metres along each route. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/points.gd -- --integration` for the two settings, stand and board on every preset. Against c1b4f4c the two track meshes together submitted 12 fewer visible triangles in all twelve Linux software Vulkan views, with unchanged draw and shadow counts. The point positions use a vertex shader and only two parameters change during the throw. These counts do not measure Mac frame time.
+
+Run `godot --resolution 1280x720 --write-movie build/throw.avi --fixed-fps 24 -s tests/points.gd -- --integration --film` to record the lever and blades with sound.
 
 Run `bash tests/render.sh creek-fan creek-merge creek-passing` on Linux with a Vulkan display to review the two junctions and the approaching train. The rendered test reads the shared ties back from the mesh and checks both sets of rail seats against the train paths.
 

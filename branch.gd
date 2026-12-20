@@ -74,7 +74,7 @@ static func stringers(path: Curve3D, model, start: float, end: float):
 		var yaw := Vector3.FORWARD.signed_angle_to(q-p,Vector3.UP)
 		model.part((p+q)*.5,Vector3(.15,.19,p.distance_to(q)+.012),model.WOOD,Vector3(0,yaw,0))
 
-func lay(game, model, terrain):
+func lay(game, model, terrain, points = null):
 	add_child(track)
 	track.open_ends = true
 	var span := section.get_baked_length()
@@ -103,7 +103,15 @@ func lay(game, model, terrain):
 			previous = Transform3D.IDENTITY
 		if i*step>=start and i*step<=end:
 			model.part(frame.origin+Vector3.UP*.074,Vector3(1.15,.08,.13),model.WOOD,rot,5,8)
-	track.build(section,bridges)
+	if points:
+		var main = game.scenery.track
+		var start_tie := roundi(departure*main.trestles.size()/game.path.get_baked_length())
+		main.build(game.path,main.trestles,start_tie)
+		var step_main: float = game.path.get_baked_length()/main.trestles.size()
+		track.build(section,bridges,0,game.path.sample_baked_with_rotation(start_tie*step_main))
+		points.link(main,track)
+	else:
+		track.build(section,bridges)
 	sound_joints(game)
 
 func sound_joints(game):

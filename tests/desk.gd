@@ -7001,6 +7001,57 @@ func check_round_letters():
 	assert(not game.nocturne)
 	for frame in 4: await process_frame
 
+# Reconstruct the two running surfaces at either end of the throw.
+# The selected tongue is closed, while the opposite one is clear of
+# the wheel. The stock rail carries the tread ahead of both tips.
+func tread_supported(surface: TriangleMesh, frame: Transform3D, side: float) -> bool:
+	for radius in [.39,.40,.415,.43]:
+		var p := frame*Vector3(radius*side,0,0)
+		var hit := surface.intersect_segment(p+Vector3.UP*.3,p)
+		if hit and is_equal_approx(hit.position.y,.18): return true
+	return false
+
+func check_points(game):
+	var line = game.bluff
+	var stand = line.stand
+	for west in [false,true]:
+		var faces := PackedVector3Array()
+		var tips := PackedVector3Array()
+		for tr in [game.scenery.track,line.track]:
+			var arrays = tr.mesh.surface_get_arrays(0)
+			var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var shift: float = (float(west)-float(tr==line.track))*stand.STROKE
+			var first := INF
+			var tip := Vector3.ZERO
+			for j in pos.size():
+				if uv[j].x<8.: continue
+				var w := floorf(uv[j].x/8.)/3.
+				pos[j] += stand.basis.x*shift*w
+				if uv[j].y<first and fmod(uv[j].x,8.)==(5. if tr==line.track else 4.):
+					first = uv[j].y
+					tip = pos[j]
+			assert(first<INF)
+			tips.append(tip)
+			for idx in arrays[Mesh.ARRAY_INDEX]: faces.append(pos[idx])
+		var surface := TriangleMesh.new()
+		assert(surface.create_from_faces(faces))
+		for i in 2:
+			# Probe the adjacent stock rail at the tip and in the open gap.
+			var outward: Vector3 = stand.basis.x*(2*i-1)
+			for d in [.001,.025]:
+				var p: Vector3 = tips[i]+outward*d
+				var hit := surface.intersect_segment(p+Vector3.UP*.03,p-Vector3.UP*.03)
+				var closed: bool = west==bool(i)
+				if d==.025: assert(hit.is_empty()!=closed)
+				if d==.001: assert(hit.is_empty(),"tip clearance %d"%i)
+		var path: Curve3D = line.section if west else game.path
+		var start: float = 0. if west else line.departure
+		for step in 301:
+			var frame := path.sample_baked_with_rotation(start+.01*step)
+			for side in [-1.,1.]:
+				assert(tread_supported(surface,frame,side),"No tread support on %s at %d side %d"%[west,step,side])
+
 func check_red_bluff():
 	game.free()
 	game = preload("res://station.tscn").instantiate()
@@ -7102,10 +7153,17 @@ func check_red_bluff():
 		game.reset_view()
 		game.update_view()
 	var surface := TriangleMesh.new()
-	assert(surface.create_from_faces(branch.track.mesh.get_faces()))
+	check_points(game)
+	assert(surface.create_from_faces(branch.track.mesh.get_faces()+game.scenery.track.mesh.get_faces()))
 	for i in range(1,600):
-		var frame: Transform3D = branch.section.sample_baked_with_rotation(branch.section.get_baked_length()*i/600.)
+		var station: float = branch.section.get_baked_length()*i/600.
+		var frame: Transform3D = branch.section.sample_baked_with_rotation(station)
 		for side in [-1,1]:
+			# At the switch the wheel bears on the stock rail, the thin
+			# blade or both. Elsewhere the full head covers the gauge line.
+			if station<1.2:
+				assert(tread_supported(surface,frame,side))
+				continue
 			var p: Vector3 = frame*Vector3(.38*side,0,0)
 			var hit := surface.intersect_segment(p+Vector3.UP*.3,p)
 			assert(not hit.is_empty() and is_equal_approx(hit.position.y,.18))
@@ -7118,11 +7176,21 @@ func check_red_bluff():
 	press("Work the creek switch")
 	assert(ui.page=="creek_switch" and not ui.controls.visible and ui.switch_panel.send.disabled)
 	await capture("creek-local")
+	case_key(KEY_SPACE)
+	assert(ui.switch_panel.detail)
+	await capture("points-local")
 	case_key(KEY_2)
 	game._process(.24)
 	assert(is_equal_approx(branch.stand.amount,.5))
+	if render:
+		var a: Vector2 = game.scenery.track.get_instance_shader_parameter("throw_step")
+		var b: Vector2 = branch.track.get_instance_shader_parameter("throw_step")
+		assert(a.is_equal_approx(-b) and is_equal_approx(6.*a.length(),branch.stand.STROKE))
 	game._process(.3)
 	assert(branch.stand.amount==1.)
+	await capture("points-west")
+	ui.switch_panel.inspect.pressed.emit()
+	assert(not ui.switch_panel.detail)
 	await capture("creek-west")
 	case_key(KEY_ENTER)
 	assert(not game.moving and s.day==4)

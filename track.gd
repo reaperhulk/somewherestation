@@ -31,7 +31,7 @@ func frames(path: Curve3D, count: int, start: float, end: float) -> Sweep:
 
 # Sweep one face at a time so successive triangles share their last edge.
 # V counts ties. The three disjoint U ranges identify gravel, web and head.
-func strip(surface: SurfaceTool, sweep: Sweep, section: PackedVector2Array, rail: bool):
+func strip(surface: SurfaceTool, sweep: Sweep, section: PackedVector2Array, rail: bool, blade := 0.):
 	for j in 3:
 		var edge := section[j+1]-section[j]
 		var normal := Vector3(-edge.y,edge.x,0).normalized()
@@ -42,26 +42,47 @@ func strip(surface: SurfaceTool, sweep: Sweep, section: PackedVector2Array, rail
 			surface.set_tangent(Plane(frame.basis*across,1.))
 			surface.set_normal(frame.basis*normal)
 			var at := sweep.stations[i]
+			# Each blade tapers towards the stock rail. Three two-tie
+			# spans carry the throw, then the heel stays fixed.
+			var weight := clampf(3.-.5*(at-sweep.stations[1]),0.,3.) if blade else 0.
 			for k in 2:
 				var point := section[j+k]
-				surface.set_uv(Vector2(u+k if rail else point.x/1.18+0.5,at))
+				if weight:
+					var centre := .38*blade
+					if i==0: point.x = lerpf(centre,point.x,.22)+blade*.011
+					else: point.x += (centre-point.x)*weight*.18+blade*.004*weight
+				surface.set_uv(Vector2(u+k+8.*weight if rail else point.x/1.18+0.5,at))
 				surface.add_vertex(frame*Vector3(point.x,point.y,0))
 			if i>0:
 				for offset in [-2,1,-1,-2,0,1]:
 					surface.add_index(index+offset)
 			index += 2
 
-func build(path: Curve3D, bridges: PackedByteArray):
+func build(path: Curve3D, bridges: PackedByteArray, turnout := -1, lead := Transform3D.IDENTITY):
 	trestles = bridges
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	index = 0
 	var rails := frames(path,bridges.size(),0,bridges.size())
+	# Share the cut edge exactly, including the local curve's tangent.
+	if open_ends and turnout>=0: rails.samples[0] = lead
 	for x in [-0.38,0.38]:
-		strip(surface,rails,PackedVector2Array([
+		var profile := PackedVector2Array([
 			Vector2(x-0.024,0.102),Vector2(x-0.03,0.18),
 			Vector2(x+0.03,0.18),Vector2(x+0.024,0.102)
-		]),true)
+		])
+		if turnout>=0 and ((x>0.)==open_ends):
+			# The two outside rails stay continuous. At the fork the
+			# local left rail continues as the western left rail.
+			if not open_ends:
+				strip(surface,frames(path,bridges.size(),0,turnout),profile,true)
+			var tongue := frames(path,bridges.size(),turnout+4,bridges.size())
+			var tip := turnout+3.3
+			tongue.stations.insert(0,tip)
+			tongue.samples.push_front(path.sample_baked_with_rotation(tip*path.get_baked_length()/bridges.size()))
+			strip(surface,tongue,profile,true,signf(x))
+		else:
+			strip(surface,rails,profile,true)
 	# Begin each shoulder halfway between the last bridge tie and dry land.
 	var bed := PackedVector2Array([Vector2(-0.79,-0.05),Vector2(-0.59,0.045),
 		Vector2(0.59,0.045),Vector2(0.79,-0.05)])
