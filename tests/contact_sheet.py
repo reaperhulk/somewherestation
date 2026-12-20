@@ -14,6 +14,7 @@ from PIL import Image, ImageChops, ImageStat
 GROUPS = {
     "porches": [f"reading-{site}-{light}" for site in range(3) for light in range(2)],
     "edition": ["porch-edition"],
+    "pepper": ["pepper"],
     "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
     "engine": ["engine", "cab", "office-day", "office-dusk"],
     "presets": [f"view-{tier}-{frame}" for tier in range(3) for frame in (12, 102)],
@@ -83,6 +84,33 @@ def compare_baseline(source, previous, group):
         print(f"{name:18} change vs previous capture  mean {sum(stats.mean)/3:.6f}  peak {peak}")
 
 
+def inspect_walls(source):
+    if source.is_dir():
+        metrics = source / "wall.txt"
+        if not metrics.exists():
+            return
+        report = metrics.read_text()
+    else:
+        with ZipFile(source) as archive:
+            if "wall.txt" not in archive.namelist():
+                return
+            if archive.getinfo("wall.txt").file_size > 8192:
+                raise ValueError("Unexpected wall report size")
+            report = archive.read("wall.txt").decode()
+    for line in report.splitlines():
+        if line.startswith("WALL "):
+            print(line[:240])
+    for site in range(3):
+        original = load_frame(source, f"complete-{site}")
+        isolated = load_frame(source, f"isolated-{site}")
+        if original.size != isolated.size:
+            raise ValueError("Comparison dimensions differ")
+        delta = ImageChops.difference(original, isolated)
+        peak = max(high for low, high in delta.getextrema())
+        error = sum(ImageStat.Stat(delta).mean) / 3
+        print(f"Room {site} mean RGB error {error:.6f}  peak {peak}  bounds {delta.getbbox()}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=GROUPS)
@@ -92,6 +120,8 @@ def main():
                         help="Include a compact JPEG for text-only job log readers")
     parser.add_argument("--baseline", type=Path, help="Compare RGB pixels to a second ZIP or build directory")
     args = parser.parse_args()
+    if args.group == "porches":
+        inspect_walls(args.source)
     if args.baseline:
         compare_baseline(args.source, args.baseline, args.group)
     sheet = compare(args.source, args.group, 960)

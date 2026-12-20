@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, tickets, engine, presets]
+        options: [porches, edition, pepper, tickets, engine, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GROUP" in
-            porches|edition|tickets) name=Linux-reading-rooms ;;
+            porches|edition|pepper|tickets) name=Linux-reading-rooms ;;
             engine|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
@@ -77,8 +77,15 @@ jobs:
           args=()
           if [[ -f baseline.zip ]]; then args+=(--baseline baseline.zip); fi
           /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview "${args[@]}"
-          if [[ "$GROUP" == porches ]] && unzip -Z1 captures.zip | grep -Fxq porch-edition.png; then
-            /usr/bin/python3 tests/contact_sheet.py edition captures.zip --output edition.jpg --log-preview
+          if [[ "$GROUP" == porches ]]; then
+            unzip -Z1 captures.zip > names.txt
+            for frame in edition pepper; do
+              filename=$frame.png
+              if [[ $frame == edition ]]; then filename=porch-edition.png; fi
+              if grep -Fxq "$filename" names.txt; then
+                /usr/bin/python3 tests/contact_sheet.py "$frame" captures.zip --output "$frame.jpg" --log-preview
+              fi
+            done
           fi
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -86,5 +93,6 @@ jobs:
           path: |
             comparison.jpg
             edition.jpg
+            pepper.jpg
           if-no-files-found: error
           compression-level: 0
