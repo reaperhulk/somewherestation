@@ -60,7 +60,7 @@ sections = {
     "The traveling players": "players-board players-first players-premiere players-letter players-duet players-return players-muted bill-river bill-spur bill-owl",
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare office-return office-budget store-route station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete town letters dedication transfer-ticket night",
     "Red Bluff line": "west-invite west-marta west-whistle west-return west-edith west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-doors west-sash west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
-    "Cottonwood": "east-tomas east-desks east-reed east-ines cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
+    "Cottonwood": "east-tomas east-desks east-reed east-ines cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking school-music east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Orchard Flyer": "flyer-map flyer-note flyer-lift flyer-school flyer-letters harvest-quartet",
     "The seed exchange": "flyer-visits clinic-tins-1 school-tins-1 clinic-tins-2 school-tins-2 clinic-tins-3 school-tins-3 clinic-tins-4 school-tins-4",
     "Freight for the gardens": "seed-cargo-0 seed-cargo-1 seed-cargo-2 seed-cargo-3",
@@ -123,11 +123,13 @@ music = [
     ("Six Half Gourds", "bill-spur", "The pupils beat out a gallop on hollow gourds."),
     ("Brass at Sundown", "pipes-night", "The flute answers the pipes in the order they reached Red Bluff."),
     ("Five Doors West", "bluff-dusk", "Each shopkeeper plays a different part against the same full street waltz."),
+    ("The Schoolhouse Run", "east-landing", "Ben plays bass on a cider jug. The class answers on mandolin between beats."),
 ]
 editions = [("Red Bluff · Hammered strings", "Cottonwood · Flute", "Both towns · Duet")] * 3
 orders = ("012", "021", "102", "120", "201", "210")
 editions.append(tuple(" → ".join(("Low D", "A", "High D")[int(k)] for k in order) for order in orders))
 editions.append(("Marta · Harmonica", "Tomás · Plucked bass", "Ramón · Tin whistle", "Edith · Dulcimer", "Elena · Cornet"))
+editions.append(("Coach · Mandolin", "Boxcar · Jug bass", "Both cars · Duet"))
 if any(build.glob("listen-*.mp3")):
     gallery.append('<section id="listen"><h2>Music from the valley</h2><div class="recording">'
                    '<a id="print"><img alt="" id="scene"></a><div>'
@@ -139,8 +141,9 @@ if any(build.glob("listen-*.mp3")):
         for j, label in enumerate(choices):
             if i < 3: stem = f"play_{i}_{j}"
             elif i == 3: stem = f"brass_{orders[j]}"
-            else: stem = f"door_{j}"
-            track = build / f"listen-{stem}.mp3"
+            elif i == 4: stem = f"door_{j}"
+            else: stem = ("school_coach", "school_freight", "schoolhouse")[j]
+            track = build / ("schoolhouse-run.mp3" if stem == "schoolhouse" else f"listen-{stem}.mp3")
             if not track.is_file() or not track.stat().st_size:
                 raise ValueError(f"Missing recording {track}")
             gallery.append(f'<option value="{track.name}" data-song="{i}">{label}</option>')
@@ -196,7 +199,7 @@ if (build / "fountain-steps.mp3").is_file():
 if (build / "six-trees.mp3").is_file():
     gallery.append('<h2>Six Trees by the Creek · Orchard songbook</h2>'
                    '<audio controls preload="none" aria-label="Six Trees by the Creek" src="six-trees.mp3"></audio>')
-if (build / "schoolhouse-run.mp3").is_file():
+if (build / "schoolhouse-run.mp3").is_file() and not any(build.glob("listen-*.mp3")):
     gallery.append('<h2>The Schoolhouse Run · Cottonwood</h2>'
                    '<audio controls preload="none" aria-label="The Schoolhouse Run" src="schoolhouse-run.mp3"></audio>')
 if (build / "nine-miles-home.mp3").is_file():

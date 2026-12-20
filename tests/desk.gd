@@ -7330,7 +7330,7 @@ func check_east_notes():
 		var balance: int = s.funds+s.quote()
 		press("Depart")
 		assert(game.moving and s.funds==balance)
-		if i==4: assert(game.east.active)
+		if i==4: assert(game.east.active and game.east.arrangement==2)
 		game._process(27. if i==4 else 14.1)
 		assert(not game.moving and (game.east!=null)==(i>=3))
 	assert(s.stamps[1]==3 and game.East.invitation(s).is_empty())
@@ -7446,6 +7446,19 @@ func check_east():
 			await capture("east-views")
 			press("East line")
 			await capture("east-booking")
+			press("Listen to the class")
+			await capture("school-music")
+			for i in 3:
+				press(game.porch_music.SCHOOL_TITLES[i])
+				assert(game.porch_music.playing and game.porch_music.stream.resource_path==game.porch_music.SCHOOL[i])
+				assert(not game.porch_music.stream.loop and is_equal_approx(game.porch_music.stream.get_length(),26.))
+				if i==0: game.porch_music.play(7.)
+				await create_timer(.12).timeout
+				assert(game.porch_music.get_playback_position()>=6.9)
+			press("Stop music")
+			assert(not game.porch_music.playing)
+			case_key(KEY_ESCAPE)
+			assert(s.done==7 and s.manifest==[1,0] and not game.moving)
 		else:
 			case_key(KEY_E,true)
 		assert(ui.page=="east")
@@ -7456,7 +7469,7 @@ func check_east():
 		case_key(KEY_A)
 		assert(ui.ride_map.visible and ui.ride_map.names==["Cottonwood","Somewhere"])
 		case_key(KEY_A)
-		assert(s.funds==balance and game.porch_music.stream==game.porch_music.EAST and game.porch_music.playing)
+		assert(s.funds==balance and game.porch_music.stream.resource_path==game.porch_music.SCHOOL[pair[2]-2] and game.porch_music.playing)
 		assert(is_equal_approx(game.porch_music.stream.get_length(),26.) and not game.porch_music.stream.loop)
 		await process_frame
 		await create_timer(.08).timeout

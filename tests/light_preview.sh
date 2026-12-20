@@ -65,3 +65,7 @@ for shop in 0 1 2 3 4; do
     -filter_complex "amix=inputs=2:weights='0.891251 0.446684':normalize=0" \
     -b:a 192k -metadata title="Five Doors West" -metadata album="Somewhere Station" "build/listen-door_$shop.mp3"
 done
+for car in coach freight; do
+  ffmpeg -v error -y -i "audio/school_$car.ogg" -b:a 192k -metadata title="The Schoolhouse Run" \
+    -metadata album="Somewhere Station" "build/listen-school_$car.mp3"
+done

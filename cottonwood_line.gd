@@ -2,6 +2,7 @@ extends "res://branch.gd"
 
 var landing_light := OmniLight3D.new()
 var harvest := false
+var arrangement := 0
 var ties: MultiMesh
 const START := 172
 const END := 267
@@ -53,7 +54,9 @@ static func eligible(s) -> bool:
 
 func start(game):
 	active = true
-	car = 3 if game.service.manifest[1]==1 else 2
+	var pair: Array = game.service.manifest
+	car = 3 if pair[1]==1 else 2
+	arrangement = 2 if pair==[1,1] else car-2
 	stop = route.get_closest_offset(STOP)+game.CAR_OFFSETS[car]-game.PARKED
 	arrival = stop/route.get_baked_length()*(duration-DWELL)
 

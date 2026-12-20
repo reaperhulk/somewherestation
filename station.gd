@@ -714,7 +714,7 @@ func act(i):
 				if flyer and flyer.active: service.seeds.depart(self)
 				elif flats and flats.active: porch_music.begin(self,load("res://audio/%s.ogg"%flats.TRACKS[flats.tune]))
 				elif east.harvest: service.orchard.listen(self)
-				else: porch_music.begin(self,porch_music.EAST)
+				else: porch_music.school(self,east.arrangement)
 			elif bend_stop and bend_stop.active: porch_music.begin(self,porch_music.BEND)
 			else: porch_music.delivery(self)
 		if persist:
@@ -1257,7 +1257,7 @@ func _unhandled_input(event):
 			if desk.page in ["little","clockwork","limited_music"]:
 				desk.open("little" if desk.page=="clockwork" else "limited")
 				return
-			if desk.page=="packing":
+			if desk.page in ["packing","school_music"]:
 				desk.open("east")
 				return
 			if desk.page in ["orchard","apple"]:

@@ -5,7 +5,8 @@ const GAINS := [-10.,-8.,-12.]
 var porch := AudioStreamSynchronized.new()
 var levels := [0.,0.,0.]
 const JUNIPER = preload("res://audio/juniper.ogg")
-const EAST = preload("res://audio/schoolhouse.ogg")
+const SCHOOL := ["res://audio/school_coach.ogg","res://audio/school_freight.ogg","res://audio/schoolhouse.ogg"]
+const SCHOOL_TITLES := ["Coach    /    Mandolin","Boxcar    /    Jug bass","Both cars    /    Duet"]
 const BEND = preload("res://audio/fountain_steps.ogg")
 const WEST = [preload("res://audio/bluff_0.ogg"),preload("res://audio/bluff_1.ogg"),preload("res://audio/bluff_2.ogg")]
 const DOORS := ["Harmonica","Plucked bass","Tin whistle","Dulcimer","Cornet"]
@@ -32,6 +33,25 @@ func silence():
 
 func unavailable(game) -> bool:
 	return game.muted or not level or game.special or game.projection or game.band.playing or game.desk.fiddle or game.desk.page in ["mandolin","sounder","day_off"]
+
+func school(game, edition: int, compare := false):
+	if unavailable(game): return
+	var offset := 0.
+	if compare and playing and stream.resource_path in SCHOOL:
+		offset = get_playback_position()
+		if offset>25.: offset = 0.
+	begin(game,load(SCHOOL[edition]),offset)
+
+func school_page(ui):
+	ui.heading("The Schoolhouse Run")
+	ui.copy("Ben blows across the mouth of a cider jug. The class picks out an answer on mandolin. They’ve agreed on one thing. When the school bell rings, everybody rests.")
+	ui.copy("Switch cars to hear the same passage. Book both for Cottonwood to hear the duet on the ride.")
+	var off := unavailable(ui.game)
+	if off: ui.copy("Check Sound and Station music in Settings, or wait for the other players to finish.")
+	for i in 3:
+		ui.button(ui.sheet,SCHOOL_TITLES[i],school.bind(ui.game,i,true),ui.GREEN).disabled = off
+	ui.button(ui.sheet,"Stop music",silence)
+	ui.button(ui.sheet,"East line",ui.open.bind("east"),ui.INK)
 
 func depart(game, shops: int, halt := false, shop := -1):
 	if unavailable(game): return

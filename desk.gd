@@ -1013,6 +1013,8 @@ func open(which: String):
 			game.Through.music_page(self)
 		"limited":
 			game.Through.page(self)
+		"school_music":
+			game.porch_music.school_page(self)
 		"east":
 			heading("The Schoolhouse Run")
 			var request: Dictionary = game.East.invitation(s)
@@ -1033,7 +1035,12 @@ func open(which: String):
 					copy("The "+("boxcar" if s.manifest[1]==1 else "coach")+" will stop at the platform."+hint)
 				var visitor: int = s.little.requests.pending(s)
 				if visitor>=0: copy(s.little.requests.GUESTS[visitor]+" will play along with the Little Limited.")
-				button(sheet,"Run east    •    26½ seconds"+("    +$%d"%s.quote() if s.done==7 else ""),game.run_east,RED).disabled = not game.East.eligible(s)
+				var run := HBoxContainer.new()
+				sheet.add_child(run)
+				var direct = button(run,"Run east    •    26½ seconds"+("    +$%d"%s.quote() if s.done==7 else ""),game.run_east,RED)
+				direct.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				direct.disabled = not game.East.eligible(s)
+				button(run,"Listen to the class",open.bind("school_music"))
 			if request:
 				var title: String = "Note from "+request.sender+"    /    "+game.East.PROJECTS[s.stamps[1]]
 				button(sheet,title,branch_jobs.choose.bind(self,request),GREEN)
