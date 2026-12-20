@@ -12,6 +12,7 @@ var host := -1
 var loads := 0
 var asleep := false
 var volumes := []
+var marked := 0
 
 const ROOM := Vector3(0,.97,.39)
 
@@ -48,7 +49,11 @@ func install(proof, dusk: float):
 	var titles := []
 	if earned:
 		for row in room.shelf: titles.append(row[1])
-	if loads==mask and host==room.host and asleep==earned and titles==volumes: return
+	var ribbons := 0
+	if earned:
+		for row in room.keeps: ribbons |= 1<<room.kept(row[1])
+	if loads==mask and host==room.host and asleep==earned and titles==volumes and ribbons==marked: return
+	marked = ribbons
 	volumes = titles
 	asleep = earned
 	loads = mask
@@ -193,6 +198,11 @@ func bindings():
 		for along in [.026,h-.029]:
 			plank(Vector3(x,.569+along,.525),Vector3(.044,.006,.006),GOLD)
 		plank(Vector3(x,.569+h*.61,.525),Vector3(.023,.026,.006),CREAM)
+		if marked&(1<<key):
+			# A ribbon leaves the page block and folds over the top band.
+			var silk: String = ["e85634","36bfa0","5ca9ed"][key%3]
+			plank(Vector3(x,.569+h,.493),Vector3(.022,.006,.078),silk)
+			plank(Vector3(x,.569+h-.028,.531),Vector3(.022,.056,.006),silk)
 
 func broadsheet(proof):
 	# Clip the top fold to the wall between mirror and lamp.

@@ -2210,7 +2210,7 @@ func check_shelf(letters,path: String):
 	assert(not display.tune and not game.porch_music.playing)
 	assert(game.at_porch() and ui.page=="")
 	game.reset_view()
-	check_keeps(room,path)
+	await check_keeps(room,path)
 	DirAccess.remove_absolute(path)
 
 func check_keeps(room,path: String):
@@ -2272,4 +2272,20 @@ func check_keeps(room,path: String):
 	assert(room.keeps==saved)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="shelf")
-	ui.close()
+	case_key(KEY_K)
+	press("Visit the six books")
+	var display = game.paper_porch
+	assert(game.at_porch() and display.mesh.get_surface_count()==1)
+	assert(display.mesh.get_faces().size()/3==3448+84*6+24*3)
+	var ribbons := 0
+	for row in saved: ribbons |= 1<<room.kept(row[1])
+	assert(display.marked==ribbons)
+	var mesh: Mesh = display.mesh
+	display.install(s.register.proof,game.evening)
+	assert(display.mesh==mesh)
+	await capture("keepers")
+	var chosen: int = display.volumes.find(room.kept(saved[0][1]))
+	case_key(KEY_1+chosen)
+	assert(ui.page=="bookplate" and ui.volume==chosen)
+	await capture("inscription")
+	case_key(KEY_ESCAPE)
