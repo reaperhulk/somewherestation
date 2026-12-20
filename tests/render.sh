@@ -9,6 +9,17 @@ render_desk() {
   grep -q "${suite:-Desk} tests passed" "$log"
   if grep -q "ERROR:" "$log"; then exit 1; fi
 }
+render_paper() {
+  # Check the completed newspaper chapter at the minimum window size.
+  timeout 300 godot --audio-driver Dummy --disable-vsync --resolution 1280x720 \
+    -s tests/booking.gd -- --integration --pictures --view=copy-letters \
+    --view=room-invite --view=room-train --view=room-open \
+    --view=reading-0-0 --view=reading-0-1 --view=reading-1-0 --view=reading-1-1 \
+    --view=reading-2-0 --view=reading-2-1 2>&1 | tee build/booking-gallery.log
+  grep -q 'Booking tests passed' build/booking-gallery.log
+  if grep -q 'ERROR:' build/booking-gallery.log; then exit 1; fi
+  for shot in copy-letters room-invite room-train room-open reading-{0,1,2}-{0,1}; do test -s "build/$shot.png"; done
+}
 render_gallery() {
   # Compare the same camera twice in one frozen scene. The full three-tier
   # audit is available by omitting --balanced-only.
@@ -16,16 +27,14 @@ render_gallery() {
     -s tests/ground_budget.gd -- --integration --balanced-only 2>&1 | tee build/ground.log
   grep -q 'Terrain comparisons passed' build/ground.log
   if grep -q 'ERROR:' build/ground.log; then exit 1; fi
-  # Check the completed newspaper chapter at the minimum window size.
-  timeout 300 godot --audio-driver Dummy --disable-vsync --resolution 1280x720 \
-    -s tests/booking.gd -- --integration --pictures --view=copy-letters \
-    --view=room-invite --view=room-train --view=room-open 2>&1 | tee build/booking-gallery.log
-  grep -q 'Booking tests passed' build/booking-gallery.log
-  if grep -q 'ERROR:' build/booking-gallery.log; then exit 1; fi
-  for shot in copy-letters room-invite room-train room-open; do test -s "build/$shot.png"; done
+  if [[ ${NEWSPAPER_RENDERED:-} != 1 ]]; then render_paper; fi
   render_desk build/town.log
   python3 tests/review.py
 }
+if [[ ${1:-} == --newspaper-only ]]; then
+  render_paper
+  exit 0
+fi
 if [[ ${1:-} == --opening-only ]]; then
   suite=Opening render_desk build/opening.log --opening-only
   exit 0

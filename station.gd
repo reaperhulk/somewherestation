@@ -788,6 +788,22 @@ func players_view():
 const PennyWhistle = preload("res://penny_whistle.gd")
 var paper_hint := false
 
+const PaperPorch = preload("res://paper_porch.gd")
+var paper_porch: PaperPorch
+var porch_hint := false
+
+func at_porch() -> bool:
+	return paper_porch and not moving and not follow and focus.is_equal_approx(paper_porch.aim())
+
+func porch_view():
+	if not paper_porch: return
+	reset_view()
+	focus = paper_porch.aim()
+	yaw = paper_porch.rotation.y+[-.51,.235,-.265][paper_porch.host]
+	pitch = .137
+	distance = 4.61 if paper_porch.host==0 else 4.49
+	update_view()
+
 func reading_issue() -> bool:
 	return not moving and not follow and focus.is_equal_approx(PennyWhistle.FOCUS) and scenery.penny_whistle and scenery.penny_whistle.visible
 
@@ -1276,6 +1292,17 @@ func refresh():
 	if bluff and not moving:
 		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 		bluff.mount_halt(service,evening)
+	if not moving:
+		var book = service.register.proof.press.copy_61
+		if book.room.days:
+			if not paper_porch:
+				paper_porch = PaperPorch.new()
+				add_child(paper_porch)
+			paper_porch.install(book,evening)
+			paper_porch.visible = paper_porch.host!=0 or not bluff.open
+		elif paper_porch:
+			paper_porch.free()
+			paper_porch = null
 	if not moving and not service.parcels.ledger.is_empty():
 		if not scenery.parcel_tray:
 			scenery.parcel_tray = ParcelTray.new()
@@ -1374,6 +1401,7 @@ func refresh():
 	desk.update()
 
 func lighting():
+	if paper_porch: paper_porch.light(evening)
 	cars[0].crew.light_windows(evening)
 	if bluff: bluff.light_windows(evening)
 	if cottonwood: cottonwood.light_windows(evening)
@@ -1504,6 +1532,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and at_porch() and event.keycode==KEY_U and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.open("reading_room")
+			return
 		if desk.page=="" and reading_issue() and event.keycode in [KEY_U,KEY_SPACE] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_SPACE: turn_reply()
 			else: read_issue()
@@ -3332,6 +3363,7 @@ func update_view():
 				view_distance = maxf(2.1,distance*.61)
 		var dock_view := not follow and desk.ride_map.near_dock(focus,desk.ride_map.WEST) and distance<12. and cos(yaw)<-.1
 		bluff.cutaway(dock or dock_view)
+		if paper_porch and paper_porch.host==0 and paper_porch.visible==bluff.open: paper_porch.visible = not bluff.open
 		if dock:
 			focus = Vector3(-24.8,.79,4.46) if bluff.car==2 else Vector3(-24.62,.81,4.26)
 			heading = PI+yaw+.21
@@ -3415,6 +3447,7 @@ func update_view():
 		# Keep the bottom row clear of the platform barrel.
 		heading -= .21
 		view_distance *= 1.40
+	if at_porch() and desk.controls.visible: view_distance *= 1.15
 	if desk.controls.visible and rod_view==3: view_distance *= 1.32
 	if desk.controls.visible and rod_view==5: view_distance *= 1.36
 	if desk.controls.visible and at_concert(): view_distance *= 1.12
@@ -3454,6 +3487,9 @@ func update_view():
 		if visitor_hint: flats.lunch.visitor.wave()
 	if reading_hint!=reading_lunch():
 		reading_hint = reading_lunch()
+		desk.update()
+	if porch_hint!=at_porch():
+		porch_hint = at_porch()
 		desk.update()
 	if board_hint!=at_board():
 		board_hint = at_board()

@@ -91,5 +91,8 @@ func page(ui):
 		if days.size()==3:
 			ui.label(ui.sheet,PLACES[host].to_upper()+"    /    OPEN TO ALL",18,ui.GREEN,true)
 			caption = "Today    •    "+book.READERS[key/3]+" sponsors fresh papers    +$%d"%FEE
-		if ready: ui.button(ui.sheet,caption,pick.bind(ui,host),ui.RED)
+		var links := HBoxContainer.new()
+		ui.sheet.add_child(links)
+		if ready: ui.button(links,caption,pick.bind(ui,host),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if ui.game.paper_porch: ui.button(links,"Visit the room",ui.view.bind(ui.game.porch_view))
 	ui.button(ui.sheet,"Back to the letters    /    Esc",ui.open.bind("copy_61"),ui.INK)

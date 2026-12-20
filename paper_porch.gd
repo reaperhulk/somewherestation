@@ -1,0 +1,135 @@
+extends "res://planters.gd"
+
+# Local +Z looks out from the back wall. Each floor begins at the end
+# of the existing foundation, beyond the classroom's rear windows.
+const SITES := [Vector3(-26.64,0,-.97),Vector3(23.72,0,-2.47),Vector3(4.,2.25,-16.69)]
+const ANGLES := [0.,PI,PI]
+const PAINT := ["7f3027","21574b","284e71"]
+const GOLD := "edbb65"
+const CREAM := "ffdda2"
+const LAMP := Vector3(.764,1.237,.328)
+var host := -1
+var loads := 0
+
+func aim() -> Vector3:
+	return transform*Vector3(0,.97,.39)
+
+func install(book, dusk: float):
+	var room = book.room
+	var mask := 0
+	for i in room.days.size(): mask |= 1<<(room.ticket(book,i)/3)
+	if loads==mask and host==room.host: return
+	loads = mask
+	host = room.host
+	position = SITES[host]
+	rotation.y = ANGLES[host]
+	visibility_range_end = 23.
+	visibility_range_end_margin = 2.
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_uv(Vector2(-1,0))
+	frame()
+	if loads&1: looking_glass()
+	if loads&2: settle()
+	if loads&4: oil_lamp()
+	if loads==7: broadsheet()
+	tool.generate_normals()
+	tool.index()
+	mesh = tool.commit()
+	tool = null
+	if not material_override:
+		var stain := ShaderMaterial.new()
+		stain.shader = preload("res://paper_porch.gdshader")
+		stain.set_shader_parameter("grain",load("res://art/timber.png"))
+		stain.set_shader_parameter("horizon",load("res://art/horizon.png"))
+		stain.set_shader_parameter("paper",load("res://art/penny_whistle.png"))
+		stain.set_shader_parameter("flame",LAMP)
+		material_override = stain
+	material_override.set_shader_parameter("lit",bool(loads&4))
+	light(dusk)
+
+func light(dusk: float):
+	material_override.set_shader_parameter("dusk",dusk)
+
+func frame():
+	var paint: String = PAINT[host]
+	plank(Vector3(0,.054,.51),Vector3(2.16,.15,1.018),"603923")
+	for j in 6:
+		plank(Vector3(0,.149,.086+j*.17),Vector3(2.2,.04,.167),["ad7041","ad774b","b47743"][j%3])
+	plank(Vector3(0,.082,1.031),Vector3(2.2,.118,.053),paint)
+	plank(Vector3(0,1.049,.046),Vector3(2.08,1.76,.088),"45271d")
+	for i in 13:
+		plank(Vector3((i-6)*.16,1.049,.108),Vector3(.156,1.76,.036),["915332","9e5a32","ab663b"][i%3])
+	for side in [-1,1]:
+		var x: float = side*1.017
+		plank(Vector3(x,1.047,.124),Vector3(.084,1.756,.125),paint)
+		plank(Vector3(x,1.043,.841),Vector3(.088,1.748,.088),paint)
+		for y in [.245,1.817]:
+			plank(Vector3(x,y,.841),Vector3(.128,.152,.128),CREAM)
+			plank(Vector3(x,y+.046,.841),Vector3(.138,.025,.138),paint)
+		plank(Vector3(x,1.66,.649),Vector3(.077,.092,.359),CREAM)
+	plank(Vector3(0,1.969,.535),Vector3(2.26,.104,1.065),"37423f")
+	plank(Vector3(0,1.905,1.052),Vector3(2.284,.141,.08),paint)
+	for y in [1.861,1.951]:
+		plank(Vector3(0,y,1.1),Vector3(2.276,.014,.016),CREAM)
+	for i in range(-4,5):
+		var root := Vector3(i*.246,1.906,1.103)
+		for side in [-1,1]:
+			plank(root+Vector3(.029*side,0,0),Vector3(.034,.019,.01),GOLD)
+		plank(root,Vector3(.021,.052,.01),GOLD)
+
+func looking_glass():
+	var center := Vector3(-.485,1.331,.152)
+	plank(center,Vector3(.696,.776,.052),"512719")
+	tool.set_uv(Vector2(-2,0))
+	for side in [-1,1]:
+		plank(center+Vector3(.309*side,0,.044),Vector3(.036,.736,.036),GOLD)
+		plank(center+Vector3(0,.35*side,.044),Vector3(.58,.036,.036),GOLD)
+	tool.set_uv(Vector2(-3,0))
+	plank(center+Vector3(0,0,.032),Vector3(.582,.664,.012),"99bac5")
+	tool.set_uv(Vector2(-1,0))
+
+func settle():
+	var paint: String = PAINT[host]
+	for side in [-1,1]:
+		var x: float = side*.73
+		for z in [.274,.598]:
+			plank(Vector3(x,.345,z),Vector3(.086,.352,.086),paint)
+		plank(Vector3(x,.696,.213),Vector3(.075,.402,.069),paint)
+		plank(Vector3(x,.475,.427),Vector3(.094,.081,.448),"613522")
+	for i in 3:
+		plank(Vector3(0,.542,.282+.151*i),Vector3(1.715,.054,.146),["cf8849","c6783c","d58b4c"][i])
+	for y in [.691,.827]:
+		plank(Vector3(0,y,.27),Vector3(1.716,.117,.045),paint)
+		for side in [-1,1]:
+			plank(Vector3(.73*side,y,.298),Vector3(.024,.024,.011),GOLD)
+	plank(Vector3(0,.858,.294),Vector3(1.68,.012,.004),CREAM)
+	plank(Vector3(0,.347,.435),Vector3(1.406,.052,.067),"6c3419")
+
+func oil_lamp():
+	plank(Vector3(.764,1.003,.271),Vector3(.354,.053,.29),"512e1e")
+	plank(Vector3(.764,.922,.186),Vector3(.064,.109,.119),PAINT[host])
+	tool.set_uv(Vector2(-2,0))
+	lathe(LAMP,[[-.207,.105],[-.18,.105],[-.16,.047],[-.139,.068],[-.098,.089],[-.069,.056],[-.06,.054]],
+		["a46229",GOLD,"84481e","c48837",GOLD,"965020"],12)
+	tool.set_uv(Vector2(-4,0))
+	lathe(LAMP,[[-.06,.049],[.004,.083],[.075,.041],[.253,.034]],["ffbc48","fff6b2","ffe49a"],12)
+	tool.set_uv(Vector2(-5,0))
+	lathe(LAMP,[[.051,.154],[.067,.155],[.162,.105],[.177,.054],[.201,.048]],
+		[CREAM,"245da0","5089c1",GOLD],16)
+	tool.set_uv(Vector2(-1,0))
+
+func broadsheet():
+	# Clip the top fold to the wall between mirror and lamp.
+	plank(Vector3(.236,1.323,.14),Vector3(.578,.726,.028),"e8c487")
+	plank(Vector3(.236,1.706,.15),Vector3(.612,.04,.048),"41241b")
+	tool.set_color(Color.WHITE)
+	for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+		tool.set_uv(uv*Vector2(.5,646./1120.))
+		tool.add_vertex(Vector3(.236+(uv.x-.5)*.576,1.68-uv.y*.414,.155))
+	tool.set_uv(Vector2(-1,0))
+	for i in 3:
+		for j in 8:
+			var width := .121 if j%4==3 else .153
+			plank(Vector3(.055+i*.184+(width-.153)*.5,1.229-j*.033,.155),Vector3(width,.018 if not j else .009,.002),"693c26")

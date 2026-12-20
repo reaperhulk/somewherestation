@@ -596,6 +596,8 @@ func update():
 		hint = "Sunday lunch    •    Space to wave again    /    U for The little chair"
 	if game.reading_lunch():
 		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
+	if game.at_porch():
+		hint = "The Reading Room    •    "+s.TOWNS[game.paper_porch.host]+"    /    U for the ledger"
 	if game.at_board() and not game.moving:
 		hint = "Cottonwood school    •    "+s.yard.openings.atlas.CHAPTERS[game.cottonwood.board.leaf]+"    /    U for bound maps"
 	if game.polka and game.polka.active>=0:

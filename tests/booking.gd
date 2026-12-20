@@ -1830,6 +1830,14 @@ func check_pass_trips():
 		assert(ui.page=="reading_room")
 		case_key(KEY_3)
 		assert(room.host==1 and ui.page=="reading_room")
+		assert(game.paper_porch.host==1 and game.paper_porch.loads==[2,6,7][i])
+		press("Visit the room")
+		assert(game.at_porch() and ui.page=="")
+		case_key(KEY_U)
+		assert(ui.page=="reading_room")
+		var prior: Mesh = game.paper_porch.mesh
+		game.refresh()
+		assert(game.paper_porch.mesh==prior)
 		if i<2: press("Send")
 	await capture("room-open")
 	press("Today")
@@ -1845,3 +1853,44 @@ func check_pass_trips():
 	var reopened = preload("res://service.gd").new()
 	assert(reopened.try_restore(path)==1 and reopened.register.entries[0].charges["Reading room"]==8)
 	DirAccess.remove_absolute(path)
+	await check_porches(letters)
+
+func check_porches(letters):
+	var room = letters.room
+	var old_days: Array = room.days
+	var old_host: int = room.host
+	var old_route: int = letters.route
+	ui.close()
+	ui.controls.hide()
+	for site in 3:
+		room.host = site
+		for ordering in 6:
+			letters.route = ordering
+			var bits := 0
+			for step in 3:
+				room.days = old_days.slice(0,step+1)
+				game.paper_porch.install(letters,game.evening)
+				bits |= 1<<(room.ticket(letters,step)/3)
+				assert(game.paper_porch.loads==bits)
+				assert(game.paper_porch.material_override.get_shader_parameter("lit")==bool(bits&4))
+		game.refresh()
+		game.porch_view()
+		var display = game.paper_porch
+		assert(game.at_porch() and display.host==site)
+		var bounds: AABB = display.mesh.get_aabb()
+		assert(bounds.position.z>0 and bounds.end.z<1.12)
+		assert(display.mesh.get_surface_count()==1 and display.mesh.get_faces().size()/3<1800)
+		assert(display.visibility_range_end==23. and display.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		for i in 8:
+			var pt: Vector3 = display.to_global(bounds.get_endpoint(i))
+			var screen: Vector2 = game.camera.unproject_position(pt)
+			assert(root.get_visible_rect().has_point(screen),"%d / %d   %s"%[site,i,screen])
+		for night in 2:
+			game.evening = float(night)
+			game.lighting()
+			assert(display.material_override.get_shader_parameter("dusk")==float(night))
+			await capture("reading-%d-%d"%[site,night])
+	room.host = old_host
+	letters.route = old_route
+	room.days = old_days
+	game.refresh()

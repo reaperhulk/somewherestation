@@ -186,6 +186,10 @@ After all three replies arrive, open **Copy No. 61** and press **R**. From the s
 
 The readers go home in the order they wrote back. Send the barber’s mirror, Mrs. Reed’s bench and the nurse’s lamp to your chosen room. Each load needs the train and both fares shown on the map. Other trains can run in between. Your pass bookmark follows the work and each delivery adds a dated story.
 
+After the first delivery, choose **Visit the room**. The porch stands behind Edith’s reading room, the school or the clinic. The mirror catches the painted sky as you orbit, and the blue lamp lights the page at dusk. The front page goes up when the last furnishing arrives. Press **H** for a clear view and **U** to return to the ledger.
+
+The furnished porch uses one 1,786-triangle surface with no shadow pass. It drops out of distant views. Run `xvfb-run -a bash tests/render.sh --newspaper-only` to capture the three sites in daylight and at dusk. Linux CI publishes those six views and four booking pages in `Linux-reading-rooms`.
+
 From the next day on, a rotating reader pays **$8 extra** for a coach home and freight to the reading room. The order repeats every three days even if you skip a fare. Open the room and choose **Today** to see the train, or book the same pair on any regular service. The bonus appears in the quote and the train register. Photographs and donations pause room deliveries and exclude the bonus.
 
 ### Choose a departure

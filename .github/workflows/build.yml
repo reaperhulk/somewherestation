@@ -139,10 +139,23 @@ jobs:
             build/flyer.mp3
             build/sun_wall.mp3
             build/harvest.mp3
+      - name: Check newspaper bookings and reading rooms
+        if: env.FILMS_ONLY != 'true'
+        run: PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --newspaper-only
+      - uses: actions/upload-artifact@v7.0.2
+        if: env.FILMS_ONLY != 'true'
+        with:
+          name: Linux-reading-rooms
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            build/copy-letters.png
+            build/room-*.png
+            build/reading-*.png
       - name: Render and check the campaign gallery
         if: env.FILMS_ONLY != 'true'
         run: |
-          PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --gallery-only
+          NEWSPAPER_RENDERED=1 PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --gallery-only
           grep 'TOWN ' build/town.log >> "$GITHUB_STEP_SUMMARY"
           python3 tests/budget.py
       - name: Film on Linux
