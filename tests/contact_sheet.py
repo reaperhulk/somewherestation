@@ -18,6 +18,7 @@ GROUPS = {
     "pepper": ["pepper"],
     "resume": ["resume-shelf"],
     "shelf": ["traveling-shelf", "shelf-excerpt"],
+    "bindings": ["bindings"],
     "keeps": ["keepers", "inscription"],
     "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
     "crew": ["window-engineer", "window-fireman"],
