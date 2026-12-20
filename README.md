@@ -1196,6 +1196,20 @@ The four mandolin samples pair two slightly detuned strings per pitch. Three ste
 
 The breeze is stereo. The other three loops have fixed positions in the valley so the sound moves with the camera. Only the transition between day and dusk needs all four streams at once. Regenerate them with `python3 tests/valley_sound.py` and FFmpeg with libvorbis. Keep looping enabled on import. The Linux film workflow records ten seconds of valley ambience and nine seconds each of isolated bridge and clock strikes. It checks creek attenuation, stereo direction, the three strokes of the hour, the 7 dB Quiet trim and silence after muting.
 
+### Full railway overview
+
+For wide shots at least 60 units away, the renderer can use a second index list for repeated cylinders. It keeps alternate rim vertices and both ends of the texture seam. The 12-sided and 16-sided models drop from 44 and 60 triangles to 20 and 28. Both camera and shadow passes keep the full rims for closer views or whenever one world unit at the focus spans more than 16 internal pixels. The game checks again after a render scale or window change.
+
+These counts compare **Home** at 960 × 540 on Linux software Vulkan with the HUD hidden, the store and hotel built, three completed towns, Cider Flats, both gardens and all return parcels. The same view used 121 draw calls in each run.
+
+| Preset | Full rims | Distance detail | Fewer primitives |
+| --- | ---: | ---: | ---: |
+| Eco | 182,272 | 147,680 | 19.0% |
+| Balanced | 188,082 | 153,490 | 18.4% |
+| Ultra | 191,380 | 156,788 | 18.1% |
+
+The clinic garden, school garden and engine follow views retained their full primitive counts. These measurements describe submitted geometry. The effect on frame time depends on resolution, GPU and how much of the frame is spent shading pixels. The Linux gallery logs a separate 1280 × 720 sample with the controls visible under `TOWN extended-board`.
+
 ### Measured scene cost
 
 Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site.

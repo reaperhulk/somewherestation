@@ -187,6 +187,19 @@ static func round_mesh(source: SphereMesh) -> ArrayMesh:
 static var round_parts := {}
 static var drums := {}
 
+# Distant cylinders keep alternate rim vertices. Retain the duplicate
+# seam endpoints so the timber UVs still wrap at exactly the same place.
+static func distant_ring(n: int) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for i in range(0,n,2):
+		var j := i+n+1
+		indices.append_array([i,i+2,j,i+2,j+2,j])
+	for cap in 2:
+		var rim := 2*(n+1)+cap*(n+2)+1
+		for i in range(2,n-2,2):
+			indices.append_array([rim,rim+i+2-2*cap,rim+i+2*cap])
+	return indices
+
 # The side strip stays intact. On each flat end fan from a rim vertex
 # instead of the center. Cap UVs and normals are affine across the face.
 static func capped_mesh(source: CylinderMesh) -> ArrayMesh:
@@ -201,7 +214,8 @@ static func capped_mesh(source: CylinderMesh) -> ArrayMesh:
 			sides.append(rim+i+cap)
 	arrays[Mesh.ARRAY_INDEX] = sides
 	var result := ArrayMesh.new()
-	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var lod := {0.058 if n==12 else 0.046:distant_ring(n)}
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],lod)
 	result.surface_set_material(0,source.material)
 	return result
 

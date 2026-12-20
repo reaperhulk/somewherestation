@@ -94,6 +94,28 @@ func check_caps(n: int):
 			expected += (original[k+2]-original[k]).cross(original[k+1]-original[k]).length()*0.5
 		assert(absf(area-expected)<0.000001)
 
+	# Check every triangle in the distance mesh, including the UV seam.
+	var far := preload("res://model.gd").distant_ring(n)
+	assert(far.size()==(2*n-4)*3)
+	var data := source.get_mesh_arrays()
+	var positions: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+	var cap_area := 0.
+	for i in range(0,far.size(),3):
+		var a := positions[far[i]]
+		var b := positions[far[i+1]]
+		var c := positions[far[i+2]]
+		var normal := (c-a).cross(b-a)
+		assert(normal.dot(a)>0.)
+		if i<3*n:
+			assert(normal.y==0.)
+			for j in 3:
+				assert(absf(uv[far[i+j]].x-uv[far[i]].x)<=2./n+.00001)
+		else:
+			assert(a.y==b.y and b.y==c.y)
+			cap_area += absf(normal.y)*.5
+	assert(is_equal_approx(cap_area,n*.125*sin(2.*TAU/n)))
+
 # The headless renderer discards custom data. Inspect it before upload.
 class FreightProbe extends "res://freight.gd":
 	var marks: Array

@@ -30,7 +30,7 @@ const PROFILE_PREFIXES := [
 	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-"
 ]
 const PROFILE_VIEWS := [
-	"clinic-tins-4", "school-tins-4",
+	"extended-board", "clinic-tins-4", "school-tins-4",
 	"flats-view", "flats-water", "packing-3",
 	"postmark-guide", "postmark-seals", "freight-brands", "blend-pair", "blend-tiles",
 	"main-street", "ramp-wheels", "coach-steps", "engineer", "cab-roof", "crew-wave", "fireman",
@@ -8143,6 +8143,18 @@ func check_map():
 	ui.close()
 	case_key(KEY_HOME)
 	await capture("extended-board")
+	assert((root.mesh_lod_threshold>0.)==(game.pixels_at_unit_depth<=game.distance*16.))
+	# Even on Eco, close camera and shadow passes use full-detail rims.
+	game.fit_rings(10.)
+	assert(root.mesh_lod_threshold==0.)
+	game.pixels_at_unit_depth = 1600.
+	game.fit_rings(100.)
+	assert(root.mesh_lod_threshold==1.)
+	game.pixels_at_unit_depth = 1601.
+	game.fit_rings(100.)
+	assert(root.mesh_lod_threshold==0.)
+	game.scale_view()
+	assert((root.mesh_lod_threshold>0.)==(game.pixels_at_unit_depth<=game.distance*16.))
 	assert(game.distance>84 and game.view_book.valid(game.view_book.snapshot(game)))
 	assert(game.sun.directional_shadow_max_distance>game.distance)
 	check_overview()

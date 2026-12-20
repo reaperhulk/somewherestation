@@ -2367,6 +2367,13 @@ static func behind_depot(eye: Vector3) -> bool:
 var driver_pixels := 0.
 var pixels_at_unit_depth := 0.
 
+# These procedural cylinders are the only meshes with alternate indices.
+# Godot also selects detail independently for shadow passes. Protect both
+# passes on close-ups and high-resolution displays, including after resize.
+func fit_rings(view_distance: float):
+	var coarse := view_distance>=60. and pixels_at_unit_depth<=view_distance*16.
+	get_viewport().mesh_lod_threshold = 1. if coarse else 0.
+
 func scale_view():
 	# Reframe only an untouched overview when the window changes shape.
 	if not follow and not whole_shot.is_empty() and whole_shot==[focus,distance,pitch,yaw]:
@@ -2377,6 +2384,7 @@ func scale_view():
 	scenery.scatter.frame(camera)
 	var viewport := get_viewport()
 	pixels_at_unit_depth = viewport.size.y*viewport.scaling_3d_scale*0.5/tan(deg_to_rad(camera.fov*0.5))
+	fit_rings(last_distance if last_distance>0. else distance)
 	driver_pixels = pixels_at_unit_depth*(2.*mechanism.RADIUS)
 	fit_drivers()
 	fit_band()
@@ -2534,6 +2542,7 @@ func update_view():
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
+	fit_rings(view_distance)
 	frame_shadows()
 	last_focus = focus
 	last_angles = angles
