@@ -112,6 +112,7 @@ func run():
 	await create_timer(.25).timeout
 	game.free()
 	await check_casks()
+	await check_sandwiches()
 	await check_lines()
 	game.silence_train()
 	await create_timer(.25).timeout
@@ -558,12 +559,6 @@ func check_casks():
 func check_lines():
 	var s = ui.s
 	var stories = ui.notes.stories
-	assert(stories.east(s)[3]=="cups")
-	case_key(KEY_G,true)
-	case_key(KEY_1)
-	assert(ui.page=="cups")
-	case_key(KEY_ESCAPE)
-	ui.close()
 	s.level = 3
 	game.build_shop(3)
 	s.day = 74
@@ -607,3 +602,71 @@ func check_lines():
 	j.torn.dates = [56,57,58,59]
 	assert(stories.west(s)[3]=="calls")
 	assert(before==[s.day,s.funds,s.done,s.manifest])
+
+func check_sandwiches():
+	var s = ui.s
+	var book = s.packing.book
+	var path := "user://sandwich-%d.cfg"%OS.get_process_id()
+	assert(ui.notes.stories.east(s)[3]=="cups")
+	case_key(KEY_G,true)
+	case_key(KEY_1)
+	assert(ui.page=="cups" and not s.packing.book_open())
+	var cups = ui.cups
+	for phrase in cups.CALLS:
+		cups.advance(4.)
+		for note in phrase: case_key(KEY_1+int(note)-1)
+	assert(s.packing.book_open())
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="packing")
+	await capture("sandwich-unlock")
+	press("The sandwich book")
+	for i in 3:
+		assert(ui.page=="sandwich" and not book.solved())
+		var valid := []
+		for k in 27:
+			var choice := [k/9,k/3%3,k%3]
+			if book.fits(i,choice): valid.append(choice)
+		assert(valid.size()==1)
+		assert(not ui.branch_jobs.ranked(s).any(func(row): return row.train=="flats"))
+		await capture("sandwich-puzzle-%d"%i)
+		for col in 3:
+			for tick in valid[0][col]:
+				case_key(KEY_1+col)
+				if col==0 and tick==0:
+					assert(s.save_game(path,1)==OK)
+					var partial = preload("res://service.gd").new()
+					assert(partial.try_restore(path)==1 and partial.packing.book.picks==book.picks)
+					assert(ui.notes.stories.east(partial)[3]=="sandwich")
+		assert(book.solved() and root.gui_get_focus_owner().text.begins_with("Pack lunch"))
+		await capture("sandwich-ready-%d"%i)
+		assert(ui.sheet.get_parent().size.y<=720)
+		press("Pack lunch")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="sandwich")
+		press("Pack lunch")
+		await capture("sandwich-ticket-%d"%i)
+		press("Book both fares")
+		press("Fill the tender")
+		assert(s.save_game(path,1)==OK)
+		var other = preload("res://service.gd").new()
+		assert(other.try_restore(path)==1 and other.packing.ready(other))
+		assert(other.dispatch(false,true) and other.packing.book.dates==book.dates and other.packing.book.solved())
+		press("Depart")
+		assert(game.moving and game.flats.active and book.dates.size()==i+1 and book.picks==[0,0,0])
+		game._process(40.)
+		assert(not game.moving and s.register.entries[0].notes.has("Sunday lunch    •    "+book.TITLES[i]))
+		assert(s.save_game(path,1)==OK)
+		var restored = preload("res://service.gd").new()
+		assert(restored.try_restore(path)==1 and restored.packing.book.dates==book.dates)
+		case_key(KEY_G,true)
+		case_key(KEY_1)
+	assert(not book.solved() and ui.page=="sandwich")
+	await capture("sandwich-final")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="packing")
+	ui.close()
+	for bad in [[[15],[3,0,0]],[[15,15],[0,2,1]],[[14],[0,0,0]],[[16],[0,0,0]],[[15,16,17],[1,1,1]],[["15"],[0,0,0]]]:
+		var check = preload("res://sandwich_book.gd").new()
+		check.restore(s,14,bad)
+		assert(check.dates.is_empty() and check.picks==[0,0,0])
+	DirAccess.remove_absolute(path)

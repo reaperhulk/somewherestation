@@ -21,6 +21,7 @@ const STORIES := [
 ]
 var dates := []
 var verses := 0
+var book := preload("res://sandwich_book.gd").new()
 var casks := preload("res://five_casks.gd").new()
 
 func restore(s, data: Variant):
@@ -31,15 +32,38 @@ func restore(s, data: Variant):
 		last = data[i]
 	dates = data.duplicate()
 
+func book_open() -> bool:
+	return casks.dates.size()==3 and verses==3
+
+func job() -> String:
+	if dates.size()<3: return WORK[dates.size()]
+	if casks.dates.size()<3: return "Five casks    •    "+casks.TITLES[casks.dates.size()]
+	return "Sunday lunch    •    "+book.TITLES[book.dates.size()]
+
+func message() -> String:
+	if dates.size()<3: return REQUESTS[dates.size()]
+	if casks.dates.size()<3: return casks.NOTES[casks.dates.size()]
+	var i: int = book.dates.size()
+	return book.recipe(i)+"\n"+book.REPLIES[i]
+
 func ready(s) -> bool:
-	if dates.size()==3 and not casks.balanced(): return false
-	var key: int = PAIRS[dates.size()] if dates.size()<3 else casks.PAIRS[casks.dates.size()]
+	var key: int
+	if dates.size()<3: key = PAIRS[dates.size()]
+	elif casks.balanced(): key = casks.PAIRS[casks.dates.size()]
+	elif book_open() and book.solved(): key = book.PAIRS[book.dates.size()]
+	else: return false
 	return s.orchard.count()==6 and s.done==7 and s.district.pledge<0 and s.album.selected<0 and s.manifest[0]*3+s.manifest[1]==key
 
 func deliver(s, notes: Array):
 	if not ready(s): return
+	if book_open():
+		notes.append(job())
+		book.dates.append(s.day)
+		book.picks = [0,0,0]
+		book.focus = 0
+		return
 	if dates.size()==3:
-		notes.append("Five casks    •    "+casks.TITLES[casks.dates.size()])
+		notes.append(job())
 		casks.dates.append(s.day)
 		casks.mask = 0
 		return
@@ -95,6 +119,8 @@ func page(ui):
 		ui.sheet.add_child(jobs)
 		ui.button(jobs,"Three tin cups    /    %d of 3"%verses,ui.play_cups,ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(jobs,"Five casks    /    %d of 3"%casks.dates.size(),ui.open.bind("casks")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if book_open():
+		ui.button(ui.sheet,"The sandwich book    /    %d of 3"%book.dates.size(),ui.open.bind("sandwich"),ui.RED)
 	var views := HBoxContainer.new()
 	ui.sheet.add_child(views)
 	if n: ui.button(views,"Visit the counter",ui.view.bind(ui.game.counter_view_flats)).size_flags_horizontal = Control.SIZE_EXPAND_FILL

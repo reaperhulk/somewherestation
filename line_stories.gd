@@ -27,7 +27,10 @@ func east(s) -> Array:
 		var task := "Balance the car"
 		if house.casks.balanced(): task = "Book the train" if not house.ready(s) else "Ready to depart"
 		return ["Five casks",n,3,"casks",house.casks.TITLES[n]+"   •   "+task]
-	return ["Three tin cups",house.verses,3,"cups","Play the dance" if house.verses==3 else "Echo the next phrase"]
+	if not house.book_open(): return ["Three tin cups",house.verses,3,"cups","Echo the next phrase"]
+	var book = house.book
+	n = book.dates.size()
+	return ["The sandwich book",n,3,"sandwich","Read the recipes" if n==3 else ("Pack lunch" if book.solved() else book.TITLES[n])]
 
 func creek(s) -> Array:
 	var f = s.ferry

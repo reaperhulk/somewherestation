@@ -25,7 +25,7 @@ On a saved railway, choose **Station notes** on the title screen or press **Esc*
 
 Choose **[Along the line](docs/line-stories.png)** on the first page of Station notes or press **Shift + G** at the depot. Each row shows how far you’ve come and what to do next. Click a row or press the number beside it to pick up where you left off. You can browse without changing your bookings.
 
-Rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks, then Three Tin Cups.
+Rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book.
 
 When a train can finish a split delivery or carry a waiting errand, the first page of Station notes offers **Errands by train**. Each row shows the passenger town on the left, the freight town on the right along with the total fare and number of errands. **Booked first** puts routes that keep your tickets first, then favors trains that carry more jobs. **Changes ticket** means that confirming the preview would replace at least one booking.
 
@@ -462,6 +462,14 @@ Choose **Balanced → Book both fares → Fill the tender → Depart**. You can 
 After the first delivery, choose **Five casks → Sunday lunch** to see the chair by the counter. The next delivery adds [a second chair and a stool for sharing a sandwich](docs/two-chairs.png). The third sets out [the Sunday table](docs/sunday-lunch.png) with two enamel cups and a lattice pie. The changes appear while the tender fills and carry over to your next session. Press **V** to keep the angle as a favorite.
 
 Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/lunch.gd -- --integration` on a Vulkan display for all three stages, the counter, the cup game and preset comparisons. The completed setting uses one mesh and one material, culled beyond 14 model units. On Linux with Balanced at 720p, the same close-up went from 23 to 24 visible draws and 32,660 to 34,384 visible triangles. Two shadow draws were added at this angle. Mac frame times still need hardware measurements.
+
+#### The sandwich book
+
+Finish all three **Five casks** trips and learn all three **Three tin cups** phrases in either order. Open **Shift + E → Packing house → The sandwich book**, or use **Shift + G** and choose the book. The siblings at Sunday lunch have been trying to remember what was in the sandwich that landed in Red Bluff.
+
+Each row on the [chalkboard](docs/sandwich.png) shows a different attempt. **Right** tells you how many of those ingredients belong in the original. A zero rules out all three. Click the buttons or press **1** for bread, **2** for filling and **3** for the extra. Each change sounds a different tin cup and saves the selection. **Your try** counts the ingredients your sandwich shares with each row. Make every number match its neighbor to earn a check on every line.
+
+Choose **Pack lunch** to see the recipe, read a reply and book a paid train. Take the requested passengers and freight via Cider Flats to add the recipe to the book. Other services leave your lunch ready for later. The three visits bring the siblings and the pupils back to the table. You can return to the completed book to reread the dated recipes or visit the Sunday table.
 
 ### Ride west to Red Bluff
 

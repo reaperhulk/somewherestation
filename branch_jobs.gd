@@ -94,7 +94,7 @@ func ranked(s, departures_for := {}) -> Array:
 			if mail: jobs.canyon = mail+west
 		if s.packing.ready(trip):
 			var house = s.packing
-			var job: String = house.WORK[house.dates.size()] if house.dates.size()<3 else "Five casks    •    "+house.casks.TITLES[house.casks.dates.size()]
+			var job: String = house.job()
 			jobs.flats = [job]+east+visitors
 		var seed: int = s.seeds.dates.size()
 		if s.celebrated and seed<4 and key==s.seeds.PAIRS[seed]:
@@ -187,7 +187,7 @@ func turn(ui, step: int):
 	ui.open("branch_jobs")
 
 func choose(ui, row: Dictionary):
-	ticket_origin = ui.page if ui.page in ["calls","tags","badge","reel","playbill","west","east","crossing","packing","casks","bend","atlas"] else "branch_jobs"
+	ticket_origin = ui.page if ui.page in ["calls","tags","badge","reel","playbill","west","east","crossing","packing","casks","sandwich","bend","atlas"] else "branch_jobs"
 	selected = row
 	ui.open("job_ticket")
 
@@ -304,7 +304,7 @@ func ticket(ui):
 	if selected.train=="flats":
 		var flats = ui.game.flats
 		ui.label(ui.sheet,"Water stop, then Cottonwood    •    "+flats.TITLES[flats.score([p,f])],18,ui.GREEN,true)
-		ui.copy(s.packing.REQUESTS[s.packing.dates.size()] if s.packing.dates.size()<3 else s.packing.casks.NOTES[s.packing.casks.dates.size()])
+		ui.copy(s.packing.message())
 	for job in selected.items: ui.label(ui.sheet,"•    "+job,18,ui.GREEN,true)
 	if selected.has("tomorrow") and s.reminder(1)!=selected.tomorrow:
 		var title := "Pencil in tomorrow" if s.manifest==[p,f] else "Book today and pencil in tomorrow"
@@ -314,7 +314,7 @@ func ticket(ui):
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
-	var back := {"calls":"The last call","tags":"Torn tags","badge":"The fifth signature","reel":"The Seed Tin Reel","atlas":"Railway map","bend":"Silver Bend","playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","casks":"Five casks","branch_jobs":"Town work"}
+	var back := {"calls":"The last call","tags":"Torn tags","badge":"The fifth signature","reel":"The Seed Tin Reel","atlas":"Railway map","bend":"Silver Bend","playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","casks":"Five casks","sandwich":"The sandwich book","branch_jobs":"Town work"}
 	ui.button(ui.sheet,back[ticket_origin],ui.open.bind(ticket_origin),ui.INK)
 
 # Only check the primary lines on HUD refresh. Through services need
