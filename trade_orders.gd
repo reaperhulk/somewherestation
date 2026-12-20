@@ -23,10 +23,15 @@ func mask() -> int:
 func entry(i: int) -> String:
 	return "Bluff Street    •    "+SIGNS[i]
 
-func deliver(s, notes: Array):
-	if s.album.selected>=0 or s.district.pledge>=0: return
+func pending(s, opening := -1) -> int:
+	if s.album.selected>=0 or s.district.pledge>=0: return -1
 	var i := KEYS.find(s.manifest[0]*3+s.manifest[1])
-	if i<0 or dates[i] or s.mailbag.dates[i].size()!=4 or not s.bluff_street.dates[LOTS[i]]: return
+	if i<0 or dates[i] or s.mailbag.dates[i].size()!=4: return -1
+	return i if s.bluff_street.dates[LOTS[i]] or opening==LOTS[i] else -1
+
+func deliver(s, notes: Array):
+	var i := pending(s)
+	if i<0: return
 	dates[i] = s.day
 	notes.append(entry(i))
 

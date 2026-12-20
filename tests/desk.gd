@@ -3038,6 +3038,7 @@ func run():
 	await check_bend()
 	await check_limited()
 	await check_canyon()
+	await check_mail_jobs()
 	await check_hill_post()
 	await check_mailbag()
 	await check_bend_notes()
@@ -9601,3 +9602,38 @@ func check_final_connections():
 	assert(ui.sheet.get_child(2).built==[true,true] and ui.branch_jobs.connections(s).is_empty())
 	await capture("both-open")
 	ui.close()
+
+func check_mail_jobs():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 31
+	s.level = 4
+	s.celebrated = true
+	s.stamps = [3,3,3]
+	s.mailbag.selected = 0
+	game.build_shop(4)
+	game.refresh()
+	for i in 2:
+		assert(s.select(0,i*2))
+		case_key(KEY_A)
+		press("Town work")
+		if i: await capture("mail-work")
+		press("Canyon Mail")
+		assert(ui.branch_jobs.selected.key==2+4*i and not ui.branch_jobs.selected.change)
+		await capture("mail-work-%d"%i)
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="branch_jobs" and root.gui_get_focus_owner().text.begins_with("Canyon Mail"))
+		press("Canyon Mail")
+		press("Book both fares")
+		press("Fill the tender")
+		var fare: int = s.quote()
+		var funds: int = s.funds
+		press("Depart")
+		assert(game.moving and s.funds==funds+fare and s.mailbag.total()==i)
+		assert(s.mailbag.selected==-i and s.mailbag.post.order()==["f","fp"][i])
+		game._process(game.canyon.duration+.1)
+	assert(s.bluff_street.dates[4]==31 and s.bluff_street.dates[2]==32)

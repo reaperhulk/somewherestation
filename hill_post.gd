@@ -18,12 +18,16 @@ func counts() -> Array:
 func entry(kind: int, step: int) -> String:
 	return "Hill post office    •    "+JOBS[kind][step]
 
-func deliver(s, notes: Array):
-	if not s.celebrated or s.district.pledge>=0 or s.album.selected>=0 or dates.size()==4: return
+func pending(s) -> int:
+	if not s.celebrated or s.district.pledge>=0 or s.album.selected>=0 or dates.size()==4: return -1
 	var kind := 0 if s.manifest==[2,0] else 1
-	if kind and s.manifest!=[0,2]: return
+	if kind and s.manifest!=[0,2]: return -1
+	return kind if counts()[kind]<2 else -1
+
+func deliver(s, notes: Array):
+	var kind := pending(s)
+	if kind<0: return
 	var step: int = counts()[kind]
-	if step==2: return
 	dates.append(s.day if kind==0 else -s.day)
 	notes.append(entry(kind,step))
 

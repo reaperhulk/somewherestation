@@ -5,8 +5,8 @@ const West = preload("res://red_bluff.gd")
 const East = preload("res://cottonwood_line.gd")
 const Limited = preload("res://through_train.gd")
 const PER_PAGE := 3
-const TRAINS := {"local":"Local","bend":"Silver Bend","west":"Red Bluff","east":"Schoolhouse Run","limited":"Valley Limited","flyer":"Orchard Flyer","halt":"Juniper Halt","flats":"Cider Flats"}
-const TIMES := {"local":"14","bend":"17","west":"26½","east":"26½","limited":"39","flyer":"29½","halt":"26½","flats":"36.6"}
+const TRAINS := {"canyon":"Canyon Mail","local":"Local","bend":"Silver Bend","west":"Red Bluff","east":"Schoolhouse Run","limited":"Valley Limited","flyer":"Orchard Flyer","halt":"Juniper Halt","flats":"Cider Flats"}
+const TIMES := {"canyon":"29½","local":"14","bend":"17","west":"26½","east":"26½","limited":"39","flyer":"29½","halt":"26½","flats":"36.6"}
 var origin := "atlas"
 var page := 0
 var selected := {}
@@ -18,7 +18,7 @@ var ticket_origin := "branch_jobs"
 func ranked(s) -> Array:
 	var rows := []
 	if s.district.pledge>=0 or s.album.selected>=0: return rows
-	var trip := {"done":7,"day":s.day,"level":s.level,"stamps":s.stamps,"album":s.album,
+	var trip := {"celebrated":s.celebrated,"mailbag":s.mailbag,"done":7,"day":s.day,"level":s.level,"stamps":s.stamps,"album":s.album,
 		"district":s.district,"little":s.little,"bluff_street":s.bluff_street,
 		"parcels":s.parcels,"concert":s.concert,"orchard":s.orchard}
 	for key in 9:
@@ -44,6 +44,8 @@ func ranked(s) -> Array:
 			var street = s.bluff_street
 			var shop: int = street.pending(trip)
 			if shop>=0: west.append("Open the "+street.SHOPS[shop].to_lower())
+			var sign_job: int = s.mailbag.orders.pending(trip,shop)
+			if sign_job>=0: west.append("Hang "+s.mailbag.orders.SIGNS[sign_job])
 			var pickup: int = s.parcels.pickup(trip)
 			if pickup>=0:
 				west.append("Collect "+s.parcels.GOODS[pickup].to_lower())
@@ -75,6 +77,15 @@ func ranked(s) -> Array:
 		var ordinary := "bend" if Bend.eligible(trip) else "local"
 		var jobs := {"west":west,"east":east+visitors,"halt":halt}
 		jobs[ordinary] = outbound
+		var post = s.mailbag.post
+		var kind := -1
+		if Limited.mail_ready(trip):
+			var mail := []
+			var packet: int = s.mailbag.packet(trip)
+			if packet>=0: mail.append(s.mailbag.address(s,packet/4,packet%4))
+			kind = post.pending(trip)
+			if kind>=0: mail.append(post.entry(kind,post.counts()[kind]))
+			if mail: jobs.canyon = mail+west
 		if s.packing.ready(trip):
 			jobs.flats = [s.packing.WORK[s.packing.dates.size()]]+east+visitors
 		var seed: int = s.seeds.dates.size()
@@ -90,9 +101,11 @@ func ranked(s) -> Array:
 			if train in ["east","flyer","flats"]: list.append_array(outbound)
 			var rank := (0 if change else 1000)+list.size()*10-key
 			var offer := {"key":key,"train":train,"items":list,"change":change,"rank":rank}
+			if train=="canyon" and kind>=0:
+				offer.voice = post.VOICES[kind][post.counts()[kind]]
 			# The Limited can collect a parcel, but its westbound leg
 			# prevents it delivering one held at the depot.
-			if collects_last and train in ["west","limited"]: offer.collect = true
+			if collects_last and train in ["west","limited","canyon"]: offer.collect = true
 			if delivery>=0 and s.parcels.total()==9 and train in [ordinary,"east","flyer"]:
 				offer.juniper = true
 			if finishes_bridge and train in ["east","limited","flyer"]: offer.flats = true
@@ -181,6 +194,7 @@ func fill(ui):
 func depart(ui):
 	if ui.game.moving or ui.s.done!=7 or ui.s.manifest!=[selected.key/3,selected.key%3]: return
 	match selected.train:
+		"canyon": ui.game.run_mail()
 		"west": ui.game.run_west()
 		"east": ui.game.run_east()
 		"flats":
@@ -199,6 +213,14 @@ func ticket(ui):
 	var f: int = selected.key%3
 	ui.heading(TRAINS[selected.train]+"    /    "+TIMES[selected.train]+" seconds")
 	ui.copy("%s passengers    •    %s freight    •    +$%d"%[s.TOWNS[p],s.TOWNS[f],s.pair_quote(p,f)])
+	if selected.train=="canyon":
+		var post = s.mailbag.post
+		if selected.has("voice"):
+			var cue := "Delivery %d of 4 adds %s to A Penny a Page."%[post.dates.size()+1,selected.voice.to_lower()]
+			if post.dates.is_empty(): cue += " Lucía will paint the counter "+("blue." if p==2 else "red.")
+			ui.copy(cue)
+		if s.mailbag.selected>=0 and s.mailbag.key(s.mailbag.selected)!=selected.key:
+			ui.copy("The sealed letter stays at the depot for the opposite trip.")
 	if selected.has("juniper"):
 		ui.copy("The tenth parcel earns the last reply. Juniper Halt opens on the western bend when you return.")
 	if selected.has("collect"):

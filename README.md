@@ -217,6 +217,8 @@ After the dedication, open **A → Canyon Mail → Hill post office**. Lucía wa
 
 You can make the four trips in any order. The counter changes when the lift stop begins. Reopen **Hill post office** to read the dated reports or choose **Visit the post office** to see the counter beside the fountain. Both routes keep their regular fares. Once a route has delivered its two contributions, use the other route to finish the office.
 
+Choose **A → Town work → Canyon Mail** to see the instrument each delivery adds to *A Penny a Page*. The ticket shows the paint color on your first trip and lists the sealed packet if it can travel. A letter addressed the other way waits safely at the depot. When a correspondence ends, look for the shop sign on the board. You can hang a sign on the day its shop opens.
+
 A matching Canyon Mail trip can deliver a sealed letter and help the office on the same day. Local trains, ordinary westbound runs, donations and timed photographs leave the office unchanged.
 
 #### A Penny a Page

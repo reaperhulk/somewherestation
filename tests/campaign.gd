@@ -2952,6 +2952,28 @@ func check_branch_jobs() -> bool:
 			assert(flats.dispatch(false,true,false,true)==fare)
 			assert(flats.packing.dates.size()==stage+1 and work_count(flats)-before==row.items.size())
 		assert(offers==int(stage<3))
+	for column in 3:
+		var mail = work_sample(1)
+		for step in 4:
+			mail.mailbag.selected = column
+			var rows = board.ranked(mail).filter(func(r): return r.train=="canyon")
+			assert(rows.size()==1 and rows[0].key==mail.mailbag.key(column))
+			var row = rows.front()
+			assert(row.items[0]==mail.mailbag.address(mail,column,step) and not row.has("voice"))
+			seen.canyon = true
+			assert(mail.book_pair(row.key/3,row.key%3) and mail.serve(2))
+			var fare: int = mail.quote()
+			assert(mail.dispatch(true,false,true)==fare and mail.mailbag.total()==step+1)
+			assert(mail.mailbag.selected==-1)
+		assert(not board.ranked(mail).any(func(r): return r.train=="canyon"))
+		var orders = mail.mailbag.orders
+		var key: int = orders.KEYS[column]
+		var sign_job: String = "Hang "+orders.SIGNS[column]
+		var offer = board.ranked(mail).filter(func(r): return r.train=="west" and sign_job in r.items)
+		assert(offer.size()==1 and offer[0].key==key)
+		assert(mail.book_pair(key/3,key%3) and mail.serve(2) and mail.dispatch(true)>0)
+		assert(orders.dates[column]==mail.day-1)
+		assert(not board.ranked(mail).any(func(r): return sign_job in r.items))
 	assert(seen.size()==board.TRAINS.size())
 	var s = work_sample(2)
 	s.select(0,2)
@@ -3080,6 +3102,7 @@ func check_mailbag() -> bool:
 	return true
 
 func check_hill_post() -> bool:
+	var board = preload("res://branch_jobs.gd").new()
 	for order in ["ppff","pfpf","pffp","fppf","fpfp","ffpp"]:
 		var s = Service.new()
 		s.day = 20
@@ -3094,6 +3117,13 @@ func check_hill_post() -> bool:
 		var days := []
 		for car in order:
 			var p := 2 if car=="p" else 0
+			var kind := int(p==0)
+			var post = s.mailbag.post
+			var offers = board.ranked(s).filter(func(r): return r.train=="canyon")
+			assert(offers.size()==2-post.counts().count(2))
+			var row = offers.filter(func(r): return r.key==(6 if p else 2)).front()
+			assert(row.voice==post.VOICES[kind][post.counts()[kind]])
+			assert(post.entry(kind,post.counts()[kind]) in row.items)
 			days.append(s.day if p else -s.day)
 			assert(s.book_pair(p,2-p) and s.serve(2))
 			var fare: int = s.quote()
@@ -3145,7 +3175,7 @@ func check_last_connections() -> bool:
 							var s = last_connection(shop,town,waiting,fruit,after)
 							assert(not row.change and s.book_pair(row.key/3,row.key%3) and s.serve(2))
 							var fare: int = s.quote()
-							assert(s.dispatch(row.train in ["west","limited"],row.train in ["east","flyer","limited"],false,false,row.train=="flyer")==fare)
+							assert(s.dispatch(row.train in ["west","limited","canyon"],row.train in ["east","flyer","limited"],row.train=="canyon",false,row.train=="flyer")==fare)
 							assert((s.orchard.count()==6)==row.has("flats"))
 							assert((s.parcels.total()==10)==row.has("juniper"))
 							if row.has("collect"): assert(s.parcels.waiting()==shop)
