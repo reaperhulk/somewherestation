@@ -12,6 +12,7 @@ const DIGIT := 5
 const KERCHIEF := 2
 const FOLD := 3
 const BADGE := 4
+const CUFF := 6
 var fills: Array[OmniLight3D] = []
 var parts := {}
 var heads := []
@@ -59,8 +60,8 @@ func build(model, side: int):
 	heads.append(head)
 
 	var arm := []
-	for link in [[0.056,0.15,0.098,coat],[0.144,0.068,0.103,"e7cca3"],[0.203,0.060,0.073,skin]]:
-		model.part(elbow+Vector3.UP*link[0],Vector3(link[2],link[1],link[2]),link[3],Vector3.ZERO,1,31 if link[3]==skin else 29)
+	for link in [[0.056,0.15,0.098,coat,1],[0.144,0.068,0.103,"e7cca3",CUFF],[0.203,0.060,0.073,skin,1]]:
+		model.part(elbow+Vector3.UP*link[0],Vector3(link[2],link[1],link[2]),link[3],Vector3.ZERO,1,31 if link[3]==skin else 29,link[4])
 		attach(model,arm,1,elbow)
 	# The raised thumb points in towards the face on either side of the cab.
 	model.part(elbow+Vector3(-0.036,0.208,side*0.009),Vector3(0.024,0.052,0.025),skin,Vector3(side*0.26,0,0.48),1,31,DIGIT)

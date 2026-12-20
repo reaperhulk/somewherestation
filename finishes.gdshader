@@ -296,6 +296,10 @@ void vertex(){
 				VERTEX.y += 0.38*VERTEX.x*(0.5-VERTEX.y);
 			} else if (object_p.z==4.) {
 				VERTEX.x *= 0.87+0.26*VERTEX.y;
+			} else if (object_p.z==6.) {
+				// Keep the integer cloth tag and encode the outward side
+				// in its fractional part. Leave the flat ends plain.
+				object_p.z = n.y>.9 ? 1. : 6.+.5*VERTEX.z*sign(INSTANCE_CUSTOM.z);
 			}
 		}
 	} else if (material>26.5) {
@@ -546,6 +550,22 @@ void fragment(){
 			ALBEDO += vec3(0.19,0.19,0.17)*stripe*fine;
 			ALBEDO = mix(ALBEDO,vec3(0.028,0.014,0.009),band);
 			ALBEDO += vec3(0.69,0.35,0.088)*cord*(1.-smoothstep(0.06,0.21,aa));
+		} else if (material<29.5 && detail==6.) {
+			vec2 q = object_p.xy*vec2(1.,.66);
+			float aa = max(.004,.5*max(fwidth(q.x),fwidth(q.y)));
+			float fine = 1.-smoothstep(.035,.095,aa);
+			if (fine>0.) {
+				float hem = 1.-smoothstep(.009-aa,.019+aa,abs(abs(q.y)-.254));
+				float d = object_p.z>6. ? length(q) : 1.;
+				float stud = 1.-smoothstep(.091-aa,.11+aa,d);
+				float rim = 1.-smoothstep(.114-aa,.132+aa,d);
+				vec3 linen = ALBEDO*(1.-.52*hem-.23*smoothstep(.255,.33,abs(q.y)));
+				vec3 brass = vec3(.94,.47,.095)*(.54+.64*smoothstep(.04,.092,d));
+				brass += vec3(.42,.33,.17)*(1.-smoothstep(.01,.052,length(q-vec2(.026,.032))));
+				ALBEDO = mix(ALBEDO,mix(linen*(1.-.78*rim),brass,stud),fine);
+				METALLIC = .54*stud*fine;
+				ROUGHNESS -= .52*stud*fine;
+			}
 		} else if (material<29.5 && detail==4.) {
 			// Press the engine number into a brass shield.
 			vec2 p = object_p.xy;

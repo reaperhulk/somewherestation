@@ -443,7 +443,7 @@ func check_crew():
 		for j in mesh.instance_count:
 			var tag := mesh.get_instance_custom_data(j)
 			if tag.r==29: details.append(int(tag.a))
-	for detail in [crew.KERCHIEF,crew.FOLD,crew.BADGE]:
+	for detail in [crew.KERCHIEF,crew.FOLD,crew.BADGE,crew.CUFF]:
 		assert(details.count(detail)==2)
 	var raised := [false,false]
 	for step in 121:
