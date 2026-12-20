@@ -3019,6 +3019,7 @@ func run():
 	await check_limited()
 	await check_canyon()
 	await check_mailbag()
+	await check_bend_notes()
 	await check_map()
 	await check_flyer()
 	await check_counter()
@@ -8364,6 +8365,66 @@ func check_limited():
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="little")
 	ui.close()
+
+func check_bend_notes():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	ui.reserve(0,0)
+	ui.reserve(1,0)
+	ui.choose(2)
+	ui.choose(3)
+	game._process(14.1)
+	s.penciled = [s.day,4]
+	assert(game.Bend.invitation(s).is_empty())
+	s.penciled = [s.day,5]
+	assert(game.Bend.invitation(s).key==5)
+	s.penciled.clear()
+	s.album.selected = 0
+	assert(game.Bend.invitation(s).is_empty())
+	s.album.selected = -1
+	s.district.pledge = 0
+	assert(game.Bend.invitation(s).is_empty())
+	s.district.pledge = -1
+	case_key(KEY_A)
+	press("Note from Tomás")
+	assert(ui.branch_jobs.selected.key==4)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas" and not s.done)
+	ui.close()
+	for i in 5:
+		if i==0: ui.reserve(0,1)
+		if i==2: ui.reserve(1,0)
+		var stage: int = s.stamps[2]
+		var held: int = s.charter.held[2]
+		assert(stage==i/2 and held==[0,2,0,1,0][i])
+		var before: Array = s.manifest.duplicate()
+		if stage: case_key(KEY_B,true)
+		else: case_key(KEY_A)
+		var sender: String = game.Bend.SENDERS[stage]
+		press("Note from "+sender)
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.note==game.Bend.NOTES[stage][held])
+		if i==1: await capture("bend-bell")
+		if i==3: await capture("bend-pipes")
+		if i==4: await capture("bend-chen")
+		case_key(KEY_ESCAPE)
+		assert(ui.page==("bend" if stage else "atlas") and s.manifest==before)
+		press("Note from "+sender)
+		press("Book both fares")
+		for kind in 2: assert(before[kind]<0 or before[kind]==s.manifest[kind])
+		press("Fill the tender")
+		assert(root.gui_get_focus_owner().text==("Silver Bend" if stage else "Railway map"))
+		var total: int = s.funds+s.quote()
+		press("Depart")
+		assert(game.moving and s.funds==total)
+		assert((game.branch_line()!=null)==(stage>0))
+		game._process(17.1 if stage else 14.1)
+		assert(not game.moving and game.bend_stop.stage==s.stamps[2])
+	assert(s.stamps[2]==3 and game.Bend.invitation(s).is_empty())
+	await create_timer(.25).timeout
 
 func check_map():
 	game.free()

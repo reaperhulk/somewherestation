@@ -90,6 +90,16 @@ func build(ui, songs: bool):
 		elif s.done==7: ui.copy("Choose a ready stop to check its timetable. Press 4 from the station for the local.")
 		elif laid.has(false): ui.copy("Choose a stop to see its timetable or help open the line. Dotted track shows the survey.")
 		else: ui.copy("Book both fares and fill the tender. Each train you can take will show Ready.")
+		if not laid[2] or not laid[1]:
+			var offers := []
+			if not laid[2]: offers.append(game.Bend.invitation(s))
+			if not laid[1]: offers.append(game.East.invitation(s))
+			var letters: HBoxContainer
+			for request in offers:
+				if not request: continue
+				if not letters: letters = row(ui)
+				var title: String = "Note from "+request.sender+"    •    "+s.TOWNS[request.town]
+				ui.button(letters,title,ui.branch_jobs.choose.bind(ui,request)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if game.bluff or game.east:
 			var routes := row(ui)
 			if game.bluff:

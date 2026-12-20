@@ -51,6 +51,8 @@ Ring the brass bell between the cards to call for water. Once the tender is full
 
 After the first trip, press **A** or choose **Map** while parked. The diagram shows the local circuit and the lines to Red Bluff, Silver Bend and Cottonwood. Pick a stop to open its timetable. Before the line opens, that button takes you to the relevant town project or previews a delivery in the planner. Build the freight office and general store to extend the railway west, complete the bandstand to open the northern stop, and finish the schoolhouse to lay track east.
 
+Before the northern and eastern stops open, the map also offers letters for work that fits your bookings. Choose **Note from Mr. Bell** for Silver Bend or **Note from Tomás** for Cottonwood. Each ticket shows the fare and what the town still needs. Choose **Book both fares → Fill the tender → Depart**. If one car is already booked for another town, you can split the delivery across two days. The next letter will ask for the missing half.
+
 Two more stops appear as dotted tracks. After the fifth Bluff Street shop, **Juniper Halt** shows how many of the ten return parcels you’ve delivered. After Cottonwood’s third stamp, **Cider Flats** counts the six apple varieties. Choose either stop to plan the remaining work. When its track turns solid, the same button opens the timetable. The packing house jobs appear beside the other routes, and **Music of the valley** links to *Three Tin Cups* after the third job.
 
 Choose **See the whole railway** or press **Home** at the depot to fit the expanded board to the window. The overview adjusts as you resize. Pan, orbit or zoom to keep a custom view.
@@ -99,7 +101,7 @@ Once both halves arrive, the musicians have a roof and the flag stop opens. Book
 
 Stay in the ride camera to watch the outer door open beside the cable lift. The same travelers or carts you loaded at the depot ride up to the square. The gangway slides out as the lift rises, and the view switches to the upper landing as the train leaves. Press **F** to leave or return to the ride camera.
 
-Use **Plan the fountain** to bring the Diaz brothers and pipes, then **Plan the clinic** for Dr. Chen and medical supplies. Either half can arrive first. On the stopping train the square changes when the train reaches the platform. Press **4** for the 14-second local at the same fare, including timed photographs.
+Choose **Shift B → Note from the Diaz brothers** to bring the brothers and pipes, then **Note from Dr. Chen** for the nurses and medical supplies. **Plan the fountain** and **Plan the clinic** open the full planner. Either half can arrive first. On the stopping train the square changes when the train reaches the platform. Press **4** for the 14-second local at the same fare, including timed photographs.
 
 ### Lead the band
 

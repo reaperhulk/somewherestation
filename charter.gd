@@ -122,6 +122,31 @@ func needs(s, town: int) -> String:
 		return "Waiting for "+s.PEOPLE[town][s.stamps[town]]
 	return "Send both together or over two trips"
 
+# A town letter can complete an existing booking, but never displaces it.
+func invitation(s, town: int, work: String, train: String) -> Dictionary:
+	var stage: int = s.stamps[town]
+	if stage>=3 or s.album.selected>=0 or s.district.pledge>=0: return {}
+	var key := route(s,town)
+	if s.reminder()>=0 and not (s.done&3):
+		key = s.reminder()
+	elif (s.done&3)==3:
+		key = s.manifest[0]*3+s.manifest[1]
+	elif held[town]==EMPTY:
+		if s.manifest[0]>=0: key = s.manifest[0]*3+town
+		elif s.manifest[1]>=0: key = town*3+s.manifest[1]
+	var p := key/3
+	var f := key%3
+	if s.manifest[0] not in [-1,p] or s.manifest[1] not in [-1,f]: return {}
+	var next := after(s,town,p,f)
+	if next==held[town]: return {}
+	var tasks := []
+	if next==COMPLETE: tasks.append(work)
+	elif next==PEOPLE: tasks.append("Next load    /    "+s.CARGO[town][stage])
+	else: tasks.append("Next coach    /    "+s.PEOPLE[town][stage])
+	for name in awards(s,p,f):
+		if name!=s.TOWNS[town]: tasks.append(name+" stamp")
+	return {"key":key,"train":train,"items":tasks,"change":false,"town":town}
+
 func route(s, town: int) -> int:
 	if s.stamps[town]>=3:
 		return -1

@@ -93,7 +93,7 @@ func turn(ui, step: int):
 	ui.open("branch_jobs")
 
 func choose(ui, row: Dictionary):
-	ticket_origin = ui.page if ui.page in ["playbill","west","east","crossing","packing"] else "branch_jobs"
+	ticket_origin = ui.page if ui.page in ["playbill","west","east","crossing","packing","bend","atlas"] else "branch_jobs"
 	selected = row
 	ui.open("job_ticket")
 
@@ -166,9 +166,10 @@ func ticket(ui):
 		var shop: int = street.TRAINS.find(selected.key)
 		ui.label(ui.sheet,"From "+street.OWNERS[shop],19,ui.GREEN,true)
 		ui.copy(street.INVITATIONS[shop])
-	if ticket_origin=="east":
+	if selected.has("note"):
 		ui.label(ui.sheet,"From "+selected.sender,19,ui.GREEN,true)
 		ui.copy(selected.note)
+		if selected.has("hint"): ui.copy(selected.hint)
 	if selected.train=="flats":
 		var flats = ui.game.flats
 		ui.label(ui.sheet,"Water stop, then Cottonwood    •    "+flats.TITLES[flats.score([p,f])],18,ui.GREEN,true)
@@ -179,5 +180,5 @@ func ticket(ui):
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
-	var back := {"playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","branch_jobs":"Town work"}
+	var back := {"atlas":"Railway map","bend":"Silver Bend","playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","branch_jobs":"Town work"}
 	ui.button(ui.sheet,back[ticket_origin],ui.open.bind(ticket_origin),ui.INK)

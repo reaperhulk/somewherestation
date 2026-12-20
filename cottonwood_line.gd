@@ -25,29 +25,13 @@ const NOTES := [
 # The local builds the school. Its new rail line carries the orchard crew.
 static func invitation(s) -> Dictionary:
 	var stage: int = s.stamps[1]
-	if stage>=3 or s.album.selected>=0 or s.district.pledge>=0: return {}
-	var held: int = s.charter.held[1]
-	var key: int = s.charter.route(s,1)
-	if s.reminder()>=0 and not (s.done&3):
-		key = s.reminder()
-	elif held==s.charter.EMPTY:
-		# Either half can travel first if the other car is already spoken for.
-		if s.manifest[0]>=0: key = s.manifest[0]*3+1
-		if s.manifest[1]>=0: key = key/3*3+s.manifest[1]
-	var p := key/3
-	var f := key%3
-	if s.manifest[0] not in [-1,p] or s.manifest[1] not in [-1,f]: return {}
-	var next: int = s.charter.after(s,1,p,f)
-	if next==held: return {}
-	var tasks := []
-	if next==s.charter.COMPLETE:
-		tasks.append(["Finish the corral","Open the east line","Plant the orchard"][stage])
-	elif next==s.charter.PEOPLE: tasks.append("Next load    /    "+s.CARGO[1][stage])
-	else: tasks.append("Next coach    /    "+s.PEOPLE[1][stage])
-	for town in s.charter.awards(s,p,f):
-		if town!=s.TOWNS[1]: tasks.append(town+" stamp")
-	return {"key":key,"train":"east" if stage==2 else "local","items":tasks,"change":false,
-		"sender":SENDERS[stage],"note":NOTES[stage][held]}
+	if stage>=3: return {}
+	var work: String = ["Finish the corral","Open the east line","Plant the orchard"][stage]
+	var ticket: Dictionary = s.charter.invitation(s,1,work,"east" if stage==2 else "local")
+	if ticket:
+		ticket.sender = SENDERS[stage]
+		ticket.note = NOTES[stage][s.charter.held[1]]
+	return ticket
 
 static func eligible(s) -> bool:
 	return s.stamps[1]>=2 and s.done==7 and s.album.selected<0 and 1 in s.manifest

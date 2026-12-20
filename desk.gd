@@ -639,7 +639,7 @@ func open(which: String):
 	logbook = null
 	mandolin = null
 	var previous := page
-	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin)
+	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
 	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
 	var west_focus: Button

@@ -47,6 +47,31 @@ func light_windows(dusk: float):
 		town.lantern.visible = dusk>.01
 	if town.batches.has(5): town.batches[5].mesh.material.set_shader_parameter("dusk",dusk)
 
+const SENDERS := ["Mr. Bell","the Diaz brothers","Dr. Chen"]
+const PROJECTS := ["Bandstand","Fountain","Clinic"]
+const NOTES := [
+	["“Could you take the band and our sheet music up the valley? We can play the first eight bars from memory. The ninth is anybody’s guess.”",
+	"“The band made it. Please send the music before the boys decide that eight bars is a whole march.”",
+	"“The music is here. Will you bring the players? So far the only one turning the pages is the wind.”"],
+	["“We found the spring. Bring us and the pipes up on the lift and we’ll have water dancing in the square.”",
+	"“We’ve dug the trench. Please send the pipes before the children turn it into a road for their wooden carts.”",
+	"“Our pipes made it up the lift. Save two seats for us. We’d like to hear the fountain before the band does.”"],
+	["“I’ve found a room beside the square. Can the nurses and I travel with our supplies? There’s a baby due across the way.”",
+	"“The nurses have made up the beds. Could you send our crate? We’re down to the last roll of gauze.”",
+	"“The crate arrived safely. Now we need coach seats for the nurses and me. Please tell the band we like the quiet numbers.”"]
+]
+
+static func invitation(s) -> Dictionary:
+	var step: int = s.stamps[2]
+	if step>=3: return {}
+	var work: String = ["Open the Silver Bend stop","Start the fountain","Open the clinic"][step]
+	var ticket: Dictionary = s.charter.invitation(s,2,work,"bend" if step else "local")
+	if ticket:
+		ticket.sender = SENDERS[step]
+		ticket.note = NOTES[step][s.charter.held[2]]
+		ticket.hint = "The local opens the stop once the band and music arrive." if not step else "Listen for the cornets in The Fountain Steps. They pause for the bell as the lift arrives."
+	return ticket
+
 static func eligible(s) -> bool:
 	return s.stamps[2]>0 and s.done==7 and s.album.selected<0 and 2 in s.manifest
 
@@ -68,6 +93,9 @@ func timetable(ui):
 	var s = ui.s
 	ui.heading("Silver Bend    /    %d of 3"%stage)
 	ui.copy(s.charter.story(s,2) if waiting else s.LETTERS[2][stage-1])
+	var request := invitation(s)
+	if request:
+		ui.button(ui.sheet,"Note from "+request.sender+"    /    "+PROJECTS[stage],ui.branch_jobs.choose.bind(ui,request))
 	if stage<3:
 		ui.button(ui.sheet,"Plan the "+("fountain" if stage==1 else "clinic"),ui.preview_route.bind(s.charter.route(s,2)))
 	if s.album.selected>=0: ui.copy("Take the local for your photograph.")

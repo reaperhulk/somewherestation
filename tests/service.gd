@@ -1,7 +1,8 @@
 extends SceneTree
 
 func _init():
-	check_east_notes()
+	check_notes(1,preload("res://cottonwood_line.gd"))
+	check_notes(2,preload("res://silver_bend.gd"))
 	check_project_trains()
 	check_cab_routes()
 	var s = preload("res://service.gd").new()
@@ -127,23 +128,23 @@ func check_project_trains():
 			var key: int = partial.project_train()
 			assert([key/3,key%3][kind]==town and partial.penciled==[1,8])
 
-func check_east_notes():
+func check_notes(town: int, line):
 	var s = preload("res://service.gd").new()
-	var east = preload("res://cottonwood_line.gd")
 	var variants := {}
 	for stage in 3:
-		s.stamps[1] = stage
+		s.stamps[town] = stage
 		for held in 3:
-			s.charter.held[1] = held
+			s.charter.held[town] = held
 			for p in range(-1,3):
 				for f in range(-1,3):
 					s.manifest = [p,f]
 					s.done = int(p>=0)+2*int(f>=0)
-					var offer = east.invitation(s)
-					var can_send: bool = (held!=s.charter.PEOPLE and p in [-1,1]) or (held!=s.charter.GOODS and f in [-1,1])
+					var offer = line.invitation(s)
+					var can_send: bool = (held!=s.charter.PEOPLE and p in [-1,town]) or (held!=s.charter.GOODS and f in [-1,town])
 					assert(offer.is_empty()!=can_send)
+					assert(s.manifest==[p,f] and s.charter.held[town]==held)
 					if not can_send: continue
 					assert(p in [-1,offer.key/3] and f in [-1,offer.key%3])
-					assert(s.charter.after(s,1,offer.key/3,offer.key%3)!=held)
+					assert(s.charter.after(s,town,offer.key/3,offer.key%3)!=held)
 					variants[offer.note] = true
 	assert(variants.size()==9)
