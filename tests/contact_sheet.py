@@ -1,0 +1,89 @@
+"""Compare Linux railway renders already captured by tests/render.sh.
+
+Run with Python 3 and Pillow. Inputs can be a build directory or one
+Linux-reading-rooms or Linux-preview artifact ZIP from the Railway job.
+"""
+import argparse
+import base64
+import io
+from pathlib import Path
+from zipfile import ZipFile
+
+from PIL import Image, ImageChops, ImageStat
+
+GROUPS = {
+    "porches": [f"reading-{site}-{light}" for site in range(3) for light in range(2)],
+    "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
+    "engine": ["engine", "cab", "office-day", "office-dusk"],
+    "presets": [f"view-{tier}-{frame}" for tier in range(3) for frame in (12, 102)],
+}
+
+
+def load_frame(source, name):
+    filename = name + ".png"
+    if source.is_dir():
+        data = (source / filename).read_bytes()
+    else:
+        # Only read the named renders, never extract the archive.
+        with ZipFile(source) as archive:
+            if archive.getinfo(filename).file_size > 16 * 1024 * 1024:
+                raise ValueError(f"Oversize render {name}")
+            data = archive.read(filename)
+    with Image.open(io.BytesIO(data), formats=["PNG"]) as raw:
+        if raw.width > 3840 or raw.height > 2160 or raw.width < 320 or raw.height < 180:
+            raise ValueError(f"Unexpected size {name} {raw.size}")
+        image = raw.convert("RGB")
+    stats = ImageStat.Stat(image.convert("L"))
+    print(f"{name:16} {image.size}  mean {stats.mean[0]:.1f}  contrast {stats.stddev[0]:.1f}")
+    if stats.stddev[0] < 3:
+        raise ValueError(f"Blank capture {name}")
+    return image
+
+
+def compare(source, group, width):
+    names = GROUPS[group]
+    height = width * 9 // 16
+    sheet = Image.new("RGB", (2 * width, height * (len(names) // 2)), "#221c19")
+    for index, name in enumerate(names):
+        image = load_frame(source, name)
+        if group == "porches":
+            if index % 2 == 0:
+                day = image
+            else:
+                if image.size != day.size:
+                    raise ValueError(f"Day and dusk dimensions differ for {name}")
+                delta = ImageChops.difference(day, image)
+                mean_change = sum(ImageStat.Stat(delta).mean) / 3
+                print(f"Day to dusk mean absolute change {mean_change:.1f}")
+                if mean_change < 1:
+                    raise ValueError(f"Lighting appears unchanged for {name}")
+        image.thumbnail((width, height), Image.Resampling.LANCZOS)
+        x = (index % 2) * width + (width - image.width) // 2
+        y = (index // 2) * height + (height - image.height) // 2
+        sheet.paste(image, (x, y))
+    return sheet
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("group", choices=GROUPS)
+    parser.add_argument("source", nargs="?", type=Path, default=Path("build"))
+    parser.add_argument("--output", type=Path, default=Path("comparison.jpg"))
+    parser.add_argument("--log-preview", action="store_true",
+                        help="Include a compact JPEG for text-only job log readers")
+    args = parser.parse_args()
+    sheet = compare(args.source, args.group, 960)
+    sheet.save(args.output, quality=92, optimize=True)
+    if args.log_preview:
+        sheet.thumbnail((1280, 1080), Image.Resampling.LANCZOS)
+        preview = io.BytesIO()
+        sheet.save(preview, format="JPEG", quality=85, optimize=True)
+        encoded = base64.b64encode(preview.getvalue()).decode("ascii")
+        print("::group::JPEG preview (base64)")
+        for i in range(0, len(encoded), 3072):
+            print("JPEG " + encoded[i:i + 3072])
+        print("::endgroup::")
+
+
+if __name__ == "__main__":
+    main()

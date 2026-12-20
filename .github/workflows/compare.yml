@@ -1,0 +1,73 @@
+name: Compare railway views
+on:
+  push:
+    branches: [main]
+    paths: ["tests/contact_sheet.py", ".github/workflows/compare.yml"]
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Views to compare
+        type: choice
+        default: porches
+        options: [porches, tickets, engine, presets]
+      run:
+        description: Railway run number from its URL (blank uses the latest available main captures)
+        type: string
+        required: false
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GROUP: ${{ inputs.group || 'porches' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tests/contact_sheet.py
+          sparse-checkout-cone-mode: false
+      - name: Find the requested main-branch screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.run }}
+        run: |
+          set -euo pipefail
+          case "$GROUP" in
+            porches|tickets) name=Linux-reading-rooms ;;
+            engine|presets) name=Linux-preview ;;
+            *) exit 2 ;;
+          esac
+          endpoint="repos/$GITHUB_REPOSITORY/actions"
+          if [[ -n "$REQUESTED" ]]; then
+            [[ "$REQUESTED" =~ ^[0-9]+$ ]]
+            endpoint="$endpoint/runs/$REQUESTED"
+          fi
+          # Only inspect captures created by this repository on main.
+          row=$(gh api "$endpoint/artifacts?name=$name&per_page=100" |
+            jq -r --arg name "$name" --argjson repo "$GITHUB_REPOSITORY_ID" '
+              [.artifacts[] | select(.name == $name and (.expired | not)
+                and .workflow_run.head_branch == "main"
+                and .workflow_run.head_repository_id == $repo)]
+              | max_by(.created_at) | select(. != null)
+              | [.id,.workflow_run.id,.workflow_run.head_sha] | @tsv')
+          if [[ -z "$row" ]]; then
+            echo "::error::No matching main capture. Check the Railway run and its artifact retention."
+            exit 1
+          fi
+          read -r id run sha <<< "$row"
+          echo "Using $name from $sha (run $run)"
+          echo "[$name for $sha]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run/artifacts/$id)" >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > captures.zip
+      - name: Check and pair the views
+        run: |
+          /usr/bin/python3 -c "import PIL.Image" || (sudo apt-get update -qq && sudo apt-get install -y python3-pil)
+          /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: comparison-${{ env.GROUP }}
+          path: comparison.jpg
+          if-no-files-found: error
+          compression-level: 0
