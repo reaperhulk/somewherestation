@@ -1302,6 +1302,23 @@ func tailor(start: Vector3, size: float, hair: String, room: int):
 		part(start+Vector3(-0.075,0.921,0.112)*size,Vector3.ONE*0.036*size,BRASS,Vector3.ZERO,2)
 	part(start+Vector3.UP*0.902*size,Vector3(0.23,0.026,0.23)*size,"482822",Vector3.ZERO,1)
 
+func west_gable():
+	# Rake boards cover the cut edges of the tin. Seat both bevels
+	# under the ridge, then carry the gold line down to the smaller bay.
+	for side in [-1,1]:
+		var angle := Vector3(.34*side,0,0)
+		part(Vector3(-4.047,2.267,4.1+.86*side),Vector3(.073,.176,1.89),GREEN,angle)
+		part(Vector3(-4.086,2.271,4.1+.86*side),Vector3(.012,.027,1.86),"dbad65",angle,5)
+		var slope := Vector3(.33*side,0,0)
+		part(Vector3(-4.559,1.894,4.1+.41*side),Vector3(.039,.108,.91),"385640",slope,5)
+		part(Vector3(-4.581,1.901,4.1+.41*side),Vector3(.009,.019,.91),"d3a462",slope,5)
+		# Pendant blocks and collars at the two ends of the ticket hood.
+		part(Vector3(-4.52,1.746,4.1+.789*side),Vector3(.074,.172,.075),GREEN,Vector3.ZERO,5)
+		part(Vector3(-4.52,1.701,4.1+.789*side),Vector3(.089,.029,.089),"d3a462",Vector3.ZERO,5)
+	part(Vector3(-4.083,2.528,4.1),Vector3(.089,.321,.142),GREEN,Vector3.ZERO,5)
+	part(Vector3(-4.131,2.546,4.1),Vector3(.016,.085,.085),"efc37a",Vector3(PI/4,0,0),5)
+	part(Vector3(-4.083,2.389,4.1),Vector3(.104,.039,.167),"d3a462",Vector3.ZERO,5)
+
 func ticket_window():
 	var bay := Vector3(-3.91,0.34,4.1)
 	part(bay+Vector3.UP*0.72,Vector3(0.95,1.44,1.27),"c6915a")
@@ -1330,8 +1347,7 @@ func ticket_window():
 	part(Vector3(-3.882,2.242,4.1),Vector3(0.074,0.397,0.356),GREEN)
 	for i in 5:
 		part(Vector3(-3.932,2.107+i*0.065,4.1),Vector3(0.063,0.027,0.272),"59705a",Vector3(0,0,0.49),5)
-	for side in [-1,1]:
-		part(Vector3(-4,2.26,4.1+0.86*side),Vector3(0.09,0.124,1.92),GREEN,Vector3(0.34*side,0,0))
+	west_gable()
 	for x in [-3.7,-2,0,1.7]:
 		for side in [-1,1]:
 			part(Vector3(x+side*0.17,1.71,5.95),Vector3(0.063,0.53,0.07),GREEN,Vector3(0,0,-0.7*side),0,PORCH_TRIM)
@@ -1345,9 +1361,9 @@ func ticket_window():
 
 	# Painted ticket board, framed route list and a Red Bluff broadside.
 	var west := Vector3(0,-PI/2,0)
-	part(Vector3(-4.50,1.834,4.1),Vector3(1.19,0.209,0.14),GREEN,west,0,TICKETS)
+	part(Vector3(-4.565,1.834,4.1),Vector3(1.19,0.209,0.14),GREEN,west,0,TICKETS)
 	for h in [1.717,1.951]:
-		part(Vector3(-4.535,h,4.1),Vector3(0.097,0.032,1.243),"89522d",Vector3.ZERO,5)
+		part(Vector3(-4.606,h,4.1),Vector3(0.097,0.032,1.243),"89522d",Vector3.ZERO,5)
 	part(Vector3(-0.12,1.21,5.213),Vector3(0.612,0.7,0.054),"6a3b24")
 	part(Vector3(-0.12,1.21,5.245),Vector3(0.546,0.614,0.019),"213630",Vector3.ZERO,0,TICKETS+1)
 	part(Vector3(-3.811,1.283,4.936),Vector3(0.296,0.333,0.027),"892c19",west,0,TICKETS+2)

@@ -670,6 +670,8 @@ func check():
 	assert(g.desk.page=="seat")
 	assert(check_recovery(g))
 	assert(check_first_plan())
+	# Allow the audio mixer to release the final synchronized playback.
+	await create_timer(.35).timeout
 	print("Launch tests passed")
 	quit()
 
@@ -781,6 +783,7 @@ func check_first_plan() -> bool:
 		music.advance(g,90.)
 		assert(music.stream==music.porch and music.playing)
 		assert(music.levels==[1.,1.,0.])
+		if not office: music.silence()
 		g.desk.cover.enter_station()
 		if office:
 			g.act(2)
@@ -794,6 +797,9 @@ func check_first_plan() -> bool:
 			g._process(14.1)
 			music.advance(g,1.)
 			assert(music.levels==[0.,0.,0.])
+			g.muted = true
+			g.silence_train()
+			music.silence()
 			assert(g.service.funds==27 and g.service.reminder()==7 and g.service.level==0)
 			g.act(4)
 			g.desk.open("planner")

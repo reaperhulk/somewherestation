@@ -278,6 +278,23 @@ func _ready():
 		for i in 6:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("build/cab.png")
+		# Hold the same frame after the coach clears the ticket counter.
+		set_process(false)
+		reset_view()
+		desk.reserve(0,0)
+		desk.reserve(1,0)
+		act(2)
+		act(3)
+		_process(4.5)
+		for i in 3: depot_view()
+		_process(.7)
+		desk.controls.hide()
+		for phase in ["day","dusk"]:
+			evening = 0. if phase=="day" else 1.
+			lighting()
+			update_view()
+			for i in 5: await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("build/office-%s.png"%phase)
 		get_tree().quit()
 	if "--smoke" in args:
 		for i in 4:

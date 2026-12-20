@@ -801,7 +801,26 @@ func check_roof() -> bool:
 
 func check_bay() -> bool:
 	var bay = preload("res://model.gd").new()
+	bay.west_gable()
+	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	var front := 0.
+	for shape in [0,5]:
+		for part in bay.groups[shape]:
+			var board: AABB = part[0]*unit
+			front = minf(front,board.position.x)
+	# Only the two large rake boards need to cast a shadow.
+	assert(bay.groups[0].size()==2 and bay.groups[5].size()<=13)
+	bay.free()
+	bay = preload("res://model.gd").new()
 	bay.ticket_window()
+	# The small sloping trim must clear both ends of TICKETS.
+	var sign := false
+	for item in bay.groups[0]:
+		if item[2].r==bay.TICKETS:
+			var face: Vector3 = item[0]*Vector3(0,0,.5)
+			assert(face.x<front-.03)
+			sign = true
+	assert(sign)
 	# The shader uses local face width to distinguish the fascia,
 	# sloping knees and plinths. Keep each knee paired with its post.
 	var trim := Vector3i.ZERO

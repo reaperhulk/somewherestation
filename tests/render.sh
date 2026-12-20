@@ -37,6 +37,8 @@ godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -- --portrait 2
 if grep -q "ERROR:" build/portrait.log; then exit 1; fi
 test -s build/engine.png
 test -s build/cab.png
+test -s build/office-day.png
+test -s build/office-dusk.png
 if [[ ${1:-} != --presets-only ]]; then
   render_gallery
 fi
