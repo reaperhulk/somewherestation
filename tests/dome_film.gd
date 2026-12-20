@@ -9,24 +9,30 @@ func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
 		return
+	var stack := "--stack" in OS.get_cmdline_user_args()
 	var g = preload("res://station.tscn").instantiate()
 	root.add_child(g)
 	g.record_train = true
 	g.desk.reserve(0,0)
 	g.desk.reserve(1,0)
 	g.act(2)
-	g.dome_view()
+	g.dome_view(false,stack)
 	g.desk.controls.hide()
 	for i in 126:
 		if i==13:
 			g.act(3)
 			assert(g.moving)
-			g.dome_view()
+			g.dome_view(false,stack)
 			g.desk.controls.hide()
 		var t := smoothstep(8.,123.,i)
-		g.distance = lerpf(2.65,1.39,t)
-		g.pitch = lerpf(.43,.19,t)
-		g.yaw = lerpf(-.52,.16,t)
+		if stack:
+			g.distance = lerpf(1.11,2.54,t)
+			g.pitch = lerpf(.96,.19,t)
+			g.yaw = lerpf(-.35,-.87,t)
+		else:
+			g.distance = lerpf(2.65,1.39,t)
+			g.pitch = lerpf(.43,.19,t)
+			g.yaw = lerpf(-.52,.16,t)
 		g.update_view()
 		await RenderingServer.frame_post_draw
 	g.record_train = false

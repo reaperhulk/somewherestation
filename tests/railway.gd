@@ -152,7 +152,7 @@ func check_trip():
 	var casting: Mesh = metal.casting
 	assert(casting.get_surface_count()==1)
 	var brass := casting.get_faces()
-	var stack := 13*16*2
+	var stack := 25*16
 	var rivets := 16*4
 	var domes := 2*16*19
 	var bell_faces := 12*11+36+36+18
@@ -161,7 +161,7 @@ func check_trip():
 	var roof := fittings+12*18+20*19
 	var pipes := roof+222
 	var far: PackedVector3Array = metal.distant.get_faces()
-	var far_bell := 13*12*2+2*10*19
+	var far_bell := 19*12+2*10*19
 	var far_roof := far_bell+bell_faces+12*6+12*19
 	assert(far.size()==(far_roof+222+42+54)*3 and metal.distant.get_surface_count()==1)
 	assert(far.slice(far_bell*3,(far_bell+bell_faces)*3)==brass.slice((stack+rivets+domes)*3,fittings*3))
@@ -180,8 +180,15 @@ func check_trip():
 		# should carry the lining tag, clear of the swinging bell.
 		var joins := 0
 		var enamel := 0
+		var screen := 0
 		for i in tags.size():
 			var p: Vector3 = surface[Mesh.ARRAY_VERTEX][i]
+			if absf(tags[i].a-metal.STACK_MESH)<.005:
+				var radius := Vector2(p.x+1.18,p.z).length()
+				assert(is_equal_approx(p.y,2.208) and p.y<preload("res://plume.gd").STACK.y)
+				assert(radius<.00001 or is_equal_approx(radius,.141))
+				assert(surface[Mesh.ARRAY_NORMAL][i].y>.999)
+				screen += 1
 			var axis := Vector3(-.45 if p.x<-.1525 else .145,1.876,0.)
 			if is_equal_approx(p.y,1.992):
 				var n: Vector3 = surface[Mesh.ARRAY_NORMAL][i]
@@ -191,6 +198,7 @@ func check_trip():
 				assert(is_equal_approx(p.y,1.711) or is_equal_approx(p.y,1.873))
 				assert(is_equal_approx(Vector2(p.x-axis.x,p.z).length(),.161))
 				enamel += 1
+		assert(screen==(17 if shell==casting else 0))
 		assert(joins==(32 if shell==casting else 20))
 		assert(enamel==(64 if shell==casting else 0))
 		var crown_indices := 0

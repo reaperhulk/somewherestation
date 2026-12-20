@@ -8,6 +8,9 @@ const BLACK := "141318"
 const GILT := "ecb957"
 const BRONZE := "955123"
 const RED := "87231b"
+const STACK_IRON := .56
+const STACK_BAND := .58
+const STACK_MESH := .60
 const DOME_ENAMEL := .66
 const NUMBER_FACE := .76
 const CAB_TIN := 254./255.
@@ -35,12 +38,22 @@ func build(reduced: bool) -> ArrayMesh:
 	# stack and 10-sided domes stay within half a pixel of round.
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	spin(tool,-1.18,[
-		[1.56,0.204,BRONZE],[1.66,0.194,GILT],[1.69,0.169,STEEL],
-		[1.84,0.127,BRONZE],[1.87,0.158,"49464a"],[2.034,0.282,BRONZE],
-		[2.045,0.298,"65402b"],[2.095,0.298,GILT],[2.102,0.282,STEEL],
-		[2.197,0.181,BLACK],[2.218,0.181,GILT],[2.247,0.196,BRONZE],
-		[2.247,0.146,BLACK],[1.94,0.108]],12 if reduced else 16)
+	# The spark screen closes the throat above the shadow core. At
+	# distance collapse the tiny steps and use a plain dark cap.
+	var stack := [
+		[1.56,.204,BRONZE],[1.66,.194,GILT],[1.69,.169,STEEL],
+		[1.84,.127,BRONZE],[1.87,.158,"49464a",STACK_IRON],
+		[2.045,.298,"723c27",STACK_BAND],[2.095,.298,GILT],
+		[2.102,.282,STEEL,STACK_IRON],[2.197,.181,BLACK],
+		[2.218,.181,GILT],[2.247,.196,BRONZE,STACK_IRON],
+		[2.247,.146,BLACK],[2.208,.141,BLACK,STACK_MESH],[2.208,0.]]
+	if reduced:
+		stack = [
+			[1.56,.204,BRONZE],[1.66,.194,GILT],[1.69,.169,STEEL],
+			[1.86,.142,"49464a"],[2.045,.298,"65402b"],[2.095,.298,GILT],
+			[2.102,.282,STEEL],[2.205,.181,GILT],[2.247,.196,BRONZE],
+			[2.247,.146,BLACK],[2.24,0.]]
+	spin(tool,-1.18,stack,12 if reduced else 16)
 	# Peened heads sit on the flats of the copper retaining band.
 	# Inset the feet slightly so the low pyramids meet the sheet.
 	for i in (0 if reduced else 16):

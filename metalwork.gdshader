@@ -15,7 +15,9 @@ void vertex() {
 	casting = VERTEX;
 	// The stationary number face sits between the bell and valve tags.
 	finish = float(COLOR.a>=.75 && COLOR.a<.79);
-	if (COLOR.a>.62 && COLOR.a<.70) {
+	if (COLOR.a>.54 && COLOR.a<.61) {
+		finish = COLOR.a<.57 ? 5. : (COLOR.a<.59 ? 6. : 7.);
+	} else if (COLOR.a>.62 && COLOR.a<.70) {
 		finish = 4.;
 	} else if (COLOR.a>.99 && COLOR.a<.999) {
 		// Match the tangent of the curved crown between folded seams.
@@ -97,6 +99,60 @@ void fragment() {
 		EMISSION += tin*(.08+.28*gold);
 		METALLIC = .55;
 		ROUGHNESS = .48+.16*wear-.19*gold-.12*head;
+	} else if (finish>=5.) {
+		vec2 radial = casting.xz+vec2(1.18,0.);
+		float h = casting.y;
+		vec2 dx = fwidth(radial);
+		float aa = max(.00025,.55*max(fwidth(h),max(dx.x,dx.y)));
+		float fine = 1.-smoothstep(.002,.009,aa);
+		if (finish==7.) {
+			// Alternating over-under wires in a recessed, blackened hoop.
+			vec2 weave = vec2(radial.x+radial.y,radial.x-radial.y)*44.;
+			vec2 cell = abs(fract(weave+.5)-.5);
+			float top = mod(dot(floor(weave+.5),vec2(1.)),2.);
+			float ridge = mix(cell.x,cell.y,top);
+			float strand = min(cell.x,cell.y);
+			float blur = min(.36,aa*65.);
+			float wire = 1.-smoothstep(.122-blur,.122+blur,strand);
+			float shine = (1.-smoothstep(.0,.125,strand))*(1.-.6*smoothstep(.0,.116,ridge));
+			float edge = length(radial);
+			float rim = smoothstep(.129-aa,.129+aa,edge);
+			float steel = mix(.041,.006+wire*(.052+.16*shine),fine);
+			steel *= 1.-.71*smoothstep(.089,.137,edge);
+			vec3 paint = mix(vec3(.86,.91,1.)*steel,vec3(.24,.128,.061),rim);
+			polished_metal(paint,reflection.y,ALBEDO,EMISSION);
+			ROUGHNESS = .56;
+			METALLIC = .37;
+		} else {
+			// Cylindrical projection. Integer repeats close the seam.
+			float angle = atan(radial.y,radial.x)*.15915494;
+			vec4 grain = texture(rolled,vec2(4.*angle,h*1.6));
+			float wear = smoothstep(.28,.85,grain.a);
+			vec3 paint;
+			if (finish==6.) {
+				float edge = .025-abs(h-2.07);
+				float line = 1.-smoothstep(.001-aa,.001+aa,abs(edge-.006));
+				vec2 stud = vec2((fract(angle*16.)-.5)*.117,h-2.07);
+				float stain = 1.-smoothstep(.014,.029,length(stud));
+				paint = mix(vec3(.29,.089,.032),vec3(.069,.102,.076),wear*.84);
+				paint = mix(paint,vec3(.92,.48,.115),line*fine);
+				paint *= (1.-.72*stain)*(.53+.83*grain.r);
+				ROUGHNESS = .32+.26*wear;
+			} else {
+				float r = length(radial);
+				float crown = step(2.23,h);
+				float seam = min(abs(h-2.113),abs(h-2.186));
+				float ring = (1.-smoothstep(.0016-aa,.0016+aa,seam))*fine;
+				float smoke = (1.-smoothstep(.144,.18,r))*crown;
+				paint = mix(vec3(.025,.028,.037),vec3(.127,.067,.039),.58*wear);
+				paint = mix(paint,vec3(.29,.119,.047),crown);
+				paint *= (.24+1.36*grain.r)*(1.-.94*smoke);
+				paint = mix(paint,vec3(.42,.218,.067),ring*(1.-wear));
+				ROUGHNESS = .44+.19*wear+.17*smoke;
+			}
+			polished_metal(paint,reflection.y,ALBEDO,EMISSION);
+			METALLIC = .59-.25*wear;
+		}
 	} else {
 		// Oblique projection in the rest pose keeps the brushing attached
 		// to the bell, whistle lever and pump as they move.

@@ -1364,7 +1364,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / frame all unlocked boards |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
-| Shift + 7 | Ride beside the sand and steam domes. Press again for the whistle. **V → Domes** and then **V → Whistle** open the same two views. Plain **7** still recalls your first saved view. |
+| Shift + 7 | Ride beside the sand and steam domes. Press again for the whistle, then once more for the stack. The same cycle is available from **V → Domes → V → Whistle → V → Stack**. Plain **7** still recalls your first saved view. |
 | Shift + 8 | Inspect the spikes and ties near the trestle. Press again for the bolted rail joint. **V → Rail joint** cycles both angles. Plain **8** recalls your second saved view. |
 | Shift + N | Ride with the fireman. In a cab view, swap windows while keeping your zoom and tilt. |
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. Choose **V → Headlamp** for a closer look at the flame. **Home** frames the railway. |
@@ -1879,6 +1879,10 @@ Compared with 48c9588, the same 15 fixed-step Linux Vulkan views at 960 × 540 d
 The open wheels add one draw call in the 1280 × 720 pilot view. Against 7f23fa7, the same parked camera on Linux software Vulkan went from 70,472 to 71,560 primitives on Eco, 85,960 to 86,688 on Balanced and 122,328 to 122,336 on Ultra. Removing the solid drums saves more shadow geometry where additional cascades cover the engine. The close-up shader draws flutes and nuts on the rods. These counters exclude its shading cost.
 
 Press **Shift+7** to follow [the two domes](docs/domes.png) on No. 7. The sand dome is nearer the bell. Press **Shift+7** again for a closer look at the [steam whistle](docs/whistle.png). Press **X** to see the linkage move and **Shift+X** to hear the bell. You can orbit, pinch to zoom and save the view for another run. [Watch a five-second departure with sound](docs/domes.mp4).
+
+Press **Shift+7** a third time to [ride beside the stack](docs/spark.mp4). The [copper retaining strap](docs/stack.png) holds the two halves of the spark arrester together. Orbit above the engine to see the [recessed screen](docs/spark.png) through the smoke. Save this angle like any other following view. A fourth press returns to the domes.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/stack.gd -- --integration` on Linux to compare the jacket, screen, pilot and valley across all presets. Against 1e0bd8e, the first three angles saved 16 visible triangles each and the valley saved 84 on every preset. All 12 comparisons kept the same visible draw counts, shadow counts and shadow geometry. The screen uses a shaded disc with a woven pattern that fades at distance. The distant model uses a plain cap. These software Vulkan counts exclude shading cost and do not establish Mac frame times. Append `--stack` after `--integration` in the film command below to record the stack.
 
 Watch the cord slide into the [brass guide](docs/whistle-guide.png) under the cab roof. The railway test checks 34 lever angles for clearance at the guide and steam dome. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/lever.gd -- --integration` for closed, open, overhead, dome and valley captures. The guide added 72 visible triangles up close and none in the valley view. Draw calls and shadow counts held steady in all 15 Linux software Vulkan comparisons across Eco, Balanced and Ultra.
 
