@@ -27,10 +27,30 @@ void fragment() {
 	if (UV.x>=0.) {
 		ALBEDO = texture(paper,UV).rgb;
 	} else if (UV.x< -4.5) {
-		ROUGHNESS = .23;
-		EMISSION = COLOR.rgb*(.18+.84*dusk);
+		// The enamel shade catches light along its turned brass rims.
+		float height = p.y-flame.y;
+		float edging = min(abs(height-.078),abs(height-.15));
+		float line = 1.-smoothstep(.001,.003+fwidth(height),edging);
+		ALBEDO = mix(COLOR.rgb,vec3(.68,.36,.08),line)*.72;
+		ROUGHNESS = .29;
+		EMISSION = ALBEDO*(.06+.21*dusk);
 	} else if (UV.x< -3.5) {
-		EMISSION = vec3(1.,.54,.18)*(.83+dusk*2.4);
+		// Project the wick onto the centre of the glass from any angle.
+		// A narrow warm core leaves the cool rim and chimney visible.
+		vec3 local_eye = normalize((vec4(VIEW,0.)*(VIEW_MATRIX*MODEL_MATRIX)).xyz);
+		vec3 bulb = p-flame;
+		float along = dot(bulb,local_eye);
+		vec3 offset = bulb-along*local_eye;
+		float height = bulb.y;
+		float wick = length(offset*vec3(1.,.44,1.));
+		float core = (1.-smoothstep(.004,.032,wick))*smoothstep(-.06,-.02,height)*(1.-smoothstep(.04,.075,height));
+		float rim = pow(max(0.,1.-abs(dot(NORMAL,VIEW))),3.);
+		float lip = smoothstep(.238,.25,height);
+		ROUGHNESS = .19;
+		ALBEDO = vec3(.11,.052,.019)+vec3(.21,.19,.14)*(rim+lip);
+		EMISSION = vec3(.17,.062,.012)*(.42+.58*dusk)*(1.-smoothstep(.02,.14,height));
+		EMISSION += vec3(1.,.57,.19)*core*(.64+1.06*dusk);
+		EMISSION += vec3(.076,.064,.046)*rim;
 	} else if (UV.x< -2.5) {
 		// A slightly convex, silvered plate catches the painted panorama.
 		vec2 along = p.xy-vec2(-.485,1.331);
@@ -57,12 +77,15 @@ void fragment() {
 	// The light is confined to this one surface, including the newspaper.
 	vec3 delta = p-flame;
 	float pool = (UV.x>=0. ? .64 : 1.)/(1.+6.*dot(delta,delta));
+	// The globe and reflector already include their own lighting.
+	if (UV.x< -3.5) pool = 0.;
+	else if (UV.x< -1.5) pool *= .38;
 	EMISSION += ALBEDO*(.15+(lit ? vec3(1.,.55,.23)*pool*(.29+1.70*dusk) : vec3(0.)));
 	// Outline the furniture in score order. The host's coda lights the page.
 	if (solo>=0) {
 		bool mirror = p.x<-.13 && p.x>-.84 && p.y>.93 && p.y<1.73 && p.z>.1265;
 		bool seat = abs(p.x)<.86 && p.y>.17 && p.y<.9 && p.z>.17;
-		bool lamp = abs(p.x-.764)<.182 && p.y>.86 && p.y<1.5 && p.z>.1265;
+		bool lamp = UV.x> -3.5 && abs(p.x-.764)<.182 && p.y>.86 && p.y<1.5 && p.z>.1265;
 		bool page = p.x>-.056 && p.x<.529 && p.y>.959 && p.y<1.69 && p.z>.1265;
 		if ((solo==0 && mirror) || (solo==1 && seat) || (solo==2 && lamp) || (solo>=3 && page)) {
 			EMISSION += (vec3(.076,.029,.007)+ALBEDO*.54)*vec3(1.,.73,.42);
