@@ -399,9 +399,12 @@ func trestle_bent(terrain, frame: Transform3D, previous: Transform3D, rot: Vecto
 				var offset: float = side*(0.47+end*0.09)
 				trestle_brace(previous*Vector3(offset,-0.72+end*0.45,0),frame*Vector3(offset,-0.72-end*0.45,0))
 
+const MainValley = preload("res://valley.gd")
+var valley: MainValley
+
 func landscape(path: Curve3D):
 	rng.seed = 1887
-	var valley := preload("res://valley.gd").new()
+	valley = MainValley.new()
 	add_child(valley)
 	valley.build(noise_texture())
 	part(Vector3(0,-2.11,0),Vector3(32.6,0.35,22.6),"452620")

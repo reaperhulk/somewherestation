@@ -154,7 +154,71 @@ func terrain_mesh() -> ArrayMesh:
 	# indices alone still fetches distant rows from the vertex buffer.
 	surface.deindex()
 	surface.index()
-	return surface.commit()
+	var arrays := surface.commit_to_arrays()
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	split_ground(arrays)
+	return result
+
+# Keep the overview in one draw. For the close cameras, give the renderer
+# tighter bounds around the creek, station and east curve on each bank.
+# Partition AFTER smoothing. Use the same vertices on both sides of every
+# boundary, including the cutaway walls, without clipping any triangles.
+static var patches: Array[ArrayMesh] = []
+var sections: Node3D
+var hillside: MeshInstance3D
+
+static func split_ground(arrays: Array):
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var tints: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var faces: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var groups: Array[PackedInt32Array] = []
+	for i in 6: groups.append(PackedInt32Array())
+	for i in range(0,faces.size(),3):
+		var center := (points[faces[i]]+points[faces[i+1]]+points[faces[i+2]])/3.
+		var tile := (0 if center.x< -8.25 else (1 if center.x<7.75 else 2))
+		if center.z>0.: tile += 3
+		for j in 3: groups[tile].append(faces[i+j])
+	patches.clear()
+	var lookup := PackedInt32Array()
+	lookup.resize(points.size())
+	for group in groups:
+		lookup.fill(-1)
+		var local := SurfaceTool.new()
+		local.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var count := 0
+		for index in group:
+			if lookup[index]<0:
+				local.set_color(tints[index])
+				local.set_normal(normals[index])
+				local.add_vertex(points[index])
+				lookup[index] = count
+				count += 1
+			local.add_index(lookup[index])
+		patches.append(local.commit())
+
+# Use at most two terrain draws. The renderer does the final culling,
+# so a borderline patch can only affect cost, never leave a hole.
+func use_sections(planes: Array[Plane]) -> bool:
+	var remaining := 0
+	for patch in patches:
+		var box := patch.get_aabb()
+		var outside := false
+		for plane in planes:
+			if plane.distance_to(box.get_support(-plane.normal))>.01:
+				outside = true
+				break
+		if not outside:
+			remaining += 1
+			if remaining>2: return false
+	return remaining>0
+
+func frame(camera: Camera3D, distance: float):
+	var split := distance<14. and use_sections(camera.get_frustum())
+	if sections.visible!=split:
+		hillside.visible = not split
+		sections.visible = split
 
 # The fixed 1887 layout survives a return to the title and a new game.
 # Keep only geometry shared. Each scene supplies its own materials.
@@ -166,6 +230,15 @@ func build(texture: Texture2D):
 		landscape = terrain_mesh()
 		creek = stream_mesh()
 	mount(texture,landscape,creek,0.)
+	sections = Node3D.new()
+	sections.hide()
+	add_child(sections)
+	for patch in patches:
+		var piece := MeshInstance3D.new()
+		piece.mesh = patch
+		piece.material_override = hillside.material_override
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sections.add_child(piece)
 
 func mount(texture: Texture2D, ground: ArrayMesh, stream: ArrayMesh, offset: float):
 	var land := MeshInstance3D.new()
@@ -178,6 +251,7 @@ func mount(texture: Texture2D, ground: ArrayMesh, stream: ArrayMesh, offset: flo
 	land.material_override = paint
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)
+	hillside = land
 	var water := MeshInstance3D.new()
 	water.mesh = stream
 	water.position.x = offset

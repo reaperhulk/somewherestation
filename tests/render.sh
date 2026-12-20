@@ -10,6 +10,12 @@ render_desk() {
   if grep -q "ERROR:" "$log"; then exit 1; fi
 }
 render_gallery() {
+  # Compare the same camera twice in one frozen scene. The full three-tier
+  # audit is available by omitting --balanced-only.
+  timeout 240 godot --audio-driver Dummy --disable-vsync --resolution 1280x720 \
+    -s tests/ground_budget.gd -- --integration --balanced-only 2>&1 | tee build/ground.log
+  grep -q 'Terrain comparisons passed' build/ground.log
+  if grep -q 'ERROR:' build/ground.log; then exit 1; fi
   render_desk build/town.log
   python3 tests/review.py
 }

@@ -1868,6 +1868,21 @@ The Silver Bend lift trades extra detail at the landing for 22% fewer triangles 
 | 18 | 2 / 572 | 2 / 620 | Wheels and axles without fine trim |
 | 26 | 2 / 572 | 1 / 444 | Gantry, platform, gangway, cables and weights |
 
+### Close-up terrain on Godot 4.8
+
+[Fireman’s side](docs/ground-cab.png) · [Ticket counter](docs/ground-counter.png)
+
+The original valley keeps one surface for the overview. A close camera that sees only one or two of six sections uses a second copy of the same ground, split after smoothing. Godot can skip the sections outside the view. The extra copy stores 8,830 vertices and 16,670 triangles once per process. The two versions share a material in each scene. The valley test checks the winding, position, normal and color of every face across both versions.
+
+Visible primitives at 1280 × 720 on Linux software Vulkan with the controls hidden, before and after splitting the terrain. Shadow counts stayed the same. The figures measure submitted work and do not predict frame rates on Apple Silicon.
+
+| View | Eco | Balanced | Ultra | Visible draws |
+| --- | ---: | ---: | ---: | ---: |
+| Fireman | 47,172 → 34,057 | 49,896 → 36,781 | 51,524 → 38,409 | 18 → 18 |
+| Counter | 43,068 → 33,336 | 45,862 → 36,130 | 47,520 → 37,788 | 13 → 14 |
+
+The headlamp and bridge each took four extra draws in the initial six-section trial. The camera now keeps the original surface when more than two sections would be visible. Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/ground_budget.gd -- --integration` under Xvfb for the paired comparison across all presets. The Linux gallery checks Balanced on each run.
+
 ### Measured scene cost
 
 Peak counts on the same 960 × 540 Mesa software Vulkan camera path. Each cell gives draw calls / primitives. The camera path includes the train and empty town site.

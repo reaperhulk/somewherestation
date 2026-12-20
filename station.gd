@@ -3167,6 +3167,7 @@ func scale_view():
 	if desk.page=="options" and is_instance_valid(desk.scale_button): display.refresh(desk)
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)
+	scenery.valley.frame(camera,last_distance)
 	var viewport := get_viewport()
 	pixels_at_unit_depth = viewport.size.y*viewport.scaling_3d_scale*0.5/tan(deg_to_rad(camera.fov*0.5))
 	fit_rings(last_distance if last_distance>0. else distance)
@@ -3473,6 +3474,7 @@ func update_view():
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)
+	scenery.valley.frame(camera,last_distance)
 	if bend_stop: ambience.spring_at(bend_stop.stage,camera.position)
 	var prints := scenery.cut_open or not behind_depot(camera.get_camera_transform().origin)
 	if camera.get_cull_mask_value(Model.PRINT_LAYER)!=prints:

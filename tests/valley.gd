@@ -825,6 +825,47 @@ func check_rock_faces():
 	ridge.free()
 	pass_node.free()
 
+# Match every directed face against the single overview surface. Comparing
+# normals and tints as well as positions catches lighting seams on the rim.
+func check_patches(terrain, arrays: Array) -> bool:
+	var tiles: Node3D = terrain.sections
+	assert(not tiles.visible and terrain.hillside.visible)
+	# A view down onto the station can exclude both ends of the oval.
+	var planes: Array[Plane] = [Plane(Vector3.RIGHT,2.),Plane(Vector3.LEFT,2.)]
+	assert(terrain.use_sections(planes))
+	planes.pop_back()
+	assert(not terrain.use_sections(planes))
+	planes[0] = Plane(Vector3.RIGHT,-50.)
+	assert(not terrain.use_sections(planes))
+	var reference := {}
+	var faces: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i in range(0,faces.size(),3):
+		var key := []
+		for j in 3:
+			key.append(arrays[Mesh.ARRAY_VERTEX][faces[i+j]])
+		assert(not reference.has(key))
+		reference[key] = i
+	var vertices := 0
+	for piece in tiles.get_children():
+		assert(piece.material_override==terrain.hillside.material_override)
+		assert(piece.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var part: Array = piece.mesh.surface_get_arrays(0)
+		vertices += part[Mesh.ARRAY_VERTEX].size()
+		var ids: PackedInt32Array = part[Mesh.ARRAY_INDEX]
+		for i in range(0,ids.size(),3):
+			var key := []
+			for j in 3:
+				key.append(part[Mesh.ARRAY_VERTEX][ids[i+j]])
+			assert(reference.has(key))
+			var start: int = reference[key]
+			for j in 3:
+				var index := faces[start+j]
+				assert(part[Mesh.ARRAY_NORMAL][ids[i+j]]==arrays[Mesh.ARRAY_NORMAL][index])
+				assert(part[Mesh.ARRAY_COLOR][ids[i+j]]==arrays[Mesh.ARRAY_COLOR][index])
+			reference.erase(key)
+	print("Terrain patch vertices ",vertices," vs ",arrays[Mesh.ARRAY_VERTEX].size())
+	return reference.is_empty() and vertices<9200
+
 func check_terrain(terrain):
 	var next := preload("res://valley.gd").new()
 	terrain.build(null)
@@ -838,6 +879,7 @@ func check_terrain(terrain):
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	assert(indices.size()/3<=17900)
+	assert(check_patches(terrain,arrays))
 	# The unoptimized strips needed 19,612 and 18,837 references.
 	var small := vertex_work(indices,32)
 	var large := vertex_work(indices,64)
