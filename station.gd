@@ -1684,9 +1684,13 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
+		if desk.page=="pepper" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_ESCAPE: desk.open("reading_room")
+			return
 		if desk.page=="reading_room" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var room = service.register.proof.press.copy_61.room
 			if event.keycode==KEY_ESCAPE: desk.open("copy_61")
+			elif event.keycode==KEY_P and room.days.size()==3: desk.open("pepper")
 			elif not room.days and event.keycode in range(KEY_1,KEY_3+1): room.pick(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="copy_61" and not event.is_command_or_control_pressed() and not event.alt_pressed:

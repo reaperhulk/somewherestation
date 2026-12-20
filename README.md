@@ -188,6 +188,8 @@ The readers go home in the order they wrote back. Send the barber’s mirror, Mr
 
 After the first delivery, choose **Visit the room**. The porch stands behind Edith’s reading room, the school or the clinic. The mirror catches the painted sky as you orbit, and the blue lamp lights the page at dusk. The front page goes up when the last furnishing arrives. Click the paper or press **Return** to read your edition of *The Penny Whistle*. It carries the same three passenger and freight columns you set at the depot. Click or press **Return** again to step back. The waltz keeps playing. Press **H** for a clear view and **U** to return to the ledger.
 
+**Pepper’s Return Ticket** begins when the room opens. Press **P** in the room ledger to read the serial or book its next writer. Each reader contributes once on a sponsored ride. You can skip a day to change the order of the bylines. Each offer comes round again every three days. The town you chose gets the last word. Old saves recover qualifying trips from the last seven receipts.
+
 **The Last Lamp** is a waltz for the room. Press **Space** while visiting to start or stop. Each delivery adds a two-measure phrase in the order the replies arrived. Watch for the glint on the mirror, bench or lamp. When the room opens, the host adds two final measures under the newspaper. Six letter orders and three endings give 18 complete performances. The [Cottonwood recording](docs/last-lamp.wav) plays the bench, lamp and mirror in that order.
 
 The game loads the stereo phrases only on request. Station music and mute apply. Leaving the close-up stops this performance without interrupting a new song. Run `node tests/last_lamp.mjs` from the repository root to rebuild the 24 kHz bank and the 15-second example.

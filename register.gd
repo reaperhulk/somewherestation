@@ -34,7 +34,8 @@ const MAX_CHARGES := 16
 # Turning the pass over can add a second encounter.
 # One invitation or gift can travel on opening day.
 # A shadow play contribution can share a train.
-const MAX_NOTES := 42
+# A sponsored fare can carry a new installment of Pepper’s Return Ticket.
+const MAX_NOTES := 43
 var proof := preload("res://printers_nine.gd").new()
 var theatre := preload("res://spare_hour.gd").new()
 var entries := []
@@ -87,6 +88,11 @@ func record(s, charges: Dictionary, train: String, jobs: Array) -> Array:
 	if returning and crossings.size()==9:
 		entry.notes.append("Edith needs a timetable    •    Shift A for The Printer’s Nine.")
 	proof.deliver(s,train,entry.notes)
+	if charges.get("Reading room")==proof.press.copy_61.room.FEE:
+		var book = proof.press.copy_61
+		if book.room.wants_column(book,s.day):
+			book.room.file_column(book,s.day)
+			entry.notes.append("Pepper’s Return Ticket    •    Part %d of 3    /    Shift A, N, C, R, P"%book.room.bylines.size())
 	if not theatre.invitation and jobs.size()>=2: theatre.invitation = s.day
 	theatre.deliver(s,pair[0],pair[1],entry.notes)
 	entries.push_front(entry)

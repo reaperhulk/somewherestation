@@ -794,6 +794,7 @@ func open(which: String):
 		"line_plan": line_plan.page(self)
 		"proof": s.register.proof.page(self,proof_cells)
 		"reading_room": s.register.proof.press.copy_61.room.page(self)
+		"pepper": s.register.proof.press.copy_61.room.serial(self)
 		"copy_61": s.register.proof.press.copy_61.page(self)
 		"press_run": s.register.proof.press.page(self,proof_cells)
 		"pass_trips":
