@@ -333,17 +333,22 @@ func available_pair(passenger: int, freight: int) -> bool:
 # Use the same waybill transitions as dispatch, on independent arrays.
 func next_day(key: int):
 	if celebrated or level>=4 or key not in range(9): return null
-	var future = get_script().new()
-	future.day = day
-	future.level = level
-	future.stamps = stamps.duplicate()
-	future.charter.held = charter.held.duplicate()
-	future.funds = funds+pair_quote(key/3,key%3)
+	var future = charter_copy()
+	future.funds += pair_quote(key/3,key%3)
 	if register.theatre.started:
-		future.register.theatre.restore(register.theatre.pack(),day,[])
 		future.register.theatre.deliver(self,key/3,key%3,[])
 	future.charter.deliver(future,key/3,key%3,[])
 	future.day += 1
+	return future
+
+func charter_copy():
+	var future = get_script().new()
+	future.day = day
+	future.level = level
+	future.funds = funds
+	future.stamps = stamps.duplicate()
+	future.charter.held = charter.held.duplicate()
+	if register.theatre.started: future.register.theatre.restore(register.theatre.pack(),day,[])
 	return future
 
 # Optional third field records the proposed building, never a purchase.

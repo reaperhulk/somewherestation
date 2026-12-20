@@ -80,6 +80,8 @@ func build(desk, car: int):
 		links.append(ui.button(left,"Freight scales    /    Y    •    %d of 9 labels"%s.scales.count(),ui.open_scales))
 	var actions := HBoxContainer.new()
 	left.add_child(actions)
+	if false in ui.line_plan.opened(s):
+		links.append(ui.button(actions,"Open a line    /    L",ui.line_plan.start.bind(ui)))
 	ui.loading_view = ui.button(actions,ui.loading_caption(),ui.toggle_loading,ui.INK)
 	ui.loading_view.size_flags_horizontal = SIZE_EXPAND_FILL
 	links.append(ui.loading_view)

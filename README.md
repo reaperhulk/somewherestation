@@ -80,6 +80,20 @@ Watch the [railway beside the fare grid](docs/charter-map.png) as you change boo
 
 Press **5** to open Town. When a project is ready, check how much will remain in the till before you build. Otherwise **Preview train** opens the fare planner with a suggestion. It keeps your bookings or starts with today’s penciled trip if you haven’t booked yet. For open slots it looks for the most stamps needed by the project and breaks ties by fare. You can change the route or press **Esc** without spending or booking anything.
 
+#### Open a line
+
+Press **1** or **2** at the depot, then **L** or [Open a line](docs/open-counter.png). Choose a destination by number or use **← →** and **Return**. The map shows every line the proposed trips would open. The list shows the coach and freight destinations for each day, the stamp or improvement, the cost or fare, and the running balance.
+
+| Key | Destination | From a fresh railway |
+| --- | --- | --- |
+| **1** | [Red Bluff](docs/open-west.png) | Serve Silver Bend, build the freight office, serve Red Bluff and Cottonwood, then build the general store. The west line opens for freight with $18 left. |
+| **2** | [Cottonwood](docs/open-school.png) | Two trains deliver the corral and schoolhouse. |
+| **3** | Silver Bend | One train brings the band and its sheet music. |
+
+**↓** moves from the chosen destination to the booking button. Confirm to book today and, for a longer plan, pencil in tomorrow. You still fill the tender and depart. **Visit Town** lets you review a purchase before spending. Return to **L** after each step to see the updated plan. Press **Esc** to go back to the fare row without booking. Once a line opens, its number disappears from this list. Look for **First rides** to take the new route.
+
+The plan keeps fares you already hold and follows a penciled pair for an unbooked day. It can [finish two split requests on the same train](docs/open-held.png). The balance assumes you build only the projects listed, on the days shown. Other spending or a change of tickets produces a new estimate.
+
 ### Work the ticket counter
 
 Press **Shift P** while parked, or choose **Views → Ticket counter**. Click the cream passenger ticket on the left or the salmon freight bill on the right. Pick a destination and its name appears on the card. Change either fare until departure. The counter and the planner share the same bookings, including after you continue a saved game.

@@ -4,6 +4,7 @@ func _init():
 	check_skiff()
 	check_ferry()
 	check_charter_map()
+	check_line_plans()
 	check_notes(1,preload("res://cottonwood_line.gd"))
 	check_notes(2,preload("res://silver_bend.gd"))
 	check_project_trains()
@@ -428,3 +429,43 @@ func check_trades(market) -> int:
 			market.slips.pop_back()
 	assert(paths>0)
 	return paths
+
+# Replay proposals through normal dispatch, including a split opening train,
+# each possible single ticket and a pencil note carried across a purchase.
+func check_line_plans():
+	var plan = preload("res://line_plan.gd").new()
+	var checked := 0
+	for opening in range(-1,9):
+		for town in 3:
+			for fixed in range(-1,8):
+				var s = preload("res://service.gd").new()
+				if opening>=0:
+					assert(s.book_pair(opening/3,opening%3) and s.serve(2) and s.dispatch())
+				if plan.opened(s)[town]: continue
+				if fixed==6:
+					s.penciled = [s.day,5]
+				elif fixed==7:
+					assert(s.book_pair(0,1))
+					s.penciled = [s.day+1,6]
+				elif fixed>=0:
+					assert(s.select(fixed/3,fixed%3))
+				var before := [s.day,s.level,s.funds,s.stamps,s.charter.held,s.manifest,s.done,s.penciled].duplicate(true)
+				plan.town = town
+				var projected = plan.project(s)
+				assert(before==[s.day,s.level,s.funds,s.stamps,s.charter.held,s.manifest,s.done,s.penciled])
+				assert(plan.keys.size()<=5 and plan.opened(projected)[town])
+				if fixed==6: assert(plan.keys.front()==5)
+				if fixed==7 and plan.keys.size()>1: assert(plan.keys[1]==6)
+				var trip := 0
+				for row in plan.steps:
+					assert(row[0]==s.day)
+					if row[2]<0: assert(s.improve())
+					else:
+						var key: int = plan.keys[trip]
+						assert(s.manifest[0] in [-1,key/3] and s.manifest[1] in [-1,key%3])
+						assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch()==row[2])
+						trip += 1
+					assert(row[3]==s.funds)
+				assert(s.stamps==projected.stamps and s.level==projected.level)
+				checked += 1
+	print("Replayed %d branch opening plans"%checked)

@@ -1507,6 +1507,12 @@ func _unhandled_input(event):
 		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
 			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
 			return
+		if desk.page in ["passengers","freight"] and event.keycode==KEY_L and not event.is_command_or_control_pressed() and not event.alt_pressed and not service.celebrated and service.level<4:
+			desk.line_plan.start(desk)
+			return
+		if desk.page=="line_plan" and event.keycode in range(KEY_1,KEY_3+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.line_plan.select(desk,event.keycode-KEY_1)
+			return
 		if desk.page in ["passengers","freight"] and event.keycode==KEY_P:
 			desk.toggle_loading()
 			return
@@ -1564,6 +1570,9 @@ func _unhandled_input(event):
 				return
 			if desk.page in ["playbill","reviews","review"]:
 				desk.open({"playbill":"branch_jobs","reviews":"playbill","review":"reviews"}[desk.page])
+				return
+			if desk.page=="line_plan":
+				desk.open(desk.line_plan.back)
 				return
 			if desk.page in ["branch_jobs","job_ticket"]:
 				desk.open(desk.branch_jobs.origin if desk.page=="branch_jobs" else desk.branch_jobs.ticket_origin)

@@ -30,7 +30,7 @@ func restore(s,data: Variant):
 		if day<=last or day>=s.day or data[0][i] not in OPTIONS[i]: return
 		if not s.parcels.consistent(s,day,data[0][i]): return
 		for entry in s.register.entries:
-			if entry.day==day and entry.train!="flats": return
+			if entry.day==day and entry.get("train","flats")!="flats": return
 		last = day
 	keys = data[0].duplicate()
 	dates = data[1].duplicate()

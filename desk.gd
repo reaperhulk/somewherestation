@@ -9,6 +9,7 @@ var game
 var s
 const BookingPreview = preload("res://booking_preview.gd")
 var page := ""
+var line_plan := preload("res://line_plan.gd").new()
 var window_button: Button
 var mode_button: Button
 var scale_button: Button
@@ -748,6 +749,7 @@ func open(which: String):
 			s.players.letters(self)
 		"review":
 			s.players.review(self)
+		"line_plan": line_plan.page(self)
 		"first_rides": FirstRides.new().show_lines(self)
 		"departures": branch_jobs.departures(self)
 		"branch_jobs":
@@ -1436,7 +1438,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
-		if page in ["notes","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1459,6 +1461,18 @@ func open(which: String):
 			if choice.text.begins_with("Fair bunting"): choice.grab_focus()
 	elif west_focus:
 		west_focus.grab_focus()
+	elif previous=="line_plan" and sheet.get_child(-1) is BookingPreview:
+		sheet.get_child(-1).picks[line_plan.row_index].grab_focus()
+	elif page=="line_plan":
+		var tabs := choices.size()-2
+		for i in tabs:
+			var choice: Button = choices[i]
+			choice.focus_neighbor_left = choice.get_path_to(choices[posmod(i-1,tabs)])
+			choice.focus_neighbor_right = choice.get_path_to(choices[(i+1)%tabs])
+			choice.focus_neighbor_bottom = choice.get_path_to(line_plan.entry_action)
+			if choice.text.begins_with(str(1+line_plan.town)):
+				line_plan.entry_action.focus_neighbor_top = line_plan.entry_action.get_path_to(choice)
+				choice.grab_focus()
 	elif page=="sundays":
 		focus_grid(visitor_cells,choices)
 		visitor_cells[s.sundays.invited if s.sundays.invited>=0 else s.sundays.selected].grab_focus()

@@ -13,6 +13,7 @@ var captions := ["","",""]
 var names: Array
 var title: Font
 var two_days := false
+var full_plan := false
 
 func _init():
 	custom_minimum_size = Vector2(414,210)
@@ -22,11 +23,20 @@ static func access(level: int, school: int, band: int) -> Array:
 	return [level>=2,school>=2,band>=1]
 
 func project(before, plan, p: int, f: int, tomorrow: bool):
+	full_plan = false
 	two_days = tomorrow
 	names = plan.TOWNS
 	var current := access(before.level,before.stamps[1],before.stamps[2])
 	var east: int = plan.stamps[1]+int(plan.charter.after(plan,1,p,f)==plan.charter.COMPLETE)
 	var north: int = plan.stamps[2]+int(plan.charter.after(plan,2,p,f)==plan.charter.COMPLETE)
+	show_lines(current,plan,east,north)
+
+func completed(before,plan):
+	full_plan = true
+	names = plan.TOWNS
+	show_lines(access(before.level,before.stamps[1],before.stamps[2]),plan,plan.stamps[1],plan.stamps[2])
+
+func show_lines(current: Array,plan,east: int,north: int):
 	var future := access(plan.level,east,north)
 	for i in 3:
 		routes[i] = OPEN if current[i] else (NEW if future[i] else PLANNED)
@@ -73,7 +83,7 @@ func _draw():
 		var d := 2*i-1
 		rail([Vector2(207+d*45,125),Vector2(207+d*71,99),SITES[i]],routes[i])
 	rail([Vector2(207,103),SITES[2]],routes[2])
-	centered(207,26,"AFTER BOTH TRAINS" if two_days else "AFTER THIS TRAIN",GOLD,13)
+	centered(207,26,"AFTER THIS PLAN" if full_plan else ("AFTER BOTH TRAINS" if two_days else "AFTER THIS TRAIN"),GOLD,13)
 	centered(207,134,"Depot",PAPER,15,true)
 	for i in 3:
 		var color := [MIST,PAPER,GOLD][routes[i]] as Color
