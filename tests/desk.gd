@@ -3579,7 +3579,13 @@ func check_scales():
 			case_key(KEY_ESCAPE)
 			assert(ui.page=="yard" and root.gui_get_focus_owner().text.begins_with("Lending shelf"))
 			assert(ui.notes.collect(ui).any(func(entry): return entry[0]==yard.lending.title()))
-			yard.short_runs = 6
+			var first_short: Array = yard.pack().duplicate(true)
+			for run in 5:
+				yard.start(yard.SHORT)
+				for j in yard.minimum_moves():
+					var hop: Vector3i = yard.hint()
+					assert(yard.move(hop.x,hop.y))
+			assert(yard.short_runs==6)
 			yard.lending.borrowers = [1,2,0]
 			ui.open("notes")
 			ui.open("lending")
@@ -3594,7 +3600,9 @@ func check_scales():
 			case_key(KEY_ESCAPE)
 			assert(ui.page=="notes")
 			await check_miniatures(yard)
-			yard.short_runs = 1
+			await check_loads(yard)
+			yard.restore(first_short)
+			game.street.display_train(yard)
 			yard.lending = preload("res://lending.gd").new()
 			ui.open_yard()
 			press("Next short siding")
@@ -10927,3 +10935,55 @@ func check_star_relay():
 	await capture("relay-reverse")
 	game.engine_view()
 	assert(not game.scenery.cut_open)
+
+func check_loads(yard):
+	ui.open_yard()
+	press("Long loads")
+	assert(yard.coupled()==0)
+	case_key(KEY_1)
+	case_key(KEY_2)
+	assert(ui.siding==0 and "two open spaces" in ui.yard_note and yard.moves==0)
+	await capture("loads-full")
+	case_key(KEY_H)
+	assert(ui.yard_tip==Vector2i(0,2))
+	await capture("loads-hint")
+	case_key(KEY_1)
+	await capture("loads-lift")
+	case_key(KEY_3)
+	assert(yard.tracks==["S","CS","CRR"] and yard.moves==1)
+	press("Undo")
+	press("Short siding")
+	assert(yard.parked.has(yard.LONG_LOAD))
+	press("Long loads")
+	press("Redo")
+	assert(yard.moves==1 and yard.tracks[2]=="CRR")
+	for n in 7:
+		if n>0: press("Next long load")
+		assert(yard.coupled()==n%3)
+		var prior: Mesh = game.street.toy.mesh
+		if n==1: await capture("loads-pipe")
+		if n==2: await capture("loads-mast")
+		for j in yard.hint().z:
+			var step: Vector3i = yard.hint()
+			ui.pick_siding(step.x)
+			ui.pick_siding(step.y)
+		assert(yard.loads==n+1 and yard.moves==yard.minimum_moves())
+		var toy = game.street.toy
+		assert(toy.loads==mini(n+1,6) and (toy.mesh==prior)==(n>=6))
+		assert(toy.mesh.get_surface_count()==1)
+		if n==0: await capture("loads-done")
+		if n==5:
+			press("Visit the toy train")
+			ui.controls.hide()
+			game.update_view()
+			await capture("loads-toy")
+			game.reset_view()
+			game.update_view()
+			ui.controls.show()
+			ui.open_yard()
+	press("Short siding")
+	# Return to a completed board so the next short siding is available.
+	for j in yard.hint().z:
+		var step: Vector3i = yard.hint()
+		ui.pick_siding(step.x)
+		ui.pick_siding(step.y)

@@ -24,6 +24,7 @@ func _gui_input(event):
 
 func _draw():
 	var face: Font = ui.title_font
+	var pair: int = yard.coupled()
 	for i in 3:
 		var y := i*75.
 		var ink: Color = INKS[i]
@@ -56,18 +57,20 @@ func _draw():
 		if tip.y==i:
 			var letter: String = yard.tracks[tip.x].right(1)
 			var color: Color = INKS[yard.TOWNS.find(letter)]
-			var left := 188.+offset+count*128.
-			var outline := Rect2(left,y+11,114,35)
-			draw_rect(outline,Color(color,0.17))
-			draw_rect(outline,color,false,2)
-			for hub in [17,96]:
-				draw_arc(Vector2(left+hub,y+48),8,0,TAU,20,color,2,true)
-			draw_string(face,Vector2(left,y+37),letter,HORIZONTAL_ALIGNMENT_CENTER,114,22,color)
+			for slot in yard.width(yard.tracks,tip.x,pair):
+				var left: float = 188.+offset+(count+slot)*128.
+				var outline := Rect2(left,y+11,114,35)
+				draw_rect(outline,Color(color,0.17))
+				draw_rect(outline,color,false,2)
+				for hub in [17,96]:
+					draw_arc(Vector2(left+hub,y+48),8,0,TAU,20,color,2,true)
+				draw_string(face,Vector2(left,y+37),letter,HORIZONTAL_ALIGNMENT_CENTER,114,22,color)
+		var first: int = count-yard.width(yard.tracks,i,pair)
 		for j in count:
 			var x: float = 188.+offset+j*128.
 			var town: int = yard.TOWNS.find(yard.tracks[i][j])
 			var paint: Color = INKS[town]
-			var picked: bool = source==i and j+1==yard.tracks[i].length()
+			var picked: bool = source==i and j>=first
 			var top: float = y-(6 if picked else 0)
 			draw_rect(Rect2(x-6,top+39,127,5),IRON)
 			for hub in [17,96]:
@@ -79,12 +82,16 @@ func _draw():
 				draw_rect(Rect2(x+side+3,top+17,28,25),GOLD,false,1)
 				draw_line(Vector2(x+side+3,top+17),Vector2(x+side+31,top+42),GOLD,1,true)
 			draw_string(face,Vector2(x,top+38),yard.TOWNS[town],HORIZONTAL_ALIGNMENT_CENTER,114,23,PAPER)
-			if tip.x==i and j==count-1:
+			if tip.x==i and j>=first:
 				var frame := Rect2(x-5,top+6,124,53)
 				draw_rect(frame,IRON,false,5)
 				draw_rect(frame,GOLD,false,3)
 			elif picked:
 				draw_rect(Rect2(x-3,y+2,120,51),Color("b75614"),false,2)
+		if pair>=0:
+			var start: int = yard.tracks[i].find(yard.GOAL[pair])
+			if start>=0:
+				load_bar(Vector2(188.+start*128.,y-(6 if source==i and start==first else 0)),pair)
 	if yard.index==yard.TOUR and yard.tracks==yard.GOAL:
 		# Two cars per track leave the last column free for the glass slide.
 		var side := minf(162.,size.x-454.)
@@ -92,3 +99,18 @@ func _draw():
 		draw_rect(frame.grow(6),IRON)
 		draw_rect(frame.grow(2),GOLD,false,1)
 		draw_texture_rect_region(preload("res://art/lantern.svg"),frame,Rect2(240*yard.leg(),0,240,240))
+
+# The two coupled cars carry a single beam, pipe or tapered mast.
+func load_bar(at: Vector2, town: int):
+	var color: Color = [Color("b35b2e"),Color("587677"),Color("d79a49")][town]
+	var high := at+Vector2(8,8)
+	var low := at+Vector2(234,8)
+	draw_line(high,low,IRON,12)
+	if town==2:
+		draw_colored_polygon(PackedVector2Array([high+Vector2.UP*4,low+Vector2.UP*2,low+Vector2.DOWN*2,high+Vector2.DOWN*4]),color)
+	else:
+		draw_line(high,low,color,8)
+	draw_line(high+Vector2.UP*2,low+Vector2.UP,GOLD,1.5,true)
+	for x in [22,91,150,219]:
+		draw_rect(Rect2(at+Vector2(x-3,2),Vector2(7,16)),IRON)
+		draw_rect(Rect2(at+Vector2(x-1,3),Vector2(3,14)),GOLD)

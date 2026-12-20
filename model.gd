@@ -1137,7 +1137,7 @@ func display_train(yard):
 	var signals := 0
 	for i in 6:
 		if yard.repairs.dates[i]: signals |= 1<<i
-	toy.mount(9-yard.best.count(0),yard.cleared,yard.perfect,yard.relays,signals)
+	toy.mount(9-yard.best.count(0),yard.cleared,yard.perfect,yard.relays,signals,yard.loads)
 
 func mark_crates(s):
 	if not s.scales.count():

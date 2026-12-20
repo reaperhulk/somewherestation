@@ -26,6 +26,19 @@ const EXTRA := 9
 const TOUR := 10
 const RELAY := 11
 const SHORT := 12
+const LONG_LOAD := 13
+const LOADS := ["School beam","Orchard pipe","Ferry mast"]
+const LOAD_NOTES := [
+	"The school beam arrives in one piece. Marta marks off a foot at a time. The children measure the whole room twice.",
+	"Inés sends a marble down the pipe. It rolls all the way to the dry corner of the orchard.",
+	"Ramón has a mast at last. The ferry boy ties his red handkerchief to the tip so the town can see it go up.",
+	"The beam is in place. The class paints a blue sky beneath it, with a tiny white moon over the teacher’s chair.",
+	"Water rattles through the pipe. Inés catches the marble in her apron and gives it to the girl who planted the last tree.",
+	"From the new school window Marta sees a red speck cross the river. She waves a sheet of blue paper in reply."
+]
+var loads := 0
+static var load_paths := {}
+static var load_lists := {}
 const SHORT_NOTES := [
 	"Marta opens the first crate at Red Bluff. Six brass telescopes. The crew takes turns looking back at the depot.",
 	"Ben unpacks a dozen little beehives. By the time he gets the last one down, the first has a tenant.",
@@ -87,18 +100,24 @@ var undo_stack := []
 var redo_stack := []
 var parked := {}
 
-static func possible(row: Array, a: int, b: int, limited := -1) -> bool:
-	return a in range(3) and b in range(3) and a!=b and not row[a].is_empty() and row[b].length()<(2 if b==limited else 3)
+# Both copies of the load letter are always adjacent. A single car
+# can cover them, but the switch only ever lifts a whole load.
+static func width(row: Array, a: int, pair: int) -> int:
+	return 2 if pair>=0 and row[a].ends_with(TOWNS[pair]) else 1
 
-static func transfer(row: Array, a: int, b: int) -> Array:
+static func possible(row: Array, a: int, b: int, limited := -1, pair := -1) -> bool:
+	return a in range(3) and b in range(3) and a!=b and not row[a].is_empty() and row[b].length()+width(row,a,pair)<=(2 if b==limited else 3)
+
+static func transfer(row: Array, a: int, b: int, pair := -1) -> Array:
+	var n := width(row,a,pair)
 	var result := row.duplicate()
-	result[b] += row[a].right(1)
-	result[a] = row[a].left(-1)
+	result[b] += row[a].right(n)
+	result[a] = row[a].left(-n)
 	return result
 
 # For the lantern tour, grow the search from the required penultimate
 # position. Mark the goal visited so a route cannot finish another way.
-static func expand(paths: Dictionary, first: Array, lead := -1, limited := -1) -> Array:
+static func expand(paths: Dictionary, first: Array, lead := -1, limited := -1, pair := -1) -> Array:
 	var queue := [first]
 	var cursor := 0
 	while cursor<queue.size():
@@ -107,8 +126,8 @@ static func expand(paths: Dictionary, first: Array, lead := -1, limited := -1) -
 		for a in 3:
 			for b in 3:
 				if lead>=0 and a!=lead and b!=lead: continue
-				if not possible(row,a,b,limited): continue
-				var other := transfer(row,a,b)
+				if not possible(row,a,b,limited,pair): continue
+				var other := transfer(row,a,b,pair)
 				if paths.has(other): continue
 				paths[other] = Vector3i(b,a,paths[row].z+1)
 				queue.append(other)
@@ -183,6 +202,31 @@ static func short_row(serial: int) -> Array:
 	var lists: Array = short_lists[limited]
 	return lists[(serial/3)%lists.size()]
 
+# A move of the coupled pair is reversible just like a single car.
+# Start each town with an example where the hint moves both at once.
+static func load_row(serial: int) -> Array:
+	var town := serial%3
+	if not load_paths.has(town):
+		var paths := {GOAL:Vector3i(-1,-1,0)}
+		var boards := []
+		var featured := false
+		for row in expand(paths,GOAL,-1,-1,town):
+			if paths[row].z<7: continue
+			if not featured and width(row,paths[row].x,town)==2:
+				featured = true
+				boards.push_front(row)
+			else: boards.append(row)
+		load_paths[town] = paths
+		load_lists[town] = boards
+	var lists: Array = load_lists[town]
+	return lists[(serial/3)%lists.size()]
+
+func load_number() -> int:
+	return loads-int(tracks==GOAL)
+
+func coupled() -> int:
+	return load_number()%3 if index==LONG_LOAD else -1
+
 func short_number() -> int:
 	return short_runs-int(tracks==GOAL)
 
@@ -193,6 +237,7 @@ func relay_number() -> int:
 	return relays-int(tracks==GOAL)
 
 func initial() -> Array:
+	if index==LONG_LOAD: return load_row(load_number())
 	if index==SHORT: return short_row(short_number())
 	if index==RELAY: return relay_row(relay_number())
 	if index==TOUR: return extra_row(20+shows-int(tracks==GOAL))
@@ -200,6 +245,7 @@ func initial() -> Array:
 	return extra_row(cleared-int(tracks==GOAL))
 
 func title() -> String:
+	if index==LONG_LOAD: return "Long load No. %d"%(load_number()+1)
 	if index==SHORT: return "Short siding No. %d"%(short_number()+1)
 	if index==RELAY: return "Relay No. %d"%(relay_number()+1)
 	if index==TOUR: return "Lantern tour    /    %d of 6"%(leg()+1)
@@ -207,6 +253,7 @@ func title() -> String:
 	return "Extra No. %d"%(cleared+int(tracks!=GOAL))
 
 func receipt() -> String:
+	if index==LONG_LOAD: return LOAD_NOTES[load_number()%LOAD_NOTES.size()]
 	if index==SHORT: return SHORT_NOTES[short_number()%SHORT_NOTES.size()]
 	if index==RELAY: return RELAY_NOTES[relay_number()%RELAY_NOTES.size()]
 	if index==TOUR: return SLIDES[leg()]
@@ -215,6 +262,7 @@ func receipt() -> String:
 	return RECEIPTS[last.x][int(last.y==(last.x+2)%3)]
 
 func current_paths() -> Dictionary:
+	if index==LONG_LOAD: return load_paths[coupled()]
 	if index==SHORT: return short_paths[short_track()]
 	if index==RELAY: return relay_paths[relay_number()%3]
 	if index==TOUR: return paths_for(leg())
@@ -228,9 +276,9 @@ func hint() -> Vector3i:
 	return current_paths()[tracks]
 
 func move(a: int, b: int) -> bool:
-	if tracks==GOAL or not possible(tracks,a,b,short_track()): return false
+	if tracks==GOAL or not possible(tracks,a,b,short_track(),coupled()): return false
 	if index==RELAY and relays%3!=a and relays%3!=b: return false
-	var next := transfer(tracks,a,b)
+	var next := transfer(tracks,a,b,coupled())
 	if index==TOUR and next==GOAL and Vector2i(a,b)!=LEGS[leg()]: return false
 	redo_stack.clear()
 	undo_stack.append(Vector2i(b,a))
@@ -238,7 +286,9 @@ func move(a: int, b: int) -> bool:
 	tracks = next
 	moves += 1
 	if tracks==GOAL:
-		if index==SHORT:
+		if index==LONG_LOAD:
+			loads += 1
+		elif index==SHORT:
 			short_runs += 1
 		elif index==RELAY:
 			relays += 1
@@ -255,7 +305,7 @@ func undo() -> bool:
 	if undo_stack.is_empty() or tracks==GOAL: return false
 	var reverse: Vector2i = undo_stack.pop_back()
 	redo_stack.append(Vector2i(reverse.y,reverse.x))
-	tracks = transfer(tracks,reverse.x,reverse.y)
+	tracks = transfer(tracks,reverse.x,reverse.y,coupled())
 	moves -= 1
 	return true
 
@@ -265,7 +315,7 @@ func redo() -> bool:
 	if redo_stack.is_empty() or tracks==GOAL: return false
 	var step: Vector2i = redo_stack.pop_back()
 	undo_stack.append(Vector2i(step.y,step.x))
-	tracks = transfer(tracks,step.x,step.y)
+	tracks = transfer(tracks,step.x,step.y,coupled())
 	moves += 1
 	return true
 
@@ -273,7 +323,9 @@ func in_progress() -> bool:
 	return tracks!=GOAL and (moves>0 or not redo_stack.is_empty())
 
 func start(i: int):
-	if i==SHORT:
+	if i==LONG_LOAD:
+		if short_runs<6: return
+	elif i==SHORT:
 		if relays<6: return
 	elif i==RELAY:
 		if shows<6: return
@@ -293,7 +345,8 @@ func start(i: int):
 		undo_stack = saved[2]
 		redo_stack = saved[3]
 		return
-	if index==SHORT: tracks = short_row(short_runs).duplicate()
+	if index==LONG_LOAD: tracks = load_row(loads).duplicate()
+	elif index==SHORT: tracks = short_row(short_runs).duplicate()
 	elif index==RELAY: tracks = relay_row(relays).duplicate()
 	elif index==TOUR: tracks = extra_row(20+shows).duplicate()
 	elif index==EXTRA: tracks = extra_row(cleared).duplicate()
@@ -303,11 +356,11 @@ func start(i: int):
 	moves = 0
 
 func pack() -> Array:
-	return [index,best,tracks,moves,undo_stack,cleared,perfect,shows,relays,redo_stack,short_runs]
+	return [index,best,tracks,moves,undo_stack,cleared,perfect,shows,relays,redo_stack,short_runs,loads]
 
 func restore(data: Variant):
-	if not data is Array or data.size() not in [5,7,8,9,10,11]: return
-	if not data[0] is int or data[0] not in range(SHORT+1): return
+	if not data is Array or data.size() not in [5,7,8,9,10,11,12]: return
+	if not data[0] is int or data[0] not in range(LONG_LOAD+1): return
 	if not data[1] is Array or data[1].size()!=9: return
 	if not data[2] is Array or data[2].size()!=3: return
 	for row in data[2]:
@@ -335,11 +388,22 @@ func restore(data: Variant):
 	var shorts = data[10] if data.size()>=11 else 0
 	if not shorts is int or shorts<0 or shorts>1000000000: return
 	if (shorts or slot==SHORT) and runs<6: return
+	var delivered = data[11] if data.size()>=12 else 0
+	if not delivered is int or delivered<0 or delivered>1000000000: return
+	if (delivered or slot==LONG_LOAD) and shorts<6: return
+	var pair := -1
 	var limited := -1
 	var solved: bool = data[2]==GOAL
 	var lead := -1
 	var origin: Array
-	if slot==SHORT:
+	if slot==LONG_LOAD:
+		if data.size()<12 or (solved and not delivered): return
+		var run: int = delivered-int(solved)
+		pair = run%3
+		origin = load_row(run)
+		if not load_paths[pair].has(data[2]): return
+		if solved and (not data[4] is Array or data[4].is_empty() or data[3]<load_paths[pair][origin].z): return
+	elif slot==SHORT:
 		if data.size()<11 or (solved and not shorts): return
 		var serial: int = shorts-int(solved)
 		limited = serial%3
@@ -362,9 +426,9 @@ func restore(data: Variant):
 	var before: Array = data[2]
 	for j in range(data[4].size()-1,-1,-1):
 		var action = data[4][j]
-		if not action is Vector2i or not possible(before,action.x,action.y,limited): return
+		if not action is Vector2i or not possible(before,action.x,action.y,limited,pair): return
 		if lead>=0 and action.x!=lead and action.y!=lead: return
-		before = transfer(before,action.x,action.y)
+		before = transfer(before,action.x,action.y,pair)
 		if before==GOAL: return
 	if slot==TOUR:
 		var serial: int = stops-int(solved)
@@ -374,12 +438,13 @@ func restore(data: Variant):
 			if data[4].is_empty() or data[4].back()!=Vector2i(route.y,route.x): return
 			if data[3]<paths_for(serial%LEGS.size())[origin].z: return
 	elif slot==EXTRA: origin = extra_row(count-int(solved))
-	elif slot not in [RELAY,SHORT]: origin = LISTS[slot]
+	elif slot not in [RELAY,SHORT,LONG_LOAD]: origin = LISTS[slot]
 	if data[3]==data[4].size() and before!=origin: return
 	if slot==EXTRA and solved:
 		if data[4].is_empty() or data[3]<guide[origin].z: return
 		if data[3]==guide[origin].z and not medals: return
 		if data[3]>guide[origin].z and medals==count: return
+	loads = delivered
 	short_runs = shorts
 	relays = runs
 	shows = stops
@@ -401,26 +466,27 @@ func restore_redo(branch: Variant, lead: int):
 	var future := tracks
 	for j in range(branch.size()-1,-1,-1):
 		var step = branch[j]
-		if not step is Vector2i or not possible(future,step.x,step.y,short_track()): return
+		if not step is Vector2i or not possible(future,step.x,step.y,short_track(),coupled()): return
 		if lead>=0 and step.x!=lead and step.y!=lead: return
-		future = transfer(future,step.x,step.y)
+		future = transfer(future,step.x,step.y,coupled())
 		if future==GOAL: return
 	redo_stack = branch.duplicate()
 
 # Paused boards own positions only. They must pass the same legality and
 # history checks as the main board using the current scores and tour stop.
 func restore_parked(data: Variant):
-	if not best[0] or not data is Dictionary or data.size()>SHORT: return
+	if not best[0] or not data is Dictionary or data.size()>LONG_LOAD: return
 	for slot in data:
-		if not slot is int or slot==index or slot not in range(SHORT+1): continue
+		if not slot is int or slot==index or slot not in range(LONG_LOAD+1): continue
 		var row = data[slot]
 		if not row is Array or row.size() not in [3,4]: continue
 		var trial = get_script().new()
-		trial.restore([slot,best,row[0],row[1],row[2],cleared,perfect,shows,relays,row[3] if row.size()==4 else [],short_runs])
+		trial.restore([slot,best,row[0],row[1],row[2],cleared,perfect,shows,relays,row[3] if row.size()==4 else [],short_runs,loads])
 		if trial.in_progress():
 			parked[slot] = [trial.tracks,trial.moves,trial.undo_stack,trial.redo_stack]
 
 func parked_title(slot: int) -> String:
+	if slot==LONG_LOAD: return "Long load No. %d"%(loads+1)
 	if slot==SHORT: return "Short siding No. %d"%(short_runs+1)
 	if slot==RELAY: return "Relay No. %d"%(relays+1)
 	if slot==EXTRA: return "Extra No. %d"%(cleared+1)

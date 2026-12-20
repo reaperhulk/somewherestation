@@ -1825,7 +1825,7 @@ func scale_board():
 		copy("Send freight for another charter request to unlock its weigh slip.")
 	if scales.count()==9:
 		var progress: String = "%d of 9 lists"%(9-s.yard.best.count(0)) if 0 in s.yard.best else "%d extras cleared"%s.yard.cleared
-		if s.yard.index in [s.yard.TOUR,s.yard.RELAY,s.yard.SHORT]: progress = s.yard.title()
+		if s.yard.index in [s.yard.TOUR,s.yard.RELAY,s.yard.SHORT,s.yard.LONG_LOAD]: progress = s.yard.title()
 		button(sheet,"Switching yard    /    "+progress,open_yard)
 	if scales.count():
 		if s.yard.shows:
@@ -3673,6 +3673,8 @@ func pick_siding(i: int):
 		open("yard")
 		game.store_progress()
 		return
+	elif yard.width(yard.tracks,siding,yard.coupled())==2:
+		yard_note = "Both cars move together. Choose a track with two open spaces."
 	elif i==yard.short_track():
 		yard_note = "Only two cars fit beside the crates. Choose another track."
 	elif yard.index==yard.RELAY and yard.relays%3 not in [siding,i]:
@@ -3728,7 +3730,10 @@ func switching_board():
 	var tour: bool = n==yard.TOUR
 	var relay: bool = n==yard.RELAY
 	var limited: int = yard.short_track()
-	if limited>=0:
+	var pair: int = yard.coupled()
+	if pair>=0:
+		label(sheet,"%s    •    Moves %d    •    Shortest %d"%[yard.LOADS[pair],yard.moves,yard.minimum_moves()],17,GREEN,true)
+	elif limited>=0:
 		label(sheet,"%s (%d)    •    Moves %d    •    Shortest %d"%[s.TOWNS[limited],limited+1,yard.moves,yard.minimum_moves()],17,GREEN,true)
 	elif relay:
 		var lead: int = yard.relay_number()%3
@@ -3742,7 +3747,9 @@ func switching_board():
 		var record: String = "Best  %d"%yard.best[n] if yard.best[n] else "First run"
 		label(sheet,"List %d of 9    •    Moves  %d    •    %s"%[n+1,yard.moves,record],17,GREEN,true)
 	var done: bool = yard.tracks==yard.GOAL
-	if not done and limited>=0:
+	if not done and pair>=0:
+		copy("The two %s cars share a load. Move them together to two open spaces. Sort all six cars by town."%yard.TOWNS[pair])
+	elif not done and limited>=0:
 		copy("Crates fill the end of track %d. Only two cars fit there. Use all three switches to sort the cars by town."%(limited+1))
 	elif not done and relay:
 		copy("One switch is under repair. Every move must start or end on track %d. Sort the cars by town."%(yard.relays%3+1))
@@ -3758,11 +3765,16 @@ func switching_board():
 		var perfect: bool = yard.moves==yard.minimum_moves()
 		label(sheet,"All three tracks ready"+("    •    Fewest possible moves" if perfect else ""),18,GREEN,true)
 		copy(yard.receipt())
-		if limited>=0:
+		if pair>=0:
+			button(sheet,"Next long load    /    "+yard.LOADS[yard.loads%3],yard_list.bind(yard.LONG_LOAD),RED)
+			button(sheet,"Short siding",yard_list.bind(yard.SHORT))
+		elif limited>=0:
 			button(sheet,"Next short siding    /    "+s.TOWNS[yard.short_runs%3],yard_list.bind(yard.SHORT),RED)
 			var shelf := HBoxContainer.new()
 			sheet.add_child(shelf)
 			button(shelf,yard.lending.title(),open.bind("lending")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if yard.short_runs>=6:
+				button(shelf,"Long loads",yard_list.bind(yard.LONG_LOAD)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(shelf,"Relay yard",yard_list.bind(yard.RELAY)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif relay:
 			button(sheet,"Next relay    /    Via "+s.TOWNS[yard.relays%3],yard_list.bind(yard.RELAY),RED)
@@ -3796,7 +3808,9 @@ func switching_board():
 				button(replay,"Extra work    /    No. %d"%(yard.cleared+1),yard_list.bind(yard.EXTRA)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cars: int = (9-yard.best.count(0))/3
 		var gift: String = ["Wooden engine","Red Bluff car","Cottonwood car","Silver Bend car"][cars]
-		if relay or limited>=0:
+		if pair>=0:
+			gift = ("Brass straps    /    " if yard.loads in range(4,7) else "")+yard.LOADS[pair] if yard.loads<=6 else "All three loads"
+		elif relay or limited>=0:
 			gift = ["Mesa","Orchard","River","Gilded mesa","Gilded orchard","Gilded river"][yard.relays-1] if yard.relays<=6 else "Painted valley"
 		elif tour:
 			gift = "First show" if yard.shows==1 else "%d shows delivered"%yard.shows
@@ -3820,7 +3834,11 @@ func switching_board():
 		button(tools,"Redo",yard_redo).disabled = yard.redo_stack.is_empty()
 		button(tools,"Hide hint   H" if yard_tip.x>=0 else "Show a move   H",yard_help)
 		button(tools,"Reset list",yard_list.bind(n))
-		if limited>=0:
+		if pair>=0:
+			button(tools,"Short siding",yard_list.bind(yard.SHORT))
+		elif limited>=0:
+			if yard.short_runs>=6:
+				button(tools,"Long loads",yard_list.bind(yard.LONG_LOAD))
 			button(tools,"Relay yard",yard_list.bind(yard.RELAY))
 		elif relay:
 			if yard.relays>=6:

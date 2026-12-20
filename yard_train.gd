@@ -13,6 +13,7 @@ var badges := 0
 var brass := false
 var relays := 0
 var signals := 0
+var loads := 0
 var surface: SurfaceTool
 var block: BoxMesh
 var wheel: CylinderMesh
@@ -139,16 +140,32 @@ func pick(camera: Camera3D, point: Vector2) -> int:
 	for town in 3:
 		var local := eye-car(town)
 		var hit := local+ray*((0.065-local.z)/ray.z)
-		if absf(hit.x)<=0.127 and hit.y>=0 and hit.y<=0.205: return town
+		if absf(hit.x)<=0.127 and hit.y>=0 and hit.y<=(.249 if town<loads else .205): return town
 		if not (signals & (1<<town)): continue
 		hit = local+ray*((PIVOT.z+0.013-local.z)/ray.z)-PIVOT
 		if hit.x>=-0.04 and hit.x<=0.106 and hit.y>=-0.073 and hit.y<=0.04: return town
 	return -1
 
-func mount(count: int, cleared: int, perfect: int, relay_count: int, indications: int):
+# Keep these little cargo samples ahead of the semaphore posts.
+func roof_load(x: float, town: int):
+	var beam := town==0
+	var axis := Vector3.ZERO if beam else Vector3.BACK
+	var width := .038 if town==1 else .03
+	var center := Vector3(x,.205+width*.5,.025)
+	var body: String = ["934122","488277","c06831"][town]
+	part(center,Vector3(.234,width,width) if beam else Vector3(width,.234,width),body,axis)
+	for side in [-1,1]:
+		var band := width+.005
+		var strap := GOLD if loads>=town+4 else BLACK
+		part(center+Vector3.RIGHT*side*.078,Vector3(.014,band,band) if beam else Vector3(band,.014,band),strap,axis)
+	if town==2:
+		part(center+Vector3.RIGHT*.108,Vector3(.034,.017,.034),"c22b21",axis)
+
+func mount(count: int, cleared: int, perfect: int, relay_count: int, indications: int, deliveries: int):
 	var total := 1+count/3
 	var marks := int(cleared>=1)+int(cleared>=3)+int(cleared>=6)
-	if pieces==total and badges==marks and brass==(perfect>0) and relays==mini(6,relay_count) and signals==indications: return
+	if pieces==total and badges==marks and brass==(perfect>0) and relays==mini(6,relay_count) and signals==indications and loads==mini(6,deliveries): return
+	loads = mini(6,deliveries)
 	signals = indications
 	relays = mini(6,relay_count)
 	pieces = total
@@ -191,6 +208,7 @@ func mount(count: int, cleared: int, perfect: int, relay_count: int, indications
 			part(Vector3(x-0.087,0.205,0),Vector3(0.039,0.064,0.039),BLACK)
 			part(Vector3(x-0.087,0.238,0),Vector3(0.058,0.018,0.058),GOLD)
 		else:
+			if loads>=i: roof_load(x,i-1)
 			if signals & (1<<(i-1)): semaphore(x,bool(signals & (1<<(i+2))))
 			part(Vector3(x,0.133,0),Vector3(0.234,0.115,0.119),PAINT[i-1])
 			part(Vector3(x,0.196,0),Vector3(0.253,0.018,0.138),"f5c990")

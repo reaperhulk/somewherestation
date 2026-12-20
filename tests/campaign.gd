@@ -1977,6 +1977,7 @@ func check_yard() -> bool:
 		assert(complete.pack()==s.yard.pack())
 	assert(Yard.short_row(78)==Yard.short_row(0))
 	assert(check_lending(s))
+	assert(check_loads(s))
 	s.yard.start(Yard.SHORT)
 	assert(s.yard.move(1,0) and not s.yard.move(2,0))
 	var full: Array = s.yard.pack().duplicate(true)
@@ -3380,4 +3381,61 @@ func check_school_and_band() -> bool:
 		copy.district.pledge = 0
 		assert(board.school_and_band(copy).is_empty())
 	DirAccess.remove_absolute(SLOT)
+	return true
+
+func check_loads(s) -> bool:
+	const Yard = preload("res://switching.gd")
+	var old := Yard.new()
+	old.restore(s.yard.pack().slice(0,11))
+	assert(old.short_runs==78 and not old.loads)
+	old.short_runs = 5
+	old.start(Yard.LONG_LOAD)
+	assert(old.index!=Yard.LONG_LOAD)
+	for town in 3:
+		Yard.load_row(town)
+		var paths: Dictionary = Yard.load_paths[town]
+		assert(paths.size()==198 and Yard.load_lists[town].size()==140)
+		for row in paths:
+			assert(row.any(func(track): return track.contains(Yard.GOAL[town])))
+			for a in 3:
+				for b in 3:
+					if not Yard.possible(row,a,b,-1,town): continue
+					var after := Yard.transfer(row,a,b,town)
+					assert(paths.has(after) and Yard.transfer(after,b,a,town)==row)
+					assert(absi(paths[after].z-paths[row].z)<=1)
+	var seen := {}
+	for serial in 420:
+		s.yard.start(Yard.LONG_LOAD)
+		var key := str(serial%3)+str(s.yard.tracks)
+		assert(not seen.has(key))
+		seen[key] = true
+		var length: int = s.yard.minimum_moves()
+		assert(length>=7 and length<=12)
+		if serial==0:
+			var invalid: Array = s.yard.pack().duplicate(true)
+			invalid[2] = ["SR","CSR","C"]
+			invalid[3] = 44
+			var rejected := Yard.new()
+			rejected.restore(invalid)
+			assert(rejected.index==0)
+			invalid = s.yard.pack().duplicate(true)
+			invalid[9] = [Vector2i(0,1)]
+			rejected.restore(invalid)
+			assert(rejected.index==Yard.LONG_LOAD and not rejected.redo())
+		for step in length:
+			var turn: Vector3i = s.yard.hint()
+			assert(turn.z==length-step and s.yard.move(turn.x,turn.y))
+			if step==0 and serial<3:
+				assert(s.yard.undo())
+				var saved: Array = s.yard.pack().duplicate(true)
+				s.yard.start(Yard.SHORT)
+				assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+				s.yard.start(Yard.LONG_LOAD)
+				assert(s.yard.pack()==saved and s.yard.redo())
+		assert(s.yard.tracks==Yard.GOAL and s.yard.loads==serial+1)
+		assert(s.yard.receipt()==Yard.LOAD_NOTES[serial%6] and s.yard.minimum_moves()==length)
+		var restored := Yard.new()
+		restored.restore(s.yard.pack())
+		assert(restored.pack()==s.yard.pack())
+	assert(Yard.load_row(420)==Yard.load_row(0))
 	return true

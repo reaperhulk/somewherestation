@@ -742,6 +742,16 @@ With two or more slides, choose **Play all** (**P**) to start at *Orchard moon*.
 
 During the show, **P** or **Space** pauses and resumes both the picture and the music. **M** toggles sound at the current point in the piece. **B** stops on this slide, the arrows return to browsing on an adjacent slide, and **Esc** leaves the show. You can plan a train again once you’re browsing.
 
+### Move two cars together
+
+Finish six **Short siding** lists to open **Long loads**. Find them again with **Y → Switching yard**. A school beam, an orchard pipe or a ferry mast spans two cars marked with the same town letter. When those cars reach the right end of their track they move together. A single car to their right must move first.
+
+On the [first list](docs/loads-hint.png), press **1** to lift both red cars. Track 2 has only one free space, so press **3** to set the pair behind the Cottonwood car. The lift and set-down count as one move. Press **H** for a shortest hint. Both spaces light up when the next move takes two cars.
+
+The first three lists add [miniature loads to the freight office train](docs/loads-toy.png). The next three bring brass straps and a second note from each town. Choose **Visit the toy train** on a completed list. Your ordinary bookings and railway day stay unchanged while you play.
+
+Each town has 140 starting layouts. The full cycle lasts 420 lists and the shortest solutions take seven to twelve moves. You can switch back to **Short siding** and return through **Station notes**. The office keeps both undo and redo history for each unfinished board.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.
