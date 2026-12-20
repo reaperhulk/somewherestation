@@ -1,0 +1,78 @@
+extends RefCounted
+
+# A school garden and a clinic garden trade seed by rail.
+const PAIRS := [5,7,5,7]
+const JOBS := ["Send the seed tins","Bring the planting chart","Trade the first beans","Carry the harvest home"]
+const NOTES := [
+	"Mrs. Reed has a row of empty jam tins. Dr. Chen has a sunny wall at the clinic. Send the tins up the lift and bring the garden club to school.",
+	"Dr. Chen has drawn the hours of sunshine on the clinic wall. Take the gardeners to the clinic and bring a copy of the chart to Cottonwood.",
+	"The school’s first beans are dry. Send half up to the clinic in a paper twist. The children want to show the visitors how to save the other half.",
+	"Both gardens are ready. Bring the children to the clinic to pick the last pods. The school needs the full tins back for winter."
+]
+const LETTERS := [
+	"A paper label came loose on the lift. A nurse scratched the names into the lids with a hatpin.",
+	"One yellow stripe on the chart was a thumbprint. The pupils planted a sunflower there anyway.",
+	"The clinic sent a ruler back. Every Friday the towns compare the height of their tallest stalks.",
+	"The tins came back full. Someone had left a seed in each coat pocket, too. Next spring the gardens will run all the way down Main Street."
+]
+var dates := []
+
+func restore(s, data: Variant):
+	if not s.celebrated or not data is Array or data.size()>4 or not s.integers(data,data.size(),1): return
+	var last := 0
+	for i in data.size():
+		if data[i]<=last or data[i]>=s.day or not s.parcels.consistent(s,data[i],PAIRS[i]): return
+		last = data[i]
+	dates = data.duplicate()
+
+func ready(s) -> bool:
+	return s.celebrated and s.done==7 and s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest
+
+func deliver(s, notes: Array):
+	var i := dates.size()
+	if i<4 and ready(s) and s.manifest[0]*3+s.manifest[1]==PAIRS[i]:
+		dates.append(s.day)
+		notes.append("Seed exchange    •    "+JOBS[i]+"    /    %d of 4"%(i+1))
+
+func page(ui):
+	var s = ui.s
+	var i := dates.size()
+	ui.heading("Orchard Flyer    /    %d of 4"%i)
+	ui.copy("First the lift at Silver Bend, then the school at Cottonwood. One day and the usual fares.")
+	if i<4:
+		ui.copy(NOTES[i])
+		var key: int = PAIRS[i]
+		ui.copy("%s passengers    •    %s freight"%[s.TOWNS[key/3],s.TOWNS[key%3]])
+		if s.album.selected>=0 or s.district.pledge>=0: ui.copy("Finish the photograph or donation first.")
+		elif s.manifest!=[key/3,key%3]:
+			ui.button(ui.sheet,"Plan    /    "+JOBS[i],ui.preview_route.bind(key))
+		elif ready(s): ui.copy("Ready    /    "+JOBS[i])
+	else:
+		ui.copy("Both gardens have seed for next spring. Choose either booking to visit again.")
+		ui.button(ui.sheet,"Silver Bend freight    /    Cottonwood passengers",ui.preview_route.bind(5))
+		ui.button(ui.sheet,"Silver Bend passengers    /    Cottonwood freight",ui.preview_route.bind(7))
+	if s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest and not s.done&4:
+		ui.button(ui.sheet,"Fill the tender",fill.bind(ui))
+	ui.button(ui.sheet,"Run the Flyer    •    29½ seconds"+("    +$%d"%s.quote() if ready(s) else ""),ui.game.run_flyer,ui.RED).disabled = not ready(s)
+	if i: ui.button(ui.sheet,"Seed exchange letters    /    %d"%i,ui.open.bind("garden_letters"))
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	var music = ui.game.porch_music
+	var song = ui.button(row,"Listen to A Pocketful of Seeds",listen.bind(ui.game))
+	song.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	song.disabled = music.unavailable(ui.game)
+	ui.button(row,"Stop music",music.silence)
+	ui.button(ui.sheet,"Railway map",ui.open.bind("atlas"),ui.INK)
+
+func listen(game):
+	game.porch_music.begin(game,load("res://audio/flyer.ogg"))
+
+func fill(ui):
+	ui.game.act(2)
+	ui.open("flyer")
+
+func letters(ui):
+	ui.heading("From the two gardens")
+	for i in dates.size():
+		ui.copy("Day %d    /    %s\n%s"%[dates[i],JOBS[i],LETTERS[i]])
+	ui.button(ui.sheet,"Back to the Flyer",ui.open.bind("flyer"),ui.INK)

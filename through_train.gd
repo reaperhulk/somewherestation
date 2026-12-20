@@ -44,7 +44,29 @@ func build_mail(game):
 	extra = west.extra
 	duration = west.duration+DWELL
 
+# The lift is upstream of the eastern turnout. Share the school
+# train's rail mesh, wheel sounds and mileages across both stops.
+func build_flyer(game):
+	east = game.east
+	bend = game.bend_stop
+	track.free()
+	track = null
+	rail.free()
+	rail = east.rail
+	route = east.route
+	extra = east.extra
+	duration = east.duration+DWELL
+
 func start(game):
+	if not west:
+		bend.start(game)
+		east.start(game)
+		active = true
+		stop = bend.stop
+		arrival = bend.arrival
+		second_stop = east.stop
+		second = east.arrival+DWELL
+		return
 	west.start(game)
 	active = true
 	stop = west.stop
@@ -59,6 +81,7 @@ func start(game):
 		second = east.arrival+west.duration-14.
 
 func local_offset(progress: float, parked: float) -> float:
+	if not west: return east.local_offset(progress,parked)
 	return west.local_offset(progress,parked) if bend or progress<east.departure+west.extra-parked else east.local_offset(progress-west.extra,parked)
 
 # Keep each platform's camera and animation clock relative to its bell.

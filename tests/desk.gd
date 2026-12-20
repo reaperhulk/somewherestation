@@ -3005,6 +3005,7 @@ func run():
 	await check_canyon()
 	await check_mailbag()
 	await check_map()
+	await check_flyer()
 	await check_counter()
 	await check_branch_jobs()
 	await check_players()
@@ -8744,3 +8745,80 @@ func check_mailbag():
 	press("See all three signs")
 	await capture("trade-street")
 	await create_timer(.22).timeout
+
+func check_flyer():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 22
+	s.level = 4
+	s.stamps = [3,3,3]
+	s.funds = 200
+	game.build_shop(4)
+	game.refresh()
+	for i in 4:
+		case_key(KEY_A)
+		if not i:
+			assert(not s.seeds.ready(s))
+			ui.close()
+			s.celebrated = true
+			case_key(KEY_A)
+			await capture("flyer-map")
+		press("Orchard Flyer")
+		if not i: await capture("flyer-note")
+		press("Plan    /")
+		press("Book this trip")
+		case_key(KEY_A)
+		press("Orchard Flyer")
+		press("Fill the tender")
+		assert(s.seeds.ready(s))
+		s.album.selected = 0
+		game.run_flyer()
+		assert(not game.moving)
+		s.album.selected = -1
+		game.record_train = true
+		press("Run the Flyer")
+		var line = game.flyer
+		game.record_train = false
+		assert(game.porch_music.playing and game.porch_music.stream.resource_path=="res://audio/flyer.ogg")
+		assert(line.arrival>7.45 and line.arrival<8.6 and line.second>21. and line.second<22.5)
+		await create_timer(.16).timeout
+		game.porch_music.silence()
+		assert(game.moving and game.branch_line()==line and line.rail==game.east.rail)
+		assert(s.seeds.dates.size()==i+1 and s.seeds.dates[i]==22+i)
+		var last := 0.
+		for frame in 601:
+			var d: float = line.mileage(frame/600.)
+			assert(d>=last-.001 and d-last<.41)
+			last = d
+		game._process(line.arrival+1.3)
+		var first = game.loading[1-i%2]
+		var next = game.loading[i%2]
+		assert(first.car.position.distance_to(game.bend_stop.STOP)<.02)
+		assert(first.car.outer_amount==1. and next.landed<0.)
+		if i==0: await capture("flyer-lift")
+		game._process(line.second-line.arrival)
+		assert(next.car.position.distance_to(game.east.STOP)<.06)
+		assert(next.car.slide_amount==1. and first.car.outer_amount==0.)
+		if i==1: await capture("flyer-school")
+		game._process(line.duration)
+		assert(not game.moving and not game.branch_line() and not game.bend_stop.active and not game.east.active)
+		var file := "user://seeds-%d.cfg"%OS.get_process_id()
+		assert(s.save_game(file,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(file)==1 and copy.seeds.dates==s.seeds.dates)
+		DirAccess.remove_absolute(file)
+	case_key(KEY_A)
+	press("Orchard Flyer")
+	press("Listen to A Pocketful")
+	assert(game.porch_music.playing)
+	press("Stop music")
+	assert(not game.porch_music.playing)
+	press("Seed exchange letters")
+	await capture("flyer-letters")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="flyer")
+	ui.close()

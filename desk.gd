@@ -994,6 +994,8 @@ func open(which: String):
 			s.mailbag.orders.page(self,canyon_slot)
 		"canyon_letter":
 			s.mailbag.chapter(self,canyon_slot)
+		"flyer": s.seeds.page(self)
+		"garden_letters": s.seeds.letters(self)
 		"canyon":
 			game.Through.mail_page(self)
 		"limited_music":
@@ -1043,6 +1045,7 @@ func open(which: String):
 			sheet.add_child(routes)
 			button(routes,"Visit Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if game.bluff and game.east: button(routes,"Valley Limited",open.bind("limited")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if s.celebrated and game.bend_stop: button(routes,"Orchard Flyer",open.bind("flyer")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Back",close,INK)
 		"town_tunes":
 			game.porch_music.towns.page(self)
@@ -1215,7 +1218,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap: choices.append_array(item.links)
-		if page in ["canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

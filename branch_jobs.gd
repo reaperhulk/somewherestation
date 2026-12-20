@@ -5,8 +5,8 @@ const West = preload("res://red_bluff.gd")
 const East = preload("res://cottonwood_line.gd")
 const Limited = preload("res://through_train.gd")
 const PER_PAGE := 3
-const TRAINS := {"local":"Local","bend":"Silver Bend","west":"Red Bluff","east":"Schoolhouse Run","limited":"Valley Limited","halt":"Juniper Halt"}
-const TIMES := {"local":"14","bend":"17","west":"26½","east":"26½","limited":"39","halt":"26½"}
+const TRAINS := {"local":"Local","bend":"Silver Bend","west":"Red Bluff","east":"Schoolhouse Run","limited":"Valley Limited","flyer":"Orchard Flyer","halt":"Juniper Halt"}
+const TIMES := {"local":"14","bend":"17","west":"26½","east":"26½","limited":"39","flyer":"29½","halt":"26½"}
 var origin := "atlas"
 var page := 0
 var selected := {}
@@ -69,12 +69,15 @@ func ranked(s) -> Array:
 		var ordinary := "bend" if Bend.eligible(trip) else "local"
 		var jobs := {"west":west,"east":east+visitors,"halt":halt}
 		jobs[ordinary] = outbound
+		var seed: int = s.seeds.dates.size()
+		if s.celebrated and seed<4 and key==s.seeds.PAIRS[seed]:
+			jobs.flyer = [s.seeds.JOBS[seed]]+east+visitors
 		if Limited.eligible(trip) and (through.size() or (west.size() and east.size())):
 			jobs.limited = west+east+through
 		for train in jobs:
 			if jobs[train].is_empty() and (train!=ordinary or common.is_empty()): continue
 			var list: Array = jobs[train]+common
-			if train=="east": list.append_array(outbound)
+			if train in ["east","flyer"]: list.append_array(outbound)
 			var rank := (0 if change else 1000)+list.size()*10-key
 			rows.append({"key":key,"train":train,"items":list,"change":change,"rank":rank})
 	rows.sort_custom(func(a,b): return a.rank>b.rank)
@@ -138,6 +141,7 @@ func depart(ui):
 	match selected.train:
 		"west": ui.game.run_west()
 		"east": ui.game.run_east()
+		"flyer": ui.game.run_flyer()
 		"limited": ui.game.run_through()
 		"halt": ui.game.run_west(true,true)
 		"bend": ui.game.run_bend()

@@ -28,6 +28,7 @@ const PROJECT_NOTES = [
 var exchange := preload("res://music_exchange.gd").new()
 var little := preload("res://little_limited.gd").new()
 var concert := []
+var seeds := preload("res://seed_exchange.gd").new()
 var packing := preload("res://packing_house.gd").new()
 var orchard := preload("res://orchard.gd").new()
 var juniper := preload("res://juniper.gd").new()
@@ -375,7 +376,7 @@ func serve(index: int) -> bool:
 	done |= 1<<index
 	return true
 
-func dispatch(west := false, east := false, canyon := false, water := false) -> int:
+func dispatch(west := false, east := false, canyon := false, water := false, flyer := false) -> int:
 	if done != 7:
 		return 0
 	var charges := {}
@@ -387,6 +388,7 @@ func dispatch(west := false, east := false, canyon := false, water := false) -> 
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
+	if flyer and east and not west: seeds.deliver(self,notes)
 	if canyon: notes.append("Canyon Mail    •    "+mailbag.stamp(self))
 	players.travel(self,west,east,notes)
 	exchange.travel(self,notes)
@@ -554,6 +556,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if concert.size()==8:
 		data.set_value("station","concert",concert)
 		data.set_value("station","musicians",exchange.dates)
+	if seeds.dates.size(): data.set_value("station","seed_exchange",seeds.dates)
 	if packing.verses: data.set_value("station","cup_verses",packing.verses)
 	if packing.dates.size(): data.set_value("station","packing",packing.dates)
 	if orchard.count():
@@ -788,6 +791,8 @@ func try_restore(path: String) -> int:
 	charter.tales.restore(self,data.get_value("station","lantern_tales",0))
 	charter.restore_tiles(self,data.get_value("station","lamp_tiles",0))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	seeds = preload("res://seed_exchange.gd").new()
+	seeds.restore(self,data.get_value("station","seed_exchange",[]))
 	mailbag = preload("res://canyon_letters.gd").new()
 	mailbag.restore(self,data.get_value("station","canyon_letters",[]),data.get_value("station","canyon_seal",-1))
 	mailbag.orders.restore(self,data.get_value("station","trade_orders",[]))

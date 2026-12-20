@@ -2890,6 +2890,30 @@ func check_branch_jobs() -> bool:
 			assert(s.dispatch(row.train in ["west","halt","limited"],row.train in ["east","limited"])==fare)
 			assert(work_count(s)-before==row.items.size(),str(stage," ",row))
 			seen[row.train] = true
+	var garden = work_sample(1)
+	garden.level = 4
+	garden.celebrated = true
+	assert(garden.book_pair(1,2) and garden.serve(2) and garden.dispatch(false,true)>0)
+	assert(garden.book_pair(2,1) and garden.serve(2) and garden.dispatch(false,true,false,false,true)>0)
+	assert(garden.seeds.dates.is_empty())
+	for i in 5:
+		var count := 0
+		for row in board.ranked(garden):
+			if row.train!="flyer": continue
+			count += 1
+			seen[row.train] = true
+			assert(i<4 and row.key==garden.seeds.PAIRS[i])
+			var before: int = work_count(garden)-garden.players.prep.count(0)
+			assert(garden.book_pair(row.key/3,row.key%3) and garden.serve(2))
+			var fare: int = garden.quote()
+			assert(garden.dispatch(false,true,false,false,true)==fare)
+			assert(garden.seeds.dates.size()==i+1)
+			assert(work_count(garden)-garden.players.prep.count(0)-before+1==row.items.size())
+		assert(count==int(i<4))
+	for invalid in [[61],[62,62],[62,63,64,65,66],[62,63,64,garden.day]]:
+		var exchange = preload("res://seed_exchange.gd").new()
+		exchange.restore(garden,invalid)
+		assert(exchange.dates.is_empty())
 	assert(seen.size()==board.TRAINS.size())
 	var s = work_sample(2)
 	s.select(0,2)

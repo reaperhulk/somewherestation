@@ -21,6 +21,7 @@ sections = {
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete town letters dedication transfer-ticket night",
     "Red Bluff line": "west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-doors west-sash west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
+    "Orchard Flyer": "flyer-map flyer-note flyer-lift flyer-school flyer-letters",
     "Cider Flats": "flats-book flats-view flats-water flats-map flats-coach flats-goods packing-request packing-1 packing-2 packing-3 packing-stories cups-call cups-answer",
     "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
     "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
@@ -117,6 +118,9 @@ for file, title, booking in (("flats", "Creek and Spout", "Coach"),
     if (build / f"{file}.mp3").is_file():
         gallery.append(f'<h2>{title} · Cider Flats · {booking}</h2>'
                        f'<audio controls preload="none" aria-label="{title}" src="{file}.mp3"></audio>')
+if (build / "flyer.mp3").is_file():
+    gallery.append('<h2>A Pocketful of Seeds · Orchard Flyer</h2>'
+                   '<audio controls preload="none" aria-label="A Pocketful of Seeds" src="flyer.mp3"></audio>')
 if (build / "cup-dance.mp3").is_file():
     gallery.append('<h2>Three Tin Cups · Packing house dance</h2>'
                    '<audio controls preload="none" aria-label="Three Tin Cups" src="cup-dance.mp3"></audio>')

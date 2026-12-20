@@ -103,6 +103,7 @@ func build(ui, songs: bool):
 			elif s.stamps[1]==3: link(ui,routes,"Orchard    /    %d of 6"%s.orchard.count(),"orchard")
 		if game.bluff and game.east:
 			var school := row(ui)
+			if s.celebrated and game.bend_stop: link(ui,school,"Orchard Flyer   /   "+("Ready" if s.seeds.ready(s) else "%d of 4"%s.seeds.dates.size()),"flyer",s.seeds.ready(s))
 			link(ui,school,"The Little Limited    /    %d of 6 tickets"%s.little.dates.size(),"little")
 			if s.little.count()==3: link(ui,school,"The request book    /    %d of 3"%s.little.requests.count(),"school_book")
 	var bottom := row(ui)

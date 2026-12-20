@@ -141,6 +141,12 @@ The second Cottonwood stamp opens the **east line**. The rock cut behind the tun
 
 Press **4** for the 14-second local at the same fare. Timed album photographs use the local. As on other services, departure saves the delivery and reloading brings you back to the depot.
 
+### Run the Orchard Flyer
+
+After the dedication, open **A → Orchard Flyer**. Choose **Plan**, then **Book this trip**. Return to the Flyer, fill the tender and depart. You can also find the service on the Silver Bend and Cottonwood timetables. It stops first at the Silver Bend lift and then at the Cottonwood school, taking one day and about 29½ seconds for the usual fares.
+
+The clinic and school trade seeds over four trips. Alternate the coach and boxcar destinations as requested. You can take the opposite booking for fun without advancing the exchange. Open **Seed exchange letters** to read the dated replies. Choose **Listen to A Pocketful of Seeds** at the station to hear the school flute answer the clinic cornet.
+
 ### Take the Canyon Mail
 
 Build the **general store** and complete the **Silver Bend bandstand**. Open **A → Canyon Mail** from the station, or find it on the **6** and **Shift B** timetables. Choose a pair to preview it in the planner. Book both fares, fill the tender and choose **Canyon Mail → Run the Mail**. The train takes about 29½ seconds.
@@ -1167,6 +1173,8 @@ Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the thre
 Run `python3 tests/cup_music.py` with NumPy and FFmpeg to synthesize the three struck rims and the closing dance.
 
 Run `python3 tests/flats_music.py` with NumPy and FFmpeg to rebuild all three Cider Flats scores and check their decoded durations, levels and water stop rests.
+
+Run `python3 tests/flyer_music.py` with NumPy and FFmpeg to rebuild *A Pocketful of Seeds* and check both arrival windows.
 
 Run `python3 tests/canyon_music.py` with NumPy and FFmpeg to rebuild *Two Postmarks*. It checks the decoded duration, peaks and pauses around the bells for both car positions.
 

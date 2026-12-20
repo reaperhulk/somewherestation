@@ -92,7 +92,10 @@ func open():
 	bounds = Rect2(Vector2(road[0].x,road[0].z),Vector2.ZERO)
 	for p in road: bounds = bounds.expand(Vector2(p.x,p.z))
 	for p in road: points.append(project(p))
-	if line==game.through or line==game.canyon:
+	if line==game.flyer:
+		add_stop(game.bend_stop,"Silver Bend",watch.bind(LIFT,PI-.32,.9,6.8),line.arrival,line.stop)
+		add_stop(game.east,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.second,line.second_stop)
+	elif line==game.through or line==game.canyon:
 		add_stop(game.bluff,"Red Bluff",watch.bind(WEST,PI-.39,.43,7.3),line.arrival,line.stop)
 		if line==game.canyon: add_stop(game.bend_stop,"Silver Bend",watch.bind(LIFT,PI-.32,.9,6.8),line.second,line.second_stop)
 		else: add_stop(game.east,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.second,line.second_stop)

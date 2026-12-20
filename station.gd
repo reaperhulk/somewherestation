@@ -39,6 +39,7 @@ var flats: Flats
 const Through = preload("res://through_train.gd")
 var through: Through
 var canyon: Through
+var flyer: Through
 const Clockwork = preload("res://clockwork.gd")
 var music_box: Clockwork
 const Bend = preload("res://silver_bend.gd")
@@ -463,7 +464,20 @@ func run_mail():
 	engine_view()
 	update_view()
 
+func run_flyer():
+	if moving or not east or not bend_stop or not service.seeds.ready(service): return
+	desk.close()
+	if not flyer:
+		flyer = Through.new()
+		add_child(flyer)
+		flyer.build_flyer(self)
+	flyer.start(self)
+	act(3)
+	engine_view()
+	update_view()
+
 func branch_line() -> Branch:
+	if flyer and flyer.active: return flyer
 	if canyon and canyon.active: return canyon
 	if through and through.active: return through
 	if bend_stop and bend_stop.active: return bend_stop
@@ -646,7 +660,7 @@ func act(i):
 			if i==2:
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
-	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active):
+	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active):
 		# An ordinary train can share both fares with the Canyon Mail.
 		# Leave the sealed packet behind if the player changes services.
 		if cargo.packet>=0 and not (canyon and canyon.active):
@@ -673,7 +687,8 @@ func act(i):
 		whistle()
 		if (persist or record_train) and not westbound():
 			if east and east.active:
-				if flats and flats.active: porch_music.begin(self,load("res://audio/%s.ogg"%flats.TRACKS[flats.tune]))
+				if flyer and flyer.active: service.seeds.listen(self)
+				elif flats and flats.active: porch_music.begin(self,load("res://audio/%s.ogg"%flats.TRACKS[flats.tune]))
 				elif east.harvest: service.orchard.listen(self)
 				else: porch_music.begin(self,porch_music.EAST)
 			elif bend_stop and bend_stop.active: porch_music.begin(self,porch_music.BEND)
@@ -1188,6 +1203,9 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE:
 			if desk.map_return!="":
 				desk.open(desk.map_return)
+				return
+			if desk.page=="garden_letters":
+				desk.open("flyer")
 				return
 			if desk.page=="trade_order":
 				desk.open("canyon_letter")
@@ -2312,9 +2330,10 @@ func position_train():
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
 	if west and bluff.juniper and bluff.party:
 		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
-	if branch and (branch==bend_stop or branch==canyon):
+	if branch and (branch==bend_stop or branch==canyon or branch==flyer):
 		var pool = branch.rail if audible else null
 		var at := journey*branch.duration
+		if branch==flyer: unload_at(east,at-branch.second,pool)
 		if branch==canyon: unload_at(bluff,at-branch.arrival,pool)
 		bend_stop.lift.transfer(loading[bend_stop.car-2],at-(canyon.second if branch==canyon else branch.arrival),pool)
 	elif branch and not (west and bluff.juniper):
@@ -2403,6 +2422,10 @@ func update_view():
 	var west_t := through.west_time(journey) if limited else (canyon.west_time(journey) if mail else journey)
 	var bend_t := (journey*canyon.duration-canyon.second+bend_stop.arrival)/bend_stop.duration if mail else journey
 	var east_t := through.east_time(journey) if limited else journey
+	var flying := flyer!=null and flyer.active
+	if flying:
+		bend_t = journey*flyer.duration/bend_stop.duration
+		east_t = flyer.east_time(journey)
 	var watering := flats!=null and flats.active
 	if watering: east_t = (journey*flats.duration-flats.arrival+east.arrival)/east.duration
 	if follow:
@@ -2414,7 +2437,10 @@ func update_view():
 			# Ease the bearing as well as the target onto the booked car.
 			var line := branch
 			var clock := journey
-			if mail:
+			if flying:
+				line = bend_stop if journey*flyer.duration<(flyer.arrival+flyer.DWELL+flyer.second)*.5 else east
+				clock = bend_t if line==bend_stop else east_t
+			elif mail:
 				line = bluff if journey*canyon.duration<(canyon.arrival+canyon.DWELL+canyon.second)*.5 else bend_stop
 				clock = west_t if line==bluff else bend_t
 			elif limited:
@@ -2480,7 +2506,7 @@ func update_view():
 		focus = focus.lerp(Vector3(23.7,1.02,5.55),weight)
 		heading = lerp_angle(heading,yaw+.24,weight)
 		elevation = lerpf(elevation,maxf(.36,pitch),weight)
-		view_distance = lerpf(distance,maxf(3.,distance*.94),weight)
+		view_distance = lerpf(view_distance,maxf(3.,distance*.94),weight)
 		if east.unloading(east_t):
 			focus = Vector3(22.63,.76,4.21)
 			heading = PI+yaw+.72
@@ -2612,7 +2638,7 @@ func _process(delta):
 			journey = service.album.SECONDS[slot]/14.0
 		if branch:
 			if branch is Through:
-				stop_events(bluff,previous,branch.arrival,branch.duration,true)
+				stop_events(bend_stop if branch==flyer else bluff,previous,branch.arrival,branch.duration,true)
 				stop_events(bend_stop if branch==canyon else east,previous,branch.second,branch.duration,false)
 			else:
 				if branch==flats:
@@ -2641,19 +2667,19 @@ func _process(delta):
 				if branch==flats:
 					east.active = false
 					flats.stand.west = false
-				if branch==bend_stop or branch==canyon:
+				if branch==bend_stop or branch==canyon or branch==flyer:
 					bend_stop.active = false
 					cars[bend_stop.car].slide_outer(0.)
 					bend_stop.lift.raise_to(bend_stop.lift.LOW)
 					bend_stop.lift.extend_bridge(0.)
 				if branch is Through:
 					for seq in loading: seq.return_home(scenery.mail_batch.mesh.material)
-					if branch==through: east.active = false
-					bluff.active = false
+					if branch.east: east.active = false
+					if branch.west: bluff.active = false
 				elif branch!=bluff or not bluff.juniper:
 					loading[branch.car-2].return_home(scenery.mail_batch.mesh.material)
 				branch.active = false
-			if branch and (branch==bluff or branch is Through):
+			if branch and (branch==bluff or branch==through or branch==canyon):
 				if bluff.neighbors: bluff.neighbors.stop_visit()
 				if bluff.party: bluff.party.stop_visit()
 				bluff.juniper = false
