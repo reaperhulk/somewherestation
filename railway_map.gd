@@ -117,6 +117,7 @@ func build(ui, songs: bool):
 	else:
 		var tickets: Array = ui.branch_jobs.connections(s)
 		if not tickets: tickets = ui.branch_jobs.school_and_band(s)
+		if not tickets: tickets = s.juniper.print_ticket(s)
 		if tickets:
 			var last := row(ui)
 			for ticket in tickets:

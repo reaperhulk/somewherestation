@@ -27,6 +27,7 @@ var scenic: Button
 var touring := false
 var changing := false
 var shot := -2
+var signing := false
 
 func build(ui, gap):
 	game = ui.game
@@ -78,6 +79,8 @@ func advance_tour():
 	for i in times.size():
 		var home := i==times.size()-1
 		var lead := 2.7 if home else (.95 if local else 1.45)
+		# The frame goes up at the stop. Stay with the train until then.
+		if signing and not home: lead = 0.
 		var tail: float = 1.1 if local else game.Branch.DWELL+.35
 		# Keep the trackside view across short gaps. On the Local the
 		# gap between the north curve and tunnel is only eight frames.
@@ -114,6 +117,13 @@ func watch(target: Vector3, bearing: float, elevation: float, distance: float):
 	game.pitch = elevation
 	game.distance = distance
 
+func watch_halt():
+	if signing and game.bluff.portrait:
+		# Look down the platform between the tender and the end post.
+		watch(Vector3(-34.92,1.55,-2.92),2.61,.09,3.02)
+	else:
+		game.halt_view()
+
 func visit():
 	if visible and next>=0:
 		views[next].call()
@@ -139,7 +149,7 @@ func add_stop(branch, town: String, view: Callable, seconds: float, distance: fl
 	elif branch.car==3 and packet>=0 and game.branch_line()==game.canyon:
 		loads.append(preload("res://canyon_letters.gd").PACKETS[packet/4][packet%4])
 	else:
-		loads.append("Picnic" if town=="Juniper Halt" else ("Freight" if branch.car==3 else "Passengers"))
+		loads.append(branch.halt_load if town=="Juniper Halt" else ("Freight" if branch.car==3 else "Passengers"))
 	stops.append(project(game.branch_line().route.sample_baked(game.PARKED+distance-game.CAR_OFFSETS[branch.car],true)))
 
 func landmark(title: String, target: Vector3, view: Callable):
@@ -157,6 +167,7 @@ func open():
 	if not game.moving: return
 	var line = game.branch_line()
 	local = line==null
+	signing = not local and line==game.bluff and line.juniper and line.signing
 	pressed_stop = -1
 	points.clear()
 	stops.clear()
@@ -192,7 +203,8 @@ func open():
 		stops.append(project(line.WATER))
 		add_stop(game.east,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.arrival,line.stop)
 	elif line==game.east: add_stop(line,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.arrival,line.stop)
-	elif line.juniper: add_stop(line,"Juniper Halt",game.halt_view,line.arrival,line.stop)
+	elif line.juniper:
+		add_stop(line,"Juniper Halt",watch_halt,line.arrival,line.stop)
 	else: add_stop(line,"Red Bluff",watch.bind(WEST,PI-.39,.43,7.3),line.arrival,line.stop)
 	stops.append(project(path.sample_baked(game.PARKED,true)))
 	names.append("Somewhere")

@@ -104,19 +104,17 @@ jobs:
           path: |
             ${{ runner.temp }}/railway-mesa
             ~/.local/share/godot/app_userdata/Somewhere Station/shader_cache
-          key: shaders-v1-${{ runner.arch }}-${{ steps.renderer.outputs.id }}-${{ hashFiles('project.godot', '**/*.gdshader', '**/*.gdshaderinc') }}
-          restore-keys: |
-            shaders-v1-${{ runner.arch }}-${{ steps.renderer.outputs.id }}-
+          key: shaders-v2-${{ runner.arch }}-${{ steps.renderer.outputs.id }}-${{ hashFiles('project.godot', '**/*.gdshader', '**/*.gdshaderinc') }}
       - name: Render the three presets and Linux release portraits
         env:
           MESA_SHADER_CACHE_SHOW_STATS: "true"
         if: env.FILMS_ONLY != 'true'
         run: |
           bash tests/light_preview.sh
-          PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --presets-only --release
+          PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/ci_presets.sh
           python3 tests/review.py --preview
           {
-            echo 'Linux shader cache · ${{ steps.shaders.outputs.cache-hit == 'true' && 'exact match' || 'partial match or cold start' }}'
+            echo 'Linux shader cache · ${{ steps.shaders.outputs.cache-hit == 'true' && 'exact match' || 'cold start' }}'
             echo '```'
             grep -hE '^BENCH |^disk shader cache:' build/{eco,balanced,ultra}.log
             echo '```'

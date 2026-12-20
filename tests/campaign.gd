@@ -2887,7 +2887,8 @@ func work_sample(stage: int):
 			for town in [1,2]:
 				var day: int = 9+4*i+2*(town-1)
 				s.parcels.ledger.append([i,day,day+1,town])
-	if stage==5:
+	if stage==6: s.juniper.guests = [34,35,36,37]
+	if stage>=5:
 		s.juniper.dates = [30,31,32,33]
 		s.little.dates = [10,-11,12,-13,14,-15]
 		s.little.flips = 5
@@ -2895,13 +2896,26 @@ func work_sample(stage: int):
 
 func work_count(s) -> int:
 	return (s.stamps[0]+s.stamps[1]+s.stamps[2]+s.bluff_street.count()+s.bluff_street.pipes.count()
-		+s.parcels.total()+s.parcels.ledger.size()+s.juniper.count()+s.juniper.party()
+		+s.parcels.total()+s.parcels.ledger.size()+s.juniper.count()+s.juniper.party()+s.juniper.signatures()
 		+s.little.dates.size()+s.little.requests.count()+s.orchard.count()+s.packing.dates.size()+4-s.exchange.dates.count(0))
 
 func check_branch_jobs() -> bool:
 	var board = preload("res://branch_jobs.gd").new()
 	var seen := {}
-	for stage in 6:
+	var print_trip = work_sample(6)
+	var book = print_trip.juniper
+	for i in 4:
+		var key: int = book.KEYS[i]
+		print_trip.penciled = [print_trip.day,key]
+		assert(book.print_ticket(print_trip)[0].signer==i)
+		book.signed_on[i] = 42+i
+		assert(book.print_ticket(print_trip).is_empty())
+		book.signed_on[i] = 0
+	print_trip.penciled = [print_trip.day,0]
+	assert(book.print_ticket(print_trip).is_empty())
+	print_trip.penciled = []
+	assert(print_trip.book_pair(0,2) and book.print_ticket(print_trip).is_empty())
+	for stage in 7:
 		var sample = work_sample(stage)
 		var rows = board.ranked(sample)
 		assert(rows.size()>0 and sample.done==0 and sample.manifest==[-1,-1])

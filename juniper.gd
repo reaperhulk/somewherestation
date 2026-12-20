@@ -41,6 +41,14 @@ var signed_on := [0,0,0,0]
 func signatures() -> int:
 	return 4-signed_on.count(0)
 
+func signers() -> PackedStringArray:
+	var names := PackedStringArray()
+	var days := signed_on.duplicate()
+	days.sort()
+	for day in days:
+		if day: names.append(GUESTS[signed_on.find(day)])
+	return names
+
 func inscription(i: int) -> String:
 	return "Juniper    •    "+GUESTS[i]+" signed Rosa’s print"
 
@@ -80,6 +88,29 @@ func party() -> int:
 func booking(s) -> int:
 	if s.parcels.total()!=10 or not s.parcels.available(s) or s.done!=7: return -1
 	return KEYS.find(s.manifest[0]*3+s.manifest[1])
+
+func work(i: int) -> String:
+	if i<0: return ""
+	if not dates[i]: return "Build the "+WORK[i].to_lower()
+	if count()==4 and not guests[i]: return "Invite "+GUESTS[i]+" to the picnic"
+	if party()==4 and not signed_on[i]: return "Bring "+GUESTS[i]+" to sign Rosa’s print"
+	return ""
+
+# Snapshot before dispatch clears the fares and stamps today's visit.
+func load_name(i: int) -> String:
+	if i<0 or not work(i): return "Return visit"
+	if not dates[i]: return WORK[i]
+	if not guests[i]: return DISHES[i]
+	return GUESTS[i]+" signs"
+
+func print_ticket(s) -> Array:
+	if party()!=4 or signatures()==4 or not s.parcels.available(s): return []
+	for i in 4:
+		var key: int = KEYS[i]
+		if signed_on[i] or s.reminder() not in [-1,key]: continue
+		if s.manifest[0] not in [-1,key/3] or s.manifest[1] not in [-1,key%3]: continue
+		return [{"train":"halt","key":key,"change":false,"items":[work(i)],"signer":i}]
+	return []
 
 func dispatch(s, notes: Array):
 	var i := booking(s)

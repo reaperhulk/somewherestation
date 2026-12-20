@@ -39,10 +39,6 @@ func mount():
 	add_child(ink)
 
 func sign_print(book):
-	var names := PackedStringArray()
-	var days: Array = book.signed_on.duplicate()
-	days.sort()
-	for day in days:
-		if day: names.append(book.GUESTS[book.signed_on.find(day)])
+	var names: PackedStringArray = book.signers()
 	ink.text = "   ·   ".join(names)
 	albumen.set_shader_parameter("paw",names.size()==4)

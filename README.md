@@ -504,6 +504,10 @@ The builders wave from the platform as the train pulls in. Choose a project agai
 
 After the picnic, open **6 → Juniper Halt** and choose a builder. Take their passenger and freight pairing from the table above back to Juniper. The first guest brings [Rosa’s framed print](docs/print-platform.png). Each of the four adds their name in the order you bring them back. Repeating a visit keeps the original date.
 
+To plan the trip, press **A** at the depot. When the map has no line opening to suggest, it offers a signer who fits your tickets and today’s penciled-in plan. Open **Town work** to see all the remaining guests. The [trip planner](docs/sign-plan.png) also shows which project a fare pair can advance at Juniper.
+
+Once you’ve booked both fares and filled the tender, press **Shift+4** and pick **Juniper Halt** on the [departures board](docs/sign-board.png). Press **Shift+A** while moving for a [view of the print](docs/sign-arrival.png) as the train stops. The trip map shows the current project, picnic dish or signer, and marks repeat trips as return visits.
+
 Choose **See print** for a [close look](docs/print-signed.png), or open the builder’s project to read what happened when they signed. **Rosa’s picnic portrait** still brings the group together for a live pose. Both views are available after you resume.
 
 The photograph uses a single 1280 × 720 render of the Balanced picnic pose with the controls hidden. The frame, print and lettering disappear beyond 32, 22 and 10 world units respectively. The game loads the plate on the first signature and applies the sepia finish in a material. There is no second live camera.

@@ -8,6 +8,8 @@ var stand := preload("res://switch_stand.gd").new()
 var brush := preload("res://flora.gd").new()
 var ridge := preload("res://mesas.gd").new(true)
 var juniper := false
+var halt_load := ""
+var signing := false
 var halt_model: Node3D
 var halt_count := -1
 const Party = preload("res://picnic_party.gd")
@@ -50,6 +52,10 @@ func mount_halt(s, evening: float):
 func start(game, halt := false):
 	if party: party.stop_visit()
 	juniper = halt
+	var book = game.service.juniper
+	var guest: int = book.booking(game.service) if halt else -1
+	halt_load = book.load_name(guest) if halt else ""
+	signing = guest>=0 and book.party()==4 and not book.signed_on[guest]
 	active = true
 	car = 3 if game.service.manifest[1]==0 else 2
 	var target := HALT if halt else DOCK

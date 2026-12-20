@@ -67,9 +67,8 @@ func ranked(s, departures_for := {}) -> Array:
 		if Limited.eligible(trip) and s.little.wants(p):
 			through.append("Clockwork ticket %d of 6"%(s.little.dates.size()+1))
 		var j: int = s.juniper.booking(trip)
-		if j>=0:
-			if not s.juniper.dates[j]: halt.append("Build the "+s.juniper.WORK[j].to_lower())
-			elif s.juniper.count()==4 and not s.juniper.guests[j]: halt.append("Invite "+s.juniper.GUESTS[j]+" to the picnic")
+		var task: String = s.juniper.work(j)
+		if task: halt.append(task)
 		if s.celebrated:
 			for line in ["west","east","limited"]:
 				var act: int = s.players.task(key,line)
@@ -172,6 +171,7 @@ func connections(s) -> Array:
 	return tickets
 
 static func milestone(offer: Dictionary) -> String:
+	if offer.has("signer"): return "Juniper Halt    /    "+offer.items[0]
 	if offer.has("opening"): return offer.opening
 	if offer.has("collect"):
 		return "Collect the last parcel"+(" and open Cider Flats" if offer.has("flats") else "")
@@ -267,6 +267,11 @@ func ticket(ui):
 		else:
 			ui.copy("“We’ve laid out the chairs in two rows. One for the children and one for the band.”")
 			ui.copy("This local opens the east line to Cottonwood and the lift stop at Silver Bend.")
+	if selected.train=="halt" and s.juniper.party()==4 and s.juniper.signatures()<4:
+		var names: PackedStringArray = s.juniper.signers()
+		ui.label(ui.sheet,"Rosa’s print    /    %d of 4"%names.size(),19,ui.GREEN,true)
+		ui.copy("The first guest brings the frame to the platform." if names.is_empty() else "Signed so far    /    "+"   ·   ".join(names))
+		ui.copy("Press A during the trip to watch the halt. The local train skips Juniper.")
 	if selected.has("reel"):
 		var concert = s.seeds.reel
 		var first: int = selected.reel if concert.dates.count(0)==3 else concert.lead()

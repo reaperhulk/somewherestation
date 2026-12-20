@@ -127,6 +127,10 @@ func effects(s, p: int, f: int) -> Array:
 		result.append("Photo stop")
 	return result
 
+func juniper_job(s, key: int) -> String:
+	if practice or forecast or s.parcels.total()!=10 or not s.parcels.available(s): return ""
+	return s.juniper.work(s.juniper.KEYS.find(key))
+
 func tag(s, p: int, f: int) -> String:
 	if s.introductions.rides(s,p,f):
 		return "Carriage"
@@ -149,7 +153,7 @@ func tag(s, p: int, f: int) -> String:
 		for town in [p,f]:
 			if s.charter.after(s,town,p,f)!=s.charter.held[town]:
 				return "Connect"
-		return "Regular"
+		return "Juniper" if juniper_job(s,p*3+f) else "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
 	if s.supper.matches(s,p,f): return "Supper"
@@ -188,6 +192,7 @@ func tag(s, p: int, f: int) -> String:
 	if s.seats.reunion(s,p,f):
 		return "Reunion"
 	if s.postmarks.fresh(s,p,f): return "Postmark"
+	if juniper_job(s,p*3+f): return "Juniper"
 	return "Mail" if s.carries_mail(p) else "Regular"
 
 func practice_total(cash: int, stamps: int) -> String:
@@ -416,6 +421,8 @@ func preview(ui, key: int):
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
 	var details := effects(s,p,f)
+	var halt := juniper_job(s,key)
+	if halt: details.push_front("Juniper Halt    /    "+halt)
 	if inset:
 		inset.project(ui.s if forecast else s,s,p,f,forecast!=null)
 	if forecast:
