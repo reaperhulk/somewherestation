@@ -8183,6 +8183,11 @@ func check_departures():
 	case_key(KEY_4,true)
 	assert(ui.page=="departures" and root.gui_get_focus_owner().text=="Local")
 	assert(ui.branch_jobs.stops(s,false).keys()==["local","bend","east"])
+	var first_board = root.gui_get_focus_owner().get_parent().get_parent().get_parent()
+	assert(first_board.get_script()==ui.DepartureMap and first_board.selected=="local")
+	assert(first_board.links.size()==3 and first_board.routes.local==first_board.routes.bend)
+	first_board.links[1].grab_focus()
+	assert(first_board.selected=="bend" and first_board.schedule.bend[0][2]=="Freight")
 	await capture("departures")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="" and s.done==7 and s.manifest==[1,2] and s.funds==42)
@@ -8213,6 +8218,13 @@ func check_departures():
 	assert(rows.flyer.has("Send the seed tins") and rows.halt.has("Build the tin roof"))
 	assert(not rows.has("local"))
 	if render: assert(root.get_visible_rect().encloses(ui.routes_button.get_global_rect()))
+	var full_board = root.gui_get_focus_owner().get_parent().get_parent().get_parent()
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(2,1)
+	full_board.links[4].gui_input.emit(motion)
+	assert(full_board.selected=="flyer" and root.gui_get_focus_owner()==full_board.links[4])
+	assert(full_board.schedule.flyer[0][2]=="Freight" and full_board.schedule.flyer[1][2]=="Coach")
+	assert(not game.flyer and not game.moving and s.manifest==[1,2])
 	await capture("departures-full")
 	press("Keep my tickets")
 	ui.reserve(1,0)
@@ -8407,8 +8419,41 @@ func check_departures():
 		press("Book this trip")
 		if s.done!=7: ui.choose(2)
 		case_key(KEY_4,true)
+		var board = root.gui_get_focus_owner().get_parent().get_parent().get_parent()
+		for button in board.links:
+			if button.text==ui.branch_jobs.TRAINS[train]: button.grab_focus()
+		assert(board.selected==train)
+		assert((board.history[train]=="Next return stamp")==(leg>0))
+		var stops: Array = board.schedule[train]
 		if leg==1: await capture("second-board")
+		if train=="limited":
+			var samples := 0
+			var vertices := 0
+			for curve in board.tracks:
+				var points: PackedVector2Array = board.tracks[curve]
+				samples += curve.get_baked_points().size()
+				vertices += points.size()
+				for p in curve.get_baked_points():
+					var at: Vector2 = board.project(p)
+					var near := false
+					for i in range(1,points.size()):
+						if at.distance_to(Geometry2D.get_closest_point_to_segment(at,points[i-1],points[i]))<.301:
+							near = true
+							break
+					assert(near)
+			assert(vertices<samples/5)
+			await capture("limited-board")
+		if train=="canyon": await capture("mail-board")
 		press(ui.branch_jobs.TRAINS[train])
+		if train=="local":
+			assert(stops.size()==1 and is_equal_approx(stops[0][3],14.))
+		else:
+			ui.ride_map.open()
+			assert(ui.ride_map.names.size()==stops.size())
+			for n in stops.size():
+				assert(stops[n][1]==ui.ride_map.names[n])
+				assert(absf(stops[n][3]-ui.ride_map.times[n])<.05,"%s %s %s"%[train,stops,ui.ride_map.times])
+			ui.ride_map.hide()
 		assert(s.register.crossings.size()==leg and s.register.entries[0].train==train)
 		if leg:
 			assert(s.register.crossings[-1]==s.day-1)

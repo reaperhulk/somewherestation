@@ -342,16 +342,19 @@ func departures(ui):
 	if next in options:
 		ui.copy("Second crossings    /    Choose "+TRAINS[next]+" for the next diary entry.")
 	else:
-		ui.copy("Choose a train to depart. Every route takes one day.")
+		ui.copy("Point or use ↑ ↓ to preview. Click a train or press Return to depart.")
 	var work := {}
 	for offer in ranked(s,options):
 		work[offer.train] = offer.items[0]
+	var board = ui.DepartureMap.new()
+	board.build(ui,options)
 	for train in options:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation",16)
-		ui.sheet.add_child(row)
-		var choice = ui.button(row,TRAINS[train],leave.bind(ui,train,key),ui.RED if train=="local" else ui.GREEN)
+		board.rows.add_child(row)
+		var choice = ui.button(row,TRAINS[train],leave.bind(ui,train,key),ui.GREEN)
 		choice.custom_minimum_size.x = 194
+		board.add_train(choice,train)
 		var clock = ui.label(row,TIMES[train]+" s",16,ui.RED,true)
 		clock.custom_minimum_size.x = 68
 		var detail := VBoxContainer.new()

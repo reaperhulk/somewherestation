@@ -20,13 +20,20 @@ func build(game):
 	track.free()
 	track = null
 	var oval: Curve3D = game.path
-	for i in West.START: route.add_point(oval.get_point_position(i))
-	for i in west.section.point_count: route.add_point(west.section.get_point_position(i))
-	for i in range(West.END+1,east.route.point_count): route.add_point(east.route.get_point_position(i))
+	route = alignment(oval,west.section,east.route)
 	extra = route.get_baked_length()-oval.get_baked_length()
 	duration = 2.*DWELL+14.*route.get_baked_length()/oval.get_baked_length()
 	add_child(rail)
 	rail.build(oval,game.scenery.track,game.PARKED,game.CAR_OFFSETS,west,east)
+
+# The departure preview needs only the rails, without instantiating
+# a train or allocating the pool of wheel sounds.
+static func alignment(oval: Curve3D, western: Curve3D, eastern: Curve3D) -> Curve3D:
+	var path := Curve3D.new()
+	for i in West.START: path.add_point(oval.get_point_position(i))
+	for i in western.point_count: path.add_point(western.get_point_position(i))
+	for i in range(West.END+1,eastern.point_count): path.add_point(eastern.get_point_position(i))
+	return path
 
 # Silver Bend sits on the return arc of the western route. Borrow
 # both the baked curve and its existing pool of wheel sounds.

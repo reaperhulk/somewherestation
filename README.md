@@ -60,6 +60,8 @@ Press **Space** over the paper pass to play or stop [*Nine Little Windows*](docs
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.
 
+Move the pointer over a train button or use **↑ ↓** to preview a ride. Gold rails trace the journey against the rest of the open railway. Read the numbered stops in order, with times in seconds from departure. The last marker is your return to Somewhere. The [Valley Limited](docs/limited-board.png) can call at both ends of the railway, while the [Canyon Mail](docs/mail-board.png) turns back to Silver Bend. The top right shows your first ride date, a chance for a new punch or the next Second Crossings stamp. Press **Return** to leave on the highlighted train.
+
 For example, finish the bandstand and schoolhouse, then book Cottonwood passengers and Silver Bend freight. Take the local without stopping, watch the boxcar unload at the Silver Bend lift or bring the coach to the school. After the dedication the Orchard Flyer can call at both stops and start the seed exchange.
 
 ### Find a train or a song
@@ -1243,6 +1245,8 @@ Install the matching 4.8 release templates and run these commands from the Linux
 - To film Marta lighting the lamps, run `bash tests/film.sh --special` after rendering the screenshots, then `python3 tests/review.py --special`. Open `build/index.html` or play `build/special.mp4`. Use `--homeward` for the orchard ride, `--day-off` for the nine painted tiles, `--mirror` for the Mirror Waltz or `--boarding` for the musicians. Pass the same combination of flags to both commands. The Railway workflow offers the same five checkboxes. Download **Linux-views** for the films and gallery. The full tour includes all five. The three story rides keep their captions. They and the Mirror Waltz hide the game controls and carry four named chapters for players such as QuickTime. Each 16-second ride checks all 384 frames and chapter boundaries and compares four excerpts of the encoded stereo mix to the original score.
 - For a smaller download, select **Skip builds and gallery** with one or more individual clips. **Linux-views** will contain just the MP4s and their logs. A full tour, a Metal check or no individual selection keeps the regular build. Locally, run `godot --headless --import` and `bash tests/film.sh --day-off` on Linux with a display or Xvfb. Play `build/day-off.mp4`. The film alternates answers across the nine window seats and leaves your saved railway alone.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute `--balanced` or `--ultra`. Compare `--bench --ultra` with `--bench --ultra --smaa` to isolate anti-aliasing. Both runs ignore saved video preferences.
+
+The departures board projects the baked track curves once per opening. With all branches open and the Valley Limited available, 4,418 points reduced to 265 with a maximum deviation below 0.3 logical pixels. Arrival estimates still use the full rail distances, car offsets and scheduled stops. The desk suite checks these against the onboard map to within 0.05 seconds. These are game times at normal speed.
 
 ## No. 7 on Godot 4.8
 

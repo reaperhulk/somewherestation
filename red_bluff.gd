@@ -1,5 +1,7 @@
 extends "res://branch.gd"
 
+const DOCK := Vector3(-23.7,0,5.45)
+const HALT := Vector3(-33.5,0,0)
 const START := 28
 const END := 122
 var stand := preload("res://switch_stand.gd").new()
@@ -38,7 +40,7 @@ func start(game, halt := false):
 	juniper = halt
 	active = true
 	car = 3 if game.service.manifest[1]==0 else 2
-	var target := Vector3(-33.5,0,0) if halt else Vector3(-23.7,0,5.45)
+	var target := HALT if halt else DOCK
 	stop = route.get_closest_offset(target)+game.CAR_OFFSETS[car]-game.PARKED
 	arrival = stop/route.get_baked_length()*(duration-DWELL)
 
