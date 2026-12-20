@@ -589,6 +589,42 @@ func check_boxcar():
 	game.reset_view()
 	game.update_view()
 
+func check_headlamp():
+	ui.views.pressed.emit()
+	press("Headlamp")
+	assert(game.follow and game.lamp_mode and game.pilot_mode)
+	var book = preload("res://view_book.gd").new()
+	book.slots[0] = book.snapshot(game)
+	assert(book.valid(book.slots[0]) and book.caption(book.slots[0]).begins_with("Headlamp"))
+	var start: float = game.journey
+	var light: float = game.evening
+	var phase: float = game.mechanism.phase
+	var beat: int = game.mechanism.last_beat
+	await capture("headlamp-ride")
+	game.evening = 1.
+	game.lighting()
+	for step in 25:
+		game.journey = step/25.
+		game.update_view()
+		var lamp: Vector3 = game.cars[0].transform*game.cars[0].metalwork.GLASS
+		assert(game.camera.is_position_in_frustum(lamp))
+		assert(game.focus.distance_to(lamp)<.12)
+		if step==3: await capture("headlamp-dusk")
+	game.journey = start
+	game.evening = light
+	game.lighting()
+	game.reset_view()
+	assert(not game.lamp_mode)
+	book.recall(0,game)
+	game.mechanism.phase = phase
+	game.mechanism.last_beat = beat
+	game.mechanism.pose()
+	assert(game.lamp_mode and game.focus.distance_to(game.cars[0].transform*game.cars[0].metalwork.GLASS)<.12)
+	case_key(KEY_N)
+	assert(game.running_gear and not game.lamp_mode)
+	game.engine_view()
+	game.update_view()
+
 func run():
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
@@ -682,6 +718,7 @@ func run():
 	ui.views.pressed.emit()
 	press("Ride with")
 	assert(game.follow)
+	await check_headlamp()
 	ui.views.pressed.emit()
 	press("No. 7 close-up")
 	assert(game.follow and is_equal_approx(game.distance,6.6))

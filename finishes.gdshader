@@ -35,8 +35,9 @@ void vertex(){
 			// Sheet index across the slope, then distance from the drip edge.
 			object_p = vec3((VERTEX.x+0.5)*abs(INSTANCE_CUSTOM.w),
 				size.z*0.5-p.z*sign(INSTANCE_CUSTOM.w),size.z+2.);
-		} else if (material==6.0 && NORMAL.y<0.9) {
-			material = 2.0;
+		} else if (material==6.0) {
+			if (NORMAL.y<0.9) { material = 2.0; }
+			else { object_p.y = size.y; }
 		} else if (material==8.) {
 			if (NORMAL.y<0.9) { material = 0.; }
 			else {
@@ -564,6 +565,36 @@ void fragment(){
 		ROUGHNESS = 0.21;
 		EMISSION = glass*(vec3(1.,0.44,0.085)*(0.15+1.37*haze+ring*0.68)
 			+ vec3(4.,3.2,1.4)*fire + vec3(1.45,1.62,1.8)*shine);
+		// The shallow barrel belongs to No. 7. Let the polished bowl
+		// reflect the burner and the convex pane catch the open sky.
+		if (object_p.y<0.1 && aa<0.12) {
+			vec2 q = face+shift*0.16;
+			float radius = length(q);
+			float band = 1.-smoothstep(0.01,0.045+aa,abs(radius-0.634));
+			float caustic = 1.-smoothstep(0.0,0.19+aa,abs(radius-0.52));
+			float rim = 1.-smoothstep(0.005,0.026+aa,abs(r-0.72));
+			vec2 wick = face+shift*0.39;
+			float taper = smoothstep(-0.17,0.33,wick.y);
+			wick.x += 0.024*taper*sin(TIME*4.6+wick.y*6.);
+			float tongue = length(vec2(wick.x*(1.85+1.7*taper),wick.y-0.055));
+			float core = 1.-smoothstep(0.13-aa,0.25+aa,tongue);
+			float burner = (1.-smoothstep(0.065,0.09+aa,abs(wick.x))) *
+				(1.-smoothstep(-0.16-aa,-0.16+aa,wick.y));
+			float collar = (1.-smoothstep(0.13,0.15+aa,abs(wick.x))) *
+				(1.-smoothstep(0.023,0.041+aa,abs(wick.y+0.245)));
+			float glow = 1./(1.+13.*dot(wick,wick));
+			vec3 lit = vec3(1.,0.41,0.088)*(0.095+1.35*glow+0.29*caustic+0.15*rim)
+				+ vec3(1.,0.62,0.2)*band*(0.34-0.29*q.y);
+			lit *= 1.-0.88*max(burner,collar);
+			lit += vec3(1.,0.49,0.09)*collar*(0.16+0.23*smoothstep(-0.07,0.09,wick.x));
+			lit += vec3(4.2,3.35,1.62)*core;
+			vec2 pane = face-shift*0.55;
+			float bow = pane.y+0.29*pane.x*pane.x;
+			float arc = 1.-smoothstep(0.012,0.043+aa,abs(bow-0.47));
+			float glint = 1.-smoothstep(0.018,0.082+aa,length(pane-vec2(-0.32,0.415)));
+			lit += vec3(0.63,0.83,1.)*(glint*1.28+arc*0.19*(1.-smoothstep(0.15,0.73,abs(pane.x)))+0.075*smoothstep(0.36,0.53,bow));
+			EMISSION = mix(EMISSION,glass*lit,1.-smoothstep(0.042,0.12,aa));
+		}
 	} else if (material>4.5 && object_p.y< -0.5) {
 		// The sixteen posts are spaced five deck boards apart.
 		float x = object_p.x;

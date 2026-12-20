@@ -141,7 +141,9 @@ func check_trip():
 			assert(is_equal_approx(far[i].x,-1.62))
 	assert(metal.distant.surface_get_material(0)==casting.surface_get_material(0))
 	var per_side := 136+48+60+96
-	assert(brass.size()/3==pipes+2*per_side)
+	var bezel := pipes+2*per_side
+	assert(brass.size()/3==bezel+24*18+8*18)
+	var screws := 0
 	var peak := 0.
 	var eaves := 0
 	var bolts := PackedInt32Array()
@@ -158,6 +160,16 @@ func check_trip():
 				offset.y = 0.
 				assert(offset.length()>0.29 and offset.length()<0.302)
 				band |= 1<<posmod(floori(Vector2(offset.x,offset.z).angle()*16/TAU),16)
+			elif i>=bezel*3:
+				var offset: Vector3 = v-metal.GLASS
+				var radial := Vector2(offset.z,offset.y)
+				assert(offset.x>=-.0111 and offset.x<=.0341)
+				assert(radial.length()>=.1179 and radial.length()<=.1661)
+				if i>=(bezel+24*18)*3:
+					var slot := posmod(floori(radial.angle()*8/TAU),8)
+					var center := Vector2.from_angle((slot+.5)*TAU/8)*.139
+					assert(radial.distance_to(center)<.0071 and offset.x<=-.0049)
+					screws |= 1<<slot
 			elif i>=pipes*3:
 				var side := -1 if i<(pipes+per_side)*3 else 1
 				assert(v.y>0.60+game.mechanism.RADIUS and v.y<1.284)
@@ -181,7 +193,7 @@ func check_trip():
 				bolts[slot] += 1
 			else:
 				assert(v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
-	assert(band==0xffff)
+	assert(band==0xffff and screws==0xff)
 	assert(eaves==3 and is_equal_approx(peak,2.146))
 	for count in bolts: assert(count==18*3)
 	var cylinders := 0

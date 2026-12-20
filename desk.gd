@@ -934,14 +934,15 @@ func open(which: String):
 			platform_button.disabled = game.moving
 			platform_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(boarding,"Platform lantern    /    Shift C",view.bind(game.wick_view))
+			var crew_row := HBoxContainer.new()
+			sheet.add_child(crew_row)
 			if game.follow:
 				var closeup := "Driving wheels" if game.pilot_mode else "No. 7 close-up"
-				var crew_row := HBoxContainer.new()
-				sheet.add_child(crew_row)
 				button(crew_row,("Engine crew" if game.running_gear else closeup)+"    /    N",view.bind(game.cycle_engine)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				button(crew_row,("Engineer" if game.fireman_view else "Fireman")+"    /    Shift+N",view.bind(game.switch_crew))
 			else:
-				button(sheet,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view))
+				button(crew_row,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(crew_row,"Headlamp",view.bind(game.headlamp_view))
 			var creek := HBoxContainer.new()
 			sheet.add_child(creek)
 			button(creek,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge)).size_flags_horizontal = Control.SIZE_EXPAND_FILL

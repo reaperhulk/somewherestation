@@ -4,12 +4,14 @@ extends RefCounted
 # Follow shots keep their local angles so they can be recalled on any curve.
 const WICK_FOCUS := Vector3(-2,1.776,6.078)
 const BAGGAGE_FOCUS := Vector3(-2.927,0.748,5.86)
-const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance"]
+const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp"]
 var slots := [[],[],[]]
 
 func snapshot(game) -> Array:
 	var mode := 0
-	if game.follow:
+	if game.lamp_mode:
+		mode = 11
+	elif game.follow:
 		mode = (9 if game.fireman_view else 4) if game.cab_view else (3 if game.running_gear else (2 if game.pilot_mode else 1))
 	elif not game.town.visible:
 		mode = 10
@@ -75,6 +77,7 @@ func recall(i: int, game):
 		4,9: game.beside_cab(row[0]==9)
 		5: game.platform_view()
 		10: game.goods_view()
+		11: game.headlamp_view()
 		6,7,8:
 			game.street_view()
 			if row[0]==8:

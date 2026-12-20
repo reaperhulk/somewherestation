@@ -78,10 +78,12 @@ var street_mode := false:
 var cab_view := false
 var fireman_view := false
 var running_gear := false
+var lamp_mode := false
 var pilot_mode := false
 var follow := false:
 	set(value):
 		if follow!=value:
+			lamp_mode = false
 			pilot_mode = false
 			running_gear = false
 			cab_view = false
@@ -1598,6 +1600,7 @@ func cycle_engine():
 	update_view()
 
 func engine_view():
+	lamp_mode = false
 	fireman_view = false
 	cab_view = false
 	pilot_mode = false
@@ -1608,6 +1611,15 @@ func engine_view():
 	distance = 10
 	pitch = 0.27
 	yaw = -0.44
+
+func headlamp_view():
+	engine_view()
+	pilot_mode = true
+	lamp_mode = true
+	distance = 1.52
+	pitch = .115
+	yaw = -1.22
+	update_view()
 
 func number_seven():
 	engine_view()
@@ -2412,6 +2424,8 @@ func update_view():
 			var docked: Node3D = cars[line.car]
 			focus = cars[0].position.lerp(docked.position,weight)+Vector3.UP*1.25
 			bearing = lerp_angle(bearing,docked.rotation.y,weight)
+		if lamp_mode:
+			focus = cars[0].transform*Vector3(-1.69,1.691,0.)
 		if cab_view:
 			focus = cars[0].transform*Vector3(0.935,1.431,-0.551 if fireman_view else 0.551)
 		heading += bearing

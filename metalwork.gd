@@ -94,6 +94,7 @@ func build(reduced: bool) -> ArrayMesh:
 	cab_roof(tool)
 	if not reduced:
 		for side in [-1,1]: feedwater(tool,side)
+		lamp_bezel(tool)
 	tool.index()
 	return tool.commit()
 
@@ -217,3 +218,18 @@ func feedwater(tool: SurfaceTool, side: int):
 		var saddle := Transform3D(out,Vector3(x,Y,0))
 		spin(tool,0.,[[.397,.014,STEEL],[.484,.014]],6,saddle)
 		spin(tool,0.,[[x-.022,.018,BRONZE],[x-.018,.026,GILT],[x+.018,.026,BRONZE],[x+.022,.018]],6,pipe)
+
+# Rolled front edge, recessed screw seat and a black gasket against
+# the reflector. Local height points forward from the flat glass.
+const GLASS := Vector3(-1.781,1.758,0)
+func lamp_bezel(tool: SurfaceTool):
+	var front := Basis(Vector3.BACK,PI/2)
+	spin(tool,0.,[
+		[-.034,.158,"704122"],[-.026,.166,GILT],[-.002,.166,BRONZE],
+		[.008,.159,GILT],[.008,.152,"916337"],[.005,.148,"a67639"],
+		[.005,.130,GILT],[.011,.126,"b37c3d"],[.008,.121,BLACK],
+		[-.001,.118]],24,Transform3D(front,GLASS))
+	for i in 8:
+		var angle := (i+.5)*TAU/8.
+		var center := GLASS+Vector3(-.005,.139*sin(angle),.139*cos(angle))
+		spin(tool,0.,[[0.,.007,BRONZE],[.004,.0055,"ffe39e"],[.004,0.]],6,Transform3D(front,center))

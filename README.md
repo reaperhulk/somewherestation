@@ -1004,7 +1004,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / frame all unlocked boards |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
 | Shift + N | Ride with the fireman. In a cab view, swap windows while keeping your zoom and tilt. |
-| N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. F returns to the whole railway. |
+| N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. Choose **V → Headlamp** for a closer look at the flame. **Home** frames the railway. |
 | X | Give two short whistle calls while parked or moving. |
 | Shift + X | Pull the locomotive bell for two strokes, even with the controls hidden. |
 | Shift L | Arrange *Last Light* at the station |
@@ -1409,6 +1409,10 @@ The red pilot beam carries two gilt panels with brass hex nuts and dark washers.
 The valve chests above the cylinders have red enamel panels with clipped corners, fine gilt lining and four brass nuts per face. The detail fades at a distance. The gallery’s `valve-chest.png` shows the shorter end alongside the broad face and checks the four fasteners on the latter. The finish adds shading work on the existing faces without adding geometry.
 
 The cab roof shares the indexed metalwork surface. A thin flat plate closes the underside and approximates the shadow of the curved roof. In paired 960 × 540 Linux captures, the roof added 222 primitives and no draw calls in each of four views (engine, pilot, engineer and overhead cab) on Eco, Balanced and Ultra. The Balanced overhead view went from 91,934 to 92,156 primitives at 59 calls. These counters measure submitted geometry. Mac frame times remain unmeasured for this change.
+
+Choose **V → Headlamp** to ride just ahead of the glass. Try **L** at sunset, **H** to hide the controls and a two-finger pinch to zoom. You can save this angle in Favorite views. **N** moves down to the driving wheels.
+
+The headlamp’s rolled brass rim, gasket and eight fasteners share the close metalwork mesh. Fifteen paired 960 × 540 Linux software Vulkan captures covered Eco, Balanced and Ultra. Each close view added 576 primitives with no extra draws. At the depot, camera and shadow draws combined stayed at 47 on Eco and Balanced and 48 on Ultra, with unchanged primitive totals. These counts exclude the cost of shading the moving flame, wick and sky reflection. Mac GPU timings remain unverified.
 
 The kerosene flame, reflector and glass highlight use the front face of the lamp’s brass barrel. As the camera moves, the flame shifts behind the glass. The effect does not cast light down the track. Combining the barrel and lens removed one 60-triangle cylinder. The smokebox fasteners replace twelve shadow-casting boxes with 216 triangles in the camera pass alone. Against 6ef1f3d, the parked 1280 × 720 Ultra pilot view fell from 124,164 to 123,360 primitives at 81 calls. The tighter front view fell from 93,616 to 93,220 at 51 calls. These counts exclude the extra shading on the lamp face.
 
