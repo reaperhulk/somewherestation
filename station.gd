@@ -1432,7 +1432,7 @@ func _unhandled_input(event):
 			if desk.page in ["parcel_reply","parcels"] and desk.guide.reading:
 				desk.close()
 				return
-			if desk.page in ["halt","halt_note","badge"]:
+			if desk.page in ["halt","halt_note","badge","tags","tag_book"]:
 				desk.open("west" if desk.page=="halt" else "halt")
 				return
 			if desk.page in ["pipes","pipe_letter"]:

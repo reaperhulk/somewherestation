@@ -2836,6 +2836,43 @@ func check_return_parcels(s) -> bool:
 			assert(trip.try_restore(SLOT)==1)
 			assert(trip.juniper.namesake()==maker and trip.juniper.badge[i]==day)
 			assert(trip.juniper.pieces()==offset+1 and trip.juniper.work(i)=="")
+		assert(check_torn_tags(trip,maker))
+	return true
+
+func check_torn_tags(trip, maker: int) -> bool:
+	var first = trip.juniper.torn
+	assert(first.next_case(trip.juniper)==maker)
+	for step in 4:
+		var i: int = (maker+[0,2,3,1][step])%4
+		var key: int = trip.juniper.KEYS[i]
+		var other: int = trip.juniper.KEYS[(i+1)%4]
+		var tags = trip.juniper.torn
+		assert(tags.next_case(trip.juniper)==i and tags.checked==-1)
+		assert(trip.book_pair(key/3,key%3) and trip.serve(2) and trip.dispatch(true)>0)
+		assert(tags.total()==step)
+		tags.checked = i
+		assert(trip.juniper.load_name(i)==tags.ITEMS[i])
+		assert(trip.book_pair(other/3,other%3) and trip.serve(2) and trip.dispatch(true)>0)
+		assert(trip.book_pair(key/3,key%3) and trip.serve(2) and trip.dispatch()>0)
+		assert(tags.total()==step and tags.checked==i)
+		var fake: Array = tags.dates.duplicate()
+		fake[i] = trip.day-1
+		for bad in [fake+[0],tags.dates+[(i+1)%4+1],tags.dates+[9],tags.dates,["",1,2,3,4]]:
+			var rejected = preload("res://torn_tags.gd").new()
+			rejected.restore(trip,bad)
+			assert(rejected.total()==0 and rejected.checked==-1)
+		assert(trip.save_game(SLOT,1)==OK)
+		trip = Service.new()
+		assert(trip.try_restore(SLOT)==1 and trip.juniper.torn.checked==i)
+		assert(trip.book_pair(key/3,key%3) and trip.serve(2))
+		var fare: int = trip.quote()
+		assert(trip.dispatch(true)==fare and tags.note(i) in trip.register.entries[0].notes)
+		assert(trip.save_game(SLOT,1)==OK)
+		trip = Service.new()
+		assert(trip.try_restore(SLOT)==1)
+		assert(trip.juniper.torn.checked==-1 and trip.juniper.torn.total()==step+1)
+		assert(trip.juniper.torn.dates[i]==trip.day-1)
+	assert(trip.juniper.torn.next_case(trip.juniper)==-1)
 	return true
 
 func check_orchard() -> bool:

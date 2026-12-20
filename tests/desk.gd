@@ -7751,6 +7751,51 @@ func check_badge():
 	assert(not game.bluff.party.close and not game.at_puppy())
 	ui.controls.show()
 
+	await check_torn_tags()
+
+func check_torn_tags():
+	var s = game.service
+	var book = s.juniper
+	var tags = book.torn
+	game.evening = 0.
+	game.lighting()
+	for n in 4:
+		case_key(KEY_6)
+		press("Juniper Halt")
+		press("Torn tags")
+		var i: int = tags.next_case(book)
+		assert(tags.total()==n and tags.checked==-1)
+		if n:
+			press("Read the returns")
+			assert(ui.page=="tag_book")
+			press("Next tag")
+		if n==0: await capture("torn-clue")
+		var wrong: String = tags.route(s,(i+1)%4)
+		press(wrong)
+		assert(ui.page=="tags" and root.gui_get_focus_owner().text==wrong)
+		assert(s.manifest==[-1,-1] and tags.checked==-1)
+		if n==1: await capture("torn-hint")
+		press(tags.route(s,i))
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.key==book.KEYS[i])
+		assert(s.manifest==[-1,-1] and tags.checked==i)
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="tags")
+		if n==2: await capture("torn-checked")
+		press("Preview train")
+		press("Book both fares")
+		press("Fill the tender")
+		press("Depart    •    Juniper Halt")
+		assert(game.moving and game.bluff.halt_load==tags.ITEMS[i])
+		assert(tags.total()==n+1 and tags.checked==-1)
+		game._process(game.bluff.duration)
+	case_key(KEY_6)
+	press("Juniper Halt")
+	press("Torn tags")
+	await capture("torn-receipt")
+	press("Visit "+book.NAMES[book.namesake()])
+	assert(game.at_puppy())
+	game.halt_view()
+
 func check_town_tunes():
 	game.free()
 	game = preload("res://station.tscn").instantiate()
