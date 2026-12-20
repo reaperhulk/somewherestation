@@ -268,6 +268,7 @@ func part_mesh(shape: int) -> Mesh:
 	elif shape==4:
 		glass = ShaderMaterial.new()
 		glass.shader = preload("res://panes.gdshader")
+		glass.set_shader_parameter("horizon",preload("res://art/horizon.png"))
 		glass.set_shader_parameter("sorting_room",preload("res://art/office.png"))
 		if street_details:
 			glass.set_shader_parameter("mercantile",preload("res://art/mercantile.png"))

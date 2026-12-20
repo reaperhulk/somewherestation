@@ -1,5 +1,7 @@
 shader_type spatial;
 uniform float dusk = 0.0;
+uniform sampler2D horizon : repeat_enable, filter_linear;
+#include "res://painted_sky.gdshaderinc"
 uniform float first_light = 4.0;
 uniform vec3 designs = vec3(0.);
 uniform sampler2D glasswork : source_color, filter_linear_mipmap, repeat_disable;
@@ -100,7 +102,15 @@ void fragment() {
 	float rim = min(edge.x,edge.y);
 	float visible = smoothstep(0.011-aa*0.5,0.016+aa*0.5,rim);
 	bool lantern = extent.y < 0.29;
-	float crossbar = abs(pane.y-0.09)*extent.y;
+	// Match the wooden rail at 1.47 on the west face. The six
+	// side sashes have their own meeting rails inside the glass.
+	bool bay = pane_type==1. && abs(extent.y-.72)<.001 && extent.x>.2;
+	bool west = bay && warmth>=0.;
+	if (west) {
+		rim = min(rim,world.y-.978);
+		visible = smoothstep(.011-aa*.5,.016+aa*.5,rim);
+	}
+	float crossbar = west ? abs(world.y-1.47) : abs(pane.y-0.09)*extent.y;
 	if (extent.y>0.45) {
 		visible *= smoothstep(0.008-aa*0.35,0.016+aa*0.35,crossbar);
 	}
@@ -171,6 +181,40 @@ void fragment() {
 		// Keep the pools of lamplight legible when the shelves fall below a pixel.
 		float spill = pane_type>3.5 ? 0.12+0.59*glow : 0.047+0.19*glow;
 		EMISSION = visible*(interior+vec3(1.,0.38,0.07)*dusk*spill) * (pane_type>2.5 ? 0.61 : 1.);
+		// The ten upright ticket-bay lights are .72 m tall. Leave the
+		// narrow return edges, street shops and other depot sashes alone.
+		if (bay && aa<.016) {
+			float close = 1.-smoothstep(.006,.016,aa);
+			// Slight bow in each sheet and streaks in the drawn glass.
+			float wave = sin(pos.x*82.+pos.y*4.)*.003 + sin(pos.x*27.-pos.y*1.8)*.006;
+			vec3 reflected = reflect(-eye,n);
+			reflected.y += pane.y*.086 + wave;
+			vec3 landscape = painted_sky(normalize(reflected));
+			float grazing = 1.-clamp(dot(eye,n),0.,1.);
+			float strength = (.145+.28*grazing*grazing)*(1.-.34*dusk);
+			float border = min(rim,crossbar);
+			float shade = smoothstep(.009,.048,border);
+			float lip = 1.-smoothstep(.001,.003+aa,abs(border-.019));
+			vec3 silver = landscape*strength + vec3(.108,.073,.038)*lip;
+			vec3 through = EMISSION*(.62+.38*shade);
+			EMISSION = mix(EMISSION,through+silver*visible,close);
+			ALBEDO = mix(ALBEDO,vec3(.014,.021,.024),close*visible);
+			// A rolled brass finger lift and two screw heads at the foot
+			// of each sliding sash. Only shade the bottom strip up close.
+			if (west && pane.y<-.36 && aa<.008) {
+				vec2 q = vec2(abs(pane.x)*extent.x,world.y-.971);
+				float r = length(vec2(max(q.x-.037,0.),q.y));
+				float plate = 1.-smoothstep(.012-aa,.012+aa,r);
+				float bead = 1.-smoothstep(.001,.003+aa,abs(r-.009));
+				float screw = 1.-smoothstep(.002,.004+aa,length(q-vec2(.037,0.)));
+				float roll = 1.-smoothstep(.003,.006+aa,abs(q.y-.001)+max(0.,q.x-.024));
+				float line = 1.-smoothstep(.0005,.002+aa,abs(q.y-.003));
+				float shine = .26+.45*bead+.38*roll+line*roll-.23*screw;
+				float weight = plate*(1.-smoothstep(.003,.008,aa));
+				ALBEDO = mix(ALBEDO,vec3(.56,.24,.045)*shine,weight);
+				EMISSION = mix(EMISSION,vec3(.46,.22,.058)*shine,weight);
+			}
+		}
 	}
 	// Colored paper seals on the inside of the ticket bay transoms.
 	if (postmarks!=0 && pane_type==1. && warmth>=-0.1 && pane.y>0.22) {
