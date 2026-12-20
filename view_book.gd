@@ -64,6 +64,7 @@ func caption(row: Array) -> String:
 			name_text = "Arroyo tram"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
+		elif at in preload("res://sunday_table.gd").VIEWS: name_text = "Sunday lunch"
 		elif at.is_equal_approx(preload("res://cider_flats.gd").WAGON_DOORS): name_text = "Wagon doors"
 		elif at.is_equal_approx(preload("res://cider_flats.gd").LOADING_DOCK): name_text = "Loading dock"
 		elif at.x>36: name_text = "Cider Flats"

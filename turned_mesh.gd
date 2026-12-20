@@ -16,3 +16,18 @@ func point(center: Vector3, profile: Vector2, slope: Vector2, i: float, sides :=
 	var radial := Vector3(sin(angle),0,cos(angle))
 	surface.set_normal(radial*slope.y-Vector3.UP*slope.x)
 	surface.add_vertex(center+radial*profile.x+Vector3.UP*profile.y)
+
+func lathe(center: Vector3, profile: Array, colors: Array, sides := 12):
+	for j in colors.size():
+		var a: Vector2 = profile[j]
+		var b: Vector2 = profile[j+1]
+		var slope := (b-a).normalized()
+		surface.set_color(Color(colors[j]).srgb_to_linear())
+		for i in sides:
+			point(center,a,slope,i,sides)
+			point(center,b,slope,i,sides)
+			point(center,a,slope,i+1,sides)
+			if b.x>0:
+				point(center,a,slope,i+1,sides)
+				point(center,b,slope,i,sides)
+				point(center,b,slope,i+1,sides)

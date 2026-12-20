@@ -73,6 +73,7 @@ func build(game):
 	ground(game,m)
 	packing_house(m)
 	furnish(game.service.packing.dates.size())
+	set_lunch(game.service.packing.casks.dates.size())
 	m.street_details = true
 	wind.transform = Transform3D(Basis(Vector3.UP,PI),Vector3(51.46,0,-1.72))
 	add_child(wind)
@@ -387,3 +388,13 @@ func furnish(n: int):
 	if n==3: spoon.remember(m)
 	for mesh in m.get_children():
 		if not mesh.visibility_range_end: mesh.visibility_range_end = 30.
+
+const Lunch = preload("res://sunday_table.gd")
+var lunch: Lunch
+
+func set_lunch(n: int):
+	if not n: return
+	if not lunch:
+		lunch = Lunch.new()
+		add_child(lunch)
+	lunch.set_places(n)

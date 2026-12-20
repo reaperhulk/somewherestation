@@ -544,11 +544,20 @@ func branch_line() -> Branch:
 	if east and east.active: return east
 	return bluff if westbound() else null
 
+func lunch_view():
+	reset_view()
+	var n: int = flats.lunch.guests if flats.lunch else 3
+	focus = Flats.Lunch.VIEWS[n-1]
+	distance = [2.32,2.73,3.28][n-1]
+	pitch = .415 if n<3 else .49
+	yaw = -.31
+	update_view()
+
 func counter_view_flats():
 	reset_view()
 	focus = Vector3(39.05,.85,1.72)
-	distance = 5.04
-	pitch = .145
+	distance = 4.63 if flats and flats.lunch else 5.04
+	pitch = .297 if flats and flats.lunch else .145
 	yaw = -.26
 	update_view()
 
@@ -3282,6 +3291,7 @@ func _process(delta):
 					flats.advance_water(self,previous*branch.duration,at)
 					if previous*branch.duration<flats.refill and at>=flats.refill:
 						flats.furnish(service.packing.dates.size())
+						flats.set_lunch(service.packing.casks.dates.size())
 					if previous*branch.duration<flats.refill and at>=flats.refill and at<flats.refill+branch.DWELL:
 						desk.actions[3].text = "Cider Flats\nWater"
 					if previous*branch.duration<flats.refill+branch.DWELL and at>=flats.refill+branch.DWELL:

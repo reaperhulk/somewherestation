@@ -452,6 +452,12 @@ func check_casks():
 		case_key(KEY_E,true)
 		press("Packing house")
 		press("Five casks")
+		if i:
+			press("Sunday lunch")
+			assert(game.focus==game.flats.Lunch.VIEWS[i-1])
+			case_key(KEY_E,true)
+			press("Packing house")
+			press("Five casks")
 		for j in 5:
 			if solutions[0] & (1<<j):
 				case_key(KEY_1+j)
@@ -478,6 +484,18 @@ func check_casks():
 		var day: int = s.day
 		press("Depart")
 		assert(game.moving and game.flats.active and freight.dates.back()==day and not freight.mask)
+		assert((game.flats.lunch.guests if game.flats.lunch else 0)==i)
+		game._process(game.flats.refill+.3)
+		var table = game.flats.lunch
+		assert(table.guests==i+1 and table.mesh.get_surface_count()==1)
+		var bounds: AABB = table.transform*table.mesh.get_aabb()
+		assert(is_equal_approx(bounds.position.y,-.012))
+		assert(bounds.position.x>37.7 and bounds.end.x<40.46)
+		assert(bounds.position.z>2.5 and bounds.end.z<4.25)
+		assert(table.mesh.get_faces().size()<6600)
+		var mesh = table.mesh
+		game.flats.set_lunch(i+1)
+		assert(table.mesh==mesh)
 		game._process(40.)
 		assert(not game.moving and s.register.entries[0].notes.any(func(note): return note.begins_with("Five casks")))
 		assert(s.save_game(path,1)==OK)
@@ -488,8 +506,26 @@ func check_casks():
 	press("Packing house")
 	press("Five casks")
 	await capture("cask-end")
+	press("Sunday lunch")
+	var view = game.view_book.snapshot(game)
+	assert(ui.page=="" and game.view_book.valid(view) and game.view_book.caption(view).begins_with("Sunday lunch"))
+	case_key(KEY_E,true)
+	press("Packing house")
+	press("Five casks")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="packing")
+	press("Three tin cups")
+	var cups = ui.cups
+	cups.advance(3.)
+	for j in 3:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = true
+		tap.position = game.camera.unproject_position(game.flats.counter.global_position+Vector3(.02+j*.27,.754,.4))
+		game._unhandled_input(tap)
+		assert(cups.answer==j+1)
+	case_key(KEY_ESCAPE)
+	assert(game.focus==view[1])
 	ui.close()
 	for bad in [[[],32],[[10],0],[[12,12],0],[[12,13,14],1],[[12,13,15],0],[["12"],3]]:
 		var check = preload("res://five_casks.gd").new()

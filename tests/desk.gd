@@ -4602,15 +4602,15 @@ func check_busy_planner():
 	assert(ui.planner.selected==4 and s.manifest==[1,1] and ui.fare_book==null)
 	await process_frame
 	await process_frame
-	if render:
-		var paper: Control = ui.sheet.get_parent()
-		var bounds := paper.get_global_rect()
-		assert(root.get_visible_rect().encloses(bounds))
-		for key in 9:
-			ui.planner.cells[key].grab_focus()
-			await process_frame
-			await process_frame
-			assert(paper.get_global_rect()==bounds)
+	# The headless viewport can be square. Enforce the 720p window even there.
+	var paper: Control = ui.sheet.get_parent()
+	var bounds := paper.get_global_rect()
+	assert(bounds.size.y<=720 and root.get_visible_rect().encloses(bounds))
+	for key in 9:
+		ui.planner.cells[key].grab_focus()
+		await process_frame
+		await process_frame
+		assert(paper.get_global_rect()==bounds)
 	press("Back to the train")
 	ui.choose(1)
 	assert(ui.sheet.find_children("*","Label",true,false).any(func(item): return "The pear tree" in item.text))

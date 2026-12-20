@@ -1439,7 +1439,7 @@ func open(which: String):
 		west_focus.grab_focus()
 	elif page=="casks" and s.packing.casks.dates.size()<3:
 		if previous!="casks": cask_focus = 0
-		choices[5 if choices.size()==7 else cask_focus].grab_focus()
+		choices[5 if s.packing.casks.balanced() and s.album.selected<0 and s.district.pledge<0 else cask_focus].grab_focus()
 	elif page=="branch_jobs":
 		choices[branch_jobs.focus].grab_focus()
 	elif page=="job_ticket" and s.done==7 and s.manifest==[branch_jobs.selected.key/3,branch_jobs.selected.key%3]:

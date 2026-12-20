@@ -63,7 +63,7 @@ func start(desk):
 	g.counter_view_flats()
 	g.focus = m.position+Vector3(.16,.87,.18)
 	g.distance = 2.78
-	g.pitch = .24
+	g.pitch = .46 if g.flats.lunch else .24
 	g.yaw = -.085
 	g.update_view()
 

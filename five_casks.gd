@@ -82,4 +82,7 @@ func page(ui):
 		else:
 			var diff: int = diagram.totals[0]-diagram.totals[1]
 			ui.label(ui.sheet,"Move %d lb toward the %s end."%[absi(diff)/2,"brake" if diff>0 else "engine"],18,ui.GREEN,true)
-	ui.button(ui.sheet,"Packing house",ui.open.bind("packing"),ui.INK)
+	var nav := HBoxContainer.new()
+	ui.sheet.add_child(nav)
+	if i: ui.button(nav,"Sunday lunch",ui.view.bind(ui.game.lunch_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(nav,"Packing house",ui.open.bind("packing"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

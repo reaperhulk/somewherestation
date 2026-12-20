@@ -281,7 +281,7 @@ func instructions(ui,s):
 	elif s.introductions.punched==7:
 		ui.copy("Choose a passenger row and a freight column. Press I for the crew picnic.")
 	elif s.fair.opened and s.fair.flags.count()<18:
-		ui.copy("Gold flags count missing pennants. Choose a fare and press U to see who can make one.")
+		ui.copy("Gold flags count new pennants. Select a fare and press U for guests.")
 	elif s.library.funded:
 		ui.copy("Choose a passenger row and a freight column to preview a trip.")
 	else:

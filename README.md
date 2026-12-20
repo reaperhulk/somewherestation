@@ -455,6 +455,10 @@ Once the lunch counter has its tin cups, choose **Shift E → Packing house → 
 
 Choose **Balanced → Book both fares → Fill the tender → Depart**. You can also find the balanced load under **Town work**. The requested pair must travel via Cider Flats. Taking another train leaves the casks as you arranged them. Return to **Five casks** after the last trip to read all three dated replies.
 
+After the first delivery, choose **Five casks → Sunday lunch** to see the chair by the counter. The next delivery adds [a second chair and a stool for sharing a sandwich](docs/two-chairs.png). The third sets out [the Sunday table](docs/sunday-lunch.png) with two enamel cups and a lattice pie. The changes appear while the tender fills and carry over to your next session. Press **V** to keep the angle as a favorite.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/lunch.gd -- --integration` on a Vulkan display for all three stages, the counter, the cup game and preset comparisons. The completed setting uses one mesh and one material, culled beyond 14 model units. On Linux with Balanced at 720p, the same close-up went from 23 to 24 visible draws and 32,660 to 34,384 visible triangles. Two shadow draws were added at this angle. Mac frame times still need hardware measurements.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.
