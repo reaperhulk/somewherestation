@@ -14,6 +14,7 @@ func check_trip():
 	assert(check_stage())
 	assert(check_halt_frame())
 	assert(check_wave(game))
+	assert(check_cuffs())
 	assert(check_steps(game))
 	assert(check_hems(game))
 	assert(check_contacts(game))
@@ -1451,6 +1452,34 @@ func check_steps(game) -> bool:
 						assert(absf(boot.origin.z-mark.x-0.034*size)<0.00001)
 						assert(heel.z<mark.x and toe.z>mark.x)
 		seq.pose(actor,actor[0],0,0)
+	return true
+
+func check_cuffs() -> bool:
+	var guests := preload("res://picnic_party.gd").new()
+	guests.gather_guests([1,2,3,4])
+	var hands: MultiMesh = guests.batches[guests.HAND]
+	assert(hands.instance_count==8 and hands.mesh.get_surface_count()==1)
+	assert(hands.mesh.get_faces().size()<=350*3)
+	for node in guests.get_children():
+		if node is MultiMeshInstance3D and node.multimesh==hands:
+			assert(node.visibility_range_end==6.5)
+			assert(node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	for actor in guests.actors:
+		var sleeve: Transform3D
+		var cuff: Transform3D
+		var palm: Transform3D
+		for piece in actor[2]:
+			if piece[3]!=2: continue
+			match piece[0]:
+				1: sleeve = piece[2]
+				2: palm = piece[2]
+				guests.HAND: cuff = piece[2]
+		# The elbow rotates all three together. The cuff overlaps the
+		# forearm by a few millimetres even at full extension.
+		var end := sleeve.origin-sleeve.basis.y*.5
+		assert(end.distance_to(cuff.origin)<.006)
+		assert((cuff*Vector3(0,-.035,0)).is_equal_approx(palm.origin))
+	guests.free()
 	return true
 
 func check_wave(game) -> bool:

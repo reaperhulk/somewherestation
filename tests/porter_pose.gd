@@ -21,20 +21,36 @@ func run():
 	var book = g.service.juniper
 	book.dates = [1,2,3,4]
 	book.guests = [5,6,7,8]
-	book.signed_on = [9,10,11,12]
-	book.badge = [16,14,13,15]
+	var waves := "--waves" in OS.get_cmdline_user_args()
+	if waves:
+		book.guests[0] = 0
+		g.service.day = 40
+	else:
+		book.signed_on = [9,10,11,12]
+		book.badge = [16,14,13,15]
 	g.refresh()
+	if waves:
+		g.desk.reserve(0,book.KEYS[0]/3)
+		g.desk.reserve(1,book.KEYS[0]%3)
+		g.desk.choose(2)
+		g.run_west(true,true)
+		g.desk.ride_map.toggle_tour()
+		g._process(g.bluff.arrival+.9)
+		assert(g.bluff.picnic_guest==0 and g.bluff.visitors==4)
 	var party = g.bluff.party
 	g.desk.controls.hide()
+	var shots := {"rest":0.,"listen":.74,"dusk":1.61,"platform":.74,"valley":3.}
+	if waves: shots = {"wave":.9,"rise":.52,"reach":1.21,"arms":0.,"wide":0.}
 	for tier in [1,0,2]:
 		g.quality = tier
 		g.configure()
-		for shot in ["rest","listen","dusk","platform","valley"]:
-			g.puppy_view()
+		for shot in shots:
+			if waves: g.desk.ride_map.watch_halt()
+			else: g.puppy_view()
 			party.set_process(false)
-			if shot=="platform": g.halt_view()
+			if shot in ["platform","wide"]: g.halt_view()
 			if shot=="valley": g.whole_line()
-			party.arrival({"rest":0.,"listen":.74,"dusk":1.61,"platform":.74,"valley":3.}[shot])
+			party.arrival(shots[shot])
 			g.evening = float(shot=="dusk")
 			g.lighting()
 			g.update_view()

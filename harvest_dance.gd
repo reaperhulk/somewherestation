@@ -39,7 +39,7 @@ func gather_dancers(book, player):
 				if shape==0 and slot<2: joint = 4+slot
 				if shape==1 and slot in [0,2]: joint = 4+slot/2
 				if shape==1 and slot>=4 and rest.origin.y<.3*SIZES[i]: joint = 7
-				if (shape==1 and slot==1) or (shape==2 and slot==0): joint = 6
+				if (shape==1 and slot==1) or (shape in [2,HAND] and slot==0): joint = 6
 				pieces.append([shape,j,rest,joint])
 	finish()
 	perform(0.)

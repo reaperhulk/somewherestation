@@ -522,7 +522,7 @@ Press **L** after delivering the lanterns to see two pools of warm light reach t
 
 Once the lanterns, clock, bench and roof are in place, take each of the four excursions again. Choose **6 → Juniper Halt** and select a project to preview its invitation. Lila brings peach pie, Ben makes coffee, Inez supplies biscuits and Will packs the tin cups. They can arrive in any order. A local trip leaves the invitation open.
 
-Press **Shift+A** on a picnic run to stay with the engine until the train stops, then [see the new guest wave](docs/greeting-0.png) from the platform. For a fixed view, open **A** and choose **Watch** beside the guest’s name.
+Press **Shift+A** on a picnic run to stay with the engine until the train stops, then [see the new guest wave](docs/greeting-0.png) from the platform. For a fixed view, press **A** and choose the button with the guest’s name, such as **Watch Lila**. Press **H** to hide the controls for [a portrait](docs/lila-wave.png) or [watch the full wave](docs/lila-wave.mp4).
 
 Choose a project again to read its two dated stories and visit the guest. After the fourth arrival, choose **Rosa’s picnic portrait** for a live group pose, a wagging tail and a reprise of *Around the Bend*. Press **L** to see the gathering by lantern light. The guests and their picnic stay on the model when you resume.
 
@@ -547,6 +547,8 @@ After all four builders have signed Rosa’s print, choose **6 → Juniper Halt 
 Press **Shift+A** during a badge delivery or a later return trip to [see the porter lift a paw](docs/porter-arrival.png) as the coach stops. The trip map uses the name your first builder chose.
 
 Return to **Fifth signature** to read the dated stories or visit the dog. Once all four pieces arrive, look for [the brass badge](docs/pup-day.png) under his chin. Press **L** to see him [under the lanterns](docs/pup-dusk.png). Press **Space** in his portrait to [whistle for him](docs/juniper-call.mp4). He turns, tips his head and [offers a paw](docs/pup-call.png). The gesture works with sound muted. **U** reopens The fifth signature. At a train stop he follows the passing coach instead.
+
+The picnic guests, Red Bluff shopkeepers and harvest dancers share a 330-triangle hand with a linen cuff. Both hands stay attached to the sleeves during a wave or dance. Beyond 6.5 model units, the detailed hands disappear and the small palm shapes remain. Add `--waves` after `--integration` in the portrait test below to capture four poses and a wider shot per preset. At 1280 × 720 with four picnic guests on Linux software Vulkan, each close-up added one visible draw and 2,640 primitives. The wider shot stayed at 28 draws on all three presets, with the same primitive counts as before. These counts measure submitted geometry and exclude CPU animation time.
 
 The small rounded parts at the picnic switch to a finer mesh within two model units and switch back beyond 2.3. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/porter_pose.gd -- --integration` for five views per preset on a Vulkan display. Reducing the close mesh from 440 to 288 triangles per part saved 9,424 visible primitives in each of nine paired Linux software Vulkan portraits. Balanced dropped from 47,004 to 37,580 at 13 draws. The six wider platform and railway views kept their original counts. This measures rendering submissions. The animated joints also require CPU updates during the greeting. Mac frame times remain unmeasured.
 

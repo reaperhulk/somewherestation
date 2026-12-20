@@ -11,6 +11,24 @@ const GROUP := 99
 var greeting := -1
 var elapsed := 0.
 
+const HAND := HEAD+1
+static var hand_mesh: ArrayMesh
+
+func _init():
+	groups.append([])
+
+func part_mesh(shape: int) -> Mesh:
+	if shape!=HAND: return super.part_mesh(shape)
+	if not hand_mesh: hand_mesh = preload("res://waving_hand.gd").new().cast()
+	return hand_mesh
+
+func finish(keep_batches := false):
+	super.finish(keep_batches)
+	for node in get_children():
+		if node is MultiMeshInstance3D and node.multimesh==batches.get(HAND):
+			node.visibility_range_end = 6.5
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 func gather(line, street):
 	position = Vector3(-24,.205,-3.365)
 	for i in 5:
@@ -39,6 +57,15 @@ func dress_at(i: int, root: Transform3D, coat: String, hat: String, skirt: bool,
 	var forearm: int = groups[1].size()
 	groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
 	sleeve[0] = upper.translated(offset)
+	# Bind the small silhouette and the detailed hand to the same
+	# sleeve. Turn the resting thumb forward beside the hip.
+	for side in 2:
+		var arm: Transform3D = groups[1][forearm if side else first[1]+1][0]
+		var axes := arm.basis.orthonormalized()
+		if not side: axes *= Basis(Vector3.UP,-2.14)
+		var cuff := Transform3D(axes.scaled(Vector3.ONE*size),arm.origin-arm.basis.y*.49)
+		groups[HAND].append([cuff,linear_paint(SKIN[i]),Color.WHITE])
+		groups[2][first[2]+side][0] = cuff*Transform3D(Basis.from_scale(Vector3(.069,.085,.039)),Vector3(0,-.035,0))
 	tailor(Vector3.ZERO,size,HAIR[i],style)
 	if skirt: part(Vector3(0,.75,-.14)*size,Vector3.ONE*.146*size,HAIR[i],Vector3.ZERO,2)
 	for j in 3: part(Vector3(0,.464+j*.058,.119)*size,Vector3.ONE*.023*size,BRASS)
@@ -50,7 +77,7 @@ func dress_at(i: int, root: Transform3D, coat: String, hat: String, skirt: bool,
 			var rest: Transform3D = groups[shape][j][0]
 			var joint := 0
 			if shape==1 and j==first[1]+3: joint = 1
-			elif (shape==1 and j==forearm) or (shape==2 and j==first[2]+1): joint = 2
+			elif (shape==HAND and j==first[HAND]+1) or (shape==1 and j==forearm) or (shape==2 and j==first[2]+1): joint = 2
 			elif shape==HEAD or rest.origin.y>.71*size: joint = 3
 			if joint: pieces.append([shape,j,rest,joint])
 			groups[shape][j][0] = root*rest
