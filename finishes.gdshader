@@ -37,6 +37,11 @@ void vertex(){
 			// Sheet index across the slope, then distance from the drip edge.
 			object_p = vec3((VERTEX.x+0.5)*abs(INSTANCE_CUSTOM.w),
 				size.z*0.5-p.z*sign(INSTANCE_CUSTOM.w),size.z+2.);
+		} else if (material==4. && abs(INSTANCE_CUSTOM.w)==12.) {
+			// The shop sheets cover timber. Show the painted rake boards
+			// and soffit along the exposed edges of the same roof box.
+			material = 0.;
+			COLOR.rgb = vec3(0.054,0.102,0.073);
 		} else if (material==6.0) {
 			if (NORMAL.y<0.9) { material = 2.0; }
 			else { object_p.y = size.y; }

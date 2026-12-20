@@ -743,14 +743,21 @@ func house(x,z,w,h,paint,station := false,shop := 0):
 				["dfbd88","d1aa74","e2bf8c","dab883"][i%4],Vector3(-0.105,0,0),5)
 	else:
 		# Keep the course spacing in world units on all three false fronts.
-		part(Vector3(x,h/2,z),Vector3(w,h,2.1),paint,Vector3.ZERO,0,CLAPBOARD)
+		# The roof plane is h+0.644 at the ridge and h+0.273
+		# at the wall. Tuck the attic into the tin on both slopes.
+		part(Vector3(x,(h+0.26)/2,z),Vector3(w,h+0.26,2.1),paint,Vector3.ZERO,0,DEPOT_SIDING,-1)
+		part(Vector3(x,h+0.445,z),Vector3(w+0.012,0.38,2.14),paint,Vector3.ZERO,0,DEPOT_SIDING,0)
 	for side in [-1,1]:
 		var center := Vector3(x,h+0.34,z+side*0.86)
 		var angle: float = 0.34*side
 		if station:
 			tin_pitch(center,w+0.5,0.14,1.88,angle)
 		else:
-			part(center,Vector3(w+0.5,0.14,1.88),ROOF,Vector3(angle,0,0))
+			# End the front sheets inside the false front. Cutting only
+			# the downhill end leaves the overlap at the ridge unchanged.
+			var cut := 0.71 if side==1 else 0.
+			center -= Vector3.BACK.rotated(Vector3.RIGHT,angle)*cut*0.5
+			part(center,Vector3(w+0.09,0.14,1.88-cut),ROOF,Vector3(angle,0,0),0,4,side*12)
 		var wx = x+side*w*0.31
 		part(Vector3(wx,1.16,z+1.1),Vector3(0.78,1,0.09),GREEN)
 		if station:
@@ -1192,7 +1199,7 @@ func storefront(level: int):
 	# Leave the cider display visible from the boardwalk.
 	dress_clerk(level,Vector3(x+(0.51 if level==2 else 1.16),0.29,-0.4))
 	var top := h+0.94
-	part(Vector3(x,top-0.47,-1.05),Vector3(3.57,1.21,0.19),wall)
+	part(Vector3(x,top-0.47,-1.05),Vector3(3.57,1.21,0.19),wall,Vector3.ZERO,0,CLAPBOARD)
 	part(Vector3(x,top,-1.04),Vector3(3.79,0.14,0.35),trim)
 	part(Vector3(x,top+0.092,-1.04),Vector3(3.89,0.06,0.429),WOOD)
 	part(Vector3(x,top-0.798,-0.935),Vector3(3.43,0.057,0.155),trim)

@@ -372,6 +372,40 @@ func check_trio():
 		assert(score.y==3 and score.z==0 and is_equal_approx(score.w,.5))
 	group.free()
 
+func check_shop_roofs():
+	var cube := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	for level in range(1,4):
+		var shop := preload("res://model.gd").new()
+		shop.storefront(level)
+		var front := AABB()
+		var wall := AABB()
+		var attic := AABB()
+		var sheets := []
+		for item in shop.groups[0]:
+			var pose: Transform3D = item[0]
+			var finish: Color = item[2]
+			if finish.r==shop.CLAPBOARD:
+				front = pose*cube
+			if finish.r==shop.DEPOT_SIDING and finish.a== -1: wall = pose*cube
+			if finish.r==shop.DEPOT_SIDING and finish.a==0: attic = pose*cube
+			if finish.r==4: sheets.append(pose)
+		assert(sheets.size()==2 and wall.has_volume() and front.has_volume())
+		assert(attic.size.x>=wall.size.x and attic.position.y<wall.end.y and attic.end.y>wall.end.y)
+		for sheet: Transform3D in sheets:
+			var side := signf(sheet.origin.z-wall.get_center().z)
+			# The ridge overlaps the apex. The lower corners of the
+			# tapered gable must land inside the tin on their own side.
+			for x in [attic.position.x,attic.end.x]:
+				var apex := Vector3(x,attic.end.y,attic.get_center().z)
+				var foot := Vector3(x,attic.position.y,attic.get_center().z+side*attic.size.z*.5)
+				assert(cube.has_point(sheet.affine_inverse()*apex))
+				assert(cube.has_point(sheet.affine_inverse()*foot))
+			if side>0:
+				for x in [-.5,.5]:
+					for y in [-.5,.5]:
+						assert(front.has_point(sheet*Vector3(x,y,.5)))
+		shop.free()
+
 func check_storefronts():
 	var toy := preload("res://yard_train.gd").new()
 	toy.mount(9,6,1,6,63,6,6|(7<<3)|(5<<6))
@@ -615,6 +649,7 @@ func _init():
 	check_trio()
 	check_tender()
 	check_storefronts()
+	check_shop_roofs()
 	check_boxcar_navigation()
 	check_freight_roof()
 	check_clerestory()

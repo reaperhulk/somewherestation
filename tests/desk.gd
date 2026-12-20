@@ -371,7 +371,7 @@ func check_signs(model, rows: Array, boards: Array):
 					assert(is_equal_approx(post.origin.x,beam.origin.x-4.7+0.625*j))
 					assert(post.origin.y+post.basis.y.length()*0.5>beam.origin.y-beam.basis.y.length()*0.5)
 			elif id==model.DEPOT_SIDING:
-				assert(model==game.scenery)
+				assert(model==game.scenery or model==game.street)
 				siding.append(roundi(data.a))
 			elif id==model.PORCH_TRIM:
 				assert(model==game.scenery and i>=model.depot_batches[batch])
@@ -395,7 +395,7 @@ func check_signs(model, rows: Array, boards: Array):
 	assert(limbs==(24 if model==game.scenery else 0))
 	assert(beams==(1 if model==game.scenery else 0))
 	assert(scales==(1 if model==game.scenery else 0))
-	assert(siding==([1,0] if model==game.scenery else []))
+	assert(siding==([1,0] if model==game.scenery else [-1,0,-1,0,-1,0]))
 	assert(fronts==(3 if model==game.street else 0))
 	assert(chimneys==(3 if model==game.street else 1))
 	var expected := [17,17] if model==game.street else []

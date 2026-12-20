@@ -1975,7 +1975,11 @@ The depot wall test now covers all five objects on that layer, including the [wo
 
 The [freight porch](docs/town-store.png) at 1280 × 720 on Linux software Vulkan kept 35 visible draws on all three presets. Visible primitives went from 68,078 to 66,662 on Eco, 70,956 to 69,540 on Balanced and 72,724 to 71,308 on Ultra. The distant pots keep all 24 painted teeth around each shoulder. Shadow work stayed the same. These figures measure submitted geometry. Mac frame times still need hardware testing.
 
-To reproduce the seven camera positions on each preset, run
+The [tin roofs on Main Street](docs/town-roofs.png) end inside the false fronts, clear of the [lending shelf](docs/town-shelf.png) and toy railway. Orbit behind the shops to see the smoke rising over the sheet seams, painted rake boards and clapboard gables. Each attic uses one tapered box in the existing timber batch. The geometry test checks that both roof slopes cover the attic and that all four corners of each front eave land inside its façade.
+
+Closing the three gables added 36 visible primitives to the porch view and kept all three presets at 35 visible draws. Shadow counts increased by 36 primitives on Eco, 72 on Balanced and 144 on Ultra. The cab view stayed unchanged.
+
+To reproduce the ten camera positions on each preset, run
 
 ```sh
 xvfb-run -a godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/town_details.gd -- --integration

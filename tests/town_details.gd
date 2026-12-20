@@ -40,9 +40,26 @@ func run():
 	for tier in [1,0,2]:
 		g.quality = tier
 		g.configure()
-		for shot in ["ride","freight","store","toy","shelf","pots","valley"]:
+		for shot in ["ride","freight","store","toy","shelf","pots","valley","gable","chimneys","hotel"]:
 			g.reset_view()
 			match shot:
+				"gable","chimneys","hotel":
+					g.street_view()
+					if shot=="gable":
+						g.focus = Vector3(-5.15,1.98,-1.94)
+						g.yaw = -1.92
+						g.distance = 5.3
+						g.pitch = .22
+					elif shot=="chimneys":
+						g.focus = Vector3(-1.07,2.75,-2.18)
+						g.yaw = -2.57
+						g.distance = 13.
+						g.pitch = .69
+					else:
+						g.focus = Vector3(3.01,3.06,-1.31)
+						g.yaw = 1.18
+						g.distance = 6.
+						g.pitch = .45
 				"ride": g.beside_cab(true)
 				"freight": g.cycle_street()
 				"store":
