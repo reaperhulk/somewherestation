@@ -8,6 +8,7 @@ const BLACK := "141318"
 const GILT := "ecb957"
 const BRONZE := "955123"
 const RED := "87231b"
+const DOME_ENAMEL := .66
 const NUMBER_FACE := .76
 const CAB_TIN := 254./255.
 static var casting: ArrayMesh
@@ -60,9 +61,9 @@ func build(reduced: bool) -> ArrayMesh:
 	for x in [-0.45,0.145]:
 		spin(tool,x,[
 			[1.56,0.226,BRONZE],[1.664,0.203,GILT],[1.695,0.178,BRONZE],
-			[1.711,0.161,RED],[1.873,0.161,GILT],[1.895,0.185,BRONZE],
+			[1.711,0.161,RED,1. if reduced else DOME_ENAMEL],[1.873,0.161,GILT],[1.895,0.185,BRONZE],
 			[1.922,0.185,GILT],[1.992,0.147,GILT],[2.042,0.073,BRONZE],
-			[2.06,0.039,GILT],[2.075,0.0]],10 if reduced else 16)
+			[2.06,0.039,GILT],[2.075,0.0]],10 if reduced else 16,Transform3D.IDENTITY,6)
 	# Vertex alpha selects the swinging shell or the clapper. The
 	# fixed bearings and pin share the same opaque metal surface.
 	moving_part = 0.5
@@ -107,11 +108,18 @@ func build(reduced: bool) -> ArrayMesh:
 
 var moving_part := 1.
 
-func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16, frame := Transform3D.IDENTITY):
+func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16, frame := Transform3D.IDENTITY, curved := -1):
 	for i in rows.size()-1:
 		var a: Array = rows[i]
 		var b: Array = rows[i+1]
 		var slope := Vector2(b[0]-a[0],a[1]-b[1]).normalized()
+		# A continuous highlight across the two pressed brass courses.
+		# Preserve the sharp lip and the joint beneath the finial.
+		var lower := slope
+		var upper := slope
+		if i==curved or (curved>=0 and i==curved+1):
+			lower = Vector2(a[1],a[0]-1.876).normalized()
+			upper = Vector2(b[1],b[0]-1.876).normalized()
 		var paint := Color(a[2]).srgb_to_linear()
 		paint.a = a[3] if a.size()>3 else moving_part
 		tool.set_color(paint)
@@ -120,13 +128,13 @@ func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16, frame := Transf
 			var next := TAU*((j+1)%sides)/sides
 			var p := Vector3(cos(angle),0,sin(angle))
 			var q := Vector3(cos(next),0,sin(next))
-			point(tool,p,slope,x,a,frame)
-			point(tool,q,slope,x,a,frame)
-			point(tool,p,slope,x,b,frame)
+			point(tool,p,lower,x,a,frame)
+			point(tool,q,lower,x,a,frame)
+			point(tool,p,upper,x,b,frame)
 			if b[1]>0:
-				point(tool,p,slope,x,b,frame)
-				point(tool,q,slope,x,a,frame)
-				point(tool,q,slope,x,b,frame)
+				point(tool,p,upper,x,b,frame)
+				point(tool,q,lower,x,a,frame)
+				point(tool,q,upper,x,b,frame)
 
 func point(tool: SurfaceTool, radial: Vector3, slope: Vector2, x: float, row: Array, frame: Transform3D):
 	tool.set_normal(frame.basis*(radial*slope.x+Vector3.UP*slope.y))

@@ -85,6 +85,7 @@ var cab_view := false:
 		cab_view = value
 var fireman_view := false
 var running_gear := false
+var dome_mode := false
 var lamp_mode := false
 var underframe_view := false
 var tender_mode := false:
@@ -98,6 +99,7 @@ var pilot_mode := false
 var follow := false:
 	set(value):
 		if follow!=value:
+			dome_mode = false
 			lamp_mode = false
 			tender_mode = false
 			pilot_mode = false
@@ -1708,6 +1710,9 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return
+		if desk.page=="" and event.keycode==KEY_7 and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
+			dome_view()
+			return
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
 			view_book.recall(event.keycode-KEY_7,self)
 			return
@@ -1876,6 +1881,7 @@ func cycle_engine():
 
 func engine_view():
 	desk.ride_map.stop_tour()
+	dome_mode = false
 	lamp_mode = false
 	tender_mode = false
 	fireman_view = false
@@ -1897,6 +1903,17 @@ func tender_view(low := false):
 	distance = 3.52 if low else 3.06
 	pitch = .15 if low else .42
 	yaw = -.34 if low else .42
+	update_view()
+
+const DOME_FOCUS := Vector3(-.1525,1.812,0.)
+
+func dome_view():
+	engine_view()
+	pilot_mode = true
+	dome_mode = true
+	distance = 1.65
+	pitch = .21
+	yaw = -.19
 	update_view()
 
 func headlamp_view():
@@ -2864,6 +2881,8 @@ func update_view():
 			# The tender pivots independently of the cab on curves.
 			focus = cars[1].transform*(Vector3(0,.85,.37) if underframe_view else Vector3(-.08,1.23,0))
 			bearing = cars[1].rotation.y
+		elif dome_mode:
+			focus = cars[0].transform*DOME_FOCUS
 		elif lamp_mode:
 			focus = cars[0].transform*Vector3(-1.77,1.65,0.)
 		if cab_view:

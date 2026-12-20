@@ -15,7 +15,9 @@ void vertex() {
 	casting = VERTEX;
 	// The stationary number face sits between the bell and valve tags.
 	finish = float(COLOR.a>=.75 && COLOR.a<.79);
-	if (COLOR.a>.99 && COLOR.a<.999) {
+	if (COLOR.a>.62 && COLOR.a<.70) {
+		finish = 4.;
+	} else if (COLOR.a>.99 && COLOR.a<.999) {
 		// Match the tangent of the curved crown between folded seams.
 		finish = VERTEX.y>2.1 ? 3. : 2.;
 		if (finish==2.) NORMAL = normalize(vec3(0.,1.,.62*VERTEX.z));
@@ -48,7 +50,7 @@ void fragment() {
 		EMISSION += paint*(.14+.36*gold);
 		METALLIC = .14+.42*gold;
 		ROUGHNESS = .39-.12*gold;
-	} else if (finish>=2.) {
+	} else if (finish>=2. && finish<4.) {
 		vec2 p = casting.xz-vec2(1.,0.);
 		vec2 q = abs(p);
 		float aa = clamp(.55*max(fwidth(p.x),fwidth(p.y)),.0005,.035);
@@ -96,6 +98,27 @@ void fragment() {
 		float tarnish = smoothstep(.41,.94,grain.a)*fine;
 		vec3 metal = COLOR.rgb*(.69+.61*grain.r);
 		metal *= 1.-tarnish*vec3(.32,.40,.48);
+		if (finish==4.) {
+			// The two exposed cheeks share a gilt cartouche. A mirrored
+			// projection avoids seams where the line rolls out of sight.
+			vec2 p = abs(vec2(abs(casting.x+.1525)-.2975, casting.y-1.792));
+			float aa = clamp(.55*max(fwidth(casting.x),fwidth(casting.y)),.0004,.012);
+			float edge = .081-p.y;
+			float band = min(abs(edge-.012)-.0025,abs(edge-.020)-.0011);
+			float dist = length(p);
+			float ring = min(abs(dist-.041)-.0022,abs(dist-.035)-.001);
+			vec2 q = vec2(max(p.x,p.y),min(p.x,p.y));
+			float star = min(q.y+.39*q.x-.012,(q.x-.56*q.y)-.008);
+			float scroll = abs(p.y-.018+.16*(p.x-.077))-.0017;
+			scroll = max(scroll,max(.042-p.x,p.x-.142));
+			float diamond = abs(p.x-.093)+p.y*1.45-.014;
+			float ink = min(min(band,ring),min(star,min(scroll,diamond)));
+			float leaf = (1.-smoothstep(-aa,aa,ink))*(1.-smoothstep(.003,.009,aa))*(1.-.47*tarnish);
+			metal *= (.48+.65*smoothstep(0.,.027,edge))*(.88+.29*grain.r);
+			metal = mix(metal,vec3(.018,.041,.044),1.-smoothstep(.038-aa,.038+aa,dist));
+			metal = mix(metal,vec3(.95,.542,.132)*(.72+.54*grain.r),leaf);
+			gilded = leaf;
+		}
 		polished_metal(metal,reflection.y,ALBEDO,EMISSION);
 		float ground = smoothstep(.09,.54,-reflection.y);
 		EMISSION += (metal+.06)*vec3(.21,.103,.042)*ground;

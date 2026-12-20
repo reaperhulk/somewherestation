@@ -176,6 +176,23 @@ func check_trip():
 		var surface: Array = shell.surface_get_arrays(0)
 		var tags: PackedColorArray = surface[Mesh.ARRAY_COLOR]
 		var marked := 0
+		# One shared row per brass crown. Only the close red barrels
+		# should carry the lining tag, clear of the swinging bell.
+		var joins := 0
+		var enamel := 0
+		for i in tags.size():
+			var p: Vector3 = surface[Mesh.ARRAY_VERTEX][i]
+			var axis := Vector3(-.45 if p.x<-.1525 else .145,1.876,0.)
+			if is_equal_approx(p.y,1.992):
+				var n: Vector3 = surface[Mesh.ARRAY_NORMAL][i]
+				assert(n.dot((p-axis).normalized())>.999)
+				joins += 1
+			if absf(tags[i].a-metal.DOME_ENAMEL)<.005:
+				assert(is_equal_approx(p.y,1.711) or is_equal_approx(p.y,1.873))
+				assert(is_equal_approx(Vector2(p.x-axis.x,p.z).length(),.161))
+				enamel += 1
+		assert(joins==(32 if shell==casting else 20))
+		assert(enamel==(64 if shell==casting else 0))
 		var crown_indices := 0
 		var lid_indices := 0
 		for index in surface[Mesh.ARRAY_INDEX]:

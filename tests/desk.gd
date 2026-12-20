@@ -634,8 +634,30 @@ func check_headlamp():
 	var light: float = game.evening
 	var phase: float = game.mechanism.phase
 	var beat: int = game.mechanism.last_beat
+	case_key(KEY_7,true)
+	assert(game.dome_mode and game.follow and game.pilot_mode and not game.lamp_mode)
+	book.slots[2] = book.snapshot(game)
+	assert(book.valid(book.slots[2]) and book.caption(book.slots[2]).begins_with("Domes"))
+	await capture("dome-ride")
+	game.reset_view()
+	assert(not game.dome_mode)
+	book.restore(book.slots.duplicate(true))
+	book.recall(2,game)
+	for step in 25:
+		game.journey = step/25.
+		game.update_view()
+		var engine: Transform3D = game.cars[0].transform
+		assert(game.dome_mode and game.focus.is_equal_approx(engine*game.DOME_FOCUS))
+		for x in [-.45,.145]:
+			for y in [1.66,2.06]:
+				assert(game.camera.is_position_in_frustum(engine*Vector3(x,y,0)))
+	game.journey = start
+	ui.views.pressed.emit()
+	press("Domes")
+	assert(game.dome_mode)
 	ui.views.pressed.emit()
 	press("Tender")
+	assert(not game.dome_mode)
 	assert(game.tender_mode and game.follow and not game.lamp_mode)
 	book.slots[1] = book.snapshot(game)
 	assert(book.valid(book.slots[1]) and book.caption(book.slots[1]).begins_with("Tender"))

@@ -1318,6 +1318,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / frame all unlocked boards |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
+| Shift + 7 | Ride beside the sand and steam domes. **V → Domes** opens the same view. Plain **7** still recalls your first saved view. |
 | Shift + N | Ride with the fireman. In a cab view, swap windows while keeping your zoom and tilt. |
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. Choose **V → Headlamp** for a closer look at the flame. **Home** frames the railway. |
 | X | Give two short whistle calls while parked or moving. |
@@ -1811,6 +1812,14 @@ The same cache now supplies paint for boxes, cylinders and trim. In a fresh inte
 Compared with 48c9588, the same 15 fixed-step Linux Vulkan views at 960 × 540 differed at 22 of 7,776,000 pixels. The largest difference was two levels in one RGB channel on a scale of 0–255. All draw and primitive counts matched. These checks measure image stability and shader work. Apple Silicon frame times are unmeasured.
 
 The open wheels add one draw call in the 1280 × 720 pilot view. Against 7f23fa7, the same parked camera on Linux software Vulkan went from 70,472 to 71,560 primitives on Eco, 85,960 to 86,688 on Balanced and 122,328 to 122,336 on Ultra. Removing the solid drums saves more shadow geometry where additional cascades cover the engine. The close-up shader draws flutes and nuts on the rods. These counters exclude its shading cost.
+
+Press **Shift+7** to follow [the two domes](docs/domes.png) on No. 7. The sand dome is nearer the bell. The steam dome carries the whistle. Press **X** to see the linkage move and **Shift+X** to hear the bell. You can orbit, pinch to zoom and save the view for another run. [Watch a five-second departure with sound](docs/domes.mp4).
+
+To record the departure on Linux, run `godot --resolution 1280x720 --write-movie build/domes.avi --fixed-fps 24 -s tests/dome_film.gd -- --integration` on a Vulkan display. The camera moves from the cab to the whistle as the engine starts. The last half second releases the audio players.
+
+The gilt stars and pinstripes follow the red enamel around both sides of the locomotive. They use the existing brushed metal sample. The lines fade at a distance, and the low-detail mesh skips the pattern. Sharing a row of vertices across each brass crown smooths the reflection. The close metalwork mesh went from 5,357 vertices to 5,325 and the distant mesh from 1,762 to 1,742.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/domes.gd -- --integration` on a Vulkan display. The two inspection angles, crew, pilot and valley views kept the same visible and shadow draw and primitive counts on all three presets in paired Linux software Vulkan captures. These counts exclude the cost of the extra shading and do not predict Mac frame rates.
 
 The flared stack, bell, two enamel domes and twelve tapered hex heads originally shared one indexed surface with 1,228 triangles. The V-shaped pilot, lamp housing and smokebox backing plate share the locomotive’s existing box and cylinder batches. Four solid cores inside the stack and domes cast approximate shadows in the frame batch. The thin brass bell receives shadows. With full profile shadows the 1280 × 720 Balanced close-up used 47 draw calls and 101,874 primitives. The cores bring it down to 45 and 99,994. The same view before the new metalwork used 44 and 100,242. The tunnel test now sweeps both ends out to 2.22 units from the locomotive’s centre to cover the tip of the pilot.
 

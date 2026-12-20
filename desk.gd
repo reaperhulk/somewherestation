@@ -1036,7 +1036,8 @@ func open(which: String):
 				button(crew_row,("Engine crew" if game.running_gear else closeup)+"    /    N",view.bind(game.cycle_engine)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				button(crew_row,("Engineer" if game.fireman_view else "Fireman")+"    /    Shift+N",view.bind(game.switch_crew))
 			else:
-				button(crew_row,"Ride with the engine    /    F    •    N for a close-up",view.bind(game.engine_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				button(crew_row,"Ride with the engine    /    F",view.bind(game.engine_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(crew_row,"Domes    /    Shift 7",view.bind(game.dome_view))
 			button(crew_row,"Headlamp",view.bind(game.headlamp_view))
 			var creek := HBoxContainer.new()
 			sheet.add_child(creek)
