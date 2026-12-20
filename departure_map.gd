@@ -27,7 +27,7 @@ var depot: Vector2
 func project(where: Vector3) -> Vector2:
 	return Vector2(26,75)+(Vector2(where.x,where.z)-bounds.position)/bounds.size*Vector2(364,88)
 
-func build(ui, options: Dictionary):
+func build(ui, options: Dictionary, proposed_freight := {}):
 	var game = ui.game
 	var book = ui.s.register
 	ui.sheet.add_child(self)
@@ -53,9 +53,10 @@ func build(ui, options: Dictionary):
 		lines.limited = game.through.route if game.through else jobs.Limited.alignment(game.path,game.bluff.section,game.east.route)
 	var targets := {"west":jobs.West.DOCK,"halt":jobs.West.HALT,"bend":jobs.Bend.STOP,
 		"east":jobs.East.STOP,"flats":game.Flats.WATER}
-	var freight: int = ui.s.manifest[1]
-	var cars := {"west":3 if freight==0 else 2, "bend":3 if freight==2 else 2,
-		"east":3 if freight==1 else 2, "halt":2, "flats":1}
+	var cars := {"halt":2,"flats":1}
+	for i in 3:
+		var train: String = ["west","east","bend"][i]
+		cars[train] = 3 if proposed_freight.get(train,ui.s.manifest[1])==i else 2
 	var places := {"west":"Red Bluff","bend":"Silver Bend","east":"Cottonwood","halt":"Juniper Halt","flats":"Cider Flats"}
 	var rate: float = 14./game.path.get_baked_length()
 	var home: Vector3 = game.path.sample_baked(game.PARKED,true)

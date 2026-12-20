@@ -87,6 +87,8 @@ var progress := ProgressBar.new()
 var left: Label
 var menu: Button
 var views: Button
+const FirstRides = preload("res://first_rides.gd")
+var first_button: Button
 var routes_button: Button
 var pass_book
 var map_button: Button
@@ -199,6 +201,7 @@ func build(station):
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
 	header.add_theme_constant_override("separation",10)
+	first_button = button(header,"First rides · Shift A",open.bind("first_rides"),RED)
 	log_button = button(header,"Log · G",open.bind("register"),INK)
 	books_button = button(header,"Books · K",open.bind("library"),INK)
 	plan_button = button(header,"Plan · R",open.bind("planner"),INK)
@@ -266,6 +269,7 @@ func update():
 	guide.sync()
 	day_label.text = "1887   •   Day %d   •   $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
+	first_button.visible = not game.moving and FirstRides.available(s)
 	log_button.visible = not s.register.entries.is_empty() and not game.moving
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
@@ -630,7 +634,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,ride_map.scenic,map_button,plan_button,books_button,log_button]:
+	for item in actions+[west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,ride_map.scenic,first_button,map_button,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
@@ -720,6 +724,7 @@ func open(which: String):
 			s.players.letters(self)
 		"review":
 			s.players.review(self)
+		"first_rides": FirstRides.new().show_lines(self)
 		"departures": branch_jobs.departures(self)
 		"branch_jobs":
 			branch_jobs.build(self,previous)

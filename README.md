@@ -86,6 +86,12 @@ After the first punch, the [paper pass](docs/paper-pass.png) rests on the oak si
 
 Press **Space** over the paper pass to play or stop [*Nine Little Windows*](docs/windows.mp3). You can also choose **G → Conductor’s pass → Play Nine Little Windows**. Each service adds two seconds of music the first time you ride it. The punches light up in the order you earned them, then [glow together](docs/windows.png) on the last chord. [Watch a full pass play at dusk](docs/windows.mp4).
 
+### Ride a newly opened line
+
+Before the dedication, look for **First rides** at the depot when you finish the Silver Bend bandstand, open the Cottonwood schoolhouse or build the general store for Red Bluff. Press **Shift A** while parked to read the [invitations](docs/first-ride-lines.png). Highlight a town to see where the train will stop and which car will pull up at the platform.
+
+Choose a town to book the missing fares. The board keeps tickets you already hold and respects a penciled plan before you book. If the trip won’t fit, you can review the tickets yourself. Choose **Fill tender**, then **Start scenic ride** to watch the [delivery at the platform](docs/first-ride-east.png). Each invitation leaves the board when the conductor punches that service on your pass. You can ride it again through **Routes**.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.
