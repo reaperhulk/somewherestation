@@ -1,7 +1,9 @@
 extends AudioStreamPlayer
 
 const LEVELS := ["Off","Quiet","Full"]
-const PORCH = preload("res://audio/porch.ogg")
+const GAINS := [-10.,-8.,-12.]
+var porch := AudioStreamSynchronized.new()
+var levels := [0.,0.,0.]
 const JUNIPER = preload("res://audio/juniper.ogg")
 const EAST = preload("res://audio/schoolhouse.ogg")
 const BEND = preload("res://audio/fountain_steps.ogg")
@@ -14,7 +16,12 @@ var level := 1
 var rest := 0.
 
 func _ready():
-	stream = PORCH
+	porch.stream_count = 4
+	porch.set_sync_stream(0,preload("res://audio/porch.ogg"))
+	porch.set_sync_stream(1,preload("res://audio/porch_reed.ogg"))
+	porch.set_sync_stream(2,preload("res://audio/porch_bass.ogg"))
+	porch.set_sync_stream(3,preload("res://audio/porch_drops.ogg"))
+	stream = porch
 	finished.connect(func(): rest = 90.)
 
 func silence():
@@ -60,11 +67,22 @@ func song_page(ui):
 	ui.button(ui.sheet,"Stop music",silence)
 	ui.button(ui.sheet,"Back to the letters",ui.open.bind("parcels"),ui.INK)
 
+# Keep the same musical clock through booking, replanning and departure.
+# Dispatch clears the manifest, so hold the departing mix until we return.
+func prepare_train(done: int, delta: float, starting := false):
+	for i in 3:
+		var target := 1. if done & (1<<i) else 0.
+		if not starting and levels[i]==target: continue
+		levels[i] = move_toward(levels[i],target,delta*1.5)
+		porch.set_sync_stream_volume(i+1,GAINS[i]+linear_to_db(levels[i]) if levels[i]>0. else -100.)
+
 func advance(game, delta: float):
 	if unavailable(game):
 		silence()
 		return
-	if playing: return
+	if playing:
+		if stream==porch: prepare_train(7 if game.moving else game.service.done,delta)
+		return
 	if game.moving or game.desk.page not in ["cover","","options"]: return
 	rest = maxf(0.,rest-delta)
 	if not rest:
@@ -72,7 +90,8 @@ func advance(game, delta: float):
 			light.mix(game.service.level)
 			begin(game,light)
 		else:
-			begin(game,PORCH)
+			prepare_train(game.service.done,1.,true)
+			begin(game,porch)
 
 func cycle(game):
 	level = (level+1)%LEVELS.size()

@@ -24,7 +24,7 @@ if "--preview" in sys.argv:
     # This page ships before the campaign has rendered. Never infer its
     # contents from stale local screenshots or optional movie recordings.
     assets = [f"view-{tier}-{frame}.png" for tier in range(3) for frame in (12, 57, 102)]
-    assets.extend(["engine.png", "cab.png", "flyer.mp3", "harvest.mp3"])
+    assets.extend(["engine.png", "cab.png", "cottonwoods.mp3", "flyer.mp3", "harvest.mp3"])
     for asset in assets:
         if not (build / asset).is_file() or not (build / asset).stat().st_size:
             raise ValueError(f"Missing preview asset {asset}")
@@ -32,6 +32,9 @@ if "--preview" in sys.argv:
         '<h2>No. 7 up close</h2><div class="gallery">',
         '<a href="engine.png"><img src="engine.png" alt="Steam locomotive">Locomotive ↗</a>',
         '<a href="cab.png"><img src="cab.png" alt="Cab and driving rods">Cab and rods ↗</a></div>',
+        '<h2>Through the Cottonwoods</h2>',
+        '<p>Listen for the passengers’ harmonica at 0:09, the freight bass at 0:18 and the dulcimer at 0:27 as the tender fills.</p>',
+        '<audio controls preload="none" aria-label="Through the Cottonwoods" src="cottonwoods.mp3"></audio>',
         '<h2>On the Orchard Flyer</h2>',
         '<p>The school flute answers the clinic cornet. After the fourth delivery the children join in with a tin of beans.</p>',
         '<div class="recording">',
@@ -187,6 +190,9 @@ if (build / "schoolhouse-run.mp3").is_file():
 if (build / "nine-miles-home.mp3").is_file():
     gallery.append('<h2>Nine Miles Home · The ninth stamp</h2>'
                    '<audio controls preload="none" aria-label="Nine Miles Home" src="nine-miles-home.mp3"></audio>')
+if (build / "cottonwoods.mp3").is_file():
+    gallery.append('<h2>Through the Cottonwoods · Passengers at 0:09, freight at 0:18, water at 0:27</h2>'
+                   '<audio controls preload="none" aria-label="Through the Cottonwoods" src="cottonwoods.mp3"></audio>')
 if (build / "last-light.mp3").is_file():
     gallery.append('<h2>Last Light · Guitar, harmonica and mandolin</h2>'
                    '<audio controls preload="none" aria-label="Last Light" src="last-light.mp3"></audio>')

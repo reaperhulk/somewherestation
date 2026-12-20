@@ -98,6 +98,7 @@ jobs:
             build/view-*.png
             build/engine.png
             build/cab.png
+            build/cottonwoods.mp3
             build/flyer.mp3
             build/harvest.mp3
       - name: Render and check the campaign gallery
@@ -142,6 +143,7 @@ jobs:
             build/valley-limited.mp3
             build/postmarks.mp3
             build/flats.mp3
+            build/cottonwoods.mp3
             build/flyer.mp3
             build/harvest.mp3
             build/flats-goods.mp3

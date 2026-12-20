@@ -23,7 +23,11 @@ func check():
 	g.desk.cover.settings("options")
 	var music = g.porch_music
 	music.advance(g,0.)
-	assert(music.playing and music.volume_db==-19. and not music.stream.loop)
+	assert(music.playing and music.volume_db==-19. and music.stream==music.porch)
+	for i in 4:
+		var stem = music.porch.get_sync_stream(i)
+		assert(not stem.loop and is_equal_approx(stem.get_length(),48.))
+		assert(music.porch.get_sync_stream_volume(i)==(-100. if i else 0.))
 	assert(is_equal_approx(music.stream.get_length(),48.))
 	g.desk.settings(8)
 	assert(music.volume_db==-12.)
@@ -41,7 +45,7 @@ func check():
 		assert(music.volume_db==-12. and not music.stream.loop and is_equal_approx(music.stream.get_length(),26.))
 	music.silence()
 	music.advance(g,90.)
-	assert(music.playing and music.stream==music.PORCH)
+	assert(music.playing and music.stream==music.porch)
 	g.desk.settings(8)
 	music.depart(g,5)
 	assert(not music.playing and music.level==0)
@@ -69,6 +73,8 @@ func check():
 	assert("Passengers" in g.desk.instruction.text)
 	g.desk.reserve(0,2)
 	assert("Silver Bend" in g.desk.instruction.text)
+	music.advance(g,.2)
+	assert(music.level==0 and not music.playing)
 	var digest := FileAccess.get_sha256(g.SAVE)
 	assert(not digest.is_empty())
 	g.platform_view(0)
@@ -769,11 +775,25 @@ func check_first_plan() -> bool:
 		root.add_child(g)
 		assert(g.service.manifest==[1,2] and g.service.planned_build()==office)
 		assert(g.service.reminder(1)==(7 if office else 6))
+		g.muted = false
+		var music = g.porch_music
+		music.level = 1
+		music.advance(g,90.)
+		assert(music.stream==music.porch and music.playing)
+		assert(music.levels==[1.,1.,0.])
 		g.desk.cover.enter_station()
 		if office:
 			g.act(2)
+			music.advance(g,.25)
+			assert(music.levels[2]>0. and music.levels[2]<1.)
+			# Depart before the last fade finishes.
 			g.act(3)
+			music.advance(g,1.)
+			assert(music.levels==[1.,1.,1.])
+			for i in 3: assert(music.porch.get_sync_stream_volume(i+1)==music.GAINS[i])
 			g._process(14.1)
+			music.advance(g,1.)
+			assert(music.levels==[0.,0.,0.])
 			assert(g.service.funds==27 and g.service.reminder()==7 and g.service.level==0)
 			g.act(4)
 			g.desk.open("planner")

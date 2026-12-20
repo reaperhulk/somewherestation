@@ -55,3 +55,7 @@ ffmpeg -v error -y -i audio/flyer.ogg -b:a 192k -metadata title="A Pocketful of 
 ffmpeg -v error -y -i audio/harvest_guitar.ogg -i audio/harvest_cornet.ogg \
   -i audio/harvest_flute.ogg -i audio/harvest_tin.ogg -filter_complex "amix=inputs=4:normalize=0" \
   -b:a 192k -metadata title="Rattle of the Pods" -metadata album="Somewhere Station" build/harvest.mp3
+# A first departure with bookings at bars 4 and 7, then water at bar 10.
+ffmpeg -v error -y -i audio/porch.ogg -i audio/porch_reed.ogg -i audio/porch_bass.ogg -i audio/porch_drops.ogg \
+  -filter_complex "[1:a]afade=t=in:st=9:d=0.667[r];[2:a]afade=t=in:st=18:d=0.667[b];[3:a]afade=t=in:st=27:d=0.667[d];[0:a][r][b][d]amix=inputs=4:weights='1 0.316228 0.398107 0.251189':normalize=0" \
+  -b:a 192k -metadata title="Through the Cottonwoods" -metadata album="Somewhere Station" build/cottonwoods.mp3
