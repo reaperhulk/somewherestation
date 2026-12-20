@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, pepper, resume, shelf, tickets, engine, presets]
+        options: [porches, edition, pepper, resume, shelf, tickets, engine, crew, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           case "$GROUP" in
             porches|edition|pepper|resume|shelf|tickets) name=Linux-reading-rooms ;;
-            engine|presets) name=Linux-preview ;;
+            engine|crew|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
           endpoint="repos/$GITHUB_REPOSITORY/actions"
@@ -66,7 +66,7 @@ jobs:
           echo "Using $name from $sha (run $run)"
           echo "[$name for $sha]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run/artifacts/$id)" >> "$GITHUB_STEP_SUMMARY"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > captures.zip
-          if [[ "$name" == Linux-preview && -z "$REQUESTED" && $(wc -l < matched.tsv) -eq 2 ]]; then
+          if [[ "$name" == Linux-preview && "$GROUP" != crew && -z "$REQUESTED" && $(wc -l < matched.tsv) -eq 2 ]]; then
             read -r prev oldrun oldsha < <(tail -1 matched.tsv)
             echo "Baseline $name from $oldsha (run $oldrun)"
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$prev/zip" > baseline.zip
@@ -77,6 +77,12 @@ jobs:
           args=()
           if [[ -f baseline.zip ]]; then args+=(--baseline baseline.zip); fi
           /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview "${args[@]}"
+          if [[ "$GROUP" == engine ]]; then
+            unzip -Z1 captures.zip > names.txt
+            if grep -Fxq window-engineer.png names.txt && grep -Fxq window-fireman.png names.txt; then
+              /usr/bin/python3 tests/contact_sheet.py crew captures.zip --output crew.jpg --log-preview
+            fi
+          fi
           if [[ "$GROUP" == porches ]]; then
             unzip -Z1 captures.zip > names.txt
             for frame in edition pepper resume; do
@@ -96,6 +102,7 @@ jobs:
           name: comparison-${{ env.GROUP }}
           path: |
             comparison.jpg
+            crew.jpg
             edition.jpg
             pepper.jpg
             resume.jpg
