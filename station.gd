@@ -617,6 +617,31 @@ func juniper_clock_view():
 func at_puppy() -> bool:
 	return not moving and not follow and bluff and bluff.party and service.juniper.signatures()==4 and focus.is_equal_approx(bluff.party.to_global(Vector3(.015,.215,.43)))
 
+const CALL_FOCUS := Vector3(0,.66,.33)
+
+func at_concert() -> bool:
+	return not moving and not follow and bluff and bluff.party and service.juniper.calls.days.size()==4 and focus.is_equal_approx(bluff.party.to_global(CALL_FOCUS))
+
+func concert_view():
+	reset_view()
+	focus = bluff.party.to_global(CALL_FOCUS)
+	distance = 5.95
+	pitch = .135
+	yaw = PI*.5
+	update_view()
+	play_calls()
+
+func stop_calls():
+	if bluff and bluff.party and bluff.party.greeting==bluff.party.CONCERT: bluff.party.stop_visit()
+	if porch_music.stream is AudioStreamPlaylist: porch_music.silence()
+
+func play_calls():
+	var calls = service.juniper.calls
+	bluff.party.perform(calls.order)
+	if persist or record_train:
+		sounds.stop()
+		porch_music.begin(self,calls.tune())
+
 func puppy_view():
 	reset_view()
 	var party = bluff.party
@@ -1310,6 +1335,10 @@ func _unhandled_input(event):
 			if event.keycode==KEY_U: desk.open("tags")
 			elif print_side()>0: receipt_view()
 			else: print_view()
+			return
+		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and at_concert() and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_U: desk.open("calls")
+			else: play_calls()
 			return
 		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and at_puppy() and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_U:
@@ -2676,6 +2705,7 @@ func reset_view():
 	yaw = -0.31
 
 var receipt_hint := 0
+var concert_hint := false
 var puppy_hint := false
 var theatre_hint := false
 var board_hint := false
@@ -2982,12 +3012,17 @@ func update_view():
 			heading = lerp_angle(heading,PI+yaw+(.96 if lift else .75),visit)
 			elevation = lerpf(elevation,.74-.34*smoothstep(2.12,3.46,at) if lift else .22,visit)
 			view_distance = lerpf(view_distance,2.23 if lift else 2.65,visit)
+	if desk.controls.visible and at_concert(): view_distance *= 1.12
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
 	if receipt_hint!=print_side():
 		receipt_hint = print_side()
+		desk.update()
+	if concert_hint!=at_concert():
+		concert_hint = at_concert()
+		if not concert_hint: stop_calls()
 		desk.update()
 	if puppy_hint!=at_puppy():
 		puppy_hint = at_puppy()
@@ -3018,6 +3053,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
+	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)
 	if bend_stop: ambience.spring_at(bend_stop.stage,camera.position)

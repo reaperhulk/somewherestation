@@ -7900,7 +7900,42 @@ func check_calls():
 	assert(ui.page=="calls")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="halt")
-	ui.close()
+	press("The last call")
+	press("Watch at Juniper")
+	var party = game.bluff.party
+	assert(game.at_concert() and "Space to replay" in ui.instruction.text)
+	assert(party.greeting==party.CONCERT and party.is_processing())
+	party.set_process(false)
+	for start in 4:
+		for direction in [1,2]:
+			var order := [start,start^direction,start^3,start^(3^direction)]
+			party.perform(order)
+			party.set_process(false)
+			for k in 4:
+				party.concert(k+.47)
+				for actor in party.actors:
+					assert(actor[3]==(actor[0]==order[k]))
+				if not render: continue
+				var snout: Vector3 = party.batches[2].get_instance_transform(party.skull+2).origin
+				assert((snout.x-party.head_rest[2].origin.x)*party.SPOTS[order[k]]>0.)
+				assert(party.batches[2].get_instance_transform(party.paw+1).origin.y>.08)
+			party._process(4.4)
+			assert(party.greeting<0 and not party.is_processing())
+			for actor in party.actors: assert(not actor[3])
+			if render: assert(party.batches[2].get_instance_transform(party.paw).is_equal_approx(party.paw_rest[0]))
+	var muted: bool = game.muted
+	game.muted = true
+	case_key(KEY_SPACE)
+	assert(party.parts==calls.order and party.greeting==party.CONCERT)
+	party.set_process(false)
+	party.concert(.47)
+	await capture("call-platform")
+	game.muted = muted
+	case_key(KEY_U)
+	assert(ui.page=="calls" and party.greeting<0 and not party.is_processing())
+	press("Visit "+book.NAMES[book.namesake()])
+	assert(game.at_puppy() and not game.at_concert())
+	game.halt_view()
 
 func check_town_tunes():
 	game.free()

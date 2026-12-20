@@ -566,6 +566,10 @@ Choose **Play the tune** to hear the parts you have picked. **Undo last part** l
 
 Each trip dates a bar of music. **Read the verses** brings back earlier stories. The last guest determines [how the evening ends](docs/call-finale.png). There are eight arrangements and four endings. [Hear Inez, Lila, Ben and Will in that order](docs/last-call.mp3).
 
+After the fourth trip choose **Watch at Juniper**. The [four guests](docs/quartet.png) take turns whistling in the order you booked them. The porter turns toward each guest and keeps time with one paw. Use **Space** to replay, **U** to return to the score, **L** for lantern light and **H** to hide the controls. The movement still plays when muted or when station music is off. [Watch the evening performance with sound](docs/quartet.mp4).
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/chorus.gd -- --integration` on a Linux Vulkan display to compare rest and performance in daylight and dusk. The animated poses use the existing meshes. All 18 software Vulkan captures had 20 visible draw calls. Shadow calls stayed at six on Eco and seven on Balanced and Ultra. The counts exclude CPU animation cost and do not predict Mac frame rates. Use `godot --resolution 1280x720 --write-movie build/quartet.avi --fixed-fps 24 -s tests/chorus.gd -- --integration --film` for a recording.
+
 Run `python3 tests/porter_call.py` to regenerate the four one-second phrases and the original portrait call. After import, run `godot --write-movie build/last-call.avi --fixed-fps 24 -s tests/call_song.gd` to record the example through Godot’s mixer. The recording uses a blank frame.
 
 ### Juniper portrait detail

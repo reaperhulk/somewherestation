@@ -126,7 +126,10 @@ func page(ui, previous: String):
 		else: ui.copy("Finish the donation or photograph first.")
 	else:
 		ui.copy(ENDINGS[order.back()])
-		ui.button(ui.sheet,"Visit "+book.NAMES[book.namesake()],ui.view.bind(ui.game.puppy_view))
+		var visits := HBoxContainer.new()
+		ui.sheet.add_child(visits)
+		ui.button(visits,"Watch at Juniper",ui.view.bind(ui.game.concert_view),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(visits,"Visit "+book.NAMES[book.namesake()],ui.view.bind(ui.game.puppy_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if order:
 		var actions := HBoxContainer.new()
 		ui.sheet.add_child(actions)

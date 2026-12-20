@@ -531,6 +531,9 @@ func update():
 	match game.print_side():
 		-1: hint = "Porter’s receipt    •    Space for Rosa’s print    /    U for Torn tags"
 		1: hint = "Rosa’s print    •    Space for the receipt    /    U for Torn tags"
+	if game.at_concert():
+		hint = "The last call    •    Space to replay    /    U for the score"
+		if game.muted or not game.porch_music.level: hint += "    •    Music off"
 	if game.at_puppy():
 		var dog: String = s.juniper.NAMES[s.juniper.namesake()] if s.juniper.pieces() else "the dog"
 		hint = "Space to call "+dog+"    •    U for The fifth signature"
@@ -654,6 +657,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if game.concert_hint: game.stop_calls()
 	if which not in ["errands","planner"]: notes.trains.return_key = -1
 	if game.scenery.theatre and game.scenery.theatre.tune: game.scenery.theatre.stop(game)
 	if game.polka: game.polka.stop(game)

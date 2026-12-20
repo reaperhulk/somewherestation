@@ -146,8 +146,11 @@ func greet(t: float, duration: float, train: bool):
 	var fade := smoothstep(.02,.32,t)*(1.-smoothstep(duration-.52,duration,t))
 	var turn := lerpf(.48,-.51,smoothstep(.3,2.4,t)) if train else -.4
 	var tilt := .27*sin(3.4*t-.6)
-	var head := pivot(Vector3.UP,turn*fade,NECK)*pivot(Vector3.BACK,tilt*fade,NECK)
 	var lift := smoothstep(.39,.74,t)*(1.-smoothstep(1.34,1.71,t))
+	dog_pose(t,fade,turn,tilt,lift)
+
+func dog_pose(t: float, fade: float, turn: float, tilt: float, lift: float):
+	var head := pivot(Vector3.UP,turn*fade,NECK)*pivot(Vector3.BACK,tilt*fade,NECK)
 	var leg := pivot(Vector3.BACK,lift*(1.03+.09*sin(14.*t)),Vector3(.106,.158,.462))
 	for i in paw_rest.size():
 		batches[2].set_instance_transform(paw+i,leg*paw_rest[i])
@@ -164,6 +167,10 @@ func stop_visit():
 	greet(0.,2.4,false)
 
 func _process(delta):
+	if greeting==CONCERT:
+		elapsed += delta
+		concert(elapsed)
+		return
 	super._process(delta)
 	if greeting>=0: greet(elapsed,2.4,false)
 
@@ -177,3 +184,56 @@ func arrival(seconds: float):
 		var lift := smoothstep(0.,.45,t)*(1.-smoothstep(2.15,2.62,t))
 		pose(actor,lift,.21*lift,t*9.)
 	greet(seconds,3.,true)
+
+const CONCERT := 101
+var parts := []
+
+func perform(order: Array):
+	visit(CONCERT)
+	parts = order.duplicate()
+	concert(0.)
+
+# Rotate each sleeve about its seam. Bring the elbow forward before
+# folding the forearm, keeping the fingers clear of the coat buttons.
+func whistle_pose(actor: Array, amount: float, nod: float):
+	if not amount:
+		if actor[3]: pose(actor,0.,0.,0.)
+		return
+	var root: Transform3D = actor[1]
+	var size: float = SIZES[actor[0]]
+	var shoulder := Vector3(.143,.681,-.017)*size
+	var elbow := Vector3(.167,.523,.02)*size
+	var down := (elbow-shoulder).normalized()
+	var reach := down.slerp(Vector3(.055,-.052,.145).normalized(),smoothstep(0.,.84,amount))
+	var bend := smoothstep(.13,1.,amount)
+	var up := Vector3(-.149,.123+.006*nod,.023).normalized()
+	var front := Vector3(.07,.02,1.).normalized()
+	var fore := down.slerp(front,bend*2.) if bend<.5 else front.slerp(up,bend*2.-1.)
+	var upper := Basis(Quaternion(down,reach))
+	var lower := Basis(Quaternion(down,fore))
+	var joint := shoulder+upper*(elbow-shoulder)
+	var arm := root*Transform3D(upper,shoulder-upper*shoulder)
+	var hand := root*Transform3D(lower,joint-lower*elbow)
+	var head := root*pivot(Vector3.RIGHT,amount*(.046+.045*nod),Vector3.UP*.699*size)
+	var joints := [root,arm,hand,head]
+	for piece in actor[2]:
+		batches[piece[0]].set_instance_transform(piece[1],joints[piece[3]]*piece[2])
+	actor[3] = true
+
+# Seekable choreography. Each guest gets a one-second bar, including
+# the short breath in which the next guest raises a hand.
+func concert(t: float):
+	if t>=4.3:
+		stop_visit()
+		return
+	var bar := clampi(floori(t),0,3)
+	var phase := t-bar
+	for actor in actors:
+		var local := t-parts.find(actor[0])
+		var lift := smoothstep(-.29,.03,local)*(1.-smoothstep(.79,1.1,local))
+		whistle_pose(actor,lift,sin(TAU*local*4.))
+	var prev: int = parts[maxi(0,bar-1)]
+	var look := lerpf(SPOTS[prev],SPOTS[parts[bar]],smoothstep(0.,.28,phase))
+	var fade := smoothstep(0.,.18,t)*(1.-smoothstep(4.,4.3,t))
+	var paw_beat := smoothstep(.1,.38,phase)*(1.-smoothstep(.62,.96,phase))
+	dog_pose(t,fade,.37*look,.16*sin(TAU*phase),paw_beat)
