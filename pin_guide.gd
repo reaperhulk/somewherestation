@@ -717,7 +717,9 @@ func _draw():
 		draw_tip(ui.s.yard.lending.ITEMS[selected],"Read story",-.07-ui.game.street.loans.CENTERS[selected].y)
 		return
 	if at_posters():
-		draw_tip(ui.s.TOWNS[selected],"Opening days",-.4)
+		var action := "Opening days"
+		if not ui.game.polka and not ui.game.porch_music.unavailable(ui.game): action += "    /    Space for polka"
+		draw_tip(ui.s.TOWNS[selected],action,-.4)
 		return
 	if at_toy():
 		var crew = ui.s.yard.repairs

@@ -3444,6 +3444,9 @@ func check_loads(s) -> bool:
 func check_opening_days(s) -> bool:
 	const Days = preload("res://opening_days.gd")
 	var variants := {}
+	var master: AudioStreamWAV = load("res://audio/west_wall.wav")
+	var parts := master.data
+	var stride := parts.size()/13
 	var source := "user://opening-days.cfg"
 	assert(s.save_game(source,1)==OK)
 	for mask in 8:
@@ -3478,6 +3481,16 @@ func check_opening_days(s) -> bool:
 			assert(s.yard.openings.pack()==after and s.yard.openings.active<0)
 			var pennant: int = (s.yard.openings.pennants()>>(3*town))&7
 			assert(pennant==guest+1+(4 if i>=3 else 0))
+		# Compare the arrangement against the recorded parts after reload.
+		var song := preload("res://wall_polka.gd").new(s.yard.openings)
+		var mix := song.tune.data
+		assert(mix.size()==7*stride)
+		for i in 7:
+			var town := (i+mask)%3
+			var job := 6 if i==6 else town+(3 if i>=3 else 0)
+			assert(song.order[i]==job)
+			var phrase := 12 if i==6 else job*2+((mask>>town)&1)
+			assert(mix.slice(i*stride,(i+1)*stride)==parts.slice(phrase*stride,(phrase+1)*stride))
 		assert(not variants.has(s.yard.openings.pennants()))
 		variants[s.yard.openings.pennants()] = true
 		assert(s.yard.openings.dates.find(s.yard.openings.dates.max())==3+(5+mask)%3)

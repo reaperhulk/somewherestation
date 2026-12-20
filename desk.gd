@@ -526,6 +526,8 @@ func update():
 			hint = "5   Town    /    Build the freight office for $%d"%s.COSTS[0]
 			if s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
 		hint = "First train    +$%d    •    "%s.register.total(0)+hint
+	if game.polka and game.polka.active>=0:
+		hint = "West Wall Polka    /    "+game.polka.captions[game.polka.active]+"    •    Space to stop"
 	if game.nocturne and game.nocturne.active>=0:
 		var phrase: int = game.nocturne.active
 		var title: String = "Home together" if phrase==game.nocturne.CODA else s.postmarks.rounds.TITLES[phrase]
@@ -636,6 +638,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if game.polka: game.polka.stop(game)
 	if game.scenery.counter.song: game.scenery.counter.end_song(game)
 	if logbook: register_tab = logbook.chosen
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass"]:

@@ -762,6 +762,10 @@ Long loads four through six let you send a keepsake to the town that missed each
 
 After the first opening, choose [**West wall**](docs/posters-street.png) to see the [freight office posters](docs/posters.png). Each town gets a permanent spot. The guest changes the picture and the byline. Once a gift leaves, a gold slip records what you sent and where it went. [Another set of guests](docs/posters-alt.png) tells a different story. Click a poster or use **←** and **→** followed by **Return** to read the account or plan the gift. **Esc** takes you back to the wall. Returning players get their prints from the invitations and dates in their save.
 
+Press **Space** at the posters to play or stop the [West Wall Polka](docs/west-wall.mp3). You can also start it from a completed opening’s page. Edith brings hammered strings, Inés a flute and Mr. Bell a cornet. The guest plays the opening. When a keepsake arrives, the town that missed the party answers. Follow the light from the poster to the [gold slip](docs/wall-reply.png) and watch for [the trio](docs/wall-trio.png) at the end.
+
+The first invitation gives you eight seconds of music. Each additional trip adds four seconds, in departure order. For the recording, invite Inés to Red Bluff, Mr. Bell to Cottonwood and Edith to Silver Bend, then send the three gifts in that same order. Changing a guest swaps both the opening and reply instruments. Reading a poster or leaving the wall stops the music. The tune follows **Sound** and **Station music** in Settings.
+
 Choose **See the pennants** to visit the [wooden train at the freight office](docs/opening-gold.png). Each flag takes the color of the visiting town. A gold pin marks the onward gift. Select a car with the arrow keys and press **U** to read both entries or plan the next journey. **Esc** returns to the train.
 
 ### Answer the letters
@@ -1439,6 +1443,8 @@ The Linux sound test covers both pencil marks, page turns, punches, unfolding, o
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
 Run `python3 tests/pass_art.py` to set the conductor’s pass. Its punched cells expose the counter through twelve-sided holes. The counter reuses the same mesh between punches. Turning the pass swaps its printed face. A nine-bit mask selects plain or stamped artwork at each cutout without adding geometry or another draw. A 1280 × 720 Balanced check at dusk on Linux software Vulkan recorded 12 camera draw calls and 41,502 visible primitives on each face. At 960 × 540 on Linux software Vulkan, twelve paired images across Eco, Balanced and Ultra showed unchanged draw calls with and without the paper. Four punches added 114 primitives and the complete card added 224. The card shares the counter’s eight-unit visibility limit. These measurements do not predict Mac frame times.
+
+Run `python3 tests/wall_music.py` with NumPy and FFmpeg to rebuild the West Wall Polka and its listening copy. Keep the stereo WAV at 24 kHz with compression disabled. The game assembles four-bar sections on demand. Each one ends on A before the next starts on D. The last section resolves to D. The campaign test compares the played samples with the source after restoring all eight guest combinations.
 
 Run `python3 tests/nocturne_music.py` with NumPy and FFmpeg to regenerate the seven stereo phrases and the listening copy. Keep the 24 kHz WAV import uncompressed. Each phrase spans two bars of 6/8 at 80 dotted quarter notes per minute.
 

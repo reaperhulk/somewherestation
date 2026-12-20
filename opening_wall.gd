@@ -46,8 +46,8 @@ func mount(days):
 			press.add_vertex(base+Vector3(0,256-p.y,p.x-192)*SCALE)
 		for i in [0,1,2,0,2,3]: press.add_index((towns.size()-1)*4+i)
 	if not material_override:
-		var paper := StandardMaterial3D.new()
-		paper.albedo_texture = PRINT
-		paper.roughness = .94
+		var paper := ShaderMaterial.new()
+		paper.shader = preload("res://west_wall.gdshader")
+		paper.set_shader_parameter("posters",PRINT)
 		material_override = paper
 	mesh = press.commit()

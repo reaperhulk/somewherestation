@@ -155,6 +155,10 @@ func page(ui):
 		preview.disabled = s.district.pledge>=0
 		preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(actions,"Set aside",choose.bind(ui,-1,-1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if dates[town] and active<0:
+		var off: bool = ui.game.porch_music.unavailable(ui.game)
+		var song := "West Wall Polka    /    "+("Music off" if off else "Play %d of 6"%(6-dates.count(0)))
+		ui.button(ui.sheet,song,ui.view.bind(ui.game.play_polka),ui.RED).disabled = off
 	var back := HBoxContainer.new()
 	ui.sheet.add_child(back)
 	var wall: bool = ui.guide.at_posters()

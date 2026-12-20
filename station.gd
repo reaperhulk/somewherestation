@@ -134,6 +134,7 @@ var darkroom := preload("res://darkroom.gd").new()
 var desk := preload("res://desk.gd").new()
 var display := preload("res://display_options.gd").new()
 var nocturne
+var polka
 var porch_music := preload("res://porch_music.gd").new()
 var quality := 1
 var args := OS.get_cmdline_user_args()
@@ -1249,6 +1250,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_SPACE and desk.page=="" and desk.guide.at_posters() and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			play_polka()
+			return
 		if event.keycode==KEY_SPACE and desk.page=="" and focus==desk.guide.seal_center(9) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			play_nocturne()
 			return
@@ -2397,6 +2401,16 @@ func loan_view():
 	pitch = .069
 	update_view()
 
+func play_polka():
+	if polka:
+		polka.stop(self)
+		return
+	if moving or not street or not street.posters or porch_music.unavailable(self): return
+	if not desk.guide.at_posters(): poster_view()
+	polka = preload("res://wall_polka.gd").new(service.yard.openings)
+	porch_music.begin(self,polka.tune)
+	polka.sync(self)
+
 func poster_view():
 	street_view()
 	porch = 0
@@ -2898,6 +2912,7 @@ func _process(delta):
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
 	if nocturne: nocturne.sync(self)
+	if polka: polka.sync(self)
 	if scenery.counter.song: scenery.counter.sync_song(self)
 	if service.relay.performance: service.relay.sync(porch_music,cars[1].bunker)
 	if special is FirstBells:
