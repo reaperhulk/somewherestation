@@ -1,6 +1,7 @@
 extends Control
 
 # A timetable diagram. Positions are schematic, with north up.
+const FirstBells = preload("res://first_bells.gd")
 const INK := Color("183939")
 const PAPER := Color("ffedbf")
 const GOLD := Color("e5b266")
@@ -75,8 +76,10 @@ func build(ui, songs: bool):
 		if s.stamps[1]==3: link(ui,music,"Orchard songbook","orchard")
 		var cups: bool = built[1] and s.packing.dates.size()==3
 		var waltz: bool = s.mailbag.post.dates.size()==4
-		if cups or s.seeds.dates.size()==4 or waltz:
+		var bells := FirstBells.opened(s)>=0
+		if cups or s.seeds.dates.size()==4 or waltz or bells:
 			var counter := row(ui)
+			if bells: FirstBells.offer(ui,counter)
 			if waltz: link(ui,counter,"A Penny a Page","penny")
 			if cups: link(ui,counter,"Three tin cups    /    %d of 3"%s.packing.verses,"packing")
 			if s.seeds.dates.size()==4: link(ui,counter,"Harvest quartet","harvest")
@@ -96,6 +99,8 @@ func build(ui, songs: bool):
 				var item = ui.button(last,title,ui.branch_jobs.choose.bind(ui,ticket),ui.RED if s.done==7 else ui.GREEN)
 				item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif s.album.selected>=0: ui.copy("Your photograph needs the local train. Close the map and depart with 4.")
+		elif FirstBells.opened(s)==s.day-1 and s.day>1:
+			FirstBells.offer(ui,row(ui))
 		elif surveyed!=built: ui.copy("Choose a dotted stop to plan the deliveries that open it.")
 		elif s.done==7: ui.copy("Choose a ready stop to check its timetable. Press 4 from the station for the local.")
 		elif laid.has(false): ui.copy("Choose a stop to see its timetable or help open the line. Dotted track shows the survey.")

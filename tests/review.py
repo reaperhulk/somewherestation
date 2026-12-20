@@ -56,7 +56,7 @@ if "--preview" in sys.argv:
 sections = {
     "Around the railway": "diorama sandstone sandstone-arch east-tunnel-eco east-tunnel east-tunnel-ultra trestle creek trackside rail-joint engine pilot pilot-beam headlamp headlamp-ride headlamp-dusk spark-arrestor boiler-jacket valve-chest engine-bell-0 engine-bell-1 whistle-rest whistle-first whistle-gap whistle-second driving-wheels rods-moving engineer engineer-cap cab-roof valley-railway fireman-cap crew-wave cab cylinder-steam fireman express wick-day wick-dusk clock-parked clock-day clock-dusk keeper-waiting baggage-cart trunk-ends keeper-waving keeper-signal keeper-fold keeper-lowering keeper-blink keeper-dusk ticket-window ticket-window-dusk goods-door goods-door-dusk goods-door-town mail-slots oil-lamp lamp-chimney lamp-orbit lamplight",
     "Ticket counter": "ticket-office counter-empty counter-pair counter-bell",
-    "Valley railway map": "survey-map two-lines two-days two-ready two-invitation two-open map-header full-map last-connections both-stops both-ticket both-open music-map extended-map extended-music extended-board orchard-board",
+    "Valley railway map": "survey-map two-lines two-days two-ready two-invitation two-open bells-school bells-brass bells-pupils bells-valley map-header full-map last-connections both-stops both-ticket both-open music-map extended-map extended-music extended-board orchard-board",
     "Town work": "town-work town-work-more work-ticket work-ready",
     "The traveling players": "players-board players-first players-premiere players-letter players-duet players-return players-muted bill-river bill-spur bill-owl",
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare office-return office-budget store-route station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete town letters dedication transfer-ticket night",
@@ -203,6 +203,9 @@ for version, lead in [("coach", "Flute"), ("tins", "Harmonica")]:
     if (build / f"reel-{version}.mp3").is_file():
         gallery.append(f'<h2>The Seed Tin Reel · {lead} first</h2>'
                        f'<audio controls preload="none" aria-label="{lead} first" src="reel-{version}.mp3"></audio>')
+if (build / "first-bells.mp3").is_file():
+    gallery.append('<h2>Two First Bells · Cottonwood and Silver Bend</h2>'
+                   '<audio controls preload="none" aria-label="Two First Bells" src="first-bells.mp3"></audio>')
 if (build / "penny.mp3").is_file():
     gallery.append('<h2>A Penny a Page · Freight first, alternating</h2>'
                    '<audio controls preload="none" aria-label="A Penny a Page" src="penny.mp3"></audio>')

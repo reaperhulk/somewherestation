@@ -105,6 +105,7 @@ var focus := Vector3(0,1,1)
 var yaw := -0.31
 var pitch := 0.59
 var distance := 48.5
+const FirstBells = preload("res://first_bells.gd")
 var special
 var projection
 var journey := 0.0
@@ -2696,6 +2697,9 @@ func _process(delta):
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if special is FirstBells:
+		special.advance(delta)
+		return
 	if bend_stop: bend_stop.sync(self)
 	if cottonwood and cottonwood.stage>=2: cottonwood.plots.players.sync(cottonwood.plots,porch_music,camera)
 	if conductor:

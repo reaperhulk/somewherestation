@@ -210,6 +210,18 @@ func sash(center: Vector3, yaw: float):
 	part(center,Vector3(.798,1.22,.068),"ffe0ac",angle,5)
 	part(center+Vector3.BACK.rotated(Vector3.UP,yaw)*.037,Vector3(.68,1.11,.038),"213b43",angle,5,15)
 
+var bell_parts := []
+var bell_angle := 0.
+const BELL := Vector3(23.72,3.44,-.11)
+
+func swing_bell(angle: float):
+	if angle==bell_angle: return
+	bell_angle = angle
+	var pivot := BELL+Vector3.UP*.324
+	var axis := Basis(Vector3.BACK,angle)
+	var turn := Transform3D(axis,pivot-axis*pivot)
+	for piece in bell_parts: batches[1].set_instance_transform(piece[0],turn*piece[1])
+
 func school(people: bool, goods: bool):
 	var p := Vector3(23.72,0,-.69)
 	var trim := "ffe0ac"
@@ -243,7 +255,7 @@ func school(people: bool, goods: bool):
 	part(p+Vector3(0,1.105,1.022),Vector3(.85,1.71,.12),trim)
 	part(p+Vector3(0,1.06,1.095),Vector3(.687,1.61,.074),GREEN)
 	part(p+Vector3(.235,1.01,1.15),Vector3.ONE*.079,BRASS,Vector3.ZERO,2)
-	var bell := p+Vector3(0,3.44,.58)
+	var bell := BELL
 	for y in [-.36,.36]:
 		part(bell+Vector3.UP*y,Vector3(.89,.113,.85),trim)
 	for x in [-.316,.316]:
@@ -253,6 +265,8 @@ func school(people: bool, goods: bool):
 	part(bell+Vector3.UP*.17,Vector3(.067,.317,.067),IRON)
 	part(bell,Vector3(.37,.31,.37),BRASS,Vector3.ZERO,1,20)
 	part(bell-Vector3.UP*.146,Vector3(.46,.064,.46),BRASS,Vector3.ZERO,1)
+	for j in range(groups[1].size()-3,groups[1].size()):
+		bell_parts.append([j,groups[1][j][0]])
 	if goods:
 		for i in (2 if people else 6):
 			if people and recital[1-i]: continue

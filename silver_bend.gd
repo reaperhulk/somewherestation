@@ -148,12 +148,12 @@ func rest():
 	for i in 3: town.conduct(i,0.)
 	performing = false
 
-func phrase(seconds: float):
+func phrase(seconds: float, horns := SCORE.HORNS):
 	performing = true
 	for i in 3:
 		var lift := 0.
 		var accent := 0.
-		for cue in SCORE.HORNS[i]:
+		for cue in horns[i]:
 			var beat: float = seconds-cue[0]
 			if beat<-.19: break
 			if seconds>cue[1]+.21: continue

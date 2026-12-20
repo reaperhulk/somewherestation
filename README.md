@@ -55,6 +55,10 @@ Before the northern and eastern stops open, the map also offers letters for work
 
 To open two lines together, finish Cottonwood’s corral while Silver Bend still needs its bandstand. If neither project has received a delivery, choose **Two lines / Pupils first** or **Two lines / Band first** on the map. The pupils travel with the sheet music for Silver Bend. The band travels with the desks for Cottonwood. Choose **Book today and pencil in tomorrow** to reserve the first local and save a reminder for the second. After the first return, choose **A → Open Cottonwood and Silver Bend** to book the other half. Both stops open when that train returns. The same shortcut works if you arranged the first trip yourself.
 
+When the second stop opens, choose **Two First Bells** on the map. The school bell calls across the valley, the bandstand answers and the pupils play along. This 16-second visit uses your current railway, so later replays show the gardens and buildings you have added. **Space** pauses, **M** toggles sound and **Esc** returns early. The visit costs no fares or railway days.
+
+Replay it at **A → Music of the valley → Two First Bells**. Opening the two stops on different days works too. The Linux gallery includes the music and all four views. Run `python3 tests/first_bells.py` to regenerate the recording and brass cues.
+
 Two more stops appear as dotted tracks. After the fifth Bluff Street shop, **Juniper Halt** shows how many of the ten return parcels you’ve delivered. After Cottonwood’s third stamp, **Cider Flats** counts the six apple varieties. Choose either stop to plan the remaining work. When its track turns solid, the same button opens the timetable. The packing house jobs appear beside the other routes, and **Music of the valley** links to *Three Tin Cups* after the third job.
 
 When one train can finish the harvest or deliver the tenth parcel, **A** offers a ticket to open the stop. If the parcel is still at the shop, choose **Collect the last parcel** first and check the map again after the train returns. The shortcuts respect your bookings and today’s penciled plan. Finish a donation or timed photograph first.

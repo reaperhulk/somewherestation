@@ -20,6 +20,8 @@ ffmpeg -v error -y -i audio/window_light.ogg -b:a 192k -metadata title="Window L
   -metadata album="Somewhere Station" build/window-light.mp3
 ffmpeg -v error -y -i audio/penny_fpfp.ogg -b:a 192k -metadata title="A Penny a Page" \
   -metadata album="Somewhere Station" build/penny.mp3
+ffmpeg -v error -y -i audio/first_bells.ogg -b:a 192k -metadata title="Two First Bells" \
+  -metadata album="Somewhere Station" build/first-bells.mp3
 for lead in coach tins; do
   ffmpeg -v error -y -i "audio/reel_${lead}.ogg" -b:a 192k -metadata title="The Seed Tin Reel" \
     -metadata album="Somewhere Station" "build/reel-${lead}.mp3"
