@@ -23,7 +23,8 @@ func run():
 	var s = game.service
 	s.stamps = [3,3,3]
 	var square := "--square" in OS.get_cmdline_user_args()
-	if square: s.seeds.dates = [9,10,11,12]
+	var school := "--school" in OS.get_cmdline_user_args()
+	if square or school: s.seeds.dates = [9,10,11,12]
 	s.day = 16
 	s.level = 3
 	s.bluff_street.dates = [4,5,6,7,8]
@@ -37,8 +38,15 @@ func run():
 	paused = true
 	print("Columns: visible calls, visible primitives, shadow calls, shadow primitives")
 	var shots := ["clinic","garden","fountain","band"] if square else ["whole","chimes","west","east","lift"]
+	if school: shots = ["duet","school"]
 	for shot in shots:
 		match shot:
+			"duet":
+				game.players_view()
+				game.distance = 3.2
+				# Freeze both instruments on the same beat in every capture.
+				game.cottonwood.plots.players.perform(game.cottonwood.plots,2,3.85)
+			"school": s.seeds.visit(game,false)
 			"clinic": game.bend_stop.clinic_view(game)
 			"garden": s.seeds.visit(game,true)
 			"fountain": game.bend_stop.fountain_view(game)
