@@ -15,13 +15,17 @@ var ticket_origin := "branch_jobs"
 
 # Give dispatch's eligibility checks a proposed manifest and a full
 # tender. All project data stays read-only, including tomorrow's plan.
-func ranked(s) -> Array:
+# The departures board needs only the current pair. Keep work shared
+# by every service out of its individual route descriptions.
+func ranked(s, departures_for := {}) -> Array:
+	var departure_key: int = -1 if departures_for.is_empty() else s.manifest[0]*3+s.manifest[1]
 	var rows := []
 	if s.district.pledge>=0 or s.album.selected>=0: return rows
 	var trip := {"celebrated":s.celebrated,"mailbag":s.mailbag,"done":7,"day":s.day,"level":s.level,"stamps":s.stamps,"album":s.album,
 		"district":s.district,"little":s.little,"bluff_street":s.bluff_street,
 		"parcels":s.parcels,"concert":s.concert,"orchard":s.orchard,"seeds":s.seeds}
 	for key in 9:
+		if departure_key>=0 and key!=departure_key: continue
 		var p := key/3
 		var f := key%3
 		trip.manifest = [p,f]
@@ -98,10 +102,20 @@ func ranked(s) -> Array:
 			jobs.flyer = [s.seeds.lamp_job(key)]+east+visitors
 		if Limited.eligible(trip) and (through.size() or (west.size() and east.size())):
 			jobs.limited = west+east+through
+		if departure_key>=0:
+			common.clear()
+			# Routes omitted from Town work as duplicates still run.
+			jobs.local = outbound
+			if not jobs.has("limited"): jobs.limited = west+east+through
+			if not jobs.has("canyon"): jobs.canyon = west
+			if not jobs.has("flyer"): jobs.flyer = east+visitors
+			if not jobs.has("flats"): jobs.flats = east+visitors
 		for train in jobs:
-			if jobs[train].is_empty() and (train!=ordinary or common.is_empty()): continue
+			if departure_key>=0 and not departures_for.has(train): continue
+			if departure_key<0 and jobs[train].is_empty() and (train!=ordinary or common.is_empty()): continue
 			var list: Array = jobs[train]+common
 			if train in ["east","flyer","flats"]: list.append_array(outbound)
+			if list.is_empty(): continue
 			var rank := (0 if change else 1000)+list.size()*10-key
 			var offer := {"key":key,"train":train,"items":list,"change":change,"rank":rank}
 			if train=="east" and reel>=0: offer.reel = reel
@@ -220,12 +234,15 @@ func fill(ui):
 
 func depart(ui):
 	if ui.game.moving or ui.s.done!=7 or ui.s.manifest!=[selected.key/3,selected.key%3]: return
-	match selected.train:
+	if selected.train=="flats" and not ui.s.packing.ready(ui.s): return
+	dispatch(ui,selected.train)
+
+func dispatch(ui, train: String):
+	match train:
 		"canyon": ui.game.run_mail()
 		"west": ui.game.run_west()
 		"east": ui.game.run_east()
-		"flats":
-			if ui.s.packing.ready(ui.s): ui.game.run_east(false,true)
+		"flats": ui.game.run_east(false,true)
 		"flyer": ui.game.run_flyer()
 		"limited": ui.game.run_through()
 		"halt": ui.game.run_west(true,true)
@@ -292,3 +309,55 @@ func ticket(ui):
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
 	var back := {"reel":"The Seed Tin Reel","atlas":"Railway map","bend":"Silver Bend","playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","branch_jobs":"Town work"}
 	ui.button(ui.sheet,back[ticket_origin],ui.open.bind(ticket_origin),ui.INK)
+
+# Only check the primary lines on HUD refresh. Through services need
+# two of them and Juniper can also take a pair with no western fare.
+func has_choice(s) -> bool:
+	return s.done==7 and (Bend.eligible(s) or East.eligible(s) or West.eligible(s) or s.juniper.booking(s)>=0)
+
+func stops(s, flats: bool) -> Dictionary:
+	var choices := {"local":"Around the valley without a stop"}
+	if Bend.eligible(s):
+		choices["bend"] = "Freight at the cable lift" if s.manifest[1]==2 else "Passengers below the bandstand"
+	if West.eligible(s):
+		choices["west"] = "Freight at the Red Bluff dock" if s.manifest[1]==0 else "Passengers at Red Bluff"
+	if East.eligible(s):
+		choices["east"] = ("Freight" if s.manifest[1]==1 else "Passengers")+" at Cottonwood School"
+	if s.juniper.booking(s)>=0: choices["halt"] = "Coach stop at the picnic platform"
+	if Limited.mail_ready(s): choices["canyon"] = "Red Bluff, then Silver Bend"
+	if s.seeds.ready(s): choices["flyer"] = "Silver Bend, then Cottonwood"
+	if flats and East.eligible(s): choices["flats"] = "Water at Cider Flats, then Cottonwood"
+	if Limited.eligible(s): choices["limited"] = "Red Bluff, then Cottonwood"
+	return choices
+
+func departures(ui):
+	var s = ui.s
+	var key: int = s.manifest[0]*3+s.manifest[1]
+	var options := stops(s,ui.game.flats!=null)
+	ui.heading("Departures    /    Day %d"%s.day)
+	ui.label(ui.sheet,"%s passengers    •    %s freight    •    +$%d on any train"%[s.TOWNS[key/3],s.TOWNS[key%3],s.quote()],17,ui.INK)
+	var awards: Array = s.charter.awards(s,key/3,key%3)
+	if awards: ui.label(ui.sheet,"Stamps on every route    /    "+" and ".join(awards),16,ui.GREEN,true)
+	ui.copy("Choose a train to depart. Every route takes one day.")
+	var work := {}
+	for offer in ranked(s,options):
+		work[offer.train] = offer.items[0]
+	for train in options:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",16)
+		ui.sheet.add_child(row)
+		var choice = ui.button(row,TRAINS[train],leave.bind(ui,train,key),ui.RED if train=="local" else ui.GREEN)
+		choice.custom_minimum_size.x = 194
+		var clock = ui.label(row,TIMES[train]+" s",16,ui.RED,true)
+		clock.custom_minimum_size.x = 68
+		var detail := VBoxContainer.new()
+		detail.add_theme_constant_override("separation",1)
+		detail.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(detail)
+		ui.label(detail,options[train],16,ui.INK)
+		if work.has(train): ui.label(detail,work[train],15,ui.GREEN,true)
+	ui.button(ui.sheet,"Keep my tickets    /    Esc",ui.close,ui.INK)
+
+func leave(ui, train: String, key: int):
+	if ui.page!="departures" or ui.game.moving or ui.s.done!=7 or ui.s.manifest!=[key/3,key%3]: return
+	if train in stops(ui.s,ui.game.flats!=null): dispatch(ui,train)

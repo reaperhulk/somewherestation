@@ -82,6 +82,7 @@ var progress := ProgressBar.new()
 var left: Label
 var menu: Button
 var views: Button
+var routes_button: Button
 var map_button: Button
 var ride_map := preload("res://ride_map.gd").new()
 var map_return := ""
@@ -225,6 +226,8 @@ func build(station):
 		actions.append(item)
 	west_button = button(footer,"6   Red Bluff",open.bind("west"))
 	west_button.hide()
+	routes_button = button(footer,"Routes\nShift 4",open.bind("departures"))
+	routes_button.hide()
 	add_child(guide)
 	guide.setup(self)
 	add_child(cover)
@@ -528,8 +531,9 @@ func update():
 		elif s.bluff_street.invitation(s)>=0: west_button.text += "\nInvitation"
 	actions[3].disabled = game.moving or s.done!=7
 	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
-	if not game.moving and game.East.eligible(s): actions[3].text += "\nShift E   East line"
-	elif not game.moving and game.Bend.eligible(s): actions[3].text += "\nShift B   Silver Bend"
+	routes_button.visible = not game.moving and branch_jobs.has_choice(s)
+	if routes_button.visible:
+		actions[3].text = "4   Local   +$%d\n14 seconds"%s.quote()
 	actions[4].text = "5   Town"+("   •   Build" if s.ready_to_build() else "")
 	if s.celebrated:
 		for i in 3:
@@ -587,7 +591,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[west_button,menu,views,ride_map.platform,ride_map.engine,map_button,plan_button,books_button,log_button]:
+	for item in actions+[west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,map_button,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
@@ -668,6 +672,7 @@ func open(which: String):
 			s.players.letters(self)
 		"review":
 			s.players.review(self)
+		"departures": branch_jobs.departures(self)
 		"branch_jobs":
 			branch_jobs.build(self,previous)
 		"job_ticket":
@@ -1287,7 +1292,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap: choices.append_array(item.links)
-		if page in ["basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

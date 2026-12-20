@@ -1589,6 +1589,10 @@ func _unhandled_input(event):
 			desk.open("west")
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode>=KEY_1 and event.keycode<=KEY_5:
+			if event.keycode==KEY_4 and event.shift_pressed:
+				if desk.routes_button.visible and not event.is_command_or_control_pressed() and not event.alt_pressed:
+					desk.open("departures")
+				return
 			desk.choose(event.keycode-KEY_1)
 			return
 	if desk.page!="":

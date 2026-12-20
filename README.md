@@ -50,7 +50,13 @@ Press **5** to open Town. When a project is ready, check how much will remain in
 
 Press **Shift P** while parked, or choose **Views → Ticket counter**. Click the cream passenger ticket on the left or the salmon freight bill on the right. Pick a destination and its name appears on the card. Change either fare until departure. The counter and the planner share the same bookings, including after you continue a saved game.
 
-Ring the brass bell between the cards to call for water. Once the tender is full you can still ring the bell. To use the counter from the keyboard, move between the cards and bell with **←** and **→** and press **Return**. **1**, **2** and **3** also work here. Depart with **4** or open the map to pick a branch. Press **Home** to see the whole railway again.
+Ring the brass bell between the cards to call for water. Once the tender is full you can still ring the bell. To use the counter from the keyboard, move between the cards and bell with **←** and **→** and press **Return**. **1**, **2** and **3** also work here. Press **4** to send the local or **Shift 4** to compare available trains. Press **Home** to see the whole railway again.
+
+### Choose a departure
+
+Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.
+
+For example, finish the bandstand and schoolhouse, then book Cottonwood passengers and Silver Bend freight. Take the local without stopping, watch the boxcar unload at the Silver Bend lift or bring the coach to the school. After the dedication the Orchard Flyer can call at both stops and start the seed exchange.
 
 ### Find a train or a song
 
@@ -1136,6 +1142,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Control | Action |
 | --- | --- |
 | 1–5 | Passengers, freight, water, depart, town. On the train, 1 opens a window seat, reunion, shared carriage or picnic conversation when available. |
+| Shift 4 | Compare departures for the current tickets once the tender is full. Use ↑ and ↓ to choose a train and Return to depart. |
 | Drag / Shift-drag or right drag / scroll | Orbit / pan / zoom |
 | Arrows / Shift-arrows / + or − | Orbit / pan / zoom with controls hidden or while composing a photograph |
 | Period / minus | Send a short or long tap while testing a telegraph line. |

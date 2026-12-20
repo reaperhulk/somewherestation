@@ -3092,6 +3092,7 @@ func run():
 	await check_east()
 	await check_orchard()
 	await check_star_relay()
+	await check_departures()
 	await check_charter_lines()
 	await check_bend()
 	await check_limited()
@@ -8144,6 +8145,84 @@ func check_orchard():
 	game.distance = 32.
 	game.update_view()
 	assert(game.garden_contact==Vector3.ZERO)
+
+func check_departures():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	assert(not ui.routes_button.visible)
+	s.level = 1
+	s.day = 5
+	s.stamps = [1,2,1]
+	s.funds = 42
+	s.charter.held = [0,2,1]
+	game.build_shop(1)
+	game.refresh()
+	ui.reserve(0,1)
+	ui.reserve(1,2)
+	case_key(KEY_4,true)
+	assert(ui.page=="" and not game.moving and not ui.routes_button.visible)
+	ui.choose(2)
+	assert(ui.routes_button.visible)
+	s.album.selected = 0
+	ui.update()
+	assert(not ui.routes_button.visible)
+	case_key(KEY_4,true)
+	assert(not game.moving and ui.page=="")
+	s.album.selected = -1
+	ui.update()
+	await capture("route-choice")
+	case_key(KEY_4,true)
+	assert(ui.page=="departures" and root.gui_get_focus_owner().text=="Local")
+	assert(ui.branch_jobs.stops(s,false).keys()==["local","bend","east"])
+	await capture("departures")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="" and s.done==7 and s.manifest==[1,2] and s.funds==42)
+	ui.routes_button.pressed.emit()
+	var fare: int = s.quote()
+	press("Schoolhouse Run")
+	assert(game.moving and game.east.active and not ui.routes_button.visible)
+	assert(s.day==6 and s.funds==42+fare and s.stamps==[1,3,2])
+	game._process(30.)
+	assert(not game.moving)
+	s.day = 40
+	s.level = 4
+	s.celebrated = true
+	s.stamps = [3,3,3]
+	s.bluff_street.dates = [3,4,5,6,7]
+	s.orchard.dates = [30,31,32,32,33,34]
+	for i in 10:
+		s.parcels.ledger.append([i/2,8+2*i,9+2*i,1+i%2])
+	game.build_shop(4)
+	game.refresh()
+	ui.reserve(0,1)
+	ui.reserve(1,2)
+	ui.choose(2)
+	assert(ui.branch_jobs.stops(s,true).keys()==["local","bend","east","halt","flyer","flats"])
+	case_key(KEY_4,true)
+	var rows := {}
+	for offer in ui.branch_jobs.ranked(s,ui.branch_jobs.stops(s,true)): rows[offer.train] = offer.items
+	assert(rows.flyer.has("Send the seed tins") and rows.halt.has("Build the tin roof"))
+	assert(not rows.has("local"))
+	if render: assert(root.get_visible_rect().encloses(ui.routes_button.get_global_rect()))
+	await capture("departures-full")
+	press("Keep my tickets")
+	ui.reserve(1,0)
+	assert(ui.branch_jobs.stops(s,true).keys()==["local","west","east","flats","limited"])
+	ui.reserve(0,2)
+	assert(ui.branch_jobs.stops(s,true).keys()==["local","bend","west","canyon"])
+	case_key(KEY_4,true)
+	press("Canyon Mail")
+	assert(game.moving and game.canyon.active and s.day==41)
+	game._process(32.)
+	ui.reserve(0,2)
+	ui.reserve(1,0)
+	ui.choose(2)
+	case_key(KEY_4)
+	assert(game.moving and not game.branch_line() and s.day==42)
 
 func check_charter_lines():
 	game.free()
