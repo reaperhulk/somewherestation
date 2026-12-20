@@ -2285,6 +2285,8 @@ func check_keeps(room,path: String):
 	assert(display.mesh==mesh)
 	await capture("keepers")
 	var chosen: int = display.volumes.find(room.kept(saved[0][1]))
+	case_key(KEY_B)
+	assert(ui.page=="bookplate" and ui.volume==5)
 	case_key(KEY_1+chosen)
 	assert(ui.page=="bookplate" and ui.volume==chosen)
 	await capture("inscription")
