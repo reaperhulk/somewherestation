@@ -56,18 +56,21 @@ func open(owner_panel):
 	var g = ui.game
 	g.landing.launch()
 	boat = g.landing.boat
-	g.focus = boat.NEAR.lerp(boat.FAR,.5)+Vector3.DOWN*.123
+	g.focus = boat.NEAR.lerp(boat.FAR,.5)+Vector3.DOWN*.095
 	g.yaw = -.1
 	g.pitch = .41
-	g.distance = 2.02
+	g.distance = 1.87
 	g.update_view()
 	refresh()
 
-func list(bits: int) -> String:
-	var loads := PackedStringArray()
+func names(bits: int) -> Array:
+	var loads := []
 	for i in book.LOADS[book.chapter].size():
 		if bits&(1<<i): loads.append(book.LOADS[book.chapter][i])
-	return ", ".join(loads) if loads else "—"
+	return loads
+
+func list(bits: int) -> String:
+	return ", ".join(names(bits)) if bits else "—"
 
 func refresh():
 	var k: int = book.chapter
@@ -99,7 +102,7 @@ func refresh():
 	replay.disabled = travel>0.
 	if not travel:
 		boat.sail(float(book.returning()))
-		boat.cargo(book.count(picked))
+		boat.cargo(names(picked))
 	panel.resize_panel()
 
 func hint():

@@ -101,6 +101,7 @@ func check_crossing():
 	case_key(KEY_C)
 	assert(panel.puzzle and panel.puzzle.sail.disabled)
 	var boat = panel.puzzle.boat
+	check_skiff_loads(boat,panel.puzzle)
 	var stones = game.scenery.scatter
 	var hull := AABB(Vector3(-.32,-.044,-.12),Vector3(.64,.20,.24))
 	var swept: AABB = AABB(hull.position+boat.FAR,hull.size+boat.NEAR-boat.FAR)
@@ -114,6 +115,11 @@ func check_crossing():
 	case_key(KEY_ENTER)
 	game._process(.43)
 	assert(panel.puzzle.travel>0. and boat.global_position.distance_to(boat.NEAR.lerp(boat.FAR,.5))<.001)
+	assert(boat.selected==["Hen"])
+	if render:
+		var shaft: Transform3D = boat.batches[0].get_instance_transform(boat.pole)
+		assert((shaft*Vector3(0,.11/.52,0)).distance_to(boat.GRIP)<.00001)
+		assert((shaft*Vector3(0,-.5,0)).z>.12)
 	await capture("skiff-first")
 	case_key(KEY_ESCAPE)
 	assert(not panel.puzzle and not game.landing.boat.visible)
@@ -141,4 +147,37 @@ func check_crossing():
 	await capture("skiff-earned")
 	case_key(KEY_ESCAPE)
 	assert(game.landing.boat.visible and not panel.puzzle)
+	assert(boat.selected.is_empty())
 	assert(before==[ui.s.day,ui.s.funds,ui.s.done,ui.s.manifest])
+
+func check_skiff_loads(boat,board):
+	var cases := 0
+	var keys := {}
+	for k in board.book.LOADS.size():
+		var options: Array = board.book.LOADS[k]
+		for mask in range(1,1<<options.size()):
+			if board.book.count(mask)>(1 if k==0 else 2): continue
+			var names := []
+			var used: Array = boat.empty.duplicate()
+			for j in options.size():
+				if not mask&(1<<j): continue
+				var kind: String = options[j]
+				var recipe: Array = boat.loads.fetch(kind)
+				var bottom := 1.
+				for shape in 3:
+					used[shape] += recipe[shape].size()
+					assert(used[shape]<=boat.batches[shape].instance_count)
+					for item in recipe[shape]:
+						var bounds: AABB = item[0]*AABB(-Vector3.ONE*.5,Vector3.ONE)
+						assert(maxf(absf(bounds.position.x),absf(bounds.end.x))<boat.PITCH*.5)
+						assert(maxf(absf(bounds.position.z),absf(bounds.end.z))<.075)
+						bottom = minf(bottom,bounds.position.y)
+				assert(absf(bottom)<.00001)
+				keys[kind] = true
+				names.append(kind)
+			boat.cargo(names)
+			for shape in 3: assert(boat.batches[shape].visible_instance_count==used[shape])
+			cases += 1
+	assert(keys.size()==14 and cases==39)
+	boat.cargo([])
+	for shape in 3: assert(boat.batches[shape].visible_instance_count==boat.empty[shape])

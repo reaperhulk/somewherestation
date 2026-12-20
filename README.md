@@ -453,14 +453,18 @@ After the Copper Hotel opens, choose **6 → Work the creek switch → B**. The 
 
 ### The Last Ferry
 
-After the fourth wire, open **6 → Work the creek switch → B → C** to take the ferryman’s place. Get everyone to the far bank without leaving a troublesome pair unattended. First comes a [fox, hen and sack of grain](docs/skiff.png). The next two parties use both cargo spaces. Look out for [a goat with a taste for mail](docs/skiff-goat.png).
+After the fourth wire, open **6 → Work the creek switch → B → C** to take the ferryman’s place. Get everyone to the far bank without leaving a troublesome pair unattended. First comes a [fox, hen and sack of grain](docs/skiff.png). The next two parties use both cargo spaces. Watch [the goat take her first three trips](docs/skiff.mp4) or see [the goat and roses aboard](docs/skiff-roses.png).
 
-- Click a load or press its number to put it aboard. Click again to unload it. The lists show who is on each bank. The skiff carries one crate per selected load.
+- Click a load or press its number to put it aboard. Click again to unload it. The lists show who is on each bank. All 14 loads have their own miniatures, from the blue ant tin to the [hat and folded map](docs/skiff-goat.png).
 - Press **Return** or **Space** to cross. You can row empty or bring something back. A warning explains unsafe departures. **H** suggests the first move of a shortest solution from the current banks.
 - **Z**, **Command-Z** or **Backspace** undo the last crossing. **T** restarts this party. **Esc** returns to the bell. Each crossing autosaves, even if you leave while the boat is moving. Unconfirmed selections stay off the record.
 - The goals are seven, seven and nine trips. Finish at any pace to keep the skiff at the landing. **Return** continues to the next party or starts another round. Best scores survive replays. The puzzles leave your tickets, funds and railway day alone.
 
 Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/ferry.gd -- --integration --pictures` to capture all four wires, the bell and the three crossings on Linux.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/skiff.gd -- --integration` for 18 cargo views across the three presets. All 39 possible selections are checked for deck contact, berth clearance and instance capacity in the ferry suite.
+
+Cargo reuses the skiff’s existing box, cylinder and sphere batches. At 720p on Linux software Vulkan, each sampled view kept 16 visible draw calls. The largest increase over the old crate view was 802 visible primitives for the goat and roses. The closer camera reduced shadow calls from 14/19/33 to 5/5/8 in these views. These counts describe the ferry close-up only. They do not predict frame rates on Apple silicon.
 
 ### Build Bluff Street
 
