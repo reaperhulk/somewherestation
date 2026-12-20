@@ -378,7 +378,7 @@ func serve(index: int) -> bool:
 	done |= 1<<index
 	return true
 
-func dispatch(west := false, east := false, canyon := false, water := false, flyer := false) -> int:
+func dispatch(west := false, east := false, canyon := false, water := false, flyer := false, bend := false) -> int:
 	if done != 7:
 		return 0
 	var charges := {}
@@ -389,7 +389,8 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	tags.board(self,manifest[1])
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
-	var notes := register.record(self,charges)
+	var train := register.line(self,west,east,canyon,water,flyer,bend)
+	var notes := register.record(self,charges,train)
 	var pip := register.seed_for(town,manifest[1]) if celebrated else -1
 	if east and not (west or flyer or water): seeds.reel.deliver(self,notes)
 	if flyer and east and not west: seeds.deliver(self,notes)
@@ -659,6 +660,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if players.dates.max() or players.prep.max():
 		data.set_value("station","players",players.dates+players.prep)
 	data.set_value("station","register",register.entries)
+	data.set_value("station","route_pass",register.punches)
 	if register.leaves.count(0)<9:
 		data.set_value("station","cab_notes",register.leaves)
 		if register.pips.max(): data.set_value("station","apple_pips",register.pips)
@@ -774,7 +776,7 @@ func try_restore(path: String) -> int:
 		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
 			return -1
 	day = state[0]
-	register.restore(data.get_value("station","register",[]),day)
+	register.restore(data.get_value("station","register",[]),day,data.get_value("station","route_pass",{}))
 	funds = state[1]
 	level = state[2]
 	bluff_street = preload("res://bluff_street.gd").new()

@@ -32,11 +32,24 @@ const MAX_CHARGES := 15
 # A maker can bring a tender star alongside any split booking.
 const MAX_NOTES := 38
 var entries := []
+# Keys stay stable across changes to the printed timetable and tab order.
+const LINES := ["local","bend","east","west","limited","canyon","flyer","halt","flats"]
+var punches := {}
 
-func record(s, charges: Dictionary) -> Array:
+func line(s, west: bool, east: bool, canyon: bool, water: bool, flyer: bool, bend: bool) -> String:
+	if flyer: return "flyer"
+	if canyon: return "canyon"
+	if west and east: return "limited"
+	if water: return "flats"
+	if east: return "east"
+	if west: return "halt" if s.juniper.booking(s)>=0 else "west"
+	return "bend" if bend else "local"
+
+func record(s, charges: Dictionary, train: String) -> Array:
 	var pair: Array = s.manifest.duplicate()
 	var loads := [s.request(0,pair[0]),s.request(1,pair[1])]
-	var entry := {"day":s.day,"pair":pair,"loads":loads,"charges":charges,"notes":[]}
+	if not punches.has(train): punches[train] = s.day
+	var entry := {"day":s.day,"train":train,"pair":pair,"loads":loads,"charges":charges,"notes":[]}
 	entries.push_front(entry)
 	if entries.size()>LIMIT:
 		entries.pop_back()
@@ -74,11 +87,24 @@ func valid(row: Variant, today: int) -> bool:
 			return false
 	return true
 
-func restore(data: Variant, today: int):
+func restore(data: Variant, today: int, stamps: Variant = {}):
+	punches.clear()
+	if stamps is Dictionary:
+		for train in LINES:
+			var date = stamps.get(train,0)
+			if date is int and date>0 and date<today and date not in punches.values():
+				punches[train] = date
 	entries.clear()
 	if data is Array:
 		for row in data.slice(0,LIMIT):
 			if valid(row,today):
+				# A bad optional route must never cost the player a receipt.
+				var train = row.get("train")
+				if train is String and train in LINES:
+					if row.day<punches.get(train,today) and row.day not in punches.values():
+						punches[train] = row.day
+				else:
+					row.erase("train")
 				entries.append(row)
 				today = row.day
 

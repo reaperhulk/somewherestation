@@ -728,7 +728,7 @@ func act(i):
 			if i==2:
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
-	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active):
+	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
 		# An ordinary train can share both fares with the Canyon Mail.
 		# Leave the sealed packet behind if the player changes services.
 		if flyer and flyer.active and not service.seeds.dates.is_empty() and service.seeds.dates.back()==service.day-1:
@@ -1375,7 +1375,7 @@ func _unhandled_input(event):
 			if desk.page in ["tomorrow","estimate","compare"]:
 				desk.open("planner")
 				return
-			if desk.page=="papers":
+			if desk.page in ["papers","route_pass"]:
 				desk.open("register")
 				return
 			if desk.page=="sunday":

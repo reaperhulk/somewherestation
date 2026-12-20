@@ -7,6 +7,7 @@ var body := HBoxContainer.new()
 var scroll := ScrollContainer.new()
 var paging: Label
 var title: Label
+var route_pass: Button
 var preview: Button
 var back: Button
 var notebook: Button
@@ -31,6 +32,8 @@ func build(ui):
 	gross.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gross.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	gross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heading.add_theme_constant_override("separation",22)
+	route_pass = ui.button(heading,"Conductor’s pass    ·    %d / 9"%archive.punches.size(),ui.open.bind("route_pass"))
 	var strip := HBoxContainer.new()
 	ui.sheet.add_child(strip)
 	strip.add_theme_constant_override("separation",6)
@@ -40,6 +43,7 @@ func build(ui):
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.focus_entered.connect(select.bind(ui,i))
 		tab.tooltip_text = "Passengers to %s, freight to %s"%[ui.s.TOWNS[row.pair[0]],ui.s.TOWNS[row.pair[1]]]
+		if row.has("train"): tab.tooltip_text = ui.branch_jobs.TRAINS[row.train]+"    /    "+tab.tooltip_text
 		days.append(tab)
 	var summary := HBoxContainer.new()
 	ui.sheet.add_child(summary)
@@ -144,6 +148,9 @@ func select(ui, index: int):
 		child.queue_free()
 	var row: Dictionary = s.register.entries[index]
 	title.text = "Day %d    /    $%d received"%[row.day,s.register.total(index)]
+	if row.has("train"):
+		title.text += "    /    "+ui.branch_jobs.TRAINS[row.train]
+		if s.register.punches.get(row.train)==row.day: title.text += "    ·    First punch"
 	var money := VBoxContainer.new()
 	money.custom_minimum_size.x = 358
 	body.add_child(money)
@@ -183,6 +190,7 @@ func select(ui, index: int):
 	if passenger.visible: chain.append(passenger)
 	if press: chain.append(press)
 	if notebook: chain.append(notebook)
+	chain.append(route_pass)
 	chain.append(back)
 	for i in chain.size():
 		var item := chain[i]

@@ -83,6 +83,7 @@ var left: Label
 var menu: Button
 var views: Button
 var routes_button: Button
+var pass_book
 var map_button: Button
 var ride_map := preload("res://ride_map.gd").new()
 var map_return := ""
@@ -607,6 +608,7 @@ func close():
 	sewing = null
 	glazier = null
 	logbook = null
+	pass_book = null
 	preview_cell = -1
 	fare_book = null
 	planner = null
@@ -618,7 +620,7 @@ func close():
 
 func open(which: String):
 	if logbook: register_tab = logbook.chosen
-	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers"]:
+	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass"]:
 		register_tab = 0
 	dedication_ticket = null
 	if which not in ["finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
@@ -642,6 +644,7 @@ func open(which: String):
 	sewing = null
 	glazier = null
 	logbook = null
+	pass_book = null
 	mandolin = null
 	var previous := page
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
@@ -702,6 +705,9 @@ func open(which: String):
 				var recent: int = s.register.leaves.find(s.day-1)
 				cab_leaf = recent if recent>=0 else maxi(0,s.register.opening(s.day))
 			cab_notebook()
+		"route_pass":
+			pass_book = preload("res://route_pass.gd").new()
+			pass_book.build(self)
 		"register":
 			logbook = preload("res://logbook.gd").new()
 			logbook.build(self)
@@ -1424,8 +1430,13 @@ func open(which: String):
 		choices[1].grab_focus()
 	elif page=="papers":
 		choices[papers.selected%papers.PER_PAGE].grab_focus()
+	elif page=="route_pass":
+		focus_grid(pass_book.cells,choices)
+		var train = s.register.entries[register_tab].get("train","local")
+		pass_book.cells[s.register.LINES.find(train)].grab_focus()
 	elif page=="register":
 		logbook.focus_days(register_tab)
+		if previous=="route_pass": logbook.route_pass.grab_focus()
 		if previous=="papers": logbook.press.grab_focus()
 		if previous in ["notebook","cab_index"]: logbook.notebook.grab_focus()
 	elif page in ["passenger_book","pairs"]:

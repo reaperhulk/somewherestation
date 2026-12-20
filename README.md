@@ -810,7 +810,11 @@ After arrival, **R** highlights the penciled train. Book it, choose another pair
 
 ### Look back at a journey
 
-Choose **Log** or press **G** at the depot after your first trip. The train register keeps the last seven departures. Pick a day to see who rode, what you carried, each fare and bonus, and the deliveries that happened together. The total covers earnings before construction spending. A donated booking shows up as **Donated**. A photograph joins the notes once you develop it. Older saves start recording on the next departure.
+Choose **Log** or press **G** at the depot after your first trip. The train register keeps the last seven departures. Pick a day to see which train ran, who rode, what you carried, each fare and bonus, and the deliveries that happened together. The total covers earnings before construction spending. A donated booking shows up as **Donated**. A photograph joins the notes once you develop it. Receipts from older versions keep their original details. Only new departures record the train name.
+
+Choose **Conductor’s pass** at the top of the register. Your first trip on each of the nine services punches a dated ticket and opens a diary entry. Those dates stay on the [completed pass](docs/route-pass.png) even after the receipts leave the register. A through trip earns one punch for that service. For instance, the Canyon Mail stops twice, but Red Bluff and Silver Bend each have a separate train to ride.
+
+Click a ticket or use the arrow keys. A missing route tells you how to open it. For an open route, **Preview tickets** suggests fares that fit the service, keeping your current bookings when possible. Check the planner before confirming the fares. Fill the tender and use **Shift 4** to choose the train. **Esc** from the pass returns to the same receipt.
 
 Choose **Window seat**, **Reunion** or **Shared carriage** at the foot of a departure to read that train’s conversation. You can still make a missed first choice here. On a split job, look for the day the passenger boarded, even if the stamp came later. **Esc** takes you back to the same day. The link appears only when there’s a recorded ride. Older stories remain in the letters and passenger book.
 
