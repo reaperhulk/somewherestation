@@ -10,10 +10,10 @@ const NOTES := [
 	"Both gardens are ready. Bring the children to the clinic to pick the last pods. The school needs the full tins back for winter."
 ]
 const LETTERS := [
-	"A paper label came loose on the lift. A nurse scratched the names into the lids with a hatpin.",
-	"One yellow stripe on the chart was a thumbprint. The pupils planted a sunflower there anyway.",
-	"The clinic sent a ruler back. Every Friday the towns compare the height of their tallest stalks.",
-	"The tins came back full. Someone had left a seed in each coat pocket, too. Next spring the gardens will run all the way down Main Street."
+	"Silas spilled water on the paper labels. A nurse scratched the names into the lids with a hatpin.",
+	"Luis pressed a yellow thumbprint on the chart. The pupils planted a sunflower there anyway.",
+	"Silas held a sunflower up to the clinic ruler. On Fridays the towns compare their tallest stalks.",
+	"Luis brought the tins back full. He slipped a seed into each coat pocket, too. Next spring the gardens will run down Main Street."
 ]
 var dates := []
 var parts := 15
@@ -51,11 +51,12 @@ func page(ui):
 	var s = ui.s
 	var i := dates.size()
 	ui.heading("Orchard Flyer    /    %d of 4"%i)
-	ui.copy("First the lift at Silver Bend, then the school at Cottonwood. One day and the usual fares.")
+	ui.copy("Silver Bend to Cottonwood    •    One day at the usual fares")
 	if i<4:
 		ui.copy(NOTES[i])
 		var key: int = PAIRS[i]
-		ui.copy("%s passengers    •    %s freight"%[s.TOWNS[key/3],s.TOWNS[key%3]])
+		var riders = preload("res://garden_travelers.gd")
+		ui.copy("%s passengers    •    %s freight\n%s brings a %s."%[s.TOWNS[key/3],s.TOWNS[key%3],riders.RIDERS[i],riders.KITS[i]])
 		if s.album.selected>=0 or s.district.pledge>=0: ui.copy("Finish the photograph or donation first.")
 		elif s.manifest!=[key/3,key%3]:
 			ui.button(ui.sheet,"Plan    /    "+JOBS[i],ui.preview_route.bind(key))

@@ -46,7 +46,7 @@ func sync(booked: bool, moving: bool, hidden: bool):
 func show_booking(value: String, parcel := -1, room := -1, item := -1, order := -1, packet := -1):
 	# A resumed train can already be loaded. Rebuild its hidden models
 	# from the booking so the destination has the same party and cargo.
-	if value==request and book==parcel and visitor==room and belonging==item and cider==order and (not freight or group.packet==packet and group.seed_job<0):
+	if value==request and book==parcel and visitor==room and belonging==item and cider==order and group.seed_job<0 and (not freight or group.packet==packet):
 		return
 	request = value
 	book = parcel
@@ -330,6 +330,9 @@ func disembark(seconds: float, pool, dock_x := -23.7):
 		var pace := TAU*walk*(.5 if i==2 else 2.)
 		var wave := smoothstep(.96,1.21,age)*(1.-smoothstep(1.29,1.41,age)) if i==2 else 0.
 		var glance := side*(.34*sin(PI*walk)-.15*walk)
+		if i==0 and group.seed_job>=0:
+			wave = .89*smoothstep(1.62,1.99,age)*(1.-smoothstep(2.25,2.67,age))
+			glance += .48*wave
 		pose(actor,point,turn,sin(pace)*.4,cos(pace)*sin(PI*walk),wave,glance,1.-walk,seconds)
 
 func unload(seconds: float, pool, deck: ShaderMaterial, dock_x := -23.7):

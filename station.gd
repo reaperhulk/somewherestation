@@ -665,6 +665,7 @@ func act(i):
 		# Leave the sealed packet behind if the player changes services.
 		if flyer and flyer.active and not service.seeds.dates.is_empty() and service.seeds.dates.back()==service.day-1:
 			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,service.seeds.dates.size()-1)
+			party.prepare(loading[0].request,loading[0].visitor,false,cargo.seed_job)
 		elif cargo.packet>=0 and not (canyon and canyon.active):
 			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider)
 		clear_dance()
@@ -832,7 +833,9 @@ func sync_platform():
 	elif service.manifest[0]>=0:
 		passengers = service.request(0,service.manifest[0])
 	coach.set_shader_parameter("occupied",(moving or passengers!="") and loading[0].landed<loading[0].EMPTY_AT)
-	coach.set_shader_parameter("profiles",party.profiles(passengers))
+	var seats := party.profiles(passengers)
+	if moving and party.seed_job>=0: seats.x = 7 if party.seed_job%2 else 1
+	coach.set_shader_parameter("profiles",seats)
 	for i in loading.size():
 		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
 		if not moving:
@@ -2541,6 +2544,17 @@ func update_view():
 			heading = lerp_angle(heading,PI+yaw+(.37 if north else .63),watch)
 			elevation = lerpf(elevation,.72 if north else .53,watch)
 			view_distance = lerpf(view_distance,1.95,watch)
+		# Hold the arriving gardener in frame as the lift rises or the
+		# school party reaches the platform. Release before the bridge turns.
+		var lift := not north
+		var at := journey*flyer.duration-(flyer.arrival if lift else flyer.second)
+		var visit := smoothstep(.79 if lift else 1.12,1.61 if lift else 1.96,at)*(1.-smoothstep(2.78 if lift else 2.52,3.5 if lift else 3.06,at))
+		if visit>0.:
+			var feet := Vector3(2.41,bend_stop.lift.height,-8.796) if lift else Vector3(east.dock_x+.07,.34,3.75)
+			focus = focus.lerp(feet+Vector3(.1,.43 if lift else .51,0),visit)
+			heading = lerp_angle(heading,PI+yaw+(.96 if lift else .75),visit)
+			elevation = lerpf(elevation,.74-.34*smoothstep(2.12,3.46,at) if lift else .22,visit)
+			view_distance = lerpf(view_distance,2.23 if lift else 2.65,visit)
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()

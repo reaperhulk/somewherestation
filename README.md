@@ -149,6 +149,8 @@ The clinic and school trade seeds over four trips. Alternate the coach and boxca
 
 Watch the lead cart on each delivery. The lift carries the empty jam tins and paper packets to Silver Bend. The school receives the sun chart and the full tins. Press **A** en route to see which load is due, or **F** to return to the follow camera.
 
+Silas from the nursery rides to Cottonwood with a watering can and later a sunflower. Luis takes the lift to Silver Bend with his sun ledger and a harvest basket. Look for the sunflower on their hats. Hotel guests can still travel with them.
+
 After the first delivery, use **Clinic garden** or **School garden** on the Flyer timetable for a close look at the jam tins. Watch the beans set pods and the sunflowers open as you complete the exchange. The plants stay in town after the last letter.
 
 ### Arrange the harvest quartet

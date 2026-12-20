@@ -1095,6 +1095,16 @@ func check_hems(game) -> bool:
 				for edge: Vector2 in seq.EDGES:
 					if hip.z+z>=edge.x: assert(y>=edge.y)
 		assert(last.is_zero_approx())
+	# The third traveler keeps their own luggage and joints even when
+	# the first one carries an exchange item in the same instance batch.
+	for room in 3:
+		party.prepare("",room)
+		var guest: Array = party.actors[2][2].map(func(piece): return [piece[0],piece[2],piece[3]])
+		for job in 4:
+			party.prepare("",room,false,job)
+			assert(party.guest==room and party.kit==party.TRUNKS[room])
+			assert(guest==party.actors[2][2].map(func(piece): return [piece[0],piece[2],piece[3]]))
+			assert(party.actors[0][2].filter(func(piece): return piece[3]==2).size()>=8)
 	party.prepare("")
 	return true
 

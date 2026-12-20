@@ -10,6 +10,8 @@ const PRINT = ["40526a","8b3945","3c4251"]
 
 const Hotel = preload("res://hotel.gd")
 const TRUNKS := ["camera","violin","quilt"]
+const Garden = preload("res://garden_travelers.gd")
+var seed_job := -1
 var guest := -1
 var kit := ""
 
@@ -41,7 +43,8 @@ static func dedication_profiles(s, picks: Array) -> Vector4:
 func travelers():
 	prepare("")
 
-func prepare(request: String, room := -1, portrait := false):
+func prepare(request: String, room := -1, portrait := false, exchange := -1):
+	seed_job = exchange
 	var coats := []
 	match request:
 		"Marta & her survey crew","Marta’s star club","Night sky visitors": coats = SURVEY
@@ -64,6 +67,7 @@ func prepare(request: String, room := -1, portrait := false):
 	if coats.is_empty():
 		coats = ["415464","913e36","397369"]
 	for i in 3:
+		var gardener := i==0 and seed_job>=0
 		var visitor := i==2 and guest>=0
 		if portrait and not visitor:
 			continue
@@ -74,7 +78,12 @@ func prepare(request: String, room := -1, portrait := false):
 		if visitor:
 			hair = Hotel.HAIR[guest]
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
-		if visitor:
+		if gardener:
+			var pupil := seed_job%2==1
+			size = .79 if pupil else 1.02
+			figure(start,"2d6379" if pupil else "50693d","b44c27" if pupil else "dfad5f",skin,size,false,hair)
+			Garden.badge(self,start,size)
+		elif visitor:
 			size = [0.97,1.02,0.95][guest]
 			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],skin,size,guest!=1,hair)
 		else:
@@ -107,7 +116,9 @@ func prepare(request: String, room := -1, portrait := false):
 			part(start+Vector3(0,0.464+j*0.072,0.119)*size,Vector3.ONE*0.024*size,BRASS)
 		part(start+Vector3.UP*0.421*size,Vector3(0.299,0.036,0.239)*size,"422319",Vector3.ZERO,1)
 		var luggage := [groups[0].size(),groups[1].size(),groups[2].size()]
-		if visitor:
+		if gardener:
+			Garden.carry(self,start+Vector3(.226,.343,.074)*size,size,seed_job)
+		elif visitor:
 			keepsake(start,size)
 		elif i!=1 or kit=="cornet":
 			carry(start,size)
