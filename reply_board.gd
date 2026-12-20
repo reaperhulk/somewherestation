@@ -10,6 +10,10 @@ var keys := []
 static func center(i: int) -> Vector3:
 	return FOCUS+Vector3((2.5-i%6)*0.223,[0.371,0.17,-0.363][i/6],0)
 
+static func pose(i: int) -> Transform3D:
+	var frame := Basis(Vector3.UP,PI).rotated(Vector3.FORWARD,.026*((i*7)%5-2))
+	return Transform3D(frame,center(i))
+
 func _init():
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visibility_range_end = 13.
@@ -30,8 +34,7 @@ func mount(gifts):
 	for i in keys.size():
 		var donor: int = keys[i]/10
 		var town: int = gifts.route(donor,gifts.choices[donor])%3
-		var frame := Basis(Vector3.UP,PI).rotated(Vector3.FORWARD,0.026*((i*7)%5-2))
-		multimesh.set_instance_transform(i,Transform3D(frame,center(i)))
+		multimesh.set_instance_transform(i,pose(i))
 		multimesh.set_instance_color(i,Color(WAX[town]).srgb_to_linear())
 
 func pick(camera: Camera3D, point: Vector2) -> int:

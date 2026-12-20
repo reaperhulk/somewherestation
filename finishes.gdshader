@@ -89,6 +89,11 @@ void vertex(){
 		}
 		VERTEX.y += rise*down/(band ? .022 : .44);
 		material = 0.;
+	} else if (material==61. || material==62.) {
+		// Mirror the two leaves. Positive X runs toward the jamb.
+		bool strap = material==62.;
+		material = NORMAL.z<-.9 ? (strap ? -24. : -23.) : (strap ? 2. : 0.);
+		object_p = vec3(p.x*INSTANCE_CUSTOM.w,p.y,INSTANCE_CUSTOM.w);
 	} else if (material==60.) {
 		// The bezel turns a quarter turn about X. Local +Z runs down.
 		material = NORMAL.y>.9 ? -22. : 2.;
@@ -755,6 +760,45 @@ void fragment(){
 			if (contact_weight.y!=0.) shade = max(shade,cart_shade(at,cart_b,contact_weight.y));
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
+		}
+	} else if (material< -23.5) {
+		// Three domed rivets and the rolled knuckle at the hinge pin.
+		vec2 p = object_p.xy;
+		float aa = max(.0005,max(fwidth(p.x),fwidth(p.y))*.5);
+		float x = p.x+.029;
+		float head = 1.-smoothstep(.009-aa,.011+aa,length(vec2(x-.095*round(x/.095),p.y)));
+		float roll = 1.-smoothstep(.014-aa,.016+aa,abs(p.x-.146));
+		float shine = .5+.5*cos((p.x-.146)*196.);
+		ALBEDO += vec3(.37,.26,.15)*head*smoothstep(-.01,.01,p.y)+.21*roll*shine;
+		metal = true;
+	} else if (material< -22.5) {
+		vec2 p = object_p.xy;
+		float aa = max(.0005,max(fwidth(p.x),fwidth(p.y))*.5);
+		float u = (p.x+.376)*8.;
+		float seam = (fract(u+.5)-.5)*.125;
+		float fade = 1.-smoothstep(.009,.035,aa);
+		float bevel = 1.-smoothstep(.002-aa,.006+aa,abs(seam));
+		float tint = fract((floor(u)+object_p.z)*.618);
+		float dust = smoothstep(.39,.72,-p.y+.09*wear+.04*tint);
+		ALBEDO = mix(ALBEDO,vec3(.26,.135,.052)*wear,.57*dust);
+		ALBEDO *= 1.+fade*(.32*(tint-.5)-.79*bevel+.4*bevel*smoothstep(0.,.004,seam));
+		// Cast brass backplate, with a keyway on the right as seen from town.
+		vec2 q = p+vec2(.300,-.018);
+		if (abs(q.x)<.088 && abs(q.y)<.202) {
+			vec2 edge = abs(q)-vec2(.037,.125);
+			float d = max(max(edge.x,edge.y),(edge.x+edge.y+.015)*.707);
+			float plate = 1.-smoothstep(-aa,aa,d);
+			float rim = 1.-smoothstep(.001-aa,.003+aa,abs(d+.006));
+			float screw = 1.-smoothstep(.004-aa,.006+aa,length(vec2(q.x,abs(q.y)-.105)));
+			vec2 hole = q+vec2(0.,.087);
+			float cut = min(length(hole)-.007,max(abs(hole.x)-.003,abs(hole.y+.009)-.009));
+			float key = object_p.z<0. ? 1.-smoothstep(-aa,aa,cut) : 0.;
+			vec3 brass = vec3(.83,.42,.102)*(.52+.34*wear+.56*rim+.61*screw);
+			brass *= 1.-.49*(1.-smoothstep(.009,.028,abs(q.x)))*(1.-smoothstep(.06,.08,abs(q.y)));
+			ALBEDO *= .45+.55*smoothstep(.0,.014,d);
+			ALBEDO = mix(ALBEDO,brass*(1.-.97*key),plate);
+			ROUGHNESS -= .47*plate;
+			METALLIC = .47*plate;
 		}
 	} else if (material< -21.5) {
 		vec4 enamel = texture(dial,object_p.xy);

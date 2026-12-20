@@ -701,6 +701,8 @@ func chimney(base: Vector3):
 # Town side of the depot. The wall backs the thin trim and door hardware,
 # so only the projecting hood needs to cast an additional shadow.
 const DEPOT_SIDING := 45
+const GOODS_LEAF := 61
+const GOODS_STRAP := 62
 func goods_entrance():
 	for side in [-1,1]:
 		var x: float = -1+side*1.81
@@ -713,15 +715,20 @@ func goods_entrance():
 		# Paired ledged doors with rising braces, hinge straps and pulls.
 		var leaf: float = -1+side*0.381
 		part(Vector3(-1+side*0.801,1.05,2.99),Vector3(0.09,1.45,0.137),GREEN,Vector3.ZERO,5)
-		part(Vector3(leaf,1.036,3.008),Vector3(0.752,1.39,0.105),"3d624c",Vector3.ZERO,5)
+		part(Vector3(leaf,1.036,3.008),Vector3(0.752,1.39,0.105),"527d61",Vector3.ZERO,5,GOODS_LEAF,side)
 		part(Vector3(leaf,1.036,2.936),Vector3(0.078,1.45,0.044),GREEN,Vector3(0,0,side*0.478),5)
 		for y in [0.451,1.623]:
 			part(Vector3(leaf,y,2.93),Vector3(0.75,0.119,0.059),GREEN,Vector3.ZERO,5)
-			part(Vector3(leaf+side*0.251,y,2.891),Vector3(0.342,0.044,0.023),IRON,Vector3.ZERO,5)
-		part(Vector3(-1+side*0.081,1.054,2.924),Vector3(0.04,0.141,0.075),BRASS,Vector3.ZERO,5)
+			part(Vector3(leaf+side*0.251,y,2.891),Vector3(0.342,0.054,0.023),IRON,Vector3.ZERO,5,GOODS_STRAP,side)
+		# Keep the grip below the second row of envelopes. Both feet
+		# meet the escutcheon, leaving a hand's breadth under the bar.
+		var pull := Vector3(-1+side*.081,1.054,2.898)
+		for offset in [-.059,.059]:
+			part(pull+Vector3(0,offset,.032),Vector3(.032,.024,.054),BRASS,Vector3.ZERO,5)
+		part(pull,Vector3(.022,.14,.022),BRASS,Vector3.ZERO,5)
 	part(Vector3(-1,1.802,2.921),Vector3(1.946,0.083,0.398),ROOF,Vector3(-0.23,0,0))
-	part(Vector3(-1,0.272,2.82),Vector3(1.829,0.136,0.305),"a57149",Vector3.ZERO,5)
-	part(Vector3(-1,0.104,2.684),Vector3(1.829,0.208,0.576),"835134",Vector3.ZERO,5)
+	part(Vector3(-1,0.272,2.82),Vector3(1.829,0.136,0.305),"a57149",Vector3.ZERO,5,DECKING,12)
+	part(Vector3(-1,0.104,2.684),Vector3(1.829,0.208,0.576),"835134",Vector3.ZERO,5,DECKING,12)
 
 # The signed sheet count gives the shader both seam spacing and the
 # downhill direction. Seat each folded rib in the pitched surface.

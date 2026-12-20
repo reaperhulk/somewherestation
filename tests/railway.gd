@@ -10,6 +10,7 @@ func check_trip():
 	assert(not game.persist)
 	assert(check_roof())
 	assert(check_bay())
+	assert(check_goods_doors())
 	assert(check_wave(game))
 	assert(check_steps(game))
 	assert(check_hems(game))
@@ -914,6 +915,39 @@ func check_roof() -> bool:
 				assert(bottom.y<0.5 and top.y>0.5)
 				var hit := bottom.lerp(top,inverse_lerp(bottom.y,top.y,0.5))
 				assert(absf(hit.x)<0.5 and absf(hit.z)<0.5)
+	return true
+
+func check_goods_doors() -> bool:
+	const Board = preload("res://reply_board.gd")
+	var depot = preload("res://model.gd").new()
+	depot.goods_entrance()
+	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	var size := Vector3(Board.SIZE.x,Board.SIZE.y,.002)
+	var paper := AABB(-size*.5,size)
+	var grips := 0
+	var feet := 0
+	var straps := 0
+	var leaves := 0
+	for piece in depot.groups[5]:
+		var box: AABB = piece[0]*unit
+		for i in 18:
+			assert(not box.intersects((Board.pose(i)*paper).grow(.005)))
+		var tag: Color = piece[2]
+		if tag.r==depot.GOODS_LEAF:
+			leaves += 1
+			assert(is_equal_approx(box.position.z,2.9555))
+		elif tag.r==depot.GOODS_STRAP:
+			straps += 1
+			assert(absf(box.get_center().x+1.)>.6)
+		elif tag.r==2:
+			if box.size.y>.1:
+				grips += 1
+				assert(box.end.z<=2.91)
+			else:
+				feet += 1
+				assert(box.position.z<2.909 and box.end.z>=2.9555)
+	assert(grips==2 and feet==4 and straps==4 and leaves==2)
+	depot.free()
 	return true
 
 func check_bay() -> bool:
