@@ -147,6 +147,8 @@ After the dedication, open **A → Orchard Flyer**. Choose **Plan**, then **Book
 
 The clinic and school trade seeds over four trips. Alternate the coach and boxcar destinations as requested. You can take the opposite booking for fun without advancing the exchange. Open **Seed exchange letters** to read the dated replies. Choose **Listen to A Pocketful of Seeds** at the station to hear the school flute answer the clinic cornet.
 
+Watch the lead cart on each delivery. The lift carries the empty jam tins and paper packets to Silver Bend. The school receives the sun chart and the full tins. Press **A** en route to see which load is due, or **F** to return to the follow camera.
+
 After the first delivery, use **Clinic garden** or **School garden** on the Flyer timetable for a close look at the jam tins. Watch the beans set pods and the sunflowers open as you complete the exchange. The plants stay in town after the last letter.
 
 ### Take the Canyon Mail

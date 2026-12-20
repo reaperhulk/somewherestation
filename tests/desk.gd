@@ -8790,6 +8790,10 @@ func check_flyer():
 		game.porch_music.silence()
 		assert(game.moving and game.branch_line()==line and line.rail==game.east.rail)
 		assert(s.seeds.dates.size()==i+1 and s.seeds.dates[i]==22+i)
+		assert(game.cargo.seed_job==i)
+		case_key(KEY_A)
+		assert(ui.ride_map.loads[i%2]==preload("res://seed_tray.gd").LOADS[i])
+		case_key(KEY_A)
 		var last := 0.
 		for frame in 601:
 			var d: float = line.mileage(frame/600.)
@@ -8800,13 +8804,21 @@ func check_flyer():
 		var next = game.loading[i%2]
 		assert(first.car.position.distance_to(game.bend_stop.STOP)<.02)
 		assert(first.car.outer_amount==1. and next.landed<0.)
-		if i==0: await capture("flyer-lift")
+		if i%2==0:
+			assert(game.focus.is_equal_approx(game.cargo.lead_center))
+			await capture("seed-cargo-%d"%i)
+		if i==1: await capture("flyer-lift")
 		game._process(line.second-line.arrival)
 		assert(next.car.position.distance_to(game.east.STOP)<.06)
 		assert(next.car.slide_amount==1. and first.car.outer_amount==0.)
-		if i==1: await capture("flyer-school")
+		if i==0: await capture("flyer-school")
+		if i%2:
+			game._process(.57)
+			assert(game.focus.is_equal_approx(game.cargo.lead_center))
+			await capture("seed-cargo-%d"%i)
 		game._process(line.duration)
 		assert(not game.moving and not game.branch_line() and not game.bend_stop.active and not game.east.active)
+		assert(game.cargo.seed_job==-1)
 		var file := "user://seeds-%d.cfg"%OS.get_process_id()
 		assert(s.save_game(file,1)==OK)
 		var copy = preload("res://service.gd").new()
@@ -8841,3 +8853,11 @@ func check_flyer():
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="flyer")
 	ui.close()
+	# After the final harvest both pairings are regular paid services.
+	ui.reserve(0,1)
+	ui.reserve(1,2)
+	ui.choose(2)
+	game.run_flyer()
+	assert(game.moving and game.cargo.seed_job==-1 and s.seeds.dates.size()==4)
+	game._process(game.flyer.duration+.1)
+	await create_timer(.25).timeout

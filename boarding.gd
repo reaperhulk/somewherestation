@@ -46,7 +46,7 @@ func sync(booked: bool, moving: bool, hidden: bool):
 func show_booking(value: String, parcel := -1, room := -1, item := -1, order := -1, packet := -1):
 	# A resumed train can already be loaded. Rebuild its hidden models
 	# from the booking so the destination has the same party and cargo.
-	if value==request and book==parcel and visitor==room and belonging==item and cider==order and (not freight or group.packet==packet):
+	if value==request and book==parcel and visitor==room and belonging==item and cider==order and (not freight or group.packet==packet and group.seed_job<0):
 		return
 	request = value
 	book = parcel

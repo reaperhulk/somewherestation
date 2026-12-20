@@ -6,6 +6,8 @@ var packing := ""
 var barrel_mark := 0
 var parcel := -1
 var packet := -1
+var seed_job := -1
+var lead_center := Vector3.ZERO
 var cider := -1
 const ADDRESS := 41
 var belonging := -1
@@ -52,7 +54,7 @@ func part_mesh(shape: int) -> Mesh:
 		mesh.material.set_shader_parameter("signs",Labels.PRINT)
 	return mesh
 
-func prepare(request: String, book := -1, item := -1, order := -1, letter := -1):
+func prepare(request: String, book := -1, item := -1, order := -1, letter := -1, seed_order := -1):
 	var style := "case"
 	match request:
 		"Slate and chalk": style = "slates"
@@ -84,9 +86,10 @@ func prepare(request: String, book := -1, item := -1, order := -1, letter := -1)
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
 	var mark := 2 if request=="Wildflower honey" else (1 if style=="barrel" else 0)
-	if barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order and packet==letter:
+	if barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order and packet==letter and seed_job==seed_order:
 		return
 	packet = letter
+	seed_job = seed_order
 	cider = order
 	parcel = book
 	belonging = item
@@ -109,6 +112,8 @@ func prepare(request: String, book := -1, item := -1, order := -1, letter := -1)
 			if packet>=0:
 				var town := preload("res://canyon_letters.gd").destination(packet/4,packet%4)
 				preload("res://mail_tray.gd").build(self,base,packet,town,item>=0)
+		elif seed_job>=0 and actors.is_empty():
+			preload("res://seed_tray.gd").build(self,pos-Vector3.UP*.28,seed_job)
 		elif cider>=0 and actors.size()==1:
 			cider_cask(pos-Vector3.UP*0.28,cider,parcel)
 		elif parcel>=0 and actors.size()==1:
@@ -686,6 +691,7 @@ func hub_spin(run: float, pitch: float, offset: float) -> Basis:
 func roll(i: int, t: float, car: Node3D, sill: Vector3, inside := 0.):
 	var frame := truck_pose(i,t,car,sill)
 	if inside: frame.origin += car.basis.x*inside
+	if i==0: lead_center = frame.origin
 	var center := frame.origin-frame.basis.y*PIVOT
 	var height := center.y-Ramp.PLATFORM-RADIUS
 	shade(i,center,frame.basis.x,1.-smoothstep(0.,0.24,height))
@@ -733,6 +739,7 @@ func unload(car: Node3D, sill: Vector3, previous: float, seconds: float, pool):
 # the booked load and its casters, stowing the ramp rope under the deck.
 func on_lift(i: int, feet: Vector3, travel: float):
 	var frame := Transform3D(Basis.IDENTITY,feet+Vector3.UP*(DECK+.28))
+	if i==0: lead_center = frame.origin
 	shade(i,feet,Vector3.RIGHT,1.)
 	var spin := Basis(Vector3.RIGHT,-travel/RADIUS)
 	for piece in actors[i][2]:

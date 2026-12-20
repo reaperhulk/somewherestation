@@ -663,7 +663,9 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active):
 		# An ordinary train can share both fares with the Canyon Mail.
 		# Leave the sealed packet behind if the player changes services.
-		if cargo.packet>=0 and not (canyon and canyon.active):
+		if flyer and flyer.active and not service.seeds.dates.is_empty() and service.seeds.dates.back()==service.day-1:
+			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,service.seeds.dates.size()-1)
+		elif cargo.packet>=0 and not (canyon and canyon.active):
 			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider)
 		clear_dance()
 		if street and not service.yard.lending.returned.is_empty():
@@ -2519,6 +2521,15 @@ func update_view():
 			heading = lerp_angle(heading,PI+yaw+.23,approach)
 			elevation = lerpf(elevation,.36,approach)
 			view_distance = lerpf(view_distance,8.35,approach)
+	if flying and riding_east and cargo.seed_job>=0:
+		var north := bend_stop.car==3
+		var seconds := journey*flyer.duration-(flyer.arrival if north else flyer.second)
+		var watch := smoothstep(.36,1.22,seconds)*(1.-smoothstep(2.74 if north else 2.16,3.49 if north else 2.93,seconds))
+		if watch>0.:
+			focus = focus.lerp(cargo.lead_center,watch)
+			heading = lerp_angle(heading,PI+yaw+(.37 if north else .63),watch)
+			elevation = lerpf(elevation,.72 if north else .53,watch)
+			view_distance = lerpf(view_distance,1.95,watch)
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
