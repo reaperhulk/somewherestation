@@ -1087,6 +1087,12 @@ Once the fair opens, use **Town → Valley fair and letters → Fair bunting**. 
 
 When the train returns, look above the striped awnings on [Main Street at dusk](docs/flag-night.png). Choose a group from a town with at least one flag and press **See pennants** for a [closer look](docs/flag-press.png). Click the cloth to read who brought it, when they came and what happened. **← / →** skips empty spaces and crosses between stalls. **Return** reads the story and **Esc** closes it. Save a favorite view to return straight to that string of flags.
 
+**Until the Stars Come Out** unlocks when the fair is open and six flags are up. Choose **Play waltz** on the bunting page or press **Space** in a pennant close-up. The camera follows each group in order of first arrival. Watch the gold stitching light up to the beat. Within each group, the flags play in the order you earned them. Red Bluff brings hammered strings, Cottonwood brings flute and Silver Bend brings cornet. Each new flag adds a bar, taking the piece from 12 seconds to 30. Press **Space** again to stop. Make sure Sound and Station music are on.
+
+[Listen to a full arrangement](docs/pennants.mp3) · [See the waltz at the fair](docs/pennant-waltz.png)
+
+Run `python3 tests/pennant_music.py` with NumPy and FFmpeg to regenerate the stereo recording and sample arrangement. Reimport the WAV with compression off so the music player can copy whole bars in save order.
+
 A different pair or a donated trip leaves the invitation waiting. **Rebook** restores both destinations. **Withdraw invitation** keeps the tickets and frees the train for other work. The Log records each new pennant.
 
 ### Inés’s cider stall

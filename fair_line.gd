@@ -83,7 +83,7 @@ static func hem(x: float, offset: float) -> Vector3:
 func pennant(x: float, index: int):
 	var cut := index%3
 	surface.set_color(Color(CLOTH[cut]).srgb_to_linear())
-	surface.set_uv2(Vector2(1+index/3,0))
+	surface.set_uv2(Vector2(1+index/3,index))
 	surface.set_normal(Vector3.BACK)
 	var center := (index%6-2.5)*PITCH
 	for column in 4:

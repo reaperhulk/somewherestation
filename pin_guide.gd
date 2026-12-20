@@ -560,6 +560,12 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if flag_town()>=0 and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_SPACE:
+				ui.game.play_waltz()
+				return true
+			if ui.game.waltz and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_ENTER,KEY_KP_ENTER]:
+				ui.game.waltz.stop(ui.game)
 		if at_toy() and event.keycode==KEY_U and not event.alt_pressed and not event.is_command_or_control_pressed() and ui.s.yard.loads>selected and selected>=0:
 			ui.s.yard.openings.read(ui,selected)
 			return true
@@ -671,6 +677,9 @@ func handle(event: InputEvent) -> bool:
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
 			visit(selected)
 			return true
+	if ui.game.waltz and flag_town()>=0:
+		if event is InputEventMouseMotion: return false
+		if event is InputEventMouseButton and event.pressed: ui.game.waltz.stop(ui.game)
 	if event is InputEventMouseMotion:
 		if event.button_mask:
 			if event.position.distance_to(origin)>5:
@@ -696,7 +705,10 @@ func handle(event: InputEvent) -> bool:
 func _draw():
 	if selected<0 or not available(): return
 	if flag_town()>=0:
-		draw_tip(ui.s.fair.flags.STORIES[selected][0],"Read pennant",.16,true)
+		if ui.game.waltz:
+			caption(ui.game.waltz.caption+"    /    Space to stop")
+		else:
+			draw_tip(ui.s.fair.flags.STORIES[selected][0],"Read pennant",.16,true)
 		return
 	if at_playbill():
 		draw_tip(ui.s.TOWNS[selected],"Audience letter",-.057)
@@ -915,6 +927,8 @@ func draw_tip(nameplate: String, action: String, offset: float, above := false):
 		draw_colored_polygon(triangle,gold)
 	var line := (nameplate if at_book() or at_bundle() or close else "‹    "+nameplate+"    ›")+"      •      "+action
 	line += "      /      Return"
+	if flag_town()>=0 and ui.s.fair.opened and ui.s.fair.flags.count()>=6 and not ui.game.muted and ui.game.porch_music.level:
+		line += "    •    Space for waltz"
 	if at_pass():
 		var counter = ui.game.scenery.counter
 		if counter.punched==511: line += "    •    U to turn"

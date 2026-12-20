@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D cuts : filter_linear_mipmap, repeat_disable;
 
+uniform vec2 solo = vec2(0.);
+
 void vertex() {
 	if (UV2.x > .5) {
 		// A gust crosses the street. The stitched edge stays on the cord.
@@ -28,6 +30,9 @@ void fragment() {
 		float hem = abs(UV.y-.091);
 		float edge = abs(abs(UV.x-.5)-.446);
 		float thread = max(1.-smoothstep(.018-aa.y,.022+aa.y,hem),1.-smoothstep(.006-aa.x,.012+aa.x,edge));
+		if (solo.y > 0. && (solo.x >= 18. || abs(UV2.y-solo.x) < .5)) {
+			EMISSION = vec3(1.,.52,.09)*solo.y*(.2+thread*.95+print_ink*.62);
+		}
 		float rib = sin(UV.x*16.+UV2.x*3.1+UV.y*1.3);
 		dye = mix(dye,vec3(.98,.65,.24),thread*.9);
 		dye = mix(dye,vec3(1.,.875,.59),print_ink*.98);

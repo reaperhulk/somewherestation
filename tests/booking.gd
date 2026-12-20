@@ -105,6 +105,7 @@ func run():
 	game.set_process(false)
 	ui = game.desk
 	await check_bunting()
+	check_phrases()
 	game.silence_train()
 	await create_timer(.25).timeout
 	if render:
@@ -213,11 +214,17 @@ func check_bunting():
 			assert(s.fair.built[f])
 	ui.choose(4)
 	press("Open the fair")
+	assert(game.band.playing)
+	await create_timer(.16).timeout
+	game.band.stop()
+	await create_timer(.16).timeout
 	await capture("flag-festival")
 	press("Fair bunting")
 	press("Inés and the pickers")
 	await capture("fair-first-six")
 	var sparse = game.street.bunting
+	var first_song = preload("res://pennant_waltz.gd").new(flags)
+	assert(first_song.order==[1,4,8,11,12,15,18,19] and first_song.tune.get_length()==12.)
 	assert(sparse.pieces==6 and sparse.step(1,1)==4 and sparse.step(1,-1)==15)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="festival" and root.gui_get_focus_owner().text.begins_with("Fair bunting"))
@@ -295,3 +302,65 @@ func check_bunting():
 	assert(not line.visible and not ui.guide.available())
 	game.street.show_fair(true)
 	assert(line.visible)
+	game.muted = true
+	case_key(KEY_SPACE)
+	assert(not game.waltz)
+	game.muted = false
+	ui.open("fair")
+	press("Fair bunting")
+	game.evening = 1.
+	game.lighting()
+	await capture("waltz-menu")
+	game.start_waltz()
+	await create_timer(.16).timeout
+	press("Play waltz")
+	var w = game.waltz
+	game._process(.01)
+	assert(game.waltz==w and w.active==1)
+	assert(w and not game.band.playing and game.porch_music.playing and w.tune.get_length()==30.)
+	assert(w.order==[1,0,2,4,3,5,8,6,7,11,9,10,12,13,14,15,16,17,18,19])
+	for bar in 20:
+		w.show_bar(game,bar*1.5+.07)
+		assert(w.active==w.order[bar])
+		if bar<18: assert(ui.guide.selected==w.active and ui.guide.flag_town()==w.active/6)
+		if bar in [0,7,15,19]: await capture("waltz-"+str(bar))
+	await create_timer(.2).timeout
+	case_key(KEY_SPACE)
+	assert(not game.waltz and not game.porch_music.playing)
+	assert(line.material_override.get_shader_parameter("solo")==Vector2.ZERO)
+	await create_timer(.2).timeout
+	case_key(KEY_SPACE)
+	await create_timer(.2).timeout
+	game.reset_view()
+	game._process(.01)
+	assert(not game.waltz and not game.porch_music.playing)
+
+func check_phrases():
+	var f = preload("res://fair_flags.gd").new()
+	var roll: AudioStreamWAV = load("res://audio/pennants.wav")
+	var master := roll.data
+	var stride := int(roll.mix_rate*1.5)*4
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1887
+	for count in range(6,19):
+		f.dates.fill(0)
+		for g in 6:
+			f.dates[3*g+rng.randi_range(0,2)] = 10-g
+		for i in range(6,count):
+			var index := rng.randi_range(0,17)
+			while f.dates[index]: index = (index+1)%18
+			f.dates[index] = 12+i
+		var song = preload("res://pennant_waltz.gd").new(f)
+		var data: PackedByteArray = song.tune.data
+		assert(data.size()==stride*(count+2))
+		var group := 6
+		var seen := []
+		for bar in count+2:
+			var flag: int = song.order[bar]
+			assert(data.slice(bar*stride,(bar+1)*stride)==master.slice(flag*stride,(flag+1)*stride))
+			if bar>=count: continue
+			assert(f.dates[flag]>0 and flag not in seen and flag/3<=group)
+			if flag/3==group: assert(f.dates[flag]>f.dates[seen.back()])
+			group = flag/3
+			seen.append(flag)
+	print("Verified all 13 lengths with reversed first visits and mixed commissions")

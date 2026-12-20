@@ -145,6 +145,7 @@ var desk := preload("res://desk.gd").new()
 var display := preload("res://display_options.gd").new()
 var nocturne
 var polka
+var waltz
 var porch_music := preload("res://porch_music.gd").new()
 var quality := 1
 var args := OS.get_cmdline_user_args()
@@ -2452,6 +2453,17 @@ func end_cutaway():
 		platform_light.hide()
 		scenery.cutaway(false)
 
+func play_waltz():
+	if waltz:
+		waltz.stop(self)
+		return
+	if moving or not service.fair.opened or service.fair.flags.count()<6 or muted or not porch_music.level: return
+	if band.playing: band.stop()
+	if porch_music.unavailable(self): return
+	waltz = preload("res://pennant_waltz.gd").new(service.fair.flags)
+	porch_music.begin(self,waltz.tune)
+	waltz.show_bar(self,0.)
+
 func pennant_view(town: int, guest := 0):
 	street_view()
 	focus = street.bunting.target(town)
@@ -3171,6 +3183,7 @@ func _process(delta):
 	if nocturne: nocturne.sync(self)
 	if scenery.theatre and scenery.theatre.tune: scenery.theatre.sync(self)
 	if polka: polka.sync(self)
+	if waltz: waltz.sync(self)
 	if scenery.counter.song: scenery.counter.sync_song(self)
 	if service.relay.performance: service.relay.sync(porch_music,cars[1].bunker)
 	if special is FirstBells:
