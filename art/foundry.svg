@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="576" height="168" viewBox="0 0 576 168">
+  <rect width="576" height="168" fill="black"/>
+  <defs>
+    <path id="eight" fill-rule="evenodd" d="M0 80C-36 63-30 31 0 31C29 31 32 61 11 75C45 94 30 136 0 136C-35 136-40 97-12 84L-6 89C-19 102-16 127 1 127C17 127 22 104 0 92L-16 81L-8 74ZM3 69C14 58 13 39 0 39C-13 39-16 57 3 69Z"/>
+    <g id="numbers">
+      <path d="M161 49Q182 46 190 31H199V120L211 125V134H160V125L178 120V61L161 63Z"/>
+      <use xlink:href="#eight" x="250"/>
+      <use xlink:href="#eight" x="323"/>
+      <path d="M364 32H419V42Q395 86 396 122L405 126V134H365V126L374 122Q376 93 404 54H374L361 67H355Z"/>
+    </g>
+    <g id="wing">
+      <path d="M17 84L65 77L85 48L83 76L142 84L83 92L85 120L65 91Z"/>
+      <path d="M28 66Q93 3 145 38Q124 48 142 64Q109 59 112 40Q76 37 28 66Z"/>
+      <path d="M28 102Q93 165 145 130Q124 120 142 104Q109 109 112 128Q76 131 28 102Z"/>
+      <path d="M22 84L64 81L77 66L71 84Z" fill="#fff"/>
+      <path d="M46 60Q91 26 123 37Q85 35 46 60Z" fill="#fff"/>
+    </g>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".42" stop-color="#ddd"/>
+      <stop offset=".56" stop-color="#888"/><stop offset=".86" stop-color="#eee"/>
+      <stop offset="1" stop-color="#aaa"/>
+    </linearGradient>
+  </defs>
+  <use xlink:href="#wing" fill="url(#leaf)"/>
+  <use xlink:href="#wing" transform="translate(576 0) scale(-1 1)" fill="url(#leaf)"/>
+  <use xlink:href="#numbers" transform="translate(4 5)" fill="#444"/>
+  <use xlink:href="#numbers" fill="url(#leaf)"/>
+  <path d="M159 15L267 12L288 5L309 12L425 15L309 18L288 24L267 18Z" fill="#ccc"/>
+  <path d="M159 152L267 149L288 142L309 149L425 152L309 155L288 161L267 155Z" fill="#ccc"/>
+</svg>

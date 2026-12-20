@@ -155,7 +155,9 @@ void vertex(){
 		// Wrap the steam chest lid around both ends, keeping the same
 		// inset on the narrower ends as on the long sides.
 		material = n.y>0.9 ? 2. : -14.;
-		object_p = vec3(metres, n.z>0.9 ? size.x*0.5 : size.z*0.5);
+		// Reverse the lettering on the opposite bank. End panels
+		// have their own symmetric compass ornament.
+		object_p = vec3(metres.x*(n.z>.9 ? NORMAL.z : 1.),metres.y,n.z>.9 ? size.x*.5 : -size.z*.5);
 	} else if (material==48.) {
 		if (INSTANCE_CUSTOM.w==2.) {
 			// Read left to right on either outside face.
@@ -231,7 +233,13 @@ void vertex(){
 	} else if (material==34.) {
 		// Both cylinder covers share a radial layout. Keep their tag
 		// separate from the jacket even at the common rim.
-		if (n.y>0.9) { material = 35.; }
+		if (n.y>0.9) {
+			material = 35.;
+			metres = p.xz*3.;
+		} else {
+			// Continuous across the drum seam, two turns of mill grain.
+			metres = vec2(UV.x*2.,p.y*1.75);
+		}
 	} else if (material>=32.) {
 		// The two half drums share the widest ring and its radial normals.
 		float h = VERTEX.y + material - 32.5;
@@ -351,8 +359,10 @@ void fragment(){
 	// Three full repeats around the boiler. The texture follows the
 	// barrel through curves, and its wrap closes at the underside.
 	bool wheel_face = material>6.5 && material<7.5;
-	vec4 surface = (jacket || wheel_face) ? texture(rolled,jacket ? vec2(metres.x,object_p.z*3.) : metres) :
-		((stone || roof) ? texture(rock,metres*0.57) : texture(wood,metres*vec2(0.32,0.92)));
+	bool cylinder = material>33.5;
+	bool chest = material< -13.5 && material> -14.5;
+	vec4 surface = (jacket || wheel_face || cylinder) ? texture(rolled,jacket ? vec2(metres.x,object_p.z*3.) : metres) :
+		((stone || roof || chest) ? texture(rock,metres*0.57) : texture(wood,metres*vec2(0.32,0.92)));
 	vec3 tex = surface.rgb;
 	float wear = tex.r;
 	vec3 N = normalize(NORMAL);
@@ -457,7 +467,14 @@ void fragment(){
 			float aa = clamp(fwidth(edge)*0.5,0.001,0.055);
 			float band = 1.-smoothstep(0.016-aa,0.023+aa,abs(edge-0.423));
 			float lip = smoothstep(0.463-aa,0.467+aa,edge);
-			paint = mix(mix(paint,bronze,band),iron,lip);
+			float groove = 1.-smoothstep(.002-aa,.006+aa,abs(edge-.384));
+			float line = 1.-smoothstep(.002-aa,.005+aa,abs(edge-.363));
+			float fine = 1.-smoothstep(.003,.023,aa);
+			vec3 shell = mix(vec3(.045,.055,.069),vec3(.164,.087,.055),smoothstep(.37,.83,surface.a));
+			shell *= 1.-.44*groove*fine;
+			paint = mix(mix(shell,bronze,max(band,line*fine)),iron,lip);
+			paint += vec3(.42,.32,.13)*band*smoothstep(.422-aa,.432+aa,edge);
+			paint *= .52+.48*smoothstep(.327,.41,edge)+.35*(1.-smoothstep(.25,.33,edge));
 		} else {
 			vec2 p = abs(object_p.xz)*2.;
 			float r = length(p);
@@ -468,7 +485,10 @@ void fragment(){
 			float d = min(length(p-vec2(0.76,0.)),length(p-vec2(0.5374)));
 			float stud = 1.-smoothstep(0.067-aa,0.086+aa,d);
 			float hub = 1.-smoothstep(0.31-aa,0.34+aa,r);
-			paint = mix(iron,bronze,max(stud,max(ring,hub)));
+			float rim = 1.-smoothstep(.018-aa,.032+aa,abs(r-.927));
+			float washer = 1.-smoothstep(.091-aa,.13+aa,d);
+			paint = mix(iron*(1.-.8*washer),bronze,max(stud,max(rim,max(ring,hub))));
+			paint *= .57+.43*smoothstep(.26,.31,r)+.36*(1.-smoothstep(.1,.24,r));
 		}
 		ALBEDO = paint*(0.44+0.55*wear);
 	} else if (material>31.5) {
@@ -1045,7 +1065,7 @@ void fragment(){
 		vec2 p = object_p.xy;
 		float aa = clamp(max(fwidth(p.x),fwidth(p.y))*0.5,0.0007,0.026);
 		float fine = 1.-smoothstep(0.005,0.018,aa);
-		float edge = object_p.z-abs(p.x);
+		float edge = abs(object_p.z)-abs(p.x);
 		float seam = p.y-0.074;
 		float lid = smoothstep(-aa,aa,seam);
 		// Clipped corners on a lake-red inset. The four nuts sit
@@ -1063,7 +1083,23 @@ void fragment(){
 		body = mix(body,vec3(0.80,0.39,0.09),max(line,head)*fine);
 		body += vec3(0.067,0.052,0.039)*lid;
 		body *= 0.26+0.74*smoothstep(0.002,0.012+aa,abs(seam));
-		ALBEDO = body*(0.66+0.59*wear);
+		vec2 face = vec2(p.x,-p.y-.018);
+		float leaf;
+		if (object_p.z>0.) {
+			vec2 uv = face/vec2(.286,.0834)+.5;
+			leaf = texture(rolled,clamp(uv,.001,.999)).r;
+		} else {
+			vec2 q = abs(face);
+			float star = min(.33*max(q.x,q.y)+min(q.x,q.y)-.014,
+				max(q.x,q.y)+.33*abs(q.x-q.y)-.022);
+			leaf = 1.-smoothstep(-aa,aa,min(star,abs(q.x+q.y-.042)-.002));
+		}
+		leaf *= panel*fine;
+		body = mix(body,vec3(1.,.61,.165),leaf);
+		body *= .66+.34*smoothstep(0.,.023,border);
+		NORMAL = normalize(mix(N,NORMAL,.1));
+		ALBEDO = body*(.78+.48*wear);
+		EMISSION = vec3(.36,.186,.047)*leaf;
 		METALLIC = 0.32+0.34*lid;
 		ROUGHNESS = 0.45-0.14*panel;
 	} else if (material< -13.125) {

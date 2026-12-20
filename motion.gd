@@ -8,8 +8,8 @@ const ROD := 1.43
 const THROW := 0.244
 # Outboard of the leading wheel tires. Both covers and the sliding rod
 # share this axis, with the stuffing box at the rear of the cylinder.
-const BORE := Vector3(-1.09,0.60,0.674)
-const BARREL := Vector3(0.247,0.65,0.247)
+const BORE := preload("res://metalwork.gd").BORE
+const BARREL := preload("res://metalwork.gd").BARREL
 const SHAFT := 0.59
 const GUIDE := Vector3(-.496,.683,.611)
 const GUIDE_SIZE := Vector3(.574,.035,.058)

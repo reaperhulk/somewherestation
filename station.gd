@@ -89,7 +89,7 @@ var cab_view := false:
 		cab_view = value
 var fireman_view := false
 const ROD_FOCUS := [Vector3(.27,.68,.49),Vector3(-.39,.604,.675),Vector3(.94,.60,.65),
-	Vector3(-1.24,1.255,.545),Vector3(-.51,1.258,.41)]
+	Vector3(-1.24,1.255,.545),Vector3(-.51,1.258,.41),Vector3(-1.09,.718,.712)]
 var rod_view := 0
 var running_gear := false:
 	set(value):
@@ -2193,9 +2193,9 @@ func rods_view(spot: int):
 	engine_view()
 	running_gear = true
 	rod_view = spot
-	distance = [1.38,1.74,1.04,1.16][spot-1]
-	yaw = [-.17,.21,.43,-.56][spot-1]
-	pitch = [.16,.16,.115,.17][spot-1]
+	distance = [1.38,1.74,1.04,1.16,.96][spot-1]
+	yaw = [-.17,.21,.43,-.56,-.38][spot-1]
+	pitch = [.16,.16,.115,.17,.144][spot-1]
 	update_view()
 
 func cycle_engine():
@@ -3406,6 +3406,7 @@ func update_view():
 		heading -= .21
 		view_distance *= 1.40
 	if desk.controls.visible and rod_view==3: view_distance *= 1.32
+	if desk.controls.visible and rod_view==5: view_distance *= 1.36
 	if desk.controls.visible and at_concert(): view_distance *= 1.12
 	var aim := focus
 	if pia_hint!=with_pia():
@@ -3468,7 +3469,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
-	if desk.controls.visible and (paper_hint or timetable_hint or rod_view==3): camera.v_offset = -view_distance*.029
+	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)

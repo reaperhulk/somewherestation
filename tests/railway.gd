@@ -284,7 +284,23 @@ func check_trip():
 	var pump_body := 12*65
 	var nuts := 6*18
 	var compressor := pump_body+nuts+48+24+48+72+36+60
-	assert(brass.size()/3==pump_start+compressor)
+	var covers := pump_start+compressor
+	var per_cover := 12*9+6*3+8*6*3
+	assert(brass.size()/3==covers+2*per_cover)
+	for bank in 2:
+		var cover_start := covers+bank*per_cover
+		var cover_center: Vector3 = metal.BORE*Vector3(1,1,2*bank-1)+Vector3.LEFT*metal.BARREL.y*.5
+		var cover_heads := 0
+		for v in brass.slice(cover_start*3,(cover_start+per_cover)*3):
+			var offset: Vector3 = v-cover_center
+			assert(offset.x<=.00001 and offset.x>=-.0261)
+			var face_offset := Vector2(offset.y,offset.z)
+			if face_offset.length()<.05: continue
+			var slot := posmod(roundi(face_offset.angle()*8/TAU),8)
+			assert(face_offset.distance_to(Vector2.from_angle(slot*TAU/8)*.38*metal.BARREL.x)<.0111)
+			assert(face_offset.length()<metal.BARREL.x*.5*cos(PI/12))
+			cover_heads |= 1<<slot
+		assert(cover_heads==255)
 	# Every head must fit on the flat flange, outside the central oil cup.
 	var head_start := pump_start+pump_body
 	for v in brass.slice(head_start*3,(head_start+nuts)*3):
@@ -299,15 +315,15 @@ func check_trip():
 		assert(offset.y>.245 and offset.y+.035<.309)
 		assert(Vector2(offset.x,offset.z).length()<.076-.012)
 	# Both casts sit on the running board and fit inside the valve chest width.
-	for points in [far.slice(-54*3),brass.slice(pump_start*3)]:
+	for points in [far.slice(-54*3),brass.slice(pump_start*3,covers*3)]:
 		var bounds := AABB(points[0],Vector3.ZERO)
 		for v in points: bounds = bounds.expand(v)
 		assert(is_equal_approx(bounds.position.y,.966) and bounds.end.y>1.49)
 		assert(bounds.end.z<.738 and bounds.position.z>.32)
 		assert(bounds.position.x > -1.4 and bounds.end.x<.53)
 	# The end of the air line must enter the cab front, inside its side wall.
-	var joint := AABB(brass[-1],Vector3.ZERO)
-	for point in brass.slice(-36*3):
+	var joint := AABB(brass[covers*3-1],Vector3.ZERO)
+	for point in brass.slice((covers-36)*3,covers*3):
 		if point.x>.50: joint = joint.expand(point)
 	var socket := joint.get_center()
 	assert(socket.x>.50 and socket.z<.525 and socket.y>1.22)
@@ -409,9 +425,24 @@ func check_trip():
 	engine.fittings()
 	var straps := 0
 	var plates := []
+	var chests := []
 	var cases := 0
 	for box in engine.groups[0]:
 		var strap: Transform3D = box[0]
+		if box[2].r==49:
+			var chest := strap*AABB(-Vector3.ONE*.5,Vector3.ONE)
+			var side := signf(strap.origin.z)
+			var drive = game.mechanism
+			# The lower casting seats on the drum. Leave the whole
+			# gilded panel above its crown and below the board.
+			var crown: float = drive.BORE.y+drive.BARREL.x*.5
+			assert(chest.position.y<crown and chest.end.y>=.94-.056*.5)
+			assert(absf(strap.origin.z)+chest.size.z*.5>drive.BORE.z)
+			assert(strap.origin.y-.018-.042>crown)
+			assert(strap.origin.y-.018+.042<.94-.056*.5)
+			assert(is_equal_approx(strap.origin.x,drive.BORE.x))
+			assert(chest.size.x*.5-.036>.143)
+			chests.append(side)
 		if box[2].r==48:
 			# A single flush-backed casting per side, clear of tire and sill.
 			assert(box[2].a==2 and box[2].b==strap.origin.z)
@@ -436,7 +467,7 @@ func check_trip():
 			var center := Vector2.from_angle(slot*TAU/12)*0.28
 			assert(not bounds.grow(0.024).has_point(Vector3(-1.61,1.19+center.y,center.x)))
 		straps += 1
-	assert(straps==2 and cases==1 and plates==[-1.,1.])
+	assert(straps==2 and cases==1 and plates==[-1.,1.] and chests==plates)
 	var start_cores: int = engine.groups[0].size()
 	engine.dome_cores()
 	assert(engine.groups[0].size()==start_cores+2)
@@ -1678,7 +1709,7 @@ func check_linkage(game) -> bool:
 		assert(batch.mesh.get_faces().size()/3==(48 if sample[1] else 12))
 	batch.mesh = original
 	var saved = game.view_book.slots[0]
-	for i in [1,2,3,4,1]:
+	for i in [1,2,3,4,5,1]:
 		var key := InputEventKey.new()
 		key.keycode = KEY_6
 		key.shift_pressed = true
@@ -1700,7 +1731,7 @@ func check_linkage(game) -> bool:
 			game.update_view()
 		assert(game.focus.is_equal_approx(game.cars[0].transform*game.ROD_FOCUS[i]))
 		var slot: Array = game.view_book.snapshot(game)
-		assert(slot[0]==[3,18,19,21,22][i] and game.view_book.valid(slot))
+		assert(slot[0]==[3,18,19,21,22,23][i] and game.view_book.valid(slot))
 		game.view_book.slots[0] = slot
 		game.reset_view()
 		assert(not game.rod_view)

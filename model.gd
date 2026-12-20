@@ -249,7 +249,11 @@ func part_mesh(shape: int) -> Mesh:
 		mat.shader = FINISH
 		if shape==0:
 			# Box batches have no clock faces. Use their dial slot for the cab.
-			if large_wheels: mat.set_shader_parameter("dial",preload("res://art/seven.svg"))
+			if large_wheels:
+				mat.set_shader_parameter("dial",preload("res://art/seven.svg"))
+				# Rolled steel is sampled by the round batch only. Use
+				# this sampler for the chest lining on the engine boxes.
+				mat.set_shader_parameter("rolled",preload("res://art/foundry.svg"))
 			if slide_start>=0:
 				mat.set_shader_parameter("travelers",preload("res://art/travelers.svg"))
 			mat.set_shader_parameter("signs",preload("res://art/signs.png"))

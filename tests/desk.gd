@@ -131,6 +131,14 @@ func capture(title: String):
 				var at := Vector2i(game.camera.unproject_position(game.cars[0].transform*nut))
 				var brass := image.get_pixelv(at)
 				assert(brass.r>0.4 and brass.g>brass.b+0.08,"Missing chest nut at %s, got %s"%[at,brass])
+		# The foot of the one is offset to the left of the seven.
+		# Sample the stem, the top bar and the red field beside the stem.
+		var marks := []
+		for pixel in [Vector2(188,94),Vector2(377,43),Vector2(157,94)]:
+			var local := Vector3(-1.09+(pixel.x-288.)*.286/576.,.791-(pixel.y-84.)*.0834/168.,.738)
+			var pos := Vector2i(game.camera.unproject_position(game.cars[0].transform*local))
+			marks.append(image.get_pixelv(pos))
+		assert(minf(marks[0].g,marks[1].g)>marks[2].g+.14,"Check the gilt date %s"%[marks])
 	if title=="boiler-jacket":
 		# Sample the raised faces between the jacket bands.
 		for i in 3:

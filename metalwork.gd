@@ -138,8 +138,28 @@ func build(reduced: bool) -> ArrayMesh:
 	if not reduced:
 		for side in [-1,1]: handrail(tool,side)
 	air_pump(tool,reduced)
+	if not reduced:
+		for side in [-1,1]: cylinder_head(tool,side)
 	tool.index()
 	return tool.commit()
+
+# Local up points toward the pilot. The flat studs in the cylinder
+# finish double as seats here and remain visible on the distant mesh.
+const BORE := Vector3(-1.09,.60,.674)
+const BARREL := Vector3(.247,.65,.247)
+
+func cylinder_head(tool: SurfaceTool,side: int):
+	var front := BORE*Vector3(1,1,side)+Vector3.LEFT*BARREL.y*.5
+	var axis := Basis(Vector3.BACK,PI/2)
+	var center := Transform3D(axis,front)
+	spin(tool,0.,[[0.,.041,BRONZE],[.009,.041,GILT],[.013,.035,STEEL],
+		[.013,.026,BLACK],[.016,.022,BRONZE],[.016,0.]],12,center)
+	spin(tool,0.,[[.016,.019,BRONZE],[.026,.016,GILT],[.026,0.]],6,center)
+	for i in 8:
+		var angle := TAU*i/8
+		var seat := front+Vector3(0,cos(angle),sin(angle))*.38*BARREL.x
+		var frame := Transform3D(axis*Basis(Vector3.UP,angle),seat)
+		spin(tool,0.,[[0.,.011,BRONZE],[.011,.009,GILT],[.011,0.]],6,frame)
 
 var moving_part := 1.
 
