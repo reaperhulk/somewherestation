@@ -14,6 +14,7 @@ var brass := false
 var relays := 0
 var signals := 0
 var loads := 0
+var flags := 0
 var surface: SurfaceTool
 var block: BoxMesh
 var wheel: CylinderMesh
@@ -161,10 +162,26 @@ func roof_load(x: float, town: int):
 	if town==2:
 		part(center+Vector3.RIGHT*.108,Vector3(.034,.017,.034),"c22b21",axis)
 
-func mount(count: int, cleared: int, perfect: int, relay_count: int, indications: int, deliveries: int):
+# Fly the visiting town’s colors above the load, clear of the signal
+# behind it and the weigh slip on the crate below.
+func pennant(x: float, mark: int):
+	var staff := Vector3(x+.107,.326,.059)
+	part(staff+Vector3.DOWN*.039,Vector3(.008,.165,.008),WOOD)
+	part(staff+Vector3.UP*.045,Vector3.ONE*.013,GOLD)
+	surface.set_normal(Vector3.BACK)
+	for inset in [0.,.006]:
+		surface.set_color(Color(GOLD if inset==0. else PAINT[(mark&3)-1]).srgb_to_linear())
+		for edge in [1,-1,0]:
+			var point := Vector3(-inset if edge else -.112+inset*3.,edge*(.036-inset),.005+inset*.2)
+			surface.add_vertex(staff+point)
+	if mark&4:
+		disc(staff+Vector3(-.029,0,.008),.012,GOLD,10)
+
+func mount(count: int, cleared: int, perfect: int, relay_count: int, indications: int, deliveries: int, pennants: int):
 	var total := 1+count/3
 	var marks := int(cleared>=1)+int(cleared>=3)+int(cleared>=6)
-	if pieces==total and badges==marks and brass==(perfect>0) and relays==mini(6,relay_count) and signals==indications and loads==mini(6,deliveries): return
+	if pieces==total and badges==marks and brass==(perfect>0) and relays==mini(6,relay_count) and signals==indications and loads==mini(6,deliveries) and flags==pennants: return
+	flags = pennants
 	loads = mini(6,deliveries)
 	signals = indications
 	relays = mini(6,relay_count)
@@ -208,6 +225,8 @@ func mount(count: int, cleared: int, perfect: int, relay_count: int, indications
 			part(Vector3(x-0.087,0.205,0),Vector3(0.039,0.064,0.039),BLACK)
 			part(Vector3(x-0.087,0.238,0),Vector3(0.058,0.018,0.058),GOLD)
 		else:
+			var mark := (flags>>((i-1)*3))&7
+			if mark: pennant(x,mark)
 			if loads>=i: roof_load(x,i-1)
 			if signals & (1<<(i-1)): semaphore(x,bool(signals & (1<<(i+2))))
 			part(Vector3(x,0.133,0),Vector3(0.234,0.115,0.119),PAINT[i-1])

@@ -752,6 +752,16 @@ The first three lists add [miniature loads to the freight office train](docs/loa
 
 Each town has 140 starting layouts. The full cycle lasts 420 lists and the shortest solutions take seven to twelve moves. You can switch back to **Short siding** and return through **Station notes**. The office keeps both undo and redo history for each unfinished board.
 
+### Celebrate opening days
+
+After the first long load, choose **Opening days** on the finished board or in **Esc → Station notes**. The first three puzzles open the schoolhouse, the orchard water line and the ferry. Each town can [invite one of two neighbors](docs/opening-invite.png). Look at the offers and choose a guest. **Preview train** highlights the [passenger and freight pairing](docs/opening-plan.png). **Set aside** lets you change your mind until departure.
+
+For example, invite Inés to Red Bluff. Put Cottonwood passengers and Red Bluff freight on a paid train. When it departs, the school keeps a dated account of her visit. Mr. Bell would have brought a different surprise. You can run unrelated trips and donations without losing an invitation. The railway carries one opening errand at a time alongside its other work, at the regular fare.
+
+Long loads four through six let you send a keepsake to the town that missed each opening. With Inés as the guest, Red Bluff sends apple seeds to Silver Bend. The last town to send its gift gets the closing story.
+
+Choose **See the pennants** to visit the [wooden train at the freight office](docs/opening-gold.png). Each flag takes the color of the visiting town. A gold pin marks the onward gift. Select a car with the arrow keys and press **U** to read both entries or plan the next journey. **Esc** returns to the train.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.

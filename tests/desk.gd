@@ -3112,6 +3112,7 @@ func run():
 	await check_cider_cart()
 	await check_west_invitations()
 	await check_round_letters()
+	await check_opening_days()
 	await check_red_bluff()
 	await check_town_tunes()
 	await check_east_notes()
@@ -10987,3 +10988,83 @@ func check_loads(yard):
 		var step: Vector3i = yard.hint()
 		ui.pick_siding(step.x)
 		ui.pick_siding(step.y)
+
+func check_opening_days():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.level = 1
+	s.day = 40
+	s.stamps = [3,3,3]
+	s.scales.rear = [5,14,22,5,5,19,6,10,26]
+	var yard = s.yard
+	yard.best = [3,4,5,7,8,10,11,13,15]
+	yard.cleared = 6
+	yard.perfect = 1
+	yard.shows = 6
+	yard.repairs.dates = [1,2,3,4,5,6]
+	yard.relays = 6
+	yard.short_runs = 6
+	yard.loads = 5
+	yard.start(yard.LONG_LOAD)
+	for i in yard.minimum_moves():
+		var step: Vector3i = yard.hint()
+		assert(yard.move(step.x,step.y))
+	game.build_shop(1)
+	game.refresh()
+	ui.open_yard()
+	var days = yard.openings
+	press("Opening days")
+	assert(ui.opening_town==2 and ui.opening_return=="yard")
+	press("Edith    /")
+	assert(days.active==2 and days.invite==0)
+	press("Set aside")
+	assert(days.active<0)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="yard" and root.gui_get_focus_owner().text.begins_with("Opening days"))
+	press("Opening days")
+	for i in 6:
+		var town := i%3
+		press(s.TOWNS[town])
+		if i==0: await capture("opening-invite")
+		press(days.OFFERS[town][0] if i<3 else days.GIFTS[town][0])
+		var key: int = days.route()
+		var text: String = days.task()
+		assert(text in ui.notes.trains.errands(s,key/3,key%3))
+		if i==3: await capture("opening-gift")
+		press("Preview train")
+		assert(ui.planner.selected==key and text in ui.planner.notes.text)
+		if i==0: await capture("opening-plan")
+		press("Book this trip")
+		if not (s.done&4): ui.choose(2)
+		ui.choose(3)
+		assert(game.moving and game.street.toy.flags==days.pennants())
+		game._process(14.1)
+		assert(days.dates[i]==40+i)
+		ui.open("notes")
+		assert(ui.notes.collect(ui).any(func(item): return item[0]==days.title()))
+		days.read(ui,town)
+		if i==0: await capture("opening-school")
+		if i==2 or i==5:
+			if i==5: await capture("opening-end")
+			press("See the pennants")
+			ui.controls.hide()
+			game.update_view()
+			await capture("opening-gold" if i==5 else "opening-flags")
+			ui.controls.show()
+			game.update_view()
+			case_key(KEY_RIGHT)
+			case_key(KEY_U)
+			assert(ui.page=="openings" and ui.opening_town==1)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and ui.guide.at_toy())
+			game.reset_view()
+			game.update_view()
+			ui.open("notes")
+			days.read(ui,town)
+	ui.close()
+	game.toggle_sound()
+	for frame in 4: await process_frame

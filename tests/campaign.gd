@@ -3438,4 +3438,53 @@ func check_loads(s) -> bool:
 		restored.restore(s.yard.pack())
 		assert(restored.pack()==s.yard.pack())
 	assert(Yard.load_row(420)==Yard.load_row(0))
+	assert(check_opening_days(s))
+	return true
+
+func check_opening_days(s) -> bool:
+	const Days = preload("res://opening_days.gd")
+	var variants := {}
+	var source := "user://opening-days.cfg"
+	assert(s.save_game(source,1)==OK)
+	for mask in 8:
+		assert(s.restore(source)==1)
+		for i in 6:
+			var town := (i+mask)%3
+			var guest := (town+1+((mask>>town)&1))%3
+			var job := town+(3 if i>=3 else 0)
+			var book = s.yard.openings
+			assert(not book.reserve(job,town,guest))
+			assert(not book.reserve(6,town,town))
+			if i>=3: assert(not book.reserve(6,town,3-town-guest))
+			assert(book.reserve(job+1,town,guest) and not book.reserve(6,1,0))
+			var key: int = book.route()
+			assert(key==(guest*3+town if i<3 else town*3+3-town-guest))
+			s.district.pledge = 0
+			assert(not book.rides(s,key/3,key%3))
+			s.district.pledge = -1
+			if not i:
+				assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
+				assert(book.active==town and not book.pennants())
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.yard.openings.pack()==book.pack())
+			var date: int = s.day
+			var nameplate: String = book.task()
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+			var fare: int = s.quote()
+			assert(s.dispatch()==fare and s.yard.openings.dates[job]==date)
+			assert(nameplate in " ".join(s.register.entries[0].notes))
+			var after: Array = s.yard.openings.pack()
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			assert(s.yard.openings.pack()==after and s.yard.openings.active<0)
+			var pennant: int = (s.yard.openings.pennants()>>(3*town))&7
+			assert(pennant==guest+1+(4 if i>=3 else 0))
+		assert(not variants.has(s.yard.openings.pennants()))
+		variants[s.yard.openings.pennants()] = true
+		assert(s.yard.openings.dates.find(s.yard.openings.dates.max())==3+(5+mask)%3)
+	for invalid in [null,[],[[],[],0,0],[[0,-1,-1],[1,0,0,0,0,0],-1,-1],[[1,-1,-1],[1,0,0,1,0,0],-1,-1],[[1,-1,-1],[0,0,0,1,0,0],-1,-1],[[1,-1,-1],[s.day,0,0,0,0,0],-1,-1]]:
+		var copy := Days.new()
+		copy.restore(s,invalid)
+		assert(copy.pennants()==0 and copy.active<0)
+	assert(s.restore(source)==1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(source))
 	return true

@@ -529,6 +529,9 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_toy() and event.keycode==KEY_U and not event.alt_pressed and not event.is_command_or_control_pressed() and ui.s.yard.loads>selected and selected>=0:
+			ui.s.yard.openings.read(ui,selected)
+			return true
 		if at_pass() and not event.alt_pressed:
 			var counter = ui.game.scenery.counter
 			if event.keycode==KEY_U and counter.punched==511:
@@ -700,6 +703,7 @@ func _draw():
 		var crew = ui.s.yard.repairs
 		var job: int = crew.next_job(ui.s,selected)
 		var action: String = "Preview "+crew.JOBS[job].to_lower() if job>=0 else "Crew report"
+		if ui.s.yard.loads>selected: action += "    /    U for opening day"
 		draw_tip(ui.s.TOWNS[selected],action,-0.14)
 		return
 	if at_table():

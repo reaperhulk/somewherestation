@@ -17,6 +17,7 @@ func errands(s, p: int, f: int) -> Array:
 	if s.letters.rides(s,p,f): items.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
 	if s.spares.carries_paper(s,p,f): items.append("Local news")
 	if s.spares.rides(s,p,f): items.append("Second use")
+	if s.yard.openings.rides(s,p,f): items.append(s.yard.openings.task())
 	if s.yard.lending.rides(s,p,f): items.append(s.yard.lending.task())
 	if s.yard.repairs.pending(s,p,f)>=0: items.append("Switch crew")
 	if s.yard.pending(s,p,f)>=0: items.append("Lantern show")

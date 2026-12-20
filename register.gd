@@ -31,7 +31,8 @@ const MAX_CHARGES := 15
 # A requested apple may travel on an eastbound train.
 # A maker can bring a tender star alongside any split booking.
 # Turning the pass over can add a second encounter.
-const MAX_NOTES := 39
+# One invitation or gift can travel on opening day.
+const MAX_NOTES := 40
 var entries := []
 # Keys stay stable across changes to the printed timetable and tab order.
 const LINES := ["local","bend","east","west","limited","canyon","flyer","halt","flats"]

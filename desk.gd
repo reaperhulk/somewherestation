@@ -27,6 +27,8 @@ var yard_tip := Vector2i(-1,-1)
 var scale_focus := -1
 var scale_return := ""
 var lending_return := "notes"
+var opening_return := "notes"
+var opening_town := 0
 var repair_return := "notes"
 var seat_index := -1
 var sunday_page := 0
@@ -928,6 +930,9 @@ func open(which: String):
 		"lending":
 			if previous!="lending": lending_return = "yard" if previous=="yard" else "notes"
 			s.yard.lending.page(self)
+		"openings":
+			if previous!="openings": opening_return = previous if previous in ["yard",""] else "notes"
+			s.yard.openings.page(self)
 		"repairs":
 			repair_return = "yard" if previous=="yard" else "notes"
 			s.yard.repairs.page(self)
@@ -1319,7 +1324,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap: choices.append_array(item.links)
-		if page in ["route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1375,6 +1380,11 @@ func open(which: String):
 	elif page in ["answer","waybill"] and previous=="freight_tag":
 		for choice in choices:
 			if choice.text.begins_with("Freight tag"): choice.grab_focus()
+	elif page=="openings":
+		choices[opening_town].grab_focus()
+	elif page=="yard" and previous=="openings":
+		for choice in choices:
+			if choice.text.begins_with("Opening days"): choice.grab_focus()
 	elif page=="yard" and previous=="lending":
 		for choice in choices:
 			if choice.text.begins_with("Lending shelf"): choice.grab_focus()
@@ -3767,7 +3777,10 @@ func switching_board():
 		copy(yard.receipt())
 		if pair>=0:
 			button(sheet,"Next long load    /    "+yard.LOADS[yard.loads%3],yard_list.bind(yard.LONG_LOAD),RED)
-			button(sheet,"Short siding",yard_list.bind(yard.SHORT))
+			var visits := HBoxContainer.new()
+			sheet.add_child(visits)
+			button(visits,yard.openings.title(),yard.openings.read.bind(self,pair)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(visits,"Short siding",yard_list.bind(yard.SHORT)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif limited>=0:
 			button(sheet,"Next short siding    /    "+s.TOWNS[yard.short_runs%3],yard_list.bind(yard.SHORT),RED)
 			var shelf := HBoxContainer.new()

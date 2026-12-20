@@ -27,6 +27,7 @@ func effects(s, p: int, f: int) -> Array:
 		result.append("Second use    /    "+s.spares.task())
 		var stories: int = s.spares.delivered(f)
 		if stories: result.append(s.spares.news_count(stories))
+	if s.yard.openings.rides(s,p,f): result.append("Opening days    /    "+s.yard.openings.task())
 	if s.yard.lending.rides(s,p,f): result.append("Lending shelf    /    "+s.yard.lending.task())
 	var job: int = s.yard.repairs.pending(s,p,f)
 	if job>=0: result.append("Switch crew    /    "+s.yard.repairs.JOBS[job])
@@ -147,6 +148,7 @@ func tag(s, p: int, f: int) -> String:
 		return "Reply" if s.celebrated else ["Reply","Reply + stamp","Reply + 2 stamps"][s.charter.awards(s,p,f).size()]
 	if s.keepsakes.rides(s,p,f): return "Porter" if s.keepsakes.ticket>=0 else "Keepsake"
 	if s.spares.rides(s,p,f): return "Second use"
+	if s.yard.openings.rides(s,p,f): return "Opening days"
 	if s.yard.lending.rides(s,p,f): return "Lending shelf"
 	if s.yard.repairs.pending(s,p,f)>=0: return "Switch crew"
 	if s.yard.pending(s,p,f)>=0: return "Lantern music"

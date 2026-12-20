@@ -750,7 +750,7 @@ func act(i):
 		clear_dance()
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
-		if street and service.day-1 in service.yard.repairs.dates:
+		if street and (service.day-1 in service.yard.repairs.dates or service.day-1 in service.yard.openings.dates):
 			street.display_train(service.yard)
 		if street and street.brands and (street.brands.tags!=9-service.spares.dates.count(0) or street.brands.replies!=service.spares.replies.size()):
 			street.mark_crates(service)
@@ -1410,6 +1410,10 @@ func _unhandled_input(event):
 				return
 			if desk.page=="lending":
 				desk.open(desk.lending_return)
+				return
+			if desk.page=="openings":
+				if desk.opening_return=="": desk.close()
+				else: desk.open(desk.opening_return)
 				return
 			if desk.page=="repairs":
 				desk.open(desk.repair_return)

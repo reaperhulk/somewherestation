@@ -37,6 +37,7 @@ const LOAD_NOTES := [
 	"From the new school window Marta sees a red speck cross the river. She waves a sheet of blue paper in reply."
 ]
 var loads := 0
+var openings := preload("res://opening_days.gd").new()
 static var load_paths := {}
 static var load_lists := {}
 const SHORT_NOTES := [
