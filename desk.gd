@@ -99,6 +99,7 @@ var first_button: Button
 var first_target := -1
 const PassTrips = preload("res://pass_trips.gd")
 var shelf_trip := false
+var volume := 0
 var pass_target := ""
 var pass_key := -1
 var routes_button: Button
@@ -605,6 +606,7 @@ func update():
 		var lead := "The Reading Room"
 		if game.paper_porch.loads==7: lead = "Return to step back" if game.porch_page() else "Click paper or Return"
 		if game.at_pepper(): lead = "Pepper    /    Return to step back"
+		elif game.paper_porch.volumes and not game.porch_page(): lead = "B for books    /    Return for paper"
 		hint = lead+"    •    "+music_action+"    /    U for the ledger"
 	if game.at_board() and not game.moving:
 		hint = "Cottonwood school    •    "+s.yard.openings.atlas.CHAPTERS[game.cottonwood.board.leaf]+"    /    U for bound maps"
@@ -800,6 +802,7 @@ func open(which: String):
 		"reading_room": s.register.proof.press.copy_61.room.page(self)
 		"pepper": s.register.proof.press.copy_61.room.serial(self)
 		"shelf": s.register.proof.press.copy_61.room.shelf_page(self)
+		"bookplate": s.register.proof.press.copy_61.room.read_page(self)
 		"copy_61": s.register.proof.press.copy_61.page(self)
 		"press_run": s.register.proof.press.page(self,proof_cells)
 		"pass_trips":

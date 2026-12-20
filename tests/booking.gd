@@ -2117,4 +2117,30 @@ func check_shelf(letters,path: String):
 	press("Visit the six books")
 	assert(game.at_porch() and ui.page=="")
 	await capture("traveling-shelf")
+	var display = game.paper_porch
+	for i in route.size():
+		var center := Vector3(display.FIRST_BOOK+display.BOOK_STEP*i,.68,.522)
+		var pixel: Vector2 = game.camera.unproject_position(display.to_global(center))
+		assert(display.pick_book(game.camera,pixel)==i)
+		for down in [true,false]:
+			var event := InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = down
+			event.position = pixel
+			game._unhandled_input(event)
+		assert(ui.page=="bookplate" and ui.volume==i)
+		assert(room.EXCERPTS.has(route[i]) and room.EXCERPTS[route[i]].size()==2)
+		if i==2: await capture("shelf-excerpt")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="" and game.at_porch())
+	case_key(KEY_B)
+	assert(ui.page=="bookplate" and ui.volume==5)
+	case_key(KEY_BRACKETRIGHT)
+	assert(ui.volume==0)
+	case_key(KEY_BRACKETLEFT)
+	assert(ui.volume==5)
+	case_key(KEY_3)
+	assert(ui.volume==2)
+	press("Close book")
+	assert(game.at_porch() and ui.page=="")
 	DirAccess.remove_absolute(path)

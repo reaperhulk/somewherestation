@@ -1532,6 +1532,12 @@ func _unhandled_input(event):
 		if desk.page=="" and at_porch() and paper_porch.loads==7:
 			var start := paper_porch.pressed
 			paper_porch.pressed = Vector2.INF
+			var spine := paper_porch.pick_book(camera,event.position)
+			if spine>=0:
+				if event.pressed: paper_porch.pressed = event.position
+				elif start.distance_to(event.position)<5. and paper_porch.pick_book(camera,start)==spine:
+					service.register.proof.press.copy_61.room.read_book(desk,spine)
+				return
 			if paper_porch.hit(camera,event.position):
 				if event.pressed: paper_porch.pressed = event.position
 				elif start.distance_to(event.position)<5.: inspect_paper()
@@ -1569,6 +1575,18 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="bookplate":
+			var shelf_room = service.register.proof.press.copy_61.room
+			match event.keycode:
+				KEY_ESCAPE: desk.close()
+				KEY_BRACKETLEFT: shelf_room.read_book(desk,desk.volume-1)
+				KEY_BRACKETRIGHT: shelf_room.read_book(desk,desk.volume+1)
+				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
+					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
+			return
+		if desk.page=="" and at_porch() and event.keycode==KEY_B and paper_porch.volumes and not event.alt_pressed and not event.shift_pressed:
+			service.register.proof.press.copy_61.room.read_book(desk,-1)
+			return
 		if desk.page=="" and at_porch() and event.keycode in [KEY_U,KEY_SPACE,KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_U: desk.open("reading_room")
 			elif event.keycode==KEY_SPACE: paper_porch.toggle(self)

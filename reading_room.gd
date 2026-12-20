@@ -280,3 +280,40 @@ func shelf_page(ui):
 				if accepts(key): ui.button(ui.sheet,choice,lend.bind(ui,dest),ui.RED)
 				else: ui.copy(s.TOWNS[dest]+" would leave books behind. Save this trip for later.")
 	ui.button(ui.sheet,"The Reading Room    /    Esc",ui.open.bind("reading_room"),ui.INK)
+
+
+const EXCERPTS := {
+	1:["Tie the two ends of your string together. Put the loop round the post. Now ask your brother to hold the post.",
+		"Walk home with the string. If your brother comes with you, the knot has held. If the post comes too, inform the fence man."],
+	2:["At the first roll of the ship Captain Wells lost his hat. At the second he lost his left whisker. At the third the barber put down his razor.",
+		"“I can wait,” said the captain. “So can I,” said the barber. They went ashore at Galveston still holding opposite ends of the same towel."],
+	3:["A pear costs three cents. Two boys have a nickel between them. The fruit man, who went to school with their father, cuts away a bruise and sells them the pear for two cents.",
+		"How much money is left? How much pear? Show your work on the tablecloth before washing up."],
+	5:["If you hear a little wheel going round in a dry bush, sit down. A canyon wren has begun at the top of his ladder and is coming down a step at a time.",
+		"When he reaches the bottom there will be a moment of quiet. That is the time to turn the page."],
+	6:["My father could name the hour by the sounds in the yard. At one the horses stirred. At two the wind took the loose pane in the shed. At three the cook lit a match.",
+		"Once I asked what four sounded like. He took my hand and led me to the east window. There on the sill was the first square of light."],
+	7:["This map folds along the river. Be careful opening it in the wind. The last time we did so, half the county went over the bridge.",
+		"We found the county in a cottonwood. When we spread it out to dry, a small green leaf marked the very spot where we stood."]
+}
+
+func read_book(ui,index: int):
+	if not shelf or not ui.game.at_porch(): return
+	ui.volume = posmod(index,shelf.size())
+	ui.game.desk_sound(ui.game.LEAF)
+	ui.open("bookplate")
+
+func read_page(ui):
+	var row: Array = shelf[ui.volume]
+	var key: int = row[1]
+	ui.heading(VOLUMES[key][0])
+	ui.label(ui.sheet,"THE TRAVELING SHELF    /    %d of %d    •    DAY %d"%[ui.volume+1,shelf.size(),row[0]],17,ui.GREEN,true)
+	for paragraph in EXCERPTS[key]: ui.copy(paragraph)
+	ui.label(ui.sheet,"LENT BY "+ui.s.TOWNS[key/3].to_upper()+"    /    READ IN "+ui.s.TOWNS[key%3].to_upper(),16,ui.RED,true)
+	ui.copy(VOLUMES[key][1])
+	var links := HBoxContainer.new()
+	ui.sheet.add_child(links)
+	if shelf.size()>1:
+		ui.button(links,"Previous    [",read_book.bind(ui,ui.volume-1))
+		ui.button(links,"Next    ]",read_book.bind(ui,ui.volume+1))
+	ui.button(links,"Close book    /    Esc",ui.close,ui.INK)

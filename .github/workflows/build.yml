@@ -164,6 +164,7 @@ jobs:
             build/porch-edition.png
             build/pepper.png
             build/traveling-shelf.png
+            build/shelf-excerpt.png
             build/complete-*.png
             build/isolated-*.png
             build/wall.txt

@@ -160,12 +160,31 @@ func oil_lamp():
 
 # The last .36 units of the bench are clear of Pepper's ears.
 # Bindings face the platform in the order the players sent the books.
+const FIRST_BOOK := -.795
+const BOOK_STEP := .055
+
+func book_height(key: int) -> float:
+	return .197+.017*(key%3)+.011*(key/3)
+
+func pick_book(camera: Camera3D,pixel: Vector2) -> int:
+	if not volumes or not is_visible_in_tree(): return -1
+	var direction := camera.project_ray_normal(pixel)
+	if direction.dot(global_basis.z)>=0.: return -1
+	var plane := Plane(global_basis.z,to_global(Vector3(0.,0.,.522)))
+	var contact = plane.intersects_ray(camera.project_ray_origin(pixel),direction)
+	if contact==null: return -1
+	var p := to_local(contact)
+	var index := roundi((p.x-FIRST_BOOK)/BOOK_STEP)
+	if index<0 or index>=volumes.size(): return -1
+	if p.y<.569 or p.y>.569+book_height(volumes[index]): return -1
+	return index
+
 func bindings():
 	var dye := {1:"99502c",2:"25576b",3:"76353e",5:"356147",6:"57375c",7:"90572c"}
 	for i in volumes.size():
 		var key: int = volumes[i]
-		var x := -.795+.055*i
-		var h := .197+.017*(key%3)+.011*(key/3)
+		var x := FIRST_BOOK+BOOK_STEP*i
+		var h := book_height(key)
 		var center := Vector3(x,.569+h*.5,.444)
 		plank(center,Vector3(.042,h-.01,.132),"d9af73")
 		for side in [-1,1]:
