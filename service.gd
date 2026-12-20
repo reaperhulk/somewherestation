@@ -527,6 +527,30 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	manifest = [-1,-1]
 	return revenue
 
+# Find a train for the next Main Street project. Prioritize missing stamps,
+# then fares, keeping reserved seats, loads and today’s reminder.
+func project_train() -> int:
+	if level>=4 or ready_to_build(): return -1
+	if reminder()>=0 and not (done&3): return reminder()
+	var best := -1
+	var best_progress := -1
+	var best_fare := -1
+	for key in 9:
+		var p := key/3
+		var f := key%3
+		if manifest[0]>=0 and manifest[0]!=p: continue
+		if manifest[1]>=0 and manifest[1]!=f: continue
+		var progress := 0
+		for town in 3:
+			if stamps[town]<level and charter.after(self,town,p,f)==charter.COMPLETE:
+				progress += 1
+		var revenue := pair_quote(p,f)
+		if progress>best_progress or (progress==best_progress and revenue>best_fare):
+			best = key
+			best_progress = progress
+			best_fare = revenue
+	return best
+
 func ready_to_build() -> bool:
 	return level<PROJECTS.size() and funds>=COSTS[level] and stamps.min()>=level
 

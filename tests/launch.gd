@@ -801,6 +801,7 @@ func check_first_plan() -> bool:
 			g.silence_train()
 			music.silence()
 			assert(g.service.funds==27 and g.service.reminder()==7 and g.service.level==0)
+			assert("First train    +$27" in g.desk.instruction.text and "Penciled in" in g.desk.instruction.text)
 			g.act(4)
 			g.desk.open("planner")
 			assert(g.desk.planner.selected==7 and g.service.funds==11)

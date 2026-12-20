@@ -501,6 +501,11 @@ func update():
 		if s.planned_build():
 			hint = "Penciled in    •    "+s.PROJECTS[s.level]+" in Town    /    R to review the train"
 		elif s.ready_to_build(): hint += "    •    Build in Town"
+	if s.day==2 and not game.moving and not (s.done&3) and s.level==0 and not s.register.entries.is_empty():
+		if s.reminder()<0 and s.letters.draft<0 and s.introductions.invited<0 and s.ready_to_build():
+			hint = "5   Town    /    Build the freight office for $%d"%s.COSTS[0]
+			if s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
+		hint = "First train    +$%d    •    "%s.register.total(0)+hint
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -1823,16 +1828,33 @@ func town():
 	heading("Main Street    /    $%d"%s.funds)
 	for i in 3:
 		var count := mini(s.stamps[i],3)
-		label(sheet,"%s     •     %d / 3 stamps"%[s.TOWNS[i],count],18,GREEN,true)
+		var caption := "%s     •     %d / 3 stamps"%[s.TOWNS[i],count]
+		if count<s.level and s.level<4: caption += "     •     Need %d more"%(s.level-count)
+		label(sheet,caption,18,GREEN,true)
 		if s.charter.held[i]:
 			copy(s.charter.needs(s,i))
 		else:
 			copy(s.LETTERS[i][count-1] if count else "Bring passengers and freight to start this route.")
 	if s.level<4:
 		var cost: int = s.COSTS[s.level]
-		copy(s.PROJECT_NOTES[s.level])
-		copy("Needs $%d and %d stamp%s from each town."%[cost,s.level,"" if s.level==1 else "s"])
-		button(sheet,"Build %s    /    $%d"%[s.PROJECTS[s.level],cost],construct,RED).disabled = not s.ready_to_build()
+		var project: String = s.PROJECTS[s.level]
+		if s.ready_to_build():
+			copy(s.PROJECT_NOTES[s.level])
+			copy("After building    •    $%d left in the till."%(s.funds-cost))
+			button(sheet,"Build %s    /    $%d"%[project,cost],construct,RED)
+		else:
+			var needs := []
+			if cost>s.funds: needs.append("$%d more"%(cost-s.funds))
+			var missing := 0
+			for count in s.stamps: missing += maxi(0,s.level-count)
+			if missing: needs.append("%d more stamp%s"%[missing,"" if missing==1 else "s"])
+			label(sheet,"%s    /    $%d    •    %s"%[project,cost," and ".join(needs)],18,GREEN,true)
+			copy(s.PROJECT_NOTES[s.level])
+			var key: int = s.project_train()
+			var earned: int = s.charter.awards(s,key/3,key%3).size()
+			var offer := "Preview train    /    +$%d"%s.pair_quote(key/3,key%3)
+			if earned: offer += "    •    %d stamp%s"%[earned,"" if earned==1 else "s"]
+			button(sheet,offer,preview_route.bind(key),RED)
 	else:
 		copy("The railway is complete. Keep running trains for the valley.")
 	waybill_button()
@@ -3228,7 +3250,7 @@ func waybill_button():
 		if s.charter.held[i] or (not waiting and s.stamps[i]<3):
 			first = i
 			break
-	button(sheet,"Waybills    /    %d waiting"%waiting,read_waybill.bind(first),RED if waiting else GREEN)
+	button(sheet,"Waybills    /    %d waiting"%waiting,read_waybill.bind(first),RED if waiting and page!="town" else GREEN)
 
 func read_waybill(town_index: int):
 	waybill_town = town_index

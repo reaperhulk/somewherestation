@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _init():
+	check_project_trains()
 	check_cab_routes()
 	var s = preload("res://service.gd").new()
 	assert(not s.improve())
@@ -98,3 +99,29 @@ func check_cab_routes():
 	s.manifest = [-1,-1]
 	s.seats.choices[5] = 1
 	assert(book.suggestion(s)==5)
+
+func check_project_trains():
+	for first in 9:
+		var s = preload("res://service.gd").new()
+		assert(s.project_train()==5)
+		for trip in 14:
+			if s.ready_to_build():
+				assert(s.project_train()==-1 and s.improve())
+				if s.level==4: break
+			var key: int = first if trip==0 else s.project_train()
+			assert(key in range(9))
+			var forecast := s.pair_quote(key/3,key%3)
+			assert(s.book_pair(key/3,key%3))
+			assert(s.project_train()==key)
+			assert(s.serve(2) and s.dispatch()==forecast)
+		assert(s.level==4 and s.project_train()==-1)
+	var partial = preload("res://service.gd").new()
+	partial.penciled = [1,8]
+	assert(partial.project_train()==8)
+	for kind in 2:
+		partial.manifest = [-1,-1]
+		partial.done = 0
+		for town in 3:
+			partial.select(kind,town)
+			var key: int = partial.project_train()
+			assert([key/3,key%3][kind]==town and partial.penciled==[1,8])

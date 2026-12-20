@@ -39,6 +39,8 @@ Choose **Book day one** to start with those passengers and freight. The second t
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
+Press **5** to open Town. When a project is ready, check how much will remain in the till before you build. Otherwise **Preview train** opens the fare planner with a suggestion. It keeps your bookings or starts with today’s penciled trip if you haven’t booked yet. For open slots it looks for the most stamps needed by the project and breaks ties by fare. You can change the route or press **Esc** without spending or booking anything.
+
 ### Work the ticket counter
 
 Press **Shift P** while parked, or choose **Views → Ticket counter**. Click the cream passenger ticket on the left or the salmon freight bill on the right. Pick a destination and its name appears on the card. Change either fare until departure. The counter and the planner share the same bookings, including after you continue a saved game.

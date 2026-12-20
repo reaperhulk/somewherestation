@@ -2994,6 +2994,7 @@ func run():
 	await check_carriage()
 	await check_busy_planner()
 	await check_porter_line()
+	await check_first_office()
 	await check_connections()
 	await check_cider_cart()
 	await check_red_bluff()
@@ -4699,6 +4700,40 @@ func check_line_mesh(line):
 	var before: Mesh = line.mesh
 	game.refresh()
 	assert(before==line.mesh)
+
+func check_first_office():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	case_key(KEY_5)
+	assert(ui.page=="town")
+	press("Preview train    /    +$27")
+	assert(ui.page=="planner" and ui.planner.selected==5 and s.manifest==[-1,-1])
+	press("Book this trip")
+	ui.choose(2)
+	ui.choose(3)
+	game._process(14.1)
+	assert("First train    +$27" in ui.instruction.text and "2 open waybills" in ui.instruction.text)
+	await capture("office-return")
+	case_key(KEY_5)
+	await capture("office-budget")
+	press("Build Freight office")
+	assert(s.level==1 and s.funds==11 and ui.page=="")
+	case_key(KEY_5)
+	await capture("store-route")
+	press("Preview train    /    +$25    •    2 stamps")
+	assert(ui.page=="planner" and ui.planner.selected==7)
+	assert(s.manifest==[-1,-1] and s.funds==11 and s.charter.held==[0,1,2])
+	case_key(KEY_ESCAPE)
+	ui.reserve(0,0)
+	case_key(KEY_5)
+	press("Preview train")
+	assert(ui.page=="planner" and ui.planner.selected/3==0 and s.manifest==[0,-1])
+	case_key(KEY_ESCAPE)
+	game.silence_train()
 
 func check_connections():
 	game.free()
