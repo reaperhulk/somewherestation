@@ -7471,6 +7471,43 @@ func check_east():
 			await capture("schoolhouse-rear")
 			game.porch_music.silence()
 			case_key(KEY_E,true)
+			press("Listen to the class")
+			press("Watch the players")
+			assert(game.porch_music.playing and game.porch_music.stream.resource_path==game.porch_music.SCHOOL[2])
+			assert("School musicians" in game.view_book.caption(game.view_book.snapshot(game)))
+			var model = game.cottonwood.plots
+			var players = model.players
+			game._process(.02)
+			assert(players.active)
+			players.perform(model,1,3.46)
+			assert(players.breath==1. and players.pick==0.)
+			players.perform(model,0,3.75)
+			assert(players.breath==0. and players.pick>.9)
+			players.perform(model,2,3.85)
+			assert(players.breath>.88 and players.breath<.9 and players.pick<-.9)
+			await capture("school-duet")
+			game.yaw = .93
+			game.update_view()
+			players.perform(model,2,18.3)
+			assert(players.breath==0. and players.pick==0.)
+			await capture("school-rest")
+			game.reset_view()
+			game.update_view()
+			game._process(.02)
+			assert(not players.active)
+			game.players_view()
+			game._process(.02)
+			assert(players.active)
+			game.porch_music.silence()
+			game._process(.02)
+			assert(not players.active)
+			for shape in players.counts:
+				assert(model.batches[shape].visible_instance_count==players.counts[shape])
+			if render: # The headless dummy renderer does not retain transforms.
+				for arm in players.arms:
+					assert(model.batches[1].get_instance_transform(arm[0]).is_equal_approx(arm[1]))
+					assert(model.batches[2].get_instance_transform(arm[2]).is_equal_approx(arm[3]))
+			case_key(KEY_E,true)
 		else:
 			case_key(KEY_E,true)
 		assert(ui.page=="east")

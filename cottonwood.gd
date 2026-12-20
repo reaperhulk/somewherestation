@@ -5,6 +5,7 @@ const Valley = preload("res://valley.gd")
 const SHIFT := 41.
 const Flora = preload("res://flora.gd")
 var brush: Flora
+var players
 var plots
 var stage := -1
 const Bench = preload("res://seed_bench.gd")
@@ -152,7 +153,9 @@ func settle(s, dusk: float):
 		plots.school(stage>=2 or waiting==s.charter.PEOPLE,stage>=2 or waiting==s.charter.GOODS)
 	if stage>=3 or (stage==2 and waiting):
 		plots.orchard(stage>=3 or waiting==s.charter.PEOPLE,stage>=3 or waiting==s.charter.GOODS)
+	if stage>=2: plots.players.build(plots)
 	plots.finish(true)
+	if stage>=2: plots.players.rest(plots)
 	light_windows(dusk)
 
 func light_windows(dusk: float):
@@ -248,8 +251,8 @@ func school(people: bool, goods: bool):
 			for dx in [-.19,.19]:
 				part(d+Vector3(dx,.19,0),Vector3(.061,.37,.28),WOOD)
 	if people:
-		figure(p+Vector3(-.32,.25,1.51),"457078","ac6b46","be805b",.71,false,"693525")
-		figure(p+Vector3(.36,.25,1.48),"b75636","e6b885","b36c45",.64,true,"432621")
+		players = preload("res://school_players.gd").new()
+		for i in 2: players.figure(self,i)
 
 func orchard(people: bool, goods: bool):
 	if goods:

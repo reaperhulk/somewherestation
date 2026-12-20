@@ -603,6 +603,16 @@ func orchard_view(i := -1):
 	yaw = .87 if i<0 else (1.23 if i%2 else -1.16)
 	update_view()
 
+func players_view():
+	reset_view()
+	if not porch_music.playing or porch_music.stream.resource_path not in porch_music.SCHOOL:
+		porch_music.school(self,2)
+	focus = view_book.PLAYERS_FOCUS
+	distance = 1.85
+	pitch = .12
+	yaw = -.18
+	update_view()
+
 func school_view():
 	reset_view()
 	focus = view_book.SCHOOL_FOCUS
@@ -2646,6 +2656,7 @@ func _process(delta):
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if cottonwood and cottonwood.stage>=2: cottonwood.plots.players.sync(cottonwood.plots,porch_music,camera)
 	if conductor:
 		advance_light(delta)
 		conductor.advance()

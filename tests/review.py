@@ -60,7 +60,7 @@ sections = {
     "The traveling players": "players-board players-first players-premiere players-letter players-duet players-return players-muted bill-river bill-spur bill-owl",
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare office-return office-budget store-route station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete town letters dedication transfer-ticket night",
     "Red Bluff line": "west-invite west-marta west-whistle west-return west-edith west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-doors west-sash west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
-    "Cottonwood": "east-tomas east-desks east-reed east-ines cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking school-music schoolhouse schoolhouse-rear east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
+    "Cottonwood": "east-tomas east-desks east-reed east-ines cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking school-music schoolhouse schoolhouse-rear school-duet school-rest east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Orchard Flyer": "flyer-map flyer-note flyer-lift flyer-school flyer-letters harvest-quartet",
     "The seed exchange": "flyer-visits clinic-tins-1 school-tins-1 clinic-tins-2 school-tins-2 clinic-tins-3 school-tins-3 clinic-tins-4 school-tins-4",
     "Freight for the gardens": "seed-cargo-0 seed-cargo-1 seed-cargo-2 seed-cargo-3",
@@ -123,7 +123,7 @@ music = [
     ("Six Half Gourds", "bill-spur", "The pupils beat out a gallop on hollow gourds."),
     ("Brass at Sundown", "pipes-night", "The flute answers the pipes in the order they reached Red Bluff."),
     ("Five Doors West", "bluff-dusk", "Each shopkeeper plays a different part against the same full street waltz."),
-    ("The Schoolhouse Run", "east-landing", "Ben plays bass on a cider jug. The class answers on mandolin between beats."),
+    ("The Schoolhouse Run", "school-duet", "Ben plays bass on a cider jug. The class answers on mandolin between beats."),
 ]
 editions = [("Red Bluff · Hammered strings", "Cottonwood · Flute", "Both towns · Duet")] * 3
 orders = ("012", "021", "102", "120", "201", "210")

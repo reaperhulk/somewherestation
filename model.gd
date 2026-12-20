@@ -1261,13 +1261,15 @@ func street_lamps():
 		for dx in [-0.114,0.114]:
 			part(Vector3(x+dx,2.05,0.586),Vector3(0.023,0.37,0.023),IRON)
 
-func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt: bool, hair: String):
+func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt: bool, hair: String, sleeves: Variant = null):
 	# Scaled platform figures share the same batches as the station furniture.
 	for side in [-1,1]:
 		part(feet+Vector3(side*0.076,0.22,0)*size,Vector3(0.11,0.43,0.125)*size,"36313b",Vector3.ZERO,1)
 		part(feet+Vector3(side*0.08,0.037,0.034)*size,Vector3(0.115,0.076,0.18)*size,IRON)
 		part(feet+Vector3(side*0.167,0.523,0.02)*size,Vector3(0.093,0.33,0.1)*size,coat,Vector3(-0.24,0,side*0.16),1)
 		part(feet+Vector3(side*0.19,0.345,0.074)*size,Vector3.ONE*0.098*size,complexion,Vector3.ZERO,2)
+		if sleeves!=null:
+			sleeves.append([groups[1].size()-1,groups[1].back()[0],groups[2].size()-1,groups[2].back()[0]])
 	if skirt:
 		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1,20)
 	# Taper the shoulder seam into the collar on the same two cylinders.
