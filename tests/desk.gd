@@ -627,6 +627,15 @@ func check_headlamp():
 	game.update_view()
 
 func run():
+	if "--opening-only" in OS.get_cmdline_user_args():
+		await check_first_office()
+		# Match the length of the portrait pass on software Vulkan.
+		# A two-frame screenshot wait alone can stall driver teardown.
+		if render:
+			while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
+		print("Opening tests passed")
+		quit()
+		return
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
@@ -4702,7 +4711,7 @@ func check_line_mesh(line):
 	assert(before==line.mesh)
 
 func check_first_office():
-	game.free()
+	if game: game.free()
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)

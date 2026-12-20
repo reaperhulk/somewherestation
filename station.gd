@@ -125,6 +125,7 @@ var times := []
 var last := 0
 var peak_calls := 0
 var peak_faces := 0
+var capture_failed := false
 
 func _ready():
 	add_child(town)
@@ -270,14 +271,14 @@ func _ready():
 		yaw = -0.52
 		for i in 18:
 			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("build/engine.png")
+		save_capture("engine.png")
 		distance = 6
 		yaw = -0.17
 		pitch = 0.14
 		update_view()
 		for i in 6:
 			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("build/cab.png")
+		save_capture("cab.png")
 		# Hold the same frame after the coach clears the ticket counter.
 		set_process(false)
 		reset_view()
@@ -294,8 +295,8 @@ func _ready():
 			lighting()
 			update_view()
 			for i in 5: await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("build/office-%s.png"%phase)
-		get_tree().quit()
+			save_capture("office-%s.png"%phase)
+		get_tree().quit(int(capture_failed))
 	if "--smoke" in args:
 		for i in 4:
 			act(i)
@@ -2777,6 +2778,23 @@ func advance_steam(delta: float):
 	mechanism.smoke.advance(delta,cars[0].transform,mechanism.phase,(moving or special!=null) and journey<0.12)
 	woodsmoke.set_shader_parameter("clock",mechanism.smoke.clock)
 
+# The project is read-only inside an exported app. Keep developer
+# captures in build/ and packaged captures beside the player's save.
+func save_capture(filename: String):
+	# Complete the render pass even on a write failure. Very early
+	# shutdown can stall Mesa during Vulkan startup on Linux.
+	if capture_failed: return
+	var folder := "res://build" if OS.has_feature("editor") else "user://captures"
+	var path := ProjectSettings.globalize_path(folder.path_join(filename))
+	var result := DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if result==OK:
+		result = get_viewport().get_texture().get_image().save_png(path)
+	if result!=OK:
+		push_error("Capture failed at %s (%s)"%[path,error_string(result)])
+		capture_failed = true
+		return
+	print("Captured ",path)
+
 func benchmark():
 	frame += 1
 	if frame==1:
@@ -2794,9 +2812,9 @@ func benchmark():
 		peak_faces = maxi(peak_faces,Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	last = now
 	if frame in [12,57,102] and "--capture" in args:
-		get_viewport().get_texture().get_image().save_png("build/view-%d-%d.png"%[quality,frame])
+		save_capture("view-%d-%d.png"%[quality,frame])
 		last = Time.get_ticks_usec()
 	if frame==102:
 		times.sort()
 		print("BENCH preset=%d GPU=%s resolution=%s median_ms=%.2f p95_ms=%.2f peak_calls=%d peak_primitives=%d" % [quality,RenderingServer.get_video_adapter_name(),get_viewport().size,times[45],times[85],peak_calls,peak_faces])
-		get_tree().quit()
+		get_tree().quit(int(capture_failed))
