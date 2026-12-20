@@ -87,6 +87,13 @@ func local_offset(progress: float, _parked: float) -> float:
 const SCORE = preload("res://fountain_cues.gd")
 var performing := false
 
+func fountain_view(game):
+	game.reset_view()
+	game.focus = town.fountain.position+Vector3.UP*(.82 if stage>=2 or waiting==1 else .56)
+	game.distance = 5.38 if stage>=2 or waiting==1 else 6.5
+	game.pitch = .386 if stage>=2 or waiting==1 else .56
+	game.yaw = -.32
+
 func watch(game):
 	game.reset_view()
 	game.focus = Plaza.SQUARE+Vector3(0,1.14,.42)
@@ -148,6 +155,8 @@ func timetable(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"Visit the square",ui.view.bind(ui.game.bend_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if town.fountain:
+		ui.button(row,"Visit the fountain",ui.view.bind(fountain_view.bind(ui.game))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if stage>0:
 		var button = ui.button(row,"Lead the band",conduct.bind(ui.game))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

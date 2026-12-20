@@ -59,6 +59,7 @@ func caption(row: Array) -> String:
 		elif at==preload("res://counter.gd").FOCUS: name_text = "Ticket counter"
 		elif at==WICK_FOCUS: name_text = "Platform lantern"
 		elif at.z>4: name_text = "Depot"
+		elif at.distance_squared_to(preload("res://fountain.gd").CENTER)<1.: name_text = "Silver Bend fountain"
 		elif at.z< -11: name_text = "Silver Bend"
 		elif at.z< -3: name_text = "North Row"
 	return "%s    ·    %.1f×"%[name_text,48.5/row[4]]

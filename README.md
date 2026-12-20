@@ -105,6 +105,10 @@ Stay in the ride camera to watch the outer door open beside the cable lift. The 
 
 Choose **Shift B → Note from the Diaz brothers** to bring the brothers and pipes, then **Note from Dr. Chen** for the nurses and medical supplies. **Plan the fountain** and **Plan the clinic** open the full planner. Either half can arrive first. On the stopping train the square changes when the train reaches the platform. Press **4** for the 14-second local at the same fare, including timed photographs.
 
+After the first fountain delivery, choose **Shift B → Visit the fountain**. Bring the pipes first to see them stacked by the empty basin, or bring the brothers first to see the dry column. When the second shipment arrives, eight streams arc into the pool. The splashing fades as you leave the square and follows the Ambience setting, independent of the band music.
+
+The tiled rim, jets and ripples share one shadowless mesh surface that drops out at a distance. The water loop stops playing beyond 12 world units. Rebuild the 12-second loop with `python3 tests/fountain_sound.py` from the repository root with NumPy and FFmpeg installed.
+
 ### Lead the band
 
 With the bandstand roof up, choose **Shift B → Lead the band** to play *Echoes at Silver Bend*. Mr. Bell calls from the center. Choose **1** for the low cornet on the left, **2** for the middle or **3** for the high one on the right. You can also click a player’s button. Each reply has its own rhythm. Watch for the lift of the bell as the player takes a breath.

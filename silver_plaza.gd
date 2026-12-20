@@ -233,21 +233,23 @@ func bandstand(ready: bool, players: bool):
 			part(a+Vector3(0,.483,.71),Vector3(.37,.237,.032),WOOD,Vector3(.33,0,0))
 			part(a+Vector3(0,.51,.686),Vector3(.299,.224,.012),TRIM,Vector3(.33,0,0),5)
 
+var fountain: MeshInstance3D
+
 func spring(done: bool, people: bool):
-	var p := SQUARE+Vector3(-4.,0,0)
+	fountain = preload("res://fountain.gd").new()
+	fountain.build(done,done or people)
+	add_child(fountain)
+	var p := fountain.position
 	for h in [0.,.26]: part(p+Vector3.UP*(.065+h),Vector3(2.37,.13,2.37),"c68a5d",Vector3.ZERO,1)
 	part(p+Vector3.UP*.19,Vector3(2.14,.28,2.14),"b36e48",Vector3.ZERO,1)
-	part(p+Vector3.UP*.397,Vector3(2.08,.04,2.08),"439893" if done else "78482e",Vector3.ZERO,1)
+	part(p+Vector3.UP*.379,Vector3(2.08,.035,2.08),"439893" if done else "78482e",Vector3.ZERO,1)
 	if done or people:
 		part(p+Vector3.UP*.83,Vector3(.29,1.,.29),TRIM,Vector3.ZERO,1)
 		part(p+Vector3.UP*1.32,Vector3(.83,.29,.83),"daac76",Vector3.ZERO,1,21)
 		part(p+Vector3.UP*1.6,Vector3.ONE*.29,BRASS,Vector3.ZERO,2)
 		for side in [-1,1]:
 			figure(p+Vector3(side*1.36,0,.48),GREEN,"d7a152","b77551",.98,false,"3e2116")
-	if done:
-		for j in 8:
-			part(p+Vector3(.42,.91,0).rotated(Vector3.UP,j*PI/4),Vector3(.043,1.,.043),"91e5db",Vector3(0,j*PI/4,.16),1)
-	elif not people:
+	if not done and not people:
 		for i in 4: part(p+Vector3(0,.102+.19*(i/2),1.42+.183*(i%2)),Vector3(.18,1.56,.18),IRON,Vector3(0,0,PI/2),1)
 
 func clinic(people: bool, goods: bool):

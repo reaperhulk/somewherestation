@@ -526,6 +526,7 @@ func check_keepsakes():
 	display.free()
 
 func _init():
+	check_fountain()
 	check_schoolhouse()
 	check_rock_faces()
 	check_guest_costumes()
@@ -902,3 +903,31 @@ func check_schoolhouse():
 			panes[posmod(roundi(atan2(normal.x,normal.z)/(PI/2)),4)] += 1
 	assert(roofs==2 and attic==1 and panes==[2,2,2,2])
 	school.free()
+
+func check_fountain():
+	var fountain = preload("res://fountain.gd").new()
+	var stages := []
+	for stage in 3:
+		fountain.build(stage==2,stage>0)
+		var mesh: ArrayMesh = fountain.mesh
+		assert(mesh.get_surface_count()==1 and mesh.surface_get_array_index_len(0)<=5700)
+		assert(fountain.visibility_range_end<=27. and fountain.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		var arrays := mesh.surface_get_arrays(0)
+		var jets := {}
+		for i in arrays[Mesh.ARRAY_VERTEX].size():
+			var p: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+			var kind: int = roundi(arrays[Mesh.ARRAY_TEX_UV2][i].x)
+			if kind in [1,2]: assert(stage==2)
+			if kind==1: assert(is_equal_approx(p.y,fountain.POOL))
+			if kind==2:
+				var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV][i]
+				var path: Vector2 = fountain.center(uv.x)
+				assert(absf(Vector2(p.x,p.z).length()-path.x)<.032 and absf(p.y-path.y)<.032)
+				if uv.x>=1.:
+					assert(p.y<fountain.POOL and absf(path.x-fountain.IMPACT)<.01)
+					jets[roundi(uv.y/.327)] = true
+		assert(jets.size()==(8 if stage==2 else 0))
+		stages.append(mesh)
+	fountain.build(true,true)
+	assert(fountain.mesh==stages[2])
+	fountain.free()

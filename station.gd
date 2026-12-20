@@ -991,6 +991,7 @@ func refresh():
 			add_child(bend_stop)
 			bend_stop.build(self)
 		bend_stop.settle(service,evening)
+		ambience.spring_at(bend_stop.stage,camera.position)
 	if not moving and (service.stamps[1] or service.charter.held[1]):
 		if not cottonwood:
 			cottonwood = Cottonwood.new()
@@ -2634,6 +2635,7 @@ func update_view():
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
 	scenery.scatter.frame(camera)
+	if bend_stop: ambience.spring_at(bend_stop.stage,camera.position)
 	var prints := scenery.cut_open or not behind_depot(camera.get_camera_transform().origin)
 	if camera.get_cull_mask_value(Model.PRINT_LAYER)!=prints:
 		camera.set_cull_mask_value(Model.PRINT_LAYER,prints)
@@ -2653,6 +2655,7 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 	if previous<at and journey>=at and journey<leave:
 		if branch==bend_stop:
 			bend_stop.settle(service,evening)
+			ambience.spring_at(bend_stop.stage,camera.position)
 			desk.actions[3].text = "Silver Bend\n"+("Freight" if branch.car==3 else "Passengers")
 		elif branch==east:
 			cottonwood.settle(service,evening,true)
