@@ -336,8 +336,10 @@ func check_bunting():
 	assert(ui.page=="festival" and root.gui_get_focus_owner().text.begins_with("Fair bunting"))
 	press("Back to the railway")
 	case_key(KEY_G,true)
-	assert(ui.page=="line_stories" and ui.notes.stories.rows(ui).back()[1]==6)
-	case_key(KEY_1+ui.notes.stories.rows(ui).size()-1)
+	var menu: Array = ui.notes.stories.rows(ui)
+	var flags_row := menu.find_custom(func(row): return row[5]=="fair")
+	assert(ui.page=="line_stories" and flags_row>=0 and menu[flags_row][1]==6)
+	case_key(KEY_1+flags_row)
 	assert(ui.page=="bunting")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="line_stories")
@@ -720,6 +722,21 @@ func check_lines():
 	assert(stories.west(s)[3]=="calls")
 	assert(stories.pinned(ui)[3]=="calls")
 	s.story_pin = ""
+	# The seventh row only appears after the dedication. Existing lines
+	# retain their numbers, even with all seven on screen together.
+	s.celebrated = true
+	s.level = 4
+	case_key(KEY_G,true)
+	assert(stories.rows(ui).size()==7)
+	var tab: Button = ui.sheet.get_child(-3).get_child(0)
+	tab.grab_focus()
+	case_key(KEY_P)
+	assert(s.story_pin=="pass" and root.gui_get_focus_owner().get_meta("line")=="pass")
+	await capture("all-seven-lines")
+	assert(ui.sheet.get_parent().size.y<=720)
+	case_key(KEY_7)
+	assert(ui.page=="pass_trips")
+	ui.close()
 	assert(before==[s.day,s.funds,s.done,s.manifest])
 
 func check_sandwiches():
@@ -1359,18 +1376,29 @@ func check_pass_trips():
 	await capture("pass-projects")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="" and not s.done)
+	var stories = ui.notes.stories
+	case_key(KEY_G,true)
+	stories.toggle(ui,"pass")
+	assert(stories.pinned(ui)[0]=="Ride the pass")
+	ui.close()
 	s.album.selected = 0
 	ui.update()
+	assert(stories.pinned(ui)[3]=="album")
+	stories.resume(ui)
+	assert(ui.page=="album" and s.album.selected==0)
+	ui.close()
 	assert(not ui.first_button.visible)
 	s.album.selected = -1
 	s.district.pledge = 0
 	assert(not ui.PassTrips.available(s))
+	assert(stories.pinned(ui)[3]=="town")
 	s.district.pledge = -1
 	for i in 7: s.register.punches[s.register.LINES[i]] = i+1
 	ui.update()
 	case_key(KEY_A,true)
 	board = ui.sheet.get_child(3)
 	assert(not board.buttons and board.links.size()==2)
+	assert(stories.pinned(ui)[6]=="" and "Orchard" in stories.pinned(ui)[4])
 	await capture("pass-locked")
 	board.links[0].pressed.emit()
 	assert(ui.page=="bluff_book")
@@ -1422,7 +1450,11 @@ func check_pass_trips():
 	assert(count==39)
 	for i in 9:
 		var train: String = s.register.homeward()
-		case_key(KEY_A,true)
+		assert(stories.pinned(ui)[0]=="Second crossings" and stories.pinned(ui)[6]==train)
+		if i==0:
+			ui.cover.show_cover()
+			ui.cover.story_button.pressed.emit()
+		else: case_key(KEY_A,true)
 		board = ui.sheet.get_child(-2)
 		assert(board.selected==train and board.buttons.size()==1)
 		if not i: await capture("pass-homeward")
@@ -1439,6 +1471,7 @@ func check_pass_trips():
 	case_key(KEY_1)
 	case_key(KEY_2)
 	assert(proof.lines[0]=="local" and proof.lines[1]=="local")
+	assert(stories.pinned(ui).slice(0,3)==["Set the type",1,9])
 	case_key(KEY_H)
 	assert(proof.hint and proof.lines[0]==proof.lines[1])
 	await capture("print-hint")
@@ -1457,6 +1490,7 @@ func check_pass_trips():
 	await capture("print-ready")
 	press("Print this timetable")
 	assert(proof.printed)
+	assert(stories.pinned(ui).slice(0,4)==["The Printer’s Nine",0,9,"proof"])
 	press("See the timetable")
 	assert(game.at_timetable() and game.timetable.dates.count(0)==9)
 	var saved_view = game.view_book.snapshot(game)
@@ -1484,7 +1518,13 @@ func check_pass_trips():
 		press("Book both")
 		assert(s.manifest==[key/3,key%3])
 		press("Fill tender")
-		if key==6: await capture("print-ride")
+		if key==6:
+			await capture("print-ride")
+			ui.close()
+			ui.cover.show_cover()
+			assert("Ride Canyon Mail" in ui.cover.story_button.tooltip_text)
+			ui.cover.story_button.pressed.emit()
+			assert(ui.page=="pass_trips" and ui.pass_key==key and s.done==7)
 		var day: int = s.day
 		press("Scenic ride")
 		assert(game.moving and proof.days[key]==day and s.register.entries[0].train==answer[key])
@@ -1499,6 +1539,7 @@ func check_pass_trips():
 	case_key(KEY_A,true)
 	case_key(KEY_8)
 	assert(proof.count()==9 and ui.page=="proof" and proof.selected==7)
+	assert(stories.pinned(ui)[3]=="press_run" and "hand press" in stories.pinned(ui)[4])
 	await capture("print-edition")
 	press("See the timetable")
 	assert(game.at_timetable() and game.timetable.dates==proof.days)
@@ -1579,6 +1620,15 @@ func check_pass_trips():
 		var resumed = preload("res://service.gd").new()
 		assert(resumed.try_restore(path)==1)
 		assert(resumed.register.proof.press.due(resumed.register.proof,key))
+		assert(resumed.story_pin=="pass" and stories.pinned(ui)[7]==key)
+		if key==6:
+			ui.close()
+			ui.cover.show_cover()
+			assert("The Traveling Press" in ui.cover.story_button.text)
+			await capture("resume-press")
+			ui.cover.story_button.pressed.emit()
+			assert(ui.page=="pass_trips" and ui.pass_key==key and not s.done)
+			case_key(KEY_ESCAPE)
 		if key==5:
 			ui.close()
 			assert(s.book_pair(1,2) and s.serve(2))
@@ -1603,6 +1653,7 @@ func check_pass_trips():
 	case_key(KEY_A,true)
 	case_key(KEY_N)
 	assert(ui.page=="press_run" and run.dates.size()==3)
+	assert(stories.pinned(ui)[0]=="The Penny Whistle")
 	await capture("press-issue")
 	press("See the first issue")
 	var issue = game.scenery.penny_whistle
@@ -1681,7 +1732,15 @@ func check_pass_trips():
 			assert(stop[1]==s.TOWNS[key/3 if stop[2]=="Coach" else key%3])
 		press("Book both")
 		press("Fill tender")
+		assert(stories.pinned(ui)[7]==key)
 		if stage==0: await capture("copy-trip")
+		if stage==1:
+			ui.close()
+			case_key(KEY_G,true)
+			assert("Ride Orchard Flyer" in stories.pinned(ui)[4])
+			await capture("resume-copy-trip")
+			stories.resume(ui)
+			assert(ui.page=="pass_trips" and ui.pass_key==key and s.done==7)
 		var day: int = s.day
 		press("Scenic ride")
 		assert(game.moving and letters.days.size()==stage+1 and letters.days.back()==day)
@@ -1691,6 +1750,7 @@ func check_pass_trips():
 		assert(loaded.try_restore(path)==1)
 		var kept = loaded.register.proof.press.copy_61
 		assert(kept.route==0 and kept.days==letters.days)
+		assert(loaded.story_pin=="pass" and stories.pinned(ui)[3]=="copy_61")
 		case_key(KEY_A,true)
 		case_key(KEY_N)
 		press("Copy No. 61")
@@ -1698,6 +1758,11 @@ func check_pass_trips():
 		case_key(KEY_5)
 		assert(ui.page=="copy_61" and letters.route==0)
 		if stage<2: press("Carry")
+	assert(stories.pinned(ui).slice(0,3)==["Copy No. 61",3,3])
+	ui.close()
+	ui.cover.show_cover()
+	ui.cover.story_button.pressed.emit()
+	assert(ui.page=="copy_61")
 	await capture("copy-letters")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="press_run")

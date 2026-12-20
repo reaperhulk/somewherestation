@@ -76,6 +76,72 @@ func bend(s) -> Array:
 				task = ("Ride" if s.done==7 else "Fill tender")+"   •   "+(s.birds.NAMES[i] if i<4 else "Hang the birds")
 	return ["Four Little Birds",n,5,"birds",task]
 
+# One bookmark follows the railway from the first nine punches through
+# the correspondence. Rebuild the destination from the register on open.
+# Only a booking preview needs the optional train and fare after the ID.
+func railway(ui) -> Array:
+	var s = ui.s
+	var book = s.register
+	var names: Dictionary = ui.branch_jobs.TRAINS
+	var proof = book.proof
+	var booked: int = s.manifest[0]*3+s.manifest[1] if (s.done&3)==3 else -1
+	if book.punches.size()<9:
+		var n: int = book.punches.size()
+		var waiting := ""
+		var first := ""
+		var preferred: int = booked if booked>=0 else s.reminder()
+		for train in book.LINES:
+			if book.punches.has(train): continue
+			if train=="halt" and s.parcels.total()<10:
+				waiting = "Finish Bluff Street and Return parcels for Juniper Halt"
+				continue
+			if train=="flats" and not ui.game.flats:
+				waiting = "Complete the Orchard songbook for Cider Flats"
+				continue
+			if not first: first = train
+			# The same fare table is used to validate the printed sheet.
+			if preferred in proof.SERVICES[train]:
+				return ticket_row(ui,"Ride the pass",n,9,train,preferred)
+		if first: waiting = "Punch the "+names[first]+" ticket"
+		return ["Ride the pass",n,9,"pass_trips",waiting,"pass",first,-1]
+	if book.homeward():
+		var train: String = book.homeward()
+		if booked in proof.SERVICES[train]:
+			return ticket_row(ui,"Second crossings",book.crossings.size(),9,train,booked)
+		return ["Second crossings",book.crossings.size(),9,"pass_trips","Return on "+names[train],"pass",train,-1]
+	if not proof.printed:
+		var distinct := 0
+		for train in book.LINES:
+			if train in proof.lines: distinct += 1
+		return ["Set the type",distinct,9,"proof","Print the timetable" if proof.ready() else "Give each train its own square   •   H for a hint","pass"]
+	if proof.count()<9:
+		# A booked pair takes priority over the next empty square.
+		if booked>=0 and not proof.days[booked]:
+			return ticket_row(ui,"The Printer’s Nine",proof.count(),9,proof.lines[booked],booked)
+		return ["The Printer’s Nine",proof.count(),9,"proof","Choose an undated train on the timetable","pass"]
+	var press = proof.press
+	if press.dates.size()<3:
+		var n: int = press.dates.size()
+		if press.solved:
+			var key: int = press.ticket(proof,n)
+			return ticket_row(ui,"The Traveling Press",n,3,proof.lines[key],key)
+		return ["The Traveling Press",n,3,"press_run","Mend the ticket for "+press.LOAD[n],"pass"]
+	var letters = press.copy_61
+	var n: int = letters.days.size()
+	if n==3: return ["Copy No. 61",3,3,"copy_61","Read the three replies at the ticket window","pass"]
+	if letters.route<0: return ["The Penny Whistle",3,3,"press_run","Read the first issue and choose a circuit for Copy No. 61","pass"]
+	var key: int = letters.key_at(n,letters.route)
+	if not n or booked==key:
+		return ticket_row(ui,"Copy No. 61",n,3,letters.TRAINS[key],key)
+	return ["Copy No. 61",n,3,"copy_61","Read the reply from "+s.TOWNS[key/3]+"   •   Next train "+names[letters.TRAINS[key]],"pass"]
+
+func ticket_row(ui,title: String,done: int,total: int,train: String,key: int) -> Array:
+	var s = ui.s
+	var action := "Book"
+	if s.manifest==[key/3,key%3]: action = "Ride" if s.done==7 else "Fill tender for"
+	var hint := "%s %s   •   %s coach, %s freight"%[action,ui.branch_jobs.TRAINS[train],s.TOWNS[key/3],s.TOWNS[key%3]]
+	return [title,done,total,"pass_trips",hint,"pass",train,key]
+
 func rows(ui) -> Array:
 	var s = ui.s
 	var list := []
@@ -90,6 +156,12 @@ func rows(ui) -> Array:
 		var task := "Invite a group back" if flags.count()<18 else "See the full string"
 		if i>=0: task = "Invitation   •   "+flags.STORIES[i][0]
 		list.append(["Fair bunting",flags.count(),18,"bunting",task,"fair"])
+	if s.celebrated:
+		var ride := railway(ui)
+		if ride[3] in ["pass_trips","proof","press_run"] and not ui.PassTrips.available(s):
+			ride[3] = "album" if s.album.selected>=0 else "town"
+			ride[4] = "Finish the photograph first" if s.album.selected>=0 else "Finish the donation first"
+		list.append(ride)
 	return list
 
 func progress(row: Array) -> String:
@@ -151,6 +223,7 @@ func choose(ui, index: int):
 	var page: String = list[index][3]
 	if ui.cover.visible: ui.cover.enter_station()
 	match page:
+		"pass_trips": ui.resume_pass(list[index][6],list[index][7])
 		"wire","boat","market":
 			ui.work_switch()
 			ui.switch_panel.toggle_wire()
@@ -166,7 +239,7 @@ func choose(ui, index: int):
 func build(ui, previous: String):
 	if previous not in ["bunting","line_stories"]: from_notes = previous=="notes"
 	var list := rows(ui)
-	ui.sheet.add_theme_constant_override("separation",6)
+	ui.sheet.add_theme_constant_override("separation",3 if list.size()>6 else 6)
 	ui.heading("Along the line    /    Day %d"%ui.s.day)
 	ui.copy("Press a number to open a story. Pin one with P to resume it from the title screen.")
 	for i in list.size():
@@ -180,7 +253,7 @@ func build(ui, previous: String):
 		pin.tooltip_text = ("Unpin " if marked else "Pin ")+row[0]+"    /    P"
 		for node in [b,pin]: node.set_meta("line",row[5])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(690,46)
+		b.custom_minimum_size = Vector2(690,43 if list.size()>6 else 46)
 		var strip := Punches.new()
 		strip.done = row[1]
 		strip.total = row[2]

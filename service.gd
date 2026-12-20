@@ -835,7 +835,7 @@ func try_restore(path: String) -> int:
 			return -1
 	day = state[0]
 	var pin = data.get_value("station","story_pin","")
-	story_pin = pin if pin is String and pin in ["west","east","creek","letters","bend","fair"] else ""
+	story_pin = pin if pin is String and pin in ["west","east","creek","letters","bend","fair","pass"] else ""
 	register.restore(data.get_value("station","register",[]),day,data.get_value("station","route_pass",{}))
 	register.theatre.restore(data.get_value("station","shadow_play",[]),day,register.entries)
 	register.restore_crossings(data.get_value("station","crossings",[]),day)

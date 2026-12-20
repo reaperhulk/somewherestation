@@ -27,6 +27,10 @@ Choose **[Along the line](docs/line-stories.png)** on the first page of Station 
 
 Click **Pin** or highlight a row and press **P** to save one story with the railway. Use **P** again to unpin it. The [title screen](docs/story-resume.png) adds a **Resume** button below **Continue railway**. Hover over it to check the next task. At the depot, **Shift + G** puts the keyboard focus on that story, even when other rows have moved.
 
+After the dedication, pin [Ride the pass](docs/all-seven-lines.png) to follow the nine punches, the return journeys and the newspaper stories with one bookmark. The label changes as you play. If you’ve already finished the pass, look for the name of your current chapter at the bottom of the list.
+
+On the first nine rides the bookmark looks for an unpunched train that takes both booked fares, or today’s penciled pair if you haven’t booked both. During the return journeys it follows your punches in reverse. [Resume The Traveling Press](docs/resume-press.png) opens the clue you’re working on or previews the train for a mended ticket. Once the first issue goes to press, the bookmark follows [Copy No. 61](docs/resume-copy-trip.png) through the last reply. Opening a preview leaves your tickets and water alone.
+
 Silver Bend joins the list after the bandstand opens. Earn all three Silver Bend stamps and ride its 17-second service once. Once you have all four, the bookmark takes you to Four Little Birds. The first four trips bring the carvings and the fifth installs them. [Resume the puzzle](docs/story-balance.png) to finish balancing the rail. After installation, the bookmark follows Pia’s four tickets and opens her letters when the last train comes home.
 
 Other rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book. After the dedication, its last page opens One More Place.
@@ -1559,7 +1563,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Shift + Y | Browse freight tags and preview missing connections. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
-| Shift + G | Open Along the line at the depot or in Station notes. Press **1–6** to open a row or **P** to pin or unpin the highlighted story. |
+| Shift + G | Open Along the line at the depot or in Station notes. Press **1–7** to open a row or **P** to pin or unpin the highlighted story. |
 | Shift + A | At the depot, open First rides before the dedication or Ride the pass afterward. After all nine returns, open The Printer’s Nine. During a ride, toggle scenic cameras. |
 | A | Open the valley railway map after the first trip. Choose a stop or visit Music of the valley. On branch trains, toggle the live trip map. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |

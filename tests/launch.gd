@@ -698,6 +698,7 @@ func check():
 	assert(g.desk.page=="seat")
 	assert(check_recovery(g))
 	assert(check_first_plan())
+	assert(check_pass_bookmark())
 	# Allow the audio mixer to release the final synchronized playback.
 	await create_timer(.35).timeout
 	print("Launch tests passed")
@@ -841,4 +842,35 @@ func check_first_plan() -> bool:
 			g.desk.reserve(1,0)
 			assert(g.service.penciled.is_empty())
 		g.free()
+	return true
+
+# Upgrade a post-dedication railway with no bookmark. Pin the pass on
+# the title screen, restart and check that resume only previews a trip.
+func check_pass_bookmark() -> bool:
+	var s = preload("res://service.gd").new()
+	s.day = 38
+	s.stamps = [3,3,3]
+	s.level = 4
+	s.celebrated = true
+	s.register.punches = {"local":7}
+	assert(s.book_pair(0,1) and s.serve(2))
+	assert(s.save_game("user://station.cfg",1)==OK)
+	var g = Station.instantiate()
+	root.add_child(g)
+	assert(not g.desk.cover.story_button.visible)
+	g.desk.cover.notes_button.pressed.emit()
+	g.desk.open("line_stories")
+	g.desk.notes.stories.toggle(g.desk,"pass")
+	assert(g.service.story_pin=="pass")
+	g.free()
+	g = Station.instantiate()
+	root.add_child(g)
+	assert(g.desk.cover.story_button.visible and "Ride the pass" in g.desk.cover.story_button.text)
+	assert("Ride Schoolhouse Run" in g.desk.cover.story_button.tooltip_text)
+	var before := FileAccess.get_sha256(g.SAVE)
+	g.desk.cover.story_button.pressed.emit()
+	assert(g.desk.page=="pass_trips" and g.desk.pass_target=="east" and g.desk.pass_key==1)
+	assert(g.service.day==38 and g.service.manifest==[0,1] and g.service.done==7)
+	assert(not g.moving and before==FileAccess.get_sha256(g.SAVE))
+	g.free()
 	return true
