@@ -165,6 +165,7 @@ jobs:
             build/pepper.png
             build/traveling-shelf.png
             build/shelf-excerpt.png
+            build/resume-shelf.png
             build/complete-*.png
             build/isolated-*.png
             build/wall.txt

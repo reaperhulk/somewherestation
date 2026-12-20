@@ -133,15 +133,44 @@ func railway(ui) -> Array:
 		if room.host<0: return ["Copy No. 61",3,3,"copy_61","Read the replies   •   R to choose a reading room","pass"]
 		var at: int = room.days.size()
 		var next_key: int = room.today(letters,s.day)
-		if at<3 and booked==next_key:
+		if at==3: return reading_route(ui,letters,booked)
+		if booked==next_key:
 			return ticket_row(ui,"The Reading Room",at,3,room.LINES[next_key],next_key)
-		var tip: String = "Send "+room.LOADS[next_key/3]+" to "+s.TOWNS[room.host] if at<3 else "Today   •   "+letters.READERS[next_key/3]+" sponsors fresh papers"
+		var tip: String = "Send "+room.LOADS[next_key/3]+" to "+s.TOWNS[room.host]
 		return ["The Reading Room",at,3,"reading_room",tip,"pass"]
 	if letters.route<0: return ["The Penny Whistle",3,3,"press_run","Read the first issue and choose a circuit for Copy No. 61","pass"]
 	var key: int = letters.key_at(n,letters.route)
 	if not n or booked==key:
 		return ticket_row(ui,"Copy No. 61",n,3,letters.TRAINS[key],key)
 	return ["Copy No. 61",n,3,"copy_61","Read the reply from "+s.TOWNS[key/3]+"   •   Next train "+names[letters.TRAINS[key]],"pass"]
+
+# The pin follows the manifest, not the last page opened. A matching
+# library booking takes priority even if it also earns today's sponsorship.
+func reading_route(ui,letters,booked: int) -> Array:
+	var s = ui.s
+	var room = letters.room
+	var count: int = room.bylines.size()
+	if count<3:
+		var next: int = room.next_column(letters,s.day)
+		var key: int = room.today(letters,next)
+		if next==s.day and booked==key:
+			return ticket_row(ui,"Pepper’s Return Ticket",count,3,room.LINES[key],key)
+		var date := "Today" if next==s.day else "Day %d"%next
+		var tip: String = date+"   •   "+letters.READERS[key/3]+" writes part %d"%(count+1)
+		return ["Pepper’s Return Ticket",count,3,"pepper",tip,"pass"]
+	count = room.shelf.size()
+	if room.accepts(booked):
+		var row := ticket_row(ui,"The Traveling Shelf",count,6,room.LINES[booked],booked)
+		row.append(true)
+		return row
+	var tip := "Read all six books on the bench"
+	if count<6:
+		var town: int = room.lender()
+		var options := PackedStringArray()
+		for dest in 3:
+			if room.accepts(town*3+dest): options.append(s.TOWNS[dest])
+		tip = s.TOWNS[town]+" lends next   •   Send to "+" or ".join(options)
+	return ["The Traveling Shelf",count,6,"shelf",tip,"pass"]
 
 func ticket_row(ui,title: String,done: int,total: int,train: String,key: int) -> Array:
 	var s = ui.s
@@ -231,7 +260,9 @@ func choose(ui, index: int):
 	var page: String = list[index][3]
 	if ui.cover.visible: ui.cover.enter_station()
 	match page:
-		"pass_trips": ui.resume_pass(list[index][6],list[index][7])
+		"pass_trips":
+			var trip: Array = list[index]
+			ui.resume_pass(trip[6],trip[7],trip.size()>8 and trip[8]==true)
 		"wire","boat","market":
 			ui.work_switch()
 			ui.switch_panel.toggle_wire()

@@ -83,6 +83,11 @@ func wants_column(book,day: int) -> bool:
 		if signed_by(book,previous)==signed_by(book,day): return false
 	return true
 
+func next_column(book,day: int) -> int:
+	for offset in 3:
+		if wants_column(book,day+offset): return day+offset
+	return -1
+
 func file_column(book,day: int):
 	if wants_column(book,day): bylines.append(day)
 
@@ -127,10 +132,7 @@ func serial(ui):
 		if ui.game.paper_porch and ui.game.paper_porch.asleep:
 			ui.button(ui.sheet,"Visit Pepper on the bench",ui.view.bind(ui.game.pepper_view),ui.GREEN)
 	else:
-		var next: int = s.day
-		for offset in 3:
-			next = s.day+offset
-			if wants_column(book,next): break
+		var next := next_column(book,s.day)
 		var writer: String = book.READERS[signed_by(book,next)]
 		if next==s.day and ui.PassTrips.available(s):
 			ui.button(ui.sheet,"Next installment    /    "+writer+"    +$%d"%FEE,pick.bind(ui,host),ui.RED)

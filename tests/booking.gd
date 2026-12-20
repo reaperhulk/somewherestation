@@ -1827,6 +1827,9 @@ func check_pass_trips():
 		var saved_room = loaded.register.proof.press.copy_61.room
 		assert(saved_room.host==1 and saved_room.days==room.days)
 		stories.resume(ui)
+		if i==2:
+			assert(ui.page=="pepper" and stories.pinned(ui).slice(0,3)==["Pepper’s Return Ticket",0,3])
+			case_key(KEY_ESCAPE)
 		assert(ui.page=="reading_room")
 		case_key(KEY_3)
 		assert(room.host==1 and ui.page=="reading_room")
@@ -1885,6 +1888,8 @@ func check_pass_trips():
 	saved_book.room.restore_serial(reopened,[])
 	assert(saved_book.room.bylines==[s.day-1])
 	assert(not room.wants_column(letters,s.day+2))
+	assert(room.next_column(letters,s.day+2)==s.day+3)
+	assert(stories.pinned(ui).slice(0,4)==["Pepper’s Return Ticket",1,3,"pepper"])
 	for part in [2,3]:
 		ui.open("reading_room")
 		case_key(KEY_P)
@@ -1892,6 +1897,10 @@ func check_pass_trips():
 		press("Next installment")
 		assert(ui.pass_key==room.today(letters,s.day))
 		press("Book both")
+		assert(stories.pinned(ui)[7]==room.today(letters,s.day))
+		ui.close()
+		stories.resume(ui)
+		assert(ui.page=="pass_trips" and not ui.shelf_trip)
 		press("Fill tender")
 		press("Scenic ride")
 		game._process(46.)
@@ -2090,6 +2099,8 @@ func check_shelf(letters,path: String):
 		test.host = host
 		assert(circuits(test,0,host,6)==6)
 	assert(room.host==1 and room.shelf.is_empty())
+	var stories = ui.notes.stories
+	assert(stories.pinned(ui).slice(0,4)==["The Traveling Shelf",0,6,"shelf"])
 	var route := [3,1,5,6,2,7]
 	ui.open("reading_room")
 	case_key(KEY_B)
@@ -2109,7 +2120,24 @@ func check_shelf(letters,path: String):
 			assert(ui.page=="shelf" and room.shelf.is_empty())
 			case_key(KEY_1)
 		press("Book both")
+		assert(stories.pinned(ui).slice(6)==[room.LINES[key],key,true])
+		ui.close()
+		stories.resume(ui)
+		assert(ui.page=="pass_trips" and ui.shelf_trip and ui.pass_key==key)
 		press("Fill tender")
+		assert(s.save_game(path,1)==OK)
+		var pending = preload("res://service.gd").new()
+		assert(pending.try_restore(path)==1 and pending.story_pin=="pass")
+		var restored := {"s":pending,"branch_jobs":ui.branch_jobs}
+		var trip: Array = stories.railway(restored)
+		assert(trip.slice(6)==[room.LINES[key],key,true] and trip[4].begins_with("Ride "))
+		if i==3:
+			ui.close()
+			ui.cover.show_cover()
+			assert("The Traveling Shelf" in ui.cover.story_button.text)
+			await capture("resume-shelf")
+			ui.cover.story_button.pressed.emit()
+			assert(ui.page=="pass_trips" and ui.shelf_trip and ui.pass_key==key)
 		var quote: int = s.quote()
 		press("Scenic ride")
 		assert(room.shelf.size()==i+1 and room.shelf.back()==[s.day-1,key])
@@ -2121,8 +2149,9 @@ func check_shelf(letters,path: String):
 		assert(s.save_game(path,1)==OK)
 		var copy = preload("res://service.gd").new()
 		assert(copy.try_restore(path)==1 and copy.register.proof.press.copy_61.room.shelf==room.shelf)
-		ui.open("reading_room")
-		case_key(KEY_B)
+		assert(stories.pinned(ui).slice(0,4)==["The Traveling Shelf",i+1,6,"shelf"])
+		stories.resume(ui)
+		assert(ui.page=="shelf")
 	assert(room.lender()==room.host and not room.accepts(3))
 	var bad = room.shelf.duplicate(true)
 	bad[3][1] = 7
