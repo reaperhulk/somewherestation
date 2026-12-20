@@ -98,6 +98,7 @@ func run():
 	ui.close()
 	await check_first_rides()
 	game.silence_train()
+	await create_timer(.25).timeout
 	game.free()
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
@@ -105,8 +106,11 @@ func run():
 	ui = game.desk
 	await check_bunting()
 	game.silence_train()
+	await create_timer(.25).timeout
 	if render:
 		for frame in 28: await RenderingServer.frame_post_draw
+	game.free()
+	await process_frame
 	print("Booking tests passed")
 	quit()
 
@@ -201,6 +205,8 @@ func check_bunting():
 		ui.choose(3)
 		game._process(14.1)
 		assert(flags.count()==maxi(0,trip-1))
+		if trip<2: assert(not game.street.bunting)
+		else: assert(game.street.bunting.pieces==flags.count())
 		if trip%2==1 and trip<6:
 			ui.choose(4)
 			press(s.TOWNS[f])
@@ -211,6 +217,8 @@ func check_bunting():
 	press("Fair bunting")
 	press("Inés and the pickers")
 	await capture("fair-first-six")
+	var sparse = game.street.bunting
+	assert(sparse.pieces==6 and sparse.step(1,1)==4 and sparse.step(1,-1)==15)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="festival" and root.gui_get_focus_owner().text.begins_with("Fair bunting"))
 	press("Back to the railway")
@@ -255,4 +263,35 @@ func check_bunting():
 	for g in 6:
 		press(s.fair.GUESTS[g/2][g%2])
 		await capture("fair-flags"+str(g))
-	ui.close()
+	press("See pennants")
+	assert(ui.page=="" and ui.guide.visible and ui.guide.selected==15)
+	var line = game.street.bunting
+	assert(line.pieces==18 and line.mesh.get_faces().size()==516*3)
+	await capture("fair-pointer")
+	for i in 3: case_key(KEY_LEFT)
+	assert(ui.guide.selected==12)
+	var book = game.view_book
+	book.slots[0] = book.snapshot(game)
+	assert(book.valid(book.slots[0]) and "Bandstand pennants" in book.caption(book.slots[0]))
+	game.reset_view()
+	book.recall(0,game)
+	assert(ui.guide.visible and ui.guide.flag_town()==2)
+	case_key(KEY_LEFT)
+	assert(ui.guide.selected==11 and ui.guide.flag_town()==1)
+	case_key(KEY_KP_ENTER)
+	assert(ui.page=="pennant")
+	case_key(KEY_ESCAPE)
+	case_key(KEY_RIGHT)
+	assert(ui.guide.selected==12)
+	click_hook(16)
+	assert(ui.page=="pennant" and ui.guide.selected==16)
+	await capture("fair-reading")
+	case_key(KEY_ESCAPE)
+	for n in 18:
+		var index := (16+n)%18
+		assert(ui.guide.selected==index and ui.guide.slot(ui.guide.hook(index))==index)
+		case_key(KEY_RIGHT)
+	game.street.show_fair(false)
+	assert(not line.visible and not ui.guide.available())
+	game.street.show_fair(true)
+	assert(line.visible)

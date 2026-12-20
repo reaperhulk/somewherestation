@@ -51,6 +51,14 @@ func at_book() -> bool:
 	var g = ui.game
 	return g.scenery.evening_book!=null and g.scenery.evening_book.visible and g.focus.is_equal_approx(g.EveningBook.FOCUS)
 
+func flag_town() -> int:
+	var g = ui.game
+	if not g.street_mode or not g.street or not g.street.bunting or not g.street.bunting.visible: return -1
+	var line = g.street.bunting
+	for i in 3:
+		if line.mask & (63<<(6*i)) and g.focus.is_equal_approx(line.target(i)): return i
+	return -1
+
 func at_tiles() -> bool:
 	return ui.game.focus==ui.game.Tiles.FOCUS
 
@@ -200,6 +208,7 @@ func available() -> bool:
 	if at_posters(): return game.distance<=3.5 and absf(angle_difference(game.yaw,-PI/2))<.65 and game.pitch<.45
 	if at_toy(): return game.distance<=2.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.24
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
+	if flag_town()>=0: return game.distance<=4.8 and absf(angle_difference(game.yaw,0.))<.68 and game.pitch<.45
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
 	if at_line(): return game.distance<=3.5 and absf(angle_difference(game.yaw,0.))<0.72 and game.pitch<0.49
 	if at_playbill(): return game.distance<=4. and absf(angle_difference(game.yaw,0.))<.68 and game.pitch<.42
@@ -222,7 +231,11 @@ func available() -> bool:
 func sync():
 	visible = available()
 	if visible:
-		if at_playbill():
+		var town := flag_town()
+		if town>=0:
+			if selected/6!=town or selected<0 or not ui.s.fair.flags.dates[selected]:
+				selected = ui.game.street.bunting.step(town*6-1,1)
+		elif at_playbill():
 			if selected not in ui.game.playbill.tickets: selected = ui.game.playbill.tickets[0]
 		elif at_tray():
 			var slots: Array = ui.game.scenery.parcel_tray.slots
@@ -265,6 +278,7 @@ func select(index: int):
 
 func hook(index: int, y := 0.0) -> Vector2:
 	var g = ui.game
+	if flag_town()>=0: return g.camera.unproject_position(g.street.bunting.center(index)+Vector3.UP*y)
 	if at_playbill():
 		return g.camera.unproject_position(g.playbill.to_global(g.playbill.stub(index)+Vector3.UP*y))
 	if at_pass():
@@ -326,6 +340,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 func slot(point: Vector2) -> int:
 	var g = ui.game
 	var camera: Camera3D = g.camera
+	if flag_town()>=0: return g.street.bunting.pick(camera,point,flag_town())
 	if at_playbill(): return g.playbill.pick(camera,point)
 	if at_pass(): return g.scenery.counter.pick_punch(camera,point)
 	if at_counter(): return g.scenery.counter.pick(camera,point)
@@ -419,6 +434,10 @@ func show_picture(index: int):
 	select(index)
 
 func visit(index: int):
+	if flag_town()>=0:
+		select(index)
+		ui.open("pennant")
+		return
 	if at_playbill():
 		select(index)
 		ui.s.players.read(ui,ui.game.playbill.show_index*2+index)
@@ -612,6 +631,11 @@ func handle(event: InputEvent) -> bool:
 			else: select(0)
 			return true
 		if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+			if flag_town()>=0:
+				var next: int = ui.game.street.bunting.step(selected,-1 if event.keycode==KEY_LEFT else 1)
+				if next/6!=flag_town(): ui.game.pennant_view(next/6)
+				select(next)
+				return true
 			if at_playbill():
 				if ui.game.playbill.tickets.size()==2: select(1-selected)
 				return true
@@ -671,6 +695,9 @@ func handle(event: InputEvent) -> bool:
 
 func _draw():
 	if selected<0 or not available(): return
+	if flag_town()>=0:
+		draw_tip(ui.s.fair.flags.STORIES[selected][0],"Read pennant",.16,true)
+		return
 	if at_playbill():
 		draw_tip(ui.s.TOWNS[selected],"Audience letter",-.057)
 		return

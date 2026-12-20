@@ -75,6 +75,8 @@ func setup(desk, previous: String):
 	ui.sheet.add_child(bottom)
 	if flags.commission>=0:
 		ui.button(bottom,"Withdraw invitation    /    "+flags.STORIES[flags.commission][0]+"    •    Keep tickets",withdraw,ui.RED)
+	if flags.dates.slice(town*6,town*6+6).count(0)<6:
+		ui.button(bottom,"See pennants",ui.view.bind(ui.game.pennant_view.bind(town,group%2)))
 	ui.button(bottom,"Back to the fair    /    Esc",ui.open.bind(ui.flag_return),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func paragraph(text: String):

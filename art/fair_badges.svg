@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="128" viewBox="0 0 768 128" fill="white">
+<!-- Six single-colour cuts for the fair printer. -->
+<path d="M24 20h79v26h-7q-4-16-21-16H55v29h11q9 0 11-12h6v34h-6q-2-12-11-12H55v29h21q17 0 23-18h7l-4 28H24v-7q13 0 13-10V37q0-10-13-10z"/>
+<g transform="translate(128)">
+<path d="M12 29h104L64 68zM12 40l34 26-34 25zM116 40v52L82 66zM18 100l35-29 11 8 11-8 35 29z"/>
+</g>
+<g transform="translate(256)">
+<path d="M65 45Q93 28 104 58C113 85 85 121 71 110Q64 106 57 110C36 122 8 67 30 48Q43 34 65 45M63 40Q62 14 89 11Q88 34 63 40M58 40Q41 40 38 23Q55 22 58 40" fill-rule="evenodd"/>
+<path d="M42 56q-12 7-7 21" fill="none" stroke="black" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g transform="translate(384)">
+<path fill-rule="evenodd" d="M58 18A47 47 0 1 0 110 72H58zM30 64A34 34 0 0 0 64 99 34 34 0 0 0 95 79h-7A28 28 0 1 1 51 39v-7Q30 40 30 64"/>
+<path d="M69 13v48h48a48 48 0 0 0-48-48"/>
+</g>
+<g transform="translate(512)">
+<path d="M9 58h48q25 0 48-27v57Q82 68 57 68H9zM5 53h9v20H5zM109 25h7v69h-7z"/>
+<path d="M28 66q-9 31 19 31h12q24 0 18-31M35 83h32M39 48v31m11-31v31m11-31v31" fill="none" stroke="white" stroke-width="7"/>
+</g>
+<g transform="translate(640)">
+<path d="M40 30l65-15v69H96V38L49 49v48h-9z"/>
+<ellipse cx="31" cy="97" rx="20" ry="14" transform="rotate(-22 31 97)"/>
+<ellipse cx="87" cy="84" rx="20" ry="14" transform="rotate(-22 87 84)"/>
+</g>
+</svg>

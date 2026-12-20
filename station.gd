@@ -905,6 +905,7 @@ func build_shop(level: int):
 			town.add_child(lamp)
 		lighting()
 	shop.finish()
+	shop.dress_fair(service.fair.flags)
 	shop.light_stoves(ribbon)
 	shop.mark_crates(service)
 	shop.display_train(service.yard)
@@ -1088,6 +1089,7 @@ const Replies = preload("res://reply_board.gd")
 var street_flowers: MeshInstance3D
 
 func refresh():
+	if street and not moving: street.dress_fair(service.fair.flags)
 	if not moving: scenery.counter.punch(service.register)
 	if not moving and (street_flowers or service.seeds.lamps.size()):
 		if not street_flowers:
@@ -2449,6 +2451,17 @@ func end_cutaway():
 		watching_return = false
 		platform_light.hide()
 		scenery.cutaway(false)
+
+func pennant_view(town: int, guest := 0):
+	street_view()
+	focus = street.bunting.target(town)
+	var first: int = street.bunting.step(town*6+guest*3-1,1)
+	if first/6!=town: first = street.bunting.step(town*6-1,1)
+	desk.guide.select(first)
+	yaw = .16
+	pitch = .075
+	distance = 3.08
+	update_view()
 
 func cider_view():
 	street_view()

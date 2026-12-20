@@ -51,6 +51,10 @@ func restore(data: Variant):
 
 func caption(row: Array) -> String:
 	var name_text: String = MODES[row[0]]
+	if row[0]==6:
+		for town in 3:
+			if row[1].is_equal_approx(preload("res://fair_line.gd").target(town)):
+				name_text = ["Gazette","Cider","Bandstand"][town]+" pennants"
 	if row[0]==8 and row[1]==BAGGAGE_FOCUS: name_text = "Baggage cart"
 	if row[0]==0:
 		var at: Vector3 = row[1]

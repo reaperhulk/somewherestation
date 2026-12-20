@@ -1085,6 +1085,8 @@ Choose **Town → Fair bunting** after the dedication. Each visiting group makes
 
 Once the fair opens, use **Town → Valley fair and letters → Fair bunting**. Click a pennant or select a group to read their [dated stories](docs/fair-flags.png). Choose **Invite** to bring them back for another design. The invitation sets both tickets, replacing any previous invitation. Fill the tender if needed and depart on any service. You can earn all 18 designs even if the fair was already open on an older save.
 
+When the train returns, look above the striped awnings on [Main Street at dusk](docs/flag-night.png). Choose a group from a town with at least one flag and press **See pennants** for a [closer look](docs/flag-press.png). Click the cloth to read who brought it, when they came and what happened. **← / →** skips empty spaces and crosses between stalls. **Return** reads the story and **Esc** closes it. Save a favorite view to return straight to that string of flags.
+
 A different pair or a donated trip leaves the invitation waiting. **Rebook** restores both destinations. **Withdraw invitation** keeps the tickets and frees the train for other work. The Log records each new pennant.
 
 ### Inés’s cider stall
@@ -2208,6 +2210,8 @@ The stationmaster, boarding passengers, shopkeepers, vendors, guests and locomot
 The travelers plant their boots on each of the three wooden steps and bring both feet together inside the coach. A two-bone solve at each knee keeps the boot level while the body rises. The railway test samples 301 poses at each of three heights to check the joints, toe clearance and planted foot. The solve runs only on the stairs and uses the existing meshes. See `coach-steps.png` in the Linux gallery.
 
 The face, hat and hair turn together. Each moving joint is calculated once per pose, so all the parts of a cornet follow one wrist transform. The railway test samples 84 frames of the wave to check that the head and elbow stay attached and the hand clears the hat brim.
+
+The fair strings share one mesh and a mipmapped sheet of six emblems. The vertex shader moves the cloth below each cord. At 1280 × 720 in Linux software Vulkan, all 18 flags together added one visible draw and 516 triangles in five views on each of Eco, Balanced and Ultra. The valley overview and shadow passes were unchanged. These counters measure submitted geometry, excluding shading time. Run `godot --resolution 1280x720 -s tests/fair_line.gd -- --integration` for the captures and per-view counters (visible calls, visible primitives, shadow calls, shadow primitives).
 
 The nine shipping labels, brass plates and delivery tags share one mipmapped texture. Run `python3 tests/brands.py` with Pillow and DejaVu Serif Bold to regenerate it. The porch displays earned labels and plates on a single surface with four triangles per shipment. Delivery tags add three triangles each, for a maximum of 63 triangles across nine shipments. This surface receives shadows and stops drawing beyond 14 units. The campaign test enumerates every load arrangement and checks for exactly one balanced division up to swapping ends.
 

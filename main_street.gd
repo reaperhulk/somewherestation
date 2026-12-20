@@ -64,3 +64,19 @@ func pose(lift: float, look: float, beat: float):
 	var joints := [arm,hand,head]
 	for piece in actor[1]:
 		batches[piece[0]].set_instance_transform(piece[1],joints[piece[3]]*piece[2])
+
+var bunting: MeshInstance3D
+var stalls_visible := true
+
+func dress_fair(flags):
+	if not flags.count(): return
+	if not bunting:
+		bunting = preload("res://fair_line.gd").new()
+		add_child(bunting)
+		bunting.visible = stalls_visible
+	if bunting.pieces!=flags.count(): bunting.mount(flags.dates)
+
+func show_fair(enabled: bool):
+	super.show_fair(enabled)
+	stalls_visible = enabled
+	if bunting: bunting.visible = enabled

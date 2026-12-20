@@ -897,6 +897,14 @@ func open(which: String):
 			clipping()
 		"extra":
 			extra_edition()
+		"pennant":
+			var i: int = guide.selected
+			var flags = s.fair.flags
+			heading(flags.STORIES[i][0])
+			label(sheet,"%s    /    Day %d"%[s.fair.GUESTS[i/6][i/3%2],flags.dates[i]],19,RED,true)
+			copy(s.TOWNS[i/6]+" coach    •    "+s.TOWNS[i%3]+" freight")
+			copy(flags.STORIES[i][1])
+			button(sheet,"Back to the pennants    /    Esc",close,INK)
 		"bunting":
 			bunting = preload("res://bunting.gd").new()
 			bunting.setup(self,previous)
