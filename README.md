@@ -1406,6 +1406,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
 | Shift + 7 | Ride beside the sand and steam domes. Press again for the whistle, then once more for the stack. The same cycle is available from **V → Domes → V → Whistle → V → Stack**. Plain **7** still recalls your first saved view. |
 | Shift + 8 | Inspect the spikes and ties near the trestle. Press again for the bolted rail joint. **V → Rail joint** cycles both angles. Plain **8** recalls your second saved view. |
+| Shift + 9 | Ride just ahead of the pilot beam. Press again for the headlamp. Plain **9** recalls your third saved view. |
 | Shift + N | Ride with the fireman. In a cab view, swap windows while keeping your zoom and tilt. |
 | N | Ride ahead of No. 7 for the headlamp and pilot. Press N again for the driving wheels and a third time for the cab. Choose **V → Headlamp** for a closer look at the flame. **Home** frames the railway. |
 | X | Give two short whistle calls while parked or moving. |
@@ -1939,6 +1940,10 @@ No. 7’s graphite smokebox has two rings of rivets. Three hexagonal plugs per s
 The two iron runners under the red slats meet at the nose of No. 7. A beveled wear strip wraps around the point with a brass stud at each of twelve slat feet. The strip shares the close metalwork mesh. The original runners still cast shadows and serve as the distant model. Across nine paired 960 × 540 Linux software Vulkan captures of the pilot and the lower beam by day and dusk on Eco, Balanced and Ultra, the strip added 244 primitives per close view and zero draw calls.
 
 The red pilot beam carries two gilt panels with brass hex nuts and dark washers. The center coupling has a shaded link pocket with a worn iron lip. These details use the existing front faces and replace four box fasteners. See `pilot-beam.png` in the gallery. Across nine paired 960 × 540 Linux renders of No. 7 and the pilot by day and at dusk, draw calls stayed constant and submitted primitives fell by 96–240 including shadow passes. The surface shading adds pixel work, so this count alone cannot predict frame time.
+
+Press **Shift + 9** to [ride ahead of the pilot](docs/pilot-ride.png). With the mouse, choose **Views → Headlamp**, then reopen **Views** and choose **Pilot beam**. Orbit to see the [iron link and brass pin grip](docs/pilot-link.png) in profile. The low camera follows the engine around curves and rises over the bank. Save it as a favorite to keep your angle.
+
+The link bends around a semicircle and both ends meet the drawhead inside its dark opening. The [red slats](docs/pilot-side.png) have individual wood grain, fine lining and grime near the rail. The coupling shares the close metalwork surface and the slats use the existing timber texture. In 15 paired 1280 × 720 Linux software Vulkan views on Eco, Balanced and Ultra, draw counts stayed fixed. Close views gained 196 visible triangles and lost 12–48 shadow triangles. The valley view lost 12 of each. These numbers exclude the cost of shading the slats. Run `godot --resolution 1280x720 -s tests/pilot.gd -- --integration` to capture the five views plus the playable camera on each preset.
 
 The valve chests above the cylinders have red enamel panels with clipped corners, fine gilt lining and four brass nuts per face. The detail fades at a distance. The gallery’s `valve-chest.png` shows the shorter end alongside the broad face and checks the four fasteners on the latter. The finish adds shading work on the existing faces without adding geometry.
 

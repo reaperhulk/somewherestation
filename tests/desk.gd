@@ -634,6 +634,27 @@ func check_headlamp():
 	var light: float = game.evening
 	var phase: float = game.mechanism.phase
 	var beat: int = game.mechanism.last_beat
+	ui.views.pressed.emit()
+	press("Pilot beam")
+	assert(game.lamp_mode and game.link_mode and game.follow)
+	book.slots[1] = book.snapshot(game)
+	assert(book.valid(book.slots[1]) and book.caption(book.slots[1]).begins_with("Pilot beam"))
+	await capture("pilot-beam-ride")
+	case_key(KEY_9,true)
+	assert(game.lamp_mode and not game.link_mode)
+	case_key(KEY_9,true)
+	assert(game.link_mode)
+	game.reset_view()
+	assert(not game.link_mode)
+	book.recall(1,game)
+	for step in 25:
+		game.journey = step/25.
+		game.update_view()
+		var engine: Transform3D = game.cars[0].transform
+		assert(game.link_mode and game.focus.is_equal_approx(engine*game.PILOT_FOCUS))
+		for point in [Vector3(-2.23,.245,0),Vector3(-1.866,.906,0),Vector3(-1.81,.281,.69),Vector3(-1.81,.281,-.69)]:
+			assert(game.camera.is_position_in_frustum(engine*point))
+	game.journey = start
 	case_key(KEY_7,true)
 	assert(game.dome_mode and game.follow and game.pilot_mode and not game.lamp_mode)
 	book.slots[2] = book.snapshot(game)

@@ -94,7 +94,12 @@ var dome_mode := false:
 			valve_mode = false
 			stack_mode = false
 		dome_mode = value
-var lamp_mode := false
+const PILOT_FOCUS := Vector3(-1.956,.562,0.)
+var link_mode := false
+var lamp_mode := false:
+	set(value):
+		if not value: link_mode = false
+		lamp_mode = value
 var underframe_view := false
 var tender_mode := false:
 	set(value):
@@ -1768,8 +1773,9 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return
-		if desk.page=="" and event.keycode in [KEY_7,KEY_8] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
-			if event.keycode==KEY_8: joint_view()
+		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_9: headlamp_view(not link_mode)
+			elif event.keycode==KEY_8: joint_view()
 			else: cycle_domes()
 			return
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
@@ -1988,13 +1994,14 @@ func dome_view(valve := false, stack := false):
 		yaw = -.35
 	update_view()
 
-func headlamp_view():
+func headlamp_view(link := false):
 	engine_view()
 	pilot_mode = true
 	lamp_mode = true
-	distance = 1.69
-	pitch = .115
-	yaw = -1.22
+	link_mode = link
+	distance = 2.48 if link else 1.69
+	pitch = .155 if link else .115
+	yaw = -1.29 if link else -1.22
 	update_view()
 
 func number_seven():
@@ -2996,7 +3003,7 @@ func update_view():
 		elif dome_mode:
 			focus = cars[0].transform*(STACK_FOCUS if stack_mode else (VALVE_FOCUS if valve_mode else DOME_FOCUS))
 		elif lamp_mode:
-			focus = cars[0].transform*Vector3(-1.77,1.65,0.)
+			focus = cars[0].transform*(PILOT_FOCUS if link_mode else Vector3(-1.77,1.65,0.))
 		if cab_view:
 			focus = cars[0].transform*Vector3(0.935,1.431,-0.551 if fireman_view else 0.551)
 		heading += bearing

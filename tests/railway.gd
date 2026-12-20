@@ -225,7 +225,8 @@ func check_trip():
 	var bezel := pipes+2*per_side
 	var runners := bezel+24*18+8*18
 	var strip := 14+6*18
-	var pipe_start := runners+2*strip
+	var link_start := runners+2*strip
+	var pipe_start := link_start+120+8*11
 	var guide_start := pipe_start+290+80
 	var pump_start := guide_start+72
 	# Sweep the steel arm and end cap past the crown and the fixed fairlead.
@@ -287,6 +288,14 @@ func check_trip():
 			elif i>=pipe_start*3:
 				assert(Vector2(v.x-metal.WHISTLE.x,v.z).length()<.077)
 				assert(v.y>=2.038 and v.y<=2.409)
+			elif i>=link_start*3:
+				if i<(link_start+120)*3:
+					# The link clears the slats, the lower lip and the rails.
+					assert(v.y>.78 and v.y<.81 and absf(v.z)<.053)
+					assert(v.x> -2.07 and v.x< -1.917)
+					if v.x> -1.921: assert(absf(v.z)>.025)
+				else:
+					assert(v.y>.851 and v.y<.907 and absf(v.z)<.03 and absf(v.x+1.866)<.03)
 			elif i>=runners*3:
 				var side := -1 if i<(runners+strip)*3 else 1
 				assert(v.y>=.242 and v.y<=.319 and v.z*side>=0. and absf(v.z)<.70)
@@ -390,7 +399,9 @@ func check_trip():
 	engine.groups[0].clear()
 	engine.pilot()
 	var faces := 0
+	var slats := 0
 	for box in engine.groups[0]:
+		if box[2].r==engine.PILOT_SLAT: slats += 1
 		if box[2].r!=55: continue
 		var frame: Transform3D = box[0]
 		if frame.basis.z.length()<0.2:
@@ -400,7 +411,7 @@ func check_trip():
 			assert(frame.origin.is_equal_approx(Vector3(-1.692,0.75,0)))
 			assert(frame.basis.z.length()>2.0*(0.58+0.029))
 			faces |= 2
-	assert(faces==3 and engine.groups[0].size()==21)
+	assert(faces==3 and slats==13 and engine.groups[0].size()==20)
 	engine.free()
 	assert(lamps==1 and cylinders==3)
 	key.keycode = KEY_N

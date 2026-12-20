@@ -114,6 +114,7 @@ func build(reduced: bool) -> ArrayMesh:
 		for side in [-1,1]: feedwater(tool,side)
 		lamp_bezel(tool)
 		for side in [-1,1]: runner(tool,side)
+		draw_link(tool)
 	whistle(tool,reduced)
 	air_pump(tool,reduced)
 	tool.index()
@@ -189,6 +190,29 @@ func runner(tool: SurfaceTool, side: int):
 	for i in range(1,7):
 		var seat := Transform3D(axes,toe+span*(i/6.)+front*.045)
 		spin(tool,0.,[[0.,.017,BRONZE],[.009,.012,GILT],[.009,0.]],6,seat)
+
+# Sweep a hexagonal iron bar around a half circle. The two legs
+# disappear inside the dark mouth of the drawhead at x = -1.921.
+func draw_link(tool: SurfaceTool):
+	var colors := ["817369","b6a281","71665c","433b39","292629","413c3d"]
+	var prior := PackedVector3Array()
+	for i in range(-1,10):
+		var angle := PI*clampi(i,0,8)/8.
+		var radial := Vector3(-sin(angle),0,cos(angle))
+		var center := Vector3(-1.918 if i in [-1,9] else -2.017,.795,0)+radial*.039
+		var ring := PackedVector3Array()
+		for j in 6:
+			var phase := TAU*j/6.
+			ring.append(center+.013*(radial*cos(phase)+Vector3.UP*sin(phase)))
+		if prior.size():
+			for j in 6:
+				var k := (j+1)%6
+				panel(tool,colors[j],prior[j],prior[k],ring[k],ring[j],ring[j]+ring[k]-center*2.)
+		prior = ring
+	# Flared shoulder on a forged shank. Only the grip is brass.
+	spin(tool,0.,[[.852,.029,STEEL],[.861,.029,"806853"],[.865,.016,BLACK],
+		[.891,.016,BRONZE],[.895,.026,GILT],[.906,.022,BRONZE],[.906,0.]],
+		8,Transform3D(Basis.IDENTITY,Vector3(-1.866,0,0)))
 
 func crown(z: float) -> Vector3:
 	return Vector3(1.,2.046-0.31*z*z,z)

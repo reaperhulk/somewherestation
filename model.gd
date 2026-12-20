@@ -93,6 +93,7 @@ const GAUGE := 39
 const COACH_WALL := 40
 const BOXCAR := 42
 const VAN_FLOOR := 63
+const PILOT_SLAT := 64
 const CLERESTORY := 44
 const BAY_PANEL := 56
 const PORCH_TRIM := 59
@@ -1101,26 +1102,25 @@ func cab():
 	for side in [-1,1]:
 		crew.build(self,side)
 
-func strut(a: Vector3, b: Vector3, width: float, paint: String):
+func strut(a: Vector3, b: Vector3, width: float, paint: String, finish_id := 2):
 	var span := b-a
 	var angles := Basis(Quaternion(Vector3.UP,span.normalized())).get_euler()
-	part((a+b)/2,Vector3(width,span.length(),width),paint,angles,0,2)
+	part((a+b)/2,Vector3(width,span.length(),width),paint,angles,0,finish_id)
 
 func pilot():
 	# Fan the slats out to two converging runners, clear of the lead truck.
 	var tip := Vector3(-2.18,0.281,0)
 	part(Vector3(-1.692,0.75,0),Vector3(0.143,0.172,1.346),"8f251a",Vector3.ZERO,0,55)
 	part(Vector3(-1.703,0.841,0),Vector3(0.158,0.025,1.367),IRON)
-	strut(tip,Vector3(-1.738,0.71,0),0.057,"af3022")
+	strut(tip,Vector3(-1.738,0.71,0),0.057,"af3022",PILOT_SLAT)
 	for side in [-1,1]:
 		var corner := Vector3(-1.803,0.281,side*0.657)
 		strut(tip,corner,0.067,IRON)
 		for j in range(1,7):
 			var top := Vector3(-1.738,0.71,side*j*0.1)
-			strut(tip.lerp(corner,j/6.0),top,0.046,"af3022")
+			strut(tip.lerp(corner,j/6.0),top,0.046,"af3022",PILOT_SLAT)
 		strut(Vector3(-1.733,0.845,side*0.615),Vector3(-1.397,1.25,side*0.385),0.028,"554c43")
 	part(Vector3(-1.828,0.795,0),Vector3(0.186,0.116,0.166),IRON,Vector3.ZERO,0,55)
-	part(Vector3(-1.866,0.868,0),Vector3(0.042,0.074,0.042),BRASS)
 
 func boiler():
 	var axle := Vector3(0,0,PI/2)

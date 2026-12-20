@@ -120,6 +120,12 @@ void vertex(){
 		bool front = size.x<0.1;
 		material = (front ? NORMAL.x< -0.9 : NORMAL.z*INSTANCE_CUSTOM.w>0.9) ? -20. : 0.;
 		object_p = vec3(front ? p.zy : p.xy,(front ? size.z : size.x)*0.5);
+	} else if (material==64.) {
+		// Continuous grain up each pilot slat. Offset it by the board's
+		// place in the fan, leaving the lining fixed to the front.
+		material = n.y>.9 ? 0. : -27.;
+		object_p = vec3(metres.x,.5*size.y+p.y,NORMAL.x<-.9 ? size.x : 0.);
+		metres = metres.yx*vec2(.72,2.1)+INSTANCE_CUSTOM.zy;
 	} else if (material==55.) {
 		// Only the forward face carries the pilot beam or link pocket.
 		material = NORMAL.x< -0.9 ? -19. : (size.z<0.2 ? 2. : 0.);
@@ -800,6 +806,21 @@ void fragment(){
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
 		}
+	} else if (material< -26.5) {
+		float rise = object_p.y;
+		float aa = clamp(fwidth(object_p.x)*.5,.0003,.01);
+		float fine = 1.-smoothstep(.002,.007,aa);
+		float edge = (object_p.z>.05 ? .0285 : .023)-abs(object_p.x);
+		float grime = 1.-smoothstep(.028,.21,rise+.07*(wear-.5));
+		float worn = smoothstep(.65,.88,wear+.19*grime);
+		float chip = 1.-smoothstep(.0005-aa,.0035+aa,edge-.002*worn);
+		float line = 1.-smoothstep(.0006-aa,.0015+aa,abs(edge-.006));
+		ALBEDO = mix(paint*(.19+.83*wear),vec3(.31,.145,.06),chip*(.16+.74*worn)*fine);
+		if (object_p.z>0.) {
+			ALBEDO = mix(ALBEDO,vec3(.67,.335,.09),line*fine*(.72-.63*worn));
+		}
+		ALBEDO *= 1.-.58*grime;
+		ROUGHNESS = .42+.25*grime+.19*worn;
 	} else if (material< -24.5) {
 		bool wall = material< -25.5;
 		vec2 panel = object_p.xy;
