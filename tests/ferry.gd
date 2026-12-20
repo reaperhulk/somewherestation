@@ -190,6 +190,9 @@ func check_stalls():
 		case_key(KEY_D)
 		var board = ui.switch_panel.puzzle
 		assert(board.book==market)
+		assert(not board.listen)
+		case_key(KEY_L)
+		assert(not board.song)
 		if market.slips.size()==1:
 			case_key(KEY_1)
 			assert(board.page==0 and board.boat.selected==["Hen","Roses"])
@@ -224,7 +227,49 @@ func check_stalls():
 		case_key(KEY_ENTER)
 		assert(page.page==i and page.boat.selected==market.cargo(market.slips[i].slice(1)))
 		await capture("stalls-slip%d"%i)
+	var receipts: Array = market.slips.duplicate(true)
+	var player = game.porch_music
+	var level: int = player.level
+	player.level = 0
+	case_key(KEY_L)
+	assert(not page.song and page.listen.disabled)
+	player.level = 1
+	page.refresh()
+	case_key(KEY_L)
+	assert(player.playing and player.stream==page.song.tune)
+	assert(page.song.order==[1,3,2,7,5,6,0])
+	await create_timer(.12).timeout
+	game._process(.12)
+	assert(page.bar==0 and page.page==0)
+	for i in 6:
+		var slip: Array = market.slips[i]
+		page.perform(i*3.)
+		assert(page.page==i and page.boat.selected==market.cargo(slip.slice(1)))
+		assert(market.RIDERS[slip[1]] in page.note.text)
+		page.perform(i*3.+1.5)
+		assert(market.RIDERS[slip[2]] in page.note.text)
+		assert(page.boat.global_position.distance_to(page.boat.NEAR.lerp(page.boat.FAR,.5))<.01)
+		if i==1: await capture("stalls-duet")
+	page.perform(19.6)
+	assert("All three" in page.note.text and page.boat.global_position==page.boat.NEAR)
+	page.perform(21.)
+	assert(not player.playing and not page.song and player.stream==player.porch)
+	case_key(KEY_L)
+	await create_timer(.12).timeout
+	case_key(KEY_4)
+	assert(not player.playing and not page.song and page.page==3)
+	case_key(KEY_L)
+	await create_timer(.12).timeout
+	case_key(KEY_M)
+	assert(not page.song and not player.playing and page.listen.disabled)
+	case_key(KEY_M)
+	assert(not page.listen.disabled)
+	case_key(KEY_L)
+	await create_timer(.12).timeout
+	assert(page.song and market.slips==receipts)
+	player.level = level
 	case_key(KEY_ESCAPE)
+	assert(not player.playing and player.stream==player.porch)
 	assert(game.landing.boat.selected==["Hen","Roses"])
 	case_key(KEY_C)
 	case_key(KEY_ESCAPE)

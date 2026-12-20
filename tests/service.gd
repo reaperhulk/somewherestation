@@ -408,6 +408,16 @@ func check_skiff():
 func check_trades(market) -> int:
 	if market.slips.size()==6:
 		assert(market.slips.front()[1]==market.slips.back()[2])
+		var waltz = preload("res://market_waltz.gd").new(market.slips)
+		assert(waltz.tune.get_length()==21. and waltz.order.size()==7)
+		assert(waltz.order.back()==market.slips.front()[1]*4)
+		var pcm: PackedByteArray = waltz.tune.data
+		var stride := 3*24000*4
+		for i in 7:
+			assert(pcm.decode_u32(i*stride)==0 and pcm.decode_u32((i+1)*stride-4)==0)
+			if i<6:
+				assert(waltz.order[i]/3==market.slips[i][1])
+				assert(waltz.order[i]%3==market.slips[i][2])
 		return 1
 	var paths := 0
 	for a in 3:

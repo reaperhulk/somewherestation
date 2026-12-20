@@ -475,6 +475,14 @@ After all three crossings, press **Esc** to return to the bell and **D** to open
 - **Return** books both fares and fills the tender. Once ready, **Return** departs on the coach’s line. Only a departure from this desk signs a receipt. Other services can run between market days.
 - Click a [dated receipt](docs/stalls-slip.png) or press **1–6** to see the skiff and read what happened. **Return** resumes booking or cycles the finished ledger. After the sixth trade, the moored skiff displays a different pair each railway day in the order you chose.
 
+#### Across and Back
+
+After the sixth receipt, press **L** on the Market Day ledger for [a 21-second waltz](docs/across-and-back.mp3). [Watch the six crossings](docs/across-and-back.mp4) or [see the skiff midstream](docs/across-and-back.png). Nell plays hammered strings, Paco plays flute and Ada plays a reed instrument. The coach rider calls for one bar and the freight recipient answers for one. That player leads the next crossing. Your starting town leads the trio home.
+
+**L** stops the music. Selecting a receipt, muting with **M** or leaving the page also stops playback. No railway time passes. A completed ledger from an earlier save already has the tune.
+
+Run `python3 tests/market_music.py` with NumPy and FFmpeg to rebuild the nine stereo phrases and the sample arrangement. Keep the WAV import uncompressed. Record the full performance on Linux with `godot --resolution 1280x720 --write-movie build/waltz.avi --fixed-fps 16 -s tests/market_film.gd -- --integration`. The movie includes a short tail to release the player.
+
 ### Build Bluff Street
 
 Watch the **6** button for **Invitation**. Open Red Bluff and choose the invitation to read a shopkeeper’s request, check the fare, book both tickets, fill the tender and depart. **Esc** returns to the timetable. Invitations keep existing bookings and respect today’s penciled route when both tickets are empty. After the Copper Hotel opens, the two coach trips get priority. On return, **6 → Read** opens the new shopkeeper’s letter, with a shortcut to visit the storefront.
