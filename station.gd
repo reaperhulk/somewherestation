@@ -2681,6 +2681,7 @@ func _process(delta):
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if bend_stop: bend_stop.sync(self)
 	if cottonwood and cottonwood.stage>=2: cottonwood.plots.players.sync(cottonwood.plots,porch_music,camera)
 	if conductor:
 		advance_light(delta)

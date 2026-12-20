@@ -8041,9 +8041,28 @@ func check_bend():
 	game.whole_line()
 	await capture("silver-layout")
 	case_key(KEY_B,true)
+	press("Watch The Fountain Steps")
+	var steps = game.bend_stop
+	assert(ui.page=="" and game.porch_music.playing and game.porch_music.stream==game.porch_music.BEND)
+	assert(game.view_book.valid(game.view_book.snapshot(game)))
+	assert(absf(game.porch_music.stream.get_length()-17.)<.01)
+	steps.sync(game)
+	assert(steps.performing)
+	for sample in [[1.,2,"steps-call"],[7.5,0,"steps-bell"],[8.29,0,""],[10.4,5,"steps-reply"],[15.4,7,"steps-trio"]]:
+		steps.phrase(sample[0])
+		for i in 3:
+			assert((steps.town.angles[i]<0.)==bool(sample[1]&(1<<i)))
+		if sample[2]!="": await capture(sample[2])
+	case_key(KEY_B,true)
+	press("Stop music")
+	steps.sync(game)
+	assert(not steps.performing and steps.town.angles==[0.,0.,0.])
+	press("Watch The Fountain Steps")
+	steps.sync(game)
+	case_key(KEY_B,true)
 	press("Lead the band")
 	var band = game.conductor
-	assert(band and ui.page=="conduct" and game.porch_music.playing)
+	assert(band and ui.page=="conduct" and game.porch_music.playing and not steps.performing)
 	await create_timer(.22).timeout
 	assert(game.porch_music.get_playback_position()>0.)
 	case_key(KEY_3)

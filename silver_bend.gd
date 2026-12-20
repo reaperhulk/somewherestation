@@ -84,8 +84,49 @@ func start(game):
 func local_offset(progress: float, _parked: float) -> float:
 	return progress
 
+const SCORE = preload("res://fountain_cues.gd")
+var performing := false
+
+func watch(game):
+	game.reset_view()
+	game.focus = Plaza.SQUARE+Vector3(0,1.14,.42)
+	game.distance = 3.14
+	game.pitch = .17
+	game.yaw = -.11
+	game.porch_music.begin(game,game.porch_music.BEND)
+
+# Follow actual playback through a pause or a skipped frame. Only the
+# three resident players take part. Guests belong to the conducting game.
+func sync(game):
+	if game.conductor: return
+	var music = game.porch_music
+	if stage<1 or not music.playing or music.stream!=music.BEND or game.camera.position.distance_squared_to(Plaza.SQUARE)>225.:
+		if performing: rest()
+		return
+	var cursor: float = music.get_playback_position()+AudioServer.get_time_since_last_mix()-game.band_latency
+	phrase(maxf(cursor,0.))
+
+func rest():
+	if not performing: return
+	for i in 3: town.conduct(i,0.)
+	performing = false
+
+func phrase(seconds: float):
+	performing = true
+	for i in 3:
+		var lift := 0.
+		var accent := 0.
+		for cue in SCORE.HORNS[i]:
+			var beat: float = seconds-cue[0]
+			if beat<-.19: break
+			if seconds>cue[1]+.21: continue
+			lift = maxf(lift,smoothstep(-.19,0.,beat)*(1.-smoothstep(cue[1],cue[1]+.21,seconds)))
+			accent = maxf(accent,smoothstep(-.06,.04,beat)*(1.-smoothstep(.04,.18,beat)))
+		town.conduct(i,lerpf(.26,-.095,lift)-accent*.048)
+
 func conduct(game):
 	if game.conductor or game.moving or game.porch_music.unavailable(game): return
+	rest()
 	game.conductor = preload("res://bandstand.gd").new()
 	game.conductor.start(game)
 
@@ -112,6 +153,13 @@ func timetable(ui):
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = ui.game.porch_music.unavailable(ui.game)
 		if button.disabled: button.tooltip_text = "Enable sound and station music. Wait for any concert to finish."
+	if stage>0:
+		var replay := HBoxContainer.new()
+		ui.sheet.add_child(replay)
+		var watch_button = ui.button(replay,"Watch The Fountain Steps",ui.view.bind(watch.bind(ui.game)))
+		watch_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		watch_button.disabled = ui.game.porch_music.unavailable(ui.game)
+		ui.button(replay,"Stop music",ui.game.porch_music.silence)
 	if s.concert.size()==8:
 		ui.button(row,"Guest musicians",ui.open.bind("guest_music")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back",ui.close,ui.INK)

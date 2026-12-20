@@ -204,11 +204,16 @@ func bandstand(ready: bool, players: bool):
 			for side in [-1,1]:
 				part(a+Vector3(side*.06,.632,.099),Vector3(.05,.047,.016),TRIM,Vector3(0,side*.35,side*.36))
 			var first: int = groups[1].size()
+			var keys: int = groups[5].size()
+			# Inclined leadpipe meets the lip when the player raises the bell.
+			part(a+Vector3(0,.694,.151),Vector3(.028,.119,.028),BRASS,Vector3(-.94,0,0),1)
+			part(a+Vector3(0,.728,.106),Vector3(.045,.025,.045),"e8d5a1",Vector3(PI/2,0,0),1)
 			for valve in 3:
+				part(a+Vector3(0,.736,.28+valve*.043),Vector3(.041,.012,.036),"f9e8c8",Vector3.ZERO,5)
 				part(a+Vector3(0,.661,.28+valve*.043),Vector3(.032,.145,.032),BRASS,Vector3.ZERO,1)
 			part(a+Vector3(0,.591,.342),Vector3(.036,.213,.036),BRASS,Vector3(PI/2,0,0),1)
 			part(a+Vector3(0,.622,.444),Vector3(.036,.098,.036),BRASS,Vector3.ZERO,1)
-			part(a+Vector3(0,.66,.344),Vector3(.082,.49,.082),BRASS,Vector3(PI/2,0,0),1)
+			part(a+Vector3(0,.66,.385),Vector3(.062,.398,.062),BRASS,Vector3(PI/2,0,0),1)
 			part(a+Vector3(0,.66,.55),Vector3(.154,.146,.154),BRASS,Vector3(-PI/2,0,0),1,20)
 			part(a+Vector3(0,.66,.628),Vector3(.113,.013,.113),"71331a",Vector3(PI/2,0,0),1)
 			players_at.append(a+Vector3.UP*.654)
@@ -216,6 +221,7 @@ func bandstand(ready: bool, players: bool):
 			for j in [sleeve_start,sleeve_start+2]+range(first,groups[1].size()):
 				pieces.append([1,j,groups[1][j][0]])
 			for j in [hands,hands+1]: pieces.append([2,j,groups[2][j][0]])
+			for j in range(keys,keys+3): pieces.append([5,j,groups[5][j][0]])
 			brass.append(pieces)
 		if ready or not players:
 			var panel := a+Vector3(0,.483,.71)
