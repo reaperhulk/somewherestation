@@ -1746,8 +1746,9 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return
-		if desk.page=="" and event.keycode==KEY_7 and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
-			dome_view(dome_mode and not valve_mode)
+		if desk.page=="" and event.keycode in [KEY_7,KEY_8] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_8: joint_view()
+			else: dome_view(dome_mode and not valve_mode)
 			return
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
 			view_book.recall(event.keycode-KEY_7,self)
@@ -2265,6 +2266,22 @@ const TRESTLE := Vector3(-11.36,0.27,2.37)
 const CREEK := Vector3(-11.8,0.36,2.25)
 
 const APPROACH := Vector3(-6.82,0.23,6.41)
+
+# Centre the camera on the sunlit side of the nearest fishplate.
+func joint_view():
+	var step: float = path.get_baked_length()/scenery.tie_indices.size()
+	var interval: int = scenery.track.JOINT_INTERVAL
+	var at := path.get_closest_offset(APPROACH)/step
+	var joint := roundf((at-.5)/interval)*interval+.5
+	var frame := path.sample_baked_with_rotation(joint*step)
+	var target := frame*Vector3(-.38,.146,0.)
+	var low := not follow and focus.is_equal_approx(target) and pitch>.5
+	reset_view()
+	focus = target
+	distance = .96
+	pitch = .19 if low else .83
+	yaw = frame.basis.get_euler().y-PI*.5-.36
+	update_view()
 
 func cycle_bridge():
 	if follow or focus not in [TRESTLE,CREEK]:

@@ -53,7 +53,18 @@ void vertex(){
 				BINORMAL = vec3(0.,0.,1.);
 			}
 		} else if (material==8.) {
-			if (NORMAL.y<0.9) { material = 0.; }
+			// Old heartwood and silvered boards share the timber sample.
+			// Use the original tie centre so widening turnouts keeps the stain.
+			float age = fract(dot(INSTANCE_CUSTOM.yz,vec2(1.713,2.359)));
+			COLOR.rgb = mix(COLOR.rgb*vec3(.68,.74,.8),vec3(.196,.124,.082),age*age);
+			if (NORMAL.y<0.9) {
+				material = 0.;
+				COLOR.rgb *= .64+.36*(VERTEX.y+.5);
+				if (n.x>.9) {
+					metres *= vec2(4.1,1.8);
+					COLOR.rgb *= vec3(1.3,1.19,1.1);
+				}
+			}
 			else {
 				// Long turnout timbers carry two pairs of rail seats.
 				object_p = vec3(p.x,max(0.,(size.x-1.15)*0.5),p.z);
@@ -570,19 +581,30 @@ void fragment(){
 		float inner = seat_x+object_p.y-0.38;
 		if (abs(inner)<abs(offset)) { offset = inner; }
 		float width = max(fwidth(object_p.x),fwidth(object_p.z));
+		// Split ends taper back towards the rail seat. The centre
+		// coordinate is constant over the tie, even around a curve.
+		float end = .575+object_p.y-seat_x;
+		if (end<.16 && width<.024) {
+			float seed = fract((metres.x-object_p.x)*1.36+sign(object_p.x)*.31);
+			float check = abs(object_p.z-.083*(seed-.5)+.009*(wear-.5)+end*(seed-.5)*.23);
+			float fade = 1.-smoothstep(.004,.024,width);
+			float split = 1.-smoothstep(.0007,.0035+width*.5,check);
+			ALBEDO *= 1.+fade*(.22-.94*split)*(1.-smoothstep(.0,.06+.10*seed,end));
+		}
 		// Measure derivatives before branching. The seat ends at 79 mm
 		// and the filtered head reaches at most 48 + 16 + 18 mm.
 		if (abs(offset)<0.082) {
 			vec2 p = vec2(abs(offset)-0.048,object_p.z-sign(offset)*0.021);
 			float aa = clamp(width*0.5,0.001,0.018);
-			float edge = max(abs(p.x),abs(p.y)*1.26);
+			float edge = max(max(abs(p.x),abs(p.y)*1.26),.63*abs(p.x)+.79*abs(p.y));
 			float fade = 1.-smoothstep(0.016,0.048,width);
 			float spike = (1.-smoothstep(0.016-aa,0.016+aa,edge))*fade;
 			float seat = 1.-smoothstep(0.027,0.079,abs(offset));
 			ALBEDO *= (1.-0.67*seat)*(1.-0.48*(1.-smoothstep(0.014,0.03,edge))*fade);
 			float lip = smoothstep(0.006,0.014,p.y-0.36*p.x);
 			ALBEDO = mix(ALBEDO,vec3(0.053,0.043,0.034)+0.24*lip,spike);
-			ROUGHNESS -= 0.42*spike;
+			NORMAL = normalize(mix(NORMAL,N+TANGENT*(p.x*23.)+BINORMAL*(p.y*29.),spike));
+			ROUGHNESS -= 0.28*spike;
 			METALLIC = 0.52*spike;
 		}
 	} else if (material>6.5) {

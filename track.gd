@@ -79,6 +79,7 @@ func build(path: Curve3D, bridges: PackedByteArray):
 	finish.shader = preload("res://track.gdshader")
 	finish.set_shader_parameter("spacing",float(JOINT_INTERVAL))
 	finish.set_shader_parameter("ballast",preload("res://art/ballast.png"))
+	finish.set_shader_parameter("rolled",preload("res://art/rolled_steel.png"))
 	surface.set_material(finish)
 	mesh = surface.commit()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

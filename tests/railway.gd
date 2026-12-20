@@ -844,6 +844,10 @@ func check_track(game):
 		var t := Vector3(tangents[i*4],tangents[i*4+1],tangents[i*4+2])
 		assert(absf(t.length()-1.)<0.001 and absf(normals[i].dot(t))<0.001)
 		assert(tangents[i*4+3]>0.)
+	var track_finish: ShaderMaterial = track.surface_get_material(0)
+	var steel: Texture2D = track_finish.get_shader_parameter("rolled")
+	assert(steel==preload("res://art/rolled_steel.png") and steel.get_image().has_mipmaps())
+	assert(game.scenery.tie_indices.size()%4==0)
 	var ballast := preload("res://art/ballast.png").get_image()
 	assert(ballast.has_mipmaps() and ballast.get_size()==Vector2i(512,512))
 	for i in range(0,faces.size(),3):

@@ -1,5 +1,6 @@
 shader_type spatial;
 
+uniform sampler2D rolled : repeat_enable, filter_linear_mipmap;
 uniform float spacing = 12.;
 uniform sampler2D ballast : repeat_enable, filter_linear_mipmap;
 
@@ -12,9 +13,10 @@ void vertex() {
 
 void fragment() {
 	bool rail = COLOR.r > 0.25;
-	// 96 repeats close the seam at tie 240. The iron samples
-	// a narrow strip of the same map for fine pitting along its length.
-	vec3 grit = texture(ballast, UV * (rail ? vec2(0.22,0.875) : vec2(1.8,0.4))).rgb;
+	// One material sample per surface. Grain follows the wheel path.
+	// Both repetitions close on the loop (60 lengths of steel, 96 gravel).
+	vec4 stock = rail ? texture(rolled,UV.yx*vec2(.25,.19)) : texture(ballast,UV*vec2(1.8,.4));
+	vec3 grit = stock.rgb;
 	float blur = min(0.3, fwidth(UV.y));
 	if (!rail) {
 		float tie = abs(fract(UV.y + 0.5) - 0.5);
@@ -29,19 +31,33 @@ void fragment() {
 		ROUGHNESS = 0.96;
 	} else {
 		float joint = abs(fract((UV.y-0.5)/spacing+0.5)-0.5)*spacing;
-		float edge = abs(UV.x-0.5);
-		float steel = COLOR.r>0.75 ? 1.-smoothstep(0.29,0.5,edge) : 0.;
-		vec3 oxide = mix(vec3(0.102,0.034,0.016),vec3(0.196,0.079,0.032),grit.r);
-		float seam = smoothstep(0.,0.058+blur,joint);
-		ALBEDO = mix(oxide,vec3(0.44,0.45,0.48),steel)*(0.31+0.69*seam);
-		ROUGHNESS = 0.77-0.47*steel;
-		METALLIC = 0.25+0.28*steel;
-		if (COLOR.r<0.75) {
+		float u = UV.x-.5;
+		float edge = abs(u);
+		float width = fwidth(UV.x);
+		float detail = 1.-smoothstep(.09,.35,width);
+		vec3 oxide = mix(vec3(.079,.026,.014),vec3(.225,.085,.031),stock.a);
+		oxide *= .72+.55*grit.r;
+		float seam = smoothstep(0.,.045+blur,joint);
+		ALBEDO = oxide*(.31+.69*seam);
+		ROUGHNESS = .77;
+		METALLIC = .25;
+		if (COLOR.r>.75) {
+			// A shallow crown rolls into two worn shoulders. Filter the
+			// polished strip to its mean coverage before it gets subpixel.
+			float steel = mix(.79,1.-smoothstep(.29,.48,edge+.058*(stock.a-.5)),detail);
+			float roll = .23*u+sign(u)*.76*smoothstep(.29,.5,edge);
+			NORMAL = normalize(NORMAL+TANGENT*detail*(roll+.16*(grit.b-.5)));
+			float polish = (.68+.64*grit.r)*(.18+.82*seam);
+			ALBEDO = mix(ALBEDO,vec3(.46,.485,.52)*polish,steel);
+			ROUGHNESS -= (.41+.15*grit.r)*steel;
+			METALLIC += .36*steel;
+		} else {
 			// Recessed web, forged joint bar and two bolts on each side
 			// of the gap. Both faces use the same mirrored coordinates.
-			float width = fwidth(UV.x);
 			float aa = clamp(width*0.5,0.01,0.18);
-			ALBEDO *= 0.52+0.64*smoothstep(0.24-aa,0.36+aa,edge);
+			float ledge = smoothstep(.24-aa,.38+aa,edge);
+			ALBEDO *= .49+.73*ledge;
+			float bevel = -sign(u)*ledge*(1.-ledge)*2.8;
 			// The web shading continues between joints. Once either
 			// smoothstep saturates the entire bar contribution is zero.
 			if (joint<0.57+blur && width<0.65) {
@@ -53,9 +69,11 @@ void fragment() {
 				vec3 iron = oxide*0.59+0.035+0.11*smoothstep(0.19,0.27,edge);
 				iron *= 0.48+0.52*smoothstep(0.10,0.19,d);
 				ALBEDO = mix(ALBEDO,iron+bolt*vec3(0.21,0.17,0.13),bar);
+				bevel = mix(bevel,sign(u)*smoothstep(.16,.27,edge)*.67+u*5.*bolt,bar);
 				METALLIC += 0.35*bar;
 				ROUGHNESS -= 0.27*bolt*bar;
 			}
+			NORMAL = normalize(NORMAL+TANGENT*detail*(bevel+.34*(grit.b-.5)));
 		}
 	}
 }

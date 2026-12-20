@@ -1046,7 +1046,8 @@ func open(which: String):
 			button(crew_row,"Headlamp",view.bind(game.headlamp_view))
 			var creek := HBoxContainer.new()
 			sheet.add_child(creek)
-			button(creek,"Creek trestle    /    B    •    Creek and trackside views",view.bind(game.cycle_bridge)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(creek,"Creek trestle    /    B",view.bind(game.cycle_bridge)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(creek,"Rail joint    /    Shift 8",view.bind(game.joint_view))
 			if game.bend_stop:
 				if game.moving: button(creek,"Silver Bend",view.bind(game.bend_view))
 				else: button(creek,"Silver Bend    /    Shift B",open.bind("bend"))
