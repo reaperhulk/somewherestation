@@ -131,3 +131,18 @@ func flower(pos: Vector3,angle: float,kind: int,paint: Color):
 			face(edge,mid,lip,paint)
 			face(lip,mid,tip,paint.lightened(0.14))
 		face(pos+tilt.y*0.032,pos+axis.x*0.034+tilt.y*0.01,pos+tilt.y*0.01+(tilt*Basis(Vector3.UP,(j+1)*TAU/count)).x*0.034,Color("683720" if kind==0 else "ffc736"))
+
+func plank(p: Vector3, size: Vector3, paint: String):
+	var c := Color(paint)
+	for axis in 3:
+		var a := Vector3.ZERO
+		var b := Vector3.ZERO
+		var h := Vector3.ZERO
+		h[axis] = size[axis]*.5
+		a[(axis+1)%3] = size[(axis+1)%3]*.5
+		b[(axis+2)%3] = size[(axis+2)%3]*.5
+		for side in [-1,1]:
+			var q: Vector3 = p+h*side
+			var color := c.lightened(.13) if axis==1 else c
+			face(q-a-b,q-a+b,q+a+b,color)
+			face(q-a-b,q+a+b,q+a-b,color)

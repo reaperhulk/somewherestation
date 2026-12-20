@@ -247,6 +247,8 @@ After the fourth delivery, choose **Hill post office → Return mail**. Rosa nee
 
 The camera follows your parcel to the receiving window and brings you back with the prints, quilt or honey. Orbit or zoom to inspect the load. Pan or switch views to let the tram finish on its own. Each of the six supplies calls for a different arrangement of *A Penny a Page*. These trips are free and leave the day, fares and bookings untouched. The original **Send the mail tram** still plays your post office arrangement and shows the whole trestle.
 
+After your first parcel, choose **Return mail → Visit the clinic** to hear *Window Light* and see what came back. Look for Rosa’s print in the window, Inés’s folded quilt on the medicine chest and a cup of mint tea or a little corn husk doll beside the honey. Your saved replies restore the display.
+
 Choose **A → Town work → Canyon Mail** to see the instrument each delivery adds to *A Penny a Page*. The ticket shows the paint color on your first trip and lists the sealed packet if it can travel. A letter addressed the other way waits safely at the depot. When a correspondence ends, look for the shop sign on the board. You can hang a sign on the day its shop opens.
 
 A matching Canyon Mail trip can deliver a sealed letter and help the office on the same day. Local trains, ordinary westbound runs, donations and timed photographs leave the office unchanged.

@@ -55,4 +55,15 @@ func page(ui):
 			var index := job*2+choice
 			ui.copy(REPLIES[index])
 			ui.button(ui.sheet,"Replay    /    "+GOODS[index],send.bind(ui,job,choice))
-	ui.button(ui.sheet,"Hill post office    /    Esc",ui.open.bind("hill_post"),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if choices.max()>=0:
+		ui.button(footer,"Visit the clinic",ui.view.bind(visit.bind(ui.game))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Hill post office    /    Esc",ui.open.bind("hill_post"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func visit(game):
+	game.bend_stop.clinic_view(game)
+	game.focus = game.view_book.GIFTS_FOCUS
+	game.distance = 3.44
+	game.pitch = .28
+	game.yaw = .15

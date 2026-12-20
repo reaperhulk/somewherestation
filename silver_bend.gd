@@ -7,6 +7,8 @@ const Plaza = preload("res://silver_plaza.gd")
 var stage := -1
 const Bench = preload("res://seed_bench.gd")
 var bench: Bench
+const Gifts = preload("res://clinic_gifts.gd")
+var gifts: Gifts
 const Counter = preload("res://post_counter.gd")
 var post: Counter
 const Tram = preload("res://arroyo_tram.gd")
@@ -46,6 +48,10 @@ func settle(s, dusk: float):
 			tram.build(office)
 	if not bench and s.seeds.dates.size(): bench = Bench.new()
 	if bench: bench.settle(self,s.seeds.dates.size(),true)
+	if not gifts and office.letters.choices.max()>=0:
+		gifts = Gifts.new()
+		add_child(gifts)
+	if gifts: gifts.settle(office.letters.choices)
 	if stage==s.stamps[2] and waiting==s.charter.held[2] and guests==s.exchange.lineup(): return
 	guests = s.exchange.lineup()
 	stage = s.stamps[2]

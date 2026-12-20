@@ -47,21 +47,6 @@ func settle(town: Node3D, count: int, clinic: bool):
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	name = "Seed bench"
 
-func plank(p: Vector3, size: Vector3, paint: String):
-	var c := Color(paint)
-	for axis in 3:
-		var a := Vector3.ZERO
-		var b := Vector3.ZERO
-		var h := Vector3.ZERO
-		h[axis] = size[axis]*.5
-		a[(axis+1)%3] = size[(axis+1)%3]*.5
-		b[(axis+2)%3] = size[(axis+2)%3]*.5
-		for side in [-1,1]:
-			var q: Vector3 = p+h*side
-			var color := c.lightened(.13) if axis==1 else c
-			face(q-a-b,q-a+b,q+a+b,color)
-			face(q-a-b,q+a+b,q+a-b,color)
-
 func tin(p: Vector3, i: int, clinic: bool):
 	var stripe: String = ["196069","a8351d","ce842e"][(i+int(clinic))%3]
 	lathe(p,[[0,.104],[.013,.114],[.025,.109],[.043,.109],[.057,.109],[.152,.109],

@@ -9692,6 +9692,7 @@ func check_arroyo_letters():
 			press("Return mail")
 		press(letters.GOODS[i])
 		assert(ui.page=="" and tram.parcel==i and letters.choices[i/2]==i%2)
+		assert(game.bend_stop.gifts.shown==letters.choices)
 		assert(game.porch_music.stream.resource_path==office.recording(letters.TAKES[i]))
 		var outbound: Array = tram.freight.duplicate()
 		game._process(3.8)
@@ -9722,6 +9723,16 @@ func check_arroyo_letters():
 	assert(tram.elapsed<0. and tram.freight!=tram.bundles)
 	tram.send()
 	assert(tram.parcel==-1 and tram.freight==tram.bundles)
+	ui.open("arroyo_letters")
+	press("Visit the clinic")
+	assert(not game.porch_music.playing)
+	var gifts = game.bend_stop.gifts
+	assert(gifts.shown==[0,1,0] and gifts.mesh.get_surface_count()==1)
+	var saved = gifts.mesh
+	game.refresh()
+	assert(saved==gifts.mesh and game.view_book.caption(game.view_book.snapshot(game)).begins_with("Clinic gifts"))
+	await capture("clinic-gifts")
+	assert(ledger==[ui.s.day,ui.s.funds,ui.s.manifest,ui.s.done])
 	game.muted = false
 
 func check_final_connections():

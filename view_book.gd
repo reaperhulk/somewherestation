@@ -5,6 +5,7 @@ extends RefCounted
 const Tram = preload("res://arroyo_tram.gd")
 const WORKS_FOCUS := Vector3(32.7,-.29,-5.5)
 const PLAYERS_FOCUS := Vector3(23.72,.62,.86)
+const GIFTS_FOCUS := Vector3(4.99,3.21,-13.53)
 const CLINIC_FOCUS := Vector3(4,3.37,-14.)
 const SCHOOL_FOCUS := Vector3(23.72,1.76,-.34)
 const WICK_FOCUS := Vector3(-2,1.776,6.078)
@@ -66,6 +67,7 @@ func caption(row: Array) -> String:
 		elif at.distance_squared_to(preload("res://fountain.gd").CENTER)<1.: name_text = "Silver Bend fountain"
 		elif at==preload("res://hill_post.gd").STAMP: name_text = "Lucía’s counter"
 		elif at==preload("res://hill_post.gd").FOCUS: name_text = "Hill post office"
+		elif at==GIFTS_FOCUS: name_text = "Clinic gifts"
 		elif at==CLINIC_FOCUS: name_text = "Silver Bend clinic"
 		elif at.z< -11: name_text = "Silver Bend"
 		elif at.z< -3: name_text = "North Row"
