@@ -6,6 +6,7 @@ func _init():
 	assert(check_little())
 	assert(check_branch_jobs())
 	assert(check_players())
+	assert(check_mailbag())
 	assert(check_dock_chimes())
 	assert(check_school_requests())
 	assert(check_exchange())
@@ -2952,5 +2953,46 @@ func check_players() -> bool:
 		var restored = preload("res://traveling_players.gd").new()
 		restored.restore(s,bad)
 		assert(not restored.prep.max() and not restored.dates.max())
+	DirAccess.remove_absolute(SLOT)
+	return true
+
+func check_mailbag() -> bool:
+	var s = Service.new()
+	s.day = 12
+	s.level = 3
+	s.stamps = [3,3,3]
+	s.mailbag.selected = 0
+	assert(s.mailbag.score()==null)
+	# A single-stop train, or the wrong through booking, leaves the seal intact.
+	for mail in [false,true]:
+		assert(s.book_pair(0 if mail else 2,2 if mail else 0) and s.serve(2))
+		assert(s.dispatch(true,false,mail)>0 and s.mailbag.selected==0 and not s.mailbag.total())
+	for i in [2,0,1]:
+		for j in 4:
+			assert(s.mailbag.ready(s,i))
+			s.mailbag.selected = i
+			var key: int = s.mailbag.key(i)
+			assert(s.book_pair(key/3,key%3) and s.serve(2) and s.mailbag.matches(s))
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.try_restore(SLOT)==1 and s.mailbag.selected==i and s.mailbag.matches(s))
+			var fare: int = s.quote()
+			assert(s.dispatch(true,false,true)==fare)
+			assert(s.mailbag.selected==-1 and s.mailbag.dates[i].size()==j+1)
+			assert(s.mailbag.PACKETS[i][j] in s.register.entries[0].notes[0])
+			var archive = s.mailbag.dates
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.try_restore(SLOT)==1 and s.mailbag.dates==archive)
+		assert(not s.mailbag.ready(s,i))
+		var tune = s.mailbag.score()
+		assert(tune.stream_count==s.mailbag.total()/4 and absf(tune.get_length()-16.)<.01)
+		for part in tune.stream_count:
+			assert(not tune.get_sync_stream(part).loop)
+	assert(s.mailbag.total()==12)
+	for bad in [false,[[],[]],[[false],[],[]],[[3,2],[],[]],[[1,2,3,4,5],[],[]],[[1],[1],[]],[[s.day],[],[]],[[s.day-1],[],[]]]:
+		var test = preload("res://canyon_letters.gd").new()
+		test.restore(s,bad,0)
+		assert(test.total()==0 and test.selected==-1)
 	DirAccess.remove_absolute(SLOT)
 	return true

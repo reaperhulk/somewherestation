@@ -1049,9 +1049,11 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page=="review" and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page in ["review","canyon","canyon_bag"] and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			toggle_sound()
-			desk.open("review")
+			var origin := desk.map_return
+			desk.open(desk.page)
+			desk.map_return = origin
 			return
 		if desk.page=="last_light" and event.keycode in [KEY_1,KEY_2,KEY_3]:
 			porch_music.light.toggle(desk,event.keycode-KEY_1)
@@ -1118,6 +1120,9 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE:
 			if desk.map_return!="":
 				desk.open(desk.map_return)
+				return
+			if desk.page in ["canyon_bag","canyon_letter"]:
+				desk.open("canyon_bag" if desk.page=="canyon_letter" else "canyon")
 				return
 			if desk.page in ["playbill","reviews","review"]:
 				desk.open({"playbill":"branch_jobs","reviews":"playbill","review":"reviews"}[desk.page])

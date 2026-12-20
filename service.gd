@@ -53,6 +53,7 @@ var sketchbook := preload("res://sketchbook.gd").new()
 var tags := preload("res://freight_tags.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
+var mailbag := preload("res://canyon_letters.gd").new()
 var players := preload("res://traveling_players.gd").new()
 var celebrated := false
 var supper := preload("res://supper.gd").new()
@@ -385,7 +386,7 @@ func dispatch(west := false, east := false, canyon := false) -> int:
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
-	if canyon: notes.append("Canyon Mail    •    Red Bluff and Silver Bend")
+	if canyon: notes.append("Canyon Mail    •    "+mailbag.stamp(self))
 	players.travel(self,west,east,notes)
 	exchange.travel(self,notes)
 	if west and east:
@@ -602,6 +603,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","porter_visits",keepsakes.visits+[keepsakes.ticket])
 	if keepsakes.waiting>=0 or keepsakes.dates.count(0)<9:
 		data.set_value("station","keepsakes",keepsakes.dates+[keepsakes.waiting])
+	if mailbag.total() or mailbag.selected>=0:
+		data.set_value("station","canyon_letters",mailbag.dates)
+		data.set_value("station","canyon_seal",mailbag.selected)
 	if players.dates.max() or players.prep.max():
 		data.set_value("station","players",players.dates+players.prep)
 	data.set_value("station","register",register.entries)
@@ -774,6 +778,8 @@ func try_restore(path: String) -> int:
 	charter.tales.restore(self,data.get_value("station","lantern_tales",0))
 	charter.restore_tiles(self,data.get_value("station","lamp_tiles",0))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	mailbag = preload("res://canyon_letters.gd").new()
+	mailbag.restore(self,data.get_value("station","canyon_letters",[]),data.get_value("station","canyon_seal",-1))
 	players = preload("res://traveling_players.gd").new()
 	players.restore(self,data.get_value("station","players",[]))
 	register.restore_leaves(data.get_value("station","cab_notes",[]) if celebrated else [],day)

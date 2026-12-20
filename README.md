@@ -152,6 +152,20 @@ The trip pays both fares once, advances one day and records the service in the r
 
 Choose **Listen to Two Postmarks** on the timetable to hear the train’s two-step. Listen for the cornet picking up the guitar phrase after Red Bluff. Both stops have a pause for the bell.
 
+### A Letter in Three Hands
+
+Open **A → Canyon Mail → Mailbag** and pick an exchange. Read the note and choose **Seal the letter**. Book both fares, fill the tender and choose **Send by Canyon Mail**. The boxcar carries the enclosed item to the address on the letter. Each reply travels the opposite way, so you need the Copper Hotel to finish the exchanges.
+
+| Exchange | First parcel | Musician |
+| --- | --- | --- |
+| The bent key | Mr. Bell sends a cornet key to Ramón | Cornet |
+| A loaf on a string | Elena sends a yeast crock to Dr. Chen | Guitar |
+| The night edition | The Diaz brothers send a pencil stub to Edith | Harmonica |
+
+Only one letter travels at a time. **Put the letter back** to change your mind. A sealed letter waits through other trains, mismatched bookings and saves. You can also depart from the ordinary Canyon Mail timetable when the bag says **On board**. The register records the packet on departure. The regular fares and Bluff Street work still count.
+
+Finish any exchange of four letters to hear its part under **Mailbag → Play the letter**. Finish two for a duet or all twelve letters for the trio. Each part lasts 16 seconds and starts on the same beat. You can reread the dated exchanges in any order.
+
 ### Ride the Valley Limited
 
 Build the **general store** and finish Cottonwood’s **schoolhouse**. Press **6 → Valley Limited** or **Shift E → Valley Limited** to preview a through booking. Choose the pairing, confirm it in the planner and fill the tender. Return to either timetable and choose **Valley Limited → Run through**.
@@ -1095,6 +1109,8 @@ The Linux sound test covers both pencil marks, page turns, punches, unfolding, o
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
 Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
+
+Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the three synchronized recordings for *A Letter in Three Hands*. It checks duration, peak and RMS levels across all seven combinations.
 
 Run `python3 tests/canyon_music.py` with NumPy and FFmpeg to rebuild *Two Postmarks*. It checks the decoded duration, peaks and pauses around the bells for both car positions.
 

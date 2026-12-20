@@ -155,6 +155,13 @@ static func mail_page(ui):
 	var label := "Run the Mail    •    29½ seconds"
 	if mail_ready(s): label += "    +$%d"%s.quote()
 	ui.button(ui.sheet,label,ui.game.run_mail,ui.RED).disabled = not mail_ready(s)
+	var bag = s.mailbag
+	var caption := "Mailbag    /    %d of 12 letters"%bag.total()
+	if bag.selected>=0:
+		caption = "Mailbag    /    "+bag.address(s,bag.selected,bag.dates[bag.selected].size())
+		if mail_ready(s) and s.district.pledge<0:
+			caption += "    •    On board" if bag.matches(s) else "    •    Waiting"
+	ui.button(ui.sheet,caption,ui.open.bind("canyon_bag"))
 	var music = ui.game.porch_music
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)

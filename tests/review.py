@@ -26,6 +26,7 @@ sections = {
     "The request book": "school-book school-clues school-match school-ride school-letter",
     "The Little Limited": "little-first little-book little-last little-start little-side little-night",
     "The Canyon Mail": "canyon-map-0 canyon-map-1 canyon-ticket-0 canyon-ticket-1 canyon-west-0 canyon-west-1 canyon-lift-0 canyon-lift-1 canyon-top-0 canyon-top-1",
+    "A Letter in Three Hands": "bag-first bag-change bag-ready bag-replies bag-trio",
     "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0 limited-music",
     "From the platform": "trip-west trip-west-party trip-cut trip-east trip-east-party trip-lift-party trip-lift-freight trip-home",
     "The dock chimes": "pipes-book pipes-first pipes-letter pipes-full pipes-night brass-song",
@@ -105,6 +106,9 @@ if (build / "little-limited.mp3").is_file():
 if (build / "school-players.mp3").is_file():
     gallery.append('<h2>The Request Book · Guitar, flute and mandolin</h2>'
                    '<audio controls preload="none" aria-label="The Request Book" src="school-players.mp3"></audio>')
+if (build / "three-hands.mp3").is_file():
+    gallery.append('<h2>A Letter in Three Hands · Cornet, guitar and harmonica</h2>'
+                   '<audio controls preload="none" aria-label="A Letter in Three Hands" src="three-hands.mp3"></audio>')
 if (build / "postmarks.mp3").is_file():
     gallery.append('<h2>Two Postmarks · The Canyon Mail</h2>'
                    '<audio controls preload="none" aria-label="Two Postmarks" src="postmarks.mp3"></audio>')

@@ -2963,6 +2963,7 @@ func run():
 	await check_bend()
 	await check_limited()
 	await check_canyon()
+	await check_mailbag()
 	await check_map()
 	await check_counter()
 	await check_branch_jobs()
@@ -8350,3 +8351,70 @@ func check_canyon():
 		assert(not game.moving and not game.branch_line() and not game.westbound() and not north.active)
 		assert(north.lift.height==north.lift.LOW and next.car.outer_amount==0.)
 		assert(first.landed<0. and next.landed<0. and not game.cargo.docked)
+
+func check_mailbag():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 18
+	s.level = 3
+	s.stamps = [3,3,3]
+	game.build_shop(3)
+	game.refresh()
+	case_key(KEY_A)
+	press("Canyon Mail")
+	press("Mailbag")
+	await capture("bag-first")
+	press("The bent key")
+	press("Seal the letter")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="canyon_bag" and s.mailbag.selected==0)
+	press("The night edition")
+	press("Seal the letter")
+	assert(s.mailbag.selected==2)
+	press("Put the letter back")
+	assert(s.mailbag.selected==-1)
+	case_key(KEY_ESCAPE)
+	press("The bent key")
+	for step in 4:
+		if step==3:
+			ui.reserve(0,1)
+			s.mailbag.read(ui,0)
+		press("Seal the letter")
+		if step==3: await capture("bag-change")
+		press("Book both fares")
+		assert(ui.page=="canyon_letter" and s.mailbag.matches(s))
+		press("Fill the tender")
+		if step==3: await capture("bag-ready")
+		press("Send by Canyon Mail")
+		assert(game.moving and s.mailbag.dates[0][step]==18+step and s.mailbag.selected==-1)
+		game._process(game.canyon.duration+.1)
+		case_key(KEY_A)
+		press("Canyon Mail")
+		press("Mailbag")
+		press("The bent key")
+	await capture("bag-replies")
+	case_key(KEY_ESCAPE)
+	press("Play the letter")
+	await create_timer(.18).timeout
+	assert(game.porch_music.playing and game.porch_music.stream.stream_count==1)
+	press("Stop music")
+	s.mailbag.dates[1] = [8,9,10,11]
+	s.mailbag.dates[2] = [12,13,14,15]
+	ui.open("canyon_bag")
+	press("Play the letter")
+	await create_timer(.18).timeout
+	assert(game.porch_music.playing and game.porch_music.stream.stream_count==3)
+	await capture("bag-trio")
+	case_key(KEY_M)
+	assert(game.muted and not game.porch_music.playing and ui.page=="canyon_bag")
+	case_key(KEY_M)
+	assert(not game.muted and not game.porch_music.playing)
+	press("Play the letter")
+	press("Stop music")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="canyon" and not game.porch_music.playing)
+	await create_timer(.22).timeout
