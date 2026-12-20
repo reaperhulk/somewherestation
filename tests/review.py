@@ -24,7 +24,7 @@ if "--preview" in sys.argv:
     # This page ships before the campaign has rendered. Never infer its
     # contents from stale local screenshots or optional movie recordings.
     assets = [f"view-{tier}-{frame}.png" for tier in range(3) for frame in (12, 57, 102)]
-    assets.extend(["engine.png", "cab.png", "office-day.png", "office-dusk.png", "cottonwoods.mp3", "listen-door_0.mp3", "listen-door_2.mp3", "flyer.mp3", "harvest.mp3"])
+    assets.extend(["engine.png", "cab.png", "office-day.png", "office-dusk.png", "cottonwoods.mp3", "listen-door_0.mp3", "listen-door_2.mp3", "flyer.mp3", "sun_wall.mp3", "harvest.mp3"])
     for asset in assets:
         if not (build / asset).is_file() or not (build / asset).stat().st_size:
             raise ValueError(f"Missing preview asset {asset}")
@@ -44,9 +44,10 @@ if "--preview" in sys.argv:
         '<label>Map room<audio controls preload="none" src="listen-door_0.mp3"></audio></label>',
         '<label>Tin shop<audio controls preload="none" src="listen-door_2.mp3"></audio></label></div>',
         '<h2>On the Orchard Flyer</h2>',
-        '<p>The school flute answers the clinic cornet. After the fourth delivery the children join in with a tin of beans.</p>',
+        '<p>The cornet leads for Cottonwood. The flute leads for Silver Bend. After the fourth delivery the children join in with a tin of beans.</p>',
         '<div class="recording">',
         '<label>A Pocketful of Seeds<audio controls preload="none" src="flyer.mp3"></audio></label>',
+        '<label>Sun on the Wall<audio controls preload="none" src="sun_wall.mp3"></audio></label>',
         '<label>Rattle of the Pods<audio controls preload="none" src="harvest.mp3"></audio></label></div>',
     ])
     sys.exit(0)
@@ -63,6 +64,7 @@ sections = {
     "Cottonwood": "east-tomas east-desks east-reed east-ines cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking school-music schoolhouse schoolhouse-rear school-duet school-rest east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Orchard Flyer": "flyer-map flyer-note flyer-sun flyer-lift flyer-school flyer-letters harvest-quartet",
     "The seed exchange": "flyer-visits clinic-tins-1 school-tins-1 clinic-tins-2 school-tins-2 clinic-tins-3 school-tins-3 clinic-tins-4 school-tins-4",
+    "Main Street flowers": "street-seeds street-lamp-0 street-lamp-1 street-lamp-2",
     "Freight for the gardens": "seed-cargo-0 seed-cargo-1 seed-cargo-2 seed-cargo-3",
     "The garden club": "flyer-visitor garden-rider-0 garden-rider-low garden-rider-1 garden-rider-2 garden-rider-3 garden-rider-high",
     "Cider Flats": "flats-book flats-view flats-water flats-map flats-coach flats-goods packing-request flats-work flats-ticket-1 flats-ticket-2 flats-song packing-1 packing-2 packing-3 packing-stories cups-call cups-answer",
@@ -172,6 +174,9 @@ for file, title, booking in (("flats", "Creek and Spout", "Coach"),
 if (build / "harvest.mp3").is_file():
     gallery.append('<h2>Rattle of the Pods · Harvest quartet</h2>'
                    '<audio controls preload="none" aria-label="Rattle of the Pods" src="harvest.mp3"></audio>')
+if (build / "sun_wall.mp3").is_file():
+    gallery.append('<h2>Sun on the Wall · Orchard Flyer</h2>'
+                   '<audio controls preload="none" aria-label="Sun on the Wall" src="sun_wall.mp3"></audio>')
 if (build / "flyer.mp3").is_file():
     gallery.append('<h2>A Pocketful of Seeds · Orchard Flyer</h2>'
                    '<audio controls preload="none" aria-label="A Pocketful of Seeds" src="flyer.mp3"></audio>')

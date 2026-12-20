@@ -104,6 +104,7 @@ jobs:
             build/listen-door_0.mp3
             build/listen-door_2.mp3
             build/flyer.mp3
+            build/sun_wall.mp3
             build/harvest.mp3
       - name: Render and check the campaign gallery
         if: env.FILMS_ONLY != 'true'
@@ -149,6 +150,7 @@ jobs:
             build/flats.mp3
             build/cottonwoods.mp3
             build/flyer.mp3
+            build/sun_wall.mp3
             build/harvest.mp3
             build/flats-goods.mp3
             build/flats-pair.mp3

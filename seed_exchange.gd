@@ -18,6 +18,14 @@ const LETTERS := [
 const SONGS := ["A Pocketful of Seeds","Sun on the Wall"]
 const TRACKS := ["res://audio/flyer.ogg","res://audio/sun_wall.ogg"]
 var dates := []
+# Positive days mark sunflower deliveries, negative days mark runner beans.
+var lamps := []
+const SHOPS := ["Freight office","General store","Copper Hotel"]
+const REPLIES := [
+	["The clerk marked the height on his doorframe. By Monday the flower had passed him.","The porter tied up the vines with string from a parcel. The beans went home in the same box."],
+	["The grocer set a saucer on the scale. Each morning the finches leave a little less to weigh.","The grocer put a price on the pods. Luis changed the sign to read ‘One good story.’"],
+	["A guest asked for the room with a sunrise. The desk clerk gave her the one above the flower.","The cook saved the first handful for supper. The next morning there was a recipe under every door."]
+]
 var parts := 15
 var quartet
 
@@ -40,12 +48,27 @@ func restore(s, data: Variant, arrangement: Variant = 15):
 	if dates.size()==4 and arrangement is int and arrangement>0 and arrangement<=15:
 		parts = arrangement
 
+func restore_lamps(s, data: Variant):
+	if dates.size()!=4 or not data is Array or data.size()>3: return
+	var last: int = dates.back()
+	for day in data:
+		if not day is int or day<=-s.day or day>=s.day or absi(day)<=last: return
+		if not s.parcels.consistent(s,absi(day),5 if day>0 else 7): return
+		last = absi(day)
+	lamps = data.duplicate()
+
+func lamp_job(key: int) -> String:
+	return SHOPS[lamps.size()]+(" sunflowers" if key==5 else " runner beans")
+
 func ready(s) -> bool:
 	return s.celebrated and s.done==7 and s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest
 
 func deliver(s, notes: Array):
 	var i := dates.size()
-	if i<4 and ready(s) and s.manifest[0]*3+s.manifest[1]==PAIRS[i]:
+	if i==4 and lamps.size()<3 and ready(s):
+		notes.append("Main Street    •    "+lamp_job(s.manifest[0]*3+s.manifest[1]))
+		lamps.append(s.day if s.manifest[0]==1 else -s.day)
+	elif i<4 and ready(s) and s.manifest[0]*3+s.manifest[1]==PAIRS[i]:
 		dates.append(s.day)
 		if i==3: notes.append("New quartet    •    Rattle of the Pods")
 		notes.append("Seed exchange    •    "+JOBS[i]+"    /    %d of 4"%(i+1))
@@ -65,7 +88,8 @@ func page(ui):
 			ui.button(ui.sheet,"Plan    /    "+JOBS[i],ui.preview_route.bind(key))
 		elif ready(s): ui.copy("Ready    /    "+JOBS[i])
 	else:
-		ui.copy("Both gardens have seed for next spring. The harvest quartet now plays on every Flyer.")
+		ui.button(ui.sheet,"Main Street flowers    /    %d of 3"%lamps.size(),ui.open.bind("lamp_gardens"))
+		if lamps.size()<3: ui.copy("Plant the %s lamp. Cottonwood passengers bring sunflowers. Silver Bend passengers bring runner beans."%SHOPS[lamps.size()])
 		ui.button(ui.sheet,"Silver Bend freight    /    Cottonwood passengers",ui.preview_route.bind(5))
 		ui.button(ui.sheet,"Silver Bend passengers    /    Cottonwood freight",ui.preview_route.bind(7))
 	if s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest and not s.done&4:
@@ -122,3 +146,26 @@ func letters(ui):
 	for i in dates.size():
 		ui.copy("Day %d    /    %s\n%s"%[dates[i],JOBS[i],LETTERS[i]])
 	ui.button(ui.sheet,"Back to the Flyer",ui.open.bind("flyer"),ui.INK)
+
+func street_page(ui):
+	ui.heading("Main Street flowers    /    %d of 3"%lamps.size())
+	if lamps.size()<3:
+		ui.copy("Luis writes, “Check your coat pockets. We have enough seed for the %s lamp. Which shall we plant?”"%SHOPS[lamps.size()])
+		ui.button(ui.sheet,"Sunflowers    •    Cottonwood passengers",ui.preview_route.bind(5))
+		ui.button(ui.sheet,"Runner beans    •    Silver Bend passengers",ui.preview_route.bind(7))
+	else:
+		ui.copy("All three lamps have gardens now. The harvest quartet still rides the Flyer.")
+	for i in lamps.size():
+		var bean: int = int(lamps[i]<0)
+		ui.copy(REPLIES[i][bean])
+		ui.button(ui.sheet,"Day %d    /    Visit the %s"%[absi(lamps[i]),SHOPS[i]],ui.view.bind(visit_lamp.bind(ui.game,i)))
+	ui.button(ui.sheet,"Back to the Flyer",ui.open.bind("flyer"),ui.INK)
+
+func visit_lamp(game, i: int):
+	game.street_view()
+	game.porch = i
+	game.street.show_fair(false)
+	game.focus = Vector3(game.street_flowers.POSTS[i]+.23,1.28,.47)
+	game.distance = 3.5
+	game.pitch = .12
+	game.yaw = -.24

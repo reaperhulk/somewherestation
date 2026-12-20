@@ -52,6 +52,7 @@ ffmpeg -v error -y -i audio/letter_0.ogg -i audio/letter_1.ogg -i audio/letter_2
   -metadata title="A Letter in Three Hands" -metadata album="Somewhere Station" build/three-hands.mp3
 ffmpeg -v error -y -i audio/cup_dance.ogg -b:a 192k -metadata title="Three Tin Cups" -metadata album="Somewhere Station" build/cup-dance.mp3
 ffmpeg -v error -y -i audio/flyer.ogg -b:a 192k -metadata title="A Pocketful of Seeds" -metadata album="Somewhere Station" build/flyer.mp3
+ffmpeg -v error -y -i audio/sun_wall.ogg -b:a 192k -metadata title="Sun on the Wall" -metadata album="Somewhere Station" build/sun_wall.mp3
 ffmpeg -v error -y -i audio/harvest_guitar.ogg -i audio/harvest_cornet.ogg \
   -i audio/harvest_flute.ogg -i audio/harvest_tin.ogg -filter_complex "amix=inputs=4:normalize=0" \
   -b:a 192k -metadata title="Rattle of the Pods" -metadata album="Somewhere Station" build/harvest.mp3

@@ -74,6 +74,8 @@ func ranked(s) -> Array:
 		var seed: int = s.seeds.dates.size()
 		if s.celebrated and seed<4 and key==s.seeds.PAIRS[seed]:
 			jobs.flyer = [s.seeds.JOBS[seed]]+east+visitors
+		elif s.celebrated and seed==4 and s.seeds.lamps.size()<3 and key in [5,7]:
+			jobs.flyer = [s.seeds.lamp_job(key)]+east+visitors
 		if Limited.eligible(trip) and (through.size() or (west.size() and east.size())):
 			jobs.limited = west+east+through
 		for train in jobs:

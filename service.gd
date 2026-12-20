@@ -581,6 +581,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","concert",concert)
 		data.set_value("station","musicians",exchange.dates)
 	if seeds.dates.size(): data.set_value("station","seed_exchange",seeds.dates)
+	if seeds.lamps.size(): data.set_value("station","street_flowers",seeds.lamps)
 	if seeds.dates.size()==4: data.set_value("station","harvest_parts",seeds.parts)
 	if packing.verses: data.set_value("station","cup_verses",packing.verses)
 	if packing.dates.size(): data.set_value("station","packing",packing.dates)
@@ -818,6 +819,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	seeds = preload("res://seed_exchange.gd").new()
 	seeds.restore(self,data.get_value("station","seed_exchange",[]),data.get_value("station","harvest_parts",15))
+	seeds.restore_lamps(self,data.get_value("station","street_flowers",[]))
 	mailbag = preload("res://canyon_letters.gd").new()
 	mailbag.restore(self,data.get_value("station","canyon_letters",[]),data.get_value("station","canyon_seal",-1))
 	mailbag.orders.restore(self,data.get_value("station","trade_orders",[]))

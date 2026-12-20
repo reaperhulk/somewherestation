@@ -970,7 +970,14 @@ const DepotCopy = preload("res://depot_copy.gd")
 const EveningBook = preload("res://evening_book.gd")
 const Replies = preload("res://reply_board.gd")
 
+var street_flowers: MeshInstance3D
+
 func refresh():
+	if not moving and (street_flowers or service.seeds.lamps.size()):
+		if not street_flowers:
+			street_flowers = preload("res://street_flowers.gd").new()
+			town.add_child(street_flowers)
+		street_flowers.grow(service.seeds.lamps)
 	var dates: Array = service.players.dates
 	if not moving and dates.max() and (not playbill or playbill.last_day!=dates.max()):
 		if not playbill:
@@ -1259,7 +1266,7 @@ func _unhandled_input(event):
 			if desk.map_return!="":
 				desk.open(desk.map_return)
 				return
-			if desk.page in ["garden_letters","harvest"]:
+			if desk.page in ["garden_letters","harvest","lamp_gardens"]:
 				desk.open("flyer")
 				return
 			if desk.page=="trade_order":

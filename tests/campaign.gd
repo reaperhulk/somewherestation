@@ -2896,7 +2896,7 @@ func check_branch_jobs() -> bool:
 	assert(garden.book_pair(1,2) and garden.serve(2) and garden.dispatch(false,true)>0)
 	assert(garden.book_pair(2,1) and garden.serve(2) and garden.dispatch(false,true,false,false,true)>0)
 	assert(garden.seeds.dates.is_empty())
-	for i in 5:
+	for i in 4:
 		var count := 0
 		for row in board.ranked(garden):
 			if row.train!="flyer": continue
@@ -2909,11 +2909,30 @@ func check_branch_jobs() -> bool:
 			assert(garden.dispatch(false,true,false,false,true)==fare)
 			assert(garden.seeds.dates.size()==i+1)
 			assert(work_count(garden)-garden.players.prep.count(0)-before+1==row.items.size())
-		assert(count==int(i<4))
+		assert(count==1)
 	for invalid in [[61],[62,62],[62,63,64,65,66],[62,63,64,garden.day]]:
 		var exchange = preload("res://seed_exchange.gd").new()
 		exchange.restore(garden,invalid)
 		assert(exchange.dates.is_empty())
+	for key in [7,5,7]:
+		var offers := 0
+		for row in board.ranked(garden):
+			if row.train!="flyer": continue
+			assert(garden.seeds.lamp_job(row.key) in row.items)
+			offers += 1
+		assert(offers==2)
+		var today: int = garden.day
+		assert(garden.book_pair(key/3,key%3) and garden.serve(2))
+		var fare: int = garden.quote()
+		assert(garden.dispatch(false,true,false,false,true)==fare)
+		assert(garden.seeds.lamps.back()==(today if key==5 else -today))
+	assert(not board.ranked(garden).any(func(row): return row.train=="flyer"))
+	var first: int = absi(garden.seeds.lamps[0])
+	for invalid in [[first-1],[first,first],[first,-first],[garden.day],[first,first+1,first+2,first+3],["27"],null]:
+		var flowers = preload("res://seed_exchange.gd").new()
+		flowers.dates = garden.seeds.dates
+		flowers.restore_lamps(garden,invalid)
+		assert(flowers.lamps.is_empty())
 	var flats = work_sample(3)
 	flats.orchard.dates = [30,31,32,32,33,34]
 	flats.orchard.order = flats.orchard.harvest_order()
