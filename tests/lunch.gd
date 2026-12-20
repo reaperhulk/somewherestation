@@ -25,13 +25,19 @@ func run():
 	for tier in [1,0,2]:
 		game.quality = tier
 		game.configure()
-		for shot in ["empty","one","two","three","counter","dock","wide","dusk"]:
-			if tier!=1 and shot not in ["three","wide","dusk"]: continue
+		var shots := ["empty","one","two","three","counter","dock","wide","dusk"]
+		if "--chairs" in OS.get_cmdline_user_args():
+			shots = ["book","ladder","spindles","marigold","cornflower"]
+		for shot in shots:
+			if tier!=1 and shot in ["empty","one","two","counter","dock"]: continue
 			game.evening = 1. if shot=="dusk" else 0.
 			game.lighting()
 			var n := ["empty","one","two","three"].find(shot)
 			if n>0: game.flats.set_lunch(n)
+			var styles := {"book":[],"ladder":[1,3,4],"spindles":[7,5,4],"marigold":[7,3,4],"cornflower":[1,5,4]}
+			if styles.has(shot): game.flats.set_lunch(3,3,styles[shot])
 			game.lunch_view()
+			if shot in ["marigold","cornflower"]: game.little_chair_view()
 			if shot=="empty":
 				game.focus = game.flats.Lunch.VIEWS[2]
 				game.update_view()
@@ -47,6 +53,9 @@ func run():
 					row.append(root.get_render_info(pass_type,metric))
 			print(shot,tier," ",row)
 			assert(root.get_texture().get_image().save_png("build/lunch-"+shot+str(tier)+".png")==OK)
+	if "--chairs" in OS.get_cmdline_user_args():
+		quit()
+		return
 	game.quality = 1
 	game.configure()
 	game.evening = 0.

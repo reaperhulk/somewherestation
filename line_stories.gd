@@ -30,7 +30,13 @@ func east(s) -> Array:
 	if not house.book_open(): return ["Three tin cups",house.verses,3,"cups","Echo the next phrase"]
 	if s.sundays.unlocked(s):
 		n = s.sundays.guests.size()
-		var task: String = "Read all three Sundays" if n==9 else s.sundays.ROLES[n%3]
+		if n==9:
+			var chair = house.chair
+			var k: int = chair.keys.size()
+			var next: String = chair.TITLES[k] if k<3 else "Visit the table"
+			if chair.choice>=0: next = chair.NAMES[chair.choice]
+			return ["The little chair",k,3,"joinery",next]
+		var task: String = s.sundays.ROLES[n%3]
 		if s.sundays.invited>=0: task = "Bring "+s.letters.WRITERS[s.sundays.invited]
 		return ["One more place",n,9,"sundays",task]
 	var book = house.book

@@ -611,6 +611,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if seeds.lamps.size(): data.set_value("station","street_flowers",seeds.lamps)
 	if seeds.dates.size()==4: data.set_value("station","harvest_parts",seeds.parts)
 	if packing.casks.mask or packing.casks.dates: data.set_value("station","casks",[packing.casks.dates,packing.casks.mask])
+	if packing.chair.keys or packing.chair.choice>=0:
+		data.set_value("station","joinery",[packing.chair.keys,packing.chair.dates,packing.chair.choice])
 	if sundays.guests or sundays.invited>=0: data.set_value("station","sundays",[sundays.guests,sundays.days,sundays.invited])
 	if packing.book_open(): data.set_value("station","sandwich",[packing.book.dates,packing.book.picks])
 	if packing.verses: data.set_value("station","cup_verses",packing.verses)
@@ -889,6 +891,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	sundays = preload("res://one_more_place.gd").new()
 	sundays.restore(self,data.get_value("station","sundays",[]))
+	if sundays.guests.size()==9: packing.chair.restore(self,data.get_value("station","joinery",[]))
 	seeds = preload("res://seed_exchange.gd").new()
 	seeds.restore(self,data.get_value("station","seed_exchange",[]),data.get_value("station","harvest_parts",15))
 	seeds.reel.restore(self,data.get_value("station","seed_reel",[]))

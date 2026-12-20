@@ -575,6 +575,14 @@ func recipes_view():
 	yaw = -.09
 	update_view()
 
+func little_chair_view():
+	reset_view()
+	focus = Flats.Lunch.SMALL
+	distance = 1.83
+	pitch = .33
+	yaw = -.16
+	update_view()
+
 func lunch_view():
 	reset_view()
 	var n: int = flats.lunch.guests if flats.lunch else 3
@@ -1562,7 +1570,7 @@ func _unhandled_input(event):
 			if desk.page in ["little","clockwork","limited_music"]:
 				desk.open("little" if desk.page=="clockwork" else "limited")
 				return
-			if desk.page in ["sundays","sunday_guest","chair_music"]:
+			if desk.page in ["sundays","sunday_guest","chair_music","joinery"]:
 				desk.open("sandwich" if desk.page=="sundays" else "sundays")
 				return
 			if desk.page in ["packing_story","casks","sandwich"]:
@@ -3380,7 +3388,7 @@ func _process(delta):
 					flats.advance_water(self,previous*branch.duration,at)
 					if previous*branch.duration<flats.refill and at>=flats.refill:
 						flats.furnish(service.packing.dates.size())
-						flats.set_lunch(service.packing.casks.dates.size(),service.packing.book.dates.size())
+						flats.set_lunch(service.packing.casks.dates.size(),service.packing.book.dates.size(),service.packing.chair.keys)
 					if previous*branch.duration<flats.refill and at>=flats.refill and at<flats.refill+branch.DWELL:
 						desk.actions[3].text = "Cider Flats\nWater"
 					if previous*branch.duration<flats.refill+branch.DWELL and at>=flats.refill+branch.DWELL:

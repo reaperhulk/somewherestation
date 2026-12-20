@@ -491,6 +491,20 @@ Finish one Sunday to hear [The Extra Chair](docs/extra-chair.mp3). Open **The Ex
 
 Each Sunday adds 9.6 seconds to your two-step. Pick a single Sunday to hear it with its own ending. **Stop** leaves the score open and **Esc** returns to the guest board. The score stays readable with Station music off.
 
+#### The little chair
+
+After all nine guests have come to Sunday lunch, press **Shift + G → The little chair** or open it from **One more place**. Inés has measured the space between the two chairs. [Choose a ticket](docs/little-order.png) for each of three paid trips via Cider Flats.
+
+| Trip | Coach | Freight | At the water stop |
+| --- | --- | --- | --- |
+| Carpenter | Red Bluff or Silver Bend | Cottonwood | Marta builds a ladder back or Ramón turns [three spindles](docs/little-frame.png). |
+| Paint | Cottonwood | Red Bluff or Silver Bend | The pupils paint the chair [marigold yellow](docs/little-marigold.png) or [cornflower blue](docs/little-cornflower.png). |
+| Place setting | Cottonwood | Cottonwood | Mrs. Reed brings a matching enamel cup. |
+
+**Esc** returns from the ticket to the order. Change or cancel your choice before departure. The order survives a save and other routes leave it waiting. **Book both fares → Fill the tender → Depart** sends the train via Cider Flats. Your choice becomes permanent on dispatch and appears as the tender fills. **Visit the little chair** opens a close-up you can save with **V**. The three dated replies stay on the order page. **Esc** returns to the nine guests and their music.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/lunch.gd -- --integration --chairs` on Linux for the table before delivery and all four finishes across Eco, Balanced and Ultra. The chair and cup share the lunch mesh, material and 14-unit visibility range. The [ladder back](docs/little-ladder.png) adds 390 visible triangles to the lunch view and the [spindles](docs/little-spindles.png) add 558. All three presets kept 24 visible draws at the table. These counts exclude shading cost and do not predict Mac frame rates.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.

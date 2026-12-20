@@ -145,6 +145,7 @@ func page(ui, cells: Array):
 			cells.append(b)
 	if invited>=0 and s.district.pledge<0:
 		ui.button(ui.sheet,"Preview train    •    "+s.letters.WRITERS[invited],ui.preview_route.bind(invited),ui.RED)
+	if n==9: ui.button(ui.sheet,"The little chair    /    %d of 3"%s.packing.chair.keys.size(),ui.open.bind("joinery"),ui.RED)
 	if n>=3:
 		ui.button(ui.sheet,"The Extra Chair    /    Two-step",ui.open.bind("chair_music"))
 	ui.button(ui.sheet,"The sandwich book    /    Esc",ui.open.bind("sandwich"),ui.INK)
@@ -161,7 +162,7 @@ func guest(ui):
 			ui.label(ui.sheet,"Day %d    •    "%days[k]+s.letters.WRITERS[who]+"    /    "+ROLES[k%3],18,ui.GREEN,true)
 			ui.copy(SCENES[who][k%3])
 		if start==6 and guests.size()==9:
-			ui.copy("At dusk the children carry out another chair. The next train hasn’t even whistled yet.")
+			ui.copy("At dusk a child stands in the doorway with a cup in both hands. Inés takes out a pencil and measures the space between the chairs.")
 	else:
 		ui.heading(s.letters.WRITERS[i]+"    /    Sunday lunch")
 		ui.copy("Passengers to "+s.TOWNS[i/3]+" and freight to "+s.TOWNS[i%3]+". The crew will make room for "+GIFTS[i]+".")

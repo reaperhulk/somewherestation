@@ -1130,6 +1130,7 @@ func open(which: String):
 		"chair_music":
 			chair_music = preload("res://chair_music.gd").new()
 			chair_music.build(self)
+		"joinery": s.packing.chair.page(self)
 		"sundays": s.sundays.page(self,visitor_cells)
 		"sunday_guest": s.sundays.guest(self)
 		"sandwich": s.packing.book.page(self)

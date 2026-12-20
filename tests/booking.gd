@@ -813,9 +813,12 @@ func check_sundays():
 		assert(s.funds==balance+fare and list.invited==-1 and list.guests==order.slice(0,n+1))
 		assert(s.register.entries[0].notes.has(job))
 		case_key(KEY_G,true)
-		var row: int = ui.notes.stories.rows(ui).find_custom(func(item): return item[3]=="sundays")
+		var row: int = ui.notes.stories.rows(ui).find_custom(func(item): return item[3]==("joinery" if n==8 else "sundays"))
 		assert(row>=0)
 		case_key(KEY_1+row)
+		if n==8:
+			assert(ui.page=="joinery")
+			case_key(KEY_ESCAPE)
 		assert(ui.page=="sundays")
 		if n==3: await capture("sunday-guests")
 		if n%3==2:
@@ -852,8 +855,75 @@ func check_sundays():
 	assert(s.save_game(path,1)==OK)
 	var final = preload("res://service.gd").new()
 	assert(final.try_restore(path)==1 and final.sundays.guests==order and final.sundays.days==list.days)
+	await check_joinery(path)
 	for bad in [[[4,4],[18,19],-1],[[0,1],[18,19],-1],[[4],[17],-1],[[],[],9],[[4],[18],1],[[4,0],[19,18],-1]]:
 		var broken = preload("res://one_more_place.gd").new()
 		broken.restore(s,bad)
 		assert(broken.guests.is_empty() and broken.invited==-1)
 	DirAccess.remove_absolute(path)
+
+func check_joinery(path: String):
+	var s = ui.s
+	var chair = s.packing.chair
+	var table = game.flats.lunch
+	assert(table.parts.is_empty())
+	var base: int = table.mesh.get_faces().size()
+	for first in [1,7]:
+		for paint in [3,5]:
+			var test = preload("res://sunday_table.gd").new()
+			test.set_places(3,3,[first,paint,4])
+			var added: PackedVector3Array = test.mesh.get_faces().slice(base)
+			assert(added.size()>0 and test.mesh.get_surface_count()==1)
+			for v in added:
+				assert(absf(v.x)<.18 and v.y>=0 and v.y<=.96)
+				assert(v.z<-.412 or (v.y>=.588 and v.z<-.14 and v.z>-.27))
+			test.free()
+	ui.open("sundays")
+	press("The little chair")
+	var route := [7,5,4]
+	for i in 3:
+		assert(ui.page=="joinery" and chair.keys==route.slice(0,i))
+		assert(ui.sheet.get_parent().size.y<=720)
+		var title: String = chair.NAMES[route[i]]
+		if i==0:
+			await capture("little-order")
+			press("Marta")
+			case_key(KEY_ESCAPE)
+			press("Cancel the order")
+			assert(chair.choice==-1)
+		press(title)
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.key==route[i])
+		assert(s.packing.message()==chair.REQUESTS[i])
+		assert(ui.branch_jobs.selected.items.has("Little chair    •    "+title))
+		press("Book both fares")
+		press("Fill the tender")
+		assert(s.save_game(path,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(path)==1 and copy.packing.chair.choice==route[i])
+		assert(copy.dispatch(false,true) and copy.packing.chair.keys.size()==i)
+		press("Depart")
+		assert(game.flats.active and chair.keys.size()==i+1 and chair.choice==-1)
+		assert(table.parts.size()==i)
+		game._process(game.flats.refill+.1)
+		assert(table.parts==chair.keys and table.recipes==3)
+		game._process(40.)
+		assert(s.register.entries[0].notes.has("Little chair    •    "+title))
+		assert(s.save_game(path,1)==OK)
+		var saved = preload("res://service.gd").new()
+		assert(saved.try_restore(path)==1 and saved.packing.chair.keys==chair.keys and saved.packing.chair.dates==chair.dates)
+		case_key(KEY_G,true)
+		var n: int = ui.notes.stories.rows(ui).find_custom(func(row): return row[3]=="joinery")
+		assert(n>=0)
+		case_key(KEY_1+n)
+		await capture("little-page-%d"%i)
+		press("Visit the little chair")
+		var shot = game.view_book.snapshot(game)
+		assert(game.view_book.valid(shot) and game.view_book.caption(shot).begins_with("Little chair"))
+		await capture("little-chair-%d"%i)
+		ui.open("joinery")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="sundays")
+	for data in [[[7],[s.sundays.days.back()],-1],[[7,7],chair.dates.slice(0,2),-1],[[],[],5],[route,chair.dates,4]]:
+		var bad = preload("res://little_chair.gd").new()
+		bad.restore(s,data)
+		assert(bad.keys.is_empty() and bad.choice==-1)

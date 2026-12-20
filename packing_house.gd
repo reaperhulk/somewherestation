@@ -19,6 +19,7 @@ const STORIES := [
 	"The sewing circle cut a scalloped edge in the canvas. The pickers take turns sitting in the stripe of red light.",
 	"Three cups went missing before the first pour. Inés found the children tapping them against the rail, playing the tune they heard on the way out."
 ]
+var chair := preload("res://little_chair.gd").new()
 var dates := []
 var verses := 0
 var book := preload("res://sandwich_book.gd").new()
@@ -36,11 +37,13 @@ func book_open() -> bool:
 	return casks.dates.size()==3 and verses==3
 
 func job() -> String:
+	if chair.choice>=0: return "Little chair    •    "+chair.NAMES[chair.choice]
 	if dates.size()<3: return WORK[dates.size()]
 	if casks.dates.size()<3: return "Five casks    •    "+casks.TITLES[casks.dates.size()]
 	return "Sunday lunch    •    "+book.TITLES[book.dates.size()]
 
 func message() -> String:
+	if chair.choice>=0: return chair.REQUESTS[chair.keys.size()]
 	if dates.size()<3: return REQUESTS[dates.size()]
 	if casks.dates.size()<3: return casks.NOTES[casks.dates.size()]
 	var i: int = book.dates.size()
@@ -48,7 +51,8 @@ func message() -> String:
 
 func ready(s) -> bool:
 	var key: int
-	if dates.size()<3: key = PAIRS[dates.size()]
+	if chair.choice>=0: key = chair.choice
+	elif dates.size()<3: key = PAIRS[dates.size()]
 	elif casks.balanced(): key = casks.PAIRS[casks.dates.size()]
 	elif book_open() and book.solved(): key = book.PAIRS[book.dates.size()]
 	else: return false
@@ -56,6 +60,12 @@ func ready(s) -> bool:
 
 func deliver(s, notes: Array):
 	if not ready(s): return
+	if chair.choice>=0:
+		notes.append(job())
+		chair.keys.append(chair.choice)
+		chair.dates.append(s.day)
+		chair.choice = -1
+		return
 	if book_open():
 		notes.append(job())
 		book.dates.append(s.day)

@@ -106,10 +106,39 @@ func settle():
 	spread = (spread+1)%recipes
 	bend(0.)
 
-func set_places(n: int, count := 0):
-	if n==guests and count==recipes: return
+const SMALL := BASE+Vector3(0,.793,-.53)
+var parts := []
+
+func little_chair():
+	surface.set_uv(Vector2(0,1))
+	var tint := OAK if parts.size()==1 else ("e29b19" if parts[1]==3 else "3266b2")
+	for side in [-1,1]:
+		var x: float = side*.141
+		for z in [-.785,-.465]:
+			var h := .912 if z<-.6 else .444
+			plank(Vector3(x,h*.5,z),Vector3(.038,h,.038),tint)
+		plank(Vector3(x,.18,-.625),Vector3(.025,.027,.32),OAK)
+		lathe(Vector3(x,.912,-.785),[Vector2(.018,0),Vector2(.026,.021),Vector2(0,.047)],["b06b32","ffbf4f"],8)
+	plank(Vector3(0,.18,-.465),Vector3(.282,.024,.047),OAK)
+	for j in 4:
+		plank(Vector3(0,.46,-.76+j*.09),Vector3(.334,.039,.086),"cf8848")
+	plank(Vector3(0,.877,-.785),Vector3(.245,.065,.033),tint)
+	plank(Vector3(0,.877,-.767),Vector3(.216,.009,.004),"ffdb83")
+	if parts[0]==1:
+		for y in [.647,.746]:
+			plank(Vector3(0,y,-.785),Vector3(.245,.048,.023),tint)
+	else:
+		for j in range(-1,2):
+			lathe(Vector3(j*.068,.478,-.785),[Vector2(.012,0),Vector2(.014,.174),Vector2(.022,.206),Vector2(.012,.238),Vector2(.012,.368)],[tint,"ce8438","f7ba56",tint],8)
+	if parts.size()==3:
+		surface.set_uv(Vector2.ZERO)
+		cup(Vector3(0,.589,-.204),1,tint)
+
+func set_places(n: int, count := 0, pieces := []):
+	if n==guests and count==recipes and parts==pieces: return
 	if turn: turn.kill()
-	var adding := guests==3 and recipes>0 and count>0
+	var adding := guests==3 and recipes>0 and count>0 and parts==pieces
+	parts = pieces.duplicate()
 	recipes = count
 	spread = maxi(0,count-1)
 	if adding:
@@ -129,6 +158,7 @@ func set_places(n: int, count := 0):
 		for side in [-1,1]: sandwich(Vector3(side*.081,.425,-.55))
 	if n==3: lunch()
 	if recipes: bind_book()
+	if parts: little_chair()
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://gingham.gdshader")
 	paint.set_shader_parameter("wood",preload("res://art/timber.png"))
