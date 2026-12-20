@@ -40,9 +40,15 @@ func _init():
 	assert(data.save(slot)==OK and s.restore(slot)==0)
 	assert(s.register.entries==legacy and s.register.punches.is_empty())
 	legacy[0].train = "unknown"
+	legacy[0].errands = ["duplicate","duplicate"]
+	legacy[1].errands = "missing list"
+	legacy[2].errands = [123]
+	legacy[3].errands = ["valid"]
 	data.set_value("station","route_pass",{"west":11,"east":-1,"bend":false,"halt":2,"local":2})
 	assert(data.save(slot)==OK and s.restore(slot)==0)
 	assert(s.register.entries.size()==7 and not s.register.entries[0].has("train"))
+	for i in 3: assert(not s.register.entries[i].has("errands"))
+	assert(s.register.entries[3].errands==["valid"])
 	assert(s.register.punches=={"local":2})
 	data.erase_section_key("station","route_pass")
 	var invalid: Dictionary = records[0].duplicate(true)

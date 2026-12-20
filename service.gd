@@ -383,6 +383,8 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		return 0
 	var charges := {}
 	var town: int = manifest[0]
+	# Boarding and delivery consume the jobs shown in the planner.
+	var jobs := preload("res://errand_trains.gd").new().errands(self,town,manifest[1])
 	var revenue := pair_quote(town,manifest[1],charges)
 	picnic.aboard = -1
 	seats.board(self,town)
@@ -390,7 +392,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var train := register.line(self,west,east,canyon,water,flyer,bend)
-	var notes := register.record(self,charges,train)
+	var notes := register.record(self,charges,train,jobs)
 	var pip := register.seed_for(town,manifest[1]) if celebrated else -1
 	if east and not (west or flyer or water): seeds.reel.deliver(self,notes)
 	if flyer and east and not west: seeds.deliver(self,notes)

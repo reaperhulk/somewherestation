@@ -29,6 +29,8 @@ Choose **Find by errand** to start with a particular job. Each count shows how m
 
 Preview a match and use the arrow keys to compare fares. The planner marks each requested job **On this train** or [**Left behind**](docs/errand-missed.png) as you move. **Esc** or **Back to errands** returns to the same train on the same page. **Change errand** takes you back one choice. The filters last for this visit to the list. They never reserve seats or freight space.
 
+After departure, press **G** and choose **[Errands](docs/errand-week.png)** to see which of the last seven trains carried jobs from the planner. Choose a day to read the [receipt](docs/errand-receipt.png), including any extra errands that shared the ride. **Esc** returns to the day you were reading. Older saves keep their receipts and begin tracking errands on the next departure.
+
 A single train can take a reply, a sketchbook page and a library parcel. The list also checks packed second uses, local news, switch repairs, lantern shows, shared carriages, picnic guests, keepsakes, supper dishes, labeled cider orders, matched lost property, hotel parcels, departing hotel guests, exhibition stops and telegraph work. Donated trips pause these errands. Choose a row to see the fare planner or press **Esc** to return to Station notes.
 
 Choose **How to play** and **Practice two trains** to try the fare grid without changing your save. Use the arrow keys to compare fares, Tab to reach **Send practice train** and Return to dispatch. Follow the two highlighted fares to see how split deliveries earn two stamps, or choose your own routes. Escape returns to the guide.

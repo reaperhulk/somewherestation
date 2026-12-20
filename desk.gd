@@ -647,7 +647,7 @@ func open(which: String):
 	if game.polka: game.polka.stop(game)
 	if game.scenery.counter.song: game.scenery.counter.end_song(game)
 	if logbook: register_tab = logbook.chosen
-	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass"]:
+	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass","errand_week"]:
 		register_tab = 0
 	dedication_ticket = null
 	if which not in ["finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
@@ -736,6 +736,8 @@ func open(which: String):
 		"route_pass":
 			pass_book = preload("res://route_pass.gd").new()
 			pass_book.build(self,previous=="" and guide.at_pass())
+		"errand_week":
+			preload("res://logbook.gd").week(self)
 		"register":
 			logbook = preload("res://logbook.gd").new()
 			logbook.build(self)
@@ -1341,7 +1343,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap: choices.append_array(item.links)
-		if page in ["errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

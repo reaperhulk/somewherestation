@@ -22,7 +22,7 @@ const PAIRS := {
 	"projected-engine":["projected-peach"]
 }
 # These frame boundaries also exercise layout, scrolling and picking.
-const LAYOUT := ["scale-first","scale-preview","printing-day","register","market-register","market-notes"]
+const LAYOUT := ["scale-first","scale-preview","printing-day","register","market-register","market-notes","errand-week"]
 
 const PROFILE_PREFIXES := [
 	"cottonwood-", "evening-", "pinned-", "goods-door", "tag-", "balcony-art-", "windows-",
@@ -327,6 +327,8 @@ func check_signs(model, rows: Array, boards: Array):
 	var siding := []
 	var chimneys := 0
 	var luggage := []
+	var leaves := []
+	var straps := []
 	var panels := 0
 	var trim := 0
 	var limbs := 0
@@ -382,6 +384,10 @@ func check_signs(model, rows: Array, boards: Array):
 			elif id==preload("res://flora.gd").BARK:
 				assert(model==game.scenery and i>=model.depot_batches[batch])
 				limbs += 1
+			elif id in [model.GOODS_LEAF,model.GOODS_STRAP]:
+				assert(model==game.scenery and batch==model.sleepers)
+				if id==model.GOODS_LEAF: leaves.append(roundi(data.a))
+				else: straps.append(roundi(data.a))
 			elif id in [50,51]:
 				luggage.append(id)
 			elif id>=model.SIGN:
@@ -389,6 +395,8 @@ func check_signs(model, rows: Array, boards: Array):
 				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)
 				if model==game.scenery:
 					assert(i>=model.depot_batches[batch])
+	assert(leaves==([-1,1] if model==game.scenery else []))
+	assert(straps==([-1,-1,1,1] if model==game.scenery else []))
 	assert(luggage==([50,51,50,51,50,51] if model==game.scenery else []))
 	assert(panels==(6 if model==game.scenery else 0))
 	assert(trim==(17 if model==game.scenery else 0))
@@ -1663,7 +1671,7 @@ func run():
 			press("Back")
 	assert(ui.page=="finale" and game.service.level==4)
 	assert(game.lamps.size()==6 and game.lamps[5].visible)
-	check_signs(game.scenery,[0,4,5,6],[80,9])
+	check_signs(game.scenery,[0,4,5,6],[80,12,12,9])
 	check_signs(game.street,[1,2,3],[23,23,23])
 	await capture("dedication")
 	var punch := InputEventMouseButton.new()
@@ -5677,6 +5685,15 @@ func check_market_register():
 		assert(book.scroll.get_global_rect().encloses(last.get_global_rect()))
 	book.days[1].grab_focus()
 	assert(book.chosen==1 and book.scroll.scroll_vertical==0)
+	assert("Cider order" in row.errands)
+	book.week_button.pressed.emit()
+	await capture("errand-week")
+	if render: assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="register" and ui.logbook.chosen==1)
+	ui.logbook.week_button.pressed.emit()
+	press("Day 211")
+	assert(ui.logbook.chosen==0 and root.gui_get_focus_owner()==ui.logbook.days[0])
 	press("Back to the train")
 	entries[0] = old
 

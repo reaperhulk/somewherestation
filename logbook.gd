@@ -8,6 +8,7 @@ var scroll := ScrollContainer.new()
 var paging: Label
 var title: Label
 var route_pass: Button
+var week_button: Button
 var preview: Button
 var back: Button
 var notebook: Button
@@ -33,6 +34,11 @@ func build(ui):
 	gross.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	gross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	heading.add_theme_constant_override("separation",22)
+	var count := 0
+	for row in entries:
+		count += row.get("errands",[]).size()
+	if count:
+		week_button = ui.button(heading,"Errands    ·    %d"%count,ui.open.bind("errand_week"))
 	route_pass = ui.button(heading,"Conductor’s pass    ·    %d / 9"%archive.punches.size(),ui.open.bind("route_pass"))
 	var strip := HBoxContainer.new()
 	ui.sheet.add_child(strip)
@@ -81,6 +87,43 @@ func build(ui):
 		notebook.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back = ui.button(footer,"Back to the train    ·    G",ui.close,ui.INK)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+static func week(ui):
+	var entries: Array = ui.s.register.entries
+	ui.heading("Errands aboard")
+	var combined := 0
+	var total := 0
+	var trips := []
+	for i in entries.size():
+		var jobs: Array = entries[i].get("errands",[])
+		if jobs.is_empty(): continue
+		trips.append(i)
+		total += jobs.size()
+		if jobs.size()>1: combined += 1
+	ui.label(ui.sheet,"%d errand%s    /    %d train%s    /    %d carrying two or more"%[
+		total,"" if total==1 else "s",trips.size(),"" if trips.size()==1 else "s",combined],18,ui.RED,true)
+	ui.label(ui.sheet,"Choose a day for the full list, fares and delivery notes.",16,ui.INK)
+	for i in trips:
+		var row: Dictionary = entries[i]
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation",16)
+		ui.sheet.add_child(line)
+		var day: Button = ui.button(line,"Day %d"%row.day,open_day.bind(ui,i))
+		day.custom_minimum_size.x = 120
+		var jobs: Array = row.errands
+		var summary: Label = ui.label(line,"    •    ".join(jobs),16,ui.INK)
+		summary.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		summary.custom_minimum_size.x = 525
+		summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		day.tooltip_text = "\n".join(jobs)
+		var tally: Label = ui.label(line,str(jobs.size()),20,ui.RED if jobs.size()>1 else ui.GREEN,true)
+		tally.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tally.custom_minimum_size.x = 32
+	ui.button(ui.sheet,"Back to the register    ·    Esc",ui.open.bind("register"),ui.INK)
+
+static func open_day(ui, index: int):
+	ui.register_tab = index
+	ui.open("register")
 
 func update_paging():
 	var bar := scroll.get_v_scroll_bar()
@@ -168,6 +211,10 @@ func select(ui, index: int):
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ui.label(line,"$%d"%row.charges[item] if row.charges[item] else "Donated",16,ui.GREEN,true)
+	if row.has("errands"):
+		ui.label(journal,"ERRANDS ABOARD    /    %d"%row.errands.size(),14,ui.RED)
+		var jobs: Label = ui.label(journal,"    •    ".join(row.errands),16,ui.GREEN,true)
+		jobs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ui.label(journal,"DELIVERY NOTES",14,ui.RED)
 	for note in row.notes:
 		var text: Label = ui.label(journal,note,16,ui.INK)
@@ -191,6 +238,7 @@ func select(ui, index: int):
 	if press: chain.append(press)
 	if notebook: chain.append(notebook)
 	chain.append(route_pass)
+	if week_button: chain.append(week_button)
 	chain.append(back)
 	for i in chain.size():
 		var item := chain[i]

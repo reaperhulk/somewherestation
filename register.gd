@@ -68,12 +68,13 @@ func line(s, west: bool, east: bool, canyon: bool, water: bool, flyer: bool, ben
 	if west: return "halt" if s.juniper.booking(s)>=0 else "west"
 	return "bend" if bend else "local"
 
-func record(s, charges: Dictionary, train: String) -> Array:
+func record(s, charges: Dictionary, train: String, jobs: Array) -> Array:
 	var pair: Array = s.manifest.duplicate()
 	var loads := [s.request(0,pair[0]),s.request(1,pair[1])]
 	var returning := train==homeward() and not train.is_empty()
 	if not punches.has(train): punches[train] = s.day
 	var entry := {"day":s.day,"train":train,"pair":pair,"loads":loads,"charges":charges,"notes":[]}
+	if not jobs.is_empty(): entry.errands = jobs
 	if returning:
 		crossings.append(s.day)
 		entry.notes.append("Second crossings    •    %d of 9    /    Read the back of the conductor’s pass."%crossings.size())
@@ -93,6 +94,12 @@ func total(index: int) -> int:
 
 func valid_text(value: Variant, limit: int) -> bool:
 	return value is String and not value.is_empty() and value.length()<=limit and not "\n" in value
+
+func valid_errands(items: Variant) -> bool:
+	if not items is Array or items.is_empty() or items.size()>32: return false
+	for item in items:
+		if not valid_text(item,80) or items.count(item)>1: return false
+	return true
 
 func valid(row: Variant, today: int) -> bool:
 	if not row is Dictionary or not row.has_all(["day","pair","loads","charges","notes"]):
@@ -135,6 +142,8 @@ func restore(data: Variant, today: int, stamps: Variant = {}):
 						punches[train] = row.day
 				else:
 					row.erase("train")
+				if row.has("errands") and not valid_errands(row.errands):
+					row.erase("errands")
 				entries.append(row)
 				today = row.day
 
