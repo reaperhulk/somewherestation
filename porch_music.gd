@@ -50,6 +50,7 @@ func school_page(ui):
 	if off: ui.copy("Check Sound and Station music in Settings, or wait for the other players to finish.")
 	for i in 3:
 		ui.button(ui.sheet,SCHOOL_TITLES[i],school.bind(ui.game,i,true),ui.GREEN).disabled = off
+	ui.button(ui.sheet,"Visit the schoolhouse",ui.view.bind(ui.game.school_view),ui.RED)
 	ui.button(ui.sheet,"Stop music",silence)
 	ui.button(ui.sheet,"East line",ui.open.bind("east"),ui.INK)
 

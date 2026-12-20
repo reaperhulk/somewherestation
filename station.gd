@@ -603,6 +603,14 @@ func orchard_view(i := -1):
 	yaw = .87 if i<0 else (1.23 if i%2 else -1.16)
 	update_view()
 
+func school_view():
+	reset_view()
+	focus = view_book.SCHOOL_FOCUS
+	distance = 9.95
+	pitch = .23
+	yaw = -.49
+	update_view()
+
 func cottonwood_view():
 	reset_view()
 	focus = Vector3(23.7,1.45,0.)

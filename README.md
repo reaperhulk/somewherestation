@@ -145,7 +145,7 @@ The second Cottonwood stamp opens the **east line**. The rock cut behind the tun
 3. Stay in the ride camera to watch the school-side landing. Passengers take the steps one at a time and the last turns to wave. Freight carts come down the brass runners and turn into separate bays. Each sapling crate holds three young trees for the orchard. Press **F** to leave or rejoin the ride during the stop.
 4. Listen for *The Schoolhouse Run*, a guitar two-step with flute and hammered strings. **Station music** controls the score. Each trestle has its own axle sounds.
 
-On the direct run, Cottonwood passengers bring a mandolin part. Cottonwood freight adds Ben on jug bass. Send both cars there to hear the duet. Press **Shift E → Listen to the class** to switch between recordings at the same point in the music. Choose **Stop music** to start the next one from the beginning. Your bookings stay put. The harvest tune, Orchard Flyer and Cider Flats rides keep their own music.
+On the direct run, Cottonwood passengers bring a mandolin part. Cottonwood freight adds Ben on jug bass. Send both cars there to hear the duet. Press **Shift E → Listen to the class** to switch between recordings at the same point in the music. Choose **Stop music** to start the next one from the beginning. Your bookings stay put. Choose **Visit the schoolhouse** while the music plays to see the children on the porch. Orbit to the creek side and press **L** to watch the classroom windows light up. The harvest tune, Orchard Flyer and Cider Flats rides keep their own music.
 
 Press **4** for the 14-second local at the same fare. Timed album photographs use the local. As on other services, departure saves the delivery and reloading brings you back to the depot.
 
@@ -1418,6 +1418,8 @@ Before the Silver Bend expansion, commit `51627cd` recorded these draw calls and
 | Home depot overview | 86 / 138,470 | 86 / 143,648 | 89 / 156,036 |
 | Orchard | 55 / 110,264 | 61 / 122,648 | 73 / 159,564 |
 | Pippin close-up | 70 / 129,186 | 78 / 154,212 | 93 / 190,364 |
+
+The Cottonwood schoolhouse has eight glazed sashes, sheet tin and one tapered attic in place of ten stacked blocks. The side and back trim share the window batch. Twelve paired 960 × 540 Linux software Vulkan captures covered the village, front, rear and dusk views. Draw calls held steady. Eco submitted 12 more primitives per view, Balanced ranged from 120 fewer to 12 more, and Ultra submitted 120 to 384 fewer. Mac frame rates still require native measurements.
 
 Cottonwood’s ground mesh joins flat stretches of the same color, retaining every row along the board seam. This cut the terrain from 10,616 triangles to 8,474. Compared with cbc1502, all 15 views submitted 2,142 fewer primitives at the same draw count. The largest mean absolute RGB difference was 0.012 or less on a 0–255 scale. At most 13 of 518,400 pixels per image changed by more than eight levels in any channel.
 

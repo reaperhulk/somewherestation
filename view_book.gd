@@ -2,6 +2,7 @@ extends RefCounted
 
 # Camera preferences are independent of railway time, lighting and bookings.
 # Follow shots keep their local angles so they can be recalled on any curve.
+const SCHOOL_FOCUS := Vector3(23.72,1.76,-.34)
 const WICK_FOCUS := Vector3(-2,1.776,6.078)
 const BAGGAGE_FOCUS := Vector3(-2.927,0.748,5.86)
 const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp"]
@@ -48,6 +49,7 @@ func caption(row: Array) -> String:
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
 		elif at.x>36: name_text = "Cider Flats"
+		elif at==SCHOOL_FOCUS: name_text = "Cottonwood schoolhouse"
 		elif at.x>16: name_text = "Cottonwood"
 		elif at.x>9: name_text = "East tunnel"
 		elif at==preload("res://counter.gd").FOCUS: name_text = "Ticket counter"

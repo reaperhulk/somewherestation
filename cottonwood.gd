@@ -191,24 +191,41 @@ func corral(done: bool, people: bool):
 			for x in [-.102,.102]:
 				part(a+Vector3(x,.716,.638),Vector3.ONE*.04,IRON,Vector3.ZERO,2)
 
+# A painted casing behind the glazed sash. The wall casts the shadow.
+func sash(center: Vector3, yaw: float):
+	var angle := Vector3(0,yaw,0)
+	part(center,Vector3(.798,1.22,.068),"ffe0ac",angle,5)
+	part(center+Vector3.BACK.rotated(Vector3.UP,yaw)*.037,Vector3(.68,1.11,.038),"213b43",angle,5,15)
+
 func school(people: bool, goods: bool):
 	var p := Vector3(23.72,0,-.69)
 	var trim := "ffe0ac"
 	part(p+Vector3.UP*.12,Vector3(3.3,.26,3.56),"865338",Vector3.ZERO,0,DECKING,24)
 	part(p+Vector3(0,.055,1.91),Vector3(1.31,.15,.34),WOOD)
-	part(p+Vector3(0,1.32,-.29),Vector3(3.,2.18,2.54),"a53626",Vector3.ZERO,0,45,18)
+	part(p+Vector3(0,1.32,-.29),Vector3(3.,2.18,2.54),"a53626",Vector3.ZERO,0,DEPOT_SIDING,-1)
+	# Rotate the depot attic so the gable faces the platform. Its lower
+	# edge overlaps the wall and the apex sits inside the ridge.
+	part(p+Vector3(0,2.756,-.29),Vector3(2.54,.762,3.15),"a53626",Vector3(0,PI/2,0),0,DEPOT_SIDING,0)
 	for side in [-1,1]:
 		part(p+Vector3(side*1.47,1.32,1.),Vector3(.141,2.18,.14),trim)
-		part(p+Vector3(side*.83,2.74,-.29),Vector3(1.91,.121,3.04),"394349",Vector3(0,0,-side*.45),0,TIN_SHEETS,14)
-		part(p+Vector3(side*.83,2.74,1.24),Vector3(1.91,.15,.1),trim,Vector3(0,0,-side*.45))
+		part(p+Vector3(side*1.47,1.32,-1.56),Vector3(.141,2.18,.14),trim,Vector3.ZERO,5)
+		var slope := Vector3(side*.45,PI/2,0)
+		part(p+Vector3(side*.83,2.74,-.29),Vector3(3.04,.121,1.91),"485457",slope,0,4,side*10)
+		for z in [1.24,-1.82]:
+			part(p+Vector3(side*.83,2.74,z),Vector3(1.91,.15,.1),trim,Vector3(0,0,-side*.45),5)
+		sash(p+Vector3(.82*side,1.36,-1.57),PI)
+		for z in [-.85,.27]:
+			sash(p+Vector3(1.51*side,1.36,z),side*PI/2)
 		var pane := p+Vector3(side*.925,1.36,1.012)
 		part(pane,Vector3(.612,1.08,.081),"213b43",Vector3.ZERO,5,15)
 		for dx in [-.32,0,.32]:
 			part(pane+Vector3(dx,0,.052),Vector3(.045,1.18,.05),trim,Vector3.ZERO,5)
 		for dy in [-.56,0,.56]:
 			part(pane+Vector3(0,dy,.06),Vector3(.72,.061,.082),trim,Vector3.ZERO,5)
-	for j in 10:
-		part(p+Vector3(0,2.43+j*.07,-.29),Vector3(2.92-j*.293,.075,2.53),"a53626")
+		var vent := p+Vector3(0,2.682,-.29+1.28*side)
+		part(vent,Vector3(.307,.307,.056),trim,Vector3(0,0,PI/4),5)
+		part(vent+Vector3(0,0,.031*side),Vector3(.218,.218,.026),GREEN,Vector3(0,0,PI/4),5)
+	part(p+Vector3(0,2.34,-1.59),Vector3(3.2,.145,.149),trim,Vector3.ZERO,5)
 	part(p+Vector3(0,2.34,1.03),Vector3(3.2,.145,.149),trim)
 	part(p+Vector3(0,1.105,1.022),Vector3(.85,1.71,.12),trim)
 	part(p+Vector3(0,1.06,1.095),Vector3(.687,1.61,.074),GREEN)

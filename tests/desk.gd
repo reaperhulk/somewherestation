@@ -7459,6 +7459,18 @@ func check_east():
 			assert(not game.porch_music.playing)
 			case_key(KEY_ESCAPE)
 			assert(s.done==7 and s.manifest==[1,0] and not game.moving)
+			press("Listen to the class")
+			press("Both cars")
+			press("Visit the schoolhouse")
+			var shot = game.view_book.snapshot(game)
+			assert(ui.page=="" and game.view_book.valid(shot) and "schoolhouse" in game.view_book.caption(shot))
+			assert(game.porch_music.playing and s.manifest==[1,0])
+			await capture("schoolhouse")
+			game.yaw = 2.54
+			game.update_view()
+			await capture("schoolhouse-rear")
+			game.porch_music.silence()
+			case_key(KEY_E,true)
 		else:
 			case_key(KEY_E,true)
 		assert(ui.page=="east")

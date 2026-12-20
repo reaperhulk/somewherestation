@@ -526,6 +526,7 @@ func check_keepsakes():
 	display.free()
 
 func _init():
+	check_schoolhouse()
 	check_rock_faces()
 	check_guest_costumes()
 	check_balcony()
@@ -853,3 +854,28 @@ func check_board(mesh: ArrayMesh, terrain, sample: Callable, start: float, end: 
 				assert(is_equal_approx(b.y,sample.call(terrain,x,b.z)))
 				x += .5 if start==36. or x<27. else .25
 	assert(seam==88)
+
+func check_schoolhouse():
+	var school = preload("res://cottonwood.gd").new()
+	school.school(true,true)
+	var roofs := 0
+	var attic := 0
+	var panes := [0,0,0,0]
+	for item in school.groups[0]:
+		var pose: Transform3D = item[0]
+		var finish: Color = item[2]
+		if finish.r==school.DEPOT_SIDING and finish.a==0:
+			attic += 1
+			assert(pose.basis.z.length()>3. and absf(pose.basis.z.x)>3.)
+		if finish.r==4 and absf(finish.a)==10:
+			roofs += 1
+			var eave := pose*Vector3(0,0,.5*signf(finish.a))
+			var ridge := pose*Vector3(0,0,-.5*signf(finish.a))
+			assert(eave.y<2.4 and absf(eave.x-23.72)>1.65)
+			assert(ridge.y>3.1 and absf(ridge.x-23.72)<.04)
+	for item in school.groups[5]:
+		if item[2].r==15:
+			var normal: Vector3 = item[0].basis.z
+			panes[posmod(roundi(atan2(normal.x,normal.z)/(PI/2)),4)] += 1
+	assert(roofs==2 and attic==1 and panes==[2,2,2,2])
+	school.free()

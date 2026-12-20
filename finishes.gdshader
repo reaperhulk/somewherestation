@@ -132,7 +132,7 @@ void vertex(){
 		// Close both gables with one tapered box. Continue the
 		// clapboard courses around the ends and along the back wall.
 		if (INSTANCE_CUSTOM.w==0.) { VERTEX.z *= 0.5-VERTEX.y; }
-		material = n.x>0.9 || NORMAL.z< -0.9 ? 26. : 0.;
+		material = n.x>0.9 || NORMAL.z< -0.9 || (INSTANCE_CUSTOM.w<0. && n.z>0.9) ? 26. : 0.;
 	} else if (material==44.) {
 		// Glaze the long sides alone. Ten lights under each eave.
 		material = n.z>0.9 ? -10. : 0.;
