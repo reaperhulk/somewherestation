@@ -1,26 +1,18 @@
 shader_type spatial;
 
-// The two stone scatters are static. Their transform already carries
-// the offset and scale needed for the same metre projection as the depot.
+// World coordinates keep the grain continuous across every face, even
+// at the chipped corners. No UV seams or per-face tangent frames.
 uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
-varying vec2 metres;
-varying vec3 paint;
-
+varying vec3 p;
 void vertex() {
-	// This five-sided stone has only an equator and two poles. The
-	// equator projects at y=0 and the poles project at x=z=0, so only
-	// one horizontal scale contributes to the texture at any vertex.
-	bool side = abs(NORMAL.x)>0.7;
-	vec3 axis = side ? MODEL_MATRIX[2].xyz : MODEL_MATRIX[0].xyz;
-	float u = (side ? VERTEX.z : VERTEX.x)*length(axis);
-	metres = vec2(u,0.) + MODEL_MATRIX[3].xz;
-	paint = COLOR.rgb;
+	p = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 
 void fragment() {
-	vec3 tex = texture(rock,metres*0.57).rgb;
-	vec2 slope = (tex.gb-0.5)*0.49;
-	NORMAL = normalize(normalize(NORMAL) + TANGENT*slope.x + BINORMAL*slope.y);
-	ALBEDO = paint * (0.22+tex.r*1.05);
-	ROUGHNESS = 0.84;
+	vec3 tex = texture(rock,(p.xz+p.y*vec2(.63,-.81))*1.84).rgb;
+	vec2 slope = tex.gb-.5;
+	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX)*vec3(slope.x,0.,slope.y)*.9);
+	float wet = 1.-smoothstep(-1.31,-1.19,p.y);
+	ALBEDO = COLOR.rgb*(.18+1.29*tex.r)*(1.-.47*wet);
+	ROUGHNESS = .84-.49*wet;
 }

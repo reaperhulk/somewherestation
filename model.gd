@@ -141,7 +141,7 @@ func post(x, z, h, color, width = 0.1):
 	part(Vector3(x,h/2,z),Vector3(width,h,width),color)
 
 # A latitude grid collapses half its end triangles at the poles. Keep the
-# original normals and tangent frames for the rock shader, including the seam.
+# original normals at the seam and both poles.
 static func round_mesh(source: SphereMesh) -> ArrayMesh:
 	var arrays := source.get_mesh_arrays()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -155,30 +155,22 @@ static func round_mesh(source: SphereMesh) -> ArrayMesh:
 			faces.append(indices[i])
 			faces.append(indices[i+1])
 			faces.append(indices[i+2])
-	# Rocks retain per-sector tangents for the grit normal map. The
-	# solid paint on round props permits joining both poles and the seam.
+	# Solid paint permits joining both poles and the seam.
 	arrays[Mesh.ARRAY_TEX_UV] = null
-	var textured := not source.material is StandardMaterial3D
 	var joined := {}
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
-	var tangents := PackedFloat32Array()
 	for j in faces.size():
 		var k := faces[j]
 		var key: Variant = vertices[k].snapped(Vector3.ONE*0.00001)
-		var tangent := PackedFloat32Array()
-		if textured:
-			tangent = arrays[Mesh.ARRAY_TANGENT].slice(k*4,k*4+4)
-			key = [vertices[k],arrays[Mesh.ARRAY_NORMAL][k],tangent]
 		if not joined.has(key):
 			joined[key] = points.size()
 			points.append(vertices[k])
 			normals.append(arrays[Mesh.ARRAY_NORMAL][k])
-			tangents.append_array(tangent)
 		faces[j] = joined[key]
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TANGENT] = tangents if textured else null
+	arrays[Mesh.ARRAY_TANGENT] = null
 	arrays[Mesh.ARRAY_INDEX] = faces
 	var result := ArrayMesh.new()
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
@@ -241,17 +233,15 @@ func part_mesh(shape: int) -> Mesh:
 			drum.radial_segments = 16 if large_wheels else 12
 			drum.rings = 0
 			mesh = drum
-		2, 3:
-			var rock := SphereMesh.new()
-			rock.radial_segments = 5 if shape==3 else 7
-			rock.rings = 1 if shape==3 else 2
-			mesh = rock
-	if shape==3:
-		var stone := ShaderMaterial.new()
-		stone.shader = preload("res://stone.gdshader")
-		stone.set_shader_parameter("rock",preload("res://art/grit.png"))
-		mesh.material = stone
-	elif shape in [0,1,5]:
+		2:
+			var sphere := SphereMesh.new()
+			sphere.radial_segments = 7
+			sphere.rings = 2
+			mesh = sphere
+		3:
+			round_parts[shape] = Stones.cobble()
+			return round_parts[shape]
+	if shape in [0,1,5]:
 		var mat := ShaderMaterial.new()
 		mat.shader = FINISH
 		if shape==0:
@@ -453,7 +443,14 @@ func landscape(path: Curve3D):
 			continue
 		var y := valley.elevation(x,z)
 		var r := rng.randf_range(0.04,0.19)
-		if bank<1.7 or y>0.52:
+		# Place the loose talus at the foot of the cut. On the sheer
+		# bank even a buried centre leaves most of the stone hanging.
+		if bank<1.95 and y<-.1:
+			var channel := valley.channel(z)
+			x = channel+signf(x-channel)*(.69+.031*(i%8))
+			y = valley.WATER-.022
+			r *= 2.13
+		elif y>.52:
 			r *= 2.55
 		var paint = ["80604e","805c47","ba7651","946952","ceb28d"][i%5]
 		part(Vector3(x,y-0.01,z),Vector3(r*1.4,r*0.89,r),paint,Vector3(0,i,0.2),3)

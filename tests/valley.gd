@@ -27,41 +27,27 @@ func check_sphere(segments: int, rings: int):
 	assert(cursor==actual.size())
 
 func check_stone(rock: ArrayMesh):
-	var source := SphereMesh.new()
-	source.radial_segments = 5
-	source.rings = 1
-	var before := source.get_mesh_arrays()
-	var after := rock.surface_get_arrays(0)
-	var indices: PackedInt32Array = before[Mesh.ARRAY_INDEX]
-	var faces: PackedInt32Array = after[Mesh.ARRAY_INDEX]
-	assert(rock.surface_get_array_len(0)==15 and faces.size()==30)
-	# Verify the single-axis shortcut in stone.gdshader against the
-	# full three-way projection with distinct scales on all axes.
-	var scale := Vector3(1.4,0.89,1)
-	for i in after[Mesh.ARRAY_VERTEX].size():
-		var point: Vector3 = after[Mesh.ARRAY_VERTEX][i]*scale
-		var n: Vector3 = after[Mesh.ARRAY_NORMAL][i].abs()
-		var full := Vector2(point.z if n.x>0.7 else point.x,point.y)
-		if n.y>0.7: full = Vector2(point.x,point.z)
-		var projected := Vector2(point.z if n.x>0.7 else point.x,0)
-		assert(full.distance_to(projected)<0.000001)
-	# Each corner must retain the original sector's tangent, even at
-	# coincident poles. The committed surface packs the tangent frame.
-	var cursor := 0
-	for i in range(0,indices.size(),3):
-		var a: Vector3 = before[Mesh.ARRAY_VERTEX][indices[i]]
-		var b: Vector3 = before[Mesh.ARRAY_VERTEX][indices[i+1]]
-		var c: Vector3 = before[Mesh.ARRAY_VERTEX][indices[i+2]]
-		if (b-a).cross(c-a).length_squared()<1e-10: continue
-		for j in 3:
-			var old := indices[i+j]
-			var current := faces[cursor]
-			assert(before[Mesh.ARRAY_VERTEX][old]==after[Mesh.ARRAY_VERTEX][current])
-			assert(before[Mesh.ARRAY_NORMAL][old].distance_to(after[Mesh.ARRAY_NORMAL][current])<0.0002)
-			for lane in 4:
-				assert(absf(before[Mesh.ARRAY_TANGENT][old*4+lane]-after[Mesh.ARRAY_TANGENT][current*4+lane])<0.0002)
-			cursor += 1
-	assert(cursor==faces.size())
+	var arrays := rock.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	assert(points.size()==7 and indices.size()==30)
+	# Closed, convex and wound clockwise from outside. Each directed
+	# edge has one opposite and all corners stay in the old unit envelope.
+	var edges := {}
+	for i in points.size():
+		assert(points[i].abs()[points[i].abs().max_axis_index()]<=.5)
+		assert(normals[i].dot(points[i].normalized())>.999)
+	for j in range(0,indices.size(),3):
+		var a := points[indices[j]]
+		var outward := (points[indices[j+2]]-a).cross(points[indices[j+1]]-a)
+		assert(outward.dot(a)>.001)
+		for p in points: assert(outward.dot(p-a)<.00001)
+		for k in 3:
+			var edge := Vector2i(indices[j+k],indices[j+(k+1)%3])
+			assert(not edges.has(edge))
+			edges[edge] = true
+	for edge in edges: assert(edges.has(Vector2i(edge.y,edge.x)))
 
 func check_caps(n: int):
 	var source := CylinderMesh.new()
@@ -665,10 +651,10 @@ func _init():
 	var second := preload("res://model.gd").new()
 	for shape in [1,2,3]:
 		assert(first.part_mesh(shape)==second.part_mesh(shape))
-	# Scattered rocks keep their tangent frames for the grit normal map.
+	# World-space grit lets the scatter share all seven corners.
 	var rock: Mesh = first.part_mesh(3)
 	check_stone(rock)
-	assert(rock.surface_get_format(0)&Mesh.ARRAY_FORMAT_TANGENT)
+	assert(rock.surface_get_format(0)&Mesh.ARRAY_FORMAT_NORMAL)
 	assert(not (rock.surface_get_format(0)&Mesh.ARRAY_FORMAT_TEX_UV))
 	assert(rock.surface_get_material(0).shader==preload("res://stone.gdshader"))
 	for shape in [2,3]:

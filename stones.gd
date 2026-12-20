@@ -20,6 +20,28 @@ var western_edges := PackedFloat32Array()
 var western_active := PackedFloat32Array()
 var envelope := AABB()
 
+# A chipped river cobble. The offset crown and uneven footing keep its
+# silhouette asymmetric through the scatter's range of rotations.
+static func cobble() -> ArrayMesh:
+	var points := PackedVector3Array([
+		Vector3(-.49,-.16,-.29),Vector3(.32,-.31,-.46),Vector3(.49,-.19,.23),
+		Vector3(-.19,-.41,.49),Vector3(-.36,.31,.18),Vector3(.08,.44,-.27),Vector3(.31,.21,.32)])
+	var normals := PackedVector3Array()
+	for p in points: normals.append(p.normalized())
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([1,5,0, 1,2,5, 4,0,5, 3,0,4, 3,1,0,
+			3,2,1, 6,5,2, 6,4,5, 6,2,3, 6,3,4])
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var stone := ShaderMaterial.new()
+	stone.shader = preload("res://stone.gdshader")
+	stone.set_shader_parameter("rock",preload("res://art/grit.png"))
+	result.surface_set_material(0,stone)
+	return result
+
 func prepare(items: Array):
 	home = multimesh
 	var box := home.mesh.get_aabb()

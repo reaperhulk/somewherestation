@@ -27,6 +27,7 @@ func courtyard():
 	paint.shader = preload("res://sand.gdshader")
 	paint.set_shader_parameter("grain",noise_texture())
 	paint.set_shader_parameter("grit_tex",preload("res://art/grit.png"))
+	paint.set_shader_parameter("sediment",preload("res://art/silt.png"))
 	top.material_override = paint
 	add_child(top)
 	for i in 190:

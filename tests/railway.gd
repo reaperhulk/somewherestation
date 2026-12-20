@@ -1747,6 +1747,15 @@ func check_lanterns(game) -> bool:
 
 func check_stones(game) -> bool:
 	var stones = game.scenery.scatter
+	var river := preload("res://valley.gd").new()
+	var at_water := 0
+	for pose in stones.poses:
+		var p: Vector3 = pose.origin
+		if river.river(p.x,p.z)<1.95 and p.y<-.111:
+			assert(p.y<=river.WATER and river.river(p.x,p.z)<1.)
+			at_water += 1
+	assert(at_water>55)
+	river.free()
 	var batch: MultiMesh = stones.multimesh
 	var camera := Camera3D.new()
 	game.add_child(camera)
