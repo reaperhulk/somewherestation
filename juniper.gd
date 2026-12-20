@@ -30,6 +30,27 @@ const PICNIC := [
 	"Inez cut the biscuits with a spare clock ring. At half past four she breaks one exactly in two.",
 	"Will brings the cups up from the mine. A little mica rattles in the last one like a grain of sugar."
 ]
+const AUTOGRAPHS := [
+	"Lila tests her pen on the back. A green thumbprint shows through beside the dog.",
+	"Ben points to the coffee pot. “Write my name under that. It did most of the work.”",
+	"Inez dates the print by the hands on the clock. She gets the minute right.",
+	"Will signs in a miner’s square hand. A fleck of mica sticks to the wet ink."
+]
+var signed_on := [0,0,0,0]
+
+func signatures() -> int:
+	return 4-signed_on.count(0)
+
+func inscription(i: int) -> String:
+	return "Juniper    •    "+GUESTS[i]+" signed Rosa’s print"
+
+func restore_print(s, data: Variant):
+	if party()!=4 or not valid_dates(s,data,guests.max()): return
+	for row in s.register.entries:
+		var i: int = data.find(row.day)
+		if i>=0 and (row.get("train","")!="halt" or inscription(i) not in row.notes): return
+	signed_on = data.duplicate()
+
 var guests := [0,0,0,0]
 var dates := [0,0,0,0]
 
@@ -68,6 +89,11 @@ func dispatch(s, notes: Array):
 		notes.append("Juniper picnic    •    %s brings %s    /    %d of 4"%[GUESTS[i],DISHES[i].to_lower(),party()])
 		if party()==4: notes.append("Rosa’s picnic portrait    •    6 → Juniper Halt")
 		return
+	if party()==4 and not signed_on[i]:
+		signed_on[i] = s.day
+		notes.append(inscription(i))
+		if signatures()==4: notes.append("Four signatures    •    See the print at Juniper Halt")
+		return
 	if dates[i]:
 		notes.append("Juniper Halt    •    Return visit")
 		return
@@ -80,7 +106,10 @@ func page(ui):
 	if not s.parcels.available(s):
 		ui.copy("Finish the donation or photograph before taking the long route.")
 	elif party()==4:
-		ui.copy("Rosa counts to three. The dog sneezes on two. She keeps that picture because everybody is laughing. Visit the portrait or choose a guest to read their story.")
+		if signatures()==4:
+			ui.copy("Four names under the picture. A fifth mark appears in the morning. Rosa measures it against the dog’s paw and decides to leave it.")
+		else:
+			ui.copy("The dog sneezes on two. Rosa keeps that picture. Bring each guest back on their train to sign the print. The first brings the frame.")
 	elif count()==4:
 		ui.copy(FINISH[dates.find(dates.max())]+" Invite all four builders back for a picnic. Take each project’s train again.")
 	else:
@@ -91,9 +120,14 @@ func page(ui):
 		var line: String = WORK[i]+"    /    "+("Day %d"%dates[i] if dates[i] else s.TOWNS[KEYS[i]/3]+" + "+s.TOWNS[KEYS[i]%3])
 		if count()==4:
 			line = WORK[i]+"    /    "+(GUESTS[i]+" brought "+DISHES[i].to_lower() if guests[i] else "Invite "+GUESTS[i])
+		if party()==4:
+			line = WORK[i]+"    /    "+(GUESTS[i]+" signed" if signed_on[i] else "Bring "+GUESTS[i])
 		ui.button(ui.sheet,line,read.bind(ui,i))
 	if party()==4:
-		ui.button(ui.sheet,"Rosa’s picnic portrait",ui.view.bind(ui.game.picnic_view),ui.RED)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		ui.button(row,"Rosa’s picnic portrait",ui.view.bind(ui.game.picnic_view),ui.RED)
+		if signatures(): ui.button(row,"See print    /    %d of 4"%signatures(),ui.view.bind(ui.game.print_view))
 	else:
 		ui.button(ui.sheet,"Visit the halt",ui.view.bind(ui.game.halt_view))
 	ui.button(ui.sheet,"Back to the line",ui.open.bind("west"),ui.INK)
@@ -110,6 +144,8 @@ func note(ui):
 	if count()==4:
 		if guests[i]:
 			ui.copy("Day %d    /    "%guests[i]+PICNIC[i])
+			if signed_on[i]: ui.copy("Day %d    /    "%signed_on[i]+AUTOGRAPHS[i])
+			elif party()==4: ui.copy("Bring "+GUESTS[i]+" back to sign Rosa’s print.")
 			ui.button(ui.sheet,"Visit "+GUESTS[i],ui.view.bind(ui.game.picnic_view.bind(i)))
 		else:
 			ui.copy("Invite %s back with %s for the picnic."%[GUESTS[i],DISHES[i].to_lower()])

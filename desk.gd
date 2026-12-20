@@ -1174,6 +1174,7 @@ func open(which: String):
 			if s.bluff_street.count()==5: button(sheet,s.parcels.caption(s),open.bind("parcels"),RED)
 			if s.parcels.total()==10:
 				var progress: String = "Picnic   %d of 4"%s.juniper.party() if s.juniper.count()==4 else "%d of 4"%s.juniper.count()
+				if s.juniper.party()==4: progress = "Print   %d of 4"%s.juniper.signatures()
 				button(sheet,"Juniper Halt    /    "+progress,open.bind("halt"),RED)
 			var switches := HBoxContainer.new()
 			sheet.add_child(switches)

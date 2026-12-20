@@ -574,6 +574,14 @@ func halt_view():
 	yaw = PI*.5-.39
 	update_view()
 
+func print_view():
+	reset_view()
+	focus = bluff.portrait.global_position + Vector3.UP*.065
+	distance = 2.57
+	pitch = .08
+	yaw = PI*.5-.09
+	update_view()
+
 func juniper_clock_view():
 	reset_view()
 	focus = western_clock()

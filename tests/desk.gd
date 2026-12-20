@@ -7372,6 +7372,41 @@ func check_red_bluff():
 	assert(game.chime.playing and game.chime.position==game.scenery.platform.FACE)
 	game._process(7.1)
 	assert(not game.moving)
+	assert(not game.bluff.portrait)
+	var book = game.service.juniper
+	var print_node
+	for i in [2,0,3,1]:
+		var pair: int = book.KEYS[i]
+		ui.reserve(0,pair/3)
+		ui.reserve(1,pair%3)
+		ui.choose(2)
+		case_key(KEY_6)
+		press("Juniper Halt")
+		press(book.WORK[i])
+		press("Run to Juniper")
+		assert(game.bluff.signatures==book.signatures()-1)
+		game._process(game.bluff.arrival+.3)
+		assert(game.bluff.signatures==book.signatures())
+		if not print_node: print_node = game.bluff.portrait
+		assert(print_node==game.bluff.portrait and book.GUESTS[i] in print_node.ink.text)
+		game._process(game.bluff.duration)
+		case_key(KEY_6)
+		press("Juniper Halt")
+		if i==1: await capture("print-book")
+		press("See print")
+		assert(game.focus.is_equal_approx(print_node.global_position + Vector3.UP*.065))
+		if i==2: await capture("print-first")
+	assert(print_node.ink.text=="Inez   ·   Lila   ·   Will   ·   Ben")
+	assert(print_node.albumen.get_shader_parameter("paw"))
+	await capture("print-signed")
+	game.halt_view()
+	await capture("print-platform")
+	case_key(KEY_6)
+	press("Juniper Halt")
+	press("Station clock")
+	await capture("print-story")
+	case_key(KEY_ESCAPE)
+	case_key(KEY_ESCAPE)
 	# Drain the last clock strikes and the ambient streams before teardown.
 	game.toggle_sound()
 	for frame in 4: await process_frame

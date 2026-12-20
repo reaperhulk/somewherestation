@@ -13,6 +13,9 @@ var halt_count := -1
 const Party = preload("res://picnic_party.gd")
 var party: Party
 var visitors := 0
+const Print = preload("res://juniper_print.gd")
+var portrait: Print
+var signatures := 0
 
 func mount_halt(s, evening: float):
 	if s.parcels.total()!=10: return
@@ -26,6 +29,15 @@ func mount_halt(s, evening: float):
 		halt_model.set_minute(preload("res://platform.gd").minute_for(s.day,0.))
 		visitors = 0
 		party = null
+		portrait = null
+		signatures = 0
+	if signatures!=s.juniper.signatures():
+		signatures = s.juniper.signatures()
+		if not portrait:
+			portrait = Print.new()
+			halt_model.add_child(portrait)
+			portrait.mount()
+		portrait.sign_print(s.juniper)
 	if visitors==s.juniper.party(): return
 	visitors = s.juniper.party()
 	if party: party.free()

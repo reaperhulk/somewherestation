@@ -2625,6 +2625,25 @@ func check_return_parcels(s) -> bool:
 		assert(copied.juniper.guests==s.juniper.guests)
 		s = copied
 	assert(s.juniper.party()==4 and s.register.entries[0].notes.has("Rosa’s picnic portrait    •    6 → Juniper Halt"))
+	assert(s.juniper.signatures()==0)
+	assert(s.book_pair(1,1) and s.serve(2) and s.dispatch()>0 and s.juniper.signatures()==0)
+	var local_day: int = s.day-1
+	var stamps := [0,0,0,0]
+	for i in [1,3,1,0,2]:
+		var key: int = s.juniper.KEYS[i]
+		assert(s.book_pair(key/3,key%3) and s.serve(2))
+		if not stamps[i]: stamps[i] = s.day
+		assert(s.dispatch(true)>0)
+		assert(s.juniper.signed_on==stamps)
+		var saved = Service.new()
+		assert(s.save_game(SLOT,1)==OK and saved.try_restore(SLOT)==1)
+		assert(saved.juniper.signed_on==stamps)
+		s = saved
+	for bad_dates in [[local_day,0,0,0],s.juniper.guests,[0,0,s.day,0],[0,stamps[1],stamps[1],0],[stamps[1],0,0,0]]:
+		var invalid = preload("res://juniper.gd").new()
+		invalid.guests = s.juniper.guests
+		invalid.restore_print(s,bad_dates)
+		assert(invalid.signatures()==0)
 	for corrupt in [[],[first_guest,first_guest,0,0],[s.day,0,0,0],[s.juniper.dates[0],0,0,0]]:
 		var partial = preload("res://juniper.gd").new()
 		partial.restore(s,s.juniper.dates)

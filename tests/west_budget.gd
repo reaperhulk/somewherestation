@@ -83,4 +83,32 @@ func run():
 				printerr("Insufficient light at ",center," gain ",gain)
 		print("JUNIPER ",tier," calls ",lit[0]," primitives ",lit[1]," warmed ",warmed)
 		passed = passed and warmed==4 and lit[0]==dim[0] and lit[1]==dim[1]
+	# The signed print should cost nothing in the depot overview.
+	game.service.juniper.signed_on = [35,37,34,36]
+	game.refresh()
+	var portrait = game.bluff.portrait
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		for close in [false,true]:
+			if close: game.print_view()
+			else:
+				game.reset_view()
+				game.update_view()
+			portrait.hide()
+			var blank := await sample()
+			portrait.show()
+			var framed := await sample()
+			var calls: int = framed[0]-blank[0]
+			var primitives: int = framed[1]-blank[1]
+			var same: bool = framed[2].get_data()==blank[2].get_data()
+			print("PRINT ",tier," close ",close," extra calls ",calls," primitives ",primitives," identical ",same)
+			if close:
+				passed = passed and not same and calls>0 and primitives>0
+			else:
+				passed = passed and same and calls==0 and primitives==0
+	paused = false
+	Engine.time_scale = 1.
+	game.queue_free()
+	for frame in 4: await process_frame
 	quit(0 if passed else 1)

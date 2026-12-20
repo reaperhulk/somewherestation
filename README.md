@@ -500,6 +500,14 @@ Once the lanterns, clock, bench and roof are in place, take each of the four exc
 
 The builders wave from the platform as the train pulls in. Choose a project again to read its two dated stories and visit the guest. After the fourth arrival, choose **Rosa’s picnic portrait** for a live group pose, a wagging tail and a reprise of *Around the Bend*. Press **L** to see the gathering by lantern light. The guests and their picnic stay on the model when you resume.
 
+### Four signatures
+
+After the picnic, open **6 → Juniper Halt** and choose a builder. Take their passenger and freight pairing from the table above back to Juniper. The first guest brings [Rosa’s framed print](docs/print-platform.png). Each of the four adds their name in the order you bring them back. Repeating a visit keeps the original date.
+
+Choose **See print** for a [close look](docs/print-signed.png), or open the builder’s project to read what happened when they signed. **Rosa’s picnic portrait** still brings the group together for a live pose. Both views are available after you resume.
+
+The photograph uses a single 1280 × 720 render of the Balanced picnic pose with the controls hidden. The frame, print and lettering disappear beyond 32, 22 and 10 world units respectively. The game loads the plate on the first signature and applies the sepia finish in a material. There is no second live camera.
+
 ### Ten Letters
 
 Each local parcel delivery has a musical reply. Listen after the whistle for a flute on Cottonwood runs and hammered strings on Silver Bend runs. Both melodies fit the same guitar accompaniment. On the tenth delivery the two players meet in *Ten Letters*, whichever town receives the last parcel.
@@ -1589,11 +1597,13 @@ xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s te
 
 The Red Bluff dock test freezes the scene and switches between this selection and the complete stone batch. At 960 × 540 on Linux software Vulkan with five shops, a completed Juniper Halt and two buildings at home, the paired images matched pixel for pixel. The counts measure submitted work. They do not predict Mac frame rates.
 
-| Preset | Stones submitted | Primitives submitted | Draw calls in both passes |
-| --- | --- | --- | --- |
-| Eco | 357 → 204 | 78,882 → 77,352 | 37 |
-| Balanced | 533 → 282 | 87,592 → 85,082 | 39 |
-| Ultra | 650 → 339 | 116,148 → 113,038 | 51 |
+| Preset | Primitives submitted on Godot 4.8 | Draw calls in both passes |
+| --- | --- | --- |
+| Eco | 91,802 → 90,612 | 52 |
+| Balanced | 99,642 → 97,672 | 54 |
+| Ultra | 132,970 → 130,410 | 71 |
+
+With all four signatures, hiding and showing the framed photograph produced identical pixels and submission counts in the depot overview on all three presets. In the close-up, the frame, plate and lettering together added four draw calls and 350 primitives on each preset.
 
 The same check compares the picnic portrait with the lantern beams on and off, sampling the light on each guest’s coat. The two short-range spotlights use no shadow maps, switch off during the day and fade out between 15 and 22 world units from the camera. Light changes kept draw calls and primitives constant in the portrait on all three presets. Shading the lit pixels still takes GPU work.
 
