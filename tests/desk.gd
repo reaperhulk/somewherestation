@@ -8344,6 +8344,69 @@ func check_departures():
 	assert(loaded.restore(path)==0 and loaded.register.punches==s.register.punches)
 	assert(loaded.register.entries==s.register.entries)
 
+	assert(loaded.register.crossings.is_empty())
+	var home := ["flats","halt","flyer","limited","west","bend","local","canyon","east"]
+	game.reset_view()
+	game.evening = 0.
+	game.lighting()
+	game.update_view()
+	for leg in 10:
+		var train: String = home[maxi(0,leg-1)]
+		assert(s.register.homeward()==train)
+		case_key(KEY_G)
+		press("Conductor’s pass")
+		press("Turn over")
+		var pass_page = ui.pass_book
+		assert(pass_page.back and root.gui_get_focus_owner()==pass_page.cells[s.register.LINES.find(train)])
+		if leg==0:
+			await capture("second-start")
+			pass_page.cells[0].grab_focus()
+			assert("Next up is Cider Flats" in pass_page.note.text)
+			train = "local"
+		if leg==5:
+			await capture("second-half")
+			press("First journeys")
+			assert(not pass_page.back and "footprints" in pass_page.note.text)
+			press("Turn over")
+		var k: int = pass_page.key
+		assert(k>=0)
+		press("Preview tickets")
+		assert(ui.planner.selected==k)
+		press("Book this trip")
+		if s.done!=7: ui.choose(2)
+		case_key(KEY_4,true)
+		if leg==1: await capture("second-board")
+		press(ui.branch_jobs.TRAINS[train])
+		assert(s.register.crossings.size()==leg and s.register.entries[0].train==train)
+		if leg:
+			assert(s.register.crossings[-1]==s.day-1)
+			assert(s.register.entries[0].notes.any(func(line): return "Second crossings" in line))
+		if leg in [4,9]:
+			assert(s.save_game(path,0)==OK and loaded.restore(path)==0)
+			assert(loaded.register.crossings==s.register.crossings and loaded.register.homeward()==s.register.homeward())
+			assert(loaded.register.entries==s.register.entries)
+		game._process(45.)
+	assert(s.register.homeward()=="")
+	case_key(KEY_G)
+	press("Conductor’s pass")
+	press("Turn over")
+	for i in 9:
+		ui.pass_book.cells[i].grab_focus()
+		assert(ui.pass_book.AGAIN[s.register.LINES[i]] in ui.pass_book.note.text)
+	ui.pass_book.cells[5].grab_focus()
+	await capture("second-home")
+	press("Play the return journey")
+	assert(counter.song.order==[8,7,6,4,3,1,0,5,2,9])
+	case_key(KEY_SPACE)
+	assert(not player.playing)
+	for corrupt in [null,{},[47],[48,48],[48,49,"50"],[48,58],[48,false]]:
+		loaded.register.restore_crossings(corrupt,58)
+		assert(loaded.register.crossings.size()<=2)
+		if corrupt is Array and corrupt.size()>1:
+			assert(loaded.register.crossings.size()==(2 if corrupt[1] is int and corrupt[1]==49 else 1))
+		else: assert(loaded.register.crossings.is_empty())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
 func check_charter_lines():
 	game.free()
 	game = preload("res://station.tscn").instantiate()

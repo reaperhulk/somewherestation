@@ -76,8 +76,9 @@ with wave.open("audio/windows.wav", "wb") as out:
     out.writeframes(b"".join(parts))
 
 # The nine first dates pictured in docs/route-pass.png.
-order = [2, 5, 0, 1, 3, 4, 6, 7, 8, 9]
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(band.RATE),
-                "-ac", "2", "-i", "-", "-b:a", "128k", "-map_metadata", "-1",
-                str(Path("docs")/"windows.mp3")], check=True,
-               input=b"".join(parts[i] for i in order))
+order = [2, 5, 0, 1, 3, 4, 6, 7, 8]
+for filename, rides in [("windows.mp3", order), ("crossings.mp3", order[::-1])]:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(band.RATE),
+                    "-ac", "2", "-i", "-", "-b:a", "128k", "-map_metadata", "-1",
+                    str(Path("docs")/filename)], check=True,
+                   input=b"".join(parts[i] for i in rides+[9]))

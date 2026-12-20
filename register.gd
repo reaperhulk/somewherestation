@@ -30,11 +30,33 @@ const MAX_CHARGES := 15
 # One pip from Windfall can sprout alongside another cab reply.
 # A requested apple may travel on an eastbound train.
 # A maker can bring a tender star alongside any split booking.
-const MAX_NOTES := 38
+# Turning the pass over can add a second encounter.
+const MAX_NOTES := 39
 var entries := []
 # Keys stay stable across changes to the printed timetable and tab order.
 const LINES := ["local","bend","east","west","limited","canyon","flyer","halt","flats"]
 var punches := {}
+# The back is filled in reverse punch order. The dates on the front
+# never change, so only the new dates need to travel with the save.
+var crossings := []
+
+func first_rides() -> Array:
+	var trains := punches.keys()
+	trains.sort_custom(func(a,b): return punches[a]<punches[b])
+	return trains
+
+func homeward() -> String:
+	if punches.size()!=LINES.size() or crossings.size()>=LINES.size(): return ""
+	return first_rides()[-1-crossings.size()]
+
+func restore_crossings(dates: Variant, today: int):
+	crossings.clear()
+	if punches.size()!=LINES.size() or not dates is Array: return
+	var last: int = punches.values().max()
+	for date in dates.slice(0,LINES.size()):
+		if not date is int or date<=last or date>=today: break
+		crossings.append(date)
+		last = date
 
 func line(s, west: bool, east: bool, canyon: bool, water: bool, flyer: bool, bend: bool) -> String:
 	if flyer: return "flyer"
@@ -48,8 +70,14 @@ func line(s, west: bool, east: bool, canyon: bool, water: bool, flyer: bool, ben
 func record(s, charges: Dictionary, train: String) -> Array:
 	var pair: Array = s.manifest.duplicate()
 	var loads := [s.request(0,pair[0]),s.request(1,pair[1])]
+	var returning := train==homeward() and not train.is_empty()
 	if not punches.has(train): punches[train] = s.day
 	var entry := {"day":s.day,"train":train,"pair":pair,"loads":loads,"charges":charges,"notes":[]}
+	if returning:
+		crossings.append(s.day)
+		entry.notes.append("Second crossings    •    %d of 9    /    Read the back of the conductor’s pass."%crossings.size())
+	elif punches.size()==9 and punches.get(train)==s.day:
+		entry.notes.append("All nine punches    •    Turn the conductor’s pass over to start home.")
 	entries.push_front(entry)
 	if entries.size()>LIMIT:
 		entries.pop_back()
@@ -89,6 +117,7 @@ func valid(row: Variant, today: int) -> bool:
 
 func restore(data: Variant, today: int, stamps: Variant = {}):
 	punches.clear()
+	crossings.clear()
 	if stamps is Dictionary:
 		for train in LINES:
 			var date = stamps.get(train,0)

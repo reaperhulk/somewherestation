@@ -179,12 +179,13 @@ func pick(camera: Camera3D, point: Vector2) -> int:
 			if d.x<=HALF.x and d.z<=HALF.z: return i
 	return pick_punch(camera,point,true)
 
-func play_pass(game):
+func play_pass(game, returning := false):
 	if song:
 		end_song(game)
 		return
 	if not punched or game.moving or game.porch_music.unavailable(game): return
-	song = preload("res://pass_song.gd").new(game.service.register)
+	if returning and not game.service.register.crossings: return
+	song = preload("res://pass_song.gd").new(game.service.register,returning)
 	game.porch_music.begin(game,song.tune)
 	game.desk.guide.queue_redraw()
 

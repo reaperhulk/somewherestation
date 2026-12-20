@@ -338,7 +338,11 @@ func departures(ui):
 	ui.label(ui.sheet,"%s passengers    •    %s freight    •    +$%d on any train"%[s.TOWNS[key/3],s.TOWNS[key%3],s.quote()],17,ui.INK)
 	var awards: Array = s.charter.awards(s,key/3,key%3)
 	if awards: ui.label(ui.sheet,"Stamps on every route    /    "+" and ".join(awards),16,ui.GREEN,true)
-	ui.copy("Choose a train to depart. Every route takes one day.")
+	var next: String = s.register.homeward()
+	if next in options:
+		ui.copy("Second crossings    /    Choose "+TRAINS[next]+" for the next diary entry.")
+	else:
+		ui.copy("Choose a train to depart. Every route takes one day.")
 	var work := {}
 	for offer in ranked(s,options):
 		work[offer.train] = offer.items[0]

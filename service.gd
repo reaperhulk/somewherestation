@@ -661,6 +661,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","players",players.dates+players.prep)
 	data.set_value("station","register",register.entries)
 	data.set_value("station","route_pass",register.punches)
+	if register.crossings: data.set_value("station","crossings",register.crossings)
 	if register.leaves.count(0)<9:
 		data.set_value("station","cab_notes",register.leaves)
 		if register.pips.max(): data.set_value("station","apple_pips",register.pips)
@@ -777,6 +778,7 @@ func try_restore(path: String) -> int:
 			return -1
 	day = state[0]
 	register.restore(data.get_value("station","register",[]),day,data.get_value("station","route_pass",{}))
+	register.restore_crossings(data.get_value("station","crossings",[]),day)
 	funds = state[1]
 	level = state[2]
 	bluff_street = preload("res://bluff_street.gd").new()

@@ -11,6 +11,17 @@ const NOTES := {
 	"halt":"We stopped for a man with a pie on his knees. He wanted a ride as far as the first bend where his wife could see him from the porch.",
 	"flats":"A robin took a bath in the spill from the spout. We waited for it to finish one wing. It waited for us to leave before it did the other."
 }
+const AGAIN := {
+	"local":"The porter kept the little circles. His daughter glued them to a sheet of dark blue paper. She’s got the whole night sky above her bed.",
+	"bend":"The lift ran silent today. Mr. Bell had to borrow a chair from the schoolhouse and lean back on it for the squeak.",
+	"east":"They measured us again, this time in children holding hands. I asked how long we were. ‘Everyone but Tom.’ Tom was the engine.",
+	"west":"I came upon white footprints again. This time the porter had walked through a chalk hopscotch court. He came back to finish his turn.",
+	"limited":"The class sent back a stoppered bottle of rain. It was meant for the dust on my cuffs. I tipped it over a thirsty little pine by the bridge.",
+	"canyon":"The girl came to the lift with us. Halfway through her whistle a canary in the hoist house took up the tune. She stayed for three more lifts.",
+	"flyer":"Mrs. Reed handed me a row of radishes tied up with red thread. Dr. Chen entered them in her ledger under ‘Fees received.’",
+	"halt":"The man’s wife met us at the bend with two forks. He passed out the pie. She passed in a slice and told me to mind the pits.",
+	"flats":"The robin was waiting for us at the spout. A boy had put a chipped saucer under the drip. This time she brought the whole family."
+}
 const NEEDS := {
 	"local":"The local circles the valley on any two tickets.",
 	"bend":"Finish the Silver Bend bandstand to open the flag stop.",
@@ -22,6 +33,12 @@ const NEEDS := {
 	"halt":"Open the five Bluff Street shops, then deliver all ten return parcels.",
 	"flats":"Bring in all six varieties of apples on trains to Cottonwood."
 }
+var back := false
+var order := []
+var turn: Button
+var tune: Button
+var title: Label
+var intro: Label
 var cells := []
 var note: Label
 var advice: Label
@@ -31,8 +48,9 @@ var key := -1
 
 func build(ui, from_counter := false):
 	var book = ui.s.register
-	ui.heading("Conductor’s pass    /    %d of 9"%book.punches.size())
+	title = ui.label(ui.sheet,"Conductor’s pass    /    %d of 9"%book.punches.size(),29,ui.INK,true)
 	ui.copy("“Nine holes in my ticket. I put it against the lamp tonight and saw the valley full of stars.”" if book.punches.size()==9 else "Ride each service to punch its ticket and read a line from the conductor’s diary.")
+	intro = ui.sheet.get_child(-1)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation",8)
@@ -56,7 +74,12 @@ func build(ui, from_counter := false):
 		ui.sheet.add_child(bar)
 		if not from_counter:
 			ui.button(bar,"Inspect the paper pass",inspect.bind(ui)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var tune = ui.button(bar,"Play Nine Little Windows",listen.bind(ui))
+		if book.punches.size()==9:
+			order = book.first_rides()
+			order.reverse()
+			turn = ui.button(bar,"Turn over    /    %d of 9"%book.crossings.size(),flip.bind(ui),ui.RED)
+			turn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tune = ui.button(bar,"Play Nine Little Windows",listen.bind(ui))
 		tune.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tune.disabled = ui.game.porch_music.unavailable(ui.game)
 		if tune.disabled: tune.tooltip_text = "Check Sound and Station music or wait for the band."
@@ -65,9 +88,34 @@ func build(ui, from_counter := false):
 	else:
 		ui.button(ui.sheet,"Back to the register    /    Esc",ui.open.bind("register"),ui.INK)
 
+func flip(ui):
+	var book = ui.s.register
+	back = not back
+	title.text = "Second crossings    /    %d of 9"%book.crossings.size() if back else "Conductor’s pass    /    9 of 9"
+	turn.text = "First journeys" if back else "Turn over    /    %d of 9"%book.crossings.size()
+	intro.text = "“Nine holes in my ticket. I put it against the lamp tonight and saw the valley full of stars.”"
+	if back:
+		intro.text = "Retrace your first journeys from last to first. Take other trains as often as you like between entries."
+		if book.crossings.size()==9:
+			intro.text = "“I came home with the same nine holes. Now when I look through one I know who’s looking back.”"
+	tune.text = "Play the return journey" if back and book.crossings else "Play Nine Little Windows"
+	for i in 9:
+		var train: String = book.LINES[i]
+		var j := order.find(train)
+		var stamp := "●    Day %d"%book.punches[train]
+		if back:
+			stamp = "%d    /    "%(j+1)+("Day %d"%book.crossings[j] if j<book.crossings.size() else ("Next" if j==book.crossings.size() else "Later"))
+		cells[i].text = ui.branch_jobs.TRAINS[train]+"\n"+stamp
+		cells[i].add_theme_stylebox_override("normal",ui.box(ui.GREEN if not back or j<book.crossings.size() else ui.INK,6,11))
+	var index := selected
+	selected = -1
+	if back: index = book.LINES.find(order[mini(8,book.crossings.size())])
+	cells[index].grab_focus()
+	choose(ui,index)
+
 func listen(ui):
 	inspect(ui)
-	ui.game.scenery.counter.play_pass(ui.game)
+	ui.game.scenery.counter.play_pass(ui.game,back and not ui.s.register.crossings.is_empty())
 
 func inspect(ui):
 	ui.view(ui.game.pass_view.bind(selected))
@@ -99,6 +147,7 @@ func choose(ui, i: int):
 	if ui.page!="route_pass" or selected==i: return
 	if selected>=0:
 		var punched: bool = ui.s.register.punches.has(ui.s.register.LINES[selected])
+		if back: punched = order.find(ui.s.register.LINES[selected])<ui.s.register.crossings.size()
 		cells[selected].add_theme_stylebox_override("normal",ui.box(ui.GREEN if punched else ui.INK,6,11))
 	selected = i
 	var cell = cells[i]
@@ -108,7 +157,15 @@ func choose(ui, i: int):
 	var s = ui.s
 	var train: String = s.register.LINES[i]
 	key = suggest(ui,train)
-	if s.register.punches.has(train):
+	if back:
+		var j := order.find(train)
+		if j<s.register.crossings.size():
+			note.text = "“"+AGAIN[train]+"”"
+		elif j==s.register.crossings.size():
+			note.text = "Preview the tickets, book and fill the tender. Press Shift 4 and choose "+ui.branch_jobs.TRAINS[train]+" to read the rest of this story."
+		else:
+			note.text = "This is journey %d. Next up is %s. You can still ride this train today."%[j+1,ui.branch_jobs.TRAINS[s.register.homeward()]]
+	elif s.register.punches.has(train):
 		note.text = "“"+NOTES[train]+"”"
 	elif key<0 or train=="local":
 		note.text = NEEDS[train]

@@ -8,10 +8,12 @@ var order := []
 var tune := AudioStreamWAV.new()
 var active := -1
 
-func _init(book):
-	for i in CODA:
-		if book.punches.has(book.LINES[i]): order.append(i)
-	order.sort_custom(func(a,b): return book.punches[book.LINES[a]]<book.punches[book.LINES[b]])
+func _init(book, returning := false):
+	var rides: Array = book.first_rides()
+	if returning:
+		rides.reverse()
+		rides.resize(book.crossings.size())
+	for train in rides: order.append(book.LINES.find(train))
 	order.append(CODA)
 	var master: AudioStreamWAV = load("res://audio/windows.wav")
 	var data := master.data
