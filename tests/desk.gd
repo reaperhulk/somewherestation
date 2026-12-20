@@ -3078,6 +3078,7 @@ func run():
 	await check_east()
 	await check_orchard()
 	await check_star_relay()
+	await check_charter_lines()
 	await check_bend()
 	await check_limited()
 	await check_canyon()
@@ -8129,6 +8130,39 @@ func check_orchard():
 	game.distance = 32.
 	game.update_view()
 	assert(game.garden_contact==Vector3.ZERO)
+
+func check_charter_lines():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.level = 1
+	s.day = 4
+	s.funds = 60
+	s.stamps = [1,1,0]
+	s.charter.held = [0,1,2]
+	game.refresh()
+	ui.preview_route(7)
+	var inset = ui.planner.inset
+	assert(inset.routes==[inset.PLANNED,inset.NEW,inset.NEW])
+	await capture("charter-lines")
+	case_key(KEY_T)
+	ui.planner.cells[0].grab_focus()
+	inset = ui.planner.inset
+	assert(inset.two_days and inset.routes==[inset.PLANNED,inset.NEW,inset.NEW])
+	case_key(KEY_B)
+	inset = ui.planner.inset
+	assert(inset.routes==[inset.NEW,inset.NEW,inset.NEW] and inset.captions[0]=="Freight only")
+	await capture("charter-store")
+	case_key(KEY_B)
+	assert(ui.planner.inset.routes[0]==inset.PLANNED)
+	case_key(KEY_ESCAPE)
+	ui.planner.cells[0].grab_focus()
+	assert(not ui.planner.inset.two_days and ui.planner.inset.routes==[0,0,0])
+	assert(s.funds==60 and s.level==1 and s.stamps==[1,1,0] and s.charter.held==[0,1,2])
+	assert(s.penciled.is_empty() and s.manifest==[-1,-1])
 
 func check_bend():
 	game.free()

@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _init():
+	check_charter_map()
 	check_notes(1,preload("res://cottonwood_line.gd"))
 	check_notes(2,preload("res://silver_bend.gd"))
 	check_project_trains()
@@ -263,3 +264,24 @@ func check_star_relay():
 			s.relay.restore(s,bad)
 			assert(s.relay.first==-1 and s.relay.inlays()==Vector3.ZERO)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+
+func check_charter_map():
+	var inset = preload("res://charter_map.gd").new()
+	var s = preload("res://service.gd").new()
+	for stage in 4:
+		s.level = stage
+		s.stamps = [stage,stage,stage]
+		s.charter.held = [0,1,2] if stage<3 else [0,0,0]
+		for first in 9:
+			var tomorrow = s.next_day(first)
+			for second in range(-1,9):
+				var key: int = first if second<0 else second
+				var plan = s if second<0 else tomorrow
+				inset.project(s,plan,key/3,key%3,second>=0)
+				var delivered = tomorrow if second<0 else tomorrow.next_day(second)
+				assert(inset.routes[0]==(inset.OPEN if stage>=2 else inset.PLANNED))
+				for town in [1,2]:
+					var required := 2 if town==1 else 1
+					var expected = inset.NEW if delivered.stamps[town]>=required else inset.PLANNED
+					assert(inset.routes[town]==(inset.OPEN if stage>=required else expected))
+	inset.free()

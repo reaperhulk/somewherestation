@@ -15,6 +15,7 @@ var notes: Label
 var confirm: Button
 var comparison: Label
 var connections := {}
+var inset
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
@@ -263,7 +264,18 @@ func build_grid(ui,s,previous: int):
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation",6)
 	grid.add_theme_constant_override("v_separation",6)
-	ui.sheet.add_child(grid)
+	if not s.celebrated and s.level<4:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",16)
+		ui.sheet.add_child(row)
+		grid.custom_minimum_size.x = 515
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(grid)
+		inset = preload("res://charter_map.gd").new()
+		inset.title = ui.title_font
+		row.add_child(inset)
+	else:
+		ui.sheet.add_child(grid)
 	ui.label(grid,"FREIGHT  →",13,ui.RED)
 	for f in 3:
 		town_heading(ui,grid,s,1,f)
@@ -404,6 +416,8 @@ func preview(ui, key: int):
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
 	var details := effects(s,p,f)
+	if inset:
+		inset.project(ui.s if forecast else s,s,p,f,forecast!=null)
 	if forecast:
 		var cash: int = ui.s.pair_quote(first/3,first%3)+s.pair_quote(p,f)
 		var balance: int = s.funds+s.pair_quote(p,f)
