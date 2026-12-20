@@ -168,8 +168,9 @@ void vertex(){
 		object_p = vec3(metres.x*(n.z>.9 ? NORMAL.z : 1.),metres.y,n.z>.9 ? size.x*.5 : -size.z*.5);
 	} else if (material==48.) {
 		if (INSTANCE_CUSTOM.w==2.) {
-			// Read left to right on either outside face.
-			material = NORMAL.z*INSTANCE_CUSTOM.z>0. ? -13.25 : 2.;
+			// Packed box normals can decode with a small Z component on
+			// the rim. Only the outward broad face carries the enamel.
+			material = n.z>.9 && NORMAL.z*INSTANCE_CUSTOM.z>0. ? -13.25 : 2.;
 			object_p.xy = vec2(.5+VERTEX.x*NORMAL.z,.5-VERTEX.y);
 		} else {
 			material = n.z>0.9 ? -13. : 0.;
