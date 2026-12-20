@@ -44,6 +44,8 @@ for score in audio/brass_[012][012][012].ogg audio/play_[012]_[012].ogg; do
   ffmpeg -v error -y -i "$score" -b:a 192k -metadata album="Somewhere Station" "build/listen-$stem.mp3"
 done
 ffmpeg -v error -y -i audio/flats.ogg -b:a 192k -metadata title="Creek and Spout" -metadata album="Somewhere Station" build/flats.mp3
+ffmpeg -v error -y -i audio/flats_goods.ogg -b:a 192k -metadata title="Barrel Stave" -metadata album="Somewhere Station" build/flats-goods.mp3
+ffmpeg -v error -y -i audio/flats_pair.ogg -b:a 192k -metadata title="Two Over the Creek" -metadata album="Somewhere Station" build/flats-pair.mp3
 ffmpeg -v error -y -i audio/postmarks.ogg -b:a 192k -metadata title="Two Postmarks" -metadata album="Somewhere Station" build/postmarks.mp3
 ffmpeg -v error -y -i audio/letter_0.ogg -i audio/letter_1.ogg -i audio/letter_2.ogg \
   -filter_complex "amix=inputs=3:normalize=0,volume=0.57735" -b:a 192k \

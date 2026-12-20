@@ -56,7 +56,17 @@ func build(game):
 	water_stop = route.get_closest_offset(WATER)+game.CAR_OFFSETS[1]-game.PARKED
 	refill = water_stop/route.get_baked_length()*(duration-2.*DWELL)
 
+const TITLES := ["Creek and Spout","Barrel Stave","Two Over the Creek"]
+const TRACKS := ["flats","flats_goods","flats_pair"]
+var tune := 0
+
+func score(manifest: Array) -> int:
+	if manifest[1]!=1: return 0
+	return 2 if manifest[0]==1 else 1
+
 func start(game):
+	# Dispatch clears both bookings before the whistle sounds.
+	tune = score(game.service.manifest)
 	east.start(game)
 	active = true
 	stand.west = true

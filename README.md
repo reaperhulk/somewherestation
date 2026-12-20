@@ -237,7 +237,13 @@ Pick all six apple varieties to extend the board east of Cottonwood. The orchard
 
 Book a Cottonwood passenger or freight fare, fill the other car and tender and choose **Shift E → Via Cider Flats**. The train takes the outside track, pauses under the spout and returns to the school platform for the usual delivery. Press **A** during the trip to follow both stops. This 36.6-second service earns the normal fare in one day. **Run east** and the Valley Limited keep the shorter curve.
 
-Listen for *Creek and Spout*. Its guitar, flute and hammered strings leave a bar open for the sound of the water falling into the tender.
+The **Shift E** menu names the tune before departure when music is on. Each score falls quiet as the spout fills the tender.
+
+| Booked for Cottonwood | Music on the Cider Flats loop |
+| --- | --- |
+| Coach only | *Creek and Spout* pairs flute with guitar and hammered strings. |
+| Boxcar only | *Barrel Stave* puts a harmonica over plucked bass and short guitar chords. |
+| Both cars | *Two Over the Creek* brings the flute back to answer the harmonica. |
 
 ### Ride west to Red Bluff
 
@@ -1140,7 +1146,7 @@ Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux
 
 Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the three synchronized recordings for *A Letter in Three Hands*. It checks duration, peak and RMS levels across all seven combinations.
 
-Run `python3 tests/flats_music.py` with NumPy and FFmpeg to rebuild *Creek and Spout*.
+Run `python3 tests/flats_music.py` with NumPy and FFmpeg to rebuild all three Cider Flats scores and check their decoded durations, levels and water stop rests.
 
 Run `python3 tests/canyon_music.py` with NumPy and FFmpeg to rebuild *Two Postmarks*. It checks the decoded duration, peaks and pauses around the bells for both car positions.
 

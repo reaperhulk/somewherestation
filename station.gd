@@ -649,7 +649,7 @@ func act(i):
 		whistle()
 		if (persist or record_train) and not westbound():
 			if east and east.active:
-				if flats and flats.active: porch_music.begin(self,load("res://audio/flats.ogg"))
+				if flats and flats.active: porch_music.begin(self,load("res://audio/%s.ogg"%flats.TRACKS[flats.tune]))
 				elif east.harvest: service.orchard.listen(self)
 				else: porch_music.begin(self,porch_music.EAST)
 			elif bend_stop and bend_stop.active: porch_music.begin(self,porch_music.BEND)

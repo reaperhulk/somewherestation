@@ -111,9 +111,12 @@ if (build / "school-players.mp3").is_file():
 if (build / "three-hands.mp3").is_file():
     gallery.append('<h2>A Letter in Three Hands · Cornet, guitar and harmonica</h2>'
                    '<audio controls preload="none" aria-label="A Letter in Three Hands" src="three-hands.mp3"></audio>')
-if (build / "flats.mp3").is_file():
-    gallery.append('<h2>Creek and Spout · Cider Flats</h2>'
-                   '<audio controls preload="none" aria-label="Creek and Spout" src="flats.mp3"></audio>')
+for file, title, booking in (("flats", "Creek and Spout", "Coach"),
+                             ("flats-goods", "Barrel Stave", "Boxcar"),
+                             ("flats-pair", "Two Over the Creek", "Both cars")):
+    if (build / f"{file}.mp3").is_file():
+        gallery.append(f'<h2>{title} · Cider Flats · {booking}</h2>'
+                       f'<audio controls preload="none" aria-label="{title}" src="{file}.mp3"></audio>')
 if (build / "postmarks.mp3").is_file():
     gallery.append('<h2>Two Postmarks · The Canyon Mail</h2>'
                    '<audio controls preload="none" aria-label="Two Postmarks" src="postmarks.mp3"></audio>')

@@ -7404,12 +7404,13 @@ func check_orchard():
 	assert(absf(flats.rail.length-flats.route.get_baked_length())<.01)
 	assert(absf(flats.local_offset(flats.rail.length,game.PARKED)-game.path.get_baked_length())<.01)
 	var park: Transform3D = game.cars[0].transform
-	for freight in [true,false]:
-		ui.reserve(0,0 if freight else 1)
-		ui.reserve(1,1 if freight else 0)
+	for trip in [[0,1,"flats_goods"],[1,0,"flats"],[1,1,"flats_pair"]]:
+		var freight: bool = trip[1]==1
+		ui.reserve(0,trip[0])
+		ui.reserve(1,trip[1])
 		ui.choose(2)
 		case_key(KEY_E,true)
-		if freight:
+		if trip[0]==0:
 			await capture("flats-book")
 			press("Visit the water stop")
 			assert(flats.distant.mesh.get_surface_count()==1 and flats.distant.mesh.get_faces().size()<=1500)
@@ -7431,6 +7432,7 @@ func check_orchard():
 			var d: float = flats.mileage(frame/800.)
 			assert(d>=past-.001 and d-past<.4)
 			past = d
+		assert(player.stream.resource_path=="res://audio/%s.ogg"%trip[2])
 		assert(player.playing and absf(player.stream.get_length()-36.6)<.02)
 		await create_timer(.12).timeout
 		player.silence()
@@ -7440,15 +7442,15 @@ func check_orchard():
 		var hatch: Vector3 = game.cars[1].transform*flats.crane.HATCH
 		assert(hatch.distance_to(flats.tower.transform*flats.crane.landing)<.001)
 		assert(flats.crane.flow==1. and game.loading[flats.car-2].landed<0.)
-		if freight: await capture("flats-water")
+		if trip[0]==0: await capture("flats-water")
 		case_key(KEY_A)
 		var chart = ui.ride_map
 		assert(chart.names==["Cider Flats","Cottonwood","Somewhere"] and chart.next==0)
-		if freight: await capture("flats-map")
+		if trip[0]==0: await capture("flats-map")
 		game._process(flats.arrival-flats.refill)
 		assert(chart.next==1 and flats.crane.flow==0. and game.east.landing_light.visible)
 		assert(game.cars[flats.car].slide_amount==1. and game.loading[flats.car-2].landed>0.)
-		await capture("flats-goods" if freight else "flats-coach")
+		if trip[0]!=trip[1]: await capture("flats-goods" if freight else "flats-coach")
 		game._process(flats.duration)
 		assert(not game.moving and not game.east.active and not flats.active and not flats.stand.west)
 		assert(game.cars[0].transform.is_equal_approx(park))

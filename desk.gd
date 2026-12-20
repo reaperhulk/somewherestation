@@ -997,10 +997,17 @@ func open(which: String):
 			if not game.east:
 				copy("Complete the corral and schoolhouse in Cottonwood to open the eastern line. Bring Tomás the fence posts, then send Mrs. Reed’s pupils and the desks.")
 			else:
-				copy("Two creek crossings and a stop by the school. Listen for the flute on the way out and the hammered strings over the water.")
+				if game.flats:
+					copy("Run straight to the school or stop for water at Cider Flats first. Both routes pay the same fare.")
+				else:
+					copy("Two creek crossings and a stop by the school. Listen for the flute on the way out and the hammered strings over the water.")
 				if s.album.selected>=0: copy("Use the local for your timed photograph.")
 				elif not game.East.eligible(s): copy("Book passengers or freight for Cottonwood, fill the other car and top up the tender.")
-				else: copy("The "+("boxcar" if s.manifest[1]==1 else "coach")+" will stop at the platform. The local pays the same fare.")
+				else:
+					var hint := "" if game.flats else " The local pays the same fare."
+					if game.flats and not game.porch_music.unavailable(game):
+						hint = "\nMusic via Cider Flats    /    "+game.flats.TITLES[game.flats.score(s.manifest)]
+					copy("The "+("boxcar" if s.manifest[1]==1 else "coach")+" will stop at the platform."+hint)
 				var visitor: int = s.little.requests.pending(s)
 				if visitor>=0: copy(s.little.requests.GUESTS[visitor]+" will play along with the Little Limited.")
 				button(sheet,"Run east    •    26½ seconds"+("    +$%d"%s.quote() if s.done==7 else ""),game.run_east,RED).disabled = not game.East.eligible(s)
