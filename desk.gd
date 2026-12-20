@@ -964,7 +964,7 @@ func open(which: String):
 			button(east,"East tunnel    /    E",view.bind(game.tunnel_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if game.cottonwood:
 				button(east,"Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				if not game.moving: button(east,"East line    /    Shift E",open.bind("east"))
+			if not game.moving: button(east,"East line    /    Shift E",open.bind("east"))
 			var lane := HBoxContainer.new()
 			sheet.add_child(lane)
 			button(lane,"Main Street    /    T",view.bind(game.cycle_street)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1015,8 +1015,10 @@ func open(which: String):
 			game.Through.page(self)
 		"east":
 			heading("The Schoolhouse Run")
+			var request: Dictionary = game.East.invitation(s)
 			if not game.east:
-				copy("Complete the corral and schoolhouse in Cottonwood to open the eastern line. Bring Tomás the fence posts, then send Mrs. Reed’s pupils and the desks.")
+				copy("The local serves Cottonwood until the corral and schoolhouse are built. The second stamp opens the track across the creek.")
+				copy(s.charter.story(s,1))
 			else:
 				if game.flats:
 					copy("Run straight to the school or stop for water at Cider Flats first. Both routes pay the same fare.")
@@ -1032,6 +1034,11 @@ func open(which: String):
 				var visitor: int = s.little.requests.pending(s)
 				if visitor>=0: copy(s.little.requests.GUESTS[visitor]+" will play along with the Little Limited.")
 				button(sheet,"Run east    •    26½ seconds"+("    +$%d"%s.quote() if s.done==7 else ""),game.run_east,RED).disabled = not game.East.eligible(s)
+			if request:
+				var title: String = "Note from "+request.sender+"    /    "+game.East.PROJECTS[s.stamps[1]]
+				button(sheet,title,branch_jobs.choose.bind(self,request),GREEN)
+			elif not game.east:
+				copy("Use the local for your timed photograph." if s.album.selected>=0 else "Finish today’s train first. Cottonwood will keep your place.")
 			if s.stamps[1]==3:
 				var fruit := PackedStringArray()
 				for tree in s.orchard.picking(s): fruit.append(s.orchard.FRUIT[tree])
@@ -1054,7 +1061,7 @@ func open(which: String):
 						button(bar,"Visit the water stop",view.bind(game.flats_view))
 			var routes := HBoxContainer.new()
 			sheet.add_child(routes)
-			button(routes,"Visit Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.cottonwood: button(routes,"Visit Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if game.bluff and game.east: button(routes,"Valley Limited",open.bind("limited")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if s.celebrated and game.bend_stop: button(routes,"Orchard Flyer",open.bind("flyer")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Back",close,INK)

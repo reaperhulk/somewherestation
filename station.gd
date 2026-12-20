@@ -1512,7 +1512,7 @@ func _unhandled_input(event):
 		if event.shift_pressed and bend_stop and not moving: desk.open("bend")
 		else: cycle_bridge()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
-		if event.shift_pressed and cottonwood and not moving: desk.open("east")
+		if event.shift_pressed and not moving: desk.open("east")
 		else: tunnel_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_T:
 		if event.shift_pressed: cycle_goods()

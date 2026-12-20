@@ -3009,6 +3009,7 @@ func run():
 	await check_west_invitations()
 	await check_red_bluff()
 	await check_town_tunes()
+	await check_east_notes()
 	await check_cottonwood()
 	await check_east()
 	await check_orchard()
@@ -7283,6 +7284,56 @@ func check_town_tunes():
 	game.toggle_sound()
 	# Allow the audio mixer to release the overlapping test departures.
 	await process_frame
+	await create_timer(.25).timeout
+
+func check_east_notes():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.penciled = [s.day,2]
+	assert(game.East.invitation(s).is_empty())
+	s.penciled = [s.day,7]
+	assert(game.East.invitation(s).key==7)
+	s.penciled.clear()
+	s.album.selected = 0
+	assert(game.East.invitation(s).is_empty())
+	s.album.selected = -1
+	# The posts arrive ahead of Tomás. The pupils arrive ahead of the desks.
+	for i in 5:
+		if i==0: ui.reserve(0,0)
+		if i==2: ui.reserve(1,2)
+		var before: Array = s.manifest.duplicate()
+		var stage: int = s.stamps[1]
+		var held: int = s.charter.held[1]
+		assert(stage==i/2 and held==[0,2,0,1,0][i])
+		if i==0:
+			case_key(KEY_V)
+			press("East line")
+		else: case_key(KEY_E,true)
+		assert(ui.page=="east")
+		if i==3: await capture("east-desks")
+		press("Note from "+game.East.SENDERS[stage])
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.note==game.East.NOTES[stage][held])
+		if i==1: await capture("east-tomas")
+		if i==3: await capture("east-reed")
+		if i==4: await capture("east-ines")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="east" and s.manifest==before)
+		press("Note from")
+		press("Book both fares")
+		for kind in 2: assert(before[kind]<0 or before[kind]==s.manifest[kind])
+		press("Fill the tender")
+		assert(root.gui_get_focus_owner().text=="East line")
+		var balance: int = s.funds+s.quote()
+		press("Depart")
+		assert(game.moving and s.funds==balance)
+		if i==4: assert(game.east.active)
+		game._process(27. if i==4 else 14.1)
+		assert(not game.moving and (game.east!=null)==(i>=3))
+	assert(s.stamps[1]==3 and game.East.invitation(s).is_empty())
 	await create_timer(.25).timeout
 
 func check_cottonwood():

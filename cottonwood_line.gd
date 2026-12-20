@@ -7,6 +7,47 @@ const START := 172
 const END := 267
 const STOP := Vector3(23.7,0.,5.5)
 
+const SENDERS := ["Tomás","Mrs. Reed","Inés"]
+const PROJECTS := ["Corral","Schoolhouse","Orchard"]
+const NOTES := [
+	["“Will you bring us out with the fence posts? Ben says he can mind the calves by himself. He started with five and came home with six.”",
+	"“Please send the posts. We’ve stretched a string around the meadow, but only Ben remembers to use the gate.”",
+	"“Save us seats for Cottonwood. Ben counted the posts twice. He wants to know which one the meadowlark picked.”"],
+	["“The children have drawn a railway in chalk from the depot to the school. Bring the class and the desks and we’ll put a real train on it.”",
+	"“Send the desks, please. We’ve been doing sums on the glass. Every time it rains we have to start again.”",
+	"“Nine desks, nine pencils. Now I need nine children. Please put them in the coach where they can see the creek.”"],
+	["“Bring us and the young apple trees on the school train. Each child has promised a pail of water. One has promised a pie.”",
+	"“We’ve dug the holes. Send the saplings before the children fill them with tadpoles.”",
+	"“Please send the crew out to the creek. The roots are still wrapped, but the children have already named every tree.”"]
+]
+
+# The local builds the school. Its new rail line carries the orchard crew.
+static func invitation(s) -> Dictionary:
+	var stage: int = s.stamps[1]
+	if stage>=3 or s.album.selected>=0 or s.district.pledge>=0: return {}
+	var held: int = s.charter.held[1]
+	var key: int = s.charter.route(s,1)
+	if s.reminder()>=0 and not (s.done&3):
+		key = s.reminder()
+	elif held==s.charter.EMPTY:
+		# Either half can travel first if the other car is already spoken for.
+		if s.manifest[0]>=0: key = s.manifest[0]*3+1
+		if s.manifest[1]>=0: key = key/3*3+s.manifest[1]
+	var p := key/3
+	var f := key%3
+	if s.manifest[0] not in [-1,p] or s.manifest[1] not in [-1,f]: return {}
+	var next: int = s.charter.after(s,1,p,f)
+	if next==held: return {}
+	var tasks := []
+	if next==s.charter.COMPLETE:
+		tasks.append(["Finish the corral","Open the east line","Plant the orchard"][stage])
+	elif next==s.charter.PEOPLE: tasks.append("Next load    /    "+s.CARGO[1][stage])
+	else: tasks.append("Next coach    /    "+s.PEOPLE[1][stage])
+	for town in s.charter.awards(s,p,f):
+		if town!=s.TOWNS[1]: tasks.append(town+" stamp")
+	return {"key":key,"train":"east" if stage==2 else "local","items":tasks,"change":false,
+		"sender":SENDERS[stage],"note":NOTES[stage][held]}
+
 static func eligible(s) -> bool:
 	return s.stamps[1]>=2 and s.done==7 and s.album.selected<0 and 1 in s.manifest
 

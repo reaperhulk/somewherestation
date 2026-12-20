@@ -134,6 +134,10 @@ After the first arrival carrying **either** passengers or freight for Cottonwood
 
 ### Ride east on the Schoolhouse Run
 
+From the first morning, press **Shift E** or choose **V → East line** and open **Note from Tomás**. Choose **Book both fares**, **Fill the tender** and **Depart** to take the local. Mrs. Reed writes next, then Inés. Their notes change if passengers arrive ahead of the freight or the load gets there first.
+
+You can keep a booking for another town and send one half of a request. When the next train can finish two towns’ requests together, the ticket lists both. If your tickets or a penciled train leave no room for Cottonwood, finish that trip and look again. Press **Esc** to leave a note without buying a ticket.
+
 The second Cottonwood stamp opens the **east line**. The rock cut behind the tunnel now leads across the creek and back, so you can take the orchard crew or their saplings on the new track.
 
 1. Book Cottonwood for at least one car, fill the other booking and top up the tender.
