@@ -486,25 +486,24 @@ func school_page(ui):
 	ui.heading("School by Rail    /    %d of 3"%lessons.size())
 	ui.sheet.add_theme_constant_override("separation",5)
 	if not lessons:
-		ui.copy("Send a teacher and supplies to each town on separate trains. Whoever gets there first starts the lesson. Each class draws on the book the town kept.")
+		ui.copy("Each town needs a teacher and supplies on separate trains. Which arrives first changes the lesson from the book they kept.")
 	for town in 3:
 		var coach := arrival(town,true)
 		var freight := arrival(town,false)
 		var lesson := class_for(town)
 		var status := "%s    /    %s"%[lesson[0],lesson[1]]
 		if coach and freight: status = "Class held on day %d"%maxi(coach,freight)
-		elif coach: status = lesson[0]+" awaits "+lesson[1].to_lower()
-		elif freight: status = lesson[1]+" awaits "+lesson[0].to_lower()
+		elif coach: status = lesson[0]+" needs "+lesson[1].to_lower()
+		elif freight: status = lesson[1]+" delivered    /    Needs "+lesson[0].to_lower()
 		ui.label(ui.sheet,ui.s.TOWNS[town]+"    •    "+status,17,ui.GREEN,true)
 		if coach and freight: ui.copy(lesson[2 if coach<freight else 3])
 	var options := lesson_options()
 	if options:
 		if not ui.PassTrips.available(ui.s): ui.copy("Finish your photograph or donation before booking.")
 		else:
-			ui.label(ui.sheet,"COACH                                      FREIGHT",15,ui.INK,true)
 			for i in options.size():
 				var key: int = options[i]
-				var text := "%d    •    %s    /    %s"%[i+1,ui.s.TOWNS[key/3],ui.s.TOWNS[key%3]]
+				var text := "%d    •    Coach to %s    /    Freight to %s"%[i+1,ui.s.TOWNS[key/3],ui.s.TOWNS[key%3]]
 				ui.button(ui.sheet,text,plan_class.bind(ui,i),ui.RED)
 	else:
 		ui.copy("Nico puts three damp sheets of foolscap on the counter. ‘They sent us their homework.’")
