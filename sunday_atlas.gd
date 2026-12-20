@@ -37,6 +37,7 @@ var board := [0,1,2,3,4,5]
 var sealed := false
 var dates := []
 var previous := 0
+var echoes := 0
 
 func title() -> String:
 	return "Sunday atlas    /    Sheet %d    •    %d of 3"%[number+1,dates.size()]
@@ -110,10 +111,10 @@ func advance():
 	if board==solution(): swap_slot(0)
 
 func pack() -> Array:
-	return [number,board,sealed,dates,previous]
+	return [number,board,sealed,dates,previous,echoes]
 
 func restore(s,data: Variant):
-	if not data is Array or data.size()!=5: return
+	if not data is Array or data.size() not in [5,6]: return
 	if not data[0] is int or data[0]<0 or data[0]>s.day/3: return
 	if not data[1] is Array or data[1].size()!=6 or not data[2] is bool: return
 	if not data[3] is Array or data[3].size()>3 or not data[4] is int: return
@@ -142,6 +143,9 @@ func restore(s,data: Variant):
 	sealed = data[2]
 	dates = data[3].duplicate()
 	previous = data[4]
+	echoes = 0
+	if bound()>=2 and data.size()==6 and data[5] is int and data[5] in range(4):
+		echoes = data[5]
 
 func revise(ui, index: int):
 	if index==6:
@@ -218,9 +222,14 @@ func book(ui):
 		tab.disabled = i>=bound()
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var order := solution(chapter).slice(0,3)
-	ui.sheet.add_child(preload("res://class_map.gd").new(chapter,order))
+	var map = preload("res://sound_map.gd").new(chapter,order) if chapter==1 else preload("res://class_map.gd").new(chapter,order)
+	ui.sheet.add_child(map)
 	ui.label(ui.sheet,CHAPTERS[chapter],20,ui.GREEN,true)
 	for town in order:
 		ui.copy(ui.s.TOWNS[town]+"    /    "+REPORTS[chapter][town])
-	ui.copy(ENDINGS[chapter])
+	if chapter==1:
+		ui.sheet.add_theme_constant_override("separation",6)
+		map.attach(ui,self)
+	else:
+		ui.copy(ENDINGS[chapter])
 	ui.button(ui.sheet,"Back to the timetable",ui.open.bind("class_map"),ui.INK)

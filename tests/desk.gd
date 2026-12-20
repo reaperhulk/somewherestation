@@ -11182,6 +11182,54 @@ func check_opening_days():
 	await capture("sunday-book")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="class_map" and root.gui_get_focus_owner().text=="Bound maps")
+	for step in 4:
+		if atlas.solved(): break
+		press("Help me swap")
+	press("Print timetable")
+	for i in 3:
+		press("Preview train")
+		press("Book this trip")
+		if not (s.done&4): ui.choose(2)
+		ui.choose(3)
+		game._process(14.1)
+		ui.open("class_map")
+	assert(atlas.bound()==2)
+	press("Bound maps")
+	assert(ui.class_leaf==1)
+	var map = ui.sheet.get_children().filter(func(node): return node.get_script()==preload("res://sound_map.gd")).front()
+	var silent: bool = game.muted
+	game.muted = true
+	game.record_train = true
+	press("Bees")
+	assert(map.lit==1 and not map.voice.playing)
+	for round_index in 3:
+		var route: Array = map.WALKS[round_index]
+		press("Listen")
+		if round_index==0:
+			map.set_process(false)
+			await capture("three-walks")
+			map.set_process(true)
+		for step in route:
+			assert(map.playing and map.lit==map.stops[step] and not map.voice.playing)
+			press("Chain")
+			assert(map.lit==map.stops[step])
+			map._process(map.BEAT)
+		assert(map.answering and map.lit==-1)
+		press(map.SOUNDS[(map.stops[route[0]]+1)%3])
+		assert(map.cursor==0 and atlas.echoes==round_index)
+		for step in route: press(map.SOUNDS[map.stops[step]])
+		assert(not map.answering and atlas.echoes==round_index+1)
+		if round_index==0:
+			press("Shade")
+			press("Sounds")
+			map = ui.sheet.get_children().filter(func(node): return node.get_script()==preload("res://sound_map.gd")).front()
+			assert(map.walk==1)
+	game.muted = false
+	press("Listen")
+	assert(map.voice.playing and map.walk==0)
 	ui.close()
+	assert(not map.voice.playing and not map.is_processing())
+	game.record_train = false
+	game.muted = silent
 	game.toggle_sound()
 	for frame in 4: await process_frame

@@ -3486,6 +3486,19 @@ func check_atlas(s) -> bool:
 			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
 			sheet = s.yard.openings.atlas
 			assert(sheet.pack()==after)
+		var legacy := Atlas.new()
+		legacy.restore(s,sheet.pack().slice(0,5))
+		assert(legacy.bound()==chapter+1 and legacy.echoes==0)
+		for score in [-1,4,true,1.5,"3",3]:
+			var trial := Atlas.new()
+			trial.restore(s,sheet.pack().slice(0,5)+[score])
+			assert(trial.echoes==(3 if chapter>=1 and score is int and score==3 else 0))
+		if chapter==1:
+			sheet.echoes = 2
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			sheet = s.yard.openings.atlas
+			assert(sheet.echoes==2)
+		if chapter==2: assert(sheet.echoes==2)
 		for bad in [null,[],[0,[],true,[],0],[0,[0,0,1,3,4,5],false,[],0],[0,[0,1,2,3,4,5],true,[],0],[0,sheet.solution(),true,[s.day],0],[2,sheet.solution(),true,[1,2,3],0]]:
 			var copy := Atlas.new()
 			copy.restore(s,bad)

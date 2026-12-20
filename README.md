@@ -778,6 +778,10 @@ Choose **Print timetable** once all four clues agree. **Preview train** takes th
 
 The first nine trains trace shade, sounds and footpaths. **Draw another sheet** starts a new puzzle. **Bound maps** keeps the [first three illustrated accounts](docs/sunday-book.png) available while you play. There are 36 different timetables before the cycle repeats. The campaign suite checks all 36 possible arrangements for each sheet, including whether repeated hints always lead to its unique solution.
 
+After the sixth atlas trip, open **Bound maps → Sounds** to play [Three walks with Inés](docs/three-walks.png). Try **Bell**, **Bees** and **Chain**, then choose **Listen**. Follow the ring around each town or read the caption. When Inés finishes, repeat her steps with the three buttons. Use **Tab** and **Return** or click. The first walk follows the trains. The next two double back through the valley.
+
+A missed sound takes you to the start of that walk. **Hear again** repeats the clue as often as you like. Each completed walk saves, and all three can be replayed. The game works with sound muted. [Hear the three patterns](docs/three-walks.mp3) with the shutter and school bell at Red Bluff, orchard bees at Cottonwood and ferry chain at Silver Bend.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.
