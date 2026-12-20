@@ -1470,6 +1470,14 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
+		if desk.page=="line_stories":
+			if event.keycode==KEY_ESCAPE: desk.notes.stories.back(desk)
+			elif event.keycode in range(KEY_1,KEY_5+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+				desk.notes.stories.choose(desk,event.keycode-KEY_1)
+			return
+		if event.keycode==KEY_G and event.shift_pressed and not event.is_command_or_control_pressed() and not event.alt_pressed and not moving and (desk.page=="notes" or (desk.page=="" and desk.controls.visible)):
+			if desk.notes.stories.rows(desk): desk.open("line_stories")
+			return
 		if desk.page=="yard" and not event.alt_pressed:
 			if event.keycode==KEY_H and not event.shift_pressed and not event.is_command_or_control_pressed():
 				desk.yard_help()

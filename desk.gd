@@ -1398,6 +1398,7 @@ func open(which: String):
 			notes.trains.picker(self)
 		"errands":
 			notes.trains.build(self,previous)
+		"line_stories": notes.stories.build(self,previous)
 		"notes":
 			notes.build(self,previous)
 		"menu":
@@ -1414,7 +1415,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
-		if page in ["casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["notes","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1565,6 +1566,9 @@ func open(which: String):
 		choices[stall_town].grab_focus()
 	elif page in ["errands","errand_pick"]:
 		notes.trains.focus(self,choices)
+	elif page=="notes" and previous=="line_stories":
+		for choice in choices:
+			if choice.text.begins_with("Along the line"): choice.grab_focus()
 	elif page=="notes" and previous=="errands":
 		for choice in choices:
 			if choice.text.begins_with("Errands by train"): choice.grab_focus()

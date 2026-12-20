@@ -640,7 +640,7 @@ func check():
 	g.desk.cover.notes_button.pressed.emit()
 	assert(g.east and g.bluff and not g.branch_line() and g.cottonwood.stage==3)
 	var original_save := FileAccess.get_sha256(g.SAVE)
-	var errands = g.desk.sheet.get_children().filter(func(item): return item is Button and item.text.begins_with("Errands by train"))
+	var errands = g.desk.sheet.find_children("*","Button",true,false).filter(func(item): return item is Button and item.text.begins_with("Errands by train"))
 	assert(errands.size()==1)
 	errands[0].pressed.emit()
 	assert(g.desk.cover.visible and g.desk.page=="errands")

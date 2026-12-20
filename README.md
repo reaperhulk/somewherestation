@@ -23,6 +23,10 @@ Press **Shift L** or choose **Views → Last Light** while parked. The guitarist
 
 On a saved railway, choose **Station notes** on the title screen or press **Esc** at the depot and select it in the ledger. Check both bookings, the tender and available cash. Follow a note to an open waybill, an unsent reply, a waiting guest or a puzzle in progress. **Next page** appears when there are more than six notes. Opening a note never dispatches the train. The first night train keeps its own welcome screen.
 
+Choose **[Along the line](docs/line-stories.png)** on the first page of Station notes or press **Shift + G** at the depot. Each row shows how far you’ve come and what to do next. Click a row or press the number beside it to pick up where you left off. You can browse without changing your bookings.
+
+Rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks, then Three Tin Cups.
+
 When a train can finish a split delivery or carry a waiting errand, the first page of Station notes offers **Errands by train**. Each row shows the passenger town on the left, the freight town on the right along with the total fare and number of errands. **Booked first** puts routes that keep your tickets first, then favors trains that carry more jobs. **Changes ticket** means that confirming the preview would replace at least one booking.
 
 Choose **Most jobs** to fit as many errands as possible into one departure. Choose **[Highest fare](docs/errand-fare.png)** when you’re saving for a project. For equal fares, the train with more work comes first. Both options keep your filters and start on page one. A fresh visit from Station notes restores **Booked first**.
@@ -1401,6 +1405,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Shift + Y | Browse freight tags and preview missing connections. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
+| Shift + G | Open Along the line at the depot or in Station notes. Press a row’s number to resume its story. |
 | A | Open the valley railway map after the first trip. Choose a stop or visit Music of the valley. On branch trains, toggle the live trip map. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
 | I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |

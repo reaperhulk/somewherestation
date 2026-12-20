@@ -14,9 +14,9 @@ func run():
 	game.refresh()
 	ui = game.desk
 	s.book_pair(2,2)
-	case_key(KEY_6)
-	press("Work the creek switch")
-	case_key(KEY_B)
+	case_key(KEY_G,true)
+	case_key(KEY_2)
+	assert(ui.page=="creek_switch" and ui.switch_panel.telegram.visible)
 	case_key(KEY_F)
 	case_key(KEY_ESCAPE)
 	assert(s.manifest==[2,2] and s.done==3)
@@ -124,8 +124,12 @@ func check_crossing():
 	await capture("skiff-first")
 	case_key(KEY_ESCAPE)
 	assert(not panel.puzzle and not game.landing.boat.visible)
-	case_key(KEY_C)
-	assert(book.far==2 and book.returning())
+	case_key(KEY_ESCAPE)
+	ui.close()
+	case_key(KEY_G,true)
+	case_key(KEY_1+ui.notes.stories.rows(ui).find_custom(func(row): return row[3]=="boat"))
+	panel = ui.switch_panel
+	assert(panel.puzzle and panel.puzzle.book==book and book.far==2 and book.returning())
 	var undo := InputEventKey.new()
 	undo.keycode = KEY_Z
 	undo.pressed = true
@@ -187,7 +191,12 @@ func check_stalls():
 	var s = ui.s
 	var market = s.ferry.market
 	for pair in [[0,1],[1,0],[0,2],[2,1],[1,2],[2,0]]:
-		case_key(KEY_D)
+		if market.slips.is_empty():
+			case_key(KEY_ESCAPE)
+			ui.close()
+			case_key(KEY_G,true)
+			case_key(KEY_1+ui.notes.stories.rows(ui).find_custom(func(row): return row[3]=="market"))
+		else: case_key(KEY_D)
 		var board = ui.switch_panel.puzzle
 		assert(board.book==market)
 		assert(not board.listen)

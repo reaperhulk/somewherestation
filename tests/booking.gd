@@ -9,6 +9,8 @@ func run():
 	game.set_process(false)
 	ui = game.desk
 	var s = ui.s
+	case_key(KEY_G,true)
+	assert(ui.page=="" and ui.notes.stories.rows(ui).is_empty())
 	assert(not ui.first_button.visible)
 	ui.choose(0)
 	var form = ui.sheet.get_child(-1)
@@ -110,6 +112,7 @@ func run():
 	await create_timer(.25).timeout
 	game.free()
 	await check_casks()
+	await check_lines()
 	game.silence_train()
 	await create_timer(.25).timeout
 	if render:
@@ -233,6 +236,14 @@ func check_bunting():
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="festival" and root.gui_get_focus_owner().text.begins_with("Fair bunting"))
 	press("Back to the railway")
+	case_key(KEY_G,true)
+	assert(ui.page=="line_stories" and ui.notes.stories.rows(ui).back()[1]==6)
+	case_key(KEY_1+ui.notes.stories.rows(ui).size()-1)
+	assert(ui.page=="bunting")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="line_stories")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="")
 	case_key(KEY_R)
 	assert(ui.page=="planner")
 	for key in 9:
@@ -467,6 +478,18 @@ func check_casks():
 					assert(s.save_game(path,1)==OK)
 					var part = preload("res://service.gd").new()
 					assert(part.try_restore(path)==1 and part.packing.casks.mask==freight.mask)
+					assert(ui.notes.stories.east(part)[3]=="casks")
+					if i==0 and j==0:
+						ui.close()
+						ui.cover.show_cover()
+						ui.cover.notes_button.pressed.emit()
+						press("Along the line")
+						assert(ui.cover.visible and ui.page=="line_stories")
+						case_key(KEY_ESCAPE)
+						assert(ui.page=="notes" and root.gui_get_focus_owner().text.begins_with("Along the line"))
+						case_key(KEY_G,true)
+						case_key(KEY_1)
+						assert(not ui.cover.visible and ui.page=="casks" and freight.mask==1)
 					await capture("cask-work-%d-%d"%[i,j])
 		assert(freight.balanced())
 		await capture("cask-ready-%d"%i)
@@ -531,3 +554,56 @@ func check_casks():
 		var check = preload("res://five_casks.gd").new()
 		check.restore(s,11,bad)
 		assert(check.dates.is_empty() and not check.mask)
+
+func check_lines():
+	var s = ui.s
+	var stories = ui.notes.stories
+	assert(stories.east(s)[3]=="cups")
+	case_key(KEY_G,true)
+	case_key(KEY_1)
+	assert(ui.page=="cups")
+	case_key(KEY_ESCAPE)
+	ui.close()
+	s.level = 3
+	game.build_shop(3)
+	s.day = 74
+	s.replies = 7
+	s.fair.opened = true
+	s.fair.flags.dates = [12,15,0,18,0,0,19,0,0,0,22,0,0,23,0,0,24,0]
+	s.ferry.dates = [27,28]
+	s.ferry.foundry = 2
+	s.bluff_street.dates = [14,16,17,0,0]
+	s.postmarks.mask = 511
+	s.postmarks.rounds.dates[0] = [31,32,33]
+	s.postmarks.rounds.dates[2] = [39]
+	s.postmarks.rounds.active = 2
+	game.refresh()
+	assert(s.book_pair(0,1))
+	var before := [s.day,s.funds,s.done,s.manifest.duplicate()]
+	case_key(KEY_G,true)
+	assert(stories.rows(ui).size()==5)
+	await capture("line-stories")
+	assert(ui.sheet.get_parent().size.y<=720)
+	case_key(KEY_4)
+	assert(ui.page=="round_letter" and ui.round_page==2)
+	ui.close()
+	case_key(KEY_G,true)
+	case_key(KEY_1)
+	assert(ui.page=="bluff_book")
+	ui.close()
+	s.bluff_street.dates = [14,16,17,18,19]
+	assert(stories.west(s)[3]=="parcels")
+	for i in 10: s.parcels.ledger.append([i/2,20+2*i,21+2*i,1+i%2])
+	var j = s.juniper
+	assert(stories.west(s)[3]=="halt")
+	j.dates = [40,41,42,43]
+	assert(stories.west(s)[0]=="Juniper picnic")
+	j.guests = [44,45,46,47]
+	assert(stories.west(s)[0]=="Four signatures")
+	j.signed_on = [48,49,50,51]
+	assert(stories.west(s)[3]=="badge")
+	j.badge = [52,53,54,55]
+	assert(stories.west(s)[3]=="tags")
+	j.torn.dates = [56,57,58,59]
+	assert(stories.west(s)[3]=="calls")
+	assert(before==[s.day,s.funds,s.done,s.manifest])

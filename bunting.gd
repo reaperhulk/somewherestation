@@ -17,7 +17,7 @@ func setup(desk, previous: String):
 	var fair = s.fair
 	flags = fair.flags
 	if previous!="bunting":
-		ui.flag_return = previous
+		ui.flag_return = previous if previous else "fair"
 		ui.flag_group = 0
 		if flags.commission>=0: ui.flag_group = flags.commission/3
 		elif flags.count(): ui.flag_group = flags.dates.find(flags.dates.max())/3
@@ -79,7 +79,7 @@ func setup(desk, previous: String):
 		ui.button(bottom,"Play waltz",ui.view.bind(ui.game.play_waltz),ui.RED)
 	if flags.dates.slice(town*6,town*6+6).count(0)<6:
 		ui.button(bottom,"See pennants",ui.view.bind(ui.game.pennant_view.bind(town,group%2)))
-	ui.button(bottom,"Back to the fair    /    Esc",ui.open.bind(ui.flag_return),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(bottom,"Along the line    /    Esc" if ui.flag_return=="line_stories" else "Back to the fair    /    Esc",ui.open.bind(ui.flag_return),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func paragraph(text: String):
 	var story = ui.label(ui.sheet,text,16,ui.INK)
