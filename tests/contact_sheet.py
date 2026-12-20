@@ -6,6 +6,7 @@ Linux-reading-rooms or Linux-preview artifact ZIP from the Railway job.
 import argparse
 import base64
 import io
+import re
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -118,6 +119,28 @@ def inspect_walls(source):
         print(f"Room {site} mean RGB error {error:.6f}  peak {peak}  bounds {delta.getbbox()}")
 
 
+def report_costs(source, label):
+    """Read only the counters from the offline Linux preview, including older builds."""
+    limit = 2 * 1024 * 1024
+    if source.is_dir():
+        path = source / "preview.html"
+        if not path.is_file() or path.stat().st_size > limit:
+            return
+        page = path.read_bytes()
+    else:
+        with ZipFile(source) as archive:
+            try:
+                info = archive.getinfo("preview.html")
+            except KeyError:
+                return
+            if info.file_size > limit:
+                return
+            page = archive.read(info)
+    pattern = r"(Eco|Balanced|Ultra)<span>([0-9]{1,10}) calls · ([0-9,]{1,15}) primitives</span>"
+    for preset, calls, primitives in re.findall(pattern, page.decode("utf-8", errors="replace")):
+        print(f"COST {label} {preset} peak calls {calls}  peak primitives {primitives}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=GROUPS)
@@ -127,6 +150,10 @@ def main():
                         help="Include a compact JPEG for text-only job log readers")
     parser.add_argument("--baseline", type=Path, help="Compare RGB pixels to a second ZIP or build directory")
     args = parser.parse_args()
+    if args.group == "presets":
+        report_costs(args.source, "current")
+        if args.baseline:
+            report_costs(args.baseline, "baseline")
     if args.group == "porches":
         inspect_walls(args.source)
     if args.baseline:
