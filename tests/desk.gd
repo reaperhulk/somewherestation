@@ -8611,6 +8611,13 @@ func check_orchard():
 		var freight: bool = trip[1]==1
 		case_key(KEY_E,true)
 		press("Packing house")
+		for spot in ["Wagon doors","Loading dock"]:
+			press(spot)
+			var view = game.view_book.snapshot(game)
+			assert(ui.page=="" and game.view_book.valid(view) and game.view_book.caption(view).begins_with(spot))
+			if spot=="Wagon doors": assert((game.yaw> -1.)==(flats.stage>=2))
+			case_key(KEY_E,true)
+			press("Packing house")
 		if not flats.stage:
 			ui.open("orchard")
 			press("Cider Flats bridge")

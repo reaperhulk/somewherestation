@@ -79,7 +79,10 @@ func build(game):
 	wind.pump_frame()
 	wind.finish()
 	lay(game,m,game.cottonwood)
-	m.finish()
+	m.finish(true)
+	# This box batch is local to the Flats. Use its sign slot for the mill.
+	m.batches[0].mesh.surface_get_material(0).set_shader_parameter("signs",preload("res://art/flats_sign.png"))
+	m.batches.clear()
 	add_child(tower)
 	waterworks()
 	dock_x = east.dock_x
@@ -248,28 +251,40 @@ func ground(game,m):
 		var z := brush.rng.randf_range(-10.8,10.8)
 		if grade(x,z)<1.1 or (x<46.4 and x>37.4 and z<4.31 and z> -5.): continue
 		var r := brush.rng.randf_range(.22,.78)
+		# Keep the scatter sequence stable when clearing the dock apron.
+		if absf(x-43.7)<2.285+.64*r and z<4.136+.64*r:
+			for skip in 3: brush.rng.randf()
+			continue
 		brush.plant(Vector3(x,height(town,x,z)-.045,z),r,r,[2,4,5,2,3][i%5])
 	brush.upload()
 	brush.configure(game.quality)
 
-func packing_house(m):
+const WAGON_DOORS := Vector3(41.46,1.27,1.55)
+const LOADING_DOCK := Vector3(43.7,1.42,3.18)
+
+static func packing_house(m):
 	# The orchard supplies the mill. Face the wagon doors down the
 	# lane towards Cottonwood and put the loading dock along the south.
 	var p := Vector3(43.7,0,1.55)
 	var lime := "efd0a0"
 	var red := "96392a"
-	m.part(p+Vector3.UP*1.18,Vector3(4.38,2.36,2.6),red)
-	m.part(p+Vector3.UP*2.48,Vector3(4.38,.51,1.69),red)
-	m.part(p+Vector3.UP*2.84,Vector3(4.38,.29,.72),red)
+	# Both rake boards cover the ends of the tapered attic. Its apex
+	# and lower edge sit within the thickness of the two tin sheets.
+	m.part(p+Vector3.UP*1.18,Vector3(4.38,2.36,2.6),red,Vector3.ZERO,0,m.DEPOT_SIDING,-1)
+	m.part(p+Vector3.UP*2.739,Vector3(4.404,.786,2.684),red,Vector3.ZERO,0,m.DEPOT_SIDING,0)
 	for side in [-1,1]:
-		m.part(p+Vector3(0,2.71,side*.734),Vector3(4.78,.084,1.82),m.ROOF,Vector3(side*.529,0,0))
+		m.part(p+Vector3(0,2.71,side*.734),Vector3(4.78,.084,1.82),m.ROOF,Vector3(side*.529,0,0),0,4,side*14)
+		m.part(p+Vector3(2.24*side,2.105,0),Vector3(2.207,.345,.119),"174b43",Vector3(0,side*PI/2,0),0,m.SIGN,-1)
 		m.part(p+Vector3(0,2.235,side*1.51),Vector3(4.81,.125,.091),lime)
 		for x in [-2.23,2.23]:
 			m.part(p+Vector3(x,2.68,side*.75),Vector3(.127,.137,1.82),lime,Vector3(side*.529,0,0))
 			m.post(p.x+x,p.z+side*1.264,2.28,lime,.124)
 		for i in 20:
 			m.part(p+Vector3((i-9.5)*.215,1.21,side*1.303),Vector3(.02,2.17,.032),"b44b33",Vector3.ZERO,5)
-		m.part(p+Vector3(-2.21,.923,side*.467),Vector3(.11,1.84,.91),"57291d")
+		m.part(p+Vector3(-2.21,.923,side*.467),Vector3(.91,1.84,.11),"57291d",Vector3(0,-PI/2,0),0,m.DECKING,8)
+		for y in [.355,1.492]:
+			m.part(p+Vector3(-2.278,y,side*.798),Vector3(.024,.076,.341),m.IRON,Vector3.ZERO,5)
+		m.part(p+Vector3(-2.286,.978,side*.084),Vector3(.056,.155,.044),m.BRASS,Vector3.ZERO,5)
 		m.part(p+Vector3(-2.277,.925,side*.467),Vector3(.054,1.925,.096),lime,Vector3(side*.463,0,0))
 		for h in [.12,1.8]:
 			m.part(p+Vector3(-2.28,h,side*.47),Vector3(.068,.104,.97),lime)
@@ -278,13 +293,26 @@ func packing_house(m):
 		for span in [Vector3(.038,.93,.038),Vector3(.712,.041,.038)]:
 			m.part(p+Vector3(side*1.43,1.41,1.433),span,lime)
 	m.part(p+Vector3.UP*3.18,Vector3(4.87,.1,.14),m.IRON)
-	m.part(p+Vector3(0,1.04,1.358),Vector3(1.54,1.81,.124),"3f2720")
+	# Sliding doors, worn brass pulls and a track under the eave.
+	m.part(p+Vector3(0,2.048,1.372),Vector3(1.96,.074,.084),m.IRON)
+	for side in [-1,1]:
+		m.part(p+Vector3(.39*side,1.22,1.358),Vector3(.763,1.48,.124),"663523",Vector3.ZERO,0,m.DECKING,7)
+		m.part(p+Vector3(.39*side,1.218,1.437),Vector3(.067,1.554,.042),lime,Vector3(0,0,-side*.458),5)
+		for y in [.54,1.91]:
+			m.part(p+Vector3(.39*side,y,1.435),Vector3(.762,.084,.048),lime,Vector3.ZERO,5)
+		m.part(p+Vector3(.078*side,1.407,1.439),Vector3(.047,.207,.045),m.BRASS,Vector3.ZERO,5)
+		m.part(p+Vector3(.57*side,1.989,1.447),Vector3(.08,.18,.032),m.IRON,Vector3.ZERO,5)
+	# High sash at the east end.
+	var sash := p+Vector3(2.22,1.287,0)
+	var face := Vector3(0,PI/2,0)
+	m.part(sash,Vector3(1.27,1.065,.087),lime,face)
+	m.part(sash+Vector3.RIGHT*.056,Vector3(1.13,.927,.032),"34474a",face,5,14)
+	for span in [Vector3(.046,.97,.031),Vector3(1.19,.044,.031)]:
+		m.part(sash+Vector3.RIGHT*.082,span,lime,face,5)
 	m.part(p+Vector3(0,.24,1.965),Vector3(4.57,.48,1.241),"9e5c36",Vector3.ZERO,0,m.DECKING,31)
 	for j in 5:
-		var at := p+Vector3((j-2)*.78,.821,1.9)
-		m.part(at,Vector3(.516,.693,.516),"b0703c",Vector3.ZERO,1,1,18)
-		for h in [-.27,0,.27]:
-			m.part(at+Vector3.UP*h,Vector3(.537,.041,.537),m.IRON,Vector3.ZERO,1)
+		var at := p+Vector3((j-2)*.78,.8265,1.9)
+		m.cask(at,.556,.693,["b0703c","9c5d2b","b87843"][j%3],(j-2)*.39,1)
 	for j in 4:
 		var crate := Vector3(40.77,.21,.2+.76*j)
 		m.part(crate,Vector3(.62,.44,.67),"ac6833",Vector3.ZERO,0,m.DECKING,6)

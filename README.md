@@ -437,6 +437,12 @@ You can also choose **A → Town work → Cider Flats**. The ticket lists the jo
 | Striped awning | Cottonwood | Red Bluff |
 | First pressing | Cottonwood | Cottonwood |
 
+Choose **Wagon doors** to see the [apple crates and painted Cider Flats sign](docs/wagon-doors.png), or **Loading dock** to see the [casks beside the curve](docs/flats-dock.png). Both views are available as soon as the packing house opens. Press **V** to save either angle as a favorite and **7**, **8** or **9** to recall it.
+
+After the second delivery, the wagon view moves around the striped awning. Any angle you saved earlier stays where you set it.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/packing.gd -- --integration` on a Vulkan display to check both doors, the dock at dusk and all four counter stages. Against the previous building, the dock uses 276 fewer visible triangles on Eco, 360 fewer on Balanced and 400 fewer on Ultra. The wide shot adds 164 on Eco and 80 on Balanced and saves 400 on Ultra. Visible and shadow draw counts stayed level across the 18 matching shots. These are Linux renderer counts. Mac frame rates still need hardware measurements.
+
 Take the jobs in order. Choose a dated **Read and listen** entry in the packing house to replay *Barrel Stave*, *Creek and Spout* or *Two Over the Creek*. Choose **Visit the counter** to see what changed while the recording plays. Replaying a trip’s music leaves the day and bookings unchanged. The improvements stay on the board when you reload.
 
 With all three jobs done, choose **Three tin cups** on the packing house page. Watch the spoon and echo each phrase by clicking the cups from left to right for low, middle and high, or use **1**, **2**, **3**. Play at your own pace. A missed note keeps the notes you already got right. **L** repeats the call, **M** toggles sound and **Esc** returns to the packing house. Each learned phrase is saved. Learn all three to hear the dance with guitar and hammered strings, then improvise on the cups.

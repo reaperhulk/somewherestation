@@ -552,6 +552,14 @@ func counter_view_flats():
 	yaw = -.26
 	update_view()
 
+func packing_view(dock: bool):
+	reset_view()
+	focus = Flats.LOADING_DOCK if dock else Flats.WAGON_DOORS
+	yaw = -.29 if dock else (-.69 if flats.stage>=2 else -1.26)
+	pitch = .19 if dock else .41
+	distance = 7.46 if dock else 8.18
+	update_view()
+
 func flats_view():
 	reset_view()
 	focus = Vector3(43.2,1.,0.)

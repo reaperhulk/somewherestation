@@ -628,6 +628,7 @@ func check_keepsakes():
 func _init():
 	check_fountain()
 	check_schoolhouse()
+	check_packing_house()
 	check_rock_faces()
 	check_guest_costumes()
 	check_balcony()
@@ -1003,6 +1004,40 @@ func check_board(mesh: ArrayMesh, terrain, sample: Callable, start: float, end: 
 				assert(is_equal_approx(b.y,sample.call(terrain,x,b.z)))
 				x += .5 if start==36. or x<27. else .25
 	assert(seam==88)
+
+func check_packing_house():
+	var m = preload("res://model.gd").new()
+	preload("res://cider_flats.gd").packing_house(m)
+	var roofs := 0
+	var signs := 0
+	var attic: Transform3D
+	for item in m.groups[0]:
+		var frame: Transform3D = item[0]
+		var finish: Color = item[2]
+		if finish.r==m.DEPOT_SIDING and finish.a==0: attic = frame
+		if finish.r==m.SIGN:
+			signs += 1
+			assert(frame.basis.z.x*(frame.origin.x-43.7)>0.)
+			assert(frame.origin.y-.5*frame.basis.y.length()>1.852)
+		if finish.r==4:
+			roofs += 1
+			# Sample the shader's taper from eave to ridge in roof space.
+			for i in 17:
+				var v := i/16.
+				var point := attic*Vector3(.5,v-.5,.5*(1.-v)*signf(finish.a))
+				var local := frame.affine_inverse()*point
+				assert(local.abs().x<.5 and local.abs().y<.5 and local.abs().z<.5)
+	assert(signs==2 and roofs==2)
+	assert(m.groups[1].size()==10)
+	for i in 5:
+		for j in 2:
+			var half: Array = m.groups[1][i*2+j]
+			assert(half[2].r==m.CASK+j and half[2].a==1)
+			var frame: Transform3D = half[0]
+			assert(is_equal_approx((frame*(Vector3.DOWN*.5)).y,.48+.3465*j))
+			assert(frame.origin.z-frame.basis.x.length()*.5>1.55+1.466)
+			assert(frame.origin.z+frame.basis.x.length()*.5<4.136)
+	m.free()
 
 func check_schoolhouse():
 	var school = preload("res://cottonwood.gd").new()

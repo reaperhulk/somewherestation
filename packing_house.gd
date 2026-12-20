@@ -83,5 +83,9 @@ func page(ui):
 	for i in n:
 		ui.button(ui.sheet,"Day %d    /    %s    •    Read and listen"%[dates[i],TITLES[i]],read.bind(ui,i))
 	if n==3: ui.button(ui.sheet,"Three tin cups    /    %d of 3"%verses,ui.play_cups,ui.RED)
-	if n: ui.button(ui.sheet,"Visit the counter",ui.view.bind(ui.game.counter_view_flats))
+	var views := HBoxContainer.new()
+	ui.sheet.add_child(views)
+	if n: ui.button(views,"Visit the counter",ui.view.bind(ui.game.counter_view_flats)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in 2:
+		ui.button(views,["Wagon doors","Loading dock"][i],ui.view.bind(ui.game.packing_view.bind(i==1))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back to the east line",ui.open.bind("east"),ui.INK)
