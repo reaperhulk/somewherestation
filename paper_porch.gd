@@ -19,6 +19,9 @@ func aim() -> Vector3:
 
 const Paper = preload("res://penny_whistle.gd")
 const PAGE := Vector3(.236,1.328,.155)
+const PORCH_LAYER := 1<<18
+const PAGE_DISTANCE := 1.22
+const PAGE_PITCH := .02
 const PRINT_SCALE := .00064
 var pressed := Vector2.INF
 
@@ -45,6 +48,7 @@ func install(proof, dusk: float):
 	asleep = earned
 	loads = mask
 	host = room.host
+	layers = PORCH_LAYER
 	position = SITES[host]
 	rotation.y = ANGLES[host]
 	visibility_range_end = 23.

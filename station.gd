@@ -819,8 +819,8 @@ func inspect_paper():
 	else:
 		focus = paper_porch.print_aim()
 		yaw = paper_porch.rotation.y
-		pitch = .02
-		distance = 1.22
+		pitch = PaperPorch.PAGE_PITCH
+		distance = PaperPorch.PAGE_DISTANCE
 		update_view()
 	desk.update()
 
@@ -1431,6 +1431,7 @@ func refresh():
 
 func lighting():
 	if paper_porch: paper_porch.light(evening)
+	if room_mask or porch_page(): fit_edition()
 	cars[0].crew.light_windows(evening)
 	if bluff: bluff.light_windows(evening)
 	if cottonwood: cottonwood.light_windows(evening)
@@ -3240,9 +3241,27 @@ func fit_rings(view_distance: float):
 	var coarse := view_distance>=60. and pixels_at_unit_depth<=view_distance*16.
 	get_viewport().mesh_lod_threshold = 1. if coarse else 0.
 
+# The Silver Bend edition fills the frame against a solid backing.
+# Other sites receive light and shadows from outside the porch.
+var room_mask := 0
+
+func fit_edition():
+	var isolate := (porch_page() and at_porch() and paper_porch.host==2
+		and paper_porch.is_visible_in_tree() and evening==1. and not desk.controls.visible
+		and distance==PaperPorch.PAGE_DISTANCE and pitch==PaperPorch.PAGE_PITCH
+		and absf(angle_difference(yaw,paper_porch.rotation.y))<.00001
+		and get_viewport().get_visible_rect().size.aspect()<=16./9.+.00001)
+	if isolate and not room_mask:
+		room_mask = camera.cull_mask
+		camera.cull_mask = PaperPorch.PORCH_LAYER
+	elif not isolate and room_mask:
+		camera.cull_mask = room_mask
+		room_mask = 0
+
 func scale_view():
 	# Pepper has a separate horizontal fit for narrow windows.
 	if at_pepper(): update_view()
+	if room_mask or porch_page(): fit_edition()
 	if not follow and not whole_shot.is_empty() and whole_shot==[focus,distance,pitch,yaw]:
 		distance = board_distance()
 		whole_shot[1] = distance
@@ -3512,6 +3531,7 @@ func update_view():
 			view_distance *= 1.32
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
+		if room_mask and not at_porch(): fit_edition()
 		if train_changed: fit_drivers()
 		return
 	if receipt_hint!=print_side():
@@ -3569,7 +3589,8 @@ func update_view():
 	scenery.valley.frame(camera,last_distance)
 	if bend_stop: ambience.spring_at(bend_stop.stage,camera.position)
 	var prints := scenery.cut_open or not behind_depot(camera.get_camera_transform().origin)
-	if camera.get_cull_mask_value(Model.PRINT_LAYER)!=prints:
+	fit_edition()
+	if not room_mask and camera.get_cull_mask_value(Model.PRINT_LAYER)!=prints:
 		camera.set_cull_mask_value(Model.PRINT_LAYER,prints)
 	desk.guide.sync()
 	camera.attributes.dof_blur_far_distance = view_distance*1.15

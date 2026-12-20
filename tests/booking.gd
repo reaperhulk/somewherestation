@@ -1995,6 +1995,20 @@ func check_porches(letters):
 				assert(root.get_visible_rect().has_point(game.camera.unproject_position(corner)))
 		views.slots[1] = views.snapshot(game)
 		assert(views.valid(views.slots[1]) and views.caption(views.slots[1]).begins_with("Posted edition"))
+		var covered: bool = site==2 and root.get_visible_rect().size.aspect()<=16./9.+.00001
+		assert((game.camera.cull_mask==display.PORCH_LAYER)==covered)
+		if covered:
+			game.yaw += .4
+			game.update_view()
+			assert(not game.room_mask)
+			game.yaw = display.rotation.y
+			game.update_view()
+			game.evening = 0.
+			game.lighting()
+			assert(not game.room_mask)
+			game.evening = 1.
+			game.lighting()
+			assert(game.room_mask)
 		if site==1: await capture("porch-edition")
 		if render and (selected.is_empty() or selected.has("porch-edition")):
 			await measure_wall(display,site)
@@ -2006,7 +2020,7 @@ func check_porches(letters):
 			click.button_index = MOUSE_BUTTON_LEFT
 			click.pressed = down
 			game._unhandled_input(click)
-		assert(game.at_porch() and not game.porch_page())
+		assert(game.at_porch() and not game.porch_page() and not game.room_mask)
 		case_key(KEY_SPACE)
 	case_key(KEY_SPACE)
 	assert(game.paper_porch.tune)
@@ -2021,20 +2035,18 @@ func check_porches(letters):
 	game.refresh()
 
 
-# Measure a possible occlusion shortcut against the complete scene before
-# using it in play. Keep lighting, camera, music and the print identical.
+# Compare all three settings. Only the Silver Bend page is isolated in play.
 func measure_wall(display,site: int):
 	var scale_before := Engine.time_scale
 	Engine.time_scale = 0.
 	var camera: Camera3D = game.camera
 	var mask := camera.cull_mask
-	var original: int = display.layers
+	if game.room_mask: camera.cull_mask = game.room_mask
 	var report := PackedStringArray()
 	var before: Image
 	for isolated in [false,true]:
 		if isolated:
-			display.layers = 1<<18
-			camera.cull_mask = 1<<18
+			camera.cull_mask = display.PORCH_LAYER
 		for frame in 4: await RenderingServer.frame_post_draw
 		var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		var faces := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
@@ -2042,12 +2054,14 @@ func measure_wall(display,site: int):
 		report.append("%d calls %d triangles %d shadows"%[calls,faces,shadows])
 		var image := root.get_texture().get_image()
 		if isolated:
-			report.append("same pixels %s"%str(image.get_data()==before.get_data()))
+			var identical := image.get_data()==before.get_data()
+			report.append("same pixels %s"%str(identical))
+			if site==2 and game.room_mask:
+				assert(calls==1 and identical)
 			assert(image.save_png("build/isolated-%d.png"%site)==OK)
 		else:
 			before = image
 			assert(image.save_png("build/complete-%d.png"%site)==OK)
 	camera.cull_mask = mask
-	display.layers = original
 	Engine.time_scale = scale_before
 	print("WALL ",site,"   "," / ".join(report))
