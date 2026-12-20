@@ -79,19 +79,36 @@ func build(reduced: bool) -> ArrayMesh:
 			[2.06,0.039,GILT],[2.075,0.0]],10 if reduced else 16,Transform3D.IDENTITY,6)
 	# Vertex alpha selects the swinging shell or the clapper. The
 	# fixed bearings and pin share the same opaque metal surface.
-	moving_part = 0.5
-	spin(tool,-0.81,[
-		[1.791,0.043,BLACK],[1.703,0.093,BRONZE],[1.703,0.108,GILT],[1.722,0.109,BRONZE],[1.751,0.079,GILT],
-		[1.855,0.063,GILT],[1.882,0.0]],12)
+	moving_part = .5
+	var lip := [[1.791,.043,BLACK],[1.703,.093,BRONZE],[1.703,.108,GILT],
+		[1.722,.109,BRONZE],[1.751,.079,GILT],[1.855,.063,GILT],[1.882,0.]]
+	if not reduced:
+		lip = [[1.817,.033,BLACK],[1.752,.068,"5d321e"],[1.726,.089,BRONZE],
+			[1.703,.096,GILT],[1.703,.106,BRONZE],[1.710,.11,GILT],
+			[1.718,.11,"ce8640"],[1.723,.102,GILT],[1.751,.079,GILT],
+			[1.795,.067,BRONZE],[1.8,.067,GILT],[1.807,.069,BRONZE],
+			[1.812,.066,GILT],[1.839,.060,GILT],[1.858,.044,BRONZE],
+			[1.858,.027,GILT],[1.877,.023,GILT],[1.877,0.]]
+	spin(tool,-.81,lip,8 if reduced else 20)
 	moving_part = 0.
-	spin(tool,-0.81,[
-		[1.697,0.009,BRONZE],[1.715,0.021,BRONZE],[1.731,0.008,BLACK],[1.822,0.008]],6)
+	spin(tool,-.81,[
+		[1.688,.009,BRONZE],[1.708,.021,BRONZE],[1.725,.008,BLACK],[1.822,.008]],4 if reduced else 8)
 	moving_part = 1.
+	# Flare the feet into the curved boiler. Keep the uprights outside
+	# the full swept width of the skirt, even on the return stroke.
 	for side in [-1,1]:
-		var mount := Transform3D(Basis.IDENTITY,Vector3(0,0,side*0.128))
-		spin(tool,-0.81,[[1.606,0.025,STEEL],[1.86,0.017,STEEL],[1.86,0.]],6,mount)
-	var pin := Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(-0.81,1.839,0))
-	spin(tool,0.,[[-0.15,0.013,BRONZE],[0.15,0.013,GILT],[0.15,0.]],6,pin)
+		var mount := Transform3D(Basis.IDENTITY,Vector3(0,0,side*.146))
+		var post := [[1.56,.025,STEEL],[1.86,.017,STEEL],[1.86,0.]]
+		if not reduced:
+			post = [[1.56,.044,BRONZE],[1.631,.044,GILT],[1.638,.037,STEEL],
+				[1.661,.022,STEEL],[1.794,.017,BRONZE],[1.806,.022,STEEL],[1.839,.022,STEEL],[1.839,0.]]
+		spin(tool,-.81,post,5 if reduced else 8,mount)
+		if not reduced:
+			var journal := Transform3D(Basis(Vector3.RIGHT,side*PI/2),Vector3(-.81,1.839,0))
+			spin(tool,0.,[[.122,.028,STEEL],[.16,.028,BRONZE],[.17,.023,GILT],[.17,0.]],12,journal)
+			spin(tool,0.,[[.17,.015,BRONZE],[.18,.015,GILT],[.184,.012,GILT],[.184,0.]],6,journal)
+	var pin := Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(-.81,1.839,0))
+	spin(tool,0.,[[-.166,.013,BRONZE],[.166,.013,GILT],[.166,0.]],6,pin)
 	# Twelve tapered hex heads on the smokebox. Local up points forward.
 	for bolt in 12:
 		var angle := bolt*TAU/12

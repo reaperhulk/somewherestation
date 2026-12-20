@@ -94,6 +94,7 @@ var running_gear := false:
 		if running_gear!=value: last_focus = Vector3.INF
 		if not value: rod_view = 0
 		running_gear = value
+var bell_mode := false
 var stack_mode := false
 var valve_mode := false
 var dome_mode := false:
@@ -101,6 +102,7 @@ var dome_mode := false:
 		if not value:
 			valve_mode = false
 			stack_mode = false
+			bell_mode = false
 		dome_mode = value
 const PILOT_FOCUS := Vector3(-1.956,.562,0.)
 var link_mode := false
@@ -1972,6 +1974,7 @@ func zoom_by(scale_factor: float):
 		nearest = 0.95
 	elif distance<nearest:
 		nearest = 3.5
+	if bell_mode: nearest = .60
 	if reading_lunch(): nearest = .55
 	if at_theatre(): nearest = .65
 	if focus.is_equal_approx(Counter.PASS_FOCUS): nearest = .42
@@ -2067,17 +2070,19 @@ const DOME_FOCUS := Vector3(-.1525,1.812,0.)
 
 const VALVE_FOCUS := Vector3(.194,2.11,.093)
 
+const BELL_FOCUS := Vector3(-.81,1.766,0)
 const STACK_FOCUS := Vector3(-1.18,2.023,0.)
 
 func cycle_domes():
-	dome_view(dome_mode and not valve_mode and not stack_mode,valve_mode)
+	dome_view(dome_mode and not valve_mode and not stack_mode and not bell_mode,valve_mode,stack_mode)
 
-func dome_view(valve := false, stack := false):
+func dome_view(valve := false, stack := false, bell := false):
 	engine_view()
 	pilot_mode = true
 	dome_mode = true
 	valve_mode = valve
 	stack_mode = stack
+	bell_mode = bell
 	distance = 1.18 if valve else 1.65
 	pitch = .14 if valve else .21
 	yaw = -.49 if valve else -.19
@@ -2085,6 +2090,10 @@ func dome_view(valve := false, stack := false):
 		distance = 1.38
 		pitch = .55
 		yaw = -.35
+	if bell:
+		distance = .87
+		pitch = .32
+		yaw = .4
 	update_view()
 
 func headlamp_view(link := false):
@@ -3101,6 +3110,8 @@ func update_view():
 			# The tender pivots independently of the cab on curves.
 			focus = cars[1].transform*(Vector3(0,.85,.37) if underframe_view else Vector3(-.08,1.23,0))
 			bearing = cars[1].rotation.y
+		elif bell_mode:
+			focus = cars[0].transform*BELL_FOCUS
 		elif dome_mode:
 			focus = cars[0].transform*(STACK_FOCUS if stack_mode else (VALVE_FOCUS if valve_mode else DOME_FOCUS))
 		elif lamp_mode:

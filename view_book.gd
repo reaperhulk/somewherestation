@@ -10,7 +10,7 @@ const CLINIC_FOCUS := Vector3(4,3.37,-14.)
 const SCHOOL_FOCUS := Vector3(23.72,1.76,-.34)
 const WICK_FOCUS := Vector3(-2,1.776,6.078)
 const BAGGAGE_FOCUS := Vector3(-2.927,0.748,5.86)
-const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp","Tender","Tender trucks","Domes","Whistle","Stack","Pilot beam","Crosshead","Crank pin"]
+const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp","Tender","Tender trucks","Domes","Whistle","Stack","Pilot beam","Crosshead","Crank pin","Bell"]
 var slots := [[],[],[]]
 
 func snapshot(game) -> Array:
@@ -19,6 +19,8 @@ func snapshot(game) -> Array:
 		mode = 17+game.rod_view
 	elif game.tender_mode:
 		mode = 13 if game.underframe_view else 12
+	elif game.bell_mode:
+		mode = 20
 	elif game.dome_mode:
 		mode = 16 if game.stack_mode else (15 if game.valve_mode else 14)
 	elif game.lamp_mode:
@@ -41,6 +43,7 @@ func valid(row: Variant) -> bool:
 	for i in [2,3,4]:
 		if not (row[i] is float or row[i] is int) or not is_finite(row[i]): return false
 	var minimum := .42 if row[0]==0 and row[1].is_equal_approx(preload("res://counter.gd").PASS_FOCUS) else .95
+	if row[0]==20: minimum = .60
 	if row[0]==0 and row[1].is_equal_approx(preload("res://sunday_table.gd").BOOK): minimum = .55
 	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<minimum or row[4]>174: return false
 	return row[5] is int and (row[5] in range(3) if row[0]==7 else row[5]==-1)
@@ -113,7 +116,7 @@ func recall(i: int, game):
 		10: game.goods_view()
 		18,19: game.rods_view(row[0]-17)
 		11,17: game.headlamp_view(row[0]==17)
-		14,15,16: game.dome_view(row[0]==15,row[0]==16)
+		14,15,16,20: game.dome_view(row[0]==15,row[0]==16,row[0]==20)
 		12,13: game.tender_view(row[0]==13)
 		6,7,8:
 			game.street_view()

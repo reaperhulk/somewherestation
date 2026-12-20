@@ -1088,7 +1088,8 @@ func open(which: String):
 				button(crew_row,"Ride with the engine    /    F",view.bind(game.engine_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var next_view := "Domes"
 			if game.valve_mode: next_view = "Stack"
-			elif game.dome_mode and not game.stack_mode: next_view = "Whistle"
+			elif game.stack_mode: next_view = "Bell"
+			elif game.dome_mode and not game.bell_mode: next_view = "Whistle"
 			button(crew_row,next_view+"    /    Shift 7",view.bind(game.cycle_domes))
 			if game.lamp_mode and not game.link_mode:
 				button(crew_row,"Pilot beam",view.bind(game.headlamp_view.bind(true)))

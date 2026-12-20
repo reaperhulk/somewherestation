@@ -157,20 +157,38 @@ func check_trip():
 	var stack := 25*16
 	var rivets := 16*4
 	var domes := 2*16*19
-	var bell_faces := 12*11+36+36+18
+	var bell_faces := 20*33+8*6+2*(8*13+12*5+6*5)+18
+	var distant_faces := 8*11+4*6+2*5*3+18
 	var fittings := stack+rivets+domes+bell_faces
 	var band := 0
 	var roof := fittings+12*18+20*19
 	var pipes := roof+222
 	var far: PackedVector3Array = metal.distant.get_faces()
 	var far_bell := 19*12+2*10*19
-	var far_roof := far_bell+bell_faces+12*6+12*19
+	var far_roof := far_bell+distant_faces+12*6+12*19
 	assert(far.size()==(far_roof+222+42+8*5+54)*3 and metal.distant.get_surface_count()==1)
-	assert(far.slice(far_bell*3,(far_bell+bell_faces)*3)==brass.slice((stack+rivets+domes)*3,fittings*3))
+	assert(distant_faces<=160)
+	# The bell swings about the cross pin. Check both meshes against
+	# the boiler crown, the posts and the two neighbouring fittings.
+	for casting_mesh in [casting,metal.distant]:
+		var data: Array = casting_mesh.surface_get_arrays(0)
+		var count := 0
+		for i in data[Mesh.ARRAY_VERTEX].size():
+			var tag: float = data[Mesh.ARRAY_COLOR][i].a
+			if tag>.51: continue
+			var v: Vector3 = data[Mesh.ARRAY_VERTEX][i]
+			assert(absf(v.z)<=.111)
+			var pivot: Vector3 = game.engine_bell.PIN
+			for step in range(-8,9):
+				var angle: float = game.engine_bell.SWING if tag>.25 else -game.engine_bell.LAG
+				var point := pivot+(v-pivot).rotated(Vector3.BACK,angle*step/8.)
+				assert(point.y>1.657 and point.x>-.995 and point.x<-.625)
+			count += 1
+		assert(count>40)
 	assert(far.slice(far_roof*3,(far_roof+222)*3)==brass.slice(roof*3,pipes*3))
 	for i in range(0,far.size(),3):
 		assert(Plane(far[i],far[i+1],far[i+2]).normal.is_normalized())
-		if i>=(far_bell+bell_faces)*3 and i<(far_bell+bell_faces+12*6)*3:
+		if i>=(far_bell+distant_faces)*3 and i<(far_bell+distant_faces+12*6)*3:
 			assert(is_equal_approx(far[i].x,-1.62))
 	assert(metal.distant.surface_get_material(0)==casting.surface_get_material(0))
 	assert(casting.surface_get_material(0).get_shader_parameter("badge")==preload("res://art/round_seven.svg"))

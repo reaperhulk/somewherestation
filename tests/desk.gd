@@ -716,8 +716,25 @@ func check_headlamp():
 		for point in [Vector3(-1.18,2.247,0.),Vector3(-1.18,1.66,0.)]:
 			assert(game.camera.is_position_in_frustum(engine*point))
 	game.journey = start
+	ui.views.pressed.emit()
+	press("Bell")
+	assert(game.bell_mode and not game.stack_mode)
+	book.slots[2] = book.snapshot(game)
+	assert(book.valid(book.slots[2]) and book.caption(book.slots[2]).begins_with("Bell"))
+	game.reset_view()
+	assert(not game.bell_mode)
+	book.restore(book.slots.duplicate(true))
+	book.recall(2,game)
+	for step in 25:
+		game.journey = step/25.
+		game.update_view()
+		var engine: Transform3D = game.cars[0].transform
+		assert(game.bell_mode and game.focus.is_equal_approx(engine*game.BELL_FOCUS))
+		for point in [Vector3(-.81,1.877,0.),Vector3(-.97,1.751,0.),Vector3(-.65,1.751,0.)]:
+			assert(game.camera.is_position_in_frustum(engine*point))
+	game.journey = start
 	case_key(KEY_7,true)
-	assert(game.dome_mode and not game.valve_mode and not game.stack_mode)
+	assert(game.dome_mode and not game.valve_mode and not game.stack_mode and not game.bell_mode)
 	case_key(KEY_7,true)
 	assert(game.valve_mode)
 	ui.views.pressed.emit()
