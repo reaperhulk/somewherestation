@@ -10,6 +10,7 @@ const SHOULDER := Vector3(.15,.64,.012)
 const NECK := Vector3(.92,.39,0)
 const BODY := Vector3(-.055,.486,.211)
 const LIP := Vector3(0,.742,.135)
+var guests
 var arms := []
 var counts := {}
 var jug := []
@@ -112,7 +113,13 @@ func perform(model, edition: int, seconds: float):
 		reach(model,1,1,Vector3(.221,.475,.133),BODY+NECK*.317+Vector3.BACK*.101)
 
 func sync(model, music, camera):
-	if music.playing and camera.position.distance_squared_to(FEET[0])<225.:
+	var near: bool = music.playing and camera.position.distance_squared_to(FEET[0])<225.
+	if guests and model.recital[2]:
+		var lead: int = preload("res://seed_reel.gd").TRACKS.find(music.stream.resource_path) if near else -1
+		if lead>=0: guests.perform(model,lead,music.get_playback_position())
+		else:
+			for i in 2: guests.lower(model,i,.91)
+	if near:
 		var edition: int = music.school_edition()
 		if edition>=0 and camera.is_position_in_frustum(FEET[0]+Vector3.UP*.4):
 			perform(model,edition,music.get_playback_position())

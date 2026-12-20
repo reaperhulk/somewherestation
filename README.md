@@ -179,6 +179,8 @@ After the fourth seed exchange, press **Shift E → Listen to the class → The 
 
 Choose **A → Town work** to combine concert jobs with other eastbound work. Only the direct Schoolhouse Run counts. The Orchard Flyer and Cider Flats trains keep their own music and deliveries. Each trip pays the usual fares. The third train plays the reel. Reopen the program to read the class reports and choose **Watch the reel** for a free performance among the sunflowers. Both versions are in the Linux music gallery.
 
+The teacher and harmonica player take their places as each train reaches Cottonwood. Look for three painted tins on the step. The last train brings a bench and two listeners. During the reel, each guest lifts an instrument for their part and lowers it for the school bell. The visitors and bench stay in town after the music ends.
+
 ### Run the Orchard Flyer
 
 After the dedication, open **A → Orchard Flyer**. Choose **Plan**, then **Book this trip**. Return to the Flyer, fill the tender and depart. You can also find the service on the Silver Bend and Cottonwood timetables. It stops first at the Silver Bend lift and then at the Cottonwood school, taking one day and about 29½ seconds for the usual fares.
@@ -1755,6 +1757,8 @@ To save the paired schoolhouse views and check both passes, run
 ```sh
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration --school
 ```
+
+The Seed Tin Reel uses the existing schoolhouse batches for both visitors, two listeners, their bench, instruments and painted tins. At 960 × 540 on Linux software Vulkan, the same daylight porch view at 4.13 units and 3.85 seconds held at 16 visible draws before and after the deliveries. Shadow draws stayed at 10 on Eco and Balanced and 22 on Ultra. The added figures and props cost 5,252 visible primitives on each preset, plus 3,592 shadow primitives on Eco and Balanced or 7,184 on Ultra. These counts exclude animation CPU time.
 
 The Red Bluff pipes share one turned profile. Each instance swings about its own suspension point. The brushed brass uses the same noise texture as the painted frame. The enamel diamonds follow the pattern on the crossbar. The completed rack has 1,188 triangles across two batches, down from 1,252. At 960 × 540 the close-up kept nine visible draw calls on all three presets in daylight and at dusk. Beyond 30 units the sound continues while the animation skips transform updates. At 60 simulated steps per second, replacing seven parts per pipe with one reduced transform updates from 1,911 to 273 for a three-note arrival and from 3,374 to 482 for a six-note recital. The railway suite compares each pipe angle against the full motion at 12, 60 and 120 steps per second. Mac frame rates still require hardware measurements.
 

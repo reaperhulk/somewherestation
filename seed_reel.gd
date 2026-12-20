@@ -49,7 +49,9 @@ func play(game):
 func watch(game):
 	play(game)
 	game.players_view()
-	game.distance = 3.2
+	game.distance = 4.13
+	game.pitch = .248
+	game.yaw = -.245
 
 func page(ui):
 	var s = ui.s

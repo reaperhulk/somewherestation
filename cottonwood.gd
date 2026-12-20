@@ -7,6 +7,7 @@ const Flora = preload("res://flora.gd")
 var brush: Flora
 var players
 var plots
+var recital := [0,0,0]
 var stage := -1
 const Bench = preload("res://seed_bench.gd")
 var bench: Bench
@@ -147,12 +148,16 @@ func settle(s, dusk: float, arriving := false):
 		if baskets: baskets.free()
 		baskets = harvest(s.orchard)
 		add_child(baskets)
-	if stage==s.stamps[1] and waiting==s.charter.held[1]: return
+	if stage==s.stamps[1] and waiting==s.charter.held[1] and recital==s.seeds.reel.dates: return
+	recital = s.seeds.reel.dates.duplicate()
+	# Give the harmonica player a clear sightline to the bench.
+	if bench: bench.position.x = Bench.SCHOOL.x+(.445 if recital[1] else 0.)
 	stage = s.stamps[1]
 	waiting = s.charter.held[1]
 	if plots: plots.free()
 	plots = new()
 	add_child(plots)
+	plots.recital = recital
 	plots.corral(stage>0,waiting==s.charter.PEOPLE)
 	if stage>=2 or (stage==1 and waiting):
 		plots.school(stage>=2 or waiting==s.charter.PEOPLE,stage>=2 or waiting==s.charter.GOODS)
@@ -250,6 +255,7 @@ func school(people: bool, goods: bool):
 	part(bell-Vector3.UP*.146,Vector3(.46,.064,.46),BRASS,Vector3.ZERO,1)
 	if goods:
 		for i in (2 if people else 6):
+			if people and recital[1-i]: continue
 			var d := p+Vector3(.974*(-1 if i%2 else 1),.26 if i<2 else 0.,1.45+i/2*.89)
 			part(d+Vector3.UP*.37,Vector3(.56,.055,.34),"d29451")
 			part(d+Vector3(.03,.405,.013),Vector3(.21,.017,.15),"f9deac",Vector3.ZERO,5)
@@ -258,6 +264,9 @@ func school(people: bool, goods: bool):
 	if people:
 		players = preload("res://school_players.gd").new()
 		for i in 2: players.figure(self,i)
+		if recital.count(0)<3:
+			players.guests = preload("res://porch_guests.gd").new()
+			players.guests.build(self,recital)
 
 func orchard(people: bool, goods: bool):
 	if goods:

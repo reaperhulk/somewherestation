@@ -9700,6 +9700,9 @@ func check_seed_reel():
 	game.build_shop(4)
 	game.refresh()
 	var reel = s.seeds.reel
+	var town = game.cottonwood
+	var shapes: Array = town.plots.batches.keys()
+	var heads: int = town.plots.batches[town.HEAD].instance_count
 	for job in [1,0,2,3]:
 		case_key(KEY_E,true)
 		press("Listen to the class")
@@ -9725,14 +9728,37 @@ func check_seed_reel():
 		assert(game.moving and game.branch_line()==game.east and reel.dates[job]==s.day-1)
 		if job==2: assert(game.porch_music.stream.resource_path==reel.TRACKS[1])
 		game.porch_music.silence()
+		game._process(game.east.arrival-.1)
+		assert(not town.recital[job])
+		game._process(.2)
+		assert(town.recital==reel.dates and town.plots.batches.keys()==shapes)
+		var extra: int = [2,1,4][job]
+		assert(town.plots.batches[town.HEAD].instance_count==heads+extra)
+		var stage = town.plots
 		game._process(game.east.duration+.1)
+		assert(town.plots==stage)
 	await capture("reel-program")
 	press("Watch the reel")
 	assert(ui.page=="" and game.porch_music.playing and game.porch_music.stream.resource_path==reel.TRACKS[1])
-	assert(s.day==29 and game.distance==3.2 and game.porch_music.school_edition()==2)
+	assert(s.day==29 and game.distance==4.13 and game.porch_music.school_edition()==2)
 	game._process(.02)
 	var model = game.cottonwood.plots
 	assert(model.players.active)
 	model.players.perform(model,2,3.85)
+	var guests = model.players.guests
+	for lead in 2:
+		for seconds in [3.85,8.3,14.5,19.2,22.6]:
+			guests.perform(model,lead,seconds)
+			var voice: int = lead if seconds in [3.85,14.5] else 1-lead
+			assert(guests.angles[voice]==(.91 if seconds==19.2 else 0.))
+			assert(guests.angles[1-voice]==.91)
+			if render and seconds!=19.2:
+				for piece in guests.parts[voice]:
+					assert(model.batches[piece[0]].get_instance_transform(piece[1]).is_equal_approx(piece[2]))
+	guests.perform(model,1,3.85)
 	await capture("reel-porch")
+	guests.perform(model,1,8.3)
+	await capture("reel-flute")
 	game.porch_music.silence()
+	model.players.sync(model,game.porch_music,game.camera)
+	assert(guests.angles==[.91,.91] and not model.players.active)
