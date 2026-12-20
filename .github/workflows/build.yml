@@ -170,6 +170,7 @@ jobs:
             build/resume-shelf.png
             build/keepers.png
             build/bindings.png
+            build/ribbon-coda.png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png

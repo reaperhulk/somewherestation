@@ -2289,8 +2289,10 @@ func check_keeps(room,path: String):
 	case_key(KEY_Z)
 	assert(game.at_bindings() and game.at_porch())
 	await capture("bindings")
+	var before: Image
 	if render and (selected.is_empty() or selected.has("bindings")):
 		var photo := root.get_texture().get_image()
+		before = photo
 		for j in 6:
 			var y: float = .569+.61*display.book_height(display.volumes[j])
 			var local := Vector3(display.FIRST_BOOK+display.BOOK_STEP*j,y,.528)
@@ -2339,6 +2341,22 @@ func check_keeps(room,path: String):
 	ui.open("keeps")
 	press("Play Three Ribbons")
 	assert(game.at_bindings() and ui.page=="" and display.trio)
+	display.illuminate(9.1)
+	await capture("ribbon-coda")
+	if render and selected.has("ribbon-coda") and selected.has("bindings"):
+		var after := root.get_texture().get_image()
+		assert(before!=null and before.get_size()==after.get_size())
+		for j in 6:
+			var local := Vector3(display.FIRST_BOOK+display.BOOK_STEP*j,.658,.522)
+			var center := Vector2i(game.camera.unproject_position(display.to_global(local)))
+			var total := 0.
+			for x in range(-7,8):
+				for dy in range(-7,8):
+					var pt := center+Vector2i(x,dy)
+					total += after.get_pixelv(pt).get_luminance()-before.get_pixelv(pt).get_luminance()
+			print("RIBBON ",j+1," light gain ",total/225.)
+			if j in display.order: assert(total/225.>.045)
+			else: assert(absf(total/225.)<.04)
 	case_key(KEY_R,true)
 	assert(not display.tune and display.material_override.get_shader_parameter("solo")==-1)
 	game.muted = true
