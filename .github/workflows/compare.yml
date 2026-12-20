@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, pepper, tickets, engine, presets]
+        options: [porches, edition, pepper, shelf, tickets, engine, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GROUP" in
-            porches|edition|pepper|tickets) name=Linux-reading-rooms ;;
+            porches|edition|pepper|shelf|tickets) name=Linux-reading-rooms ;;
             engine|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
@@ -86,6 +86,9 @@ jobs:
                 /usr/bin/python3 tests/contact_sheet.py "$frame" captures.zip --output "$frame.jpg" --log-preview
               fi
             done
+            if grep -Fxq shelf-excerpt.png names.txt && grep -Fxq traveling-shelf.png names.txt; then
+              /usr/bin/python3 tests/contact_sheet.py shelf captures.zip --output shelf.jpg --log-preview
+            fi
           fi
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -94,5 +97,6 @@ jobs:
             comparison.jpg
             edition.jpg
             pepper.jpg
+            shelf.jpg
           if-no-files-found: error
           compression-level: 0

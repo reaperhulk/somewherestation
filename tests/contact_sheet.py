@@ -15,6 +15,7 @@ GROUPS = {
     "porches": [f"reading-{site}-{light}" for site in range(3) for light in range(2)],
     "edition": ["porch-edition"],
     "pepper": ["pepper"],
+    "shelf": ["traveling-shelf", "shelf-excerpt"],
     "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
     "engine": ["engine", "cab", "office-day", "office-dusk"],
     "presets": [f"view-{tier}-{frame}" for tier in range(3) for frame in (12, 102)],
@@ -47,8 +48,12 @@ def compare(source, group, width):
     if len(names) == 1:
         # Keep fine lettering at native resolution in the single-frame review.
         return load_frame(source, names[0])
+    # Stack the full-width shelf and bookplate to keep the passage legible.
+    columns = 1 if group == "shelf" else 2
+    if columns == 1:
+        width = 1280
     height = width * 9 // 16
-    sheet = Image.new("RGB", (2 * width, height * (len(names) // 2)), "#221c19")
+    sheet = Image.new("RGB", (columns * width, height * (len(names) // columns)), "#221c19")
     for index, name in enumerate(names):
         image = load_frame(source, name)
         if group == "porches":
@@ -64,8 +69,8 @@ def compare(source, group, width):
                 if mean_change < 1:
                     raise ValueError(f"Lighting appears unchanged for {name}")
         image.thumbnail((width, height), Image.Resampling.LANCZOS)
-        x = (index % 2) * width + (width - image.width) // 2
-        y = (index // 2) * height + (height - image.height) // 2
+        x = (index % columns) * width + (width - image.width) // 2
+        y = (index // columns) * height + (height - image.height) // 2
         sheet.paste(image, (x, y))
     return sheet
 
@@ -127,7 +132,7 @@ def main():
     sheet = compare(args.source, args.group, 960)
     sheet.save(args.output, quality=92, optimize=True)
     if args.log_preview:
-        sheet.thumbnail((1280, 1080), Image.Resampling.LANCZOS)
+        sheet.thumbnail((1280, 1440 if args.group == "shelf" else 1080), Image.Resampling.LANCZOS)
         preview = io.BytesIO()
         sheet.save(preview, format="JPEG", quality=85, optimize=True)
         encoded = base64.b64encode(preview.getvalue()).decode("ascii")
