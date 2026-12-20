@@ -2962,6 +2962,7 @@ func run():
 	await check_orchard()
 	await check_bend()
 	await check_limited()
+	await check_canyon()
 	await check_map()
 	await check_counter()
 	await check_branch_jobs()
@@ -8251,3 +8252,101 @@ func check_players():
 	music.silence()
 	game._process(game.branch_line().duration+.1)
 	await create_timer(.2).timeout
+
+func check_canyon():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 10
+	s.level = 2
+	s.stamps = [3,0,1]
+	s.funds = 200
+	game.build_shop(2)
+	game.refresh()
+	assert(game.bluff and game.bend_stop and not game.east)
+	for i in 2:
+		if i:
+			s.stamps = [3,3,3]
+			game.act(4)
+			assert(s.level==3)
+		ui.reserve(0,2-2*i)
+		ui.reserve(1,2*i)
+		assert(not game.Through.mail_ready(s))
+		ui.choose(2)
+		s.album.selected = 0
+		game.run_mail()
+		assert(not game.moving)
+		s.album.selected = -1
+		if i: case_key(KEY_B,true)
+		else: case_key(KEY_6)
+		press("Canyon Mail")
+		assert(ui.page=="canyon" and game.Through.mail_ready(s))
+		ui.close()
+		case_key(KEY_A)
+		await capture("canyon-map-%d"%i)
+		press("Canyon Mail")
+		await capture("canyon-ticket-%d"%i)
+		var day: int = s.day
+		var funds: int = s.funds+s.quote()
+		press("Listen to Two Postmarks")
+		assert(game.porch_music.playing and absf(game.porch_music.stream.get_length()-29.5)<.01)
+		press("Stop music")
+		game.record_train = true
+		press("Run the Mail")
+		game.record_train = false
+		assert(game.porch_music.playing and game.porch_music.stream.resource_path=="res://audio/postmarks.ogg")
+		await create_timer(.2).timeout
+		game.porch_music.silence()
+		var line = game.canyon
+		assert(line.arrival>5.7 and line.arrival<7.1 and line.second>19.8 and line.second<21.2)
+		var north = game.bend_stop
+		assert(game.branch_line()==line and line.active and game.follow)
+		assert(line.route==game.bluff.route and line.rail==game.bluff.rail)
+		assert(absf(line.duration-29.5)<.1)
+		assert(s.day==day+1 and s.funds==funds and s.bluff_street.dates[2+i*2]==day)
+		assert("Canyon Mail" in s.register.entries[0].notes[0] and s.little.dates.is_empty())
+		var last := 0.
+		for frame in 601:
+			var d: float = line.mileage(frame/600.)
+			assert(d>=last-.001 and d-last<.41)
+			last = d
+		assert(absf(line.local_offset(last,game.PARKED)-game.path.get_baked_length())<.01)
+		game._process(line.arrival+1.3)
+		var first = game.loading[1-i]
+		var next = game.loading[i]
+		assert(first.car.slide_amount==1. and next.landed<0. and game.bluff.open)
+		assert(absf(first.car.position.x+23.7)<.03 and ui.actions[3].text.begins_with("Red Bluff"))
+		case_key(KEY_A)
+		var chart = ui.ride_map
+		assert(chart.names==["Red Bluff","Silver Bend","Somewhere"] and chart.next==0)
+		assert(chart.stops[0].distance_to(chart.project(first.car.position))<.1)
+		await capture("canyon-west-%d"%i)
+		game._process(2.)
+		assert(chart.next==1 and ui.actions[3].text=="To Silver Bend")
+		var file := "user://canyon-%d.cfg"%OS.get_process_id()
+		assert(s.save_game(file,1)==OK)
+		var restored = preload("res://service.gd").new()
+		assert(restored.try_restore(file)==1 and restored.day==day+1 and restored.funds==funds)
+		assert(restored.register.entries[0].notes==s.register.entries[0].notes)
+		assert(restored.bluff_street.dates==s.bluff_street.dates)
+		DirAccess.remove_absolute(file)
+		game._process(line.second-line.arrival-2.)
+		assert(next.car.position.distance_to(north.STOP)<.02)
+		assert(next.car.outer_amount==1. and next.car.slide_amount==0. and not game.bluff.open)
+		assert(chart.next==1 and chart.stops[1].distance_to(chart.project(next.car.position))<.1)
+		assert(ui.actions[3].text.begins_with("Silver Bend"))
+		chart.platform.pressed.emit()
+		assert(game.focus==chart.LIFT)
+		await capture("canyon-lift-%d"%i)
+		chart.engine.pressed.emit()
+		case_key(KEY_A)
+		game._process(2.3)
+		assert(north.lift.height==north.lift.HIGH and north.lift.span==1.)
+		await capture("canyon-top-%d"%i)
+		game._process(line.duration)
+		assert(not game.moving and not game.branch_line() and not game.westbound() and not north.active)
+		assert(north.lift.height==north.lift.LOW and next.car.outer_amount==0.)
+		assert(first.landed<0. and next.landed<0. and not game.cargo.docked)

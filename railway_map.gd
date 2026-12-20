@@ -78,6 +78,9 @@ func build(ui, songs: bool):
 			if game.bluff and game.east:
 				var both: bool = game.Through.eligible(s)
 				link(ui,routes,"Valley Limited   •   "+("Ready" if both else "39 s"),"limited",both)
+			if game.bluff and laid[2]:
+				var mail: bool = game.Through.mail_ready(s)
+				link(ui,routes,"Canyon Mail   •   "+("Ready" if mail else "29½ s"),"canyon",mail)
 			if s.stamps[1]==3: link(ui,routes,"Orchard    /    %d of 6"%s.orchard.count(),"orchard")
 		if game.bluff and game.east:
 			var school := row(ui)

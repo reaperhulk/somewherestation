@@ -4,6 +4,8 @@ const West = preload("res://red_bluff.gd")
 const East = preload("res://cottonwood_line.gd")
 var west: West
 var east: East
+const Bend = preload("res://silver_bend.gd")
+var bend: Bend
 var second := 0.
 var second_stop := 0.
 
@@ -26,17 +28,38 @@ func build(game):
 	add_child(rail)
 	rail.build(oval,game.scenery.track,game.PARKED,game.CAR_OFFSETS,west,east)
 
+# Silver Bend sits on the return arc of the western route. Borrow
+# both the baked curve and its existing pool of wheel sounds.
+static func mail_ready(s) -> bool:
+	return West.eligible(s) and s.stamps[2]>0 and 2 in s.manifest
+
+func build_mail(game):
+	west = game.bluff
+	bend = game.bend_stop
+	track.free()
+	track = null
+	rail.free()
+	rail = west.rail
+	route = west.route
+	extra = west.extra
+	duration = west.duration+DWELL
+
 func start(game):
 	west.start(game)
-	east.start(game)
 	active = true
 	stop = west.stop
 	arrival = west.arrival
-	second_stop = east.stop+west.extra
-	second = east.arrival+west.duration-14.
+	if bend:
+		bend.start(game)
+		second_stop = bend.stop+west.extra
+		second = bend.arrival+west.duration-14.
+	else:
+		east.start(game)
+		second_stop = east.stop+west.extra
+		second = east.arrival+west.duration-14.
 
 func local_offset(progress: float, parked: float) -> float:
-	return west.local_offset(progress,parked) if progress<east.departure+west.extra-parked else east.local_offset(progress-west.extra,parked)
+	return west.local_offset(progress,parked) if bend or progress<east.departure+west.extra-parked else east.local_offset(progress-west.extra,parked)
 
 # Keep each platform's camera and animation clock relative to its bell.
 func east_time(t: float) -> float:
@@ -111,3 +134,32 @@ static func page(ui):
 	ui.button(row,"Music of the Limited",ui.open.bind("limited_music")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"The Little Limited    /    %d of 6 tickets"%s.little.dates.size(),ui.open.bind("little")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back",ui.close,ui.INK)
+
+static func play_mail(game):
+	game.porch_music.begin(game,load("res://audio/postmarks.ogg"))
+
+static func mail_page(ui):
+	var s = ui.s
+	ui.heading("The Canyon Mail")
+	ui.copy("Cross the creek to Red Bluff, then stop below Silver Bend. The other car opens on the far side for the cable lift. The trip earns both fares in one day.")
+	ui.button(ui.sheet,"Red Bluff freight    /    Silver Bend passengers",ui.preview_route.bind(6))
+	if s.level>=3:
+		ui.button(ui.sheet,"Red Bluff passengers    /    Silver Bend freight",ui.preview_route.bind(2))
+	else:
+		ui.copy("Build the Copper Hotel to take Red Bluff passengers.")
+	if s.album.selected>=0: ui.copy("Take the local for the timed photograph.")
+	elif mail_ready(s):
+		var cargo: bool = s.manifest[1]==0
+		ui.copy("First the "+("boxcar" if cargo else "coach")+" at the dock. Then "+("passengers" if cargo else "freight")+" ride the lift into the square.")
+	else: ui.copy("Choose a pair in the planner, book both fares and fill the tender.")
+	var label := "Run the Mail    •    29½ seconds"
+	if mail_ready(s): label += "    +$%d"%s.quote()
+	ui.button(ui.sheet,label,ui.game.run_mail,ui.RED).disabled = not mail_ready(s)
+	var music = ui.game.porch_music
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	var song = ui.button(row,"Listen to Two Postmarks",play_mail.bind(ui.game))
+	song.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	song.disabled = music.unavailable(ui.game)
+	ui.button(row,"Stop music",music.silence)
+	ui.button(ui.sheet,"Back to the station",ui.close,ui.INK)

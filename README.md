@@ -137,6 +137,21 @@ The second Cottonwood stamp opens the **east line**. The rock cut behind the tun
 
 Press **4** for the 14-second local at the same fare. Timed album photographs use the local. As on other services, departure saves the delivery and reloading brings you back to the depot.
 
+### Take the Canyon Mail
+
+Build the **general store** and complete the **Silver Bend bandstand**. Open **A → Canyon Mail** from the station, or find it on the **6** and **Shift B** timetables. Choose a pair to preview it in the planner. Book both fares, fill the tender and choose **Canyon Mail → Run the Mail**. The train takes about 29½ seconds.
+
+| Passengers | Freight | Red Bluff dock | Silver Bend lift |
+| --- | --- | --- | --- |
+| Silver Bend | Red Bluff | Open Ramón’s tin shop | Take the party to the square |
+| Red Bluff | Silver Bend | Open Elena’s bakery | Raise freight to the square |
+
+The second booking needs the **Copper Hotel**. The line follows the western trestles and stops again on the return curve. The train opens the opposite side of the second booked car at Silver Bend. Press **A** during the trip to follow both stops and watch the lift. **F** returns to the train from a platform view.
+
+The trip pays both fares once, advances one day and records the service in the register. It counts as a western trip for Bluff Street work. A saved trip resumes back at the depot with its earnings and deliveries recorded.
+
+Choose **Listen to Two Postmarks** on the timetable to hear the train’s two-step. Listen for the cornet picking up the guitar phrase after Red Bluff. Both stops have a pause for the bell.
+
 ### Ride the Valley Limited
 
 Build the **general store** and finish Cottonwood’s **schoolhouse**. Press **6 → Valley Limited** or **Shift E → Valley Limited** to preview a through booking. Choose the pairing, confirm it in the planner and fill the tender. Return to either timetable and choose **Valley Limited → Run through**.
@@ -1080,6 +1095,8 @@ The Linux sound test covers both pencil marks, page turns, punches, unfolding, o
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
 Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
+
+Run `python3 tests/canyon_music.py` with NumPy and FFmpeg to rebuild *Two Postmarks*. It checks the decoded duration, peaks and pauses around the bells for both car positions.
 
 Run `python3 tests/play_music.py` with NumPy and FFmpeg with libvorbis to regenerate the nine theater recordings. It checks the decoded length, peak levels, both bell windows, shared openings and distinct endings.
 

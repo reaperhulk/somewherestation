@@ -373,7 +373,7 @@ func serve(index: int) -> bool:
 	done |= 1<<index
 	return true
 
-func dispatch(west := false, east := false) -> int:
+func dispatch(west := false, east := false, canyon := false) -> int:
 	if done != 7:
 		return 0
 	var charges := {}
@@ -385,6 +385,7 @@ func dispatch(west := false, east := false) -> int:
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
+	if canyon: notes.append("Canyon Mail    •    Red Bluff and Silver Bend")
 	players.travel(self,west,east,notes)
 	exchange.travel(self,notes)
 	if west and east:

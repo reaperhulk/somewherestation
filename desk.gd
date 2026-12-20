@@ -979,6 +979,8 @@ func open(which: String):
 			s.little.requests.note(self,school_guest)
 		"clockwork":
 			s.little.chapter(self,box_part)
+		"canyon":
+			game.Through.mail_page(self)
 		"limited_music":
 			game.Through.music_page(self)
 		"limited":
@@ -1058,6 +1060,7 @@ func open(which: String):
 			var switches := HBoxContainer.new()
 			sheet.add_child(switches)
 			button(switches,"Work the creek switch",work_switch).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if s.stamps[2]: button(switches,"Canyon Mail",open.bind("canyon")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if game.east: button(switches,"Valley Limited",open.bind("limited")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var destinations := HBoxContainer.new()
 			sheet.add_child(destinations)

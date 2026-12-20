@@ -36,6 +36,7 @@ const East = preload("res://cottonwood_line.gd")
 var east: East
 const Through = preload("res://through_train.gd")
 var through: Through
+var canyon: Through
 const Clockwork = preload("res://clockwork.gd")
 var music_box: Clockwork
 const Bend = preload("res://silver_bend.gd")
@@ -445,7 +446,21 @@ func run_through():
 	engine_view()
 	update_view()
 
+func run_mail():
+	if moving or not bluff or not bend_stop or not Through.mail_ready(service): return
+	desk.close()
+	if not canyon:
+		canyon = Through.new()
+		add_child(canyon)
+		canyon.build_mail(self)
+	canyon.start(self)
+	act(3)
+	if (persist or record_train) and moving: Through.play_mail(self)
+	engine_view()
+	update_view()
+
 func branch_line() -> Branch:
+	if canyon and canyon.active: return canyon
 	if through and through.active: return through
 	if bend_stop and bend_stop.active: return bend_stop
 	if east and east.active: return east
@@ -584,7 +599,7 @@ func act(i):
 			if i==2:
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
-	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active):
+	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active):
 		clear_dance()
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
@@ -2178,8 +2193,11 @@ func position_train():
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
 	if west and bluff.juniper and bluff.party:
 		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
-	if branch and branch==bend_stop:
-		bend_stop.lift.transfer(loading[branch.car-2],journey*branch.duration-branch.arrival,branch.rail if audible else null)
+	if branch and (branch==bend_stop or branch==canyon):
+		var pool = branch.rail if audible else null
+		var at := journey*branch.duration
+		if branch==canyon: unload_at(bluff,at-branch.arrival,pool)
+		bend_stop.lift.transfer(loading[bend_stop.car-2],at-(canyon.second if branch==canyon else branch.arrival),pool)
 	elif branch and not (west and bluff.juniper):
 		var pool = branch.rail if audible else null
 		if branch==through:
@@ -2256,7 +2274,9 @@ func update_view():
 	var heading := yaw
 	var limited := through!=null and through.active
 	if bend_stop and not conductor: bend_stop.lift.visible = not (limited and follow)
-	var west_t := through.west_time(journey) if limited else journey
+	var mail := canyon!=null and canyon.active
+	var west_t := through.west_time(journey) if limited else (canyon.west_time(journey) if mail else journey)
+	var bend_t := (journey*canyon.duration-canyon.second+bend_stop.arrival)/bend_stop.duration if mail else journey
 	var east_t := through.east_time(journey) if limited else journey
 	if follow:
 		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
@@ -2267,7 +2287,10 @@ func update_view():
 			# Ease the bearing as well as the target onto the booked car.
 			var line := branch
 			var clock := journey
-			if limited:
+			if mail:
+				line = bluff if journey*canyon.duration<(canyon.arrival+canyon.DWELL+canyon.second)*.5 else bend_stop
+				clock = west_t if line==bluff else bend_t
+			elif limited:
 				line = bluff if journey<.5 else east
 				clock = west_t if line==bluff else east_t
 			var weight := line.stop_weight(clock)
@@ -2308,7 +2331,7 @@ func update_view():
 			elevation = pitch if bluff.car==2 else minf(1.3,pitch+.16)
 			view_distance = maxf(2.1,distance*.47)
 	if bend_stop and bend_stop.active and follow and not (pilot_mode or cab_view or running_gear):
-		var at := journey*bend_stop.duration-bend_stop.arrival
+		var at := bend_t*bend_stop.duration-bend_stop.arrival
 		var weight := smoothstep(-2.8,0.,at)*(1.-smoothstep(4.94,6.14,at))
 		var rise := smoothstep(2.12,3.46,at)
 		var walk := smoothstep(3.49,5.14,at)
@@ -2383,7 +2406,7 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 			desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
 		if branch!=bluff or bluff.juniper or not bluff.rack: play_effect(preload("res://audio/bell.wav"))
 	if previous<leave and journey>=leave and journey<1.:
-		desk.actions[3].text = "To Cottonwood" if onward else "Returning"
+		desk.actions[3].text = ("To Silver Bend" if canyon and canyon.active else "To Cottonwood") if onward else "Returning"
 		engine_bell.pull(true)
 
 func advance_light(delta: float):
@@ -2442,9 +2465,9 @@ func _process(delta):
 		if photo:
 			journey = service.album.SECONDS[slot]/14.0
 		if branch:
-			if branch==through:
-				stop_events(bluff,previous,through.arrival,through.duration,true)
-				stop_events(east,previous,through.second,through.duration,false)
+			if branch is Through:
+				stop_events(bluff,previous,branch.arrival,branch.duration,true)
+				stop_events(bend_stop if branch==canyon else east,previous,branch.second,branch.duration,false)
 			else:
 				stop_events(branch,previous,branch.arrival,branch.duration,false)
 		if previous<0.5 and journey>=0.5 and journey<1.0 and near_clock():
@@ -2459,18 +2482,19 @@ func _process(delta):
 			if branch:
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-branch.extra)
-				if branch==bend_stop:
-					cars[branch.car].slide_outer(0.)
+				if branch==bend_stop or branch==canyon:
+					bend_stop.active = false
+					cars[bend_stop.car].slide_outer(0.)
 					bend_stop.lift.raise_to(bend_stop.lift.LOW)
 					bend_stop.lift.extend_bridge(0.)
-				if branch==through:
+				if branch is Through:
 					for seq in loading: seq.return_home(scenery.mail_batch.mesh.material)
-					east.active = false
+					if branch==through: east.active = false
 					bluff.active = false
 				elif branch!=bluff or not bluff.juniper:
 					loading[branch.car-2].return_home(scenery.mail_batch.mesh.material)
 				branch.active = false
-			if branch and (branch==bluff or branch==through):
+			if branch and (branch==bluff or branch is Through):
 				if bluff.neighbors: bluff.neighbors.stop_visit()
 				if bluff.party: bluff.party.stop_visit()
 				bluff.juniper = false

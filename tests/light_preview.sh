@@ -43,3 +43,4 @@ for score in audio/brass_[012][012][012].ogg audio/play_[012]_[012].ogg; do
   stem=$(basename "$score" .ogg)
   ffmpeg -v error -y -i "$score" -b:a 192k -metadata album="Somewhere Station" "build/listen-$stem.mp3"
 done
+ffmpeg -v error -y -i audio/postmarks.ogg -b:a 192k -metadata title="Two Postmarks" -metadata album="Somewhere Station" build/postmarks.mp3

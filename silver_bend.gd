@@ -70,6 +70,7 @@ func timetable(ui):
 	elif not eligible(s): ui.copy("Book passengers or freight for Silver Bend, fill the other car and top up the tender.")
 	else: ui.copy("The "+("boxcar" if s.manifest[1]==2 else "coach")+" stops below the bandstand. The local pays the same fare.")
 	ui.button(ui.sheet,"Stop at Silver Bend    •    17 seconds"+("    +$%d"%s.quote() if s.done==7 else ""),ui.game.run_bend,ui.RED).disabled = not eligible(s)
+	if stage>0 and ui.game.bluff: ui.button(ui.sheet,"Canyon Mail    /    via Red Bluff",ui.open.bind("canyon"))
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"Visit the square",ui.view.bind(ui.game.bend_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
