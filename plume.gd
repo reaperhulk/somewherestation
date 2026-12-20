@@ -13,6 +13,43 @@ var phase := 0.0
 var pulses := 0
 var drains := 0
 
+const MOUTH := preload("res://metalwork.gd").WHISTLE
+# Seconds from valve opening. The second greeting starts at .37 in sound.py.
+const GREETING := [0.,.05,.10,.145,.37,.42,.47,.52,.57,.60]
+const DEPARTURE := [0.,.06,.12,.18,.24,.30,.36,.42,.48,.54,.60,.66,.72,.78,.84,.90,.96,1.02,1.08]
+var blows := []
+var opened := 0.
+var whistle_index := 0
+var busy_until := 0.
+var greeting := false
+var lever := 0.
+
+func valve_angle() -> float:
+	var t := clock-opened
+	if greeting and t>=.37: t -= .37
+	var end := (.145 if clock-opened<.37 else .23) if greeting else 1.1
+	return .33*smoothstep(0.,.045,t)*(1.-smoothstep(end,end+.075,t))
+
+func pull(short_call: bool):
+	greeting = short_call
+	blows = GREETING if short_call else DEPARTURE
+	opened = clock
+	busy_until = clock+(.89 if short_call else 2.)
+	whistle_index = 0
+
+func vent(delta: float, engine: Transform3D):
+	var a := previous*MOUTH
+	var b := engine*MOUTH
+	var wind := (b-a)/maxf(delta,.001)
+	wind.y = 0.
+	while whistle_index<blows.size():
+		var born: float = opened+blows[whistle_index]
+		if born>clock: break
+		whistle_index += 1
+		var age := clock-born
+		if age>=.48: continue
+		release(a.lerp(b,clampf(1.-age/maxf(delta,.001),0.,1.)),born,3.,wind)
+
 func _ready():
 	top_level = true
 	global_transform = Transform3D.IDENTITY
@@ -76,5 +113,6 @@ func advance(delta: float, engine: Transform3D, angle: float, starting: bool):
 				var port := pose*Vector3(-1.22,0.49,side*0.73)
 				release(port,born,2,pose.basis*Vector3(-0.68,0,side*0.74))
 				drains += 1
+	if whistle_index<blows.size(): vent(delta,engine)
 	phase = angle
 	previous = engine

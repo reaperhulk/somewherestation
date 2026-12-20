@@ -132,9 +132,9 @@ func check_trip():
 	var far: PackedVector3Array = metal.distant.get_faces()
 	var far_bell := 13*12*2+2*10*19
 	var far_roof := far_bell+bell_faces+12*6+12*19
-	assert(far.size()==(far_roof+222)*3 and metal.distant.get_surface_count()==1)
+	assert(far.size()==(far_roof+222+42)*3 and metal.distant.get_surface_count()==1)
 	assert(far.slice(far_bell*3,(far_bell+bell_faces)*3)==brass.slice((stack+rivets+domes)*3,fittings*3))
-	assert(far.slice(far_roof*3)==brass.slice(roof*3,pipes*3))
+	assert(far.slice(far_roof*3,(far_roof+222)*3)==brass.slice(roof*3,pipes*3))
 	for i in range(0,far.size(),3):
 		assert(Plane(far[i],far[i+1],far[i+2]).normal.is_normalized())
 		if i>=(far_bell+bell_faces)*3 and i<(far_bell+bell_faces+12*6)*3:
@@ -144,7 +144,8 @@ func check_trip():
 	var bezel := pipes+2*per_side
 	var runners := bezel+24*18+8*18
 	var strip := 14+6*18
-	assert(brass.size()/3==runners+2*strip)
+	var pipe_start := runners+2*strip
+	assert(brass.size()/3==pipe_start+290+80)
 	var seam := {}
 	var screws := 0
 	var peak := 0.
@@ -163,6 +164,11 @@ func check_trip():
 				offset.y = 0.
 				assert(offset.length()>0.29 and offset.length()<0.302)
 				band |= 1<<posmod(floori(Vector2(offset.x,offset.z).angle()*16/TAU),16)
+			elif i>=(pipe_start+290)*3:
+				assert(v.x>.115 and v.x<.54 and v.y>1.8 and v.y<2.14 and v.z>0. and v.z<.18)
+			elif i>=pipe_start*3:
+				assert(Vector2(v.x-metal.WHISTLE.x,v.z).length()<.077)
+				assert(v.y>=2.038 and v.y<=2.409)
 			elif i>=runners*3:
 				var side := -1 if i<(runners+strip)*3 else 1
 				assert(v.y>=.242 and v.y<=.319 and v.z*side>=0. and absf(v.z)<.70)
@@ -292,6 +298,8 @@ func check_trip():
 	assert(game.follow)
 	assert(not game.scenery.mesas.visible)
 	var whistle = game.rail_sound
+	assert(whistle.valve.position==metal.WHISTLE)
+	check_whistle(game)
 	assert(whistle.valve.get_parent()==game.cars[0] and whistle.wall.get_parent()==whistle)
 	game.record_train = true
 	var bell = game.engine_bell
@@ -1514,3 +1522,36 @@ func check_rack(game) -> bool:
 	game.camera.position = origin
 	rack.free()
 	return true
+
+func check_whistle(game):
+	var plume = preload("res://plume.gd").new()
+	game.add_child(plume)
+	var pose: Transform3D = game.cars[0].transform
+	plume.prime(pose)
+	for fps in [12,60,120]:
+		for short_call in [true,false]:
+			plume.pull(short_call)
+			var count := 0
+			for frame in fps*2:
+				var elapsed: float = float(frame+1)/fps
+				plume.advance(1./fps,pose,0.,false)
+				if short_call and elapsed>.16 and elapsed<.36:
+					assert(plume.whistle_index==4)
+				if short_call and elapsed>.225 and elapsed<.37: assert(plume.valve_angle()==0.)
+				if elapsed>.05 and elapsed<.14: assert(plume.valve_angle()>.32)
+				if elapsed>.45 and elapsed<.59: assert(plume.valve_angle()>.32)
+				if elapsed>1.2: assert(plume.valve_angle()==0.)
+				assert(plume.whistle_index>=count)
+				count = plume.whistle_index
+			assert(count==(10 if short_call else 19))
+	plume.pull(true)
+	plume.advance(.08,pose,0.,false)
+	assert(plume.whistle_index==2)
+	plume.pull(false)
+	assert(plume.whistle_index==0 and plume.blows==plume.DEPARTURE)
+	# A large time step must discard stale vapor without filling the pool.
+	plume.next_wisp = plume.clock+5.
+	var before: int = plume.cursor
+	plume.advance(2.,pose,0.,false)
+	assert(plume.cursor==before and plume.whistle_index==19)
+	plume.free()

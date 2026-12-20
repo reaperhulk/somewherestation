@@ -779,6 +779,26 @@ func run():
 			await capture("engine-bell-%d"%swing)
 		bell.advance(1.,false)
 		assert(bell.casting.get_instance_shader_parameter("bell_pose")==Vector4(1,0,1,0))
+		var pipe = game.cars[0].metalwork
+		game.focus = game.cars[0].transform*(pipe.WHISTLE+Vector3.UP*.033)
+		game.yaw = game.cars[0].rotation.y-.46
+		game.pitch = .115
+		game.distance = 1.62
+		game.update_view()
+		await capture("whistle-rest")
+		case_key(KEY_X)
+		game.advance_steam(.14)
+		assert(pipe.get_instance_shader_parameter("valve_pose").y>.31)
+		await capture("whistle-first")
+		case_key(KEY_X)
+		game.advance_steam(.18)
+		assert(pipe.get_instance_shader_parameter("valve_pose")==Vector2.RIGHT)
+		await capture("whistle-gap")
+		game.advance_steam(.21)
+		assert(pipe.get_instance_shader_parameter("valve_pose").y>.31)
+		await capture("whistle-second")
+		game.advance_steam(.61)
+		assert(pipe.get_instance_shader_parameter("valve_pose")==Vector2.RIGHT)
 		game.number_seven()
 	case_key(KEY_N)
 	assert(game.running_gear and game.follow)

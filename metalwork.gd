@@ -96,6 +96,7 @@ func build(reduced: bool) -> ArrayMesh:
 		for side in [-1,1]: feedwater(tool,side)
 		lamp_bezel(tool)
 		for side in [-1,1]: runner(tool,side)
+	whistle(tool,reduced)
 	tool.index()
 	return tool.commit()
 
@@ -259,3 +260,30 @@ func lamp_bezel(tool: SurfaceTool):
 		var angle := (i+.5)*TAU/8.
 		var center := GLASS+Vector3(-.005,.139*sin(angle),.139*cos(angle))
 		spin(tool,0.,[[0.,.007,BRONZE],[.004,.0055,"ffe39e"],[.004,0.]],6,Transform3D(front,center))
+
+# The narrow throat between the cup and the bell sits above the steam dome.
+const WHISTLE := Vector3(.145,2.189,0.)
+func whistle(tool: SurfaceTool, reduced: bool):
+	if reduced:
+		spin(tool,WHISTLE.x,[[2.04,.046,BRONZE],[2.16,.035,GILT],
+			[2.183,.072,BRONZE],[2.358,.069,GILT],[2.385,0.]],6)
+		return
+	spin(tool,WHISTLE.x,[
+		[2.039,.069,BRONZE],[2.063,.067,GILT],[2.072,.03,BRONZE],
+		[2.118,.03,GILT],[2.128,.057,BRONZE],[2.166,.074,GILT],
+		[2.179,.074,BLACK],[2.179,.021,STEEL],[2.207,.021,BLACK],
+		[2.207,.069,GILT],[2.346,.069,BRONZE],[2.355,.076,GILT],
+		[2.37,.071,BRONZE],[2.385,.023,GILT],[2.408,.02,GILT],[2.408,0.]],10)
+	# Cross shaft on the engineer's side. The link ends just outside the dome.
+	var pivot := Vector3(WHISTLE.x,2.102,.156)
+	var shaft := Transform3D(Basis(Vector3.RIGHT,PI/2),pivot)
+	spin(tool,0.,[[-.14,.016,BRONZE],[-.028,.016,GILT],[-.021,.028,BRONZE],[.017,.028,GILT],[.017,0.]],6,shaft)
+	var eye := Vector3(.252,1.961,.156)
+	var link := eye-pivot
+	moving_part = .82
+	spin(tool,0.,[[0.,.015,STEEL],[link.length(),.011]],6,Transform3D(Basis(Quaternion(Vector3.UP,link.normalized())),pivot))
+	spin(tool,0.,[[-.015,.022,BRONZE],[.015,.022,GILT],[.015,0.]],6,Transform3D(shaft.basis,eye))
+	var cord := Vector3(.524,1.812,.156)-eye
+	moving_part = .92
+	spin(tool,0.,[[0.,.006,"aa7942"],[cord.length(),.006]],4,Transform3D(Basis(Quaternion(Vector3.UP,cord.normalized())),eye))
+	moving_part = 1.

@@ -97,7 +97,7 @@ func fit_whistle(engine: Node3D):
 	valve = AudioStreamPlayer3D.new()
 	wall = AudioStreamPlayer3D.new()
 	engine.add_child(valve)
-	valve.position = Vector3(0.4,1.84,0)
+	valve.position = preload("res://metalwork.gd").WHISTLE
 	valve.unit_size = 12
 	valve.volume_db = -12
 	valve.max_db = -11

@@ -393,8 +393,11 @@ func store_progress() -> bool:
 	return true
 
 func whistle(short_call := false):
-	if (persist or record_train) and not muted:
-		rail_sound.whistle(short_call)
+	var audible := (persist or record_train) and not muted
+	var smoke = mechanism.smoke
+	if short_call and (rail_sound.valve.playing if audible else smoke.clock<smoke.busy_until): return
+	smoke.pull(short_call)
+	if audible: rail_sound.whistle(short_call)
 
 # A page can settle while the punch closes. Skip excess taps rather
 # than cutting a sample in half or taking over the station bell.
@@ -2826,7 +2829,13 @@ func _process(delta):
 
 func advance_steam(delta: float):
 	mechanism.smoke.advance(delta,cars[0].transform,mechanism.phase,(moving or special!=null) and journey<0.12)
-	woodsmoke.set_shader_parameter("clock",mechanism.smoke.clock)
+	var smoke = mechanism.smoke
+	if smoke.clock<smoke.busy_until or smoke.lever:
+		var turn: float = smoke.valve_angle()
+		if turn!=smoke.lever:
+			smoke.lever = turn
+			cars[0].metalwork.set_instance_shader_parameter("valve_pose",Vector2.from_angle(turn))
+	woodsmoke.set_shader_parameter("clock",smoke.clock)
 
 # The project is read-only inside an exported app. Keep developer
 # captures in build/ and packaged captures beside the player's save.

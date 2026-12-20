@@ -7,10 +7,11 @@ varying flat vec4 cloud;
 
 void vertex() {
 	float age = clock - INSTANCE_CUSTOM.x;
+	bool whistle = INSTANCE_CUSTOM.y > 2.5;
 	bool jet = INSTANCE_CUSTOM.y > 1.5;
 	bool beat = INSTANCE_CUSTOM.y > 0.5;
 	float seed = INSTANCE_CUSTOM.z;
-	float t = age / (jet ? 0.58 : 1.25);
+	float t = age / (whistle ? 0.48 : (jet ? 0.58 : 1.25));
 	cloud = vec4(t, seed, jet ? 1.0 : 0.0, beat ? 1.0 : 0.0);
 	if (t >= 1.0 || t < 0.0) {
 		POSITION = vec4(2.,2.,2.,1.);
@@ -19,7 +20,13 @@ void vertex() {
 		float swirl = seed*6.283 + t*2.2;
 		vec3 center = MODEL_MATRIX[3].xyz;
 		float width;
-		if (jet) {
+		if (whistle) {
+			// A narrow jet expands around the brass lip and drifts aft.
+			center += MODEL_MATRIX[2].xyz*INSTANCE_CUSTOM.w*.13*(1.-exp(-age/.13));
+			center.y += .045 + spread*.73;
+			center.xz += vec2(.24,-.06)*t*t + vec2(cos(swirl),sin(swirl))*t*.12;
+			width = .15 + spread*(.43+.15*seed);
+		} else if (jet) {
 			center += MODEL_MATRIX[2].xyz*spread*0.83;
 			center.y += t*(0.58*t-0.24);
 			width = 0.22+spread*0.87;
