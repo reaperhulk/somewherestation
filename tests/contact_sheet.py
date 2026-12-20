@@ -69,6 +69,20 @@ def compare(source, group, width):
     return sheet
 
 
+def compare_baseline(source, previous, group):
+    """Compare decoded pixels, independent of PNG encoders or metadata."""
+    for name in GROUPS[group]:
+        current = load_frame(source, name)
+        last = load_frame(previous, name)
+        if current.size != last.size:
+            print(f"{name} dimensions changed from {last.size} to {current.size}")
+            continue
+        difference = ImageChops.difference(current, last)
+        stats = ImageStat.Stat(difference)
+        peak = max(high for low, high in difference.getextrema())
+        print(f"{name:18} change vs previous capture  mean {sum(stats.mean)/3:.6f}  peak {peak}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=GROUPS)
@@ -76,7 +90,10 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("comparison.jpg"))
     parser.add_argument("--log-preview", action="store_true",
                         help="Include a compact JPEG for text-only job log readers")
+    parser.add_argument("--baseline", type=Path, help="Compare RGB pixels to a second ZIP or build directory")
     args = parser.parse_args()
+    if args.baseline:
+        compare_baseline(args.source, args.baseline, args.group)
     sheet = compare(args.source, args.group, 960)
     sheet.save(args.output, quality=92, optimize=True)
     if args.log_preview:

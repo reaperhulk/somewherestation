@@ -50,13 +50,14 @@ jobs:
             endpoint="$endpoint/runs/$REQUESTED"
           fi
           # Only inspect captures created by this repository on main.
-          row=$(gh api "$endpoint/artifacts?name=$name&per_page=100" |
+          gh api "$endpoint/artifacts?name=$name&per_page=100" |
             jq -r --arg name "$name" --argjson repo "$GITHUB_REPOSITORY_ID" '
               [.artifacts[] | select(.name == $name and (.expired | not)
                 and .workflow_run.head_branch == "main"
                 and .workflow_run.head_repository_id == $repo)]
-              | max_by(.created_at) | select(. != null)
-              | [.id,.workflow_run.id,.workflow_run.head_sha] | @tsv')
+              | sort_by(.created_at) | reverse | .[:2][]
+              | [.id,.workflow_run.id,.workflow_run.head_sha] | @tsv' > matched.tsv
+          row=$(head -1 matched.tsv)
           if [[ -z "$row" ]]; then
             echo "::error::No matching main capture. Check the Railway run and its artifact retention."
             exit 1
@@ -65,10 +66,17 @@ jobs:
           echo "Using $name from $sha (run $run)"
           echo "[$name for $sha]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run/artifacts/$id)" >> "$GITHUB_STEP_SUMMARY"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > captures.zip
+          if [[ "$name" == Linux-preview && -z "$REQUESTED" && $(wc -l < matched.tsv) -eq 2 ]]; then
+            read -r prev oldrun oldsha < <(tail -1 matched.tsv)
+            echo "Baseline $name from $oldsha (run $oldrun)"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$prev/zip" > baseline.zip
+          fi
       - name: Check and pair the views
         run: |
           /usr/bin/python3 -c "import PIL.Image" || (sudo apt-get update -qq && sudo apt-get install -y python3-pil)
-          /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview
+          args=()
+          if [[ -f baseline.zip ]]; then args+=(--baseline baseline.zip); fi
+          /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview "${args[@]}"
           if [[ "$GROUP" == porches ]] && unzip -Z1 captures.zip | grep -Fxq porch-edition.png; then
             /usr/bin/python3 tests/contact_sheet.py edition captures.zip --output edition.jpg --log-preview
           fi
