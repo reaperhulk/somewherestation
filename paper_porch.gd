@@ -67,6 +67,7 @@ func install(proof, dusk: float):
 		var stain := ShaderMaterial.new()
 		stain.shader = preload("res://paper_porch.gdshader")
 		stain.set_shader_parameter("grain",load("res://art/timber.png"))
+		stain.set_shader_parameter("coat",load("res://art/rolled_steel.png"))
 		stain.set_shader_parameter("horizon",load("res://art/horizon.png"))
 		stain.set_shader_parameter("paper",load("res://art/penny_whistle.png"))
 		stain.set_shader_parameter("flame",LAMP)
@@ -196,17 +197,17 @@ func sleeping_dog():
 	oval(Vector3(.196,.604,.619),Vector3(.181,.032,.038),"75351e",.06)
 	oval(Vector3(.044,.598,.621),Vector3(.069,.028,.034),"ffe0b4",-.05)
 	for side in [-1,1]:
-		oval(Vector3(-.24+side*.072,.599,.591),Vector3(.058,.03,.087),"f4ca96")
+		oval(Vector3(-.254+side*.057,.603,.577),Vector3(.056,.034,.103),"f4ca96")
 	# Red collar and brass stud, dark fall ears and cream muzzle.
-	oval(Vector3(-.169,.711,.514),Vector3(.079,.115,.124),"932120",-.29,.22)
-	oval(Vector3(-.11,.682,.602),Vector3(.021,.022,.009),"edbd58",0.,.22,8)
-	oval(Vector3(-.255,.724,.54),Vector3(.129,.123,.115),"ba612c",0.,.15,16)
+	oval(Vector3(-.083,.691,.482),Vector3(.042,.118,.153),"af2620",-.10,.46,12)
+	oval(Vector3(-.078,.675,.634),Vector3(.023,.025,.009),"edbd58",0.,.46,10)
+	oval(Vector3(-.255,.708,.54),Vector3(.129,.123,.115),"ba612c",0.,.15,16)
 	for side in [-1,1]:
-		oval(Vector3(-.255+side*.115,.703,.566),Vector3(.048,.103,.058),"4d271e",side*.27,.15)
-		oval(Vector3(-.255+side*.052,.745,.642),Vector3(.028,.005,.007),"231812",side*.11,.15,8)
-		oval(Vector3(-.255+side*.052,.771,.632),Vector3(.021,.009,.011),"f2b575",side*.18,.15,8)
-	oval(Vector3(-.255,.689,.642),Vector3(.078,.056,.058),"f5d6ac",0.,.15,12)
-	oval(Vector3(-.255,.708,.692),Vector3(.031,.022,.017),"291a1c",0.,.15)
+		oval(Vector3(-.255+side*.105,.691,.566),Vector3(.043,.094,.058),"4d271e",side*.19,.15)
+		oval(Vector3(-.255+side*.052,.729,.642),Vector3(.028,.005,.007),"231812",side*.11,.15,8)
+		oval(Vector3(-.255+side*.052,.755,.632),Vector3(.021,.009,.011),"f2b575",side*.18,.15,8)
+	oval(Vector3(-.255,.674,.642),Vector3(.078,.056,.058),"f5d6ac",0.,.15,12)
+	oval(Vector3(-.255,.693,.692),Vector3(.031,.022,.017),"291a1c",0.,.15)
 
 # The Last Lamp. Splice only when requested. A different song may take
 # over the station player while the room is still in view.

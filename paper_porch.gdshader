@@ -7,6 +7,7 @@ uniform bool asleep;
 uniform int solo = -1;
 uniform vec3 flame;
 uniform sampler2D horizon : repeat_enable, filter_linear;
+uniform sampler2D coat : repeat_enable, filter_linear_mipmap;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D paper : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
 #include "res://painted_sky.gdshaderinc"
@@ -25,15 +26,29 @@ void fragment() {
 	vec3 n = abs((vec4(NORMAL,0.)*(VIEW_MATRIX*MODEL_MATRIX)).xyz);
 	vec2 uv = n.y>.7 ? p.xz : (n.x>.7 ? p.zy : p.xy);
 	if (p.z<.13 || abs(p.x)>.955) uv = uv.yx;
-	float wear = texture(grain,uv*vec2(.44,1.74)).r;
+	// Use the fine noise channel instead of timber streaks on the coat.
+	bool dog = UV.x< -5.5;
+	vec2 fur = vec2(p.x+.22*p.z,p.y-.52*p.z+.18*p.x);
+	float wear = dog ? texture(coat,fur*vec2(4.,17.)).r : texture(grain,uv*vec2(.44,1.74)).r;
 	ALBEDO = COLOR.rgb*(.41+.92*wear);
 	ROUGHNESS = .78;
 	EMISSION = vec3(0.);
 	if (UV.x>=0.) {
 		ALBEDO = texture(paper,UV).rgb;
-	} else if (UV.x< -5.5) {
-		ALBEDO = COLOR.rgb*(.69+.62*wear)*(.48+.52*smoothstep(.569,.67,p.y));
-		ROUGHNESS = .92;
+	} else if (dog) {
+		vec3 side = normalize((vec4(NORMAL,0.)*(VIEW_MATRIX*MODEL_MATRIX)).xyz);
+		float warmth = clamp(.5+.5*dot(side,vec3(.68,.68,.27)),0.,1.);
+		float rim = 1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.);
+		float contact = smoothstep(.569,.66,p.y);
+		ALBEDO = COLOR.rgb*(.70+.6*wear)*(.50+.50*contact);
+		ALBEDO *= .61+.57*warmth;
+		EMISSION = vec3(.06,.028,.01)*rim*rim*warmth*contact;
+		ROUGHNESS = .89;
+		if (COLOR.g>.38 && p.x>-.11 && p.x<-.05 && p.y>.645 && p.y<.71 && p.z>.62) {
+			METALLIC = .61;
+			ROUGHNESS = .26;
+			EMISSION += vec3(.19,.079,.012)*warmth;
+		}
 	} else if (UV.x< -4.5) {
 		// The enamel shade catches light along its turned brass rims.
 		float height = p.y-flame.y;
@@ -90,7 +105,8 @@ void fragment() {
 	vec3 delta = p-flame;
 	float pool = (UV.x>=0. ? .64 : 1.)/(1.+6.*dot(delta,delta));
 	// The globe and reflector already include their own lighting.
-	if (UV.x< -3.5) pool = 0.;
+	if (dog) pool *= .54;
+	else if (UV.x< -3.5) pool = 0.;
 	else if (UV.x< -1.5) pool *= .38;
 	EMISSION += ALBEDO*(.15+(lit ? vec3(1.,.55,.23)*pool*(.29+1.70*dusk) : vec3(0.)));
 	// Outline the furniture in score order. The host's coda lights the page.
