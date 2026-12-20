@@ -138,6 +138,10 @@ When each name appears once, choose **Print this timetable**. Printing commits t
 
 Each matching departure dates one square and earns a short piece of local news. Select a dated square to reread it, even after its receipt has left the register. After all nine, Edith saves you [the first copy of the valley edition](docs/print-edition.png).
 
+Choose **See the timetable at the depot** to read [your own edition beside the door](docs/depot-sheet.png). Click a **Due** square to preview the booking, or [a date](docs/depot-edition.png) for that day's news. **1–9** read left to right from the top row. **U** returns to Edith’s sheet. Hide the controls with **H** for a closer look.
+
+The wall copy uses one mesh and a shared sheet of type. It rebuilds when a new date is stamped. In a 1280×720 Linux software Vulkan comparison, a fully dated sheet added one draw and 170 triangles with two-digit dates in each preset, with no additional shadow triangles. In the station overview it added no draws. Mac frame rates remain unmeasured for this view. To regenerate the artwork on Linux, install FontTools and DejaVu Serif Bold and run `python3 tests/timetable_art.py` from the project root.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.

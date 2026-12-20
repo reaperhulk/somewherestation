@@ -582,6 +582,8 @@ func update():
 		if game.muted: action = "M to unmute"
 		elif not game.porch_music.level: action = "Station music off"
 		hint = "Come Home Early    •    "+action+"    /    U for the story"
+	if game.at_timetable():
+		hint = "Depot timetable    •    Click or press 1–9    /    U for the sheet" if PassTrips.available(s) else "Finish your photograph or donation to use the timetable."
 	if game.with_pia():
 		hint = "Pia’s Railway    •    Space to replay    /    U for letters"
 	if game.visiting_child():

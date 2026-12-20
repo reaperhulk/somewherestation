@@ -86,6 +86,7 @@ func caption(row: Array) -> String:
 		elif at.x>9: name_text = "East tunnel"
 		elif at==preload("res://counter.gd").FOCUS: name_text = "Ticket counter"
 		elif at.is_equal_approx(preload("res://counter.gd").PASS_FOCUS): name_text = "Conductor’s pass"
+		elif at.is_equal_approx(preload("res://depot_timetable.gd").FOCUS): name_text = "Depot timetable"
 		elif at==WICK_FOCUS: name_text = "Platform lantern"
 		elif at.z>4: name_text = "Depot"
 		elif at.distance_squared_to(preload("res://fountain.gd").CENTER)<1.: name_text = "Silver Bend fountain"

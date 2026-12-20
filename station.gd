@@ -3,6 +3,9 @@ extends Node3D
 const Model = preload("res://model.gd")
 const Counter = preload("res://counter.gd")
 var scenery := Model.new()
+const Timetable = preload("res://depot_timetable.gd")
+var timetable: Timetable
+var timetable_hint := false
 var tunnel := preload("res://tunnel.gd").new()
 # The goods-door camera lifts Main Street away as one assembly.
 # Child visibility (fair stalls, photographs and dusk lamps) stays intact.
@@ -782,6 +785,23 @@ func players_view():
 	yaw = -.18
 	update_view()
 
+func at_timetable() -> bool:
+	return timetable!=null and not follow and not moving and focus.is_equal_approx(Timetable.FOCUS)
+
+func timetable_view():
+	reset_view()
+	focus = Timetable.FOCUS
+	distance = 1.04
+	pitch = .025
+	yaw = -.31
+
+func read_square(key: int):
+	if key<0 or not desk.PassTrips.available(service): return
+	var proof = service.register.proof
+	proof.selected = key
+	if proof.days[key]: desk.open("proof")
+	else: desk.resume_pass(proof.lines[key],key)
+
 func at_board() -> bool:
 	return not follow and focus==preload("res://school_board.gd").FOCUS and cottonwood and cottonwood.board
 
@@ -1157,6 +1177,11 @@ var street_flowers: MeshInstance3D
 func refresh():
 	if street and not moving: street.dress_fair(service.fair.flags)
 	if not moving: scenery.counter.punch(service.register)
+	if not moving and service.register.proof.printed:
+		if not timetable:
+			timetable = Timetable.new()
+			add_child(timetable)
+		timetable.display(service.register.proof)
 	if not moving and (street_flowers or service.seeds.lamps.size()):
 		if not street_flowers:
 			street_flowers = preload("res://street_flowers.gd").new()
@@ -1411,17 +1436,34 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if desk.page=="" and at_timetable():
+			var key := Timetable.pick(camera,event.position)
+			var down := timetable.pressed
+			timetable.pressed = Vector2.INF
+			if key>=0:
+				if event.pressed: timetable.pressed = event.position
+				elif down.distance_to(event.position)<5. and Timetable.pick(camera,down)==key: read_square(key)
+				return
 		var start := recipe_press
 		recipe_press = Vector2.INF
 		if desk.page=="" and reading_lunch() and recipe_hit(event.position):
 			if event.pressed: recipe_press = event.position
 			elif start.distance_to(event.position)<5.: turn_recipe()
 			return
+	if event is InputEventMouseMotion and timetable and timetable.pressed.distance_to(event.position)>=5.:
+		timetable.pressed = Vector2.INF
 	if event is InputEventMouseMotion and recipe_press!=Vector2.INF and recipe_press.distance_to(event.position)>=5.:
 		recipe_press = Vector2.INF
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and at_timetable() and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_U and desk.PassTrips.available(service):
+				desk.open("proof")
+				return
+			if event.keycode in range(KEY_1,KEY_9+1):
+				read_square(event.keycode-KEY_1)
+				return
 		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and with_pia() and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_U: desk.open("window_trains")
 			elif bend_stop.descent>=4.4: bend_stop.replay(self)
@@ -3269,6 +3311,14 @@ func update_view():
 			heading = lerp_angle(heading,PI+yaw+(.96 if lift else .75),visit)
 			elevation = lerpf(elevation,.74-.34*smoothstep(2.12,3.46,at) if lift else .22,visit)
 			view_distance = lerpf(view_distance,2.23 if lift else 2.65,visit)
+	if timetable_hint!=at_timetable():
+		timetable_hint = at_timetable()
+		if timetable: timetable.pressed = Vector2.INF
+		desk.update()
+	if timetable_hint and desk.controls.visible:
+		# Keep the bottom row clear of the platform barrel.
+		heading -= .21
+		view_distance *= 1.40
 	if desk.controls.visible and at_concert(): view_distance *= 1.12
 	var aim := focus
 	if pia_hint!=with_pia():
@@ -3331,6 +3381,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
+	if desk.controls.visible and timetable_hint: camera.v_offset = -view_distance*.029
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)
