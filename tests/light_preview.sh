@@ -37,9 +37,9 @@ ffmpeg -v error -y -i audio/requests.wav \
 ffmpeg -v error -y -i audio/dock_0.wav -i audio/dock_1.wav -i audio/dock_2.wav \
   -filter_complex "[0:a]asplit=2[d][dd];[1:a]asplit=2[a][aa];[2:a]asplit=2[h][hh];[h]adelay=490[b];[d]adelay=980[c];[hh]adelay=1470[e];[dd]adelay=1960[f];[aa]adelay=2450[g];[a][b][c][e][f][g]amix=inputs=6:normalize=0,volume=0.85" \
   -b:a 128k -metadata title="The Dock Chimes" -metadata album="Somewhere Station" build/dock-chimes.mp3
-# Keep the six delivery orders and the audience pairs separate for listening
+# Keep the six delivery orders and the theater arrangements separate for listening
 # at the same point in each recording in the offline gallery.
-for score in audio/brass_[012][012][012].ogg audio/play_[012]_[01].ogg; do
+for score in audio/brass_[012][012][012].ogg audio/play_[012]_[012].ogg; do
   stem=$(basename "$score" .ogg)
   ffmpeg -v error -y -i "$score" -b:a 192k -metadata album="Somewhere Station" "build/listen-$stem.mp3"
 done

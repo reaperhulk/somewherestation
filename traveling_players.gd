@@ -33,12 +33,16 @@ const SOUNDS := [
 ]
 const CURTAIN := 25.6
 
-func recording(i: int) -> AudioStream:
-	if i not in range(6) or not dates[i]: return null
-	return load("res://audio/play_%d_%d.ogg"%[i/2,i%2])
+func paired(show: int) -> bool:
+	return dates[show*2]>0 and dates[show*2+1]>0
 
-func perform(game, i: int, offset: float):
-	var score := recording(i)
+func recording(i: int, duet := false) -> AudioStream:
+	if i not in range(6) or not dates[i]: return null
+	if duet and not paired(i/2): return null
+	return load("res://audio/play_%d_%d.ogg"%[i/2,2 if duet else i%2])
+
+func perform(game, i: int, offset: float, duet := false):
+	var score := recording(i,duet)
 	if score: game.porch_music.begin(game,score,offset)
 
 var prep := [0,0]
@@ -56,7 +60,8 @@ func task(key: int, train: String) -> int:
 
 func title(i: int) -> String:
 	if i<2: return PROMPTS[play()][i]
-	return "Premiere for "+["Red Bluff","Cottonwood"][i-2]
+	var repeat: bool = dates[play()*2+i-2]>0
+	return ("Encore for " if repeat else "Premiere for ")+["Red Bluff","Cottonwood"][i-2]
 
 func note(show: int, i: int) -> String:
 	var job: String = PROMPTS[show][i] if i<2 else ["Red Bluff premiere","Cottonwood premiere"][i-2]
@@ -97,6 +102,8 @@ func page(ui):
 	ui.heading(TITLES[play()])
 	if prep.has(0):
 		ui.copy("The players need a set at Red Bluff and a rehearsal at Cottonwood. Do either first. Then bring an audience on the Valley Limited.")
+	elif paired(play()):
+		ui.copy("Both towns have seen the play. The flute and hammered strings will play together on the ride home. Choose whose letter to renew.")
 	else:
 		ui.copy("Choose the audience for "+MUSIC[play()]+". Red Bluff brings hammered strings for the last verse. Cottonwood brings a flute.")
 	for side in 2:
@@ -109,7 +116,11 @@ func page(ui):
 			var i := task(row.key,row.train)
 			if i<0: continue
 			var caption: String = title(i)+"    /    "+s.TOWNS[row.key/3]+" + "+s.TOWNS[row.key%3]
-			if i>=2: caption = title(i)+("    /    Encore" if dates[play()*2+i-2] else "    /    New letter")
+			if i>=2:
+				var reward := "New letter"
+				if paired(play()): reward = "Duet"
+				elif dates[play()*2+i-2]: reward = "Renew letter"
+				caption = title(i)+"    /    "+reward
 			ui.button(ui.sheet,caption,ui.branch_jobs.choose.bind(ui,row),ui.RED)
 	ui.button(ui.sheet,"Audience letters    /    %d of 6"%(6-dates.count(0)),ui.open.bind("reviews")).disabled = not dates.max()
 	ui.button(ui.sheet,"Town work",ui.open.bind("branch_jobs"),ui.INK)
@@ -141,8 +152,17 @@ func review(ui):
 		elif not music.level: ui.copy("Turn on Station music in Settings to listen.")
 		else: ui.copy("Come back after the concert.")
 	else:
-		ui.button(ui.sheet,"Play the score    /    39 seconds",perform.bind(ui.game,i,0.),ui.RED)
-		ui.button(ui.sheet,"Hear the last verse",perform.bind(ui.game,i,CURTAIN))
+		var both := paired(i/2)
+		if not both:
+			ui.copy("Bring "+ui.s.TOWNS[1-i%2]+" next time this play returns to hear the duet.")
+		for duet in [false,true]:
+			if duet and not both: break
+			var row := HBoxContainer.new()
+			ui.sheet.add_child(row)
+			var full := "Play the duet" if duet else "Play the score"
+			var verse := "Duet last verse" if duet else "Hear the last verse"
+			ui.button(row,full+"    /    39 seconds",perform.bind(ui.game,i,0.,duet),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ui.button(row,verse,perform.bind(ui.game,i,CURTAIN,duet)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(ui.sheet,"Stop music",music.silence)
 	ui.button(ui.sheet,"Visit the hotel playbill",ui.view.bind(ui.game.playbill_view.bind(i)))
 	ui.button(ui.sheet,"Audience letters",ui.open.bind("reviews"),ui.INK)

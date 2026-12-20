@@ -1,4 +1,5 @@
 """Three stage scores for the Valley Limited. Run from the project root."""
+from itertools import combinations
 import subprocess
 import numpy as np
 import instruments as band
@@ -44,6 +45,44 @@ def prop(show, at, pan, gain):
     band.mix[start:start+len(t)] += sound[:, None]*np.sqrt([1-pan, 1+pan])
 
 
+# Four measures around the platform bell, then a shared cadence.
+# Each part has its own rests. The hammer picks up the flute's last
+# note across the stop, with a different rhythm for each production.
+duets = [
+    # Silk river in six. The melody floats above the rippling strings.
+    [((74,0,71,69,71,0), (55,62,67,0,62,67)),
+     ((72,0,76,74,0,72), (60,67,0,64,67,64)),
+     ((69,71,69,66,0,0), (62,0,66,69,66,0)),
+     ((0,76,74,72,0,67), (69,64,60,0,64,67)),
+     ((66,0,69,72,71,69), (62,69,66,0,62,66))],
+    # Two owls. Leave a beat for the second hoot in the fourth bar.
+    [((76,71,0), (52,0,67)), ((72,0,69), (57,64,60)),
+     ((71,0,0), (59,63,66)), ((0,0,72), (57,64,60)),
+     ((71,69,66), (59,63,0))],
+    # The wooden horse changes lead after the bell.
+    [((69,0,74,73), (62,66,0,69)), ((71,74,0,71), (55,0,62,67)),
+     ((73,71,69,0), (57,64,0,61)), ((0,71,74,79), (67,62,59,0)),
+     ((76,73,0,69), (57,0,64,61))],
+]
+
+
+def together(show, bar, start, root):
+    if bar == 23:
+        band.play(start+.12, root+24, 1.24, .139, .4, "flute")
+        for n, key in enumerate((root+12, root+19, root+24)):
+            band.play(start+.19+.18*n, key, .83, .255, -.43, "hammer")
+        return
+    high, low = duets[show][bar-16 if bar<19 else bar-18]
+    beat = 1.6 / len(high)
+    for n, (a, b) in enumerate(zip(high, low)):
+        t = start+n*beat
+        if a:
+            held = n+1<len(high) and not high[n+1]
+            band.play(t+.02, a, beat*(1.5 if held else .76), .133, .4, "flute")
+        if b:
+            band.play(t+.047, b, beat*.87, .32, -.43, "hammer")
+
+
 def measure(show, town, bar):
     opening, ending, theme, reply = scores[show]
     start = .14 + 1.6*bar
@@ -63,6 +102,8 @@ def measure(show, town, bar):
     if bar == 23:
         for j, key in enumerate(strings):
             band.play(start+.05+j*.035, key, 1.34, .25, -.24, "guitar")
+        if town == 2:
+            return together(show, bar, start, root)
         band.play(start+.17, root+24, 1.23, .15, .35, "flute" if town else "harmonica")
         return
     for j, key in enumerate(strings):
@@ -78,6 +119,8 @@ def measure(show, town, bar):
     if show == 2:
         for j, offset in enumerate([0, .26, .4, .8, 1.06, 1.2]):
             prop(show, start+offset, (-1)**j*.46, .108 if j%3==0 else .063)
+    if town == 2 and final:
+        return together(show, bar, start, root)
     section = bar if bar < 3 else bar-5 if bar < 8 else bar-12 if 12 <= bar < 15 else -1
     if final:
         section = bar-16 if bar < 19 else bar-20
@@ -99,7 +142,7 @@ def measure(show, town, bar):
 
 for show in range(3):
     versions = []
-    for town in range(2):
+    for town in range(3):
         band.rng = np.random.default_rng(1887+show)
         for bar in range(24):
             measure(show, town, bar)
@@ -119,5 +162,6 @@ for show in range(3):
         versions.append(audio)
     def similarity(a, b):
         return np.mean(a*b)/np.sqrt(np.mean(a*a)*np.mean(b*b))
-    assert similarity(*(v[:25*band.RATE] for v in versions)) > .98
-    assert similarity(*(v[26*band.RATE:] for v in versions)) < .8
+    for a, b in combinations(versions, 2):
+        assert similarity(a[:25*band.RATE], b[:25*band.RATE]) > .98
+        assert similarity(a[26*band.RATE:], b[26*band.RATE:]) < .8

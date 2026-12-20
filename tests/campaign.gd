@@ -2940,7 +2940,13 @@ func check_players() -> bool:
 				var score = s.players.recording(index)
 				assert(score.resource_path=="res://audio/play_%d_%d.ogg"%[show,i-2])
 				assert(absf(score.get_length()-39.)<.01 and not score.loop)
-				if production<3: assert(s.players.recording(index+1)==null)
+				var duet = s.players.recording(index,true)
+				if production<3:
+					assert(s.players.recording(index+1)==null and duet==null)
+				else:
+					assert(duet.resource_path=="res://audio/play_%d_2.ogg"%show)
+					assert(s.players.recording(index-1,true)==duet)
+					assert(absf(duet.get_length()-39.)<.01 and not duet.loop)
 	assert(not s.players.dates.has(0))
 	for bad in [false,[1,2],[-1,0,0,0,0,0,0,0],[0,0,0,0,0,0,15,15],[0,0,0,0,0,0,s.day-1,0],[0,0,0,0,0,0,0,s.day]]:
 		var restored = preload("res://traveling_players.gd").new()

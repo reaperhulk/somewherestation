@@ -8195,6 +8195,15 @@ func check_players():
 	assert(ui.guide.selected==1)
 	case_key(KEY_ENTER)
 	assert(ui.page=="review" and ui.review_index==5)
+	await capture("players-duet")
+	press("Play the duet")
+	await create_timer(.18).timeout
+	assert(music.playing and music.stream==s.players.recording(4,true) and music.get_playback_position()<10.)
+	press("Duet last verse")
+	await create_timer(.18).timeout
+	assert(music.playing and music.get_playback_position()>=25.)
+	press("Stop music")
+	assert(not music.playing)
 	ui.close()
 	game.evening = 1.
 	game.lighting()
@@ -8208,3 +8217,21 @@ func check_players():
 	ui.close()
 	case_key(KEY_HOME)
 	assert(not ui.guide.available())
+	# A repeat performance for an audience with both letters uses
+	# the two-town arrangement, even though just one coach is booked.
+	s.players.prep = [47,48]
+	assert(s.players.play()==0)
+	ui.open("playbill")
+	await capture("players-return")
+	press("Encore for Red Bluff    /    Duet")
+	press("Book both fares")
+	press("Fill the tender")
+	game.record_train = true
+	press("Depart")
+	game.record_train = false
+	assert(game.moving and s.players.dates[0]==49)
+	assert(music.playing and music.stream==s.players.recording(0,true))
+	await create_timer(.18).timeout
+	music.silence()
+	game._process(game.branch_line().duration+.1)
+	await create_timer(.2).timeout

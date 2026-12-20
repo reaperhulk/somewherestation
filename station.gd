@@ -432,12 +432,15 @@ func run_through():
 		through.build(self)
 	through.start(self)
 	var passenger: int = service.manifest[0]
+	# The second audience still gets its own ending. The duet plays
+	# only on later visits, so check the letters before today's stamp.
+	var duet: bool = service.players.paired(service.players.play())
 	act(3)
 	if (persist or record_train) and moving:
 		# Dispatch records the audience and advances to the next play.
 		# Use today's dated letter for both the premiere and any encores.
 		var letter: int = service.players.dates.find(service.day-1)
-		if letter>=0: service.players.perform(self,letter,0.)
+		if letter>=0: service.players.perform(self,letter,0.,duet)
 		else: porch_music.begin(self,Through.score(passenger))
 	engine_view()
 	update_view()
