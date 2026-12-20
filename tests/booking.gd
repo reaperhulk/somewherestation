@@ -1996,6 +1996,8 @@ func check_porches(letters):
 		views.slots[1] = views.snapshot(game)
 		assert(views.valid(views.slots[1]) and views.caption(views.slots[1]).begins_with("Posted edition"))
 		if site==1: await capture("porch-edition")
+		if render and (selected.is_empty() or selected.has("porch-edition")):
+			await measure_wall(display,site)
 		var center: Vector2 = game.camera.unproject_position(display.print_aim())
 		assert(display.hit(game.camera,center) and not display.hit(game.camera,Vector2.ZERO))
 		for down in [true,false]:
@@ -2017,3 +2019,35 @@ func check_porches(letters):
 	letters.route = old_route
 	room.days = old_days
 	game.refresh()
+
+
+# Measure a possible occlusion shortcut against the complete scene before
+# using it in play. Keep lighting, camera, music and the print identical.
+func measure_wall(display,site: int):
+	var scale_before := Engine.time_scale
+	Engine.time_scale = 0.
+	var camera: Camera3D = game.camera
+	var mask := camera.cull_mask
+	var original: int = display.layers
+	var report := PackedStringArray()
+	var before: Image
+	for isolated in [false,true]:
+		if isolated:
+			display.layers = 1<<18
+			camera.cull_mask = 1<<18
+		for frame in 4: await RenderingServer.frame_post_draw
+		var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		var faces := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+		var shadows := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		report.append("%d calls %d triangles %d shadows"%[calls,faces,shadows])
+		var image := root.get_texture().get_image()
+		if isolated:
+			report.append("same pixels %s"%str(image.get_data()==before.get_data()))
+			assert(image.save_png("build/isolated-%d.png"%site)==OK)
+		else:
+			before = image
+			assert(image.save_png("build/complete-%d.png"%site)==OK)
+	camera.cull_mask = mask
+	display.layers = original
+	Engine.time_scale = scale_before
+	print("WALL ",site,"   "," / ".join(report))

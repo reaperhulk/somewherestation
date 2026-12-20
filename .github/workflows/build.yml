@@ -147,7 +147,10 @@ jobs:
             build/harvest.mp3
       - name: Check newspaper bookings and reading rooms
         if: env.FILMS_ONLY != 'true'
-        run: PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --newspaper-only
+        run: |
+          PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --newspaper-only
+          grep '^WALL ' build/booking-gallery.log > build/wall.txt
+          cat build/wall.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2
         if: env.FILMS_ONLY != 'true'
         with:
@@ -160,6 +163,9 @@ jobs:
             build/reading-*.png
             build/porch-edition.png
             build/pepper.png
+            build/complete-*.png
+            build/isolated-*.png
+            build/wall.txt
       - name: Render and check the campaign gallery
         if: env.FILMS_ONLY != 'true'
         run: |
