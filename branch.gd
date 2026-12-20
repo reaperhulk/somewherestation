@@ -104,4 +104,7 @@ func lay(game, model, terrain):
 		if i*step>=start and i*step<=end:
 			model.part(frame.origin+Vector3.UP*.074,Vector3(1.15,.08,.13),model.WOOD,rot,5,8)
 	track.build(section,bridges)
+	sound_joints(game)
+
+func sound_joints(game):
 	rail.build(game.path,game.scenery.track,game.PARKED,game.CAR_OFFSETS,self)

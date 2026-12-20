@@ -2,6 +2,7 @@ extends "res://branch.gd"
 
 var landing_light := OmniLight3D.new()
 var harvest := false
+var ties: MultiMesh
 const START := 172
 const END := 267
 const STOP := Vector3(23.7,0.,5.5)
@@ -53,6 +54,7 @@ func build(game):
 	landing(m)
 	m.finish(true)
 	deck = m.batches[0].mesh.material
+	ties = m.batches[5]
 
 # The passenger door and freight runners both open on the school side.
 # Keep the landing clear between the brass edge and the town steps.

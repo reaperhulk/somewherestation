@@ -34,6 +34,8 @@ var cottonwood: Cottonwood
 const Branch = preload("res://branch.gd")
 const East = preload("res://cottonwood_line.gd")
 var east: East
+const Flats = preload("res://cider_flats.gd")
+var flats: Flats
 const Through = preload("res://through_train.gd")
 var through: Through
 var canyon: Through
@@ -463,13 +465,24 @@ func branch_line() -> Branch:
 	if canyon and canyon.active: return canyon
 	if through and through.active: return through
 	if bend_stop and bend_stop.active: return bend_stop
+	if flats and flats.active: return flats
 	if east and east.active: return east
 	return bluff if westbound() else null
 
-func run_east(harvest := false):
+func flats_view():
+	reset_view()
+	focus = Vector3(43.2,1.,0.)
+	yaw = -.46
+	pitch = .68
+	distance = 21.
+	update_view()
+
+func run_east(harvest := false, water := false):
 	if moving or not east or not East.eligible(service): return
+	if water and not flats: return
 	desk.close()
-	east.start(self)
+	if water: flats.start(self)
+	else: east.start(self)
 	east.harvest = harvest and service.orchard.count()==6
 	act(3)
 	engine_view()
@@ -636,7 +649,8 @@ func act(i):
 		whistle()
 		if (persist or record_train) and not westbound():
 			if east and east.active:
-				if east.harvest: service.orchard.listen(self)
+				if flats and flats.active: porch_music.begin(self,load("res://audio/flats.ogg"))
+				elif east.harvest: service.orchard.listen(self)
 				else: porch_music.begin(self,porch_music.EAST)
 			elif bend_stop and bend_stop.active: porch_music.begin(self,porch_music.BEND)
 			else: porch_music.delivery(self)
@@ -717,6 +731,7 @@ func configure():
 	scenery.flora.configure(quality)
 	if bluff: bluff.brush.configure(quality)
 	if cottonwood: cottonwood.brush.configure(quality)
+	if flats: flats.brush.configure(quality)
 	scenery.scatter.configure(quality)
 	get_viewport().scaling_3d_scale = display.scale(quality)
 	get_viewport().msaa_3d = [0,0,2][quality]
@@ -883,6 +898,10 @@ func refresh():
 			east = East.new()
 			add_child(east)
 			east.build(self)
+		if east and not flats and service.orchard.count()==6:
+			flats = Flats.new()
+			add_child(flats)
+			flats.build(self)
 	if not moving and east and service.little.count() and (not music_box or music_box.cars!=service.little.count()):
 		if music_box: music_box.free()
 		music_box = Clockwork.new()
@@ -1507,7 +1526,7 @@ func pan(amount: Vector2):
 		follow = false
 	watching_return = false
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
-	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-19 if bend_stop else -11),Vector3(36 if cottonwood else 16,6,11))
+	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-19 if bend_stop else -11),Vector3(52 if flats else (36 if cottonwood else 16),6,11))
 
 func toggle_dusk():
 	sunset = not sunset
@@ -2214,6 +2233,7 @@ func silence_train():
 	rail_sound.silence()
 	if bluff: bluff.rail.silence()
 	if east: east.rail.silence()
+	if flats: flats.rail.silence()
 	if through: through.rail.silence()
 	engine_bell.stop()
 
@@ -2330,6 +2350,8 @@ func update_view():
 	var west_t := through.west_time(journey) if limited else (canyon.west_time(journey) if mail else journey)
 	var bend_t := (journey*canyon.duration-canyon.second+bend_stop.arrival)/bend_stop.duration if mail else journey
 	var east_t := through.east_time(journey) if limited else journey
+	var watering := flats!=null and flats.active
+	if watering: east_t = (journey*flats.duration-flats.arrival+east.arrival)/east.duration
 	if follow:
 		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
 		var bearing: float = cars[0].rotation.y
@@ -2409,6 +2431,13 @@ func update_view():
 			heading = PI+yaw+.72
 			elevation = clampf(pitch+.16,.35,1.3)
 			view_distance = clampf(distance*.424,2.1,4.24)
+		if watering:
+			var at := journey*flats.duration-flats.refill
+			var approach := smoothstep(-2.6,0.,at)*(1.-smoothstep(3.,5.4,at))
+			focus = focus.lerp(Flats.FOCUS,approach)
+			heading = lerp_angle(heading,PI+yaw+.23,approach)
+			elevation = lerpf(elevation,.36,approach)
+			view_distance = lerpf(view_distance,8.35,approach)
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
@@ -2468,6 +2497,9 @@ func advance_light(delta: float):
 
 func _process(delta):
 	if bluff: bluff.stand.advance(delta)
+	if flats:
+		flats.stand.advance(delta)
+		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
 	if conductor:
 		advance_light(delta)
@@ -2526,7 +2558,15 @@ func _process(delta):
 				stop_events(bluff,previous,branch.arrival,branch.duration,true)
 				stop_events(bend_stop if branch==canyon else east,previous,branch.second,branch.duration,false)
 			else:
-				stop_events(branch,previous,branch.arrival,branch.duration,false)
+				if branch==flats:
+					var at := journey*branch.duration
+					flats.advance_water(self,previous*branch.duration,at)
+					if previous*branch.duration<flats.refill and at>=flats.refill and at<flats.refill+branch.DWELL:
+						desk.actions[3].text = "Cider Flats\nWater"
+					if previous*branch.duration<flats.refill+branch.DWELL and at>=flats.refill+branch.DWELL:
+						desk.actions[3].text = "To Cottonwood"
+						engine_bell.pull(true)
+				stop_events(east if branch==flats else branch,previous,branch.arrival,branch.duration,false)
 		if previous<0.5 and journey>=0.5 and journey<1.0 and near_clock():
 			chime.position = nearby_dial()
 			chime.strike(1,ambience.level,true)
@@ -2539,6 +2579,9 @@ func _process(delta):
 			if branch:
 				# Map the last axle interval back to local mileage before wrapping.
 				travelled = maxf(0.,travelled-branch.extra)
+				if branch==flats:
+					east.active = false
+					flats.stand.west = false
 				if branch==bend_stop or branch==canyon:
 					bend_stop.active = false
 					cars[bend_stop.car].slide_outer(0.)

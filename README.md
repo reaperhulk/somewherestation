@@ -231,6 +231,14 @@ Choose **Harvest dance** in the completed songbook to see two couples perform yo
 
 Turn on both **Sound** and **Station music** to start the dance. Reopen **Shift E → Orchard songbook** to rearrange the tune or play the dance again. **Home** puts away the temporary floor and returns to the railway overview.
 
+### Beyond the orchard to Cider Flats
+
+Pick all six apple varieties to extend the board east of Cottonwood. The orchard keepers put up a packing house, wind pump and water tank across the creek. **Shift E → Visit the water stop** shows the new loop. Existing saves with six varieties open it automatically.
+
+Book a Cottonwood passenger or freight fare, fill the other car and tender and choose **Shift E → Via Cider Flats**. The train takes the outside track, pauses under the spout and returns to the school platform for the usual delivery. Press **A** during the trip to follow both stops. This 36.6-second service earns the normal fare in one day. **Run east** and the Valley Limited keep the shorter curve.
+
+Listen for *Creek and Spout*. Its guitar, flute and hammered strings leave a bar open for the sound of the water falling into the tender.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.
@@ -1127,6 +1135,8 @@ Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold an
 Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
 
 Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the three synchronized recordings for *A Letter in Three Hands*. It checks duration, peak and RMS levels across all seven combinations.
+
+Run `python3 tests/flats_music.py` with NumPy and FFmpeg to rebuild *Creek and Spout*.
 
 Run `python3 tests/canyon_music.py` with NumPy and FFmpeg to rebuild *Two Postmarks*. It checks the decoded duration, peaks and pauses around the bells for both car positions.
 

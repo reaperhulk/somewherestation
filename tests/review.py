@@ -21,6 +21,7 @@ sections = {
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete town letters dedication transfer-ticket night",
     "Red Bluff line": "west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-doors west-sash west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
+    "Cider Flats": "flats-book flats-view flats-water flats-map flats-coach flats-goods",
     "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
     "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
     "The request book": "school-book school-clues school-match school-ride school-letter",
@@ -110,6 +111,9 @@ if (build / "school-players.mp3").is_file():
 if (build / "three-hands.mp3").is_file():
     gallery.append('<h2>A Letter in Three Hands · Cornet, guitar and harmonica</h2>'
                    '<audio controls preload="none" aria-label="A Letter in Three Hands" src="three-hands.mp3"></audio>')
+if (build / "flats.mp3").is_file():
+    gallery.append('<h2>Creek and Spout · Cider Flats</h2>'
+                   '<audio controls preload="none" aria-label="Creek and Spout" src="flats.mp3"></audio>')
 if (build / "postmarks.mp3").is_file():
     gallery.append('<h2>Two Postmarks · The Canyon Mail</h2>'
                    '<audio controls preload="none" aria-label="Two Postmarks" src="postmarks.mp3"></audio>')

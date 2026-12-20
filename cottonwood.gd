@@ -22,7 +22,8 @@ func elevation(x: float,z: float) -> float:
 # Reserve the two approaches and the return curve across the creek.
 static func margin(x: float,z: float) -> float:
 	if z<0. and x<24.: return absf(z+5.5+2.05*(1.-smoothstep(15.,26.,x)))
-	return absf(Vector2(maxf(0.,x-28.),z).length()-5.5)
+	var clearance := absf(Vector2(maxf(0.,x-28.),z).length()-5.5)
+	return minf(clearance,absf(absf(z)-5.5)) if x>28. else clearance
 
 func height(v, x: float, z: float) -> float:
 	var n: float = v.noise.get_noise_2d(x,z)

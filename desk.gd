@@ -1011,6 +1011,13 @@ func open(which: String):
 				button(sheet,"Orchard songbook    /    %d of 6"%s.orchard.count(),open.bind("orchard"))
 				if s.orchard.count()==6:
 					button(sheet,"Run with your harvest tune",game.run_east.bind(true),RED).disabled = not game.East.eligible(s) or game.porch_music.unavailable(game)
+					if game.flats:
+						var bar := HBoxContainer.new()
+						sheet.add_child(bar)
+						var ride = button(bar,"Via Cider Flats    •    %.1f seconds"%game.flats.duration,game.run_east.bind(false,true),RED)
+						ride.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+						ride.disabled = not game.East.eligible(s)
+						button(bar,"Visit the water stop",view.bind(game.flats_view))
 			var routes := HBoxContainer.new()
 			sheet.add_child(routes)
 			button(routes,"Visit Cottonwood",view.bind(game.cottonwood_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL

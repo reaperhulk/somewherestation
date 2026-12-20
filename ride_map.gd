@@ -97,6 +97,13 @@ func open():
 		if line==game.canyon: add_stop(game.bend_stop,"Silver Bend",watch.bind(LIFT,PI-.32,.9,6.8),line.second,line.second_stop)
 		else: add_stop(game.east,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.second,line.second_stop)
 	elif line==game.bend_stop: add_stop(line,"Silver Bend",watch.bind(LIFT,PI-.32,.9,6.8),line.arrival,line.stop)
+	elif line==game.flats:
+		names.append("Cider Flats")
+		views.append(watch.bind(line.FOCUS,PI-.39,.38,8.35))
+		times.append(line.refill)
+		loads.append("Water stop")
+		stops.append(project(line.WATER))
+		add_stop(game.east,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.arrival,line.stop)
 	elif line==game.east: add_stop(line,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.arrival,line.stop)
 	elif line.juniper: add_stop(line,"Juniper Halt",game.halt_view,line.arrival,line.stop)
 	else: add_stop(line,"Red Bluff",watch.bind(WEST,PI-.39,.43,7.3),line.arrival,line.stop)

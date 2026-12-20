@@ -22,7 +22,7 @@ func build(path: Curve3D, track, parked: float, offsets: Array, branch = null, e
 		section(east.section,east.track,parked,offsets,east.departure+branch.extra)
 	section(path,track,parked,offsets,0.,branch,east)
 
-func section(path: Curve3D, track, parked: float, offsets: Array, start: float, branch = null, east = null):
+func section(path: Curve3D, track, parked: float, offsets: Array, start: float, branch = null, east = null, spur = null):
 	var stock := preload("res://model.gd")
 	var ties: PackedByteArray = track.trestles
 	for i in range(0,ties.size(),track.JOINT_INTERVAL):
@@ -37,6 +37,9 @@ func section(path: Curve3D, track, parked: float, offsets: Array, start: float, 
 			if joint<branch.departure+branch.section.get_baked_length()-branch.extra: continue
 			joint += branch.extra
 		joint += start
+		if spur and joint>=spur.departure:
+			if joint<spur.departure+spur.section.get_baked_length()-spur.extension: continue
+			joint += spur.extension
 		for car in offsets.size():
 			var wheels: Array = stock.TENDER_AXLES if car==1 else stock.AXLES if car==0 else stock.CAR_AXLES
 			for axle in wheels.size():

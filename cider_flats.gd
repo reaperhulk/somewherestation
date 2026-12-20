@@ -1,0 +1,212 @@
+extends "res://branch.gd"
+
+# Keep both Cottonwood approaches. At the creek the Flats rails carry
+# straight on where the school train takes the short semicircle.
+const TURN := 44.
+const WATER := Vector3(40.,0.,-5.5)
+const FOCUS := Vector3(40.3,1.82,-3.86)
+const EAST = preload("res://cottonwood_line.gd")
+const FIRST := EAST.START+115
+const LAST := FIRST+80
+var east: EAST
+var extension := 0.
+var refill := 0.
+var water_stop := 0.
+var tower := Model.new()
+var crane := preload("res://water_crane.gd").new()
+var brush := preload("res://flora.gd").new()
+var wind := Model.new()
+var stand := preload("res://switch_stand.gd").new()
+
+func build(game):
+	east = game.east
+	for i in FIRST: route.add_point(east.route.get_point_position(i))
+	for i in 81: section.add_point(Vector3(28.+i*.2,0,-5.5))
+	for i in range(1,81):
+		var a := PI*i/80.
+		section.add_point(Vector3(TURN+5.5*sin(a),0,-5.5*cos(a)))
+	for i in range(79,-1,-1): section.add_point(Vector3(28.+i*.2,0,5.5))
+	for i in section.point_count: route.add_point(section.get_point_position(i))
+	for i in range(LAST+1,east.route.point_count): route.add_point(east.route.get_point_position(i))
+	departure = route.get_closest_offset(section.get_point_position(0))
+	extension = route.get_baked_length()-east.route.get_baked_length()
+	extra = east.extra+extension
+	duration = DWELL*2.+14.*route.get_baked_length()/game.path.get_baked_length()
+	var m := Model.new()
+	add_child(m)
+	add_child(rail)
+	add_child(brush)
+	add_child(stand)
+	stand.build(section)
+	ground(game,m)
+	packing_house(m)
+	wind.transform = Transform3D(Basis(Vector3.UP,PI),Vector3(51.46,0,-1.72))
+	add_child(wind)
+	wind.pump_frame()
+	wind.finish()
+	lay(game,m,game.cottonwood)
+	m.finish()
+	add_child(tower)
+	waterworks()
+	dock_x = east.dock_x
+	deck = east.deck
+	water_stop = route.get_closest_offset(WATER)+game.CAR_OFFSETS[1]-game.PARKED
+	refill = water_stop/route.get_baked_length()*(duration-2.*DWELL)
+
+func start(game):
+	east.start(game)
+	active = true
+	stand.west = true
+	car = east.car
+	stop = east.stop+extension
+	arrival = stop/route.get_baked_length()*(duration-2.*DWELL)+DWELL
+	crane.indicate(tower.batches,1.)
+
+func mileage(t: float) -> float:
+	var at := t*duration
+	if at<=refill: return water_stop*smoothstep(0.,refill,at)
+	if at<=arrival: return lerpf(water_stop,stop,smoothstep(refill+DWELL,arrival,at))
+	return super.mileage(t)
+
+func local_offset(progress: float, parked: float) -> float:
+	var portion := clampf((progress+parked-departure)/section.get_baked_length(),0.,1.)
+	return east.local_offset(progress-extension*portion,parked)
+
+# Both routes share the first few sleepers. Widen the existing timbers
+# towards the straight and stop sharing once the rails have separated.
+func fan(_game, reverse: bool) -> float:
+	var last := 0.
+	var batch := east.ties
+	for i in batch.instance_count:
+		var pose := batch.get_instance_transform(i)
+		var p := pose.origin
+		if p.x<28. or p.x>32. or (p.z>0.)!=reverse or absf(p.z)<4.32: continue
+		if not is_equal_approx(p.y,.074): continue
+		var spread := 5.5-absf(p.z)
+		pose.origin.z += signf(p.z)*spread*.5
+		pose.basis.x *= 1.+spread/1.15
+		batch.set_instance_transform(i,pose)
+		last = maxf(last,p.x-28.)
+	return last
+
+func sound_joints(game):
+	rail.length = route.get_baked_length()
+	rail.section(section,track,game.PARKED,game.CAR_OFFSETS,departure)
+	rail.section(east.section,east.track,game.PARKED,game.CAR_OFFSETS,east.departure,null,null,self)
+	rail.section(game.path,game.scenery.track,game.PARKED,game.CAR_OFFSETS,0.,east,null,self)
+
+func waterworks():
+	tower.transform = Transform3D(Basis(Vector3.UP,PI),Vector3(43.4,0,2.15))
+	tower.water_tower()
+	tower.part(Vector3(2.89,.164,5.12),Vector3(3.61,.344,3.30),"985528",Vector3.ZERO,0,tower.DECKING,28)
+	for side in [-1,1]:
+		tower.post(3.3+side*.79,5.32,2.11,tower.GREEN,.11)
+	tower.part(Vector3(3.3,1.72,5.32),Vector3(1.86,.452,.081),tower.GREEN)
+	for side in [-1,1]:
+		tower.part(Vector3(3.3,1.72+side*.207,5.37),Vector3(1.86,.028,.025),tower.BRASS)
+	var sign := Label3D.new()
+	sign.text = "CIDER FLATS"
+	sign.position = Vector3(3.3,1.72,5.38)
+	sign.font_size = 64
+	sign.pixel_size = .0039
+	sign.modulate = Color("ffe8b6")
+	sign.outline_size = 0
+	sign.visibility_range_end = 23.
+	tower.add_child(sign)
+	tower.figure(Vector3(4.16,.341,6.04),"37666a","e1bc75","ac6e44",.94,false,"34251a")
+	crane.build(tower)
+	tower.finish(true)
+	var tender := route.sample_baked_with_rotation(route.get_closest_offset(WATER),true).rotated_local(Vector3.UP,-PI/2)
+	crane.align(tower.batches,tower.transform.affine_inverse()*tender)
+
+func advance_water(game, previous: float, at: float):
+	var start := refill+.29
+	if previous<start and at>=start and at<start+crane.DURATION:
+		crane.start()
+		game.play_effect(preload("res://audio/water.wav"))
+	crane.advance(tower.batches,at-maxf(previous,start) if at>=start else 0.)
+
+func grade(x: float,z: float) -> float:
+	return absf(Vector2(maxf(0.,x-TURN),z).length()-5.5)
+
+func height(town,x: float,z: float) -> float:
+	var noise: float = town.terrain.noise.get_noise_2d(x,z)
+	var rise := smoothstep(6.,10.6,absf(z))+smoothstep(48.,52.,x)
+	var h := (1.6+noise)*rise*smoothstep(1.,2.15,grade(x,z))-.012
+	return lerpf(town.elevation(36.,z),h,smoothstep(36.,38.,x))
+
+func ground(game,m):
+	var town = game.cottonwood
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in 91:
+		var z := clampf(row*.25-11.25,-11.,11.)
+		for col in 34:
+			var x := minf(36.+col*.5,52.)
+			var y := -1.89 if row==0 or row==90 or col==33 else height(town,x,z)
+			tool.set_color(Color("eeb273").lerp(Color("ac522a"),smoothstep(.15,1.4,y)).srgb_to_linear())
+			tool.add_vertex(Vector3(x,y,z))
+			if row and col:
+				var k := row*34+col
+				for id in [k-35,k-34,k-1,k-34,k,k-1]: tool.add_index(id)
+	tool.generate_normals()
+	var land := MeshInstance3D.new()
+	land.mesh = tool.commit()
+	land.material_override = town.terrain.get_child(0).material_override
+	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(land)
+	for trim in [[-2.11,.35,22.6,"452620"],[-2.225,.10,22.8,"71381e"],[-1.99,.048,22.63,"ca864a"],[-1.92,.09,22.23,"a66532"]]:
+		m.part(Vector3(44.16,trim[0],0),Vector3(16.,trim[1],trim[2]),trim[3])
+	brush.rng.seed = 1893
+	for i in 950:
+		var x := brush.rng.randf_range(36.04,51.8)
+		var z := brush.rng.randf_range(-10.8,10.8)
+		if grade(x,z)<1.1 or (x<46.4 and x>37.4 and z<4.31 and z> -5.): continue
+		var r := brush.rng.randf_range(.22,.78)
+		brush.plant(Vector3(x,height(town,x,z)-.045,z),r,r,[2,4,5,2,3][i%5])
+	brush.upload()
+	brush.configure(game.quality)
+
+func packing_house(m):
+	# The orchard supplies the mill. Face the wagon doors down the
+	# lane towards Cottonwood and put the loading dock along the south.
+	var p := Vector3(43.7,0,1.55)
+	var lime := "efd0a0"
+	var red := "96392a"
+	m.part(p+Vector3.UP*1.18,Vector3(4.38,2.36,2.6),red)
+	m.part(p+Vector3.UP*2.48,Vector3(4.38,.51,1.69),red)
+	m.part(p+Vector3.UP*2.84,Vector3(4.38,.29,.72),red)
+	for side in [-1,1]:
+		m.part(p+Vector3(0,2.71,side*.734),Vector3(4.78,.084,1.82),m.ROOF,Vector3(side*.529,0,0))
+		m.part(p+Vector3(0,2.235,side*1.51),Vector3(4.81,.125,.091),lime)
+		for x in [-2.23,2.23]:
+			m.part(p+Vector3(x,2.68,side*.75),Vector3(.127,.137,1.82),lime,Vector3(side*.529,0,0))
+			m.post(p.x+x,p.z+side*1.264,2.28,lime,.124)
+		for i in 20:
+			m.part(p+Vector3((i-9.5)*.215,1.21,side*1.303),Vector3(.02,2.17,.032),"b44b33",Vector3.ZERO,5)
+		m.part(p+Vector3(-2.21,.923,side*.467),Vector3(.11,1.84,.91),"57291d")
+		m.part(p+Vector3(-2.277,.925,side*.467),Vector3(.054,1.925,.096),lime,Vector3(side*.463,0,0))
+		for h in [.12,1.8]:
+			m.part(p+Vector3(-2.28,h,side*.47),Vector3(.068,.104,.97),lime)
+		m.part(p+Vector3(side*1.43,1.41,1.34),Vector3(.82,1.04,.091),lime)
+		m.part(p+Vector3(side*1.43,1.41,1.399),Vector3(.691,.89,.038),"34474a",Vector3.ZERO,5,14)
+		for span in [Vector3(.038,.93,.038),Vector3(.712,.041,.038)]:
+			m.part(p+Vector3(side*1.43,1.41,1.433),span,lime)
+	m.part(p+Vector3.UP*3.18,Vector3(4.87,.1,.14),m.IRON)
+	m.part(p+Vector3(0,1.04,1.358),Vector3(1.54,1.81,.124),"3f2720")
+	m.part(p+Vector3(0,.24,1.965),Vector3(4.57,.48,1.241),"9e5c36",Vector3.ZERO,0,m.DECKING,31)
+	for j in 5:
+		var at := p+Vector3((j-2)*.78,.821,1.9)
+		m.part(at,Vector3(.516,.693,.516),"b0703c",Vector3.ZERO,1,1,18)
+		for h in [-.27,0,.27]:
+			m.part(at+Vector3.UP*h,Vector3(.537,.041,.537),m.IRON,Vector3.ZERO,1)
+	for j in 4:
+		var crate := Vector3(40.77,.21,.2+.76*j)
+		m.part(crate,Vector3(.62,.44,.67),"ac6833",Vector3.ZERO,0,m.DECKING,6)
+		for k in 9:
+			m.part(crate+Vector3((k%3-1)*.17,.22,.175*(k/3-1)),Vector3.ONE*.174,["b62715","d3a43b","94ae2b"][j%3],Vector3.ZERO,2)
+	for i in 7:
+		m.post(37.62,-2.56+i*.94,.92,m.WOOD,.115)
+		if i<6:
+			for h in [.38,.77]:
+				m.part(Vector3(37.62,h,-2.09+i*.94),Vector3(.074,.108,.96),"ad6f3a")

@@ -961,8 +961,7 @@ func slide(amount: float):
 			pose.origin.x += amount*slide_width
 		boxes.set_instance_transform(index,pose)
 
-func ranch():
-	# Raised wind pump at the east end of Main Street.
+func pump_frame():
 	pump = preload("res://windpump.gd").new()
 	add_child(pump)
 	pump.build()
@@ -991,6 +990,9 @@ func ranch():
 	part(Vector3(7.7,3.66,-0.15),Vector3(0.27,0.52,0.18),IRON)
 	# A dark core casts the barrel shadow and closes the bore below the rod.
 	part(Vector3(7.7,0.36,0.135),Vector3(0.15,0.85,0.15),IRON)
+
+func ranch():
+	pump_frame()
 	for i in 8:
 		var x := 4.2+i*0.72
 		post(x,2.08,0.88,WOOD)
