@@ -809,6 +809,29 @@ func check_east_ground(terrain):
 	town.terrain = terrain
 	check_board(town.cut(terrain),terrain,town.height,16.,36.,8500,7200,"Cottonwood")
 	check_board(Flats.cut(town),town,Flats.height,36.,52.,4100,3400,"Cider Flats")
+	# Both staged supports must land on actual four-tie intervals of
+	# the finished trestle, outside the existing school curve.
+	var path := Flats.alignment()
+	var span := path.get_baked_length()
+	var step := span/roundi(span/.262)
+	for stage in 7:
+		var crew = Flats.Model.new()
+		Flats.works(town,crew,stage)
+		var caps := []
+		var ties := []
+		for beam in crew.groups[0]:
+			var center: Vector3 = beam[0].origin
+			if is_equal_approx(center.y,-.22): caps.append(roundi((center.x-28.)/step))
+		for tie in crew.groups[5]:
+			if tie[2].r==8: ties.append(roundi((tie[0].origin.x-28.)/step))
+		assert(caps==[[],[],[20],[16,20],[16,20],[16,20],[]][stage])
+		assert(ties==([16,17,18,19,20] if stage==5 else []))
+		for i in caps:
+			var point := path.sample_baked(i*step)
+			assert(town.river(point.x,point.z)<1.95 and Vector2(point.x-28.,point.z).length()-5.5>1.3)
+		if stage in [0,6]: assert(crew.groups[0].is_empty() and crew.groups[5].is_empty())
+		assert(crew.groups[0].size()+crew.groups[5].size()<=56)
+		crew.free()
 	town.free()
 
 func check_board(mesh: ArrayMesh, terrain, sample: Callable, start: float, end: float, triangles: int, vertices: int, place: String):

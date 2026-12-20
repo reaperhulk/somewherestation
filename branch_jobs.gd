@@ -89,7 +89,7 @@ func turn(ui, step: int):
 	ui.open("branch_jobs")
 
 func choose(ui, row: Dictionary):
-	ticket_origin = ui.page if ui.page in ["playbill","west","east"] else "branch_jobs"
+	ticket_origin = ui.page if ui.page in ["playbill","west","east","crossing"] else "branch_jobs"
 	selected = row
 	ui.open("job_ticket")
 
@@ -169,5 +169,5 @@ func ticket(ui):
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
-	var back := {"playbill":"The players","west":"Red Bluff line","east":"East line","branch_jobs":"Town work"}
+	var back := {"playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","branch_jobs":"Town work"}
 	ui.button(ui.sheet,back[ticket_origin],ui.open.bind(ticket_origin),ui.INK)

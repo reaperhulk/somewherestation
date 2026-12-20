@@ -20,14 +20,44 @@ var brush := preload("res://flora.gd").new()
 var wind := Model.new()
 var stand := preload("res://switch_stand.gd").new()
 
+static func alignment() -> Curve3D:
+	var path := Curve3D.new()
+	for i in 81: path.add_point(Vector3(28.+i*.2,0,-5.5))
+	for i in range(1,81):
+		var a := PI*i/80.
+		path.add_point(Vector3(TURN+5.5*sin(a),0,-5.5*cos(a)))
+	for i in range(79,-1,-1): path.add_point(Vector3(28.+i*.2,0,5.5))
+	return path
+
+# Span between the fourth and fifth full timber intervals. Use the same
+# tie spacing, cap centers and stringers as the finished outside track.
+static func works(town, model, stage: int):
+	if stage<1 or stage>=6: return
+	var path := alignment()
+	var span := path.get_baked_length()
+	var step := span/roundi(span/.262)
+	var west := path.sample_baked_with_rotation(16*step)
+	var east_bank := path.sample_baked_with_rotation(20*step)
+	for frame in [west,east_bank]:
+		var foot: Vector3 = frame.origin+Vector3.FORWARD*.76
+		var ground: float = town.elevation(foot.x,foot.z)
+		model.part(foot+Vector3.UP*(ground+.65)*.5,Vector3(.054,.65-ground,.054),"c79158")
+		model.part(foot+Vector3(.158,.536,0),Vector3(.316,.185,.022),"d84022",Vector3(.11,0,-.11),5)
+		model.part(foot+Vector3(.066,.546,-.013),Vector3(.042,.187,.012),"ffe2a3",Vector3(.11,0,-.11),5)
+	if stage>=3:
+		model.trestle_bent(town,west,Transform3D.IDENTITY,west.basis.get_euler())
+	if stage>=2:
+		model.trestle_bent(town,east_bank,west if stage>=3 else Transform3D.IDENTITY,east_bank.basis.get_euler())
+	if stage>=4: stringers(path,model,16*step,20*step)
+	if stage>=5:
+		for i in range(16,21):
+			var frame := path.sample_baked_with_rotation(i*step)
+			model.part(frame.origin+Vector3.UP*.074,Vector3(1.15,.08,.13),model.WOOD,frame.basis.get_euler(),5,8)
+
 func build(game):
 	east = game.east
 	for i in FIRST: route.add_point(east.route.get_point_position(i))
-	for i in 81: section.add_point(Vector3(28.+i*.2,0,-5.5))
-	for i in range(1,81):
-		var a := PI*i/80.
-		section.add_point(Vector3(TURN+5.5*sin(a),0,-5.5*cos(a)))
-	for i in range(79,-1,-1): section.add_point(Vector3(28.+i*.2,0,5.5))
+	section = alignment()
 	for i in section.point_count: route.add_point(section.get_point_position(i))
 	for i in range(LAST+1,east.route.point_count): route.add_point(east.route.get_point_position(i))
 	departure = route.get_closest_offset(section.get_point_position(0))

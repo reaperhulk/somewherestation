@@ -65,9 +65,9 @@ func fan(game, reverse: bool) -> float:
 
 # Lay one stringer per span instead of stacking short blocks under
 # every tie. Keep the beam ends centered over the trestle caps.
-func stringers(model, start: float, end: float):
-	var a := section.sample_baked_with_rotation(start)
-	var b := section.sample_baked_with_rotation(end)
+static func stringers(path: Curve3D, model, start: float, end: float):
+	var a := path.sample_baked_with_rotation(start)
+	var b := path.sample_baked_with_rotation(end)
 	for x in [-.48,.48]:
 		var p := a*Vector3(x,-.06,0)
 		var q := b*Vector3(x,-.06,0)
@@ -93,13 +93,13 @@ func lay(game, model, terrain):
 		if bank<1.95:
 			if i==0 or not bridges[i-1]: beam_start = maxf(0.,(i-.5)*step)
 			if i%4==0:
-				stringers(model,beam_start,i*step)
+				stringers(section,model,beam_start,i*step)
 				beam_start = i*step
 				model.trestle_bent(terrain,frame,previous,rot)
 				previous = frame
-			if i==count-1: stringers(model,beam_start,span)
+			if i==count-1: stringers(section,model,beam_start,span)
 		else:
-			if i>0 and bridges[i-1]: stringers(model,beam_start,(i-.5)*step)
+			if i>0 and bridges[i-1]: stringers(section,model,beam_start,(i-.5)*step)
 			previous = Transform3D.IDENTITY
 		if i*step>=start and i*step<=end:
 			model.part(frame.origin+Vector3.UP*.074,Vector3(1.15,.08,.13),model.WOOD,rot,5,8)

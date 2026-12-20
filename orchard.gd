@@ -95,6 +95,78 @@ func choose(ui, i: int):
 	ui.tree_index = i
 	ui.open("apple")
 
+const WORK := ["Survey the creek","Set the east posts","Brace the two supports","Set the beams","Lay the ties","Run the rails to Cider Flats"]
+const REPORT := [
+	"“Inés says the packing house will take six kinds of apples. Give me one crate of each and I’ll get the line across the creek.”",
+	"“We set the flags this morning. The schoolchildren stood on the bank and sighted down the line with one eye shut.”",
+	"“The first posts are in. Ben kept count of the hammer blows until a woodpecker joined in.”",
+	"“Two supports now, with timbers crossed between them. The children say it looks like a pair of chairs waiting for a table.”",
+	"“We slid two beams out over the creek. A little gray lizard made the first crossing before we could get our boots on.”",
+	"“Five ties down. Mrs. Reed brought her class to measure the gap between the rails on the old line. They checked our work twice.”",
+	"“The first whistle at Cider Flats came back to us off the tank. For a moment we thought another train was coming.”"
+]
+
+# Use the same fare and side jobs as Town work. Only offer a train that
+# adds a new variety without changing a booking or today's penciled plan.
+func crew_train(ui) -> Dictionary:
+	var s = ui.s
+	if count()==6: return {}
+	var reminder: int = s.reminder() if not (s.done&3) else -1
+	var best := {}
+	var most := 0
+	for row in ui.branch_jobs.ranked(s):
+		if row.train!="east" or row.change or (reminder>=0 and row.key!=reminder): continue
+		var fruit := PackedStringArray()
+		for i in 6:
+			if not dates[i] and TRAINS[i]==row.key: fruit.append(FRUIT[i])
+		if fruit.size()<=most: continue
+		most = fruit.size()
+		best = row
+		best.title = "Bring "+" and ".join(fruit)
+		best.items.append_array(WORK.slice(count(),count()+most))
+	return best
+
+func read_field(ui, n: int):
+	ui.field_index = n
+	ui.open("field_note")
+
+func field_note(ui):
+	# Keep the construction diary in picking order even after the player
+	# rearranges the harvest dance. A two-crate train earns both entries.
+	var n: int = ui.field_index
+	var i: int = harvest_order()[n-1]
+	ui.heading("Marta’s field book    /    %d of %d"%[n,count()])
+	ui.label(ui.sheet,"Day %d    •    %s    /    %s"%[dates[i],FRUIT[i],WORK[n-1]],18,ui.GREEN,true)
+	ui.copy(REPORT[n])
+	ui.button(ui.sheet,"Hear "+FRUIT[i]+"    /    "+VOICE[i],listen.bind(ui.game,i),ui.RED).disabled = ui.game.porch_music.unavailable(ui.game)
+	var nav := HBoxContainer.new()
+	ui.sheet.add_child(nav)
+	if n>1: ui.button(nav,"Earlier entry",read_field.bind(ui,n-1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if n<count(): ui.button(nav,"Later entry",read_field.bind(ui,n+1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(ui.sheet,"Cider Flats bridge",ui.open.bind("crossing"),ui.INK)
+
+func crossing(ui):
+	var n := count()
+	ui.heading("Cider Flats    /    %d of 6"%n)
+	ui.label(ui.sheet,"Marta’s field book    •    "+(WORK[n] if n<6 else "Line open"),19,ui.GREEN,true)
+	ui.copy(REPORT[n])
+	if n<6:
+		ui.copy("Each new apple variety earns a day of bridge work. Pick all six to open the route to the packing house.")
+		var offer := crew_train(ui)
+		if offer:
+			ui.button(ui.sheet,offer.title,ui.branch_jobs.choose.bind(ui,offer),ui.RED)
+		elif ui.s.album.selected>=0 or ui.s.district.pledge>=0:
+			ui.copy("Finish your photograph or donation first.")
+		else:
+			ui.copy("Today’s train can’t pick a new variety. Come back after the trip or change your plan in the songbook.")
+	else:
+		ui.button(ui.sheet,"Visit the water stop",ui.view.bind(ui.game.flats_view),ui.RED)
+	var visits := HBoxContainer.new()
+	ui.sheet.add_child(visits)
+	ui.button(visits,"Visit the crossing",ui.view.bind(ui.game.works_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if n: ui.button(visits,"Read field notes",read_field.bind(ui,n)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(ui.sheet,"Orchard songbook",ui.open.bind("orchard"),ui.INK)
+
 func page(ui):
 	var s = ui.s
 	var music = ui.game.porch_music
@@ -137,6 +209,7 @@ func page(ui):
 	var visits := HBoxContainer.new()
 	ui.sheet.add_child(visits)
 	ui.button(visits,"Visit the orchard",ui.view.bind(ui.game.orchard_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(visits,"Cider Flats bridge",ui.open.bind("crossing"))
 	if count()==6:
 		var dance = ui.button(visits,"Harvest dance",ui.view.bind(ui.game.harvest_dance),ui.RED)
 		dance.size_flags_horizontal = Control.SIZE_EXPAND_FILL

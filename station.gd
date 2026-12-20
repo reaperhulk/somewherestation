@@ -595,6 +595,14 @@ func clear_dance():
 		dance.free()
 		dance = null
 
+func works_view():
+	reset_view()
+	focus = view_book.WORKS_FOCUS
+	distance = 5.3
+	pitch = .54
+	yaw = 3.06
+	update_view()
+
 func orchard_view(i := -1):
 	reset_view()
 	focus = Vector3(26.88,.65,.45) if i<0 else cottonwood.tree_at(i)+Vector3(.19,.37,.41)
@@ -1278,7 +1286,10 @@ func _unhandled_input(event):
 			if desk.page in ["packing","school_music"]:
 				desk.open("east")
 				return
-			if desk.page in ["orchard","apple"]:
+			if desk.page=="field_note":
+				desk.open("crossing")
+				return
+			if desk.page in ["orchard","apple","crossing"]:
 				desk.open("east" if desk.page=="orchard" else "orchard")
 				return
 			if desk.page=="parcel_music":
@@ -2631,7 +2642,7 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 			bend_stop.settle(service,evening)
 			desk.actions[3].text = "Silver Bend\n"+("Freight" if branch.car==3 else "Passengers")
 		elif branch==east:
-			cottonwood.settle(service,evening)
+			cottonwood.settle(service,evening,true)
 			desk.actions[3].text = "Cottonwood\n"+("Freight" if east.car==3 else "Passengers")
 		elif bluff.juniper:
 			bluff.mount_halt(service,evening)

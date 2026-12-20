@@ -265,6 +265,10 @@ Turn on both **Sound** and **Station music** to start the dance. Reopen **Shift 
 
 ### Beyond the orchard to Cider Flats
 
+After the orchard is planted, choose **Shift E → Cider Flats bridge** to read Marta’s field book. Her ticket suggests a train that picks a new apple variety and keeps your existing reservations. The Cottonwood pair brings two crates in one trip. Choose **Bring**, book both fares, fill the tender and depart. You can also choose individual trees in the songbook.
+
+Choose **Visit the crossing** to see the survey flags, timber supports, beams and ties go up beside the school loop. Each new variety advances the work. **Read field notes** lets you revisit each entry and hear that apple’s phrase. The dates stay in picking order even if you rearrange the dance. After the rails open, find the field book under **Orchard songbook → Cider Flats bridge**.
+
 Pick all six apple varieties to extend the board east of Cottonwood. The orchard keepers put up a packing house, wind pump and water tank across the creek. **Shift E → Visit the water stop** shows the new loop. Existing saves with six varieties open it automatically.
 
 Book a Cottonwood passenger or freight fare, fill the other car and tender and choose **Shift E → Via Cider Flats**. The train takes the outside track, pauses under the spout and returns to the school platform for the usual delivery. Press **A** during the trip to follow both stops. This 36.6-second service earns the normal fare in one day. **Run east** and the Valley Limited keep the shorter curve.

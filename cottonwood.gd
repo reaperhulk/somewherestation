@@ -12,6 +12,7 @@ const Bench = preload("res://seed_bench.gd")
 var bench: Bench
 var waiting := -1
 var picked := 0
+var crossing := 0
 var baskets
 static var soil: ArrayMesh
 var terrain: Valley
@@ -134,10 +135,14 @@ func tree(p: Vector3, scale_tree: float, tall: bool):
 			b.plant(tip+offset*scale_tree-Vector3.UP*r*.44,r,r,0)
 
 # Read the waybill only at arrival. Rebuild the lots independently of the land.
-func settle(s, dusk: float):
+func settle(s, dusk: float, arriving := false):
 	if not bench and s.seeds.dates.size(): bench = Bench.new()
 	if bench: bench.settle(self,s.seeds.dates.size(),false)
-	if picked!=s.orchard.count():
+	# Leave the unfinished span in place until the train is home and
+	# the outside route can replace it in the same refresh.
+	var work: int = mini(5,s.orchard.count()) if arriving and crossing<6 else s.orchard.count()
+	if picked!=s.orchard.count() or crossing!=work:
+		crossing = work
 		picked = s.orchard.count()
 		if baskets: baskets.free()
 		baskets = harvest(s.orchard)
@@ -280,6 +285,7 @@ static func tree_at(i: int) -> Vector3:
 func harvest(book) -> Node3D:
 	var m := preload("res://model.gd").new()
 	m.street_details = true
+	preload("res://cider_flats.gd").works(self,m,crossing)
 	for i in book.order:
 		var p := tree_at(i)+Vector3(.22,0,.49)
 		m.part(p+Vector3.UP*.107,Vector3(.536,.22,.384),"664027")
