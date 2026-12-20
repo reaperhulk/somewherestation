@@ -1886,9 +1886,10 @@ func check_porches(letters):
 			var bits := 0
 			for step in 3:
 				room.days = old_days.slice(0,step+1)
-				game.paper_porch.install(letters,game.evening)
+				game.paper_porch.install(game.service.register.proof,game.evening)
 				bits |= 1<<(room.ticket(letters,step)/3)
 				assert(game.paper_porch.loads==bits)
+				assert(game.paper_porch.material_override.get_shader_parameter("furnished")==bool(bits&2))
 				assert(game.paper_porch.material_override.get_shader_parameter("lit")==bool(bits&4))
 			var score: Array = game.paper_porch.score(letters)
 			assert(score.slice(0,3)==[letters.ROUTES[ordering][1],letters.ROUTES[ordering][2],letters.ROUTES[ordering][0]])
@@ -1899,7 +1900,7 @@ func check_porches(letters):
 		assert(game.at_porch() and display.host==site)
 		var bounds: AABB = display.mesh.get_aabb()
 		assert(bounds.position.z>0 and bounds.end.z<1.12)
-		assert(display.mesh.get_surface_count()==1 and display.mesh.get_faces().size()/3<1800)
+		assert(display.mesh.get_surface_count()==1 and display.mesh.get_faces().size()/3==1520)
 		assert(display.visibility_range_end==23. and display.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		for i in 8:
 			var pt: Vector3 = display.to_global(bounds.get_endpoint(i))
@@ -1910,6 +1911,30 @@ func check_porches(letters):
 			game.lighting()
 			assert(display.material_override.get_shader_parameter("dusk")==float(night))
 			await capture("reading-%d-%d"%[site,night])
+		var arrays: Array = display.mesh.surface_get_arrays(0)
+		var printed := 0
+		for idx in arrays[Mesh.ARRAY_INDEX]:
+			if arrays[Mesh.ARRAY_TEX_UV][idx].x>=0.: printed += 1
+		assert(printed==72)
+		case_key(KEY_SPACE)
+		var tune = display.tune
+		case_key(KEY_ENTER)
+		assert(game.at_porch() and game.porch_page() and tune and display.tune==tune)
+		for side in [-1,1]:
+			for edge in [-1,1]:
+				var corner: Vector3 = display.to_global(display.PAGE+Vector3(.288*side,.352*edge,0))
+				assert(root.get_visible_rect().has_point(game.camera.unproject_position(corner)))
+		if site==1: await capture("porch-edition")
+		var center: Vector2 = game.camera.unproject_position(display.print_aim())
+		assert(display.hit(game.camera,center) and not display.hit(game.camera,Vector2.ZERO))
+		for down in [true,false]:
+			var click := InputEventMouseButton.new()
+			click.position = center
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = down
+			game._unhandled_input(click)
+		assert(game.at_porch() and not game.porch_page())
+		case_key(KEY_SPACE)
 	case_key(KEY_SPACE)
 	assert(game.paper_porch.tune)
 	await create_timer(.24).timeout

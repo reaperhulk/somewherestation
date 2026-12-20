@@ -14,7 +14,26 @@ var loads := 0
 func aim() -> Vector3:
 	return transform*Vector3(0,.97,.39)
 
-func install(book, dusk: float):
+const Paper = preload("res://penny_whistle.gd")
+const PAGE := Vector3(.236,1.328,.155)
+const PRINT_SCALE := .00064
+var pressed := Vector2.INF
+
+func print_aim() -> Vector3:
+	return transform*PAGE
+
+func hit(camera: Camera3D,pixel: Vector2) -> bool:
+	var direction := camera.project_ray_normal(pixel)
+	if direction.dot(global_basis.z)>=0.: return false
+	var plane := Plane(global_basis.z,to_global(PAGE))
+	var contact = plane.intersects_ray(camera.project_ray_origin(pixel),direction)
+	if contact==null: return false
+	var delta := (to_local(contact)-PAGE).abs()
+	var half_page := Paper.SIZE*PRINT_SCALE*.5
+	return delta.x<=half_page.x and delta.y<=half_page.y
+
+func install(proof, dusk: float):
+	var book = proof.press.copy_61
 	var room = book.room
 	var mask := 0
 	for i in room.days.size(): mask |= 1<<(room.ticket(book,i)/3)
@@ -33,7 +52,7 @@ func install(book, dusk: float):
 	if loads&1: looking_glass()
 	if loads&2: settle()
 	if loads&4: oil_lamp()
-	if loads==7: broadsheet()
+	if loads==7: broadsheet(proof)
 	tool.generate_normals()
 	tool.index()
 	mesh = tool.commit()
@@ -47,6 +66,7 @@ func install(book, dusk: float):
 		stain.set_shader_parameter("flame",LAMP)
 		material_override = stain
 	material_override.set_shader_parameter("lit",bool(loads&4))
+	material_override.set_shader_parameter("furnished",bool(loads&2))
 	light(dusk)
 
 func light(dusk: float):
@@ -120,19 +140,17 @@ func oil_lamp():
 		[CREAM,"245da0","5089c1",GOLD],16)
 	tool.set_uv(Vector2(-1,0))
 
-func broadsheet():
+func broadsheet(proof):
 	# Clip the top fold to the wall between mirror and lamp.
 	plank(Vector3(.236,1.323,.14),Vector3(.578,.726,.028),"e8c487")
 	plank(Vector3(.236,1.706,.15),Vector3(.612,.04,.048),"41241b")
 	tool.set_color(Color.WHITE)
-	for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
-		tool.set_uv(uv*Vector2(.5,646./1120.))
-		tool.add_vertex(Vector3(.236+(uv.x-.5)*.576,1.68-uv.y*.414,.155))
-	tool.set_uv(Vector2(-1,0))
-	for i in 3:
-		for j in 8:
-			var width := .121 if j%4==3 else .153
-			plank(Vector3(.055+i*.184+(width-.153)*.5,1.229-j*.033,.155),Vector3(width,.018 if not j else .009,.002),"693c26")
+	for rect in Paper.layout(proof):
+		for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+			var offset: Vector2 = uv*Vector2(rect[2],rect[3])
+			var at := (Vector2(rect[0],rect[1])+offset-Paper.SIZE*.5)*PRINT_SCALE
+			tool.set_uv((rect[4]+offset)/Paper.SHEET)
+			tool.add_vertex(PAGE+Vector3(at.x,-at.y,0))
 
 # The Last Lamp. Splice only when requested. A different song may take
 # over the station player while the room is still in view.

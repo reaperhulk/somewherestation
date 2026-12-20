@@ -793,7 +793,23 @@ var paper_porch: PaperPorch
 var porch_hint := false
 
 func at_porch() -> bool:
-	return paper_porch and not moving and not follow and focus.is_equal_approx(paper_porch.aim())
+	return paper_porch and not moving and not follow and (focus.is_equal_approx(paper_porch.aim()) or porch_page())
+
+func porch_page() -> bool:
+	return paper_porch and paper_porch.loads==7 and focus.is_equal_approx(paper_porch.print_aim())
+
+func inspect_paper():
+	if not at_porch() or paper_porch.loads!=7: return
+	desk_sound(LEAF)
+	if porch_page():
+		porch_view()
+	else:
+		focus = paper_porch.print_aim()
+		yaw = paper_porch.rotation.y
+		pitch = .02
+		distance = 1.22
+		update_view()
+	desk.update()
 
 func porch_view():
 	if not paper_porch: return
@@ -1298,7 +1314,7 @@ func refresh():
 			if not paper_porch:
 				paper_porch = PaperPorch.new()
 				add_child(paper_porch)
-			paper_porch.install(book,evening)
+			paper_porch.install(service.register.proof,evening)
 			paper_porch.visible = paper_porch.host!=0 or not bluff.open
 		elif paper_porch:
 			paper_porch.free()
@@ -1499,6 +1515,13 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if desk.page=="" and at_porch() and paper_porch.loads==7:
+			var start := paper_porch.pressed
+			paper_porch.pressed = Vector2.INF
+			if paper_porch.hit(camera,event.position):
+				if event.pressed: paper_porch.pressed = event.position
+				elif start.distance_to(event.position)<5.: inspect_paper()
+				return
 		if desk.page=="" and at_timetable():
 			var key := Timetable.pick(camera,event.position)
 			var down := timetable.pressed
@@ -1532,9 +1555,10 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page=="" and at_porch() and event.keycode in [KEY_U,KEY_SPACE] and not event.alt_pressed and not event.is_command_or_control_pressed():
+		if desk.page=="" and at_porch() and event.keycode in [KEY_U,KEY_SPACE,KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_U: desk.open("reading_room")
-			else: paper_porch.toggle(self)
+			elif event.keycode==KEY_SPACE: paper_porch.toggle(self)
+			else: inspect_paper()
 			return
 		if desk.page=="" and reading_issue() and event.keycode in [KEY_U,KEY_SPACE] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_SPACE: turn_reply()
@@ -3448,7 +3472,7 @@ func update_view():
 		# Keep the bottom row clear of the platform barrel.
 		heading -= .21
 		view_distance *= 1.40
-	if at_porch() and desk.controls.visible: view_distance *= 1.15
+	if at_porch() and desk.controls.visible: view_distance *= 1.35 if porch_page() else 1.15
 	if desk.controls.visible and rod_view==3: view_distance *= 1.32
 	if desk.controls.visible and rod_view==5: view_distance *= 1.36
 	if desk.controls.visible and at_concert(): view_distance *= 1.12

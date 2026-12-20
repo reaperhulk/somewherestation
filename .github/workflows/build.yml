@@ -152,6 +152,7 @@ jobs:
             build/copy-letters.png
             build/room-*.png
             build/reading-*.png
+            build/porch-edition.png
       - name: Render and check the campaign gallery
         if: env.FILMS_ONLY != 'true'
         run: |

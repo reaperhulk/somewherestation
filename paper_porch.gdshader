@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform float dusk;
 uniform bool lit;
+uniform bool furnished;
 uniform int solo = -1;
 uniform vec3 flame;
 uniform sampler2D horizon : repeat_enable, filter_linear;
@@ -44,10 +45,19 @@ void fragment() {
 		METALLIC = .72;
 		ROUGHNESS = .27;
 	}
+	// Soft contact with the boards, even on presets without ambient occlusion.
+	if (furnished && p.y<.52) {
+		float floor_weight = 1.-smoothstep(.17,.39,p.y);
+		vec2 foot = abs(vec2(abs(p.x)-.73,abs(p.z-.436)-.162));
+		float contact = 1.-smoothstep(.042,.15,length(foot));
+		float seat = (1.-smoothstep(.70,.99,abs(p.x)))*(1.-smoothstep(.48,.82,p.z));
+		ALBEDO *= (1.-.51*contact*floor_weight)*(1.-.44*seat);
+	}
+	ALBEDO *= 1.-.35*smoothstep(1.49,1.94,p.y)*(1.-smoothstep(.14,.47,p.z));
 	// The light is confined to this one surface, including the newspaper.
 	vec3 delta = p-flame;
-	float pool = 1./(1.+6.*dot(delta,delta));
-	EMISSION += ALBEDO*(.15+(lit ? vec3(1.,.55,.23)*pool*(.38+2.18*dusk) : vec3(0.)));
+	float pool = (UV.x>=0. ? .64 : 1.)/(1.+6.*dot(delta,delta));
+	EMISSION += ALBEDO*(.15+(lit ? vec3(1.,.55,.23)*pool*(.29+1.70*dusk) : vec3(0.)));
 	// Outline the furniture in score order. The host's coda lights the page.
 	if (solo>=0) {
 		bool mirror = p.x<-.13 && p.x>-.84 && p.y>.93 && p.y<1.73 && p.z>.1265;
