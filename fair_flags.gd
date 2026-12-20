@@ -38,9 +38,22 @@ func eligible(s, index: int) -> bool:
 	var town := index/6
 	return s.fair.opened or (s.fair.built[town] and s.fair.guests[town]==index/3%2)
 
-func deliver(s, p: int, f: int, notes: Array):
+# A possible invitation becomes an errand only when the guest will ride.
+func aboard(s, p: int, f: int) -> int:
+	if p not in range(3) or f not in range(3): return -1
 	var i: int = commission if s.fair.opened else p*6+s.fair.guests[p]*3+f
-	if not eligible(s,i) or i/6!=p or i%3!=f: return
+	return i if eligible(s,i) and i/6==p and i%3==f else -1
+
+func openings(s, p: int, f: int) -> Array:
+	if p not in range(3) or f not in range(3): return []
+	var result := []
+	for i in [p*6+f,p*6+f+3]:
+		if eligible(s,i): result.append(i)
+	return result
+
+func deliver(s, p: int, f: int, notes: Array):
+	var i := aboard(s,p,f)
+	if i<0: return
 	dates[i] = s.day
 	commission = -1
 	notes.append("Fair bunting    •    "+STORIES[i][0]+"    /    %d of 18"%count())

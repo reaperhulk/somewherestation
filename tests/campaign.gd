@@ -3837,7 +3837,9 @@ func check_fair_flags() -> bool:
 	assert(s.restore(SLOT)==2 and s.fair.flags.count()==0)
 	assert(s.book_pair(0,0) and s.dispatch()>0 and s.fair.flags.count()==0)
 	s.fair.flags.commission = 0
-	assert(s.fund(0) and s.donate(0) and s.select(0,0) and s.dispatch()>0)
+	assert(s.fund(0) and s.donate(0))
+	assert(s.fair.flags.aboard(s,0,0)==-1 and s.fair.flags.openings(s,0,0).is_empty())
+	assert(s.select(0,0) and s.dispatch()>0)
 	assert(s.fair.flags.count()==0 and s.fair.flags.commission==0)
 	assert(s.book_pair(1,0) and s.dispatch()>0 and s.fair.flags.commission==0)
 	for i in 18:
@@ -3847,12 +3849,22 @@ func check_fair_flags() -> bool:
 		assert(s.save_game(SLOT,1)==OK)
 		s = Service.new()
 		assert(s.restore(SLOT)==1 and s.fair.flags.commission==i and s.fair.flags.count()==i)
+		var errands = preload("res://errand_trains.gd").new()
+		var title: String = "Pennant · "+s.fair.flags.STORIES[i][0]
+		errands.wanted = [title]
+		var matches: Array = errands.matching(errands.ranked(s))
+		assert(matches.size()==1 and matches[0].key==i/6*3+i%3)
+		assert(s.fair.flags.aboard(s,i/6,i%3)==i)
+		assert(i in s.fair.flags.openings(s,i/6,i%3))
 		var quote: int = s.quote()
 		assert(s.dispatch()==quote and s.fair.flags.dates[i]==s.day-1)
 		assert(not s.fair.flags.eligible(s,i) and s.fair.flags.commission==-1)
 	assert(s.save_game(SLOT,0)==OK)
 	var resumed = Service.new()
 	assert(resumed.restore(SLOT)==0 and resumed.fair.flags.dates==s.fair.flags.dates)
+	for row in resumed.register.entries:
+		var index: int = resumed.fair.flags.dates.find(row.day)
+		assert(index>=0 and "Pennant · "+resumed.fair.flags.STORIES[index][0] in row.errands)
 	for bad in [s.day, -1, "Day one", s.fair.flags.dates[1], 1]:
 		var corrupt: Array = s.fair.flags.dates.duplicate()
 		corrupt[0] = bad

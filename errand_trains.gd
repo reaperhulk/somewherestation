@@ -46,6 +46,8 @@ func errands(s, p: int, f: int) -> Array:
 	if s.yard.repairs.pending(s,p,f)>=0: items.append("Switch crew")
 	if s.yard.pending(s,p,f)>=0: items.append("Lantern show")
 	if not s.celebrated: return items
+	var flag: int = s.fair.flags.aboard(s,p,f)
+	if flag>=0: items.append("Pennant · "+s.fair.flags.STORIES[flag][0])
 	if s.relay.next()==p*3+f: items.append(s.relay.GLASS[p]+" tender star")
 	var pip: int = s.register.seed_for(p,f)
 	if pip>=0: items.append(s.register.PIP_NAMES[pip])

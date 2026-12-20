@@ -18,6 +18,7 @@ var comparison: Label
 var connections := {}
 var errand_labels := {}
 var inset
+var invitations: Button
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
@@ -41,6 +42,8 @@ func effects(s, p: int, f: int) -> Array:
 	if s.sketchbook.rides(s,p,f): result.append("Sketchbook    /    Page %d"%(s.sketchbook.pages.size()+1))
 	if not s.celebrated:
 		return result+s.charter.preview(s,p,f)
+	var flag: int = s.fair.flags.aboard(s,p,f)
+	if flag>=0: result.append("Pennant · "+s.fair.flags.STORIES[flag][0])
 	if s.keepsakes.rides(s,p,f):
 		var k = s.keepsakes
 		if k.ticket>=0: result.append("Porter’s visit    /    "+k.ADDRESSES[k.ticket][int(k.dates[k.ticket]<0)][0])
@@ -277,6 +280,8 @@ func instructions(ui,s):
 		ui.copy("Picnic    /    "+s.picnic.advice(s)+"    •    I for details")
 	elif s.introductions.punched==7:
 		ui.copy("Choose a passenger row and a freight column. Press I for the crew picnic.")
+	elif s.fair.opened and s.fair.flags.count()<18:
+		ui.copy("Gold flags count missing pennants. Choose a fare and press U to see who can make one.")
 	elif s.library.funded:
 		ui.copy("Choose a passenger row and a freight column to preview a trip.")
 	else:
@@ -319,6 +324,13 @@ func build_grid(ui,s,previous: int):
 			cells[key] = cell
 			cell.focus_entered.connect(preview.bind(ui,key))
 			cell.tooltip_text = "Passengers to %s, freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
+			if s.fair.opened:
+				var count: int = s.fair.flags.openings(s,p,f).size()
+				if count:
+					var badge := preload("res://fair_train.gd").new()
+					badge.count = count
+					cell.add_child(badge)
+					cell.tooltip_text += "    /    %d new pennant%s    ·    U"%[count,"" if count==1 else "s"]
 			# Honour existing tickets first. Prefer the star club, garden, a page, an active tour,
 			# then the highest fare. Previewing never spends or reserves anything.
 			var score := amount
@@ -341,6 +353,9 @@ func build_grid(ui,s,previous: int):
 		if guest>=0: selected = guest*3+s.picnic.freight(s,guest)
 	if not practice and not forecast and not (s.done&3) and cells.has(s.reminder()):
 		selected = s.reminder()
+	if s.fair.flags.commission>=0 and not (s.done&3) and s.district.pledge<0:
+		var flag: int = s.fair.flags.commission
+		selected = flag/6*3+flag%3
 	if cells.has(previous):
 		selected = previous
 	people = ui.label(ui.sheet,"",16,ui.INK)
@@ -389,6 +404,10 @@ func build_grid(ui,s,previous: int):
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
 	ui.button(footer,"Compare    ·    F",ui.open.bind("compare")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if s.fair.opened and s.district.pledge<0 and s.fair.flags.count()<18:
+		invitations = ui.button(footer,"Fair guests    ·    U",invite.bind(ui))
+		invitations.custom_minimum_size.x = 240
+		invitations.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if s.level<4:
 		ui.button(footer,"Building estimate    ·    B",ui.open.bind("estimate")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if theatre_page:
@@ -450,7 +469,12 @@ func preview(ui, key: int):
 			var label: Label = errand_labels[job]
 			label.text = ("On this train    /    " if fits else "Left behind    /    ")+job
 			label.add_theme_color_override("font_color",Color(ui.GREEN if fits else ui.RED))
+	if invitations:
+		var count: int = s.fair.flags.openings(s,p,f).size()
+		invitations.text = ("Fair guests    ·    %d new"%count if count else "Fair guests    ·    Sewn")+"    /    U"
 	var details := effects(s,p,f)
+	if invitations and s.fair.flags.commission>=0 and s.fair.flags.aboard(s,p,f)<0:
+		details.push_front("Pennant waits · "+s.fair.flags.STORIES[s.fair.flags.commission][0])
 	var halt := juniper_job(s,key)
 	if halt: details.push_front("Juniper Halt    /    "+halt)
 	if inset:
@@ -488,6 +512,12 @@ func preview(ui, key: int):
 		details.append("Tomorrow    /    %s passengers, %s freight"%[s.TOWNS[next/3],s.TOWNS[next%3]])
 	notes.text = "    •    ".join(details) if not details.is_empty() else "Regular valley service"
 	confirm.text = ("Keep bookings" if s.manifest==[p,f] else "Book this trip")+"    /    +$%d"%s.pair_quote(p,f)
+
+func invite(ui):
+	if ui.planner!=self or ui.page!="planner" or not invitations or ui.game.moving: return
+	ui.invite_return = theatre_page
+	ui.invite_cart = watch_return
+	ui.open("fair_train")
 
 func erase_note(ui):
 	if ui.planner!=self or ui.page!="planner" or ui.game.moving: return

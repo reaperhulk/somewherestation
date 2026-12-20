@@ -1566,6 +1566,9 @@ func _unhandled_input(event):
 			if desk.page in ["practice","practice_receipt"]:
 				desk.open("welcome")
 				return
+			if desk.page=="fair_train":
+				desk.open("planner")
+				return
 			if desk.page=="errand_pick" or (desk.page=="planner" and desk.notes.trains.return_key>=0):
 				desk.open("errands")
 				return
@@ -1703,6 +1706,9 @@ func _unhandled_input(event):
 			desk.dedication_ticket.pick(event.keycode-KEY_1)
 			return
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="planner" and event.keycode==KEY_U:
+				desk.planner.invite(desk)
+				return
 			if desk.page=="planner" and event.keycode==KEY_F:
 				desk.open("compare")
 				return

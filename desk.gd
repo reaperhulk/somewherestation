@@ -53,6 +53,8 @@ var before_fill := []
 var night_picks := [-1,-1,-1]
 var flag_return := "town"
 var flag_group := 0
+var invite_return := ""
+var invite_cart := false
 var dedication_ticket
 var special_focus := 0
 var favorite_slot := -1
@@ -670,7 +672,7 @@ func close():
 
 func open(which: String):
 	if game.concert_hint: game.stop_calls()
-	if which not in ["errands","planner"]: notes.trains.return_key = -1
+	if which not in ["errands","planner","fair_train"]: notes.trains.return_key = -1
 	if game.scenery.theatre and game.scenery.theatre.tune: game.scenery.theatre.stop(game)
 	if game.polka: game.polka.stop(game)
 	if game.scenery.counter.song: game.scenery.counter.end_song(game)
@@ -798,6 +800,9 @@ func open(which: String):
 			else:
 				planner.theatre_page = previous if previous in ["shadow_play","paper_bills"] else ""
 				planner.watch_return = follow_cart
+				if previous=="fair_train":
+					planner.theatre_page = invite_return
+					planner.watch_return = invite_cart
 				planner.build(self,preview_cell)
 		"projects":
 			directory = projects()
@@ -905,6 +910,8 @@ func open(which: String):
 			copy(s.TOWNS[i/6]+" coach    •    "+s.TOWNS[i%3]+" freight")
 			copy(flags.STORIES[i][1])
 			button(sheet,"Back to the pennants    /    Esc",close,INK)
+		"fair_train":
+			preload("res://fair_train.gd").build(self)
 		"bunting":
 			bunting = preload("res://bunting.gd").new()
 			bunting.setup(self,previous)
