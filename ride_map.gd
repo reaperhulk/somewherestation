@@ -14,6 +14,9 @@ var loads := []
 var views := []
 var bounds := Rect2()
 var pin := Vector2.ZERO
+var marker := Control.new()
+var pressed_stop := -1
+var local := false
 var next := -1
 var tick := -1
 var heading: Label
@@ -36,6 +39,10 @@ func build(ui, gap):
 	engine = ui.button(self,"Ride engine",ride,ui.RED)
 	engine.position = Vector2(192,156)
 	engine.size = Vector2(120,44)
+	# Keep the track drawing cached while only the engine changes position.
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.draw.connect(draw_engine)
+	add_child(marker)
 	hide()
 
 # Fixed trackside views look back at the doors from the unloading side.
@@ -83,20 +90,41 @@ func add_stop(branch, town: String, view: Callable, seconds: float, distance: fl
 		loads.append("Picnic" if town=="Juniper Halt" else ("Freight" if branch.car==3 else "Passengers"))
 	stops.append(project(game.branch_line().route.sample_baked(game.PARKED+distance-game.CAR_OFFSETS[branch.car],true)))
 
+func landmark(title: String, target: Vector3, view: Callable):
+	var offset: float = game.path.get_closest_offset(target)
+	stops.append(project(game.path.sample_baked(offset,true)))
+	names.append(title)
+	loads.append("Scenic view")
+	views.append(view)
+	# The Local eases out of the depot and slows down on return. Invert
+	# the same smoothstep used in position_train to time the locomotive.
+	var fraction: float = (offset-game.PARKED)/game.path.get_baked_length()
+	times.append(14.*(.5-sin(asin(1.-2.*fraction)/3.)))
+
 func open():
+	if not game.moving: return
 	var line = game.branch_line()
-	if not line: return
+	local = line==null
+	pressed_stop = -1
 	points.clear()
 	stops.clear()
 	names.clear()
 	views.clear()
 	times.clear()
 	loads.clear()
-	var road: PackedVector3Array = line.route.get_baked_points()
+	var path: Curve3D = game.path if local else line.route
+	var road := path.get_baked_points()
 	bounds = Rect2(Vector2(road[0].x,road[0].z),Vector2.ZERO)
 	for p in road: bounds = bounds.expand(Vector2(p.x,p.z))
-	for p in road: points.append(project(p))
-	if line==game.flyer:
+	var projected := PackedVector2Array()
+	for p in road: projected.append(project(p))
+	points.append(projected[0])
+	preload("res://map_trace.gd").trace(projected,0,projected.size()-1,points)
+	if local:
+		landmark("Trestle",game.TRESTLE,game.bridge_view)
+		landmark("North curve",game.Bend.STOP,watch.bind(game.Bend.STOP+Vector3.UP,.69,.34,6.))
+		landmark("Tunnel",Vector3(12,0,0),game.tunnel_view)
+	elif line==game.flyer:
 		add_stop(game.bend_stop,"Silver Bend",watch.bind(LIFT,PI-.32,.9,6.8),line.arrival,line.stop)
 		add_stop(game.east,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.second,line.second_stop)
 	elif line==game.through or line==game.canyon:
@@ -114,34 +142,64 @@ func open():
 	elif line==game.east: add_stop(line,"Cottonwood",watch.bind(EAST,-PI+.39,.47,6.6),line.arrival,line.stop)
 	elif line.juniper: add_stop(line,"Juniper Halt",game.halt_view,line.arrival,line.stop)
 	else: add_stop(line,"Red Bluff",watch.bind(WEST,PI-.39,.43,7.3),line.arrival,line.stop)
-	stops.append(project(line.route.sample_baked(game.PARKED,true)))
+	stops.append(project(path.sample_baked(game.PARKED,true)))
 	names.append("Somewhere")
 	views.append(watch.bind(HOME,-.39,.31,13.))
-	times.append(line.duration)
+	times.append(14. if local else line.duration)
 	loads.append("Homeward")
 	tick = -1
+	next = -1
 	show()
 	sync()
 
 func sync():
 	var line = game.branch_line()
-	if not line:
+	if not game.moving or local!=(line==null):
 		hide()
 		return
-	var seconds: float = game.journey*line.duration
+	var seconds: float = game.journey*(14. if local else line.duration)
 	var current := int(seconds*12.)
 	if current==tick: return
 	tick = current
-	next = 0
-	while next<times.size()-1 and seconds>=times[next]+line.DWELL: next += 1
-	var remaining: float = times[next]-seconds
-	var stopped := remaining<=0. and next<times.size()-1
-	heading.text = ("At " if stopped else "Next   •   ")+names[next]
-	var count := ceili(remaining+line.DWELL if stopped else remaining)
-	detail.text = loads[next]+("    •    Depart in " if stopped else "    •    Arrive in ")+"%d s"%count
-	platform.text = "Watch "+names[next]
 	pin = project(game.cars[0].position)
-	queue_redraw()
+	marker.position = pin
+	var last := next
+	# Keep the landmark selected briefly as the train rolls through.
+	var hold: float = .65 if local else line.DWELL
+	next = 0
+	while next<times.size()-1 and seconds>=times[next]+hold: next += 1
+	var remaining: float = times[next]-seconds
+	var passing := remaining<=.00001 and next<times.size()-1
+	if last!=next:
+		platform.text = "Watch "+names[next]
+		queue_redraw()
+	if local and next<times.size()-1:
+		heading.text = ("Passing " if passing else "Next   •   ")+names[next]
+		detail.text = "Local    •    Rolling through" if passing else "Local    •    Pass in %d s"%ceili(remaining)
+	else:
+		heading.text = ("At " if passing else "Next   •   ")+names[next]
+		var count := ceili(remaining+hold if passing else remaining)
+		detail.text = loads[next]+("    •    Depart in " if passing else "    •    Arrive in ")+"%d s"%count
+
+func stop_at(at: Vector2) -> int:
+	for i in stops.size():
+		if at.distance_squared_to(stops[i])<=14.*14.: return i
+	return -1
+
+func _get_tooltip(at: Vector2) -> String:
+	var i := stop_at(at)
+	return "Watch "+names[i] if i>=0 else ""
+
+func _gui_input(event):
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		var i := stop_at(event.position)
+		if event.pressed: pressed_stop = i
+		else:
+			if i>=0 and i==pressed_stop:
+				views[i].call()
+				game.update_view()
+			pressed_stop = -1
+		accept_event()
 
 func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("142a2bf5"))
@@ -152,6 +210,8 @@ func _draw():
 		draw_circle(stops[i],7.,INK)
 		draw_circle(stops[i],5.,GOLD if i==next else PAPER)
 		draw_circle(stops[i],2.,INK)
-	draw_circle(pin,8.,INK)
-	draw_circle(pin,6.,GOLD)
-	draw_circle(pin,3.,Color("983820"))
+
+func draw_engine():
+	marker.draw_circle(Vector2.ZERO,8.,INK)
+	marker.draw_circle(Vector2.ZERO,6.,GOLD)
+	marker.draw_circle(Vector2.ZERO,3.,Color("983820"))

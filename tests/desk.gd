@@ -8450,6 +8450,9 @@ func check_departures():
 		else:
 			ui.ride_map.open()
 			assert(ui.ride_map.names.size()==stops.size())
+			var count: int = game.branch_line().route.get_baked_points().size()
+			assert(ui.ride_map.points.size()<count/3)
+			print("Trip map ",train," ",count," -> ",ui.ride_map.points.size())
 			for n in stops.size():
 				assert(stops[n][1]==ui.ride_map.names[n])
 				assert(absf(stops[n][3]-ui.ride_map.times[n])<.05,"%s %s %s"%[train,stops,ui.ride_map.times])
@@ -9069,6 +9072,52 @@ func check_bend_notes():
 	assert(s.stamps[2]==3 and game.Bend.invitation(s).is_empty())
 	await create_timer(.25).timeout
 
+func check_lookouts():
+	var inset = ui.ride_map
+	assert(inset.visible and inset.local and ui.map_button.text=="Trip · A")
+	assert(inset.names==["Trestle","North curve","Tunnel","Somewhere"])
+	assert(inset.points.size()<game.path.get_baked_points().size()/3)
+	print("Trip map local ",game.path.get_baked_points().size()," -> ",inset.points.size())
+	var elapsed := 0.
+	var cash: int = ui.s.funds
+	var day: int = ui.s.day
+	for i in 3:
+		assert(inset.next==i and inset.stop_at(inset.stops[i])==i)
+		var at: float = inset.times[i]
+		inset.platform.pressed.emit()
+		assert(not game.follow)
+		game._process(at-elapsed)
+		assert(inset.marker.position.distance_to(inset.stops[i])<.15)
+		assert(inset.pin.is_equal_approx(inset.marker.position))
+		assert(inset.next==i and inset.heading.text=="Passing "+inset.names[i] and "Depart" not in inset.detail.text)
+		await capture(["local-bridge","local-bend","local-tunnel"][i])
+		inset.engine.pressed.emit()
+		assert(game.follow)
+		game._process(.82)
+		elapsed = at+.82
+		assert(inset.next==i+1)
+		if i==0:
+			case_key(KEY_A)
+			assert(not inset.visible)
+			ui.map_button.pressed.emit()
+			assert(inset.visible and inset.next==1)
+	for down in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.pressed = down
+		event.button_index = MOUSE_BUTTON_LEFT
+		if render:
+			event.position = inset.get_global_transform_with_canvas()*inset.stops[0]
+			root.push_input(event,true)
+		else:
+			event.position = inset.stops[0]
+			inset._gui_input(event)
+	assert(game.focus==game.TRESTLE and inset.next==3)
+	inset.platform.pressed.emit()
+	assert(game.focus==inset.HOME and ui.s.day==day and ui.s.funds==cash)
+	game._process(14.1-elapsed)
+	game.reset_view()
+	game.update_view()
+
 func check_map():
 	game.free()
 	game = preload("res://station.tscn").instantiate()
@@ -9083,9 +9132,9 @@ func check_map():
 	ui.choose(2)
 	ui.choose(3)
 	case_key(KEY_A)
-	assert(game.moving and ui.page=="" and not ui.map_button.visible)
-	game._process(14.1)
-	assert(ui.map_button.visible)
+	assert(game.moving and ui.page=="" and ui.map_button.visible)
+	await check_lookouts()
+	assert(not game.moving and not ui.ride_map.visible and ui.map_button.visible)
 	ui.map_button.pressed.emit()
 	assert(ui.page=="atlas")
 	await capture("survey-map")

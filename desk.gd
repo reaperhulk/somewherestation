@@ -261,7 +261,7 @@ func update():
 	log_button.visible = not s.register.entries.is_empty() and not game.moving
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
-	var riding: bool = game.moving and game.branch_line()!=null
+	var riding: bool = game.moving
 	if not riding: ride_map.hide()
 	map_button.visible = plan_button.visible or riding
 	map_button.text = "Trip · A" if riding else "Map · A"

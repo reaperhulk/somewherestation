@@ -27,25 +27,6 @@ var depot: Vector2
 func project(where: Vector3) -> Vector2:
 	return Vector2(26,75)+(Vector2(where.x,where.z)-bounds.position)/bounds.size*Vector2(364,88)
 
-# The map is a few hundred pixels wide even after the railway grows.
-# Keep the bends to within a third of a pixel and omit intermediate ties.
-static func trace(points: PackedVector2Array, first: int, last: int, out: PackedVector2Array):
-	var split := -1
-	var error := .3*.3
-	var a := points[first]
-	var b := points[last]
-	for i in range(first+1,last):
-		var p := points[i]
-		var d := p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,a,b))
-		if d>error:
-			split = i
-			error = d
-	if split<0:
-		out.append(b)
-		return
-	trace(points,first,split,out)
-	trace(points,split,last,out)
-
 func build(ui, options: Dictionary):
 	var game = ui.game
 	var book = ui.s.register
@@ -87,7 +68,7 @@ func build(ui, options: Dictionary):
 		var path := PackedVector2Array()
 		for p in line.get_baked_points(): path.append(project(p))
 		var stroke := PackedVector2Array([path[0]])
-		trace(path,0,path.size()-1,stroke)
+		preload("res://map_trace.gd").trace(path,0,path.size()-1,stroke)
 		tracks[line] = stroke
 	depot = project(home)
 	for train in options:

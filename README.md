@@ -114,7 +114,9 @@ After the first premiere, a playbill case appears beside the Copper Hotel door. 
 
 ### Follow a train
 
-On the Red Bluff, Juniper Halt, Silver Bend, Cottonwood or Valley Limited train, press **A** or click **Trip** for a live map. The red dot follows the engine. The gold ring marks the next platform. The countdown shows when the coach or boxcar will arrive, then how long the train will wait.
+Press **A** or click **Trip** during any regular journey, including the first Local. The red dot follows No. 7 and the gold ring marks the next stop or lookout. Click any ring to move the camera there, even after the train passes. You can look ahead without changing the timetable.
+
+The Local rolls straight through the [creek trestle](docs/local-bridge.png), [north curve](docs/local-bend.png) and [tunnel](docs/local-tunnel.png). Its countdown follows the engine as it speeds up and slows down. On a branch train the clock counts down to the arriving coach, freight car or tender, then shows how long the train will wait.
 
 Choose **Watch** to see the train from the next stop or **Ride engine** to climb back aboard. On the Valley Limited you can watch both deliveries in one trip. The map advances to Cottonwood when the train leaves Red Bluff, then to Somewhere for the ride home. **A** hides the map without changing the camera. It closes automatically on arrival.
 
@@ -1247,6 +1249,8 @@ Install the matching 4.8 release templates and run these commands from the Linux
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute `--balanced` or `--ultra`. Compare `--bench --ultra` with `--bench --ultra --smaa` to isolate anti-aliasing. Both runs ignore saved video preferences.
 
 The departures board projects the baked track curves once per opening. With all branches open and the Valley Limited available, 4,418 points reduced to 265 with a maximum deviation below 0.3 logical pixels. Arrival estimates still use the full rail distances, car offsets and scheduled stops. The desk suite checks these against the onboard map to within 0.05 seconds. These are game times at normal speed.
+
+The live Trip map shares that line simplification. The Local uses 42 points from 477 and the Valley Limited uses 61 from 1,170. A separate marker follows the locomotive. A 960 × 540 Eco test on Linux software Vulkan recorded 40 marker moves and four redraws of the track diagram, one per destination. These counts measure how often Godot rebuilds drawing commands. Apple GPU frame times remain unmeasured.
 
 ## No. 7 on Godot 4.8
 

@@ -77,7 +77,7 @@ sections = {
     "A Letter in Three Hands": "bag-first mail-cart mail-runner mail-dock mail-lift bag-change bag-ready bag-replies letter-solo bag-trio letter-stage",
     "The signs of Bluff Street": "order-new order-done trade-sign-0 trade-sign-1 trade-sign-2 trade-street",
     "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0 limited-music",
-    "From the platform": "trip-west trip-west-party trip-cut trip-east trip-east-party trip-lift-party trip-lift-freight trip-home",
+    "From the platform": "local-bridge local-bend local-tunnel trip-west trip-west-party trip-cut trip-east trip-east-party trip-lift-party trip-lift-freight trip-home",
     "The dock chimes": "pipes-book pipes-first pipes-letter pipes-full pipes-night brass-song",
     "Guest musicians": "guest-trains guest-letter guest-complete guest-ensemble",
     "Lead the band": "echo-call echo-answer echo-dusk echo-finale",
