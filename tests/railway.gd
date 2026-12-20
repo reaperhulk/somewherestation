@@ -267,9 +267,18 @@ func check_trip():
 	var engine = preload("res://model.gd").new()
 	engine.fittings()
 	var straps := 0
+	var plates := []
 	var cases := 0
 	for box in engine.groups[0]:
 		var strap: Transform3D = box[0]
+		if box[2].r==48:
+			# A single flush-backed casting per side, clear of tire and sill.
+			assert(box[2].a==2 and box[2].b==strap.origin.z)
+			var plate := strap*AABB(-Vector3.ONE*.5,Vector3.ONE)
+			assert(plate.position.y>.60+engine.Motion.RADIUS)
+			assert(plate.end.y<1.23-.048*.5)
+			assert(plate.has_point(Vector3(1.03,1.112,signf(strap.origin.z)*.525)))
+			plates.append(signf(strap.origin.z))
 		if box[2].r==46:
 			cases += 1
 			assert(strap.origin.is_equal_approx(Vector3(-1.566,1.758,0)))
@@ -281,7 +290,7 @@ func check_trip():
 			var center := Vector2.from_angle(slot*TAU/12)*0.28
 			assert(not bounds.grow(0.024).has_point(Vector3(-1.61,1.19+center.y,center.x)))
 		straps += 1
-	assert(straps==2 and cases==1)
+	assert(straps==2 and cases==1 and plates==[-1.,1.])
 	var start_cores: int = engine.groups[0].size()
 	engine.dome_cores()
 	assert(engine.groups[0].size()==start_cores+2)

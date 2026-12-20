@@ -130,8 +130,14 @@ void vertex(){
 		material = n.y>0.9 ? 2. : -14.;
 		object_p = vec3(metres, n.z>0.9 ? size.x*0.5 : size.z*0.5);
 	} else if (material==48.) {
-		material = n.z>0.9 ? -13. : 0.;
-		object_p.xy = p.xy;
+		if (INSTANCE_CUSTOM.w==2.) {
+			// Read left to right on either outside face.
+			material = NORMAL.z*INSTANCE_CUSTOM.z>0. ? -13.25 : 2.;
+			object_p.xy = vec2(.5+VERTEX.x*NORMAL.z,.5-VERTEX.y);
+		} else {
+			material = n.z>0.9 ? -13. : 0.;
+			object_p.xy = p.xy;
+		}
 	} else if (material==47.) {
 		// The boiler axis points toward the pilot. X runs aft, Y is
 		// height above the bore, Z wraps once around the jacket.
@@ -933,6 +939,13 @@ void fragment(){
 		ALBEDO = body*(0.66+0.59*wear);
 		METALLIC = 0.32+0.34*lid;
 		ROUGHNESS = 0.45-0.14*panel;
+	} else if (material< -13.125) {
+		vec3 plate = texture(dial,object_p.xy).rgb;
+		float brass = smoothstep(.07,.38,plate.g);
+		ALBEDO = plate*(.8+.39*wear);
+		NORMAL = normalize(mix(N,NORMAL,.15));
+		METALLIC = .36*brass;
+		ROUGHNESS = .37-.11*brass;
 	} else if (material< -12.5) {
 		// Coach lining around the varnished cab sides and enamel number.
 		vec2 p = object_p.xy;

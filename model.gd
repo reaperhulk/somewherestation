@@ -253,6 +253,8 @@ func part_mesh(shape: int) -> Mesh:
 		var mat := ShaderMaterial.new()
 		mat.shader = FINISH
 		if shape==0:
+			# Box batches have no clock faces. Use their dial slot for the cab.
+			if large_wheels: mat.set_shader_parameter("dial",preload("res://art/seven.svg"))
 			if slide_start>=0:
 				mat.set_shader_parameter("travelers",preload("res://art/travelers.svg"))
 			mat.set_shader_parameter("signs",preload("res://art/signs.png"))
@@ -1038,9 +1040,6 @@ func cab():
 		part(Vector3(x,1.5,0),Vector3(0.132,0.56,1.05),red)
 	for side in [-1,1]:
 		crew.build(self,side)
-		# Gilt seven on the enamel plate, mirrored about the track.
-		part(Vector3(1.03,1.161,side*0.592),Vector3(0.106,0.021,0.014),"ffe198")
-		part(Vector3(1.03,1.112,side*0.592),Vector3(0.024,0.118,0.014),"ffe198",Vector3(0,0,-side*0.55))
 
 func strut(a: Vector3, b: Vector3, width: float, paint: String):
 	var span := b-a
@@ -1105,8 +1104,8 @@ func fittings():
 			part(Vector3(x,1.52,side*0.55),Vector3(0.052,0.54,0.05),"9f4827")
 		for y in [1.23,1.79]:
 			part(Vector3(1,y,side*0.55),Vector3(0.98,0.048,0.055),BRASS)
-		part(Vector3(1.03,1.112,side*0.55),Vector3(0.38,0.176,0.04),"ce9238")
-		part(Vector3(1.03,1.112,side*0.578),Vector3(0.318,0.14,0.019),"752515")
+		# Seat the back in the .525 cab wall, just below the sill.
+		part(Vector3(1.03,1.112,side*.55),Vector3(.38,.176,.056),"ce9238",Vector3.ZERO,0,48,2)
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)
 
 func display_pottery(bits: int):

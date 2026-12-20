@@ -1,0 +1,29 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="760" height="352" viewBox="0 0 760 352">
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#ffe3a2"/><stop offset=".35" stop-color="#ebb154"/>
+      <stop offset=".55" stop-color="#ac641e"/><stop offset=".94" stop-color="#ffcc74"/>
+      <stop offset="1" stop-color="#9a4b16"/>
+    </linearGradient>
+    <linearGradient id="wine" x2="0" y2="1">
+      <stop stop-color="#380f10"/><stop offset=".48" stop-color="#86291f"/>
+      <stop offset="1" stop-color="#531014"/>
+    </linearGradient>
+    <g id="wing">
+      <path d="M75 176L160 169 196 135 188 165 266 176 188 187 196 217 160 183Z" fill="url(#brass)"/>
+      <path d="M100 149Q125 149 163 123Q220 81 239 112C252 138 213 146 215 123Q205 97 162 134Q131 155 100 149Z" fill="#ffce75"/>
+      <path d="M100 203Q131 197 162 218Q205 255 215 229C213 206 252 214 239 240Q220 271 163 229Q125 203 100 203Z" fill="#dc983d"/>
+      <circle cx="76" cy="176" r="24" fill="#3d1010" stroke="#d9833f" stroke-width="4"/>
+      <circle cx="76" cy="174" r="17" fill="url(#brass)"/>
+      <path d="M62 183L90 165" stroke="#572711" stroke-width="6"/>
+    </g>
+    <path id="digit" d="M287 60H476V82C426 144 403 217 399 280L416 286V296H324V285L339 279C354 210 397 149 441 106H328L298 143H281Z"/>
+  </defs>
+  <path fill="url(#brass)" d="M0 0H760V352H0Z"/>
+  <path fill="url(#wine)" stroke="#622914" stroke-width="7" d="M21 21H739V331H21Z"/>
+  <path fill="none" stroke="#f9c970" stroke-width="6" d="M77 39H683Q683 77 721 77V275Q683 275 683 313H77Q77 275 39 275V77Q77 77 77 39Z"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(760 0) scale(-1 1)"/>
+  <use xlink:href="#digit" fill="#320808" transform="translate(6 9)"/>
+  <use xlink:href="#digit" fill="#ffe5a2" stroke="#e4983d" stroke-width="5"/>
+  <path d="M298 70H454L428 83H307Z" fill="#fffbd4"/>
+</svg>
