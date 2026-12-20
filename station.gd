@@ -1918,6 +1918,13 @@ func _unhandled_input(event):
 		else: water_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
 		if event.shift_pressed and bend_stop and not moving: desk.open("bend")
+		elif event.shift_pressed and bend_stop and branch_line() and branch_line() in [bend_stop,flyer,canyon]:
+			reset_view()
+			focus = bend_stop.lift.GEAR
+			distance = 1.29
+			pitch = .05
+			yaw = PI+.68
+			update_view()
 		else: cycle_bridge()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
 		if event.shift_pressed and not moving: desk.open("east")

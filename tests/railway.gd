@@ -24,6 +24,7 @@ func check_trip():
 	assert(check_planter_detail())
 	assert(check_stones(game))
 	assert(check_linkage(game))
+	assert(check_hoist())
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
@@ -2076,4 +2077,21 @@ func check_freight_bay(game) -> bool:
 						if deck.position.z>-.44: assert(aisle.encloses(deck),str([tick,count,outbound,i,deck]))
 					previous = deck
 	cargo.baggage()
+	return true
+
+func check_hoist() -> bool:
+	var lift = preload("res://silver_lift.gd").new()
+	lift.build()
+	var near := 0
+	var far := 0
+	for assembly in [lift,lift.trim]:
+		for node in assembly.get_children():
+			if not node is MultiMeshInstance3D: continue
+			var batch: MultiMesh = node.multimesh
+			var faces := batch.instance_count*(batch.mesh.get_faces().size()/3)
+			near += faces
+			if not node.visibility_range_end: far += faces
+	assert(far<=456 and near<2100 and far>0)
+	print("Silver Bend lift triangles %d close / %d distant"%[near,far])
+	lift.free()
 	return true

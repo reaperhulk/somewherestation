@@ -65,6 +65,7 @@ func caption(row: Array) -> String:
 	if row[0]==0:
 		var at: Vector3 = row[1]
 		if row[4]>=30: name_text = "Whole railway"
+		elif at.is_equal_approx(preload("res://silver_lift.gd").GEAR): name_text = "Lift gear"
 		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
 		elif at==Tram.FOCUS or at.is_equal_approx(Vector3(clampf(at.x,Tram.THERE.x,Tram.HERE.x),Tram.HERE.y,Tram.HERE.z)+Tram.LOOK):
 			name_text = "Arroyo tram"

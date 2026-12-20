@@ -188,7 +188,9 @@ Choose **Watch** to see the train from the next stop or **Ride engine** to climb
 
 Send Mr. Bell’s band or the sheet music to Silver Bend. A new section of the model appears beyond the north ridge. Press **Shift B** or choose **V → Silver Bend → Visit the square** to look around. **Home** includes the new section in the overview.
 
-Once both halves arrive, the musicians have a roof and the flag stop opens. Book Silver Bend for either car, fill the other booking and top up the tender. Choose **Shift B → Stop at Silver Bend**. The train follows the original loop with a three-second stop at the stairs. The boxcar takes the platform when it carries Silver Bend freight. Otherwise the coach stops there. The usual music for the 17-second trip is *The Fountain Steps*, a two-step for guitar and three cornets. The band leaves a rest for both possible bell times.
+Once both halves arrive, the musicians have a roof and the flag stop opens. Book Silver Bend for either car, fill the other booking and top up the tender. Choose **Shift B → Stop at Silver Bend**. The train follows the original loop with a three-second stop at the lower gate. The boxcar takes the platform when it carries Silver Bend freight. Otherwise the coach stops there. The usual music for the 17-second trip is *The Fountain Steps*, a two-step for guitar and three cornets. The band leaves a rest for both possible bell times.
+
+On any train that calls at Silver Bend, press **Shift B** during the trip for a [close look at the lift gear](docs/lift-gear.png). Watch the red wheels turn in opposite directions as the iron weights descend. Press **Shift A** to rejoin the riders on their way into the square. [Watch the six-second trip from the train to the square](docs/hoist.mp4).
 
 Choose **Shift B → Watch The Fountain Steps** for a close-up performance at the bandstand. Mr. Bell calls from the center. After the rest the right-hand player answers, the low cornet joins him and all three finish together. Open **Shift B → Stop music** to end the replay. **Lead the band** still opens the separate call-and-response game.
 
@@ -1485,7 +1487,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Shift W | Ride beside the tender. Press again to follow the trucks below the tank. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. On the local the locomotive emerges about nine seconds after departure. |
-| Shift B | Open the Silver Bend timetable while parked after the first Silver Bend delivery. |
+| Shift B | Open the Silver Bend timetable while parked after the first Silver Bend delivery. On trains serving Silver Bend, watch the lift gear. |
 | Shift E | Open the Cottonwood timetable while parked after the first Cottonwood delivery. |
 | Shift P | Visit the ticket counter to book either car or ring for water. |
 | P | Watch passengers climb aboard and freight carts roll up the ramp. Press again to return. |
@@ -1552,6 +1554,7 @@ Install the matching 4.8 release templates and run these commands from the Linux
 - On Mac, run `"Somewhere Station.app/Contents/MacOS/Somewhere Station" -- --portrait` from the folder containing the app. The game prints each saved path and exits. Portraits and `--bench --capture` images from packaged builds go to `user://captures` under the game’s data folder. Repeating the command replaces the matching images.
 - `bash tests/film.sh` records the Balanced pass, the bandstand at dusk, the musicians boarding at the depot, the wind pump and water crane filling the tender, the Mirror Waltz, the dedication ride, the Homeward special, the stationmaster’s day off, the departure of No. 7, the creek crossing, the last train at sundown and the train emerging from the east tunnel. FFmpeg encodes separate MP4s. The moving trains include exhaust pulses driven by the wheels. After rendering and filming, run `python3 tests/review.py --films` to include the twelve films in the offline gallery. The movie workflow does this automatically. The concert pairs a fixed 24 fps performance with the original WAV. Ignore timing output while recording.
 - Run `bash tests/film.sh --scenic` for a 14-second Eco recording of the Local with train sounds. It uses the in-game scenic ride and checks the camera sequence before writing `build/scenic.mp4`.
+- Run `bash tests/film.sh --hoist` to follow a family up the Silver Bend lift. The six-second clip uses Shift B to watch the sheave turn and Shift A to rejoin the riders.
 - To film Marta lighting the lamps, run `bash tests/film.sh --special` after rendering the screenshots, then `python3 tests/review.py --special`. Open `build/index.html` or play `build/special.mp4`. Use `--homeward` for the orchard ride, `--day-off` for the nine painted tiles, `--mirror` for the Mirror Waltz or `--boarding` for the musicians. Pass the same combination of flags to both commands. The Railway workflow offers the same five checkboxes. Download **Linux-views** for the films and gallery. The full tour includes all five. The three story rides keep their captions. They and the Mirror Waltz hide the game controls and carry four named chapters for players such as QuickTime. Each 16-second ride checks all 384 frames and chapter boundaries and compares four excerpts of the encoded stereo mix to the original score.
 - For a smaller download, select **Skip builds and gallery** with one or more individual clips. **Linux-views** will contain just the MP4s and their logs. A full tour, a Metal check or no individual selection keeps the regular build. Locally, run `godot --headless --import` and `bash tests/film.sh --day-off` on Linux with a display or Xvfb. Play `build/day-off.mp4`. The film alternates answers across the nine window seats and leaves your saved railway alone.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute `--balanced` or `--ultra`. Compare `--bench --ultra` with `--bench --ultra --smaa` to isolate anti-aliasing. Both runs ignore saved video preferences.
@@ -1758,6 +1761,14 @@ These counts compare **Home** at 960 × 540 on Linux software Vulkan with the HU
 | Ultra | 191,380 | 156,788 | 18.1% |
 
 The clinic garden, school garden and engine follow views retained their full primitive counts. These measurements describe submitted geometry. The effect on frame time depends on resolution, GPU and how much of the frame is spent shading pixels. The Linux gallery logs a separate 1280 × 720 sample with the controls visible under `TOWN extended-board`.
+
+The Silver Bend lift trades extra detail at the landing for 22% fewer triangles in the distant view. These are mesh counts for the lift alone, before shadows and occlusion. The railway suite checks both geometry budgets. The Vulkan booking test checks the moving lines and wheels at 41 heights.
+
+| Camera distance | Previous batches / triangles | Current batches / triangles | Visible parts |
+| --- | ---: | ---: | --- |
+| 5 | 2 / 572 | 4 / 1,852 | Full rig with spokes, cable wraps, bearings and brass fittings |
+| 18 | 2 / 572 | 2 / 620 | Wheels and axles without fine trim |
+| 26 | 2 / 572 | 1 / 444 | Gantry, platform, gangway, cables and weights |
 
 ### Measured scene cost
 

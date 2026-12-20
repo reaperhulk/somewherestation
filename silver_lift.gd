@@ -12,6 +12,51 @@ var rest := []
 var bridge := {}
 var span := -1.
 
+# Each line runs over a sheave to an iron weight outside the lift.
+# The drum axis runs along Z, between the wooden uprights.
+const AXLE := 3.51
+const LEAD := 1.17
+const RADIUS := .16
+const RETURN_X := LEAD+2.*RADIUS
+const DROP := .48
+const RANGE := 14.
+const GEAR := CENTER+Vector3(-LEAD-RADIUS,AXLE-.05,0)
+const FACE := Vector3(PI/2,0,0)
+var trim := preload("res://model.gd").new()
+var rims := []
+var weights := []
+
+func rig(side: int):
+	var hub := Vector3(side*(LEAD+RADIUS),AXLE,0)
+	part(hub,Vector3(.307,.09,.307),"474144",FACE,1)
+	part(hub,Vector3(.066,.956,.066),IRON,FACE,1)
+	for z in [-1,1]:
+		var along := Vector3(0,0,z)
+		trim.part(hub+along*.049,Vector3(.354,.02,.354),"ab301e",FACE,1)
+		trim.part(hub+along*.061,Vector3(.284,.01,.284),IRON,FACE,1)
+		trim.part(hub+along*.079,Vector3(.093,.051,.093),BRASS,FACE,1)
+		trim.part(hub+along*.39,Vector3(.149,.158,.143),IRON)
+		trim.part(hub+along*.469,Vector3(.091,.033,.091),BRASS,FACE,1)
+		for j in 3:
+			rims.append([trim.groups[0].size(),side,hub+along*.069,j*PI/3.])
+			trim.part(hub,Vector3.ONE,"ab301e")
+	# Wrap the line around the top half of the wheel.
+	for j in 12:
+		var a := (j+.5)*PI/12.
+		var at := hub+Vector3(cos(a),sin(a),0)*RADIUS
+		trim.part(at,Vector3(.024,.046,.024),"604637",Vector3(0,0,a))
+	cables.append(groups[0].size())
+	part(hub,Vector3.ONE,"604637")
+	part(hub,Vector3.ONE,"604637")
+	part(hub,Vector3(.168,DROP,.184),IRON)
+	for dy in [-.18,.18]:
+		weights.append([trim.groups[0].size(),side,dy])
+		trim.part(hub,Vector3(.179,.032,.195),BRASS)
+
+func line_at(slot: int,x: float,bottom: float):
+	var scale_line := Vector3(.024,AXLE-bottom,.024)
+	batches[0].set_instance_transform(slot,Transform3D(Basis.from_scale(scale_line),Vector3(x,(AXLE+bottom)*.5,0)))
+
 func build():
 	position = CENTER
 	part(Vector3(0,HIGH-.076,-1.37),Vector3(2.56,.152,1.87),"ac6c3f",Vector3.ZERO,0,DECKING,18)
@@ -27,10 +72,7 @@ func build():
 		for z in [-.53,-2.18]:
 			part(p+Vector3(0,HIGH+.105,z),Vector3(.059,.27,.06),WOOD)
 			bridge[groups[0].size()-1] = groups[0].back()[0]
-		part(p+Vector3.UP*3.64,Vector3(.326,.152,.326),IRON,Vector3(0,0,PI/2),1)
-		part(p+Vector3.UP*3.64,Vector3(.126,.21,.126),BRASS,Vector3(0,0,PI/2),1)
-		cables.append(groups[0].size())
-		part(p,Vector3.ONE,"4d3023")
+		rig(side)
 	part(Vector3(0,3.945,0),Vector3(2.88,.135,.22),WOOD)
 	floor_board = groups[0].size()
 	part(Vector3(0,-.052,0),Vector3(2.45,.104,.866),"cf9559",Vector3.ZERO,0,DECKING,17)
@@ -39,6 +81,14 @@ func build():
 		part(Vector3(1.17*side,.57,0),Vector3(.061,.051,.874),BRASS)
 	for i in range(floor_board,groups[0].size()): rest.append(groups[0][i][0])
 	finish(true)
+	for node in get_children():
+		if node.multimesh==batches[1]: node.visibility_range_end = 23.
+	add_child(trim)
+	trim.finish(true)
+	for node in trim.get_children():
+		node.visibility_range_end = RANGE
+		node.visibility_range_end_margin = 1.
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	raise_to(LOW)
 	extend_bridge(0.)
 
@@ -58,9 +108,21 @@ func raise_to(y: float):
 	height = y
 	for i in rest.size():
 		batches[0].set_instance_transform(floor_board+i,rest[i].translated(Vector3.UP*y))
+	var weight_y := HIGH+LOW-y+.57-DROP*.5
 	for i in 2:
-		var cable := Transform3D(Basis.from_scale(Vector3(.027,3.64-y-.57,.027)),Vector3((2*i-1)*1.17,(3.64+y+.57)*.5,0))
-		batches[0].set_instance_transform(cables[i],cable)
+		var side := 2*i-1
+		line_at(cables[i],side*LEAD,y+.57)
+		line_at(cables[i]+1,side*RETURN_X,weight_y+DROP*.5)
+		var body := Transform3D(Basis.from_scale(Vector3(.168,DROP,.184)),Vector3(side*RETURN_X,weight_y,0))
+		batches[0].set_instance_transform(cables[i]+2,body)
+	for band in weights:
+		var at := Vector3(band[1]*RETURN_X,weight_y+band[2],0)
+		trim.batches[0].set_instance_transform(band[0],Transform3D(Basis.from_scale(Vector3(.179,.032,.195)),at))
+	var turn := (y-LOW)/RADIUS
+	for rib in rims:
+		var angle: float = rib[3]-rib[1]*turn
+		var basis_rib := Basis(Vector3.BACK,angle).scaled_local(Vector3(.294,.021,.013))
+		trim.batches[0].set_instance_transform(rib[0],Transform3D(basis_rib,rib[2]))
 
 func transfer(seq, seconds: float, pool):
 	if seconds<0. or seq.landed>=END: return

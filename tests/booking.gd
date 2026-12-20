@@ -131,7 +131,30 @@ func run():
 	print("Booking tests passed")
 	quit()
 
+# The dummy rendering server does not retain MultiMesh transforms.
+func check_cables(lift):
+	var original: float = lift.height
+	var beams: MultiMesh = lift.batches[0]
+	for step in 41:
+		var deck := lerpf(lift.LOW,lift.HIGH,step/40.)
+		lift.raise_to(deck)
+		for slot in lift.cables:
+			var inner := beams.get_instance_transform(slot)
+			var outer := beams.get_instance_transform(slot+1)
+			var weight := beams.get_instance_transform(slot+2)
+			assert(is_equal_approx(inner.origin.y-inner.basis.y.y*.5,deck+.57))
+			assert(is_equal_approx(outer.origin.y-outer.basis.y.y*.5,weight.origin.y+lift.DROP*.5))
+			assert(is_equal_approx(absf(outer.origin.x-inner.origin.x),2.*lift.RADIUS))
+			assert(is_equal_approx(inner.basis.y.y+outer.basis.y.y,2.*lift.AXLE-lift.LOW-lift.HIGH-1.14))
+			assert(weight.origin.y>lift.DROP*.5)
+		for rib in lift.rims:
+			var part: Transform3D = lift.trim.batches[0].get_instance_transform(rib[0])
+			var angle: float = rib[3]-rib[1]*(deck-lift.LOW)/lift.RADIUS
+			assert(part.basis.x.normalized().distance_to(Vector3(cos(angle),sin(angle),0))<.0001)
+	lift.raise_to(original)
+
 func check_first_rides():
+	if render: check_cables(game.bend_stop.lift)
 	var s = ui.s
 	var first = ui.FirstRides
 	s.penciled = [s.day,5]
@@ -226,6 +249,14 @@ func check_first_rides():
 			var low: Vector3 = game.focus
 			game._process(2.35)
 			assert(ui.ride_map.shot==0 and is_equal_approx(game.focus.y-low.y,1.42))
+			case_key(KEY_B,true)
+			assert(not ui.ride_map.touring and game.focus==game.bend_stop.lift.GEAR)
+			assert(game.view_book.caption(game.view_book.snapshot(game)).begins_with("Lift gear"))
+			case_key(KEY_H)
+			await capture("lift-gear")
+			case_key(KEY_H)
+			case_key(KEY_A,true)
+			assert(ui.ride_map.touring and ui.ride_map.shot==0)
 			await capture("scenic-lift-high")
 			game._process(1.1)
 			assert(ui.ride_map.shot==0 and game.focus.z<low.z-2.)

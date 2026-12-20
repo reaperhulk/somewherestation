@@ -11,6 +11,7 @@ film_train() {
   if [ "$clip" = shadow ]; then script=tests/shadow_film.gd; fi
   if [ "$clip" = windows ]; then script=tests/windows_film.gd; fi
   if [ "$clip" = scenic ]; then script=tests/scenic_film.gd; fi
+  if [ "$clip" = hoist ]; then script=tests/hoist_film.gd; fi
   if [ "$clip" = water ]; then script=tests/water_film.gd; fi
   timeout 400 godot --resolution 960x540 --write-movie build/${clip}.avi --fixed-fps 24 -s "$script" -- --integration "$@" 2>&1 | tee build/${clip}.log
   if grep -q "ERROR:" build/${clip}.log; then exit 1; fi
@@ -20,6 +21,7 @@ film_train() {
   if [ "$clip" = shadow ]; then grep -q "Shadow film finished" build/shadow.log; fi
   if [ "$clip" = windows ]; then grep -q "Windows film finished" build/windows.log; fi
   if [ "$clip" = scenic ]; then grep -q "Scenic film finished" build/scenic.log; fi
+  if [ "$clip" = hoist ]; then grep -q "Hoist film finished" build/hoist.log; fi
   if [ "$clip" = water ]; then grep -q "Water film finished" build/water.log; fi
   # Movie Maker also writes a frame as the scene tree quits. The
   # dedication returns to its ticket there, outside the 16-second ride.
@@ -33,6 +35,7 @@ film_train() {
   local trim=()
   if [ "$clip" = shadow ]; then trim=(-t 18); fi
   if [ "$clip" = scenic ]; then trim=(-t 14); fi
+  if [ "$clip" = hoist ]; then trim=(-t 6); fi
   ffmpeg -loglevel error -y -i build/${clip}.avi "${chapters[@]}" "${trim[@]}" -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/${clip}.mp4
   test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/${clip}.mp4)" = aac
   test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/${clip}.mp4)" -ge 120
@@ -48,6 +51,7 @@ if (( $# )); then
       --shadow) film_train shadow ;;
       --windows) film_train windows --dusk --eco ;;
       --scenic) film_train scenic --eco ;;
+      --hoist) film_train hoist --eco ;;
       --mirror) film_train mirror ;;
       --boarding) film_train boarding ;;
       --special) film_train special ;;
