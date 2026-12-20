@@ -54,6 +54,8 @@ Ring the brass bell between the cards to call for water. Once the tender is full
 
 After the first punch, the [paper pass](docs/paper-pass.png) rests on the oak sill just beyond the freight slips. Choose it at the counter or open **G → Conductor’s pass → Inspect the paper pass**. Click a hole to read the conductor’s diary or a number to find that service. You can also use the arrow keys and **Return**. **Esc** closes the diary and keeps the selected hole in view. Use **Shift P** to see the whole counter again.
 
+Press **Space** over the paper pass to play or stop [*Nine Little Windows*](docs/windows.mp3). You can also choose **G → Conductor’s pass → Play Nine Little Windows**. Each service adds two seconds of music the first time you ride it. The punches light up in the order you earned them, then [glow together](docs/windows.png) on the last chord. [Watch a full pass play at dusk](docs/windows.mp4).
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.
@@ -1362,6 +1364,8 @@ The Linux sound test covers both pencil marks, page turns, punches, unfolding, o
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
 Run `python3 tests/pass_art.py` to set the conductor’s pass. Its punched cells expose the counter through twelve-sided holes. The counter reuses the same mesh between punches. At 960 × 540 on Linux software Vulkan, twelve paired images across Eco, Balanced and Ultra showed unchanged draw calls with and without the paper. Four punches added 114 primitives and the complete card added 224. The card shares the counter’s eight-unit visibility limit. These measurements do not predict Mac frame times.
+
+Run `python3 tests/pass_music.py` to regenerate the ten stereo bars and the listening copy. Keep the WAV import uncompressed so the game can splice whole bars on demand. Playback follows the Station music setting. To record the full ticket on Linux, run `bash tests/film.sh --windows` with a display. It checks the active punch against the playback clock, then verifies the 480 frames, ten chapters and stereo mix against the listening copy.
 
 Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
 

@@ -19,6 +19,7 @@ const SLOT := Vector2(160,150)
 const FIRST := Vector2(140,292)
 var stock: ArrayMesh
 var punched := 0
+var song
 
 static func punch_center(i: int) -> Vector2:
 	return FIRST+SLOT*Vector2(i%3,i/3)
@@ -55,6 +56,7 @@ func punch(book):
 	for x in [0,540]: paper_strip(st,Vector2(x,217),Vector2(60,450))
 	for i in 9:
 		var center := punch_center(i)
+		st.set_color(Color(float((mask & (1<<i))!=0),0,.2))
 		if not mask & (1<<i):
 			paper_strip(st,center-SLOT*.5,SLOT)
 			continue
@@ -176,3 +178,28 @@ func pick(camera: Camera3D, point: Vector2) -> int:
 			var d: Vector3 = (hit-CENTERS[i]).rotated(Vector3.UP,-ANGLES[i]).abs()
 			if d.x<=HALF.x and d.z<=HALF.z: return i
 	return pick_punch(camera,point,true)
+
+func play_pass(game):
+	if song:
+		end_song(game)
+		return
+	if not punched or game.moving or game.porch_music.unavailable(game): return
+	song = preload("res://pass_song.gd").new(game.service.register)
+	game.porch_music.begin(game,song.tune)
+	game.desk.guide.queue_redraw()
+
+func end_song(game):
+	if not song: return
+	if game.porch_music.stream==song.tune: game.porch_music.silence()
+	song = null
+	paint.set_shader_parameter("music",Vector2.ZERO)
+	game.desk.guide.queue_redraw()
+
+func sync_song(game):
+	var player = game.porch_music
+	if not player.playing or player.stream!=song.tune or game.moving or game.desk.page!="" or not game.desk.guide.at_pass():
+		end_song(game)
+		return
+	var last: int = song.active
+	paint.set_shader_parameter("music",song.light(player.get_playback_position()))
+	if last!=song.active: game.desk.guide.queue_redraw()

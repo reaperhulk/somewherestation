@@ -528,6 +528,9 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if at_pass() and event.keycode==KEY_SPACE and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			ui.game.scenery.counter.play_pass(ui.game)
+			return true
 		if at_pass() and event.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
 			var step := -3 if event.keycode==KEY_UP else (3 if event.keycode==KEY_DOWN else (-1 if event.keycode==KEY_LEFT else 1))
 			select(posmod(selected+step,9))
@@ -643,6 +646,11 @@ func _draw():
 		draw_tip(ui.s.TOWNS[selected],"Audience letter",-.057)
 		return
 	if at_pass():
+		var song = ui.game.scenery.counter.song
+		if song and song.active>=0:
+			var nameplate: String = "Home" if song.active==song.CODA else ui.branch_jobs.TRAINS[ui.s.register.LINES[song.active]]
+			caption("Nine Little Windows    /    "+nameplate+"    •    Space to stop")
+			return
 		var train: String = ui.s.register.LINES[selected]
 		var r := hook(selected).distance_to(hook(selected,.012))
 		draw_arc(hook(selected),r,0,TAU,32,Color(ui.INK),5.,true)
@@ -841,9 +849,13 @@ func draw_tip(nameplate: String, action: String, offset: float, above := false):
 		draw_colored_polygon(triangle,gold)
 	var line := (nameplate if at_book() or at_bundle() or close else "‹    "+nameplate+"    ›")+"      •      "+action
 	line += "      /      Return"
+	if at_pass() and not ui.game.porch_music.unavailable(ui.game): line += "    •    Space for music"
+	caption(line,rack and not close)
+
+func caption(line: String, high := false):
 	var font := get_theme_default_font()
 	var width := font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
-	var pos := Vector2((size.x-width)*0.5,size.y*0.33 if rack and not close else size.y-178).round()
+	var pos := Vector2((size.x-width)*0.5,size.y*0.33 if high else size.y-178).round()
 	draw_style_box(ui.box(ui.INK,7,0),Rect2(pos-Vector2(18,27),Vector2(width+36,42)))
 	draw_string(font,pos,line,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color(ui.CREAM))
 

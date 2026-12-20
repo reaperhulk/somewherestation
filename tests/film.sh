@@ -8,18 +8,22 @@ film_train() {
   if [ "$clip" = boarding ]; then script=tests/boarding_film.gd; fi
   case "$clip" in special|homeward|day-off) script=tests/special_film.gd ;; esac
   if [ "$clip" = mirror ]; then script=tests/mirror_film.gd; fi
+  if [ "$clip" = windows ]; then script=tests/windows_film.gd; fi
   if [ "$clip" = water ]; then script=tests/water_film.gd; fi
   timeout 400 godot --resolution 960x540 --write-movie build/${clip}.avi --fixed-fps 24 -s "$script" -- --integration "$@" 2>&1 | tee build/${clip}.log
   if grep -q "ERROR:" build/${clip}.log; then exit 1; fi
   if [ "$clip" = boarding ]; then grep -q "Boarding film finished" build/boarding.log; fi
   if [[ "$script" = tests/special_film.gd ]]; then grep -q "Special film finished" "build/$clip.log"; fi
   if [ "$clip" = mirror ]; then grep -q "Mirror film finished" build/mirror.log; fi
+  if [ "$clip" = windows ]; then grep -q "Windows film finished" build/windows.log; fi
   if [ "$clip" = water ]; then grep -q "Water film finished" build/water.log; fi
   # Movie Maker also writes a frame as the scene tree quits. The
   # dedication returns to its ticket there, outside the 16-second ride.
   local chapters=()
   if [ "$clip" = mirror ]; then cp tests/mirror.ffmeta build/mirror.ffmeta; fi
-  if [[ "$script" = tests/special_film.gd || "$clip" = mirror ]]; then
+  if [ "$clip" = windows ]; then
+    chapters=(-f ffmetadata -i tests/windows.ffmeta -map 0:v -map 0:a -map_chapters 1 -t 20)
+  elif [[ "$script" = tests/special_film.gd || "$clip" = mirror ]]; then
     chapters=(-f ffmetadata -i "build/$clip.ffmeta" -map 0:v -map 0:a -map_chapters 1 -t 16)
   fi
   ffmpeg -loglevel error -y -i build/${clip}.avi "${chapters[@]}" -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/${clip}.mp4
@@ -34,6 +38,7 @@ film_train() {
 if (( $# )); then
   for choice in "$@"; do
     case "$choice" in
+      --windows) film_train windows --dusk --eco ;;
       --mirror) film_train mirror ;;
       --boarding) film_train boarding ;;
       --special) film_train special ;;

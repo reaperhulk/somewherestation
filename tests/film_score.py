@@ -13,11 +13,11 @@ def mono(path):
     ]))
 
 
-def similarity(mix, music):
+def similarity(mix, music, starts):
     # Sample a second from each shot. The dedication waltz stops before
     # the last shot ends. Allow one shared mixer delay of up to 75 ms.
     windows = []
-    for start in (1.5, 4.5, 8.5, 12.1):
+    for start in starts:
         k = round(start * 8000)
         reference = music[k:k+8000:19]
         windows.append((k, reference, sum(x*x for x in reference)))
@@ -35,25 +35,29 @@ def similarity(mix, music):
 
 def check(clip):
     score = {"special": "audio/fair.wav", "homeward": "audio/round.ogg",
-             "day-off": "audio/day_off.ogg", "mirror": "docs/mirror.mp3"}[clip]
+             "day-off": "audio/day_off.ogg", "mirror": "docs/mirror.mp3",
+             "windows": "docs/windows.mp3"}[clip]
     path = f"build/{clip}.mp4"
     info = json.loads(check_output([
         "ffprobe", "-v", "error", "-show_streams", "-show_chapters", "-of", "json", path
     ]))
     chapters = info["chapters"]
-    assert len(chapters) == 4
+    count, length = (10, 2) if clip == "windows" else (4, 4)
+    duration = count * length
+    assert len(chapters) == count
     for i, chapter in enumerate(chapters):
-        assert float(chapter["start_time"]) == 4*i
-        assert float(chapter["end_time"]) == 4*(i+1)
+        assert float(chapter["start_time"]) == length*i
+        assert float(chapter["end_time"]) == length*(i+1)
         assert chapter["tags"]["title"].strip()
     streams = info["streams"]
     video, = [s for s in streams if s["codec_type"] == "video"]
     audio, = [s for s in streams if s["codec_type"] == "audio"]
-    assert (video["codec_name"], video["avg_frame_rate"], video["nb_frames"]) == ("h264", "24/1", "384")
+    assert (video["codec_name"], video["avg_frame_rate"], video["nb_frames"]) == ("h264", "24/1", str(24*duration))
     assert audio["codec_name"] == "aac" and audio["channels"] == 2
-    assert abs(float(audio["duration"])-16) < 0.05
-    match = similarity(mono(path), mono(score))
-    print(f"{clip} · 384 frames · stereo · {score} correlation {match:.3f}")
+    assert abs(float(audio["duration"])-duration) < 0.05
+    starts = [2*i+.25 for i in range(10)] if clip == "windows" else (1.5, 4.5, 8.5, 12.1)
+    match = similarity(mono(path), mono(score), starts)
+    print(f"{clip} · {24*duration} frames · stereo · {score} correlation {match:.3f}")
     assert match > 0.40, f"Missing or mistimed {score} in {path}"
 
 

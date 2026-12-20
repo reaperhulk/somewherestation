@@ -51,11 +51,23 @@ func build(ui, from_counter := false):
 	note.custom_minimum_size.y = 84
 	advice = ui.label(ui.sheet,"",16,ui.GREEN)
 	action = ui.button(ui.sheet,"",plan.bind(ui),ui.RED)
+	if book.punches:
+		var bar := HBoxContainer.new()
+		ui.sheet.add_child(bar)
+		if not from_counter:
+			ui.button(bar,"Inspect the paper pass",inspect.bind(ui)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var tune = ui.button(bar,"Play Nine Little Windows",listen.bind(ui))
+		tune.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tune.disabled = ui.game.porch_music.unavailable(ui.game)
+		if tune.disabled: tune.tooltip_text = "Check Sound and Station music or wait for the band."
 	if from_counter:
 		ui.button(ui.sheet,"Back to the counter    /    Esc",ui.close,ui.INK)
 	else:
-		if book.punches: ui.button(ui.sheet,"Inspect the paper pass",inspect.bind(ui))
 		ui.button(ui.sheet,"Back to the register    /    Esc",ui.open.bind("register"),ui.INK)
+
+func listen(ui):
+	inspect(ui)
+	ui.game.scenery.counter.play_pass(ui.game)
 
 func inspect(ui):
 	ui.view(ui.game.pass_view.bind(selected))

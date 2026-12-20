@@ -8246,6 +8246,16 @@ func check_departures():
 	game.refresh()
 	assert(counter.mesh==punched and not counter.cast_shadow)
 	await capture("paper-pass")
+	var player = game.porch_music
+	case_key(KEY_SPACE)
+	assert(counter.song and player.playing and counter.song.order==[2,5,0,9])
+	assert(is_equal_approx(player.stream.get_length(),8.))
+	case_key(KEY_SPACE)
+	assert(not counter.song and not player.playing)
+	player.level = 0
+	case_key(KEY_SPACE)
+	assert(not counter.song)
+	player.level = 1
 	for i in 9: assert(ui.guide.slot(ui.guide.hook(i))==i)
 	case_key(KEY_DOWN)
 	assert(ui.guide.selected==8)
@@ -8292,7 +8302,36 @@ func check_departures():
 	press("Conductor’s pass")
 	assert(ui.pass_book.selected==8 and s.register.punches.east==5)
 	await capture("pass-full")
-	press("Inspect the paper pass")
+	press("Play Nine Little Windows")
+	var song = counter.song
+	assert(song and player.stream==song.tune and player.playing and ui.guide.at_pass())
+	assert(song.order==[2,5,0,1,3,4,6,7,8,9] and is_equal_approx(song.tune.get_length(),20.))
+	var source: AudioStreamWAV = load("res://audio/windows.wav")
+	assert(source.format==AudioStreamWAV.FORMAT_16_BITS and source.stereo and source.mix_rate==24000)
+	var pcm := source.data
+	var performed: PackedByteArray = song.tune.data
+	var stride := pcm.size()/10
+	for bar in 10:
+		var index: int = song.order[bar]
+		assert(performed.slice(bar*stride,(bar+1)*stride)==pcm.slice(index*stride,(index+1)*stride))
+		assert(song.light(2.*bar+(.68 if bar==9 else .51)).is_equal_approx(Vector2(index,1.)))
+	assert(song.light(20.)==Vector2.ZERO)
+	game.evening = 1.
+	game.lighting()
+	for t in [2.52,18.68]:
+		counter.paint.set_shader_parameter("music",song.light(t))
+		ui.guide.queue_redraw()
+		await capture("window-canyon" if t<3 else "window-chord")
+	case_key(KEY_M)
+	game._process(.01)
+	assert(game.muted and not player.playing and not counter.song and counter.paint.get_shader_parameter("music")==Vector2.ZERO)
+	case_key(KEY_M)
+	case_key(KEY_SPACE)
+	assert(player.playing)
+	game.counter_view()
+	game._process(.01)
+	assert(not counter.song and not player.playing)
+	game.pass_view(8)
 	assert(counter.punched==511)
 	ui.controls.hide()
 	game.zoom_by(.8)

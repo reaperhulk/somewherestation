@@ -3,6 +3,7 @@ uniform sampler2D pass_form : source_color, filter_linear_mipmap_anisotropic, re
 uniform sampler2D forms : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec2 towns;
 uniform float press;
+uniform vec2 music;
 uniform float dusk;
 uniform sampler2D leather : filter_linear_mipmap, repeat_enable;
 varying vec3 at;
@@ -12,6 +13,7 @@ void vertex(){
 }
 void fragment(){
 	vec3 ink;
+	float halo=0.;
 	ROUGHNESS=.72;
 	if(COLOR.a<.5){
 		vec2 p=abs(at.xz);
@@ -40,6 +42,16 @@ void fragment(){
 		float grain=texture(leather,UV*1.6).r;
 		ink=texture(pass_form,UV).rgb*(.89+.23*grain);
 		ink*=.56+.44*smoothstep(0.,7.,min(edge.x,edge.y));
+		// Only cutouts have vertices with a nonzero red channel.
+		if (music.y>0. && COLOR.r>.5) {
+			vec2 grid=UV*vec2(600.,800.)-vec2(140.,292.);
+			vec2 cell=round(grid/vec2(160.,150.));
+			float slot=cell.x+3.*cell.y;
+			if (music.x==slot || music.x==9.) {
+				float d=length(grid-cell*vec2(160.,150.));
+				halo=music.y*(1.-smoothstep(31.,68.,d)+1.6*(1.-smoothstep(1.,5.,abs(d-46.))));
+			}
+		}
 	}else if(COLOR.b<.5){
 		ink=vec3(.11,.038,.016)*(.85+.14*sin(UV.y*2400.));
 	}else{
@@ -53,6 +65,6 @@ void fragment(){
 	// Light from the office lamp falls away toward the platform.
 	vec3 wick=at-vec3(.105,.22,-.176);
 	float light=dusk*.058/(.045+dot(wick,wick));
-	EMISSION=ink*light*vec3(1.,.55,.21);
+	EMISSION=ink*light*vec3(1.,.55,.21)+halo*vec3(2.2,.85,.13);
 	ALBEDO=ink;
 }
