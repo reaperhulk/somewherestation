@@ -105,7 +105,7 @@ jobs:
           echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
       - name: Reuse Linux shader caches
         id: shaders
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ${{ runner.temp }}/railway-mesa
@@ -169,6 +169,20 @@ jobs:
             build/complete-*.png
             build/isolated-*.png
             build/wall.txt
+      # Publish after the early render checks, before the long campaign
+      # gallery. On a SIGILL retry ci_presets.sh switches to a separate
+      # cold cache, so the suspect directories must never be uploaded.
+      - name: Save verified Linux shader caches for the next build
+        if: >-
+          github.ref == 'refs/heads/main' && env.FILMS_ONLY != 'true' &&
+          steps.shaders.outputs.cache-hit != 'true' &&
+          env.MESA_SHADER_CACHE_DIR == format('{0}/railway-mesa', runner.temp)
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/railway-mesa
+            ~/.local/share/godot/app_userdata/Somewhere Station/shader_cache
+          key: ${{ steps.shaders.outputs.cache-primary-key }}
       - name: Render and check the campaign gallery
         if: env.FILMS_ONLY != 'true'
         run: |

@@ -1702,7 +1702,7 @@ Ultra uses Forward+ with ambient occlusion, depth of field and 4× MSAA by defau
 
 ## Performance practice
 
-Linux CI reuses Mesa's disk cache and Godot’s compiled shaders on compatible runners. The key includes the engine, Mesa and LLVM packages, CPU flags, project settings and shader sources. On a shader edit, a compatible previous cache can seed the new one. Godot and Mesa check their own entries. The cache excludes saves, captures and the app bundle. Release portraits keep a separate temporary player profile.
+Linux CI reuses Mesa's disk cache and Godot’s compiled shaders on compatible runners. The key includes the engine, Mesa and LLVM packages, CPU flags, project settings and shader sources. A shader edit starts a new cache. Main builds publish it as soon as the presets, release portraits and reading rooms pass, while the rest of the campaign renders. If the preset renderer traps on an illegal instruction, the retry uses empty caches and skips publication. The cache excludes saves, captures and the app bundle. Release portraits keep a separate temporary player profile.
 
 The preset logs report `warmup_ms` from engine startup to the twelfth benchmark frame, before writing the first PNG. This includes loading and rendering. `warmup_draw_pipelines` counts pipelines compiled at draw time up to that point. `trip_draw_pipelines` counts additional draw-time compilations in the following 90 frames. Check that number when investigating first-ride stutters. Neither count includes every background shader compilation. Compare startup times only on similar hardware with the same cache state.
 
