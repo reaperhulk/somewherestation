@@ -41,7 +41,10 @@ func send(ui, job: int, supply: int):
 
 func page(ui):
 	ui.heading("Return mail    /    %d of 3"%(3-choices.count(-1)))
-	ui.copy("Choose a parcel to send across the arroyo. Lucía keeps your choice and the reply. The tram runs between trains, free of charge.")
+	if -1 not in choices:
+		ui.copy("The nurses play Three Good Nights at the clinic. Rosa’s print sets the flute tune, the quilt picks the strings and Mateo’s parcel gives the last verse.")
+	else:
+		ui.copy("Choose a parcel to send across the arroyo. Lucía keeps your choice and the reply. The tram runs between trains, free of charge.")
 	for job in 3:
 		var choice: int = choices[job]
 		if choice<0:
@@ -61,8 +64,13 @@ func page(ui):
 		ui.button(footer,"Visit the clinic",ui.view.bind(visit.bind(ui.game))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(footer,"Hill post office    /    Esc",ui.open.bind("hill_post"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
+func recording() -> String:
+	if -1 in choices: return preload("res://porch_music.gd").CLINIC
+	return "res://audio/good_nights_%d%d%d.ogg"%choices
+
 func visit(game):
-	game.bend_stop.clinic_view(game)
+	game.reset_view()
+	game.porch_music.begin(game,load(recording()))
 	game.focus = game.view_book.GIFTS_FOCUS
 	game.distance = 3.44
 	game.pitch = .28

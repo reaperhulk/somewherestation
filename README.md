@@ -249,6 +249,8 @@ The camera follows your parcel to the receiving window and brings you back with 
 
 After your first parcel, choose **Return mail → Visit the clinic** to hear *Window Light* and see what came back. Look for Rosa’s print in the window, Inés’s folded quilt on the medicine chest and a cup of mint tea or a little corn husk doll beside the honey. Your saved replies restore the display.
 
+After all three parcels, the nurses play *Three Good Nights* on your clinic visits. A moon brings out a long flute phrase, while a quail answers in quick pairs. Indigo adds a bowed line and red calico brings in hammered strings. Mint tea closes with a flute melody and the doll takes four little steps at a time. The eight versions share a fingerpicked guitar part. You can still hear *Window Light* from Silver Bend.
+
 Choose **A → Town work → Canyon Mail** to see the instrument each delivery adds to *A Penny a Page*. The ticket shows the paint color on your first trip and lists the sealed packet if it can travel. A letter addressed the other way waits safely at the depot. When a correspondence ends, look for the shop sign on the board. You can hang a sign on the day its shop opens.
 
 A matching Canyon Mail trip can deliver a sealed letter and help the office on the same day. Local trains, ordinary westbound runs, donations and timed photographs leave the office unchanged.

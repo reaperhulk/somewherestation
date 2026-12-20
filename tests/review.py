@@ -209,6 +209,9 @@ if (build / "first-bells.mp3").is_file():
 if (build / "penny.mp3").is_file():
     gallery.append('<h2>A Penny a Page · Freight first, alternating</h2>'
                    '<audio controls preload="none" aria-label="A Penny a Page" src="penny.mp3"></audio>')
+if (build / "good-nights.mp3").is_file():
+    gallery.append('<h2>Three Good Nights · Moon, red calico and mint</h2>'
+                   '<audio controls preload="none" aria-label="Three Good Nights" src="good-nights.mp3"></audio>')
 if (build / "window-light.mp3").is_file():
     gallery.append('<h2>Window Light · Silver Bend clinic</h2>'
                    '<audio controls preload="none" aria-label="Window Light" src="window-light.mp3"></audio>')
