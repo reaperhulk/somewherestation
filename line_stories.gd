@@ -1,7 +1,7 @@
 extends RefCounted
 
-# Keep only the return destination. Rebuild every chapter from the railway,
-# including after a restore or a trip booked outside this sheet.
+# Save the line, never a row number or a chapter. New lines can move
+# the buttons and trips booked elsewhere can finish whole chapters.
 var from_notes := false
 
 func west(s) -> Array:
@@ -57,20 +57,89 @@ func letters(s) -> Array:
 	var n: int = rounds.count()
 	return ["Round-robin letters",n,6,"round_letters",rounds.hint() if rounds.active>=0 else ("Read the returned letters" if n==6 else "Choose a letter")]
 
+func bend(s) -> Array:
+	if not s.birds.unlocked(s):
+		if s.stamps[2]<3:
+			var next := "Fountain" if s.stamps[2]==1 else "Clinic"
+			return ["Silver Bend",s.stamps[2]+int(s.register.punches.has("bend")),4,"bend",next+"   •   "+s.charter.needs(s,2)]
+		return ["Silver Bend",3,4,"bend","Ride the Silver Bend train to meet Dr. Chen"]
+	var n: int = s.birds.count()
+	var task := "Choose a bird"
+	if n==5: task = "Watch the birds   •   A Little Air"
+	elif n==4: task = "Hang the birds" if s.birds.balanced() else "Balance the rail"
+	if n<5:
+		if s.album.selected>=0: task = "Finish the photograph first"
+		elif s.district.pledge>=0: task = "Finish the donation first"
+		elif (s.done&3)==3:
+			var i: int = s.birds.KEYS.find(s.manifest[0]*3+s.manifest[1])
+			if i>=0 and not s.birds.dates[i] and (i<4 or (n==4 and s.birds.balanced())):
+				task = ("Ride" if s.done==7 else "Fill tender")+"   •   "+(s.birds.NAMES[i] if i<4 else "Hang the birds")
+	return ["Four Little Birds",n,5,"birds",task]
+
 func rows(ui) -> Array:
 	var s = ui.s
 	var list := []
-	if ui.game.bluff: list.append(west(s))
-	if s.stamps[1]==3: list.append(east(s))
-	if ui.game.bluff and s.level>=3: list.append(creek(s))
-	if s.replies==7: list.append(letters(s))
+	if ui.game.bluff: list.append(west(s)+["west"])
+	if s.stamps[1]==3: list.append(east(s)+["east"])
+	if ui.game.bluff and s.level>=3: list.append(creek(s)+["creek"])
+	if s.replies==7: list.append(letters(s)+["letters"])
+	if s.stamps[2] and ui.game.bend_stop: list.append(bend(s)+["bend"])
 	if s.fair.opened:
 		var flags = s.fair.flags
 		var i: int = flags.commission
 		var task := "Invite a group back" if flags.count()<18 else "See the full string"
 		if i>=0: task = "Invitation   •   "+flags.STORIES[i][0]
-		list.append(["Fair bunting",flags.count(),18,"bunting",task])
+		list.append(["Fair bunting",flags.count(),18,"bunting",task,"fair"])
 	return list
+
+func progress(row: Array) -> String:
+	return "%d of %d"%[row[1],row[2]]+(" trips" if row[3]=="birds" else "")
+
+func pinned(ui) -> Array:
+	if ui.s.story_pin!="":
+		for row in rows(ui):
+			if row[5]==ui.s.story_pin: return row
+	return []
+
+func resume(ui):
+	var list := rows(ui)
+	for i in list.size():
+		if list[i][5]==ui.s.story_pin:
+			choose(ui,i)
+			return
+
+func pin_focused(ui):
+	var control = ui.get_viewport().gui_get_focus_owner()
+	if control and control.has_meta("line"): toggle(ui,control.get_meta("line"))
+
+func toggle(ui,line: String):
+	if ui.page!="line_stories": return
+	var old: String = ui.s.story_pin
+	ui.s.story_pin = "" if old==line else line
+	if not ui.game.store_progress():
+		ui.s.story_pin = old
+		return
+	ui.game.desk_sound(preload("res://audio/clack.wav"))
+	ui.open("line_stories")
+	for item in ui.sheet.get_children():
+		if item is HBoxContainer and item.get_child(0).get_meta("line")==line:
+			item.get_child(0).grab_focus()
+
+func focus(ui,choices: Array):
+	var first: Button = choices[0]
+	for i in choices.size()-1:
+		var b: Button = choices[i]
+		var pin: Button = b.get_parent().get_child(1)
+		b.focus_neighbor_right = b.get_path_to(pin)
+		pin.focus_neighbor_left = pin.get_path_to(b)
+		pin.focus_neighbor_top = pin.get_path_to(choices[i-1])
+		pin.focus_neighbor_bottom = pin.get_path_to(choices[i+1])
+		pin.focus_previous = pin.get_path_to(b)
+		pin.focus_next = pin.focus_neighbor_bottom
+		choices[i+1].focus_previous = choices[i+1].get_path_to(pin)
+		b.focus_next = b.focus_neighbor_right
+		if b.get_meta("line")==ui.s.story_pin: first = b
+	first.grab_focus()
 
 func back(ui):
 	if from_notes: ui.open("notes")
@@ -95,13 +164,21 @@ func choose(ui, index: int):
 		_: ui.open(page)
 
 func build(ui, previous: String):
-	if previous!="bunting": from_notes = previous=="notes"
+	if previous not in ["bunting","line_stories"]: from_notes = previous=="notes"
 	var list := rows(ui)
+	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Along the line    /    Day %d"%ui.s.day)
-	ui.copy("Choose a story or press its number. Your tickets stay as booked.")
+	ui.copy("Press a number to open a story. Pin one with P to resume it from the title screen.")
 	for i in list.size():
 		var row: Array = list[i]
-		var b: Button = ui.button(ui.sheet,"%d     %s     /     %d of %d"%[i+1,row[0],row[1],row[2]],choose.bind(ui,i),ui.INK if row[1]==row[2] else ui.GREEN)
+		var pair := HBoxContainer.new()
+		ui.sheet.add_child(pair)
+		var marked: bool = row[5]==ui.s.story_pin
+		var b: Button = ui.button(pair,"%d     %s     /     %s"%[i+1,row[0],progress(row)],choose.bind(ui,i),ui.INK if row[1]==row[2] else ui.GREEN)
+		var pin: Button = ui.button(pair,"Unpin" if marked else "Pin",toggle.bind(ui,row[5]),ui.RED if marked else ui.INK)
+		pin.custom_minimum_size.x = 96
+		pin.tooltip_text = ("Unpin " if marked else "Pin ")+row[0]+"    /    P"
+		for node in [b,pin]: node.set_meta("line",row[5])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(690,46)
 		var strip := Punches.new()

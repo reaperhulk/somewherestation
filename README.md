@@ -25,7 +25,11 @@ On a saved railway, choose **Station notes** on the title screen or press **Esc*
 
 Choose **[Along the line](docs/line-stories.png)** on the first page of Station notes or press **Shift + G** at the depot. Each row shows how far you’ve come and what to do next. Click a row or press the number beside it to pick up where you left off. You can browse without changing your bookings.
 
-Rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book. After the dedication, its last page opens One More Place.
+Click **Pin** or highlight a row and press **P** to save one story with the railway. Use **P** again to unpin it. The [title screen](docs/story-resume.png) adds a **Resume** button below **Continue railway**. Hover over it to check the next task. At the depot, **Shift + G** puts the keyboard focus on that story, even when other rows have moved.
+
+Silver Bend joins the list after the bandstand opens. Earn all three Silver Bend stamps and ride its 17-second service once. Once you have all four, the bookmark takes you to Four Little Birds. The first four trips bring the carvings and the fifth installs them. [Resume the puzzle](docs/story-balance.png) to finish balancing the rail.
+
+Other rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book. After the dedication, its last page opens One More Place.
 
 When a train can finish a split delivery or carry a waiting errand, the first page of Station notes offers **Errands by train**. Each row shows the passenger town on the left, the freight town on the right along with the total fare and number of errands. **Booked first** puts routes that keep your tickets first, then favors trains that carry more jobs. **Changes ticket** means that confirming the preview would replace at least one booking.
 
@@ -1483,7 +1487,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Shift + Y | Browse freight tags and preview missing connections. |
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
-| Shift + G | Open Along the line at the depot or in Station notes. Press a row’s number to resume its story. |
+| Shift + G | Open Along the line at the depot or in Station notes. Press **1–6** to open a row or **P** to pin or unpin the highlighted story. |
 | A | Open the valley railway map after the first trip. Choose a stop or visit Music of the valley. On branch trains, toggle the live trip map. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
 | I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |

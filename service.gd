@@ -58,6 +58,7 @@ var sketchbook := preload("res://sketchbook.gd").new()
 var tags := preload("res://freight_tags.gd").new()
 var sundays := preload("res://one_more_place.gd").new()
 var seats := preload("res://window_seat.gd").new()
+var story_pin := ""
 var birds := preload("res://little_birds.gd").new()
 var register := preload("res://register.gd").new()
 var mailbag := preload("res://canyon_letters.gd").new()
@@ -607,6 +608,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
+	if story_pin!="": data.set_value("station","story_pin",story_pin)
 	if little.dates.size():
 		data.set_value("station","clockwork",little.dates)
 		data.set_value("station","cylinders",little.flips)
@@ -824,6 +826,8 @@ func try_restore(path: String) -> int:
 		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
 			return -1
 	day = state[0]
+	var pin = data.get_value("station","story_pin","")
+	story_pin = pin if pin is String and pin in ["west","east","creek","letters","bend","fair"] else ""
 	register.restore(data.get_value("station","register",[]),day,data.get_value("station","route_pass",{}))
 	register.theatre.restore(data.get_value("station","shadow_play",[]),day,register.entries)
 	register.restore_crossings(data.get_value("station","crossings",[]),day)

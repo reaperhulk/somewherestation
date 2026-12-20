@@ -666,7 +666,24 @@ func check_lines():
 	assert(s.book_pair(0,1))
 	var before := [s.day,s.funds,s.done,s.manifest.duplicate()]
 	case_key(KEY_G,true)
-	assert(stories.rows(ui).size()==5)
+	assert(stories.rows(ui).size()==6)
+	assert(stories.rows(ui)[4][5]=="bend")
+	case_key(KEY_6)
+	assert(ui.page=="bunting")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="line_stories")
+	var first: Button = root.gui_get_focus_owner()
+	var pin: Button = first.get_node(first.focus_neighbor_right)
+	assert(pin.text=="Pin")
+	pin.pressed.emit()
+	assert(s.story_pin=="west" and root.gui_get_focus_owner().get_meta("line")=="west")
+	var row: Button = root.gui_get_focus_owner()
+	row.get_node(row.focus_neighbor_bottom).grab_focus()
+	case_key(KEY_P)
+	assert(s.story_pin=="east" and stories.pinned(ui)==stories.rows(ui)[1])
+	await capture("line-bookmark")
+	case_key(KEY_P)
+	assert(s.story_pin=="" and root.gui_get_focus_owner().get_meta("line")=="east")
 	await capture("line-stories")
 	assert(ui.sheet.get_parent().size.y<=720)
 	case_key(KEY_4)
@@ -678,6 +695,8 @@ func check_lines():
 	ui.close()
 	s.bluff_street.dates = [14,16,17,18,19]
 	assert(stories.west(s)[3]=="parcels")
+	s.story_pin = "west"
+	assert(stories.pinned(ui)[3]=="parcels")
 	for i in 10: s.parcels.ledger.append([i/2,20+2*i,21+2*i,1+i%2])
 	var j = s.juniper
 	assert(stories.west(s)[3]=="halt")
@@ -691,6 +710,8 @@ func check_lines():
 	assert(stories.west(s)[3]=="tags")
 	j.torn.dates = [56,57,58,59]
 	assert(stories.west(s)[3]=="calls")
+	assert(stories.pinned(ui)[3]=="calls")
+	s.story_pin = ""
 	assert(before==[s.day,s.funds,s.done,s.manifest])
 
 func check_sandwiches():
@@ -1140,11 +1161,34 @@ func check_birds():
 		if s.stamps[2]<3: assert(s.book_pair(2,2) and s.serve(2) and s.dispatch())
 	assert(birds.unlocked(s) and not birds.count())
 	game.refresh()
+	ui.cover.show_cover()
+	ui.cover.notes_button.pressed.emit()
+	press("Along the line")
+	var story = ui.notes.stories
+	for button in ui.sheet.find_children("*","Button",true,false):
+		if button.get_meta("line","")=="bend":
+			button.grab_focus()
+			break
+	case_key(KEY_P)
+	assert(story.pinned(ui)[3]=="birds" and s.story_pin=="bend")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="notes")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="cover" and ui.cover.story_button.visible)
+	ui.cover.story_button.pressed.emit()
+	assert(not ui.cover.visible and ui.page=="birds")
+	ui.close()
 	var slot := "user://little-birds-test.cfg"
 	for i in [1,3,2,0,4]:
-		case_key(KEY_B,true)
-		if i==1: await capture("birds-timetable")
-		press("Four Little Birds")
+		if i==4:
+			ui.cover.show_cover()
+			assert("4 of 5" in ui.cover.story_button.text and ui.cover.story_button.tooltip_text=="Balance the rail")
+			await capture("story-title")
+			ui.cover.story_button.pressed.emit()
+		else:
+			case_key(KEY_B,true)
+			if i==1: await capture("birds-timetable")
+			press("Four Little Birds")
 		if i==1: await capture("birds-invite")
 		if i==2: await capture("birds-letter")
 		if i==4:
@@ -1170,6 +1214,7 @@ func check_birds():
 		assert(s.save_game(slot,1)==OK)
 		var resumed = preload("res://service.gd").new()
 		assert(resumed.restore(slot)==1 and resumed.birds.dates==birds.dates and resumed.birds.order==birds.order)
+		assert(resumed.story_pin=="bend" and story.bend(resumed)==story.pinned(ui).slice(0,5))
 	DirAccess.remove_absolute(slot)
 	case_key(KEY_B,true)
 	press("Four Little Birds")

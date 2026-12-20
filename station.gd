@@ -1529,7 +1529,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="line_stories":
 			if event.keycode==KEY_ESCAPE: desk.notes.stories.back(desk)
-			elif event.keycode in range(KEY_1,KEY_5+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			elif event.keycode==KEY_P and not event.is_command_or_control_pressed() and not event.alt_pressed:
+				desk.notes.stories.pin_focused(desk)
+			elif event.keycode in range(KEY_1,KEY_6+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 				desk.notes.stories.choose(desk,event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_G and event.shift_pressed and not event.is_command_or_control_pressed() and not event.alt_pressed and not moving and (desk.page=="notes" or (desk.page=="" and desk.controls.visible)):

@@ -97,7 +97,7 @@ func ticket(ui,i: int):
 
 func page(ui):
 	var n := count()
-	ui.heading("Four Little Birds    /    "+("Clinic window" if n==5 else "%d of 4"%n))
+	ui.heading("Four Little Birds    /    "+("Clinic window" if n==5 else "%d of 4 birds"%n))
 	if n<4:
 		ui.copy("“Our youngest patient watches the ceiling for hours. Could we give her something to watch outside the window?”    — Dr. Chen")
 		for i in 4:

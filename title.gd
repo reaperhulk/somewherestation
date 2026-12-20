@@ -6,6 +6,7 @@ var game
 var column := VBoxContainer.new()
 var start_button: Button
 var notes_button: Button
+var story_button: Button
 var quit_button: Button
 var elapsed := 0.0
 var fresh := false
@@ -112,7 +113,10 @@ func show_cover():
 	start_button.custom_minimum_size.y = 56
 	start_button.add_theme_font_size_override("font_size",19)
 	notes_button = null
+	story_button = null
 	if not fresh and (s.level!=4 or s.celebrated):
+		story_button = desk.button(column,"",resume_story)
+		update_story()
 		notes_button = desk.button(column,"Station notes",settings.bind("notes"))
 	desk.button(column,"How to play",settings.bind("welcome"))
 	desk.button(column,"Settings",settings.bind("options"))
@@ -126,11 +130,23 @@ func show_cover():
 	game.yaw = -0.54
 	game.update_view()
 
+func update_story():
+	if not story_button: return
+	var row: Array = desk.notes.stories.pinned(desk)
+	story_button.visible = not row.is_empty()
+	if story_button.visible:
+		story_button.text = "Resume "+row[0]+"    /    "+desk.notes.stories.progress(row)
+		story_button.tooltip_text = row[4]
+
+func resume_story():
+	if visible and desk.page=="cover": desk.notes.stories.resume(desk)
+
 func settings(which: String):
 	column.hide()
 	desk.open(which)
 
 func return_to_cover():
+	update_story()
 	var notes: bool = desk.page=="notes" and notes_button!=null
 	desk.page = "cover"
 	desk.shade.hide()
@@ -152,7 +168,7 @@ func enter_station():
 	game.update_view()
 
 func quit_game():
-	# Nothing on the cover changes the campaign. Preferences save on change.
+	# Explicit story pins and preferences have already been saved.
 	game.get_tree().quit()
 
 func animate(delta: float):
