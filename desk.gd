@@ -31,6 +31,7 @@ var lending_return := "notes"
 var opening_return := "notes"
 var opening_town := 0
 var sunday_cells := []
+var visitor_cells := []
 var class_leaf := 0
 var repair_return := "notes"
 var seat_index := -1
@@ -706,6 +707,7 @@ func open(which: String):
 	logbook = null
 	pass_book = null
 	mandolin = null
+	visitor_cells.clear()
 	sunday_cells.clear()
 	var previous := page
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
@@ -801,10 +803,10 @@ func open(which: String):
 				planner.forecast = s.next_day(preview_cell)
 				planner.build(self,s.reminder(1) if s.manifest==[preview_cell/3,preview_cell%3] else -1)
 			else:
-				planner.theatre_page = previous if previous in ["shadow_play","paper_bills"] else ""
+				planner.return_page = previous if previous in ["shadow_play","paper_bills","sundays","sunday_guest"] else ""
 				planner.watch_return = follow_cart
 				if previous=="fair_train":
-					planner.theatre_page = invite_return
+					planner.return_page = invite_return
 					planner.watch_return = invite_cart
 				planner.build(self,preview_cell)
 		"projects":
@@ -1117,6 +1119,8 @@ func open(which: String):
 			s.exchange.story(self,guest_leg)
 		"bend":
 			game.bend_stop.timetable(self)
+		"sundays": s.sundays.page(self,visitor_cells)
+		"sunday_guest": s.sundays.guest(self)
 		"sandwich": s.packing.book.page(self)
 		"casks":
 			s.packing.casks.page(self)
@@ -1441,6 +1445,9 @@ func open(which: String):
 			if choice.text.begins_with("Fair bunting"): choice.grab_focus()
 	elif west_focus:
 		west_focus.grab_focus()
+	elif page=="sundays":
+		focus_grid(visitor_cells,choices)
+		visitor_cells[s.sundays.invited if s.sundays.invited>=0 else s.sundays.selected].grab_focus()
 	elif page=="sandwich" and s.packing.book.dates.size()<3:
 		choices[3 if s.packing.book.solved() and s.album.selected<0 and s.district.pledge<0 else s.packing.book.focus].grab_focus()
 	elif page=="casks" and s.packing.casks.dates.size()<3:

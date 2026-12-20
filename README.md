@@ -25,7 +25,7 @@ On a saved railway, choose **Station notes** on the title screen or press **Esc*
 
 Choose **[Along the line](docs/line-stories.png)** on the first page of Station notes or press **Shift + G** at the depot. Each row shows how far you’ve come and what to do next. Click a row or press the number beside it to pick up where you left off. You can browse without changing your bookings.
 
-Rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book.
+Rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book. After the dedication, its last page opens One More Place.
 
 When a train can finish a split delivery or carry a waiting errand, the first page of Station notes offers **Errands by train**. Each row shows the passenger town on the left, the freight town on the right along with the total fare and number of errands. **Booked first** puts routes that keep your tickets first, then favors trains that carry more jobs. **Changes ticket** means that confirming the preview would replace at least one booking.
 
@@ -476,6 +476,16 @@ The first delivery leaves a [clothbound book on the table](docs/sunday-setting.p
 The book shares the table mesh and material. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/recipes.gd -- --integration` on a Vulkan display to compare the same table with and without the book. On Linux software Vulkan all three presets stayed at 24 visible draws and added 84 visible triangles. The shadow passes added 84 triangles on Eco, 168 on Balanced and 336 on Ultra. The close reading view took eight visible draws, including during the turn. These measurements exclude shader cost. Mac GPU time remains unmeasured.
 
 To regenerate the artwork on Linux, install fontTools and the Latin Modern OpenType fonts, then run `python3 -P tests/recipe_art.py > art/sandwich_book.svg`. The lettering is stored as outlines, so the game needs no additional system fonts. Record the page turns with `godot --resolution 1280x720 --write-movie build/recipe.avi --fixed-fps 24 -s tests/recipe_film.gd -- --integration`.
+
+#### One more place
+
+After the railway dedication and all three Sandwich Book deliveries, return to **The sandwich book → One more place** or press **Shift + G**. The pupils have left a page for anyone who comes to Sunday lunch alone.
+
+Bring all nine travelers to lunch over three Sundays. The [invitation board](docs/sunday-guests.png) has passenger towns down the left and freight towns across the top. Each Sunday needs one guest from each row and each column. A guest marked **Waiting** will have a turn at a later table. Pick a guest with a task using the mouse or the arrow keys and **Return**. Their [invitation](docs/sunday-card.png) recalls the answer you gave on their first ride, if you spoke with them.
+
+**Invite and preview** saves one invitation and opens the fare planner. Confirm the two tickets and send any paid train with that pair. Other trips and donations leave the invitation open. **Esc** takes you back to the invitation if you want to withdraw it. You can also find your guest in **Station notes** and **Errands by train**.
+
+The first guest sets the table, the second tells a story and the third signs the book. A Sunday lasts until all three arrive. The nine guests have 27 scenes between them, and the board allows 2,592 complete arrival orders. Pick any dated name to [reread that Sunday](docs/sunday-story.png). These choices stay with your railway.
 
 ### Ride west to Red Bluff
 

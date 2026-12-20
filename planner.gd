@@ -6,7 +6,7 @@ var forecast
 var first := -1
 var construction: Button
 var proposal: Label
-var theatre_page := ""
+var return_page := ""
 var watch_return := false
 var cells := {}
 var selected := -1
@@ -22,6 +22,7 @@ var invitations: Button
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
+	if s.sundays.rides(s,p,f): result.append(s.sundays.task(s))
 	var play: String = s.register.theatre.job(s,p,f)
 	if play: result.append(play)
 	if s.letters.rides(s,p,f):
@@ -410,8 +411,10 @@ func build_grid(ui,s,previous: int):
 		invitations.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if s.level<4:
 		ui.button(footer,"Building estimate    ·    B",ui.open.bind("estimate")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if theatre_page:
-		ui.button(footer,"Back to playbills" if theatre_page=="paper_bills" else "Back to the play",ui.open.bind(theatre_page),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if return_page:
+		var back := "Back to playbills" if return_page=="paper_bills" else "Back to the play"
+		if return_page in ["sunday_guest","sundays"]: back = "Sunday lunch"
+		ui.button(footer,back,ui.open.bind(return_page),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elif ui.notes.trains.return_key>=0:
 		ui.button(footer,"Back to errands",ui.open.bind("errands"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
@@ -515,7 +518,7 @@ func preview(ui, key: int):
 
 func invite(ui):
 	if ui.planner!=self or ui.page!="planner" or not invitations or ui.game.moving: return
-	ui.invite_return = theatre_page
+	ui.invite_return = return_page
 	ui.invite_cart = watch_return
 	ui.open("fair_train")
 

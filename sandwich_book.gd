@@ -77,6 +77,8 @@ func page(ui):
 		for j in 3:
 			ui.label(ui.sheet,"Day %d    •    "%dates[j]+recipe(j),19,ui.GREEN,true)
 			ui.copy(REPLIES[j])
+		if ui.s.sundays.unlocked(ui.s):
+			ui.button(ui.sheet,"One more place    /    %d of 9"%ui.s.sundays.guests.size(),ui.open.bind("sundays"),ui.RED)
 		ui.button(ui.sheet,"Sunday lunch",ui.view.bind(ui.game.lunch_view),ui.RED)
 	else:
 		ui.label(ui.sheet,TITLES[i],20,ui.GREEN,true)

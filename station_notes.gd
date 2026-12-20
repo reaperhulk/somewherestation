@@ -24,6 +24,8 @@ func collect(ui) -> Array:
 			entries.append([s.TOWNS[town]+"    /    "+s.charter.needs(s,town),ui.read_waybill.bind(town)])
 	if s.district.pledge>=0:
 		entries.append(["Donated trip    /    "+s.district.NAMES[s.district.pledge],ui.open.bind("town")])
+	if s.sundays.invited>=0:
+		entries.append(["Sunday lunch    /    "+s.letters.WRITERS[s.sundays.invited],ui.open.bind("sundays")])
 	var play = s.register.theatre
 	if play.started and play.dates.size()<6:
 		entries.append(["Shadow play    /    "+play.PARTS[play.dates.size()/2],ui.open.bind("shadow_play")])

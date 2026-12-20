@@ -1560,6 +1560,9 @@ func _unhandled_input(event):
 			if desk.page in ["little","clockwork","limited_music"]:
 				desk.open("little" if desk.page=="clockwork" else "limited")
 				return
+			if desk.page in ["sundays","sunday_guest"]:
+				desk.open("sandwich" if desk.page=="sundays" else "sundays")
+				return
 			if desk.page in ["packing_story","casks","sandwich"]:
 				desk.open("packing")
 				return
@@ -1645,8 +1648,8 @@ func _unhandled_input(event):
 			if desk.page=="errand_pick" or (desk.page=="planner" and desk.notes.trains.return_key>=0):
 				desk.open("errands")
 				return
-			if desk.page=="planner" and desk.planner.theatre_page:
-				desk.open(desk.planner.theatre_page)
+			if desk.page=="planner" and desk.planner.return_page:
+				desk.open(desk.planner.return_page)
 				return
 			if desk.page=="paper_bills":
 				desk.open("shadow_play")

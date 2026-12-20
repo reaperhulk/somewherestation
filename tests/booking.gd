@@ -116,6 +116,10 @@ func run():
 	await check_lines()
 	game.silence_train()
 	await create_timer(.25).timeout
+	game.free()
+	await check_sundays()
+	game.silence_train()
+	await create_timer(.25).timeout
 	if render:
 		for frame in 28: await RenderingServer.frame_post_draw
 	game.free()
@@ -718,4 +722,108 @@ func check_sandwiches():
 		var check = preload("res://sandwich_book.gd").new()
 		check.restore(s,14,bad)
 		assert(check.dates.is_empty() and check.picks==[0,0,0])
+	DirAccess.remove_absolute(path)
+
+func table_orders(list) -> int:
+	if list.guests.size()==9: return 1
+	var count := 0
+	for i in 9:
+		if list.possible(i):
+			assert(i not in list.guests)
+			for j in list.guests.size()%3:
+				var prior: int = list.guests[-1-j]
+				assert(prior/3!=i/3 and prior%3!=i%3)
+			list.guests.append(i)
+			count += table_orders(list)
+			list.guests.pop_back()
+	assert(count>0)
+	return count
+
+func check_sundays():
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = ui.s
+	var list = s.sundays
+	assert(table_orders(list)==2592)
+	var path := "user://sundays-%d.cfg"%OS.get_process_id()
+	for key in [4,4,4,3,1,4,5,7,1,3,4,1,7,4,1,7,4]:
+		if s.day in range(12,15): s.packing.casks.mask = [13,24,28][s.day-12]
+		if s.day in range(15,18):
+			s.packing.verses = 3
+			s.packing.book.picks = [[1,0,2],[2,1,0],[0,2,1]][s.day-15]
+		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch(false,s.day>=4,false,s.day>=9))
+	assert(s.packing.book.dates==[15,16,17] and not list.unlocked(s))
+	for town in 3:
+		while s.stamps[town]<3:
+			assert(s.book_pair(town,town) and s.serve(2) and s.dispatch())
+	for i in 4: assert(s.improve())
+	game.build_shop(4)
+	game.refresh()
+	ui.open("finale")
+	press("Keep running")
+	assert(list.unlocked(s))
+	assert(s.seats.choose(s,4,1))
+	ui.open("sandwich")
+	press("One more place")
+	await capture("sunday-blank")
+	var order := [4,0,8,5,6,1,7,2,3]
+	for n in 9:
+		var i: int = order[n]
+		assert(ui.page=="sundays" and list.possible(i))
+		ui.visitor_cells[i].pressed.emit()
+		if n==0: await capture("sunday-card")
+		press("Invite and preview")
+		assert(ui.page=="planner" and ui.planner.selected==i and list.invited==i)
+		if n==0:
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="sunday_guest" and list.invited==i)
+			case_key(KEY_ESCAPE)
+			await capture("sunday-invited")
+			assert(ui.page=="sundays" and root.gui_get_focus_owner()==ui.visitor_cells[i])
+			ui.visitor_cells[i].pressed.emit()
+			press("Withdraw invitation")
+			assert(list.invited==-1 and ui.page=="sundays")
+			ui.visitor_cells[i].pressed.emit()
+			press("Invite and preview")
+			await capture("sunday-guest-plan")
+		var job: String = list.task(s)
+		assert(ui.planner.effects(s,i/3,i%3).has(job))
+		assert(ui.notes.trains.errands(s,i/3,i%3).has("Sunday · "+s.letters.WRITERS[i]))
+		assert(s.save_game(path,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(path)==1 and copy.sundays.invited==i and copy.sundays.guests==order.slice(0,n))
+		copy.district.pledge = 0
+		assert(not copy.sundays.rides(copy,i/3,i%3))
+		copy.district.pledge = -1
+		assert(copy.book_pair((i/3+1)%3,i%3) and copy.serve(2) and copy.dispatch())
+		assert(copy.sundays.invited==i)
+		ui.planner.confirm.pressed.emit()
+		assert(s.manifest==[i/3,i%3])
+		game.act(2)
+		var fare: int = s.quote()
+		var balance: int = s.funds
+		game.act(3)
+		game._process(42.)
+		assert(s.funds==balance+fare and list.invited==-1 and list.guests==order.slice(0,n+1))
+		assert(s.register.entries[0].notes.has(job))
+		case_key(KEY_G,true)
+		var row: int = ui.notes.stories.rows(ui).find_custom(func(item): return item[3]=="sundays")
+		assert(row>=0)
+		case_key(KEY_1+row)
+		assert(ui.page=="sundays")
+		if n==3: await capture("sunday-guests")
+		if n%3==2:
+			ui.visitor_cells[i].pressed.emit()
+			await capture("sunday-story-%d"%(n/3))
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="sundays" and root.gui_get_focus_owner()==ui.visitor_cells[i])
+	assert(s.save_game(path,1)==OK)
+	var final = preload("res://service.gd").new()
+	assert(final.try_restore(path)==1 and final.sundays.guests==order and final.sundays.days==list.days)
+	for bad in [[[4,4],[18,19],-1],[[0,1],[18,19],-1],[[4],[17],-1],[[],[],9],[[4],[18],1],[[4,0],[19,18],-1]]:
+		var broken = preload("res://one_more_place.gd").new()
+		broken.restore(s,bad)
+		assert(broken.guests.is_empty() and broken.invited==-1)
 	DirAccess.remove_absolute(path)

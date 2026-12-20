@@ -28,6 +28,11 @@ func east(s) -> Array:
 		if house.casks.balanced(): task = "Book the train" if not house.ready(s) else "Ready to depart"
 		return ["Five casks",n,3,"casks",house.casks.TITLES[n]+"   •   "+task]
 	if not house.book_open(): return ["Three tin cups",house.verses,3,"cups","Echo the next phrase"]
+	if s.sundays.unlocked(s):
+		n = s.sundays.guests.size()
+		var task: String = "Read all three Sundays" if n==9 else s.sundays.ROLES[n%3]
+		if s.sundays.invited>=0: task = "Bring "+s.letters.WRITERS[s.sundays.invited]
+		return ["One more place",n,9,"sundays",task]
 	var book = house.book
 	n = book.dates.size()
 	return ["The sandwich book",n,3,"sandwich","Read the recipes" if n==3 else ("Pack lunch" if book.solved() else book.TITLES[n])]

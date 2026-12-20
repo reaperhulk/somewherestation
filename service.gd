@@ -56,6 +56,7 @@ var introductions := preload("res://introductions.gd").new()
 var keepsakes := preload("res://pass_it_on.gd").new()
 var sketchbook := preload("res://sketchbook.gd").new()
 var tags := preload("res://freight_tags.gd").new()
+var sundays := preload("res://one_more_place.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var register := preload("res://register.gd").new()
 var mailbag := preload("res://canyon_letters.gd").new()
@@ -397,6 +398,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var train := register.line(self,west,east,canyon,water,flyer,bend)
 	var notes := register.record(self,charges,train,jobs)
+	sundays.deliver(self,notes)
 	ferry.deliver(self,train,notes)
 	ferry.market.deliver(self,train,notes)
 	var pip := register.seed_for(town,manifest[1]) if celebrated else -1
@@ -609,6 +611,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if seeds.lamps.size(): data.set_value("station","street_flowers",seeds.lamps)
 	if seeds.dates.size()==4: data.set_value("station","harvest_parts",seeds.parts)
 	if packing.casks.mask or packing.casks.dates: data.set_value("station","casks",[packing.casks.dates,packing.casks.mask])
+	if sundays.guests or sundays.invited>=0: data.set_value("station","sundays",[sundays.guests,sundays.days,sundays.invited])
 	if packing.book_open(): data.set_value("station","sandwich",[packing.book.dates,packing.book.picks])
 	if packing.verses: data.set_value("station","cup_verses",packing.verses)
 	if packing.dates.size(): data.set_value("station","packing",packing.dates)
@@ -884,6 +887,8 @@ func try_restore(path: String) -> int:
 	charter.tales.restore(self,data.get_value("station","lantern_tales",0))
 	charter.restore_tiles(self,data.get_value("station","lamp_tiles",0))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	sundays = preload("res://one_more_place.gd").new()
+	sundays.restore(self,data.get_value("station","sundays",[]))
 	seeds = preload("res://seed_exchange.gd").new()
 	seeds.restore(self,data.get_value("station","seed_exchange",[]),data.get_value("station","harvest_parts",15))
 	seeds.reel.restore(self,data.get_value("station","seed_reel",[]))
