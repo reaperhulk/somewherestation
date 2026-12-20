@@ -1242,11 +1242,8 @@ func _unhandled_input(event):
 			if desk.page in ["playbill","reviews","review"]:
 				desk.open({"playbill":"branch_jobs","reviews":"playbill","review":"reviews"}[desk.page])
 				return
-			if desk.page=="job_ticket" and desk.branch_jobs.from_players:
-				desk.open("playbill")
-				return
 			if desk.page in ["branch_jobs","job_ticket"]:
-				desk.open(desk.branch_jobs.origin if desk.page=="branch_jobs" else "branch_jobs")
+				desk.open(desk.branch_jobs.origin if desk.page=="branch_jobs" else desk.branch_jobs.ticket_origin)
 				return
 			if desk.page=="atlas_music":
 				desk.open("atlas")

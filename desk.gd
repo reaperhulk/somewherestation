@@ -518,7 +518,11 @@ func update():
 			task += "\n%s  +$%d"%[s.TOWNS[destination],s.fare(i,destination)]
 		actions[i].text = str(i+1)+"   "+task
 	west_button.visible = not game.moving and s.level>=2
-	west_button.text = "6   Red Bluff"+("\nRun west" if game.Bluff.eligible(s) else "")
+	west_button.text = "6   Red Bluff"
+	if west_button.visible:
+		if game.Bluff.eligible(s): west_button.text += "\nRun west"
+		elif s.bluff_street.latest(s.day)>=0: west_button.text += "\nNew letter"
+		elif s.bluff_street.invitation(s)>=0: west_button.text += "\nInvitation"
 	actions[3].disabled = game.moving or s.done!=7
 	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
 	if not game.moving and game.East.eligible(s): actions[3].text += "\nShift E   East line"
@@ -636,6 +640,7 @@ func open(which: String):
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin)
 	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
+	var west_focus: Button
 	var reader := 0
 	var cab_cells := []
 	var song_cells := []
@@ -1089,11 +1094,20 @@ func open(which: String):
 				copy("Book Red Bluff freight. The Copper Hotel will open the line to passenger bookings too.")
 			else:
 				copy("Book Red Bluff passengers or freight, then fill the tender. Both trains earn the same fares.")
-			if s.album.selected>=0:
+			var street = s.bluff_street
+			var offer: int = street.invitation(s)
+			var last: int = street.latest(s.day)
+			if game.Bluff.eligible(s):
+				button(sheet,"Run west    /    26½ seconds    •    +$%d"%s.quote(),game.run_west,RED)
+			elif offer>=0:
+				west_focus = button(sheet,"Invitation from %s    /    %s"%[street.OWNERS[offer],street.SHOPS[offer]],street.invite.bind(self,offer),RED)
+			elif s.album.selected>=0:
 				copy("The photographer needs the local route for this plate.")
 			elif s.done!=7:
 				copy("Finish booking the train to depart.")
-			button(sheet,("Run west    /    26½ seconds    •    +$%d"%s.quote() if s.done==7 else "Run west    /    26½ seconds"),game.run_west,RED).disabled = not game.Bluff.eligible(s)
+			if last>=0:
+				var letter := button(sheet,"Read %s’s letter    /    %s"%[street.OWNERS[last],street.SHOPS[last]],street.read.bind(self,last))
+				if not game.Bluff.eligible(s) and previous!="job_ticket": west_focus = letter
 			var shop: int = s.bluff_street.pending(s)
 			var shop_detail: String = "Open the "+s.bluff_street.SHOPS[shop].to_lower() if shop>=0 else "%d of 5 open"%s.bluff_street.count()
 			button(sheet,"Bluff Street    /    "+shop_detail,open.bind("bluff_book"))
@@ -1239,7 +1253,9 @@ func open(which: String):
 			choices[i].focus_entered.connect(func(): map_focus = i)
 		choices[mini(map_focus,choices.size()-1) if returning else 0].grab_focus()
 		return
-	if page=="branch_jobs":
+	if west_focus:
+		west_focus.grab_focus()
+	elif page=="branch_jobs":
 		choices[branch_jobs.focus].grab_focus()
 	elif page=="job_ticket" and s.done==7 and s.manifest==[branch_jobs.selected.key/3,branch_jobs.selected.key%3]:
 		choices[-1].grab_focus()

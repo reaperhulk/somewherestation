@@ -11,7 +11,7 @@ var origin := "atlas"
 var page := 0
 var selected := {}
 var focus := 0
-var from_players := false
+var ticket_origin := "branch_jobs"
 
 # Give dispatch's eligibility checks a proposed manifest and a full
 # tender. All project data stays read-only, including tomorrow's plan.
@@ -89,7 +89,7 @@ func turn(ui, step: int):
 	ui.open("branch_jobs")
 
 func choose(ui, row: Dictionary):
-	from_players = ui.page=="playbill"
+	ticket_origin = ui.page if ui.page in ["playbill","west"] else "branch_jobs"
 	selected = row
 	ui.open("job_ticket")
 
@@ -155,10 +155,16 @@ func ticket(ui):
 	var f: int = selected.key%3
 	ui.heading(TRAINS[selected.train]+"    /    "+TIMES[selected.train]+" seconds")
 	ui.copy("%s passengers    •    %s freight    •    +$%d"%[s.TOWNS[p],s.TOWNS[f],s.pair_quote(p,f)])
+	if ticket_origin=="west":
+		var street = s.bluff_street
+		var shop: int = street.TRAINS.find(selected.key)
+		ui.label(ui.sheet,"From "+street.OWNERS[shop],19,ui.GREEN,true)
+		ui.copy(street.INVITATIONS[shop])
 	for job in selected.items: ui.label(ui.sheet,"•    "+job,18,ui.GREEN,true)
 	if s.manifest!=[p,f]:
 		if selected.change: ui.copy("Booking this train replaces a ticket you already hold.")
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
-	ui.button(ui.sheet,"The players" if from_players else "Town work",ui.open.bind("playbill" if from_players else "branch_jobs"),ui.INK)
+	var back := {"playbill":"The players","west":"Red Bluff line","branch_jobs":"Town work"}
+	ui.button(ui.sheet,back[ticket_origin],ui.open.bind(ticket_origin),ui.INK)

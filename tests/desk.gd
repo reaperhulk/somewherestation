@@ -3006,6 +3006,7 @@ func run():
 	await check_first_office()
 	await check_connections()
 	await check_cider_cart()
+	await check_west_invitations()
 	await check_red_bluff()
 	await check_town_tunes()
 	await check_cottonwood()
@@ -6471,6 +6472,84 @@ func check_miniatures(yard):
 				assert(ui.guide.visible and ui.guide.selected==i)
 		game.reset_view()
 		game.update_view()
+
+func check_west_invitations():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	var street = s.bluff_street
+	assert(street.invitation(s)<0 and street.latest(1)<0)
+	for town in 3:
+		ui.reserve(0,town)
+		ui.reserve(1,town)
+		ui.choose(2)
+		ui.choose(3)
+		game._process(14.1)
+		if town==0: game.act(4)
+	case_key(KEY_5)
+	press("Build General store")
+	assert(s.level==2 and game.bluff and "Invitation" in ui.west_button.text)
+	s.penciled = [s.day,6]
+	assert(street.invitation(s)==2)
+	s.penciled = [s.day,1]
+	assert(street.invitation(s)<0)
+	s.penciled.clear()
+	s.album.selected = 0
+	assert(street.invitation(s)<0)
+	s.album.selected = -1
+	for i in 5:
+		if i==3:
+			assert(street.invitation(s)<0)
+			for town in [1,2]:
+				ui.reserve(0,town)
+				ui.reserve(1,town)
+				ui.choose(2)
+				ui.choose(3)
+				game._process(14.1)
+			case_key(KEY_5)
+			press("Build Copper Hotel")
+			assert(s.level==3)
+		if i==1: ui.reserve(0,1)
+		assert(street.invitation(s)==i)
+		var original: Array = s.manifest.duplicate()
+		var balance: int = s.funds
+		case_key(KEY_6)
+		if i==0: await capture("west-invite")
+		press("Invitation from "+street.OWNERS[i])
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.key==street.TRAINS[i])
+		assert(not ui.branch_jobs.selected.change)
+		if i==0: await capture("west-marta")
+		if i==3: await capture("west-edith")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="west" and s.manifest==original and s.funds==balance)
+		assert(root.gui_get_focus_owner().text.begins_with("Invitation from"))
+		press("Invitation from")
+		press("Book both fares")
+		assert(s.done==3 and not game.moving)
+		press("Fill the tender")
+		assert(s.done==7 and street.pending(s)==i and root.gui_get_focus_owner().text=="Red Bluff line")
+		var fare: int = s.quote()
+		press("Depart")
+		assert(game.westbound() and game.moving and s.funds==balance+fare)
+		assert(game.bluff.car==(3 if i<3 else 2))
+		game._process(game.bluff.duration+.1)
+		assert(game.bluff.opened==i+1 and street.latest(s.day)==i and "New letter" in ui.west_button.text)
+		case_key(KEY_6)
+		assert(root.gui_get_focus_owner().text.begins_with("Read "+street.OWNERS[i]))
+		if i==0: await capture("west-return")
+		press("Read "+street.OWNERS[i])
+		assert(ui.page=="bluff_letter" and ui.bluff_shop==i)
+		ui.close()
+		var file := "user://invites-%d.cfg"%OS.get_process_id()
+		assert(s.save_game(file,1)==OK)
+		var saved = preload("res://service.gd").new()
+		assert(saved.restore(file)==1 and saved.bluff_street.latest(saved.day)==i)
+	assert(street.invitation(s)<0)
+	game.silence_train()
+	await create_timer(.25).timeout
 
 func check_red_bluff():
 	game.free()

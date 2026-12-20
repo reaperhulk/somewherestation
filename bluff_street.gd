@@ -5,6 +5,13 @@ extends RefCounted
 const TRAINS := [0,3,6,1,2]
 const SHOPS := ["Map room","Feed store","Tin shop","Reading room","Bakery"]
 const OWNERS := ["Marta","Tomás","Ramón","Edith","Elena"]
+const INVITATIONS := [
+	"“I’ve drawn the creek on the back of a flour sack. Bring both cars to Red Bluff and we’ll spread it out where everyone can see.”",
+	"“The stage horses have found my empty shed. Could you send the Cottonwood folks along with the next load for Red Bluff? They know what a horse eats.”",
+	"“I promised the Silver Bend folks a concert on opening day. Send them west with the freight. I’ll make the smallest whistle you ever saw.”",
+	"“Two crates of papers and only one chair. Bring the Red Bluff passengers on the Cottonwood freight run. I’ll ask the hotel for a bench.”",
+	"“The dough is rising. Send our passengers on the Silver Bend freight run and I’ll have a loaf cooling on each sill by the time they get here.”"
+]
 const WORDS := [
 	"Marta spreads the survey across two desks. A boy runs his finger over the new line, right off the paper and up her sleeve. She fetches another sheet.",
 	"Tomás hangs an oat sack on the door to show the store is open. The first customer walks in on four legs, still hitched to a cart.",
@@ -46,6 +53,27 @@ func deliver(s, notes: Array):
 	if i<0: return
 	dates[i] = s.day
 	notes.append("Red Bluff    •    "+SHOPS[i]+" opened")
+
+# A new coach service gets first choice once the hotel opens.
+# Never suggest replacing a booking or displacing a penciled train.
+func invitation(s) -> int:
+	if s.level<2 or s.district.pledge>=0 or s.album.selected>=0: return -1
+	var reminder: int = s.reminder() if not (s.done&3) else -1
+	for i in ([3,4,0,1,2] if s.level>=3 else [0,1,2]):
+		var key: int = TRAINS[i]
+		if dates[i] or (reminder>=0 and reminder!=key): continue
+		if s.manifest[0] in [-1,key/3] and s.manifest[1] in [-1,key%3]: return i
+	return -1
+
+func invite(ui, shop: int):
+	if ui.page!="west" or shop!=invitation(ui.s): return
+	for row in ui.branch_jobs.ranked(ui.s):
+		if row.train=="west" and row.key==TRAINS[shop]:
+			ui.branch_jobs.choose(ui,row)
+			return
+
+func latest(day: int) -> int:
+	return dates.find(day-1) if day>1 else -1
 
 func book(ui):
 	var s = ui.s

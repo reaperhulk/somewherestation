@@ -299,6 +299,8 @@ At dusk, orbit around the freight house to see the high windows over the trunks.
 
 ### Build Bluff Street
 
+Watch the **6** button for **Invitation**. Open Red Bluff and choose the invitation to read a shopkeeper’s request, check the fare, book both tickets, fill the tender and depart. **Esc** returns to the timetable. Invitations keep existing bookings and respect today’s penciled route when both tickets are empty. After the Copper Hotel opens, the two coach trips get priority. On return, **6 → Read** opens the new shopkeeper’s letter, with a shortcut to visit the storefront.
+
 Open **6 → Bluff Street** to see the five lots facing the homebound rails. Choose an empty lot to preview both fares. Book them, fill the tender and choose **6 → Run west**. The general store opens the first three routes. Build the Copper Hotel for the last two.
 
 | Lot | Passengers | Freight |
