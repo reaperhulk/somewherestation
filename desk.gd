@@ -609,7 +609,10 @@ func update():
 		var lead := "The Reading Room"
 		if game.paper_porch.loads==7: lead = "Return to step back" if game.porch_page() else "Click paper or Return"
 		if game.at_pepper(): lead = "Pepper    /    Return to step back"
-		elif game.paper_porch.volumes and not game.porch_page(): lead = "B for books    /    Return for paper"
+		elif game.at_bindings():
+			var count: int = game.paper_porch.volumes.size()
+			lead = ("1 to read" if count==1 else "1–%d to read"%count)+"    /    Z to step back"
+		elif game.paper_porch.volumes and not game.porch_page(): lead = "Z to zoom    /    B for books    /    Return for paper"
 		hint = lead+"    •    "+music_action+"    /    U for the ledger"
 	if game.at_board() and not game.moving:
 		hint = "Cottonwood school    •    "+s.yard.openings.atlas.CHAPTERS[game.cottonwood.board.leaf]+"    /    U for bound maps"

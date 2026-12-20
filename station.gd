@@ -797,13 +797,29 @@ var paper_porch: PaperPorch
 var porch_hint := false
 
 func at_porch() -> bool:
-	return paper_porch and not moving and not follow and (focus.is_equal_approx(paper_porch.aim()) or porch_page() or at_pepper())
+	return paper_porch and not moving and not follow and (focus.is_equal_approx(paper_porch.aim()) or porch_page() or at_pepper() or at_bindings())
 
 func porch_page() -> bool:
 	return paper_porch and paper_porch.loads==7 and focus.is_equal_approx(paper_porch.print_aim())
 
 func at_pepper() -> bool:
 	return paper_porch and paper_porch.asleep and focus.is_equal_approx(paper_porch.transform*PaperPorch.NAP)
+
+func at_bindings() -> bool:
+	return paper_porch and not paper_porch.volumes.is_empty() and focus.is_equal_approx(paper_porch.transform*PaperPorch.BINDINGS)
+
+func inspect_bindings():
+	if not at_porch() or not paper_porch.volumes: return
+	desk_sound(LEAF)
+	if at_bindings():
+		porch_view()
+	else:
+		focus = paper_porch.transform*PaperPorch.BINDINGS
+		yaw = paper_porch.rotation.y+.146
+		pitch = .209
+		distance = .61
+		update_view()
+	desk.update()
 
 func pepper_view():
 	if not paper_porch or not paper_porch.asleep or moving: return
@@ -818,7 +834,7 @@ func pepper_view():
 func inspect_paper():
 	if not at_porch() or paper_porch.loads!=7: return
 	desk_sound(LEAF)
-	if porch_page() or at_pepper():
+	if porch_page() or at_pepper() or at_bindings():
 		porch_view()
 	else:
 		focus = paper_porch.print_aim()
@@ -1582,6 +1598,14 @@ func _unhandled_input(event):
 		if desk.page in ["","bookplate"] and at_porch() and event.keycode==KEY_R and not event.alt_pressed and not event.shift_pressed and paper_porch.volumes:
 			paper_porch.toggle(self,true)
 			return
+		if desk.page=="" and at_porch() and not event.is_command_or_control_pressed() and not event.alt_pressed and not event.shift_pressed:
+			if event.keycode==KEY_Z and paper_porch.volumes:
+				inspect_bindings()
+				return
+			if at_bindings() and event.keycode in range(KEY_1,KEY_6+1):
+				var slot := int(event.keycode-KEY_1)
+				if slot<paper_porch.volumes.size(): service.register.proof.press.copy_61.room.read_book(desk,slot)
+				return
 		if desk.page=="bookplate":
 			var shelf_room = service.register.proof.press.copy_61.room
 			match event.keycode:
@@ -3297,8 +3321,8 @@ func fit_edition():
 		room_mask = 0
 
 func scale_view():
-	# Pepper has a separate horizontal fit for narrow windows.
-	if at_pepper(): update_view()
+	# Preserve the bench close-ups in narrow windows.
+	if at_pepper() or at_bindings(): update_view()
 	if room_mask or porch_page(): fit_edition()
 	if not follow and not whole_shot.is_empty() and whole_shot==[focus,distance,pitch,yaw]:
 		distance = board_distance()
@@ -3547,7 +3571,7 @@ func update_view():
 		# Keep the bottom row clear of the platform barrel.
 		heading -= .21
 		view_distance *= 1.40
-	if at_pepper():
+	if at_pepper() or at_bindings():
 		var size := get_viewport().get_visible_rect().size
 		view_distance *= maxf(1.,1.56*size.y/maxf(1.,size.x))
 	if at_porch() and desk.controls.visible: view_distance *= 1.35 if porch_page() else 1.15

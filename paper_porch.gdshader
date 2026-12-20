@@ -88,6 +88,42 @@ void fragment() {
 		METALLIC = .72;
 		ROUGHNESS = .27;
 	}
+	// The bench library shares the porch surface. Its second UV component
+	// carries the binding height, independent of dispatch order.
+	if (UV.x< -1.15 && UV.x> -1.4 && n.z>.9 && p.z>.521) {
+		float aa = max(.00016,.53*max(fwidth(p.x),fwidth(p.y)));
+		float detail = 1.-smoothstep(.0011,.0036,aa);
+		if (detail>0.) {
+			float index = round((p.x+.795)/.055);
+			float x = p.x+.795-.055*index;
+			float y = p.y-.569;
+			float h = UV.y;
+			float edge = min(y,h-y);
+			if (p.z<.524) {
+				float frame = min(abs(abs(x)-.016),abs(edge-.008));
+				float line = min(frame,abs(edge-.036));
+				float diamond = abs(abs(x)+.68*abs(y-.074)-.011);
+				float gild = 1.-smoothstep(.00052-aa,.00102+aa,min(line,diamond));
+				float leaf = gild*detail;
+				ALBEDO = mix(ALBEDO,vec3(.93,.51,.118),leaf);
+				METALLIC = .36*leaf;
+				ROUGHNESS -= .39*leaf;
+			} else if (p.z<.53 && edge>.041) {
+				// I through VI in the cream cartouches.
+				float v = y-h*.61;
+				float stroke = abs(x);
+				if (index==1.) stroke = abs(abs(x)-.003);
+				if (index==2.) stroke = min(stroke,abs(abs(x)-.0055));
+				if (index>2.5) {
+					float offset = (4.-index)*.0023;
+					stroke = abs(abs(x-offset)-.34*(v+.007));
+					if (index!=4.) stroke = min(stroke,abs(x+3.*offset));
+				}
+				float ink = 1.-smoothstep(.0008-aa,.001+aa,max(stroke,abs(v)-.006));
+				ALBEDO = mix(ALBEDO,vec3(.044,.012,.004),ink*detail);
+			}
+		}
+	}
 	if (asleep && UV.x> -1.5 && abs(p.y-.569)<.002) {
 		vec2 seat = (p.xz-vec2(-.02,.50))*vec2(2.34,5.36);
 		ALBEDO *= .29+.71*smoothstep(.48,1.15,length(seat));

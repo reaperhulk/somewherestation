@@ -165,6 +165,7 @@ func oil_lamp():
 
 # The last .36 units of the bench are clear of Pepper's ears.
 # Bindings face the platform in the order the players sent the books.
+const BINDINGS := Vector3(-.624,.681,.498)
 const FIRST_BOOK := -.795
 const BOOK_STEP := .055
 
@@ -190,6 +191,7 @@ func bindings():
 		var key: int = volumes[i]
 		var x := FIRST_BOOK+BOOK_STEP*i
 		var h := book_height(key)
+		tool.set_uv(Vector2(-1.25,h))
 		var center := Vector3(x,.569+h*.5,.444)
 		plank(center,Vector3(.042,h-.01,.132),"d9af73")
 		for side in [-1,1]:
@@ -203,6 +205,7 @@ func bindings():
 			var silk: String = ["e85634","36bfa0","5ca9ed"][key%3]
 			plank(Vector3(x,.569+h,.493),Vector3(.022,.006,.078),silk)
 			plank(Vector3(x,.569+h-.028,.531),Vector3(.022,.056,.006),silk)
+	tool.set_uv(Vector2(-1,0))
 
 func broadsheet(proof):
 	# Clip the top fold to the wall between mirror and lamp.
