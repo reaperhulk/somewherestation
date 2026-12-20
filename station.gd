@@ -1546,6 +1546,9 @@ func _unhandled_input(event):
 		if desk.page=="sandwich" and event.keycode in range(KEY_1,KEY_3+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.packing.book.cycle(desk,event.keycode-KEY_1)
 			return
+		if desk.page=="birds" and event.keycode in range(KEY_1,KEY_4+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.birds.swap(desk,event.keycode-KEY_1)
+			return
 		if desk.page=="casks" and event.keycode in range(KEY_1,KEY_5+1):
 			service.packing.casks.move(desk,event.keycode-KEY_1)
 			return
@@ -1570,6 +1573,13 @@ func _unhandled_input(event):
 				return
 			if desk.page in ["playbill","reviews","review"]:
 				desk.open({"playbill":"branch_jobs","reviews":"playbill","review":"reviews"}[desk.page])
+				return
+			if desk.page=="bird_notes":
+				desk.open("birds")
+				return
+			if desk.page=="birds":
+				service.birds.picked = -1
+				desk.open("bend")
 				return
 			if desk.page=="first_change":
 				desk.resume_first()
@@ -3350,7 +3360,9 @@ func _process(delta):
 	if special is FirstBells:
 		special.advance(delta)
 		return
-	if bend_stop: bend_stop.sync(self)
+	if bend_stop:
+		bend_stop.sync(self)
+		if bend_stop.mobile and camera.position.distance_squared_to(bend_stop.mobile.position)<196.: bend_stop.mobile.flutter(delta)
 	if cottonwood and cottonwood.stage>=2: cottonwood.plots.players.sync(cottonwood.plots,porch_music,camera)
 	if conductor:
 		advance_light(delta)

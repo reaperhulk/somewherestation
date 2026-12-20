@@ -91,6 +91,7 @@ func caption(row: Array) -> String:
 		elif at==preload("res://hill_post.gd").STAMP: name_text = "Lucía’s counter"
 		elif at==preload("res://hill_post.gd").FOCUS: name_text = "Hill post office"
 		elif at==GIFTS_FOCUS: name_text = "Clinic gifts"
+		elif at.is_equal_approx(preload("res://clinic_birds.gd").CENTER+Vector3.DOWN*.15): name_text = "Four Little Birds"
 		elif at==CLINIC_FOCUS: name_text = "Silver Bend clinic"
 		elif at.z< -11: name_text = "Silver Bend"
 		elif at.z< -3: name_text = "North Row"

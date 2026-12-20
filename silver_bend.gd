@@ -17,6 +17,16 @@ var post_days := []
 var waiting := -1
 var guests := 0
 var town: Plaza
+var mobile
+
+func bird_view(game):
+	game.reset_view()
+	game.focus = mobile.position+Vector3.DOWN*.15
+	game.distance = 1.66
+	game.pitch = .11
+	game.yaw = -.18
+	game.porch_music.begin(game,load(game.porch_music.CLINIC))
+
 var lift := preload("res://silver_lift.gd").new()
 
 func build(game):
@@ -34,6 +44,10 @@ func build(game):
 	lift.build()
 
 func settle(s, dusk: float):
+	if not mobile and s.birds.dates[4]:
+		mobile = preload("res://clinic_birds.gd").new()
+		add_child(mobile)
+		mobile.build(s.birds.order)
 	var office = s.mailbag.post
 	if post_days!=office.dates:
 		post_days = office.dates.duplicate()
@@ -212,6 +226,8 @@ func timetable(ui):
 		var watch_button = ui.button(replay,"Watch The Fountain Steps",ui.view.bind(watch.bind(ui.game)))
 		watch_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		watch_button.disabled = ui.game.porch_music.unavailable(ui.game)
+		if s.birds.unlocked(s):
+			ui.button(replay,"Four Little Birds",ui.open.bind("birds"))
 		if stage>=3:
 			var clinic = ui.button(replay,"Window Light at the clinic",ui.view.bind(clinic_view.bind(ui.game)))
 			clinic.tooltip_text = "Dr. Chen writes, “A girl, seven pounds. We played it twice.” Book both cars here to hear it on the train."

@@ -99,6 +99,7 @@ func run():
 	await capture("ticket-store")
 	ui.close()
 	await check_first_rides()
+	await check_birds()
 	game.silence_train()
 	await create_timer(.25).timeout
 	game.free()
@@ -1131,3 +1132,65 @@ func check_line_plan():
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="freight" and s.manifest==[0,-1])
 	ui.close()
+
+func check_birds():
+	var s = ui.s
+	var birds = s.birds
+	for i in 3:
+		if s.stamps[2]<3: assert(s.book_pair(2,2) and s.serve(2) and s.dispatch())
+	assert(birds.unlocked(s) and not birds.count())
+	game.refresh()
+	var slot := "user://little-birds-test.cfg"
+	for i in [1,3,2,0,4]:
+		case_key(KEY_B,true)
+		if i==1: await capture("birds-timetable")
+		press("Four Little Birds")
+		if i==1: await capture("birds-invite")
+		if i==2: await capture("birds-letter")
+		if i==4:
+			assert(not birds.balanced())
+			await capture("birds-tip")
+			case_key(KEY_2)
+			case_key(KEY_4)
+			assert(birds.balanced() and birds.order==[0,3,2,1])
+			await capture("birds-level")
+			assert(s.save_game(slot,1)==OK)
+			var saved = preload("res://service.gd").new()
+			assert(saved.restore(slot)==1 and saved.birds.order==birds.order)
+		var title: String = birds.NAMES[i] if i<4 else "Hang the birds"
+		press("Book    •    "+title)
+		assert(s.manifest==[birds.KEYS[i]/3,birds.KEYS[i]%3] and s.done==3)
+		press("Fill tender")
+		assert(s.done==7)
+		var day: int = s.day
+		press("Ride")
+		assert(game.moving and ui.ride_map.touring and birds.dates[i]==day)
+		game._process(17.5)
+		assert(not game.moving)
+		assert(s.save_game(slot,1)==OK)
+		var resumed = preload("res://service.gd").new()
+		assert(resumed.restore(slot)==1 and resumed.birds.dates==birds.dates and resumed.birds.order==birds.order)
+	DirAccess.remove_absolute(slot)
+	case_key(KEY_B,true)
+	press("Four Little Birds")
+	await capture("birds-done")
+	press("Delivery notes")
+	await capture("birds-notes")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="birds")
+	press("Day ")
+	assert(game.bend_stop.mobile and ui.page=="")
+	assert(game.view_book.caption(game.view_book.snapshot(game)).begins_with("Four Little Birds"))
+	case_key(KEY_H)
+	game._process(.75)
+	assert(game.bend_stop.mobile.rotation.y>.05)
+	await capture("birds-window")
+	game.reset_view()
+	game.focus = game.view_book.CLINIC_FOCUS
+	game.distance = 7.18
+	game.pitch = .375
+	game.yaw = -.235
+	game.update_view()
+	await capture("birds-clinic")
+	case_key(KEY_H)
+	game.porch_music.silence()

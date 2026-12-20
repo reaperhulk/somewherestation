@@ -206,6 +206,16 @@ After the first fountain delivery, choose **Shift B → Visit the fountain**. Br
 
 The tiled rim, jets and ripples share one shadowless mesh surface that drops out at a distance. The water loop stops playing beyond 12 world units. Rebuild the 12-second loop with `python3 tests/fountain_sound.py` from the repository root with NumPy and FFmpeg installed.
 
+### Four Little Birds
+
+Open the Silver Bend clinic and ride the 17-second Silver Bend train at least once. Back at the depot, choose **Shift B → Four Little Birds** to read [Dr. Chen’s request](docs/birds-invite.png).
+
+Marta and Mrs. Reed carry a wren and a finch in the coach. A jay and a quail come by freight. Pick any missing bird to set both fares, fill the tender, then choose **Ride**. You can book the same tickets yourself. Only the Silver Bend train counts. Other journeys can run between deliveries. [Delivery notes](docs/birds-notes.png) keeps a dated account of each arrival.
+
+After four deliveries, [balance the rail](docs/birds-tip.png). Click two hooks or press **1–4** twice to swap their birds. Each outside hook counts double because it sits twice as far from the pivot. Both totals must match. The game saves each swap.
+
+Choose **Hang the birds** to book both cars for Silver Bend and take one last ride. Return to the ledger and choose **Watch the birds** to hear *Window Light* and see [the finished mobile](docs/birds-window.png). Your arrangement stays in the [left clinic window](docs/birds-clinic.png).
+
 ### Lead the band
 
 With the bandstand roof up, choose **Shift B → Lead the band** to play *Echoes at Silver Bend*. Mr. Bell calls from the center. Choose **1** for the low cornet on the left, **2** for the middle or **3** for the high one on the right. You can also click a player’s button. Each reply has its own rhythm. Watch for the lift of the bell as the player takes a breath.

@@ -6,6 +6,7 @@ func _init():
 	check_charter_map()
 	check_line_plans()
 	check_fare_changes()
+	check_bird_orders()
 	check_notes(1,preload("res://cottonwood_line.gd"))
 	check_notes(2,preload("res://silver_bend.gd"))
 	check_project_trains()
@@ -503,3 +504,47 @@ func check_fare_changes():
 					assert(required==1 and options.size()==(1 if town==0 and level==2 else 2))
 				checked += 1
 	print("Checked %d first ride ticket combinations"%checked)
+
+func check_bird_orders():
+	var s = preload("res://service.gd").new()
+	var orders := []
+	for a in 4:
+		for b in 4:
+			for c in 4:
+				for d in 4:
+					var row := [a,b,c,d]
+					if row.count(a)==1 and row.count(b)==1 and row.count(c)==1: orders.append(row)
+	assert(orders.size()==24)
+	var solutions := []
+	for row in orders:
+		s.birds.order = row
+		if s.birds.balanced(): solutions.append(row)
+	assert(solutions==[[0,3,2,1],[1,2,3,0]])
+	for trips in orders:
+		s = preload("res://service.gd").new()
+		s.stamps[2] = 3
+		var birds = s.birds
+		assert(not birds.unlocked(s))
+		assert(s.book_pair(2,0) and s.serve(2) and s.dispatch(false,false,false,false,false,true))
+		assert(birds.unlocked(s) and not birds.count())
+		for i in trips:
+			var key: int = birds.KEYS[i]
+			for line in [false,true,true]:
+				var before: int = birds.count()
+				var expected := int(line and not birds.dates[i])
+				assert(s.book_pair(key/3,key%3) and s.serve(2))
+				assert(s.dispatch(false,false,false,false,false,line))
+				assert(birds.count()==before+expected)
+		assert(birds.count()==4)
+		assert(s.book_pair(2,2) and s.serve(2) and s.dispatch(false,false,false,false,false,true))
+		assert(not birds.dates[4])
+		birds.order = solutions[trips[0]%2]
+		assert(s.book_pair(2,2) and s.serve(2) and s.dispatch(false,false,false,false,false,true))
+		assert(birds.count()==5)
+		var recovered = preload("res://little_birds.gd").new()
+		for bad in [[],[birds.dates,[0,1,2,3]],[birds.dates,[0,1,1,3]],[[1,2,3,4,5],birds.order],[[0,2,3,4,5],birds.order],[[2,3,4,4,0],birds.order]]:
+			recovered.restore(s,bad)
+			assert(not recovered.count())
+		recovered.restore(s,[birds.dates,birds.order])
+		assert(recovered.dates==birds.dates and recovered.order==birds.order)
+	print("Four Little Birds checked 24 delivery orders and both balanced rails")

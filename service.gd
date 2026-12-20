@@ -58,6 +58,7 @@ var sketchbook := preload("res://sketchbook.gd").new()
 var tags := preload("res://freight_tags.gd").new()
 var sundays := preload("res://one_more_place.gd").new()
 var seats := preload("res://window_seat.gd").new()
+var birds := preload("res://little_birds.gd").new()
 var register := preload("res://register.gd").new()
 var mailbag := preload("res://canyon_letters.gd").new()
 var players := preload("res://traveling_players.gd").new()
@@ -402,7 +403,9 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var train := register.line(self,west,east,canyon,water,flyer,bend)
+	var knew_birds := birds.unlocked(self)
 	var notes := register.record(self,charges,train,jobs)
+	birds.deliver(self,train,notes)
 	sundays.deliver(self,notes)
 	ferry.deliver(self,train,notes)
 	ferry.market.deliver(self,train,notes)
@@ -540,6 +543,8 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		last_report = "A note from "+writer+"    •    Read it in the Log."
 	if notes.is_empty():
 		notes.append(last_report)
+	if not knew_birds and birds.unlocked(self):
+		notes.append("Dr. Chen has a request    •    Shift B    /    Four Little Birds")
 	if charges.has("Cider order"):
 		notes.append(cider.deliver(town,manifest[1]))
 	if leaf>=0:
@@ -699,6 +704,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","register",register.entries)
 	if register.theatre.invitation: data.set_value("station","shadow_play",register.theatre.pack())
 	data.set_value("station","route_pass",register.punches)
+	if birds.count(): data.set_value("station","birds",[birds.dates,birds.order])
 	if register.crossings: data.set_value("station","crossings",register.crossings)
 	if register.leaves.count(0)<9:
 		data.set_value("station","cab_notes",register.leaves)
@@ -842,6 +848,8 @@ func try_restore(path: String) -> int:
 	juniper.calls.restore(self,data.get_value("station","juniper_calls",[]))
 	done = state[3]
 	stamps = routes
+	birds = preload("res://little_birds.gd").new()
+	birds.restore(self,data.get_value("station","birds",[]))
 	var cornets = data.get_value("station","concert",[])
 	concert = cornets if stamps[2] and integers(cornets,8,0) and cornets.max()<=2 else []
 	manifest = chosen
