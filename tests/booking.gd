@@ -2169,6 +2169,8 @@ func check_shelf(letters,path: String):
 	assert(room.shelf==saved)
 	press("Visit the six books")
 	assert(game.at_porch() and ui.page=="")
+	case_key(KEY_R,true)
+	assert(not game.paper_porch.tune)
 	await capture("traveling-shelf")
 	var display = game.paper_porch
 	for i in route.size():
@@ -2322,4 +2324,40 @@ func check_keeps(room,path: String):
 	case_key(KEY_1+chosen)
 	assert(ui.page=="bookplate" and ui.volume==chosen)
 	await capture("inscription")
+	case_key(KEY_R,true)
+	check_trio(display)
 	case_key(KEY_ESCAPE)
+	assert(display.trio)
+	case_key(KEY_R)
+	assert(display.playing_books and not display.trio)
+	case_key(KEY_R,true)
+	assert(display.trio and not display.playing_books)
+	case_key(KEY_SPACE)
+	assert(not display.trio and display.tune.get_length()==15.)
+	case_key(KEY_SPACE)
+	assert(not display.tune)
+	ui.open("keeps")
+	press("Play Three Ribbons")
+	assert(game.at_bindings() and ui.page=="" and display.trio)
+	case_key(KEY_R,true)
+	assert(not display.tune and display.material_override.get_shader_parameter("solo")==-1)
+	game.muted = true
+	case_key(KEY_R,true)
+	assert(not display.tune)
+	game.muted = false
+
+func check_trio(display):
+	assert(display.trio and display.tune is AudioStreamSynchronized)
+	assert(display.tune.stream_count==3 and display.tune.get_length()==12.)
+	assert(display.order==[3,1,4])
+	var mask := 0
+	for i in 3:
+		var stem: AudioStreamWAV = display.tune.get_sync_stream(i)
+		var key: int = display.volumes[display.order[i]]
+		assert(key%3==i and stem.resource_path=="res://audio/ribbon_%d.wav"%key)
+		assert(stem.stereo and stem.mix_rate==24000 and stem.get_length()==12.)
+		display.illuminate(3.*i+.1)
+		assert(display.material_override.get_shader_parameter("solo")==6+display.order[i])
+		mask |= 1<<display.order[i]
+	display.illuminate(9.1)
+	assert(display.material_override.get_shader_parameter("solo")==12+mask)

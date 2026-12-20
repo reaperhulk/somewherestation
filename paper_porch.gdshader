@@ -146,10 +146,16 @@ void fragment() {
 	else if (UV.x< -1.5) pool *= .38;
 	EMISSION += ALBEDO*(.15+(lit ? vec3(1.,.55,.23)*pool*(.29+1.70*dusk) : vec3(0.)));
 	// Outline the furniture in score order. The host's coda lights the page.
-	if (solo>=6) {
+	if (solo>=12) {
+		// The last two measures bring the three selected voices together.
+		int slot = clamp(int(round((p.x+.795)/.055)),0,5);
+		if (((solo-12)&(1<<slot))!=0 && abs(p.x+.795-.055*float(slot))<.026 &&
+				p.y>.5691 && p.y<.826 && p.z>.365 && p.z<.535)
+			EMISSION += (vec3(.144,.051,.009)+ALBEDO*.72)*vec3(1.,.79,.51);
+	} else if (solo>=6) {
 		// A stripe of lamplight moves from volume to volume, left to right.
 		float x = -.795+.055*float(solo-6);
-		if (abs(p.x-x)<.026 && p.y>.5691 && p.y<.826 && p.z>.365 && p.z<.53)
+		if (abs(p.x-x)<.026 && p.y>.5691 && p.y<.826 && p.z>.365 && p.z<.535)
 			EMISSION += (vec3(.144,.051,.009)+ALBEDO*.72)*vec3(1.,.79,.51);
 	} else if (solo>=0) {
 		bool mirror = p.x<-.13 && p.x>-.84 && p.y>.93 && p.y<1.73 && p.z>.1265;

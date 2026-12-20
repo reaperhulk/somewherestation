@@ -258,6 +258,11 @@ func choose_keep(ui,index: int):
 	var key: int = choices[index]
 	ui.resume_pass(LINES[key],key,true)
 
+func listen_trio(ui):
+	ui.view(ui.game.porch_view)
+	ui.game.inspect_bindings()
+	ui.game.paper_porch.play_trio(ui.game)
+
 func keeps_page(ui):
 	ui.heading("One to Keep    /    %d of 3"%keeps.size())
 	ui.sheet.add_theme_constant_override("separation",6)
@@ -275,7 +280,9 @@ func keeps_page(ui):
 		else: ui.copy("Finish your photograph or donation before booking.")
 	else:
 		ui.copy("Three books have new addresses. At the depot Nico writes ‘Reference copies’ above the six on the bench. Pepper has already put a paw on the atlas.")
-		if ui.game.paper_porch: ui.button(ui.sheet,"Visit the six books",ui.view.bind(ui.game.porch_view),ui.GREEN)
+		if ui.game.paper_porch:
+			ui.button(ui.sheet,"Visit the six books",ui.view.bind(ui.game.porch_view),ui.GREEN)
+			ui.button(ui.sheet,"Play Three Ribbons",listen_trio.bind(ui),ui.RED).disabled = ui.game.porch_music.unavailable(ui.game)
 	ui.button(ui.sheet,"The Traveling Shelf    /    Esc",ui.open.bind("shelf"),ui.INK)
 
 func lender() -> int:

@@ -275,7 +275,8 @@ func sleeping_dog():
 # over the station player while the room is still in view.
 const STRIDE := 90000*4
 const LENGTH := 3.75
-var tune: AudioStreamWAV
+var tune: AudioStream
+var trio := false
 var order := []
 var phrase := -1
 var latency := 0.
@@ -291,10 +292,36 @@ func score(book) -> Array:
 const BOOK_PAIRS := [1,2,3,5,6,7]
 var playing_books := false
 
+# Keep the parts indexed by receiving town. Each voice follows the ribbon
+# on its own spine, even when the lending circuit ran in reverse.
+func ensemble() -> Array:
+	var parts := [-1,-1,-1]
+	for i in volumes.size():
+		if marked&(1<<volumes[i]): parts[volumes[i]%3] = i
+	return [] if parts.has(-1) else parts
+
+func play_trio(game):
+	if not game.at_porch(): return
+	var parts := ensemble()
+	if parts.is_empty(): return
+	if tune:
+		var same := trio
+		stop(game)
+		if same: return
+	if game.porch_music.unavailable(game): return
+	var voices := AudioStreamSynchronized.new()
+	voices.stream_count = 3
+	for town in 3:
+		voices.set_sync_stream(town,load("res://audio/ribbon_%d.wav"%volumes[parts[town]]))
+	trio = true
+	order = parts
+	tune = voices
+	start(game)
+
 func toggle(game,books := false):
 	if books and not volumes: return
 	if tune:
-		var same := books==playing_books
+		var same := not trio and books==playing_books
 		stop(game)
 		if same: return
 	var player = game.porch_music
@@ -310,21 +337,33 @@ func toggle(game,books := false):
 	var pcm := PackedByteArray()
 	for part in order:
 		pcm.append_array(bank.slice(part*STRIDE,(part+1)*STRIDE))
-	tune = AudioStreamWAV.new()
-	tune.mix_rate = source.mix_rate
-	tune.stereo = true
-	tune.format = AudioStreamWAV.FORMAT_16_BITS
-	tune.data = pcm
+	var splice := AudioStreamWAV.new()
+	splice.mix_rate = source.mix_rate
+	splice.stereo = true
+	splice.format = AudioStreamWAV.FORMAT_16_BITS
+	splice.data = pcm
+	tune = splice
+	start(game)
+
+func start(game):
 	latency = AudioServer.get_output_latency()
-	player.begin(game,tune)
+	game.porch_music.begin(game,tune)
 	illuminate(0.)
 	game.desk.update()
 
 func illuminate(seconds: float):
-	var index := clampi(floori(seconds/LENGTH),0,order.size()-1)
+	var index := clampi(floori(seconds/3.),0,3) if trio else clampi(floori(seconds/LENGTH),0,order.size()-1)
 	if index==phrase: return
 	phrase = index
-	material_override.set_shader_parameter("solo",6+index if playing_books else int(order[index]))
+	var solo: int
+	if trio:
+		if index==3:
+			var mask := 0
+			for spine in order: mask |= 1<<spine
+			solo = 12+mask
+		else: solo = 6+order[index]
+	else: solo = 6+index if playing_books else int(order[index])
+	material_override.set_shader_parameter("solo",solo)
 
 func sync(game):
 	var player = game.porch_music
@@ -339,6 +378,7 @@ func stop(game):
 		game.porch_music.silence()
 		game.porch_music.stream = game.porch_music.porch
 	tune = null
+	trio = false
 	playing_books = false
 	phrase = -1
 	material_override.set_shader_parameter("solo",-1)

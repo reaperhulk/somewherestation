@@ -604,6 +604,9 @@ func update():
 		if game.paper_porch.volumes:
 			if game.paper_porch.playing_books: music_action = "R to stop"
 			elif not game.paper_porch.tune: music_action = "R for music"
+		if game.paper_porch.trio: music_action = "Shift R to stop"
+		elif game.paper_porch.marked and game.at_bindings() and not game.paper_porch.ensemble().is_empty():
+			music_action = "R for round    /    Shift R for trio"
 		if game.muted: music_action = "M to unmute"
 		elif not game.porch_music.level: music_action = "Station music off"
 		var lead := "The Reading Room"

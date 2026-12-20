@@ -58,7 +58,7 @@ function roundNotes(id,note) {
   note(1,9.2,tonic[b][3]+12,1.52,.084,.42);
 }
 
-function phrase(id,round) {
+function phrase(id,round,frames,beat,play=null) {
   let seed = 1887 + id;
   const random = () => (seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
   const left = new Float64Array(frames), right = new Float64Array(frames);
@@ -90,7 +90,8 @@ function phrase(id,round) {
       right[at+i]+=sample*r*a*tail;
     }
   }
-  if(round) roundNotes(id,note);
+  if(play) play(id,note);
+  else if(round) roundNotes(id,note);
   else {
     const entry=parts[id], voice=id%3;
     for (let bar=0;bar<2;bar++) {
@@ -125,7 +126,11 @@ function phrase(id,round) {
 }
 
 function render(order,round=false) {
-  const size=order.length*frames*4;
+  return wave(order.map(id=>phrase(id,round,frames,beat)));
+}
+
+function wave(blocks) {
+  const size=blocks.reduce((total,block)=>total+block.byteLength,0);
   const bytes = new Uint8Array(44+size), out=new DataView(bytes.buffer);
   const word=(i,n)=>out.setUint16(i,n,true), dword=(i,n)=>out.setUint32(i,n,true);
   const label=(i,s)=>[...s].forEach((c,k)=>bytes[i+k]=c.charCodeAt(0));
@@ -133,8 +138,7 @@ function render(order,round=false) {
   word(20,1); word(22,2); dword(24,rate); dword(28,rate*4); word(32,4); word(34,16);
   label(36,"data"); dword(40,size);
   let at=44;
-  for(const id of order) {
-    const block=phrase(id,round);
+  for(const [id,block] of blocks.entries()) {
     let power=0,peak=0;
     for(const n of block) {
       peak=Math.max(peak,Math.abs(n));
@@ -153,3 +157,71 @@ writeFileSync('docs/last-lamp.wav',render([1,2,0,4]));
 writeFileSync('audio/traveling_shelf.wav',render([0,1,2,3,4,5],true));
 // Cottonwood to Red Bluff and back, then a lap via Silver Bend.
 writeFileSync('docs/traveling-shelf.wav',render([2,0,3,4,1,5],true));
+
+// Three Ribbons. D major, eight bars of 3/4, 120 quarter notes per minute.
+// Each book supplies a complete stem. The town is the receiving end of
+// its fare. Two settings per town can be combined in all eight ways.
+const shelves = [[3,6],[1,7],[2,5]];
+const changes = [
+  [38,45,54,57,62], [45,52,55,61,64], [47,54,59,62,66], [43,50,55,59,62],
+  [38,45,54,57,62], [40,47,55,59,64], [45,52,55,61,64], [38,45,54,57,62]
+];
+// Eighth note slots. Minus one extends the preceding note, zero leaves a rest.
+const leads = {
+  3: [50,54,57,-1,54,50,49,52,55,-1,52,49],
+  6: [45,-1,50,54,57,-1,55,-1,52,-1,49,52],
+  1: [66,71,74,-1,71,66,67,71,74,79,74,71],
+  7: [74,-1,71,69,66,-1,67,-1,71,74,71,67],
+  2: [78,-1,76,74,69,-1,71,-1,76,-1,79,76],
+  5: [74,76,78,-1,81,-1,79,-1,76,74,71,-1]
+};
+function ribbons(key,note) {
+  const town=key%3;
+  const pan=[-.32,.36,.09][town];
+  const line=(at,notes,gain)=>{
+    for(let i=0;i<notes.length;i++) {
+      if(notes[i]<=0) continue;
+      let end=i+1;
+      while(notes[end]===-1) end++;
+      note([1,0,2][town],at+i,notes[i],(end-i)*.87,gain,pan);
+    }
+  };
+  line(12*town,leads[key],[.30,.27,.19][town]);
+  for(const [bar,c] of changes.entries()) {
+    const pos=bar*6;
+    if(town===0) {
+      note(3,pos,c[0],bar===7?4:2.9,.24,-.12);
+      if(bar<7) note(3,pos+4,c[1],1.35,.12,-.16);
+      if(bar>=2) {
+        note(1,pos+.09,c[2],1.72,.135,pan);
+        note(1,pos+2,key===3?c[3]:c[4],1.61,.15,pan);
+        if(bar<7) note(1,pos+3,c[2],.81,.09,pan);
+      }
+    }
+    if(town===1 && (bar<2 || bar>3)) {
+      for(const t of bar===7?[0]:[2,4])
+        for(let j=2;j<5;j++) note(0,pos+t+(j-2)*.06,c[j],1.42,.089,pan);
+      if(bar>=6) line(pos,key===1?[c[4]+12,-1,c[3]+12,-1,0,0]:[c[3]+12,-1,c[4]+12,-1,0,0],.17);
+    }
+    if(town===2 && bar<4) line(pos,[0,0,c[4]+12,-1,c[3]+12,-1],bar<2?.068:.094);
+  }
+  if(town===2) line(36,key===2?[76,-1,73,69,73,76,74,-1,-1,-1]:[73,-1,76,79,76,73,74,-1,-1,-1],.18);
+}
+const stems = {};
+for(const key of shelves.flat()) {
+  stems[key]=phrase(key,false,12*rate,.5,ribbons);
+  writeFileSync('audio/ribbon_'+key+'.wav',wave([stems[key]]));
+}
+for(let mask=0;mask<8;mask++) {
+  const keys=shelves.map((pair,i)=>pair[(mask>>i)&1]);
+  const mix = new Int16Array(24*rate);
+  let peak=0, power=0;
+  for(let i=0;i<mix.length;i++) {
+    const sample=keys.reduce((n,k)=>n+stems[k][i],0);
+    peak=Math.max(peak,Math.abs(sample));
+    power+=sample*sample;
+    mix[i]=sample;
+  }
+  if(peak>30000 || sqrt(power/mix.length)<1750) throw Error("Trio "+mask+" peak "+peak);
+  if(mask===5) writeFileSync('docs/three-ribbons.wav',wave([mix]));
+}

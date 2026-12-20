@@ -1595,8 +1595,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page in ["","bookplate"] and at_porch() and event.keycode==KEY_R and not event.alt_pressed and not event.shift_pressed and paper_porch.volumes:
-			paper_porch.toggle(self,true)
+		if desk.page in ["","bookplate"] and at_porch() and event.keycode==KEY_R and not event.alt_pressed and not event.is_command_or_control_pressed() and paper_porch.volumes:
+			if event.shift_pressed: paper_porch.play_trio(self)
+			else: paper_porch.toggle(self,true)
 			return
 		if desk.page=="" and at_porch() and not event.is_command_or_control_pressed() and not event.alt_pressed and not event.shift_pressed:
 			if event.keycode==KEY_Z and paper_porch.volumes:
