@@ -1063,6 +1063,9 @@ func _unhandled_input(event):
 	if conductor:
 		conductor.handle(event)
 		return
+	if desk.cups:
+		desk.cups.handle(event)
+		return
 	if desk.switch_panel:
 		desk.switch_panel.handle(event)
 		return
@@ -1189,6 +1192,9 @@ func _unhandled_input(event):
 				return
 			if desk.page in ["little","clockwork","limited_music"]:
 				desk.open("little" if desk.page=="clockwork" else "limited")
+				return
+			if desk.page=="packing":
+				desk.open("east")
 				return
 			if desk.page in ["orchard","apple"]:
 				desk.open("east" if desk.page=="orchard" else "orchard")
@@ -2533,6 +2539,7 @@ func _process(delta):
 			letter_band.hide()
 			letter_band.tune = null
 		elif letter_band.tune: letter_band.sync(porch_music)
+	if desk.cups: desk.cups.advance(delta)
 	if desk.page=="cover":
 		desk.cover.animate(delta)
 		advance_steam(delta)

@@ -266,6 +266,7 @@ func packing_house(m):
 			for h in [.38,.77]:
 				m.part(Vector3(37.62,h,-2.09+i*.94),Vector3(.074,.108,.96),"ad6f3a")
 
+var spoon := preload("res://cup_spoon.gd").new()
 var counter: Model
 var stage := 0
 
@@ -312,16 +313,19 @@ func furnish(n: int):
 		for y in [.03,.258]:
 			m.part(Vector3(.49,y,-.13),Vector3(.565,.056,.496),"834528")
 		var child := Vector3(.49,.292,-.08)
+		spoon.setup(m)
 		m.figure(child,"b73625","f2cf85","c98858",.86,false,"482422")
 		m.tailor(child,.86,"482422",-1)
 		for i in 3:
-			var p := Vector3(-.12+.32*i,.754,.4)
+			spoon.register(m)
+			var p := Vector3(.02+.27*i,.754,.4)
 			m.part(p,Vector3(.137,.161,.137),"96a7a1",Vector3.ZERO,1)
 			m.part(p+Vector3.UP*.082,Vector3(.152,.016,.152),"ebe6c6",Vector3.ZERO,1)
 			m.part(p+Vector3.UP*.092,Vector3(.124,.009,.124),"b25d1c",Vector3.ZERO,1)
 			for y in [-.034,.041]:
 				m.part(p+Vector3(.088,y,0),Vector3(.062,.017,.021),"ddd4b3")
 			m.part(p+Vector3(.116,.003,0),Vector3(.016,.089,.021),"ddd4b3")
-	m.finish()
+	m.finish(n==3)
+	if n==3: spoon.remember(m)
 	for mesh in m.get_children():
 		if not mesh.visibility_range_end: mesh.visibility_range_end = 30.

@@ -33,6 +33,7 @@ var seat_return := ""
 var picnic_return := ""
 var picnic_town := -1
 var mandolin
+var cups
 var song_slot := 0
 var song_button: Button
 const Songbook = preload("res://songbook.gd")
@@ -544,6 +545,10 @@ func update():
 		actions[0].disabled = false
 		actions[0].text = "1   Picnic guest\n"+guest
 		instruction.text = "Ride with "+guest+"    •    1 to plan the picnic together"
+
+func play_cups():
+	cups = preload("res://tin_cups.gd").new()
+	cups.start(self)
 
 func work_switch():
 	switch_panel = preload("res://creek_switch.gd").new()

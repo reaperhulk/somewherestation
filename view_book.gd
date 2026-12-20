@@ -23,7 +23,7 @@ func valid(row: Variant) -> bool:
 	if not row is Array or row.size()!=6: return false
 	if not row[0] is int or row[0] not in range(MODES.size()): return false
 	if not row[1] is Vector3 or not row[1].is_finite(): return false
-	if not row[1].is_equal_approx(row[1].clamp(Vector3(-37,-1,-20),Vector3(37,7,12))): return false
+	if not row[1].is_equal_approx(row[1].clamp(Vector3(-37,-1,-20),Vector3(52,7,12))): return false
 	for i in [2,3,4]:
 		if not (row[i] is float or row[i] is int) or not is_finite(row[i]): return false
 	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<0.95 or row[4]>84: return false
@@ -45,6 +45,7 @@ func caption(row: Array) -> String:
 		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
+		elif at.x>36: name_text = "Cider Flats"
 		elif at.x>16: name_text = "Cottonwood"
 		elif at.x>9: name_text = "East tunnel"
 		elif at==preload("res://counter.gd").FOCUS: name_text = "Ticket counter"
@@ -62,6 +63,7 @@ func recall(i: int, game):
 	if row.is_empty() or wait_for_depot(i,game): return
 	game.reset_view()
 	if row[0]==0 and row[1].x< -17 and not game.bluff: return
+	if row[0]==0 and row[1].x>36 and not game.flats: return
 	if row[0]==0 and row[1].x>17 and not game.cottonwood: return
 	if row[0]==0 and row[1].z< -11 and not game.bend_stop: return
 	match row[0]:

@@ -257,6 +257,8 @@ After the sixth harvest variety, open **Shift E → Packing house** to read Iné
 
 Take the jobs in order. Return to the packing house page for the dated stories and **Visit the counter** to see what changed. The improvements stay on the board when you reload.
 
+With all three jobs done, choose **Three tin cups** on the packing house page. Watch the spoon and echo each phrase by clicking the cups from left to right for low, middle and high, or use **1**, **2**, **3**. Play at your own pace. A missed note keeps the notes you already got right. **L** repeats the call, **M** toggles sound and **Esc** returns to the packing house. Each learned phrase is saved. Learn all three to hear the dance with guitar and hammered strings, then improvise on the cups.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.
@@ -1157,6 +1159,8 @@ Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold an
 Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
 
 Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the three synchronized recordings for *A Letter in Three Hands*. It checks duration, peak and RMS levels across all seven combinations.
+
+Run `python3 tests/cup_music.py` with NumPy and FFmpeg to synthesize the three struck rims and the closing dance.
 
 Run `python3 tests/flats_music.py` with NumPy and FFmpeg to rebuild all three Cider Flats scores and check their decoded durations, levels and water stop rests.
 

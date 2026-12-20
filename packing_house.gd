@@ -14,6 +14,7 @@ const STORIES := [
 	"Three cups went missing before the first pour. Inés found the children tapping them against the rail, playing the tune they heard on the way out."
 ]
 var dates := []
+var verses := 0
 
 func restore(s, data: Variant):
 	if s.orchard.count()!=6 or not data is Array or data.size()>3 or not s.integers(data,data.size(),1): return
@@ -47,5 +48,6 @@ func page(ui):
 			ui.button(ui.sheet,"Plan the train    /    "+TITLES[n],ui.preview_route.bind(key),ui.RED)
 	for i in n:
 		ui.copy("Day %d    /    %s\n%s"%[dates[i],TITLES[i],STORIES[i]])
+	if n==3: ui.button(ui.sheet,"Three tin cups    /    %d of 3"%verses,ui.play_cups,ui.RED)
 	if n: ui.button(ui.sheet,"Visit the counter",ui.view.bind(ui.game.counter_view_flats))
 	ui.button(ui.sheet,"Back to the east line",ui.open.bind("east"),ui.INK)

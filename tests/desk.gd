@@ -75,6 +75,8 @@ func capture(title: String):
 		assert(root.get_visible_rect().encloses(game.projection.get_global_rect()))
 	elif ui.page=="special":
 		assert(root.get_visible_rect().encloses(game.special.get_global_rect()))
+	elif ui.page=="cups":
+		assert(root.get_visible_rect().encloses(ui.cups.get_global_rect()))
 	elif ui.page=="creek_switch":
 		assert(root.get_visible_rect().encloses(ui.switch_panel.get_global_rect()))
 	elif ui.page=="cover":
@@ -7486,6 +7488,69 @@ func check_orchard():
 		var check = preload("res://packing_house.gd").new()
 		check.restore(s,bad)
 		assert(check.dates.is_empty())
+	game.counter_view_flats()
+	var slot = game.view_book.snapshot(game)
+	assert(game.view_book.valid(slot) and game.view_book.caption(slot).begins_with("Cider Flats"))
+	case_key(KEY_E,true)
+	press("Packing house")
+	press("Three tin cups")
+	var cups = ui.cups
+	var spoon = flats.spoon
+	var boxes = flats.counter.batches
+	assert(ui.page=="cups" and not ui.controls.visible)
+	for i in 3:
+		cups.advance(.4501)
+		assert(cups.last==i and cups.voices[i].playing)
+		var tip = boxes[2].get_instance_transform(spoon.bowl).origin
+		if render: assert(tip.distance_to(Vector3(.02+.27*i,.855,.326))<.002)
+		if i==0: await capture("cups-call")
+	case_key(KEY_M)
+	assert(game.muted and not cups.voices[2].playing)
+	case_key(KEY_L)
+	assert(cups.cursor==0)
+	for i in 3:
+		cups.advance(3.)
+		assert(cups.sequence=="" and cups.lesson==i)
+		if i==0:
+			case_key(KEY_3)
+			assert(cups.answer==0 and not cups.voices[2].playing)
+			case_key(KEY_M)
+		for note in cups.CALLS[i]:
+			if i==2:
+				var tap := InputEventMouseButton.new()
+				tap.button_index = MOUSE_BUTTON_LEFT
+				tap.pressed = true
+				var center := Vector3(.02+.27*(int(note)-1),.754,.4)
+				tap.position = game.camera.unproject_position(flats.counter.global_position+center)
+				game._unhandled_input(tap)
+			else: case_key(KEY_1+int(note)-1)
+			if i==1 and cups.answer==2: await capture("cups-answer")
+		assert(s.packing.verses==i+1)
+		if i==0:
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="packing" and ui.controls.visible and game.focus==slot[1])
+			press("Three tin cups")
+			cups = ui.cups
+	assert(cups.song.playing and absf(cups.song.stream.get_length()-12.)<.02)
+	var ticket_path := "user://cups-%d.cfg"%OS.get_process_id()
+	assert(s.save_game(ticket_path,1)==OK)
+	var restored = preload("res://service.gd").new()
+	assert(restored.try_restore(ticket_path)==1 and restored.packing.verses==3)
+	DirAccess.remove_absolute(ticket_path)
+	case_key(KEY_M)
+	assert(not cups.song.playing)
+	cups.advance(12.)
+	case_key(KEY_M)
+	case_key(KEY_2)
+	assert(cups.voices[1].playing and cups.sequence.is_empty())
+	case_key(KEY_L)
+	assert(cups.song.playing)
+	case_key(KEY_ESCAPE)
+	assert(ui.cups==null and ui.page=="packing" and not cups.song.playing)
+	assert(boxes[1].get_instance_transform(spoon.sleeve).is_equal_approx(spoon.home[0]))
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="east")
+	ui.close()
 	await create_timer(.25).timeout
 
 func check_bend():

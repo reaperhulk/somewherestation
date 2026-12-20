@@ -554,6 +554,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if concert.size()==8:
 		data.set_value("station","concert",concert)
 		data.set_value("station","musicians",exchange.dates)
+	if packing.verses: data.set_value("station","cup_verses",packing.verses)
 	if packing.dates.size(): data.set_value("station","packing",packing.dates)
 	if orchard.count():
 		data.set_value("station","orchard",orchard.dates)
@@ -760,6 +761,8 @@ func try_restore(path: String) -> int:
 	orchard.restore(self,data.get_value("station","orchard",[]),data.get_value("station","apple_tune",[]))
 	packing = preload("res://packing_house.gd").new()
 	packing.restore(self,data.get_value("station","packing",[]))
+	var verses = data.get_value("station","cup_verses",0)
+	if packing.dates.size()==3 and verses is int and verses in range(4): packing.verses = verses
 	letters = preload("res://correspondence.gd").new()
 	letters.restore(self,data.get_value("station","answers",false))
 	if level<4 and day>1:

@@ -50,3 +50,4 @@ ffmpeg -v error -y -i audio/postmarks.ogg -b:a 192k -metadata title="Two Postmar
 ffmpeg -v error -y -i audio/letter_0.ogg -i audio/letter_1.ogg -i audio/letter_2.ogg \
   -filter_complex "amix=inputs=3:normalize=0,volume=0.57735" -b:a 192k \
   -metadata title="A Letter in Three Hands" -metadata album="Somewhere Station" build/three-hands.mp3
+ffmpeg -v error -y -i audio/cup_dance.ogg -b:a 192k -metadata title="Three Tin Cups" -metadata album="Somewhere Station" build/cup-dance.mp3
