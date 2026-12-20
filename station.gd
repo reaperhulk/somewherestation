@@ -469,6 +469,14 @@ func branch_line() -> Branch:
 	if east and east.active: return east
 	return bluff if westbound() else null
 
+func counter_view_flats():
+	reset_view()
+	focus = Vector3(39.05,.85,1.72)
+	distance = 5.04
+	pitch = .145
+	yaw = -.26
+	update_view()
+
 func flats_view():
 	reset_view()
 	focus = Vector3(43.2,1.,0.)
@@ -622,7 +630,7 @@ func act(i):
 			if i==2:
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
-	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active):
+	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active):
 		# An ordinary train can share both fares with the Canyon Mail.
 		# Leave the sealed packet behind if the player changes services.
 		if cargo.packet>=0 and not (canyon and canyon.active):
@@ -2564,6 +2572,8 @@ func _process(delta):
 				if branch==flats:
 					var at := journey*branch.duration
 					flats.advance_water(self,previous*branch.duration,at)
+					if previous*branch.duration<flats.refill and at>=flats.refill:
+						flats.furnish(service.packing.dates.size())
 					if previous*branch.duration<flats.refill and at>=flats.refill and at<flats.refill+branch.DWELL:
 						desk.actions[3].text = "Cider Flats\nWater"
 					if previous*branch.duration<flats.refill+branch.DWELL and at>=flats.refill+branch.DWELL:

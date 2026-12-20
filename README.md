@@ -245,6 +245,18 @@ The **Shift E** menu names the tune before departure when music is on. Each scor
 | Boxcar only | *Barrel Stave* puts a harmonica over plucked bass and short guitar chords. |
 | Both cars | *Two Over the Creek* brings the flute back to answer the harmonica. |
 
+#### Lunch at the packing house
+
+After the sixth harvest variety, open **Shift E → Packing house** to read Inés’s note. Choose **Plan the train**, fill the tender and take **Via Cider Flats**. The crew helps during the water stop. The shorter east line leaves the job open. Finish any donation or timed photograph first.
+
+| Improvement | Passengers | Freight |
+| --- | --- | --- |
+| Long counter | Red Bluff | Cottonwood |
+| Striped awning | Cottonwood | Red Bluff |
+| First pressing | Cottonwood | Cottonwood |
+
+Take the jobs in order. Return to the packing house page for the dated stories and **Visit the counter** to see what changed. The improvements stay on the board when you reload.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.

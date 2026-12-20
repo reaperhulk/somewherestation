@@ -28,6 +28,7 @@ const PROJECT_NOTES = [
 var exchange := preload("res://music_exchange.gd").new()
 var little := preload("res://little_limited.gd").new()
 var concert := []
+var packing := preload("res://packing_house.gd").new()
 var orchard := preload("res://orchard.gd").new()
 var juniper := preload("res://juniper.gd").new()
 var parcels := preload("res://bluff_parcels.gd").new()
@@ -374,7 +375,7 @@ func serve(index: int) -> bool:
 	done |= 1<<index
 	return true
 
-func dispatch(west := false, east := false, canyon := false) -> int:
+func dispatch(west := false, east := false, canyon := false, water := false) -> int:
 	if done != 7:
 		return 0
 	var charges := {}
@@ -393,6 +394,7 @@ func dispatch(west := false, east := false, canyon := false) -> int:
 		var part: String = little.ticket(self)
 		notes.append("Valley Limited    •    "+(part if part!="" else "Red Bluff and Cottonwood"))
 	if east and not west: little.requests.deliver(self,notes)
+	if water and east and not west: packing.deliver(self,notes)
 	if east: orchard.deliver(self,notes)
 	if west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
@@ -552,6 +554,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if concert.size()==8:
 		data.set_value("station","concert",concert)
 		data.set_value("station","musicians",exchange.dates)
+	if packing.dates.size(): data.set_value("station","packing",packing.dates)
 	if orchard.count():
 		data.set_value("station","orchard",orchard.dates)
 		if orchard.count()==6: data.set_value("station","apple_tune",orchard.order)
@@ -755,6 +758,8 @@ func try_restore(path: String) -> int:
 	little.requests.restore(self,data.get_value("station","school_visits",[]),data.get_value("station","school_parts",-1))
 	orchard = preload("res://orchard.gd").new()
 	orchard.restore(self,data.get_value("station","orchard",[]),data.get_value("station","apple_tune",[]))
+	packing = preload("res://packing_house.gd").new()
+	packing.restore(self,data.get_value("station","packing",[]))
 	letters = preload("res://correspondence.gd").new()
 	letters.restore(self,data.get_value("station","answers",false))
 	if level<4 and day>1:

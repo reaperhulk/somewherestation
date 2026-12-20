@@ -30,7 +30,7 @@ const PROFILE_PREFIXES := [
 	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-"
 ]
 const PROFILE_VIEWS := [
-	"flats-view", "flats-water",
+	"flats-view", "flats-water", "packing-3",
 	"postmark-guide", "postmark-seals", "freight-brands", "blend-pair", "blend-tiles",
 	"main-street", "ramp-wheels", "coach-steps", "engineer", "cab-roof", "crew-wave", "fireman",
 	"driving-wheels", "rods-moving", "stakes", "hand-press", "water-crane", "tender",
@@ -7404,10 +7404,16 @@ func check_orchard():
 	assert(absf(flats.rail.length-flats.route.get_baked_length())<.01)
 	assert(absf(flats.local_offset(flats.rail.length,game.PARKED)-game.path.get_baked_length())<.01)
 	var park: Transform3D = game.cars[0].transform
+	assert(s.packing.dates.is_empty() and not flats.counter)
 	for trip in [[0,1,"flats_goods"],[1,0,"flats"],[1,1,"flats_pair"]]:
 		var freight: bool = trip[1]==1
-		ui.reserve(0,trip[0])
-		ui.reserve(1,trip[1])
+		case_key(KEY_E,true)
+		press("Packing house")
+		if not flats.stage: await capture("packing-request")
+		press("Plan the train")
+		assert(ui.page=="planner" and ui.planner.selected==trip[0]*3+trip[1])
+		press("Book this trip")
+		assert(s.manifest==[trip[0],trip[1]])
 		ui.choose(2)
 		case_key(KEY_E,true)
 		if trip[0]==0:
@@ -7423,9 +7429,13 @@ func check_orchard():
 			await capture("flats-view")
 			case_key(KEY_E,true)
 		var before: int = s.day
+		var stage: int = flats.stage
+		press("Packing house")
+		assert(s.packing.ready(s))
 		game.record_train = true
 		press("Via Cider Flats")
 		game.record_train = false
+		assert(s.packing.dates.back()==before and flats.stage==stage)
 		assert(game.branch_line()==flats and flats.stand.west and s.day==before+1)
 		var past := 0.
 		for frame in 801:
@@ -7437,6 +7447,7 @@ func check_orchard():
 		await create_timer(.12).timeout
 		player.silence()
 		game._process(flats.refill+1.4)
+		assert(flats.stage==stage+1 and flats.counter)
 		flats.fit_tower(game.camera,1.)
 		assert(not flats.wide and flats.tower.visible)
 		var hatch: Vector3 = game.cars[1].transform*flats.crane.HATCH
@@ -7454,6 +7465,27 @@ func check_orchard():
 		game._process(flats.duration)
 		assert(not game.moving and not game.east.active and not flats.active and not flats.stand.west)
 		assert(game.cars[0].transform.is_equal_approx(park))
+		case_key(KEY_E,true)
+		press("Packing house")
+		if stage==2: await capture("packing-stories")
+		press("Visit the counter")
+		await capture("packing-%d"%flats.stage)
+		var ticket := "user://packing-%d.cfg"%OS.get_process_id()
+		assert(s.save_game(ticket,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(ticket)==1 and copy.packing.dates==s.packing.dates)
+		if stage==0:
+			assert(copy.book_pair(1,0) and copy.serve(2) and copy.packing.ready(copy))
+			assert(copy.dispatch(false,true) and copy.packing.dates==s.packing.dates)
+			assert(copy.book_pair(1,1) and copy.serve(2) and not copy.packing.ready(copy))
+			assert(copy.dispatch(false,true,false,true) and copy.packing.dates==s.packing.dates)
+		DirAccess.remove_absolute(ticket)
+		game.reset_view()
+	assert(flats.stage==3 and not s.packing.ready(s))
+	for bad in [[1],[s.day],[s.packing.dates[0],s.packing.dates[0]],["day"]]:
+		var check = preload("res://packing_house.gd").new()
+		check.restore(s,bad)
+		assert(check.dates.is_empty())
 	await create_timer(.25).timeout
 
 func check_bend():

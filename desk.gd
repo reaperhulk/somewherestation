@@ -968,6 +968,8 @@ func open(which: String):
 			s.exchange.story(self,guest_leg)
 		"bend":
 			game.bend_stop.timetable(self)
+		"packing":
+			s.packing.page(self)
 		"orchard":
 			s.orchard.page(self)
 		"apple":
@@ -1015,7 +1017,13 @@ func open(which: String):
 				var fruit := PackedStringArray()
 				for tree in s.orchard.picking(s): fruit.append(s.orchard.FRUIT[tree])
 				if fruit.size(): copy("This train picks "+ " and ".join(fruit)+".")
-				button(sheet,"Orchard songbook    /    %d of 6"%s.orchard.count(),open.bind("orchard"))
+				var books = sheet
+				if game.flats:
+					books = HBoxContainer.new()
+					sheet.add_child(books)
+				button(books,"Orchard songbook    /    %d of 6"%s.orchard.count(),open.bind("orchard")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if game.flats:
+					button(books,"Packing house    /    %d of 3"%s.packing.dates.size(),open.bind("packing"))
 				if s.orchard.count()==6:
 					button(sheet,"Run with your harvest tune",game.run_east.bind(true),RED).disabled = not game.East.eligible(s) or game.porch_music.unavailable(game)
 					if game.flats:
