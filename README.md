@@ -503,7 +503,11 @@ After all nine guests have come to Sunday lunch, press **Shift + G → The littl
 
 **Esc** returns from the ticket to the order. Change or cancel your choice before departure. The order survives a save and other routes leave it waiting. **Book both fares → Fill the tender → Depart** sends the train via Cider Flats. Your choice becomes permanent on dispatch and appears as the tender fills. **Visit the little chair** opens a close-up you can save with **V**. The three dated replies stay on the order page. **Esc** returns to the nine guests and their music.
 
-Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/lunch.gd -- --integration --chairs` on Linux for the table before delivery and all four finishes across Eco, Balanced and Ultra. The chair and cup share the lunch mesh, material and 14-unit visibility range. The [ladder back](docs/little-ladder.png) adds 390 visible triangles to the lunch view and the [spindles](docs/little-spindles.png) add 558. All three presets kept 24 visible draws at the table. These counts exclude shading cost and do not predict Mac frame rates.
+When the cup arrives, the [youngest guest](docs/little-guest.png) takes her seat. Choose **Visit the little chair** or recall that camera to [watch her look up and wave](docs/visitor.mp4). Press **Space** for another wave and **U** to read the three deliveries again. You can still turn the pages of the recipe book from **Read at the table**.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/lunch.gd -- --integration --chairs` on Linux for the table before delivery and all four finishes across Eco, Balanced and Ultra. The chair and cup share the lunch mesh, material and 14-unit visibility range. The [ladder back](docs/little-ladder.png) adds 390 visible triangles to the lunch view and the [spindles](docs/little-spindles.png) add 558. The seated figure adds 2,912 visible triangles to either style, taking the table view from 24 to 25 visible draws on all three presets. She disappears beyond eight model units. The animation runs on a single surface and the arm stops updating after the greeting. These counts exclude shading cost and do not predict Mac frame rates.
+
+The preview pairs the silent capture with the closing bars of *The Extra Chair* at a quicker tempo. In play, the greeting leaves your current music alone. Record the greeting on Linux with `godot --resolution 960x540 --write-movie build/visitor.avi --fixed-fps 24 -s tests/recipe_film.gd -- --integration --guest`.
 
 ### Ride west to Red Bluff
 

@@ -919,8 +919,33 @@ func check_joinery(path: String):
 		press("Visit the little chair")
 		var shot = game.view_book.snapshot(game)
 		assert(game.view_book.valid(shot) and game.view_book.caption(shot).begins_with("Little chair"))
+		assert(game.visiting_child()==(i==2))
 		await capture("little-chair-%d"%i)
-		ui.open("joinery")
+		if i==2:
+			var child = table.visitor
+			assert(child.mesh.get_surface_count()==1 and child.visibility_range_end==8.)
+			assert("Space to wave" in ui.instruction.text)
+			child.greeting.custom_step(2.5)
+			var prior = child.greeting
+			case_key(KEY_SPACE)
+			assert(child.greeting!=prior and child.greeting.is_running())
+			child.greeting.custom_step(.82)
+			var lift: Vector3 = child.get_instance_shader_parameter("hello")
+			assert(lift.x>1.5 and lift.z>.99)
+			case_key(KEY_SPACE)
+			assert(child.get_instance_shader_parameter("hello")==lift)
+			child.greeting.custom_step(2.)
+			assert(child.get_instance_shader_parameter("hello").is_zero_approx())
+			game.lunch_view()
+			assert(not game.visiting_child())
+			game.view_book.slots[0] = shot
+			game.view_book.recall(0,game)
+			assert(game.visiting_child())
+			case_key(KEY_U)
+			assert(ui.page=="joinery")
+		else:
+			assert(not table.visitor)
+			ui.open("joinery")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="sundays")
 	for data in [[[7],[s.sundays.days.back()],-1],[[7,7],chair.dates.slice(0,2),-1],[[],[],5],[route,chair.dates,4]]:

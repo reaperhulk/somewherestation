@@ -559,6 +559,8 @@ func update():
 		if game.muted: action = "M to unmute"
 		elif not game.porch_music.level: action = "Station music off"
 		hint = "Come Home Early    •    "+action+"    /    U for the story"
+	if game.visiting_child():
+		hint = "Sunday lunch    •    Space to wave again    /    U for The little chair"
 	if game.reading_lunch():
 		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
 	if game.at_board() and not game.moving:

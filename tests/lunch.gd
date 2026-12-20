@@ -37,7 +37,9 @@ func run():
 			var styles := {"book":[],"ladder":[1,3,4],"spindles":[7,5,4],"marigold":[7,3,4],"cornflower":[1,5,4]}
 			if styles.has(shot): game.flats.set_lunch(3,3,styles[shot])
 			game.lunch_view()
-			if shot in ["marigold","cornflower"]: game.little_chair_view()
+			if shot in ["marigold","cornflower"]:
+				game.little_chair_view()
+				game.flats.lunch.visitor.pose(.69 if shot=="marigold" else .93)
 			if shot=="empty":
 				game.focus = game.flats.Lunch.VIEWS[2]
 				game.update_view()

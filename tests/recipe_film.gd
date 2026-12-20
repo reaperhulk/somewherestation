@@ -18,22 +18,37 @@ func run():
 	s.packing.casks.dates = [12,13,14]
 	s.packing.verses = 3
 	s.packing.book.dates = [15,16,17]
-	s.day = 18
+	var guest := "--guest" in OS.get_cmdline_user_args()
+	if guest: s.packing.chair.keys = [7,5,4]
+	s.day = 21 if guest else 18
 	g.refresh()
 	g.desk.controls.hide()
 	g.record_train = true
-	g.recipes_view()
-	assert(g.flats.lunch.spread==2)
-	for i in 149:
-		if i in [37,78,119]: g.turn_recipe()
-		var t := smoothstep(0.,35.,i)
-		g.distance = lerpf(2.59,.62,t)
-		g.focus = g.flats.Lunch.VIEWS[2].lerp(g.flats.Lunch.BOOK,t)
-		g.pitch = lerpf(.57,1.21,t)
-		g.yaw = lerpf(-.24,.09,smoothstep(0.,139.,i))
-		g.update_view()
-		await RenderingServer.frame_post_draw
-	assert(g.flats.lunch.spread==2)
+	if guest:
+		g.lunch_view()
+		for i in 101:
+			if i==26: g.little_chair_view()
+			var t := smoothstep(0.,26.,i)
+			g.distance = lerpf(3.28,1.85,t)
+			g.focus = g.flats.Lunch.VIEWS[2].lerp(g.flats.Lunch.SMALL,t)
+			g.pitch = lerpf(.49,.205,t)
+			g.yaw = lerpf(-.31,.09,smoothstep(0.,98.,i))
+			g.update_view()
+			await RenderingServer.frame_post_draw
+		assert(g.visiting_child() and not g.flats.lunch.visitor.greeting.is_running())
+	else:
+		g.recipes_view()
+		assert(g.flats.lunch.spread==2)
+		for i in 149:
+			if i in [37,78,119]: g.turn_recipe()
+			var t := smoothstep(0.,35.,i)
+			g.distance = lerpf(2.59,.62,t)
+			g.focus = g.flats.Lunch.VIEWS[2].lerp(g.flats.Lunch.BOOK,t)
+			g.pitch = lerpf(.57,1.21,t)
+			g.yaw = lerpf(-.24,.09,smoothstep(0.,139.,i))
+			g.update_view()
+			await RenderingServer.frame_post_draw
+		assert(g.flats.lunch.spread==2)
 	g.record_train = false
 	g.silence_train()
 	g.porch_music.silence()

@@ -108,6 +108,7 @@ func settle():
 
 const SMALL := BASE+Vector3(0,.793,-.53)
 var parts := []
+var visitor
 
 func little_chair():
 	surface.set_uv(Vector2(0,1))
@@ -168,3 +169,9 @@ func set_places(n: int, count := 0, pieces := []):
 	mesh = surface.commit()
 	if recipes: bend(0.)
 	surface = null
+	if visitor and parts.size()!=3:
+		visitor.free()
+		visitor = null
+	if not visitor and parts.size()==3:
+		visitor = preload("res://lunch_guest.gd").new()
+		add_child(visitor)

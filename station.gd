@@ -575,10 +575,13 @@ func recipes_view():
 	yaw = -.09
 	update_view()
 
+func visiting_child() -> bool:
+	return not moving and not follow and focus.is_equal_approx(Flats.Lunch.SMALL) and flats and flats.lunch and flats.lunch.visitor
+
 func little_chair_view():
 	reset_view()
 	focus = Flats.Lunch.SMALL
-	distance = 1.83
+	distance = 2.04
 	pitch = .33
 	yaw = -.16
 	update_view()
@@ -1418,6 +1421,10 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and visiting_child() and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_U: desk.open("joinery")
+			else: flats.lunch.visitor.wave()
+			return
 		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and reading_lunch() and not event.alt_pressed:
 			if event.keycode==KEY_U: desk.open("sandwich")
 			else: turn_recipe()
@@ -2898,6 +2905,7 @@ var puppy_hint := false
 var theatre_hint := false
 var board_hint := false
 var reading_hint := false
+var visitor_hint := false
 var last_journey := -1.0
 var last_focus := Vector3.INF
 var last_angles := Vector2.INF
@@ -3229,6 +3237,10 @@ func update_view():
 	if theatre_hint!=at_theatre():
 		theatre_hint = at_theatre()
 		desk.update()
+	if visitor_hint!=visiting_child():
+		visitor_hint = visiting_child()
+		desk.update()
+		if visitor_hint: flats.lunch.visitor.wave()
 	if reading_hint!=reading_lunch():
 		reading_hint = reading_lunch()
 		desk.update()
