@@ -3077,6 +3077,7 @@ func run():
 	await check_cottonwood()
 	await check_east()
 	await check_orchard()
+	await check_star_relay()
 	await check_bend()
 	await check_limited()
 	await check_canyon()
@@ -10124,3 +10125,61 @@ func check_school_and_band():
 	game.muted = false
 	assert(saved==[s.funds,s.day,s.manifest,s.done,s.charter.dates])
 	ui.close()
+
+func check_star_relay():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.celebrated = true
+	s.level = 4
+	s.stamps = [3,3,3]
+	s.day = 47
+	s.register.leaves[6] = 13
+	game.refresh()
+	assert(ui.notes.collect(ui).any(func(entry): return "Tender stars" in entry[0]))
+	ui.open("cab_index")
+	press("A borrowed star")
+	press("Tender stars")
+	case_key(KEY_ESCAPE)
+	assert(ui.cab_leaf==6 and ui.page=="notebook" and ui.reading_index)
+	press("Tender stars")
+	await capture("relay-start")
+	press("Cottonwood  →  Red Bluff")
+	press("Change the first train")
+	assert(s.relay.first==-1)
+	press("Red Bluff  →  Cottonwood")
+	var bunker = game.cars[1].bunker
+	for key in [1,5,6]:
+		assert(s.relay.GLASS[key/3]+" tender star" in ui.notes.trains.errands(s,key/3,key%3))
+		press("Preview    /")
+		assert(ui.planner.selected==key and "Tender star" in ui.planner.notes.text)
+		assert(s.manifest==[-1,-1])
+		press("Book this trip")
+		if s.done!=7: ui.choose(2)
+		var before: Vector3 = bunker.colors
+		ui.choose(3)
+		assert(game.moving and bunker.colors==before)
+		game._process(14.1)
+		assert(bunker.colors==s.relay.inlays() and bunker.colors!=before)
+		ui.open("relay")
+		if key==1: await capture("relay-route")
+	assert(not ui.notes.collect(ui).any(func(entry): return "Tender stars" in entry[0]))
+	assert(bunker.colors==Vector3(1,2,3))
+	await capture("relay-finish")
+	press("Rotate colors")
+	press("Reverse direction")
+	assert(bunker.colors==Vector3(2,1,3))
+	press("Ride beside the tender")
+	assert(game.tender_mode and not game.scenery.cut_open)
+	ui.controls.hide()
+	game.update_view()
+	await capture("relay-tender")
+	game.yaw = -PI+.31
+	game.update_view()
+	assert(game.scenery.cut_open)
+	await capture("relay-reverse")
+	game.engine_view()
+	assert(not game.scenery.cut_open)

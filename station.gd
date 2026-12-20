@@ -86,7 +86,12 @@ var cab_view := false:
 var fireman_view := false
 var running_gear := false
 var lamp_mode := false
-var tender_mode := false
+var tender_mode := false:
+	set(value):
+		if tender_mode and not value and not street_mode and not platform_mode and scenery.cut_open:
+			scenery.cutaway(false)
+		if tender_mode!=value: last_focus = Vector3.INF
+		tender_mode = value
 var pilot_mode := false
 var follow := false:
 	set(value):
@@ -1058,6 +1063,7 @@ func refresh():
 		scenery.parcel_tray.visible = not scenery.cut_open
 	paint_boxcar()
 	paint_coach()
+	if not moving: cars[1].bunker.decorate(service.relay.inlays())
 	var received: int = 9-service.keepsakes.dates.count(0)
 	if received:
 		if not scenery.porter_line:
@@ -1442,7 +1448,7 @@ func _unhandled_input(event):
 				desk.open("cider")
 			elif desk.page in ["basket","basket_note"]:
 				desk.open("basket" if desk.page=="basket_note" else "pips")
-			elif desk.page=="pips":
+			elif desk.page in ["pips","relay"]:
 				desk.open("notebook")
 			elif desk.page=="notebook":
 				desk.leave_notebook()
@@ -2733,7 +2739,7 @@ func update_view():
 	last_distance = view_distance
 	last_hud = desk.controls.visible
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
-	if cab_view:
+	if cab_view or tender_mode:
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(focus)

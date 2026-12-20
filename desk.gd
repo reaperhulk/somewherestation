@@ -683,12 +683,16 @@ func open(which: String):
 			s.basket.page(self)
 		"basket_note":
 			s.basket.note(self)
+		"relay":
+			if previous not in ["notebook","relay"]: reading_index = false
+			cab_leaf = s.relay.PAGE
+			s.relay.page(self)
 		"pips":
 			if previous not in ["notebook","basket"]: reading_index = false
 			cab_leaf = s.register.WINDFALL
 			apple_pips()
 		"notebook":
-			if previous not in ["notebook","cab_index","pips"]:
+			if previous not in ["notebook","cab_index","pips","relay"]:
 				reading_index = false
 				var recent: int = s.register.leaves.find(s.day-1)
 				cab_leaf = recent if recent>=0 else maxi(0,s.register.opening(s.day))
@@ -3979,6 +3983,8 @@ func cab_notebook():
 	if date:
 		label(sheet,"ENGINEER    /    DAY %d"%date,14,GREEN)
 		copy(story[2])
+		if cab_leaf==s.relay.PAGE:
+			button(sheet,"Tender stars    /    %d of 3"%s.relay.days.size(),open.bind("relay"))
 		if cab_leaf==archive.WINDFALL:
 			button(sheet,"Two apple pips    /    %d of 2 sprouted"%(2-archive.pips.count(0)),open.bind("pips"))
 		if not archive.leaves.has(0):

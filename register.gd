@@ -29,7 +29,8 @@ const MAX_CHARGES := 15
 # One post office delivery can accompany a sealed letter.
 # One pip from Windfall can sprout alongside another cab reply.
 # A requested apple may travel on an eastbound train.
-const MAX_NOTES := 37
+# A maker can bring a tender star alongside any split booking.
+const MAX_NOTES := 38
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

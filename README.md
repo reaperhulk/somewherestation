@@ -822,6 +822,16 @@ The index shows the fewest trains left when there’s no fixed donation. A fresh
 
 Use **Previous page** and **Next page** to browse the notebook. Preview either leg in the planner before committing your tickets. Another trip interrupts the exchange, but you can start it again any time. A reply can share a train with other jobs and adds no fare. Each of the nine completed pages keeps both dates after the register rolls over. Finish all nine to read the inscription inside the back cover.
 
+### A borrowed star
+
+After the dedication, take Silver Bend passengers and Red Bluff freight, then reverse the towns on the next departure. That finishes page seven of the cab notebook. The crew wonder if they can keep the flash from the surveyor’s pocket mirror.
+
+Open **Station notes → Tender stars** or **Log → Cab notebook → A borrowed star → Tender stars**. Choose the first train, with passengers on the left and freight on the right. Each freight town sends the next maker. For example, start with Red Bluff → Cottonwood, then run Cottonwood → Silver Bend and Silver Bend → Red Bluff.
+
+You can change the first train until the first delivery. Preview each leg in the planner and book when ready. Other trains can run between legs. **Errands by train** shows when a maker and a Windfall gardener can share a train. Each maker rides for the usual fare and adds a glass star to [both sides of the tender](docs/tender-stars.png) on arrival. Red Bluff brings ruby, Cottonwood brings jade and Silver Bend brings cobalt. Press **Shift W** to ride alongside them. Orbit toward the depot and the roof lifts out of the way.
+
+All six circuits work. After the third trip, return to page seven to rotate the colors or reverse their direction. The notebook keeps the original dates and the makers’ stories. Your arrangement and unfinished trips survive a restart.
+
 ### Two apple pips
 
 Finish **Windfall** on page four of the cab notebook. Carry Cottonwood passengers with Red Bluff freight, then reverse those towns on the next departure. The crew plant the pips from their shared apple by the water crane. Open **Station notes → Windfall** to preview either trip.

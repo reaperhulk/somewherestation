@@ -4,6 +4,7 @@ uniform sampler2D chips : filter_linear_mipmap, repeat_enable;
 uniform sampler2D lining : filter_linear_mipmap, repeat_disable;
 uniform sampler2D steel : filter_linear_mipmap, repeat_enable;
 uniform float hatch;
+instance uniform vec3 inlays = vec3(0.);
 varying vec3 local;
 varying vec2 plate;
 
@@ -64,6 +65,26 @@ void fragment() {
 			ALBEDO = mix(ALBEDO,vec3(.86,.48,.13)*(.78+.44*sheet.r),gold);
 			ROUGHNESS = mix(ROUGHNESS,.35,gold);
 			EMISSION += vec3(.091,.045,.012)*gold;
+			// Enamel behind the three gold stars in tests/tender.py.
+			// Keep the hand-painted star and give the glass a brass bezel.
+			if (inlays.x>0.) {
+				vec2 pix = st*vec2(1024.,384.);
+				float dx = pix.x-512.;
+				bool middle = abs(dx)<200.;
+				vec2 d = middle ? vec2(dx,pix.y-279.) : vec2(abs(dx)-437.,pix.y-192.);
+				float id = middle ? inlays.y : (dx<0. ? inlays.x : inlays.z);
+				float r = abs(d.x)+abs(d.y);
+				float aa = clamp(fwidth(r),1.,12.);
+				if (id>0. && r<44.) {
+					float edge = 1.-smoothstep(32.-aa,32.+aa,r);
+					float glass = 1.-smoothstep(27.-aa,27.+aa,r);
+					vec3 color = id<1.5 ? vec3(.66,.021,.011) : (id<2.5 ? vec3(.015,.47,.19) : vec3(.025,.19,.91));
+					vec3 jewel = mix(vec3(.78,.45,.14),color*(.87-.012*d.y),glass);
+					ALBEDO = mix(ALBEDO,jewel,edge*(1.-gold));
+					EMISSION += jewel*edge*(1.-gold)*.32;
+					ROUGHNESS = mix(ROUGHNESS,.18,edge);
+				}
+			}
 		}
 	}
 }

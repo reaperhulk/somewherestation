@@ -5,6 +5,7 @@ func _init():
 	check_notes(2,preload("res://silver_bend.gd"))
 	check_project_trains()
 	check_cab_routes()
+	check_star_relay()
 	var s = preload("res://service.gd").new()
 	assert(not s.improve())
 	for trip in 10:
@@ -201,3 +202,49 @@ func check_basket(s, slot: String):
 	for invalid in [false,[[3,3],[s.day-2,s.day-1],-1],[[0],[s.day],-1],[[7],[s.day-1],0],[[0],[1],-1]]:
 		s.basket.restore(s,invalid)
 		assert(s.basket.fruit.is_empty() and s.basket.request==-1)
+
+func check_star_relay():
+	var errands = preload("res://errand_trains.gd").new()
+	var slot := "user://test-tender-%d.cfg"%OS.get_process_id()
+	for first in [1,2,3,5,6,7]:
+		var s = preload("res://service.gd").new()
+		s.celebrated = true
+		s.day = 15
+		s.level = 4
+		s.stamps = [3,3,3]
+		s.relay.restore(s,[first,[],0])
+		assert(s.relay.first==-1)
+		s.register.leaves[3] = 12
+		s.register.leaves[6] = 14
+		s.relay.first = first
+		var towns := [first/3,first%3,3-first/3-first%3]
+		for step in 3:
+			var key: int = towns[step]*3+towns[(step+1)%3]
+			assert(s.relay.next()==key)
+			var jobs: Array = errands.errands(s,key/3,key%3)
+			assert(s.relay.GLASS[key/3]+" tender star" in jobs)
+			if key in [5,7]: assert(s.register.PIP_NAMES[int(key==7)] in jobs)
+			assert(s.book_pair(0,0) and s.serve(2))
+			assert(s.dispatch()>0 and s.relay.days.size()==step)
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+			assert(s.save_game(slot,1)==OK)
+			s = preload("res://service.gd").new()
+			assert(s.try_restore(slot)==1 and s.relay.next()==key)
+			var fare: int = s.quote()
+			assert(s.dispatch()==fare and s.relay.days[step]==s.day-1)
+			assert("A borrowed star" in s.register.entries[0].notes.back())
+			assert(s.relay.inlays()[step]==towns[step]+1)
+		assert(s.relay.next()==-1)
+		var arrangements := []
+		for index in 6:
+			s.relay.display = index
+			assert(not arrangements.has(s.relay.inlays()))
+			arrangements.append(s.relay.inlays())
+		for j in 8:
+			assert(s.book_pair(first/3,first%3) and s.serve(2) and s.dispatch()>0)
+		assert(s.save_game(slot,1)==OK and s.try_restore(slot)==1)
+		assert(s.relay.inlays()==arrangements[5] and s.relay.days==[16,18,20])
+		for bad in [null,[0,[],0],[first,[14],0],[first,[16,16],0],[first,[s.day],0],[first,["15"],0],[first,[s.day-2,s.day-1],0]]:
+			s.relay.restore(s,bad)
+			assert(s.relay.first==-1 and s.relay.inlays()==Vector3.ZERO)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))

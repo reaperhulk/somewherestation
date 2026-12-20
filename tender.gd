@@ -4,6 +4,12 @@ extends MeshInstance3D
 static var casting: ArrayMesh
 static var distant: ArrayMesh
 var small := false
+var colors := Vector3.ZERO
+
+func decorate(order: Vector3):
+	if order==colors: return
+	colors = order
+	set_instance_shader_parameter("inlays",colors)
 
 func _init():
 	if not casting:

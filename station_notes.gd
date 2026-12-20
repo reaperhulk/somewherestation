@@ -107,6 +107,8 @@ func collect(ui) -> Array:
 			var id: int = town*3+c.omit[town]
 			var next: String = ui.blend_pair(id) if c.first[town]<0 else c.FLAVORS[3-c.omit[town]-c.first[town]]
 			entries.append(["Bottle %d    /    %s    /    %s"%[id+1,s.TOWNS[town],next],ui.pick_pitcher.bind(town)])
+	if s.relay.unlocked(s) and s.relay.days.size()<3:
+		entries.append(["Tender stars    /    %d of 3"%s.relay.days.size(),ui.open.bind("relay")])
 	if s.register.leaves[s.register.WINDFALL] and s.register.pips.has(0):
 		entries.append(["Windfall    /    %d of 2 pips sprouted"%(2-s.register.pips.count(0)),ui.open.bind("pips")])
 	if s.basket.unlocked(s) and s.basket.fruit.size()<6:

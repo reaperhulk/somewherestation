@@ -48,6 +48,7 @@ func effects(s, p: int, f: int) -> Array:
 			else: cider_note += "   /   Next "+c.FLAVORS[3-p-c.omit[f]]
 		result.append(cider_note)
 	if s.basket.matches(s,p*3+f): result.append("Run east    /    Bring "+s.orchard.FRUIT[s.basket.request])
+	if s.relay.next()==p*3+f: result.append("Tender star    /    "+s.relay.GLASS[p])
 	var pip: int = s.register.seed_for(p,f)
 	if pip>=0: result.append("Windfall    /    "+s.register.PIP_NAMES[pip])
 	var leaf: int = s.register.reply(s.day,p,f)
