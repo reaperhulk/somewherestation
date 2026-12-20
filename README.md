@@ -170,6 +170,12 @@ Each leg pairs a reader in one town with a column for another. [The map](docs/co
 
 The barber, Mrs. Reed and the night nurse answer the stories in your edition. The six circuits have different endings. Your [dated letters](docs/copy-letters.png) stay with the paper after the last ride.
 
+Once a reply arrives, choose **See the letters at the ticket window**. You can also press **Space** while inspecting the newspaper. Click a letter or press **Space** to turn to the next one. After the last letter the paper comes back into view. **U** opens the replies in larger type and **H** hides the controls for a closer look at the [school](docs/reply-school.png), [infirmary](docs/reply-clinic.png) and [barber shop](docs/reply-bluff.png) stationery.
+
+[Watch the three letters at the window](docs/replies.mp4). This 17-second clip uses Godot frames captured on Linux with the in-game paper sound mixed at each turn.
+
+The window loads one writer’s artwork at a time. In paired 1280 × 720 Linux software Vulkan captures, opening a letter added one draw call, two visible triangles and no shadow triangles on Eco, Balanced and Ultra. Closing it restored the original counts. Mac frame times remain unmeasured. To update the lettering after editing a reply, run `python3 tests/reply_art.py` from the project root on Linux with Pillow, DejaVu Serif Condensed and URW Base 35 fonts installed.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.

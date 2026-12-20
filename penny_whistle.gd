@@ -55,7 +55,66 @@ func build(proof):
 func hit(camera: Camera3D,pixel: Vector2) -> bool:
 	var ray := camera.project_ray_normal(pixel)
 	if ray.y>=0: return false
+	if letter:
+		var plane := Plane(letter.global_basis.y,letter.global_position)
+		var contact = plane.intersects_ray(camera.project_ray_origin(pixel),ray)
+		if contact!=null:
+			var local := letter.to_local(contact).abs()
+			if local.x<=.081 and local.z<=.0495: return true
 	var point = Plane(Vector3.UP,FOCUS.y).intersects_ray(camera.project_ray_origin(pixel),ray)
 	if point==null: return false
 	var offset := to_local(point).abs()
 	return offset.x<=SIZE.x*SCALE*.5 and offset.z<=SIZE.y*SCALE*.5
+
+# One loose sheet, shared by all three replies. Only keep the current
+# writer's paper in memory while the player is at the window.
+var letter: MeshInstance3D
+var index := -1
+var turn: Tween
+
+func shelve():
+	if turn:
+		turn.kill()
+		turn = null
+	if letter:
+		letter.queue_free()
+		letter.hide()
+		letter = null
+		material_override.set_shader_parameter("shade",0.)
+	index = -1
+
+func next_letter(proof):
+	var book = proof.press.copy_61
+	index += 1
+	if index>=book.days.size():
+		shelve()
+		return
+	if not letter:
+		letter = MeshInstance3D.new()
+		var page := PlaneMesh.new()
+		page.size = Vector2(.162,.099)
+		page.subdivide_width = 0
+		page.subdivide_depth = 0
+		letter.mesh = page
+		letter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var stock := ShaderMaterial.new()
+		stock.shader = preload("res://reply.gdshader")
+		letter.material_override = stock
+		add_child(letter)
+	var key: int = book.key_at(index,book.route)
+	var town := key%3
+	# Each writer has two sets of three stories, sorted by origin.
+	var origins := [0,1,2]
+	origins.erase(town)
+	var row: int = book.column(proof,key/3)+3*origins.find(key/3)
+	letter.material_override.set_shader_parameter("paper",load("res://art/reply_%d.png"%town))
+	letter.material_override.set_shader_parameter("row",float(row))
+	if turn: turn.kill()
+	settle(1.)
+	turn = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	turn.tween_method(settle,1.,0.,.34)
+
+func settle(lift: float):
+	letter.rotation = Vector3(.29*lift,.16-.35*lift,0.)
+	letter.position = Vector3(.025*lift,.00055+.022*lift,.009*lift)
+	material_override.set_shader_parameter("shade",1.-lift)

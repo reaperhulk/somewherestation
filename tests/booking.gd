@@ -1703,3 +1703,33 @@ func check_pass_trips():
 	assert(ui.page=="press_run")
 	ui.close()
 	DirAccess.remove_absolute(path)
+	game.issue_view()
+	case_key(KEY_U)
+	case_key(KEY_C)
+	press("See the letters")
+	for i in 3:
+		if i==1:
+			click.position = game.camera.unproject_position(issue.letter.global_position)
+			for down in [true,false]:
+				click.pressed = down
+				game._unhandled_input(click)
+		elif i==2: case_key(KEY_SPACE)
+		assert(issue.index==i and issue.letter and issue.letter.mesh.get_faces().size()==6)
+		var stock = issue.letter.material_override
+		assert(stock.get_shader_parameter("paper").resource_path=="res://art/reply_%d.png"%[1,2,0][i])
+		assert(stock.get_shader_parameter("row")==[2.,3.,4.][i])
+		issue.turn.custom_step(.4)
+		assert(is_equal_approx(issue.letter.position.y,.00055))
+		if render:
+			for v in issue.letter.mesh.get_faces():
+				var screen = game.camera.unproject_position(issue.letter.to_global(v))
+				assert(root.get_visible_rect().has_point(screen))
+		await capture(["reply-school","reply-clinic","reply-barber"][i])
+		case_key(KEY_U)
+		assert(ui.page=="copy_61")
+		ui.close()
+	case_key(KEY_SPACE)
+	assert(issue.index==-1 and not issue.letter)
+	case_key(KEY_SPACE)
+	game.counter_view()
+	assert(issue.index==-1 and not issue.letter)

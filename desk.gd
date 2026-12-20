@@ -584,6 +584,10 @@ func update():
 		hint = "Come Home Early    •    "+action+"    /    U for the story"
 	if game.reading_issue():
 		hint = "The Penny Whistle    •    Click the paper or press U to read"
+		var count: int = s.register.proof.press.copy_61.days.size()
+		var at: int = game.scenery.penny_whistle.index+1
+		if count and not at: hint = "The Penny Whistle    •    U to read    /    Space for letters"
+		if at: hint = "Letter %d of %d    •    U to read    /    Click or Space for %s"%[at,count,"the paper" if at==count else "next letter"]
 	if game.at_timetable():
 		hint = game.timetable.hint(game) if PassTrips.available(s) else "Finish your photograph or donation to use the timetable."
 	if game.with_pia():

@@ -791,7 +791,12 @@ var paper_hint := false
 func reading_issue() -> bool:
 	return not moving and not follow and focus.is_equal_approx(PennyWhistle.FOCUS) and scenery.penny_whistle and scenery.penny_whistle.visible
 
+func replies_view():
+	issue_view()
+	turn_reply()
+
 func issue_view():
+	scenery.penny_whistle.shelve()
 	reset_view()
 	focus = PennyWhistle.FOCUS
 	distance = .37
@@ -801,7 +806,14 @@ func issue_view():
 
 func read_issue():
 	desk_sound(UNFOLD)
-	desk.open("press_run")
+	desk.open("copy_61" if scenery.penny_whistle.index>=0 else "press_run")
+
+func turn_reply():
+	if not service.register.proof.press.copy_61.days: return
+	desk_sound(LEAF)
+	scenery.penny_whistle.next_letter(service.register.proof)
+	desk.update()
+	update_view()
 
 func at_timetable() -> bool:
 	return timetable!=null and not follow and not moving and focus.is_equal_approx(Timetable.FOCUS)
@@ -1473,7 +1485,9 @@ func _unhandled_input(event):
 			copy.pressed = Vector2.INF
 			if copy.hit(camera,event.position):
 				if event.pressed: copy.pressed = event.position
-				elif origin.distance_to(event.position)<5.: read_issue()
+				elif origin.distance_to(event.position)<5.:
+					if copy.letter: turn_reply()
+					else: read_issue()
 				return
 		var start := recipe_press
 		recipe_press = Vector2.INF
@@ -1490,8 +1504,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page=="" and reading_issue() and event.keycode==KEY_U and not event.alt_pressed and not event.is_command_or_control_pressed():
-			read_issue()
+		if desk.page=="" and reading_issue() and event.keycode in [KEY_U,KEY_SPACE] and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_SPACE: turn_reply()
+			else: read_issue()
 			return
 		if desk.page=="" and at_timetable() and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_SPACE:
@@ -3368,9 +3383,14 @@ func update_view():
 			view_distance = lerpf(view_distance,2.23 if lift else 2.65,visit)
 	if paper_hint!=reading_issue():
 		paper_hint = reading_issue()
-		if scenery.penny_whistle: scenery.penny_whistle.pressed = Vector2.INF
+		if scenery.penny_whistle:
+			scenery.penny_whistle.pressed = Vector2.INF
+			if not paper_hint: scenery.penny_whistle.shelve()
 		desk.update()
-	if paper_hint and desk.controls.visible: view_distance *= 1.47
+	if paper_hint:
+		if scenery.penny_whistle.index>=0:
+			view_distance *= (.91 if desk.controls.visible else .67)*maxf(1.,1.7/get_viewport().get_visible_rect().size.aspect())
+		elif desk.controls.visible: view_distance *= 1.47
 	if scenery.penny_whistle and not follow and focus.is_equal_approx(Counter.FOCUS):
 		# Keep both ends of the sill reachable on narrower Mac displays.
 		var aspect := get_viewport().get_visible_rect().size.aspect()

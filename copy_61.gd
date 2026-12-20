@@ -113,4 +113,5 @@ func page(ui):
 		elif days.size()==3:
 			ui.label(ui.sheet,"THE SIXTY-FIRST COPY    /    "+ui.s.TOWNS[ROUTES[route][0]].to_upper(),19,ui.GREEN,true)
 			ui.copy(ENDINGS[route])
+		ui.button(ui.sheet,"See the letters at the ticket window",ui.view.bind(ui.game.replies_view))
 	ui.button(ui.sheet,"The Penny Whistle    /    Esc",ui.open.bind("press_run"),ui.INK)
