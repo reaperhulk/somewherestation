@@ -14,6 +14,7 @@ var links := []
 var surveyed := []
 var built := []
 var available := []
+var arroyo := 0
 
 func stop(ui, title: String, action: Callable, point: Vector2, ready: bool, open: bool):
 	var item: Button = ui.button(self,title,action,ui.RED if ready else (ui.GREEN if open else ui.INK))
@@ -35,6 +36,29 @@ static func row(ui) -> HBoxContainer:
 static func link(ui, bar, title: String, target: String, available := false):
 	var item = ui.button(bar,title,ui.open.bind(target),ui.RED if available else ui.GREEN)
 	item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func add_tram(ui, songs: bool):
+	var office = ui.s.mailbag.post
+	arroyo = office.dates.size()
+	if not arroyo: return
+	var replies: int = 3-office.letters.choices.count(-1)
+	var title := "Arroyo tram"
+	var hint := ""
+	var action = ui.open.bind("hill_post")
+	if arroyo<4:
+		hint = "%s  •  %d/4"%[["Landing","Trestle","Rails"][arroyo-1],arroyo]
+	elif not songs:
+		hint = "%d of 3 replies"%replies
+		action = ui.open.bind("arroyo_letters")
+	elif replies:
+		title = "Clinic gifts"
+		hint = "Three Good Nights" if replies==3 else "Window Light"
+		action = ui.view.bind(office.letters.visit.bind(ui.game))
+	else:
+		hint = "A Penny a Page"
+		action = ui.view.bind(office.crossing.bind(ui.game))
+	stop(ui,title+"\n"+hint,action,Vector2(18,12),false,arroyo==4)
+	links.back().size.x = 174
 
 func build(ui, songs: bool):
 	var game = ui.game
@@ -66,6 +90,7 @@ func build(ui, songs: bool):
 	if surveyed[1]:
 		var hint := ("Ready" if available[1] else "Line open")+"   •   36.6 s" if built[1] else "%d / 6 apples"%s.orchard.count()
 		stop(ui,"Cider Flats\n"+hint,ui.open.bind("east" if built[1] else "orchard"),Vector2(494,192),available[1],built[1])
+	add_tram(ui,songs)
 	if songs:
 		ui.copy("Open a songbook or choose a station above for its timetable.")
 		var music := row(ui)
@@ -155,6 +180,25 @@ func track(points: PackedVector2Array, open: bool, active := false):
 	if open: draw_polyline(points,ink,5.,true)
 	if open: draw_polyline(points,INK,2.,true)
 
+# The short branch crosses the western stream above the Red Bluff line.
+func draw_tram():
+	var rail := PackedVector2Array([Vector2(200,41),Vector2(239,41),Vector2(280,82)])
+	if arroyo>=2:
+		for x in [201,214,227]:
+			draw_polyline([Vector2(x,43),Vector2(x+6,59),Vector2(x+13,43)],GOLD,2.,true)
+		draw_line(Vector2(200,46),Vector2(244,46),GOLD,2.)
+	track(rail,arroyo>=3,arroyo==4)
+	draw_circle(rail[0],6.,PAPER)
+	draw_circle(rail[0],3.,INK)
+	if arroyo==4:
+		draw_rect(Rect2(210,23,24,13),GOLD)
+		draw_rect(Rect2(208,21,28,3),PAPER)
+		for x in [213,221,229]:
+			draw_rect(Rect2(x,26,3,6),INK)
+		for x in [215,229]:
+			draw_circle(Vector2(x,37),4.,INK)
+			draw_circle(Vector2(x,37),2.,PAPER)
+
 func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
 	draw_rect(Rect2(5,5,690,size.y-10),GOLD,false,1.)
@@ -170,6 +214,7 @@ func _draw():
 			for h in range(8,int(size.y)-6,3):
 				stream.append(Vector2(350+side*(141+k*4+sin(h*.067)*6+sin(h*.029)*13),h))
 			draw_polyline(stream,Color("498780"),1.6,true)
+	if arroyo: draw_tram()
 	track([Vector2(275,167),Vector2(251,143),Vector2(251,106),Vector2(275,82),Vector2(425,82),Vector2(449,106),Vector2(449,143),Vector2(425,167),Vector2(275,167)],true)
 	for i in 2:
 		var d := -1 if i==0 else 1

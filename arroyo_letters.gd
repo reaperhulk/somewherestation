@@ -62,7 +62,8 @@ func page(ui):
 	ui.sheet.add_child(footer)
 	if choices.max()>=0:
 		ui.button(footer,"Visit the clinic",ui.view.bind(visit.bind(ui.game))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(footer,"Hill post office    /    Esc",ui.open.bind("hill_post"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var from_map: bool = ui.map_return=="atlas"
+	ui.button(footer,"Railway map    /    Esc" if from_map else "Hill post office    /    Esc",ui.open.bind("atlas" if from_map else "hill_post"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func recording() -> String:
 	if -1 in choices: return preload("res://porch_music.gd").CLINIC

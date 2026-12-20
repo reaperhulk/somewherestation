@@ -2,6 +2,8 @@
 
 Run a desert depot in 1887, connect three towns and light Main Street for the first night train. Godot 4.7.2. The campaign is playable, with ongoing work on the miniature scenery.
 
+![No. 7 at Somewhere Station on Ultra, captured in Godot on Linux](docs/no-7.png)
+
 ## Play
 
 Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The app requires Apple Silicon. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.7.2 editor and press F5.
@@ -238,6 +240,10 @@ After the dedication, open **A → Canyon Mail → Hill post office**. Lucía wa
 You can make the four trips in any order. The counter changes when the lift stop begins. Reopen **Hill post office** to read the dated reports or choose **Visit the post office** to see the counter beside the fountain. Both routes keep their regular fares. Once a route has delivered its two contributions, use the other route to finish the office.
 
 The same deliveries extend the model west of Silver Bend. Look across the arroyo after the first run to see a wooden landing on the far rim. The second run adds the timber trestle. The third lays the narrow-gauge rails and opens a receiving house painted to match Lucía’s counter. The fourth brings the cable tram. Existing saves use your post office dates to rebuild the crossing.
+
+Press **A** for the [railway map](docs/railway-map.png) after the first delivery. Choose **Arroyo tram** to book the next job. The dotted route gains a trestle, rails and a mail cart. Once the cart runs, the same stop opens **Return mail**. On **Music of the valley**, choose the tram for the post office waltz or, after your first reply, **Clinic gifts** for the lullaby.
+
+![The mail tram crossing the timber trestle west of Silver Bend](docs/arroyo.png)
 
 Choose **A → Canyon Mail → Hill post office → Send the mail tram** for a 16-second round trip with your arrangement of *A Penny a Page*. Watch the cart carry letters and a parcel over the ravine, unload at the window and return empty. You can replay this with sound off or save the camera angle as a favorite. Replays cost no fare or day and leave both bookings intact. The cart also sets off when a train stops at Silver Bend. No. 7 stays on the main rails below the lift.
 
