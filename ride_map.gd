@@ -23,12 +23,16 @@ var heading: Label
 var detail: Label
 var platform: Button
 var engine: Button
+var scenic: Button
+var touring := false
+var changing := false
+var shot := -2
 
 func build(ui, gap):
 	game = ui.game
 	gap.add_child(self)
 	position.y = 10
-	size = Vector2(324,212)
+	size = Vector2(324,264)
 	heading = ui.label(self,"",21,ui.CREAM,true)
 	heading.position = Vector2(14,10)
 	detail = ui.label(self,"",16,ui.HONEY)
@@ -39,11 +43,59 @@ func build(ui, gap):
 	engine = ui.button(self,"Ride engine",ride,ui.RED)
 	engine.position = Vector2(192,156)
 	engine.size = Vector2(120,44)
+	scenic = ui.button(self,"Scenic ride    /    Shift A",toggle_tour)
+	scenic.position = Vector2(12,208)
+	scenic.size = Vector2(300,44)
+	scenic.tooltip_text = "Follow the engine and watch each stop. H hides the controls."
 	# Keep the track drawing cached while only the engine changes position.
 	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marker.draw.connect(draw_engine)
 	add_child(marker)
 	hide()
+
+func stop_tour():
+	if changing or not touring: return
+	touring = false
+	shot = -2
+	scenic.text = "Scenic ride    /    Shift A"
+
+func toggle_tour():
+	if touring:
+		stop_tour()
+		return
+	if not game.moving: return
+	if not visible: open()
+	touring = true
+	scenic.text = "Stop scenic ride    /    Shift A"
+	advance_tour()
+	game.update_view()
+
+# Only change cameras on crossing a cue. A long frame or a mid-trip
+# start goes straight to the current shot. No timer runs during menus.
+func advance_tour():
+	var seconds: float = game.journey*times.back()
+	var target := -1
+	for i in times.size():
+		var home := i==times.size()-1
+		var lead := 2.7 if home else (.95 if local else 1.45)
+		var tail: float = 1.1 if local else game.Branch.DWELL+.35
+		# Keep the trackside view across short gaps. On the Local the
+		# gap between the north curve and tunnel is only eight frames.
+		var end: float = times[i]+tail
+		if not home:
+			var start_next: float = times[i+1]-(2.7 if i+2==times.size() else lead)
+			if start_next-end<1.25: end = start_next
+		if seconds>=times[i]-lead and seconds<end:
+			target = i
+			break
+	if shot==target: return
+	shot = target
+	changing = true
+	if shot>=0:
+		views[shot].call()
+	else:
+		game.engine_view()
+	changing = false
 
 # Fixed trackside views look back at the doors from the unloading side.
 # The map occupies the upper left, so keep the activity near the center.

@@ -251,7 +251,9 @@ func toggle_map():
 	if page in MAPS: close()
 	elif page=="":
 		if not game.moving: open("atlas")
-		elif ride_map.visible: ride_map.hide()
+		elif ride_map.visible:
+			ride_map.stop_tour()
+			ride_map.hide()
 		else: ride_map.open()
 
 func update():
@@ -262,7 +264,9 @@ func update():
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
 	var riding: bool = game.moving
-	if not riding: ride_map.hide()
+	if not riding:
+		ride_map.stop_tour()
+		ride_map.hide()
 	map_button.visible = plan_button.visible or riding
 	map_button.text = "Trip · A" if riding else "Map · A"
 	left.text = "Main Street    %d / 4"%s.level
@@ -593,7 +597,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,map_button,plan_button,books_button,log_button]:
+	for item in actions+[west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,ride_map.scenic,map_button,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():

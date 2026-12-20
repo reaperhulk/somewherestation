@@ -1290,6 +1290,9 @@ func _unhandled_input(event):
 		if desk.page in ["passengers","freight"] and event.keycode==KEY_P:
 			desk.toggle_loading()
 			return
+		if desk.page=="" and moving and event.keycode==KEY_A and event.shift_pressed and not event.alt_pressed:
+			desk.ride_map.toggle_tour()
+			return
 		if desk.page=="" and event.keycode==KEY_H:
 			desk.controls.visible = not desk.controls.visible
 			return
@@ -1673,6 +1676,7 @@ func camera_key(event: InputEventKey):
 		orbit(step*6)
 
 func orbit(amount: Vector2):
+	desk.ride_map.stop_tour()
 	# Keep the depot open throughout a platform inspection.
 	if distance>=6.0 and not platform_mode and porch<0:
 		street_mode = false
@@ -1681,6 +1685,7 @@ func orbit(amount: Vector2):
 	pitch = clampf(pitch+amount.y*0.005,minf(pitch,floor_angle),1.3)
 
 func zoom_by(scale_factor: float):
+	desk.ride_map.stop_tour()
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or not town.visible or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
 	if tender_mode or cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,view_book.WICK_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
@@ -1699,6 +1704,7 @@ func zoom_by(scale_factor: float):
 
 func pan(amount: Vector2):
 	if amount.is_zero_approx() or not amount.is_finite(): return
+	desk.ride_map.stop_tour()
 	if follow:
 		# The ride camera uses train-relative yaw and rises over the cut.
 		# Keep the actual view direction when handing control to the player.
@@ -1746,6 +1752,7 @@ func cycle_engine():
 	update_view()
 
 func engine_view():
+	desk.ride_map.stop_tour()
 	lamp_mode = false
 	tender_mode = false
 	fireman_view = false
@@ -2142,6 +2149,7 @@ func goods_view():
 	update_view()
 
 func platform_view(kind := -1):
+	desk.ride_map.stop_tour()
 	town.show()
 	street_mode = false
 	follow = false
@@ -2434,6 +2442,7 @@ func cycle_street():
 	update_view()
 
 func street_view():
+	desk.ride_map.stop_tour()
 	leave_porch()
 	end_cutaway()
 	street_mode = true
@@ -2446,6 +2455,7 @@ func street_view():
 	update_view()
 
 func reset_view():
+	desk.ride_map.stop_tour()
 	clear_dance()
 	end_cutaway()
 	street_mode = false
@@ -2962,6 +2972,7 @@ func _process(delta):
 			refresh()
 	if "--bench" in args:
 		benchmark()
+	if moving and desk.ride_map.touring: desk.ride_map.advance_tour()
 	update_view()
 	advance_steam(delta)
 

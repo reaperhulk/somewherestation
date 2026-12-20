@@ -8465,7 +8465,9 @@ func check_departures():
 			assert(s.save_game(path,0)==OK and loaded.restore(path)==0)
 			assert(loaded.register.crossings==s.register.crossings and loaded.register.homeward()==s.register.homeward())
 			assert(loaded.register.entries==s.register.entries)
+		if leg>0: await check_tour(train)
 		game._process(45.)
+		assert(not ui.ride_map.touring and not ui.ride_map.visible)
 	assert(s.register.homeward()=="")
 	case_key(KEY_G)
 	press("Conductor’s pass")
@@ -9071,6 +9073,60 @@ func check_bend_notes():
 		assert(not game.moving and game.bend_stop.stage==s.stamps[2])
 	assert(s.stamps[2]==3 and game.Bend.invitation(s).is_empty())
 	await create_timer(.25).timeout
+
+func check_tour(train: String):
+	var chart = ui.ride_map
+	var today: int = ui.s.day
+	var funds: int = ui.s.funds
+	case_key(KEY_A,true)
+	assert(chart.visible and chart.touring and chart.shot==-1 and game.follow)
+	if train=="local":
+		game.orbit(Vector2(8.,4.))
+		assert(not chart.touring)
+		chart.scenic.pressed.emit()
+		game.zoom_by(.95)
+		assert(not chart.touring)
+		case_key(KEY_A,true)
+		game.pan(Vector2(8,0))
+		assert(not chart.touring)
+		case_key(KEY_A,true)
+		case_key(KEY_A)
+		assert(not chart.touring and not chart.visible)
+		case_key(KEY_A,true)
+	var elapsed := 0.
+	for i in chart.times.size():
+		var at: float = chart.times[i]
+		var home: bool = i==chart.times.size()-1
+		var moment := at-1. if home else at+(.1 if chart.local else 1.2)
+		game._process(moment-elapsed)
+		elapsed = moment
+		assert(chart.touring and chart.shot==i and not game.follow)
+		if home:
+			assert(game.focus==chart.HOME)
+		elif train=="local" and i==0:
+			assert(game.focus==game.TRESTLE)
+			ui.open("menu")
+			var held: float = game.journey
+			game._process(4.)
+			assert(chart.touring and chart.shot==0 and game.journey==held)
+			press("Resume")
+			case_key(KEY_H)
+		elif train=="local" and i==1:
+			assert(not ui.controls.visible)
+			case_key(KEY_H)
+			chart.engine.pressed.emit()
+			assert(not chart.touring and game.follow)
+			chart.scenic.pressed.emit()
+			assert(chart.shot==1 and not game.follow)
+			await capture("scenic-curve")
+		elif train=="limited":
+			assert(game.focus==(chart.WEST if i==0 else chart.EAST))
+			if i==1: await capture("scenic-delivery")
+			chart.platform.pressed.emit()
+			assert(not chart.touring)
+			case_key(KEY_A,true)
+			assert(chart.shot==i)
+		assert(game.moving and ui.s.day==today and ui.s.funds==funds)
 
 func check_lookouts():
 	var inset = ui.ride_map
