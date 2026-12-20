@@ -146,7 +146,7 @@ func check_trip():
 	var strip := 14+6*18
 	var pipe_start := runners+2*strip
 	var pump_start := pipe_start+290+80
-	var compressor := 10*65+24+48+72+36+60
+	var compressor := 10*65+48+24+48+72+36+60
 	assert(brass.size()/3==pump_start+compressor)
 	# Both casts sit on the running board and fit inside the valve chest width.
 	for points in [far.slice(-54*3),brass.slice(pump_start*3)]:
@@ -546,7 +546,19 @@ func check_trip():
 	var crane = game.scenery.crane
 	assert(crane.angle==crane.RAISED and crane.elapsed<0)
 	game.act(2)
+	var pump = game.cars[0].metalwork
+	var contacts = game.rail_sound
+	var was_recording: bool = game.record_train
+	var was_muted: bool = game.muted
+	game.muted = false
+	game.record_train = true
 	game._process(0.25)
+	assert(is_equal_approx(pump.get_instance_shader_parameter("pump_lift"),.035))
+	var impact = contacts.voices[posmod(contacts.next-1,contacts.VOICES)]
+	assert(impact.stream==pump.STROKES[0] and impact.playing)
+	assert(impact.global_position.is_equal_approx(pump.to_global(pump.PUMP+Vector3.UP*.27)))
+	game.record_train = was_recording
+	game.muted = was_muted
 	assert(crane.flow==0 and crane.angle<crane.RAISED and crane.level==1.)
 	game._process(0.48)
 	assert(crane.flow==1 and is_equal_approx(crane.angle,crane.LOWERED))
@@ -560,6 +572,19 @@ func check_trip():
 	game.reset_view()
 	game._process(0.7)
 	assert(crane.elapsed<0 and crane.angle==crane.RAISED)
+	assert(pump.get_instance_shader_parameter("pump_lift")==0.)
+	var cursor: int = contacts.next
+	pump.charge(0.,.49,contacts)
+	pump.charge(.49,.51,null)
+	pump.charge(.51,.68,contacts)
+	assert(contacts.next==cursor)
+	pump.charge(.68,1.11,contacts)
+	assert(contacts.next==(cursor+1)%contacts.VOICES and contacts.voices[cursor].stream==pump.STROKES[1])
+	crane.start()
+	game._process(.2)
+	assert(pump.get_instance_shader_parameter("pump_lift")>.02)
+	game.clear_water_stop()
+	assert(crane.elapsed<0 and pump.get_instance_shader_parameter("pump_lift")==0.)
 	check_depot(game.scenery)
 	# Traverse the first three illustrated projects with actual keyboard events.
 	game.service.celebrated = true

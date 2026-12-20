@@ -4,6 +4,8 @@ instance uniform vec4 bell_pose = vec4(1.,0.,1.,0.);
 
 instance uniform vec2 valve_pose = vec2(1.,0.);
 
+instance uniform float pump_lift = 0.;
+
 void vertex() {
 	if (COLOR.a<0.75) {
 		vec2 turn = COLOR.a>0.25 ? bell_pose.xy : bell_pose.zw;
@@ -17,6 +19,8 @@ void vertex() {
 		vec2 pivot = vec2(.145,2.102);
 		VERTEX.xy = pivot + turn*(VERTEX.xy-pivot);
 		NORMAL.xy = turn*NORMAL.xy;
+	} else if (COLOR.a>.96 && COLOR.a<.99) {
+		VERTEX.y += pump_lift;
 	}
 }
 

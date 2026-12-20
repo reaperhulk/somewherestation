@@ -57,7 +57,7 @@ func begin(station, captions: Array, index: int, replay := -1):
 	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if homeward: skip.text = "Ticket album    ·    Esc" if ticket>=0 else "Crew picnic    ·    Esc"
 	game.reset_view()
-	game.scenery.crane.clear_track(game.scenery.platform.parts)
+	game.clear_water_stop()
 	for sequence in game.loading:
 		sequence.sync(true,true,false)
 	var seats := Vector4(0,1,2,3)

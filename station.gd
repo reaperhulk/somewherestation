@@ -729,7 +729,7 @@ func act(i):
 			street.mark_crates(service)
 		if bluff: bluff.stand.west = westbound()
 		chime.silence()
-		scenery.crane.clear_track(scenery.platform.parts)
+		clear_water_stop()
 		# Leaving street mode syncs the platform. Dispatch has already
 		# cleared the manifest, so preserve the party and trucks in transit.
 		moving = true
@@ -2375,6 +2375,11 @@ var last_angles := Vector2.INF
 var last_distance := -1.0
 var last_hud := false
 
+func clear_water_stop():
+	if scenery.crane.elapsed>=0.:
+		cars[0].metalwork.charge(0.,-1.,null)
+	scenery.crane.clear_track(scenery.platform.parts)
+
 func silence_train():
 	mechanism.silence()
 	rail_sound.silence()
@@ -2733,7 +2738,10 @@ func _process(delta):
 	if bluff and bluff.rack and bluff.rack.elapsed>=0.: bluff.rack.advance(self,delta)
 	var audible := (persist or record_train) and not muted
 	engine_bell.advance(delta,audible)
-	scenery.crane.advance(scenery.platform.parts,delta)
+	var filling: float = scenery.crane.elapsed
+	if filling>=0.:
+		scenery.crane.advance(scenery.platform.parts,delta)
+		cars[0].metalwork.charge(filling,scenery.crane.elapsed,rail_sound if audible else null)
 	for sequence in loading:
 		sequence.advance(delta,false,rail_sound if audible else null)
 	if watching_return and (cargo.belonging>=0 or cargo.packet>=0):

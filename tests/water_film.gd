@@ -33,6 +33,7 @@ func record():
 		game._process(1.0/24)
 		await RenderingServer.frame_post_draw
 	assert(game.scenery.pump.phase-start>2.5)
+	game.record_train = true
 	for frame in 132:
 		if frame==49:
 			game.act(2)
@@ -45,9 +46,14 @@ func record():
 		game.yaw = lerpf(wide_angle,near_angle,t)-lift*0.23
 		game.pitch = lerpf(0.34,0.42,t)-lift*0.19
 		game._process(1.0/24)
-		if frame==74: assert(game.scenery.crane.flow==1)
+		if frame==74:
+			assert(game.scenery.crane.flow==1)
+			assert(game.rail_sound.next==3)
+			assert(game.rail_sound.voices[2].stream==game.cars[0].metalwork.STROKES[0])
 		if frame==120:
 			assert(game.scenery.crane.elapsed<0)
+			assert(game.rail_sound.next==6)
+			assert(game.cars[0].metalwork.get_instance_shader_parameter("pump_lift")==0.)
 			game.ambience.mix_at(0,false)
 		await RenderingServer.frame_post_draw
 	print("Water film finished")

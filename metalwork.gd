@@ -310,6 +310,10 @@ func air_pump(tool: SurfaceTool, reduced: bool):
 		[.468,.089,BRONZE],[.474,.102,GILT],[.491,.102,IRON],
 		[.509,.067,BRONZE],[.509,.038,GILT],[.546,.038,BRONZE],[.554,0.]])
 	spin(tool,0.,rows,10,frame)
+	# The brass collar slides between the two gland faces.
+	moving_part = .98
+	spin(tool,0.,[[.246,.014,BRONZE],[.249,.027,GILT],[.258,.027,BRONZE],[.261,.014]],8,frame)
+	moving_part = 1.
 	for x in [-.076,.076]:
 		spin(tool,x,[[.218,.012,IRON],[.307,.012]],6,frame)
 	# Exhaust stub into the smokebox and copper return to the cab.
@@ -323,3 +327,21 @@ func air_pump(tool: SurfaceTool, reduced: bool):
 	spin(tool,0.,[[-.01,.016,COPPER],[.284,.016,BRONZE],[.31,.022,GILT],[.321,.019]],6,Transform3D(Basis.IDENTITY,elbow))
 	spin(tool,0.,[[-.013,.016,COPPER],[.14,.016,GILT],[.166,.023,COPPER],[.183,.016,COPPER],
 		[.99,.016,BRONZE],[1.04,.027]],6,Transform3D(along,elbow+Vector3.UP*.31))
+
+# Pressure builds as the tender fills. The crane clock pauses in menus
+# and is cleared on departure. Consume missed strokes without replaying them.
+const REVERSALS := [.25,.50,.78,1.10,1.50,2.]
+const STROKES := [preload("res://audio/compress.wav"),preload("res://audio/return_stroke.wav")]
+
+func charge(previous: float, now: float, sounds):
+	var index := REVERSALS.bsearch(now,false)
+	if sounds and index>0:
+		var impact: float = REVERSALS[index-1]
+		if previous<impact and now-impact<.09:
+			sounds.contact(to_global(PUMP+Vector3.UP*.27),STROKES[(index-1)%2],1.04-.014*index,-14.)
+	var lift := 0.
+	if index<REVERSALS.size() and now>0.:
+		var start: float = REVERSALS[index-1] if index else 0.
+		var phase := smoothstep(start,REVERSALS[index],now)
+		lift = .035*(phase if index%2==0 else 1.-phase)
+	set_instance_shader_parameter("pump_lift",lift)

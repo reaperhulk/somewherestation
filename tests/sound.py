@@ -368,3 +368,22 @@ for name, line in zip(("glass", "mistake"), ("GLASS", "MISTAKE")):
                  if row.startswith(prefix))
     assert len(notes)==24 and notes[-3:]==[75]*3
     waltz(name, notes)
+
+
+# A steam-driven brake compressor reverses under pressure. The return
+# stroke seats a smaller valve. Leave space for the water and engine bell.
+def compressor(returning):
+    body = 0.
+    def sample(t, noise):
+        nonlocal body
+        body += .16*(noise-body)
+        pitch = 1.16 if returning else 1.
+        knock = .33*sin(tau*pitch*(102*t+.85*(1-exp(-38*t))))*exp(-26*t)
+        seat = (.15*sin(tau*537*pitch*t)+.08*sin(tau*1231*t))*exp(-55*t)
+        puff = (.47*noise+1.23*body)*min(1, t*60)*exp(-17*t)
+        return (knock+seat+puff)*(.82 if returning else 1.)
+    return sample
+
+
+render("compress", .235, compressor(False))
+render("return_stroke", .235, compressor(True))
