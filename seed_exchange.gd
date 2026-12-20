@@ -165,7 +165,8 @@ func visit_lamp(game, i: int):
 	game.street_view()
 	game.porch = i
 	game.street.show_fair(false)
-	game.focus = Vector3(game.street_flowers.POSTS[i]+.23,1.28,.47)
-	game.distance = 3.5
+	game.street.greet(i,true)
+	game.focus = Vector3(game.street_flowers.POSTS[i]+1.39,1.15,.04)
+	game.distance = 3.79
 	game.pitch = .12
-	game.yaw = -.24
+	game.yaw = -.49

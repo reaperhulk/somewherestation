@@ -1899,6 +1899,8 @@ func run():
 	for i in 3:
 		game._unhandled_input(town_key)
 		assert(game.porch==i and is_equal_approx(game.focus.x,game.Model.SHOP_X[i]))
+		assert(game.street.visiting==i and not game.street.lamp)
+		game.street.advance(1.28)
 		await capture(["porch-freight","porch-store","porch-hotel"][i])
 		if i==1:
 			game.window_view(i)
@@ -9310,7 +9312,25 @@ func check_flyer():
 		if i==2: await capture("street-seeds")
 		press("Day %d    /    Visit"%absi(s.seeds.lamps[i]))
 		assert(game.porch==i and game.street_mode)
+		var street = game.street
+		assert(street.visiting==i and street.lamp)
+		var pieces: Array = street.actors[i][1]
+		assert(pieces.size()>=9)
+		var count: int = street.get_child_count()
+		if render:
+			for piece in pieces:
+				assert(street.batches[piece[0]].get_instance_transform(piece[1]).is_equal_approx(piece[2].translated(street.actors[i][0])))
+		street.advance(1.28)
+		if render:
+			for piece in pieces:
+				var moved: Transform3D = street.batches[piece[0]].get_instance_transform(piece[1])
+				assert(not moved.is_equal_approx(piece[2].translated(street.actors[i][0])))
 		await capture("street-lamp-%d"%i)
+		street.advance(2.)
+		assert(street.visiting==-1 and street.get_child_count()==count)
+		if render:
+			for piece in pieces:
+				assert(street.batches[piece[0]].get_instance_transform(piece[1]).is_equal_approx(piece[2].translated(street.actors[i][0])))
 	assert(s.seeds.lamps==[26,-27,28])
 	assert(s.save_game(slot,1)==OK)
 	var spring = preload("res://service.gd").new()

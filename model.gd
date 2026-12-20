@@ -1144,6 +1144,21 @@ func mark_crates(s):
 		add_child(brands)
 	brands.mount(s)
 
+func dress_clerk(level: int, clerk: Vector3):
+	var coat: String = ["4a5570","722d38","a87944"][level-1]
+	var hair: String = ["482923","312021","a19a89"][level-1]
+	var felt: String = ["704833","c28446","373338"][level-1]
+	var skin: String = ["b66e42","ca8657","d19a76"][level-1]
+	figure(clerk,coat,felt,skin,1.0,level==2,hair)
+	tailor(clerk,1.0,hair,1 if level==3 else -1)
+	if level==2:
+		# A bun at the nape and a turquoise pin set in brass.
+		part(clerk+Vector3(0,0.755,-0.122),Vector3(0.136,0.129,0.106),hair,Vector3.ZERO,2)
+		part(clerk+Vector3(0,0.652,0.128),Vector3(0.055,0.066,0.022),BRASS,Vector3.ZERO,2)
+		part(clerk+Vector3(0,0.652,0.14),Vector3(0.039,0.05,0.016),"409e99",Vector3.ZERO,2)
+	elif level==1:
+		part(clerk+Vector3(0,0.607,0.123),Vector3(0.041,0.126,0.017),"96352c",Vector3.ZERO,5)
+
 func storefront(level: int):
 	street_details = true
 	var x: float = SHOP_X[level-1]
@@ -1170,21 +1185,8 @@ func storefront(level: int):
 	part(lock+Vector3(0,0.025,0.022),Vector3(0.042,0.042,0.045),BRASS,Vector3.ZERO,5)
 	part(lock+Vector3(0,0.025,0.054),Vector3(0.076,0.076,0.066),"ffefc9",Vector3.ZERO,2)
 	part(Vector3(x,1.747,-0.985),Vector3(0.862,0.113,0.163),trim)
-	var coat: String = ["4a5570","722d38","a87944"][level-1]
 	# Leave the cider display visible from the boardwalk.
-	var clerk := Vector3(x+(0.51 if level==2 else 1.16),0.29,-0.4)
-	var hair: String = ["482923","312021","a19a89"][level-1]
-	var felt: String = ["704833","c28446","373338"][level-1]
-	var skin: String = ["b66e42","ca8657","d19a76"][level-1]
-	figure(clerk,coat,felt,skin,1.0,level==2,hair)
-	tailor(clerk,1.0,hair,1 if level==3 else -1)
-	if level==2:
-		# A bun at the nape and a turquoise pin set in brass.
-		part(clerk+Vector3(0,0.755,-0.122),Vector3(0.136,0.129,0.106),hair,Vector3.ZERO,2)
-		part(clerk+Vector3(0,0.652,0.128),Vector3(0.055,0.066,0.022),BRASS,Vector3.ZERO,2)
-		part(clerk+Vector3(0,0.652,0.14),Vector3(0.039,0.05,0.016),"409e99",Vector3.ZERO,2)
-	elif level==1:
-		part(clerk+Vector3(0,0.607,0.123),Vector3(0.041,0.126,0.017),"96352c",Vector3.ZERO,5)
+	dress_clerk(level,Vector3(x+(0.51 if level==2 else 1.16),0.29,-0.4))
 	var top := h+0.94
 	part(Vector3(x,top-0.47,-1.05),Vector3(3.57,1.21,0.19),wall)
 	part(Vector3(x,top,-1.04),Vector3(3.79,0.14,0.35),trim)

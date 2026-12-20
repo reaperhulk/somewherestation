@@ -7,7 +7,8 @@ var tunnel := preload("res://tunnel.gd").new()
 # The goods-door camera lifts Main Street away as one assembly.
 # Child visibility (fair stalls, photographs and dusk lamps) stays intact.
 var town := Node3D.new()
-var street: Model
+const MainStreet = preload("res://main_street.gd")
+var street: MainStreet
 const Playbill = preload("res://playbill.gd")
 var playbill: Playbill
 var ribbon := QuadMesh.new()
@@ -761,7 +762,7 @@ func build_shop(level: int):
 	if street:
 		town.remove_child(street)
 		street.queue_free()
-	var shop := Model.new()
+	var shop := MainStreet.new()
 	street = shop
 	town.add_child(shop)
 	for i in range(1,mini(level,3)+1):
@@ -2314,6 +2315,7 @@ const STREET_CENTER := Vector3(-1.07,1.82,0)
 
 func leave_porch():
 	if porch>=0:
+		street.rest()
 		porch = -1
 		street.show_fair(true)
 
@@ -2322,6 +2324,7 @@ func cycle_street():
 		street_view()
 		return
 	porch += 1
+	street.greet(porch,false)
 	street.show_fair(false)
 	focus = Vector3(Model.SHOP_X[porch],2.23 if porch==2 else 1.53,-0.519)
 	# Look back from the mercantile once the western telegraph poles go up.
@@ -2672,6 +2675,7 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
 	if flats:
 		flats.stand.advance(delta)

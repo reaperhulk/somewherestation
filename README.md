@@ -173,7 +173,7 @@ The players stay in time when you switch parts. Leave at least one playing. Your
 
 After the harvest, open **A → Orchard Flyer → Main Street flowers**. Each of the next three Flyer trips plants a lamp outside the freight office, general store and Copper Hotel in turn. Take passengers to Cottonwood and freight to Silver Bend for sunflowers. Reverse the cars for scarlet runner beans. Each choice stays in your save. Other trains leave the lamp for later.
 
-Book from **Town work** or use the flower page to plan the trip and return to the Flyer to depart. Choose a dated visit to read the shop’s reply and see the new pot up close. The quartet keeps playing your arrangement on later trips.
+Book from **Town work** or use the flower page to plan the trip and return to the Flyer to depart. Read the shop’s reply and choose its dated visit to see the clerk turn toward the new flowers and wave. The quartet keeps playing your arrangement on later trips.
 
 ### Take the Canyon Mail
 
@@ -1064,7 +1064,7 @@ For keyboard framing, press **H** to hide the controls. Tap the arrow keys for s
 
 On a trackpad, pinch to zoom and pan with two fingers. Panning while following the engine leaves the camera looking in the same direction as the train moves on. Use **Home** or **Views → Whole railway** to reset.
 
-Choose **Views → Main Street** or press **T**. As you build, the freight office, mercantile and Copper Hotel join the tour. Press **L** to light the windows and **H** for a clear view. When you visit a porch the fair stalls lift away. Drag or pinch to inspect the windows. The stalls return when you leave the porch tour.
+Choose **Views → Main Street** or press **T**. As you build, the freight office, mercantile and Copper Hotel join the tour. Press **T** again to visit each porch. The clerk turns and waves as you arrive. Press **L** to light the windows and **H** for a clear view. When you visit a porch the fair stalls lift away. Drag or pinch to inspect the windows. The stalls return when you leave the porch tour.
 
 Press **P** at the depot to see both doors. For a close-up, open Passengers or Freight first, then select **Watch loading** or press **P**. Choose a fare to see the travelers climb the steps or the two freight carts roll up the ramp. Drag to orbit and pinch to zoom while the depot roof stays out of view. Press P again to return to the layout. Changing a fare during boarding updates the travelers or shipment in place. You can dispatch immediately and the doors will close before the train moves. Saved bookings resume fully loaded.
 
