@@ -7,6 +7,7 @@ const HONEY = "ffca79"
 const RED = "963e27"
 var game
 var s
+const BookingPreview = preload("res://booking_preview.gd")
 var page := ""
 var window_button: Button
 var mode_button: Button
@@ -1372,7 +1373,7 @@ func open(which: String):
 	# Keep keyboard navigation inside the open sheet. Default to Back on restart.
 	var choices := []
 	for item in sheet.get_children():
-		if item is RailwayMap or item is DepartureMap: choices.append_array(item.links)
+		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
 		if page in ["halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
@@ -1383,6 +1384,7 @@ func open(which: String):
 		item.focus_next = item.get_path_to(choices[(i+1)%choices.size()])
 		item.focus_neighbor_top = item.focus_previous
 		item.focus_neighbor_bottom = item.focus_next
+	if sheet.get_child(-1) is BookingPreview: sheet.get_child(-1).link_rows()
 	if page in MAPS:
 		for i in choices.size():
 			choices[i].focus_entered.connect(func(): map_focus = i)
@@ -1688,6 +1690,11 @@ func fair_recipe(town: int) -> bool:
 
 func booking(kind: int):
 	heading("Ticket office" if kind==0 else "Freight manifest")
+	if not s.celebrated and s.level<4:
+		var preview := BookingPreview.new()
+		sheet.add_child(preview)
+		preview.build(self,kind)
+		return
 	var other: int = s.manifest[1-kind]
 	if s.almanac.funded and s.district.pledge<0:
 		if other<0:
