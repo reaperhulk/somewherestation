@@ -386,6 +386,16 @@ func check_tender():
 	assert(tank.mesh==far)
 	tank.select_detail(10.,330.)
 	assert(tank.mesh==close)
+	tank.select_detail(10.,610.,10.)
+	assert(tank.mesh==close)
+	tank.select_detail(10.,700.,10.)
+	var fitted: Mesh = tank.mesh
+	check_pile(fitted,866)
+	assert(fitted.surface_get_material(0)==close.surface_get_material(0))
+	tank.select_detail(10.,610.,10.)
+	assert(tank.mesh==fitted)
+	tank.select_detail(10.,550.,10.)
+	assert(tank.mesh==close)
 	tank.free()
 
 func check_pile(pile: Mesh, triangles: int):
@@ -402,10 +412,25 @@ func check_pile(pile: Mesh, triangles: int):
 	var area := 0.
 	var highest := 0.
 	var deck := 0
+	var lids := {}
 	var sides := 0
 	for i in range(0,faces.size(),3):
 		var index: int = arrays[Mesh.ARRAY_INDEX][i]
 		var code: Vector2 = arrays[Mesh.ARRAY_TEX_UV][index]
+		if code.x==0.:
+			assert(faces[i].y>.38+.39*.5)
+		if code.x>=4.:
+			var side := signf(faces[i].z)
+			for point in faces.slice(i,i+3):
+				assert(point.z*side>.52*.84+.115*.5 and absf(point.z)<.6)
+				assert(point.y>.25 and point.y<.59)
+			if code.x==5. and arrays[Mesh.ARRAY_NORMAL][index].z*side>.99:
+				var x := faces[i].x-code.y*.122
+				var axle := roundi(x*100.)
+				assert(preload("res://model.gd").TENDER_AXLES.has(axle/100.))
+				var key := Vector2i(axle,int(side))
+				lids[key] = lids.get(key,0)+1
+			continue
 		if code.x==1.:
 			var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][index]
 			if code.y<-.5:
@@ -425,6 +450,8 @@ func check_pile(pile: Mesh, triangles: int):
 			assert(point.y>1.43 and absf(point.z)<0.483 and point.x> -0.965)
 			assert(point.x<preload("res://water_crane.gd").HATCH.x-0.215)
 			highest = maxf(highest,point.y)
+	assert(lids.size()==(8 if triangles==866 else 0))
+	for n in lids.values(): assert(n==2)
 	assert(deck==2 and sides==4)
 	assert(highest>1.68 and highest<1.8)
 	assert(absf(area-1.245*0.922)<0.00001)

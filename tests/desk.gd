@@ -644,7 +644,28 @@ func check_headlamp():
 	book.restore(book.slots.duplicate(true))
 	book.recall(1,game)
 	assert(game.tender_mode)
+	case_key(KEY_W,true)
+	assert(game.underframe_view and game.tender_mode)
+	if render: assert(game.cars[1].bunker.trucks)
+	book.slots[2] = book.snapshot(game)
+	assert(book.valid(book.slots[2]) and book.caption(book.slots[2]).begins_with("Tender trucks"))
+	ui.controls.hide()
+	game.update_view()
+	await capture("tender-trucks")
+	ui.controls.show()
+	case_key(KEY_W,true)
+	assert(game.tender_mode and not game.underframe_view)
+	book.recall(2,game)
+	for step in 25:
+		game.journey = step/25.
+		game.update_view()
+		var tank: Node3D = game.cars[1]
+		assert(game.underframe_view and game.focus.is_equal_approx(tank.transform*Vector3(0,.85,.37)))
+		for x in game.Model.TENDER_AXLES:
+			assert(game.camera.is_position_in_frustum(tank.transform*Vector3(x,.38,.55)))
+	game.journey = start
 	book.recall(0,game)
+	assert(not game.underframe_view)
 	assert(game.lamp_mode and not game.tender_mode)
 	await capture("headlamp-ride")
 	game.evening = 1.

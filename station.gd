@@ -86,11 +86,13 @@ var cab_view := false:
 var fireman_view := false
 var running_gear := false
 var lamp_mode := false
+var underframe_view := false
 var tender_mode := false:
 	set(value):
 		if tender_mode and not value and not street_mode and not platform_mode and scenery.cut_open:
 			scenery.cutaway(false)
 		if tender_mode!=value: last_focus = Vector3.INF
+		if not value: underframe_view = false
 		tender_mode = value
 var pilot_mode := false
 var follow := false:
@@ -1632,7 +1634,7 @@ func _unhandled_input(event):
 		if event.shift_pressed: wick_view()
 		else: clock_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
-		if event.shift_pressed: tender_view()
+		if event.shift_pressed: tender_view(tender_mode and not underframe_view)
 		else: water_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
 		if event.shift_pressed and bend_stop and not moving: desk.open("bend")
@@ -1788,13 +1790,14 @@ func engine_view():
 	pitch = 0.27
 	yaw = -0.44
 
-func tender_view():
+func tender_view(low := false):
 	engine_view()
 	pilot_mode = true
 	tender_mode = true
-	distance = 3.06
-	pitch = .42
-	yaw = .42
+	underframe_view = low
+	distance = 3.52 if low else 3.06
+	pitch = .15 if low else .42
+	yaw = -.34 if low else .42
 	update_view()
 
 func headlamp_view():
@@ -2648,7 +2651,9 @@ func fit_drivers():
 	# The tender follows a different arc. Bound the coal separately
 	# so zooming in from behind the engine keeps the full load.
 	var pile: Vector3 = cars[1].transform*Vector3(-0.33,1.55,0)
-	cars[1].bunker.select_detail((camera.position-pile).dot(camera.basis.z)-0.82,pixels_at_unit_depth)
+	var trucks: Vector3 = cars[1].transform*Vector3(0,.38,0)
+	cars[1].bunker.select_detail((camera.position-pile).dot(camera.basis.z)-.82,pixels_at_unit_depth,
+		(camera.position-trucks).dot(camera.basis.z)-1.04)
 
 	# Bound both outer journals even when looking along the train.
 	for i in range(2,4):
@@ -2705,7 +2710,7 @@ func update_view():
 			bearing = lerp_angle(bearing,docked.rotation.y,weight)
 		if tender_mode:
 			# The tender pivots independently of the cab on curves.
-			focus = cars[1].transform*Vector3(-.08,1.23,0)
+			focus = cars[1].transform*(Vector3(0,.85,.37) if underframe_view else Vector3(-.08,1.23,0))
 			bearing = cars[1].rotation.y
 		elif lamp_mode:
 			focus = cars[0].transform*Vector3(-1.69,1.691,0.)

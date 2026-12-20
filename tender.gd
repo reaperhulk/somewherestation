@@ -3,6 +3,8 @@ extends MeshInstance3D
 # The tank, bunker and load move as one. Keep them in one cached surface.
 static var casting: ArrayMesh
 static var distant: ArrayMesh
+static var detailed: ArrayMesh
+var trucks := false
 var small := false
 var colors := Vector3.ZERO
 
@@ -28,28 +30,33 @@ func _init():
 		paint.set_shader_parameter("lining",preload("res://art/tender.png"))
 		paint.set_shader_parameter("hatch",preload("res://water_crane.gd").HATCH.x)
 		casting = build(9,7,paint)
+		detailed = build(9,7,paint,true)
 		distant = build(5,4,paint)
 	mesh = casting
 
 # One near lump spans about 0.14 units. Change the grid below four
 # internal pixels per lump and keep the current grid in the overlap.
-func select_detail(depth: float, pixels_at_unit_depth: float):
+func select_detail(depth: float, pixels_at_unit_depth: float, axle_depth := INF):
 	var reduced := depth*(32. if small else 27.)>pixels_at_unit_depth
-	if reduced==small: return
+	# Keep the underframe only while a .39 wheel spans about 24 pixels.
+	var near := not reduced and pixels_at_unit_depth*.39>axle_depth*(22. if trucks else 26.)
+	if reduced==small and near==trucks: return
+	trucks = near
 	small = reduced
-	mesh = distant if small else casting
+	mesh = distant if small else (detailed if trucks else casting)
 
-func build(cols: int, rows: int, paint: ShaderMaterial) -> ArrayMesh:
+func build(cols: int, rows: int, paint: ShaderMaterial, fitted := false) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var box := BoxMesh.new().get_mesh_arrays()
-	panel(tool,box,Vector3(0,0.64,0),Vector3(2.12,0.21,1.04),0)
+	panel(tool,box,Vector3(0,.665,0),Vector3(2.12,.16,1.04),0)
 	panel(tool,box,Vector3(0,1.06,0),Vector3(1.99,0.74,1.01),1)
 	for x in [-0.965,0.31]:
 		panel(tool,box,Vector3(x,1.49,0),Vector3(0.05,0.19,0.965),2)
 	for z in [-0.466,0.466]:
 		panel(tool,box,Vector3(-0.3275,1.467,z),Vector3(1.23,0.13,0.034),2)
 	load_coal(tool,cols,rows)
+	if fitted: underframe(tool,box)
 	tool.index()
 	tool.set_material(paint)
 	return tool.commit()
@@ -63,6 +70,32 @@ func panel(tool: SurfaceTool, box: Array, center: Vector3, size: Vector3, finish
 		tool.set_uv(Vector2(finish,detail))
 		tool.set_normal(axis)
 		tool.add_vertex(center+box[Mesh.ARRAY_VERTEX][i]*size)
+
+# Each pair of journals rests on a bent strap. Shear the strap sections
+# so their ends meet exactly. Leave off the buried ends at each joint.
+func underframe(tool: SurfaceTool, box: Array):
+	for center in [-.53,.53]:
+		for side in [-1.,1.]:
+			var hub := Vector3(center,0.,side*.551)
+			bar(tool,box,hub+Vector3.UP*.565,Vector3(.57,.046,.086),4)
+			bar(tool,box,hub+Vector3.UP*.414,Vector3(.143,.256,.067),6)
+			bar(tool,box,hub+Vector3.UP*.271,Vector3(.17,.03,.086),4,0.,true)
+			for sign_x in [-1.,1.]:
+				bar(tool,box,hub+Vector3(.21*sign_x,.437,0),Vector3(.122,.21,.086),5)
+				bar(tool,box,hub+Vector3(.117*sign_x,.294,0),Vector3(.064,.03,.086),4,.046*sign_x,true)
+				bar(tool,box,hub+Vector3(.21*sign_x,.317,0),Vector3(.122,.03,.086),4,0.,false,sign_x)
+				bar(tool,box,hub+Vector3(.106*sign_x,.414,0),Vector3(.026,.258,.062),4)
+
+func bar(tool: SurfaceTool, box: Array, center: Vector3, size: Vector3, kind: int, rise := 0., open := false, outer := 0.):
+	for i in box[Mesh.ARRAY_INDEX]:
+		# Decode compressed box normals before dropping buried faces.
+		var axis: Vector3 = box[Mesh.ARRAY_NORMAL][i].round()
+		if (open and axis.x!=0.) or axis.x*outer<0.: continue
+		if kind in [5,6] and axis.y!=0.: continue
+		var u: Vector3 = box[Mesh.ARRAY_VERTEX][i]
+		tool.set_uv(Vector2(kind,u.x))
+		tool.set_normal(Vector3(axis.x-axis.y*rise/size.x,axis.y,axis.z).normalized())
+		tool.add_vertex(center+u*size+Vector3.UP*(u.x*rise))
 
 func load_coal(tool: SurfaceTool, cols: int, rows: int):
 	# Jitter the shared valleys, then split each lump along a short ridge.

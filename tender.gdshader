@@ -18,7 +18,33 @@ void fragment() {
 	vec2 p = local.xy;
 	ROUGHNESS = 0.54;
 	METALLIC = 0.28;
-	if (UV.x>2.5) {
+	if (UV.x>3.5) {
+		// Oil-darkened arch bars, folded leaf pack and journal lids.
+		float grain = texture(steel,plate*vec2(2.3,3.4)).r;
+		vec3 iron = vec3(.064,.053,.046);
+		float brass = 0.;
+		float edge = 0.;
+		if (UV.x>5.5) {
+			float leaf = fract((p.y-.286)*23.4375);
+			float fade = 1.-smoothstep(.012,.039,fwidth(p.y));
+			iron = vec3(.114,.064,.032);
+			iron *= mix(.8,.37+smoothstep(.04,.27,leaf)*.63,fade);
+			edge = fade*smoothstep(.69,.96,leaf);
+			brass = 1.-smoothstep(.068,.11,abs(UV.y));
+		} else if (UV.x>4.5) {
+			vec2 d = abs(vec2(UV.y*.122,p.y-.396));
+			float aa = clamp(fwidth(p.y),.001,.009);
+			float bevel = max(d.x-.048,d.y-.048);
+			float lid = 1.-smoothstep(-aa,aa,bevel);
+			iron *= .76+.65*lid;
+			edge = lid*smoothstep(-.01,0.,bevel);
+			brass = 1.-smoothstep(.006-aa,.006+aa,abs(p.y-.444));
+			brass += 1.-smoothstep(.008-aa,.008+aa,length(d-vec2(.031,.024)));
+		}
+		ALBEDO = (mix(iron,vec3(.58,.249,.047),brass)+vec3(.1,.073,.049)*edge)*(.67+grain);
+		METALLIC = .46+.28*brass;
+		ROUGHNESS = .69-.21*grain-.18*brass;
+	} else if (UV.x>2.5) {
 		// The ballast map stores fractured edges and two slopes. Keep
 		// the chip normals in the tender frame through curves.
 		vec3 grain = texture(chips,(local.xz+local.y*vec2(.24,-.28))*vec2(.67,.86)).rgb;
