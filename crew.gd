@@ -12,6 +12,7 @@ const DIGIT := 5
 const KERCHIEF := 2
 const FOLD := 3
 const BADGE := 4
+var fills: Array[OmniLight3D] = []
 var parts := {}
 var heads := []
 var arms := []
@@ -19,6 +20,17 @@ var fingers := []
 var last := -1.0
 
 func build(model, side: int):
+	# Approximate light reflected into each open window by the ground.
+	# Keep the source below the visor and ahead of the raised hand.
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(.48,1.42,side*.89)
+	fill.omni_range = .87
+	fill.omni_attenuation = 1.4
+	fill.light_specular = .28
+	fill.distance_fade_enabled = true
+	model.add_child(fill)
+	fills.append(fill)
+
 	var coat := "41617e" if side>0 else "86533c"
 	var skin := "e3a56b" if side>0 else "bb7645"
 	var hat := "203950" if side>0 else "4b3026"
@@ -63,6 +75,17 @@ func build(model, side: int):
 		model.part(elbow+KNUCKLES+offset,Vector3(0.0175,length,0.022),skin,Vector3(0,0,(1.5-j)*0.054),1,31,DIGIT)
 		attach(model,digits,1,elbow+KNUCKLES)
 	fingers.append(digits)
+
+func light_windows(evening: float):
+	for fill in fills:
+		fill.light_color = Color("ffebd2").lerp(Color("ffb079"),evening)
+		fill.light_energy = lerpf(.093,.064,evening)
+
+func configure(tier: int):
+	# Stop inside the eight-metre visibility limit of the enamel heads.
+	for fill in fills:
+		fill.distance_fade_begin = [1.5,2.5,4.][tier]
+		fill.distance_fade_length = [1.,1.5,2.][tier]
 
 func attach(model, links: Array, shape: int, pivot: Vector3):
 	var group: Array = model.groups[shape]

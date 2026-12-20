@@ -30,6 +30,23 @@ func check_trip():
 		game._unhandled_input(key)
 		assert(game.focus==target)
 	assert(check_pump(game.scenery.pump))
+	assert(check_cab_light(game))
+	game.beside_cab(true)
+	assert(game.scenery.cut_open)
+	game.switch_crew()
+	assert(not game.scenery.cut_open)
+	game.switch_crew()
+	assert(game.scenery.cut_open)
+	game.zoom_by(.5)
+	game.update_view()
+	assert(not game.scenery.cut_open)
+	game.zoom_by(2.)
+	game.update_view()
+	assert(game.scenery.cut_open)
+	game.engine_view()
+	assert(not game.scenery.cut_open)
+	game.reset_view()
+	game.update_view()
 	assert(check_lanterns(game))
 	game.reset_view()
 	game.update_view()
@@ -1355,6 +1372,38 @@ func check_drivers(drive, reduced: bool) -> bool:
 		for k in 3:
 			assert(face.dot(normals[indices[i+k]])>0.96)
 	return true
+
+func check_cab_light(game) -> bool:
+	var engine = game.cars[0]
+	var fills: Array = engine.crew.fills
+	assert(fills.size()==2)
+	var tier: int = game.quality
+	var previous := 0.
+	for level in 3:
+		game.quality = level
+		game.configure()
+		for i in 2:
+			var fill: OmniLight3D = fills[i]
+			var head: Vector3 = engine.crew.CENTER*Vector3(1,1,2*i-1)
+			assert(fill.get_parent()==engine and not fill.shadow_enabled)
+			assert(fill.position.distance_to(head)<fill.omni_range)
+			assert(fill.omni_range<absf(fill.position.z))
+			assert(fill.distance_fade_enabled and fill.distance_fade_begin>=1.5)
+			var limit := fill.distance_fade_begin+fill.distance_fade_length
+			assert(limit>previous and limit<8.)
+		previous = fills[0].distance_fade_begin+fills[0].distance_fade_length
+	game.quality = tier
+	game.configure()
+	var daylight: float = fills[0].light_energy
+	var tint: Color = fills[0].light_color
+	game.evening = 1.
+	game.lighting()
+	for fill in fills:
+		assert(fill.light_energy>0. and fill.light_energy<daylight)
+		assert(fill.light_color.b<tint.b)
+	game.evening = 0.
+	game.lighting()
+	return fills[0].light_energy==daylight and fills[1].light_color==tint
 
 func check_lanterns(game) -> bool:
 	var club = preload("res://stars.gd").new()

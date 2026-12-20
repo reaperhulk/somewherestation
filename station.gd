@@ -77,7 +77,12 @@ var street_mode := false:
 			for car in cars:
 				car.visible = not value
 			sync_platform()
-var cab_view := false
+var cab_view := false:
+	set(value):
+		if cab_view and not value and not street_mode and not platform_mode and scenery.cut_open:
+			scenery.cutaway(false)
+		if cab_view!=value: last_focus = Vector3.INF
+		cab_view = value
 var fireman_view := false
 var running_gear := false
 var lamp_mode := false
@@ -828,6 +833,7 @@ func fit_glass():
 		street.glass.set_shader_parameter("designs",service.glassworks.designs())
 
 func configure():
+	cars[0].crew.configure(quality)
 	mechanism.smoke.configure(quality)
 	scenery.flora.configure(quality)
 	if bluff: bluff.brush.configure(quality)
@@ -1115,6 +1121,7 @@ func refresh():
 	desk.update()
 
 func lighting():
+	cars[0].crew.light_windows(evening)
 	if bluff: bluff.light_windows(evening)
 	if cottonwood: cottonwood.light_windows(evening)
 	if bend_stop: bend_stop.light_windows(evening)
@@ -2510,6 +2517,10 @@ func fit_drivers():
 		var axles: Vector3 = cars[i].transform*Vector3(0,0.42,0)
 		cars[i].fit_trucks((camera.position-axles).dot(camera.basis.z)-1.5,pixels_at_unit_depth)
 
+# Include the overhang, porch posts and their lamps. The platform edge
+# and boardwalk stay in place when the depot lifts away.
+const DEPOT_OBSTRUCTION := AABB(Vector3(-4.65,.30,2.2),Vector3(6.85,2.55,4.0))
+
 func update_view():
 	# Leave stationary stock alone while the windmill and steam animate.
 	var train_changed := journey != last_journey
@@ -2654,6 +2665,9 @@ func update_view():
 	last_distance = view_distance
 	last_hud = desk.controls.visible
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
+	if cab_view:
+		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
+		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(focus)
 	fit_drivers()
 	fit_band()
