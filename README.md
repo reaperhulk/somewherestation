@@ -23,7 +23,9 @@ Press **Shift L** or choose **Views → Last Light** while parked. The guitarist
 
 On a saved railway, choose **Station notes** on the title screen or press **Esc** at the depot and select it in the ledger. Check both bookings, the tender and available cash. Follow a note to an open waybill, an unsent reply, a waiting guest or a puzzle in progress. **Next page** appears when there are more than six notes. Opening a note never dispatches the train. The first night train keeps its own welcome screen.
 
-When a train can finish a split delivery or carry a waiting errand, the first page of Station notes offers **Errands by train**. Each row shows the passenger town on the left, the freight town on the right and the total fare. Routes that keep your bookings come first. Within each group, the trains that can do the most errands come first. **Changes ticket** means that confirming the preview would replace at least one booking.
+When a train can finish a split delivery or carry a waiting errand, the first page of Station notes offers **Errands by train**. Each row shows the passenger town on the left, the freight town on the right along with the total fare and number of errands. **Booked first** puts routes that keep your tickets first, then favors trains that carry more jobs. **Changes ticket** means that confirming the preview would replace at least one booking.
+
+Choose **Most jobs** to fit as many errands as possible into one departure. Choose **[Highest fare](docs/errand-fare.png)** when you’re saving for a project. For equal fares, the train with more work comes first. Both options keep your filters and start on page one. A fresh visit from Station notes restores **Booked first**.
 
 Choose **Find by errand** to start with a particular job. Each count shows how many passenger and freight combinations can carry it today. Pick one and choose **Add an errand** to see only jobs that fit on the same train. For example, a ticket home for Julián and [a crate of glass plates for Rosa](docs/errand-pair.png) can share a train to Cottonwood. The results also list other work that fits.
 

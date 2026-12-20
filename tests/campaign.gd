@@ -1146,6 +1146,17 @@ func check_errands():
 	assert(board.options(connections).is_empty())
 	board.wanted.clear()
 	assert(s.book_pair(2,0) and board.ranked(s)[0].key==6)
+	board.order = board.JOBS
+	var by_jobs: Array = board.results(s,board.ranked(s))
+	assert(by_jobs[0].key==3 and by_jobs[1].key==6)
+	board.order = board.FARE
+	var by_fare: Array = board.results(s,board.ranked(s))
+	assert(by_fare.size()==5)
+	for i in by_fare.size():
+		var route = by_fare[i]
+		assert(route.fare==s.pair_quote(route.key/3,route.key%3))
+		if i: assert(by_fare[i-1].fare>=route.fare)
+	board.order = board.BOOKED
 	assert(s.manifest==[2,0] and s.day==2)
 	s = Service.new()
 	s.stamps.fill(3)

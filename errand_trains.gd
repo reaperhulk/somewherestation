@@ -4,6 +4,27 @@ extends RefCounted
 # happen on this departure, never a possible fare or a later reward.
 const PER_PAGE := 3
 var page := 0
+enum { BOOKED, JOBS, FARE }
+const ORDERS := ["Booked first","Most jobs","Highest fare"]
+var order := BOOKED
+
+func results(s, routes: Array) -> Array:
+	var rows := matching(routes)
+	for row in rows:
+		row.fare = s.pair_quote(row.key/3,row.key%3)
+	if order!=BOOKED:
+		rows.sort_custom(func(a,b):
+			if order==FARE and a.fare!=b.fare: return a.fare>b.fare
+			if a.jobs.size()!=b.jobs.size(): return a.jobs.size()>b.jobs.size()
+			if a.change!=b.change: return not a.change
+			if a.fare!=b.fare: return a.fare>b.fare
+			return a.key<b.key)
+	return rows
+
+func reorder(ui, mode: int):
+	order = mode
+	page = 0
+	ui.open("errands")
 
 func errands(s, p: int, f: int) -> Array:
 	var items := []
@@ -122,9 +143,10 @@ func inspect_trip(ui,key: int):
 func build(ui, previous: String):
 	if previous not in ["errands","errand_pick","planner"]:
 		wanted.clear()
+		order = BOOKED
 		page = 0
 	var all_rows := ranked(ui.s)
-	var rows := matching(all_rows)
+	var rows := results(ui.s,all_rows)
 	var pages := maxi(1,ceili(float(rows.size())/PER_PAGE))
 	page = clampi(page,0,pages-1)
 	ui.sheet.add_theme_constant_override("separation",6)
@@ -138,14 +160,24 @@ func build(ui, previous: String):
 		var row = rows[i]
 		var p: int = row.key/3
 		var f: int = row.key%3
-		var ticket := "    •    Changes ticket" if row.change else ""
-		var title := "%s    →    %s    /    $%d%s"%[ui.s.TOWNS[p],ui.s.TOWNS[f],ui.s.pair_quote(p,f),ticket]
+		var ticket := "   •   Changes ticket" if row.change else ""
+		var title := "%s   →   %s   /   $%d   /   %d job%s%s"%[ui.s.TOWNS[p],ui.s.TOWNS[f],row.fare,row.jobs.size(),"" if row.jobs.size()==1 else "s",ticket]
 		var link = ui.button(ui.sheet,title,ui.notes.visit.bind(ui,inspect_trip.bind(ui,row.key)),ui.RED if row.change else ui.GREEN)
 		link.set_meta("train",row.key)
 		var jobs: Array = row.jobs.filter(func(job): return job not in wanted)
 		var line := "    •    ".join(jobs.slice(0,3))
 		if jobs.size()>3: line += "    +%d more"%(jobs.size()-3)
 		if line: ui.copy(line if wanted.is_empty() else "Also    /    "+line)
+	if rows.size()>1:
+		var sorts := HBoxContainer.new()
+		ui.sheet.add_child(sorts)
+		for mode in ORDERS.size():
+			var sort_button = ui.button(sorts,ORDERS[mode],reorder.bind(ui,mode),ui.INK)
+			sort_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if mode==order:
+				sort_button.disabled = true
+				sort_button.add_theme_stylebox_override("disabled",ui.box(ui.HONEY,6,11))
+				sort_button.add_theme_color_override("font_disabled_color",Color(ui.INK))
 	var nav := HBoxContainer.new()
 	ui.sheet.add_child(nav)
 	if wanted.size()<2 and not options(all_rows).is_empty():
