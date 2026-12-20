@@ -105,7 +105,10 @@ func page(ui):
 				if job.train=="flats":
 					ui.button(ui.sheet,"Pack lunch    •    "+TITLES[i],ui.branch_jobs.choose.bind(ui,job),ui.RED)
 					break
-	ui.button(ui.sheet,"Packing house    /    Esc",ui.open.bind("packing"),ui.INK)
+	var nav := HBoxContainer.new()
+	ui.sheet.add_child(nav)
+	if i: ui.button(nav,"Read at the table",ui.view.bind(ui.game.recipes_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(nav,"Packing house    /    Esc",ui.open.bind("packing"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 class Slate extends Control:
 	var book

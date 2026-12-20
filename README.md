@@ -471,6 +471,12 @@ Each row on the [chalkboard](docs/sandwich.png) shows a different attempt. **Rig
 
 Choose **Pack lunch** to see the recipe, read a reply and book a paid train. Take the requested passengers and freight via Cider Flats to add the recipe to the book. Other services leave your lunch ready for later. The three visits bring the siblings and the pupils back to the table. You can return to the completed book to reread the dated recipes or visit the Sunday table.
 
+The first delivery leaves a [clothbound book on the table](docs/sunday-setting.png). Each subsequent delivery adds another illustrated spread as the train takes water. Choose **Read at the table** to lean over the [open book](docs/sandwich-spread.png). With at least two recipes, click the paper or press **Space** to [turn the page](docs/recipe.mp4). Drag to orbit and pinch to zoom. **U** returns to the puzzle or the completed recipes. **V** saves this angle as a favorite. On reload the book opens to the newest delivery.
+
+The book shares the table mesh and material. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/recipes.gd -- --integration` on a Vulkan display to compare the same table with and without the book. On Linux software Vulkan all three presets stayed at 24 visible draws and added 84 visible triangles. The shadow passes added 84 triangles on Eco, 168 on Balanced and 336 on Ultra. The close reading view took eight visible draws, including during the turn. These measurements exclude shader cost. Mac GPU time remains unmeasured.
+
+To regenerate the artwork on Linux, install fontTools and the Latin Modern OpenType fonts, then run `python3 -P tests/recipe_art.py > art/sandwich_book.svg`. The lettering is stored as outlines, so the game needs no additional system fonts. Record the page turns with `godot --resolution 1280x720 --write-movie build/recipe.avi --fixed-fps 24 -s tests/recipe_film.gd -- --integration`.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.

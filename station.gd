@@ -552,6 +552,27 @@ func branch_line() -> Branch:
 	if east and east.active: return east
 	return bluff if westbound() else null
 
+func reading_lunch() -> bool:
+	return not follow and not moving and focus.is_equal_approx(Flats.Lunch.BOOK) and flats and flats.lunch and flats.lunch.recipes>0
+
+var recipe_press := Vector2.INF
+
+func turn_recipe():
+	if flats.lunch.flip(): desk_sound(LEAF)
+
+func recipe_hit(pixel: Vector2) -> bool:
+	var spine := Flats.Lunch.BOOK
+	var hit = Plane(Vector3.UP,spine.y).intersects_ray(camera.project_ray_origin(pixel),camera.project_ray_normal(pixel))
+	return hit!=null and absf(hit.x-spine.x)<.21 and absf(hit.z-spine.z)<.13
+
+func recipes_view():
+	reset_view()
+	focus = Flats.Lunch.BOOK
+	distance = .64
+	pitch = 1.19
+	yaw = -.09
+	update_view()
+
 func lunch_view():
 	reset_view()
 	var n: int = flats.lunch.guests if flats.lunch else 3
@@ -1375,9 +1396,22 @@ func _unhandled_input(event):
 		return
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		var start := recipe_press
+		recipe_press = Vector2.INF
+		if desk.page=="" and reading_lunch() and recipe_hit(event.position):
+			if event.pressed: recipe_press = event.position
+			elif start.distance_to(event.position)<5.: turn_recipe()
+			return
+	if event is InputEventMouseMotion and recipe_press!=Vector2.INF and recipe_press.distance_to(event.position)>=5.:
+		recipe_press = Vector2.INF
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and reading_lunch() and not event.alt_pressed:
+			if event.keycode==KEY_U: desk.open("sandwich")
+			else: turn_recipe()
+			return
 		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and print_side() and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_U: desk.open("tags")
 			elif print_side()>0: receipt_view()
@@ -1935,6 +1969,7 @@ func zoom_by(scale_factor: float):
 		nearest = 0.95
 	elif distance<nearest:
 		nearest = 3.5
+	if reading_lunch(): nearest = .55
 	if at_theatre(): nearest = .65
 	if focus.is_equal_approx(Counter.PASS_FOCUS): nearest = .42
 	var limit := 84. if cottonwood else 65.
@@ -2842,6 +2877,7 @@ var concert_hint := false
 var puppy_hint := false
 var theatre_hint := false
 var board_hint := false
+var reading_hint := false
 var last_journey := -1.0
 var last_focus := Vector3.INF
 var last_angles := Vector2.INF
@@ -3171,6 +3207,9 @@ func update_view():
 	if theatre_hint!=at_theatre():
 		theatre_hint = at_theatre()
 		desk.update()
+	if reading_hint!=reading_lunch():
+		reading_hint = reading_lunch()
+		desk.update()
 	if board_hint!=at_board():
 		board_hint = at_board()
 		desk.update()
@@ -3327,7 +3366,7 @@ func _process(delta):
 					flats.advance_water(self,previous*branch.duration,at)
 					if previous*branch.duration<flats.refill and at>=flats.refill:
 						flats.furnish(service.packing.dates.size())
-						flats.set_lunch(service.packing.casks.dates.size())
+						flats.set_lunch(service.packing.casks.dates.size(),service.packing.book.dates.size())
 					if previous*branch.duration<flats.refill and at>=flats.refill and at<flats.refill+branch.DWELL:
 						desk.actions[3].text = "Cider Flats\nWater"
 					if previous*branch.duration<flats.refill+branch.DWELL and at>=flats.refill+branch.DWELL:

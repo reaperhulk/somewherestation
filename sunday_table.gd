@@ -70,8 +70,51 @@ func lunch():
 		plank(pie+Vector3(t,.074,0),Vector3(.025,.009,span),"f7b64c")
 		plank(pie+Vector3(0,.083,t),Vector3(span,.009,.025),"ec9a35")
 
-func set_places(n: int):
-	if n==guests: return
+const SPINE := Vector3(.535,.613,.222)
+const BOOK := BASE+SPINE
+var recipes := 0
+var spread := 0
+var turn: Tween
+
+func bind_book():
+	surface.set_uv(Vector2.ZERO)
+	plank(SPINE-Vector3.UP*.019,Vector3(.422,.01,.258),"582215")
+	plank(SPINE-Vector3.UP*.009,Vector3(.396,.014,.236),"d9a561")
+	plank(SPINE+Vector3(.119,-.012,.129),Vector3(.028,.003,.034),"197465")
+	# The two visible halves and both sides of one turning leaf.
+	# Use the same material as the chairs, checks and place settings.
+	surface.set_color(Color.WHITE)
+	for tag in [2,3,4]:
+		surface.set_uv(Vector2(tag,0))
+		surface.set_normal(Vector3.DOWN if tag==4 else Vector3.UP)
+		for j in range(-6 if tag==2 else 0,6):
+			for k in ([0,2,1,1,2,3] if tag==4 else [0,1,2,1,3,2]):
+				var x := (j+float(k%2))*.2/6.
+				surface.add_vertex(SPINE+Vector3(x,0.,.12 if k>=2 else -.12))
+
+func flip() -> bool:
+	if recipes<2 or (turn and turn.is_running()): return false
+	turn = create_tween()
+	turn.tween_method(bend,0.,1.,.56).set_trans(Tween.TRANS_SINE)
+	turn.tween_callback(settle)
+	return true
+
+func bend(amount: float):
+	mesh.surface_get_material(0).set_shader_parameter("leaf",Vector3(spread,(spread+1)%recipes,amount))
+
+func settle():
+	spread = (spread+1)%recipes
+	bend(0.)
+
+func set_places(n: int, count := 0):
+	if n==guests and count==recipes: return
+	if turn: turn.kill()
+	var adding := guests==3 and recipes>0 and count>0
+	recipes = count
+	spread = maxi(0,count-1)
+	if adding:
+		bend(0.)
+		return
 	guests = n
 	position = BASE
 	visibility_range_end = 14.
@@ -85,10 +128,13 @@ func set_places(n: int):
 		trestle(Vector3(0,0,-.55),.363,.39,.377)
 		for side in [-1,1]: sandwich(Vector3(side*.081,.425,-.55))
 	if n==3: lunch()
+	if recipes: bind_book()
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://gingham.gdshader")
 	paint.set_shader_parameter("wood",preload("res://art/timber.png"))
+	if recipes: paint.set_shader_parameter("paper",preload("res://art/sandwich_book.svg"))
 	surface.set_material(paint)
 	surface.index()
 	mesh = surface.commit()
+	if recipes: bend(0.)
 	surface = null

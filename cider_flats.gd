@@ -73,7 +73,7 @@ func build(game):
 	ground(game,m)
 	packing_house(m)
 	furnish(game.service.packing.dates.size())
-	set_lunch(game.service.packing.casks.dates.size())
+	set_lunch(game.service.packing.casks.dates.size(),game.service.packing.book.dates.size())
 	m.street_details = true
 	wind.transform = Transform3D(Basis(Vector3.UP,PI),Vector3(51.46,0,-1.72))
 	add_child(wind)
@@ -392,9 +392,9 @@ func furnish(n: int):
 const Lunch = preload("res://sunday_table.gd")
 var lunch: Lunch
 
-func set_lunch(n: int):
+func set_lunch(n: int, recipes := 0):
 	if not n: return
 	if not lunch:
 		lunch = Lunch.new()
 		add_child(lunch)
-	lunch.set_places(n)
+	lunch.set_places(n,recipes)

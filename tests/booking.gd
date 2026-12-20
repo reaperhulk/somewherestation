@@ -653,6 +653,21 @@ func check_sandwiches():
 		assert(other.dispatch(false,true) and other.packing.book.dates==book.dates and other.packing.book.solved())
 		press("Depart")
 		assert(game.moving and game.flats.active and book.dates.size()==i+1 and book.picks==[0,0,0])
+		var table = game.flats.lunch
+		var earlier = table.mesh
+		assert(table.recipes==i)
+		game._process(game.flats.refill+.1)
+		assert(table.recipes==i+1 and table.spread==i)
+		assert(table.mesh.get_surface_count()==1)
+		if i: assert(earlier==table.mesh)
+		else:
+			assert(table.mesh.get_faces().size()==earlier.get_faces().size()+84*3)
+			# The cloth ends at .372. Even the ribbon clears the edge.
+			var added: PackedVector3Array = table.mesh.get_faces().slice(earlier.get_faces().size())
+			var box := AABB(added[0],Vector3.ZERO)
+			for point in added: box = box.expand(point)
+			assert(is_equal_approx(box.position.y,.589) and box.end.z<.372)
+			assert(box.position.x>.204 and box.position.z>-.081+.162)
 		game._process(40.)
 		assert(not game.moving and s.register.entries[0].notes.has("Sunday lunch    •    "+book.TITLES[i]))
 		assert(s.save_game(path,1)==OK)
@@ -662,6 +677,40 @@ func check_sandwiches():
 		case_key(KEY_1)
 	assert(not book.solved() and ui.page=="sandwich")
 	await capture("sandwich-final")
+	press("Read at the table")
+	var table = game.flats.lunch
+	assert(game.reading_lunch() and "Space to turn" in ui.instruction.text)
+	var views = game.view_book
+	game.zoom_by(.3)
+	views.slots[1] = views.snapshot(game)
+	assert(views.valid(views.slots[1]) and views.caption(views.slots[1]).begins_with("Sandwich book"))
+	game.lunch_view()
+	assert(not game.reading_lunch())
+	views.recall(1,game)
+	assert(game.reading_lunch())
+	var before := [s.day,s.funds,s.done,s.manifest.duplicate(),book.dates.duplicate()]
+	for i in 3:
+		if i==1:
+			var tap := InputEventMouseButton.new()
+			tap.position = game.camera.unproject_position(table.BOOK+Vector3(.1,0,0))
+			tap.button_index = MOUSE_BUTTON_LEFT
+			assert(game.recipe_hit(tap.position))
+			for down in [true,false]:
+				tap.pressed = down
+				game._unhandled_input(tap)
+		else: case_key(KEY_SPACE)
+		var motion: Tween = table.turn
+		assert(motion.is_running())
+		case_key(KEY_SPACE)
+		assert(motion==table.turn)
+		motion.custom_step(.28)
+		var leaf: Vector3 = table.mesh.surface_get_material(0).get_shader_parameter("leaf")
+		assert(is_equal_approx(leaf.z,.5))
+		motion.custom_step(.4)
+		assert(table.spread==i)
+	assert(before==[s.day,s.funds,s.done,s.manifest,book.dates])
+	case_key(KEY_U)
+	assert(ui.page=="sandwich")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="packing")
 	ui.close()

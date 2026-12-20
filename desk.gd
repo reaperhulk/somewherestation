@@ -557,6 +557,8 @@ func update():
 		if game.muted: action = "M to unmute"
 		elif not game.porch_music.level: action = "Station music off"
 		hint = "Come Home Early    •    "+action+"    /    U for the story"
+	if game.reading_lunch():
+		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
 	if game.at_board() and not game.moving:
 		hint = "Cottonwood school    •    "+s.yard.openings.atlas.CHAPTERS[game.cottonwood.board.leaf]+"    /    U for bound maps"
 	if game.polka and game.polka.active>=0:
@@ -1440,7 +1442,7 @@ func open(which: String):
 	elif west_focus:
 		west_focus.grab_focus()
 	elif page=="sandwich" and s.packing.book.dates.size()<3:
-		choices[3 if choices.size()==5 and s.packing.book.solved() else s.packing.book.focus].grab_focus()
+		choices[3 if s.packing.book.solved() and s.album.selected<0 and s.district.pledge<0 else s.packing.book.focus].grab_focus()
 	elif page=="casks" and s.packing.casks.dates.size()<3:
 		if previous!="casks": cask_focus = 0
 		choices[5 if s.packing.casks.balanced() and s.album.selected<0 and s.district.pledge<0 else cask_focus].grab_focus()

@@ -41,6 +41,7 @@ func valid(row: Variant) -> bool:
 	for i in [2,3,4]:
 		if not (row[i] is float or row[i] is int) or not is_finite(row[i]): return false
 	var minimum := .42 if row[0]==0 and row[1].is_equal_approx(preload("res://counter.gd").PASS_FOCUS) else .95
+	if row[0]==0 and row[1].is_equal_approx(preload("res://sunday_table.gd").BOOK): minimum = .55
 	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<minimum or row[4]>174: return false
 	return row[5] is int and (row[5] in range(3) if row[0]==7 else row[5]==-1)
 
@@ -66,6 +67,7 @@ func caption(row: Array) -> String:
 			name_text = "Arroyo tram"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
+		elif at.is_equal_approx(preload("res://sunday_table.gd").BOOK): name_text = "Sandwich book"
 		elif at in preload("res://sunday_table.gd").VIEWS: name_text = "Sunday lunch"
 		elif at.is_equal_approx(preload("res://cider_flats.gd").WAGON_DOORS): name_text = "Wagon doors"
 		elif at.is_equal_approx(preload("res://cider_flats.gd").LOADING_DOCK): name_text = "Loading dock"
