@@ -10,8 +10,10 @@ func _init():
 		var paint := ShaderMaterial.new()
 		paint.shader = preload("res://tender.gdshader")
 		paint.set_shader_parameter("wood",preload("res://art/timber.png"))
-		paint.set_shader_parameter("grit",preload("res://art/grit.png"))
+		paint.set_shader_parameter("chips",preload("res://art/ballast.png"))
+		paint.set_shader_parameter("steel",preload("res://art/rolled_steel.png"))
 		paint.set_shader_parameter("lining",preload("res://art/tender.png"))
+		paint.set_shader_parameter("hatch",preload("res://water_crane.gd").HATCH.x)
 		casting = build(9,7,paint)
 		distant = build(5,4,paint)
 	mesh = casting
@@ -41,8 +43,12 @@ func build(cols: int, rows: int, paint: ShaderMaterial) -> ArrayMesh:
 
 func panel(tool: SurfaceTool, box: Array, center: Vector3, size: Vector3, finish: int):
 	for i in box[Mesh.ARRAY_INDEX]:
-		tool.set_uv(Vector2(finish,absf(box[Mesh.ARRAY_NORMAL][i].z)))
-		tool.set_normal(box[Mesh.ARRAY_NORMAL][i])
+		# The walls carry the height of the rolled edge. On the tank,
+		# distinguish the filler deck (-1) from the lettered sides (1).
+		var axis: Vector3 = box[Mesh.ARRAY_NORMAL][i]
+		var detail := center.y+size.y*.5 if finish==2 else absf(axis.z)-maxf(axis.y,0.)
+		tool.set_uv(Vector2(finish,detail))
+		tool.set_normal(axis)
 		tool.add_vertex(center+box[Mesh.ARRAY_VERTEX][i]*size)
 
 func load_coal(tool: SurfaceTool, cols: int, rows: int):
@@ -53,10 +59,10 @@ func load_coal(tool: SurfaceTool, cols: int, rows: int):
 	var seams := PackedVector3Array()
 	for row in rows+1:
 		for col in cols+1:
-			var u := (col+(0. if col in [0,cols] else rng.randf_range(-0.18,0.18)))/cols
-			var v := (row+(0. if row in [0,rows] else rng.randf_range(-0.18,0.18)))/rows
-			var mound := sin(PI*u)*sin(PI*v)
-			seams.append(Vector3(-0.95+1.245*u,1.444+0.185*mound+rng.randf_range(0.,0.047),0.922*v-0.461))
+			var u := (col+(0. if col in [0,cols] else rng.randf_range(-0.235,0.235)))/cols
+			var v := (row+(0. if row in [0,rows] else rng.randf_range(-0.235,0.235)))/rows
+			var mound := sin(PI*u)*sin(PI*v)*(1.+.16*sin(8.*u+4.*v))
+			seams.append(Vector3(-0.95+1.245*u,1.453+0.208*mound+rng.randf_range(0.,0.063),0.922*v-0.461))
 	for row in rows:
 		for col in cols:
 			var i := row*(cols+1)+col
@@ -66,11 +72,14 @@ func load_coal(tool: SurfaceTool, cols: int, rows: int):
 			var b: Vector3 = corners[1]
 			var c: Vector3 = corners[2]
 			var d: Vector3 = corners[3]
-			var p := a.lerp(d,rng.randf_range(0.36,0.64)).lerp((b+c)*0.5,0.23)+Vector3.UP*rng.randf_range(0.045,0.098)
-			var q := b.lerp(c,rng.randf_range(0.36,0.64)).lerp((a+d)*0.5,0.23)+Vector3.UP*rng.randf_range(0.045,0.098)
-			var shade := rng.randf_range(0.45,1.0)
+			# Broad tilted plates sit among smaller broken chips. Both ends
+			# share the same lift, with a little independent pitch.
+			var lift := rng.randf_range(.012,.066)
+			var p := a.lerp(d,rng.randf_range(.28,.72)).lerp((b+c)*.5,.19)+Vector3.UP*lift
+			var q := b.lerp(c,rng.randf_range(.28,.72)).lerp((a+d)*.5,.19)+Vector3.UP*(lift+rng.randf_range(-.018,.018))
+			var shade := rng.randf_range(.60,1.)
 			for face in [[a,b,q],[a,q,p],[b,c,q],[c,d,p],[c,p,q],[d,a,p]]:
 				tool.set_normal((face[2]-face[0]).cross(face[1]-face[0]).normalized())
 				for point in face:
-					tool.set_uv(Vector2(3.,shade if point==p or point==q else 0.08))
+					tool.set_uv(Vector2(3.,shade if point==p or point==q else .39))
 					tool.add_vertex(point)

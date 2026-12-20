@@ -618,6 +618,26 @@ func check_headlamp():
 	var light: float = game.evening
 	var phase: float = game.mechanism.phase
 	var beat: int = game.mechanism.last_beat
+	ui.views.pressed.emit()
+	press("Tender")
+	assert(game.tender_mode and game.follow and not game.lamp_mode)
+	book.slots[1] = book.snapshot(game)
+	assert(book.valid(book.slots[1]) and book.caption(book.slots[1]).begins_with("Tender"))
+	for step in 25:
+		game.journey = step/25.
+		game.update_view()
+		var car: Node3D = game.cars[1]
+		assert(game.focus.is_equal_approx(car.transform*Vector3(-.08,1.23,0)))
+		assert(game.camera.is_position_in_frustum(car.transform*game.scenery.crane.HATCH))
+		assert(absf(angle_difference(game.camera.rotation.y,car.rotation.y+game.yaw))<.001)
+	game.journey = start
+	game.reset_view()
+	assert(not game.tender_mode)
+	book.restore(book.slots.duplicate(true))
+	book.recall(1,game)
+	assert(game.tender_mode)
+	book.recall(0,game)
+	assert(game.lamp_mode and not game.tender_mode)
 	await capture("headlamp-ride")
 	game.evening = 1.
 	game.lighting()
@@ -1132,12 +1152,9 @@ func run():
 			game.update_view()
 			await capture("water-crane")
 			if render:
-				game.focus = game.cars[1].transform*Vector3(-0.08,1.23,0)
-				game.pitch = 0.42
-				game.yaw = 0.42
-				game.distance = 3.06
-				game.update_view()
+				game.tender_view()
 				await capture("tender")
+				game.reset_view()
 				game.focus = game.SPOUT
 			game.water_view()
 			await capture("water-tower")

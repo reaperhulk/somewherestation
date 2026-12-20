@@ -390,16 +390,31 @@ func check_tender():
 
 func check_pile(pile: Mesh, triangles: int):
 	assert(pile.get_surface_count()==1)
-	var leaf: Texture2D = pile.surface_get_material(0).get_shader_parameter("lining")
+	var paint := pile.surface_get_material(0) as ShaderMaterial
+	assert(paint.get_shader_parameter("hatch")==preload("res://water_crane.gd").HATCH.x)
+	assert(paint.get_shader_parameter("chips")==preload("res://art/ballast.png"))
+	assert(paint.get_shader_parameter("steel")==preload("res://art/rolled_steel.png"))
+	var leaf: Texture2D = paint.get_shader_parameter("lining")
 	assert(leaf.get_size()==Vector2(1024,384) and leaf.get_image().has_mipmaps())
 	var arrays := pile.surface_get_arrays(0)
 	var faces := pile.get_faces()
 	assert(faces.size()==triangles*3)
 	var area := 0.
 	var highest := 0.
+	var deck := 0
+	var sides := 0
 	for i in range(0,faces.size(),3):
 		var index: int = arrays[Mesh.ARRAY_INDEX][i]
-		if arrays[Mesh.ARRAY_TEX_UV][index].x<2.5: continue
+		var code: Vector2 = arrays[Mesh.ARRAY_TEX_UV][index]
+		if code.x==1.:
+			var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][index]
+			if code.y<-.5:
+				assert(normal.y>.99)
+				deck += 1
+			elif code.y>.5:
+				assert(absf(normal.z)>.99)
+				sides += 1
+		if code.x<2.5: continue
 		var a := faces[i]
 		var b := faces[i+1]
 		var c := faces[i+2]
@@ -410,6 +425,7 @@ func check_pile(pile: Mesh, triangles: int):
 			assert(point.y>1.43 and absf(point.z)<0.483 and point.x> -0.965)
 			assert(point.x<preload("res://water_crane.gd").HATCH.x-0.215)
 			highest = maxf(highest,point.y)
+	assert(deck==2 and sides==4)
 	assert(highest>1.68 and highest<1.8)
 	assert(absf(area-1.245*0.922)<0.00001)
 

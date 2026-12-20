@@ -948,7 +948,8 @@ func open(which: String):
 			button(depot,detail+"    /    C",view.bind(game.clock_view))
 			var details := HBoxContainer.new()
 			sheet.add_child(details)
-			button(details,"Water crane    /    W    •    Tower and wind pump",view.bind(game.water_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(details,"Water crane    /    W",view.bind(game.water_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(details,"Tender    /    Shift W",view.bind(game.tender_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(details,"Oil lamp    /    Shift D",view.bind(game.sorting_view))
 			var boarding := HBoxContainer.new()
 			sheet.add_child(boarding)

@@ -86,11 +86,13 @@ var cab_view := false:
 var fireman_view := false
 var running_gear := false
 var lamp_mode := false
+var tender_mode := false
 var pilot_mode := false
 var follow := false:
 	set(value):
 		if follow!=value:
 			lamp_mode = false
+			tender_mode = false
 			pilot_mode = false
 			running_gear = false
 			cab_view = false
@@ -1594,7 +1596,8 @@ func _unhandled_input(event):
 		if event.shift_pressed: wick_view()
 		else: clock_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
-		water_view()
+		if event.shift_pressed: tender_view()
+		else: water_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
 		if event.shift_pressed and bend_stop and not moving: desk.open("bend")
 		else: cycle_bridge()
@@ -1668,7 +1671,7 @@ func orbit(amount: Vector2):
 
 func zoom_by(scale_factor: float):
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or not town.visible or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,view_book.WICK_FOCUS,Model.Labels.FOCUS]:
+	if tender_mode or cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,view_book.WICK_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.
@@ -1732,6 +1735,7 @@ func cycle_engine():
 
 func engine_view():
 	lamp_mode = false
+	tender_mode = false
 	fireman_view = false
 	cab_view = false
 	pilot_mode = false
@@ -1742,6 +1746,15 @@ func engine_view():
 	distance = 10
 	pitch = 0.27
 	yaw = -0.44
+
+func tender_view():
+	engine_view()
+	pilot_mode = true
+	tender_mode = true
+	distance = 3.06
+	pitch = .42
+	yaw = .42
+	update_view()
 
 func headlamp_view():
 	engine_view()
@@ -2616,7 +2629,11 @@ func update_view():
 			var docked: Node3D = cars[line.car]
 			focus = cars[0].position.lerp(docked.position,weight)+Vector3.UP*1.25
 			bearing = lerp_angle(bearing,docked.rotation.y,weight)
-		if lamp_mode:
+		if tender_mode:
+			# The tender pivots independently of the cab on curves.
+			focus = cars[1].transform*Vector3(-.08,1.23,0)
+			bearing = cars[1].rotation.y
+		elif lamp_mode:
 			focus = cars[0].transform*Vector3(-1.69,1.691,0.)
 		if cab_view:
 			focus = cars[0].transform*Vector3(0.935,1.431,-0.551 if fireman_view else 0.551)

@@ -23,7 +23,15 @@ func check_trip():
 	key.pressed = true
 	assert(game.tabletop.get_shader_parameter("scenery")==0.0)
 	key.keycode = KEY_W
+	key.shift_pressed = true
 	game._unhandled_input(key)
+	assert(game.follow and game.tender_mode)
+	game.zoom_by(1.5)
+	game.zoom_by(.5)
+	assert(game.distance<3.)
+	key.shift_pressed = false
+	game._unhandled_input(key)
+	assert(not game.tender_mode)
 	assert(game.focus==game.SPOUT)
 	game._unhandled_input(key)
 	assert(game.focus==game.TANK)
