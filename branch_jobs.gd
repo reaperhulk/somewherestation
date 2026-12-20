@@ -33,6 +33,8 @@ func ranked(s) -> Array:
 		var outbound := []
 		var delivery: int = s.parcels.dropoff(trip)
 		if delivery>=0: outbound.append("Deliver "+s.parcels.GOODS[delivery].to_lower())
+		var collects_last := false
+		var finishes_bridge := false
 		var west := []
 		var east := []
 		var through := []
@@ -43,11 +45,15 @@ func ranked(s) -> Array:
 			var shop: int = street.pending(trip)
 			if shop>=0: west.append("Open the "+street.SHOPS[shop].to_lower())
 			var pickup: int = s.parcels.pickup(trip)
-			if pickup>=0: west.append("Collect "+s.parcels.GOODS[pickup].to_lower())
+			if pickup>=0:
+				west.append("Collect "+s.parcels.GOODS[pickup].to_lower())
+				collects_last = s.parcels.total()==9
 			var pipe: int = street.pipes.pending(trip)
 			if pipe>=0: west.append("Hang the %s (%s)"%[street.pipes.NAMES[pipe].to_lower(),street.pipes.NOTES[pipe]])
 		if East.eligible(trip):
-			for tree in s.orchard.picking(trip): east.append("Pick "+s.orchard.FRUIT[tree])
+			var fruit: Array = s.orchard.picking(trip)
+			finishes_bridge = fruit.size()>0 and s.orchard.count()+fruit.size()==6
+			for tree in fruit: east.append("Pick "+s.orchard.FRUIT[tree])
 			var book = s.little.requests
 			var guest: int = book.pending(trip)
 			if guest>=0: visitors.append("Bring "+book.GUESTS[guest]+" to school")
@@ -83,9 +89,41 @@ func ranked(s) -> Array:
 			var list: Array = jobs[train]+common
 			if train in ["east","flyer","flats"]: list.append_array(outbound)
 			var rank := (0 if change else 1000)+list.size()*10-key
-			rows.append({"key":key,"train":train,"items":list,"change":change,"rank":rank})
+			var offer := {"key":key,"train":train,"items":list,"change":change,"rank":rank}
+			# The Limited can collect a parcel, but its westbound leg
+			# prevents it delivering one held at the depot.
+			if collects_last and train in ["west","limited"]: offer.collect = true
+			if delivery>=0 and s.parcels.total()==9 and train in [ordinary,"east","flyer"]:
+				offer.juniper = true
+			if finishes_bridge and train in ["east","limited","flyer"]: offer.flats = true
+			rows.append(offer)
 	rows.sort_custom(func(a,b): return a.rank>b.rank)
 	return rows
+
+# Keep the top compatible train for each destination. A single train
+# that reaches both milestones gets one ticket even if it ranks lower.
+func connections(s) -> Array:
+	if s.parcels.total()!=9 and s.orchard.count() not in [4,5]: return []
+	var plan: int = s.reminder()
+	var west := {}
+	var east := {}
+	for offer in ranked(s):
+		if offer.change or (plan>=0 and offer.key!=plan): continue
+		var parcel: bool = offer.has("collect") or offer.has("juniper")
+		if parcel and offer.has("flats"): return [offer]
+		if parcel and west.is_empty(): west = offer
+		if offer.has("flats") and east.is_empty(): east = offer
+	var tickets := []
+	if west: tickets.append(west)
+	if east: tickets.append(east)
+	return tickets
+
+static func milestone(offer: Dictionary) -> String:
+	if offer.has("collect"):
+		return "Collect the last parcel"+(" and open Cider Flats" if offer.has("flats") else "")
+	if offer.has("juniper"):
+		return "Open Juniper Halt"+(" and Cider Flats" if offer.has("flats") else "")
+	return "Open Cider Flats" if offer.has("flats") else ""
 
 func turn(ui, step: int):
 	page += step
@@ -161,6 +199,12 @@ func ticket(ui):
 	var f: int = selected.key%3
 	ui.heading(TRAINS[selected.train]+"    /    "+TIMES[selected.train]+" seconds")
 	ui.copy("%s passengers    •    %s freight    •    +$%d"%[s.TOWNS[p],s.TOWNS[f],s.pair_quote(p,f)])
+	if selected.has("juniper"):
+		ui.copy("The tenth parcel earns the last reply. Juniper Halt opens on the western bend when you return.")
+	if selected.has("collect"):
+		ui.copy("Bring the last parcel back to Somewhere. Open the map again to book its delivery and open Juniper Halt.")
+	if selected.has("flats"):
+		ui.copy("These apples finish the harvest. When you return, the new bridge carries the east line to Cider Flats.")
 	if ticket_origin=="west":
 		var street = s.bluff_street
 		var shop: int = street.TRAINS.find(selected.key)

@@ -5,6 +5,7 @@ const SLOT = "user://campaign-test.cfg"
 func _init():
 	assert(check_little())
 	assert(check_branch_jobs())
+	assert(check_last_connections())
 	assert(check_players())
 	assert(check_mailbag())
 	assert(check_hill_post())
@@ -3112,4 +3113,55 @@ func check_hill_post() -> bool:
 			var copy = preload("res://hill_post.gd").new()
 			copy.restore(s,bad)
 			assert(copy.dates.is_empty())
+	return true
+
+func last_connection(shop: int, destination: int, waiting: bool, fruit: int, after: bool):
+	var s = work_sample(4)
+	s.celebrated = after
+	if after: s.level = 4
+	s.parcels.ledger = s.parcels.ledger.filter(func(row): return row[0]!=shop or row[3]!=destination)
+	if waiting: s.parcels.ledger.append([shop,35,0,0])
+	s.orchard.dates = [30,31,32,32,33,34]
+	for i in 6:
+		if s.orchard.TRAINS[i]==fruit: s.orchard.dates[i] = 0
+	s.orchard.order = s.orchard.harvest_order()
+	return s
+
+func check_last_connections() -> bool:
+	var board = preload("res://branch_jobs.gd").new()
+	for shop in 5:
+		for town in [1,2]:
+			for waiting in [false,true]:
+				for fruit in [1,3,4,5,7]:
+					for after in [false,true]:
+						var sample = last_connection(shop,town,waiting,fruit,after)
+						var key: int = sample.parcels.COURIERS[shop]*3+town if waiting else sample.bluff_street.TRAINS[shop]
+						var rows: Array = board.connections(sample)
+						assert(rows.size()==(1 if key==fruit else 2))
+						assert(sample.done==0 and sample.manifest==[-1,-1])
+						assert(rows[0].key==key and rows[-1].key==fruit and rows[-1].has("flats"))
+						assert(rows[0].has("juniper")==waiting and rows[0].has("collect")!=waiting)
+						for row in rows:
+							var s = last_connection(shop,town,waiting,fruit,after)
+							assert(not row.change and s.book_pair(row.key/3,row.key%3) and s.serve(2))
+							var fare: int = s.quote()
+							assert(s.dispatch(row.train in ["west","limited"],row.train in ["east","flyer","limited"],false,false,row.train=="flyer")==fare)
+							assert((s.orchard.count()==6)==row.has("flats"))
+							assert((s.parcels.total()==10)==row.has("juniper"))
+							if row.has("collect"): assert(s.parcels.waiting()==shop)
+	var held = last_connection(4,2,true,5,false)
+	held.penciled = [held.day,8]
+	assert(board.connections(held).is_empty())
+	held.penciled = [held.day,5]
+	assert(board.connections(held).size()==1)
+	held.penciled.clear()
+	held.select(1,1)
+	assert(board.connections(held).is_empty() and held.manifest==[-1,1])
+	held.select(1,2)
+	assert(board.connections(held).size()==1 and held.manifest==[-1,2])
+	held.album.selected = 1
+	assert(board.connections(held).is_empty())
+	held.album.selected = -1
+	held.district.pledge = 0
+	assert(board.connections(held).is_empty())
 	return true

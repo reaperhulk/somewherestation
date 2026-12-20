@@ -85,7 +85,14 @@ func build(ui, songs: bool):
 			if s.little.count(): link(ui,players,"The Little Limited","little")
 			if s.little.count()==3: link(ui,players,"The request book","school_book")
 	else:
-		if s.album.selected>=0: ui.copy("Your photograph needs the local train. Close the map and depart with 4.")
+		var tickets: Array = ui.branch_jobs.connections(s)
+		if tickets:
+			var last := row(ui)
+			for ticket in tickets:
+				var title: String = ui.branch_jobs.milestone(ticket)
+				var item = ui.button(last,title,ui.branch_jobs.choose.bind(ui,ticket),ui.RED if s.done==7 else ui.GREEN)
+				item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		elif s.album.selected>=0: ui.copy("Your photograph needs the local train. Close the map and depart with 4.")
 		elif surveyed!=built: ui.copy("Choose a dotted stop to plan the deliveries that open it.")
 		elif s.done==7: ui.copy("Choose a ready stop to check its timetable. Press 4 from the station for the local.")
 		elif laid.has(false): ui.copy("Choose a stop to see its timetable or help open the line. Dotted track shows the survey.")

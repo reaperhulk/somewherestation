@@ -55,6 +55,10 @@ Before the northern and eastern stops open, the map also offers letters for work
 
 Two more stops appear as dotted tracks. After the fifth Bluff Street shop, **Juniper Halt** shows how many of the ten return parcels you’ve delivered. After Cottonwood’s third stamp, **Cider Flats** counts the six apple varieties. Choose either stop to plan the remaining work. When its track turns solid, the same button opens the timetable. The packing house jobs appear beside the other routes, and **Music of the valley** links to *Three Tin Cups* after the third job.
 
+When one train can finish the harvest or deliver the tenth parcel, **A** offers a ticket to open the stop. If the parcel is still at the shop, choose **Collect the last parcel** first and check the map again after the train returns. The shortcuts respect your bookings and today’s penciled plan. Finish a donation or timed photograph first.
+
+Sometimes **Open Juniper Halt and Cider Flats** appears. For example, suppose Elena’s bread rolls are waiting at Somewhere for Silver Bend and the orchard still needs a Hubbardston. Take Cottonwood passengers and Silver Bend freight on the Schoolhouse Run. The coach brings the courier, the boxcar takes the bread and the orchard crew picks the final apple. Both dotted tracks turn solid when you return. Review the ticket before choosing **Book both fares → Fill the tender → Depart**.
+
 Choose **See the whole railway** or press **Home** at the depot to fit the expanded board to the window. The overview adjusts as you resize. Pan, orbit or zoom to keep a custom view.
 
 Once both fares are booked and the tender is full, **Ready** marks the routes you can take. A split booking can light up several choices at once. Choose **Valley Limited** for both stops when eligible. The map never dispatches a train. Press **Esc** from a timetable to return to the map, or **A** while looking at the map to close it. **4** at the depot still takes the local.

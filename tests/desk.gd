@@ -3042,6 +3042,7 @@ func run():
 	await check_mailbag()
 	await check_bend_notes()
 	await check_map()
+	await check_final_connections()
 	await check_flyer()
 	await check_counter()
 	await check_branch_jobs()
@@ -9547,4 +9548,56 @@ func check_hill_post():
 	press("Stop music")
 	game.bend_stop.sync(game)
 	assert(not game.porch_music.playing and counter.angle==0.)
+	ui.close()
+
+func check_final_connections():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.level = 3
+	s.day = 46
+	s.stamps = [3,3,3]
+	s.bluff_street.dates = [3,4,5,6,7]
+	s.orchard.dates = [30,31,32,32,0,34]
+	s.orchard.order = s.orchard.harvest_order()
+	for i in 9:
+		s.parcels.ledger.append([i/2,8+2*i,9+2*i,1+i%2])
+	game.build_shop(3)
+	game.refresh()
+	case_key(KEY_A)
+	assert(not game.flats and not game.bluff.halt_model)
+	await capture("last-connections")
+	press("Collect the last parcel")
+	assert(ui.branch_jobs.selected.key==2 and ui.branch_jobs.selected.train=="west")
+	press("Book both fares")
+	press("Fill the tender")
+	press("Depart")
+	assert(game.moving and game.westbound())
+	game._process(game.bluff.duration+.1)
+	assert(s.parcels.waiting()==4 and s.day==47)
+	case_key(KEY_A)
+	var title := "Open Juniper Halt and Cider Flats"
+	for item in ui.sheet.find_children("*","Button",true,false):
+		if item.text==title: item.grab_focus()
+	await capture("both-stops")
+	press(title)
+	assert(ui.page=="job_ticket" and ui.branch_jobs.selected.key==5)
+	assert(ui.branch_jobs.selected.train=="east" and s.done==0)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas" and root.gui_get_focus_owner().text==title and s.done==0)
+	press(title)
+	press("Book both fares")
+	press("Fill the tender")
+	await capture("both-ticket")
+	var cash: int = s.funds+s.quote()
+	press("Depart")
+	assert(game.branch_line()==game.east and s.funds==cash)
+	game._process(game.east.duration+.1)
+	assert(not game.moving and game.flats and game.bluff.halt_model and s.day==48)
+	case_key(KEY_A)
+	assert(ui.sheet.get_child(2).built==[true,true] and ui.branch_jobs.connections(s).is_empty())
+	await capture("both-open")
 	ui.close()
