@@ -8698,8 +8698,12 @@ func check_departures():
 	press("Play the return journey")
 	assert(counter.song.order==[8,7,6,4,3,1,0,5,2,9])
 	assert(counter.reverse and counter.returned==511 and counter.mesh==full_mesh)
+	# Headless play skips every rendered frame between starting the new
+	# WAV and freeing the station. Let the dummy mixer handle both edges.
+	await create_timer(.15).timeout
 	case_key(KEY_SPACE)
 	assert(not player.playing)
+	await create_timer(.15).timeout
 	ui.controls.hide()
 	game.zoom_by(.8)
 	game.update_view()
@@ -11180,6 +11184,24 @@ func check_opening_days():
 	press("Bound maps")
 	assert(ui.page=="class_book" and ui.class_leaf==0 and atlas.bound()==1)
 	await capture("sunday-book")
+	assert(game.cottonwood.board.leaf==0)
+	press("Hang by the school")
+	assert(game.at_board() and "bound maps" in ui.instruction.text)
+	var frame_mesh: Mesh = game.cottonwood.board.mesh
+	assert(frame_mesh.get_surface_count()==1)
+	var bounds: AABB = game.cottonwood.board.global_transform*frame_mesh.get_aabb()
+	assert(bounds.position.z>1.45 and bounds.end.z<2.26 and bounds.end.x<22.25)
+	assert(bounds.position.y< -.012 and bounds.end.y<1.6)
+	ui.controls.hide()
+	game.update_view()
+	await capture("school-shade")
+	ui.controls.show()
+	game.update_view()
+	case_key(KEY_U)
+	assert(ui.page=="class_book" and ui.class_leaf==0)
+	game.reset_view()
+	game.update_view()
+	assert("bound maps" not in ui.instruction.text)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="class_map" and root.gui_get_focus_owner().text=="Bound maps")
 	for step in 4:
@@ -11195,7 +11217,14 @@ func check_opening_days():
 		ui.open("class_map")
 	assert(atlas.bound()==2)
 	press("Bound maps")
+	assert(ui.class_leaf==1 and game.cottonwood.board.leaf==0)
+	press("Hang by the school")
+	assert(game.at_board() and game.cottonwood.board.leaf==1 and game.cottonwood.board.mesh==frame_mesh)
+	assert(game.camera.is_position_in_frustum(game.cottonwood.board.FOCUS))
+	case_key(KEY_U)
 	assert(ui.class_leaf==1)
+	game.reset_view()
+	game.update_view()
 	var map = ui.sheet.get_children().filter(func(node): return node.get_script()==preload("res://sound_map.gd")).front()
 	var silent: bool = game.muted
 	game.muted = true
@@ -11227,6 +11256,7 @@ func check_opening_days():
 	game.muted = false
 	press("Listen")
 	assert(map.voice.playing and map.walk==0)
+	await create_timer(.15).timeout
 	ui.close()
 	assert(not map.voice.playing and not map.is_processing())
 	game.record_train = false

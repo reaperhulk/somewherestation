@@ -61,6 +61,7 @@ func caption(row: Array) -> String:
 		elif at.x>36: name_text = "Cider Flats"
 		elif at==WORKS_FOCUS: name_text = "Cider Flats crossing"
 		elif at==PLAYERS_FOCUS: name_text = "School musicians"
+		elif at.is_equal_approx(preload("res://school_board.gd").FOCUS): name_text = "School maps"
 		elif at==SCHOOL_FOCUS: name_text = "Cottonwood schoolhouse"
 		elif at.x>16: name_text = "Cottonwood"
 		elif at.x>9: name_text = "East tunnel"

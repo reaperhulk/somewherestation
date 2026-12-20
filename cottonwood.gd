@@ -11,6 +11,7 @@ var recital := [0,0,0]
 var stage := -1
 const Bench = preload("res://seed_bench.gd")
 var bench: Bench
+var board
 var waiting := -1
 var picked := 0
 var crossing := 0
@@ -137,6 +138,12 @@ func tree(p: Vector3, scale_tree: float, tall: bool):
 
 # Read the waybill only at arrival. Rebuild the lots independently of the land.
 func settle(s, dusk: float, arriving := false):
+	var atlas = s.yard.openings.atlas
+	if s.stamps[1]>=2 and atlas.bound():
+		if not board:
+			board = preload("res://school_board.gd").new()
+			add_child(board)
+		board.display(atlas.displayed())
 	if not bench and s.seeds.dates.size(): bench = Bench.new()
 	if bench: bench.settle(self,s.seeds.dates.size(),false)
 	# Leave the unfinished span in place until the train is home and

@@ -38,6 +38,16 @@ var sealed := false
 var dates := []
 var previous := 0
 var echoes := 0
+var favorite := -1
+
+func displayed() -> int:
+	return favorite if favorite>=0 else bound()-1
+
+func hang(ui,chapter: int):
+	if chapter not in range(bound()) or ui.game.moving or ui.s.stamps[1]<2: return
+	favorite = chapter
+	ui.game.store_progress()
+	ui.view(ui.game.board_view)
 
 func title() -> String:
 	return "Sunday atlas    /    Sheet %d    •    %d of 3"%[number+1,dates.size()]
@@ -111,10 +121,10 @@ func advance():
 	if board==solution(): swap_slot(0)
 
 func pack() -> Array:
-	return [number,board,sealed,dates,previous,echoes]
+	return [number,board,sealed,dates,previous,echoes,favorite]
 
 func restore(s,data: Variant):
-	if not data is Array or data.size() not in [5,6]: return
+	if not data is Array or data.size() not in [5,6,7]: return
 	if not data[0] is int or data[0]<0 or data[0]>s.day/3: return
 	if not data[1] is Array or data[1].size()!=6 or not data[2] is bool: return
 	if not data[3] is Array or data[3].size()>3 or not data[4] is int: return
@@ -144,8 +154,11 @@ func restore(s,data: Variant):
 	dates = data[3].duplicate()
 	previous = data[4]
 	echoes = 0
-	if bound()>=2 and data.size()==6 and data[5] is int and data[5] in range(4):
+	if bound()>=2 and data.size()>=6 and data[5] is int and data[5] in range(4):
 		echoes = data[5]
+	favorite = -1
+	if data.size()==7 and data[6] is int and data[6] in range(bound()):
+		favorite = data[6]
 
 func revise(ui, index: int):
 	if index==6:
@@ -232,4 +245,9 @@ func book(ui):
 		map.attach(ui,self)
 	else:
 		ui.copy(ENDINGS[chapter])
-	ui.button(ui.sheet,"Back to the timetable",ui.open.bind("class_map"),ui.INK)
+	var back := HBoxContainer.new()
+	ui.sheet.add_child(back)
+	if ui.s.stamps[1]>=2:
+		var title := "Visit the board" if displayed()==chapter and favorite>=0 else "Hang by the school"
+		ui.button(back,title,hang.bind(ui,chapter),ui.RED).disabled = ui.game.moving
+	ui.button(back,"Back to the timetable",ui.open.bind("class_map"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

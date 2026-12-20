@@ -528,6 +528,8 @@ func update():
 			hint = "5   Town    /    Build the freight office for $%d"%s.COSTS[0]
 			if s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
 		hint = "First train    +$%d    •    "%s.register.total(0)+hint
+	if game.at_board() and not game.moving:
+		hint = "Cottonwood school    •    "+s.yard.openings.atlas.CHAPTERS[game.cottonwood.board.leaf]+"    /    U for bound maps"
 	if game.polka and game.polka.active>=0:
 		hint = "West Wall Polka    /    "+game.polka.captions[game.polka.active]+"    •    Space to stop"
 	if game.nocturne and game.nocturne.active>=0:

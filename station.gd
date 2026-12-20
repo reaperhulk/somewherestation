@@ -654,6 +654,17 @@ func players_view():
 	yaw = -.18
 	update_view()
 
+func at_board() -> bool:
+	return not follow and focus==preload("res://school_board.gd").FOCUS and cottonwood and cottonwood.board
+
+func board_view():
+	reset_view()
+	focus = preload("res://school_board.gd").FOCUS
+	distance = 2.36
+	pitch = .108
+	yaw = -.15
+	update_view()
+
 func school_view():
 	reset_view()
 	focus = view_book.SCHOOL_FOCUS
@@ -1250,6 +1261,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_U and desk.page=="" and at_board() and not event.alt_pressed:
+			service.yard.openings.atlas.read(desk,cottonwood.board.leaf)
+			return
 		if event.keycode==KEY_SPACE and desk.page=="" and desk.guide.at_posters() and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			play_polka()
 			return
@@ -2544,6 +2558,7 @@ func reset_view():
 	pitch = 0.59
 	yaw = -0.31
 
+var board_hint := false
 var last_journey := -1.0
 var last_focus := Vector3.INF
 var last_angles := Vector2.INF
@@ -2847,6 +2862,9 @@ func update_view():
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
+	if board_hint!=at_board():
+		board_hint = at_board()
+		desk.update()
 	fit_rings(view_distance)
 	frame_shadows()
 	last_focus = focus
