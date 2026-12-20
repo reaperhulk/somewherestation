@@ -180,6 +180,14 @@ Once a reply arrives, choose **See the letters at the ticket window**. You can a
 
 The window loads one writer’s artwork at a time. In paired 1280 × 720 Linux software Vulkan captures, opening a letter added one draw call, two visible triangles and no shadow triangles on Eco, Balanced and Ultra. Closing it restored the original counts. Mac frame times remain unmeasured. To update the lettering after editing a reply, run `python3 tests/reply_art.py` from the project root on Linux with Pillow, DejaVu Serif Condensed and URW Base 35 fonts installed.
 
+### The Reading Room
+
+After all three replies arrive, open **Copy No. 61** and press **R**. From the station the full shortcut is **Shift A**, **N**, **C**, **R**. Choose **1** for the barber’s porch in Red Bluff, **2** for the school cloakroom in Cottonwood or **3** for the infirmary gallery in Silver Bend. Use **Esc** from the map to change your mind before the first matching departure.
+
+The readers go home in the order they wrote back. Send the barber’s mirror, Mrs. Reed’s bench and the nurse’s lamp to your chosen room. Each load needs the train and both fares shown on the map. Other trains can run in between. Your pass bookmark follows the work and each delivery adds a dated story.
+
+From the next day on, a rotating reader pays **$8 extra** for a coach home and freight to the reading room. The order repeats every three days even if you skip a fare. Open the room and choose **Today** to see the train, or book the same pair on any regular service. The bonus appears in the quote and the train register. Photographs and donations pause room deliveries and exclude the bonus.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.

@@ -173,6 +173,7 @@ func tag(s, p: int, f: int) -> String:
 		return "Juniper" if juniper_job(s,p*3+f) else "Regular"
 	if s.district.pledge>=0:
 		return "Story" if s.district.assignment()==f else "Donation"
+	if s.room_pay(p,f): return "Newspapers"
 	if s.supper.matches(s,p,f): return "Supper"
 	if s.cider.rides(s,p,f): return "Cider order"
 	if s.makers.available(p,f): return "Stall" if p==f else "Market"

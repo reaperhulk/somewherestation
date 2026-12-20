@@ -696,3 +696,65 @@ func check_printer():
 	damaged.restore(s,[0,[48]])
 	assert(damaged.route==-1)
 	print("Copy No. 61 checked all six circuits, 18 replies and damaged postmarks")
+	assert(check_reading_rooms())
+
+func check_reading_rooms() -> bool:
+	var s = preload("res://service.gd").new()
+	var proof = s.register.proof
+	var book = proof.press.copy_61
+	s.day = 54
+	var room_type = preload("res://reading_room.gd")
+	for invalid in [[0,[]],["1",[]],[0,[50,52]],[0,[51,51]],[-1,[]],[3,[]],[0,[54]],[1,[50,51,52,53]]]:
+		book.room.restore(s,invalid)
+		assert(book.room.host<0)
+	book.days = [48,49,50]
+	book.route = 0
+	for invalid in [[],[1,1],["1",[]],[0,[50,52]],[0,[51,51]],[-1,[]],[3,[]],[0,[54]],[1,[50,51,52,53]]]:
+		book.room.restore(s,invalid)
+		assert(book.room.host<0)
+	s.register.entries = [{"day":51,"pair":[1,0],"train":"local"}]
+	book.room.restore(s,[0,[51]])
+	assert(book.room.host<0)
+	s.register.entries.clear()
+	for route in 6:
+		book.route = route
+		for host in 3:
+			var room = room_type.new()
+			book.room = room
+			room.restore(s,[host,[]])
+			s.day = 51
+			for i in 3:
+				var key: int = room.today(book,s.day)
+				var train: String = room.LINES[key]
+				assert(key%3==host and key/3==book.ROUTES[route][(i+1)%3])
+				assert(key in proof.SERVICES[train])
+				s.manifest = [key/3,key%3]
+				room.deliver(s,"local",[])
+				s.album.selected = 0
+				room.deliver(s,train,[])
+				s.album.selected = -1
+				assert(room.days.size()==i)
+				book.deliver(s,train,[])
+				assert(room.days.back()==s.day)
+				s.day += 1
+			var copy = room_type.new()
+			copy.restore(s,[host,room.days])
+			assert(copy.host==host and copy.days==[51,52,53])
+			for day in range(54,60):
+				s.day = day
+				var total := 0
+				for key in 9:
+					var charges := {}
+					s.pair_quote(key/3,key%3,charges)
+					total += charges.get("Reading room",0)
+					assert(charges.has("Reading room")==(key==room.ticket(book,day%3)))
+				assert(total==room.FEE)
+				var key: int = room.today(book,day)
+				s.album.selected = 0
+				assert(not s.room_pay(key/3,key%3))
+				s.album.selected = -1
+				s.district.pledge = 0
+				assert(not s.room_pay(key/3,key%3))
+				s.district.pledge = -1
+	print("Reading rooms checked 18 opening orders and two rounds of fares")
+	return true

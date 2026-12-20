@@ -37,6 +37,7 @@ const ENDINGS := [
 	"The nurse put the sheet on wheels. It makes the rounds after supper, stopping longest at bed six.",
 	"The night nurse folded a little lamp shade. Three towns’ worth of handwriting lit up on the ceiling."
 ]
+var room := preload("res://reading_room.gd").new()
 var route := -1
 var days := []
 
@@ -69,6 +70,9 @@ func restore(s,data: Variant):
 	days = data[1].duplicate()
 
 func deliver(s,train: String,notes: Array):
+	if days.size()==3:
+		room.deliver(s,train,notes)
+		return
 	var key: int = s.manifest[0]*3+s.manifest[1]
 	if not due(key) or train!=TRAINS[key]: return
 	days.append(s.day)
@@ -113,5 +117,9 @@ func page(ui):
 		elif days.size()==3:
 			ui.label(ui.sheet,"THE SIXTY-FIRST COPY    /    "+ui.s.TOWNS[ROUTES[route][0]].to_upper(),19,ui.GREEN,true)
 			ui.copy(ENDINGS[route])
-		ui.button(ui.sheet,"See the letters at the ticket window",ui.view.bind(ui.game.replies_view))
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		ui.button(row,"See the letters at the ticket window",ui.view.bind(ui.game.replies_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if days.size()==3:
+			ui.button(row,"The Reading Room    /    R",ui.open.bind("reading_room"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"The Penny Whistle    /    Esc",ui.open.bind("press_run"),ui.INK)

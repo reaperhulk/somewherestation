@@ -128,7 +128,15 @@ func railway(ui) -> Array:
 		return ["The Traveling Press",n,3,"press_run","Mend the ticket for "+press.LOAD[n],"pass"]
 	var letters = press.copy_61
 	var n: int = letters.days.size()
-	if n==3: return ["Copy No. 61",3,3,"copy_61","Read the three replies at the ticket window","pass"]
+	if n==3:
+		var room = letters.room
+		if room.host<0: return ["Copy No. 61",3,3,"copy_61","Read the replies   •   R to choose a reading room","pass"]
+		var at: int = room.days.size()
+		var next_key: int = room.today(letters,s.day)
+		if at<3 and booked==next_key:
+			return ticket_row(ui,"The Reading Room",at,3,room.LINES[next_key],next_key)
+		var tip: String = "Send "+room.LOADS[next_key/3]+" to "+s.TOWNS[room.host] if at<3 else "Today   •   "+letters.READERS[next_key/3]+" sponsors fresh papers"
+		return ["The Reading Room",at,3,"reading_room",tip,"pass"]
 	if letters.route<0: return ["The Penny Whistle",3,3,"press_run","Read the first issue and choose a circuit for Copy No. 61","pass"]
 	var key: int = letters.key_at(n,letters.route)
 	if not n or booked==key:

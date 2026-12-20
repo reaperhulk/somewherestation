@@ -7,7 +7,8 @@ const LIMIT := 7
 # Exhibition and telegraph pay on mutually exclusive town pairs.
 # A quilt replaces lost property and can only go on a same-town train.
 # A sealed cider cask has its own fee.
-const MAX_CHARGES := 15
+# The reading room can sponsor any paid pair after Copy No. 61.
+const MAX_CHARGES := 16
 # A stall opening follows all quilts and also needs a same-town train.
 # Market parcels may add a note alongside a reunion and a photograph.
 # A lantern score can travel alongside the other jobs.
@@ -120,6 +121,10 @@ func valid(row: Variant, today: int) -> bool:
 		if not row.pair[i] is int or row.pair[i] not in range(3) or not valid_text(row.loads[i],64):
 			return false
 	if not row.charges is Dictionary or row.charges.size()>MAX_CHARGES or not row.charges.has_all(["Passengers","Freight"]):
+		return false
+	# Older rows still have a fifteen-line ceiling. The extra line is
+	# reserved for a paid subscription, never an arbitrary surcharge.
+	if row.charges.size()==MAX_CHARGES and row.charges.get("Reading room")!=preload("res://reading_room.gd").FEE:
 		return false
 	for key in row.charges:
 		if not valid_text(key,40) or not row.charges[key] is int or row.charges[key] not in range(1000):

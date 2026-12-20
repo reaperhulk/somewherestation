@@ -27,12 +27,15 @@ func show_pass(ui,train := "",key := -1):
 	var press_run: bool = proof.press.due(proof,key)
 	var circuit = proof.press.copy_61
 	var letter: bool = circuit.due(key)
+	var room = circuit.room
+	var delivery: bool = key>=0 and room.today(circuit,s.day)==key
 	var next: String = book.homeward()
 	var title := "Ride the pass    /    %d of 9 punched"%book.punches.size()
 	if next: title = "Second crossings    /    Return %d of 9"%(book.crossings.size()+1)
 	if proof.printed: title = "The Printer’s Nine    /    "+ui.branch_jobs.TRAINS[train]
 	if press_run: title = "The Traveling Press    /    "+ui.branch_jobs.TRAINS[train]
 	if letter: title = "Copy No. 61    /    "+ui.branch_jobs.TRAINS[train]
+	if delivery: title = "The Reading Room    /    "+ui.branch_jobs.TRAINS[train]
 	ui.heading(title)
 	var options := {}
 	var cargo := {}
@@ -40,7 +43,9 @@ func show_pass(ui,train := "",key := -1):
 	for line in book.LINES:
 		if proof.printed:
 			if line!=train: continue
-			if letter:
+			if delivery:
+				if room.LINES[key]!=line: continue
+			elif letter:
 				if circuit.TRAINS[key]!=line: continue
 			elif proof.lines[key]!=line or (proof.days[key] and not press_run): continue
 		elif line!=next and book.punches.has(line): continue
@@ -56,7 +61,10 @@ func show_pass(ui,train := "",key := -1):
 		indexes[line] = maxi(0,keys.find(key if line==train else s.reminder()))
 		options[line] = true
 		cargo[line] = keys[indexes[line]]%3
-	if letter:
+	if delivery:
+		var load_name: String = room.LOADS[key/3] if room.days.size()<3 else "fresh papers"
+		ui.copy("%s rides to %s. Send %s to %s."%[circuit.READERS[key/3],s.TOWNS[key/3],load_name,s.TOWNS[key%3]])
+	elif letter:
 		ui.copy("%s rides to %s. Send “%s” to %s for a reply."%[circuit.READERS[key/3],s.TOWNS[key/3],circuit.TITLES[circuit.column(proof,key/3)],s.TOWNS[key%3]])
 	elif press_run:
 		var index: int = proof.press.dates.size()
@@ -81,12 +89,13 @@ func show_pass(ui,train := "",key := -1):
 		diary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		diary.custom_minimum_size.y = 158
 	if proof.printed:
-		ui.label(rows,"The Penny Whistle" if press_run or letter else "Red Bluff Gazette",23,ui.INK,true)
-		ui.label(rows,"L E T T E R S    T O    T H E    E D I T O R" if letter else "P R I N T E D    T I M E T A B L E",16,ui.RED)
+		ui.label(rows,"The Penny Whistle" if press_run or letter or delivery else "Red Bluff Gazette",23,ui.INK,true)
+		ui.label(rows,"R E A D I N G    R O O M" if delivery else "L E T T E R S    T O    T H E    E D I T O R" if letter else "P R I N T E D    T I M E T A B L E",16,ui.RED)
 		ui.label(rows,s.request(0,key/3),19,ui.GREEN)
 		ui.label(rows,s.request(1,key%3),19,ui.GREEN)
 		var progress := "%d of 9 trains dispatched"%proof.count()
 		if press_run: progress = "Ticket %d of 3"%(proof.press.dates.size()+1)
+		if delivery: progress = "Load %d of 3"%(room.days.size()+1) if room.days.size()<3 else "Includes $%d sponsorship"%room.FEE
 		if letter: progress = "Letter %d of 3"%(circuit.days.size()+1)
 		ui.label(rows,progress,17,ui.INK)
 	for line in options:
@@ -131,7 +140,8 @@ func show_pass(ui,train := "",key := -1):
 	else:
 		chart.hide()
 		for line in changes: ui.copy(pass_page.NEEDS[line])
-	if letter: ui.button(ui.sheet,"Back to the letters    /    Esc",ui.open.bind("copy_61"),ui.INK)
+	if delivery: ui.button(ui.sheet,"The Reading Room    /    Esc",ui.open.bind("reading_room"),ui.INK)
+	elif letter: ui.button(ui.sheet,"Back to the letters    /    Esc",ui.open.bind("copy_61"),ui.INK)
 	elif press_run: ui.button(ui.sheet,"Back to the ticket    /    Esc",ui.open.bind("press_run"),ui.INK)
 	elif proof.printed: ui.button(ui.sheet,"Back to the timetable    /    Esc",ui.open.bind("proof"),ui.INK)
 	else: ui.button(ui.sheet,"Back to the station    /    Esc",ui.close,ui.INK)

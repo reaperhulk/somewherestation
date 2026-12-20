@@ -16,6 +16,13 @@ render_gallery() {
     -s tests/ground_budget.gd -- --integration --balanced-only 2>&1 | tee build/ground.log
   grep -q 'Terrain comparisons passed' build/ground.log
   if grep -q 'ERROR:' build/ground.log; then exit 1; fi
+  # Check the completed newspaper chapter at the minimum window size.
+  timeout 300 godot --audio-driver Dummy --disable-vsync --resolution 1280x720 \
+    -s tests/booking.gd -- --integration --pictures --view=copy-letters \
+    --view=room-invite --view=room-train --view=room-open 2>&1 | tee build/booking-gallery.log
+  grep -q 'Booking tests passed' build/booking-gallery.log
+  if grep -q 'ERROR:' build/booking-gallery.log; then exit 1; fi
+  for shot in copy-letters room-invite room-train room-open; do test -s "build/$shot.png"; done
   render_desk build/town.log
   python3 tests/review.py
 }

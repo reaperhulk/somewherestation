@@ -5768,6 +5768,9 @@ func check_market_register():
 	var row: Dictionary = s.register.entries[0].duplicate(true)
 	assert(row.charges.size()==15 and amount==289 and row.charges["Cider order"]==12)
 	var extra: Dictionary = row.duplicate(true)
+	extra.charges["Reading room"] = 8
+	assert(s.register.valid(extra,s.day))
+	extra.charges.erase("Reading room")
 	extra.charges["Unexpected charge"] = 1
 	assert(not s.register.valid(extra,s.day))
 	assert(s.save_game(slot,1)==OK and s.restore(slot)==1)

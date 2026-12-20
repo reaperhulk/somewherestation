@@ -786,6 +786,7 @@ func open(which: String):
 			s.players.review(self)
 		"line_plan": line_plan.page(self)
 		"proof": s.register.proof.page(self,proof_cells)
+		"reading_room": s.register.proof.press.copy_61.room.page(self)
 		"copy_61": s.register.proof.press.copy_61.page(self)
 		"press_run": s.register.proof.press.page(self,proof_cells)
 		"pass_trips":
@@ -1517,6 +1518,9 @@ func open(which: String):
 		west_focus.grab_focus()
 	elif previous=="line_plan" and sheet.get_child(-1) is BookingPreview:
 		sheet.get_child(-1).picks[line_plan.row_index].grab_focus()
+	elif page=="reading_room":
+		var room = s.register.proof.press.copy_61.room
+		choices[room.host if choices.size()==4 and room.host>=0 else 0].grab_focus()
 	elif page=="copy_61":
 		var circuit = s.register.proof.press.copy_61
 		choices[circuit.route if choices.size()==7 and circuit.route>=0 else 0].grab_focus()

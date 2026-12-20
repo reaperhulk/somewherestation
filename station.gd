@@ -1628,7 +1628,15 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
+		if desk.page=="reading_room" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var room = service.register.proof.press.copy_61.room
+			if event.keycode==KEY_ESCAPE: desk.open("copy_61")
+			elif not room.days and event.keycode in range(KEY_1,KEY_3+1): room.pick(desk,event.keycode-KEY_1)
+			return
 		if desk.page=="copy_61" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_R and service.register.proof.press.copy_61.days.size()==3:
+				desk.open("reading_room")
+				return
 			var circuit = service.register.proof.press.copy_61
 			if event.keycode==KEY_ESCAPE: desk.open("press_run")
 			elif not circuit.days and event.keycode in range(KEY_1,KEY_6+1): circuit.pick(desk,event.keycode-KEY_1)
@@ -1648,7 +1656,8 @@ func _unhandled_input(event):
 			return
 		if desk.page=="pass_trips" and event.keycode==KEY_ESCAPE and service.register.crossings.size()==9:
 			var press = service.register.proof.press
-			if press.copy_61.due(desk.pass_key): desk.open("copy_61")
+			if desk.pass_key>=0 and press.copy_61.room.today(press.copy_61,service.day)==desk.pass_key: desk.open("reading_room")
+			elif press.copy_61.due(desk.pass_key): desk.open("copy_61")
 			else: desk.open("press_run" if press.solved else "proof")
 			return
 		if desk.page=="line_stories":
