@@ -11,6 +11,7 @@ const RED := "87231b"
 const STACK_IRON := .56
 const STACK_BAND := .58
 const STACK_MESH := .60
+const JACKET := .64
 const DOME_ENAMEL := .66
 const NUMBER_FACE := .76
 const CAB_TIN := 254./255.
@@ -417,17 +418,21 @@ func air_pump(tool: SurfaceTool, reduced: bool):
 		var y := .042+.03*i
 		rows.append_array([[y,.098,IRON],[y+.009,.098,BLACK],[y+.018,.081,BLACK]])
 	rows.append_array([[.192,.081,BRONZE],[.2,.103,IRON],[.22,.103,BRONZE],
-		[.226,.038,GILT],[.245,.015,"c0aca1"],[.298,.015,BRONZE],
-		[.298,.099,GILT],[.315,.099,IRON],[.323,.089,STEEL],
+		[.226,.038,GILT],[.245,.015,"f4dfc9"],[.309,.015,BRONZE],
+		[.309,.099,GILT],[.32,.099,IRON],[.323,.089,STEEL,JACKET],
 		[.468,.089,BRONZE],[.474,.102,GILT],[.491,.102,IRON],
-		[.509,.067,BRONZE],[.509,.038,GILT],[.546,.038,BRONZE],[.554,0.]])
-	spin(tool,0.,rows,10,frame)
+		[.491,.056,BRONZE],[.509,.038,GILT],[.538,.038,BRONZE],[.545,0.]])
+	spin(tool,0.,rows,12,frame)
+	# Six hex heads sit on the flat annulus, clear of the oil cup.
+	for index in 6:
+		var seat := Vector3(.078,.491,0.).rotated(Vector3.UP,index*TAU/6)
+		spin(tool,0.,[[0.,.011,BRONZE],[.011,.011,GILT],[.011,0.]],6,frame.translated_local(seat))
 	# The brass collar slides between the two gland faces.
 	moving_part = .98
 	spin(tool,0.,[[.246,.014,BRONZE],[.249,.027,GILT],[.258,.027,BRONZE],[.261,.014]],8,frame)
 	moving_part = 1.
 	for x in [-.076,.076]:
-		spin(tool,x,[[.218,.012,IRON],[.307,.012]],6,frame)
+		spin(tool,x,[[.218,.012,IRON],[.317,.012]],6,frame)
 	# Exhaust stub into the smokebox and copper return to the cab.
 	var exhaust := Transform3D(Basis(Vector3.RIGHT,-PI/2),PUMP+Vector3.UP*.397)
 	spin(tool,0.,[[.075,.027,BRONZE],[.173,.027,GILT],[.18,.042,IRON],[.207,.042]],8,exhaust)

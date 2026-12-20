@@ -200,6 +200,7 @@ func check_trip():
 		# One shared row per brass crown. Only the close red barrels
 		# should carry the lining tag, clear of the swinging bell.
 		var joins := 0
+		var jacket := 0
 		var enamel := 0
 		var screen := 0
 		for i in tags.size():
@@ -215,6 +216,11 @@ func check_trip():
 				var n: Vector3 = surface[Mesh.ARRAY_NORMAL][i]
 				assert(n.dot((p-axis).normalized())>.999)
 				joins += 1
+			if absf(tags[i].a-metal.JACKET)<.005:
+				var offset: Vector3 = p-metal.PUMP
+				assert(is_equal_approx(Vector2(offset.x,offset.z).length(),.089))
+				assert(is_equal_approx(offset.y,.323) or is_equal_approx(offset.y,.468))
+				jacket += 1
 			if absf(tags[i].a-metal.DOME_ENAMEL)<.005:
 				assert(is_equal_approx(p.y,1.711) or is_equal_approx(p.y,1.873))
 				assert(is_equal_approx(Vector2(p.x-axis.x,p.z).length(),.161))
@@ -222,6 +228,7 @@ func check_trip():
 		assert(screen==(17 if shell==casting else 0))
 		assert(joins==(32 if shell==casting else 20))
 		assert(enamel==(64 if shell==casting else 0))
+		assert(jacket==(24 if shell==casting else 0))
 		var crown_indices := 0
 		var lid_indices := 0
 		for index in surface[Mesh.ARRAY_INDEX]:
@@ -274,8 +281,23 @@ func check_trip():
 			if pos.y<2.042:
 				var crown := lerpf(.185,.147,clampf(inverse_lerp(1.922,1.992,pos.y),0.,1.))
 				assert(Vector2(pos.x-pin.x,pos.z).length()>crown)
-	var compressor := 10*65+48+24+48+72+36+60
+	var pump_body := 12*65
+	var nuts := 6*18
+	var compressor := pump_body+nuts+48+24+48+72+36+60
 	assert(brass.size()/3==pump_start+compressor)
+	# Every head must fit on the flat flange, outside the central oil cup.
+	var head_start := pump_start+pump_body
+	for v in brass.slice(head_start*3,(head_start+nuts)*3):
+		var offset: Vector3 = v-metal.PUMP
+		var radius := Vector2(offset.x,offset.z).length()
+		assert(radius>.056 and radius<.102*cos(PI/12))
+		assert(is_equal_approx(offset.y,.491) or is_equal_approx(offset.y,.502))
+	# The collar stays between the gland faces even at maximum lift.
+	var collar := head_start+nuts
+	for v in brass.slice(collar*3,(collar+48)*3):
+		var offset: Vector3 = v-metal.PUMP
+		assert(offset.y>.245 and offset.y+.035<.309)
+		assert(Vector2(offset.x,offset.z).length()<.076-.012)
 	# Both casts sit on the running board and fit inside the valve chest width.
 	for points in [far.slice(-54*3),brass.slice(pump_start*3)]:
 		var bounds := AABB(points[0],Vector3.ZERO)
@@ -308,7 +330,7 @@ func check_trip():
 				assert(offset.length()>0.29 and offset.length()<0.302)
 				band |= 1<<posmod(floori(Vector2(offset.x,offset.z).angle()*16/TAU),16)
 			elif i>=pump_start*3:
-				if i<(pump_start+650)*3:
+				if i<head_start*3:
 					assert(Vector2(v.x-metal.PUMP.x,v.z-metal.PUMP.z).length()<.107)
 			elif i>=rail_start*3:
 				var outward := v.z*(-1 if i<(rail_start+per_rail)*3 else 1)
@@ -1663,6 +1685,19 @@ func check_linkage(game) -> bool:
 		key.pressed = true
 		game._unhandled_input(key)
 		assert(game.rod_view==i and game.running_gear and game.follow)
+		if i==3:
+			# A ray from the raised collar must pass below the steam flange.
+			var hud: bool = game.desk.controls.visible
+			var metal = game.cars[0].metalwork
+			for visible in [false,true]:
+				game.desk.controls.visible = visible
+				game.update_view()
+				var eye: Vector3 = metal.to_local(game.camera.get_camera_transform().origin)-metal.PUMP
+				var run := Vector2(eye.x,eye.z).length()
+				var height := .258+.035
+				assert(height+(.099-.024)*(eye.y-height)/(run-.024)<.309)
+			game.desk.controls.visible = hud
+			game.update_view()
 		assert(game.focus.is_equal_approx(game.cars[0].transform*game.ROD_FOCUS[i]))
 		var slot: Array = game.view_book.snapshot(game)
 		assert(slot[0]==[3,18,19,21,22][i] and game.view_book.valid(slot))

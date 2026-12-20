@@ -18,7 +18,7 @@ void vertex() {
 	if (COLOR.a>.54 && COLOR.a<.61) {
 		finish = COLOR.a<.57 ? 5. : (COLOR.a<.59 ? 6. : 7.);
 	} else if (COLOR.a>.62 && COLOR.a<.70) {
-		finish = 4.;
+		finish = COLOR.a<.65 ? 9. : 4.;
 	} else if (COLOR.a>.71 && COLOR.a<.73) {
 		finish = 8.;
 	} else if (COLOR.a>.99 && COLOR.a<.999) {
@@ -101,6 +101,34 @@ void fragment() {
 		EMISSION += tin*(.08+.28*gold);
 		METALLIC = .55;
 		ROUGHNESS = .48+.16*wear-.19*gold-.12*head;
+	} else if (finish==9.) {
+		// Blued steam jacket. The maker's sunrise faces the running board.
+		vec2 p = vec2(casting.x+1.269,casting.y-1.3615);
+		float aa = clamp(.55*length(fwidth(p)),.0003,.013);
+		float fine = 1.-smoothstep(.002,.007,aa);
+		vec4 grain = texture(rolled,p*3.7+casting.z);
+		float edge = .0725-abs(p.y);
+		float rules = min(abs(edge-.009)-.0018,abs(edge-.015)-.0007);
+		vec2 q = vec2(p.x,p.y*1.32);
+		float radius = length(q);
+		float rim = min(abs(radius-.054)-.002,abs(radius-.048)-.0008);
+		vec2 sky = vec2(abs(q.x),q.y+.008);
+		float sun = max(length(sky)-.017,-sky.y);
+		float rays = abs(sky.x*.7071-sky.y*.7071);
+		rays = min(rays,min(sky.x,min(abs(sky.x*.92388-sky.y*.38268),abs(sky.x*.38268-sky.y*.92388))));
+		rays = max(max(.022-length(sky),length(sky)-.041),max(.003-sky.y,rays-.0017));
+		float lake = max(abs(q.y+.009)-.0017,abs(q.x)-.038);
+		lake = min(lake,max(abs(q.y+.017)-.0015,abs(q.x)-.028));
+		lake = min(lake,max(abs(q.y+.025)-.0012,abs(q.x)-.017));
+		float gold = (1.-smoothstep(-aa,aa,min(rules,min(rim,min(rays,min(lake,sun))))))*fine;
+		float wear = smoothstep(.42,.93,grain.a);
+		vec3 paint = mix(vec3(.05,.083,.088),vec3(.032,.012,.014),1.-smoothstep(.051-aa,.051+aa,radius));
+		paint *= (.31+1.42*grain.r)*(.42+.58*smoothstep(0.,.033,edge));
+		paint = mix(paint,vec3(.97,.58,.17)*(.68+.66*grain.r),gold*(1.-.44*wear));
+		polished_metal(paint,reflection.y,ALBEDO,EMISSION);
+		EMISSION += paint*.21;
+		METALLIC = .44+.23*gold;
+		ROUGHNESS = .38+.24*wear-.11*gold;
 	} else if (finish==8.) {
 		// Draw the slotted brass chimney and its spun rain cap in the
 		// same opaque surface. Fade the slots before they alias.

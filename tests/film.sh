@@ -12,6 +12,7 @@ film_train() {
   if [ "$clip" = windows ]; then script=tests/windows_film.gd; fi
   if [ "$clip" = scenic ]; then script=tests/scenic_film.gd; fi
   if [ "$clip" = hoist ]; then script=tests/hoist_film.gd; fi
+  if [ "$clip" = pump ]; then script=tests/pump_film.gd; fi
   if [ "$clip" = bird-air ]; then script=tests/bird_film.gd; fi
   if [ "$clip" = water ]; then script=tests/water_film.gd; fi
   timeout 400 godot --resolution 960x540 --write-movie build/${clip}.avi --fixed-fps 24 -s "$script" -- --integration "$@" 2>&1 | tee build/${clip}.log
@@ -23,6 +24,7 @@ film_train() {
   if [ "$clip" = windows ]; then grep -q "Windows film finished" build/windows.log; fi
   if [ "$clip" = scenic ]; then grep -q "Scenic film finished" build/scenic.log; fi
   if [ "$clip" = hoist ]; then grep -q "Hoist film finished" build/hoist.log; fi
+  if [ "$clip" = pump ]; then grep -q "Pump film finished" build/pump.log; fi
   if [ "$clip" = bird-air ]; then grep -q "Bird film finished" build/bird-air.log; fi
   if [ "$clip" = water ]; then grep -q "Water film finished" build/water.log; fi
   # Movie Maker also writes a frame as the scene tree quits. The
@@ -38,6 +40,7 @@ film_train() {
   if [ "$clip" = shadow ]; then trim=(-t 18); fi
   if [ "$clip" = scenic ]; then trim=(-t 14); fi
   if [ "$clip" = hoist ]; then trim=(-t 6); fi
+  if [ "$clip" = pump ]; then trim=(-t 5); fi
   if [ "$clip" = bird-air ]; then trim=(-t 12); fi
   ffmpeg -loglevel error -y -i build/${clip}.avi "${chapters[@]}" "${trim[@]}" -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/${clip}.mp4
   test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/${clip}.mp4)" = aac
@@ -63,6 +66,7 @@ if (( $# )); then
       --scenic) film_train scenic --eco ;;
       --hoist) film_train hoist --eco ;;
       --set-in-type) film_type ;;
+      --pump) film_train pump ;;
       --bird-air) film_train bird-air --eco ;;
       --mirror) film_train mirror ;;
       --boarding) film_train boarding ;;
