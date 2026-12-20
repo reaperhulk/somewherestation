@@ -131,6 +131,7 @@ var buttons := []
 var darkroom := preload("res://darkroom.gd").new()
 var desk := preload("res://desk.gd").new()
 var display := preload("res://display_options.gd").new()
+var nocturne
 var porch_music := preload("res://porch_music.gd").new()
 var quality := 1
 var args := OS.get_cmdline_user_args()
@@ -1246,6 +1247,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_SPACE and desk.page=="" and focus==desk.guide.seal_center(9) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			play_nocturne()
+			return
 		if desk.page in ["review","canyon","canyon_bag","harvest","flyer"] and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			toggle_sound()
 			var origin := desk.map_return
@@ -1937,6 +1941,17 @@ func clock_view():
 	pitch = 0.06
 	yaw = -0.34 if keeper else -0.16
 	update_view()
+
+func play_nocturne():
+	if nocturne:
+		if porch_music.stream==nocturne.tune: porch_music.silence()
+		nocturne.sync(self)
+		return
+	if moving or porch_music.unavailable(self) or not service.postmarks.rounds.count(): return
+	seal_view()
+	nocturne = preload("res://nocturne.gd").new(service.postmarks.rounds)
+	porch_music.begin(self,nocturne.tune)
+	nocturne.sync(self)
 
 func seal_view():
 	reset_view()
@@ -2854,6 +2869,7 @@ func _process(delta):
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if nocturne: nocturne.sync(self)
 	if scenery.counter.song: scenery.counter.sync_song(self)
 	if service.relay.performance: service.relay.sync(porch_music,cars[1].bunker)
 	if special is FirstBells:

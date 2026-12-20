@@ -998,6 +998,8 @@ For [The spare key](docs/round-letter.png), begin with the Red Bluff bag. Send R
 
 If the bag is elsewhere, **Preview the bag transfer** shows how to bring it back. A donation leaves the mail at the depot. You can switch letters, put one aside or take unrelated trips without losing a passage. Each finished letter adds a point to [Edith’s gold seal](docs/round-gold.png). Open any finished letter to visit it.
 
+On a finished letter, choose **Play Post Office Nocturne**. The [gold seal](docs/round-song.png) lights up in the order the letters came home. Edith plays hammered strings, Inés plays flute and Mr. Bell plays reed. The first return gives you a six-second miniature. All six make a [21-second nocturne](docs/nocturne.mp3). All the points you’ve earned light up together at the close. Press **Space** in the seal close-up to stop or replay. Leaving the view ends the performance. Playback follows the Station music setting and respects mute.
+
 ### The Copper Hotel
 
 Collect all three railway mail replies, then choose **Town → Copper Hotel**. Furnish upstairs rooms in any order. Each room needs a single investment and can host as many stays as you like.
@@ -1415,6 +1417,8 @@ The Linux sound test covers both pencil marks, page turns, punches, unfolding, o
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
 Run `python3 tests/pass_art.py` to set the conductor’s pass. Its punched cells expose the counter through twelve-sided holes. The counter reuses the same mesh between punches. Turning the pass swaps its printed face. A nine-bit mask selects plain or stamped artwork at each cutout without adding geometry or another draw. A 1280 × 720 Balanced check at dusk on Linux software Vulkan recorded 12 camera draw calls and 41,502 visible primitives on each face. At 960 × 540 on Linux software Vulkan, twelve paired images across Eco, Balanced and Ultra showed unchanged draw calls with and without the paper. Four punches added 114 primitives and the complete card added 224. The card shares the counter’s eight-unit visibility limit. These measurements do not predict Mac frame times.
+
+Run `python3 tests/nocturne_music.py` with NumPy and FFmpeg to regenerate the seven stereo phrases and the listening copy. Keep the 24 kHz WAV import uncompressed. Each phrase spans two bars of 6/8 at 80 dotted quarter notes per minute.
 
 Run `python3 tests/pass_music.py` to regenerate the ten stereo bars and both listening copies. Keep the WAV import uncompressed so the game can splice whole bars on demand. Playback follows the Station music setting. To record the full ticket on Linux, run `bash tests/film.sh --windows` with a display. It checks the active punch against the playback clock, then verifies the 480 frames, ten chapters and stereo mix against the listening copy.
 

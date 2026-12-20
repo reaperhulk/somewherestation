@@ -147,5 +147,7 @@ func page(ui):
 			if active==i: ui.button(ui.sheet,"Preview the bag transfer" if move else "Preview the next train",ui.preview_route.bind(key),ui.RED)
 		ui.button(ui.sheet,"Set this letter aside" if active==i else ("Switch to this letter" if active>=0 else "Put in the mailbag"),carry.bind(ui,i),ui.GREEN if active==i else ui.RED)
 	else:
+		if not ui.game.porch_music.unavailable(ui.game) and not ui.game.moving:
+			ui.button(ui.sheet,"Play Post Office Nocturne    /    %d of 6"%count(),ui.view.bind(ui.game.play_nocturne),ui.RED)
 		ui.button(ui.sheet,"Visit the gold seal",ui.view.bind(ui.game.seal_view))
 	ui.button(ui.sheet,"Back to round-robin letters",ui.open.bind("round_letters"),ui.INK)

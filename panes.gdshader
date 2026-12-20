@@ -13,6 +13,7 @@ uniform int bottles = 0;
 uniform vec3 charts;
 uniform int postmarks = 0;
 uniform int round_letters = 0;
+uniform vec2 nocturne = vec2(0.);
 varying vec2 pane;
 varying vec2 extent;
 varying float warmth;
@@ -234,6 +235,7 @@ void fragment() {
 				dye = vec3(0.49,0.115,0.016);
 				gem = 1.-smoothstep(0.032-blur,0.046+blur,min(abs(at.x),abs(at.y))+r*0.21);
 			}
+			float glow = 0.;
 			if (award && round_letters!=0) {
 				// Two points per writer, clockwise from the top.
 				for (int i=0; i<6; i++) {
@@ -241,6 +243,9 @@ void fragment() {
 					float angle = float(i)*1.04719755;
 					vec2 local = at-vec2(sin(angle),cos(angle))*.165;
 					float dot_r = length(local);
+					if (nocturne.y>0. && (int(nocturne.x)==i || nocturne.x==6.)) {
+						glow = max(glow,nocturne.y*(1.-smoothstep(.013,.060,dot_r)));
+					}
 					float spot = 1.-smoothstep(.028-blur,.042+blur,dot_r);
 					gem = mix(gem,1.-smoothstep(.012,.03,dot_r),spot);
 					rim *= 1.-spot;
@@ -249,7 +254,7 @@ void fragment() {
 			}
 			vec3 seal = mix(dye,vec3(0.97,0.66,0.23),max(rim,gem));
 			ALBEDO = mix(ALBEDO,seal,disk);
-			EMISSION = mix(EMISSION,seal*(0.33+dusk*0.7),disk);
+			EMISSION = mix(EMISSION,seal*(0.33+dusk*0.7)+vec3(1.8,1.1,.46)*glow,disk);
 		}
 	}
 	ROUGHNESS = pane_type==2. ? 0.61 : 0.28;

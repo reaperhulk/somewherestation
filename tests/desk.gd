@@ -6789,13 +6789,57 @@ func check_round_letters():
 	case_key(KEY_O)
 	assert(ui.page=="round_letter" and ui.round_page==0)
 	await capture("round-finish")
-	press("Visit the gold seal")
+	press("Play Post Office Nocturne")
 	assert(game.focus==ui.guide.seal_center(9))
-	game.scenery.show_mail(3,511,63)
+	assert(game.nocturne.order==[0,6] and game.nocturne.tune.get_length()==6.)
+	assert(game.porch_music.playing and game.porch_music.stream==game.nocturne.tune)
+	case_key(KEY_SPACE)
+	assert(not game.nocturne and not game.porch_music.playing)
+	assert(game.scenery.glass.get_shader_parameter("nocturne")==Vector2.ZERO)
+	case_key(KEY_SPACE)
+	assert(game.nocturne)
+	game.reset_view()
+	game._process(.01)
+	assert(not game.nocturne and not game.porch_music.playing)
+	case_key(KEY_O)
+	press("Visit the gold seal")
+	assert(game.focus==ui.guide.seal_center(9) and not game.nocturne)
+	var order := [4,3,0,5,2,1]
+	for n in 6:
+		var d := 1+n*3
+		letters.dates[order[n]] = [d,d+1,d+2]
+	game.scenery.show_mail(3,511,letters.stars())
 	ui.controls.hide()
 	game.update_view()
 	await capture("round-gold")
+	ui.controls.show()
+	game.toggle_dusk()
+	game._process(2.5)
+	case_key(KEY_SPACE)
+	var song = game.nocturne
+	order.append(6)
+	assert(song.order==order and song.tune.get_length()==21.)
+	var score: AudioStreamWAV = load("res://audio/nocturne.wav")
+	var master := score.data
+	var stride := master.size()/7
+	var data: PackedByteArray = song.tune.data
+	for n in 7:
+		var i: int = order[n]
+		assert(data.slice(n*stride,(n+1)*stride)==master.slice(i*stride,(i+1)*stride))
+		assert(song.light(n*3.)==Vector2(i,0.))
+		var glow: Vector2 = song.light(n*3.+.08)
+		assert(glow.x==i and glow.y>=.79)
+		if n==1 or n==6:
+			game.scenery.glass.set_shader_parameter("nocturne",glow)
+			ui.update()
+			assert(("Home together" if n==6 else "The first frost") in ui.instruction.text)
+			await capture("round-coda" if n==6 else "round-song")
+	assert(song.light(21.)==Vector2.ZERO)
 	game.toggle_sound()
+	game._process(.01)
+	assert(not game.nocturne and not game.porch_music.playing)
+	case_key(KEY_SPACE)
+	assert(not game.nocturne)
 	for frame in 4: await process_frame
 
 func check_red_bluff():

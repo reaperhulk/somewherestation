@@ -524,6 +524,10 @@ func update():
 			hint = "5   Town    /    Build the freight office for $%d"%s.COSTS[0]
 			if s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
 		hint = "First train    +$%d    •    "%s.register.total(0)+hint
+	if game.nocturne and game.nocturne.active>=0:
+		var phrase: int = game.nocturne.active
+		var title: String = "Home together" if phrase==game.nocturne.CODA else s.postmarks.rounds.TITLES[phrase]
+		hint = "Post Office Nocturne    /    "+title+"    •    Space to stop"
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
