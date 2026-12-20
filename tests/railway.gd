@@ -217,7 +217,26 @@ func check_trip():
 	var runners := bezel+24*18+8*18
 	var strip := 14+6*18
 	var pipe_start := runners+2*strip
-	var pump_start := pipe_start+290+80
+	var guide_start := pipe_start+290+80
+	var pump_start := guide_start+72
+	# Sweep the steel arm and end cap past the crown and the fixed fairlead.
+	var arm := brass.slice((pipe_start+290+42)*3,(guide_start-8)*3)
+	var pin: Vector3 = metal.VALVE_PIN
+	var travel := INF
+	for step in 34:
+		var rotation := Basis(Vector3.BACK,.01*step)
+		var eye: Vector3 = pin+rotation*(metal.VALVE_EYE-pin)
+		var cord: Vector3 = metal.GUIDE-eye
+		assert(cord.length()<travel and cord.x>.04)
+		# The .006 radius cord clears the .011 radius lip .005 ahead of the guide.
+		assert(.005*absf(cord.y)+.006*cord.length()<.011*cord.x)
+		travel = cord.length()
+		for point in arm:
+			var pos := pin+rotation*(point-pin)
+			assert(pos.x<.325)
+			if pos.y<2.042:
+				var crown := lerpf(.185,.147,clampf(inverse_lerp(1.922,1.992,pos.y),0.,1.))
+				assert(Vector2(pos.x-pin.x,pos.z).length()>crown)
 	var compressor := 10*65+48+24+48+72+36+60
 	assert(brass.size()/3==pump_start+compressor)
 	# Both casts sit on the running board and fit inside the valve chest width.
@@ -255,7 +274,7 @@ func check_trip():
 				if i<(pump_start+650)*3:
 					assert(Vector2(v.x-metal.PUMP.x,v.z-metal.PUMP.z).length()<.107)
 			elif i>=(pipe_start+290)*3:
-				assert(v.x>.115 and v.x<.54 and v.y>1.8 and v.y<2.14 and v.z>0. and v.z<.18)
+				assert(v.x>.115 and v.x<.34 and v.y>1.93 and v.y<2.14 and v.z>0. and v.z<.21)
 			elif i>=pipe_start*3:
 				assert(Vector2(v.x-metal.WHISTLE.x,v.z).length()<.077)
 				assert(v.y>=2.038 and v.y<=2.409)

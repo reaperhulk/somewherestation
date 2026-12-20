@@ -10,7 +10,7 @@ const CLINIC_FOCUS := Vector3(4,3.37,-14.)
 const SCHOOL_FOCUS := Vector3(23.72,1.76,-.34)
 const WICK_FOCUS := Vector3(-2,1.776,6.078)
 const BAGGAGE_FOCUS := Vector3(-2.927,0.748,5.86)
-const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp","Tender","Tender trucks","Domes"]
+const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp","Tender","Tender trucks","Domes","Whistle"]
 var slots := [[],[],[]]
 
 func snapshot(game) -> Array:
@@ -18,7 +18,7 @@ func snapshot(game) -> Array:
 	if game.tender_mode:
 		mode = 13 if game.underframe_view else 12
 	elif game.dome_mode:
-		mode = 14
+		mode = 15 if game.valve_mode else 14
 	elif game.lamp_mode:
 		mode = 11
 	elif game.follow:
@@ -101,7 +101,7 @@ func recall(i: int, game):
 		5: game.platform_view()
 		10: game.goods_view()
 		11: game.headlamp_view()
-		14: game.dome_view()
+		14,15: game.dome_view(row[0]==15)
 		12,13: game.tender_view(row[0]==13)
 		6,7,8:
 			game.street_view()

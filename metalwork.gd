@@ -278,6 +278,10 @@ func lamp_bezel(tool: SurfaceTool):
 
 # The narrow throat between the cup and the bell sits above the steam dome.
 const WHISTLE := Vector3(.145,2.189,0.)
+const VALVE_PIN := Vector3(.145,2.102,.182)
+const VALVE_EYE := Vector3(.239,1.961,.182)
+const GUIDE := Vector3(.330,1.985,.182)
+
 func whistle(tool: SurfaceTool, reduced: bool):
 	if reduced:
 		spin(tool,WHISTLE.x,[[2.04,.046,BRONZE],[2.16,.035,GILT],
@@ -290,18 +294,22 @@ func whistle(tool: SurfaceTool, reduced: bool):
 		[2.207,.069,GILT],[2.346,.069,BRONZE],[2.355,.076,GILT],
 		[2.37,.071,BRONZE],[2.385,.023,GILT],[2.408,.02,GILT],[2.408,0.]],10)
 	# Cross shaft on the engineer's side. The link ends just outside the dome.
-	var pivot := Vector3(WHISTLE.x,2.102,.156)
+	var pivot := VALVE_PIN
 	var shaft := Transform3D(Basis(Vector3.RIGHT,PI/2),pivot)
-	spin(tool,0.,[[-.14,.016,BRONZE],[-.028,.016,GILT],[-.021,.028,BRONZE],[.017,.028,GILT],[.017,0.]],6,shaft)
-	var eye := Vector3(.252,1.961,.156)
+	spin(tool,0.,[[-.166,.016,BRONZE],[-.028,.016,GILT],[-.021,.028,BRONZE],[.017,.028,GILT],[.017,0.]],6,shaft)
+	var eye := VALVE_EYE
 	var link := eye-pivot
 	moving_part = .82
 	spin(tool,0.,[[0.,.015,STEEL],[link.length(),.011]],6,Transform3D(Basis(Quaternion(Vector3.UP,link.normalized())),pivot))
 	spin(tool,0.,[[-.015,.022,BRONZE],[.015,.022,GILT],[.015,0.]],6,Transform3D(shaft.basis,eye))
-	var cord := Vector3(.524,1.812,.156)-eye
+	var cord := GUIDE-eye
 	moving_part = .92
 	spin(tool,0.,[[0.,.006,"aa7942"],[cord.length(),.006]],4,Transform3D(Basis(Quaternion(Vector3.UP,cord.normalized())),eye))
 	moving_part = 1.
+	# Recess the cord end in the dark bore of a fixed brass fairlead.
+	var socket := Transform3D(Basis(Vector3.BACK,PI/2),GUIDE)
+	spin(tool,0.,[[-.009,.025,BRONZE],[-.002,.025,GILT],[.005,.019,BRONZE],
+		[.005,.011,BLACK],[-.002,.009,BLACK],[-.002,0.]],8,socket)
 
 # Single-stage brake compressor on the engineer's running board.
 # The narrow waist exposes the piston rod between steam and air cylinders.

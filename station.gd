@@ -85,7 +85,11 @@ var cab_view := false:
 		cab_view = value
 var fireman_view := false
 var running_gear := false
-var dome_mode := false
+var valve_mode := false
+var dome_mode := false:
+	set(value):
+		if not value: valve_mode = false
+		dome_mode = value
 var lamp_mode := false
 var underframe_view := false
 var tender_mode := false:
@@ -1711,7 +1715,7 @@ func _unhandled_input(event):
 			desk.open("views")
 			return
 		if desk.page=="" and event.keycode==KEY_7 and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
-			dome_view()
+			dome_view(dome_mode and not valve_mode)
 			return
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
 			view_book.recall(event.keycode-KEY_7,self)
@@ -1907,13 +1911,16 @@ func tender_view(low := false):
 
 const DOME_FOCUS := Vector3(-.1525,1.812,0.)
 
-func dome_view():
+const VALVE_FOCUS := Vector3(.194,2.11,.093)
+
+func dome_view(valve := false):
 	engine_view()
 	pilot_mode = true
 	dome_mode = true
-	distance = 1.65
-	pitch = .21
-	yaw = -.19
+	valve_mode = valve
+	distance = 1.18 if valve else 1.65
+	pitch = .14 if valve else .21
+	yaw = -.49 if valve else -.19
 	update_view()
 
 func headlamp_view():
@@ -2882,7 +2889,7 @@ func update_view():
 			focus = cars[1].transform*(Vector3(0,.85,.37) if underframe_view else Vector3(-.08,1.23,0))
 			bearing = cars[1].rotation.y
 		elif dome_mode:
-			focus = cars[0].transform*DOME_FOCUS
+			focus = cars[0].transform*(VALVE_FOCUS if valve_mode else DOME_FOCUS)
 		elif lamp_mode:
 			focus = cars[0].transform*Vector3(-1.77,1.65,0.)
 		if cab_view:

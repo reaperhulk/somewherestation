@@ -27,12 +27,21 @@ void vertex() {
 		vec2 pin = vec2(-0.81,1.839);
 		VERTEX.xy = pin + rotation*(VERTEX.xy-pin);
 		NORMAL.xy = rotation*NORMAL.xy;
-	} else if (COLOR.a>=.79 && COLOR.a<.96 && (COLOR.a<.88 || VERTEX.x<.38)) {
+	} else if (COLOR.a>=.79 && COLOR.a<.96) {
 		// Turn the lever and the near end of the cord. The cab end stays put.
 		mat2 turn = mat2(valve_pose,vec2(-valve_pose.y,valve_pose.x));
 		vec2 pivot = vec2(.145,2.102);
-		VERTEX.xy = pivot + turn*(VERTEX.xy-pivot);
-		NORMAL.xy = turn*NORMAL.xy;
+		if (COLOR.a<.88) {
+			VERTEX.xy = pivot + turn*(VERTEX.xy-pivot);
+			NORMAL.xy = turn*NORMAL.xy;
+		} else {
+			// Keep both rings perpendicular to the taut cord as it slides in.
+			vec2 eye = pivot + turn*(vec2(.239,1.961)-pivot);
+			vec2 guide = vec2(.330,1.985);
+			vec2 dir = normalize(guide-eye);
+			NORMAL.xy = vec2(-dir.y,dir.x)*sign(NORMAL.y)*length(NORMAL.xy);
+			VERTEX.xy = (VERTEX.x<.29 ? eye : guide)+.006*NORMAL.xy;
+		}
 	} else if (COLOR.a>.96 && COLOR.a<.99) {
 		VERTEX.y += pump_lift;
 	}
