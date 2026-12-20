@@ -39,30 +39,38 @@ func sew(a: Vector3, b: Vector3, r: float, end: float, paint: String, part := 0)
 	seam.rings = 0
 	fit(seam,Transform3D(Basis(Quaternion(Vector3.UP,a.direction_to(b))),(a+b)*.5),paint,part)
 
-func _init():
+func _init(standing := false):
 	visibility_range_end = 8.
 	custom_aabb = AABB(Vector3(-.24,.15,-.76),Vector3(.68,.96,.59))
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if standing: custom_aabb = AABB(Vector3(-.34,0,-.78),Vector3(.78,1.13,.58))
+	var cloth := "246565" if standing else DRESS
 	var hands := preload("res://waving_hand.gd").new().cast()
 	for side in [-1,1]:
 		var knee := Vector3(side*.061,.515,-.407)
+		if standing: knee = Vector3(side*.069,.254,-.58+side*.03)
 		sew(knee,knee-Vector3.UP*.201,.032,.025,LINEN)
 		oval(knee+Vector3(0,-.217,.021),Vector3(.072,.074,.123),"442a22")
 		var shoulder := SHOULDER*Vector3(side,1,1)
 		var elbow := ELBOW*Vector3(side,1,1)
-		oval(shoulder,Vector3(.105,.108,.1),DRESS)
-		sew(shoulder,elbow,.046,.036,DRESS,4 if side>0 else 0)
-		oval(elbow,Vector3.ONE*.073,DRESS,4 if side>0 else 0)
+		oval(shoulder,Vector3(.105,.108,.1),cloth)
+		sew(shoulder,elbow,.046,.036,cloth,4 if side>0 else 0)
+		oval(elbow,Vector3.ONE*.073,cloth,4 if side>0 else 0)
 		var wrist := elbow+Vector3(0,0,.11)
 		var pivot := 1 if side>0 else 0
-		sew(elbow,wrist,.035,.027,DRESS,pivot)
+		sew(elbow,wrist,.035,.027,cloth,pivot)
 		var palm := Basis(Vector3.RIGHT,-PI/2)*Basis(Vector3.UP,PI if side>0 else 0.)
+		if standing and side<0: palm = Basis(Vector3.BACK,-PI/2)
 		fit(hands,Transform3D(palm.scaled(Vector3.ONE*.71),wrist),SKIN,pivot,true)
-	oval(Vector3(0,.537,-.53),Vector3(.262,.118,.316),DRESS)
-	sew(Vector3(0,.548,-.59),Vector3(0,.76,-.58),.109,.098,DRESS)
+	if standing:
+		sew(Vector3(0,.183,-.59),Vector3(0,.548,-.59),.174,.108,cloth)
+		sew(Vector3(0,.203,-.59),Vector3(0,.221,-.59),.172,.169,LINEN)
+	else: oval(Vector3(0,.537,-.53),Vector3(.262,.118,.316),cloth)
+	sew(Vector3(0,.548,-.59),Vector3(0,.76,-.58),.109,.098,cloth)
 	sew(Vector3(0,.752,-.58),NECK,.101,.044,LINEN)
 	sew(NECK-Vector3.UP*.024,NECK+Vector3.UP*.029,.042,.041,SKIN)
+	if standing: scarf_and_fare()
 	for i in 3:
 		oval(Vector3(0,.654+i*.038,-.486),Vector3.ONE*.017,"ffd679")
 	fit(preload("res://face.gd").cast(),Transform3D(Basis.from_scale(Vector3(.98,.96,.94)),NECK-Vector3.UP*.652),SKIN,3)
@@ -83,6 +91,22 @@ func _init():
 	tool.index()
 	mesh = tool.commit()
 	tool = null
+
+func scarf_and_fare():
+	const RED := "cb3023"
+	sew(Vector3(0,.774,-.58),Vector3(0,.809,-.58),.094,.068,RED)
+	oval(Vector3(-.049,.773,-.494),Vector3(.06,.055,.052),RED)
+	for i in 2:
+		oval(Vector3(-.063-.026*i,.705+.017*i,-.49-.019*i),Vector3(.037,.155,.027),RED,0,-.26-.32*i)
+	# Leave four square punches open through both faces of the stock.
+	var ticket := Transform3D(Basis(Vector3.BACK,.12),Vector3(-.256,.628,-.366))
+	var box := BoxMesh.new()
+	for side in [-1,1]:
+		fit(box,ticket.translated_local(Vector3(0,.027*side,0)).scaled_local(Vector3(.166,.038,.005)),LINEN)
+		fit(box,ticket.translated_local(Vector3(0,.037*side,.003)).scaled_local(Vector3(.151,.004,.002)),DRESS)
+	for i in 4:
+		fit(box,ticket.translated_local(Vector3(-.075+.032*i,0,0)).scaled_local(Vector3(.016,.016,.005)),LINEN)
+	fit(box,ticket.translated_local(Vector3(.064,0,0)).scaled_local(Vector3(.038,.016,.005)),LINEN)
 
 func pose(t: float):
 	var lift := smoothstep(0.,.48,t)*(1.-smoothstep(1.55,2.13,t))

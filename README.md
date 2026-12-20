@@ -230,6 +230,12 @@ Each bird rides once in each car. **Past rides** shows its history, with **Both*
 
 Book the pair, fill the tender and choose **Ride**. A matching Silver Bend departure after solving the clue earns a dated letter. You can take other trains in between. The game remembers solved tickets and all four letters across restarts. Pin the Silver Bend row with **Shift G → P** to pick up the next clue from the title screen.
 
+Open the last letter and choose [**Meet Pia at the lift**](docs/pia-lift.png). [Pia rides down](docs/pia.mp4) with a red scarf and the ticket from her four trains. The camera follows the platform down to the low gate. After [her wave](docs/pia.png), press **Space** for another ride or **U** for the letters. Save the angle with **V**. Leaving the scene returns the lift to service even halfway through the descent.
+
+Record on Linux with `godot --resolution 960x540 --write-movie build/pia.avi --fixed-fps 24 -s tests/bird_film.gd -- --integration --pia`. The five-second preview mixes the lift and gate sounds with the end of the wren arrangement of *A Little Air*. In the game the scene leaves the current music playing.
+
+Pia’s figure loads on the first visit. The scarf, punched ticket and animated hands share one mesh. At 1280 × 720 on Linux software Vulkan the Balanced close-up rose from 18 to 19 visible draws and from 54,112 to 57,276 visible primitives. At a camera distance of 11 units, showing and hiding the figure gave identical counts. These measurements describe submitted geometry. Apple GPU timings remain unmeasured.
+
 ### Lead the band
 
 With the bandstand roof up, choose **Shift B → Lead the band** to play *Echoes at Silver Bend*. Mr. Bell calls from the center. Choose **1** for the low cornet on the left, **2** for the middle or **3** for the high one on the right. You can also click a player’s button. Each reply has its own rhythm. Watch for the lift of the bell as the player takes a breath.

@@ -60,7 +60,7 @@ func choose(ui,hook: int):
 	ui.open("window_trains")
 
 func task(s) -> String:
-	if days.size()==4: return "Read Pia’s last letter"
+	if days.size()==4: return "Meet Pia at the lift"
 	if not solved: return "Solve ticket "+str(days.size()+1)
 	if s.album.selected>=0: return "Finish the photograph first"
 	if s.district.pledge>=0: return "Finish the donation first"
@@ -77,6 +77,7 @@ func page(ui):
 		for j in 4:
 			receipt(ui,j)
 			ui.copy(LETTERS[j])
+		ui.button(ui.sheet,"Meet Pia at the lift",ui.view.bind(ui.game.bend_stop.meet_pia.bind(ui.game)),ui.RED)
 	else:
 		if n==0: ui.copy("“I’m Pia. I live by the clinic window. I’ve made a railway up here, too. Will you run my trains down there?”")
 		else:

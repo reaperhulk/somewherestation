@@ -1422,6 +1422,10 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and with_pia() and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_U: desk.open("window_trains")
+			elif bend_stop.descent>=4.4: bend_stop.replay(self)
+			return
 		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and visiting_child() and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_U: desk.open("joinery")
 			else: flats.lunch.visitor.wave()
@@ -2939,6 +2943,11 @@ var theatre_hint := false
 var board_hint := false
 var reading_hint := false
 var visitor_hint := false
+var pia_hint := false
+
+func with_pia() -> bool:
+	return not moving and not follow and focus.is_equal_approx(Bend.PIA) and bend_stop and service.birds.pia.days.size()==4
+
 var last_journey := -1.0
 var last_focus := Vector3.INF
 var last_angles := Vector2.INF
@@ -3253,6 +3262,19 @@ func update_view():
 			elevation = lerpf(elevation,.74-.34*smoothstep(2.12,3.46,at) if lift else .22,visit)
 			view_distance = lerpf(view_distance,2.23 if lift else 2.65,visit)
 	if desk.controls.visible and at_concert(): view_distance *= 1.12
+	var aim := focus
+	if pia_hint!=with_pia():
+		pia_hint = with_pia()
+		if pia_hint: bend_stop.replay(self)
+		elif bend_stop and bend_stop.pia: bend_stop.clear_pia()
+		desk.update()
+	if pia_hint:
+		var rise: float = bend_stop.lift.height-bend_stop.lift.LOW
+		aim.y += rise
+		view_distance += rise*.81
+		if desk.controls.visible:
+			aim.y -= .135
+			view_distance *= 1.32
 	var angles := Vector2(heading,elevation)
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
@@ -3286,11 +3308,11 @@ func update_view():
 	last_angles = angles
 	last_distance = view_distance
 	last_hud = desk.controls.visible
-	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
+	camera.position = aim+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
 	if cab_view or tender_mode or running_gear:
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
-	camera.look_at(focus)
+	camera.look_at(aim)
 	fit_drivers()
 	fit_band()
 	fit_displays()
@@ -3396,6 +3418,7 @@ func _process(delta):
 		return
 	if desk.page!="":
 		return
+	if pia_hint and with_pia(): bend_stop.lower(self,delta)
 	if bluff and bluff.rack and bluff.rack.elapsed>=0.: bluff.rack.advance(self,delta)
 	var audible := (persist or record_train) and not muted
 	engine_bell.advance(delta,audible)

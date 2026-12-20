@@ -19,6 +19,42 @@ var guests := 0
 var town: Plaza
 var mobile
 
+const PIA := Vector3(1.61,1.37,-8.796)
+var pia
+var descent := 0.
+
+func meet_pia(game):
+	game.reset_view()
+	game.focus = PIA
+	game.yaw = -.19
+	game.pitch = .13
+	game.distance = 1.93
+	if game.pia_hint: replay(game)
+
+func replay(game):
+	if not pia:
+		pia = preload("res://lunch_guest.gd").new(true)
+		lift.add_child(pia)
+	pia.show()
+	descent = 0.
+	lift.extend_bridge(0.)
+	lower(game,0.)
+	game.desk_sound(preload("res://audio/lift.wav"))
+
+func lower(game,delta: float):
+	if descent>=4.4: return
+	var before := descent
+	descent = minf(4.4,descent+delta)
+	lift.raise_to(lerpf(lift.LOW,lift.HIGH,1.-smoothstep(.32,1.92,descent)))
+	pia.position = Vector3(0,lift.height,.58)
+	pia.pose(maxf(0.,descent-2.))
+	if before<1.92 and descent>=1.92: game.desk_sound(preload("res://audio/clack.wav"),.82)
+
+func clear_pia():
+	pia.hide()
+	lift.raise_to(lift.LOW)
+
+
 func bird_view(game):
 	game.reset_view()
 	game.focus = mobile.position+Vector3.DOWN*.15
