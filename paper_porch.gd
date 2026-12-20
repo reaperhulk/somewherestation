@@ -11,6 +11,7 @@ const LAMP := Vector3(.764,1.237,.328)
 var host := -1
 var loads := 0
 var asleep := false
+var volumes := []
 
 const ROOM := Vector3(0,.97,.39)
 
@@ -44,7 +45,11 @@ func install(proof, dusk: float):
 	var mask := 0
 	for i in room.days.size(): mask |= 1<<(room.ticket(book,i)/3)
 	var earned: bool = mask==7 and room.bylines.size()==3
-	if loads==mask and host==room.host and asleep==earned: return
+	var titles := []
+	if earned:
+		for row in room.shelf: titles.append(row[1])
+	if loads==mask and host==room.host and asleep==earned and titles==volumes: return
+	volumes = titles
 	asleep = earned
 	loads = mask
 	host = room.host
@@ -61,6 +66,7 @@ func install(proof, dusk: float):
 	if loads&1: looking_glass()
 	if loads&2: settle()
 	if loads&4: oil_lamp()
+	if volumes: bindings()
 	if loads==7: broadsheet(proof)
 	if asleep: sleeping_dog()
 	tool.generate_normals()
@@ -151,6 +157,23 @@ func oil_lamp():
 	lathe(LAMP,[[.051,.154],[.067,.155],[.162,.105],[.177,.054],[.201,.048]],
 		[CREAM,"245da0","5089c1",GOLD],16)
 	tool.set_uv(Vector2(-1,0))
+
+# The last .36 units of the bench are clear of Pepper's ears.
+# Bindings face the platform in the order the players sent the books.
+func bindings():
+	var dye := {1:"99502c",2:"25576b",3:"76353e",5:"356147",6:"57375c",7:"90572c"}
+	for i in volumes.size():
+		var key: int = volumes[i]
+		var x := -.795+.055*i
+		var h := .197+.017*(key%3)+.011*(key/3)
+		var center := Vector3(x,.569+h*.5,.444)
+		plank(center,Vector3(.042,h-.01,.132),"d9af73")
+		for side in [-1,1]:
+			plank(center+Vector3(side*.023,0,0),Vector3(.004,h,.148),dye[key])
+		plank(center+Vector3(0,0,.072),Vector3(.042,h,.012),dye[key])
+		for along in [.026,h-.029]:
+			plank(Vector3(x,.569+along,.525),Vector3(.044,.006,.006),GOLD)
+		plank(Vector3(x,.569+h*.61,.525),Vector3(.023,.026,.006),CREAM)
 
 func broadsheet(proof):
 	# Clip the top fold to the wall between mirror and lamp.

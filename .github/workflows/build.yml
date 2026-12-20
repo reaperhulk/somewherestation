@@ -163,6 +163,7 @@ jobs:
             build/reading-*.png
             build/porch-edition.png
             build/pepper.png
+            build/traveling-shelf.png
             build/complete-*.png
             build/isolated-*.png
             build/wall.txt

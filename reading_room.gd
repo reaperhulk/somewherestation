@@ -123,6 +123,7 @@ func serial(ui):
 	if bylines.size()==3:
 		ui.label(ui.sheet,"A NOTE FROM "+s.TOWNS[host].to_upper(),17,ui.GREEN,true)
 		ui.copy(POSTSCRIPT[host])
+		ui.button(ui.sheet,"The Traveling Shelf    /    B",ui.open.bind("shelf"),ui.RED)
 		if ui.game.paper_porch and ui.game.paper_porch.asleep:
 			ui.button(ui.sheet,"Visit Pepper on the bench",ui.view.bind(ui.game.pepper_view),ui.GREEN)
 	else:
@@ -172,7 +173,9 @@ func page(ui):
 		var key := today(book,s.day)
 		var caption: String = "Send "+LOADS[key/3]+" to "+PLACES[host].to_lower()
 		if days.size()==3:
-			ui.label(ui.sheet,PLACES[host].to_upper()+"    /    OPEN TO ALL",18,ui.GREEN,true)
+			if bylines.size()==3:
+				ui.button(ui.sheet,"The Traveling Shelf    /    B    •    %d of 6"%shelf.size(),ui.open.bind("shelf"),ui.GREEN)
+			else: ui.label(ui.sheet,PLACES[host].to_upper()+"    /    OPEN TO ALL",18,ui.GREEN,true)
 			caption = "Today    •    "+book.READERS[key/3]+" sponsors fresh papers    +$%d"%FEE
 		var links := HBoxContainer.new()
 		ui.sheet.add_child(links)
@@ -180,3 +183,100 @@ func page(ui):
 		if ui.game.paper_porch: ui.button(links,"Visit the room",ui.view.bind(ui.game.porch_view))
 		if days.size()==3: ui.button(links,"Pepper %d/3    /    P"%bylines.size(),ui.open.bind("pepper"),ui.GREEN)
 	ui.button(ui.sheet,"Back to the letters    /    Esc",ui.open.bind("copy_61"),ui.INK)
+
+
+# One book for each directed pair. The coach brings a reader back to
+# the town lending the next volume. The freight car carries it onward.
+const VOLUMES := {
+	1:["A Book of Knots","The children tied the whole class together. Only the smallest girl had read the chapter on getting loose."],
+	2:["A Shave at Sea","Bed six asked to hear the storm again. This time the barber finished both cheeks before the ship rolled."],
+	3:["Sums for a Rainy Day","The barber put a problem in the window. Two men stayed past closing to disagree about the price of a pear."],
+	5:["Birds Along the Creek","The nurse held the book up to the window. A wren settled on the sill beside its own picture."],
+	6:["The Night Watch","The barber read until the last lamp went out. In the morning he found a second bookmark two pages ahead."],
+	7:["A Pocket Atlas","Mrs. Reed let each child add one place the mapmaker had missed. The first was the cool side of the schoolhouse."]
+}
+const LAST_PAGE := [
+	"The barber gives a free trim to anyone who can tell him what happens on the missing page. So far every ending has been different.",
+	"Mrs. Reed put six borrowing cards in a tin. By noon she needed a bigger tin.",
+	"The nurse keeps a list of unfinished chapters by each pillow. Whoever takes the next watch knows just where to begin."
+]
+var shelf := []
+
+func lender() -> int:
+	return host if shelf.is_empty() else shelf.back()[1]%3
+
+func used() -> int:
+	var mask := 0
+	for row in shelf: mask |= 1<<row[1]
+	return mask
+
+func can_finish(town: int,mask: int,left: int) -> bool:
+	if not left: return town==host
+	for dest in 3:
+		var bit := 1<<(town*3+dest)
+		if town!=dest and not (mask&bit) and can_finish(dest,mask|bit,left-1): return true
+	return false
+
+func accepts(key: int) -> bool:
+	if bylines.size()!=3 or shelf.size()>=6 or not VOLUMES.has(key) or key/3!=lender(): return false
+	var mask := used()
+	if mask&(1<<key): return false
+	return can_finish(key%3,mask|(1<<key),5-shelf.size())
+
+func move_book(s,entry: Dictionary):
+	if bylines.size()!=3 or s.day<=bylines.back() or s.album.selected>=0 or s.district.pledge>=0: return
+	var key: int = entry.pair[0]*3+entry.pair[1]
+	if not accepts(key) or entry.train!=LINES[key]: return
+	shelf.append([s.day,key])
+	entry.notes.append("The Traveling Shelf    •    %s    /    %d of 6    /    Shift A, N, C, R, B"%[VOLUMES[key][0],shelf.size()])
+
+func restore_shelf(s,data: Variant):
+	shelf.clear()
+	if bylines.size()!=3 or not data is Array or data.size()>6: return
+	var previous: int = bylines.back()
+	for row in data:
+		if not s.integers(row,2,1) or row[0]<=previous or row[0]>=s.day or not accepts(row[1]):
+			shelf.clear()
+			return
+		var key: int = row[1]
+		for entry in s.register.entries:
+			if entry.day==row[0] and (entry.pair!=[key/3,key%3] or entry.get("train")!=LINES[key]):
+				shelf.clear()
+				return
+		shelf.append(row.duplicate())
+		previous = row[0]
+
+func lend(ui,dest: int):
+	if ui.page!="shelf" or dest not in range(3) or not ui.PassTrips.available(ui.s): return
+	var key := lender()*3+dest
+	if accepts(key): ui.resume_pass(LINES[key],key)
+
+func shelf_page(ui):
+	var s = ui.s
+	var book = s.register.proof.press.copy_61
+	ui.heading("The Traveling Shelf    /    %d of 6"%shelf.size())
+	ui.sheet.add_theme_constant_override("separation",6)
+	if not shelf:
+		ui.copy("“We can’t send the bench round the valley. We could send the books.”    — Nico")
+		ui.copy("Use every cross-town fare once. Take a reader home by coach and send a book to the other town. That town lends next. Finish in "+s.TOWNS[host]+".")
+	for row in shelf:
+		var key: int = row[1]
+		ui.label(ui.sheet,"DAY %d    •    %s → %s    /    %s"%[row[0],s.TOWNS[key/3],s.TOWNS[key%3],VOLUMES[key][0]],16,ui.RED,true)
+	if shelf:
+		ui.copy(VOLUMES[shelf.back()[1]][1])
+	if shelf.size()==6:
+		ui.copy(LAST_PAGE[host])
+		if ui.game.paper_porch: ui.button(ui.sheet,"Visit the six books",ui.view.bind(ui.game.porch_view),ui.GREEN)
+	else:
+		var town := lender()
+		ui.label(ui.sheet,"COACH    /    "+book.READERS[town]+" to "+s.TOWNS[town],17,ui.GREEN,true)
+		if not ui.PassTrips.available(s):
+			ui.copy("Finish your photograph or donation before booking a library train.")
+		else:
+			for dest in 3:
+				var key := town*3+dest
+				if dest==town or used()&(1<<key): continue
+				var choice: String = "%d    •    %s to %s"%[dest+1,VOLUMES[key][0],s.TOWNS[dest]]
+				if accepts(key): ui.button(ui.sheet,choice,lend.bind(ui,dest),ui.RED)
+				else: ui.copy(s.TOWNS[dest]+" would leave books behind. Save this trip for later.")
+	ui.button(ui.sheet,"The Reading Room    /    Esc",ui.open.bind("reading_room"),ui.INK)

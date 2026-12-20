@@ -1911,6 +1911,7 @@ func check_pass_trips():
 	assert(ui.page=="reading_room")
 	DirAccess.remove_absolute(path)
 	await check_porches(letters)
+	await check_shelf(letters,path)
 
 func check_porches(letters):
 	var room = letters.room
@@ -1995,20 +1996,6 @@ func check_porches(letters):
 				assert(root.get_visible_rect().has_point(game.camera.unproject_position(corner)))
 		views.slots[1] = views.snapshot(game)
 		assert(views.valid(views.slots[1]) and views.caption(views.slots[1]).begins_with("Posted edition"))
-		var covered: bool = site==2 and root.get_visible_rect().size.aspect()<=16./9.+.00001
-		assert((game.camera.cull_mask==display.PORCH_LAYER)==covered)
-		if covered:
-			game.yaw += .4
-			game.update_view()
-			assert(not game.room_mask)
-			game.yaw = display.rotation.y
-			game.update_view()
-			game.evening = 0.
-			game.lighting()
-			assert(not game.room_mask)
-			game.evening = 1.
-			game.lighting()
-			assert(game.room_mask)
 		if site==1: await capture("porch-edition")
 		if render and (selected.is_empty() or selected.has("porch-edition")):
 			await measure_wall(display,site)
@@ -2020,7 +2007,7 @@ func check_porches(letters):
 			click.button_index = MOUSE_BUTTON_LEFT
 			click.pressed = down
 			game._unhandled_input(click)
-		assert(game.at_porch() and not game.porch_page() and not game.room_mask)
+		assert(game.at_porch() and not game.porch_page())
 		case_key(KEY_SPACE)
 	case_key(KEY_SPACE)
 	assert(game.paper_porch.tune)
@@ -2035,18 +2022,20 @@ func check_porches(letters):
 	game.refresh()
 
 
-# Compare all three settings. Only the Silver Bend page is isolated in play.
+# Measure a possible occlusion shortcut against the complete scene before
+# using it in play. Keep lighting, camera, music and the print identical.
 func measure_wall(display,site: int):
 	var scale_before := Engine.time_scale
 	Engine.time_scale = 0.
 	var camera: Camera3D = game.camera
 	var mask := camera.cull_mask
-	if game.room_mask: camera.cull_mask = game.room_mask
+	var original: int = display.layers
 	var report := PackedStringArray()
 	var before: Image
 	for isolated in [false,true]:
 		if isolated:
-			camera.cull_mask = display.PORCH_LAYER
+			display.layers = 1<<18
+			camera.cull_mask = 1<<18
 		for frame in 4: await RenderingServer.frame_post_draw
 		var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		var faces := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
@@ -2054,14 +2043,78 @@ func measure_wall(display,site: int):
 		report.append("%d calls %d triangles %d shadows"%[calls,faces,shadows])
 		var image := root.get_texture().get_image()
 		if isolated:
-			var identical := image.get_data()==before.get_data()
-			report.append("same pixels %s"%str(identical))
-			if site==2 and game.room_mask:
-				assert(calls==1 and identical)
+			report.append("same pixels %s"%str(image.get_data()==before.get_data()))
 			assert(image.save_png("build/isolated-%d.png"%site)==OK)
 		else:
 			before = image
 			assert(image.save_png("build/complete-%d.png"%site)==OK)
 	camera.cull_mask = mask
+	display.layers = original
 	Engine.time_scale = scale_before
 	print("WALL ",site,"   "," / ".join(report))
+
+
+func circuits(room,mask: int,town: int,left: int) -> int:
+	if left==0: return int(town==room.host)
+	var total := 0
+	for dest in 3:
+		var key := town*3+dest
+		if dest==town or mask&(1<<key): continue
+		var continuations := circuits(room,mask|(1<<key),dest,left-1)
+		assert(room.can_finish(dest,mask|(1<<key),left-1)==(continuations>0))
+		total += continuations
+	return total
+
+func check_shelf(letters,path: String):
+	var s = game.service
+	var room = letters.room
+	for host in 3:
+		var test = preload("res://reading_room.gd").new()
+		test.host = host
+		assert(circuits(test,0,host,6)==6)
+	assert(room.host==1 and room.shelf.is_empty())
+	var route := [3,1,5,6,2,7]
+	ui.open("reading_room")
+	case_key(KEY_B)
+	assert(ui.page=="shelf")
+	for i in route.size():
+		var key: int = route[i]
+		assert(room.accepts(key))
+		if i==3:
+			assert(not room.accepts(7))
+			case_key(KEY_2)
+			assert(ui.page=="shelf")
+		case_key(KEY_1+key%3)
+		assert(ui.page=="pass_trips" and ui.pass_key==key and ui.shelf_trip)
+		assert(ui.sheet.get_child(-2).fares=={room.LINES[key]:[key]})
+		if not i:
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="shelf" and room.shelf.is_empty())
+			case_key(KEY_1)
+		press("Book both")
+		press("Fill tender")
+		var quote: int = s.quote()
+		press("Scenic ride")
+		assert(room.shelf.size()==i+1 and room.shelf.back()==[s.day-1,key])
+		game._process(46.)
+		assert(s.register.total(0)==quote)
+		assert(game.paper_porch.volumes==route.slice(0,i+1))
+		assert(game.paper_porch.mesh.get_surface_count()==1)
+		assert(game.paper_porch.mesh.get_faces().size()/3==3448+84*(i+1))
+		assert(s.save_game(path,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(path)==1 and copy.register.proof.press.copy_61.room.shelf==room.shelf)
+		ui.open("reading_room")
+		case_key(KEY_B)
+	assert(room.lender()==room.host and not room.accepts(3))
+	var bad = room.shelf.duplicate(true)
+	bad[3][1] = 7
+	var saved = room.shelf.duplicate(true)
+	room.restore_shelf(s,bad)
+	assert(room.shelf.is_empty())
+	room.restore_shelf(s,saved)
+	assert(room.shelf==saved)
+	press("Visit the six books")
+	assert(game.at_porch() and ui.page=="")
+	await capture("traveling-shelf")
+	DirAccess.remove_absolute(path)

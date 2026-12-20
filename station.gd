@@ -1698,6 +1698,13 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
+		if desk.page=="shelf" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_ESCAPE: desk.open("reading_room")
+			elif event.keycode in range(KEY_1,KEY_3+1): service.register.proof.press.copy_61.room.lend(desk,event.keycode-KEY_1)
+			return
+		if desk.page in ["pepper","reading_room"] and event.keycode==KEY_B and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if service.register.proof.press.copy_61.room.bylines.size()==3: desk.open("shelf")
+			return
 		if desk.page=="pepper" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE: desk.open("reading_room")
 			return
@@ -1730,7 +1737,8 @@ func _unhandled_input(event):
 			return
 		if desk.page=="pass_trips" and event.keycode==KEY_ESCAPE and service.register.crossings.size()==9:
 			var press = service.register.proof.press
-			if desk.pass_key>=0 and press.copy_61.room.today(press.copy_61,service.day)==desk.pass_key: desk.open("reading_room")
+			if desk.shelf_trip: desk.open("shelf")
+			elif desk.pass_key>=0 and press.copy_61.room.today(press.copy_61,service.day)==desk.pass_key: desk.open("reading_room")
 			elif press.copy_61.due(desk.pass_key): desk.open("copy_61")
 			else: desk.open("press_run" if press.solved else "proof")
 			return

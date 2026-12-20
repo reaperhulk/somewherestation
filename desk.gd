@@ -98,6 +98,7 @@ const FirstRides = preload("res://first_rides.gd")
 var first_button: Button
 var first_target := -1
 const PassTrips = preload("res://pass_trips.gd")
+var shelf_trip := false
 var pass_target := ""
 var pass_key := -1
 var routes_button: Button
@@ -722,6 +723,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	shelf_trip = which=="pass_trips" and (page=="shelf" or (page=="pass_trips" and shelf_trip))
 	if chair_music:
 		chair_music.stop()
 		chair_music = null
@@ -796,6 +798,7 @@ func open(which: String):
 		"proof": s.register.proof.page(self,proof_cells)
 		"reading_room": s.register.proof.press.copy_61.room.page(self)
 		"pepper": s.register.proof.press.copy_61.room.serial(self)
+		"shelf": s.register.proof.press.copy_61.room.shelf_page(self)
 		"copy_61": s.register.proof.press.copy_61.page(self)
 		"press_run": s.register.proof.press.page(self,proof_cells)
 		"pass_trips":

@@ -192,6 +192,8 @@ After the first delivery, choose **Visit the room**. The porch stands behind Edi
 
 Press **V** to save the reading room, posted edition or Pepper as a favorite. Recall it with **7**, **8** or **9**. If another railway has its room in a different town, the view follows the room and keeps your angle. Until the subject is available, the shortcut leaves the camera where it is.
 
+**The Traveling Shelf** opens after Pepper’s third installment. Press **B** in the reading room ledger or the finished serial. Your home town lends first. Choose **1** for Red Bluff, **2** for Cottonwood or **3** for Silver Bend as the freight destination. The coach takes a reader home to the lending town. The town receiving the book lends next. Use each cross-town pairing once and finish at home. The planner flags trips that would strand the remaining books. You can take unrelated trains between deliveries. Any matching departure on the indicated line counts, including a sponsored ride. Each trip leaves a bound volume beside Pepper in dispatch order.
+
 **The Last Lamp** is a waltz for the room. Press **Space** while visiting to start or stop. Each delivery adds a two-measure phrase in the order the replies arrived. Watch for the glint on the mirror, bench or lamp. When the room opens, the host adds two final measures under the newspaper. Six letter orders and three endings give 18 complete performances. The [Cottonwood recording](docs/last-lamp.wav) plays the bench, lamp and mirror in that order.
 
 The game loads the stereo phrases only on request. Station music and mute apply. Leaving the close-up stops this performance without interrupting a new song. Run `node tests/last_lamp.mjs` from the repository root to rebuild the 24 kHz bank and the 15-second example.
