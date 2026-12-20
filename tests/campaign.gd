@@ -1123,6 +1123,34 @@ func check_shadow_play() -> bool:
 			var voice: String = [["orchard","canyon"],["owl","rabbit"],["rain","wind"]][i][wanted[i]]
 			assert(stem.resource_path=="res://audio/shadow_"+voice+".ogg")
 			assert(absf(stem.get_length()-18.)<.01 and not stem.loop)
+		show.restore(show.pack().slice(0,4),s.day,[])
+		assert(show.bills=={mask:show.dates.back()} and show.on_stage()==wanted)
+		if mask==0:
+			for part in [0,1,0,2,0,1,0]:
+				var original: int = show.current
+				show.part_order = part
+				for leg in 2:
+					var k: int = show.order_route()
+					var job: String = show.job(s,k/3,k%3)
+					assert(job.begins_with("Bring back" if leg else "Send for"))
+					s.district.pledge = 1
+					assert(show.job(s,k/3,k%3)=="")
+					s.district.pledge = -1
+					var next = s.next_day(k).register.theatre
+					assert(next.current==(original if not leg else original^(1<<part)))
+					assert(show.current==original and show.bills.size()==next.bills.size()-leg)
+					assert(s.book_pair(k/3,k%3) and s.serve(2) and s.dispatch()>0)
+					assert(job in s.register.entries[0].errands and show.bills==next.bills)
+					assert(s.save_game(SLOT,1)==OK)
+					s = Service.new()
+					assert(s.restore(SLOT)==1)
+					show = s.register.theatre
+					assert(show.pack()==next.pack() and show.choices==wanted)
+			assert(show.bills.size()==8 and show.part_order==-1)
+			var bad: Array = show.pack().duplicate(true)
+			bad[4][1] = show.dates.back()
+			show.restore(bad,s.day,[])
+			assert(show.bills.size()==1 and show.current==0)
 		for broken in [[2,true,[3,3],[0]],[2,true,[4],[3]],[2,true,[3],[]],[2,false,[3],[0]],[2,true,[s.day],[1]]]:
 			show.restore(broken,s.day,[])
 			assert(not show.invitation and not show.started and show.choices.is_empty())

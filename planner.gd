@@ -6,7 +6,7 @@ var forecast
 var first := -1
 var construction: Button
 var proposal: Label
-var from_theatre := false
+var theatre_page := ""
 var watch_return := false
 var cells := {}
 var selected := -1
@@ -391,8 +391,8 @@ func build_grid(ui,s,previous: int):
 	ui.button(footer,"Compare    ·    F",ui.open.bind("compare")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if s.level<4:
 		ui.button(footer,"Building estimate    ·    B",ui.open.bind("estimate")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if from_theatre:
-		ui.button(footer,"Back to the play",ui.open.bind("shadow_play"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if theatre_page:
+		ui.button(footer,"Back to playbills" if theatre_page=="paper_bills" else "Back to the play",ui.open.bind(theatre_page),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elif ui.notes.trains.return_key>=0:
 		ui.button(footer,"Back to errands",ui.open.bind("errands"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:

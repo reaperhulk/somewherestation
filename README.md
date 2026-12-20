@@ -37,9 +37,13 @@ A single train can take a reply, a sketchbook page and a library parcel. The lis
 
 **An hour to spare** opens when one train carries at least two errands. Try Red Bluff passengers and Cottonwood freight on day one, then swap the towns on day two for two stamps. Press **G → Errands → An hour to spare**. The invitation lasts even when that train leaves the register. If no recent train carried an errand, **Shadow play** opens it directly from **G**.
 
-Choose **Help the crew** to start. Send a tracing from Red Bluff, a puppet pattern from Cottonwood and a request for sound effects from Silver Bend. For each, [pick one of two neighbours](docs/shadow-courier.png), then swap the passenger and freight towns to bring the finished piece back. Preview either train freely. Dispatch makes the choice permanent. Other trips can run between deliveries, and **Station notes** keeps a link to the next part.
+Choose **Help the crew** to start. Send a tracing from Red Bluff, a puppet pattern from Cottonwood and a request for sound effects from Silver Bend. For each, [pick one of two neighbours](docs/shadow-courier.png), then swap the passenger and freight towns to bring the finished piece back. Preview either train freely. Dispatch chooses the piece for opening night. Other trips can run between deliveries, and **Station notes** keeps a link to the next part.
 
 The six trips build one of eight [animated shadow plays](docs/shadow-play.png). Reopen it in the register as often as you like. The crew travels at the usual fares.
+
+Open **[Playbills](docs/paper-bills.png)** after opening night. Each new show changes one piece of the production on stage. Choose **Make** to request a piece, send a train to the maker, then reverse the passenger and freight towns to collect it. You can set the request aside until the first dispatch. Station notes and the errands list track both trips. The old show stays on the sill until the new piece arrives.
+
+Each premiere adds a dated playbill and a note from the audience. Choose a saved title to put its story, music and [miniature](docs/paper-window.png) back on stage. Try another title if you’ve already made every change available from the current one. All [eight shows](docs/paper-season.png) fit on a single railway. Existing saves keep opening night as their first playbill.
 
 Select **Play Come Home Early** to hear your version of the waltz. One gold bead lights for each bar. The orchard has a fingerpicked guitar, the canyon a low echo. On the fifth bar the owl takes a long breath on the flute or the rabbit hops to hammered strings. Loose type in a tin makes rain. A notched reed makes wind. Press **M** to mute or **Esc** to leave. Both stop the performance.
 

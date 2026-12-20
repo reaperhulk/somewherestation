@@ -1147,7 +1147,8 @@ func refresh():
 		if not scenery.theatre:
 			scenery.theatre = Theatre.new()
 			scenery.add_child(scenery.theatre)
-		if scenery.theatre.picks!=play.choices: scenery.theatre.mount(play.choices)
+		var staged: Array = play.on_stage()
+		if scenery.theatre.picks!=staged: scenery.theatre.mount(staged)
 		scenery.theatre.visible = not scenery.cut_open
 	elif play.dates.size()!=6 and scenery.theatre:
 		scenery.theatre.free()
@@ -1469,7 +1470,10 @@ func _unhandled_input(event):
 			if desk.page=="errand_pick" or (desk.page=="planner" and desk.notes.trains.return_key>=0):
 				desk.open("errands")
 				return
-			if desk.page=="planner" and desk.planner.from_theatre:
+			if desk.page=="planner" and desk.planner.theatre_page:
+				desk.open(desk.planner.theatre_page)
+				return
+			if desk.page=="paper_bills":
 				desk.open("shadow_play")
 				return
 			if desk.page=="shadow_play":

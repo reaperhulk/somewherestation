@@ -742,6 +742,7 @@ func open(which: String):
 		"route_pass":
 			pass_book = preload("res://route_pass.gd").new()
 			pass_book.build(self,previous=="" and guide.at_pass())
+		"paper_bills": s.register.theatre.playbills(self)
 		"shadow_play": s.register.theatre.page(self)
 		"errand_week":
 			preload("res://logbook.gd").week(self)
@@ -771,7 +772,7 @@ func open(which: String):
 				planner.forecast = s.next_day(preview_cell)
 				planner.build(self,s.reminder(1) if s.manifest==[preview_cell/3,preview_cell%3] else -1)
 			else:
-				planner.from_theatre = previous=="shadow_play"
+				planner.theatre_page = previous if previous in ["shadow_play","paper_bills"] else ""
 				planner.watch_return = follow_cart
 				planner.build(self,preview_cell)
 		"projects":
@@ -1351,7 +1352,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap: choices.append_array(item.links)
-		if page in ["shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1511,6 +1512,8 @@ func open(which: String):
 		focus_grid(pass_book.cells,choices)
 		var train = s.register.entries[register_tab].get("train","local") if previous=="register" else "local"
 		pass_book.cells[s.register.LINES.find(train)].grab_focus()
+	elif page=="shadow_play" and s.register.theatre.dates.size()==6:
+		choices[0 if previous=="paper_bills" else 1].grab_focus()
 	elif page=="errand_week" and previous=="shadow_play":
 		choices[-2].grab_focus()
 	elif page=="register":
