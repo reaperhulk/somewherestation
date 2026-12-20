@@ -23,6 +23,7 @@ func check_trip():
 	assert(check_driver_detail(game))
 	assert(check_planter_detail())
 	assert(check_stones(game))
+	assert(check_linkage(game))
 	game.set_process(false)
 	var key := InputEventKey.new()
 	key.pressed = true
@@ -1601,6 +1602,43 @@ func check_planter_detail() -> bool:
 	pots.free()
 	nursery.free()
 	eye.free()
+	return true
+
+func check_linkage(game) -> bool:
+	var drive = game.mechanism
+	var batch: MultiMesh = drive.gear
+	var original := batch.mesh
+	for sample in [[8,false],[12,false],[14,true],[12,true],[9,false]]:
+		drive.fit_gear(.117,sample[0])
+		assert(batch==drive.gear and batch.instance_count==12)
+		assert(batch.mesh==(drive.machined if sample[1] else drive.simple))
+		assert(batch.mesh.get_faces().size()/3==(48 if sample[1] else 12))
+	batch.mesh = original
+	var saved = game.view_book.slots[0]
+	for i in [1,2,1]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_6
+		key.shift_pressed = true
+		key.pressed = true
+		game._unhandled_input(key)
+		assert(game.rod_view==i and game.running_gear and game.follow)
+		assert(game.focus.is_equal_approx(game.cars[0].transform*game.ROD_FOCUS[i]))
+		var slot: Array = game.view_book.snapshot(game)
+		assert(slot[0]==17+i and game.view_book.valid(slot))
+		game.view_book.slots[0] = slot
+		game.reset_view()
+		assert(not game.rod_view)
+		game.view_book.recall(0,game)
+		assert(game.rod_view==i and game.focus.is_equal_approx(slot[1]))
+	game.view_book.slots[0] = saved
+	game.yaw = PI-.23
+	game.distance = 2.97
+	game.update_view()
+	assert(game.scenery.cut_open)
+	assert(game.focus.is_equal_approx(game.cars[0].transform*(game.ROD_FOCUS[1]*Vector3(1,1,-1))))
+	game.reset_view()
+	game.update_view()
+	assert(not game.scenery.cut_open)
 	return true
 
 func check_driver_detail(game) -> bool:

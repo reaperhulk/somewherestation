@@ -1155,7 +1155,10 @@ func fittings():
 		# The valve chest seats the outboard barrel under the running board.
 		part(Vector3(Motion.BORE.x,0.809,side*0.548),Vector3(0.414,0.222,0.38),IRON,Vector3.ZERO,0,49)
 		part(Motion.BORE*Vector3(1,1,side),Motion.BARREL,"795335",axle,1,34)
-		part(Vector3(-0.496,0.683,side*Motion.BORE.z),Vector3(0.574,0.035,0.069),"554c43")
+		# Keep the guide behind the moving rod, with the hanger seated
+		# against the underside of the running board.
+		part(Motion.GUIDE*Vector3(1,1,side),Motion.GUIDE_SIZE,"554c43")
+		part(Vector3(-.29,.804,.594*side),Vector3(.055,.224,.074),"403936")
 		for y in [1.05,1.54]:
 			part(Vector3(-0.44,y,side*(0.27 if y>1.4 else 0.39)),Vector3(1.89,0.027,0.036),BRASS)
 		for x in [0.642,1.11,1.358]:

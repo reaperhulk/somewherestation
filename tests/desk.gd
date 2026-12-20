@@ -538,6 +538,15 @@ func check_rods():
 			assert(shaft_tip<back-0.01 and shaft_tip>back-drive.BARREL.y)
 			var half_width: float = drive.gear.get_instance_transform(end-2).basis.x.length()*0.5
 			assert(joint.x-half_width>back)
+			var guide_end: Vector3 = drive.GUIDE+drive.GUIDE_SIZE*.5
+			var guide_start: Vector3 = drive.GUIDE-drive.GUIDE_SIZE*.5
+			# The bar can swing above the crosshead. Separate it in Z,
+			# and keep the leading crank clear of the guide tip in X.
+			assert(guide_end.z<absf(main.origin.z)-main.basis.z.length()*.5)
+			var lead: Transform3D = drive.gear.get_instance_transform(end-6)
+			assert(lead.origin.x-lead.basis.x.length()*.5>guide_end.x)
+			assert(joint.x-half_width<guide_end.x and joint.x+half_width>guide_start.x)
+			assert(guide_start.y>joint.y+.065 and guide_start.y<joint.y+.066)
 	drive.phase = initial
 	drive.pose()
 

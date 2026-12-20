@@ -11,6 +11,10 @@ const THROW := 0.244
 const BORE := Vector3(-1.09,0.60,0.674)
 const BARREL := Vector3(0.247,0.65,0.247)
 const SHAFT := 0.59
+const GUIDE := Vector3(-.496,.683,.611)
+const GUIDE_SIZE := Vector3(.574,.035,.058)
+var simple := BoxMesh.new()
+var machined := CylinderMesh.new()
 var drivers := preload("res://driver.gd").new()
 var gear := MultiMesh.new()
 var exhaust: Array[AudioStreamPlayer3D] = []
@@ -23,8 +27,17 @@ func _ready():
 	var steel := ShaderMaterial.new()
 	steel.shader = preload("res://linkage.gdshader")
 	gear.transform_format = MultiMesh.TRANSFORM_3D
-	gear.mesh = BoxMesh.new()
-	gear.mesh.material = steel
+	simple.material = steel
+	# Both meshes keep the same twelve transforms. The shader lays the
+	# cylinder along each shaft and flattens the sides of the two bars.
+	machined.height = 1.
+	machined.radial_segments = 12
+	machined.rings = 0
+	var turned: ShaderMaterial = steel.duplicate()
+	turned.set_shader_parameter("round_stock",true)
+	turned.set_shader_parameter("rolled",preload("res://art/rolled_steel.png"))
+	machined.material = turned
+	gear.mesh = simple
 	gear.instance_count = PARTS
 	var running_gear := MultiMeshInstance3D.new()
 	running_gear.multimesh = gear
@@ -41,6 +54,13 @@ func _ready():
 		source.max_db = -6
 		add_child(source)
 		exhaust.append(source)
+
+func fit_gear(depth: float, pixels: float):
+	# At twelve pixels the pin's corner is less than 2.5 pixels wide.
+	var detailed := gear.mesh==machined
+	if depth*(10. if detailed else 13.)<pixels*.117:
+		if not detailed: gear.mesh = machined
+	elif detailed: gear.mesh = simple
 
 func pose():
 	var index := 0

@@ -1426,6 +1426,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Pinch / two-finger pan | Zoom / move the view on supported trackpads |
 | F / Home (Fn + ← on compact Mac keyboards) | Follow the locomotive / frame all unlocked boards |
 | S | Frame the train, depot and mesas together. Press L for sunset and Home to return to the tabletop. |
+| Shift + 6 | Follow the sliding crosshead. Press again for the crank pin on the rear driver. Plain **6** opens the west line when available. |
 | Shift + 7 | Ride beside the sand and steam domes. Press again for the whistle, then once more for the stack. The same cycle is available from **V → Domes → V → Whistle → V → Stack**. Plain **7** still recalls your first saved view. |
 | Shift + 8 | Inspect the spikes and ties near the trestle. Press again for the bolted rail joint. **V → Rail joint** cycles both angles. Plain **8** recalls your second saved view. |
 | Shift + 9 | Ride just ahead of the pilot beam. Press again for the headlamp. Plain **9** recalls your third saved view. |
@@ -1546,6 +1547,8 @@ As the camera lifts, the desert skyline fades back into the tabletop. The table 
 Press **N** once and orbit toward the side of the engine to see the illuminated 7 in the kerosene lamp case. The copper band above it holds the two halves of the diamond-shaped spark arrestor together. Zoom in to see the rivets.
 
 Press **N** twice to ride beside No. 7’s driving wheels. To use the mouse, choose **Views → Ride with the engine**, then reopen Views and choose **No. 7 close-up** for the pilot and **Driving wheels** for the rods. The side camera tracks the axles and rises over the far bank. Pinch to zoom and drag to orbit. Press **N** again or choose **Engine crew** for the cab, then **N** to return to the pilot. The Linux gallery includes all three views and the departure film opens with two seconds beside the wheels.
+
+Press **Shift+6** for the [crosshead](docs/crosshead.png), the sliding block between the piston shaft and the main rod. Watch it run along the underside of the guide as the wheels turn. Press **Shift+6** again to follow the [rear crank pin](docs/crank-pin.png). Drag around the engine to see the other side, where the crank is a quarter turn ahead or behind. The depot lifts away if it blocks the view. Both angles can be saved with **V**. [Watch the departure with sound](docs/rods.mp4).
 
 Press **N** three times at the station, then depart. The fireman signals from the platform side and [the engineer answers](docs/cab-wave.png) a third of a second later. Watch their fingers uncurl as they raise a hand, then fold back over the sill. Both look down the line as the engine picks up speed. Choose **Views → Fireman** or press **Shift + N** to switch sides. Favorite views remember the crew member. The depot lifts away when it blocks the cab camera and returns as the train clears the platform. [See the fireman’s window at dusk](docs/cab-sunset.png).
 
@@ -1817,6 +1820,8 @@ The coach and boxcar each ride on two pairs of axles spaced 0.64 units apart. Th
 In twelve paired 960×540 Linux software renders across Eco, Balanced and Ultra, the frames added no draw calls. Close views of the two cars added 3,072 to 5,376 primitives including shadows. The distant train and full layout kept the same primitive counts. These measurements describe rendering work. Frame rates on Apple silicon still need native testing.
 
 The tender and carriages use 12 segments per small wheel while the engine keeps 16. Up close, the four large drivers share one 524-triangle casting with a 24-sided tire, 12 tapered spokes, a counterweight opposite the crank and a 12-sided hub. Fine gold lining follows the driving rims and the inner arcs of the balance weights. Three inset fasteners turn with each weight. These details fade with distance and only the close casting runs their shader. Two solid axles cast shadows. The wheels and rods receive shadows and skip the shadow pass. Updating four wheels and twelve linkage parts takes 16 instance transforms per movement step, down from 36.
+
+The running gear shares one batch of twelve moving pieces. The shafts and pins switch to round stock above a projected pin width of 13 pixels and return to the simpler mesh below 10. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/rods.gd -- --integration` for a 64-position clearance check and close-ups on all presets. Against the previous linkage, the close views add 456 visible triangles, including two guide hangers, and the wide view adds 24. Draw counts stayed level in the matched Linux Vulkan views. These counters do not predict frame rates on Apple GPUs.
 
 When the projected driving wheels shrink below 24 internal render pixels across, the train switches to a cached 300-triangle casting. The 12-sided tire keeps all 12 spokes and the counterweight. The original casting returns at 28 pixels so small camera movements near the threshold won’t repeatedly switch meshes. The calculation uses the render scale, viewport height and camera depth of the nearest possible hub. A larger Mac display can keep the full casting from farther away.
 

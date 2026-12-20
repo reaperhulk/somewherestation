@@ -85,7 +85,15 @@ var cab_view := false:
 		if cab_view!=value: last_focus = Vector3.INF
 		cab_view = value
 var fireman_view := false
-var running_gear := false
+const ROD_FOCUS := [Vector3(.27,.68,.49),Vector3(-.39,.604,.675),Vector3(.94,.60,.65)]
+var rod_view := 0
+var running_gear := false:
+	set(value):
+		if running_gear and not value and not street_mode and not platform_mode and scenery.cut_open:
+			scenery.cutaway(false)
+		if running_gear!=value: last_focus = Vector3.INF
+		if not value: rod_view = 0
+		running_gear = value
 var stack_mode := false
 var valve_mode := false
 var dome_mode := false:
@@ -1799,9 +1807,10 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
 			desk.open("views")
 			return
-		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
+		if desk.page=="" and event.keycode in [KEY_6,KEY_7,KEY_8,KEY_9] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_9: headlamp_view(not link_mode)
 			elif event.keycode==KEY_8: joint_view()
+			elif event.keycode==KEY_6: rods_view(2 if rod_view==1 else 1)
 			else: cycle_domes()
 			return
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
@@ -1905,7 +1914,7 @@ func orbit(amount: Vector2):
 func zoom_by(scale_factor: float):
 	desk.ride_map.stop_tour()
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or not town.visible or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if tender_mode or cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,view_book.WICK_FOCUS,Model.Labels.FOCUS]:
+	if rod_view or tender_mode or cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,view_book.WICK_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.
@@ -1954,6 +1963,15 @@ func beside_cab(fireman := false):
 	distance = 1.86
 	yaw = -PI+0.58 if fireman else -0.58
 	pitch = 0.105
+	update_view()
+
+func rods_view(spot: int):
+	engine_view()
+	running_gear = true
+	rod_view = spot
+	distance = 1.38 if spot==1 else 1.74
+	yaw = -.17 if spot==1 else .21
+	pitch = .16
 	update_view()
 
 func cycle_engine():
@@ -2961,6 +2979,7 @@ func fit_drivers():
 	var center: Vector3 = cars[0].transform*Vector3(0.545,0.60,0.)
 	var depth := (camera.position-center).dot(camera.basis.z)
 	mechanism.drivers.select_detail(depth-0.65,driver_pixels)
+	mechanism.fit_gear(depth-1.1,pixels_at_unit_depth)
 	cars[0].metalwork.select_detail(mechanism.drivers.small)
 	# The tender follows a different arc. Bound the coal separately
 	# so zooming in from behind the engine keeps the full load.
@@ -3001,7 +3020,13 @@ func update_view():
 	var watering := flats!=null and flats.active
 	if watering: east_t = (journey*flats.duration-flats.arrival+east.arrival)/east.duration
 	if follow:
-		focus = cars[0].transform*Vector3(0.27,0.68,0.49) if running_gear else cars[0].position + Vector3.UP*1.25
+		if running_gear:
+			# Follow the nearer bank of cylinders when orbiting across the track.
+			var target: Vector3 = ROD_FOCUS[rod_view]
+			target.z *= 2.*smoothstep(-.47,.47,cos(yaw))-1.
+			focus = cars[0].transform*target
+		else:
+			focus = cars[0].position + Vector3.UP*1.25
 		var bearing: float = cars[0].rotation.y
 		var branch := branch_line()
 		if branch and not running_gear and not pilot_mode and not cab_view:
@@ -3145,7 +3170,7 @@ func update_view():
 	last_distance = view_distance
 	last_hud = desk.controls.visible
 	camera.position = focus+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
-	if cab_view or tender_mode:
+	if cab_view or tender_mode or running_gear:
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(focus)
