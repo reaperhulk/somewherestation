@@ -1180,6 +1180,7 @@ func open(which: String):
 			s.parcels.page(self)
 		"halt":
 			s.juniper.page(self)
+		"badge": s.juniper.badge_page(self)
 		"halt_note":
 			s.juniper.note(self)
 		"pipes":
@@ -1220,6 +1221,7 @@ func open(which: String):
 			if s.parcels.total()==10:
 				var progress: String = "Picnic   %d of 4"%s.juniper.party() if s.juniper.count()==4 else "%d of 4"%s.juniper.count()
 				if s.juniper.party()==4: progress = "Print   %d of 4"%s.juniper.signatures()
+				if s.juniper.badge: progress = "Badge   %d of 4"%s.juniper.pieces()
 				button(sheet,"Juniper Halt    /    "+progress,open.bind("halt"),RED)
 			var switches := HBoxContainer.new()
 			sheet.add_child(switches)
@@ -1514,6 +1516,9 @@ func open(which: String):
 		pass_book.cells[s.register.LINES.find(train)].grab_focus()
 	elif page=="shadow_play" and s.register.theatre.dates.size()==6:
 		choices[0 if previous=="paper_bills" else 1].grab_focus()
+	elif page=="badge" and previous=="job_ticket":
+		for choice in choices:
+			if choice.text.begins_with(branch_jobs.selected.sender+"    /"): choice.grab_focus()
 	elif page=="errand_week" and previous=="shadow_play":
 		choices[-2].grab_focus()
 	elif page=="register":

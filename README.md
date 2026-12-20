@@ -536,6 +536,14 @@ Choose **See print** for a [close look](docs/print-signed.png), or open the buil
 
 The photograph uses a single 1280 × 720 render of the Balanced picnic pose with the controls hidden. The frame, print and lettering disappear beyond 32, 22 and 10 world units respectively. The game loads the plate on the first signature and applies the sepia finish in a material. There is no second live camera.
 
+### The fifth signature
+
+After all four builders have signed Rosa’s print, choose **6 → Juniper Halt → Fifth signature**. The picnic dog has put a paw on the morning register. Choose **Hire the porter** to start four optional excursions.
+
+[Preview a builder’s ticket](docs/pup-choice.png), book both fares and fill the tender. The first builder you send to Juniper chooses the name and ribbon. Lila votes for Peaches, Ben for Copper, Inez for Tick and Will for Mica. The local train leaves the choice open. Each builder brings a piece for the badge. Town work and the planner also show outstanding deliveries.
+
+Return to **Fifth signature** to read the dated stories or visit the dog. Once all four pieces arrive, look for [the brass badge](docs/pup-day.png) under his chin. Press **L** to see him [under the lanterns](docs/pup-dusk.png). The picnic keeps its regular casting at platform distance. The small rounded parts switch to a finer mesh within two model units and switch back beyond 2.3.
+
 ### Ten Letters
 
 Each local parcel delivery has a musical reply. Listen after the whistle for a flute on Cottonwood runs and hammered strings on Silver Bend runs. Both melodies fit the same guitar accompaniment. On the tenth delivery the two players meet in *Ten Letters*, whichever town receives the last parcel.

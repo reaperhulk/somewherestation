@@ -594,6 +594,16 @@ func juniper_clock_view():
 	yaw = PI*.5-.12
 	update_view()
 
+func puppy_view():
+	reset_view()
+	var party = bluff.party
+	party.visit(party.GROUP)
+	focus = party.to_global(Vector3(.015,.215,.43))
+	distance = 1.18
+	pitch = .18
+	yaw = PI*.5-.32
+	update_view()
+
 func picnic_view(i := -1):
 	reset_view()
 	var group := i<0
@@ -1412,7 +1422,7 @@ func _unhandled_input(event):
 			if desk.page in ["parcel_reply","parcels"] and desk.guide.reading:
 				desk.close()
 				return
-			if desk.page in ["halt","halt_note"]:
+			if desk.page in ["halt","halt_note","badge"]:
 				desk.open("west" if desk.page=="halt" else "halt")
 				return
 			if desk.page in ["pipes","pipe_letter"]:
@@ -2717,6 +2727,7 @@ func scale_view():
 	fit_band()
 	fit_displays()
 	fit_garden()
+	if bluff and bluff.party: bluff.party.fit_puppy(camera.position)
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 
 var garden_contact := Vector3.ZERO
@@ -2935,6 +2946,7 @@ func update_view():
 	fit_band()
 	fit_displays()
 	fit_garden()
+	if bluff and bluff.party: bluff.party.fit_puppy(camera.position)
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)

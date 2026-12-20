@@ -6,14 +6,14 @@ const BRIMS := ["cc9157","453023","e9bd70","765039"]
 var tail := -1
 var rest_tail := Transform3D.IDENTITY
 
-func gather_guests(dates: Array):
+func gather_guests(dates: Array, ribbon := "b72113", badge := false):
 	position.y = .575
 	for i in 4:
 		if dates[i]:
 			var stance := Transform3D(Basis(Vector3.UP,-SPOTS[i]*.155),Vector3(SPOTS[i],0,.36))
 			dress_at(i,stance,JACKETS[i],BRIMS[i],i in [0,2],[0,1,2,1][i])
 			serve(i)
-	if actors.size()==4: puppy()
+	if actors.size()==4: puppy(ribbon,badge)
 	finish()
 	for node in get_children():
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -75,21 +75,47 @@ func serve(i: int):
 				part(cup,Vector3(.115,.129,.115),"abb7bd",Vector3.ZERO,1,2)
 				part(cup+Vector3.UP*.065,Vector3(.09,.004,.09),"493125",Vector3.ZERO,1)
 
-func puppy():
+# The small rounded parts share one batch. Only substitute the finer
+# casting at portrait distance. Keep the normal mesh for the passing train.
+static var portrait_mesh: ArrayMesh
+var close := false
+
+func fit_puppy(eye: Vector3):
+	if tail<0: return
+	var near := eye.distance_squared_to(to_global(Vector3(0,.22,.405)))<(5.29 if close else 4.)
+	if near==close: return
+	close = near
+	if not portrait_mesh:
+		var sphere := SphereMesh.new()
+		sphere.radial_segments = 20
+		sphere.rings = 11
+		sphere.material = round_parts[2].surface_get_material(0)
+		portrait_mesh = round_mesh(sphere)
+	batches[2].mesh = portrait_mesh if close else round_parts[2]
+
+func puppy(ribbon: String, badge: bool):
 	var p := Vector3(0,0,.405)
 	var fur := "a95929"
 	var cream := "f4d5aa"
 	part(p+Vector3(-.027,.161,0),Vector3(.367,.207,.19),fur,Vector3.ZERO,2)
 	part(p+Vector3(.102,.205,.014),Vector3(.163,.21,.18),cream,Vector3.ZERO,2)
-	part(p+Vector3(.111,.265,.018),Vector3(.157,.043,.154),"b72113",Vector3.ZERO,1)
+	part(p+Vector3(.111,.265,.018),Vector3(.17,.047,.176),ribbon,Vector3.ZERO,1)
+	if badge:
+		var front := Vector3(PI*.5,0,0)
+		part(p+Vector3(.111,.249,.109),Vector3(.015,.042,.012),BRASS)
+		part(p+Vector3(.111,.218,.113),Vector3(.063,.011,.063),BRASS,front,1)
+		part(p+Vector3(.111,.218,.12),Vector3(.045,.004,.045),"97391e",front,1)
+		part(p+Vector3(.111,.218,.123),Vector3(.021,.003,.021),BRASS,front,1)
 	part(p+Vector3(.132,.35,.051),Vector3(.208,.197,.192),fur,Vector3.ZERO,2)
 	part(p+Vector3(.142,.318,.139),Vector3(.124,.091,.121),cream,Vector3.ZERO,2)
 	part(p+Vector3(.143,.342,.19),Vector3(.056,.04,.037),"211619",Vector3.ZERO,2)
+	part(p+Vector3(.138,.39,.13),Vector3(.033,.081,.023),cream,Vector3(-.38,0,0),2)
 	for side in [-1,1]:
+		part(p+Vector3(.134+side*.043,.373,.148),Vector3.ONE*.008,"fff6d9",Vector3.ZERO,2)
 		part(p+Vector3(.138+side*.043,.368,.134),Vector3.ONE*.031,"271913",Vector3.ZERO,2)
 		part(p+Vector3(.132+side*.092,.36,.054),Vector3(.083,.14,.095),"52281b",Vector3(0,0,.35*side),2)
 		for x in [-.126,.106]:
-			part(p+Vector3(x,.083,.057*side),Vector3(.062,.16,.068),cream,Vector3.ZERO,1)
+			part(p+Vector3(x,.097,.057*side),Vector3(.079,.185,.076),cream,Vector3.ZERO,2)
 			part(p+Vector3(x+.016,.025,.057*side),Vector3(.092,.056,.067),cream,Vector3.ZERO,2)
 	tail = groups[2].size()
 	part(p+Vector3(-.235,.246,0),Vector3(.063,.225,.063),fur,Vector3(0,0,.77),2)

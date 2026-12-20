@@ -15,6 +15,8 @@ var halt_count := -1
 const Party = preload("res://picnic_party.gd")
 var party: Party
 var visitors := 0
+var ribbon := -1
+var badged := false
 const Print = preload("res://juniper_print.gd")
 var portrait: Print
 var signatures := 0
@@ -40,14 +42,18 @@ func mount_halt(s, evening: float):
 			halt_model.add_child(portrait)
 			portrait.mount()
 		portrait.sign_print(s.juniper)
-	if visitors==s.juniper.party(): return
+	var maker: int = s.juniper.namesake()
+	var finished: bool = s.juniper.pieces()==4
+	if visitors==s.juniper.party() and ribbon==maker and badged==finished: return
+	ribbon = maker
+	badged = finished
 	visitors = s.juniper.party()
 	if party: party.free()
 	party = null
 	if visitors:
 		party = Party.new()
 		halt_model.add_child(party)
-		party.gather_guests(s.juniper.guests)
+		party.gather_guests(s.juniper.guests,s.juniper.RIBBONS[ribbon] if ribbon>=0 else "b72113",badged)
 
 func start(game, halt := false):
 	if party: party.stop_visit()

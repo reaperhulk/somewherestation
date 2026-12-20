@@ -2807,6 +2807,35 @@ func check_return_parcels(s) -> bool:
 		var rejected = preload("res://bluff_parcels.gd").new()
 		rejected.restore(s,bad)
 		assert(rejected.ledger.is_empty())
+	assert(s.juniper.badge.is_empty())
+	for maker in 4:
+		assert(s.save_game(SLOT,1)==OK)
+		var trip = Service.new()
+		assert(trip.try_restore(SLOT)==1 and trip.juniper.badge.is_empty())
+		trip.juniper.badge = [0,0,0,0]
+		var key: int = trip.juniper.KEYS[maker]
+		assert(trip.book_pair(key/3,key%3) and trip.serve(2) and trip.dispatch()>0)
+		assert(trip.juniper.namesake()==-1)
+		var local: int = trip.day-1
+		var fake := [0,0,0,0]
+		fake[maker] = local
+		var rejected = preload("res://juniper.gd").new()
+		rejected.signed_on = trip.juniper.signed_on
+		for bad in [fake,[local,local,0,0],[0,trip.day,0,0],stamps,[0]]:
+			rejected.restore_badge(trip,bad)
+			assert(rejected.badge.is_empty())
+		for offset in [0,0,1,2,3]:
+			var i: int = (maker+offset)%4
+			var k: int = trip.juniper.KEYS[i]
+			var day: int = trip.juniper.badge[i] if trip.juniper.badge[i] else trip.day
+			assert(trip.book_pair(k/3,k%3) and trip.serve(2))
+			var fare: int = trip.quote()
+			assert(trip.dispatch(true)==fare)
+			assert(trip.save_game(SLOT,1)==OK)
+			trip = Service.new()
+			assert(trip.try_restore(SLOT)==1)
+			assert(trip.juniper.namesake()==maker and trip.juniper.badge[i]==day)
+			assert(trip.juniper.pieces()==offset+1 and trip.juniper.work(i)=="")
 	return true
 
 func check_orchard() -> bool:

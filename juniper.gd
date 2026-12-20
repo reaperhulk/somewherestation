@@ -91,6 +91,7 @@ func booking(s) -> int:
 
 func work(i: int) -> String:
 	if i<0: return ""
+	if badge and not badge[i]: return GUESTS[i]+" brings the "+PIECES[i].to_lower()
 	if not dates[i]: return "Build the "+WORK[i].to_lower()
 	if count()==4 and not guests[i]: return "Invite "+GUESTS[i]+" to the picnic"
 	if party()==4 and not signed_on[i]: return "Bring "+GUESTS[i]+" to sign Rosa’s print"
@@ -99,6 +100,7 @@ func work(i: int) -> String:
 # Snapshot before dispatch clears the fares and stamps today's visit.
 func load_name(i: int) -> String:
 	if i<0 or not work(i): return "Return visit"
+	if badge: return PIECES[i]
 	if not dates[i]: return WORK[i]
 	if not guests[i]: return DISHES[i]
 	return GUESTS[i]+" signs"
@@ -124,6 +126,10 @@ func dispatch(s, notes: Array):
 		signed_on[i] = s.day
 		notes.append(inscription(i))
 		if signatures()==4: notes.append("Four signatures    •    See the print at Juniper Halt")
+		return
+	if badge and not badge[i]:
+		badge[i] = s.day
+		notes.append(badge_note(i))
 		return
 	if dates[i]:
 		notes.append("Juniper Halt    •    Return visit")
@@ -157,6 +163,7 @@ func page(ui):
 	if party()==4:
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
+		if signatures()==4: ui.button(row,"Fifth signature",ui.open.bind("badge"))
 		ui.button(row,"Rosa’s picnic portrait",ui.view.bind(ui.game.picnic_view),ui.RED)
 		if signatures(): ui.button(row,"See print    /    %d of 4"%signatures(),ui.view.bind(ui.game.print_view))
 	else:
@@ -188,3 +195,76 @@ func note(ui):
 	else:
 		ui.button(ui.sheet,"Preview both fares",ui.preview_route.bind(key),ui.RED).disabled = not s.parcels.available(s)
 	ui.button(ui.sheet,"Back to Juniper Halt",ui.open.bind("halt"),ui.INK)
+
+# Four pieces for the halt dog's badge. The first delivery settles the
+# name. An empty array keeps return visits ordinary until the player opts in.
+const NAMES := ["Peaches","Copper","Tick","Mica"]
+const RIBBONS := ["ed7840","a63b21","28726f","4051a1"]
+const PIECES := ["Pattern","Buckle","Punches","Brass"]
+const BADGE_STORY := [
+	"Lila draws round the paw print on a pie wrapper. The dog eats one corner but leaves all five toes.",
+	"Ben bends the buckle round the handle of his coffee pot. The dog holds the strap while he works.",
+	"Inez brings her letter punches. She tests the spacing on a stopped watch and gives it to the smallest pupil.",
+	"Will cuts a disc from a cracked pit lamp. One side still shines like the day he went underground."
+]
+var badge := []
+
+func pieces() -> int:
+	return badge.size()-badge.count(0)
+
+func namesake() -> int:
+	if not pieces(): return -1
+	var first := 0
+	for day in badge:
+		if day and (not first or day<first): first = day
+	return badge.find(first)
+
+func badge_note(i: int) -> String:
+	return "Fifth signature    •    "+GUESTS[i]+" brought the "+PIECES[i].to_lower()
+
+func restore_badge(s, data: Variant):
+	if signatures()!=4 or not valid_dates(s,data,signed_on.max()): return
+	for row in s.register.entries:
+		var i: int = data.find(row.day)
+		if i>=0 and (row.get("train","")!="halt" or badge_note(i) not in row.notes): return
+	badge = data.duplicate()
+
+func enlist(ui):
+	if signatures()!=4 or not badge.is_empty(): return
+	badge = [0,0,0,0]
+	ui.open("badge")
+	ui.game.store_progress()
+
+func badge_ticket(ui, i: int):
+	var key: int = KEYS[i]
+	var change: bool = ui.s.manifest[0] not in [-1,key/3] or ui.s.manifest[1] not in [-1,key%3]
+	ui.branch_jobs.choose(ui,{"key":key,"train":"halt","items":[work(i)],"change":change,
+		"sender":GUESTS[i],"note":"My vote is "+NAMES[i]+". The first delivery decides his name." if not pieces() else "I’ll bring the "+PIECES[i].to_lower()+" for "+NAMES[namesake()]+"."})
+
+func badge_page(ui):
+	ui.sheet.add_theme_constant_override("separation",6)
+	ui.heading("The fifth signature")
+	if badge.is_empty():
+		ui.copy("Rosa puts the photograph beside the morning register. The dog sets a damp paw on the very next line.")
+		ui.copy("“Looks like we’ve hired a porter,” says Will. “Better make him a badge.”")
+		ui.copy("Each builder has a piece to bring and a name in mind. The first to arrive names the dog. Bring all four to finish his badge.")
+		ui.button(ui.sheet,"Hire the porter",enlist.bind(ui))
+	else:
+		var first := namesake()
+		if first<0:
+			ui.copy("Who gets to name the porter? Choose a builder to preview the fares. The first train you send to Juniper decides.")
+		elif pieces()<4:
+			ui.copy("%s ties a ribbon round his neck. “%s!” He looks up. Only %d more piece%s for his badge."%[GUESTS[first],NAMES[first],4-pieces(),"" if pieces()==3 else "s"])
+		else:
+			ui.copy("%s has his brass badge. A child drops a mitten from the last coach. He carries it home on the next train, still warm."%NAMES[first])
+		var available: bool = ui.s.parcels.available(ui.s)
+		if not available and pieces()<4: ui.copy("Finish the donation or photograph before taking the long route.")
+		for i in 4:
+			if badge[i]:
+				ui.copy("Day %d    /    "%badge[i]+BADGE_STORY[i])
+			else:
+				var label: String = GUESTS[i]+"    /    "+PIECES[i]
+				if first<0: label += "    •    "+NAMES[i]
+				ui.button(ui.sheet,label,badge_ticket.bind(ui,i)).disabled = not available
+	ui.button(ui.sheet,"Visit "+(NAMES[namesake()] if pieces() else "the dog"),ui.view.bind(ui.game.puppy_view),ui.RED)
+	ui.button(ui.sheet,"Back to Juniper Halt    ·    Esc",ui.open.bind("halt"),ui.INK)

@@ -7665,9 +7665,51 @@ func check_red_bluff():
 	await capture("print-story")
 	case_key(KEY_ESCAPE)
 	case_key(KEY_ESCAPE)
+	await check_badge()
 	# Drain the last clock strikes and the ambient streams before teardown.
 	game.toggle_sound()
 	for frame in 4: await process_frame
+
+func check_badge():
+	var book = game.service.juniper
+	case_key(KEY_6)
+	press("Juniper Halt")
+	await capture("pup-halt")
+	press("Fifth signature")
+	await capture("pup-invite")
+	press("Hire the porter")
+	await capture("pup-choice")
+	press("Ben    /")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="badge" and root.gui_get_focus_owner().text.begins_with("Ben"))
+	assert(book.namesake()==-1 and game.service.manifest==[-1,-1])
+	for i in [2,1,3,0]:
+		press(book.GUESTS[i]+"    /")
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.key==book.KEYS[i])
+		if i==2: await capture("pup-ticket")
+		press("Book both fares")
+		press("Fill the tender")
+		press("Depart    •    Juniper Halt")
+		assert(game.moving and game.bluff.halt_load==book.PIECES[i])
+		assert(book.namesake()==2 and book.badge[i]==game.service.day-1)
+		game._process(game.bluff.arrival+.3)
+		assert(game.bluff.ribbon==2 and game.bluff.badged==(i==0))
+		game._process(game.bluff.duration)
+		case_key(KEY_6)
+		press("Juniper Halt")
+		press("Fifth signature")
+		await capture("pup-story-"+str(i))
+	press("Visit Tick")
+	assert(game.distance<1.2 and game.bluff.party.is_processing())
+	ui.controls.hide()
+	assert(game.bluff.party.close)
+	await capture("pup-day")
+	game.evening = 1.
+	game.lighting()
+	await capture("pup-dusk")
+	game.halt_view()
+	assert(not game.bluff.party.close)
+	ui.controls.show()
 
 func check_town_tunes():
 	game.free()
