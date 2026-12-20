@@ -780,6 +780,7 @@ func open(which: String):
 			s.players.review(self)
 		"line_plan": line_plan.page(self)
 		"proof": s.register.proof.page(self,proof_cells)
+		"press_run": s.register.proof.press.page(self,proof_cells)
 		"pass_trips":
 			board = PassTrips.new()
 			board.show_pass(self,pass_target,pass_key)
@@ -1509,6 +1510,19 @@ func open(which: String):
 		west_focus.grab_focus()
 	elif previous=="line_plan" and sheet.get_child(-1) is BookingPreview:
 		sheet.get_child(-1).picks[line_plan.row_index].grab_focus()
+	elif page=="press_run":
+		var press = s.register.proof.press
+		if not proof_cells: choices[0].grab_focus()
+		elif press.solved:
+			var train = proof_cells[press.selected]
+			train.focus_next = train.get_path_to(choices[0])
+			train.focus_neighbor_bottom = train.focus_next
+			choices[0].focus_previous = choices[0].get_path_to(train)
+			choices[0].focus_neighbor_top = choices[0].focus_previous
+			train.grab_focus()
+		else:
+			focus_grid(proof_cells,choices)
+			proof_cells[press.selected].grab_focus()
 	elif page=="proof":
 		focus_grid(proof_cells,choices)
 		proof_cells[s.register.proof.selected].grab_focus()

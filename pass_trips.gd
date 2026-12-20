@@ -24,17 +24,19 @@ func show_pass(ui,train := "",key := -1):
 	original = s.manifest.duplicate()
 	pencil = s.penciled.duplicate()
 	var proof = book.proof
+	var press_run: bool = proof.press.due(proof,key)
 	var next: String = book.homeward()
 	var title := "Ride the pass    /    %d of 9 punched"%book.punches.size()
 	if next: title = "Second crossings    /    Return %d of 9"%(book.crossings.size()+1)
 	if proof.printed: title = "The Printer’s Nine    /    "+ui.branch_jobs.TRAINS[train]
+	if press_run: title = "The Traveling Press    /    "+ui.branch_jobs.TRAINS[train]
 	ui.heading(title)
 	var options := {}
 	var cargo := {}
 	var pass_page := preload("res://route_pass.gd").new()
 	for line in book.LINES:
 		if proof.printed:
-			if line!=train or proof.lines[key]!=line or proof.days[key]: continue
+			if line!=train or proof.lines[key]!=line or (proof.days[key] and not press_run): continue
 		elif line!=next and book.punches.has(line): continue
 		var keys: Array = pass_page.fares(ui,line)
 		if not keys:
@@ -48,7 +50,10 @@ func show_pass(ui,train := "",key := -1):
 		indexes[line] = maxi(0,keys.find(key if line==train else s.reminder()))
 		options[line] = true
 		cargo[line] = keys[indexes[line]]%3
-	if proof.printed:
+	if press_run:
+		var index: int = proof.press.dates.size()
+		ui.copy("%s rides to %s. Send %s to %s."%[proof.press.RIDER[index],s.TOWNS[key/3],proof.press.LOAD[index],s.TOWNS[key%3]])
+	elif proof.printed:
 		ui.copy("Run this train with the fares on Edith’s printed sheet.")
 	elif next:
 		ui.copy("Ride your first journeys in reverse. Use ← → to compare fares.")
@@ -68,11 +73,11 @@ func show_pass(ui,train := "",key := -1):
 		diary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		diary.custom_minimum_size.y = 158
 	if proof.printed:
-		ui.label(rows,"Red Bluff Gazette",23,ui.INK,true)
+		ui.label(rows,"The Penny Whistle" if press_run else "Red Bluff Gazette",23,ui.INK,true)
 		ui.label(rows,"P R I N T E D    T I M E T A B L E",16,ui.RED)
 		ui.label(rows,s.request(0,key/3),19,ui.GREEN)
 		ui.label(rows,s.request(1,key%3),19,ui.GREEN)
-		ui.label(rows,"%d of 9 trains dispatched"%proof.count(),17,ui.INK)
+		ui.label(rows,"Ticket %d of 3"%(proof.press.dates.size()+1) if press_run else "%d of 9 trains dispatched"%proof.count(),17,ui.INK)
 	for line in options:
 		var choice = ui.button(rows,"%s    /    %s s"%[ui.branch_jobs.TRAINS[line],ui.branch_jobs.TIMES[line]],focus_action)
 		add_train(choice,line)
@@ -115,7 +120,8 @@ func show_pass(ui,train := "",key := -1):
 	else:
 		chart.hide()
 		for line in changes: ui.copy(pass_page.NEEDS[line])
-	if proof.printed: ui.button(ui.sheet,"Back to the timetable    /    Esc",ui.open.bind("proof"),ui.INK)
+	if press_run: ui.button(ui.sheet,"Back to the ticket    /    Esc",ui.open.bind("press_run"),ui.INK)
+	elif proof.printed: ui.button(ui.sheet,"Back to the timetable    /    Esc",ui.open.bind("proof"),ui.INK)
 	else: ui.button(ui.sheet,"Back to the station    /    Esc",ui.close,ui.INK)
 
 func focus_action():

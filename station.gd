@@ -1577,13 +1577,20 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
+		if desk.page=="press_run" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var press = service.register.proof.press
+			if event.keycode in range(KEY_1,KEY_9+1): press.pick(desk,event.keycode-KEY_1)
+			elif event.keycode==KEY_H: press.hint(desk)
+			elif event.keycode==KEY_ESCAPE: desk.open("proof")
+			return
 		if desk.page=="proof" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode in range(KEY_1,KEY_9+1): service.register.proof.pick(desk,event.keycode-KEY_1)
+			elif event.keycode==KEY_N and service.register.proof.count()==9: desk.open("press_run")
 			elif event.keycode==KEY_H: service.register.proof.suggest(desk)
 			elif event.keycode==KEY_ESCAPE: desk.close()
 			return
 		if desk.page=="pass_trips" and event.keycode==KEY_ESCAPE and service.register.crossings.size()==9:
-			desk.open("proof")
+			desk.open("press_run" if service.register.proof.press.solved else "proof")
 			return
 		if desk.page=="line_stories":
 			if event.keycode==KEY_ESCAPE: desk.notes.stories.back(desk)

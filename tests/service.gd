@@ -619,3 +619,35 @@ func check_printer():
 	saved.restore(s,[solution,true,days])
 	assert(saved.printed and saved.count()==9 and saved.selected==8)
 	print("Checked 192 complete timetables against all nine departure rules")
+	s.register.proof = saved
+	var press = saved.press
+	for invalid in [[],[null,true],[[45],"yes"],[[44],true],[[50],false],[[45,45],false],[[46,45],true],[[45,46,47],true],[[45,46,47,48],false]]:
+		press.restore(s,invalid)
+		assert(not press.dates and not press.solved)
+	s.register.entries = [{"day":45,"pair":[0,0]}]
+	press.restore(s,[[45],false])
+	assert(not press.dates)
+	s.register.entries.clear()
+	press.restore(s,[[45,46],true])
+	assert(press.dates==[45,46] and press.due(saved,press.ticket(saved,2)))
+	# Check both directions of the missing-ticket clues, including
+	# nonconsecutive dates and a different service in every square.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1887
+	var patterns := {}
+	for i in 512:
+		var order := range(9)
+		var coaches := []
+		var freight := []
+		for j in 9:
+			var slot: int = order.pop_at(rng.randi_range(0,order.size()-1))
+			saved.days[slot] = j*3+36
+		for j in 3:
+			var result: int = press.ticket(saved,j)
+			assert(result/3 not in coaches and result%3 not in freight)
+			coaches.append(result/3)
+			freight.append(result%3)
+		assert(coaches!=freight)
+		patterns[[coaches,freight]] = true
+	assert(patterns.size()==30)
+	print("The Traveling Press checked all 30 itineraries and damaged tickets")

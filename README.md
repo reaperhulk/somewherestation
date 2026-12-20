@@ -146,6 +146,16 @@ The full jig lasts 21 seconds. The station uses the dates already on the sheet, 
 
 The wall copy uses one mesh and a shared sheet of type. It rebuilds when a new date is stamped. In a 1280×720 Linux software Vulkan comparison, a fully dated sheet added one draw and 170 triangles with two-digit dates in each preset, with no additional shadow triangles. In the station overview it added no draws. Mac frame rates remain unmeasured for this view. To regenerate the artwork on Linux, install FontTools and DejaVu Serif Bold and run `python3 tests/timetable_art.py` from the project root.
 
+### The Traveling Press
+
+Once all nine squares have dates, open **Shift A** at the depot and press **N**. Nico bought a dollar printing press. His three tickets went through the wash. Help him, his sister Alma and a young reporter get their first paper into print.
+
+Read the two clues, then count forward or back from the named trains in **printed date order**. Skip days without a printed departure. Take the coach town from one clue and the freight town from the other. Click the square where their row and column meet, or press **1–9**. A [miss](docs/press-miss.png) costs nothing. **H** reveals [the dates to look up](docs/press-clues.png).
+
+A correct answer saves the repaired ticket and opens [its route preview](docs/press-ride.png). Check the fares before booking. **Esc** lets you come back later. To deliver the ticket, run the printed train with both destinations. Other rides leave it waiting. All three towns receive passengers and freight over the three journeys. Your previous departure order determines which of 30 itineraries you get.
+
+After the third trip, press **Shift A** then **N** to reread [*The Penny Whistle*](docs/press-issue.png). Its columns preserve your dates, trains, local stories and freight reports even after those rides leave the register.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.

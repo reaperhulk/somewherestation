@@ -21,6 +21,7 @@ const NEWS := [
 var lines := ["","","","","","","","",""]
 var days := [0,0,0,0,0,0,0,0,0]
 var printed := false
+var press := preload("res://traveling_press.gd").new()
 var selected := 0
 var hint := ""
 
@@ -34,9 +35,13 @@ func count() -> int:
 
 func deliver(s,train: String,notes: Array):
 	if not printed: return
+	if count()==9:
+		press.deliver(s,train,notes)
+		return
 	var key: int = s.manifest[0]*3+s.manifest[1]
 	if days[key] or lines[key]!=train: return
 	days[key] = s.day
+	if count()==9: notes.append("Nico lost three tickets    •    Shift A, N for The Traveling Press.")
 	selected = key
 	notes.append("The Printer’s Nine    •    %d of 9    /    Shift A"%count())
 
@@ -151,6 +156,9 @@ func page(ui,cells: Array):
 		if days[selected]: ui.copy(NEWS[selected])
 		else: ui.copy("The date goes on the sheet when the train leaves. Other trips can run in between.")
 		ui.button(ui.sheet,"See the timetable at the depot"+("    •    Space to hear Set in Type" if count() else ""),ui.view.bind(ui.game.timetable_view),ui.RED)
+		if count()==9:
+			var status := "Read The Penny Whistle" if press.dates.size()==3 else "%d of 3 tickets"%press.dates.size()
+			ui.button(ui.sheet,"The Traveling Press    •    "+status+"    /    N",ui.open.bind("press_run"))
 	elif ready():
 		ui.button(ui.sheet,"Print this timetable    •    Keep these nine assignments",print_sheet.bind(ui),ui.RED)
 	else:
