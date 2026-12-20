@@ -10,6 +10,7 @@ const CREAM := "ffdda2"
 const LAMP := Vector3(.764,1.237,.328)
 var host := -1
 var loads := 0
+var asleep := false
 
 func aim() -> Vector3:
 	return transform*Vector3(0,.97,.39)
@@ -37,7 +38,9 @@ func install(proof, dusk: float):
 	var room = book.room
 	var mask := 0
 	for i in room.days.size(): mask |= 1<<(room.ticket(book,i)/3)
-	if loads==mask and host==room.host: return
+	var earned: bool = mask==7 and room.bylines.size()==3
+	if loads==mask and host==room.host and asleep==earned: return
+	asleep = earned
 	loads = mask
 	host = room.host
 	position = SITES[host]
@@ -53,6 +56,7 @@ func install(proof, dusk: float):
 	if loads&2: settle()
 	if loads&4: oil_lamp()
 	if loads==7: broadsheet(proof)
+	if asleep: sleeping_dog()
 	tool.generate_normals()
 	tool.index()
 	mesh = tool.commit()
@@ -67,6 +71,7 @@ func install(proof, dusk: float):
 		material_override = stain
 	material_override.set_shader_parameter("lit",bool(loads&4))
 	material_override.set_shader_parameter("furnished",bool(loads&2))
+	material_override.set_shader_parameter("asleep",asleep)
 	light(dusk)
 
 func light(dusk: float):
@@ -151,6 +156,55 @@ func broadsheet(proof):
 			var at := (Vector2(rect[0],rect[1])+offset-Paper.SIZE*.5)*PRINT_SCALE
 			tool.set_uv((rect[4]+offset)/Paper.SHEET)
 			tool.add_vertex(PAGE+Vector3(at.x,-at.y,0))
+
+const NAP := Vector3(0,.701,.526)
+
+# Each part is a closed ellipsoid, with a distinct smoothing group.
+# UV.y weights the rise of the ribs, leaving the paws flat on the seat.
+var patch := 0
+
+func oval(center: Vector3,radii: Vector3,tint: String,tilt := 0.,breath := 0.,sides := 10):
+	patch += 1
+	tool.set_smooth_group(patch)
+	tool.set_uv(Vector2(-6,breath))
+	var tone := Color(tint)
+	var shape := Basis(Vector3.BACK,tilt)*Basis.from_scale(radii)
+	var previous := PackedVector3Array()
+	var rows := sides/2
+	for j in rows+1:
+		var ring := PackedVector3Array()
+		var angle := PI*(float(j)/rows-.5)
+		for i in sides:
+			var radial := Vector3.RIGHT.rotated(Vector3.UP,i*TAU/sides)*cos(angle) if j>0 and j<rows else Vector3.ZERO
+			ring.append(center+shape*(radial+Vector3.UP*sin(angle)))
+		if j:
+			for i in sides:
+				var k := (i+1)%sides
+				if j>1: face(previous[i],previous[k],ring[i],tone)
+				if j<rows: face(ring[i],previous[k],ring[k],tone)
+		previous = ring
+
+func sleeping_dog():
+	patch = 0
+	# Saddle, chest, white socks and the tail tucked around the near hip.
+	oval(Vector3(.052,.687,.463),Vector3(.311,.118,.145),"9a4e28",0.,1.,16)
+	oval(Vector3(.104,.729,.452),Vector3(.225,.087,.136),"42251e",-.04,1.,14)
+	oval(Vector3(-.129,.682,.474),Vector3(.133,.111,.136),"e0b383",.05,.72,12)
+	oval(Vector3(.226,.664,.519),Vector3(.136,.095,.111),"ab562a",.07,.35,12)
+	oval(Vector3(.196,.604,.619),Vector3(.181,.032,.038),"75351e",.06)
+	oval(Vector3(.044,.598,.621),Vector3(.069,.028,.034),"ffe0b4",-.05)
+	for side in [-1,1]:
+		oval(Vector3(-.24+side*.072,.599,.591),Vector3(.058,.03,.087),"f4ca96")
+	# Red collar and brass stud, dark fall ears and cream muzzle.
+	oval(Vector3(-.169,.711,.514),Vector3(.079,.115,.124),"932120",-.29,.22)
+	oval(Vector3(-.11,.682,.602),Vector3(.021,.022,.009),"edbd58",0.,.22,8)
+	oval(Vector3(-.255,.724,.54),Vector3(.129,.123,.115),"ba612c",0.,.15,16)
+	for side in [-1,1]:
+		oval(Vector3(-.255+side*.115,.703,.566),Vector3(.048,.103,.058),"4d271e",side*.27,.15)
+		oval(Vector3(-.255+side*.052,.745,.642),Vector3(.028,.005,.007),"231812",side*.11,.15,8)
+		oval(Vector3(-.255+side*.052,.771,.632),Vector3(.021,.009,.011),"f2b575",side*.18,.15,8)
+	oval(Vector3(-.255,.689,.642),Vector3(.078,.056,.058),"f5d6ac",0.,.15,12)
+	oval(Vector3(-.255,.708,.692),Vector3(.031,.022,.017),"291a1c",0.,.15)
 
 # The Last Lamp. Splice only when requested. A different song may take
 # over the station player while the room is still in view.

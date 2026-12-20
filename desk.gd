@@ -602,6 +602,7 @@ func update():
 		elif not game.porch_music.level: music_action = "Station music off"
 		var lead := "The Reading Room"
 		if game.paper_porch.loads==7: lead = "Return to step back" if game.porch_page() else "Click paper or Return"
+		if game.at_pepper(): lead = "Pepper    /    Return to step back"
 		hint = lead+"    •    "+music_action+"    /    U for the ledger"
 	if game.at_board() and not game.moving:
 		hint = "Cottonwood school    •    "+s.yard.openings.atlas.CHAPTERS[game.cottonwood.board.leaf]+"    /    U for bound maps"

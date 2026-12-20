@@ -3,6 +3,7 @@ render_mode cull_disabled;
 uniform float dusk;
 uniform bool lit;
 uniform bool furnished;
+uniform bool asleep;
 uniform int solo = -1;
 uniform vec3 flame;
 uniform sampler2D horizon : repeat_enable, filter_linear;
@@ -12,6 +13,10 @@ uniform sampler2D paper : source_color, repeat_disable, filter_linear_mipmap_ani
 
 varying vec3 local_pos;
 void vertex() {
+	if (UV.x< -5.5 && UV.y>0.) {
+		float rise = .5-.5*cos(TIME*2.21);
+		VERTEX.y += (VERTEX.y-.569)*.044*rise*UV.y;
+	}
 	local_pos = VERTEX;
 }
 
@@ -26,6 +31,9 @@ void fragment() {
 	EMISSION = vec3(0.);
 	if (UV.x>=0.) {
 		ALBEDO = texture(paper,UV).rgb;
+	} else if (UV.x< -5.5) {
+		ALBEDO = COLOR.rgb*(.69+.62*wear)*(.48+.52*smoothstep(.569,.67,p.y));
+		ROUGHNESS = .92;
 	} else if (UV.x< -4.5) {
 		// The enamel shade catches light along its turned brass rims.
 		float height = p.y-flame.y;
@@ -65,6 +73,10 @@ void fragment() {
 		METALLIC = .72;
 		ROUGHNESS = .27;
 	}
+	if (asleep && UV.x> -1.5 && abs(p.y-.569)<.002) {
+		vec2 seat = (p.xz-vec2(-.02,.50))*vec2(2.34,5.36);
+		ALBEDO *= .29+.71*smoothstep(.48,1.15,length(seat));
+	}
 	// Soft contact with the boards, even on presets without ambient occlusion.
 	if (furnished && p.y<.52) {
 		float floor_weight = 1.-smoothstep(.17,.39,p.y);
@@ -84,7 +96,7 @@ void fragment() {
 	// Outline the furniture in score order. The host's coda lights the page.
 	if (solo>=0) {
 		bool mirror = p.x<-.13 && p.x>-.84 && p.y>.93 && p.y<1.73 && p.z>.1265;
-		bool seat = abs(p.x)<.86 && p.y>.17 && p.y<.9 && p.z>.17;
+		bool seat = UV.x> -5.5 && abs(p.x)<.86 && p.y>.17 && p.y<.9 && p.z>.17;
 		bool lamp = UV.x> -3.5 && abs(p.x-.764)<.182 && p.y>.86 && p.y<1.5 && p.z>.1265;
 		bool page = p.x>-.056 && p.x<.529 && p.y>.959 && p.y<1.69 && p.z>.1265;
 		if ((solo==0 && mirror) || (solo==1 && seat) || (solo==2 && lamp) || (solo>=3 && page)) {

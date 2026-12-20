@@ -15,10 +15,10 @@ render_paper() {
     -s tests/booking.gd -- --integration --pictures --view=copy-letters \
     --view=room-invite --view=room-train --view=room-open \
     --view=reading-0-0 --view=reading-0-1 --view=reading-1-0 --view=reading-1-1 \
-    --view=reading-2-0 --view=reading-2-1 --view=porch-edition 2>&1 | tee build/booking-gallery.log
+    --view=reading-2-0 --view=reading-2-1 --view=porch-edition --view=pepper 2>&1 | tee build/booking-gallery.log
   grep -q 'Booking tests passed' build/booking-gallery.log
   if grep -q 'ERROR:' build/booking-gallery.log; then exit 1; fi
-  for shot in copy-letters room-invite room-train room-open reading-{0,1,2}-{0,1} porch-edition; do test -s "build/$shot.png"; done
+  for shot in copy-letters room-invite room-train room-open reading-{0,1,2}-{0,1} porch-edition pepper; do test -s "build/$shot.png"; done
 }
 render_gallery() {
   # Compare the same camera twice in one frozen scene. The full three-tier

@@ -123,6 +123,8 @@ func serial(ui):
 	if bylines.size()==3:
 		ui.label(ui.sheet,"A NOTE FROM "+s.TOWNS[host].to_upper(),17,ui.GREEN,true)
 		ui.copy(POSTSCRIPT[host])
+		if ui.game.paper_porch and ui.game.paper_porch.asleep:
+			ui.button(ui.sheet,"Visit Pepper on the bench",ui.view.bind(ui.game.pepper_view),ui.GREEN)
 	else:
 		var next: int = s.day
 		for offset in 3:

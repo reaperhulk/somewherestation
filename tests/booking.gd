@@ -1856,6 +1856,7 @@ func check_pass_trips():
 		game.refresh()
 		assert(game.paper_porch.mesh==prior)
 		if i<2: press("Send")
+	assert(not game.paper_porch.asleep and game.paper_porch.mesh.get_faces().size()/3==1520)
 	await capture("room-open")
 	case_key(KEY_P)
 	assert(ui.page=="pepper" and room.bylines.is_empty())
@@ -1894,6 +1895,12 @@ func check_pass_trips():
 	var finished = preload("res://service.gd").new()
 	assert(finished.try_restore(path)==1 and finished.register.proof.press.copy_61.room.bylines==room.bylines)
 	ui.open("pepper")
+	press("Visit Pepper")
+	assert(game.at_pepper() and game.at_porch() and ui.page=="")
+	case_key(KEY_ENTER)
+	assert(not game.at_pepper() and game.at_porch())
+	case_key(KEY_U)
+	case_key(KEY_P)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="reading_room")
 	DirAccess.remove_absolute(path)
@@ -1927,7 +1934,7 @@ func check_porches(letters):
 		assert(game.at_porch() and display.host==site)
 		var bounds: AABB = display.mesh.get_aabb()
 		assert(bounds.position.z>0 and bounds.end.z<1.12)
-		assert(display.mesh.get_surface_count()==1 and display.mesh.get_faces().size()/3==1520)
+		assert(display.mesh.get_surface_count()==1 and display.asleep and display.mesh.get_faces().size()/3<3500)
 		assert(display.visibility_range_end==23. and display.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		for i in 8:
 			var pt: Vector3 = display.to_global(bounds.get_endpoint(i))
@@ -1938,7 +1945,21 @@ func check_porches(letters):
 			game.lighting()
 			assert(display.material_override.get_shader_parameter("dusk")==float(night))
 			await capture("reading-%d-%d"%[site,night])
+		game.pepper_view()
+		assert(game.at_pepper())
 		var arrays: Array = display.mesh.surface_get_arrays(0)
+		var dog := 0
+		for i in arrays[Mesh.ARRAY_VERTEX].size():
+			if arrays[Mesh.ARRAY_TEX_UV][i].x> -5.5: continue
+			dog += 1
+			var vertex: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+			assert(vertex.y>=.5689 and vertex.z>.293 and vertex.y<.88)
+			var point: Vector2 = game.camera.unproject_position(display.to_global(vertex))
+			assert(root.get_visible_rect().has_point(point))
+		assert(dog>300)
+		if site==1: await capture("pepper")
+		case_key(KEY_ENTER)
+		assert(game.at_porch() and not game.at_pepper())
 		var printed := 0
 		for idx in arrays[Mesh.ARRAY_INDEX]:
 			if arrays[Mesh.ARRAY_TEX_UV][idx].x>=0.: printed += 1

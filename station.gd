@@ -793,15 +793,28 @@ var paper_porch: PaperPorch
 var porch_hint := false
 
 func at_porch() -> bool:
-	return paper_porch and not moving and not follow and (focus.is_equal_approx(paper_porch.aim()) or porch_page())
+	return paper_porch and not moving and not follow and (focus.is_equal_approx(paper_porch.aim()) or porch_page() or at_pepper())
 
 func porch_page() -> bool:
 	return paper_porch and paper_porch.loads==7 and focus.is_equal_approx(paper_porch.print_aim())
 
+func at_pepper() -> bool:
+	return paper_porch and paper_porch.asleep and focus.is_equal_approx(paper_porch.transform*PaperPorch.NAP)
+
+func pepper_view():
+	if not paper_porch or not paper_porch.asleep or moving: return
+	reset_view()
+	focus = paper_porch.transform*PaperPorch.NAP
+	yaw = paper_porch.rotation.y-.12
+	pitch = .144
+	distance = .98
+	update_view()
+	desk.update()
+
 func inspect_paper():
 	if not at_porch() or paper_porch.loads!=7: return
 	desk_sound(LEAF)
-	if porch_page():
+	if porch_page() or at_pepper():
 		porch_view()
 	else:
 		focus = paper_porch.print_aim()
