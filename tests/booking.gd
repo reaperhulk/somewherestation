@@ -108,6 +108,10 @@ func run():
 	check_phrases()
 	game.silence_train()
 	await create_timer(.25).timeout
+	game.free()
+	await check_casks()
+	game.silence_train()
+	await create_timer(.25).timeout
 	if render:
 		for frame in 28: await RenderingServer.frame_post_draw
 	game.free()
@@ -424,3 +428,70 @@ func check_phrases():
 			group = flag/3
 			seen.append(flag)
 	print("Verified all 13 lengths with reversed first visits and mixed commissions")
+
+func check_casks():
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = ui.s
+	for key in [4,4,4,3,1,4,5,7,1,3,4]:
+		assert(s.book_pair(key/3,key%3) and s.serve(2))
+		assert(s.dispatch(false,s.day>=4,false,s.day>=9))
+	game.refresh()
+	assert(s.packing.dates==[9,10,11] and game.flats)
+	var freight = s.packing.casks
+	var path := "user://five-casks-%d.cfg"%OS.get_process_id()
+	for i in 3:
+		var solutions := []
+		for mask in 32:
+			freight.mask = mask
+			if freight.balanced(): solutions.append(mask)
+		assert(solutions==[[13,18],[24],[28]][i])
+		freight.mask = 0
+		case_key(KEY_E,true)
+		press("Packing house")
+		press("Five casks")
+		for j in 5:
+			if solutions[0] & (1<<j):
+				case_key(KEY_1+j)
+				var focus = root.gui_get_focus_owner()
+				assert(focus and focus.text.begins_with("Balanced" if freight.balanced() else str(j+1)))
+				if not freight.balanced():
+					assert(s.save_game(path,1)==OK)
+					var part = preload("res://service.gd").new()
+					assert(part.try_restore(path)==1 and part.packing.casks.mask==freight.mask)
+					await capture("cask-work-%d-%d"%[i,j])
+		assert(freight.balanced())
+		await capture("cask-ready-%d"%i)
+		press("Balanced")
+		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.key==freight.PAIRS[i])
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="casks")
+		press("Balanced")
+		press("Book both fares")
+		press("Fill the tender")
+		assert(s.save_game(path,1)==OK)
+		var other = preload("res://service.gd").new()
+		assert(other.try_restore(path)==1 and other.packing.ready(other))
+		assert(other.dispatch(false,true) and other.packing.casks.dates==freight.dates)
+		var day: int = s.day
+		press("Depart")
+		assert(game.moving and game.flats.active and freight.dates.back()==day and not freight.mask)
+		game._process(40.)
+		assert(not game.moving and s.register.entries[0].notes.any(func(note): return note.begins_with("Five casks")))
+		assert(s.save_game(path,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(path)==1 and copy.packing.casks.dates==freight.dates)
+	DirAccess.remove_absolute(path)
+	case_key(KEY_E,true)
+	press("Packing house")
+	press("Five casks")
+	await capture("cask-end")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="packing")
+	ui.close()
+	for bad in [[[],32],[[10],0],[[12,12],0],[[12,13,14],1],[[12,13,15],0],[["12"],3]]:
+		var check = preload("res://five_casks.gd").new()
+		check.restore(s,11,bad)
+		assert(check.dates.is_empty() and not check.mask)

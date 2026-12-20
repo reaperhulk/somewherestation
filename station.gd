@@ -1461,6 +1461,9 @@ func _unhandled_input(event):
 				if event.shift_pressed: desk.yard_redo()
 				else: desk.yard_undo()
 				return
+		if desk.page=="casks" and event.keycode in range(KEY_1,KEY_5+1):
+			service.packing.casks.move(desk,event.keycode-KEY_1)
+			return
 		if desk.page=="yard" and event.keycode in [KEY_1,KEY_2,KEY_3]:
 			desk.pick_siding(event.keycode-KEY_1)
 			return
@@ -1495,7 +1498,7 @@ func _unhandled_input(event):
 			if desk.page in ["little","clockwork","limited_music"]:
 				desk.open("little" if desk.page=="clockwork" else "limited")
 				return
-			if desk.page=="packing_story":
+			if desk.page in ["packing_story","casks"]:
 				desk.open("packing")
 				return
 			if desk.page=="reel":

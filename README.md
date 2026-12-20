@@ -447,6 +447,14 @@ Take the jobs in order. Choose a dated **Read and listen** entry in the packing 
 
 With all three jobs done, choose **Three tin cups** on the packing house page. Watch the spoon and echo each phrase by clicking the cups from left to right for low, middle and high, or use **1**, **2**, **3**. Play at your own pace. A missed note keeps the notes you already got right. **L** repeats the call, **M** toggles sound and **Esc** returns to the packing house. Each learned phrase is saved. Learn all three to hear the dance with guitar and hammered strings, then improvise on the cups.
 
+#### Five casks
+
+Once the lunch counter has its tin cups, choose **Shift E → Packing house → Five casks**. Inés has tracked down the man who got that sandwich by mistake. Three more journeys bring him, his sister and the schoolchildren to lunch. You can take these jobs before learning any of the cup tunes.
+
+[Balance the freight car](docs/five-casks.png) by clicking a weight or pressing **1–5** to move that cask to the other end. Each move is saved. The two totals include the fixed cargo marked **+**. A lower clack means a heavier cask. When the totals match, a bell rings and focus moves to the ticket.
+
+Choose **Balanced → Book both fares → Fill the tender → Depart**. You can also find the balanced load under **Town work**. The requested pair must travel via Cider Flats. Taking another train leaves the casks as you arranged them. Return to **Five casks** after the last trip to read all three dated replies.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.

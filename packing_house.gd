@@ -21,6 +21,7 @@ const STORIES := [
 ]
 var dates := []
 var verses := 0
+var casks := preload("res://five_casks.gd").new()
 
 func restore(s, data: Variant):
 	if s.orchard.count()!=6 or not data is Array or data.size()>3 or not s.integers(data,data.size(),1): return
@@ -31,10 +32,17 @@ func restore(s, data: Variant):
 	dates = data.duplicate()
 
 func ready(s) -> bool:
-	return dates.size()<3 and s.orchard.count()==6 and s.done==7 and s.district.pledge<0 and s.album.selected<0 and s.manifest[0]*3+s.manifest[1]==PAIRS[dates.size()]
+	if dates.size()==3 and not casks.balanced(): return false
+	var key: int = PAIRS[dates.size()] if dates.size()<3 else casks.PAIRS[casks.dates.size()]
+	return s.orchard.count()==6 and s.done==7 and s.district.pledge<0 and s.album.selected<0 and s.manifest[0]*3+s.manifest[1]==key
 
 func deliver(s, notes: Array):
 	if not ready(s): return
+	if dates.size()==3:
+		notes.append("Five casks    •    "+casks.TITLES[casks.dates.size()])
+		casks.dates.append(s.day)
+		casks.mask = 0
+		return
 	notes.append("Cider Flats    •    "+TITLES[dates.size()])
 	dates.append(s.day)
 
@@ -82,7 +90,11 @@ func page(ui):
 			ui.button(plan,"Plan the train",ui.preview_route.bind(key)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for i in n:
 		ui.button(ui.sheet,"Day %d    /    %s    •    Read and listen"%[dates[i],TITLES[i]],read.bind(ui,i))
-	if n==3: ui.button(ui.sheet,"Three tin cups    /    %d of 3"%verses,ui.play_cups,ui.RED)
+	if n==3:
+		var jobs := HBoxContainer.new()
+		ui.sheet.add_child(jobs)
+		ui.button(jobs,"Three tin cups    /    %d of 3"%verses,ui.play_cups,ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(jobs,"Five casks    /    %d of 3"%casks.dates.size(),ui.open.bind("casks")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var views := HBoxContainer.new()
 	ui.sheet.add_child(views)
 	if n: ui.button(views,"Visit the counter",ui.view.bind(ui.game.counter_view_flats)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
