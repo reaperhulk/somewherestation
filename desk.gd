@@ -583,7 +583,7 @@ func update():
 		elif not game.porch_music.level: action = "Station music off"
 		hint = "Come Home Early    •    "+action+"    /    U for the story"
 	if game.at_timetable():
-		hint = "Depot timetable    •    Click or press 1–9    /    U for the sheet" if PassTrips.available(s) else "Finish your photograph or donation to use the timetable."
+		hint = game.timetable.hint(game) if PassTrips.available(s) else "Finish your photograph or donation to use the timetable."
 	if game.with_pia():
 		hint = "Pia’s Railway    •    Space to replay    /    U for letters"
 	if game.visiting_child():
@@ -711,6 +711,7 @@ func open(which: String):
 	if chair_music:
 		chair_music.stop()
 		chair_music = null
+	if game.timetable: game.timetable.stop(game)
 	if game.concert_hint: game.stop_calls()
 	if which not in ["errands","planner","fair_train"]: notes.trains.return_key = -1
 	if game.scenery.theatre and game.scenery.theatre.tune: game.scenery.theatre.stop(game)

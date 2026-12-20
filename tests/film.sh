@@ -48,6 +48,13 @@ film_train() {
   # A silent track can pass the stream check even when no exhaust was recorded.
   ffmpeg -v error -i build/${clip}.mp4 -vn -ac 1 -f s16le - | python3 -c 'import array,sys; assert max(array.array("h", sys.stdin.buffer.read()))>100'
 }
+film_type() {
+  timeout 400 godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/type_film.gd -- --integration 2>&1 | tee build/set-in-type.log
+  if grep -q "ERROR:" build/set-in-type.log; then exit 1; fi
+  grep -q "Type film finished" build/set-in-type.log
+  ffmpeg -v error -y -framerate 40/7 -i build/jig%03d.png -i build/jig.wav -t 21 -vf fps=24 -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k build/set-in-type.mp4
+  test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 build/set-in-type.mp4)" = 504
+}
 if (( $# )); then
   for choice in "$@"; do
     case "$choice" in
@@ -55,6 +62,7 @@ if (( $# )); then
       --windows) film_train windows --dusk --eco ;;
       --scenic) film_train scenic --eco ;;
       --hoist) film_train hoist --eco ;;
+      --set-in-type) film_type ;;
       --bird-air) film_train bird-air --eco ;;
       --mirror) film_train mirror ;;
       --boarding) film_train boarding ;;

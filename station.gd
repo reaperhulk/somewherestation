@@ -1458,6 +1458,9 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if desk.page=="" and at_timetable() and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_SPACE:
+				timetable.toggle(self)
+				return
 			if event.keycode==KEY_U and desk.PassTrips.available(service):
 				desk.open("proof")
 				return
@@ -3313,7 +3316,9 @@ func update_view():
 			view_distance = lerpf(view_distance,2.23 if lift else 2.65,visit)
 	if timetable_hint!=at_timetable():
 		timetable_hint = at_timetable()
-		if timetable: timetable.pressed = Vector2.INF
+		if timetable:
+			timetable.pressed = Vector2.INF
+			if not timetable_hint: timetable.stop(self)
 		desk.update()
 	if timetable_hint and desk.controls.visible:
 		# Keep the bottom row clear of the platform barrel.
@@ -3441,6 +3446,7 @@ func _process(delta):
 	if polka: polka.sync(self)
 	if waltz: waltz.sync(self)
 	if scenery.counter.song: scenery.counter.sync_song(self)
+	if timetable and timetable.tune: timetable.sync(self)
 	if service.relay.performance: service.relay.sync(porch_music,cars[1].bunker)
 	if special is FirstBells:
 		special.advance(delta)

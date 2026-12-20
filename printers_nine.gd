@@ -150,7 +150,7 @@ func page(ui,cells: Array):
 	if printed:
 		if days[selected]: ui.copy(NEWS[selected])
 		else: ui.copy("The date goes on the sheet when the train leaves. Other trips can run in between.")
-		ui.button(ui.sheet,"See the timetable at the depot",ui.view.bind(ui.game.timetable_view),ui.RED)
+		ui.button(ui.sheet,"See the timetable at the depot"+("    •    Space to hear Set in Type" if count() else ""),ui.view.bind(ui.game.timetable_view),ui.RED)
 	elif ready():
 		ui.button(ui.sheet,"Print this timetable    •    Keep these nine assignments",print_sheet.bind(ui),ui.RED)
 	else:

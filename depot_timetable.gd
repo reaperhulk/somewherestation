@@ -81,3 +81,81 @@ func display(proof):
 		ink.shader = preload("res://depot_timetable.gdshader")
 		ink.set_shader_parameter("page",preload("res://art/timetable.svg"))
 		material_override = ink
+
+# Set in Type. Two bars per service, in departure order.
+const STRIDE := 50400*4
+const SECONDS := 2.1
+var order := []
+var tune: AudioStreamWAV
+var latency := 0.
+var cursor := -1.
+var active := -1
+
+func arrange(lines: Array) -> AudioStreamWAV:
+	order.clear()
+	for key in 9:
+		if dates[key]: order.append(key)
+	order.sort_custom(func(a,b): return dates[a]<dates[b])
+	if order.is_empty(): return null
+	var bank: AudioStreamWAV = load("res://audio/type.wav")
+	var samples := bank.data
+	var data := PackedByteArray()
+	for key in order:
+		var offset := TYPE.find(lines[key])*STRIDE
+		data.append_array(samples.slice(offset,offset+STRIDE))
+	data.append_array(samples.slice(9*STRIDE))
+	var song := AudioStreamWAV.new()
+	song.mix_rate = bank.mix_rate
+	song.stereo = true
+	song.format = AudioStreamWAV.FORMAT_16_BITS
+	song.data = data
+	return song
+
+func toggle(game):
+	if tune:
+		stop(game)
+		return
+	if game.porch_music.unavailable(game): return
+	tune = arrange(game.service.register.proof.lines)
+	if not tune: return
+	latency = AudioServer.get_output_latency()
+	game.porch_music.begin(game,tune)
+	advance(game,0.)
+
+func stop(game):
+	if not tune: return
+	var player = game.porch_music
+	if player.stream==tune:
+		player.silence()
+		player.stream = player.porch
+	tune = null
+	cursor = -1.
+	active = -1
+	material_override.set_shader_parameter("phrase",-1.)
+	game.desk.update()
+
+func sync(game):
+	var player = game.porch_music
+	if not player.playing or player.stream!=tune or not game.at_timetable() or game.desk.page!="":
+		stop(game)
+		return
+	advance(game,player.get_playback_position()+AudioServer.get_time_since_last_mix()-latency)
+
+func advance(game,seconds: float):
+	cursor = maxf(cursor,seconds/SECONDS)
+	var key: int = order[int(cursor)] if cursor<order.size() else 9
+	if active!=key:
+		active = key
+		game.desk.update()
+	material_override.set_shader_parameter("phrase",active+minf(.999,cursor-floorf(cursor)))
+
+func hint(game) -> String:
+	if tune:
+		var service_name: String = "Finale" if active==9 else game.desk.branch_jobs.TRAINS[game.service.register.proof.lines[active]]
+		return "Set in Type    •    "+service_name+"    /    Space to stop"
+	var line := "Timetable    •    Click or press 1–9    /    U for sheet"
+	if dates.count(0)<9:
+		if game.muted: line += "    /    M to unmute"
+		elif not game.porch_music.level: line += "    /    Station music off"
+		elif not game.porch_music.unavailable(game): line += "    /    Space for jig"
+	return line

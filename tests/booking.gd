@@ -1461,6 +1461,8 @@ func check_pass_trips():
 	assert(game.at_timetable() and game.timetable.dates.count(0)==9)
 	var saved_view = game.view_book.snapshot(game)
 	assert(game.view_book.valid(saved_view) and "Depot timetable" in game.view_book.caption(saved_view))
+	case_key(KEY_SPACE)
+	assert(not game.timetable.tune)
 	await capture("depot-sheet")
 	case_key(KEY_5)
 	assert(ui.page=="pass_trips" and ui.sheet.get_child(-2).fares=={"east":[4]})
@@ -1473,7 +1475,9 @@ func check_pass_trips():
 	game.act(3)
 	game._process(17.)
 	assert(not proof.count())
+	var running := []
 	for key in [3,6,5,0,7,4,2,8,1]:
+		running.append(key)
 		case_key(KEY_A,true)
 		case_key(KEY_1+key)
 		assert(ui.page=="pass_trips")
@@ -1489,6 +1493,8 @@ func check_pass_trips():
 		var saved = preload("res://service.gd").new()
 		assert(saved.restore(path)==1 and saved.register.proof.printed and saved.register.proof.days==proof.days)
 		assert(saved.register.proof.lines==answer)
+		var partial = game.timetable.arrange(saved.register.proof.lines)
+		assert(game.timetable.order==running and is_equal_approx(partial.get_length(),2.1*(1+running.size())))
 	DirAccess.remove_absolute(path)
 	case_key(KEY_A,true)
 	case_key(KEY_8)
@@ -1511,8 +1517,38 @@ func check_pass_trips():
 	case_key(KEY_H)
 	game.update_view()
 	await capture("depot-edition")
+	var paper = game.timetable
+	var music = game.porch_music
+	music.level = 0
+	case_key(KEY_SPACE)
+	assert(not paper.tune)
+	music.level = 1
+	game.muted = false
+	case_key(KEY_SPACE)
+	await create_timer(.2).timeout
+	assert(paper.tune and music.playing and paper.tune.get_length()==21.)
+	paper.sync(game)
+	assert(paper.cursor>0. and "Valley Limited" in ui.instruction.text)
+	var bank: AudioStreamWAV = load("res://audio/type.wav")
+	assert(bank.mix_rate==24000 and bank.stereo and bank.format==AudioStreamWAV.FORMAT_16_BITS)
+	var bytes := bank.data
+	var score: PackedByteArray = paper.tune.data
+	var sequence := [4,5,6,0,8,2,1,7,3,9]
+	var stride: int = paper.STRIDE
+	for i in sequence.size():
+		var start: int = sequence[i]*stride
+		assert(score.slice(i*stride,(i+1)*stride)==bytes.slice(start,start+stride))
+		paper.advance(game,(i+.45)*2.1)
+		assert(paper.active==(running[i] if i<9 else 9))
+		if i==4: await capture("set-in-type")
+	case_key(KEY_SPACE)
+	assert(not paper.tune and not music.playing and music.stream==music.porch)
+	case_key(KEY_SPACE)
+	await create_timer(.2).timeout
+	assert(paper.active==3)
 	case_key(KEY_H)
 	case_key(KEY_U)
+	assert(not paper.tune and not music.playing)
 	assert(ui.page=="proof")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="")
