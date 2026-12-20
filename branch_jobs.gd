@@ -5,8 +5,8 @@ const West = preload("res://red_bluff.gd")
 const East = preload("res://cottonwood_line.gd")
 const Limited = preload("res://through_train.gd")
 const PER_PAGE := 3
-const TRAINS := {"local":"Local","bend":"Silver Bend","west":"Red Bluff","east":"Schoolhouse Run","limited":"Valley Limited","flyer":"Orchard Flyer","halt":"Juniper Halt"}
-const TIMES := {"local":"14","bend":"17","west":"26½","east":"26½","limited":"39","flyer":"29½","halt":"26½"}
+const TRAINS := {"local":"Local","bend":"Silver Bend","west":"Red Bluff","east":"Schoolhouse Run","limited":"Valley Limited","flyer":"Orchard Flyer","halt":"Juniper Halt","flats":"Cider Flats"}
+const TIMES := {"local":"14","bend":"17","west":"26½","east":"26½","limited":"39","flyer":"29½","halt":"26½","flats":"36.6"}
 var origin := "atlas"
 var page := 0
 var selected := {}
@@ -20,7 +20,7 @@ func ranked(s) -> Array:
 	if s.district.pledge>=0 or s.album.selected>=0: return rows
 	var trip := {"done":7,"day":s.day,"level":s.level,"stamps":s.stamps,"album":s.album,
 		"district":s.district,"little":s.little,"bluff_street":s.bluff_street,
-		"parcels":s.parcels,"concert":s.concert}
+		"parcels":s.parcels,"concert":s.concert,"orchard":s.orchard}
 	for key in 9:
 		var p := key/3
 		var f := key%3
@@ -69,6 +69,8 @@ func ranked(s) -> Array:
 		var ordinary := "bend" if Bend.eligible(trip) else "local"
 		var jobs := {"west":west,"east":east+visitors,"halt":halt}
 		jobs[ordinary] = outbound
+		if s.packing.ready(trip):
+			jobs.flats = [s.packing.WORK[s.packing.dates.size()]]+east+visitors
 		var seed: int = s.seeds.dates.size()
 		if s.celebrated and seed<4 and key==s.seeds.PAIRS[seed]:
 			jobs.flyer = [s.seeds.JOBS[seed]]+east+visitors
@@ -77,7 +79,7 @@ func ranked(s) -> Array:
 		for train in jobs:
 			if jobs[train].is_empty() and (train!=ordinary or common.is_empty()): continue
 			var list: Array = jobs[train]+common
-			if train in ["east","flyer"]: list.append_array(outbound)
+			if train in ["east","flyer","flats"]: list.append_array(outbound)
 			var rank := (0 if change else 1000)+list.size()*10-key
 			rows.append({"key":key,"train":train,"items":list,"change":change,"rank":rank})
 	rows.sort_custom(func(a,b): return a.rank>b.rank)
@@ -89,7 +91,7 @@ func turn(ui, step: int):
 	ui.open("branch_jobs")
 
 func choose(ui, row: Dictionary):
-	ticket_origin = ui.page if ui.page in ["playbill","west","east","crossing"] else "branch_jobs"
+	ticket_origin = ui.page if ui.page in ["playbill","west","east","crossing","packing"] else "branch_jobs"
 	selected = row
 	ui.open("job_ticket")
 
@@ -141,6 +143,8 @@ func depart(ui):
 	match selected.train:
 		"west": ui.game.run_west()
 		"east": ui.game.run_east()
+		"flats":
+			if ui.s.packing.ready(ui.s): ui.game.run_east(false,true)
 		"flyer": ui.game.run_flyer()
 		"limited": ui.game.run_through()
 		"halt": ui.game.run_west(true,true)
@@ -163,11 +167,15 @@ func ticket(ui):
 	if ticket_origin=="east":
 		ui.label(ui.sheet,"From "+selected.sender,19,ui.GREEN,true)
 		ui.copy(selected.note)
+	if selected.train=="flats":
+		var flats = ui.game.flats
+		ui.label(ui.sheet,"Water stop, then Cottonwood    •    "+flats.TITLES[flats.score([p,f])],18,ui.GREEN,true)
+		ui.copy(s.packing.REQUESTS[s.packing.dates.size()])
 	for job in selected.items: ui.label(ui.sheet,"•    "+job,18,ui.GREEN,true)
 	if s.manifest!=[p,f]:
 		if selected.change: ui.copy("Booking this train replaces a ticket you already hold.")
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 	else: ui.button(ui.sheet,"Depart    •    "+TRAINS[selected.train],depart.bind(ui),ui.RED)
-	var back := {"playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","branch_jobs":"Town work"}
+	var back := {"playbill":"The players","west":"Red Bluff line","east":"East line","crossing":"Cider Flats bridge","packing":"Packing house","branch_jobs":"Town work"}
 	ui.button(ui.sheet,back[ticket_origin],ui.open.bind(ticket_origin),ui.INK)

@@ -283,7 +283,9 @@ The **Shift E** menu names the tune before departure when music is on. Each scor
 
 #### Lunch at the packing house
 
-After the sixth harvest variety, open **Shift E → Packing house** to read Inés’s note. Choose **Plan the train**, fill the tender and take **Via Cider Flats**. The crew helps during the water stop. The shorter east line leaves the job open. Finish any donation or timed photograph first.
+After the sixth variety, open **Shift E → Packing house** or follow the link in Marta’s field book to read Inés’s note. Choose **Cider Flats ticket → Book both fares → Fill the tender → Depart**. If the train is already ready, choose **Via Cider Flats**. **Plan the train** still opens the full planner.
+
+You can also choose **A → Town work → Cider Flats**. The ticket lists the job, fare, music and any other work the same train can do at Cottonwood. The crew helps during the water stop. The shorter east line leaves the job open. Finish any donation or timed photograph first.
 
 | Improvement | Passengers | Freight |
 | --- | --- | --- |
@@ -291,7 +293,7 @@ After the sixth harvest variety, open **Shift E → Packing house** to read Iné
 | Striped awning | Cottonwood | Red Bluff |
 | First pressing | Cottonwood | Cottonwood |
 
-Take the jobs in order. Return to the packing house page for the dated stories and **Visit the counter** to see what changed. The improvements stay on the board when you reload.
+Take the jobs in order. Choose a dated **Read and listen** entry in the packing house to replay *Barrel Stave*, *Creek and Spout* or *Two Over the Creek*. Choose **Visit the counter** to see what changed while the recording plays. Replaying a trip’s music leaves the day and bookings unchanged. The improvements stay on the board when you reload.
 
 With all three jobs done, choose **Three tin cups** on the packing house page. Watch the spoon and echo each phrase by clicking the cups from left to right for low, middle and high, or use **1**, **2**, **3**. Play at your own pace. A missed note keeps the notes you already got right. **L** repeats the call, **M** toggles sound and **Esc** returns to the packing house. Each learned phrase is saved. Learn all three to hear the dance with guitar and hammered strings, then improvise on the cups.
 

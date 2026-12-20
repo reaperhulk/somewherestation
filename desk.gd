@@ -118,6 +118,7 @@ var switch_panel
 var halt_job := 0
 var tree_index := 0
 var field_index := 0
+var packing_index := 0
 var pipe_index := 0
 var bluff_shop := 0
 var west_button: Button
@@ -985,6 +986,8 @@ func open(which: String):
 			s.exchange.story(self,guest_leg)
 		"bend":
 			game.bend_stop.timetable(self)
+		"packing_story":
+			s.packing.story(self)
 		"packing":
 			s.packing.page(self)
 		"field_note":
@@ -1257,7 +1260,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap: choices.append_array(item.links)
-		if page in ["crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

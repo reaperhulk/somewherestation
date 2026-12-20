@@ -2873,7 +2873,7 @@ func work_sample(stage: int):
 func work_count(s) -> int:
 	return (s.stamps[0]+s.stamps[1]+s.stamps[2]+s.bluff_street.count()+s.bluff_street.pipes.count()
 		+s.parcels.total()+s.parcels.ledger.size()+s.juniper.count()+s.juniper.party()
-		+s.little.dates.size()+s.little.requests.count()+s.orchard.count()+4-s.exchange.dates.count(0))
+		+s.little.dates.size()+s.little.requests.count()+s.orchard.count()+s.packing.dates.size()+4-s.exchange.dates.count(0))
 
 func check_branch_jobs() -> bool:
 	var board = preload("res://branch_jobs.gd").new()
@@ -2914,6 +2914,23 @@ func check_branch_jobs() -> bool:
 		var exchange = preload("res://seed_exchange.gd").new()
 		exchange.restore(garden,invalid)
 		assert(exchange.dates.is_empty())
+	var flats = work_sample(3)
+	flats.orchard.dates = [30,31,32,32,33,34]
+	flats.orchard.order = flats.orchard.harvest_order()
+	for stage in 4:
+		var offers := 0
+		for row in board.ranked(flats):
+			if row.train!="flats": continue
+			offers += 1
+			seen.flats = true
+			assert(stage<3 and row.key==flats.packing.PAIRS[stage])
+			assert(flats.packing.WORK[stage] in row.items)
+			var before: int = work_count(flats)
+			assert(flats.book_pair(row.key/3,row.key%3) and flats.serve(2))
+			var fare: int = flats.quote()
+			assert(flats.dispatch(false,true,false,true)==fare)
+			assert(flats.packing.dates.size()==stage+1 and work_count(flats)-before==row.items.size())
+		assert(offers==int(stage<3))
 	assert(seen.size()==board.TRAINS.size())
 	var s = work_sample(2)
 	s.select(0,2)

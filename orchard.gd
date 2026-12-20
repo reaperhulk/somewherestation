@@ -160,6 +160,7 @@ func crossing(ui):
 		else:
 			ui.copy("Today’s train can’t pick a new variety. Come back after the trip or change your plan in the songbook.")
 	else:
+		ui.button(ui.sheet,"Packing house    /    Inés",ui.open.bind("packing"))
 		ui.button(ui.sheet,"Visit the water stop",ui.view.bind(ui.game.flats_view),ui.RED)
 	var visits := HBoxContainer.new()
 	ui.sheet.add_child(visits)

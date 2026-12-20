@@ -65,7 +65,7 @@ sections = {
     "The seed exchange": "flyer-visits clinic-tins-1 school-tins-1 clinic-tins-2 school-tins-2 clinic-tins-3 school-tins-3 clinic-tins-4 school-tins-4",
     "Freight for the gardens": "seed-cargo-0 seed-cargo-1 seed-cargo-2 seed-cargo-3",
     "The garden club": "flyer-visitor garden-rider-0 garden-rider-low garden-rider-1 garden-rider-2 garden-rider-3 garden-rider-high",
-    "Cider Flats": "flats-book flats-view flats-water flats-map flats-coach flats-goods packing-request packing-1 packing-2 packing-3 packing-stories cups-call cups-answer",
+    "Cider Flats": "flats-book flats-view flats-water flats-map flats-coach flats-goods packing-request flats-work flats-ticket-1 flats-ticket-2 flats-song packing-1 packing-2 packing-3 packing-stories cups-call cups-answer",
     "The Cider Flats bridge": "bridge-survey flats-crossing-1 bridge-ticket bridge-notes flats-crossing-3 flats-crossing-4 bridge-report flats-crossing-5 flats-crossing-6",
     "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
     "Silver Bend": "silver-0-1 silver-1-0 silver-ticket silver-1-2 silver-stop silver-2-0 silver-2-1 silver-3-0 silver-layout",
