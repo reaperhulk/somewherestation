@@ -3241,7 +3241,8 @@ func fit_rings(view_distance: float):
 	get_viewport().mesh_lod_threshold = 1. if coarse else 0.
 
 func scale_view():
-	# Reframe only an untouched overview when the window changes shape.
+	# Pepper has a separate horizontal fit for narrow windows.
+	if at_pepper(): update_view()
 	if not follow and not whole_shot.is_empty() and whole_shot==[focus,distance,pitch,yaw]:
 		distance = board_distance()
 		whole_shot[1] = distance

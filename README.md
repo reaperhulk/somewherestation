@@ -190,6 +190,8 @@ After the first delivery, choose **Visit the room**. The porch stands behind Edi
 
 **Pepper’s Return Ticket** begins when the room opens. Press **P** in the room ledger to read the serial or book its next writer. Each reader contributes once on a sponsored ride. You can skip a day to change the order of the bylines. Each offer comes round again every three days. The town you chose gets the last word. Old saves recover qualifying trips from the last seven receipts. After the third installment, choose **Visit Pepper on the bench**. Watch his ribs rise under his brown coat and press **Space** for the waltz. Press **Return** to step back or **U** to reopen the ledger.
 
+Press **V** to save the reading room, posted edition or Pepper as a favorite. Recall it with **7**, **8** or **9**. If another railway has its room in a different town, the view follows the room and keeps your angle. Until the subject is available, the shortcut leaves the camera where it is.
+
 **The Last Lamp** is a waltz for the room. Press **Space** while visiting to start or stop. Each delivery adds a two-measure phrase in the order the replies arrived. Watch for the glint on the mirror, bench or lamp. When the room opens, the host adds two final measures under the newspaper. Six letter orders and three endings give 18 complete performances. The [Cottonwood recording](docs/last-lamp.wav) plays the bench, lamp and mirror in that order.
 
 The game loads the stereo phrases only on request. Station music and mute apply. Leaving the close-up stops this performance without interrupting a new song. Run `node tests/last_lamp.mjs` from the repository root to rebuild the 24 kHz bank and the 15-second example.

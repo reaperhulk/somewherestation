@@ -12,8 +12,10 @@ var host := -1
 var loads := 0
 var asleep := false
 
+const ROOM := Vector3(0,.97,.39)
+
 func aim() -> Vector3:
-	return transform*Vector3(0,.97,.39)
+	return transform*ROOM
 
 const Paper = preload("res://penny_whistle.gd")
 const PAGE := Vector3(.236,1.328,.155)

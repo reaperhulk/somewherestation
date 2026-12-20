@@ -57,6 +57,22 @@ func restore(data: Variant):
 		if valid(data[i]):
 			slots[i] = data[i].duplicate()
 
+const Porch = preload("res://paper_porch.gd")
+const SUBJECTS := [Porch.ROOM,Porch.PAGE,Porch.NAP]
+const TITLES := ["Reading room","Posted edition","Pepper"]
+
+# Preferences can outlive a railway. Match only the three exact targets
+# so a manually panned landscape remains a fixed geographic view.
+func reading_target(at: Vector3) -> Vector2i:
+	for site in Porch.SITES.size():
+		var delta: Vector3 = at-Porch.SITES[site]
+		if delta.length_squared()>4.: continue
+		var rotation := Basis(Vector3.UP,Porch.ANGLES[site])
+		for index in SUBJECTS.size():
+			if at.is_equal_approx(Porch.SITES[site]+rotation*SUBJECTS[index]):
+				return Vector2i(site,index)
+	return Vector2i(-1,-1)
+
 func caption(row: Array) -> String:
 	var name_text: String = MODES[row[0]]
 	if row[0]==6:
@@ -66,7 +82,9 @@ func caption(row: Array) -> String:
 	if row[0]==8 and row[1]==BAGGAGE_FOCUS: name_text = "Baggage cart"
 	if row[0]==0:
 		var at: Vector3 = row[1]
+		var target := reading_target(at)
 		if row[4]>=30: name_text = "Whole railway"
+		elif target.x>=0: name_text = TITLES[target.y]
 		elif at.is_equal_approx(preload("res://silver_lift.gd").GEAR): name_text = "Lift gear"
 		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
 		elif at==Tram.FOCUS or at.is_equal_approx(Vector3(clampf(at.x,Tram.THERE.x,Tram.HERE.x),Tram.HERE.y,Tram.HERE.z)+Tram.LOOK):
@@ -108,6 +126,15 @@ func wait_for_depot(i: int, game) -> bool:
 func recall(i: int, game):
 	var row: Array = slots[i]
 	if row.is_empty() or wait_for_depot(i,game): return
+	if row[0]==0 and row[4]<30:
+		var target := reading_target(row[1])
+		if target.x>=0:
+			var display = game.paper_porch
+			if not display or (target.y==1 and display.loads!=7) or (target.y==2 and not display.asleep): return
+			if display.host!=target.x:
+				row = row.duplicate()
+				row[1] = display.transform*SUBJECTS[target.y]
+				row[2] = wrapf(row[2]+display.rotation.y-Porch.ANGLES[target.x],-PI,PI)
 	game.reset_view()
 	if row[0]==0 and row[1].x< -17 and not game.bluff: return
 	if row[0]==0 and row[1].x>36 and not game.flats: return

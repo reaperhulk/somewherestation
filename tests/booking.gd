@@ -1857,6 +1857,12 @@ func check_pass_trips():
 		assert(game.paper_porch.mesh==prior)
 		if i<2: press("Send")
 	assert(not game.paper_porch.asleep and game.paper_porch.mesh.get_faces().size()/3==1520)
+	var stored_angle: Array = game.view_book.slots[2]
+	var current: Array = game.view_book.snapshot(game)
+	game.view_book.slots[2] = [0,game.paper_porch.transform*game.paper_porch.NAP,0.,.144,1.08,-1]
+	game.view_book.recall(2,game)
+	assert(game.view_book.snapshot(game)==current)
+	game.view_book.slots[2] = stored_angle
 	await capture("room-open")
 	case_key(KEY_P)
 	assert(ui.page=="pepper" and room.bylines.is_empty())
@@ -1911,6 +1917,8 @@ func check_porches(letters):
 	var old_days: Array = room.days
 	var old_host: int = room.host
 	var old_route: int = letters.route
+	var views = game.view_book
+	var saved_slots: Array = views.slots.duplicate(true)
 	ui.close()
 	ui.controls.hide()
 	for site in 3:
@@ -1932,6 +1940,17 @@ func check_porches(letters):
 		game.porch_view()
 		var display = game.paper_porch
 		assert(game.at_porch() and display.host==site)
+		if site>0:
+			var original: Array = views.slots.duplicate(true)
+			views.recall(1,game)
+			assert(game.porch_page())
+			views.recall(2,game)
+			assert(game.at_pepper())
+			views.recall(0,game)
+			assert(game.focus.is_equal_approx(display.aim()) and views.slots==original)
+			game.porch_view()
+		views.slots[0] = views.snapshot(game)
+		assert(views.caption(views.slots[0]).begins_with("Reading room"))
 		var bounds: AABB = display.mesh.get_aabb()
 		assert(bounds.position.z>0 and bounds.end.z<1.12)
 		assert(display.mesh.get_surface_count()==1 and display.asleep and display.mesh.get_faces().size()/3<3500)
@@ -1947,6 +1966,8 @@ func check_porches(letters):
 			await capture("reading-%d-%d"%[site,night])
 		game.pepper_view()
 		assert(game.at_pepper())
+		views.slots[2] = views.snapshot(game)
+		assert(views.valid(views.slots[2]) and views.caption(views.slots[2]).begins_with("Pepper"))
 		var arrays: Array = display.mesh.surface_get_arrays(0)
 		var dog := 0
 		for i in arrays[Mesh.ARRAY_VERTEX].size():
@@ -1972,6 +1993,8 @@ func check_porches(letters):
 			for edge in [-1,1]:
 				var corner: Vector3 = display.to_global(display.PAGE+Vector3(.288*side,.352*edge,0))
 				assert(root.get_visible_rect().has_point(game.camera.unproject_position(corner)))
+		views.slots[1] = views.snapshot(game)
+		assert(views.valid(views.slots[1]) and views.caption(views.slots[1]).begins_with("Posted edition"))
 		if site==1: await capture("porch-edition")
 		var center: Vector2 = game.camera.unproject_position(display.print_aim())
 		assert(display.hit(game.camera,center) and not display.hit(game.camera,Vector2.ZERO))
@@ -1989,6 +2012,7 @@ func check_porches(letters):
 	game.reset_view()
 	game.update_view()
 	assert(not game.paper_porch.tune and not game.porch_music.playing)
+	views.restore(saved_slots)
 	room.host = old_host
 	letters.route = old_route
 	room.days = old_days
