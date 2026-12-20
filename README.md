@@ -1383,7 +1383,19 @@ A second pass moves the 2.2 power conversion from the vertex shader to the ten s
 
 The stone shader now measures one transform axis per vertex, down from three. The only ring sits at the equator, where the vertical coordinate is zero. Both poles map to the texture origin before the placement offset. At 15 distinct vertices per stone, that removes 11,340, 16,920 and 20,640 vector length calculations across the three presets if each vertex runs once. Actual savings depend on the compiler and vertex cache. The postcard, platform, street and depot views matched 5c1a079 pixel for pixel on all three presets at 960 × 540 with a fixed step on Linux software Vulkan. Draw calls and primitive counts were unchanged. Mac frame rates remain unmeasured.
 
-The stone batch keeps the same scatter sample on each preset. At setup it sorts the stones by the minimum Z of their transformed bounds. A preset change uploads that preset’s subset in sorted order. On camera or viewport changes, if all four corners of the view point toward negative Z, a binary search skips stones entirely behind the eye. The stones cast no shadows. When the creek opens, a second instance buffer shares the mesh and sorts the same stones by minimum X. From west of the creek, the camera planes and the scatter’s height and depth bounds give a conservative eastern limit. The renderer selects whichever ordering needs fewer stones. Moving the camera never rewrites the instance transforms.
+The stone batch keeps the same scatter sample on each preset. At setup it sorts the stones by the minimum Z of their transformed bounds. A preset change uploads that preset’s subset in sorted order. On camera or viewport changes, if all four corners of the view point toward negative Z, a binary search skips stones entirely behind the eye. The stones cast no shadows. A second buffer sorts the same stones by descending maximum X so the camera can skip stones west of the frame. This costs 64 extra bytes per stone for the instance data. When the creek opens, a third buffer shares the mesh and sorts the same stones by minimum X. From west of the creek, the camera planes and the scatter’s height and depth bounds give a conservative eastern limit. The renderer selects whichever ordering needs fewer stones. Moving the camera never rewrites the instance transforms.
+
+The following paired check uses the opening station at 960 × 540 on Linux software Vulkan. Each entry shows submitted primitives with the full stone batch and then with camera selection. All nine pairs matched pixel for pixel and kept the same draw counts. The comparison measures geometry savings only. It excludes the CPU cost of selecting a buffer when the camera moves.
+
+| Preset | Platform | Tunnel | Engine |
+| --- | --- | --- | --- |
+| Eco | 57,930 → 55,970 | 62,688 → 60,358 | 74,164 → 73,284 |
+| Balanced | 72,074 → 69,364 | 75,158 → 71,838 | 84,078 → 82,798 |
+| Ultra | 74,112 → 70,982 | 108,520 → 104,650 | 122,040 → 120,580 |
+
+```sh
+xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/stone_budget.gd -- --integration
+```
 
 The Red Bluff dock test freezes the scene and switches between this selection and the complete stone batch. At 960 × 540 on Linux software Vulkan with five shops, a completed Juniper Halt and two buildings at home, the paired images matched pixel for pixel. The counts measure submitted work. They do not predict Mac frame rates.
 
