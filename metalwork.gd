@@ -9,6 +9,7 @@ const GILT := "ecb957"
 const BRONZE := "955123"
 const RED := "87231b"
 const NUMBER_FACE := .76
+const CAB_TIN := 254./255.
 static var casting: ArrayMesh
 static var distant: ArrayMesh
 
@@ -133,11 +134,13 @@ func point(tool: SurfaceTool, radial: Vector3, slope: Vector2, x: float, row: Ar
 
 # The arched tin skin shares the moving metalwork surface. Its lower
 # plate is a shadow-casting box, closing the underside above the crew.
-func panel(tool: SurfaceTool, paint: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward: Vector3):
+func panel(tool: SurfaceTool, paint: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward: Vector3, tag := 1.):
 	var normal := (c-a).cross(b-a).normalized()
 	var reverse := normal.dot(outward)<0.
 	tool.set_normal(-normal if reverse else normal)
-	tool.set_color(Color(paint).srgb_to_linear())
+	var color := Color(paint).srgb_to_linear()
+	color.a = tag
+	tool.set_color(color)
 	for point in [a,d,c,a,c,b] if reverse else [a,b,c,a,c,d]:
 		tool.add_vertex(point)
 
@@ -177,7 +180,7 @@ func cab_roof(tool: SurfaceTool):
 	for i in 8:
 		var a := crown(EDGE*(i-4)/4.)
 		var b := crown(EDGE*(i-3)/4.)
-		panel(tool,TIN,a-span,b-span,b+span,a+span,Vector3.UP)
+		panel(tool,TIN,a-span,b-span,b+span,a+span,Vector3.UP,CAB_TIN)
 		for side in [-1.,1.]:
 			var out := Vector3.RIGHT*float(side)
 			var p := a+out*HALF
@@ -224,7 +227,7 @@ func cab_roof(tool: SurfaceTool):
 				if ring[0]<rings[i-1][0]: out = Vector3.DOWN
 				panel(tool,rings[i-1][3],previous[j],previous[k],points[k],points[j],out)
 		previous = points
-	panel(tool,TIN,previous[0],previous[1],previous[2],previous[3],Vector3.UP)
+	panel(tool,TIN,previous[0],previous[1],previous[2],previous[3],Vector3.UP,CAB_TIN)
 
 # Each injector feeds a non-return valve ahead of the sand dome. Run
 # the pipe above the tire and below the washout plugs, into the cab.

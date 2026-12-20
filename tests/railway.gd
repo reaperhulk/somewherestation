@@ -174,11 +174,24 @@ func check_trip():
 		var surface: Array = shell.surface_get_arrays(0)
 		var tags: PackedColorArray = surface[Mesh.ARRAY_COLOR]
 		var marked := 0
+		var crown_indices := 0
+		var lid_indices := 0
 		for index in surface[Mesh.ARRAY_INDEX]:
+			if absf(tags[index].a-metal.CAB_TIN)<.002:
+				var pos: Vector3 = surface[Mesh.ARRAY_VERTEX][index]
+				if pos.y>2.1:
+					assert(is_equal_approx(pos.y,2.146) and absf(pos.x-1.)<.268 and absf(pos.z)<.193)
+					lid_indices += 1
+				else:
+					assert(absf(pos.x-1.)<.666 and absf(pos.z)<=.625)
+					assert(is_equal_approx(pos.y,metal.crown(pos.z).y))
+					crown_indices += 1
 			if absf(tags[index].a-metal.NUMBER_FACE)>.005: continue
 			var local: Vector3 = surface[Mesh.ARRAY_VERTEX][index]-Vector3(-1.649,1.19,0)
 			assert(absf(local.x)<.0001 and local.length()<.0851)
 			marked += 1
+		assert(crown_indices==48)
+		assert(lid_indices==6)
 		assert(marked==3*(20 if shell==casting else 12))
 	var per_side := 136+48+60+96
 	var bezel := pipes+2*per_side
