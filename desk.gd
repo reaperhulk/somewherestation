@@ -678,8 +678,13 @@ func open(which: String):
 			if previous!="notebook":
 				cab_return = previous
 			cab_cells = cab_index()
+		"basket":
+			if previous=="notes": reading_index = false
+			s.basket.page(self)
+		"basket_note":
+			s.basket.note(self)
 		"pips":
-			if previous!="notebook": reading_index = false
+			if previous not in ["notebook","basket"]: reading_index = false
 			cab_leaf = s.register.WINDFALL
 			apple_pips()
 		"notebook":
@@ -1067,6 +1072,7 @@ func open(which: String):
 			if s.stamps[1]==3:
 				var fruit := PackedStringArray()
 				for tree in s.orchard.picking(s): fruit.append(s.orchard.FRUIT[tree])
+				if s.basket.ready(s): copy("Keeper’s basket    /    Bring "+s.orchard.FRUIT[s.basket.request])
 				if fruit.size(): copy("This train picks "+ " and ".join(fruit)+".")
 				var books := HBoxContainer.new()
 				sheet.add_child(books)
@@ -1276,7 +1282,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap: choices.append_array(item.links)
-		if page in ["options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -4005,6 +4011,7 @@ func apple_pips():
 				copy(route+"    /    Deliver or cancel the donation first.")
 	if not book.pips.has(0):
 		copy("Pencilled under both names — “First apple goes to the keeper. We’ll split the second.”")
+		button(sheet,"Keeper’s basket    /    %d of 6"%s.basket.fruit.size(),open.bind("basket"))
 	button(sheet,"Visit the water crane",view.bind(game.pip_view))
 	button(sheet,"Back to Windfall",open.bind("notebook"),INK)
 

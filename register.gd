@@ -28,7 +28,8 @@ const MAX_CHARGES := 15
 # A painted trade sign can arrive with a shop opening.
 # One post office delivery can accompany a sealed letter.
 # One pip from Windfall can sprout alongside another cab reply.
-const MAX_NOTES := 36
+# A requested apple may travel on an eastbound train.
+const MAX_NOTES := 37
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:

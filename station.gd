@@ -1070,7 +1070,7 @@ func refresh():
 			if not scenery.pips:
 				scenery.pips = preload("res://planters.gd").new()
 				scenery.add_child(scenery.pips)
-			scenery.pips.sprout(book.pips)
+			scenery.pips.sprout(book.pips,service.basket.fruit)
 			scenery.pips.visible = not scenery.cut_open
 		elif scenery.pips:
 			scenery.pips.free()
@@ -1436,6 +1436,8 @@ func _unhandled_input(event):
 				desk.open("orders")
 			elif desk.page=="orders":
 				desk.open("cider")
+			elif desk.page in ["basket","basket_note"]:
+				desk.open("basket" if desk.page=="basket_note" else "pips")
 			elif desk.page=="pips":
 				desk.open("notebook")
 			elif desk.page=="notebook":
@@ -1784,6 +1786,14 @@ func pip_view():
 	distance = 1.03
 	yaw = .55
 	pitch = .59
+	update_view()
+
+func basket_view():
+	garden_view()
+	focus = preload("res://planters.gd").PIPS+Vector3(.075,.09,.138)
+	distance = .93
+	yaw = .47
+	pitch = .79
 	update_view()
 
 func garden_view():

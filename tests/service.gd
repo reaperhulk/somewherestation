@@ -81,6 +81,7 @@ func _init():
 			s = preload("res://service.gd").new()
 			assert(s.restore(slot)==0 and s.register.pips==saved)
 		assert(s.register.pips[first]==start and s.register.pips[1-first]==start+2)
+	check_basket(s,slot)
 	s.register.restore_pips([s.register.leaves[3],s.day],s.day)
 	assert(s.register.pips==[0,0])
 	s.register.restore_pips([s.day-1,s.day-1],s.day)
@@ -172,3 +173,31 @@ func check_notes(town: int, line):
 					assert(s.charter.after(s,town,offer.key/3,offer.key%3)!=held)
 					variants[offer.note] = true
 	assert(variants.size()==9)
+
+func check_basket(s, slot: String):
+	assert(s.basket.unlocked(s))
+	s.orchard.dates = [10,11,12,12,13,14]
+	s.orchard.order = s.orchard.harvest_order()
+	var expected := []
+	for i in [3,1,0,2,5,4]:
+		s.basket.request = i
+		var key: int = s.orchard.TRAINS[i]
+		assert(s.book_pair(key/3,key%3))
+		if s.done!=7: assert(s.serve(2))
+		assert(s.basket.ready(s))
+		if not expected.size():
+			assert(s.dispatch()>0 and s.basket.request==i)
+			assert(s.book_pair(1,2) and s.serve(2))
+			assert(s.dispatch(false,true)>0 and s.basket.request==i)
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+		assert(s.save_game(slot,1)==OK and s.restore(slot)==1)
+		assert(s.basket.ready(s) and s.basket.request==i)
+		var fare: int = s.quote()
+		assert(s.dispatch(false,true)==fare)
+		expected.append(i)
+		assert(s.register.entries[0].notes.back().contains(s.orchard.FRUIT[i]))
+		assert(s.save_game(slot,1)==OK and s.restore(slot)==1)
+		assert(s.basket.fruit==expected and s.basket.days.back()==s.day-1 and s.basket.request==-1)
+	for invalid in [false,[[3,3],[s.day-2,s.day-1],-1],[[0],[s.day],-1],[[7],[s.day-1],0],[[0],[1],-1]]:
+		s.basket.restore(s,invalid)
+		assert(s.basket.fruit.is_empty() and s.basket.request==-1)

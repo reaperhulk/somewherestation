@@ -81,3 +81,8 @@ for car in coach freight; do
   ffmpeg -v error -y -i "audio/school_$car.ogg" -b:a 192k -metadata title="The Schoolhouse Run" \
     -metadata album="Somewhere Station" "build/listen-school_$car.mp3"
 done
+# The keeper requested Russet, Maiden Blush, Winesap, Pippin,
+# Hubbardston and Spitzenburg in the gallery's full basket.
+ffmpeg -v error -y -i audio/orchard.wav -i audio/basket.wav \
+  -filter_complex "[0:a]asplit=3[x][y][z];[x]atrim=start=7.2:end=14.4,asetpts=PTS-STARTPTS[a];[y]atrim=end=7.2[b];[z]atrim=start=14.4:end=21.6,asetpts=PTS-STARTPTS[c];[a][b][c][1:a]concat=n=4:v=0:a=1[out]" \
+  -map "[out]" -b:a 160k -metadata title="Keeper’s Basket" -metadata album="Somewhere Station" build/basket.mp3

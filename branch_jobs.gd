@@ -56,6 +56,7 @@ func ranked(s) -> Array:
 			var fruit: Array = s.orchard.picking(trip)
 			finishes_bridge = fruit.size()>0 and s.orchard.count()+fruit.size()==6
 			for tree in fruit: east.append("Pick "+s.orchard.FRUIT[tree])
+			if s.basket.matches(s,key): east.append("Bring "+s.orchard.FRUIT[s.basket.request]+" for the keeper")
 			var book = s.little.requests
 			var guest: int = book.pending(trip)
 			if guest>=0: visitors.append("Bring "+book.GUESTS[guest]+" to school")

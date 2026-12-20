@@ -109,6 +109,9 @@ func collect(ui) -> Array:
 			entries.append(["Bottle %d    /    %s    /    %s"%[id+1,s.TOWNS[town],next],ui.pick_pitcher.bind(town)])
 	if s.register.leaves[s.register.WINDFALL] and s.register.pips.has(0):
 		entries.append(["Windfall    /    %d of 2 pips sprouted"%(2-s.register.pips.count(0)),ui.open.bind("pips")])
+	if s.basket.unlocked(s) and s.basket.fruit.size()<6:
+		var basket: String = s.orchard.FRUIT[s.basket.request] if s.basket.request>=0 else "%d of 6"%s.basket.fruit.size()
+		entries.append(["Keeper’s basket    /    "+basket,ui.open.bind("basket")])
 	if s.celebrated and s.register.leaves.has(0):
 		var pick: int = s.register.suggestion(s)
 		var missing: int = s.register.leaves.count(0)

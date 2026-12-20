@@ -62,6 +62,9 @@ func deliver(s, notes: Array):
 # Assemble the stereo PCM only when the player asks to listen. The
 # instrument tails are tapered at the boundaries so any pair can meet.
 func score(solo := -1) -> AudioStreamWAV:
+	return phrases([solo] if solo>=0 else order+[6])
+
+func phrases(song: Array) -> AudioStreamWAV:
 	var master: AudioStreamWAV = load("res://audio/orchard.wav")
 	var wav := AudioStreamWAV.new()
 	wav.format = master.format
@@ -70,7 +73,6 @@ func score(solo := -1) -> AudioStreamWAV:
 	var source := master.data
 	var size := source.size()/7
 	var samples := PackedByteArray()
-	var song := [solo] if solo>=0 else order+[6]
 	for i in song: samples.append_array(source.slice(i*size,(i+1)*size))
 	wav.data = samples
 	return wav

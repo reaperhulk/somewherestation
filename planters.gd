@@ -151,9 +151,12 @@ func plank(p: Vector3, size: Vector3, paint: String):
 const PIPS := Vector3(1.835,.341,5.55)
 var pip_mask := -1
 
-func sprout(dates: Array):
+var packed_fruit := []
+
+func sprout(dates: Array, fruit: Array):
 	var key := int(dates[0]>0)+2*int(dates[1]>0)
-	if pip_mask==key: return
+	if pip_mask==key and packed_fruit==fruit: return
+	packed_fruit = fruit.duplicate()
 	pip_mask = key
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -186,6 +189,7 @@ func sprout(dates: Array):
 					var hay := Color(["efb35e","c0883e","f6d485"][j%3])
 					face(center-end,center+edge,center+end,hay)
 					face(center-end,center+end,center-edge,hay)
+	if fruit.size(): picking_basket(fruit)
 	mount(finish(),PIPS,10.)
 
 # Each apple leaf folds along a pale vein. Older leaves bow down
@@ -215,3 +219,30 @@ func apple_shoot(base: Vector3, index: int):
 			start = mid
 		var vein := root+(axis+Vector3.UP*(slope-.28))*reach*.72
 		face(root-wing*.0015,root+wing*.0015,vein+Vector3.UP*.001,skin.lightened(.4))
+
+# Keep the bentwood punnet and its contents in the nursery's single draw.
+func picking_basket(fruit: Array):
+	const Orchard = preload("res://orchard.gd")
+	var c := Vector3(.093,0,.195)
+	plank(c+Vector3.UP*.006,Vector3(.23,.012,.157),"894529")
+	for side in [-1,1]:
+		for j in 3:
+			var y := .019+j*.017
+			var wood := "cd8849" if j!=1 else "ae632f"
+			plank(c+Vector3(0,y,.075*side),Vector3(.226,.015,.006),wood)
+			plank(c+Vector3(.112*side,y,0),Vector3(.006,.015,.145),wood)
+		for end in [-1,1]:
+			plank(c+Vector3(.098*side,.036,.079*end),Vector3(.013,.065,.005),"e6b06d")
+		plank(c+Vector3(0,.063,.076*side),Vector3(.234,.008,.009),"edd296")
+	for j in fruit.size():
+		var p := c+Vector3(.07*(j%3-1),.012,.068*(j/3-.5))
+		var skin := Color(Orchard.COLOR[fruit[j]])
+		lathe(p,[[0,.012],[.006,.022],[.026,.032],[.044,.033],[.056,.027],[.062,.013],[.056,0]],
+			[skin.darkened(.3),skin.darkened(.12),skin,skin,skin.lightened(.14),skin.darkened(.28)],12)
+		plank(p+Vector3.UP*.066,Vector3(.004,.018,.004),"51311d")
+		var bud := p+Vector3.UP*.071
+		var end := bud+Vector3(.026,.009,0).rotated(Vector3.UP,j*2.4)
+		var mid := bud.lerp(end,.5)+Vector3.UP*.005
+		var wing := (end-bud).cross(Vector3.UP)*.32
+		face(bud,mid+wing,end,Color("688638"))
+		face(bud,end,mid-wing,Color("819939"))

@@ -8065,6 +8065,48 @@ func check_orchard():
 	ui.close()
 	await create_timer(.25).timeout
 
+	# Two orchard varieties share a route. Carry just the requested one.
+	s.celebrated = true
+	s.register.leaves[3] = 6
+	s.register.pips = [7,8]
+	s.album.selected = -1
+	game.refresh()
+	ui.open("pips")
+	press("Keeper’s basket")
+	press("Ask for Winesap")
+	press("Ask for Russet")
+	press("Cancel Russet")
+	assert(s.basket.request==-1)
+	var dance_order: Array = book.order.duplicate()
+	for i in [3,2]:
+		press("Ask for "+book.FRUIT[i])
+		assert(s.basket.request==i)
+		if i==3: await capture("basket-request")
+		press("Preview")
+		assert(ui.planner.selected==4 and "Bring "+book.FRUIT[i] in ui.planner.notes.text)
+		press("Book this trip")
+		if s.done!=7: ui.choose(2)
+		ui.open("basket")
+		press("Run east")
+		assert(game.east.active and s.basket.request==-1 and s.basket.fruit.back()==i)
+		game._process(game.east.duration+.1)
+		assert(game.scenery.pips.packed_fruit==s.basket.fruit)
+		ui.open("basket")
+	assert(s.basket.fruit==[3,2] and book.order==dance_order)
+	press("Play basket tune")
+	var answer: AudioStreamWAV = load("res://audio/basket.wav")
+	assert(answer.format==AudioStreamWAV.FORMAT_16_BITS and answer.stereo and answer.mix_rate==player.stream.mix_rate)
+	assert(player.playing and player.stream.data==book.score(3).data+book.score(2).data+answer.data)
+	assert(is_equal_approx(player.stream.get_length(),10.8))
+	press("Stop music")
+	press("1    Maiden Blush")
+	assert(ui.page=="basket_note" and ui.tree_index==3)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="basket")
+	await capture("basket-tune")
+	press("Visit basket")
+	await capture("keeper-apples")
+
 func check_bend():
 	game.free()
 	game = preload("res://station.tscn").instantiate()

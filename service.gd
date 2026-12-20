@@ -30,6 +30,7 @@ var little := preload("res://little_limited.gd").new()
 var concert := []
 var seeds := preload("res://seed_exchange.gd").new()
 var packing := preload("res://packing_house.gd").new()
+var basket := preload("res://keeper_basket.gd").new()
 var orchard := preload("res://orchard.gd").new()
 var juniper := preload("res://juniper.gd").new()
 var parcels := preload("res://bluff_parcels.gd").new()
@@ -526,6 +527,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	if pip>=0:
 		register.pips[pip] = day
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
+	if east: basket.deliver(self,notes)
 	last_report += "    +$%d"%revenue
 	funds += revenue
 	if reminder()>=0: penciled.clear()
@@ -658,6 +660,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if register.leaves.count(0)<9:
 		data.set_value("station","cab_notes",register.leaves)
 		if register.pips.max(): data.set_value("station","apple_pips",register.pips)
+	if basket.request>=0 or basket.fruit.size(): data.set_value("station","basket",[basket.fruit,basket.days,basket.request])
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
@@ -842,6 +845,7 @@ func try_restore(path: String) -> int:
 	players.restore(self,data.get_value("station","players",[]))
 	register.restore_leaves(data.get_value("station","cab_notes",[]) if celebrated else [],day)
 	register.restore_pips(data.get_value("station","apple_pips",[]),day)
+	basket.restore(self,data.get_value("station","basket",[]))
 	spares = preload("res://second_uses.gd").new()
 	spares.restore(self,data.get_value("station","spares",false))
 	spares.restore_papers(day,data.get_value("station","papers",false))

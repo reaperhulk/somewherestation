@@ -69,7 +69,7 @@ sections = {
     "The garden club": "flyer-visitor garden-rider-0 garden-rider-low garden-rider-1 garden-rider-2 garden-rider-3 garden-rider-high",
     "Cider Flats": "flats-book flats-view flats-water flats-map flats-coach flats-goods packing-request flats-work flats-ticket-1 flats-ticket-2 flats-song packing-1 packing-2 packing-3 packing-stories cups-call cups-answer",
     "The Cider Flats bridge": "bridge-survey flats-crossing-1 bridge-ticket bridge-notes flats-crossing-3 flats-crossing-4 bridge-report flats-crossing-5 flats-crossing-6",
-    "Six Trees by the Creek": "orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
+    "Six Trees by the Creek": "basket-request basket-tune keeper-apples orchard-first orchard-through orchard-middle orchard-crates orchard-full harvest-spin harvest-circle harvest-bow orchard-letter orchard-tree orchard-picking orchard-ride",
     "Silver Bend": "bend-bell bend-pipes bend-chen silver-0-1 silver-1-0 silver-ticket steps-call steps-bell steps-reply steps-trio silver-1-2 fountain-pipes clinic-light silver-stop silver-2-0 fountain-water silver-2-1 silver-3-0 silver-layout",
     "The request book": "school-book school-clues school-match school-ride school-letter",
     "The Little Limited": "little-first little-book little-last little-start little-side little-night",
@@ -218,6 +218,9 @@ if (build / "window-light.mp3").is_file():
 if (build / "fountain-steps.mp3").is_file():
     gallery.append('<h2>The Fountain Steps · Silver Bend</h2>'
                    '<audio controls preload="none" aria-label="The Fountain Steps" src="fountain-steps.mp3"></audio>')
+if (build / "basket.mp3").is_file():
+    gallery.append('<h2>Keeper’s Basket · Windfall</h2>'
+                   '<audio controls preload="none" aria-label="Keeper’s Basket" src="basket.mp3"></audio>')
 if (build / "six-trees.mp3").is_file():
     gallery.append('<h2>Six Trees by the Creek · Orchard songbook</h2>'
                    '<audio controls preload="none" aria-label="Six Trees by the Creek" src="six-trees.mp3"></audio>')
