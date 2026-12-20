@@ -32,8 +32,7 @@ func build(office):
 		for i in 3:
 			part(Vector3(-.51,.895+i*.033,.36),Vector3(.247,.03,.154),ivory,Vector3(0,.13*i,0))
 		if office.dates.size()==4:
-			track_path = office.recording()
-			hits = preload("res://post_cues.gd").STAMPS[office.order()]
+			score(office,office.order())
 			fit_stamp(sleeves[0])
 	if jobs[0]==2:
 		figure(Vector3(.462,0,.914),"934228","edba6c","d69b71",1.,false,"421f18")
@@ -73,6 +72,10 @@ func fit_stamp(sleeve: Array):
 	part(Vector3(-.51,1.172,.36),Vector3(.114,.047,.114),"982e1b",Vector3.ZERO,1)
 	for i in range(first,groups[1].size()):
 		moving_parts.append([1,i,groups[1][i][0]])
+
+func score(office, arrangement: String):
+	track_path = office.recording(arrangement)
+	hits = preload("res://post_cues.gd").STAMPS[arrangement]
 
 func sync_stamp(game):
 	var player = game.porch_music

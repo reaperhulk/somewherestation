@@ -225,6 +225,8 @@ A matching Canyon Mail trip can deliver a sealed letter and help the office on t
 
 After the fourth delivery, open **A → Canyon Mail → Hill post office → Play A Penny a Page**. Lucía stamps the envelopes in time with a 16-second waltz. Each delivery supplies two bars. The sorting clerk brings the harmonica, the letter writer brings the flute, the pigeonholes bring the guitar and the scales bring hammered strings. The instruments take the lead in the order you brought them up the lift. All six arrangements end with the same four beats of the stamp.
 
+Once the counter is complete, **A → Music of the valley → A Penny a Page** opens all six arrangements. Your deliveries come first. Choose a different row during playback to compare the same bars. Switching during the four closing strikes starts a fresh verse. **Watch Lucía** plays the selected version from the beginning with its own stamp rhythm. The post office keeps your original delivery order, paint and tune.
+
 The dated reports determine the tune even in an older save with a finished office. Replaying costs no money or railway time. Use **Stop music** on the same page to finish early. The Linux gallery includes the version with freight first and alternating deliveries.
 
 Run `python3 tests/post_music.py` with NumPy and FFmpeg to rebuild the recordings and the stamp timings together. The game loads just the selected recording. Lucía’s hand follows the audio clock and rests when you move away.

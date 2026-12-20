@@ -9551,6 +9551,52 @@ func check_hill_post():
 	assert(not game.porch_music.playing and counter.angle==0.)
 	ui.close()
 
+	var office = s.mailbag.post
+	var original: Array = office.dates.duplicate()
+	var day: int = s.day
+	var funds: int = s.funds
+	case_key(KEY_A)
+	press("Music of the valley")
+	for item in ui.sheet.find_children("*","Button",true,false):
+		if item.text=="A Penny a Page": item.grab_focus()
+	press("A Penny a Page")
+	assert(ui.page=="penny" and root.gui_get_focus_owner().text.begins_with("Your deliveries"))
+	assert(root.gui_get_focus_owner().button_pressed and not game.porch_music.playing)
+	await capture("penny-book")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="atlas_music" and root.gui_get_focus_owner().text=="A Penny a Page")
+	press("A Penny a Page")
+	var takes := []
+	for item in ui.sheet.find_children("*","Button",true,false):
+		if not item.has_meta("take"): continue
+		var take: String = item.get_meta("take")
+		assert(office.voices(take) in item.text and take not in takes)
+		takes.append(take)
+		item.button_pressed = true
+		item.pressed.emit()
+		assert(game.porch_music.playing and game.porch_music.stream.resource_path==office.recording(take))
+		assert(counter.hits==office.TAKES[take] and counter.track_path==office.recording(take))
+	assert(takes.size()==6 and takes.front()==office.order())
+	await capture("penny-choice")
+	press("Watch Lucía")
+	assert(game.focus==office.STAMP and ui.page=="" and counter.track_path==office.recording(takes.back()))
+	assert(game.porch_music.stream.resource_path==counter.track_path)
+	assert(s.day==day and s.funds==funds and office.dates==original)
+	case_key(KEY_B,true)
+	press("Canyon Mail")
+	press("Hill post office")
+	press("Play A Penny a Page")
+	assert(counter.track_path==office.recording() and counter.hits==office.TAKES[office.order()])
+	game.porch_music.silence()
+	game.muted = true
+	case_key(KEY_A)
+	press("Music of the valley")
+	press("A Penny a Page")
+	for item in ui.sheet.find_children("*","Button",true,false):
+		if item.has_meta("take") or item.text=="Watch Lucía": assert(item.disabled)
+	ui.close()
+	game.muted = false
+
 func check_final_connections():
 	game.free()
 	game = preload("res://station.tscn").instantiate()

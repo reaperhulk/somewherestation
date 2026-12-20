@@ -53,17 +53,71 @@ func order() -> String:
 	for d in dates: key += "p" if d>0 else "f"
 	return key
 
-func recording() -> String:
-	return "res://audio/penny_"+order()+".ogg" if dates.size()==4 else ""
+const TAKES = preload("res://post_cues.gd").STAMPS
 
-func perform(game):
+func recording(arrangement := "") -> String:
+	if dates.size()!=4: return ""
+	if arrangement.is_empty(): arrangement = order()
+	return "res://audio/penny_"+arrangement+".ogg" if TAKES.has(arrangement) else ""
+
+func voices(arrangement: String) -> String:
+	var parts := PackedStringArray()
+	var steps := [0,0]
+	for car in arrangement:
+		var kind := int(car=="f")
+		parts.append(VOICES[kind][steps[kind]])
+		steps[kind] += 1
+	return "  ·  ".join(parts)
+
+func listen(game, arrangement: String, compare := true):
+	var player = game.porch_music
+	if recording(arrangement).is_empty() or player.unavailable(game): return
+	var counter = game.bend_stop.post
+	var offset := 0.
+	if compare and player.playing and player.stream.resource_path==counter.track_path:
+		offset = player.get_playback_position()
+		if offset>=12.4: offset = 0. # The last four strikes are shared.
+	counter.score(self,arrangement)
+	player.begin(game,load(counter.track_path),offset)
+
+func perform(game, arrangement := ""):
 	if dates.size()!=4 or game.porch_music.unavailable(game): return
 	game.reset_view()
 	game.focus = STAMP
 	game.distance = 2.81
 	game.pitch = .135
 	game.yaw = -.16
-	game.porch_music.begin(game,load(recording()))
+	listen(game,order() if arrangement.is_empty() else arrangement,false)
+
+func songbook(ui):
+	var player = ui.game.porch_music
+	var off: bool = player.unavailable(ui.game)
+	ui.heading("A Penny a Page")
+	ui.copy("“I promised the lift man he could call the tune. He keeps changing his mind.”    — Lucía")
+	if off: ui.copy("Check Sound and Station music in Settings, or wait for the other players to finish.")
+	else: ui.copy("Switch rows to hear the same passage. Watch Lucía to start your choice from the beginning.")
+	var group := ButtonGroup.new()
+	var arrangements := TAKES.keys()
+	arrangements.erase(order())
+	arrangements.push_front(order())
+	var active: bool = player.playing and player.stream.resource_path==ui.game.bend_stop.post.track_path
+	for take in arrangements:
+		var title := ("Your deliveries    /    " if take==order() else "")+voices(take)
+		var item = ui.button(ui.sheet,title,listen.bind(ui.game,take),ui.GREEN)
+		item.set_meta("take",take)
+		item.toggle_mode = true
+		item.button_group = group
+		item.disabled = off
+		item.button_pressed = player.stream.resource_path==recording(take) if active else take==order()
+		for state in ["pressed","hover_pressed"]:
+			item.add_theme_stylebox_override(state,ui.box(ui.RED,6,11))
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	var watch = ui.button(row,"Watch Lucía",ui.view.bind(func(): perform(ui.game,group.get_pressed_button().get_meta("take"))))
+	watch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	watch.disabled = off
+	ui.button(row,"Stop music",player.silence)
+	ui.button(row,"Music of the valley",ui.open.bind("atlas_music"),ui.INK)
 
 func visit(game):
 	game.reset_view()
@@ -88,15 +142,13 @@ func page(ui):
 		ui.copy("Send the clerk first for blue paint or the pigeonholes first for red. Both routes take the other car to Red Bluff.")
 	else:
 		var received := [0,0]
-		var voices := PackedStringArray()
 		for d in dates:
 			var kind := int(d<0)
 			ui.copy("Day %d    •    "%absi(d)+LINES[kind][received[kind]])
-			voices.append(VOICES[kind][received[kind]])
 			received[kind] += 1
 		ui.button(ui.sheet,"Visit the post office",ui.view.bind(visit.bind(ui.game)))
 		if dates.size()==4:
-			ui.copy("Lucía stamps the letters in delivery order.    "+"  ·  ".join(voices))
+			ui.copy("Lucía stamps the letters in delivery order.    "+voices(order()))
 			var music = ui.game.porch_music
 			var row := HBoxContainer.new()
 			ui.sheet.add_child(row)

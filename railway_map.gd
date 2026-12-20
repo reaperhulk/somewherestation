@@ -74,8 +74,10 @@ func build(ui, songs: bool):
 		if s.parcels.total()==10: link(ui,music,"Ten Letters","parcel_music")
 		if s.stamps[1]==3: link(ui,music,"Orchard songbook","orchard")
 		var cups: bool = built[1] and s.packing.dates.size()==3
-		if cups or s.seeds.dates.size()==4:
+		var waltz: bool = s.mailbag.post.dates.size()==4
+		if cups or s.seeds.dates.size()==4 or waltz:
 			var counter := row(ui)
+			if waltz: link(ui,counter,"A Penny a Page","penny")
 			if cups: link(ui,counter,"Three tin cups    /    %d of 3"%s.packing.verses,"packing")
 			if s.seeds.dates.size()==4: link(ui,counter,"Harvest quartet","harvest")
 		if s.concert.size()==8 or not s.little.dates.is_empty():
