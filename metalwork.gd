@@ -21,6 +21,7 @@ func _init():
 		distant = build(true)
 		var enamel := ShaderMaterial.new()
 		enamel.shader = preload("res://metalwork.gdshader")
+		enamel.set_shader_parameter("rolled",preload("res://art/rolled_steel.png"))
 		casting.surface_set_material(0,enamel)
 		distant.surface_set_material(0,enamel)
 	mesh = casting

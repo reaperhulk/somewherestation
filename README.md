@@ -1,12 +1,12 @@
 # Somewhere Station
 
-Run a desert depot in 1887, connect three towns and light Main Street for the first night train. Godot 4.7.2. The campaign is playable, with ongoing work on the miniature scenery.
+Run a desert depot in 1887, connect three towns and light Main Street for the first night train. Godot 4.8. The campaign is playable, with ongoing work on the miniature scenery.
 
 ![No. 7 at Somewhere Station on Ultra, captured in Godot on Linux](docs/no-7.png)
 
 ## Play
 
-Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The app requires Apple Silicon. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.7.2 editor and press F5.
+Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The app requires Apple Silicon. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.8 editor and press F5.
 
 Choose **Begin your first day** for a new game or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
@@ -1167,7 +1167,7 @@ Starting over stores a copy in `user://station.previous.cfg`. On Mac, saves live
 
 ## Iterate on Linux
 
-Install matching release templates via Godot. Run these from the Linux checkout with godot on PATH. The build script runs `python3 tests/mac_template.py` to extract the arm64 release template into `build/` before Godot signs the app. Run it once before using the Mac preset directly.
+Install the matching 4.8 release templates and run these commands from the Linux checkout with godot on PATH. Godot 4.8 ships separate Mac executables. The Mac preset selects the arm64 template directly and the build checks the signed archive.
 
 - `bash tests/build.sh` checks real launches and resumes in a temporary profile, campaign progression, menu actions, legacy saves, terrain clearance, the follow camera and wheel travel, exports and smoke tests Linux, then cross-exports an Apple Silicon app and verifies that the executable contains only arm64. CI uploads just `Station.zip` to **Somewhere-Station**. For local Linux play, run `./build/Station.x86_64` after the build.
 - `bash tests/render.sh` renders nine benchmark PNGs plus two locomotive and two ticket office close-ups and the campaign gallery and logs three reproducible camera passes in build/. Use xvfb-run -a with Mesa Vulkan on a displayless Linux host. Ordinary desk captures wait two draws for layout and rendering. Performance samples and image probes retain four. The desk log reports the initial draw waits across the gallery.
@@ -1185,6 +1185,14 @@ Install matching release templates via Godot. Run these from the Linux checkout 
 - To film Marta lighting the lamps, run `bash tests/film.sh --special` after rendering the screenshots, then `python3 tests/review.py --special`. Open `build/index.html` or play `build/special.mp4`. Use `--homeward` for the orchard ride, `--day-off` for the nine painted tiles or `--boarding` for the musicians. Pass the same combination of flags to both commands. The Railway workflow offers the same four checkboxes. Download **Linux-views** for the films and gallery. The full tour includes all four. The three story rides keep their captions, hide the game controls and carry four named chapters for players such as QuickTime. Each 16-second ride checks all 384 frames and chapter boundaries and compares four excerpts of the encoded stereo mix to the original score.
 - For a smaller download, select **Skip builds and gallery** with one or more individual clips. **Linux-views** will contain just the MP4s and their logs. A full tour, a Metal check or no individual selection keeps the regular build. Locally, run `godot --headless --import` and `bash tests/film.sh --day-off` on Linux with a display or Xvfb. Play `build/day-off.mp4`. The film alternates answers across the nine window seats and leaves your saved railway alone.
 - `godot --disable-vsync --resolution 960x540 -- --bench --eco` runs without capture. Substitute --balanced or --ultra.
+
+## No. 7 on Godot 4.8
+
+![No. 7 with dark rolled steel and tarnished brass in Godot 4.8](docs/boiler.png)
+
+The boiler, brass domes, smokebox and bell share a 512 × 512 texture. Its channels store polish, two surface slopes and patches of tarnish. The jacket wraps three times around the cylinder. Finish details follow the metal when the bell swings and the pump moves. Run `python3 tests/rolled_steel.py` with NumPy and Pillow from the repository root to regenerate the texture.
+
+Ultra uses Forward+ with ambient occlusion, depth of field and 4× MSAA. Reflected colors on the engine approximate the sky and ground. Godot 4.8 [documents ray queries and ray tracing pipelines as Vulkan-only and unavailable on macOS](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/RenderingDevice.xml). Switching to Ultra on an M5 Max won't enable hardware ray tracing.
 
 ## Performance practice
 

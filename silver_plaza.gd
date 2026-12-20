@@ -36,6 +36,9 @@ func courtyard():
 		# Leave the post office pad clear, including the writer’s step.
 		if x< -6. and z>-.65 and z<1.55: x = -7.74
 		var r := flora.rng.randf_range(.22,.85)
+		# Keep the approach clear through the buffer stop. Shift brush
+		# without resampling, so later plants retain their seeded poses.
+		if x< -6.15 and z>.55 and z<2.4: z = 2.5+.29*(z-.55)
 		flora.plant(SQUARE+Vector3(x,-.035,z),r,r,[2,3,5,4][i%4])
 	add_child(flora)
 	flora.upload()

@@ -116,6 +116,7 @@ func check_trip():
 	assert(abs(game.focus.x)==16)
 	game.reset_view()
 	check_clearance(game)
+	check_mail_clearance()
 	assert(game.cars[0].metalwork.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var metal = game.cars[0].metalwork
 	var casting: Mesh = metal.casting
@@ -1614,3 +1615,26 @@ func check_whistle(game):
 	plume.advance(2.,pose,0.,false)
 	assert(plume.cursor==before and plume.whistle_index==19)
 	plume.free()
+
+# Check the actual six freight pieces, including rotated stacks and ties,
+# in cart coordinates. Use the frontmost trim as the window limit.
+func check_mail_clearance():
+	var line = preload("res://arroyo_tram.gd").new()
+	line.wagon("9c3826")
+	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	var side := AABB(Vector3(-.446,.297,-.315),Vector3(.892,.257,.06))
+	var end := AABB(Vector3(-.483,.285,-.305),Vector3(.05,.386,.61))
+	for parcel in range(-1,6):
+		line.send(parcel)
+		for inbound in 2:
+			if inbound:
+				if parcel<0: continue
+				line.reply()
+			for pose in line.freight:
+				var box: AABB = pose*unit
+				for tick in 101:
+					var item := AABB(box.position+line.handoff(tick*.01),box.size)
+					assert(not item.intersects(side) and not item.intersects(end))
+					assert(item.position.z>-.82 and item.end.y<1.16)
+					if item.position.z<-.352: assert(item.position.y>=.33)
+	line.free()

@@ -3,6 +3,7 @@ shader_type spatial;
 // keeping it fixed to each board even on rolling stock.
 uniform sampler2D signs : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
+uniform sampler2D rolled : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
 uniform sampler2D dial : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D travelers : filter_linear_mipmap, repeat_disable;
@@ -277,7 +278,12 @@ void fragment(){
 	bool stone = (material>2.5 && material<3.5) || (material< -1.5 && material> -3.5);
 	bool roof = material>3.5 && material<4.5;
 	bool metal = (material< -11.5 && material> -12.5) || (material>1.5 && material<2.5) || material>33.5;
-	vec3 tex = (stone || roof) ? texture(rock,metres*0.57).rgb : texture(wood,metres*vec2(0.32,0.92)).rgb;
+	bool jacket = material< -11.5 && material> -12.5;
+	// Three full repeats around the boiler. The texture follows the
+	// barrel through curves, and its wrap closes at the underside.
+	vec4 surface = jacket ? texture(rolled,vec2(metres.x,object_p.z*3.)) :
+		((stone || roof) ? texture(rock,metres*0.57) : texture(wood,metres*vec2(0.32,0.92)));
+	vec3 tex = surface.rgb;
 	float wear = tex.r;
 	vec3 N = normalize(NORMAL);
 	vec2 slope = (tex.gb-0.5)*(metal ? 0.12 : 0.49);
@@ -911,6 +917,16 @@ void fragment(){
 		shell *= 1.-0.69*(1.-smoothstep(0.014,0.025,r))*fine;
 		shell += vec3(0.125,0.092,0.067)*bolt*fine*(1.+clamp(y*0.7,-0.3,0.3));
 		paint = mix(shell,vec3(0.67,0.325,0.074)*(0.75+0.25*wear),brass);
+		// Water streaks run down from washout plugs. Keep brass and
+		// narrow painted lines clean, even at the smokebox end.
+		float drip = (1.-smoothstep(.005,.032,abs(q.x+.009*(wear-.5))))
+			*smoothstep(.02,.06,-q.y)*(1.-smoothstep(.09,.29,-q.y));
+		float oxide = smoothstep(.49,.93,surface.a)*(.23+.51*smoke);
+		float stain = (oxide+.48*drip)*(1.-brass)*fine;
+		float rule = (1.-smoothstep(.001-aa,.002+aa,abs(band-.049)))*fine*(1.-smoke);
+		paint = mix(paint,vec3(.102,.041,.014),stain);
+		paint += vec3(.26,.126,.034)*rule;
+		wear = clamp(wear+.12*seat-.3*stain,.08,.96);
 		ALBEDO = paint*(0.68+0.44*wear);
 	} else if (material< -10.5) {
 		// Milk glass set into a japanned case with a clipped brass bezel.
@@ -1069,8 +1085,16 @@ void fragment(){
 		float grazing = pow(1.0-max(0.,dot(N,VIEW)),3.0);
 		METALLIC = 0.63;
 		ROUGHNESS = clamp(0.63-0.43*wear,0.2,0.54);
-		// Tint the broad sky reflection with this face's paint and local light.
-		ALBEDO = ALBEDO*1.35 + (0.16+paint)*(sheen+grazing*0.22);
-		EMISSION = (vec3(0.098,0.099,0.107)+paint*0.2) * band * wear;
+		if (jacket) {
+			// A dark horizon separating the warm ballast and blue sky.
+			vec3 reflected = mix(vec3(.026,.012,.004),vec3(.011,.021,.032),smoothstep(-.22,.28,r.y));
+			float horizon = smoothstep(.018,.23,abs(r.y+.09));
+			ALBEDO = ALBEDO*1.54 + (paint+.07)*(sheen+grazing*.34);
+			EMISSION = reflected*horizon*(.25+.71*wear)+vec3(.078,.082,.094)*band*wear;
+		} else {
+			// Tint the broad sky reflection with this face's paint and local light.
+			ALBEDO = ALBEDO*1.35 + (0.16+paint)*(sheen+grazing*0.22);
+			EMISSION = (vec3(0.098,0.099,0.107)+paint*0.2) * band * wear;
+		}
 	}
 }

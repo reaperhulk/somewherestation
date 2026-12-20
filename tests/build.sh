@@ -22,7 +22,6 @@ XDG_DATA_HOME="$(mktemp -d "$PWD/build/launch-XXXXXX")" run_suite launch Launch
 godot --headless --export-release Linux build/Station.x86_64
 chmod +x build/Station.x86_64
 timeout 90 build/Station.x86_64 --headless -- --smoke | grep 'Station ready'
-python3 tests/mac_template.py
 godot --headless --export-release Mac build/Station.zip
 # A universal binary also matches a text search for arm64. Require a
 # single little-endian Mach-O executable with CPU_TYPE_ARM64.
