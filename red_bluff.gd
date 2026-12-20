@@ -43,6 +43,7 @@ func mount_halt(s, evening: float):
 			halt_model.add_child(portrait)
 			portrait.mount()
 		portrait.sign_print(s.juniper)
+	if portrait: portrait.pin_receipt(s.juniper)
 	var maker: int = s.juniper.namesake()
 	var finished: bool = s.juniper.pieces()==4
 	if visitors==s.juniper.party() and ribbon==maker and badged==finished: return

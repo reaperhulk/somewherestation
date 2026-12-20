@@ -556,7 +556,13 @@ After the porter earns his brass badge, open **6 → Juniper Halt → Torn tags*
 
 Book both fares, fill the tender and take that pair to Juniper. A local trip or a different pair leaves the item with the porter. Choose **Read the returns** for dated stories. The fourth delivery earns [the porter’s receipt](docs/torn-receipt.png) in the color of his ribbon.
 
+Choose **See receipt on the back of Rosa’s print** to visit the [paper copy](docs/receipt-back.png) at Juniper. It lists the day you returned each article and bears your porter’s name and two paw prints. Press **Space** to switch between the photograph and the receipt, **L** for [evening light](docs/receipt-night.png), **H** to hide the controls or **U** to reopen Torn tags. Completed saves get the receipt automatically.
+
 ### Juniper portrait detail
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/receipt.gd -- --integration` for day, evening, photograph and platform views on each preset. The test uses three- and four-digit return dates. The receipt uses one mesh and one texture for the printed form, signature and dates. Regenerate the texture with `python3 -P tests/receipt.py` using Pillow, DejaVu Serif and Liberation Serif, then import with mipmaps.
+
+On Linux software Vulkan, hiding the unseen face kept the photo and platform counts unchanged on all three presets. In the rear view the test receipt with 14 digits replaced the photograph and its lettering. Visible draws fell from 84 to 83, visible primitives rose by 30 and shadow submissions stayed the same.
 
 The picnic guests, Red Bluff shopkeepers and harvest dancers share a 330-triangle hand with a linen cuff. Both hands stay attached to the sleeves during a wave or dance. Beyond 6.5 model units, the detailed hands disappear and the small palm shapes remain. Add `--waves` after `--integration` in the portrait test below to capture four poses and a wider shot per preset. At 1280 × 720 with four picnic guests on Linux software Vulkan, each close-up added one visible draw and 2,640 primitives. The wider shot stayed at 28 draws on all three presets, with the same primitive counts as before. These counts measure submitted geometry and exclude CPU animation time.
 

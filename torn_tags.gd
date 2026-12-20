@@ -98,6 +98,7 @@ func page(ui, previous: String):
 		if total()==4:
 			Counterfoil.new(ui,true)
 			ui.copy("Four owners sign for their things. The pupils leave one line for %s. He signs it twice, once with each front paw."%dog)
+			ui.button(ui.sheet,"See receipt on the back of Rosa’s print",ui.view.bind(ui.game.receipt_view))
 			ui.button(ui.sheet,"Visit "+dog,ui.view.bind(ui.game.puppy_view),ui.RED)
 		else: ui.button(ui.sheet,"Next tag",ui.open.bind("tags"))
 	else:

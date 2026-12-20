@@ -528,6 +528,9 @@ func update():
 			hint = "5   Town    /    Build the freight office for $%d"%s.COSTS[0]
 			if s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
 		hint = "First train    +$%d    •    "%s.register.total(0)+hint
+	match game.print_side():
+		-1: hint = "Porter’s receipt    •    Space for Rosa’s print    /    U for Torn tags"
+		1: hint = "Rosa’s print    •    Space for the receipt    /    U for Torn tags"
 	if game.at_puppy():
 		var dog: String = s.juniper.NAMES[s.juniper.namesake()] if s.juniper.pieces() else "the dog"
 		hint = "Space to call "+dog+"    •    U for The fifth signature"

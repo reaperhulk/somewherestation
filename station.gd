@@ -586,6 +586,20 @@ func print_view():
 	yaw = PI*.5-.09
 	update_view()
 
+func receipt_view():
+	reset_view()
+	focus = bluff.portrait.receipt.global_position
+	distance = 1.99
+	pitch = .05
+	yaw = -PI*.5+.13
+	update_view()
+
+func print_side() -> int:
+	if moving or follow or not bluff or not bluff.portrait or not bluff.portrait.receipt: return 0
+	if focus.is_equal_approx(bluff.portrait.receipt.global_position): return -1
+	if focus.is_equal_approx(bluff.portrait.global_position+Vector3.UP*.065): return 1
+	return 0
+
 func juniper_clock_view():
 	reset_view()
 	focus = western_clock()
@@ -1286,6 +1300,11 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and print_side() and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_U: desk.open("tags")
+			elif print_side()>0: receipt_view()
+			else: print_view()
+			return
 		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and at_puppy() and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_U:
 				desk.open("badge")
@@ -2629,6 +2648,7 @@ func reset_view():
 	pitch = 0.59
 	yaw = -0.31
 
+var receipt_hint := 0
 var puppy_hint := false
 var theatre_hint := false
 var board_hint := false
@@ -2729,6 +2749,7 @@ func scale_view():
 		whole_shot[1] = distance
 		update_view()
 	if desk.page=="options" and is_instance_valid(desk.scale_button): display.refresh(desk)
+	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)
 	var viewport := get_viewport()
 	pixels_at_unit_depth = viewport.size.y*viewport.scaling_3d_scale*0.5/tan(deg_to_rad(camera.fov*0.5))
@@ -2936,6 +2957,9 @@ func update_view():
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
+	if receipt_hint!=print_side():
+		receipt_hint = print_side()
+		desk.update()
 	if puppy_hint!=at_puppy():
 		puppy_hint = at_puppy()
 		desk.update()
@@ -2965,6 +2989,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
+	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)
 	if bend_stop: ambience.spring_at(bend_stop.stage,camera.position)
 	var prints := scenery.cut_open or not behind_depot(camera.get_camera_transform().origin)
