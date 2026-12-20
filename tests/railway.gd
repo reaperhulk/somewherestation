@@ -249,9 +249,11 @@ func check_trip():
 	var pipe_start := link_start+120+8*11
 	var guide_start := pipe_start+290+80
 	var hood_start := guide_start+72
-	var pump_start := hood_start+12*9
+	var rail_start := hood_start+12*9
+	var per_rail := 42+4*72+3*30
+	var pump_start := rail_start+2*per_rail
 	# Check the hood against the maximum radius of the stack band.
-	for hood in [brass.slice(hood_start*3,pump_start*3),far.slice(-(54+40)*3,-54*3)]:
+	for hood in [brass.slice(hood_start*3,rail_start*3),far.slice(-(54+40)*3,-54*3)]:
 		for point in hood:
 			assert(point.x < -1.18-.298-.016 and point.y>1.95 and point.y<2.062)
 	# Sweep the steel arm and end cap past the crown and the fixed fairlead.
@@ -308,6 +310,14 @@ func check_trip():
 			elif i>=pump_start*3:
 				if i<(pump_start+650)*3:
 					assert(Vector2(v.x-metal.PUMP.x,v.z-metal.PUMP.z).length()<.107)
+			elif i>=rail_start*3:
+				var outward := v.z*(-1 if i<(rail_start+per_rail)*3 else 1)
+				assert(outward>.35 and outward<.45)
+				if v.y>1.3:
+					assert(v.y>1.405 and v.y<1.46)
+					assert(outward<metal.PUMP.z-.106)
+				else:
+					assert(absf(v.y-1.155)<.029 and outward>.408)
 			elif i>=hood_start*3:
 				assert(Vector2(v.x+1.59,v.z).length()<=.0941)
 			elif i>=(pipe_start+290)*3:
@@ -1646,7 +1656,7 @@ func check_linkage(game) -> bool:
 		assert(batch.mesh.get_faces().size()/3==(48 if sample[1] else 12))
 	batch.mesh = original
 	var saved = game.view_book.slots[0]
-	for i in [1,2,1]:
+	for i in [1,2,3,4,1]:
 		var key := InputEventKey.new()
 		key.keycode = KEY_6
 		key.shift_pressed = true
@@ -1655,7 +1665,7 @@ func check_linkage(game) -> bool:
 		assert(game.rod_view==i and game.running_gear and game.follow)
 		assert(game.focus.is_equal_approx(game.cars[0].transform*game.ROD_FOCUS[i]))
 		var slot: Array = game.view_book.snapshot(game)
-		assert(slot[0]==17+i and game.view_book.valid(slot))
+		assert(slot[0]==[3,18,19,21,22][i] and game.view_book.valid(slot))
 		game.view_book.slots[0] = slot
 		game.reset_view()
 		assert(not game.rod_view)

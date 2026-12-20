@@ -1144,9 +1144,6 @@ func fittings():
 	# The reflector and glass occupy the front cap of the brass barrel.
 	part(Vector3(-1.767,1.758,0),Vector3(0.314,0.076,0.314),BRASS,axle,1,6)
 	for side in [-1,1]:
-		part(Vector3(-0.5,1.37,side*0.444),Vector3(0.032,1.76,0.032),BRASS,axle,1)
-		for i in 4:
-			part(Vector3(-1.29+i*0.49,1.37,side*0.41),Vector3(0.045,0.072,0.086),IRON)
 		part(Vector3(-0.93,0.94,side*0.49),Vector3(1.34,0.056,0.23),"514443")
 		# The valve chest seats the outboard barrel under the running board.
 		part(Vector3(Motion.BORE.x,0.809,side*0.548),Vector3(0.414,0.222,0.38),IRON,Vector3.ZERO,0,49)

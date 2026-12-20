@@ -85,7 +85,8 @@ var cab_view := false:
 		if cab_view!=value: last_focus = Vector3.INF
 		cab_view = value
 var fireman_view := false
-const ROD_FOCUS := [Vector3(.27,.68,.49),Vector3(-.39,.604,.675),Vector3(.94,.60,.65)]
+const ROD_FOCUS := [Vector3(.27,.68,.49),Vector3(-.39,.604,.675),Vector3(.94,.60,.65),
+	Vector3(-1.22,1.35,.43),Vector3(-.51,1.258,.41)]
 var rod_view := 0
 var running_gear := false:
 	set(value):
@@ -1899,7 +1900,7 @@ func _unhandled_input(event):
 		if desk.page=="" and event.keycode in [KEY_6,KEY_7,KEY_8,KEY_9] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_9: headlamp_view(not link_mode)
 			elif event.keycode==KEY_8: joint_view()
-			elif event.keycode==KEY_6: rods_view(2 if rod_view==1 else 1)
+			elif event.keycode==KEY_6: rods_view(rod_view%(ROD_FOCUS.size()-1)+1)
 			else: cycle_domes()
 			return
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
@@ -2067,9 +2068,9 @@ func rods_view(spot: int):
 	engine_view()
 	running_gear = true
 	rod_view = spot
-	distance = 1.38 if spot==1 else 1.74
-	yaw = -.17 if spot==1 else .21
-	pitch = .16
+	distance = [1.38,1.74,1.12,1.16][spot-1]
+	yaw = [-.17,.21,.72,-.56][spot-1]
+	pitch = [.16,.16,.42,.17][spot-1]
 	update_view()
 
 func cycle_engine():

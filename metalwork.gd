@@ -134,6 +134,8 @@ func build(reduced: bool) -> ArrayMesh:
 		draw_link(tool)
 	whistle(tool,reduced)
 	lamp_hood(tool,reduced)
+	if not reduced:
+		for side in [-1,1]: handrail(tool,side)
 	air_pump(tool,reduced)
 	tool.index()
 	return tool.commit()
@@ -382,6 +384,26 @@ func whistle(tool: SurfaceTool, reduced: bool):
 # Single-stage brake compressor on the engineer's running board.
 # The narrow waist exposes the piston rod between steam and air cylinders.
 const PUMP := Vector3(-1.269,.966,.553)
+
+func handrail(tool: SurfaceTool, side: int):
+	# Run from the cab to a capped end above the pump exhaust.
+	const HEIGHT := 1.432
+	var rail := Transform3D(Basis(Vector3.BACK,PI/2),Vector3(0,HEIGHT,side*.416))
+	spin(tool,0.,[[-.511,.014,GILT],[1.45,.014,BRONZE],
+		[1.456,.019,GILT],[1.471,.012,GILT],[1.476,0.]],6,rail)
+	var outward := Basis(Vector3.RIGHT,side*PI/2)
+	for i in 4:
+		var x := -1.4+.52*i
+		# Feet bed into the four jacket bands. The collars wrap the grip.
+		spin(tool,0.,[[.36,.024,BRONZE],[.391,.024,GILT],[.401,.013,STEEL],
+			[.416,.013]],6,Transform3D(outward,Vector3(x,HEIGHT,0)))
+		spin(tool,0.,[[-x-.024,.014,BRONZE],[-x-.016,.023,GILT],
+			[-x+.016,.023,BRONZE],[-x+.024,.014]],6,rail)
+		if i<3:
+			# Washout plugs between bands, over the painted sockets.
+			spin(tool,0.,[[.409,.028,BRONZE],[.437,.028,GILT],[.443,.023,GILT],
+				[.443,0.]],6,Transform3D(outward,Vector3(x+.26,1.155,0)))
+
 func air_pump(tool: SurfaceTool, reduced: bool):
 	var frame := Transform3D(Basis.IDENTITY,PUMP)
 	if reduced:

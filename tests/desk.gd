@@ -132,10 +132,9 @@ func capture(title: String):
 				var brass := image.get_pixelv(at)
 				assert(brass.r>0.4 and brass.g>brass.b+0.08,"Missing chest nut at %s, got %s"%[at,brass])
 	if title=="boiler-jacket":
-		# The plugs sit on the first facet below the widest part of
-		# the 16-sided shell, midway between the raised brass bands.
+		# Sample the raised faces between the jacket bands.
 		for i in 3:
-			var plug := Vector3(-1.14+0.52*i,1.155,0.43-0.055*tan(PI/16.))
+			var plug := Vector3(-1.14+0.52*i,1.155,.443)
 			var at := Vector2i(game.camera.unproject_position(game.cars[0].transform*plug))
 			var brass := image.get_pixelv(at)
 			assert(brass.r>0.4 and brass.r>brass.b+0.17,"Missing boiler plug %d at %s, got %s"%[i,at,brass])
