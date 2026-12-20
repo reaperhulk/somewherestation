@@ -651,3 +651,48 @@ func check_printer():
 		patterns[[coaches,freight]] = true
 	assert(patterns.size()==30)
 	print("The Traveling Press checked all 30 itineraries and damaged tickets")
+	var seen := {}
+	var replies := {}
+	for pattern in patterns:
+		# Recreate the coach order independently of freight. Each route
+		# must close, with three distinct senders and three replies.
+		for town in 3:
+			for parcel in 3: saved.days[town*3+parcel] = 36+3*pattern[0].find(town)+parcel
+		if seen.has(pattern[0]): continue
+		seen[pattern[0]] = true
+		press.dates = [45,46,47]
+		press.solved = false
+		for choice in 6:
+			var circuit = preload("res://copy_61.gd").new()
+			press.copy_61 = circuit
+			s.day = 48
+			circuit.restore(s,[choice,[]])
+			var senders := []
+			for step in 3:
+				var key: int = circuit.key_at(step,choice)
+				assert(circuit.due(key) and key/3 not in senders)
+				assert(key%3==circuit.key_at((step+1)%3,choice)/3)
+				senders.append(key/3)
+				var story: int = circuit.column(saved,key/3)
+				assert(pattern[0][story]==key/3)
+				replies[circuit.LETTERS[key][story]] = true
+				s.manifest = [key/3,key%3]
+				var line: String = circuit.TRAINS[key]
+				assert(key in saved.SERVICES[line])
+				assert(preload("res://departure_map.gd").CALLS[line].size()==2)
+				saved.deliver(s,"local",[])
+				assert(circuit.days.size()==step)
+				saved.deliver(s,line,[])
+				assert(circuit.days.back()==s.day)
+				s.day += 1
+			assert(not circuit.due(circuit.key_at(0,choice)))
+			assert(circuit.days==[48,49,50])
+	assert(replies.size()==18 and seen.size()==6)
+	var damaged = preload("res://copy_61.gd").new()
+	for invalid in [[],[-1,[]],[6,[]],[0,[47]],[0,[48,48]],[0,[51]],[0,[48,49,50,51]],[0,"oops"],["0",[]]]:
+		damaged.restore(s,invalid)
+		assert(damaged.route==-1)
+	s.register.entries = [{"day":48,"pair":[0,1],"train":"local"}]
+	damaged.restore(s,[0,[48]])
+	assert(damaged.route==-1)
+	print("Copy No. 61 checked all six circuits, 18 replies and damaged postmarks")

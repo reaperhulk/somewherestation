@@ -1443,7 +1443,7 @@ func check_pass_trips():
 	assert(proof.hint and proof.lines[0]==proof.lines[1])
 	await capture("print-hint")
 	var answer := ["local","west","bend","limited","east","flyer","canyon","flats","halt"]
-	var path := "user://test-nine.cfg"
+	var path := "user://test-nine-%d.cfg"%OS.get_process_id()
 	for key in 9:
 		for j in 10:
 			if proof.lines[key]==answer[key]: break
@@ -1653,3 +1653,53 @@ func check_pass_trips():
 	assert(ui.page=="proof")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="")
+	var letters = run.copy_61
+	case_key(KEY_U)
+	case_key(KEY_C)
+	assert(ui.page=="copy_61" and letters.route==-1)
+	await capture("copy-circuit")
+	case_key(KEY_4)
+	assert(ui.page=="pass_trips" and letters.route==3)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="copy_61" and root.gui_get_focus_owner().text.begins_with("4"))
+	s.album.selected = 0
+	ui.open("copy_61")
+	case_key(KEY_1)
+	assert(ui.page=="copy_61" and letters.route==3)
+	s.album.selected = -1
+	ui.open("copy_61")
+	case_key(KEY_1)
+	for stage in 3:
+		var key: int = [1,5,6][stage]
+		assert(ui.page=="pass_trips" and letters.due(key))
+		var line: String = letters.TRAINS[key]
+		var letter_board = ui.sheet.get_child(-2)
+		assert(letter_board.fares=={line:[key]})
+		var letter_calls: Array = letter_board.schedule[line]
+		assert(letter_calls.size()==3)
+		for stop in [letter_calls[0],letter_calls[1]]:
+			assert(stop[1]==s.TOWNS[key/3 if stop[2]=="Coach" else key%3])
+		press("Book both")
+		press("Fill tender")
+		if stage==0: await capture("copy-trip")
+		var day: int = s.day
+		press("Scenic ride")
+		assert(game.moving and letters.days.size()==stage+1 and letters.days.back()==day)
+		game._process(46.)
+		assert(s.save_game(path,1)==OK)
+		var loaded = preload("res://service.gd").new()
+		assert(loaded.try_restore(path)==1)
+		var kept = loaded.register.proof.press.copy_61
+		assert(kept.route==0 and kept.days==letters.days)
+		case_key(KEY_A,true)
+		case_key(KEY_N)
+		press("Copy No. 61")
+		assert(ui.page=="copy_61")
+		case_key(KEY_5)
+		assert(ui.page=="copy_61" and letters.route==0)
+		if stage<2: press("Carry")
+	await capture("copy-letters")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="press_run")
+	ui.close()
+	DirAccess.remove_absolute(path)

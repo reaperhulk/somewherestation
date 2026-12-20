@@ -162,6 +162,14 @@ Choose **See the first issue at the ticket window** for [Alma’s woodcut of No.
 
 In paired 1280 × 720 Linux software Vulkan captures, the stack added one draw call and 32 triangles at the counter on Eco, Balanced and Ultra. There were no additional shadow triangles or overview draws. Mac frame times are unmeasured. Godot loads the artwork when the stack appears and assembles the columns once from the same stories used in the reading view. To regenerate the illustration and columns after editing the stories, run `python3 tests/press_art.py` with Pillow and DejaVu Serif Condensed installed.
 
+### Copy No. 61
+
+Nico sold sixty-one newspapers and printed sixty. Press **C** while reading the first issue to carry his handwritten copy around the valley. You can also use **Shift A**, **N**, **C** from the station. Pick [one of six circuits](docs/copy-circuit.png) with **1–6** or the pointer. **Esc** from the booking map lets you change your choice until the first matching departure.
+
+Each leg pairs a reader in one town with a column for another. [The map](docs/copy-trip.png) shows both stops. Ride the Valley Limited, Canyon Mail and Orchard Flyer once each, in the order your circuit calls for. Unrelated journeys can run in between. Open **Copy No. 61** after each ride to read the reply and book the next train.
+
+The barber, Mrs. Reed and the night nurse answer the stories in your edition. The six circuits have different endings. Your [dated letters](docs/copy-letters.png) stay with the paper after the last ride.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.

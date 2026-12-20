@@ -25,6 +25,7 @@ const FOOT := [
 	["The barber wrapped the block in a hot towel.","The class inked the block with a potato.","A nurse set the block to dry on the sill."],
 	["The ferry brought a ream ashore.","Every pupil folded a sheet.","The nurses pinned up the first copy."]
 ]
+var copy_61 := preload("res://copy_61.gd").new()
 var dates := []
 var solved := false
 var selected := 0
@@ -76,6 +77,9 @@ func restore(s,data: Variant):
 	if solved: selected = ticket(proof,dates.size())
 
 func deliver(s,train: String,notes: Array):
+	if dates.size()==3:
+		copy_61.deliver(s,train,notes)
+		return
 	if not solved: return
 	var proof = s.register.proof
 	var key: int = 3*s.manifest[0]+s.manifest[1]
@@ -166,7 +170,10 @@ func page(ui,cells: Array):
 	var proof = ui.s.register.proof
 	if dates.size()==3:
 		edition(ui)
-		ui.button(ui.sheet,"See the first issue at the ticket window",ui.view.bind(ui.game.issue_view),ui.RED)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for b in [ui.button(row,"See the first issue at the ticket window",ui.view.bind(ui.game.issue_view),ui.RED),ui.button(row,"Copy No. 61    •    %d of 3 letters    /    C"%copy_61.days.size(),ui.open.bind("copy_61"))]:
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
 		var index := dates.size()
 		ui.heading("The Traveling Press    /    Ticket %d of 3"%(index+1))
