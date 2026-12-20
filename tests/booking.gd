@@ -125,6 +125,14 @@ func run():
 	await check_sundays()
 	game.silence_train()
 	await create_timer(.25).timeout
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	await check_pass_trips()
+	game.silence_train()
+	await create_timer(.25).timeout
 	if render:
 		for frame in 28: await RenderingServer.frame_post_draw
 	game.free()
@@ -1334,3 +1342,94 @@ func check_birds():
 	assert(lift.height>lift.LOW and not stop.pia.visible)
 	game._process(17.5)
 	assert(not game.moving and lift.height==lift.LOW)
+
+func check_pass_trips():
+	var s = ui.s
+	s.day = 40
+	s.level = 4
+	s.celebrated = true
+	s.stamps = [3,3,3]
+	game.build_shop(4)
+	game.refresh()
+	assert(ui.first_button.visible)
+	case_key(KEY_A,true)
+	assert(ui.page=="pass_trips")
+	var board = ui.sheet.get_child(-2)
+	assert(board.changes=={"halt":"bluff_book","flats":"orchard"})
+	await capture("pass-projects")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="" and not s.done)
+	s.album.selected = 0
+	ui.update()
+	assert(not ui.first_button.visible)
+	s.album.selected = -1
+	s.district.pledge = 0
+	assert(not ui.PassTrips.available(s))
+	s.district.pledge = -1
+	for i in 7: s.register.punches[s.register.LINES[i]] = i+1
+	ui.update()
+	case_key(KEY_A,true)
+	board = ui.sheet.get_child(3)
+	assert(not board.buttons and board.links.size()==2)
+	await capture("pass-locked")
+	board.links[0].pressed.emit()
+	assert(ui.page=="bluff_book")
+	ui.close()
+	s.register.punches.clear()
+	s.bluff_street.dates = [3,4,5,6,7]
+	s.orchard.dates = [30,31,32,32,33,34]
+	for i in 10: s.parcels.ledger.append([i/2,8+2*i,9+2*i,1+i%2])
+	game.refresh()
+	s.penciled = [s.day,1]
+	ui.first_button.pressed.emit()
+	board = ui.sheet.get_child(-2)
+	assert(board.buttons.size()==9 and board.selected=="local")
+	assert(board.fares.local[board.indexes.local]==1)
+	board.buttons.canyon.grab_focus()
+	var event := InputEventKey.new()
+	event.keycode = KEY_RIGHT
+	event.pressed = true
+	var first: Array = board.schedule.canyon.duplicate(true)
+	board.buttons.canyon.gui_input.emit(event)
+	for j in 2:
+		assert(first[j][2]!=board.schedule.canyon[j][2])
+		assert(is_equal_approx(absf(first[j][3]-board.schedule.canyon[j][3]),board.gap))
+	assert(s.reminder()==1 and not s.done and "Replaces" in board.warning.text)
+	await capture("pass-options")
+	case_key(KEY_ESCAPE)
+	board.action.pressed.emit()
+	assert(s.reminder()==1 and not s.done)
+	var count := 0
+	for train in s.register.LINES:
+		case_key(KEY_A,true)
+		board = ui.sheet.get_child(-2)
+		board.buttons[train].grab_focus()
+		for key in board.fares[train]:
+			var trip := {"done":7,"manifest":[key/3,key%3],"level":4,"stamps":s.stamps,"album":s.album,"seeds":s.seeds,
+				"celebrated":true,"district":s.district,"juniper":s.juniper,"parcels":s.parcels,"bluff_street":s.bluff_street}
+			assert(train in ui.branch_jobs.stops(trip,true))
+			count += 1
+		board.buttons[train].pressed.emit()
+		assert(root.gui_get_focus_owner()==board.action)
+		board.action.pressed.emit()
+		assert(s.done==3 and not game.moving)
+		press("Fill tender")
+		assert(s.done==7 and not game.moving)
+		press("Scenic ride")
+		assert(game.moving and ui.ride_map.touring and s.register.entries[0].train==train)
+		game._process(46.)
+		assert(not game.moving and s.register.punches.has(train))
+	assert(count==39)
+	for i in 9:
+		var train: String = s.register.homeward()
+		case_key(KEY_A,true)
+		board = ui.sheet.get_child(-2)
+		assert(board.selected==train and board.buttons.size()==1)
+		if not i: await capture("pass-homeward")
+		press("Book both")
+		press("Fill tender")
+		press("Scenic ride")
+		assert(game.moving and ui.ride_map.touring and s.register.crossings.size()==i+1)
+		game._process(46.)
+	assert(not ui.first_button.visible)
+	print("Played every pass trip in both directions across ",count," available fares")

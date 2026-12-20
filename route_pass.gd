@@ -124,13 +124,16 @@ func inspect(ui):
 # Try the same departure checks as the station desk. Prefer keeping a
 # booking, then completing requests, then the highest fare.
 func suggest(ui, train: String) -> int:
+	var keys := fares(ui,train)
+	return keys[0] if keys else -1
+
+func fares(ui, train: String) -> Array:
 	var s = ui.s
-	if s.album.selected>=0 and train!="local": return -1
+	if s.album.selected>=0 and train!="local": return []
 	var trip := {"done":7,"level":s.level,"stamps":s.stamps,"album":s.album,"seeds":s.seeds,
 		"celebrated":s.celebrated,"district":s.district,"juniper":s.juniper,
 		"parcels":s.parcels,"bluff_street":s.bluff_street}
-	var best := -1
-	var score := -1
+	var scores := {}
 	for k in 9:
 		var p := k/3
 		var f := k%3
@@ -139,10 +142,10 @@ func suggest(ui, train: String) -> int:
 		if not ui.branch_jobs.stops(trip,ui.game.flats!=null).has(train): continue
 		var kept := int(s.manifest[0]==p)+int(s.manifest[1]==f)
 		var value: int = kept*10000+s.charter.awards(s,p,f).size()*1000+s.pair_quote(p,f)
-		if value>score:
-			score = value
-			best = k
-	return best
+		scores[k] = value
+	var keys := scores.keys()
+	keys.sort_custom(func(a,b): return scores[a]>scores[b] if scores[a]!=scores[b] else a<b)
+	return keys
 
 func choose(ui, i: int):
 	if ui.page!="route_pass" or selected==i: return

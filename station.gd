@@ -1894,7 +1894,7 @@ func _unhandled_input(event):
 			else: whistle(true)
 			return
 		if desk.page=="" and event.keycode==KEY_A and event.shift_pressed and not event.alt_pressed and desk.first_button.is_visible_in_tree():
-			desk.open("first_rides")
+			desk.ride_offers()
 			return
 		if event.keycode==KEY_A and not event.alt_pressed and desk.map_button.is_visible_in_tree():
 			desk.toggle_map()

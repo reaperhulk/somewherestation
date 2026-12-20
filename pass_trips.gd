@@ -1,0 +1,157 @@
+extends "res://departure_map.gd"
+
+# The register owns progress on both sides of the ticket. Only the
+# highlighted service and its proposed fares live on this sheet.
+var fares := {}
+var indexes := {}
+var changes := {}
+var desk
+var action: Button
+var fare: Label
+var warning: Label
+var original := []
+var pencil := []
+var coach_times := {}
+var gap := 0.
+
+static func available(s) -> bool:
+	return s.celebrated and s.album.selected<0 and s.district.pledge<0 and s.register.crossings.size()<9
+
+func show_pass(ui,train := "",key := -1):
+	desk = ui
+	var s = ui.s
+	var book = s.register
+	original = s.manifest.duplicate()
+	pencil = s.penciled.duplicate()
+	var next: String = book.homeward()
+	var title := "Ride the pass    /    %d of 9 punched"%book.punches.size()
+	if next: title = "Second crossings    /    Return %d of 9"%(book.crossings.size()+1)
+	ui.heading(title)
+	var options := {}
+	var cargo := {}
+	var pass_page := preload("res://route_pass.gd").new()
+	for line in book.LINES:
+		if line!=next and book.punches.has(line): continue
+		var keys: Array = pass_page.fares(ui,line)
+		if not keys:
+			if line=="halt": changes[line] = "bluff_book" if s.bluff_street.count()<5 else "parcels"
+			elif line=="flats": changes[line] = "orchard"
+			continue
+		fares[line] = keys
+		indexes[line] = maxi(0,keys.find(key if line==train else s.reminder()))
+		options[line] = true
+		cargo[line] = keys[indexes[line]]%3
+	if next:
+		ui.copy("Ride your first journeys in reverse. Use ← → to compare fares.")
+	elif options:
+		ui.copy("↑ ↓   Choose a train      •      ← →   Compare fares      •      Return   Move to booking")
+	else:
+		ui.copy("Choose a project to open a missing service.")
+	ui.sheet.add_theme_constant_override("separation",7)
+	build(ui,options,cargo)
+	gap = (ui.game.CAR_OFFSETS[3]-ui.game.CAR_OFFSETS[2])*14./ui.game.path.get_baked_length()
+	rows.custom_minimum_size.x = 356
+	rows.add_theme_constant_override("separation",5)
+	if next:
+		ui.label(rows,"From the conductor’s diary",21,ui.INK,true)
+		ui.label(rows,"Day %d    /    %s"%[book.punches[next],ui.branch_jobs.TRAINS[next]],16,ui.GREEN)
+		var diary = ui.label(rows,"“"+pass_page.NOTES[next]+"”",18,ui.INK,true)
+		diary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		diary.custom_minimum_size.y = 158
+	for line in options:
+		var choice = ui.button(rows,"%s    /    %s s"%[ui.branch_jobs.TRAINS[line],ui.branch_jobs.TIMES[line]],focus_action)
+		add_train(choice,line)
+		choice.gui_input.connect(arrows.bind(choice))
+		var times := []
+		for stop in schedule[line]: times.append(stop[3]-(gap if stop[2]=="Freight" else 0.))
+		coach_times[line] = times
+	if next:
+		var queue: Array = book.first_rides()
+		queue.reverse()
+		var start: int = book.crossings.size()+1
+		ui.label(rows,"Last train home" if start==9 else "Coming up",18,ui.GREEN,true)
+		for i in range(start,mini(start+3,9)):
+			ui.label(rows,"%d    /    %s"%[i+1,ui.branch_jobs.TRAINS[queue[i]]],16,ui.INK)
+	for line in changes:
+		var label: String = {"bluff_book":"Bluff Street","parcels":"Return parcels","orchard":"Orchard songbook"}[changes[line]]
+		var button = ui.button(rows,ui.branch_jobs.TRAINS[line]+"    /    "+label,ui.open.bind(changes[line]),ui.INK)
+		links.append(button)
+		button.tooltip_text = pass_page.NEEDS[line]
+	if options:
+		var panel := VBoxContainer.new()
+		add_child(panel)
+		chart.reparent(panel)
+		var stepper := HBoxContainer.new()
+		panel.add_child(stepper)
+		for dir in [-1,1]:
+			var b = ui.button(stepper,"←" if dir<0 else "→",shift.bind(dir),ui.INK)
+			b.custom_minimum_size.x = 56
+			links.append(b)
+			if dir<0:
+				fare = ui.label(stepper,"",17,ui.INK,true)
+				fare.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				fare.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		warning = ui.label(panel,"",16,ui.GREEN)
+		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		warning.custom_minimum_size.y = 48
+		action = ui.button(panel,"",confirm,ui.RED)
+		links.append(action)
+	else:
+		chart.hide()
+		for line in changes: ui.copy(pass_page.NEEDS[line])
+	ui.button(ui.sheet,"Back to the station    /    Esc",ui.close,ui.INK)
+
+func focus_action():
+	action.grab_focus()
+
+func arrows(event: InputEvent,b: Button):
+	if event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT,KEY_RIGHT] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		b.accept_event()
+		shift(1 if event.keycode==KEY_RIGHT else -1)
+
+func shift(dir: int):
+	indexes[selected] = posmod(indexes[selected]+dir,fares[selected].size())
+	refresh()
+
+func preview(train: String):
+	super.preview(train)
+	refresh()
+
+func refresh():
+	var s = desk.s
+	var i: int = indexes[selected]
+	var key: int = fares[selected][i]
+	var pair := [key/3,key%3]
+	for j in CALLS[selected].size():
+		var town := ["west","east","bend"].find(CALLS[selected][j])
+		if town<0: continue
+		var cargo: bool = pair[1]==town
+		schedule[selected][j][2] = "Freight" if cargo else "Coach"
+		schedule[selected][j][3] = coach_times[selected][j]+(gap if cargo else 0.)
+	chart.queue_redraw()
+	fare.text = "Fare %d of %d    •    +$%d"%[i+1,fares[selected].size(),s.pair_quote(pair[0],pair[1])]
+	warning.text = "%s coach    /    %s freight"%[s.TOWNS[pair[0]],s.TOWNS[pair[1]]]
+	var verb := "Book both"
+	if original==pair: verb = "Scenic ride" if s.done==7 else "Fill tender"
+	else:
+		if s.done&3: verb = "Complete booking"
+		if original[0] not in [-1,pair[0]] or original[1] not in [-1,pair[1]]: verb = "Rebook"
+		if s.reminder()>=0 and s.reminder()!=key: warning.text += "\nReplaces today’s pencil note."
+		elif s.reminder(1)>=0: warning.text += "\nClears tomorrow’s pencil note."
+	action.text = verb+"    •    "+desk.branch_jobs.TRAINS[selected]
+
+func confirm():
+	var s = desk.s
+	if not is_visible_in_tree() or desk.page!="pass_trips" or desk.game.moving or not available(s): return
+	if original!=s.manifest or pencil!=s.penciled: return
+	var key: int = fares[selected][indexes[selected]]
+	if key not in preload("res://route_pass.gd").new().fares(desk,selected): return
+	if original!=[key/3,key%3]:
+		if s.reminder()>=0: s.penciled.clear()
+		preload("res://planner.gd").reserve_plan(desk,key,-1,false)
+	elif s.done!=7: desk.game.act(2)
+	else:
+		desk.branch_jobs.dispatch(desk,selected)
+		if desk.game.moving: desk.ride_map.toggle_tour()
+		return
+	desk.resume_pass(selected,key)

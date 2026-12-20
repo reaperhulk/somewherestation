@@ -118,6 +118,16 @@ Choose a town to book the missing fares. The board keeps tickets you already hol
 
 Choose **Fill tender**, then **Start scenic ride** to watch the [delivery at the platform](docs/first-ride-east.png). Each invitation leaves the board when the conductor punches that service on your pass. You can ride it again through **Routes**.
 
+### Ride the pass
+
+After the dedication, press **Shift A** at the depot or choose **Pass** to find [services you haven’t ridden](docs/pass-options.png). Select a train with ↑ or ↓. Compare all the fares it accepts with ← and → or the two arrow buttons. Watch the arrival times change as the coach and boxcar trade stops. A trip that fits your tickets appears first when possible. The board also checks today’s pencil note.
+
+Click the red booking button, or press Return on a service to focus that button and Return again to confirm. **Esc** before confirmation leaves your fares and pencil note alone. Changing fares keeps the water in the tender. Choose **Fill tender** if needed and **Scenic ride** to depart. During the trip **Shift A** toggles the automatic camera as usual.
+
+If Juniper Halt or Cider Flats still needs work, choose the project beside the train to open its ledger. The Pass shortcut waits while you have a photograph or donation in progress.
+
+Once all nine services are punched, **Shift A** shows [your next return](docs/pass-homeward.png) with the date and diary entry from the first trip and up to three trains to come. The order follows your own first journeys in reverse. You can take detours and resume after a restart. After the ninth return the shortcut retires. **G → Conductor’s pass** keeps both sides of the ticket and their music.
+
 ### Choose a departure
 
 Once both fares are booked and the tender is full, **Routes** appears beside the usual controls whenever you can take a branch. Click it or press **Shift 4**. The [departures board](docs/departures.png) shows the stops, approximate journey times and a highlight from Town work when available. Each train takes one day and earns the same fare and charter stamps. Select a train to leave immediately, or press **Esc** to keep both tickets and stay at the depot.
@@ -1502,6 +1512,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
 | Shift + G | Open Along the line at the depot or in Station notes. Press **1–6** to open a row or **P** to pin or unpin the highlighted story. |
+| Shift + A | At the depot, open First rides before the dedication or Ride the pass afterward. During a ride, toggle scenic cameras. |
 | A | Open the valley railway map after the first trip. Choose a stop or visit Music of the valley. On branch trains, toggle the live trip map. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
 | I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |

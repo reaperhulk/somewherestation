@@ -97,6 +97,9 @@ var views: Button
 const FirstRides = preload("res://first_rides.gd")
 var first_button: Button
 var first_target := -1
+const PassTrips = preload("res://pass_trips.gd")
+var pass_target := ""
+var pass_key := -1
 var routes_button: Button
 var pass_book
 var map_button: Button
@@ -210,7 +213,7 @@ func build(station):
 	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(space)
 	header.add_theme_constant_override("separation",10)
-	first_button = button(header,"First rides · Shift A",open.bind("first_rides"),RED)
+	first_button = button(header,"First rides · Shift A",ride_offers,RED)
 	log_button = button(header,"Log · G",open.bind("register"),INK)
 	books_button = button(header,"Books · K",open.bind("library"),INK)
 	plan_button = button(header,"Plan · R",open.bind("planner"),INK)
@@ -265,6 +268,15 @@ func build(station):
 	sheet.add_theme_constant_override("separation",11)
 	shade.hide()
 
+func ride_offers():
+	if s.celebrated: resume_pass("",-1)
+	else: open("first_rides")
+
+func resume_pass(train: String,key: int):
+	pass_target = train
+	pass_key = key
+	open("pass_trips")
+
 func resume_first():
 	open("first_rides")
 	for item in sheet.get_children():
@@ -285,7 +297,8 @@ func update():
 	guide.sync()
 	day_label.text = "1887   •   Day %d   •   $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
-	first_button.visible = not game.moving and FirstRides.available(s)
+	first_button.visible = not game.moving and (PassTrips.available(s) or FirstRides.available(s))
+	first_button.text = "Pass · Shift A" if s.celebrated else "First rides · Shift A"
 	log_button.visible = not s.register.entries.is_empty() and not game.moving
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
@@ -733,6 +746,7 @@ func open(which: String):
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
 	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
+	var board: PassTrips
 	var bunting
 	var west_focus: Button
 	var reader := 0
@@ -760,6 +774,9 @@ func open(which: String):
 		"review":
 			s.players.review(self)
 		"line_plan": line_plan.page(self)
+		"pass_trips":
+			board = PassTrips.new()
+			board.show_pass(self,pass_target,pass_key)
 		"first_rides": FirstRides.new().show_lines(self)
 		"first_change": FirstRides.new().compare(self,first_target)
 		"departures": branch_jobs.departures(self)
@@ -1486,6 +1503,11 @@ func open(which: String):
 		west_focus.grab_focus()
 	elif previous=="line_plan" and sheet.get_child(-1) is BookingPreview:
 		sheet.get_child(-1).picks[line_plan.row_index].grab_focus()
+	elif page=="pass_trips":
+		if board.buttons.has(pass_target):
+			board.buttons[pass_target].grab_focus()
+			board.action.grab_focus()
+		else: choices[0].grab_focus()
 	elif page=="line_plan":
 		var tabs := choices.size()-2
 		for i in tabs:
