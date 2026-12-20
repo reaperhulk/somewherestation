@@ -2264,6 +2264,9 @@ func check_keeps(room,path: String):
 		var restored = preload("res://service.gd").new()
 		assert(restored.try_restore(path)==1 and restored.register.proof.press.copy_61.room.keeps==room.keeps)
 		stories.resume(ui)
+		if i==2:
+			assert(ui.page=="rail_school")
+			case_key(KEY_ESCAPE)
 	assert(ui.page=="keeps" and room.return_options().is_empty())
 	var saved: Array = room.keeps.duplicate(true)
 	var bad: Array = saved.duplicate(true)
@@ -2363,6 +2366,74 @@ func check_keeps(room,path: String):
 	case_key(KEY_R,true)
 	assert(not display.tune)
 	game.muted = false
+	await check_rail_school(room,path)
+
+func check_rail_school(room,path: String):
+	var s = ui.s
+	var stories = ui.notes.stories
+	var routes := 0
+	var outcomes := {}
+	for first in room.lesson_options():
+		room.lessons = [[s.day,first]]
+		assert(room.lesson_options().size()==2 and room.reverse_fare(first) not in room.lesson_options())
+		for second in room.lesson_options():
+			room.lessons.append([s.day+1,second])
+			assert(room.lesson_options().size()==1)
+			room.lessons.append([s.day+2,room.lesson_options()[0]])
+			var mask := 0
+			for town in 3:
+				assert(room.arrival(town,true) and room.arrival(town,false))
+				if room.arrival(town,true)<room.arrival(town,false): mask |= 1<<town
+			assert(mask in range(1,7))
+			outcomes[mask] = true
+			routes += 1
+			room.lessons.resize(1)
+	room.lessons.clear()
+	assert(routes==12 and outcomes.size()==6)
+	game.reset_view()
+	ui.open("keeps")
+	case_key(KEY_S)
+	assert(ui.page=="rail_school")
+	await capture("school-routes")
+	for i in 3:
+		var key: int = room.lesson_options()[0]
+		case_key(KEY_1)
+		assert(ui.page=="pass_trips" and ui.pass_key==key and ui.shelf_trip)
+		if i==0:
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="rail_school" and room.lessons.is_empty())
+			case_key(KEY_1)
+		press("Book both")
+		press("Fill tender")
+		assert(s.save_game(path,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(path)==1)
+		var pin: Array = stories.railway({"s":copy,"branch_jobs":ui.branch_jobs})
+		assert(pin[0]=="School by Rail" and pin.slice(6)==[room.LINES[key],key,true])
+		ui.close()
+		stories.resume(ui)
+		var quote: int = s.quote()
+		press("Scenic ride")
+		assert(room.lessons.size()==i+1 and room.lessons.back()==[s.day-1,key])
+		game._process(46.)
+		assert(s.register.total(0)==quote and room.dispatch_return==-1)
+		assert(s.save_game(path,1)==OK)
+		var restored = preload("res://service.gd").new()
+		assert(restored.try_restore(path)==1 and restored.register.proof.press.copy_61.room.lessons==room.lessons)
+		stories.resume(ui)
+		assert(ui.page=="rail_school")
+	assert(room.lesson_options().is_empty())
+	await capture("school-lessons")
+	var saved: Array = room.lessons.duplicate(true)
+	var bad: Array = saved.duplicate(true)
+	bad[1][1] = room.reverse_fare(bad[0][1])
+	room.restore_lessons(s,bad)
+	assert(room.lessons.is_empty())
+	room.restore_lessons(s,saved)
+	assert(room.lessons==saved)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="keeps")
+	ui.close()
 
 func check_trio(display):
 	assert(display.trio and display.tune is AudioStreamSynchronized)

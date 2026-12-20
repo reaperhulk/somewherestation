@@ -1748,8 +1748,13 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
+		if desk.page=="rail_school" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_ESCAPE: desk.open("keeps")
+			elif event.keycode in range(KEY_1,KEY_6+1): service.register.proof.press.copy_61.room.plan_class(desk,event.keycode-KEY_1)
+			return
 		if desk.page=="keeps" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE: desk.open("shelf")
+			elif event.keycode==KEY_S and service.register.proof.press.copy_61.room.keeps.size()==3: desk.open("rail_school")
 			elif event.keycode in [KEY_1,KEY_2]: service.register.proof.press.copy_61.room.choose_keep(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="shelf" and not event.is_command_or_control_pressed() and not event.alt_pressed:
@@ -1792,7 +1797,8 @@ func _unhandled_input(event):
 			return
 		if desk.page=="pass_trips" and event.keycode==KEY_ESCAPE and service.register.crossings.size()==9:
 			var press = service.register.proof.press
-			if desk.shelf_trip: desk.open("keeps" if desk.pass_key in press.copy_61.room.return_options() else "shelf")
+			if desk.shelf_trip and desk.pass_key in press.copy_61.room.lesson_options(): desk.open("rail_school")
+			elif desk.shelf_trip: desk.open("keeps" if desk.pass_key in press.copy_61.room.return_options() else "shelf")
 			elif desk.pass_key>=0 and press.copy_61.room.today(press.copy_61,service.day)==desk.pass_key: desk.open("reading_room")
 			elif press.copy_61.due(desk.pass_key): desk.open("copy_61")
 			else: desk.open("press_run" if press.solved else "proof")

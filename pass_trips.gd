@@ -29,7 +29,8 @@ func show_pass(ui,train := "",key := -1):
 	var letter: bool = circuit.due(key)
 	var room = circuit.room
 	var returning: bool = ui.shelf_trip and key in room.return_options()
-	var lending: bool = returning or (ui.shelf_trip and room.accepts(key))
+	var teaching: bool = ui.shelf_trip and key in room.lesson_options()
+	var lending: bool = teaching or returning or (ui.shelf_trip and room.accepts(key))
 	var delivery: bool = not lending and key>=0 and room.today(circuit,s.day)==key
 	var next: String = book.homeward()
 	var title := "Ride the pass    /    %d of 9 punched"%book.punches.size()
@@ -40,6 +41,7 @@ func show_pass(ui,train := "",key := -1):
 	if delivery: title = "The Reading Room    /    "+ui.branch_jobs.TRAINS[train]
 	if lending: title = "The Traveling Shelf    /    "+ui.branch_jobs.TRAINS[train]
 	if returning: title = "One to Keep    /    "+ui.branch_jobs.TRAINS[train]
+	if teaching: title = "School by Rail    /    "+ui.branch_jobs.TRAINS[train]
 	ui.heading(title)
 	var options := {}
 	var cargo := {}
@@ -65,7 +67,9 @@ func show_pass(ui,train := "",key := -1):
 		indexes[line] = maxi(0,keys.find(key if line==train else s.reminder()))
 		options[line] = true
 		cargo[line] = keys[indexes[line]]%3
-	if returning:
+	if teaching:
+		ui.copy("%s rides to %s. Send %s to %s."%[room.class_for(key/3)[0],s.TOWNS[key/3],room.class_for(key%3)[1],s.TOWNS[key%3]])
+	elif returning:
 		ui.copy("%s rides to %s to keep “%s”. Return “%s” to %s."%[circuit.READERS[key/3],s.TOWNS[key/3],room.VOLUMES[room.kept(key)][0],room.VOLUMES[room.reverse_fare(key)][0],s.TOWNS[key%3]])
 	elif lending:
 		ui.copy("%s rides home to %s. Send “%s” to %s."%[circuit.READERS[key/3],s.TOWNS[key/3],room.VOLUMES[key][0],s.TOWNS[key%3]])
@@ -104,7 +108,8 @@ func show_pass(ui,train := "",key := -1):
 		var progress := "%d of 9 trains dispatched"%proof.count()
 		if press_run: progress = "Ticket %d of 3"%(proof.press.dates.size()+1)
 		if delivery: progress = "Load %d of 3"%(room.days.size()+1) if room.days.size()<3 else "Includes $%d sponsorship"%room.FEE
-		if returning: progress = "Town %d of 3"%(room.keeps.size()+1)
+		if teaching: progress = "School train %d of 3"%(room.lessons.size()+1)
+		elif returning: progress = "Town %d of 3"%(room.keeps.size()+1)
 		elif lending: progress = "Book %d of 6"%(room.shelf.size()+1)
 		if letter: progress = "Letter %d of 3"%(circuit.days.size()+1)
 		ui.label(rows,progress,17,ui.INK)
@@ -150,7 +155,8 @@ func show_pass(ui,train := "",key := -1):
 	else:
 		chart.hide()
 		for line in changes: ui.copy(pass_page.NEEDS[line])
-	if returning: ui.button(ui.sheet,"One to Keep    /    Esc",ui.open.bind("keeps"),ui.INK)
+	if teaching: ui.button(ui.sheet,"School by Rail    /    Esc",ui.open.bind("rail_school"),ui.INK)
+	elif returning: ui.button(ui.sheet,"One to Keep    /    Esc",ui.open.bind("keeps"),ui.INK)
 	elif lending: ui.button(ui.sheet,"The Traveling Shelf    /    Esc",ui.open.bind("shelf"),ui.INK)
 	elif delivery: ui.button(ui.sheet,"The Reading Room    /    Esc",ui.open.bind("reading_room"),ui.INK)
 	elif letter: ui.button(ui.sheet,"Back to the letters    /    Esc",ui.open.bind("copy_61"),ui.INK)
@@ -211,7 +217,7 @@ func confirm():
 	elif s.done!=7: desk.game.act(2)
 	else:
 		var room = s.register.proof.press.copy_61.room
-		if library and key in room.return_options(): room.dispatch_return = key
+		if library and (key in room.return_options() or key in room.lesson_options()): room.dispatch_return = key
 		desk.branch_jobs.dispatch(desk,selected)
 		room.dispatch_return = -1
 		if desk.game.moving: desk.ride_map.toggle_tour()

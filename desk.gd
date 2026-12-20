@@ -810,6 +810,7 @@ func open(which: String):
 		"proof": s.register.proof.page(self,proof_cells)
 		"reading_room": s.register.proof.press.copy_61.room.page(self)
 		"pepper": s.register.proof.press.copy_61.room.serial(self)
+		"rail_school": s.register.proof.press.copy_61.room.school_page(self)
 		"keeps": s.register.proof.press.copy_61.room.keeps_page(self)
 		"shelf": s.register.proof.press.copy_61.room.shelf_page(self)
 		"bookplate": s.register.proof.press.copy_61.room.read_page(self)

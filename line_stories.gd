@@ -164,6 +164,13 @@ func reading_route(ui,letters,booked: int) -> Array:
 		row.append(true)
 		return row
 	if count==6:
+		if room.keeps.size()==3:
+			if booked in room.lesson_options():
+				var train_row := ticket_row(ui,"School by Rail",room.lessons.size(),3,room.LINES[booked],booked)
+				train_row.append(true)
+				return train_row
+			var plan := "Send a teacher and supplies" if room.lessons.size()<3 else "Read all three lessons"
+			return ["School by Rail",room.lessons.size(),3,"rail_school",plan,"pass"]
 		var choices: Array = room.return_options()
 		if booked in choices:
 			var ride := ticket_row(ui,"One to Keep",room.keeps.size(),3,room.LINES[booked],booked)

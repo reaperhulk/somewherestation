@@ -722,6 +722,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","traveling_press",[proof.press.dates,proof.press.solved])
 			var copy_61 = proof.press.copy_61
 			if copy_61.room.host>=0: data.set_value("station","reading_room",[copy_61.room.host,copy_61.room.days])
+			if copy_61.room.lessons: data.set_value("station","rail_school",copy_61.room.lessons)
 			if copy_61.room.keeps: data.set_value("station","keeps",copy_61.room.keeps)
 			if copy_61.room.shelf: data.set_value("station","traveling_shelf",copy_61.room.shelf)
 			if copy_61.room.bylines: data.set_value("station","pepper",copy_61.room.bylines)
@@ -858,6 +859,7 @@ func try_restore(path: String) -> int:
 	register.proof.press.copy_61.room.restore_serial(self,data.get_value("station","pepper",[]))
 	register.proof.press.copy_61.room.restore_shelf(self,data.get_value("station","traveling_shelf",[]))
 	register.proof.press.copy_61.room.restore_keeps(self,data.get_value("station","keeps",[]))
+	register.proof.press.copy_61.room.restore_lessons(self,data.get_value("station","rail_school",[]))
 	funds = state[1]
 	level = state[2]
 	bluff_street = preload("res://bluff_street.gd").new()

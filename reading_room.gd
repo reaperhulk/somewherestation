@@ -280,6 +280,7 @@ func keeps_page(ui):
 		else: ui.copy("Finish your photograph or donation before booking.")
 	else:
 		ui.copy("Three books have new addresses. At the depot Nico writes ‘Reference copies’ above the six on the bench. Pepper has already put a paw on the atlas.")
+		ui.button(ui.sheet,"School by Rail    /    S",ui.open.bind("rail_school"),ui.INK)
 		if ui.game.paper_porch:
 			ui.button(ui.sheet,"Visit the six books",ui.view.bind(ui.game.porch_view),ui.GREEN)
 			ui.button(ui.sheet,"Play Three Ribbons",listen_trio.bind(ui),ui.RED).disabled = ui.game.porch_music.unavailable(ui.game)
@@ -309,6 +310,10 @@ func accepts(key: int) -> bool:
 func move_book(s,entry: Dictionary):
 	if bylines.size()!=3 or s.day<=bylines.back() or s.album.selected>=0 or s.district.pledge>=0: return
 	var key: int = entry.pair[0]*3+entry.pair[1]
+	if key==dispatch_return and key in lesson_options() and entry.train==LINES[key]:
+		lessons.append([s.day,key])
+		entry.notes.append("School by Rail    •    %s to %s    /    %s to %s"%[class_for(key/3)[0],s.TOWNS[key/3],class_for(key%3)[1],s.TOWNS[key%3]])
+		return
 	if key==dispatch_return and key in return_options() and entry.train==LINES[key]:
 		keeps.append([s.day,key])
 		entry.notes.append("One to Keep    •    %s keeps %s    /    %d of 3"%[s.TOWNS[key/3],VOLUMES[kept(key)][0],keeps.size()])
@@ -408,3 +413,99 @@ func read_page(ui):
 		ui.button(links,"Next    ]",read_book.bind(ui,ui.volume+1))
 	ui.button(links,"Music on / off    R",ui.game.paper_porch.toggle.bind(ui.game,true),ui.GREEN).disabled = ui.game.porch_music.unavailable(ui.game)
 	ui.button(links,"Close book    /    Esc",ui.close,ui.INK)
+
+
+# Each book supplies a guest, a shipment and two possible lessons.
+# The first arrival sets the scene. The second lets the class finish.
+const WORKSHOPS := {
+	1:["A roper","hemp cord",
+		"The roper borrowed six bootlaces. When the cord arrived, the whole class could tie a bowline. Nobody could find a matching pair of laces.",
+		"The children stretched the cord from desk to desk. The roper showed them how to loosen the whole web with one pull."],
+	2:["A sailor","a tin basin",
+		"The sailor taught the ward to sway together. By the time the basin came, even the man with a broken leg could make a wave.",
+		"The nurse floated a shaving brush in the basin. The sailor made a little sail for it out of his discharge papers."],
+	3:["A grocer","a crate of pears",
+		"The grocer drew a pear on the mirror. When the crate came, the barber rubbed out his sums and divided the fruit by the number of hands.",
+		"The pears ripened on the sill. The grocer arrived just in time to teach fractions with the last one."],
+	5:["A bird caller","a reed whistle",
+		"The caller taught the night nurse to sing through her teeth. The whistle went to a little boy who had just lost both front ones.",
+		"The whistle woke the whole ward. The caller taught them the quiet half of a wren’s song, the long pause before it begins again."],
+	6:["A watchmaker","a brass dial",
+		"The watchmaker marked a shadow on the porch every hour. When the dial came, the barber hung it beside the marks to check its work.",
+		"The barber put the dial over his door. The watchmaker fitted one hand, long enough to point at the next customer."],
+	7:["A surveyor","a measuring chain",
+		"The surveyor paced the yard in small shoes and large ones. When the chain came, the children discovered why their two maps disagreed.",
+		"Mrs. Reed laid the chain along the creek. The surveyor helped the children draw every bend, including the one behind the outhouse."]
+}
+const SCHOOL_FARES := [1,2,3,5,6,7]
+var lessons := []
+
+func class_for(town: int) -> Array:
+	for row in keeps:
+		if row[1]/3==town: return WORKSHOPS[kept(row[1])]
+	return []
+
+func arrival(town: int,coach: bool) -> int:
+	for row in lessons:
+		if (row[1]/3 if coach else row[1]%3)==town: return row[0]
+	return 0
+
+func lesson_options() -> Array:
+	if keeps.size()!=3 or lessons.size()==3: return []
+	var options := []
+	for key in SCHOOL_FARES:
+		if arrival(key/3,true) or arrival(key%3,false): continue
+		# Reversing the first train would leave both loads for the same stop.
+		if lessons and key==reverse_fare(lessons[0][1]): continue
+		options.append(key)
+	return options
+
+func restore_lessons(s,data: Variant):
+	lessons.clear()
+	if keeps.size()!=3 or not data is Array or data.size()>3: return
+	var previous: int = keeps.back()[0]
+	for row in data:
+		if not s.integers(row,2,1) or row[0]<=previous or row[0]>=s.day or row[1] not in lesson_options():
+			lessons.clear()
+			return
+		var key: int = row[1]
+		for entry in s.register.entries:
+			if entry.day==row[0] and (entry.pair!=[key/3,key%3] or entry.get("train")!=LINES[key]):
+				lessons.clear()
+				return
+		lessons.append(row.duplicate())
+		previous = row[0]
+
+func plan_class(ui,index: int):
+	var options := lesson_options()
+	if ui.page!="rail_school" or index not in range(options.size()) or not ui.PassTrips.available(ui.s): return
+	var key: int = options[index]
+	ui.resume_pass(LINES[key],key,true)
+
+func school_page(ui):
+	ui.heading("School by Rail    /    %d of 3"%lessons.size())
+	ui.sheet.add_theme_constant_override("separation",5)
+	if not lessons:
+		ui.copy("Send a teacher and supplies to each town on separate trains. Whoever gets there first starts the lesson. Each class draws on the book the town kept.")
+	for town in 3:
+		var coach := arrival(town,true)
+		var freight := arrival(town,false)
+		var lesson := class_for(town)
+		var status := "%s    /    %s"%[lesson[0],lesson[1]]
+		if coach and freight: status = "Class held on day %d"%maxi(coach,freight)
+		elif coach: status = lesson[0]+" awaits "+lesson[1].to_lower()
+		elif freight: status = lesson[1]+" awaits "+lesson[0].to_lower()
+		ui.label(ui.sheet,ui.s.TOWNS[town]+"    •    "+status,17,ui.GREEN,true)
+		if coach and freight: ui.copy(lesson[2 if coach<freight else 3])
+	var options := lesson_options()
+	if options:
+		if not ui.PassTrips.available(ui.s): ui.copy("Finish your photograph or donation before booking.")
+		else:
+			ui.label(ui.sheet,"COACH                                      FREIGHT",15,ui.INK,true)
+			for i in options.size():
+				var key: int = options[i]
+				var text := "%d    •    %s    /    %s"%[i+1,ui.s.TOWNS[key/3],ui.s.TOWNS[key%3]]
+				ui.button(ui.sheet,text,plan_class.bind(ui,i),ui.RED)
+	else:
+		ui.copy("Nico puts three damp sheets of foolscap on the counter. ‘They sent us their homework.’")
+	ui.button(ui.sheet,"One to Keep    /    Esc",ui.open.bind("keeps"),ui.INK)
