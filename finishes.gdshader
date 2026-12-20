@@ -18,6 +18,7 @@ uniform vec4 cart_b;
 uniform vec4 cart_c;
 uniform vec3 contact_weight;
 uniform bool platform_cutaway;
+uniform vec3 garden_contact = vec3(0.);
 
 varying vec2 metres;
 varying float material;
@@ -53,6 +54,11 @@ void vertex(){
 		}
 	} else if (material==22.0) {
 		material = -1.0;
+		// The free jet draws in below the nozzle. Keep its centerline
+		// fixed so the narrow end always reaches the filler.
+		float fall = 0.5-VERTEX.y;
+		VERTEX.xz *= inversesqrt(1.+fall*size.y*1.6);
+		metres = vec2(UV.x,fall*size.y);
 	} else if (material==20.0 || material==21.0) {
 		// Profile the skirt and jacket in the existing cylinder batch.
 		float taper = material==20.0 ? -0.55 : 0.13;
@@ -673,6 +679,25 @@ void fragment(){
 					d.y = abs(d.y)-0.28;
 					shade = 1.-smoothstep(0.033,0.091,dot(d,d));
 				}
+				// Platform garden, apple seedlings and harvest basket in planters.gd.
+				if (deck.x>1.60 && deck.x<3.95 && abs(deck.y-5.6)<.32 && any(notEqual(garden_contact,vec3(0.)))) {
+					if (deck.x>2.1) {
+						vec2 d = deck-vec2(3.03,5.52);
+						d.x -= clamp(round(d.x/.68),-1.,1.)*.68;
+						shade = max(shade,garden_contact.x*(1.-smoothstep(.022,.048,dot(d,d))));
+					} else {
+						vec2 d = deck-vec2(1.835,5.55);
+						d.x = abs(d.x)-.107;
+						shade = max(shade,garden_contact.y*(1.-smoothstep(.0035,.009,dot(d,d))));
+						vec2 gap = max(abs(deck-vec2(1.928,5.745))-vec2(.11,.074),vec2(0.));
+						shade = max(shade,garden_contact.z*(1.-smoothstep(0.,.0016,dot(gap,gap))));
+					}
+				}
+				// The water crane has a 276 mm cast base at water_crane.PIVOT.
+				if (deck.y>5.97 && abs(deck.x-1.90)<.21) {
+					vec2 d = deck-vec2(1.90,6.18);
+					shade = max(shade,1.-smoothstep(.017,.042,dot(d,d)));
+				}
 				// Posts reach 87 mm from center plus sqrt(0.009) falloff.
 				if (abs(deck.y-5.95)<0.183) {
 					vec4 posts = abs(deck.x-vec4(-3.7,-2.,0.,1.7));
@@ -1083,11 +1108,21 @@ void fragment(){
 		ALBEDO = mix(mix(brick,mortar,max(joint.x,joint.y)),ALBEDO*1.08,fade);
 		ALBEDO *= 1.-0.54*smoothstep(11.,14.,cell.y);
 	} else if (material<0.) {
-		float ribbon = sin(30.*object_p.x+18.*object_p.z+sin(object_p.y*13.+TIME*27.));
-		float bubble = smoothstep(0.62,0.93,ribbon+sin(object_p.y*34.+TIME*38.)*0.35);
-		ALBEDO = mix(vec3(0.09,0.34,0.48),vec3(0.76,0.92,0.97),bubble);
-		EMISSION = vec3(0.09,0.25,0.32)*(1.+bubble);
-		ROUGHNESS = 0.14;
+		// Let the streaks accelerate into the hatch and break into white
+		// flecks near impact. The phase wraps around the cylinder seam.
+		float down = sqrt(.09+metres.y)-.3;
+		float az = metres.x*6.283185;
+		float wave = down*32.-TIME*38.;
+		float ripple = sin(az*3.+wave)+.48*sin(az*7.-wave*1.61);
+		float highlight = smoothstep(.77,1.32,ripple);
+		float rim = pow(1.-clamp(dot(N,VIEW),0.,1.),2.);
+		float band = .5+.5*sin(az*4.+ripple*.8);
+		float foam = smoothstep(.22,.48,-object_p.y)*(.55+.45*sin(az*6.+wave*2.));
+		float sky = clamp(.15+band*.38+rim*.52+highlight*.32+foam*.38,0.,1.);
+		NORMAL = N;
+		ALBEDO = mix(vec3(.016,.048,.053),vec3(.62,.79,.81),sky*sky);
+		EMISSION = vec3(.28,.40,.48)*(sky*sky+highlight*.18);
+		ROUGHNESS = .19;
 	}
 	if (metal) {
 		vec3 r = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);

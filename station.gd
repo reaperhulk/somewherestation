@@ -1070,11 +1070,13 @@ func refresh():
 			if not scenery.pips:
 				scenery.pips = preload("res://planters.gd").new()
 				scenery.add_child(scenery.pips)
-			scenery.pips.sprout(book.pips,service.basket.fruit)
+			if scenery.pips.sprout(book.pips,service.basket.fruit):
+				fit_garden()
 			scenery.pips.visible = not scenery.cut_open
 		elif scenery.pips:
 			scenery.pips.free()
 			scenery.pips = null
+			fit_garden()
 	if service.supper.menu>=0:
 		if not scenery.supper_table:
 			scenery.supper_table = SupperTable.new()
@@ -1768,6 +1770,7 @@ func grow_garden():
 		scenery.pots = preload("res://planters.gd").new()
 		scenery.add_child(scenery.pots)
 	scenery.pots.grow(service.garden)
+	fit_garden()
 	scenery.pots.visible = not scenery.cut_open
 
 const LANTERN_FOCUS := Vector3(0.83,1.61,6.059)
@@ -1785,7 +1788,7 @@ func pip_view():
 	focus = preload("res://planters.gd").PIPS+Vector3.UP*.21
 	distance = 1.03
 	yaw = .55
-	pitch = .59
+	pitch = .78
 	update_view()
 
 func basket_view():
@@ -1793,7 +1796,7 @@ func basket_view():
 	focus = preload("res://planters.gd").PIPS+Vector3(.075,.09,.138)
 	distance = .93
 	yaw = .47
-	pitch = .79
+	pitch = .98
 	update_view()
 
 func garden_view():
@@ -2520,7 +2523,24 @@ func scale_view():
 	driver_pixels = pixels_at_unit_depth*(2.*mechanism.RADIUS)
 	fit_drivers()
 	fit_band()
+	fit_garden()
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
+
+var garden_contact := Vector3.ZERO
+
+func fit_garden():
+	# Fade before entering each mesh's visibility hysteresis range.
+	var weight := Vector3.ZERO
+	if scenery.pots:
+		scenery.pots.fit(camera,pixels_at_unit_depth)
+		weight.x = 1.-smoothstep(19.,23.,camera.position.distance_to(scenery.pots.position))
+	if scenery.pips:
+		scenery.pips.fit(camera,pixels_at_unit_depth)
+		weight.y = 1.-smoothstep(6.,7.5,camera.position.distance_to(scenery.pips.position))
+		if not scenery.pips.packed_fruit.is_empty(): weight.z = weight.y
+	if garden_contact!=weight:
+		garden_contact = weight
+		scenery.mail_batch.mesh.material.set_shader_parameter("garden_contact",weight)
 
 func fit_band():
 	# The stage is fixed. Only a camera or viewport change needs this
@@ -2702,6 +2722,7 @@ func update_view():
 	camera.look_at(focus)
 	fit_drivers()
 	fit_band()
+	fit_garden()
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)

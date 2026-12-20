@@ -8,16 +8,39 @@ var tool: SurfaceTool
 static var balcony_key := -1
 static var balcony_mesh: ArrayMesh
 
+# Two fixed meshes per planting. A camera move only switches the active
+# mesh. Keep a band between thresholds to avoid flicker during a slow zoom.
+var close_mesh: ArrayMesh
+var far_mesh: ArrayMesh
+var reduced := false
+var detail_limit := 0.
+var extent := 0.
+
+func fit(camera: Camera3D, pixels: float):
+	var center := position+Vector3.UP*extent*.5
+	var near_depth := (camera.position-center).dot(camera.basis.z)-extent
+	var use_far := near_depth*detail_limit*(1.2 if reduced else 1.)>pixels
+	if reduced==use_far: return
+	reduced = use_far
+	mesh = far_mesh if reduced else close_mesh
+
 func grow(garden):
+	extent = 1.1
+	detail_limit = 85.
+	close_mesh = cast_garden(garden,false)
+	far_mesh = cast_garden(garden,true)
+	mount(far_mesh if reduced else close_mesh,Vector3(3.03,0.341,5.52),26.0)
+
+func cast_garden(garden, coarse: bool) -> ArrayMesh:
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pots: Array = garden.pots()
 	for i in 3:
 		var foot := Vector3((i-1)*0.68,0,0)
-		lathe(foot,[[0,0.155],[0.044,0.175],[0.28,0.224],[0.287,0.246],[0.353,0.246],[0.36,0.213],[0.318,0.209],[0.318,0]],["803d25","b25934","76361e","d27947","ed9560","793a21","493121"],16)
-		for y in [0.082,0.25,0.32]:
+		lathe(foot,[[0,0.155],[0.044,0.175],[0.28,0.224],[0.287,0.246],[0.353,0.246],[0.36,0.213],[0.318,0.209],[0.318,0]],["803d25","b25934","76361e","d27947","ed9560","793a21","493121"],10 if coarse else 16)
+		for y in ([0.32] if coarse else [0.082,0.25,0.32]):
 			var r: float = 0.185 if y<0.1 else (0.22 if y<0.3 else 0.248)
-			lathe(foot,[[y,r],[y+0.016,r+0.003]],["f5c68f" if y<0.3 else ["31546e","256557","7b3530"][i]],16)
+			lathe(foot,[[y,r],[y+0.016,r+0.003]],["f5c68f" if y<0.3 else ["31546e","256557","7b3530"][i]],10 if coarse else 16)
 		var key: int = pots[i]
 		if key>=0 or garden.seed==i:
 			for j in 5:
@@ -25,10 +48,10 @@ func grow(garden):
 				var base := foot+Vector3(0.12 if j else 0,0.32,0).rotated(Vector3.UP,angle)
 				var growth := 1.0 if key>=0 else (0.57 if garden.helper>=0 else 0.23)
 				var end := base+Vector3(0.125 if j else 0,0.67-j*0.077,0).rotated(Vector3.UP,angle)*growth
-				stalk(base,end,angle,growth)
+				stalk(base,end,angle,growth,coarse)
 				if key>=0:
-					flower(end,angle,i,Color(garden.COLORS[key]))
-	mount(finish(),Vector3(3.03,0.341,5.52),26.0)
+					flower(end,angle,i,Color(garden.COLORS[key]),coarse)
+	return finish()
 
 # The smaller hotel flowers share the platform garden's castings. Build
 # at twice the scale so stalk, leaves and bloom shrink together.
@@ -99,7 +122,7 @@ func lathe(pos: Vector3, rings: Array, colors: Array, steps: int):
 			if rim>0:
 				face(q+a*rim,p+b*radius,q+b*rim,color)
 
-func stalk(base: Vector3,end: Vector3,angle: float,size: float):
+func stalk(base: Vector3,end: Vector3,angle: float,size: float,coarse := false):
 	for normal in [Vector3.RIGHT,Vector3.BACK]:
 		var edge: Vector3 = normal*0.009
 		face(base-edge,end-edge,end+edge,Color("577135"))
@@ -112,10 +135,13 @@ func stalk(base: Vector3,end: Vector3,angle: float,size: float):
 		for side in [-1,1]:
 			var edge: Vector3 = mid+(axis.cross(Vector3.UP)*side*0.042-Vector3.UP*0.016)*size
 			var green := Color("749443" if side==1 else "416539")
+			if coarse:
+				face(root,tip,edge,green)
+				continue
 			face(root,mid,edge,green)
 			face(mid,tip,edge,green)
 
-func flower(pos: Vector3,angle: float,kind: int,paint: Color):
+func flower(pos: Vector3,angle: float,kind: int,paint: Color,coarse := false):
 	var tilt := Basis(Vector3.UP,angle)*Basis(Vector3.RIGHT,0.76)
 	var count: int = [5,12,5][kind]
 	for j in count:
@@ -126,6 +152,9 @@ func flower(pos: Vector3,angle: float,kind: int,paint: Color):
 		var tip := pos+axis*Vector3(0.116,high,0)
 		for side in [-1,1]:
 			var edge := pos+axis*Vector3(0.074,high*0.75,side*width)
+			if coarse:
+				face(pos,edge,tip,paint)
+				continue
 			var lip := pos+axis*Vector3(0.1,high,side*width*0.7)
 			face(pos,mid,edge,paint.darkened(0.21))
 			face(edge,mid,lip,paint)
@@ -153,16 +182,30 @@ var pip_mask := -1
 
 var packed_fruit := []
 
-func sprout(dates: Array, fruit: Array):
+func sprout(dates: Array, fruit: Array) -> bool:
 	var key := int(dates[0]>0)+2*int(dates[1]>0)
-	if pip_mask==key and packed_fruit==fruit: return
+	if pip_mask==key and packed_fruit==fruit: return false
 	packed_fruit = fruit.duplicate()
 	pip_mask = key
+	extent = .4
+	detail_limit = 165.
+	close_mesh = cast_pots(dates,fruit,false)
+	far_mesh = cast_pots(dates,fruit,true)
+	mount(far_mesh if reduced else close_mesh,PIPS,10.)
+	return true
+
+func cast_pots(dates: Array, fruit: Array, coarse: bool) -> ArrayMesh:
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 2:
 		var foot := Vector3((i-.5)*.214,0,0)
 		var band := "af3823" if i==0 else "204968"
+		if coarse:
+			lathe(foot,[[0,.062],[.13,.096],[.159,.096],[.159,0]],["ab582d",band,"48291d"],8)
+			if dates[i]:
+				var stem := foot+Vector3.UP*.14
+				stalk(stem,stem+Vector3.UP*(.32-.036*i),i*PI,.63,true)
+			continue
 		lathe(foot,[[0,.062],[.125,.087],[.13,.096],[.14,.096],[.155,.096],[.159,.081],[.14,.08],[.14,0]],
 			["ab582d","743518","efbb78",band,"e28448","804329","48291d"],16)
 		lathe(foot,[[.035,.07],[.04,.071]],["f1b679"],16)
@@ -189,8 +232,8 @@ func sprout(dates: Array, fruit: Array):
 					var hay := Color(["efb35e","c0883e","f6d485"][j%3])
 					face(center-end,center+edge,center+end,hay)
 					face(center-end,center+end,center-edge,hay)
-	if fruit.size(): picking_basket(fruit)
-	mount(finish(),PIPS,10.)
+	if fruit.size(): picking_basket(fruit,coarse)
+	return finish()
 
 # Each apple leaf folds along a pale vein. Older leaves bow down
 # while the smaller pair at the growing tip still point upwards.
@@ -221,9 +264,15 @@ func apple_shoot(base: Vector3, index: int):
 		face(root-wing*.0015,root+wing*.0015,vein+Vector3.UP*.001,skin.lightened(.4))
 
 # Keep the bentwood punnet and its contents in the nursery's single draw.
-func picking_basket(fruit: Array):
+func picking_basket(fruit: Array, coarse: bool):
 	const Orchard = preload("res://orchard.gd")
 	var c := Vector3(.093,0,.195)
+	if coarse:
+		plank(c+Vector3.UP*.03,Vector3(.23,.06,.157),"b87a40")
+		for j in fruit.size():
+			var apple := c+Vector3(.07*(j%3-1),.055,.068*(j/3-.5))
+			lathe(apple,[[0,.033],[.018,.018],[.018,0]],[Orchard.COLOR[fruit[j]],"75371a"],6)
+		return
 	plank(c+Vector3.UP*.006,Vector3(.23,.012,.157),"894529")
 	for side in [-1,1]:
 		for j in 3:

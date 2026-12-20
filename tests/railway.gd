@@ -16,6 +16,7 @@ func check_trip():
 	assert(check_contacts(game))
 	assert(check_rack(game))
 	assert(check_driver_detail(game))
+	assert(check_planter_detail())
 	assert(check_stones(game))
 	game.set_process(false)
 	var key := InputEventKey.new()
@@ -563,6 +564,8 @@ func check_trip():
 	assert(not game.platform_light.visible)
 	var crane = game.scenery.crane
 	assert(crane.angle==crane.RAISED and crane.elapsed<0)
+	# Leave a 20 mm margin between the cast foot and the edge of the boards.
+	assert(crane.PIVOT.z+crane.FOOT_DIAMETER*.5+.02<=4.65+3.4/2.)
 	game.act(2)
 	var pump = game.cars[0].metalwork
 	var contacts = game.rail_sound
@@ -1324,6 +1327,29 @@ func check_wave(game) -> bool:
 	boarding.sync(false,true,false)
 	boarding.sync(false,false,false)
 	assert(boarding.joints[4].basis.is_equal_approx(Basis.IDENTITY))
+	return true
+
+func check_planter_detail() -> bool:
+	var garden = preload("res://garden.gd").new()
+	garden.history = [1,3,6]
+	var pots = preload("res://planters.gd").new()
+	var nursery = preload("res://planters.gd").new()
+	var eye := Camera3D.new()
+	pots.grow(garden)
+	assert(nursery.sprout([15,16],[2,3,0,1,4,5]))
+	for plant in [pots,nursery]:
+		var original: Mesh = plant.mesh
+		assert(original.get_surface_count()==1 and plant.far_mesh.get_surface_count()==1)
+		assert(plant.far_mesh.get_faces().size()<original.get_faces().size()*(.6 if plant==pots else .25))
+		eye.position = plant.position+Vector3.BACK*(10.+plant.extent)
+		# Follow the same projected size through the zoom band in both directions.
+		for step in [[1.3,false],[1.1,false],[.9,true],[1.1,true],[1.3,false]]:
+			plant.fit(eye,10.*step[0]*plant.detail_limit)
+			assert(plant.reduced==step[1])
+			assert(plant.mesh==(plant.far_mesh if step[1] else original))
+	pots.free()
+	nursery.free()
+	eye.free()
 	return true
 
 func check_driver_detail(game) -> bool:

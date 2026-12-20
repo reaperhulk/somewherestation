@@ -2,7 +2,8 @@ extends RefCounted
 
 # The spout swings in the vertical plane from the standpipe to the rear
 # hatch of the parked tender. Store its parts in the depot's cylinder batch.
-const PIVOT := Vector3(1.99,2.62,6.29)
+const PIVOT := Vector3(1.90,2.62,6.18)
+const FOOT_DIAMETER := .276
 const HATCH := Vector3(0.66,1.54,0)
 const RAISED := 0.88
 const LOWERED := -0.123
@@ -38,7 +39,7 @@ func build(m):
 	m.part(TANK+out*1.014,Vector3(0.216,0.056,0.036),"ee3821",rot,0,2)
 	pointer = m.groups[0][gauge][0]
 	var base := Vector3(PIVOT.x,0,PIVOT.z)
-	for row in [[1.43,2.24,0.155,m.IRON],[0.454,0.24,0.276,m.GREEN],[0.594,0.062,0.3,m.BRASS],
+	for row in [[1.43,2.24,0.155,m.IRON],[0.454,0.24,FOOT_DIAMETER,m.GREEN],[0.594,0.062,0.3,m.BRASS],
 			[1.27,0.175,0.198,m.GREEN],[2.33,0.051,0.214,m.BRASS],[2.485,0.225,0.206,m.IRON]]:
 		m.part(base+Vector3.UP*row[0],Vector3(row[2],row[1],row[2]),row[3],Vector3.ZERO,1,2)
 	m.part(PIVOT,Vector3.ONE*0.285,m.IRON,Vector3.ZERO,2)

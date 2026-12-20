@@ -4474,6 +4474,7 @@ func check_busy_planner():
 	await capture("pips-grown")
 	press("Visit the water crane")
 	assert(game.street_mode and game.scenery.pips.visible and not game.scenery.cut_open)
+	assert(game.garden_contact.y==1. and game.garden_contact.z==0.)
 	await capture("pip-pots")
 	game.reset_view()
 	game.update_view()
@@ -8105,7 +8106,11 @@ func check_orchard():
 	assert(ui.page=="basket")
 	await capture("basket-tune")
 	press("Visit basket")
+	assert(game.garden_contact.y==1. and game.garden_contact.z==1.)
 	await capture("keeper-apples")
+	game.distance = 32.
+	game.update_view()
+	assert(game.garden_contact==Vector3.ZERO)
 
 func check_bend():
 	game.free()
