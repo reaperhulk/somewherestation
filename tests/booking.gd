@@ -1527,8 +1527,9 @@ func check_pass_trips():
 	case_key(KEY_SPACE)
 	await create_timer(.2).timeout
 	assert(paper.tune and music.playing and paper.tune.get_length()==21.)
-	paper.sync(game)
-	assert(paper.cursor>0. and "Valley Limited" in ui.instruction.text)
+	# Walk the score on a fixed clock first. A software-rendered frame
+	# can take longer than a whole phrase while shaders compile.
+	assert(paper.cursor==0. and "Valley Limited" in ui.instruction.text)
 	var bank: AudioStreamWAV = load("res://audio/type.wav")
 	assert(bank.mix_rate==24000 and bank.stereo and bank.format==AudioStreamWAV.FORMAT_16_BITS)
 	var bytes := bank.data
@@ -1546,6 +1547,8 @@ func check_pass_trips():
 	case_key(KEY_SPACE)
 	await create_timer(.2).timeout
 	assert(paper.active==3)
+	paper.sync(game)
+	assert(paper.cursor>0. and paper.active==(running[int(paper.cursor)] if paper.cursor<9. else 9))
 	case_key(KEY_H)
 	case_key(KEY_U)
 	assert(not paper.tune and not music.playing)
@@ -1559,7 +1562,7 @@ func check_pass_trips():
 	for key in [5,6,1]:
 		case_key(KEY_A,true)
 		case_key(KEY_N)
-		assert(ui.page=="press_run" and not run.solved)
+		assert(ui.page=="press_run" and not run.solved and not game.scenery.penny_whistle)
 		assert(run.ticket(proof,run.dates.size())==key)
 		case_key(KEY_1+(key+1)%9)
 		assert(ui.page=="press_run" and run.feedback and not s.done)
@@ -1601,6 +1604,51 @@ func check_pass_trips():
 	case_key(KEY_N)
 	assert(ui.page=="press_run" and run.dates.size()==3)
 	await capture("press-issue")
+	press("See the first issue")
+	var issue = game.scenery.penny_whistle
+	assert(game.reading_issue() and issue.mesh.get_surface_count()==1)
+	assert(issue.mesh.get_faces().size()==32*3)
+	for point in issue.mesh.get_faces():
+		var pos: Vector3 = issue.to_global(point)
+		assert(pos.x> -4.738 and pos.x< -4.51 and pos.z>3.36 and pos.z<3.5775)
+		assert(pos.y>=.91849 and pos.y<.932)
+	var shot: Array = game.view_book.snapshot(game)
+	assert(game.view_book.valid(shot) and "Penny Whistle" in game.view_book.caption(shot))
+	case_key(KEY_H)
+	game.update_view()
+	await capture("penny-whistle")
+	case_key(KEY_H)
+	game.counter_view()
+	assert(ui.guide.counter_items()==5 and ui.guide.slot(ui.guide.hook(4))==4)
+	ui.guide.select(0)
+	case_key(KEY_LEFT)
+	assert(ui.guide.selected==4)
+	if render:
+		for vertex in issue.mesh.get_faces():
+			var pixel = game.camera.unproject_position(issue.to_global(vertex))
+			assert(root.get_visible_rect().has_point(pixel))
+	await capture("penny-window")
+	click_hook(4)
+	assert(game.reading_issue())
+	case_key(KEY_U)
+	assert(ui.page=="press_run")
+	ui.close()
+	var click := InputEventMouseButton.new()
+	click.position = game.camera.unproject_position(issue.global_position)
+	click.button_index = MOUSE_BUTTON_LEFT
+	for down in [true,false]:
+		click.pressed = down
+		game._unhandled_input(click)
+	assert(ui.page=="press_run")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="proof")
+	ui.close()
+	game.scenery.cutaway(true)
+	assert(not issue.visible)
+	game.scenery.cutaway(false)
+	assert(issue.visible)
+	case_key(KEY_U)
+	assert(ui.page=="press_run")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="proof")
 	case_key(KEY_ESCAPE)

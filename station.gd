@@ -785,6 +785,24 @@ func players_view():
 	yaw = -.18
 	update_view()
 
+const PennyWhistle = preload("res://penny_whistle.gd")
+var paper_hint := false
+
+func reading_issue() -> bool:
+	return not moving and not follow and focus.is_equal_approx(PennyWhistle.FOCUS) and scenery.penny_whistle and scenery.penny_whistle.visible
+
+func issue_view():
+	reset_view()
+	focus = PennyWhistle.FOCUS
+	distance = .37
+	pitch = 1.26
+	yaw = -PI/2+.07
+	update_view()
+
+func read_issue():
+	desk_sound(UNFOLD)
+	desk.open("press_run")
+
 func at_timetable() -> bool:
 	return timetable!=null and not follow and not moving and focus.is_equal_approx(Timetable.FOCUS)
 
@@ -1182,6 +1200,11 @@ func refresh():
 			timetable = Timetable.new()
 			add_child(timetable)
 		timetable.display(service.register.proof)
+		if not scenery.penny_whistle and service.register.proof.press.dates.size()==3:
+			scenery.penny_whistle = PennyWhistle.new()
+			scenery.add_child(scenery.penny_whistle)
+			scenery.penny_whistle.build(service.register.proof)
+			scenery.penny_whistle.visible = not scenery.cut_open
 	if not moving and (street_flowers or service.seeds.lamps.size()):
 		if not street_flowers:
 			street_flowers = preload("res://street_flowers.gd").new()
@@ -1444,12 +1467,22 @@ func _unhandled_input(event):
 				if event.pressed: timetable.pressed = event.position
 				elif down.distance_to(event.position)<5. and Timetable.pick(camera,down)==key: read_square(key)
 				return
+		if desk.page=="" and reading_issue():
+			var copy: PennyWhistle = scenery.penny_whistle
+			var origin := copy.pressed
+			copy.pressed = Vector2.INF
+			if copy.hit(camera,event.position):
+				if event.pressed: copy.pressed = event.position
+				elif origin.distance_to(event.position)<5.: read_issue()
+				return
 		var start := recipe_press
 		recipe_press = Vector2.INF
 		if desk.page=="" and reading_lunch() and recipe_hit(event.position):
 			if event.pressed: recipe_press = event.position
 			elif start.distance_to(event.position)<5.: turn_recipe()
 			return
+	if event is InputEventMouseMotion and paper_hint and scenery.penny_whistle.pressed.distance_to(event.position)>=5.:
+		scenery.penny_whistle.pressed = Vector2.INF
 	if event is InputEventMouseMotion and timetable and timetable.pressed.distance_to(event.position)>=5.:
 		timetable.pressed = Vector2.INF
 	if event is InputEventMouseMotion and recipe_press!=Vector2.INF and recipe_press.distance_to(event.position)>=5.:
@@ -1457,6 +1490,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and reading_issue() and event.keycode==KEY_U and not event.alt_pressed and not event.is_command_or_control_pressed():
+			read_issue()
+			return
 		if desk.page=="" and at_timetable() and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_SPACE:
 				timetable.toggle(self)
@@ -2090,6 +2126,7 @@ func zoom_by(scale_factor: float):
 	if reading_lunch(): nearest = .55
 	if at_theatre(): nearest = .65
 	if focus.is_equal_approx(Counter.PASS_FOCUS): nearest = .42
+	if reading_issue(): nearest = .30
 	var limit := 84. if cottonwood else 65.
 	if bluff or cottonwood: limit = maxf(limit,board_distance())
 	distance = clampf(distance*scale_factor,nearest,maxf(distance,limit))
@@ -3321,6 +3358,15 @@ func update_view():
 			heading = lerp_angle(heading,PI+yaw+(.96 if lift else .75),visit)
 			elevation = lerpf(elevation,.74-.34*smoothstep(2.12,3.46,at) if lift else .22,visit)
 			view_distance = lerpf(view_distance,2.23 if lift else 2.65,visit)
+	if paper_hint!=reading_issue():
+		paper_hint = reading_issue()
+		if scenery.penny_whistle: scenery.penny_whistle.pressed = Vector2.INF
+		desk.update()
+	if paper_hint and desk.controls.visible: view_distance *= 1.47
+	if scenery.penny_whistle and not follow and focus.is_equal_approx(Counter.FOCUS):
+		# Keep both ends of the sill reachable on narrower Mac displays.
+		var aspect := get_viewport().get_visible_rect().size.aspect()
+		view_distance *= clampf(1.86/aspect,1.,1.85)
 	if timetable_hint!=at_timetable():
 		timetable_hint = at_timetable()
 		if timetable:
@@ -3394,7 +3440,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
-	if desk.controls.visible and (timetable_hint or rod_view==3): camera.v_offset = -view_distance*.029
+	if desk.controls.visible and (paper_hint or timetable_hint or rod_view==3): camera.v_offset = -view_distance*.029
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
 	scenery.scatter.frame(camera)

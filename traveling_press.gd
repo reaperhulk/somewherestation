@@ -166,6 +166,7 @@ func page(ui,cells: Array):
 	var proof = ui.s.register.proof
 	if dates.size()==3:
 		edition(ui)
+		ui.button(ui.sheet,"See the first issue at the ticket window",ui.view.bind(ui.game.issue_view),ui.RED)
 	else:
 		var index := dates.size()
 		ui.heading("The Traveling Press    /    Ticket %d of 3"%(index+1))

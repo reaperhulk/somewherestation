@@ -27,6 +27,10 @@ func at_counter() -> bool:
 	var g = ui.game
 	return g.focus.is_equal_approx(g.Counter.FOCUS) and g.scenery.counter.visible
 
+func counter_items() -> int:
+	if ui.game.scenery.penny_whistle: return 5
+	return 4 if ui.game.scenery.counter.punched else 3
+
 func at_tray() -> bool:
 	var g = ui.game
 	return g.scenery.parcel_tray!=null and g.scenery.parcel_tray.visible and g.focus.is_equal_approx(g.ParcelTray.FOCUS)
@@ -247,7 +251,7 @@ func sync():
 			if selected not in ui.game.street.posters.towns: selected = ui.game.street.posters.towns[0]
 		elif at_loans():
 			if selected not in ui.s.yard.lending.returned: selected = ui.s.yard.lending.returned.back()
-		elif at_counter(): selected = clampi(selected,0,3 if ui.game.scenery.counter.punched else 2)
+		elif at_counter(): selected = clampi(selected,0,counter_items()-1)
 		elif at_table() or at_toy() or at_copy(): selected = clampi(selected,0,2)
 		elif at_stand():
 			var items := stand_items()
@@ -284,6 +288,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 	if at_pass():
 		return g.camera.unproject_position(g.scenery.counter.to_global(g.Counter.paper_point(g.Counter.punch_center(g.scenery.counter.face_slot(index)))+Vector3.BACK*y))
 	if at_counter():
+		if index==4: return g.camera.unproject_position(g.PennyWhistle.FOCUS+Vector3.LEFT*y)
 		if index==3: return g.camera.unproject_position(g.scenery.counter.to_global(g.Counter.PAPER+Vector3.BACK*y))
 		var desk = g.scenery.counter
 		return g.camera.unproject_position(desk.to_global(desk.CENTERS[index]+Vector3.BACK*y))
@@ -343,7 +348,9 @@ func slot(point: Vector2) -> int:
 	if flag_town()>=0: return g.street.bunting.pick(camera,point,flag_town())
 	if at_playbill(): return g.playbill.pick(camera,point)
 	if at_pass(): return g.scenery.counter.pick_punch(camera,point)
-	if at_counter(): return g.scenery.counter.pick(camera,point)
+	if at_counter():
+		if g.scenery.penny_whistle and g.scenery.penny_whistle.hit(camera,point): return 4
+		return g.scenery.counter.pick(camera,point)
 	if at_tray(): return g.scenery.parcel_tray.pick(camera,point)
 	if at_bundle(): return g.scenery.note_bundle.pick(camera,point)
 	if at_copy(): return g.scenery.depot_copy.pick(camera,point)
@@ -451,6 +458,9 @@ func visit(index: int):
 		reading = true
 		return
 	if at_counter():
+		if index==4:
+			ui.game.issue_view()
+			return
 		if index==3:
 			ui.game.pass_view(0,ui.game.scenery.counter.reverse)
 			return
@@ -669,8 +679,8 @@ func handle(event: InputEvent) -> bool:
 						break
 				return true
 			var count: int = ui.s.cider.filled() if at_cider() else 9
-			if at_table() or at_toy() or at_copy() or at_counter(): count = 3
-			if at_counter() and ui.game.scenery.counter.punched: count = 4
+			if at_table() or at_toy() or at_copy(): count = 3
+			if at_counter(): count = counter_items()
 			if at_line(): count = ui.game.scenery.porter_line.guests.size()
 			select(posmod(selected+(-1 if event.keycode==KEY_LEFT else 1),count))
 			return true
@@ -730,7 +740,8 @@ func _draw():
 		draw_tip(ui.branch_jobs.TRAINS[train],action,.012)
 		return
 	if at_counter():
-		if selected==3: draw_tip("Conductor’s pass","Inspect",.1)
+		if selected==4: draw_tip("The Penny Whistle","Inspect",.104)
+		elif selected==3: draw_tip("Conductor’s pass","Inspect",.1)
 		elif selected==1: draw_tip("Service bell","Ring" if ui.s.done&4 else "Fill the tender",.115)
 		else:
 			var kind := selected/2

@@ -582,6 +582,8 @@ func update():
 		if game.muted: action = "M to unmute"
 		elif not game.porch_music.level: action = "Station music off"
 		hint = "Come Home Early    •    "+action+"    /    U for the story"
+	if game.reading_issue():
+		hint = "The Penny Whistle    •    Click the paper or press U to read"
 	if game.at_timetable():
 		hint = game.timetable.hint(game) if PassTrips.available(s) else "Finish your photograph or donation to use the timetable."
 	if game.with_pia():

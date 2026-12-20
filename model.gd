@@ -60,6 +60,7 @@ var porter_line
 var supper_table: MeshInstance3D
 var pips: MeshInstance3D
 var counter
+var penny_whistle: MeshInstance3D
 var depot_copy: MultiMeshInstance3D
 var parcel_tray
 var note_bundle
@@ -516,6 +517,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	if supper_table: supper_table.visible = not enabled
 	if pips: pips.visible = not enabled
 	if counter: counter.visible = not enabled
+	if penny_whistle: penny_whistle.visible = not enabled
 	if depot_copy: depot_copy.visible = not enabled
 	if parcel_tray: parcel_tray.visible = not enabled
 	if note_bundle: note_bundle.visible = not enabled

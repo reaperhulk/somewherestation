@@ -104,6 +104,8 @@ Press **Shift P** while parked, or choose **Views → Ticket counter**. Click th
 
 Ring the brass bell between the cards to call for water. Once the tender is full you can still ring the bell. To use the counter from the keyboard, move between the cards and bell with **←** and **→** and press **Return**. **1**, **2** and **3** also work here. Press **4** to send the local or **Shift 4** to compare available trains. Press **Home** to see the whole railway again.
 
+Finish The Traveling Press to put [a stack of newspapers](docs/penny-window.png) on the left end of the sill. Choose the paper with the pointer or use **←** from the passenger card and press **Return**.
+
 After the first punch, the [paper pass](docs/paper-pass.png) rests on the oak sill just beyond the freight slips. Choose it at the counter or open **G → Conductor’s pass → Inspect the paper pass**. Click a hole to read the conductor’s diary or a number to find that service. You can also use the arrow keys and **Return**. **Esc** closes the diary and keeps the selected hole in view. Use **Shift P** to see the whole counter again.
 
 Press **Space** over the paper pass to play or stop [*Nine Little Windows*](docs/windows.mp3). You can also choose **G → Conductor’s pass → Play Nine Little Windows**. Each service adds two seconds of music the first time you ride it. The punches light up in the order you earned them, then [glow together](docs/windows.png) on the last chord. [Watch a full pass play at dusk](docs/windows.mp4).
@@ -155,6 +157,10 @@ Read the two clues, then count forward or back from the named trains in **printe
 A correct answer saves the repaired ticket and opens [its route preview](docs/press-ride.png). Check the fares before booking. **Esc** lets you come back later. To deliver the ticket, run the printed train with both destinations. Other rides leave it waiting. All three towns receive passengers and freight over the three journeys. Your previous departure order determines which of 30 itineraries you get.
 
 After the third trip, press **Shift A** then **N** to reread [*The Penny Whistle*](docs/press-issue.png). Its columns preserve your dates, trains, local stories and freight reports even after those rides leave the register.
+
+Choose **See the first issue at the ticket window** for [Alma’s woodcut of No. 7](docs/penny-whistle.png). The columns underneath match the coach and freight towns from your own three trips. Click the paper or press **U** to read it in larger type. **H** hides the controls and brings the camera closer. The paper stays on the sill after you leave, including when you continue an older railway with all three tickets delivered.
+
+In paired 1280 × 720 Linux software Vulkan captures, the stack added one draw call and 32 triangles at the counter on Eco, Balanced and Ultra. There were no additional shadow triangles or overview draws. Mac frame times are unmeasured. Godot loads the artwork when the stack appears and assembles the columns once from the same stories used in the reading view. To regenerate the illustration and columns after editing the stories, run `python3 tests/press_art.py` with Pillow and DejaVu Serif Condensed installed.
 
 ### Choose a departure
 
