@@ -1,0 +1,146 @@
+extends "res://model.gd"
+
+# The district's cable tram has its own gauge and never shares No. 7's rails.
+const FOCUS := Vector3(-11.52,2.16,-13.52)
+const HERE := Vector3(-7.48,2.4,-13.52)
+const THERE := Vector3(-15.56,2.4,-13.52)
+const CREAM := "ffde98"
+const TIE := "925230"
+var progress := 0
+var cart
+var elapsed := -1.
+var outgoing := 0
+var bundles: Array[Transform3D] = []
+
+func build(office):
+	progress = office.dates.size()
+	var paint := "235578" if office.dates[0]>0 else "9c3826"
+	# Carry the brass bead around the lower tray. The ravine remains
+	# open below the bents, down to the sandy floor of the little canyon.
+	for edge in [[-2.11,.35,.4,"452620"],[-1.99,.048,.31,"ca864a"],[-1.92,.09,.12,"a66532"],[-1.5,.8,0.,"ac5735"],[-.99,.24,0.,"db8d55"]]:
+		part(Vector3(-13,edge[0],-15),Vector3(10.+edge[2],edge[1],8.+edge[2]),edge[3])
+	var cliffs := preload("res://mesas.gd").new()
+	cliffs.mesh = cliffs.cast([[-15.52,-14.44,2.52,2.52,2.07,20],[-16.28,-17.33,1.55,1.42,4.29,16],
+		[-13.93,-17.41,1.42,1.44,3.32,14],[-9.97,-17.14,1.76,1.77,2.84,16],[-17.,-12.1,1.,1.09,1.58,12]])
+	add_child(cliffs)
+	var brush := preload("res://flora.gd").new()
+	brush.rng.seed = 1887
+	for i in 88:
+		var r := brush.rng.randf_range(.22,.77)
+		brush.plant(Vector3(brush.rng.randf_range(-17.66,-8.18),-.89,brush.rng.randf_range(-18.6,-11.27)),r,r,[2,3,4,5][i%4])
+	add_child(brush)
+	brush.upload()
+	# Landing on the far rim. Plank pilings reach through the caprock.
+	part(Vector3(-15.56,2.15,-14.29),Vector3(3.12,.2,2.58),TIE,Vector3.ZERO,0,DECKING,15)
+	for x in [-16.86,-14.22]:
+		for z in [-15.3,-13.28]:
+			part(Vector3(x,.64,z),Vector3(.17,2.95,.17),WOOD)
+	for i in 2:
+		part(Vector3(-16.48+i*.59,2.53,-14.79),Vector3(.53,.56,.55),"bf7634",Vector3.ZERO,0,DECKING,5)
+	if progress>=2: bridge()
+	if progress>=3:
+		receiving_house(paint)
+		for i in 42:
+			part(Vector3(-16.2+i*.228,2.287,HERE.z),Vector3(.116,.074,.82),TIE)
+		for side in [-1,1]:
+			part(Vector3(-11.52,2.362,HERE.z+.221*side),Vector3(9.48,.076,.052),IRON)
+			part(Vector3(-11.52,2.4,HERE.z+.221*side),Vector3(9.48,.014,.068),"b6a28e",Vector3.ZERO,0,2)
+			part(Vector3(-11.52+side*4.698,2.492,HERE.z),Vector3(.13,.322,.73),paint)
+		part(Vector3(-11.52,2.36,HERE.z),Vector3(9.48,.024,.024),"4a3a30")
+	if progress==4: wagon(paint)
+	finish()
+
+func bridge():
+	for side in [-1,1]:
+		part(Vector3(-11,2.162,HERE.z+side*.24),Vector3(6.15,.176,.126),WOOD)
+	for i in 5:
+		var center := Vector3(-8.51-i*1.29,0,HERE.z)
+		part(center+Vector3.UP*2.,Vector3(.2,.16,1.18),TIE)
+		for side in [-1,1]:
+			var foot := center+Vector3(0,-.9,side*.73)
+			var head := center+Vector3(0,2.,side*.378)
+			strut(head,foot,.131,WOOD)
+			if i<4:
+				strut(foot+Vector3(0,.26,-side*.1) if i%2 else head,
+					Vector3.LEFT*1.29+(head if i%2 else foot+Vector3(0,.26,-side*.1)),.073,TIE)
+		for y in [-.54,.58]:
+			part(center+Vector3.UP*y,Vector3(.18,.108,1.56-y*.21),TIE)
+
+func receiving_house(paint: String):
+	var p := Vector3(-15.56,2.25,-14.92)
+	part(p+Vector3.UP*.694,Vector3(1.96,1.39,1.11),"d99852",Vector3.ZERO,0,DECKING,15)
+	for side in [-1,1]:
+		part(p+Vector3(side*.976,.69,.56),Vector3(.108,1.39,.092),paint)
+		part(p+Vector3(0,1.6,side*.45),Vector3(2.37,.086,1.06),ROOF,Vector3(side*.437,0,0))
+		part(p+Vector3(0,1.37,side*.93),Vector3(2.41,.1,.077),CREAM)
+	for i in 5:
+		part(p+Vector3(0,1.416+i*.074,0),Vector3(1.96,.078,1.25-i*.304),paint)
+	part(p+Vector3(0,1.84,0),Vector3(2.4,.079,.122),"723526")
+	part(p+Vector3(.5,.521,.577),Vector3(.62,1.042,.063),paint)
+	part(p+Vector3(.68,.49,.634),Vector3(.068,.068,.064),BRASS)
+	var window := p+Vector3(-.25,.747,.59)
+	part(window,Vector3(.747,.628,.066),"31262a")
+	for side in [-1,1]:
+		part(window+Vector3(.49*side,0,.04),Vector3(.048,.701,.07),CREAM)
+		part(window+Vector3(0,.327*side,.04),Vector3(1.031,.043,.07),CREAM)
+	part(window+Vector3(0,-.296,.243),Vector3(1.08,.06,.524),paint)
+	# Iron supports below the mail shelf.
+	for side in [-1,1]:
+		var edge := window+Vector3(.417*side,-.34,0)
+		strut(edge+Vector3.DOWN*.274,edge+Vector3.BACK*.444,.045,IRON)
+
+func wagon(paint: String):
+	cart = preload("res://model.gd").new()
+	add_child(cart)
+	cart.position = HERE
+	cart.part(Vector3(0,.243,0),Vector3(.972,.119,.592),WOOD)
+	for side in [-1,1]:
+		for axle in [-.321,.321]:
+			var hub := Vector3(axle,.119,.221*side)
+			cart.part(hub,Vector3(.232,.085,.232),IRON,Vector3(PI/2,0,0),1)
+			cart.part(hub,Vector3(.097,.127,.097),BRASS,Vector3(PI/2,0,0),1)
+		cart.part(Vector3(.458*side,.478,0),Vector3(.05,.385,.61),paint)
+		cart.part(Vector3(0,.403,side*.285),Vector3(.892,.212,.048),paint)
+		cart.part(Vector3(0,.522,side*.285),Vector3(.892,.032,.06),CREAM)
+		cart.part(Vector3(0,.401,side*.316),Vector3(.25,.128,.021),CREAM)
+		for end in [-1,1]:
+			cart.part(Vector3(.059*end,.424,side*.329),Vector3(.142,.014,.01),WOOD,Vector3(0,0,end*.45))
+	# Unload the bundles at the far rim by hiding the tail of the box batch.
+	outgoing = cart.groups[0].size()
+	for i in 3:
+		cart.part(Vector3(-.18,.348+.099*i,0),Vector3(.396,.09,.397),CREAM,Vector3(0,.09*i,0))
+	cart.part(Vector3(-.18,.509,0),Vector3(.047,.333,.45),paint)
+	cart.part(Vector3(.217,.519,0),Vector3(.346,.439,.426),"bf773a")
+	cart.part(Vector3(.217,.522,0),Vector3(.069,.463,.44),CREAM)
+	for i in range(outgoing,cart.groups[0].size()):
+		bundles.append(cart.groups[0][i][0])
+	cart.finish(true)
+
+func unload(amount: float):
+	# Lift clear of the painted side before sliding onto the counter.
+	var across := smoothstep(.23,.77,amount)
+	var height := .27*(smoothstep(0.,.3,amount)-smoothstep(.7,1.,amount))
+	var offset := Vector3(-.25*across,height+.028*across,-.567*across)
+	for i in bundles.size():
+		cart.batches[0].set_instance_transform(outgoing+i,bundles[i].translated(offset))
+
+func send():
+	if not cart: return
+	cart.position = HERE
+	unload(0.)
+	cart.batches[0].visible_instance_count = -1
+	elapsed = 0.
+
+func advance(delta: float):
+	if elapsed<0.: return
+	var before := elapsed
+	elapsed += delta
+	cart.position = HERE.lerp(THERE,smoothstep(.6,7.,elapsed)-smoothstep(9.,15.4,elapsed))
+	if elapsed>=7. and before<8.8:
+		if elapsed>=8.8:
+			cart.batches[0].visible_instance_count = outgoing
+			unload(0.)
+		else: unload(clampf((elapsed-7.)/1.32,0.,1.))
+	if elapsed>=16.:
+		cart.batches[0].visible_instance_count = -1
+		elapsed = -1.

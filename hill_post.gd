@@ -126,6 +126,17 @@ func visit(game):
 	game.pitch = .38
 	game.yaw = -.18
 
+func crossing(game):
+	game.reset_view()
+	var tram = game.bend_stop.tram
+	game.focus = tram.FOCUS
+	game.distance = 13.4
+	game.pitch = .603
+	game.yaw = .086
+	if tram.cart:
+		tram.send()
+		listen(game,order(),false)
+
 func book(ui, key: int):
 	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
 	ui.open("hill_post")
@@ -146,7 +157,12 @@ func page(ui):
 			var kind := int(d<0)
 			ui.copy("Day %d    •    "%absi(d)+LINES[kind][received[kind]])
 			received[kind] += 1
-		ui.button(ui.sheet,"Visit the post office",ui.view.bind(visit.bind(ui.game)))
+		var trips := HBoxContainer.new()
+		ui.sheet.add_child(trips)
+		var stop = ui.button(trips,"Visit the post office",ui.view.bind(visit.bind(ui.game)))
+		stop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var title: String = ["","Arroyo landing","Arroyo trestle","Arroyo rails","Send the mail tram"][dates.size()]
+		ui.button(trips,title,ui.view.bind(crossing.bind(ui.game))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if dates.size()==4:
 			ui.copy("Lucía stamps the letters in delivery order.    "+voices(order()))
 			var music = ui.game.porch_music

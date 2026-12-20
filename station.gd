@@ -2675,6 +2675,7 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 	if previous<at and journey>=at and journey<leave:
 		if branch==bend_stop:
 			bend_stop.settle(service,evening)
+			if bend_stop.tram: bend_stop.tram.send()
 			ambience.spring_at(bend_stop.stage,camera.position)
 			desk.actions[3].text = "Silver Bend\n"+("Freight" if branch.car==3 else "Passengers")
 		elif branch==east:
@@ -2740,6 +2741,7 @@ func _process(delta):
 	if bluff and bluff.rack and bluff.rack.elapsed>=0.: bluff.rack.advance(self,delta)
 	var audible := (persist or record_train) and not muted
 	engine_bell.advance(delta,audible)
+	if bend_stop and bend_stop.tram: bend_stop.tram.advance(delta)
 	var filling: float = scenery.crane.elapsed
 	if filling>=0.:
 		scenery.crane.advance(scenery.platform.parts,delta)

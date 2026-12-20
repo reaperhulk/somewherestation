@@ -237,6 +237,10 @@ After the dedication, open **A → Canyon Mail → Hill post office**. Lucía wa
 
 You can make the four trips in any order. The counter changes when the lift stop begins. Reopen **Hill post office** to read the dated reports or choose **Visit the post office** to see the counter beside the fountain. Both routes keep their regular fares. Once a route has delivered its two contributions, use the other route to finish the office.
 
+The same deliveries extend the model west of Silver Bend. Look across the arroyo after the first run to see a wooden landing on the far rim. The second run adds the timber trestle. The third lays the narrow-gauge rails and opens a receiving house painted to match Lucía’s counter. The fourth brings the cable tram. Existing saves use your post office dates to rebuild the crossing.
+
+Choose **A → Canyon Mail → Hill post office → Send the mail tram** for a 16-second round trip with your arrangement of *A Penny a Page*. Watch the cart carry letters and a parcel over the ravine, unload at the window and return empty. You can replay this with sound off or save the camera angle as a favorite. Replays cost no fare or day and leave both bookings intact. The cart also sets off when a train stops at Silver Bend. No. 7 stays on the main rails below the lift.
+
 Choose **A → Town work → Canyon Mail** to see the instrument each delivery adds to *A Penny a Page*. The ticket shows the paint color on your first trip and lists the sealed packet if it can travel. A letter addressed the other way waits safely at the depot. When a correspondence ends, look for the shop sign on the board. You can hang a sign on the day its shop opens.
 
 A matching Canyon Mail trip can deliver a sealed letter and help the office on the same day. Local trains, ordinary westbound runs, donations and timed photographs leave the office unchanged.

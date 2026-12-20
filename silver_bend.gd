@@ -9,6 +9,8 @@ const Bench = preload("res://seed_bench.gd")
 var bench: Bench
 const Counter = preload("res://post_counter.gd")
 var post: Counter
+const Tram = preload("res://arroyo_tram.gd")
+var tram: Tram
 var post_days := []
 var waiting := -1
 var guests := 0
@@ -34,10 +36,14 @@ func settle(s, dusk: float):
 	if post_days!=office.dates:
 		post_days = office.dates.duplicate()
 		if post: post.free()
+		if tram: tram.free()
 		if post_days.size():
 			post = Counter.new()
 			add_child(post)
 			post.build(office)
+			tram = Tram.new()
+			add_child(tram)
+			tram.build(office)
 	if not bench and s.seeds.dates.size(): bench = Bench.new()
 	if bench: bench.settle(self,s.seeds.dates.size(),true)
 	if stage==s.stamps[2] and waiting==s.charter.held[2] and guests==s.exchange.lineup(): return
