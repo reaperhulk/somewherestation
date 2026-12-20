@@ -1955,7 +1955,7 @@ func check_porches(letters):
 			var vertex: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
 			assert(vertex.y>=.5689 and vertex.z>.293 and vertex.y<.88)
 			var point: Vector2 = game.camera.unproject_position(display.to_global(vertex))
-			assert(root.get_visible_rect().has_point(point))
+			assert(root.get_visible_rect().has_point(point),"%d %s %s %s"%[site,vertex,point,root.get_visible_rect()])
 		assert(dog>300)
 		if site==1: await capture("pepper")
 		case_key(KEY_ENTER)

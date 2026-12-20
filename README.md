@@ -194,7 +194,7 @@ After the first delivery, choose **Visit the room**. The porch stands behind Edi
 
 The game loads the stereo phrases only on request. Station music and mute apply. Leaving the close-up stops this performance without interrupting a new song. Run `node tests/last_lamp.mjs` from the repository root to rebuild the 24 kHz bank and the 15-second example.
 
-[Visit the three rooms at noon and dusk](docs/reading-rooms.jpg) or [read the Cottonwood copy](docs/posted-edition.jpg). The [engine, cab and ticket office](docs/no-seven-and-office.jpg) show the same railway at the start of the game. These Godot 4.8 views come from [Linux run 50677210361](https://github.com/reaperhulk/somewherestation/actions/runs/50677210361).
+[Visit the three rooms at noon and dusk](docs/reading-rooms.jpg) or [read the Cottonwood copy](docs/posted-edition.jpg). The [engine, cab and ticket office](docs/no-seven-and-office.jpg) show the same railway at the start of the game. The lamp close-up comes from [Linux run 50678205900](https://github.com/reaperhulk/somewherestation/actions/runs/50678205900) and the other views from [run 50677210361](https://github.com/reaperhulk/somewherestation/actions/runs/50677210361).
 
 Before Pepper arrives, the furnished porch uses one 1,520-triangle surface with no shadow pass. It drops out of distant views. Run `xvfb-run -a bash tests/render.sh --newspaper-only` to capture the three sites in daylight and at dusk. Linux CI publishes those six views, the posted edition, Pepper asleep and four booking pages in `Linux-reading-rooms`.
 

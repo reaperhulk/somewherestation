@@ -807,7 +807,7 @@ func pepper_view():
 	focus = paper_porch.transform*PaperPorch.NAP
 	yaw = paper_porch.rotation.y-.12
 	pitch = .144
-	distance = .98
+	distance = 1.08
 	update_view()
 	desk.update()
 
@@ -3489,6 +3489,9 @@ func update_view():
 		# Keep the bottom row clear of the platform barrel.
 		heading -= .21
 		view_distance *= 1.40
+	if at_pepper():
+		var size := get_viewport().get_visible_rect().size
+		view_distance *= maxf(1.,1.56*size.y/maxf(1.,size.x))
 	if at_porch() and desk.controls.visible: view_distance *= 1.35 if porch_page() else 1.15
 	if desk.controls.visible and rod_view==3: view_distance *= 1.32
 	if desk.controls.visible and rod_view==5: view_distance *= 1.36
