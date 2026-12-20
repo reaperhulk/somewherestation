@@ -204,6 +204,80 @@ const LAST_PAGE := [
 ]
 var shelf := []
 
+# Each receiving town keeps one of its two loans. Rows store the day and
+# the return fare, with the reader in the coach and the book in freight.
+var keeps := []
+var dispatch_return := -1
+const INSCRIPTIONS := {
+	1:"Mrs. Reed sewed a loop into the cover. The children hang the book on the very knot it taught them.",
+	2:"Bed six gave the barber a name. Someone wrote it on the flyleaf in a remarkably steady hand.",
+	3:"The barber put the pear problem beside his prices. His youngest customer spotted an error in both.",
+	5:"The nurse penciled in the dates of the first wren each spring. The second year she left the pencil there.",
+	6:"A little square has been cut in the front shutter. Now the first customer can see four o’clock.",
+	7:"Mrs. Reed stitched an extra fold into the atlas. On it the children drew paths too short for a train."
+}
+
+func return_options() -> Array:
+	if shelf.size()!=6 or keeps.size()>=3: return []
+	var order := []
+	for row in shelf:
+		var town: int = row[1]%3
+		if town not in order: order.append(town)
+	var result := []
+	for row in shelf:
+		if row[1]%3==order[keeps.size()]: result.append(reverse_fare(row[1]))
+	return result
+
+func reverse_fare(key: int) -> int:
+	return key%3*3+key/3
+
+func kept(key: int) -> int:
+	# The three town indices sum to three.
+	return (3-key/3-key%3)*3+key/3
+
+func restore_keeps(s,data: Variant):
+	keeps.clear()
+	dispatch_return = -1
+	if shelf.size()!=6 or not data is Array or data.size()>3: return
+	var previous: int = shelf.back()[0]
+	for row in data:
+		if not s.integers(row,2,1) or row[0]<=previous or row[0]>=s.day or row[1] not in return_options():
+			keeps.clear()
+			return
+		var key: int = row[1]
+		for entry in s.register.entries:
+			if entry.day==row[0] and (entry.pair!=[key/3,key%3] or entry.get("train")!=LINES[key]):
+				keeps.clear()
+				return
+		keeps.append(row.duplicate())
+		previous = row[0]
+
+func choose_keep(ui,index: int):
+	var choices := return_options()
+	if ui.page!="keeps" or index not in range(choices.size()) or not ui.PassTrips.available(ui.s): return
+	var key: int = choices[index]
+	ui.resume_pass(LINES[key],key,true)
+
+func keeps_page(ui):
+	ui.heading("One to Keep    /    %d of 3"%keeps.size())
+	ui.sheet.add_theme_constant_override("separation",6)
+	for row in keeps:
+		var volume := kept(row[1])
+		ui.label(ui.sheet,"DAY %d    •    %s    /    %s"%[row[0],ui.s.TOWNS[volume%3],VOLUMES[volume][0]],16,ui.GREEN,true)
+		ui.copy(INSCRIPTIONS[volume])
+	var choices := return_options()
+	if choices:
+		var town: String = ui.s.TOWNS[choices[0]/3]
+		ui.copy(town+" can keep one book. Send the other home by freight. The choice is final when you leave on this page’s Scenic ride.")
+		if ui.PassTrips.available(ui.s):
+			for i in choices.size():
+				ui.button(ui.sheet,"%d    •    Keep %s"%[i+1,VOLUMES[kept(choices[i])][0]],choose_keep.bind(ui,i),ui.RED)
+		else: ui.copy("Finish your photograph or donation before booking.")
+	else:
+		ui.copy("Three books have new addresses. At the depot Nico writes ‘Reference copies’ above the six on the bench. Pepper has already put a paw on the atlas.")
+		if ui.game.paper_porch: ui.button(ui.sheet,"Visit the six books",ui.view.bind(ui.game.porch_view),ui.GREEN)
+	ui.button(ui.sheet,"The Traveling Shelf    /    Esc",ui.open.bind("shelf"),ui.INK)
+
 func lender() -> int:
 	return host if shelf.is_empty() else shelf.back()[1]%3
 
@@ -228,6 +302,10 @@ func accepts(key: int) -> bool:
 func move_book(s,entry: Dictionary):
 	if bylines.size()!=3 or s.day<=bylines.back() or s.album.selected>=0 or s.district.pledge>=0: return
 	var key: int = entry.pair[0]*3+entry.pair[1]
+	if key==dispatch_return and key in return_options() and entry.train==LINES[key]:
+		keeps.append([s.day,key])
+		entry.notes.append("One to Keep    •    %s keeps %s    /    %d of 3"%[s.TOWNS[key/3],VOLUMES[kept(key)][0],keeps.size()])
+		return
 	if not accepts(key) or entry.train!=LINES[key]: return
 	shelf.append([s.day,key])
 	entry.notes.append("The Traveling Shelf    •    %s    /    %d of 6    /    Shift A, N, C, R, B"%[VOLUMES[key][0],shelf.size()])
@@ -268,6 +346,7 @@ func shelf_page(ui):
 		ui.copy(VOLUMES[shelf.back()[1]][1])
 	if shelf.size()==6:
 		ui.copy(LAST_PAGE[host])
+		ui.button(ui.sheet,"One to Keep    /    K    •    %d of 3"%keeps.size(),ui.open.bind("keeps"),ui.RED)
 		if ui.game.paper_porch: ui.button(ui.sheet,"Visit the six books",ui.view.bind(ui.game.porch_view),ui.GREEN)
 	else:
 		var town := lender()
@@ -313,6 +392,8 @@ func read_page(ui):
 	for paragraph in EXCERPTS[key]: ui.copy(paragraph)
 	ui.label(ui.sheet,"LENT BY "+ui.s.TOWNS[key/3].to_upper()+"    /    READ IN "+ui.s.TOWNS[key%3].to_upper(),16,ui.RED,true)
 	ui.copy(VOLUMES[key][1])
+	for choice in keeps:
+		if kept(choice[1])==key: ui.copy(INSCRIPTIONS[key])
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
 	if shelf.size()>1:

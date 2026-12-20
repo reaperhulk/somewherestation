@@ -163,7 +163,17 @@ func reading_route(ui,letters,booked: int) -> Array:
 		var row := ticket_row(ui,"The Traveling Shelf",count,6,room.LINES[booked],booked)
 		row.append(true)
 		return row
-	var tip := "Read all six books on the bench"
+	if count==6:
+		var choices: Array = room.return_options()
+		if booked in choices:
+			var ride := ticket_row(ui,"One to Keep",room.keeps.size(),3,room.LINES[booked],booked)
+			ride.append(true)
+			return ride
+		if room.keeps:
+			var hint := "Read the three inscriptions"
+			if choices: hint = "Choose a book for "+s.TOWNS[choices[0]/3]
+			return ["One to Keep",room.keeps.size(),3,"keeps",hint,"pass"]
+	var tip := "Choose One to Keep on the shelf   •   K"
 	if count<6:
 		var town: int = room.lender()
 		var options := PackedStringArray()

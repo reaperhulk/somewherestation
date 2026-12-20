@@ -804,6 +804,7 @@ func open(which: String):
 		"proof": s.register.proof.page(self,proof_cells)
 		"reading_room": s.register.proof.press.copy_61.room.page(self)
 		"pepper": s.register.proof.press.copy_61.room.serial(self)
+		"keeps": s.register.proof.press.copy_61.room.keeps_page(self)
 		"shelf": s.register.proof.press.copy_61.room.shelf_page(self)
 		"bookplate": s.register.proof.press.copy_61.room.read_page(self)
 		"copy_61": s.register.proof.press.copy_61.page(self)

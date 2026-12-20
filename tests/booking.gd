@@ -2209,4 +2209,67 @@ func check_shelf(letters,path: String):
 	case_key(KEY_R)
 	assert(not display.tune and not game.porch_music.playing)
 	assert(game.at_porch() and ui.page=="")
+	game.reset_view()
+	check_keeps(room,path)
 	DirAccess.remove_absolute(path)
+
+func check_keeps(room,path: String):
+	var s = ui.s
+	var stories = ui.notes.stories
+	var collections := {}
+	for mask in 8:
+		var bits := 0
+		for step in 3:
+			var choices: Array = room.return_options()
+			assert(choices.size()==2)
+			var key: int = choices[(mask>>step)&1]
+			var volume: int = room.kept(key)
+			assert(volume==room.reverse_fare(choices[1-((mask>>step)&1)]))
+			assert(volume%3==key/3 and room.INSCRIPTIONS.has(volume))
+			bits |= 1<<volume
+			room.keeps.append([s.day+step,key])
+		assert(room.return_options().is_empty())
+		collections[bits] = true
+		room.keeps.clear()
+	assert(collections.size()==8)
+	ui.open("shelf")
+	case_key(KEY_K)
+	for i in 3:
+		assert(ui.page=="keeps")
+		var key: int = room.return_options()[i%2]
+		case_key(KEY_1+i%2)
+		assert(ui.page=="pass_trips" and ui.shelf_trip and ui.pass_key==key)
+		if i==0:
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="keeps" and room.keeps.is_empty())
+			case_key(KEY_1)
+		press("Book both")
+		press("Fill tender")
+		assert(s.save_game(path,1)==OK)
+		var pending = preload("res://service.gd").new()
+		assert(pending.try_restore(path)==1)
+		var ticket: Array = stories.railway({"s":pending,"branch_jobs":ui.branch_jobs})
+		assert(ticket[0]=="One to Keep" and ticket.slice(6)==[room.LINES[key],key,true])
+		ui.close()
+		stories.resume(ui)
+		var quote: int = s.quote()
+		press("Scenic ride")
+		assert(room.keeps.size()==i+1 and room.keeps.back()==[s.day-1,key])
+		assert(room.dispatch_return==-1)
+		game._process(46.)
+		assert(s.register.total(0)==quote)
+		assert(s.save_game(path,1)==OK)
+		var restored = preload("res://service.gd").new()
+		assert(restored.try_restore(path)==1 and restored.register.proof.press.copy_61.room.keeps==room.keeps)
+		stories.resume(ui)
+	assert(ui.page=="keeps" and room.return_options().is_empty())
+	var saved: Array = room.keeps.duplicate(true)
+	var bad: Array = saved.duplicate(true)
+	bad[1][1] = bad[0][1]
+	room.restore_keeps(s,bad)
+	assert(room.keeps.is_empty())
+	room.restore_keeps(s,saved)
+	assert(room.keeps==saved)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="shelf")
+	ui.close()
