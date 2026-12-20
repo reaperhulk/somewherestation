@@ -95,6 +95,7 @@ func build(reduced: bool) -> ArrayMesh:
 	if not reduced:
 		for side in [-1,1]: feedwater(tool,side)
 		lamp_bezel(tool)
+		for side in [-1,1]: runner(tool,side)
 	tool.index()
 	return tool.commit()
 
@@ -134,6 +135,31 @@ func panel(tool: SurfaceTool, paint: String, a: Vector3, b: Vector3, c: Vector3,
 	tool.set_color(Color(paint).srgb_to_linear())
 	for point in [a,d,c,a,c,b] if reverse else [a,b,c,a,c,d]:
 		tool.add_vertex(point)
+
+# Fold a wear strip around the pilot. Both halves meet on the center
+# plane even though their outer edges sit forward of the shadow cores.
+func runner(tool: SurfaceTool, side: int):
+	var toe := Vector3(-2.18,.281,0)
+	var span := Vector3(.377,0,side*.657)
+	var front := Vector3(-.657,0,side*.377).normalized()
+	var profile := [[.016,.037,"54483d"],[.039,.037,"ba9d72"],[.046,.029,"372f2c"],
+		[.046,-.027,"897564"],[.036,-.038,BLACK],[.016,-.038]]
+	var inner := PackedVector3Array()
+	var outer := PackedVector3Array()
+	for row in profile:
+		var start := toe+Vector3.UP*float(row[1])
+		inner.append(start+Vector3.RIGHT*(row[0]/front.x))
+		outer.append(start+span+front*row[0]+span.normalized()*.021)
+	for k in profile.size()-1:
+		var facing := Vector3.UP if k==0 else (Vector3.DOWN if k==4 else front)
+		panel(tool,profile[k][2],inner[k],outer[k],outer[k+1],inner[k+1],facing)
+	panel(tool,STEEL,outer[0],outer[1],outer[4],outer[5],span)
+	panel(tool,STEEL,outer[1],outer[2],outer[3],outer[4],span)
+	# One peened stud per slat, seated through the iron.
+	var axes := Basis(front.cross(Vector3.UP),front,Vector3.UP)
+	for i in range(1,7):
+		var seat := Transform3D(axes,toe+span*(i/6.)+front*.045)
+		spin(tool,0.,[[0.,.017,BRONZE],[.009,.012,GILT],[.009,0.]],6,seat)
 
 func crown(z: float) -> Vector3:
 	return Vector3(1.,2.046-0.31*z*z,z)

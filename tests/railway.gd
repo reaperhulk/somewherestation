@@ -142,7 +142,10 @@ func check_trip():
 	assert(metal.distant.surface_get_material(0)==casting.surface_get_material(0))
 	var per_side := 136+48+60+96
 	var bezel := pipes+2*per_side
-	assert(brass.size()/3==bezel+24*18+8*18)
+	var runners := bezel+24*18+8*18
+	var strip := 14+6*18
+	assert(brass.size()/3==runners+2*strip)
+	var seam := {}
 	var screws := 0
 	var peak := 0.
 	var eaves := 0
@@ -160,6 +163,17 @@ func check_trip():
 				offset.y = 0.
 				assert(offset.length()>0.29 and offset.length()<0.302)
 				band |= 1<<posmod(floori(Vector2(offset.x,offset.z).angle()*16/TAU),16)
+			elif i>=runners*3:
+				var side := -1 if i<(runners+strip)*3 else 1
+				assert(v.y>=.242 and v.y<=.319 and v.z*side>=0. and absf(v.z)<.70)
+				var face := Vector3(-.657,0,side*.377).normalized()
+				var depth := face.dot(v-Vector3(-2.18,.281,0))
+				assert(depth>.015 and depth<.055)
+				if v.z==0.:
+					if side<0: seam[v] = false
+					else:
+						assert(seam.has(v))
+						seam[v] = true
 			elif i>=bezel*3:
 				var offset: Vector3 = v-metal.GLASS
 				var radial := Vector2(offset.z,offset.y)
@@ -193,6 +207,7 @@ func check_trip():
 				bolts[slot] += 1
 			else:
 				assert(v.y<2.28 and v.y>1.5 and absf(v.z)<0.3)
+	assert(seam.size()==6 and not false in seam.values())
 	assert(band==0xffff and screws==0xff)
 	assert(eaves==3 and is_equal_approx(peak,2.146))
 	for count in bolts: assert(count==18*3)
