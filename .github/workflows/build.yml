@@ -79,13 +79,44 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth mesa-vulkan-drivers ffmpeg
+      - name: Identify the Linux renderer
+        id: renderer
+        run: |
+          echo "MESA_SHADER_CACHE_DIR=$RUNNER_TEMP/railway-mesa" >> "$GITHUB_ENV"
+          # Mesa compiles native code for the runner's CPU. Keep incompatible
+          # instruction sets, driver builds and engine versions apart.
+          fingerprint=$(
+            {
+              "$HOME/.local/bin/godot" --version
+              dpkg-query -W mesa-vulkan-drivers 'libllvm*' | LC_ALL=C sort
+              grep -m1 '^flags' /proc/cpuinfo
+            } | sha256sum
+          )
+          echo "id=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+      - name: Reuse Linux shader caches
+        id: shaders
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/railway-mesa
+            ~/.local/share/godot/app_userdata/Somewhere Station/shader_cache
+          key: shaders-v1-${{ runner.arch }}-${{ steps.renderer.outputs.id }}-${{ hashFiles('project.godot', '**/*.gdshader', '**/*.gdshaderinc') }}
+          restore-keys: |
+            shaders-v1-${{ runner.arch }}-${{ steps.renderer.outputs.id }}-
       - name: Render the three presets and Linux release portraits
+        env:
+          MESA_SHADER_CACHE_SHOW_STATS: "true"
         if: env.FILMS_ONLY != 'true'
         run: |
           bash tests/light_preview.sh
           PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --presets-only --release
           python3 tests/review.py --preview
-          grep -h 'BENCH ' build/{eco,balanced,ultra}.log >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo 'Linux shader cache · ${{ steps.shaders.outputs.cache-hit == 'true' && 'exact match' || 'partial match or cold start' }}'
+            echo '```'
+            grep -hE '^BENCH |^disk shader cache:' build/{eco,balanced,ultra}.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the early comparison and music
         if: env.FILMS_ONLY != 'true'
         uses: actions/upload-artifact@v7.0.2

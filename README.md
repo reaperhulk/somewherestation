@@ -1196,6 +1196,10 @@ Ultra uses Forward+ with ambient occlusion, depth of field and 4× MSAA. Reflect
 
 ## Performance practice
 
+Linux CI reuses Mesa's disk cache and Godot’s compiled shaders on compatible runners. The key includes the engine, Mesa and LLVM packages, CPU flags, project settings and shader sources. On a shader edit, a compatible previous cache can seed the new one. Godot and Mesa check their own entries. The cache excludes saves, captures and the app bundle. Release portraits keep a separate temporary player profile.
+
+The preset logs report `warmup_ms` from engine startup to the twelfth benchmark frame, before writing the first PNG. This includes loading and rendering. `warmup_draw_pipelines` counts pipelines compiled at draw time up to that point. `trip_draw_pipelines` counts additional draw-time compilations in the following 90 frames. Check that number when investigating first-ride stutters. Neither count includes every background shader compilation. Compare startup times only on similar hardware with the same cache state.
+
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
 
 Cider Flats uses 4,086 terrain triangles, down from 5,940. The straight runs skip vertices on level ground while keeping every quarter-unit join to Cottonwood. A single 456-triangle water tower replaces the working parts in distant views. Zooming in or running the water service restores the full mechanism.

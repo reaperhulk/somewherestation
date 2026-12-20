@@ -127,6 +127,8 @@ var times := []
 var last := 0
 var peak_calls := 0
 var peak_faces := 0
+var warmup_ms := 0
+var warmup_draws := 0
 var capture_failed := false
 
 func _ready():
@@ -2892,6 +2894,11 @@ func benchmark():
 	focus.z = 1+6*sin(t*PI)
 	journey = t*0.4
 	var now := Time.get_ticks_usec()
+	if frame==12:
+		# Read before the first optional PNG write. Keep startup cost
+		# separate from the 90-frame trip and its percentile samples.
+		warmup_ms = Time.get_ticks_msec()
+		warmup_draws = int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
 	if frame>12:
 		times.append((now-last)/1000.0)
 		peak_calls = maxi(peak_calls,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
@@ -2902,5 +2909,8 @@ func benchmark():
 		last = Time.get_ticks_usec()
 	if frame==102:
 		times.sort()
-		print("BENCH preset=%d GPU=%s resolution=%s median_ms=%.2f p95_ms=%.2f peak_calls=%d peak_primitives=%d" % [quality,RenderingServer.get_video_adapter_name(),get_viewport().size,times[45],times[85],peak_calls,peak_faces])
+		var draws := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+		print("BENCH preset=%d GPU=%s resolution=%s warmup_ms=%d warmup_draw_pipelines=%d trip_draw_pipelines=%d median_ms=%.2f p95_ms=%.2f peak_calls=%d peak_primitives=%d" % [
+			quality,RenderingServer.get_video_adapter_name(),get_viewport().size,warmup_ms,
+			warmup_draws,draws-warmup_draws,times[45],times[85],peak_calls,peak_faces])
 		get_tree().quit(int(capture_failed))
