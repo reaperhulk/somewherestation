@@ -1189,6 +1189,7 @@ func open(which: String):
 		"halt":
 			s.juniper.page(self)
 		"badge": s.juniper.badge_page(self)
+		"calls","call_book": s.juniper.calls.page(self,previous)
 		"tags","tag_book": s.juniper.torn.page(self,previous)
 		"halt_note":
 			s.juniper.note(self)
@@ -1232,6 +1233,7 @@ func open(which: String):
 				if s.juniper.party()==4: progress = "Print   %d of 4"%s.juniper.signatures()
 				if s.juniper.badge: progress = "Badge   %d of 4"%s.juniper.pieces()
 				if s.juniper.pieces()==4: progress = "Torn tags   %d of 4"%s.juniper.torn.total()
+				if s.juniper.torn.total()==4: progress = "The last call   %d of 4"%s.juniper.calls.days.size()
 				button(sheet,"Juniper Halt    /    "+progress,open.bind("halt"),RED)
 			var switches := HBoxContainer.new()
 			sheet.add_child(switches)

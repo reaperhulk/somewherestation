@@ -610,6 +610,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","orchard",orchard.dates)
 		if orchard.count()==6: data.set_value("station","apple_tune",orchard.order)
 	if juniper.badge: data.set_value("station","juniper_badge",juniper.badge)
+	if juniper.calls.order:
+		data.set_value("station","juniper_calls",[juniper.calls.order,juniper.calls.days])
 	if juniper.torn.total() or juniper.torn.checked>=0:
 		data.set_value("station","juniper_tags",juniper.torn.dates+[juniper.torn.checked+1])
 	if juniper.signatures(): data.set_value("station","juniper_print",juniper.signed_on)
@@ -810,6 +812,7 @@ func try_restore(path: String) -> int:
 	juniper.restore_print(self,data.get_value("station","juniper_print",[]))
 	juniper.restore_badge(self,data.get_value("station","juniper_badge",[]))
 	juniper.torn.restore(self,data.get_value("station","juniper_tags",[]))
+	juniper.calls.restore(self,data.get_value("station","juniper_calls",[]))
 	done = state[3]
 	stamps = routes
 	var cornets = data.get_value("station","concert",[])

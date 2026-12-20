@@ -91,6 +91,7 @@ func booking(s) -> int:
 
 func work(i: int) -> String:
 	if i<0: return ""
+	if calls.pending()==i: return "Bring "+GUESTS[i]+" for the last call"
 	if torn.checked==i: return "Return the "+torn.ITEMS[i].to_lower()
 	if badge and not badge[i]: return GUESTS[i]+" brings the "+PIECES[i].to_lower()
 	if not dates[i]: return "Build the "+WORK[i].to_lower()
@@ -101,6 +102,7 @@ func work(i: int) -> String:
 # Snapshot before dispatch clears the fares and stamps today's visit.
 func load_name(i: int) -> String:
 	if i<0 or not work(i): return "Return visit"
+	if calls.pending()==i: return calls.VOICES[i]
 	if torn.checked==i: return torn.ITEMS[i]
 	if badge: return PIECES[i]
 	if not dates[i]: return WORK[i]
@@ -136,6 +138,9 @@ func dispatch(s, notes: Array):
 	if torn.checked==i:
 		torn.deliver(s,i,notes)
 		return
+	if calls.pending()==i:
+		calls.deliver(s,i,notes)
+		return
 	if dates[i]:
 		notes.append("Juniper Halt    •    Return visit")
 		return
@@ -148,7 +153,7 @@ func page(ui):
 	if not s.parcels.available(s):
 		ui.copy("Finish the donation or photograph before taking the long route.")
 	elif pieces()==4:
-		ui.copy(NAMES[namesake()]+" has found four things left on the train. Can you read the torn tags?" if torn.total()<4 else "Four things returned. The porter’s receipt has two muddy signatures.")
+		ui.copy(NAMES[namesake()]+" has found four things left on the train. Can you read the torn tags?" if torn.total()<4 else "The porter listens for the last train. Give him a tune to bring it home.")
 	elif party()==4:
 		if signatures()==4:
 			ui.copy("Four names under the picture. A fifth mark appears in the morning. Rosa measures it against the dog’s paw and decides to leave it.")
@@ -158,7 +163,12 @@ func page(ui):
 		ui.copy(FINISH[dates.find(dates.max())]+" Invite all four builders back for a picnic. Take each project’s train again.")
 	else:
 		ui.copy("Ten letters persuaded the railway to lay a platform on the far bend. Pick a project, book both fares and fill the tender. Come back here to take the long route.")
-	if pieces()==4: ui.button(ui.sheet,"Torn tags    /    %d of 4"%torn.total(),ui.open.bind("tags"))
+	if pieces()==4:
+		var papers := HBoxContainer.new()
+		ui.sheet.add_child(papers)
+		ui.button(papers,"Torn tags    /    %d of 4"%torn.total(),ui.open.bind("tags")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if torn.total()==4:
+			ui.button(papers,"The last call    /    %d of 4"%calls.days.size(),ui.open.bind("calls"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if booking(s)>=0:
 		ui.button(ui.sheet,"Run to Juniper    /    26½ seconds    •    +$%d"%s.quote(),ui.game.run_west.bind(true,true),ui.RED)
 	for i in 4:
@@ -216,6 +226,7 @@ const BADGE_STORY := [
 	"Will cuts a disc from a cracked pit lamp. One side still shines like the day he went underground."
 ]
 var badge := []
+var calls := preload("res://juniper_calls.gd").new()
 var torn := preload("res://torn_tags.gd").new()
 
 func pieces() -> int:

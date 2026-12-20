@@ -558,6 +558,16 @@ Book both fares, fill the tender and take that pair to Juniper. A local trip or 
 
 Choose **See receipt on the back of Rosa’s print** to visit the [paper copy](docs/receipt-back.png) at Juniper. It lists the day you returned each article and bears your porter’s name and two paw prints. Press **Space** to switch between the photograph and the receipt, **L** for [evening light](docs/receipt-night.png), **H** to hide the controls or **U** to reopen Torn tags. Completed saves get the receipt automatically.
 
+### The last call
+
+After returning all four pieces of luggage, choose **6 → Juniper Halt → The last call**. The four guests want to teach the porter a tune for the last train home. [Choose the order](docs/call-score.png) by moving around the square. Each row shares a passenger town and each column shares a freight town. Use every guest once, changing one booking between trips. You can read the notes with the sound off.
+
+Choose **Play the tune** to hear the parts you have picked. **Undo last part** lets you try another order until the first trip. The game saves a partial score. Choose **Preview train**, book both fares, fill the tender and take the train to Juniper. Other trains leave the score alone. The planner and Town work show the next guest.
+
+Each trip dates a bar of music. **Read the verses** brings back earlier stories. The last guest determines [how the evening ends](docs/call-finale.png). There are eight arrangements and four endings. [Hear Inez, Lila, Ben and Will in that order](docs/last-call.mp3).
+
+Run `python3 tests/porter_call.py` to regenerate the four one-second phrases and the original portrait call. After import, run `godot --write-movie build/last-call.avi --fixed-fps 24 -s tests/call_song.gd` to record the example through Godot’s mixer. The recording uses a blank frame.
+
 ### Juniper portrait detail
 
 Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/receipt.gd -- --integration` for day, evening, photograph and platform views on each preset. The test uses three- and four-digit return dates. The receipt uses one mesh and one texture for the printed form, signature and dates. Regenerate the texture with `python3 -P tests/receipt.py` using Pillow, DejaVu Serif and Liberation Serif, then import with mipmaps.

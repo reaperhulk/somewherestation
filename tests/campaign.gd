@@ -2873,6 +2873,45 @@ func check_torn_tags(trip, maker: int) -> bool:
 		assert(trip.juniper.torn.checked==-1 and trip.juniper.torn.total()==step+1)
 		assert(trip.juniper.torn.dates[i]==trip.day-1)
 	assert(trip.juniper.torn.next_case(trip.juniper)==-1)
+	assert(check_calls(trip,maker,1))
+	assert(check_calls(trip,maker,2))
+	return true
+
+func check_calls(source, maker: int, turn: int) -> bool:
+	assert(source.save_game(SLOT,1)==OK)
+	var trip = Service.new()
+	assert(trip.try_restore(SLOT)==1)
+	var plan := [maker,maker^turn,maker^3,maker^(3^turn)]
+	for step in 4:
+		var chapter = trip.juniper.calls
+		assert(chapter.fits(plan[step]))
+		chapter.order.append(plan[step])
+		assert(not chapter.fits(plan[step]) and not chapter.fits(plan[step]^3))
+		assert(trip.save_game(SLOT,1)==OK)
+		trip = Service.new()
+		assert(trip.try_restore(SLOT)==1 and trip.juniper.calls.order==plan.slice(0,step+1))
+	var music = trip.juniper.calls.tune()
+	assert(not music.loop and not music.shuffle and is_equal_approx(music.get_length(),4.))
+	for step in 4:
+		var chapter = trip.juniper.calls
+		var i: int = plan[step]
+		assert(chapter.pending()==i and music.get_list_stream(step)==chapter.CALLS[i])
+		var key: int = trip.juniper.KEYS[i]
+		var other: int = trip.juniper.KEYS[i^1]
+		assert(trip.book_pair(other/3,other%3) and trip.serve(2) and trip.dispatch(true)>0)
+		assert(trip.book_pair(key/3,key%3) and trip.serve(2) and trip.dispatch()>0)
+		assert(chapter.days.size()==step)
+		assert(trip.book_pair(key/3,key%3) and trip.serve(2) and trip.dispatch(true)>0)
+		assert(chapter.note(i) in trip.register.entries[0].notes)
+		assert(trip.save_game(SLOT,1)==OK)
+		trip = Service.new()
+		assert(trip.try_restore(SLOT)==1 and trip.juniper.calls.days.size()==step+1)
+		assert(trip.juniper.calls.days.back()==trip.day-1)
+	assert(trip.juniper.calls.pending()==-1)
+	for bad in [[[1,2],[]],[[1,1],[]],[[4],[]],[plan,[trip.day]],[[0],[1]],[plan,[trip.day-2]],["x",[]],[plan,[1,2]]]:
+		var rejected = preload("res://juniper_calls.gd").new()
+		rejected.restore(trip,bad)
+		assert(rejected.order.is_empty())
 	return true
 
 func check_orchard() -> bool:
