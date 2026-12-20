@@ -1679,6 +1679,22 @@ The test compares camera and shadow geometry separately across all presets in da
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration
 ```
 
+The Silver Bend clinic, garden, fountain and bandstand close-ups also use the shorter shadow range. At distances above 2 and up to 7.5 units, the sun covers 12 units on Eco and Balanced and 18 on Ultra. This gives the porch and garden sharper shadows on Eco. When you orbit toward the valley, distant shadows fade earlier. Zoom out beyond 7.5 units to restore valley coverage.
+
+Each row sums eight frames, one daylight and one dusk view at each of the four stops on the square, at 960 × 540 on Linux software Vulkan. All 24 comparisons kept the same visible draw calls and primitive counts. Only shadow submissions decreased. Frame rates on Apple Silicon require separate measurements.
+
+| Preset | Total draw calls | Shadow primitives | Total primitives | Reduction in total primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Eco | 230 → 221 | 188,010 → 175,214 | 553,046 → 540,250 | 2.3% |
+| Balanced | 296 → 221 | 350,799 → 175,214 | 731,259 → 555,674 | 24.0% |
+| Ultra | 401 → 292 | 605,308 → 343,981 | 994,512 → 733,185 | 26.3% |
+
+To repeat the Silver Bend comparison and save the image pairs, run
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration --square
+```
+
 The Red Bluff pipes share one turned profile. Each instance swings about its own suspension point. The brushed brass uses the same noise texture as the painted frame. The enamel diamonds follow the pattern on the crossbar. The completed rack has 1,188 triangles across two batches, down from 1,252. At 960 × 540 the close-up kept nine visible draw calls on all three presets in daylight and at dusk. Beyond 30 units the sound continues while the animation skips transform updates. At 60 simulated steps per second, replacing seven parts per pipe with one reduced transform updates from 1,911 to 273 for a three-note arrival and from 3,374 to 482 for a six-note recital. The railway suite compares each pipe angle against the full motion at 12, 60 and 120 steps per second. Mac frame rates still require hardware measurements.
 
 The nine crate labels and their destination tags share one surface and one texture. Each tag uses five vertices and three triangles. A full stack has 81 vertices and 45 triangles. The lettering comes from the town names at the top of the original labels. With the controls hidden, a 1280 × 720 Linux software Vulkan capture stayed at 21 draw calls as the stack went from zero to nine tags. The primitive count rose from 66,560 to 66,587.

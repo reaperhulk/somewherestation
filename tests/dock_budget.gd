@@ -22,6 +22,8 @@ func run():
 	game.set_process(false)
 	var s = game.service
 	s.stamps = [3,3,3]
+	var square := "--square" in OS.get_cmdline_user_args()
+	if square: s.seeds.dates = [9,10,11,12]
 	s.day = 16
 	s.level = 3
 	s.bluff_street.dates = [4,5,6,7,8]
@@ -34,8 +36,13 @@ func run():
 	Engine.time_scale = 0.
 	paused = true
 	print("Columns: visible calls, visible primitives, shadow calls, shadow primitives")
-	for shot in ["whole","chimes","west","east","lift"]:
+	var shots := ["clinic","garden","fountain","band"] if square else ["whole","chimes","west","east","lift"]
+	for shot in shots:
 		match shot:
+			"clinic": game.bend_stop.clinic_view(game)
+			"garden": s.seeds.visit(game,true)
+			"fountain": game.bend_stop.fountain_view(game)
+			"band": game.bend_stop.watch(game)
 			"whole": game.whole_line()
 			"chimes":
 				game.bluff.ring(game)

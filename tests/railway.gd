@@ -1345,7 +1345,11 @@ func check_lanterns(game) -> bool:
 			game.frame_shadows()
 			assert(game.sun.directional_shadow_max_distance==span)
 		var chart = game.desk.ride_map
-		for target in [chart.WEST,chart.EAST,chart.LIFT]:
+		var square := preload("res://silver_plaza.gd").SQUARE
+		for target in [chart.WEST,chart.EAST,chart.LIFT,game.view_book.CLINIC_FOCUS,
+				preload("res://seed_bench.gd").CLINIC+Vector3.UP*.712,
+				preload("res://fountain.gd").CENTER+Vector3.UP*.82,
+				square+Vector3(0,1.14,.42)]:
 			game.focus = target
 			game.distance = 7.5
 			game.update_view()
