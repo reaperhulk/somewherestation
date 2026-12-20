@@ -2,6 +2,12 @@ name: Railway
 on:
   push:
     branches: [main]
+    # Reuse published captures for visual review. These files do not ship.
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "tests/contact_sheet.py"
+      - ".github/workflows/compare.yml"
   pull_request:
   workflow_dispatch:
     inputs:

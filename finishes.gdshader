@@ -1137,34 +1137,40 @@ void fragment(){
 		// smokebox has a graphite finish and two rings of rivets.
 		float smoke = 1.-smoothstep(-0.90,-0.86,x);
 		float seat = smoothstep(0.016,0.057,band);
-		float bead = 1.-smoothstep(0.002-aa,0.004+aa,abs(band-0.036));
-		float ring = min(abs(x+1.475),abs(x+0.946));
-		vec2 stud = vec2(ring,(fract(object_p.z*32.+0.5)-0.5)*0.0844);
-		float r = length(stud);
-		float bolt = 1.-smoothstep(0.010-aa,0.014+aa,r);
-		// One hexagonal washout plug per panel on each side.
-		vec2 q = vec2(x+1.14-0.52*clamp(round(pitch-0.5),0.,2.),y+0.055);
-		vec2 h = abs(q);
-		float hex = max(h.x,dot(h,vec2(0.5,0.866)));
-		float plug = 1.-smoothstep(0.021-aa,0.024+aa,hex);
-		float collar = 1.-smoothstep(0.031-aa,0.036+aa,length(h));
-		float brass = max(plug,bead*0.67)*fine;
 		vec3 shell = mix(vec3(0.025,0.041,0.047),vec3(0.054,0.049,0.044),smoke);
 		shell *= (0.63+wear*0.72)*(0.58+0.42*seat);
 		shell *= 1.-0.53*smoothstep(0.22,0.42,y)*smoke;
-		shell *= 1.-0.68*collar*fine;
-		shell *= 1.-0.69*(1.-smoothstep(0.014,0.025,r))*fine;
-		shell += vec3(0.125,0.092,0.067)*bolt*fine*(1.+clamp(y*0.7,-0.3,0.3));
-		paint = mix(shell,vec3(0.67,0.325,0.074)*(0.75+0.25*wear),brass);
-		// Water streaks run down from washout plugs. Keep brass and
-		// narrow painted lines clean, even at the smokebox end.
-		float drip = (1.-smoothstep(.005,.032,abs(q.x+.009*(wear-.5))))
-			*smoothstep(.02,.06,-q.y)*(1.-smoothstep(.09,.29,-q.y));
-		float oxide = smoothstep(.49,.93,surface.a)*(.23+.51*smoke);
-		float stain = (oxide+.48*drip)*(1.-brass)*fine;
-		float rule = (1.-smoothstep(.001-aa,.002+aa,abs(band-.049)))*fine*(1.-smoke);
-		paint = mix(paint,vec3(.102,.041,.014),stain);
-		paint += vec3(.26,.126,.034)*rule;
+		// Below the existing detail cutoff only graphite, seat shading
+		// and rolled grain contribute. Keep derivatives above the branch.
+		float stain = 0.;
+		paint = shell;
+		if (fine>0.) {
+			float bead = 1.-smoothstep(0.002-aa,0.004+aa,abs(band-0.036));
+			float ring = min(abs(x+1.475),abs(x+0.946));
+			vec2 stud = vec2(ring,(fract(object_p.z*32.+0.5)-0.5)*0.0844);
+			float r = length(stud);
+			float bolt = 1.-smoothstep(0.010-aa,0.014+aa,r);
+			// One hexagonal washout plug per panel on each side.
+			vec2 q = vec2(x+1.14-0.52*clamp(round(pitch-0.5),0.,2.),y+0.055);
+			vec2 h = abs(q);
+			float hex = max(h.x,dot(h,vec2(0.5,0.866)));
+			float plug = 1.-smoothstep(0.021-aa,0.024+aa,hex);
+			float collar = 1.-smoothstep(0.031-aa,0.036+aa,length(h));
+			float brass = max(plug,bead*0.67)*fine;
+			shell *= 1.-0.68*collar*fine;
+			shell *= 1.-0.69*(1.-smoothstep(0.014,0.025,r))*fine;
+			shell += vec3(0.125,0.092,0.067)*bolt*fine*(1.+clamp(y*0.7,-0.3,0.3));
+			paint = mix(shell,vec3(0.67,0.325,0.074)*(0.75+0.25*wear),brass);
+			// Water streaks run down from washout plugs. Keep brass and
+			// narrow painted lines clean, even at the smokebox end.
+			float drip = (1.-smoothstep(.005,.032,abs(q.x+.009*(wear-.5))))
+				*smoothstep(.02,.06,-q.y)*(1.-smoothstep(.09,.29,-q.y));
+			float oxide = smoothstep(.49,.93,surface.a)*(.23+.51*smoke);
+			stain = (oxide+.48*drip)*(1.-brass)*fine;
+			float rule = (1.-smoothstep(.001-aa,.002+aa,abs(band-.049)))*fine*(1.-smoke);
+			paint = mix(paint,vec3(.102,.041,.014),stain);
+			paint += vec3(.26,.126,.034)*rule;
+		}
 		wear = clamp(wear+.12*seat-.3*stain,.08,.96);
 		ALBEDO = paint*(0.68+0.44*wear);
 	} else if (material< -10.5) {

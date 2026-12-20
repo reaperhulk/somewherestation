@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, tickets, engine, presets]
+        options: [porches, edition, tickets, engine, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -21,8 +21,12 @@ jobs:
   compare:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(github.event_name == 'push' && '["porches","engine","presets","tickets"]' || '["requested"]') }}
     env:
-      GROUP: ${{ inputs.group || 'porches' }}
+      GROUP: ${{ inputs.group || matrix.group }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -36,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GROUP" in
-            porches|tickets) name=Linux-reading-rooms ;;
+            porches|edition|tickets) name=Linux-reading-rooms ;;
             engine|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
@@ -65,9 +69,14 @@ jobs:
         run: |
           /usr/bin/python3 -c "import PIL.Image" || (sudo apt-get update -qq && sudo apt-get install -y python3-pil)
           /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview
+          if [[ "$GROUP" == porches ]] && unzip -Z1 captures.zip | grep -Fxq porch-edition.png; then
+            /usr/bin/python3 tests/contact_sheet.py edition captures.zip --output edition.jpg --log-preview
+          fi
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: comparison-${{ env.GROUP }}
-          path: comparison.jpg
+          path: |
+            comparison.jpg
+            edition.jpg
           if-no-files-found: error
           compression-level: 0

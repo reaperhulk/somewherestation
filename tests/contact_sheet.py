@@ -13,6 +13,7 @@ from PIL import Image, ImageChops, ImageStat
 
 GROUPS = {
     "porches": [f"reading-{site}-{light}" for site in range(3) for light in range(2)],
+    "edition": ["porch-edition"],
     "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
     "engine": ["engine", "cab", "office-day", "office-dusk"],
     "presets": [f"view-{tier}-{frame}" for tier in range(3) for frame in (12, 102)],
@@ -42,6 +43,9 @@ def load_frame(source, name):
 
 def compare(source, group, width):
     names = GROUPS[group]
+    if len(names) == 1:
+        # Keep fine lettering at native resolution in the single-frame review.
+        return load_frame(source, names[0])
     height = width * 9 // 16
     sheet = Image.new("RGB", (2 * width, height * (len(names) // 2)), "#221c19")
     for index, name in enumerate(names):
