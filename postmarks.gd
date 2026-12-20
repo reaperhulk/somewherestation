@@ -12,6 +12,7 @@ const CARDS := [
 	["The last bar","Mr. Bell’s mother writes again. This time she encloses the last bar of the tune. He has been finishing it wrong since he was ten."]
 ]
 var mask := 0
+var rounds := preload("res://round_letters.gd").new()
 
 func count() -> int:
 	var n := 0

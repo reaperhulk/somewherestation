@@ -98,6 +98,10 @@ func effects(s, p: int, f: int) -> Array:
 	if s.carries_mail(p):
 		result.append("Postage +$%d"%s.POSTAGE)
 		if s.postmarks.fresh(s,p,f): result.append("New postmark")
+		var round_book = s.postmarks.rounds
+		if round_book.pending(s,p,f):
+			var moving_bag: bool = round_book.transfer(p)
+			result.push_front(("Move the bag    /    " if moving_bag else "")+round_book.hint())
 	if s.mail_open and (s.mail_town<0 or s.carries_mail(p)):
 		result.append("Next bag for "+s.TOWNS[f])
 	for kind in 2:
@@ -132,6 +136,7 @@ func juniper_job(s, key: int) -> String:
 	return s.juniper.work(s.juniper.KEYS.find(key))
 
 func tag(s, p: int, f: int) -> String:
+	if s.postmarks.rounds.pending(s,p,f): return "Round letter"
 	if s.introductions.rides(s,p,f):
 		return "Carriage"
 	if s.picnic.matches(s,p,f):

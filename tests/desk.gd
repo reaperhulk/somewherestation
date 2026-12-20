@@ -3090,6 +3090,7 @@ func run():
 	await check_connections()
 	await check_cider_cart()
 	await check_west_invitations()
+	await check_round_letters()
 	await check_red_bluff()
 	await check_town_tunes()
 	await check_east_notes()
@@ -6724,6 +6725,78 @@ func check_lamp_players():
 	press("Stop music")
 	case_key(KEY_ESCAPE)
 	game.muted = quiet
+
+func check_round_letters():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.celebrated = true
+	s.stamps = [3,3,3]
+	s.level = 4
+	s.day = 40
+	s.mail_open = true
+	s.mail_town = 1
+	s.replies = 7
+	s.postmarks.mask = 511
+	game.build_shop(4)
+	game.scenery.show_mail(3,511)
+	game.refresh()
+	var letters = s.postmarks.rounds
+	case_key(KEY_D,true)
+	case_key(KEY_LEFT)
+	case_key(KEY_ENTER)
+	assert(ui.page=="postmarks")
+	press("Round-robin letters")
+	await capture("round-index")
+	press("Edith    /    The spare key")
+	press("Put in the mailbag")
+	assert(letters.active==0)
+	await capture("round-transfer")
+	press("Preview the bag transfer")
+	assert(ui.planner.selected==3 and "Move the bag" in ui.planner.notes.text)
+	press("Book this trip")
+	ui.choose(2)
+	ui.choose(3)
+	game._process(14.1)
+	assert(s.mail_town==0 and letters.dates[0].is_empty())
+	for leg in 3:
+		ui.open("postmarks")
+		press("Round-robin letters")
+		assert(root.gui_get_focus_owner().text.begins_with("Edith    /    The spare key"))
+		if leg==1:
+			press("Inés    /    The first frost")
+			press("Switch to this letter")
+			assert(letters.active==3 and letters.dates[0].size()==1)
+			case_key(KEY_ESCAPE)
+			press("Edith    /    The spare key")
+			press("Switch to this letter")
+		else: press("Edith    /    The spare key")
+		if leg==2: await capture("round-letter")
+		press("Preview the next train")
+		assert(ui.planner.selected==letters.leg(0,leg) and "The spare key" in ui.planner.notes.text)
+		if leg==1: await capture("round-plan")
+		press("Book this trip")
+		ui.choose(2)
+		ui.choose(3)
+		assert(game.moving and letters.dates[0].size()==leg+1)
+		assert(game.scenery.glass.get_shader_parameter("round_letters")==0)
+		game._process(14.1)
+	assert(letters.active==-1 and letters.stars()==1 and s.mail_town==0)
+	assert(game.scenery.glass.get_shader_parameter("round_letters")==1)
+	case_key(KEY_O)
+	assert(ui.page=="round_letter" and ui.round_page==0)
+	await capture("round-finish")
+	press("Visit the gold seal")
+	assert(game.focus==ui.guide.seal_center(9))
+	game.scenery.show_mail(3,511,63)
+	ui.controls.hide()
+	game.update_view()
+	await capture("round-gold")
+	game.toggle_sound()
+	for frame in 4: await process_frame
 
 func check_red_bluff():
 	game.free()

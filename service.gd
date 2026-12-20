@@ -445,6 +445,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 				else:
 					last_report += ("    " if last_report else "")+"Mail delivered to "+TOWNS[town]+"."
 				var receipt: String = "Mail delivered to "+TOWNS[town]+(" with a new reply." if not (replies & (1<<town)) else ".")
+				postmarks.rounds.deliver(self,notes)
 				if postmarks.fresh(self,town,manifest[1]):
 					var key: int = 3*town+manifest[1]
 					postmarks.mask |= 1<<key
@@ -688,6 +689,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","specials",introductions.punched)
 	data.set_value("station","editions",district.printed)
 	data.set_value("station","clippings",district.clippings.sent)
+	if postmarks.mask==511:
+		data.set_value("station","rounds",[postmarks.rounds.active]+postmarks.rounds.dates)
 	if postmarks.mask: data.set_value("station","postmarks",postmarks.mask)
 	if mail_open:
 		data.set_value("station","mail",[mail_town,replies])
@@ -916,6 +919,7 @@ func try_restore(path: String) -> int:
 			replies = mail[1]
 			if replies==7:
 				postmarks.restore(data.get_value("station","postmarks",0))
+				postmarks.rounds.restore(self,data.get_value("station","rounds",[]))
 				hotel.restore(data.get_value("station","hotel",[]))
 				hotel.restore_work(data.get_value("station","workroom",[]))
 	if hotel.signatures()==3:

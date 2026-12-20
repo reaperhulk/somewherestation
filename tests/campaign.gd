@@ -2391,6 +2391,37 @@ func check_marks(s) -> bool:
 		assert(s.save_game(path,1)==OK and s.restore(path)==1)
 		assert(s.postmarks.count()==i+2 and s.mail_town==key%3)
 	assert(s.postmarks.mask==511)
+	var visit_days := {}
+	for i in [4,3,0,5,2,1]:
+		s.postmarks.rounds.active = i
+		for step in 3:
+			var book = s.postmarks.rounds
+			assert(book.active==i and book.dates[i].size()==step)
+			var key: int = book.leg(i,step)
+			if step==1:
+				var detour: int = 3-s.mail_town-key%3
+				assert(s.book_pair(s.mail_town,detour) and s.dispatch()>0)
+				assert(book.dates[i].size()==step)
+			if key/3!=s.mail_town:
+				assert(book.next(i,s.mail_town)==s.mail_town*3+key/3)
+				assert(s.book_pair(s.mail_town,key/3) and s.dispatch()>0)
+				assert(book.dates[i].size()==step)
+			assert(book.pending(s,key/3,key%3))
+			assert(s.book_pair(key/3,key%3))
+			var price: int = s.quote()
+			var day: int = s.day
+			assert(s.dispatch()==price and book.dates[i][step]==day)
+			assert(book.note(i,step) in s.register.entries[0].notes)
+			assert(not visit_days.has(day))
+			visit_days[day] = true
+			assert(s.save_game(path,1)==OK and s.restore(path)==1)
+			assert(s.postmarks.rounds.dates==book.dates and s.postmarks.rounds.active==book.active)
+		assert(s.postmarks.rounds.active==-1 and s.postmarks.rounds.stars() & (1<<i))
+	assert(visit_days.size()==18 and s.postmarks.rounds.stars()==63)
+	for bad in [null,[2],[-1,[],[],[],[],[],[s.day]],[-1,[4],[4],[],[],[],[]],[0,[1,2,3],[],[],[],[],[]],[-1,[s.day-1],[],[],[],[],[]]]:
+		var rejected = preload("res://round_letters.gd").new()
+		rejected.restore(s,bad)
+		assert(rejected.active==-1 and rejected.dates==[[],[],[],[],[],[]])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true
 

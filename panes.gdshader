@@ -12,6 +12,7 @@ uniform sampler2D cider_window : source_color, filter_linear_mipmap, repeat_disa
 uniform int bottles = 0;
 uniform vec3 charts;
 uniform int postmarks = 0;
+uniform int round_letters = 0;
 varying vec2 pane;
 varying vec2 extent;
 varying float warmth;
@@ -232,6 +233,19 @@ void fragment() {
 			if (award) {
 				dye = vec3(0.49,0.115,0.016);
 				gem = 1.-smoothstep(0.032-blur,0.046+blur,min(abs(at.x),abs(at.y))+r*0.21);
+			}
+			if (award && round_letters!=0) {
+				// Two points per writer, clockwise from the top.
+				for (int i=0; i<6; i++) {
+					if ((round_letters & (1<<i))==0) { continue; }
+					float angle = float(i)*1.04719755;
+					vec2 local = at-vec2(sin(angle),cos(angle))*.165;
+					float dot_r = length(local);
+					float spot = 1.-smoothstep(.028-blur,.042+blur,dot_r);
+					gem = mix(gem,1.-smoothstep(.012,.03,dot_r),spot);
+					rim *= 1.-spot;
+					dye = mix(dye,vec3(.08,.025,.012),spot);
+				}
 			}
 			vec3 seal = mix(dye,vec3(0.97,0.66,0.23),max(rim,gem));
 			ALBEDO = mix(ALBEDO,seal,disk);

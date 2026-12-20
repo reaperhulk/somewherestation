@@ -106,6 +106,7 @@ var register_tab := 0
 var cider_pick := -1
 var cider_message := ""
 var postmark := 0
+var round_page := 0
 var cab_leaf := 0
 var cab_return := ""
 var reading_index := false
@@ -495,6 +496,11 @@ func update():
 		elif (s.done&3) in [1,2]:
 			var other := 1 if s.done&1 else 0
 			hint = "Open %s. Choose %s for a stamp or connect two towns."%[s.TASKS[other],s.TOWNS[s.manifest[1-other]]]
+	if not game.moving and s.postmarks.mask==511 and s.district.pledge<0 and not (s.done&3):
+		var rounds = s.postmarks.rounds
+		var letter: int = rounds.current(s.day)
+		if letter>=0:
+			hint = rounds.TITLES[letter]+"    •    "+("Home again" if rounds.active<0 else ("%d of 3"%rounds.dates[letter].size()))+"    /    O to read"
 	if not game.moving and s.letters.draft>=0 and s.district.pledge<0:
 		var draft: int = s.letters.draft
 		if s.letters.rides(s,s.manifest[0],s.manifest[1]):
@@ -826,6 +832,10 @@ func open(which: String):
 			button(sheet,"Back to the guestbook",open.bind("guestbook"),INK)
 		"postmarks":
 			cab_cells = mark_album(previous)
+		"round_letters":
+			s.postmarks.rounds.index(self)
+		"round_letter":
+			s.postmarks.rounds.page(self)
 		"postcard":
 			mark_card()
 		"mail":
@@ -1337,6 +1347,8 @@ func open(which: String):
 		var tales = s.charter.tales
 		var row: int = tales.issues(tales.TALES[tale_index][2]).find(tale_index)
 		choices[row].grab_focus()
+	elif page=="round_letters":
+		choices[round_page if previous=="round_letter" else maxi(0,s.postmarks.rounds.active)].grab_focus()
 	elif page=="postmarks":
 		focus_grid(cab_cells,choices)
 		cab_cells[postmark].grab_focus()
@@ -4283,7 +4295,8 @@ func mark_album(previous: String) -> Array:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cells.append(cell)
 	if plan.x<0:
-		copy("All nine cards are in. Edith fixes a gold seal to the last sash. “For the one who always knew where to send us.”")
+		copy("Edith fixes a gold seal to the last sash. “For the one who always knew where to send us.”")
+		button(sheet,"Round-robin letters    /    %d of 6"%book.rounds.count(),open.bind("round_letters"),RED)
 	elif s.district.pledge>=0:
 		copy("Donated trains leave the mail at the depot. Finish the donation or cancel it in Town.")
 	else:

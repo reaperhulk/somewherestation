@@ -990,6 +990,14 @@ The highlighted train starts a shortest route through the missing marks. **Previ
 
 Press **Shift D** to see the seals across the top of the ticket window. The first three panes stand for Red Bluff, Cottonwood and Silver Bend passengers. Within each pane the three positions follow the same order for freight. Collect all nine marks to earn Edith’s gold seal in the last pane. Click a seal or use **← / →** and **Return** to read its card. **Esc** returns to that seal. The gold seal opens the full album.
 
+### Round-robin letters
+
+Once all nine postmarks are in, press **O** from the station or trip planner. You can also choose **Round-robin letters** in the postmark album. Edith, Inés and Mr. Bell have each started [two letters](docs/round-index.png). Each goes around the valley and back to its writer. Choose **Put in the mailbag**, then preview the next train. The planner shows the matching passenger and freight fares.
+
+For [The spare key](docs/round-letter.png), begin with the Red Bluff bag. Send Red Bluff passengers with Cottonwood freight, then Cottonwood passengers with Silver Bend freight. Silver Bend passengers and Red Bluff freight bring the answer home. Each delivery adds a dated passage. Press **O** to read the letter after each trip.
+
+If the bag is elsewhere, **Preview the bag transfer** shows how to bring it back. A donation leaves the mail at the depot. You can switch letters, put one aside or take unrelated trips without losing a passage. Each finished letter adds a point to [Edith’s gold seal](docs/round-gold.png). Open any finished letter to visit it.
+
 ### The Copper Hotel
 
 Collect all three railway mail replies, then choose **Town → Copper Hotel**. Furnish upstairs rooms in any order. Each room needs a single investment and can host as many stays as you like.

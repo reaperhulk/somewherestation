@@ -536,7 +536,8 @@ func cutaway(enabled: bool, keep_platform := true):
 
 # The cabinet and each stack of letters occupy successive ranges at the
 # end of the depot box batch. Reveal them without rebuilding the railway.
-func show_mail(count: int, marks := 0):
+func show_mail(count: int, marks := 0, stars := 0):
+	glass.set_shader_parameter("round_letters",stars)
 	glass.set_shader_parameter("postmarks",marks)
 	mail_level = 1+count
 	if not cut_open:

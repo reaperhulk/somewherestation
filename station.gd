@@ -240,7 +240,7 @@ func _ready():
 				quality = 1
 				unreadable = FileAccess.file_exists(SAVE) or FileAccess.file_exists(RECOVERY)
 		if service.mail_open:
-			scenery.show_mail(service.replies_count(),service.postmarks.mask)
+			scenery.show_mail(service.replies_count(),service.postmarks.mask,service.postmarks.rounds.stars())
 		scenery.show_lamps(service.stars)
 		semaphores.install(path,service.line.built)
 		if service.garden.funded:
@@ -1444,6 +1444,10 @@ func _unhandled_input(event):
 				desk.open("stars" if desk.s.stars.chart>=0 else "projects")
 			elif desk.page=="scales":
 				desk.leave_scales()
+			elif desk.page=="round_letter":
+				desk.open("round_letters")
+			elif desk.page=="round_letters":
+				desk.open("postmarks")
 			elif desk.page=="postcard":
 				desk.open("postmarks")
 			elif desk.page=="postmarks":
@@ -1551,6 +1555,12 @@ func _unhandled_input(event):
 			return
 		if desk.page in ["planner","tomorrow"] and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.planner.connect_town(desk,event.keycode-KEY_1)
+			return
+		if event.keycode==KEY_O and desk.page in ["","planner"] and not moving and desk.controls.visible and service.postmarks.mask==511 and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var book = service.postmarks.rounds
+			var current: int = book.current(service.day)
+			if current>=0: book.read(desk,current)
+			else: desk.open("round_letters")
 			return
 		if event.keycode==KEY_C and desk.page=="planner" and service.celebrated:
 			desk.open("cab_index")
@@ -1926,6 +1936,14 @@ func clock_view():
 	distance = 0.96 # On the platform side of the coach, clear of its window posts.
 	pitch = 0.06
 	yaw = -0.34 if keeper else -0.16
+	update_view()
+
+func seal_view():
+	reset_view()
+	focus = desk.guide.seal_center(9)
+	distance = .97
+	pitch = .02
+	yaw = -1.55
 	update_view()
 
 func sorting_view():
@@ -2951,7 +2969,7 @@ func _process(delta):
 			journey = 0
 			moving = false
 			if service.mail_open:
-				scenery.show_mail(service.replies_count(),service.postmarks.mask)
+				scenery.show_mail(service.replies_count(),service.postmarks.mask,service.postmarks.rounds.stars())
 			if service.fair.built[2]:
 				scenery.crane.start()
 			scenery.show_lamps(service.stars)
