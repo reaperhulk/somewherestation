@@ -465,6 +465,7 @@ func check_trip():
 		assert(check_trucks(game,3))
 		if item==0: assert(check_swivels(game))
 	assert(check_north_trucks(game))
+	assert(check_mail_cart(game))
 	# On a combined trip the book rides on the cider cask. The first
 	# shipment and the third cart's return tray stay in place.
 	game.cargo.prepare("Survey stakes",2,0,1)
@@ -841,6 +842,32 @@ func check_depot(scenery):
 		elif batch==scenery.platform.parts[2]:
 			expected = batch.instance_count-7
 		assert(batch.visible_instance_count==expected)
+
+func check_mail_cart(game) -> bool:
+	var cargo = game.cargo
+	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	var bed := AABB(Vector3(-.29,-.281,-.328),Vector3(.58,.701,.656))
+	for id in 12:
+		cargo.prepare("Survey stakes",-1,-1,-1,id)
+		assert(cargo.packet==id and cargo.actors.size()==3 and cargo.lines.size()==3)
+		assert(cargo.actors[2][2].size()<=38)
+		for piece in cargo.actors[2][2]:
+			var pose: Transform3D = piece[2]
+			if pose.origin.y>=-.28: assert(bed.encloses(pose*unit),str(id," ",pose))
+		if not id: assert(check_trucks(game,3))
+	var nodes: int = cargo.get_child_count()
+	for item in 6:
+		cargo.prepare("Survey stakes",2,item,1)
+		var original: Array = cargo.actors[2][2]
+		cargo.prepare("Survey stakes",2,item,1,4)
+		assert(cargo.get_child_count()==nodes and cargo.actors.size()==3)
+		var shared: Array = cargo.actors[2][2]
+		assert(shared.size()==original.size()+5)
+		for piece in original:
+			assert(shared.any(func(part): return part[0]==piece[0] and part[2]==piece[2] and part[3]==piece[3]))
+	cargo.prepare("Survey stakes")
+	assert(cargo.actors.size()==2 and cargo.packet==-1)
+	return true
 
 func check_north_trucks(game) -> bool:
 	var unit := AABB(-Vector3.ONE*0.5,Vector3.ONE)

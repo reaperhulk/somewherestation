@@ -30,7 +30,7 @@ var selected := -1
 func total() -> int:
 	return dates[0].size()+dates[1].size()+dates[2].size()
 
-func destination(i: int, step: int) -> int:
+static func destination(i: int, step: int) -> int:
 	return 2*((step+int(i==1))%2)
 
 func key(i: int) -> int:
@@ -45,12 +45,16 @@ func ready(s, i: int) -> bool:
 func matches(s) -> bool:
 	return ready(s,selected) and s.manifest==[key(selected)/3,key(selected)%3]
 
+func packet(s) -> int:
+	if not matches(s) or s.district.pledge>=0 or s.album.selected>=0: return -1
+	return selected*4+dates[selected].size()
+
 func stamp(s) -> String:
-	if not matches(s) or s.district.pledge>=0 or s.album.selected>=0: return "Red Bluff and Silver Bend"
-	var packet := address(s,selected,dates[selected].size())
+	if packet(s)<0: return "Red Bluff and Silver Bend"
+	var label := address(s,selected,dates[selected].size())
 	dates[selected].append(s.day)
 	selected = -1
-	return packet
+	return label
 
 func restore(s, raw: Variant, seal: Variant):
 	if s.level<2 or not s.stamps[2] or not raw is Array or raw.size()!=3: return
@@ -94,12 +98,14 @@ func read(ui, i: int):
 
 func seal(ui, i: int):
 	selected = i
+	ui.game.sync_platform()
 	ui.game.store_progress()
 	ui.open("canyon_letter")
 
-func book(ui, i: int):
+func book(ui, i: int, watch := false):
 	preload("res://planner.gd").reserve_plan(ui,key(i),-1,false)
-	ui.open("canyon_letter")
+	if watch: ui.game.platform_view(2)
+	else: ui.open("canyon_letter")
 
 func fill(ui):
 	ui.game.act(2)
@@ -150,7 +156,11 @@ func chapter(ui, i: int):
 			if s.album.selected>=0 or s.district.pledge>=0: ui.copy("Finish the photograph or donation first.")
 			elif not matches(s):
 				if s.done&3: ui.copy("Booking both fares replaces your current tickets.")
-				ui.button(ui.sheet,"Book both fares    /    "+s.TOWNS[key(i)/3]+" passengers",book.bind(ui,i),ui.RED)
+				var row := HBoxContainer.new()
+				ui.sheet.add_child(row)
+				ui.button(row,"Book both fares    /    "+s.TOWNS[key(i)/3]+" passengers",book.bind(ui,i),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if s.manifest[1]!=destination(i,n):
+					ui.button(row,"Book and watch",book.bind(ui,i,true))
 			elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 			else: ui.button(ui.sheet,"Send by Canyon Mail    /    +$%d"%s.quote(),ui.game.run_mail,ui.RED)
 			ui.button(ui.sheet,"Put the letter back",seal.bind(ui,-1))

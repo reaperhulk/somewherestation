@@ -72,7 +72,11 @@ func add_stop(branch, town: String, view: Callable, seconds: float, distance: fl
 	names.append(town)
 	views.append(view)
 	times.append(seconds)
-	loads.append("Picnic" if town=="Juniper Halt" else ("Freight" if branch.car==3 else "Passengers"))
+	var packet: int = game.cargo.packet
+	if branch.car==3 and packet>=0 and game.branch_line()==game.canyon:
+		loads.append(preload("res://canyon_letters.gd").PACKETS[packet/4][packet%4])
+	else:
+		loads.append("Picnic" if town=="Juniper Halt" else ("Freight" if branch.car==3 else "Passengers"))
 	stops.append(project(game.branch_line().route.sample_baked(game.PARKED+distance-game.CAR_OFFSETS[branch.car],true)))
 
 func open():

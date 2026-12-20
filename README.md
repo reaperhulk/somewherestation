@@ -156,6 +156,10 @@ Choose **Listen to Two Postmarks** on the timetable to hear the train’s two-st
 
 Open **A → Canyon Mail → Mailbag** and pick an exchange. Read the note and choose **Seal the letter**. Book both fares, fill the tender and choose **Send by Canyon Mail**. The boxcar carries the enclosed item to the address on the letter. Each reply travels the opposite way, so you need the Copper Hotel to finish the exchanges.
 
+When the freight destination changes, choose **Book and watch** to follow the mail cart into the boxcar. Each of the twelve letters has its own miniature. If someone’s lost property takes up the cart, look for the wax seal on the front of its case. Press **3** to fill the tender, then choose **A → Canyon Mail → Run the Mail**. Taking a different service leaves the sealed letter at Somewhere.
+
+Press **A** on the ride to see the parcel name and watch it roll down the ramp at Red Bluff or ride the lift at Silver Bend.
+
 | Exchange | First parcel | Musician |
 | --- | --- | --- |
 | The bent key | Mr. Bell sends a cornet key to Ramón | Cornet |

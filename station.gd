@@ -600,6 +600,10 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active):
+		# An ordinary train can share both fares with the Canyon Mail.
+		# Leave the sealed packet behind if the player changes services.
+		if cargo.packet>=0 and not (canyon and canyon.active):
+			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider)
 		clear_dance()
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
@@ -770,7 +774,8 @@ func sync_platform():
 			var cider := -1
 			if i==1 and service.cider.rides(service,service.manifest[0],town):
 				cider = service.manifest[0]*3+town
-			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider)
+			var packet: int = service.mailbag.packet(service) if i==1 else -1
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider,packet)
 
 const Tiles = preload("res://first_light.gd")
 const PinCase = preload("res://pin_case.gd")
@@ -1835,6 +1840,7 @@ func row_view():
 	yaw = PI
 	update_view()
 
+const MAIL_FOCUS := Vector3(2.57,.79,5.58)
 const RETURN_FOCUS := Vector3(2.7,0.94,5.57)
 
 func cycle_goods():
@@ -1882,7 +1888,12 @@ func platform_view(kind := -1):
 	distance = 6.8
 	pitch = 0.41
 	yaw = PI+0.15
-	if kind==2:
+	if kind==2 and cargo.packet>=0:
+		focus = MAIL_FOCUS
+		distance = 1.75
+		pitch = .78
+		yaw = PI-.33
+	elif kind==2:
 		focus = RETURN_FOCUS
 		distance = 2.32
 		pitch = 0.34
@@ -2450,14 +2461,14 @@ func _process(delta):
 	scenery.crane.advance(scenery.platform.parts,delta)
 	for sequence in loading:
 		sequence.advance(delta,false,rail_sound if audible else null)
-	if watching_return and cargo.belonging>=0:
+	if watching_return and (cargo.belonging>=0 or cargo.packet>=0):
 		var seconds: float = loading[1].elapsed
 		if loading[1].finished:
 			seconds = 3.54
 		# Ease across the platform ahead of the cart, then rise with the load.
 		var across := smoothstep(1.46,2.61,seconds)
 		var climb := smoothstep(2.19,3.19,seconds)
-		focus = RETURN_FOCUS+Vector3(1.67*across,0.39*climb,0.18*across+0.92*climb)
+		focus = (MAIL_FOCUS if cargo.packet>=0 else RETURN_FOCUS)+Vector3(1.67*across,0.39*climb,0.18*across+0.92*climb)
 	scenery.pump.advance(delta)
 	desk.progress.value = journey*100
 	advance_light(delta)

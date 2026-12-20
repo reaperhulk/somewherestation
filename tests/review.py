@@ -26,7 +26,7 @@ sections = {
     "The request book": "school-book school-clues school-match school-ride school-letter",
     "The Little Limited": "little-first little-book little-last little-start little-side little-night",
     "The Canyon Mail": "canyon-map-0 canyon-map-1 canyon-ticket-0 canyon-ticket-1 canyon-west-0 canyon-west-1 canyon-lift-0 canyon-lift-1 canyon-top-0 canyon-top-1",
-    "A Letter in Three Hands": "bag-first bag-change bag-ready bag-replies bag-trio",
+    "A Letter in Three Hands": "bag-first mail-cart mail-runner mail-dock mail-lift bag-change bag-ready bag-replies bag-trio",
     "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0 limited-music",
     "From the platform": "trip-west trip-west-party trip-cut trip-east trip-east-party trip-lift-party trip-lift-freight trip-home",
     "The dock chimes": "pipes-book pipes-first pipes-letter pipes-full pipes-night brass-song",

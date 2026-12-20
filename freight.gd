@@ -5,6 +5,7 @@ extends "res://model.gd"
 var packing := ""
 var barrel_mark := 0
 var parcel := -1
+var packet := -1
 var cider := -1
 const ADDRESS := 41
 var belonging := -1
@@ -51,7 +52,7 @@ func part_mesh(shape: int) -> Mesh:
 		mesh.material.set_shader_parameter("signs",Labels.PRINT)
 	return mesh
 
-func prepare(request: String, book := -1, item := -1, order := -1):
+func prepare(request: String, book := -1, item := -1, order := -1, letter := -1):
 	var style := "case"
 	match request:
 		"Slate and chalk": style = "slates"
@@ -83,8 +84,9 @@ func prepare(request: String, book := -1, item := -1, order := -1):
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
 	var mark := 2 if request=="Wildflower honey" else (1 if style=="barrel" else 0)
-	if barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order:
+	if barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order and packet==letter:
 		return
+	packet = letter
 	cider = order
 	parcel = book
 	belonging = item
@@ -95,14 +97,18 @@ func prepare(request: String, book := -1, item := -1, order := -1):
 	lines.clear()
 	rolling = request!=""
 	var trucks := [4.07,3.32] if rolling else [3.99,3.3]
-	if rolling and item>=0:
+	if rolling and (item>=0 or packet>=0):
 		trucks.append(2.57)
 	for x in trucks:
 		var pos := Vector3(x,Ramp.PLATFORM+0.28+DECK,5.58) if rolling else Vector3(x,0.63,5.86)
 		shade(actors.size(),pos,Vector3.RIGHT,1. if rolling else -1.)
 		var first := [groups[0].size(),groups[1].size(),groups[2].size()]
 		if actors.size()==2:
-			return_tray(pos-Vector3.UP*0.28,item)
+			var base := pos-Vector3.UP*.28
+			if item>=0: return_tray(base,item)
+			if packet>=0:
+				var town := preload("res://canyon_letters.gd").destination(packet/4,packet%4)
+				preload("res://mail_tray.gd").build(self,base,packet,town,item>=0)
 		elif cider>=0 and actors.size()==1:
 			cider_cask(pos-Vector3.UP*0.28,cider,parcel)
 		elif parcel>=0 and actors.size()==1:
