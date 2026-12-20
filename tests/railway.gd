@@ -580,6 +580,8 @@ func check_trip():
 	assert(contacts.next==cursor)
 	pump.charge(.68,1.11,contacts)
 	assert(contacts.next==(cursor+1)%contacts.VOICES and contacts.voices[cursor].stream==pump.STROKES[1])
+	contacts.silence()
+	assert(not impact.playing and not contacts.voices[cursor].playing)
 	crane.start()
 	game._process(.2)
 	assert(pump.get_instance_shader_parameter("pump_lift")>.02)

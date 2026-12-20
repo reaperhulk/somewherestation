@@ -1,4 +1,6 @@
-"""Last Light. Three synchronized parts in G, sixteen bars in 2/4."""
+"""Last Light. Five synchronized parts in G, sixteen bars in 2/4."""
+import subprocess
+
 import numpy as np
 import instruments as band
 
@@ -70,3 +72,73 @@ for part in ("guitar", "harmonica", "mandolin"):
     if part == "mandolin":
         band.mix[:] = np.tanh(3.4*band.mix)
     band.save("light_"+part)
+
+
+# A freight hand's walking bass. The finger comes off the string early
+# on pickups. Let the last open G ring under the mandolin tremolo.
+def bass(at, key, duration, strength):
+    i = round(at*band.RATE)
+    t = np.arange(round((duration+.32)*band.RATE))/band.RATE
+    f = 440*2**((key-69)/12)
+    p = band.TAU*f*(t-.00081*np.exp(-34*t))
+    body = sum(gain*np.sin(n*p*(1+.000028*n*n))*np.exp(-(1.1+.55*n)*t)
+               for n, gain in enumerate([1,.71,.32,.18,.08,.09,.04,.03],1))
+    body += .08*band.rng.normal(size=len(t))*np.exp(-90*t)
+    env = (1-np.exp(-140*t))*np.exp(-22*np.maximum(0,t-duration))
+    band.mix[i:i+len(t)] += (body*env*strength)[:,None]*[1.03,.97]
+
+
+band.rng = np.random.default_rng(1888)
+pickups = {1:35, 3:30, 5:28, 7:35, 9:35, 11:30, 13:36, 14:33}
+for bar, (root, fifth, *_) in enumerate(bars):
+    at = .158+bar*1.94
+    bass(at, root-12, 1.58 if bar==15 else .72, 1)
+    if bar==15:
+        break
+    bass(at+.97, fifth-12, .56, .85)
+    if bar in pickups:
+        bass(at+1.475, pickups[bar], .31, .62)
+band.save("light_bass")
+
+
+# Julián's bowed counterline, with small gaps for the harmonica replies.
+def bow(at, key, beats):
+    i = round(at*band.RATE)
+    length = beats*.485-.095
+    t = np.arange(round((length+.24)*band.RATE))/band.RATE
+    f = 440*2**((key-69)/12)
+    vibrato = .0036*np.sin(band.TAU*band.rng.uniform(4.7,5.4)*t)*np.clip((t-.14)*4,0,1)
+    phase = np.cumsum(1+vibrato-.015*np.exp(-45*t))*band.TAU*f/band.RATE
+    tone = np.zeros_like(t)
+    for n in range(1,19):
+        hz = n*f
+        bridge = .62+.53*np.exp(-((hz-510)/160)**2)+.32*np.exp(-((hz-2200)/680)**2)
+        tone += bridge*np.sin(n*phase)/n**1.22
+    tone += (.013+.044*np.exp(-42*t))*band.rng.normal(size=len(t))
+    env = (1-np.exp(-29*t))*(1-.22*t/length)*np.exp(-25*np.maximum(0,t-length))
+    band.mix[i:i+len(t)] += (tone*env)[:,None]*[1.08,.86]
+
+
+line = [
+    [(2,67,2)], [(0,71,3),(3,69,1)], [(0,67,2),(2,64,2)], [(0,62,3)],
+    [(2,67,2)], [(0,69,3)], [(0,69,2),(2,66,2)], [(0,67,3)],
+    [(0,72,3),(3,71,1)], [(0,71,2),(2,67,2)], [(0,64,3)], [(0,62,2),(3,66,1)],
+    [(0,67,3),(3,71,1)], [(0,72,2),(2,67,2)], [(0,66,2),(2,69,2)], [(0,67,4)]]
+for bar, phrase in enumerate(line):
+    for tick, key, beats in phrase:
+        bow(.19+bar*1.94+tick*.485,key,beats)
+band.save("light_fiddle")
+
+
+# Check encoded stems at the same relative gains as the in-game mixer.
+parts = []
+for name, db in zip(("guitar","harmonica","mandolin","bass","fiddle"), (0,-2,-4,-3,-4)):
+    pcm = subprocess.check_output(["ffmpeg","-v","error","-i",f"audio/light_{name}.ogg","-f","f32le","-"])
+    samples = np.frombuffer(pcm,dtype="<f4").reshape(-1,2)
+    assert len(samples)==band.SIZE and abs(samples).max()<.96
+    parts.append(samples*10**(db/20))
+for mask in range(1,32):
+    voices = [track for i,track in enumerate(parts) if mask & (1<<i)]
+    mix = sum(voices)/np.sqrt(len(voices))
+    assert abs(mix).max()<.96 and .045<np.sqrt(np.mean(mix**2))<.18, mask
+print("Last Light passed all 31 arrangements")

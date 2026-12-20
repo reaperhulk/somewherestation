@@ -5119,6 +5119,7 @@ func check_connections():
 	await capture("ticket-passengers")
 	case_key(KEY_F)
 	press("Keep running")
+	await check_lamp_players()
 	ui.reserve(0,1)
 	ui.reserve(1,2)
 	ui.choose(2)
@@ -6600,6 +6601,34 @@ func check_west_invitations():
 	game.silence_train()
 	await create_timer(.25).timeout
 
+func check_lamp_players():
+	var quiet: bool = game.muted
+	game.muted = false
+	case_key(KEY_L,true)
+	var music = game.porch_music
+	var light = music.light
+	press("Play from the start")
+	var clock = music.get_stream_playback()
+	assert(clock and light.buttons.size()==5)
+	await capture("last-light-quintet")
+	# Turn new players on before removing any old ones so every solo
+	# can be reached without ever silencing the last instrument.
+	for mask in range(1,32):
+		for wanted in [true,false]:
+			for i in 5:
+				if bool(mask & (1<<i))==wanted and light.enabled[i]!=wanted:
+					case_key(KEY_1+i)
+		assert(music.get_stream_playback()==clock and music.playing)
+		var voices: int = light.enabled.count(true)
+		for i in 5:
+			var audible := bool(mask & (1<<i))
+			var gain: float = light.GAIN[i]+linear_to_db(1./sqrt(float(voices))) if audible else -100.
+			assert(is_equal_approx(light.get_sync_stream_volume(i),gain))
+			assert(light.buttons[i].disabled==(audible and voices==1))
+	press("Stop music")
+	case_key(KEY_ESCAPE)
+	game.muted = quiet
+
 func check_red_bluff():
 	game.free()
 	game = preload("res://station.tscn").instantiate()
@@ -6611,12 +6640,13 @@ func check_red_bluff():
 	var player = game.porch_music
 	var light = player.light
 	assert(is_equal_approx(light.get_length(),32.))
-	for i in 3:
+	for i in 5:
 		var part = light.get_sync_stream(i)
 		assert(is_equal_approx(part.get_length(),32.) and not part.loop)
 	case_key(KEY_V)
 	press("Last Light")
 	assert(ui.page=="last_light" and light.buttons[1].disabled and light.buttons[2].disabled)
+	assert(light.buttons[3].disabled and light.buttons[4].disabled)
 	await capture("last-light-solo")
 	press("Play from the start")
 	assert(player.playing and player.stream==light and light.get_sync_stream_volume(1)< -90.)
@@ -6633,8 +6663,18 @@ func check_red_bluff():
 		game._process(14.1)
 		if i==0:
 			assert(game.survey and not game.bluff)
+			player.begin(game,light)
+			var clock = player.get_stream_playback()
+			assert(light.get_sync_stream_volume(3)< -90.)
 			game.act(4)
-			assert(s.level==1)
+			assert(s.level==1 and player.get_stream_playback()==clock)
+			assert(light.get_sync_stream_volume(3)> -10.)
+			player.silence()
+			case_key(KEY_L,true)
+			assert(not light.buttons[3].disabled and light.buttons[4].disabled)
+			case_key(KEY_4)
+			assert(light.buttons[0].disabled and light.get_sync_stream_volume(3)< -90.)
+			case_key(KEY_ESCAPE)
 	game.act(4)
 	assert(s.level==2 and game.bluff and ui.west_button.visible and not game.survey)
 	case_key(KEY_L,true)
@@ -6818,7 +6858,7 @@ func check_red_bluff():
 			game.act(4)
 			assert(s.level==3)
 	case_key(KEY_L,true)
-	assert(not light.buttons[2].disabled)
+	assert(not light.buttons[2].disabled and light.buttons[4].disabled)
 	press("Play from the start")
 	case_key(KEY_2)
 	await capture("last-light-trio")

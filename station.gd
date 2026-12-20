@@ -753,6 +753,8 @@ func act(i):
 			sunset = true
 	elif i == 4 and service.improve():
 		build_shop(service.level)
+		if porch_music.playing and porch_music.stream==porch_music.light:
+			porch_music.light.mix(service.level)
 		play_effect(preload("res://audio/bell.wav"))
 	elif i == 5:
 		quality = (quality+1)%3
@@ -1212,7 +1214,7 @@ func _unhandled_input(event):
 		if desk.page=="harvest" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
 			service.seeds.score().toggle(desk,event.keycode-KEY_1)
 			return
-		if desk.page=="last_light" and event.keycode in [KEY_1,KEY_2,KEY_3]:
+		if desk.page=="last_light" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:
 			porch_music.light.toggle(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="" and event.keycode==KEY_L and event.shift_pressed and desk.controls.visible and not moving:
