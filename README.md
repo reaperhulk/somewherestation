@@ -126,7 +126,17 @@ Click the red booking button, or press Return on a service to focus that button 
 
 If Juniper Halt or Cider Flats still needs work, choose the project beside the train to open its ledger. The Pass shortcut waits while you have a photograph or donation in progress.
 
-Once all nine services are punched, **Shift A** shows [your next return](docs/pass-homeward.png) with the date and diary entry from the first trip and up to three trains to come. The order follows your own first journeys in reverse. You can take detours and resume after a restart. After the ninth return the shortcut retires. **G → Conductor’s pass** keeps both sides of the ticket and their music.
+Once all nine services are punched, **Shift A** shows [your next return](docs/pass-homeward.png) with the date and diary entry from the first trip and up to three trains to come. The order follows your own first journeys in reverse. You can take detours and resume after a restart. After the ninth return the shortcut changes to **Press** for Edith’s timetable. **G → Conductor’s pass** keeps both sides of the ticket and their music.
+
+### The Printer’s Nine
+
+After the ninth return on the conductor’s pass, press **Shift A** at the depot. Edith at the Red Bluff Gazette needs a timetable. She has one piece of type for each service and nine spaces to fill. Each square fixes a pair of destinations, with the coach first and freight second.
+
+Click a square or press **1–9** to cycle through the trains that can carry those fares. The game saves each edit. Red marks a repeated name. Try setting the Valley Limited, Canyon Mail and Orchard Flyer first. Press **H** for [a suggestion from Edith](docs/print-hint.png). She looks for a way to finish that keeps as many names in place as possible. You make the change yourself.
+
+When each name appears once, choose **Print this timetable**. Printing commits the assignments for this railway. There are 192 possible editions. Pick any undated square to [check its passengers, load and stops](docs/print-ride.png), then book and run the train. **Esc** from that preview returns to the proof. You can also book the pair through the usual controls and choose its printed train from Departures. Other trips can run between deliveries.
+
+Each matching departure dates one square and earns a short piece of local news. Select a dated square to reread it, even after its receipt has left the register. After all nine, Edith saves you [the first copy of the valley edition](docs/print-edition.png).
 
 ### Choose a departure
 
@@ -1512,7 +1522,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | Y | Open the freight scales at the depot once the freight office has a weigh slip. |
 | G | Open or close the train register at the depot after the first trip. |
 | Shift + G | Open Along the line at the depot or in Station notes. Press **1–6** to open a row or **P** to pin or unpin the highlighted story. |
-| Shift + A | At the depot, open First rides before the dedication or Ride the pass afterward. During a ride, toggle scenic cameras. |
+| Shift + A | At the depot, open First rides before the dedication or Ride the pass afterward. After all nine returns, open The Printer’s Nine. During a ride, toggle scenic cameras. |
 | A | Open the valley railway map after the first trip. Choose a stop or visit Music of the valley. On branch trains, toggle the live trip map. |
 | R | Open the trip planner at the depot from day two. Press F in the planner to compare fares and jobs. When framing a photograph, R resets the framing. |
 | I / Shift I | Visit the crew picnic or open its songbook at the depot or in the planner after all three Valley specials are punched. |

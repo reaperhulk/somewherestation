@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _init():
+	check_printer()
 	check_skiff()
 	check_ferry()
 	check_charter_map()
@@ -570,3 +571,51 @@ func check_bird_orders():
 		assert(copy.days==pia.days)
 	print("Pia’s Railway checked both timetables and unrelated journeys")
 	print("Four Little Birds checked 24 delivery orders and both balanced rails")
+
+func count_sheets(proof,key: int) -> int:
+	if key==9:
+		assert(proof.ready())
+		return 1
+	var count := 0
+	for train in proof.SERVICES:
+		if key not in proof.SERVICES[train] or train in proof.lines: continue
+		proof.lines[key] = train
+		count += count_sheets(proof,key+1)
+		proof.lines[key] = ""
+	return count
+
+func check_printer():
+	var s = preload("res://service.gd").new()
+	var proof = s.register.proof
+	var jobs = preload("res://branch_jobs.gd").new()
+	s.stamps = [3,3,3]
+	s.celebrated = true
+	s.level = 4
+	s.bluff_street.dates = [1,2,3,4,5]
+	for i in 10: s.parcels.ledger.append([i/2,6+2*i,7+2*i,1+i%2])
+	for key in 9:
+		s.manifest = [key/3,key%3]
+		s.done = 7
+		var options: Dictionary = jobs.stops(s,true)
+		for train in s.register.LINES:
+			assert(options.has(train)==(key in proof.SERVICES[train]))
+	assert(count_sheets(proof,0)==192)
+	proof.lines.fill("local")
+	var solution: Array = proof.closest()
+	assert(solution.count("local")==1)
+	proof.lines = solution
+	assert(proof.closest()==solution and proof.ready())
+	s.register.crossings = [27,28,29,30,31,32,33,34,35]
+	s.day = 50
+	var days := [36,37,38,39,40,41,42,43,44]
+	var saved = preload("res://printers_nine.gd").new()
+	var repeated := solution.duplicate()
+	repeated[0] = repeated[1]
+	var flipped := solution.duplicate()
+	flipped.reverse()
+	for corrupt in [[],[solution,true,[]],[solution,false,days],[repeated,true,days],[flipped,true,days],[solution,true,[35,0,0,0,0,0,0,0,0]],[solution,true,[36,36,0,0,0,0,0,0,0]],[solution,true,[50,0,0,0,0,0,0,0,0]]]:
+		saved.restore(s,corrupt)
+		assert(not saved.printed and saved.lines.count("")==9)
+	saved.restore(s,[solution,true,days])
+	assert(saved.printed and saved.count()==9 and saved.selected==8)
+	print("Checked 192 complete timetables against all nine departure rules")

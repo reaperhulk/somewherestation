@@ -708,6 +708,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","route_pass",register.punches)
 	if birds.pia.solved or birds.pia.days: data.set_value("station","pia",[birds.pia.days,birds.pia.solved])
 	if birds.count(): data.set_value("station","birds",[birds.dates,birds.order])
+	if register.crossings.size()==9:
+		var proof = register.proof
+		data.set_value("station","printers_nine",[proof.lines,proof.printed,proof.days])
 	if register.crossings: data.set_value("station","crossings",register.crossings)
 	if register.leaves.count(0)<9:
 		data.set_value("station","cab_notes",register.leaves)
@@ -832,6 +835,8 @@ func try_restore(path: String) -> int:
 	register.restore(data.get_value("station","register",[]),day,data.get_value("station","route_pass",{}))
 	register.theatre.restore(data.get_value("station","shadow_play",[]),day,register.entries)
 	register.restore_crossings(data.get_value("station","crossings",[]),day)
+	register.proof = preload("res://printers_nine.gd").new()
+	register.proof.restore(self,data.get_value("station","printers_nine",[]))
 	funds = state[1]
 	level = state[2]
 	bluff_street = preload("res://bluff_street.gd").new()

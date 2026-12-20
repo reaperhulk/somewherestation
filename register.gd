@@ -33,7 +33,8 @@ const MAX_CHARGES := 15
 # Turning the pass over can add a second encounter.
 # One invitation or gift can travel on opening day.
 # A shadow play contribution can share a train.
-const MAX_NOTES := 41
+const MAX_NOTES := 42
+var proof := preload("res://printers_nine.gd").new()
 var theatre := preload("res://spare_hour.gd").new()
 var entries := []
 # Keys stay stable across changes to the printed timetable and tab order.
@@ -82,6 +83,9 @@ func record(s, charges: Dictionary, train: String, jobs: Array) -> Array:
 		entry.notes.append("Second crossings    •    %d of 9    /    Read the back of the conductor’s pass."%crossings.size())
 	elif punches.size()==9 and punches.get(train)==s.day:
 		entry.notes.append("All nine punches    •    Turn the conductor’s pass over to start home.")
+	if returning and crossings.size()==9:
+		entry.notes.append("Edith needs a timetable    •    Shift A for The Printer’s Nine.")
+	proof.deliver(s,train,entry.notes)
 	if not theatre.invitation and jobs.size()>=2: theatre.invitation = s.day
 	theatre.deliver(s,pair[0],pair[1],entry.notes)
 	entries.push_front(entry)

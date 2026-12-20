@@ -269,7 +269,8 @@ func build(station):
 	shade.hide()
 
 func ride_offers():
-	if s.celebrated: resume_pass("",-1)
+	if s.celebrated and s.register.crossings.size()==9: open("proof")
+	elif s.celebrated: resume_pass("",-1)
 	else: open("first_rides")
 
 func resume_pass(train: String,key: int):
@@ -298,7 +299,7 @@ func update():
 	day_label.text = "1887   •   Day %d   •   $%d"%[s.day-int(game.moving),s.funds]
 	progress.visible = game.moving
 	first_button.visible = not game.moving and (PassTrips.available(s) or FirstRides.available(s))
-	first_button.text = "Pass · Shift A" if s.celebrated else "First rides · Shift A"
+	first_button.text = "Press · Shift A" if s.register.crossings.size()==9 else ("Pass · Shift A" if s.celebrated else "First rides · Shift A")
 	log_button.visible = not s.register.entries.is_empty() and not game.moving
 	books_button.visible = s.wire.active()==3 and not game.moving
 	plan_button.visible = s.day>1 and not game.moving
@@ -746,6 +747,7 @@ func open(which: String):
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
 	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
+	var proof_cells := []
 	var board: PassTrips
 	var bunting
 	var west_focus: Button
@@ -774,6 +776,7 @@ func open(which: String):
 		"review":
 			s.players.review(self)
 		"line_plan": line_plan.page(self)
+		"proof": s.register.proof.page(self,proof_cells)
 		"pass_trips":
 			board = PassTrips.new()
 			board.show_pass(self,pass_target,pass_key)
@@ -1503,6 +1506,9 @@ func open(which: String):
 		west_focus.grab_focus()
 	elif previous=="line_plan" and sheet.get_child(-1) is BookingPreview:
 		sheet.get_child(-1).picks[line_plan.row_index].grab_focus()
+	elif page=="proof":
+		focus_grid(proof_cells,choices)
+		proof_cells[s.register.proof.selected].grab_focus()
 	elif page=="pass_trips":
 		if board.buttons.has(pass_target):
 			board.buttons[pass_target].grab_focus()

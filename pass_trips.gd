@@ -15,7 +15,7 @@ var coach_times := {}
 var gap := 0.
 
 static func available(s) -> bool:
-	return s.celebrated and s.album.selected<0 and s.district.pledge<0 and s.register.crossings.size()<9
+	return s.celebrated and s.album.selected<0 and s.district.pledge<0
 
 func show_pass(ui,train := "",key := -1):
 	desk = ui
@@ -23,25 +23,34 @@ func show_pass(ui,train := "",key := -1):
 	var book = s.register
 	original = s.manifest.duplicate()
 	pencil = s.penciled.duplicate()
+	var proof = book.proof
 	var next: String = book.homeward()
 	var title := "Ride the pass    /    %d of 9 punched"%book.punches.size()
 	if next: title = "Second crossings    /    Return %d of 9"%(book.crossings.size()+1)
+	if proof.printed: title = "The Printer’s Nine    /    "+ui.branch_jobs.TRAINS[train]
 	ui.heading(title)
 	var options := {}
 	var cargo := {}
 	var pass_page := preload("res://route_pass.gd").new()
 	for line in book.LINES:
-		if line!=next and book.punches.has(line): continue
+		if proof.printed:
+			if line!=train or proof.lines[key]!=line or proof.days[key]: continue
+		elif line!=next and book.punches.has(line): continue
 		var keys: Array = pass_page.fares(ui,line)
 		if not keys:
 			if line=="halt": changes[line] = "bluff_book" if s.bluff_street.count()<5 else "parcels"
 			elif line=="flats": changes[line] = "orchard"
 			continue
+		if proof.printed:
+			if key not in keys: continue
+			keys = [key]
 		fares[line] = keys
 		indexes[line] = maxi(0,keys.find(key if line==train else s.reminder()))
 		options[line] = true
 		cargo[line] = keys[indexes[line]]%3
-	if next:
+	if proof.printed:
+		ui.copy("Run this train with the fares on Edith’s printed sheet.")
+	elif next:
 		ui.copy("Ride your first journeys in reverse. Use ← → to compare fares.")
 	elif options:
 		ui.copy("↑ ↓   Choose a train      •      ← →   Compare fares      •      Return   Move to booking")
@@ -58,6 +67,12 @@ func show_pass(ui,train := "",key := -1):
 		var diary = ui.label(rows,"“"+pass_page.NOTES[next]+"”",18,ui.INK,true)
 		diary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		diary.custom_minimum_size.y = 158
+	if proof.printed:
+		ui.label(rows,"Red Bluff Gazette",23,ui.INK,true)
+		ui.label(rows,"P R I N T E D    T I M E T A B L E",16,ui.RED)
+		ui.label(rows,s.request(0,key/3),19,ui.GREEN)
+		ui.label(rows,s.request(1,key%3),19,ui.GREEN)
+		ui.label(rows,"%d of 9 trains dispatched"%proof.count(),17,ui.INK)
 	for line in options:
 		var choice = ui.button(rows,"%s    /    %s s"%[ui.branch_jobs.TRAINS[line],ui.branch_jobs.TIMES[line]],focus_action)
 		add_train(choice,line)
@@ -86,7 +101,8 @@ func show_pass(ui,train := "",key := -1):
 		for dir in [-1,1]:
 			var b = ui.button(stepper,"←" if dir<0 else "→",shift.bind(dir),ui.INK)
 			b.custom_minimum_size.x = 56
-			links.append(b)
+			if proof.printed: b.hide()
+			else: links.append(b)
 			if dir<0:
 				fare = ui.label(stepper,"",17,ui.INK,true)
 				fare.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,7 +115,8 @@ func show_pass(ui,train := "",key := -1):
 	else:
 		chart.hide()
 		for line in changes: ui.copy(pass_page.NEEDS[line])
-	ui.button(ui.sheet,"Back to the station    /    Esc",ui.close,ui.INK)
+	if proof.printed: ui.button(ui.sheet,"Back to the timetable    /    Esc",ui.open.bind("proof"),ui.INK)
+	else: ui.button(ui.sheet,"Back to the station    /    Esc",ui.close,ui.INK)
 
 func focus_action():
 	action.grab_focus()
@@ -130,6 +147,7 @@ func refresh():
 		schedule[selected][j][3] = coach_times[selected][j]+(gap if cargo else 0.)
 	chart.queue_redraw()
 	fare.text = "Fare %d of %d    •    +$%d"%[i+1,fares[selected].size(),s.pair_quote(pair[0],pair[1])]
+	if s.register.proof.printed: fare.text = "Train fare    •    +$%d"%s.pair_quote(pair[0],pair[1])
 	warning.text = "%s coach    /    %s freight"%[s.TOWNS[pair[0]],s.TOWNS[pair[1]]]
 	var verb := "Book both"
 	if original==pair: verb = "Scenic ride" if s.done==7 else "Fill tender"
