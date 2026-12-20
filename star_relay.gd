@@ -65,8 +65,66 @@ func choose(ui, key: int):
 	ui.game.store_progress()
 	ui.open("relay")
 
+# Four equal-length sections share a downbeat and end at silence.
+# Copy only the earned calls, then the crew's reply. Keep music out of saves.
+const SECONDS := 4.
+var performance: AudioStreamWAV
+
+func score() -> AudioStreamWAV:
+	var master: AudioStreamWAV = load("res://audio/mirror.wav")
+	var source := master.data
+	var size := source.size()/4
+	var pcm := PackedByteArray()
+	var order := inlays()
+	for i in days.size():
+		var key := int(order[i])-1
+		pcm.append_array(source.slice(key*size,(key+1)*size))
+	pcm.append_array(source.slice(3*size))
+	var tune := AudioStreamWAV.new()
+	tune.format = master.format
+	tune.stereo = master.stereo
+	tune.mix_rate = master.mix_rate
+	tune.data = pcm
+	return tune
+
+func play(ui):
+	var player = ui.game.porch_music
+	if days.is_empty() or player.unavailable(ui.game): return
+	performance = score()
+	player.begin(ui.game,performance)
+	ui.view(ui.game.tender_view)
+
+func shine(seconds: float, count: int) -> Vector3:
+	var light := Vector3.ZERO
+	if seconds<0. or seconds>=SECONDS*(count+1): return light
+	var index := int(seconds/SECONDS)
+	var phase := fposmod(seconds,SECONDS)
+	var beat := fposmod(phase*1.5,1.)
+	var intensity := (.38+.62*(1.-smoothstep(.05,.76,beat)))*smoothstep(0.,.05,phase)*(1.-smoothstep(3.62,4.,phase))
+	if index<count:
+		light[index] = intensity
+	else:
+		# The crew answer with all installed stars together.
+		for i in count: light[i] = intensity
+	return light
+
+func sync(player: AudioStreamPlayer, bunker):
+	if player.stream!=performance or not player.playing:
+		performance = null
+		bunker.illuminate(Vector3.ZERO)
+		return
+	# A departure may add another star before this arrangement ends.
+	var calls := roundi(performance.get_length()/SECONDS)-1
+	bunker.illuminate(shine(player.get_playback_position(),calls))
+
+func stop(ui):
+	if performance and ui.game.porch_music.stream==performance:
+		ui.game.porch_music.silence()
+		sync(ui.game.porch_music,ui.game.cars[1].bunker)
+
 func arrange(ui, reverse: bool):
 	if days.size()!=3: return
+	stop(ui)
 	display = (display+3)%6 if reverse else display/3*3+(display+1)%3
 	ui.game.cars[1].bunker.decorate(inlays())
 	ui.game.store_progress()
@@ -109,5 +167,12 @@ func page(ui):
 			ui.sheet.add_child(row)
 			ui.button(row,"Rotate colors",arrange.bind(ui,false)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ui.button(row,"Reverse direction",arrange.bind(ui,true)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ui.button(ui.sheet,"Ride beside the tender",ui.view.bind(ui.game.tender_view))
+		var bar := HBoxContainer.new()
+		ui.sheet.add_child(bar)
+		if not days.is_empty():
+			var player = ui.game.porch_music
+			ui.button(bar,"Play Mirror Waltz",play.bind(ui),ui.RED).disabled = player.unavailable(ui.game)
+			if performance and player.stream==performance and player.playing:
+				ui.button(bar,"Stop music",stop.bind(ui))
+		ui.button(bar,"Ride beside the tender",ui.view.bind(ui.game.tender_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back to the notebook",ui.open.bind("notebook"),ui.INK)

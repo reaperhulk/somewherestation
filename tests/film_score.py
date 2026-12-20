@@ -34,7 +34,8 @@ def similarity(mix, music):
 
 
 def check(clip):
-    score = {"special": "fair.wav", "homeward": "round.ogg", "day-off": "day_off.ogg"}[clip]
+    score = {"special": "audio/fair.wav", "homeward": "audio/round.ogg",
+             "day-off": "audio/day_off.ogg", "mirror": "docs/mirror.mp3"}[clip]
     path = f"build/{clip}.mp4"
     info = json.loads(check_output([
         "ffprobe", "-v", "error", "-show_streams", "-show_chapters", "-of", "json", path
@@ -51,7 +52,7 @@ def check(clip):
     assert (video["codec_name"], video["avg_frame_rate"], video["nb_frames"]) == ("h264", "24/1", "384")
     assert audio["codec_name"] == "aac" and audio["channels"] == 2
     assert abs(float(audio["duration"])-16) < 0.05
-    match = similarity(mono(path), mono("audio/"+score))
+    match = similarity(mono(path), mono(score))
     print(f"{clip} · 384 frames · stereo · {score} correlation {match:.3f}")
     assert match > 0.40, f"Missing or mistimed {score} in {path}"
 

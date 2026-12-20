@@ -59,7 +59,7 @@ sections = {
     "Valley railway map": "survey-map two-lines two-days two-ready two-invitation two-open bells-school bells-brass bells-pupils bells-valley map-header full-map last-connections both-stops both-ticket both-open music-map extended-map extended-music extended-board orchard-board",
     "Town work": "town-work town-work-more work-ticket work-ready",
     "The traveling players": "players-board players-first players-premiere players-letter players-duet players-return players-muted bill-river bill-spur bill-owl",
-    "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare office-return office-budget store-route station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete two-pips pips-grown pip-pots relay-start relay-route relay-finish relay-tender relay-reverse town letters dedication transfer-ticket night",
+    "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare office-return office-budget store-route station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete two-pips pips-grown pip-pots relay-start relay-route relay-finish relay-tender relay-reverse relay-waltz town letters dedication transfer-ticket night",
     "Red Bluff line": "west-invite west-marta west-whistle west-return west-edith west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-doors west-sash west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
     "Cottonwood": "east-tomas east-desks east-reed east-ines cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking school-music schoolhouse schoolhouse-rear school-duet school-rest reel-class reel-first reel-ticket reel-program reel-porch reel-flute east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Orchard Flyer": "flyer-map flyer-note flyer-sun flyer-lift flyer-school flyer-letters harvest-quartet",
@@ -239,12 +239,13 @@ if (build / "last-light.mp3").is_file():
 if (build / "around-the-bend.mp3").is_file():
     gallery.append('<h2>Around the Bend · Juniper Halt</h2>'
                    '<audio controls preload="none" aria-label="Around the Bend" src="around-the-bend.mp3"></audio>')
-selected = {clip for clip in ("boarding", "special", "homeward", "day-off") if "--"+clip in sys.argv}
+selected = {clip for clip in ("boarding", "special", "homeward", "day-off", "mirror") if "--"+clip in sys.argv}
 if "--films" in sys.argv or selected:
     gallery.append('<h2>On the line</h2><div class="films">')
     for clip, poster, caption in [
         ("boarding", "band-boarding", "All aboard for Silver Bend"),
         ("water", "water-crane", "Water for No. 7"),
+        ("mirror", "relay-waltz", "Mirror Waltz · Ride beside the tender"),
         ("special", "first-light", "The first night train · Marta lights the lamps"),
         ("homeward", "homeward-0", "Home from the orchard · Singing round"),
         ("day-off", "day-off-bend", "The stationmaster’s day off"),

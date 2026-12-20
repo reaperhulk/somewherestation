@@ -2801,6 +2801,7 @@ func _process(delta):
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if service.relay.performance: service.relay.sync(porch_music,cars[1].bunker)
 	if special is FirstBells:
 		special.advance(delta)
 		return

@@ -205,6 +205,14 @@ func check_basket(s, slot: String):
 
 func check_star_relay():
 	var errands = preload("res://errand_trains.gd").new()
+	var suite: AudioStreamWAV = load("res://audio/mirror.wav")
+	var music := suite.data
+	var length := music.size()/4
+	assert(length==suite.mix_rate*4*4)
+	for section in 4:
+		for channel in 2:
+			assert(music.decode_s16(section*length+channel*2)==0)
+			assert(music.decode_s16((section+1)*length-4+channel*2)==0)
 	var slot := "user://test-tender-%d.cfg"%OS.get_process_id()
 	for first in [1,2,3,5,6,7]:
 		var s = preload("res://service.gd").new()
@@ -234,6 +242,13 @@ func check_star_relay():
 			assert(s.dispatch()==fare and s.relay.days[step]==s.day-1)
 			assert("A borrowed star" in s.register.entries[0].notes.back())
 			assert(s.relay.inlays()[step]==towns[step]+1)
+			var tune: AudioStreamWAV = s.relay.score()
+			assert(tune.get_length()==(step+2)*4.)
+			var notes := tune.data
+			for part in step+1:
+				var start: int = towns[part]*length
+				assert(notes.slice(part*length,(part+1)*length)==music.slice(start,start+length))
+			assert(notes.slice((step+1)*length)==music.slice(3*length))
 		assert(s.relay.next()==-1)
 		var arrangements := []
 		for index in 6:

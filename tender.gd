@@ -6,6 +6,13 @@ static var distant: ArrayMesh
 var small := false
 var colors := Vector3.ZERO
 
+var glint := Vector3.ZERO
+
+func illuminate(light: Vector3):
+	if glint==light: return
+	glint = light
+	set_instance_shader_parameter("glint",light)
+
 func decorate(order: Vector3):
 	if order==colors: return
 	colors = order

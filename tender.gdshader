@@ -4,6 +4,7 @@ uniform sampler2D chips : filter_linear_mipmap, repeat_enable;
 uniform sampler2D lining : filter_linear_mipmap, repeat_disable;
 uniform sampler2D steel : filter_linear_mipmap, repeat_enable;
 uniform float hatch;
+instance uniform vec3 glint = vec3(0.);
 instance uniform vec3 inlays = vec3(0.);
 varying vec3 local;
 varying vec2 plate;
@@ -54,8 +55,8 @@ void fragment() {
 			float ring = 1.-smoothstep(.267-aa,.267+aa,radius);
 			vec2 q = vec2(max(d.x,d.y),min(d.x,d.y));
 			float bolt = min(length(q-vec2(.236,0.)),length(q-vec2(.16688)));
-			float glint = (1.-smoothstep(.013-aa,.013+aa,bolt))*(1.-smoothstep(.005,.018,aa));
-			ALBEDO += vec3(.102,.086,.066)*sheet.r*(ring+glint*4.);
+			float bolt_light = (1.-smoothstep(.013-aa,.013+aa,bolt))*(1.-smoothstep(.005,.018,aa));
+			ALBEDO += vec3(.102,.086,.066)*sheet.r*(ring+bolt_light*4.);
 			ALBEDO *= .26+.74*smoothstep(.20,.231,radius);
 		} else if (UV.y>0.5) {
 			// Read from the front of each side, with the same orientation
@@ -82,6 +83,8 @@ void fragment() {
 					vec3 jewel = mix(vec3(.78,.45,.14),color*(.87-.012*d.y),glass);
 					ALBEDO = mix(ALBEDO,jewel,edge*(1.-gold));
 					EMISSION += jewel*edge*(1.-gold)*.32;
+					float pulse = middle ? glint.y : (dx<0. ? glint.x : glint.z);
+					EMISSION += pulse*edge*(color*.85+vec3(.74,.56,.23)*gold);
 					ROUGHNESS = mix(ROUGHNESS,.18,edge);
 				}
 			}

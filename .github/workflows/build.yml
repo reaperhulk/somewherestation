@@ -25,6 +25,10 @@ on:
         description: Record the stationmaster’s day off on Linux
         type: boolean
         default: false
+      mirror:
+        description: Record the tender’s Mirror Waltz on Linux
+        type: boolean
+        default: false
       films_only:
         description: Skip builds and gallery for selected clips (full tour or Metal overrides)
         type: boolean
@@ -38,9 +42,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off) && 55 || 40 }}
+    timeout-minutes: ${{ (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror) && 55 || 40 }}
     env:
-      FILMS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.films_only && !inputs.movie && !inputs.metal && (inputs.boarding || inputs.special || inputs.homeward || inputs.day_off) }}
+      FILMS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.films_only && !inputs.movie && !inputs.metal && (inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror) }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/cache@v6.1.0
@@ -144,7 +148,7 @@ jobs:
           grep 'TOWN ' build/town.log >> "$GITHUB_STEP_SUMMARY"
           python3 tests/budget.py
       - name: Film on Linux
-        if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off)
+        if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror)
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           if [[ "${{ inputs.movie }}" == true ]]; then
@@ -156,6 +160,7 @@ jobs:
             if [[ "${{ inputs.special }}" == true ]]; then clips+=(--special); fi
             if [[ "${{ inputs.homeward }}" == true ]]; then clips+=(--homeward); fi
             if [[ "${{ inputs.day_off }}" == true ]]; then clips+=(--day-off); fi
+            if [[ "${{ inputs.mirror }}" == true ]]; then clips+=(--mirror); fi
             if [[ "$FILMS_ONLY" == true ]]; then godot --headless --import; fi
             xvfb-run -a bash tests/film.sh "${clips[@]}"
             if [[ "$FILMS_ONLY" != true ]]; then python3 tests/review.py "${clips[@]}"; fi
