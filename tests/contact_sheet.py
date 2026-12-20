@@ -48,7 +48,8 @@ def compare(source, group, width):
         image = load_frame(source, name)
         if group == "porches":
             if index % 2 == 0:
-                day = image
+                # thumbnail() resizes its receiver in place below.
+                day = image.copy()
             else:
                 if image.size != day.size:
                     raise ValueError(f"Day and dusk dimensions differ for {name}")
