@@ -1035,6 +1035,10 @@ Install matching release templates via Godot. Run these from the Linux checkout 
 
 Railway runs on Ubuntu on every main push. Compare the same view, resolution, driver and tier. Inspect screenshots alongside peak draw calls and primitives. CI warns on increases over 10% against tests/budget.py. Review the images and update that baseline only after profiling intentional changes. Investigate increases over 10% at each scenery or rendering milestone and repeat timings without capture before drawing conclusions. Software Vulkan measures work, not Mac frame rates. Eco uses 67% internal resolution, reduced clutter, a single shadow projection and no depth blur or SSAO. Balanced uses 85%, two shadow splits, SSAO and selective focus. Ultra uses native resolution, four splits, full clutter and 4x MSAA.
 
+Cider Flats uses 4,086 terrain triangles, down from 5,940. The straight runs skip vertices on level ground while keeping every quarter-unit join to Cottonwood. A single 456-triangle water tower replaces the working parts in distant views. Zooming in or running the water service restores the full mechanism.
+
+At the depot on Balanced, hiding and showing Cider Flats isolates the extra work from the extension. Camera submissions fell from 9 draws / 16,102 primitives to 6 / 12,360. Shadow submissions fell from 4 / 3,916 to 2 / 2,460. The western view showed no extra draws on any tier. These are Linux software Vulkan counts at 960 × 540. Frame rates on M1 and M5 Max remain unverified.
+
 The Red Bluff line adds terrain, rail, timber, brush and a second depot when the general store opens. These Linux software Vulkan samples use a 960 × 540 window, Auto scale, daylight, hidden controls and two completed Main Street buildings. Each entry gives draw calls and rendered primitives, including shadow work. These are reference frames for future changes, not measured Apple Silicon frame rates.
 
 | View | Eco | Balanced | Ultra |

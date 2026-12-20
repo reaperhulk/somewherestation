@@ -30,6 +30,7 @@ const PROFILE_PREFIXES := [
 	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-"
 ]
 const PROFILE_VIEWS := [
+	"flats-view", "flats-water",
 	"postmark-guide", "postmark-seals", "freight-brands", "blend-pair", "blend-tiles",
 	"main-street", "ramp-wheels", "coach-steps", "engineer", "cab-roof", "crew-wave", "fireman",
 	"driving-wheels", "rods-moving", "stakes", "hand-press", "water-crane", "tender",
@@ -7411,6 +7412,13 @@ func check_orchard():
 		if freight:
 			await capture("flats-book")
 			press("Visit the water stop")
+			assert(flats.distant.mesh.get_surface_count()==1 and flats.distant.mesh.get_faces().size()<=1500)
+			var center: Vector3 = flats.tower.transform*flats.crane.TANK
+			var depth: float = (game.camera.position-center).dot(game.camera.basis.z)-3.
+			for pair in [[22.,true],[25.,true],[29.,false],[25.,false]]:
+				flats.fit_tower(game.camera,depth*pair[0])
+				assert(flats.wide==pair[1] and flats.distant.visible==pair[1] and flats.tower.visible!=pair[1])
+			flats.fit_tower(game.camera,game.pixels_at_unit_depth)
 			await capture("flats-view")
 			case_key(KEY_E,true)
 		var before: int = s.day
@@ -7427,6 +7435,8 @@ func check_orchard():
 		await create_timer(.12).timeout
 		player.silence()
 		game._process(flats.refill+1.4)
+		flats.fit_tower(game.camera,1.)
+		assert(not flats.wide and flats.tower.visible)
 		var hatch: Vector3 = game.cars[1].transform*flats.crane.HATCH
 		assert(hatch.distance_to(flats.tower.transform*flats.crane.landing)<.001)
 		assert(flats.crane.flow==1. and game.loading[flats.car-2].landed<0.)

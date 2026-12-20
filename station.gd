@@ -902,6 +902,7 @@ func refresh():
 			flats = Flats.new()
 			add_child(flats)
 			flats.build(self)
+			flats.fit_tower(camera,pixels_at_unit_depth)
 	if not moving and east and service.little.count() and (not music_box or music_box.cars!=service.little.count()):
 		if music_box: music_box.free()
 		music_box = Clockwork.new()
@@ -2307,6 +2308,7 @@ func scale_view():
 	driver_pixels = pixels_at_unit_depth*(2.*mechanism.RADIUS)
 	fit_drivers()
 	fit_band()
+	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 
 func fit_band():
 	# The stage is fixed. Only a camera or viewport change needs this
@@ -2451,6 +2453,7 @@ func update_view():
 	camera.look_at(focus)
 	fit_drivers()
 	fit_band()
+	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015

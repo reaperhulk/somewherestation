@@ -140,6 +140,8 @@ if __name__ == "__main__":
         "cottonwood-0-1": (63, 90792),
         # The second stamp now adds the east line, platform and trestles.
         "cottonwood-3-0": (75, 111078),
+        "flats-view": (90, 86396),
+        "flats-water": (98, 92864),
         "cottonwood-dusk": (75, 111078),
         "trestle": (37, 97500),
         "creek": (32, 90672),

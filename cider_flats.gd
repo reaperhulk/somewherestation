@@ -13,6 +13,8 @@ var extension := 0.
 var refill := 0.
 var water_stop := 0.
 var tower := Model.new()
+var distant := MeshInstance3D.new()
+var wide := false
 var crane := preload("res://water_crane.gd").new()
 var brush := preload("res://flora.gd").new()
 var wind := Model.new()
@@ -40,6 +42,7 @@ func build(game):
 	stand.build(section)
 	ground(game,m)
 	packing_house(m)
+	m.street_details = true
 	wind.transform = Transform3D(Basis(Vector3.UP,PI),Vector3(51.46,0,-1.72))
 	add_child(wind)
 	wind.pump_frame()
@@ -115,9 +118,26 @@ func waterworks():
 	tower.add_child(sign)
 	tower.figure(Vector3(4.16,.341,6.04),"37666a","e1bc75","ac6e44",.94,false,"34251a")
 	crane.build(tower)
+	var boxes: Array = tower.groups[0].duplicate()
+	tower.street_details = true
 	tower.finish(true)
 	var tender := route.sample_baked_with_rotation(route.get_closest_offset(WATER),true).rotated_local(Vector3.UP,-PI/2)
 	crane.align(tower.batches,tower.transform.affine_inverse()*tender)
+
+	distant.mesh = preload("res://distant_tower.gd").new().build(boxes,crane)
+	distant.transform = tower.transform
+	distant.hide()
+	add_child(distant)
+
+func fit_tower(camera: Camera3D, pixels: float):
+	var center := tower.transform*crane.TANK
+	var depth := (camera.position-center).dot(camera.basis.z)-3.
+	# Leave room for the arm and do not swap the mechanism mid-pour.
+	var use_wide := not active and depth*(28. if wide else 23.)>pixels
+	if wide==use_wide: return
+	wide = use_wide
+	tower.visible = not wide
+	distant.visible = wide
 
 func advance_water(game, previous: float, at: float):
 	var start := refill+.29
@@ -126,32 +146,56 @@ func advance_water(game, previous: float, at: float):
 		game.play_effect(preload("res://audio/water.wav"))
 	crane.advance(tower.batches,at-maxf(previous,start) if at>=start else 0.)
 
-func grade(x: float,z: float) -> float:
+static func grade(x: float,z: float) -> float:
 	return absf(Vector2(maxf(0.,x-TURN),z).length()-5.5)
 
-func height(town,x: float,z: float) -> float:
+static func height(town,x: float,z: float) -> float:
 	var noise: float = town.terrain.noise.get_noise_2d(x,z)
 	var rise := smoothstep(6.,10.6,absf(z))+smoothstep(48.,52.,x)
 	var h := (1.6+noise)*rise*smoothstep(1.,2.15,grade(x,z))-.012
 	return lerpf(town.elevation(36.,z),h,smoothstep(36.,38.,x))
 
-func ground(game,m):
-	var town = game.cottonwood
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+const Valley = preload("res://valley.gd")
+
+static func cut(town) -> ArrayMesh:
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
 	for row in 91:
 		var z := clampf(row*.25-11.25,-11.,11.)
 		for col in 34:
 			var x := minf(36.+col*.5,52.)
 			var y := -1.89 if row==0 or row==90 or col==33 else height(town,x,z)
-			tool.set_color(Color("eeb273").lerp(Color("ac522a"),smoothstep(.15,1.4,y)).srgb_to_linear())
-			tool.add_vertex(Vector3(x,y,z))
-			if row and col:
-				var k := row*34+col
-				for id in [k-35,k-34,k-1,k-34,k,k-1]: tool.add_index(id)
+			colors.append(Color("eeb273").lerp(Color("ac522a"),smoothstep(.15,1.4,y)).srgb_to_linear())
+			points.append(Vector3(x,y,z))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var above := PackedInt32Array()
+	var count := 0
+	for row in 91:
+		var current := PackedInt32Array()
+		for col in 34:
+			var i := row*34+col
+			# Share long horizontal spans only across level ground, with
+			# a guard column either side for normals beside the banks.
+			if row>1 and row<89 and col>=2 and col<32 and col%12 and town.level_run(points,colors,i,34):
+				current.append(-1)
+				continue
+			current.append(count)
+			count += 1
+			tool.set_color(colors[i])
+			tool.add_vertex(points[i])
+		if row: Valley.stitch(tool,above,current,row==1 or row==90,false)
+		above = current
 	tool.generate_normals()
+	tool.optimize_indices_for_cache()
+	tool.deindex()
+	tool.index()
+	return tool.commit()
+
+func ground(game,m):
+	var town = game.cottonwood
 	var land := MeshInstance3D.new()
-	land.mesh = tool.commit()
+	land.mesh = cut(town)
 	land.material_override = town.terrain.get_child(0).material_override
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(land)

@@ -782,7 +782,13 @@ func check_reduction(terrain, vertices: PackedVector3Array, edges: Dictionary) -
 
 func check_east_ground(terrain):
 	var town = preload("res://cottonwood.gd").new()
-	var mesh: ArrayMesh = town.cut(terrain)
+	const Flats = preload("res://cider_flats.gd")
+	town.terrain = terrain
+	check_board(town.cut(terrain),terrain,town.height,16.,36.,8500,7200,"Cottonwood")
+	check_board(Flats.cut(town),town,Flats.height,36.,52.,4100,3400,"Cider Flats")
+	town.free()
+
+func check_board(mesh: ArrayMesh, terrain, sample: Callable, start: float, end: float, triangles: int, vertices: int, place: String):
 	var arrays := mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -800,29 +806,28 @@ func check_east_ground(terrain):
 			var v := indices[i+(k+1)%3]
 			var edge := Vector2i(mini(u,v),maxi(u,v))
 			edges[edge] = edges.get(edge,0)+1
-	print("Cottonwood triangles ",indices.size()/3," grouped vertex count ",vertex_work(indices,32))
-	assert(indices.size()/3<=8500 and vertex_work(indices,32)<7200)
-	assert(is_equal_approx(area,20.*22.))
+	print(place," triangles ",indices.size()/3," grouped vertex count ",vertex_work(indices,32))
+	assert(indices.size()/3<=triangles and vertex_work(indices,32)<vertices)
+	assert(is_equal_approx(area,(end-start)*22.))
 	var seam := 0
 	for edge in edges:
 		var a := points[edge.x]
 		var b := points[edge.y]
 		if edges[edge]==1:
-			if a.x==16. and b.x==16.:
+			if a.x==start and b.x==start:
 				if a.z!=b.z:
 					assert(absf(a.z-b.z)==.25 and is_equal_approx(a.y,terrain.elevation(a.x,a.z)))
 					seam += 1
 			else:
-				assert((a.y< -1.85 and b.y< -1.85) or (a.x==36. and b.x==36. and a.z==b.z and absf(a.z)==11.))
+				assert((a.y< -1.85 and b.y< -1.85) or (a.x==end and b.x==end and a.z==b.z and absf(a.z)==11.))
 		else:
 			assert(edges[edge]==2)
 		# Every edge spanning removed grid columns must be on flat land.
-		if absf(a.x-b.x)>(.5 if minf(a.x,b.x)<27. else .25):
+		if absf(a.x-b.x)>(.5 if start==36. or minf(a.x,b.x)<27. else .25):
 			assert(a.y==b.y)
 			var x := minf(a.x,b.x)
 			while x<maxf(a.x,b.x):
-				assert(is_equal_approx(a.y,town.height(terrain,x,a.z)))
-				assert(is_equal_approx(b.y,town.height(terrain,x,b.z)))
-				x += .5 if x<27. else .25
+				assert(is_equal_approx(a.y,sample.call(terrain,x,a.z)))
+				assert(is_equal_approx(b.y,sample.call(terrain,x,b.z)))
+				x += .5 if start==36. or x<27. else .25
 	assert(seam==88)
-	town.free()
