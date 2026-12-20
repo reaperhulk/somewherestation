@@ -642,6 +642,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if keepsakes.waiting>=0 or keepsakes.dates.count(0)<9:
 		data.set_value("station","keepsakes",keepsakes.dates+[keepsakes.waiting])
 	if mailbag.post.dates.size(): data.set_value("station","hill_post",mailbag.post.dates)
+	if mailbag.post.letters.choices.count(-1)<3:
+		data.set_value("station","arroyo_letters",mailbag.post.letters.choices)
 	if mailbag.total() or mailbag.selected>=0:
 		data.set_value("station","canyon_letters",mailbag.dates)
 		if mailbag.orders.mask(): data.set_value("station","trade_orders",mailbag.orders.dates)
@@ -829,6 +831,7 @@ func try_restore(path: String) -> int:
 	mailbag = preload("res://canyon_letters.gd").new()
 	mailbag.restore(self,data.get_value("station","canyon_letters",[]),data.get_value("station","canyon_seal",-1))
 	mailbag.post.restore(self,data.get_value("station","hill_post",[]))
+	mailbag.post.letters.restore(self,data.get_value("station","arroyo_letters",[]))
 	mailbag.orders.restore(self,data.get_value("station","trade_orders",[]))
 	players = preload("res://traveling_players.gd").new()
 	players.restore(self,data.get_value("station","players",[]))

@@ -9670,6 +9670,60 @@ func check_hill_post():
 	ui.close()
 	game.muted = false
 
+	await check_arroyo_letters()
+
+func check_arroyo_letters():
+	var office = game.service.mailbag.post
+	var letters = office.letters
+	var tram = game.bend_stop.tram
+	ui.reserve(0,1)
+	ui.reserve(1,0)
+	var ledger := [ui.s.day,ui.s.funds,ui.s.manifest.duplicate(),ui.s.done]
+	for i in [3,0,4]:
+		case_key(KEY_B,true)
+		press("Canyon Mail")
+		press("Hill post office")
+		press("Return mail")
+		if i==3:
+			assert(root.gui_get_focus_owner().text==letters.GOODS[0])
+			await capture("arroyo-requests")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="hill_post")
+			press("Return mail")
+		press(letters.GOODS[i])
+		assert(ui.page=="" and tram.parcel==i and letters.choices[i/2]==i%2)
+		assert(game.porch_music.stream.resource_path==office.recording(letters.TAKES[i]))
+		var outbound: Array = tram.freight.duplicate()
+		game._process(3.8)
+		assert(tram.cart.position.is_equal_approx((tram.HERE+tram.THERE)*.5))
+		game._process(4.4)
+		if i==3: await capture("arroyo-exchange")
+		game._process(4.4)
+		assert(tram.freight!=outbound and tram.cart.batches[0].visible_instance_count==-1)
+		assert(tram.cart.position.is_equal_approx((tram.HERE+tram.THERE)*.5))
+		assert(tram.riding and game.focus==tram.cart.position+tram.LOOK)
+		var snap = game.view_book.snapshot(game)
+		assert(game.view_book.valid(snap) and game.view_book.caption(snap).begins_with("Arroyo tram"))
+		await capture("arroyo-reply-%d"%i)
+		game._process(4.)
+		assert(tram.cart.position==tram.HERE and tram.elapsed<0.)
+		game.porch_music.silence()
+		assert(ledger==[ui.s.day,ui.s.funds,ui.s.manifest,ui.s.done])
+	ui.open("arroyo_letters")
+	await capture("arroyo-replies")
+	game.muted = true
+	press("Replay    /    Red calico")
+	assert(tram.parcel==3 and not game.porch_music.playing)
+	game.reset_view()
+	var depot: Vector3 = game.focus
+	game._process(4.)
+	assert(not tram.riding and game.focus==depot)
+	game._process(14.)
+	assert(tram.elapsed<0. and tram.freight!=tram.bundles)
+	tram.send()
+	assert(tram.parcel==-1 and tram.freight==tram.bundles)
+	game.muted = false
+
 func check_final_connections():
 	game.free()
 	game = preload("res://station.tscn").instantiate()

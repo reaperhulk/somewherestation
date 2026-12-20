@@ -10,6 +10,7 @@ const LINES := [
 ]
 const FOCUS := Vector3(-6.58,3.15,-14.78)
 var dates := []
+var letters := preload("res://arroyo_letters.gd").new()
 
 func counts() -> Array:
 	var people := dates.filter(func(d): return d>0).size()
@@ -126,7 +127,7 @@ func visit(game):
 	game.pitch = .38
 	game.yaw = -.18
 
-func crossing(game):
+func crossing(game, parcel := -1):
 	game.reset_view()
 	var tram = game.bend_stop.tram
 	game.focus = tram.FOCUS
@@ -134,8 +135,12 @@ func crossing(game):
 	game.pitch = .603
 	game.yaw = .086
 	if tram.cart:
-		tram.send()
-		listen(game,order(),false)
+		tram.send(parcel)
+		if parcel>=0:
+			game.focus = tram.HERE+tram.LOOK
+			game.distance = 3.
+			game.pitch = .3
+		listen(game,order() if parcel<0 else letters.TAKES[parcel],false)
 
 func book(ui, key: int):
 	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
@@ -164,6 +169,7 @@ func page(ui):
 		var title: String = ["","Arroyo landing","Arroyo trestle","Arroyo rails","Send the mail tram"][dates.size()]
 		ui.button(trips,title,ui.view.bind(crossing.bind(ui.game))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if dates.size()==4:
+			ui.button(ui.sheet,"Return mail    /    %d of 3"%(3-letters.choices.count(-1)),ui.open.bind("arroyo_letters"))
 			ui.copy("Lucía stamps the letters in delivery order.    "+voices(order()))
 			var music = ui.game.porch_music
 			var row := HBoxContainer.new()

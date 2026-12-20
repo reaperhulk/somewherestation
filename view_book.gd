@@ -2,6 +2,7 @@ extends RefCounted
 
 # Camera preferences are independent of railway time, lighting and bookings.
 # Follow shots keep their local angles so they can be recalled on any curve.
+const Tram = preload("res://arroyo_tram.gd")
 const WORKS_FOCUS := Vector3(32.7,-.29,-5.5)
 const PLAYERS_FOCUS := Vector3(23.72,.62,.86)
 const CLINIC_FOCUS := Vector3(4,3.37,-14.)
@@ -49,7 +50,8 @@ func caption(row: Array) -> String:
 		var at: Vector3 = row[1]
 		if row[4]>=30: name_text = "Whole railway"
 		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
-		elif at==preload("res://arroyo_tram.gd").FOCUS: name_text = "Arroyo tram"
+		elif at==Tram.FOCUS or at.is_equal_approx(Vector3(clampf(at.x,Tram.THERE.x,Tram.HERE.x),Tram.HERE.y,Tram.HERE.z)+Tram.LOOK):
+			name_text = "Arroyo tram"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
 		elif at.x>36: name_text = "Cider Flats"

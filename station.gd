@@ -1287,6 +1287,9 @@ func _unhandled_input(event):
 			if desk.page=="trade_order":
 				desk.open("canyon_letter")
 				return
+			if desk.page=="arroyo_letters":
+				desk.open("hill_post")
+				return
 			if desk.page in ["hill_post","canyon_bag","canyon_letter"]:
 				desk.open("canyon_bag" if desk.page=="canyon_letter" else "canyon")
 				return
@@ -2742,7 +2745,7 @@ func _process(delta):
 	if bluff and bluff.rack and bluff.rack.elapsed>=0.: bluff.rack.advance(self,delta)
 	var audible := (persist or record_train) and not muted
 	engine_bell.advance(delta,audible)
-	if bend_stop and bend_stop.tram: bend_stop.tram.advance(delta)
+	if bend_stop and bend_stop.tram: bend_stop.tram.follow_parcel(self,delta)
 	var filling: float = scenery.crane.elapsed
 	if filling>=0.:
 		scenery.crane.advance(scenery.platform.parts,delta)

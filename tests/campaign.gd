@@ -3137,6 +3137,7 @@ func check_hill_post() -> bool:
 				assert(s.book_pair(p,2-p) and s.serve(2) and s.dispatch(true,false,true)>0)
 				assert(s.mailbag.post.dates==days)
 		assert(s.mailbag.post.order()==order)
+		assert(check_arroyo(s))
 		var song = load(s.mailbag.post.recording())
 		assert(song.resource_path=="res://audio/penny_"+order+".ogg" and not song.loop)
 		assert(absf(song.get_length()-16.)<.01)
@@ -3145,6 +3146,31 @@ func check_hill_post() -> bool:
 			var copy = preload("res://hill_post.gd").new()
 			copy.restore(s,bad)
 			assert(copy.dates.is_empty())
+	return true
+
+func check_arroyo(s) -> bool:
+	var office = s.mailbag.post
+	var letters = office.letters
+	assert(letters.choices==[-1,-1,-1])
+	var day: int = s.day
+	var cash: int = s.funds
+	for invalid in [null,[],[0,1],[0,-2,1],[1,"1",1],[0,2,1]]:
+		letters.restore(s,invalid)
+		assert(letters.choices==[-1,-1,-1])
+	for job in [2,0,1]:
+		var pick := int(office.dates[job]<0)
+		assert(letters.select(office,job,pick))
+		assert(not letters.select(office,job,1-pick))
+		assert(office.recording(letters.TAKES[2*job+pick])!="")
+		assert(s.save_game(SLOT,1)==OK)
+		var loaded = Service.new()
+		assert(loaded.try_restore(SLOT)==1)
+		assert(loaded.mailbag.post.letters.choices==letters.choices)
+		assert(loaded.funds==cash and loaded.day==day)
+	var early = Service.new()
+	early.mailbag.post.letters.restore(early,letters.choices)
+	assert(not early.mailbag.post.letters.select(early.mailbag.post,0,1))
+	assert(early.mailbag.post.letters.choices==[-1,-1,-1])
 	return true
 
 func last_connection(shop: int, destination: int, waiting: bool, fruit: int, after: bool):

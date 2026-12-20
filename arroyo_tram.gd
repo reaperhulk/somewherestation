@@ -10,6 +10,12 @@ var progress := 0
 var cart
 var elapsed := -1.
 var outgoing := 0
+var parcel := -1
+var riding := false
+const LOOK := Vector3.UP*.39
+var colors: Array[Color] = []
+var freight: Array[Transform3D] = []
+const WRAPS := ["204984","b16c31","3541a2","ce3827","458553","dca337"]
 var bundles: Array[Transform3D] = []
 
 func build(office):
@@ -114,29 +120,81 @@ func wagon(paint: String):
 	cart.part(Vector3(.217,.522,0),Vector3(.069,.463,.44),CREAM)
 	for i in range(outgoing,cart.groups[0].size()):
 		bundles.append(cart.groups[0][i][0])
+		colors.append(cart.groups[0][i][1])
 	cart.finish(true)
+	freight.assign(bundles)
 
 func unload(amount: float):
 	# Lift clear of the painted side before sliding onto the counter.
 	var across := smoothstep(.23,.77,amount)
 	var height := .27*(smoothstep(0.,.3,amount)-smoothstep(.7,1.,amount))
 	var offset := Vector3(-.25*across,height+.028*across,-.567*across)
-	for i in bundles.size():
-		cart.batches[0].set_instance_transform(outgoing+i,bundles[i].translated(offset))
+	for i in freight.size():
+		cart.batches[0].set_instance_transform(outgoing+i,freight[i].translated(offset))
 
-func send():
+# Six pieces at the end of the box batch serve both directions. Reuse
+# them for a tied print run, a folded quilt or two wrapped honeycombs.
+func pack(i: int, center: Vector3, size: Vector3, color: String):
+	freight[i] = Transform3D(Basis.IDENTITY.scaled(size),center)
+	cart.batches[0].set_instance_color(outgoing+i,linear_paint(color))
+
+func reply():
+	var cloth: String = WRAPS[parcel]
+	match parcel/2:
+		0:
+			for i in 5:
+				pack(i,Vector3(0,.346+.084*i,0),Vector3(.64,.084,.4),CREAM if i%2 else cloth)
+			pack(5,Vector3(0,.514,0),Vector3(.058,.44,.421),"d19148")
+		1:
+			for i in 6:
+				pack(i,Vector3(.018 if i%2 else -.018,.346+.086*i,0),
+					Vector3(.703,.086,.456),cloth if i%3!=1 else "fff4c3")
+		2:
+			for i in 2:
+				var at := Vector3(-.19+.38*i,.496,0)
+				pack(3*i,at,Vector3(.335,.385,.39),cloth)
+				pack(3*i+1,at+Vector3.UP*.204,Vector3(.355,.057,.41),"ed9a28")
+				pack(3*i+2,at+Vector3.UP*.029,Vector3(.055,.469,.425),CREAM)
+
+func send(item := -1):
 	if not cart: return
+	parcel = item
+	riding = item>=0
 	cart.position = HERE
+	freight.assign(bundles)
+	for i in colors.size(): cart.batches[0].set_instance_color(outgoing+i,colors[i])
+	if parcel>=0:
+		var wrap: String = WRAPS[parcel]
+		var height: float = [.377,.514,.455][parcel/2]
+		var box := Vector3(.217,.303+height*.5,0)
+		pack(3,Vector3(-.18,.509,0),Vector3(.047,.333,.45),wrap)
+		pack(4,box,Vector3(.346,height,.426),wrap)
+		pack(5,box,Vector3(.069,height+.022,.44),CREAM)
 	unload(0.)
 	cart.batches[0].visible_instance_count = -1
 	elapsed = 0.
+
+func follow_parcel(game, delta: float):
+	if elapsed<0.: return
+	# Let players orbit and zoom. A pan, another view or a departure
+	# releases the camera without interrupting the delivery.
+	if riding and (game.moving or game.follow or game.focus!=cart.position+LOOK):
+		riding = false
+	advance(delta)
+	if riding: game.focus = cart.position+LOOK
+	if elapsed<0.: riding = false
 
 func advance(delta: float):
 	if elapsed<0.: return
 	var before := elapsed
 	elapsed += delta
-	cart.position = HERE.lerp(THERE,smoothstep(.6,7.,elapsed)-smoothstep(9.,15.4,elapsed))
-	if elapsed>=7. and before<8.8:
+	var back := 9. if parcel<0 else 9.8
+	cart.position = HERE.lerp(THERE,smoothstep(.6,7.,elapsed)-smoothstep(back,15.4,elapsed))
+	if parcel>=0:
+		if before<8.4 and elapsed>=8.4: reply()
+		if elapsed>=7. and before<back:
+			unload(clampf((elapsed-7.)/1.25,0.,1.) if elapsed<8.4 else 1.-clampf((elapsed-8.5)/1.25,0.,1.))
+	elif elapsed>=7. and before<8.8:
 		if elapsed>=8.8:
 			cart.batches[0].visible_instance_count = outgoing
 			unload(0.)

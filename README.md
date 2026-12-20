@@ -241,6 +241,12 @@ The same deliveries extend the model west of Silver Bend. Look across the arroyo
 
 Choose **A → Canyon Mail → Hill post office → Send the mail tram** for a 16-second round trip with your arrangement of *A Penny a Page*. Watch the cart carry letters and a parcel over the ravine, unload at the window and return empty. You can replay this with sound off or save the camera angle as a favorite. Replays cost no fare or day and leave both bookings intact. The cart also sets off when a train stops at Silver Bend. No. 7 stays on the main rails below the lift.
 
+### Return mail
+
+After the fourth delivery, choose **Hill post office → Return mail**. Rosa needs a woodblock, Inés wants cloth for a baby quilt and Mateo needs wrapping for honeycomb. Each neighbor offers two choices. Pick one for each in any order. Lucía saves your selection when you send the parcel. Return to the page to read the reply or replay the trip.
+
+The camera follows your parcel to the receiving window and brings you back with the prints, quilt or honey. Orbit or zoom to inspect the load. Pan or switch views to let the tram finish on its own. Each of the six supplies calls for a different arrangement of *A Penny a Page*. These trips are free and leave the day, fares and bookings untouched. The original **Send the mail tram** still plays your post office arrangement and shows the whole trestle.
+
 Choose **A → Town work → Canyon Mail** to see the instrument each delivery adds to *A Penny a Page*. The ticket shows the paint color on your first trip and lists the sealed packet if it can travel. A letter addressed the other way waits safely at the depot. When a correspondence ends, look for the shop sign on the board. You can hang a sign on the day its shop opens.
 
 A matching Canyon Mail trip can deliver a sealed letter and help the office on the same day. Local trains, ordinary westbound runs, donations and timed photographs leave the office unchanged.
