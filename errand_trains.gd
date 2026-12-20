@@ -13,6 +13,8 @@ func errands(s, p: int, f: int) -> Array:
 		for town in 3:
 			if s.charter.held[town] and s.charter.after(s,town,p,f)==s.charter.COMPLETE:
 				items.append(s.TOWNS[town]+" stamp")
+	var play: String = s.register.theatre.job(s,p,f)
+	if play: items.append(play)
 	if s.sketchbook.rides(s,p,f): items.append("Sketchbook page %d"%(s.sketchbook.pages.size()+1))
 	if s.letters.rides(s,p,f): items.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
 	if s.spares.carries_paper(s,p,f): items.append("Local news")

@@ -337,6 +337,9 @@ func next_day(key: int):
 	future.stamps = stamps.duplicate()
 	future.charter.held = charter.held.duplicate()
 	future.funds = funds+pair_quote(key/3,key%3)
+	if register.theatre.started:
+		future.register.theatre.restore(register.theatre.pack(),day,[])
+		future.register.theatre.deliver(self,key/3,key%3,[])
 	future.charter.deliver(future,key/3,key%3,[])
 	future.day += 1
 	return future
@@ -668,6 +671,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if players.dates.max() or players.prep.max():
 		data.set_value("station","players",players.dates+players.prep)
 	data.set_value("station","register",register.entries)
+	if register.theatre.invitation: data.set_value("station","shadow_play",register.theatre.pack())
 	data.set_value("station","route_pass",register.punches)
 	if register.crossings: data.set_value("station","crossings",register.crossings)
 	if register.leaves.count(0)<9:
@@ -788,6 +792,7 @@ func try_restore(path: String) -> int:
 			return -1
 	day = state[0]
 	register.restore(data.get_value("station","register",[]),day,data.get_value("station","route_pass",{}))
+	register.theatre.restore(data.get_value("station","shadow_play",[]),day,register.entries)
 	register.restore_crossings(data.get_value("station","crossings",[]),day)
 	funds = state[1]
 	level = state[2]

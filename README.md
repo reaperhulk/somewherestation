@@ -33,6 +33,12 @@ After departure, press **G** and choose **[Errands](docs/errand-week.png)** to s
 
 A single train can take a reply, a sketchbook page and a library parcel. The list also checks packed second uses, local news, switch repairs, lantern shows, shared carriages, picnic guests, keepsakes, supper dishes, labeled cider orders, matched lost property, hotel parcels, departing hotel guests, exhibition stops and telegraph work. Donated trips pause these errands. Choose a row to see the fare planner or press **Esc** to return to Station notes.
 
+**An hour to spare** opens when one train carries at least two errands. Try Red Bluff passengers and Cottonwood freight on day one, then swap the towns on day two for two stamps. Press **G → Errands → An hour to spare**. The invitation lasts even when that train leaves the register. If no recent train carried an errand, **Shadow play** opens it directly from **G**.
+
+Choose **Help the crew** to start. Send a tracing from Red Bluff, a puppet pattern from Cottonwood and a request for sound effects from Silver Bend. For each, [pick one of two neighbours](docs/shadow-courier.png), then swap the passenger and freight towns to bring the finished piece back. Preview either train freely. Dispatch makes the choice permanent. Other trips can run between deliveries, and **Station notes** keeps a link to the next part.
+
+The six trips build one of eight [animated shadow plays](docs/shadow-play.png). Reopen it in the register as often as you like. The crew travels at the usual fares.
+
 Choose **How to play** and **Practice two trains** to try the fare grid without changing your save. Use the arrow keys to compare fares, Tab to reach **Send practice train** and Return to dispatch. Follow the two highlighted fares to see how split deliveries earn two stamps, or choose your own routes. Escape returns to the guide.
 
 Choose **Change train 2** on the practice register to keep your first trip and compare two-train totals. After the suggested trips, move one square left. The band still rides to Silver Bend, but taking survey stakes to Red Bluff instead of fence posts to Cottonwood earns $54 and one stamp across both trains. Taking the posts earns $48 and two stamps. After each dispatch you can compare again, or choose **Try again** to change the first train too.

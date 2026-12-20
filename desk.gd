@@ -647,7 +647,7 @@ func open(which: String):
 	if game.polka: game.polka.stop(game)
 	if game.scenery.counter.song: game.scenery.counter.end_song(game)
 	if logbook: register_tab = logbook.chosen
-	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass","errand_week"]:
+	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass","errand_week","shadow_play"]:
 		register_tab = 0
 	dedication_ticket = null
 	if which not in ["finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
@@ -736,6 +736,7 @@ func open(which: String):
 		"route_pass":
 			pass_book = preload("res://route_pass.gd").new()
 			pass_book.build(self,previous=="" and guide.at_pass())
+		"shadow_play": s.register.theatre.page(self)
 		"errand_week":
 			preload("res://logbook.gd").week(self)
 		"register":
@@ -764,6 +765,7 @@ func open(which: String):
 				planner.forecast = s.next_day(preview_cell)
 				planner.build(self,s.reminder(1) if s.manifest==[preview_cell/3,preview_cell%3] else -1)
 			else:
+				planner.from_theatre = previous=="shadow_play"
 				planner.watch_return = follow_cart
 				planner.build(self,preview_cell)
 		"projects":
@@ -1503,6 +1505,8 @@ func open(which: String):
 		focus_grid(pass_book.cells,choices)
 		var train = s.register.entries[register_tab].get("train","local") if previous=="register" else "local"
 		pass_book.cells[s.register.LINES.find(train)].grab_focus()
+	elif page=="errand_week" and previous=="shadow_play":
+		choices[-2].grab_focus()
 	elif page=="register":
 		logbook.focus_days(register_tab)
 		if previous=="route_pass": logbook.route_pass.grab_focus()

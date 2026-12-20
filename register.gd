@@ -32,7 +32,9 @@ const MAX_CHARGES := 15
 # A maker can bring a tender star alongside any split booking.
 # Turning the pass over can add a second encounter.
 # One invitation or gift can travel on opening day.
-const MAX_NOTES := 40
+# A shadow play contribution can share a train.
+const MAX_NOTES := 41
+var theatre := preload("res://spare_hour.gd").new()
 var entries := []
 # Keys stay stable across changes to the printed timetable and tab order.
 const LINES := ["local","bend","east","west","limited","canyon","flyer","halt","flats"]
@@ -80,6 +82,8 @@ func record(s, charges: Dictionary, train: String, jobs: Array) -> Array:
 		entry.notes.append("Second crossings    •    %d of 9    /    Read the back of the conductor’s pass."%crossings.size())
 	elif punches.size()==9 and punches.get(train)==s.day:
 		entry.notes.append("All nine punches    •    Turn the conductor’s pass over to start home.")
+	if not theatre.invitation and jobs.size()>=2: theatre.invitation = s.day
+	theatre.deliver(s,pair[0],pair[1],entry.notes)
 	entries.push_front(entry)
 	if entries.size()>LIMIT:
 		entries.pop_back()

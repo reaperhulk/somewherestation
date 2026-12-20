@@ -6,6 +6,7 @@ var forecast
 var first := -1
 var construction: Button
 var proposal: Label
+var from_theatre := false
 var watch_return := false
 var cells := {}
 var selected := -1
@@ -20,6 +21,8 @@ var inset
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
+	var play: String = s.register.theatre.job(s,p,f)
+	if play: result.append(play)
 	if s.letters.rides(s,p,f):
 		result.append("Reply to "+s.letters.WRITERS[s.letters.draft/2])
 	if s.spares.carries_paper(s,p,f):
@@ -388,7 +391,9 @@ func build_grid(ui,s,previous: int):
 	ui.button(footer,"Compare    ·    F",ui.open.bind("compare")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if s.level<4:
 		ui.button(footer,"Building estimate    ·    B",ui.open.bind("estimate")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if ui.notes.trains.return_key>=0:
+	if from_theatre:
+		ui.button(footer,"Back to the play",ui.open.bind("shadow_play"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elif ui.notes.trains.return_key>=0:
 		ui.button(footer,"Back to errands",ui.open.bind("errands"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
 		ui.button(footer,"Back to the train",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

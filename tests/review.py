@@ -107,7 +107,7 @@ sections = {
     "Railway telegraph": "wire-plan brass-sounder insulators copper-wire sounder wire-pair wire-finale wire-office poles",
     "Evening on the line": "postcard cottonwoods sunset night-coach passenger-windows windows-survey windows-band windows-school windows-clinic",
     "Traveling library": "late-projects library-plan library exchange book-cart readers library-finale lending-desk",
-    "Train register": "register swap-towns market-register market-notes errand-week",
+    "Train register": "register swap-towns market-register market-notes errand-week shadow-invite shadow-courier shadow-rain shadow-play",
     "Children’s almanac": "ink almanac binding print-plan printing-day compare-fares compare-work compare-next night-train pear-tree crossing dedication-page bound-copies",
     "Platform garden": "garden-project seed-packets gardeners garden-plan garden garden-letter second-bloom garden-finale",
     "Marta’s star club": "star-projects star-invitation dipper star-plan north-star cassiopeia orion lantern-day lanterns",

@@ -3,6 +3,7 @@ const Service = preload("res://service.gd")
 const SLOT = "user://campaign-test.cfg"
 
 func _init():
+	assert(check_shadow_play())
 	assert(check_little())
 	assert(check_branch_jobs())
 	assert(check_last_connections())
@@ -1080,6 +1081,47 @@ func check_sketchbook():
 					assert("Sketchbook" in str(s.register.entries[0].notes))
 				assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
 				assert(s.sketchbook.pages==book.pages)
+
+func check_shadow_play() -> bool:
+	for mask in 8:
+		var s = Service.new()
+		for k in [1,3]:
+			assert(s.book_pair(k/3,k%3) and s.serve(2) and s.dispatch()>0)
+		var show = s.register.theatre
+		assert(show.invitation==2 and not show.started and show.job(s,0,1)=="")
+		show.started = true
+		var wanted := [mask&1,(mask>>1)&1,mask>>2]
+		for leg in 6:
+			var key: int = show.route(leg/2,wanted[leg/2],leg%2==1)
+			var p := key/3
+			var f := key%3
+			s.district.pledge = 0
+			assert(show.job(s,p,f)=="")
+			s.district.pledge = -1
+			assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0)
+			assert(show.dates.size()==leg)
+			var job: String = show.job(s,p,f)
+			assert(job!="" and show.job(s,f,p)=="")
+			var forecast = s.next_day(key)
+			assert(forecast.register.theatre.dates.size()==leg+1 and show.dates.size()==leg)
+			if leg%2==0: assert(forecast.register.theatre.job(forecast,f,p).begins_with("Bring back"))
+			assert(s.book_pair(p,f) and s.serve(2))
+			var fare: int = s.quote()
+			assert(s.dispatch()==fare and job in s.register.entries[0].errands)
+			assert("Shadow play" in str(s.register.entries[0].notes))
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.restore(SLOT)==1)
+			show = s.register.theatre
+			assert(show.invitation==2 and show.dates.size()==leg+1 and show.dates.back()==s.day-1)
+			assert(show.choices==wanted.slice(0,leg/2+1))
+		assert(show.job(s,0,1)=="" and show.job(s,1,0)=="")
+		for broken in [[2,true,[3,3],[0]],[2,true,[4],[3]],[2,true,[3],[]],[2,false,[3],[0]],[2,true,[s.day],[1]]]:
+			show.restore(broken,s.day,[])
+			assert(not show.invitation and not show.started and show.choices.is_empty())
+		show.restore([],s.day,[{"day":6,"errands":["a","b"]}])
+		assert(show.invitation==6 and not show.started)
+	return true
 
 func check_errands():
 	var board = preload("res://errand_trains.gd").new()

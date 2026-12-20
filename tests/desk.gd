@@ -3145,6 +3145,7 @@ func run():
 	await check_seed_reel()
 	await check_counter()
 	await check_branch_jobs()
+	await check_shadow_play()
 	await check_players()
 	await check_pipes()
 	for title in selected:
@@ -9808,6 +9809,43 @@ func check_branch_jobs():
 	case_key(KEY_ESCAPE)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="atlas_music" and not s.done)
+	ui.close()
+
+func check_shadow_play():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	for k in [1,3]:
+		assert(s.book_pair(k/3,k%3) and s.serve(2) and s.dispatch()>0)
+	game.refresh()
+	ui.open("register")
+	press("Errands")
+	press("An hour to spare")
+	await capture("shadow-invite")
+	press("Help the crew")
+	press("The orchard")
+	assert(ui.page=="planner" and ui.planner.selected==1)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="shadow_play" and s.manifest==[-1,-1])
+	for leg in 6:
+		var show = s.register.theatre
+		var key: int = show.route(leg/2,[1,1,0][leg/2],leg%2==1)
+		assert(show.choices.size()==(leg+1)/2)
+		if leg==2: await capture("shadow-courier")
+		if leg==5: await capture("shadow-rain")
+		ui.close()
+		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch()>0)
+		game.refresh()
+		ui.open("register")
+		press("Errands")
+		press("An hour to spare")
+	assert(s.register.theatre.choices==[1,1,0])
+	await capture("shadow-play")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="errand_week" and root.gui_get_focus_owner().text.begins_with("An hour"))
 	ui.close()
 
 func check_players():

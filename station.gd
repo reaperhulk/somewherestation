@@ -1455,6 +1455,12 @@ func _unhandled_input(event):
 			if desk.page=="errand_pick" or (desk.page=="planner" and desk.notes.trains.return_key>=0):
 				desk.open("errands")
 				return
+			if desk.page=="planner" and desk.planner.from_theatre:
+				desk.open("shadow_play")
+				return
+			if desk.page=="shadow_play":
+				desk.open(service.register.theatre.back(service))
+				return
 			if desk.page=="errand_week":
 				desk.open("register")
 				return

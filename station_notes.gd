@@ -23,6 +23,9 @@ func collect(ui) -> Array:
 			entries.append([s.TOWNS[town]+"    /    "+s.charter.needs(s,town),ui.read_waybill.bind(town)])
 	if s.district.pledge>=0:
 		entries.append(["Donated trip    /    "+s.district.NAMES[s.district.pledge],ui.open.bind("town")])
+	var play = s.register.theatre
+	if play.started and play.dates.size()<6:
+		entries.append(["Shadow play    /    "+play.PARTS[play.dates.size()/2],ui.open.bind("shadow_play")])
 	var porter = s.keepsakes
 	var errand: int = porter.next_errand(s)
 	if porter.ticket>=0:

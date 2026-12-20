@@ -37,8 +37,10 @@ func build(ui):
 	var count := 0
 	for row in entries:
 		count += row.get("errands",[]).size()
-	if count:
-		week_button = ui.button(heading,"Errands    ·    %d"%count,ui.open.bind("errand_week"))
+	if count or archive.theatre.invitation:
+		week_button = ui.button(heading,"Errands    ·    %d"%count if count else "Shadow play",ui.open.bind("errand_week" if count else "shadow_play"))
+		if archive.theatre.invitation:
+			week_button.tooltip_text = "An hour to spare    /    The baggage crew’s shadow play"
 	route_pass = ui.button(heading,"Conductor’s pass    ·    %d / 9"%archive.punches.size(),ui.open.bind("route_pass"))
 	var strip := HBoxContainer.new()
 	ui.sheet.add_child(strip)
@@ -119,7 +121,11 @@ static func week(ui):
 		var tally: Label = ui.label(line,str(jobs.size()),20,ui.RED if jobs.size()>1 else ui.GREEN,true)
 		tally.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		tally.custom_minimum_size.x = 32
-	ui.button(ui.sheet,"Back to the register    ·    Esc",ui.open.bind("register"),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if ui.s.register.theatre.invitation:
+		ui.button(footer,"An hour to spare    /    Shadow play",ui.open.bind("shadow_play"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Back to the register    ·    Esc",ui.open.bind("register"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 static func open_day(ui, index: int):
 	ui.register_tab = index
