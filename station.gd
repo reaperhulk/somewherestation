@@ -1967,7 +1967,9 @@ func copy_view():
 	distance = .91
 	update_view()
 
-func pass_view(index := 0):
+func pass_view(index := 0, reverse := false):
+	scenery.counter.end_song(self)
+	scenery.counter.turn_pass(reverse)
 	reset_view()
 	focus = Counter.PASS_FOCUS
 	distance = .61

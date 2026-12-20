@@ -114,11 +114,12 @@ func flip(ui):
 	choose(ui,index)
 
 func listen(ui):
-	inspect(ui)
-	ui.game.scenery.counter.play_pass(ui.game,back and not ui.s.register.crossings.is_empty())
+	var returning: bool = back and not ui.s.register.crossings.is_empty()
+	ui.view(ui.game.pass_view.bind(selected,returning))
+	ui.game.scenery.counter.play_pass(ui.game,returning)
 
 func inspect(ui):
-	ui.view(ui.game.pass_view.bind(selected))
+	ui.view(ui.game.pass_view.bind(selected,back))
 
 # Try the same departure checks as the station desk. Prefer keeping a
 # booking, then completing requests, then the highest fare.

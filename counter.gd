@@ -20,6 +20,20 @@ const FIRST := Vector2(140,292)
 var stock: ArrayMesh
 var punched := 0
 var song
+var reverse := false
+var returned := 0
+
+# Service indices stay in timetable order. The same mapping converts
+# either a service to a paper cell or a paper cell back to a service.
+func face_slot(i: int) -> int:
+	return i+2-2*(i%3) if reverse else i
+
+func turn_pass(over: bool):
+	over = over and punched==511
+	if reverse==over: return
+	reverse = over
+	paint.set_shader_parameter("pass_form",preload("res://art/return_pass.svg") if over else preload("res://art/conductor.svg"))
+	paint.set_shader_parameter("reverse_face",over)
 
 static func punch_center(i: int) -> Vector2:
 	return FIRST+SLOT*Vector2(i%3,i/3)
@@ -41,6 +55,15 @@ func punch(book):
 	var mask := 0
 	for i in 9:
 		if book.punches.has(book.LINES[i]): mask |= 1<<i
+	var stamps := 0
+	if mask==511 and book.crossings:
+		var rides: Array = book.first_rides()
+		for j in book.crossings.size():
+			stamps |= 1<<book.LINES.find(rides[-1-j])
+	if stamps!=returned:
+		returned = stamps
+		paint.set_shader_parameter("stamps",stamps)
+	if mask!=511: turn_pass(false)
 	if mask==punched: return
 	punched = mask
 	if not mask:
@@ -56,7 +79,7 @@ func punch(book):
 	for x in [0,540]: paper_strip(st,Vector2(x,217),Vector2(60,450))
 	for i in 9:
 		var center := punch_center(i)
-		st.set_color(Color(float((mask & (1<<i))!=0),0,.2))
+		st.set_color(Color(float((mask & (1<<i))!=0),(i+1)*.1,.2))
 		if not mask & (1<<i):
 			paper_strip(st,center-SLOT*.5,SLOT)
 			continue
@@ -162,7 +185,7 @@ func pick_punch(camera: Camera3D, point: Vector2, whole := false) -> int:
 	var p := Vector2(hit.x,hit.z)*4000.+Vector2(300,400)
 	if whole: return 3 if Rect2(0,0,600,800).has_point(p) else -1
 	for i in 9:
-		if Rect2(punch_center(i)-SLOT*.5,SLOT).has_point(p): return i
+		if Rect2(punch_center(i)-SLOT*.5,SLOT).has_point(p): return face_slot(i)
 	return -1
 
 func pick(camera: Camera3D, point: Vector2) -> int:

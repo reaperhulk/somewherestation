@@ -261,7 +261,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 	if at_playbill():
 		return g.camera.unproject_position(g.playbill.to_global(g.playbill.stub(index)+Vector3.UP*y))
 	if at_pass():
-		return g.camera.unproject_position(g.scenery.counter.to_global(g.Counter.paper_point(g.Counter.punch_center(index))+Vector3.BACK*y))
+		return g.camera.unproject_position(g.scenery.counter.to_global(g.Counter.paper_point(g.Counter.punch_center(g.scenery.counter.face_slot(index)))+Vector3.BACK*y))
 	if at_counter():
 		if index==3: return g.camera.unproject_position(g.scenery.counter.to_global(g.Counter.PAPER+Vector3.BACK*y))
 		var desk = g.scenery.counter
@@ -418,12 +418,13 @@ func visit(index: int):
 		select(index)
 		ui.game.desk_sound(ui.game.LEAF)
 		ui.open("route_pass")
+		if ui.game.scenery.counter.reverse: ui.pass_book.flip(ui)
 		ui.pass_book.cells[index].grab_focus()
 		reading = true
 		return
 	if at_counter():
 		if index==3:
-			ui.game.pass_view()
+			ui.game.pass_view(0,ui.game.scenery.counter.reverse)
 			return
 		select(index)
 		if index==1: ui.game.scenery.counter.strike(ui.game)
@@ -528,13 +529,21 @@ func visit(index: int):
 func handle(event: InputEvent) -> bool:
 	if not visible or not available(): return false
 	if event is InputEventKey and event.pressed and not event.echo:
-		if at_pass() and event.keycode==KEY_SPACE and not event.is_command_or_control_pressed() and not event.alt_pressed:
-			ui.game.scenery.counter.play_pass(ui.game)
-			return true
-		if at_pass() and event.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
-			var step := -3 if event.keycode==KEY_UP else (3 if event.keycode==KEY_DOWN else (-1 if event.keycode==KEY_LEFT else 1))
-			select(posmod(selected+step,9))
-			return true
+		if at_pass() and not event.alt_pressed:
+			var counter = ui.game.scenery.counter
+			if event.keycode==KEY_U and counter.punched==511:
+				counter.end_song(ui.game)
+				counter.turn_pass(not counter.reverse)
+				ui.game.desk_sound(ui.game.LEAF)
+				queue_redraw()
+				return true
+			if event.keycode==KEY_SPACE:
+				counter.play_pass(ui.game,counter.reverse)
+				return true
+			if event.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
+				var step := -3 if event.keycode==KEY_UP else (3 if event.keycode==KEY_DOWN else (-1 if event.keycode==KEY_LEFT else 1))
+				select(counter.face_slot(posmod(counter.face_slot(selected)+step,9)))
+				return true
 		if at_tray() and event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			var slots: Array = ui.game.scenery.parcel_tray.slots
 			var other := (selected+5)%10
@@ -649,13 +658,17 @@ func _draw():
 		var song = ui.game.scenery.counter.song
 		if song and song.active>=0:
 			var nameplate: String = "Home" if song.active==song.CODA else ui.branch_jobs.TRAINS[ui.s.register.LINES[song.active]]
-			caption("Nine Little Windows    /    "+nameplate+"    •    Space to stop")
+			caption(("Second crossings" if ui.game.scenery.counter.reverse else "Nine Little Windows")+"    /    "+nameplate+"    •    Space to stop")
 			return
 		var train: String = ui.s.register.LINES[selected]
 		var r := hook(selected).distance_to(hook(selected,.012))
 		draw_arc(hook(selected),r,0,TAU,32,Color(ui.INK),5.,true)
 		draw_arc(hook(selected),r,0,TAU,32,Color(ui.HONEY),2.,true)
-		draw_tip(ui.branch_jobs.TRAINS[train],"Read diary" if ui.s.register.punches.has(train) else "Find this train",.012)
+		var action := "Read diary" if ui.s.register.punches.has(train) else "Find this train"
+		var counter = ui.game.scenery.counter
+		if counter.reverse:
+			action = "Read return" if counter.returned & (1<<selected) else ("Next trip" if ui.s.register.homeward()==train else "See route")
+		draw_tip(ui.branch_jobs.TRAINS[train],action,.012)
 		return
 	if at_counter():
 		if selected==3: draw_tip("Conductor’s pass","Inspect",.1)
@@ -849,7 +862,10 @@ func draw_tip(nameplate: String, action: String, offset: float, above := false):
 		draw_colored_polygon(triangle,gold)
 	var line := (nameplate if at_book() or at_bundle() or close else "‹    "+nameplate+"    ›")+"      •      "+action
 	line += "      /      Return"
-	if at_pass() and not ui.game.porch_music.unavailable(ui.game): line += "    •    Space for music"
+	if at_pass():
+		var counter = ui.game.scenery.counter
+		if counter.punched==511: line += "    •    U to turn"
+		if (not counter.reverse or counter.returned) and not ui.game.porch_music.unavailable(ui.game): line += "    •    Space for music"
 	caption(line,rack and not close)
 
 func caption(line: String, high := false):

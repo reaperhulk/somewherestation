@@ -44,3 +44,39 @@ for i,name in enumerate(['LOCAL','BEND','SCHOOL','BLUFF','LIMITED','MAIL','FLYER
 letters(300,744,'PASS   •   1887',267,23,red,230)
 emit('</svg>')
 Path("art/conductor.svg").write_text("\n".join(art)+"\n")
+
+# Same registration on both halves. The shader chooses the stamped or
+# empty half per cell. Turning the ticket over reverses the columns.
+from math import cos, sin, tau
+art.clear()
+blue = '#193856'
+paper = '#f9edc9'
+emit('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800">')
+for stamped in (0, 1):
+    emit(f'<g transform="translate({600*stamped} 0)">')
+    emit(f'<rect width="600" height="800" fill="{paper}"/>')
+    emit(f'<rect x="13" y="13" width="574" height="774" fill="{blue}"/>')
+    emit(f'<rect x="28" y="28" width="544" height="744" fill="none" stroke="{gold}" stroke-width="5"/>')
+    emit(f'<rect x="46" y="206" width="508" height="486" fill="{paper}"/>')
+    emit('<path d="M220 220V677M380 220V677M55 375H545M55 525H545" stroke="#b18b56" stroke-width="3"/>')
+    letters(300, 93, 'VALLEY RAILWAY', 360, 26, cream, 240)
+    letters(300, 166, 'RETURN', 276, 49, paper, 175)
+    for x in (99,501):
+        emit(f'<path transform="translate({x} 149)" d="M0 -34L7 -8 36 0 7 8 0 34 -7 8 -36 0 -7 -8Z" fill="{gold}"/>')
+    for i, name in enumerate(['SCHOOL','BEND','LOCAL','MAIL','LIMITED','BLUFF','FLATS','HALT','FLYER']):
+        x, y = 140+160*(i%3), 292+150*(i//3)
+        if stamped:
+            points = []
+            for j in range(32):
+                angle = tau*j/32
+                r = 42 if j%2 else (54 if j%4 else 63)
+                points.append(f'{x+r*cos(angle):.1f},{y+r*sin(angle)*.84:.1f}')
+            emit(f'<polygon points="{" ".join(points)}" fill="{gold}" stroke="{red}" stroke-width="5"/>')
+            emit(f'<circle cx="{x}" cy="{y}" r="39" fill="{blue}" stroke="{cream}" stroke-width="4"/>')
+        else:
+            emit(f'<circle cx="{x}" cy="{y}" r="42" fill="none" stroke="#a28b6c" stroke-width="4"/>')
+        letters(x, y+69, name, min(132,len(name)*22), 19, blue)
+    letters(300, 744, 'SECOND CROSSINGS', 403, 24, cream, 155)
+    emit('</g>')
+emit('</svg>')
+Path("art/return_pass.svg").write_text("\n".join(art)+"\n")
