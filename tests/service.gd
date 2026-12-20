@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _init():
+	check_ferry()
 	check_charter_map()
 	check_notes(1,preload("res://cottonwood_line.gd"))
 	check_notes(2,preload("res://silver_bend.gd"))
@@ -304,3 +305,33 @@ func check_charter_map():
 					var expected = inset.NEW if delivered.stamps[town]>=required else inset.PLANNED
 					assert(inset.routes[town]==(inset.OPEN if stage>=required else expected))
 	inset.free()
+
+func check_ferry():
+	var slot := "user://ferry-test.cfg"
+	for first in [1,2]:
+		var s = preload("res://service.gd").new()
+		s.level = 3
+		s.stamps = [2,2,2]
+		var other: int = 3-first
+		var dates := []
+		for pair in [[first,0],[first,other],[0,other],[other,first]]:
+			var west: bool = 0 in pair
+			assert(s.ferry.matches(pair,west) and not s.ferry.matches(pair,not west))
+			assert(s.book_pair(pair[0],pair[1]) and s.serve(2))
+			assert(s.dispatch(west)>0 and s.ferry.dates==dates)
+			assert(s.book_pair(pair[0],pair[1]) and s.serve(2))
+			s.ferry.signing = true
+			dates.append(s.day)
+			assert(s.dispatch(west)>0 and not s.ferry.signing)
+			assert(s.ferry.dates==dates and s.ferry.foundry==first)
+			assert(s.register.entries[0].notes[0].contains("Ferry Bell"))
+			assert(s.save_game(slot,1)==OK)
+			s = preload("res://service.gd").new()
+			assert(s.restore(slot)==1)
+			assert(s.ferry.dates==dates and s.ferry.foundry==first)
+		assert(not s.ferry.matches([first,0],true))
+		for bad in [[1],[0,1],[1,1,1],[1,2,1],[1,s.day],[1,"1"],[1,1,2,3,4,5],{}]:
+			var book = preload("res://ferry_bell.gd").new()
+			book.restore(s,bad)
+			assert(book.dates.is_empty() and not book.foundry)
+	DirAccess.remove_absolute(slot)

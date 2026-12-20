@@ -34,6 +34,7 @@ var relay := preload("res://star_relay.gd").new()
 var basket := preload("res://keeper_basket.gd").new()
 var orchard := preload("res://orchard.gd").new()
 var juniper := preload("res://juniper.gd").new()
+var ferry := preload("res://ferry_bell.gd").new()
 var parcels := preload("res://bluff_parcels.gd").new()
 var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
@@ -396,6 +397,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var train := register.line(self,west,east,canyon,water,flyer,bend)
 	var notes := register.record(self,charges,train,jobs)
+	ferry.deliver(self,train,notes)
 	var pip := register.seed_for(town,manifest[1]) if celebrated else -1
 	if east and not (west or flyer or water): seeds.reel.deliver(self,notes)
 	if flyer and east and not west: seeds.deliver(self,notes)
@@ -617,6 +619,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if juniper.signatures(): data.set_value("station","juniper_print",juniper.signed_on)
 	if juniper.party(): data.set_value("station","picnic_guests",juniper.guests)
 	if juniper.count(): data.set_value("station","juniper",juniper.dates)
+	if ferry.foundry: data.set_value("station","ferry_bell",[ferry.foundry]+ferry.dates)
 	if not parcels.ledger.is_empty(): data.set_value("station","bluff_parcels",parcels.ledger)
 	if bluff_street.pipes.count(): data.set_value("station","dock_chimes",bluff_street.pipes.dates)
 	if bluff_street.count(): data.set_value("station","bluff_street",bluff_street.dates)
@@ -804,6 +807,8 @@ func try_restore(path: String) -> int:
 	bluff_street = preload("res://bluff_street.gd").new()
 	bluff_street.restore(self,data.get_value("station","bluff_street",[]))
 	bluff_street.pipes.restore(self,data.get_value("station","dock_chimes",[]))
+	ferry = preload("res://ferry_bell.gd").new()
+	ferry.restore(self,data.get_value("station","ferry_bell",[]))
 	parcels = preload("res://bluff_parcels.gd").new()
 	parcels.restore(self,data.get_value("station","bluff_parcels",[]))
 	juniper = preload("res://juniper.gd").new()

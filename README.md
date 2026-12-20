@@ -443,6 +443,14 @@ At dusk, orbit around the freight house to see the high windows over the trunks.
 - To watch from the trestle, choose **6 → Work the creek switch**. Press **1** for the local curve (green bar) or **2** for Red Bluff (red diamond). You can try either before booking. Press **Space** or click **Points** to look straight down the rails. Use **1** and **2** to watch the blades slide across, then **Space** to return to the stand. **Esc** returns to your previous view without changing your ticket. With a valid booking, press **Return** to depart, then **F** to ride along.
 - Either route advances one day and pays the quoted fare once at dispatch. Reloading an in-progress trip resumes at the home platform.
 
+### The Ferry Bell
+
+After the Copper Hotel opens, choose **6 → Work the creek switch → B**. The ferryman needs four shipments. Choose where to cast his bell with the first coach. That choice changes the towns on later wires and the tune at the end.
+
+- Read the [wire at the trestle](docs/ferry-wire.png). **P** cycles the coach town and **F** cycles freight. **1** sets the green bar, **2** the red diamond. Try as many combinations as you like. **B** folds the wire and **Esc** leaves the switch.
+- **Return** on **Book both & fill tender** commits the two tickets and fills the tender. If the train is already booked correctly and ready, the button shows **Depart** with the fare. Depart with the wire open to sign it. A regular trip leaves the wire waiting. Finish active pledges and photograph trips first.
+- Each dispatch adds the ferryman’s answer to the train register. The [four dates and final letter](docs/ferry-letter.png) stay at the switch. Press **R** there to ring the bell. [Hear both tunes](docs/ferry.mp3) in a ten-second preview made from the game’s bell sample and note sequences, Cottonwood first and Silver Bend second.
+
 ### Build Bluff Street
 
 Watch the **6** button for **Invitation**. Open Red Bluff and choose the invitation to read a shopkeeper’s request, check the fare, book both tickets, fill the tender and depart. **Esc** returns to the timetable. Invitations keep existing bookings and respect today’s penciled route when both tickets are empty. After the Copper Hotel opens, the two coach trips get priority. On return, **6 → Read** opens the new shopkeeper’s letter, with a shortcut to visit the storefront.
