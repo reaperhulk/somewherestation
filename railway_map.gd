@@ -10,6 +10,20 @@ const STOPS := ["west","east","bend"]
 var laid := []
 var runnable := []
 var links := []
+var surveyed := []
+var built := []
+var available := []
+
+func stop(ui, title: String, action: Callable, point: Vector2, ready: bool, open: bool):
+	var item: Button = ui.button(self,title,action,ui.RED if ready else (ui.GREEN if open else ui.INK))
+	for state in ["normal","pressed","hover","focus","disabled"]:
+		var border := item.get_theme_stylebox(state)
+		border.content_margin_top = 4
+		border.content_margin_bottom = 4
+	item.position = point
+	item.size = Vector2(188,54)
+	links.append(item)
+
 
 static func row(ui) -> HBoxContainer:
 	var bar := HBoxContainer.new()
@@ -27,7 +41,10 @@ func build(ui, songs: bool):
 	laid = [game.bluff!=null,game.east!=null,s.stamps[2]>0]
 	runnable = [game.Bluff.eligible(s),game.East.eligible(s),game.Bend.eligible(s)]
 	ui.heading("Music of the valley" if songs else "Valley railway map")
-	custom_minimum_size = Vector2(700,226)
+	surveyed = [s.bluff_street.count()==5,s.stamps[1]==3]
+	built = [s.parcels.total()==10,game.flats!=null]
+	available = [s.juniper.booking(s)>=0,built[1] and runnable[1]]
+	custom_minimum_size = Vector2(700,262 if surveyed.has(true) else 226)
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ui.sheet.add_child(self)
 	for i in [0,2,1]:
@@ -41,14 +58,13 @@ func build(ui, songs: bool):
 		else:
 			caption = "Plan the "+("band" if i==2 else ("corral" if not s.stamps[1] else "school"))
 			action = ui.preview_route.bind(s.charter.route(s,i))
-		var item: Button = ui.button(self,s.TOWNS[i]+"\n"+caption,action,ui.RED if runnable[i] else (ui.GREEN if laid[i] else ui.INK))
-		for state in ["normal","pressed","hover","focus","disabled"]:
-			var border := item.get_theme_stylebox(state)
-			border.content_margin_top = 4
-			border.content_margin_bottom = 4
-		item.position = SITES[i]-Vector2(94,70)
-		item.size = Vector2(188,54)
-		links.append(item)
+		stop(ui,s.TOWNS[i]+"\n"+caption,action,SITES[i]-Vector2(94,70),runnable[i],laid[i])
+	if surveyed[0]:
+		var hint := ("Ready" if available[0] else "Line open")+"   •   26½ s" if built[0] else "%d / 10 parcels"%s.parcels.total()
+		stop(ui,"Juniper Halt\n"+hint,ui.open.bind("halt" if built[0] else "parcels"),Vector2(18,192),available[0],built[0])
+	if surveyed[1]:
+		var hint := ("Ready" if available[1] else "Line open")+"   •   36.6 s" if built[1] else "%d / 6 apples"%s.orchard.count()
+		stop(ui,"Cider Flats\n"+hint,ui.open.bind("east" if built[1] else "orchard"),Vector2(494,192),available[1],built[1])
 	if songs:
 		ui.copy("Open a songbook or choose a station above for its timetable.")
 		var music := row(ui)
@@ -57,6 +73,9 @@ func build(ui, songs: bool):
 		if game.bluff and s.bluff_street.dates[2]: link(ui,music,"Dock chimes","pipes")
 		if s.parcels.total()==10: link(ui,music,"Ten Letters","parcel_music")
 		if s.stamps[1]==3: link(ui,music,"Orchard songbook","orchard")
+		if built[1] and s.packing.dates.size()==3:
+			var counter := row(ui)
+			link(ui,counter,"Three tin cups    /    %d of 3"%s.packing.verses,"packing")
 		if s.concert.size()==8 or not s.little.dates.is_empty():
 			var players := row(ui)
 			if not s.little.dates.is_empty(): link(ui,players,"Music of the Limited","limited_music")
@@ -65,15 +84,14 @@ func build(ui, songs: bool):
 			if s.little.count()==3: link(ui,players,"The request book","school_book")
 	else:
 		if s.album.selected>=0: ui.copy("Your photograph needs the local train. Close the map and depart with 4.")
+		elif surveyed!=built: ui.copy("Choose a dotted stop to plan the deliveries that open it.")
 		elif s.done==7: ui.copy("Choose a ready stop to check its timetable. Press 4 from the station for the local.")
 		elif laid.has(false): ui.copy("Choose a stop to see its timetable or help open the line. Dotted track shows the survey.")
 		else: ui.copy("Book both fares and fill the tender. Each train you can take will show Ready.")
 		if game.bluff or game.east:
 			var routes := row(ui)
 			if game.bluff:
-				if s.parcels.total()==10:
-					link(ui,routes,"Juniper Halt"+("   •   Ready" if s.juniper.booking(s)>=0 else ""),"halt",s.juniper.booking(s)>=0)
-				elif s.bluff_street.count()==5: link(ui,routes,"Return parcels    /    %d of 10"%s.parcels.total(),"parcels")
+				if surveyed[0]: link(ui,routes,"Return parcels    /    %d of 10"%s.parcels.total(),"parcels")
 				else: link(ui,routes,"Bluff Street    /    %d of 5"%s.bluff_street.count(),"bluff_book")
 			if game.bluff and game.east:
 				var both: bool = game.Through.eligible(s)
@@ -81,7 +99,8 @@ func build(ui, songs: bool):
 			if game.bluff and laid[2]:
 				var mail: bool = game.Through.mail_ready(s)
 				link(ui,routes,"Canyon Mail   •   "+("Ready" if mail else "29½ s"),"canyon",mail)
-			if s.stamps[1]==3: link(ui,routes,"Orchard    /    %d of 6"%s.orchard.count(),"orchard")
+			if built[1]: link(ui,routes,"Packing house    /    %d of 3"%s.packing.dates.size(),"packing",s.packing.ready(s))
+			elif s.stamps[1]==3: link(ui,routes,"Orchard    /    %d of 6"%s.orchard.count(),"orchard")
 		if game.bluff and game.east:
 			var school := row(ui)
 			link(ui,school,"The Little Limited    /    %d of 6 tickets"%s.little.dates.size(),"little")
@@ -110,7 +129,7 @@ func track(points: PackedVector2Array, open: bool, active := false):
 
 func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),INK)
-	draw_rect(Rect2(5,5,690,216),GOLD,false,1.)
+	draw_rect(Rect2(5,5,690,size.y-10),GOLD,false,1.)
 	# Mesa silhouettes and a stream under the two trestles.
 	for side in [-1,1]:
 		var ridge := PackedVector2Array()
@@ -120,13 +139,21 @@ func _draw():
 		draw_polyline(ridge,Color("aa8d5b"),1.5,true)
 		for k in 3:
 			var stream := PackedVector2Array()
-			for h in range(8,220,3):
+			for h in range(8,int(size.y)-6,3):
 				stream.append(Vector2(350+side*(141+k*4+sin(h*.067)*6+sin(h*.029)*13),h))
 			draw_polyline(stream,Color("498780"),1.6,true)
 	track([Vector2(275,167),Vector2(251,143),Vector2(251,106),Vector2(275,82),Vector2(425,82),Vector2(449,106),Vector2(449,143),Vector2(425,167),Vector2(275,167)],true)
 	for i in 2:
 		var d := -1 if i==0 else 1
 		track([Vector2(350+d*99,106),Vector2(350+d*136,87),Vector2(350+d*214,87),Vector2(350+d*238,111),SITES[i],Vector2(350+d*210,167),Vector2(350+d*75,167)],laid[i],runnable[i])
+	for i in 2:
+		if not surveyed[i]: continue
+		var sign_x := -1 if i==0 else 1
+		var site := Vector2(350+sign_x*278,167)
+		track([SITES[i],Vector2(site.x,139),site,Vector2(350+sign_x*210,167)],built[i],available[i])
+		draw_circle(site,9.,INK,true,-1.,true)
+		draw_circle(site,7.,GOLD if available[i] else (PAPER if built[i] else FADED),true,-1.,true)
+		draw_circle(site,3.,INK,true,-1.,true)
 	for i in 3:
 		draw_circle(SITES[i],10.,INK,true,-1.,true)
 		draw_circle(SITES[i],8.,GOLD if runnable[i] else (PAPER if laid[i] else FADED),true,-1.,true)

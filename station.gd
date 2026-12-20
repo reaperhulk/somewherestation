@@ -574,6 +574,17 @@ func cottonwood_view():
 	yaw = -.29
 	update_view()
 
+# The outer rails extend well past the original east curve. Reserve
+# room for the nearer table edge and both end caps in a wide shot.
+var whole_shot := []
+
+func board_distance() -> float:
+	var frame := get_viewport().get_visible_rect().size
+	var aspect := clampf(frame.aspect(),.9,2.)
+	var half := (44. if bluff else 34.) if flats else (36. if bluff and cottonwood else 26.)
+	var minimum := 84. if bluff and cottonwood else 65.
+	return maxf(minimum,ceilf(12.+half/(tan(deg_to_rad(camera.fov*.5))*.91*aspect)))
+
 func whole_line():
 	reset_view()
 	if not cottonwood and not bluff:
@@ -581,10 +592,13 @@ func whole_line():
 		update_view()
 		return
 	focus = Vector3(0. if cottonwood and bluff else (10. if cottonwood else -10.),1.,0.)
-	distance = 84. if cottonwood and bluff else 65.
+	distance = board_distance()
+	if flats:
+		focus.x = 6. if bluff else 17.
 	if bend_stop: focus.z = -3.5
-	pitch = .72
-	yaw = -.14
+	pitch = .68 if flats else .72
+	yaw = -.09 if flats else -.14
+	whole_shot = [focus,distance,pitch,yaw]
 	update_view()
 
 func bluff_view(i := -1):
@@ -754,12 +768,12 @@ func configure():
 # Small camera moves within the booking hall should not resize shadow
 # maps. Keep the whole line lit when riding through this same volume.
 const DEPOT_BOUNDS := AABB(Vector3(-4.9,.35,3.4),Vector3(6.9,1.85,2.95))
-enum ShadowRange { VALLEY, PLATFORM, DETAIL }
+enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD }
 var shadow_range := -1
 var shadow_tier := -1
 
 func frame_shadows():
-	var zone := ShadowRange.VALLEY
+	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
 	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
@@ -771,7 +785,7 @@ func frame_shadows():
 	shadow_range = zone
 	shadow_tier = quality
 	var ultra := quality==2
-	sun.directional_shadow_mode = quality if zone==ShadowRange.VALLEY else (1 if ultra else 0)
+	sun.directional_shadow_mode = quality if zone==ShadowRange.VALLEY else int(ultra and zone!=ShadowRange.BOARD)
 	match zone:
 		ShadowRange.DETAIL:
 			sun.directional_shadow_max_distance = 12. if ultra else 8.
@@ -780,6 +794,10 @@ func frame_shadows():
 			sun.directional_shadow_max_distance = 18. if ultra else 12.
 			# Keep the original 7.5-unit near cascade for fine brasswork.
 			sun.directional_shadow_split_1 = 7.5/18.
+		ShadowRange.BOARD:
+			# Avoid splitting a distant miniature across several cascades.
+			sun.directional_shadow_max_distance = 195.
+			sun.directional_shadow_split_1 = .1
 		ShadowRange.VALLEY:
 			sun.directional_shadow_max_distance = 75.
 			sun.directional_shadow_split_1 = .1
@@ -1527,7 +1545,9 @@ func zoom_by(scale_factor: float):
 		nearest = 0.95
 	elif distance<nearest:
 		nearest = 3.5
-	distance = clampf(distance*scale_factor,nearest,84 if cottonwood else 65)
+	var limit := 84. if cottonwood else 65.
+	if bluff or cottonwood: limit = maxf(limit,board_distance())
+	distance = clampf(distance*scale_factor,nearest,maxf(distance,limit))
 
 func pan(amount: Vector2):
 	if amount.is_zero_approx() or not amount.is_finite(): return
@@ -2315,6 +2335,11 @@ var driver_pixels := 0.
 var pixels_at_unit_depth := 0.
 
 func scale_view():
+	# Reframe only an untouched overview when the window changes shape.
+	if not follow and not whole_shot.is_empty() and whole_shot==[focus,distance,pitch,yaw]:
+		distance = board_distance()
+		whole_shot[1] = distance
+		update_view()
 	if desk.page=="options" and is_instance_valid(desk.scale_button): display.refresh(desk)
 	scenery.scatter.frame(camera)
 	var viewport := get_viewport()

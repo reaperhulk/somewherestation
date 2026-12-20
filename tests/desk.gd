@@ -7179,7 +7179,7 @@ func check_east():
 	var line = game.east
 	assert(line and not game.bluff and absf(line.duration-26.5)<.1)
 	case_key(KEY_HOME)
-	assert(game.focus.x==10. and game.distance==65.)
+	assert(game.focus.x==10. and game.distance==game.board_distance() and game.distance>=65.)
 	await capture("east-layout")
 	assert(line.rail.timber.count(1)>0 and line.route.get_baked_length()>105.)
 	var crossings := 0
@@ -7407,6 +7407,10 @@ func check_orchard():
 	assert(absf(flats.local_offset(flats.rail.length,game.PARKED)-game.path.get_baked_length())<.01)
 	var park: Transform3D = game.cars[0].transform
 	assert(s.packing.dates.is_empty() and not flats.counter)
+	case_key(KEY_HOME)
+	check_overview()
+	await capture("orchard-board")
+	game.reset_view()
 	for trip in [[0,1,"flats_goods"],[1,0,"flats"],[1,1,"flats_pair"]]:
 		var freight: bool = trip[1]==1
 		case_key(KEY_E,true)
@@ -8069,7 +8073,56 @@ func check_map():
 		case_key(KEY_ESCAPE)
 		assert(ui.page=="atlas")
 	press("See the whole railway")
-	assert(ui.page=="" and game.distance==84. and not game.moving)
+	assert(ui.page=="" and game.distance==game.board_distance() and game.distance>=84. and not game.moving)
+	case_key(KEY_A)
+	press("Cider Flats")
+	assert(ui.page=="orchard")
+	case_key(KEY_ESCAPE)
+	press("Juniper Halt")
+	assert(ui.page=="halt")
+	ui.close()
+	s.orchard.dates = [4,5,6,6,7,8]
+	s.orchard.order = [0,1,2,3,4,5]
+	s.packing.dates = [9,10,11]
+	game.refresh()
+	case_key(KEY_A)
+	var extended = ui.sheet.get_child(2)
+	assert(extended.built==[true,true] and extended.available==[true,true])
+	for link in extended.links:
+		assert(Rect2(Vector2.ZERO,extended.custom_minimum_size).encloses(link.get_rect()))
+	await capture("extended-map")
+	press("Cider Flats")
+	assert(ui.page=="east")
+	case_key(KEY_ESCAPE)
+	press("Packing house")
+	assert(ui.page=="packing")
+	case_key(KEY_ESCAPE)
+	press("Music of the valley")
+	await capture("extended-music")
+	press("Three tin cups")
+	assert(ui.page=="packing")
+	ui.close()
+	case_key(KEY_HOME)
+	await capture("extended-board")
+	assert(game.distance>84 and game.view_book.valid(game.view_book.snapshot(game)))
+	assert(game.sun.directional_shadow_max_distance>game.distance)
+	check_overview()
+	game.zoom_by(.9)
+	var zoomed: float = game.distance
+	game.scale_view()
+	assert(game.distance==zoomed)
+	s.album.selected = 1
+	case_key(KEY_A)
+	assert(ui.sheet.get_child(2).available==[false,false])
+	ui.close()
+
+func check_overview():
+	var frame := root.get_visible_rect()
+	for x in [(-36. if game.bluff else -16.),52.]:
+		for z in [-11.,11.]:
+			for y in [-2.2,3.]:
+				var edge: Vector2 = game.camera.unproject_position(Vector3(x,y,z))
+				assert(frame.encloses(Rect2(edge,Vector2.ONE)),str(edge))
 
 func check_counter():
 	game.free()

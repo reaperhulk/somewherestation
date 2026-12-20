@@ -49,6 +49,10 @@ Ring the brass bell between the cards to call for water. Once the tender is full
 
 After the first trip, press **A** or choose **Map** while parked. The diagram shows the local circuit and the lines to Red Bluff, Silver Bend and Cottonwood. Pick a stop to open its timetable. Before the line opens, that button takes you to the relevant town project or previews a delivery in the planner. Build the freight office and general store to extend the railway west, complete the bandstand to open the northern stop, and finish the schoolhouse to lay track east.
 
+Two more stops appear as dotted tracks. After the fifth Bluff Street shop, **Juniper Halt** shows how many of the ten return parcels you’ve delivered. After Cottonwood’s third stamp, **Cider Flats** counts the six apple varieties. Choose either stop to plan the remaining work. When its track turns solid, the same button opens the timetable. The packing house jobs appear beside the other routes, and **Music of the valley** links to *Three Tin Cups* after the third job.
+
+Choose **See the whole railway** or press **Home** at the depot to fit the expanded board to the window. The overview adjusts as you resize. Pan, orbit or zoom to keep a custom view.
+
 Once both fares are booked and the tender is full, **Ready** marks the routes you can take. A split booking can light up several choices at once. Choose **Valley Limited** for both stops when eligible. The map never dispatches a train. Press **Esc** from a timetable to return to the map, or **A** while looking at the map to close it. **4** at the depot still takes the local.
 
 Choose **Music of the valley** on the map to find the songbooks you’ve opened. The orchard, Ten Letters, the guest musicians, the clockwork railway and the request book appear as you earn them. For the bandstand performance, choose **Silver Bend → Lead the band**.

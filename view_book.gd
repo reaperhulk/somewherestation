@@ -26,7 +26,7 @@ func valid(row: Variant) -> bool:
 	if not row[1].is_equal_approx(row[1].clamp(Vector3(-37,-1,-20),Vector3(52,7,12))): return false
 	for i in [2,3,4]:
 		if not (row[i] is float or row[i] is int) or not is_finite(row[i]): return false
-	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<0.95 or row[4]>84: return false
+	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<0.95 or row[4]>174: return false
 	return row[5] is int and (row[5] in range(3) if row[0]==7 else row[5]==-1)
 
 func restore(data: Variant):
