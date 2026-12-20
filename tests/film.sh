@@ -8,6 +8,7 @@ film_train() {
   if [ "$clip" = boarding ]; then script=tests/boarding_film.gd; fi
   case "$clip" in special|homeward|day-off) script=tests/special_film.gd ;; esac
   if [ "$clip" = mirror ]; then script=tests/mirror_film.gd; fi
+  if [ "$clip" = shadow ]; then script=tests/shadow_film.gd; fi
   if [ "$clip" = windows ]; then script=tests/windows_film.gd; fi
   if [ "$clip" = scenic ]; then script=tests/scenic_film.gd; fi
   if [ "$clip" = water ]; then script=tests/water_film.gd; fi
@@ -16,6 +17,7 @@ film_train() {
   if [ "$clip" = boarding ]; then grep -q "Boarding film finished" build/boarding.log; fi
   if [[ "$script" = tests/special_film.gd ]]; then grep -q "Special film finished" "build/$clip.log"; fi
   if [ "$clip" = mirror ]; then grep -q "Mirror film finished" build/mirror.log; fi
+  if [ "$clip" = shadow ]; then grep -q "Shadow film finished" build/shadow.log; fi
   if [ "$clip" = windows ]; then grep -q "Windows film finished" build/windows.log; fi
   if [ "$clip" = scenic ]; then grep -q "Scenic film finished" build/scenic.log; fi
   if [ "$clip" = water ]; then grep -q "Water film finished" build/water.log; fi
@@ -29,6 +31,7 @@ film_train() {
     chapters=(-f ffmetadata -i "build/$clip.ffmeta" -map 0:v -map 0:a -map_chapters 1 -t 16)
   fi
   local trim=()
+  if [ "$clip" = shadow ]; then trim=(-t 18); fi
   if [ "$clip" = scenic ]; then trim=(-t 14); fi
   ffmpeg -loglevel error -y -i build/${clip}.avi "${chapters[@]}" "${trim[@]}" -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart build/${clip}.mp4
   test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 build/${clip}.mp4)" = aac
@@ -42,6 +45,7 @@ film_train() {
 if (( $# )); then
   for choice in "$@"; do
     case "$choice" in
+      --shadow) film_train shadow ;;
       --windows) film_train windows --dusk --eco ;;
       --scenic) film_train scenic --eco ;;
       --mirror) film_train mirror ;;

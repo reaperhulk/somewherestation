@@ -1116,6 +1116,13 @@ func check_shadow_play() -> bool:
 			assert(show.invitation==2 and show.dates.size()==leg+1 and show.dates.back()==s.day-1)
 			assert(show.choices==wanted.slice(0,leg/2+1))
 		assert(show.job(s,0,1)=="" and show.job(s,1,0)=="")
+		var score := preload("res://shadow_stage.gd").score(show.choices)
+		assert(score.stream_count==3)
+		for i in 3:
+			var stem := score.get_sync_stream(i)
+			var voice: String = [["orchard","canyon"],["owl","rabbit"],["rain","wind"]][i][wanted[i]]
+			assert(stem.resource_path=="res://audio/shadow_"+voice+".ogg")
+			assert(absf(stem.get_length()-18.)<.01 and not stem.loop)
 		for broken in [[2,true,[3,3],[0]],[2,true,[4],[3]],[2,true,[3],[]],[2,false,[3],[0]],[2,true,[s.day],[1]]]:
 			show.restore(broken,s.day,[])
 			assert(not show.invitation and not show.started and show.choices.is_empty())

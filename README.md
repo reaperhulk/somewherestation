@@ -39,6 +39,10 @@ Choose **Help the crew** to start. Send a tracing from Red Bluff, a puppet patte
 
 The six trips build one of eight [animated shadow plays](docs/shadow-play.png). Reopen it in the register as often as you like. The crew travels at the usual fares.
 
+Select **Play Come Home Early** to hear your version of the waltz. One gold bead lights for each bar. The orchard has a fingerpicked guitar, the canyon a low echo. On the fifth bar the owl takes a long breath on the flute or the rabbit hops to hammered strings. Loose type in a tin makes rain. A notched reed makes wind. Press **M** to mute or **Esc** to leave. Both stop the performance.
+
+[Watch the canyon, jackrabbit and rain version](docs/come-home-early.mp4) or [listen to the music](docs/come-home-early.mp3).
+
 Choose **How to play** and **Practice two trains** to try the fare grid without changing your save. Use the arrow keys to compare fares, Tab to reach **Send practice train** and Return to dispatch. Follow the two highlighted fares to see how split deliveries earn two stamps, or choose your own routes. Escape returns to the guide.
 
 Choose **Change train 2** on the practice register to keep your first trip and compare two-train totals. After the suggested trips, move one square left. The band still rides to Silver Bend, but taking survey stakes to Red Bluff instead of fence posts to Cottonwood earns $54 and one stamp across both trains. Taking the posts earns $48 and two stamps. After each dispatch you can compare again, or choose **Try again** to change the first train too.
@@ -1471,6 +1475,8 @@ The Linux sound test covers both pencil marks, page turns, punches, unfolding, o
 Run `python3 tests/counter_art.py` on Linux with fontTools, DejaVu Serif Bold and NumPy to set the eight ticket forms and generate the service bell. The bell, leather mat and ticket stacks use one mesh with a distance limit of eight world units. The printed faces share a mipmapped sheet. The counter casts no extra shadow pass.
 
 Run `python3 tests/pass_art.py` to set the conductor’s pass. Its punched cells expose the counter through twelve-sided holes. The counter reuses the same mesh between punches. Turning the pass swaps its printed face. A nine-bit mask selects plain or stamped artwork at each cutout without adding geometry or another draw. A 1280 × 720 Balanced check at dusk on Linux software Vulkan recorded 12 camera draw calls and 41,502 visible primitives on each face. At 960 × 540 on Linux software Vulkan, twelve paired images across Eco, Balanced and Ultra showed unchanged draw calls with and without the paper. Four punches added 114 primitives and the complete card added 224. The card shares the counter’s eight-unit visibility limit. These measurements do not predict Mac frame times.
+
+Run `python3 tests/shadow_music.py` with NumPy and FFmpeg to regenerate the six stereo Vorbis parts and listening copy. The script checks all eight decoded mixes for clipping and compares levels. On a Linux Vulkan display, `bash tests/film.sh --shadow` records a captioned 18-second version in `build/shadow.mp4` with the same stage and synchronized score as the game.
 
 Run `python3 tests/wall_music.py` with NumPy and FFmpeg to rebuild the West Wall Polka and its listening copy. Keep the stereo WAV at 24 kHz with compression disabled. The game assembles four-bar sections on demand. Each one ends on A before the next starts on D. The last section resolves to D. The campaign test compares the played samples with the source after restoring all eight guest combinations.
 

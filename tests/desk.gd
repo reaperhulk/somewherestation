@@ -9844,7 +9844,24 @@ func check_shadow_play():
 		press("An hour to spare")
 	assert(s.register.theatre.choices==[1,1,0])
 	await capture("shadow-play")
+	var music = game.porch_music
+	press("Play Come Home Early")
+	assert(music.playing and music.stream is AudioStreamSynchronized)
+	assert(music.stream.get_sync_stream(1).resource_path.ends_with("shadow_rabbit.ogg"))
+	await create_timer(.18).timeout
+	press("Stop Come Home Early")
+	assert(not music.playing and music.stream==music.porch)
+	press("Play Come Home Early")
+	await create_timer(.18).timeout
+	case_key(KEY_M)
+	assert(game.muted and not music.playing and music.stream==music.porch)
+	assert(root.gui_get_focus_owner().text.begins_with("Back to errands aboard"))
+	case_key(KEY_M)
+	assert(not game.muted and not music.playing)
+	press("Play Come Home Early")
+	await create_timer(.18).timeout
 	case_key(KEY_ESCAPE)
+	assert(music.stream==music.porch and not music.playing)
 	assert(ui.page=="errand_week" and root.gui_get_focus_owner().text.begins_with("An hour"))
 	ui.close()
 

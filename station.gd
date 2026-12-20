@@ -1271,7 +1271,7 @@ func _unhandled_input(event):
 		if event.keycode==KEY_SPACE and desk.page=="" and focus==desk.guide.seal_center(9) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			play_nocturne()
 			return
-		if desk.page in ["review","canyon","canyon_bag","harvest","flyer"] and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page in ["shadow_play","review","canyon","canyon_bag","harvest","flyer"] and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			toggle_sound()
 			var origin := desk.map_return
 			desk.open(desk.page)

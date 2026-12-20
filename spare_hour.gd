@@ -128,4 +128,7 @@ func page(ui):
 	for i in dates.size()/2:
 		ui.label(ui.sheet,"Day %d    •    %s    /    %s"%[dates[2*i+1],ui.s.TOWNS[i],NAMES[i*2+choices[i]]],15,ui.GREEN,true)
 	var destination := back(ui.s)
-	ui.button(ui.sheet,"Back to errands aboard    ·    Esc" if destination=="errand_week" else "Back to register    ·    Esc",ui.open.bind(destination),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if dates.size()==6: stage.controls(ui,footer)
+	ui.button(footer,"Back to errands aboard    ·    Esc" if destination=="errand_week" else "Back to register    ·    Esc",ui.open.bind(destination),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
