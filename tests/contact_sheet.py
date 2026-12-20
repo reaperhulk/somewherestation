@@ -15,6 +15,7 @@ GROUPS = {
     "porches": [f"reading-{site}-{light}" for site in range(3) for light in range(2)],
     "edition": ["porch-edition"],
     "pepper": ["pepper"],
+    "resume": ["resume-shelf"],
     "shelf": ["traveling-shelf", "shelf-excerpt"],
     "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
     "engine": ["engine", "cab", "office-day", "office-dusk"],

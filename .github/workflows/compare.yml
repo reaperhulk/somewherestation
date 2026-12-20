@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, pepper, shelf, tickets, engine, presets]
+        options: [porches, edition, pepper, resume, shelf, tickets, engine, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GROUP" in
-            porches|edition|pepper|shelf|tickets) name=Linux-reading-rooms ;;
+            porches|edition|pepper|resume|shelf|tickets) name=Linux-reading-rooms ;;
             engine|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
@@ -79,9 +79,10 @@ jobs:
           /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview "${args[@]}"
           if [[ "$GROUP" == porches ]]; then
             unzip -Z1 captures.zip > names.txt
-            for frame in edition pepper; do
+            for frame in edition pepper resume; do
               filename=$frame.png
               if [[ $frame == edition ]]; then filename=porch-edition.png; fi
+              if [[ $frame == resume ]]; then filename=resume-shelf.png; fi
               if grep -Fxq "$filename" names.txt; then
                 /usr/bin/python3 tests/contact_sheet.py "$frame" captures.zip --output "$frame.jpg" --log-preview
               fi
@@ -97,6 +98,7 @@ jobs:
             comparison.jpg
             edition.jpg
             pepper.jpg
+            resume.jpg
             shelf.jpg
           if-no-files-found: error
           compression-level: 0
