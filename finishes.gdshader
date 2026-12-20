@@ -40,6 +40,13 @@ void vertex(){
 		} else if (material==6.0) {
 			if (NORMAL.y<0.9) { material = 2.0; }
 			else { object_p.y = size.y; }
+		} else if (material==7.) {
+			// Both wheel faces use the same radial frame, independent of cap UVs.
+			object_p.y = n.y;
+			if (n.y>0.9) {
+				TANGENT = vec3(1.,0.,0.);
+				BINORMAL = vec3(0.,0.,1.);
+			}
 		} else if (material==8.) {
 			if (NORMAL.y<0.9) { material = 0.; }
 			else {
@@ -298,12 +305,13 @@ void fragment(){
 	bool jacket = material< -11.5 && material> -12.5;
 	// Three full repeats around the boiler. The texture follows the
 	// barrel through curves, and its wrap closes at the underside.
-	vec4 surface = jacket ? texture(rolled,vec2(metres.x,object_p.z*3.)) :
+	bool wheel_face = material>6.5 && material<7.5;
+	vec4 surface = (jacket || wheel_face) ? texture(rolled,jacket ? vec2(metres.x,object_p.z*3.) : metres) :
 		((stone || roof) ? texture(rock,metres*0.57) : texture(wood,metres*vec2(0.32,0.92)));
 	vec3 tex = surface.rgb;
 	float wear = tex.r;
 	vec3 N = normalize(NORMAL);
-	vec2 slope = (tex.gb-0.5)*(metal ? 0.12 : 0.49);
+	vec2 slope = (tex.gb-0.5)*((metal || wheel_face) ? 0.12 : 0.49);
 	NORMAL = normalize(N + TANGENT*slope.x + BINORMAL*slope.y);
 	ALBEDO = paint * (stone ? 0.22+wear*1.05 : 0.18+wear*0.93);
 	ROUGHNESS = 0.84;
@@ -554,18 +562,37 @@ void fragment(){
 			METALLIC = 0.52*spike;
 		}
 	} else if (material>6.5) {
-		float radius = length(object_p.xz)*2.0;
-		float aa = clamp(fwidth(radius),0.013,0.23);
-		float rim = smoothstep(0.72-aa,0.72+aa,radius)-smoothstep(0.88-aa,0.88+aa,radius);
-		float flange = smoothstep(0.91-aa,0.91+aa,radius);
-		float hub = 1.-smoothstep(0.25-aa,0.25+aa,radius);
-		vec3 center = vec3(0.125,0.026,0.014);
-		vec3 wheel = mix(center,vec3(0.52,0.061,0.016),rim);
-		wheel = mix(wheel,vec3(0.8,0.42,0.12),hub);
-		wheel = mix(wheel,vec3(0.19,0.17,0.16),flange);
+		// The continuous steel tread needs no face decoration.
+		vec2 disk = object_p.xz*2.;
+		float radius = length(disk);
+		float aa = clamp(fwidth(radius),0.012,0.23);
+		vec3 wheel = vec3(0.24,0.225,0.21);
+		ROUGHNESS = 0.29;
+		METALLIC = 0.54;
+		if (object_p.y>0.9) {
+			float tire = smoothstep(0.90-aa,0.90+aa,radius);
+			float rim = smoothstep(0.72-aa,0.72+aa,radius);
+			float hub = 1.-smoothstep(0.25-aa,0.25+aa,radius);
+			wheel = mix(vec3(0.125,0.026,0.014),vec3(0.52,0.061,0.016),rim);
+			wheel = mix(wheel,vec3(0.8,0.42,0.12),hub);
+			wheel = mix(wheel,vec3(0.19,0.17,0.16),tire);
+			ROUGHNESS = 0.47-tire*0.18;
+			METALLIC = 0.37;
+			// Fade the turned profile before the lip becomes subpixel.
+			if (aa<0.13) {
+				float detail = 1.-smoothstep(0.045,0.13,aa);
+				vec4 bands = 1.-smoothstep(vec4(0.),vec4(.065,.115,.115,.043)+aa,
+					abs(radius-vec4(.22,.34,.66,.925)));
+				float bevel = dot(bands,vec4(.86,.39,-.48,.62));
+				vec3 radial = disk.x*TANGENT+disk.y*BINORMAL;
+				NORMAL = normalize(NORMAL+radial*(bevel*detail/max(radius,.18)));
+				float seat = 1.-smoothstep(.09,.09+aa*2.,radius);
+				wheel *= 1.+detail*dot(bands,vec4(.36,-.64,-.47,1.65));
+				wheel = mix(wheel,vec3(.092,.056,.034),detail*seat);
+				ROUGHNESS -= detail*(.17*hub+.09*bands.w);
+			}
+		}
 		ALBEDO = wheel*(0.47+0.79*wear);
-		ROUGHNESS = 0.47-flange*0.18;
-		METALLIC = 0.37;
 	} else if (material>5.5) {
 		// Kerosene lamp. The brass rim, silvered bowl and flame share
 		// one cap. Offset the wick behind the glass as the viewer moves.

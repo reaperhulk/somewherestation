@@ -42,7 +42,7 @@ const PROFILE_VIEWS := [
 	"creek", "trackside", "rail-joint", "east-tunnel", "newsstand", "concert", "cider"
 ]
 const PROBES := [
-	"cover", "baggage-cart", "valve-chest", "boiler-jacket", "east-stop-3", "stove-day"
+	"cover", "baggage-cart", "leading-wheels", "valve-chest", "boiler-jacket", "east-stop-3", "stove-day"
 ]
 
 func _init():
@@ -115,6 +115,14 @@ func capture(title: String):
 			var strap := image.get_pixelv(Vector2i(game.camera.unproject_position(front+Vector3.RIGHT*x)))
 			var canvas := image.get_pixelv(Vector2i(game.camera.unproject_position(front)))
 			assert(strap.r>canvas.r+0.18 and canvas.g>canvas.r)
+	if title=="leading-wheels":
+		# The dark axle end is inset into the brass journal.
+		var center := Vector3(-1.28,0.42,0.545)
+		var samples := []
+		for offset in [0.,0.041]:
+			var at := Vector2i(game.camera.unproject_position(game.cars[0].transform*(center+Vector3.RIGHT*offset)))
+			samples.append(image.get_pixelv(at))
+		assert(samples[1].r>samples[0].r+0.18 and samples[1].g>samples[1].b,"Axle and hub %s"%[samples])
 	if title=="valve-chest":
 		# Four brass nuts surround the enamel panel above the cylinder.
 		for x in [-0.179,0.179]:
@@ -802,6 +810,12 @@ func run():
 		game.distance = 1.47
 		game.update_view()
 		await capture("valve-chest")
+		game.focus = game.cars[0].transform*Vector3(-1.04,0.54,0.5)
+		game.yaw = game.cars[0].rotation.y-0.27
+		game.pitch = 0.14
+		game.distance = 2.42
+		game.update_view()
+		await capture("leading-wheels")
 		var bell = game.engine_bell
 		game.focus = game.cars[0].transform*bell.PIN
 		game.yaw = game.cars[0].rotation.y-0.29
