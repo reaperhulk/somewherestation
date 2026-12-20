@@ -258,6 +258,8 @@ func _ready():
 		quality = 0
 	if "--ultra" in args:
 		quality = 2
+	if "--bench" in args and "--smaa" in args:
+		display.smoothing = "SMAA"
 	configure()
 	refresh()
 	update_view()
@@ -833,13 +835,12 @@ func configure():
 	if flats: flats.brush.configure(quality)
 	scenery.scatter.configure(quality)
 	get_viewport().scaling_3d_scale = display.scale(quality)
-	get_viewport().msaa_3d = [0,0,2][quality]
+	display.apply_filter(get_viewport(),quality)
 	scale_view()
 	camera.environment.ssao_enabled = quality>0
 	camera.attributes.dof_blur_far_enabled = quality>0
 	camera.attributes.dof_blur_near_enabled = quality>0
 	camera.attributes.dof_blur_amount = 0.023
-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality<2 else Viewport.SCREEN_SPACE_AA_DISABLED
 	frame_shadows()
 
 # Small camera moves within the booking hall should not resize shadow
@@ -2910,7 +2911,7 @@ func benchmark():
 	if frame==102:
 		times.sort()
 		var draws := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
-		print("BENCH preset=%d GPU=%s resolution=%s warmup_ms=%d warmup_draw_pipelines=%d trip_draw_pipelines=%d median_ms=%.2f p95_ms=%.2f peak_calls=%d peak_primitives=%d" % [
-			quality,RenderingServer.get_video_adapter_name(),get_viewport().size,warmup_ms,
+		print("BENCH preset=%d aa=%s GPU=%s resolution=%s warmup_ms=%d warmup_draw_pipelines=%d trip_draw_pipelines=%d median_ms=%.2f p95_ms=%.2f peak_calls=%d peak_primitives=%d" % [
+			quality,display.filter_for(quality).replace(" ",""),RenderingServer.get_video_adapter_name(),get_viewport().size,warmup_ms,
 			warmup_draws,draws-warmup_draws,times[45],times[85],peak_calls,peak_faces])
 		get_tree().quit(int(capture_failed))

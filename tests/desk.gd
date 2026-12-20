@@ -2968,6 +2968,13 @@ func run():
 	press("Settings")
 	assert(ui.page=="options")
 	await capture("settings")
+	assert(ui.filter_button.text.ends_with("Auto · FXAA"))
+	for pair in [[0,2],[0,1],[1,0],[2,0],[0,0],[0,1]]:
+		press("Anti-aliasing")
+		assert(root.msaa_3d==pair[0] and root.screen_space_aa==pair[1])
+		assert(root.gui_get_focus_owner()==ui.filter_button and game.quality==1)
+		assert(is_equal_approx(root.scaling_3d_scale,.85))
+	assert(game.display.smoothing=="Auto")
 	for scale in [50,67,75,85,100,0]:
 		press("3D scale")
 		assert(game.display.percent==scale and root.gui_get_focus_owner()==ui.scale_button)
@@ -2986,6 +2993,7 @@ func run():
 		await create_timer(1.0).timeout
 	press("Graphics")
 	assert(game.quality==2 and is_equal_approx(root.scaling_3d_scale,1.))
+	assert(ui.filter_button.text.ends_with("Auto · 4× MSAA") and root.msaa_3d==Viewport.MSAA_4X)
 	press("Back")
 	assert(ui.page=="menu" and root.gui_get_focus_owner().text=="Settings")
 	await capture("menu")

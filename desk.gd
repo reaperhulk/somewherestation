@@ -11,6 +11,7 @@ var page := ""
 var window_button: Button
 var mode_button: Button
 var scale_button: Button
+var filter_button: Button
 var fiddle: AudioStreamPlayer
 var listen_button: Button
 var notes := preload("res://station_notes.gd").new()
@@ -1158,8 +1159,14 @@ func open(which: String):
 			mode_button = button(sheet,"",game.display.toggle.bind(game))
 			window_button = button(sheet,"",game.display.cycle_size.bind(game))
 			scale_button = button(sheet,"",game.display.cycle_scale.bind(game))
+			var graphics := HBoxContainer.new()
+			graphics.add_theme_constant_override("separation",8)
+			sheet.add_child(graphics)
+			button(graphics,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			filter_button = button(graphics,"",game.display.cycle_filter.bind(game))
+			filter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			filter_button.tooltip_text = "SMAA smooths edges with less memory than MSAA. FXAA softens the picture. Auto follows Graphics."
 			game.display.refresh(self)
-			button(sheet,"Graphics    /    "+["Eco","Balanced","Ultra"][game.quality],settings.bind(5))
 			button(sheet,"Sound    /    "+("Off" if game.muted else "On"),settings.bind(6))
 			button(sheet,"Ambience    /    "+game.ambience.LEVELS[game.ambience.level],settings.bind(7))
 			button(sheet,"Station music    /    "+game.porch_music.LEVELS[game.porch_music.level],settings.bind(8))
@@ -1265,7 +1272,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap: choices.append_array(item.links)
-		if page in ["penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -2328,8 +2335,8 @@ func settings(index: int):
 		8: game.porch_music.cycle(game)
 	var prefix: String = ["Graphics","Sound","Ambience","Station music"][index-5]
 	var values := [["Eco","Balanced","Ultra"][game.quality],"Off" if game.muted else "On",game.ambience.LEVELS[game.ambience.level],game.porch_music.LEVELS[game.porch_music.level]]
-	for node in sheet.get_children():
-		if node is Button and node.text.begins_with(prefix):
+	for node in sheet.find_children("*","Button",true,false):
+		if node.text.begins_with(prefix):
 			node.text = prefix+"    /    "+values[index-5]
 			node.grab_focus()
 			break
