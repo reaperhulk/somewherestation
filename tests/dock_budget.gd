@@ -24,12 +24,16 @@ func run():
 	s.stamps = [3,3,3]
 	var square := "--square" in OS.get_cmdline_user_args()
 	var school := "--school" in OS.get_cmdline_user_args()
+	var tram := "--tram" in OS.get_cmdline_user_args()
+	if tram:
+		s.mailbag.post.dates = [-9,10,-11,12]
+		s.celebrated = true
 	if square or school: s.seeds.dates = [9,10,11,12]
 	s.day = 16
-	s.level = 3
+	s.level = 4 if tram else 3
 	s.bluff_street.dates = [4,5,6,7,8]
 	s.bluff_street.pipes.dates = [13,11,12]
-	game.build_shop(3)
+	game.build_shop(s.level)
 	game.refresh()
 	game.desk.controls.hide()
 	var rack = game.bluff.rack
@@ -39,8 +43,16 @@ func run():
 	print("Columns: visible calls, visible primitives, shadow calls, shadow primitives")
 	var shots := ["clinic","garden","fountain","band"] if square else ["whole","chimes","west","east","lift"]
 	if school: shots = ["duet","school"]
+	if tram: shots = ["cart","window"]
 	for shot in shots:
 		match shot:
+			"cart","window":
+				game.muted = true
+				s.mailbag.post.crossing(game)
+				var line = game.bend_stop.tram
+				line.advance(3.8 if shot=="cart" else 8.4)
+				game.focus = line.cart.position+Vector3.UP*.4
+				game.distance = 3.4 if shot=="cart" else 4.7
 			"duet":
 				game.players_view()
 				game.distance = 3.2

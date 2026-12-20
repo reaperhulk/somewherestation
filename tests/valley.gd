@@ -606,15 +606,7 @@ func _init():
 		assert(terrain.rail(point.x,point.z)>1.0 and terrain.river(point.x,point.z)>1.1)
 		if point.y<0:
 			assert(point.y<terrain.elevation(point.x,point.z))
-	# Each rim must close, with only the buried bottom edge left open.
-	var edges := {}
-	for i in triangles.size():
-		var a := triangles[i]
-		var b := triangles[i-2] if i%3==2 else triangles[i+1]
-		var edge := Vector2i(mini(a,b),maxi(a,b))
-		edges[edge] = edges.get(edge,0)+1
-	for edge in edges:
-		assert(edges[edge]==2 or (edges[edge]==1 and points[edge.x].y<0 and points[edge.y].y<0))
+	check_distant_rocks(ridge,points,triangles)
 	ridge.free()
 	var grove := preload("res://flora.gd").new()
 	# Read generated positions before upload. Headless MultiMesh reads
@@ -664,6 +656,37 @@ func _init():
 	terrain.free()
 	print("Valley tests passed")
 	quit()
+
+func check_distant_rocks(ridge, points: PackedVector3Array, triangles: PackedInt32Array):
+	var far: PackedInt32Array = ridge.distant_cliffs(ridge.BUTTES,triangles)
+	assert(far.size()==3026*3)
+	assert(far.slice(-178*3)==triangles.slice(-178*3))
+	assert(check_rims(points,triangles)==check_rims(points,far))
+	# Each low-detail wall may reference only its own full-detail butte.
+	var first := 0
+	var reduced := 0
+	for spec in ridge.BUTTES:
+		var spans: int = spec[5]
+		var vertices := {}
+		for index in triangles.slice(first,first+spans*72): vertices[index] = true
+		for index in far.slice(reduced,reduced+spans*48): assert(vertices.has(index))
+		first += spans*72
+		reduced += spans*48
+
+func check_rims(points: PackedVector3Array, triangles: PackedInt32Array) -> Dictionary:
+	# Each rim must close, with only the buried bottom edge left open.
+	var edges := {}
+	for i in triangles.size():
+		var a := triangles[i]
+		var b := triangles[i-2] if i%3==2 else triangles[i+1]
+		var edge := Vector2i(mini(a,b),maxi(a,b))
+		edges[edge] = edges.get(edge,0)+1
+	for edge in edges:
+		assert(edges[edge]==2 or (edges[edge]==1 and points[edge.x].y<0 and points[edge.y].y<0))
+	var base := {}
+	for edge in edges:
+		if edges[edge]==1: base[edge] = true
+	return base
 
 # Count each distinct vertex once per fixed-size group of triangles.
 # This is a repeatable locality metric, independent of GPU and frame rate.

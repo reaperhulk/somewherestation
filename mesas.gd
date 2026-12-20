@@ -44,6 +44,29 @@ func open_passes(east: bool, silver: bool):
 		specs[9] = [4.12,-9.76,.75,.83,3.54,12]
 	mesh = cast(specs)
 
+# At overview scale keep the base, both projecting lips and the entire
+# skyline. Skip intermediate shelves without changing the radial outline.
+const OUTLINE := [0,1,3,4,5,7,8,10,12]
+
+static func distant_cliffs(specs: Array, faces: PackedInt32Array) -> PackedInt32Array:
+	# generate_normals reindexes the vertices. Take both rims from the
+	# finished four-row strips, preserving the full mesh's seam and normals.
+	var indices := PackedInt32Array()
+	var base := 0
+	for spec in specs:
+		var n: int = spec[5]
+		for i in n:
+			for j in OUTLINE.size()-1:
+				var lo: int = OUTLINE[j]
+				var hi: int = OUTLINE[j+1]-1
+				var first := base+6*((lo/4*n+i)*4+lo%4)
+				var last := base+6*((hi/4*n+i)*4+hi%4)
+				indices.append_array([faces[first],faces[first+1],faces[last+2],
+					faces[first+1],faces[last+4],faces[last+2]])
+		base += 6*n*(LEDGES.size()-1)
+	indices.append_array(faces.slice(base))
+	return indices
+
 func cast(specs: Array) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -60,8 +83,12 @@ func cast(specs: Array) -> ArrayMesh:
 	var rock := ShaderMaterial.new()
 	rock.shader = preload("res://mesas.gdshader")
 	rock.set_shader_parameter("grit",preload("res://art/grit.png"))
-	tool.set_material(rock)
-	return tool.commit()
+	var result := ArrayMesh.new()
+	var arrays := tool.commit_to_arrays()
+	var far := distant_cliffs(specs,arrays[Mesh.ARRAY_INDEX])
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{.052:far})
+	result.surface_set_material(0,rock)
+	return result
 
 func butte(tool: SurfaceTool, rng: RandomNumberGenerator, spec: Array, base: int, caps: PackedInt32Array):
 	var n: int = spec[5]

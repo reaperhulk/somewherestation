@@ -1399,7 +1399,9 @@ func check_lanterns(game) -> bool:
 			assert(game.sun.directional_shadow_max_distance==span)
 		var chart = game.desk.ride_map
 		var square := preload("res://silver_plaza.gd").SQUARE
-		for portrait in [game.view_book.PLAYERS_FOCUS,game.view_book.SCHOOL_FOCUS,
+		var tram = preload("res://arroyo_tram.gd")
+		for portrait in [tram.FOCUS,tram.HERE+Vector3.UP*.4,tram.THERE+Vector3.UP*.4,
+				game.view_book.PLAYERS_FOCUS,game.view_book.SCHOOL_FOCUS,
 				preload("res://seed_bench.gd").SCHOOL+Vector3.UP*.876]:
 			game.focus = portrait
 			for zoom in [3.5,3.51,7.5,7.51]:

@@ -1756,6 +1756,24 @@ To repeat the Silver Bend comparison and save the image pairs, run
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration --square
 ```
 
+The expanded valley uses nine of the thirteen sandstone rings in distant views. Both meshes share the same vertices, lighting normals and summit fans. The distant index list drops four intermediate rings, reducing each radial section from 25 to 17 triangles. Godot can select it only when the overview also allows reduced wheel rims. Close-ups and high pixel densities keep every ring.
+
+With the Hill post office, Arroyo tram, both branches and Cider Flats built, **Home** at 960 × 540 on Linux software Vulkan submitted 3,152 fewer visible primitives and 3,152 fewer shadow primitives on each preset. Calls stayed at 89 visible and 46 shadow. Eco went from 157,872 to 151,568 total primitives, Balanced from 163,682 to 157,378 and Ultra from 166,980 to 160,676. The regular 13.4-unit crossing view kept its original geometry counts.
+
+Zooming in on the Arroyo cart or receiving window now uses the same two short shadow ranges as the Cottonwood musicians. A distant shadow can fade earlier when looking along the bridge. The following totals cover four frames per preset, with the loaded cart midway across at 3.4 units and the mail on the shelf at 4.7 units, each in daylight and at dusk. All twelve pairs kept the same visible geometry. These figures measure work submitted to the renderer and do not predict Mac frame rates.
+
+| Preset | Total draw calls | Shadow primitives | Total primitives | Reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Eco | 88 → 86 | 76,488 → 74,664 | 156,616 → 154,792 | 1.2% |
+| Balanced | 122 → 86 | 141,672 → 74,664 | 228,952 → 161,944 | 29.3% |
+| Ultra | 142 → 120 | 178,200 → 138,216 | 269,272 → 229,288 | 14.8% |
+
+To reproduce the paired tram views, run
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration --tram
+```
+
 Cottonwood keeps the close shadow range when you pull back from the school musicians to see the porch. Up to 3.5 units from the focus, shadows reach 8 units on Eco and Balanced and 12 on Ultra. From there through 7.5 units they reach 12 and 18 respectively. The shorter range sharpens foreground shadows, especially on Eco, and can fade distant shadows when you orbit. The full schoolhouse portrait and train-follow views retain their previous settings.
 
 Each row below totals four 960 × 540 frames on Linux software Vulkan. The duet at 3.2 units and the full sunflower bench at 4.01 units were each captured at midday and dusk, with the jug and mandolin held at 3.85 seconds. All twelve pairs kept the visible geometry and 16 visible draw calls per frame. The percentages measure the reduction in submitted primitives across visible and shadow passes. Mac frame rates remain unmeasured.
