@@ -30,6 +30,7 @@ var scale_return := ""
 var lending_return := "notes"
 var opening_return := "notes"
 var opening_town := 0
+var chair_music
 var sunday_cells := []
 var visitor_cells := []
 var class_leaf := 0
@@ -651,6 +652,9 @@ func set_desk_focus(enabled: bool):
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	if chair_music:
+		chair_music.stop()
+		chair_music = null
 	notes.trains.return_key = -1
 	map_return = ""
 	papers = null
@@ -675,6 +679,9 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if chair_music:
+		chair_music.stop()
+		chair_music = null
 	if game.concert_hint: game.stop_calls()
 	if which not in ["errands","planner","fair_train"]: notes.trains.return_key = -1
 	if game.scenery.theatre and game.scenery.theatre.tune: game.scenery.theatre.stop(game)
@@ -1119,6 +1126,9 @@ func open(which: String):
 			s.exchange.story(self,guest_leg)
 		"bend":
 			game.bend_stop.timetable(self)
+		"chair_music":
+			chair_music = preload("res://chair_music.gd").new()
+			chair_music.build(self)
 		"sundays": s.sundays.page(self,visitor_cells)
 		"sunday_guest": s.sundays.guest(self)
 		"sandwich": s.packing.book.page(self)
@@ -1422,7 +1432,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
-		if page in ["notes","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["notes","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

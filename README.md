@@ -487,6 +487,10 @@ Bring all nine travelers to lunch over three Sundays. The [invitation board](doc
 
 The first guest sets the table, the second tells a story and the third signs the book. A Sunday lasts until all three arrive. The nine guests have 27 scenes between them, and the board allows 2,592 complete arrival orders. Pick any dated name to [reread that Sunday](docs/sunday-story.png). These choices stay with your railway.
 
+Finish one Sunday to hear [The Extra Chair](docs/extra-chair.mp3). Open **The Extra Chair** on the invitation board to follow the [moving score](docs/chair-score.png). Your guests play in arrival order. The first brings a tune in A minor, the storyteller answers over F and the last signs off over C. Freight for Red Bluff, Cottonwood and Silver Bend brings dulcimer, flute and reed respectively. The band plays together between verses and closes the last one in A minor.
+
+Each Sunday adds 9.6 seconds to your two-step. Pick a single Sunday to hear it with its own ending. **Stop** leaves the score open and **Esc** returns to the guest board. The score stays readable with Station music off.
+
 ### Ride west to Red Bluff
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.

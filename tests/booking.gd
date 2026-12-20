@@ -725,7 +725,11 @@ func check_sandwiches():
 	DirAccess.remove_absolute(path)
 
 func table_orders(list) -> int:
-	if list.guests.size()==9: return 1
+	if list.guests.size()==9:
+		var bars := preload("res://chair_music.gd").order(list.guests)
+		assert(bars.size()==12 and bars[3]==27 and bars[7]==28 and bars[11]==29)
+		for i in 9: assert(bars[i+i/3]==list.guests[i]+9*(i%3))
+		return 1
 	var count := 0
 	for i in 9:
 		if list.possible(i):
@@ -819,6 +823,32 @@ func check_sundays():
 			await capture("sunday-story-%d"%(n/3))
 			case_key(KEY_ESCAPE)
 			assert(ui.page=="sundays" and root.gui_get_focus_owner()==ui.visitor_cells[i])
+			press("The Extra Chair")
+			var score = ui.chair_music
+			await create_timer(.2).timeout
+			assert(score.verses==1+n/3 and score.tune.data.size()==score.verses*4*score.STRIDE)
+			assert(game.porch_music.playing and score.cursor>0)
+			var bank: AudioStreamWAV = load("res://audio/extra_chair.wav")
+			assert(bank.format==AudioStreamWAV.FORMAT_16_BITS and bank.stereo and bank.mix_rate==24000)
+			assert(is_equal_approx(score.tune.get_length(),9.6*score.verses))
+			if n==8 and render:
+				score.set_process(false)
+				score.cursor = 5.38
+				score.queue_redraw()
+				await capture("chair-score")
+			press("Stop")
+			assert(not game.porch_music.playing)
+			press("Sunday 1")
+			await create_timer(.2).timeout
+			assert(score.bars[3]==29 and score.tune.data.size()==4*score.STRIDE)
+			case_key(KEY_ESCAPE)
+			assert(not game.porch_music.playing and ui.page=="sundays" and root.gui_get_focus_owner()==ui.visitor_cells[i])
+	game.porch_music.level = 0
+	press("The Extra Chair")
+	assert(ui.chair_music.bars.size()==12 and not ui.chair_music.tune)
+	ui.close()
+	assert(not ui.chair_music)
+	game.porch_music.level = 1
 	assert(s.save_game(path,1)==OK)
 	var final = preload("res://service.gd").new()
 	assert(final.try_restore(path)==1 and final.sundays.guests==order and final.sundays.days==list.days)

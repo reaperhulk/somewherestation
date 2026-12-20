@@ -145,6 +145,8 @@ func page(ui, cells: Array):
 			cells.append(b)
 	if invited>=0 and s.district.pledge<0:
 		ui.button(ui.sheet,"Preview train    •    "+s.letters.WRITERS[invited],ui.preview_route.bind(invited),ui.RED)
+	if n>=3:
+		ui.button(ui.sheet,"The Extra Chair    /    Two-step",ui.open.bind("chair_music"))
 	ui.button(ui.sheet,"The sandwich book    /    Esc",ui.open.bind("sandwich"),ui.INK)
 
 func guest(ui):

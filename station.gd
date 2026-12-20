@@ -1560,7 +1560,7 @@ func _unhandled_input(event):
 			if desk.page in ["little","clockwork","limited_music"]:
 				desk.open("little" if desk.page=="clockwork" else "limited")
 				return
-			if desk.page in ["sundays","sunday_guest"]:
+			if desk.page in ["sundays","sunday_guest","chair_music"]:
 				desk.open("sandwich" if desk.page=="sundays" else "sundays")
 				return
 			if desk.page in ["packing_story","casks","sandwich"]:
