@@ -146,3 +146,72 @@ func plank(p: Vector3, size: Vector3, paint: String):
 			var color := c.lightened(.13) if axis==1 else c
 			face(q-a-b,q-a+b,q+a+b,color)
 			face(q-a-b,q+a+b,q+a-b,color)
+
+# A pair of nursery pots between the porch and the first garden urn.
+const PIPS := Vector3(1.835,.341,5.55)
+var pip_mask := -1
+
+func sprout(dates: Array):
+	var key := int(dates[0]>0)+2*int(dates[1]>0)
+	if pip_mask==key: return
+	pip_mask = key
+	tool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 2:
+		var foot := Vector3((i-.5)*.214,0,0)
+		var band := "af3823" if i==0 else "204968"
+		lathe(foot,[[0,.062],[.125,.087],[.13,.096],[.14,.096],[.155,.096],[.159,.081],[.14,.08],[.14,0]],
+			["ab582d","743518","efbb78",band,"e28448","804329","48291d"],16)
+		lathe(foot,[[.035,.07],[.04,.071]],["f1b679"],16)
+		for j in 27:
+			var mote := Vector3(.012+j*.0023,.14,0).rotated(Vector3.UP,j*2.4)
+			var edge := Vector3(.005,0,.002).rotated(Vector3.UP,j*1.3)
+			face(foot+mote-edge,foot+mote+edge,foot+mote+Vector3(.003,.004,.004),Color("965c32"))
+		if dates[i]:
+			var stem := foot+Vector3.UP*.14
+			apple_shoot(stem,i)
+			if i==0:
+				# A bent copper feed with a glass bead at its mouth.
+				var pipe := foot+Vector3(.048,0,-.045)
+				lathe(pipe,[[.139,.006],[.225,.006],[.229,.004],[.229,0]],["ad522b","eea055","814129"],8)
+				plank(pipe+Vector3(0,.224,.024),Vector3(.011,.011,.048),"cc7236")
+				lathe(pipe+Vector3.BACK*.046,[[.191,.002],[.197,.006],[.21,.003],[.21,.007],[.229,.007],[.229,0]],
+					["82bdcb","b7ebee","6a321e","c66831","ffb575"],8)
+			else:
+				for j in 28:
+					var axis := Vector3.RIGHT.rotated(Vector3.UP,2.4*j)
+					var center := stem+axis*(.026+.002*(j%17))+Vector3.UP*(.002+.0004*j)
+					var end := axis.cross(Vector3.UP)*.024
+					var edge := axis*.004
+					var hay := Color(["efb35e","c0883e","f6d485"][j%3])
+					face(center-end,center+edge,center+end,hay)
+					face(center-end,center+end,center-edge,hay)
+	mount(finish(),PIPS,10.)
+
+# Each apple leaf folds along a pale vein. Older leaves bow down
+# while the smaller pair at the growing tip still point upwards.
+func apple_shoot(base: Vector3, index: int):
+	var height := .262-.036*index
+	lathe(base,[[0,.008],[height*.5,.005],[height,.002]],["675128","749338"],7)
+	for i in 6:
+		var root := base+Vector3.UP*height*(.30+.14*i)
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,index*PI+i*2.4)
+		var wing := axis.cross(Vector3.UP)
+		var reach := .117-.007*i
+		var slope := .48+.13*i
+		var skin := Color(["4b7635","5a8437","618f34","638c39","819d36","9cae3d"][i])
+		var start := root
+		var edges := [root,root]
+		for step in range(1,7):
+			var t := float(step)/6.
+			var width := sin(PI*t)*reach*.29
+			var mid := root+axis*reach*t+Vector3.UP*reach*t*(slope-.39*t)
+			for j in 2:
+				var edge := mid+(wing*(2*j-1)-Vector3.UP*.39)*width
+				var color := skin if j else skin.darkened(.13)
+				if step>1: face(start,edges[j],mid,color)
+				if step<6: face(mid,edges[j],edge,color)
+				edges[j] = edge
+			start = mid
+		var vein := root+(axis+Vector3.UP*(slope-.28))*reach*.72
+		face(root-wing*.0015,root+wing*.0015,vein+Vector3.UP*.001,skin.lightened(.4))

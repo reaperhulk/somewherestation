@@ -388,6 +388,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	introductions.board(self,town,manifest[1])
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var notes := register.record(self,charges)
+	var pip := register.seed_for(town,manifest[1]) if celebrated else -1
 	if east and not (west or flyer or water): seeds.reel.deliver(self,notes)
 	if flyer and east and not west: seeds.deliver(self,notes)
 	if canyon:
@@ -522,6 +523,9 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	if leaf>=0:
 		register.leaves[leaf] = day
 		notes.append("Cab notebook    •    "+register.LEAVES[leaf][0])
+	if pip>=0:
+		register.pips[pip] = day
+		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	last_report += "    +$%d"%revenue
 	funds += revenue
 	if reminder()>=0: penciled.clear()
@@ -653,6 +657,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","register",register.entries)
 	if register.leaves.count(0)<9:
 		data.set_value("station","cab_notes",register.leaves)
+		if register.pips.max(): data.set_value("station","apple_pips",register.pips)
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
 	data.set_value("station","recipes",fair.recipes)
@@ -836,6 +841,7 @@ func try_restore(path: String) -> int:
 	players = preload("res://traveling_players.gd").new()
 	players.restore(self,data.get_value("station","players",[]))
 	register.restore_leaves(data.get_value("station","cab_notes",[]) if celebrated else [],day)
+	register.restore_pips(data.get_value("station","apple_pips",[]),day)
 	spares = preload("res://second_uses.gd").new()
 	spares.restore(self,data.get_value("station","spares",false))
 	spares.restore_papers(day,data.get_value("station","papers",false))

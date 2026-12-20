@@ -59,8 +59,32 @@ func _init():
 		assert(s.register.leaves[leaf]==(s.day-1 if first==0 else first))
 		if not first: assert(s.register.entries[0].notes.has("Cab notebook    •    "+s.register.LEAVES[leaf][0]))
 	assert(s.register.leaves.count(0)==0 and s.register.entries.size()==7)
+	assert(not s.register.pips.has(0))
+	assert(s.register.pips.min()>s.register.leaves[s.register.WINDFALL])
 	var completed: Array = s.register.leaves.duplicate()
 	assert(s.save_game(slot,0)==OK and s.restore(slot)==0 and s.register.leaves==completed)
+	for first in 2:
+		s.register.pips = [0,0]
+		var start: int = s.day
+		for i in [first,first,1-first]:
+			var key: int = s.register.PIP_ROUTES[i]
+			var fresh: bool = s.register.pips[i]==0
+			assert(s.register.seed_for(key/3,key%3)==(i if fresh else -1))
+			assert(s.book_pair(key/3,key%3))
+			if s.done!=7: assert(s.serve(2))
+			var quoted: int = s.quote()
+			assert(s.dispatch()==quoted)
+			var notes: Array = s.register.entries[0].notes
+			assert(notes.any(func(note): return "Windfall" in note)==fresh)
+			var saved: Array = s.register.pips.duplicate()
+			assert(s.save_game(slot,0)==OK)
+			s = preload("res://service.gd").new()
+			assert(s.restore(slot)==0 and s.register.pips==saved)
+		assert(s.register.pips[first]==start and s.register.pips[1-first]==start+2)
+	s.register.restore_pips([s.register.leaves[3],s.day],s.day)
+	assert(s.register.pips==[0,0])
+	s.register.restore_pips([s.day-1,s.day-1],s.day)
+	assert(s.register.pips==[s.day-1,0])
 	s.register.restore_leaves([2,2,1,s.day,"bad",null,[],3,-1],s.day)
 	assert(s.register.leaves==[2,0,0,0,0,0,0,3,0])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))

@@ -678,8 +678,12 @@ func open(which: String):
 			if previous!="notebook":
 				cab_return = previous
 			cab_cells = cab_index()
+		"pips":
+			if previous!="notebook": reading_index = false
+			cab_leaf = s.register.WINDFALL
+			apple_pips()
 		"notebook":
-			if previous!="notebook" and previous!="cab_index":
+			if previous not in ["notebook","cab_index","pips"]:
 				reading_index = false
 				var recent: int = s.register.leaves.find(s.day-1)
 				cab_leaf = recent if recent>=0 else maxi(0,s.register.opening(s.day))
@@ -3968,6 +3972,8 @@ func cab_notebook():
 	if date:
 		label(sheet,"ENGINEER    /    DAY %d"%date,14,GREEN)
 		copy(story[2])
+		if cab_leaf==archive.WINDFALL:
+			button(sheet,"Two apple pips    /    %d of 2 sprouted"%(2-archive.pips.count(0)),open.bind("pips"))
 		if not archive.leaves.has(0):
 			copy("Inside the back cover, in two hands — “For the keeper who always left us a light.”")
 	else:
@@ -3979,6 +3985,28 @@ func cab_notebook():
 		else:
 			copy("A donation fixes another destination. Deliver it or cancel it in Town first.")
 	button(sheet,"Back to the index" if reading_index else "Back to the register",leave_notebook,INK)
+
+func apple_pips():
+	var book = s.register
+	heading("Windfall    /    Two apple pips")
+	copy("The crew planted one pip each by the water crane. Carry the helpers and supplies on the same train. Either pot can sprout first.")
+	var tasks := ["The orchard keeper needs a coil of copper for a drip tube.","The tinsmith needs a sack of straw to shade the roots."]
+	var replies := ["One drop every time the tender fills. I counted six leaves this morning.","I tucked the straw round the stem. There’s a cricket living in it now."]
+	for i in 2:
+		var key: int = book.PIP_ROUTES[i]
+		var date: int = book.pips[i]
+		label(sheet,book.PIP_NAMES[i]+("    /    Day %d"%date if date else ""),17,RED,true)
+		copy(replies[i] if date else tasks[i])
+		if not date:
+			var route: String = s.TOWNS[key/3]+" passengers  ·  "+s.TOWNS[key%3]+" freight"
+			if s.available_pair(key/3,key%3):
+				button(sheet,"Preview    /    "+route,preview_route.bind(key))
+			else:
+				copy(route+"    /    Deliver or cancel the donation first.")
+	if not book.pips.has(0):
+		copy("Pencilled under both names — “First apple goes to the keeper. We’ll split the second.”")
+	button(sheet,"Visit the water crane",view.bind(game.pip_view))
+	button(sheet,"Back to Windfall",open.bind("notebook"),INK)
 
 func show_cab_index():
 	cab_return = "register"

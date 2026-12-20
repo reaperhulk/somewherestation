@@ -27,7 +27,8 @@ const MAX_CHARGES := 15
 # One rehearsal or premiere for the traveling players.
 # A painted trade sign can arrive with a shop opening.
 # One post office delivery can accompany a sealed letter.
-const MAX_NOTES := 35
+# One pip from Windfall can sprout alongside another cab reply.
+const MAX_NOTES := 36
 var entries := []
 
 func record(s, charges: Dictionary) -> Array:
@@ -93,6 +94,24 @@ const LEAVES := [
 	["Sunday shoes","A pair of fine black shoes rode on the toolbox today. Nobody claimed them at the bend.","They’re mine. I’ve been teaching myself the waltz while you take on water. Mind the next turn."]
 ]
 var leaves := [0,0,0,0,0,0,0,0,0]
+
+const WINDFALL := 3
+const PIP_ROUTES := [5,7]
+const PIP_NAMES := ["Fireman’s pip","Engineer’s pip"]
+var pips := [0,0]
+
+func seed_for(p: int, f: int) -> int:
+	if not leaves[WINDFALL]: return -1
+	var i := PIP_ROUTES.find(p*3+f)
+	return i if i>=0 and not pips[i] else -1
+
+func restore_pips(data: Variant, today: int):
+	pips.fill(0)
+	if not leaves[WINDFALL] or not data is Array or data.size()!=2: return
+	for i in 2:
+		var date = data[i]
+		if date is int and leaves[WINDFALL]<date and date<today and not pips.has(date):
+			pips[i] = date
 
 func opening(day: int) -> int:
 	if entries.is_empty() or entries[0].day!=day-1: return -1

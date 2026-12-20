@@ -1064,6 +1064,17 @@ func refresh():
 		if scenery.porter_line.guests.size()!=received or scenery.porter_line.punched!=9-service.keepsakes.visits.count(0):
 			scenery.porter_line.mount(service.keepsakes)
 		scenery.porter_line.visible = not scenery.cut_open
+	if not moving:
+		var book = service.register
+		if book.leaves[book.WINDFALL]:
+			if not scenery.pips:
+				scenery.pips = preload("res://planters.gd").new()
+				scenery.add_child(scenery.pips)
+			scenery.pips.sprout(book.pips)
+			scenery.pips.visible = not scenery.cut_open
+		elif scenery.pips:
+			scenery.pips.free()
+			scenery.pips = null
 	if service.supper.menu>=0:
 		if not scenery.supper_table:
 			scenery.supper_table = SupperTable.new()
@@ -1425,6 +1436,8 @@ func _unhandled_input(event):
 				desk.open("orders")
 			elif desk.page=="orders":
 				desk.open("cider")
+			elif desk.page=="pips":
+				desk.open("notebook")
 			elif desk.page=="notebook":
 				desk.leave_notebook()
 			elif desk.page=="cab_index":
@@ -1763,6 +1776,14 @@ func lantern_view():
 	distance = 1.39
 	yaw = 0.95
 	pitch = 0.035
+	update_view()
+
+func pip_view():
+	garden_view()
+	focus = preload("res://planters.gd").PIPS+Vector3.UP*.21
+	distance = 1.03
+	yaw = .55
+	pitch = .59
 	update_view()
 
 func garden_view():

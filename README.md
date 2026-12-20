@@ -822,6 +822,15 @@ The index shows the fewest trains left when there’s no fixed donation. A fresh
 
 Use **Previous page** and **Next page** to browse the notebook. Preview either leg in the planner before committing your tickets. Another trip interrupts the exchange, but you can start it again any time. A reply can share a train with other jobs and adds no fare. Each of the nine completed pages keeps both dates after the register rolls over. Finish all nine to read the inscription inside the back cover.
 
+### Two apple pips
+
+Finish **Windfall** on page four of the cab notebook. Carry Cottonwood passengers with Red Bluff freight, then reverse those towns on the next departure. The crew plant the pips from their shared apple by the water crane. Open **Station notes → Windfall** to preview either trip.
+
+- Cottonwood passengers and Silver Bend freight bring a copper drip tube for the fireman’s red pot.
+- Silver Bend passengers and Cottonwood freight bring straw for the engineer’s blue pot.
+
+Each trip grows one seedling. Take them in either order, with as many other trains in between as you like. These errands ride alongside the regular bookings and pay the usual fare. The crew keep both dates on the Windfall page. Choose **Two apple pips → Visit the water crane** there to [see the pots again](docs/windfall.png).
+
 ### The valley fair
 
 After the dedication, open Town to plan the fair. Existing completed saves can start here. Send two loads of freight to a town and spend $70 to build its venue. Then bring its two guest groups by passenger train. You can carry guests for one venue while hauling equipment for another.

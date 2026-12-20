@@ -47,6 +47,8 @@ func effects(s, p: int, f: int) -> Array:
 			elif c.first[f]>=0: cider_note += "   /   Finish bottle %d"%(f*3+c.omit[f]+1)
 			else: cider_note += "   /   Next "+c.FLAVORS[3-p-c.omit[f]]
 		result.append(cider_note)
+	var pip: int = s.register.seed_for(p,f)
+	if pip>=0: result.append("Windfall    /    "+s.register.PIP_NAMES[pip])
 	var leaf: int = s.register.reply(s.day,p,f)
 	if leaf>=0: result.append("Cab notebook    /    "+s.register.LEAVES[leaf][0])
 	if s.picnic.matches(s,p,f):
