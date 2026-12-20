@@ -3,6 +3,7 @@ const Service = preload("res://service.gd")
 const SLOT = "user://campaign-test.cfg"
 
 func _init():
+	assert(check_fair_flags())
 	assert(check_lamp_score())
 	assert(check_shadow_play())
 	assert(check_little())
@@ -116,7 +117,7 @@ func fair_routes() -> bool:
 				assert(not s.build_venue(freight))
 				for kind in 2:
 					assert(s.fare(kind,0)==before[kind]+(6 if kind==freight else 0))
-		assert(s.fair.ready())
+		assert(s.fair.ready() and s.fair.flags.count()==6)
 		s.fair.opened = true
 		assert(s.save_game(SLOT,2)==OK)
 		s = Service.new()
@@ -3816,4 +3817,46 @@ func check_lamp_score() -> bool:
 	assert(book.night_order()==[2,1,0])
 	book.dates.fill(0)
 	assert(book.night_order()==[0,1,2])
+	return true
+
+func check_fair_flags() -> bool:
+	var s = Service.new()
+	for trip in 9:
+		assert(s.book_pair(trip%3,trip%3) and s.serve(2) and s.dispatch()>0)
+		s.improve()
+	assert(s.level==4 and s.fair.flags.count()==0)
+	s.celebrated = true
+	s.fair.unpack([[2,2,2],[true,true,true],[2,2,2],true])
+	s.funds = 500
+	assert(s.save_game(SLOT,2)==OK)
+	var legacy := ConfigFile.new()
+	assert(legacy.load(SLOT)==OK)
+	legacy.erase_section_key("station","fair_flags")
+	assert(legacy.save(SLOT)==OK)
+	s = Service.new()
+	assert(s.restore(SLOT)==2 and s.fair.flags.count()==0)
+	assert(s.book_pair(0,0) and s.dispatch()>0 and s.fair.flags.count()==0)
+	s.fair.flags.commission = 0
+	assert(s.fund(0) and s.donate(0) and s.select(0,0) and s.dispatch()>0)
+	assert(s.fair.flags.count()==0 and s.fair.flags.commission==0)
+	assert(s.book_pair(1,0) and s.dispatch()>0 and s.fair.flags.commission==0)
+	for i in 18:
+		assert(s.fair.flags.eligible(s,i))
+		s.fair.flags.commission = i
+		assert(s.book_pair(i/6,i%3))
+		assert(s.save_game(SLOT,1)==OK)
+		s = Service.new()
+		assert(s.restore(SLOT)==1 and s.fair.flags.commission==i and s.fair.flags.count()==i)
+		var quote: int = s.quote()
+		assert(s.dispatch()==quote and s.fair.flags.dates[i]==s.day-1)
+		assert(not s.fair.flags.eligible(s,i) and s.fair.flags.commission==-1)
+	assert(s.save_game(SLOT,0)==OK)
+	var resumed = Service.new()
+	assert(resumed.restore(SLOT)==0 and resumed.fair.flags.dates==s.fair.flags.dates)
+	for bad in [s.day, -1, "Day one", s.fair.flags.dates[1], 1]:
+		var corrupt: Array = s.fair.flags.dates.duplicate()
+		corrupt[0] = bad
+		var flags = preload("res://fair_flags.gd").new()
+		flags.restore(s,[corrupt,0])
+		assert(flags.count()==0 and flags.commission==-1)
 	return true

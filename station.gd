@@ -1587,6 +1587,8 @@ func _unhandled_input(event):
 				desk.open("makers")
 			elif desk.page=="notes":
 				desk.open("menu")
+			elif desk.page=="bunting":
+				desk.open(desk.flag_return)
 			elif desk.page=="postscripts":
 				desk.open("tale_index")
 			elif desk.page in ["first_lamp","tales","tale_index"]:

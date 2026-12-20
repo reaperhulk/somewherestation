@@ -51,6 +51,8 @@ var tale_index := 0
 var tale_button: Button
 var before_fill := []
 var night_picks := [-1,-1,-1]
+var flag_return := "town"
+var flag_group := 0
 var dedication_ticket
 var special_focus := 0
 var favorite_slot := -1
@@ -522,6 +524,11 @@ func update():
 			hint = "Shared carriage    •    "+guests+" aboard"
 		elif not (s.done&3):
 			hint = guests+" are waiting    •    R to plan their train"
+	if not game.moving and s.fair.flags.commission>=0 and s.district.pledge<0:
+		var flag: int = s.fair.flags.commission
+		var name_text: String = s.fair.flags.STORIES[flag][0]
+		if s.manifest==[flag/6,flag%3]: hint = "Fair bunting    •    "+name_text+" aboard    /    Depart when ready"
+		elif not (s.done&3): hint = "Fair bunting    •    %s    /    %s coach and %s freight"%[name_text,s.TOWNS[flag/6],s.TOWNS[flag%3]]
 	if not game.moving and not (s.done&3) and s.reminder()>=0:
 		var route: int = s.reminder()
 		hint = "Penciled in    •    %s passengers, %s freight    /    R to review"%[s.TOWNS[route/3],s.TOWNS[route%3]]
@@ -699,6 +706,7 @@ func open(which: String):
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
 	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
+	var bunting
 	var west_focus: Button
 	var reader := 0
 	var cab_cells := []
@@ -889,6 +897,9 @@ func open(which: String):
 			clipping()
 		"extra":
 			extra_edition()
+		"bunting":
+			bunting = preload("res://bunting.gd").new()
+			bunting.setup(self,previous)
 		"fair":
 			fair_board()
 		"tastings":
@@ -921,6 +932,7 @@ func open(which: String):
 			copy("Inés hands you a mug of cider. Around the square, the people whose names filled your ledger are finally here together.")
 			copy("Day %d    •    Three towns    •    Six visiting groups"%s.day)
 			button(sheet,"Inés’s cider recipes",open.bind("cider"))
+			flag_button()
 			button(sheet,"Watch the band",view.bind(game.concert))
 			var solo: int = s.seats.choices[6]
 			if solo<0:
@@ -1381,7 +1393,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
-		if page in ["halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1397,7 +1409,12 @@ func open(which: String):
 			choices[i].focus_entered.connect(func(): map_focus = i)
 		choices[mini(map_focus,choices.size()-1) if returning else 0].grab_focus()
 		return
-	if west_focus:
+	if bunting:
+		bunting.focus(choices)
+	elif previous=="bunting" and page in ["town","fair","festival"]:
+		for choice in choices:
+			if choice.text.begins_with("Fair bunting"): choice.grab_focus()
+	elif west_focus:
 		west_focus.grab_focus()
 	elif page=="branch_jobs":
 		choices[branch_jobs.focus].grab_focus()
@@ -2494,6 +2511,9 @@ func settings(index: int):
 			node.grab_focus()
 			break
 
+func flag_button():
+	button(sheet,"Fair bunting    /    %d of 18 pennants"%s.fair.flags.count(),open.bind("bunting"))
+
 func fair_board():
 	var fair = s.fair
 	heading("Valley fair    /    $%d"%s.funds)
@@ -2515,6 +2535,7 @@ func fair_board():
 		button(sheet,"Inés’s cider recipes",open.bind("cider"))
 	if fair.ready():
 		button(sheet,"Revisit the fair" if fair.opened else "Open the fair",festival,RED)
+	flag_button()
 	letter_button()
 	button(sheet,"Back",close,INK)
 

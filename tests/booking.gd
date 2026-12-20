@@ -98,6 +98,13 @@ func run():
 	ui.close()
 	await check_first_rides()
 	game.silence_train()
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	await check_bunting()
+	game.silence_train()
 	if render:
 		for frame in 28: await RenderingServer.frame_post_draw
 	print("Booking tests passed")
@@ -161,3 +168,91 @@ func check_first_rides():
 		assert(resumed.restore(slot)==1 and resumed.register.punches==s.register.punches)
 		assert(first.available(resumed)==(train!="bend"))
 	DirAccess.remove_absolute(slot)
+
+func check_bunting():
+	var s = ui.s
+	for trip in 9:
+		var p := trip%3
+		assert(s.book_pair(p,p) and s.serve(2) and s.dispatch()>0)
+		s.improve()
+	assert(s.level==4)
+	game.build_shop(4)
+	game.refresh()
+	ui.open("finale")
+	press("Keep running")
+	var flags = s.fair.flags
+	for trip in 8:
+		var p := (trip/2+2)%3
+		var f := trip/2%3
+		ui.choose(4)
+		press("Fair bunting")
+		assert(ui.page=="bunting")
+		if trip<2:
+			await capture("fair-start"+str(trip))
+			press("Book freight to Red Bluff")
+			assert(s.manifest==[-1,0])
+			ui.reserve(0,p)
+		else:
+			press(s.fair.GUESTS[p][trip%2])
+			if trip==2: await capture("fair-book")
+			press("Book    /    %s coach    /    %s freight"%[s.TOWNS[p],s.TOWNS[f]])
+		assert(s.manifest==[p,f])
+		if not s.done&4: ui.choose(2)
+		ui.choose(3)
+		game._process(14.1)
+		assert(flags.count()==maxi(0,trip-1))
+		if trip%2==1 and trip<6:
+			ui.choose(4)
+			press(s.TOWNS[f])
+			assert(s.fair.built[f])
+	ui.choose(4)
+	press("Open the fair")
+	await capture("flag-festival")
+	press("Fair bunting")
+	press("Inés and the pickers")
+	await capture("fair-first-six")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="festival" and root.gui_get_focus_owner().text.begins_with("Fair bunting"))
+	press("Back to the railway")
+	for i in 18:
+		if flags.dates[i]: continue
+		var p := i/6
+		var f := i%3
+		ui.choose(4)
+		press("Valley fair and letters")
+		press("Fair bunting")
+		press(s.fair.GUESTS[p][i/3%2])
+		var title: String = "Invite    /    %s coach    /    %s freight"%[s.TOWNS[p],s.TOWNS[f]]
+		press(title)
+		assert(s.manifest==[p,f] and flags.commission==i)
+		if i==0:
+			ui.open("fair")
+			press("Fair bunting")
+			await capture("fair-invitation")
+			press("Withdraw invitation")
+			assert(flags.commission==-1 and s.manifest==[0,0])
+			press(title)
+		if i==17:
+			ui.open("fair")
+			press("Fair bunting")
+			press("The paper carriers")
+			await capture("fair-pending")
+			ui.close()
+		ui.choose(3)
+		assert(flags.dates[i]==s.day-1 and flags.commission==-1)
+		game._process(14.1)
+	ui.open("fair")
+	press("Fair bunting")
+	assert(flags.count()==18)
+	if render:
+		var strip = ui.sheet.get_child(2)
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = Vector2(32.,34.)
+		strip._gui_input(click)
+		assert(ui.flag_group==0)
+	for g in 6:
+		press(s.fair.GUESTS[g/2][g%2])
+		await capture("fair-flags"+str(g))
+	ui.close()

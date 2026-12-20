@@ -1079,6 +1079,14 @@ Bring all six groups and choose Open the fair in Town. Choose **Watch the band**
 
 Mr. Bell’s young cornet player gets the stage to herself for the first two bars of an **Encore**. Turn toward the coach window to hear *In the Glass*, or hum along to hear *The Wrong Note*. If you missed the conversation on the train, choose **Help the soloist** at the fair, answer Mr. Bell and press Esc to return. Your original answer stays with you on every visit. **Watch the band** still plays the original waltz.
 
+### Fair bunting
+
+Choose **Town → Fair bunting** after the dedication. Each visiting group makes one pennant on its first trip. The passengers supply the emblem. The freight destination decides the cloth, cut and story. Send Edith and the printers with Cottonwood freight for *Orchard ink*, for example. That trip can also deliver equipment for the cider stall. Choose a group to see what they still need, then point at a [fare pair](docs/fair-book.png) or use the arrow keys to preview its flag.
+
+Once the fair opens, use **Town → Valley fair and letters → Fair bunting**. Click a pennant or select a group to read their [dated stories](docs/fair-flags.png). Choose **Invite** to bring them back for another design. The invitation sets both tickets, replacing any previous invitation. Fill the tender if needed and depart on any service. You can earn all 18 designs even if the fair was already open on an older save.
+
+A different pair or a donated trip leaves the invitation waiting. **Rebook** restores both destinations. **Withdraw invitation** keeps the tickets and frees the train for other work. The Log records each new pennant.
+
 ### Inés’s cider stall
 
 Once the fair opens, match two paid bookings to a town to bring Inés a new recipe. Red Bluff sends dried chiles, Cottonwood supplies wildflower honey and Silver Bend sends winter pears. Each recipe adds a painted mug to the stall when the train returns. Finish the set for a copper urn. Both fares still pay in full. You can mix destinations or make donations without losing any mugs.

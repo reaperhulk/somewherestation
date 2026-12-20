@@ -18,6 +18,7 @@ const NEWS = [
 ]
 const PERKS = ["Timetables add $6 to every passenger fare.","The cider trade adds $6 to every shipment.","The band pays a crew to refill every tender."]
 const PRICE = 70
+var flags := preload("res://fair_flags.gd").new()
 var loads := [0,0,0]
 var built := [false,false,false]
 var guests := [0,0,0]

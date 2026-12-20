@@ -445,6 +445,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	if district.pledge>=0:
 		last_report = district.deliver(manifest[1],TOWNS)
 	elif celebrated:
+		fair.flags.deliver(self,town,manifest[1],notes)
 		last_report = fair.deliver(town,manifest[1])
 		if last_report!="":
 			notes.append(last_report)
@@ -694,6 +695,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if basket.request>=0 or basket.fruit.size(): data.set_value("station","basket",[basket.fruit,basket.days,basket.request])
 	data.set_value("station","celebrated",celebrated)
 	data.set_value("station","fair",fair.pack())
+	data.set_value("station","fair_flags",[fair.flags.dates,fair.flags.commission])
 	data.set_value("station","recipes",fair.recipes)
 	if cider.filled()==6: data.set_value("station","tastings",[cider.tasted]+cider.first)
 	if supper.menu>=0: data.set_value("station","supper",[supper.menu,supper.served]+supper.guests+[supper.gifts])
@@ -915,6 +917,7 @@ func try_restore(path: String) -> int:
 	fair = preload("res://fair.gd").new()
 	if celebrated:
 		fair.unpack(data.get_value("station","fair",[]))
+		fair.flags.restore(self,data.get_value("station","fair_flags",[]))
 		if fair.built[2]:
 			done |= 4
 	district = preload("res://district.gd").new()
