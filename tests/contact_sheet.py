@@ -78,7 +78,7 @@ def compare(source, group, width):
     return sheet
 
 
-def compare_baseline(source, previous, group, preview=False):
+def compare_baseline(source, previous, group, output_dir, preview=False):
     """Compare decoded pixels, independent of PNG encoders or metadata."""
     for name in GROUPS[group]:
         current = load_frame(source, name)
@@ -105,7 +105,7 @@ def compare_baseline(source, previous, group, preview=False):
                 scale = min(6, 1280 // pair.width, 720 // h)
                 if scale > 1:
                     pair = pair.resize((pair.width*scale, h*scale), Image.Resampling.NEAREST)
-                pair.save(f"{name}-changes.png")
+                pair.save(output_dir / f"{name}-changes.png")
                 if preview and pair.width <= 1280 and pair.height <= 720:
                     log_preview(pair)
 
@@ -185,7 +185,7 @@ def main():
     if args.group == "porches":
         inspect_walls(args.source)
     if args.baseline:
-        compare_baseline(args.source, args.baseline, args.group, args.log_preview)
+        compare_baseline(args.source, args.baseline, args.group, args.output.parent, args.log_preview)
     sheet = compare(args.source, args.group, 960)
     sheet.save(args.output, quality=92, optimize=True)
     if args.log_preview:
