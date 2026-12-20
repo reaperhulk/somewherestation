@@ -1818,7 +1818,7 @@ func headlamp_view():
 	engine_view()
 	pilot_mode = true
 	lamp_mode = true
-	distance = 1.52
+	distance = 1.69
 	pitch = .115
 	yaw = -1.22
 	update_view()
@@ -2755,7 +2755,7 @@ func update_view():
 			focus = cars[1].transform*(Vector3(0,.85,.37) if underframe_view else Vector3(-.08,1.23,0))
 			bearing = cars[1].rotation.y
 		elif lamp_mode:
-			focus = cars[0].transform*Vector3(-1.69,1.691,0.)
+			focus = cars[0].transform*Vector3(-1.77,1.65,0.)
 		if cab_view:
 			focus = cars[0].transform*Vector3(0.935,1.431,-0.551 if fireman_view else 0.551)
 		heading += bearing

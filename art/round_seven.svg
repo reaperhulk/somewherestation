@@ -1,0 +1,34 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#fff8ce"/><stop offset=".34" stop-color="#facc72"/>
+      <stop offset=".59" stop-color="#ae6223"/><stop offset=".91" stop-color="#ffcc74"/>
+      <stop offset="1" stop-color="#834313"/>
+    </linearGradient>
+    <radialGradient id="wine" cx=".45" cy=".61" r=".58">
+      <stop stop-color="#b33223"/><stop offset=".75" stop-color="#851915"/>
+      <stop offset="1" stop-color="#2b080c"/>
+    </radialGradient>
+    <g id="pin">
+      <circle cx="192" cy="47" r="15" fill="#380908" stroke="#bd702e" stroke-width="3"/>
+      <circle cx="192" cy="45" r="11" fill="url(#brass)"/>
+      <path d="M184 50L200 40" stroke="#572711" stroke-width="4"/>
+    </g>
+    <g id="leaf">
+      <path d="M40 192L60 186L76 152L78 185L119 192L78 199L76 232L60 198Z" fill="url(#brass)"/>
+      <path d="M47 174Q49 128 90 121C107 119 104 145 91 140Q98 114 47 174Z" fill="#ffcc74"/>
+      <path d="M47 210Q49 256 90 263C107 265 104 239 91 244Q98 270 47 210Z" fill="#d1933e"/>
+    </g>
+    <path id="digit" d="M287 60H476V82C426 144 403 217 399 280L416 286V296H324V285L339 279C354 210 397 149 441 106H328L298 143H281Z"/>
+  </defs>
+  <path fill="#4b1e10" d="M0 0H384V384H0Z"/>
+  <circle cx="192" cy="192" r="178" fill="url(#wine)" stroke="url(#brass)" stroke-width="10"/>
+  <circle cx="192" cy="192" r="164" fill="none" stroke="#da8837" stroke-width="3"/>
+  <use xlink:href="#pin"/><use xlink:href="#pin" transform="translate(0 294)"/>
+  <use xlink:href="#leaf"/><use xlink:href="#leaf" transform="translate(384 0) scale(-1 1)"/>
+  <g transform="translate(-188 14)">
+    <use xlink:href="#digit" fill="#320808" transform="translate(5 8)"/>
+    <use xlink:href="#digit" fill="#ffe5a2" stroke="url(#brass)" stroke-width="7"/>
+    <path d="M298 70H454L428 83H307Z" fill="#fffbd4"/>
+  </g>
+</svg>

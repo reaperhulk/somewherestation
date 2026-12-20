@@ -167,6 +167,17 @@ func check_trip():
 		if i>=(far_bell+bell_faces)*3 and i<(far_bell+bell_faces+12*6)*3:
 			assert(is_equal_approx(far[i].x,-1.62))
 	assert(metal.distant.surface_get_material(0)==casting.surface_get_material(0))
+	assert(casting.surface_get_material(0).get_shader_parameter("badge")==preload("res://art/round_seven.svg"))
+	for shell in [casting,metal.distant]:
+		var surface: Array = shell.surface_get_arrays(0)
+		var tags: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+		var marked := 0
+		for index in surface[Mesh.ARRAY_INDEX]:
+			if absf(tags[index].a-metal.NUMBER_FACE)>.005: continue
+			var local: Vector3 = surface[Mesh.ARRAY_VERTEX][index]-Vector3(-1.649,1.19,0)
+			assert(absf(local.x)<.0001 and local.length()<.0851)
+			marked += 1
+		assert(marked==3*(20 if shell==casting else 12))
 	var per_side := 136+48+60+96
 	var bezel := pipes+2*per_side
 	var runners := bezel+24*18+8*18

@@ -1083,8 +1083,6 @@ func fittings():
 	var axle := Vector3(0,0,PI/2)
 	# Shadow core behind the spun door. Keep straps between the bolt heads.
 	part(Vector3(-1.54,1.19,0),Vector3(0.74,0.05,0.74),IRON,axle,1)
-	part(Vector3(-1.655,1.245,0),Vector3(0.012,0.021,0.083),"ffe198")
-	part(Vector3(-1.655,1.19,0),Vector3(0.012,0.125,0.019),"ffe198",Vector3(0.46,0,0))
 	for y in [1.12,1.26]:
 		part(Vector3(-1.608,y,0.252),Vector3(0.054,0.043,0.223),"715743",Vector3.ZERO,0,2)
 		part(Vector3(-1.63,y,0.347),Vector3(0.047,0.091,0.043),BRASS)

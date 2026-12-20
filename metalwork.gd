@@ -8,6 +8,7 @@ const BLACK := "141318"
 const GILT := "ecb957"
 const BRONZE := "955123"
 const RED := "87231b"
+const NUMBER_FACE := .76
 static var casting: ArrayMesh
 static var distant: ArrayMesh
 
@@ -22,6 +23,7 @@ func _init():
 		var enamel := ShaderMaterial.new()
 		enamel.shader = preload("res://metalwork.gdshader")
 		enamel.set_shader_parameter("rolled",preload("res://art/rolled_steel.png"))
+		enamel.set_shader_parameter("badge",preload("res://art/round_seven.svg"))
 		casting.surface_set_material(0,enamel)
 		distant.surface_set_material(0,enamel)
 	mesh = casting
@@ -91,7 +93,7 @@ func build(reduced: bool) -> ArrayMesh:
 		[0.,0.352,BLACK],[0.031,0.334,"736451"],[0.038,0.316,STEEL],
 		[0.038,0.248,BLACK],[0.03,0.237,"535056"],[0.058,0.215,"45434a"],
 		[0.079,0.106,BRONZE],[0.09,0.106,GILT],[0.095,0.089,BRONZE],
-		[0.089,0.085,RED],[0.089,0.]],12 if reduced else 20,door)
+		[0.089,0.085,RED,NUMBER_FACE],[0.089,0.]],12 if reduced else 20,door)
 	cab_roof(tool)
 	if not reduced:
 		for side in [-1,1]: feedwater(tool,side)
@@ -110,7 +112,7 @@ func spin(tool: SurfaceTool, x: float, rows: Array, sides := 16, frame := Transf
 		var b: Array = rows[i+1]
 		var slope := Vector2(b[0]-a[0],a[1]-b[1]).normalized()
 		var paint := Color(a[2]).srgb_to_linear()
-		paint.a = moving_part
+		paint.a = a[3] if a.size()>3 else moving_part
 		tool.set_color(paint)
 		for j in sides:
 			var angle := TAU*j/sides
