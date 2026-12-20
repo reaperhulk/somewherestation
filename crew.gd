@@ -6,6 +6,8 @@ const HEAD := 6
 const CENTER := Vector3(0.881,1.536,0.565)
 const ELBOW := Vector3(1.068,1.297,0.623)
 const HAND := 2
+const KNUCKLES := Vector3(0,0.219,0)
+const DIGIT := 5
 # The last custom component selects a detail on the crew cloth material.
 const KERCHIEF := 2
 const FOLD := 3
@@ -13,6 +15,7 @@ const BADGE := 4
 var parts := {}
 var heads := []
 var arms := []
+var fingers := []
 var last := -1.0
 
 func build(model, side: int):
@@ -44,12 +47,22 @@ func build(model, side: int):
 	heads.append(head)
 
 	var arm := []
-	for link in [[0.056,0.15,0.098,coat],[0.144,0.068,0.103,"e7cca3"],[0.203,0.08,0.072,skin]]:
+	for link in [[0.056,0.15,0.098,coat],[0.144,0.068,0.103,"e7cca3"],[0.203,0.060,0.073,skin]]:
 		model.part(elbow+Vector3.UP*link[0],Vector3(link[2],link[1],link[2]),link[3],Vector3.ZERO,1,31 if link[3]==skin else 29)
 		attach(model,arm,1,elbow)
-	model.part(elbow+Vector3(-0.039,0.198,0),Vector3(0.03,0.046,0.044),skin,Vector3(0,0,0.37),0,29)
-	attach(model,arm,0,elbow)
+	# The raised thumb points in towards the face on either side of the cab.
+	model.part(elbow+Vector3(-0.036,0.208,side*0.009),Vector3(0.024,0.052,0.025),skin,Vector3(side*0.26,0,0.48),1,31,DIGIT)
+	attach(model,arm,1,elbow)
 	arms.append(arm)
+
+	# Share the sleeve batch. Each finger pivots around the knuckle line.
+	var digits := []
+	for j in 4:
+		var length: float = [0.038,0.048,0.053,0.047][j]
+		var offset := Vector3((j-1.5)*0.017,length/2.,0)
+		model.part(elbow+KNUCKLES+offset,Vector3(0.0175,length,0.022),skin,Vector3(0,0,(1.5-j)*0.054),1,31,DIGIT)
+		attach(model,digits,1,elbow+KNUCKLES)
+	fingers.append(digits)
 
 func attach(model, links: Array, shape: int, pivot: Vector3):
 	var group: Array = model.groups[shape]
@@ -79,4 +92,7 @@ func salute(journey: float):
 		place(heads[i],Transform3D(Basis.from_euler(Vector3(nod,yaw,0)),CENTER*mirror))
 		var swing := lerpf(1.59,-0.11+0.32*sin(beat*10.),lift)
 		var wave := Basis(Vector3.RIGHT,side*lift*0.33)*Basis(Vector3.BACK,swing)
-		place(arms[i],Transform3D(wave,ELBOW*mirror))
+		var forearm := Transform3D(wave,ELBOW*mirror)
+		place(arms[i],forearm)
+		var curl := lerpf(0.93,0.08,lift)
+		place(fingers[i],forearm*Transform3D(Basis(Vector3.RIGHT,side*curl),KNUCKLES))

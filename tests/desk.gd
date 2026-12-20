@@ -423,6 +423,23 @@ func check_crew():
 			var link: Array = crew.arms[i][crew.HAND]
 			var hand: Transform3D = crew.parts[link[0]].get_instance_transform(link[1])
 			assert(absf(hand.origin.distance_to(crew.ELBOW*mirror)-0.203)<0.0001)
+			# Check both ends of each finger through the full sweep. The
+			# outer edge of the brass sill is at 0.5775 from the centre.
+			assert(crew.fingers[i].size()==4)
+			for digit in crew.fingers[i]+[crew.arms[i].back()]:
+				var mesh: MultiMesh = crew.parts[digit[0]]
+				var pose := mesh.get_instance_transform(digit[1])
+				assert(mesh.get_instance_custom_data(digit[1]).a==crew.DIGIT)
+				var joint := pose*(Vector3.DOWN*.5)
+				var tip := pose*(Vector3.UP*.58) # Includes the rounded cap.
+				assert(joint.distance_to(hand.origin)<.034)
+				assert(minf(absf(joint.z),absf(tip.z))-.013>.5775)
+				if digit==crew.arms[i].back():
+					if step==60: assert(tip.x<hand.origin.x)
+					continue
+				var bend := pose.basis.y.normalized().dot(hand.basis.y.normalized())
+				if step==0: assert(bend<.65)
+				if step==60: assert(bend>.98)
 			if hand.origin.y>1.47:
 				raised[i] = true
 			if step==24:

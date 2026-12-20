@@ -193,8 +193,19 @@ void vertex(){
 	} else if (material>28.5) {
 		// Flatten the palm along the wrist and round the fingertips.
 		if (material==31.0) {
-			VERTEX.z *= 0.72;
-			VERTEX.y += 0.16*(0.5-abs(VERTEX.x));
+			if (INSTANCE_CUSTOM.w==5.) {
+				// Lift the centre of the cap and blend its rim into the sides.
+				if (VERTEX.y>0.) {
+					float radius = length(VERTEX.xz);
+					NORMAL = normalize(vec3(VERTEX.x,0.42,VERTEX.z));
+					VERTEX.xz *= 0.84;
+					VERTEX.y += 0.08-0.22*radius;
+				}
+			} else {
+				VERTEX.z *= 0.60;
+				VERTEX.x *= 0.97+0.26*VERTEX.y;
+				VERTEX.y += 0.16*(0.5-abs(VERTEX.x));
+			}
 		} else if (material==30.) {
 			// Flare the crown slightly above the leather hatband.
 			VERTEX.xz *= 1.+VERTEX.y*0.11;
