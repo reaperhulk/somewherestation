@@ -90,6 +90,8 @@ void vertex() {
 		if (pane_type==0.) { world = VERTEX*s; }
 		float delay = clamp((INSTANCE_CUSTOM.y+3.7)*0.5,0.,2.7);
 		warmth = smoothstep(delay,delay+0.48,first_light);
+		// The goods entrance carries the unlit wick in daylight.
+		if (pane_type==0. && INSTANCE_CUSTOM.w<0.) { warmth *= smoothstep(.1,.9,dusk); }
 	}
 	// The four sashes facing west use warmth for the album row.
 	if (pane_type==1.) { warmth = INSTANCE_CUSTOM.w-10.; }

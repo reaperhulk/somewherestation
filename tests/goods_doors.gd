@@ -19,7 +19,7 @@ func run():
 	for tier in [1,0,2]:
 		g.quality = tier
 		g.configure()
-		for shot in ["day","detail","locks","night","street"]:
+		for shot in ["day","dusk","detail","locks","night","street"]:
 			g.goods_view()
 			if shot in ["detail","locks","night"]:
 				g.focus = Vector3(-1,1.048,2.92)
@@ -27,7 +27,7 @@ func run():
 				g.pitch = .068
 				g.distance = .97 if shot=="locks" else 3.16
 			if shot=="street": g.reset_view()
-			g.evening = 1. if shot=="night" else 0.
+			g.evening = 1. if shot in ["night","dusk"] else 0.
 			g.lighting()
 			g.update_view()
 			for frame in 4: await RenderingServer.frame_post_draw

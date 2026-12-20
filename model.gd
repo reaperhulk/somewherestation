@@ -504,6 +504,7 @@ func show_lamps(club):
 
 func cutaway(enabled: bool, keep_platform := true):
 	cut_open = enabled
+	if goods_light: goods_light.visible = not enabled and goods_light.light_energy>0.
 	platform.flag.visible = not enabled
 	mail_batch.mesh.material.set_shader_parameter("platform_cutaway",enabled)
 	for node in depot_only:
@@ -703,7 +704,42 @@ func chimney(base: Vector3):
 const DEPOT_SIDING := 45
 const GOODS_LEAF := 61
 const GOODS_STRAP := 62
+const GOODS_LAMP := Vector3(.108,1.53,2.702)
+var goods_light: SpotLight3D
+
+func light_goods(dusk: float, progress := 4.):
+	# Match the flame delay in panes.gdshader on the dedication ride.
+	var delay := (GOODS_LAMP.x+3.7)*.5
+	goods_light.light_energy = 1.58*smoothstep(.1,.9,dusk)*smoothstep(delay,delay+.48,progress)
+	goods_light.visible = not cut_open and goods_light.light_energy>0.
+
 func goods_entrance():
+	# Hang the lantern clear of the hood, sash and posted envelopes.
+	var wick := GOODS_LAMP
+	var bronze := "66422b"
+	part(wick+Vector3(0,.039,.327),Vector3(.096,.286,.046),bronze,Vector3.ZERO,5)
+	part(wick+Vector3(0,.185,.136),Vector3(.029,.032,.37),bronze,Vector3.ZERO,5)
+	part(wick+Vector3(0,.115,.243),Vector3(.021,.021,.194),bronze,Vector3(.79,0,0),5)
+	part(wick+Vector3(0,.153,0),Vector3(.059,.054,.059),bronze,Vector3.ZERO,5)
+	for side in [-1,1]:
+		part(wick+Vector3(0,.125*side,0),Vector3(.174,.033,.174),bronze,Vector3.ZERO,5)
+	part(wick,Vector3(.13,.22,.13),"ffbd43",Vector3.ZERO,4,0,-1)
+	goods_light = SpotLight3D.new()
+	add_child(goods_light)
+	goods_light.position = wick
+	goods_light.basis = Basis.looking_at(Vector3(-1,-.61,.22))
+	goods_light.light_color = Color("ffae55")
+	goods_light.spot_angle = 69.
+	goods_light.spot_range = 2.08
+	goods_light.spot_attenuation = .66
+	goods_light.spot_angle_attenuation = .58
+	goods_light.distance_fade_enabled = true
+	goods_light.distance_fade_begin = 13.
+	goods_light.distance_fade_length = 6.
+	light_goods(0.)
+	# Recess a dark stop in the ten millimetre gap between the two leaves.
+	part(Vector3(-1,1.036,3.019),Vector3(.0098,1.388,.074),"171412",Vector3.ZERO,5)
+
 	for side in [-1,1]:
 		var x: float = -1+side*1.81
 		part(Vector3(x,1.157,3.016),Vector3(0.774,0.983,0.088),GREEN,Vector3.ZERO,5)

@@ -1175,6 +1175,7 @@ func lighting():
 	if ambience.enabled:
 		ambience.mix_at(evening,true)
 	scenery.glass.set_shader_parameter("dusk",evening)
+	scenery.light_goods(evening)
 	scenery.counter.paint.set_shader_parameter("dusk",evening)
 	for i in [2,3]:
 		cars[i].boxes.mesh.material.set_shader_parameter("dusk",evening)

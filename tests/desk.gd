@@ -1762,6 +1762,7 @@ func run():
 	assert(game.special.lines[3][1]==game.service.charter.FIRST_LIGHT[0][0])
 	assert(game.scenery.mail_batch.mesh.material.get_shader_parameter("contact_weight")==Vector3.ZERO)
 	assert(game.lamps[0].light_energy==0 and game.lamps[1].light_energy==0)
+	assert(not game.scenery.goods_light.visible)
 	var night_glass: ShaderMaterial = game.cars[2].boxes.mesh.material
 	assert(game.special.coach_opening and night_glass.get_shader_parameter("profiles")==Vector4(3,7,0,5))
 	game._process(0.65)

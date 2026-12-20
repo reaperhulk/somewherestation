@@ -447,7 +447,11 @@ func check_trip():
 	# Keep the deck on screen for boarding and lift it away for Main Street.
 	var scenery = game.scenery
 	assert(scenery.depot_batches[scenery.mail_batch]==scenery.before_boardwalk+1)
+	assert(scenery.goods_light.visible and not scenery.goods_light.shadow_enabled)
 	scenery.cutaway(true)
+	assert(not scenery.goods_light.visible)
+	scenery.light_goods(1.)
+	assert(not scenery.goods_light.visible)
 	assert(scenery.mail_batch.mesh.material.get_shader_parameter("platform_cutaway"))
 	assert(scenery.mail_batch.visible_instance_count==scenery.before_boardwalk+1)
 	scenery.cutaway(true,false)
@@ -465,6 +469,7 @@ func check_trip():
 	scenery.cutaway(false)
 	assert(not scenery.mail_batch.mesh.material.get_shader_parameter("platform_cutaway"))
 	for node in scenery.depot_only: assert(node.visible)
+	assert(scenery.goods_light.visible)
 	assert(scenery.smoke.visible)
 	var platform = game.scenery.platform
 	assert(platform.parts[1].visible_instance_count>platform.bezel and platform.hour_for(5)==1)
@@ -921,6 +926,18 @@ func check_goods_doors() -> bool:
 	const Board = preload("res://reply_board.gd")
 	var depot = preload("res://model.gd").new()
 	depot.goods_entrance()
+	var lamp: SpotLight3D = depot.goods_light
+	assert(not lamp.visible and lamp.position==depot.GOODS_LAMP)
+	assert(lamp.distance_fade_enabled and lamp.distance_fade_begin>8.4)
+	assert(depot.groups[4][0][0].origin==lamp.position)
+	var handle := Vector3(-1,1.054,2.898)-lamp.position
+	assert(handle.length()<lamp.spot_range and handle.angle_to(-lamp.basis.z)<deg_to_rad(lamp.spot_angle))
+	depot.light_goods(1.,1.9)
+	assert(not lamp.visible)
+	depot.light_goods(1.,2.1)
+	var partial := lamp.light_energy
+	depot.light_goods(1.)
+	assert(lamp.visible and partial>0. and partial<lamp.light_energy)
 	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
 	var size := Vector3(Board.SIZE.x,Board.SIZE.y,.002)
 	var paper := AABB(-size*.5,size)

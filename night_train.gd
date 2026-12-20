@@ -125,6 +125,7 @@ func advance(delta: float):
 	if first_light and (elapsed==0. or elapsed>=12.):
 		var progress := clampf((elapsed-12.3)*1.4,0.,4.)
 		game.scenery.glass.set_shader_parameter("first_light",progress)
+		game.scenery.light_goods(game.evening,progress)
 		# Two existing lights cover the four lanterns in pairs.
 		game.lamps[0].light_energy = 1.62*smoothstep(0.,0.64,progress)
 		game.lamps[1].light_energy = 1.62*smoothstep(1.85,2.49,progress)
