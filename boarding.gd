@@ -103,8 +103,13 @@ func advance(delta: float, refresh_pose := false, pool = null):
 			pose(last,last[0],turn*2.58,0,0,wave,glance*2.68-turn*2.58)
 			continue
 		# Write the final pose once, even when a frame skips over the sill.
-		if age<=0 or (not refresh_pose and age-delta>=WALK):
-			continue
+		if age<=0: continue
+		var inside_shift := 0.
+		if freight and age>=WALK:
+			var remaining: int = group.actors.size()-1-i
+			inside_shift = group.queue_offset(age-WALK,remaining,spacing)
+			if not refresh_pose and age-delta>=WALK and inside_shift==group.queue_offset(age-delta-WALK,remaining,spacing): continue
+		elif not refresh_pose and age-delta>=WALK: continue
 		var t := minf(age/WALK,1.0)
 		var sill: Vector3 = car.transform*doorway
 		# A rebooking seeks in place. Never replay a backlog after a pause.
@@ -113,7 +118,7 @@ func advance(delta: float, refresh_pose := false, pool = null):
 			if freight: group.axle_sounds(pool,i,previous,t,car,sill)
 			else: footsteps(pool,group.actors[i],previous,t)
 		if freight:
-			group.roll(i,t,car,sill)
+			group.roll(i,t,car,sill,inside_shift)
 			continue
 		# Freight is repacked as parked crates on arrival. Only passengers
 		# can reuse their walking model for the next platform queue.

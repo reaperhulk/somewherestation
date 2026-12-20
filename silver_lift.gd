@@ -91,7 +91,8 @@ func transfer(seq, seconds: float, pool):
 		var exit := smoothstep(.0,.43,age)
 		var across := smoothstep(.26,.75,age)
 		var ashore := smoothstep(3.49+i*.09,5.05+i*.09,seconds)
-		var x := lerpf(-seq.doorway.x,slot,across)-smoothstep(0.,.16,-age)*.95
+		var waiting: float = seq.group.queue_offset(-age,i,.48,.16) if seq.freight else smoothstep(0.,.16,-age)*.95
+		var x := lerpf(-seq.doorway.x,slot,across)-waiting
 		var z := lerpf(-7.84,CENTER.z,exit)-ashore*3.18
 		var pos := Vector3(x,height,z)
 		var pace := exit+absf(slot+seq.doorway.x)*across+ashore*3.18

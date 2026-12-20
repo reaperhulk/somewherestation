@@ -678,7 +678,6 @@ func truck_pose(i: int, t: float, car: Node3D, sill: Vector3) -> Transform3D:
 	var back := Ramp.lift(run-span)
 	var pitch := -atan2(front-back,2*span)
 	base.y += (front+back)*0.5
-	base += car.basis.x*Turn.eased(0.84,1.,t)*0.69
 	var basis := Basis(Vector3.UP,car.rotation.y*align)*Basis(Vector3.RIGHT,pitch)
 	return Transform3D(basis,base+basis.y*PIVOT)
 
@@ -721,19 +720,30 @@ func roll(i: int, t: float, car: Node3D, sill: Vector3, inside := 0.):
 		rope = Transform3D(direction.scaled_local(Vector3(0.026,span.length(),0.026)),(eye+guide)*0.5)
 	batches[0].set_instance_transform(lines[i],rope)
 
-# Reverse the home ramp solution, including each caster swivel. Keep
-# queued loads behind the solid wall until the previous cart clears.
+# Move the line one bay each time a cart clears the ramp. The phase is
+# measured from the instant this cart reaches the floor, so a frame skip
+# or a rebooking can reconstruct the whole queue without a motion history.
+const BAY_PITCH := .91
+static func queue_offset(seconds: float, steps: int, spacing: float, duration := .32) -> float:
+	var bays := 0.
+	for j in steps:
+		bays += smoothstep(0.,duration,seconds-j*spacing)
+	return bays*BAY_PITCH
+
+# Reverse the home ramp solution, including each caster swivel.
 func unload(car: Node3D, sill: Vector3, previous: float, seconds: float, pool):
 	var three := actors.size()==3
 	var spacing := .79 if three else 1.03
 	var run := 1.19 if three else 1.58
 	for i in actors.size():
 		var age: float = seconds-.21-spacing*i
-		if previous>=0. and (age<-.39 or previous-.21-spacing*i>=run): continue
+		var shift := queue_offset(-age,i,spacing)
+		if previous>=0. and age<0. and shift==queue_offset(.21+spacing*i-previous,i,spacing): continue
+		if previous>=0. and previous-.21-spacing*i>=run: continue
 		var t := clampf(1.-age/run,0.,1.)
 		if pool and previous>=0. and seconds-previous<=.125:
 			axle_sounds(pool,i,t,minf(1.,t+(seconds-previous)/run),car,sill)
-		roll(i,t,car,sill,.85*smoothstep(0.,.39,-age))
+		roll(i,t,car,sill,shift)
 
 # The north lift is level with the van and its upper landing. Reuse
 # the booked load and its casters, stowing the ramp rope under the deck.

@@ -92,6 +92,7 @@ const EDGE_BEAM := 38
 const GAUGE := 39
 const COACH_WALL := 40
 const BOXCAR := 42
+const VAN_FLOOR := 63
 const CLERESTORY := 44
 const BAY_PANEL := 56
 const PORCH_TRIM := 59
@@ -825,7 +826,7 @@ func dome_cores():
 
 func rolling_stock(engine: bool, freight := false):
 	large_wheels = engine
-	part(Vector3(0,0.72,0),Vector3(3.38,0.22,0.75 if engine else 1.06),IRON)
+	part(Vector3(0,0.72,0),Vector3(3.38,0.22,0.75 if engine else 1.06),IRON,Vector3.ZERO,0,VAN_FLOOR if freight else 2)
 	for x in (AXLES if engine else CAR_AXLES):
 		if engine and x>0:
 			# The open driving wheels spin around a continuous axle.
@@ -930,10 +931,17 @@ func coach(freight: bool):
 	part(Vector3((edge+1.57)/2,1.34,.46),Vector3(1.57-edge,1.03,.13),body,Vector3.ZERO,0,wall,1)
 	part(Vector3(door,1.34,.474),Vector3(slide_width,1.03,.13),body,Vector3.ZERO,0,BOXCAR if freight else 0,1)
 	part(Vector3(-1.52,1.34,.46),Vector3(.1,1.03,.13),WOOD)
-	part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body,Vector3.ZERO,0,wall,-1)
-	part(Vector3(-1.52,1.34,-0.03),Vector3(0.1,1.03,0.94),body)
-	part(Vector3(door,1.34,0.38),Vector3(slide_width,1.03,0.04),IRON)
-	if not freight:
+	if freight:
+		# Carts turn along the floor once the back wheels clear the sill.
+		# Leave a clear passage between both skins, capped at the far end.
+		part(Vector3((edge+1.57)/2,1.34,-.47),Vector3(1.57-edge,1.03,.06),body,Vector3.ZERO,0,wall,-1)
+		part(Vector3(1.52,1.34,-.0225),Vector3(.1,1.03,.835),body)
+		# Lap the jamb behind the closed door while leaving its slide free.
+		part(Vector3(-1.5,1.34,-.051),Vector3(.14,1.03,.998),body)
+	else:
+		part(Vector3((edge+1.57)/2,1.34,-0.03),Vector3(1.57-edge,1.03,0.94),body,Vector3.ZERO,0,wall,-1)
+		part(Vector3(-1.52,1.34,-0.03),Vector3(0.1,1.03,0.94),body)
+		part(Vector3(door,1.34,0.38),Vector3(slide_width,1.03,0.04),IRON)
 		# Keep the first outer passenger portrait in the door glass.
 		part(Vector3(door,1.51,.56),Vector3(.31,.42,.018),"382729",Vector3.ZERO,0,COACH_GLASS+2,1)
 	for side in [-1,1]:

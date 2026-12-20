@@ -10,6 +10,7 @@ func check_trip():
 	assert(not game.persist)
 	assert(check_roof())
 	assert(check_bay())
+	assert(check_freight_bay(game))
 	assert(check_goods_doors())
 	assert(check_stage())
 	assert(check_halt_frame())
@@ -1961,3 +1962,39 @@ func check_mail_clearance():
 					assert(item.position.z>-.82 and item.end.y<1.16)
 					if item.position.z<-.352: assert(item.position.y>=.33)
 	line.free()
+
+# Use the actual shell before batching and the swept deck of each truck.
+# Sample both directions, including the shorter three-cart station call.
+func check_freight_bay(game) -> bool:
+	var shell = preload("res://model.gd").new()
+	shell.coach(true)
+	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	var aisle := AABB(Vector3(-1.34,.831,-.44),Vector3(2.67,.995,.79))
+	for i in shell.slide_start:
+		var box: AABB = shell.groups[0][i][0]*unit
+		assert(not box.intersects(aisle),str(box))
+	shell.free()
+	var cargo = game.cargo
+	var car = game.cars[3]
+	var sill: Vector3 = car.transform*game.loading[1].doorway
+	var inverse: Transform3D = car.transform.affine_inverse()
+	for count in [2,3]:
+		cargo.prepare("Survey stakes",-1,0 if count==3 else -1)
+		assert(cargo.actors.size()==count)
+		for outbound in [false,true]:
+			var run := (1.19 if count==3 else 1.58) if outbound else 1.4
+			var spacing := (.79 if count==3 else 1.03) if outbound else .83
+			for tick in 217:
+				var previous := AABB()
+				for i in count:
+					var age: float = tick/60.-spacing*i
+					var t := clampf(age/run,0.,1.)
+					var pose: Transform3D = inverse*cargo.truck_pose(i,1.-t if outbound else t,car,sill)
+					pose.origin.x += cargo.queue_offset(-age,i,spacing) if outbound else cargo.queue_offset(age-run,count-1-i,spacing)
+					var deck := pose*AABB(Vector3(-.29,-.332,-.3285),Vector3(.58,.052,.657))
+					if deck.end.z>-.44:
+						assert(not previous.intersects(deck),str([tick,count,outbound,i]))
+						if deck.position.z>-.44: assert(aisle.encloses(deck),str([tick,count,outbound,i,deck]))
+					previous = deck
+	cargo.baggage()
+	return true

@@ -184,11 +184,20 @@ void vertex(){
 		bool earned = (blends & (1<<id))!=0;
 		material = NORMAL.z>0.9 ? (earned ? -8. : -9.) : 0.;
 		object_p.xy = vec2((float(id)+0.5+VERTEX.x*0.974)/9.,0.5-VERTEX.y*0.974);
+	} else if (material==63.) {
+		// Wear follows the brass runners through the open freight door.
+		material = NORMAL.y>.9 ? -25. : 2.;
+		object_p.xy = p.xz;
+		metres = p.zx;
 	} else if (material==42.) {
 		// The sliding leaf uses its own local origin and carries no lettering.
 		float side = INSTANCE_CUSTOM.w;
 		material = NORMAL.z*(side==0. ? -1. : side)>0.9 ? -7. : 0.;
 		object_p = vec3(p.x+INSTANCE_CUSTOM.y,p.y+1.34,side);
+		if (side>0. && NORMAL.z<-.9) {
+			material = -26.;
+			object_p.z = p.x;
+		}
 		metres = metres.yx;
 	} else if (material==41.) {
 		// The freight batch binds the label sheet to the sign sampler.
@@ -791,6 +800,24 @@ void fragment(){
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
 		}
+	} else if (material< -24.5) {
+		bool wall = material< -25.5;
+		vec2 panel = object_p.xy;
+		float u = (panel.x+.93)* (wall ? 9.615385 : 7.692308);
+		float aa = clamp(fwidth(u)*.5,.002,.5);
+		float fade = 1.-smoothstep(.12,.48,aa);
+		float gap = fract(u+.5)-.5;
+		float joint = 1.-smoothstep(.009-aa,.03+aa,abs(gap));
+		float bevel = 1.-smoothstep(.006-aa,.024+aa,abs(gap-.046));
+		float track = abs(abs(panel.x+.93)-.324);
+		float polish = wall ? 0. : 1.-smoothstep(.008,.048,track);
+		float v = wall ? abs(panel.y-1.34)-.417 : abs(panel.y)-.46;
+		float nail = length(vec2((abs(gap)-.32)*.113,v));
+		float pin = 1.-smoothstep(.004-aa*.1,.007+aa*.1,nail);
+		vec3 timber = mix(vec3(.38,.14,.042),vec3(.61,.34,.124),polish);
+		float shade = wall ? .78+.22*smoothstep(.83,1.1,panel.y) : 1.-.54*smoothstep(.19,.50,panel.y);
+		ALBEDO = timber*(.38+.96*wear)*shade*(1.+fade*(.22*bevel-.71*joint-.82*pin+.093*sin(floor(u)*7.31)));
+		ROUGHNESS = .79-.36*polish;
 	} else if (material< -23.5) {
 		// Three domed rivets and the rolled knuckle at the hinge pin.
 		vec2 p = object_p.xy;
