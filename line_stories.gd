@@ -65,7 +65,7 @@ func bend(s) -> Array:
 		return ["Silver Bend",3,4,"bend","Ride the Silver Bend train to meet Dr. Chen"]
 	var n: int = s.birds.count()
 	var task := "Choose a bird"
-	if n==5: task = "Watch the birds   •   A Little Air"
+	if n==5: return ["Pia’s Railway",s.birds.pia.days.size(),4,"window_trains",s.birds.pia.task(s)]
 	elif n==4: task = "Hang the birds" if s.birds.balanced() else "Balance the rail"
 	if n<5:
 		if s.album.selected>=0: task = "Finish the photograph first"
@@ -93,7 +93,7 @@ func rows(ui) -> Array:
 	return list
 
 func progress(row: Array) -> String:
-	return "%d of %d"%[row[1],row[2]]+(" trips" if row[3]=="birds" else "")
+	return "%d of %d"%[row[1],row[2]]+(" trips" if row[3] in ["birds","window_trains"] else "")
 
 func pinned(ui) -> Array:
 	if ui.s.story_pin!="":

@@ -10,6 +10,7 @@ const LETTERS := [
 	"The blue jay came wrapped in a Red Bluff price list. Three cents for a pencil. No price at all for a bird.",
 	"Under the quail, every child in Cottonwood carved a little X. There was just room for mine."
 ]
+var pia := preload("res://window_trains.gd").new()
 var dates := [0,0,0,0,0]
 var order := [0,1,2,3]
 var picked := -1
@@ -28,12 +29,15 @@ func balanced() -> bool:
 
 func deliver(s,train: String,notes: Array):
 	if train!="bend" or not unlocked(s) or s.register.punches.bend>=s.day: return
+	if dates[4]:
+		pia.deliver(s,notes)
+		return
 	var i := KEYS.find(s.manifest[0]*3+s.manifest[1])
 	if i<0 or dates[i] or (i==4 and (count()!=4 or not balanced())): return
 	dates[i] = s.day
 	if i==4:
 		picked = -1
-		notes.append("Four Little Birds    •    Visit the clinic window with Shift B.")
+		notes.append("Four Little Birds    •    Meet Pia at the clinic window with Shift B.")
 	else:
 		notes.append("Four Little Birds    •    "+NAMES[i]+"    /    "+str(count())+" of 4    •    Shift B")
 
@@ -70,9 +74,11 @@ func swap(ui,i: int):
 
 func take(ui,i: int):
 	var s = ui.s
-	if ui.page!="birds" or not unlocked(s) or ui.game.moving or dates[i] or s.album.selected>=0 or s.district.pledge>=0: return
-	if i==4 and (count()!=4 or not balanced()): return
-	var key: int = KEYS[i]
+	if not unlocked(s) or ui.game.moving or s.album.selected>=0 or s.district.pledge>=0: return
+	if i<0:
+		if ui.page!="window_trains" or not pia.solved: return
+	elif ui.page!="birds" or dates[i] or (i==4 and (count()!=4 or not balanced())): return
+	var key: int = pia.key(self,pia.days.size()) if i<0 else KEYS[i]
 	if s.manifest!=[key/3,key%3]:
 		preload("res://planner.gd").reserve_plan(ui,key,-1,false)
 	elif s.done!=7: ui.game.act(2)
@@ -80,16 +86,16 @@ func take(ui,i: int):
 		ui.game.run_bend()
 		if ui.game.moving: ui.ride_map.toggle_tour()
 		return
-	ui.open("birds")
+	ui.open("window_trains" if i<0 else "birds")
 
-func ticket(ui,i: int):
+func ticket(ui,i := -1):
 	var s = ui.s
-	var key: int = KEYS[i]
+	var key: int = pia.key(self,pia.days.size()) if i<0 else KEYS[i]
 	var pair := [key/3,key%3]
 	var action := "Book"
 	if s.manifest==pair: action = "Ride" if s.done==7 else "Fill tender"
 	elif s.done&3: action = "Rebook"
-	var name_text: String = NAMES[i] if i<4 else "Hang the birds"
+	var name_text: String = "Pia’s train" if i<0 else (NAMES[i] if i<4 else "Hang the birds")
 	var title := "%s    •    %s    /    %s coach, %s freight    +$%d"%[action,name_text,s.TOWNS[pair[0]],s.TOWNS[pair[1]],s.pair_quote(pair[0],pair[1])]
 	var b = ui.button(ui.sheet,title,take.bind(ui,i),ui.RED if action=="Ride" else ui.GREEN)
 	b.disabled = s.album.selected>=0 or s.district.pledge>=0
@@ -123,6 +129,7 @@ func page(ui):
 			if balanced(): ticket(ui,4)
 		else:
 			ui.button(ui.sheet,"Day %d    •    Watch the birds    /    ♪ A Little Air"%dates[4],ui.view.bind(ui.game.bend_stop.bird_view.bind(ui.game)),ui.RED)
+			ui.button(ui.sheet,"Pia’s Railway    /    %d of 4 tickets"%pia.days.size(),ui.open.bind("window_trains"))
 	if n<4 or (n==4 and balanced()):
 		if ui.s.album.selected>=0 or ui.s.district.pledge>=0: ui.copy("Finish your photograph or donation first.")
 		elif ui.s.reminder(1)>=0: ui.copy("Rebooking clears tomorrow’s pencil note.")

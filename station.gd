@@ -1549,8 +1549,9 @@ func _unhandled_input(event):
 		if desk.page=="sandwich" and event.keycode in range(KEY_1,KEY_3+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.packing.book.cycle(desk,event.keycode-KEY_1)
 			return
-		if desk.page=="birds" and event.keycode in range(KEY_1,KEY_4+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
-			service.birds.swap(desk,event.keycode-KEY_1)
+		if desk.page in ["birds","window_trains"] and event.keycode in range(KEY_1,KEY_4+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="birds": service.birds.swap(desk,event.keycode-KEY_1)
+			else: service.birds.pia.choose(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="casks" and event.keycode in range(KEY_1,KEY_5+1):
 			service.packing.casks.move(desk,event.keycode-KEY_1)
@@ -1577,7 +1578,7 @@ func _unhandled_input(event):
 			if desk.page in ["playbill","reviews","review"]:
 				desk.open({"playbill":"branch_jobs","reviews":"playbill","review":"reviews"}[desk.page])
 				return
-			if desk.page=="bird_notes":
+			if desk.page in ["bird_notes","window_trains"]:
 				desk.open("birds")
 				return
 			if desk.page=="birds":

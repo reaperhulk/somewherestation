@@ -27,7 +27,7 @@ Choose **[Along the line](docs/line-stories.png)** on the first page of Station 
 
 Click **Pin** or highlight a row and press **P** to save one story with the railway. Use **P** again to unpin it. The [title screen](docs/story-resume.png) adds a **Resume** button below **Continue railway**. Hover over it to check the next task. At the depot, **Shift + G** puts the keyboard focus on that story, even when other rows have moved.
 
-Silver Bend joins the list after the bandstand opens. Earn all three Silver Bend stamps and ride its 17-second service once. Once you have all four, the bookmark takes you to Four Little Birds. The first four trips bring the carvings and the fifth installs them. [Resume the puzzle](docs/story-balance.png) to finish balancing the rail.
+Silver Bend joins the list after the bandstand opens. Earn all three Silver Bend stamps and ride its 17-second service once. Once you have all four, the bookmark takes you to Four Little Birds. The first four trips bring the carvings and the fifth installs them. [Resume the puzzle](docs/story-balance.png) to finish balancing the rail. After installation, the bookmark follows Pia’s four tickets and opens her letters when the last train comes home.
 
 Other rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book. After the dedication, its last page opens One More Place.
 
@@ -221,6 +221,14 @@ After four deliveries, [balance the rail](docs/birds-tip.png). Click two hooks o
 Choose **Hang the birds** to book both cars for Silver Bend and take one last ride. Return to the ledger and choose **Watch the birds** to hear *A Little Air* and see [the finished mobile](docs/birds-window.png). Your arrangement stays in the [left clinic window](docs/birds-clinic.png).
 
 Each bird swings in turn as the tune passes from left to right. Listen for the wren’s trill, the finch’s falling notes, the jay’s leap and the quail’s low reed. All four join in the last two bars. [Watch the wren lead](docs/bird-air.mp4) or [hear the finch lead](docs/bird-finch.mp3). The regular train still plays *Window Light* when both cars serve the clinic.
+
+### Pia’s Railway
+
+After hanging the birds, choose **Shift B → Four Little Birds → Pia’s Railway**. The child at the clinic window has made a railway of her own. [Her first ticket](docs/pia-first.png) tells you which bird should take the coach and which should carry freight. Click the birds’ buttons or press **1–4** in that order. A wrong guess leaves your booked fares alone.
+
+Each bird rides once in each car. **Past rides** shows its history, with **Both** for a bird that has finished its two turns. Once you solve the clue, **This trip** shows the [two assignments](docs/pia-ride.png). Pia sends the wren to Red Bluff, the finch to Cottonwood and the two larger birds to Silver Bend. Reversing the balanced rail changes the order of the fares.
+
+Book the pair, fill the tender and choose **Ride**. A matching Silver Bend departure after solving the clue earns a dated letter. You can take other trains in between. The game remembers solved tickets and all four letters across restarts. Pin the Silver Bend row with **Shift G → P** to pick up the next clue from the title screen.
 
 ### Lead the band
 

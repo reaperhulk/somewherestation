@@ -547,4 +547,26 @@ func check_bird_orders():
 			assert(not recovered.count())
 		recovered.restore(s,[birds.dates,birds.order])
 		assert(recovered.dates==birds.dates and recovered.order==birds.order)
+		var pia = birds.pia
+		var keys := [2,6,5,7] if birds.order[0]==0 else [5,7,2,6]
+		for i in 4:
+			var key: int = keys[i]
+			assert(pia.key(birds,i)==key)
+			if i==0:
+				assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch(false,false,false,false,false,true))
+				assert(not pia.days)
+				pia.solved = true
+				assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch())
+				assert(s.book_pair(2,2) and s.serve(2) and s.dispatch(false,false,false,false,false,true))
+				assert(not pia.days and pia.solved)
+			pia.solved = true
+			assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch(false,false,false,false,false,true))
+			assert(pia.days.size()==i+1 and pia.days.back()==s.day-1 and not pia.solved)
+		var copy = preload("res://window_trains.gd").new()
+		for bad in [null,[[],1],[pia.days,true],[[birds.dates[4]],false],[[s.day],true],[[s.day-1],false],[[s.day-4,s.day-4],false]]:
+			copy.restore(s,bad)
+			assert(not copy.days and not copy.solved)
+		copy.restore(s,[pia.days,false])
+		assert(copy.days==pia.days)
+	print("Pia’s Railway checked both timetables and unrelated journeys")
 	print("Four Little Birds checked 24 delivery orders and both balanced rails")

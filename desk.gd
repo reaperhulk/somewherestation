@@ -1138,6 +1138,11 @@ func open(which: String):
 			s.exchange.page(self)
 		"guest_ticket":
 			s.exchange.story(self,guest_leg)
+		"window_trains":
+			if previous!="window_trains":
+				s.birds.pia.coach = -1
+				s.birds.pia.missed = false
+			s.birds.pia.page(self)
 		"bird_notes": s.birds.notes_page(self)
 		"birds":
 			if previous!="birds": s.birds.picked = -1
@@ -1452,7 +1457,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
-		if page in ["birds","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["window_trains","birds","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1489,6 +1494,8 @@ func open(which: String):
 			if choice.text.begins_with(str(1+line_plan.town)):
 				line_plan.entry_action.focus_neighbor_top = line_plan.entry_action.get_path_to(choice)
 				choice.grab_focus()
+	elif page=="window_trains":
+		choices[maxi(0,s.birds.pia.coach)].grab_focus()
 	elif page=="birds":
 		var target: Button = choices[0]
 		for b in choices:

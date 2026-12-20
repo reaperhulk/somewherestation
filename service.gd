@@ -706,6 +706,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","register",register.entries)
 	if register.theatre.invitation: data.set_value("station","shadow_play",register.theatre.pack())
 	data.set_value("station","route_pass",register.punches)
+	if birds.pia.solved or birds.pia.days: data.set_value("station","pia",[birds.pia.days,birds.pia.solved])
 	if birds.count(): data.set_value("station","birds",[birds.dates,birds.order])
 	if register.crossings: data.set_value("station","crossings",register.crossings)
 	if register.leaves.count(0)<9:
@@ -854,6 +855,7 @@ func try_restore(path: String) -> int:
 	stamps = routes
 	birds = preload("res://little_birds.gd").new()
 	birds.restore(self,data.get_value("station","birds",[]))
+	birds.pia.restore(self,data.get_value("station","pia",[]))
 	var cornets = data.get_value("station","concert",[])
 	concert = cornets if stamps[2] and integers(cornets,8,0) and cornets.max()<=2 else []
 	manifest = chosen
