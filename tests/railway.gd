@@ -165,7 +165,7 @@ func check_trip():
 	var far: PackedVector3Array = metal.distant.get_faces()
 	var far_bell := 19*12+2*10*19
 	var far_roof := far_bell+bell_faces+12*6+12*19
-	assert(far.size()==(far_roof+222+42+54)*3 and metal.distant.get_surface_count()==1)
+	assert(far.size()==(far_roof+222+42+8*5+54)*3 and metal.distant.get_surface_count()==1)
 	assert(far.slice(far_bell*3,(far_bell+bell_faces)*3)==brass.slice((stack+rivets+domes)*3,fittings*3))
 	assert(far.slice(far_roof*3,(far_roof+222)*3)==brass.slice(roof*3,pipes*3))
 	for i in range(0,far.size(),3):
@@ -229,7 +229,12 @@ func check_trip():
 	var link_start := runners+2*strip
 	var pipe_start := link_start+120+8*11
 	var guide_start := pipe_start+290+80
-	var pump_start := guide_start+72
+	var hood_start := guide_start+72
+	var pump_start := hood_start+12*9
+	# Check the hood against the maximum radius of the stack band.
+	for hood in [brass.slice(hood_start*3,pump_start*3),far.slice(-(54+40)*3,-54*3)]:
+		for point in hood:
+			assert(point.x < -1.18-.298-.016 and point.y>1.95 and point.y<2.062)
 	# Sweep the steel arm and end cap past the crown and the fixed fairlead.
 	var arm := brass.slice((pipe_start+290+42)*3,(guide_start-8)*3)
 	var pin: Vector3 = metal.VALVE_PIN
@@ -284,6 +289,8 @@ func check_trip():
 			elif i>=pump_start*3:
 				if i<(pump_start+650)*3:
 					assert(Vector2(v.x-metal.PUMP.x,v.z-metal.PUMP.z).length()<.107)
+			elif i>=hood_start*3:
+				assert(Vector2(v.x+1.59,v.z).length()<=.0941)
 			elif i>=(pipe_start+290)*3:
 				assert(v.x>.115 and v.x<.34 and v.y>1.93 and v.y<2.14 and v.z>0. and v.z<.21)
 			elif i>=pipe_start*3:
@@ -362,9 +369,14 @@ func check_trip():
 			assert(plate.end.y<1.23-.048*.5)
 			assert(plate.has_point(Vector3(1.03,1.112,signf(strap.origin.z)*.525)))
 			plates.append(signf(strap.origin.z))
+		if is_equal_approx(strap.origin.y,1.938) and strap.origin.x< -1.5:
+			var lid := strap*AABB(-Vector3.ONE*.5,Vector3.ONE)
+			var stack_radius := lerpf(.158,.298,inverse_lerp(1.87,2.045,lid.end.y))
+			assert(lid.end.x < -1.18-stack_radius-.01)
+			assert(lid.has_point(Vector3(-1.59,1.951,0.)))
 		if box[2].r==46:
 			cases += 1
-			assert(strap.origin.is_equal_approx(Vector3(-1.566,1.758,0)))
+			assert(strap.origin.is_equal_approx(Vector3(-1.590,1.758,0)))
 			assert(strap.basis.z.is_equal_approx(Vector3.BACK*0.371))
 		if strap.origin.x> -1.6 or strap.basis.z.length()<0.2: continue
 		assert(box[2].r==2)
@@ -396,7 +408,7 @@ func check_trip():
 		if drum[2].r==6:
 			lamps += 1
 			var barrel: Transform3D = drum[0]
-			assert((barrel*(Vector3.UP*0.5)).is_equal_approx(Vector3(-1.781,1.758,0)))
+			assert((barrel*(Vector3.UP*0.5)).is_equal_approx(metal.GLASS))
 	engine.groups[0].clear()
 	engine.pilot()
 	var faces := 0

@@ -116,6 +116,7 @@ func build(reduced: bool) -> ArrayMesh:
 		for side in [-1,1]: runner(tool,side)
 		draw_link(tool)
 	whistle(tool,reduced)
+	lamp_hood(tool,reduced)
 	air_pump(tool,reduced)
 	tool.index()
 	return tool.commit()
@@ -298,9 +299,22 @@ func feedwater(tool: SurfaceTool, side: int):
 		spin(tool,0.,[[.397,.014,STEEL],[.484,.014]],6,saddle)
 		spin(tool,0.,[[x-.022,.018,BRONZE],[x-.018,.026,GILT],[x+.018,.026,BRONZE],[x+.022,.018]],6,pipe)
 
+const VENT := .72
+# Seat the foot just inside the top sheet. The rolled lip clears the
+# widest part of the spark arrester, even at its full .298 radius.
+func lamp_hood(tool: SurfaceTool, reduced: bool):
+	if reduced:
+		spin(tool,-1.590,[[1.951,.059,STEEL],[2.015,.059,BRONZE],
+			[2.024,.091,GILT],[2.056,0.]],8)
+		return
+	spin(tool,-1.590,[
+		[1.951,.079,BRONZE],[1.965,.061,"785132",VENT],
+		[2.019,.061,BLACK],[2.016,.094,GILT],
+		[2.028,.094,"b16b28",VENT],[2.061,0.]],12)
+
 # Rolled front edge, recessed screw seat and a black gasket against
 # the reflector. Local height points forward from the flat glass.
-const GLASS := Vector3(-1.781,1.758,0)
+const GLASS := Vector3(-1.805,1.758,0)
 func lamp_bezel(tool: SurfaceTool):
 	var front := Basis(Vector3.BACK,PI/2)
 	spin(tool,0.,[

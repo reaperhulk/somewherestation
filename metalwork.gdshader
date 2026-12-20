@@ -19,6 +19,8 @@ void vertex() {
 		finish = COLOR.a<.57 ? 5. : (COLOR.a<.59 ? 6. : 7.);
 	} else if (COLOR.a>.62 && COLOR.a<.70) {
 		finish = 4.;
+	} else if (COLOR.a>.71 && COLOR.a<.73) {
+		finish = 8.;
 	} else if (COLOR.a>.99 && COLOR.a<.999) {
 		// Match the tangent of the curved crown between folded seams.
 		finish = VERTEX.y>2.1 ? 3. : 2.;
@@ -99,6 +101,33 @@ void fragment() {
 		EMISSION += tin*(.08+.28*gold);
 		METALLIC = .55;
 		ROUGHNESS = .48+.16*wear-.19*gold-.12*head;
+	} else if (finish==8.) {
+		// Draw the slotted brass chimney and its spun rain cap in the
+		// same opaque surface. Fade the slots before they alias.
+		vec2 p = casting.xz+vec2(1.59,0.);
+		float aa = clamp(.55*max(length(fwidth(p)),fwidth(casting.y)),.00025,.012);
+		float detail = 1.-smoothstep(.003,.009,aa);
+		vec4 wear = texture(rolled,p*3.+casting.y);
+		vec3 brass = vec3(.63,.285,.071)*(.48+.93*wear.r);
+		float hole = 0.;
+		if (casting.y<2.025) {
+			float h = casting.y-1.992;
+			float x = (fract(atan(p.y,p.x)*1.909859+.5)-.5)*.03194;
+			float d = length(vec2(x,max(abs(h)-.010,0.)))-.0076;
+			hole = detail*(1.-smoothstep(-aa,aa,d));
+			float edge = detail*(1.-smoothstep(0.,.003+aa,abs(d)));
+			brass *= .33+.46*(1.-smoothstep(-.018,.024,h));
+			brass *= 1.+edge*(.36-34.*h);
+		} else {
+			float r = length(p);
+			float line = min(abs(r-.079),abs(r-.028));
+			brass *= 1.-.63*detail*(1.-smoothstep(.0008,.002+aa,line));
+		}
+		polished_metal(brass,reflection.y,ALBEDO,EMISSION);
+		ALBEDO *= 1.-hole;
+		EMISSION = mix(EMISSION,vec3(.69,.166,.015)*(.85+.15*sin(TIME*4.6)),hole);
+		METALLIC = .67*(1.-hole);
+		ROUGHNESS = .31+.18*wear.a;
 	} else if (finish>=5.) {
 		vec2 radial = casting.xz+vec2(1.18,0.);
 		float h = casting.y;

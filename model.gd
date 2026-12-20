@@ -1138,13 +1138,11 @@ func fittings():
 		part(Vector3(-1.63,y,0.347),Vector3(0.047,0.091,0.043),BRASS)
 	# Kerosene headlamp with brass edging and a vented cap.
 	part(Vector3(-1.537,1.549,0),Vector3(0.172,0.087,0.212),"554c43")
-	part(Vector3(-1.566,1.758,0),Vector3(0.306,0.354,0.371),IRON,Vector3.ZERO,0,46)
+	part(Vector3(-1.590,1.758,0),Vector3(0.306,0.354,0.371),IRON,Vector3.ZERO,0,46)
 	for y in [1.574,1.938]:
-		part(Vector3(-1.566,y,0),Vector3(0.334,0.029,0.398),"99652f")
-	part(Vector3(-1.56,1.986,0),Vector3(0.126,0.09,0.126),IRON,Vector3.ZERO,1)
-	part(Vector3(-1.56,2.033,0),Vector3(0.182,0.024,0.182),BRASS,Vector3.ZERO,1)
+		part(Vector3(-1.590,y,0),Vector3(0.334,0.029,0.398),"99652f",Vector3.ZERO,0,2)
 	# The reflector and glass occupy the front cap of the brass barrel.
-	part(Vector3(-1.743,1.758,0),Vector3(0.314,0.076,0.314),BRASS,axle,1,6)
+	part(Vector3(-1.767,1.758,0),Vector3(0.314,0.076,0.314),BRASS,axle,1,6)
 	part(Vector3(-0.81,1.875,0),Vector3(0.035,0.037,0.264),BRASS)
 	for side in [-1,1]:
 		part(Vector3(-0.81,1.753,side*0.128),Vector3(0.035,0.278,0.038),IRON)

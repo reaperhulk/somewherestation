@@ -3062,7 +3062,7 @@ func update_view():
 		elif dome_mode:
 			focus = cars[0].transform*(STACK_FOCUS if stack_mode else (VALVE_FOCUS if valve_mode else DOME_FOCUS))
 		elif lamp_mode:
-			focus = cars[0].transform*(PILOT_FOCUS if link_mode else Vector3(-1.77,1.65,0.))
+			focus = cars[0].transform*(PILOT_FOCUS if link_mode else Vector3(-1.794,1.65,0.))
 		if cab_view:
 			focus = cars[0].transform*Vector3(0.935,1.431,-0.551 if fireman_view else 0.551)
 		heading += bearing
