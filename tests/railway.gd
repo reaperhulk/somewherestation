@@ -11,6 +11,7 @@ func check_trip():
 	assert(check_roof())
 	assert(check_bay())
 	assert(check_goods_doors())
+	assert(check_stage())
 	assert(check_wave(game))
 	assert(check_steps(game))
 	assert(check_hems(game))
@@ -920,6 +921,21 @@ func check_roof() -> bool:
 				assert(bottom.y<0.5 and top.y>0.5)
 				var hit := bottom.lerp(top,inverse_lerp(bottom.y,top.y,0.5))
 				assert(absf(hit.x)<0.5 and absf(hit.z)<0.5)
+	return true
+
+func check_stage() -> bool:
+	var stage := preload("res://window_theatre.gd").new()
+	assert(not stage.cast_shadow and stage.visibility_range_end==10.)
+	for mask in 8:
+		stage.mount([mask&1,(mask>>1)&1,mask>>2])
+		var bounds: AABB = stage.transform*stage.mesh.get_aabb()
+		assert(stage.mesh.get_surface_count()==1 and stage.mesh.get_faces().size()<=1500)
+		assert(is_equal_approx(bounds.position.y,.702))
+		# Inside the sill ends, clear of the sash and its meeting rail.
+		assert(bounds.position.x> -3.266 and bounds.end.x< -2.354)
+		assert(bounds.end.y<1.14 and bounds.end.z<2.9055)
+		assert(stage.paint.get_shader_parameter("rain")== (mask<4))
+	stage.free()
 	return true
 
 func check_goods_doors() -> bool:

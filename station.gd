@@ -1142,6 +1142,16 @@ func refresh():
 			scenery.add_child(scenery.evening_book)
 		scenery.evening_book.mount(service)
 		scenery.evening_book.visible = not scenery.cut_open
+	var play = service.register.theatre
+	if not moving and play.dates.size()==6:
+		if not scenery.theatre:
+			scenery.theatre = Theatre.new()
+			scenery.add_child(scenery.theatre)
+		if scenery.theatre.picks!=play.choices: scenery.theatre.mount(play.choices)
+		scenery.theatre.visible = not scenery.cut_open
+	elif play.dates.size()!=6 and scenery.theatre:
+		scenery.theatre.free()
+		scenery.theatre = null
 	if not service.spares.replies.is_empty() or scenery.replies:
 		if not scenery.replies:
 			scenery.replies = Replies.new()
@@ -1262,6 +1272,10 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and at_theatre() and event.keycode in [KEY_SPACE,KEY_U] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_U: desk.open("shadow_play")
+			else: scenery.theatre.toggle(self)
+			return
 		if event.keycode==KEY_U and desk.page=="" and at_board() and not event.alt_pressed:
 			service.yard.openings.atlas.read(desk,cottonwood.board.leaf)
 			return
@@ -1762,6 +1776,7 @@ func zoom_by(scale_factor: float):
 		nearest = 0.95
 	elif distance<nearest:
 		nearest = 3.5
+	if at_theatre(): nearest = .65
 	if focus.is_equal_approx(Counter.PASS_FOCUS): nearest = .42
 	var limit := 84. if cottonwood else 65.
 	if bluff or cottonwood: limit = maxf(limit,board_distance())
@@ -2200,9 +2215,28 @@ func row_view():
 const MAIL_FOCUS := Vector3(2.57,.79,5.58)
 const RETURN_FOCUS := Vector3(2.7,0.94,5.57)
 
+const Theatre = preload("res://window_theatre.gd")
+
+func at_theatre() -> bool:
+	return focus==Theatre.FOCUS and scenery.theatre and not follow and not moving
+
+func theatre_view():
+	goods_view()
+	focus = Theatre.FOCUS
+	yaw = PI-.18
+	pitch = .07
+	distance = 1.01
+	update_view()
+
+const GOODS_FOCUS := Vector3(-.6,1.55,3.6)
+
 func cycle_goods():
 	var letters = scenery.replies
-	if town.visible or not letters or letters.keys.is_empty() or focus==Replies.FOCUS:
+	var pinned: bool = letters!=null and not letters.keys.is_empty()
+	if not town.visible and scenery.theatre and (focus==Replies.FOCUS or (not pinned and focus==GOODS_FOCUS)):
+		theatre_view()
+		return
+	if town.visible or at_theatre() or not pinned or focus==Replies.FOCUS:
 		goods_view()
 		return
 	desk.guide.select(letters.keys.size()-1)
@@ -2227,7 +2261,7 @@ func supper_view():
 func goods_view():
 	reset_view()
 	town.hide()
-	focus = Vector3(-0.6,1.55,3.6)
+	focus = GOODS_FOCUS
 	pitch = 0.28
 	distance = 8.4
 	yaw = PI-0.35
@@ -2571,6 +2605,7 @@ func reset_view():
 	pitch = 0.59
 	yaw = -0.31
 
+var theatre_hint := false
 var board_hint := false
 var last_journey := -1.0
 var last_focus := Vector3.INF
@@ -2875,6 +2910,9 @@ func update_view():
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
+	if theatre_hint!=at_theatre():
+		theatre_hint = at_theatre()
+		desk.update()
 	if board_hint!=at_board():
 		board_hint = at_board()
 		desk.update()
@@ -2949,6 +2987,7 @@ func _process(delta):
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
 	if nocturne: nocturne.sync(self)
+	if scenery.theatre and scenery.theatre.tune: scenery.theatre.sync(self)
 	if polka: polka.sync(self)
 	if scenery.counter.song: scenery.counter.sync_song(self)
 	if service.relay.performance: service.relay.sync(porch_music,cars[1].bunker)

@@ -65,6 +65,7 @@ var parcel_tray
 var note_bundle
 var evening_book: MultiMeshInstance3D
 var replies
+var theatre
 var pots: MeshInstance3D
 var cut_open := false
 var depot_batches := {}
@@ -510,6 +511,7 @@ func cutaway(enabled: bool, keep_platform := true):
 	for node in depot_only:
 		node.visible = not enabled
 	if smoke: smoke.visible = not enabled
+	if theatre: theatre.visible = not enabled
 	if replies: replies.visible = not enabled
 	if porter_line: porter_line.visible = not enabled
 	if supper_table: supper_table.visible = not enabled

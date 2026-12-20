@@ -9855,7 +9855,7 @@ func check_shadow_play():
 	await create_timer(.18).timeout
 	case_key(KEY_M)
 	assert(game.muted and not music.playing and music.stream==music.porch)
-	assert(root.gui_get_focus_owner().text.begins_with("Back to errands aboard"))
+	assert(root.gui_get_focus_owner().text=="Visit the window")
 	case_key(KEY_M)
 	assert(not game.muted and not music.playing)
 	press("Play Come Home Early")
@@ -9863,7 +9863,32 @@ func check_shadow_play():
 	case_key(KEY_ESCAPE)
 	assert(music.stream==music.porch and not music.playing)
 	assert(ui.page=="errand_week" and root.gui_get_focus_owner().text.begins_with("An hour"))
+	press("An hour to spare")
+	press("Visit the window")
+	assert(game.at_theatre() and not game.town.visible)
+	var theatre = game.scenery.theatre
+	assert(theatre.picks==[1,1,0] and theatre.mesh.get_surface_count()==1)
+	game.scenery.cutaway(true)
+	assert(not theatre.visible)
+	game.scenery.cutaway(false)
+	assert(theatre.visible)
+	await capture("theatre-window")
+	case_key(KEY_SPACE)
+	assert(music.playing and theatre.tune==music.stream)
+	await create_timer(.21).timeout
+	theatre.sync(game)
+	assert(theatre.paint.get_shader_parameter("music")>=0.)
+	case_key(KEY_U)
+	assert(ui.page=="shadow_play" and not music.playing and theatre.tune==null)
 	ui.close()
+	game.reset_view()
+	case_key(KEY_T,true)
+	assert(not game.at_theatre())
+	case_key(KEY_T,true)
+	assert(game.at_theatre())
+	game.evening = 1.
+	game.lighting()
+	await capture("theatre-lamps")
 
 func check_players():
 	game.free()

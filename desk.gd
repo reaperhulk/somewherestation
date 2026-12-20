@@ -528,6 +528,11 @@ func update():
 			hint = "5   Town    /    Build the freight office for $%d"%s.COSTS[0]
 			if s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
 		hint = "First train    +$%d    •    "%s.register.total(0)+hint
+	if game.at_theatre():
+		var action := "Space to stop" if game.scenery.theatre.tune else "Space to play"
+		if game.muted: action = "M to unmute"
+		elif not game.porch_music.level: action = "Station music off"
+		hint = "Come Home Early    •    "+action+"    /    U for the story"
 	if game.at_board() and not game.moving:
 		hint = "Cottonwood school    •    "+s.yard.openings.atlas.CHAPTERS[game.cottonwood.board.leaf]+"    /    U for bound maps"
 	if game.polka and game.polka.active>=0:
@@ -644,6 +649,7 @@ func close():
 
 func open(which: String):
 	if which not in ["errands","planner"]: notes.trains.return_key = -1
+	if game.scenery.theatre and game.scenery.theatre.tune: game.scenery.theatre.stop(game)
 	if game.polka: game.polka.stop(game)
 	if game.scenery.counter.song: game.scenery.counter.end_song(game)
 	if logbook: register_tab = logbook.chosen

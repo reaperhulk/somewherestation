@@ -130,5 +130,7 @@ func page(ui):
 	var destination := back(ui.s)
 	var footer := HBoxContainer.new()
 	ui.sheet.add_child(footer)
-	if dates.size()==6: stage.controls(ui,footer)
+	if dates.size()==6:
+		stage.controls(ui,footer)
+		ui.button(footer,"Visit the window",ui.view.bind(ui.game.theatre_view))
 	ui.button(footer,"Back to errands aboard    ·    Esc" if destination=="errand_week" else "Back to register    ·    Esc",ui.open.bind(destination),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
