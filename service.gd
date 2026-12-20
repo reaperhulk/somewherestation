@@ -620,6 +620,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if juniper.party(): data.set_value("station","picnic_guests",juniper.guests)
 	if juniper.count(): data.set_value("station","juniper",juniper.dates)
 	if ferry.foundry: data.set_value("station","ferry_bell",[ferry.foundry]+ferry.dates)
+	if ferry.dates.size()==4:
+		var trips := ferry.crossing.pack()
+		if trips: data.set_value("station","last_ferry",trips)
 	if not parcels.ledger.is_empty(): data.set_value("station","bluff_parcels",parcels.ledger)
 	if bluff_street.pipes.count(): data.set_value("station","dock_chimes",bluff_street.pipes.dates)
 	if bluff_street.count(): data.set_value("station","bluff_street",bluff_street.dates)
@@ -809,6 +812,7 @@ func try_restore(path: String) -> int:
 	bluff_street.pipes.restore(self,data.get_value("station","dock_chimes",[]))
 	ferry = preload("res://ferry_bell.gd").new()
 	ferry.restore(self,data.get_value("station","ferry_bell",[]))
+	if ferry.dates.size()==4: ferry.crossing.restore(data.get_value("station","last_ferry",[]))
 	parcels = preload("res://bluff_parcels.gd").new()
 	parcels.restore(self,data.get_value("station","bluff_parcels",[]))
 	juniper = preload("res://juniper.gd").new()

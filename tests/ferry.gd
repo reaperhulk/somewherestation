@@ -78,6 +78,7 @@ func run():
 	case_key(KEY_R)
 	case_key(KEY_ESCAPE)
 	assert(not ui.switch_panel.ringing and ui.page=="creek_switch")
+	await check_crossing()
 	if render:
 		case_key(KEY_ESCAPE)
 		ui.close()
@@ -92,3 +93,52 @@ func run():
 	if render:
 		for k in 30: await RenderingServer.frame_post_draw
 	quit()
+
+func check_crossing():
+	var panel = ui.switch_panel
+	var book = ui.s.ferry.crossing
+	var before := [ui.s.day,ui.s.funds,ui.s.done,ui.s.manifest.duplicate()]
+	case_key(KEY_C)
+	assert(panel.puzzle and panel.puzzle.sail.disabled)
+	var boat = panel.puzzle.boat
+	var stones = game.scenery.scatter
+	var hull := AABB(Vector3(-.32,-.044,-.12),Vector3(.64,.20,.24))
+	var swept: AABB = AABB(hull.position+boat.FAR,hull.size+boat.NEAR-boat.FAR)
+	for pose in stones.poses: assert(not swept.intersects(pose*stones.home.mesh.get_aabb()))
+	case_key(KEY_H)
+	assert("Hen" in panel.puzzle.note.text and panel.puzzle.picked==0)
+	case_key(KEY_1)
+	case_key(KEY_ENTER)
+	assert(not book.history and panel.puzzle.sail.disabled)
+	case_key(KEY_2)
+	case_key(KEY_ENTER)
+	game._process(.43)
+	assert(panel.puzzle.travel>0. and boat.global_position.distance_to(boat.NEAR.lerp(boat.FAR,.5))<.001)
+	await capture("skiff-first")
+	case_key(KEY_ESCAPE)
+	assert(not panel.puzzle and not game.landing.boat.visible)
+	case_key(KEY_C)
+	assert(book.far==2 and book.returning())
+	var undo := InputEventKey.new()
+	undo.keycode = KEY_Z
+	undo.pressed = true
+	undo.ctrl_pressed = true
+	game._unhandled_input(undo)
+	assert(not book.history)
+	for trips in [[2,0,1,2,4,0,2],[10,0,1,2,20,8,10],[1,0,6,1,9,1,17,1,33]]:
+		await capture("skiff-pick%d"%book.chapter)
+		for load in trips:
+			for i in 6:
+				if load&(1<<i): case_key(KEY_1+i)
+			assert(not panel.puzzle.sail.disabled)
+			case_key(KEY_ENTER)
+			if book.history.size()==3:
+				game._process(.42)
+				await capture("skiff-%d"%book.chapter)
+			game._process(1.)
+		assert(book.won() and book.best[book.chapter]==trips)
+		if book.chapter<2: case_key(KEY_ENTER)
+	await capture("skiff-earned")
+	case_key(KEY_ESCAPE)
+	assert(game.landing.boat.visible and not panel.puzzle)
+	assert(before==[ui.s.day,ui.s.funds,ui.s.done,ui.s.manifest])

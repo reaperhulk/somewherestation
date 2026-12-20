@@ -2,6 +2,9 @@ extends PanelContainer
 
 # Optional dispatch desk. Route selection is a preview until departure.
 var ui
+var stack := VBoxContainer.new()
+var puzzle
+var board: Button
 var detail := false
 var inspect: Button
 var caption: Label
@@ -17,7 +20,6 @@ func show_switch(desk):
 	ui.controls.hide()
 	ui.add_child(self)
 	add_theme_stylebox_override("panel",ui.box("142425f5",9,16))
-	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",12)
 	add_child(stack)
 	var top := HBoxContainer.new()
@@ -27,7 +29,7 @@ func show_switch(desk):
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inspect = ui.button(top,"Points    /    Space",toggle_view)
 	inspect.focus_mode = Control.FOCUS_NONE
-	if ui.s.level>=3: setup_wire(top,stack)
+	if ui.s.level>=3: setup_wire(top)
 	var keys := HBoxContainer.new()
 	stack.add_child(keys)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -110,6 +112,9 @@ func depart():
 
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
+	if puzzle:
+		puzzle.handle(event.keycode)
+		return
 	if ringing:
 		if event.keycode in [KEY_ESCAPE,KEY_R,KEY_SPACE]: finish_ring()
 		elif event.keycode==KEY_M: ui.game.toggle_sound()
@@ -120,6 +125,7 @@ func handle(event):
 		KEY_ENTER,KEY_KP_ENTER: depart()
 		KEY_ESCAPE: cancel()
 		KEY_SPACE: toggle_view()
+		KEY_C: crossing()
 		KEY_B:
 			if wire: toggle_wire()
 		KEY_P,KEY_F:
@@ -134,7 +140,7 @@ var choices := []
 var pair := []
 var ringing := false
 
-func setup_wire(top,stack):
+func setup_wire(top):
 	wire = ui.button(top,"B    Ferry Bell",toggle_wire,ui.INK)
 	wire.focus_mode = Control.FOCUS_NONE
 	telegram = VBoxContainer.new()
@@ -167,6 +173,9 @@ func setup_wire(top,stack):
 		var play = ui.button(row,"R    Ring the ferry bell",ring)
 		play.focus_mode = Control.FOCUS_NONE
 		play.size_flags_horizontal = SIZE_EXPAND_FILL
+		board = ui.button(row,"C    The Last Ferry    /    %d of 3"%book.crossing.best.size(),crossing,ui.RED)
+		board.focus_mode = FOCUS_NONE
+		board.size_flags_horizontal = SIZE_EXPAND_FILL
 		return
 	for i in 2:
 		var pick = ui.button(row,"",cycle.bind(i))
@@ -184,6 +193,8 @@ func toggle_wire():
 func resize_panel():
 	reset_size()
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM,Control.PRESET_MODE_MINSIZE)
+	grow_horizontal = GROW_DIRECTION_BOTH
+	grow_vertical = GROW_DIRECTION_BEGIN
 	offset_top -= 24.
 	offset_bottom -= 24.
 
@@ -218,7 +229,17 @@ func ring():
 	g.pitch = .138
 	g.update_view()
 
+func crossing():
+	if not telegram or not telegram.visible or ui.s.ferry.dates.size()!=4: return
+	stack.hide()
+	puzzle = preload("res://ferry_board.gd").new()
+	add_child(puzzle)
+	puzzle.open(self)
+
 func advance(delta: float):
+	if puzzle:
+		puzzle.advance(delta)
+		return
 	if not ui.game.landing.advance(ui.game,delta): finish_ring()
 
 func finish_ring():

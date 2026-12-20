@@ -12,7 +12,15 @@ var far: ArrayMesh
 var foundry: int
 var elapsed := 0.
 var hits := 0
+var boat
 var unit := BoxMesh.new()
+
+func launch():
+	if not boat:
+		boat = preload("res://skiff.gd").new()
+		add_child(boat)
+		boat.build(foundry)
+	boat.show()
 
 func mount(g):
 	position = PIER

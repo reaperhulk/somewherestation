@@ -5,6 +5,7 @@ extends RefCounted
 var foundry := 0
 var dates := []
 var signing := false
+var crossing := preload("res://last_ferry.gd").new()
 const TITLES := ["The casting","A wooden yoke","The rope","Across the water"]
 const REPLIES := ["The mould held. We have a bell!","The yoke fits the beam.","The rope reaches the water.","Both banks can hear us."]
 const TUNES := [[0,4,7,12,9,7,4,0],[7,3,0,7,10,7,5,0]]

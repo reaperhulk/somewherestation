@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _init():
+	check_skiff()
 	check_ferry()
 	check_charter_map()
 	check_notes(1,preload("res://cottonwood_line.gd"))
@@ -334,4 +335,54 @@ func check_ferry():
 			var book = preload("res://ferry_bell.gd").new()
 			book.restore(s,bad)
 			assert(book.dates.is_empty() and not book.foundry)
+	DirAccess.remove_absolute(slot)
+
+func check_skiff():
+	var slot := "user://test-skiff.cfg"
+	var s = preload("res://service.gd").new()
+	s.level = 3
+	s.day = 5
+	s.stamps = [2,2,2]
+	s.ferry.restore(s,[2,1,2,3,4])
+	s.select(0,2)
+	for chapter in 3:
+		var book = s.ferry.crossing
+		book.restart(chapter)
+		# Breadth first over (bank contents, ferryman's side) proves
+		# the printed goal and supplies a legal path to reload at each stop.
+		var queue := [[]]
+		var seen := {}
+		while queue:
+			var path = queue.pop_front()
+			book.restart(chapter)
+			for move in path: assert(book.row(move))
+			if book.won(): break
+			var state := Vector2i(book.far,int(book.returning()))
+			if seen.has(state): continue
+			seen[state] = true
+			for move in book.full()+1:
+				if book.problem(move)=="": queue.append(path+[move])
+		assert(book.won() and book.history.size()==book.PAR[chapter])
+		var steps: Array = book.history
+		book.restart(chapter)
+		for step in book.PAR[chapter]:
+			var suggestion: int = book.hint()
+			assert(book.history.size()==step and book.row(suggestion))
+		assert(book.won() and book.hint()==-1)
+		book.restart(chapter)
+		for move in steps:
+			assert(book.row(move))
+			var expected: Array = book.pack().duplicate(true)
+			assert(s.save_game(slot,2)==OK)
+			s = preload("res://service.gd").new()
+			assert(s.restore(slot)==2 and s.manifest==[2,-1] and s.day==5)
+			book = s.ferry.crossing
+			assert(book.pack()==expected)
+		assert(book.won())
+		book.undo()
+		assert(not book.won() and book.best.size()==chapter+1)
+	for invalid in [[[],1,[]],[[],0,[-1]],[[],0,[2,1]],[[[2,0]],0,[]],[[],0,["2"]],[[],0,[3]],[[],0,[8]],null]:
+		var test = preload("res://last_ferry.gd").new()
+		test.restore(invalid)
+		assert(test.pack()==[])
 	DirAccess.remove_absolute(slot)

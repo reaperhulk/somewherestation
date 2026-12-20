@@ -1139,6 +1139,7 @@ func refresh():
 		landing = preload("res://ferry_landing.gd").new()
 		add_child(landing)
 		landing.mount(self)
+		if service.ferry.crossing.best.size()==3: landing.launch()
 	if bluff and not moving:
 		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 		bluff.mount_halt(service,evening)
@@ -1294,6 +1295,9 @@ func _unhandled_input(event):
 	# Leave system shortcuts such as Command-H and Command-M alone.
 	if event is InputEventKey and (event.meta_pressed or event.ctrl_pressed):
 		var edit_move: bool = event.keycode==KEY_Z and event.is_command_or_control_pressed() and not event.alt_pressed
+		if edit_move and desk.switch_panel and desk.switch_panel.puzzle:
+			if event.pressed and not event.echo: desk.switch_panel.puzzle.back()
+			return
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
@@ -3126,7 +3130,7 @@ func advance_light(delta: float):
 func _process(delta):
 	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
-	if desk.switch_panel and desk.switch_panel.ringing: desk.switch_panel.advance(delta)
+	if desk.switch_panel and (desk.switch_panel.ringing or desk.switch_panel.puzzle): desk.switch_panel.advance(delta)
 	if flats:
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)

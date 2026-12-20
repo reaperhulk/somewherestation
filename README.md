@@ -451,6 +451,17 @@ After the Copper Hotel opens, choose **6 → Work the creek switch → B**. The 
 - **Return** on **Book both & fill tender** commits the two tickets and fills the tender. If the train is already booked correctly and ready, the button shows **Depart** with the fare. Depart with the wire open to sign it. A regular trip leaves the wire waiting. Finish active pledges and photograph trips first.
 - Each dispatch adds the ferryman’s answer to the train register. The [four dates and final letter](docs/ferry-letter.png) stay at the switch. Press **R** there to [watch the bell swing](docs/landing.mp4) at its [permanent landing](docs/landing.png) just downstream of the trestle. Cottonwood casts a gold bell with green enamel. [Silver Bend](docs/landing-silver.png) uses a paler alloy and red enamel. The view returns to the switch after the eighth strike. Press **Esc**, **R** or **Space** to return early. [Hear both tunes](docs/ferry.mp3) in a ten-second preview made from the game’s bell sample and note sequences, Cottonwood first and Silver Bend second.
 
+### The Last Ferry
+
+After the fourth wire, open **6 → Work the creek switch → B → C** to take the ferryman’s place. Get everyone to the far bank without leaving a troublesome pair unattended. First comes a [fox, hen and sack of grain](docs/skiff.png). The next two parties use both cargo spaces. Look out for [a goat with a taste for mail](docs/skiff-goat.png).
+
+- Click a load or press its number to put it aboard. Click again to unload it. The lists show who is on each bank. The skiff carries one crate per selected load.
+- Press **Return** or **Space** to cross. You can row empty or bring something back. A warning explains unsafe departures. **H** suggests the first move of a shortest solution from the current banks.
+- **Z**, **Command-Z** or **Backspace** undo the last crossing. **T** restarts this party. **Esc** returns to the bell. Each crossing autosaves, even if you leave while the boat is moving. Unconfirmed selections stay off the record.
+- The goals are seven, seven and nine trips. Finish at any pace to keep the skiff at the landing. **Return** continues to the next party or starts another round. Best scores survive replays. The puzzles leave your tickets, funds and railway day alone.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/ferry.gd -- --integration --pictures` to capture all four wires, the bell and the three crossings on Linux.
+
 ### Build Bluff Street
 
 Watch the **6** button for **Invitation**. Open Red Bluff and choose the invitation to read a shopkeeper’s request, check the fare, book both tickets, fill the tender and depart. **Esc** returns to the timetable. Invitations keep existing bookings and respect today’s penciled route when both tickets are empty. After the Copper Hotel opens, the two coach trips get priority. On return, **6 → Read** opens the new shopkeeper’s letter, with a shortcut to visit the storefront.
