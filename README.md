@@ -147,6 +147,8 @@ After the dedication, open **A → Orchard Flyer**. Choose **Plan**, then **Book
 
 The clinic and school trade seeds over four trips. Alternate the coach and boxcar destinations as requested. You can take the opposite booking for fun without advancing the exchange. Open **Seed exchange letters** to read the dated replies. Choose **Listen to A Pocketful of Seeds** at the station to hear the school flute answer the clinic cornet.
 
+After the first delivery, use **Clinic garden** or **School garden** on the Flyer timetable for a close look at the jam tins. Watch the beans set pods and the sunflowers open as you complete the exchange. The plants stay in town after the last letter.
+
 ### Take the Canyon Mail
 
 Build the **general store** and complete the **Silver Bend bandstand**. Open **A → Canyon Mail** from the station, or find it on the **6** and **Shift B** timetables. Choose a pair to preview it in the planner. Book both fares, fill the tender and choose **Canyon Mail → Run the Mail**. The train takes about 29½ seconds.

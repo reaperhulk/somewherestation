@@ -55,6 +55,12 @@ func page(ui):
 		ui.button(ui.sheet,"Fill the tender",fill.bind(ui))
 	ui.button(ui.sheet,"Run the Flyer    •    29½ seconds"+("    +$%d"%s.quote() if ready(s) else ""),ui.game.run_flyer,ui.RED).disabled = not ready(s)
 	if i: ui.button(ui.sheet,"Seed exchange letters    /    %d"%i,ui.open.bind("garden_letters"))
+	if i:
+		var visits := HBoxContainer.new()
+		ui.sheet.add_child(visits)
+		for clinic in [true,false]:
+			var title := "Clinic garden" if clinic else "School garden"
+			ui.button(visits,title,ui.view.bind(visit.bind(ui.game,clinic))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	var music = ui.game.porch_music
@@ -63,6 +69,14 @@ func page(ui):
 	song.disabled = music.unavailable(ui.game)
 	ui.button(row,"Stop music",music.silence)
 	ui.button(ui.sheet,"Railway map",ui.open.bind("atlas"),ui.INK)
+
+func visit(game, clinic: bool):
+	game.reset_view()
+	var bench = game.bend_stop.bench if clinic else game.cottonwood.bench
+	game.focus = bench.position+Vector3.UP*(.42+(.073 if clinic else .114)*dates.size())
+	game.distance = 2.73+.32*dates.size()
+	game.pitch = .39
+	game.yaw = .21 if clinic else -.35
 
 func listen(game):
 	game.porch_music.begin(game,load("res://audio/flyer.ogg"))

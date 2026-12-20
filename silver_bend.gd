@@ -5,6 +5,8 @@ extends "res://branch.gd"
 const STOP := Vector3(0,0,-7.8)
 const Plaza = preload("res://silver_plaza.gd")
 var stage := -1
+const Bench = preload("res://seed_bench.gd")
+var bench: Bench
 var waiting := -1
 var guests := 0
 var town: Plaza
@@ -25,6 +27,8 @@ func build(game):
 	lift.build()
 
 func settle(s, dusk: float):
+	if not bench and s.seeds.dates.size(): bench = Bench.new()
+	if bench: bench.settle(self,s.seeds.dates.size(),true)
 	if stage==s.stamps[2] and waiting==s.charter.held[2] and guests==s.exchange.lineup(): return
 	guests = s.exchange.lineup()
 	stage = s.stamps[2]

@@ -7,6 +7,8 @@ const Flora = preload("res://flora.gd")
 var brush: Flora
 var plots
 var stage := -1
+const Bench = preload("res://seed_bench.gd")
+var bench: Bench
 var waiting := -1
 var picked := 0
 var baskets
@@ -132,6 +134,8 @@ func tree(p: Vector3, scale_tree: float, tall: bool):
 
 # Read the waybill only at arrival. Rebuild the lots independently of the land.
 func settle(s, dusk: float):
+	if not bench and s.seeds.dates.size(): bench = Bench.new()
+	if bench: bench.settle(self,s.seeds.dates.size(),false)
 	if picked!=s.orchard.count():
 		picked = s.orchard.count()
 		if baskets: baskets.free()

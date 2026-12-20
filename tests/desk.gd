@@ -30,6 +30,7 @@ const PROFILE_PREFIXES := [
 	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-"
 ]
 const PROFILE_VIEWS := [
+	"clinic-tins-4", "school-tins-4",
 	"flats-view", "flats-water", "packing-3",
 	"postmark-guide", "postmark-seals", "freight-brands", "blend-pair", "blend-tiles",
 	"main-street", "ramp-wheels", "coach-steps", "engineer", "cab-roof", "crew-wave", "fireman",
@@ -8810,6 +8811,24 @@ func check_flyer():
 		assert(s.save_game(file,1)==OK)
 		var copy = preload("res://service.gd").new()
 		assert(copy.try_restore(file)==1 and copy.seeds.dates==s.seeds.dates)
+		for clinic in [true,false]:
+			var town = game.bend_stop if clinic else game.cottonwood
+			var bench = town.bench
+			assert(bench.stage==i+1 and bench.mesh.get_surface_count()==1)
+			var saved = bench.mesh
+			assert(saved.surface_get_array_index_len(0)<12000 and bench.visibility_range_end==21.)
+			town.settle(copy,0.)
+			assert(bench.mesh==saved)
+			var replica = town.Bench.new()
+			replica.settle(town,copy.seeds.dates.size(),clinic)
+			assert(replica.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]==saved.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+			replica.free()
+			case_key(KEY_A)
+			press("Orchard Flyer")
+			if i==3 and clinic: await capture("flyer-visits")
+			press("Clinic garden" if clinic else "School garden")
+			assert(ui.page=="" and game.focus.distance_to(bench.position)<1.)
+			await capture(("clinic-tins-" if clinic else "school-tins-")+str(i+1))
 		DirAccess.remove_absolute(file)
 	case_key(KEY_A)
 	press("Orchard Flyer")
