@@ -421,6 +421,20 @@ func check_signs(model, rows: Array, boards: Array):
 
 func check_crew():
 	var crew = game.cars[0].crew
+	var engine = game.cars[0]
+	var joinery := [0,0,0]
+	var frame_mesh: MultiMesh = crew.parts[0]
+	for j in frame_mesh.instance_count:
+		var trim := frame_mesh.get_instance_custom_data(j)
+		if trim.r!=engine.CAB_JOINERY: continue
+		joinery[int(trim.a)-1] += 1
+		if trim.a!=1: continue
+		var upright := frame_mesh.get_instance_transform(j)
+		var half_height := upright.basis.y.length()*.5
+		assert(is_equal_approx(upright.origin.y-half_height,engine.SILL+engine.RAIL_HEIGHT*.5))
+		assert(is_equal_approx(upright.origin.y+half_height,engine.LINTEL-engine.RAIL_HEIGHT*.5))
+		assert(absf(upright.origin.x-crew.ELBOW.x)>.0565+upright.basis.x.length()*.5)
+	assert(joinery==[6,4,2])
 	var faces: MultiMesh = crew.parts[crew.HEAD]
 	assert(faces.instance_count==2 and crew.parts.size()==3)
 	var details := []

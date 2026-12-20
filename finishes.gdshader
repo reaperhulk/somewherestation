@@ -120,6 +120,14 @@ void vertex(){
 		bool front = size.x<0.1;
 		material = (front ? NORMAL.x< -0.9 : NORMAL.z*INSTANCE_CUSTOM.w>0.9) ? -20. : 0.;
 		object_p = vec3(front ? p.zy : p.xy,(front ? size.z : size.x)*0.5);
+	} else if (material==65.) {
+		// Local transverse/longitudinal coordinates for the cab joinery.
+		bool rail = INSTANCE_CUSTOM.w==2.;
+		bool corner = INSTANCE_CUSTOM.w==3.;
+		bool front = n.z>.9 && (corner || NORMAL.z*INSTANCE_CUSTOM.z>0.);
+		material = front ? (rail ? -29. : -28.) : (rail ? 2. : 0.);
+		object_p = rail ? vec3(p.y,p.x,size.y*.5) : vec3(p.x,p.y,size.x*.5);
+		if (!rail && n.y<.9) metres = vec2(p.y+INSTANCE_CUSTOM.y,metres.x);
 	} else if (material==64.) {
 		// Continuous grain up each pilot slat. Offset it by the board's
 		// place in the fan, leaving the lining fixed to the front.
@@ -826,6 +834,43 @@ void fragment(){
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
 		}
+	} else if (material< -27.5) {
+		bool brass = material< -28.5;
+		vec2 p = object_p.xy;
+		float aa = max(.0003,.5*max(fwidth(p.x),fwidth(p.y)));
+		float detail = 1.-smoothstep(.003,.011,aa);
+		float edge = object_p.z-abs(p.x);
+		float bevel = 1.-smoothstep(.0005,.005,edge);
+		float along = abs(p.y);
+		float shadow = brass ? 1. : .55+.45*smoothstep(.0,.046,.256-along);
+		vec3 timber = COLOR.rgb*(.46+.96*wear)*shadow;
+		float gold = brass ? .75 : 0.;
+		if (detail>0.) {
+			float groove = abs(edge-.007);
+			float narrow = 1.-smoothstep(.0007-aa,.0016+aa,groove);
+			float lip = 1.-smoothstep(.0007-aa,.0014+aa,abs(edge-.010));
+			timber *= 1.-.61*detail*narrow;
+			timber += vec3(.125,.061,.018)*lip*detail;
+			if (brass) {
+				// Slotted brass fasteners at both ends and the sash joints.
+				float bolt = min(abs(along-.46),min(abs(along-.358),abs(p.y-.205)));
+				vec2 q = vec2(p.x,bolt);
+				float r = length(q);
+				float screw = 1.-smoothstep(.006-aa,.008+aa,r);
+				float slot = (1.-smoothstep(.0006-aa,.0012+aa,abs(p.x)))*screw;
+				timber *= 1.-.68*detail*(1.-smoothstep(.007-aa,.010+aa,r));
+				timber += vec3(.56,.31,.095)*(screw-slot)*detail;
+			} else {
+				float half_length = object_p.z>.05 ? .28 : .256;
+				float margin = min(edge-.012,half_length-.028-along);
+				float fillet = 1.-smoothstep(.0008-aa,.00165+aa,abs(margin));
+				gold = detail*fillet;
+				timber = mix(timber,vec3(.83,.43,.105)*(.61+.61*wear),gold);
+			}
+		}
+		ALBEDO = timber*(1.-.38*bevel);
+		METALLIC = .54*gold;
+		ROUGHNESS = .48-.18*gold;
 	} else if (material< -26.5) {
 		float rise = object_p.y;
 		float aa = clamp(fwidth(object_p.x)*.5,.0003,.01);

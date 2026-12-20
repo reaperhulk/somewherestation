@@ -331,6 +331,10 @@ func _ready():
 		for i in 6:
 			await RenderingServer.frame_post_draw
 		save_capture("cab.png")
+		for opposite in [false,true]:
+			beside_cab(opposite)
+			for i in 5: await RenderingServer.frame_post_draw
+			save_capture("window-fireman.png" if opposite else "window-engineer.png")
 		# Hold the same frame after the coach clears the ticket counter.
 		set_process(false)
 		reset_view()

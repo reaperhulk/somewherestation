@@ -1101,13 +1101,19 @@ func tender():
 		part(neck+Vector3.UP*ring[0],Vector3(ring[2],ring[1],ring[2]),ring[3],Vector3.ZERO,1)
 	finish()
 
+const CAB_JOINERY := 65
+const CAB_POSTS := [.642,1.205,1.358]
+const SILL := 1.23
+const LINTEL := 1.79
+const RAIL_HEIGHT := .048
+
 func cab():
 	# Open side windows leave a sight line through to the opposite platform.
 	var red := "8c3022"
 	part(Vector3(1,1.008,0),Vector3(1,0.434,1.05),red,Vector3.ZERO,0,48)
 	part(Vector3(1,1.814,0),Vector3(1,0.087,1.05),red)
 	for x in [0.566,1.434]:
-		part(Vector3(x,1.5,0),Vector3(0.132,0.56,1.05),red)
+		part(Vector3(x,1.5,0),Vector3(.132,.56,1.05),red,Vector3.ZERO,0,CAB_JOINERY,3)
 	for side in [-1,1]:
 		crew.build(self,side)
 
@@ -1163,10 +1169,12 @@ func fittings():
 		part(Vector3(-.29,.804,.594*side),Vector3(.055,.224,.074),"403936")
 		for y in [1.05,1.54]:
 			part(Vector3(-0.44,y,side*(0.27 if y>1.4 else 0.39)),Vector3(1.89,0.027,0.036),BRASS)
-		for x in [0.642,1.11,1.358]:
-			part(Vector3(x,1.52,side*0.55),Vector3(0.052,0.54,0.05),"9f4827")
-		for y in [1.23,1.79]:
-			part(Vector3(1,y,side*0.55),Vector3(0.98,0.048,0.055),BRASS)
+		# The middle sash clears the sleeve when the crew lean on the sill.
+		# The ends meet the rails without crossing through the brass.
+		for x in CAB_POSTS:
+			part(Vector3(x,(SILL+LINTEL)*.5,side*.55),Vector3(.052,LINTEL-SILL-RAIL_HEIGHT,.05),"9f4827",Vector3.ZERO,0,CAB_JOINERY)
+		for y in [SILL,LINTEL]:
+			part(Vector3(1,y,side*.55),Vector3(.98,RAIL_HEIGHT,.055),BRASS,Vector3.ZERO,0,CAB_JOINERY,2)
 		# Seat the back in the .525 cab wall, just below the sill.
 		part(Vector3(1.03,1.112,side*.55),Vector3(.38,.176,.056),"ce9238",Vector3.ZERO,0,48,2)
 		part(Vector3(1,1.85,side*0.614),Vector3(1.32,0.026,0.041),BRASS)

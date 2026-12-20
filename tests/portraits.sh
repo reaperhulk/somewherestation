@@ -12,7 +12,7 @@ else
 fi
 "${runner[@]}" --audio-driver Dummy --disable-vsync --resolution 1280x720 -- --portrait 2>&1 | tee build/portrait.log
 if grep -q "ERROR:" build/portrait.log; then exit 1; fi
-for shot in engine cab office-day office-dusk; do
+for shot in engine cab window-engineer window-fireman office-day office-dusk; do
   file="$folder/$shot.png"
   grep -Fxq "Captured $file" build/portrait.log
   test -s "$file"
