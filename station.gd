@@ -594,6 +594,9 @@ func juniper_clock_view():
 	yaw = PI*.5-.12
 	update_view()
 
+func at_puppy() -> bool:
+	return not moving and not follow and bluff and bluff.party and service.juniper.signatures()==4 and focus.is_equal_approx(bluff.party.to_global(Vector3(.015,.215,.43)))
+
 func puppy_view():
 	reset_view()
 	var party = bluff.party
@@ -1283,6 +1286,13 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and event.keycode in [KEY_SPACE,KEY_U] and at_puppy() and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_U:
+				desk.open("badge")
+			else:
+				play_effect(preload("res://audio/porter_call.wav"))
+				bluff.party.visit(bluff.party.CALL)
+			return
 		if desk.page=="" and at_theatre() and event.keycode in [KEY_SPACE,KEY_U] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_U: desk.open("shadow_play")
 			else: scenery.theatre.toggle(self)
@@ -2619,6 +2629,7 @@ func reset_view():
 	pitch = 0.59
 	yaw = -0.31
 
+var puppy_hint := false
 var theatre_hint := false
 var board_hint := false
 var last_journey := -1.0
@@ -2925,6 +2936,9 @@ func update_view():
 	if focus==last_focus and angles==last_angles and view_distance==last_distance and desk.controls.visible==last_hud:
 		if train_changed: fit_drivers()
 		return
+	if puppy_hint!=at_puppy():
+		puppy_hint = at_puppy()
+		desk.update()
 	if theatre_hint!=at_theatre():
 		theatre_hint = at_theatre()
 		desk.update()

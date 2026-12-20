@@ -542,7 +542,11 @@ After all four builders have signed Rosa’s print, choose **6 → Juniper Halt 
 
 [Preview a builder’s ticket](docs/pup-choice.png), book both fares and fill the tender. The first builder you send to Juniper chooses the name and ribbon. Lila votes for Peaches, Ben for Copper, Inez for Tick and Will for Mica. The local train leaves the choice open. Each builder brings a piece for the badge. Town work and the planner also show outstanding deliveries.
 
-Return to **Fifth signature** to read the dated stories or visit the dog. Once all four pieces arrive, look for [the brass badge](docs/pup-day.png) under his chin. Press **L** to see him [under the lanterns](docs/pup-dusk.png). The picnic keeps its regular casting at platform distance. The small rounded parts switch to a finer mesh within two model units and switch back beyond 2.3.
+Return to **Fifth signature** to read the dated stories or visit the dog. Once all four pieces arrive, look for [the brass badge](docs/pup-day.png) under his chin. Press **L** to see him [under the lanterns](docs/pup-dusk.png). Press **Space** in his portrait to [whistle for him](docs/juniper-call.mp4). He turns, tips his head and [offers a paw](docs/pup-call.png). The gesture works with sound muted. **U** reopens The fifth signature. At a train stop he follows the passing coach instead.
+
+The small rounded parts at the picnic switch to a finer mesh within two model units and switch back beyond 2.3. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/porter_pose.gd -- --integration` for five views per preset on a Vulkan display. Reducing the close mesh from 440 to 288 triangles per part saved 9,424 visible primitives in each of nine paired Linux software Vulkan portraits. Balanced dropped from 47,004 to 37,580 at 13 draws. The six wider platform and railway views kept their original counts. This measures rendering submissions. The animated joints also require CPU updates during the greeting. Mac frame times remain unmeasured.
+
+Run `python3 tests/porter_call.py` to rebuild the two-note whistle with the Python standard library. The video pairs the in-game gesture with the original sound sample at the moment of the call.
 
 ### Ten Letters
 

@@ -7702,13 +7702,37 @@ func check_badge():
 	press("Visit Tick")
 	assert(game.distance<1.2 and game.bluff.party.is_processing())
 	ui.controls.hide()
-	assert(game.bluff.party.close)
+	var porter = game.bluff.party
+	assert(porter.close and game.at_puppy() and "Space to call Tick" in ui.instruction.text)
+	assert(porter.head_rest.size()==10 and porter.paw_rest.size()==2)
+	assert(porter.batches[2].mesh.get_faces().size()<=288*3)
+	porter.stop_visit()
 	await capture("pup-day")
+	case_key(KEY_SPACE)
+	assert(porter.greeting==porter.CALL and porter.is_processing())
+	porter.set_process(false)
+	porter._process(.74)
+	if render:
+		var batch: MultiMesh = porter.batches[2]
+		var skull: Transform3D = batch.get_instance_transform(porter.skull)
+		var turn: Transform3D = skull*porter.head_rest[0].affine_inverse()
+		assert((turn*porter.NECK).is_equal_approx(porter.NECK))
+		assert(batch.get_instance_transform(porter.paw+1).origin.y>.09)
+		assert(batch.get_instance_transform(porter.skull+2).is_equal_approx(turn*porter.head_rest[2]))
+	await capture("pup-call")
+	porter._process(2.)
+	assert(porter.greeting==-1 and not porter.is_processing())
+	if render:
+		for i in porter.head_rest.size():
+			assert(porter.batches[2].get_instance_transform(porter.skull+i).is_equal_approx(porter.head_rest[i]))
+	case_key(KEY_U)
+	assert(ui.page=="badge")
+	ui.close()
 	game.evening = 1.
 	game.lighting()
 	await capture("pup-dusk")
 	game.halt_view()
-	assert(not game.bluff.party.close)
+	assert(not game.bluff.party.close and not game.at_puppy())
 	ui.controls.show()
 
 func check_town_tunes():

@@ -87,11 +87,18 @@ func fit_puppy(eye: Vector3):
 	close = near
 	if not portrait_mesh:
 		var sphere := SphereMesh.new()
-		sphere.radial_segments = 20
-		sphere.rings = 11
+		sphere.radial_segments = 16
+		sphere.rings = 9
 		sphere.material = round_parts[2].surface_get_material(0)
 		portrait_mesh = round_mesh(sphere)
 	batches[2].mesh = portrait_mesh if close else round_parts[2]
+
+const CALL := 100
+const NECK := Vector3(.117,.302,.437)
+var skull := -1
+var head_rest: Array[Transform3D] = []
+var paw := -1
+var paw_rest: Array[Transform3D] = []
 
 func puppy(ribbon: String, badge: bool):
 	var p := Vector3(0,0,.405)
@@ -106,6 +113,7 @@ func puppy(ribbon: String, badge: bool):
 		part(p+Vector3(.111,.218,.113),Vector3(.063,.011,.063),BRASS,front,1)
 		part(p+Vector3(.111,.218,.12),Vector3(.045,.004,.045),"97391e",front,1)
 		part(p+Vector3(.111,.218,.123),Vector3(.021,.003,.021),BRASS,front,1)
+	skull = groups[2].size()
 	part(p+Vector3(.132,.35,.051),Vector3(.208,.197,.192),fur,Vector3.ZERO,2)
 	part(p+Vector3(.142,.318,.139),Vector3(.124,.091,.121),cream,Vector3.ZERO,2)
 	part(p+Vector3(.143,.342,.19),Vector3(.056,.04,.037),"211619",Vector3.ZERO,2)
@@ -114,9 +122,13 @@ func puppy(ribbon: String, badge: bool):
 		part(p+Vector3(.134+side*.043,.373,.148),Vector3.ONE*.008,"fff6d9",Vector3.ZERO,2)
 		part(p+Vector3(.138+side*.043,.368,.134),Vector3.ONE*.031,"271913",Vector3.ZERO,2)
 		part(p+Vector3(.132+side*.092,.36,.054),Vector3(.083,.14,.095),"52281b",Vector3(0,0,.35*side),2)
+	for index in range(skull,groups[2].size()): head_rest.append(groups[2][index][0])
+	for side in [-1,1]:
 		for x in [-.126,.106]:
+			if side==1 and x>0: paw = groups[2].size()
 			part(p+Vector3(x,.097,.057*side),Vector3(.079,.185,.076),cream,Vector3.ZERO,2)
 			part(p+Vector3(x+.016,.025,.057*side),Vector3(.092,.056,.067),cream,Vector3.ZERO,2)
+	for index in range(paw,groups[2].size()): paw_rest.append(groups[2][index][0])
 	tail = groups[2].size()
 	part(p+Vector3(-.235,.246,0),Vector3(.063,.225,.063),fur,Vector3(0,0,.77),2)
 	rest_tail = groups[2][tail][0]
@@ -126,13 +138,34 @@ func wag(angle: float):
 		var hinge := rest_tail.origin-rest_tail.basis.y*.44
 		batches[2].set_instance_transform(tail,pivot(Vector3.RIGHT,angle,hinge)*rest_tail)
 
+# Absolute poses let the excursion clock seek to any part of the stop.
+# The shoulder and neck stay anchored. Each ear follows the head with
+# a small independent swing about its root.
+func greet(t: float, duration: float, train: bool):
+	if tail<0: return
+	var fade := smoothstep(.02,.32,t)*(1.-smoothstep(duration-.52,duration,t))
+	var turn := lerpf(.48,-.51,smoothstep(.3,2.4,t)) if train else -.4
+	var tilt := .27*sin(3.4*t-.6)
+	var head := pivot(Vector3.UP,turn*fade,NECK)*pivot(Vector3.BACK,tilt*fade,NECK)
+	var lift := smoothstep(.39,.74,t)*(1.-smoothstep(1.34,1.71,t))
+	var leg := pivot(Vector3.BACK,lift*(1.03+.09*sin(14.*t)),Vector3(.106,.158,.462))
+	for i in paw_rest.size():
+		batches[2].set_instance_transform(paw+i,leg*paw_rest[i])
+	for i in head_rest.size():
+		var piece := head_rest[i]
+		if i in [6,9]:
+			var hinge := piece.origin+piece.basis.y*.34
+			piece = pivot(Vector3.BACK,fade*(.14*sin(t*9.)-tilt*.48),hinge)*piece
+		batches[2].set_instance_transform(skull+i,head*piece)
+	wag(fade*sin(t*17.)*.72)
+
 func stop_visit():
 	super.stop_visit()
-	wag(0.)
+	greet(0.,2.4,false)
 
 func _process(delta):
 	super._process(delta)
-	if greeting>=0: wag(sin(elapsed*17.)*.72)
+	if greeting>=0: greet(elapsed,2.4,false)
 
 func arrival(seconds: float):
 	if seconds<0. or seconds>=3.:
@@ -143,4 +176,4 @@ func arrival(seconds: float):
 		var t: float = seconds-.12*actor[0]
 		var lift := smoothstep(0.,.45,t)*(1.-smoothstep(2.15,2.62,t))
 		pose(actor,lift,.21*lift,t*9.)
-	wag(sin(seconds*17.)*.72)
+	greet(seconds,3.,true)
