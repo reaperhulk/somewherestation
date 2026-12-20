@@ -15,6 +15,8 @@ const LETTERS := [
 	"Silas held a sunflower up to the clinic ruler. On Fridays the towns compare their tallest stalks.",
 	"Luis brought the tins back full. He slipped a seed into each coat pocket, too. Next spring the gardens will run down Main Street."
 ]
+const SONGS := ["A Pocketful of Seeds","Sun on the Wall"]
+const TRACKS := ["res://audio/flyer.ogg","res://audio/sun_wall.ogg"]
 var dates := []
 var parts := 15
 var quartet
@@ -25,7 +27,8 @@ func score():
 
 func depart(game):
 	if dates.size()==4: score().play(game)
-	else: listen(game)
+	# The manifest has cleared. Silver Bend still knows which car it stops.
+	else: listen(game,1 if game.bend_stop.car==2 else 0)
 
 func restore(s, data: Variant, arrangement: Variant = 15):
 	if not s.celebrated or not data is Array or data.size()>4 or not s.integers(data,data.size(),1): return
@@ -67,7 +70,12 @@ func page(ui):
 		ui.button(ui.sheet,"Silver Bend passengers    /    Cottonwood freight",ui.preview_route.bind(7))
 	if s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest and not s.done&4:
 		ui.button(ui.sheet,"Fill the tender",fill.bind(ui))
-	ui.button(ui.sheet,"Run the Flyer    •    29½ seconds"+("    +$%d"%s.quote() if ready(s) else ""),ui.game.run_flyer,ui.RED).disabled = not ready(s)
+	var dispatch_label := "Run the Flyer    •    29½ seconds"
+	if ready(s):
+		var final_load: bool = i==3 and s.manifest==[2,1]
+		var tune: String = "Rattle of the Pods" if i==4 or final_load else SONGS[s.manifest[0]-1]
+		dispatch_label += "    +$%d    •    %s"%[s.quote(),tune]
+	ui.button(ui.sheet,dispatch_label,ui.game.run_flyer,ui.RED).disabled = not ready(s)
 	if i: ui.button(ui.sheet,"Seed exchange letters    /    %d"%i,ui.open.bind("garden_letters"))
 	if i:
 		var visits := HBoxContainer.new()
@@ -75,13 +83,13 @@ func page(ui):
 		for clinic in [true,false]:
 			var title := "Clinic garden" if clinic else "School garden"
 			ui.button(visits,title,ui.view.bind(visit.bind(ui.game,clinic))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := HBoxContainer.new()
-	ui.sheet.add_child(row)
-	var music = ui.game.porch_music
-	var song = ui.button(row,"Harvest quartet    /    Arrange",ui.open.bind("harvest")) if i==4 else ui.button(row,"Listen to A Pocketful of Seeds",listen.bind(ui.game))
-	song.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	song.disabled = i<4 and music.unavailable(ui.game)
-	ui.button(row,"Stop music",music.silence)
+	if i==4:
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		ui.button(row,"Harvest quartet    /    Arrange",ui.open.bind("harvest")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(row,"Stop music",ui.game.porch_music.silence)
+	else:
+		songs(ui)
 	ui.button(ui.sheet,"Railway map",ui.open.bind("atlas"),ui.INK)
 
 func visit(game, clinic: bool):
@@ -92,8 +100,18 @@ func visit(game, clinic: bool):
 	game.pitch = .39
 	game.yaw = .21 if clinic else -.35
 
-func listen(game):
-	game.porch_music.begin(game,load("res://audio/flyer.ogg"))
+func songs(ui):
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	var music = ui.game.porch_music
+	for i in SONGS.size():
+		var button = ui.button(row,SONGS[i],listen.bind(ui.game,i))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.disabled = music.unavailable(ui.game)
+	ui.button(row,"Stop music",music.silence)
+
+func listen(game, index: int):
+	game.porch_music.begin(game,load(TRACKS[index]))
 
 func fill(ui):
 	ui.game.act(2)

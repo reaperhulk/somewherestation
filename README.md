@@ -155,7 +155,7 @@ Press **4** for the 14-second local at the same fare. Timed album photographs us
 
 After the dedication, open **A → Orchard Flyer**. Choose **Plan**, then **Book this trip**. Return to the Flyer, fill the tender and depart. You can also find the service on the Silver Bend and Cottonwood timetables. It stops first at the Silver Bend lift and then at the Cottonwood school, taking one day and about 29½ seconds for the usual fares.
 
-The clinic and school trade seeds over four trips. Alternate the coach and boxcar destinations as requested. You can take the opposite booking for fun without advancing the exchange. Open **Seed exchange letters** to read the dated replies. Choose **Listen to A Pocketful of Seeds** at the station to hear the school flute answer the clinic cornet.
+The clinic and school trade seeds over four trips. Alternate the coach and boxcar destinations as requested. You can take the opposite booking for fun without advancing the exchange. Open **Seed exchange letters** to read the dated replies. The ready train shows the title of its music alongside the fare. With passengers for Cottonwood, the school flute answers the clinic cornet in *A Pocketful of Seeds*. With passengers for Silver Bend, the flute leads *Sun on the Wall*, a waltz following the pencil marks on Dr. Chen’s chart. Hammered strings play between the guitar strokes and the cornet answers on the climb. Both pieces leave room for the two station bells. Select either title on the Flyer page to listen at the station.
 
 Watch the lead cart on each delivery. The lift carries the empty jam tins and paper packets to Silver Bend. The school receives the sun chart and the full tins. Press **A** en route to see which load is due, or **F** to return to the follow camera.
 
@@ -167,7 +167,7 @@ After the first delivery, use **Clinic garden** or **School garden** on the Flye
 
 The fourth seed delivery brings *Rattle of the Pods* aboard. The school flute and clinic cornet play over guitar and the children’s homemade shaker. Open **A → Orchard Flyer → Harvest quartet** or **A → Music of the valley → Harvest quartet**. Choose **Play the harvest tune** and press **1–4** to bring the guitar, cornet, flute and bean tin in and out. Try the tin on its own, then add the flute as the melody rises.
 
-The players stay in time when you switch parts. Leave at least one playing. Your railway saves the arrangement for future Flyer trips. You can still play *A Pocketful of Seeds* from the quartet page.
+The players stay in time when you switch parts. Leave at least one playing. Your railway saves the arrangement for future Flyer trips. The quartet page keeps both earlier tunes available. Playing them leaves your instrument choices intact.
 
 ### Take the Canyon Mail
 
@@ -1214,7 +1214,7 @@ Run `python3 tests/flats_music.py` with NumPy and FFmpeg to rebuild all three Ci
 
 Run `python3 tests/harvest_music.py` with NumPy and FFmpeg to rebuild the four synchronized parts of *Rattle of the Pods*. It decodes the exported audio, checks the duration and level of each part and tests all 15 combinations for peak level and rests around the station bells.
 
-Run `python3 tests/flyer_music.py` with NumPy and FFmpeg to rebuild *A Pocketful of Seeds* and check both arrival windows.
+Run `python3 tests/flyer_music.py` and `python3 tests/sun_music.py` with NumPy and FFmpeg to rebuild *A Pocketful of Seeds* and *Sun on the Wall*. Each script decodes its recording to check the peak, length and both arrival windows.
 
 Run `python3 tests/canyon_music.py` with NumPy and FFmpeg to rebuild *Two Postmarks*. It checks the decoded duration, peaks and pauses around the bells for both car positions.
 

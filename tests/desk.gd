@@ -9128,12 +9128,19 @@ func check_flyer():
 		press("Orchard Flyer")
 		if not i: await capture("flyer-note")
 		if i==2: await capture("flyer-visitor")
+		if i==1:
+			press("Sun on the Wall")
+			assert(game.porch_music.stream.resource_path=="res://audio/sun_wall.ogg")
+			press("Stop music")
 		press("Plan    /")
 		press("Book this trip")
 		case_key(KEY_A)
 		press("Orchard Flyer")
 		press("Fill the tender")
 		assert(s.seeds.ready(s))
+		if i==1: await capture("flyer-sun")
+		var song_title: String = ["A Pocketful of Seeds","Sun on the Wall","A Pocketful of Seeds","Rattle of the Pods"][i]
+		assert(ui.sheet.find_children("*","Button",true,false).any(func(b): return b.text.begins_with("Run the Flyer") and b.text.ends_with(song_title)))
 		s.album.selected = 0
 		game.run_flyer()
 		assert(not game.moving)
@@ -9146,7 +9153,9 @@ func check_flyer():
 		if i==3:
 			assert(game.porch_music.stream==s.seeds.score() and s.seeds.parts==15)
 		else:
-			assert(game.porch_music.stream.resource_path=="res://audio/flyer.ogg" and not s.seeds.quartet)
+			var expected := "sun_wall" if i==1 else "flyer"
+			assert(game.porch_music.stream.resource_path=="res://audio/%s.ogg"%expected and not s.seeds.quartet)
+			assert(absf(game.porch_music.stream.get_length()-29.5)<.01)
 		assert(line.arrival>7.45 and line.arrival<8.6 and line.second>21. and line.second<22.5)
 		await create_timer(.16).timeout
 		game.porch_music.silence()
@@ -9246,7 +9255,10 @@ func check_flyer():
 	assert(game.muted and not game.porch_music.playing)
 	await capture("harvest-muted")
 	case_key(KEY_M)
-	press("Listen to A Pocketful")
+	press("Sun on the Wall")
+	assert(game.porch_music.playing and game.porch_music.stream.resource_path=="res://audio/sun_wall.ogg")
+	assert(s.seeds.parts==10)
+	press("A Pocketful of Seeds")
 	assert(game.porch_music.playing and game.porch_music.stream.resource_path=="res://audio/flyer.ogg")
 	press("Stop music")
 	assert(not game.porch_music.playing)

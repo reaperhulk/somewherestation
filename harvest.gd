@@ -44,6 +44,5 @@ func page(ui):
 		buttons.append(ui.button(ui.sheet,"",toggle.bind(ui,i)))
 	mix(ui.s.seeds.parts)
 	ui.button(ui.sheet,"Play the harvest tune",play.bind(ui.game),ui.RED).disabled = music.unavailable(ui.game)
-	ui.button(ui.sheet,"Listen to A Pocketful of Seeds",ui.s.seeds.listen.bind(ui.game)).disabled = music.unavailable(ui.game)
-	ui.button(ui.sheet,"Stop music",music.silence)
+	ui.s.seeds.songs(ui)
 	ui.button(ui.sheet,"Back to the Flyer",ui.open.bind("flyer"),ui.INK)
