@@ -116,6 +116,28 @@ func ranked(s) -> Array:
 	rows.sort_custom(func(a,b): return a.rank>b.rank)
 	return rows
 
+# Once the corral stands, a pair of mixed locals can finish the
+# school and bandstand together. Each town keeps one half overnight.
+func school_and_band(s) -> Array:
+	if s.planned_build() or s.stamps[1]!=1 or s.stamps[2]!=0 or s.album.selected>=0 or s.district.pledge>=0: return []
+	var rows := []
+	for key in [5,7]:
+		var p: int = key/3
+		var f: int = key%3
+		if s.manifest[0] not in [-1,p] or s.manifest[1] not in [-1,f]: continue
+		if s.reminder() not in [-1,key]: continue
+		var ready: bool = s.charter.after(s,p,p,f)==s.charter.COMPLETE and s.charter.after(s,f,p,f)==s.charter.COMPLETE
+		if not ready and (s.charter.held[p] or s.charter.held[f]): continue
+		var row := {"key":key,"train":"local","change":false,"items":[s.PEOPLE[p][s.stamps[p]],s.CARGO[f][s.stamps[f]]]}
+		if ready:
+			row.opening = "Open Cottonwood and Silver Bend"
+		else:
+			if s.reminder(1) not in [-1,f*3+p]: continue
+			row.opening = "Two lines    /    "+("Pupils first" if p==1 else "Band first")
+			row.tomorrow = f*3+p
+		rows.append(row)
+	return rows
+
 # Keep the top compatible train for each destination. A single train
 # that reaches both milestones gets one ticket even if it ranks lower.
 func connections(s) -> Array:
@@ -135,6 +157,7 @@ func connections(s) -> Array:
 	return tickets
 
 static func milestone(offer: Dictionary) -> String:
+	if offer.has("opening"): return offer.opening
 	if offer.has("collect"):
 		return "Collect the last parcel"+(" and open Cider Flats" if offer.has("flats") else "")
 	if offer.has("juniper"):
@@ -187,7 +210,7 @@ func build(ui, previous: String):
 	ui.button(nav,"Railway map",ui.open.bind(origin),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func book(ui):
-	preload("res://planner.gd").reserve_plan(ui,selected.key,-1,false)
+	preload("res://planner.gd").reserve_plan(ui,selected.key,selected.get("tomorrow",-1),false)
 	ui.open("job_ticket")
 
 func fill(ui):
@@ -216,6 +239,16 @@ func ticket(ui):
 	var f: int = selected.key%3
 	ui.heading(TRAINS[selected.train]+"    /    "+TIMES[selected.train]+" seconds")
 	ui.copy("%s passengers    •    %s freight    •    +$%d"%[s.TOWNS[p],s.TOWNS[f],s.pair_quote(p,f)])
+	if selected.has("opening"):
+		ui.label(ui.sheet,"Mrs. Reed and Mr. Bell",19,ui.GREEN,true)
+		if selected.has("tomorrow"):
+			ui.copy("“The band has promised to play for the first day of school. Can you get us all there by tomorrow?”")
+			ui.copy("Tomorrow    /    %s to %s and %s to %s."%[s.PEOPLE[f][s.stamps[f]],s.TOWNS[f],s.CARGO[p][s.stamps[p]].to_lower(),s.TOWNS[p]])
+			ui.copy("Open the map after today’s trip to book the second local. Both lines open on its return.")
+			ui.label(ui.sheet,"Today’s train",18,ui.GREEN,true)
+		else:
+			ui.copy("“We’ve laid out the chairs in two rows. One for the children and one for the band.”")
+			ui.copy("This local opens the east line to Cottonwood and the lift stop at Silver Bend.")
 	if selected.has("reel"):
 		var concert = s.seeds.reel
 		var first: int = selected.reel if concert.dates.count(0)==3 else concert.lead()
@@ -248,7 +281,10 @@ func ticket(ui):
 		ui.label(ui.sheet,"Water stop, then Cottonwood    •    "+flats.TITLES[flats.score([p,f])],18,ui.GREEN,true)
 		ui.copy(s.packing.REQUESTS[s.packing.dates.size()])
 	for job in selected.items: ui.label(ui.sheet,"•    "+job,18,ui.GREEN,true)
-	if s.manifest!=[p,f]:
+	if selected.has("tomorrow") and s.reminder(1)!=selected.tomorrow:
+		var title := "Pencil in tomorrow" if s.manifest==[p,f] else "Book today and pencil in tomorrow"
+		ui.button(ui.sheet,title,book.bind(ui),ui.RED)
+	elif s.manifest!=[p,f]:
 		if selected.change: ui.copy("Booking this train replaces a ticket you already hold.")
 		ui.button(ui.sheet,"Book both fares",book.bind(ui),ui.RED)
 	elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)

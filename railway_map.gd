@@ -88,6 +88,7 @@ func build(ui, songs: bool):
 			if s.little.count()==3: link(ui,players,"The request book","school_book")
 	else:
 		var tickets: Array = ui.branch_jobs.connections(s)
+		if not tickets: tickets = ui.branch_jobs.school_and_band(s)
 		if tickets:
 			var last := row(ui)
 			for ticket in tickets:

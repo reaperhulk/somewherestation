@@ -6,6 +6,7 @@ func _init():
 	assert(check_little())
 	assert(check_branch_jobs())
 	assert(check_last_connections())
+	assert(check_school_and_band())
 	assert(check_players())
 	assert(check_mailbag())
 	assert(check_hill_post())
@@ -3232,5 +3233,61 @@ func check_seed_reel() -> bool:
 			var copy = preload("res://seed_reel.gd").new()
 			copy.restore(s,bad)
 			assert(copy.dates==[0,0,0])
+	DirAccess.remove_absolute(SLOT)
+	return true
+
+func check_school_and_band() -> bool:
+	var board = preload("res://branch_jobs.gd").new()
+	for school in 3:
+		for band in 3:
+			for p in range(-1,3):
+				for f in range(-1,3):
+					var s = Service.new()
+					s.day = 5
+					s.stamps[1] = 1
+					s.charter.held = [0,school,band]
+					if p>=0: s.select(0,p)
+					if f>=0: s.select(1,f)
+					var offers = board.school_and_band(s)
+					var expected := []
+					for key in [5,7]:
+						if p not in [-1,key/3] or f not in [-1,key%3]: continue
+						if [school,band] in [[0,0],[key%3,key/3]]: expected.append(key)
+					assert(offers.map(func(row): return row.key)==expected)
+					assert(s.charter.held==[0,school,band] and s.manifest==[p,f])
+					for row in offers:
+						assert(not row.change and row.train=="local")
+						var future = s.next_day(row.key)
+						if row.has("tomorrow"):
+							assert(future.stamps==[0,1,0] and future.charter.waiting()==2)
+							future = future.next_day(row.tomorrow)
+						assert(future.stamps==[0,2,1] and not future.charter.waiting())
+	for key in [5,7]:
+		var s = Service.new()
+		assert(s.book_pair(1,1) and s.serve(2) and s.dispatch()>0)
+		assert(s.stamps==[0,1,0])
+		s.penciled = [s.day,4]
+		assert(board.school_and_band(s).is_empty())
+		s.penciled = [s.day,key]
+		var plans = board.school_and_band(s)
+		assert(plans.size()==1 and plans.front().key==key)
+		assert(s.book_pair(key/3,key%3))
+		s.penciled = [s.day+1,4]
+		assert(board.school_and_band(s).is_empty())
+		s.penciled = [s.day+1,plans.front().tomorrow,s.level]
+		assert(board.school_and_band(s).is_empty())
+		s.penciled.pop_back()
+		assert(board.school_and_band(s).size()==1)
+		assert(s.serve(2) and s.dispatch()>0)
+		assert(s.save_game(SLOT,1)==OK)
+		var copy = Service.new()
+		assert(copy.try_restore(SLOT)==1 and copy.reminder()==plans.front().tomorrow)
+		var tickets = board.school_and_band(copy)
+		assert(tickets.size()==1 and tickets.front().key==copy.reminder() and not tickets.front().has("tomorrow"))
+		copy.album.selected = 0
+		assert(board.school_and_band(copy).is_empty())
+		copy.album.selected = -1
+		copy.district.pledge = 0
+		assert(board.school_and_band(copy).is_empty())
 	DirAccess.remove_absolute(SLOT)
 	return true
