@@ -78,7 +78,7 @@ def compare(source, group, width):
     return sheet
 
 
-def compare_baseline(source, previous, group):
+def compare_baseline(source, previous, group, preview=False):
     """Compare decoded pixels, independent of PNG encoders or metadata."""
     for name in GROUPS[group]:
         current = load_frame(source, name)
@@ -90,6 +90,24 @@ def compare_baseline(source, previous, group):
         stats = ImageStat.Stat(difference)
         peak = max(high for low, high in difference.getextrema())
         print(f"{name:18} change vs previous capture  mean {sum(stats.mean)/3:.6f}  peak {peak}")
+        if group == "crew":
+            # Compare native pixels before JPEG encoding. Ignore tiny rounding changes.
+            region = difference.point(lambda value: 255 if value > 8 else 0).getbbox()
+            print(f"{name} RGB change above 8 bounds {region}")
+            if region:
+                left, top, right, bottom = region
+                box = (max(0, left-16), max(0, top-16),
+                       min(current.width, right+16), min(current.height, bottom+16))
+                w, h = box[2]-box[0], box[3]-box[1]
+                pair = Image.new("RGB", (2*w+2, h), "#221c19")
+                pair.paste(last.crop(box), (0, 0))
+                pair.paste(current.crop(box), (w+2, 0))
+                scale = min(6, 1280 // pair.width, 720 // h)
+                if scale > 1:
+                    pair = pair.resize((pair.width*scale, h*scale), Image.Resampling.NEAREST)
+                pair.save(f"{name}-changes.png")
+                if preview and pair.width <= 1280 and pair.height <= 720:
+                    log_preview(pair)
 
 
 def inspect_walls(source):
@@ -141,6 +159,16 @@ def report_costs(source, label):
         print(f"COST {label} {preset} peak calls {calls}  peak primitives {primitives}")
 
 
+def log_preview(sheet):
+    preview = io.BytesIO()
+    sheet.save(preview, format="JPEG", quality=85, optimize=True)
+    encoded = base64.b64encode(preview.getvalue()).decode("ascii")
+    print("::group::JPEG preview (base64)")
+    for i in range(0, len(encoded), 3072):
+        print("JPEG " + encoded[i:i + 3072])
+    print("::endgroup::")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=GROUPS)
@@ -157,18 +185,12 @@ def main():
     if args.group == "porches":
         inspect_walls(args.source)
     if args.baseline:
-        compare_baseline(args.source, args.baseline, args.group)
+        compare_baseline(args.source, args.baseline, args.group, args.log_preview)
     sheet = compare(args.source, args.group, 960)
     sheet.save(args.output, quality=92, optimize=True)
     if args.log_preview:
         sheet.thumbnail((1280, 1440 if args.group in ("shelf", "crew") else 1080), Image.Resampling.LANCZOS)
-        preview = io.BytesIO()
-        sheet.save(preview, format="JPEG", quality=85, optimize=True)
-        encoded = base64.b64encode(preview.getvalue()).decode("ascii")
-        print("::group::JPEG preview (base64)")
-        for i in range(0, len(encoded), 3072):
-            print("JPEG " + encoded[i:i + 3072])
-        print("::endgroup::")
+        log_preview(sheet)
 
 
 if __name__ == "__main__":

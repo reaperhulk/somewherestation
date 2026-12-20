@@ -80,7 +80,14 @@ jobs:
           if [[ "$GROUP" == engine ]]; then
             unzip -Z1 captures.zip > names.txt
             if grep -Fxq window-engineer.png names.txt && grep -Fxq window-fireman.png names.txt; then
-              /usr/bin/python3 tests/contact_sheet.py crew captures.zip --output crew.jpg --log-preview
+              crew_args=()
+              if [[ -f baseline.zip ]]; then
+                unzip -Z1 baseline.zip > previous.txt
+                if grep -Fxq window-engineer.png previous.txt && grep -Fxq window-fireman.png previous.txt; then
+                  crew_args+=(--baseline baseline.zip)
+                fi
+              fi
+              /usr/bin/python3 tests/contact_sheet.py crew captures.zip --output crew.jpg --log-preview "${crew_args[@]}"
             fi
           fi
           if [[ "$GROUP" == porches ]]; then
@@ -103,6 +110,7 @@ jobs:
           path: |
             comparison.jpg
             crew.jpg
+            window-*-changes.png
             edition.jpg
             pepper.jpg
             resume.jpg
