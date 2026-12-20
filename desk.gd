@@ -96,6 +96,7 @@ var menu: Button
 var views: Button
 const FirstRides = preload("res://first_rides.gd")
 var first_button: Button
+var first_target := -1
 var routes_button: Button
 var pass_book
 var map_button: Button
@@ -263,6 +264,13 @@ func build(station):
 	paper.add_child(sheet)
 	sheet.add_theme_constant_override("separation",11)
 	shade.hide()
+
+func resume_first():
+	open("first_rides")
+	for item in sheet.get_children():
+		if item is FirstRides and first_target>=0:
+			var train: String = FirstRides.LINES[first_target]
+			if item.buttons.has(train): item.buttons[train].grab_focus()
 
 func toggle_map():
 	if page in MAPS: close()
@@ -751,6 +759,7 @@ func open(which: String):
 			s.players.review(self)
 		"line_plan": line_plan.page(self)
 		"first_rides": FirstRides.new().show_lines(self)
+		"first_change": FirstRides.new().compare(self,first_target)
 		"departures": branch_jobs.departures(self)
 		"branch_jobs":
 			branch_jobs.build(self,previous)

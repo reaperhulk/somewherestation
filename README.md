@@ -108,7 +108,11 @@ Press **Space** over the paper pass to play or stop [*Nine Little Windows*](docs
 
 Before the dedication, look for **First rides** at the depot when you finish the Silver Bend bandstand, open the Cottonwood schoolhouse or build the general store for Red Bluff. Press **Shift A** while parked to read the [invitations](docs/first-ride-lines.png). Highlight a town to see where the train will stop and which car will pull up at the platform.
 
-Choose a town to book the missing fares. The board keeps tickets you already hold and respects a penciled plan before you book. If the trip won’t fit, you can review the tickets yourself. Choose **Fill tender**, then **Start scenic ride** to watch the [delivery at the platform](docs/first-ride-east.png). Each invitation leaves the board when the conductor punches that service on your pass. You can ride it again through **Routes**.
+Choose a town to book the missing fares. The board keeps tickets you already hold and respects a penciled plan before you book. If the trip won’t fit, **Compare changes** lets you weigh a [different coach ticket](docs/first-change-coach.png) against a [different freight load](docs/first-change-load.png). Move the pointer or use ↑ and ↓ to compare earnings, stamps and arrival times. Before the hotel opens, only freight can stop at Red Bluff.
+
+**Esc** keeps everything as it was. Choosing a change books both fares and keeps any water in the tender. The board warns you before replacing [today’s pencil note](docs/first-change-pencil.png) or clearing [tomorrow’s plan](docs/first-change-tomorrow.png). You’ll return to the invitation with the train still parked.
+
+Choose **Fill tender**, then **Start scenic ride** to watch the [delivery at the platform](docs/first-ride-east.png). Each invitation leaves the board when the conductor punches that service on your pass. You can ride it again through **Routes**.
 
 ### Choose a departure
 

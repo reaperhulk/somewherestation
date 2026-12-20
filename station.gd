@@ -1571,6 +1571,9 @@ func _unhandled_input(event):
 			if desk.page in ["playbill","reviews","review"]:
 				desk.open({"playbill":"branch_jobs","reviews":"playbill","review":"reviews"}[desk.page])
 				return
+			if desk.page=="first_change":
+				desk.resume_first()
+				return
 			if desk.page=="line_plan":
 				desk.open(desk.line_plan.back)
 				return

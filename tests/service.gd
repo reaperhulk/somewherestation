@@ -5,6 +5,7 @@ func _init():
 	check_ferry()
 	check_charter_map()
 	check_line_plans()
+	check_fare_changes()
 	check_notes(1,preload("res://cottonwood_line.gd"))
 	check_notes(2,preload("res://silver_bend.gd"))
 	check_project_trains()
@@ -469,3 +470,36 @@ func check_line_plans():
 				assert(s.stamps==projected.stamps and s.level==projected.level)
 				checked += 1
 	print("Replayed %d branch opening plans"%checked)
+
+func check_fare_changes():
+	var first = preload("res://first_rides.gd")
+	var lines := [preload("res://red_bluff.gd"),preload("res://cottonwood_line.gd"),preload("res://silver_bend.gd")]
+	var s = preload("res://service.gd").new()
+	s.stamps = [2,2,2]
+	var checked := 0
+	for level in [2,3]:
+		s.level = level
+		for town in 3:
+			for code in range(25):
+				s.penciled = []
+				var held := [code/4-1,code%4-1]
+				if code>=16:
+					s.penciled = [s.day,code-16]
+					held = [(code-16)/3,(code-16)%3]
+				s.manifest = held.duplicate() if code<16 else [-1,-1]
+				s.done = int(s.manifest[0]>=0)+2*int(s.manifest[1]>=0)
+				var options: Array = first.alternatives(s,town)
+				var required := 2
+				for key in 9:
+					var trip := {"album":s.album,"stamps":s.stamps,"done":7,"level":level,"manifest":[key/3,key%3]}
+					if not lines[town].eligible(trip):
+						assert(not options.has(key))
+						continue
+					var changes := int(held[0] not in [-1,key/3])+int(held[1] not in [-1,key%3])
+					required = mini(required,changes)
+					if options.has(key): assert(changes==1)
+				assert((required==0)==options.is_empty())
+				if required:
+					assert(required==1 and options.size()==(1 if town==0 and level==2 else 2))
+				checked += 1
+	print("Checked %d first ride ticket combinations"%checked)
