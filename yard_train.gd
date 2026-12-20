@@ -1,4 +1,4 @@
-extends MeshInstance3D
+extends "res://shop_display.gd"
 
 # One painted wooden train on the freight office crates. Build only when
 # the crew gives a new piece or the street is restored from a save.
@@ -15,7 +15,6 @@ var relays := 0
 var signals := 0
 var loads := 0
 var flags := 0
-var surface: SurfaceTool
 var block: BoxMesh
 var wheel: CylinderMesh
 
@@ -191,12 +190,13 @@ func mount(count: int, cleared: int, perfect: int, relay_count: int, indications
 	position = Vector3(-6.14,1.479,-0.43)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visibility_range_end = 8
-	surface = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	rebuild(build_display,.55)
+
+func build_display(compact: bool):
 	block = BoxMesh.new()
 	wheel = CylinderMesh.new()
 	wheel.height = 1
-	wheel.radial_segments = 10
+	wheel.radial_segments = 6 if compact else 10
 	wheel.rings = 0
 	var length := pieces*PITCH+0.028
 	part(Vector3(0,-0.015,0),Vector3(length,0.019,0.19),"63361e")
@@ -207,7 +207,7 @@ func mount(count: int, cleared: int, perfect: int, relay_count: int, indications
 		part(Vector3(x,0.064,0),Vector3(0.27,0.029,0.134),WOOD)
 		for offset in [-0.078,0.078]:
 			part(Vector3(x+offset,0.038,0),Vector3(0.076,0.159,0.076),BLACK,Vector3.RIGHT)
-			disc(Vector3(x+offset,0.038,0.081),0.014,GOLD,10)
+			disc(Vector3(x+offset,0.038,0.081),0.014,GOLD,6 if compact else 10)
 		if i==0:
 			if brass:
 				part(Vector3(x,0.029,0.085),Vector3(0.175,0.011,0.006),GOLD)
@@ -238,12 +238,5 @@ func mount(count: int, cleared: int, perfect: int, relay_count: int, indications
 				if relays>=i: landscape(x,i-1,relays>=i+3)
 			else:
 				disc(Vector3(x,0.134,0.065),0.024,GOLD)
-	var varnish := StandardMaterial3D.new()
-	varnish.vertex_color_use_as_albedo = true
-	varnish.roughness = 0.55
-	surface.set_material(varnish)
-	surface.index()
-	mesh = surface.commit()
-	surface = null
 	block = null
 	wheel = null

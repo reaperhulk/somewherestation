@@ -1,4 +1,4 @@
-extends "res://turned_mesh.gd"
+extends "res://shop_display.gd"
 
 # Returned miniatures over the freight clerk's window. One surface,
 # rebuilt only on a return or when the town itself is rebuilt.
@@ -38,7 +38,7 @@ func turn(base: Vector3, axis: Basis, profile: Array, colors: Array, sides: int)
 				surface.set_normal(axis*(radial*slope.y-Vector3.UP*slope.x))
 				surface.add_vertex(base+axis*(radial*p.x+Vector3.UP*p.y))
 
-func telescope():
+func telescope(compact: bool):
 	var center: Vector3 = CENTERS[0]
 	plank(center+Vector3(0,-.133,0),Vector3(.223,.028,.13),"793825")
 	plank(center+Vector3(0,-.097,0),Vector3(.193,.048,.089),"ac5732")
@@ -49,7 +49,7 @@ func telescope():
 		Vector2(.018,.095),Vector2(.039,.095),Vector2(.039,.114),Vector2(.038,.114),
 		Vector2(.038,.252),Vector2(.048,.252),Vector2(.048,.311),Vector2(.04,.311),
 		Vector2(.04,.304),Vector2(0,.304)],
-		[DARK,GOLD,LIGHT,GOLD,DARK,LIGHT,GOLD,"81371d",LIGHT,GOLD,LIGHT,DARK,"286588"],12)
+		[DARK,GOLD,LIGHT,GOLD,DARK,LIGHT,GOLD,"81371d",LIGHT,GOLD,LIGHT,DARK,"286588"],8 if compact else 12)
 
 func hive():
 	plank(Vector3.UP*.011,Vector3(.252,.022,.23),"86512e")
@@ -63,13 +63,13 @@ func hive():
 	plank(Vector3(0,.025,.12),Vector3(.15,.007,.04),"ac5732")
 	plank(Vector3(0,.032,.104),Vector3(.129,.01,.006),DARK)
 
-func tub():
+func tub(compact: bool):
 	var blue := "357cac"
 	turn(Vector3(.37,0,0),Basis.IDENTITY,[
 		Vector2(0,0),Vector2(.10,0),Vector2(.11,.013),Vector2(.117,.046),
 		Vector2(.119,.055),Vector2(.134,.121),Vector2(.142,.124),Vector2(.142,.136),
 		Vector2(.124,.136),Vector2(.101,.023),Vector2(0,.023)],
-		[DARK,"1f4164",blue,CREAM,blue,"204265",blue,CREAM,"82c4d5","4989b1"],20)
+		[DARK,"1f4164",blue,CREAM,blue,"204265",blue,CREAM,"82c4d5","4989b1"],12 if compact else 20)
 	for side in [-1,1]:
 		plank(Vector3(.37+side*.145,.108,0),Vector3(.054,.012,.079),GOLD)
 
@@ -79,20 +79,15 @@ func mount(bits: int):
 	position = ORIGIN
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visibility_range_end = 6.
-	surface = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	rebuild(build_display,.43)
+
+func build_display(compact: bool):
+	var bits := mask
 	plank(Vector3(0,-.023,0),Vector3(1.123,.046,.329),"a85a30")
 	plank(Vector3(0,-.018,.165),Vector3(1.139,.019,.009),"e1994c")
 	for side in [-1,1]:
 		plank(Vector3(side*.468,-.089,-.132),Vector3(.049,.097,.178),"5a3924")
 		plank(Vector3(side*.468,-.02,.171),Vector3(.019,.019,.006),LIGHT)
-	if bits&1: telescope()
+	if bits&1: telescope(compact)
 	if bits&2: hive()
-	if bits&4: tub()
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.roughness = .43
-	surface.set_material(finish)
-	surface.index()
-	mesh = surface.commit()
-	surface = null
+	if bits&4: tub(compact)

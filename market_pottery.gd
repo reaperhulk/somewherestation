@@ -1,4 +1,4 @@
-extends "res://turned_mesh.gd"
+extends "res://shop_display.gd"
 
 # One surface for the stand, turned clay and painted decoration.
 const GLAZE := ["ae351f","127052","224e83"]
@@ -8,15 +8,15 @@ const INK := "321d22"
 const SIDES := 24
 var catalog := 0
 
-func vessel(town: int, count: int):
+func vessel(town: int, count: int, sides: int):
 	var center := Vector3((town-1)*0.331,0.51,0)
 	# Ground the foot on the boards without a separate shadow caster.
-	for i in SIDES:
+	for i in sides:
 		surface.set_normal(Vector3.UP)
 		surface.set_color(Color("402015").srgb_to_linear())
 		surface.add_vertex(center+Vector3.UP*0.001)
 		for j in [i+1,i]:
-			var angle: float = TAU*j/SIDES
+			var angle: float = TAU*j/sides
 			surface.set_color(Color("a86132").srgb_to_linear())
 			surface.add_vertex(center+Vector3(sin(angle)*0.103,0.001,cos(angle)*0.103))
 	var neck: float = [0.065,0.043,0.097][town]
@@ -33,16 +33,22 @@ func vessel(town: int, count: int):
 		var a := profile[j]
 		var b := profile[j+1]
 		var slope := (b-a).normalized()
-		for i in SIDES:
-			# Two triangles on the shoulder form a repeating sawtooth border.
+		# Keep all 24 painted teeth even on a twelve-sided jar. Place
+		# the extra vertices on the chords of the neighboring rings.
+		var steps := SIDES if j==6 else sides
+		var midpoint := Vector2(cos(PI/sides),1)
+		for i in steps:
+			var start := midpoint if steps>sides and i%2==1 else Vector2.ONE
+			var end := midpoint if steps>sides and i%2==0 else Vector2.ONE
 			surface.set_color(Color(bands[j]).srgb_to_linear())
-			point(center,a,slope,i)
-			point(center,b,slope,i)
-			point(center,a,slope,i+1)
+			point(center,a*start,slope,i,steps)
+			point(center,b*start,slope,i,steps)
+			point(center,a*end,slope,i+1,steps)
+			if b.x==0: continue # The second triangle collapses at the axis.
 			if j==6: surface.set_color(Color(CREAM).srgb_to_linear())
-			point(center,a,slope,i+1)
-			point(center,b,slope,i)
-			point(center,b,slope,i+1)
+			point(center,a*end,slope,i+1,steps)
+			point(center,b*start,slope,i,steps)
+			point(center,b*end,slope,i+1,steps)
 	# Center the six possible gold diamonds on the aisle-facing side.
 	for i in count:
 		var x := (i-0.5*(count-1))*1.22
@@ -59,8 +65,10 @@ func mount(bits: int):
 	position = Vector3(-2.056,0.28,-0.555)
 	visibility_range_end = 10
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	surface = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	rebuild(build_display,.39)
+
+func build_display(compact: bool):
+	var bits := catalog
 	for side in [-1,1]:
 		for z in [-0.133,0.133]:
 			plank(Vector3(0.432*side,0.234,z),Vector3(0.054,0.468,0.054),"734029")
@@ -73,11 +81,4 @@ func mount(bits: int):
 		for theme in 3:
 			var pair := (bits>>(theme*6+town*2))&3
 			count += (pair&1)+(pair>>1)
-		if count: vessel(town,count)
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.roughness = 0.39
-	surface.set_material(finish)
-	surface.index()
-	mesh = surface.commit()
-	surface = null
+		if count: vessel(town,count,12 if compact else SIDES)

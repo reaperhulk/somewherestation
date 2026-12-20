@@ -13,10 +13,10 @@ var crew
 var street_details := false
 var fair_offsets := []
 var fair_batches := {}
-# Shadowless print surfaces behind the depot. Keep all crate labels
-# and all editions of the Gazette within this world-space envelope.
+# Shadowless crate labels, Gazette, yard train, returned loans and
+# pottery share the depot occlusion test. Include all five displays.
 const PRINT_LAYER := 2
-const PRINT_BOUNDS := AABB(Vector3(-6.8,0,-0.4),Vector3(2.8,1.91,2.7))
+const PRINT_BOUNDS := AABB(Vector3(-6.8,0,-1.0),Vector3(5.3,1.91,3.3))
 const SHOP_GLASS := 3
 const CIDER_WINDOW := 6
 const SHOP_X := [-5.15,-1.07,3.01]

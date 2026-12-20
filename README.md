@@ -1971,6 +1971,16 @@ The nine crate labels and their destination tags share one surface and one textu
 
 The camera skips the crate labels and Gazette print only when the solid depot wall covers their entire bounds. The telegraph poles and wire still draw. A matched 1280 × 720 Balanced capture of the lanterns at dusk went from 47 calls and 136,934 primitives to 41 and 112,390. Four fewer shadow calls account for 24,498 primitives. The two hidden print surfaces account for another 46. This measurement excludes texture sampling cost.
 
+The depot wall test now covers all five objects on that layer, including the [wooden railway](docs/town-toy.png), lending shelf and [market pottery](docs/town-pots.png). Each miniature display keeps two meshes with one shared material. Below 180 internal pixels per world unit at the nearest edge of its bounding sphere, the game uses fewer sides on round parts. Zooming back past 210 restores the fine detail. This gap prevents flicker while the camera moves. The three completed collections together use 5,084 triangles up close and 3,500 at a distance. Both versions stay in memory so zooming needs no new geometry.
+
+The [freight porch](docs/town-store.png) at 1280 × 720 on Linux software Vulkan kept 35 visible draws on all three presets. Visible primitives went from 68,078 to 66,662 on Eco, 70,956 to 69,540 on Balanced and 72,724 to 71,308 on Ultra. The distant pots keep all 24 painted teeth around each shoulder. Shadow work stayed the same. These figures measure submitted geometry. Mac frame times still need hardware testing.
+
+To reproduce the seven camera positions on each preset, run
+
+```sh
+xvfb-run -a godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/town_details.gd -- --integration
+```
+
 The three pots and fifteen flower stems share a single indexed mesh of 2,102 triangles in full bloom. It appears only after funding the garden, drops out beyond 26 units and hides with the rest of the depot during loading close-ups. Planting updates the mesh on arrival without rebuilding the town. The campaign run visits both displays and the launch test checks a restart during tending and again on the watering trip.
 
 The full garden drops to 1,020 triangles in wide views. The seedlings with a full basket drop from 2,126 to 232. Both switch on projected size with a 20% gap between zoom directions. In a 960 × 540 Balanced Linux Vulkan platform view at nine units, the seedlings switched first, reducing visible primitives from 55,520 to 53,626 at 19 calls. Both close-ups kept their original geometry. These counts measure geometry submitted on Linux and do not predict Mac frame times.

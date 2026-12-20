@@ -2617,6 +2617,7 @@ func scale_view():
 	driver_pixels = pixels_at_unit_depth*(2.*mechanism.RADIUS)
 	fit_drivers()
 	fit_band()
+	fit_displays()
 	fit_garden()
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 
@@ -2635,6 +2636,12 @@ func fit_garden():
 	if garden_contact!=weight:
 		garden_contact = weight
 		scenery.mail_batch.mesh.material.set_shader_parameter("garden_contact",weight)
+
+func fit_displays():
+	if not street: return
+	if street.toy: street.toy.fit_display(camera,pixels_at_unit_depth)
+	if street.pottery: street.pottery.fit_display(camera,pixels_at_unit_depth)
+	if street.loans: street.loans.fit_display(camera,pixels_at_unit_depth)
 
 func fit_band():
 	# The stage is fixed. Only a camera or viewport change needs this
@@ -2822,6 +2829,7 @@ func update_view():
 	camera.look_at(focus)
 	fit_drivers()
 	fit_band()
+	fit_displays()
 	fit_garden()
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))

@@ -372,6 +372,43 @@ func check_trio():
 		assert(score.y==3 and score.z==0 and is_equal_approx(score.w,.5))
 	group.free()
 
+func check_storefronts():
+	var toy := preload("res://yard_train.gd").new()
+	toy.mount(9,6,1,6,63,6,6|(7<<3)|(5<<6))
+	var clay := preload("res://market_pottery.gd").new()
+	clay.mount((1<<18)-1)
+	var loans := preload("res://loan_display.gd").new()
+	loans.mount(7)
+	# Both silhouettes keep 24 pairs of triangles between the same
+	# shoulder rings on each of the three painted pots.
+	for variant in [clay.detailed,clay.distant]:
+		var faces: PackedVector3Array = variant.get_faces()
+		var shoulder := 0
+		for i in range(0,faces.size(),3):
+			var heights := Vector3(faces[i].y,faces[i+1].y,faces[i+2].y)
+			if is_equal_approx(heights[heights.min_axis_index()],.678) and is_equal_approx(heights[heights.max_axis_index()],.718):
+				shoulder += 1
+		assert(shoulder==3*24*2)
+	for prop in [toy,clay,loans]:
+		var near_mesh: ArrayMesh = prop.mesh
+		prop.select_detail(10.,1900.)
+		assert(prop.mesh==near_mesh)
+		prop.select_detail(10.,1000.)
+		var far_mesh: ArrayMesh = prop.mesh
+		for variant in [near_mesh,far_mesh]:
+			assert(preload("res://model.gd").PRINT_BOUNDS.encloses(prop.transform*variant.get_aabb()))
+			assert(variant.get_surface_count()==1)
+			assert(variant.surface_get_material(0)==near_mesh.surface_get_material(0))
+		assert(far_mesh.get_faces().size()<near_mesh.get_faces().size())
+		assert(near_mesh.get_aabb().grow(.005).encloses(far_mesh.get_aabb()))
+		assert(far_mesh.get_aabb().grow(.005).encloses(near_mesh.get_aabb()))
+		prop.select_detail(10.,1900.)
+		assert(prop.mesh==far_mesh)
+		prop.select_detail(10.,2200.)
+		assert(prop.mesh==near_mesh)
+		print(prop.get_script().resource_path," triangles ",near_mesh.get_faces().size()/3," to ",far_mesh.get_faces().size()/3)
+		prop.free()
+
 func check_tender():
 	var tank := preload("res://tender.gd").new()
 	var close: Mesh = tank.mesh
@@ -577,6 +614,7 @@ func _init():
 	check_keepsakes()
 	check_trio()
 	check_tender()
+	check_storefronts()
 	check_boxcar_navigation()
 	check_freight_roof()
 	check_clerestory()
