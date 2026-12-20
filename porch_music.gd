@@ -7,6 +7,7 @@ var levels := [0.,0.,0.]
 const JUNIPER = preload("res://audio/juniper.ogg")
 const SCHOOL := ["res://audio/school_coach.ogg","res://audio/school_freight.ogg","res://audio/schoolhouse.ogg"]
 const SCHOOL_TITLES := ["Coach    /    Mandolin","Boxcar    /    Jug bass","Both cars    /    Duet"]
+const CLINIC := "res://audio/window_light.ogg"
 const BEND = preload("res://audio/fountain_steps.ogg")
 const WEST = [preload("res://audio/bluff_0.ogg"),preload("res://audio/bluff_1.ogg"),preload("res://audio/bluff_2.ogg")]
 const DOORS := ["Harmonica","Plucked bass","Tin whistle","Dulcimer","Cornet"]

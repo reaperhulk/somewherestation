@@ -4,6 +4,7 @@ extends RefCounted
 # Follow shots keep their local angles so they can be recalled on any curve.
 const WORKS_FOCUS := Vector3(32.7,-.29,-5.5)
 const PLAYERS_FOCUS := Vector3(23.72,.62,.86)
+const CLINIC_FOCUS := Vector3(4,3.37,-14.)
 const SCHOOL_FOCUS := Vector3(23.72,1.76,-.34)
 const WICK_FOCUS := Vector3(-2,1.776,6.078)
 const BAGGAGE_FOCUS := Vector3(-2.927,0.748,5.86)
@@ -60,6 +61,7 @@ func caption(row: Array) -> String:
 		elif at==WICK_FOCUS: name_text = "Platform lantern"
 		elif at.z>4: name_text = "Depot"
 		elif at.distance_squared_to(preload("res://fountain.gd").CENTER)<1.: name_text = "Silver Bend fountain"
+		elif at==CLINIC_FOCUS: name_text = "Silver Bend clinic"
 		elif at.z< -11: name_text = "Silver Bend"
 		elif at.z< -3: name_text = "North Row"
 	return "%s    ·    %.1f×"%[name_text,48.5/row[4]]

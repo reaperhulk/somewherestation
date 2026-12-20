@@ -265,10 +265,19 @@ func clinic(people: bool, goods: bool):
 	for i in 8: part(p+Vector3((i-3.5)*.43,2.09,1.48),Vector3(.143,.39,.143),WOOD,Vector3(PI/2,0,0),1)
 	part(p+Vector3(0,.85,1.405),Vector3(.77,1.7,.09),GREEN)
 	for side in [-1,1]:
+		part(p+Vector3(side*.421,.94,1.426),Vector3(.073,1.54,.108),WOOD)
+		part(p+Vector3(side*.154,.539,1.46),Vector3(.244,.51,.024),"38675d")
 		var pane := p+Vector3(side*1.067,1.11,1.402)
+		part(pane+Vector3(0,-.604,.048),Vector3(.842,.084,.195),WOOD)
+		part(pane+Vector3(0,.61,.036),Vector3(.826,.086,.124),WOOD)
 		part(pane,Vector3(.65,1.07,.052),"23404a",Vector3.ZERO,5,15)
 		for x in [-.34,0,.34]: part(pane+Vector3(x,0,.033),Vector3(.048,1.14,.05),TRIM)
 		for y in [-.54,0,.54]: part(pane+Vector3(0,y,.033),Vector3(.74,.054,.05),TRIM)
+	# Painted porcelain on the door, repeated on the medicine cases.
+	part(p+Vector3(0,1.29,1.475),Vector3(.39,.031,.39),TRIM,Vector3(PI/2,0,0),1)
+	for w in [.065,.256]:
+		part(p+Vector3(0,1.29,1.499),Vector3(w,.01664/w,.011),"245987",Vector3.ZERO,5)
+	part(p+Vector3(0,.871,1.461),Vector3(.721,.055,.032),"38675d")
 	if people: figure(p+Vector3(-.41,.18,1.804),"efe1cb","fbdfad","c58e63",1.06,true,"251d16")
 	if goods:
 		for i in 3:

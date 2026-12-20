@@ -97,13 +97,17 @@ Choose **Watch** to see the train from the next stop or **Ride engine** to climb
 
 Send Mr. Bell’s band or the sheet music to Silver Bend. A new section of the model appears beyond the north ridge. Press **Shift B** or choose **V → Silver Bend → Visit the square** to look around. **Home** includes the new section in the overview.
 
-Once both halves arrive, the musicians have a roof and the flag stop opens. Book Silver Bend for either car, fill the other booking and top up the tender. Choose **Shift B → Stop at Silver Bend**. The train follows the original loop with a three-second stop at the stairs. The boxcar takes the platform when it carries Silver Bend freight. Otherwise the coach stops there. The 17-second trip plays *The Fountain Steps*, a two-step for guitar and three cornets. The band leaves a rest for both possible bell times.
+Once both halves arrive, the musicians have a roof and the flag stop opens. Book Silver Bend for either car, fill the other booking and top up the tender. Choose **Shift B → Stop at Silver Bend**. The train follows the original loop with a three-second stop at the stairs. The boxcar takes the platform when it carries Silver Bend freight. Otherwise the coach stops there. The usual music for the 17-second trip is *The Fountain Steps*, a two-step for guitar and three cornets. The band leaves a rest for both possible bell times.
 
 Choose **Shift B → Watch The Fountain Steps** for a close-up performance at the bandstand. Mr. Bell calls from the center. After the rest the right-hand player answers, the low cornet joins him and all three finish together. Open **Shift B → Stop music** to end the replay. **Lead the band** still opens the separate call-and-response game.
 
 Stay in the ride camera to watch the outer door open beside the cable lift. The same travelers or carts you loaded at the depot ride up to the square. The gangway slides out as the lift rises, and the view switches to the upper landing as the train leaves. Press **F** to leave or return to the ride camera.
 
 Choose **Shift B → Note from the Diaz brothers** to bring the brothers and pipes, then **Note from Dr. Chen** for the nurses and medical supplies. **Plan the fountain** and **Plan the clinic** open the full planner. Either half can arrive first. On the stopping train the square changes when the train reaches the platform. Press **4** for the 14-second local at the same fare, including timed photographs.
+
+The stopping train that brings the last clinic delivery plays *Window Light*, a cradle song in 6/8. A flute sings over fingerpicked guitar. Hammered strings join after the bell. Dr. Chen writes, “A girl, seven pounds. We played it twice.”
+
+Once the clinic opens, book both cars for Silver Bend to hear *Window Light* again on the stopping train. A split booking brings back the cornets. The timetable shows the tune before departure. Choose **Shift B → Window Light at the clinic** to visit the steps and hear the lullaby without spending a day. This view also works with music off.
 
 After the first fountain delivery, choose **Shift B → Visit the fountain**. Bring the pipes first to see them stacked by the empty basin, or bring the brothers first to see the dry column. When the second shipment arrives, eight streams arc into the pool. The splashing fades as you leave the square and follows the Ambience setting, independent of the band music.
 

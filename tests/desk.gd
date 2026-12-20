@@ -7973,7 +7973,10 @@ func check_bend():
 			game.record_train = true
 			press("Stop at Silver Bend")
 			game.record_train = false
-			assert(game.porch_music.playing and game.porch_music.stream==game.porch_music.BEND)
+			assert(game.porch_music.playing)
+			if ride[2]==3:
+				assert(game.porch_music.stream.resource_path==game.porch_music.CLINIC)
+			else: assert(game.porch_music.stream==game.porch_music.BEND)
 			# The simulated stop skips 17 seconds in a few milliseconds. Let
 			# the audio thread mix the departure before the next train.
 			await create_timer(.15).timeout
@@ -8056,6 +8059,15 @@ func check_bend():
 		assert(line.town==square and line.stage==ride[2] and line.waiting==ride[3])
 	game.whole_line()
 	await capture("silver-layout")
+	assert(game.Bend.quiet_train(s,2,2) and not game.Bend.quiet_train(s,1,2))
+	case_key(KEY_B,true)
+	press("Window Light at the clinic")
+	assert(game.focus==game.view_book.CLINIC_FOCUS and game.view_book.valid(game.view_book.snapshot(game)))
+	assert(game.porch_music.playing and game.porch_music.stream.resource_path==game.porch_music.CLINIC)
+	assert(absf(game.porch_music.stream.get_length()-17.)<.01)
+	game.bend_stop.sync(game)
+	assert(not game.bend_stop.performing)
+	await capture("clinic-light")
 	case_key(KEY_B,true)
 	press("Watch The Fountain Steps")
 	var steps = game.bend_stop
@@ -8402,6 +8414,15 @@ func check_limited():
 	ui.close()
 
 func check_bend_notes():
+	var plan = preload("res://service.gd").new()
+	for stage in range(1,4):
+		plan.stamps[2] = stage
+		for held in range(3 if stage==2 else 1):
+			plan.charter.held[2] = held
+			for p in 3:
+				for f in 3:
+					var ready: bool = stage>=2 and (p==2 or held==1) and (f==2 or held==2)
+					assert(preload("res://silver_bend.gd").quiet_train(plan,p,f)==ready)
 	game.free()
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
@@ -8444,7 +8465,9 @@ func check_bend_notes():
 		assert(ui.page=="job_ticket" and ui.branch_jobs.selected.note==game.Bend.NOTES[stage][held])
 		if i==1: await capture("bend-bell")
 		if i==3: await capture("bend-pipes")
-		if i==4: await capture("bend-chen")
+		if i==4:
+			assert("Window Light" in ui.branch_jobs.selected.hint)
+			await capture("bend-chen")
 		case_key(KEY_ESCAPE)
 		assert(ui.page==("bend" if stage else "atlas") and s.manifest==before)
 		press("Note from "+sender)

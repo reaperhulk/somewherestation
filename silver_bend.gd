@@ -61,6 +61,13 @@ const NOTES := [
 	"“The crate arrived safely. Now we need coach seats for the nurses and me. Please tell the band we like the quiet numbers.”"]
 ]
 
+# Decide before dispatch clears the manifest and awards the stamp.
+var lullaby := false
+
+static func quiet_train(s, p: int, f: int) -> bool:
+	if s.stamps[2]==2: return s.charter.after(s,2,p,f)==s.charter.COMPLETE
+	return s.stamps[2]>=3 and p==2 and f==2
+
 static func invitation(s) -> Dictionary:
 	var step: int = s.stamps[2]
 	if step>=3: return {}
@@ -70,6 +77,8 @@ static func invitation(s) -> Dictionary:
 		ticket.sender = SENDERS[step]
 		ticket.note = NOTES[step][s.charter.held[2]]
 		ticket.hint = "The local opens the stop once the band and music arrive." if not step else "Listen for the cornets in The Fountain Steps. They pause for the bell as the lift arrives."
+		if quiet_train(s,ticket.key/3,ticket.key%3):
+			ticket.hint = "The band puts away its horns for Window Light, a lullaby for the first baby at the clinic."
 	return ticket
 
 static func eligible(s) -> bool:
@@ -77,6 +86,7 @@ static func eligible(s) -> bool:
 
 func start(game):
 	active = true
+	lullaby = quiet_train(game.service,game.service.manifest[0],game.service.manifest[1])
 	car = 3 if game.service.manifest[1]==2 else 2
 	stop = route.get_closest_offset(STOP)+game.CAR_OFFSETS[car]-game.PARKED
 	arrival = 14.*stop/route.get_baked_length()
@@ -93,6 +103,14 @@ func fountain_view(game):
 	game.distance = 5.38 if stage>=2 or waiting==1 else 6.5
 	game.pitch = .386 if stage>=2 or waiting==1 else .56
 	game.yaw = -.32
+
+func clinic_view(game):
+	game.reset_view()
+	game.focus = game.view_book.CLINIC_FOCUS
+	game.distance = 7.18
+	game.pitch = .375
+	game.yaw = -.235
+	game.porch_music.begin(game,load(game.porch_music.CLINIC))
 
 func watch(game):
 	game.reset_view()
@@ -148,7 +166,9 @@ func timetable(ui):
 		ui.button(ui.sheet,"Plan the "+("fountain" if stage==1 else "clinic"),ui.preview_route.bind(s.charter.route(s,2)))
 	if s.album.selected>=0: ui.copy("Take the local for your photograph.")
 	elif not eligible(s): ui.copy("Book passengers or freight for Silver Bend, fill the other car and top up the tender.")
-	else: ui.copy("The "+("boxcar" if s.manifest[1]==2 else "coach")+" stops below the bandstand. The local pays the same fare.")
+	else:
+		var tune := "Window Light" if quiet_train(s,s.manifest[0],s.manifest[1]) else "The Fountain Steps"
+		ui.copy("The "+("boxcar" if s.manifest[1]==2 else "coach")+" stops below the bandstand.    ♪ "+tune)
 	ui.button(ui.sheet,"Stop at Silver Bend    •    17 seconds"+("    +$%d"%s.quote() if s.done==7 else ""),ui.game.run_bend,ui.RED).disabled = not eligible(s)
 	if stage>0 and ui.game.bluff: ui.button(ui.sheet,"Canyon Mail    /    via Red Bluff",ui.open.bind("canyon"))
 	if ui.s.celebrated and ui.game.east: ui.button(ui.sheet,"Orchard Flyer    /    to Cottonwood",ui.open.bind("flyer"))
@@ -168,6 +188,9 @@ func timetable(ui):
 		var watch_button = ui.button(replay,"Watch The Fountain Steps",ui.view.bind(watch.bind(ui.game)))
 		watch_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		watch_button.disabled = ui.game.porch_music.unavailable(ui.game)
+		if stage>=3:
+			var clinic = ui.button(replay,"Window Light at the clinic",ui.view.bind(clinic_view.bind(ui.game)))
+			clinic.tooltip_text = "Dr. Chen writes, “A girl, seven pounds. We played it twice.” Book both cars here to hear it on the train."
 		ui.button(replay,"Stop music",ui.game.porch_music.silence)
 	if s.concert.size()==8:
 		ui.button(row,"Guest musicians",ui.open.bind("guest_music")).size_flags_horizontal = Control.SIZE_EXPAND_FILL

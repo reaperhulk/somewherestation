@@ -742,7 +742,7 @@ func act(i):
 				elif flats and flats.active: service.packing.listen(self,flats.tune)
 				elif east.harvest: service.orchard.listen(self)
 				else: porch_music.school(self,east.arrangement)
-			elif bend_stop and bend_stop.active: porch_music.begin(self,porch_music.BEND)
+			elif bend_stop and bend_stop.active: porch_music.begin(self,load(porch_music.CLINIC) if bend_stop.lullaby else porch_music.BEND)
 			else: porch_music.delivery(self)
 		if persist:
 			sunset = true
