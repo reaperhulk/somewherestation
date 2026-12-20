@@ -1148,7 +1148,7 @@ func refresh():
 			scenery.theatre = Theatre.new()
 			scenery.add_child(scenery.theatre)
 		var staged: Array = play.on_stage()
-		if scenery.theatre.picks!=staged: scenery.theatre.mount(staged)
+		if scenery.theatre.picks!=staged: scenery.theatre.mount(staged,play.bills.size())
 		scenery.theatre.visible = not scenery.cut_open
 	elif play.dates.size()!=6 and scenery.theatre:
 		scenery.theatre.free()

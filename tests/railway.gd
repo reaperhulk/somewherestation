@@ -940,9 +940,25 @@ func check_stage() -> bool:
 	var stage := preload("res://window_theatre.gd").new()
 	assert(not stage.cast_shadow and stage.visibility_range_end==10.)
 	for mask in 8:
-		stage.mount([mask&1,(mask>>1)&1,mask>>2])
+		stage.mount([mask&1,(mask>>1)&1,mask>>2],mask+1)
+		assert(stage.paint.get_shader_parameter("stars")==mask+1)
+		var arrays := stage.mesh.surface_get_arrays(0)
+		var tags: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var fronts := [0,0]
+		for index in arrays[Mesh.ARRAY_INDEX]:
+			var v := vertices[index]
+			if tags[index].x==5.:
+				assert(is_equal_approx(v.z,.031) and absf(v.x)>.318)
+				fronts[0] += 1
+			if tags[index].x==10.:
+				assert(is_equal_approx(v.z,.033) and v.y>.244)
+				fronts[1] += 1
+			if v.y>.086 and v.y<.094 and v.z>.021 and v.z<.026:
+				assert(absf(v.x)<.3191)
+		assert(fronts==[12,6])
 		var bounds: AABB = stage.transform*stage.mesh.get_aabb()
-		assert(stage.mesh.get_surface_count()==1 and stage.mesh.get_faces().size()<=1500)
+		assert(stage.mesh.get_surface_count()==1 and stage.mesh.get_faces().size()<=391*3)
 		assert(is_equal_approx(bounds.position.y,.702))
 		# Inside the sill ends, clear of the sash and its meeting rail.
 		assert(bounds.position.x> -3.266 and bounds.end.x< -2.354)

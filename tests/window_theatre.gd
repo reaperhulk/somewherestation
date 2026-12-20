@@ -21,6 +21,9 @@ func run():
 			g.theatre_view()
 			show.dates = [] if shot=="empty" else [3,4,5,6,7,8]
 			show.choices = [0,0,1] if shot=="owl" else [1,1,0]
+			show.bills.clear()
+			for i in (1 if shot=="owl" else 8):
+				show.bills[i] = 8+i*2
 			g.refresh()
 			g.desk.controls.hide()
 			g.evening = float(shot in ["dusk","angle"])

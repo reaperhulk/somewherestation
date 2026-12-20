@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool rain;
+uniform int stars = 1;
 uniform float music = -1.;
 varying flat float tag;
 varying vec2 p;
@@ -40,10 +41,38 @@ void fragment() {
 		sky += streak*.23;
 		ALBEDO = sky*.18;
 		EMISSION = sky*(.76+.027*sin(8.*t)+.018*sin(13.*t));
-	} else if (tag==0. || tag==5.) {
+	} else if (tag==5. || tag==10.) {
+		// One brass star for each premiere. Work in millimetres on the
+		// face of the lintel, leaving the mitres and returns bare.
+		vec2 mm = p*1000.;
+		float aa = clamp(.55*length(fwidth(mm)),.35,5.);
+		vec2 uv = tag==5. ? p.yx : p;
+		float wood = texture(grain,uv*vec2(2.,6.)).r;
+		float line;
+		float lit;
+		if (tag==10.) {
+			float cell = clamp(round(mm.x/72.+3.5),0.,7.);
+			vec2 q = abs(vec2(mm.x-72.*(cell-3.5),mm.y-254.5));
+			float rose = min(.34*max(q.x,q.y)+min(q.x,q.y)-3.1,
+				max(q.x,q.y)+.43*abs(q.x-q.y)-4.7);
+			float rule = max(abs(q.y)-.86,14.-q.x);
+			line = min(rose,rule);
+			lit = q.x<12. && cell>=float(stars) ? .13 : 1.;
+		} else {
+			vec2 q = abs(vec2(abs(mm.x)-334.,mm.y-136.));
+			vec2 head = q-vec2(0.,94.);
+			line = min(abs(q.x-10.)-1.45,length(head)-5.);
+			lit = 1.-.8*(1.-smoothstep(.3,1.3,q.x))*(1.-smoothstep(3.,4.,abs(head.y)));
+		}
+		float foil = 1.-smoothstep(-aa,aa,line);
+		vec3 gilt = vec3(.95,.51,.116)*lit;
+		ALBEDO = mix(dye*(.77+wood),gilt,foil);
+		ROUGHNESS = .58-.29*foil;
+		METALLIC = .06+.49*foil;
+		EMISSION = mix(dye*.14,gilt*.78,foil);
+	} else if (tag==0.) {
 		bool gold = dye.g>.22;
-		vec2 uv = abs(p.x)>.32 ? p.yx : p;
-		ALBEDO = dye*(gold ? 1. : .62+texture(grain,uv*vec2(2.,6.)).r);
+		ALBEDO = dye*(gold ? 1. : .62+texture(grain,p*vec2(2.,6.)).r);
 		ROUGHNESS = gold ? .32 : .58;
 		METALLIC = gold ? .56 : .04;
 		EMISSION = dye*(gold ? .26 : .08);

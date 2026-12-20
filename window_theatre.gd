@@ -24,7 +24,10 @@ func block(center: Vector3, size: Vector3, color: String, tag := 0.):
 	surface.set_color(Color(color).srgb_to_linear())
 	for i in box[Mesh.ARRAY_INDEX]:
 		surface.set_normal(box[Mesh.ARRAY_NORMAL][i])
-		surface.set_uv(Vector2(tag,0))
+		# The painted stripes and stars belong only on the front.
+		var face := tag
+		if tag in [5.,10.] and box[Mesh.ARRAY_NORMAL][i].z<.99: face = 0.
+		surface.set_uv(Vector2(face,0))
 		surface.add_vertex((center+size*box[Mesh.ARRAY_VERTEX][i])*.001)
 
 func paper(path: PackedVector2Array, depth: float, color: String, tag := 2.):
@@ -43,17 +46,14 @@ func oval(x: float, y: float, rx: float, ry: float, angle: float, depth: float, 
 		path.append(Vector2(x,y)+(Vector2.from_angle(i*TAU/sides)*Vector2(rx,ry)).rotated(angle))
 	paper(path,depth,color,tag)
 
-func mount(selection: Array):
+func mount(selection: Array, earned := 1):
+	paint.set_shader_parameter("stars",clampi(earned,1,8))
 	picks = selection.duplicate()
 	paint.set_shader_parameter("rain",picks[2]==0)
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	block(Vector3(0,136,-9),Vector3(670,238,12),"fff1ae",1.)
+	block(Vector3(0,136,-9),Vector3(638,218,12),"fff1ae",1.)
 	for side in [-1,1]:
-		block(Vector3(334*side,136,8),Vector3(30,224,46),"943a2a")
-		block(Vector3(334*side,136,32),Vector3(14,224,4),"ce6642")
-		for x in [324,344]:
-			block(Vector3(x*side,136,32),Vector3(3,224,4),GILT)
-		for y in [39,232]: oval(334*side,y,5,5,0,35,GILT,5.)
+		block(Vector3(334*side,136,8),Vector3(30,218,46),"943a2a",5.)
 		var edge := float(side)
 		if picks[0]:
 			paper([Vector2(15*edge,19),Vector2(123*edge,81),Vector2(145*edge,84),Vector2(163*edge,153),Vector2(215*edge,156),Vector2(221*edge,194),Vector2(346*edge,189),Vector2(346*edge,19)],2,"954439")
@@ -73,10 +73,10 @@ func mount(selection: Array):
 		for fold in 3:
 			var lip := float(254+fold*18)*edge
 			paper([Vector2(lip,250),Vector2(lip+edge*12,187),Vector2((295+fold*10)*edge,90),Vector2(lip,22),Vector2(337*edge,22),Vector2(337*edge,250)],20+fold,["ab322d","792532","481a23"][fold],6.)
-		block(Vector3(310*edge,90,24),Vector3(33,6,3),GILT)
+		block(Vector3(306*edge,90,23.5),Vector3(26,6,3),GILT)
 	for y in [14,258]:
-		block(Vector3(0,y,8),Vector3(718,26,50),"85392a")
-		block(Vector3(0,y,35),Vector3(710,4,5),GILT)
+		block(Vector3(0,y,8),Vector3(718,26,50),"85392a",10. if y==258 else 0.)
+		if y==14: block(Vector3(0,y,35),Vector3(710,4,5),GILT)
 		block(Vector3(0,y+(-10 if y==14 else 10),10),Vector3(732,8,56),"53261c")
 	if picks[1]:
 		oval(0,58,36,23,0,12,BLACK,3.)
