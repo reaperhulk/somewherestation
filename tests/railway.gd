@@ -12,6 +12,7 @@ func check_trip():
 	assert(check_bay())
 	assert(check_goods_doors())
 	assert(check_stage())
+	assert(check_halt_frame())
 	assert(check_wave(game))
 	assert(check_steps(game))
 	assert(check_hems(game))
@@ -934,6 +935,43 @@ func check_roof() -> bool:
 				assert(bottom.y<0.5 and top.y>0.5)
 				var hit := bottom.lerp(top,inverse_lerp(bottom.y,top.y,0.5))
 				assert(absf(hit.x)<0.5 and absf(hit.z)<0.5)
+	return true
+
+class HaltFrame extends "res://juniper_halt.gd":
+	var timber: Array
+	func finish(keep_batches := false):
+		timber = groups[0].duplicate()
+		super.finish(keep_batches)
+
+func check_halt_frame() -> bool:
+	for mask in 16:
+		var halt := HaltFrame.new()
+		halt.build([mask&1,mask&2,mask&4,mask&8])
+		halt.set_minute(243)
+		assert(halt.lanterns.size()==(2 if mask&8 else 0))
+		assert(halt.minute==(243 if mask&4 else -1))
+		var signs := halt.timber.filter(func(item): return item[2].r==halt.SIGN)
+		assert(signs.size()==1)
+		var sign: Array = signs[0]
+		assert(sign[2].a==-1 and is_equal_approx(sign[0].origin.z,1. if mask&2 else -.31))
+		var braces := 0
+		for item in halt.timber:
+			var frame: Transform3D = item[0]
+			if absf(frame.basis.y.x)<.4: continue
+			var foot := frame*Vector3(0,-.5,0)
+			var tip := frame*Vector3(0,.5,0)
+			assert(absf(absf(foot.x)-1.76)<.075)
+			assert(tip.y>(2.21 if mask&2 else 2.06))
+			assert(absf(tip.x)<1.4 and tip.z+.055>-.37)
+			braces += 1
+		assert(braces==2)
+		var painted := false
+		for node in halt.get_children():
+			assert(not node is Label3D)
+			if node is MultiMeshInstance3D and node.multimesh==halt.batches[0]:
+				painted = node.material_override.get_shader_parameter("signs")==preload("res://art/halt_sign.png")
+		assert(painted)
+		halt.free()
 	return true
 
 func check_stage() -> bool:

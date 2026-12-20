@@ -499,7 +499,7 @@ Click the wrapped parcel to plan its delivery or an envelope to read the town’
 
 ### Juniper Halt
 
-The tenth reply opens a platform on the far western bend. Choose **6 → Juniper Halt → Visit the halt** to see it, or pick a project and preview its fares. Bring the crews in any order.
+The tenth reply opens a platform on the far western bend. Choose **6 → Juniper Halt → Visit the halt** to see it, or pick a project and preview its fares. Bring the crews in any order. Look for the gold juniper sprigs on the [first nameboard](docs/juniper-first.png). The roofers move the board onto the eaves. Press **L** to see the [finished shelter at dusk](docs/juniper-dusk.png).
 
 | Project | Passengers | Freight |
 | --- | --- | --- |
@@ -2126,6 +2126,8 @@ The hotel portraits share a single texture. After changing the passengers, run `
 Run `python3 tests/office.py`, `python3 tests/mercantile.py` and `python3 tests/cider_window.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room, store shelves and cider display. Reimport `art/office.png`, `art/mercantile.png` and `art/cider_window.png` with mipmaps enabled.
 
 The sorting tray uses one box batch within nine world units of the camera. It holds up to 41 parts including the brass corners, ten envelopes with wax seals and Edith’s book. Run `python3 tests/parcel_type.py` with Pillow and DejaVu Serif Bold to rebuild the sender tags and cover lettering.
+
+Run `python3 tests/halt_sign.py` with Pillow and DejaVu Serif Bold to typeset the cream and gold masks for Juniper Halt. Import with mipmaps. The shelter samples both colors on the front of the existing timber board. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/halt_sign.gd -- --integration` on a Vulkan display for five views on each preset. In paired 1280 × 720 Linux software Vulkan captures, the first platform went from 11 visible draws to 9. The completed shelter went from 12 to 11, saving 46 visible primitives. The whole railway kept the same draw and primitive counts. These counters exclude shader time. Mac frame times remain unmeasured.
 
 Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the five painted signs, route board and Red Bluff poster. Reimport `art/signs.png` with mipmaps enabled. Inspect the front of the depot in the ticket window capture and check the shop names in the fair view.
 

@@ -263,6 +263,9 @@ void vertex(){
 		// Pane number is constant on both outer faces. The two banks have
 		// matching seats even though the door interrupts the inner wall.
 		object_p.z = INSTANCE_CUSTOM.w;
+	} else if (material==10. && INSTANCE_CUSTOM.w<0.) {
+		// The western halt uses its own two-colour nameboard.
+		object_p.z = 2.;
 	} else if (material==26.0) {
 		object_p.y = (p.y+size.y*0.5)/0.13;
 	} else if(material==5.0) {
@@ -545,16 +548,21 @@ void fragment(){
 		ALBEDO *= mix(relief,0.85,smoothstep(0.12,0.5,aa));
 	} else if (material>9.5) {
 		vec2 face = object_p.xy*vec2(1.0,-1.0)+0.5;
+		bool halt = material<10.5 && object_p.z>1.;
 		if (material>23.5) {
 			face.x = (face.x+round(material)-24.)*0.5;
 			face.y = 0.625+face.y*0.375;
-		} else {
+		} else if (!halt) {
 			float row = material>22.5 ? 4.0 : round(material)-10.0;
 			face.y = (face.y+row)*0.125;
 		}
-		float lettering = texture(signs,face).r;
+		vec2 ink = texture(signs,face).rg;
 		vec3 enamel = vec3(1.0,0.81,0.49)*(0.81+0.33*wear);
-		ALBEDO = mix(ALBEDO,enamel,lettering);
+		if (halt) {
+			ALBEDO = mix(ALBEDO,enamel*vec3(.86,.63,.27),ink.g);
+			EMISSION = enamel*(.47*ink.r+vec3(.28,.17,.075)*ink.g)+COLOR.rgb*.12;
+		}
+		ALBEDO = mix(ALBEDO,enamel,ink.r);
 	} else if (material>7.5) {
 		// Two forged spike heads staggered across each rail foot.
 		float seat_x = abs(object_p.x);
