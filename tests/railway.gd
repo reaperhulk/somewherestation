@@ -132,7 +132,7 @@ func check_trip():
 	var far: PackedVector3Array = metal.distant.get_faces()
 	var far_bell := 13*12*2+2*10*19
 	var far_roof := far_bell+bell_faces+12*6+12*19
-	assert(far.size()==(far_roof+222+42)*3 and metal.distant.get_surface_count()==1)
+	assert(far.size()==(far_roof+222+42+54)*3 and metal.distant.get_surface_count()==1)
 	assert(far.slice(far_bell*3,(far_bell+bell_faces)*3)==brass.slice((stack+rivets+domes)*3,fittings*3))
 	assert(far.slice(far_roof*3,(far_roof+222)*3)==brass.slice(roof*3,pipes*3))
 	for i in range(0,far.size(),3):
@@ -145,7 +145,22 @@ func check_trip():
 	var runners := bezel+24*18+8*18
 	var strip := 14+6*18
 	var pipe_start := runners+2*strip
-	assert(brass.size()/3==pipe_start+290+80)
+	var pump_start := pipe_start+290+80
+	var compressor := 10*65+24+48+72+36+60
+	assert(brass.size()/3==pump_start+compressor)
+	# Both casts sit on the running board and fit inside the valve chest width.
+	for points in [far.slice(-54*3),brass.slice(pump_start*3)]:
+		var bounds := AABB(points[0],Vector3.ZERO)
+		for v in points: bounds = bounds.expand(v)
+		assert(is_equal_approx(bounds.position.y,.966) and bounds.end.y>1.49)
+		assert(bounds.end.z<.738 and bounds.position.z>.32)
+		assert(bounds.position.x > -1.4 and bounds.end.x<.53)
+	# The end of the air line must enter the cab front, inside its side wall.
+	var joint := AABB(brass[-1],Vector3.ZERO)
+	for point in brass.slice(-36*3):
+		if point.x>.50: joint = joint.expand(point)
+	var socket := joint.get_center()
+	assert(socket.x>.50 and socket.z<.525 and socket.y>1.22)
 	var seam := {}
 	var screws := 0
 	var peak := 0.
@@ -164,6 +179,9 @@ func check_trip():
 				offset.y = 0.
 				assert(offset.length()>0.29 and offset.length()<0.302)
 				band |= 1<<posmod(floori(Vector2(offset.x,offset.z).angle()*16/TAU),16)
+			elif i>=pump_start*3:
+				if i<(pump_start+650)*3:
+					assert(Vector2(v.x-metal.PUMP.x,v.z-metal.PUMP.z).length()<.107)
 			elif i>=(pipe_start+290)*3:
 				assert(v.x>.115 and v.x<.54 and v.y>1.8 and v.y<2.14 and v.z>0. and v.z<.18)
 			elif i>=pipe_start*3:

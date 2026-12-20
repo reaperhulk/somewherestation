@@ -97,6 +97,7 @@ func build(reduced: bool) -> ArrayMesh:
 		lamp_bezel(tool)
 		for side in [-1,1]: runner(tool,side)
 	whistle(tool,reduced)
+	air_pump(tool,reduced)
 	tool.index()
 	return tool.commit()
 
@@ -287,3 +288,38 @@ func whistle(tool: SurfaceTool, reduced: bool):
 	moving_part = .92
 	spin(tool,0.,[[0.,.006,"aa7942"],[cord.length(),.006]],4,Transform3D(Basis(Quaternion(Vector3.UP,cord.normalized())),eye))
 	moving_part = 1.
+
+# Single-stage brake compressor on the engineer's running board.
+# The narrow waist exposes the piston rod between steam and air cylinders.
+const PUMP := Vector3(-1.269,.966,.553)
+func air_pump(tool: SurfaceTool, reduced: bool):
+	var frame := Transform3D(Basis.IDENTITY,PUMP)
+	if reduced:
+		spin(tool,0.,[[0.,.094,STEEL],[.21,.094,BRONZE],[.26,.065,STEEL],
+			[.31,.099,STEEL],[.50,.099,GILT],[.53,0.]],6,frame)
+		return
+	const IRON := "514445"
+	const COPPER := "c87441"
+	var rows := [[0.,.106,BLACK],[.024,.106,BRONZE],[.034,.081,BLACK]]
+	for i in 5:
+		var y := .042+.03*i
+		rows.append_array([[y,.098,IRON],[y+.009,.098,BLACK],[y+.018,.081,BLACK]])
+	rows.append_array([[.192,.081,BRONZE],[.2,.103,IRON],[.22,.103,BRONZE],
+		[.226,.038,GILT],[.245,.015,"c0aca1"],[.298,.015,BRONZE],
+		[.298,.099,GILT],[.315,.099,IRON],[.323,.089,STEEL],
+		[.468,.089,BRONZE],[.474,.102,GILT],[.491,.102,IRON],
+		[.509,.067,BRONZE],[.509,.038,GILT],[.546,.038,BRONZE],[.554,0.]])
+	spin(tool,0.,rows,10,frame)
+	for x in [-.076,.076]:
+		spin(tool,x,[[.218,.012,IRON],[.307,.012]],6,frame)
+	# Exhaust stub into the smokebox and copper return to the cab.
+	var exhaust := Transform3D(Basis(Vector3.RIGHT,-PI/2),PUMP+Vector3.UP*.397)
+	spin(tool,0.,[[.075,.027,BRONZE],[.173,.027,GILT],[.18,.042,IRON],[.207,.042]],8,exhaust)
+	var outlet := PUMP+Vector3.UP*.057+Vector3.FORWARD*.04
+	var along := Basis(Vector3.BACK,-PI/2)
+	spin(tool,0.,[[.066,.022,BRONZE],[.126,.022,GILT],[.146,.027,COPPER],
+		[.157,.012,COPPER],[.722,.012,GILT],[.737,.019,COPPER],[.752,.012]],6,Transform3D(along,outlet))
+	var elbow := outlet+Vector3.RIGHT*.745
+	spin(tool,0.,[[-.01,.016,COPPER],[.284,.016,BRONZE],[.31,.022,GILT],[.321,.019]],6,Transform3D(Basis.IDENTITY,elbow))
+	spin(tool,0.,[[-.013,.016,COPPER],[.14,.016,GILT],[.166,.023,COPPER],[.183,.016,COPPER],
+		[.99,.016,BRONZE],[1.04,.027]],6,Transform3D(along,elbow+Vector3.UP*.31))
