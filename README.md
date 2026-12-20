@@ -194,6 +194,8 @@ After the first delivery, choose **Visit the room**. The porch stands behind Edi
 
 The game loads the stereo phrases only on request. Station music and mute apply. Leaving the close-up stops this performance without interrupting a new song. Run `node tests/last_lamp.mjs` from the repository root to rebuild the 24 kHz bank and the 15-second example.
 
+[Visit the three rooms at noon and dusk](docs/reading-rooms.jpg) or [read the Cottonwood copy](docs/posted-edition.jpg). The [engine, cab and ticket office](docs/no-seven-and-office.jpg) show the same railway at the start of the game. These Godot 4.8 views come from [Linux run 50677210361](https://github.com/reaperhulk/somewherestation/actions/runs/50677210361).
+
 The furnished porch uses one 1,520-triangle surface with no shadow pass. It drops out of distant views. Run `xvfb-run -a bash tests/render.sh --newspaper-only` to capture the three sites in daylight and at dusk. Linux CI publishes those six views, the posted edition and four booking pages in `Linux-reading-rooms`.
 
 From the next day on, a rotating reader pays **$8 extra** for a coach home and freight to the reading room. The order repeats every three days even if you skip a fare. Open the room and choose **Today** to see the train, or book the same pair on any regular service. The bonus appears in the quote and the train register. Photographs and donations pause room deliveries and exclude the bonus.
