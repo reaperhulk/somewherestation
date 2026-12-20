@@ -522,7 +522,9 @@ Press **L** after delivering the lanterns to see two pools of warm light reach t
 
 Once the lanterns, clock, bench and roof are in place, take each of the four excursions again. Choose **6 → Juniper Halt** and select a project to preview its invitation. Lila brings peach pie, Ben makes coffee, Inez supplies biscuits and Will packs the tin cups. They can arrive in any order. A local trip leaves the invitation open.
 
-The builders wave from the platform as the train pulls in. Choose a project again to read its two dated stories and visit the guest. After the fourth arrival, choose **Rosa’s picnic portrait** for a live group pose, a wagging tail and a reprise of *Around the Bend*. Press **L** to see the gathering by lantern light. The guests and their picnic stay on the model when you resume.
+Press **Shift+A** on a picnic run to stay with the engine until the train stops, then [see the new guest wave](docs/greeting-0.png) from the platform. For a fixed view, open **A** and choose **Watch** beside the guest’s name.
+
+Choose a project again to read its two dated stories and visit the guest. After the fourth arrival, choose **Rosa’s picnic portrait** for a live group pose, a wagging tail and a reprise of *Around the Bend*. Press **L** to see the gathering by lantern light. The guests and their picnic stay on the model when you resume.
 
 ### Four signatures
 
@@ -541,6 +543,8 @@ The photograph uses a single 1280 × 720 render of the Balanced picnic pose with
 After all four builders have signed Rosa’s print, choose **6 → Juniper Halt → Fifth signature**. The picnic dog has put a paw on the morning register. Choose **Hire the porter** to start four optional excursions.
 
 [Preview a builder’s ticket](docs/pup-choice.png), book both fares and fill the tender. The first builder you send to Juniper chooses the name and ribbon. Lila votes for Peaches, Ben for Copper, Inez for Tick and Will for Mica. The local train leaves the choice open. Each builder brings a piece for the badge. Town work and the planner also show outstanding deliveries.
+
+Press **Shift+A** during a badge delivery or a later return trip to [see the porter lift a paw](docs/porter-arrival.png) as the coach stops. The trip map uses the name your first builder chose.
 
 Return to **Fifth signature** to read the dated stories or visit the dog. Once all four pieces arrive, look for [the brass badge](docs/pup-day.png) under his chin. Press **L** to see him [under the lanterns](docs/pup-dusk.png). Press **Space** in his portrait to [whistle for him](docs/juniper-call.mp4). He turns, tips his head and [offers a paw](docs/pup-call.png). The gesture works with sound muted. **U** reopens The fifth signature. At a train stop he follows the passing coach instead.
 

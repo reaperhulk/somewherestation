@@ -7499,13 +7499,14 @@ func check_red_bluff():
 		press(s.juniper.WORK[guest])
 		press("Run to Juniper")
 		assert(s.juniper.party()==previous_count+1 and branch.visitors==previous_count)
-		game._process(branch.arrival+1.)
+		await check_greeting(s.juniper.GUESTS[guest],"greeting-"+str(guest))
 		assert(branch.visitors==previous_count+1 and branch.party.actors.size()==branch.visitors)
 		assert(branch.party.actors.back()[3])
-		case_key(KEY_A)
 		assert(ui.ride_map.visible and ui.ride_map.names==["Juniper Halt","Somewhere"])
 		assert(ui.ride_map.loads[0]==s.juniper.DISHES[guest])
 		case_key(KEY_A)
+		game.engine_view()
+		game.update_view()
 		if branch.visitors==4: await capture("picnic-arrival")
 		game._process(branch.duration)
 		assert(not game.moving and branch.party.greeting<0)
@@ -7670,6 +7671,17 @@ func check_red_bluff():
 	game.toggle_sound()
 	for frame in 4: await process_frame
 
+func check_greeting(who: String, picture: String):
+	case_key(KEY_A,true)
+	var trip = ui.ride_map
+	game._process(game.bluff.arrival-.1)
+	assert(trip.touring and game.follow and trip.shot==-1)
+	assert(trip.platform.text=="Watch "+who and trip._get_tooltip(trip.stops[0])==trip.platform.text)
+	game._process(1.)
+	assert(trip.shot==0 and not game.follow and trip.detail.text.begins_with(who+" waves"))
+	assert(game.cars[2].to_local(game.camera.position).z>.58)
+	if picture: await capture(picture)
+
 func check_badge():
 	var book = game.service.juniper
 	case_key(KEY_6)
@@ -7692,8 +7704,12 @@ func check_badge():
 		press("Depart    •    Juniper Halt")
 		assert(game.moving and game.bluff.halt_load==book.PIECES[i])
 		assert(book.namesake()==2 and book.badge[i]==game.service.day-1)
-		game._process(game.bluff.arrival+.3)
+		await check_greeting("Tick","porter-arrival" if i==0 else "")
 		assert(game.bluff.ribbon==2 and game.bluff.badged==(i==0))
+		game._process(2.6)
+		assert(game.follow and ui.ride_map.shot==-1 and ui.ride_map.platform.text=="Watch Somewhere")
+		case_key(KEY_A)
+		assert(not ui.ride_map.visible and not ui.ride_map.touring)
 		game._process(game.bluff.duration)
 		case_key(KEY_6)
 		press("Juniper Halt")

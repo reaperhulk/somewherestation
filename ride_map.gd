@@ -28,6 +28,7 @@ var touring := false
 var changing := false
 var shot := -2
 var signing := false
+var greeter := ""
 
 func build(ui, gap):
 	game = ui.game
@@ -79,8 +80,8 @@ func advance_tour():
 	for i in times.size():
 		var home := i==times.size()-1
 		var lead := 2.7 if home else (.95 if local else 1.45)
-		# The frame goes up at the stop. Stay with the train until then.
-		if signing and not home: lead = 0.
+		# The platform changes at the stop. Stay with the train until then.
+		if (signing or greeter) and not home: lead = 0.
 		var tail: float = 1.1 if local else game.Branch.DWELL+.35
 		# Keep the trackside view across short gaps. On the Local the
 		# gap between the north curve and tunnel is only eight frames.
@@ -121,6 +122,19 @@ func watch_halt():
 	if signing and game.bluff.portrait:
 		# Look down the platform between the tender and the end post.
 		watch(Vector3(-34.92,1.55,-2.92),2.61,.09,3.02)
+	elif greeter and game.bluff.picnic_guest>=0:
+		var i: int = game.bluff.picnic_guest
+		var x: float = game.bluff.Party.SPOTS[i]
+		# Stay between the coach and the guests. Move closer at either
+		# end so the next guest's waving arm stays out of the shot.
+		var outer := absf(x)>1.5
+		var angle := .44 if outer else .345
+		watch(Vector3(-34.76,1.37 if outer else 1.32,-x),
+			angle if x>0 else PI-angle,.13,1.39 if outer else 1.77)
+	elif greeter:
+		# Keep the lens on the platform side of the coach wall. The
+		# previous wide view looks straight through the parked coach.
+		watch(Vector3(-34.66,.77,.06),2.75,.24,1.26)
 	else:
 		game.halt_view()
 
@@ -168,6 +182,11 @@ func open():
 	var line = game.branch_line()
 	local = line==null
 	signing = not local and line==game.bluff and line.juniper and line.signing
+	greeter = ""
+	if not local and line==game.bluff and line.juniper and not signing:
+		var book = game.service.juniper
+		if line.picnic_guest>=0: greeter = book.GUESTS[line.picnic_guest]
+		elif book.pieces(): greeter = book.NAMES[book.namesake()]
 	pressed_stop = -1
 	points.clear()
 	stops.clear()
@@ -235,7 +254,7 @@ func sync():
 	var remaining: float = times[next]-seconds
 	var passing := remaining<=.00001 and next<times.size()-1
 	if last!=next:
-		platform.text = "Watch "+names[next]
+		platform.text = "Watch "+(greeter if greeter and next==0 else names[next])
 		queue_redraw()
 	if local and next<times.size()-1:
 		heading.text = ("Passing " if passing else "Next   •   ")+names[next]
@@ -243,6 +262,9 @@ func sync():
 	else:
 		heading.text = ("At " if passing else "Next   •   ")+names[next]
 		var count := ceili(remaining+hold if passing else remaining)
+		if passing and greeter:
+			detail.text = "%s waves    •    %s    •    %d s"%[greeter,loads[next],count]
+			return
 		detail.text = loads[next]+("    •    Depart in " if passing else "    •    Arrive in ")+"%d s"%count
 
 func stop_at(at: Vector2) -> int:
@@ -252,7 +274,7 @@ func stop_at(at: Vector2) -> int:
 
 func _get_tooltip(at: Vector2) -> String:
 	var i := stop_at(at)
-	return "Watch "+names[i] if i>=0 else ""
+	return "Watch "+(greeter if greeter and i==0 else names[i]) if i>=0 else ""
 
 func _gui_input(event):
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
