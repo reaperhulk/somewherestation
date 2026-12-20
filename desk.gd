@@ -1006,6 +1006,7 @@ func open(which: String):
 			s.little.requests.note(self,school_guest)
 		"clockwork":
 			s.little.chapter(self,box_part)
+		"hill_post": s.mailbag.post.page(self)
 		"canyon_bag":
 			s.mailbag.page(self)
 		"trade_order":

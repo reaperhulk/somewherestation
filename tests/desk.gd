@@ -3018,6 +3018,7 @@ func run():
 	await check_bend()
 	await check_limited()
 	await check_canyon()
+	await check_hill_post()
 	await check_mailbag()
 	await check_bend_notes()
 	await check_map()
@@ -9456,3 +9457,44 @@ func check_flyer():
 	assert(spring.try_restore(slot)==1 and spring.seeds.lamps==s.seeds.lamps and spring.seeds.parts==10)
 	DirAccess.remove_absolute(slot)
 	game.reset_view()
+
+func check_hill_post():
+	game.free()
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	s.day = 31
+	s.level = 4
+	s.celebrated = true
+	s.stamps = [3,3,3]
+	game.build_shop(4)
+	game.refresh()
+	for i in 4:
+		case_key(KEY_B,true)
+		press("Canyon Mail")
+		press("Hill post office")
+		if i==0:
+			await capture("hill-ticket")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="canyon")
+			press("Hill post office")
+		press("Book Silver Bend "+("freight" if i in [0,2] else "passengers"))
+		press("Fill the tender")
+		assert(ui.page=="hill_post" and game.Through.mail_ready(s))
+		press("Run the Mail")
+		var line = game.canyon
+		assert(game.moving and s.mailbag.post.dates.size()==i+1)
+		game._process(line.second-.2)
+		assert(game.bend_stop.post_days.size()==i)
+		game._process(.4)
+		assert(game.bend_stop.post_days==s.mailbag.post.dates and game.bend_stop.post)
+		game._process(line.duration)
+		case_key(KEY_B,true)
+		press("Canyon Mail")
+		press("Hill post office")
+		if i==3: await capture("hill-letters")
+		press("Visit the post office")
+		assert(ui.page=="" and game.focus==s.mailbag.post.FOCUS and game.view_book.valid(game.view_book.snapshot(game)))
+		if i in [0,3]: await capture("hill-counter-%d"%i)

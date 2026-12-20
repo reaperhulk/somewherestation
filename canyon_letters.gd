@@ -24,6 +24,7 @@ const LETTERS := [
 	"Edith, here is our sketch of the new gallery. We got the headline right on the third try. The first two are still good for a laugh.",
 	"Brothers, the night edition is yours. I put the jokes on the outside so the cook can still wrap the sandwiches."]
 ]
+var post := preload("res://hill_post.gd").new()
 var orders := preload("res://trade_orders.gd").new()
 var dates := [[],[],[]]
 var selected := -1

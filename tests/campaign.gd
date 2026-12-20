@@ -7,6 +7,7 @@ func _init():
 	assert(check_branch_jobs())
 	assert(check_players())
 	assert(check_mailbag())
+	assert(check_hill_post())
 	assert(check_dock_chimes())
 	assert(check_school_requests())
 	assert(check_exchange())
@@ -3075,4 +3076,35 @@ func check_mailbag() -> bool:
 		test.restore(s,bad,0)
 		assert(test.total()==0 and test.selected==-1)
 	DirAccess.remove_absolute(SLOT)
+	return true
+
+func check_hill_post() -> bool:
+	for order in ["ppff","pfpf","pffp","fppf","fpfp","ffpp"]:
+		var s = Service.new()
+		s.day = 20
+		s.level = 4
+		s.stamps = [3,3,3]
+		assert(s.book_pair(2,0) and s.serve(2) and s.dispatch(true,false,true)>0)
+		assert(s.mailbag.post.dates.is_empty())
+		s.celebrated = true
+		assert(s.book_pair(0,2) and s.serve(2) and s.dispatch(true)>0)
+		assert(s.mailbag.post.dates.is_empty())
+		s.mailbag.selected = 0 if order[0]=="p" else 1
+		var days := []
+		for car in order:
+			var p := 2 if car=="p" else 0
+			days.append(s.day if p else -s.day)
+			assert(s.book_pair(p,2-p) and s.serve(2))
+			var fare: int = s.quote()
+			assert(s.dispatch(true,false,true)==fare and s.mailbag.post.dates==days)
+			assert(s.save_game(SLOT,1)==OK)
+			s = Service.new()
+			assert(s.try_restore(SLOT)==1 and s.mailbag.post.dates==days and s.mailbag.total()==1)
+			if s.mailbag.post.counts()[int(p==0)]==2:
+				assert(s.book_pair(p,2-p) and s.serve(2) and s.dispatch(true,false,true)>0)
+				assert(s.mailbag.post.dates==days)
+		for bad in [[1,2,3],[1,-1],[2,1],["1"],[0],[s.day],[-s.day],[-days[0]]]:
+			var copy = preload("res://hill_post.gd").new()
+			copy.restore(s,bad)
+			assert(copy.dates.is_empty())
 	return true

@@ -836,8 +836,8 @@ func configure():
 # Small camera moves within the booking hall should not resize shadow
 # maps. Keep the whole line lit when riding through this same volume.
 const DEPOT_BOUNDS := AABB(Vector3(-4.9,.35,3.4),Vector3(6.9,1.85,2.95))
-# The four portraits on the raised shelf, including the seed exchange.
-const PLAZA_BOUNDS := AABB(Vector3(-5.,2.5,-16.),Vector3(10.,1.5,3.5))
+# The plaza portraits, including the seed exchange and post office.
+const PLAZA_BOUNDS := AABB(Vector3(-7.,2.5,-16.),Vector3(12.,1.5,3.5))
 enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD }
 var shadow_range := -1
 var shadow_tier := -1
@@ -1276,7 +1276,7 @@ func _unhandled_input(event):
 			if desk.page=="trade_order":
 				desk.open("canyon_letter")
 				return
-			if desk.page in ["canyon_bag","canyon_letter"]:
+			if desk.page in ["hill_post","canyon_bag","canyon_letter"]:
 				desk.open("canyon_bag" if desk.page=="canyon_letter" else "canyon")
 				return
 			if desk.page in ["playbill","reviews","review"]:

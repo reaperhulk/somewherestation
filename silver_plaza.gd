@@ -33,6 +33,8 @@ func courtyard():
 		var x := flora.rng.randf_range(-7.8,7.8)
 		var z := flora.rng.randf_range(-3.8,3.8)
 		if absf(x)<6. and z> -2. and (z<2.38 or absf(x)<1.66): continue
+		# Leave the post office pad clear, including the writer’s step.
+		if x< -6. and z>-.65 and z<1.55: x = -7.74
 		var r := flora.rng.randf_range(.22,.85)
 		flora.plant(SQUARE+Vector3(x,-.035,z),r,r,[2,3,5,4][i%4])
 	add_child(flora)

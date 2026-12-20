@@ -7,6 +7,8 @@ const Plaza = preload("res://silver_plaza.gd")
 var stage := -1
 const Bench = preload("res://seed_bench.gd")
 var bench: Bench
+var post: Node3D
+var post_days := []
 var waiting := -1
 var guests := 0
 var town: Plaza
@@ -27,6 +29,14 @@ func build(game):
 	lift.build()
 
 func settle(s, dusk: float):
+	var office = s.mailbag.post
+	if post_days!=office.dates:
+		post_days = office.dates.duplicate()
+		if post: post.free()
+		if post_days.size():
+			post = preload("res://post_counter.gd").new()
+			add_child(post)
+			post.build(office)
 	if not bench and s.seeds.dates.size(): bench = Bench.new()
 	if bench: bench.settle(self,s.seeds.dates.size(),true)
 	if stage==s.stamps[2] and waiting==s.charter.held[2] and guests==s.exchange.lineup(): return

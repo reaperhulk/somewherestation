@@ -1347,6 +1347,7 @@ func check_lanterns(game) -> bool:
 		var chart = game.desk.ride_map
 		var square := preload("res://silver_plaza.gd").SQUARE
 		for target in [chart.WEST,chart.EAST,chart.LIFT,game.view_book.CLINIC_FOCUS,
+				preload("res://hill_post.gd").FOCUS,
 				preload("res://seed_bench.gd").CLINIC+Vector3.UP*.712,
 				preload("res://fountain.gd").CENTER+Vector3.UP*.82,
 				square+Vector3(0,1.14,.42)]:

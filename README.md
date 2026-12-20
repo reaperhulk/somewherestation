@@ -202,6 +202,19 @@ The trip pays both fares once, advances one day and records the service in the r
 
 Choose **Listen to Two Postmarks** on the timetable to hear the train’s two-step. Listen for the cornet picking up the guitar phrase after Red Bluff. Both stops have a pause for the bell.
 
+### A post office for Silver Bend
+
+After the dedication, open **A → Canyon Mail → Hill post office**. Lucía wants the lift man to stop carrying the town’s letters in his hat. Choose which pair to book, fill the tender and run the Mail. The first delivery sets the color of the striped awning and counter for the rest of the game.
+
+| Silver Bend receives | Red Bluff receives | First trip | Second trip | Color if first |
+| --- | --- | --- | --- | --- |
+| Passengers | Freight | Lucía, the sorting clerk | A letter writer | Blue |
+| Freight | Passengers | Pigeonholes | Parcel scales | Red |
+
+You can make the four trips in any order. The counter changes when the lift stop begins. Reopen **Hill post office** to read the dated reports or choose **Visit the post office** to see the counter beside the fountain. Both routes keep their regular fares. Once a route has delivered its two contributions, use the other route to finish the office.
+
+A matching Canyon Mail trip can deliver a sealed letter and help the office on the same day. Local trains, ordinary westbound runs, donations and timed photographs leave the office unchanged.
+
 ### A Letter in Three Hands
 
 Open **A → Canyon Mail → Mailbag** and pick an exchange. Read the note and choose **Seal the letter**. Book both fares, fill the tender and choose **Send by Canyon Mail**. The boxcar carries the enclosed item to the address on the letter. Each reply travels the opposite way, so you need the Copper Hotel to finish the exchanges.

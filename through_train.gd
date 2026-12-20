@@ -179,6 +179,8 @@ static func mail_page(ui):
 	if mail_ready(s): label += "    +$%d"%s.quote()
 	ui.button(ui.sheet,label,ui.game.run_mail,ui.RED).disabled = not mail_ready(s)
 	var bag = s.mailbag
+	if s.celebrated:
+		ui.button(ui.sheet,"Hill post office    /    %d of 4"%bag.post.dates.size(),ui.open.bind("hill_post"))
 	var caption := "Mailbag    /    %d of 12 letters"%bag.total()
 	if bag.selected>=0:
 		caption = "Mailbag    /    "+bag.address(s,bag.selected,bag.dates[bag.selected].size())

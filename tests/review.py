@@ -73,7 +73,7 @@ sections = {
     "Silver Bend": "bend-bell bend-pipes bend-chen silver-0-1 silver-1-0 silver-ticket steps-call steps-bell steps-reply steps-trio silver-1-2 fountain-pipes clinic-light silver-stop silver-2-0 fountain-water silver-2-1 silver-3-0 silver-layout",
     "The request book": "school-book school-clues school-match school-ride school-letter",
     "The Little Limited": "little-first little-book little-last little-start little-side little-night",
-    "The Canyon Mail": "canyon-map-0 canyon-map-1 canyon-ticket-0 canyon-ticket-1 canyon-west-0 canyon-west-1 canyon-lift-0 canyon-lift-1 canyon-top-0 canyon-top-1",
+    "The Canyon Mail": "canyon-map-0 canyon-map-1 canyon-ticket-0 canyon-ticket-1 canyon-west-0 canyon-west-1 canyon-lift-0 canyon-lift-1 canyon-top-0 canyon-top-1 hill-ticket hill-counter-0 hill-letters hill-counter-3",
     "A Letter in Three Hands": "bag-first mail-cart mail-runner mail-dock mail-lift bag-change bag-ready bag-replies letter-solo bag-trio letter-stage",
     "The signs of Bluff Street": "order-new order-done trade-sign-0 trade-sign-1 trade-sign-2 trade-street",
     "The Valley Limited": "limited-ticket-1 limited-west-1 limited-cut limited-east-1 limited-ticket-0 limited-west-0 limited-east-0 limited-music",
