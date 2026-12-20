@@ -2135,6 +2135,13 @@ func check_shelf(letters,path: String):
 			ui.close()
 			ui.cover.show_cover()
 			assert("The Traveling Shelf" in ui.cover.story_button.text)
+			assert(trip[4] in ui.cover.message.text and "Day %d"%s.day in ui.cover.message.text)
+			var pin: String = s.story_pin
+			s.story_pin = ""
+			ui.cover.update_story()
+			assert(not ui.cover.story_button.visible and ui.cover.message.text==ui.cover.railway_detail)
+			s.story_pin = pin
+			ui.cover.update_story()
 			await capture("resume-shelf")
 			ui.cover.story_button.pressed.emit()
 			assert(ui.page=="pass_trips" and ui.shelf_trip and ui.pass_key==key)

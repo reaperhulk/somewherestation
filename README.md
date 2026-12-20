@@ -25,7 +25,7 @@ On a saved railway, choose **Station notes** on the title screen or press **Esc*
 
 Choose **[Along the line](docs/line-stories.png)** on the first page of Station notes or press **Shift + G** at the depot. Each row shows how far you’ve come and what to do next. Click a row or press the number beside it to pick up where you left off. You can browse without changing your bookings.
 
-Click **Pin** or highlight a row and press **P** to save one story with the railway. Use **P** again to unpin it. The [title screen](docs/story-resume.png) adds a **Resume** button below **Continue railway**. Hover over it to check the next task. At the depot, **Shift + G** puts the keyboard focus on that story, even when other rows have moved.
+Click **Pin** or highlight a row and press **P** to save one story with the railway. Use **P** again to unpin it. The [title screen](docs/story-resume.png) adds a **Resume** button below **Continue railway**. The next task appears under your balance and in the button’s tooltip. If the station recovered a save, the recovery notice takes that space instead. At the depot, **Shift + G** puts the keyboard focus on that story, even when other rows have moved.
 
 After the dedication, pin [Ride the pass](docs/all-seven-lines.png) to follow the nine punches, the return journeys and the newspaper stories with one bookmark. The label changes as you play. If you’ve already finished the pass, look for the name of your current chapter at the bottom of the list.
 
@@ -192,7 +192,7 @@ After the first delivery, choose **Visit the room**. The porch stands behind Edi
 
 Press **V** to save the reading room, posted edition or Pepper as a favorite. Recall it with **7**, **8** or **9**. If another railway has its room in a different town, the view follows the room and keeps your angle. Until the subject is available, the shortcut leaves the camera where it is.
 
-Pin the railway pass under **Shift G** with **P** to follow the story from the title screen. Once the room opens, the pin shows the next writer and the day they ride. After part three it shows which town lends next and where you can send a book. Save with both fares booked to resume at the tender, or with the tender full to resume at **Scenic ride**. After all six deliveries the pin opens your completed shelf.
+Pin the railway pass under **Shift G** with **P** to follow the story from the title screen. Your next action appears below the day and balance without hovering over the button. Once the room opens, the pin shows the next writer and the day they ride. After part three it shows which town lends next and where you can send a book. Save with both fares booked to resume at the tender, or with the tender full to resume at **Scenic ride**. After all six deliveries the pin opens your completed shelf.
 
 **The Traveling Shelf** opens after Pepper’s third installment. Press **B** in the reading room ledger or the finished serial. Your home town lends first. Choose **1** for Red Bluff, **2** for Cottonwood or **3** for Silver Bend as the freight destination. The coach takes a reader home to the lending town. The town receiving the book lends next. Use each cross-town pairing once and finish at home. The planner flags trips that would strand the remaining books. You can take unrelated trains between deliveries. Any matching departure on the indicated line counts, including a sponsored ride. Each trip leaves a bound volume beside Pepper in dispatch order.
 

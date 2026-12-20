@@ -11,6 +11,7 @@ var quit_button: Button
 var elapsed := 0.0
 var fresh := false
 var message: Label
+var railway_detail := ""
 
 func build(ui):
 	desk = ui
@@ -103,6 +104,7 @@ func show_cover():
 		detail = "Recovered the previous autosave.\nDay %d    •    $%d"%[s.day,s.funds]
 	elif game.unreadable:
 		detail = "Couldn’t load either save. Quit to keep the files or start a new railway."
+	railway_detail = detail
 	message = desk.label(column,detail,19)
 	message.custom_minimum_size = Vector2(400,62)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -133,10 +135,15 @@ func show_cover():
 func update_story():
 	if not story_button: return
 	var row: Array = desk.notes.stories.pinned(desk)
+	message.text = railway_detail
 	story_button.visible = not row.is_empty()
 	if story_button.visible:
 		story_button.text = "Resume "+row[0]+"    /    "+desk.notes.stories.progress(row)
 		story_button.tooltip_text = row[4]
+		# Keep the next action visible to keyboard and controller users.
+		# A recovery notice always takes precedence over the story.
+		if not game.recovered and not game.unreadable:
+			message.text = railway_detail.get_slice("\n",0)+"\n"+row[4]
 
 func resume_story():
 	if visible and desk.page=="cover": desk.notes.stories.resume(desk)
