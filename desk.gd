@@ -601,6 +601,9 @@ func update():
 		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
 	if game.at_porch():
 		var music_action := "Space to stop" if game.paper_porch.tune else "Space for The Last Lamp"
+		if game.paper_porch.volumes:
+			if game.paper_porch.playing_books: music_action = "R to stop"
+			elif not game.paper_porch.tune: music_action = "R for music"
 		if game.muted: music_action = "M to unmute"
 		elif not game.porch_music.level: music_action = "Station music off"
 		var lead := "The Reading Room"

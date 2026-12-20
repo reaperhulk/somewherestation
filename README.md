@@ -196,6 +196,8 @@ Press **V** to save the reading room, posted edition or Pepper as a favorite. Re
 
 Visit the room and click a spine to read a passage and the note from the town that borrowed it. Press **B** on the porch to open the latest book. Use **[** and **]** to browse, or **1–6** to pick a volume in delivery order. **Esc** closes the book without moving your camera.
 
+**The Borrowers’ Round** plays on **R** at the porch or in an open book. Each delivery adds two bars in 6/8. Red Bluff picks out a tune on the mandolin, Cottonwood answers on plucked strings and Silver Bend plays the high whistle. The lending town starts each phrase and the receiving town answers. Follow the moving glint along the spines. Press **R** again to stop or **Space** on the porch to switch to the waltz. [Listen to a complete circuit from Cottonwood](docs/traveling-shelf.wav). The same Node script as *The Last Lamp* builds both sets of recordings.
+
 **The Last Lamp** is a waltz for the room. Press **Space** while visiting to start or stop. Each delivery adds a two-measure phrase in the order the replies arrived. Watch for the glint on the mirror, bench or lamp. When the room opens, the host adds two final measures under the newspaper. Six letter orders and three endings give 18 complete performances. The [Cottonwood recording](docs/last-lamp.wav) plays the bench, lamp and mirror in that order.
 
 The game loads the stereo phrases only on request. Station music and mute apply. Leaving the close-up stops this performance without interrupting a new song. Run `node tests/last_lamp.mjs` from the repository root to rebuild the 24 kHz bank and the 15-second example.

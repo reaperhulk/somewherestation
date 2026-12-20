@@ -271,15 +271,25 @@ func score(book) -> Array:
 	if parts.size()==3: parts.append(3+book.room.host)
 	return parts
 
-func toggle(game):
+# Phrase ids follow the six directed fares, skipping the diagonal.
+const BOOK_PAIRS := [1,2,3,5,6,7]
+var playing_books := false
+
+func toggle(game,books := false):
+	if books and not volumes: return
 	if tune:
+		var same := books==playing_books
 		stop(game)
-		return
+		if same: return
 	var player = game.porch_music
 	if not game.at_porch() or player.unavailable(game): return
-	order = score(game.service.register.proof.press.copy_61)
+	if books:
+		order = []
+		for key in volumes: order.append(BOOK_PAIRS.find(key))
+	else: order = score(game.service.register.proof.press.copy_61)
 	if not order: return
-	var source: AudioStreamWAV = load("res://audio/last_lamp.wav")
+	playing_books = books
+	var source: AudioStreamWAV = load("res://audio/traveling_shelf.wav" if books else "res://audio/last_lamp.wav")
 	var bank := source.data
 	var pcm := PackedByteArray()
 	for part in order:
@@ -298,7 +308,7 @@ func illuminate(seconds: float):
 	var index := clampi(floori(seconds/LENGTH),0,order.size()-1)
 	if index==phrase: return
 	phrase = index
-	material_override.set_shader_parameter("solo",int(order[index]))
+	material_override.set_shader_parameter("solo",6+index if playing_books else int(order[index]))
 
 func sync(game):
 	var player = game.porch_music
@@ -313,6 +323,7 @@ func stop(game):
 		game.porch_music.silence()
 		game.porch_music.stream = game.porch_music.porch
 	tune = null
+	playing_books = false
 	phrase = -1
 	material_override.set_shader_parameter("solo",-1)
 	game.desk.update()

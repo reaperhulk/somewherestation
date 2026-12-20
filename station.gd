@@ -1575,6 +1575,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page in ["","bookplate"] and at_porch() and event.keycode==KEY_R and not event.alt_pressed and not event.shift_pressed and paper_porch.volumes:
+			paper_porch.toggle(self,true)
+			return
 		if desk.page=="bookplate":
 			var shelf_room = service.register.proof.press.copy_61.room
 			match event.keycode:

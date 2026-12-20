@@ -316,4 +316,5 @@ func read_page(ui):
 	if shelf.size()>1:
 		ui.button(links,"Previous    [",read_book.bind(ui,ui.volume-1))
 		ui.button(links,"Next    ]",read_book.bind(ui,ui.volume+1))
+	ui.button(links,"Music on / off    R",ui.game.paper_porch.toggle.bind(ui.game,true),ui.GREEN).disabled = ui.game.porch_music.unavailable(ui.game)
 	ui.button(links,"Close book    /    Esc",ui.close,ui.INK)
