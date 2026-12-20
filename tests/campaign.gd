@@ -3103,6 +3103,11 @@ func check_hill_post() -> bool:
 			if s.mailbag.post.counts()[int(p==0)]==2:
 				assert(s.book_pair(p,2-p) and s.serve(2) and s.dispatch(true,false,true)>0)
 				assert(s.mailbag.post.dates==days)
+		assert(s.mailbag.post.order()==order)
+		var song = load(s.mailbag.post.recording())
+		assert(song.resource_path=="res://audio/penny_"+order+".ogg" and not song.loop)
+		assert(absf(song.get_length()-16.)<.01)
+		assert(preload("res://post_cues.gd").STAMPS[order].size()==19)
 		for bad in [[1,2,3],[1,-1],[2,1],["1"],[0],[s.day],[-s.day],[-days[0]]]:
 			var copy = preload("res://hill_post.gd").new()
 			copy.restore(s,bad)

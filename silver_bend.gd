@@ -7,7 +7,8 @@ const Plaza = preload("res://silver_plaza.gd")
 var stage := -1
 const Bench = preload("res://seed_bench.gd")
 var bench: Bench
-var post: Node3D
+const Counter = preload("res://post_counter.gd")
+var post: Counter
 var post_days := []
 var waiting := -1
 var guests := 0
@@ -34,7 +35,7 @@ func settle(s, dusk: float):
 		post_days = office.dates.duplicate()
 		if post: post.free()
 		if post_days.size():
-			post = preload("res://post_counter.gd").new()
+			post = Counter.new()
 			add_child(post)
 			post.build(office)
 	if not bench and s.seeds.dates.size(): bench = Bench.new()
@@ -133,6 +134,7 @@ func watch(game):
 # Follow actual playback through a pause or a skipped frame. Only the
 # three resident players take part. Guests belong to the conducting game.
 func sync(game):
+	if post and not post.hits.is_empty(): post.sync_stamp(game)
 	if game.conductor: return
 	var music = game.porch_music
 	if stage<1 or not music.playing or music.stream!=music.BEND or game.camera.position.distance_squared_to(Plaza.SQUARE)>225.:

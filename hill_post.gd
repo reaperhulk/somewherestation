@@ -41,6 +41,26 @@ func restore(s, data: Variant):
 		received[kind] += 1
 	dates = data.duplicate()
 
+const STAMP := FOCUS+Vector3(-.16,.19,.23)
+const VOICES := [["Harmonica","Flute"],["Guitar","Hammered strings"]]
+
+func order() -> String:
+	var key := ""
+	for d in dates: key += "p" if d>0 else "f"
+	return key
+
+func recording() -> String:
+	return "res://audio/penny_"+order()+".ogg" if dates.size()==4 else ""
+
+func perform(game):
+	if dates.size()!=4 or game.porch_music.unavailable(game): return
+	game.reset_view()
+	game.focus = STAMP
+	game.distance = 2.81
+	game.pitch = .135
+	game.yaw = -.16
+	game.porch_music.begin(game,load(recording()))
+
 func visit(game):
 	game.reset_view()
 	game.focus = FOCUS
@@ -64,11 +84,22 @@ func page(ui):
 		ui.copy("Send the clerk first for blue paint or the pigeonholes first for red. Both routes take the other car to Red Bluff.")
 	else:
 		var received := [0,0]
+		var voices := PackedStringArray()
 		for d in dates:
 			var kind := int(d<0)
 			ui.copy("Day %d    •    "%absi(d)+LINES[kind][received[kind]])
+			voices.append(VOICES[kind][received[kind]])
 			received[kind] += 1
 		ui.button(ui.sheet,"Visit the post office",ui.view.bind(visit.bind(ui.game)))
+		if dates.size()==4:
+			ui.copy("Lucía stamps the letters in delivery order.    "+"  ·  ".join(voices))
+			var music = ui.game.porch_music
+			var row := HBoxContainer.new()
+			ui.sheet.add_child(row)
+			var song = ui.button(row,"Play A Penny a Page",ui.view.bind(perform.bind(ui.game)),ui.RED)
+			song.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			song.disabled = music.unavailable(ui.game)
+			ui.button(row,"Stop music",music.silence)
 	if dates.size()<4:
 		var progress := counts()
 		var key: int = s.manifest[0]*3+s.manifest[1] if s.done&3==3 else -1

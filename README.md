@@ -215,6 +215,14 @@ You can make the four trips in any order. The counter changes when the lift stop
 
 A matching Canyon Mail trip can deliver a sealed letter and help the office on the same day. Local trains, ordinary westbound runs, donations and timed photographs leave the office unchanged.
 
+#### A Penny a Page
+
+After the fourth delivery, open **A → Canyon Mail → Hill post office → Play A Penny a Page**. Lucía stamps the envelopes in time with a 16-second waltz. Each delivery supplies two bars. The sorting clerk brings the harmonica, the letter writer brings the flute, the pigeonholes bring the guitar and the scales bring hammered strings. The instruments take the lead in the order you brought them up the lift. All six arrangements end with the same four beats of the stamp.
+
+The dated reports determine the tune even in an older save with a finished office. Replaying costs no money or railway time. Use **Stop music** on the same page to finish early. The Linux gallery includes the version with freight first and alternating deliveries.
+
+Run `python3 tests/post_music.py` with NumPy and FFmpeg to rebuild the recordings and the stamp timings together. The game loads just the selected recording. Lucía’s hand follows the audio clock and rests when you move away.
+
 ### A Letter in Three Hands
 
 Open **A → Canyon Mail → Mailbag** and pick an exchange. Read the note and choose **Seal the letter**. Book both fares, fill the tender and choose **Send by Canyon Mail**. The boxcar carries the enclosed item to the address on the letter. Each reply travels the opposite way, so you need the Copper Hotel to finish the exchanges.

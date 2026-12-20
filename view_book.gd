@@ -61,6 +61,7 @@ func caption(row: Array) -> String:
 		elif at==WICK_FOCUS: name_text = "Platform lantern"
 		elif at.z>4: name_text = "Depot"
 		elif at.distance_squared_to(preload("res://fountain.gd").CENTER)<1.: name_text = "Silver Bend fountain"
+		elif at==preload("res://hill_post.gd").STAMP: name_text = "Lucía’s counter"
 		elif at==preload("res://hill_post.gd").FOCUS: name_text = "Hill post office"
 		elif at==CLINIC_FOCUS: name_text = "Silver Bend clinic"
 		elif at.z< -11: name_text = "Silver Bend"

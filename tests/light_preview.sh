@@ -18,6 +18,8 @@ ffmpeg -v error -y -i audio/fountain_steps.ogg -b:a 192k -metadata title="The Fo
   -metadata album="Somewhere Station" build/fountain-steps.mp3
 ffmpeg -v error -y -i audio/window_light.ogg -b:a 192k -metadata title="Window Light" \
   -metadata album="Somewhere Station" build/window-light.mp3
+ffmpeg -v error -y -i audio/penny_fpfp.ogg -b:a 192k -metadata title="A Penny a Page" \
+  -metadata album="Somewhere Station" build/penny.mp3
 # The opening score alternates left, right and center for eight replies.
 ffmpeg -v error -y -i audio/echo_call.ogg -i audio/echo_0.ogg -i audio/echo_1.ogg -i audio/echo_2.ogg -i audio/echo_reeds.ogg -i audio/echo_flute.ogg \
   -filter_complex "[1:a]volume='if(lt(mod(t,9),3),0.707946,0)':eval=frame[l];[2:a]volume='if(gte(mod(t,9),6),0.707946,0)':eval=frame[c];[3:a]volume='if(between(mod(t,9),3,6),0.707946,0)':eval=frame[r];[0:a][l][c][r]amix=inputs=4:normalize=0,asplit[original][base];[base][4:a][5:a]amix=inputs=3:weights='1 0.316228 0.251189':normalize=0[guests]" \
