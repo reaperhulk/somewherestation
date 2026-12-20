@@ -2397,6 +2397,17 @@ func loan_view():
 	pitch = .069
 	update_view()
 
+func poster_view():
+	street_view()
+	porch = 0
+	street.show_fair(false)
+	focus = street.posters.FOCUS
+	desk.guide.select(desk.opening_town if desk.opening_town in street.posters.towns else street.posters.towns[0])
+	distance = 2.36
+	yaw = -PI/2+.09
+	pitch = .104
+	update_view()
+
 func toy_view():
 	crate_view()
 	focus = street.toy.focus()

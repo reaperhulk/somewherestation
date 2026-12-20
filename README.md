@@ -760,6 +760,8 @@ For example, invite Inés to Red Bluff. Put Cottonwood passengers and Red Bluff 
 
 Long loads four through six let you send a keepsake to the town that missed each opening. With Inés as the guest, Red Bluff sends apple seeds to Silver Bend. The last town to send its gift gets the closing story.
 
+After the first opening, choose [**West wall**](docs/posters-street.png) to see the [freight office posters](docs/posters.png). Each town gets a permanent spot. The guest changes the picture and the byline. Once a gift leaves, a gold slip records what you sent and where it went. [Another set of guests](docs/posters-alt.png) tells a different story. Click a poster or use **←** and **→** followed by **Return** to read the account or plan the gift. **Esc** takes you back to the wall. Returning players get their prints from the invitations and dates in their save.
+
 Choose **See the pennants** to visit the [wooden train at the freight office](docs/opening-gold.png). Each flag takes the color of the visiting town. A gold pin marks the onward gift. Select a car with the arrow keys and press **U** to read both entries or plan the next journey. **Esc** returns to the train.
 
 ### Answer the letters
@@ -1970,6 +1972,8 @@ The Red Bluff pipes share one turned profile. Each instance swings about its own
 The nine crate labels and their destination tags share one surface and one texture. Each tag uses five vertices and three triangles. A full stack has 81 vertices and 45 triangles. The lettering comes from the town names at the top of the original labels. With the controls hidden, a 1280 × 720 Linux software Vulkan capture stayed at 21 draw calls as the stack went from zero to nine tags. The primitive count rose from 66,560 to 66,587.
 
 The camera skips the crate labels and Gazette print only when the solid depot wall covers their entire bounds. The telegraph poles and wire still draw. A matched 1280 × 720 Balanced capture of the lanterns at dusk went from 47 calls and 136,934 primitives to 41 and 112,390. Four fewer shadow calls account for 24,498 primitives. The two hidden print surfaces account for another 46. This measurement excludes texture sampling cost.
+
+The freight office posters occupy a single surface with two triangles per town and no shadow pass. Each slip extends its poster's lower edge. The prints share one mipmapped atlas and drop out beyond 14 units. Run `python3 tests/opening_prints.py` with Pillow and DejaVu Serif Bold to regenerate all six editions.
 
 The depot wall test now covers all five objects on that layer, including the [wooden railway](docs/town-toy.png), lending shelf and [market pottery](docs/town-pots.png). Each miniature display keeps two meshes with one shared material. Below 180 internal pixels per world unit at the nearest edge of its bounding sphere, the game uses fewer sides on round parts. Zooming back past 210 restores the fine detail. This gap prevents flicker while the camera moves. The three completed collections together use 5,084 triangles up close and 3,500 at a distance. Both versions stay in memory so zooming needs no new geometry.
 

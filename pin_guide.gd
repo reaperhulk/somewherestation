@@ -114,6 +114,10 @@ func at_loans() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch==0 and g.street and g.street.loans and g.focus.is_equal_approx(g.street.loans.FOCUS)
 
+func at_posters() -> bool:
+	var g = ui.game
+	return g.street_mode and g.porch==0 and g.street and g.street.posters and g.focus==g.street.posters.FOCUS
+
 func at_toy() -> bool:
 	var g = ui.game
 	return g.street_mode and g.porch==0 and g.street and g.street.toy and g.street.toy.relays>0 and g.focus==g.street.toy.focus()
@@ -193,6 +197,7 @@ func available() -> bool:
 	if at_marks():
 		return game.distance<=3.4 and absf(angle_difference(game.yaw,game.cars[3].rotation.y))<0.6 and game.pitch<0.5
 	if at_loans(): return game.distance<=2.6 and absf(angle_difference(game.yaw,0.))<0.51 and game.pitch<0.29
+	if at_posters(): return game.distance<=3.5 and absf(angle_difference(game.yaw,-PI/2))<.65 and game.pitch<.45
 	if at_toy(): return game.distance<=2.6 and absf(angle_difference(game.yaw,0.))<0.65 and game.pitch<0.24
 	if at_table(): return game.distance<=4.0 and game.pitch>=0.25 and absf(angle_difference(game.yaw,PI))<0.8
 	if at_stand(): return game.distance<=5.5 and absf(angle_difference(game.yaw,0.))<0.62 and game.pitch<0.8
@@ -225,6 +230,8 @@ func sync():
 		elif at_marks():
 			var marks: Array = ui.game.freight_marks.marks
 			if selected not in range(9) or marks[selected]<0: selected = marks.find_custom(func(pick): return pick>=0)
+		elif at_posters():
+			if selected not in ui.game.street.posters.towns: selected = ui.game.street.posters.towns[0]
 		elif at_loans():
 			if selected not in ui.s.yard.lending.returned: selected = ui.s.yard.lending.returned.back()
 		elif at_counter(): selected = clampi(selected,0,3 if ui.game.scenery.counter.punched else 2)
@@ -281,6 +288,7 @@ func hook(index: int, y := 0.0) -> Vector2:
 	if at_loans():
 		var shelf = g.street.loans
 		return g.camera.unproject_position(shelf.to_global(shelf.CENTERS[index]+Vector3.UP*y))
+	if at_posters(): return g.camera.unproject_position(g.street.posters.center(index)+Vector3.UP*y)
 	if at_toy():
 		var toy = g.street.toy
 		return g.camera.unproject_position(toy.to_global(toy.car(index)+Vector3(0,0.134+y,0.066)))
@@ -326,6 +334,7 @@ func slot(point: Vector2) -> int:
 	if at_copy(): return g.scenery.depot_copy.pick(camera,point)
 	if at_marks(): return g.freight_marks.pick(camera,point)
 	if at_loans(): return g.street.loans.pick(camera,point)
+	if at_posters(): return g.street.posters.pick(camera,point)
 	if at_toy(): return g.street.toy.pick(camera,point)
 	if at_table(): return g.scenery.supper_table.pick(camera,point)
 	if at_bottles():
@@ -460,6 +469,9 @@ func visit(index: int):
 		return
 	if at_marks():
 		ui.read_tag(index)
+		return
+	if at_posters():
+		ui.s.yard.openings.read(ui,index)
 		return
 	if at_toy():
 		var job: int = ui.s.yard.repairs.next_job(ui.s,index)
@@ -613,6 +625,11 @@ func handle(event: InputEvent) -> bool:
 			if at_seals():
 				select(next_seal(selected,-1 if event.keycode==KEY_LEFT else 1))
 				return true
+			if at_posters():
+				var items: Array = ui.game.street.posters.towns
+				var step := -1 if event.keycode==KEY_LEFT else 1
+				select(items[posmod(items.find(selected)+step,items.size())])
+				return true
 			if at_loans():
 				var step := -1 if event.keycode==KEY_LEFT else 1
 				for n in range(1,4):
@@ -698,6 +715,9 @@ func _draw():
 		return
 	if at_loans():
 		draw_tip(ui.s.yard.lending.ITEMS[selected],"Read story",-.07-ui.game.street.loans.CENTERS[selected].y)
+		return
+	if at_posters():
+		draw_tip(ui.s.TOWNS[selected],"Opening days",-.4)
 		return
 	if at_toy():
 		var crew = ui.s.yard.repairs

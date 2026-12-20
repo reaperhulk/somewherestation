@@ -11017,6 +11017,7 @@ func check_opening_days():
 	game.refresh()
 	ui.open_yard()
 	var days = yard.openings
+	assert(not game.street.posters)
 	press("Opening days")
 	assert(ui.opening_town==2 and ui.opening_return=="yard")
 	press("Edith    /")
@@ -11044,10 +11045,44 @@ func check_opening_days():
 		assert(game.moving and game.street.toy.flags==days.pennants())
 		game._process(14.1)
 		assert(days.dates[i]==40+i)
+		var wall = game.street.posters
+		assert(wall.flags==days.pennants() and wall.towns.size()==mini(i+1,3))
+		assert(wall.mesh.get_faces().size()==wall.towns.size()*6)
+		var original = wall.mesh
+		game.street.display_train(yard)
+		assert(wall.mesh==original)
 		ui.open("notes")
 		assert(ui.notes.collect(ui).any(func(item): return item[0]==days.title()))
 		days.read(ui,town)
 		if i==0: await capture("opening-school")
+		if i in [0,5]:
+			press("West wall")
+			game.update_view()
+			assert(ui.guide.at_posters() and ui.guide.selected==town)
+			for spot in 3:
+				var hit: int = ui.guide.slot(ui.guide.hook(spot))
+				assert(hit==(spot if spot in wall.towns else -1))
+				var slip: int = ui.guide.slot(ui.guide.hook(spot,-.32))
+				assert(slip==(spot if days.dates[spot+3] else -1))
+			if i==5:
+				await capture("opening-wall")
+				game.build_shop(1)
+				game.update_view()
+				assert(game.street.posters.flags==days.pennants() and game.street.posters.towns==[0,1,2])
+			case_key(KEY_RIGHT)
+			assert(ui.guide.selected==0)
+			case_key(KEY_ENTER)
+			assert(ui.page=="openings" and ui.opening_town==0)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and ui.guide.at_posters())
+			click_hook(town)
+			assert(ui.page=="openings" and ui.opening_town==town)
+			if i==0:
+				case_key(KEY_ESCAPE)
+				game.reset_view()
+				game.update_view()
+				ui.open("notes")
+				days.read(ui,town)
 		if i==2 or i==5:
 			if i==5: await capture("opening-end")
 			press("See the pennants")

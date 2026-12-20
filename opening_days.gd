@@ -157,8 +157,12 @@ func page(ui):
 		ui.button(actions,"Set aside",choose.bind(ui,-1,-1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var back := HBoxContainer.new()
 	ui.sheet.add_child(back)
+	var wall: bool = ui.guide.at_posters()
 	if pennants():
+		if not wall:
+			ui.button(back,"West wall",ui.view.bind(ui.game.poster_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(back,"See the pennants",ui.view.bind(ui.game.toy_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var where: String = ui.opening_return
-	var label := "Back to the "+("yard" if where=="yard" else ("toy train" if where=="" else "station notes"))
+	var label := "Back to the yard" if where=="yard" else "Station notes"
+	if where=="": label = "Back to the wall" if wall else "Back to the toy train"
 	ui.button(back,label,ui.close if where=="" else ui.open.bind(where),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -52,6 +52,7 @@ const Labels = preload("res://shipping_labels.gd")
 var brands: MeshInstance3D
 var pottery: MeshInstance3D
 var toy: MeshInstance3D
+var posters: MeshInstance3D
 var loans: MeshInstance3D
 var pins: MeshInstance3D
 var tiles: MeshInstance3D
@@ -1136,6 +1137,11 @@ func display_loans(shelf):
 	loans.mount(bits)
 
 func display_train(yard):
+	if yard.openings.pennants():
+		if not posters:
+			posters = preload("res://opening_wall.gd").new()
+			add_child(posters)
+		posters.mount(yard.openings)
 	if not yard.best[0]: return
 	if not toy:
 		toy = preload("res://yard_train.gd").new()
