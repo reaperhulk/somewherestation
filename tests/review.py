@@ -9,8 +9,37 @@ stats = []
 for i, name in enumerate(("Eco", "Balanced", "Ultra")):
     log = (build / (name.lower()+".log")).read_text()
     sample = re.findall(rf"BENCH preset={i} .*peak_calls=(\d+) peak_primitives=(\d+)", log)
+    if len(sample) != 1:
+        raise ValueError(f"Expected one finished {name} camera pass. Run tests/render.sh --presets-only first.")
     (calls, primitives), = sample
     stats.append(f"<div>{name}<span>{calls} calls · {int(primitives):,} primitives</span></div>")
+
+
+def write_page(name, content):
+    page = template.replace("<!-- counters -->", "".join(stats)).replace("<!-- captures -->", "\n".join(content))
+    (build / name).write_text(page)
+
+
+if "--preview" in sys.argv:
+    # This page ships before the campaign has rendered. Never infer its
+    # contents from stale local screenshots or optional movie recordings.
+    assets = [f"view-{tier}-{frame}.png" for tier in range(3) for frame in (12, 57, 102)]
+    assets.extend(["engine.png", "cab.png", "flyer.mp3", "harvest.mp3"])
+    for asset in assets:
+        if not (build / asset).is_file() or not (build / asset).stat().st_size:
+            raise ValueError(f"Missing preview asset {asset}")
+    write_page("preview.html", [
+        '<h2>No. 7 up close</h2><div class="gallery">',
+        '<a href="engine.png"><img src="engine.png" alt="Steam locomotive">Locomotive ↗</a>',
+        '<a href="cab.png"><img src="cab.png" alt="Cab and driving rods">Cab and rods ↗</a></div>',
+        '<h2>On the Orchard Flyer</h2>',
+        '<p>The school flute answers the clinic cornet. After the fourth delivery the children join in with a tin of beans.</p>',
+        '<div class="recording">',
+        '<label>A Pocketful of Seeds<audio controls preload="none" src="flyer.mp3"></audio></label>',
+        '<label>Rattle of the Pods<audio controls preload="none" src="harvest.mp3"></audio></label></div>',
+    ])
+    sys.exit(0)
+
 
 sections = {
     "Around the railway": "diorama sandstone sandstone-arch east-tunnel-eco east-tunnel east-tunnel-ultra trestle creek trackside rail-joint engine pilot pilot-beam headlamp headlamp-ride headlamp-dusk spark-arrestor boiler-jacket valve-chest engine-bell-0 engine-bell-1 driving-wheels rods-moving engineer engineer-cap cab-roof valley-railway fireman-cap crew-wave cab cylinder-steam fireman express wick-day wick-dusk clock-parked clock-day clock-dusk keeper-waiting baggage-cart trunk-ends keeper-waving keeper-signal keeper-fold keeper-lowering keeper-blink keeper-dusk ticket-window ticket-window-dusk goods-door goods-door-dusk goods-door-town mail-slots oil-lamp lamp-chimney lamp-orbit lamplight",
@@ -197,5 +226,4 @@ for heading, names in sections.items():
         title = name.replace("-", " ").capitalize()
         gallery.append(f'<a href="{path.name}"><img loading="lazy" src="{path.name}" alt="">{title}</a>')
     gallery.append("</div>")
-page = template.replace("<!-- counters -->", "".join(stats)).replace("<!-- captures -->", "\n".join(gallery))
-(build / "index.html").write_text(page)
+write_page("index.html", gallery)

@@ -5,11 +5,19 @@ mkdir -p build
 render_desk() {
   local log=$1
   shift
-  godot --audio-driver Dummy --resolution 1280x720 -s tests/desk.gd -- --integration --pictures "$@" 2>&1 | tee "$log"
+  godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/desk.gd -- --integration --pictures "$@" 2>&1 | tee "$log"
   grep -q "Desk tests passed" "$log"
   if grep -q "ERROR:" "$log"; then exit 1; fi
 }
-if (( $# )); then
+render_gallery() {
+  render_desk build/town.log
+  python3 tests/review.py
+}
+if [[ ${1:-} == --gallery-only ]]; then
+  render_gallery
+  exit 0
+fi
+if (( $# )) && [[ $1 != --presets-only ]]; then
   views=()
   for view in "$@"; do views+=("--view=$view"); done
   render_desk build/selected.log "${views[@]}"
@@ -25,8 +33,10 @@ for preset in eco balanced ultra; do
   done
   index=$((index+1))
 done
-godot --audio-driver Dummy --resolution 1280x720 -- --portrait 2>&1 | tee build/portrait.log
+godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -- --portrait 2>&1 | tee build/portrait.log
 if grep -q "ERROR:" build/portrait.log; then exit 1; fi
 test -s build/engine.png
-render_desk build/town.log
-python3 tests/review.py
+test -s build/cab.png
+if [[ ${1:-} != --presets-only ]]; then
+  render_gallery
+fi
