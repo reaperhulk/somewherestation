@@ -133,3 +133,65 @@ func broadsheet():
 		for j in 8:
 			var width := .121 if j%4==3 else .153
 			plank(Vector3(.055+i*.184+(width-.153)*.5,1.229-j*.033,.155),Vector3(width,.018 if not j else .009,.002),"693c26")
+
+# The Last Lamp. Splice only when requested. A different song may take
+# over the station player while the room is still in view.
+const STRIDE := 90000*4
+const LENGTH := 3.75
+var tune: AudioStreamWAV
+var order := []
+var phrase := -1
+var latency := 0.
+
+func score(book) -> Array:
+	var parts := []
+	for i in book.room.days.size():
+		parts.append(book.room.ticket(book,i)/3)
+	if parts.size()==3: parts.append(3+book.room.host)
+	return parts
+
+func toggle(game):
+	if tune:
+		stop(game)
+		return
+	var player = game.porch_music
+	if not game.at_porch() or player.unavailable(game): return
+	order = score(game.service.register.proof.press.copy_61)
+	if not order: return
+	var source: AudioStreamWAV = load("res://audio/last_lamp.wav")
+	var bank := source.data
+	var pcm := PackedByteArray()
+	for part in order:
+		pcm.append_array(bank.slice(part*STRIDE,(part+1)*STRIDE))
+	tune = AudioStreamWAV.new()
+	tune.mix_rate = source.mix_rate
+	tune.stereo = true
+	tune.format = AudioStreamWAV.FORMAT_16_BITS
+	tune.data = pcm
+	latency = AudioServer.get_output_latency()
+	player.begin(game,tune)
+	illuminate(0.)
+	game.desk.update()
+
+func illuminate(seconds: float):
+	var index := clampi(floori(seconds/LENGTH),0,order.size()-1)
+	if index==phrase: return
+	phrase = index
+	material_override.set_shader_parameter("solo",int(order[index]))
+
+func sync(game):
+	var player = game.porch_music
+	if not game.at_porch() or player.stream!=tune or not player.playing or player.unavailable(game):
+		stop(game)
+		return
+	illuminate(player.get_playback_position()+AudioServer.get_time_since_last_mix()-latency)
+
+func stop(game):
+	if not tune: return
+	if game.porch_music.stream==tune:
+		game.porch_music.silence()
+		game.porch_music.stream = game.porch_music.porch
+	tune = null
+	phrase = -1
+	material_override.set_shader_parameter("solo",-1)
+	game.desk.update()

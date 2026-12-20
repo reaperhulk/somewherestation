@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform float dusk;
 uniform bool lit;
+uniform int solo = -1;
 uniform vec3 flame;
 uniform sampler2D horizon : repeat_enable, filter_linear;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
@@ -47,4 +48,14 @@ void fragment() {
 	vec3 delta = p-flame;
 	float pool = 1./(1.+6.*dot(delta,delta));
 	EMISSION += ALBEDO*(.15+(lit ? vec3(1.,.55,.23)*pool*(.38+2.18*dusk) : vec3(0.)));
+	// Outline the furniture in score order. The host's coda lights the page.
+	if (solo>=0) {
+		bool mirror = p.x<-.13 && p.x>-.84 && p.y>.93 && p.y<1.73 && p.z>.1265;
+		bool seat = abs(p.x)<.86 && p.y>.17 && p.y<.9 && p.z>.17;
+		bool lamp = abs(p.x-.764)<.182 && p.y>.86 && p.y<1.5 && p.z>.1265;
+		bool page = p.x>-.056 && p.x<.529 && p.y>.959 && p.y<1.69 && p.z>.1265;
+		if ((solo==0 && mirror) || (solo==1 && seat) || (solo==2 && lamp) || (solo>=3 && page)) {
+			EMISSION += (vec3(.076,.029,.007)+ALBEDO*.54)*vec3(1.,.73,.42);
+		}
+	}
 }

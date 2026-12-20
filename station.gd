@@ -1532,8 +1532,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page=="" and at_porch() and event.keycode==KEY_U and not event.alt_pressed and not event.is_command_or_control_pressed():
-			desk.open("reading_room")
+		if desk.page=="" and at_porch() and event.keycode in [KEY_U,KEY_SPACE] and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode==KEY_U: desk.open("reading_room")
+			else: paper_porch.toggle(self)
 			return
 		if desk.page=="" and reading_issue() and event.keycode in [KEY_U,KEY_SPACE] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_SPACE: turn_reply()
@@ -3490,7 +3491,8 @@ func update_view():
 		desk.update()
 	if porch_hint!=at_porch():
 		porch_hint = at_porch()
-		desk.update()
+		if not porch_hint and paper_porch and paper_porch.tune: paper_porch.stop(self)
+		else: desk.update()
 	if board_hint!=at_board():
 		board_hint = at_board()
 		desk.update()
@@ -3577,6 +3579,7 @@ func _process(delta):
 	if waltz: waltz.sync(self)
 	if scenery.counter.song: scenery.counter.sync_song(self)
 	if timetable and timetable.tune: timetable.sync(self)
+	if paper_porch and paper_porch.tune: paper_porch.sync(self)
 	if service.relay.performance: service.relay.sync(porch_music,cars[1].bunker)
 	if special is FirstBells:
 		special.advance(delta)

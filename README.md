@@ -188,6 +188,10 @@ The readers go home in the order they wrote back. Send the barber’s mirror, Mr
 
 After the first delivery, choose **Visit the room**. The porch stands behind Edith’s reading room, the school or the clinic. The mirror catches the painted sky as you orbit, and the blue lamp lights the page at dusk. The front page goes up when the last furnishing arrives. Press **H** for a clear view and **U** to return to the ledger.
 
+**The Last Lamp** is a waltz for the room. Press **Space** while visiting to start or stop. Each delivery adds a two-measure phrase in the order the replies arrived. Watch for the glint on the mirror, bench or lamp. When the room opens, the host adds two final measures under the newspaper. Six letter orders and three endings give 18 complete performances. The [Cottonwood recording](docs/last-lamp.wav) plays the bench, lamp and mirror in that order.
+
+The game loads the stereo phrases only on request. Station music and mute apply. Leaving the close-up stops this performance without interrupting a new song. Run `node tests/last_lamp.mjs` from the repository root to rebuild the 24 kHz bank and the 15-second example.
+
 The furnished porch uses one 1,786-triangle surface with no shadow pass. It drops out of distant views. Run `xvfb-run -a bash tests/render.sh --newspaper-only` to capture the three sites in daylight and at dusk. Linux CI publishes those six views and four booking pages in `Linux-reading-rooms`.
 
 From the next day on, a rotating reader pays **$8 extra** for a coach home and freight to the reading room. The order repeats every three days even if you skip a fare. Open the room and choose **Today** to see the train, or book the same pair on any regular service. The bonus appears in the quote and the train register. Photographs and donations pause room deliveries and exclude the bonus.

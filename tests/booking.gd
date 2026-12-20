@@ -1833,6 +1833,23 @@ func check_pass_trips():
 		assert(game.paper_porch.host==1 and game.paper_porch.loads==[2,6,7][i])
 		press("Visit the room")
 		assert(game.at_porch() and ui.page=="")
+		var lamp_player = game.paper_porch
+		assert(lamp_player.score(letters)==[[1],[1,2],[1,2,0,4]][i])
+		game.muted = true
+		case_key(KEY_SPACE)
+		assert(not lamp_player.tune)
+		game.muted = false
+		case_key(KEY_SPACE)
+		assert(lamp_player.tune and game.porch_music.stream==lamp_player.tune)
+		assert(lamp_player.tune.mix_rate==24000 and lamp_player.tune.stereo)
+		assert(lamp_player.tune.get_length()==lamp_player.order.size()*3.75)
+		for part in lamp_player.order.size():
+			lamp_player.illuminate(part*3.75+.1)
+			assert(lamp_player.material_override.get_shader_parameter("solo")==lamp_player.order[part])
+		await create_timer(.24).timeout
+		case_key(KEY_SPACE)
+		assert(not lamp_player.tune and not game.porch_music.playing)
+		assert(lamp_player.material_override.get_shader_parameter("solo")==-1)
 		case_key(KEY_U)
 		assert(ui.page=="reading_room")
 		var prior: Mesh = game.paper_porch.mesh
@@ -1873,6 +1890,9 @@ func check_porches(letters):
 				bits |= 1<<(room.ticket(letters,step)/3)
 				assert(game.paper_porch.loads==bits)
 				assert(game.paper_porch.material_override.get_shader_parameter("lit")==bool(bits&4))
+			var score: Array = game.paper_porch.score(letters)
+			assert(score.slice(0,3)==[letters.ROUTES[ordering][1],letters.ROUTES[ordering][2],letters.ROUTES[ordering][0]])
+			assert(score[3]==site+3)
 		game.refresh()
 		game.porch_view()
 		var display = game.paper_porch
@@ -1890,6 +1910,12 @@ func check_porches(letters):
 			game.lighting()
 			assert(display.material_override.get_shader_parameter("dusk")==float(night))
 			await capture("reading-%d-%d"%[site,night])
+	case_key(KEY_SPACE)
+	assert(game.paper_porch.tune)
+	await create_timer(.24).timeout
+	game.reset_view()
+	game.update_view()
+	assert(not game.paper_porch.tune and not game.porch_music.playing)
 	room.host = old_host
 	letters.route = old_route
 	room.days = old_days
