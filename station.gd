@@ -30,6 +30,7 @@ var semaphores := preload("res://semaphores.gd").new()
 var path := Curve3D.new()
 const Bluff = preload("res://red_bluff.gd")
 var bluff: Bluff
+var landing: MeshInstance3D
 const Cottonwood = preload("res://cottonwood.gd")
 var cottonwood: Cottonwood
 const Branch = preload("res://branch.gd")
@@ -1134,6 +1135,10 @@ func refresh():
 		add_child(bluff)
 		bluff.build(self)
 		scenery.scatter.open_west()
+	if not moving and service.ferry.dates.size()==4 and not landing:
+		landing = preload("res://ferry_landing.gd").new()
+		add_child(landing)
+		landing.mount(self)
 	if bluff and not moving:
 		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 		bluff.mount_halt(service,evening)
@@ -2833,6 +2838,7 @@ func scale_view():
 	fit_band()
 	fit_displays()
 	fit_garden()
+	if landing: landing.fit(camera.position)
 	if bluff and bluff.party: bluff.party.fit_puppy(camera.position)
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 
@@ -2986,8 +2992,8 @@ func update_view():
 		view_distance = lerpf(distance,5.26 if at<3.65 else 6.05,weight)
 	var riding_east := east!=null and east.active and follow and not (pilot_mode or cab_view or running_gear)
 	if east:
-		var landing := not follow and desk.ride_map.near_dock(focus,desk.ride_map.EAST) and distance<12.
-		east.landing_light.visible = (riding_east or landing) and east.unloading(east_t)
+		var at_dock := not follow and desk.ride_map.near_dock(focus,desk.ride_map.EAST) and distance<12.
+		east.landing_light.visible = (riding_east or at_dock) and east.unloading(east_t)
 	if riding_east:
 		# Clear the high bank over the creek, then ease down to the platform.
 		var rim := smoothstep(26.,31.,focus.x)
@@ -3065,6 +3071,7 @@ func update_view():
 	fit_band()
 	fit_displays()
 	fit_garden()
+	if landing: landing.fit(camera.position)
 	if bluff and bluff.party: bluff.party.fit_puppy(camera.position)
 	if flats: flats.fit_tower(camera,pixels_at_unit_depth)
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
@@ -3119,6 +3126,7 @@ func advance_light(delta: float):
 func _process(delta):
 	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
+	if desk.switch_panel and desk.switch_panel.ringing: desk.switch_panel.advance(delta)
 	if flats:
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)

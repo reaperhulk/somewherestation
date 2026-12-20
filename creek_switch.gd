@@ -110,6 +110,10 @@ func depart():
 
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
+	if ringing:
+		if event.keycode in [KEY_ESCAPE,KEY_R,KEY_SPACE]: finish_ring()
+		elif event.keycode==KEY_M: ui.game.toggle_sound()
+		return
 	match event.keycode:
 		KEY_1,KEY_LEFT: choose(false)
 		KEY_2,KEY_RIGHT: choose(true)
@@ -204,9 +208,21 @@ func preview(west: bool):
 func ring():
 	if ringing or not telegram.visible or ui.s.ferry.dates.size()!=4: return
 	ringing = true
-	var book = ui.s.ferry
-	for note in book.TUNES[book.foundry-1]:
-		if not telegram.visible or ui.switch_panel!=self: break
-		ui.game.desk_sound(preload("res://audio/atlas_bell.wav"),pow(2.,note/12.))
-		await get_tree().create_timer(.52).timeout
+	hide()
+	var g = ui.game
+	g.landing.elapsed = 0.
+	g.landing.hits = 0
+	g.focus = g.landing.position+Vector3.DOWN*.29
+	g.distance = 2.85
+	g.yaw = -.53
+	g.pitch = .138
+	g.update_view()
+
+func advance(delta: float):
+	if not ui.game.landing.advance(ui.game,delta): finish_ring()
+
+func finish_ring():
 	ringing = false
+	ui.game.landing.rest()
+	show()
+	frame()

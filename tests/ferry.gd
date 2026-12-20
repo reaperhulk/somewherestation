@@ -53,7 +53,31 @@ func run():
 	case_key(KEY_B)
 	case_key(KEY_R)
 	assert(ui.switch_panel.ringing)
+	assert(game.landing and game.landing.foundry==1)
+	var bell = game.landing
+	assert(bell.mesh==bell.close and bell.close.get_surface_count()==1)
+	assert(bell.far.get_faces().size()<bell.close.get_faces().size()/4)
+	assert(bell.far.get_faces().size()<=900)
+	game._process(.26)
+	assert(bell.hits==1)
+	if render:
+		# The clapper shoulder approaches the inside taper at reversal.
+		var turn: Vector4 = bell.get_instance_shader_parameter("swing")
+		var angle := atan2(turn.y,turn.x)-atan2(turn.w,turn.z)
+		for shoulder in [Vector2(.419,.036),Vector2(.447,.044)]:
+			var tip: Vector2 = shoulder.rotated(angle)
+			var gap := lerpf(.129,.214,(tip.x-.33)/.12)-tip.y
+			assert(gap>=0. and gap<.001)
+	await capture("ferry-strike")
+	game._process(4.)
+	assert(game.landing.hits==8)
+	game._process(1.)
+	assert(not ui.switch_panel.ringing and ui.switch_panel.visible)
+	assert(bell.mesh==bell.far or game.camera.position.distance_to(bell.position)<10.5)
 	await capture("ferry-finished")
+	case_key(KEY_R)
+	case_key(KEY_ESCAPE)
+	assert(not ui.switch_panel.ringing and ui.page=="creek_switch")
 	if render:
 		case_key(KEY_ESCAPE)
 		ui.close()
