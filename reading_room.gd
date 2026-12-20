@@ -249,7 +249,7 @@ func restore_shelf(s,data: Variant):
 func lend(ui,dest: int):
 	if ui.page!="shelf" or dest not in range(3) or not ui.PassTrips.available(ui.s): return
 	var key := lender()*3+dest
-	if accepts(key): ui.resume_pass(LINES[key],key)
+	if accepts(key): ui.resume_pass(LINES[key],key,true)
 
 func shelf_page(ui):
 	var s = ui.s

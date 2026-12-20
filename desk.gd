@@ -274,7 +274,8 @@ func ride_offers():
 	elif s.celebrated: resume_pass("",-1)
 	else: open("first_rides")
 
-func resume_pass(train: String,key: int):
+func resume_pass(train: String,key: int,lending := false):
+	shelf_trip = lending
 	pass_target = train
 	pass_key = key
 	open("pass_trips")
@@ -723,7 +724,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
-	shelf_trip = which=="pass_trips" and (page=="shelf" or (page=="pass_trips" and shelf_trip))
+	if which!="pass_trips": shelf_trip = false
 	if chair_music:
 		chair_music.stop()
 		chair_music = null

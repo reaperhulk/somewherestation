@@ -198,6 +198,7 @@ func confirm():
 	if original!=s.manifest or pencil!=s.penciled: return
 	var key: int = fares[selected][indexes[selected]]
 	if key not in preload("res://route_pass.gd").new().fares(desk,selected): return
+	var library: bool = desk.shelf_trip
 	if original!=[key/3,key%3]:
 		if s.reminder()>=0: s.penciled.clear()
 		preload("res://planner.gd").reserve_plan(desk,key,-1,false)
@@ -206,4 +207,4 @@ func confirm():
 		desk.branch_jobs.dispatch(desk,selected)
 		if desk.game.moving: desk.ride_map.toggle_tour()
 		return
-	desk.resume_pass(selected,key)
+	desk.resume_pass(selected,key,library)
