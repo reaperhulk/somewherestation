@@ -1140,6 +1140,8 @@ func refresh():
 		add_child(landing)
 		landing.mount(self)
 		if service.ferry.crossing.best.size()==3: landing.launch()
+	if landing and landing.boat and not (desk.switch_panel and desk.switch_panel.puzzle):
+		service.ferry.market.display(landing.boat,service.day)
 	if bluff and not moving:
 		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 		bluff.mount_halt(service,evening)

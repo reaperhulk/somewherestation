@@ -79,6 +79,7 @@ func run():
 	case_key(KEY_ESCAPE)
 	assert(not ui.switch_panel.ringing and ui.page=="creek_switch")
 	await check_crossing()
+	await check_stalls()
 	if render:
 		case_key(KEY_ESCAPE)
 		ui.close()
@@ -181,3 +182,53 @@ func check_skiff_loads(boat,board):
 	assert(keys.size()==14 and cases==39)
 	boat.cargo([])
 	for shape in 3: assert(boat.batches[shape].visible_instance_count==boat.empty[shape])
+
+func check_stalls():
+	var s = ui.s
+	var market = s.ferry.market
+	for pair in [[0,1],[1,0],[0,2],[2,1],[1,2],[2,0]]:
+		case_key(KEY_D)
+		var board = ui.switch_panel.puzzle
+		assert(board.book==market)
+		if market.slips.size()==1:
+			case_key(KEY_1)
+			assert(board.page==0 and board.boat.selected==["Hen","Roses"])
+			case_key(KEY_ENTER)
+			assert(board.page==-1)
+		if market.slips.size()==3:
+			while board.pair[1]!=0: case_key(KEY_F)
+			assert(board.sail.disabled and "cut off" in board.note.text)
+			await capture("stalls-cut")
+		for k in 2:
+			for step in 3:
+				if board.pair[k]!=pair[k]: case_key([KEY_P,KEY_F][k])
+		assert(not board.sail.disabled and board.boat.selected==market.cargo(pair))
+		await capture("stalls%d"%market.slips.size())
+		var day: int = s.day
+		case_key(KEY_ENTER)
+		assert(not game.moving and s.manifest==pair and s.done==7)
+		var total: int = s.funds+s.quote()
+		case_key(KEY_ENTER)
+		assert(game.moving and market.slips.back()==[day]+pair)
+		assert(s.funds==total and not market.signing)
+		game._process(40.)
+		assert(not game.moving)
+		ui.work_switch()
+		case_key(KEY_B)
+	assert(game.landing.boat.selected==["Hen","Roses"])
+	case_key(KEY_D)
+	var page = ui.switch_panel.puzzle
+	assert(page.page==5)
+	await capture("stalls-done")
+	for i in 6:
+		case_key(KEY_ENTER)
+		assert(page.page==i and page.boat.selected==market.cargo(market.slips[i].slice(1)))
+		await capture("stalls-slip%d"%i)
+	case_key(KEY_ESCAPE)
+	assert(game.landing.boat.selected==["Hen","Roses"])
+	case_key(KEY_C)
+	case_key(KEY_ESCAPE)
+	assert(game.landing.boat.selected==["Hen","Roses"])
+	for i in 7:
+		market.display(game.landing.boat,s.day+i)
+		assert(game.landing.boat.selected==market.cargo(market.slips[i%6].slice(1)))

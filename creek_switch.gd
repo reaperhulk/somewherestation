@@ -4,6 +4,7 @@ extends PanelContainer
 var ui
 var stack := VBoxContainer.new()
 var puzzle
+var market: Button
 var board: Button
 var detail := false
 var inspect: Button
@@ -126,6 +127,7 @@ func handle(event):
 		KEY_ESCAPE: cancel()
 		KEY_SPACE: toggle_view()
 		KEY_C: crossing()
+		KEY_D: market_day()
 		KEY_B:
 			if wire: toggle_wire()
 		KEY_P,KEY_F:
@@ -176,6 +178,10 @@ func setup_wire(top):
 		board = ui.button(row,"C    The Last Ferry    /    %d of 3"%book.crossing.best.size(),crossing,ui.RED)
 		board.focus_mode = FOCUS_NONE
 		board.size_flags_horizontal = SIZE_EXPAND_FILL
+		market = ui.button(row,"",market_day,ui.GREEN)
+		market.focus_mode = FOCUS_NONE
+		market.size_flags_horizontal = SIZE_EXPAND_FILL
+		update_market()
 		return
 	for i in 2:
 		var pick = ui.button(row,"",cycle.bind(i))
@@ -228,6 +234,17 @@ func ring():
 	g.yaw = -.53
 	g.pitch = .138
 	g.update_view()
+
+func update_market():
+	market.visible = ui.s.ferry.crossing.best.size()==3
+	market.text = "D    Market Day    /    %d of 6"%ui.s.ferry.market.slips.size()
+
+func market_day():
+	if not market or not market.is_visible_in_tree(): return
+	stack.hide()
+	puzzle = preload("res://market_board.gd").new()
+	add_child(puzzle)
+	puzzle.open(self)
 
 func crossing():
 	if not telegram or not telegram.visible or ui.s.ferry.dates.size()!=4: return

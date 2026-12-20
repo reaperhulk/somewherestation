@@ -385,4 +385,36 @@ func check_skiff():
 		var test = preload("res://last_ferry.gd").new()
 		test.restore(invalid)
 		assert(test.pack()==[])
+	# Only departures from the market desk sign a receipt.
+	assert(s.book_pair(0,1) and s.serve(2) and s.dispatch(true)>0)
+	assert(not s.ferry.market.slips)
+	for pair in [[2,1],[1,0],[0,1],[1,2],[2,0],[0,2]]:
+		assert(s.book_pair(pair[0],pair[1]) and s.serve(2))
+		var expected: Array = s.ferry.market.slips+[[s.day]+pair]
+		s.ferry.market.signing = true
+		assert(s.dispatch(pair[0]==0,pair[0]==1,false,false,false,pair[0]==2)>0)
+		assert(s.ferry.market.slips==expected)
+		assert(s.save_game(slot,2)==OK)
+		s = preload("res://service.gd").new()
+		assert(s.restore(slot)==2 and s.ferry.market.slips==expected)
+	for bad in [null,[[4,0,1]],[[s.day,1,2]],[[5,0,3]],[[5,0,0]],[[5,"1",0]],[[5,0,1],[5,1,0]],
+			[[5,0,1],[6,2,0]],[[5,0,1],[6,1,0],[7,0,1]],[[5,0,1],[6,1,0],[7,0,2],[8,2,0]]]:
+		var market = preload("res://market_day.gd").new()
+		market.restore(s,bad)
+		assert(market.slips.is_empty())
+	assert(check_trades(preload("res://market_day.gd").new())==18)
 	DirAccess.remove_absolute(slot)
+
+func check_trades(market) -> int:
+	if market.slips.size()==6:
+		assert(market.slips.front()[1]==market.slips.back()[2])
+		return 1
+	var paths := 0
+	for a in 3:
+		for b in 3:
+			if market.problem([a,b])!="": continue
+			market.slips.append([market.slips.size()+5,a,b])
+			paths += check_trades(market)
+			market.slips.pop_back()
+	assert(paths>0)
+	return paths

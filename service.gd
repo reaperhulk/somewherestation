@@ -398,6 +398,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	var train := register.line(self,west,east,canyon,water,flyer,bend)
 	var notes := register.record(self,charges,train,jobs)
 	ferry.deliver(self,train,notes)
+	ferry.market.deliver(self,train,notes)
 	var pip := register.seed_for(town,manifest[1]) if celebrated else -1
 	if east and not (west or flyer or water): seeds.reel.deliver(self,notes)
 	if flyer and east and not west: seeds.deliver(self,notes)
@@ -623,6 +624,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if ferry.dates.size()==4:
 		var trips := ferry.crossing.pack()
 		if trips: data.set_value("station","last_ferry",trips)
+		if ferry.market.slips: data.set_value("station","market_day",ferry.market.slips)
 	if not parcels.ledger.is_empty(): data.set_value("station","bluff_parcels",parcels.ledger)
 	if bluff_street.pipes.count(): data.set_value("station","dock_chimes",bluff_street.pipes.dates)
 	if bluff_street.count(): data.set_value("station","bluff_street",bluff_street.dates)
@@ -812,7 +814,9 @@ func try_restore(path: String) -> int:
 	bluff_street.pipes.restore(self,data.get_value("station","dock_chimes",[]))
 	ferry = preload("res://ferry_bell.gd").new()
 	ferry.restore(self,data.get_value("station","ferry_bell",[]))
-	if ferry.dates.size()==4: ferry.crossing.restore(data.get_value("station","last_ferry",[]))
+	if ferry.dates.size()==4:
+		ferry.crossing.restore(data.get_value("station","last_ferry",[]))
+		ferry.market.restore(self,data.get_value("station","market_day",[]))
 	parcels = preload("res://bluff_parcels.gd").new()
 	parcels.restore(self,data.get_value("station","bluff_parcels",[]))
 	juniper = preload("res://juniper.gd").new()

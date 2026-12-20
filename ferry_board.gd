@@ -161,9 +161,11 @@ func restart():
 func close():
 	boat.moored()
 	boat.visible = book.best.size()==3
+	ui.s.ferry.market.display(boat,ui.s.day)
 	panel.puzzle = null
 	panel.stack.show()
 	panel.board.text = "C    The Last Ferry    /    %d of 3"%book.best.size()
+	panel.update_market()
 	panel.remove_child(self)
 	queue_free()
 	panel.resize_panel()

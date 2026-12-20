@@ -466,6 +466,15 @@ Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/s
 
 Cargo reuses the skiff’s existing box, cylinder and sphere batches. At 720p on Linux software Vulkan, each sampled view kept 16 visible draw calls. The largest increase over the old crate view was 802 visible primitives for the goat and roses. The closer camera reduced shadow calls from 14/19/33 to 5/5/8 in these views. These counts describe the ferry close-up only. They do not predict frame rates on Apple silicon.
 
+### Market Day
+
+After all three crossings, press **Esc** to return to the bell and **D** to open [Market Day](docs/stalls.png). Reopen it from **6 → Work the creek switch → B → D**. Nell takes her hen to Red Bluff, Paco brings his dog to Cottonwood and Ada rides to Silver Bend with her goat. Each needs a trade with both of the other towns.
+
+- **P** changes the coach and **F** changes freight. Try Nell to Red Bluff and roses to Cottonwood. That gives Paco the next coach. Reverse the trade with mail for Nell, or send a pie to Ada.
+- Use all six coach and freight pairs once. The desk warns if a choice would cut off a town. There are 18 ways to finish.
+- **Return** books both fares and fills the tender. Once ready, **Return** departs on the coach’s line. Only a departure from this desk signs a receipt. Other services can run between market days.
+- Click a [dated receipt](docs/stalls-slip.png) or press **1–6** to see the skiff and read what happened. **Return** resumes booking or cycles the finished ledger. After the sixth trade, the moored skiff displays a different pair each railway day in the order you chose.
+
 ### Build Bluff Street
 
 Watch the **6** button for **Invitation**. Open Red Bluff and choose the invitation to read a shopkeeper’s request, check the fare, book both tickets, fill the tender and depart. **Esc** returns to the timetable. Invitations keep existing bookings and respect today’s penciled route when both tickets are empty. After the Copper Hotel opens, the two coach trips get priority. On return, **6 → Read** opens the new shopkeeper’s letter, with a shortcut to visit the storefront.

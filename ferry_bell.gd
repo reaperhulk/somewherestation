@@ -4,6 +4,7 @@ extends RefCounted
 # settlement makes its yoke. Only signed wires enter the daybook.
 var foundry := 0
 var dates := []
+var market := preload("res://market_day.gd").new()
 var signing := false
 var crossing := preload("res://last_ferry.gd").new()
 const TITLES := ["The casting","A wooden yoke","The rope","Across the water"]
