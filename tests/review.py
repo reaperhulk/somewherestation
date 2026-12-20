@@ -24,7 +24,7 @@ if "--preview" in sys.argv:
     # This page ships before the campaign has rendered. Never infer its
     # contents from stale local screenshots or optional movie recordings.
     assets = [f"view-{tier}-{frame}.png" for tier in range(3) for frame in (12, 57, 102)]
-    assets.extend(["engine.png", "cab.png", "office-day.png", "office-dusk.png", "cottonwoods.mp3", "flyer.mp3", "harvest.mp3"])
+    assets.extend(["engine.png", "cab.png", "office-day.png", "office-dusk.png", "cottonwoods.mp3", "listen-door_0.mp3", "listen-door_2.mp3", "flyer.mp3", "harvest.mp3"])
     for asset in assets:
         if not (build / asset).is_file() or not (build / asset).stat().st_size:
             raise ValueError(f"Missing preview asset {asset}")
@@ -38,6 +38,11 @@ if "--preview" in sys.argv:
         '<h2>Through the Cottonwoods</h2>',
         '<p>Listen for the passengers’ harmonica at 0:09, the freight bass at 0:18 and the dulcimer at 0:27 as the tender fills.</p>',
         '<audio controls preload="none" aria-label="Through the Cottonwoods" src="cottonwoods.mp3"></audio>',
+        '<h2>Five Doors West</h2>',
+        '<p>The same train waltz passes two doorways. Listen for Marta’s harmonica and Ramón’s tin whistle after the first bar.</p>',
+        '<div class="recording">',
+        '<label>Map room<audio controls preload="none" src="listen-door_0.mp3"></audio></label>',
+        '<label>Tin shop<audio controls preload="none" src="listen-door_2.mp3"></audio></label></div>',
         '<h2>On the Orchard Flyer</h2>',
         '<p>The school flute answers the clinic cornet. After the fourth delivery the children join in with a tin of beans.</p>',
         '<div class="recording">',
@@ -54,7 +59,7 @@ sections = {
     "Town work": "town-work town-work-more work-ticket work-ready",
     "The traveling players": "players-board players-first players-premiere players-letter players-duet players-return players-muted bill-river bill-spur bill-owl",
     "The stationmaster’s charter": "cover guide practice-first practice-second practice-receipt practice-plan practice-compare office-return office-budget store-route station freight boarding planner compare-charter tomorrow-stamps tomorrow-fares tomorrow-build penciled-arrival penciled-review estimate-office estimate-store estimate-lamps first-receipt log-split log-reunion log-carriage cab-notebook cab-index cab-planner cab-pledge cab-reply cab-inscription cab-complete town letters dedication transfer-ticket night",
-    "Red Bluff line": "west-invite west-marta west-return west-edith west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-doors west-sash west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
+    "Red Bluff line": "west-invite west-marta west-whistle west-return west-edith west-ticket creek-local creek-west creek-passing creek-cab creek-book creek-fan creek-merge west-layout west-dock west-doors west-sash west-ramp west-second-cart west-freight-stop west-steps west-landing west-coach-stop bluff-book bluff-full bluff-street bluff-dusk bluff-shop-0 bluff-shop-1 bluff-shop-2 bluff-shop-3 bluff-shop-4 bluff-layout parcel-senders parcel-connection parcel-book parcel-replies tray-parcel-4 tray-parcel-0 tray-finished tray-letter ten-letters halt-first halt-plan halt-ride halt-full",
     "Cottonwood": "cottonwood-0-1 cottonwood-1-0 cottonwood-1-2 cottonwood-2-0 cottonwood-3-0 cottonwood-dusk east-layout east-views east-booking east-crossing east-steps east-landing east-stop-2 east-ramp east-carts east-stop-3 east-dusk",
     "Orchard Flyer": "flyer-map flyer-note flyer-lift flyer-school flyer-letters harvest-quartet",
     "The seed exchange": "flyer-visits clinic-tins-1 school-tins-1 clinic-tins-2 school-tins-2 clinic-tins-3 school-tins-3 clinic-tins-4 school-tins-4",
@@ -117,10 +122,12 @@ music = [
     ("The Orchard Owl", "bill-owl", "An owl answers the players from the orchard."),
     ("Six Half Gourds", "bill-spur", "The pupils beat out a gallop on hollow gourds."),
     ("Brass at Sundown", "pipes-night", "The flute answers the pipes in the order they reached Red Bluff."),
+    ("Five Doors West", "bluff-dusk", "Each shopkeeper plays a different part against the same full street waltz."),
 ]
 editions = [("Red Bluff · Hammered strings", "Cottonwood · Flute", "Both towns · Duet")] * 3
 orders = ("012", "021", "102", "120", "201", "210")
 editions.append(tuple(" → ".join(("Low D", "A", "High D")[int(k)] for k in order) for order in orders))
+editions.append(("Marta · Harmonica", "Tomás · Plucked bass", "Ramón · Tin whistle", "Edith · Dulcimer", "Elena · Cornet"))
 if any(build.glob("listen-*.mp3")):
     gallery.append('<section id="listen"><h2>Music from the valley</h2><div class="recording">'
                    '<a id="print"><img alt="" id="scene"></a><div>'
@@ -130,7 +137,9 @@ if any(build.glob("listen-*.mp3")):
     gallery.append('</select></label><label>Arrangement<select id="edition">')
     for i, choices in enumerate(editions):
         for j, label in enumerate(choices):
-            stem = f"play_{i}_{j}" if i < 3 else f"brass_{orders[j]}"
+            if i < 3: stem = f"play_{i}_{j}"
+            elif i == 3: stem = f"brass_{orders[j]}"
+            else: stem = f"door_{j}"
             track = build / f"listen-{stem}.mp3"
             if not track.is_file() or not track.stat().st_size:
                 raise ValueError(f"Missing recording {track}")

@@ -101,6 +101,8 @@ jobs:
             build/office-day.png
             build/office-dusk.png
             build/cottonwoods.mp3
+            build/listen-door_0.mp3
+            build/listen-door_2.mp3
             build/flyer.mp3
             build/harvest.mp3
       - name: Render and check the campaign gallery

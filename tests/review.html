@@ -138,11 +138,11 @@ if (document.getElementById('listen')) {
     document.getElementById('scene').alt = song.text;
     document.getElementById('print').href = song.dataset.image+'.png';
     document.getElementById('hint').textContent = song.dataset.hint;
-    cue.textContent = score.value==='3' ? 'Hear the reversed phrase' : 'Hear the last verse';
+    cue.textContent = ({'3':'Hear the reversed phrase','4':'Hear the reply'})[score.value] || 'Hear the last verse';
     listen(false);
   }
   cue.onclick = () => {
-    player.currentTime = score.value==='3' ? 9.7 : 25.6;
+    player.currentTime = ({'3':9.7,'4':10.8})[score.value] || 25.6;
     playScore();
   };
   score.onchange = chooseScore;

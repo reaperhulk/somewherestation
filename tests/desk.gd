@@ -6532,7 +6532,17 @@ func check_west_invitations():
 		press("Fill the tender")
 		assert(s.done==7 and street.pending(s)==i and root.gui_get_focus_owner().text=="Red Bluff line")
 		var fare: int = s.quote()
+		game.record_train = true
 		press("Depart")
+		game.record_train = false
+		var music = game.porch_music
+		var waltz = music.stream
+		assert(music.playing and waltz is AudioStreamSynchronized and waltz.stream_count==2)
+		assert(waltz.get_sync_stream(0)==music.WEST[[0,1,1,1,2][i]])
+		assert(waltz.get_sync_stream(1).resource_path=="res://audio/door_%d.ogg"%i)
+		assert(is_equal_approx(waltz.get_length(),26.) and not waltz.get_sync_stream(1).loop)
+		music.silence()
+		game.silence_train()
 		assert(game.westbound() and game.moving and s.funds==balance+fare)
 		assert(game.bluff.car==(3 if i<3 else 2))
 		game._process(game.bluff.duration+.1)
@@ -6542,12 +6552,22 @@ func check_west_invitations():
 		if i==0: await capture("west-return")
 		press("Read "+street.OWNERS[i])
 		assert(ui.page=="bluff_letter" and ui.bluff_shop==i)
+		if i==2: await capture("west-whistle")
+		press("Five Doors West")
+		assert(music.playing and music.stream.get_sync_stream(1)==waltz.get_sync_stream(1))
+		press("Stop music")
+		assert(not music.playing)
 		ui.close()
 		var file := "user://invites-%d.cfg"%OS.get_process_id()
 		assert(s.save_game(file,1)==OK)
 		var saved = preload("res://service.gd").new()
 		assert(saved.restore(file)==1 and saved.bluff_street.latest(saved.day)==i)
 	assert(street.invitation(s)<0)
+	street.read(ui,0)
+	press("Five Doors West")
+	assert(game.porch_music.stream.get_sync_stream(0)==game.porch_music.WEST[0])
+	press("Stop music")
+	ui.close()
 	game.silence_train()
 	await create_timer(.25).timeout
 
@@ -6801,6 +6821,8 @@ func check_red_bluff():
 		assert(branch.sash.get_shader_parameter("dusk")==game.evening)
 		assert(branch.neighbors.actors.size()==branch.opened)
 		if branch.opened==5:
+			for shop in 5:
+				assert(s.bluff_street.opening_count(shop)==[1,3,4,2,5][shop])
 			var greeted := {}
 			for step in 75:
 				game._process(.2)

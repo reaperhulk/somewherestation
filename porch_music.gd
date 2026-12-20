@@ -8,6 +8,7 @@ const JUNIPER = preload("res://audio/juniper.ogg")
 const EAST = preload("res://audio/schoolhouse.ogg")
 const BEND = preload("res://audio/fountain_steps.ogg")
 const WEST = [preload("res://audio/bluff_0.ogg"),preload("res://audio/bluff_1.ogg"),preload("res://audio/bluff_2.ogg")]
+const DOORS := ["Harmonica","Plucked bass","Tin whistle","Dulcimer","Cornet"]
 const LOCAL = [preload("res://audio/cottonwood.ogg"),preload("res://audio/silver_bend.ogg"),preload("res://audio/ten_letters.ogg")]
 const TITLES := ["Cottonwood    /    Flute","Silver Bend    /    Hammered strings","Ten Letters    /    Duet"]
 var towns := preload("res://town_tunes.gd").new()
@@ -32,8 +33,23 @@ func silence():
 func unavailable(game) -> bool:
 	return game.muted or not level or game.special or game.projection or game.band.playing or game.desk.fiddle or game.desk.page in ["mandolin","sounder","day_off"]
 
-func depart(game, shops: int, halt := false):
-	begin(game,JUNIPER if halt else WEST[2 if shops==5 else (1 if shops>=2 else 0)])
+func depart(game, shops: int, halt := false, shop := -1):
+	if unavailable(game): return
+	if halt:
+		begin(game,JUNIPER)
+		return
+	var backing: AudioStream = WEST[2 if shops==5 else (1 if shops>=2 else 0)]
+	if shop<0:
+		begin(game,backing)
+		return
+	# Only the player whose shop is on the ticket joins the waltz.
+	var waltz := AudioStreamSynchronized.new()
+	waltz.stream_count = 2
+	waltz.set_sync_stream(0,backing)
+	waltz.set_sync_stream_volume(0,-1.)
+	waltz.set_sync_stream(1,load("res://audio/door_%d.ogg"%shop))
+	waltz.set_sync_stream_volume(1,-7.)
+	begin(game,waltz)
 
 func delivery(game):
 	# Charter music follows the stamps earned on this particular train.

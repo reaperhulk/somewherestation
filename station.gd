@@ -537,8 +537,11 @@ func run_west(ride := true, halt := false):
 	elif not Bluff.eligible(service): return
 	desk.close()
 	bluff.start(self,halt)
+	var street = service.bluff_street
+	var shop: int = street.TRAINS.find(service.manifest[0]*3+service.manifest[1])
 	act(3)
-	if (persist or record_train) and moving: porch_music.depart(self,service.bluff_street.count(),halt)
+	if (persist or record_train) and moving:
+		porch_music.depart(self,street.count(),halt,shop if shop>=0 and street.dates[shop] else -1)
 	if ride: engine_view()
 	update_view()
 

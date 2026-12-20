@@ -59,3 +59,9 @@ ffmpeg -v error -y -i audio/harvest_guitar.ogg -i audio/harvest_cornet.ogg \
 ffmpeg -v error -y -i audio/porch.ogg -i audio/porch_reed.ogg -i audio/porch_bass.ogg -i audio/porch_drops.ogg \
   -filter_complex "[1:a]afade=t=in:st=9:d=0.667[r];[2:a]afade=t=in:st=18:d=0.667[b];[3:a]afade=t=in:st=27:d=0.667[d];[0:a][r][b][d]amix=inputs=4:weights='1 0.316228 0.398107 0.251189':normalize=0" \
   -b:a 192k -metadata title="Through the Cottonwoods" -metadata album="Somewhere Station" build/cottonwoods.mp3
+# Keep the same full street backing when switching between the five neighbors.
+for shop in 0 1 2 3 4; do
+  ffmpeg -v error -y -i audio/bluff_2.ogg -i "audio/door_$shop.ogg" \
+    -filter_complex "amix=inputs=2:weights='0.891251 0.446684':normalize=0" \
+    -b:a 192k -metadata title="Five Doors West" -metadata album="Somewhere Station" "build/listen-door_$shop.mp3"
+done

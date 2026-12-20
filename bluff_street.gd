@@ -108,10 +108,25 @@ func read(ui, i: int):
 	ui.bluff_shop = i
 	ui.open("bluff_letter")
 
+func opening_count(i: int) -> int:
+	# The dated letter keeps the arrangement from the night it opened.
+	var doors := 0
+	for day in dates:
+		if day and day<=dates[i]: doors += 1
+	return doors
+
 func note(ui, i: int):
 	ui.heading(SHOPS[i]+"    /    Day %d"%dates[i])
 	ui.label(ui.sheet,"Red Bluff    •    "+OWNERS[i],19,ui.GREEN,true)
 	ui.copy(WORDS[i])
 	ui.s.parcels.replies(ui,i)
 	ui.button(ui.sheet,"Visit the "+SHOPS[i].to_lower(),ui.view.bind(ui.game.bluff_view.bind(i)),ui.RED)
+	var music = ui.game.porch_music
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	var title: String = "Five Doors West    /    "+music.DOORS[i]
+	var play: Button = ui.button(row,title,music.depart.bind(ui.game,opening_count(i),false,i))
+	play.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play.disabled = music.unavailable(ui.game)
+	ui.button(row,"Stop music",music.silence)
 	ui.button(ui.sheet,"Back to Bluff Street",ui.open.bind("bluff_book"),ui.INK)
