@@ -427,6 +427,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		notes.append("Lantern show    •    "+yard.TITLES_ON_GLASS[slide]+"    /    "+yard.INSTRUMENTS[slide])
 	if yard.lending.rides(self,town,manifest[1]): notes.append(yard.lending.deliver(self))
 	if yard.openings.rides(self,town,manifest[1]): notes.append(yard.openings.deliver(self))
+	if yard.openings.atlas.rides(self,town,manifest[1]): notes.append(yard.openings.atlas.deliver(day))
 	var job := yard.repairs.pending(self,town,manifest[1])
 	if job>=0: notes.append(yard.repairs.deliver(self,job))
 	# District delivery clears the pledge before the register is finished.
@@ -629,6 +630,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","yard",yard.pack())
 		if not yard.parked.is_empty(): data.set_value("station","parked",yard.parked)
 		if yard.loads: data.set_value("station","opening_days",yard.openings.pack())
+		if not yard.openings.dates.has(0): data.set_value("station","sunday_atlas",yard.openings.atlas.pack())
 		if yard.short_runs: data.set_value("station","lending",yard.lending.pack())
 		if yard.repairs.dates.count(0)<6:
 			data.set_value("station","switch_crew",yard.repairs.dates)
@@ -831,6 +833,7 @@ func try_restore(path: String) -> int:
 	if scales.count()==9:
 		yard.restore(data.get_value("station","yard",false))
 		if yard.loads: yard.openings.restore(self,data.get_value("station","opening_days",[]))
+		if not yard.openings.dates.has(0): yard.openings.atlas.restore(self,data.get_value("station","sunday_atlas",[]))
 		yard.restore_parked(data.get_value("station","parked",false))
 		yard.lending.restore(yard.short_runs,data.get_value("station","lending",[]))
 		yard.repairs.restore(yard.relays,day,data.get_value("station","switch_crew",[]))

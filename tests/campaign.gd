@@ -3441,6 +3441,58 @@ func check_loads(s) -> bool:
 	assert(check_opening_days(s))
 	return true
 
+func check_atlas(s) -> bool:
+	const Atlas = preload("res://sunday_atlas.gd")
+	var seen := {}
+	for serial in 36:
+		var sheet := Atlas.new()
+		sheet.number = serial
+		assert(not seen.has(sheet.solution()))
+		seen[sheet.solution()] = true
+		var solutions := 0
+		for left in Atlas.ORDERS:
+			for right in Atlas.ORDERS:
+				sheet.board = left+[right[0]+3,right[1]+3,right[2]+3]
+				if sheet.solved(): solutions += 1
+				for step in 4:
+					if sheet.solved(): break
+					sheet.swap_slot(sheet.hint())
+				assert(sheet.solved() and sheet.board==sheet.solution())
+		assert(solutions==1)
+	for chapter in 3:
+		var sheet = s.yard.openings.atlas
+		assert(sheet.number==chapter and sheet.dates.is_empty() and not sheet.sealed)
+		sheet.swap_slot(0)
+		var draft: Array = sheet.pack()
+		assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+		sheet = s.yard.openings.atlas
+		assert(sheet.pack()==draft)
+		sheet.board = sheet.solution()
+		sheet.sealed = true
+		for i in 3:
+			var key: int = sheet.route(i)
+			var before: Array = sheet.pack()
+			s.district.pledge = 0
+			assert(not sheet.rides(s,key/3,key%3))
+			s.district.pledge = -1
+			assert(s.book_pair((key/3+1)%3,key%3) and s.serve(2) and s.dispatch()>0)
+			assert(sheet.pack()==before and sheet.dates.size()==i)
+			assert(s.book_pair(key/3,key%3) and s.serve(2))
+			var fare: int = s.quote()
+			var task: String = sheet.task()
+			assert(s.dispatch()==fare and sheet.dates.size()==i+1)
+			assert(task in " ".join(s.register.entries[0].notes))
+			var after: Array = sheet.pack()
+			assert(s.save_game(SLOT,1)==OK and s.restore(SLOT)==1)
+			sheet = s.yard.openings.atlas
+			assert(sheet.pack()==after)
+		for bad in [null,[],[0,[],true,[],0],[0,[0,0,1,3,4,5],false,[],0],[0,[0,1,2,3,4,5],true,[],0],[0,sheet.solution(),true,[s.day],0],[2,sheet.solution(),true,[1,2,3],0]]:
+			var copy := Atlas.new()
+			copy.restore(s,bad)
+			assert(copy.pack()==Atlas.new().pack())
+		sheet.advance()
+	return true
+
 func check_opening_days(s) -> bool:
 	const Days = preload("res://opening_days.gd")
 	var variants := {}
@@ -3494,6 +3546,7 @@ func check_opening_days(s) -> bool:
 		assert(not variants.has(s.yard.openings.pennants()))
 		variants[s.yard.openings.pennants()] = true
 		assert(s.yard.openings.dates.find(s.yard.openings.dates.max())==3+(5+mask)%3)
+	assert(check_atlas(s))
 	for invalid in [null,[],[[],[],0,0],[[0,-1,-1],[1,0,0,0,0,0],-1,-1],[[1,-1,-1],[1,0,0,1,0,0],-1,-1],[[1,-1,-1],[0,0,0,1,0,0],-1,-1],[[1,-1,-1],[s.day,0,0,0,0,0],-1,-1]]:
 		var copy := Days.new()
 		copy.restore(s,invalid)

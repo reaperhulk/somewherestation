@@ -768,6 +768,16 @@ The first invitation gives you eight seconds of music. Each additional trip adds
 
 Choose **See the pennants** to visit the [wooden train at the freight office](docs/opening-gold.png). Each flag takes the color of the visiting town. A gold pin marks the onward gift. Select a car with the arrow keys and press **U** to read both entries or plan the next journey. **Esc** returns to the train.
 
+### Draw the Sunday atlas
+
+After all six opening-day trips, choose **Sunday atlas** in **Opening days** or **Esc → Station notes**. The pupils need a timetable for three outings. Each [sheet](docs/sunday-puzzle.png) has four clues, three passenger groups and three shipments. Send each group and shipment exactly once. “Before” allows a train in between. “Just before” means consecutive trains. “Immediately before or after” means consecutive trains in either order.
+
+Click a ticket or use the arrow keys and **Return** to swap it with the next ticket in its column. The bottom ticket swaps with the top. Check marks change as you work. **Help me swap one pair** makes a single move toward the answer. You can keep editing or leave and come back to the same draft.
+
+Choose **Print timetable** once all four clues agree. **Preview train** takes the next pairing to the regular planner. Book the train, fill the tender and depart. The groups and their supplies travel alongside your regular passengers and cargo at the usual fare. Donations and unrelated trains leave the printed timetable in place. Each matching departure adds a dated observation to the [map](docs/sunday-finish.png). The planner, errand list and register track each trip.
+
+The first nine trains trace shade, sounds and footpaths. **Draw another sheet** starts a new puzzle. **Bound maps** keeps the [first three illustrated accounts](docs/sunday-book.png) available while you play. There are 36 different timetables before the cycle repeats. The campaign suite checks all 36 possible arrangements for each sheet, including whether repeated hints always lead to its unique solution.
+
 ### Answer the letters
 
 Each stamp unlocks an illustrated letter, including stamps from older saves. Open **Town → Letters from the valley**, choose a numbered request and pick an answer. Once North Row opens, look under **Valley fair and letters** in Town.

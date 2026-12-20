@@ -29,6 +29,8 @@ var scale_return := ""
 var lending_return := "notes"
 var opening_return := "notes"
 var opening_town := 0
+var sunday_cells := []
+var class_leaf := 0
 var repair_return := "notes"
 var seat_index := -1
 var sunday_page := 0
@@ -667,6 +669,7 @@ func open(which: String):
 	logbook = null
 	pass_book = null
 	mandolin = null
+	sunday_cells.clear()
 	var previous := page
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
 	map_return = previous if previous in MAPS and which not in MAPS else ""
@@ -933,8 +936,13 @@ func open(which: String):
 		"lending":
 			if previous!="lending": lending_return = "yard" if previous=="yard" else "notes"
 			s.yard.lending.page(self)
+		"class_book":
+			s.yard.openings.atlas.book(self)
+		"class_map":
+			if previous=="notes": opening_return = "notes"
+			s.yard.openings.atlas.page(self)
 		"openings":
-			if previous!="openings": opening_return = previous if previous in ["yard",""] else "notes"
+			if previous not in ["openings","class_map"]: opening_return = previous if previous in ["yard",""] else "notes"
 			s.yard.openings.page(self)
 		"repairs":
 			repair_return = "yard" if previous=="yard" else "notes"
@@ -1327,7 +1335,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if item is RailwayMap or item is DepartureMap: choices.append_array(item.links)
-		if page in ["openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1383,8 +1391,23 @@ func open(which: String):
 	elif page in ["answer","waybill"] and previous=="freight_tag":
 		for choice in choices:
 			if choice.text.begins_with("Freight tag"): choice.grab_focus()
+	elif page=="class_book":
+		choices[class_leaf].grab_focus()
+	elif page=="class_map" and previous=="class_book":
+		choices[-2].grab_focus()
+	elif page=="class_map" and not s.yard.openings.atlas.sealed:
+		for i in 6:
+			var cell: Button = sunday_cells[i]
+			var across: Button = sunday_cells[(i+3)%6]
+			cell.focus_neighbor_left = cell.get_path_to(across)
+			cell.focus_neighbor_right = cell.get_path_to(across)
+			if i%3>0: cell.focus_neighbor_top = cell.get_path_to(sunday_cells[i-1])
+			if i%3<2: cell.focus_neighbor_bottom = cell.get_path_to(sunday_cells[i+1])
+			else: cell.focus_neighbor_bottom = cell.get_path_to(choices[6])
+		sunday_cells[0].grab_focus()
 	elif page=="openings":
-		choices[opening_town].grab_focus()
+		if previous=="class_map": choices.filter(func(b): return b.text.begins_with("Sunday atlas"))[0].grab_focus()
+		else: choices[opening_town].grab_focus()
 	elif page=="yard" and previous=="openings":
 		for choice in choices:
 			if choice.text.begins_with("Opening days"): choice.grab_focus()

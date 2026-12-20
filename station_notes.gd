@@ -84,6 +84,7 @@ func collect(ui) -> Array:
 	if s.scales.count()==9:
 		var yard = s.yard
 		if yard.loads: entries.append([yard.openings.title(),yard.openings.read.bind(ui,maxi(0,yard.openings.active))])
+		if not yard.openings.dates.has(0): entries.append([yard.openings.atlas.title(),ui.open.bind("class_map")])
 		if yard.short_runs: entries.append([yard.lending.title(),ui.open.bind("lending")])
 		if yard.relays: entries.append([yard.repairs.title(),ui.open.bind("repairs")])
 		if yard.tracks!=yard.GOAL and (yard.index in [yard.EXTRA,yard.TOUR,yard.RELAY,yard.SHORT,yard.LONG_LOAD] or yard.in_progress() or (yard.best[0] and 0 in yard.best)):

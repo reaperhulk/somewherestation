@@ -35,6 +35,7 @@ var guests := [-1,-1,-1]
 var dates := [0,0,0,0,0,0]
 var active := -1
 var invite := -1
+var atlas := preload("res://sunday_atlas.gd").new()
 
 func title() -> String:
 	return "Opening days    /    %d of 6"%(6-dates.count(0))
@@ -159,6 +160,8 @@ func page(ui):
 		var off: bool = ui.game.porch_music.unavailable(ui.game)
 		var song := "West Wall Polka    /    "+("Music off" if off else "Play %d of 6"%(6-dates.count(0)))
 		ui.button(ui.sheet,song,ui.view.bind(ui.game.play_polka),ui.RED).disabled = off
+	if not dates.has(0):
+		ui.button(ui.sheet,atlas.title(),ui.open.bind("class_map"))
 	var back := HBoxContainer.new()
 	ui.sheet.add_child(back)
 	var wall: bool = ui.guide.at_posters()

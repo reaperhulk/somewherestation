@@ -1415,6 +1415,12 @@ func _unhandled_input(event):
 			if desk.page=="lending":
 				desk.open(desk.lending_return)
 				return
+			if desk.page=="class_book":
+				desk.open("class_map")
+				return
+			if desk.page=="class_map":
+				desk.open("openings")
+				return
 			if desk.page=="openings":
 				if desk.opening_return=="": desk.close()
 				else: desk.open(desk.opening_return)
