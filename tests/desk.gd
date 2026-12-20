@@ -6520,6 +6520,22 @@ func check_red_bluff():
 			await capture("west-ticket")
 			press("Visit Red Bluff")
 			await capture("west-dock")
+			if render:
+				game.distance = 7.
+				game.pitch = .14
+				game.yaw = .26
+				game.update_view()
+				await capture("west-doors")
+				game.distance = 10.
+				game.pitch = .24
+				game.yaw = -1.03
+				game.evening = 1.
+				game.lighting()
+				game.update_view()
+				await capture("west-sash")
+				game.evening = 0.
+				game.lighting()
+				game.west_view()
 			ui.west_button.pressed.emit()
 			press("See the whole railway")
 			await capture("west-layout")

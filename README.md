@@ -190,6 +190,8 @@ Turn on both **Sound** and **Station music** to start the dance. Reopen **Shift 
 
 Send survey stakes to Red Bluff and look for four red flags beyond the creek. Building the **general store** extends the model railway west across two new timber trestles. Press **6 → See the whole railway** for both routes or **Visit Red Bluff** for the freight platform. The line appears automatically on existing saves with the store.
 
+At dusk, orbit around the freight house to see the high windows over the trunks. The roof and walls lift away when the ride camera moves onto the platform for unloading. Press **F** to step back and see the building again.
+
 - **4** still dispatches the 14-second local. Use it for a timed Copper Hotel photograph.
 - Book Red Bluff freight and any passengers, fill the tender and choose **6 → Run west**. After you build the **Copper Hotel**, a Red Bluff passenger booking with any freight works too.
 - The longer run takes about 26½ seconds. The camera follows the train and settles on the booked car during a three-second stop. The boxcar gets the dock when both bookings are for Red Bluff. Press **F** to leave the ride camera. The train returns along the original east tunnel track.
@@ -1443,6 +1445,24 @@ Across the 12 daylight and dusk comparisons, visible geometry counts stayed iden
 
 ```sh
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/depot_budget.gd -- --integration
+```
+
+### Red Bluff freight house
+
+The freight house shares the dock’s two batches. Filtered plank joints and weathered tin replace individual boards and raised seams. The new gables, high windows, sliding door hardware and porch trim bring the total to 93 parts, down from 113. Only 22 cast shadows, down from 81. The window material follows dusk without an extra light.
+
+At 800 × 450 under Mesa Vulkan, **Visit Red Bluff** with two Main Street buildings gave these daylight counts against `8da3e34`. Draw calls stayed constant. The table separates visible geometry from the work repeated across the shadow maps.
+
+| Preset | Visible primitives | Shadow primitives | Visible / shadow calls |
+| --- | --- | --- | --- |
+| Eco | 61,462 → 61,222 | 19,840 → 19,132 | 28 / 9 |
+| Balanced | 64,644 → 64,404 | 24,426 → 23,010 | 28 / 11 |
+| Ultra | 66,372 → 66,132 | 53,796 → 50,964 | 28 / 23 |
+
+Run the following after importing to capture five views on each tier and compare the two front windows with the interior light on and off. These counts do not measure shader cost or Apple Silicon frame rates.
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 800x450 -s tests/bluff_budget.gd -- --integration
 ```
 
 ### Branch platforms and dock chimes

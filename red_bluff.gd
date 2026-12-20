@@ -91,6 +91,8 @@ func build(game):
 	depot(model)
 	model.finish(true)
 	deck = model.batches[0].mesh.material
+	depot_glass = model.batches[5].mesh.material
+	depot_glass.set_shader_parameter("dusk",game.evening)
 	for shape in [0,5]: shelter[model.batches[shape]] = deck_end[shape]
 	brush.configure(game.quality)
 	terrain.free()
@@ -187,28 +189,62 @@ func depot(m):
 			m.part(p+Vector3(width*.34*side,.045,-.271),Vector3(.082,.086,.024),m.BRASS,Vector3.ZERO,5)
 		m.part(p+Vector3(0,-.022,-.263),Vector3(.152,.052,.04),m.IRON)
 	for shape in [0,5]: deck_end[shape] = m.groups[shape].size()
-	for i in 33:
-		m.part(base+Vector3((i-16)*.14,1.53,-.45),Vector3(.139,2.35,1.93),"b95331" if i%3 else "ab492d")
+	# Filtered plank joints let the walls and doors share the dock finish.
+	# Fold the seams into the weathered tin, leaving geometry for the
+	# silhouette, joinery and hardware instead of 32 full-length ribs.
+	m.part(base+Vector3(0,1.53,-.45),Vector3(4.62,2.35,1.93),"b95331",Vector3.ZERO,0,45)
+	m.part(base+Vector3(0,1.53,.518),Vector3(4.62,2.35,.019),"b95331",Vector3.ZERO,5,m.DECKING,33)
+	m.part(base+Vector3(0,2.89,0),Vector3(4.62,.48,2.94),"a7482b",Vector3.ZERO,0,45,0)
+	m.part(base+Vector3(0,3.225,0),Vector3(6.04,.086,.17),"884839")
 	for side in [-1,1]:
-		m.part(base+Vector3(0,2.88,.95*side),Vector3(5.98,.13,2.11),m.ROOF,Vector3(.29*side,0,0))
-		for i in 16:
-			m.part(base+Vector3((i-7.5)*.38,2.96,.95*side),Vector3(.032,.035,2.11),"65544a",Vector3(.29*side,0,0),5)
-		m.part(base+Vector3(2.62*side,1.48,1.32),Vector3(.15,2.29,.15),"f5d39c")
-		m.part(base+Vector3(1.57*side,1.66,.55),Vector3(.92,1.21,.09),"edce94")
-		m.part(base+Vector3(1.57*side,1.66,.61),Vector3(.78,1.06,.05),"234049")
-		for k in 3:
-			m.part(base+Vector3(1.57*side,1.32+k*.35,.65),Vector3(.8,.04,.04),"f4d69d")
-		m.part(base+Vector3(1.57*side,1.66,.65),Vector3(.04,1.12,.04),"f4d69d")
-	for side in [-1,1]:
-		m.part(base+Vector3(side*.81,2.55,1.99),Vector3(.072,.32,.071),m.IRON)
+		m.part(base+Vector3(0,2.88,.95*side),Vector3(5.98,.13,2.11),m.ROOF,Vector3(.29*side,0,0),0,4,16*side)
+		m.part(base+Vector3(0,2.535,1.94*side),Vector3(5.98,.123,.09),"67412c",Vector3.ZERO,5)
+		for end in [-1,1]:
+			m.part(base+Vector3(2.97*end,2.827,.95*side),Vector3(.08,.18,2.11),"e3b375",Vector3(.29*side,0,0),5)
+			m.part(base+Vector3(2.29*end,1.51,-.45+.94*side),Vector3(.135,2.33,.139),"f1c487",Vector3.ZERO,5)
+		# A high pair of lights clears the stacked trunks at either end.
+		var end_wall := base+Vector3(2.325*side,1.927,-.45)
+		var turn := Vector3(0,side*PI*.5,0)
+		m.part(end_wall,Vector3(1.403,.869,.104),"e6b87b",turn,5)
+		for offset in [-.32,.32]:
+			m.part(end_wall+Vector3(.065*side,0,offset),Vector3(.629,.752,.039),m.GREEN,turn,5,15)
+		m.part(end_wall+Vector3(.033*side,-.45,0),Vector3(1.51,.087,.193),m.GREEN,turn,5)
+		m.part(end_wall+Vector3(.033*side,.446,0),Vector3(1.51,.118,.16),m.GREEN,turn,5)
+		var post := base+Vector3(2.62*side,0,1.32)
+		m.part(post+Vector3.UP*1.48,Vector3(.15,2.29,.15),"f5d39c",Vector3.ZERO,0,m.PORCH_TRIM)
+		m.part(post+Vector3.UP*.595,Vector3(.214,.51,.214),m.GREEN,Vector3.ZERO,5,m.PORCH_TRIM)
+		m.part(post+Vector3.UP*.875,Vector3(.236,.064,.236),"edbd79",Vector3.ZERO,5)
+		m.part(post+Vector3(-.245*side,2.205,0),Vector3(.105,.69,.1),m.GREEN,Vector3(0,0,.785*side),5,m.PORCH_TRIM)
+		m.part(post+Vector3(0,2.38,0),Vector3(.241,.123,.227),m.GREEN,Vector3.ZERO,5)
+		# Six panes face the track. Keep the outer sill proud of the glass.
+		var window := base+Vector3(1.57*side,1.66,.55)
+		m.part(window,Vector3(.96,1.24,.09),"edce94")
+		m.part(window+Vector3(0,0,.06),Vector3(.869,1.165,.05),"234049",Vector3.ZERO,5,15)
+		m.part(window+Vector3(0,-.61,.05),Vector3(1.066,.088,.204),"f0ce99",Vector3.ZERO,5)
+		m.part(window+Vector3(0,.637,.015),Vector3(1.064,.089,.14),m.GREEN,Vector3.ZERO,5)
+		m.part(window+Vector3(0,-.134,.1),Vector3(.74,.04,.04),"f4d69d",Vector3.ZERO,5)
+		m.part(window+Vector3(0,0,.1),Vector3(.04,1.12,.04),"f4d69d",Vector3.ZERO,5)
+		m.part(base+Vector3(side*.81,2.55,1.99),Vector3(.072,.32,.071),m.IRON,Vector3.ZERO,5)
 		m.part(base+Vector3(side*1.59,1.66,-1.44),Vector3(.95,1.23,.11),"f0d5a4")
-		m.part(base+Vector3(side*1.59,1.66,-1.52),Vector3(.8,1.08,.07),"233340")
-		m.part(base+Vector3(side*1.59,1.66,-1.57),Vector3(.04,1.11,.04),"f0d5a4")
-		m.part(base+Vector3(side*1.59,1.66,-1.57),Vector3(.82,.05,.04),"f0d5a4")
-	m.part(base+Vector3(0,2.52,1.41),Vector3(5.86,.19,.18),"f2d196")
-	m.part(base+Vector3(0,1.26,.56),Vector3(1.7,1.8,.09),m.GREEN)
-	for i in 10:
-		m.part(base+Vector3((i-4.5)*.16,1.25,.619),Vector3(.152,1.72,.04),"285150")
+		m.part(base+Vector3(side*1.59,1.66,-1.52),Vector3(.8,1.08,.07),"233340",Vector3.ZERO,5,15)
+		m.part(base+Vector3(side*1.59,1.66,-1.57),Vector3(.04,1.11,.04),"f0d5a4",Vector3.ZERO,5)
+		# Paired diagonals, a sliding rail and brass-backed handles.
+		var door := base+Vector3(.43*side,1.26,.59)
+		m.part(door,Vector3(.849,1.8,.105),"37605a",Vector3.ZERO,5,m.DECKING,5)
+		m.part(door+Vector3(0,0,.07),Vector3(.088,1.756,.054),m.GREEN,Vector3(0,0,-.413*side),5)
+		m.part(door+Vector3(-side*.372,0,.072),Vector3(.083,1.8,.058),m.GREEN,Vector3.ZERO,5)
+		for k in [-1,1]:
+			m.part(door+Vector3(0,.843*k,.07),Vector3(.854,.114,.064),m.GREEN,Vector3.ZERO,5)
+			m.part(door+Vector3(.294*k,.892,.105),Vector3(.071,.241,.047),m.IRON,Vector3.ZERO,5)
+		m.part(door+Vector3(-side*.312,-.081,.107),Vector3(.095,.248,.036),m.IRON,Vector3.ZERO,5)
+		m.part(door+Vector3(-side*.312,-.081,.142),Vector3(.038,.154,.047),m.BRASS,Vector3.ZERO,5)
+		m.part(base+Vector3(side*.928,1.293,.59),Vector3(.124,1.905,.14),"efc78a",Vector3.ZERO,5)
+		m.part(base+Vector3(side*1.068,2.36,2.036),Vector3(.042,.514,.056),"e6b469",Vector3.ZERO,5)
+	m.part(base+Vector3(0,2.52,1.41),Vector3(5.86,.19,.18),"f2d196",Vector3.ZERO,0,m.PORCH_TRIM)
+	m.part(base+Vector3(0,2.244,.647),Vector3(2.11,.151,.165),"e4b37e",Vector3.ZERO,5)
+	m.part(base+Vector3(0,2.231,.744),Vector3(2.332,.054,.049),m.IRON,Vector3.ZERO,5)
+	for y in [2.124,2.596]:
+		m.part(base+Vector3(0,y,2.038),Vector3(2.136,.045,.055),"e6b469",Vector3.ZERO,5)
 	m.part(base+Vector3(0,2.36,2.01),Vector3(2.13,.46,.09),"223b36")
 	var sign := Label3D.new()
 	station_sign = sign
@@ -233,12 +269,14 @@ static func lot(i: int) -> float:
 	return -24.+(2-i)*2.64
 
 const WINDOW_RANGE := 28.
+var depot_glass: ShaderMaterial
 var sash: ShaderMaterial
 const Neighbors = preload("res://shopkeepers.gd")
 var neighbors: Neighbors
 
 func light_windows(evening: float):
 	if halt_model: halt_model.light_platform(evening)
+	depot_glass.set_shader_parameter("dusk",evening)
 	if sash: sash.set_shader_parameter("dusk",evening)
 
 const Rack = preload("res://brass_rack.gd")
