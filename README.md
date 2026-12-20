@@ -176,7 +176,7 @@ Press **A** or click **Trip** during any regular journey, including the first Lo
 
 The Local rolls straight through the [creek trestle](docs/local-bridge.png), [north curve](docs/local-bend.png) and [tunnel](docs/local-tunnel.png). Its countdown follows the engine as it speeds up and slows down. On a branch train the clock counts down to the arriving coach, freight car or tender, then shows how long the train will wait.
 
-Press **Shift A** during a journey or choose **Scenic ride** on the Trip map to follow No. 7 automatically. Press **H** for a clear view. On the [Local](docs/scenic.mp4), watch the train cross the trestle, round the [north curve](docs/scenic-curve.png) and emerge from the tunnel. Branch trains switch to the [platform](docs/scenic-delivery.png) for each delivery. The last view looks back at the depot as the train arrives.
+Press **Shift A** during a journey or choose **Scenic ride** on the Trip map to follow No. 7 automatically. Press **H** for a clear view. On the [Local](docs/scenic.mp4), watch the train cross the trestle, round the [north curve](docs/scenic-curve.png) and emerge from the tunnel. Branch trains switch to the [platform](docs/scenic-delivery.png) for each delivery. At Silver Bend the camera rises with the [cable lift](docs/lift-riders.png) and stays behind as the train pulls out so you can follow the [walk into the square](docs/lift-square.png). The last view looks back at the depot as the train arrives.
 
 Press **Shift A** again to keep the current camera. You can also pan, orbit, zoom, choose a view or close the Trip map to take control. During a scenic ride, pausing the game pauses the cuts. Starting partway through a trip picks up at the current view. The setting lasts for one journey.
 

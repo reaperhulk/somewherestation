@@ -88,10 +88,21 @@ func advance_tour():
 		var end: float = times[i]+tail
 		if not home:
 			var start_next: float = times[i+1]-(2.7 if i+2==times.size() else lead)
+			if names[i]=="Silver Bend":
+				# The lift keeps moving after the locomotive leaves.
+				end = minf(start_next,times[i]+game.bend_stop.lift.END)
 			if start_next-end<1.25: end = start_next
 		if seconds>=times[i]-lead and seconds<end:
 			target = i
 			break
+	if target>=0 and names[target]=="Silver Bend":
+		if shot!=target:
+			changing = true
+			game.reset_view()
+			changing = false
+			shot = target
+		follow_lift(seconds-times[target])
+		return
 	if shot==target: return
 	shot = target
 	changing = true
@@ -100,6 +111,21 @@ func advance_tour():
 	else:
 		game.engine_view()
 	changing = false
+
+# Look down past the rock shelf, then level out with the riders. Cut
+# across the gantry once the riders clear its overhead beam.
+func follow_lift(at: float):
+	var rise := smoothstep(2.12,3.46,at)
+	var walk := smoothstep(3.49,5.14,at)
+	game.focus = Vector3(1.61,1.43+1.42*rise,-8.8-3.18*walk)
+	if at<4.36:
+		game.yaw = PI-.13
+		game.pitch = .99-.46*rise+.22*walk
+		game.distance = 5.32
+	else:
+		game.yaw = -.34
+		game.pitch = .84
+		game.distance = 6.05
 
 # Fixed trackside views look back at the doors from the unloading side.
 # The map occupies the upper left, so keep the activity near the center.

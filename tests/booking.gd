@@ -222,6 +222,16 @@ func check_first_rides():
 		game._process(ui.ride_map.times[0]+1.2)
 		assert(not game.follow and ui.ride_map.shot==0)
 		await capture("first-ride-"+train)
+		if train=="bend":
+			var low: Vector3 = game.focus
+			game._process(2.35)
+			assert(ui.ride_map.shot==0 and is_equal_approx(game.focus.y-low.y,1.42))
+			await capture("scenic-lift-high")
+			game._process(1.1)
+			assert(ui.ride_map.shot==0 and game.focus.z<low.z-2.)
+			await capture("scenic-lift-landing")
+			game._process(1.7)
+			assert(ui.ride_map.shot==1 and game.focus==ui.ride_map.HOME)
 		game._process(40.)
 		assert(not game.moving and ui.first_button.visible==(train!="bend"))
 		assert(s.save_game(slot,1)==OK)
