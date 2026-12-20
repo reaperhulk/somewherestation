@@ -25,7 +25,7 @@ func bird_view(game):
 	game.distance = 1.66
 	game.pitch = .11
 	game.yaw = -.18
-	game.porch_music.begin(game,load(game.porch_music.CLINIC))
+	game.porch_music.begin(game,load(mobile.song))
 
 var lift := preload("res://silver_lift.gd").new()
 

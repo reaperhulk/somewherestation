@@ -122,7 +122,7 @@ func page(ui):
 			ui.copy("Choose two hooks to swap birds. Click or press 1–4." if picked<0 else "Holding the "+NAMES[order[picked]]+". Choose another hook to swap, or the same one to put it back.")
 			if balanced(): ticket(ui,4)
 		else:
-			ui.button(ui.sheet,"Day %d    •    Watch the birds"%dates[4],ui.view.bind(ui.game.bend_stop.bird_view.bind(ui.game)),ui.RED)
+			ui.button(ui.sheet,"Day %d    •    Watch the birds    /    ♪ A Little Air"%dates[4],ui.view.bind(ui.game.bend_stop.bird_view.bind(ui.game)),ui.RED)
 	if n<4 or (n==4 and balanced()):
 		if ui.s.album.selected>=0 or ui.s.district.pledge>=0: ui.copy("Finish your photograph or donation first.")
 		elif ui.s.reminder(1)>=0: ui.copy("Rebooking clears tomorrow’s pencil note.")

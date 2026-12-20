@@ -1183,7 +1183,22 @@ func check_birds():
 	assert(game.view_book.caption(game.view_book.snapshot(game)).begins_with("Four Little Birds"))
 	case_key(KEY_H)
 	game._process(.75)
-	assert(game.bend_stop.mobile.rotation.y>.05)
+	var rail = game.bend_stop.mobile
+	assert(rail.rotation.y>.05 and rail.song==rail.AIR[0])
+	for j in 4:
+		rail.phrase(j*rail.PHRASE+.2)
+		assert(rail.angles[j]>.15 and rail.angles.count(0.)==3)
+	rail.phrase(9.8)
+	assert(rail.angles.min()>0.)
+	rail.phrase(12.)
+	assert(rail.angles.count(0.)==4)
+	var mirrored := preload("res://clinic_birds.gd").new()
+	mirrored.build([1,2,3,0])
+	assert(mirrored.song==rail.AIR[1])
+	for song in rail.AIR:
+		var track: AudioStreamOggVorbis = load(song)
+		assert(not track.loop and absf(track.get_length()-12.)<.01)
+	mirrored.free()
 	await capture("birds-window")
 	game.reset_view()
 	game.focus = game.view_book.CLINIC_FOCUS

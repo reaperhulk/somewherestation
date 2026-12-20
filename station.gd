@@ -3362,7 +3362,7 @@ func _process(delta):
 		return
 	if bend_stop:
 		bend_stop.sync(self)
-		if bend_stop.mobile and camera.position.distance_squared_to(bend_stop.mobile.position)<196.: bend_stop.mobile.flutter(delta)
+		if bend_stop.mobile and camera.position.distance_squared_to(bend_stop.mobile.position)<196.: bend_stop.mobile.flutter(self,delta)
 	if cottonwood and cottonwood.stage>=2: cottonwood.plots.players.sync(cottonwood.plots,porch_music,camera)
 	if conductor:
 		advance_light(delta)
