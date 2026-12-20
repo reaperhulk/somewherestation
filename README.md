@@ -151,6 +151,12 @@ Watch the lead cart on each delivery. The lift carries the empty jam tins and pa
 
 After the first delivery, use **Clinic garden** or **School garden** on the Flyer timetable for a close look at the jam tins. Watch the beans set pods and the sunflowers open as you complete the exchange. The plants stay in town after the last letter.
 
+### Arrange the harvest quartet
+
+The fourth seed delivery brings *Rattle of the Pods* aboard. The school flute and clinic cornet play over guitar and the children’s homemade shaker. Open **A → Orchard Flyer → Harvest quartet** or **A → Music of the valley → Harvest quartet**. Choose **Play the harvest tune** and press **1–4** to bring the guitar, cornet, flute and bean tin in and out. Try the tin on its own, then add the flute as the melody rises.
+
+The players stay in time when you switch parts. Leave at least one playing. Your railway saves the arrangement for future Flyer trips. You can still play *A Pocketful of Seeds* from the quartet page.
+
 ### Take the Canyon Mail
 
 Build the **general store** and complete the **Silver Bend bandstand**. Open **A → Canyon Mail** from the station, or find it on the **6** and **Shift B** timetables. Choose a pair to preview it in the planner. Book both fares, fill the tender and choose **Canyon Mail → Run the Mail**. The train takes about 29½ seconds.
@@ -1177,6 +1183,8 @@ Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the thre
 Run `python3 tests/cup_music.py` with NumPy and FFmpeg to synthesize the three struck rims and the closing dance.
 
 Run `python3 tests/flats_music.py` with NumPy and FFmpeg to rebuild all three Cider Flats scores and check their decoded durations, levels and water stop rests.
+
+Run `python3 tests/harvest_music.py` with NumPy and FFmpeg to rebuild the four synchronized parts of *Rattle of the Pods*. It decodes the exported audio, checks the duration and level of each part and tests all 15 combinations for peak level and rests around the station bells.
 
 Run `python3 tests/flyer_music.py` with NumPy and FFmpeg to rebuild *A Pocketful of Seeds* and check both arrival windows.
 

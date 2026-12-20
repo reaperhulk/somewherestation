@@ -996,6 +996,7 @@ func open(which: String):
 			s.mailbag.chapter(self,canyon_slot)
 		"flyer": s.seeds.page(self)
 		"garden_letters": s.seeds.letters(self)
+		"harvest": s.seeds.score().page(self)
 		"canyon":
 			game.Through.mail_page(self)
 		"limited_music":

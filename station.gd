@@ -689,7 +689,7 @@ func act(i):
 		whistle()
 		if (persist or record_train) and not westbound():
 			if east and east.active:
-				if flyer and flyer.active: service.seeds.listen(self)
+				if flyer and flyer.active: service.seeds.depart(self)
 				elif flats and flats.active: porch_music.begin(self,load("res://audio/%s.ogg"%flats.TRACKS[flats.tune]))
 				elif east.harvest: service.orchard.listen(self)
 				else: porch_music.begin(self,porch_music.EAST)
@@ -1134,11 +1134,14 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page in ["review","canyon","canyon_bag"] and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page in ["review","canyon","canyon_bag","harvest","flyer"] and event.keycode==KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			toggle_sound()
 			var origin := desk.map_return
 			desk.open(desk.page)
 			desk.map_return = origin
+			return
+		if desk.page=="harvest" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
+			service.seeds.score().toggle(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="last_light" and event.keycode in [KEY_1,KEY_2,KEY_3]:
 			porch_music.light.toggle(desk,event.keycode-KEY_1)
@@ -1206,7 +1209,7 @@ func _unhandled_input(event):
 			if desk.map_return!="":
 				desk.open(desk.map_return)
 				return
-			if desk.page=="garden_letters":
+			if desk.page in ["garden_letters","harvest"]:
 				desk.open("flyer")
 				return
 			if desk.page=="trade_order":

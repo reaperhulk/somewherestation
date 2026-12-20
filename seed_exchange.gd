@@ -16,14 +16,26 @@ const LETTERS := [
 	"The tins came back full. Someone had left a seed in each coat pocket, too. Next spring the gardens will run all the way down Main Street."
 ]
 var dates := []
+var parts := 15
+var quartet
 
-func restore(s, data: Variant):
+func score():
+	if not quartet: quartet = preload("res://harvest.gd").new()
+	return quartet
+
+func depart(game):
+	if dates.size()==4: score().play(game)
+	else: listen(game)
+
+func restore(s, data: Variant, arrangement: Variant = 15):
 	if not s.celebrated or not data is Array or data.size()>4 or not s.integers(data,data.size(),1): return
 	var last := 0
 	for i in data.size():
 		if data[i]<=last or data[i]>=s.day or not s.parcels.consistent(s,data[i],PAIRS[i]): return
 		last = data[i]
 	dates = data.duplicate()
+	if dates.size()==4 and arrangement is int and arrangement>0 and arrangement<=15:
+		parts = arrangement
 
 func ready(s) -> bool:
 	return s.celebrated and s.done==7 and s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest
@@ -32,6 +44,7 @@ func deliver(s, notes: Array):
 	var i := dates.size()
 	if i<4 and ready(s) and s.manifest[0]*3+s.manifest[1]==PAIRS[i]:
 		dates.append(s.day)
+		if i==3: notes.append("New quartet    •    Rattle of the Pods")
 		notes.append("Seed exchange    •    "+JOBS[i]+"    /    %d of 4"%(i+1))
 
 func page(ui):
@@ -48,7 +61,7 @@ func page(ui):
 			ui.button(ui.sheet,"Plan    /    "+JOBS[i],ui.preview_route.bind(key))
 		elif ready(s): ui.copy("Ready    /    "+JOBS[i])
 	else:
-		ui.copy("Both gardens have seed for next spring. Choose either booking to visit again.")
+		ui.copy("Both gardens have seed for next spring. The harvest quartet now plays on every Flyer.")
 		ui.button(ui.sheet,"Silver Bend freight    /    Cottonwood passengers",ui.preview_route.bind(5))
 		ui.button(ui.sheet,"Silver Bend passengers    /    Cottonwood freight",ui.preview_route.bind(7))
 	if s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest and not s.done&4:
@@ -64,9 +77,9 @@ func page(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	var music = ui.game.porch_music
-	var song = ui.button(row,"Listen to A Pocketful of Seeds",listen.bind(ui.game))
+	var song = ui.button(row,"Harvest quartet    /    Arrange",ui.open.bind("harvest")) if i==4 else ui.button(row,"Listen to A Pocketful of Seeds",listen.bind(ui.game))
 	song.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	song.disabled = music.unavailable(ui.game)
+	song.disabled = i<4 and music.unavailable(ui.game)
 	ui.button(row,"Stop music",music.silence)
 	ui.button(ui.sheet,"Railway map",ui.open.bind("atlas"),ui.INK)
 

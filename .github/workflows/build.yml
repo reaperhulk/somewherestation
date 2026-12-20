@@ -122,6 +122,7 @@ jobs:
             build/postmarks.mp3
             build/flats.mp3
             build/flyer.mp3
+            build/harvest.mp3
             build/flats-goods.mp3
             build/flats-pair.mp3
             build/cup-dance.mp3
