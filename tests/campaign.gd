@@ -3,6 +3,7 @@ const Service = preload("res://service.gd")
 const SLOT = "user://campaign-test.cfg"
 
 func _init():
+	assert(check_lamp_score())
 	assert(check_shadow_play())
 	assert(check_little())
 	assert(check_branch_jobs())
@@ -3792,4 +3793,27 @@ func check_opening_days(s) -> bool:
 		assert(copy.pennants()==0 and copy.active<0)
 	assert(s.restore(source)==1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(source))
+	return true
+
+func check_lamp_score() -> bool:
+	var s = Service.new()
+	var book = s.charter
+	var music = preload("res://lamp_score.gd")
+	assert(music.arrangement(book,[1,4,-1]).is_empty())
+	var seen := {}
+	for towns in [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]:
+		for i in 3: book.dates[3*towns[i]+2] = (i+7)*(-1 if i==1 else 1)
+		for n in 27:
+			var picks: Array = book.tales.guests(n)
+			for guest in [-1,1,4,7]:
+				book.lamp_guest = guest
+				var order: Array = music.arrangement(book,picks)
+				for i in 3: assert(order[i]==picks[towns[i]])
+				assert(order[3]==(12 if guest<0 else 9+guest/3))
+				seen[order] = true
+	assert(seen.size()==648)
+	book.dates = [2,4,9,1,5,-9,3,6,7]
+	assert(book.night_order()==[2,1,0])
+	book.dates.fill(0)
+	assert(book.night_order()==[0,1,2])
 	return true

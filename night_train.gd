@@ -4,6 +4,8 @@ extends PanelContainer
 # bookings, photo stops and construction completely outside this ride.
 const SCORES := [preload("res://audio/sunset.ogg"),preload("res://audio/lamplight.ogg"),preload("res://audio/dawn.ogg")]
 const PICNIC_SCORES := [preload("res://audio/hop.ogg"),preload("res://audio/round.ogg")]
+const Score = preload("res://lamp_score.gd")
+var score: Score
 var day_off := false
 var homeward := false
 var first_light := false
@@ -78,6 +80,9 @@ func begin(station, captions: Array, index: int, replay := -1):
 		game.band.stream = PICNIC_SCORES[ticket%2 if ticket>=0 else int(game.service.picnic.votes.count(1)>=2)]
 	elif ride>=0:
 		game.band.stream = SCORES[ride]
+	elif -1 not in ui.night_picks:
+		score = Score.new(game.service.charter,ui.night_picks)
+		game.band.stream = score.tune
 	if not game.muted:
 		resume_music()
 	game.whistle()
@@ -95,7 +100,9 @@ func toggle_reading():
 		pause_button.text = "Resume    ·    Space"
 		modulate.a = 1.
 		var ui = game.desk
-		ui.label(history,"Paused    /    %d of 4"%(scene+1),16,ui.CREAM)
+		var heading := "Paused    /    %d of 4"%(scene+1)
+		if score: heading += "    •    "+score.credit(scene)
+		ui.label(history,heading,16,ui.CREAM)
 		for i in scene:
 			ui.label(history,lines[i][0],17,ui.HONEY,true)
 			var line: Label = ui.label(history,lines[i][1],19)

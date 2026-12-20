@@ -1340,7 +1340,9 @@ func open(which: String):
 				copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
 			var ride := HBoxContainer.new()
 			sheet.add_child(ride)
-			button(ride,"Ride the night train    /    16 seconds",game.night_train,RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			dedication_ticket.ride = button(ride,"",game.night_train,RED)
+			dedication_ticket.ride.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			dedication_ticket.program()
 			tale_button = button(ride,s.charter.tales.cover(night_picks),browse_tales)
 			tale_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(ride,"Index    /    I",open.bind("tale_index"),INK)

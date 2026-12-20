@@ -1827,6 +1827,8 @@ func run():
 	var receipts: Array = game.service.register.entries.duplicate(true)
 	press("Ride the night train")
 	assert(game.special and not game.moving and not game.cargo.visible)
+	assert(game.special.score.order==[1,4,7,9])
+	assert(game.band.stream==game.special.score.tune and game.band.stream.get_length()==16.)
 	for town in 3:
 		assert(game.special.lines[town]==game.service.charter.punch_story(game.service,town*3+1))
 	assert(game.special.lines[3][1]==game.service.charter.FIRST_LIGHT[0][0])
@@ -1846,6 +1848,7 @@ func run():
 	var frozen := [game.journey,game.camera.transform,game.evening,game.special.elapsed]
 	case_key(KEY_SPACE)
 	assert(game.special.reading and game.special.history.get_child_count()==7)
+	assert(game.special.history.get_child(0).text.ends_with("Guitar"))
 	assert(game.special.history.get_child(2).text==game.special.lines[0][1])
 	game._process(32.)
 	assert(frozen==[game.journey,game.camera.transform,game.evening,game.special.elapsed])
@@ -1885,6 +1888,7 @@ func run():
 	case_key(KEY_8)
 	assert(ui.night_picks==[-1,-1,-1])
 	press("Ride the night train")
+	assert(not game.special.score and game.band.stream==preload("res://audio/fair.wav"))
 	assert(not game.special.coach_opening and night_glass.get_shader_parameter("profiles")==Vector4(0,1,2,5))
 	var ride_key := InputEventKey.new()
 	ride_key.pressed = true

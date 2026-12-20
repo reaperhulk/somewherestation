@@ -385,7 +385,7 @@ func punch_story(s, index: int) -> Array:
 	if d<0: name_tag += connection_label(s,index)
 	return [name_tag,night_story(s,index) if d else s.LETTERS[index/3][index%3]]
 
-func memories(s, picks := [-1,-1,-1]) -> Array:
+func night_order() -> Array:
 	# Read the three towns in the order they earned their final stamp.
 	# On a tie put the earlier first request first.
 	var towns := [0,1,2]
@@ -395,8 +395,11 @@ func memories(s, picks := [-1,-1,-1]) -> Array:
 		if a_day!=b_day:
 			return a_day<b_day
 		return absi(dates[3*a])<absi(dates[3*b]))
+	return towns
+
+func memories(s, picks := [-1,-1,-1]) -> Array:
 	var lines := []
-	for town in towns:
+	for town in night_order():
 		var index: int = picks[town]
 		lines.append(punch_story(s,index) if index>=0 else caption(s,3*town+2))
 	if lamp_guest>=0 and s.seats.choices[lamp_guest]>=0:

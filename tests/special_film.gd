@@ -23,11 +23,12 @@ func record():
 	game.set_process(false)
 	var s = game.service
 	var homeward := "--homeward" in OS.get_cmdline_user_args()
+	var trio := "--three-seats" in OS.get_cmdline_user_args()
 	var day_off := "--day-off" in OS.get_cmdline_user_args()
-	assert(not game.persist and not (homeward and day_off))
+	assert(not game.persist and [homeward,day_off,trio].count(true)<=1)
 	for trip in 9:
-		var passenger := (trip+1)%3
-		assert(s.book_pair(passenger,(passenger+1)%3) and s.serve(2))
+		var passenger := trip%3 if trio else (trip+1)%3
+		assert(s.book_pair(passenger,passenger if trio else (passenger+1)%3) and s.serve(2))
 		assert(s.dispatch()>0)
 		if day_off:
 			var guest: int = s.seats.aboard
@@ -35,7 +36,7 @@ func record():
 		elif not homeward and s.seats.aboard==0:
 			assert(s.seats.choose(s,0,0))
 		s.improve()
-	assert(s.charter.connections()==9 and s.level==4)
+	assert(s.charter.connections()==(0 if trio else 9) and s.level==4)
 	if day_off:
 		s.celebrated = true
 		for guest in 9:
@@ -56,6 +57,8 @@ func record():
 	game.build_shop(4)
 	game.refresh()
 	game.desk.open(page)
+	if trio:
+		for i in [1,4,7]: game.desk.dedication_ticket.pick(i)
 	game.record_train = true
 	var ride: int = s.picnic.HOMEWARD if homeward else -1
 	game.night_train(s.charter.DAY_OFF if day_off else ride)
@@ -68,8 +71,9 @@ func record():
 		assert(game.coach_panels.places==2 and game.band.stream==game.special.PICNIC_SCORES[1])
 	else:
 		assert(game.special.first_light and game.special.lines[3][1]==s.charter.FIRST_LIGHT[0][0])
-		assert(game.band.stream==preload("res://audio/fair.wav"))
-	prepare_film(game.special,"day-off" if day_off else ("homeward" if homeward else "special"))
+		if trio: assert(game.special.score.order==[1,4,7,9] and game.band.stream==game.special.score.tune)
+		else: assert(game.band.stream==preload("res://audio/fair.wav"))
+	prepare_film(game.special,"three-seats" if trio else "day-off" if day_off else ("homeward" if homeward else "special"))
 	assert(game.band.playing and game.rail_sound.valve.playing)
 	for frame in 384:
 		game.record_train = frame<359

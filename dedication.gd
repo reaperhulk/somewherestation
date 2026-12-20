@@ -2,6 +2,7 @@ extends Control
 
 # Letterpress souvenir. Each town gets its own row of dated punches.
 var desk
+var ride: Button
 var ledger
 var face: Font
 var reverse := false
@@ -38,6 +39,11 @@ func fill_rect() -> Rect2:
 func suggestion() -> int:
 	return ledger.charter.tales.suggest(ledger,desk.night_picks,desk.tale_index)
 
+func program():
+	var full: bool = -1 not in desk.night_picks
+	ride.text = "Ride the night train    /    "+(preload("res://lamp_score.gd").TITLE if full else "16 seconds")
+	ride.tooltip_text = "16 seconds. Each guest plays in town completion order. The first lamp sets the ending." if full else "Pick one stamp per town for a second tune."
+
 func fill_seats():
 	if reverse or desk.dedication_ticket!=self: return
 	if not desk.before_fill.is_empty():
@@ -52,6 +58,7 @@ func fill_seats():
 		desk.game.desk_sound(desk.game.PUNCH,0.91)
 	else:
 		return
+	program()
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
 
@@ -62,6 +69,7 @@ func mark():
 	desk.night_picks[town] = -1 if desk.night_picks[town]==index else index
 	if desk.night_picks[town]<0: desk.game.desk_sound(desk.game.LEAF,1.12)
 	else: desk.game.desk_sound(desk.game.PUNCH,0.96+town*0.04)
+	program()
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
 
