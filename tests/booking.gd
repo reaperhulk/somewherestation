@@ -2457,7 +2457,7 @@ func check_picture_post(room,path: String):
 	var seen := {}
 	ui.open("rail_school")
 	case_key(KEY_P)
-	assert(ui.page=="picture_post")
+	assert(ui.page=="picture_post" and root.gui_get_focus_owner()==ui.picture_choices[0])
 	for i in 7:
 		var key: int = post.today(room,s.day)
 		var answer: int = room.SCHOOL_FARES.find(key)
@@ -2468,6 +2468,7 @@ func check_picture_post(room,path: String):
 		var original: Array = s.manifest.duplicate()
 		case_key(KEY_1+(answer+1)%6)
 		assert(ui.page=="picture_post" and not ui.picture_hint.is_empty() and s.manifest==original)
+		assert(root.gui_get_focus_owner()==ui.picture_choices[(answer+1)%6])
 		if i==0: await capture("picture-clue")
 		case_key(KEY_1+answer)
 		assert(ui.page=="pass_trips" and ui.pass_key==key and ui.shelf_trip)
@@ -2492,7 +2493,7 @@ func check_picture_post(room,path: String):
 		assert(post.days.size()==mini(i+1,6))
 		stories.resume(ui)
 		assert(ui.page=="picture_post")
-		if i==5: await capture("picture-daily")
+		if i==6: await capture("picture-daily")
 	assert(seen.size()==6)
 	var saved: Array = post.days.duplicate()
 	var bad: Array = saved.duplicate()

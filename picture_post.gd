@@ -59,6 +59,7 @@ func choose(ui,index: int):
 		return
 	var side := 1 if guess/3==key/3 else 0
 	var town := key%3 if side else key/3
+	ui.picture_focus = index
 	ui.picture_hint = ("Coach correct. " if side else "")+"The %s belongs to %s."%[NAMES[picture(room,town)],ui.s.TOWNS[town]]
 	ui.open("picture_post")
 
@@ -67,7 +68,7 @@ func page(ui,room):
 	var daily := days.size()==6
 	ui.heading("The Picture Post    /    "+("Daily run" if daily else "Card %d of 6"%(days.size()+1)))
 	ui.sheet.add_theme_constant_override("separation",6)
-	if days:
+	if days and (not daily or ui.s.day==days.back()+1):
 		var previous := route(room,days.size()-1)
 		ui.copy(REPLIES[picture(room,previous%3)])
 	if daily:
@@ -105,5 +106,7 @@ func page(ui,room):
 		for i in 6:
 			var pair: int = room.SCHOOL_FARES[i]
 			var title := "%d   %s / %s"%[i+1,ui.s.TOWNS[pair/3],ui.s.TOWNS[pair%3]]
-			ui.button(grid,title,choose.bind(ui,i),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var choice: Button = ui.button(grid,title,choose.bind(ui,i),ui.GREEN)
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ui.picture_choices.append(choice)
 	ui.button(ui.sheet,"School by Rail    /    Esc",ui.open.bind("rail_school"),ui.INK)

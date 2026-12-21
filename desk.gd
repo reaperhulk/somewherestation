@@ -100,6 +100,8 @@ var first_target := -1
 const PassTrips = preload("res://pass_trips.gd")
 var shelf_trip := false
 var picture_hint := ""
+var picture_focus := 0
+var picture_choices := []
 var volume := 0
 var pass_target := ""
 var pass_key := -1
@@ -740,7 +742,10 @@ func close():
 
 func open(which: String):
 	if which!="pass_trips": shelf_trip = false
-	if which!="picture_post" or page!="picture_post": picture_hint = ""
+	picture_choices.clear()
+	if which!="picture_post" or page!="picture_post":
+		picture_hint = ""
+		picture_focus = 0
 	if chair_music:
 		chair_music.stop()
 		chair_music = null
@@ -1777,6 +1782,8 @@ func open(which: String):
 		choices[-1].grab_focus()
 	elif directory:
 		directory.link_focus(choices[-1],previous)
+	elif page=="picture_post" and picture_choices:
+		picture_choices[picture_focus].grab_focus()
 	elif page=="first_lamp":
 		var selected: int = s.charter.lamp_guest
 		var lamp_index: int = 0 if selected<0 else selected+1-s.seats.choices.slice(0,selected).count(-1)
