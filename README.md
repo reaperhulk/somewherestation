@@ -28,6 +28,12 @@ After either pickup, [choose your second train](docs/neighbors-choice-0.jpg). Bo
 
 Back home after a successful **6** pickup, **Shift V** visits [Elena Ortega](docs/neighbors-visit-0.jpg) or [Mrs. Reed](docs/neighbors-visit-1.jpg). Choose with **1 / 2** and confirm with **Return**. Look for the tile or desk gift you picked. **4** takes the band and its music together next. Missed the pickup? **4** brings the family or desks with one half of the rehearsal booking. Stop for the other half along the way.
 
+**Elena’s rainwater** is a quiet stop between trains. After reading Elena’s reply at the house, press **3** to [set out the pails](docs/rain-table.jpg). If the west line is already open, choose **6 → Ortega home** and use **Shift V** at the porch. You need both the family and the roofing tin.
+
+Leave four quarts in the largest pail for the peach tree. Click a pail or use **1–3** to lift it, then pick another to [pour into](docs/rain-pour.jpg). Each pour runs until one pail empties or the other fills. **Z** puts a pail down or undoes a pour. **H** suggests the next move. **Esc** saves your place, including a pour you’ve already started.
+
+Once you have four quarts, [check the flower choice](docs/rain-ready.jpg). Pour between the two smaller pails to switch between [sunflowers](docs/rain-beds-1.jpg) and [poppies](docs/rain-beds-2.jpg). **Return** plants the tree and flowers permanently. No fare, day or ticket is spent.
+
 Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
 
 Once every town has a stamp and you can afford the general store, choose **5 → Raise the trestle**. Level [three track spans over the creek](docs/trestle-hoist.jpg) using **1**, **2** or **3** to select a pair and **↑ / ↓** to raise or lower both. Try **H** for a hint or **R** to reset. **Esc** leaves without spending money or keeping the winch positions.

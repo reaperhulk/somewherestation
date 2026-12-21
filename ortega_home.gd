@@ -10,6 +10,7 @@ const CEDAR := "75402a"
 const TIN := preload("res://freight.gd").TIN_LOAD
 const STEP := Vector3(-.54,.236,1.49)
 const STOVE := Vector3(.499,1.223,.49)
+var crop := 0
 var tinwork := -1
 var tile := -1
 var stage := -1
@@ -82,6 +83,8 @@ func build(s, preview := []):
 	if stage & s.charter.PEOPLE:
 		supper(stage==s.charter.COMPLETE)
 	if stage==s.charter.COMPLETE:
+		crop = s.rain.planted
+		if crop: flower_boxes()
 		if tinwork==0: gutter()
 		if tinwork==1: rooster()
 	finish(true)
@@ -173,3 +176,40 @@ func rooster():
 	for i in 3:
 		part(at+Vector3(-.173+i*.038,.226,0),Vector3(.035,.059,.017),"ae321b",Vector3(0,0,-.34),5,2)
 		part(at+Vector3(.157+i*.028,.148-i*.056,-.004-i*.003),Vector3(.071,.264,.019),"287373",Vector3(0,0,-.48-i*.41),5,2)
+
+# Plant along the porch edge so the boxes still clear the future depot.
+func flower_boxes():
+	peach_tree()
+	for side in [-1,1]:
+		var center := Vector3(side*1.372,0,1.114)
+		part(center+Vector3.UP*.11,Vector3(.351,.25,1.05),"944428",Vector3.ZERO,0,3)
+		part(center+Vector3.UP*.229,Vector3(.392,.065,1.098),"c26336",Vector3.ZERO,0,3)
+		part(center+Vector3.UP*.265,Vector3(.309,.018,.996),"432e24")
+		for i in 5:
+			var stem := center+Vector3(.064*sin(i*4.),.274,(i-2)*.193)
+			var height := (.57 if crop==1 else .279)+.106*sin(i*2.72+side)
+			var head := stem+Vector3(.054*cos(i),height,.033)
+			strut(stem,head,.018,"637126",0)
+			for j in [-1,1]:
+				part(stem.lerp(head,.45+.118*j)+Vector3(.048*j,0,0),Vector3(.149,.016,.062),"718335",Vector3(.35,i*.15,.47*j),5)
+			var face := Basis(Vector3.RIGHT,-.39 if crop==1 else -.87)*Basis(Vector3.UP,.45*sin(i))
+			var size := .084 if crop==1 else .062
+			for j in 8:
+				var basis := face*Basis(Vector3.BACK,j*PI/4.)
+				part(head+basis.y*size*.66,Vector3(.62,1.14,.27)*size,"ffbf23" if crop==1 else "ed5422",basis.get_euler(),5)
+			part(head+face.z*.016,Vector3(1.,1.,.6)*size,"532d16" if crop==1 else "ffc53c",Vector3.ZERO,2)
+
+func peach_tree():
+	var base := Vector3(-1.98,.047,1.32)
+	for ring in [[.148,.35,.398,"bc6037"],[.299,.083,.452,"e59653"],[.343,.015,.358,"45291e"]]:
+		part(base+Vector3.UP*ring[0],Vector3(ring[2],ring[1],ring[2]),ring[3],Vector3.ZERO,1)
+	var fork := base+Vector3(-.07,1.03,0)
+	strut(base+Vector3.UP*.34,fork,.068,"784022",0)
+	for j in 5:
+		var end := fork+Vector3(.29*sin(j*2.4),.28+.125*j,.24*cos(j*2.4))
+		strut(fork,end,.037,"8b4b22",0)
+		for i in 12:
+			var a := j*2.4+i*2.43
+			var tip := end+Vector3(.124*sin(a),.025*i-.116,.121*cos(a))
+			part(tip,Vector3(.115,.038,.286),["48641f","88a341","699031","3e6c26"][i%4],Vector3(.49-.068*i,a,.36*sin(a)),2)
+		if j%2==0: part(end+Vector3(.03,-.108,.103),Vector3(.138,.137,.126),"f69437",Vector3.ZERO,2)

@@ -632,11 +632,13 @@ func update():
 		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
 		if game.focus.is_equal_approx(game.Flats.Lunch.PLATE):
 			hint = s.packing.book.recipe(game.flats.lunch.spread)+("    /    Click or Space for next" if game.flats.lunch.recipes>1 else "")+"    /    U for recipes"
-	if game.bluff and game.bluff.home and not game.moving and game.focus.is_equal_approx(game.Bluff.Ortega.CENTER):
+	if at_ortega() and (s.rain.planted or BandTrain.offer(s)!=BandTrain.OPEN_SQUARE):
 		hint = ["Ortega home    •    Bring the family and roofing tin to Red Bluff.",
 			"Elena set a bucket under the gap. Send roofing tin to Red Bluff.",
 			"The tin is here. Bring the Ortega family to Red Bluff.",
-			"Elena Ortega    •    “We kept the bucket. Now it holds peaches.”"][game.bluff.home.stage]
+			"Elena Ortega    •    “We kept the bucket. Now it holds peaches.”"][game.west_land().home.stage]
+		if s.rain.planted:
+			hint = "Elena’s "+("sunflowers" if s.rain.planted==1 else "poppies")+"    •    “We saved the other four quarts for the peach tree.”"
 	if game.bluff and game.bluff.home and not game.moving:
 		if game.bluff.home.tile==0 and game.focus.is_equal_approx(game.Bluff.Ortega.SITE+game.Bluff.Ortega.STEP):
 			hint = "Elena’s blue tile    •    “He still leaves room for the dog.”"
@@ -740,6 +742,9 @@ func update():
 			var visitor := WireVisit.latest(s)
 			if visitor>=0:
 				site_button.text = "Shift V    Visit "+s.letters.WRITERS[visitor]
+				site_button.show()
+			elif offer_water():
+				site_button.text = "Shift V    "+("Resume watering" if s.rain.trail else "Split the rainwater")
 				site_button.show()
 		if game.PaperRound.offered(s):
 			actions[3].disabled = false
@@ -2656,12 +2661,25 @@ func first_tag() -> int:
 		BandTrain.ROAD: return 3 if s.tags.choices[3]<0 else -1
 	return -1
 
+func at_ortega() -> bool:
+	return not game.moving and game.west_land()!=null and game.west_land().home!=null and game.focus.is_equal_approx(game.Bluff.Ortega.CENTER)
+
+func offer_water() -> bool:
+	return s.stamps[0]>=2 and not s.rain.planted and (at_ortega() or (game.homestead and not s.done))
+
+func water_porch():
+	if page!="" or game.moving or game.site_work or not game.west_land() or s.stamps[0]<2 or s.rain.planted: return
+	game.site_work = game.RainVisit.new()
+	game.site_work.begin(game,1)
+
 func fit_tag():
 	var i := first_tag()
 	if page!="" or game.site_work: return
 	if i<0:
 		i = WireVisit.latest(s)
-		if i<0: return
+		if i<0:
+			if offer_water(): water_porch()
+			return
 		game.site_work = WireVisit.new()
 	else: game.site_work = game.SiteWork.new()
 	game.site_work.begin(game,i)

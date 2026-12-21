@@ -246,6 +246,7 @@ func ground(terrain, model):
 		if absf(Vector2(minf(x+28.,0.),z).length()-5.5)<1. or (absf(x+24.)<4. and z>0.) or (absf(x+24.)<6.54 and z<0. and z> -4.): continue
 		var size := brush.rng.randf_range(.24,.73)
 		if x< -34.18 and absf(z)<2.85: z += 3.*signf(z)
+		if absf(x-Ortega.SITE.x+1.98)<.41 and absf(z-2.69)<.42: continue
 		if absf(x-Ortega.SITE.x)<1.61 and z>0. and z<3.68: continue
 		brush.plant(Vector3(x,height(terrain,x,z)-.05,z),size,size,[2,4,5,2,3][i%5])
 	brush.upload()
@@ -254,7 +255,7 @@ const Ortega = preload("res://ortega_home.gd")
 var home: Ortega
 
 func settle_home(s,evening: float):
-	if home and home.stage==Ortega.progress(s) and home.tile==s.seats.choices[1] and home.tinwork==s.tags.choices[1]: return
+	if home and home.stage==Ortega.progress(s) and home.tile==s.seats.choices[1] and home.tinwork==s.tags.choices[1] and home.crop==s.rain.planted: return
 	if home: home.free()
 	home = Ortega.new()
 	add_child(home)

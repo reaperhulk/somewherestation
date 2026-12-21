@@ -224,6 +224,12 @@ Now the second departure can spread service to all three towns and open the band
 
 The new route tests cover both opening pickups, a manual stop, a crew stop, handoffs, reloading the next departure and keeping the tile through construction. Check in playtesting whether people understand the cost of delaying the bandstand and whether the school’s early train access makes it disproportionately attractive.
 
+## A reason to stay on the porch
+
+The school gives access to Cottonwood trains. At the same point on the western route the family had two decoration questions and then the player was back at the station. Elena now asks for help dividing rainwater at the house. You can set the pails aside and come back with the same amounts, even after the depot arrives.
+
+The peach tree and two possible flower beds stay in the scene. The remainder in the small pail decides the flowers. The final pour is reversible until planting, so the player can discover both outcomes without repeating the trip. Every reachable water level has a tested hint path. Check with a player whether the first click feels like lifting a pail and whether the two flower choices are clear before they press Return.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

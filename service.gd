@@ -48,6 +48,7 @@ var meadow := [-1,-1,-1,-1,-1,-1]
 var siding := preload("res://ready_track.gd").new()
 # A punched ticket records every actual stop, including both platforms
 # on a through service. No second set of dates to reconcile on restore.
+var rain := preload("res://porch_water.gd").new()
 var trestle_paint := 0
 var town_lamps := true
 const STOPS := {"west":1,"east":2,"bend":4,"limited":3,"canyon":5,"flyer":6,"flats":2}
@@ -708,6 +709,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
 	if meadow.max()>=0: data.set_value("station","meadow",meadow)
 	data.set_value("station","siding",siding.pack())
+	if rain.trail: data.set_value("station","rain",rain.record())
 	if trestle_paint: data.set_value("station","trestle_paint",trestle_paint)
 	data.set_value("station","town_lamps",town_lamps)
 	data.set_value("station","service",[day,funds,level,done,quality])
@@ -989,6 +991,8 @@ func try_restore(path: String) -> int:
 	juniper.calls.restore(self,data.get_value("station","juniper_calls",[]))
 	done = state[3]
 	stamps = routes
+	rain = preload("res://porch_water.gd").new()
+	if stamps[0]>=2: rain.restore(data.get_value("station","rain",[]))
 	birds = preload("res://little_birds.gd").new()
 	birds.restore(self,data.get_value("station","birds",[]))
 	birds.pia.restore(self,data.get_value("station","pia",[]))

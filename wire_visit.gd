@@ -91,6 +91,12 @@ func ask():
 		if index==1: game.ortega_tile_view()
 		keep_button.text = "Return    Back to the railway"
 		back_button.hide()
+		if index==1 and not s.rain.planted:
+			options[0].text = "3    Split the rainwater"
+			options[0].modulate = Color.WHITE
+			options[0].pressed.disconnect(try_on.bind(0))
+			options[0].pressed.connect(water)
+			options[0].show()
 		return
 	var seat: Array = s.seats.STORIES[index]
 	var tag: Array = s.tags.TAGS[index]
@@ -162,9 +168,15 @@ func advance():
 		scene()
 	ask()
 
+func water():
+	if index!=1 or question>=0 or game.service.rain.planted: return
+	leave(false)
+	game.desk.water_porch()
+
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	match event.keycode:
+		KEY_3: water()
 		KEY_1,KEY_LEFT: try_on(0)
 		KEY_2,KEY_RIGHT: try_on(1)
 		KEY_ENTER,KEY_KP_ENTER: advance()
