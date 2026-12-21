@@ -640,7 +640,9 @@ The train slows as the [mail crane](docs/crane-approach.jpg) comes into view. Pa
 
 On your first westbound run, take [the lower pouch](docs/crane-low.jpg) to help the band repair a cornet or [the higher pouch](docs/crane-high.jpg) to start a night edition for the miners. [A catch](docs/crane-caught.jpg) records one delivery immediately. Finish both stops, then use **Shift V** at the depot to [read the letter](docs/crane-letter.jpg). Every fourth letter in a correspondence adds a part to *A Letter in Three Hands*.
 
-Missing the pouch or turning control over to the crew before the catch leaves it for another train. You keep the booked fares. For a guaranteed delivery, seal the letter in the mailbag before leaving.
+If the coach misses, watch the [boxcar hook](docs/crane-boxcar.jpg) sweep up and down. **Tap C** or click **Lock now** when the sleeve flashes gold beside the packet you want. Tap again to release it for a different pouch. A [boxcar catch](docs/crane-recovered.jpg) counts on the same ticket. You can still brake for both towns.
+
+Missing both hooks or turning control over to the crew before the catch leaves the mail for another train. You keep the booked fares. For a guaranteed delivery, seal the letter in the mailbag before leaving.
 
 ### A post office for Silver Bend
 

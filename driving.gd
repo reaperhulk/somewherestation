@@ -573,7 +573,7 @@ func advance(delta: float) -> float:
 	speed = next
 	if crane:
 		crane.cross(self)
-		if metres>=MailCrane.END:
+		if metres>=MailCrane.END+crane.offset():
 			crane.clear()
 			crane = null
 	if flags.calls:

@@ -3981,11 +3981,19 @@ func update_view():
 		view_distance = 3.18
 	if driver and driver.crane and follow and coach_shot<0 and not (pilot_mode or running_gear or cab_view):
 		var catcher = driver.crane
-		var gap: float = catcher.AT-driver.metres
+		var gap: float = catcher.AT+catcher.offset()-driver.metres
 		var blend := 1.-smoothstep(1.6,4.8 if gap>0 else 2.9,absf(gap))
 		var rig: Vector3 = cars[2].transform*Vector3(-clampf(gap*.5,-.7,1.45),1.58,1.09)
+		var direction: float = cars[2].rotation.y
+		if catcher.front:
+			# Let the coach roll out of frame while the boxcar comes to the post.
+			var pan := smoothstep(0.,1.35,driver.metres-catcher.AT)
+			var back: Vector3 = cars[3].transform*Vector3(-clampf(gap*.5,-.7,1.45),1.58,1.09)
+			rig = (cars[2].transform*Vector3(.7*pan,1.58,1.09)).lerp(back,pan)
+			direction = lerp_angle(direction,cars[3].rotation.y+.17,pan)
+			if gap>0.: blend = 1.
 		focus = focus.lerp(rig,blend)
-		heading = lerp_angle(heading,cars[2].rotation.y+.35,blend)
+		heading = lerp_angle(heading,direction+.35,blend)
 		elevation = lerpf(elevation,.12,blend)
 		view_distance = lerpf(view_distance,5.45,blend)
 	var aim := focus

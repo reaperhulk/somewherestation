@@ -328,6 +328,12 @@ The first delivery now opens four playable bells at the depot. A player can leav
 
 Linux tests exercise editing, cancellation, save recovery, the reply train and the actual notes in the final arrangement. In a playtest, see whether the player recognizes their own call on arrival, remembers which object to catch and chooses to hear the ensemble again. Repetition could wear thin, so the original arrival sound remains available.
 
+## A second chance on the same ticket
+
+A late release at the mail crane once meant finishing both stops and booking the same fares again. The freight car still had to pass that very post. It now gives the player a second try with a different action. The coach uses a hand lift and the boxcar uses a moving arm that the player can latch. The camera follows the freight car only when the coach misses. Both hooks write to the same empty line on the ticket, so the train can carry one letter.
+
+The test runs both boxcar catches through both platform stops, including choosing a different pouch after latching the first. It also covers ignoring the hook and handing over to the crew. In play, watch whether someone who held C too long on the coach recognizes that the boxcar wants a fresh tap.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

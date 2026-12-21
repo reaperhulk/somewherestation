@@ -5,8 +5,9 @@ func run():
 		quit(1)
 		return
 	assert(full_rack())
-	for n in 5:
+	for n in 8:
 		await trip(n)
+	await create_timer(.35).timeout
 	print("Mail crane tests passed")
 	quit()
 
@@ -44,7 +45,7 @@ func trip(n: int):
 		game.free()
 		await process_frame
 		return
-	var dt: float = [.033,.06,.016][n]
+	var dt: float = [.033,.06,.016][n%3]
 	for frame in 500:
 		game._process(dt)
 		if cab.metres>=9.2: break
@@ -77,7 +78,49 @@ func trip(n: int):
 	for frame in 200:
 		game._process(dt)
 		if cab.metres>rig.AT+.62: break
-	assert(rig.crossed and rig.caught==[0,2,-1][n])
+	if n==2 or n>=5:
+		assert(rig.front and rig.guide.get_parent()==game.cars[3] and not rig.crossed)
+		assert(not rig.locked and s.mailbag.total()==0)
+		if n==7:
+			case_key(KEY_ESCAPE)
+			assert(not game.driver and not s.mailbag.total())
+			for item in [rig.post,rig.front,rig.guide]: assert(item.is_queued_for_deletion())
+			game.free()
+			await process_frame
+			return
+		var pick := n-5
+		var reset := false
+		for frame in 600:
+			game._process(dt)
+			if rig.crossed: break
+			if cab.metres-rig.spacing<rig.open_after:
+				assert(is_equal_approx(rig.hook.rotation.y,PI*.5))
+				var tip: Vector3 = rig.hook.global_transform*Vector3(-.167,.086,.524)
+				var lamp: Vector3 = game.bluff.stand.transform*game.bluff.stand.BASE
+				assert(Vector2(tip.x,tip.z).distance_to(Vector2(lamp.x,lamp.z))>.18)
+			if n==5 and rig.aligned()==0 and not rig.locked:
+				assert(rig.bright)
+				await capture("crane-boxcar")
+				case_key(KEY_C)
+				assert(rig.locked)
+			if n==6 and rig.aligned()==0 and not reset:
+				reset = true
+				rig.control.button_down.emit()
+				assert(rig.locked)
+				rig.control.button_down.emit()
+				assert(not rig.locked)
+			if n==6 and rig.aligned()==1 and not rig.locked:
+				rig.control.button_down.emit()
+				assert(rig.locked)
+		if n==6: assert(reset)
+		assert(rig.crossed and rig.caught==(-1 if n==2 else pick*2))
+		if n>=5:
+			assert(rig.bags[pick].get_parent()==rig.hook and s.mailbag.total()==1)
+			assert(not s.mailbag.catch_letter(s,2-2*pick))
+			if n==5:
+				for k in 8: game._process(dt)
+				await capture("crane-recovered")
+	else: assert(rig.crossed and rig.caught==[0,2][n])
 	if n<2:
 		assert(rig.bags[n].get_parent()==rig.hook)
 		assert(not s.mailbag.catch_letter(s,2-2*n))
@@ -88,17 +131,17 @@ func trip(n: int):
 		var saved = preload("res://service.gd").new()
 		assert(saved.try_restore(file)==1 and saved.mailbag.dates==s.mailbag.dates and saved.mailbag.recent(saved)==2*n)
 		DirAccess.remove_absolute(file)
-	else: assert(s.mailbag.total()==0)
+	elif n==2: assert(s.mailbag.total()==0)
 	for frame in 2600:
 		if not game.driver: break
 		if cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.18: case_key(KEY_SPACE)
 		game._process(.04)
 	assert(not game.driver and s.register.entries[0].charges["Smooth stop"]==8)
 	game._process(48.)
-	if n<2:
+	if n<2 or n>=5:
 		assert(ui.site_button.visible and "Read mail" in ui.site_button.text)
 		case_key(KEY_V,true)
-		assert(ui.page=="canyon_letter" and ui.canyon_slot==n*2)
+		assert(ui.page=="canyon_letter" and ui.canyon_slot==(n%5)*2)
 		if n==0: await capture("crane-letter")
 	game.free()
 	await process_frame
