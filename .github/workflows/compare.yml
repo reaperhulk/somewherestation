@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, mailcards, album, prints, tickets, engine, crew, bunker, office, presets]
+        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, mailcards, album, prints, tickets, engine, crew, bunker, office, presets, growth, survey]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ fromJSON(github.event_name == 'push' && '["porches","engine","presets","tickets"]' || '["requested"]') }}
+        group: ${{ fromJSON(github.event_name == 'push' && '["porches","engine","presets","tickets","survey"]' || '["requested"]') }}
     env:
       GROUP: ${{ inputs.group || matrix.group }}
     steps:
@@ -40,8 +40,9 @@ jobs:
         run: |
           set -euo pipefail
           case "$GROUP" in
-            porches|edition|pepper|resume|shelf|keeps|bindings|trio|lessons|homework|studies|mailcards|album|prints|tickets) name=Linux-reading-rooms ;;
+            porches|edition|pepper|resume|shelf|keeps|bindings|trio|lessons|homework|studies|mailcards|album|prints|survey|tickets) name=Linux-reading-rooms ;;
             engine|crew|bunker|office|presets) name=Linux-preview ;;
+            growth) name=Linux-views ;;
             *) exit 2 ;;
           esac
           endpoint="repos/$GITHUB_REPOSITORY/actions"
