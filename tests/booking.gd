@@ -2447,6 +2447,74 @@ func check_rail_school(room,path: String):
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="keeps")
 	ui.close()
+	await check_class_views(room)
+
+func check_class_views(room):
+	var views = game.view_book
+	var original: Array = views.slots.duplicate(true)
+	var host: int = room.host
+	var collection: Array = room.keeps.duplicate(true)
+	var records: Array = room.lessons.duplicate(true)
+	var favorites := []
+	for site in 3:
+		game.homework_view(site)
+		var saved: Array = views.snapshot(game)
+		assert(views.valid(saved) and views.caption(saved).begins_with(views.DESKS[site]))
+		favorites.append(saved)
+	game.porch_view()
+	game.inspect_bindings()
+	var shelf: Array = views.snapshot(game)
+	assert(views.valid(shelf) and views.caption(shelf).begins_with("Traveling Shelf"))
+	var invalid := shelf.duplicate()
+	invalid[4] = .59
+	assert(not views.valid(invalid))
+	invalid[4] = .61
+	invalid[1] += Vector3(.01,0,0)
+	assert(not views.valid(invalid))
+	# A favorite from another railway must not take the player to an
+	# empty field or change the angle while waiting for the deliveries.
+	game.reset_view()
+	game.update_view()
+	var before: Array = views.snapshot(game)
+	room.lessons = []
+	var titles: Array = room.shelf
+	room.shelf = []
+	game.refresh()
+	views.restore([shelf,favorites[0],favorites[1]])
+	for i in 3:
+		views.recall(i,game)
+		assert(views.snapshot(game)==before)
+	room.shelf = titles
+	room.lessons = records
+	# Exchange every selection for the other book from the same town.
+	for row in room.keeps:
+		row[1] = room.reverse_fare(room.kept(row[1]))
+	for site in 3:
+		room.host = site
+		game.refresh()
+		views.restore([shelf,favorites[site],favorites[(site+1)%3]])
+		for i in 3:
+			case_key(KEY_7+i)
+			if not i:
+				assert(game.at_bindings() and is_equal_approx(game.distance,.61))
+				assert(absf(angle_difference(game.yaw,game.paper_porch.rotation.y+.146))<.0001)
+				continue
+			var town := (site+i-1)%3
+			var stand = game.homework[town]
+			assert(game.homework_at()==town and stand.subject==[3,7,5][town])
+			assert(views.slots[i]==favorites[town])
+			var tag := "raised" if town==site else "ground"
+			await capture("study-%s-%d"%[tag,town])
+			if render and selected.has("study-%s-%d"%[tag,town]):
+				var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+				var triangles := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+				print("STUDY %s %d   %d calls %d primitives"%[tag,town,calls,triangles])
+	views.restore(original)
+	room.keeps = collection
+	room.host = host
+	game.reset_view()
+	game.refresh()
+	game.update_view()
 
 func check_trio(display):
 	assert(display.trio and display.tune is AudioStreamSynchronized)

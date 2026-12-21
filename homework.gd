@@ -5,6 +5,8 @@ extends "res://planters.gd"
 const Porch = preload("res://paper_porch.gd")
 const SUBJECTS := [1,2,3,5,6,7]
 const CENTER := Vector3(0,.777,.047)
+const ON_PORCH := Vector3(.656,.169,.824)
+const ON_GROUND := Vector3(0,0,.488)
 var site := -1
 var subject := -1
 var teacher_first := false
@@ -18,7 +20,7 @@ func exhibit(room,town: int):
 	for row in room.keeps:
 		if row[1]/3==town: key = room.kept(row[1])
 	var hosted: bool = town==room.host
-	var origin: Vector3 = Porch.SITES[town]+Basis(Vector3.UP,Porch.ANGLES[town])*(Vector3(.656,.169,.824) if hosted else Vector3(0,0,.488))
+	var origin: Vector3 = Porch.SITES[town]+Basis(Vector3.UP,Porch.ANGLES[town])*(ON_PORCH if hosted else ON_GROUND)
 	if site==town and subject==key and teacher_first==first and position.is_equal_approx(origin): return
 	site = town
 	subject = key

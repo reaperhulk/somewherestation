@@ -45,6 +45,7 @@ func valid(row: Variant) -> bool:
 		if not (row[i] is float or row[i] is int) or not is_finite(row[i]): return false
 	var minimum := .42 if row[0]==0 and row[1].is_equal_approx(preload("res://counter.gd").PASS_FOCUS) else .95
 	if row[0]==0 and row[1].is_equal_approx(preload("res://penny_whistle.gd").FOCUS): minimum = .30
+	if row[0]==0 and reading_target(row[1]).y==3: minimum = .61
 	if row[0]==20: minimum = .60
 	if row[0]==0 and row[1].is_equal_approx(preload("res://sunday_table.gd").BOOK): minimum = .55
 	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<minimum or row[4]>174: return false
@@ -58,10 +59,13 @@ func restore(data: Variant):
 			slots[i] = data[i].duplicate()
 
 const Porch = preload("res://paper_porch.gd")
-const SUBJECTS := [Porch.ROOM,Porch.PAGE,Porch.NAP]
-const TITLES := ["Reading room","Posted edition","Pepper"]
+const Stand = preload("res://homework.gd")
+const SUBJECTS := [Porch.ROOM,Porch.PAGE,Porch.NAP,Porch.BINDINGS,
+	Stand.ON_PORCH+Stand.CENTER,Stand.ON_GROUND+Stand.CENTER]
+const TITLES := ["Reading room","Posted edition","Pepper","Traveling Shelf"]
+const DESKS := ["Red Bluff desk","Cottonwood desk","Silver Bend desk"]
 
-# Preferences can outlive a railway. Match only the three exact targets
+# Preferences can outlive a railway. Match only the exact targets
 # so a manually panned landscape remains a fixed geographic view.
 func reading_target(at: Vector3) -> Vector2i:
 	for site in Porch.SITES.size():
@@ -84,6 +88,7 @@ func caption(row: Array) -> String:
 		var at: Vector3 = row[1]
 		var target := reading_target(at)
 		if row[4]>=30: name_text = "Whole railway"
+		elif target.y>=4: name_text = DESKS[target.x]
 		elif target.x>=0: name_text = TITLES[target.y]
 		elif at.is_equal_approx(preload("res://silver_lift.gd").GEAR): name_text = "Lift gear"
 		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
@@ -128,8 +133,16 @@ func recall(i: int, game):
 	if row.is_empty() or wait_for_depot(i,game): return
 	if row[0]==0 and row[4]<30:
 		var target := reading_target(row[1])
-		if target.x>=0:
+		if target.y>=4:
+			# The desk stays in the original town. Its floor height and
+			# position depend on whether that town still hosts the porch.
+			var stand = game.homework[target.x]
+			if not stand: return
+			row = row.duplicate()
+			row[1] = stand.aim()
+		elif target.x>=0:
 			var display = game.paper_porch
+			if target.y==3 and (not display or not display.volumes): return
 			if not display or (target.y==1 and display.loads!=7) or (target.y==2 and not display.asleep): return
 			if display.host!=target.x:
 				row = row.duplicate()
