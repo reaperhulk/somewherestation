@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, mailcards, album, tickets, engine, crew, presets]
+        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, mailcards, album, tickets, engine, crew, bunker, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           case "$GROUP" in
             porches|edition|pepper|resume|shelf|keeps|bindings|trio|lessons|homework|studies|mailcards|album|tickets) name=Linux-reading-rooms ;;
-            engine|crew|presets) name=Linux-preview ;;
+            engine|crew|bunker|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
           endpoint="repos/$GITHUB_REPOSITORY/actions"
@@ -81,15 +81,22 @@ jobs:
           /usr/bin/python3 tests/contact_sheet.py "$GROUP" captures.zip --log-preview "${args[@]}"
           if [[ "$GROUP" == engine ]]; then
             unzip -Z1 captures.zip > names.txt
+            if [[ -f baseline.zip ]]; then unzip -Z1 baseline.zip > previous.txt; fi
             if grep -Fxq window-engineer.png names.txt && grep -Fxq window-fireman.png names.txt; then
               crew_args=()
               if [[ -f baseline.zip ]]; then
-                unzip -Z1 baseline.zip > previous.txt
                 if grep -Fxq window-engineer.png previous.txt && grep -Fxq window-fireman.png previous.txt; then
                   crew_args+=(--baseline baseline.zip)
                 fi
               fi
               /usr/bin/python3 tests/contact_sheet.py crew captures.zip --output crew.jpg --log-preview "${crew_args[@]}"
+            fi
+            if grep -Fxq bunker-top.png names.txt && grep -Fxq bunker-trucks.png names.txt; then
+              bunker_args=()
+              if [[ -f baseline.zip ]] && grep -Fxq bunker-top.png previous.txt && grep -Fxq bunker-trucks.png previous.txt; then
+                bunker_args+=(--baseline baseline.zip)
+              fi
+              /usr/bin/python3 tests/contact_sheet.py bunker captures.zip --output bunker.jpg --log-preview "${bunker_args[@]}"
             fi
           fi
           if [[ "$GROUP" == porches ]]; then
@@ -136,6 +143,7 @@ jobs:
           path: |
             comparison.jpg
             crew.jpg
+            bunker.jpg
             window-*-changes.png
             edition.jpg
             pepper.jpg

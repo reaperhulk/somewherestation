@@ -27,6 +27,7 @@ GROUPS = {
     "lessons": ["school-routes", "school-lessons"],
     "keeps": ["keepers", "inscription"],
     "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
+    "bunker": ["bunker-top", "bunker-trucks"],
     "crew": ["window-engineer", "window-fireman"],
     "engine": ["engine", "cab", "office-day", "office-dusk"],
     "presets": [f"view-{tier}-{frame}" for tier in range(3) for frame in (12, 102)],
@@ -60,7 +61,7 @@ def compare(source, group, width):
         # Keep fine lettering at native resolution in the single-frame review.
         return load_frame(source, names[0])
     # Preserve small type and the brass detailing on each cab window.
-    columns = 1 if group in ("shelf", "crew", "keeps", "lessons", "mailcards", "album") else 2
+    columns = 1 if group in ("shelf", "bunker", "crew", "keeps", "lessons", "mailcards", "album") else 2
     if columns == 1:
         width = 1280
     height = width * 9 // 16
@@ -197,7 +198,7 @@ def main():
     sheet = compare(args.source, args.group, 960)
     sheet.save(args.output, quality=92, optimize=True)
     if args.log_preview:
-        sheet.thumbnail((1280, 1440 if args.group in ("shelf", "crew", "keeps", "lessons", "mailcards", "album") else 1080), Image.Resampling.LANCZOS)
+        sheet.thumbnail((1280, 1440 if args.group in ("shelf", "bunker", "crew", "keeps", "lessons", "mailcards", "album") else 1080), Image.Resampling.LANCZOS)
         log_preview(sheet)
 
 
