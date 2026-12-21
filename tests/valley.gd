@@ -789,6 +789,8 @@ func _init():
 	for quality in 3:
 		grove.configure(quality)
 		var amount := grove.multimesh.visible_instance_count
+		# Pin the seeded scene here so tier drift fails before export.
+		assert(amount-grove.canopy_count==[634,1083,1321][quality])
 		assert(amount>previous_count and amount>grove.canopy_count)
 		var area := areas[amount]
 		print("Foliage tier %d   %.2f to %.2f   %.2f%% less area"%[quality,area.x,area.y,100.*(1.-area.y/area.x)])

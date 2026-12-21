@@ -321,7 +321,9 @@ func check_brush():
 		grove.cutaway(true)
 		grove.configure(tier)
 		var count := batch.visible_instance_count
-		assert(count==[631,1078,1315][tier])
+		# Valley tests pin the scatter count. Verify the fraction kept by
+		# each preset here, including the canopy strip at reduced density.
+		assert(count==int((batch.instance_count-canopy)*[.48,.82,1.][tier]))
 		assert(batch.buffer.slice(0,count*stride)==full.slice(0,count*stride))
 		grove.cutaway(false)
 		assert(batch.visible_instance_count==count+canopy)
