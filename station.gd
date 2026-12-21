@@ -198,6 +198,7 @@ var nocturne
 var polka
 var waltz
 var first_visit := -1
+const RanchVisit = preload("res://ranch_visit.gd")
 const SiteWork = preload("res://site_work.gd")
 const WireVisit = preload("res://wire_visit.gd")
 const FountainVisit = preload("res://fountain_visit.gd")
@@ -4050,7 +4051,7 @@ func update_view():
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
 	if driver and driver.peaches: camera.v_offset = -view_distance*.067
-	elif site_work is WireVisit or site_work is RainVisit or site_work is FountainVisit: camera.v_offset = -view_distance*.084
+	elif site_work is WireVisit or site_work is RainVisit or site_work is FountainVisit or site_work is RanchVisit: camera.v_offset = -view_distance*.084
 	elif driver and driver.inspecting(): camera.v_offset = -view_distance*.084
 	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
 	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029

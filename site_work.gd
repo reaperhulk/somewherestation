@@ -49,6 +49,21 @@ static func make(i: int, choice: int) -> Node3D:
 					tip += step
 	else:
 		m.position = GATE
+		# Ben faces into the pen, left palm just above the rail.
+		var arms := []
+		m.figure(Vector3.ZERO,"b23d25","ecb358","bd764d",.81,false,"341f15",arms)
+		var arm: Array = arms[1]
+		var shoulder: Vector3 = arm[1]*Vector3(0,.5,0)
+		var lift := Basis(Vector3.RIGHT,-1.86)
+		var raise_arm := Transform3D(lift,shoulder-lift*shoulder)
+		m.groups[1][arm[0]][0] = raise_arm*arm[1]
+		m.groups[2][arm[2]][0] = raise_arm*arm[3]
+		m.part(Vector3(0,.734,0),Vector3(.187,.022,.187),"6b3320",Vector3.ZERO,1)
+		var face := Transform3D(Basis(Vector3.UP,PI),Vector3(19.83,.064,1.68)-GATE)
+		for group in m.groups:
+			for item in group: item[0] = face*item[0]
+		m.set_meta("palm",GATE+m.groups[2][arm[2]][0].origin)
+		m.part(Vector3(19.83,.032,1.68)-GATE,Vector3(.52,.064,.32),"825033")
 		m.part(Vector3(0,.075,0),Vector3(.106,.23,.106),"794632")
 		m.part(Vector3(0,.098,.09),Vector3(1.47,.355,.075),"6e3827")
 		for y in [-.057,.253]:

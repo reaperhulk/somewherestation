@@ -1363,6 +1363,15 @@ func wave_hand(arm: Array, weight: float, phase: float):
 	batches[1].set_instance_transform(arm[0],pose*arm[1])
 	batches[2].set_instance_transform(arm[2],pose*arm[3])
 
+func rancher(feet: Vector3, sleeves: Variant = null):
+	figure(feet,"456449","f0c673","b5794b",1.06,false,"291914",sleeves)
+	tailor(feet,1.06,"291914",1)
+	part(feet+Vector3(0,.439,0),Vector3(.315,.05,.255),"5f3221",Vector3.ZERO,1)
+	part(feet+Vector3(0,.439,.133),Vector3(.068,.04,.015),BRASS)
+	for side in [-1,1]:
+		part(feet+Vector3(side*.079,.55,.113),Vector3(.03,.284,.014),"6e3f26",Vector3(.03,side*.32,-side*.09))
+		part(feet+Vector3(side*.07,.483,.125),Vector3(.036,.041,.012),BRASS)
+
 func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt: bool, hair: String, sleeves: Variant = null):
 	# Scaled platform figures share the same batches as the station furniture.
 	for side in [-1,1]:

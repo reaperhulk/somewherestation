@@ -7,6 +7,7 @@ const Flora = preload("res://flora.gd")
 var brush: Flora
 var players
 var plots
+var calf := preload("res://calf.gd").new()
 var recital := [0,0,0]
 var stage := -1
 const Bench = preload("res://seed_bench.gd")
@@ -203,19 +204,9 @@ func corral(done: bool, people: bool):
 		for i in 12:
 			part(p+Vector3((i%4)*.15,.065+(i/4)*.14,0),Vector3(.14,.14,1.12),"a86742")
 	if done or people:
-		figure(p+Vector3(-1.47,0,1.62),"407082","eaba74","aa623b",1.,false,"31232a")
-		for i in 2:
-			var a := p+Vector3(-.75+1.47*i,0,-.5+i*.91)
-			var hide := "95492c" if i else "523730"
-			part(a+Vector3.UP*.53,Vector3(.53,.49,1.),hide,Vector3.ZERO,2)
-			for x in [-.14,.14]:
-				for z in [-.28,.28]:
-					part(a+Vector3(x,.21,z),Vector3(.097,.43,.11),hide,Vector3.ZERO,1)
-				part(a+Vector3(x,.76,.47),Vector3(.23,.085,.093),hide,Vector3(0,0,x),2)
-			part(a+Vector3(0,.68,.51),Vector3(.316,.36,.36),"f9dcb5",Vector3.ZERO,2)
-			part(a+Vector3(0,.615,.66),Vector3(.24,.155,.15),"472e29",Vector3.ZERO,2)
-			for x in [-.102,.102]:
-				part(a+Vector3(x,.716,.638),Vector3.ONE*.04,IRON,Vector3.ZERO,2)
+		rancher(p+Vector3(-1.47,0,1.62))
+		calf.build(self,Vector3(21.18,0,-.21),"53362d",false)
+		calf.build(self,Vector3(19.76,0,.52),"994426",true)
 
 # A painted casing behind the glazed sash. The wall casts the shadow.
 func sash(center: Vector3, yaw: float):

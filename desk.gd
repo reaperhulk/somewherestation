@@ -746,7 +746,10 @@ func update():
 			neighbors_button.text = "6   "+square
 			neighbors_button.show()
 		var site := first_tag()
-		if site>=0:
+		if meet_ben():
+			site_button.text = "Shift V    Help Ben"
+			site_button.show()
+		elif site>=0:
 			site_button.text = "Shift V    "+("Mark a stake" if site==0 else "Paint the gate")
 			site_button.show()
 		else:
@@ -2715,10 +2718,16 @@ func water_porch():
 	game.site_work = game.RainVisit.new()
 	game.site_work.begin(game,1)
 
+func meet_ben() -> bool:
+	return s.day==2 and s.tags.choices[3]>=0 and s.stamps[1]>0 and BandTrain.offer(s)==BandTrain.ROAD and s.seats.choices[3]<0
+
 func fit_tag():
 	var i := first_tag()
 	if page!="" or game.site_work: return
-	if i<0:
+	if meet_ben():
+		game.site_work = game.RanchVisit.new()
+		i = 3
+	elif i<0:
 		i = WireVisit.latest(s)
 		if i<0:
 			if offer_water(): water_porch()

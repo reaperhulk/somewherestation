@@ -97,15 +97,11 @@ func waiting_guest(luggage, i: int):
 	luggage.add_child(guest)
 	guest.position = Vector3(-.077,0,1.177)
 	guest.rotation.y = -1.02
-	var coat: String = ["8a4924","913e36","40526a","456449","243d5c","bd7027","ae211e","415464","eee1cf"][i]
-	guest.figure(Vector3.ZERO,coat,"f0c673","b5794b",1.06,i in [0,1,2,4,5,8],"291914",sleeves)
 	if i==3:
-		guest.tailor(Vector3.ZERO,1.06,"291914",1)
-		guest.part(Vector3(0,.439,0),Vector3(.315,.05,.255),"5f3221",Vector3.ZERO,1)
-		guest.part(Vector3(0,.439,.133),Vector3(.068,.04,.015),guest.BRASS)
-		for side in [-1,1]:
-			guest.part(Vector3(side*.079,.55,.113),Vector3(.03,.284,.014),"6e3f26",Vector3(.03,side*.32,-side*.09))
-			guest.part(Vector3(side*.07,.483,.125),Vector3(.036,.041,.012),guest.BRASS)
+		guest.rancher(Vector3.ZERO,sleeves)
+	else:
+		var coat: String = ["8a4924","913e36","40526a","456449","243d5c","bd7027","ae211e","415464","eee1cf"][i]
+		guest.figure(Vector3.ZERO,coat,"f0c673","b5794b",1.06,i in [0,1,2,4,5,8],"291914",sleeves)
 	guest.finish(true)
 
 func install(game):

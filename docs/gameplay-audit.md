@@ -282,6 +282,14 @@ The train stopped for a decision while the wagon was still a small box on the fa
 
 The first pause now frames Marta’s survey stakes on a hand truck at the landing. The lookout and the second braking point both show Tomás beside his bags. Click the person or the stakes to choose, or keep using the brake key. The same nine loads appear at the wagon and on the depot ramp. Later drives keep the moving approach so players can judge their own braking distance.
 
+## A reason to linger at Cottonwood
+
+The coach offered a question about Ben’s first ride and the freight tag offered a name for his gate. Players could finish both from menus without ever meeting Ben. Even Tomás changed appearance between the wagon and the fence.
+
+On the corral opening, Ben now stands on a plank to reach over the rail. The player can help him practice with a calf. Holding a button brings her closer, but continuing to press when she shies away stalls the encounter. Waiting for her to look back lets Ben [offer oats](ben-oats.jpg) or [whisper](ben-whisper.jpg). Tomás writes one of four notes based on the gate sign and the approach. The coach and corral share a single saved answer. Skipping the visit costs no money or travel day.
+
+The calf’s head and ears use the corral’s existing mesh batches and animate only during the visit. Linux integration tests exercise both controls, interruption, the pause, the letter and save restoration. Watch whether new players notice the changed site button and release it on the animal’s cue. The pause always happens once, so making this a repeated chore would wear thin.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
