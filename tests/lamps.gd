@@ -20,11 +20,32 @@ func run():
 		game.build_shop(4)
 		game.refresh()
 		ui.open("finale")
-		for i in ([1,4,7] if take==0 else [2,5,6]): ui.dedication_ticket.pick(i)
+		var paper = ui.dedication_ticket
+		var music = game.porch_music
+		if take==0:
+			await capture("listen-stamps")
+			music.level = 0
+			paper.pick(1)
+			assert(not paper.phrase and ui.night_picks[0]==1)
+			assert("Cottonwood and Silver Bend" in paper.playbill.text)
+			paper.pick(1)
+			music.level = 1
+			paper.pick(5)
+			assert(paper.phrase and music.playing)
+			paper.pick(5)
+			assert(not music.playing)
+		for i in ([1,4,7] if take==0 else [2,5,6]):
+			paper.pick(i)
+			assert(music.playing and paper.phrase==music.stream and music.stream.get_length()==4.)
+		assert(("Flute   →   Piano   →   Reed   →   Guitar" if take==0 else "Cornet   →   Guitar   →   Piano   →   Cornet") in paper.playbill.text)
+		var sample: PackedByteArray = paper.phrase.data
 		assert("Three Seats" in ui.dedication_ticket.ride.text)
 		await capture("lamps-ticket"+str(take))
 		press("Ride the night train")
 		var song = game.special.score
+		assert(not music.playing)
+		var offset: int = song.order.find(ui.night_picks[2])*sample.size()
+		assert(song.tune.data.slice(offset,offset+sample.size())==sample)
 		assert(song.order==([1,4,7,9] if take==0 else [6,5,2,11]))
 		assert(game.band.stream==song.tune and song.tune.get_length()==16.)
 		for i in 4:

@@ -27,6 +27,7 @@ func begin(station, captions: Array, index: int, replay := -1):
 	ticket = replay
 	game = station
 	var ui = game.desk
+	if ui.dedication_ticket: ui.dedication_ticket.stop_phrase()
 	lines = captions
 	ride = index
 	homeward = ride==game.service.picnic.HOMEWARD

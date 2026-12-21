@@ -6,7 +6,7 @@ const TITLE := "Three Seats by Lamplight"
 const VOICES := ["Guitar","Flute","Piano","Reed","Piano","Guitar","Cornet","Reed","Flute",
 	"Guitar","Piano","Cornet","Flute"]
 var order := []
-var tune := AudioStreamWAV.new()
+var tune: AudioStreamWAV
 
 static func arrangement(book, picks: Array) -> Array:
 	if -1 in picks: return []
@@ -17,16 +17,21 @@ static func arrangement(book, picks: Array) -> Array:
 
 func _init(book, picks: Array):
 	order = arrangement(book,picks)
+	tune = music(order)
+
+static func music(parts: Array) -> AudioStreamWAV:
+	var result := AudioStreamWAV.new()
 	var master: AudioStreamWAV = load("res://audio/three_seats.wav")
 	var stride := master.mix_rate*4*4
 	var data := master.data
 	assert(master.stereo and master.format==AudioStreamWAV.FORMAT_16_BITS and data.size()==stride*VOICES.size())
 	var pcm := PackedByteArray()
-	for i in order: pcm.append_array(data.slice(i*stride,(i+1)*stride))
-	tune.mix_rate = master.mix_rate
-	tune.format = master.format
-	tune.stereo = true
-	tune.data = pcm
+	for i in parts: pcm.append_array(data.slice(i*stride,(i+1)*stride))
+	result.mix_rate = master.mix_rate
+	result.format = master.format
+	result.stereo = true
+	result.data = pcm
+	return result
 
 func credit(scene: int) -> String:
 	return TITLE+"    /    "+VOICES[order[scene]]

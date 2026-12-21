@@ -1,8 +1,11 @@
 extends Control
 
 # Letterpress souvenir. Each town gets its own row of dated punches.
+const Score = preload("res://lamp_score.gd")
+var phrase: AudioStreamWAV
 var desk
 var ride: Button
+var playbill: Label
 var ledger
 var face: Font
 var reverse := false
@@ -23,7 +26,7 @@ func setup(ui):
 
 func stamp_rect(index: int) -> Rect2:
 	var span := (size.x-193)/3
-	return Rect2(186+index%3*span,59+40*(index/3),span-10,30)
+	return Rect2(186+index%3*span,59+40*(index/3),span-10,36)
 
 func pick(index: int):
 	if desk.dedication_ticket!=self or desk.page!="finale": return
@@ -41,11 +44,42 @@ func suggestion() -> int:
 
 func program():
 	var full: bool = -1 not in desk.night_picks
-	ride.text = "Ride the night train    /    "+(preload("res://lamp_score.gd").TITLE if full else "16 seconds")
+	ride.text = "Ride the night train    /    "+(Score.TITLE if full else "16 seconds")
 	ride.tooltip_text = "16 seconds. Each guest plays in town completion order. The first lamp sets the ending." if full else "Pick one stamp per town for a second tune."
+	if playbill:
+		playbill.text = billing()
+
+func billing() -> String:
+	var picks: Array = desk.night_picks
+	var towns := []
+	for town in 3:
+		if picks[town]<0: towns.append(ledger.TOWNS[town])
+	if towns.size()==3:
+		return "Pick a passenger in each town to hear their tune. Take all three on the night train to print their story in the Gazette."
+	if towns:
+		return "Choose a guest from %s to complete the trio. The band plays in the order the towns earned their last stamps."%" and ".join(towns)
+	var voices := []
+	for part in Score.arrangement(ledger.charter,picks): voices.append(Score.VOICES[part])
+	var tales = ledger.charter.tales
+	var issue: int = tales.number(picks)
+	var note := "Read this trio’s story in the Gazette." if tales.printed & (1<<issue) else "Finish the ride to print this trio’s story in the Gazette."
+	return "Tonight    %s\n%s"%["   →   ".join(voices),note]
+
+func stop_phrase():
+	if phrase and desk.game.porch_music.stream==phrase:
+		desk.game.porch_music.silence()
+	phrase = null
+
+func audition(index: int):
+	stop_phrase()
+	var player = desk.game.porch_music
+	if player.unavailable(desk.game): return
+	phrase = Score.music([index])
+	player.begin(desk.game,phrase)
 
 func fill_seats():
 	if reverse or desk.dedication_ticket!=self: return
+	stop_phrase()
 	if not desk.before_fill.is_empty():
 		desk.night_picks.assign(desk.before_fill)
 		desk.before_fill.clear()
@@ -67,8 +101,12 @@ func mark():
 	var index := entry
 	var town := index/3
 	desk.night_picks[town] = -1 if desk.night_picks[town]==index else index
-	if desk.night_picks[town]<0: desk.game.desk_sound(desk.game.LEAF,1.12)
-	else: desk.game.desk_sound(desk.game.PUNCH,0.96+town*0.04)
+	if desk.night_picks[town]<0:
+		stop_phrase()
+		desk.game.desk_sound(desk.game.LEAF,1.12)
+	else:
+		desk.game.desk_sound(desk.game.PUNCH,0.96+town*0.04)
+		audition(index)
 	program()
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
@@ -176,11 +214,12 @@ func _draw():
 			var chosen: bool = desk.night_picks[town]==index
 			var ink := PAPER if chosen else paint
 			draw_set_transform(stamp_rect(index).get_center(),0.027*sin(town*4+stamp*7))
-			draw_rect(Rect2(-span/2+5,-15,span-10,30),paint,chosen,-1. if chosen else 1.7,true)
+			draw_rect(Rect2(-span/2+5,-15,span-10,36),paint,chosen,-1. if chosen else 1.7,true)
 			draw_string(sans,Vector2(-span/2+13,5),str(index+1),HORIZONTAL_ALIGNMENT_LEFT,-1,14,ink)
-			var title := "Day %d"%absi(d) if d else "Filed"
-			if chosen: title = ledger.letters.WRITERS[index]
-			draw_string(sans,Vector2(-span/2+25,5),title,HORIZONTAL_ALIGNMENT_CENTER,span-34,15,ink)
+			var date := "Day %d"%absi(d) if d else "Filed"
+			var left := Vector2(-span/2+25,-2)
+			draw_string(sans,left,ledger.letters.WRITERS[index],HORIZONTAL_ALIGNMENT_CENTER,span-34,14,ink)
+			draw_string(sans,left+Vector2(0,15),date+" · "+Score.VOICES[index],HORIZONTAL_ALIGNMENT_CENTER,span-34,12,ink)
 			draw_set_transform(Vector2.ZERO)
 	var count: int = book.connections()
 	var key := "Red marks a connecting train    •    %d of 9"%count if count else "All nine requests filled"

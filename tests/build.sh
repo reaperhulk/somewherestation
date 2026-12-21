@@ -33,6 +33,7 @@ run_suite cream Cream -- --integration
 run_suite fair_drive "Fair driving" -- --integration
 run_suite meadow Meadow -- --integration
 run_suite lamplight Lamplight -- --integration
+run_suite lamps "Lamp score" -- --integration
 run_suite ready_track "Ready track" -- --integration
 run_suite store_orders "Store orders" -- --integration
 run_suite booking Booking -- --integration

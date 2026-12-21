@@ -1357,7 +1357,7 @@ At the depot, point at a hook or use **Left** and **Right** to browse. Click or 
 
 ### The first night train
 
-Once you light Main Street, your dedication ticket shows the dates of all nine stamps. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
+Once you light Main Street, the [dedication ticket](docs/listen-stamps.jpg) shows who rode, the day each request was filled and which instrument each passenger brings. Red marks the requests you completed by connecting trains. On older saves, **Filed** means a stamp was earned before the railway kept its date.
 
 Choose **Turn over** or press **F** to read the notes on the back. Each of the nine requests has three versions, depending on whether the travelers arrived first, the freight got there first or they rode together. The ticket keeps both dates even after the trip leaves the register. Older records may say **Earlier train** when the freight date is missing.
 
@@ -1365,7 +1365,9 @@ On the back, click a number or press **1–9** to browse without changing the ri
 
 Click a stamp or press **1–9**, reading across each row, to choose one story per town. For example, press **2**, **5** and **8** to hear from Elena, Mrs. Reed and Ramón. Each stamp has three night scenes. Who rode together, who waited for supplies and which freight arrived first all matter. The caption names the order on split trips. Older connecting tickets without a known order keep their original scene. Filed stamps recall the original letter. Choose the same stamp again to restore the usual scene. Your selections stay on the ticket through lamp invitations and repeat rides, then clear when you leave the dedication. The Gazette keeps the stories you print.
 
-Fill all three rows to hear *Three Seats by Lamplight*. Each passenger brings a four-second phrase. The towns play in the order they earned their third stamps. If two finish together, the earlier first stamp breaks the tie. Red Bluff gives the last four seconds to the guitar, Cottonwood to the piano and Silver Bend to the cornet, depending on who lights the first lamp. Leave the lamp to the stationmaster for a flute ending. **Space** pauses the ride and names the instrument. Clear a row for the original waltz.
+Pick a passenger to hear four seconds of their part. Choose another to compare, or press the same number to clear the seat. These previews follow Sound and Station music in Settings. The first ticket names any towns still missing a guest. Once all three are aboard, the [playbill](docs/lamps-playbill.jpg) shows the order of the instruments and tells you if the Gazette has already printed their story.
+
+Fill all three rows to hear *Three Seats by Lamplight* on the ride. Each passenger brings a four-second phrase. The towns play in the order they earned their third stamps. If two finish together, the earlier first stamp breaks the tie. Red Bluff gives the last four seconds to the guitar, Cottonwood to the piano and Silver Bend to the cornet, depending on who lights the first lamp. Leave the lamp to the stationmaster for a flute ending. **Space** pauses the ride and names the instrument. Clear a row for the original waltz.
 
 [Watch the night train](docs/three-seats.mp4) or listen to [Elena, Mrs. Reed and Ramón](docs/three-seats.mp3) with Marta at the [first lamp](docs/three-seats.png). To play that arrangement, finish Red Bluff first, Cottonwood second and Silver Bend last, then choose [stamps 2, 5 and 8](docs/three-seats-ticket.png). [The reprise](docs/three-seats-reprise.mp3) reverses the town order with stamps 3, 6 and 7. Mr. Bell opens the tune and lights the lamp.
 

@@ -256,6 +256,12 @@ The first guest encore offered another musician and the western trestle. The pip
 
 A clear day after the guest arrives now offers the fountain train alongside those choices. The ride leads into a small sailing game on the actual fountain. Ramón’s folded timetable stays where the player last docked it. The third landing offers Dr. Chen’s train, and its arrival opens the letter about the clinic window. The timetable still lets a player visit the fountain later, continue a split booking or skip sailing entirely.
 
+## Who should play on the night train?
+
+The ticket gave me nine dates. I could only see a name by hovering or punching a stamp. I had to commit to a ride to hear the arrangement. Choosing by keyboard was especially opaque.
+
+All nine stamps now show a passenger and instrument alongside the date. Choosing a passenger plays their part immediately. Try Elena and Mrs. Reed, then switch between Mr. Bell and Ramón. The closing town can answer on cornet or reed, and the headline changes with it. The first playbill names any towns still missing and explains what the Gazette prints. A player can still ride with an empty ticket to hear the waltz.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

@@ -862,6 +862,7 @@ func close():
 	papers = null
 	before_fill.clear()
 	night_picks.fill(-1)
+	if dedication_ticket: dedication_ticket.stop_phrase()
 	dedication_ticket = null
 	clear_fiddle()
 	guide.reading = false
@@ -903,6 +904,7 @@ func open(which: String):
 	if logbook: register_tab = logbook.chosen
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass","errand_week","shadow_play"]:
 		register_tab = 0
+	if dedication_ticket: dedication_ticket.stop_phrase()
 	dedication_ticket = null
 	if which not in ["finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
 		before_fill.clear()
@@ -1661,7 +1663,7 @@ func open(which: String):
 			elif s.charter.tiles:
 				copy("The potter has set %d of 9 tiles beneath the ticket window. Invite another guest to light the first lamp."%s.charter.tile_count())
 			else:
-				copy("The children pass out copies of the Gazette. Mr. Bell raises his cornet. Tonight, every family can catch the evening train home.")
+				dedication_ticket.playbill = copy("")
 			var ride := HBoxContainer.new()
 			sheet.add_child(ride)
 			dedication_ticket.ride = button(ride,"",game.night_train,RED)
@@ -2088,6 +2090,7 @@ func copy(value: String):
 	var body := label(sheet,value,17,INK)
 	body.custom_minimum_size.x = 515
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return body
 
 func fair_recipe(town: int) -> bool:
 	return s.district.pledge<0 and s.fair.wants_recipe(town)
