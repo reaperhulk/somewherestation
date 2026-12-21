@@ -2483,6 +2483,22 @@ To save the paired schoolhouse views and check both passes, run
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration --school
 ```
 
+The [Ortega porch and Sunday lunch at Cider Flats](docs/supper-shadows.jpg) now use the schoolhouse shadow ranges. When you orbit the table, distant shadows can fade sooner. Pulling back beyond 7.5 units or following the train restores the valley range.
+
+These Godot 4.8 Linux software Vulkan measurements total four 960 × 540 views per preset. They show the completed porch and a table set for three, each in daylight and at dusk. Visible draw calls and visible primitives matched in every pair. The savings measure submitted geometry across the camera and shadow passes. Mac frame rates still require hardware testing.
+
+| Preset | Visible draws | Shadow draws | Total primitives | Reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Eco | 128 | 114 → 40 | 354,660 → 233,152 | 34.3% |
+| Balanced | 126 | 150 → 40 | 390,852 → 229,152 | 41.4% |
+| Ultra | 126 | 302 → 81 | 631,164 → 298,256 | 52.7% |
+
+To compare the original valley shadows with the close-ups and save both sets of screenshots, run
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 960x540 --disable-vsync -s tests/dock_budget.gd -- --integration --supper
+```
+
 The Seed Tin Reel uses the existing schoolhouse batches for both visitors, two listeners, their bench, instruments and painted tins. At 960 × 540 on Linux software Vulkan, the same daylight porch view at 4.13 units and 3.85 seconds held at 16 visible draws before and after the deliveries. Shadow draws stayed at 10 on Eco and Balanced and 22 on Ultra. The added figures and props cost 5,252 visible primitives on each preset, plus 3,592 shadow primitives on Eco and Balanced or 7,184 on Ultra. These counts exclude animation CPU time.
 
 The Red Bluff pipes share one turned profile. Each instance swings about its own suspension point. The brushed brass uses the same noise texture as the painted frame. The enamel diamonds follow the pattern on the crossbar. The completed rack has 1,188 triangles across two batches, down from 1,252. At 960 × 540 the close-up kept nine visible draw calls on all three presets in daylight and at dusk. Beyond 30 units the sound continues while the animation skips transform updates. At 60 simulated steps per second, replacing seven parts per pipe with one reduced transform updates from 1,911 to 273 for a three-note arrival and from 3,374 to 482 for a six-note recital. The railway suite compares each pipe angle against the full motion at 12, 60 and 120 steps per second. Mac frame rates still require hardware measurements.

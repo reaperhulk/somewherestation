@@ -25,6 +25,11 @@ func run():
 	var square := "--square" in OS.get_cmdline_user_args()
 	var school := "--school" in OS.get_cmdline_user_args()
 	var tram := "--tram" in OS.get_cmdline_user_args()
+	var supper := "--supper" in OS.get_cmdline_user_args()
+	if supper:
+		s.orchard.dates = [4,5,6,6,7,8]
+		s.orchard.order = [0,1,2,3,4,5]
+		s.packing.dates = [9,10,11]
 	if tram:
 		s.mailbag.post.dates = [-9,10,-11,12]
 		s.celebrated = true
@@ -44,8 +49,14 @@ func run():
 	var shots := ["clinic","garden","fountain","band"] if square else ["whole","chimes","west","east","lift"]
 	if school: shots = ["duet","school"]
 	if tram: shots = ["cart","window"]
+	if supper:
+		game.flats.furnish(3)
+		game.flats.set_lunch(3)
+		shots = ["ortega","lunch"]
 	for shot in shots:
 		match shot:
+			"ortega": game.ortega_view()
+			"lunch": game.lunch_view()
 			"cart","window":
 				game.muted = true
 				s.mailbag.post.crossing(game)

@@ -1213,6 +1213,9 @@ const DEPOT_BOUNDS := AABB(Vector3(-4.9,.35,3.4),Vector3(6.9,1.85,2.95))
 const PLAZA_BOUNDS := AABB(Vector3(-7.,2.5,-16.),Vector3(12.,1.5,3.5))
 const TRAM_BOUNDS := AABB(Vector3(-16.9,1.9,-15.5),Vector3(9.9,2.1,2.8))
 const SCHOOL_BOUNDS := AABB(Vector3(22.6,.1,-.7),Vector3(3.3,2.2,3.1))
+# Keep small orbits around the two supper tables in the same shadow map.
+const PORCH_BOUNDS := AABB(Bluff.Ortega.CENTER-Vector3(1.32,1.2,.65),Vector3(2.64,2.6,2.15))
+const LUNCH_BOUNDS := AABB(Flats.Lunch.BASE-Vector3(1.25,0,1.35),Vector3(2.5,1.6,2.1))
 enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD }
 var shadow_range := -1
 var shadow_tier := -1
@@ -1224,7 +1227,8 @@ func frame_shadows():
 	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
 		var chart = desk.ride_map
 		var depot := distance<=6.25 and DEPOT_BOUNDS.has_point(focus)
-		if SCHOOL_BOUNDS.has_point(focus) or TRAM_BOUNDS.has_point(focus):
+		if (SCHOOL_BOUNDS.has_point(focus) or TRAM_BOUNDS.has_point(focus)
+				or PORCH_BOUNDS.has_point(focus) or LUNCH_BOUNDS.has_point(focus)):
 			zone = ShadowRange.DETAIL if distance<=3.5 else ShadowRange.PLATFORM
 		elif depot or PLAZA_BOUNDS.has_point(focus) or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
 			zone = ShadowRange.PLATFORM
