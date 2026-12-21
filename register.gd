@@ -143,7 +143,8 @@ func valid(row: Variant, today: int) -> bool:
 		if row.charges["Picture Post"] not in preload("res://picture_post.gd").EXCHANGE: return false
 		ordinary -= 1
 	if row.charges.has("Smooth stop"):
-		if row.charges["Smooth stop"]!=preload("res://driving.gd").TIP: return false
+		var tip: int = preload("res://driving.gd").TIP
+		if row.charges["Smooth stop"]!=tip and not (row.get("train") in ["limited","canyon"] and row.charges["Smooth stop"]==2*tip): return false
 		ordinary -= 1
 	if ordinary>MAX_CHARGES:
 		return false

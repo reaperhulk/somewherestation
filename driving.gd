@@ -19,6 +19,10 @@ var report: Label
 var buttons := HBoxContainer.new()
 var scale_line := BrakeLine.new()
 var automatic := false
+var second_town := ""
+var second_leg := false
+var crew_braking := false
+var waiting := 0.
 var line
 var destination := "Depot"
 var rider: Button
@@ -68,11 +72,18 @@ func begin(g):
 		var shop: int = street.pending(s)
 		var prize: String = "Open the "+street.SHOPS[shop].to_lower() if shop>=0 else ("Unload freight" if s.manifest[1]==0 else "Set down passengers")
 		label.text = "Creek switch    /    Click the stand or choose a track. The engine will wait."
-		report.text = "Either route   +$%d"%s.quote()
+		report.text = "Fare   +$%d"%s.quote()
+		if g.Through.eligible(s): second_town = "Cottonwood"
+		elif g.Through.mail_ready(s): second_town = "Silver Bend"
 		scale_line.hide()
 		offset_top = -122
-		add_key("1    Local curve   •   Home",choose.bind(0))
-		add_key("2    Red Bluff   •   "+prize,choose.bind(1),ui.RED)
+		add_key("1    Local curve    /    Home",choose.bind(0))
+		var gifts: Array = s.new_lamps("west")
+		add_key("2    Red Bluff"+("    +1 lamp" if gifts else "")+"\n"+prize,choose.bind(1),ui.RED)
+		if second_town!="":
+			var both: Array = s.new_lamps("limited" if second_town=="Cottonwood" else "canyon")
+			var extra := "    +%d lamp%s"%[both.size(),"" if both.size()==1 else "s"] if both else ""
+			add_key("3    Red Bluff + "+second_town+"\nTwo stops"+extra,choose.bind(2))
 		add_key("Esc    Crew",delegate)
 		g.focus = g.bluff.stand.position+Vector3(1.45,.47,.4)
 		g.distance = 10.3
@@ -89,9 +100,9 @@ func add_key(title: String, callback: Callable, tint := "23534d"):
 
 func choose(index: int):
 	selected = index
-	game.bluff.stand.west = selected==1
+	game.bluff.stand.west = selected>0
 	game.desk_sound(preload("res://audio/clack.wav"))
-	label.text = "Points set for "+("Red Bluff" if index==1 else "the local curve")
+	label.text = "Points set for "+["the local curve","Red Bluff","Red Bluff and "+second_town][index]
 
 func launch():
 	junction = false
@@ -99,7 +110,11 @@ func launch():
 		buttons.remove_child(b)
 		b.queue_free()
 	offset_top = -159
-	if selected==1:
+	if selected==2:
+		destination = "Red Bluff"
+		if second_town=="Cottonwood": game.run_through()
+		else: game.run_mail()
+	elif selected==1:
 		destination = "Red Bluff"
 		game.run_west()
 	elif selected<0 and route(game.service)=="Cottonwood":
@@ -131,6 +146,7 @@ func launch():
 	game.update_view()
 
 func set_lever(value: int):
+	if waiting>0. or crew_braking: return
 	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
 	lever = value
 	for i in 3:
@@ -145,7 +161,7 @@ func handle(event):
 	if junction and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var center: Vector2 = game.camera.unproject_position(game.bluff.stand.position+Vector3.UP*.55)
 		if event.position.distance_to(center)<game.get_viewport().get_visible_rect().size.y*.09:
-			choose(0 if selected==1 else 1)
+			choose(0 if selected>0 else 1)
 		return
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_ESCAPE:
@@ -154,6 +170,7 @@ func handle(event):
 	elif junction:
 		if event.keycode in [KEY_1,KEY_LEFT]: choose(0)
 		if event.keycode in [KEY_2,KEY_RIGHT]: choose(1)
+		if event.keycode==KEY_3 and second_town!="": choose(2)
 	else:
 		match event.keycode:
 			KEY_1: visit()
@@ -176,6 +193,15 @@ func finish():
 # Invert the normal easing so wheels, steam, cargo and stop events read
 # the same mileage as the driving controls. A handoff preserves position.
 func clock_at(distance: float) -> float:
+	if second_leg:
+		# Invert the two-second acceleration ramps in ThroughTrain.mileage.
+		var start: float = line.arrival+line.DWELL
+		var seconds: float = line.second-start
+		var scaled := clampf((distance-line.stop)/(target-line.stop),0.,1.)*(seconds-2.)
+		var t2 := scaled+1.
+		if scaled<1.: t2 = 2.*sqrt(scaled)
+		elif scaled>seconds-3.: t2 = seconds-2.*sqrt(maxf(0.,seconds-2.-scaled))
+		return (start+t2)/line.duration
 	var ratio := clampf(distance/target,0.,1.)
 	var t := .5-sin(asin(1.-2.*ratio)/3.)
 	return t*line.arrival/line.duration if line else t
@@ -187,12 +213,29 @@ func approach(delta: float):
 	metres = minf(limit,metres+delta*.48)
 	game.journey = clock_at(metres)
 	game.update_view()
-	if selected<0 or game.bluff.stand.amount!=float(selected): return
+	if selected<0 or game.bluff.stand.amount!=float(selected>0): return
 	speed = .48 if metres<limit else 0.
 	launch()
 	if automatic: finish()
 
 func advance(delta: float) -> float:
+	if waiting>0.:
+		waiting = maxf(0.,waiting-delta)
+		if waiting==0.:
+			second_leg = true
+			for i in 3: buttons.get_child(i).disabled = false
+			destination = second_town
+			target = line.second_stop
+			set_lever(Lever.POWER)
+			scale_line.show()
+			instruments()
+		return (line.arrival+line.DWELL-waiting)/line.duration
+	if crew_braking:
+		var clock: float = minf(line.arrival,game.journey*line.duration+delta)/line.duration
+		metres = line.mileage(clock)
+		if clock>=line.arrival/line.duration:
+			unload("Crew secured the train")
+		return clock
 	# Give the player time to line up the brake without a reflex test.
 	if lever!=Lever.BRAKE and speed>0.:
 		var gap := target-metres-speed*speed/(2.*resistance)
@@ -204,7 +247,14 @@ func advance(delta: float) -> float:
 	speed = next
 	var remaining := target-metres
 	if remaining>0. and remaining-speed*speed/(2.*resistance)<-TOLERANCE:
-		# The crew eases into the platform on the normal approach curve.
+		# Keep the second platform playable after the crew rescues the first.
+		if selected==2 and not second_leg:
+			crew_braking = true
+			for i in 3: buttons.get_child(i).disabled = true
+			scale_line.hide()
+			label.text = "Crew braking    /    Take the controls again after Red Bluff"
+			report.text = ""
+			return clock_at(metres)
 		finish()
 		game.desk.instruction.text = "Crew braking    •    Try braking a little earlier next time."
 		return clock_at(metres)
@@ -213,15 +263,30 @@ func advance(delta: float) -> float:
 		var end := clock_at(target)
 		var s = game.service
 		if precise:
-			s.register.entries[0].charges["Smooth stop"] = TIP
+			var charges: Dictionary = s.register.entries[0].charges
+			charges["Smooth stop"] = charges.get("Smooth stop",0)+TIP
 			s.funds += TIP
 			game.store_progress()
+		var result := "Smooth stop at %s    •    +$%d"%[destination,TIP] if precise else "Crew secured the train"
+		if selected==2 and not second_leg:
+			unload(result)
+			return end
 		finish()
-		game.stop_report = "Smooth stop at %s    •    +$%d"%[destination,TIP] if precise else "Crew secured the train"
+		game.stop_report = result
 		game.desk.instruction.text = game.stop_report
 		return end
 	instruments()
 	return clock_at(metres)
+
+func unload(result: String):
+	crew_braking = false
+	waiting = line.DWELL
+	for i in 3: buttons.get_child(i).disabled = true
+	metres = target
+	speed = 0.
+	scale_line.hide()
+	label.text = result
+	report.text = "Next stop    /    "+second_town
 
 func instruments():
 	var left := target-metres

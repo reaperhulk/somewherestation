@@ -24,18 +24,28 @@ func ticket(s, policy: String) -> int:
 	return best
 
 func _init():
+	for mode in ["classic local","local only","collect lamps"]:
+		probe(mode)
+	quit()
+
+func probe(mode: String):
 	for policy in ["Rotate pairs","Best matching","Split and reverse","Town suggestion","Highest fare","Red Bluff only"]:
 		var s = Service.new()
+		s.town_lamps = mode!="classic local"
 		var projects := []
 		var route := PackedStringArray()
 		while s.level<4 and s.day<=24:
 			var key := ticket(s,policy)
-			if key<0 or not s.book_pair(key/3,key%3) or not s.serve(2) or s.dispatch()<=0:
+			if key<0 or not s.book_pair(key/3,key%3) or not s.serve(2):
+				quit(1)
+				return
+			var fare: int = preload("res://tests/lamp_routes.gd").send(s) if mode=="collect lamps" else s.dispatch()
+			if fare<=0:
 				printerr("Could not run ",policy," on day ",s.day)
 				quit(1)
 				return
 			route.append("RCS"[key/3]+"RCS"[key%3])
 			if s.improve(): projects.append(s.day-1)
-		print(policy," | trips ",s.day-1," | stamps ",s.stamps," | built ",projects,
+			if mode=="local only" and s.needs_stops() and s.stamps.min()==3 and s.funds>=84: break
+		print(mode," | lamps ",s.lamp_mask()," | ",policy," | trips ",s.day-1," | stamps ",s.stamps," | built ",projects,
 			" | cash $",s.funds," | split stamps ",s.charter.connections()," | ",", ".join(route))
-	quit()

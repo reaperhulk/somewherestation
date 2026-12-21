@@ -29,7 +29,7 @@ func record():
 	for trip in 9:
 		var passenger := trip%3 if trio else (trip+1)%3
 		assert(s.book_pair(passenger,passenger if trio else (passenger+1)%3) and s.serve(2))
-		assert(s.dispatch()>0)
+		assert(preload("res://tests/lamp_routes.gd").send(s)>0)
 		if day_off:
 			var guest: int = s.seats.aboard
 			assert(guest>=0 and s.seats.choose(s,guest,guest%2))

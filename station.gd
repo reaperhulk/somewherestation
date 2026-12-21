@@ -1091,6 +1091,7 @@ func act(i):
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
 	var previous_casks: int = service.cider.filled()
+	var old_lamps: int = service.lamp_mask()
 	var previous_recipes: int = service.fair.recipes
 	var previous_quilts: int = service.quilt.given
 	var previous_rooms: Array = service.hotel.rooms.duplicate()
@@ -1125,6 +1126,8 @@ func act(i):
 			reset_view()
 		planting = service.garden.changed
 		construction = previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		if service.town_lamps and service.level in [1,2,3] and old_lamps!=service.lamp_mask():
+			construction = true
 		if bluff and bluff.rack: bluff.rack.stop()
 		engine_bell.pull(true)
 		whistle()
@@ -1162,6 +1165,8 @@ func build_shop(level: int):
 	town.add_child(shop)
 	for i in range(1,mini(level,3)+1):
 		shop.storefront(i)
+	if level<4 and service.town_lamps:
+		shop.street_lamps(service.lamp_mask())
 	if level==4:
 		for i in 3:
 			if service.district.stage[i]>0:
@@ -4011,7 +4016,7 @@ func _process(delta):
 				grow_garden()
 				planting = false
 			if construction:
-				build_shop(4)
+				build_shop(service.level)
 				construction = false
 			else:
 				if street:

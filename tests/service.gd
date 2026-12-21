@@ -14,6 +14,7 @@ func _init():
 	check_cab_routes()
 	check_star_relay()
 	var s = preload("res://service.gd").new()
+	s.town_lamps = false # Replay the pre-lamp local charter.
 	assert(not s.improve())
 	for trip in 10:
 		assert(s.dispatch() == 0)
@@ -167,7 +168,7 @@ func check_project_trains():
 			var forecast := s.pair_quote(key/3,key%3)
 			assert(s.book_pair(key/3,key%3))
 			assert(s.project_train()==key)
-			assert(s.serve(2) and s.dispatch()==forecast)
+			assert(s.serve(2) and preload("res://tests/lamp_routes.gd").send(s)==forecast)
 		assert(s.level==4 and s.project_train()==-1)
 	var partial = preload("res://service.gd").new()
 	partial.penciled = [1,8]

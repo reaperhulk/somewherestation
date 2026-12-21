@@ -1330,8 +1330,10 @@ func hotel_balcony(hotel):
 				for side in [-1,1]:
 					part(Vector3(x+0.34+side*0.097,2.51,-0.365),Vector3(0.03,0.718,0.394),BRASS)
 
-func street_lamps():
-	for x in [-6.8,-3.1,1.03,4.9]:
+func street_lamps(mask := 15):
+	for index in 4:
+		if not (mask & (1<<index)): continue
+		var x: float = [-6.8,-3.1,1.03,4.9][index]
 		post(x,0.47,1.94,IRON,0.078)
 		part(Vector3(x,0.24,0.47),Vector3(0.19,0.48,0.19),IRON)
 		part(Vector3(x,2.05,0.47),Vector3(0.23,0.36,0.23),"ffd290",Vector3.ZERO,4)

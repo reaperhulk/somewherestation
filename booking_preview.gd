@@ -124,6 +124,7 @@ func preview(i: int):
 		var needs := []
 		if missing: needs.append("%d more stamp%s"%[missing,"" if missing==1 else "s"])
 		if future.funds<cost: needs.append("$%d more"%(cost-future.funds))
+		if future.needs_stops(): needs.append("%d lamps via First rides"%future.lamps_left().size())
 		project.text = name_text+" needs "+" and ".join(needs)
 
 func link_rows():

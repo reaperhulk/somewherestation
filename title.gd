@@ -96,6 +96,8 @@ func show_cover():
 			chapter = "Valley fair    •    %d of 6 arrivals"%(s.fair.guests[0]+s.fair.guests[1]+s.fair.guests[2])
 		elif s.level==4:
 			chapter = "The first night train"
+		elif s.needs_stops() and s.stamps.min()>=3:
+			chapter = "First rides    •    %d of 3 lamps"%[3-s.lamps_left().size()]
 		elif s.charter.waiting():
 			var n: int = s.charter.waiting()
 			chapter = "Main Street    •    %d open waybill%s"%[n,"" if n==1 else "s"]

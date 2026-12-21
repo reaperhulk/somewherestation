@@ -324,6 +324,8 @@ func update():
 	map_button.visible = plan_button.visible or riding
 	map_button.text = "Trip · A" if riding else "Map · A"
 	left.text = "Main Street    %d / 4"%s.level
+	if s.town_lamps and s.level in [2,3]:
+		left.text += "    •    Lamps    %d / 3"%(3-s.lamps_left().size())
 	var hint := "Choose passengers and freight for the same town to earn a stamp."
 	if s.last_report!="":
 		hint = s.last_report
@@ -347,6 +349,8 @@ func update():
 		hint += "Build "+s.PROJECTS[s.level] if s.ready_to_build() else "Plan a connection with R"
 	elif s.ready_to_build():
 		hint = "Ready to build    •    Open Town to add the "+s.PROJECTS[s.level]+"."
+	if s.needs_stops() and not game.moving and not (s.done&3) and s.stamps.min()>=3:
+		hint = "Shift A    •    Bring home a lamp from "+s.lamps_left()[0]+". The local skips the stop."
 	if s.celebrated:
 		var fair = s.fair
 		left.text = "Valley Fair    %d / 6 guests"%fair.guests.reduce(func(a,b): return a+b)
@@ -1468,8 +1472,8 @@ func open(which: String):
 			heading("Your first departure")
 			copy("You’re the new stationmaster. Bring the three towns together and light Main Street for the dedication.")
 			copy("1    Book passengers and freight. Match towns for a stamp or bring the missing half on a later train.")
-			copy("2    Fill the tender and dispatch the train. Every trip earns fares, even without a stamp.")
-			copy("3    Open Town to spend your earnings. Collect three stamps from each town to light Main Street.")
+			copy("2    Choose Drive after booking both cars. Brake when the diamond reaches gold, or let the crew drive.")
+			copy("3    Build in Town. Earn three stamps per town and stop in each town once to collect its lamp." if s.town_lamps else "3    Open Town to spend your earnings. Collect three stamps from each town to light Main Street.")
 			if cover.visible:
 				button(sheet,"Back",cover.return_to_cover,RED)
 			else:
@@ -2267,6 +2271,8 @@ func building_estimate():
 		copy("Ready after this train. Build then and keep $%d."%[future.funds-cost])
 	elif future.funds<cost:
 		copy("You’ll still need $%d after this trip."%[cost-future.funds])
+	elif s.needs_stops():
+		copy("Collect remaining stamps and stop for lamps in "+", ".join(s.lamps_left())+".")
 	else:
 		copy("The fares cover the cost. Collect the remaining stamps to open.")
 	button(sheet,"Back to fares    /    Esc",open.bind("planner"),INK)
@@ -2290,6 +2296,8 @@ func town():
 	for i in 3:
 		var count := mini(s.stamps[i],3)
 		var caption := "%s     •     %d / 3 stamps"%[s.TOWNS[i],count]
+		if s.town_lamps and s.level<4:
+			caption += "     •     Lamp home" if s.lamp_mask() & (1<<i) else "     •     Lamp in town"
 		if count<s.level and s.level<4: caption += "     •     Need %d more"%(s.level-count)
 		label(sheet,caption,18,GREEN,true)
 		if s.charter.held[i]:
@@ -2309,13 +2317,19 @@ func town():
 			var missing := 0
 			for count in s.stamps: missing += maxi(0,s.level-count)
 			if missing: needs.append("%d more stamp%s"%[missing,"" if missing==1 else "s"])
+			if s.needs_stops():
+				var n: int = s.lamps_left().size()
+				needs.append("%d town lamp%s"%[n,"" if n==1 else "s"])
 			label(sheet,"%s    /    $%d    •    %s"%[project,cost," and ".join(needs)],18,GREEN,true)
 			copy(s.PROJECT_NOTES[s.level])
 			var key: int = s.project_train()
 			var earned: int = s.charter.awards(s,key/3,key%3).size()
 			var offer := "Preview train    /    +$%d"%s.pair_quote(key/3,key%3)
 			if earned: offer += "    •    %d stamp%s"%[earned,"" if earned==1 else "s"]
-			button(sheet,offer,preview_route.bind(key),RED)
+			if s.needs_stops() and s.stamps.min()>=3:
+				button(sheet,"Collect town lamps    /    First rides",ride_offers,RED)
+			else:
+				button(sheet,offer,preview_route.bind(key),RED)
 	else:
 		copy("The railway is complete. Keep running trains for the valley.")
 	waybill_button()
@@ -2334,7 +2348,7 @@ func rail_growth():
 		"Sort waybills and earn $4 more per train.",
 		"Open the western trestles to Red Bluff freight.",
 		"Take passengers to Red Bluff over the trestles too.",
-		"Light Main Street for the first night train."
+		"Stop in each town for a lamp. Light all three and the depot lamp." if s.town_lamps else "Light Main Street for the first night train."
 	]
 	for i in 4:
 		var status := "Open"

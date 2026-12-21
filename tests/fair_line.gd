@@ -13,7 +13,7 @@ func run():
 	game.set_process(false)
 	var s = game.service
 	for trip in 9:
-		assert(s.book_pair(trip%3,trip%3) and s.serve(2) and s.dispatch()>0)
+		assert(s.book_pair(trip%3,trip%3) and s.serve(2) and preload("res://tests/lamp_routes.gd").send(s)>0)
 		s.improve()
 	s.celebrated = true
 	for trip in 8:

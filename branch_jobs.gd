@@ -368,7 +368,10 @@ func departures(ui):
 		detail.add_theme_constant_override("separation",1)
 		detail.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_child(detail)
-		ui.label(detail,options[train],16,ui.INK)
+		var gifts: Array = s.new_lamps(train)
+		var cargo: String = options[train]
+		if gifts: cargo += "    •    +%d lamp%s"%[gifts.size(),"" if gifts.size()==1 else "s"]
+		ui.label(detail,cargo,16,ui.INK)
 		if work.has(train): ui.label(detail,work[train],15,ui.GREEN,true)
 	ui.button(ui.sheet,"Keep my tickets    /    Esc",ui.close,ui.INK)
 

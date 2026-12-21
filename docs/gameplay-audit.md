@@ -6,9 +6,9 @@ The best moment is bringing something the town needs and finding it there later.
 
 This is a design review backed by simulated play and rendered screens. A human playtest is still needed to judge enjoyment, how readily people notice the controls and whether they want another trip.
 
-## A fresh railway
+## Pre-lamp baseline
 
-I ran a fresh station through nine local departures, rotating Red Bluff, Cottonwood and Silver Bend. I followed the booking and building controls, skipped the conversations and inspected the dedication and fair screens. I also compared six ticket strategies using the service simulation. Reproduce the fare comparison with `godot --headless -s tests/charter_audit.gd`. All runs build at the first opportunity, stay on the local, and exclude driving bonuses.
+I ran a fresh station through nine local departures, rotating Red Bluff, Cottonwood and Silver Bend. I followed the booking and building controls, skipped the conversations and inspected the dedication and fair screens. I also compared six ticket strategies using the service simulation. Reproduce the fare comparison with `godot --headless -s tests/charter_audit.gd`. The classic local runs below build at the first opportunity and exclude driving bonuses.
 
 | Habit | Trips | Buildings after trips | Cash left | Stamps from split deliveries |
 |---|---:|---|---:|---:|
@@ -34,7 +34,13 @@ The two market premiums move one town each day. Chasing them puts Cottonwood pas
 
 The main booking flow now offers Drive with water included. The controller brings a booked train to an available stop and gives the player power, coasting and braking. On the west line the train approaches the physical switch and waits for a route. The sign names a shop when this shipment can open one. The player can still ask the crew to drive. A smooth stop is worth $4. The crew protects the base fare, and the bonus is recorded only once.
 
-This addresses the passive trip and exposes the growing network. It leaves the fare rotation and the ability to finish entirely on local trains intact. Stopping on a mark could itself become repetitive. The next design test is whether choosing which cars to take, where to put them and which town to visit first makes a second run interesting.
+## Taking the branches
+
+New railways earn the first three Main Street lamps by serving the three towns. The fourth lights at the dedication. A through ticket gives the driver another choice at the turnout. Carry on to a second platform, and both towns send their lamps. Crew runs count too. An existing railway keeps its previous charter.
+
+I repeated the audit with the new charter. Nine highest-fare locals reached the hotel and banked $185 with every stamp, but left all three lamps waiting. Taking routes that picked up the most missing lamps on those same tickets still finished in nine days with $101 after construction. Following Town’s suggestions and collecting lamps finished in nine days with $52. A player who discovers the stops late can still recover. The integration test takes the nine-local save through Red Bluff to Cottonwood and then Red Bluff to Silver Bend, checks the four platform bonuses, reloads after each trip and reaches the dedication.
+
+The highest fare rotation remains predictable. A through service is usually the obvious choice once its second town needs a lamp. There’s little reason to take the shorter trip beyond time saved. Stopping on a mark could itself become repetitive. The next design test is whether choosing which cars to take, where to put them and which town to visit first makes a second run interesting.
 
 ## Next playtest
 

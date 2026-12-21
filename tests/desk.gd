@@ -1162,6 +1162,7 @@ func run():
 		game.reset_view()
 	ui.controls.show()
 	game.update_view()
+	game.service.town_lamps = false # Replay the pre-lamp local charter.
 	for trip in 9:
 		var town := trip%3
 		if trip==1:
@@ -5144,6 +5145,7 @@ func check_connections():
 	game.set_process(false)
 	ui = game.desk
 	var s = game.service
+	game.service.town_lamps = false # Replay the pre-lamp local charter.
 	ui.choose(0)
 	press("Cottonwood")
 	ui.choose(1)

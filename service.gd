@@ -40,6 +40,36 @@ var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
 var funds := 0
 var level := 0
+# A punched ticket records every actual stop, including both platforms
+# on a through service. No second set of dates to reconcile on restore.
+var town_lamps := true
+const STOPS := {"west":1,"east":2,"bend":4,"limited":3,"canyon":5,"flyer":6,"flats":2}
+
+func lamp_mask() -> int:
+	var mask := 0
+	for train in register.punches:
+		mask |= STOPS.get(train,0)
+	return mask
+
+func lamps_left() -> Array:
+	var missing := []
+	if town_lamps and level<4:
+		var mask := lamp_mask()
+		for town in 3:
+			if not (mask & (1<<town)): missing.append(TOWNS[town])
+	return missing
+
+func new_lamps(train: String) -> Array:
+	var result := []
+	if not town_lamps or level>=4: return result
+	var gifts: int = STOPS.get(train,0) & ~lamp_mask()
+	for town in 3:
+		if gifts & (1<<town): result.append(TOWNS[town])
+	return result
+
+func needs_stops() -> bool:
+	return town_lamps and level==3 and lamp_mask()!=7
+
 var done := 0
 var manifest := [-1,-1]
 var stamps := [0,0,0]
@@ -361,6 +391,8 @@ func charter_copy():
 	future.level = level
 	future.funds = funds
 	future.stamps = stamps.duplicate()
+	future.town_lamps = town_lamps
+	future.register.punches = register.punches.duplicate()
 	future.charter.held = charter.held.duplicate()
 	if register.theatre.started: future.register.theatre.restore(register.theatre.pack(),day,[])
 	return future
@@ -417,6 +449,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	var leaf := register.reply(day,town,manifest[1]) if celebrated else -1
 	var train := register.line(self,west,east,canyon,water,flyer,bend)
 	var knew_birds := birds.unlocked(self)
+	var gifts := new_lamps(train)
 	var notes := register.record(self,charges,train,jobs)
 	birds.deliver(self,train,notes)
 	sundays.deliver(self,notes)
@@ -556,6 +589,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		last_report = "A note from "+writer+"    •    Read it in the Log."
 	if notes.is_empty():
 		notes.append(last_report)
+	if gifts: notes.append("Main Street    •    "+" and ".join(gifts)+(" lamps" if gifts.size()>1 else " lamp"))
 	if not knew_birds and birds.unlocked(self):
 		notes.append("Dr. Chen has a request    •    Shift B    /    Four Little Birds")
 	if charges.has("Cider order"):
@@ -583,6 +617,7 @@ func project_train() -> int:
 	if reminder()>=0 and not (done&3): return reminder()
 	var best := -1
 	var best_progress := -1
+	var remaining := lamps_left() if level>=2 else []
 	var best_fare := -1
 	for key in 9:
 		var p := key/3
@@ -593,6 +628,16 @@ func project_train() -> int:
 		for town in 3:
 			if stamps[town]<level and charter.after(self,town,p,f)==charter.COMPLETE:
 				progress += 1
+		# Break equal stamp scores in favor of trains that could
+		# collect one or two lamps. Only the chosen route earns them.
+		progress *= 3
+		for town in 3:
+			if town!=p and town!=f: continue
+			if TOWNS[town] not in remaining: continue
+			if town==0 and f!=0 and level<3: continue
+			if town==1 and stamps[1]<2: continue
+			if town==2 and stamps[2]<1: continue
+			progress += 1
 		var revenue := pair_quote(p,f)
 		if progress>best_progress or (progress==best_progress and revenue>best_fare):
 			best = key
@@ -601,13 +646,15 @@ func project_train() -> int:
 	return best
 
 func ready_to_build() -> bool:
-	return level<PROJECTS.size() and funds>=COSTS[level] and stamps.min()>=level
+	return level<PROJECTS.size() and funds>=COSTS[level] and stamps.min()>=level and not needs_stops()
 
 func improve() -> bool:
 	if not ready_to_build():
 		return false
 	funds -= COSTS[level]
 	last_report = "%s opened. Fares increased by $4 per trip."%PROJECTS[level]
+	if town_lamps and level==1: last_report = "General store opened. Drive Red Bluff freight to bring home a lamp.    +$4 per trip"
+	if town_lamps and level==2: last_report = "Copper Hotel opened. Red Bluff now takes passengers too.    +$4 per trip"
 	if planned_build(): penciled.resize(2)
 	level += 1
 	if level==4:
@@ -618,6 +665,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	data.set_value("station","town_lamps",town_lamps)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
 	if story_pin!="": data.set_value("station","story_pin",story_pin)
@@ -853,6 +901,7 @@ func try_restore(path: String) -> int:
 		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
 			return -1
 	day = state[0]
+	town_lamps = is_same(data.get_value("station","town_lamps",false),true)
 	var pin = data.get_value("station","story_pin","")
 	story_pin = pin if pin is String and pin in ["west","east","creek","letters","bend","fair","pass"] else ""
 	register.restore(data.get_value("station","register",[]),day,data.get_value("station","route_pass",{}))

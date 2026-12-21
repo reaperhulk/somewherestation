@@ -13,7 +13,7 @@ func run():
 		for trip in 9:
 			var town := trip%3 if take==0 else 2-trip%3
 			assert(s.book_pair(town,town) and s.serve(2))
-			assert(s.dispatch()>0)
+			assert(preload("res://tests/lamp_routes.gd").send(s)>0)
 			assert(s.seats.choose(s,s.seats.aboard,trip%2))
 			s.improve()
 		assert(s.level==4 and s.charter.invite(s,0 if take==0 else 6))

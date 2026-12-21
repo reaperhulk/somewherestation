@@ -16,6 +16,7 @@ static func available(s) -> bool:
 	return untried(s,2) or untried(s,1) or untried(s,0)
 
 static func untried(s, town: int) -> bool:
+	if s.town_lamps and s.lamp_mask() & (1<<town): return false
 	if s.register.punches.has(LINES[town]): return false
 	match town:
 		0: return s.level>=2
@@ -42,7 +43,7 @@ func show_lines(ui):
 	var s = ui.s
 	var jobs = ui.branch_jobs
 	ui.heading("First rides    /    Day %d"%s.day)
-	ui.copy("Pick a stop for a scenic ride. We’ll keep any tickets you’ve already booked.")
+	ui.copy("Each stop brings a lamp home for the night train. Local trains carry fares and stamps only." if s.town_lamps else "Pick a stop for a scenic ride. We’ll keep any tickets you’ve already booked.")
 	var cargo := {}
 	for town in [2,1,0]:
 		var train: String = LINES[town]

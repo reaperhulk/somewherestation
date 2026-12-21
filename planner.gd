@@ -495,6 +495,7 @@ func preview(ui, key: int):
 			proposal.text = ("%s  −$%d    •    +$4 tomorrow"%[project,cost] if building else "%s deferred  ($%d)"%[project,cost])+"    •    $%d left"%balance
 		else:
 			proposal.text = "$%d left after both trips    •    "%balance+("%s ends the charter"%project if s.ready_to_build() else "%s needs $%d and %d stamp%s per town"%[project,cost,s.level,"" if s.level==1 else "s"])
+		if s.needs_stops(): proposal.text = "$%d after both trips    •    Lamps still in "%balance+", ".join(s.lamps_left())
 		var stamps: int = ui.s.charter.awards(ui.s,first/3,first%3).size()+s.charter.awards(s,p,f).size()
 		notes.text = "    •    ".join(details)+"\nBoth days    /    "+practice_total(cash,stamps)
 		confirm.text = "Book today    •    Pencil in tomorrow"

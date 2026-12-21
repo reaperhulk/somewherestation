@@ -36,7 +36,7 @@ func _init():
 		assert(s.restore(SLOT)==2 and s.manifest==[town,-1])
 		assert(s.select(1,town) and s.serve(2))
 		var expected: int = s.quote()
-		assert(s.dispatch()==expected and s.done==0)
+		assert(preload("res://tests/lamp_routes.gd").send(s)==expected and s.done==0)
 		assert(s.stamps[town]==1+trip/3)
 		s.improve()
 	assert(s.level==4 and s.day==10 and not s.celebrated)
@@ -688,7 +688,7 @@ func check_letters() -> bool:
 		assert(not s.letters.write(s,0,kind))
 		for trip in 9:
 			var town := trip%3
-			assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
+			assert(s.book_pair(town,town) and s.serve(2) and preload("res://tests/lamp_routes.gd").send(s)>0)
 			s.improve()
 		s.celebrated = true
 		for i in 9:
@@ -768,7 +768,7 @@ func check_connections() -> bool:
 	var line = Service.new()
 	for cycle in 3:
 		for pair in [[1,2],[2,0],[0,1]]:
-			assert(line.book_pair(pair[0],pair[1]) and line.serve(2) and line.dispatch()>0)
+			assert(line.book_pair(pair[0],pair[1]) and line.serve(2) and preload("res://tests/lamp_routes.gd").send(line)>0)
 			line.improve()
 		assert(line.stamps.count(cycle+1)==3 and line.charter.waiting()==0)
 	assert(line.level==4 and line.day==10)
@@ -1293,6 +1293,7 @@ func check_seats() -> bool:
 			assert(test.charter.RELIEF[i][test.seats.choices[i]] in story[i/3][1])
 	for pick in 2:
 		var s = Service.new()
+		s.town_lamps = false # Replay the pre-lamp local charter.
 		for i in 9:
 			var town := i/3
 			assert(not s.seats.choose(s,i,pick))
@@ -3277,7 +3278,7 @@ func check_branch_jobs() -> bool:
 func check_players() -> bool:
 	var s = Service.new()
 	for i in 9:
-		assert(s.book_pair(i%3,i%3) and s.serve(2) and s.dispatch()>0)
+		assert(s.book_pair(i%3,i%3) and s.serve(2) and preload("res://tests/lamp_routes.gd").send(s)>0)
 		s.improve()
 	assert(s.level==4)
 	var board = preload("res://branch_jobs.gd").new()
@@ -3822,7 +3823,7 @@ func check_lamp_score() -> bool:
 func check_fair_flags() -> bool:
 	var s = Service.new()
 	for trip in 9:
-		assert(s.book_pair(trip%3,trip%3) and s.serve(2) and s.dispatch()>0)
+		assert(s.book_pair(trip%3,trip%3) and s.serve(2) and preload("res://tests/lamp_routes.gd").send(s)>0)
 		s.improve()
 	assert(s.level==4 and s.fair.flags.count()==0)
 	s.celebrated = true

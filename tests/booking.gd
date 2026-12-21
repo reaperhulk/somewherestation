@@ -361,7 +361,7 @@ func check_bunting():
 	var s = ui.s
 	for trip in 9:
 		var p := trip%3
-		assert(s.book_pair(p,p) and s.serve(2) and s.dispatch()>0)
+		assert(s.book_pair(p,p) and s.serve(2) and preload("res://tests/lamp_routes.gd").send(s)>0)
 		s.improve()
 	assert(s.level==4)
 	game.build_shop(4)
@@ -986,6 +986,7 @@ func check_sundays():
 	game.set_process(false)
 	ui = game.desk
 	var s = ui.s
+	s.town_lamps = false # Replay the pre-lamp local charter.
 	var list = s.sundays
 	assert(table_orders(list)==2592)
 	var path := "user://sundays-%d.cfg"%OS.get_process_id()
