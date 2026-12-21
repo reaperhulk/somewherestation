@@ -40,7 +40,7 @@ Use the arrows or click a direction to [tilt the packing tray](docs/peach-tray.j
 
 Take your time. The train slows and waits short of the braking zone. During an ice cream delivery it holds its place instead. **Esc** closes the roof and keeps completed tilts for the next time you pack. **Return** after packing hands the train back to you. Look for [the Ortega crate beside the brass players](docs/peach-band.jpg) when the train gets home.
 
-Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
+Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. Press **V** or click **View** during rehearsal to cycle through [Mr. Bell](docs/cornet.jpg), the [low cornet](docs/cornet-low.jpg), the high cornet and the whole stage. The music keeps playing as you switch views. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
 
 Once every town has a stamp and you can afford the general store, choose **5 → Raise the trestle**. Level [three track spans over the creek](docs/trestle-hoist.jpg) using **1**, **2** or **3** to select a pair and **↑ / ↓** to raise or lower both. Try **H** for a hint or **R** to reset. **Esc** leaves without spending money or keeping the winch positions.
 
@@ -2348,6 +2348,15 @@ These are draw calls / submitted primitives on Linux software Vulkan at 960 × 5
 | Dusk with inlays | 31 / 26,482 | 31 / 26,482 | 36 / 36,512 |
 | Daylight with cornet leadpipes and valves | 29 / 22,632 | 29 / 22,632 | 33 / 30,776 |
 | Dusk with cornet leadpipes and valves | 31 / 26,518 | 31 / 26,518 | 36 / 36,812 |
+
+For the new cornets I repeated the comparison on Godot 4.8 at 960 × 540 on Linux software Vulkan. The hollow bells and curved tubing share one mesh across the three musicians. Sleeves, elbows, fingers and valves reuse the existing figure batches. Each view adds one draw call. The figures below are draw calls / submitted primitives, including shadow passes. They measure scene cost independently of frame rate.
+
+| Final reply | Eco | Balanced | Ultra |
+| --- | ---: | ---: | ---: |
+| Daylight at `8187b56` | 30 / 24,144 | 30 / 24,144 | 34 / 32,088 |
+| Daylight with jointed players | 31 / 26,984 | 31 / 26,984 | 35 / 34,460 |
+| Dusk at `8187b56` | 32 / 28,030 | 32 / 28,030 | 37 / 38,124 |
+| Dusk with jointed players | 33 / 30,870 | 33 / 30,870 | 38 / 40,496 |
 
 To take the six comparison pictures, pause at the final reply with the following script. Each preset gets five frames to settle.
 

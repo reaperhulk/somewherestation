@@ -187,9 +187,42 @@ func rehearsal(path: int, slot: String, saved):
 		ui.update()
 	case_key(KEY_4)
 	assert(game.conductor)
+	var town = game.bend_stop.town
+	assert(town.horns.multimesh.instance_count==3)
+	var ensemble: Vector3 = game.focus
+	game.conductor.cue(.26)
+	assert(town.fingering==[0,5,0])
+	for i in 3:
+		case_key(KEY_V)
+		assert(game.focus!=ensemble)
+		if path==0: await capture(["brass-center","brass-left","brass-right"][i])
+	case_key(KEY_V)
+	assert(game.focus==ensemble and game.conductor.next==0)
+	game.conductor.cue(.76)
+	assert(town.fingering==[0,2,0])
+	for i in 3:
+		var pivot: Vector3 = town.players_at[i]
+		var basis := Basis(Vector3.RIGHT,town.angles[i])
+		# The headless dummy renderer does not retain MultiMesh transforms.
+		if DisplayServer.get_name()!="headless":
+			var horn: Transform3D = town.horns.multimesh.get_instance_transform(i)
+			assert((horn*town.Cornet.MOUTH).distance_to(pivot)<.0001)
+			assert(horn.basis.is_equal_approx(basis))
+		for arm in town.elbows[i]:
+			var wrist: Vector3 = basis*(arm[1]-pivot)+pivot
+			var elbow: Vector3 = town.joint(arm[0],wrist,arm[2])
+			if DisplayServer.get_name()!="headless":
+				assert(elbow.distance_to(town.batches[2].get_instance_transform(arm[5]).origin)<.0001)
+			assert(absf(elbow.distance_to(arm[0])-.215)<.0001)
+			assert(absf(elbow.distance_to(wrist)-.215)<.0001)
 	for bar in 8:
 		case_key(KEY_1+bar%3)
 		game.conductor.cue(3.*bar+1.6)
+		if bar<3 and path==0:
+			game.conductor.cue(3.*bar+1.8)
+			for step in [2,1,3][bar]: case_key(KEY_V)
+			await capture("cornet-"+str(bar))
+			for step in 4-game.conductor.view: case_key(KEY_V)
 		if bar==3 and path==0: await capture("band-reply")
 	game.conductor.finish()
 	assert(s.concert==[0,1,2,0,1,2,0,1] and ui.BandTrain.offer(s)==ui.BandTrain.TOUR)

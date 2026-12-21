@@ -122,8 +122,7 @@ func settle(s, dusk: float):
 func light_windows(dusk: float):
 	if town.lantern:
 		town.glass.set_shader_parameter("dusk",dusk)
-		town.lantern.light_energy = 1.26*dusk
-		town.lantern.visible = dusk>.01
+		town.lantern.light_energy = lerpf(.59,1.26,dusk)
 	if town.batches.has(5): town.batches[5].mesh.material.set_shader_parameter("dusk",dusk)
 
 const SENDERS := ["Mr. Bell","the Diaz brothers","Dr. Chen"]
@@ -221,13 +220,15 @@ func phrase(seconds: float, horns := SCORE.HORNS):
 	for i in 3:
 		var lift := 0.
 		var accent := 0.
+		var note := -1
 		for cue in horns[i]:
 			var beat: float = seconds-cue[0]
 			if beat<-.19: break
 			if seconds>cue[1]+.21: continue
+			if beat>=-.035 and seconds<cue[1]+.035: note = cue[2]
 			lift = maxf(lift,smoothstep(-.19,0.,beat)*(1.-smoothstep(cue[1],cue[1]+.21,seconds)))
 			accent = maxf(accent,smoothstep(-.06,.04,beat)*(1.-smoothstep(.04,.18,beat)))
-		town.conduct(i,lerpf(.26,-.095,lift)-accent*.048)
+		town.conduct(i,lerpf(.26,-.095,lift)-accent*.048,note)
 
 func conduct(game):
 	if game.conductor or game.moving or game.porch_music.unavailable(game): return

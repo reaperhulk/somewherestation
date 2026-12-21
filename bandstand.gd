@@ -8,6 +8,8 @@ var buttons := []
 var caption: Label
 var strip: ProgressBar
 var light: Button
+var view := 0
+const SOLO := [1,0,2]
 var next := 0
 var mixed := -1
 var done := false
@@ -26,12 +28,7 @@ func start(station):
 	# The locked camera faces north from beyond the main board.
 	game.scenery.hide()
 	game.bend_stop.lift.hide()
-	game.focus = Vector3(0,3.19,-14.7)
-	game.distance = 3.22
-	game.pitch = .21
-	game.yaw = 0.
-	game.update_view()
-	game.frame_shadows()
+	frame_band()
 	ui.add_child(self)
 	add_theme_stylebox_override("panel",ui.box("142425f5",12,12))
 	var column := VBoxContainer.new()
@@ -48,7 +45,7 @@ func start(station):
 	column.add_child(row)
 	for i in 3:
 		var button = ui.button(row,"",choose.bind(i))
-		button.custom_minimum_size.x = 144
+		button.custom_minimum_size.x = 124
 		buttons.append(button)
 	var count := 4
 	for i in 2:
@@ -57,8 +54,9 @@ func start(station):
 		guests[i].custom_minimum_size.x = 181
 		tracks[i] = count
 		count += 1
+	ui.button(row,"View   V",cycle_view)
 	light = ui.button(row,"",change_light)
-	light.custom_minimum_size.x = 136
+	light.custom_minimum_size.x = 115
 	light.text = "Daylight   L" if game.sunset else "Dusk   L"
 	ui.button(row,"Leave    Esc",leave,ui.RED)
 	custom_minimum_size.x = 744+185*(count-4)
@@ -98,6 +96,25 @@ func play():
 	cue(0.)
 	game.porch_music.begin(game,score)
 
+func frame_band():
+	if view==0:
+		game.focus = Vector3(0,3.19,-14.7)
+		game.distance = 3.22
+		game.pitch = .21
+		game.yaw = 0.
+	else:
+		var i: int = SOLO[view-1]
+		game.focus = game.bend_stop.town.players_at[i]+Vector3(0,-.093,.123)
+		game.distance = 1.34 if i==1 else 1.20
+		game.pitch = .14
+		game.yaw = .42 if i==0 else (-.72 if i==1 else -.42)
+	game.update_view()
+	game.frame_shadows()
+
+func cycle_view():
+	view = (view+1)%4
+	frame_band()
+
 func change_light():
 	game.toggle_dusk()
 	light.text = "Daylight   L" if game.sunset else "Dusk   L"
@@ -105,6 +122,7 @@ func change_light():
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode in [KEY_4,KEY_5]: toggle_guest(event.keycode-KEY_4)
+	if event.keycode==KEY_V: cycle_view()
 	if event.keycode==KEY_L: change_light()
 	if event.keycode==KEY_M: game.toggle_sound()
 	if event.keycode in [KEY_ESCAPE,KEY_M]: leave()
@@ -140,6 +158,8 @@ func advance():
 		return
 	cue(music.get_playback_position()+AudioServer.get_time_since_last_mix())
 
+const Echo = preload("res://echo_cues.gd")
+
 func cue(at: float):
 	# Only change gain in the rest before each reply. An early cue
 	# during an answer is written into the next exchange.
@@ -155,9 +175,14 @@ func cue(at: float):
 	strip.value = 100. if next==8 else clampf(at/1.5 if next==0 else (at-3.*next+1.5)/3.,0.,1.)*100.
 	var phase := fmod(beat,1.5)
 	var player: int = 1 if beat<1.5 else parts[bar]
+	var lane: int = 0 if beat<1.5 else player+1
+	var pitch := -1
+	for event in Echo.NOTES[lane]:
+		if event[0]>bar*3.+phase+.035: break
+		if event[0]>=bar*3.: pitch = event[1]
 	var rise := smoothstep(0.,.12,phase)*(1.-smoothstep(1.17,1.5,phase))
 	for i in 3:
-		game.bend_stop.town.conduct(i,lerpf(.28,-.105+.024*sin(phase*TAU/.75),rise) if player==i else .28)
+		game.bend_stop.town.conduct(i,lerpf(.28,-.105+.024*sin(phase*TAU/.75),rise) if player==i else .28,pitch if player==i else -1)
 
 func finish():
 	done = true

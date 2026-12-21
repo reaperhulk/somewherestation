@@ -103,6 +103,9 @@ func balcony():
 	lantern = OmniLight3D.new()
 	lantern.position = SQUARE+Vector3(0,1.76,.92)
 	lantern.omni_range = 2.6
+	lantern.distance_fade_enabled = true
+	lantern.distance_fade_begin = 6.
+	lantern.distance_fade_length = 4.
 	lantern.light_color = Color("ffc27a")
 	add_child(lantern)
 
@@ -156,6 +159,10 @@ func guest(i: int):
 func populate(stage: int, waiting: int, lineup: int):
 	street_details = true
 	bandstand(stage>0,waiting==1)
+	if players_at:
+		horns = Cornet.new()
+		add_child(horns)
+		horns.build(players_at)
 	for i in 2:
 		if lineup & (1<<i): guest(i)
 	if stage>=2 or (stage==1 and waiting): spring(stage>=2,waiting==1)
@@ -165,14 +172,104 @@ func populate(stage: int, waiting: int, lineup: int):
 var players_at := []
 var brass := []
 
-func conduct(i: int, angle: float):
-	if angles[i]==angle: return
-	angles[i] = angle
+const Cornet = preload("res://cornet.gd")
+var horns: Cornet
+var elbows := []
+var pistons := []
+var fingering := [0,0,0]
+
+static func segment(start: Vector3, finish: Vector3, width: float) -> Transform3D:
+	var span := finish-start
+	var axis := Basis(Quaternion(Vector3.UP,span.normalized()))
+	return Transform3D(axis.scaled_local(Vector3(width,span.length()+.02,width)),(start+finish)*.5)
+
+# Two equal links meet on a circle perpendicular to shoulder–wrist.
+# Use a relaxed outward bend and keep both shoulders fixed to the coat.
+static func joint(shoulder: Vector3, wrist: Vector3, side: float) -> Vector3:
+	var span := wrist-shoulder
+	var bend := Vector3(side*.51,-1.,0.).slide(span.normalized()).normalized()
+	return (shoulder+wrist)*.5+bend*sqrt(maxf(0.,.215*.215-span.length_squared()*.25))
+
+func conduct(i: int, angle: float, note := -1):
+	var keys := Cornet.fingering(note)
+	var resident := i<3
+	if angles[i]==angle and (not resident or fingering[i]==keys): return
 	var pivot: Vector3 = players_at[i]
 	var motion := Transform3D(Basis(Vector3.RIGHT,angle),pivot)
 	motion.origin -= motion.basis*pivot
-	for item in brass[i]:
-		batches[item[0]].set_instance_transform(item[1],motion*item[2])
+	if angles[i]!=angle:
+		angles[i] = angle
+		for item in brass[i]:
+			batches[item[0]].set_instance_transform(item[1],motion*item[2])
+		if resident:
+			horns.multimesh.set_instance_transform(i,Transform3D(motion.basis,pivot-motion.basis*Cornet.MOUTH))
+			for arm in elbows[i]:
+				var wrist: Vector3 = motion*arm[1]
+				var elbow := joint(arm[0],wrist,arm[2])
+				batches[1].set_instance_transform(arm[3],segment(arm[0],elbow,.101))
+				batches[1].set_instance_transform(arm[4],segment(elbow,wrist,.084))
+				batches[2].set_instance_transform(arm[5],Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*.096),elbow))
+	if not resident: return
+	fingering[i] = keys
+	for j in 3:
+		var drop := Vector3.DOWN*(.019 if keys&(1<<j) else 0.)
+		for item in pistons[i][j]:
+			batches[item[0]].set_instance_transform(item[1],motion*item[2].translated(drop))
+
+func musician(a: Vector3, i: int):
+	var skin: String = ["bb754c","d69a64","9c5839"][i]
+	var hair: String = ["40241b","4b2f20","271717"][i]
+	var red: String = ["942620","ae2922","8c1c21"][i]
+	var sleeve: int = groups[1].size()+1
+	var hands: int = groups[2].size()
+	figure(a,red,"241b1a",skin,1.,false,hair)
+	# Braid, piping and a pinned rosette on each cap.
+	for trim in [[.901,.046,.231,"962421"],[.879,.009,.236,BRASS],[.926,.008,.231,BRASS]]:
+		part(a+Vector3.UP*trim[0],Vector3(trim[2],trim[1],trim[2]),trim[3],Vector3.ZERO,1)
+	part(a+Vector3(0,.918,.118),Vector3(.047,.047,.009),BRASS,Vector3(0,0,.785),5)
+	for side in [-1,1]:
+		part(a+Vector3(.122*side,.675,0),Vector3(.093,.027,.14),"ffc568",Vector3(0,0,-side*.165),5)
+		part(a+Vector3(.037*side,.67,.109),Vector3(.064,.064,.014),TRIM,Vector3(0,side*.24,.54*side),5)
+		if i==1:
+			part(a+Vector3(.027*side,.752,.106),Vector3(.063,.022,.026),hair,Vector3(0,.17*side,-.19*side),2)
+		for n in 4:
+			part(a+Vector3(.046*side,.445+n*.054,.111),Vector3(.017,.017,.008),BRASS,Vector3.ZERO,5)
+		part(a+Vector3(.134*side,.225,0),Vector3(.009,.349,.022),"cc9438",Vector3.ZERO,5)
+	var arms := []
+	var pieces := []
+	for j in 2:
+		var side := j*2.-1.
+		var wrist := a+(Vector3(-.065,.734,.282) if j==0 else Vector3(.061,.64,.242))
+		var shoulder := a+Vector3(side*.138,.635,0)
+		var elbow := joint(shoulder,wrist,side)
+		groups[1][sleeve+j*2][0] = segment(shoulder,elbow,.101)
+		var lower_arm: int = groups[1].size()
+		part(elbow,Vector3.ONE,red,Vector3.ZERO,1)
+		groups[1][lower_arm][0] = segment(elbow,wrist,.084)
+		arms.append([shoulder,wrist,side,sleeve+j*2,lower_arm,groups[2].size()])
+		part(elbow,Vector3.ONE*.096,red,Vector3.ZERO,2)
+		var palm := Transform3D(Basis.IDENTITY.scaled(Vector3(.076,.079,.121)),wrist)
+		groups[2][hands+j][0] = palm
+		pieces.append([2,hands+j,palm])
+	elbows.append(arms)
+	var buttons := []
+	for j in 3:
+		var valve := a+Vector3(0,.657,.236+j*.046)
+		var barrel: int = groups[1].size()
+		part(valve,Vector3(.036,.166,.036),"b37027",Vector3.ZERO,1,2)
+		pieces.append([1,barrel,groups[1][barrel][0]])
+		var cap: int = groups[5].size()
+		part(valve+Vector3.UP*.081,Vector3(.041,.012,.041),BRASS,Vector3.ZERO,5)
+		pieces.append([5,cap,groups[5][cap][0]])
+		var pin: int = groups[5].size()
+		part(valve+Vector3.UP*.097,Vector3(.012,.035,.012),IRON,Vector3.ZERO,5)
+		part(valve+Vector3.UP*.113,Vector3(.033,.009,.033),"ffe3ab",Vector3.ZERO,5)
+		var finger: int = groups[2].size()
+		part(valve+Vector3(-.028,.125,0),Vector3(.083,.025,.025),skin,Vector3(0,0,.15),2)
+		buttons.append([[5,pin,groups[5][pin][0]],[5,pin+1,groups[5][pin+1][0]],[2,finger,groups[2][finger][0]]])
+	pistons.append(buttons)
+	players_at.append(a+Cornet.MOUTH)
+	brass.append(pieces)
 
 func lower():
 	for i in brass.size(): conduct(i,0.)
@@ -196,41 +293,7 @@ func bandstand(ready: bool, players: bool):
 	for i in 3:
 		var a := p+Vector3((i-1)*.86,.39,.37 if i==1 else .01)
 		if ready or players:
-			var sleeve_start: int = groups[1].size()+1
-			var hands: int = groups[2].size()
-			figure(a,"9c2822","42271c",["b47349","e9b97e","9e643b"][i],1.,false,"402516")
-			for side in 2:
-				var hand := Vector3(side*.146-.073,.648,.266+.124*side)
-				var shoulder := Vector3((2*side-1)*.14,.644,0)
-				var axis := hand-shoulder
-				var sleeve: Transform3D = groups[1][sleeve_start+side*2][0]
-				sleeve.origin = a+shoulder.lerp(hand,.5)
-				sleeve.basis = Basis(Quaternion(Vector3.UP,axis.normalized())).scaled_local(Vector3(.102,axis.length(),.102))
-				groups[1][sleeve_start+side*2][0] = sleeve
-				groups[2][hands+side][0].origin = a+hand
-			part(a+Vector3(0,.907,0),Vector3(.231,.028,.231),"a32b20",Vector3.ZERO,1)
-			for side in [-1,1]:
-				part(a+Vector3(side*.06,.632,.099),Vector3(.05,.047,.016),TRIM,Vector3(0,side*.35,side*.36))
-			var first: int = groups[1].size()
-			var keys: int = groups[5].size()
-			# Inclined leadpipe meets the lip when the player raises the bell.
-			part(a+Vector3(0,.694,.151),Vector3(.028,.119,.028),BRASS,Vector3(-.94,0,0),1)
-			part(a+Vector3(0,.728,.106),Vector3(.045,.025,.045),"e8d5a1",Vector3(PI/2,0,0),1)
-			for valve in 3:
-				part(a+Vector3(0,.736,.28+valve*.043),Vector3(.041,.012,.036),"f9e8c8",Vector3.ZERO,5)
-				part(a+Vector3(0,.661,.28+valve*.043),Vector3(.032,.145,.032),BRASS,Vector3.ZERO,1)
-			part(a+Vector3(0,.591,.342),Vector3(.036,.213,.036),BRASS,Vector3(PI/2,0,0),1)
-			part(a+Vector3(0,.622,.444),Vector3(.036,.098,.036),BRASS,Vector3.ZERO,1)
-			part(a+Vector3(0,.66,.385),Vector3(.062,.398,.062),BRASS,Vector3(PI/2,0,0),1)
-			part(a+Vector3(0,.66,.55),Vector3(.154,.146,.154),BRASS,Vector3(-PI/2,0,0),1,20)
-			part(a+Vector3(0,.66,.628),Vector3(.113,.013,.113),"71331a",Vector3(PI/2,0,0),1)
-			players_at.append(a+Vector3.UP*.654)
-			var pieces := []
-			for j in [sleeve_start,sleeve_start+2]+range(first,groups[1].size()):
-				pieces.append([1,j,groups[1][j][0]])
-			for j in [hands,hands+1]: pieces.append([2,j,groups[2][j][0]])
-			for j in range(keys,keys+3): pieces.append([5,j,groups[5][j][0]])
-			brass.append(pieces)
+			musician(a,i)
 		if ready or not players:
 			var panel := a+Vector3(0,.483,.71)
 			var slope := Basis(Vector3.RIGHT,.33)

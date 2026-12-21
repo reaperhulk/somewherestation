@@ -74,7 +74,7 @@ func pose(note: int):
 		for state in ["normal","disabled"]:
 			if i==note: pads[i].add_theme_stylebox_override(state,highlight)
 			else: pads[i].remove_theme_stylebox_override(state)
-		game.bend_stop.town.conduct(i,-.11 if i==note else .31)
+		game.bend_stop.town.conduct(i,-.11 if i==note else .31,[60,64,67][i] if i==note else -1)
 		pads[i].text = (">    " if i==note else "")+str(i+1)+"    "+NAMES[i]
 
 func play(note: int, instrument: int):

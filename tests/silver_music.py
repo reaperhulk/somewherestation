@@ -22,7 +22,7 @@ cues = [[], [], []]
 
 
 def horn(player, at, key, length, gain):
-    cues[player].append([round(at, 3), round(at + length, 3)])
+    cues[player].append([round(at, 3), round(at + length, 3), key])
     band.cornet(at, key, length, (-.39, .06, .37)[player], gain)
 
 

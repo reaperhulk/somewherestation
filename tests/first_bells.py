@@ -39,7 +39,7 @@ cues = [[],[],[]]
 for i, notes in enumerate([[57,62,66], [69,66,62], [59,62,67]]):
     for j, key in enumerate(notes):
         at = 4.21+i*1.2+j*.31
-        cues[i].append([round(at,3),round(at+.25,3)])
+        cues[i].append([round(at,3),round(at+.25,3),key])
         band.cornet(at,key,.25,(-.38,.01,.38)[i],.14)
 
 # Use the porch duet's existing arm strokes from seconds 3.3 through 7.3.
@@ -57,6 +57,7 @@ for n, note in enumerate([43,50,48,43,38]):
 for tick, note in enumerate([69,66,62,66,67,71,74,71,67]):
     band.play(12.12+tick*.25,note,.17 if tick<8 else .86,.15,.28,"flute")
 for i, key in enumerate([55,59,62]):
+    cues[i].append([14.12,14.89,key])
     band.cornet(14.12,key,.77,(-.38,.01,.38)[i],.065)
 band.save("first_bells")
 raw = subprocess.check_output(["ffmpeg","-v","error","-i","audio/first_bells.ogg","-f","f32le","-"])
