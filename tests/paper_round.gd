@@ -35,6 +35,7 @@ func run():
 	if not "--integration" in OS.get_cmdline_user_args():
 		quit(1)
 		return
+	table_choices()
 	var slot := "user://paper-round-%d.cfg"%OS.get_process_id()
 	game = preload("res://station.tscn").instantiate()
 	root.add_child(game)
@@ -131,7 +132,9 @@ func run():
 				game._unhandled_input(event)
 		assert(ui.page=="parcel_reply")
 		if i==0: await capture("paper-letter")
-		case_key(KEY_ESCAPE)
+		press("Visit the "+s.TOWNS[1+i/4]+" table")
+		assert(ui.page=="" and game.bluff_tables[1+i/4].places==[shop])
+		if i==0: await capture("table-map")
 		assert(s.save_game(slot,1)==OK)
 		var restored = preload("res://service.gd").new()
 		assert(restored.try_restore(slot)==1)
@@ -166,6 +169,47 @@ func run():
 	mixed.bluff_street.papers = 0
 	invalid.restore(mixed,s.parcels.ledger)
 	assert(invalid.ledger.is_empty())
+	# Maps in both towns count once. Send the rolls to the readers and
+	# the oats and cups to the creek. Only the latter can host supper.
+	for pair in [[4,2],[1,1],[2,1]]:
+		assert(not s.parcels.offered(s,3))
+		express(s,pair[0],pair[1])
+	assert(s.parcels.offered(s,3) and s.parcels.offered(s,4))
+	assert(not s.parcels.offered(s,2))
+	game.refresh()
+	assert(game.bluff_tables[1].places==[0,1,2])
+	assert(game.bluff_tables[2].places==[3,4])
+	ui.open("parcels")
+	await capture("table-menu")
+	press("Silver Bend table")
+	await capture("table-bend")
+	ui.open("parcels")
+	press("Cottonwood table")
+	await capture("table-creek")
+	assert("Edith and Elena" in s.parcels.supper(s))
+	ui.open("parcels")
+	press("Paper route")
+	var repeat = game.rounds
+	case_key(KEY_SPACE)
+	for step in 800:
+		if repeat.ready_to_throw and repeat.flight<0.: case_key(KEY_SPACE)
+		game._process(.032)
+		if repeat.finished: break
+	assert(repeat.choices==[4,3] and repeat.towns[1].disabled)
+	case_key(KEY_3)
+	assert(game.rounds==repeat and not game.moving)
+	case_key(KEY_1)
+	await capture("table-return")
+	case_key(KEY_2)
+	assert(game.driver and game.moving)
+	case_key(KEY_ESCAPE)
+	game._process(40.)
+	assert(s.parcels.full(3) and "Edith" not in s.parcels.supper(s))
+	assert(game.bluff_tables[1].places==[0,1,2])
+	assert(s.save_game(slot,1)==OK)
+	var feast = preload("res://service.gd").new()
+	assert(feast.try_restore(slot)==1 and feast.parcels.ledger==s.parcels.ledger)
+	assert(feast.parcels.offered(feast,4))
 	game.free()
 	await process_frame
 	if not render:
@@ -178,3 +222,43 @@ func run():
 		await process_frame
 	print("Paper round tests passed")
 	quit()
+
+func express(s, shop: int, town: int):
+	assert(s.parcels.offered(s,shop))
+	assert(s.book_pair(s.parcels.COURIERS[shop],town) and s.serve(2))
+	s.parcels.handcar = shop
+	assert(s.dispatch()>0 and s.parcels.stamp(shop,town)==s.day-1)
+
+func table_choices():
+	var table = preload("res://bluff_table.gd").new()
+	var largest := 0
+	for mask in 32:
+		var s = preload("res://service.gd").new()
+		s.bluff_street.dates = [7,8,9,10,11]
+		s.bluff_street.papers = 31
+		s.day = 24
+		var p = s.parcels
+		var count := [0,0,0]
+		for i in 5:
+			var destination := 1+((mask>>i)&1)
+			count[destination] += 1
+			p.ledger.append([i,12+i,12+i,destination])
+		var host := 1 if count[1]>=3 else 2
+		for town in [1,2]:
+			assert(p.hosts(p.ledger,town)==(town==host))
+			var items: Array = p.gifts(p.ledger,town)
+			assert(items.size()==count[town])
+			if not items: continue
+			table.settle(items,town)
+			assert(table.mesh.get_surface_count()==1)
+			var triangles: int = table.mesh.surface_get_array_index_len(0)/3
+			largest = maxi(largest,triangles)
+		for i in 5:
+			assert(p.offered(s,i)==(p.stamp(i,host)==0))
+			if p.offered(s,i): p.ledger.append([i,17+i,17+i,host])
+		var restored = preload("res://bluff_parcels.gd").new()
+		restored.restore(s,p.ledger)
+		assert(restored.total()==5+count[3-host])
+		assert(restored.gifts(restored.ledger,host).size()==count[host])
+	table.free()
+	print("All 32 table choices passed. Largest table ",largest," triangles")

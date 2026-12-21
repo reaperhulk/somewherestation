@@ -19,15 +19,42 @@ const LETTERS := [
 # Each row holds the shop, collection day, delivery day and freight town.
 # Only the last parcel can still be at the station.
 var ledger := []
-# A shop may put one parcel on the newspaper handcar. Its collection
+# A shop may send one parcel by handcar, plus a second to the supper host. Its collection
 # and delivery dates coincide. Ordinary western pickups still take two days.
 var handcar := -1
+
+# Only the first delivery per shop sets the table. Reading a prefix of
+# the ledger keeps later invitations from authorizing earlier journeys.
+static func gifts(rows: Array, town: int) -> Array:
+	var sent := []
+	var places := []
+	for row in rows:
+		if not row[2] or row[0] in sent: continue
+		sent.append(row[0])
+		if row[3]==town: places.append(row[0])
+	return places
+
+static func hosts(rows: Array, town: int) -> bool:
+	return gifts(rows,town).size()>=3
+
+func supper(s) -> String:
+	for town in [1,2]:
+		if hosts(ledger,town):
+			var title: String = s.TOWNS[town]+" hosts supper!"
+			if waiting()>=0: return title+" Deliver the waiting parcel first."
+			var senders := []
+			for shop in gifts(ledger,3-town):
+				if not full(shop): senders.append(s.bluff_street.OWNERS[shop])
+			if senders: return title+" Toss to "+" and ".join(senders)+" for the return trip."
+			if total()==10: return title+" All ten replies are in the book."
+			return title+" The handcar can bring second parcels there."
+	return "Three gifts to host supper    /    Cottonwood %d    •    Silver Bend %d"%[gifts(ledger,1).size(),gifts(ledger,2).size()]
 
 func offered(s, i: int) -> bool:
 	if waiting()>=0 or not s.bluff_street.papers&(1<<i) or full(i): return false
 	if s.district.pledge>=0 or s.album.selected>=0: return false
 	for row in ledger:
-		if row[0]==i and row[1]==row[2]: return false
+		if row[0]==i and row[1]==row[2]: return hosts(ledger,3-row[3])
 	return true
 
 func direct(s, i: int, town: int, notes: Array):
@@ -65,6 +92,7 @@ func restore(s, data: Variant):
 	var previous := 0
 	var seen := []
 	var collected := []
+	var prefix := []
 	for row in data:
 		if not s.integers(row,4,0) or row[0]>=5: return
 		var i: int = row[0]
@@ -72,7 +100,8 @@ func restore(s, data: Variant):
 		if row[1]<=previous or row[1]>=s.day: return
 		var same_day: bool = row[1]==row[2]
 		if same_day:
-			if i in collected or not s.bluff_street.papers&(1<<i) or s.bluff_street.dates[i]>=row[1]: return
+			if i in collected and not hosts(prefix,town): return
+			if not s.bluff_street.papers&(1<<i) or s.bluff_street.dates[i]>=row[1]: return
 			collected.append(i)
 		else:
 			if s.bluff_street.count()!=5 or row[1]<=s.bluff_street.dates.max(): return
@@ -85,6 +114,7 @@ func restore(s, data: Variant):
 			if not consistent(s,row[2],COURIERS[i]*3+town): return
 			seen.append(i*3+town)
 			previous = row[2]
+		prefix.append(row)
 	ledger = data.duplicate(true)
 
 func available(s) -> bool:
@@ -126,6 +156,15 @@ func page(ui):
 	var street = s.bluff_street
 	ui.heading("Return parcels    /    %d of 10"%total())
 	var held := waiting()
+	if total():
+		ui.copy(supper(s))
+		var visits := HBoxContainer.new()
+		ui.sheet.add_child(visits)
+		for place in [1,2]:
+			if gifts(ledger,place):
+				ui.button(visits,s.TOWNS[place]+" table",ui.view.bind(ui.game.bluff_table_view.bind(place))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if held<0 and s.bluff_street.count()==5 and total()<10:
+			ui.button(visits,"Paper route",ui.paper_route)
 	if s.bluff_street.count()<5:
 		ui.copy("Deliver the newspaper to collect one parcel per shop. Open all five shops to collect more on western trains.")
 	elif not available(s) and total()<10: ui.copy("Finish the donation or photograph before sending a parcel.")

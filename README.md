@@ -623,7 +623,15 @@ The handcar uses no fare, day or ticket. Deliveries save as they land. Leaving d
 
 At the end of a run, a shop that caught your paper can [offer a parcel](docs/paper-offer.jpg). **1** cycles through senders when several offer goods. **2** drives to Cottonwood and **3** drives to Silver Bend. Each choice names the recipient. Picking a town books the train, fills the tender and starts a normal paid trip that advances one day. Before a platform opens, the last leg goes by road. On return, click the [illustrated postcard](docs/paper-card.jpg) or press **Return** at the sorting tray to [read the reply](docs/paper-reply.jpg).
 
-Each shop can send one parcel this way, starting with the first open door. Leaving or repeating the round keeps that opportunity available on the next successful throw. Clear existing tickets, reminders, letters, introductions, donations, photographs and waiting parcels first.
+Each shop can send a parcel this way, starting with the first open door. Leaving or repeating the round keeps that opportunity available on the next successful throw. Clear existing tickets, reminders, letters, introductions, donations, photographs and waiting parcels first.
+
+### Who hosts supper?
+
+The first town to receive goods from each shop keeps a gift. The first to collect three hosts supper. Open a reply and choose **Visit the Cottonwood table** or **Visit the Silver Bend table**, or visit either table under **6 → Return parcels**. The tables fill in delivery order, even on a railway saved before this update.
+
+For example, send maps, oats and cups to [Cottonwood](docs/supper-cottonwood.jpg) and stories and rolls to [Silver Bend](docs/supper-bend.jpg). A checked cloth and a lantern appear beside the corral. Edith and Elena can now send second parcels straight to the host. Revisit the paper route, aim for their boxes and [choose a return trip](docs/supper-return.jpg). The books and rolls stay by the fountain.
+
+A 3–2 split lets you skip two more western pickups. A 4–1 split lets you skip one. You can give one town all five pieces if you like. Every split still lets you collect all ten replies and reach Juniper Halt.
 
 ### The signs of Bluff Street
 

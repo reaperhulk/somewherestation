@@ -1445,7 +1445,28 @@ func cart_view():
 	update_view()
 	desk.update()
 
+const BluffTable = preload("res://bluff_table.gd")
+var bluff_tables := [null,null,null]
+
+func bluff_table_view(town: int):
+	reset_view()
+	focus = BluffTable.SITES[town]+Vector3.UP*.79
+	distance = 2.74
+	pitch = .78
+	yaw = -.17
+	porch_music.begin(self,porch_music.LOCAL[town-1])
+	desk.instruction.text = service.parcels.supper(service)
+	update_view()
+
 func refresh():
+	if not moving and service.parcels.total():
+		for town in [1,2]:
+			var places: Array = service.parcels.gifts(service.parcels.ledger,town)
+			if not places: continue
+			if not bluff_tables[town]:
+				bluff_tables[town] = BluffTable.new()
+				add_child(bluff_tables[town])
+			bluff_tables[town].settle(places,town)
 	if not moving and (service.churn[0] or service.churn[1]) and (not cream_cart or cream_cart.stock!=service.churn):
 		if cream_cart: cream_cart.free()
 		cream_cart = Cart.new()

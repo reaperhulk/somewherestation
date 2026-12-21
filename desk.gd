@@ -1461,6 +1461,9 @@ func open(which: String):
 			heading("From "+s.TOWNS[destination])
 			label(sheet,"%s for %s    •    Day %d"%[s.parcels.GOODS[sender],s.bluff_street.OWNERS[sender],s.parcels.stamp(sender,destination)],18,GREEN,true)
 			copy(s.parcels.LETTERS[sender][destination-1])
+			copy("The first town each shop supplies keeps a gift. "+s.parcels.supper(s))
+			var place := destination if sender in s.parcels.gifts(s.parcels.ledger,destination) else 3-destination
+			button(sheet,"Visit the "+s.TOWNS[place]+" table",view.bind(game.bluff_table_view.bind(place)),RED)
 			button(sheet,"Back to the sorting tray    /    Esc",close,INK)
 		"parcels":
 			s.parcels.page(self)

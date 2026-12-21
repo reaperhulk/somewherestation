@@ -174,6 +174,14 @@ Now a catch lets the shop send goods back with the rider. A player can choose a 
 
 This leaves a genuine pacing question. After meeting the first two recipients, does the player care which town gets the next parcel? Watch whether they switch sender, retry a missed porch, or simply press 2 every time. The stories differ, but the two choices still earn the same progress toward Juniper Halt.
 
+## A supper worth planning
+
+Five first deliveries now decide both the appearance of the two towns and the remaining freight schedule. Each gift stays in the first town to receive it. The third gift earns the right to collect second parcels directly from the shops that supplied the other town. A player who wants all five pieces on one table trades two possible shortcuts for that display. Both destinations remain reachable by regular freight.
+
+The test exercises all 32 destination splits, rejects a second handcar collection before an invitation, and follows a second newspaper delivery from the porch through a saved train ride. Each town uses one indexed surface within 18 units, rebuilt only when a new gift arrives. The largest tested table has 2,549 triangles. The checked cloth uses 306 triangles across the top and hanging edge, down from 1,836 for individual solid blocks. Linux software renders exposed a crate and fence in the foreground. The revised camera looks down past both.
+
+Watch whether players can explain the invitation before it arrives and find the named shop after it does. Will anyone choose a longer route to complete one display? If they do, ask whether the items, the people or the music brought them back.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

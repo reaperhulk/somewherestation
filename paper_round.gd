@@ -352,6 +352,9 @@ func show_choices():
 		var s = game.service
 		var i: int = choices.front()
 		offer.text = "%s offers %s. Choose one train to drive now."%[street.OWNERS[i],s.parcels.GOODS[i].to_lower()]
+		if not s.parcels.stamp(i,1) and not s.parcels.stamp(i,2):
+			offer.text = "%s offers %s. Drive now to give the first recipient a table gift."%[street.OWNERS[i],s.parcels.GOODS[i].to_lower()]
+		offer.text += "\n"+s.parcels.supper(s)
 		for j in 2:
 			var sent: bool = s.parcels.stamp(i,j+1)>0
 			towns[j].disabled = sent
