@@ -709,6 +709,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
 	if meadow.max()>=0: data.set_value("station","meadow",meadow)
 	data.set_value("station","siding",siding.pack())
+	if rain.harvest: data.set_value("station","peach_day",rain.harvest)
+	elif rain.packing: data.set_value("station","peach_tray",rain.packing)
 	if rain.trail: data.set_value("station","rain",rain.record())
 	if trestle_paint: data.set_value("station","trestle_paint",trestle_paint)
 	data.set_value("station","town_lamps",town_lamps)
@@ -993,6 +995,13 @@ func try_restore(path: String) -> int:
 	stamps = routes
 	rain = preload("res://porch_water.gd").new()
 	if stamps[0]>=2: rain.restore(data.get_value("station","rain",[]))
+	var harvest = data.get_value("station","peach_day",0)
+	if rain.planted and stamps[2] and harvest is int and harvest>=3 and harvest<day:
+		rain.harvest = harvest
+	elif rain.planted and stamps[2] and data.has_section_key("station","peach_tray"):
+		var tray := preload("res://peach_tray.gd").new(rain.planted)
+		tray.resume(data.get_value("station","peach_tray"))
+		if tray.fruit!=tray.START[tray.layout]: rain.packing = tray.fruit
 	birds = preload("res://little_birds.gd").new()
 	birds.restore(self,data.get_value("station","birds",[]))
 	birds.pia.restore(self,data.get_value("station","pia",[]))

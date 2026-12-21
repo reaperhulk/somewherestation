@@ -639,6 +639,9 @@ func update():
 			"Elena Ortega    •    “We kept the bucket. Now it holds peaches.”"][game.west_land().home.stage]
 		if s.rain.planted:
 			hint = "Elena’s "+("sunflowers" if s.rain.planted==1 else "poppies")+"    •    “We saved the other four quarts for the peach tree.”"
+			if not s.rain.harvest:
+				hint = "Drive both Silver Bend fares    /    2 aboard to pack Elena’s peaches"
+				if BandTrain.offer(s)==BandTrain.OPEN_SQUARE: hint = BandTrain.hint(s,BandTrain.OPEN_SQUARE)
 	if game.bluff and game.bluff.home and not game.moving:
 		if game.bluff.home.tile==0 and game.focus.is_equal_approx(game.Bluff.Ortega.SITE+game.Bluff.Ortega.STEP):
 			hint = "Elena’s blue tile    •    “He still leaves room for the dog.”"

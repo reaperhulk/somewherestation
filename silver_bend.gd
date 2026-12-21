@@ -79,7 +79,13 @@ func build(game):
 	add_child(lift)
 	lift.build()
 
+var peaches: Node3D
+
 func settle(s, dusk: float):
+	if s.rain.harvest and not peaches:
+		peaches = preload("res://peach_crate.gd").new()
+		add_child(peaches)
+		peaches.hamper()
 	if not mobile and s.birds.dates[4]:
 		mobile = preload("res://clinic_birds.gd").new()
 		add_child(mobile)
@@ -188,8 +194,8 @@ func clinic_view(game):
 func watch(game, play_music := true):
 	game.reset_view()
 	game.focus = Plaza.SQUARE+Vector3(0,1.14,.42)
-	game.distance = 3.14
-	game.pitch = .17
+	game.distance = 3.62 if peaches else 3.14
+	game.pitch = .28 if peaches else .17
 	game.yaw = -.11
 	if play_music: game.porch_music.begin(game,game.porch_music.BEND)
 

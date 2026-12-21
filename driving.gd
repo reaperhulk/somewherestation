@@ -43,6 +43,9 @@ var seed_button: Button
 var cast_seeds: Cast
 var echo
 var invite_button: Button
+const Peaches = preload("res://peach_run.gd")
+var peaches: Peaches
+var peach_button: Button
 var seed_start := false
 const Pennants = preload("res://pennant_run.gd")
 var pennants: Pennants
@@ -237,6 +240,9 @@ func launch():
 	if guest>=0 and line==game.bend_stop:
 		add_key("2    Echo to invite\n"+["Marta","Mrs. Reed"][guest],play_echo,game.desk.RED)
 		invite_button = buttons.get_child(-1)
+	elif Peaches.available(game.service):
+		add_key("2    Resume tray" if game.service.rain.packing else "2    Pack peaches",pack_peaches,game.desk.RED)
+		peach_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	begin_delivery()
 	set_lever(Lever.POWER)
@@ -306,7 +312,15 @@ func play_echo():
 	echo = preload("res://guest_echo.gd").new()
 	echo.start(self,guest)
 
+func pack_peaches():
+	if peaches or not peach_button or not peach_button.visible or cast_seeds or target-metres<=9.: return
+	peaches = Peaches.new()
+	peaches.begin(self)
+
 func handle(event):
+	if peaches:
+		peaches.handle(event)
+		return
 	if wire:
 		wire.handle(event)
 		return
@@ -341,7 +355,8 @@ func handle(event):
 					game.update_view()
 			KEY_Q: sow()
 			KEY_2:
-				if invite_button: play_echo()
+				if peach_button: pack_peaches()
+				elif invite_button: play_echo()
 				else: road_call()
 			KEY_1: visit()
 			KEY_UP: set_lever(Lever.POWER)
@@ -453,6 +468,10 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if peaches:
+		peaches.advance(delta)
+		return clock_at(metres)
+	if peach_button and peach_button.visible and metres>=target-9.: peach_button.hide()
 	if echo:
 		echo.advance(delta)
 		return clock_at(metres)
@@ -670,6 +689,8 @@ func instruments():
 		elif absf(aim)<=TOLERANCE: label.text = "Space now for "+load_name
 	if connection and aim>TOLERANCE and lever!=Lever.BRAKE:
 		label.text = "Red Bluff    /    Brake on gold for "+connection.load
+	if peach_button and peach_button.visible and aim>5. and not dairy:
+		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
 	if guided: lesson()
 	scale_line.show_stop(left,stop)
 

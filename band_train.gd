@@ -62,7 +62,9 @@ static func hint(s, action: int) -> String:
 		CORRAL: return "Take Tomás home    /    4   Open the bandstand    •    6   Roof the Ortega house"
 		FAMILY: return "4   Bring the Ortegas home and stop for the band"
 		DESKS: return "4   Deliver the desks and stop for the sheet music"
-		OPEN_SQUARE: return "4   Take the band and its music to Silver Bend"
+		OPEN_SQUARE:
+			if s.rain.planted: return "4   Take the band to Silver Bend    •    2 aboard to pack Elena’s peaches"
+			return "4   Take the band and its music to Silver Bend"
 		ROAD: return "Deliver Marta’s stakes    /    4   Open the bandstand    •    6   Open the school"
 		RETURN: return "4   Bring "+("the band" if s.charter.held[2]==s.charter.GOODS else "the sheet music")+" to Silver Bend for rehearsal"
 		TOUR: return "4   Invite a guest    /    Take the band on tour"

@@ -3953,6 +3953,11 @@ func update_view():
 	if desk.controls.visible and rod_view==3: view_distance *= 1.32
 	if desk.controls.visible and rod_view==5: view_distance *= 1.36
 	if desk.controls.visible and at_concert(): view_distance *= 1.12
+	if driver and driver.peaches:
+		focus = cars[3].transform*driver.Peaches.Crate.CENTER
+		heading = cars[3].rotation.y
+		elevation = 1.50
+		view_distance = 3.18
 	var aim := focus
 	if pia_hint!=with_pia():
 		pia_hint = with_pia()
@@ -4025,7 +4030,8 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
-	if site_work is WireVisit or site_work is RainVisit: camera.v_offset = -view_distance*.084
+	if driver and driver.peaches: camera.v_offset = -view_distance*.067
+	elif site_work is WireVisit or site_work is RainVisit: camera.v_offset = -view_distance*.084
 	elif driver and driver.scouting: camera.v_offset = -view_distance*.084
 	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
 	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029
@@ -4273,6 +4279,9 @@ func _process(delta):
 						distance = 11.6
 			if desk.BandTrain.offer(service) in [desk.BandTrain.CONDUCT,desk.BandTrain.GUEST]:
 				bend_stop.watch(self,persist or record_train)
+			elif service.rain.harvest==service.day-1 and receipt<0 and bend_stop:
+				bend_stop.watch(self,false)
+				desk.instruction.text = "Mr. Bell    •    “One apiece. For once we all finished together.”"
 			if new_pennant>=0:
 				pennant_view(new_pennant/6,new_pennant/3%2)
 				desk.guide.select(new_pennant)

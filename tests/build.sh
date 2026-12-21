@@ -21,6 +21,7 @@ run_suite driving Driving -- --integration
 run_suite first_drive "First drive" -- --integration
 run_suite neighbors Neighbors -- --integration
 run_suite rain Rain -- --integration
+run_suite peaches Peaches -- --integration
 run_suite trestle Trestle -- --integration
 run_suite creek_wire "Creek wire" -- --integration
 run_suite paper_round "Paper round" -- --integration

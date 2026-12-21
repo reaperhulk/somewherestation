@@ -34,6 +34,12 @@ Leave four quarts in the largest pail for the peach tree. Click a pail or use **
 
 Once you have four quarts, [check the flower choice](docs/rain-ready.jpg). Pour between the two smaller pails to switch between [sunflowers](docs/rain-beds-1.jpg) and [poppies](docs/rain-beds-2.jpg). **Return** plants the tree and flowers permanently. No fare, day or ticket is spent.
 
+**Elena’s first harvest** travels with Mr. Bell. After planting, drive a train with both tickets for Silver Bend. On the early Ortega route, **4** books that train for you. Press **2** [aboard the train](docs/peach-ticket-1.jpg) before the braking approach to lift the boxcar roof.
+
+Use the arrows or click a direction to [tilt the packing tray](docs/peach-tray.jpg). All three peaches roll until they meet a wall, a divider or another peach. The straw rings let fruit roll through. Try to get [all three resting on rings](docs/peach-packed-1.jpg) at once. Sunflowers and poppies give different layouts. **H** suggests a tilt and **Z** undoes one while the tray is open.
+
+Take your time. The train slows and waits short of the braking zone. During an ice cream delivery it holds its place instead. **Esc** closes the roof and keeps completed tilts for the next time you pack. **Return** after packing hands the train back to you. Look for [the Ortega crate beside the brass players](docs/peach-band.jpg) when the train gets home.
+
 Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
 
 Once every town has a stamp and you can afford the general store, choose **5 → Raise the trestle**. Level [three track spans over the creek](docs/trestle-hoist.jpg) using **1**, **2** or **3** to select a pair and **↑ / ↓** to raise or lower both. Try **H** for a hint or **R** to reset. **Esc** leaves without spending money or keeping the winch positions.

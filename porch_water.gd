@@ -6,6 +6,8 @@ const SIZE := [8,5,3]
 var levels := [8,0,0]
 var trail := []
 var planted := 0
+var harvest := 0
+var packing := []
 
 static func pour(v: Array, a: int, b: int) -> Array:
 	if a==b or not v[a] or v[b]==SIZE[b]: return []

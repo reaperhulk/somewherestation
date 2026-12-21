@@ -879,7 +879,19 @@ func clerestory():
 		var center := Vector3(0,2.17-1.4*(1.-cos(angle)),1.4*sin(angle))
 		part(center,Vector3(2.946,0.052,0.169),"493932",Vector3(angle,0,0),0,4)
 
+var roof_start := -1
+var roof_parts := []
+
+func lift_roof(open: bool):
+	for j in roof_parts.size():
+		var pose: Transform3D = roof_parts[j]
+		if open:
+			pose.origin = Vector3(0,.71,0)
+			pose.basis = Basis.IDENTITY.scaled(Vector3.ONE*.001)
+		boxes.set_instance_transform(roof_start+j,pose)
+
 func freight_roof():
+	roof_start = groups[0].size()
 	# Shallow tin slopes lap over the fascia and meet beneath the walk.
 	part(Vector3(0,1.915,0),Vector3(3.32,0.12,1.16),"552e22")
 	for side in [-1,1]:
@@ -889,6 +901,7 @@ func freight_roof():
 		part(Vector3(i*0.78,2.099,0),Vector3(0.065,0.052,0.36),WOOD)
 	for i in 3:
 		part(Vector3(0,2.142,(i-1)*0.112),Vector3(3.46,0.036,0.102),["996640","a77650","905937"][i])
+	for j in range(roof_start,groups[0].size()): roof_parts.append(groups[0][j][0])
 	# Strap ladder on the trailing end, clear of the sliding side door.
 	for side in [-1,1]:
 		part(Vector3(1.618,1.344,side*0.159),Vector3(0.097,1.036,0.033),"474144")

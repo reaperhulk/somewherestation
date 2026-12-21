@@ -230,6 +230,12 @@ The school gives access to Cottonwood trains. At the same point on the western r
 
 The peach tree and two possible flower beds stay in the scene. The remainder in the small pail decides the flowers. The final pour is reversible until planting, so the player can discover both outcomes without repeating the trip. Every reachable water level has a tested hint path. Check with a player whether the first click feels like lifting a pail and whether the two flower choices are clear before they press Return.
 
+## What does the garden send back?
+
+A finished garden used to leave the next train with both Silver Bend bookings and no pickup. Elena now sends three peaches for the band. To pack them, the player opens the moving boxcar and tilts the entire tray. The fruit can block other fruit, and a good move sometimes rolls a peach off a ring. Both layouts have a solution from every reachable arrangement.
+
+This is optional. The ordinary stop and rehearsal still work if the player skips the tray. The train waits before the braking zone and unfinished packing carries into a later Silver Bend booking. The ice cream challenge suspends distance scoring while the tray is open. Watch for players trying to drag a single peach, assuming rings lock, or missing the crate after delivery.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
