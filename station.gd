@@ -1751,6 +1751,8 @@ func lighting():
 		lamp.visible = evening>0.01
 		lamp.light_energy = 1.62*evening
 
+const NightTrain = preload("res://night_train.gd")
+
 func night_train(ride := -1, ticket := -1):
 	if special or moving:
 		return
@@ -1769,7 +1771,7 @@ func night_train(ride := -1, ticket := -1):
 		return
 	chime.silence()
 	engine_bell.stow()
-	special = preload("res://night_train.gd").new()
+	special = NightTrain.new()
 	special.begin(self,lines,ride,ticket)
 
 func _unhandled_input(event):
@@ -1812,6 +1814,8 @@ func _unhandled_input(event):
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode==KEY_ESCAPE:
 				special.finish()
+			elif event.keycode==KEY_V and special is NightTrain:
+				special.toggle_towns()
 			elif event.keycode==KEY_SPACE:
 				special.toggle_reading()
 			elif event.keycode==KEY_M:

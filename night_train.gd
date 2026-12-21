@@ -6,6 +6,7 @@ const SCORES := [preload("res://audio/sunset.ogg"),preload("res://audio/lampligh
 const PICNIC_SCORES := [preload("res://audio/hop.ogg"),preload("res://audio/round.ogg")]
 const Score = preload("res://lamp_score.gd")
 var score: Score
+var visits
 var day_off := false
 var homeward := false
 var first_light := false
@@ -13,6 +14,7 @@ var coach_opening := false
 var ticket := -1
 var game
 var lines := []
+var seen := []
 var elapsed := 0.0
 var scene := -1
 var ride := -1
@@ -29,6 +31,7 @@ func begin(station, captions: Array, index: int, replay := -1):
 	var ui = game.desk
 	if ui.dedication_ticket: ui.dedication_ticket.stop_phrase()
 	lines = captions
+	seen = captions.duplicate()
 	ride = index
 	homeward = ride==game.service.picnic.HOMEWARD
 	day_off = ride==game.service.charter.DAY_OFF
@@ -52,6 +55,9 @@ func begin(station, captions: Array, index: int, replay := -1):
 	place = ui.label(text,"",17,ui.HONEY,true)
 	letter = ui.label(text,"",19)
 	letter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if ride==-1 and game.bluff and game.cottonwood and game.bend_stop:
+		visits = preload("res://night_visits.gd").new()
+		visits.begin(self,row)
 	pause_button = ui.button(row,"Pause    ·    Space",toggle_reading,ui.INK)
 	pause_button.focus_mode = Control.FOCUS_NONE
 	pause_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -91,6 +97,16 @@ func begin(station, captions: Array, index: int, replay := -1):
 
 # Freeze the ride clock, including the last lamp and the ticket punch.
 # The score resumes at the same musical phrase even after a mute change.
+func visiting() -> bool:
+	return visits!=null and visits.enabled and scene<3
+
+func toggle_towns():
+	if not visits or scene>=3 or game.special!=self: return
+	visits.enabled = not visits.enabled
+	visits.button.text = "V    See train" if visits.enabled else "V    Visit towns"
+	scene = -1
+	frame_ride()
+
 func toggle_reading():
 	if game.special!=self: return
 	reading = not reading
@@ -105,8 +121,8 @@ func toggle_reading():
 		if score: heading += "    •    "+score.credit(scene)
 		ui.label(history,heading,16,ui.CREAM)
 		for i in scene:
-			ui.label(history,lines[i][0],17,ui.HONEY,true)
-			var line: Label = ui.label(history,lines[i][1],19)
+			ui.label(history,seen[i][0],17,ui.HONEY,true)
+			var line: Label = ui.label(history,seen[i][1],19)
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		history.show()
 	else:
@@ -137,12 +153,21 @@ func advance(delta: float):
 		# Two existing lights cover the four lanterns in pairs.
 		game.lamps[0].light_energy = 1.62*smoothstep(0.,0.64,progress)
 		game.lamps[1].light_energy = 1.62*smoothstep(1.85,2.49,progress)
+	frame_ride()
+	game.advance_steam(delta)
+
+func frame_ride():
 	var shot := int(elapsed/4.)
 	if shot!=scene:
 		scene = shot
-		place.text = lines[scene][0]
-		letter.text = lines[scene][1]
-		if day_off:
+		seen[scene] = lines[scene]
+		if visits:
+			visits.clear(game)
+			visits.button.visible = scene<3
+		if visiting():
+			seen[scene] = visits.caption(game.service,scene,lines[scene])
+			visits.frame(game,scene)
+		elif day_off:
 			match scene:
 				0: game.tile_view()
 				1,2: game.engine_view()
@@ -155,8 +180,13 @@ func advance(delta: float):
 		elif ride==1: game.engine_view()
 		elif scene==1: game.bridge_view()
 		else: game.tunnel_view()
+		place.text = seen[scene][0]
+		letter.text = seen[scene][1]
 	var t := smoothstep(0.,4.,fmod(elapsed,4.))
-	if day_off:
+	if visiting():
+		visits.pan(game,t)
+		if visits.solo: visits.play(game,fmod(elapsed,4.))
+	elif day_off:
 		relief_camera(t)
 	else:
 		ride_camera(t)
@@ -164,16 +194,15 @@ func advance(delta: float):
 		var dusk := smoothstep(1.,14.,elapsed)
 		game.evening = dusk if ride==0 or day_off else 1.-dusk
 		game.lighting()
-	modulate.a = 0.77+0.23*smoothstep(0.,0.38,fmod(elapsed,4.))
+	modulate.a = 1. if reading else 0.77+0.23*smoothstep(0.,0.38,fmod(elapsed,4.))
 	game.journey = clampf((elapsed-1.)/14.,0.,1.)
-	if coach_opening and scene==0:
+	if coach_opening and scene==0 and not visiting():
 		# Follow the painted coach as it rolls away from the platform.
 		game.position_train()
 		var coach = game.cars[2]
 		game.focus = coach.transform*Vector3(0,1.13,0.53)
 		game.yaw = coach.rotation.y-lerpf(0.1,0.64,t)
 	game.update_view()
-	game.advance_steam(delta)
 
 func relief_camera(t: float):
 	match scene:
@@ -239,6 +268,9 @@ func ride_camera(t: float):
 func finish():
 	if not game or game.special!=self:
 		return
+	if visits:
+		visits.clear(game)
+		if visits.glow: visits.glow.queue_free()
 	game.special = null
 	game.band.stop()
 	game.band.stream = preload("res://audio/fair.wav")

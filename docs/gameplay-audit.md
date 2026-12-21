@@ -342,6 +342,12 @@ The school window itself is the work surface. Players swap fabric and choose a d
 
 Watch whether players read the edge numbers as counts of cream squares, try another color and recognize the pattern on a later visit. Check for players who leave believing that the school requires a particular pattern or a second booking.
 
+## The view from the other end of a ticket
+
+The dedication ticket remembered who rode, in which order and with what music. A player who spent time painting Ben’s gate or sewing the shades saw the same bridge and tunnel on every ride. The new town view cuts to the live site for each passenger in the order of the score. Short passages follow the freight decisions, with separate memories for Elena’s garden and Mrs. Reed’s class. Unmarked freight keeps the original story.
+
+The player can change views during a pause, read back earlier scenes and return to the same point in the score. The last scene always comes home to the station. The camera choice leaves the tale and all bookings untouched. See whether players notice the visit button before the first four seconds are up and whether they use it to compare a second trio.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
