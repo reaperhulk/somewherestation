@@ -2459,8 +2459,14 @@ func check_picture_post(room,path: String):
 	case_key(KEY_P)
 	case_key(KEY_A)
 	assert(ui.page=="picture_post" and root.gui_get_focus_owner()==ui.picture_choices[0])
-	for i in 7:
+	for i in 9:
 		var key: int = post.today(room,s.day)
+		var slip := ""
+		if i>=6:
+			assert(post.stage(s)==i-6 and post.fee(s)==6+2*(i-6))
+			assert(post.order(s,key).contains(post.PUPILS[key/3]))
+			slip = post.receipt(s,key)
+			assert(slip.begins_with("The valley in print"))
 		var answer: int = room.SCHOOL_FARES.find(key)
 		assert(answer>=0)
 		if i<6:
@@ -2493,6 +2499,8 @@ func check_picture_post(room,path: String):
 		var copy = preload("res://service.gd").new()
 		assert(copy.try_restore(path)==1 and copy.register.proof.press.copy_61.room.post.days==post.days)
 		var pin: Array = stories.railway({"s":copy,"branch_jobs":ui.branch_jobs})
+		if i>=6:
+			assert(post.receipt(copy,key)==slip and copy.quote()==s.quote())
 		assert(pin[0]=="The Picture Post" and pin.slice(6)==[room.LINES[key],key,true])
 		ui.close()
 		stories.resume(ui)
@@ -2500,7 +2508,14 @@ func check_picture_post(room,path: String):
 		press("Scenic ride")
 		game._process(46.)
 		assert(s.register.total(0)==quote and room.dispatch_return==-1)
-		assert(s.register.entries[0].charges.get("Picture Post",0)==(6 if i==6 else 0))
+		assert(s.register.entries[0].charges.get("Picture Post",0)==(6+2*(i-6) if i>=6 else 0))
+		if i>=6:
+			assert(slip in s.register.entries[0].notes)
+			var tampered: Dictionary = s.register.entries[0].duplicate(true)
+			tampered.charges["Picture Post"] = 9
+			assert(not s.register.valid(tampered,s.day))
+			copy.day += 1
+			assert(post.fee(copy)==6)
 		assert(post.days.size()==mini(i+1,6))
 		stories.resume(ui)
 		assert(ui.page=="picture_post")
@@ -2520,7 +2535,8 @@ func check_picture_post(room,path: String):
 		assert(receipt.get("Picture Post",0)==(6 if pair==daily else 0))
 	assert(s.save_game(path,1)==OK)
 	var restored = preload("res://service.gd").new()
-	assert(restored.try_restore(path)==1 and restored.register.entries[0].charges["Picture Post"]==6)
+	assert(restored.try_restore(path)==1 and restored.register.entries[0].charges["Picture Post"]==10)
+	assert(post.fee(restored)==6 and post.project(restored)[0]=="The lantern show")
 	var reloaded = restored.register.proof.press.copy_61.room
 	var notes := {}
 	press("Signed cards")

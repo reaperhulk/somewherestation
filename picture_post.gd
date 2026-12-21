@@ -3,6 +3,39 @@ extends RefCounted
 # Six cards follow the class routes, then trace them back. Their drawings
 # belong to the chosen books, so only the departure days need saving.
 const FEE := 6
+const EXCHANGE := [FEE,8,10]
+const PROJECTS := [
+	["The valley in print",["a roll of tracing paper","a box of woodcuts","a stack of fresh maps"],
+		["drew the creek from the carriage window. It ran off the bottom of the paper.",
+		"cut a second block for the water. The creek now runs across two sheets.",
+		"gave the driver a map. He folded it at the creek and stood it up like a bridge."]],
+	["The lantern show",["a white bedsheet","six glass slides","a lantern in a straw crate"],
+		["borrowed the clothesline for a screen. The laundry went up in the schoolroom.",
+		"painted six views of the valley on glass. A thumbprint became the moon.",
+		"ran the pictures backwards. The sun came up at supper and the whole class crowed."]]
+]
+
+# The last paid receipt carries the next stage across saves. An ordinary
+# unpaid day or the final delivery starts a fresh project.
+func stage(s) -> int:
+	if not s.register.entries: return 0
+	var last: Dictionary = s.register.entries[0]
+	if last.day!=s.day-1: return 0
+	return (EXCHANGE.find(last.charges.get("Picture Post",0))+1)%3
+
+func fee(s) -> int:
+	return EXCHANGE[stage(s)]
+
+func project(s) -> Array:
+	return PROJECTS[((s.day-days.back()-1-stage(s))/3)%PROJECTS.size()]
+
+func order(s,key: int) -> String:
+	return "%s rides to %s. Send %s to %s."%[PUPILS[key/3],s.TOWNS[key/3],project(s)[1][stage(s)],s.TOWNS[key%3]]
+
+func receipt(s,key: int) -> String:
+	var step := stage(s)
+	var story := project(s)
+	return "%s    •    %d of 3    /    %s %s"%[story[0],step+1,PUPILS[key/3],story[2][step]]
 const SUBJECTS := [1,2,3,5,6,7]
 const NAMES := {1:"knot",2:"boat",3:"pear",5:"wren",6:"clock",7:"map"}
 const CARGO := {1:"a coil of line",2:"a bolt of sailcloth",3:"a fruit scale",5:"a nesting box",6:"a clock spring",7:"a brass compass"}
@@ -125,7 +158,7 @@ func page(ui,room):
 	if days and (not daily or ui.s.day==days.back()+1):
 		ui.copy(note(room,days.size()-1,false))
 	if daily:
-		ui.copy("All six cards came back signed. The post office now pays $6 extra for today’s pair. A new card goes up each morning.")
+		ui.copy("%s    •    %d of 3    /    +$%d today. Match three days running for $6, $8 and $10. A break starts a new set."%[project(ui.s)[0],stage(ui.s)+1,fee(ui.s)])
 	else:
 		ui.copy("Match the drawings to the towns that made them. Take a pupil home by coach and send a parcel to the other class.")
 	var cards := HBoxContainer.new()

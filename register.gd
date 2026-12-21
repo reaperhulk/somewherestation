@@ -94,7 +94,10 @@ func record(s, charges: Dictionary, train: String, jobs: Array) -> Array:
 		if book.room.wants_column(book,s.day):
 			book.room.file_column(book,s.day)
 			entry.notes.append("Pepper’s Return Ticket    •    Part %d of 3    /    Shift A, N, C, R, P"%book.room.bylines.size())
-	proof.press.copy_61.room.move_book(s,entry)
+	if charges.has("Picture Post"):
+		entry.notes.append(proof.press.copy_61.room.post.receipt(s,pair[0]*3+pair[1]))
+	else:
+		proof.press.copy_61.room.move_book(s,entry)
 	if not theatre.invitation and jobs.size()>=2: theatre.invitation = s.day
 	theatre.deliver(s,pair[0],pair[1],entry.notes)
 	entries.push_front(entry)
@@ -132,7 +135,7 @@ func valid(row: Variant, today: int) -> bool:
 		return false
 	var ordinary: int = row.charges.size()
 	if row.charges.has("Picture Post"):
-		if row.charges["Picture Post"]!=preload("res://picture_post.gd").FEE: return false
+		if row.charges["Picture Post"] not in preload("res://picture_post.gd").EXCHANGE: return false
 		ordinary -= 1
 	if ordinary>MAX_CHARGES:
 		return false

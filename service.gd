@@ -307,7 +307,7 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var room = register.proof.press.copy_61.room
 	var postal := 0
 	if room.post.days.size()==6 and district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3):
-		if passenger*3+freight==room.post.today(room,day): postal = room.post.FEE
+		if passenger*3+freight==room.post.today(room,day): postal = room.post.fee(self)
 	var tour := show_bonus(passenger,freight)
 	var wire_pay := wire_bonus(passenger,freight)
 	var ink := print_bonus(passenger,freight)

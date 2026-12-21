@@ -172,7 +172,7 @@ func reading_route(ui,letters,booked: int) -> Array:
 					ride_post.append(true)
 					return ride_post
 				if room.post.days:
-					var clue := "Match the drawings" if room.post.days.size()<6 else "Today’s picture fare    •    +$6"
+					var clue := "Match the drawings" if room.post.days.size()<6 else "Today’s picture fare    •    +$%d"%room.post.fee(s)
 					return ["The Picture Post",room.post.days.size(),6,"picture_post",clue,"pass"]
 			if booked in room.lesson_options():
 				var train_row := ticket_row(ui,"School by Rail",room.lessons.size(),3,room.LINES[booked],booked)

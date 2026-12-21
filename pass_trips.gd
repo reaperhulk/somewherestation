@@ -69,7 +69,9 @@ func show_pass(ui,train := "",key := -1):
 		indexes[line] = maxi(0,keys.find(key if line==train else s.reminder()))
 		options[line] = true
 		cargo[line] = keys[indexes[line]]%3
-	if postcard:
+	if postcard and room.post.days.size()==6:
+		ui.copy(room.post.order(s,key))
+	elif postcard:
 		var cargo_name: String = room.post.CARGO[room.post.picture(room,key%3)]
 		ui.copy("Take a pupil home to %s. Send %s to %s."%[s.TOWNS[key/3],cargo_name,s.TOWNS[key%3]])
 	elif teaching:
@@ -113,7 +115,7 @@ func show_pass(ui,train := "",key := -1):
 		var progress := "%d of 9 trains dispatched"%proof.count()
 		if press_run: progress = "Ticket %d of 3"%(proof.press.dates.size()+1)
 		if delivery: progress = "Load %d of 3"%(room.days.size()+1) if room.days.size()<3 else "Includes $%d sponsorship"%room.FEE
-		if postcard: progress = "Card %d of 6"%(room.post.days.size()+1) if room.post.days.size()<6 else "Includes $6 postal fee"
+		if postcard: progress = "Card %d of 6"%(room.post.days.size()+1) if room.post.days.size()<6 else "Includes $%d postal fee"%room.post.fee(s)
 		elif teaching: progress = "School train %d of 3"%(room.lessons.size()+1)
 		elif returning: progress = "Town %d of 3"%(room.keeps.size()+1)
 		elif lending: progress = "Book %d of 6"%(room.shelf.size()+1)
