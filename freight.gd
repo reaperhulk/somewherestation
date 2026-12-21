@@ -10,6 +10,7 @@ var seed_job := -1
 var lead_center := Vector3.ZERO
 var cider := -1
 const ADDRESS := 41
+const TIN_LOAD := 66
 var belonging := -1
 var rolling := false
 var lines := []
@@ -52,6 +53,7 @@ func part_mesh(shape: int) -> Mesh:
 	var mesh := super.part_mesh(shape)
 	if shape==0:
 		mesh.material.set_shader_parameter("signs",Labels.PRINT)
+		mesh.material.set_shader_parameter("rolled",preload("res://art/rolled_steel.png"))
 	return mesh
 
 func prepare(request: String, book := -1, item := -1, order := -1, letter := -1, seed_order := -1):
@@ -292,10 +294,11 @@ func load_parts(pos: Vector3, request: String):
 						part(p+Vector3(x,y,0),Vector3(0.139,0.026,0.139),BRASS,Vector3.ZERO,1)
 				part(p+Vector3(0.152,0.431,0),Vector3(0.049,0.218,0.05),BRASS)
 				part(p+Vector3(0,0.547,0),Vector3(0.392,0.03,0.054),IRON)
-		"stakes","timber","tin","pipe":
-			var metal := packing in ["tin","pipe"]
-			var rows := 5 if packing=="tin" else 3
-			var cols := 1 if packing=="tin" else 4
+		"tin": roofing_tin(p)
+		"stakes","timber","pipe":
+			var metal := packing=="pipe"
+			var rows := 3
+			var cols := 4
 			for row in rows:
 				for col in cols:
 					var w := 0.52/cols
@@ -306,8 +309,6 @@ func load_parts(pos: Vector3, request: String):
 						part(at,Vector3(0.126,0.61,0.126),"795335",Vector3(PI/2,0,0),1)
 						part(at-Vector3.BACK*0.307,Vector3(0.093,0.008,0.093),"171415",Vector3(PI/2,0,0),1)
 					else:
-						if packing=="tin":
-							paint = "c1b5a2"
 						if packing=="stakes":
 							at.z += 0.023*sin(row*2+col*4)
 							part(at-Vector3.BACK*0.242,Vector3(w-0.006,h-0.006,0.061),"c0341b")
@@ -373,6 +374,18 @@ func load_parts(pos: Vector3, request: String):
 				part(pos+Vector3(0,0,-0.271),Vector3(0.35,0.35,0.018),"fff0d2")
 				for i in 2:
 					part(pos+Vector3(0,0,-0.282),Vector3(0.075,0.269,0.01),"225168",Vector3(0,0,i*PI/2))
+
+# Two battens seat the tin on the deck. Folded edges share one box
+# so the gaps between layers cannot leak sky through a moving load.
+func roofing_tin(base: Vector3):
+	part(base+Vector3.UP*.210,Vector3(.506,.364,.61),"9ba5a6",Vector3.ZERO,0,TIN_LOAD)
+	for z in [-.16,.16]:
+		var foot := base+Vector3(0,0,z)
+		part(foot+Vector3.UP*.014,Vector3(.546,.028,.072),"995222")
+		for side in [-1,1]:
+			part(foot+Vector3(.261*side,.21,0),Vector3(.016,.364,.044),"474144")
+		part(foot+Vector3.UP*.401,Vector3(.538,.018,.044),"474144")
+		part(foot+Vector3(.11,.417,0),Vector3(.067,.014,.056),BRASS)
 
 # The short side of the crate faces the ramp. Keep the second cart's
 # load slightly different without consuming any scenery random numbers.

@@ -120,6 +120,11 @@ void vertex(){
 		bool front = size.x<0.1;
 		material = (front ? NORMAL.x< -0.9 : NORMAL.z*INSTANCE_CUSTOM.w>0.9) ? -20. : 0.;
 		object_p = vec3(front ? p.zy : p.xy,(front ? size.z : size.x)*0.5);
+	} else if (material==66.) {
+		// One stack of galvanized roofing, fixed in cart coordinates.
+		material = n.y>.9 ? -31. : -30.;
+		object_p = vec3(VERTEX.xy,n.z);
+		metres *= vec2(2.2,1.8);
 	} else if (material==65.) {
 		// Local transverse/longitudinal coordinates for the cab joinery.
 		bool rail = INSTANCE_CUSTOM.w==2.;
@@ -374,7 +379,7 @@ void fragment(){
 	bool wheel_face = material>6.5 && material<7.5;
 	bool cylinder = material>33.5;
 	bool chest = material< -13.5 && material> -14.5;
-	vec4 surface = (jacket || wheel_face || cylinder) ? texture(rolled,jacket ? vec2(metres.x,object_p.z*3.) : metres) :
+	vec4 surface = (jacket || wheel_face || cylinder || material< -29.5) ? texture(rolled,jacket ? vec2(metres.x,object_p.z*3.) : metres) :
 		((stone || roof || chest) ? texture(rock,metres*0.57) : texture(wood,metres*vec2(0.32,0.92)));
 	vec3 tex = surface.rgb;
 	float wear = tex.r;
@@ -882,6 +887,33 @@ void fragment(){
 			if (contact_weight.y!=0.) shade = max(shade,cart_shade(at,cart_b,contact_weight.y));
 			if (contact_weight.z!=0.) shade = max(shade,cart_shade(at,cart_c,contact_weight.z));
 			ALBEDO *= 1.-min(shade,0.94);
+		}
+	} else if (material< -29.5) {
+		// Nine rounded ribs run the length of each sheet. At the cut
+		// ends the folded edges follow the same profile as the top.
+		float u = (object_p.x+.5)*9.;
+		float wave = cos(6.2831853*u);
+		float ribs = 1.-smoothstep(.16,.54,fwidth(u));
+		vec3 zinc = mix(vec3(.195,.232,.269),vec3(.5,.52,.51),wear);
+		METALLIC = .46;
+		ROUGHNESS = .56-.29*wear;
+		NORMAL = N;
+		if (material< -30.5) {
+			float tilt = .47*sin(6.2831853*u)*ribs;
+			NORMAL = normalize(N+normalize(mat3(VIEW_MATRIX)*MODEL_MATRIX[0].xyz)*tilt);
+			ALBEDO = zinc*(.88+.12*wave*ribs);
+		} else {
+			float v = (object_p.y+.5)*5.;
+			float aa = clamp(fwidth(v),.005,.55);
+			float face = v+.105*(1.-wave)*object_p.z*ribs;
+			float layer = fract(face);
+			float seam = min(layer,1.-layer);
+			float fold = 1.-smoothstep(.04-aa,.095+aa,seam);
+			float detail = 1.-smoothstep(.13,.48,aa);
+			float lip = smoothstep(.70,.91,layer)*detail;
+			float leaf = 1.-smoothstep(.05,.23,abs(fract(face*5.)-.5));
+			float lines = leaf*(1.-smoothstep(.025,.095,aa));
+			ALBEDO = zinc*(.79+.14*wave*ribs*object_p.z+.4*lip-.19*lines)*(1.-.86*fold*detail);
 		}
 	} else if (material< -27.5) {
 		bool brass = material< -28.5;

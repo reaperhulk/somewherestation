@@ -285,6 +285,13 @@ func check_first_rides():
 		game._process(ui.ride_map.times[0]+1.2)
 		assert(not game.follow and ui.ride_map.shot==0)
 		await capture("first-ride-"+train)
+		if train=="west":
+			assert(game.cargo.packing=="tin" and game.cargo.visible)
+			assert(game.cargo.batches[0].mesh.material.get_shader_parameter("rolled")==preload("res://art/rolled_steel.png"))
+			if render:
+				case_key(KEY_H)
+				await capture("tin-dock")
+				case_key(KEY_H)
 		if train=="bend":
 			var low: Vector3 = game.focus
 			game._process(2.35)

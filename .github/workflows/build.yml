@@ -187,6 +187,7 @@ jobs:
             build/card-pupil.png
             build/class-print-*.png
             build/survey-*.png
+            build/tin-dock.png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png

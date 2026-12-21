@@ -192,6 +192,32 @@ func check_coach_paint():
 			assert(floori(uv[j].x*3)==story%3 and floori(uv[j].y*8)==5+story/3)
 	panels.free()
 
+func check_roofing_tin():
+	var cargo := preload("res://freight.gd").new()
+	cargo.roofing_tin(Vector3.ZERO)
+	var parts: Array = cargo.groups[0]
+	assert(parts.size()==11 and cargo.groups[1].is_empty())
+	var boxes := []
+	var unit := AABB(-Vector3.ONE*.5,Vector3.ONE)
+	for piece in parts:
+		var bounds: AABB = piece[0]*unit
+		assert(bounds.position.y>=-.00001 and bounds.end.y<.43)
+		assert(maxf(-bounds.position.z,bounds.end.z)<.3285)
+		assert(maxf(-bounds.position.x,bounds.end.x)<.29)
+		boxes.append(bounds)
+	assert(parts[0][2].r==cargo.TIN_LOAD)
+	var load_box: AABB = boxes[0]
+	for i in [1,6]:
+		var foot: AABB = boxes[i]
+		var band: AABB = boxes[i+3]
+		assert(is_zero_approx(foot.position.y))
+		assert(is_equal_approx(foot.end.y,load_box.position.y))
+		assert(is_equal_approx(band.position.y,load_box.end.y))
+		assert(is_equal_approx(boxes[i+4].position.y,band.end.y))
+		assert(is_equal_approx(boxes[i+1].end.x,load_box.position.x))
+		assert(is_equal_approx(boxes[i+2].position.x,load_box.end.x))
+	cargo.free()
+
 func check_freight_roof():
 	var car = preload("res://model.gd").new()
 	car.freight_roof()
@@ -651,6 +677,7 @@ func _init():
 	check_storefronts()
 	check_shop_roofs()
 	check_boxcar_navigation()
+	check_roofing_tin()
 	check_freight_roof()
 	check_clerestory()
 	check_window_seats()
