@@ -48,6 +48,7 @@ var meadow := [-1,-1,-1,-1,-1,-1]
 var siding := preload("res://ready_track.gd").new()
 # A punched ticket records every actual stop, including both platforms
 # on a through service. No second set of dates to reconcile on restore.
+var trestle_paint := 0
 var town_lamps := true
 const STOPS := {"west":1,"east":2,"bend":4,"limited":3,"canyon":5,"flyer":6,"flats":2}
 
@@ -704,6 +705,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
 	if meadow.max()>=0: data.set_value("station","meadow",meadow)
 	data.set_value("station","siding",siding.pack())
+	if trestle_paint: data.set_value("station","trestle_paint",trestle_paint)
 	data.set_value("station","town_lamps",town_lamps)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
@@ -941,6 +943,8 @@ func try_restore(path: String) -> int:
 		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
 			return -1
 	day = state[0]
+	var paint = data.get_value("station","trestle_paint",0)
+	trestle_paint = paint if state[2]>=2 and paint is int and paint in [1,2] else 0
 	store_orders = is_same(data.get_value("station","store_orders",false),true)
 	town_lamps = is_same(data.get_value("station","town_lamps",false),true)
 	var pin = data.get_value("station","story_pin","")

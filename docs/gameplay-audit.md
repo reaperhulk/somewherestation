@@ -138,6 +138,26 @@ Filling both halves opens Silver Bend. The camera moves to the three brass playe
 
 Test both first pickups, a missed stop, a built freight office, manual tickets, a muted arrival and a saved score. Check whether a new player can explain why the mountain trip became available and which instrument they brought back. The first four trips still use fixed tracks. The next test is whether players feel free to set their own destination once the invitations end.
 
+## Raising the western trestle
+
+Both guest tours can pay for the western extension. Buying the store previously added a whole branch in one click. Town now lets the player work on the actual route before the first crossing. Three winches each lift a pair of spans. Players can think for as long as they like, undo a lift with the other direction, ask for one useful move or walk away without paying.
+
+The framing, rail gauge and support spacing come from the west curve. The work site goes away when the player leaves. Their choice of painted railing is part of the completed bridge and returns on load. A first freight invitation at the desk leads to the existing working switch. Deciding to stay on the local leaves the invitation available while the west lamp is missing.
+
+For a playtest, give the player the band guest arrival with the office still unbuilt. Can they tell what the combined price buys? Watch whether they understand how a winch changes the track, spot the bridge from the locomotive and know which lamp they brought back.
+
+### Construction rendering check
+
+Godot 4.8 Forward+ on Linux llvmpipe, 1280 × 720, using `tests/trestle.gd -- --integration --pictures`. These are rendering counters for one fixed view. Physical M1 and M5 Max timing is still unmeasured.
+
+| Preset | Total draws | Visible camera draws | Shadow draws | Primitives |
+| --- | ---: | ---: | ---: | ---: |
+| Eco | 49 | 22 | 7 | 56,204 |
+| Balanced | 55 | 22 | 13 | 66,810 |
+| Ultra | 56 | 22 | 14 | 73,796 |
+
+The permanent rails use the western model’s existing batches. Both colors in the completed bridge view on Balanced measured 72 total draws and 98,426 primitives. The finished view includes the newly constructed town and a different camera position, so it cannot isolate the price of the rails.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

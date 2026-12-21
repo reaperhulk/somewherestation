@@ -48,6 +48,8 @@ var flyer: Through
 const Clockwork = preload("res://clockwork.gd")
 var music_box: Clockwork
 const Bend = preload("res://silver_bend.gd")
+const Works = preload("res://creek_works.gd")
+var works
 var conductor
 var bend_stop: Bend
 var survey_staffed := false
@@ -1173,7 +1175,7 @@ func act(i):
 		save_options()
 		return
 	refresh()
-	store_progress()
+	return store_progress()
 
 func build_shop(level: int):
 	# Keep the completed street in one set of batches as the town grows.
@@ -1697,6 +1699,9 @@ func _unhandled_input(event):
 			return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
+		return
+	if works:
+		works.handle(event)
 		return
 	if driver and desk.page=="":
 		driver.handle(event)
@@ -4008,6 +4013,7 @@ func _process(delta):
 			letter_band.tune = null
 		elif letter_band.tune: letter_band.sync(porch_music)
 	if desk.cups: desk.cups.advance(delta)
+	if works: works.advance(delta)
 	if desk.page=="cover":
 		desk.cover.animate(delta)
 		advance_steam(delta)

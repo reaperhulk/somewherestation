@@ -16,6 +16,10 @@ After either pickup, **4** at the station finishes yesterday’s job and takes e
 
 Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. Drive the mountain line, then press **4** at the desk to bring your guest back. Press **4** again to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
 
+Once every town has a stamp and you can afford the general store, choose **5 → Raise the trestle**. Level [three track spans over the creek](docs/trestle-hoist.jpg) using **1**, **2** or **3** to select a pair and **↑ / ↓** to raise or lower both. Try **H** for a hint or **R** to reset. **Esc** leaves without spending money or keeping the winch positions.
+
+At zero, choose a permanent railing in [barn red](docs/trestle-red.jpg) or [pine green](docs/trestle-green.jpg). This spends $40 for the store, plus $16 if the freight office still needs building. Both prices match the ordinary construction buttons. With no other tickets or plans, press **4** to test the bridge and **2** at the switch to run west. The ordinary store button still opens the line immediately with the original timber trestles.
+
 Choose **Plan my own train** to start at the desk or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
 Open **Settings** from the title screen or press **Esc → Settings** at the station.

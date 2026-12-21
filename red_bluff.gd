@@ -170,6 +170,7 @@ func build(game):
 	add_child(brush)
 	ground(terrain,model)
 	lay(game,model,terrain,stand)
+	if game.service.trestle_paint: game.Works.rails(model,section,game.service.trestle_paint)
 	depot(model)
 	model.finish(true)
 	deck = model.batches[0].mesh.material

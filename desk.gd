@@ -721,7 +721,12 @@ func update():
 		actions[3].text = "4   Drive   +$%d\n"%s.quote()+game.Driving.route(s)
 		if instruction.text.begins_with("Fill the tender"):
 			instruction.text = "4   Drive the train    •    Water included    /    3   Fill tender for automatic service"
-	if not game.moving: BandTrain.show_offer(self)
+	if not game.moving:
+		BandTrain.show_offer(self)
+		if game.Works.first_crossing(s):
+			actions[3].disabled = false
+			actions[3].text = "4   Test the bridge"
+			instruction.text = "4   Drive Red Bluff freight    /    Choose 2 at the creek switch to cross your bridge"
 	routes_button.visible = not game.moving and branch_jobs.has_choice(s)
 	if routes_button.visible:
 		actions[3].text = "4   Local   +$%d\n14 seconds"%s.quote()
@@ -734,6 +739,7 @@ func update():
 			actions[4].text = "5   Town   •   Fair"
 	if s.fair.opened:
 		actions[4].text = "5   Town   •   North Row"
+	if not game.moving and game.Works.available(s): actions[4].text = "5   Town   •   Trestle"
 	actions[4].disabled = game.moving
 	if game.moving and s.tags.aboard>=0:
 		actions[1].disabled = false
@@ -787,6 +793,9 @@ func choose(index: int):
 				BandTrain.depart(self,s.exchange.ROUTES[(invitation-BandTrain.HARMONICA)*2+1])
 			elif invitation>=0:
 				BandTrain.depart(self,invitation)
+			elif index==3 and game.Works.first_crossing(s):
+				preload("res://planner.gd").reserve_plan(self,game.Bluff.suggest(s,1),-1,false)
+				game.drive()
 			elif index==3 and s.done==3:
 				game.drive()
 			elif not actions[index].disabled:
@@ -2365,6 +2374,11 @@ func build_from_estimate(level: int):
 		preview_cell = key
 		open("planner")
 
+func build_trestle():
+	if game.works or game.moving or not game.Works.available(s): return
+	game.works = game.Works.new()
+	game.works.start(game)
+
 func town():
 	sheet.add_theme_constant_override("separation",6)
 	heading("Main Street    /    $%d"%s.funds)
@@ -2391,6 +2405,8 @@ func town():
 			copy(s.PROJECT_NOTES[s.level])
 			copy("After building    •    $%d left in the till."%(s.funds-cost))
 			button(sheet,"Build %s    /    $%d"%[project,cost],construct,RED)
+			if game.Works.available(s):
+				button(sheet,"Raise the trestle    /    "+("Office + " if s.level==0 else "")+"store    •    $%d"%game.Works.cost(s),build_trestle)
 		else:
 			var needs := []
 			if cost>s.funds: needs.append("$%d more"%(cost-s.funds))

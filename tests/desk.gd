@@ -25,6 +25,7 @@ const PAIRS := {
 const LAYOUT := ["scale-first","scale-preview","printing-day","register","market-register","market-notes","errand-week"]
 
 const PROFILE_PREFIXES := [
+	"trestle-hoist", "trestle-built-",
 	"cottonwood-", "evening-", "pinned-", "goods-door", "tag-", "balcony-art-", "windows-",
 	"projected-", "makers-pottery", "coach-emblem", "coach-paint", "glass-door-", "keeper-",
 	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-", "plate-"
@@ -70,7 +71,9 @@ func capture(title: String):
 	capture_frames += frames
 	for i in frames:
 		await RenderingServer.frame_post_draw
-	if game.conductor:
+	if game.works:
+		assert(root.get_visible_rect().encloses(game.works.get_global_rect()))
+	elif game.conductor:
 		assert(root.get_visible_rect().encloses(game.conductor.get_global_rect()))
 	elif ui.page=="projection":
 		assert(root.get_visible_rect().encloses(game.projection.get_global_rect()))
