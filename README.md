@@ -2479,6 +2479,22 @@ To repeat the captures, run the following from the project root. Save the result
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/harvest_budget.gd -- --integration
 ```
 
+The [schoolhouse portrait](docs/school-portrait.jpg) and Mrs. Reed’s visit use a 30-unit shadow range while looking at the front of the building. Turning around or following a train restores valley coverage. The two shades share a mesh. Their folds run vertically, so only the top and bottom edges need vertices. The windows together submit 160 fabric triangles, down from 480.
+
+These Godot 4.8 counts compare the full orchard and a finished pair of shades with commit `97c22e2` at 1280 × 720 on Linux software Vulkan. Each entry gives draw calls / submitted primitives. They measure work sent to the renderer. Apple Silicon frame times remain unmeasured for this view.
+
+| Preset | Shadow pass before | Shadow pass after | Camera after |
+| --- | ---: | ---: | ---: |
+| Eco | 24 / 40,288 | 21 / 37,234 | 29 / 47,582 |
+| Balanced | 32 / 60,242 | 21 / 37,234 | 29 / 49,346 |
+| Ultra | 66 / 124,180 | 33 / 61,148 | 29 / 50,286 |
+
+To isolate shadow coverage with the current fabric mesh, run the following on Linux. The test compares the same camera with both shadow ranges and checks that hiding the shades in the whole-line view saves no additional submissions. It writes `build/school-*.png` for inspection.
+
+```sh
+xvfb-run -a godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/school_budget.gd -- --integration
+```
+
 The Little Limited’s enamel face carries the rails and sleepers in one textured plane. The wheels follow circles of radius 226 and 313 mm on the tabletop. Compared with 70294e2, each close-up submits 302 fewer visible primitives and 304 fewer shadow primitives, saving one shadow draw. The texture adds a 1024 × 1024 image with mipmaps. These are submission counts on Linux software Vulkan at 960 × 540. They do not measure GPU time on a Mac.
 
 | Music box close-up | Visible calls / primitives | Shadow calls / primitives |

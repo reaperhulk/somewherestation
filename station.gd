@@ -1318,6 +1318,12 @@ func frame_shadows():
 			zone = ShadowRange.DETAIL if distance<=3.5 else ShadowRange.PLATFORM
 		elif depot or PLAZA_BOUNDS.has_point(focus) or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
 			zone = ShadowRange.PLATFORM
+	elif (distance<=12. and pitch>=.21 and absf(angle_difference(yaw,-.49))<=.45
+			and not follow and not street_mode and not scenery.cut_open
+			and focus.distance_squared_to(view_book.SCHOOL_FOCUS)<.49):
+		# The school and its orchard fill the front portrait, including
+		# Mrs. Reed's wider visit. Restore valley coverage for the ride.
+		zone = ShadowRange.TOWN
 	elif distance<=17. and pitch>=.3 and not follow and not street_mode and not scenery.cut_open:
 		# Wide station portraits and small pans around their centers.
 		if (focus.distance_squared_to(WEST_CENTER)<4. or focus.distance_squared_to(EAST_CENTER)<4.

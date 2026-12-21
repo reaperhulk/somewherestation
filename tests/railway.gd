@@ -1903,6 +1903,23 @@ func check_lanterns(game) -> bool:
 			game.pitch = .29
 			game.frame_shadows()
 			assert(game.shadow_range==game.ShadowRange.VALLEY)
+		var initial_yaw = game.yaw
+		game.focus = game.view_book.SCHOOL_FOCUS
+		game.pitch = .23
+		game.yaw = -.49
+		for zoom in [9.95,11.6,12.1]:
+			game.distance = zoom
+			game.frame_shadows()
+			assert(game.shadow_range==(game.ShadowRange.TOWN if zoom<=12. else game.ShadowRange.VALLEY))
+			game.follow = true
+			game.frame_shadows()
+			assert(game.shadow_range==game.ShadowRange.VALLEY)
+			game.follow = false
+		game.yaw = 2.54
+		game.distance = 9.95
+		game.frame_shadows()
+		assert(game.shadow_range==game.ShadowRange.VALLEY)
+		game.pitch = .29
 		for portrait in [game.Bluff.Ortega.CENTER,game.Flats.Lunch.SMALL,
 				game.Bluff.PRINT_BENCH+Vector3(.25,.68,0),
 				game.Flats.Lunch.VIEWS[0],game.Flats.Lunch.VIEWS[1],game.Flats.Lunch.VIEWS[2],
@@ -1919,6 +1936,7 @@ func check_lanterns(game) -> bool:
 				game.frame_shadows()
 				assert(game.shadow_range==game.ShadowRange.VALLEY)
 				game.follow = false
+		game.yaw = initial_yaw
 		for target in [chart.WEST,chart.EAST,chart.LIFT,game.view_book.CLINIC_FOCUS,
 				preload("res://hill_post.gd").FOCUS,preload("res://hill_post.gd").STAMP,
 				preload("res://seed_bench.gd").CLINIC+Vector3.UP*.712,
