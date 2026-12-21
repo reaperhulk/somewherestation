@@ -236,6 +236,14 @@ A finished garden used to leave the next train with both Silver Bend bookings an
 
 This is optional. The ordinary stop and rehearsal still work if the player skips the tray. The train waits before the braking zone and unfinished packing carries into a later Silver Bend booking. The ice cream challenge suspends distance scoring while the tray is open. Watch for players trying to drag a single peach, assuming rings lock, or missing the crate after delivery.
 
+## How many times must we visit the clinic?
+
+Four Little Birds originally asked the player to run the same 17-second train four times before the first balance puzzle, then a fifth time to install the mobile. The four letters gave each arrival a voice, but the player had no way to use the empty space in the other car.
+
+The traveling case offers a different plan. Turn four overlapping felt liners into a single padded bed and send Marta with the key in the coach and the case in the boxcar. One fare pays for one train. The player trades three fares for an earlier visit to the clinic window. On return the balance puzzle opens with all four letters available in Delivery notes. Installation still earns the song and Pia’s railway.
+
+A player who has already sent one or two birds can pack the rest. Earlier arrival dates stay intact. Players who prefer the single fares can still use them in any order. Watch whether a new player can read the colored seams, explain what a cross means and find the four letters without prompting.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

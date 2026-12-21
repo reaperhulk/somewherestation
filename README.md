@@ -69,7 +69,7 @@ After the dedication, pin [Ride the pass](docs/all-seven-lines.png) to follow th
 
 On the first nine rides the bookmark looks for an unpunched train that takes both booked fares, or today’s penciled pair if you haven’t booked both. During the return journeys it follows your punches in reverse. [Resume The Traveling Press](docs/resume-press.png) opens the clue you’re working on or previews the train for a mended ticket. Once the first issue goes to press, the bookmark follows [Copy No. 61](docs/resume-copy-trip.png) through the last reply. Opening a preview leaves your tickets and water alone.
 
-Silver Bend joins the list after the bandstand opens. Earn all three Silver Bend stamps and ride its 17-second service once. Once you have all four, the bookmark takes you to Four Little Birds. The first four trips bring the carvings and the fifth installs them. [Resume the puzzle](docs/story-balance.png) to finish balancing the rail. After installation, the bookmark follows Pia’s four tickets and opens her letters when the last train comes home.
+Silver Bend joins the list after the bandstand opens. Earn all three Silver Bend stamps and ride its 17-second service once. Once you have all four, the bookmark takes you to Four Little Birds. Bring all four carvings together in the traveling case or collect them on separate trips. One final train installs them. [Resume the puzzle](docs/story-balance.png) to finish balancing the rail. After installation, the bookmark follows Pia’s four tickets and opens her letters when the last train comes home.
 
 Other rows appear as you unlock Bluff Street, the orchard, the creek switch, the postmark album and the fair. Check the numbers again when a new row appears. Each row follows its story as it grows. For example, the orchard leads to the packing house, then Five Casks and Three Tin Cups. Finish both to open The Sandwich Book. After the dedication, its last page opens One More Place.
 
@@ -463,11 +463,15 @@ The tiled rim, jets and ripples share one shadowless mesh surface that drops out
 
 ### Four Little Birds
 
-Open the Silver Bend clinic and ride the 17-second Silver Bend train at least once. Back at the depot, choose **Shift B → Four Little Birds** to read [Dr. Chen’s request](docs/birds-invite.png).
+Open the Silver Bend clinic and ride the 17-second Silver Bend train at least once. Back at the depot, choose **Shift B → Four Little Birds** to read [Dr. Chen’s request](docs/case-request.jpg).
 
-Marta and Mrs. Reed carry a wren and a finch in the coach. A jay and a quail come by freight. Pick any missing bird to set both fares, fill the tender, then choose **Ride**. You can book the same tickets yourself. Only the Silver Bend train counts. Other journeys can run between deliveries. [Delivery notes](docs/birds-notes.png) keeps a dated account of each arrival.
+For one shared delivery choose **Pack the case**. [Turn the felt liners](docs/case-pins.jpg) by clicking their pins or pressing **1–4**. A circle marks an empty square and a cross marks an overlap. Cover all 25 squares exactly once. The game remembers each turn, even before the first delivery.
 
-After four deliveries, [balance the rail](docs/birds-tip.png). Click two hooks or press **1–4** twice to swap their birds. Each outside hook counts double because it sits twice as far from the pivot. Both totals must match. The game saves each swap.
+Choose **Send case and ride** to book both cars for Silver Bend, fill the tender and depart. If you have different fares booked, the button says **Rebook and ride**. The case takes every bird still waiting and opens the [balance puzzle on return](docs/case-arrival.jpg). If you leave the page after packing, the next Silver Bend service with both cars bound for the clinic will take the case.
+
+For individual deliveries, Marta and Mrs. Reed carry a wren and a finch in the coach. A jay and a quail come by freight. Pick any missing bird to set both fares, fill the tender, then choose **Ride**. You can book the same tickets yourself. Only the Silver Bend train counts. Other journeys can run between deliveries. [Delivery notes](docs/case-letters.jpg) keeps a dated account of each arrival. A shared shipment earns one train’s revenue and keeps every letter.
+
+Once all four birds arrive, [balance the rail](docs/birds-tip.png). Click two hooks or press **1–4** twice to swap their birds. Each outside hook counts double because it sits twice as far from the pivot. Both totals must match. The game saves each swap.
 
 Choose **Hang the birds** to book both cars for Silver Bend and take one last ride. Return to the ledger and choose **Watch the birds** to hear *A Little Air* and see [the finished mobile](docs/birds-window.png). Your arrangement stays in the [left clinic window](docs/birds-clinic.png).
 

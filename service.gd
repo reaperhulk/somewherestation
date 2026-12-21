@@ -817,7 +817,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if register.theatre.invitation: data.set_value("station","shadow_play",register.theatre.pack())
 	data.set_value("station","route_pass",register.punches)
 	if birds.pia.solved or birds.pia.days: data.set_value("station","pia",[birds.pia.days,birds.pia.solved])
-	if birds.count(): data.set_value("station","birds",[birds.dates,birds.order])
+	if birds.count() or birds.turns!=birds.START: data.set_value("station","birds",[birds.dates,birds.order,birds.turns])
 	if register.crossings.size()==9:
 		var proof = register.proof
 		data.set_value("station","printers_nine",[proof.lines,proof.printed,proof.days])

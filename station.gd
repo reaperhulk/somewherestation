@@ -2145,8 +2145,9 @@ func _unhandled_input(event):
 		if desk.page=="sandwich" and event.keycode in range(KEY_1,KEY_3+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.packing.book.cycle(desk,event.keycode-KEY_1)
 			return
-		if desk.page in ["birds","window_trains"] and event.keycode in range(KEY_1,KEY_4+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
-			if desk.page=="birds": service.birds.swap(desk,event.keycode-KEY_1)
+		if desk.page in ["birds","window_trains","bird_case"] and event.keycode in range(KEY_1,KEY_4+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="bird_case": service.birds.turn(desk,event.keycode-KEY_1)
+			elif desk.page=="birds": service.birds.swap(desk,event.keycode-KEY_1)
 			else: service.birds.pia.choose(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="casks" and event.keycode in range(KEY_1,KEY_5+1):
@@ -2177,7 +2178,7 @@ func _unhandled_input(event):
 			if desk.page in ["playbill","reviews","review"]:
 				desk.open({"playbill":"branch_jobs","reviews":"playbill","review":"reviews"}[desk.page])
 				return
-			if desk.page in ["bird_notes","window_trains"]:
+			if desk.page in ["bird_notes","window_trains","bird_case"]:
 				desk.open("birds")
 				return
 			if desk.page=="birds":
@@ -4290,6 +4291,9 @@ func _process(delta):
 			if stop_report!="":
 				desk.instruction.text = stop_report+"    /    "+desk.instruction.text
 				stop_report = ""
+			if service.birds.open_rail:
+				service.birds.open_rail = false
+				if desk.page=="" and service.birds.count()==4: desk.open("birds")
 	if "--bench" in args:
 		benchmark()
 	if moving and desk.ride_map.touring: desk.ride_map.advance_tour()

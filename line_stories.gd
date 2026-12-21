@@ -64,7 +64,8 @@ func bend(s) -> Array:
 			return ["Silver Bend",s.stamps[2]+int(s.register.punches.has("bend")),4,"bend",next+"   •   "+s.charter.needs(s,2)]
 		return ["Silver Bend",3,4,"bend","Ride the Silver Bend train to meet Dr. Chen"]
 	var n: int = s.birds.count()
-	var task := "Choose a bird"
+	var task := "Pack the case or choose a bird" if n<3 else "Choose a bird"
+	if n<4 and s.birds.packed(): task = "Send the packed case"
 	if n==5: return ["Pia’s Railway",s.birds.pia.days.size(),4,"window_trains",s.birds.pia.task(s)]
 	elif n==4: task = "Hang the birds" if s.birds.balanced() else "Balance the rail"
 	if n<5:
@@ -72,7 +73,9 @@ func bend(s) -> Array:
 		elif s.district.pledge>=0: task = "Finish the donation first"
 		elif (s.done&3)==3:
 			var i: int = s.birds.KEYS.find(s.manifest[0]*3+s.manifest[1])
-			if i>=0 and not s.birds.dates[i] and (i<4 or (n==4 and s.birds.balanced())):
+			if i==4 and n<4 and s.birds.packed():
+				task = "Send the packed case"
+			elif i>=0 and not s.birds.dates[i] and (i<4 or (n==4 and s.birds.balanced())):
 				task = ("Ride" if s.done==7 else "Fill tender")+"   •   "+(s.birds.NAMES[i] if i<4 else "Hang the birds")
 	return ["Four Little Birds",n,5,"birds",task]
 
@@ -228,7 +231,7 @@ func rows(ui) -> Array:
 	return list
 
 func progress(row: Array) -> String:
-	return "%d of %d"%[row[1],row[2]]+(" trips" if row[3] in ["birds","window_trains"] else "")
+	return "%d of %d"%[row[1],row[2]]+(" trips" if row[3]=="window_trains" else "")
 
 func pinned(ui) -> Array:
 	if ui.s.story_pin!="":

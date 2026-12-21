@@ -10,6 +10,11 @@ const LETTERS := [
 	"The blue jay came wrapped in a Red Bluff price list. Three cents for a pencil. No price at all for a bird.",
 	"Under the quail, every child in Cottonwood carved a little X. There was just room for mine."
 ]
+const Case = preload("res://bird_case.gd")
+const START := [1,3,2,1]
+var turns := START.duplicate()
+var pin := 0
+var open_rail := false
 var pia := preload("res://window_trains.gd").new()
 var dates := [0,0,0,0,0]
 var order := [0,1,2,3]
@@ -27,12 +32,64 @@ func pull(start: int) -> int:
 func balanced() -> bool:
 	return pull(0)==pull(3)
 
+func packed() -> bool:
+	return 0 not in Case.layout(turns)
+
+func turn(ui,i: int):
+	if ui.page!="bird_case" or count()>=4 or packed(): return
+	turns[i] = (turns[i]+1)%4
+	pin = i
+	ui.game.desk_sound(preload("res://audio/atlas_bell.wav"),1.27-OZ[i]*.08)
+	ui.game.store_progress()
+	ui.open("bird_case")
+
+func case_page(ui):
+	ui.heading("Four Little Birds    /    The traveling case")
+	var board := Case.new()
+	board.custom_minimum_size = Vector2(515,264)
+	board.birds = self
+	board.ui = ui
+	ui.sheet.add_child(board)
+	if packed():
+		ui.copy("“Everything fits. I’ll ride with the key. Send the case in the boxcar.”    — Marta")
+		var s = ui.s
+		var replace: bool = (s.done&3)!=0 and s.manifest!=[2,2]
+		var title := "Rebook and ride" if replace else "Send case and ride"
+		ui.button(ui.sheet,title+"    /    Both cars to Silver Bend    +$%d"%s.pair_quote(2,2),send_case.bind(ui),ui.RED).disabled = s.album.selected>=0 or s.district.pledge>=0
+		if ui.s.album.selected>=0 or ui.s.district.pledge>=0: ui.copy("Finish your photograph or donation first.")
+		elif s.manifest!=[2,2] and s.reminder(1)>=0: ui.copy("Rebooking clears tomorrow’s pencil note.")
+	else:
+		ui.copy("Turn the four felt liners to cover every square once. Click a pin or press 1–4. Each turn is saved.")
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for i in 4:
+			ui.button(row,str(i+1)+"   "+NAMES[i],turn.bind(ui,i)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(ui.sheet,"Back to the birds    /    Esc",ui.open.bind("birds"),ui.INK)
+
+func send_case(ui):
+	var s = ui.s
+	if ui.page!="bird_case" or count()>=4 or not unlocked(s) or not packed(): return
+	if ui.game.moving or s.album.selected>=0 or s.district.pledge>=0: return
+	if s.manifest!=[2,2]: preload("res://planner.gd").reserve_plan(ui,8,-1,false)
+	if s.manifest!=[2,2]: return
+	if s.done!=7: ui.game.act(2)
+	ui.game.run_bend()
+	if ui.game.moving:
+		open_rail = true
+		ui.ride_map.toggle_tour()
+
 func deliver(s,train: String,notes: Array):
 	if train!="bend" or not unlocked(s) or s.register.punches.bend>=s.day: return
 	if dates[4]:
 		pia.deliver(s,notes)
 		return
 	var i := KEYS.find(s.manifest[0]*3+s.manifest[1])
+	if i==4 and count()<4 and packed():
+		var remaining := 4-count()
+		for j in 4:
+			if not dates[j]: dates[j] = s.day
+		notes.append("Four Little Birds    •    Case delivered (%d)    /    Shift B to balance the rail"%remaining)
+		return
 	if i<0 or dates[i] or (i==4 and (count()!=4 or not balanced())): return
 	dates[i] = s.day
 	if i==4:
@@ -42,22 +99,35 @@ func deliver(s,train: String,notes: Array):
 		notes.append("Four Little Birds    •    "+NAMES[i]+"    /    "+str(count())+" of 4    •    Shift B")
 
 func restore(s,data: Variant):
-	if not unlocked(s) or not data is Array or data.size()!=2: return
+	if not unlocked(s) or not data is Array or data.size() not in [2,3]: return
 	if not s.integers(data[0],5,0) or not s.integers(data[1],4,0): return
 	for i in 4:
 		if i not in data[1]: return
+	var saved := START.duplicate()
+	if data.size()==3:
+		if not s.integers(data[2],4,0) or data[2].max()>3: return
+		saved = data[2].duplicate()
+	var complete := 0 not in Case.layout(saved)
+	var arrivals: Array = data[0].slice(0,4)
+	var last: int = arrivals.max()
 	for i in 5:
 		var day: int = data[0][i]
 		if not day: continue
-		if day<=s.register.punches.bend or day>=s.day or data[0].count(day)!=1: return
+		if day<=s.register.punches.bend or day>=s.day: return
+		var shared: bool = i<4 and complete and day==last and 0 not in arrivals
+		if data[0].count(day)!=1 and (not shared or day==data[0][4]): return
 		for entry in s.register.entries:
-			if entry.day==day and (entry.get("train")!="bend" or entry.pair!=[KEYS[i]/3,KEYS[i]%3]): return
+			if entry.day!=day: continue
+			if entry.get("train")!="bend": return
+			if shared and entry.pair==[2,2]: continue
+			if data[0].count(day)!=1 or entry.pair!=[KEYS[i]/3,KEYS[i]%3]: return
 	if data[0][4] and (0 in data[0] or data[0][4]!=data[0].max()): return
 	if 0 in data[0].slice(0,4) and data[1]!=order: return
 	order = data[1].duplicate()
 	if data[0][4] and not balanced():
 		order = [0,1,2,3]
 		return
+	turns = saved
 	dates = data[0].duplicate()
 
 func swap(ui,i: int):
@@ -106,6 +176,8 @@ func page(ui):
 	ui.heading("Four Little Birds    /    "+("Clinic window" if n==5 else "%d of 4 birds"%n))
 	if n<4:
 		ui.copy("“Our youngest patient watches the ceiling for hours. Could we give her something to watch outside the window?”    — Dr. Chen")
+		if n<3 or packed():
+			ui.button(ui.sheet,"Send the packed case" if packed() else "Pack the case    /    Bring %d birds in one trip"%(4-n),ui.open.bind("bird_case"),ui.RED)
 		for i in 4:
 			if dates[i]: ui.label(ui.sheet,"Day %d    •    %s    /    %d oz"%[dates[i],NAMES[i],OZ[i]],18,ui.GREEN,true)
 			else: ticket(ui,i)
@@ -141,11 +213,11 @@ func page(ui):
 
 func notes_page(ui):
 	ui.heading("Four Little Birds    /    Delivery notes")
-	var days := dates.slice(0,4)
-	days.sort()
-	for day in days:
+	var birds := [0,1,2,3]
+	birds.sort_custom(func(a,b): return dates[a]<dates[b] or (dates[a]==dates[b] and a<b))
+	for i in birds:
+		var day: int = dates[i]
 		if not day: continue
-		var i := dates.find(day)
 		ui.label(ui.sheet,"Day %d    •    %s    /    %d oz"%[day,NAMES[i],OZ[i]],18,ui.GREEN,true)
 		ui.copy(LETTERS[i])
 	ui.button(ui.sheet,"Back to the birds    /    Esc",ui.open.bind("birds"),ui.INK)
