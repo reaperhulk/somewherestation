@@ -354,6 +354,14 @@ Four seconds was a short window to notice a new control, read a story and make a
 
 The Linux check tries all nine previews, a muted rehearsal, a mixed ride in reverse town order, a save and reload, and a canceled visit after filling the ticket automatically. Ask a player to find Mrs. Reed without starting the train and to predict which of three passengers will appear at home. Watch for confusion between a filled stamp and its gold corner.
 
+## Two towns and a spare compartment
+
+Opening the school and bandstand took away a useful decision. With one booking for each town, Drive followed the freight ticket. The player lost the chance to pick up the people or supplies needed to finish a project along the local line. Even a player who knew about flag stops had no way to drive that local.
+
+The valley fork gives that choice back until the dedication opens the Orchard Flyer. The ticket office names the possible projects. The engine waits while the player weighs two direct stops against a local pickup. The local requires watching for the right flag and braking there. Calling at a platform can earn a lamp or start a cream or ice run. The booked fare stays the same.
+
+The Linux check takes saplings for Inés, reloads the result and checks that a ticket for the other half of the fountain leaves no extra pickup. It visits both branches and hands one trip to the crew. In a playtest, give someone the split ticket and ask how they would get water running on Main Street today. Watch whether they pass the first flag without help.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

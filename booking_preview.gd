@@ -155,7 +155,16 @@ func depart(drive := true, play_flags := false):
 	preload("res://planner.gd").reserve_plan(ui,pair[0]*3+pair[1],-1,false)
 	if drive and ui.page=="" and s.manifest==pair: game.drive(false,play_flags)
 
+static func pickup_jobs(s, tickets: Array) -> String:
+	var jobs := PackedStringArray()
+	for call in preload("res://flag_stops.gd").offers(s,tickets):
+		jobs.append(WORK[call.town][call.index%3].to_lower())
+	return " or ".join(jobs)
+
 func driving_note(s, route: String, future) -> String:
+	if route==ui.game.Driving.FORK:
+		var jobs := pickup_jobs(s,pair)
+		return "1 Silver Bend    /    2 Cottonwood"+("    /    3 Pick up for "+jobs if jobs else "")
 	var service := "local"
 	var stops := []
 	var west := route=="Creek switch"
@@ -166,15 +175,12 @@ func driving_note(s, route: String, future) -> String:
 	elif route=="Cottonwood": service = "east"
 	elif route=="Silver Bend": service = "bend"
 	var lamps: Array = s.new_lamps(service)
-	var choices := PackedStringArray()
-	if west or route=="Depot":
-		for call in ui.game.Driving.Flags.offers(s,pair):
-			choices.append(WORK[call.town][call.index%3].to_lower())
+	var choices := pickup_jobs(s,pair) if west or route=="Depot" else ""
 	if lamps:
 		var option := ("At switch, 3" if service!="west" else "At switch, 2") if west else "Drive"
 		stops.append(option+" for "+" + ".join(lamps)+(" lamps" if lamps.size()>1 else " lamp"))
 	if choices:
-		stops.append(("Local (1)" if west else "Brake at a flag")+" for "+" or ".join(choices))
+		stops.append(("Local (1)" if west else "Brake at a flag")+" for "+choices)
 	if stops: return "    •    ".join(stops)
 	var town: int = 0 if west else (pair[1] if route=="Depot" else s.TOWNS.find(route))
 	if future.stamps[town]==3 and not (s.churn[0] & (1<<town)):
@@ -215,7 +221,7 @@ func preview(i: int, force := false):
 			lines.append("%s    +1 stamp    •    %s%s"%[name_text,work,opening])
 		else:
 			var condition := ""
-			if route=="Depot" or route=="Creek switch":
+			if route=="Depot" or route=="Creek switch" or route==ui.game.Driving.FORK:
 				condition = "Without a pickup, "
 			lines.append(condition+name_text+(" needs freight next" if result==s.charter.PEOPLE else " needs passengers next"))
 	if not lines: lines.append("Both towns have all their stamps." if s.stamps[p]>=3 and s.stamps[f]>=3 and p!=f else "Regular fares only. No new stamps.")

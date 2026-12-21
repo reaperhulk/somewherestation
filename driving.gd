@@ -15,6 +15,10 @@ var resistance := 2.
 var lever := Lever.POWER
 var junction := false
 var orchard := false
+var fork := false
+var local_pickup := false
+const FORK := "Valley fork"
+const Booking = preload("res://booking_preview.gd")
 var direct := -1
 var selected := -1
 var label: Label
@@ -53,13 +57,14 @@ var seed_start := false
 const Pennants = preload("res://pennant_run.gd")
 var pennants: Pennants
 
-# Prefer the booked freight stop when two branches could take this train.
+# Split northern and eastern bookings share a short approach at the depot.
 # Westbound trains always reach the working points before deciding.
 static func route(s) -> String:
 	return pair_route(s,s.manifest)
 
 static func pair_route(s, pair: Array) -> String:
 	if s.celebrated and 1 in pair and 2 in pair and s.district.pledge<0 and s.album.selected<0: return "Orchard Flyer"
+	if not s.celebrated and 1 in pair and 2 in pair and s.stamps[1]>=2 and s.stamps[2]>0 and s.parcels.handcar<0: return FORK
 	if s.level>=2 and (pair[1]==0 or (s.level>=3 and pair[0]==0)): return "Creek switch"
 	for town in [pair[1],pair[0]]:
 		if town==1 and s.stamps[1]>=2: return "Cottonwood"
@@ -118,8 +123,11 @@ func begin(g):
 		return
 	if s.celebrated and s.fair.loads[s.manifest[1]]==0: direct = s.manifest[1]
 	orchard = g.east!=null and g.bend_stop!=null and s.seeds.ready(s)
-	junction = orchard or (g.bluff!=null and g.Bluff.eligible(s))
-	if orchard:
+	fork = route(s)==FORK
+	junction = fork or orchard or (g.bluff!=null and g.Bluff.eligible(s))
+	if fork:
+		begin_fork(s)
+	elif orchard:
 		second_town = "Cottonwood"
 		scale_line.hide()
 		offset_top = -122
@@ -162,6 +170,27 @@ func begin(g):
 	else:
 		launch()
 
+func begin_fork(s):
+	scale_line.hide()
+	offset_top = -122
+	report.text = "Fare   +$%d"%s.quote()
+	var awards: Array = s.charter.awards(s,s.manifest[0],s.manifest[1])
+	for town in [2,1]:
+		var notes := PackedStringArray()
+		if s.new_lamps("bend" if town==2 else "east"): notes.append("+1 lamp")
+		if Cream.available(s,town) or (s.stamps[town]==2 and s.TOWNS[town] in awards): notes.append("Pace for "+Cream.STOCK[town])
+		if not notes: notes.append("Coach stop" if s.manifest[0]==town else "Freight stop")
+		add_key("%d    %s\n%s"%[3-town,s.TOWNS[town],"   •   ".join(notes)],choose.bind(2-town))
+	var jobs := Booking.pickup_jobs(s,s.manifest)
+	label.text = "Valley fork    /    Choose a platform. Both fares travel today."
+	local_pickup = not jobs.is_empty()
+	if local_pickup:
+		label.text = "Valley fork    /    Call at a town or brake for one extra pickup."
+		add_key("3    Local pickup\n"+jobs,choose.bind(2),game.desk.RED)
+	add_key("Esc    Crew",delegate)
+	game.engine_view()
+	game.update_view()
+
 func add_key(title: String, callback: Callable, tint := "23534d"):
 	var b = game.desk.button(buttons,title,callback,tint)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -175,9 +204,9 @@ func wire_ahead():
 func choose(index: int):
 	if connection: return
 	selected = index
-	if orchard:
+	if orchard or fork:
 		game.desk_sound(preload("res://audio/clack.wav"))
-		label.text = "Calling at "+["Silver Bend","Cottonwood","Silver Bend and Cottonwood"][index]
+		label.text = "Calling at "+["Silver Bend","Cottonwood","the local flags" if fork else "Silver Bend and Cottonwood"][index]
 		return
 	game.bluff.stand.west = selected>0
 	game.desk_sound(preload("res://audio/clack.wav"))
@@ -191,7 +220,12 @@ func launch():
 		buttons.remove_child(b)
 		b.queue_free()
 	offset_top = -159
-	if orchard:
+	if fork and selected==2:
+		# Third key selects the local here, never a two-leg through train.
+		selected = 0
+		game.act(3)
+		game.engine_view()
+	elif orchard or fork:
 		destination = "Cottonwood" if selected==1 else "Silver Bend"
 		if selected==2: game.run_flyer()
 		elif selected==1: game.run_east()
@@ -367,7 +401,7 @@ func handle(event):
 		if ((event.position-pickup_point())/(scale_y*radius)).length_squared()<=1.:
 			set_lever(Lever.BRAKE)
 		return
-	if junction and not orchard and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+	if junction and not orchard and not fork and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var center: Vector2 = game.camera.unproject_position(game.bluff.stand.position+Vector3.UP*.55)
 		if event.position.distance_to(center)<game.get_viewport().get_visible_rect().size.y*.09:
 			choose(0 if selected>0 else 1)
@@ -380,7 +414,7 @@ func handle(event):
 		if event.keycode in [KEY_1,KEY_LEFT]: choose(0)
 		if event.keycode in [KEY_2,KEY_RIGHT]: choose(1)
 		if event.keycode==KEY_4: wire_ahead()
-		if event.keycode==KEY_3 and second_town!="": choose(2)
+		if event.keycode==KEY_3 and (second_town!="" or local_pickup): choose(2)
 	else:
 		match event.keycode:
 			KEY_V: look_ahead()
@@ -402,7 +436,7 @@ func handle(event):
 
 func delegate():
 	if junction:
-		if selected<0: choose(2 if orchard else 0)
+		if selected<0: choose(2-game.service.manifest[1] if fork else (2 if orchard else 0))
 		automatic = true
 	else: finish()
 
@@ -436,11 +470,11 @@ func approach(delta: float):
 	if wire: return
 	# Hold the pilot two units back from the blades until they settle.
 	target = game.path.get_baked_length()
-	var limit: float = 2. if orchard else game.bluff.departure-game.PARKED-2.
+	var limit: float = 2. if orchard or fork else game.bluff.departure-game.PARKED-2.
 	metres = minf(limit,metres+delta*.48)
 	game.journey = clock_at(metres)
 	game.update_view()
-	if selected<0 or (not orchard and game.bluff.stand.amount!=float(selected>0)): return
+	if selected<0 or (not orchard and not fork and game.bluff.stand.amount!=float(selected>0)): return
 	speed = .48 if metres<limit else 0.
 	launch()
 	if automatic: finish()
