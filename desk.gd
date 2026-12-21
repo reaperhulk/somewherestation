@@ -613,6 +613,9 @@ func update():
 			var page_id: int = game.homework[assignment].sheet_id
 			var caption: String = class_mail.PROJECTS[page_id-1][0] if page_id else s.TOWNS[assignment]+" homework"
 			hint = caption+"    •    F to turn    /    1–3 to visit    /    Return for lessons"
+			if page_id:
+				var action := "Space to stop" if game.print_song else "Space for "+str(game.PRINT_TITLES[page_id])
+				hint = caption+"    •    "+action+"    /    F to turn    /    1–3    /    Return"
 	if game.at_porch():
 		var music_action := "Space to stop" if game.paper_porch.tune else "Space for The Last Lamp"
 		if game.paper_porch.volumes:

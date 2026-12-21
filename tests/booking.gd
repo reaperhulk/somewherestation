@@ -2576,9 +2576,38 @@ func check_picture_post(room,path: String):
 		case_key(KEY_F)
 		assert(stand.sheet_id==n and stand.mesh==original_mesh)
 		assert(game.homework[1].sheet_id==0)
-		if n: await capture("class-print-%d"%n)
+		assert(not game.print_song)
+		if n:
+			await capture("class-print-%d"%n)
+			var player = game.porch_music
+			var prior: int = player.level
+			player.level = 0
+			case_key(KEY_SPACE)
+			assert(not game.print_song)
+			player.level = 1
+			game.muted = true
+			case_key(KEY_SPACE)
+			assert(not game.print_song)
+			game.muted = false
+			case_key(KEY_SPACE)
+			var phrase: AudioStreamWAV = game.print_song
+			assert(phrase and phrase==player.stream and player.playing)
+			assert(phrase.stereo and phrase.mix_rate==24000 and phrase.get_length()==(12. if n==1 else 16.5))
+			assert(ui.instruction.text.contains("Space to stop"))
+			case_key(KEY_SPACE)
+			assert(not game.print_song and not player.playing)
+			case_key(KEY_SPACE)
+			assert(game.print_song)
+			player.level = prior
 	stand.turn(2)
 	assert(stand.sheet_id==2)
+	var saved_level: int = game.porch_music.level
+	game.porch_music.level = 1
+	case_key(KEY_SPACE)
+	assert(game.print_song)
+	case_key(KEY_2)
+	assert(game.homework_at()==1 and not game.print_song and not game.porch_music.playing)
+	game.porch_music.level = saved_level
 	stand.turn(2)
 	assert(stand.sheet_id==0)
 	case_key(KEY_ENTER)

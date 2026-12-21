@@ -801,6 +801,31 @@ var paper_porch: PaperPorch
 var porch_hint := false
 var homework := [null,null,null]
 
+const PRINT_TITLES := ["","Paper Creek","Glass Moon"]
+const PRINT_SCORES := ["","res://audio/paper_creek.wav","res://audio/glass_moon.wav"]
+var print_song: AudioStream
+var print_site := -1
+
+func stop_print_song():
+	if not print_song: return
+	if porch_music.stream==print_song:
+		porch_music.silence()
+		porch_music.stream = porch_music.porch
+	print_song = null
+	print_site = -1
+
+func toggle_print_song(town: int):
+	if print_song:
+		stop_print_song()
+		desk.update()
+		return
+	var sheet: int = homework[town].sheet_id
+	if not sheet or porch_music.unavailable(self): return
+	print_song = load(PRINT_SCORES[sheet])
+	print_site = town
+	porch_music.begin(self,print_song)
+	desk.update()
+
 func homework_at() -> int:
 	if not moving and not follow:
 		for town in 3:
@@ -1799,12 +1824,17 @@ func _unhandled_input(event):
 		if desk.page=="cover":
 			return
 		if desk.page=="" and homework_at()>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed and not event.shift_pressed:
+			if event.keycode==KEY_SPACE and homework[homework_at()].sheet_id:
+				toggle_print_song(homework_at())
+				return
 			if event.keycode==KEY_F and service.register.proof.press.copy_61.room.post.prints:
+				stop_print_song()
 				homework[homework_at()].turn(service.register.proof.press.copy_61.room.post.prints)
 				desk_sound(LEAF)
 				desk.update()
 				return
 			if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+				stop_print_song()
 				desk.open("rail_school")
 				return
 			if event.keycode in range(KEY_1,KEY_3+1):
@@ -3279,6 +3309,7 @@ func street_view():
 	update_view()
 
 func reset_view():
+	stop_print_song()
 	desk.ride_map.stop_tour()
 	clear_dance()
 	end_cutaway()
@@ -3791,6 +3822,9 @@ func _process(delta):
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
 	if persist: porch_music.advance(self,delta)
+	if print_song and (homework_at()!=print_site or not porch_music.playing or porch_music.stream!=print_song or porch_music.unavailable(self)):
+		stop_print_song()
+		if desk.page=="": desk.update()
 	if nocturne: nocturne.sync(self)
 	if scenery.theatre and scenery.theatre.tune: scenery.theatre.sync(self)
 	if polka: polka.sync(self)
