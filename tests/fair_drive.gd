@@ -115,10 +115,12 @@ func run():
 	ui.close()
 	await check_pennants(slot)
 	DirAccess.remove_absolute(slot)
-	if render:
-		await process_frame
-		game.queue_free()
-		await process_frame
+	# Flush queued overlays and let the dummy mixer release the final tune
+	# before tearing the station down in headless runs, too.
+	await process_frame
+	game.queue_free()
+	await process_frame
+	await create_timer(.15).timeout
 	print("Fair driving tests passed")
 	quit()
 
