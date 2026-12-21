@@ -290,6 +290,7 @@ func caption(s, index: int) -> Array:
 # later letter has taken their place in one of the three town scenes.
 var tales := preload("res://lantern_tales.gd").new()
 var lamp_guest := -1
+var town_views := 0
 var tiles := 0
 var shards := [0,0,0,0,0,0,0,0,0]
 

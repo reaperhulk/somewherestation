@@ -96,7 +96,7 @@ func fill_seats():
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
 
-func mark():
+func mark(preview := true):
 	desk.before_fill.clear()
 	var index := entry
 	var town := index/3
@@ -106,7 +106,7 @@ func mark():
 		desk.game.desk_sound(desk.game.LEAF,1.12)
 	else:
 		desk.game.desk_sound(desk.game.PUNCH,0.96+town*0.04)
-		audition(index)
+		if preview: audition(index)
 	program()
 	desk.tale_button.text = ledger.charter.tales.cover(desk.night_picks)
 	queue_redraw()
@@ -115,6 +115,17 @@ func flip():
 	reverse = not reverse
 	desk.game.desk_sound(desk.game.LEAF,1.04 if reverse else 0.94)
 	queue_redraw()
+
+func visit():
+	var g = desk.game
+	if desk.page!="finale" or desk.dedication_ticket!=self or g.site_work or g.moving: return
+	if not (g.bluff and g.cottonwood and g.bend_stop): return
+	stop_phrase()
+	g.site_work = preload("res://night_preview.gd").new()
+	g.site_work.begin(g,entry)
+
+func visit_rect() -> Rect2:
+	return fill_rect() if reverse else Rect2(70,15,126,31)
 
 func turn_rect() -> Rect2:
 	return Rect2(size.x-158,15,138,31)
@@ -126,6 +137,7 @@ func mark_rect() -> Rect2:
 	return Rect2(size.x-168,164,145,32)
 
 func target(at: Vector2) -> int:
+	if visit_rect().has_point(at): return 12
 	if turn_rect().has_point(at): return 9
 	if reverse and mark_rect().has_point(at): return 10
 	if not reverse and fill_rect().has_point(at):
@@ -137,13 +149,15 @@ func target(at: Vector2) -> int:
 
 func _get_tooltip(at: Vector2) -> String:
 	var i := target(at)
+	if i==12: return "Visit all nine places and choose the views for your ride"
 	if i==11:
 		if not desk.before_fill.is_empty(): return "Restore your own stamp choices"
 		return "Keep your picks and add guests for “%s”"%ledger.charter.tales.TALES[suggestion()][0]
 	if i==9: return "Back to the stamps" if reverse else "Read the notes on the back"
 	if i<0 or i==10: return ""
 	if not reverse and desk.night_picks[i/3]==i: return "Restore the usual story"
-	return ("Read about " if reverse else "Ride with ")+ledger.letters.WRITERS[i]+"    /    "+ledger.CARGO[i/3][i%3]
+	var view := "    /    Town view" if ledger.charter.town_views & (1<<i) else ""
+	return ("Read about " if reverse else "Ride with ")+ledger.letters.WRITERS[i]+"    /    "+ledger.CARGO[i/3][i%3]+view
 
 func _gui_input(event):
 	if not (event is InputEventMouseMotion or event is InputEventMouseButton): return
@@ -153,6 +167,7 @@ func _gui_input(event):
 	if i==9: flip()
 	elif i==10: mark()
 	elif i==11: fill_seats()
+	elif i==12: visit()
 	else: pick(i)
 	accept_event()
 
@@ -160,12 +175,15 @@ func ink_button(rect: Rect2, text: String, color: Color, filled := true):
 	draw_rect(rect,color,filled,-1. if filled else 1.5)
 	draw_string(get_theme_default_font(),rect.position+Vector2(0,21),text,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,15,PAPER if filled else color)
 
+func back_title(i: int) -> String:
+	return "%d  %s  /  %s"%[i+1,ledger.TOWNS[i/3],ledger.letters.WRITERS[i]]
+
 func draw_back(sans: Font):
 	var town := entry/3
 	var slot := entry%3
 	var book = ledger.charter
-	var title: String = "%d    /    %s    •    %s"%[entry+1,ledger.TOWNS[town],ledger.letters.WRITERS[entry]]
-	draw_string(face,Vector2(24,37),title,HORIZONTAL_ALIGNMENT_LEFT,-1,19,GREEN)
+	var title := back_title(entry)
+	draw_string(face,Vector2(24,37),title,HORIZONTAL_ALIGNMENT_LEFT,visit_rect().position.x-32,16,GREEN)
 	var goods: int = book.freight_day(ledger,entry)
 	var boarding: int = ledger.seats.days[entry]
 	for kind in 2:
@@ -188,13 +206,15 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),PAPER)
 	for i in [4,8]:
 		draw_rect(Rect2(i,i,w-2*i,size.y-2*i),GOLD,false,1)
+	ink_button(visit_rect(),"Visit towns   /   V",GREEN)
 	ink_button(turn_rect(),"Stamps    /    F" if reverse else "Turn over    /    F",GREEN)
 	draw_dashed_line(Vector2(10,52),Vector2(w-10,52),GOLD,1,5)
 	if reverse:
 		draw_back(sans)
 		return
-	draw_string(face,Vector2(25,37),"Stamps 1–9",HORIZONTAL_ALIGNMENT_LEFT,-1,16,GREEN)
-	var day := "DAY %d   ·   1887"%book.dedication if book.dedication else "1887"
+	draw_string(face,Vector2(23,37),"1–9",HORIZONTAL_ALIGNMENT_LEFT,-1,16,GREEN)
+	var day := "Day %d  ·  1887"%book.dedication if book.dedication else "1887"
+	if sans.get_string_size(day,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>w-523: day = "Day %d"%book.dedication
 	draw_string(sans,Vector2(0,36),day,HORIZONTAL_ALIGNMENT_RIGHT,w-321,14,RED)
 	if not desk.before_fill.is_empty():
 		ink_button(fill_rect(),"Undo fill    /    N",RED)
@@ -215,6 +235,8 @@ func _draw():
 			var ink := PAPER if chosen else paint
 			draw_set_transform(stamp_rect(index).get_center(),0.027*sin(town*4+stamp*7))
 			draw_rect(Rect2(-span/2+5,-15,span-10,36),paint,chosen,-1. if chosen else 1.7,true)
+			if book.town_views & (1<<index):
+				draw_colored_polygon(PackedVector2Array([Vector2(span/2-19,-15),Vector2(span/2-5,-15),Vector2(span/2-5,-1)]),GOLD)
 			draw_string(sans,Vector2(-span/2+13,5),str(index+1),HORIZONTAL_ALIGNMENT_LEFT,-1,14,ink)
 			var date := "Day %d"%absi(d) if d else "Filed"
 			var left := Vector2(-span/2+25,-2)

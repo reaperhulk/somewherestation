@@ -102,8 +102,8 @@ func visiting() -> bool:
 
 func toggle_towns():
 	if not visits or scene>=3 or game.special!=self: return
+	visits.manual = true
 	visits.enabled = not visits.enabled
-	visits.button.text = "V    See train" if visits.enabled else "V    Visit towns"
 	scene = -1
 	frame_ride()
 
@@ -164,6 +164,9 @@ func frame_ride():
 		if visits:
 			visits.clear(game)
 			visits.button.visible = scene<3
+			if scene<3 and not visits.manual:
+				visits.enabled = bool(game.service.charter.town_views & (1<<visits.stops[scene]))
+			visits.button.text = "V    See train" if visits.enabled else "V    Visit towns"
 		if visiting():
 			seen[scene] = visits.caption(game.service,scene,lines[scene])
 			visits.frame(game,scene)

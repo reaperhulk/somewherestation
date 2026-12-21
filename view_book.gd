@@ -155,6 +155,9 @@ func recall(i: int, game):
 				row = row.duplicate()
 				row[1] = display.transform*SUBJECTS[target.y]
 				row[2] = wrapf(row[2]+display.rotation.y-Porch.ANGLES[target.x],-PI,PI)
+	apply_view(row,game)
+
+func apply_view(row: Array, game):
 	game.reset_view()
 	if row[0]==0 and row[1].x< -17 and not game.bluff: return
 	if row[0]==0 and row[1].x>36 and not game.flats: return

@@ -348,6 +348,12 @@ The dedication ticket remembered who rode, in which order and with what music. A
 
 The player can change views during a pause, read back earlier scenes and return to the same point in the score. The last scene always comes home to the station. The camera choice leaves the tale and all bookings untouched. See whether players notice the visit button before the first four seconds are up and whether they use it to compare a second trio.
 
+## Before the whistle
+
+Four seconds was a short window to notice a new control, read a story and make a choice. Finding the cornet again meant waiting through another ride. Both sides of the ticket now offer an untimed visit. Players can rehearse each town with the passenger’s own music and pick a mix of town and railway views. Only finishing the ride prints a story. The camera choices belong to individual passengers, so different trios can share a favorite view.
+
+The Linux check tries all nine previews, a muted rehearsal, a mixed ride in reverse town order, a save and reload, and a canceled visit after filling the ticket automatically. Ask a player to find Mrs. Reed without starting the train and to predict which of three passengers will appear at home. Watch for confusion between a filled stamp and its gold corner.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

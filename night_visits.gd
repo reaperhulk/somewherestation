@@ -29,6 +29,7 @@ var solo := false
 var glow: OmniLight3D
 var stops := []
 var enabled := false
+var manual := false
 var button: Button
 var center: Vector3
 var angle := 0.
@@ -109,7 +110,7 @@ func frame(g, scene: int):
 			g.yaw = .75
 		6:
 			g.bend_stop.watch(g,false)
-			solo = g.special.score!=null
+			solo = g.special!=null and g.special.score!=null
 		7: g.bend_stop.fountain_view(g)
 		8:
 			g.focus = g.view_book.CLINIC_FOCUS
