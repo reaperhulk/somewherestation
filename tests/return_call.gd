@@ -104,6 +104,8 @@ func run():
 	case_key(KEY_R)
 	assert(not game.site_work and book.motif.is_empty())
 	game.free()
+	# Let the dummy mixer release the stopped synchronized streams before exit.
+	await create_timer(.35).timeout
 	await process_frame
 	print("Return call tests passed")
 	quit()
