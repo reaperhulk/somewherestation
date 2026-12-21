@@ -3,7 +3,7 @@ extends RefCounted
 # In charter order. A tag follows its shipment even if the passenger
 # takes a later train. Older, undated deliveries can still be visited.
 const TAGS := [
-	["One stake needs to stand out on the canyon rim. What should the porter tie to it?",
+	["How should Marta signal the engineer on the way into Red Bluff?",
 	 "A little brass bell","A strip of white muslin",
 	 "Marta loses the trail in the dusk. The wind rings the bell a few steps above her.",
 	 "From the depot you can see the muslin flutter. Marta waves back with her hat."],

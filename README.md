@@ -18,10 +18,14 @@ Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look 
 
 Before the second departure, **Shift V** opens the work site if the first delivery still has an unmarked freight tag. Try **1** and **2** or the arrow keys, then **Return** to keep a choice. **Esc** leaves the tag blank. You can also use the ordinary freight tag later.
 
-If you brought Tomás home and painted the gate, **Shift V** offers [Help Ben](docs/ben-gate.jpg) before the next departure. Hold **1** to offer oats or **2** to whisper. You can also hold either button with the mouse. [When the calf looks away](docs/ben-wait.jpg), let go until she turns back, then hold again. **Return** reads Tomás’s note. This answers his window seat question, so an answer you already gave on the train stands. You can leave with **Esc** at any time.
-
 - At Red Bluff, compare [a little brass bell](docs/fit-bell.jpg) and [white muslin](docs/fit-muslin.jpg). When the trestle replaces the survey line, look above the switch lamp for [the bell](docs/turnout-token-1.jpg) or [the ribbons](docs/turnout-token-2.jpg).
 - At Cottonwood, paint [Ben’s gate](docs/fit-ben.jpg) or [Visitors welcome](docs/fit-welcome.jpg). The sign stays up as the school and orchard open.
+
+**Plot Marta’s road** with **Shift V** after marking the stake. On the [survey sheet](docs/survey-start.jpg), click a height or drag a stake vertically. With the keyboard, **← →** selects a stake and **↑ ↓** moves it. Each step can rise or fall by at most ten feet. **H** offers a hint. **Return** inks your route and opens Marta’s note. **Esc** leaves without committing.
+
+On later drives into Red Bluff, the ridge gives three yards of advance warning before the braking window. The wash signals as the diamond reaches gold. Choose the [brass bell](docs/survey-bell.jpg) for a sound and a bell symbol or [white muslin](docs/survey-flag.jpg) for a silent flag. Both show a written cue. Earlier saves and coach answers count too. Tracing the skyline picks the ridge and folding the map picks the wash. The survey changes the signal timing. The rails follow the same alignment.
+
+If you brought Tomás home and painted the gate, **Shift V** offers [Help Ben](docs/ben-gate.jpg) before the next departure. Hold **1** to offer oats or **2** to whisper. You can also hold either button with the mouse. [When the calf looks away](docs/ben-wait.jpg), let go until she turns back, then hold again. **Return** reads Tomás’s note. This answers his window seat question, so an answer you already gave on the train stands. You can leave with **Esc** at any time.
 
 After either pickup, [choose your second train](docs/neighbors-choice-0.jpg). Both trains finish the other town’s first request. You can build the freight office with **5** before leaving. Booking your own tickets takes priority.
 

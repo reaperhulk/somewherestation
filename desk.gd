@@ -749,6 +749,9 @@ func update():
 		if meet_ben():
 			site_button.text = "Shift V    Help Ben"
 			site_button.show()
+		elif survey_road():
+			site_button.text = "Shift V    Plot road"
+			site_button.show()
 		elif site>=0:
 			site_button.text = "Shift V    "+("Mark a stake" if site==0 else "Paint the gate")
 			site_button.show()
@@ -2718,6 +2721,9 @@ func water_porch():
 	game.site_work = game.RainVisit.new()
 	game.site_work.begin(game,1)
 
+func survey_road() -> bool:
+	return s.day==2 and s.tags.choices[0]>=0 and s.stamps[0]>0 and s.seats.choices[0]<0 and BandTrain.offer(s)==BandTrain.CORRAL
+
 func meet_ben() -> bool:
 	return s.day==2 and s.tags.choices[3]>=0 and s.stamps[1]>0 and BandTrain.offer(s)==BandTrain.ROAD and s.seats.choices[3]<0
 
@@ -2727,6 +2733,9 @@ func fit_tag():
 	if meet_ben():
 		game.site_work = game.RanchVisit.new()
 		i = 3
+	elif survey_road():
+		game.site_work = game.SurveyVisit.new()
+		i = 0
 	elif i<0:
 		i = WireVisit.latest(s)
 		if i<0:

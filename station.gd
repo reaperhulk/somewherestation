@@ -198,6 +198,7 @@ var nocturne
 var polka
 var waltz
 var first_visit := -1
+const SurveyVisit = preload("res://survey_visit.gd")
 const RanchVisit = preload("res://ranch_visit.gd")
 const SiteWork = preload("res://site_work.gd")
 const WireVisit = preload("res://wire_visit.gd")
@@ -207,10 +208,10 @@ var site_work: SiteWork
 
 func show_first_site(town_index: int):
 	reset_view()
-	focus = Vector3(-14,.55,5.09) if town_index==0 else Vector3(20.1,.72,0)
-	distance = 8.
-	pitch = .44
-	yaw = -.16 if town_index==0 else .3
+	focus = Vector3(-13.85,.55,5.58) if town_index==0 else Vector3(20.1,.72,0)
+	distance = 6.4 if town_index==0 else 8.
+	pitch = .32 if town_index==0 else .44
+	yaw = -.65 if town_index==0 else .3
 
 var new_pennant := -1
 var porch_music := preload("res://porch_music.gd").new()
@@ -4051,6 +4052,7 @@ func update_view():
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
 	if driver and driver.peaches: camera.v_offset = -view_distance*.067
+	elif site_work is SurveyVisit: camera.v_offset = -view_distance*.155
 	elif site_work is WireVisit or site_work is RainVisit or site_work is FountainVisit or site_work is RanchVisit: camera.v_offset = -view_distance*.084
 	elif driver and driver.inspecting(): camera.v_offset = -view_distance*.084
 	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)

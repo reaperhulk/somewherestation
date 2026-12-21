@@ -21,6 +21,7 @@ var label: Label
 var report: Label
 var buttons := HBoxContainer.new()
 var scale_line := BrakeLine.new()
+var survey_called := false
 var automatic := false
 var second_town := ""
 var second_leg := false
@@ -718,9 +719,28 @@ func instruments():
 	if peach_button and peach_button.visible and aim>5. and not dairy:
 		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
 	if guided: lesson()
+	if destination=="Red Bluff": survey_signal(aim)
+	else: scale_line.signal_kind = -1
 	scale_line.show_stop(left,stop)
 
+func survey_signal(aim: float):
+	scale_line.signal_kind = -1
+	var s = game.service
+	var pass_choice: int = s.seats.choices[0]
+	var marker: int = s.tags.choices[0]
+	if pass_choice<0 or marker<0 or lever==Lever.BRAKE or speed<=0. or aim< -TOLERANCE: return
+	# Use the predicted stopping point, so the signal follows a coasting
+	# engine as well as a fully powered train. One call per west approach.
+	if aim>TOLERANCE+(3. if pass_choice==0 else 0.): return
+	if not survey_called:
+		survey_called = true
+		if marker==0: game.desk_sound(preload("res://audio/atlas_bell.wav"))
+	scale_line.signal_kind = marker
+	var cue := "Marta’s bell" if marker==0 else "Marta’s flag"
+	label.text = cue+("    /    Brake on gold at Red Bluff" if aim>TOLERANCE else "    /    Brake now at Red Bluff")
+
 class BrakeLine extends Control:
+	var signal_kind := -1
 	var left := 0.
 	var stop := 0.
 	func show_stop(remaining: float, braking: float):
@@ -739,3 +759,14 @@ class BrakeLine extends Control:
 		draw_circle(Vector2(train,y),5.,Color("76cebd"))
 		var d := Vector2(marker,y)
 		draw_colored_polygon(PackedVector2Array([d+Vector2.UP*9,d+Vector2.RIGHT*8,d+Vector2.DOWN*9,d+Vector2.LEFT*8]),Color("fff9e6"))
+		if signal_kind>=0:
+			var pole := Vector2(x+unit*TOLERANCE+14.,y)
+			if signal_kind==1:
+				draw_line(pole+Vector2.UP*11,pole+Vector2.DOWN*12,Color("ddab5c"),3.)
+				draw_colored_polygon(PackedVector2Array([pole+Vector2(1,-11),pole+Vector2(27,-5),pole+Vector2(1,2)]),Color("fff8e4"))
+			else:
+				var brass := Color("ffd26e")
+				var center := pole+Vector2.RIGHT*5
+				draw_circle(center+Vector2.UP*3,7.,brass)
+				draw_colored_polygon(PackedVector2Array([center+Vector2(-6,-5),center+Vector2(6,-5),center+Vector2(10,6),center+Vector2(-10,6)]),brass)
+				draw_circle(center+Vector2.DOWN*9,2.6,brass)

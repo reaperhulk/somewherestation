@@ -110,7 +110,7 @@ func run():
 				ui.site_button.pressed.emit()
 				if path: case_key(KEY_2)
 				case_key(KEY_ENTER)
-				assert(not game.site_work and s.tags.choices[path*3]==path and ui.site_button.visible==(path==1))
+				assert(not game.site_work and s.tags.choices[path*3]==path and ui.site_button.visible)
 				var site = game.survey if path==0 else game.cottonwood.plots
 				assert(site.has_node("FreightTag"))
 				game.refresh()
@@ -127,7 +127,7 @@ func run():
 			ui = game.desk
 			game.refresh()
 			var loaded = game.survey if path==0 else game.cottonwood.plots
-			assert(loaded.has_node("FreightTag") and ui.site_button.visible==(path==1))
+			assert(loaded.has_node("FreightTag") and ui.site_button.visible)
 			var check = preload("res://service.gd").new()
 			assert(check.try_restore(slot)==1)
 			await rehearsal(path,slot,check)

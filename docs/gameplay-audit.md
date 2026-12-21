@@ -290,6 +290,16 @@ On the corral opening, Ben now stands on a plank to reach over the rail. The pla
 
 The calf’s head and ears use the corral’s existing mesh batches and animate only during the visit. Linux integration tests exercise both controls, interruption, the pause, the letter and save restoration. Watch whether new players notice the changed site button and release it on the animal’s cue. The pause always happens once, so making this a repeated chore would wear thin.
 
+## Marta’s first road
+
+A stake on a switch lamp was a souvenir. Picking a bell or a strip of muslin gave the player no reason to think about the next time they would be driving west. The survey party was also easy to miss against the edge of the board.
+
+The new angle shows the crew between the flags and the curve. Moving five survey stakes on the field sheet gives two solutions. The [ridge](survey-ridge.jpg) signals before the braking window. The [wash](survey-wash.jpg) signals on entry. Both use the stopping distance for the current speed and freight. The brass bell also sounds once. The cloth gives a silent cue. A written cue and a symbol on the brake gauge work with the sound off.
+
+This uses Marta’s existing coach and tag answers. Skipping the field sheet or already having an answer leaves the second train available. The choice changes how the player judges a stop on the existing branch. Building the general store still opens that branch. The puzzle is optional and has no timer or fare penalty.
+
+The Linux test enumerates all 243 layouts and drives both solutions through a save and a later smooth stop. In a human playtest, check if players discover the two different routes and recognize the cue after several days away from camp. Watch for players who want to revise their first answer after hearing the signal.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
