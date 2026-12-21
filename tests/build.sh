@@ -22,6 +22,7 @@ run_suite first_drive "First drive" -- --integration
 run_suite wagon Wagon -- --integration
 run_suite ranch Ranch -- --integration
 run_suite survey Survey -- --integration
+run_suite mail_crane "Mail crane" -- --integration
 run_suite neighbors Neighbors -- --integration
 run_suite rain Rain -- --integration
 run_suite peaches Peaches -- --integration

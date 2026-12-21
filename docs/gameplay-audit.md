@@ -312,6 +312,14 @@ On Linux software Vulkan at 960 × 540, the stationary field sheet used 155 draw
 
 Recheck with `godot --audio-driver Dummy --disable-vsync --resolution 960x540 -s tests/survey.gd -- --integration --pictures --profile-sheet`. The test compares each preset against its own hidden sheet. These counts describe work submitted by Godot. They do not predict Metal frame rates, especially on high-resolution displays.
 
+## A job between the creek and Red Bluff
+
+The Canyon Mail could earn both lamps without carrying a single letter. To help Mr. Bell repair the cornet, a player had to find the mailbag, seal his packet and book the right pair before dispatch. Choosing the two-stop train from the cab gave no hint of the correspondence.
+
+A compatible unsealed train now carries a movable hook. Up to three pouches hang at different heights on the crane. The rider can take one as the coach passes. The register replaces the empty mail entry with the packet and its address. This keeps the trip date, fares and musical milestones shared with the original mailbag. The new shortcut at the depot opens the letter just carried, including after a reload. Sealing a letter in advance keeps its guaranteed seat.
+
+Linux tests cover both initial choices, a miss, a crew handoff and a sealed packet. The save test alternates the two bookings for all twelve packets and checks each musical part. A human playtest should check whether a player understands that releasing the control locks the hook, recognizes the next letter on the way back and can still judge the first platform stop.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

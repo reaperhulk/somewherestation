@@ -632,6 +632,16 @@ The trip pays both fares once, advances one day and records the service in the r
 
 Choose **Listen to Two Postmarks** on the timetable to hear the train’s two-step. Listen for the cornet picking up the guitar phrase after Red Bluff. Both stops have a pause for the bell.
 
+### Catch a pouch without stopping
+
+Book Silver Bend passengers and Red Bluff freight. Press **4** to drive and choose [**3** for both stops](docs/crane-switch.jpg) at the creek switch. Look for **Catch mail**. It appears when the depot hasn’t sealed a letter and at least one unposted packet matches your freight town. The reverse booking works after the Copper Hotel opens.
+
+The train slows as the [mail crane](docs/crane-approach.jpg) comes into view. Packets are listed from bottom to top. Hold **C** or press and hold **Lift hook**. The arm travels up and down. Release when the packet you want appears beside **Release now to catch**. You can adjust again before the coach reaches the post. Leave the hook set and keep rolling.
+
+On your first westbound run, take [the lower pouch](docs/crane-low.jpg) to help the band repair a cornet or [the higher pouch](docs/crane-high.jpg) to start a night edition for the miners. [A catch](docs/crane-caught.jpg) records one delivery immediately. Finish both stops, then use **Shift V** at the depot to [read the letter](docs/crane-letter.jpg). Every fourth letter in a correspondence adds a part to *A Letter in Three Hands*.
+
+Missing the pouch or turning control over to the crew before the catch leaves it for another train. You keep the booked fares. For a guaranteed delivery, seal the letter in the mailbag before leaving.
+
 ### A post office for Silver Bend
 
 After the dedication, open **A → Canyon Mail → Hill post office**. Lucía wants the lift man to stop carrying the town’s letters in his hat. Choose which pair to book, fill the tender and run the Mail. The first delivery sets the color of the striped awning and counter for the rest of the game.

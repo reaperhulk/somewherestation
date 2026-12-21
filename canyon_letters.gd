@@ -51,6 +51,33 @@ func packet(s) -> int:
 	if not matches(s) or s.district.pledge>=0 or s.album.selected>=0: return -1
 	return selected*4+dates[selected].size()
 
+# A sealed bag owns the compartment. A manual run can instead collect
+# one compatible pouch on the move, against the fare already recorded.
+const EMPTY := "Canyon Mail    •    Red Bluff and Silver Bend"
+
+func pouches(s) -> Array:
+	var result := []
+	if selected>=0 or s.district.pledge>=0 or s.album.selected>=0: return result
+	for i in 3:
+		if ready(s,i) and s.manifest==[key(i)/3,key(i)%3]: result.append(i)
+	return result
+
+func catch_letter(s, i: int) -> bool:
+	if selected>=0 or not ready(s,i) or s.register.entries.is_empty(): return false
+	var trip: Dictionary = s.register.entries.front()
+	if trip.train!="canyon" or trip.day!=s.day-1 or trip.pair!=[key(i)/3,key(i)%3]: return false
+	var line: int = trip.notes.find(EMPTY)
+	if line<0: return false
+	trip.notes[line] = "Canyon Mail    •    "+address(s,i,dates[i].size())
+	dates[i].append(trip.day)
+	return true
+
+func recent(s) -> int:
+	if s.done&3 or s.register.entries.is_empty() or s.register.entries.front().train!="canyon": return -1
+	for i in 3:
+		if dates[i] and dates[i].back()==s.day-1: return i
+	return -1
+
 func stamp(s) -> String:
 	if packet(s)<0: return "Red Bluff and Silver Bend"
 	var label := address(s,selected,dates[selected].size())

@@ -752,6 +752,9 @@ func update():
 		elif survey_road():
 			site_button.text = "Shift V    Plot road"
 			site_button.show()
+		elif s.mailbag.recent(s)>=0:
+			site_button.text = "Shift V    Read mail"
+			site_button.show()
 		elif site>=0:
 			site_button.text = "Shift V    "+("Mark a stake" if site==0 else "Paint the gate")
 			site_button.show()
@@ -2736,6 +2739,9 @@ func fit_tag():
 	elif survey_road():
 		game.site_work = game.SurveyVisit.new()
 		i = 0
+	elif s.mailbag.recent(s)>=0:
+		s.mailbag.read(self,s.mailbag.recent(s))
+		return
 	elif i<0:
 		i = WireVisit.latest(s)
 		if i<0:

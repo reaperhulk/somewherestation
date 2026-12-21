@@ -22,6 +22,8 @@ var report: Label
 var buttons := HBoxContainer.new()
 var scale_line := BrakeLine.new()
 var survey_called := false
+const MailCrane = preload("res://mail_crane.gd")
+var crane: MailCrane
 var automatic := false
 var second_town := ""
 var second_leg := false
@@ -147,7 +149,8 @@ func begin(g):
 		if second_town!="":
 			var both: Array = s.new_lamps("limited" if second_town=="Cottonwood" else "canyon")
 			var extra := "    +%d lamp%s"%[both.size(),"" if both.size()==1 else "s"] if both else ""
-			add_key("3    Red Bluff + "+second_town+"\nTwo stops"+extra,choose.bind(2))
+			var route_note := "Two stops" if second_town!="Silver Bend" or not s.mailbag.pouches(s) else "Catch mail"
+			add_key("3    Red Bluff + "+second_town+"\n"+route_note+extra,choose.bind(2))
 		if offers:
 			add_key("4    Wire ahead\nWest + pickup",wire_ahead)
 		add_key("Esc    Crew",delegate)
@@ -182,6 +185,7 @@ func choose(index: int):
 
 func launch():
 	junction = false
+	var sacks: Array = game.service.mailbag.pouches(game.service) if selected==2 and second_town=="Silver Bend" and not automatic else []
 	var calls := Pennants.offers(game.service,game.service.manifest) if pennants else Flags.offers(game.service,game.service.manifest)
 	for b in buttons.get_children():
 		buttons.remove_child(b)
@@ -244,6 +248,9 @@ func launch():
 	elif Peaches.available(game.service):
 		add_key("2    Resume tray" if game.service.rain.packing else "2    Pack peaches",pack_peaches,game.desk.RED)
 		peach_button = buttons.get_child(-1)
+	if sacks:
+		crane = MailCrane.new()
+		crane.begin(self,sacks)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	begin_delivery()
 	set_lever(Lever.POWER)
@@ -334,6 +341,10 @@ func pack_peaches():
 	peaches = Peaches.new()
 	peaches.begin(self)
 
+func _notification(what):
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_VISIBILITY_CHANGED] and crane and crane.raising:
+		crane.hold(false)
+
 func handle(event):
 	if peaches:
 		peaches.handle(event)
@@ -346,6 +357,9 @@ func handle(event):
 		return
 	if cast_seeds:
 		cast_seeds.handle(event)
+		return
+	if crane and event is InputEventKey and event.keycode==KEY_C:
+		if not event.echo: crane.hold(event.pressed)
 		return
 	if inspecting() and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var scale_y: float = game.get_viewport().get_visible_rect().size.y
@@ -393,6 +407,9 @@ func delegate():
 	else: finish()
 
 func finish():
+	if crane:
+		crane.clear()
+		crane = null
 	if flags.markers: flags.markers.queue_free()
 	game.driver = null
 	game.desk.controls.show()
@@ -541,6 +558,8 @@ func advance(delta: float) -> float:
 		if aim_distance()-metres-speed*speed/(2.*resistance)<=.24:
 			assist = false
 			set_lever(Lever.BRAKE)
+	if crane:
+		delta = crane.approach(self,delta)
 	# Give the player time to line up the brake without a reflex test.
 	if lever!=Lever.BRAKE and speed>0. and not (pennants and flags.calls):
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
@@ -552,6 +571,11 @@ func advance(delta: float) -> float:
 	metres += (speed+next)*.5*changing+next*(delta-changing)
 	if dairy: dairy.sample_speed(before,metres,speed,next)
 	speed = next
+	if crane:
+		crane.cross(self)
+		if metres>=MailCrane.END:
+			crane.clear()
+			crane = null
 	if flags.calls:
 		flags.signal_train(metres,delta)
 		var gap := aim_distance()-metres
@@ -719,6 +743,7 @@ func instruments():
 	if peach_button and peach_button.visible and aim>5. and not dairy:
 		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
 	if guided: lesson()
+	if crane and lever!=Lever.BRAKE: crane.display(self)
 	if destination=="Red Bluff": survey_signal(aim)
 	else: scale_line.signal_kind = -1
 	scale_line.show_stop(left,stop)
