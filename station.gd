@@ -153,6 +153,15 @@ var special
 var projection
 var journey := 0.0
 var moving := false
+const Driving = preload("res://driving.gd")
+var driver: Driving
+var stop_report := ""
+
+func drive():
+	if moving or driver or desk.page!="" or not Driving.available(service): return
+	driver = Driving.new()
+	driver.begin(self)
+
 var construction := false
 var planting := false
 var evening := 0.0
@@ -1617,6 +1626,9 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
 		return
+	if driver and desk.page=="":
+		driver.handle(event)
+		return
 	if conductor:
 		conductor.handle(event)
 		return
@@ -2326,6 +2338,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_6 and desk.west_button.visible:
 			desk.open("west")
+			return
+		if desk.page=="" and desk.controls.visible and event.keycode==KEY_3 and desk.drive_button.visible:
+			drive()
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode>=KEY_1 and event.keycode<=KEY_5:
 			if event.keycode==KEY_4 and event.shift_pressed:
@@ -3922,10 +3937,15 @@ func _process(delta):
 	scenery.pump.advance(delta)
 	desk.progress.value = journey*100
 	advance_light(delta)
+	if driver and driver.junction:
+		driver.approach(delta)
+		advance_steam(delta)
+		return
 	if moving and not "--bench" in args:
 		var previous := journey
 		var branch := branch_line()
-		journey += delta/(branch.duration if branch else 14.0)
+		if driver: journey = driver.advance(delta)
+		else: journey += delta/(branch.duration if branch else 14.0)
 		var slot: int = service.album.selected
 		var photo: bool = slot>=0 and journey>=service.album.SECONDS[slot]/14.0
 		if photo:
@@ -4009,6 +4029,9 @@ func _process(delta):
 				play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
+			if stop_report!="":
+				desk.instruction.text = stop_report+"    /    "+desk.instruction.text
+				stop_report = ""
 	if "--bench" in args:
 		benchmark()
 	if moving and desk.ride_map.touring: desk.ride_map.advance_tour()

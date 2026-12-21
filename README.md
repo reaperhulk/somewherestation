@@ -73,10 +73,21 @@ Before you make any bookings or fill the tender on day one, the practice registe
 
 Choose **Book day one** to start with those passengers and freight. The second trip becomes a pencil note for **R** on day two. The office option adds a construction reminder. You still decide when to spend the $16 in Town. With the suggested split and return, building between trips raises the second fare from $21 to $25, leaving $36 and two stamps after both trips. Changing either destination before departure clears the note. Practice earnings and stamps stay in practice.
 
+### Drive No. 7
+
+Book both cars, then press [**4 · Drive**](docs/drive-local.jpg). The crew fills the tender. If it’s already full, choose **3 · Drive**. The button names the destination. For an automatic ride, fill the tender first and choose **4** for the local or **Shift 4** for available routes. Special photography and donation trips keep their own controls.
+
+- At the [creek switch](docs/drive-switch.jpg), click the stand to throw the points, or choose **1** for home or **2** for Red Bluff. The train waits if you need time. The route locks when the blades settle. Until then the fare is unpaid and your bookings are saved.
+- On other runs, Drive heads for an open Cottonwood or Silver Bend stop serving your tickets, preferring the freight destination. Without a branch stop you bring the train back to the depot.
+- **↑** applies power, **→** coasts and **Space** applies the brake. Each stays set until you change it. The dot marks the train and the diamond predicts where it would stop under braking. [Brake when the diamond enters gold](docs/drive-brake.jpg). If you stop short, ease ahead under power. A smooth stop adds **$4** to your receipt. The crew brings the train in safely if you miss.
+- **1** visits a passenger when offered, **X** sounds the whistle and **Esc** hands the controls to the crew. A branch crew unloads and drives home. After dispatch, reloading returns you to the station with the fare. A driving bonus must be earned before leaving to appear in the save.
+
+Read the [gameplay audit](docs/gameplay-audit.md) for the tested ticket strategies and the reasoning behind the controls.
+
 ### The stationmaster’s charter
 
 1. Book one passenger group and one shipment. Each town needs both to earn a stamp. Send them together or on separate trains. Revise either booking any time before departure.
-2. Fill the tender and dispatch the train. Fares and stamps are credited immediately. The 14-second circuit brings in the next day’s requests.
+2. Drive or send the crew. The fare and stamps are credited when the route commits. The 14-second automatic local is the quickest way home.
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and light Main Street to see the dedication. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 

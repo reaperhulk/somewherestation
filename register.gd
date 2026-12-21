@@ -142,6 +142,9 @@ func valid(row: Variant, today: int) -> bool:
 	if row.charges.has("Picture Post"):
 		if row.charges["Picture Post"] not in preload("res://picture_post.gd").EXCHANGE: return false
 		ordinary -= 1
+	if row.charges.has("Smooth stop"):
+		if row.charges["Smooth stop"]!=preload("res://driving.gd").TIP: return false
+		ordinary -= 1
 	if ordinary>MAX_CHARGES:
 		return false
 	# Older rows still have a fifteen-line ceiling. The extra line is

@@ -1,0 +1,41 @@
+# What does the stationmaster actually do?
+
+## Verdict
+
+The best moment is bringing something the town needs and finding it there later. The weakest is watching a train go around the loop after the game has already credited the journey. I would keep the lack of deadlines and make operating the railway the center of play. New collections can wait.
+
+This is a design review backed by simulated play and rendered screens. A human playtest is still needed to judge enjoyment, how readily people notice the controls and whether they want another trip.
+
+## A fresh railway
+
+I ran a fresh station through nine local departures, rotating Red Bluff, Cottonwood and Silver Bend. I followed the booking and building controls, skipped the conversations and inspected the dedication and fair screens. I also compared six ticket strategies using the service simulation. Reproduce the fare comparison with `godot --headless -s tests/charter_audit.gd`. All runs build at the first opportunity, stay on the local, and exclude driving bonuses.
+
+| Habit | Trips | Buildings after trips | Cash left | Stamps from split deliveries |
+|---|---:|---|---:|---:|
+| Rotate matching towns, starting west | 9 | 1, 3, 6, 9 | $2 | 0 |
+| Best paying match among towns with fewest stamps | 9 | 1, 3, 6, 9 | $56 | 0 |
+| Split west and east, reverse, then match Silver Bend | 9 | 1, 3, 6, 9 | $20 | 6 |
+| Take Town’s suggestion | 9 | 1, 3, 6, 9 | $59 | 2 |
+| Always take the highest fare | 9 | 1, 3, 6, 9 | $101 | 9 |
+| Red Bluff only, stopped at 24 trips | 24 | 1 | $548 | 0 |
+
+The two market premiums move one town each day. Chasing them puts Cottonwood passengers with Silver Bend freight, then Silver Bend with Red Bluff, then Red Bluff with Cottonwood. Repeat three times. This maximizes the basic fare and finishes every request in the minimum nine trains. The $99 difference between the first and fifth rows buys more than a $70 fair venue, but changes none of the charter construction dates. The last row demonstrates why money alone is a poor progress signal.
+
+## Where the player loses the thread
+
+- **Opening.** The initial hint gives one concrete action. The ticket office shows who rides, what the shipment buys and how the map will change. The first return points to the freight office. Keep these cues. The original requirement to fill the tender every time offered no tradeoff.
+- **First expansion.** On day four I could build the General store. The confirmation emphasized the extra $4. The better news was that I could now take a cart of roofing tin to a real dock. The branch has a First rides button and a Departures map. The faster local still pays the same fare and stamps. My pass at the dedication contained only the local punch.
+- **People.** All nine seats offered conversations. My run reached the finale with nine unanswered letters and no seat choices. Elena's question about where to put a blue tile is more memorable than a count of nine. Show that choice at the house and bring the family back into the next trip. Keep missed conversations recoverable.
+- **At the lamps.** The first finale offered a 16-second night train, 0 of 27 tales, an index and the fair. Lead with a night ride that revisits places I served. Introduce the index on replay. A row of zeroes immediately after a victory makes the celebration feel like the start of a backlog.
+- **After the dedication.** The fair hint is specific and good. Two loads supply a venue, $70 builds it, and guests follow. The Gazette stand and cider stall raise fares. The bandstand automates water. Meanwhile Along the line offered five story leads in my save. Both Silver Bend and Ride the pass pointed to the same train. Combine those reasons into one invitation. Surface the existing pin and resume action right there.
+- **Later play.** The freight sorting puzzles, ferry crossings, cask balancing and recipes involve different kinds of thinking. Their routes through menus are long. The switching yard waits for all nine freight labels. A small siding problem should appear while the player is still learning why a freight car's position matters.
+
+## First change to test
+
+The main booking flow now offers Drive with water included. The controller brings a booked train to an available stop and gives the player power, coasting and braking. On the west line the train approaches the physical switch and waits for a route. The sign names a shop when this shipment can open one. The player can still ask the crew to drive. A smooth stop is worth $4. The crew protects the base fare, and the bonus is recorded only once.
+
+This addresses the passive trip and exposes the growing network. It leaves the fare rotation and the ability to finish entirely on local trains intact. Stopping on a mark could itself become repetitive. The next design test is whether choosing which cars to take, where to put them and which town to visit first makes a second run interesting.
+
+## Next playtest
+
+Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

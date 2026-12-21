@@ -153,6 +153,7 @@ var packing_index := 0
 var cask_focus := 0
 var pipe_index := 0
 var bluff_shop := 0
+var drive_button: Button
 var west_button: Button
 var footer := HBoxContainer.new()
 var controls := VBoxContainer.new()
@@ -255,6 +256,10 @@ func build(station):
 		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item.custom_minimum_size.y = 58
 		actions.append(item)
+	drive_button = button(footer,"3   Drive",game.drive,RED)
+	drive_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.move_child(drive_button,2)
+	drive_button.hide()
 	west_button = button(footer,"6   Red Bluff",open.bind("west"))
 	west_button.hide()
 	routes_button = button(footer,"Routes\nShift 4",open.bind("departures"))
@@ -666,8 +671,16 @@ func update():
 		if game.Bluff.eligible(s): west_button.text += "\nRun west"
 		elif s.bluff_street.latest(s.day)>=0: west_button.text += "\nNew letter"
 		elif s.bluff_street.invitation(s)>=0: west_button.text += "\nInvitation"
-	actions[3].disabled = game.moving or s.done!=7
+	var can_drive: bool = not game.moving and game.Driving.available(s)
+	drive_button.visible = can_drive and s.done==7
+	if drive_button.visible: drive_button.text = "3   Drive\n"+game.Driving.route(s)
+	actions[2].visible = not drive_button.visible
+	actions[3].disabled = game.moving or (s.done!=7 and not can_drive)
 	actions[3].text = "On the line" if game.moving else ("4   Depart   +$%d"%s.quote() if s.done==7 else "4   Depart")
+	if can_drive and s.done==3:
+		actions[3].text = "4   Drive   +$%d\n"%s.quote()+game.Driving.route(s)
+		if instruction.text.begins_with("Fill the tender"):
+			instruction.text = "4   Drive the train    •    Water included    /    3   Fill tender for automatic service"
 	routes_button.visible = not game.moving and branch_jobs.has_choice(s)
 	if routes_button.visible:
 		actions[3].text = "4   Local   +$%d\n14 seconds"%s.quote()
@@ -723,12 +736,14 @@ func choose(index: int):
 		0: open("passengers")
 		1: open("freight")
 		2,3:
-			if not actions[index].disabled:
+			if index==3 and s.done==3:
+				game.drive()
+			elif not actions[index].disabled:
 				game.act(index)
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,ride_map.scenic,first_button,map_button,plan_button,books_button,log_button]:
+	for item in actions+[drive_button,west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,ride_map.scenic,first_button,map_button,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
@@ -755,6 +770,7 @@ func close():
 	practice = null
 	prior_receipt = null
 	shade.hide()
+	if game.driver: game.driver.show()
 	menu.release_focus()
 	game.refresh()
 

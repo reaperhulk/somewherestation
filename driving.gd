@@ -1,0 +1,255 @@
+extends PanelContainer
+
+# The engine can roll along the shared approach before we commit the
+# manifest. Once the route locks, the usual dispatch owns all rewards.
+const TIP := 4
+const LIMIT := 6.4
+const TOLERANCE := .82
+enum Lever { POWER, COAST, BRAKE }
+var game
+var speed := 0.
+var metres := 0.
+var target := 0.
+var resistance := 2.
+var lever := Lever.POWER
+var junction := false
+var selected := -1
+var label: Label
+var report: Label
+var buttons := HBoxContainer.new()
+var scale_line := BrakeLine.new()
+var automatic := false
+var line
+var destination := "Depot"
+var rider: Button
+
+# Prefer the booked freight stop when two branches could take this train.
+# Westbound trains always reach the working points before deciding.
+static func route(s) -> String:
+	if s.level>=2 and (s.manifest[1]==0 or (s.level>=3 and s.manifest[0]==0)): return "Creek switch"
+	for town in [s.manifest[1],s.manifest[0]]:
+		if town==1 and s.stamps[1]>=2: return "Cottonwood"
+		if town==2 and s.stamps[2]>=1: return "Silver Bend"
+	return "Depot"
+
+static func available(s) -> bool:
+	return (s.done&3)==3 and s.album.selected<0 and s.district.pledge<0
+
+func begin(g):
+	game = g
+	var ui = g.desk
+	var s = g.service
+	if not (s.done&4): g.act(2)
+	g.reset_view()
+	ui.controls.hide()
+	ui.add_child(self)
+	add_theme_stylebox_override("panel",ui.box("142425f8",10,14))
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",8)
+	add_child(stack)
+	var header := HBoxContainer.new()
+	stack.add_child(header)
+	label = ui.label(header,"",18,ui.CREAM,true)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	report = ui.label(header,"",16,ui.HONEY)
+	stack.add_child(scale_line)
+	scale_line.custom_minimum_size.y = 28
+	stack.add_child(buttons)
+	buttons.add_theme_constant_override("separation",9)
+	set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	offset_left = 25
+	offset_right = -25
+	offset_bottom = -18
+	offset_top = -159
+	resistance = [1.85,2.2,2.5][s.manifest[1]]
+	junction = g.bluff!=null and g.Bluff.eligible(s)
+	if junction:
+		var street = s.bluff_street
+		var shop: int = street.pending(s)
+		var prize: String = "Open the "+street.SHOPS[shop].to_lower() if shop>=0 else ("Unload freight" if s.manifest[1]==0 else "Set down passengers")
+		label.text = "Creek switch    /    Click the stand or choose a track. The engine will wait."
+		report.text = "Either route   +$%d"%s.quote()
+		scale_line.hide()
+		offset_top = -122
+		add_key("1    Local curve   •   Home",choose.bind(0))
+		add_key("2    Red Bluff   •   "+prize,choose.bind(1),ui.RED)
+		add_key("Esc    Crew",delegate)
+		g.focus = g.bluff.stand.position+Vector3(1.45,.47,.4)
+		g.distance = 10.3
+		g.pitch = .61
+		g.yaw = -.26
+		g.update_view()
+	else:
+		launch()
+
+func add_key(title: String, callback: Callable, tint := "23534d"):
+	var b = game.desk.button(buttons,title,callback,tint)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_NONE
+
+func choose(index: int):
+	selected = index
+	game.bluff.stand.west = selected==1
+	game.desk_sound(preload("res://audio/clack.wav"))
+	label.text = "Points set for "+("Red Bluff" if index==1 else "the local curve")
+
+func launch():
+	junction = false
+	for b in buttons.get_children():
+		buttons.remove_child(b)
+		b.queue_free()
+	offset_top = -159
+	if selected==1:
+		destination = "Red Bluff"
+		game.run_west()
+	elif selected<0 and route(game.service)=="Cottonwood":
+		destination = "Cottonwood"
+		game.run_east()
+	elif selected<0 and route(game.service)=="Silver Bend":
+		destination = "Silver Bend"
+		game.run_bend()
+	else:
+		game.act(3)
+		game.engine_view()
+	if not game.moving:
+		finish()
+		return
+	line = game.branch_line()
+	target = line.stop if line else game.path.get_baked_length()
+	game.desk.controls.hide()
+	scale_line.show()
+	add_key("↑    Power",set_lever.bind(Lever.POWER))
+	add_key("→    Coast",set_lever.bind(Lever.COAST))
+	add_key("Space    Brake",set_lever.bind(Lever.BRAKE))
+	if not game.desk.actions[0].disabled:
+		add_key(game.desk.actions[0].text,visit)
+		rider = buttons.get_child(-1)
+	add_key("Esc    Crew takes over",delegate,game.desk.INK)
+	set_lever(Lever.POWER)
+	instruments()
+	game.journey = clock_at(metres)
+	game.update_view()
+
+func set_lever(value: int):
+	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
+	lever = value
+	for i in 3:
+		buttons.get_child(i).modulate = Color("ffce78") if i==lever else Color.WHITE
+
+func visit():
+	if not rider: return
+	game.desk.choose(0)
+	if game.desk.page!="": hide()
+
+func handle(event):
+	if junction and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		var center: Vector2 = game.camera.unproject_position(game.bluff.stand.position+Vector3.UP*.55)
+		if event.position.distance_to(center)<game.get_viewport().get_visible_rect().size.y*.09:
+			choose(0 if selected==1 else 1)
+		return
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if event.keycode==KEY_ESCAPE:
+		delegate()
+	elif event.keycode==KEY_X: game.whistle(true)
+	elif junction:
+		if event.keycode in [KEY_1,KEY_LEFT]: choose(0)
+		if event.keycode in [KEY_2,KEY_RIGHT]: choose(1)
+	else:
+		match event.keycode:
+			KEY_1: visit()
+			KEY_UP: set_lever(Lever.POWER)
+			KEY_RIGHT: set_lever(Lever.COAST)
+			KEY_SPACE,KEY_DOWN: set_lever(Lever.BRAKE)
+
+func delegate():
+	if junction:
+		if selected<0: choose(0)
+		automatic = true
+	else: finish()
+
+func finish():
+	game.driver = null
+	game.desk.controls.show()
+	game.desk.update()
+	queue_free()
+
+# Invert the normal easing so wheels, steam, cargo and stop events read
+# the same mileage as the driving controls. A handoff preserves position.
+func clock_at(distance: float) -> float:
+	var ratio := clampf(distance/target,0.,1.)
+	var t := .5-sin(asin(1.-2.*ratio)/3.)
+	return t*line.arrival/line.duration if line else t
+
+func approach(delta: float):
+	# Hold the pilot two units back from the blades until they settle.
+	target = game.path.get_baked_length()
+	var limit: float = game.bluff.departure-game.PARKED-2.
+	metres = minf(limit,metres+delta*.48)
+	game.journey = clock_at(metres)
+	game.update_view()
+	if selected<0 or game.bluff.stand.amount!=float(selected): return
+	speed = .48 if metres<limit else 0.
+	launch()
+	if automatic: finish()
+
+func advance(delta: float) -> float:
+	# Give the player time to line up the brake without a reflex test.
+	if lever!=Lever.BRAKE and speed>0.:
+		var gap := target-metres-speed*speed/(2.*resistance)
+		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
+	var a: float = [1.65,-.44,-resistance][lever]
+	var next := clampf(speed+a*delta,0.,LIMIT)
+	var changing := (next-speed)/a
+	metres += (speed+next)*.5*changing+next*(delta-changing)
+	speed = next
+	var remaining := target-metres
+	if remaining>0. and remaining-speed*speed/(2.*resistance)<-TOLERANCE:
+		# The crew eases into the platform on the normal approach curve.
+		finish()
+		game.desk.instruction.text = "Crew braking    •    Try braking a little earlier next time."
+		return clock_at(metres)
+	if remaining<=0. or (speed==0. and remaining<=TOLERANCE):
+		var precise := lever==Lever.BRAKE and absf(remaining-speed*speed/(2.*resistance))<=TOLERANCE
+		var end := clock_at(target)
+		var s = game.service
+		if precise:
+			s.register.entries[0].charges["Smooth stop"] = TIP
+			s.funds += TIP
+			game.store_progress()
+		finish()
+		game.stop_report = "Smooth stop at %s    •    +$%d"%[destination,TIP] if precise else "Crew secured the train"
+		game.desk.instruction.text = game.stop_report
+		return end
+	instruments()
+	return clock_at(metres)
+
+func instruments():
+	var left := target-metres
+	var stop := speed*speed/(2.*resistance)
+	var aim := left-stop
+	label.text = destination+"    /    Brake when the diamond reaches gold    •    +$%d"%TIP
+	if speed==0. and lever!=Lever.POWER: label.text = "Stopped short    /    Power to roll closer"
+	elif absf(aim)<=TOLERANCE: label.text = "On target    /    Hold the brake" if lever==Lever.BRAKE else "On target    /    Brake now"
+	elif aim<0.: label.text = "Running long    /    Brake now"
+	report.text = "%s    •    %.1f yd/s    •    %.1f yd left"%[["Power","Coast","Brake"][lever],speed,left]
+	scale_line.show_stop(left,stop)
+
+class BrakeLine extends Control:
+	var left := 0.
+	var stop := 0.
+	func show_stop(remaining: float, braking: float):
+		left = remaining
+		stop = braking
+		queue_redraw()
+	func _draw():
+		var x := size.x*.87
+		var unit := (x-12.)/maxf(19.,left)
+		var y := size.y*.5
+		var train := x-unit*left
+		var marker := minf(size.x-9.,train+unit*stop)
+		draw_line(Vector2(8,y),Vector2(size.x-8,y),Color("52726d"),4.)
+		draw_rect(Rect2(x-unit*TOLERANCE,2,2.*unit*TOLERANCE,size.y-4),Color("deb052"))
+		draw_line(Vector2(train,y),Vector2(marker,y),Color("f6ecce"),3.)
+		draw_circle(Vector2(train,y),5.,Color("76cebd"))
+		var d := Vector2(marker,y)
+		draw_colored_polygon(PackedVector2Array([d+Vector2.UP*9,d+Vector2.RIGHT*8,d+Vector2.DOWN*9,d+Vector2.LEFT*8]),Color("fff9e6"))

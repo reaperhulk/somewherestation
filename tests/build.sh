@@ -17,6 +17,7 @@ run_suite service Service
 run_suite campaign Campaign
 run_suite valley Valley
 run_suite railway Railway -- --integration
+run_suite driving Driving -- --integration
 run_suite booking Booking -- --integration
 run_suite ferry Ferry -- --integration
 run_suite desk Desk -- --integration
