@@ -93,5 +93,9 @@ func run():
 	await capture("lamp-home")
 	press("Build Main Street")
 	assert(ui.page=="finale")
+	if render:
+		await process_frame
+		game.queue_free()
+		await process_frame
 	print("Lamplight tests passed")
 	quit()

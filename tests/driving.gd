@@ -90,5 +90,9 @@ func run():
 		var restored = preload("res://service.gd").new()
 		assert(restored.try_restore(slot)==1 and restored.register.total(0)==s.register.total(0) and restored.funds==s.funds)
 		DirAccess.remove_absolute(slot)
+	if render:
+		await process_frame
+		game.queue_free()
+		await process_frame
 	print("Driving tests passed")
 	quit()

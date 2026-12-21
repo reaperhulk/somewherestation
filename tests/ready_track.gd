@@ -101,5 +101,9 @@ func run():
 	game.distance = 5.
 	game.update_view()
 	await capture("ready-brass")
+	if render:
+		await process_frame
+		game.queue_free()
+		await process_frame
 	print("Ready track tests passed")
 	quit()
