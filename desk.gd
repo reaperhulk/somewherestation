@@ -802,7 +802,9 @@ func close():
 	practice = null
 	prior_receipt = null
 	shade.hide()
-	if game.driver: game.driver.show()
+	if game.driver:
+		game.driver.update_transfer()
+		game.driver.show()
 	menu.release_focus()
 	game.refresh()
 
@@ -2561,6 +2563,10 @@ func read_tag(i: int):
 	tag_return = "boxcar" if page=="" and not game.moving and guide.at_marks() else page
 	if page=="" and not game.moving and guide.at_copy(): tag_return = "depot_copy"
 	open("freight_tag")
+
+func leave_note():
+	if note_return=="": close()
+	else: open(note_return)
 
 func home_note_button(i: int):
 	if HomeNote.ready(s,i):

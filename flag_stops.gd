@@ -7,6 +7,7 @@ const PLACES := ["Wagon landing","Stage road"]
 const DISTANCES := [24.,43.]
 var calls := []
 var picked := ""
+var transfer := -1
 
 static func offers(s, pair: Array) -> Array:
 	var result := []
@@ -30,7 +31,9 @@ func collect(s) -> String:
 	# Both halves arrived on this train. Record the actual service date,
 	# even though dispatch already advanced the desk to tomorrow.
 	trip.notes.erase(s.TOWNS[town]+"    •    "+s.charter.story(s,town))
+	transfer = i
 	if call.side==1:
+		s.seats.roadside = i
 		s.seats.days[i] = trip.day
 		s.charter.stage_guests |= 1<<i
 	s.charter.early_freight[i] = 0
@@ -49,6 +52,37 @@ func collect(s) -> String:
 const Model = preload("res://model.gd")
 var markers: Node3D
 var posts := {}
+var guest: Model
+var sleeves := []
+var phase := 0.
+var lead := 0.
+
+# Follow the curve between the pilot and the next flag. Passing either
+# post changes the destination without jumping the camera to the next one.
+func frame_approach(metres: float, delta: float):
+	var ahead := 0.
+	if calls:
+		var gap: float = calls.front().at-metres
+		ahead = minf(7.6,.54*gap+.85)*smoothstep(1.,4.,gap)*(1.-smoothstep(14.,21.,gap))
+	lead = lerpf(lead,ahead,1.-exp(-5.*delta))
+	if lead<.002: lead = 0.
+
+# The stage passenger and luggage leave together. Animate only on approach.
+func signal_train(metres: float, delta: float):
+	if not guest or not guest.is_visible_in_tree(): return
+	var gap: float = DISTANCES[1]-metres
+	if gap>17.: return
+	phase += delta
+	guest.wave_hand(sleeves[1],1.-smoothstep(12.,17.,gap),phase)
+
+func waiting_guest(luggage, i: int):
+	guest = Model.new()
+	luggage.add_child(guest)
+	guest.position = Vector3(-.077,0,1.177)
+	guest.rotation.y = -1.02
+	var coat: String = ["8a4924","913e36","40526a","456449","243d5c","bd7027","ae211e","415464","eee1cf"][i]
+	guest.figure(Vector3.ZERO,coat,"f0c673","b5794b",1.06,i in [0,1,2,4,5,8],"291914",sleeves)
+	guest.finish(true)
 
 func install(game):
 	markers = Node3D.new()
@@ -64,6 +98,9 @@ func install(game):
 		post.part(Vector3(0,.26,-.54),Vector3(.75,.16,1.48),"855532")
 		for z in [-1.13,.05]:
 			post.part(Vector3(0,.01,z),Vector3(.56,.47,.154),"422d21")
+		if call.side==1:
+			post.part(Vector3(0,.26,.517),Vector3(.75,.16,.636),"855532")
+			post.part(Vector3(0,.01,.68),Vector3(.56,.47,.154),"422d21")
 		post.finish()
 		var flag := Model.new()
 		post.add_child(flag)
@@ -82,6 +119,7 @@ func install(game):
 			for side in [-1,1]:
 				luggage.part(Vector3(side*.303,.244,0),Vector3(.03,.06,.78),"f2be73",Vector3(-.51,0,0))
 		else:
+			waiting_guest(luggage,call.index)
 			for i in 2:
 				var at := Vector3(0,.16+i*.32,0)
 				luggage.part(at,Vector3(.472,.32,.764),"873324" if i else "19514f")
@@ -95,3 +133,4 @@ func lower(side: int, loaded: bool):
 	var flag = posts[side][0]
 	flag.create_tween().tween_property(flag,"rotation:x",-1.48,.46).set_trans(Tween.TRANS_SINE)
 	if loaded: posts[side][1].hide()
+	elif side==1: guest.wave_hand(sleeves[1],0.,phase)

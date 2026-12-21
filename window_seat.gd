@@ -43,8 +43,10 @@ const STORIES = [
 var days := [0,0,0,0,0,0,0,0,0]
 var choices := [-1,-1,-1,-1,-1,-1,-1,-1,-1]
 var aboard := -1
+var roadside := -1
 
 func board(s, town: int):
+	roadside = -1
 	aboard = -1
 	if reunion(s,town,s.manifest[1]):
 		aboard = town*3+s.manifest[1]

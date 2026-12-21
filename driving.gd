@@ -183,7 +183,7 @@ func launch():
 	if not line and calls:
 		flags.calls = calls
 		flags.install(game)
-		add_key("",pass_flag)
+		add_key("",road_call)
 		pass_button = buttons.get_child(-1)
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
@@ -250,7 +250,7 @@ func handle(event):
 	else:
 		match event.keycode:
 			KEY_Q: sow()
-			KEY_2: pass_flag()
+			KEY_2: road_call()
 			KEY_1: visit()
 			KEY_UP: set_lever(Lever.POWER)
 			KEY_RIGHT: set_lever(Lever.COAST)
@@ -297,6 +297,40 @@ func approach(delta: float):
 	launch()
 	if automatic: finish()
 
+# Keep 1 bound to the original coach. At a successful stop the pass
+# control follows the extra booking, its partner and their shared letter.
+func update_transfer():
+	var i := flags.transfer
+	if i<0: return
+	var s = game.service
+	var writer: String = s.letters.WRITERS[i]
+	var action := next_visit()
+	if action=="seat": pass_button.text = "2    Sit with\n"+writer
+	elif action=="freight_tag": pass_button.text = "2    Mark tag\n"+s.TOWNS[i/3]
+	else: pass_button.text = "2    Note from\n"+writer
+
+func next_visit() -> String:
+	var s = game.service
+	var i := flags.transfer
+	if s.seats.choices[i]<0 and (i==s.seats.roadside or s.tags.choices[i]>=0): return "seat"
+	if s.tags.choices[i]<0: return "freight_tag"
+	return "home_note"
+
+func road_call():
+	if flags.calls:
+		pass_flag()
+		return
+	var i := flags.transfer
+	if i<0: return
+	var ui = game.desk
+	match next_visit():
+		"seat": ui.visit_seat(i)
+		"freight_tag": ui.read_tag(i)
+		"home_note":
+			ui.tag_index = i
+			ui.open("home_note")
+	if ui.page!="": hide()
+
 func pass_flag():
 	if not flags.calls: return
 	flags.lower(flags.calls.front().side,false)
@@ -342,6 +376,7 @@ func advance(delta: float) -> float:
 	if dairy: dairy.sample_speed(before,metres,speed,next)
 	speed = next
 	if flags.calls:
+		flags.signal_train(metres,delta)
 		var gap := aim_distance()-metres
 		if gap-speed*speed/(2.*resistance)<-TOLERANCE:
 			pass_flag()
@@ -349,7 +384,9 @@ func advance(delta: float) -> float:
 			if flags.collect(game.service):
 				game.engine_bell.pull(true)
 				game.store_progress()
-				pass_button.hide()
+				game.sync_platform()
+				update_transfer()
+	if flags.markers: flags.frame_approach(metres,delta)
 	var remaining := target-metres
 	if remaining>0. and remaining-speed*speed/(2.*resistance)<-TOLERANCE:
 		# Keep the second platform playable after the crew rescues the first.

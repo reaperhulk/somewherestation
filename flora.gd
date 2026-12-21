@@ -118,6 +118,12 @@ func scatter(terrain):
 			x += 0.94
 			z = 2.46+0.49*z
 			y = terrain.elevation(x,z)
+		# Keep grass under the two temporary flag platforms. Preserve the
+		# scatter sequence so installing a post never shifts nearby plants.
+		if absf(z+6.25)<.7 and absf(x+1.28)<1.04: size *= .12
+		if absf(x-10.36)<1.2 and absf(z-1.17)<1.5:
+			var along := Vector2(x-10.36,z-1.17).rotated(-.355)
+			if absf(along.x)<.74 and absf(along.y)<1.38: size *= .12
 		if absf(x+5.87)<1.5 and z>8.47: size *= .13
 		if z>8.98 and absf(x+1.)<3.55: size *= .48
 		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)

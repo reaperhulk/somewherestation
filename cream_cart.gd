@@ -82,8 +82,4 @@ func greet(delta: float):
 	waving = phase<=2.4
 	var arm: Array = sleeves[1]
 	var weight := smoothstep(.1,.78,phase)*(1.-smoothstep(1.8,2.4,phase))
-	var shoulder: Vector3 = arm[1]*Vector3(0,.5,0)
-	var turn := Basis(Vector3.BACK,weight*(1.99+.21*sin(9.*phase)))*Basis(Vector3.RIGHT,-.43*weight)
-	var pose := Transform3D(turn,shoulder-turn*shoulder)
-	batches[1].set_instance_transform(arm[0],pose*arm[1])
-	batches[2].set_instance_transform(arm[2],pose*arm[3])
+	wave_hand(arm,weight,phase)

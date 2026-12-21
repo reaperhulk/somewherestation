@@ -48,6 +48,14 @@ func run():
 			var gap: float = cab.aim_distance()-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)
 			if trip!=2 and cab.lever!=cab.Lever.BRAKE and gap<=.32:
 				assert(before==s.stamps)
+				# The driver must see both the engine and the post before braking.
+				var view := root.get_visible_rect()
+				view.size.y = cab.get_global_rect().position.y
+				for node in [game.cars[0],cab.flags.posts[trip][0],cab.flags.posts[trip][1]]:
+					assert(view.has_point(game.camera.unproject_position(node.global_position)))
+				if trip==1:
+					assert(cab.flags.phase>0 and cab.flags.guest.is_visible_in_tree())
+					assert(view.has_point(game.camera.unproject_position(cab.flags.guest.global_position)))
 				await capture("flag-approach-%d"%trip)
 				case_key(KEY_SPACE)
 			if trip!=2 and not near and cab.aim_distance()-cab.metres<2.:
@@ -57,20 +65,28 @@ func run():
 		assert(not cab.flags.calls and game.driver and cash==s.funds)
 		if trip!=2:
 			assert(cab.speed==0. and s.stamps[0]==trip+1)
+			assert(not cab.flags.posts[trip][1].visible)
 			assert(cab.flags.picked in s.register.entries[0].notes)
 			assert(s.charter.dates[trip]==trip+1)
 			assert(s.seats.days[trip]==trip+1)
 			await capture("flag-arrival-%d"%trip)
+			await meet_transfer(trip,cab)
 			case_key(KEY_UP)
-		else: assert(not cab.flags.picked and before==s.stamps)
+			game._process(.3)
+			assert(cab.speed>0 and cab.next_visit()=="home_note")
+		else:
+			assert(not cab.flags.picked and before==s.stamps and s.seats.roadside<0)
+			case_key(KEY_2)
+			assert(ui.page=="")
 		assert(s.save_game(slot,1)==OK)
 		var copy = preload("res://service.gd").new()
 		assert(copy.try_restore(slot)==1 and copy.stamps==s.stamps)
+		assert(copy.seats.choices==s.seats.choices and copy.tags.choices==s.tags.choices)
 		assert(copy.seats.days==s.seats.days and copy.charter.held==s.charter.held)
 		assert(copy.charter.dates==s.charter.dates and copy.charter.early_freight==s.charter.early_freight)
 		case_key(KEY_ESCAPE)
 		game._process(45.)
-		assert(not game.moving)
+		assert(not game.moving and s.seats.roadside<0)
 	check_flag_transfers(slot)
 	# Compare local and branch options before committing a ticket.
 	for key in [5,6,1,5,6,1,5,6,1,5,6,1]:
@@ -106,6 +122,41 @@ func run():
 	print("Flag stop tests passed")
 	quit()
 
+func meet_transfer(trip: int,cab):
+	var s = ui.s
+	var original: int = s.seats.aboard
+	var position: float = cab.metres
+	assert(cab.flags.transfer==trip and cab.pass_button.visible)
+	assert(s.seats.roadside==(-1 if trip==0 else trip))
+	if trip==1:
+		var windows: Vector4 = game.cars[2].boxes.mesh.material.get_shader_parameter("profiles")
+		assert(windows==Vector4(4,0,3,7))
+	for step in 2:
+		if step==0: case_key(KEY_2)
+		else: cab.pass_button.pressed.emit()
+		game._process(2.)
+		assert(not cab.visible and cab.metres==position)
+		if step==trip:
+			assert(ui.page=="freight_tag" and ui.tag_index==trip)
+			press(s.tags.TAGS[trip][1])
+		else:
+			assert(ui.page=="seat" and ui.seat_index==trip)
+			if trip==1: await capture("flag-elena")
+			press(s.seats.STORIES[trip][1][1])
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="" and cab.visible and cab.speed==0.)
+	assert(ui.HomeNote.ready(s,trip) and cab.next_visit()=="home_note")
+	case_key(KEY_2)
+	assert(ui.page=="home_note" and ui.note_return=="" and ui.tag_index==trip)
+	if trip==1: await capture("flag-letter")
+	if trip==0: case_key(KEY_ESCAPE)
+	else: press("Back to the train")
+	assert(cab.visible and s.seats.aboard==original)
+	case_key(KEY_1)
+	assert(ui.page=="seat" and ui.seat_index==original)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="" and cab.visible and cab.metres==position)
+
 func check_flag_transfers(slot: String):
 	for p in 3:
 		for f in 3:
@@ -127,6 +178,7 @@ func check_flag_transfers(slot: String):
 					assert(s.save_game(slot,1)==OK)
 					var copy = preload("res://service.gd").new()
 					assert(copy.try_restore(slot)==1 and copy.charter.dates==s.charter.dates)
+					assert(copy.seats.choices==s.seats.choices and copy.tags.choices==s.tags.choices)
 					assert(copy.seats.days==s.seats.days and copy.register.entries[0].notes==s.register.entries[0].notes)
 
 func check_previews():

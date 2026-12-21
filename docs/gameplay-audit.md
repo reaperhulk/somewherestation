@@ -108,6 +108,12 @@ The Ortegas’ four letters described a house that looked the same for every ans
 
 Try a split delivery. Can a player recognize their house from the passing train, come back to see the second change, and connect it to the letter without reading instructions? The test reloads all four combinations. Visibility from a moving coach and the appeal of revisiting the house still need a player’s judgment.
 
+## Who boarded at the flag?
+
+Stopping at the stage road recorded another group but the cab only offered the paid coach. The camera also kept the waiting group outside the frame until after the braking decision. The approach now shows the flag and engine together. On a successful pickup the new party shares the coach windows with the paid passengers. The pass control becomes the new visit, the companion choice and then the note. These are optional. Power leaves the landing immediately.
+
+The three-run test loads Marta’s stakes, takes the Ortegas aboard Mr. Bell’s train and drives past a third pickup. It checks the camera at the braking point, the two groups in the coach, the original passenger shortcut and the saved decisions. Watch whether players identify the waving passenger and notice the new use of **2** without being told. Ask which stop they would choose on the next split journey.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

@@ -1308,6 +1308,11 @@ func sync_platform():
 	coach.set_shader_parameter("occupied",(moving or passengers!="") and loading[0].landed<loading[0].EMPTY_AT)
 	var seats := party.profiles(passengers)
 	if moving and party.seed_job>=0: seats.x = 7 if party.seed_job%2 else 1
+	if moving and service.seats.roadside>=0:
+		var guest: int = service.seats.roadside
+		var party_seats := party.profiles(service.PEOPLE[guest/3][guest%3])
+		seats.z = party_seats.x
+		seats.w = party_seats.y
 	coach.set_shader_parameter("profiles",seats)
 	for i in loading.size():
 		loading[i].sync(bool(service.done&(1<<i)),moving,street_mode)
@@ -2282,7 +2287,7 @@ func _unhandled_input(event):
 			elif desk.page in ["tag_due","porter_round","note_index"]:
 				desk.open("tag_album")
 			elif desk.page=="home_note":
-				desk.open(desk.note_return)
+				desk.leave_note()
 			elif desk.page=="freight_tag":
 				desk.leave_tag()
 			elif desk.page=="seat":
@@ -3712,6 +3717,11 @@ func update_view():
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var view_distance := distance
+	if driver and driver.flags.lead>0. and follow and not (pilot_mode or running_gear or cab_view):
+		var lead: float = driver.flags.lead
+		focus = path.sample_baked(PARKED+driver.metres+lead,true)+Vector3.UP*1.25
+		view_distance += lead*maxf(.95,2.9/get_viewport().get_visible_rect().size.aspect()-1.)
+		elevation = maxf(elevation,lerpf(pitch,.53,smoothstep(0.,6.,lead)))
 	if bluff:
 		var stopped := bluff.unloading(west_t) and follow and not (pilot_mode or cab_view or running_gear)
 		var dock := stopped and not bluff.juniper
@@ -4078,6 +4088,7 @@ func _process(delta):
 				bluff.stand.west = false
 			journey = 0
 			moving = false
+			service.seats.roadside = -1
 			if service.mail_open:
 				scenery.show_mail(service.replies_count(),service.postmarks.mask,service.postmarks.rounds.stars())
 			if service.fair.built[2]:

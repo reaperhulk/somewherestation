@@ -1343,6 +1343,13 @@ func street_lamps(mask := 15):
 		for dx in [-0.114,0.114]:
 			part(Vector3(x+dx,2.05,0.586),Vector3(0.023,0.37,0.023),IRON)
 
+func wave_hand(arm: Array, weight: float, phase: float):
+	var shoulder: Vector3 = arm[1]*Vector3(0,.5,0)
+	var turn := Basis(Vector3.BACK,weight*(1.99+.21*sin(9.*phase)))*Basis(Vector3.RIGHT,-.43*weight)
+	var pose := Transform3D(turn,shoulder-turn*shoulder)
+	batches[1].set_instance_transform(arm[0],pose*arm[1])
+	batches[2].set_instance_transform(arm[2],pose*arm[3])
+
 func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt: bool, hair: String, sleeves: Variant = null):
 	# Scaled platform figures share the same batches as the station furniture.
 	for side in [-1,1]:

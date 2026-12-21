@@ -82,7 +82,8 @@ static func show_note(ui, i: int, back: String):
 	ui.copy("Freight tag    /    "+s.tags.TAGS[i][1+s.tags.choices[i]])
 	var label := "the window seat" if back=="seat" else "the freight tag"
 	if back=="note_index": label = "passenger notes"
-	ui.button(ui.sheet,"Back to "+label+"    /    Esc",ui.open.bind(back),ui.INK)
+	if back=="": label = "the train"
+	ui.button(ui.sheet,"Back to "+label+"    /    Esc",ui.leave_note,ui.INK)
 
 # The index uses the same town columns and stamp rows as the freight album.
 # A split trip may unlock either choice before its matching stamp arrives.
