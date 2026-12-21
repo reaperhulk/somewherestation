@@ -73,6 +73,17 @@ Before you make any bookings or fill the tender on day one, the practice registe
 
 Choose **Book day one** to start with those passengers and freight. The second trip becomes a pencil note for **R** on day two. The office option adds a construction reminder. You still decide when to spend the $16 in Town. With the suggested split and return, building between trips raises the second fare from $21 to $25, leaving $36 and two stamps after both trips. Changing either destination before departure clears the note. Practice earnings and stamps stay in practice.
 
+### Pull your own freight
+
+Build the freight office after your first run. Press **Shift 2** at the station or open **Freight → Pull a car**. The [ready track](docs/ready-tracks.jpg) has six cars, two for each town. The bright car at the right end of each track can leave today. Compare the market today and tomorrow, then check which load would finish a request with your passengers.
+
+- Click a track or press **1**, **2** or **3**, then **Return** to book its end car. The freight fare on the board includes a $12 bonus.
+- To uncover a buried load, drag an end car to a different track. You can also choose the source track and then the destination. Each track holds three cars. You get one move per departure, reducing the bonus to $8. Press **U** to undo before departure.
+- Try booking Red Bluff passengers on day two. [Move the Cottonwood car from track 2 to track 3](docs/ready-move.jpg) and couple the Red Bluff car you uncovered. The other Cottonwood car is ready for tomorrow.
+- Changing the freight destination releases the selected car. Standard freight is always available. A departure keeps the new layout and removes only a coupled car earning the bonus. You can save between moves and finish after the dedication.
+
+Send all six and press **T** to see the [brass engine on the freight office](docs/ready-brass.jpg). The later switching yard has its own longer puzzles.
+
 ### Drive No. 7
 
 Book both cars, then press [**4 · Drive**](docs/drive-local.jpg). The crew fills the tender. If it’s already full, choose **3 · Drive**. The button names the destination. For an automatic ride, fill the tender first and choose **4** for the local or **Shift 4** for available routes. Special photography and donation trips keep their own controls.

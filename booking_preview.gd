@@ -35,6 +35,10 @@ func build(desk, car: int):
 		prompt = "%s already booked for %s. Point at a row or use ↑ and ↓ to preview the full train."%[s.TASKS[1-kind],s.TOWNS[other]]
 	var info = ui.label(left,prompt,17,ui.INK)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var siding_button: Button
+	if kind==1 and s.siding.open(s):
+		var offer := "Pull a car    /    2    •    +$%d bonus    •    %d cars left"%[s.siding.premium(),s.siding.left()]
+		siding_button = ui.button(left,offer,ui.open.bind("siding"),ui.RED)
 	for i in 3:
 		var town: String = s.TOWNS[i]
 		var line := "%s     •     %s     +$%d"%[town,s.request(kind,i),s.fare(kind,i)]
@@ -62,6 +66,7 @@ func build(desk, car: int):
 		ui.label(left,"    %d / 3    •    %s"%[count,caption],15,ui.INK)
 	links.append_array(picks)
 	links.append_array(doubles)
+	if siding_button: links.append(siding_button)
 	var right := VBoxContainer.new()
 	add_child(right)
 	right.add_theme_constant_override("separation",8)

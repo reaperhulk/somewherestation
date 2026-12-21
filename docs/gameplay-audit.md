@@ -42,6 +42,12 @@ I repeated the audit with the new charter. Nine highest-fare locals reached the 
 
 The highest fare rotation remains predictable. A through service is usually the obvious choice once its second town needs a lamp. There’s little reason to take the shorter trip beyond time saved. Stopping on a mark could itself become repetitive. The next design test is whether choosing which cars to take, where to put them and which town to visit first makes a second run interesting.
 
+## Ready track
+
+The first freight office now has six cars in three sidings. Choosing a car exposes the one behind it. Moving a car first gives up $4 of today’s bonus. One path through the first decision is to sacrifice $4 to reach Red Bluff’s $6 market, completing a request for a coach already going west. The board previews the stamp before booking. The reward for emptying the sidings is a brass locomotive on the freight office roof.
+
+I compared six consecutive pulls starting on day two. Counting just market and siding bonuses, the highest total was $104. Move the end car from track 2 to 3 and pull from 2, 1, 1, 1, 3, 3. The best total with no opening move was $96. This adds a decision about positioning, but the winning sequence still follows all six markets. A fixed layout can be solved once. The next economic test should measure whether the cargo a player chooses today can change demand tomorrow.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

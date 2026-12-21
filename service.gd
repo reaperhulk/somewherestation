@@ -40,6 +40,7 @@ var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
 var funds := 0
 var level := 0
+var siding := preload("res://ready_track.gd").new()
 # A punched ticket records every actual stop, including both platforms
 # on a through service. No second set of dates to reconcile on restore.
 var town_lamps := true
@@ -313,6 +314,7 @@ func fare(kind: int, town: int, receipt: Variant = null) -> int:
 		return 0
 	var base := 8+2*level + (6 if fair.built[kind] else 0)
 	var market := 5+kind if town==(day+kind)%3 else 0
+	var express := siding.pay(self,town) if kind==1 else 0
 	var gazette := district.PREMIUM if kind==1 and district.printed[town]==7 else 0
 	var postage := POSTAGE if kind==0 and carries_mail(town) else 0
 	var reading := library.bonus(town) if kind==0 and district.pledge<0 else 0
@@ -320,11 +322,12 @@ func fare(kind: int, town: int, receipt: Variant = null) -> int:
 	if receipt!=null:
 		receipt[label] = base
 		if market: receipt[("Passenger" if kind==0 else "Freight")+" market day"] = market
+		if express: receipt["Ready track"] = express
 		if gazette: receipt["Gazette freight"] = gazette
 		if postage: receipt["Postage"] = postage
 		if reading: receipt["Library reading"] = reading
 		if guest: receipt["Hotel departure"] = guest
-	return base+market+gazette+postage+reading+guest
+	return base+market+express+gazette+postage+reading+guest
 
 func room_pay(passenger: int, freight: int) -> int:
 	if district.pledge>=0 or album.selected>=0: return 0
@@ -382,6 +385,7 @@ func next_day(key: int):
 	if register.theatre.started:
 		future.register.theatre.deliver(self,key/3,key%3,[])
 	future.charter.deliver(future,key/3,key%3,[])
+	future.siding.depart(siding.pay(self,key%3)>0)
 	future.day += 1
 	return future
 
@@ -391,6 +395,7 @@ func charter_copy():
 	future.level = level
 	future.funds = funds
 	future.stamps = stamps.duplicate()
+	future.siding.restore(siding.pack(),manifest[1],day)
 	future.town_lamps = town_lamps
 	future.register.punches = register.punches.duplicate()
 	future.charter.held = charter.held.duplicate()
@@ -422,6 +427,7 @@ func select(kind: int,town: int) -> bool:
 		district.cancel()
 	if manifest[kind]!=town and reminder(1)>=0:
 		penciled.clear()
+	if kind==1 and manifest[1]!=town: siding.booked = -1
 	manifest[kind] = town
 	done |= 1<<kind
 	return true
@@ -589,6 +595,13 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		last_report = "A note from "+writer+"    •    Read it in the Log."
 	if notes.is_empty():
 		notes.append(last_report)
+	siding.depart(charges.has("Ready track"))
+	if charges.has("Ready track"):
+		if siding.left():
+			notes.append("Ready track    •    %d cars left at the freight office"%siding.left())
+		else:
+			last_report = "Six cars away! See the brass engine above the freight office with T."
+			notes.append(last_report)
 	if gifts: notes.append("Main Street    •    "+" and ".join(gifts)+(" lamps" if gifts.size()>1 else " lamp"))
 	if not knew_birds and birds.unlocked(self):
 		notes.append("Dr. Chen has a request    •    Shift B    /    Four Little Birds")
@@ -653,6 +666,7 @@ func improve() -> bool:
 		return false
 	funds -= COSTS[level]
 	last_report = "%s opened. Fares increased by $4 per trip."%PROJECTS[level]
+	if level==0: last_report = "Freight office opened. Shift 2 to pull your first car.    +$4 per trip"
 	if town_lamps and level==1: last_report = "General store opened. Drive Red Bluff freight to bring home a lamp.    +$4 per trip"
 	if town_lamps and level==2: last_report = "Copper Hotel opened. Red Bluff now takes passengers too.    +$4 per trip"
 	if planned_build(): penciled.resize(2)
@@ -665,6 +679,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	data.set_value("station","siding",siding.pack())
 	data.set_value("station","town_lamps",town_lamps)
 	data.set_value("station","service",[day,funds,level,done,quality])
 	data.set_value("station","manifest",manifest)
@@ -945,6 +960,8 @@ func try_restore(path: String) -> int:
 	var cornets = data.get_value("station","concert",[])
 	concert = cornets if stamps[2] and integers(cornets,8,0) and cornets.max()<=2 else []
 	manifest = chosen
+	siding = preload("res://ready_track.gd").new()
+	siding.restore(data.get_value("station","siding",[]),manifest[1],day)
 	penciled = []
 	var plan = data.get_value("station","penciled",[])
 	if integers(plan,3,0) and (plan[2]!=level or level>=3):

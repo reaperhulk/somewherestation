@@ -80,3 +80,25 @@ func show_fair(enabled: bool):
 	super.show_fair(enabled)
 	stalls_visible = enabled
 	if bunting: bunting.visible = enabled
+
+# A brass locomotive cutout on the false front, batched with the shop.
+func brass_engine():
+	var base := Vector3(SHOP_X[0],2.962,-1.04)
+	part(base,Vector3(1.74,.094,.16),IRON)
+	part(base+Vector3(0,.19,0),Vector3(1.52,.055,.07),BRASS)
+	for x in [-.57,-.31,-.05,.37,.58]:
+		var d := .24 if x<0 else .155
+		part(base+Vector3(x,.14,0),Vector3(d,.08,d),BRASS,Vector3(PI/2,0,0),1)
+		part(base+Vector3(x,.14,.044),Vector3(d*.58,.025,d*.58),IRON,Vector3(PI/2,0,0),1)
+	part(base+Vector3(.19,.336,0),Vector3(.94,.218,.11),BRASS)
+	part(base+Vector3(-.49,.411,0),Vector3(.414,.368,.10),BRASS)
+	part(base+Vector3(-.49,.45,.054),Vector3(.215,.19,.022),IRON)
+	part(base+Vector3(-.49,.616,0),Vector3(.536,.055,.156),BRASS)
+	part(base+Vector3(.49,.538,0),Vector3(.137,.218,.09),BRASS)
+	part(base+Vector3(.49,.662,0),Vector3(.215,.076,.116),BRASS)
+	part(base+Vector3(.012,.48,0),Vector3(.184,.137,.084),BRASS)
+	for x in [-.57,-.31,-.05]:
+		part(base+Vector3(x,.12,.067),Vector3(.057,.028,.057),BRASS,Vector3(PI/2,0,0),1)
+	part(base+Vector3(-.31,.12,.089),Vector3(.59,.023,.021),BRASS)
+	part(base+Vector3(.748,.131,0),Vector3(.044,.193,.118),BRASS,Vector3(0,0,.63))
+	part(base+Vector3(-.49,.45,.073),Vector3(.027,.21,.014),BRASS)

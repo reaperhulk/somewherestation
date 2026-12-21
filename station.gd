@@ -1091,6 +1091,7 @@ func act(i):
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
 	var previous_casks: int = service.cider.filled()
+	var cars_left: int = service.siding.left()
 	var old_lamps: int = service.lamp_mask()
 	var previous_recipes: int = service.fair.recipes
 	var previous_quilts: int = service.quilt.given
@@ -1126,6 +1127,7 @@ func act(i):
 			reset_view()
 		planting = service.garden.changed
 		construction = previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		if cars_left and not service.siding.left(): construction = true
 		if service.town_lamps and service.level in [1,2,3] and old_lamps!=service.lamp_mask():
 			construction = true
 		if bluff and bluff.rack: bluff.rack.stop()
@@ -1165,6 +1167,7 @@ func build_shop(level: int):
 	town.add_child(shop)
 	for i in range(1,mini(level,3)+1):
 		shop.storefront(i)
+	if level>0 and not service.siding.left(): shop.brass_engine()
 	if level<4 and service.town_lamps:
 		shop.street_lamps(service.lamp_mask())
 	if level==4:
@@ -1715,6 +1718,12 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="siding":
+			desk.sheet.get_child(-1).key(event.keycode)
+			return
+		if desk.page in ["","freight"] and event.keycode==KEY_2 and (event.shift_pressed or desk.page=="freight") and not moving and desk.controls.visible and service.siding.open(service):
+			desk.open("siding")
+			return
 		if desk.page in ["","bookplate"] and at_porch() and event.keycode==KEY_R and not event.alt_pressed and not event.is_command_or_control_pressed() and paper_porch.volumes:
 			if event.shift_pressed: paper_porch.play_trio(self)
 			else: paper_porch.toggle(self,true)

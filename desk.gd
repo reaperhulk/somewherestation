@@ -7,6 +7,7 @@ const HONEY = "ffca79"
 const RED = "963e27"
 var game
 var s
+const ReadyBoard = preload("res://ready_board.gd")
 const BookingPreview = preload("res://booking_preview.gd")
 var page := ""
 var line_plan := preload("res://line_plan.gd").new()
@@ -658,11 +659,16 @@ func update():
 		var phrase: int = game.nocturne.active
 		var title: String = "Home together" if phrase==game.nocturne.CODA else s.postmarks.rounds.TITLES[phrase]
 		hint = "Post Office Nocturne    /    "+title+"    •    Space to stop"
+	if not game.moving and s.done==3 and s.siding.pay(s,s.manifest[1]):
+		hint = "Ready track    +$%d included    •    4 to drive or 3 to fill the tender"%s.siding.premium()
+	elif not game.moving and not (s.done&3) and s.last_report.begins_with("Six cars away!"):
+		hint = s.last_report
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
 		var destination = s.manifest[i] if i<2 else -1
 		var task = s.TASKS[i]
+		if i==1 and destination<0 and s.siding.open(s) and s.level<4: task += "\nShift 2 · Sidings"
 		if i==2:
 			task = "Tender full" if s.done&4 else "Fill tender"
 			actions[i].disabled = game.moving or bool(s.done&4)
@@ -849,6 +855,11 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"siding":
+			heading("Freight office    /    Ready track")
+			var ready_board := ReadyBoard.new()
+			sheet.add_child(ready_board)
+			ready_board.build(self)
 		"playbill":
 			s.players.page(self)
 		"reviews":
@@ -1574,7 +1585,7 @@ func open(which: String):
 	var choices := []
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
-		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
+		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
 		if page in ["town","press_run","window_trains","birds","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
@@ -2054,6 +2065,7 @@ func booking(kind: int):
 		label(sheet,"    %d / 3    •    %s"%[mini(s.stamps[i],3),caption],14,INK)
 	if kind==1 and s.scales.next(s)>=0:
 		button(sheet,"Freight scales    /    Y    •    %d of 9 labels"%s.scales.count(),open_scales)
+	if kind==1 and s.siding.open(s): button(sheet,"Pull a car    /    2    •    Ready track",open.bind("siding"),RED)
 	loading_view = button(sheet,loading_caption(),toggle_loading,INK)
 	button(sheet,"Back",close,INK)
 
@@ -2213,8 +2225,9 @@ func toggle_loading():
 	game.update_view()
 	loading_view.text = loading_caption()
 
-func reserve(kind: int, destination: int):
+func reserve(kind: int, destination: int, track := -1):
 	if not game.moving and s.select(kind,destination):
+		if kind==1 and track>=0 and s.siding.end(track)==destination: s.siding.booked = track
 		game.loading[kind].begin()
 		game.play_effect(preload("res://audio/clack.wav"))
 		close()
