@@ -165,11 +165,20 @@ func reading_route(ui,letters,booked: int) -> Array:
 		return row
 	if count==6:
 		if room.keeps.size()==3:
+			if room.lessons.size()==3:
+				var card: int = room.post.today(room,s.day)
+				if booked==card:
+					var ride_post := ticket_row(ui,"The Picture Post",room.post.days.size(),6,room.LINES[card],card)
+					ride_post.append(true)
+					return ride_post
+				if room.post.days:
+					var clue := "Match the drawings" if room.post.days.size()<6 else "Today’s picture fare    •    +$6"
+					return ["The Picture Post",room.post.days.size(),6,"picture_post",clue,"pass"]
 			if booked in room.lesson_options():
 				var train_row := ticket_row(ui,"School by Rail",room.lessons.size(),3,room.LINES[booked],booked)
 				train_row.append(true)
 				return train_row
-			var plan := "Send a teacher and supplies" if room.lessons.size()<3 else "Read all three lessons"
+			var plan := "Send a teacher and supplies" if room.lessons.size()<3 else "Open The Picture Post    •    P"
 			return ["School by Rail",room.lessons.size(),3,"rail_school",plan,"pass"]
 		var choices: Array = room.return_options()
 		if booked in choices:

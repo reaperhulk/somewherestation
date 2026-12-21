@@ -2448,6 +2448,70 @@ func check_rail_school(room,path: String):
 	assert(ui.page=="keeps")
 	ui.close()
 	await check_class_views(room)
+	await check_picture_post(room,path)
+
+func check_picture_post(room,path: String):
+	var s = ui.s
+	var post = room.post
+	var stories = ui.notes.stories
+	var seen := {}
+	ui.open("rail_school")
+	case_key(KEY_P)
+	assert(ui.page=="picture_post")
+	for i in 7:
+		var key: int = post.today(room,s.day)
+		var answer: int = room.SCHOOL_FARES.find(key)
+		assert(answer>=0)
+		if i<6:
+			assert(not seen.has(key))
+			seen[key] = true
+		var original: Array = s.manifest.duplicate()
+		case_key(KEY_1+(answer+1)%6)
+		assert(ui.page=="picture_post" and not ui.picture_hint.is_empty() and s.manifest==original)
+		if i==0: await capture("picture-clue")
+		case_key(KEY_1+answer)
+		assert(ui.page=="pass_trips" and ui.pass_key==key and ui.shelf_trip)
+		if i==0:
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="picture_post" and ui.picture_hint.is_empty())
+			case_key(KEY_1+answer)
+		press("Book both")
+		press("Fill tender")
+		assert(s.save_game(path,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(path)==1 and copy.register.proof.press.copy_61.room.post.days==post.days)
+		var pin: Array = stories.railway({"s":copy,"branch_jobs":ui.branch_jobs})
+		assert(pin[0]=="The Picture Post" and pin.slice(6)==[room.LINES[key],key,true])
+		ui.close()
+		stories.resume(ui)
+		var quote: int = s.quote()
+		press("Scenic ride")
+		game._process(46.)
+		assert(s.register.total(0)==quote and room.dispatch_return==-1)
+		assert(s.register.entries[0].charges.get("Picture Post",0)==(6 if i==6 else 0))
+		assert(post.days.size()==mini(i+1,6))
+		stories.resume(ui)
+		assert(ui.page=="picture_post")
+		if i==5: await capture("picture-daily")
+	assert(seen.size()==6)
+	var saved: Array = post.days.duplicate()
+	var bad: Array = saved.duplicate()
+	bad[2] = bad[1]
+	post.restore(room,s,bad)
+	assert(post.days.is_empty())
+	post.restore(room,s,saved)
+	assert(post.days==saved)
+	var daily: int = post.today(room,s.day)
+	for pair in 9:
+		var receipt := {}
+		s.pair_quote(pair/3,pair%3,receipt)
+		assert(receipt.get("Picture Post",0)==(6 if pair==daily else 0))
+	assert(s.save_game(path,1)==OK)
+	var restored = preload("res://service.gd").new()
+	assert(restored.try_restore(path)==1 and restored.register.entries[0].charges["Picture Post"]==6)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="rail_school")
+	ui.close()
 
 func check_class_views(room):
 	var views = game.view_book

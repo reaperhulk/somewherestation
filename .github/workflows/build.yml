@@ -180,6 +180,8 @@ jobs:
             build/school-lessons.png
             build/homework-*.png
             build/study-*.png
+            build/picture-clue.png
+            build/picture-daily.png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png

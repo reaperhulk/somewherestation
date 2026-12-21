@@ -304,6 +304,10 @@ func room_pay(passenger: int, freight: int) -> int:
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
 	var paper := room_pay(passenger,freight)
+	var room = register.proof.press.copy_61.room
+	var postal := 0
+	if room.post.days.size()==6 and district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3):
+		if passenger*3+freight==room.post.today(room,day): postal = room.post.FEE
 	var tour := show_bonus(passenger,freight)
 	var wire_pay := wire_bonus(passenger,freight)
 	var ink := print_bonus(passenger,freight)
@@ -315,6 +319,7 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var sky := stars.reward(observation(passenger,freight))
 	var cask: int = cider.FEE if cider.rides(self,passenger,freight) else 0
 	if receipt!=null:
+		if postal: receipt["Picture Post"] = postal
 		if paper: receipt["Reading room"] = paper
 		if cask: receipt["Cider order"] = cask
 		if sale: receipt["Makers’ market"] = sale
@@ -326,7 +331,7 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		if relay: receipt["Signal line"] = relay
 		if sky: receipt["Star club"] = sky
 		if flowers: receipt["Platform garden"] = flowers
-	return tickets+paper+tour+wire_pay+ink+flowers+sky+relay+parcel+gift+sale+cask
+	return tickets+paper+postal+tour+wire_pay+ink+flowers+sky+relay+parcel+gift+sale+cask
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -722,6 +727,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","traveling_press",[proof.press.dates,proof.press.solved])
 			var copy_61 = proof.press.copy_61
 			if copy_61.room.host>=0: data.set_value("station","reading_room",[copy_61.room.host,copy_61.room.days])
+			if copy_61.room.post.days: data.set_value("station","picture_post",copy_61.room.post.days)
 			if copy_61.room.lessons: data.set_value("station","rail_school",copy_61.room.lessons)
 			if copy_61.room.keeps: data.set_value("station","keeps",copy_61.room.keeps)
 			if copy_61.room.shelf: data.set_value("station","traveling_shelf",copy_61.room.shelf)
@@ -860,6 +866,7 @@ func try_restore(path: String) -> int:
 	register.proof.press.copy_61.room.restore_shelf(self,data.get_value("station","traveling_shelf",[]))
 	register.proof.press.copy_61.room.restore_keeps(self,data.get_value("station","keeps",[]))
 	register.proof.press.copy_61.room.restore_lessons(self,data.get_value("station","rail_school",[]))
+	register.proof.press.copy_61.room.post.restore(register.proof.press.copy_61.room,self,data.get_value("station","picture_post",[]))
 	funds = state[1]
 	level = state[2]
 	bluff_street = preload("res://bluff_street.gd").new()

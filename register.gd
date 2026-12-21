@@ -128,11 +128,17 @@ func valid(row: Variant, today: int) -> bool:
 	for i in 2:
 		if not row.pair[i] is int or row.pair[i] not in range(3) or not valid_text(row.loads[i],64):
 			return false
-	if not row.charges is Dictionary or row.charges.size()>MAX_CHARGES or not row.charges.has_all(["Passengers","Freight"]):
+	if not row.charges is Dictionary or not row.charges.has_all(["Passengers","Freight"]):
+		return false
+	var ordinary: int = row.charges.size()
+	if row.charges.has("Picture Post"):
+		if row.charges["Picture Post"]!=preload("res://picture_post.gd").FEE: return false
+		ordinary -= 1
+	if ordinary>MAX_CHARGES:
 		return false
 	# Older rows still have a fifteen-line ceiling. The extra line is
 	# reserved for a paid subscription, never an arbitrary surcharge.
-	if row.charges.size()==MAX_CHARGES and row.charges.get("Reading room")!=preload("res://reading_room.gd").FEE:
+	if ordinary==MAX_CHARGES and row.charges.get("Reading room")!=preload("res://reading_room.gd").FEE:
 		return false
 	for key in row.charges:
 		if not valid_text(key,40) or not row.charges[key] is int or row.charges[key] not in range(1000):

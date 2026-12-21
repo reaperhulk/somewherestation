@@ -99,6 +99,7 @@ var first_button: Button
 var first_target := -1
 const PassTrips = preload("res://pass_trips.gd")
 var shelf_trip := false
+var picture_hint := ""
 var volume := 0
 var pass_target := ""
 var pass_key := -1
@@ -739,6 +740,7 @@ func close():
 
 func open(which: String):
 	if which!="pass_trips": shelf_trip = false
+	if which!="picture_post" or page!="picture_post": picture_hint = ""
 	if chair_music:
 		chair_music.stop()
 		chair_music = null
@@ -813,6 +815,9 @@ func open(which: String):
 		"proof": s.register.proof.page(self,proof_cells)
 		"reading_room": s.register.proof.press.copy_61.room.page(self)
 		"pepper": s.register.proof.press.copy_61.room.serial(self)
+		"picture_post":
+			var room = s.register.proof.press.copy_61.room
+			room.post.page(self,room)
 		"rail_school": s.register.proof.press.copy_61.room.school_page(self)
 		"keeps": s.register.proof.press.copy_61.room.keeps_page(self)
 		"shelf": s.register.proof.press.copy_61.room.shelf_page(self)

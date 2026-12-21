@@ -310,6 +310,9 @@ func accepts(key: int) -> bool:
 func move_book(s,entry: Dictionary):
 	if bylines.size()!=3 or s.day<=bylines.back() or s.album.selected>=0 or s.district.pledge>=0: return
 	var key: int = entry.pair[0]*3+entry.pair[1]
+	if key==dispatch_return and lessons.size()==3:
+		post.deliver(self,s,entry,key)
+		return
 	if key==dispatch_return and key in lesson_options() and entry.train==LINES[key]:
 		lessons.append([s.day,key])
 		entry.notes.append("School by Rail    •    %s to %s    /    %s to %s"%[class_for(key/3)[0],s.TOWNS[key/3],class_for(key%3)[1],s.TOWNS[key%3]])
@@ -439,6 +442,7 @@ const WORKSHOPS := {
 }
 const SCHOOL_FARES := [1,2,3,5,6,7]
 var lessons := []
+var post := preload("res://picture_post.gd").new()
 
 func class_for(town: int) -> Array:
 	for row in keeps:
@@ -515,4 +519,5 @@ func school_page(ui):
 		ui.sheet.add_child(links)
 		for site in 3:
 			ui.button(links,"%d   %s"%[site+1,ui.s.TOWNS[site]],inspect_class.bind(ui,site),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(ui.sheet,"The Picture Post    /    P",ui.open.bind("picture_post"),ui.RED)
 	ui.button(ui.sheet,"One to Keep    /    Esc",ui.open.bind("keeps"),ui.INK)
