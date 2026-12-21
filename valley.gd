@@ -40,7 +40,12 @@ func elevation(x: float,z: float) -> float:
 	var cut := -BED*(1-smoothstep(0.68,1.82,bank))
 	var ridge := maxf(0,maxf(-z-6.4,absf(x)-12.2)-maxf(z+3,0)*0.58)
 	var hill := clampf(ridge*0.66+n*0.45,0,1.2)
-	return rough*(0.28+0.5*n+hill*1.22)*smoothstep(1,2.5,bank)-cut-0.012
+	var height := rough*(0.28+0.5*n+hill*1.22)*smoothstep(1,2.5,bank)-cut-0.012
+	# Level the small turnout for the refreshment cart above the trestle.
+	if x< -3.8 and x> -7.95 and z>7.9:
+		var pad := (1.-smoothstep(1.2,2.07,absf(x+5.87)))*smoothstep(7.9,8.65,z)
+		return lerpf(height,.252,pad)
+	return height
 
 func vertex_at(col: int,row: int) -> Vector3:
 	var x := clampf(col*0.25-16,-16,16)

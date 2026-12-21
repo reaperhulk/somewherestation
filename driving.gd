@@ -28,6 +28,8 @@ var destination := "Depot"
 const Flags = preload("res://flag_stops.gd")
 var flags := Flags.new()
 var pass_button: Button
+const Cream = preload("res://cream_run.gd")
+var dairy: Cream
 var rider: Button
 const Cast = preload("res://seed_cast.gd")
 var seed_button: Button
@@ -155,11 +157,29 @@ func launch():
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
+	begin_delivery()
 	set_lever(Lever.POWER)
 	instruments()
 	game.journey = clock_at(metres)
 	game.update_view()
 	if seed_start and not automatic: sow()
+
+func begin_delivery():
+	var s = game.service
+	var place: int = s.TOWNS.find(destination) if line else s.register.entries[0].pair[1]
+	if flags.calls or not Cream.available(s,place) or target-metres<23.: return
+	dairy = Cream.new()
+	buttons.get_parent().add_child(dairy)
+	buttons.get_parent().move_child(dairy,1)
+	dairy.begin(place,line.route if line else game.path,game.PARKED,metres,target)
+	offset_top = -222
+
+func clear_delivery():
+	if not dairy: return
+	dairy.hide()
+	dairy.queue_free()
+	dairy = null
+	offset_top = -159
 
 func sow():
 	if junction or cast_seeds or not seed_button.visible or metres>=Cast.END: return
@@ -268,6 +288,7 @@ func advance(delta: float) -> float:
 			for i in 3: buttons.get_child(i).disabled = false
 			destination = second_town
 			target = line.second_stop
+			begin_delivery()
 			set_lever(Lever.POWER)
 			scale_line.show()
 			instruments()
@@ -282,10 +303,12 @@ func advance(delta: float) -> float:
 	if lever!=Lever.BRAKE and speed>0.:
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
-	var a: float = [1.65,-.44,-resistance][lever]
+	var a: float = [1.65,-.16,-resistance][lever]
 	var next := clampf(speed+a*delta,0.,LIMIT)
 	var changing := (next-speed)/a
+	var before := metres
 	metres += (speed+next)*.5*changing+next*(delta-changing)
+	if dairy: dairy.sample_speed(before,metres,speed,next)
 	speed = next
 	if flags.calls:
 		var gap := aim_distance()-metres
@@ -300,6 +323,7 @@ func advance(delta: float) -> float:
 	if remaining>0. and remaining-speed*speed/(2.*resistance)<-TOLERANCE:
 		# Keep the second platform playable after the crew rescues the first.
 		if selected==2 and not second_leg:
+			clear_delivery()
 			crew_braking = true
 			for i in 3: buttons.get_child(i).disabled = true
 			scale_line.hide()
@@ -313,12 +337,18 @@ func advance(delta: float) -> float:
 		var precise := lever==Lever.BRAKE and absf(remaining-speed*speed/(2.*resistance))<=TOLERANCE
 		var end := clock_at(target)
 		var s = game.service
+		var extra := ""
 		if precise:
+			if dairy: extra = dairy.deliver(s)
 			var charges: Dictionary = s.register.entries[0].charges
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+TIP
 			s.funds += TIP
 			game.store_progress()
 		var result := "Smooth stop at %s    •    +$%d"%[destination,TIP] if precise else "Crew secured the train"
+		if dairy:
+			if extra: result = extra+"    •    Stop +$%d"%TIP
+			elif precise: result += "    /    Try 55% in green for "+Cream.STOCK[dairy.town]
+			clear_delivery()
 		if selected==2 and not second_leg:
 			unload(result)
 			return end
@@ -357,6 +387,14 @@ func instruments():
 	elif flags.picked and speed==0. and lever==Lever.BRAKE:
 		label.text = flags.picked+"    /    ↑ to depart"
 	report.text = "%s    •    %.1f yd/s    •    %.1f yd left"%[["Power","Coast","Brake"][lever],speed,left]
+	if dairy:
+		var ingredient: String = Cream.STOCK[dairy.town].capitalize()
+		var score := roundi(dairy.hits*100./Cream.SAMPLES)
+		if dairy.hits>=dairy.NEED and aim>3.:
+			label.text = ingredient+" ready    •    Brake on gold at "+destination+" to deliver"
+		elif dairy.fraction<1. and aim>3.:
+			label.text = "Ice cream cart    /    "+ingredient+"    •    ↑ Power or → Coast in green"
+		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
 	scale_line.show_stop(left,stop)
 
 class BrakeLine extends Control:

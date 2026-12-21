@@ -42,6 +42,8 @@ var funds := 0
 var level := 0
 const Orders = preload("res://store_orders.gd")
 var store_orders := true
+# Ice cream cart supplies, completed batches, last flavor.
+var churn := [0,0,0]
 var meadow := [-1,-1,-1,-1,-1,-1]
 var siding := preload("res://ready_track.gd").new()
 # A punched ticket records every actual stop, including both platforms
@@ -699,6 +701,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
 	data.set_value("station","store_orders",store_orders)
+	if churn[0] or churn[1]: data.set_value("station","churn",churn)
 	if meadow.max()>=0: data.set_value("station","meadow",meadow)
 	data.set_value("station","siding",siding.pack())
 	data.set_value("station","town_lamps",town_lamps)
@@ -984,6 +987,8 @@ func try_restore(path: String) -> int:
 	concert = cornets if stamps[2] and integers(cornets,8,0) and cornets.max()<=2 else []
 	manifest = chosen
 	siding = preload("res://ready_track.gd").new()
+	churn = [0,0,0]
+	preload("res://cream_run.gd").restore(self,data.get_value("station","churn",[]))
 	meadow.fill(-1)
 	var plants = data.get_value("station","meadow",[])
 	if integers(plants,6,-1) and plants.max()<3 and 6-plants.count(-1)<day:

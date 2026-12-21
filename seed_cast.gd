@@ -27,6 +27,7 @@ func begin(engine):
 	game.desk.add_child(self)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	cab.buttons.hide()
+	if cab.dairy: cab.dairy.hide()
 	cab.scale_line.hide()
 	cab.offset_top = -119
 	cab.buttons.get_parent().add_child(row)
@@ -125,7 +126,8 @@ func leave():
 	if cab.cast_seeds!=self: return
 	if elapsed>=0.: grow()
 	cab.cast_seeds = null
-	cab.offset_top = -159
+	cab.offset_top = -222 if cab.dairy else -159
+	if cab.dairy: cab.dairy.show()
 	cab.buttons.show()
 	row.hide()
 	row.queue_free()

@@ -80,6 +80,14 @@ The player can read the next load and its destination in the cab. Passing the fi
 
 Playtest whether a player can describe what they gave up and why. Check whether they plan a split ticket intentionally once they understand the choice, especially when the alternative is a branch lamp.
 
+## Driving after the last stamp
+
+Flag pickups end when the nine town projects are finished. At that point most single-stop drives rewarded full power followed by one well-timed brake. The ice cream cart gives the player a reason to look ahead and coast. The track's curvature sets the pace. A smooth stop always earns its normal tip. The optional delivery also needs 44 of 80 distance samples inside the speed band.
+
+A test driver that kept full power until braking earned the tip and scored zero green samples. With longer coasting and a pause of at least 0.8 seconds between corrections, the driver earned cream with six changes, ice with four and honey with four before the final brake. Both legs of the Valley Limited can count. These are scripted tests. Check with players whether they can follow the band and still spend time looking out of the cab.
+
+The last supplier chooses the recipe. Changing the order gives a visible reason to plan another round, though the challenge repeats once every flavor has been seen.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

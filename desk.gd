@@ -675,6 +675,11 @@ func update():
 			var stops := PackedStringArray()
 			for call in flags: stops.append(s.TOWNS[call.town])
 			hint = "4 to drive    •    Stop for one extra pickup    /    "+" or ".join(stops)+" stamp"
+	if game.cream_cart and not game.moving and game.focus==game.Cart.CENTER:
+		var needed := PackedStringArray()
+		for town in 3:
+			if not (s.churn[0] & (1<<town)): needed.append(s.TOWNS[town]+" "+game.Driving.Cream.STOCK[town])
+		hint = "Ice cream cart    /    Drive for "+", ".join(needed)+"    •    Batches %d"%s.churn[1]
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -1209,6 +1214,8 @@ func open(which: String):
 			sheet.add_child(top)
 			button(top,"Whole railway    /    Home",view.bind(game.whole_line),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(top,"Favorite views    /    7–9",open.bind("favorites")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.cream_cart and not game.moving:
+				button(top,"Ice cream cart",view.bind(game.cart_view))
 			if game.wildflowers and not game.moving:
 				button(top,"Wildflowers",view.bind(game.flower_view))
 			var cards := HBoxContainer.new()

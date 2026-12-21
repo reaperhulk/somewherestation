@@ -104,6 +104,16 @@ Try a split ticket on day one. Book **Marta for Red Bluff** and **fence posts fo
 
 Only local drives with different towns and a fresh half of a request get these stops. An existing half still waits for its matching ticket. Taking a branch for a lamp and running the local for a pickup can lead to different building plans. A missed flag leaves the ordinary deliveries intact.
 
+### The depot ice cream cart
+
+A town with three stamps can supply the depot. Take **Drive** to Red Bluff for honey, Cottonwood for cream or Silver Bend for ice. A through service can bring supplies from both stops. On the local the freight ticket sets the ingredient, and flag pickups take priority.
+
+Watch the [green band in the cab](docs/cream-coast.jpg). The gold dot shows your speed. Read the band from left to right. Use **↑ Power** when it rises and **→ Coast** as it falls. A short touch of **Space** followed by **→** helps on a sharp bend. Stay in green for 55% of the marked distance and brake on gold at the platform. Full power alone runs too fast even on the straights.
+
+After the first delivery, check **Views → Ice cream cart** to see what's missing. All three ingredients open [the striped awning by the trestle](docs/cream-cart.jpg) and pay $18. The last delivery sets the flavor and the stripe color. Try finishing the next batch with a different town. Check the Log for a note from a customer. The cart stays open and can earn another $18 for each new batch.
+
+In paired 960 × 540 Linux software Vulkan captures of the open cart, toggling the cart added six camera draws on each preset. Skipping the small sphere shadows cut the additional shadow draws from 3 to 2 on Eco, 6 to 4 on Balanced and 11 to 8 on Ultra. The cart hides lettering and rounded details beyond 12 units, then hides the remaining structure beyond 26. The measurements describe work submitted in this close-up. They do not predict Apple GPU frame times.
+
 ### The wildflower bank
 
 Book both cars and press **Q** to depart with a packet of seeds. At the creek switch, choose your line first. You can also choose **Seeds** just after taking the controls in Drive. The passengers bring poppies from Red Bluff, sunflowers from Cottonwood or blue flax from Silver Bend.

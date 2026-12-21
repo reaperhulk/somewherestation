@@ -1407,7 +1407,24 @@ func flower_view():
 	update_view()
 	desk.update()
 
+const Cart = preload("res://cream_cart.gd")
+var cream_cart: Cart
+
+func cart_view():
+	reset_view()
+	focus = Cart.CENTER
+	distance = 4.98
+	yaw = -.25
+	pitch = .34
+	update_view()
+	desk.update()
+
 func refresh():
+	if not moving and (service.churn[0] or service.churn[1]) and (not cream_cart or cream_cart.stock!=service.churn):
+		if cream_cart: cream_cart.free()
+		cream_cart = Cart.new()
+		add_child(cream_cart)
+		cream_cart.build(service.churn)
 	if not moving and service.meadow.max()>=0: plant_bank()
 	if street and not moving: street.dress_fair(service.fair.flags)
 	if not moving: scenery.counter.punch(service.register)
@@ -3903,6 +3920,7 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if cream_cart and camera.position.distance_squared_to(Cart.CENTER)<144.: cream_cart.greet(delta)
 	if wildflowers and camera.position.distance_squared_to(Bank.CENTER)<324.:
 		wildflowers.flutter(scenery.valley,delta)
 	if street and street.visiting>=0: street.advance(delta)

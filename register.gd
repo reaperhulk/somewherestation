@@ -145,6 +145,9 @@ func valid(row: Variant, today: int) -> bool:
 	if row.charges.has("Ready track"):
 		if row.charges["Ready track"] not in [8,12]: return false
 		ordinary -= 1
+	if row.charges.has("Ice cream cart"):
+		if row.charges["Ice cream cart"]!=preload("res://cream_run.gd").REWARD: return false
+		ordinary -= 1
 	if row.charges.has("Smooth stop"):
 		var tip: int = preload("res://driving.gd").TIP
 		if row.charges["Smooth stop"]!=tip and not (row.get("train") in ["limited","canyon"] and row.charges["Smooth stop"]==2*tip): return false
