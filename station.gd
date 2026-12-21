@@ -803,6 +803,23 @@ func homework_at() -> int:
 			if homework[town] and focus.is_equal_approx(homework[town].aim()): return town
 	return -1
 
+# The back wall at Silver Bend covers the frame at this specific angle.
+# Keep the full valley for a raised desk, an orbit or a wider composition.
+var valley_far := 0.
+
+func fit_homework():
+	var short_view := (homework[2]!=null and not moving and not follow
+		and paper_porch!=null and paper_porch.host!=2 and desk.controls.visible
+		and focus.is_equal_approx(homework[2].aim()) and is_equal_approx(distance,1.02)
+		and is_equal_approx(pitch,.124) and absf(angle_difference(yaw,homework[2].rotation.y+.135))<.00001
+		and is_equal_approx(get_viewport().get_visible_rect().size.aspect(),16./9.))
+	if short_view and not valley_far and camera.far>3.5:
+		valley_far = camera.far
+		camera.far = 3.5
+	elif not short_view and valley_far:
+		camera.far = valley_far
+		valley_far = 0.
+
 func homework_view(town: int):
 	if moving or not homework[town]: return
 	reset_view()
@@ -3680,6 +3697,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
+	if valley_far or homework[2]: fit_homework()
 	fit_drivers()
 	fit_band()
 	fit_displays()

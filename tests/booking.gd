@@ -2506,11 +2506,20 @@ func check_class_views(room):
 			assert(views.slots[i]==favorites[town])
 			var tag := "raised" if town==site else "ground"
 			await capture("study-%s-%d"%[tag,town])
+			var limited: bool = tag=="ground" and town==2 and ui.controls.visible and is_equal_approx(root.get_visible_rect().size.aspect(),16./9.)
+			assert((game.camera.far==3.5)==limited)
 			if render and selected.has("study-%s-%d"%[tag,town]):
 				var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 				var triangles := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
 				print("STUDY %s %d   %d calls %d primitives"%[tag,town,calls,triangles])
-				if tag=="ground": await probe_study_depth(town)
+				if limited: await probe_study_depth(town)
+			if limited:
+				var full: float = game.valley_far
+				game.yaw += .1
+				game.update_view()
+				assert(game.camera.far==full and game.valley_far==0.)
+				case_key(KEY_7+i)
+				assert(game.camera.far==3.5)
 	views.restore(original)
 	room.keeps = collection
 	room.host = host
@@ -2520,7 +2529,9 @@ func check_class_views(room):
 
 func probe_study_depth(town: int):
 	var camera: Camera3D = game.camera
-	var original := camera.far
+	var original: float = game.valley_far
+	var full_calls := 0
+	var full_count := 0
 	var speed := Engine.time_scale
 	Engine.time_scale = 0.
 	var before: Image
@@ -2532,10 +2543,13 @@ func probe_study_depth(town: int):
 		var image := root.get_texture().get_image()
 		if not before:
 			before = image
+			full_calls = calls
+			full_count = triangles
 		else:
 			var delta := image.compute_image_metrics(before,false)
-			print("STUDY depth %d   %d calls %d primitives  max %.6f mean %.6f"%[town,calls,triangles,delta.max,delta.mean])
-	camera.far = original
+			print("STUDY depth %d   %d to %d calls   %d to %d primitives  max %.6f mean %.6f"%[town,full_calls,calls,full_count,triangles,delta.max,delta.mean])
+			assert(calls<full_calls and triangles<full_count and delta.max<=2. and delta.mean<.001)
+	camera.far = 3.5
 	Engine.time_scale = speed
 
 func check_trio(display):
