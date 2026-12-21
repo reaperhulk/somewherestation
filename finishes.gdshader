@@ -320,7 +320,7 @@ void vertex(){
 		if (INSTANCE_CUSTOM.x==38. || (INSTANCE_CUSTOM.w==80. && n.y<0.7)) {
 			// Use metres on the rim and the retaining boards below it.
 			bool posts = NORMAL.z>0.9 && !platform_cutaway;
-			object_p = vec3(metres.x,INSTANCE_CUSTOM.x==38. ? -2. : (posts ? -1. : -3.),p.y);
+			object_p = vec3(metres.x,INSTANCE_CUSTOM.x==38. ? -2. : (n.x>.9 ? -4. : (posts ? -1. : -3.)),p.y);
 			metres.y *= 2.6;
 		} else {
 			object_p.x = (VERTEX.x+0.5)*INSTANCE_CUSTOM.w;
@@ -772,6 +772,34 @@ void fragment(){
 			ALBEDO = mix(ALBEDO,vec3(0.037,0.026,0.021),fade*plate);
 			ALBEDO = mix(ALBEDO,vec3(0.095,0.072,0.055)+0.43*glint,fade*head);
 			ROUGHNESS -= 0.42*head*fade;
+		} else if (object_p.y< -3.5) {
+			// Both short ends of the boardwalk. The transverse planks
+			// bear on two longitudinal timbers tied at each joist.
+			float aa = max(pixel.x,pixel.y)*.5;
+			float fade = 1.-smoothstep(.012,.045,aa);
+			float gap = min(abs(y+.036),abs(y-.101));
+			float split = smoothstep(.001,.008+aa,gap);
+			float light = smoothstep(-.169,-.093,y);
+			ALBEDO *= (.51+.49*light)*mix(.93,.25+.75*split,fade);
+			if (y>.101) {
+				// Follow the unbroken outside plank to the track.
+				ALBEDO *= 1.+fade*(.17+.23*smoothstep(.158,.17,y));
+			} else if (fade>0.) {
+				// Align with the paired nail heads on the deck above.
+				float dx = abs(mod(x+1.58+.395,.79)-.395);
+				vec2 d = vec2(dx,abs(y+.035)-.068);
+				float edge = max(dx-.044,abs(y+.035)-.117+max(0.,dx-.024));
+				float plate = 1.-smoothstep(-aa,.002+aa,edge);
+				float r = length(d);
+				float washer = 1.-smoothstep(.021-aa,.024+aa,r);
+				float head = 1.-smoothstep(.012-aa,.014+aa,r);
+				vec3 iron = vec3(.057,.041,.03)*(.45+wear+smoothstep(-.009,.0,edge));
+				iron *= 1.-.63*washer;
+				iron += vec3(.31,.21,.12)*head*(.38+smoothstep(-.01,.01,d.y));
+				ALBEDO = mix(ALBEDO,iron,plate*fade);
+				ROUGHNESS = mix(ROUGHNESS,.53-.21*head,plate*fade);
+				METALLIC = .48*plate*fade;
+			}
 		} else {
 			// Two courses sit in the shade of the projecting cap.
 			float gap = abs(y+0.041);

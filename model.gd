@@ -1429,6 +1429,13 @@ func ticket_window():
 	part(Vector3(-3.882,2.242,4.1),Vector3(0.074,0.397,0.356),GREEN)
 	for i in 5:
 		part(Vector3(-3.932,2.107+i*0.065,4.1),Vector3(0.063,0.027,0.272),"59705a",Vector3(0,0,0.49),5)
+	# Jambs clear the tilted blades and the sill sits above the bay roof.
+	for side in [-1,1]:
+		part(Vector3(-3.923,2.242,4.1+.168*side),Vector3(.122,.368,.054),GREEN,Vector3.ZERO,5)
+		part(Vector3(-3.989,2.242,4.1+.168*side),Vector3(.01,.334,.014),"cd974e",Vector3.ZERO,5)
+	for y in [2.038,2.446]:
+		part(Vector3(-3.926,y,4.1),Vector3(.142,.04,.435),GREEN,Vector3.ZERO,5)
+		part(Vector3(-4.002,y,4.1),Vector3(.01,.016,.403),"dbad65",Vector3.ZERO,5)
 	west_gable()
 	for x in [-3.7,-2,0,1.7]:
 		for side in [-1,1]:
