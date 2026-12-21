@@ -467,7 +467,9 @@ Once a guest has joined the band, look for **6   Fountain train** at the depot o
 
 Ramón has folded a paper boat from a timetable. [Make three stops](docs/ramon-pool.jpg) at the red flag. Hold **Space** or the **Blow** button to extend the gold trail around the pool. Release when the tip is alongside the dock. To sail without timing a release, adjust the trail with **←** and **→** and press **Return**. **H** aims at the next dock. A miss leaves the boat where it stopped, ready for another try.
 
-Each landing saves. **Esc** returns to the square with [the boat in the fountain](docs/ramon-doctor.jpg). Reopen it to resume at the last dock. After all three stops, **Return** runs the clinic train if the project is still open and both cars are free. It brings Dr. Chen’s request straight to the desk. If you already have a booking, the button takes you back to the timetable. Replaying the boat never costs a fare or a day.
+The Diaz brothers follow the boat with their eyes. At the [last landing](docs/ramon-doctor.jpg), Ramón waves and his brother touches his hat. You can leave at any time.
+
+Each landing saves. **Esc** returns to the square with [the boat in the fountain](docs/ramon-keepsake.jpg). Reopen it to resume at the last dock. After all three stops, **Return** runs the clinic train if the project is still open and both cars are free. It brings Dr. Chen’s request straight to the desk. If you already have a booking, the button takes you back to the timetable. Replaying the boat never costs a fare or a day.
 
 ### Four Little Birds
 
@@ -2381,6 +2383,21 @@ To take the six comparison pictures, pause at the final reply with the following
 ```sh
 xvfb-run -a godot --fixed-fps 30 --audio-driver Dummy --resolution 960x540 -s tests/bandstand_budget.gd -- --integration
 ```
+
+### The fountain landing
+
+The sailing and landing cameras face away from the main railway. Hiding that board for those two shots left the original landing pixels unchanged on all three presets at 960 × 540. In the wider square a cliff still enters the frame, so the board returns as soon as you leave. The brothers share the square’s existing batches. Their heads turn during sailing and their arms come to rest after 1.94 seconds.
+
+I ran `tests/fountain_budget.gd` in place of `tests/bandstand_budget.gd` in the command above. These are Linux software Vulkan draw calls / submitted primitives with all nine town projects built. The second shot includes the cost of the new figures with the main board visible. These counts do not predict Mac frame rates.
+
+| Fountain view | Eco | Balanced | Ultra |
+| --- | ---: | ---: | ---: |
+| Landing at `d20cc4e` | 31 / 57,661 | 31 / 59,457 | 39 / 79,451 |
+| Landing with the wave | 23 / 26,020 | 23 / 26,020 | 29 / 36,372 |
+| Square at `d20cc4e` | 50 / 59,465 | 50 / 61,321 | 58 / 83,111 |
+| Square with the brothers | 50 / 61,489 | 50 / 63,345 | 58 / 85,839 |
+
+### Earlier scene measurements
 
 Before the Silver Bend expansion, commit `51627cd` recorded these draw calls and submitted primitives on Linux software Vulkan at 960 × 540 with all six apple crates in place. The sample uses nine stamps, the general store, both boards and hidden controls. Each preset settled for five frames with the game paused. Mac frame rates still need hardware testing.
 

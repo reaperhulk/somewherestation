@@ -90,6 +90,7 @@ func place_boat(s):
 		boat.make()
 	boat.sail(boat.PORTS[s.boat_ports])
 	boat.show()
+	if town: town.watch_pool(boat.position)
 
 var peaches: Node3D
 
@@ -129,6 +130,7 @@ func settle(s, dusk: float):
 	town = Plaza.new()
 	add_child(town)
 	town.populate(stage,waiting,guests)
+	if boat: town.watch_pool(boat.position)
 	town.display_score(s.concert)
 	light_windows(dusk)
 

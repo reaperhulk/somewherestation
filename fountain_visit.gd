@@ -21,6 +21,8 @@ var held := false
 var flight := 0.
 var duration := 0.
 var miss := ""
+var applause := -1.
+var scene_visible := true
 
 # A full Silver Bend booking always finishes the next project. Never
 # preempt a fare, photograph, pledge, reserved letter or penciled train.
@@ -74,6 +76,11 @@ func begin(g, i: int):
 	boat.make()
 	g.add_child(boat)
 	boat.sail(step)
+	g.bend_stop.town.watch_pool(boat.position)
+	# Both locked shots face away from the base board. The open
+	# square view on exit needs the foreground cliffs again.
+	scene_visible = g.scenery.visible
+	g.scenery.hide()
 	pier = Model.new()
 	g.add_child(pier)
 	for j in 5:
@@ -205,7 +212,19 @@ func launch():
 	game.desk_sound(preload("res://audio/atlas_bell.wav"),.9)
 	refresh()
 
+func salute(delta: float):
+	applause += delta
+	var a := smoothstep(0.,.42,applause)*(1.-smoothstep(1.17,1.74,applause))
+	var b := smoothstep(.17,.57,applause)*(1.-smoothstep(1.42,1.94,applause))
+	game.bend_stop.town.watch_pool(boat.position,a*(.91-.09*cos(applause*TAU*2.)),b)
+	if applause>=1.94:
+		applause = -1.
+		set_process(false)
+
 func _process(delta):
+	if applause>=0.:
+		salute(delta)
+		return
 	if held:
 		var phase := fposmod((wind if rising else 32.-wind)+delta*5.,32.)
 		rising = phase<16.
@@ -215,6 +234,7 @@ func _process(delta):
 	flight = minf(flight+delta,duration)
 	var t := flight/duration
 	boat.sail(step+wind*t*(2.-t),sin(t*PI*5.)*.15*(1.-t))
+	game.bend_stop.town.watch_pool(boat.position)
 	if flight<duration: return
 	duration = 0.
 	if on_target():
@@ -223,11 +243,13 @@ func _process(delta):
 		if stage>game.service.boat_ports:
 			game.service.boat_ports = stage
 			game.store_progress()
+		if stage==3: applause = 0.
 		game.desk_sound(game.CHECK_MARK)
 	else:
 		step = fposmod(step+wind,16.)
 		miss = "Try again.    "
 	boat.sail(step)
+	game.bend_stop.town.watch_pool(boat.position)
 	wind = 0.
 	refresh()
 
@@ -260,9 +282,13 @@ func restore_lens():
 
 func leave(_keep: bool):
 	if game.site_work!=self: return
+	# Input can dismiss the visit before this frame’s processing pass.
+	set_process(false)
 	restore_lens()
+	game.scenery.visible = scene_visible
 	game.site_work = null
 	game.bend_stop.place_boat(game.service)
+	if not game.service.boat_ports: game.bend_stop.town.watch_pool(Boat.WATER)
 	boat.free()
 	pier.free()
 	guide.free()

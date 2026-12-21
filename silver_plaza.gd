@@ -168,6 +168,7 @@ func populate(stage: int, waiting: int, lineup: int):
 	if stage>=2 or (stage==1 and waiting): spring(stage>=2,waiting==1)
 	if stage>=3 or (stage==2 and waiting): clinic(stage>=3 or waiting==1,stage>=3 or waiting==2)
 	finish(true)
+	if fountain: watch_pool(fountain.position+Vector3.UP*.415)
 
 var players_at := []
 var brass := []
@@ -305,6 +306,11 @@ func bandstand(ready: bool, players: bool):
 			part(a+Vector3(0,.51,.686),Vector3(.299,.224,.012),TRIM,Vector3(.33,0,0),5)
 
 var fountain: MeshInstance3D
+var brothers := []
+
+func watch_pool(target: Vector3, ramon := 0., brother := 0.):
+	for i in brothers.size():
+		brothers[i].watch(batches,target,ramon if i==0 else brother)
 
 func spring(done: bool, people: bool):
 	fountain = preload("res://fountain.gd").new()
@@ -319,7 +325,9 @@ func spring(done: bool, people: bool):
 		part(p+Vector3.UP*1.32,Vector3(.83,.29,.83),"daac76",Vector3.ZERO,1,21)
 		part(p+Vector3.UP*1.6,Vector3.ONE*.29,BRASS,Vector3.ZERO,2)
 		for side in [-1,1]:
-			figure(p+Vector3(side*1.36,0,.48),GREEN,"d7a152","b77551",.98,false,"3e2116")
+			var worker := preload("res://diaz.gd").new()
+			worker.build(self,p+Vector3(side*1.348,0,.562),side)
+			brothers.append(worker)
 	if not done and not people:
 		for i in 4: part(p+Vector3(0,.102+.19*(i/2),1.42+.183*(i%2)),Vector3(.18,1.56,.18),IRON,Vector3(0,0,PI/2),1)
 

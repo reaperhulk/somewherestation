@@ -32,6 +32,9 @@ func run():
 	assert(not game.moving and game.site_work and s.stamps[2]==2)
 	var visit = game.site_work
 	visit.set_process(false)
+	var brothers = game.bend_stop.town.brothers
+	assert(brothers.size()==2 and not game.scenery.visible)
+	var look: Vector2 = brothers[1].last_look
 	await capture("ramon-pool")
 	puff(visit,.25)
 	assert(visit.stage==0 and s.boat_ports==0 and visit.miss)
@@ -41,9 +44,10 @@ func run():
 	case_key(KEY_ENTER)
 	visit._process(2.8)
 	assert(visit.stage==1 and s.boat_ports==1)
+	assert(brothers[1].last_look!=look)
 	case_key(KEY_ESCAPE)
 	assert(game.camera.projection==Camera3D.PROJECTION_PERSPECTIVE)
-	assert(not game.site_work and game.bend_stop.boat.visible)
+	assert(not game.site_work and game.bend_stop.boat.visible and game.scenery.visible)
 	assert(game.bend_stop.boat.position.is_equal_approx(Boat.spot(5.)))
 	assert(s.save_game(slot,1)==OK)
 	var restored := Service.new()
@@ -67,9 +71,24 @@ func run():
 	visit._process(2.)
 	assert(s.boat_ports==3 and visit.next.visible)
 	assert(game.camera.projection==Camera3D.PROJECTION_PERSPECTIVE)
+	assert(visit.applause==0.)
+	visit._process(.74)
+	assert(brothers[0].last_cheer>.85 and brothers[1].last_cheer==1.)
+	if DisplayServer.get_name()!="headless":
+		for brother in brothers:
+			var town = game.bend_stop.town
+			var arm: Array = brother.arms[1]
+			var local: Transform3D = brother.frame.affine_inverse()
+			var wrist: Vector3 = local*town.batches[2].get_instance_transform(arm[3]).origin
+			var elbow: Vector3 = local*town.batches[2].get_instance_transform(arm[2]).origin
+			assert(wrist.y>.8 and absf(elbow.distance_to(wrist)-.194)<.0001)
+			assert(absf(elbow.distance_to(Vector3(.132,.649,0))-.194)<.0001)
 	await capture("ramon-doctor")
+	visit._process(1.4)
+	assert(visit.applause<0. and not visit.is_processing())
+	for brother in brothers: assert(brother.last_cheer==0.)
 	case_key(KEY_ENTER)
-	assert(game.moving and not game.site_work and s.stamps[2]==3)
+	assert(game.moving and game.scenery.visible and not game.site_work and s.stamps[2]==3)
 	game._process(18.)
 	assert(ui.page=="birds" and s.birds.unlocked(s))
 	case_key(KEY_ESCAPE)
@@ -78,7 +97,16 @@ func run():
 	press("Sail Ramón")
 	visit = game.site_work
 	assert(visit.stage==0)
+	for i in 3:
+		visit.aim()
+		visit.launch()
+		visit._process(4.)
+	visit._process(.74)
+	var replay = game.bend_stop.town.brothers
+	assert(replay[0].last_cheer>.85 and visit.is_processing())
 	case_key(KEY_ESCAPE)
+	assert(not visit.is_processing() and game.scenery.visible)
+	for brother in replay: assert(brother.last_cheer==0.)
 	assert(game.bend_stop.boat.visible and s.boat_ports==3)
 	assert(game.bend_stop.boat.position.is_equal_approx(Boat.spot(15.)))
 	await capture("ramon-keepsake")
