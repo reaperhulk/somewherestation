@@ -20,13 +20,13 @@ static func offers(s, pair: Array) -> Array:
 		result.append({"side":side,"town":town,"index":town*3+stage,"load":load_name,"at":DISTANCES[side]})
 	return result
 
-func collect(s) -> String:
+func collect(s, wired := false) -> String:
 	if calls.is_empty(): return ""
 	var call: Dictionary = calls.front()
 	var town: int = call.town
 	var i: int = call.index
 	var trip: Dictionary = s.register.entries[0]
-	if trip.train!="local" or trip.day!=s.day-1 or trip.pair[call.side]!=town: return ""
+	if trip.train!=("west" if wired else "local") or trip.day!=s.day-1 or trip.pair[call.side]!=town: return ""
 	if s.charter.held[town]!=(1<<call.side) or s.stamps[town]!=i%3: return ""
 	# Both halves arrived on this train. Record the actual service date,
 	# even though dispatch already advanced the desk to tomorrow.
@@ -44,7 +44,7 @@ func collect(s) -> String:
 	if calls.size()>1 and markers: lower(calls.back().side,false)
 	picked = s.TOWNS[town]+"    •    "+s.LETTERS[town][i%3]
 	s.last_report = picked
-	trip.notes.append(PLACES[call.side]+"    •    "+call.load+" for "+s.TOWNS[town])
+	trip.notes.append(("Creek wire" if wired else PLACES[call.side])+"    •    "+call.load+" for "+s.TOWNS[town])
 	trip.notes.append(picked)
 	calls.clear()
 	return picked

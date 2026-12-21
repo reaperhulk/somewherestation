@@ -30,6 +30,10 @@ var line
 var destination := "Depot"
 const Flags = preload("res://flag_stops.gd")
 var flags := Flags.new()
+const Wire = preload("res://creek_wire.gd")
+var wire: Wire
+var offers := []
+var connection := {}
 var pass_button: Button
 const Cream = preload("res://cream_run.gd")
 var dairy: Cream
@@ -132,13 +136,16 @@ func begin(g):
 		elif g.Through.mail_ready(s): second_town = "Silver Bend"
 		scale_line.hide()
 		offset_top = -122
-		add_key("1    Local curve    /    Home",choose.bind(0))
+		offers = Flags.offers(s,s.manifest)
+		add_key("1    Local curve"+("\nFlag pickup" if offers else "    /    Home"),choose.bind(0))
 		var gifts: Array = s.new_lamps("west")
 		add_key("2    Red Bluff"+("    +1 lamp" if gifts else "")+"\n"+prize,choose.bind(1),ui.RED)
 		if second_town!="":
 			var both: Array = s.new_lamps("limited" if second_town=="Cottonwood" else "canyon")
 			var extra := "    +%d lamp%s"%[both.size(),"" if both.size()==1 else "s"] if both else ""
 			add_key("3    Red Bluff + "+second_town+"\nTwo stops"+extra,choose.bind(2))
+		if offers:
+			add_key("4    Wire ahead\nWest + pickup",wire_ahead)
 		add_key("Esc    Crew",delegate)
 		g.focus = g.bluff.stand.position+Vector3(1.45,.47,.4)
 		g.distance = 10.3
@@ -153,7 +160,13 @@ func add_key(title: String, callback: Callable, tint := "23534d"):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.focus_mode = Control.FOCUS_NONE
 
+func wire_ahead():
+	if not junction or not offers or wire or selected>=0: return
+	wire = Wire.new()
+	wire.begin(self,offers)
+
 func choose(index: int):
+	if connection: return
 	selected = index
 	if orchard:
 		game.desk_sound(preload("res://audio/clack.wav"))
@@ -233,6 +246,7 @@ func launch():
 	if seed_start and not automatic: sow()
 
 func begin_delivery():
+	if connection: return
 	var s = game.service
 	var place: int = s.TOWNS.find(destination) if line else s.register.entries[0].pair[1]
 	if flags.calls or not Cream.available(s,place) or target-metres<23.: return
@@ -293,6 +307,9 @@ func play_echo():
 	echo.start(self,guest)
 
 func handle(event):
+	if wire:
+		wire.handle(event)
+		return
 	if echo:
 		echo.handle(event)
 		return
@@ -311,6 +328,7 @@ func handle(event):
 	elif junction:
 		if event.keycode in [KEY_1,KEY_LEFT]: choose(0)
 		if event.keycode in [KEY_2,KEY_RIGHT]: choose(1)
+		if event.keycode==KEY_4: wire_ahead()
 		if event.keycode==KEY_3 and second_town!="": choose(2)
 	else:
 		match event.keycode:
@@ -360,6 +378,7 @@ func clock_at(distance: float) -> float:
 	return t*line.arrival/line.duration if line else t
 
 func approach(delta: float):
+	if wire: return
 	# Hold the pilot two units back from the blades until they settle.
 	target = game.path.get_baked_length()
 	var limit: float = 2. if orchard else game.bluff.departure-game.PARKED-2.
@@ -517,6 +536,9 @@ func advance(delta: float) -> float:
 			return clock_at(metres)
 		finish()
 		game.desk.instruction.text = "Crew braking    •    Try braking a little earlier next time."
+		if connection:
+			game.stop_report = "Missed pickup    •    Still needed at "+game.service.TOWNS[connection.town]+" — "+connection.load
+			game.desk.instruction.text = game.stop_report
 		return clock_at(metres)
 	if remaining<=0. or (speed==0. and remaining<=TOLERANCE):
 		var precise := lever==Lever.BRAKE and absf(remaining-speed*speed/(2.*resistance))<=TOLERANCE
@@ -525,6 +547,11 @@ func advance(delta: float) -> float:
 		var extra := ""
 		var bonus := ""
 		if precise:
+			if connection:
+				flags.calls = [connection]
+				if flags.collect(s,true):
+					bonus = s.TOWNS[connection.town]+" stamp    •    "+connection.load
+					game.sync_platform()
 			if direct>=0: bonus = s.fair.direct_load(s,direct)
 			if dairy: extra = dairy.deliver(s)
 			var charges: Dictionary = s.register.entries[0].charges
@@ -633,6 +660,8 @@ func instruments():
 		elif lever==Lever.BRAKE and speed==0.: label.text = "Stopped short    /    ↑ Power or 2 for crew stop"
 		elif lever==Lever.BRAKE and absf(aim)<=TOLERANCE: label.text = "On target    /    Hold for "+load_name
 		elif absf(aim)<=TOLERANCE: label.text = "Space now for "+load_name
+	if connection and aim>TOLERANCE and lever!=Lever.BRAKE:
+		label.text = "Red Bluff    /    Brake on gold for "+connection.load
 	if guided: lesson()
 	scale_line.show_stop(left,stop)
 

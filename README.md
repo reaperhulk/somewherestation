@@ -160,6 +160,16 @@ Book both cars, then press [**4 · Drive**](docs/drive-local.jpg). The crew fill
 - **↑** applies power, **→** coasts and **Space** applies the brake. Each stays set until you change it. The dot marks the train and the diamond predicts where it would stop under braking. [Brake when the diamond enters gold](docs/drive-brake.jpg). If you stop short, ease ahead under power. A smooth stop adds **$4** to your receipt. The crew brings the train in safely if you miss.
 - **1** visits a passenger when offered, **X** sounds the whistle and **Esc** hands the controls to the crew. A branch crew unloads and drives home. After dispatch, reloading returns you to the station with the fare. A driving bonus must be earned before leaving to appear in the save.
 
+### Wire ahead at Creek Junction
+
+Try driving Cottonwood passengers with Red Bluff freight after you open the western line. If a town still needs both halves of a request, [the switch offers a fourth route](docs/wire-switch.jpg). Take **1** for a local flag stop, **2** for Red Bluff, or **4** to [wire a crew to meet the western train](docs/wire-board.jpg). A through train on **3** still makes its two usual stops when available.
+
+1. Drag from the depot across the brass fittings, following the straight pieces and turning at elbows. Trace back a square to change course. You can also click individual tiles, or move with arrows and turn with **Space**. **H** points to a tile that needs adjusting.
+2. Follow the gold line to one open socket. On the school run, the [wagon](docs/wire-linked-0.jpg) brings desks for Cottonwood and the [stage](docs/wire-linked-1.jpg) brings the Ortega family to Red Bluff. There's room for one. **Esc** returns to the switch without sending.
+3. Press **Return** to send the wire and depart west. [Brake on gold](docs/wire-brake.jpg) to make the connection and earn the town stamp alongside your $4 tip. A missed stop or crew handoff leaves the missing load for a later train. You keep the normal fare and any [new shop](docs/wire-return.jpg).
+
+The wire uses the spare compartment for this trip. Choose the ordinary western service for an ice cream delivery. The board waits as long as you need. Only earned deliveries persist when you reload.
+
 Read the [gameplay audit](docs/gameplay-audit.md) for the tested ticket strategies and the reasoning behind the controls.
 
 ### The stationmaster’s charter

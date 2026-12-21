@@ -202,6 +202,14 @@ The first two freight tags offered a choice of materials or words. After the tag
 
 The sign stays with the corral, and the survey marker moves onto the switch lamp when the line opens. The first-drive test continues to rehearsal from a newly loaded station for both towns. The trestle test chooses the same details through the ordinary tag page and checks that each survives construction. Watch whether a player recognizes the marker when choosing a route across the creek.
 
+## One wire, two towns
+
+The first western turnout advertised a new shop on one button and “Home” on the other. Home could finish a town request at a flag stop, but the switch gave no indication. Split bookings now show the flag pickup and offer a third strategy. A player who routes a telegram to the wagon or stage can attempt a pickup on the same run as the shop opening. The price is an accurate stop at Red Bluff and the spare compartment. The original local and western routes remain available.
+
+In the test itinerary the same train opens Tomás’s feed store on all four runs. Sending for desks and braking on gold opens Cottonwood’s school. Calling the Ortega family earns Red Bluff’s second stamp instead. Overshooting and delegating both leave the waybills open. The test reloads all four outcomes and checks the shared travel date for two passenger groups. It also traces each of four boards to both outlets.
+
+Ask a player to open the school on the way to the feed store. Watch whether they can explain why the stage would help a different town, and whether they still choose the local when they want a more relaxed trip.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
