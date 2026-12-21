@@ -4140,7 +4140,7 @@ func _process(delta):
 				desk.instruction.text = change+"    /    "+next
 				first_visit = -1
 			if desk.BandTrain.offer(service) in [desk.BandTrain.CONDUCT,desk.BandTrain.GUEST]:
-				bend_stop.watch(self)
+				bend_stop.watch(self,persist or record_train)
 			if new_pennant>=0:
 				pennant_view(new_pennant/6,new_pennant/3%2)
 				desk.guide.select(new_pennant)

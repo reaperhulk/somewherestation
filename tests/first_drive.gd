@@ -167,6 +167,9 @@ func rehearsal(path: int, slot: String, saved):
 	assert(game.bend_stop.guests==1<<path and ui.BandTrain.offer(s)==ui.BandTrain.GUEST)
 	case_key(KEY_4)
 	assert(game.conductor.guests[path])
+	# Let the dummy mixer consume the last synchronized start and stop.
+	await create_timer(.15).timeout
 	if path==1: await capture("band-guest")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="bend")
+	await create_timer(.15).timeout

@@ -83,6 +83,8 @@ func run():
 		assert(not game.moving and ui.controls.visible)
 		assert(s.funds==cash+fare+(0 if trip in [1,2] else 4))
 		assert(s.register.total(0)==s.funds-cash)
+		if trip==2:
+			assert(ui.BandTrain.offer(s)<0 and not game.porch_music.playing)
 		if s.ready_to_build(): ui.construct()
 		if trip==3: assert(s.bluff_street.dates[0]==4)
 		var slot := "user://driving-test.cfg"

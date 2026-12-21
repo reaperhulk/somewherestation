@@ -185,13 +185,13 @@ func clinic_view(game):
 	game.yaw = -.235
 	game.porch_music.begin(game,load(game.porch_music.CLINIC))
 
-func watch(game):
+func watch(game, play_music := true):
 	game.reset_view()
 	game.focus = Plaza.SQUARE+Vector3(0,1.14,.42)
 	game.distance = 3.14
 	game.pitch = .17
 	game.yaw = -.11
-	game.porch_music.begin(game,game.porch_music.BEND)
+	if play_music: game.porch_music.begin(game,game.porch_music.BEND)
 
 # Follow actual playback through a pause or a skipped frame. Only the
 # three resident players take part. Guests belong to the conducting game.

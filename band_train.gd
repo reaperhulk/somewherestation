@@ -19,14 +19,19 @@ static func connection(s) -> Array:
 static func offer(s) -> int:
 	if s.day not in [2,3,4,5,6] or s.done or s.level>1 or s.register.entries.is_empty(): return -1
 	if s.reminder()>=0 or s.letters.draft>=0 or s.introductions.invited>=0 or s.district.pledge>=0 or s.album.selected>=0: return -1
-	var trip: Dictionary = s.register.entries[0]
+	# Three matching loads also reach [1,1,1]. Leave that independent
+	# itinerary at the desk unless it started with the split first train.
+	var logbook: Array = s.register.entries
+	if logbook.size()!=s.day-1 or logbook.back().pair!=[0,1]: return -1
+	if s.day>=3 and logbook[s.day-3].pair not in [[1,2],[2,0]]: return -1
+	var trip: Dictionary = logbook[0]
 	if trip.day!=s.day-1: return -1
-	if trip.train=="bend" and s.concert:
+	if trip.get("train")=="bend" and s.concert:
 		for i in 2:
 			if s.exchange.dates[i*2]==trip.day and not s.exchange.ready(i):
 				return HARMONICA+i
 			if s.exchange.dates[i*2+1]==trip.day and s.exchange.ready(i): return GUEST
-	if trip.train!="local": return -1
+	if trip.get("train")!="local": return -1
 	if s.day==2 and trip.pair==[0,1]:
 		var pair := connection(s)
 		if pair: return pair[0]*3+pair[1]
