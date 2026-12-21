@@ -101,6 +101,9 @@ const PassTrips = preload("res://pass_trips.gd")
 var shelf_trip := false
 var picture_hint := ""
 var picture_focus := 0
+var post_leaf := 0
+var post_reverse := false
+var post_flip: Button
 var picture_choices := []
 var volume := 0
 var pass_target := ""
@@ -743,7 +746,8 @@ func close():
 func open(which: String):
 	if which!="pass_trips": shelf_trip = false
 	picture_choices.clear()
-	if which!="picture_post" or page!="picture_post":
+	post_flip = null
+	if which not in ["picture_post","post_album"] or page not in ["picture_post","post_album"]:
 		picture_hint = ""
 		picture_focus = 0
 	if chair_music:
@@ -820,6 +824,9 @@ func open(which: String):
 		"proof": s.register.proof.page(self,proof_cells)
 		"reading_room": s.register.proof.press.copy_61.room.page(self)
 		"pepper": s.register.proof.press.copy_61.room.serial(self)
+		"post_album":
+			var classroom = s.register.proof.press.copy_61.room
+			classroom.post.album(self,classroom)
 		"picture_post":
 			var room = s.register.proof.press.copy_61.room
 			room.post.page(self,room)
@@ -1782,6 +1789,8 @@ func open(which: String):
 		choices[-1].grab_focus()
 	elif directory:
 		directory.link_focus(choices[-1],previous)
+	elif page=="post_album":
+		post_flip.grab_focus()
 	elif page=="picture_post" and picture_choices:
 		picture_choices[picture_focus].grab_focus()
 	elif page=="first_lamp":

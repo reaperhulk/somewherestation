@@ -182,6 +182,8 @@ jobs:
             build/study-*.png
             build/picture-clue.png
             build/picture-daily.png
+            build/card-signed.png
+            build/card-pupil.png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png

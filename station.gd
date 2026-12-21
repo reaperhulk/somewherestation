@@ -1801,8 +1801,19 @@ func _unhandled_input(event):
 			if event.keycode in range(KEY_1,KEY_3+1):
 				homework_view(event.keycode-KEY_1)
 				return
+		if desk.page=="post_album" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var mail = service.register.proof.press.copy_61.room.post
+			match event.keycode:
+				KEY_ESCAPE: desk.open("picture_post")
+				KEY_F: mail.browse(desk,desk.post_leaf,not desk.post_reverse)
+				KEY_BRACKETLEFT: mail.browse(desk,desk.post_leaf-1,desk.post_reverse)
+				KEY_BRACKETRIGHT: mail.browse(desk,desk.post_leaf+1,desk.post_reverse)
+				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
+					if event.keycode-KEY_1<mail.days.size(): mail.browse(desk,event.keycode-KEY_1,desk.post_reverse)
+			return
 		if desk.page=="picture_post" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE: desk.open("rail_school")
+			elif event.keycode==KEY_A: service.register.proof.press.copy_61.room.post.browse(desk,-1)
 			elif event.keycode in range(KEY_1,KEY_6+1): service.register.proof.press.copy_61.room.post.choose(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="rail_school" and not event.is_command_or_control_pressed() and not event.alt_pressed:

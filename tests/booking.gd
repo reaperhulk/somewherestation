@@ -2457,6 +2457,7 @@ func check_picture_post(room,path: String):
 	var seen := {}
 	ui.open("rail_school")
 	case_key(KEY_P)
+	case_key(KEY_A)
 	assert(ui.page=="picture_post" and root.gui_get_focus_owner()==ui.picture_choices[0])
 	for i in 7:
 		var key: int = post.today(room,s.day)
@@ -2470,6 +2471,16 @@ func check_picture_post(room,path: String):
 		assert(ui.page=="picture_post" and not ui.picture_hint.is_empty() and s.manifest==original)
 		assert(root.gui_get_focus_owner()==ui.picture_choices[(answer+1)%6])
 		if i==0: await capture("picture-clue")
+		if i==1:
+			var clue: String = ui.picture_hint
+			case_key(KEY_A)
+			assert(ui.page=="post_album" and ui.post_leaf==0)
+			case_key(KEY_2)
+			assert(ui.post_leaf==0)
+			press("Read pupil")
+			assert(ui.post_reverse)
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="picture_post" and ui.picture_hint==clue and root.gui_get_focus_owner()==ui.picture_choices[(answer+1)%6])
 		case_key(KEY_1+answer)
 		assert(ui.page=="pass_trips" and ui.pass_key==key and ui.shelf_trip)
 		if i==0:
@@ -2510,6 +2521,26 @@ func check_picture_post(room,path: String):
 	assert(s.save_game(path,1)==OK)
 	var restored = preload("res://service.gd").new()
 	assert(restored.try_restore(path)==1 and restored.register.entries[0].charges["Picture Post"]==6)
+	var reloaded = restored.register.proof.press.copy_61.room
+	var notes := {}
+	press("Signed cards")
+	assert(ui.page=="post_album" and ui.post_leaf==5 and not ui.post_reverse)
+	case_key(KEY_BRACKETRIGHT)
+	assert(ui.post_leaf==0)
+	case_key(KEY_BRACKETLEFT)
+	assert(ui.post_leaf==5)
+	for i in 6:
+		case_key(KEY_1+i)
+		for back in [false,true]:
+			assert(ui.post_leaf==i and ui.post_reverse==back and root.gui_get_focus_owner()==ui.post_flip)
+			var note: String = post.note(room,i,back)
+			assert(reloaded.post.note(reloaded,i,back)==note)
+			notes[note] = true
+			if i==4: await capture("card-pupil" if back else "card-signed")
+			case_key(KEY_F)
+	assert(notes.size()==12 and post.days==saved)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="picture_post")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="rail_school")
 	ui.close()
