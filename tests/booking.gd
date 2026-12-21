@@ -2424,6 +2424,19 @@ func check_rail_school(room,path: String):
 		assert(ui.page=="rail_school")
 	assert(room.lesson_options().is_empty())
 	await capture("school-lessons")
+	for site in 3:
+		case_key(KEY_1+site)
+		assert(ui.page=="" and game.homework_at()==site)
+		var stand = game.homework[site]
+		var mesh: Mesh = stand.mesh
+		assert(stand.subject==[6,1,2][site])
+		assert(stand.teacher_first==(room.arrival(site,true)<room.arrival(site,false)))
+		assert(mesh.get_surface_count()==1 and mesh.get_faces().size()<=450*3)
+		game.display_homework(room)
+		assert(stand.mesh==mesh)
+		await capture("homework-%d"%site)
+	case_key(KEY_ENTER)
+	assert(ui.page=="rail_school")
 	var saved: Array = room.lessons.duplicate(true)
 	var bad: Array = saved.duplicate(true)
 	bad[1][1] = room.reverse_fare(bad[0][1])

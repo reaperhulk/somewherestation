@@ -795,6 +795,34 @@ var paper_hint := false
 const PaperPorch = preload("res://paper_porch.gd")
 var paper_porch: PaperPorch
 var porch_hint := false
+var homework := [null,null,null]
+
+func homework_at() -> int:
+	if not moving and not follow:
+		for town in 3:
+			if homework[town] and focus.is_equal_approx(homework[town].aim()): return town
+	return -1
+
+func homework_view(town: int):
+	if moving or not homework[town]: return
+	reset_view()
+	focus = homework[town].aim()
+	yaw = homework[town].rotation.y+.135
+	pitch = .124
+	distance = 1.02
+	update_view()
+	desk.update()
+
+func display_homework(room):
+	for town in 3:
+		if room.arrival(town,true) and room.arrival(town,false):
+			if not homework[town]:
+				homework[town] = preload("res://homework.gd").new()
+				add_child(homework[town])
+			homework[town].exhibit(room,town)
+		elif homework[town]:
+			homework[town].free()
+			homework[town] = null
 
 func at_porch() -> bool:
 	return paper_porch and not moving and not follow and (focus.is_equal_approx(paper_porch.aim()) or porch_page() or at_pepper() or at_bindings())
@@ -1343,6 +1371,7 @@ func refresh():
 		bluff.mount_halt(service,evening)
 	if not moving:
 		var book = service.register.proof.press.copy_61
+		display_homework(book.room)
 		if book.room.days:
 			if not paper_porch:
 				paper_porch = PaperPorch.new()
@@ -1748,8 +1777,17 @@ func _unhandled_input(event):
 			return
 		if desk.page=="cover":
 			return
+		if desk.page=="" and homework_at()>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed and not event.shift_pressed:
+			if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+				desk.open("rail_school")
+				return
+			if event.keycode in range(KEY_1,KEY_3+1):
+				homework_view(event.keycode-KEY_1)
+				return
 		if desk.page=="rail_school" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE: desk.open("keeps")
+			elif event.keycode in range(KEY_1,KEY_3+1) and service.register.proof.press.copy_61.room.lessons.size()==3:
+				service.register.proof.press.copy_61.room.inspect_class(desk,event.keycode-KEY_1)
 			elif event.keycode in range(KEY_1,KEY_6+1): service.register.proof.press.copy_61.room.plan_class(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="keeps" and not event.is_command_or_control_pressed() and not event.alt_pressed:
@@ -3329,7 +3367,7 @@ func fit_edition():
 
 func scale_view():
 	# Preserve the bench close-ups in narrow windows.
-	if at_pepper() or at_bindings(): update_view()
+	if at_pepper() or at_bindings() or homework_at()>=0: update_view()
 	if room_mask or porch_page(): fit_edition()
 	if not follow and not whole_shot.is_empty() and whole_shot==[focus,distance,pitch,yaw]:
 		distance = board_distance()
@@ -3494,6 +3532,7 @@ func update_view():
 				view_distance = maxf(2.1,distance*.61)
 		var dock_view := not follow and desk.ride_map.near_dock(focus,desk.ride_map.WEST) and distance<12. and cos(yaw)<-.1
 		bluff.cutaway(dock or dock_view)
+		if homework[0] and homework[0].visible==bluff.open: homework[0].visible = not bluff.open
 		if paper_porch and paper_porch.host==0 and paper_porch.visible==bluff.open: paper_porch.visible = not bluff.open
 		if dock:
 			focus = Vector3(-24.8,.79,4.46) if bluff.car==2 else Vector3(-24.62,.81,4.26)
@@ -3578,7 +3617,7 @@ func update_view():
 		# Keep the bottom row clear of the platform barrel.
 		heading -= .21
 		view_distance *= 1.40
-	if at_pepper() or at_bindings():
+	if at_pepper() or at_bindings() or homework_at()>=0:
 		var size := get_viewport().get_visible_rect().size
 		view_distance *= maxf(1.,1.56*size.y/maxf(1.,size.x))
 	if at_porch() and desk.controls.visible: view_distance *= 1.35 if porch_page() else 1.15

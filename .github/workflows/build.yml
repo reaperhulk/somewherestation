@@ -173,6 +173,7 @@ jobs:
             build/ribbon-coda.png
             build/school-routes.png
             build/school-lessons.png
+            build/homework-*.png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png

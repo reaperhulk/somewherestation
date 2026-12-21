@@ -599,6 +599,9 @@ func update():
 		hint = "Sunday lunch    •    Space to wave again    /    U for The little chair"
 	if game.reading_lunch():
 		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
+	var assignment: int = game.homework_at()
+	if assignment>=0:
+		hint = s.TOWNS[assignment]+" homework    •    1–3 to visit    /    Return for lessons"
 	if game.at_porch():
 		var music_action := "Space to stop" if game.paper_porch.tune else "Space for The Last Lamp"
 		if game.paper_porch.volumes:

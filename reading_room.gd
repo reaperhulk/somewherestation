@@ -482,6 +482,10 @@ func plan_class(ui,index: int):
 	var key: int = options[index]
 	ui.resume_pass(LINES[key],key,true)
 
+func inspect_class(ui,town: int):
+	if ui.page!="rail_school" or lessons.size()!=3 or town not in range(3): return
+	ui.view(ui.game.homework_view.bind(town))
+
 func school_page(ui):
 	ui.heading("School by Rail    /    %d of 3"%lessons.size())
 	ui.sheet.add_theme_constant_override("separation",5)
@@ -507,4 +511,8 @@ func school_page(ui):
 				ui.button(ui.sheet,text,plan_class.bind(ui,i),ui.RED)
 	else:
 		ui.copy("Nico puts three damp sheets of foolscap on the counter. ‘They sent us their homework.’")
+		var links := HBoxContainer.new()
+		ui.sheet.add_child(links)
+		for site in 3:
+			ui.button(links,"%d   %s"%[site+1,ui.s.TOWNS[site]],inspect_class.bind(ui,site),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"One to Keep    /    Esc",ui.open.bind("keeps"),ui.INK)
