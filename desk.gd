@@ -92,6 +92,7 @@ var sheet := VBoxContainer.new()
 var actions := []
 var day_label: Label
 var instruction: Label
+var site_button: Button
 var progress := ProgressBar.new()
 var left: Label
 var menu: Button
@@ -245,6 +246,8 @@ func build(station):
 	instruction = label(message,"",16,CREAM)
 	instruction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	instruction.clip_text = true
+	site_button = button(message,"",fit_tag)
+	site_button.hide()
 	left = label(message,"",16,HONEY)
 	progress.show_percentage = false
 	progress.custom_minimum_size.y = 5
@@ -721,8 +724,13 @@ func update():
 		actions[3].text = "4   Drive   +$%d\n"%s.quote()+game.Driving.route(s)
 		if instruction.text.begins_with("Fill the tender"):
 			instruction.text = "4   Drive the train    •    Water included    /    3   Fill tender for automatic service"
+	site_button.hide()
 	if not game.moving:
 		BandTrain.show_offer(self)
+		var site := first_tag()
+		if site>=0:
+			site_button.text = "Shift V    "+("Mark a stake" if site==0 else "Paint the gate")
+			site_button.show()
 		if game.PaperRound.offered(s):
 			actions[3].disabled = false
 			actions[3].text = "4   Paper route"
@@ -2624,8 +2632,23 @@ func home_note_button(i: int):
 	if HomeNote.ready(s,i):
 		button(sheet,"A note from "+s.letters.WRITERS[i],open.bind("home_note"),RED)
 
+func first_tag() -> int:
+	if s.day!=2 or game.moving: return -1
+	match BandTrain.offer(s):
+		BandTrain.CORRAL: return 0 if s.tags.choices[0]<0 else -1
+		BandTrain.ROAD: return 3 if s.tags.choices[3]<0 else -1
+	return -1
+
+func fit_tag():
+	var i := first_tag()
+	if i<0 or page!="" or game.site_work: return
+	game.site_work = game.SiteWork.new()
+	game.site_work.begin(game,i)
+
 func mark_tag(pick: int):
 	if page!="freight_tag" or not s.tags.choose(s,tag_index,pick): return
+	if tag_index==0 and (game.survey or game.bluff): game.SiteWork.install(game,0)
+	if tag_index==3 and game.cottonwood and game.cottonwood.stage>0: game.SiteWork.install(game,3)
 	if tag_index==1 and game.bluff: game.bluff.settle_home(s,game.evening)
 	game.desk_sound(game.CHECK_MARK if pick==0 else game.LOOP_MARK)
 	open("freight_tag")

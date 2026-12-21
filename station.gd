@@ -193,6 +193,16 @@ var nocturne
 var polka
 var waltz
 var first_visit := -1
+const SiteWork = preload("res://site_work.gd")
+var site_work: SiteWork
+
+func show_first_site(town_index: int):
+	reset_view()
+	focus = Vector3(-14,.55,5.09) if town_index==0 else Vector3(20.1,.72,0)
+	distance = 8.
+	pitch = .44
+	yaw = -.16 if town_index==0 else .3
+
 var new_pennant := -1
 var porch_music := preload("res://porch_music.gd").new()
 var quality := 1
@@ -1517,6 +1527,7 @@ func refresh():
 			add_child(cottonwood)
 			cottonwood.build(quality)
 		cottonwood.settle(service,evening)
+		if cottonwood.stage>0: SiteWork.install(self,3)
 		if not east and cottonwood.stage>=2:
 			east = East.new()
 			add_child(east)
@@ -1538,6 +1549,7 @@ func refresh():
 		survey_staffed = staffed
 		survey = Bluff.survey(survey_staffed)
 		add_child(survey)
+		SiteWork.install(self,0)
 	if not bluff and service.level>=2:
 		if survey:
 			survey.queue_free()
@@ -1545,6 +1557,7 @@ func refresh():
 		bluff = Bluff.new()
 		add_child(bluff)
 		bluff.build(self)
+		SiteWork.install(self,0)
 		scenery.scatter.open_west()
 	if not moving and service.ferry.dates.size()==4 and not landing:
 		landing = preload("res://ferry_landing.gd").new()
@@ -1730,6 +1743,9 @@ func _unhandled_input(event):
 			return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
+		return
+	if site_work:
+		site_work.handle(event)
 		return
 	if rounds:
 		rounds.handle(event)
@@ -2449,7 +2465,8 @@ func _unhandled_input(event):
 			desk.toggle_map()
 			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_V:
-			desk.open("views")
+			if event.shift_pressed and desk.site_button.is_visible_in_tree(): desk.fit_tag()
+			else: desk.open("views")
 			return
 		if desk.page=="" and event.keycode in [KEY_6,KEY_7,KEY_8,KEY_9] and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_9: headlamp_view(not link_mode)
@@ -4203,11 +4220,7 @@ func _process(delta):
 				desk.instruction.text = service.TOWNS[receipt/5+1]+" wrote back    /    Return   Read the reply for "+service.bluff_street.OWNERS[receipt%5]
 			if PaperRound.offered(service): bluff_view(service.bluff_street.latest(service.day))
 			if first_visit>=0:
-				reset_view()
-				focus = Vector3(-14,.55,5.09) if first_visit==0 else Vector3(20.1,.72,0)
-				distance = 8.
-				pitch = .44
-				yaw = -.16 if first_visit==0 else .3
+				show_first_site(first_visit)
 				var change := "Marta marked the canyon road" if first_visit==0 else "Tomás built the corral"
 				var next := "4   Take Tomás home" if first_visit==0 else "4   Bring Marta her stakes"
 				desk.instruction.text = change+"    /    "+next

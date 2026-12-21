@@ -95,10 +95,42 @@ func run():
 		assert(s.charter.waiting()==(1 if path<2 else 2))
 		if path==0: await capture("first-drive-road")
 		if path==1: await capture("first-drive-corral")
+		if path<2:
+			assert(ui.site_button.is_visible_in_tree())
+			case_key(KEY_V,true)
+			assert(game.site_work and game.site_work.pick==0)
+			assert(game.site_work.get_global_rect().position.y>root.get_visible_rect().size.y*.7)
+			await capture("fit-bell" if path==0 else "fit-ben")
+			case_key(KEY_RIGHT)
+			assert(game.site_work.pick==1 and s.tags.choices[path*3]<0)
+			await capture("fit-muslin" if path==0 else "fit-welcome")
+			case_key(KEY_ESCAPE)
+			assert(not game.site_work and s.tags.choices[path*3]<0)
+			if run_index!=5:
+				ui.site_button.pressed.emit()
+				if path: case_key(KEY_2)
+				case_key(KEY_ENTER)
+				assert(not game.site_work and s.tags.choices[path*3]==path and not ui.site_button.visible)
+				var site = game.survey if path==0 else game.cottonwood.plots
+				assert(site.has_node("FreightTag"))
+				game.refresh()
+				assert(site.has_node("FreightTag"))
 		assert(s.save_game(slot,1)==OK)
 		var saved = preload("res://service.gd").new()
-		assert(saved.try_restore(slot)==1 and saved.stamps==s.stamps and saved.funds==s.funds)
-		if run_index<2: await rehearsal(path,slot,saved)
+		assert(saved.try_restore(slot)==1 and saved.stamps==s.stamps and saved.funds==s.funds and saved.tags.choices==s.tags.choices)
+		if run_index<2:
+			game.free()
+			game = preload("res://station.tscn").instantiate()
+			game.service = saved
+			root.add_child(game)
+			game.set_process(false)
+			ui = game.desk
+			game.refresh()
+			var loaded = game.survey if path==0 else game.cottonwood.plots
+			assert(loaded.has_node("FreightTag") and not ui.site_button.visible)
+			var check = preload("res://service.gd").new()
+			assert(check.try_restore(slot)==1)
+			await rehearsal(path,slot,check)
 		game.free()
 		await process_frame
 	print("First drive tests passed")

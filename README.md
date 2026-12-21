@@ -16,6 +16,13 @@ Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with M
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
+Before the second departure, **Shift V** opens the work site if the first delivery still has an unmarked freight tag. Try **1** and **2** or the arrow keys, then **Return** to keep a choice. **Esc** leaves the tag blank. You can also use the ordinary freight tag later.
+
+- At Red Bluff, compare [a little brass bell](docs/fit-bell.jpg) and [white muslin](docs/fit-muslin.jpg). When the trestle replaces the survey line, look above the switch lamp for [the bell](docs/turnout-token-1.jpg) or [the ribbons](docs/turnout-token-2.jpg).
+- At Cottonwood, paint [Ben’s gate](docs/fit-ben.jpg) or [Visitors welcome](docs/fit-welcome.jpg). The sign stays up as the school and orchard open.
+
+Press **4** to carry the missing part of the other town’s delivery. Decorating is optional and costs nothing.
+
 After either pickup, **4** at the station finishes yesterday’s job and takes either the band or its sheet music. [Brake on gold](docs/band-train.jpg) to collect the other half, or press **2** for a crew stop. If you miss it, **4** after arrival offers a return train. You can still build the freight office with **5** before departure. Booking your own tickets takes priority.
 
 Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.

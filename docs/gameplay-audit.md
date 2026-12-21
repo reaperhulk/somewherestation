@@ -196,6 +196,12 @@ At the first brake decision you could see the stakes. The other choice was a nam
 
 The automated drive checks backing out to collect the stakes, signalling the crew, manual braking, passing both stops, handing off from the preview and saving the results. In a playtest, ask which town will change before the player sounds the whistle. Watch whether anyone goes back to the wagon after seeing Tomás. That would help distinguish a considered choice from simply following the last prompt.
 
+## What did the first train leave behind?
+
+The first two freight tags offered a choice of materials or words. After the tag closed, the camera showed the same stakes and the same bare gate either way. The optional work site now previews the actual bell, cloth or paint directly on the model. Return records the ordinary freight tag. Esc leaves the choice open. The next drive stays on 4.
+
+The sign stays with the corral, and the survey marker moves onto the switch lamp when the line opens. The first-drive test continues to rehearsal from a newly loaded station for both towns. The trestle test chooses the same details through the ordinary tag page and checks that each survives construction. Watch whether a player recognizes the marker when choosing a route across the creek.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

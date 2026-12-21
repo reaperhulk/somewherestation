@@ -19,6 +19,10 @@ func run():
 			ui.choose(2)
 			ui.choose(3)
 			game._process(14.1)
+		ui.read_tag(0)
+		ui.mark_tag(paint-1)
+		ui.leave_tag()
+		assert(game.survey.has_node("FreightTag"))
 		if paint==2: game.act(4)
 		assert(game.Works.available(s))
 		var before: int = s.funds
@@ -57,6 +61,7 @@ func run():
 		if paint==1: await capture("trestle-level")
 		case_key(KEY_1+paint-1)
 		assert(not game.works and game.bluff and s.funds==before-cost and s.trestle_paint==paint)
+		assert(not game.survey and game.bluff.stand.has_node("FreightTag"))
 		assert(s.save_game(slot,1)==OK)
 		var restored = preload("res://service.gd").new()
 		assert(restored.try_restore(slot)==1 and restored.trestle_paint==paint)
@@ -74,6 +79,14 @@ func run():
 			ui.reserve(1,0)
 		case_key(KEY_4)
 		assert(game.driver.junction)
+		if render:
+			game.reset_view()
+			game.focus = game.bluff.stand.get_node("FreightTag").global_position-Vector3.UP*.31
+			game.yaw = game.bluff.stand.rotation.y-.29
+			game.pitch = .19
+			game.distance = 2.77
+			game.update_view()
+			await capture("turnout-token-%d"%paint)
 		case_key(KEY_2)
 		for i in 1200:
 			game._process(.04)
