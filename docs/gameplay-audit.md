@@ -320,6 +320,14 @@ A compatible unsealed train now carries a movable hook. Up to three pouches hang
 
 Linux tests cover both initial choices, a miss, a crew handoff and a sealed packet. The save test alternates the two bookings for all twelve packets and checks each musical part. A human playtest should check whether a player understands that releasing the control locks the hook, recognizes the next letter on the way back and can still judge the first platform stop.
 
+## What comes home with the mail?
+
+Catching a pouch gave the player something to do on the way out. Back home, most of the reward still lay four trips away. The first page named a new object but left the player to translate its address into two fares. The last page announced a musician and offered a shop sign. A player could finish the story and never hear the tune.
+
+The first delivery now opens four playable bells at the depot. A player can leave a four-note signature that they hear each time their train comes home from the mail run. Musicians pick it up three times in the platform piece. The fourth letter opens that performance directly. The latest letter also offers a drive for the next packet when tickets are free. The player still has to identify the right pouch among the others. Sealing it in advance remains the relaxed option.
+
+Linux tests exercise editing, cancellation, save recovery, the reply train and the actual notes in the final arrangement. In a playtest, see whether the player recognizes their own call on arrival, remembers which object to catch and chooses to hear the ensemble again. Repetition could wear thin, so the original arrival sound remains available.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

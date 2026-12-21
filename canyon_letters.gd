@@ -28,6 +28,33 @@ var post := preload("res://hill_post.gd").new()
 var orders := preload("res://trade_orders.gd").new()
 var dates := [[],[],[]]
 var selected := -1
+var motif := []
+const BANK = preload("res://audio/return_bells.wav")
+const STRIDE := 16000*4
+
+func restore_call(s, data: Variant):
+	if total()>0 and s.integers(data,4,0) and data.max()<4: motif = data.duplicate()
+
+# Four half-second, stereo 16-bit samples. Play the saved call over
+# the first, fifth and final bars, where the band returns to G.
+func bells(notes: Array, backing := false) -> AudioStreamWAV:
+	var bank: AudioStreamWAV = BANK
+	var raw := bank.data
+	var phrase := PackedByteArray()
+	for k in notes: phrase.append_array(raw.slice(k*STRIDE,(k+1)*STRIDE))
+	var wav := AudioStreamWAV.new()
+	wav.mix_rate = bank.mix_rate
+	wav.stereo = true
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	if backing:
+		var music := PackedByteArray()
+		var rest := PackedByteArray()
+		rest.resize(4*STRIDE)
+		for bar in 8:
+			music.append_array(phrase if bar in [0,4,7] else rest)
+		wav.data = music
+	else: wav.data = phrase
+	return wav
 
 func total() -> int:
 	return dates[0].size()+dates[1].size()+dates[2].size()
@@ -111,10 +138,13 @@ func score() -> AudioStreamSynchronized:
 	for i in 3:
 		if dates[i].size()==4: parts.append(i)
 	if parts.is_empty(): return null
-	tune.stream_count = parts.size()
+	tune.stream_count = parts.size()+int(not motif.is_empty())
+	if motif:
+		tune.set_sync_stream(parts.size(),bells(motif,true))
+		tune.set_sync_stream_volume(parts.size(),linear_to_db(.34))
 	for j in parts.size():
 		tune.set_sync_stream(j,load("res://audio/letter_%d.ogg"%parts[j]))
-		tune.set_sync_stream_volume(j,linear_to_db(1./sqrt(float(parts.size()))))
+		tune.set_sync_stream_volume(j,linear_to_db((.82 if motif else 1.)/sqrt(float(parts.size()))))
 	return tune
 
 func watch(game):
@@ -174,6 +204,19 @@ func page(ui):
 		ui.button(ui.sheet,"Stop music",player.silence)
 	ui.button(ui.sheet,"Canyon Mail",ui.open.bind("canyon"),ui.INK)
 
+func compose(ui, i: int):
+	var g = ui.game
+	if g.moving or g.site_work or ui.page!="canyon_letter" or not dates[i]: return
+	g.site_work = preload("res://return_call.gd").new()
+	g.site_work.begin(g,i)
+
+func drive_reply(ui, i: int):
+	var s = ui.s
+	if recent(s)!=i or not ready(s,i) or selected>=0 or s.album.selected>=0 or s.district.pledge>=0: return
+	preload("res://planner.gd").reserve_plan(ui,key(i),-1,false)
+	ui.game.drive()
+	if ui.game.driver and ui.game.driver.second_town=="Silver Bend": ui.game.driver.choose(2)
+
 func chapter(ui, i: int):
 	var s = ui.s
 	var n: int = dates[i].size()
@@ -194,7 +237,11 @@ func chapter(ui, i: int):
 		if not ready(s,i): ui.copy("Build the Copper Hotel to carry Red Bluff passengers.")
 		elif selected!=i:
 			if selected>=0: ui.copy("This will put the sealed letter back in its slot.")
-			ui.button(ui.sheet,"Seal the letter",seal.bind(ui,i),ui.RED)
+			var choices := HBoxContainer.new()
+			ui.sheet.add_child(choices)
+			ui.button(choices,"Seal the letter",seal.bind(ui,i),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if selected<0 and recent(s)==i and s.album.selected<0 and s.district.pledge<0:
+				ui.button(choices,"Drive for the reply    /    Catch mail",drive_reply.bind(ui,i)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		else:
 			if s.album.selected>=0 or s.district.pledge>=0: ui.copy("Finish the photograph or donation first.")
 			elif not matches(s):
@@ -207,4 +254,12 @@ func chapter(ui, i: int):
 			elif s.done!=7: ui.button(ui.sheet,"Fill the tender",fill.bind(ui),ui.RED)
 			else: ui.button(ui.sheet,"Send by Canyon Mail    /    +$%d"%s.quote(),ui.game.run_mail,ui.RED)
 			ui.button(ui.sheet,"Put the letter back",seal.bind(ui,-1))
+	if n:
+		var performance := HBoxContainer.new()
+		ui.sheet.add_child(performance)
+		ui.button(performance,"Edit arrival bells" if motif else "Write an arrival call",compose.bind(ui,i)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if n==4:
+			var concert = ui.button(performance,"Watch at the depot",watch.bind(ui.game),ui.RED)
+			concert.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			concert.disabled = ui.game.porch_music.unavailable(ui.game)
 	ui.button(ui.sheet,"Mailbag",ui.open.bind("canyon_bag"),ui.INK)

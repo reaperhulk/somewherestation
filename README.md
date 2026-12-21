@@ -689,6 +689,10 @@ Run `python3 tests/post_music.py` with NumPy and FFmpeg to rebuild the recording
 
 Open **A → Canyon Mail → Mailbag** and pick an exchange. Read the note and choose **Seal the letter**. Book both fares, fill the tender and choose **Send by Canyon Mail**. The boxcar carries the enclosed item to the address on the letter. Each reply travels the opposite way, so you need the Copper Hotel to finish the exchanges.
 
+Back at Somewhere, press **Shift V** to [read the latest letter](docs/return-reply.jpg). With both fares open and no other commitment, choose **Drive for the reply**. Look for the object named in the letter. Hold **C** to raise the hook and release it beside that pouch. If you want a guaranteed delivery, seal the letter before you book.
+
+After the first delivery, choose [**Write an arrival call**](docs/return-call.jpg). Click a bell or press **1–4** to put its note on the highlighted beat. Click a beat or use **← →** to revise it. **Space** plays all four notes. **Return** saves the call for every Canyon Mail homecoming. **Esc** discards edits. Choose **Edit arrival bells** and press **R** to restore the original sound.
+
 When the freight destination changes, choose **Book and watch** to follow the mail cart into the boxcar. Each of the twelve letters has its own miniature. If someone’s lost property takes up the cart, look for the wax seal on the front of its case. Press **3** to fill the tender, then choose **A → Canyon Mail → Run the Mail**. Taking a different service leaves the sealed letter at Somewhere.
 
 Press **A** on the ride to see the parcel name and watch it roll down the ramp at Red Bluff or ride the lift at Silver Bend.
@@ -702,6 +706,8 @@ Press **A** on the ride to see the parcel name and watch it roll down the ramp a
 Only one letter travels at a time. **Put the letter back** to change your mind. A sealed letter waits through other trains, mismatched bookings and saves. You can also depart from the ordinary Canyon Mail timetable when the bag says **On board**. The register records the packet on departure. The regular fares and Bluff Street work still count.
 
 Finish any exchange of four letters to hear its part under **Mailbag → Play the letter**. Finish two for a duet or all twelve letters for the trio. Choose **Watch at the depot** to see the players line up on the platform. Watch the cornet valves, guitar picking hand and harmonica as they trade the melody. Each part lasts 16 seconds and starts on the same beat. You can reread the dated exchanges in any order.
+
+The [fourth letter](docs/return-finale.jpg) also opens the [platform performance](docs/return-performance.jpg) directly. Listen for your call at the start, halfway through and in the last bar. [Hear a sample with all three musicians and the bells](docs/return-bells.mp3).
 
 ### The Red Bluff paper route
 
@@ -2139,7 +2145,7 @@ Run `python3 tests/pass_music.py` to regenerate the ten stereo bars and both lis
 
 Run `python3 tests/playbill_art.py` with Pillow, NumPy and DejaVu fonts on Linux to regenerate the illustrated playbills and admission tickets. The hotel case uses one 150-triangle surface and drops out beyond 18 units. At 640 × 360 on Linux software Vulkan, the case added one draw call on the porch and in close-up, no shadow calls and no calls in the whole-railway view across all three presets. Repeat with `xvfb-run -a godot --audio-driver Dummy --resolution 640x360 -s tests/playbill_budget.gd -- --integration`.
 
-Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the three synchronized recordings for *A Letter in Three Hands*. It checks duration, peak and RMS levels across all seven combinations.
+Run `python3 tests/letter_music.py` with NumPy and FFmpeg to regenerate the three synchronized recordings for *A Letter in Three Hands*. It checks duration, peak and RMS levels across all seven combinations. Run `python3 tests/return_bells.py` afterward to synthesize the four bells, check every note against each arrangement and render the sample. Keep the WAV import uncompressed so Godot can read each half-second note by sample position.
 
 Run `python3 tests/cup_music.py` with NumPy and FFmpeg to synthesize the three struck rims and the closing dance.
 
