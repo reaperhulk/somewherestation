@@ -20,6 +20,7 @@ GROUPS = {
     "shelf": ["traveling-shelf", "shelf-excerpt"],
     "bindings": ["bindings"],
     "trio": ["ribbon-coda"],
+    "studies": [f"study-{floor}-{town}" for town in range(3) for floor in ("raised", "ground")],
     "homework": ["homework-0", "homework-1", "homework-2", "school-lessons"],
     "lessons": ["school-routes", "school-lessons"],
     "keeps": ["keepers", "inscription"],
@@ -129,7 +130,7 @@ def inspect_walls(source):
                 raise ValueError("Unexpected wall report size")
             report = archive.read("wall.txt").decode()
     for line in report.splitlines():
-        if line.startswith("WALL "):
+        if line.startswith(("WALL ", "STUDY ")):
             print(line[:240])
     for site in range(3):
         original = load_frame(source, f"complete-{site}")
