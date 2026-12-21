@@ -22,6 +22,7 @@ GROUPS = {
     "trio": ["ribbon-coda"],
     "studies": [f"study-{floor}-{town}" for town in range(3) for floor in ("raised", "ground")],
     "homework": ["homework-0", "homework-1", "homework-2", "school-lessons"],
+    "prints": ["class-print-1", "class-print-2"],
     "album": ["card-signed", "card-pupil"],
     "mailcards": ["picture-clue", "picture-daily"],
     "lessons": ["school-routes", "school-lessons"],
@@ -61,7 +62,7 @@ def compare(source, group, width):
         # Keep fine lettering at native resolution in the single-frame review.
         return load_frame(source, names[0])
     # Preserve small type and the brass detailing on each cab window.
-    columns = 1 if group in ("shelf", "bunker", "crew", "keeps", "lessons", "mailcards", "album") else 2
+    columns = 1 if group in ("shelf", "bunker", "crew", "keeps", "lessons", "mailcards", "album", "prints") else 2
     if columns == 1:
         width = 1280
     height = width * 9 // 16
@@ -198,7 +199,7 @@ def main():
     sheet = compare(args.source, args.group, 960)
     sheet.save(args.output, quality=92, optimize=True)
     if args.log_preview:
-        sheet.thumbnail((1280, 1440 if args.group in ("shelf", "bunker", "crew", "keeps", "lessons", "mailcards", "album") else 1080), Image.Resampling.LANCZOS)
+        sheet.thumbnail((1280, 1440 if args.group in ("shelf", "bunker", "crew", "keeps", "lessons", "mailcards", "album", "prints") else 1080), Image.Resampling.LANCZOS)
         log_preview(sheet)
 
 
