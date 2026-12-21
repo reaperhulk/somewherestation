@@ -18,6 +18,7 @@ func run():
 			panel.free()
 	for trial in 4:
 		await crossing(trial)
+	for i in [2,5,7,8]: await later_visit(i)
 	print("Creek wire tests passed")
 	quit()
 
@@ -142,12 +143,86 @@ func crossing(trial: int):
 	assert(s.stamps==expected)
 	game._process(45.)
 	assert(not game.moving and s.stamps==expected)
+	assert(ui.site_button.visible==(trial<2))
 	if trial==0: await capture("wire-return")
+	if trial<2:
+		var i := 4 if trial==0 else 1
+		case_key(KEY_V,true)
+		assert(game.site_work and game.site_work.index==i)
+		if not trial: await capture("wire-class")
+		else: await capture("wire-step")
+		case_key(KEY_2)
+		if trial: await capture("wire-stove")
+		case_key(KEY_ENTER)
+		assert(game.site_work.question==1 and s.seats.choices[i]<0)
+		if not trial: await capture("wire-slate")
+		case_key(KEY_2)
+		await capture("wire-bird" if not trial else "wire-rooster")
+		case_key(KEY_ESCAPE)
+		assert(not game.site_work and s.tags.choices[i]<0 and s.seats.choices[i]<0)
+		ui.site_button.pressed.emit()
+		case_key(KEY_ENTER)
+		case_key(KEY_2)
+		case_key(KEY_ENTER)
+		assert(s.seats.choices[i]==0 and s.tags.choices[i]==1)
+		assert(game.site_work.question<0)
+		if not trial: await capture("wire-note")
+		game.site_work.keep_button.pressed.emit()
+		assert(not game.site_work and ui.controls.visible)
+		if trial: assert(game.bluff.home.tile==0 and game.bluff.home.tinwork==1)
+		else: assert(game.cottonwood.school_choice==Vector2i(1,0))
 	var slot := "user://creek-wire-%d.cfg"%OS.get_process_id()
 	assert(s.save_game(slot,1)==OK)
 	var saved = preload("res://service.gd").new()
 	assert(saved.try_restore(slot)==1 and saved.stamps==s.stamps and saved.charter.held==s.charter.held)
 	assert(saved.charter.dates==s.charter.dates and saved.seats.days==s.seats.days and saved.bluff_street.dates==s.bluff_street.dates)
+	assert(saved.tags.choices==s.tags.choices and saved.seats.choices==s.seats.choices)
+	assert(ui.WireVisit.latest(saved)==ui.WireVisit.latest(s))
 	DirAccess.remove_absolute(slot)
+	game.free()
+	await process_frame
+
+func later_visit(index: int):
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = game.service
+	var town := index/3
+	var bookings := [5,6,1]
+	if index%3==2: bookings += [0,4,8]
+	for key in bookings:
+		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch()>0)
+		if s.level<2: s.improve()
+	assert(s.level==2 and s.stamps[town]==index%3)
+	game.build_shop(2)
+	var pair := [town if town else 1,0]
+	assert(s.book_pair(pair[0],pair[1]) and s.serve(2))
+	var flags = preload("res://flag_stops.gd").new()
+	flags.calls = flags.offers(s,pair).filter(func(c): return c.index==index)
+	assert(flags.calls.size()==1 and s.dispatch(true)>0 and flags.collect(s,true))
+	if town: assert(s.seats.choose(s,index,1))
+	else: assert(s.tags.choose(s,index,0))
+	game.refresh()
+	assert(ui.WireVisit.latest(s)==index)
+	assert((game.bluff.printer!=null)==(index==2))
+	ui.fit_tag()
+	assert(game.site_work.question==(1 if town else 0))
+	if index==2:
+		assert(game.bluff.stroke and game.bluff.platen.size()==3)
+		var part: Array = game.bluff.platen[0]
+		game.bluff.set_platen(.093)
+		var moved: Transform3D = game.bluff.platen_pose(0,.093)
+		if render: assert(game.bluff.printer.batches[part[0]].get_instance_transform(part[1]).is_equal_approx(moved))
+		assert(is_equal_approx(moved.origin.y,part[2].origin.y-.093))
+		game.bluff.set_platen(0.)
+	await capture("wire-visit-%d"%index)
+	case_key(KEY_ENTER)
+	assert(game.site_work.question==-1 and ui.HomeNote.ready(s,index))
+	case_key(KEY_ENTER)
+	assert(not game.site_work and (s.seats.choices[index]==1 if town else s.tags.choices[index]==0))
+	ui.fit_tag()
+	assert(game.site_work.question==-1)
+	case_key(KEY_ESCAPE)
 	game.free()
 	await process_frame

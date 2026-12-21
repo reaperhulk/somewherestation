@@ -194,6 +194,7 @@ var polka
 var waltz
 var first_visit := -1
 const SiteWork = preload("res://site_work.gd")
+const WireVisit = preload("res://wire_visit.gd")
 var site_work: SiteWork
 
 func show_first_site(town_index: int):
@@ -1567,6 +1568,7 @@ func refresh():
 	if landing and landing.boat and not (desk.switch_panel and desk.switch_panel.puzzle):
 		service.ferry.market.display(landing.boat,service.day)
 	if bluff and not moving:
+		if service.stamps[0]>=3: bluff.set_press()
 		bluff.settle_home(service,evening)
 		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 		bluff.mount_halt(service,evening)
@@ -3988,7 +3990,8 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
-	if driver and driver.scouting: camera.v_offset = -view_distance*.084
+	if site_work is WireVisit: camera.v_offset = -view_distance*.084
+	elif driver and driver.scouting: camera.v_offset = -view_distance*.084
 	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
 	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016

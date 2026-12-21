@@ -520,7 +520,7 @@ func clock_spring(p: Vector3, leading: bool):
 	part(key,Vector3(0.142,0.037,0.038),BRASS)
 	part(key+Vector3.UP*0.052,Vector3(0.033,0.101,0.033),BRASS)
 
-func hand_press(p: Vector3):
+func hand_press(p: Vector3, motion: Variant = null):
 	var enamel := "20433c"
 	part(p+Vector3.UP*0.045,Vector3(0.55,0.09,0.48),WOOD)
 	part(p+Vector3.UP*0.104,Vector3(0.51,0.046,0.41),IRON)
@@ -537,6 +537,10 @@ func hand_press(p: Vector3):
 	part(p+Vector3(0,0.395,0.034),Vector3(0.32,0.061,0.31),enamel)
 	part(p+Vector3(0,0.504,0.034),Vector3(0.085,0.178,0.085),IRON,Vector3.ZERO,1)
 	part(p+Vector3(0,0.444,0.034),Vector3(0.151,0.041,0.151),BRASS,Vector3.ZERO,1)
+	if motion!=null:
+		for key in [[0,-1],[1,-2],[1,-1]]:
+			var row: Array = groups[key[0]]
+			motion.append([key[0],row.size()+key[1],row[key[1]][0]])
 	part(p+Vector3(0,0.483,-0.084),Vector3(0.048,0.284,0.048),BRASS,Vector3(PI/2,0,0),1)
 	part(p+Vector3(0,0.483,-0.229),Vector3(0.108,0.064,0.108),"973521",Vector3(PI/2,0,0),1)
 

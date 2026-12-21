@@ -170,6 +170,14 @@ Try driving Cottonwood passengers with Red Bluff freight after you open the west
 
 The wire uses the spare compartment for this trip. Choose the ordinary western service for an ice cream delivery. The board waits as long as you need. Only earned deliveries persist when you reload.
 
+After a successful pickup, press **Shift V** before booking again to visit the person you helped. The [feed store](docs/wire-return.jpg) can open in Red Bluff while [Mrs. Reed’s pupils](docs/wire-class.jpg) get their desks across the valley. The shortcut returns with a saved game. It only asks about choices you haven’t already made.
+
+Choose with **1** or **2** and press **Return** to continue. **Esc** discards unfinished changes. **Keep & read reply** saves the choices in the window-seat and freight-tag records. Return to the site for another look at the note, or find it later in Passenger notes.
+
+- Help the pupils count on [a slate](docs/wire-slate.jpg) or leave [a folded bird](docs/wire-note.jpg). The desks make room for guest musicians during recitals.
+- Try Elena’s blue tile [on the front step](docs/wire-step.jpg) or [above the stove](docs/wire-stove.jpg). The spare roofing tin can become a gutter or [a rooster](docs/wire-rooster.jpg).
+- Later deliveries take you to [Edith’s press](docs/wire-visit-2.jpg), [the orchard](docs/wire-visit-5.jpg), [the fountain](docs/wire-visit-7.jpg) or [the clinic](docs/wire-visit-8.jpg).
+
 Read the [gameplay audit](docs/gameplay-audit.md) for the tested ticket strategies and the reasoning behind the controls.
 
 ### The stationmaster’s charter

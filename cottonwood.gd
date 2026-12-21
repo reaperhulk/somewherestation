@@ -157,7 +157,9 @@ func settle(s, dusk: float, arriving := false):
 		if baskets: baskets.free()
 		baskets = harvest(s.orchard)
 		add_child(baskets)
-	if stage==s.stamps[1] and waiting==s.charter.held[1] and recital==s.seeds.reel.dates: return
+	var lesson := Vector2i(s.tags.choices[4],s.seats.choices[4])
+	if stage==s.stamps[1] and waiting==s.charter.held[1] and recital==s.seeds.reel.dates and lesson==school_choice: return
+	school_choice = lesson
 	recital = s.seeds.reel.dates.duplicate()
 	# Give the harmonica player a clear sightline to the bench.
 	if bench: bench.position.x = Bench.SCHOOL.x+(.445 if recital[1] else 0.)
@@ -172,7 +174,9 @@ func settle(s, dusk: float, arriving := false):
 		plots.school(stage>=2 or waiting==s.charter.PEOPLE,stage>=2 or waiting==s.charter.GOODS)
 	if stage>=3 or (stage==2 and waiting):
 		plots.orchard(stage>=3 or waiting==s.charter.PEOPLE,stage>=3 or waiting==s.charter.GOODS)
-	if stage>=2: plots.players.build(plots)
+	if stage>=2:
+		school_gifts(plots,lesson.x,lesson.y)
+		plots.players.build(plots)
 	plots.finish(true)
 	if stage>=2: plots.players.rest(plots)
 	light_windows(dusk)
@@ -230,6 +234,59 @@ func swing_bell(angle: float):
 	var axis := Basis(Vector3.BACK,angle)
 	var turn := Transform3D(axis,pivot-axis*pivot)
 	for piece in bell_parts: batches[1].set_instance_transform(piece[0],turn*piece[1])
+
+# The papers already lie on these two desktops. Keep a desk clear if
+# a guest musician has taken that place on the school porch.
+const DESK := Vector3(24.694,.676,.76)
+var school_choice := Vector2i(-1,-1)
+
+func school_gifts(model, tag: int, lesson: int):
+	if tag<0: return
+	var paper := SurfaceTool.new()
+	if tag==1: paper.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var folded := false
+	for j in 2:
+		if recital[1-j]: continue
+		var p := DESK-Vector3.RIGHT*(1.948*j)
+		if tag==0:
+			model.part(p,Vector3(.34,.018,.232),"ad7243",Vector3.ZERO,5)
+			model.part(p+Vector3.UP*.011,Vector3(.302,.006,.197),"203940",Vector3.ZERO,5)
+			model.part(p+Vector3(.195,.001,.04),Vector3(.018,.018,.126),"fff4d4",Vector3(0,-.34,0),5)
+			if lesson==0:
+				for k in 12:
+					var a := k*TAU/12.
+					model.part(p+Vector3(.067*cos(a),.015,.067*sin(a)),Vector3(.008,.002,.037),"e8e3bc",Vector3(0,-a,0),5)
+				for k in 4: model.part(p+Vector3.UP*.015,Vector3(.128,.002,.005),"f3ebc5",Vector3(0,k*PI/4.,0),5)
+			elif lesson==1:
+				for k in 7:
+					model.part(p+Vector3((k-3)*.04,.015,0),Vector3(.009,.002,.122 if k%3==0 else .048),"eee3be",Vector3.ZERO,5)
+			continue
+		folded = true
+		# Two folded wings meet along the breast. The head and tail
+		# taper to points above the paper, facing the classroom steps.
+		for side in [-1,1]:
+			var wing := Vector3(side*.047,.08,0)
+			var chest := Vector3(0,.085,.06)
+			var rear := Vector3(0,.048,-.063)
+			var base := Vector3(side*.031,0,.008)
+			var tip := Vector3(side*.173,.144,-.072)
+			var head := Vector3(0,.188,.109)
+			var cheek := Vector3(side*.012,.155,.106)
+			for face in [[base,chest,wing],[base,wing,rear],[wing,chest,tip],
+					[wing,tip,rear],[rear,tip,Vector3(0,.14,-.173)],
+					[chest,cheek,head],[base,cheek,chest],[cheek,Vector3(0,.143,.163),head]]:
+				paper.set_color(Color("ffefc9" if side==1 else "f5d7aa").srgb_to_linear())
+				for corner in face: paper.add_vertex(p+corner)
+	if folded:
+		paper.generate_normals()
+		var bird := MeshInstance3D.new()
+		bird.mesh = paper.commit()
+		var stock := StandardMaterial3D.new()
+		stock.vertex_color_use_as_albedo = true
+		stock.cull_mode = BaseMaterial3D.CULL_DISABLED
+		bird.material_override = stock
+		bird.visibility_range_end = 14.
+		model.add_child(bird)
 
 func school(people: bool, goods: bool):
 	var p := Vector3(23.72,0,-.69)

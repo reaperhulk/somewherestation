@@ -210,6 +210,12 @@ In the test itinerary the same train opens Tomás’s feed store on all four run
 
 Ask a player to open the school on the way to the feed store. Watch whether they can explain why the stage would help a different town, and whether they still choose the local when they want a more relaxed trip.
 
+## Where did the desks go?
+
+The camera followed the shop opening, so the player saw the same feed store after sending for desks or bringing the Ortegas home. Keep that view for the handcar route. Shift V follows the latest successful wire to the second location before another booking. The visit combines the questions on the original ticket and the freight tag. Completed answers stay in place. Both choices feed the existing passenger note.
+
+The route test visits six destinations, checks that incomplete previews can be discarded, reloads both opening outcomes and checks that a previous answer survives the visit. Missed pickups and crew handoffs do not offer the shortcut. On the next playtest, watch whether players who see the feed store can find the school, explain which trip opened it and read Mrs. Reed’s reply without leaving the scene.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

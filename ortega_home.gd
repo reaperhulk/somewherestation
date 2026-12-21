@@ -19,10 +19,10 @@ static func progress(s) -> int:
 	if s.stamps[0]>=2: return s.charter.COMPLETE
 	return s.charter.held[0] if s.stamps[0]==1 else s.charter.EMPTY
 
-func build(s):
+func build(s, preview := []):
 	stage = progress(s)
-	tile = s.seats.choices[1]
-	tinwork = s.tags.choices[1]
+	tile = preview[0] if preview else s.seats.choices[1]
+	tinwork = preview[1] if preview else s.tags.choices[1]
 	position = SITE
 	# Lime plaster over a dark stone footing, with projecting vigas.
 	part(Vector3(0,.09,0),Vector3(2.37,.3,1.7),"885032",Vector3.ZERO,0,3)

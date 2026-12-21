@@ -92,6 +92,7 @@ var sheet := VBoxContainer.new()
 var actions := []
 var day_label: Label
 var instruction: Label
+const WireVisit = preload("res://wire_visit.gd")
 var site_button: Button
 var progress := ProgressBar.new()
 var left: Label
@@ -731,10 +732,17 @@ func update():
 		if site>=0:
 			site_button.text = "Shift V    "+("Mark a stake" if site==0 else "Paint the gate")
 			site_button.show()
+		else:
+			var visitor := WireVisit.latest(s)
+			if visitor>=0:
+				site_button.text = "Shift V    Visit "+s.letters.WRITERS[visitor]
+				site_button.show()
 		if game.PaperRound.offered(s):
 			actions[3].disabled = false
 			actions[3].text = "4   Paper route"
-			instruction.text = s.bluff_street.OWNERS[s.bluff_street.latest(s.day)]+" opened the shop    /    4   Deliver the morning paper by handcar"
+			var shop: int = s.bluff_street.latest(s.day)
+			instruction.text = s.bluff_street.OWNERS[shop]+" opened the shop    /    4   Deliver the morning paper by handcar"
+			if site_button.visible: instruction.text = s.bluff_street.SHOPS[shop]+" open    /    4   Paper route"
 		if game.Works.first_crossing(s):
 			actions[3].disabled = false
 			actions[3].text = "4   Test the bridge"
@@ -2641,14 +2649,19 @@ func first_tag() -> int:
 
 func fit_tag():
 	var i := first_tag()
-	if i<0 or page!="" or game.site_work: return
-	game.site_work = game.SiteWork.new()
+	if page!="" or game.site_work: return
+	if i<0:
+		i = WireVisit.latest(s)
+		if i<0: return
+		game.site_work = WireVisit.new()
+	else: game.site_work = game.SiteWork.new()
 	game.site_work.begin(game,i)
 
 func mark_tag(pick: int):
 	if page!="freight_tag" or not s.tags.choose(s,tag_index,pick): return
 	if tag_index==0 and (game.survey or game.bluff): game.SiteWork.install(game,0)
 	if tag_index==3 and game.cottonwood and game.cottonwood.stage>0: game.SiteWork.install(game,3)
+	if tag_index==4 and game.cottonwood: game.cottonwood.settle(s,game.evening)
 	if tag_index==1 and game.bluff: game.bluff.settle_home(s,game.evening)
 	game.desk_sound(game.CHECK_MARK if pick==0 else game.LOOP_MARK)
 	open("freight_tag")
@@ -2689,6 +2702,7 @@ func leave_seat():
 func share_seat(pick: int):
 	if page!="seat" or not s.seats.choose(s,seat_index,pick):
 		return
+	if seat_index==4 and game.cottonwood: game.cottonwood.settle(s,game.evening)
 	if seat_index==1 and game.bluff: game.bluff.settle_home(s,game.evening)
 	game.play_effect(preload("res://audio/clack.wav"))
 	open("seat")

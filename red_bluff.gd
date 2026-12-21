@@ -245,6 +245,71 @@ func settle_home(s,evening: float):
 	home.panes.set_shader_parameter("dusk",evening)
 	home.visible = not open
 
+# The Gazette can start printing before the station newsstand opens.
+# Reuse the actual press, type drawers and ink that rode in the boxcar.
+const PRINT_BENCH := Vector3(-26.26,0,.32)
+var printer
+var platen := []
+var stroke: Tween
+
+func pull_press():
+	if stroke: stroke.kill()
+	stroke = printer.create_tween().set_trans(Tween.TRANS_SINE)
+	stroke.tween_method(set_platen,0.,.093,.23)
+	stroke.tween_interval(.12)
+	stroke.tween_method(set_platen,.093,0.,.38)
+
+func platen_pose(i: int, drop: float) -> Transform3D:
+	var pose: Transform3D = platen[i][2]
+	if i==1:
+		pose.origin.y -= drop*.5
+		pose.basis.y.y += drop
+	else:
+		pose.origin.y -= drop
+	return pose
+
+func set_platen(drop: float):
+	for i in platen.size():
+		var row: Array = platen[i]
+		printer.batches[row[0]].set_instance_transform(row[1],platen_pose(i,drop))
+
+func set_press():
+	if printer: return
+	printer = preload("res://freight.gd").new()
+	add_child(printer)
+	printer.visible = not open
+	printer.position = PRINT_BENCH
+	printer.part(Vector3(0,.604,0),Vector3(2.04,.082,.71),"a46131")
+	for side in [-1,1]:
+		for z in [-.26,.26]:
+			printer.part(Vector3(.88*side,.273,z),Vector3(.092,.59,.087),"754032")
+		printer.part(Vector3(0,.52,side*.3),Vector3(1.89,.13,.06),"814329")
+	printer.hand_press(Vector3(0,.645,0),platen)
+	printer.type_case(Vector3(.662,.645,0))
+	printer.ink_kit(Vector3(-.662,.645,0))
+	var start := []
+	for group in printer.groups: start.append(group.size())
+	printer.figure(Vector3.ZERO,"385269","edbf6c","be7f54",1.05,true,"362125")
+	var pose := Transform3D(Basis(Vector3.UP,-2.24),Vector3(1.32,0,-.09))
+	for j in printer.groups.size():
+		for k in range(start[j],printer.groups[j].size()):
+			printer.groups[j][k][0] = pose*printer.groups[j][k][0]
+	printer.part(Vector3(0,.397,-.368),Vector3(1.41,.281,.046),"532d24")
+	for side in [-1,1]:
+		printer.part(Vector3(side*.64,.398,-.396),Vector3.ONE*.036,Model.BRASS,Vector3.ZERO,2)
+	var sign := Label3D.new()
+	sign.position = Vector3(0,.397,-.395)
+	sign.rotation.y = PI
+	sign.text = "RED BLUFF GAZETTE"
+	sign.modulate = Color("ffe6ae")
+	sign.font_size = 64
+	sign.pixel_size = .0017
+	sign.outline_size = 0
+	printer.add_child(sign)
+	printer.finish(true)
+	for child in printer.get_children():
+		if child is GeometryInstance3D: child.visibility_range_end = 17.
+
 var shelter := {}
 var deck_end := {}
 var station_sign: Label3D
@@ -258,6 +323,7 @@ func cutaway(value: bool):
 	if paper_boxes: paper_boxes.visible = not value
 	if shops: shops.visible = not value
 	if home: home.visible = not value
+	if printer: printer.visible = not value
 	porch_light.visible = value
 	for batch in shelter:
 		batch.visible_instance_count = shelter[batch] if value else -1
