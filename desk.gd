@@ -93,6 +93,7 @@ var actions := []
 var day_label: Label
 var instruction: Label
 const WireVisit = preload("res://wire_visit.gd")
+var neighbors_button: Button
 var site_button: Button
 var progress := ProgressBar.new()
 var left: Label
@@ -266,6 +267,8 @@ func build(station):
 	drive_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.move_child(drive_button,2)
 	drive_button.hide()
+	neighbors_button = button(footer,"",neighbors_train,RED)
+	neighbors_button.hide()
 	west_button = button(footer,"6   Red Bluff",open.bind("west"))
 	west_button.hide()
 	routes_button = button(footer,"Routes\nShift 4",open.bind("departures"))
@@ -726,6 +729,7 @@ func update():
 		if instruction.text.begins_with("Fill the tender"):
 			instruction.text = "4   Drive the train    •    Water included    /    3   Fill tender for automatic service"
 	site_button.hide()
+	neighbors_button.hide()
 	if not game.moving:
 		BandTrain.show_offer(self)
 		var site := first_tag()
@@ -787,6 +791,11 @@ func work_switch():
 	switch_panel = preload("res://creek_switch.gd").new()
 	switch_panel.show_switch(self)
 
+func neighbors_train():
+	if game.moving or page!="" or not neighbors_button.is_visible_in_tree(): return
+	if BandTrain.offer(s) in [BandTrain.CORRAL,BandTrain.ROAD]:
+		BandTrain.depart(self,BandTrain.NEIGHBORS)
+
 func choose(index: int):
 	if game.moving:
 		if index==1 and page=="" and s.tags.aboard>=0:
@@ -825,7 +834,7 @@ func choose(index: int):
 		4: open("town")
 
 func set_desk_focus(enabled: bool):
-	for item in actions+[drive_button,west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,ride_map.scenic,first_button,map_button,plan_button,books_button,log_button]:
+	for item in actions+[drive_button,neighbors_button,west_button,routes_button,menu,views,ride_map.platform,ride_map.engine,ride_map.scenic,first_button,map_button,plan_button,books_button,log_button]:
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():

@@ -3,9 +3,13 @@ extends "res://site_work.gd"
 # A same-day stamp on a split western train identifies the pickup.
 # Ordinary split waybills carry negative completion dates.
 static func latest(s) -> int:
-	if s.level<2 or not s.register.entries or s.done: return -1
+	if not s.register.entries or s.done: return -1
 	var entry: Dictionary = s.register.entries[0]
-	if entry.day!=s.day-1 or entry.get("train")!="west" or entry.pair[0]==entry.pair[1]: return -1
+	if entry.day!=s.day-1 or entry.pair[0]==entry.pair[1]: return -1
+	if entry.get("train")=="local":
+		# A day-two roadside pickup completes the second stamp on that date.
+		if entry.day!=2 or entry.pair!=[1,0]: return -1
+	elif s.level<2 or entry.get("train")!="west": return -1
 	for town in entry.pair:
 		var stage: int = s.stamps[town]
 		if stage>=2 and s.charter.dates[town*3+stage-1]==entry.day:
@@ -113,7 +117,7 @@ func try_on(n: int):
 	var preview := answers.duplicate()
 	preview[question] = n
 	if index==1:
-		original = game.bluff.home
+		original = game.west_land().home
 		original.hide()
 		var house = game.Bluff.Ortega.new()
 		sample = house
@@ -151,7 +155,7 @@ func advance():
 		var s = game.service
 		if s.seats.choices[index]<0: s.seats.choose(s,index,answers[0])
 		if s.tags.choices[index]<0: s.tags.choose(s,index,answers[1])
-		if index==1: game.bluff.settle_home(s,game.evening)
+		if index==1: game.west_land().settle_home(s,game.evening)
 		if index==4: game.cottonwood.settle(s,game.evening)
 		game.store_progress()
 		game.desk_sound(game.CHECK_MARK)

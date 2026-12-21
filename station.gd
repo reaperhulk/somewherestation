@@ -33,6 +33,11 @@ var semaphores := preload("res://semaphores.gd").new()
 var path := Curve3D.new()
 const Bluff = preload("res://red_bluff.gd")
 var bluff: Bluff
+var homestead: Bluff
+
+func west_land() -> Bluff:
+	return bluff if bluff else homestead
+
 var landing: MeshInstance3D
 const Cottonwood = preload("res://cottonwood.gd")
 var cottonwood: Cottonwood
@@ -1059,20 +1064,20 @@ var whole_shot := []
 func board_distance() -> float:
 	var frame := get_viewport().get_visible_rect().size
 	var aspect := clampf(frame.aspect(),.9,2.)
-	var half := (44. if bluff else 34.) if flats else (36. if bluff and cottonwood else 26.)
-	var minimum := 84. if bluff and cottonwood else 65.
+	var half := (44. if west_land() else 34.) if flats else (36. if west_land() and cottonwood else 26.)
+	var minimum := 84. if west_land() and cottonwood else 65.
 	return maxf(minimum,ceilf(12.+half/(tan(deg_to_rad(camera.fov*.5))*.91*aspect)))
 
 func whole_line():
 	reset_view()
-	if not cottonwood and not bluff:
+	if not cottonwood and not west_land():
 		if bend_stop: focus.z = -3.5
 		update_view()
 		return
-	focus = Vector3(0. if cottonwood and bluff else (10. if cottonwood else -10.),1.,0.)
+	focus = Vector3(0. if cottonwood and west_land() else (10. if cottonwood else -10.),1.,0.)
 	distance = board_distance()
 	if flats:
-		focus.x = 6. if bluff else 17.
+		focus.x = 6. if west_land() else 17.
 	if bend_stop: focus.z = -3.5
 	pitch = .68 if flats else .72
 	yaw = -.09 if flats else -.14
@@ -1265,7 +1270,7 @@ func configure():
 	cars[0].crew.configure(quality)
 	mechanism.smoke.configure(quality)
 	scenery.flora.configure(quality)
-	if bluff: bluff.brush.configure(quality)
+	if west_land(): west_land().brush.configure(quality)
 	if cottonwood: cottonwood.brush.configure(quality)
 	if flats: flats.brush.configure(quality)
 	scenery.scatter.configure(quality)
@@ -1563,7 +1568,16 @@ func refresh():
 		survey = Bluff.survey(survey_staffed)
 		add_child(survey)
 		SiteWork.install(self,0)
+	if not moving and service.level<2 and Bluff.Ortega.progress(service)!=0:
+		if not homestead:
+			homestead = Bluff.new()
+			add_child(homestead)
+			homestead.homestead(self)
+		homestead.settle_home(service,evening)
 	if not bluff and service.level>=2:
+		if homestead:
+			homestead.free()
+			homestead = null
 		if survey:
 			survey.queue_free()
 			survey = null
@@ -1698,6 +1712,7 @@ func lighting():
 	if room_mask or porch_page(): fit_edition()
 	cars[0].crew.light_windows(evening)
 	if bluff: bluff.light_windows(evening)
+	elif homestead: homestead.home.panes.set_shader_parameter("dusk",evening)
 	if cottonwood: cottonwood.light_windows(evening)
 	if bend_stop: bend_stop.light_windows(evening)
 	woodsmoke.set_shader_parameter("dusk",evening)
@@ -2491,6 +2506,9 @@ func _unhandled_input(event):
 		if desk.page=="" and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.shift_pressed and not event.alt_pressed:
 			view_book.recall(event.keycode-KEY_7,self)
 			return
+		if desk.page=="" and event.keycode==KEY_6 and desk.neighbors_button.is_visible_in_tree():
+			desk.neighbors_train()
+			return
 		if desk.page=="" and desk.controls.visible and event.keycode==KEY_6 and desk.west_button.visible:
 			desk.open("west")
 			return
@@ -2622,7 +2640,7 @@ func zoom_by(scale_factor: float):
 	if focus.is_equal_approx(Counter.PASS_FOCUS): nearest = .42
 	if reading_issue(): nearest = .30
 	var limit := 84. if cottonwood else 65.
-	if bluff or cottonwood: limit = maxf(limit,board_distance())
+	if west_land() or cottonwood: limit = maxf(limit,board_distance())
 	distance = clampf(distance*scale_factor,nearest,maxf(distance,limit))
 
 func pan(amount: Vector2):
@@ -2638,7 +2656,7 @@ func pan(amount: Vector2):
 		follow = false
 	watching_return = false
 	focus -= Basis(Vector3.UP,yaw)*Vector3(amount.x,0,amount.y)*distance*0.001
-	focus = focus.clamp(Vector3(-36 if bluff else -16,0,-19 if bend_stop else -11),Vector3(52 if flats else (36 if cottonwood else 16),6,11))
+	focus = focus.clamp(Vector3(-36 if west_land() else -16,0,-19 if bend_stop else -11),Vector3(52 if flats else (36 if cottonwood else 16),6,11))
 
 func toggle_dusk():
 	sunset = not sunset
@@ -3746,7 +3764,7 @@ func update_view():
 		if desk.ride_map.visible: desk.ride_map.sync()
 	# Lift the mountain away for an unobstructed ride through the cut.
 	tunnel.visible = not follow
-	if bluff: bluff.ridge.visible = not follow and not (focus.x< -17. and focus.z<0. and cos(yaw)< -.3)
+	if west_land(): west_land().ridge.visible = not follow and not (focus.x< -17. and focus.z<0. and cos(yaw)< -.3)
 	var heading := yaw
 	var limited := through!=null and through.active
 	if bend_stop and not conductor: bend_stop.lift.visible = not (limited and follow)
@@ -4242,8 +4260,16 @@ func _process(delta):
 				show_first_site(first_visit)
 				var change := "Marta marked the canyon road" if first_visit==0 else "Tomás built the corral"
 				var next := "4   Take Tomás home" if first_visit==0 else "4   Bring Marta her stakes"
-				desk.instruction.text = change+"    /    "+next
+				if not desk.neighbors_button.visible: desk.instruction.text = change+"    /    "+next
 				first_visit = -1
+			if desk.BandTrain.offer(service)==desk.BandTrain.OPEN_SQUARE:
+				match WireVisit.latest(service):
+					1:
+						ortega_view()
+						distance = 8.7
+					4:
+						school_view()
+						distance = 11.6
 			if desk.BandTrain.offer(service) in [desk.BandTrain.CONDUCT,desk.BandTrain.GUEST]:
 				bend_stop.watch(self,persist or record_train)
 			if new_pennant>=0:

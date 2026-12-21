@@ -21,9 +21,12 @@ Before the second departure, **Shift V** opens the work site if the first delive
 - At Red Bluff, compare [a little brass bell](docs/fit-bell.jpg) and [white muslin](docs/fit-muslin.jpg). When the trestle replaces the survey line, look above the switch lamp for [the bell](docs/turnout-token-1.jpg) or [the ribbons](docs/turnout-token-2.jpg).
 - At Cottonwood, paint [Ben’s gate](docs/fit-ben.jpg) or [Visitors welcome](docs/fit-welcome.jpg). The sign stays up as the school and orchard open.
 
-Press **4** to carry the missing part of the other town’s delivery. Decorating is optional and costs nothing.
+After either pickup, [choose your second train](docs/neighbors-choice-0.jpg). Both trains finish the other town’s first request. You can build the freight office with **5** before leaving. Booking your own tickets takes priority.
 
-After either pickup, **4** at the station finishes yesterday’s job and takes either the band or its sheet music. [Brake on gold](docs/band-train.jpg) to collect the other half, or press **2** for a crew stop. If you miss it, **4** after arrival offers a return train. You can still build the freight office with **5** before departure. Booking your own tickets takes priority.
+- **4** heads for rehearsal. Carry the band or its sheet music and [brake on gold](docs/band-train.jpg) to collect the other half. Press **2** for a crew stop. If you miss it, **4** after arrival offers a return train.
+- **6** takes Tomás and roofing tin. If you helped Marta first, [stop for the Ortega family](docs/neighbors-brake.jpg) to put a [house on the western mesa](docs/neighbors-home-0.jpg) before the trestle reaches it. If you helped Tomás first, stop for desks to open [Cottonwood’s school](docs/neighbors-home-1.jpg). The same brake and crew controls apply.
+
+Back home after a successful **6** pickup, **Shift V** visits [Elena Ortega](docs/neighbors-visit-0.jpg) or [Mrs. Reed](docs/neighbors-visit-1.jpg). Choose with **1 / 2** and confirm with **Return**. Look for the tile or desk gift you picked. **4** takes the band and its music together next. Missed the pickup? **4** brings the family or desks with one half of the rehearsal booking. Stop for the other half along the way.
 
 Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
 

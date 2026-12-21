@@ -158,6 +158,23 @@ func alignment(oval: Curve3D):
 	extra = route.get_baked_length()-oval.get_baked_length()
 	duration = DWELL+14.*route.get_baked_length()/oval.get_baked_length()
 
+# A roof can arrive before the trestle. Only mount the land and house
+# until construction opens the line. Keep the railway nodes off the map.
+func homestead(game):
+	var terrain := preload("res://valley.gd").new()
+	var model := Model.new()
+	add_child(model)
+	add_child(brush)
+	add_child(ridge)
+	ground(terrain,model)
+	model.finish(true)
+	brush.configure(game.quality)
+	terrain.free()
+	stand.free()
+	track.free()
+	rail.free()
+	porch_light.free()
+
 func build(game):
 	alignment(game.path)
 	add_child(stand)

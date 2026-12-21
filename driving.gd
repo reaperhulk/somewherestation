@@ -652,7 +652,15 @@ func instruments():
 		for i in 3: buttons.get_child(i).disabled = assist
 	if rehearsal and flags.calls:
 		var load_name: String = "the band" if flags.calls.front().side==1 else "sheet music"
-		label.text = "Brake on gold for "+load_name+" to open Silver Bend"
+		var goal := "open Silver Bend"
+		match flags.calls.front().index:
+			1:
+				load_name = "the Ortegas"
+				goal = "bring them home"
+			4:
+				load_name = "the desks"
+				goal = "open the school"
+		label.text = "Brake on gold for "+load_name+" to "+goal
 		pass_button.text = "2   Crew stop"
 		if assist:
 			label.text = "Crew stopping for "+load_name

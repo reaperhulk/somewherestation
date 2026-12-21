@@ -216,6 +216,14 @@ The camera followed the shop opening, so the player saw the same feed store afte
 
 The route test visits six destinations, checks that incomplete previews can be discarded, reloads both opening outcomes and checks that a previous answer survives the visit. Missed pickups and crew handoffs do not offer the shortcut. On the next playtest, watch whether players who see the feed store can find the school, explain which trip opened it and read Mrs. Reed’s reply without leaving the scene.
 
+## Who gets the second train?
+
+Both opening pickups led straight to rehearsal. The person you stopped for changed which load you brought along, but the decision about where to invest had already been made for you.
+
+Now the second departure can spread service to all three towns and open the bandstand, or give one town its second stamp. The latter can open the eastern passenger line early or extend the landscape west to the Ortega house. The house appears before the rails and keeps the family’s choices when the trestle opens. Either choice finishes the other town’s first request. A missed stop changes the next load, so you can recover the delivery while taking the band to rehearsal.
+
+The new route tests cover both opening pickups, a manual stop, a crew stop, handoffs, reloading the next departure and keeping the tile through construction. Check in playtesting whether people understand the cost of delaying the bandstand and whether the school’s early train access makes it disproportionately attractive.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
