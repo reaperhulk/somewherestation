@@ -17,7 +17,7 @@ static func connection(s) -> Array:
 	return []
 
 static func offer(s) -> int:
-	if s.day not in [2,3,4,5,6] or s.done or s.level>1 or s.register.entries.is_empty(): return -1
+	if s.day<2 or s.day>8 or s.done or s.level>1 or s.register.entries.is_empty(): return -1
 	if s.reminder()>=0 or s.letters.draft>=0 or s.introductions.invited>=0 or s.district.pledge>=0 or s.album.selected>=0: return -1
 	# Three matching loads also reach [1,1,1]. Leave that independent
 	# itinerary at the desk unless it started with the split first train.
@@ -66,7 +66,8 @@ static func show_offer(ui):
 		button.text = "4   Drive\n"+{CORRAL:"Tomás + music",ROAD:"Band + stakes",RETURN:"Finish rehearsal",HARMONICA:"Bring Marta",FLUTE:"Bring Mrs. Reed"}[action]
 
 static func invite(ui, voice: int):
-	if offer(ui.s)!=TOUR or ui.game.moving: return
+	if offer(ui.s) not in [TOUR,GUEST] or ui.game.moving: return
+	if ui.s.exchange.dates[2*voice]: return
 	if ui.game.conductor: ui.game.conductor.leave()
 	depart(ui,ui.s.exchange.ROUTES[voice*2])
 

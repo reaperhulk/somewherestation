@@ -151,7 +151,9 @@ func rehearsal(path: int, slot: String, saved):
 			if row is HBoxContainer and row.get_child_count()==2 and "Drive to invite" in row.get_child(1).text:
 				row.get_child(1).pressed.emit()
 				break
-	for leg in 2:
+	assert(game.driver.invite_button)
+	await guest_song(path)
+	for leg in (1 if path==0 else 2):
 		assert(game.driver and game.bend_stop.active)
 		assert(s.exchange.dates[path*2+leg]==s.day-1)
 		for frame in 1200:
@@ -161,7 +163,9 @@ func rehearsal(path: int, slot: String, saved):
 		assert(not game.moving)
 		assert(s.save_game(slot,1)==OK and retry.try_restore(slot)==1)
 		assert(retry.exchange.dates==s.exchange.dates)
-		if leg==0:
+		if not path:
+			assert(retry.exchange.dates[0]==retry.exchange.dates[1])
+		elif leg==0:
 			assert(ui.BandTrain.offer(retry)==ui.BandTrain.HARMONICA+path)
 			case_key(KEY_4)
 	assert(game.bend_stop.guests==1<<path and ui.BandTrain.offer(s)==ui.BandTrain.GUEST)
@@ -169,7 +173,83 @@ func rehearsal(path: int, slot: String, saved):
 	assert(game.conductor.guests[path])
 	# Let the dummy mixer consume the last synchronized start and stop.
 	await create_timer(.15).timeout
-	if path==1: await capture("band-guest")
-	case_key(KEY_ESCAPE)
-	assert(ui.page=="bend")
+	if path==1:
+		await capture("band-guest")
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="bend")
+	else:
+		game.conductor.finish()
+		await capture("echo-tour")
+		case_key(KEY_3)
+		assert(game.driver and game.driver.invite_button and s.exchange.invitation(s)==1)
+		game.muted = true
+		case_key(KEY_2)
+		var song = game.driver.echo
+		for section in 2:
+			for j in 60: game._process(.06)
+			for note in song.phrase: case_key(KEY_1+note)
+		assert(song.won and s.exchange.lineup()==3)
+		game.muted = false
+		case_key(KEY_SPACE)
+		case_key(KEY_ESCAPE)
+		game._process(40.)
+		assert(not game.moving and s.save_game(slot,1)==OK)
+		assert(retry.try_restore(slot)==1 and retry.exchange.lineup()==3)
+		assert(ui.BandTrain.offer(retry)==ui.BandTrain.GUEST)
+		case_key(KEY_4)
+		assert(game.conductor and game.conductor.guests[1])
+		game.conductor.finish()
+		assert(not game.conductor.buttons[2].visible)
+		await capture("echo-encore")
+		var cash: int = s.funds
+		case_key(KEY_2)
+		assert(game.works and ui.page=="creek_works" and s.funds==cash)
+		await capture("echo-trestle")
+		case_key(KEY_ESCAPE)
+		assert(not game.works and s.funds==cash)
 	await create_timer(.15).timeout
+
+func guest_song(path: int):
+	var s = ui.s
+	var cab = game.driver
+	game._process(.3)
+	var at: float = cab.metres
+	var cash: int = s.funds
+	var day: int = s.day
+	if not path: await capture("echo-drive")
+	case_key(KEY_2)
+	var song = cab.echo
+	assert(song and song.calling and song.guest==path)
+	game._process(.37)
+	assert(cab.metres==at and song.beat==1)
+	case_key(KEY_1)
+	assert(not song.replies)
+	if path:
+		await capture("echo-flute")
+		case_key(KEY_ESCAPE)
+		assert(not cab.echo and not s.exchange.ready(path) and not game.porch_music.stream_paused)
+		return
+	for i in 2:
+		for frame in 100:
+			game._process(.05)
+			if not song.calling: break
+		assert(not song.calling and song.phrase==s.concert.slice(4*i,4*i+3+i))
+		if i==0:
+			case_key(KEY_3)
+			assert(song.missed and not song.replies)
+			case_key(KEY_SPACE)
+			for frame in 55: game._process(.05)
+			assert(not song.calling)
+		for j in song.phrase.size():
+			var note: int = song.phrase[j]
+			if i==0: case_key(KEY_1+note)
+			else: song.pads[note].pressed.emit()
+			if i==0 and j==1: await capture("guest-echo-answer")
+	assert(song.won and s.exchange.ready(path) and cab.metres==at)
+	assert(s.day==day and cash==s.funds)
+	assert("after your echo" in str(s.register.entries[0].notes))
+	game._process(.6)
+	assert(song.beat==1 and game.bend_stop.guests==1)
+	await capture("echo-won")
+	case_key(KEY_SPACE)
+	assert(not cab.echo and cab.buttons.visible and not game.porch_music.stream_paused)

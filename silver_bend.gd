@@ -197,7 +197,7 @@ func watch(game, play_music := true):
 # three resident players take part. Guests belong to the conducting game.
 func sync(game):
 	if post and not post.hits.is_empty(): post.sync_stamp(game)
-	if game.conductor: return
+	if game.conductor or (game.driver and game.driver.echo): return
 	var music = game.porch_music
 	if stage<1 or not music.playing or music.stream!=music.BEND or game.camera.position.distance_squared_to(Plaza.SQUARE)>225.:
 		if performing: rest()

@@ -107,6 +107,10 @@ func show_cover():
 		if invitation==desk.BandTrain.ROAD: chapter = "Marta is waiting for survey stakes"
 		if invitation==desk.BandTrain.RETURN: chapter = "Mr. Bell needs one more delivery"
 		if invitation==desk.BandTrain.CONDUCT: chapter = "Mr. Bell is ready for rehearsal"
+		if invitation==desk.BandTrain.TOUR: chapter = "Take the band on tour"
+		if invitation==desk.BandTrain.HARMONICA: chapter = "Bring Marta’s harmonica to the band"
+		if invitation==desk.BandTrain.FLUTE: chapter = "Bring Mrs. Reed’s flute to the band"
+		if invitation==desk.BandTrain.GUEST: chapter = "Lead the band with your new guest"
 		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
 	if game.recovered:
 		detail = "Recovered the previous autosave.\nDay %d    •    $%d"%[s.day,s.funds]

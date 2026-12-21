@@ -113,7 +113,15 @@ func handle(event):
 func choose(i: int):
 	if done:
 		if i==0: play()
-		elif buttons[i].visible: game.desk.BandTrain.invite(game.desk,i-1)
+		elif buttons[i].visible:
+			var ui = game.desk
+			if ui.BandTrain.offer(game.service)==ui.BandTrain.GUEST:
+				if i==1:
+					leave()
+					if game.Works.available(ui.s): ui.build_trestle()
+					else: ui.open("town")
+				else: ui.BandTrain.invite(ui,int(game.service.exchange.ready(0)))
+			else: ui.BandTrain.invite(ui,i-1)
 	elif next<8:
 		parts[next] = i
 		describe()
@@ -163,6 +171,17 @@ func finish():
 		caption.text += "    /    Drive to invite a guest"
 		buttons[1].text = "2   Marta · Harmonica"
 		buttons[2].text = "3   Mrs. Reed · Flute"
+	elif game.desk.BandTrain.offer(game.service)==game.desk.BandTrain.GUEST:
+		var s = game.service
+		if game.Works.available(s):
+			caption.text += "    /    Open Red Bluff for $%d"%game.Works.cost(s)
+			buttons[1].text = "2   Raise trestle"
+		else:
+			caption.text += "    /    "+s.PROJECTS[s.level]+"    $%d"%s.COSTS[s.level]
+			buttons[1].text = "2   Main Street"
+		var voice := int(s.exchange.ready(0))
+		buttons[2].visible = not s.exchange.dates[voice*2]
+		buttons[2].text = "3   Invite "+["Marta","Mrs. Reed"][voice]
 	else:
 		buttons[1].hide()
 		buttons[2].hide()

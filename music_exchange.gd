@@ -24,9 +24,35 @@ func restore(s, data: Variant):
 	for i in 4:
 		var day: int = data[i]
 		if not day: continue
-		if day<=absi(s.charter.dates[6]) or day>=s.day or data.count(day)!=1: return
-		if not s.parcels.consistent(s,day,ROUTES[i]): return
+		if day<=absi(s.charter.dates[6]) or day>=s.day: return
+		var leg := i
+		if data.count(day)>1:
+			# A guest who answered the band shares the outbound ticket.
+			if data.count(day)!=2 or data[i^1]!=day: return
+			leg = i-i%2
+			for entry in s.register.entries:
+				if entry.day==day and entry.get("train")!="bend": return
+		if not s.parcels.consistent(s,day,ROUTES[leg]): return
 	dates = data.duplicate()
+
+func invitation(s) -> int:
+	if s.register.entries.is_empty() or s.concert.size()!=8: return -1
+	var trip: Dictionary = s.register.entries.front()
+	if trip.get("train")!="bend" or trip.day!=s.day-1: return -1
+	for i in 2:
+		if dates[2*i]==trip.day and not ready(i): return i
+	return -1
+
+func join_train(s, guest: int) -> bool:
+	if guest<0 or invitation(s)!=guest: return false
+	dates[2*guest+1] = dates[2*guest]
+	var notes: Array = s.register.entries[0].notes
+	var index := notes.find(ticket(guest))
+	if index>=0: notes[index] = "Silver Bend    •    "+VOICES[guest]+" joins the band after your echo"
+	return true
+
+func ticket(guest: int) -> String:
+	return "Silver Bend    •    "+VOICES[guest]+" exchange    /    1 of 2"
 
 func pending(s) -> int:
 	if s.concert.is_empty() or s.district.pledge>=0: return -1
@@ -38,8 +64,7 @@ func travel(s, notes: Array):
 	if leg<0: return
 	dates[leg] = s.day
 	var voice: int = leg/2
-	var message: String = VOICES[voice]+(" joins the band" if ready(voice) else " exchange    /    1 of 2")
-	notes.append("Silver Bend    •    "+message)
+	notes.append("Silver Bend    •    "+VOICES[voice]+" joins the band" if ready(voice) else ticket(voice))
 
 func page(ui):
 	var s = ui.s
@@ -50,7 +75,7 @@ func page(ui):
 		for voice in 2:
 			var name: String = ["Marta’s harmonica","Mrs. Reed’s flute"][voice]
 			ui.button(tour,"Drive to invite "+name,ui.BandTrain.invite.bind(ui,voice),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.copy("Send Mr. Bell’s band out and bring a guest back. The cases travel the other way by freight. Take either train first.")
+	ui.copy("Drive the band to Silver Bend and press 2 to echo the guest’s tune. Match both phrases to bring them along, or take two trains in either order.")
 	for i in 2:
 		var label = TITLES[i]+("    •    Joined" if ready(i) else "")
 		ui.label(ui.sheet,label,19,ui.INK,true)
@@ -75,7 +100,10 @@ func read_ticket(ui, leg: int):
 
 func story(ui, leg: int):
 	ui.heading(TITLES[leg/2])
-	ui.copy("Day %d    /    %s passengers    •    %s freight"%[dates[leg],ui.s.TOWNS[ROUTES[leg]/3],ui.s.TOWNS[ROUTES[leg]%3]])
+	if dates[leg]==dates[leg^1]:
+		ui.copy("Day %d    /    You answered both phrases. The band and guest rode together."%dates[leg])
+	else:
+		ui.copy("Day %d    /    %s passengers    •    %s freight"%[dates[leg],ui.s.TOWNS[ROUTES[leg]/3],ui.s.TOWNS[ROUTES[leg]%3]])
 	ui.copy(NOTES[leg])
 	if ready(leg/2):
 		ui.copy("Use %d during Echoes at Silver Bend to bring the %s in or out."%[4+leg/2,VOICES[leg/2].to_lower()])

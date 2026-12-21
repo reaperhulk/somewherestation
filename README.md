@@ -14,7 +14,7 @@ Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look 
 
 After either pickup, **4** at the station finishes yesterday’s job and takes either the band or its sheet music. [Brake on gold](docs/band-train.jpg) to collect the other half, or press **2** for a crew stop. If you miss it, **4** after arrival offers a return train. You can still build the freight office with **5** before departure. Booking your own tickets takes priority.
 
-Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. Drive the mountain line, then press **4** at the desk to bring your guest back. Press **4** again to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
+Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
 
 Once every town has a stamp and you can afford the general store, choose **5 → Raise the trestle**. Level [three track spans over the creek](docs/trestle-hoist.jpg) using **1**, **2** or **3** to select a pair and **↑ / ↓** to raise or lower both. Try **H** for a hint or **R** to reset. **Esc** leaves without spending money or keeping the winch positions.
 
@@ -451,6 +451,8 @@ The band plays all eight exchanges in 24 seconds. Pick a player while the bar fi
 
 Each reply fills a brass diamond on the back rail. A low red inlay marks the left player, a cream one in the middle marks Mr. Bell and a high turquoise one marks the right player. Press **L** during the tune to watch the oil lamps light the stage at dusk. Press it again for daylight. Leaving midway puts your previous pattern back on the rail.
 
+The playable harmonica, flute and cornet notes use the same instruments as the bandstand score. Rebuild the three mono samples with `python3 tests/guest_notes.py` and NumPy.
+
 ### Invite guest musicians
 
 Finish *Echoes at Silver Bend* once. Open **Shift B → Guest musicians** to take the band on tour. Select a ticket to preview both fares in the planner. Use the regular departures and keep the normal fares. The players and their instrument cases share space with the usual bookings.
@@ -461,6 +463,12 @@ Finish *Echoes at Silver Bend* once. Open **Shift B → Guest musicians** to tak
 | Bring Marta | Silver Bend | Red Bluff |
 | Band to Cottonwood | Cottonwood | Silver Bend |
 | Bring Mrs. Reed | Silver Bend | Cottonwood |
+
+**Bring the guest back in one trip.** Drive a band invitation to Silver Bend before taking the matching return ticket. Press **2** on the [engine controls](docs/echo-drive.jpg). The train pauses while the guest plays three notes, then four. The order comes from your saved concert. Watch which cornet lifts or listen to the pitch, then answer at your own pace with **1** low, **2** middle and **3** high. You can also click the notes. **Space** repeats the current phrase. A missed note gives a hint and keeps the earlier notes.
+
+Both phrases earn [both tickets on the same day](docs/echo-joined.jpg) and one fare. **Space** returns to the cab. **Esc** before you finish leaves the second ticket open. The notes also work visually with music muted during the drive. The original rehearsal needs sound and station music on.
+
+During the opening tour, finish a guest concert and press **3** to invite the other player. **2** opens [the trestle work site](docs/echo-trestle.jpg) when you can afford the western extension, or takes you to Main Street to review the next building. You can leave the site without paying. See the [full band](docs/echo-encore.jpg).
 
 You can take the four trips in any order. Each pair earns one guest, even if you bring the guest first. Dated tickets open a story. Repeat trains and donated trips leave your progress alone. Each guest stays on the bandstand after you quit and return.
 

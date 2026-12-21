@@ -37,6 +37,8 @@ var rider: Button
 const Cast = preload("res://seed_cast.gd")
 var seed_button: Button
 var cast_seeds: Cast
+var echo
+var invite_button: Button
 var seed_start := false
 const Pennants = preload("res://pennant_run.gd")
 var pennants: Pennants
@@ -213,6 +215,10 @@ func launch():
 		seed_button.hide()
 		buttons.get_child(1).hide()
 		if rider: rider.hide()
+	var guest: int = game.service.exchange.invitation(game.service)
+	if guest>=0 and line==game.bend_stop:
+		add_key("2    Echo to invite\n"+["Marta","Mrs. Reed"][guest],play_echo,game.desk.RED)
+		invite_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	begin_delivery()
 	set_lever(Lever.POWER)
@@ -260,7 +266,17 @@ func visit():
 	game.desk.choose(0)
 	if game.desk.page!="": hide()
 
+func play_echo():
+	if echo or cast_seeds or not invite_button or not invite_button.visible: return
+	var guest: int = game.service.exchange.invitation(game.service)
+	if guest<0: return
+	echo = preload("res://guest_echo.gd").new()
+	echo.start(self,guest)
+
 func handle(event):
+	if echo:
+		echo.handle(event)
+		return
 	if cast_seeds:
 		cast_seeds.handle(event)
 		return
@@ -280,7 +296,9 @@ func handle(event):
 	else:
 		match event.keycode:
 			KEY_Q: sow()
-			KEY_2: road_call()
+			KEY_2:
+				if invite_button: play_echo()
+				else: road_call()
 			KEY_1: visit()
 			KEY_UP: set_lever(Lever.POWER)
 			KEY_RIGHT: set_lever(Lever.COAST)
@@ -388,6 +406,9 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if echo:
+		echo.advance(delta)
+		return clock_at(metres)
 	if cast_seeds:
 		cast_seeds.advance(delta)
 		return clock_at(metres)

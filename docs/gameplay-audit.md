@@ -182,6 +182,14 @@ The test exercises all 32 destination splits, rejects a second handcar collectio
 
 Watch whether players can explain the invitation before it arrives and find the named shop after it does. Will anyone choose a longer route to complete one display? If they do, ask whether the items, the people or the music brought them back.
 
+## Answer the mountain tour
+
+The outbound and return invitations sent a driver through the same mountain approach twice. Both rides had the same braking task. After the second one, leading a guest concert ended with a replay button and no clear route out of the square.
+
+The first ride now offers a musical exchange. Players who remember their conducting choices hear them come back as short phrases. The guest joins the existing train if the player answers both. The train holds its position, wrong notes give help, and the visual cues work without audio. This saves a day but also gives up a fare and the charter work the other train could have done. The second ride stays open if the player skips the exchange.
+
+After a guest performance the player can invite the other musician or spend the band's earnings on the western line. Opening the construction site costs nothing. Watch whether players notice the invitation while driving, how often they ask for a replay and whether they can explain why both tickets have one date. Check whether anyone deliberately takes two trains for the extra income.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
