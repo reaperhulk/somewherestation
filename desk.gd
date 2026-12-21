@@ -2303,7 +2303,8 @@ func town():
 
 func rail_growth():
 	heading("Railway growth    /    $%d"%s.funds)
-	sheet.add_theme_constant_override("separation",6)
+	sheet.add_theme_constant_override("separation",4)
+	sheet.add_child(preload("res://west_survey.gd").new(game))
 	copy("A town stamps its waybill when both passengers and freight arrive. They can take separate trains.")
 	var results := [
 		"Sort waybills and earn $4 more per train.",
@@ -2320,14 +2321,14 @@ func rail_growth():
 		label(sheet,"%s    •    %s"%[s.PROJECTS[i],status],17,RED if i==s.level else GREEN,true)
 		label(sheet,results[i],16,INK)
 	if s.level<2:
-		copy("The local keeps its old curve. The store gives you a choice of tracks. Preview the next train without changing your tickets.")
+		copy("The dashed line opens with the store. You can still run the local.")
 		if not s.ready_to_build():
 			button(sheet,"Preview next train    /    %s"%s.PROJECTS[s.level],preview_route.bind(s.project_train()),RED)
 	elif game.Bluff.eligible(s):
 		copy("Your train can take the western trestles. The local and the west line pay the same fare.")
 		button(sheet,"See westbound departure",open.bind("west"),RED)
 	else:
-		copy("Preview a fare below. Book it, fill the tender and press 6 for Red Bluff. Press 4 for the local.")
+		copy("Book a fare and fill the tender. Press 6 for Red Bluff or 4 for the local.")
 		for kind in [1,0]:
 			if kind==0 and s.level<3: continue
 			var key: int = game.Bluff.suggest(s,kind)

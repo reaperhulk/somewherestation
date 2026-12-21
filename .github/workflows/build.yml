@@ -186,6 +186,7 @@ jobs:
             build/card-signed.png
             build/card-pupil.png
             build/class-print-*.png
+            build/survey-*.png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png

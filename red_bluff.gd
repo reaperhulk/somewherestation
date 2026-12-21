@@ -103,21 +103,28 @@ static func suggest(s,kind: int) -> int:
 static func eligible(s) -> bool:
 	return s.done==7 and s.album.selected<0 and s.level>=2 and (s.manifest[1]==0 or (s.level>=3 and s.manifest[0]==0))
 
-func alignment(oval: Curve3D):
-	# Retain the depot and tunnel samples exactly. Match both turnout
-	# tangents with a pair of mirrored cubic easements.
-	for i in START: route.add_point(oval.get_point_position(i))
+# The survey and the eventual track share one set of easements.
+static func west_curve(oval: Curve3D) -> Curve3D:
+	var line := Curve3D.new()
 	var p := oval.get_point_position(START)
 	var tangent := oval.get_point_position(START+1)-oval.get_point_position(START-1)
 	var q := p+tangent.normalized()*6.
 	var out := PackedVector3Array()
 	for i in 91:
 		out.append(p.bezier_interpolate(q,Vector3(-15,0,5.5),Vector3(-28,0,5.5),i/90.))
-	for point in out: section.add_point(point)
+	for point in out: line.add_point(point)
 	for i in range(1,81):
 		var a := PI*i/80.
-		section.add_point(Vector3(-28.-5.5*sin(a),0,5.5*cos(a)))
-	for i in range(89,-1,-1): section.add_point(out[i]*Vector3(1,1,-1))
+		line.add_point(Vector3(-28.-5.5*sin(a),0,5.5*cos(a)))
+	for i in range(89,-1,-1): line.add_point(out[i]*Vector3(1,1,-1))
+	return line
+
+func alignment(oval: Curve3D):
+	# Retain the depot and tunnel samples exactly. Match both turnout
+	# tangents with a pair of mirrored cubic easements.
+	for i in START: route.add_point(oval.get_point_position(i))
+	section = west_curve(oval)
+	var p := oval.get_point_position(START)
 	for i in section.point_count: route.add_point(section.get_point_position(i))
 	for i in range(END+1,oval.point_count): route.add_point(oval.get_point_position(i))
 	departure = oval.get_closest_offset(p)
