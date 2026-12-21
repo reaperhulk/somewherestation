@@ -922,6 +922,7 @@ func open(which: String):
 			directory = projects()
 		"passengers","freight":
 			booking(int(page=="freight"))
+		"rail_growth": rail_growth()
 		"town":
 			if s.fair.opened:
 				north_row()
@@ -1546,7 +1547,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview: choices.append_array(item.links)
-		if page in ["press_run","window_trains","birds","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["town","press_run","window_trains","birds","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -2295,7 +2296,45 @@ func town():
 		copy("The railway is complete. Keep running trains for the valley.")
 	waybill_button()
 	letter_button()
-	button(sheet,"Back",close,INK)
+	var row := HBoxContainer.new()
+	sheet.add_child(row)
+	button(row,"Railway growth",open.bind("rail_growth")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button(row,"Back",close,INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func rail_growth():
+	heading("Railway growth    /    $%d"%s.funds)
+	sheet.add_theme_constant_override("separation",6)
+	copy("A town stamps its waybill when both passengers and freight arrive. They can take separate trains.")
+	var results := [
+		"Sort waybills and earn $4 more per train.",
+		"Open the western trestles to Red Bluff freight.",
+		"Take passengers to Red Bluff over the trestles too.",
+		"Light Main Street for the first night train."
+	]
+	for i in 4:
+		var status := "Open"
+		if i>=s.level:
+			status = "$%d"%s.COSTS[i]
+			if i: status += "    /    %d stamp%s per town"%[i,"" if i==1 else "s"]
+			if i==s.level and s.ready_to_build(): status = "Ready    /    "+status
+		label(sheet,"%s    •    %s"%[s.PROJECTS[i],status],17,RED if i==s.level else GREEN,true)
+		label(sheet,results[i],16,INK)
+	if s.level<2:
+		copy("The local keeps its old curve. The store gives you a choice of tracks. Preview the next train without changing your tickets.")
+		if not s.ready_to_build():
+			button(sheet,"Preview next train    /    %s"%s.PROJECTS[s.level],preview_route.bind(s.project_train()),RED)
+	elif game.Bluff.eligible(s):
+		copy("Your train can take the western trestles. The local and the west line pay the same fare.")
+		button(sheet,"See westbound departure",open.bind("west"),RED)
+	else:
+		copy("Preview a fare below. Book it, fill the tender and press 6 for Red Bluff. Press 4 for the local.")
+		for kind in [1,0]:
+			if kind==0 and s.level<3: continue
+			var key: int = game.Bluff.suggest(s,kind)
+			var name := "Freight" if kind else "Passengers"
+			var stamps: int = s.charter.awards(s,key/3,key%3).size()
+			button(sheet,"Preview west    /    %s    •    +$%d    /    %d stamp%s"%[name,s.pair_quote(key/3,key%3),stamps,"" if stamps==1 else "s"],preview_route.bind(key),RED)
+	button(sheet,"Back to Main Street    /    Esc",open.bind("town"),INK)
 
 func letter_button():
 	var outstanding: int = s.stamps.reduce(func(a,b): return a+mini(b,3),0)-s.letters.count()

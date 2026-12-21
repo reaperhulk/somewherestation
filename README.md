@@ -63,6 +63,8 @@ After the sixth delivery, choose **Visit the window**. The crew sets your miniat
 
 [Watch the canyon, jackrabbit and rain version](docs/come-home-early.mp4) or [listen to the music](docs/come-home-early.mp3).
 
+Press **5 → Railway growth** to see how Main Street changes the track. The general store opens the western trestles to Red Bluff freight. The Copper Hotel adds passenger service. Preview either fare without changing your tickets. The planner keeps the other car’s booking, or suggests a pairing by stamps earned and then pay. Book the trip and fill the tender. Use **6** to run west or **4** to stay on the local curve.
+
 Choose **How to play** and **Practice two trains** to try the fare grid without changing your save. Use the arrow keys to compare fares, Tab to reach **Send practice train** and Return to dispatch. Follow the two highlighted fares to see how split deliveries earn two stamps, or choose your own routes. Escape returns to the guide.
 
 Choose **Change train 2** on the practice register to keep your first trip and compare two-train totals. After the suggested trips, move one square left. The band still rides to Silver Bend, but taking survey stakes to Red Bluff instead of fence posts to Cottonwood earns $54 and one stamp across both trains. Taking the posts earns $48 and two stamps. After each dispatch you can compare again, or choose **Try again** to change the first train too.

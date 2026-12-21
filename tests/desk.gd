@@ -1737,6 +1737,21 @@ func run():
 			game.update_view()
 		if game.service.ready_to_build():
 			ui.actions[4].pressed.emit()
+			if game.service.level in [2,3]:
+				var stage: int = game.service.level
+				var tickets: Array = game.service.manifest.duplicate()
+				var cash: int = game.service.funds
+				press("Railway growth")
+				assert(ui.page=="rail_growth")
+				if stage==3: await capture("growth-west")
+				var kind := 1 if stage==2 else 0
+				var candidate: int = game.Bluff.suggest(game.service,kind)
+				assert(candidate in range(9) and (candidate%3==0 if kind else candidate/3==0))
+				press("Preview west    /    "+("Freight" if kind else "Passengers"))
+				assert(ui.page=="planner" and ui.planner.selected==candidate)
+				assert(game.service.manifest==tickets and game.service.funds==cash)
+				case_key(KEY_ESCAPE)
+				case_key(KEY_5)
 			if trip==8:
 				await capture("town")
 				press("Letters")
@@ -5098,6 +5113,16 @@ func check_first_office():
 	assert(s.level==1 and s.funds==11 and ui.page=="")
 	case_key(KEY_5)
 	await capture("store-route")
+	press("Railway growth")
+	assert(ui.page=="rail_growth" and game.Bluff.suggest(s,1)==-1)
+	await capture("growth-store")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="town")
+	press("Railway growth")
+	press("Preview next train")
+	assert(ui.page=="planner" and ui.planner.selected==7 and s.manifest==[-1,-1])
+	case_key(KEY_ESCAPE)
+	case_key(KEY_5)
 	press("Preview train    /    +$25    •    2 stamps")
 	assert(ui.page=="planner" and ui.planner.selected==7)
 	assert(s.manifest==[-1,-1] and s.funds==11 and s.charter.held==[0,1,2])

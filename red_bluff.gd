@@ -81,6 +81,25 @@ static func survey() -> Node3D:
 	crew.finish()
 	return crew
 
+# A westbound preview keeps the opposite ticket, even if a different
+# pairing would earn more. With a free seat, prefer progress, then pay.
+static func suggest(s,kind: int) -> int:
+	if kind not in [0,1] or s.level<3-kind: return -1
+	var best := -1
+	var most := -1
+	var pay := -1
+	for other in 3:
+		if s.manifest[1-kind]>=0 and s.manifest[1-kind]!=other: continue
+		var p := other if kind else 0
+		var f := 0 if kind else other
+		var count: int = s.charter.awards(s,p,f).size()
+		var fare: int = s.pair_quote(p,f)
+		if count>most or (count==most and fare>pay):
+			best = p*3+f
+			most = count
+			pay = fare
+	return best
+
 static func eligible(s) -> bool:
 	return s.done==7 and s.album.selected<0 and s.level>=2 and (s.manifest[1]==0 or (s.level>=3 and s.manifest[0]==0))
 

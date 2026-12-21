@@ -1946,6 +1946,9 @@ func _unhandled_input(event):
 			desk.pick_siding(event.keycode-KEY_1)
 			return
 		if event.keycode==KEY_ESCAPE:
+			if desk.page=="rail_growth":
+				desk.open("town")
+				return
 			if desk.map_return!="":
 				desk.open(desk.map_return)
 				return
