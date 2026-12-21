@@ -31,11 +31,21 @@ void fragment(){
 		float string = 1.-smoothstep(.009,.015+aa.x,cord);
 		ink = mix(ink*(1.-.19*smoothstep(.45,.50,edge)),vec3(.97,.74,.36),string);
 	} else if(kind==4. && face.y>.9){
-		vec2 page = vec2(uv.x+.5,(288.+(uv.y+.5)*224.)/512.);
+		vec2 page = vec2(uv.x+.5,(288.+(uv.y+.5)*224.)/1024.);
 		ink = mix(ink,brass,texture(lettering,page).r);
 	} else if(kind==5. && face.y>.9){
 		vec2 tile = vec2(mod(sender,2.),floor(sender*.5));
-		ink *= 1.-.97*texture(lettering,(tile+uv+.5)*vec2(.5,.1875)).r;
+		ink *= 1.-.97*texture(lettering,(tile+uv+.5)*vec2(.5,.09375)).r;
+	} else if(kind==7. && face.y>.9){
+		vec2 sheet = uv+.5;
+		vec2 plate = vec2(sheet.x,.5+.25*(floor(sender/5.)+sheet.y));
+		float press = texture(lettering,plate).r;
+		vec2 tag = (sheet-vec2(.733,.431))*vec2(2.52,3.33)+.5;
+		float owner = mod(sender,5.);
+		vec2 cell = vec2(mod(owner,2.),floor(owner*.5));
+		float name = texture(lettering,(cell+clamp(tag,0.,1.))*vec2(.5,.09375)).r;
+		vec3 pigment = sender<5. ? vec3(.025,.132,.09) : vec3(.284,.045,.016);
+		ink = mix(ink,pigment,max(press,name));
 	} else if(kind==6.){
 		if(length(uv)>.5) discard;
 		ink *= .72+.6*smoothstep(.26,.4,length(uv));

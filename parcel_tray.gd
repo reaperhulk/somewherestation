@@ -5,6 +5,9 @@ const FOCUS := BASE+Vector3.UP*.03
 const WRAP := ["955333","40705b","365170","824141","c38a40"]
 var slots := []
 var sender := -1
+var postcard := -1
+const CARD := Vector3(0,.025,-.075)
+const CARD_SIZE := Vector3(.232,.006,.116)
 var finished := false
 var used := 0
 
@@ -29,7 +32,7 @@ func _init():
 func piece(center: Vector3, size: Vector3, paint: String, style := 0):
 	multimesh.set_instance_transform(used,Transform3D(Basis.from_scale(size),center))
 	multimesh.set_instance_color(used,Color(paint).srgb_to_linear())
-	multimesh.set_instance_custom_data(used,Color(style,maxi(0,sender),0,0))
+	multimesh.set_instance_custom_data(used,Color(style,postcard if style==7 else maxi(0,sender),0,0))
 	used += 1
 
 func top(i: int) -> Vector3:
@@ -46,6 +49,7 @@ func mount(parcels):
 	finished = parcels.total()==10
 	used = 0
 	slots.clear()
+	postcard = -1
 	piece(Vector3(0,.01,0),Vector3(.41,.02,.30),"854626")
 	piece(Vector3(0,.021,0),Vector3(.391,.002,.28),"244440",1)
 	for side in [-1,1]:
@@ -68,6 +72,10 @@ func mount(parcels):
 		else:
 			piece(pos-Vector3.UP*height()*.5,Vector3(.166,height(),.096),WRAP[sender],3)
 			piece(pos+Vector3(.043,.001,.022),Vector3(.069,.002,.032),"ffe9c1",5)
+	elif not parcels.ledger.is_empty():
+		var last: Array = parcels.ledger.back()
+		postcard = last[0]+5*(last[3]-1)
+		piece(CARD,CARD_SIZE,"ffe2ad",7)
 	for i in 10:
 		if parcels.stamp(i%5,1+i/5):
 			slots.append(i)
@@ -79,6 +87,9 @@ func pick(camera: Camera3D, point: Vector2) -> int:
 	var ray := camera.project_ray_normal(point)
 	if ray.y>=0: return -1
 	var eye := camera.project_ray_origin(point)
+	if postcard>=0:
+		var hit := to_local(eye+ray*((BASE.y+CARD.y+CARD_SIZE.y*.5-eye.y)/ray.y))-CARD
+		if absf(hit.x)<=CARD_SIZE.x*.5 and absf(hit.z)<=CARD_SIZE.z*.5: return postcard
 	for i in slots:
 		var center := top(i)
 		var hit := (to_local(eye+ray*((BASE.y+center.y-eye.y)/ray.y))-center).abs()

@@ -621,7 +621,7 @@ Press **Space** to roll, then **Space** again to toss. Watch the cross on the bo
 
 The handcar uses no fare, day or ticket. Deliveries save as they land. Leaving during a run keeps the boxes and resets the handcar.
 
-At the end of a run, a shop that caught your paper can [offer a parcel](docs/paper-offer.jpg). **1** cycles through senders when several offer goods. **2** drives to Cottonwood and **3** drives to Silver Bend. Each choice names the recipient. Picking a town books the train, fills the tender and starts a normal paid trip that advances one day. Before a platform opens, the last leg goes by road. On return, press **Return** at the sorting tray to [read the reply](docs/paper-reply.jpg).
+At the end of a run, a shop that caught your paper can [offer a parcel](docs/paper-offer.jpg). **1** cycles through senders when several offer goods. **2** drives to Cottonwood and **3** drives to Silver Bend. Each choice names the recipient. Picking a town books the train, fills the tender and starts a normal paid trip that advances one day. Before a platform opens, the last leg goes by road. On return, click the [illustrated postcard](docs/paper-card.jpg) or press **Return** at the sorting tray to [read the reply](docs/paper-reply.jpg).
 
 Each shop can send one parcel this way, starting with the first open door. Leaving or repeating the round keeps that opportunity available on the next successful throw. Clear existing tickets, reminders, letters, introductions, donations, photographs and waiting parcels first.
 
@@ -890,7 +890,7 @@ After a paper route delivery by train, **6 → Return parcels** lets you revisit
 
 The station holds one parcel at a time. Other trains can run while it waits, including trips to a town that already received those goods. Donations and photographic trips leave the shelf alone. Both legs earn their usual fares. The train register and parcel shelf update at dispatch, so you can quit during a trip and resume at the depot.
 
-After your first pickup, choose **6**, open the waiting parcel or **Return parcels**, then choose **Inspect the sorting tray**. Look on the barrel by the water tower. The top row holds red seals from Cottonwood and the bottom row holds green seals from Silver Bend. Each column belongs to a shop, in the same order as the sender list.
+After your first pickup, choose **6**, open the waiting parcel or **Return parcels**, then choose **Inspect the sorting tray**. Look on the barrel by the water tower. The newest reply appears as a postcard until a parcel or Edith’s book takes its place. The top row holds red seals from Cottonwood and the bottom row holds green seals from Silver Bend. Each column belongs to a shop, in the same order as the sender list.
 
 Click the wrapped parcel to plan its delivery or an envelope to read the town’s reply. Use **← / →** to cycle through the occupied slots and **↑ / ↓** to switch towns when both letters have arrived. Press **Return** to open your selection and **Esc** to close it. After ten deliveries, choose Edith’s green book to browse the complete collection.
 
@@ -2745,7 +2745,7 @@ The hotel portraits share a single texture. After changing the passengers, run `
 
 Run `python3 tests/office.py`, `python3 tests/mercantile.py` and `python3 tests/cider_window.py` with NumPy, Pillow and DejaVu Serif Bold to redraw the sorting room, store shelves and cider display. Reimport `art/office.png`, `art/mercantile.png` and `art/cider_window.png` with mipmaps enabled.
 
-The sorting tray uses one box batch within nine world units of the camera. It holds up to 41 parts including the brass corners, ten envelopes with wax seals and Edith’s book. Run `python3 tests/parcel_type.py` with Pillow and DejaVu Serif Bold to rebuild the sender tags and cover lettering.
+The sorting tray uses one box batch within nine world units of the camera. It holds up to 41 parts including the brass corners, ten envelopes with wax seals and Edith’s book. Run `python3 tests/parcel_type.py` with Pillow and DejaVu Serif Bold to rebuild the sender tags, cover lettering and postcard views. A shared 512 × 1024 ink mask combines each town’s landscape with the existing address labels.
 
 Run `python3 tests/halt_sign.py` with Pillow and DejaVu Serif Bold to typeset the cream and gold masks for Juniper Halt. Import with mipmaps. The shelter samples both colors on the front of the existing timber board. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/halt_sign.gd -- --integration` on a Vulkan display for five views on each preset. In paired 1280 × 720 Linux software Vulkan captures, the first platform went from 11 visible draws to 9. The completed shelter went from 12 to 11, saving 46 visible primitives. The whole railway kept the same draw and primitive counts. These counters exclude shader time. Mac frame times remain unmeasured.
 

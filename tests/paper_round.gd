@@ -117,7 +117,18 @@ func run():
 		game._process(40.)
 		assert(not game.moving and ui.guide.at_tray() and ui.guide.selected==shop+5*(i/4))
 		if i==0: await capture("paper-tray")
-		case_key(KEY_ENTER)
+		var tray = game.scenery.parcel_tray
+		var point: Vector2 = game.camera.unproject_position(tray.to_global(tray.CARD))
+		assert(tray.pick(game.camera,point)==ui.guide.selected)
+		if i==0: case_key(KEY_ENTER)
+		else:
+			await capture("paper-west-card")
+			var event := InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.position = point
+			for down in [true,false]:
+				event.pressed = down
+				game._unhandled_input(event)
 		assert(ui.page=="parcel_reply")
 		if i==0: await capture("paper-letter")
 		case_key(KEY_ESCAPE)
