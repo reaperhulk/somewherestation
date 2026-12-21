@@ -723,6 +723,10 @@ func update():
 			instruction.text = "4   Drive the train    •    Water included    /    3   Fill tender for automatic service"
 	if not game.moving:
 		BandTrain.show_offer(self)
+		if game.PaperRound.offered(s):
+			actions[3].disabled = false
+			actions[3].text = "4   Paper route"
+			instruction.text = s.bluff_street.OWNERS[s.bluff_street.latest(s.day)]+" opened the shop    /    4   Deliver the morning paper by handcar"
 		if game.Works.first_crossing(s):
 			actions[3].disabled = false
 			actions[3].text = "4   Test the bridge"
@@ -793,6 +797,8 @@ func choose(index: int):
 				BandTrain.depart(self,s.exchange.ROUTES[(invitation-BandTrain.HARMONICA)*2+1])
 			elif invitation>=0:
 				BandTrain.depart(self,invitation)
+			elif index==3 and game.PaperRound.offered(s):
+				paper_route()
 			elif index==3 and game.Works.first_crossing(s):
 				preload("res://planner.gd").reserve_plan(self,game.Bluff.suggest(s,1),-1,false)
 				game.drive()
@@ -2373,6 +2379,11 @@ func build_from_estimate(level: int):
 	if level<3:
 		preview_cell = key
 		open("planner")
+
+func paper_route():
+	if game.rounds or game.moving or not game.bluff or not s.bluff_street.count(): return
+	game.rounds = game.PaperRound.new()
+	game.rounds.start(game)
 
 func build_trestle():
 	if game.works or game.moving or not game.Works.available(s): return

@@ -49,6 +49,8 @@ const Clockwork = preload("res://clockwork.gd")
 var music_box: Clockwork
 const Bend = preload("res://silver_bend.gd")
 const Works = preload("res://creek_works.gd")
+const PaperRound = preload("res://paper_round.gd")
+var rounds
 var works
 var conductor
 var bend_stop: Bend
@@ -1699,6 +1701,9 @@ func _unhandled_input(event):
 			return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
+		return
+	if rounds:
+		rounds.handle(event)
 		return
 	if works:
 		works.handle(event)
@@ -4013,6 +4018,7 @@ func _process(delta):
 			letter_band.tune = null
 		elif letter_band.tune: letter_band.sync(porch_music)
 	if desk.cups: desk.cups.advance(delta)
+	if rounds: rounds.advance(delta)
 	if works: works.advance(delta)
 	if desk.page=="cover":
 		desk.cover.animate(delta)
@@ -4135,6 +4141,7 @@ func _process(delta):
 				play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
+			if PaperRound.offered(service): bluff_view(service.bluff_street.latest(service.day))
 			if first_visit>=0:
 				reset_view()
 				focus = Vector3(-14,.55,5.09) if first_visit==0 else Vector3(20.1,.72,0)

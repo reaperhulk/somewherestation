@@ -748,6 +748,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if ferry.market.slips: data.set_value("station","market_day",ferry.market.slips)
 	if not parcels.ledger.is_empty(): data.set_value("station","bluff_parcels",parcels.ledger)
 	if bluff_street.pipes.count(): data.set_value("station","dock_chimes",bluff_street.pipes.dates)
+	if bluff_street.papers: data.set_value("station","paper_round",bluff_street.papers+(32 if bluff_street.gold else 0))
 	if bluff_street.count(): data.set_value("station","bluff_street",bluff_street.dates)
 	if not penciled.is_empty(): data.set_value("station","penciled",penciled)
 	data.set_value("station","stamps",stamps)
@@ -967,6 +968,7 @@ func try_restore(path: String) -> int:
 	level = state[2]
 	bluff_street = preload("res://bluff_street.gd").new()
 	bluff_street.restore(self,data.get_value("station","bluff_street",[]))
+	bluff_street.restore_round(data.get_value("station","paper_round",0))
 	bluff_street.pipes.restore(self,data.get_value("station","dock_chimes",[]))
 	ferry = preload("res://ferry_bell.gd").new()
 	ferry.restore(self,data.get_value("station","ferry_bell",[]))

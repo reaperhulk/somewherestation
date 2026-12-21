@@ -27,6 +27,16 @@ const ENDINGS := [
 	"Elena makes a sixth delivery. This time the crew brings their own plates."
 ]
 var pipes := preload("res://dock_chimes.gd").new()
+var papers := 0
+var gold := false
+
+func restore_round(data: Variant):
+	if not data is int or data<0 or data>63: return
+	for i in 5:
+		if data&(1<<i) and not dates[i]: return
+	papers = data&31
+	gold = data==63
+
 var dates := [0,0,0,0,0]
 
 func count() -> int:
@@ -100,6 +110,7 @@ func book(ui):
 		var visits := HBoxContainer.new()
 		ui.sheet.add_child(visits)
 		ui.button(visits,"Walk Bluff Street",ui.view.bind(ui.game.bluff_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(visits,"Paper route",ui.paper_route).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if dates[2]:
 			ui.button(visits,"The dock chimes    /    %d of 3"%pipes.count(),ui.open.bind("pipes")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Back to the line",ui.open.bind("west"),ui.INK)

@@ -613,6 +613,14 @@ Only one letter travels at a time. **Put the letter back** to change your mind. 
 
 Finish any exchange of four letters to hear its part under **Mailbag → Play the letter**. Finish two for a duet or all twelve letters for the trio. Choose **Watch at the depot** to see the players line up on the platform. Watch the cornet valves, guitar picking hand and harmonica as they trade the melody. Each part lasts 16 seconds and starts on the same beat. You can reread the dated exchanges in any order.
 
+### The Red Bluff paper route
+
+When a western delivery opens a shop, **4** at the desk offers a [paper route](docs/paper-ready.jpg) to the new address. Each open shop adds a stop. Revisit the route through **6 → Bluff Street → Paper route** even after the town is complete.
+
+Press **Space** to roll, then **Space** again to toss. Watch the cross on the boardwalk. It turns white when the paper will land in a red box. The bundle [keeps its speed in flight](docs/paper-flight.jpg), so changing pace with **F** affects the next toss. **P** pauses, **R** starts over, and **Esc** leaves. Each successful delivery plays one mandolin note with station music on. A delivered paper stays on the porch in a green box. Hit all five in five throws to earn [brass trim](docs/paper-brass.jpg).
+
+The handcar uses no fare, day or ticket. Deliveries save as they land. Leaving during a run keeps the boxes and resets the handcar.
+
 ### The signs of Bluff Street
 
 After the fourth letter in an exchange, reopen it in **A → Canyon Mail → Mailbag** and choose **A sign for** the shopkeeper. Choose **Book the sign train → Fill the tender → Run west**. A matching paid trip west also fills the order automatically. You keep the regular fares.

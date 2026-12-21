@@ -158,6 +158,14 @@ Godot 4.8 Forward+ on Linux llvmpipe, 1280 × 720, using `tests/trestle.gd -- --
 
 The permanent rails use the western model’s existing batches. Both colors in the completed bridge view on Balanced measured 72 total draws and 98,426 primitives. The finished view includes the newly constructed town and a different camera position, so it cannot isolate the price of the rails.
 
+## A morning on Bluff Street
+
+The first crossing could open a shop while the player was looking at the locomotive. The arrival camera now shows the new owner and the desk offers a paper round. Each new shop extends the playable stretch of rail or fills an empty lot on the route. An existing booking, letter, invitation or penciled train keeps priority.
+
+The handcar follows the north rail by distance. Its speed at release carries the bundle along the street during a 0.62 second flight. A gold cross predicts the landing, a white cross and text mark a good throw, and the rider can pause or repeat the run. Porch boxes save after each catch. A five-for-five pass upgrades their brasswork. This gives the street a reason to revisit even when there are no shops left to open.
+
+Watch a first-time player try a single shop and then five. Do they understand the cross before reading the key prompt? Do they choose a faster run or return to explore the proprietors’ letters? The automated test checks the flight, pause, score, save and retry. It cannot establish how satisfying the throw feels.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

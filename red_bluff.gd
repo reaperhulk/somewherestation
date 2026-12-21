@@ -255,6 +255,7 @@ func cutaway(value: bool):
 	if value==open: return
 	open = value
 	station_sign.visible = not value
+	if paper_boxes: paper_boxes.visible = not value
 	if shops: shops.visible = not value
 	if home: home.visible = not value
 	porch_light.visible = value
@@ -360,6 +361,32 @@ func depot(m):
 		for k in [-1,1]:
 			m.part(crate+Vector3(k*.23,0,0),Vector3(.046,.67,.73),"5c4733")
 
+var paper_boxes: Node3D
+var delivery_mask := 0
+
+func display_papers(street):
+	const Round = preload("res://paper_round.gd")
+	var mask: int = street.papers+int(street.gold)*32
+	if mask==delivery_mask: return
+	delivery_mask = mask
+	if paper_boxes:
+		paper_boxes.free()
+		paper_boxes = null
+	if not mask: return
+	var m := Model.new()
+	for i in 5:
+		if not mask&(1<<i): continue
+		var p := Round.porch(self,i)
+		Round.stand(m,p,"1c624f",street.gold)
+		Round.bundle(m,p+Vector3.UP*.467)
+	m.finish()
+	for node in m.get_children():
+		node.visibility_range_end = 17.
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	paper_boxes = m
+	add_child(m)
+	m.visible = not open
+
 var shops: Node3D
 var opened := 0
 
@@ -398,6 +425,7 @@ func populate(street, evening: float, mask := 0):
 		rack = Rack.new()
 		add_child(rack)
 		rack.build(street.pipes.tune())
+	display_papers(street)
 	if opened==street.count():
 		if mask: hang_signs(mask)
 		return

@@ -71,7 +71,9 @@ func capture(title: String):
 	capture_frames += frames
 	for i in frames:
 		await RenderingServer.frame_post_draw
-	if game.works:
+	if game.rounds:
+		assert(root.get_visible_rect().encloses(game.rounds.get_global_rect()))
+	elif game.works:
 		assert(root.get_visible_rect().encloses(game.works.get_global_rect()))
 	elif game.conductor:
 		assert(root.get_visible_rect().encloses(game.conductor.get_global_rect()))
