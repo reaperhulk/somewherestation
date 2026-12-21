@@ -56,6 +56,9 @@ static func pair_route(s, pair: Array) -> String:
 static func available(s) -> bool:
 	return (s.done&3)==3 and s.album.selected<0 and s.district.pledge<0
 
+var guided := false
+var lesson_hold := false
+
 func begin(g):
 	game = g
 	var ui = g.desk
@@ -194,6 +197,10 @@ func launch():
 		pass_button = buttons.get_child(-1)
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
+	if guided:
+		seed_button.hide()
+		buttons.get_child(1).hide()
+		if rider: rider.hide()
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	begin_delivery()
 	set_lever(Lever.POWER)
@@ -226,6 +233,9 @@ func sow():
 
 func set_lever(value: int):
 	if waiting>0. or crew_braking: return
+	if guided:
+		if value==Lever.BRAKE and lesson_hold: lesson_hold = false
+		elif value!=Lever.POWER or speed>0.: return
 	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
 	if value==Lever.POWER: flags.picked = ""
 	lever = value
@@ -233,7 +243,7 @@ func set_lever(value: int):
 		buttons.get_child(i).modulate = Color("ffce78") if i==lever else Color.WHITE
 
 func visit():
-	if not rider: return
+	if not rider or not rider.visible: return
 	game.desk.choose(0)
 	if game.desk.page!="": hide()
 
@@ -329,6 +339,8 @@ func sound_call():
 
 func road_call():
 	if flags.calls:
+		if guided and not lesson_hold: return
+		lesson_hold = false
 		pass_flag()
 		return
 	if pennants and pennants.winner>=0:
@@ -380,6 +392,15 @@ func advance(delta: float) -> float:
 		if clock>=line.arrival/line.duration:
 			unload("Crew secured the train")
 		return clock
+	if guided:
+		if lesson_hold: return clock_at(metres)
+		# Bound the approach step even after a long frame. Stop just inside
+		# gold so a single brake command can finish the entire stop.
+		delta = minf(delta,.05)
+		if lever==Lever.POWER and aim_distance()-metres-speed*speed/(2.*resistance)<=.24:
+			lesson_hold = true
+			instruments()
+			return clock_at(metres)
 	# Give the player time to line up the brake without a reflex test.
 	if lever!=Lever.BRAKE and speed>0. and not (pennants and flags.calls):
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
@@ -399,6 +420,7 @@ func advance(delta: float) -> float:
 			pass_flag()
 		elif speed==0. and absf(gap)<=TOLERANCE and lever==Lever.BRAKE:
 			if flags.collect(game.service):
+				if guided: game.first_visit = flags.transfer/3
 				game.engine_bell.pull(true)
 				game.store_progress()
 				game.sync_platform()
@@ -457,6 +479,25 @@ func unload(result: String):
 	label.text = result
 	report.text = "Next stop    /    "+second_town
 
+func lesson():
+	var stopped := speed==0. and lever==Lever.BRAKE
+	buttons.get_child(0).disabled = not stopped
+	buttons.get_child(2).disabled = not lesson_hold
+	if rider: rider.visible = flags.transfer>=0
+	if flags.calls:
+		var wagon: bool = flags.calls.front().side==0
+		pass_button.disabled = not lesson_hold
+		pass_button.text = "2    Go on to Tomás" if wagon else "2    Skip pickup"
+		label.text = "Brake for Marta’s stakes or go on to Tomás" if wagon else "Brake for Tomás to finish the corral"
+	elif stopped:
+		label.text = ("Stakes aboard" if flags.transfer==0 else "Tomás aboard")+"    /    ↑ Power to head home"
+		pass_button.disabled = false
+	else:
+		label.text = "Depot    /    Brake on gold for a $%d tip"%TIP
+	if lesson_hold: report.text = "Paused on gold    •    Space to brake"
+	elif lever==Lever.POWER: report.text = "Train will pause on gold"
+	elif not stopped: report.text = "Braking…"
+
 func instruments():
 	if pennants and flags.calls:
 		pennants.display(self)
@@ -491,6 +532,7 @@ func instruments():
 		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
 	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
 		label.text = destination+"    /    Brake on gold for both "+game.service.fair.VENUES[direct]+" loads"
+	if guided: lesson()
 	scale_line.show_stop(left,stop)
 
 class BrakeLine extends Control:

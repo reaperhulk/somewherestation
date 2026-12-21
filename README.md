@@ -8,7 +8,11 @@ Run a desert depot in 1887, connect three towns and light Main Street for the fi
 
 Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The app requires Apple Silicon. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.8 editor and press F5.
 
-Choose **Begin your first day** for a new game or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
+Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with Marta’s crew and a car of fence posts. The engine pauses when the diamond reaches gold. Press **Space** once for Marta’s survey stakes, or **2** to pass the wagon and **Space** at the next flag to take Tomás to the corral. There’s only one spare compartment. The other town keeps its delivery and waits for the missing half.
+
+Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
+
+Choose **Plan my own train** to start at the desk or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
 Open **Settings** from the title screen or press **Esc → Settings** at the station.
 

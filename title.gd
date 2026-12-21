@@ -4,6 +4,7 @@ extends Control
 var desk
 var game
 var column := VBoxContainer.new()
+var drive_button: Button
 var start_button: Button
 var notes_button: Button
 var story_button: Button
@@ -57,7 +58,7 @@ func show_cover():
 	rule()
 	var title: Label = desk.label(column,"Somewhere\nStation",60,desk.CREAM,true)
 	title.add_theme_constant_override("line_spacing",-9)
-	var detail := "Take charge of a desert depot. Bring three towns together, one train at a time."
+	var detail := "Marta needs survey stakes. Tomás needs a ride. You have room for one pickup."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
 		if s.makers.number:
@@ -113,7 +114,13 @@ func show_cover():
 	rule()
 	var action := "Begin your first day" if fresh else "Continue railway"
 	if game.unreadable: action = "Start a new railway"
-	start_button = desk.button(column,action,enter_station,desk.RED)
+	drive_button = null
+	if desk.fresh_departure():
+		drive_button = desk.button(column,"Drive your first train",drive_first,desk.RED)
+		drive_button.custom_minimum_size.y = 56
+		drive_button.add_theme_font_size_override("font_size",19)
+		action = "Plan my own train"
+	start_button = desk.button(column,action,enter_station,"23534d" if drive_button else desk.RED)
 	start_button.custom_minimum_size.y = 56
 	start_button.add_theme_font_size_override("font_size",19)
 	notes_button = null
@@ -126,6 +133,7 @@ func show_cover():
 	desk.button(column,"Settings",settings.bind("options"))
 	quit_button = desk.button(column,"Quit",quit_game,desk.INK)
 	if game.unreadable: quit_button.grab_focus()
+	elif drive_button: drive_button.grab_focus()
 	else: start_button.grab_focus()
 	game.depot_view()
 	game.focus = Vector3(-4.67,1.36,4.07)
@@ -162,7 +170,14 @@ func return_to_cover():
 	column.show()
 	if game.unreadable: quit_button.grab_focus()
 	elif notes: notes_button.grab_focus()
+	elif drive_button: drive_button.grab_focus()
 	else: start_button.grab_focus()
+
+func drive_first():
+	if desk.page!="cover" or not desk.fresh_departure(): return
+	enter_station()
+	preload("res://planner.gd").reserve_plan(desk,1,-1,false)
+	if game.service.manifest==[0,1]: game.drive(false,false,true)
 
 func enter_station():
 	hide()

@@ -122,6 +122,14 @@ The reward arrives in three places. The signal cloth lights up on a correct note
 
 Watch whether players connect the cloth on the post with the one on Main Street, discover coasting on their own and choose a second song. Pay attention to the switch from the rhythm strip back to the depot brake. The train can still hand over to the crew.
 
+## A first decision from the cab
+
+The first player who needs the wagon most is also the least likely to see it. They have to know to book two different towns, find Drive, then spot a braking cue in motion. Matching the tickets at the desk removes the roadside choice entirely.
+
+The first button now puts Marta and the fence posts on board. Stop at the wagon and the survey crew can mark the road. Let it go and there is room for Tomás and his hands at the stage road. The engine waits on gold, including on the way home. Either job leaves the other town with a real open waybill. On arrival the camera goes straight to the work the player made possible. Planning a different first train remains available.
+
+The Linux test takes each route, passes both flags and hands off to the crew. It checks fares and saved progress. A human playtest still needs to establish whether players understand why the other town is waiting and can brake unaided on the next trip.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

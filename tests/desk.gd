@@ -845,7 +845,7 @@ func run():
 	await check_boxcar()
 	await check_clerestory()
 	ui.cover.show_cover()
-	assert(root.gui_get_focus_owner()==ui.cover.start_button)
+	assert(root.gui_get_focus_owner()==ui.cover.drive_button)
 	await capture("cover")
 	ui.cover.start_button.pressed.emit()
 	assert(ui.controls.visible and ui.page=="")

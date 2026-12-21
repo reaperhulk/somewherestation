@@ -585,7 +585,8 @@ func update():
 	if s.day==2 and not game.moving and not (s.done&3) and s.level==0 and not s.register.entries.is_empty():
 		if s.reminder()<0 and s.letters.draft<0 and s.introductions.invited<0 and s.ready_to_build():
 			hint = "5   Town    /    Build the freight office for $%d"%s.COSTS[0]
-			if s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
+			if s.charter.waiting()==1: hint = "1 open waybill    •    "+hint
+			elif s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
 		hint = "First train    +$%d    •    "%s.register.total(0)+hint
 	match game.print_side():
 		-1: hint = "Porter’s receipt    •    Space for Rosa’s print    /    U for Torn tags"

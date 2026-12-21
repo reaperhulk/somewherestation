@@ -71,8 +71,35 @@ func start(game, halt := false):
 	stop = route.get_closest_offset(target)+game.CAR_OFFSETS[car]-game.PARKED
 	arrival = stop/route.get_baked_length()*(duration-DWELL)
 
-static func survey() -> Node3D:
+static func survey(staffed := false) -> Node3D:
 	var crew := Model.new()
+	if staffed:
+		# Face along the stake line. Bake the instrument and figures into
+		# the same multimeshes as the flags.
+		var frame := Transform3D(Basis(Vector3.UP,PI*.5),Vector3(-14.94,0,5.94))
+		crew.figure(Vector3.ZERO,"8a4924","f0c673","b5794b",1.06,true,"291914")
+		var hub := Vector3(0,.667,.37)
+		for j in 3:
+			var foot := Vector3(0,0,.37)+Vector3(0,0,.287).rotated(Vector3.UP,j*TAU/3)
+			crew.strut(foot,hub,.042,"814127")
+			crew.strut(foot,foot.lerp(hub,.15),.046,"28201c")
+		crew.part(hub,Vector3(.235,.064,.235),"be812d",Vector3.ZERO,1)
+		crew.part(hub+Vector3.UP*.09,Vector3(.113,.16,.113),"3a2d27",Vector3.ZERO,1)
+		var axis := hub+Vector3.UP*.16
+		crew.part(axis,Vector3(.096,.4,.096),"d49a39",Vector3(PI/2,0,0),1)
+		crew.part(axis+Vector3(0,0,.18),Vector3(.128,.095,.128),"241c19",Vector3(PI/2,0,0),1)
+		crew.part(axis+Vector3(0,0,.23),Vector3(.088,.012,.088),"6cabb6",Vector3(PI/2,0,0),1)
+		var assistant := Transform3D(Basis(Vector3.UP,PI),Vector3(-.216,0,2.15))
+		var starts := []
+		for group in crew.groups: starts.append(group.size())
+		crew.figure(Vector3.ZERO,"336364","a15b28","a86945",.96,false,"30241d")
+		for j in crew.groups.size():
+			for k in range(starts[j],crew.groups[j].size()):
+				crew.groups[j][k][0] = assistant*crew.groups[j][k][0]
+		for j in 12:
+			crew.part(Vector3(0,.05+.1*j,2.07),Vector3(.05,.1,.067),"fff1c7" if j%2 else "ad241c")
+		for group in crew.groups:
+			for part in group: part[0] = frame*part[0]
 	for i in 4:
 		var p := Vector3(-12.8-.88*i,0,5.09)
 		crew.part(p+Vector3.UP*.39,Vector3(.065,.86,.065),"ffdb94")

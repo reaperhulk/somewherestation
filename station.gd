@@ -50,6 +50,7 @@ var music_box: Clockwork
 const Bend = preload("res://silver_bend.gd")
 var conductor
 var bend_stop: Bend
+var survey_staffed := false
 var survey: Node3D
 
 var cars := []
@@ -157,11 +158,12 @@ const Driving = preload("res://driving.gd")
 var driver: Driving
 var stop_report := ""
 
-func drive(with_seeds := false, play_flags := false):
+func drive(with_seeds := false, play_flags := false, guided := false):
 	if moving or driver or desk.page!="" or not Driving.available(service): return
 	if play_flags and Driving.Pennants.offers(service,service.manifest).is_empty(): return
 	driver = Driving.new()
 	if play_flags: driver.pennants = Driving.Pennants.new()
+	driver.guided = guided
 	driver.seed_start = with_seeds
 	driver.begin(self)
 
@@ -177,6 +179,7 @@ var display := preload("res://display_options.gd").new()
 var nocturne
 var polka
 var waltz
+var first_visit := -1
 var new_pennant := -1
 var porch_music := preload("res://porch_music.gd").new()
 var quality := 1
@@ -1494,8 +1497,12 @@ func refresh():
 		music_box = Clockwork.new()
 		east.add_child(music_box)
 		music_box.build(service.little.count())
-	if not moving and not survey and service.level<2 and (service.stamps[0]>0 or service.charter.held[0]==service.charter.GOODS):
-		survey = Bluff.survey()
+	var staffed: bool = service.stamps[0]>0
+	var stakes: bool = staffed or service.charter.held[0]==service.charter.GOODS
+	if not moving and service.level<2 and stakes and (not survey or survey_staffed!=staffed):
+		if survey: survey.queue_free()
+		survey_staffed = staffed
+		survey = Bluff.survey(survey_staffed)
 		add_child(survey)
 	if not bluff and service.level>=2:
 		if survey:
@@ -4121,6 +4128,15 @@ func _process(delta):
 				play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
+			if first_visit>=0:
+				reset_view()
+				focus = Vector3(-14,.55,5.09) if first_visit==0 else Vector3(20.1,.72,0)
+				distance = 8.
+				pitch = .44
+				yaw = -.16 if first_visit==0 else .3
+				var change := "Marta marked the canyon road" if first_visit==0 else "Tomás built the corral"
+				desk.instruction.text = change+"    /    5   Town   •   Build the freight office for $%d"%service.COSTS[0]
+				first_visit = -1
 			if new_pennant>=0:
 				pennant_view(new_pennant/6,new_pennant/3%2)
 				desk.guide.select(new_pennant)

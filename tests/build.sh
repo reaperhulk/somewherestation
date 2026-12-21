@@ -18,6 +18,7 @@ run_suite campaign Campaign
 run_suite valley Valley
 run_suite railway Railway -- --integration
 run_suite driving Driving -- --integration
+run_suite first_drive "First drive" -- --integration
 run_suite flags "Flag stop" -- --integration
 run_suite cream Cream -- --integration
 run_suite fair_drive "Fair driving" -- --integration
