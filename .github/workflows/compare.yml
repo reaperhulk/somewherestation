@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, mailcards, album, prints, tickets, engine, crew, bunker, presets]
+        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, mailcards, album, prints, tickets, engine, crew, bunker, office, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           case "$GROUP" in
             porches|edition|pepper|resume|shelf|keeps|bindings|trio|lessons|homework|studies|mailcards|album|prints|tickets) name=Linux-reading-rooms ;;
-            engine|crew|bunker|presets) name=Linux-preview ;;
+            engine|crew|bunker|office|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
           endpoint="repos/$GITHUB_REPOSITORY/actions"
@@ -98,6 +98,7 @@ jobs:
               fi
               /usr/bin/python3 tests/contact_sheet.py bunker captures.zip --output bunker.jpg --log-preview "${bunker_args[@]}"
             fi
+            /usr/bin/python3 tests/contact_sheet.py office captures.zip --output office.jpg --log-preview
           fi
           if [[ "$GROUP" == porches ]]; then
             unzip -Z1 captures.zip > names.txt
@@ -147,6 +148,7 @@ jobs:
             comparison.jpg
             crew.jpg
             bunker.jpg
+            office.jpg
             window-*-changes.png
             edition.jpg
             pepper.jpg
