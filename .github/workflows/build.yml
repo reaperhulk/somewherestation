@@ -87,8 +87,12 @@ jobs:
           compression-level: 0
       - name: Set up Linux software Vulkan
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers ffmpeg
+          # Audio previews and films use FFmpeg. The software renderer
+          # needs the Vulkan loader and Mesa, without optional VA drivers.
+          options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+          sudo apt-get "${options[@]}" update -qq
+          sudo apt-get "${options[@]}" install -y --no-install-recommends \
+            xvfb xauth libvulkan1 mesa-vulkan-drivers ffmpeg
       - name: Identify the Linux renderer
         id: renderer
         run: |
