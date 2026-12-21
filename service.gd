@@ -48,6 +48,7 @@ var meadow := [-1,-1,-1,-1,-1,-1]
 var siding := preload("res://ready_track.gd").new()
 # A punched ticket records every actual stop, including both platforms
 # on a through service. No second set of dates to reconcile on restore.
+var shades := preload("res://school_quilt.gd").new()
 var rain := preload("res://porch_water.gd").new()
 var trestle_paint := 0
 var town_lamps := true
@@ -710,6 +711,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
 	if meadow.max()>=0: data.set_value("station","meadow",meadow)
 	data.set_value("station","siding",siding.pack())
+	if shades.hung or shades.draft: data.set_value("station","class_quilt",[shades.hung,shades.draft])
 	if rain.harvest: data.set_value("station","peach_day",rain.harvest)
 	elif rain.packing: data.set_value("station","peach_tray",rain.packing)
 	if rain.trail: data.set_value("station","rain",rain.record())
@@ -999,6 +1001,7 @@ func try_restore(path: String) -> int:
 	stamps = routes
 	var ports = data.get_value("station","boat_ports",0)
 	boat_ports = ports if stamps[2]>=2 and ports is int and ports in range(4) else 0
+	shades.restore(self,data.get_value("station","class_quilt",[]))
 	rain = preload("res://porch_water.gd").new()
 	if stamps[0]>=2: rain.restore(data.get_value("station","rain",[]))
 	var harvest = data.get_value("station","peach_day",0)

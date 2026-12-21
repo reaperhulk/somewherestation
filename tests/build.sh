@@ -25,6 +25,7 @@ run_suite survey Survey -- --integration
 run_suite mail_crane "Mail crane" -- --integration
 run_suite return_call "Return call" -- --integration
 run_suite neighbors Neighbors -- --integration
+run_suite shades Shades -- --integration
 run_suite rain Rain -- --integration
 run_suite peaches Peaches -- --integration
 run_suite bird_case "Bird case" -- --integration

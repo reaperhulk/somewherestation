@@ -34,6 +34,12 @@ After either pickup, [choose your second train](docs/neighbors-choice-0.jpg). Bo
 
 Back home after a successful **6** pickup, **Shift V** visits [Elena Ortega](docs/neighbors-visit-0.jpg) or [Mrs. Reed](docs/neighbors-visit-1.jpg). Choose with **1 / 2** and confirm with **Return**. Look for the tile or desk gift you picked. **4** takes the band and its music together next. Missed the pickup? **4** brings the family or desks with one half of the rehearsal booking. Stop for the other half along the way.
 
+**Mrs. Reed’s window shades** keep the afternoon sun off the slates. After the school visit, press **3** on her reply. You can also use [**Shift E → Sew shades**](docs/calico-page.jpg) whenever the schoolhouse is open and the train is parked.
+
+Click two different colors on the [classroom window](docs/calico-start.jpg) to exchange them. With the keyboard, move with the arrow keys and press **Space** to pick each patch. The numbers count cream squares. Leave two in every row and column. **H** [outlines a useful swap](docs/calico-hint.jpg) and **Z** undoes a move. Use **D** to try indigo, madder or pine.
+
+Press **Return** to hang your [finished pattern](docs/calico-done.jpg) in [both windows](docs/calico-school.jpg). **Esc** keeps your unfinished work separate from the shades on display. Sewing leaves tickets, fares and the day unchanged.
+
 **Elena’s rainwater** is a quiet stop between trains. After reading Elena’s reply at the house, press **3** to [set out the pails](docs/rain-table.jpg). If the west line is already open, choose **6 → Ortega home** and use **Shift V** at the porch. You need both the family and the roofing tin.
 
 Leave four quarts in the largest pail for the peach tree. Click a pail or use **1–3** to lift it, then pick another to [pour into](docs/rain-pour.jpg). Each pour runs until one pail empties or the other fills. **Z** puts a pail down or undoes a pour. **H** suggests the next move. **Esc** saves your place, including a pour you’ve already started.

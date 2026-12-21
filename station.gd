@@ -201,6 +201,7 @@ var first_visit := -1
 const SurveyVisit = preload("res://survey_visit.gd")
 const RanchVisit = preload("res://ranch_visit.gd")
 const SiteWork = preload("res://site_work.gd")
+const SewingClass = preload("res://sewing_class.gd")
 const WireVisit = preload("res://wire_visit.gd")
 const FountainVisit = preload("res://fountain_visit.gd")
 const RainVisit = preload("res://rain_visit.gd")
@@ -4070,6 +4071,7 @@ func update_view():
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
 	if driver and driver.peaches: camera.v_offset = -view_distance*.067
 	elif site_work is SurveyVisit: camera.v_offset = -view_distance*.155
+	elif site_work is SewingClass: camera.v_offset = -view_distance*.065
 	elif site_work is WireVisit or site_work is RainVisit or site_work is FountainVisit or site_work is RanchVisit: camera.v_offset = -view_distance*.084
 	elif driver and driver.inspecting(): camera.v_offset = -view_distance*.084
 	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)

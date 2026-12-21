@@ -334,6 +334,14 @@ A late release at the mail crane once meant finishing both stops and booking the
 
 The test runs both boxcar catches through both platform stops, including choosing a different pouch after latching the first. It also covers ignoring the hook and handing over to the crew. In play, watch whether someone who held C too long on the coach recognizes that the boxcar wants a fresh tap.
 
+## Something the children can keep
+
+After the second roadside pickup, Elena offered a garden and a harvest. Mrs. Reed ended her visit at a desk. Her class now has an afternoon problem. The low sun shines on the slates. Eight cream and eight dyed scraps will shade both windows if every line lets in the same amount of light.
+
+The school window itself is the work surface. Players swap fabric and choose a dye. All 90 balanced arrangements work. A hint searches for a nearby finish, preserving as much of the current design as possible. The class can keep its old shades while a player experiments with a new pair. The East line retains a way back after the original visit leaves the desk.
+
+Watch whether players read the edge numbers as counts of cream squares, try another color and recognize the pattern on a later visit. Check for players who leave believing that the school requires a particular pattern or a second booking.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

@@ -1486,6 +1486,8 @@ func open(which: String):
 				direct.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				direct.disabled = not game.East.eligible(s)
 				button(run,"Listen to the class",open.bind("school_music"))
+				if not game.moving:
+					button(run,"Sew shades",game.SewingClass.open.bind(game))
 			if request:
 				var title: String = "Note from "+request.sender+"    /    "+game.East.PROJECTS[s.stamps[1]]
 				button(sheet,title,branch_jobs.choose.bind(self,request),GREEN)

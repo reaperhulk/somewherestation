@@ -13,6 +13,7 @@ var stage := -1
 const Bench = preload("res://seed_bench.gd")
 var bench: Bench
 var board
+var shades
 var waiting := -1
 var picked := 0
 var crossing := 0
@@ -141,6 +142,12 @@ func tree(p: Vector3, scale_tree: float, tall: bool):
 
 # Read the waybill only at arrival. Rebuild the lots independently of the land.
 func settle(s, dusk: float, arriving := false):
+	if s.shades.hung:
+		if not shades:
+			shades = preload("res://school_shades.gd").new()
+			add_child(shades)
+			shades.build()
+		shades.paint(s.shades.hung)
 	var atlas = s.yard.openings.atlas
 	if s.stamps[1]>=2 and atlas.bound():
 		if not board:
