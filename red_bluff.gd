@@ -273,6 +273,13 @@ func set_platen(drop: float):
 		var row: Array = platen[i]
 		printer.batches[row[0]].set_instance_transform(row[1],platen_pose(i,drop))
 
+func press_view(game):
+	game.reset_view()
+	game.focus = PRINT_BENCH+Vector3(.25,.68,0)
+	game.yaw = PI+.19
+	game.pitch = .24
+	game.distance = 4.08
+
 func set_press():
 	if printer: return
 	printer = preload("res://freight.gd").new()
@@ -306,6 +313,18 @@ func set_press():
 	sign.pixel_size = .0017
 	sign.outline_size = 0
 	printer.add_child(sign)
+	# Reflected light from the sunlit dirt beneath the brim and awning.
+	var bounce := SpotLight3D.new()
+	bounce.position = Vector3(1.05,.73,-1.26)
+	bounce.rotation = Vector3(.14,PI,0)
+	bounce.spot_angle = 49.
+	bounce.light_color = Color("ffe2bd")
+	bounce.light_energy = .59
+	bounce.spot_range = 2.25
+	bounce.distance_fade_enabled = true
+	bounce.distance_fade_begin = 5.
+	bounce.distance_fade_length = 3.
+	printer.add_child(bounce)
 	printer.finish(true)
 	for child in printer.get_children():
 		if child is GeometryInstance3D: child.visibility_range_end = 17.

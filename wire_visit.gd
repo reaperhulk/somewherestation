@@ -57,12 +57,7 @@ func scene():
 		1:
 			game.ortega_view()
 			if game.site_work: game.distance = 8.7
-		2:
-			game.reset_view()
-			game.focus = game.bluff.PRINT_BENCH+Vector3(.25,.68,0)
-			game.yaw = PI+.19
-			game.pitch = .24
-			game.distance = 4.08
+		2: game.bluff.press_view(game)
 		4:
 			game.school_view()
 			if game.site_work: game.distance = 11.6

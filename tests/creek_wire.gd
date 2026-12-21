@@ -203,12 +203,14 @@ func later_visit(index: int):
 	assert(flags.calls.size()==1 and s.dispatch(true)>0 and flags.collect(s,true))
 	if town: assert(s.seats.choose(s,index,1))
 	else: assert(s.tags.choose(s,index,0))
+	if index==2: s.bluff_street.dates = [1,2,3,4,5]
 	game.refresh()
 	assert(ui.WireVisit.latest(s)==index)
 	assert((game.bluff.printer!=null)==(index==2))
 	ui.fit_tag()
 	assert(game.site_work.question==(1 if town else 0))
 	if index==2:
+		assert(game.bluff.shops and not game.bluff.shops.visible)
 		assert(game.bluff.stroke and game.bluff.platen.size()==3)
 		var part: Array = game.bluff.platen[0]
 		game.bluff.set_platen(.093)
@@ -221,6 +223,9 @@ func later_visit(index: int):
 	assert(game.site_work.question==-1 and ui.HomeNote.ready(s,index))
 	case_key(KEY_ENTER)
 	assert(not game.site_work and (s.seats.choices[index]==1 if town else s.tags.choices[index]==0))
+	if index==2:
+		game.west_view()
+		assert(game.bluff.shops.visible)
 	if index==8:
 		assert(game.porch_music.playing)
 		game.porch_music.silence()

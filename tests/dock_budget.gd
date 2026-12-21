@@ -47,6 +47,9 @@ func run():
 	paused = true
 	print("Columns: visible calls, visible primitives, shadow calls, shadow primitives")
 	var shots := ["clinic","garden","fountain","band"] if square else ["whole","chimes","west","east","lift"]
+	if "--town" in OS.get_cmdline_user_args():
+		game.bluff.set_press()
+		shots = ["press","red-bluff","cottonwood","silver-bend"]
 	if school: shots = ["duet","school"]
 	if tram: shots = ["cart","window"]
 	if supper:
@@ -55,6 +58,10 @@ func run():
 		shots = ["ortega","lunch"]
 	for shot in shots:
 		match shot:
+			"press": game.bluff.press_view(game)
+			"red-bluff": game.west_view()
+			"cottonwood": game.cottonwood_view()
+			"silver-bend": game.bend_view()
 			"ortega": game.ortega_view()
 			"lunch": game.lunch_view()
 			"cart","window":

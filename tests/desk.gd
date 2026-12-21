@@ -9500,7 +9500,8 @@ func check_bend():
 	assert(not band.done and game.porch_music.playing and band.parts==s.concert)
 	case_key(KEY_2)
 	case_key(KEY_ESCAPE)
-	assert(game.scenery.visible and game.bend_stop.lift.visible and game.sun.directional_shadow_max_distance==75)
+	assert(game.scenery.visible and game.bend_stop.lift.visible and game.focus==game.BEND_CENTER)
+	assert(game.shadow_range==game.ShadowRange.TOWN and game.sun.directional_shadow_max_distance==30)
 	if render:
 		for i in 8:
 			var expected: Transform3D = square.inlays[i][1]

@@ -2686,6 +2686,24 @@ To compare the original valley shadows with the close-ups and save both sets of 
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 --disable-vsync -s tests/dock_budget.gd -- --integration --supper
 ```
 
+The [Gazette press](docs/press-detail.jpg) uses a small reflected light under the printer’s hat. It fades out between five and eight units from the camera. The facing row of shops cuts away for the close-up so you can still see the type case after all five stores open.
+
+Red Bluff, Cottonwood and Silver Bend use a 30-unit shadow range in the town views. Distant shadows can fade behind the buildings. Tilt down toward the horizon below 0.3 radians, pull back past 17 units or ride the train to return to valley coverage. The press uses the same close-up ranges as the schoolhouse.
+
+The table totals eight frames per preset on Linux software Vulkan with Godot 4.8 at 1280 × 720. Each pair uses the same buildings, lights and camera, first with valley shadows and then with local coverage. It includes daylight and dusk at all three towns and the press. These counts measure rendering work. Apple Silicon frame rates and the cost of the small light still need hardware measurements.
+
+| Preset | Visible primitives | Shadow draws | Shadow primitives | Shadow primitive reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Eco | 421,742 | 152 → 142 | 230,600 → 213,404 | 7.5% |
+| Balanced | 444,010 | 174 → 142 | 290,316 → 213,404 | 26.5% |
+| Ultra | 456,334 | 367 → 197 | 624,060 → 335,482 | 46.2% |
+
+To save all 48 comparison frames in `build/`, run
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --resolution 1280x720 --disable-vsync -s tests/dock_budget.gd -- --integration --town
+```
+
 The Seed Tin Reel uses the existing schoolhouse batches for both visitors, two listeners, their bench, instruments and painted tins. At 960 × 540 on Linux software Vulkan, the same daylight porch view at 4.13 units and 3.85 seconds held at 16 visible draws before and after the deliveries. Shadow draws stayed at 10 on Eco and Balanced and 22 on Ultra. The added figures and props cost 5,252 visible primitives on each preset, plus 3,592 shadow primitives on Eco and Balanced or 7,184 on Ultra. These counts exclude animation CPU time.
 
 The Red Bluff pipes share one turned profile. Each instance swings about its own suspension point. The brushed brass uses the same noise texture as the painted frame. The enamel diamonds follow the pattern on the crossbar. The completed rack has 1,188 triangles across two batches, down from 1,252. At 960 × 540 the close-up kept nine visible draw calls on all three presets in daylight and at dusk. Beyond 30 units the sound continues while the animation skips transform updates. At 60 simulated steps per second, replacing seven parts per pipe with one reduced transform updates from 1,911 to 273 for a three-note arrival and from 3,374 to 482 for a six-note recital. The railway suite compares each pipe angle against the full motion at 12, 60 and 120 steps per second. Mac frame rates still require hardware measurements.

@@ -535,7 +535,7 @@ func run_bend():
 
 func bend_view():
 	reset_view()
-	focus = Vector3(0,2.98,-14.6)
+	focus = BEND_CENTER
 	distance = 13.4
 	pitch = .69
 	yaw = -.15
@@ -1046,7 +1046,7 @@ func school_view():
 
 func cottonwood_view():
 	reset_view()
-	focus = Vector3(23.7,1.45,0.)
+	focus = EAST_CENTER
 	distance = 14.8
 	pitch = .47
 	yaw = -.29
@@ -1119,7 +1119,7 @@ func ortega_view():
 
 func west_view():
 	reset_view()
-	focus = Vector3(-24,1.45,3.)
+	focus = WEST_CENTER
 	distance = 14.
 	pitch = .32
 	yaw = -.23
@@ -1284,11 +1284,15 @@ const DEPOT_BOUNDS := AABB(Vector3(-4.9,.35,3.4),Vector3(6.9,1.85,2.95))
 # The plaza portraits, including the seed exchange and post office.
 const PLAZA_BOUNDS := AABB(Vector3(-7.,2.5,-16.),Vector3(12.,1.5,3.5))
 const TRAM_BOUNDS := AABB(Vector3(-16.9,1.9,-15.5),Vector3(9.9,2.1,2.8))
+const WEST_CENTER := Vector3(-24,1.45,3.)
+const EAST_CENTER := Vector3(23.7,1.45,0.)
+const BEND_CENTER := Vector3(0,2.98,-14.6)
 const SCHOOL_BOUNDS := AABB(Vector3(22.6,.1,-.7),Vector3(3.3,2.2,3.1))
 # Keep small orbits around the two supper tables in the same shadow map.
 const PORCH_BOUNDS := AABB(Bluff.Ortega.CENTER-Vector3(1.32,1.2,.65),Vector3(2.64,2.6,2.15))
 const LUNCH_BOUNDS := AABB(Flats.Lunch.BASE-Vector3(1.25,0,1.35),Vector3(2.5,1.6,2.1))
-enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD }
+const PRESS_BOUNDS := AABB(Bluff.PRINT_BENCH-Vector3(1.21,0,.62),Vector3(2.85,1.42,1.24))
+enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN }
 var shadow_range := -1
 var shadow_tier := -1
 
@@ -1299,11 +1303,16 @@ func frame_shadows():
 	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
 		var chart = desk.ride_map
 		var depot := distance<=6.25 and DEPOT_BOUNDS.has_point(focus)
-		if (SCHOOL_BOUNDS.has_point(focus) or TRAM_BOUNDS.has_point(focus)
+		if (PRESS_BOUNDS.has_point(focus) or SCHOOL_BOUNDS.has_point(focus) or TRAM_BOUNDS.has_point(focus)
 				or PORCH_BOUNDS.has_point(focus) or LUNCH_BOUNDS.has_point(focus)):
 			zone = ShadowRange.DETAIL if distance<=3.5 else ShadowRange.PLATFORM
 		elif depot or PLAZA_BOUNDS.has_point(focus) or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
 			zone = ShadowRange.PLATFORM
+	elif distance<=17. and pitch>=.3 and not follow and not street_mode and not scenery.cut_open:
+		# Wide station portraits and small pans around their centers.
+		if (focus.distance_squared_to(WEST_CENTER)<4. or focus.distance_squared_to(EAST_CENTER)<4.
+				or focus.distance_squared_to(BEND_CENTER)<4.):
+			zone = ShadowRange.TOWN
 	if zone==shadow_range and quality==shadow_tier: return
 	shadow_range = zone
 	shadow_tier = quality
@@ -1317,6 +1326,9 @@ func frame_shadows():
 			sun.directional_shadow_max_distance = 18. if ultra else 12.
 			# Keep the original 7.5-unit near cascade for fine brasswork.
 			sun.directional_shadow_split_1 = 7.5/18.
+		ShadowRange.TOWN:
+			sun.directional_shadow_max_distance = 30.
+			sun.directional_shadow_split_1 = .39
 		ShadowRange.BOARD:
 			# Avoid splitting a distant miniature across several cascades.
 			sun.directional_shadow_max_distance = 195.
@@ -3975,6 +3987,10 @@ func update_view():
 	last_distance = view_distance
 	last_hud = desk.controls.visible
 	camera.position = aim+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
+	if bluff and bluff.shops:
+		# The storefronts behind the press can fill the frame after the street grows.
+		var across_street := not follow and view_distance<=7.5 and PRESS_BOUNDS.has_point(focus) and camera.position.z<-.72
+		bluff.shops.visible = not bluff.open and not across_street
 	if cab_view or tender_mode or running_gear or coach_shot>=0:
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)

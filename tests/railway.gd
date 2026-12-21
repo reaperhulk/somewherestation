@@ -1883,7 +1883,28 @@ func check_lanterns(game) -> bool:
 		var chart = game.desk.ride_map
 		var square := preload("res://silver_plaza.gd").SQUARE
 		var tram = preload("res://arroyo_tram.gd")
+		var initial_pitch = game.pitch
+		for center in [game.WEST_CENTER,game.EAST_CENTER,game.BEND_CENTER]:
+			game.focus = center
+			game.pitch = .32
+			game.distance = 14.
+			game.frame_shadows()
+			assert(game.shadow_range==game.ShadowRange.TOWN)
+			assert(game.sun.directional_shadow_mode==(1 if level==2 else 0))
+			assert(game.sun.directional_shadow_max_distance==30.)
+			game.follow = true
+			game.frame_shadows()
+			assert(game.shadow_range==game.ShadowRange.VALLEY)
+			game.follow = false
+			game.distance = 17.1
+			game.frame_shadows()
+			assert(game.shadow_range==game.ShadowRange.VALLEY)
+			game.distance = 14.
+			game.pitch = .29
+			game.frame_shadows()
+			assert(game.shadow_range==game.ShadowRange.VALLEY)
 		for portrait in [game.Bluff.Ortega.CENTER,game.Flats.Lunch.SMALL,
+				game.Bluff.PRINT_BENCH+Vector3(.25,.68,0),
 				game.Flats.Lunch.VIEWS[0],game.Flats.Lunch.VIEWS[1],game.Flats.Lunch.VIEWS[2],
 				tram.FOCUS,tram.HERE+Vector3.UP*.4,tram.THERE+Vector3.UP*.4,
 				game.view_book.PLAYERS_FOCUS,game.view_book.SCHOOL_FOCUS,
@@ -1914,6 +1935,7 @@ func check_lanterns(game) -> bool:
 			game.distance = 7.6
 			game.update_view()
 			assert(game.sun.directional_shadow_max_distance==75.)
+		game.pitch = initial_pitch
 		game.focus = game.OFFICE_FOCUS
 		game.distance = 6.3
 		game.update_view()
