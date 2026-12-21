@@ -1375,13 +1375,23 @@ To keep a favorite passenger and find new company, pick one or two stamps and pr
 
 The title appears at the foot of the ticket. **Undo fill** or **N** restores your original stamps, even after a preview. Picking a stamp by hand or choosing another trio ends that undo. If the ticket says **All matches printed**, clear a stamp to widen the search.
 
-Choose one stamp in each row and finish the circuit to print a **Lantern tale**. For example, **2**, **5** and **8** print *A lesson in blue*. Elena’s answer to the class depends on where you suggested putting the blue tile. Choose **Read tale** back at the ticket. If you missed the window-seat conversation that supplies the ending, choose **Finish the story** and answer it there. Esc brings you back to the page.
+Choose one stamp in each row and finish the circuit to print a **Lantern tale**. For example, **2**, **5** and **8** print *A lesson in blue*. Elena’s answer to the class depends on where you suggested putting the blue tile. A [new issue](docs/fresh-paper.jpg) opens as the train pulls in. On repeat trips, choose **Read tale** at the ticket. If you missed the window-seat conversation that supplies the ending, choose **Finish the story** and answer it there. Esc brings you back to the page.
 
 There are 27 trios and two possible endings for each story. Choose **Lantern tales** beside the ride button, browse the printed issues or find the next unprinted one. **Choose these stamps** sets all three passengers on the ticket for you. You can earn a lamp tile on the same circuit. Leaving early keeps that issue unprinted. Older saves start with an empty collection.
 
 Press **I** on the ticket or a story to open the **Tale index**. Follow the Red Bluff and Cottonwood names down the left and the Silver Bend names across the top. The index starts on a story matching your stamps, even if you only picked one or two. Click a title or use the arrow keys and Return. **Esc** goes back to the ticket. Browsing leaves your stamps alone until you choose a trio.
 
 Plain paper marks an unprinted tale. A **?** marks a printed issue waiting for a window-seat conversation. A **•** marks a finished story. Finish all 27 to see how Edith’s apprentice binds the collection. Look for a detail from your first ride together.
+
+### The missing names
+
+After printing a story, choose **Match the music** to help Edith recover a second story by the same writer. You can also start from any printed issue in the index. Your original stamps stay on the ticket.
+
+- Play the [town clues](docs/music-clues.jpg) with **A**, **B** and **C**. Choose a passenger in each row with **1–9** or click their name. Listen for the same instrument and melody.
+- **H** reveals the [notes on the left](docs/missing-names.jpg). Compare their height and spacing with the three passenger scores. The notes appear automatically with Sound or Station music off.
+- **P** checks your three names. Edith points out which towns to revisit. A match prints the next issue immediately, and the depot keeps a copy. **Esc** leaves an unfinished puzzle without saving the guesses.
+
+A single night ride and two music puzzles can print all three stories for a passenger. You can still print any issue by taking its trio on the train. Only the ride can earn a lamp tile.
 
 ### Postscripts from the passengers
 

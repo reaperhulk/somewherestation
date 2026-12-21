@@ -262,6 +262,14 @@ The ticket gave me nine dates. I could only see a name by hovering or punching a
 
 All nine stamps now show a passenger and instrument alongside the date. Choosing a passenger plays their part immediately. Try Elena and Mrs. Reed, then switch between Mr. Bell and Ramón. The closing town can answer on cornet or reed, and the headline changes with it. The first playbill names any towns still missing and explains what the Gazette prints. A player can still ride with an empty ticket to hear the waltz.
 
+## Does anyone see the story we just printed?
+
+The train came home and the ticket looked almost the same. The reward was behind a button whose label changed from Preview to Read. Finding the other two stories for a letter took another trip through the index and two more rides around the same track.
+
+A newly printed issue now opens on arrival. The masthead names the passenger whose answer supplies the ending and counts the three stories that earn their letter. With the first story in hand, a player can listen for the passengers on Edith’s two unsigned scores. Comparing the printed notes also works with the sound off. Each solved score publishes a real issue in the same collection, leaving the night ticket and the lamp invitations alone.
+
+The campaign check starts this sequence at each of the 27 possible issues. A human playtest should check whether players connect the notes with the names and whether hearing a familiar tune helps them remember who played it.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

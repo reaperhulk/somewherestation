@@ -54,6 +54,7 @@ var picnic_focus: Button
 var ticket_slot := -1
 var ticket_focus: Button
 var special_return := "finale"
+var gazette_score
 var tale_index := 0
 var tale_button: Button
 var before_fill := []
@@ -862,6 +863,9 @@ func close():
 	papers = null
 	before_fill.clear()
 	night_picks.fill(-1)
+	if gazette_score:
+		gazette_score.stop()
+		gazette_score = null
 	if dedication_ticket: dedication_ticket.stop_phrase()
 	dedication_ticket = null
 	clear_fiddle()
@@ -904,9 +908,12 @@ func open(which: String):
 	if logbook: register_tab = logbook.chosen
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass","errand_week","shadow_play"]:
 		register_tab = 0
+	if gazette_score:
+		gazette_score.stop()
+		gazette_score = null
 	if dedication_ticket: dedication_ticket.stop_phrase()
 	dedication_ticket = null
-	if which not in ["finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
+	if which not in ["gazette_score","finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
 		before_fill.clear()
 		night_picks.fill(-1)
 	clear_fiddle()
@@ -1648,6 +1655,9 @@ func open(which: String):
 		"tale_index":
 			if previous=="finale": tale_index = s.charter.tales.match_ticket(night_picks,tale_index)
 			tale_cells = s.charter.tales.build_index(self)
+		"gazette_score":
+			gazette_score = preload("res://gazette_score.gd").new()
+			gazette_score.build(self)
 		"tales":
 			s.charter.tales.build(self,tale_index)
 		"first_lamp":
@@ -1709,7 +1719,8 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page=="gazette_score" and item is GridContainer: choices.append_array(item.get_children())
+		if page in ["gazette_score","town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1967,6 +1978,8 @@ func open(which: String):
 		post_flip.grab_focus()
 	elif page=="picture_post" and picture_choices:
 		picture_choices[picture_focus].grab_focus()
+	elif page=="gazette_score":
+		gazette_score.link(choices)
 	elif page=="first_lamp":
 		var selected: int = s.charter.lamp_guest
 		var lamp_index: int = 0 if selected<0 else selected+1-s.seats.choices.slice(0,selected).count(-1)

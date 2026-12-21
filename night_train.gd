@@ -269,6 +269,9 @@ func finish():
 	var stamp: bool = ride>=0 and elapsed>=16. and not (game.service.introductions.punched & (1<<ride))
 	if stamp:
 		game.service.introductions.punched |= 1<<ride
-	game.desk.open("finale" if ride<0 else "specials")
+	if new_tale:
+		game.desk.read_tale(game.service.charter.tales.number(game.desk.night_picks))
+	else:
+		game.desk.open("finale" if ride<0 else "specials")
 	if stamp or new_tile or new_tale:
 		game.store_progress()

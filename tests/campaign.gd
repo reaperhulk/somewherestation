@@ -853,6 +853,16 @@ func check_connections() -> bool:
 		tales.printed = prior
 		assert(tales.publish(trio) and not tales.publish(trio) and tales.count()==n+1)
 		var tale: Array = tales.TALES[n]
+		var mask: int = tales.printed
+		tales.printed = 0
+		assert(tales.related(n)==-1)
+		tales.printed = 1<<n
+		for remaining in 2:
+			var next_issue: int = tales.related(n)
+			assert(next_issue>=0 and tales.TALES[next_issue][2]==tale[2])
+			assert(tales.publish(tales.guests(next_issue)))
+		assert(tales.related(n)==-1 and tales.count()==3)
+		tales.printed = mask
 		assert(tale[0] not in titles and tale[2] in trio)
 		titles.append(tale[0])
 		assert(tales.ending(copy,n)=="")

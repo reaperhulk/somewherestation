@@ -97,13 +97,26 @@ func ending(s, n: int) -> String:
 	var pick: int = s.seats.choices[TALES[n][2]]
 	return "" if pick<0 else TALES[n][3+pick]
 
+# A first printing gives Edith a source for this writer’s other two scores.
+func related(n: int) -> int:
+	if n<0 or n>=TALES.size() or not (printed & (1<<n)): return -1
+	for i in issues(TALES[n][2]):
+		if not (printed & (1<<i)): return i
+	return -1
+
 func build(ui, n: int):
 	var s = ui.s
 	var tale: Array = TALES[n]
 	var ready := bool(printed & (1<<n))
 	ui.sheet.add_theme_constant_override("separation",7)
 	ui.heading("Lantern tales    /    No. %d"%[n+1])
-	ui.label(ui.sheet,"VALLEY GAZETTE    •    EVENING EDITION    /    %d of 27 printed"%count(),15,ui.RED,true)
+	var masthead := "VALLEY GAZETTE    •    EVENING EDITION    /    %d of 27 printed"%count()
+	if ready:
+		var copies := 0
+		for issue in issues(tale[2]):
+			if printed & (1<<issue): copies += 1
+		masthead = "VALLEY GAZETTE    •    %s    /    %d of 3 stories for a letter"%[s.letters.WRITERS[tale[2]],copies]
+	ui.label(ui.sheet,masthead,15,ui.RED,true)
 	var page := VBoxContainer.new()
 	ui.panel(ui.sheet,"ffedc5",17).add_child(page)
 	page.add_theme_constant_override("separation",9)
@@ -122,6 +135,11 @@ func build(ui, n: int):
 		else:
 			var line: Label = ui.label(page,last,18,ui.GREEN)
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var other := related(n)
+		if other>=0:
+			ui.button(ui.sheet,"Match the music    /    "+TALES[other][0],ui.open.bind("gazette_score"),ui.GREEN)
+		elif last:
+			ui.button(ui.sheet,"Read the letter from "+s.letters.WRITERS[tale[2]],ui.show_postscripts,ui.RED)
 	ui.button(ui.sheet,"Choose these stamps",ui.choose_trio.bind(n),ui.GREEN if ready else ui.RED)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)

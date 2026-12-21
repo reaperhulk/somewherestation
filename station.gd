@@ -2323,6 +2323,8 @@ func _unhandled_input(event):
 				desk.open("menu")
 			elif desk.page=="bunting":
 				desk.open(desk.flag_return)
+			elif desk.page=="gazette_score":
+				desk.open("tales")
 			elif desk.page=="postscripts":
 				desk.open("tale_index")
 			elif desk.page in ["first_lamp","tales","tale_index"]:
@@ -2408,6 +2410,9 @@ func _unhandled_input(event):
 				desk.open("menu")
 			else:
 				desk.close()
+			return
+		if desk.page=="gazette_score" and not event.alt_pressed:
+			desk.gazette_score.key(event.keycode)
 			return
 		if event.keycode==KEY_P and desk.page in ["tale_index","tales"] and not event.alt_pressed:
 			desk.show_postscripts()
