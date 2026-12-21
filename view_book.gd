@@ -178,4 +178,6 @@ func recall(i: int, game):
 	game.pitch = row[3]
 	game.distance = row[4]
 	game.update_view()
-	game.desk.guide.sync()
+	# Switching between two desks or two porch subjects does not cross
+	# the usual camera-mode boundary. Refresh the new subject's help too.
+	game.desk.update()

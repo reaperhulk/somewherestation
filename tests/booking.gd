@@ -2502,6 +2502,7 @@ func check_class_views(room):
 			var town := (site+i-1)%3
 			var stand = game.homework[town]
 			assert(game.homework_at()==town and stand.subject==[3,7,5][town])
+			assert(ui.instruction.text.begins_with(game.service.TOWNS[town]+" homework"))
 			assert(views.slots[i]==favorites[town])
 			var tag := "raised" if town==site else "ground"
 			await capture("study-%s-%d"%[tag,town])
@@ -2509,12 +2510,33 @@ func check_class_views(room):
 				var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 				var triangles := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
 				print("STUDY %s %d   %d calls %d primitives"%[tag,town,calls,triangles])
+				if tag=="ground": await probe_study_depth(town)
 	views.restore(original)
 	room.keeps = collection
 	room.host = host
 	game.reset_view()
 	game.refresh()
 	game.update_view()
+
+func probe_study_depth(town: int):
+	var camera: Camera3D = game.camera
+	var original := camera.far
+	var speed := Engine.time_scale
+	Engine.time_scale = 0.
+	var before: Image
+	for limit in [original,3.5]:
+		camera.far = limit
+		for frame in 4: await RenderingServer.frame_post_draw
+		var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		var triangles := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+		var image := root.get_texture().get_image()
+		if not before:
+			before = image
+		else:
+			var delta := image.compute_image_metrics(before,false)
+			print("STUDY depth %d   %d calls %d primitives  max %.6f mean %.6f"%[town,calls,triangles,delta.max,delta.mean])
+	camera.far = original
+	Engine.time_scale = speed
 
 func check_trio(display):
 	assert(display.trio and display.tune is AudioStreamSynchronized)
