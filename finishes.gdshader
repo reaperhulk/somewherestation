@@ -6,7 +6,7 @@ uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rolled : filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : filter_linear_mipmap, repeat_enable;
 uniform sampler2D dial : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform sampler2D travelers : filter_linear_mipmap, repeat_disable;
+uniform sampler2D travelers : source_color, filter_linear_mipmap, repeat_disable;
 uniform float dusk;
 uniform bool occupied;
 uniform int blends;
@@ -347,9 +347,15 @@ void vertex(){
 		// the atlas cell and shift the profile gently above the seat back.
 		int slot = (object_p.z>4. ? 2 : 0) + (material>16.5 ? 1 : 0);
 		float profile = profiles[slot];
-		metres = vec2(mod(profile,4.),floor(profile*0.25));
+		// Interpolate the line of sight over each pane. Keep the atlas
+		// index separate so a grazing view can never sample the next seat.
+		vec3 eye = normalize(CAMERA_POSITION_WORLD-(MODEL_MATRIX*vec4(VERTEX,1.)).xyz);
+		vec2 ray = vec2(dot(eye,normalize(MODEL_MATRIX[0].xyz)),eye.y);
 		float phase = TIME*(1.3+0.12*profile)+float(slot)*2.3;
-		object_p.z = (VERTEX.y+0.38)*(0.062*sin(phase)+0.027*sin(phase*2.));
+		metres = object_p.xy-ray*vec2(0.31,0.19);
+		metres.x += (VERTEX.y+0.38)*(0.062*sin(phase)+0.027*sin(phase*2.));
+		if (slot==3 && profile==profiles.x) metres.x = -metres.x;
+		object_p.z = profile;
 	}
 }
 
@@ -457,15 +463,17 @@ void fragment(){
 		float blind = smoothstep(-aa,aa,p.y-(pane<4.?0.058:-0.103))*float(material>17.5);
 		float gradient = 1.-smoothstep(0.34,0.47,rim);
 		float dim = (1.-0.77*blind)*(0.49+0.51*gradient);
+		vec3 portrait = vec3(0.);
 		// Look past the near sash toward a seat set back from the glass.
 		if (occupied && material>15.5 && material<17.5) {
-			vec3 eye = mat3(INV_VIEW_MATRIX)*VIEW;
-			vec2 ray = vec2(dot(eye,normalize(MODEL_MATRIX[0].xyz)),eye.y);
-			vec2 seat = p-ray*vec2(0.31,0.19);
-			seat.x += object_p.z;
-			vec2 uv = clamp(seat*vec2(1.,-1.)+0.5,0.01,0.99);
-			float guest = texture(travelers,(uv+metres)*vec2(0.25,0.5)).r;
-			dim *= 1.-guest*0.961;
+			vec2 uv = clamp(metres*vec2(1.,-1.)+0.5,0.01,0.99);
+			float profile = round(object_p.z);
+			vec2 cell = vec2(mod(profile,4.),floor(profile*.25));
+			// The alpha channel casts the silhouette. Daylight across the
+			// lap and face fades as the lamp behind the seat brightens.
+			vec4 guest = texture(travelers,(uv+cell)*vec2(0.25,0.5));
+			portrait = guest.rgb*guest.a*dim*(1.-.94*dusk);
+			dim *= 1.-guest.a*.961;
 		}
 		vec3 ray = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,N);
 		float horizon = ray.y+p.y*0.27+0.043*abs(ray.x+p.x*0.25);
@@ -473,10 +481,10 @@ void fragment(){
 		vec3 valley = mix(vec3(0.14,0.059,0.029),vec3(0.061,0.148,0.197),sky);
 		float fill = 0.62+0.38*max(0.,1.-length(p*vec2(1.7,1.35)));
 		vec3 room = mix(vec3(0.077,0.086,0.079),vec3(0.23,0.105,0.037),blind);
-		ALBEDO = mix(frame,dim*room+valley*(0.26+0.63*dim)*(1.-0.82*dusk),glass);
+		ALBEDO = mix(frame,portrait*.54+dim*room+valley*(0.26+0.63*dim)*(1.-0.82*dusk),glass);
 		ROUGHNESS = 0.31+0.19*(1.-glass);
 		NORMAL = N;
-		EMISSION = vec3(1.,0.396,0.074)*glass*dim*fill*(material<14.5 ? 0.35 : 1.47)*dusk;
+		EMISSION = glass*(portrait*.19+vec3(1.,0.396,0.074)*dim*fill*(material<14.5 ? 0.35 : 1.47)*dusk);
 	} else if (material>33.5) {
 		vec3 bronze = vec3(0.67,0.32,0.078);
 		vec3 iron = vec3(0.065,0.046,0.042);

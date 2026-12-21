@@ -1281,6 +1281,8 @@ func open(which: String):
 			var platform_button := button(boarding,"Boarding platform    /    P",view.bind(game.platform_view))
 			platform_button.disabled = game.moving
 			platform_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var coach_title: String = ["Coach windows","Front windows","Rear windows"][((game.coach_shot+1)%3)]
+			button(boarding,coach_title+"    /    Shift F",view.bind(game.coach_view))
 			button(boarding,"Platform lantern    /    Shift C",view.bind(game.wick_view))
 			var crew_row := HBoxContainer.new()
 			sheet.add_child(crew_row)
@@ -1646,7 +1648,7 @@ func open(which: String):
 			notes.build(self,previous)
 		"menu":
 			heading("Station ledger")
-			copy("Drag to orbit, Shift-drag to pan, scroll or pinch to zoom. Home resets the view. D shows the depot, F follows the train, P shows boarding, T cycles Main Street and the porches, L toggles dusk, X sounds the whistle, M toggles sound and H hides the controls.")
+			copy("Drag to orbit, Shift-drag to pan, scroll or pinch to zoom. Home resets the view. D shows the depot, F follows the train, Shift F cycles coach windows, P shows boarding, T cycles Main Street and the porches, L toggles dusk, X sounds the whistle, M toggles sound and H hides the controls.")
 			button(sheet,"Resume",close,RED)
 			if not game.moving:
 				button(sheet,"Station notes",open.bind("notes"))

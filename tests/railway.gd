@@ -594,6 +594,17 @@ func check_trip():
 	var coach = game.cars[2].boxes.mesh.material
 	assert(coach.get_shader_parameter("travelers")==preload("res://art/travelers.svg"))
 	assert(coach.get_shader_parameter("travelers").get_size()==Vector2(768,640))
+	var portraits := Image.new()
+	assert(portraits.load_svg_from_string(FileAccess.get_file_as_string("res://art/travelers.svg")) == OK)
+	for seat in 8:
+		var colors := {}
+		var origin := Vector2i(seat % 4 * 192, floori(seat / 4.0) * 320)
+		assert(portraits.get_pixelv(origin).a == 0.0)
+		for y in range(0,320,8):
+			for x in range(0,192,8):
+				var sample := portraits.get_pixelv(origin + Vector2i(x,y))
+				if sample.a > 0.95: colors[sample.to_html(false)] = true
+		assert(colors.size() >= 6)
 	for town in 3:
 		for group in 3:
 			var seating: Vector4 = game.party.profiles(game.service.PEOPLE[town][group])

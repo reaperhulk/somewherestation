@@ -6,6 +6,18 @@ func run():
 	game.set_process(false)
 	ui = game.desk
 	var s = ui.s
+	case_key(KEY_V)
+	press("Coach windows")
+	assert(game.coach_shot==0 and game.follow and ui.page=="")
+	case_key(KEY_F,true)
+	var saved: Array = game.view_book.snapshot(game)
+	assert(saved[0]==25 and game.view_book.valid(saved))
+	game.view_book.restore([saved,[],[]])
+	game.reset_view()
+	assert(game.coach_shot<0)
+	case_key(KEY_7)
+	assert(game.coach_shot==1 and game.follow)
+	game.reset_view()
 	for trip in 9:
 		var town: int = trip if trip<3 else [0,0,0,2,1,1][trip-3]
 		ui.reserve(0,town)
@@ -46,6 +58,12 @@ func run():
 			assert(game.westbound()==(trip!=4))
 		assert(game.moving and s.day==trip+2 and s.funds==cash+fare)
 		if trip==0:
+			case_key(KEY_F,true)
+			assert(game.coach_shot==0)
+			await capture("coach-party")
+			case_key(KEY_F,true)
+			assert(game.coach_shot==1)
+			await capture("coach-reader")
 			case_key(KEY_RIGHT)
 			assert(cab.lever==cab.Lever.COAST)
 			case_key(KEY_UP)
@@ -54,6 +72,12 @@ func run():
 			case_key(KEY_ESCAPE)
 			assert(cab.visible and ui.page=="")
 			game._process(1.)
+			assert(game.focus.is_equal_approx(game.cars[2].transform*Vector3(-.855,1.47,.54)))
+			case_key(KEY_F,true)
+			assert(game.coach_shot==2)
+			await capture("coach-glass")
+			case_key(KEY_F)
+			assert(game.follow and game.coach_shot<0)
 			case_key(KEY_SPACE)
 			game._process(2.)
 			assert(cab.speed==0. and cab.metres>0.)
@@ -62,6 +86,10 @@ func run():
 			case_key(KEY_ESCAPE)
 			assert(not game.driver)
 		elif trip==2:
+			case_key(KEY_F,true)
+			case_key(KEY_F,true)
+			await capture("coach-cornet")
+			game.engine_view()
 			game._process(22.)
 			assert(not game.driver)
 		else:

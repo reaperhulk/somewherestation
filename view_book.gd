@@ -11,13 +11,15 @@ const CLINIC_FOCUS := Vector3(4,3.37,-14.)
 const SCHOOL_FOCUS := Vector3(23.72,1.76,-.34)
 const WICK_FOCUS := Vector3(-2,1.776,6.078)
 const BAGGAGE_FOCUS := Vector3(-2.927,0.748,5.86)
-const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp","Tender","Tender trucks","Domes","Whistle","Stack","Pilot beam","Crosshead","Crank pin","Bell","Air pump","Washout plugs","Valve chest"]
+const MODES := ["Railway","Engine","Pilot","Driving wheels","Cab","Platform","Main Street","Porch","Depot garden","Fireman","Goods entrance","Headlamp","Tender","Tender trucks","Domes","Whistle","Stack","Pilot beam","Crosshead","Crank pin","Bell","Air pump","Washout plugs","Valve chest","Passenger coach","Front windows","Rear windows"]
 const ROD_MODES := [3,18,19,21,22,23]
 var slots := [[],[],[]]
 
 func snapshot(game) -> Array:
 	var mode := 0
-	if game.rod_view:
+	if game.coach_shot>=0:
+		mode = 24+game.coach_shot
+	elif game.rod_view:
 		mode = ROD_MODES[game.rod_view]
 	elif game.tender_mode:
 		mode = 13 if game.underframe_view else 12
@@ -160,6 +162,7 @@ func recall(i: int, game):
 	if row[0]==0 and row[1].z< -11 and not game.bend_stop: return
 	match row[0]:
 		1: game.engine_view()
+		24,25,26: game.coach_view(row[0]-24)
 		2: game.number_seven()
 		3:
 			game.engine_view()

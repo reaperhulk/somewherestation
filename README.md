@@ -2203,7 +2203,13 @@ At 1280 × 720 on Linux software Vulkan the daylight view stayed at 48 draw call
 
 The window shader draws brass catches, sashes, blinds and four seated passengers on the existing coach panes. The booking picks their arrangement from eight illustrated profiles. Look for the field glass on Marta’s train, cornets in the band, braids on the school trip and folded caps with Dr. Chen. Other services can share the regular seating pattern. The departure register keeps the group together in motion. The passengers lean gently and shift behind the frame as you orbit.
 
-Both sides sample one 768 × 640 mipmapped mask only at occupied windows. The animation runs on the pane vertices and adds no geometry or draw calls. The people are silhouettes and the sky and ground reflection approximates the viewing angle. See `windows-survey.png`, `windows-band.png`, `windows-school.png`, `windows-clinic.png` and `windows-dedication.png` in the Linux captures.
+Press **Shift F** or choose **Views → Coach windows**. Press **Shift F** again for the [front seats](docs/coach-reader.jpg) and once more for the [rear seats](docs/coach-glass.jpg). The camera follows the passenger car around bends. Press **F** to return to the engine. You can save a favorite window in the view book. When driving, keep using the throttle and brake or press **1** to visit the booked passenger.
+
+[See the whole coach](docs/coach-party.jpg) · [Ride with the band](docs/coach-cornet.jpg)
+
+Daylight reveals painted clothes, faces and instruments. At dusk the lamps behind the riders turn them into silhouettes. Both sides sample a single 768 × 640 mipmapped color image at occupied windows. The alpha channel gives the outline. These are layered illustrations with parallax and an approximate sky and ground reflection. Some riders appear in more than one seat.
+
+At 1280 × 720 on Linux software Vulkan, the same parked survey party before and after painting the profiles used 36 draws and 76,070 primitives on Eco, 46 and 94,906 on Balanced, and 51 and 116,678 on Ultra. The matching locomotive views stayed at 38, 39 and 61 draws. This comparison measures scene complexity and excludes shading cost, texture memory and actual Apple Silicon frame times.
 
 The six picnic paintings and eighteen coach emblems share a single surface and a 960 × 960 texture. Each earned destination or shared ride adds four triangles across the two sides, up to 48 triangles in all. They cast no shadows and disappear beyond 18 units. The platform side crops the scrollwork to leave room for the sliding door. The mesh changes only when the collection changes.
 

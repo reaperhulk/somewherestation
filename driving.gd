@@ -295,6 +295,11 @@ func handle(event):
 		if event.keycode==KEY_3 and second_town!="": choose(2)
 	else:
 		match event.keycode:
+			KEY_F:
+				if event.shift_pressed: game.coach_view()
+				elif game.coach_shot>=0:
+					game.engine_view()
+					game.update_view()
 			KEY_Q: sow()
 			KEY_2:
 				if invite_button: play_echo()

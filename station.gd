@@ -127,10 +127,18 @@ var tender_mode := false:
 		if tender_mode!=value: last_focus = Vector3.INF
 		if not value: underframe_view = false
 		tender_mode = value
+# -1 off, 0 full car, 1 leading pair, 2 trailing pair.
+var coach_shot := -1:
+	set(value):
+		if coach_shot>=0 and value<0 and not street_mode and not platform_mode and scenery.cut_open:
+			scenery.cutaway(false)
+		if value!=coach_shot: last_focus = Vector3.INF
+		coach_shot = value
 var pilot_mode := false
 var follow := false:
 	set(value):
 		if follow!=value:
+			coach_shot = -1
 			dome_mode = false
 			lamp_mode = false
 			tender_mode = false
@@ -2512,7 +2520,9 @@ func _unhandled_input(event):
 		else:
 			cycle_engine()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F:
-		if follow:
+		if event.shift_pressed: coach_view()
+		elif coach_shot>=0: engine_view()
+		elif follow:
 			reset_view()
 		else:
 			engine_view()
@@ -2565,7 +2575,7 @@ func orbit(amount: Vector2):
 func zoom_by(scale_factor: float):
 	desk.ride_map.stop_tour()
 	var nearest := 3.5 if running_gear or street_mode or platform_mode or not town.visible or focus in [CLOCK_FOCUS,OFFICE_FOCUS,SPOUT] else 6.0
-	if rod_view or tender_mode or cab_view or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,view_book.WICK_FOCUS,Model.Labels.FOCUS]:
+	if rod_view or tender_mode or cab_view or coach_shot>=0 or (porch>=0 and is_equal_approx(focus.z,-0.96)) or watching_return or focus in [APPROACH,SORTING_FOCUS,LANTERN_FOCUS,Tiles.FOCUS,PinCase.FOCUS,scenery.platform.FACE,KEEPER_FOCUS,BAGGAGE_FOCUS,view_book.WICK_FOCUS,Model.Labels.FOCUS]:
 		nearest = 0.95
 	# A close-up may already be inside the ordinary orbit limit, even
 	# after a pan changes the focus. Never push it back on an inward pinch.
@@ -2642,7 +2652,18 @@ func cycle_engine():
 	pitch = 0.32
 	update_view()
 
+func coach_view(shot := -1):
+	var next := (coach_shot+1)%3 if shot<0 else shot
+	engine_view()
+	pilot_mode = true
+	coach_shot = next
+	distance = 4.42 if next==0 else 1.21
+	pitch = .085 if next==0 else .043
+	yaw = -.12 if next==0 else (.08 if next==1 else -.08)
+	update_view()
+
 func engine_view():
+	coach_shot = -1
 	desk.ride_map.stop_tour()
 	dome_mode = false
 	lamp_mode = false
@@ -3736,7 +3757,12 @@ func update_view():
 			var docked: Node3D = cars[line.car]
 			focus = cars[0].position.lerp(docked.position,weight)+Vector3.UP*1.25
 			bearing = lerp_angle(bearing,docked.rotation.y,weight)
-		if tender_mode:
+		if coach_shot>=0:
+			var side := 2.*smoothstep(-.45,.45,cos(yaw))-1.
+			var x: float = [0.,-.855,.85][coach_shot]
+			focus = cars[2].transform*Vector3(x,1.27 if not coach_shot else 1.47,.54*side)
+			bearing = cars[2].rotation.y
+		elif tender_mode:
 			# The tender pivots independently of the cab on curves.
 			focus = cars[1].transform*(Vector3(0,.85,.37) if underframe_view else Vector3(-.08,1.23,0))
 			bearing = cars[1].rotation.y
@@ -3924,7 +3950,7 @@ func update_view():
 	last_distance = view_distance
 	last_hud = desk.controls.visible
 	camera.position = aim+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
-	if cab_view or tender_mode or running_gear:
+	if cab_view or tender_mode or running_gear or coach_shot>=0:
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
@@ -3939,6 +3965,7 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
+	if driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
 	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)
