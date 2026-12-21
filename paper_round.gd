@@ -12,6 +12,15 @@ const REPLIES := [
 	"Edith reads the first column to the children.",
 	"Elena saves the recipe for apple buns."
 ]
+const READERS := [
+	["Creek walkers","Cabin owners"],["School garden","Mule driver"],
+	["Town pump","Night crew"],["Story hour","Camp writers"],["Flume picnic","Lift crew"]
+]
+var choices := []
+var offer: Label
+var cycle: Button
+var restart: Button
+var towns := []
 var game
 var street
 var world := Node3D.new()
@@ -160,13 +169,18 @@ func start(g):
 	add_child(column)
 	label = ui.label(column,"",18,ui.HONEY)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	offer = ui.label(column,"",18,ui.CREAM,true)
+	offer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var row := HBoxContainer.new()
 	column.add_child(row)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	action = ui.button(row,"",toss,ui.RED)
 	pace = ui.button(row,"",change_speed)
 	pause = ui.button(row,"",toggle)
-	ui.button(row,"R   Restart",reset)
+	restart = ui.button(row,"R   Restart",reset)
+	cycle = ui.button(row,"1   Next parcel",next_parcel)
+	for town in [1,2]:
+		towns.append(ui.button(row,"",send.bind(town),ui.GREEN))
 	ui.button(row,"Esc   Leave",leave,ui.INK)
 	for b in row.get_children(): b.focus_mode = Control.FOCUS_NONE
 	custom_minimum_size.x = 886
@@ -174,6 +188,8 @@ func start(g):
 	reset()
 
 func reset():
+	choices.clear()
+	show_choices()
 	landed = 0
 	hits = 0
 	throws = 0
@@ -291,6 +307,11 @@ func advance(delta: float):
 	if distance<=stop_at and flight<0.:
 		rolling = false
 		finished = true
+		var s = game.service
+		if not (s.done&3) and s.reminder()<0 and s.letters.draft<0 and s.introductions.invited<0:
+			for j in route.size():
+				if landed&(1<<j) and s.parcels.offered(s,route[j]): choices.push_front(route[j])
+		show_choices()
 		marker.hide()
 		if landed==31 and throws==5 and not street.gold:
 			street.gold = true
@@ -321,10 +342,44 @@ func refresh():
 	pause.text = "P   Pause" if rolling else "P   Roll"
 	pause.disabled = finished
 
+func show_choices():
+	var active := not choices.is_empty()
+	offer.visible = active
+	cycle.visible = choices.size()>1
+	for b in towns: b.visible = active
+	for b in [pace,pause,restart]: b.visible = not active
+	if active:
+		var s = game.service
+		var i: int = choices.front()
+		offer.text = "%s offers %s. Choose one train to drive now."%[street.OWNERS[i],s.parcels.GOODS[i].to_lower()]
+		for j in 2:
+			var sent: bool = s.parcels.stamp(i,j+1)>0
+			towns[j].disabled = sent
+			var link := " via stage" if s.stamps[j+1]<2-j else ""
+			towns[j].text = "%d   %s%s\n%s"%[2+j,s.TOWNS[j+1],link,"Delivered" if sent else READERS[i][j]]
+	set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM,PRESET_MODE_MINSIZE,16)
+
+func next_parcel():
+	if choices.size()<2: return
+	choices.append(choices.pop_front())
+	show_choices()
+
+func send(town: int):
+	if game.rounds!=self or choices.is_empty() or towns[town-1].disabled: return
+	var s = game.service
+	var i: int = choices.front()
+	leave()
+	preload("res://planner.gd").reserve_plan(game.desk,s.parcels.COURIERS[i]*3+town,-1,false)
+	s.parcels.handcar = i
+	game.drive()
+	s.parcels.handcar = -1
+
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	match event.keycode:
 		KEY_SPACE: toss()
+		KEY_1: next_parcel()
+		KEY_2,KEY_3: send(event.keycode-KEY_1)
 		KEY_P: toggle()
 		KEY_F: change_speed()
 		KEY_R: reset()

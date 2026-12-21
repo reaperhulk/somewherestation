@@ -488,9 +488,12 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 	if east and not west: little.requests.deliver(self,notes)
 	if water and east and not west: packing.deliver(self,notes)
 	if east: orchard.deliver(self,notes)
-	if west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
+	if not west and parcels.handcar>=0:
+		parcels.direct(self,parcels.handcar,manifest[1],notes)
+	elif west and juniper.booking(self)>=0: juniper.dispatch(self,notes)
 	elif bluff_street.count()==5: parcels.dispatch(self,west,notes)
 	elif west: bluff_street.deliver(self,notes)
+	parcels.handcar = -1
 	if west: bluff_street.pipes.deliver(self,notes)
 	if west: mailbag.orders.deliver(self,notes)
 	if picnic.matches(self,town,manifest[1]):

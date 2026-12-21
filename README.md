@@ -621,6 +621,10 @@ Press **Space** to roll, then **Space** again to toss. Watch the cross on the bo
 
 The handcar uses no fare, day or ticket. Deliveries save as they land. Leaving during a run keeps the boxes and resets the handcar.
 
+At the end of a run, a shop that caught your paper can [offer a parcel](docs/paper-offer.jpg). **1** cycles through senders when several offer goods. **2** drives to Cottonwood and **3** drives to Silver Bend. Each choice names the recipient. Picking a town books the train, fills the tender and starts a normal paid trip that advances one day. Before a platform opens, the last leg goes by road. On return, press **Return** at the sorting tray to [read the reply](docs/paper-reply.jpg).
+
+Each shop can send one parcel this way, starting with the first open door. Leaving or repeating the round keeps that opportunity available on the next successful throw. Clear existing tickets, reminders, letters, introductions, donations, photographs and waiting parcels first.
+
 ### The signs of Bluff Street
 
 After the fourth letter in an exchange, reopen it in **A → Canyon Mail → Mailbag** and choose **A sign for** the shopkeeper. Choose **Book the sign train → Fill the tender → Run west**. A matching paid trip west also fills the order automatically. You keep the regular fares.
@@ -878,9 +882,9 @@ All three pipes unlock **Brass at Sundown** under **A → Music of the valley �
 
 ### Return parcels
 
-When all five doors are open, choose **6 → Return parcels**. Send trail maps, seed oats, tin cups, story sheets or bread rolls on a two-train journey.
+After a paper route delivery by train, **6 → Return parcels** lets you revisit the sorting tray. Once all five doors are open, any remaining delivery can go by regular freight. Send trail maps, seed oats, tin cups, story sheets or bread rolls on a two-train journey.
 
-1. Choose a sender to preview the western booking that opened their shop. Book both fares and fill the tender. Choose **6 → Run west** to bring the parcel home. The trip that opens the fifth shop leaves the parcel shelf empty.
+1. Choose a sender to preview the western booking that opened their shop. Book both fares and fill the tender. Choose **6 → Run west** to bring the parcel home. The trip that opens the fifth shop collects no freight on the way back.
 2. Under **6**, choose the waiting parcel. Pick Cottonwood or Silver Bend for freight. The preview pairs your destination with the passengers who will carry the parcel. Book both fares, fill the tender and press **4** for the local train.
 3. Read the reply under **6 → Bluff Street** in the sender’s original note. The two towns tell different stories. Finish all ten deliveries to see Edith’s closing entry under **Return parcels**.
 

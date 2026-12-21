@@ -4141,6 +4141,11 @@ func _process(delta):
 				play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
+			var receipt: int = service.parcels.latest(service.day)
+			if receipt>=0:
+				tray_view()
+				desk.guide.select(receipt)
+				desk.instruction.text = service.TOWNS[receipt/5+1]+" wrote back    /    Return   Read the reply for "+service.bluff_street.OWNERS[receipt%5]
 			if PaperRound.offered(service): bluff_view(service.bluff_street.latest(service.day))
 			if first_visit>=0:
 				reset_view()

@@ -1505,7 +1505,7 @@ func open(which: String):
 			var shop: int = s.bluff_street.pending(s)
 			var shop_detail: String = "Open the "+s.bluff_street.SHOPS[shop].to_lower() if shop>=0 else "%d of 5 open"%s.bluff_street.count()
 			button(sheet,"Bluff Street    /    "+shop_detail,open.bind("bluff_book"))
-			if s.bluff_street.count()==5: button(sheet,s.parcels.caption(s),open.bind("parcels"),RED)
+			if s.bluff_street.count()==5 or s.parcels.total(): button(sheet,s.parcels.caption(s),open.bind("parcels"),RED)
 			if s.parcels.total()==10:
 				var progress: String = "Picnic   %d of 4"%s.juniper.party() if s.juniper.count()==4 else "%d of 4"%s.juniper.count()
 				if s.juniper.party()==4: progress = "Print   %d of 4"%s.juniper.signatures()

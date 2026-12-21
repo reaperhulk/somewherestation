@@ -57,6 +57,7 @@ static func pair_route(s, pair: Array) -> String:
 static func available(s) -> bool:
 	return (s.done&3)==3 and s.album.selected<0 and s.district.pledge<0
 
+var parcel_town := 0
 var rehearsal := false
 var assist := false
 var guided := false
@@ -89,6 +90,13 @@ func begin(g):
 	offset_bottom = -18
 	offset_top = -159
 	resistance = [1.85,2.2,2.5][s.manifest[1]]
+	if s.parcels.handcar>=0:
+		# Serve the recipient directly. Cottonwood still uses the stage
+		# connection until the schoolhouse opens its railway platform.
+		parcel_town = s.manifest[1]
+		selected = 0
+		launch()
+		return
 	if pennants:
 		selected = 0
 		launch()
@@ -169,10 +177,10 @@ func launch():
 	elif selected==1:
 		destination = "Red Bluff"
 		game.run_west()
-	elif selected<0 and route(game.service)=="Cottonwood":
+	elif (parcel_town==1 and game.East.eligible(game.service)) or (selected<0 and route(game.service)=="Cottonwood"):
 		destination = "Cottonwood"
 		game.run_east()
-	elif selected<0 and route(game.service)=="Silver Bend":
+	elif (parcel_town==2 and game.Bend.eligible(game.service)) or (selected<0 and route(game.service)=="Silver Bend"):
 		destination = "Silver Bend"
 		game.run_bend()
 	else:

@@ -19,6 +19,27 @@ const LETTERS := [
 # Each row holds the shop, collection day, delivery day and freight town.
 # Only the last parcel can still be at the station.
 var ledger := []
+# A shop may put one parcel on the newspaper handcar. Its collection
+# and delivery dates coincide. Ordinary western pickups still take two days.
+var handcar := -1
+
+func offered(s, i: int) -> bool:
+	if waiting()>=0 or not s.bluff_street.papers&(1<<i) or full(i): return false
+	if s.district.pledge>=0 or s.album.selected>=0: return false
+	for row in ledger:
+		if row[0]==i and row[1]==row[2]: return false
+	return true
+
+func direct(s, i: int, town: int, notes: Array):
+	if not offered(s,i) or town not in [1,2] or stamp(i,town) or s.manifest[0]!=COURIERS[i]: return
+	ledger.append([i,s.day,s.day,town])
+	notes.append("Paper route    •    "+GOODS[i]+" to "+s.TOWNS[town]+"    /    Reply for "+s.bluff_street.OWNERS[i])
+
+func latest(day: int) -> int:
+	if ledger.is_empty(): return -1
+	var row: Array = ledger.back()
+	if row[1]!=day-1 or row[1]!=row[2]: return -1
+	return row[0]+5*(row[3]-1)
 
 func waiting() -> int:
 	return ledger.back()[0] if not ledger.is_empty() and not ledger.back()[2] else -1
@@ -40,19 +61,27 @@ func consistent(s, day: int, key: int) -> bool:
 	return true
 
 func restore(s, data: Variant):
-	if s.bluff_street.count()!=5 or not data is Array or data.size()>10: return
-	var previous: int = s.bluff_street.dates.max()
+	if not data is Array or data.size()>10: return
+	var previous := 0
 	var seen := []
+	var collected := []
 	for row in data:
 		if not s.integers(row,4,0) or row[0]>=5: return
 		var i: int = row[0]
 		var town: int = row[3]
-		if row[1]<=previous or row[1]>=s.day or not consistent(s,row[1],s.bluff_street.TRAINS[i]): return
+		if row[1]<=previous or row[1]>=s.day: return
+		var same_day: bool = row[1]==row[2]
+		if same_day:
+			if i in collected or not s.bluff_street.papers&(1<<i) or s.bluff_street.dates[i]>=row[1]: return
+			collected.append(i)
+		else:
+			if s.bluff_street.count()!=5 or row[1]<=s.bluff_street.dates.max(): return
+			if not consistent(s,row[1],s.bluff_street.TRAINS[i]): return
 		if not row[2]:
 			if town or (i*3+1 in seen and i*3+2 in seen): return
 			previous = s.day
 		else:
-			if town not in [1,2] or row[2]<=row[1] or row[2]>=s.day or i*3+town in seen: return
+			if town not in [1,2] or row[2]<row[1] or row[2]>=s.day or i*3+town in seen: return
 			if not consistent(s,row[2],COURIERS[i]*3+town): return
 			seen.append(i*3+town)
 			previous = row[2]
@@ -97,7 +126,9 @@ func page(ui):
 	var street = s.bluff_street
 	ui.heading("Return parcels    /    %d of 10"%total())
 	var held := waiting()
-	if not available(s) and total()<10: ui.copy("Finish the donation or photograph before sending a parcel.")
+	if s.bluff_street.count()<5:
+		ui.copy("Deliver the newspaper to collect one parcel per shop. Open all five shops to collect more on western trains.")
+	elif not available(s) and total()<10: ui.copy("Finish the donation or photograph before sending a parcel.")
 	if held>=0:
 		ui.copy("%s sent %s on day %d. Book passengers for %s to carry them. Choose the freight town below, fill the tender and depart with 4. Other trains leave the parcel here."%[street.OWNERS[held],GOODS[held].to_lower(),ledger.back()[1],s.TOWNS[COURIERS[held]]])
 		for town in [1,2]:
@@ -108,6 +139,11 @@ func page(ui):
 				ui.button(ui.sheet,s.TOWNS[town]+"    /    Ready for 4",ui.close,ui.RED)
 			else:
 				ui.button(ui.sheet,s.TOWNS[town]+" freight    /    Preview local",ui.preview_route.bind(key),ui.RED).disabled = not available(s)
+	elif s.bluff_street.count()<5:
+		ui.button(ui.sheet,"Paper route",ui.paper_route,ui.RED)
+		for i in 5:
+			if stamp(i,1) or stamp(i,2):
+				ui.button(ui.sheet,GOODS[i]+"    /    Read reply",street.read.bind(ui,i))
 	else:
 		if total()==10:
 			var town: String = s.TOWNS[ledger.back()[3]]

@@ -166,6 +166,14 @@ The handcar follows the north rail by distance. Its speed at release carries the
 
 Watch a first-time player try a single shop and then five. Do they understand the cross before reading the key prompt? Do they choose a faster run or return to explore the proprietors’ letters? The automated test checks the flight, pause, score, save and retry. It cannot establish how satisfying the throw feels.
 
+## The handcar brings freight back
+
+The newspaper used to end at the porch. A player could make a perfect throw at the first shop and still need four more openings and a repeat trip to that same shop before carrying its goods. All ten parcels called for twenty departures after opening the street.
+
+Now a catch lets the shop send goods back with the rider. A player can choose a destination immediately, see who needs the parcel, and drive that train. On return the sorting tray opens on the reply. The choice uses up the shop’s one handcar pickup. Its other town still needs the regular freight connection. Five such trips can replace five repeat western pickups and move five deliveries into the shop-opening chapter.
+
+This leaves a genuine pacing question. After meeting the first two recipients, does the player care which town gets the next parcel? Watch whether they switch sender, retry a missed porch, or simply press 2 every time. The stories differ, but the two choices still earn the same progress toward Juniper Halt.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
