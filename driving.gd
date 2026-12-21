@@ -64,6 +64,9 @@ var rehearsal := false
 var assist := false
 var guided := false
 var lesson_hold := false
+var lookout: Button
+var scouting := false
+var signalled := false
 
 func begin(g):
 	game = g
@@ -212,6 +215,8 @@ func launch():
 	seed_button = buttons.get_child(-1)
 	if rehearsal: seed_button.hide()
 	if guided:
+		add_key("V    See Tomás",look_ahead)
+		lookout = buttons.get_child(-1)
 		seed_button.hide()
 		buttons.get_child(1).hide()
 		if rider: rider.hide()
@@ -249,10 +254,24 @@ func sow():
 	cast_seeds = Cast.new()
 	cast_seeds.begin(self)
 
+func look_ahead():
+	if not guided or not lesson_hold or flags.calls.size()!=2: return
+	scouting = not scouting
+	flags.preview(scouting)
+	game.desk_sound(preload("res://audio/clack.wav"))
+	instruments()
+	game.update_view()
+
 func set_lever(value: int):
 	if waiting>0. or crew_braking: return
 	if assist: return
 	if guided:
+		if value==Lever.BRAKE and scouting:
+			game.whistle(true)
+			signalled = true
+			road_call()
+			game.update_view()
+			return
 		if value==Lever.BRAKE and lesson_hold: lesson_hold = false
 		elif value!=Lever.POWER or speed>0.: return
 	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
@@ -295,7 +314,9 @@ func handle(event):
 		if event.keycode==KEY_3 and second_town!="": choose(2)
 	else:
 		match event.keycode:
+			KEY_V: look_ahead()
 			KEY_F:
+				if scouting: return
 				if event.shift_pressed: game.coach_view()
 				elif game.coach_shot>=0:
 					game.engine_view()
@@ -381,6 +402,8 @@ func road_call():
 			instruments()
 			return
 		if guided and not lesson_hold: return
+		if scouting: flags.preview(false)
+		scouting = false
 		lesson_hold = false
 		pass_flag()
 		return
@@ -437,12 +460,18 @@ func advance(delta: float) -> float:
 			unload("Crew secured the train")
 		return clock
 	if guided:
-		if lesson_hold: return clock_at(metres)
+		if lesson_hold:
+			if scouting: flags.wave(delta)
+			return clock_at(metres)
 		# Bound the approach step even after a long frame. Stop just inside
 		# gold so a single brake command can finish the entire stop.
 		delta = minf(delta,.05)
 		if lever==Lever.POWER and aim_distance()-metres-speed*speed/(2.*resistance)<=.24:
 			lesson_hold = true
+			if game.coach_shot>=0: game.engine_view()
+			if signalled:
+				signalled = false
+				set_lever(Lever.BRAKE)
 			instruments()
 			return clock_at(metres)
 	if assist and flags.calls:
@@ -529,7 +558,11 @@ func unload(result: String):
 	report.text = "Next stop    /    "+second_town
 
 func lesson():
+	lookout.visible = lesson_hold and flags.calls.size()==2
+	lookout.text = "V    Back to wagon" if scouting else "V    See Tomás"
+	buttons.get_child(2).text = "Space    Whistle for Tomás" if scouting else "Space    Brake"
 	var stopped := speed==0. and lever==Lever.BRAKE
+	buttons.get_child(0).visible = not scouting
 	buttons.get_child(0).disabled = not stopped
 	buttons.get_child(2).disabled = not lesson_hold
 	if rider: rider.visible = flags.transfer>=0
@@ -546,6 +579,13 @@ func lesson():
 	if lesson_hold: report.text = "Paused on gold    •    Space to brake"
 	elif lever==Lever.POWER: report.text = "Train will pause on gold"
 	elif not stopped: report.text = "Braking…"
+	if scouting:
+		label.text = "Tomás needs your fence posts to finish Cottonwood’s corral"
+		report.text = "One space    •    Leave the stakes"
+		pass_button.text = "2    Drive there"
+	elif signalled:
+		label.text = "Tomás heard you    /    Crew stopping at Stage road"
+		report.text = "Stakes left at the wagon"
 
 func instruments():
 	if pennants and flags.calls:

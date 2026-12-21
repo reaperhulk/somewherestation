@@ -3786,7 +3786,13 @@ func update_view():
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var view_distance := distance
-	if driver and driver.flags.lead>0. and follow and not (pilot_mode or running_gear or cab_view):
+	if driver and driver.scouting:
+		var post: Node3D = driver.flags.stage_post
+		focus = post.transform*Vector3(0,1.05,.03)
+		heading = post.rotation.y-1.22
+		elevation = .19
+		view_distance = 4.88
+	elif driver and driver.flags.lead>0. and follow and not (pilot_mode or running_gear or cab_view):
 		var lead: float = driver.flags.lead
 		focus = path.sample_baked(PARKED+driver.metres+lead,true)+Vector3.UP*1.25
 		view_distance += lead*maxf(.95,2.9/get_viewport().get_visible_rect().size.aspect()-1.)
@@ -3965,7 +3971,8 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
-	if driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
+	if driver and driver.scouting: camera.v_offset = -view_distance*.084
+	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
 	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016
 	if bluff and bluff.portrait: bluff.portrait.fit_faces(camera.get_camera_transform().origin)

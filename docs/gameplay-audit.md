@@ -190,6 +190,12 @@ The first ride now offers a musical exchange. Players who remember their conduct
 
 After a guest performance the player can invite the other musician or spend the band's earnings on the western line. Opening the construction site costs nothing. Watch whether players notice the invitation while driving, how often they ask for a replay and whether they can explain why both tickets have one date. Check whether anyone deliberately takes two trains for the extra income.
 
+## A look down the line
+
+At the first brake decision you could see the stakes. The other choice was a name on a button. From a coach window you could even miss the wagon. The guided train now returns to the approach view on gold. Press V to find Tomás waving beside his trunks with the train waiting across the valley. The preview leaves the train, money and town stamps alone. A whistle reserves the compartment for Tomás and lets the crew make the stop. Drivers can still choose to brake for him themselves.
+
+The automated drive checks backing out to collect the stakes, signalling the crew, manual braking, passing both stops, handing off from the preview and saving the results. In a playtest, ask which town will change before the player sounds the whistle. Watch whether anyone goes back to the wagon after seeing Tomás. That would help distinguish a considered choice from simply following the last prompt.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

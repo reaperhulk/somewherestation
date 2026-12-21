@@ -5,7 +5,8 @@ func run():
 		quit(1)
 		return
 	var slot := "user://first-drive-%d.cfg"%OS.get_process_id()
-	for path in 5:
+	for run_index in 6:
+		var path := 1 if run_index==5 else run_index
 		game = preload("res://station.tscn").instantiate()
 		root.add_child(game)
 		game.set_process(false)
@@ -30,6 +31,9 @@ func run():
 		var cab = game.driver
 		assert(game.moving and cab.guided and s.day==2)
 		var step: float = [.016,.05,.2,.04][path]
+		if run_index==5: case_key(KEY_F,true)
+		case_key(KEY_V)
+		assert(not cab.scouting)
 		case_key(KEY_SPACE)
 		case_key(KEY_2)
 		for i in 1600:
@@ -40,11 +44,30 @@ func run():
 		game._process(6.)
 		assert(cab.metres==pos)
 		if path==0: await capture("first-drive-choice")
+		assert(game.coach_shot<0 and cab.lookout.visible)
+		if path==0:
+			cab.lookout.pressed.emit()
+			assert(cab.scouting and cab.flags.bounce.visible)
+			game._process(5.)
+			assert(cab.metres==pos and s.stamps==[0,0,0])
+			assert(cab.flags.phase>0.)
+			var frame := root.get_visible_rect()
+			frame.size.y = cab.get_global_rect().position.y
+			for node in [cab.flags.guest,cab.flags.posts[1][0],cab.flags.posts[1][1]]:
+				assert(frame.has_point(game.camera.unproject_position(node.global_position)))
+			await capture("first-drive-lookout")
+			case_key(KEY_V)
+			assert(not cab.scouting and not cab.flags.bounce.visible)
 		if path==3:
+			case_key(KEY_V)
 			case_key(KEY_ESCAPE)
 			assert(not game.driver)
 		else:
-			if path>0:
+			if run_index==5:
+				case_key(KEY_V)
+				cab.buttons.get_child(2).pressed.emit()
+				assert(cab.signalled and not cab.scouting and not cab.lesson_hold)
+			elif path>0:
 				case_key(KEY_2)
 				for i in 500:
 					game._process(step)
@@ -53,7 +76,7 @@ func run():
 			if path==2: cab.pass_button.pressed.emit()
 			else:
 				if path==0: case_key(KEY_SPACE)
-				else: cab.buttons.get_child(2).pressed.emit()
+				elif run_index!=5: cab.buttons.get_child(2).pressed.emit()
 				for i in 500:
 					game._process(step)
 					if cab.flags.transfer>=0: break
@@ -75,7 +98,7 @@ func run():
 		assert(s.save_game(slot,1)==OK)
 		var saved = preload("res://service.gd").new()
 		assert(saved.try_restore(slot)==1 and saved.stamps==s.stamps and saved.funds==s.funds)
-		if path<2: await rehearsal(path,slot,saved)
+		if run_index<2: await rehearsal(path,slot,saved)
 		game.free()
 		await process_frame
 	print("First drive tests passed")

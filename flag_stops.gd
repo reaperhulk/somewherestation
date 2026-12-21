@@ -52,6 +52,8 @@ func collect(s) -> String:
 const Model = preload("res://model.gd")
 var markers: Node3D
 var posts := {}
+var stage_post: Node3D
+var bounce: OmniLight3D
 var guest: Model
 var sleeves := []
 var phase := 0.
@@ -72,8 +74,22 @@ func signal_train(metres: float, delta: float):
 	if not guest or not guest.is_visible_in_tree(): return
 	var gap: float = DISTANCES[1]-metres
 	if gap>17.: return
+	wave(delta,1.-smoothstep(12.,17.,gap))
+
+func wave(delta: float, weight := 1.):
 	phase += delta
-	guest.wave_hand(sleeves[1],1.-smoothstep(12.,17.,gap),phase)
+	guest.wave_hand(sleeves[1],weight,phase)
+
+func preview(active: bool):
+	if active and not bounce:
+		bounce = OmniLight3D.new()
+		stage_post.add_child(bounce)
+		bounce.position = Vector3(-1.2,1.65,1.)
+		bounce.light_color = Color("ffe1b7")
+		bounce.light_energy = 1.35
+		bounce.omni_range = 2.5
+	bounce.visible = active
+	guest.wave_hand(sleeves[1],1. if active else 0.,phase)
 
 func waiting_guest(luggage, i: int):
 	guest = Model.new()
@@ -124,6 +140,7 @@ func install(game):
 			for side in [-1,1]:
 				luggage.part(Vector3(side*.303,.244,0),Vector3(.03,.06,.78),"f2be73",Vector3(-.51,0,0))
 		else:
+			stage_post = post
 			waiting_guest(luggage,call.index)
 			for i in 2:
 				var at := Vector3(0,.16+i*.32,0)
