@@ -64,6 +64,14 @@ I reran the charter simulation, taking the most missing lamps available on each 
 
 More trips bring more income, so cash at completion alone is a poor performance measure. The old rotation now loses $42 to a planned run of equal length. Following today's largest number delays construction of the hotel by three trips. The solution is still learnable. The requests belong to fixed projects and the calendar resumes after the ninth stamp. Test whether players notice the value of the second leg without being told to reverse the train.
 
+## A reason to look out of the coach
+
+The driving and freight changes still leave a player who cares about the miniature more than the fares with little to do on board. The passengers now bring one packet of flower seeds per drive. The player can release the seeds as the moving arc crosses a patch, or take steady aim and plant without a timer. Every new planting changes the near bank of the railway, visible on subsequent runs.
+
+A six-patch bank needs only four trips to attract three butterflies. Red, yellow, blue, red works. Alternating two colors across all six patches brings just one species. Replacing one of the middle patches can cost two visitors, so previewing the change matters. Cash, lamps and town access are unaffected.
+
+Test whether a new player spots the connection to passenger tickets and chooses a destination for its seeds. Watch for a player revisiting the bank on their own. Once all three butterflies arrive, this is a keepsake. It leaves the longer question of what makes a repeat trip to an already finished town interesting.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

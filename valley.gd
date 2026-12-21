@@ -32,6 +32,9 @@ func grade(x: float,z: float) -> float:
 
 func elevation(x: float,z: float) -> float:
 	var n := noise.get_noise_2d(x,z)
+	# The narrow seed bed along the depot approach has been raked level.
+	if z>8.45 and absf(x+1.)<4.55:
+		n *= 1.-.78*smoothstep(8.45,9.5,z)*(1.-smoothstep(3.35,4.55,absf(x+1.)))
 	var rough := smoothstep(0.72,2.4,grade(x,z))*smoothstep(0.0,2.0,maxf(absf(x)-6.9,absf(z)-6.3))
 	var bank := river(x,z)+0.26*n
 	var cut := -BED*(1-smoothstep(0.68,1.82,bank))

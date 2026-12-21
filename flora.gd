@@ -118,6 +118,7 @@ func scatter(terrain):
 			x += 0.94
 			z = 2.46+0.49*z
 			y = terrain.elevation(x,z)
+		if z>8.98 and absf(x+1.)<3.55: size *= .48
 		plant(Vector3(x,y-0.06,z),size*1.14,size,tile)
 
 # Each pair of cards uses the same four corners in the same order.

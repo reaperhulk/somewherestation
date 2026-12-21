@@ -42,6 +42,7 @@ var funds := 0
 var level := 0
 const Orders = preload("res://store_orders.gd")
 var store_orders := true
+var meadow := [-1,-1,-1,-1,-1,-1]
 var siding := preload("res://ready_track.gd").new()
 # A punched ticket records every actual stop, including both platforms
 # on a through service. No second set of dates to reconcile on restore.
@@ -698,6 +699,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
 	data.set_value("station","store_orders",store_orders)
+	if meadow.max()>=0: data.set_value("station","meadow",meadow)
 	data.set_value("station","siding",siding.pack())
 	data.set_value("station","town_lamps",town_lamps)
 	data.set_value("station","service",[day,funds,level,done,quality])
@@ -981,6 +983,10 @@ func try_restore(path: String) -> int:
 	concert = cornets if stamps[2] and integers(cornets,8,0) and cornets.max()<=2 else []
 	manifest = chosen
 	siding = preload("res://ready_track.gd").new()
+	meadow.fill(-1)
+	var plants = data.get_value("station","meadow",[])
+	if integers(plants,6,-1) and plants.max()<3 and 6-plants.count(-1)<day:
+		meadow = plants.duplicate()
 	siding.restore(data.get_value("station","siding",[]),manifest[1],day)
 	penciled = []
 	var plan = data.get_value("station","penciled",[])

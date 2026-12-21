@@ -157,9 +157,10 @@ const Driving = preload("res://driving.gd")
 var driver: Driving
 var stop_report := ""
 
-func drive():
+func drive(with_seeds := false):
 	if moving or driver or desk.page!="" or not Driving.available(service): return
 	driver = Driving.new()
+	driver.seed_start = with_seeds
 	driver.begin(self)
 
 var construction := false
@@ -1387,7 +1388,27 @@ const Replies = preload("res://reply_board.gd")
 
 var street_flowers: MeshInstance3D
 
+const Bank = preload("res://wildflowers.gd")
+var wildflowers: Bank
+
+func plant_bank():
+	if not wildflowers:
+		wildflowers = Bank.new()
+		add_child(wildflowers)
+	wildflowers.sync(scenery.valley,service.meadow)
+	wildflowers.fit(camera,pixels_at_unit_depth)
+
+func flower_view():
+	reset_view()
+	focus = Bank.CENTER
+	distance = 7.06
+	pitch = .47
+	yaw = .12
+	update_view()
+	desk.update()
+
 func refresh():
+	if not moving and service.meadow.max()>=0: plant_bank()
 	if street and not moving: street.dress_fair(service.fair.flags)
 	if not moving: scenery.counter.punch(service.register)
 	if not moving and service.register.proof.printed:
@@ -2376,6 +2397,11 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
 		if event.shift_pressed: tender_view(tender_mode and not underframe_view)
 		else: water_view()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Q:
+		if not event.is_command_or_control_pressed() and not moving and desk.controls.visible:
+			if Driving.available(service): drive(true)
+			elif wildflowers: flower_view()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B:
 		if event.shift_pressed and bend_stop and not moving: desk.open("bend")
 		elif event.shift_pressed and bend_stop and branch_line() and branch_line() in [bend_stop,flyer,canyon]:
@@ -3526,6 +3552,7 @@ func scale_view():
 var garden_contact := Vector3.ZERO
 
 func fit_garden():
+	if wildflowers: wildflowers.fit(camera,pixels_at_unit_depth)
 	# Fade before entering each mesh's visibility hysteresis range.
 	var weight := Vector3.ZERO
 	if scenery.pots:
@@ -3876,6 +3903,8 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if wildflowers and camera.position.distance_squared_to(Bank.CENTER)<324.:
+		wildflowers.flutter(scenery.valley,delta)
 	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
 	if desk.switch_panel and (desk.switch_panel.ringing or desk.switch_panel.puzzle): desk.switch_panel.advance(delta)

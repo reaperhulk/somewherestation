@@ -94,6 +94,16 @@ Build the freight office after your first run. Press **Shift 2** at the station 
 
 Send all six and press **T** to see the [brass engine on the freight office](docs/ready-brass.jpg). The later switching yard has its own longer puzzles.
 
+### The wildflower bank
+
+Book both cars and press **Q** to depart with a packet of seeds. At the creek switch, choose your line first. You can also choose **Seeds** just after taking the controls in Drive. The passengers bring poppies from Red Bluff, sunflowers from Cottonwood or blue flax from Silver Bend.
+
+1. [Watch the arc from the coach window](docs/meadow-sow.jpg). Press **Space** when it reaches the patch you want. The engine waits at the end of the bank if you need time.
+2. Click a numbered patch or use **← →** to hold your aim on it while the train moves. Check which butterflies would come or go before replacing flowers. Each departure carries one packet.
+3. Press **Esc** to return to the engine, or wait a moment after throwing. When parked with no tickets booked, **Q** brings you back for a [closer look](docs/meadow-flowers.jpg). You can also choose **Views → Wildflowers** after your first planting.
+
+Each pair of different colors growing side by side attracts [a different butterfly](docs/meadow-wings.jpg). Can you find all three with just four packets? Your flowers stay between trips. There's no fare penalty for skipping the bank.
+
 ### Drive No. 7
 
 Book both cars, then press [**4 · Drive**](docs/drive-local.jpg). The crew fills the tender. If it’s already full, choose **3 · Drive**. The button names the destination. For an automatic ride, fill the tender first and choose **4** for the local or **Shift 4** for available routes. Special photography and donation trips keep their own controls.
@@ -1674,6 +1684,7 @@ Once Main Street has all three stained-glass windows, press **J → Makers’ ma
 | D | Cycle through the depot, stationmaster and ticket office, then the pin case and painted tiles as you earn them. The last coach clears the flag about four seconds after departure. The ticket office is visible even while the train is parked. |
 | W | Cycle through the water crane, tank, wind pump and wheel close-up. |
 | Shift W | Ride beside the tender. Press again to follow the trucks below the tank. |
+| Q | Visit the wildflowers when parked, depart with seeds when ready to drive, or take the coach window early in a drive. |
 | B | Cycle through the trestle, the creek and a trackside view of the bridge approach. The engine crosses about three and a half seconds after departure. |
 | E | Look toward the east tunnel. On the local the locomotive emerges about nine seconds after departure. |
 | Shift B | Open the Silver Bend timetable while parked after the first Silver Bend delivery. On trains serving Silver Bend, watch the lift gear. |

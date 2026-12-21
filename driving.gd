@@ -26,6 +26,10 @@ var waiting := 0.
 var line
 var destination := "Depot"
 var rider: Button
+const Cast = preload("res://seed_cast.gd")
+var seed_button: Button
+var cast_seeds: Cast
+var seed_start := false
 
 # Prefer the booked freight stop when two branches could take this train.
 # Westbound trains always reach the working points before deciding.
@@ -139,11 +143,19 @@ func launch():
 	if not game.desk.actions[0].disabled:
 		add_key(game.desk.actions[0].text,visit)
 		rider = buttons.get_child(-1)
+	add_key("Q    Seeds",sow)
+	seed_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	set_lever(Lever.POWER)
 	instruments()
 	game.journey = clock_at(metres)
 	game.update_view()
+	if seed_start and not automatic: sow()
+
+func sow():
+	if junction or cast_seeds or not seed_button.visible or metres>=Cast.END: return
+	cast_seeds = Cast.new()
+	cast_seeds.begin(self)
 
 func set_lever(value: int):
 	if waiting>0. or crew_braking: return
@@ -158,6 +170,9 @@ func visit():
 	if game.desk.page!="": hide()
 
 func handle(event):
+	if cast_seeds:
+		cast_seeds.handle(event)
+		return
 	if junction and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var center: Vector2 = game.camera.unproject_position(game.bluff.stand.position+Vector3.UP*.55)
 		if event.position.distance_to(center)<game.get_viewport().get_visible_rect().size.y*.09:
@@ -173,6 +188,7 @@ func handle(event):
 		if event.keycode==KEY_3 and second_town!="": choose(2)
 	else:
 		match event.keycode:
+			KEY_Q: sow()
 			KEY_1: visit()
 			KEY_UP: set_lever(Lever.POWER)
 			KEY_RIGHT: set_lever(Lever.COAST)
@@ -219,6 +235,10 @@ func approach(delta: float):
 	if automatic: finish()
 
 func advance(delta: float) -> float:
+	if cast_seeds:
+		cast_seeds.advance(delta)
+		return clock_at(metres)
+	if seed_button.visible and metres>=Cast.END: seed_button.hide()
 	if waiting>0.:
 		waiting = maxf(0.,waiting-delta)
 		if waiting==0.:

@@ -67,6 +67,7 @@ func build(desk, car: int):
 			if s.charter.held[i]==s.charter.GOODS: need = "Needs passengers"
 			caption = WORK[i][count]+"    •    "+need
 		if s.Orders.active(s) and count<3: caption = "Order    /    "+s.Orders.caption(s,i)
+		if kind==0 and s.level<2: caption += "    •    "+ui.game.Bank.NAMES[i]
 		ui.label(left,"    %d / 3    •    %s"%[count,caption],15,ui.INK)
 	links.append_array(picks)
 	links.append_array(doubles)

@@ -666,6 +666,10 @@ func update():
 		hint = next if next else "4 to drive or 3 to fill the tender"
 	elif not game.moving and not (s.done&3) and s.last_report.begins_with("Six cars away!"):
 		hint = s.last_report
+	if not game.moving and game.focus==game.Bank.CENTER and game.wildflowers:
+		hint = "Wildflowers    •    %d / 3 butterflies    /    Pair different colors to attract visitors."%(3-game.wildflowers.pairs.count(-1))
+	elif not game.moving and s.done==3 and game.Driving.available(s) and s.level<2 and not s.siding.pay(s,s.manifest[1]):
+		hint = "4 to drive    •    Q to scatter "+game.Bank.NAMES[s.manifest[0]].to_lower()+" from the coach    •    3 for the tender"
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
@@ -1200,6 +1204,8 @@ func open(which: String):
 			sheet.add_child(top)
 			button(top,"Whole railway    /    Home",view.bind(game.whole_line),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(top,"Favorite views    /    7–9",open.bind("favorites")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if game.wildflowers and not game.moving:
+				button(top,"Wildflowers",view.bind(game.flower_view))
 			var cards := HBoxContainer.new()
 			sheet.add_child(cards)
 			button(cards,"Valley postcard    /    S",view.bind(game.postcard_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL

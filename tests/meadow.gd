@@ -1,0 +1,106 @@
+extends "res://tests/desk.gd"
+
+func run():
+	if not "--integration" in OS.get_cmdline_user_args():
+		quit(1)
+		return
+	game = preload("res://station.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = ui.s
+	var slot := "user://meadow-%d.cfg"%OS.get_process_id()
+	ui.choose(0)
+	await capture("meadow-passengers")
+	ui.close()
+	for i in 6:
+		var town := i%3
+		ui.reserve(0,town)
+		ui.reserve(1,town)
+		if i==0:
+			case_key(KEY_4)
+			await capture("meadow-cab")
+		case_key(KEY_Q)
+		var cab = game.driver
+		assert(cab and cab.cast_seeds and game.moving)
+		var board = cab.cast_seeds
+		game._process(.5)
+		game._process(.5)
+		if i==0: await capture("meadow-sow")
+		if i==4:
+			game._process(10.)
+			assert(cab.speed==0.)
+		var tap := InputEventMouseButton.new()
+		tap.pressed = true
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.position = board.project(board.points[i])
+		game._unhandled_input(tap)
+		if i==2: game._process(2.)
+		assert(board.chosen==i)
+		case_key(KEY_SPACE)
+		assert(s.meadow[i]==town)
+		game._process(.4)
+		if i==1: await capture("meadow-throw")
+		game._process(.5)
+		assert(game.wildflowers and board.planted)
+		if i==0: game._process(2.1)
+		else: case_key(KEY_ESCAPE)
+		assert(game.driver and not cab.cast_seeds)
+		case_key(KEY_Q)
+		assert(not cab.cast_seeds)
+		case_key(KEY_ESCAPE)
+		game._process(45.)
+		assert(not game.moving and not game.driver)
+		assert(s.save_game(slot,1)==OK)
+		var copy = preload("res://service.gd").new()
+		assert(copy.try_restore(slot)==1 and copy.meadow==s.meadow)
+	var config := ConfigFile.new()
+	assert(config.load(slot)==OK)
+	config.set_value("station","meadow",[0,1,2,3,2,1])
+	assert(config.save(slot)==OK)
+	var invalid = preload("res://service.gd").new()
+	assert(invalid.try_restore(slot)==1 and invalid.meadow.max()==-1)
+	DirAccess.remove_absolute(slot)
+	case_key(KEY_Q)
+	assert(game.focus==game.Bank.CENTER)
+	assert(game.wildflowers.visitors.multimesh.visible_instance_count==3)
+	await capture("meadow-visit")
+	ui.controls.hide()
+	game.update_view()
+	await capture("meadow-flowers")
+	game.focus = game.Bank.CENTER+Vector3(.5,.1,0)
+	game.distance = 3.1
+	game.update_view()
+	game._process(.31)
+	await capture("meadow-wings")
+	print("Bank triangles ",game.wildflowers.close_mesh.get_faces().size()/3," / ",game.wildflowers.far_mesh.get_faces().size()/3)
+	ui.controls.show()
+	game.reset_view()
+	ui.construct()
+	ui.construct()
+	ui.reserve(0,1)
+	ui.reserve(1,0)
+	case_key(KEY_Q)
+	assert(game.driver.junction)
+	case_key(KEY_2)
+	game._process(.7)
+	game._process(.7)
+	var west = game.driver.cast_seeds
+	assert(west and west.town==1)
+	west.nudge(1-west.chosen)
+	case_key(KEY_SPACE)
+	assert(west.elapsed<0.)
+	case_key(KEY_LEFT)
+	assert(west.chosen==0 and "Replace" in west.send.text)
+	case_key(KEY_SPACE)
+	case_key(KEY_ESCAPE)
+	assert(s.meadow[0]==1 and not game.driver.cast_seeds)
+	case_key(KEY_ESCAPE)
+	game._process(60.)
+	assert(not game.driver and not game.moving)
+	if render:
+		await process_frame
+		game.queue_free()
+		await process_frame
+	print("Meadow tests passed")
+	quit()

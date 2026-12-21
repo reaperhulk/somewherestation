@@ -18,6 +18,7 @@ run_suite campaign Campaign
 run_suite valley Valley
 run_suite railway Railway -- --integration
 run_suite driving Driving -- --integration
+run_suite meadow Meadow -- --integration
 run_suite lamplight Lamplight -- --integration
 run_suite ready_track "Ready track" -- --integration
 run_suite store_orders "Store orders" -- --integration
