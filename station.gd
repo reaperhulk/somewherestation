@@ -1044,6 +1044,15 @@ func trade_view(i := -1):
 	yaw = PI-.23 if i>=0 else PI-.055
 	update_view()
 
+func ortega_view():
+	reset_view()
+	focus = Bluff.Ortega.CENTER
+	distance = 6.25
+	pitch = .32
+	yaw = -.33
+	update_view()
+	desk.update()
+
 func west_view():
 	reset_view()
 	focus = Vector3(-24,1.45,3.)
@@ -1413,6 +1422,7 @@ func refresh():
 	if landing and landing.boat and not (desk.switch_panel and desk.switch_panel.puzzle):
 		service.ferry.market.display(landing.boat,service.day)
 	if bluff and not moving:
+		bluff.settle_home(service,evening)
 		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
 		bluff.mount_halt(service,evening)
 	if not moving:

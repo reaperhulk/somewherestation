@@ -28,7 +28,7 @@ const WAITING := [
 const STORED := [
 	[
 		"A bundle of stakes lies beside the trail. Somebody has tied a red ribbon to the one meant for the summit.",
-		"The tin is stacked behind the Ortega place. A little rain on it and the whole street hears a drumroll.",
+		"The tin is stacked on the Ortega porch. A little rain on it and the whole street hears a drumroll.",
 		"The press is in the front window. Every passerby stops to read the blank sheet clamped inside it."
 	],[
 		"The fence posts are lined up at the siding. A meadowlark has already chosen a favorite.",

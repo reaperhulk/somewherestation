@@ -122,6 +122,8 @@ Before the dedication, look for **First rides** at the depot when you finish the
 
 After Red Bluff’s first stamp, look for **Roofing tin** in the freight list. Watch the [bundles on the loading ramp](docs/tin-ramp.jpg). Once the general store opens, take that shipment west and watch the [carts roll onto the dock](docs/tin-dock.jpg). Press **H** during the ride to hide the controls.
 
+Press **6 → Ortega home** after you open the General Store. [Look under the porch roof](docs/ortega-porch.jpg) when you get back from a run. If the Ortegas arrive first, they set a bucket under the gap. Send the tin first and the bundle waits on the boards. Bring both together or on separate trains to [finish the roof](docs/ortega-dusk.jpg). The work costs no extra funds and follows the waybills in your save.
+
 Choose a town to book the missing fares. The board keeps tickets you already hold and respects a penciled plan before you book. If the trip won’t fit, **Compare changes** lets you weigh a [different coach ticket](docs/first-change-coach.png) against a [different freight load](docs/first-change-load.png). Move the pointer or use ↑ and ↓ to compare earnings, stamps and arrival times. Before the hotel opens, only freight can stop at Red Bluff.
 
 **Esc** keeps everything as it was. Choosing a change books both fares and keeps any water in the tender. The board warns you before replacing [today’s pencil note](docs/first-change-pencil.png) or clearing [tomorrow’s plan](docs/first-change-tomorrow.png). You’ll return to the invitation with the train still parked.

@@ -201,8 +201,21 @@ func ground(terrain, model):
 		if absf(Vector2(minf(x+28.,0.),z).length()-5.5)<1. or (absf(x+24.)<4. and z>0.) or (absf(x+24.)<6.54 and z<0. and z> -4.): continue
 		var size := brush.rng.randf_range(.24,.73)
 		if x< -34.18 and absf(z)<2.85: z += 3.*signf(z)
+		if absf(x-Ortega.SITE.x)<1.61 and z>0. and z<3.68: continue
 		brush.plant(Vector3(x,height(terrain,x,z)-.05,z),size,size,[2,4,5,2,3][i%5])
 	brush.upload()
+
+const Ortega = preload("res://ortega_home.gd")
+var home: Ortega
+
+func settle_home(s,evening: float):
+	if home and home.stage==Ortega.progress(s): return
+	if home: home.free()
+	home = Ortega.new()
+	add_child(home)
+	home.build(s)
+	home.panes.set_shader_parameter("dusk",evening)
+	home.visible = not open
 
 var shelter := {}
 var deck_end := {}
@@ -215,6 +228,7 @@ func cutaway(value: bool):
 	open = value
 	station_sign.visible = not value
 	if shops: shops.visible = not value
+	if home: home.visible = not value
 	porch_light.visible = value
 	for batch in shelter:
 		batch.visible_instance_count = shelter[batch] if value else -1
@@ -333,6 +347,7 @@ var neighbors: Neighbors
 func light_windows(evening: float):
 	if halt_model: halt_model.light_platform(evening)
 	depot_glass.set_shader_parameter("dusk",evening)
+	if home: home.panes.set_shader_parameter("dusk",evening)
 	if sash: sash.set_shader_parameter("dusk",evening)
 
 const Rack = preload("res://brass_rack.gd")

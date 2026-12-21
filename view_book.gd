@@ -94,6 +94,7 @@ func caption(row: Array) -> String:
 		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
 		elif at==Tram.FOCUS or at.is_equal_approx(Vector3(clampf(at.x,Tram.THERE.x,Tram.HERE.x),Tram.HERE.y,Tram.HERE.z)+Tram.LOOK):
 			name_text = "Arroyo tram"
+		elif at.is_equal_approx(preload("res://ortega_home.gd").CENTER): name_text = "Ortega home"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
 		elif at.is_equal_approx(preload("res://sunday_table.gd").BOOK): name_text = "Sandwich book"

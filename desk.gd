@@ -605,6 +605,11 @@ func update():
 		hint = "Sunday lunch    •    Space to wave again    /    U for The little chair"
 	if game.reading_lunch():
 		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
+	if game.bluff and game.bluff.home and not game.moving and game.focus.is_equal_approx(game.Bluff.Ortega.CENTER):
+		hint = ["Ortega home    •    Bring the family and roofing tin to Red Bluff.",
+			"Elena set a bucket under the gap. Send roofing tin to Red Bluff.",
+			"The tin is here. Bring the Ortega family to Red Bluff.",
+			"Elena Ortega    •    “We kept the bucket. Now it holds peaches.”"][game.bluff.home.stage]
 	var assignment: int = game.homework_at()
 	if assignment>=0:
 		hint = s.TOWNS[assignment]+" homework    •    1–3 to visit    /    Return for lessons"
@@ -1420,6 +1425,7 @@ func open(which: String):
 			var destinations := HBoxContainer.new()
 			sheet.add_child(destinations)
 			button(destinations,"Visit Red Bluff",view.bind(game.west_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button(destinations,"Ortega home",view.bind(game.ortega_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(destinations,"See the whole railway",view.bind(game.whole_line)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Back to the local train",close,INK)
 		"options":

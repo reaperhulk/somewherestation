@@ -102,6 +102,7 @@ func run():
 	for index in survey.point_count:
 		assert(survey.get_point_position(index)==game.bluff.section.get_point_position(index))
 	assert(game.Bluff.suggest(s,0)==-1)
+	await check_ortega()
 	case_key(KEY_5)
 	press("Railway growth")
 	await capture("survey-open")
@@ -172,6 +173,43 @@ func run():
 	quit()
 
 # The dummy rendering server does not retain MultiMesh transforms.
+func check_ortega():
+	var slot := "user://ortega-test.cfg"
+	case_key(KEY_6)
+	press("Ortega home")
+	assert(game.view_book.caption(game.view_book.snapshot(game)).begins_with("Ortega home"))
+	assert(game.bluff.home.stage==ui.s.charter.EMPTY)
+	ui.controls.hide()
+	for pair in [[0,1],[1,0],[0,0]]:
+		var town = preload("res://service.gd").new()
+		for i in 3:
+			assert(town.book_pair(i,i) and town.serve(2) and town.dispatch()>0)
+			if i!=1: assert(town.improve())
+		assert(town.book_pair(pair[0],pair[1]) and town.serve(2) and town.dispatch(game.Bluff.eligible(town))>0)
+		assert(town.save_game(slot,1)==OK)
+		var resumed = preload("res://service.gd").new()
+		assert(resumed.restore(slot)==1)
+		game.bluff.settle_home(resumed,game.evening)
+		var house = game.bluff.home
+		var expected: int = town.charter.COMPLETE
+		if pair[0]!=0: expected = town.charter.GOODS
+		if pair[1]!=0: expected = town.charter.PEOPLE
+		assert(house.stage==expected and house.visible)
+		game.bluff.cutaway(true)
+		assert(not house.visible)
+		game.bluff.cutaway(false)
+		game.bluff.settle_home(resumed,game.evening)
+		assert(game.bluff.home==house and house.visible)
+		await capture(["","ortega-family","ortega-tin","ortega-home"][expected])
+		if expected!=3:
+			assert(resumed.book_pair(pair[1],pair[0]) and resumed.serve(2) and resumed.dispatch(game.Bluff.eligible(resumed))>0)
+			assert(game.Bluff.Ortega.progress(resumed)==resumed.charter.COMPLETE)
+	DirAccess.remove_absolute(slot)
+	game.bluff.settle_home(ui.s,game.evening)
+	ui.controls.show()
+	game.reset_view()
+	game.update_view()
+
 func check_cables(lift):
 	var original: float = lift.height
 	var beams: MultiMesh = lift.batches[0]
@@ -316,6 +354,7 @@ func check_first_rides():
 		var resumed = preload("res://service.gd").new()
 		assert(resumed.restore(slot)==1 and resumed.register.punches==s.register.punches)
 		assert(first.available(resumed)==(train!="bend"))
+		assert(game.bluff.home.stage==game.Bluff.Ortega.progress(resumed))
 	DirAccess.remove_absolute(slot)
 
 func check_bunting():

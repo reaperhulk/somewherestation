@@ -188,6 +188,7 @@ jobs:
             build/class-print-*.png
             build/survey-*.png
             build/tin-dock.png
+            build/ortega-*.png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png
