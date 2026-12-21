@@ -113,6 +113,7 @@ func handle(event):
 func choose(i: int):
 	if done:
 		if i==0: play()
+		elif buttons[i].visible: game.desk.BandTrain.invite(game.desk,i-1)
 	elif next<8:
 		parts[next] = i
 		describe()
@@ -158,8 +159,13 @@ func finish():
 	caption.text = "Mr. Bell pencils your eight replies into the score." if game.store_progress() else "Could not save the score. Check free disk space."
 	strip.value = 100.
 	buttons[0].text = "1   Play again"
-	buttons[1].hide()
-	buttons[2].hide()
+	if game.desk.BandTrain.offer(game.service)==game.desk.BandTrain.TOUR:
+		caption.text += "    /    Drive to invite a guest"
+		buttons[1].text = "2   Marta · Harmonica"
+		buttons[2].text = "3   Mrs. Reed · Flute"
+	else:
+		buttons[1].hide()
+		buttons[2].hide()
 
 func leave():
 	game.porch_music.silence()

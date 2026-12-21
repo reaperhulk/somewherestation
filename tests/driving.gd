@@ -92,7 +92,7 @@ func run():
 		DirAccess.remove_absolute(slot)
 	if render:
 		await process_frame
-		game.queue_free()
-		await process_frame
+	game.queue_free()
+	await process_frame
 	print("Driving tests passed")
 	quit()

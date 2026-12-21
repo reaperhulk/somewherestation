@@ -130,6 +130,14 @@ The first button now puts Marta and the fence posts on board. Stop at the wagon 
 
 The Linux test takes each route, passes both flags and hands off to the crew. It checks fares and saved progress. A human playtest still needs to establish whether players understand why the other town is waiting and can brake unaided on the next trip.
 
+## Following a promise into the mountains
+
+After a first pickup the desk sent players to the freight office. It showed a count of unfinished jobs without explaining whose delivery was missing. The new departure names the person left waiting. Tomás rides with the music, or the band rides with Marta’s stakes. That determines which stop matters next. Brake there independently or call for a crew stop. A missed pickup leaves a return trip on the desk.
+
+Filling both halves opens Silver Bend. The camera moves to the three brass players and the departure button offers the baton. Eight low, middle or high answers make a score that stays above the bandstand. The player can then take the new line to invite Marta’s harmonica or Mrs. Reed’s flute. The return brings a visible musician with a part the player can switch in and out. These are ordinary guest exchange trips, so players can continue through the timetable if they choose a different booking.
+
+Test both first pickups, a missed stop, a built freight office, manual tickets, a muted arrival and a saved score. Check whether a new player can explain why the mountain trip became available and which instrument they brought back. The first four trips still use fixed tracks. The next test is whether players feel free to set their own destination once the invitations end.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

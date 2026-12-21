@@ -158,12 +158,13 @@ const Driving = preload("res://driving.gd")
 var driver: Driving
 var stop_report := ""
 
-func drive(with_seeds := false, play_flags := false, guided := false):
+func drive(with_seeds := false, play_flags := false, lesson := Driving.Lesson.NONE):
 	if moving or driver or desk.page!="" or not Driving.available(service): return
 	if play_flags and Driving.Pennants.offers(service,service.manifest).is_empty(): return
 	driver = Driving.new()
 	if play_flags: driver.pennants = Driving.Pennants.new()
-	driver.guided = guided
+	driver.rehearsal = lesson==Driving.Lesson.BAND
+	driver.guided = lesson==Driving.Lesson.FIRST
 	driver.seed_start = with_seeds
 	driver.begin(self)
 
@@ -4135,8 +4136,11 @@ func _process(delta):
 				pitch = .44
 				yaw = -.16 if first_visit==0 else .3
 				var change := "Marta marked the canyon road" if first_visit==0 else "Tomás built the corral"
-				desk.instruction.text = change+"    /    5   Town   •   Build the freight office for $%d"%service.COSTS[0]
+				var next := "4   Take Tomás home" if first_visit==0 else "4   Bring Marta her stakes"
+				desk.instruction.text = change+"    /    "+next
 				first_visit = -1
+			if desk.BandTrain.offer(service) in [desk.BandTrain.CONDUCT,desk.BandTrain.GUEST]:
+				bend_stop.watch(self)
 			if new_pennant>=0:
 				pennant_view(new_pennant/6,new_pennant/3%2)
 				desk.guide.select(new_pennant)

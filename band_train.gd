@@ -1,0 +1,70 @@
+extends RefCounted
+
+# The register and the actual deliveries carry this invitation across saves.
+# A booking, pledge or plan always has priority over the spare Depart key.
+const CORRAL := 5 # Tomás and the sheet music
+const ROAD := 6 # Mr. Bell and the survey stakes
+const RETURN := 8
+const CONDUCT := 9
+const TOUR := 10
+const HARMONICA := 11
+const FLUTE := 12
+const GUEST := 13
+
+static func connection(s) -> Array:
+	if s.stamps==[1,0,0] and s.charter.held==[0,2,0]: return [1,2]
+	if s.stamps==[0,1,0] and s.charter.held==[1,0,0]: return [2,0]
+	return []
+
+static func offer(s) -> int:
+	if s.day not in [2,3,4,5,6] or s.done or s.level>1 or s.register.entries.is_empty(): return -1
+	if s.reminder()>=0 or s.letters.draft>=0 or s.introductions.invited>=0 or s.district.pledge>=0 or s.album.selected>=0: return -1
+	var trip: Dictionary = s.register.entries[0]
+	if trip.day!=s.day-1: return -1
+	if trip.train=="bend" and s.concert:
+		for i in 2:
+			if s.exchange.dates[i*2]==trip.day and not s.exchange.ready(i):
+				return HARMONICA+i
+			if s.exchange.dates[i*2+1]==trip.day and s.exchange.ready(i): return GUEST
+	if trip.train!="local": return -1
+	if s.day==2 and trip.pair==[0,1]:
+		var pair := connection(s)
+		if pair: return pair[0]*3+pair[1]
+	if s.day==3 and trip.pair in [[1,2],[2,0]]:
+		if s.stamps==[1,1,0] and s.charter.held[2]: return RETURN
+		if s.stamps==[1,1,1]: return TOUR if s.concert else CONDUCT
+	if s.day==4 and trip.pair==[2,2] and s.stamps==[1,1,1]: return TOUR if s.concert else CONDUCT
+	return -1
+
+static func hint(s, action: int) -> String:
+	match action:
+		CORRAL: return "Tomás needs a ride    /    4   Finish the corral and take the sheet music"
+		ROAD: return "Marta needs stakes    /    4   Mark the road and bring Mr. Bell’s band"
+		RETURN: return "4   Bring "+("the band" if s.charter.held[2]==s.charter.GOODS else "the sheet music")+" to Silver Bend for rehearsal"
+		TOUR: return "4   Invite a guest    /    Take the band on tour"
+		HARMONICA: return "Marta heard the band    /    4   Bring her harmonica to Silver Bend"
+		FLUTE: return "Mrs. Reed heard the band    /    4   Bring her flute to Silver Bend"
+		GUEST: return "A new voice in the square    /    4   Lead the band with your guest"
+		CONDUCT: return "Silver Bend is open    /    4   Lead Mr. Bell’s band"
+	return ""
+
+static func show_offer(ui):
+	var action := offer(ui.s)
+	if action<0: return
+	var button = ui.actions[3]
+	button.disabled = false
+	if action in [CONDUCT,GUEST]:
+		button.text = "4   Lead the band"
+		if ui.game.porch_music.unavailable(ui.game): button.text = "4   Visit the band"
+	elif action==TOUR: button.text = "4   Band tour"
+	else:
+		button.text = "4   Drive\n"+{CORRAL:"Tomás + music",ROAD:"Band + stakes",RETURN:"Finish rehearsal",HARMONICA:"Bring Marta",FLUTE:"Bring Mrs. Reed"}[action]
+
+static func invite(ui, voice: int):
+	if offer(ui.s)!=TOUR or ui.game.moving: return
+	if ui.game.conductor: ui.game.conductor.leave()
+	depart(ui,ui.s.exchange.ROUTES[voice*2])
+
+static func depart(ui, key: int):
+	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
+	ui.game.drive(false,false,ui.game.Driving.Lesson.BAND if ui.s.day==2 else ui.game.Driving.Lesson.NONE)

@@ -44,6 +44,12 @@ func travel(s, notes: Array):
 func page(ui):
 	var s = ui.s
 	ui.heading("Guest musicians")
+	if ui.BandTrain.offer(s)==ui.BandTrain.TOUR:
+		var tour := HBoxContainer.new()
+		ui.sheet.add_child(tour)
+		for voice in 2:
+			var name: String = ["Marta’s harmonica","Mrs. Reed’s flute"][voice]
+			ui.button(tour,"Drive to invite "+name,ui.BandTrain.invite.bind(ui,voice),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.copy("Send Mr. Bell’s band out and bring a guest back. The cases travel the other way by freight. Take either train first.")
 	for i in 2:
 		var label = TITLES[i]+("    •    Joined" if ready(i) else "")

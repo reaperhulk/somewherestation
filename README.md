@@ -12,6 +12,10 @@ Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with M
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
+After either pickup, **4** at the station finishes yesterday’s job and takes either the band or its sheet music. [Brake on gold](docs/band-train.jpg) to collect the other half, or press **2** for a crew stop. If you miss it, **4** after arrival offers a return train. You can still build the freight office with **5** before departure. Booking your own tickets takes priority.
+
+Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. Drive the mountain line, then press **4** at the desk to bring your guest back. Press **4** again to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
+
 Choose **Plan my own train** to start at the desk or **Continue railway** to resume. The opening screen shows your latest day, cash and construction progress. Use Settings to choose a graphics tier or mute audio before starting. Graphics, audio and favorite views live in `options.cfg`, separate from your railway save.
 
 Open **Settings** from the title screen or press **Esc → Settings** at the station.

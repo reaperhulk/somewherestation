@@ -102,6 +102,11 @@ func show_cover():
 		elif s.charter.waiting():
 			var n: int = s.charter.waiting()
 			chapter = "Main Street    •    %d open waybill%s"%[n,"" if n==1 else "s"]
+		var invitation: int = desk.BandTrain.offer(s)
+		if invitation==desk.BandTrain.CORRAL: chapter = "Tomás is waiting for a ride home"
+		if invitation==desk.BandTrain.ROAD: chapter = "Marta is waiting for survey stakes"
+		if invitation==desk.BandTrain.RETURN: chapter = "Mr. Bell needs one more delivery"
+		if invitation==desk.BandTrain.CONDUCT: chapter = "Mr. Bell is ready for rehearsal"
 		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
 	if game.recovered:
 		detail = "Recovered the previous autosave.\nDay %d    •    $%d"%[s.day,s.funds]
@@ -177,7 +182,7 @@ func drive_first():
 	if desk.page!="cover" or not desk.fresh_departure(): return
 	enter_station()
 	preload("res://planner.gd").reserve_plan(desk,1,-1,false)
-	if game.service.manifest==[0,1]: game.drive(false,false,true)
+	if game.service.manifest==[0,1]: game.drive(false,false,game.Driving.Lesson.FIRST)
 
 func enter_station():
 	hide()

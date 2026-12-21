@@ -7,6 +7,7 @@ const HONEY = "ffca79"
 const RED = "963e27"
 var game
 var s
+const BandTrain = preload("res://band_train.gd")
 const ReadyBoard = preload("res://ready_board.gd")
 const BookingPreview = preload("res://booking_preview.gd")
 var page := ""
@@ -588,6 +589,12 @@ func update():
 			if s.charter.waiting()==1: hint = "1 open waybill    •    "+hint
 			elif s.charter.waiting(): hint = "%d open waybills    •    "%s.charter.waiting()+hint
 		hint = "First train    +$%d    •    "%s.register.total(0)+hint
+	if not game.moving:
+		var invitation := BandTrain.offer(s)
+		if invitation>=0:
+			hint = BandTrain.hint(s,invitation)
+			if invitation in [BandTrain.CONDUCT,BandTrain.GUEST] and game.porch_music.unavailable(game):
+				hint = "Silver Bend is open    /    4   Visit the band"
 	match game.print_side():
 		-1: hint = "Porter’s receipt    •    Space for Rosa’s print    /    U for Torn tags"
 		1: hint = "Rosa’s print    •    Space for the receipt    /    U for Torn tags"
@@ -714,6 +721,7 @@ func update():
 		actions[3].text = "4   Drive   +$%d\n"%s.quote()+game.Driving.route(s)
 		if instruction.text.begins_with("Fill the tender"):
 			instruction.text = "4   Drive the train    •    Water included    /    3   Fill tender for automatic service"
+	if not game.moving: BandTrain.show_offer(self)
 	routes_button.visible = not game.moving and branch_jobs.has_choice(s)
 	if routes_button.visible:
 		actions[3].text = "4   Local   +$%d\n14 seconds"%s.quote()
@@ -769,7 +777,17 @@ func choose(index: int):
 		0: open("passengers")
 		1: open("freight")
 		2,3:
-			if index==3 and s.done==3:
+			var invitation := BandTrain.offer(s) if index==3 else -1
+			if invitation in [BandTrain.CONDUCT,BandTrain.GUEST]:
+				if game.porch_music.unavailable(game): open("bend")
+				else: game.bend_stop.conduct(game)
+			elif invitation==BandTrain.TOUR:
+				open("guest_music")
+			elif invitation in [BandTrain.HARMONICA,BandTrain.FLUTE]:
+				BandTrain.depart(self,s.exchange.ROUTES[(invitation-BandTrain.HARMONICA)*2+1])
+			elif invitation>=0:
+				BandTrain.depart(self,invitation)
+			elif index==3 and s.done==3:
 				game.drive()
 			elif not actions[index].disabled:
 				game.act(index)

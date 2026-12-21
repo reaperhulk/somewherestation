@@ -5,6 +5,7 @@ extends PanelContainer
 const TIP := 4
 const LIMIT := 6.4
 const TOLERANCE := .82
+enum Lesson { NONE, FIRST, BAND }
 enum Lever { POWER, COAST, BRAKE }
 var game
 var speed := 0.
@@ -56,6 +57,8 @@ static func pair_route(s, pair: Array) -> String:
 static func available(s) -> bool:
 	return (s.done&3)==3 and s.album.selected<0 and s.district.pledge<0
 
+var rehearsal := false
+var assist := false
 var guided := false
 var lesson_hold := false
 
@@ -197,6 +200,7 @@ func launch():
 		pass_button = buttons.get_child(-1)
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
+	if rehearsal: seed_button.hide()
 	if guided:
 		seed_button.hide()
 		buttons.get_child(1).hide()
@@ -233,6 +237,7 @@ func sow():
 
 func set_lever(value: int):
 	if waiting>0. or crew_braking: return
+	if assist: return
 	if guided:
 		if value==Lever.BRAKE and lesson_hold: lesson_hold = false
 		elif value!=Lever.POWER or speed>0.: return
@@ -339,6 +344,11 @@ func sound_call():
 
 func road_call():
 	if flags.calls:
+		if rehearsal:
+			if not assist: set_lever(Lever.POWER)
+			assist = not assist
+			instruments()
+			return
 		if guided and not lesson_hold: return
 		lesson_hold = false
 		pass_flag()
@@ -401,6 +411,11 @@ func advance(delta: float) -> float:
 			lesson_hold = true
 			instruments()
 			return clock_at(metres)
+	if assist and flags.calls:
+		delta = minf(delta,.05)
+		if aim_distance()-metres-speed*speed/(2.*resistance)<=.24:
+			assist = false
+			set_lever(Lever.BRAKE)
 	# Give the player time to line up the brake without a reflex test.
 	if lever!=Lever.BRAKE and speed>0. and not (pennants and flags.calls):
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
@@ -532,6 +547,18 @@ func instruments():
 		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
 	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
 		label.text = destination+"    /    Brake on gold for both "+game.service.fair.VENUES[direct]+" loads"
+	if rehearsal:
+		for i in 3: buttons.get_child(i).disabled = assist
+	if rehearsal and flags.calls:
+		var load_name: String = "the band" if flags.calls.front().side==1 else "sheet music"
+		label.text = "Brake on gold for "+load_name+" to open Silver Bend"
+		pass_button.text = "2   Crew stop"
+		if assist:
+			label.text = "Crew stopping for "+load_name
+			pass_button.text = "2   Take control"
+		elif lever==Lever.BRAKE and speed==0.: label.text = "Stopped short    /    ↑ Power or 2 for crew stop"
+		elif lever==Lever.BRAKE and absf(aim)<=TOLERANCE: label.text = "On target    /    Hold for "+load_name
+		elif absf(aim)<=TOLERANCE: label.text = "Space now for "+load_name
 	if guided: lesson()
 	scale_line.show_stop(left,stop)
 
