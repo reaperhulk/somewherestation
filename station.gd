@@ -200,6 +200,7 @@ var waltz
 var first_visit := -1
 const SiteWork = preload("res://site_work.gd")
 const WireVisit = preload("res://wire_visit.gd")
+const FountainVisit = preload("res://fountain_visit.gd")
 const RainVisit = preload("res://rain_visit.gd")
 var site_work: SiteWork
 
@@ -4035,7 +4036,7 @@ func update_view():
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
 	if driver and driver.peaches: camera.v_offset = -view_distance*.067
-	elif site_work is WireVisit or site_work is RainVisit: camera.v_offset = -view_distance*.084
+	elif site_work is WireVisit or site_work is RainVisit or site_work is FountainVisit: camera.v_offset = -view_distance*.084
 	elif driver and driver.scouting: camera.v_offset = -view_distance*.084
 	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
 	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029
@@ -4294,6 +4295,11 @@ func _process(delta):
 			if stop_report!="":
 				desk.instruction.text = stop_report+"    /    "+desk.instruction.text
 				stop_report = ""
+			if bend_stop and bend_stop.meet_diaz:
+				bend_stop.meet_diaz = false
+				if desk.page=="":
+					if service.stamps[2]==2: FountainVisit.open_pool(desk)
+					elif service.birds.unlocked(service): desk.open("birds")
 			if service.birds.open_rail:
 				service.birds.open_rail = false
 				if desk.page=="" and service.birds.count()==4: desk.open("birds")

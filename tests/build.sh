@@ -24,6 +24,7 @@ run_suite rain Rain -- --integration
 run_suite peaches Peaches -- --integration
 run_suite bird_case "Bird case" -- --integration
 run_suite pia "Pia" -- --integration
+run_suite fountain_trip "Fountain trip" -- --integration
 run_suite trestle Trestle -- --integration
 run_suite creek_wire "Creek wire" -- --integration
 run_suite paper_round "Paper round" -- --integration

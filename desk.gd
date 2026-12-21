@@ -739,6 +739,10 @@ func update():
 	neighbors_button.hide()
 	if not game.moving:
 		BandTrain.show_offer(self)
+		var square: String = game.FountainVisit.offer(s)
+		if square and not neighbors_button.visible:
+			neighbors_button.text = "6   "+square
+			neighbors_button.show()
 		var site := first_tag()
 		if site>=0:
 			site_button.text = "Shift V    "+("Mark a stake" if site==0 else "Paint the gate")
@@ -805,6 +809,7 @@ func neighbors_train():
 	if game.moving or page!="" or not neighbors_button.is_visible_in_tree(): return
 	if BandTrain.offer(s) in [BandTrain.CORRAL,BandTrain.ROAD]:
 		BandTrain.depart(self,BandTrain.NEIGHBORS)
+	else: game.FountainVisit.go(self)
 
 func choose(index: int):
 	if game.moving:

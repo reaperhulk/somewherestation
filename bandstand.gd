@@ -8,6 +8,7 @@ var buttons := []
 var caption: Label
 var strip: ProgressBar
 var light: Button
+var square_trip: Button
 var view := 0
 const SOLO := [1,0,2]
 var next := 0
@@ -54,6 +55,7 @@ func start(station):
 		guests[i].custom_minimum_size.x = 181
 		tracks[i] = count
 		count += 1
+	square_trip = ui.button(row,"",visit_square,ui.RED)
 	ui.button(row,"View   V",cycle_view)
 	light = ui.button(row,"",change_light)
 	light.custom_minimum_size.x = 115
@@ -73,7 +75,7 @@ func start(station):
 	play()
 
 func toggle_guest(i: int):
-	if not guests[i]: return
+	if not guests[i] or not guests[i].visible: return
 	playing[i] = not playing[i]
 	mix_guest(i)
 
@@ -86,6 +88,9 @@ func mix_guest(i: int):
 func play():
 	if game.service.concert.size()==8: parts = game.service.concert.duplicate()
 	done = false
+	square_trip.hide()
+	for guest in guests:
+		if guest: guest.show()
 	next = 0
 	mixed = -1
 	game.bend_stop.town.display_score([])
@@ -119,9 +124,15 @@ func change_light():
 	game.toggle_dusk()
 	light.text = "Daylight   L" if game.sunset else "Dusk   L"
 
+func visit_square():
+	if not done or not square_trip.visible: return
+	leave()
+	game.FountainVisit.go(game.desk)
+
 func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode in [KEY_4,KEY_5]: toggle_guest(event.keycode-KEY_4)
+	if event.keycode==KEY_6: visit_square()
 	if event.keycode==KEY_V: cycle_view()
 	if event.keycode==KEY_L: change_light()
 	if event.keycode==KEY_M: game.toggle_sound()
@@ -190,6 +201,12 @@ func finish():
 	game.service.concert = parts.duplicate()
 	game.bend_stop.town.display_score(parts)
 	caption.text = "Mr. Bell pencils your eight replies into the score." if game.store_progress() else "Could not save the score. Check free disk space."
+	var invitation: String = game.FountainVisit.offer(game.service)
+	if invitation:
+		for guest in guests:
+			if guest: guest.hide()
+		square_trip.text = "6   "+invitation
+		square_trip.show()
 	strip.value = 100.
 	buttons[0].text = "1   Play again"
 	if game.desk.BandTrain.offer(game.service)==game.desk.BandTrain.TOUR:

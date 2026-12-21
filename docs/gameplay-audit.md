@@ -250,6 +250,12 @@ Pia’s four clues give the player different passenger and freight assignments. 
 
 The miniature has four track layouts. The player turns rail sections and runs a working engine to pick up the two birds in order. It stops at a break, and a helper can fit one piece. Any route that serves both stops in order and reaches the clinic earns the letter. Taking the big train instead earns money and advances the day. Both paths reach the lift scene, and all four boards are playable again from the last letter.
 
+## Where do I go after the concert?
+
+The first guest encore offered another musician and the western trestle. The pipes for Silver Bend could already be on the platform, yet the fountain and clinic still depended on discovering Shift B and reading two more notes.
+
+A clear day after the guest arrives now offers the fountain train alongside those choices. The ride leads into a small sailing game on the actual fountain. Ramón’s folded timetable stays where the player last docked it. The third landing offers Dr. Chen’s train, and its arrival opens the letter about the clinic window. The timetable still lets a player visit the fountain later, continue a split booking or skip sailing entirely.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

@@ -461,6 +461,14 @@ After the first fountain delivery, choose **Shift B → Visit the fountain**. Br
 
 The tiled rim, jets and ripples share one shadowless mesh surface that drops out at a distance. The water loop stops playing beyond 12 world units. Rebuild the 12-second loop with `python3 tests/fountain_sound.py` from the repository root with NumPy and FFmpeg installed.
 
+### Ramón’s timetable
+
+Once a guest has joined the band, look for **6   Fountain train** at the depot or at the [end of rehearsal](docs/ramon-encore.jpg). This shortcut appears after a Silver Bend trip if the fountain is unfinished, your day is clear and Red Bluff hasn’t taken over key **6**. It books both cars for Silver Bend and runs the train to finish the fountain. You can also use the Diaz brothers’ note and choose **Shift B → Sail Ramón’s boat** once the fountain opens.
+
+Ramón has folded a paper boat from a timetable. [Make three stops](docs/ramon-pool.jpg) at the red flag. Hold **Space** or the **Blow** button to extend the gold trail around the pool. Release when the tip is alongside the dock. To sail without timing a release, adjust the trail with **←** and **→** and press **Return**. **H** aims at the next dock. A miss leaves the boat where it stopped, ready for another try.
+
+Each landing saves. **Esc** returns to the square with [the boat in the fountain](docs/ramon-doctor.jpg). Reopen it to resume at the last dock. After all three stops, **Return** runs the clinic train if the project is still open and both cars are free. It brings Dr. Chen’s request straight to the desk. If you already have a booking, the button takes you back to the timetable. Replaying the boat never costs a fare or a day.
+
 ### Four Little Birds
 
 Open the Silver Bend clinic and ride the 17-second Silver Bend train at least once. Back at the depot, choose **Shift B → Four Little Birds** to read [Dr. Chen’s request](docs/case-request.jpg).

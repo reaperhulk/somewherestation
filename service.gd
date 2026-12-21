@@ -97,6 +97,7 @@ var tags := preload("res://freight_tags.gd").new()
 var sundays := preload("res://one_more_place.gd").new()
 var seats := preload("res://window_seat.gd").new()
 var story_pin := ""
+var boat_ports := 0
 var birds := preload("res://little_birds.gd").new()
 var register := preload("res://register.gd").new()
 var mailbag := preload("res://canyon_letters.gd").new()
@@ -816,6 +817,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","register",register.entries)
 	if register.theatre.invitation: data.set_value("station","shadow_play",register.theatre.pack())
 	data.set_value("station","route_pass",register.punches)
+	if boat_ports: data.set_value("station","boat_ports",boat_ports)
 	if birds.pia.solved or birds.pia.days: data.set_value("station","pia",[birds.pia.days,birds.pia.solved,birds.pia.tables])
 	if birds.count() or birds.turns!=birds.START: data.set_value("station","birds",[birds.dates,birds.order,birds.turns])
 	if register.crossings.size()==9:
@@ -993,6 +995,8 @@ func try_restore(path: String) -> int:
 	juniper.calls.restore(self,data.get_value("station","juniper_calls",[]))
 	done = state[3]
 	stamps = routes
+	var ports = data.get_value("station","boat_ports",0)
+	boat_ports = ports if stamps[2]>=2 and ports is int and ports in range(4) else 0
 	rain = preload("res://porch_water.gd").new()
 	if stamps[0]>=2: rain.restore(data.get_value("station","rain",[]))
 	var harvest = data.get_value("station","peach_day",0)

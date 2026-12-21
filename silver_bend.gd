@@ -79,9 +79,22 @@ func build(game):
 	add_child(lift)
 	lift.build()
 
+var meet_diaz := false
+var boat
+
+func place_boat(s):
+	if not s.boat_ports: return
+	if not boat:
+		boat = preload("res://timetable_boat.gd").new()
+		add_child(boat)
+		boat.make()
+	boat.sail(boat.PORTS[s.boat_ports])
+	boat.show()
+
 var peaches: Node3D
 
 func settle(s, dusk: float):
+	place_boat(s)
 	if s.rain.harvest and not peaches:
 		peaches = preload("res://peach_crate.gd").new()
 		add_child(peaches)
@@ -258,6 +271,8 @@ func timetable(ui):
 	ui.button(row,"Visit the square",ui.view.bind(ui.game.bend_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if town.fountain:
 		ui.button(row,"Visit the fountain",ui.view.bind(fountain_view.bind(ui.game))).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if stage>=2:
+		ui.button(row,"Sail Ramón’s boat",ui.game.FountainVisit.open_pool.bind(ui)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if stage>0:
 		var button = ui.button(row,"Lead the band",conduct.bind(ui.game))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
