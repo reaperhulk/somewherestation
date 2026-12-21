@@ -1157,6 +1157,7 @@ func open(which: String):
 			copy(s.charter.needs(s,town))
 			button(sheet,"Preview stamp %d    /    "%(next+1)+s.TOWNS[town],preview_route.bind(s.charter.route(s,town)),RED)
 			button(sheet,"Back to freight tags    /    Esc",open.bind("tag_album"),INK)
+		"pennant_song": game.driver.pennants.read_story(self)
 		"home_note":
 			note_return = previous
 			HomeNote.show_note(self,seat_index if previous=="seat" else tag_index,previous)

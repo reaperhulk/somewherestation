@@ -157,9 +157,11 @@ const Driving = preload("res://driving.gd")
 var driver: Driving
 var stop_report := ""
 
-func drive(with_seeds := false):
+func drive(with_seeds := false, play_flags := false):
 	if moving or driver or desk.page!="" or not Driving.available(service): return
+	if play_flags and Driving.Pennants.offers(service,service.manifest).is_empty(): return
 	driver = Driving.new()
+	if play_flags: driver.pennants = Driving.Pennants.new()
 	driver.seed_start = with_seeds
 	driver.begin(self)
 
@@ -175,6 +177,7 @@ var display := preload("res://display_options.gd").new()
 var nocturne
 var polka
 var waltz
+var new_pennant := -1
 var porch_music := preload("res://porch_music.gd").new()
 var quality := 1
 var args := OS.get_cmdline_user_args()
@@ -1910,10 +1913,11 @@ func _unhandled_input(event):
 		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
 			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
 			return
-		if desk.page in ["passengers","freight"] and event.keycode in [KEY_M,KEY_4] and not event.alt_pressed and not event.shift_pressed:
+		if desk.page in ["passengers","freight"] and event.keycode in [KEY_M,KEY_4,KEY_B] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed():
 			var form = desk.sheet.get_child(-1)
 			if form.get_script()==desk.BookingPreview:
 				if event.keycode==KEY_M: form.cycle_map()
+				elif event.keycode==KEY_B: form.depart(true,true)
 				else: form.depart()
 				return
 		if desk.page in ["passengers","freight"] and event.keycode==KEY_L and not event.is_command_or_control_pressed() and not event.alt_pressed and not service.celebrated and service.level<4:
@@ -3121,14 +3125,14 @@ func end_cutaway():
 		platform_light.hide()
 		scenery.cutaway(false)
 
-func play_waltz():
+func play_waltz(solo := -1):
 	if waltz:
 		waltz.stop(self)
 		return
 	if moving or not service.fair.opened or service.fair.flags.count()<6 or muted or not porch_music.level: return
 	if band.playing: band.stop()
 	if porch_music.unavailable(self): return
-	waltz = preload("res://pennant_waltz.gd").new(service.fair.flags)
+	waltz = preload("res://pennant_waltz.gd").new(service.fair.flags,solo)
 	porch_music.begin(self,waltz.tune)
 	waltz.show_bar(self,0.)
 
@@ -4117,6 +4121,11 @@ func _process(delta):
 				play_effect(preload("res://audio/bell.wav"))
 			sunset = false
 			refresh()
+			if new_pennant>=0:
+				pennant_view(new_pennant/6,new_pennant/3%2)
+				desk.guide.select(new_pennant)
+				play_waltz(new_pennant)
+				new_pennant = -1
 			if stop_report!="":
 				desk.instruction.text = stop_report+"    /    "+desk.instruction.text
 				stop_report = ""

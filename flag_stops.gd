@@ -106,8 +106,13 @@ func install(game):
 		post.add_child(flag)
 		flag.position = Vector3(-.083,2.08,0)
 		flag.part(Vector3(0,0,-.41),Vector3(.06,.06,.86),"3f2817")
-		flag.part(Vector3(0,-.208,-.451),Vector3(.039,.391,.735),"e79124" if call.side==0 else "16777c")
-		flag.part(Vector3(0,-.21,-.635),Vector3(.044,.394,.107),"fff1bd")
+		if call.has("design"):
+			var cloth := preload("res://fair_line.gd").new()
+			flag.add_child(cloth)
+			cloth.signal_flag(call.design)
+		else:
+			flag.part(Vector3(0,-.208,-.451),Vector3(.039,.391,.735),"e79124" if call.side==0 else "16777c")
+			flag.part(Vector3(0,-.21,-.635),Vector3(.044,.394,.107),"fff1bd")
 		flag.finish()
 		var luggage := Model.new()
 		post.add_child(luggage)

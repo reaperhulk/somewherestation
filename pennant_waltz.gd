@@ -9,7 +9,7 @@ var town := -1
 var caption := ""
 var latency := AudioServer.get_output_latency()
 
-func _init(flags):
+func _init(flags, solo := -1):
 	var groups := []
 	var parts := []
 	for group in 6:
@@ -21,6 +21,7 @@ func _init(flags):
 		if row: groups.append(group)
 	groups.sort_custom(func(a,b): return flags.dates[parts[a][0]]<flags.dates[parts[b][0]])
 	for group in groups: order.append_array(parts[group])
+	if solo>=0: order = [solo]
 	order.append_array([18,19])
 	var source: AudioStreamWAV = load("res://audio/pennants.wav")
 	assert(source.stereo and source.format==AudioStreamWAV.FORMAT_16_BITS)

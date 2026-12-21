@@ -20,6 +20,7 @@ var income: Label
 var project: Label
 var links := []
 var alternate := -1
+var play: Button
 var ride: Button
 var book: Button
 var advice: Label
@@ -110,6 +111,9 @@ func build(desk, car: int):
 	left.add_child(actions)
 	if false in ui.line_plan.opened(s):
 		links.append(ui.button(actions,"Open a line    /    L",ui.line_plan.start.bind(ui)))
+	if s.fair.opened and s.fair.flags.commission<0 and s.fair.flags.count()<18:
+		play = ui.button(actions,"",depart.bind(true,true),ui.RED)
+		links.append(play)
 	ui.loading_view = ui.button(actions,ui.loading_caption(),ui.toggle_loading,ui.INK)
 	ui.loading_view.size_flags_horizontal = SIZE_EXPAND_FILL
 	links.append(ui.loading_view)
@@ -141,14 +145,15 @@ func pick_map(i: int):
 func cycle_map():
 	pick_map((pair[map_kind]+1)%3)
 
-func depart(drive := true):
+func depart(drive := true, play_flags := false):
 	var s = ui.s
 	if (drive and ride.disabled) or not is_visible_in_tree() or ui.game.moving or selected<0: return
 	if ui.page not in ["passengers","freight"] or (drive and s.album.selected>=0) or s.district.pledge>=0: return
+	if play_flags and (not play or play.disabled): return
 	if not s.available_pair(pair[0],pair[1]): return
 	var game = ui.game
 	preload("res://planner.gd").reserve_plan(ui,pair[0]*3+pair[1],-1,false)
-	if drive and ui.page=="" and s.manifest==pair: game.drive()
+	if drive and ui.page=="" and s.manifest==pair: game.drive(false,play_flags)
 
 func driving_note(s, route: String, future) -> String:
 	var service := "local"
@@ -190,6 +195,10 @@ func preview(i: int, force := false):
 	var route: String = ui.game.Driving.pair_route(s,pair)
 	ride.text = "4    Book & drive    /    "+("Local" if route=="Depot" else route)
 	receipt.text = "Coach to %s    /    Freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
+	if play:
+		var n: int = ui.game.Driving.Pennants.offers(s,pair).size()
+		play.disabled = n==0
+		play.text = "B    Whistle run" if n else "Both flags sewn"
 	if s.celebrated:
 		fair_preview(s,p,f,route)
 		return
@@ -296,6 +305,11 @@ func fair_preview(s,p: int,f: int,route: String):
 	elif fresh and route==s.TOWNS[f]: advice.text = "Smooth stop for both "+fair.VENUES[f]+" loads"
 	elif route=="Creek switch" and p!=f: advice.text = "At switch, 3 for Red Bluff + "+s.TOWNS[p+f]
 	else: advice.text = driving_note(s,route,s)
+	if play and not play.disabled:
+		var titles := PackedStringArray()
+		for call in ui.game.Driving.Pennants.offers(s,pair):
+			titles.append(fair.flags.STORIES[call.design][0])
+		advice.text = "B    Local pennant run    /    "+" or ".join(titles)
 
 func fair_next(fair, freight: int, balance: int) -> String:
 	if fair.ready(): return "Open the Valley Fair in Town"

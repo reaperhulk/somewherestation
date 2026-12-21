@@ -37,6 +37,8 @@ const Cast = preload("res://seed_cast.gd")
 var seed_button: Button
 var cast_seeds: Cast
 var seed_start := false
+const Pennants = preload("res://pennant_run.gd")
+var pennants: Pennants
 
 # Prefer the booked freight stop when two branches could take this train.
 # Westbound trains always reach the working points before deciding.
@@ -81,6 +83,10 @@ func begin(g):
 	offset_bottom = -18
 	offset_top = -159
 	resistance = [1.85,2.2,2.5][s.manifest[1]]
+	if pennants:
+		selected = 0
+		launch()
+		return
 	if s.celebrated and s.fair.loads[s.manifest[1]]==0: direct = s.manifest[1]
 	orchard = g.east!=null and g.bend_stop!=null and s.seeds.ready(s)
 	junction = orchard or (g.bluff!=null and g.Bluff.eligible(s))
@@ -140,7 +146,7 @@ func choose(index: int):
 
 func launch():
 	junction = false
-	var calls := Flags.offers(game.service,game.service.manifest)
+	var calls := Pennants.offers(game.service,game.service.manifest) if pennants else Flags.offers(game.service,game.service.manifest)
 	for b in buttons.get_children():
 		buttons.remove_child(b)
 		b.queue_free()
@@ -183,6 +189,7 @@ func launch():
 	if not line and calls:
 		flags.calls = calls
 		flags.install(game)
+		if pennants: pennants.begin(self)
 		add_key("",road_call)
 		pass_button = buttons.get_child(-1)
 	add_key("Q    Seeds",sow)
@@ -242,7 +249,7 @@ func handle(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode==KEY_ESCAPE:
 		delegate()
-	elif event.keycode==KEY_X: game.whistle(true)
+	elif event.keycode==KEY_X: sound_call()
 	elif junction:
 		if event.keycode in [KEY_1,KEY_LEFT]: choose(0)
 		if event.keycode in [KEY_2,KEY_RIGHT]: choose(1)
@@ -316,9 +323,17 @@ func next_visit() -> String:
 	if s.tags.choices[i]<0: return "freight_tag"
 	return "home_note"
 
+func sound_call():
+	if pennants and flags.calls: pennants.sound(self)
+	else: game.whistle(true)
+
 func road_call():
 	if flags.calls:
 		pass_flag()
+		return
+	if pennants and pennants.winner>=0:
+		game.desk.open("pennant_song")
+		hide()
 		return
 	var i := flags.transfer
 	if i<0: return
@@ -335,6 +350,7 @@ func pass_flag():
 	if not flags.calls: return
 	flags.lower(flags.calls.front().side,false)
 	flags.calls.pop_front()
+	if pennants: pennants.reset(self)
 	if not flags.calls: pass_button.hide()
 	instruments()
 
@@ -365,7 +381,7 @@ func advance(delta: float) -> float:
 			unload("Crew secured the train")
 		return clock
 	# Give the player time to line up the brake without a reflex test.
-	if lever!=Lever.BRAKE and speed>0.:
+	if lever!=Lever.BRAKE and speed>0. and not (pennants and flags.calls):
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
 	var a: float = [1.65,-.16,-resistance][lever]
@@ -378,7 +394,8 @@ func advance(delta: float) -> float:
 	if flags.calls:
 		flags.signal_train(metres,delta)
 		var gap := aim_distance()-metres
-		if gap-speed*speed/(2.*resistance)<-TOLERANCE:
+		if pennants: pennants.advance(self)
+		elif gap-speed*speed/(2.*resistance)<-TOLERANCE:
 			pass_flag()
 		elif speed==0. and absf(gap)<=TOLERANCE and lever==Lever.BRAKE:
 			if flags.collect(game.service):
@@ -441,6 +458,9 @@ func unload(result: String):
 	report.text = "Next stop    /    "+second_town
 
 func instruments():
+	if pennants and flags.calls:
+		pennants.display(self)
+		return
 	var left := aim_distance()-metres
 	var stop := speed*speed/(2.*resistance)
 	var aim := left-stop
@@ -458,6 +478,9 @@ func instruments():
 	elif flags.picked and speed==0. and lever==Lever.BRAKE:
 		label.text = flags.picked+"    /    ↑ to depart"
 	report.text = "%s    •    %.1f yd/s    •    %.1f yd left"%[["Power","Coast","Brake"][lever],speed,left]
+	if pennants and aim>5.:
+		if pennants.winner>=0: label.text = game.service.last_report
+		else: label.text = "No pennant this time    /    Brake for the depot"
 	if dairy:
 		var ingredient: String = Cream.STOCK[dairy.town].capitalize()
 		var score := roundi(dairy.hits*100./Cream.SAMPLES)

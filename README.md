@@ -1416,6 +1416,18 @@ Bring all six groups and choose Open the fair in Town. Choose **Watch the band**
 
 Mr. Bell’s young cornet player gets the stage to herself for the first two bars of an **Encore**. Turn toward the coach window to hear *In the Glass*, or hum along to hear *The Wrong Note*. If you missed the conversation on the train, choose **Help the soloist** at the fair, answer Mr. Bell and press Esc to return. Your original answer stays with you on every visit. **Watch the band** still plays the original waltz.
 
+### Whistle for a pennant
+
+After the fair opens, highlight a fare in the ticket office and try **M** to compare freight destinations. Each pair can make two pennants. Look for the missing designs beside **B**. Press **B** or choose **Whistle run** to book and drive the local. If you already invited a group for a pennant, finish that trip or withdraw the invitation first.
+
+- **Tap X** or click **Whistle** once as the white line crosses each gold band. Keep rolling past the flag. Leave the spaces between notes quiet. **→** coasts, giving you more time to play.
+- **2** passes the first group if you prefer the second design. You can earn one pennant per trip. Miss a call and the fare is still yours. After winning, **2** pauses the trip to read the group’s story.
+- Brake at the depot for the usual tip, or leave the return to the crew with **Esc**. The new pennant hangs on Main Street. With music enabled, listen for its bar of the waltz and the closing refrain. Use **Space** afterward to hear the whole arrangement.
+
+![Playing the paper carriers’ three-note call on the stage road](docs/pennant-call.jpg)
+
+The first group in each town asks for two notes at the wagon landing. The second asks for three by the stage road. Their [signal flags](docs/pennant-signal.jpg) match the [cloth over the awnings](docs/pennant-reward.jpg). The freight town chooses the answering instrument. Red Bluff brings hammered strings, Cottonwood a flute and Silver Bend a cornet. The last design retires the whistle run. Invitations remain a way to sew the same flags at your own pace.
+
 ### Fair bunting
 
 Choose **Town → Fair bunting** after the dedication. Each visiting group makes one pennant on its first trip. The passengers supply the emblem. The freight destination decides the cloth, cut and story. Send Edith and the printers with Cottonwood freight for *Orchard ink*, for example. That trip can also deliver equipment for the cider stall. Choose a group to see what they still need, then point at a [fare pair](docs/fair-book.png) or use the arrow keys to preview its flag.

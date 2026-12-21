@@ -56,6 +56,18 @@ func mount(dates: Array):
 	mesh = surface.commit()
 	surface = null
 
+# One of the same cloth patterns hangs from a wayside signal arm.
+func signal_flag(index: int):
+	surface = SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	pennant(0.,index,true)
+	surface.index()
+	mesh = surface.commit()
+	surface = null
+	position = Vector3(0,0,-.445)
+	rotation.y = PI/2
+	scale = Vector3(2.52,1.74,1.)
+
 func post(foot: Vector3, height: float, radius: float, color: Color):
 	surface.set_color(color.srgb_to_linear())
 	surface.set_uv2(Vector2.ZERO)
@@ -80,7 +92,7 @@ static func hem(x: float, offset: float) -> Vector3:
 	var start := floorf(t*4.)*.25
 	return knot(x,start).lerp(knot(x,start+.25),(t-start)*4.)
 
-func pennant(x: float, index: int):
+func pennant(x: float, index: int, straight := false):
 	var cut := index%3
 	surface.set_color(Color(CLOTH[cut]).srgb_to_linear())
 	surface.set_uv2(Vector2(1+index/3,index))
@@ -95,7 +107,8 @@ func pennant(x: float, index: int):
 					var outside := absf(u-.5)*2.
 					v = [1.-.24*outside,.71+.29*outside,.93][cut]
 				surface.set_uv(Vector2(u,v))
-				surface.add_vertex(hem(x,center+(u-.5)*WIDTH)+Vector3.DOWN*(.009+DROP*v))
+				var top := Vector3((u-.5)*WIDTH,0,0) if straight else hem(x,center+(u-.5)*WIDTH)
+				surface.add_vertex(top+Vector3.DOWN*(.009+DROP*v))
 
 static func target(town: int) -> Vector3:
 	return Vector3(CENTERS[town],2.13,Z)

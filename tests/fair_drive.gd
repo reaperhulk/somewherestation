@@ -113,6 +113,7 @@ func run():
 	assert("Chile cider" in cider.outcome.text and s.fair.recipes==0)
 	await capture("fair-recipe-map")
 	ui.close()
+	await check_pennants(slot)
 	DirAccess.remove_absolute(slot)
 	if render:
 		await process_frame
@@ -120,3 +121,90 @@ func run():
 		await process_frame
 	print("Fair driving tests passed")
 	quit()
+
+func check_pennants(slot: String):
+	var s = ui.s
+	var flags = s.fair.flags
+	assert(flags.openings(s,0,1)==[1,4])
+	flags.commission = 1
+	assert(game.Driving.Pennants.offers(s,[0,1]).is_empty())
+	flags.commission = -1
+	var order := [-1,4,1]
+	for i in 18:
+		if not flags.dates[i] and i not in order: order.append(i)
+	for design in order:
+		var p: int = maxi(0,design/6)
+		var f: int = 1 if design<0 else design%3
+		var before: Array = flags.dates.duplicate()
+		var cash: int = s.funds+s.pair_quote(p,f)
+		case_key(KEY_1)
+		var form = ui.sheet.get_child(-1)
+		form.picks[p].grab_focus()
+		form.pick_map(f)
+		assert(form.play and not form.play.disabled)
+		if design==4:
+			await capture("pennant-tickets")
+			form.play.pressed.emit()
+		else: case_key(KEY_B)
+		var cab = game.driver
+		assert(cab and cab.pennants and not cab.junction and game.moving)
+		assert(s.funds==cash and flags.dates==before)
+		var song = cab.pennants
+		if design==4: case_key(KEY_2)
+		if design<0:
+			# A good first note followed by a whistle in the rest breaks the call.
+			for frame in 360:
+				if song.ready_for_note(): break
+				game._process(1./30.)
+			case_key(KEY_X)
+			assert(song.played==1)
+			game._process(.92)
+			case_key(KEY_X)
+			assert(song.missed)
+		var step: float = 1./[12.,30.,60.][p]
+		var shown := false
+		var landed := false
+		for frame in 3200:
+			if not cab.flags.calls: break
+			if design>=0 and song.ready_for_note() and cab.flags.calls[0].design==design:
+				if design==4 and not shown and song.played==1:
+					shown = true
+					await capture("pennant-phrase")
+				if song.played==0: cab.pennants.whistle.pressed.emit()
+				else: case_key(KEY_X)
+			if design==4 and song.played==3 and song.gap<1.85 and not landed:
+				landed = true
+				await capture("pennant-post")
+			game._process(step)
+		assert(not cab.flags.calls and song.winner==design)
+		if design<0:
+			assert(flags.dates==before)
+		else:
+			assert(flags.dates[design]==s.day-1 and not song.award(s,design))
+			assert(flags.count()==19-before.count(0))
+			assert(flags.STORIES[design][0] in s.register.entries[0].notes.back())
+			case_key(KEY_2)
+			assert(ui.page=="pennant_song")
+			if design==4: await capture("pennant-story")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="" and cab.visible)
+		case_key(KEY_ESCAPE)
+		game._process(40.)
+		assert(not game.moving and s.funds==cash and game.street.bunting.pieces==flags.count())
+		if design>=0:
+			assert(ui.guide.flag_town()==p and ui.guide.selected==design and game.new_pennant<0)
+			if game.waltz:
+				assert(game.waltz.order==[design,18,19])
+				assert(is_equal_approx(game.waltz.tune.get_length(),4.5))
+				if render and design==4:
+					assert(game.waltz.tune.save_to_wav("res://build/pennant-flute.wav")==OK)
+			if design==4: await capture("pennant-return")
+		assert(s.save_game(slot,1)==OK)
+		var saved = preload("res://service.gd").new()
+		assert(saved.try_restore(slot)==1 and saved.fair.flags.dates==flags.dates)
+	assert(flags.count()==18)
+	ui.choose(1)
+	assert(not ui.sheet.get_child(-1).play)
+	case_key(KEY_B)
+	assert(not game.moving)
+	ui.close()

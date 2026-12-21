@@ -114,6 +114,14 @@ Stopping at the stage road recorded another group but the cab only offered the p
 
 The three-run test loads Marta’s stakes, takes the Ortegas aboard Mr. Bell’s train and drives past a third pickup. It checks the camera at the braking point, the two groups in the coach, the original passenger shortcut and the saved decisions. Watch whether players identify the waving passenger and notice the new use of **2** without being told. Ask which stop they would choose on the next split journey.
 
+## A reason to drive the local after the fair
+
+The flag landings retired after the charter. The fair had a waltz that grew with every invitation, but a player could finish all eighteen flags without ever listening to it. The optional whistle run uses the same landings to play for a missing bar of music. Each town has a different pair of phrases. Slowing down stretches the time between notes. Passing a group leaves its design for another day.
+
+The reward arrives in three places. The signal cloth lights up on a correct note, the cab offers the group’s story, and a close-up on Main Street pairs the new pennant with its music. Normal invitations keep their original rules. The integration test starts with a broken phrase, then finishes all remaining flags at three simulation rates, checking fares, dates, the register and the restored collection.
+
+Watch whether players connect the cloth on the post with the one on Main Street, discover coasting on their own and choose a second song. Pay attention to the switch from the rhythm strip back to the depot brake. The train can still hand over to the crew.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
