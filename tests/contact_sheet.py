@@ -20,6 +20,7 @@ GROUPS = {
     "shelf": ["traveling-shelf", "shelf-excerpt"],
     "bindings": ["bindings"],
     "trio": ["ribbon-coda"],
+    "homework": ["homework-0", "homework-1", "homework-2", "school-lessons"],
     "lessons": ["school-routes", "school-lessons"],
     "keeps": ["keepers", "inscription"],
     "tickets": ["copy-letters", "room-invite", "room-train", "room-open"],
