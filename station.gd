@@ -3868,7 +3868,7 @@ func update_view():
 	if driver and driver.inspecting() and not driver.at_stage():
 		var wagon: Node3D = driver.flags.wagon
 		focus = wagon.transform*Vector3(0,1.09,-.55)
-		heading = wagon.rotation.y-2.30
+		heading = wagon.rotation.y-(1.27 if driver.preview_index>=0 else 2.30)
 		elevation = .365
 		view_distance = 4.86
 	elif driver and driver.inspecting():

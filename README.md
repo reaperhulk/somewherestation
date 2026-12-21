@@ -156,6 +156,10 @@ Try a split ticket on day one. Book **Marta for Red Bluff** and **fence posts fo
 
 Watch the track ahead. The camera widens to include the flag as you approach. A traveler waves beside the trunks at the stage road. **2** means **Pass** until you stop successfully. Then it opens the new window seat or freight tag. Answer, return to the cab with **Esc** and check **2** again for the other half of the story. With both choices made, **2** opens the passenger’s note. **1** still visits the original coach. The train waits while you read. You can leave with **↑** at any point from the cab.
 
+On a regular local drive, press **V · See flags** while a pickup is ahead. The train waits. Use **←** or **→** to compare the actual cargo and the waiting passenger. The name of the project appears at the right. For example, you can [inspect the saplings](docs/look-saplings.jpg) for the orchard or [find Ramón at the stage road](docs/look-brothers.jpg) to build the fountain.
+
+Press **Space** or click the load or traveler to whistle for a crew stop. Choosing the stage road passes the wagon. The crew takes the train to the chosen flag and [stops for the pickup](docs/look-fountain.jpg). Move any lever to take over earlier. To make the stop yourself, leave the preview with **V** or **Esc** and brake on gold. Once aboard, **2** opens the passenger or freight story and **↑** leaves for home.
+
 Try a second run after picking up Marta’s stakes. Book Mr. Bell’s band for Silver Bend and roofing tin for Red Bluff. Pass the wagon and [brake for the Ortegas](docs/road-approach.jpg). [Sit with Elena](docs/road-seat.jpg) and choose where the blue tile should go. Mark the tin for the gutter or the rooftop rooster. Her note describes the house you can visit once the Red Bluff line opens.
 
 Only local drives with different towns and a fresh half of a request get these stops. An existing half still waits for its matching ticket. Taking a branch for a lamp and running the local for a pickup can lead to different building plans. A missed flag leaves the ordinary deliveries intact.

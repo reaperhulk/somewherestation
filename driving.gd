@@ -81,6 +81,9 @@ var guided := false
 var lesson_hold := false
 var lookout: Button
 var scouting := false
+var preview_index := -1
+var preview_keys: HBoxContainer
+var switch_flag: Button
 var signalled := false
 
 func begin(g):
@@ -268,6 +271,9 @@ func launch():
 		pass_button = buttons.get_child(-1)
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
+	if flags.calls and not (guided or rehearsal or pennants):
+		add_key("V    See flags",look_ahead)
+		lookout = buttons.get_child(-1)
 	if rehearsal: seed_button.hide()
 	if guided:
 		add_key("V    See Tomás",look_ahead)
@@ -317,9 +323,10 @@ func sow():
 	cast_seeds.begin(self)
 
 func inspecting() -> bool:
-	return guided and lesson_hold and not flags.calls.is_empty()
+	return preview_index>=0 or (guided and lesson_hold and not flags.calls.is_empty())
 
 func at_stage() -> bool:
+	if preview_index>=0: return flags.calls[preview_index].side==1
 	return scouting or flags.calls.size()==1
 
 func pickup_point() -> Vector2:
@@ -330,7 +337,59 @@ func pickup_point() -> Vector2:
 		target = flags.posts[0][1].to_global(Vector3.UP*.40)
 	return game.camera.unproject_position(target)
 
+func show_pickup(index: int):
+	if not preview_keys:
+		preview_keys = HBoxContainer.new()
+		preview_keys.add_theme_constant_override("separation",9)
+		buttons.get_parent().add_child(preview_keys)
+		switch_flag = game.desk.button(preview_keys,"",other_pickup)
+		game.desk.button(preview_keys,"Space    Whistle for a crew stop",signal_pickup,game.desk.RED)
+		game.desk.button(preview_keys,"V    Back to driving",leave_pickup,game.desk.INK)
+		for key in preview_keys.get_children():
+			key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			key.focus_mode = Control.FOCUS_NONE
+	preview_index = index
+	preview_keys.show()
+	buttons.hide()
+	scale_line.hide()
+	offset_top = -122
+	var call: Dictionary = flags.calls[index]
+	label.text = Flags.PLACES[call.side]+"    /    "+call.load+"    •    "+game.service.TOWNS[call.town]
+	report.text = "Build the "+Booking.WORK[call.town][call.index%3].to_lower()
+	switch_flag.visible = flags.calls.size()>1
+	if switch_flag.visible:
+		var other: Dictionary = flags.calls[1-index]
+		switch_flag.text = ("←    " if index else "→    ")+Flags.PLACES[other.side]+"    /    "+Booking.WORK[other.town][other.index%3]
+	if at_stage() or flags.bounce: flags.preview(at_stage())
+	game.desk_sound(preload("res://audio/clack.wav"))
+	game.update_view()
+
+func other_pickup():
+	if flags.calls.size()>1: show_pickup(1-preview_index)
+
+func leave_pickup():
+	if at_stage(): flags.preview(false)
+	preview_index = -1
+	preview_keys.hide()
+	buttons.show()
+	scale_line.show()
+	offset_top = -159
+	instruments()
+	game.update_view()
+
+func signal_pickup():
+	var skip_wagon := preview_index==1
+	leave_pickup()
+	if skip_wagon: pass_flag()
+	game.whistle(true)
+	set_lever(Lever.POWER)
+	assist = true
+	instruments()
+
 func look_ahead():
+	if not guided and lookout and flags.calls:
+		show_pickup(0)
+		return
 	if not guided or not lesson_hold or flags.calls.size()!=2: return
 	scouting = not scouting
 	flags.preview(scouting)
@@ -340,7 +399,8 @@ func look_ahead():
 
 func set_lever(value: int):
 	if waiting>0. or crew_braking: return
-	if assist: return
+	if assist and rehearsal: return
+	assist = false
 	if guided:
 		if value==Lever.BRAKE and scouting:
 			game.whistle(true)
@@ -395,11 +455,19 @@ func handle(event):
 	if crane and event is InputEventKey and event.keycode==KEY_C:
 		if not event.echo: crane.hold(event.pressed)
 		return
+	if preview_index>=0 and event is InputEventKey:
+		if event.pressed and not event.echo:
+			match event.keycode:
+				KEY_V,KEY_ESCAPE: leave_pickup()
+				KEY_SPACE,KEY_ENTER,KEY_KP_ENTER: signal_pickup()
+				KEY_LEFT,KEY_RIGHT: other_pickup()
+		return
 	if inspecting() and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var scale_y: float = game.get_viewport().get_visible_rect().size.y
 		var radius := Vector2(.093,.186) if at_stage() else Vector2(.15,.103)
 		if ((event.position-pickup_point())/(scale_y*radius)).length_squared()<=1.:
-			set_lever(Lever.BRAKE)
+			if preview_index>=0: signal_pickup()
+			else: set_lever(Lever.BRAKE)
 		return
 	if junction and not orchard and not fork and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var center: Vector2 = game.camera.unproject_position(game.bluff.stand.position+Vector3.UP*.55)
@@ -532,6 +600,7 @@ func road_call():
 
 func pass_flag():
 	if not flags.calls: return
+	assist = false
 	flags.lower(flags.calls.front().side,false)
 	flags.calls.pop_front()
 	if pennants: pennants.reset(self)
@@ -542,6 +611,9 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if preview_index>=0:
+		if at_stage(): flags.wave(delta)
+		return clock_at(metres)
 	if peaches:
 		peaches.advance(delta)
 		return clock_at(metres)
@@ -776,6 +848,11 @@ func instruments():
 		label.text = "Red Bluff    /    Brake on gold for "+connection.load
 	if peach_button and peach_button.visible and aim>5. and not dairy:
 		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
+	if lookout and not guided:
+		if flags.picked and speed==0.: report.text = ""
+		lookout.visible = not flags.calls.is_empty()
+		if assist:
+			label.text = "Crew stopping for "+flags.calls.front().load+"    /    Move a lever to take over"
 	if guided: lesson()
 	if crane and lever!=Lever.BRAKE: crane.display(self)
 	if destination=="Red Bluff": survey_signal(aim)

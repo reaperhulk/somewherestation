@@ -362,6 +362,12 @@ The valley fork gives that choice back until the dedication opens the Orchard Fl
 
 The Linux check takes saplings for Inés, reloads the result and checks that a ticket for the other half of the fountain leaves no extra pickup. It visits both branches and hands one trip to the crew. In a playtest, give someone the split ticket and ask how they would get water running on Main Street today. Watch whether they pass the first flag without help.
 
+## Deciding which flag to pass
+
+The local named the next town on the pass button, leaving the player to remember which project it needed while also judging braking distance. Only the first lesson let the player look down the line. Regular local drives now offer the same close look, with the engine held and the two projects labeled. Whistling lets a player concentrate on choosing who to help. Manual control is available throughout the approach.
+
+The Linux test pauses with both flags ahead, cancels without moving, picks the second flag by clicking Ramón, then takes the reverse booking and intervenes during the crew approach. Inspect the sightline after new trackside construction. The first camera angle hid the saplings behind two timber posts. Ask players to build the fountain and see whether they choose the stage road unaided and notice the new passenger story at the stop.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
