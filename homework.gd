@@ -11,6 +11,16 @@ var site := -1
 var subject := -1
 var teacher_first := false
 
+var sheet_id := 0
+
+func turn(mask: int):
+	sheet_id = (sheet_id+1)%3
+	while sheet_id and not (mask & (1<<(sheet_id-1))):
+		sheet_id = (sheet_id+1)%3
+	var mat := material_override as ShaderMaterial
+	mat.set_shader_parameter("sketches",load("res://art/class_prints.svg") if sheet_id else preload("res://art/homework.svg"))
+	mat.set_shader_parameter("sheet",sheet_id)
+
 func aim() -> Vector3:
 	return transform*CENTER
 

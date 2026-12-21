@@ -95,7 +95,12 @@ func record(s, charges: Dictionary, train: String, jobs: Array) -> Array:
 			book.room.file_column(book,s.day)
 			entry.notes.append("Pepper’s Return Ticket    •    Part %d of 3    /    Shift A, N, C, R, P"%book.room.bylines.size())
 	if charges.has("Picture Post"):
-		entry.notes.append(proof.press.copy_61.room.post.receipt(s,pair[0]*3+pair[1]))
+		var mail = proof.press.copy_61.room.post
+		var report: String = mail.receipt(s,pair[0]*3+pair[1])
+		if charges["Picture Post"]==mail.EXCHANGE.back():
+			mail.collect(s.day)
+			report += "    •    F at a school desk to see the print."
+		entry.notes.append(report)
 	else:
 		proof.press.copy_61.room.move_book(s,entry)
 	if not theatre.invitation and jobs.size()>=2: theatre.invitation = s.day

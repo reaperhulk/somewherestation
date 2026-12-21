@@ -2,9 +2,14 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D sketches : source_color,filter_linear_mipmap_anisotropic,repeat_disable;
 uniform sampler2D grain : filter_linear_mipmap,repeat_enable;
+uniform int sheet = 0;
 varying vec3 local;
 void vertex() {
 	local = VERTEX;
+	if (sheet>0 && UV.x>=0.) {
+		vec2 paper = vec2(VERTEX.x/.436,(.795-VERTEX.y)/.326)+.5;
+		UV = (vec2(float(sheet-1),0.)+.005+.99*paper)*vec2(.5,1.);
+	}
 }
 void fragment() {
 	vec3 p = local;
@@ -18,5 +23,5 @@ void fragment() {
 		ALBEDO *= .62+.38*smoothstep(.026,.107,p.z);
 	}
 	ROUGHNESS = .78;
-	EMISSION = ALBEDO*(UV.x>=0. ? .39 : .14);
+	EMISSION = ALBEDO*(UV.x>=0. ? (sheet==2 ? .68 : .39) : .14);
 }

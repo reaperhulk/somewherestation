@@ -71,6 +71,21 @@ const LETTERS := {
 		"On the way back I put a dot wherever somebody waved. The road home looks like a string of beads."]
 }
 var days := []
+var prints := 0
+
+func collect(day: int):
+	if days.size()==6 and day>=days.back()+3:
+		prints |= 1<<(((day-days.back()-3)/3)%PROJECTS.size())
+
+func restore_prints(s,mask: Variant):
+	prints = 0
+	if days.size()!=6: return
+	if mask is int and mask in range(4):
+		for i in PROJECTS.size():
+			if s.day>days.back()+3*(i+1): prints |= mask & (1<<i)
+	# Recover projects still visible in registers from before the print album.
+	for row in s.register.entries:
+		if row.charges.get("Picture Post")==EXCHANGE.back(): collect(row.day)
 
 func note(room,index: int,coach: bool) -> String:
 	var key := route(room,index)

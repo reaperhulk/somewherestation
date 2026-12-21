@@ -1799,6 +1799,11 @@ func _unhandled_input(event):
 		if desk.page=="cover":
 			return
 		if desk.page=="" and homework_at()>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed and not event.shift_pressed:
+			if event.keycode==KEY_F and service.register.proof.press.copy_61.room.post.prints:
+				homework[homework_at()].turn(service.register.proof.press.copy_61.room.post.prints)
+				desk_sound(LEAF)
+				desk.update()
+				return
 			if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
 				desk.open("rail_school")
 				return

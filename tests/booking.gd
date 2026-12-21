@@ -2459,14 +2459,14 @@ func check_picture_post(room,path: String):
 	case_key(KEY_P)
 	case_key(KEY_A)
 	assert(ui.page=="picture_post" and root.gui_get_focus_owner()==ui.picture_choices[0])
-	for i in 9:
+	for i in 12:
 		var key: int = post.today(room,s.day)
 		var slip := ""
 		if i>=6:
-			assert(post.stage(s)==i-6 and post.fee(s)==6+2*(i-6))
+			assert(post.stage(s)==i%3 and post.fee(s)==6+2*(i%3))
 			assert(post.order(s,key).contains(post.PUPILS[key/3]))
 			slip = post.receipt(s,key)
-			assert(slip.begins_with("The valley in print"))
+			assert(slip.begins_with("The valley in print" if i<9 else "The lantern show"))
 		var answer: int = room.SCHOOL_FARES.find(key)
 		assert(answer>=0)
 		if i<6:
@@ -2508,9 +2508,11 @@ func check_picture_post(room,path: String):
 		press("Scenic ride")
 		game._process(46.)
 		assert(s.register.total(0)==quote and room.dispatch_return==-1)
-		assert(s.register.entries[0].charges.get("Picture Post",0)==(6+2*(i-6) if i>=6 else 0))
+		assert(s.register.entries[0].charges.get("Picture Post",0)==(6+2*(i%3) if i>=6 else 0))
 		if i>=6:
+			if i%3==2: slip += "    •    F at a school desk to see the print."
 			assert(slip in s.register.entries[0].notes)
+			assert(post.prints==(3 if i==11 else (1 if i>=8 else 0)))
 			var tampered: Dictionary = s.register.entries[0].duplicate(true)
 			tampered.charges["Picture Post"] = 9
 			assert(not s.register.valid(tampered,s.day))
@@ -2536,7 +2538,7 @@ func check_picture_post(room,path: String):
 	assert(s.save_game(path,1)==OK)
 	var restored = preload("res://service.gd").new()
 	assert(restored.try_restore(path)==1 and restored.register.entries[0].charges["Picture Post"]==10)
-	assert(post.fee(restored)==6 and post.project(restored)[0]=="The lantern show")
+	assert(post.fee(restored)==6 and post.project(restored)[0]=="The valley in print")
 	var reloaded = restored.register.proof.press.copy_61.room
 	var notes := {}
 	press("Signed cards")
@@ -2555,10 +2557,31 @@ func check_picture_post(room,path: String):
 			if i==4: await capture("card-pupil" if back else "card-signed")
 			case_key(KEY_F)
 	assert(notes.size()==12 and post.days==saved)
+	assert(reloaded.post.prints==3)
+	reloaded.post.restore_prints(restored,0)
+	assert(reloaded.post.prints==3)
+	restored.register.entries.clear()
+	reloaded.post.restore_prints(restored,3)
+	assert(reloaded.post.prints==3)
+	reloaded.post.restore_prints(restored,7)
+	assert(reloaded.post.prints==0)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="picture_post")
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="rail_school")
+	case_key(KEY_3)
+	var stand = game.homework[2]
+	var original_mesh: Mesh = stand.mesh
+	for n in [1,2,0]:
+		case_key(KEY_F)
+		assert(stand.sheet_id==n and stand.mesh==original_mesh)
+		assert(game.homework[1].sheet_id==0)
+		if n: await capture("class-print-%d"%n)
+	stand.turn(2)
+	assert(stand.sheet_id==2)
+	stand.turn(2)
+	assert(stand.sheet_id==0)
+	case_key(KEY_ENTER)
 	ui.close()
 
 func check_class_views(room):
