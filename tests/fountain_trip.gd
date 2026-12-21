@@ -112,6 +112,9 @@ func run():
 	await capture("ramon-keepsake")
 	assert(s.save_game(slot,1)==OK and restored.restore(slot)==1 and restored.boat_ports==3)
 	DirAccess.remove_absolute(slot)
+	game.free()
+	# Release the remaining ride and fountain voices on the mixer thread.
+	await create_timer(.35).timeout
 	print("Fountain trip tests passed")
 	quit()
 
