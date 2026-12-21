@@ -447,7 +447,7 @@ func check_tender():
 	assert(tank.mesh==close)
 	tank.select_detail(10.,700.,10.)
 	var fitted: Mesh = tank.mesh
-	check_pile(fitted,866)
+	check_pile(fitted,1050)
 	assert(fitted.surface_get_material(0)==close.surface_get_material(0))
 	tank.select_detail(10.,610.,10.)
 	assert(tank.mesh==fitted)
@@ -469,6 +469,7 @@ func check_pile(pile: Mesh, triangles: int):
 	var area := 0.
 	var highest := 0.
 	var deck := 0
+	var straps := [0,0,0]
 	var lids := {}
 	var sides := 0
 	for i in range(0,faces.size(),3):
@@ -476,6 +477,17 @@ func check_pile(pile: Mesh, triangles: int):
 		var code: Vector2 = arrays[Mesh.ARRAY_TEX_UV][index]
 		if code.x==0.:
 			assert(faces[i].y>.38+.39*.5)
+		if code.x>=7.:
+			straps[int(code.x)-7] += 1
+			for point in faces.slice(i,i+3):
+				if code.x==7.:
+					assert(point.y>=.5849 and point.y<=.7451)
+					assert(absf(point.z)>=.5199 and absf(point.z)<.539)
+				else:
+					assert(point.y>=1.4299 and point.y<=1.5581)
+					assert(absf(point.z)>=(.4489 if code.x==9. else .4829) and absf(point.z)<.503)
+					assert(point.x>=-.9401 and point.x<=.2851)
+			continue
 		if code.x>=4.:
 			var side := signf(faces[i].z)
 			for point in faces.slice(i,i+3):
@@ -507,7 +519,8 @@ func check_pile(pile: Mesh, triangles: int):
 			assert(point.y>1.43 and absf(point.z)<0.483 and point.x> -0.965)
 			assert(point.x<preload("res://water_crane.gd").HATCH.x-0.215)
 			highest = maxf(highest,point.y)
-	assert(lids.size()==(8 if triangles==866 else 0))
+	assert(straps==([80,80,24] if triangles==1050 else [0,0,0]))
+	assert(lids.size()==(8 if triangles==1050 else 0))
 	for n in lids.values(): assert(n==2)
 	assert(deck==2 and sides==4)
 	assert(highest>1.68 and highest<1.8)

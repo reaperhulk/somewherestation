@@ -56,7 +56,9 @@ func build(cols: int, rows: int, paint: ShaderMaterial, fitted := false) -> Arra
 	for z in [-0.466,0.466]:
 		panel(tool,box,Vector3(-0.3275,1.467,z),Vector3(1.23,0.13,0.034),2)
 	load_coal(tool,cols,rows)
-	if fitted: underframe(tool,box)
+	if fitted:
+		underframe(tool,box)
+		strapping(tool,box)
 	tool.index()
 	tool.set_material(paint)
 	return tool.commit()
@@ -70,6 +72,26 @@ func panel(tool: SurfaceTool, box: Array, center: Vector3, size: Vector3, finish
 		tool.set_uv(Vector2(finish,detail))
 		tool.set_normal(axis)
 		tool.add_vertex(center+box[Mesh.ARRAY_VERTEX][i]*size)
+
+# Use the same near mesh as the trucks. The cap meets the uprights
+# at y=1.532 and each strap sits flush against the timber or bunker.
+func strapping(tool: SurfaceTool, box: Array):
+	for side in [-1.,1.]:
+		for x in [-.97,-.53,.53,.97]:
+			strap(tool,box,Vector3(x,.665,.52*side),Vector3(.082,.16,.018),7)
+		for x in [-.8975,-.5175,-.1375,.2425]:
+			strap(tool,box,Vector3(x,1.481,.483*side),Vector3(.046,.102,.014),8)
+		strap(tool,box,Vector3(-.3275,1.545,.449*side),Vector3(1.225,.026,.053),9)
+
+func strap(tool: SurfaceTool, box: Array, base: Vector3, size: Vector3, finish: int):
+	var side := signf(base.z)
+	for i in box[Mesh.ARRAY_INDEX]:
+		var axis: Vector3 = box[Mesh.ARRAY_NORMAL][i].round()
+		if finish!=9 and axis.z*side<0.: continue
+		var u: Vector3 = box[Mesh.ARRAY_VERTEX][i]
+		tool.set_uv(Vector2(finish,u.x*size.x))
+		tool.set_normal(axis)
+		tool.add_vertex(base+u*size+Vector3(0,0,side*.5*size.z))
 
 # Each pair of journals rests on a bent strap. Shear the strap sections
 # so their ends meet exactly. Leave off the buried ends at each joint.

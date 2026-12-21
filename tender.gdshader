@@ -24,7 +24,27 @@ void fragment() {
 		vec3 iron = vec3(.064,.053,.046);
 		float brass = 0.;
 		float edge = 0.;
-		if (UV.x>5.5) {
+		if (UV.x>8.5) {
+			// Sun-polished top of the rolled angle, soot along its toe.
+			float t = smoothstep(1.532,1.558,p.y);
+			iron = mix(vec3(.026,.024,.023),vec3(.19,.152,.102),t*t);
+			edge = smoothstep(1.553,1.558,p.y);
+		} else if (UV.x>6.5) {
+			bool sill = UV.x<7.5;
+			vec2 d = vec2(UV.y,p.y-(sill ? .665 : 1.481));
+			float half_width = sill ? .041 : .023;
+			float radius = sill ? .013 : .009;
+			float aa = clamp(fwidth(d.y),.001,.016);
+			float border = half_width-abs(d.x);
+			edge = 1.-smoothstep(.001,.005+aa,border);
+			iron = mix(vec3(.026,.028,.032),vec3(.099,.073,.054),grain);
+			// Two peened heads with a dark washer and a worn upper face.
+			d.y -= sign(d.y)*(sill ? .046 : .024);
+			float r = length(d);
+			iron *= .38+.62*smoothstep(radius,radius*1.52+aa,r);
+			brass = (1.-smoothstep(radius-aa,radius+aa,r))*(1.-smoothstep(.006,.016,aa));
+			brass *= .41+.57*smoothstep(-radius,radius,d.y);
+		} else if (UV.x>5.5) {
 			float leaf = fract((p.y-.286)*23.4375);
 			float fade = 1.-smoothstep(.012,.039,fwidth(p.y));
 			iron = vec3(.114,.064,.032);
