@@ -143,6 +143,7 @@ jobs:
             build/cab.png
             build/window-engineer.png
             build/window-fireman.png
+            build/bunker-*.png
             build/office-day.png
             build/office-dusk.png
             build/cottonwoods.mp3
