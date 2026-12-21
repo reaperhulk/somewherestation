@@ -19,7 +19,7 @@ func flatten(line: Curve3D) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	for i in line.point_count:
 		var p := line.get_point_position(i)
-		points.append(Vector2(344+p.x*9.4,50+p.z*6.5))
+		points.append(Vector2(344+p.x*9.4,50+p.z*5.8))
 	return points
 
 func _draw():

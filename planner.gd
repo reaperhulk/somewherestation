@@ -415,6 +415,7 @@ func build_grid(ui,s,previous: int):
 	if return_page:
 		var back := "Back to playbills" if return_page=="paper_bills" else "Back to the play"
 		if return_page in ["sunday_guest","sundays"]: back = "Sunday lunch"
+		if return_page=="rail_growth": back = "Railway growth"
 		ui.button(footer,back,ui.open.bind(return_page),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elif ui.notes.trains.return_key>=0:
 		ui.button(footer,"Back to errands",ui.open.bind("errands"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

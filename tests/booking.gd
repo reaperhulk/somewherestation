@@ -107,6 +107,22 @@ func run():
 	await capture("survey-open")
 	case_key(KEY_ESCAPE)
 	ui.close()
+	# The route preview respects a passenger booking even when it earns less.
+	var prior_pair: Array = s.manifest.duplicate()
+	var prior_done: int = s.done
+	ui.reserve(0,2)
+	var before: int = s.funds
+	case_key(KEY_5)
+	press("Railway growth")
+	press("Silver Bend / Red Bluff")
+	assert(ui.page=="planner" and ui.planner.selected==6)
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="rail_growth" and s.manifest==[2,-1] and s.funds==before)
+	case_key(KEY_ESCAPE)
+	ui.close()
+	s.manifest = prior_pair
+	s.done = prior_done
+	game.refresh()
 	ui.choose(0)
 	form = ui.sheet.get_child(-1)
 	assert(form.inset.routes==[1,1,1] and game.bluff)

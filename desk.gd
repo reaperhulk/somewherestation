@@ -912,7 +912,7 @@ func open(which: String):
 				planner.forecast = s.next_day(preview_cell)
 				planner.build(self,s.reminder(1) if s.manifest==[preview_cell/3,preview_cell%3] else -1)
 			else:
-				planner.return_page = previous if previous in ["shadow_play","paper_bills","sundays","sunday_guest"] else ""
+				planner.return_page = previous if previous in ["rail_growth","shadow_play","paper_bills","sundays","sunday_guest"] else ""
 				planner.watch_return = follow_cart
 				if previous=="fair_train":
 					planner.return_page = invite_return
@@ -2328,13 +2328,15 @@ func rail_growth():
 		copy("Your train can take the western trestles. The local and the west line pay the same fare.")
 		button(sheet,"See westbound departure",open.bind("west"),RED)
 	else:
-		copy("Book a fare and fill the tender. Press 6 for Red Bluff or 4 for the local.")
+		copy("Preview coach / freight below. Book and fill the tender, then press 6 for Red Bluff or 4 for the local.")
+		var offered := []
 		for kind in [1,0]:
-			if kind==0 and s.level<3: continue
 			var key: int = game.Bluff.suggest(s,kind)
-			var name := "Freight" if kind else "Passengers"
+			if key<0 or key in offered: continue
+			offered.append(key)
 			var stamps: int = s.charter.awards(s,key/3,key%3).size()
-			button(sheet,"Preview west    /    %s    •    +$%d    /    %d stamp%s"%[name,s.pair_quote(key/3,key%3),stamps,"" if stamps==1 else "s"],preview_route.bind(key),RED)
+			var title := "%s / %s    •    +$%d    /    %d stamp%s"%[s.TOWNS[key/3],s.TOWNS[key%3],s.pair_quote(key/3,key%3),stamps,"" if stamps==1 else "s"]
+			button(sheet,title,preview_route.bind(key),RED)
 	button(sheet,"Back to Main Street    /    Esc",open.bind("town"),INK)
 
 func letter_button():
