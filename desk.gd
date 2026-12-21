@@ -54,6 +54,7 @@ var picnic_focus: Button
 var ticket_slot := -1
 var ticket_focus: Button
 var special_return := "finale"
+var mending
 var gazette_score
 var tale_index := 0
 var tale_button: Button
@@ -863,6 +864,7 @@ func close():
 	papers = null
 	before_fill.clear()
 	night_picks.fill(-1)
+	mending = null
 	if gazette_score:
 		gazette_score.stop()
 		gazette_score = null
@@ -908,12 +910,13 @@ func open(which: String):
 	if logbook: register_tab = logbook.chosen
 	if which=="register" and page not in ["notebook","cab_index","carriage","seat","papers","route_pass","errand_week","shadow_play"]:
 		register_tab = 0
+	mending = null
 	if gazette_score:
 		gazette_score.stop()
 		gazette_score = null
 	if dedication_ticket: dedication_ticket.stop_phrase()
 	dedication_ticket = null
-	if which not in ["gazette_score","finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
+	if which not in ["mending","gazette_score","finale","first_lamp","tales","tale_index","postscripts","home_note"] and not (which=="seat" and seat_return=="tales"):
 		before_fill.clear()
 		night_picks.fill(-1)
 	clear_fiddle()
@@ -1655,6 +1658,9 @@ func open(which: String):
 		"tale_index":
 			if previous=="finale": tale_index = s.charter.tales.match_ticket(night_picks,tale_index)
 			tale_cells = s.charter.tales.build_index(self)
+		"mending":
+			mending = preload("res://tile_mending.gd").new()
+			mending.build(self)
 		"gazette_score":
 			gazette_score = preload("res://gazette_score.gd").new()
 			gazette_score.build(self)
@@ -1720,7 +1726,7 @@ func open(which: String):
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
 		if page=="gazette_score" and item is GridContainer: choices.append_array(item.get_children())
-		if page in ["gazette_score","town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["mending","gazette_score","town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)
@@ -1816,7 +1822,9 @@ func open(which: String):
 	elif page=="postscripts":
 		var tales = s.charter.tales
 		var row: int = tales.issues(tales.TALES[tale_index][2]).find(tale_index)
-		choices[row].grab_focus()
+		var writer: int = tales.TALES[tale_index][2]
+		var parcel: bool = s.charter.can_mend(s,writer) or (s.celebrated and not tales.postscript(s,writer).is_empty())
+		choices[0 if parcel and previous in ["mending","tales"] else row+int(parcel)].grab_focus()
 	elif page=="round_letters":
 		choices[round_page if previous=="round_letter" else maxi(0,s.postmarks.rounds.active)].grab_focus()
 	elif page=="postmarks":
@@ -2925,9 +2933,12 @@ func counter_tile():
 	var art := AtlasTexture.new()
 	art.atlas = game.Tiles.ART
 	var cell := Vector2(i,pick) if painted else Vector2(9,0)
-	art.region = Rect2(cell*128,Vector2(128,128))
+	var width := art.atlas.get_width()/10.
+	art.region = Rect2(cell*width,Vector2.ONE*width)
 	var picture := TextureRect.new()
 	picture.texture = art
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.custom_minimum_size = Vector2(128,128)
 	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(picture)
 	var text := VBoxContainer.new()

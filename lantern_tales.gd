@@ -256,6 +256,11 @@ func build_postscripts(ui, n: int):
 	var body: Label = ui.label(page,text,18,ui.INK)
 	body.custom_minimum_size.x = 575
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if s.charter.can_mend(s,writer):
+		var action := "Resume the tile" if s.charter.shards[writer] else "Mend the tile"
+		ui.button(ui.sheet,action+"    /    The potter’s parcel",ui.open.bind("mending"),ui.RED)
+	elif letter and s.celebrated:
+		ui.button(ui.sheet,"See the tile    /    Ticket window",ui.view.bind(ui.game.tile_view.bind(writer)),ui.RED)
 	for issue in pages:
 		var ready := bool(printed & (1<<issue))
 		var state := "Finished" if ready else "Choose stamps"

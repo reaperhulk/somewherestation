@@ -5,7 +5,7 @@ extends MeshInstance3D
 const WHITE := Vector2(0.065/9,0.065/2)
 const GOLD := "e5a24b"
 const RIM := "ffdc80"
-const FOCUS := Vector3(-4.58,0.616,4.1)
+const FOCUS := Vector3(-4.58,0.526,4.1)
 var tool: SurfaceTool
 var count := 0
 

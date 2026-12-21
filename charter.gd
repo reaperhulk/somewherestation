@@ -291,10 +291,29 @@ func caption(s, index: int) -> Array:
 var tales := preload("res://lantern_tales.gd").new()
 var lamp_guest := -1
 var tiles := 0
+var shards := [0,0,0,0,0,0,0,0,0]
+
+func can_mend(s, writer: int) -> bool:
+	return s.level==4 and writer in range(9) and not (tiles & (1<<writer)) and not tales.postscript(s,writer).is_empty()
+
+func fit_shard(s, writer: int, piece: int) -> bool:
+	if piece not in range(6) or not can_mend(s,writer) or shards[writer] & (1<<piece): return false
+	shards[writer] |= 1<<piece
+	if shards[writer]==63:
+		tiles |= 1<<writer
+		shards[writer] = 0
+	return true
+
+func restore_shards(s, data: Variant):
+	if not data is Array or data.size()!=9: return
+	for i in 9:
+		if data[i] is int and data[i]>0 and data[i]<63 and can_mend(s,i):
+			shards[i] = data[i]
 
 func set_tile() -> bool:
 	if lamp_guest<0 or tiles & (1<<lamp_guest): return false
 	tiles |= 1<<lamp_guest
+	shards[lamp_guest] = 0
 	return true
 
 func restore_tiles(s, value: Variant):

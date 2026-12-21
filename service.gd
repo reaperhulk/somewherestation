@@ -771,6 +771,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","early_freight",charter.early_freight)
 	if charter.tales.printed:
 		data.set_value("station","lantern_tales",charter.tales.printed)
+	if charter.shards.count(0)<9: data.set_value("station","tile_shards",charter.shards)
 	if charter.tiles:
 		data.set_value("station","lamp_tiles",charter.tiles)
 	if charter.lamp_guest>=0:
@@ -1070,6 +1071,7 @@ func try_restore(path: String) -> int:
 	if guest is int: charter.invite(self,guest)
 	charter.tales.restore(self,data.get_value("station","lantern_tales",0))
 	charter.restore_tiles(self,data.get_value("station","lamp_tiles",0))
+	charter.restore_shards(self,data.get_value("station","tile_shards",[]))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	sundays = preload("res://one_more_place.gd").new()
 	sundays.restore(self,data.get_value("station","sundays",[]))

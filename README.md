@@ -1391,13 +1391,23 @@ After printing a story, choose **Match the music** to help Edith recover a secon
 - **H** reveals the [notes on the left](docs/missing-names.jpg). Compare their height and spacing with the three passenger scores. The notes appear automatically with Sound or Station music off.
 - **P** checks your three names. Edith points out which towns to revisit. A match prints the next issue immediately, and the depot keeps a copy. **Esc** leaves an unfinished puzzle without saving the guesses.
 
-A single night ride and two music puzzles can print all three stories for a passenger. You can still print any issue by taking its trio on the train. Only the ride can earn a lamp tile.
+A single night ride and two music puzzles can print all three stories for a passenger. You can still print any issue by taking its trio on the train. The passenger’s letter includes another way to earn their lamp tile.
 
 ### Postscripts from the passengers
 
 Open any Lantern tale or highlight a title in the index and press **P** for **Postscripts**. Each passenger supplies the last line of three tales. Marta’s page, for example, gathers *A pass for the band*, *The high bed* and *An orchard by rail*. Choose a title to see its stamps or finish the story. **Previous** and **Next** change the writer. **I** or **Esc** returns to the index.
 
 Print all three issues and answer the writer’s window-seat question to receive a letter about what happened afterward. Your original answer determines which of two letters each passenger writes. Existing saves get credit for all printed tales and conversations. Browsing leaves the stamps on your ticket alone.
+
+### The potter’s parcel
+
+When a passenger’s letter arrives and their tile is still missing, choose **Mend the tile** on the [postscript](docs/potter-letter.jpg). The potter has sent six glazed pieces. The pattern depends on the answer you gave that passenger on your first ride together.
+
+Drag a piece from either tray into the [frame](docs/potter-tray.jpg), or click the piece and then its space. On the keyboard, press **1–6** to choose a piece, then **A–F** to place it. The straight edges, gold border and breaks in the glaze give clues. A wrong guess leaves the piece selected. **H** fits the selected piece or helps with the next one.
+
+The game saves [each fitted piece](docs/potter-mending.jpg). Press **Esc** to put the parcel away. You can finish the same tile by inviting the passenger on the night train. Either way, the [finished tile](docs/potter-first.jpg) counts toward the stationmaster’s day off. Mending leaves your lamp invitation and ticket intact.
+
+After **Keep running**, choose **See the tile** on the letter to go straight to that passenger’s place at the [ticket window](docs/potter-together.jpg).
 
 ### The evening edition
 

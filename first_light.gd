@@ -1,7 +1,7 @@
 extends MeshInstance3D
 
 # A ceramic fascia on the ticket counter, above the letter pins.
-const FOCUS := Vector3(-4.621,0.884,4.1)
+const FOCUS := Vector3(-4.621,0.777,4.1)
 const WIDTH := 0.14
 const ART := preload("res://art/first_light.svg")
 var mask := 0
@@ -34,14 +34,14 @@ func mount(s):
 			tool.add_vertex(Vector3(i-4.5+corner.x,0.5-corner.y,0)*WIDTH)
 		for j in [0,1,2,0,2,3]:
 			tool.add_index(i*4+j)
-	# Return the edges to the oak shelf so the tiles have depth in profile.
+	# Return the edges to the bay wall so the tiles have depth in profile.
 	var corners := [Vector3(-0.63,0.07,0),Vector3(0.63,0.07,0),Vector3(0.63,-0.07,0),Vector3(-0.63,-0.07,0)]
 	tool.set_uv(Vector2(0.951,0.055))
 	for i in 4:
 		var a: Vector3 = corners[i]
 		var b: Vector3 = corners[(i+1)%4]
 		tool.set_normal((b-a).cross(Vector3.FORWARD).normalized())
-		for vertex in [a+Vector3.FORWARD*0.022,b+Vector3.FORWARD*0.022,b,a]:
+		for vertex in [a+Vector3.FORWARD*0.156,b+Vector3.FORWARD*0.156,b,a]:
 			tool.add_vertex(vertex)
 		for j in [0,1,2,0,2,3]:
 			tool.add_index(36+i*4+j)

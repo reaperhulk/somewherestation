@@ -270,6 +270,12 @@ A newly printed issue now opens on arrival. The masthead names the passenger who
 
 The campaign check starts this sequence at each of the 27 possible issues. A human playtest should check whether players connect the notes with the names and whether hearing a familiar tune helps them remember who played it.
 
+## What does a letter change at the depot?
+
+Finishing a passenger’s stories added an envelope to the book. Their space on the ticket counter could still be empty, even after they had supplied the ending of three stories. Filling that space meant another night train with that passenger as the lamp guest.
+
+Each completed postscript now offers a parcel from the potter if the writer’s tile is missing. The player can fit the pieces of the same design that a lamp invitation earns. The tile goes straight onto the 3D counter. A passenger who already lit the lamp can show the player that spot from their letter after the dedication. The original route stays open even if the player leaves a tile half finished.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

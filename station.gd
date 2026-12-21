@@ -2004,6 +2004,9 @@ func _unhandled_input(event):
 			if event.keycode==KEY_ESCAPE:
 				desk.mandolin.leave()
 				return
+		if desk.mending and not event.alt_pressed:
+			desk.mending.key(event.keycode)
+			return
 		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
 			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
 			return
@@ -2853,14 +2856,14 @@ func postcard_view():
 	distance = 16.3
 	update_view()
 
-func tile_view():
+func tile_view(chosen := -1):
 	reset_view()
 	var slot: int = maxi(0,service.charter.lamp_guest)
 	for i in 9:
 		if not (service.charter.tiles & (1<<i)):
 			slot = i
 			break
-	desk.guide.select(slot)
+	desk.guide.select(chosen if chosen in range(9) else slot)
 	focus = Tiles.FOCUS
 	distance = 1.4
 	pitch = 0.075

@@ -99,8 +99,15 @@ func run():
 		DirAccess.remove_absolute(slot)
 		press("Read the letter")
 		assert(ui.page=="postscripts")
-		case_key(KEY_ESCAPE)
-		case_key(KEY_ESCAPE)
+		if not take:
+			assert(not s.celebrated and writer==1)
+			press("Mend the tile")
+			for step in 6: case_key(KEY_H)
+			assert(s.charter.tiles==3 and s.charter.lamp_guest==0)
+			press("Back to the dedication ticket")
+		else:
+			case_key(KEY_ESCAPE)
+			case_key(KEY_ESCAPE)
 		assert(ui.page=="finale" and ui.night_picks==seats)
 		press("Ride the night train")
 		game._process(16.1)
