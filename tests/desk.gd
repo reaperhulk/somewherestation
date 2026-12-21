@@ -27,7 +27,7 @@ const LAYOUT := ["scale-first","scale-preview","printing-day","register","market
 const PROFILE_PREFIXES := [
 	"cottonwood-", "evening-", "pinned-", "goods-door", "tag-", "balcony-art-", "windows-",
 	"projected-", "makers-pottery", "coach-emblem", "coach-paint", "glass-door-", "keeper-",
-	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-"
+	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-", "plate-"
 ]
 const PROFILE_VIEWS := [
 	"extended-board", "clinic-tins-4", "school-tins-4",

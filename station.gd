@@ -566,15 +566,29 @@ func branch_line() -> Branch:
 	if east and east.active: return east
 	return bluff if westbound() else null
 
+func plate_view():
+	reset_view()
+	focus = Flats.Lunch.PLATE
+	distance = .72
+	pitch = .49
+	yaw = -.21
+	update_view()
+
 func reading_lunch() -> bool:
-	return not follow and not moving and focus.is_equal_approx(Flats.Lunch.BOOK) and flats and flats.lunch and flats.lunch.recipes>0
+	return not follow and not moving and (focus.is_equal_approx(Flats.Lunch.BOOK) or focus.is_equal_approx(Flats.Lunch.PLATE)) and flats and flats.lunch and flats.lunch.recipes>0
 
 var recipe_press := Vector2.INF
 
 func turn_recipe():
-	if flats.lunch.flip(): desk_sound(LEAF)
+	if flats.lunch.flip():
+		desk_sound(LEAF)
+		flats.lunch.turn.tween_callback(desk.update)
 
 func recipe_hit(pixel: Vector2) -> bool:
+	if focus.is_equal_approx(Flats.Lunch.PLATE):
+		var plate := Flats.Lunch.PLATE
+		var point = Plane(Vector3.UP,plate.y).intersects_ray(camera.project_ray_origin(pixel),camera.project_ray_normal(pixel))
+		return point!=null and point.distance_squared_to(plate)<.162*.162
 	var spine := Flats.Lunch.BOOK
 	var hit = Plane(Vector3.UP,spine.y).intersects_ray(camera.project_ray_origin(pixel),camera.project_ray_normal(pixel))
 	return hit!=null and absf(hit.x-spine.x)<.21 and absf(hit.z-spine.z)<.13
@@ -3342,7 +3356,7 @@ var concert_hint := false
 var puppy_hint := false
 var theatre_hint := false
 var board_hint := false
-var reading_hint := false
+var reading_hint := Vector3.ZERO
 var visitor_hint := false
 var pia_hint := false
 
@@ -3750,8 +3764,9 @@ func update_view():
 		visitor_hint = visiting_child()
 		desk.update()
 		if visitor_hint: flats.lunch.visitor.wave()
-	if reading_hint!=reading_lunch():
-		reading_hint = reading_lunch()
+	var lunch_target := focus if reading_lunch() else Vector3.ZERO
+	if reading_hint!=lunch_target:
+		reading_hint = lunch_target
 		desk.update()
 	if porch_hint!=at_porch():
 		porch_hint = at_porch()

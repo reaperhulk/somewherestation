@@ -35,11 +35,41 @@ func trestle(c: Vector3, width: float, depth: float, height: float):
 	plank(c+Vector3(0,height-.045,0),Vector3(width-.081,.083,depth-.081),"834124")
 	plank(c+Vector3(0,height+.024,0),Vector3(width,.048,depth),"d88038")
 
+const PLATE := BASE+Vector3(-.42,.657,-.081)
+
+# A pair of halves cut on the slant. Each slice shares the table surface.
+# The cut and the outer crust have different finishes, even on one slice.
+func half_slice(c: Vector3, width: float, depth: float, h: float, tag: int, side: int):
+	var x := Vector3.RIGHT*width*side
+	var z := Vector3.BACK*depth*side
+	var loop := [x-z,-x+z,-x-z]
+	var up := Vector3.UP*h
+	var corners := [0,1,2,0,2,3]
+	surface.set_uv(Vector2(-tag,1))
+	for j in [0,1,2]:
+		surface.set_normal(Vector3.UP)
+		surface.add_vertex(c+loop[j]+up)
+	# Only the underside of the bottom slice is exposed.
+	if tag==1:
+		surface.set_normal(Vector3.DOWN)
+		for j in [0,2,1]: surface.add_vertex(c+loop[j])
+	for i in 3:
+		var a: Vector3 = loop[i]
+		var b: Vector3 = loop[(i+1)%3]
+		var quad := [a,b,b+up,a+up]
+		surface.set_normal(Vector3.UP.cross(b-a).normalized())
+		surface.set_uv(Vector2(-tag,-1 if i==0 else 0))
+		for j in corners: surface.add_vertex(c+quad[j])
+
 func sandwich(c: Vector3):
+	surface.set_color(Color.WHITE)
+	for side in [-1,1]:
+		var cut := c-Vector3(.006*side,0,.007*side)
+		half_slice(cut,.068,.082,.024,1,side)
+		half_slice(cut+Vector3.UP*.024,.073,.085,.026,2,side)
+		half_slice(cut+Vector3.UP*.05,.071,.088,.012,3,side)
+		half_slice(cut+Vector3.UP*.062,.068,.082,.026,4,side)
 	surface.set_uv(Vector2.ZERO)
-	for j in 5:
-		plank(c+Vector3.UP*(.011+j*.018),Vector3(.14 if j!=1 else .154,.021,.176),["df933e","91a83d","b33c1b","f3af32","fac975"][j])
-	plank(c+Vector3.UP*.092,Vector3(.125,.004,.158),IVORY)
 
 func cup(c: Vector3, side: int, color: String):
 	lathe(c,[Vector2(.048,0),Vector2(.058,.114),Vector2(.061,.124),Vector2(.052,.124),Vector2(.051,.106),Vector2(0,.106)],[IVORY,color,color,IVORY,"af4811"],14)
@@ -162,6 +192,8 @@ func set_places(n: int, count := 0, pieces := []):
 	if parts: little_chair()
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://gingham.gdshader")
+	paint.set_shader_parameter("crumb",preload("res://art/grit.png"))
+	paint.set_shader_parameter("served",recipes>0)
 	paint.set_shader_parameter("wood",preload("res://art/timber.png"))
 	if recipes: paint.set_shader_parameter("paper",preload("res://art/sandwich_book.svg"))
 	surface.set_material(paint)

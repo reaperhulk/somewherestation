@@ -25,14 +25,15 @@ func run():
 	for tier in [1,0,2]:
 		game.quality = tier
 		game.configure()
-		for shot in ["plain","table","red","silver","school","turn","dusk","wide"]:
+		for shot in ["plain","table","red","silver","school","plate","turn","dusk","wide"]:
 			if tier!=1 and shot in ["silver","school","dusk"]: continue
 			game.evening = 1. if shot=="dusk" else 0.
 			game.lighting()
 			var count := ["plain","red","silver","school"].find(shot)
 			game.flats.set_lunch(3,3 if count<0 else count)
 			var table = game.flats.lunch
-			if shot in ["plain","table","wide"]:
+			if shot=="plate": game.plate_view()
+			elif shot in ["plain","table","wide"]:
 				game.lunch_view()
 				if shot=="wide":
 					game.distance = 25.

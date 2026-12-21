@@ -47,7 +47,7 @@ func valid(row: Variant) -> bool:
 	if row[0]==0 and row[1].is_equal_approx(preload("res://penny_whistle.gd").FOCUS): minimum = .30
 	if row[0]==0 and reading_target(row[1]).y==3: minimum = .61
 	if row[0]==20: minimum = .60
-	if row[0]==0 and row[1].is_equal_approx(preload("res://sunday_table.gd").BOOK): minimum = .55
+	if row[0]==0 and (row[1].is_equal_approx(preload("res://sunday_table.gd").BOOK) or row[1].is_equal_approx(preload("res://sunday_table.gd").PLATE)): minimum = .55
 	if absf(row[2])>3.142 or row[3]<0 or row[3]>1.3 or row[4]<minimum or row[4]>174: return false
 	return row[5] is int and (row[5] in range(3) if row[0]==7 else row[5]==-1)
 
@@ -97,6 +97,7 @@ func caption(row: Array) -> String:
 		elif at.is_equal_approx(preload("res://ortega_home.gd").CENTER): name_text = "Ortega home"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
+		elif at.is_equal_approx(preload("res://sunday_table.gd").PLATE): name_text = "Sunday plate"
 		elif at.is_equal_approx(preload("res://sunday_table.gd").BOOK): name_text = "Sandwich book"
 		elif at.is_equal_approx(preload("res://sunday_table.gd").SMALL): name_text = "Little chair"
 		elif at in preload("res://sunday_table.gd").VIEWS: name_text = "Sunday lunch"

@@ -2,6 +2,8 @@ shader_type spatial;
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform sampler2D paper : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 leaf;
+uniform sampler2D crumb : filter_linear_mipmap, repeat_enable;
+uniform bool served;
 varying vec3 local;
 varying vec3 face;
 
@@ -35,7 +37,43 @@ void vertex() {
 void fragment() {
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = .58;
-	if (UV.x>1.5) {
+	if (UV.x<-.5) {
+		// The slice tags share one material with the turning book. Until
+		// the first trip, the counter serves a plain house sandwich.
+		vec2 st = face.y>.5 ? local.xz : vec2(local.x-local.z,local.y);
+		vec3 fleck = texture(crumb,st*1.63).rgb;
+		float toast = texture(crumb,st*.29).r;
+		float page = served ? leaf.x : -1.;
+		float layer = -UV.x;
+		if (layer<1.5 || layer>3.5) {
+			vec3 bread = vec3(.94,.66,.32);
+			if (page==0.) bread = vec3(.78,.43,.17);
+			if (page==1.) bread = vec3(1.,.61,.08);
+			if (page==2.) bread = vec3(.35,.145,.054);
+			if (UV.y<-.5) bread = mix(bread,vec3(1.,.78,.41),.48);
+			else if (UV.y<.5) bread *= vec3(.6,.39,.25);
+			else if (layer>3.5 && served) {
+				vec2 d = abs(vec2(abs(local.x)-.42,local.z+.081));
+				float edge = smoothstep(.054,.077,max(d.x,d.y*.83));
+				bread *= mix(vec3(1.),vec3(.55,.30,.14),edge);
+			}
+			ALBEDO = bread*(.17+fleck.r*.86+toast*.7);
+			ROUGHNESS = .92;
+		} else if (layer<2.5) {
+			ALBEDO = vec3(.61,.09,.025);
+			if (page==0.) ALBEDO = mix(vec3(.65,.123,.11),vec3(1.,.59,.43),smoothstep(.64,.84,toast));
+			if (page==1.) ALBEDO = vec3(1.,.42,.038);
+			if (page==2.) ALBEDO = mix(vec3(.99,.8,.54),vec3(.99,.43,.02),smoothstep(.48,.55,toast));
+			ALBEDO *= .63+.67*fleck.g;
+		} else {
+			ALBEDO = vec3(.31,.49,.043);
+			if (page==0.) ALBEDO = vec3(.96,.47,.009);
+			if (page==1.) ALBEDO = vec3(.19,.32,.022);
+			if (page==2.) ALBEDO = vec3(.65,.036,.009);
+			ALBEDO *= .45+fleck.r;
+			ROUGHNESS = .32;
+		}
+	} else if (UV.x>1.5) {
 		bool back = UV.x>3.5;
 		float page = (back || (UV.x<2.5 && local.x>0. && leaf.z>0.)) ? leaf.y : leaf.x;
 		vec2 st = vec2(.5+(back ? -local.x : local.x)/.4,.5+local.z/.24);

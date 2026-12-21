@@ -890,6 +890,34 @@ func check_sandwiches():
 		case_key(KEY_1)
 	assert(not book.solved() and ui.page=="sandwich")
 	await capture("sandwich-final")
+	press("See the plate")
+	var setting = game.flats.lunch
+	var plated = setting.mesh
+	var shot = game.view_book.snapshot(game)
+	assert(game.view_book.valid(shot) and game.view_book.caption(shot).begins_with("Sunday plate"))
+	game.view_book.slots[1] = shot
+	game.lunch_view()
+	game.view_book.recall(1,game)
+	assert(game.reading_lunch() and game.focus.is_equal_approx(setting.PLATE))
+	for recipe in [2,0,1]:
+		assert(setting.spread==recipe and plated==setting.mesh)
+		assert(book.recipe(recipe) in ui.instruction.text)
+		assert(setting.mesh.surface_get_material(0).get_shader_parameter("served"))
+		await capture("plate-%d"%recipe)
+		if recipe==0:
+			var click := InputEventMouseButton.new()
+			click.position = game.camera.unproject_position(setting.PLATE)
+			click.button_index = MOUSE_BUTTON_LEFT
+			assert(game.recipe_hit(click.position))
+			for down in [true,false]:
+				click.pressed = down
+				game._unhandled_input(click)
+		else: case_key(KEY_SPACE)
+		assert(setting.turn.is_running())
+		setting.turn.custom_step(.7)
+	assert(setting.spread==2)
+	case_key(KEY_U)
+	assert(ui.page=="sandwich")
 	press("Read at the table")
 	var table = game.flats.lunch
 	assert(game.reading_lunch() and "Space to turn" in ui.instruction.text)

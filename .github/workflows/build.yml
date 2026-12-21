@@ -189,6 +189,7 @@ jobs:
             build/survey-*.png
             build/tin-dock.png
             build/ortega-*.png
+            build/plate-[012].png
             build/inscription.png
             build/complete-*.png
             build/isolated-*.png

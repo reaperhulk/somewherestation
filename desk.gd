@@ -605,6 +605,8 @@ func update():
 		hint = "Sunday lunch    •    Space to wave again    /    U for The little chair"
 	if game.reading_lunch():
 		hint = "The sandwich book    •    "+("Click or Space to turn    /    " if game.flats.lunch.recipes>1 else "")+"U for recipes"
+		if game.focus.is_equal_approx(game.Flats.Lunch.PLATE):
+			hint = s.packing.book.recipe(game.flats.lunch.spread)+("    /    Click or Space for next" if game.flats.lunch.recipes>1 else "")+"    /    U for recipes"
 	if game.bluff and game.bluff.home and not game.moving and game.focus.is_equal_approx(game.Bluff.Ortega.CENTER):
 		hint = ["Ortega home    •    Bring the family and roofing tin to Red Bluff.",
 			"Elena set a bucket under the gap. Send roofing tin to Red Bluff.",
