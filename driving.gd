@@ -1,7 +1,7 @@
 extends PanelContainer
 
 # The engine can roll along the shared approach before we commit the
-# manifest. Once the route locks, the usual dispatch owns all rewards.
+# manifest. Dispatch owns booked fares. The driver earns transfers at the stop.
 const TIP := 4
 const LIMIT := 6.4
 const TOLERANCE := .82
@@ -25,6 +25,9 @@ var crew_braking := false
 var waiting := 0.
 var line
 var destination := "Depot"
+const Flags = preload("res://flag_stops.gd")
+var flags := Flags.new()
+var pass_button: Button
 var rider: Button
 const Cast = preload("res://seed_cast.gd")
 var seed_button: Button
@@ -110,6 +113,7 @@ func choose(index: int):
 
 func launch():
 	junction = false
+	var calls := Flags.offers(game.service,game.service.manifest)
 	for b in buttons.get_children():
 		buttons.remove_child(b)
 		b.queue_free()
@@ -143,6 +147,11 @@ func launch():
 	if not game.desk.actions[0].disabled:
 		add_key(game.desk.actions[0].text,visit)
 		rider = buttons.get_child(-1)
+	if not line and calls:
+		flags.calls = calls
+		flags.install(game)
+		add_key("",pass_flag)
+		pass_button = buttons.get_child(-1)
 	add_key("Q    Seeds",sow)
 	seed_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
@@ -160,6 +169,7 @@ func sow():
 func set_lever(value: int):
 	if waiting>0. or crew_braking: return
 	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
+	if value==Lever.POWER: flags.picked = ""
 	lever = value
 	for i in 3:
 		buttons.get_child(i).modulate = Color("ffce78") if i==lever else Color.WHITE
@@ -189,6 +199,7 @@ func handle(event):
 	else:
 		match event.keycode:
 			KEY_Q: sow()
+			KEY_2: pass_flag()
 			KEY_1: visit()
 			KEY_UP: set_lever(Lever.POWER)
 			KEY_RIGHT: set_lever(Lever.COAST)
@@ -201,6 +212,7 @@ func delegate():
 	else: finish()
 
 func finish():
+	if flags.markers: flags.markers.queue_free()
 	game.driver = null
 	game.desk.controls.show()
 	game.desk.update()
@@ -234,6 +246,16 @@ func approach(delta: float):
 	launch()
 	if automatic: finish()
 
+func pass_flag():
+	if not flags.calls: return
+	flags.lower(flags.calls.front().side,false)
+	flags.calls.pop_front()
+	if not flags.calls: pass_button.hide()
+	instruments()
+
+func aim_distance() -> float:
+	return target if not flags.calls else flags.calls[0].at
+
 func advance(delta: float) -> float:
 	if cast_seeds:
 		cast_seeds.advance(delta)
@@ -258,13 +280,22 @@ func advance(delta: float) -> float:
 		return clock
 	# Give the player time to line up the brake without a reflex test.
 	if lever!=Lever.BRAKE and speed>0.:
-		var gap := target-metres-speed*speed/(2.*resistance)
+		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
 	var a: float = [1.65,-.44,-resistance][lever]
 	var next := clampf(speed+a*delta,0.,LIMIT)
 	var changing := (next-speed)/a
 	metres += (speed+next)*.5*changing+next*(delta-changing)
 	speed = next
+	if flags.calls:
+		var gap := aim_distance()-metres
+		if gap-speed*speed/(2.*resistance)<-TOLERANCE:
+			pass_flag()
+		elif speed==0. and absf(gap)<=TOLERANCE and lever==Lever.BRAKE:
+			if flags.collect(game.service):
+				game.engine_bell.pull(true)
+				game.store_progress()
+				pass_button.hide()
 	var remaining := target-metres
 	if remaining>0. and remaining-speed*speed/(2.*resistance)<-TOLERANCE:
 		# Keep the second platform playable after the crew rescues the first.
@@ -309,13 +340,22 @@ func unload(result: String):
 	report.text = "Next stop    /    "+second_town
 
 func instruments():
-	var left := target-metres
+	var left := aim_distance()-metres
 	var stop := speed*speed/(2.*resistance)
 	var aim := left-stop
 	label.text = destination+"    /    Brake when the diamond reaches gold    •    +$%d"%TIP
 	if speed==0. and lever!=Lever.POWER: label.text = "Stopped short    /    Power to roll closer"
 	elif absf(aim)<=TOLERANCE: label.text = "On target    /    Hold the brake" if lever==Lever.BRAKE else "On target    /    Brake now"
 	elif aim<0.: label.text = "Running long    /    Brake now"
+	if flags.calls:
+		var call: Dictionary = flags.calls.front()
+		var place: String = game.service.TOWNS[call.town]
+		var action := "Brake for " if aim>TOLERANCE else ("Hold for " if lever==Lever.BRAKE else "Brake now for ")
+		if speed==0.: action = "Power toward "
+		label.text = Flags.PLACES[call.side]+"    /    "+action+call.load+"    •    "+place+" stamp"
+		pass_button.text = "2    Pass for\n"+(game.service.TOWNS[flags.calls[1].town] if flags.calls.size()>1 else "Depot")
+	elif flags.picked and speed==0. and lever==Lever.BRAKE:
+		label.text = flags.picked+"    /    ↑ to depart"
 	report.text = "%s    •    %.1f yd/s    •    %.1f yd left"%[["Power","Coast","Brake"][lever],speed,left]
 	scale_line.show_stop(left,stop)
 

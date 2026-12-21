@@ -94,6 +94,16 @@ Build the freight office after your first run. Press **Shift 2** at the station 
 
 Send all six and press **T** to see the [brass engine on the freight office](docs/ready-brass.jpg). The later switching yard has its own longer puzzles.
 
+### One spare compartment
+
+Try a split ticket on day one. Book **Marta for Red Bluff** and **fence posts for Cottonwood**. Press **4** to drive the local. Your two paid bookings are safe. Along the way there's room for one extra pickup.
+
+- At the [wagon landing](docs/flag-wagon.jpg), press **Space** as the white diamond reaches gold. Come to a stop to load survey stakes. Marta can mark out the canyon road today.
+- Keep rolling or press **2** to pass the wagon. Brake at the [stage road](docs/flag-stage.jpg) to take Tomás and the ranch hands to their fence posts. Cottonwood gets its corral instead.
+- **↑** gets you moving again. Brake once more at the depot for the usual smooth stop tip. Look in the log for the transfer and in Town for the next request.
+
+Only local drives with different towns and a fresh half of a request get these stops. An existing half still waits for its matching ticket. Taking a branch for a lamp and running the local for a pickup can lead to different building plans. A missed flag leaves the ordinary deliveries intact.
+
 ### The wildflower bank
 
 Book both cars and press **Q** to depart with a packet of seeds. At the creek switch, choose your line first. You can also choose **Seeds** just after taking the controls in Drive. The passengers bring poppies from Red Bluff, sunflowers from Cottonwood or blue flax from Silver Bend.

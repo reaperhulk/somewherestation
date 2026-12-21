@@ -42,6 +42,7 @@ const STORED := [
 ]
 
 var held := [EMPTY,EMPTY,EMPTY]
+var stage_guests := 0
 
 func waiting() -> int:
 	return 3-held.count(EMPTY)

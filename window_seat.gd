@@ -100,7 +100,14 @@ func restore(s, data: Variant):
 		var stamp: int = s.charter.dates[i]
 		if day and ((stamp>0 and day!=stamp) or (stamp<0 and day> -stamp)):
 			continue
-		if day and (day in days or (i%3 and day<=absi(s.charter.dates[i-1]))):
+		if day and day in days:
+			# A stage transfer can share a date with one paid coach.
+			var first := days.find(day)
+			var flags: int = s.charter.stage_guests
+			var extra := i if flags & (1<<i) else first
+			if days.count(day)>1 or not (flags & (1<<extra)) or s.charter.dates[extra]!=day or first/3==i/3:
+				continue
+		if day and i%3 and day<=absi(s.charter.dates[i-1]):
 			continue
 		days[i] = day
 		choices[i] = pick

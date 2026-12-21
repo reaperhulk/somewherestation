@@ -72,6 +72,14 @@ A six-patch bank needs only four trips to attract three butterflies. Red, yellow
 
 Test whether a new player spots the connection to passenger tickets and chooses a destination for its seeds. Watch for a player revisiting the bank on their own. Once all three butterflies arrive, this is a keepsake. It leaves the longer question of what makes a repeat trip to an already finished town interesting.
 
+## The first drive can change a town
+
+The original day-one Red Bluff coach and Cottonwood freight earned no stamp. Now that same manifest has three outcomes in Drive. Brake at the wagon to finish the canyon road, pass it and stop at the stage to finish the corral, or carry the two half orders as before. All three pay the same booked fare. A transfer brings the new request forward, changing the next store order and sometimes opening a line.
+
+The player can read the next load and its destination in the cab. Passing the first flag commits the train to giving up that pickup. The second flag lowers when the spare compartment is used. The game records the extra delivery only once the train has stopped within the marked distance. A player who takes the crew option can still play the full charter. Base fares and reserved loads are credited when the route locks.
+
+Playtest whether a player can describe what they gave up and why. Check whether they plan a split ticket intentionally once they understand the choice, especially when the alternative is a branch lamp.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

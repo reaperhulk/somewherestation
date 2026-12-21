@@ -670,6 +670,11 @@ func update():
 		hint = "Wildflowers    •    %d / 3 butterflies    /    Pair different colors to attract visitors."%(3-game.wildflowers.pairs.count(-1))
 	elif not game.moving and s.done==3 and game.Driving.available(s) and s.level<2 and not s.siding.pay(s,s.manifest[1]):
 		hint = "4 to drive    •    Q to scatter "+game.Bank.NAMES[s.manifest[0]].to_lower()+" from the coach    •    3 for the tender"
+		var flags: Array = game.Driving.Flags.offers(s,s.manifest) if game.Driving.route(s)=="Depot" else []
+		if flags:
+			var stops := PackedStringArray()
+			for call in flags: stops.append(s.TOWNS[call.town])
+			hint = "4 to drive    •    Stop for one extra pickup    /    "+" or ".join(stops)+" stamp"
 	instruction.text = hint
 	for i in 3:
 		actions[i].disabled = game.moving
