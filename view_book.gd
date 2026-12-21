@@ -2,6 +2,7 @@ extends RefCounted
 
 # Camera preferences are independent of railway time, lighting and bookings.
 # Follow shots keep their local angles so they can be recalled on any curve.
+const Ortega = preload("res://ortega_home.gd")
 const Tram = preload("res://arroyo_tram.gd")
 const WORKS_FOCUS := Vector3(32.7,-.29,-5.5)
 const PLAYERS_FOCUS := Vector3(23.72,.62,.86)
@@ -94,7 +95,9 @@ func caption(row: Array) -> String:
 		elif at==preload("res://ride_map.gd").LIFT: name_text = "Silver Bend lift"
 		elif at==Tram.FOCUS or at.is_equal_approx(Vector3(clampf(at.x,Tram.THERE.x,Tram.HERE.x),Tram.HERE.y,Tram.HERE.z)+Tram.LOOK):
 			name_text = "Arroyo tram"
-		elif at.is_equal_approx(preload("res://ortega_home.gd").CENTER): name_text = "Ortega home"
+		elif at.is_equal_approx(Ortega.CENTER): name_text = "Ortega home"
+		elif at.is_equal_approx(Ortega.SITE+Ortega.STEP): name_text = "Elena’s step"
+		elif at.is_equal_approx(Ortega.SITE+Ortega.STOVE): name_text = "Elena’s kitchen"
 		elif at.x< -16: name_text = "Red Bluff"
 		elif at.x< -8: name_text = "Creek"
 		elif at.is_equal_approx(preload("res://sunday_table.gd").PLATE): name_text = "Sunday plate"

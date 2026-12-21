@@ -1068,6 +1068,16 @@ func trade_view(i := -1):
 	yaw = PI-.23 if i>=0 else PI-.055
 	update_view()
 
+func ortega_tile_view():
+	reset_view()
+	var step: bool = service.seats.choices[1]==0
+	focus = Bluff.Ortega.SITE+(Bluff.Ortega.STEP if step else Bluff.Ortega.STOVE)
+	distance = 2.72
+	pitch = .79 if step else .034
+	yaw = -.21 if step else -.05
+	update_view()
+	desk.update()
+
 func ortega_view():
 	reset_view()
 	focus = Bluff.Ortega.CENTER

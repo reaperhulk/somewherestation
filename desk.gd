@@ -622,6 +622,11 @@ func update():
 			"Elena set a bucket under the gap. Send roofing tin to Red Bluff.",
 			"The tin is here. Bring the Ortega family to Red Bluff.",
 			"Elena Ortega    •    “We kept the bucket. Now it holds peaches.”"][game.bluff.home.stage]
+	if game.bluff and game.bluff.home and not game.moving:
+		if game.bluff.home.tile==0 and game.focus.is_equal_approx(game.Bluff.Ortega.SITE+game.Bluff.Ortega.STEP):
+			hint = "Elena’s blue tile    •    “He still leaves room for the dog.”"
+		elif game.bluff.home.tile==1 and game.focus.is_equal_approx(game.Bluff.Ortega.SITE+game.Bluff.Ortega.STOVE):
+			hint = "Elena’s blue tile    •    “A piece of Tucson sky, right above my stove.”"
 	var assignment: int = game.homework_at()
 	if assignment>=0:
 		hint = s.TOWNS[assignment]+" homework    •    1–3 to visit    /    Return for lessons"
@@ -1480,6 +1485,13 @@ func open(which: String):
 			sheet.add_child(destinations)
 			button(destinations,"Visit Red Bluff",view.bind(game.west_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(destinations,"Ortega home",view.bind(game.ortega_view)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if s.seats.available(s,1):
+				if s.seats.choices[1]<0:
+					button(destinations,"Sit with Elena",visit_seat.bind(1),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				else:
+					button(destinations,"See Elena’s tile",view.bind(game.ortega_tile_view),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if s.tags.available(s,1) and s.tags.choices[1]<0:
+				button(destinations,"Tin scraps",read_tag.bind(1),RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(destinations,"See the whole railway",view.bind(game.whole_line)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button(sheet,"Back to the local train",close,INK)
 		"options":
@@ -2556,6 +2568,7 @@ func home_note_button(i: int):
 
 func mark_tag(pick: int):
 	if page!="freight_tag" or not s.tags.choose(s,tag_index,pick): return
+	if tag_index==1 and game.bluff: game.bluff.settle_home(s,game.evening)
 	game.desk_sound(game.CHECK_MARK if pick==0 else game.LOOP_MARK)
 	open("freight_tag")
 	game.store_progress()
@@ -2595,6 +2608,7 @@ func leave_seat():
 func share_seat(pick: int):
 	if page!="seat" or not s.seats.choose(s,seat_index,pick):
 		return
+	if seat_index==1 and game.bluff: game.bluff.settle_home(s,game.evening)
 	game.play_effect(preload("res://audio/clack.wav"))
 	open("seat")
 	game.store_progress()
@@ -2674,6 +2688,8 @@ func window_seat():
 	else:
 		label(sheet,story[1][pick],19,GREEN,true)
 		copy(book.outcome(i))
+		if i==1 and (game.moving or not game.bluff):
+			label(sheet,"Visit the tile on the Red Bluff line    /    6 at the station" if game.bluff else "Open the General Store to visit Elena’s home.",16,GREEN,true)
 		if first_ride:
 			button(sheet,"Return to the reunion" if date else "Plan a reunion",switch_ride)
 		elif ticket:
@@ -2681,9 +2697,13 @@ func window_seat():
 				copy("Finish the donated trip before inviting a passenger back.")
 			else:
 				button(sheet,"Preview reunion    /    "+town+" passengers    •    "+s.TOWNS[i%3]+" freight",preview_route.bind(i),RED)
+	if i==1 and pick>=0 and game.bluff and not game.moving and not ticket:
+		button(sheet,"See Elena’s tile",view.bind(game.ortega_tile_view),RED)
 	if not ticket: home_note_button(i)
 	var back := "Back to the train"
-	if seat_return=="answer":
+	if seat_return=="west":
+		back = "Back to Red Bluff"
+	elif seat_return=="answer":
 		back = "Back to the letter"
 	elif seat_return=="note_index":
 		back = "Back to passenger notes"
@@ -2773,6 +2793,7 @@ func counter_tile():
 
 func choose_tile(i: int, pick: int):
 	if page!="tile" or guide.selected!=i or not s.seats.choose(s,i,pick): return
+	if i==1 and game.bluff: game.bluff.settle_home(s,game.evening)
 	game.play_effect(preload("res://audio/clack.wav"))
 	open("tile")
 	game.store_progress()

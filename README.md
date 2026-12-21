@@ -1001,6 +1001,16 @@ All six town orders work. The last town binds the depot copy. Reopen the sketchb
 
 Choose **See the depot copy** in the bound book or cycle through the depot views with **D**. The book rests on the second barrel by the ticket bay. Look for a red cover from Red Bluff, orchard green from Cottonwood or clinic blue from Silver Bend. The three gold-framed paintings follow your page order. Click a painting or use **Left**, **Right** and **Return** to read the original freight tag. **Esc** returns to that painting.
 
+### Elena’s blue tile
+
+On the second Red Bluff passenger job, sit with Elena and choose where her son’s tile belongs. Take the matching freight job to decide what to make from the leftover tin. The two decisions are independent, and the family can arrive before the tin. The roof work appears once both are home.
+
+At the station press **6** after opening the General Store. **Sit with Elena** and **Tin scraps** let you catch up on unanswered questions once their car has arrived. **See Elena’s tile** brings the camera to the step or the kitchen. **Ortega home** shows the whole porch. Look for a blue stripe on the jug beneath the gutter or a copper rooster pointing west. At dusk you can [see the fire through the iron grate](docs/elena-stove.jpg).
+
+![Two visits to the Ortega house with different passenger and freight decisions](docs/elena-house.jpg)
+
+Existing saves use the answers you already gave. Read the matching letter in **Shift + Y → Passenger notes**.
+
 ### Take a window seat
 
 During each of the nine charter passenger journeys, press **1** or choose **Window seat** to sit beside a traveler. The train pauses while you read. Help Marta trace the pass on her map, offer Ben some advice about horses or coax a first solo from a young cornet player. Pick one of two responses to keep that memory, or press **Esc** to carry on without choosing. Neither response changes the fare or stamps.
@@ -2566,6 +2576,8 @@ To save the paired schoolhouse views and check both passes, run
 ```sh
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration --school
 ```
+
+In the finished Ortega home view at 1280 × 720, Godot 4.8 Forward+ on Linux llvmpipe reported 25 visible and 6 shadow draws before and after adding the family’s choices. Visible primitives went from 45,722 to 46,166 for the step and gutter or 46,518 for the kitchen and rooster. Shadow primitives went from 9,646 to 9,910 or 10,082 respectively. The additions share the house’s existing batches. These are scene counts for one camera, with no implication for frame rates on Apple Silicon.
 
 The [Ortega porch and Sunday lunch at Cider Flats](docs/supper-shadows.jpg) now use the schoolhouse shadow ranges. When you orbit the table, distant shadows can fade sooner. Pulling back beyond 7.5 units or following the train restores the valley range.
 

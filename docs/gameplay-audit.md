@@ -102,6 +102,12 @@ The first Cottonwood coach with Silver Bend freight gives a useful test. A caref
 
 The integration test follows all four exchanges, reloads between runs, checks both single routes, then earns a second load at Red Bluff while carrying the last Cottonwood guests. It checks the rules. A human playtest still needs to establish whether the choice is worth thinking about and whether the second stop feels different enough.
 
+## Finding a passenger’s answer in town
+
+The Ortegas’ four letters described a house that looked the same for every answer. Elena’s seat and the roofing shipment now each change the model. The Red Bluff page offers questions the player skipped aboard, then lets them look through the window or down at the step. The family can put down the tile before they have a full roof. The tinsmith needs both the family and the tin.
+
+Try a split delivery. Can a player recognize their house from the passing train, come back to see the second change, and connect it to the letter without reading instructions? The test reloads all four combinations. Visibility from a moving coach and the appeal of revisiting the house still need a player’s judgment.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

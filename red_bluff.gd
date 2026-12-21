@@ -209,7 +209,7 @@ const Ortega = preload("res://ortega_home.gd")
 var home: Ortega
 
 func settle_home(s,evening: float):
-	if home and home.stage==Ortega.progress(s): return
+	if home and home.stage==Ortega.progress(s) and home.tile==s.seats.choices[1] and home.tinwork==s.tags.choices[1]: return
 	if home: home.free()
 	home = Ortega.new()
 	add_child(home)

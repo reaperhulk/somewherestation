@@ -174,7 +174,7 @@ func run():
 
 # The dummy rendering server does not retain MultiMesh transforms.
 func check_ortega():
-	var slot := "user://ortega-test.cfg"
+	var slot := "user://ortega-test-%d.cfg"%OS.get_process_id()
 	case_key(KEY_6)
 	press("Ortega home")
 	assert(game.view_book.caption(game.view_book.snapshot(game)).begins_with("Ortega home"))
@@ -201,7 +201,9 @@ func check_ortega():
 		game.bluff.settle_home(resumed,game.evening)
 		assert(game.bluff.home==house and house.visible)
 		await capture(["","ortega-family","ortega-tin","ortega-home"][expected])
-		if expected!=3:
+		if expected==3:
+			await check_tinwork(town,slot)
+		else:
 			assert(resumed.book_pair(pair[1],pair[0]) and resumed.serve(2) and resumed.dispatch(game.Bluff.eligible(resumed))>0)
 			assert(game.Bluff.Ortega.progress(resumed)==resumed.charter.COMPLETE)
 	DirAccess.remove_absolute(slot)
@@ -209,6 +211,50 @@ func check_ortega():
 	ui.controls.show()
 	game.reset_view()
 	game.update_view()
+
+func check_tinwork(town,slot: String):
+	var original = game.service
+	for version in 4:
+		var pick := version%2
+		var tin := pick if version<2 else 1-pick
+		assert(town.save_game(slot,1)==OK)
+		var resumed = preload("res://service.gd").new()
+		assert(resumed.restore(slot)==1)
+		game.bluff.settle_home(resumed,game.evening)
+		game.service = resumed
+		ui.s = resumed
+		ui.controls.show()
+		case_key(KEY_6)
+		press("Sit with Elena")
+		press(resumed.seats.STORIES[1][1][pick])
+		assert(game.bluff.home.tile==pick)
+		if version==1:
+			await capture("ortega-reply")
+			case_key(KEY_ESCAPE)
+			assert(ui.page=="west")
+			await capture("ortega-visit")
+		press("See Elena’s tile")
+		assert(ui.page=="")
+		assert(game.focus==game.Bluff.Ortega.SITE+(game.Bluff.Ortega.STEP if pick==0 else game.Bluff.Ortega.STOVE))
+		ui.controls.hide()
+		var snapshot: Array = game.view_book.snapshot(game)
+		assert(game.view_book.valid(snapshot) and game.view_book.caption(snapshot).begins_with("Elena’s"))
+		if version<2: await capture("ortega-step" if pick==0 else "ortega-stove")
+		ui.controls.show()
+		case_key(KEY_6)
+		press("Tin scraps")
+		press(resumed.tags.TAGS[1][tin+1])
+		assert(game.bluff.home.tinwork==tin and ui.HomeNote.ready(resumed,1))
+		press("Visit the Ortegas")
+		assert(game.focus==game.Bluff.Ortega.CENTER)
+		assert(resumed.save_game(slot,1)==OK)
+		var loaded = preload("res://service.gd").new()
+		assert(loaded.restore(slot)==1)
+		game.bluff.settle_home(original,game.evening)
+		game.bluff.settle_home(loaded,game.evening)
+		assert(game.bluff.home.tile==pick and game.bluff.home.tinwork==tin)
+	game.service = original
+	ui.s = original
 
 func check_cables(lift):
 	var original: float = lift.height
