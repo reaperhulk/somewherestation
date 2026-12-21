@@ -276,6 +276,12 @@ Finishing a passenger’s stories added an envelope to the book. Their space on 
 
 Each completed postscript now offers a parcel from the potter if the writer’s tile is missing. The player can fit the pieces of the same design that a lamp invitation earns. The tile goes straight onto the 3D counter. A passenger who already lit the lamp can show the player that spot from their letter after the dedication. The original route stays open even if the player leaves a tile half finished.
 
+## Can I see what I am choosing on the first drive?
+
+The train stopped for a decision while the wagon was still a small box on the far side of the board. The lookout showed Tomás up close, so the two choices were hard to compare. Every freight offer showed the same crate.
+
+The first pause now frames Marta’s survey stakes on a hand truck at the landing. The lookout and the second braking point both show Tomás beside his bags. Click the person or the stakes to choose, or keep using the brake key. The same nine loads appear at the wagon and on the depot ramp. Later drives keep the moving approach so players can judge their own braking distance.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

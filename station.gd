@@ -3849,7 +3849,13 @@ func update_view():
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var view_distance := distance
-	if driver and driver.scouting:
+	if driver and driver.inspecting() and not driver.at_stage():
+		var wagon: Node3D = driver.flags.wagon
+		focus = wagon.transform*Vector3(0,1.09,-.55)
+		heading = wagon.rotation.y-2.30
+		elevation = .365
+		view_distance = 4.86
+	elif driver and driver.inspecting():
 		var post: Node3D = driver.flags.stage_post
 		focus = post.transform*Vector3(0,1.05,.03)
 		heading = post.rotation.y-1.22
@@ -4045,7 +4051,7 @@ func update_view():
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
 	if driver and driver.peaches: camera.v_offset = -view_distance*.067
 	elif site_work is WireVisit or site_work is RainVisit or site_work is FountainVisit: camera.v_offset = -view_distance*.084
-	elif driver and driver.scouting: camera.v_offset = -view_distance*.084
+	elif driver and driver.inspecting(): camera.v_offset = -view_distance*.084
 	elif driver and coach_shot>=0: camera.v_offset = -view_distance*(.082 if coach_shot==0 else .058)
 	if desk.controls.visible and (paper_hint or timetable_hint or rod_view in [3,5]): camera.v_offset = -view_distance*.029
 	if desk.controls.visible and concert_hint: camera.v_offset = view_distance*.016

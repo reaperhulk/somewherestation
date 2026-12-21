@@ -53,6 +53,7 @@ const Model = preload("res://model.gd")
 var markers: Node3D
 var posts := {}
 var stage_post: Node3D
+var wagon: Node3D
 var bounce: OmniLight3D
 var guest: Model
 var sleeves := []
@@ -98,6 +99,13 @@ func waiting_guest(luggage, i: int):
 	guest.rotation.y = -1.02
 	var coat: String = ["8a4924","913e36","40526a","456449","243d5c","bd7027","ae211e","415464","eee1cf"][i]
 	guest.figure(Vector3.ZERO,coat,"f0c673","b5794b",1.06,i in [0,1,2,4,5,8],"291914",sleeves)
+	if i==3:
+		guest.tailor(Vector3.ZERO,1.06,"291914",1)
+		guest.part(Vector3(0,.439,0),Vector3(.315,.05,.255),"5f3221",Vector3.ZERO,1)
+		guest.part(Vector3(0,.439,.133),Vector3(.068,.04,.015),guest.BRASS)
+		for side in [-1,1]:
+			guest.part(Vector3(side*.079,.55,.113),Vector3(.03,.284,.014),"6e3f26",Vector3(.03,side*.32,-side*.09))
+			guest.part(Vector3(side*.07,.483,.125),Vector3(.036,.041,.012),guest.BRASS)
 	guest.finish(true)
 
 func install(game):
@@ -111,12 +119,18 @@ func install(game):
 		post.part(Vector3(0,.31,0),Vector3(.19,1.21,.19),"654630")
 		post.part(Vector3(0,1.36,0),Vector3(.103,1.71,.103),"eed9ac")
 		post.part(Vector3(0,2.24,0),Vector3(.153,.083,.153),post.BRASS)
-		post.part(Vector3(0,.26,-.54),Vector3(.75,.16,1.48),"855532")
+		# Individual boards and runners share the existing box batch.
+		var length := 2.115 if call.side==1 else 1.48
+		var planks := 10 if call.side==1 else 7
+		var gap := length/planks
+		for i in planks:
+			post.part(Vector3(0,.301,-1.28+gap*(i+.5)),Vector3(.75,.078,gap-.006),"a96b3a" if i%3 else "92552b")
+		for side in [-1,1]:
+			post.part(Vector3(.27*side,.22,-1.28+length*.5),Vector3(.11,.084,length-.047),"633d28")
 		for z in [-1.13,.05]:
-			post.part(Vector3(0,.01,z),Vector3(.56,.47,.154),"422d21")
+			post.part(Vector3(0,-.15,z),Vector3(.56,.66,.154),"422d21")
 		if call.side==1:
-			post.part(Vector3(0,.26,.517),Vector3(.75,.16,.636),"855532")
-			post.part(Vector3(0,.01,.68),Vector3(.56,.47,.154),"422d21")
+			post.part(Vector3(0,-.15,.68),Vector3(.56,.66,.154),"422d21")
 		post.finish()
 		var flag := Model.new()
 		post.add_child(flag)
@@ -130,10 +144,18 @@ func install(game):
 			flag.part(Vector3(0,-.208,-.451),Vector3(.039,.391,.735),"e79124" if call.side==0 else "16777c")
 			flag.part(Vector3(0,-.21,-.635),Vector3(.044,.394,.107),"fff1bd")
 		flag.finish()
-		var luggage := Model.new()
+		var delivery: bool = call.side==0 and not call.has("design")
+		var luggage = preload("res://freight.gd").new() if delivery else Model.new()
 		post.add_child(luggage)
 		luggage.position = Vector3(0,.34,-.663)
-		if call.side==0:
+		if delivery:
+			# The flag stop uses the same leading truck as the depot ramp.
+			wagon = post
+			luggage.packing = luggage.style_for(call.load)
+			var cargo: Vector3 = Vector3.UP*(.28+luggage.DECK)
+			luggage.load_parts(cargo,call.load)
+			luggage.truck(cargo)
+		elif call.side==0:
 			luggage.part(Vector3(0,.244,0),Vector3(.59,.488,.872),"c8813e")
 			for z in [-.34,.34]:
 				luggage.part(Vector3(0,.244,z),Vector3(.61,.503,.084),"fac579")

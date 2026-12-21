@@ -274,6 +274,20 @@ func sow():
 	cast_seeds = Cast.new()
 	cast_seeds.begin(self)
 
+func inspecting() -> bool:
+	return guided and lesson_hold and not flags.calls.is_empty()
+
+func at_stage() -> bool:
+	return scouting or flags.calls.size()==1
+
+func pickup_point() -> Vector2:
+	var target: Vector3
+	if at_stage():
+		target = flags.guest.to_global(Vector3.UP*.58)
+	else:
+		target = flags.posts[0][1].to_global(Vector3.UP*.40)
+	return game.camera.unproject_position(target)
+
 func look_ahead():
 	if not guided or not lesson_hold or flags.calls.size()!=2: return
 	scouting = not scouting
@@ -292,7 +306,9 @@ func set_lever(value: int):
 			road_call()
 			game.update_view()
 			return
-		if value==Lever.BRAKE and lesson_hold: lesson_hold = false
+		if value==Lever.BRAKE and lesson_hold:
+			if inspecting() and at_stage() and flags.bounce: flags.preview(false)
+			lesson_hold = false
 		elif value!=Lever.POWER or speed>0.: return
 	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
 	if value==Lever.POWER: flags.picked = ""
@@ -329,6 +345,12 @@ func handle(event):
 		return
 	if cast_seeds:
 		cast_seeds.handle(event)
+		return
+	if inspecting() and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		var scale_y: float = game.get_viewport().get_visible_rect().size.y
+		var radius := Vector2(.093,.186) if at_stage() else Vector2(.15,.103)
+		if ((event.position-pickup_point())/(scale_y*radius)).length_squared()<=1.:
+			set_lever(Lever.BRAKE)
 		return
 	if junction and not orchard and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var center: Vector2 = game.camera.unproject_position(game.bluff.stand.position+Vector3.UP*.55)
@@ -436,7 +458,7 @@ func road_call():
 			instruments()
 			return
 		if guided and not lesson_hold: return
-		if scouting: flags.preview(false)
+		if inspecting() and at_stage(): flags.preview(false)
 		scouting = false
 		lesson_hold = false
 		pass_flag()
@@ -499,7 +521,7 @@ func advance(delta: float) -> float:
 		return clock
 	if guided:
 		if lesson_hold:
-			if scouting: flags.wave(delta)
+			if inspecting() and at_stage(): flags.wave(delta)
 			return clock_at(metres)
 		# Bound the approach step even after a long frame. Stop just inside
 		# gold so a single brake command can finish the entire stop.
@@ -507,6 +529,7 @@ func advance(delta: float) -> float:
 		if lever==Lever.POWER and aim_distance()-metres-speed*speed/(2.*resistance)<=.24:
 			lesson_hold = true
 			if game.coach_shot>=0: game.engine_view()
+			if inspecting() and at_stage() and not signalled: flags.preview(true)
 			if signalled:
 				signalled = false
 				set_lever(Lever.BRAKE)
@@ -622,12 +645,15 @@ func lesson():
 		pass_button.disabled = false
 	else:
 		label.text = "Depot    /    Brake on gold for a $%d tip"%TIP
-	if lesson_hold: report.text = "Paused on gold    •    Space to brake"
+	if inspecting():
+		label.text = "Tomás can finish the corral today" if at_stage() else "Take Marta’s stakes to mark the road to Red Bluff"
+		report.text = "Click Tomás or press Space" if at_stage() else "Click the stakes or press Space"
+	elif lesson_hold: report.text = "Paused on gold    •    Space to brake"
 	elif lever==Lever.POWER: report.text = "Train will pause on gold"
 	elif not stopped: report.text = "Braking…"
 	if scouting:
 		label.text = "Tomás needs your fence posts to finish Cottonwood’s corral"
-		report.text = "One space    •    Leave the stakes"
+		report.text = "Click Tomás or press Space to leave the stakes"
 		pass_button.text = "2    Drive there"
 	elif signalled:
 		label.text = "Tomás heard you    /    Crew stopping at Stage road"

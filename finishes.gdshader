@@ -120,6 +120,11 @@ void vertex(){
 		bool front = size.x<0.1;
 		material = (front ? NORMAL.x< -0.9 : NORMAL.z*INSTANCE_CUSTOM.w>0.9) ? -20. : 0.;
 		object_p = vec3(front ? p.zy : p.xy,(front ? size.z : size.x)*0.5);
+	} else if (material==67.) {
+		// Chisel each red survey point from the existing end cap.
+		VERTEX.xy *= .54+.92*VERTEX.z;
+		if (n.z<.5) NORMAL = normalize(vec3(NORMAL.xy,-.46));
+		material = 0.;
 	} else if (material==66.) {
 		// One stack of galvanized roofing, fixed in cart coordinates.
 		material = n.y>.9 ? -31. : -30.;

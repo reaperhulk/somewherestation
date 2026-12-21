@@ -56,7 +56,7 @@ func part_mesh(shape: int) -> Mesh:
 		mesh.material.set_shader_parameter("rolled",preload("res://art/rolled_steel.png"))
 	return mesh
 
-func prepare(request: String, book := -1, item := -1, order := -1, letter := -1, seed_order := -1):
+static func style_for(request: String) -> String:
 	var style := "case"
 	match request:
 		"Slate and chalk": style = "slates"
@@ -87,6 +87,10 @@ func prepare(request: String, book := -1, item := -1, order := -1, letter := -1,
 		"Type cases": style = "type"
 		"Cider mill": style = "mill"
 		"Brass instruments": style = "band"
+	return style
+
+func prepare(request: String, book := -1, item := -1, order := -1, letter := -1, seed_order := -1):
+	var style := style_for(request)
 	var mark := 2 if request=="Wildflower honey" else (1 if style=="barrel" else 0)
 	if barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==(request!="") and cider==order and packet==letter and seed_job==seed_order:
 		return
@@ -308,10 +312,11 @@ func load_parts(pos: Vector3, request: String):
 					if packing=="pipe":
 						part(at,Vector3(0.126,0.61,0.126),"795335",Vector3(PI/2,0,0),1)
 						part(at-Vector3.BACK*0.307,Vector3(0.093,0.008,0.093),"171415",Vector3(PI/2,0,0),1)
+					elif packing=="stakes":
+						at.z += 0.023*sin(row*2+col*4)
+						part(at-Vector3.BACK*.253,Vector3(w-.013,h-.011,.104),"c0341b",Vector3.ZERO,0,67)
+						part(at+Vector3.BACK*.052,Vector3(w-.013,h-.011,.506),paint)
 					else:
-						if packing=="stakes":
-							at.z += 0.023*sin(row*2+col*4)
-							part(at-Vector3.BACK*0.242,Vector3(w-0.006,h-0.006,0.061),"c0341b")
 						part(at,Vector3(w-0.013,h-0.011,0.61),paint)
 			for side in [-1,1]:
 				# Thin bands wrap the stack without filling the pipe interiors.

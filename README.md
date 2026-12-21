@@ -10,9 +10,9 @@ Download **Somewhere-Station** from the latest successful [Railway run](https://
 
 Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with Marta’s crew and a car of fence posts. The train pauses on gold at a wagon full of survey stakes. There’s only one spare compartment. The other town keeps its delivery and waits for the missing half.
 
-- Press **Space** at the wagon to brake for Marta’s stakes and help survey Red Bluff.
-- Press **V** to [look down the line at Tomás](docs/first-drive-lookout.jpg). He needs the posts to finish Cottonwood’s corral. Press **Space** here to whistle for him. The crew passes the stakes and brakes at Stage road. Press **V** again before whistling to go back without choosing.
-- To drive to Tomás yourself, press **2** at either view and brake with **Space** at the second flag.
+- Click the red-tipped stakes or press **Space** at the wagon. Marta can mark the road to Red Bluff today.
+- Press **V** to [look down the line at Tomás](docs/first-drive-lookout.jpg). He needs the posts to finish Cottonwood’s corral. Click Tomás or press **Space** here to whistle for him. The crew passes the stakes and brakes at Stage road. Press **V** again before whistling to go back without choosing.
+- To drive to Tomás yourself, press **2** in either view. At the [second flag](docs/wagon-road.jpg), click him or press **Space** to brake.
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
@@ -133,6 +133,8 @@ Build the freight office after your first run. Press **Shift 2** at the station 
 Send all six and press **T** to see the [brass engine on the freight office](docs/ready-brass.jpg). The later switching yard has its own longer puzzles.
 
 ### One spare compartment
+
+The wagon landing shows the shipment that would complete the passenger request. Look for the same loads that cross the depot ramp, from the red survey stakes to the printing press.
 
 Try a split ticket on day one. Book **Marta for Red Bluff** and **fence posts for Cottonwood**. Press **4** to drive the local. Your two paid bookings are safe. Along the way there's room for one extra pickup.
 
@@ -2418,6 +2420,10 @@ I ran `tests/fountain_budget.gd` in place of `tests/bandstand_budget.gd` in the 
 | Landing with the wave | 23 / 26,020 | 23 / 26,020 | 29 / 36,372 |
 | Square at `d20cc4e` | 50 / 59,465 | 50 / 61,321 | 58 / 83,111 |
 | Square with the brothers | 50 / 61,489 | 50 / 63,345 | 58 / 85,839 |
+
+### Wagon loads
+
+The wagon landing reuses the freight office models. Only the offered load is built, and it disappears when collected. On Godot 4.8 for Linux, `tests/wagon.gd` counted 332 to 1,412 triangles for the cart and its contents, including the wheels. The survey stakes use 644 triangles in two batches. The saplings use three batches for their foliage, timber and wheels. These figures exclude the platform, shadows and the rest of the scene. They measure mesh complexity alone.
 
 ### Earlier scene measurements
 
