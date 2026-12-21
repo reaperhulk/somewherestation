@@ -300,6 +300,18 @@ This uses Marta’s existing coach and tag answers. Skipping the field sheet or 
 
 The Linux test enumerates all 243 layouts and drives both solutions through a save and a later smooth stop. In a human playtest, check if players discover the two different routes and recognize the cue after several days away from camp. Watch for players who want to revise their first answer after hearing the signal.
 
+## Survey rendering budget
+
+On Linux software Vulkan at 960 × 540, the stationary field sheet used 155 draws and 16,244 primitives above the same shot with the sheet hidden. Rendering the ink to a texture when the stakes, cursor or viewport change brings that difference to one draw and two primitives between edits. The texture only lives while the visit is open. Its resolution follows the window up to three times the paper dimensions. Edits still incur a redraw.
+
+| Preset | Original scene draws | Cached scene draws | Sheet hidden |
+| --- | ---: | ---: | ---: |
+| Eco | 220 | 66 | 65 |
+| Balanced | 227 | 73 | 72 |
+| Ultra | 262 | 108 | 107 |
+
+Recheck with `godot --audio-driver Dummy --disable-vsync --resolution 960x540 -s tests/survey.gd -- --integration --pictures --profile-sheet`. The test compares each preset against its own hidden sheet. These counts describe work submitted by Godot. They do not predict Metal frame rates, especially on high-resolution displays.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

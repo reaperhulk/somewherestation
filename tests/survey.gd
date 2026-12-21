@@ -27,6 +27,10 @@ func run():
 	if not "--integration" in OS.get_cmdline_user_args():
 		quit(1)
 		return
+	if render and "--profile-sheet" in OS.get_cmdline_user_args():
+		await profile_sheet()
+		quit()
+		return
 	var chart = preload("res://survey_sheet.gd").new()
 	var ways := [0,0]
 	for layout in 243:
@@ -58,7 +62,11 @@ func run():
 		var visit = game.site_work
 		var sheet = visit.sheet
 		assert(sheet.rows==[1,1,1,1,1])
-		if not route: await capture("survey-start")
+		var original: PackedByteArray
+		if not route:
+			await capture("survey-start")
+			if render and selected.is_empty():
+				original = sheet.texture.get_image().get_data()
 		if route==0:
 			for i in 5:
 				if i!=2: case_key(KEY_UP)
@@ -77,8 +85,11 @@ func run():
 				tap.pressed = false
 				sheet._gui_input(tap)
 		assert(visit.pick==route and visit.save.visible)
+		assert(sheet.view.render_target_update_mode==SubViewport.UPDATE_ONCE)
 		await capture("survey-ridge" if route==0 else "survey-wash")
 		await process_frame
+		if original:
+			assert(sheet.texture.get_image().get_data()!=original)
 		assert(root.get_visible_rect().encloses(visit.get_global_rect()))
 		case_key(KEY_ENTER)
 		assert(ui.page=="home_note" and ui.tag_index==0 and ui.HomeNote.ready(s,0))
@@ -129,3 +140,21 @@ func approach(s, route: int):
 	assert(s.register.entries[0].charges["Smooth stop"]==4)
 	game.free()
 	await process_frame
+
+func profile_sheet():
+	arrive()
+	case_key(KEY_V,true)
+	case_key(KEY_ENTER)
+	for i in 3:
+		game.quality = i
+		game.configure()
+		case_key(KEY_V,true)
+		await capture("tag-map-%d"%i)
+		var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		game.site_work.sheet.modulate.a = 0.
+		await capture("tag-blank-%d"%i)
+		var blank := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		assert(calls<=blank+3)
+		case_key(KEY_ESCAPE)
+		await process_frame
+	game.free()
