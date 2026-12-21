@@ -46,7 +46,23 @@ The highest fare rotation remains predictable. A through service is usually the 
 
 The first freight office now has six cars in three sidings. Choosing a car exposes the one behind it. Moving a car first gives up $4 of today’s bonus. One path through the first decision is to sacrifice $4 to reach Red Bluff’s $6 market, completing a request for a coach already going west. The board previews the stamp before booking. The reward for emptying the sidings is a brass locomotive on the freight office roof.
 
-I compared six consecutive pulls starting on day two. Counting just market and siding bonuses, the highest total was $104. Move the end car from track 2 to 3 and pull from 2, 1, 1, 1, 3, 3. The best total with no opening move was $96. This adds a decision about positioning, but the winning sequence still follows all six markets. A fixed layout can be solved once. The next economic test should measure whether the cargo a player chooses today can change demand tomorrow.
+Before adding store orders I compared six consecutive pulls starting on day two. Counting just market and siding bonuses, the highest total was $104. Move the end car from track 2 to 3 and pull from 2, 1, 1, 1, 3, 3. The best total with no opening move was $96. This adds a decision about positioning, but the winning sequence still follows all six markets. A fixed layout can be solved once. The next economic test should measure whether the cargo a player chooses today can change demand tomorrow.
+
+## When the towns set the fares
+
+The general store now posts a request for each unfinished project. A requested pair pays $14 extra on the same train. Other customers offer $6 for their priority car and another $9 if the second comes later. The next price follows from the town’s open waybill, so waiting costs nothing. The store closes its order book once the charter has all nine stamps.
+
+I reran the charter simulation, taking the most missing lamps available on each train, building immediately, and excluding driving and siding bonuses. Run `godot --headless -s tests/charter_audit.gd` and look for the collect lamps rows. The planned order sequence uses foreknowledge. The Town suggestion uses only the current position.
+
+| Strategy | Trips to dedication | Cash left |
+|---|---:|---:|
+| Follow store orders after the original three opening trips | 9 | $123 |
+| Take Town’s suggestion each time | 9 | $111 |
+| Repeat the original three highest fares | 9 | $81 |
+| Rotate matching towns | 9 | $54 |
+| Take the highest fare currently posted | 11 | $167 |
+
+More trips bring more income, so cash at completion alone is a poor performance measure. The old rotation now loses $42 to a planned run of equal length. Following today's largest number delays construction of the hotel by three trips. The solution is still learnable. The requests belong to fixed projects and the calendar resumes after the ninth stamp. Test whether players notice the value of the second leg without being told to reverse the train.
 
 ## Next playtest
 

@@ -40,6 +40,8 @@ var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
 var funds := 0
 var level := 0
+const Orders = preload("res://store_orders.gd")
+var store_orders := true
 var siding := preload("res://ready_track.gd").new()
 # A punched ticket records every actual stop, including both platforms
 # on a through service. No second set of dates to reconcile on restore.
@@ -313,7 +315,10 @@ func fare(kind: int, town: int, receipt: Variant = null) -> int:
 		if receipt!=null: receipt[label] = 0
 		return 0
 	var base := 8+2*level + (6 if fair.built[kind] else 0)
-	var market := 5+kind if town==(day+kind)%3 else 0
+	var market := 0
+	var order := 0
+	if Orders.active(self): order = Orders.single(self,kind,town)
+	elif town==(day+kind)%3: market = 5+kind
 	var express := siding.pay(self,town) if kind==1 else 0
 	var gazette := district.PREMIUM if kind==1 and district.printed[town]==7 else 0
 	var postage := POSTAGE if kind==0 and carries_mail(town) else 0
@@ -322,12 +327,13 @@ func fare(kind: int, town: int, receipt: Variant = null) -> int:
 	if receipt!=null:
 		receipt[label] = base
 		if market: receipt[("Passenger" if kind==0 else "Freight")+" market day"] = market
+		if order: receipt[("Coach" if kind==0 else "Freight")+" order"] = order
 		if express: receipt["Ready track"] = express
 		if gazette: receipt["Gazette freight"] = gazette
 		if postage: receipt["Postage"] = postage
 		if reading: receipt["Library reading"] = reading
 		if guest: receipt["Hotel departure"] = guest
-	return base+market+express+gazette+postage+reading+guest
+	return base+market+order+express+gazette+postage+reading+guest
 
 func room_pay(passenger: int, freight: int) -> int:
 	if district.pledge>=0 or album.selected>=0: return 0
@@ -336,6 +342,8 @@ func room_pay(passenger: int, freight: int) -> int:
 
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	var joint := Orders.together(self,passenger,freight)
+	if joint and receipt!=null: receipt["Together order"] = joint
 	var paper := room_pay(passenger,freight)
 	var room = register.proof.press.copy_61.room
 	var postal := 0
@@ -364,7 +372,7 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		if relay: receipt["Signal line"] = relay
 		if sky: receipt["Star club"] = sky
 		if flowers: receipt["Platform garden"] = flowers
-	return tickets+paper+postal+tour+wire_pay+ink+flowers+sky+relay+parcel+gift+sale+cask
+	return tickets+joint+paper+postal+tour+wire_pay+ink+flowers+sky+relay+parcel+gift+sale+cask
 
 func quote() -> int:
 	return pair_quote(manifest[0],manifest[1])
@@ -396,6 +404,7 @@ func charter_copy():
 	future.funds = funds
 	future.stamps = stamps.duplicate()
 	future.siding.restore(siding.pack(),manifest[1],day)
+	future.store_orders = store_orders
 	future.town_lamps = town_lamps
 	future.register.punches = register.punches.duplicate()
 	future.charter.held = charter.held.duplicate()
@@ -631,6 +640,7 @@ func project_train() -> int:
 	var best := -1
 	var best_progress := -1
 	var remaining := lamps_left() if level>=2 else []
+	var orders := Orders.active(self)
 	var best_fare := -1
 	for key in 9:
 		var p := key/3
@@ -638,9 +648,17 @@ func project_train() -> int:
 		if manifest[0]>=0 and manifest[0]!=p: continue
 		if manifest[1]>=0 and manifest[1]!=f: continue
 		var progress := 0
-		for town in 3:
-			if stamps[town]<level and charter.after(self,town,p,f)==charter.COMPLETE:
-				progress += 1
+		var revenue := pair_quote(p,f)
+		if orders:
+			# A first delivery toward a connection is as useful as the second.
+			# Keep both cars working on this building, then compare order pay.
+			if stamps[p]<level and not (charter.held[p]&charter.PEOPLE): progress += 1
+			if stamps[f]<level and not (charter.held[f]&charter.GOODS): progress += 1
+			progress = progress*100+revenue
+		else:
+			for town in 3:
+				if stamps[town]<level and charter.after(self,town,p,f)==charter.COMPLETE:
+					progress += 1
 		# Break equal stamp scores in favor of trains that could
 		# collect one or two lamps. Only the chosen route earns them.
 		progress *= 3
@@ -651,7 +669,6 @@ func project_train() -> int:
 			if town==1 and stamps[1]<2: continue
 			if town==2 and stamps[2]<1: continue
 			progress += 1
-		var revenue := pair_quote(p,f)
 		if progress>best_progress or (progress==best_progress and revenue>best_fare):
 			best = key
 			best_progress = progress
@@ -668,6 +685,7 @@ func improve() -> bool:
 	last_report = "%s opened. Fares increased by $4 per trip."%PROJECTS[level]
 	if level==0: last_report = "Freight office opened. Shift 2 to pull your first car.    +$4 per trip"
 	if town_lamps and level==1: last_report = "General store opened. Drive Red Bluff freight to bring home a lamp.    +$4 per trip"
+	if store_orders and level==1: last_report = "General store opened. Press R for town orders. Take Red Bluff freight over the trestles."
 	if town_lamps and level==2: last_report = "Copper Hotel opened. Red Bluff now takes passengers too.    +$4 per trip"
 	if planned_build(): penciled.resize(2)
 	level += 1
@@ -679,6 +697,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	data.set_value("station","store_orders",store_orders)
 	data.set_value("station","siding",siding.pack())
 	data.set_value("station","town_lamps",town_lamps)
 	data.set_value("station","service",[day,funds,level,done,quality])
@@ -916,6 +935,7 @@ func try_restore(path: String) -> int:
 		if chosen[i]>2 or (chosen[i]!=-1)!=bool(state[3]&(1<<i)):
 			return -1
 	day = state[0]
+	store_orders = is_same(data.get_value("station","store_orders",false),true)
 	town_lamps = is_same(data.get_value("station","town_lamps",false),true)
 	var pin = data.get_value("station","story_pin","")
 	story_pin = pin if pin is String and pin in ["west","east","creek","letters","bend","fair","pass"] else ""

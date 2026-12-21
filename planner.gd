@@ -276,6 +276,8 @@ func instructions(ui,s):
 			errand_labels[job] = ui.label(ui.sheet,"",16,ui.GREEN,true)
 	elif s.district.pledge>=0:
 		ui.copy("Your donated booking is fixed. Choose the other fare or cancel the donation in Town.")
+	elif s.Orders.active(s):
+		ui.copy("Send the priority car first for $6, then the other for $9. A requested pair pays $14. T previews tomorrow.")
 	elif not s.celebrated and s.charter.waiting():
 		ui.copy("Click a numbered town or press its number to preview the missing passengers or freight.")
 	elif s.picnic.target>=0:
@@ -467,6 +469,11 @@ func preview(ui, key: int):
 	back.focus_neighbor_bottom = back.focus_next
 	people.text = "Passengers    /    %s    •    %s    +$%d"%[s.TOWNS[p],s.request(0,p),s.fare(0,p)]
 	goods.text = "Freight    /    %s    •    %s    +$%d"%[s.TOWNS[f],s.request(1,f),s.fare(1,f)]
+	if s.Orders.active(s):
+		var coach: String = s.Orders.breakdown(s,0,p,f)
+		var load_note: String = s.Orders.breakdown(s,1,f,p)
+		if coach: people.text += "    /    "+coach
+		if load_note: goods.text += "    /    "+load_note
 	if not errand_labels.is_empty():
 		var jobs: Array = ui.notes.trains.errands(s,p,f)
 		for job in errand_labels:
@@ -517,6 +524,8 @@ func preview(ui, key: int):
 		var next: int = s.reminder(1)
 		details.append("Tomorrow    /    %s passengers, %s freight"%[s.TOWNS[next/3],s.TOWNS[next%3]])
 	notes.text = "    •    ".join(details) if not details.is_empty() else "Regular valley service"
+	var upcoming: String = s.Orders.upcoming(s,p,f)
+	if upcoming: notes.text += "\n"+upcoming
 	confirm.text = ("Keep bookings" if s.manifest==[p,f] else "Book this trip")+"    /    +$%d"%s.pair_quote(p,f)
 
 func invite(ui):

@@ -661,6 +661,9 @@ func update():
 		hint = "Post Office Nocturne    /    "+title+"    •    Space to stop"
 	if not game.moving and s.done==3 and s.siding.pay(s,s.manifest[1]):
 		hint = "Ready track    +$%d included    •    4 to drive or 3 to fill the tender"%s.siding.premium()
+	elif not game.moving and s.done==3 and s.Orders.active(s):
+		var next: String = s.Orders.upcoming(s,s.manifest[0],s.manifest[1])
+		hint = next if next else "4 to drive or 3 to fill the tender"
 	elif not game.moving and not (s.done&3) and s.last_report.begins_with("Six cars away!"):
 		hint = s.last_report
 	instruction.text = hint
@@ -2313,7 +2316,12 @@ func town():
 			caption += "     •     Lamp home" if s.lamp_mask() & (1<<i) else "     •     Lamp in town"
 		if count<s.level and s.level<4: caption += "     •     Need %d more"%(s.level-count)
 		label(sheet,caption,18,GREEN,true)
-		if s.charter.held[i]:
+		if s.Orders.active(s) and count<3:
+			if s.charter.held[i]:
+				copy("Store order    /    "+s.Orders.caption(s,i))
+			else:
+				copy(s.Orders.LETTERS[i][count])
+		elif s.charter.held[i]:
 			copy(s.charter.needs(s,i))
 		else:
 			copy(s.LETTERS[i][count-1] if count else "Bring passengers and freight to start this route.")

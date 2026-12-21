@@ -20,6 +20,7 @@ run_suite railway Railway -- --integration
 run_suite driving Driving -- --integration
 run_suite lamplight Lamplight -- --integration
 run_suite ready_track "Ready track" -- --integration
+run_suite store_orders "Store orders" -- --integration
 run_suite booking Booking -- --integration
 run_suite ferry Ferry -- --integration
 run_suite desk Desk -- --integration

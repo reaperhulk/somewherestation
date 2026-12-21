@@ -73,9 +73,19 @@ Before you make any bookings or fill the tender on day one, the practice registe
 
 Choose **Book day one** to start with those passengers and freight. The second trip becomes a pencil note for **R** on day two. The office option adds a construction reminder. You still decide when to spend the $16 in Town. With the suggested split and return, building between trips raises the second fare from $21 to $25, leaving $36 and two stamps after both trips. Changing either destination before departure clears the note. Practice earnings and stamps stay in practice.
 
+### Orders from the general store
+
+On a new railway, open the general store and check [Town](docs/orders-town.jpg) for notes from the people you’re serving. Each unfinished project now sets its own fare bonus. The daily market returns once you have all nine stamps. Railways saved before this update keep their market schedule.
+
+- **Together.** Bring the Ortegas and roofing tin on one train for a $14 bonus.
+- **In order.** Send school desks ahead of the pupils. The freight earns $6 extra, and the pupils earn $9 extra when they travel later. Putting both on the same train still earns the $6.
+- **Change of plan.** Send the other half first or split a requested pair and the missing half pays $4 extra. You can always earn the stamp. Orders wait as long as you need.
+
+Try the [trip planner](docs/orders-today.jpg) with one stamp in each town. Take the Diaz brothers to Silver Bend and school desks to Cottonwood. Press **T** and [reverse the two towns](docs/orders-tomorrow.jpg). The pupils and water pipes can now finish two requests for $18 in bonuses on one train. The fares already include those bonuses. Press **G** to check the receipt.
+
 ### Pull your own freight
 
-Build the freight office after your first run. Press **Shift 2** at the station or open **Freight → Pull a car**. The [ready track](docs/ready-tracks.jpg) has six cars, two for each town. The bright car at the right end of each track can leave today. Compare the market today and tomorrow, then check which load would finish a request with your passengers.
+Build the freight office after your first run. Press **Shift 2** at the station or open **Freight → Pull a car**. The [ready track](docs/ready-tracks.jpg) has six cars, two for each town. The bright car at the right end of each track can leave today. Compare market fares or store orders, then check which load would finish a request with your passengers.
 
 - Click a track or press **1**, **2** or **3**, then **Return** to book its end car. The freight fare on the board includes a $12 bonus.
 - To uncover a buried load, drag an end car to a different track. You can also choose the source track and then the destination. Each track holds three cars. You get one move per departure, reducing the bonus to $8. Press **U** to undo before departure.
@@ -99,7 +109,7 @@ Read the [gameplay audit](docs/gameplay-audit.md) for the tested ticket strategi
 
 1. Book one passenger group and one shipment. Each town needs both to earn a stamp. Send them together or on separate trains. Revise either booking any time before departure.
 2. Drive or send the crew. The fare and stamps are credited when the route commits. The 14-second automatic local is the quickest way home.
-3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
+3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to the base fare on subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and bring home one lamp from each town to light Main Street. Both crew and player trains count. The local earns stamps but skips the lamps. Earlier saves keep their original dedication requirements. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
 Press **1** for passengers or **2** for freight. Point at a town or use **↑ ↓** to see what the train will deliver. When both cars are empty, the map previews a matching pair. Choose the town button to book just one car. Choose **Both** on that row, or press **→** and **Return**, to book both. You still fill the tender and choose when to leave.

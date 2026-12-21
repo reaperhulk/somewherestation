@@ -7,6 +7,8 @@ const Service = preload("res://service.gd")
 func ticket(s, policy: String) -> int:
 	var i: int = s.day-1
 	match policy:
+		"Follow store orders": return [5,6,1,0,7,5,8,3,1][i%9]
+		"Old rotation": return [5,6,1][i%3]
 		"Rotate pairs": return (i%3)*4
 		"Town suggestion": return s.project_train()
 		"Split and reverse": return [1,3,8][i%3]
@@ -29,9 +31,10 @@ func _init():
 	quit()
 
 func probe(mode: String):
-	for policy in ["Rotate pairs","Best matching","Split and reverse","Town suggestion","Highest fare","Red Bluff only"]:
+	for policy in ["Follow store orders","Old rotation","Rotate pairs","Best matching","Split and reverse","Town suggestion","Highest fare","Red Bluff only"]:
 		var s = Service.new()
 		s.town_lamps = mode!="classic local"
+		s.store_orders = mode!="classic local"
 		var projects := []
 		var route := PackedStringArray()
 		while s.level<4 and s.day<=24:

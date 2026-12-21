@@ -33,6 +33,9 @@ func build(desk, car: int):
 	var prompt := "Pick a town for one car or choose Both for a matching pair. Point at a row or use ↑ and ↓ to preview both fares."
 	if other>=0:
 		prompt = "%s already booked for %s. Point at a row or use ↑ and ↓ to preview the full train."%[s.TASKS[1-kind],s.TOWNS[other]]
+	if s.Orders.active(s):
+		prompt = "Send the priority car first for $6, then the other for $9. A pair marked “with” earns $14 together."
+		if other>=0: prompt = "%s to %s booked. Check tomorrow’s store orders before choosing the other car."%[s.TASKS[1-kind],s.TOWNS[other]]
 	var info = ui.label(left,prompt,17,ui.INK)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var siding_button: Button
@@ -63,6 +66,7 @@ func build(desk, car: int):
 			if s.charter.held[i]==s.charter.PEOPLE: need = "Needs freight"
 			if s.charter.held[i]==s.charter.GOODS: need = "Needs passengers"
 			caption = WORK[i][count]+"    •    "+need
+		if s.Orders.active(s) and count<3: caption = "Order    /    "+s.Orders.caption(s,i)
 		ui.label(left,"    %d / 3    •    %s"%[count,caption],15,ui.INK)
 	links.append_array(picks)
 	links.append_array(doubles)
@@ -117,8 +121,12 @@ func preview(i: int):
 			lines.append(name_text+(" needs freight next" if result==s.charter.PEOPLE else " needs passengers next"))
 	if not lines: lines.append("Regular fares only. No new stamps.")
 	elif lines.size()==1 and other<0: lines.append(("Freight" if kind==0 else "Passengers")+"    /    "+s.request(1-kind,i))
+	var next: String = s.Orders.upcoming(s,p,f)
+	if next: lines.append(next)
 	outcome.text = "\n".join(lines)
 	income.text = "Train +$%d    /    $%d after arrival"%[future.funds-s.funds,future.funds]
+	var joint: int = s.Orders.together(s,p,f)
+	if joint: income.text += "    •    $%d pair included"%joint
 	var name_text: String = s.PROJECTS[s.level]
 	var cost: int = s.COSTS[s.level]
 	if future.ready_to_build():

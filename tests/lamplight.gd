@@ -13,7 +13,7 @@ func run():
 	for key in [5,6,1,5,6,1,5,6,1]:
 		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch()>0)
 		s.improve()
-	assert(s.day==10 and s.level==3 and s.funds==185 and s.stamps==[3,3,3] and not s.improve() and s.lamp_mask()==0)
+	assert(s.day==10 and s.level==3 and s.funds==165 and s.stamps==[3,3,3] and not s.improve() and s.lamp_mask()==0)
 	game.build_shop(3)
 	game.refresh()
 	ui.choose(4)

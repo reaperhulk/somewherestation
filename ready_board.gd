@@ -72,6 +72,8 @@ func refresh():
 	var shift := "One move available" if yard.move_from<0 else "Move used"
 	note.text = "%s    •    $%d bonus    •    %d cars left to earn the brass engine"%[shift,yard.premium(),yard.left()]
 	detail.text = ("Coach to "+s.TOWNS[coach] if coach>=0 else "No coach booked")+"    /    $6 market premium    •    "+s.TOWNS[(s.day+1)%3]+" today, "+s.TOWNS[(s.day+2)%3]+" tomorrow"
+	if s.Orders.active(s):
+		detail.text = "Store orders    /    Select a car to see what the town needs. Regular freight lists all three orders."
 	if source>=0:
 		var t: int = yard.end(source)
 		pull.text = "Couple    /    %s    +$%d    •    Return"%[s.TOWNS[t],rate(t)]
@@ -79,6 +81,9 @@ func refresh():
 		if coach>=0 and s.level<4:
 			var awards: Array = s.charter.awards(s,coach,t)
 			effect = "Stamp for "+" and ".join(awards) if awards else "No new stamp on this trip"
+		if s.Orders.active(s):
+			detail.text = s.Orders.caption(s,t)+"    /    "+effect
+			return
 		detail.text = s.request(1,t)+"    •    "+effect+"    /    "+("Pick a track to move it." if yard.move_from<0 else "Couple or undo.")
 
 func select(i: int):
