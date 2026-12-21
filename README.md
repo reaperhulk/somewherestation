@@ -483,11 +483,17 @@ After hanging the birds, choose **Shift B → Four Little Birds → Pia’s Rail
 
 Each bird rides once in each car. **Past rides** shows its history, with **Both** for a bird that has finished its two turns. Once you solve the clue, **This trip** shows the [two assignments](docs/pia-ride.png). Pia sends the wren to Red Bluff, the finch to Cottonwood and the two larger birds to Silver Bend. Reversing the balanced rail changes the order of the fares.
 
-Book the pair, fill the tender and choose **Ride**. A matching Silver Bend departure after solving the clue earns a dated letter. You can take other trains in between. The game remembers solved tickets and all four letters across restarts. Pin the Silver Bend row with **Shift G → P** to pick up the next clue from the title screen.
+After solving each clue, choose how to earn the letter. On the full-size railway, book the pair, fill the tender and choose **Ride**. A matching Silver Bend departure earns the fare and dates the letter. You can take other trains in between. The game remembers solved tickets and all four letters across restarts. Pin the Silver Bend row with **Shift G → P** to pick up the next clue from the title screen.
+
+Or choose **Run Pia’s model**. Her [tabletop railway](docs/pia-table.jpg) uses the two birds on your ticket. [Click a wooden tile](docs/pia-start.jpg) or press **1–9** to turn its rails clockwise. Connect the engine on the left to the clinic on the right, passing the coach pickup first and the freight pickup second. The two cards give their tile numbers. Unused tiles can face any direction.
+
+Press **Space** to test the route. The engine stops at a broken connection. **H** fits one piece and **Esc** takes you back to the ticket. Turns save as you go. If you change your mind, you can still take the full-size train. A successful model trip earns the same letter, leaves your bookings and money alone and costs no railway day. Press **Space** again to read it. After all four letters, **Model 1–4** let you replay any board without changing the receipts.
 
 Open the last letter and choose [**Meet Pia at the lift**](docs/pia-lift.png). [Pia rides down](docs/pia.mp4) with a red scarf and the ticket from her four trains. The camera follows the platform down to the low gate. After [her wave](docs/pia.png), press **Space** for another ride or **U** for the letters. Save the angle with **V**. Leaving the scene returns the lift to service even halfway through the descent.
 
 Record on Linux with `godot --resolution 960x540 --write-movie build/pia.avi --fixed-fps 24 -s tests/bird_film.gd -- --integration --pia`. The five-second preview mixes the lift and gate sounds with the end of the wren arrangement of *A Little Air*. In the game the scene leaves the current music playing.
+
+The model renders in its own viewport at 768 × 416 on Eco and 1536 × 832 on Balanced and Ultra. The renderer updates that viewport on a turn or during a run. The Linux Vulkan integration test checks that the rendering server disables updates when the board is idle. Run `godot --resolution 1280x720 -s tests/pia.gd -- --integration --pictures` to capture the four boards and verify the pickups. This check does not measure Mac frame rates.
 
 Pia’s figure loads on the first visit. The scarf, punched ticket and animated hands share one mesh. At 1280 × 720 on Linux software Vulkan the Balanced close-up rose from 18 to 19 visible draws and from 54,112 to 57,276 visible primitives. At a camera distance of 11 units, showing and hiding the figure gave identical counts. These measurements describe submitted geometry. Apple GPU timings remain unmeasured.
 

@@ -244,6 +244,12 @@ The traveling case offers a different plan. Turn four overlapping felt liners in
 
 A player who has already sent one or two birds can pack the rest. Earlier arrival dates stay intact. Players who prefer the single fares can still use them in any order. Watch whether a new player can read the colored seams, explain what a cross means and find the four letters without prompting.
 
+## Can I run the railway Pia says she made?
+
+Pia’s four clues give the player different passenger and freight assignments. Each solution used to require the same Silver Bend train. Her first letter already described a second railway at the clinic window. The player can now run it.
+
+The miniature has four track layouts. The player turns rail sections and runs a working engine to pick up the two birds in order. It stops at a break, and a helper can fit one piece. Any route that serves both stops in order and reaches the clinic earns the letter. Taking the big train instead earns money and advances the day. Both paths reach the lift scene, and all four boards are playable again from the last letter.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

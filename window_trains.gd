@@ -16,6 +16,9 @@ const LETTERS := [
 	"“I walked as far as the lift today. I could see your hat before I saw the engine.”",
 	"“Look up! That’s me in the lift with the red scarf. I’m coming down to punch your ticket.”"
 ]
+const Track = preload("res://table_track.gd")
+# Zero denotes a tabletop ticket, with its working layout retained as a receipt.
+var tables := [[],[],[],[]]
 var days := []
 var solved := false
 var coach := -1
@@ -28,22 +31,39 @@ func key(birds,i: int) -> int:
 func deliver(s,notes: Array):
 	if not solved or s.day<=s.birds.dates[4]: return
 	if s.manifest[0]*3+s.manifest[1]!=key(s.birds,days.size()): return
+	tables[days.size()] = []
 	days.append(s.day)
 	solved = false
 	notes.append("Pia’s Railway    •    %d of 4    /    Shift B"%days.size())
 
 func restore(s,data: Variant):
-	if not s.birds.dates[4] or not data is Array or data.size()!=2: return
+	if not s.birds.dates[4] or not data is Array or data.size() not in [2,3]: return
 	if not data[0] is Array or data[0].size()>4 or not data[1] is bool: return
-	if not s.integers(data[0],data[0].size(),1) or (data[1] and data[0].size()==4): return
+	if not s.integers(data[0],data[0].size(),0) or (data[1] and data[0].size()==4): return
+	var saved := [[],[],[],[]]
+	if data.size()==3:
+		if not data[2] is Array or data[2].size()!=4: return
+		for i in 4:
+			if not data[2][i] is Array: return
+			if data[2][i].is_empty(): continue
+			var track := Track.new(i)
+			if not track.resume(data[2][i]): return
+			if i<data[0].size():
+				if data[0][i]!=0 or not track.trace(): return
+			elif i!=data[0].size() or not data[1]: return
+			saved[i] = track.turns
 	var last: int = s.birds.dates[4]
 	for i in data[0].size():
 		var day: int = data[0][i]
+		if day==0:
+			if not saved[i]: return
+			continue
 		if day<=last or day>=s.day: return
 		var fare := key(s.birds,i)
 		for entry in s.register.entries:
 			if entry.day==day and (entry.get("train")!="bend" or entry.pair!=[fare/3,fare%3]): return
 		last = day
+	tables = saved
 	days = data[0].duplicate()
 	solved = data[1]
 
@@ -58,6 +78,12 @@ func choose(ui,hook: int):
 		if solved: ui.game.store_progress()
 	ui.game.desk_sound(preload("res://audio/atlas_bell.wav"),1.27-.08*ui.s.birds.OZ[ui.s.birds.order[hook]])
 	ui.open("window_trains")
+
+func tabletop(ui,stage: int):
+	if ui.page!="window_trains" or ui.game.moving: return
+	if days.size()!=4 and (not solved or stage!=days.size()): return
+	ui.table_stage = stage
+	ui.open("table_track")
 
 func task(s) -> String:
 	if days.size()==4: return "Meet Pia at the lift"
@@ -77,6 +103,10 @@ func page(ui):
 		for j in 4:
 			receipt(ui,j)
 			ui.copy(LETTERS[j])
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for i in 4:
+			ui.button(row,"Model "+str(i+1),tabletop.bind(ui,i)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(ui.sheet,"Meet Pia at the lift",ui.view.bind(ui.game.bend_stop.meet_pia.bind(ui.game)),ui.RED)
 	else:
 		if n==0: ui.copy("“I’m Pia. I live by the clinic window. I’ve made a railway up here, too. Will you run my trains down there?”")
@@ -90,6 +120,7 @@ func page(ui):
 		rail.custom_minimum_size.y = 158
 		ui.sheet.add_child(rail)
 		if solved:
+			ui.button(ui.sheet,"Run Pia’s model    /    Earn the letter without a fare",tabletop.bind(ui,n),ui.RED)
 			if s.album.selected>=0 or s.district.pledge>=0: ui.copy(task(s)+".")
 			else:
 				birds.ticket(ui)
@@ -109,4 +140,5 @@ func page(ui):
 func receipt(ui,i: int):
 	var b = ui.s.birds
 	var pair: Array = HOOKS[i]
-	ui.label(ui.sheet,"Day %d    •    %s coach    /    %s freight"%[days[i],b.NAMES[b.order[pair[0]]],b.NAMES[b.order[pair[1]]]],18,ui.GREEN,true)
+	var date := "Model" if not days[i] else "Day %d"%days[i]
+	ui.label(ui.sheet,"%s    •    %s coach    /    %s freight"%[date,b.NAMES[b.order[pair[0]]],b.NAMES[b.order[pair[1]]]],18,ui.GREEN,true)

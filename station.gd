@@ -2145,6 +2145,9 @@ func _unhandled_input(event):
 		if desk.page=="sandwich" and event.keycode in range(KEY_1,KEY_3+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.packing.book.cycle(desk,event.keycode-KEY_1)
 			return
+		if desk.page=="table_track":
+			desk.tabletop.handle(event)
+			return
 		if desk.page in ["birds","window_trains","bird_case"] and event.keycode in range(KEY_1,KEY_4+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if desk.page=="bird_case": service.birds.turn(desk,event.keycode-KEY_1)
 			elif desk.page=="birds": service.birds.swap(desk,event.keycode-KEY_1)
