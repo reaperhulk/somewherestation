@@ -9,7 +9,7 @@ on:
         description: Views to compare
         type: choice
         default: porches
-        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, tickets, engine, crew, presets]
+        options: [porches, edition, pepper, resume, shelf, keeps, bindings, trio, lessons, homework, studies, mailcards, tickets, engine, crew, presets]
       run:
         description: Railway run number from its URL (blank uses the latest available main captures)
         type: string
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GROUP" in
-            porches|edition|pepper|resume|shelf|keeps|bindings|trio|lessons|homework|studies|tickets) name=Linux-reading-rooms ;;
+            porches|edition|pepper|resume|shelf|keeps|bindings|trio|lessons|homework|studies|mailcards|tickets) name=Linux-reading-rooms ;;
             engine|crew|presets) name=Linux-preview ;;
             *) exit 2 ;;
           esac
@@ -123,6 +123,9 @@ jobs:
             if grep -Fxq study-ground-2.png names.txt; then
               /usr/bin/python3 tests/contact_sheet.py studies captures.zip --output studies.jpg --log-preview
             fi
+            if grep -Fxq picture-clue.png names.txt && grep -Fxq picture-daily.png names.txt; then
+              /usr/bin/python3 tests/contact_sheet.py mailcards captures.zip --output mailcards.jpg --log-preview
+            fi
           fi
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -141,5 +144,6 @@ jobs:
             lessons.jpg
             homework.jpg
             studies.jpg
+            mailcards.jpg
           if-no-files-found: error
           compression-level: 0
