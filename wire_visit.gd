@@ -68,7 +68,9 @@ func scene():
 			if game.site_work: game.distance = 11.6
 		5: game.orchard_view()
 		7: game.bend_stop.fountain_view(game)
-		8: game.bend_stop.clinic_view(game)
+		8:
+			# Keep the same performance through both questions and the reply.
+			if game.focus!=game.view_book.CLINIC_FOCUS: game.bend_stop.clinic_view(game)
 	game.update_view()
 
 func desktop(bird: bool):

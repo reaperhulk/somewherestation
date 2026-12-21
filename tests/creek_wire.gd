@@ -221,8 +221,15 @@ func later_visit(index: int):
 	assert(game.site_work.question==-1 and ui.HomeNote.ready(s,index))
 	case_key(KEY_ENTER)
 	assert(not game.site_work and (s.seats.choices[index]==1 if town else s.tags.choices[index]==0))
+	if index==8:
+		assert(game.porch_music.playing)
+		game.porch_music.silence()
 	ui.fit_tag()
 	assert(game.site_work.question==-1)
 	case_key(KEY_ESCAPE)
+	if index==8:
+		assert(not game.porch_music.playing)
+		# Let the audio mixer release the clinic's Vorbis playback before exit.
+		await create_timer(.25).timeout
 	game.free()
 	await process_frame
