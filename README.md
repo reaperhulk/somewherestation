@@ -493,7 +493,13 @@ The teacher and harmonica player take their places as each train reaches Cottonw
 
 ### Run the Orchard Flyer
 
-After the dedication, open **A → Orchard Flyer**. Choose **Plan**, then **Book this trip**. Return to the Flyer, fill the tender and depart. You can also find the service on the Silver Bend and Cottonwood timetables. It stops first at the Silver Bend lift and then at the Cottonwood school, taking one day and about 29½ seconds for the usual fares.
+After the dedication, try driving the first seed delivery. Open tickets with **1**, highlight the Cottonwood coach and click Silver Bend on the map for freight. **M** cycles the other car’s destination. Press **4** to book and drive. At the engine, choose **1** for Silver Bend, **2** for Cottonwood or **3** for both. The engine waits for your choice.
+
+![The driver chooses between direct freight and two garden stops](docs/fair-choice.jpg)
+
+Take **3** for the seed exchange. Brake with **Space** at the gold mark for a $4 tip at the lift. Take the controls again after unloading and try for another $4 at the school. The crew can finish a missed stop. The gardens still get their supplies.
+
+For a crew-run trip, open **A → Orchard Flyer**. Choose **Plan**, then **Book this trip**. Return to the Flyer, fill the tender and depart. You can also find the service on the Silver Bend and Cottonwood timetables. It stops first at the Silver Bend lift and then at the Cottonwood school, taking one day and about 29½ seconds for the usual fares.
 
 The clinic and school trade seeds over four trips. Alternate the coach and boxcar destinations as requested. You can take the opposite booking for fun without advancing the exchange. Open **Seed exchange letters** to read the dated replies. The ready train shows the title of its music alongside the fare. With passengers for Cottonwood, the school flute answers the clinic cornet in *A Pocketful of Seeds*. With passengers for Silver Bend, the flute leads *Sun on the Wall*, a waltz following the pencil marks on Dr. Chen’s chart. Hammered strings play between the guitar strokes and the cornet answers on the climb. Both pieces leave room for the two station bells. Select either title on the Flyer page to listen at the station.
 
@@ -1379,6 +1385,12 @@ Once both pips sprout, open **Station notes → Keeper’s basket** or return to
 Ask for a different apple to change the request or cancel it without changing your tickets. Local trips leave the request open. The six deliveries can run in any order and pay the usual fare. [Listen to a full basket starting with Russet](docs/basket.mp3).
 
 ### The valley fair
+
+Use the ticket map to check what each car will deliver after the dedication. A pledged donation or a selected photograph keeps its own booking instructions.
+
+![Coach and freight previews for the fair](docs/fair-tickets.jpg)
+
+For a town with no supplies yet, drive straight to the freight stop and brake on gold to unload **both** shipments in a day. Look for the offer beside the route. A missed stop, a two-stop service or a crew-run train delivers the usual one load. The passenger booking still counts either way.
 
 After the dedication, open Town to plan the fair. Existing completed saves can start here. Send two loads of freight to a town and spend $70 to build its venue. Then bring its two guest groups by passenger train. You can carry guests for one venue while hauling equipment for another.
 

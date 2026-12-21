@@ -15,6 +15,7 @@ var title: Font
 var two_days := false
 var full_plan := false
 signal town_picked(index: int)
+var summary := ""
 var car := ""
 var pin := -1
 
@@ -123,8 +124,11 @@ func _draw():
 			draw_circle(site,14.,GOLD,false,2.,true)
 			draw_circle(site,4.,GOLD,true,-1.,true)
 		centered(site.x,46 if i==2 else 130,names[i],GOLD if pin==i else PAPER,16,true)
-		centered(site.x,64 if i==2 else 150,captions[i],color)
+		centered(site.x,61 if i==2 else 150,captions[i],color)
 	draw_line(Vector2(18,168),Vector2(396,168),Color("827956"))
+	if summary:
+		draw_string(get_theme_default_font(),Vector2(7,193),summary,HORIZONTAL_ALIGNMENT_CENTER,400,14,PAPER)
+		return
 	for i in 3:
 		var x := 26.+127*i
 		rail([Vector2(x,188),Vector2(x+31,188)],i)

@@ -13,6 +13,8 @@ var target := 0.
 var resistance := 2.
 var lever := Lever.POWER
 var junction := false
+var orchard := false
+var direct := -1
 var selected := -1
 var label: Label
 var report: Label
@@ -42,6 +44,7 @@ static func route(s) -> String:
 	return pair_route(s,s.manifest)
 
 static func pair_route(s, pair: Array) -> String:
+	if s.celebrated and 1 in pair and 2 in pair and s.district.pledge<0 and s.album.selected<0: return "Orchard Flyer"
 	if s.level>=2 and (pair[1]==0 or (s.level>=3 and pair[0]==0)): return "Creek switch"
 	for town in [pair[1],pair[0]]:
 		if town==1 and s.stamps[1]>=2: return "Cottonwood"
@@ -78,11 +81,26 @@ func begin(g):
 	offset_bottom = -18
 	offset_top = -159
 	resistance = [1.85,2.2,2.5][s.manifest[1]]
-	junction = g.bluff!=null and g.Bluff.eligible(s)
-	if junction:
+	if s.celebrated and s.fair.loads[s.manifest[1]]==0: direct = s.manifest[1]
+	orchard = g.east!=null and g.bend_stop!=null and s.seeds.ready(s)
+	junction = orchard or (g.bluff!=null and g.Bluff.eligible(s))
+	if orchard:
+		second_town = "Cottonwood"
+		scale_line.hide()
+		offset_top = -122
+		label.text = "Orchard Flyer    /    Choose one stop or drive both legs."
+		report.text = "Fare   +$%d"%s.quote()
+		add_key("1    Silver Bend"+("\nSmooth stop for both loads" if direct==2 else ""),choose.bind(0))
+		add_key("2    Cottonwood"+("\nSmooth stop for both loads" if direct==1 else ""),choose.bind(1))
+		add_key("3    Both stops\n"+s.seeds.flyer_job(s.manifest),choose.bind(2),ui.RED)
+		add_key("Esc    Crew",delegate)
+		g.engine_view()
+		g.update_view()
+	elif junction:
 		var street = s.bluff_street
 		var shop: int = street.pending(s)
 		var prize: String = "Open the "+street.SHOPS[shop].to_lower() if shop>=0 else ("Unload freight" if s.manifest[1]==0 else "Set down passengers")
+		if direct==0: prize = "Smooth stop for both loads"
 		label.text = "Creek switch    /    Click the stand or choose a track. The engine will wait."
 		report.text = "Fare   +$%d"%s.quote()
 		if g.Through.eligible(s): second_town = "Cottonwood"
@@ -112,6 +130,10 @@ func add_key(title: String, callback: Callable, tint := "23534d"):
 
 func choose(index: int):
 	selected = index
+	if orchard:
+		game.desk_sound(preload("res://audio/clack.wav"))
+		label.text = "Calling at "+["Silver Bend","Cottonwood","Silver Bend and Cottonwood"][index]
+		return
 	game.bluff.stand.west = selected>0
 	game.desk_sound(preload("res://audio/clack.wav"))
 	label.text = "Points set for "+["the local curve","Red Bluff","Red Bluff and "+second_town][index]
@@ -123,7 +145,12 @@ func launch():
 		buttons.remove_child(b)
 		b.queue_free()
 	offset_top = -159
-	if selected==2:
+	if orchard:
+		destination = "Cottonwood" if selected==1 else "Silver Bend"
+		if selected==2: game.run_flyer()
+		elif selected==1: game.run_east()
+		else: game.run_bend()
+	elif selected==2:
 		destination = "Red Bluff"
 		if second_town=="Cottonwood": game.run_through()
 		else: game.run_mail()
@@ -142,6 +169,7 @@ func launch():
 	if not game.moving:
 		finish()
 		return
+	if selected==2 or direct<0 or destination!=game.service.TOWNS[direct]: direct = -1
 	line = game.branch_line()
 	target = line.stop if line else game.path.get_baked_length()
 	game.desk.controls.hide()
@@ -206,7 +234,7 @@ func handle(event):
 	if cast_seeds:
 		cast_seeds.handle(event)
 		return
-	if junction and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+	if junction and not orchard and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var center: Vector2 = game.camera.unproject_position(game.bluff.stand.position+Vector3.UP*.55)
 		if event.position.distance_to(center)<game.get_viewport().get_visible_rect().size.y*.09:
 			choose(0 if selected>0 else 1)
@@ -230,7 +258,7 @@ func handle(event):
 
 func delegate():
 	if junction:
-		if selected<0: choose(0)
+		if selected<0: choose(2 if orchard else 0)
 		automatic = true
 	else: finish()
 
@@ -260,11 +288,11 @@ func clock_at(distance: float) -> float:
 func approach(delta: float):
 	# Hold the pilot two units back from the blades until they settle.
 	target = game.path.get_baked_length()
-	var limit: float = game.bluff.departure-game.PARKED-2.
+	var limit: float = 2. if orchard else game.bluff.departure-game.PARKED-2.
 	metres = minf(limit,metres+delta*.48)
 	game.journey = clock_at(metres)
 	game.update_view()
-	if selected<0 or game.bluff.stand.amount!=float(selected>0): return
+	if selected<0 or (not orchard and game.bluff.stand.amount!=float(selected>0)): return
 	speed = .48 if metres<limit else 0.
 	launch()
 	if automatic: finish()
@@ -330,7 +358,7 @@ func advance(delta: float) -> float:
 			crew_braking = true
 			for i in 3: buttons.get_child(i).disabled = true
 			scale_line.hide()
-			label.text = "Crew braking    /    Take the controls again after Red Bluff"
+			label.text = "Crew braking    /    Take the controls again after "+destination
 			report.text = ""
 			return clock_at(metres)
 		finish()
@@ -341,7 +369,9 @@ func advance(delta: float) -> float:
 		var end := clock_at(target)
 		var s = game.service
 		var extra := ""
+		var bonus := ""
 		if precise:
+			if direct>=0: bonus = s.fair.direct_load(s,direct)
 			if dairy: extra = dairy.deliver(s)
 			var charges: Dictionary = s.register.entries[0].charges
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+TIP
@@ -352,6 +382,7 @@ func advance(delta: float) -> float:
 			if extra: result = extra+"    •    Stop +$%d"%TIP
 			elif precise: result += "    /    Try 55% in green for "+Cream.STOCK[dairy.town]
 			clear_delivery()
+		if bonus: result = bonus+"    •    +$%d"%TIP+("    •    "+extra if extra else "")
 		if selected==2 and not second_leg:
 			unload(result)
 			return end
@@ -398,6 +429,8 @@ func instruments():
 		elif dairy.fraction<1. and aim>3.:
 			label.text = "Ice cream cart    /    "+ingredient+"    •    ↑ Power or → Coast in green"
 		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
+	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
+		label.text = destination+"    /    Brake on gold for both "+game.service.fair.VENUES[direct]+" loads"
 	scale_line.show_stop(left,stop)
 
 class BrakeLine extends Control:

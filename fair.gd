@@ -46,6 +46,18 @@ func booking(kind: int, i: int) -> String:
 		return GUESTS[i][guests[i]]
 	return ""
 
+# The freight-only stop gives the team time to empty a second wagon.
+# The booked load is already on the ledger. Award only its missing mate.
+func direct_load(s, town: int) -> String:
+	if town not in range(3) or not s.celebrated or opened or loads[town]!=1: return ""
+	var row: Dictionary = s.register.entries[0]
+	if row.pair[1]!=town or row.train!=["west","east","bend"][town]: return ""
+	loads[town] = 2
+	var result: String = VENUES[town]+"    •    Both loads delivered"
+	row.notes.append("Direct freight    /    "+SUPPLIES[town][1]+"    •    "+result)
+	s.last_report = result
+	return result
+
 func deliver(people: int, freight: int) -> String:
 	if people==freight and wants_recipe(people):
 		recipes |= 1<<people

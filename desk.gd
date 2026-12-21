@@ -1991,32 +1991,13 @@ func fair_recipe(town: int) -> bool:
 
 func booking(kind: int):
 	heading("Ticket office" if kind==0 else "Freight manifest")
-	if not s.celebrated and s.level<4:
+	if (not s.celebrated and s.level<4) or (s.celebrated and s.district.pledge<0 and s.album.selected<0):
 		var preview := BookingPreview.new()
 		sheet.add_child(preview)
 		preview.build(self,kind)
 		return
 	var other: int = s.manifest[1-kind]
-	if s.almanac.funded and s.district.pledge<0:
-		if other<0:
-			copy("The writers ride with passengers. The woodcuts go by freight. Open Plan to compare pairings.")
-		else:
-			copy("A printing bonus counts toward the whole trip. You can change either booking until departure.")
-	elif s.show.funded and s.district.pledge<0:
-		copy(tour_hint()+" Other bookings keep your place on the tour.")
-	elif kind==1 and s.district.assignment()>=0:
-		copy("Take the marked shipment to print a Gazette story. Any other load still earns its fare and the outing counts.")
-	elif s.mail_open and s.district.pledge<0:
-		if s.mail_town<0 or s.carries_mail(s.manifest[0]):
-			copy("Your freight destination sets the next mail route. Send passengers there on a later train for $12 extra.")
-		else:
-			copy("Send passengers to %s for $12 in postage. Other trips leave the bag at the depot."%s.TOWNS[s.mail_town])
-	elif s.fair.opened:
-		copy("Choose a regular fare here. Open Town to substitute a free booking for North Row.")
-	elif s.celebrated:
-		copy("Bring guests once their venue is built. Any freight can ride along." if kind==0 else "Send two loads per town, then build in Town. Any passengers can ride along.")
-	else:
-		copy("Each request needs passengers and freight. Bring them together or on separate trains." if other<0 else "The notes show what this booking will do with your ticket for "+s.TOWNS[other]+".")
+	copy(booking_prompt(kind,other))
 	for i in 3:
 		var name_text: String = s.TOWNS[i]
 		var line := "%s     •     %s     +$%d"%[name_text,s.request(kind,i),s.fare(kind,i)]
@@ -2025,52 +2006,9 @@ func booking(kind: int):
 			label(sheet,"    Donated booking. Cancel in Town to restore a paid fare.",14,INK)
 			continue
 		if s.celebrated:
-			var story: bool = kind==1 and s.district.assignment()==i
-			var special: bool = (kind==0 and s.carries_mail(i)) or story or s.fair.booking(kind,i)!="" or (other==i and fair_recipe(i))
-			var room: int = s.hotel_job(kind,i)
-			var extra: int = s.show_bonus(i,other) if kind==0 else s.show_bonus(other,i)
-			var target: bool = s.district.pledge<0 and s.show.next_town(kind)==i
-			button(sheet,line,reserve.bind(kind,i),RED if special or room>=0 or extra>0 or target else GREEN)
-			var note := "Regular fare"
-			if s.district.pledge>=0 and s.district.job(s.district.pledge)[0]==kind:
-				note = "Replaces the donated booking"
-			elif story:
-				note = "Gazette story    /    "+s.TOWNS[s.manifest[0]]+" edition"
-			elif fair_recipe(i):
-				note = ("Makes " if i==other else "Match both fares for ")+s.fair.CIDER[i][0]
-				if kind==1 and s.district.printed[i]==7:
-					note += "    •    $4 Gazette bonus"
-			elif kind==1 and s.district.printed[i]==7:
-				note = "Includes the $4 Gazette bonus"
-			elif special and not (kind==0 and s.carries_mail(i)):
-				note = "%s    /    %s %d of 2"%[s.fair.VENUES[i],"Guests" if kind==0 else "Supplies",1+(s.fair.guests[i] if kind==0 else s.fair.loads[i])]
-			elif kind==0 and not s.fair.built[i]:
-				note = "Regular fare    /    Build the %s to invite guests"%s.fair.VENUES[i]
-			if kind==0 and s.carries_mail(i):
-				note = "Includes $12 in postage"+("    •    "+note if fair_recipe(i) else "")
-			if room>=0:
-				note = s.hotel.task(room)+("    •    "+note if note!="Regular fare" else "")
-			if extra:
-				note = "Tour +$%d    •    "%extra+note
-			elif target:
-				note = "Tour stop    •    "+note
-			if s.district.pledge<0 and s.library.funded:
-				if kind==0 and s.library.bonus(i):
-					note = "Reading    /    "+s.library.TITLES[s.library.held[i]]+"    •    $%d included"%s.library.bonus(i)
-				elif kind==1 and s.library.packed>=0:
-					note = "Send "+s.library.TITLES[s.library.packed] if s.library.sends(other,i) else "Shelf full    •    Match passengers to swap books"
-			if s.almanac.funded and s.district.pledge<0:
-				var print_pay: int = s.print_bonus(i,other) if kind==0 else s.print_bonus(other,i)
-				if print_pay:
-					note = "Almanac    /    "+(s.almanac.AUTHORS[i] if kind==0 else s.almanac.CUTS[i])+"    •    Trip +$%d"%print_pay
-			if s.garden.funded and s.district.pledge<0:
-				var plant: String = s.garden.action(i,-1) if kind==0 else s.garden.action(-1,i)
-				if plant!="":
-					note = "Garden    /    "+plant+("    •    Trip +$36" if s.garden.helper>=0 else "")
-			var ending: String = s.guestbook_preview(i,other) if kind==0 else s.guestbook_preview(other,i)
-			if ending!="":
-				note = ending if note=="Regular fare" else ending+"    •    "+note
-			label(sheet,"    "+note,14,INK)
+			var caption := booking_caption(kind,i,other)
+			button(sheet,line,reserve.bind(kind,i),RED if caption[1] else GREEN)
+			label(sheet,"    "+caption[0],14,INK)
 			continue
 		var p := i if kind==0 else other
 		var f := i if kind==1 else other
@@ -2089,6 +2027,75 @@ func booking(kind: int):
 	if kind==1 and s.siding.open(s): button(sheet,"Pull a car    /    2    •    Ready track",open.bind("siding"),RED)
 	loading_view = button(sheet,loading_caption(),toggle_loading,INK)
 	button(sheet,"Back",close,INK)
+
+func booking_prompt(kind: int, other: int) -> String:
+	if s.almanac.funded and s.district.pledge<0:
+		if other<0:
+			return ("The writers ride with passengers. The woodcuts go by freight. Open Plan to compare pairings.")
+		else:
+			return ("A printing bonus counts toward the whole trip. You can change either booking until departure.")
+	elif s.show.funded and s.district.pledge<0:
+		return (tour_hint()+" Other bookings keep your place on the tour.")
+	elif kind==1 and s.district.assignment()>=0:
+		return ("Take the marked shipment to print a Gazette story. Any other load still earns its fare and the outing counts.")
+	elif s.mail_open and s.district.pledge<0:
+		if s.mail_town<0 or s.carries_mail(s.manifest[0]):
+			return ("Your freight destination sets the next mail route. Send passengers there on a later train for $12 extra.")
+		else:
+			return ("Send passengers to %s for $12 in postage. Other trips leave the bag at the depot."%s.TOWNS[s.mail_town])
+	elif s.fair.opened:
+		return ("Choose a regular fare here. Open Town to substitute a free booking for North Row.")
+	elif s.celebrated:
+		return ("Bring guests once their venue is built. Any freight can ride along." if kind==0 else "Send two loads per town, then build in Town. Any passengers can ride along.")
+	else:
+		return ("Each request needs passengers and freight. Bring them together or on separate trains." if other<0 else "The notes show what this booking will do with your ticket for "+s.TOWNS[other]+".")
+
+func booking_caption(kind: int, i: int, other: int) -> Array:
+	var story: bool = kind==1 and s.district.assignment()==i
+	var special: bool = (kind==0 and s.carries_mail(i)) or story or s.fair.booking(kind,i)!="" or (other==i and fair_recipe(i))
+	var room: int = s.hotel_job(kind,i)
+	var extra: int = s.show_bonus(i,other) if kind==0 else s.show_bonus(other,i)
+	var target: bool = s.district.pledge<0 and s.show.next_town(kind)==i
+	var note := "Regular fare"
+	if s.district.pledge>=0 and s.district.job(s.district.pledge)[0]==kind:
+		note = "Replaces the donated booking"
+	elif story:
+		note = "Gazette story    /    "+s.TOWNS[s.manifest[0]]+" edition"
+	elif fair_recipe(i):
+		note = ("Makes " if i==other else "Match both fares for ")+s.fair.CIDER[i][0]
+		if kind==1 and s.district.printed[i]==7:
+			note += "    •    $4 Gazette bonus"
+	elif kind==1 and s.district.printed[i]==7:
+		note = "Includes the $4 Gazette bonus"
+	elif special and not (kind==0 and s.carries_mail(i)):
+		note = "%s    /    %s %d of 2"%[s.fair.VENUES[i],"Guests" if kind==0 else "Supplies",1+(s.fair.guests[i] if kind==0 else s.fair.loads[i])]
+	elif kind==0 and not s.fair.built[i]:
+		note = "Regular fare    /    Build the %s to invite guests"%s.fair.VENUES[i]
+	if kind==0 and s.carries_mail(i):
+		note = "Includes $12 in postage"+("    •    "+note if fair_recipe(i) else "")
+	if room>=0:
+		note = s.hotel.task(room)+("    •    "+note if note!="Regular fare" else "")
+	if extra:
+		note = "Tour +$%d    •    "%extra+note
+	elif target:
+		note = "Tour stop    •    "+note
+	if s.district.pledge<0 and s.library.funded:
+		if kind==0 and s.library.bonus(i):
+			note = "Reading    /    "+s.library.TITLES[s.library.held[i]]+"    •    $%d included"%s.library.bonus(i)
+		elif kind==1 and s.library.packed>=0:
+			note = "Send "+s.library.TITLES[s.library.packed] if s.library.sends(other,i) else "Shelf full    •    Match passengers to swap books"
+	if s.almanac.funded and s.district.pledge<0:
+		var print_pay: int = s.print_bonus(i,other) if kind==0 else s.print_bonus(other,i)
+		if print_pay:
+			note = "Almanac    /    "+(s.almanac.AUTHORS[i] if kind==0 else s.almanac.CUTS[i])+"    •    Trip +$%d"%print_pay
+	if s.garden.funded and s.district.pledge<0:
+		var plant: String = s.garden.action(i,-1) if kind==0 else s.garden.action(-1,i)
+		if plant!="":
+			note = "Garden    /    "+plant+("    •    Trip +$36" if s.garden.helper>=0 else "")
+	var ending: String = s.guestbook_preview(i,other) if kind==0 else s.guestbook_preview(other,i)
+	if ending!="":
+		note = ending if note=="Regular fare" else ending+"    •    "+note
+	return [note,special or room>=0 or extra>0 or target]
 
 func open_scales():
 	var i: int = s.scales.next(s,-1,true)

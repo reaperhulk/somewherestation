@@ -61,6 +61,13 @@ func restore_lamps(s, data: Variant):
 func lamp_job(key: int) -> String:
 	return SHOPS[lamps.size()]+(" sunflowers" if key==5 else " runner beans")
 
+func flyer_job(pair: Array) -> String:
+	var key: int = pair[0]*3+pair[1]
+	if dates.size()<4:
+		return JOBS[dates.size()] if key==PAIRS[dates.size()] else "Two smooth stops +$8"
+	if lamps.size()<3: return lamp_job(key)
+	return "Harvest quartet"
+
 func ready(s) -> bool:
 	return s.celebrated and s.done==7 and s.album.selected<0 and s.district.pledge<0 and 1 in s.manifest and 2 in s.manifest
 

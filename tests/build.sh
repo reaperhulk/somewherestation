@@ -20,6 +20,7 @@ run_suite railway Railway -- --integration
 run_suite driving Driving -- --integration
 run_suite flags "Flag stop" -- --integration
 run_suite cream Cream -- --integration
+run_suite fair_drive "Fair driving" -- --integration
 run_suite meadow Meadow -- --integration
 run_suite lamplight Lamplight -- --integration
 run_suite ready_track "Ready track" -- --integration

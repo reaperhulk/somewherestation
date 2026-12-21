@@ -94,6 +94,14 @@ The split delivery preview said both towns would still need another ticket. A pl
 
 On a fresh railway, **1, M, 4** starts the Red Bluff coach and Cottonwood freight. Previously that split needed a visit to each ticket screen. Both screens now allow all nine combinations, and previewing doesn't write to the save. During the charter, see whether players find the map and try an alternate freight town before learning any shortcuts. Check their prediction for the next town project before and after the first drive.
 
+## A decision at the engine after the dedication
+
+Two things disappeared just as the fair opened. The ticket map went away, and Drive sent a train booked for both gardens to a single stop. The automatic timetable was the only way to carry the seed tins through. The ticket office now previews supplies, guests and construction on the same map, and the player can drive both legs.
+
+The first Cottonwood coach with Silver Bend freight gives a useful test. A careful direct stop at the lift gets the bandstand ready to build today. The longer Flyer earns up to two tips, starts the garden correspondence and leaves one load to bring. Both protect the booked fares. Once the venue has its supplies the direct bonus ends. See whether players change their plans when that happens.
+
+The integration test follows all four exchanges, reloads between runs, checks both single routes, then earns a second load at Red Bluff while carrying the last Cottonwood guests. It checks the rules. A human playtest still needs to establish whether the choice is worth thinking about and whether the second stop feels different enough.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

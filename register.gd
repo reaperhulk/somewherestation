@@ -150,7 +150,7 @@ func valid(row: Variant, today: int) -> bool:
 		ordinary -= 1
 	if row.charges.has("Smooth stop"):
 		var tip: int = preload("res://driving.gd").TIP
-		if row.charges["Smooth stop"]!=tip and not (row.get("train") in ["limited","canyon"] and row.charges["Smooth stop"]==2*tip): return false
+		if row.charges["Smooth stop"]!=tip and not (row.get("train") in ["limited","canyon","flyer"] and row.charges["Smooth stop"]==2*tip): return false
 		ordinary -= 1
 	if ordinary>MAX_CHARGES:
 		return false

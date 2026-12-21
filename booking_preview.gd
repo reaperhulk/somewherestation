@@ -44,6 +44,10 @@ func build(desk, car: int):
 	map_kind = kind if other>=0 else 1-kind
 	if other<0 and not s.Orders.active(s):
 		prompt = "Pick a row for one car or Both for a pair. To split the train, point at a row and click the other town on the map."
+	if s.celebrated:
+		prompt = ui.booking_prompt(kind,other)
+		if not s.fair.opened:
+			prompt = "Build a venue after two shipments, then bring two groups of guests. Click the map or use M to compare tickets."
 	var info = ui.label(left,prompt,17,ui.INK)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var siding_button: Button
@@ -68,6 +72,11 @@ func build(desk, car: int):
 			key.focus_neighbor_right = key.get_path_to(both)
 			both.focus_neighbor_left = both.get_path_to(key)
 			doubles.append(both)
+		if s.celebrated:
+			var detail: Array = ui.booking_caption(kind,i,other)
+			var description = ui.label(left,"    "+detail[0],15,ui.RED if detail[1] else ui.INK)
+			description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			continue
 		var caption := "All three requests filled"
 		if count<3:
 			var need := "Both cars needed"
@@ -178,11 +187,14 @@ func preview(i: int, force := false):
 	var p: int = pair[0]
 	var f: int = pair[1]
 	inset.project(s,s,p,f,false)
-	var future = s.next_day(3*p+f)
 	var route: String = ui.game.Driving.pair_route(s,pair)
 	ride.text = "4    Book & drive    /    "+("Local" if route=="Depot" else route)
-	advice.text = driving_note(s,route,future)
 	receipt.text = "Coach to %s    /    Freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
+	if s.celebrated:
+		fair_preview(s,p,f,route)
+		return
+	var future = s.next_day(3*p+f)
+	advice.text = driving_note(s,route,future)
 	var lines := []
 	for town in 3:
 		var result: int = s.charter.after(s,town,p,f)
@@ -231,3 +243,68 @@ func link_rows():
 func commit(i: int):
 	if not is_visible_in_tree() or ui.game.moving or ui.s.manifest[1-kind]>=0: return
 	preload("res://planner.gd").reserve_plan(ui,i*4,-1,false)
+
+# Forecast the two cars together. Never deliver to the live fair on hover.
+func fair_preview(s,p: int,f: int,route: String):
+	var fair := preload("res://fair.gd").new()
+	fair.unpack(s.fair.pack().duplicate(true))
+	fair.recipes = s.fair.recipes
+	var fare: int = s.pair_quote(p,f)
+	var balance: int = s.funds+fare
+	income.text = "Train +$%d    /    $%d after arrival"%[fare,balance]
+	var report := fair.deliver(p,f)
+	inset.summary = "After arrival    /    %d venues built    •    %d of 6 guest groups"%[fair.built.count(true),fair.guests[0]+fair.guests[1]+fair.guests[2]]
+	if fair.opened: inset.summary = "Match both tickets to learn a cider recipe" if fair.recipes!=7 else "Valley Fair    /    All three recipes served"
+	var work := PackedStringArray()
+	if not fair.opened:
+		if fair.loads[f]!=s.fair.loads[f]:
+			work.append("%s    •    Supplies %d / 2"%[fair.VENUES[f],fair.loads[f]])
+		if fair.guests[p]!=s.fair.guests[p]:
+			work.append("%s    •    Guests %d / 2"%[fair.VENUES[p],fair.guests[p]])
+		project.text = fair_next(fair,f,balance)
+	elif report:
+		work.append(report)
+	for i in 3:
+		if fair.opened:
+			inset.captions[i] = fair.CIDER[i][0] if not fair.wants_recipe(i) else "Match tickets"
+		elif fair.built[i]:
+			inset.captions[i] = "Ready" if fair.guests[i]==2 else "%d / 2 guests"%fair.guests[i]
+		else:
+			inset.captions[i] = "Build in Town" if fair.loads[i]==2 else "%d / 2 loads"%fair.loads[i]
+	var jobs := preload("res://errand_trains.gd").new().errands(s,p,f)
+	if jobs:
+		var first := mini(2,jobs.size())
+		var details := "    •    ".join(jobs.slice(0,first))
+		if jobs.size()>first: details += "    +%d"%(jobs.size()-first)
+		work.append(details)
+	if work.is_empty(): work.append(s.request(0,p)+"    •    "+s.request(1,f))
+	outcome.text = "\n".join(work)
+	if fair.opened:
+		project.text = "Cider stall    •    %d / 3 recipes"%[int(bool(fair.recipes&1))+int(bool(fair.recipes&2))+int(bool(fair.recipes&4))]
+		if s.mail_open:
+			var bag: int = f if s.mail_town<0 or s.carries_mail(p) else s.mail_town
+			project.text = "Next mailbag    •    "+s.TOWNS[bag]+" passengers +$12"
+	var fresh: bool = s.fair.loads[f]==0
+	if route=="Orchard Flyer":
+		var offer: String = ("1" if f==2 else "2")+" brake for both loads" if fresh else "Orchard Flyer"
+		var next: int = s.seeds.dates.size()
+		if next<s.seeds.PAIRS.size() and p*3+f!=s.seeds.PAIRS[next]:
+			advice.text = offer+"    •    Swap destinations to "+s.seeds.JOBS[next].to_lower()
+		else:
+			advice.text = offer+"    •    3 for both stops    /    "+s.seeds.flyer_job(pair)
+	elif fresh and route=="Creek switch" and f==0: advice.text = "2 for Red Bluff    •    Smooth stop for both loads"
+	elif fresh and route==s.TOWNS[f]: advice.text = "Smooth stop for both "+fair.VENUES[f]+" loads"
+	elif route=="Creek switch" and p!=f: advice.text = "At switch, 3 for Red Bluff + "+s.TOWNS[p+f]
+	else: advice.text = driving_note(s,route,s)
+
+func fair_next(fair, freight: int, balance: int) -> String:
+	if fair.ready(): return "Open the Valley Fair in Town"
+	for i in [freight,(freight+1)%3,(freight+2)%3]:
+		if not fair.built[i] and fair.loads[i]==2:
+			if balance<fair.PRICE: return "%s needs $%d more"%[fair.VENUES[i],fair.PRICE-balance]
+			return "Build %s in Town    •    $%d left"%[fair.VENUES[i],balance-fair.PRICE]
+	for i in [freight,(freight+1)%3,(freight+2)%3]:
+		if fair.loads[i]<2: return "Next load    •    "+fair.SUPPLIES[i][fair.loads[i]]+" for "+fair.VENUES[i]
+	for i in 3:
+		if fair.guests[i]<2: return "Invite "+fair.GUESTS[i][fair.guests[i]]
+	return ""
