@@ -88,6 +88,12 @@ A test driver that kept full power until braking earned the tip and scored zero 
 
 The last supplier chooses the recipe. Changing the order gives a visible reason to plan another round, though the challenge repeats once every flavor has been seen.
 
+## Choosing a drive from the ticket office
+
+The split delivery preview said both towns would still need another ticket. A player comparing it to a matching pair could easily miss the two flag stops. The green ledger still shows what the booked cars guarantee. The separate line beside the driving action now names the projects that braking can finish or the switch that brings home lamps.
+
+On a fresh railway, **1, M, 4** starts the Red Bluff coach and Cottonwood freight. Previously that split needed a visit to each ticket screen. Both screens now allow all nine combinations, and previewing doesn't write to the save. During the charter, see whether players find the map and try an alternate freight town before learning any shortcuts. Check their prediction for the next town project before and after the first drive.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

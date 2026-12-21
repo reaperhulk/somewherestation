@@ -39,8 +39,11 @@ var seed_start := false
 # Prefer the booked freight stop when two branches could take this train.
 # Westbound trains always reach the working points before deciding.
 static func route(s) -> String:
-	if s.level>=2 and (s.manifest[1]==0 or (s.level>=3 and s.manifest[0]==0)): return "Creek switch"
-	for town in [s.manifest[1],s.manifest[0]]:
+	return pair_route(s,s.manifest)
+
+static func pair_route(s, pair: Array) -> String:
+	if s.level>=2 and (pair[1]==0 or (s.level>=3 and pair[0]==0)): return "Creek switch"
+	for town in [pair[1],pair[0]]:
 		if town==1 and s.stamps[1]>=2: return "Cottonwood"
 		if town==2 and s.stamps[2]>=1: return "Silver Bend"
 	return "Depot"

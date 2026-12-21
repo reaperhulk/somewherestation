@@ -1895,6 +1895,12 @@ func _unhandled_input(event):
 		if desk.page=="sounder" and event.keycode in [KEY_PERIOD,KEY_MINUS]:
 			desk.send_mark("." if event.keycode==KEY_PERIOD else "-")
 			return
+		if desk.page in ["passengers","freight"] and event.keycode in [KEY_M,KEY_4] and not event.alt_pressed and not event.shift_pressed:
+			var form = desk.sheet.get_child(-1)
+			if form.get_script()==desk.BookingPreview:
+				if event.keycode==KEY_M: form.cycle_map()
+				else: form.depart()
+				return
 		if desk.page in ["passengers","freight"] and event.keycode==KEY_L and not event.is_command_or_control_pressed() and not event.alt_pressed and not service.celebrated and service.level<4:
 			desk.line_plan.start(desk)
 			return

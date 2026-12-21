@@ -12,11 +12,31 @@ func run():
 	var slot := "user://flags-%d.cfg"%OS.get_process_id()
 	for trip in 3:
 		var pair: Array = [[0,1],[2,0],[2,0]][trip]
-		ui.reserve(0,pair[0])
-		ui.reserve(1,pair[1])
-		if trip==0: assert("extra pickup" in ui.instruction.text)
-		var cash: int = s.funds+s.quote()
-		case_key(KEY_4)
+		var cash: int = s.funds+s.pair_quote(pair[0],pair[1])
+		if trip==0:
+			await check_previews()
+			case_key(KEY_1)
+			var form = ui.sheet.get_child(-1)
+			case_key(KEY_M)
+			assert(form.pair==pair and "canyon road" in form.advice.text and "corral" in form.advice.text)
+			await capture("dispatch-split")
+			case_key(KEY_4)
+		elif trip==1:
+			ui.reserve(0,pair[0])
+			ui.choose(1)
+			var form = ui.sheet.get_child(-1)
+			assert(form.pair==pair)
+			form.ride.pressed.emit()
+		else:
+			ui.choose(0)
+			var form = ui.sheet.get_child(-1)
+			form.picks[pair[0]].grab_focus()
+			form.pick_map(pair[1])
+			form.book.pressed.emit()
+			assert(s.manifest==pair and not game.moving)
+			assert("extra pickup" in ui.instruction.text)
+			case_key(KEY_4)
+		assert(s.register.entries[0].pair==pair)
 		var cab = game.driver
 		assert(cab.flags.calls.size()==(2 if trip<2 else 1))
 		var before: Array = s.stamps.duplicate()
@@ -52,6 +72,32 @@ func run():
 		game._process(45.)
 		assert(not game.moving)
 	check_flag_transfers(slot)
+	# Compare local and branch options before committing a ticket.
+	for key in [5,6,1,5,6,1,5,6,1,5,6,1]:
+		if s.stamps.min()>=3 and s.level==3: break
+		assert(s.book_pair(key/3,key%3) and s.serve(2) and s.dispatch()>0)
+		s.improve()
+		if s.level==2 and s.stamps[2]==1:
+			ui.choose(1)
+			var early = ui.sheet.get_child(-1)
+			early.pick_map(2)
+			await capture("dispatch-orders")
+			ui.close()
+	game.build_shop(s.level)
+	game.refresh()
+	ui.choose(1)
+	var routes = ui.sheet.get_child(-1)
+	routes.pick_map(1)
+	assert("Creek switch" in routes.ride.text and "lamps" in routes.advice.text)
+	await capture("dispatch-lamps")
+	routes.ride.pressed.emit()
+	assert(game.driver and game.driver.junction)
+	case_key(KEY_3)
+	game._process(.55)
+	assert(game.driver.line==game.through)
+	case_key(KEY_ESCAPE)
+	game._process(70.)
+	assert(s.lamp_mask()==3 and not game.moving)
 	DirAccess.remove_absolute(slot)
 	if render:
 		await process_frame
@@ -82,3 +128,26 @@ func check_flag_transfers(slot: String):
 					var copy = preload("res://service.gd").new()
 					assert(copy.try_restore(slot)==1 and copy.charter.dates==s.charter.dates)
 					assert(copy.seats.days==s.seats.days and copy.register.entries[0].notes==s.register.entries[0].notes)
+
+func check_previews():
+	var s = ui.s
+	for kind in 2:
+		ui.choose(kind)
+		var form = ui.sheet.get_child(-1)
+		await process_frame
+		for i in 3:
+			form.picks[i].grab_focus()
+			for j in 3:
+				var event := InputEventMouseButton.new()
+				event.button_index = MOUSE_BUTTON_LEFT
+				event.pressed = true
+				event.position = form.inset.SITES[j]+((form.inset.size-form.inset.custom_minimum_size)*.5).round()
+				form.inset._gui_input(event)
+				assert(form.pair[kind]==i and form.pair[1-kind]==j)
+				assert(form.inset.pin==j and s.done==0 and s.manifest==[-1,-1])
+				assert("+$%d"%s.pair_quote(form.pair[0],form.pair[1]) in form.income.text)
+			form.doubles[i].grab_focus()
+			assert(form.pair==[i,i])
+		case_key(KEY_ESCAPE)
+		form.ride.pressed.emit()
+		assert(s.done==0 and not game.driver)

@@ -142,7 +142,12 @@ Read the [gameplay audit](docs/gameplay-audit.md) for the tested ticket strategi
 3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to the base fare on subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
 4. Finish all nine requests and bring home one lamp from each town to light Main Street. Both crew and player trains count. The local earns stamps but skips the lamps. Earlier saves keep their original dedication requirements. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
-Press **1** for passengers or **2** for freight. Point at a town or use **↑ ↓** to see what the train will deliver. When both cars are empty, the map previews a matching pair. Choose the town button to book just one car. Choose **Both** on that row, or press **→** and **Return**, to book both. You still fill the tender and choose when to leave.
+Press **1** for passengers or **2** for freight during the charter. Point to a row or use **↑ ↓**. The map starts with a matching pair. [Click a town on the map](docs/dispatch-split.jpg) or press **M** to change the other car. The gold ring marks the car named above the map. If one ticket is already booked, the map changes only the car you're choosing.
+
+- **4 · Book & drive** takes the pair shown above the fare box onto the railway. The crew fills the tender. [At the creek switch](docs/dispatch-lamps.jpg), the preview tells you which track can bring back town lamps.
+- **Book pair** keeps the previewed tickets at the depot. You can still change them, watch loading or let the crew run the train.
+- The town button books one car. **Both** on a row always books two tickets for that town. Use **→** and **Return** from the row for the same shortcut.
+- **Esc** drops the preview. Your previous bookings stay put.
 
 Try [Silver Bend on day one](docs/ticket-band.png). The band and sheet music earn $22, open the bandstand stop and leave $6 if you spend $16 on the freight office. For a split delivery, send Cottonwood passengers and Silver Bend freight. [Reverse the towns](docs/ticket-connect.png) on the second train to earn two stamps. Then send [the pupils and desks](docs/ticket-school.png) to open the Cottonwood line. [Red Bluff freight](docs/ticket-store.png) starts when you build the general store in Town. “Freight only” applies to the branch train. You can still book passengers for Red Bluff on the local.
 

@@ -19,6 +19,11 @@ var doubles := []
 var income: Label
 var project: Label
 var links := []
+var alternate := -1
+var ride: Button
+var book: Button
+var advice: Label
+var map_kind := 0
 
 func build(desk, car: int):
 	ui = desk
@@ -36,6 +41,9 @@ func build(desk, car: int):
 	if s.Orders.active(s):
 		prompt = "Send the priority car first for $6, then the other for $9. A pair marked “with” earns $14 together."
 		if other>=0: prompt = "%s to %s booked. Check tomorrow’s store orders before choosing the other car."%[s.TASKS[1-kind],s.TOWNS[other]]
+	map_kind = kind if other>=0 else 1-kind
+	if other<0 and not s.Orders.active(s):
+		prompt = "Pick a row for one car or Both for a pair. To split the train, point at a row and click the other town on the map."
 	var info = ui.label(left,prompt,17,ui.INK)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var siding_button: Button
@@ -55,7 +63,7 @@ func build(desk, car: int):
 		picks.append(key)
 		if other<0:
 			var both: Button = ui.button(row,"Both   +$%d"%s.pair_quote(i,i),commit.bind(i),ui.RED)
-			both.focus_entered.connect(preview.bind(i))
+			both.focus_entered.connect(match_pair.bind(i))
 			both.mouse_entered.connect(both.grab_focus)
 			key.focus_neighbor_right = key.get_path_to(both)
 			both.focus_neighbor_left = both.get_path_to(key)
@@ -78,6 +86,7 @@ func build(desk, car: int):
 	right.custom_minimum_size.x = 466
 	inset.title = ui.title_font
 	right.add_child(inset)
+	inset.town_picked.connect(pick_map)
 	receipt = ui.label(right,"",16,ui.RED,true)
 	outcome = ui.label(right,"",16,ui.INK)
 	outcome.custom_minimum_size.y = 48
@@ -96,18 +105,83 @@ func build(desk, car: int):
 	ui.loading_view.size_flags_horizontal = SIZE_EXPAND_FILL
 	links.append(ui.loading_view)
 	links.append(ui.button(actions,"Back",ui.close,ui.INK))
+	advice = ui.label(right,"",16,ui.GREEN,true)
+	advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var launch := HBoxContainer.new()
+	right.add_child(launch)
+	book = ui.button(launch,"Book pair",depart.bind(false))
+	links.append(book)
+	ride = ui.button(launch,"4    Book & drive",depart,ui.RED)
+	ride.size_flags_horizontal = SIZE_EXPAND_FILL
+	ride.disabled = s.album.selected>=0 or s.district.pledge>=0
+	if not ride.disabled: links.append(ride)
 
-func preview(i: int):
-	if not is_visible_in_tree() or selected==i: return
+func match_pair(i: int):
+	alternate = -1
+	preview(i,true)
+
+func pick_map(i: int):
+	if selected<0 or not is_visible_in_tree(): return
+	if map_kind==kind:
+		picks[i].grab_focus()
+	else:
+		if get_viewport().gui_get_focus_owner() in doubles: book.grab_focus()
+		alternate = i
+		preview(selected,true)
+
+func cycle_map():
+	pick_map((pair[map_kind]+1)%3)
+
+func depart(drive := true):
+	var s = ui.s
+	if (drive and ride.disabled) or not is_visible_in_tree() or ui.game.moving or selected<0: return
+	if ui.page not in ["passengers","freight"] or (drive and s.album.selected>=0) or s.district.pledge>=0: return
+	if not s.available_pair(pair[0],pair[1]): return
+	var game = ui.game
+	preload("res://planner.gd").reserve_plan(ui,pair[0]*3+pair[1],-1,false)
+	if drive and ui.page=="" and s.manifest==pair: game.drive()
+
+func driving_note(s, route: String, future) -> String:
+	var service := "local"
+	var stops := []
+	var west := route=="Creek switch"
+	if west:
+		service = "west"
+		if 1 in pair and s.stamps[1]>=2: service = "limited"
+		elif 2 in pair and s.stamps[2]>0: service = "canyon"
+	elif route=="Cottonwood": service = "east"
+	elif route=="Silver Bend": service = "bend"
+	var lamps: Array = s.new_lamps(service)
+	var choices := PackedStringArray()
+	if west or route=="Depot":
+		for call in ui.game.Driving.Flags.offers(s,pair):
+			choices.append(WORK[call.town][call.index%3].to_lower())
+	if lamps:
+		var option := ("At switch, 3" if service!="west" else "At switch, 2") if west else "Drive"
+		stops.append(option+" for "+" + ".join(lamps)+(" lamps" if lamps.size()>1 else " lamp"))
+	if choices:
+		stops.append(("Local (1)" if west else "Brake at a flag")+" for "+" or ".join(choices))
+	if stops: return "    •    ".join(stops)
+	var town: int = 0 if west else (pair[1] if route=="Depot" else s.TOWNS.find(route))
+	if future.stamps[town]==3 and not (s.churn[0] & (1<<town)):
+		return "Keep pace for "+ui.game.Driving.Cream.STOCK[town]+" at the ice cream cart"
+	return "Smooth stop +$4    •    Q to scatter "+ui.game.Bank.NAMES[pair[0]].to_lower()
+
+func preview(i: int, force := false):
+	if not is_visible_in_tree() or (selected==i and not force): return
 	selected = i
 	var s = ui.s
 	var other: int = s.manifest[1-kind]
 	pair[kind] = i
-	pair[1-kind] = i if other<0 else other
+	pair[1-kind] = (i if alternate<0 else alternate) if other<0 else other
+	inset.choose_car(["COACH","FREIGHT"][map_kind],pair[map_kind])
 	var p: int = pair[0]
 	var f: int = pair[1]
 	inset.project(s,s,p,f,false)
 	var future = s.next_day(3*p+f)
+	var route: String = ui.game.Driving.pair_route(s,pair)
+	ride.text = "4    Book & drive    /    "+("Local" if route=="Depot" else route)
+	advice.text = driving_note(s,route,future)
 	receipt.text = "Coach to %s    /    Freight to %s"%[s.TOWNS[p],s.TOWNS[f]]
 	var lines := []
 	for town in 3:
@@ -119,9 +193,12 @@ func preview(i: int):
 			var opening := "    •    New line" if inset.routes[town]==inset.NEW else ""
 			lines.append("%s    +1 stamp    •    %s%s"%[name_text,work,opening])
 		else:
-			lines.append(name_text+(" needs freight next" if result==s.charter.PEOPLE else " needs passengers next"))
-	if not lines: lines.append("Regular fares only. No new stamps.")
-	elif lines.size()==1 and other<0: lines.append(("Freight" if kind==0 else "Passengers")+"    /    "+s.request(1-kind,i))
+			var condition := ""
+			if route=="Depot" or route=="Creek switch":
+				condition = "Without a pickup, "
+			lines.append(condition+name_text+(" needs freight next" if result==s.charter.PEOPLE else " needs passengers next"))
+	if not lines: lines.append("Both towns have all their stamps." if s.stamps[p]>=3 and s.stamps[f]>=3 and p!=f else "Regular fares only. No new stamps.")
+	elif lines.size()==1 and other<0 and p==f: lines.append(("Freight" if kind==0 else "Passengers")+"    /    "+s.request(1-kind,i))
 	var next: String = s.Orders.upcoming(s,p,f)
 	if next: lines.append(next)
 	outcome.text = "\n".join(lines)
@@ -138,8 +215,10 @@ func preview(i: int):
 		var needs := []
 		if missing: needs.append("%d more stamp%s"%[missing,"" if missing==1 else "s"])
 		if future.funds<cost: needs.append("$%d more"%(cost-future.funds))
-		if future.needs_stops(): needs.append("%d lamps via First rides"%future.lamps_left().size())
-		project.text = name_text+" needs "+" and ".join(needs)
+		if future.needs_stops():
+			var left: int = future.lamps_left().size()
+			needs.append("%d more lamp%s"%[left,"" if left==1 else "s"])
+		project.text = ("Main Street" if s.level==3 else name_text)+" needs "+" and ".join(needs)
 
 func link_rows():
 	if not doubles: return

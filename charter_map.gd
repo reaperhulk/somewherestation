@@ -14,6 +14,33 @@ var names: Array
 var title: Font
 var two_days := false
 var full_plan := false
+signal town_picked(index: int)
+var car := ""
+var pin := -1
+
+func choose_car(name_text: String, town: int):
+	car = name_text
+	pin = town
+	mouse_filter = MOUSE_FILTER_STOP
+	queue_redraw()
+
+func hit(point: Vector2) -> int:
+	var local := point-((size-custom_minimum_size)*.5).round()
+	for i in 3:
+		if Rect2(SITES[i].x-67.,33. if i==2 else 85.,134.,62. if i==2 else 74.).has_point(local):
+			return i
+	return -1
+
+func _gui_input(event: InputEvent):
+	if car.is_empty(): return
+	if event is InputEventMouseMotion:
+		mouse_default_cursor_shape = CURSOR_POINTING_HAND if hit(event.position)>=0 else CURSOR_ARROW
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+		var index := hit(event.position)
+		if index>=0:
+			accept_event()
+			town_picked.emit(index)
+
 
 func _init():
 	custom_minimum_size = Vector2(414,210)
@@ -83,7 +110,8 @@ func _draw():
 		var d := 2*i-1
 		rail([Vector2(207+d*45,125),Vector2(207+d*71,99),SITES[i]],routes[i])
 	rail([Vector2(207,103),SITES[2]],routes[2])
-	centered(207,26,"AFTER THIS PLAN" if full_plan else ("AFTER BOTH TRAINS" if two_days else "AFTER THIS TRAIN"),GOLD,13)
+	var heading := "AFTER THIS PLAN" if full_plan else ("AFTER BOTH TRAINS" if two_days else "AFTER THIS TRAIN")
+	centered(207,26,heading if not car else car+"    /    M TO CHANGE",GOLD,13)
 	centered(207,134,"Depot",PAPER,15,true)
 	for i in 3:
 		var color := [MIST,PAPER,GOLD][routes[i]] as Color
@@ -91,7 +119,10 @@ func _draw():
 		if routes[i]==NEW: draw_circle(site,10.,GOLD,false,1.5,true)
 		draw_circle(site,6.,color,true,-1.,true)
 		draw_circle(site,3.,INK,true,-1.,true)
-		centered(site.x,46 if i==2 else 130,names[i],PAPER,16,true)
+		if pin==i:
+			draw_circle(site,14.,GOLD,false,2.,true)
+			draw_circle(site,4.,GOLD,true,-1.,true)
+		centered(site.x,46 if i==2 else 130,names[i],GOLD if pin==i else PAPER,16,true)
 		centered(site.x,64 if i==2 else 150,captions[i],color)
 	draw_line(Vector2(18,168),Vector2(396,168),Color("827956"))
 	for i in 3:
