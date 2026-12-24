@@ -3,6 +3,16 @@ extends Node3D
 # Batch repeated parts per moving assembly, keeping paint as per-instance data.
 const FINISH = preload("res://finishes.gdshader")
 const HEAD := 6
+# The profiles share the station batches. Keep the slots fixed for boarding,
+# the stationmaster’s flag, the balcony guests and the waving arms.
+const TURNED := 90
+const SLEEVE := 91
+const CARVED_COAT := 92
+const SKIRT := 93
+const YOKE := 94
+const BRIM := 95
+const CROWN := 96
+const BOOT := 97
 var groups := [[], [], [], [], [], [], []]
 var pump: MeshInstance3D
 var large_wheels := false
@@ -1240,7 +1250,7 @@ func dress_clerk(level: int, clerk: Vector3):
 	var hair: String = ["482923","312021","a19a89"][level-1]
 	var felt: String = ["704833","c28446","373338"][level-1]
 	var skin: String = ["b66e42","ca8657","d19a76"][level-1]
-	figure(clerk,coat,felt,skin,1.0,level==2,hair)
+	figure(clerk,coat,felt,skin,1.0,level==2,hair,null,true)
 	tailor(clerk,1.0,hair,1 if level==3 else -1)
 	if level==2:
 		# A bun at the nape and a turquoise pin set in brass.
@@ -1335,7 +1345,7 @@ func hotel_balcony(hotel):
 			part(box+Vector3(0,y,0.134),Vector3(0.914,0.024,0.025),BRASS)
 		if hotel.rooms[i] in [hotel.VISITING,hotel.PACKED]:
 			var feet := Vector3(x,2.16,-0.49)
-			figure(feet,hotel.COAT[i],hotel.HAT[i],hotel.SKIN[i],1.09,i!=1,hotel.HAIR[i])
+			figure(feet,hotel.COAT[i],hotel.HAT[i],hotel.SKIN[i],1.09,i!=1,hotel.HAIR[i],null,true)
 			tailor(feet,1.09,hotel.HAIR[i],i)
 			if hotel.rooms[i]==hotel.PACKED:
 				part(Vector3(x+0.34,2.51,-0.365),Vector3(0.31,0.708,0.38),WOOD)
@@ -1364,7 +1374,7 @@ func wave_hand(arm: Array, weight: float, phase: float):
 	batches[2].set_instance_transform(arm[2],pose*arm[3])
 
 func rancher(feet: Vector3, sleeves: Variant = null):
-	figure(feet,"456449","f0c673","b5794b",1.06,false,"291914",sleeves)
+	figure(feet,"456449","f0c673","b5794b",1.06,false,"291914",sleeves,true)
 	tailor(feet,1.06,"291914",1)
 	part(feet+Vector3(0,.439,0),Vector3(.315,.05,.255),"5f3221",Vector3.ZERO,1)
 	part(feet+Vector3(0,.439,.133),Vector3(.068,.04,.015),BRASS)
@@ -1372,27 +1382,27 @@ func rancher(feet: Vector3, sleeves: Variant = null):
 		part(feet+Vector3(side*.079,.55,.113),Vector3(.03,.284,.014),"6e3f26",Vector3(.03,side*.32,-side*.09))
 		part(feet+Vector3(side*.07,.483,.125),Vector3(.036,.041,.012),BRASS)
 
-func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt: bool, hair: String, sleeves: Variant = null):
+func figure(feet: Vector3, coat: String, hat: String, complexion: String, size: float, skirt: bool, hair: String, sleeves: Variant = null, tailored := false):
 	# Scaled platform figures share the same batches as the station furniture.
 	for side in [-1,1]:
-		part(feet+Vector3(side*0.076,0.22,0)*size,Vector3(0.11,0.43,0.125)*size,"36313b",Vector3.ZERO,1)
-		part(feet+Vector3(side*0.08,0.037,0.034)*size,Vector3(0.115,0.076,0.18)*size,IRON)
-		part(feet+Vector3(side*0.167,0.523,0.02)*size,Vector3(0.093,0.33,0.1)*size,coat,Vector3(-0.24,0,side*0.16),1)
-		part(feet+Vector3(side*0.19,0.345,0.074)*size,Vector3.ONE*0.098*size,complexion,Vector3.ZERO,2)
+		part(feet+Vector3(side*0.076,0.22,0)*size,Vector3(0.12,0.43,0.132)*size,"36313b",Vector3.ZERO,1,TURNED)
+		part(feet+Vector3(side*0.08,0.037,0.034)*size,Vector3(0.115,0.076,0.18)*size,"37231e",Vector3.ZERO,0,BOOT)
+		part(feet+Vector3(side*0.167,0.523,0.02)*size,Vector3(0.105,0.33,0.109)*size,coat,Vector3(-0.24,0,side*0.16),1,SLEEVE)
+		part(feet+Vector3(side*0.19,0.345,0.074)*size,Vector3.ONE*0.105*size,complexion,Vector3.ZERO,2)
 		if sleeves!=null:
 			sleeves.append([groups[1].size()-1,groups[1].back()[0],groups[2].size()-1,groups[2].back()[0]])
 	if skirt:
-		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1,20)
-	# Taper the shoulder seam into the collar on the same two cylinders.
-	part(feet+Vector3.UP*0.503*size,Vector3(0.287,0.328,0.23)*size,coat,Vector3.ZERO,1,21)
-	part(feet+Vector3.UP*0.689*size,Vector3(0.241,0.048,0.193)*size,coat,Vector3.ZERO,1,20)
+		part(feet+Vector3.UP*0.266*size,Vector3(0.39,0.44,0.34)*size,coat,Vector3.ZERO,1,SKIRT)
+	# Tailored figures already have a separate collar, tie or buttons.
+	part(feet+Vector3.UP*0.503*size,Vector3(0.287,0.328,0.23)*size,coat,Vector3.ZERO,1,TURNED if tailored else CARVED_COAT)
+	part(feet+Vector3.UP*0.689*size,Vector3(0.241,0.048,0.193)*size,coat,Vector3.ZERO,1,YOKE)
 	# Keep the silhouette when the detailed faces drop out at distance.
 	part(feet+Vector3.UP*0.779*size,Vector3(0.184,0.215,0.204)*size,complexion,Vector3.ZERO,2)
 	groups[HEAD].append([Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),feet),Color(complexion),Color(hair)])
 	for side in [-1,1]:
 		part(feet+Vector3(side*0.095,0.775,-0.002)*size,Vector3(0.04,0.066,0.048)*size,complexion,Vector3.ZERO,2)
-	part(feet+Vector3.UP*0.874*size,Vector3(0.385,0.033,0.385)*size,hat,Vector3.ZERO,1)
-	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1)
+	part(feet+Vector3.UP*0.874*size,Vector3(0.394,0.039,0.394)*size,hat,Vector3.ZERO,1,BRIM)
+	part(feet+Vector3.UP*0.925*size,Vector3(0.224,0.108,0.224)*size,hat,Vector3.ZERO,1,CROWN)
 
 # The same collar, hat band and personal details travel from the train
 # to the balcony. The hem is hidden behind the balcony floor and rail.

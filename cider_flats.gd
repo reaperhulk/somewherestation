@@ -365,7 +365,7 @@ func furnish(n: int):
 			m.part(Vector3(x,1.357,.76),Vector3(.165,.142,.036),tint)
 			m.part(Vector3(x,1.293,.76),Vector3(.163,.036,.158),tint,Vector3(PI/2,0,0),1)
 	if n==3:
-		m.figure(Vector3(-.32,0,-.07),"287677","e8b761","b97143",1.07,true,"302323")
+		m.figure(Vector3(-.32,0,-.07),"287677","e8b761","b97143",1.07,true,"302323",null,true)
 		m.tailor(Vector3(-.32,0,-.07),1.07,"302323",2)
 		# An empty apple box puts the youngest server above the cups.
 		m.part(Vector3(.49,.146,-.13),Vector3(.53,.292,.47),"b26839",Vector3.ZERO,0,m.DECKING,5)
@@ -373,7 +373,7 @@ func furnish(n: int):
 			m.part(Vector3(.49,y,-.13),Vector3(.565,.056,.496),"834528")
 		var child := Vector3(.49,.292,-.08)
 		spoon.setup(m)
-		m.figure(child,"b73625","f2cf85","c98858",.86,false,"482422")
+		m.figure(child,"b73625","f2cf85","c98858",.86,false,"482422",null,true)
 		m.tailor(child,.86,"482422",-1)
 		for i in 3:
 			spoon.register(m)

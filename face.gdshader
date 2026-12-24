@@ -14,5 +14,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = portrait(UV,skin,hair,blink);
-	ROUGHNESS = 0.71;
+	ROUGHNESS = .44;
 }

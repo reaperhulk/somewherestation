@@ -127,7 +127,7 @@ func guest(i: int):
 	var hair := "2c1912" if i==0 else "765544"
 	var sleeve: int = groups[1].size()+1
 	var hands: int = groups[2].size()
-	figure(a,coat,"bb8542" if i==0 else "f4dea8","b5724c" if i==0 else "e6af7e",1.,true,hair)
+	figure(a,coat,"bb8542" if i==0 else "f4dea8","b5724c" if i==0 else "e6af7e",1.,true,hair,null,true)
 	tailor(a,1.,hair,i*2)
 	var pieces := []
 	for side in 2:
@@ -223,7 +223,7 @@ func musician(a: Vector3, i: int):
 	var red: String = ["942620","ae2922","8c1c21"][i]
 	var sleeve: int = groups[1].size()+1
 	var hands: int = groups[2].size()
-	figure(a,red,"241b1a",skin,1.,false,hair)
+	figure(a,red,"241b1a",skin,1.,false,hair,null,true)
 	# Braid, piping and a pinned rosette on each cap.
 	for trim in [[.901,.046,.231,"962421"],[.879,.009,.236,BRASS],[.926,.008,.231,BRASS]]:
 		part(a+Vector3.UP*trim[0],Vector3(trim[2],trim[1],trim[2]),trim[3],Vector3.ZERO,1)

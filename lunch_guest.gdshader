@@ -44,5 +44,5 @@ void vertex() {
 void fragment() {
 	ALBEDO = COLOR.rgb;
 	if (painted>2.5 && painted<3.5) ALBEDO = portrait(UV,COLOR.rgb,vec3(.055,.017,.013),blink);
-	ROUGHNESS = .72;
+	ROUGHNESS = .46;
 }

@@ -37,6 +37,10 @@ func run():
 			assert(cab.flags.phase>0 and cab.metres==at and cab.speed==speed)
 			assert(s.stamps==before)
 			await capture("look-brothers")
+			if render:
+				cab.hide()
+				await capture("painted-wave")
+				cab.show()
 			case_key(KEY_ESCAPE)
 			assert(not cab.inspecting() and not cab.flags.bounce.visible and cab.flags.calls.size()==2)
 			cab.lookout.pressed.emit()

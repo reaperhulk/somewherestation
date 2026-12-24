@@ -22,7 +22,7 @@ func build(m, feet: Vector3, sign_x: float):
 	var start := []
 	for group in m.groups: start.append(group.size())
 	var sleeves := []
-	m.figure(Vector3.ZERO,coat,"ddad57" if ramon else "b98144",skin,1.,false,HAIR,sleeves)
+	m.figure(Vector3.ZERO,coat,"ddad57" if ramon else "b98144",skin,1.,false,HAIR,sleeves,true)
 	var heads := [[m.HEAD,start[m.HEAD]],[1,start[1]+6],[1,start[1]+7]]
 	for i in range(2,5): heads.append([2,start[2]+i])
 	heads.append([1,m.groups[1].size()])

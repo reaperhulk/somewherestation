@@ -32,7 +32,7 @@ func build(m):
 	sleeve = m.groups[1].size()+3
 	glove = m.groups[2].size()+1
 	var first := [m.groups[0].size()+2,m.groups[1].size()+6,m.groups[2].size()+2]
-	m.figure(base,"284051","23363c","de975e",1.08,false,"513122")
+	m.figure(base,"284051","23363c","de975e",1.08,false,"513122",null,true)
 	# Pull the brim forward as a leather visor. The brass cord sits above it.
 	var brim: int = first[1]
 	m.groups[1][brim][0] = Transform3D(Basis(Vector3.RIGHT,0.09).scaled_local(Vector3(0.267,0.019,0.294)),base+Vector3(0,0.941,0.046))

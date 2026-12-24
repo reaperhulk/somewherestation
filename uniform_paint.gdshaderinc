@@ -2,7 +2,7 @@ void fragment(){
 	ALBEDO = COLOR.rgb;
 	if (finish>1.5) {
 		ALBEDO = portrait(local.xy,COLOR.rgb,vec3(.048,.019,.012),lids);
-		ROUGHNESS = .71;
+		ROUGHNESS = .44;
 	} else if (finish<-.5) {
 		// Four loops of gold braid follow the chest as it sways.
 		vec2 p = vec2(abs(local.x),local.y);

@@ -81,13 +81,13 @@ func prepare(request: String, room := -1, portrait := false, exchange := -1):
 		if gardener:
 			var pupil := seed_job%2==1
 			size = .79 if pupil else 1.02
-			figure(start,"2d6379" if pupil else "50693d","b44c27" if pupil else "dfad5f",skin,size,false,hair)
+			figure(start,"2d6379" if pupil else "50693d","b44c27" if pupil else "dfad5f",skin,size,false,hair,null,true)
 			Garden.badge(self,start,size)
 		elif visitor:
 			size = [0.97,1.02,0.95][guest]
-			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],skin,size,guest!=1,hair)
+			figure(start,Hotel.COAT[guest],Hotel.HAT[guest],skin,size,guest!=1,hair,null,true)
 		else:
-			figure(start,coats[i],["b88d5b","f0c673","724327"][i],skin,size,i==1,hair)
+			figure(start,coats[i],["b88d5b","f0c673","724327"][i],skin,size,i==1,hair,null,true)
 		# Keep the upper leg and shin separate so the boot clears the steps.
 		var shins: int = groups[1].size()
 		for side in [-1,1]:
@@ -99,7 +99,7 @@ func prepare(request: String, room := -1, portrait := false, exchange := -1):
 			thigh.origin.y += 0.098*size
 			thigh.basis = thigh.basis.scaled_local(Vector3(1,0.54,1))
 			groups[1][first[1]+side+1][0] = thigh
-			part(start+Vector3(side*0.076,0.133,0)*size,Vector3(0.1,0.203,0.111)*size,"36313b",Vector3.ZERO,1)
+			part(start+Vector3(side*0.076,0.133,0)*size,Vector3(0.1,0.203,0.111)*size,"36313b",Vector3.ZERO,1,TURNED)
 		# The left arm waves and reaches for the rail. Keep the sleeves
 		# slightly overlapped at the elbow when the forearm bends.
 		var sleeve: Array = groups[1][first[1]+1]
@@ -109,6 +109,7 @@ func prepare(request: String, room := -1, portrait := false, exchange := -1):
 		var forearm: int = groups[1].size()
 		groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
 		sleeve[0] = upper.translated(offset)
+		sleeve[2] = Color(TURNED,0,0,1) # Plain upper arm, cuff only at the wrist.
 		tailor(start,size,hair,guest if visitor else -1)
 		if i==1 or (visitor and guest!=1):
 			part(start+Vector3(0,0.75,-0.14)*size,Vector3.ONE*0.146*size,hair,Vector3.ZERO,2)
@@ -149,7 +150,7 @@ func prepare(request: String, room := -1, portrait := false, exchange := -1):
 				elif pose.origin.y<0.44*size:
 					# Belt, skirt and hem follow the hips as the coat leans.
 					limb = 5
-					if shape==1 and groups[shape][j][2].r==20.: skirt = j
+					if shape==1 and groups[shape][j][2].r==SKIRT: skirt = j
 					elif shape==1 and pose.origin.y<0.15*size: trim = j
 				pieces.append([shape,j,pose,limb])
 		actors.append([start,size,pieces,skirt,trim])

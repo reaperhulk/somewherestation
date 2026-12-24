@@ -43,6 +43,7 @@ run_suite lamps "Lamp score" -- --integration
 run_suite night_visits "Night visits" -- --integration
 run_suite valley_fork "Valley fork" -- --integration
 run_suite look_ahead "Look ahead" -- --integration
+run_suite wooden_people "Wooden people" -- --integration
 run_suite night_preview "Night preview" -- --integration
 run_suite potter Potter -- --integration
 run_suite ready_track "Ready track" -- --integration

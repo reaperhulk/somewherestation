@@ -48,7 +48,7 @@ func dress_at(i: int, root: Transform3D, coat: String, hat: String, skirt: bool,
 	var size: float = SIZES[i]
 	var first := []
 	for batch in groups: first.append(batch.size())
-	figure(Vector3.ZERO,coat,hat,SKIN[i],size,skirt,HAIR[i])
+	figure(Vector3.ZERO,coat,hat,SKIN[i],size,skirt,HAIR[i],null,true)
 	# Split the right sleeve at the elbow, retaining a little overlap.
 	var sleeve: Array = groups[1][first[1]+3]
 	var upper: Transform3D = sleeve[0]
@@ -57,6 +57,7 @@ func dress_at(i: int, root: Transform3D, coat: String, hat: String, skirt: bool,
 	var forearm: int = groups[1].size()
 	groups[1].append([upper.translated(-offset),sleeve[1],sleeve[2]])
 	sleeve[0] = upper.translated(offset)
+	sleeve[2] = Color(TURNED,0,0,1)
 	# Bind the small silhouette and the detailed hand to the same
 	# sleeve. Turn the resting thumb forward beside the hip.
 	for side in 2:

@@ -75,6 +75,26 @@ void vertex(){
 			if (n.y<0.1) { NORMAL = normalize(NORMAL+vec3(0.,0.45,0.)); }
 			material = 4.0;
 		}
+	} else if (material>=90.) {
+		// Turn each piece in its own frame so the grain follows a waving arm.
+		float taper = .10;
+		if (material==91.) taper = .29;
+		if (material==92.) taper = .19;
+		if (material==93. || material==94.) taper = -.55;
+		if (material==95.) {
+			taper = -.06;
+			VERTEX.y += .62*VERTEX.x*VERTEX.x-.16*VERTEX.z;
+		}
+		if (material==96.) taper = -.24;
+		if (material==97.) {
+			// Keep the sole at its measured size for the boarding step solve.
+			VERTEX.x *= 1.-.21*(VERTEX.y+.5);
+			VERTEX.z *= 1.-.28*(VERTEX.y+.5);
+		} else {
+			VERTEX.xz *= 1.+VERTEX.y*taper;
+			if (n.y<.1) NORMAL = normalize(NORMAL-vec3(0.,.5*taper,0.));
+		}
+		metres = n.y>.7 ? p.xz*3. : vec2(p.y*1.4,UV.x*3.);
 	} else if (material==22.0) {
 		material = -1.0;
 		// The free jet draws in below the nozzle. Keep its centerline
@@ -383,12 +403,12 @@ void fragment(){
 	vec3 paint = COLOR.rgb;
 	bool stone = (material>2.5 && material<3.5) || (material< -1.5 && material> -3.5);
 	bool roof = material>3.5 && material<4.5;
-	bool metal = (material< -11.5 && material> -12.5) || (material>1.5 && material<2.5) || material>33.5;
+	bool metal = (material< -11.5 && material> -12.5) || (material>1.5 && material<2.5) || (material>33.5 && material<89.5);
 	bool jacket = material< -11.5 && material> -12.5;
 	// Three full repeats around the boiler. The texture follows the
 	// barrel through curves, and its wrap closes at the underside.
 	bool wheel_face = material>6.5 && material<7.5;
-	bool cylinder = material>33.5;
+	bool cylinder = (material>33.5 && material<89.5);
 	bool chest = material< -13.5 && material> -14.5;
 	vec4 surface = (jacket || wheel_face || cylinder || material< -29.5) ? texture(rolled,jacket ? vec2(metres.x,object_p.z*3.) : metres) :
 		((stone || roof || chest) ? texture(rock,metres*0.57) : texture(wood,metres*vec2(0.32,0.92)));
@@ -490,6 +510,45 @@ void fragment(){
 		ROUGHNESS = 0.31+0.19*(1.-glass);
 		NORMAL = N;
 		EMISSION = glass*(portrait*.19+vec3(1.,0.396,0.074)*dim*fill*(material<14.5 ? 0.35 : 1.47)*dusk);
+	} else if (material>89.5) {
+		// Scuffed edges reveal the honey-coloured wood below the enamel.
+		float piece = round(material);
+		vec3 q = object_p;
+		float aa = clamp(.55*fwidth(q.y),.003,.18);
+		float edge = min(abs(q.y),length(q.xz));
+		float rim = 1.-smoothstep(.47-aa,.5+aa,edge);
+		float fine = 1.-smoothstep(.035,.15,aa);
+		float cut = (1.-rim)*smoothstep(.36,.73,wear)*fine;
+		vec3 tint = paint;
+		vec3 gold = vec3(.92,.52,.135);
+		vec3 dark = vec3(.065,.021,.009);
+		float seam = 0.;
+		if (piece==91. || piece==93.) {
+			float d = abs(q.y+(piece==91. ? .36 : .39));
+			tint *= .61+.39*smoothstep(.06-aa,.075+aa,d);
+			seam = 1.-smoothstep(.017-aa,.026+aa,d);
+		} else if (piece==92. && q.z>.12) {
+			float x = abs(q.x);
+			float ax = clamp(fwidth(q.x)*.55,.005,.2);
+			float v = q.y-.15-x*1.44;
+			tint *= .54+.46*smoothstep(.01-ax,.025+ax,x);
+			tint = mix(tint,vec3(.86,.69,.43),smoothstep(-aa,aa,v));
+			float button = length(vec2(x,q.y+.305-.19*clamp(round((q.y+.305)/.19),0.,2.)));
+			seam = 1.-smoothstep(.03-ax,.046+ax,button);
+			float scarf = 1.-smoothstep(.07-aa,.10+aa,abs(v+.04));
+			tint = mix(tint,vec3(.49,.034,.012),scarf);
+		} else if (piece==96.) {
+			tint = mix(tint,dark,1.-smoothstep(-.20-aa,-.17+aa,q.y));
+			seam = 1.-smoothstep(.019-aa,.041+aa,abs(q.y+.2));
+		} else if (piece==97.) {
+			tint *= .42+.58*smoothstep(-.26-aa,-.23+aa,q.y);
+		}
+		tint = mix(tint,gold,seam*fine);
+		ALBEDO = mix(tint*(.58+.69*wear),vec3(.56,.265,.084),cut*.31);
+		ROUGHNESS = .35+.17*wear;
+		// Carved facets catch a small glint along the shaved ends.
+		vec3 plane = normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
+		NORMAL = normalize(mix(N,plane*sign(dot(N,plane)),.35*fine)+.32*(NORMAL-N));
 	} else if (material>33.5) {
 		vec3 bronze = vec3(0.67,0.32,0.078);
 		vec3 iron = vec3(0.065,0.046,0.042);

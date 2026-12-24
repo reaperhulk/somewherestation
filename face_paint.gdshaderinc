@@ -29,5 +29,23 @@ vec3 portrait(vec2 uv, vec3 skin, vec3 hair, float blink) {
 		mask.g = max(mask.g,line*0.92);
 		mask.b *= 1.-line;
 	}
-	return mix(skin*mask.r,ink,mask.g)+mask.b*0.72;
+	// Gouache over turned maple. Anchor fine annual rings in the portrait
+	// coordinates so they follow the jaw when a character turns or nods.
+	float line = uv.x*151.+.94*sin(uv.y*9.+uv.x*15.)+.18*sin(uv.y*17.);
+	float grain = sin(line*6.283)+.48*sin(line*13.3+1.6);
+	float visible_grain = 1.-smoothstep(.12,.57,fwidth(line));
+	vec3 maple = skin*(mask.r+.088*grain*visible_grain);
+	// Two dabs of vermilion and a short curved brush stroke for the smile.
+	float blush = length((p-vec2(20.,29.))*vec2(.79,1.));
+	maple = mix(maple,skin*vec3(1.32,.34,.33),.78*(1.-smoothstep(10.-aa,14.+aa,blush)));
+	float lip = abs(p.y-55.+.013*(p.x+33.)*(p.x+33.));
+	float smile = (1.-smoothstep(1.4,2.+aa,lip))*(1.-smoothstep(16.,22.,p.x+33.));
+	maple = mix(maple,vec3(.155,.021,.009),smile);
+	// The dark pupil and one fleck of ivory read across the platform.
+	float iris = length(p*vec2(1.,.88));
+	float eye = (1.-smoothstep(7.-aa,8.5+aa,iris))*(1.-smoothstep(.02,.65,blink));
+	mask.g = max(mask.g,eye);
+	mask.b *= 1.-.62*eye;
+	mask.b = max(mask.b,eye*(1.-smoothstep(1.,2.+aa,length(p-vec2(-2.,-3.)))));
+	return mix(maple,ink,mask.g)+mask.b*.72;
 }
