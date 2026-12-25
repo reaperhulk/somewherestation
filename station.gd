@@ -1927,6 +1927,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
+			desk.sheet.get_node("WinterBoard").key(event.keycode)
+			return
 		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE:
 				desk.chapter.board.guide.back(desk)

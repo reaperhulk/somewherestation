@@ -113,7 +113,11 @@ func show_cover():
 		if invitation==desk.BandTrain.GUEST: chapter = "Lead the band with your new guest"
 		if s.celebrated and s.council.home>=0:
 			chapter = s.council.HOMES[s.council.home]+"    •    %d of 9 works"%s.council.built.size()
-			if s.council.finished(): chapter = s.council.ENDINGS[s.council.home]
+			if s.council.finished():
+				chapter = s.council.ENDINGS[s.council.home]
+				var winter = s.council.winter
+				if winter.job>=0: chapter = winter.TARGETS[winter.job]+"    •    %d trains planned"%winter.plan.size()
+				elif winter.supplied: chapter = "Winter freight    •    %d of 3 supplied"%winter.supplied.size()
 		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
 	if game.recovered:
 		detail = "Recovered the previous autosave.\nDay %d    •    $%d"%[s.day,s.funds]

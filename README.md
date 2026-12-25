@@ -85,6 +85,18 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
+### Winter freight
+
+After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. You can finish the chapter in 21 departures with careful planning. There’s no deadline.
+
+[Each siding](docs/winter-sidings.jpg) holds two wagons, with another space at two works and again at five. Your construction order determines the starting arrangement. Read the cargo each town needs on the left. A gold stripe marks a wagon in the right town. Locals send the leftmost wagon to the back of their row. Through trains swap the leftmost wagons of their two stops.
+
+Use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg). **H** suggests one move from the preview, **Z** undoes a planned train and **X** clears the plan. Drive the first train to move the actual wagons. The depot offers the next train after each arrival. Only the first service on your list advances it. You can take a detour, save and quit, or run another closing tour without losing the arrangement.
+
+[Choose the second crew](docs/winter-express.jpg) carefully. The first two towns become a permanent express pair. On the last job their through train exchanges the first **two** wagons from each row. Paid bookings between the express towns earn $8 extra, other bookings between two supplied towns earn $5 extra, and other freight to a supplied town earns $2 extra. Only one winter premium applies per booking.
+
+Run `godot --headless -s tests/winter.gd -- --integration` to check 192 council paths across all six delivery orders. For screenshots, replace `--headless` with `--resolution 1280x720 --audio-driver Dummy` and append `--pictures`.
+
 ### Main Street and the noon bells
 
 After the closing tour, open **[Noon bells](docs/noon-bells.jpg)** at the depot. Each ornament starts at $180. The first three council works in that town save $15 apiece and later works save $30 apiece. If you need more money, drive any of the six services on the same page. The first order puts [three clocks](docs/three-clocks.jpg) above the storefronts.

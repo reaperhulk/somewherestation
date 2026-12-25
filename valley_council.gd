@@ -34,6 +34,7 @@ const FINISH := [
 var market := preload("res://market_rows.gd").new()
 var iron := preload("res://iron_works.gd").new()
 var orders := preload("res://work_orders.gd").new()
+var winter := preload("res://winter_freight.gd").new()
 var clocks := preload("res://town_clocks.gd").new()
 var tour := preload("res://closing_tour.gd").new()
 var troupe := preload("res://traveling_company.gd").new()
@@ -161,7 +162,9 @@ func yield_for(line: int) -> Array:
 func arrive(s, train: String, notes: Array):
 	var line := LINES.find(train)
 	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
-	if finished(): clocks.arrive(self,line,notes)
+	if finished():
+		clocks.arrive(self,line,notes)
+		winter.arrive(self,line,notes)
 	if home<0 or finished(): return
 	if line<0: return
 	if built.size()==9:

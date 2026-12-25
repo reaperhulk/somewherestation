@@ -58,7 +58,7 @@ func page(ui):
 		ui.heading(c.ENDINGS[c.home])
 		ui.copy(c.FINISH[c.home])
 		ui.copy(c.tour.letter(c))
-		ui.copy("Day %d    •    Nine works built    •    The railway remains open for town stories and excursions."%s.day)
+		ui.button(ui.sheet,"Winter freight    /    "+(c.winter.TARGETS[c.winter.job] if c.winter.job>=0 else "%d of 3 supplied"%c.winter.supplied.size()),ui.open.bind("winter"))
 		if c.tour.record:
 			ui.copy("This tour took %d trains. Your record of %d shared runs earns +$%d per paid train. The shortest route takes %d departures."%[c.finale,c.tour.bonus(),c.tour.bonus(),c.tour.remaining([0,0])])
 		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.RED)
@@ -201,9 +201,19 @@ func sync(ui):
 			h.build_now.show()
 			h.build_now.text = "Noon bells    %d/3"%c.clocks.count()
 			if c.clocks.message: ui.instruction.text = c.clocks.message
-			h.keys = [-1,-3]
-			captions = [c.ENDINGS[c.home]+"\nRead the last letter","Station desk\nContinue with local stories"]
-			ui.left.text = "" if c.clocks.message else "Nine works    /    Campaign complete"
+			h.keys = [-5,-1]
+			captions = ["Winter freight    /    %d of 3 supplied\nSort wagons and hire loading crews"%c.winter.supplied.size(),c.ENDINGS[c.home]+"\nRead the last letter"]
+			if c.winter.supplied.size()==3:
+				h.keys = [-1,-3]
+				captions = [c.ENDINGS[c.home]+"\nRead the last letter","Station desk\nContinue with local stories"]
+			elif c.winter.job>=0:
+				captions[0] = c.winter.TARGETS[c.winter.job]+"\nOpen the winter sidings"
+				if c.winter.plan:
+					var first: int = c.winter.plan.front()
+					h.keys = [first,-5]
+					captions = ["Drive "+c.NAMES[first]+"\nWinter freight    •    %d planned"%c.winter.plan.size(),captions[0]]
+			ui.left.text = "" if c.clocks.message else "Winter freight    /    %d of 3 supplied"%c.winter.supplied.size()
+			if c.winter.job>=0 and not c.clocks.message: ui.left.text = c.winter.TARGETS[c.winter.job]+"    •    %d trains run"%c.winter.runs
 			if c.clocks.active>=0:
 				h.build_now.text = "Noon bells    /    All six trains"
 				ui.instruction.text = "Wind to noon    •    Red Bluff    /    Cottonwood    /    Silver Bend"
@@ -265,6 +275,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-5: ui.open("winter")
 	elif line==-4:
 		var c = ui.s.council
 		if not ready(c,ui.s): return

@@ -1,0 +1,184 @@
+extends RefCounted
+
+const PAIRS := [[0,1],[0,2],[1,2]]
+const TARGETS := ["Snow fences","Winter pantry","Benefit concert"]
+const LOADS := [
+	["Rails","Posts","Rope"],
+	["Stoves","Flour","Blankets"],
+	["Lamps","Cider","Costumes"]
+]
+const LETTERS := [
+	"Marta sets the last post before the first drift. The morning mail makes it over the pass.",
+	"Inés fills the school pantry. There’s enough flour to bake for every section crew until spring.",
+	"Mr. Bell saves three seats in the front row. Tonight’s tickets buy coal for the clinic."
+]
+var supplied := []
+var job := -1
+var tracks := []
+var plan := []
+var runs := 0
+var sizes := []
+var goal := []
+var distances := {}
+var starts := []
+var offsets := []
+
+func pack() -> Array:
+	return [supplied,job,tracks,plan,runs]
+
+func fee(passenger: int,freight: int) -> int:
+	if not freight in supplied: return 0
+	if passenger==freight or passenger not in supplied: return 2
+	return 8 if supplied.find(passenger)<2 and supplied.find(freight)<2 else 5
+
+func width(line: int) -> int:
+	if line<3: return 1
+	var pair: Array = PAIRS[line-3]
+	return 2 if pair[0] in supplied and pair[1] in supplied else 1
+
+# A local takes the lead wagon to the rear. Through trains exchange
+# the leads in order. The inverse local move is only for the route search.
+func step(at: Array,line: int,backward := false) -> Array:
+	var out := at.duplicate()
+	if line<3:
+		var first: int = offsets[line]
+		var last: int = first+sizes[line]-1
+		if backward: out.insert(first,out.pop_at(last))
+		else: out.insert(last,out.pop_at(first))
+	else:
+		var pair: Array = PAIRS[line-3]
+		for i in width(line):
+			var a: int = offsets[pair[0]]+i
+			var b: int = offsets[pair[1]]+i
+			out[a] = at[b]
+			out[b] = at[a]
+	return out
+
+# Reverse breadth-first search. Every position offered to a player has
+# a way home, including after a non-optimal departure. At most 1680 states.
+func prepare(c):
+	sizes.clear()
+	offsets.clear()
+	goal.clear()
+	for town in 3:
+		var works: int = c.built.count(town)
+		offsets.append(goal.size())
+		sizes.append(2+int(works>=2)+int(works>=5))
+		for i in sizes[town]: goal.append(town)
+	distances.clear()
+	distances[goal] = 0
+	var queue := [goal]
+	var index := 0
+	var depth := 5+2*supplied.size()
+	starts.clear()
+	while index<queue.size():
+		var at: Array = queue[index]
+		index += 1
+		var n: int = distances[at]
+		if n==depth: starts.append(at)
+		for line in 6:
+			var previous := step(at,line,true)
+			if not distances.has(previous):
+				distances[previous] = n+1
+				queue.append(previous)
+	if starts.is_empty(): starts.append(queue.back())
+
+func begin(c,town: int) -> bool:
+	if not c.finished() or job>=0 or town not in range(3) or town in supplied: return false
+	job = town
+	prepare(c)
+	tracks = initial(c,town)
+	runs = 0
+	return true
+
+func initial(c,town: int) -> Array:
+	var seed_index: int = town+3*c.home
+	for i in c.built: seed_index = seed_index*3+i
+	for i in supplied: seed_index = seed_index*3+i
+	return starts[seed_index%starts.size()].duplicate()
+
+func preview() -> Array:
+	var at := tracks
+	for line in plan: at = step(at,line)
+	return at
+
+func legal(at: Array,line: int) -> bool:
+	if job<0 or at==goal or line not in range(6): return false
+	var after := step(at,line)
+	return after!=at and distances.has(after)
+
+func suggest(at: Array) -> int:
+	for line in 6:
+		if distances.get(step(at,line),999)<distances[at]: return line
+	return -1
+
+func arrive(c,line: int,notes: Array):
+	if job<0 or not plan or plan.front()!=line: return
+	tracks = step(tracks,plan.pop_front())
+	runs += 1
+	c.report = TARGETS[job]+"    •    "+c.NAMES[line]+" arrived"
+	if tracks==goal:
+		supplied.append(job)
+		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
+		notes.append(LETTERS[job])
+		job = -1
+		tracks = []
+		distances.clear()
+		starts.clear()
+		runs = 0
+	notes.append(c.report)
+
+func restore(c,data: Variant):
+	# A return engagement suspends the yard until the next closing night.
+	if c.built.size()!=9 or not data is Array or data.size()!=5: return
+	if not data[0] is Array or data[0].size()>3: return
+	var done := []
+	for town in data[0]:
+		if not town is int or town not in range(3) or town in done: return
+		done.append(town)
+	supplied = done
+	if not data[1] is int or data[1] not in range(3) or data[1] in supplied: return
+	if not data[2] is Array or data[2].size()!=9 or not data[2].all(func(i): return i is int and i in range(3)): return
+	if not data[4] is int or data[4]<0 or data[4]>1000000: return
+	prepare(c)
+	if data[2]==goal or not distances.has(data[2]): return
+	job = data[1]
+	tracks = data[2].duplicate()
+	runs = data[4]
+	if not data[3] is Array or data[3].size()>18: return
+	var at := tracks
+	for line in data[3]:
+		if not line is int or not legal(at,line): return
+		at = step(at,line)
+	plan = data[3].duplicate()
+
+func accept(ui,town: int):
+	if begin(ui.s.council,town):
+		ui.game.store_progress()
+		ui.open("winter")
+
+func page(ui):
+	var c = ui.s.council
+	if not c.finished(): return
+	ui.sheet.add_theme_constant_override("separation",7)
+	if job>=0:
+		preload("res://winter_board.gd").new().setup(ui)
+		return
+	ui.heading("Winter freight    /    %d of 3 supplied"%supplied.size())
+	if supplied.size()>=2:
+		var express: int = c.orders.corridor(c,supplied[0],supplied[1])
+		ui.copy(c.NAMES[express]+" is your permanent express. Its two crews exchange two wagons and earn $8 extra per paid booking together.")
+		if supplied.size()==3: ui.copy("The pass stayed open all winter. Other through bookings pay $5 extra and local freight pays $2 extra.")
+		else: ui.copy("Finish the last delivery to earn $5 extra between the last town and either express stop.")
+	else:
+		ui.copy("Choose who gets a new loading crew first. Sort all three sidings for each delivery. The first two towns will swap two wagons at a time on the last job.")
+		ui.copy("Freight to a supplied town pays $2 extra. Your first two towns form a permanent express. Book them together for $8 extra instead.")
+	for i in supplied:
+		ui.label(ui.sheet,c.NAMES[i]+"    •    "+TARGETS[i],17,ui.GREEN,true)
+		ui.copy(LETTERS[i])
+	for town in 3:
+		if town not in supplied:
+			var extra := ""
+			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
+			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town))
+	ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
