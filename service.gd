@@ -649,7 +649,8 @@ func project_train() -> int:
 	if reminder()>=0 and not (done&3): return reminder()
 	var best := -1
 	var best_progress := -1
-	var remaining := lamps_left() if level>=2 else []
+	var unlit := lamps_left() if level>=2 else []
+	var needed := remaining(level,stamps)
 	var orders := Orders.active(self)
 	var best_fare := -1
 	for key in 9:
@@ -666,15 +667,19 @@ func project_train() -> int:
 				var held: int = charter.held[town]
 				var halves := int(p==town and not (held&1))+int(f==town and not (held&2))
 				if charter.after(self,town,p,f)==charter.COMPLETE: projected[town] += 1
-				if remaining(level,stamps)>0: progress += halves
-			progress += 10*(remaining(level,stamps)-remaining(level,projected))
+				if needed>0: progress += halves
+				if level==2 and not stamps[town]: progress += 3*halves
+			var left := remaining(level,projected)
+			# While several projects remain, the store values two first
+			# deliveries as much as a pair. Prefer finishing the last one.
+			if not orders or left==0: progress += 10*(needed-left)
 			if orders: progress = progress*100+revenue
 		# Break equal stamp scores in favor of trains that could
 		# collect one or two lamps. Only the chosen route earns them.
 		progress *= 3
 		for town in 3:
 			if town!=p and town!=f: continue
-			if TOWNS[town] not in remaining: continue
+			if TOWNS[town] not in unlit: continue
 			if town==0 and f!=0 and level<3: continue
 			if town==1 and stamps[1]<2: continue
 			if town==2 and stamps[2]<1: continue

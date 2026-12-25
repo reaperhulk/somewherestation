@@ -127,7 +127,7 @@ func run():
 	ui.choose(0)
 	form = ui.sheet.get_child(-1)
 	assert(form.inset.routes==[1,1,1] and game.bluff)
-	assert("1 more stamp" in form.project.text)
+	assert("1 more project" in form.project.text)
 	await capture("ticket-store")
 	ui.close()
 	await check_first_rides()

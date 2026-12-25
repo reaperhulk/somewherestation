@@ -81,7 +81,11 @@ func run():
 	var old := Service.new()
 	assert(old.try_restore(slot)==1 and not old.Orders.active(old))
 	assert(old.pair_quote(1,2)==35 and old.pair_quote(0,0)==24)
-	assert(s.project_train()==0 and s.next_day(0).project_train()==7)
+	# Both split orders pay $36. The press can go west for a lamp
+	# even though Red Bluff already has two completed projects.
+	var tomorrow = s.next_day(0)
+	assert(tomorrow.pair_quote(2,0)==tomorrow.pair_quote(2,1))
+	assert(s.project_train()==0 and tomorrow.project_train()==6)
 	assert(s.pair_quote(0,0)==38 and s.pair_quote(2,1)==36)
 	ui.choose(4)
 	await capture("orders-town")

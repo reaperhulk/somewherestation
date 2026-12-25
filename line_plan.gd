@@ -46,6 +46,7 @@ func train(s) -> int:
 			var after: int = s.charter.after(s,i,p,f)
 			var needed: bool = (s.remaining(1,s.stamps)>0 and (i==0 or s.stamps[0]>0)) if town==0 else i==town
 			if after!=given:
+				if town==0 and not s.stamps[i]: rank += 200
 				var halves := int(i==p and not (given&1))+int(i==f and not (given&2))
 				rank += halves*(1000 if needed else 20)
 				if after==s.charter.COMPLETE: rank += 100 if needed else 30
