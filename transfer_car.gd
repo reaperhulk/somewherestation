@@ -4,6 +4,9 @@ const SINGLE := ["iron","food","hand"]
 const UNITS := ["iron","food","hands"]
 const MASS := [.033,.021,.014]
 var origin := -1
+var manifest := [0,0,0]
+var slots := []
+var source := "Yard"
 var places := []
 var arms := []
 var waving := false
@@ -16,14 +19,40 @@ static var small_round: ArrayMesh
 static var small_drum: ArrayMesh
 
 func title() -> String:
-	return "%d "%count+(SINGLE[origin] if count==1 else UNITS[origin])
+	var items := []
+	for i in 3:
+		if manifest[i]: items.append("%d "%manifest[i]+(SINGLE[i] if manifest[i]==1 else UNITS[i]))
+	return " · ".join(items)
 
 func weight() -> float:
-	return 1.06+MASS[origin]*count
+	var mass := 1.06
+	for i in 3: mass += MASS[i]*manifest[i]
+	return mass
 
-func build(town: int,amount: int):
+# Each bay models a share of the manifest. Reserve one for every type,
+# then split the busiest bay until every unit is shown or the deck is full.
+static func bays(loads: Array) -> Array:
+	var used := [0,0,0]
+	for i in 3: used[i] = int(loads[i]>0)
+	for bay in range(used[0]+used[1]+used[2],6):
+		var next := -1
+		for i in 3:
+			if used[i]>=loads[i]: continue
+			if next<0 or loads[i]*used[next]>loads[next]*used[i]: next = i
+		if next<0: break
+		used[next] += 1
+	var result := []
+	for i in 3:
+		for j in used[i]: result.append(i)
+	return result
+
+func build(town: int,amount: int,extra := [],label := "Yard"):
 	origin = town
-	count = amount
+	source = label
+	if extra: manifest = extra.duplicate()
+	manifest[town] += amount
+	count = manifest[0]+manifest[1]+manifest[2]
+	slots = bays(manifest)
 	deck(LIVERY[town])
 	# The brake wheel and column sit outside the load fences.
 	part(Vector3(1.34,1.17,0),Vector3(.064,.66,.064),IRON,Vector3.ZERO,1)
@@ -33,10 +62,10 @@ func build(town: int,amount: int):
 		if i%4==0:
 			part(Vector3(1.34,1.492,0)+Vector3.RIGHT.rotated(Vector3.UP,angle)*.075,Vector3(.15,.018,.021),IRON,Vector3(0,angle,0))
 	var frame: Array = groups[0].duplicate()
-	for i in amount:
-		var p := Vector3(-.214+(i-(amount-1)*.5)*.418,.87,0)
+	for i in slots.size():
+		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
 		places.append(p)
-		match town:
+		match slots[i]:
 			0: billet(p)
 			1: harvest(p,i)
 			2: hands(p,i)
@@ -56,14 +85,15 @@ func build_small(frame: Array):
 	fine_boxes = batches[0]
 
 	groups[0] = frame
-	for p in places:
-		if origin==0:
+	for i in places.size():
+		var p: Vector3 = places[i]
+		if slots[i]==0:
 			part(p+Vector3.UP*.233,Vector3(.362,.352,.776),"50525b",Vector3.ZERO,0,2)
 			for x in [-.092,.092]:
 				part(p+Vector3(x,.41,0),Vector3(.107,.036,.776),"898583",Vector3.ZERO,0,2)
 			for z in [-.23,.23]:
 				part(p+Vector3(0,.434,z),Vector3(.386,.014,.045),"ad6c32",Vector3.ZERO,0,2)
-		elif origin==1:
+		elif slots[i]==1:
 			part(p+Vector3.UP*.16,Vector3(.38,.32,.796),"b1743f")
 			for side in [-1,1]:
 				part(p+Vector3(.179*side,.357,0),Vector3(.027,.086,.754),"c88a4d")

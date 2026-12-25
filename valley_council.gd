@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var workshop_load := []
 var first := preload("res://first_work.gd").new()
 var yard := preload("res://transfer_yard.gd").new()
 var market := preload("res://market_rows.gd").new()
@@ -186,6 +187,7 @@ func yield_for(line: int,early := false) -> Array:
 	return cargo
 
 func arrive(s, train: String, notes: Array,early := false):
+	workshop_load = []
 	var line := LINES.find(train)
 	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
 	if finished():
@@ -216,6 +218,9 @@ func arrive(s, train: String, notes: Array,early := false):
 		var gain := yield_for(line,early)
 		var receiving := plans.destination(line)
 		var contest := plans.host<0
+		if first.active(self):
+			var extra := first.bonus(self,line)
+			if extra.max(): workshop_load = extra
 		first.arrive(self,line)
 		yard.arrive(self,line,notes)
 		plans.arrive(self,line,notes)

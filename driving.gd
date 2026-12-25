@@ -897,7 +897,7 @@ func advance(delta: float) -> float:
 			if game.transfer_car and (second_leg or selected!=2):
 				var supply: int = game.transfer_car.origin
 				s.council.stock[supply] += 1
-				s.register.entries[0].notes.append("Yard delivery    •    Smooth stop    +1 "+game.transfer_car.SINGLE[supply])
+				s.register.entries[0].notes.append(game.transfer_car.source+" delivery    •    Smooth stop    +1 "+game.transfer_car.SINGLE[supply])
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
 			game.store_progress()
@@ -915,7 +915,7 @@ func advance(delta: float) -> float:
 		game.stop_report = "Smooth stop    +$%d"%tip if second_leg and bonus else result
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()
-		if precise and game.transfer_car: game.stop_report += "    •    Yard +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
+		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
 		game.desk.instruction.text = game.stop_report
 		return end

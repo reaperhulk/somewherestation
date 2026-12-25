@@ -1149,15 +1149,23 @@ func west_view():
 func tail_car() -> Flatcar:
 	return water_wagon if water_wagon else transfer_car
 
-func stage_transfer(town: int):
+func stage_transfer(town: int,extra := []):
 	var amount: int = service.council.built.count(service.council.yard.host)
+	var source := "Yard"
+	if extra:
+		var owner: int = service.council.built[0]
+		source = service.council.first.TITLES[owner]
+		if town<0:
+			town = 2 if owner==2 else extra.find(extra.max())
+			amount = 0
+		else: source = "Yard"
 	if transfer_car:
-		if transfer_car.origin==town and transfer_car.count==amount: return
+		if not extra and transfer_car.source=="Yard" and transfer_car.origin==town and transfer_car.count==amount and transfer_car.manifest[town]==amount: return
 		transfer_car.free()
 		transfer_car = null
 	if town<0: return
 	transfer_car = TransferCar.new()
-	transfer_car.build(town,amount)
+	transfer_car.build(town,amount,extra,source)
 	add_child(transfer_car)
 	# The inspector can open in the same frame as a delivery or restore.
 	transfer_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)
@@ -1193,8 +1201,8 @@ func act(i):
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
 		# Only the service that collected a waiting load changes its origin.
 		# Test the actual dispatch, since the points can override the booking.
-		if transfer_car or staged>=0:
-			stage_transfer(staged if staged!=service.council.yard.origin else -1)
+		if transfer_car or staged>=0 or service.council.workshop_load:
+			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
 			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]
