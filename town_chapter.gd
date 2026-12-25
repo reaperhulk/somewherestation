@@ -10,6 +10,8 @@ const REWARDS := [
 const POWER := ["Shunt six cars","Open western freight","Run passenger trains west","Ride the night train"]
 var ui
 var enabled := false
+var board := preload("res://council_board.gd").new()
+var council_button: Button
 var toggle: Button
 var build_now: Button
 var band: Button
@@ -20,6 +22,8 @@ var target := -1
 
 func build(desk, header, message):
 	ui = desk
+	council_button = ui.button(header,"Valley council",ui.open.bind("council"),ui.RED)
+	header.move_child(council_button,3)
 	toggle = ui.button(header,"Station desk",flip,ui.GREEN)
 	header.move_child(toggle,3)
 	build_now = ui.button(message,"",construct,ui.RED)
@@ -41,7 +45,8 @@ func flip():
 	ui.update()
 
 func construct():
-	if ui.s.level==1: ui.build_trestle()
+	if ui.s.celebrated: board.action(ui)
+	elif ui.s.level==1: ui.build_trestle()
 	else: ui.construct()
 
 func conduct():
@@ -125,6 +130,10 @@ func caption(s,key: int) -> String:
 func sync():
 	var s = ui.s
 	var available: bool = not ui.game.moving and s.level<4 and not s.done and s.reminder()<0 and s.district.pledge<0 and s.album.selected<0 and s.letters.draft<0 and s.introductions.invited<0 and not s.story_pin
+	var late: bool = s.celebrated and not ui.game.moving and not (s.done&3) and s.district.pledge<0 and s.album.selected<0 and s.parcels.handcar<0 and s.reminder()<0
+	available = available or late
+	council_button.visible = enabled and available and (late or s.stamps.max()>=2)
+	council_button.text = "Choose home" if s.council.home<0 else "Council    ·    "+s.TOWNS[s.council.home]
 	toggle.visible = available
 	toggle.text = "Station desk" if enabled else "Town projects"
 	visible = enabled and available
@@ -133,6 +142,9 @@ func sync():
 	band.hide()
 	if not visible: return
 	for b in [ui.first_button,ui.log_button,ui.books_button,ui.plan_button]: b.hide()
+	if late:
+		board.sync(ui)
+		return
 	var results := []
 	for i in 9:
 		if s.day>1 and absi(s.charter.dates[i])==s.day-1: results.append(Booking.WORK[i/3][i%3])
@@ -170,7 +182,8 @@ func yard(i: int):
 
 func choose(i: int):
 	if i>=keys.size() or ui.page!="" or not is_visible_in_tree(): return
-	depart(keys[i])
+	if ui.s.celebrated: board.choose(ui,keys[i])
+	else: depart(keys[i])
 
 func depart(key: int, track := -1):
 	var s = ui.s

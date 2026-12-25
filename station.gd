@@ -1222,6 +1222,7 @@ func build_shop(level: int):
 	if level<4 and service.town_lamps:
 		shop.street_lamps(service.lamp_mask())
 	if level==4:
+		shop.council_crests(service.council)
 		for i in 3:
 			if service.district.stage[i]>0:
 				shop.north_lot(i,service.district.stage[i])
@@ -1881,6 +1882,17 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="works_job":
+			var work = desk.chapter.board.job
+			if event.keycode>=KEY_1 and event.keycode<KEY_1+work.cells.size():
+				work.tap(event.keycode-KEY_1)
+				return
+			if event.keycode==KEY_H:
+				work.show_hint()
+				return
+			if event.keycode==KEY_Z:
+				work.back()
+				return
 		if desk.page=="" and desk.chapter.is_visible_in_tree() and event.keycode in [KEY_1,KEY_2] and not event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.chapter.choose(event.keycode-KEY_1)
 			return

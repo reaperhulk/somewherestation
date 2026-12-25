@@ -382,6 +382,20 @@ The [new arrival](town-crossroads.jpg) names completed work, keeps partial deliv
 
 The chapter suite exercises both cards after each of three openings with and without optional transfers. All twelve policies reach the dedication within eighteen trips. A separate driving test finishes the Ortega roof and the corral together. With $38 in the till the train takes the press out next and opens the west line before the first Silver Bend project. The test checks a restored save and solves the trestle in the live scene.
 
+## The valley after the ninth trip
+
+The first night train now leads into a council campaign. Three operating patterns reward very different dispatch decisions. A Cottonwood player can load fruit and distribute it on the Canyon Mail. A Red Bluff player can load steel and take a two-stop service in any direction. A Silver Bend player has an incentive to skip those two-stop services and visit each platform separately. Concentrating the six outside investments in one town allows its fifth and sixth upgrades. A balanced railway gives up those upgrades for earlier benefits across the network.
+
+The automated council runs start with the same nine-trip opening, choose a home at the dedication, build the fair as soon as eligible, follow the first suggested train and solve worksite jobs with hints. They reload every seventh turn. These are trip counts, not playtime estimates.
+
+| Home | Back first neighbour | Mixed investment | Back second neighbour |
+|---|---:|---:|---:|
+| Red Bluff | 48 | 47 | 50 |
+| Cottonwood | 47 | 48 | 47 |
+| Silver Bend | 42 | 41 | 43 |
+
+Separate checks exercise a pre-dedication home, damaged council data, actual switches on all six services and the three job interfaces. The route simulations test progression. They cannot establish whether the pacing feels good. In particular, watch how often someone takes the first suggestion without comparing options, whether the first home choice is clear enough and whether the second round offers enough variety.
+
 ## Next playtest
 
 After the first drive, ask a player what will happen if they miss the stop for the band. Watch whether they choose a project for its reward, and whether the next choice feels different after the office opens. The simulations establish reachability. Enjoyment and discoverability still need observation.

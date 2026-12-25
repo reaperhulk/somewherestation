@@ -870,6 +870,7 @@ func set_desk_focus(enabled: bool):
 
 func close():
 	chapter.target = -1
+	chapter.board.pending = -1
 	tabletop = null
 	if chair_music:
 		chair_music.stop()
@@ -983,6 +984,9 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"council": chapter.board.page(self)
+		"works_ledger": chapter.board.ledger(self)
+		"works_job": chapter.board.job.page(self)
 		"siding":
 			heading("Freight office    /    Ready track")
 			var ready_board := ReadyBoard.new()
@@ -1715,7 +1719,7 @@ func open(which: String):
 				button(sheet,"Visit the ticket counter    /    %d of 9 tiles"%s.charter.tile_count(),view.bind(game.tile_view))
 			if s.introductions.dates.count(0)<9:
 				button(sheet,"Valley specials",open.bind("specials"))
-			button(sheet,"Back to letters" if s.celebrated else "Keep running    /    Plan the valley fair",leave_dedication)
+			button(sheet,"Back to letters" if s.celebrated else "Keep running    /    Chapter II    •    Valley council & fair",leave_dedication)
 		"restart":
 			heading("Start a new railway?")
 			copy("This replaces your active station. A copy of your current save will be kept in station.previous.cfg.")
@@ -1743,8 +1747,8 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page=="gazette_score" and item is GridContainer: choices.append_array(item.get_children())
-		if page in ["mending","gazette_score","town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
+		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())
+		if page in ["council","works_job","mending","gazette_score","town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
 		if item is Button and not item.disabled:
 			choices.append(item)

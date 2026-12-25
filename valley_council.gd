@@ -1,0 +1,222 @@
+extends RefCounted
+
+# A railway has one home and two neighbours. Each act funds two
+# neighbouring works and one home work. Only nine of fifteen can coexist.
+const LINES := ["west","east","bend","limited","canyon","flyer"]
+const MASK := [1,2,4,3,5,6]
+const KEYS := [0,4,8,1,2,5]
+const NAMES := ["Red Bluff","Cottonwood","Silver Bend","Valley Limited","Canyon Mail","Orchard Flyer"]
+const GOODS := ["iron","food","hands"]
+const HOMES := ["Iron road","Orchard road","Traveling company"]
+const RULES := [
+	"Load steel at Red Bluff alone. On the next two-stop run, unload 3 extra supplies at each stop.",
+	"Pick fruit at Cottonwood alone. The next train away from the orchard earns 4 extra supplies per stop.",
+	"Visit all three towns on different single-stop trains in any order. Every full tour brings 4 of each supply."
+]
+const WORKS := [
+	["Switch forge","Foundry school","Steel viaduct","Western terminal","Engine works","Canyon exchange"],
+	["Packing shed","Ice house","Market garden","Fruit express","Seed bank","Valley granary"],
+	["Hiring hall","Traveling stage","Opera house","Choir school","Players’ hotel","Grand theatre"]
+]
+const STORY := [
+	["Marta straightens a bent point with the first bar off the hearth.","Edith prints a handbook for a dozen young machinists.","Marta pins the last span above the flood line.","The night crew can change trains without walking the grade.","An engine leaves Red Bluff with a builder’s plate of its own.","Every valley shop now takes orders from the canyon."],
+	["Inés grades the first apples under a roof of split pine.","Ice cut last winter keeps the August crop cool.","The pupils grow supper for the crews in the school yard.","The morning harvest makes the evening market.","Inés saves a jar of seeds from each family plot.","Even in lean winters, the mill can feed all three towns."],
+	["Mr. Bell finds two fiddlers among the track hands.","The stage folds into the baggage car between shows.","The school choir opens a season of sold-out houses.","Mrs. Reed writes parts for every child in her class.","Touring players leave their trunks in town for the winter.","For the first time, the whole valley fits under one roof."]
+]
+const PERKS := ["Single stop here +1","Two-stop trains here +1","Other single stops send 1 here","All stops here +1","All two-stop trains bring 1 here","All trains bring 1 here"]
+const PRICES := [[5,2,2],[3,6,3],[5,4,6],[7,6,4],[5,8,6],[7,6,9],[9,8,7],[7,10,9],[9,9,11]]
+const ENDINGS := ["The golden spike","The harvest supper","One last encore"]
+const FINISH := [
+	"The tools go back into the tender. Beneath the last spike Marta has tucked the survey from your first day.",
+	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
+	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
+]
+var home := -1
+var stock := [0,0,0]
+var built := []
+var charge := 0
+var finale := 0
+var report := ""
+
+func eligible(s, town: int) -> bool:
+	return home<0 and town in range(3) and s.stamps[town]>=2
+
+func found(s,town: int) -> bool:
+	if not eligible(s,town): return false
+	home = town
+	report = HOMES[home]+" founded"
+	return true
+
+func options() -> Array:
+	if home<0 or built.size()>=9: return []
+	if built.size()%3==2: return [home]
+	var rivals := [(home+1)%3,(home+2)%3]
+	for town in rivals.duplicate():
+		if built.count(town)>=6: rivals.erase(town)
+	return rivals
+
+func name_for(town: int) -> String:
+	return WORKS[town][built.count(town)]
+
+func price(town: int) -> Array:
+	var base: Array = PRICES[built.size()]
+	var cost := [0,0,0]
+	# The chosen town always supplies the largest share.
+	cost[town] = base.max()
+	cost[(town+1)%3] = base.min()
+	cost[(town+2)%3] = base[0]+base[1]+base[2]-base.max()-base.min()
+	return cost
+
+func needs_fair(s) -> bool:
+	return built.size()>=3 and not s.fair.opened
+
+func missing(town: int) -> Array:
+	var need := price(town)
+	for i in 3: need[i] = maxi(0,need[i]-stock[i])
+	return need
+
+func needs_job(town: int) -> bool:
+	return built.count(town)%2==0
+
+func invest(s,town: int,job=null) -> bool:
+	if not s.celebrated or town not in options() or needs_fair(s) or missing(town).max()>0: return false
+	if needs_job(town) and (not job or job.town!=town or job.stage!=built.count(town)/2 or not job.solved()): return false
+	var cost := price(town)
+	for i in 3: stock[i] -= cost[i]
+	report = name_for(town)+" opened"
+	built.append(town)
+	focus = -1
+	return true
+
+func itinerary() -> Array:
+	var partner: int = built[0] if built.count(built[0])>=3 else 3-home-built[0]
+	var other := 3-home-partner
+	match home:
+		0: return [0,partner+2,0,other+2]
+		1: return [1,4,1,partner]
+	return [partner,other,2,5,2]
+
+func finished() -> bool:
+	return built.size()==9 and finale>=itinerary().size()
+
+func power() -> String:
+	match home:
+		0: return "Steel aboard • run two stops" if charge else "Load steel at Red Bluff"
+		1: return "Fruit aboard • leave the orchard" if charge else "Pick fruit at Cottonwood"
+		2:
+			var places := []
+			for i in 3:
+				if not charge&(1<<i): places.append(NAMES[i])
+			return "Tour left • "+", ".join(places)
+	return ""
+
+static func quantities(values: Array) -> String:
+	var words := []
+	for i in 3:
+		if values[i]: words.append("%d %s"%[values[i],"hand" if i==2 and values[i]==1 else GOODS[i]])
+	return "  ·  ".join(words) if words else "Ready"
+
+# Quotes and settlement use the identical route calculation. A ticket
+# without a platform call cannot collect supplies from that town.
+func yield_for(line: int) -> Array:
+	var cargo := [0,0,0]
+	var mask: int = MASK[line]
+	var single := line<3
+	for i in 3:
+		var rank := built.count(i)
+		if mask&(1<<i):
+			cargo[i] = 2 if single else 1
+			if rank>=1 and single: cargo[i] += 1
+			if rank>=2 and not single: cargo[i] += 1
+			if rank>=4: cargo[i] += 1
+			if home==0 and charge and not single: cargo[i] += 3
+			if home==1 and charge and not mask&2: cargo[i] += 4
+		elif rank>=3 and single: cargo[i] += 1
+		if rank>=5 and not single: cargo[i] += 1
+		if rank>=6: cargo[i] += 1
+		if home==2 and single and (charge|mask)==7: cargo[i] += 4
+	return cargo
+
+func arrive(s, train: String, notes: Array):
+	if home<0 or finished(): return
+	var line := LINES.find(train)
+	if line<0: return
+	if built.size()==9:
+		if line!=itinerary()[finale]: return
+		finale += 1
+		report = ENDINGS[home]+"    "+str(finale)+" / "+str(itinerary().size())
+	else:
+		var gain := yield_for(line)
+		for i in 3: stock[i] += gain[i]
+		if home==0:
+			if line==0: charge = 1
+			elif line>=3: charge = 0
+		if home==1:
+			if line==1: charge = 1
+			elif not MASK[line]&2: charge = 0
+		if home==2 and line<3:
+			charge |= MASK[line]
+			if charge==7: charge = 0
+		report = NAMES[line]+"  +  "+quantities(gain)
+	notes.append(report)
+
+func pack() -> Array:
+	return [home,stock,built,charge,finale,report,focus]
+
+func restore(s, data: Variant):
+	if not data is Array or data.size()!=7 or not data[0] is int or not eligible(s,data[0]): return
+	if not s.integers(data[1],3,0) or data[1].max()>s.day*10: return
+	if not data[2] is Array or data[2].size()>9 or (data[2] and not s.celebrated): return
+	if not data[3] is int or data[3] not in range(7 if data[0]==2 else 2): return
+	if not data[4] is int or data[4]<0 or not data[5] is String or data[5].length()>160: return
+	home = data[0]
+	for i in data[2]:
+		if not i is int or i not in options():
+			built.clear()
+			home = -1
+			return
+		built.append(i)
+	if data[4] and built.size()==9: finale = mini(data[4],itinerary().size())
+	stock = data[1].duplicate()
+	charge = data[3]
+	report = data[5]
+	if data[6] is int and data[6] in options(): focus = data[6]
+
+var focus := -1
+
+func goal() -> int:
+	var choices := options()
+	if not choices: return -1
+	return focus if focus in choices else choices[0]
+
+func pair_for(s,line: int) -> int:
+	var key: int = KEYS[line]
+	if line<3 or s.fair.opened: return key
+	var p := key/3
+	var f := key%3
+	# Carry the guests of an open venue and building supplies for its neighbour.
+	if s.fair.loads[p]<s.fair.loads[f] or (s.fair.built[f] and s.fair.guests[f]<2 and not s.fair.built[p]): return f*3+p
+	return key
+
+func score(s,line: int) -> int:
+	var key := pair_for(s,line)
+	var value := 0
+	if not s.fair.opened:
+		if s.fair.loads[key%3]<2: value += 3
+		if s.fair.built[key/3] and s.fair.guests[key/3]<2: value += 3
+		if needs_fair(s): value *= 20
+	var need := missing(goal())
+	var gain := yield_for(line)
+	for i in 3: value += mini(need[i],gain[i])*4
+	if home==0 and not charge and line==0: value += 6
+	if home==1 and not charge and line==1: value += 6
+	if home==2 and line<3 and not charge&MASK[line]: value += 6
+	return value
+
+func suggestions(s) -> Array:
+	if built.size()==9: return [] if finished() else [itinerary()[finale]]
+	var ranks := []
+	for i in 6: ranks.append(score(s,i))
+	var first := ranks.find(ranks.max())
+	ranks[first] = -1
+	return [first,ranks.find(ranks.max())]

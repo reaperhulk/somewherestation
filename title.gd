@@ -111,6 +111,9 @@ func show_cover():
 		if invitation==desk.BandTrain.HARMONICA: chapter = "Bring Marta’s harmonica to the band"
 		if invitation==desk.BandTrain.FLUTE: chapter = "Bring Mrs. Reed’s flute to the band"
 		if invitation==desk.BandTrain.GUEST: chapter = "Lead the band with your new guest"
+		if s.celebrated and s.council.home>=0:
+			chapter = s.council.HOMES[s.council.home]+"    •    %d of 9 works"%s.council.built.size()
+			if s.council.finished(): chapter = s.council.ENDINGS[s.council.home]
 		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
 	if game.recovered:
 		detail = "Recovered the previous autosave.\nDay %d    •    $%d"%[s.day,s.funds]

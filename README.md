@@ -1,6 +1,6 @@
 # Somewhere Station
 
-Run a desert depot in 1887, connect three towns and light Main Street for the first night train. Godot 4.8. The campaign is playable, with ongoing work on the miniature scenery.
+Run a desert depot in 1887. Connect three towns, choose a home for your railway and decide what the valley will build together. Godot 4.8. The campaign is playable, with ongoing work on the miniature scenery.
 
 ![No. 7 at Somewhere Station on Ultra, captured in Godot on Linux](docs/no-7.png)
 
@@ -28,6 +28,26 @@ After the first drive, [two trains](docs/town-crossroads.jpg) show who is waitin
 | $84 for the lamps | Nine projects and a lamp from each town on new railways | Ride the first night train |
 
 A project needs both its passengers and freight. You can bring them together, split them across days, or stop for the missing half along the line. [A direct train and a local pickup](docs/town-fork.jpg) can both move a town forward. The pickup also starts another order. When a car is within reach, **Shunt** opens the siding for that train. Select the rightmost car, optionally move it by selecting another track, then couple and drive. **U** undoes the move.
+
+### After the first night train
+
+Choose **Keep running** on the dedication ticket. The first night train closes the opening chapter. **Choose home** appears as soon as any town finishes two projects. Confirming a home is permanent for this save. You can wait for more towns to qualify. If you choose early, branch stops already start stocking your stores. Older railways can choose a home after continuing from the title screen.
+
+| Home | How to run the railway | Closing tour |
+|---|---|---|
+| Red Bluff | Call at Red Bluff alone. Your next two-stop train brings three extra supplies from each stop. | The golden spike |
+| Cottonwood | Pick fruit on a Cottonwood single stop. Run west, to Silver Bend or on the Canyon Mail for four extra supplies per stop. | The harvest supper |
+| Silver Bend | Visit all three towns on separate trains in any order. Completing the tour earns four iron, four food and four hands. | One last encore |
+
+Open **Council** for [all six services](docs/home-board.jpg). Single stops supply two of one resource. Two-stop trains supply one from each town. A local that skips the platforms brings home nothing. The two suggestions at the depot account for supplies, fair bookings and your home advantage. You can change plans without spending anything.
+
+Each round funds two projects outside your home, then one at home. Concentrate both investments in one town to reach its advanced works or spread the benefits across both lines. The opening of the fair is required before round two. Carry two loads to each venue, build it for $70 and bring two groups of guests. The same trains collect council supplies. Choose **Open the valley fair** when everyone has arrived.
+
+Every other project in each town begins with a job. [Sort cars with Marta](docs/forge-shunt.jpg), [turn the irrigation gates with Inés](docs/nursery.jpg) or [arrange Mr. Bell’s concert](docs/set-playbill.jpg). Choose by number or click. **H** suggests a move and **Z** undoes it. **Later** puts the supplies back at your disposal. Only the final build spends them. [Brass emblems](docs/valley-crests.jpg) mark each town’s works on Main Street. Open **Works ledger** to read what people did with the investment.
+
+After nine works, the home town and its most developed neighbour determine a four- or five-leg closing tour. Ties go to the first neighbour you backed. Detours preserve your place. Read the last letter or return to **Station desk** for local stories.
+
+### At the first work site
 
 Before the second departure, **Shift V** opens the work site if the first delivery still has an unmarked freight tag. Try **1** and **2** or the arrow keys, then **Return** to keep a choice. **Esc** leaves the tag blank. You can also use the ordinary freight tag later.
 

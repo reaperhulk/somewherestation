@@ -36,7 +36,8 @@ const MAX_CHARGES := 16
 # A shadow play contribution can share a train.
 # A sponsored fare can carry a new installment of Pepper’s Return Ticket.
 # The serial’s last installment and the first book never share a train.
-const MAX_NOTES := 43
+# A platform delivery can also fill council stores.
+const MAX_NOTES := 44
 var proof := preload("res://printers_nine.gd").new()
 var theatre := preload("res://spare_hour.gd").new()
 var entries := []

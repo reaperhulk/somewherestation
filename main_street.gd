@@ -102,3 +102,40 @@ func brass_engine():
 	part(base+Vector3(-.31,.12,.089),Vector3(.59,.023,.021),BRASS)
 	part(base+Vector3(.748,.131,0),Vector3(.044,.193,.118),BRASS,Vector3(0,0,.63))
 	part(base+Vector3(-.49,.45,.073),Vector3(.027,.21,.014),BRASS)
+
+# Brass trade emblems sit on the outer end of each false front.
+# Reuse the street's existing box and turned-metal batches.
+func council_crests(c):
+	for i in 3:
+		var count: int = c.built.count(i)
+		if not count: continue
+		var base := Vector3(SHOP_X[i]+1.25,[2.912,3.232,4.532][i],-1.04)
+		var paint: String = ["9f3827","1a604b","234a6a"][i]
+		var face := Vector3(PI/2,0,0)
+		part(base+Vector3.UP*.068,Vector3(.68,.135,.22),IRON)
+		part(base+Vector3.UP*.16,Vector3(.78,.055,.25),BRASS)
+		var center := base+Vector3.UP*.55
+		part(center,Vector3(.87,.114,.87),BRASS,face,1)
+		part(center+Vector3.BACK*.05,Vector3(.77,.05,.77),paint,face,1)
+		for pin in count:
+			var angle := -.96+.384*pin
+			part(center+Vector3(sin(angle)*.321,-cos(angle)*.321,.09),Vector3(.066,.025,.066),"ffdf8a",face,1)
+		var icon := center+Vector3(0,.052,.095)
+		if i==0:
+			for tooth in 6:
+				part(icon,Vector3(.45,.061,.052),BRASS,Vector3(0,0,tooth*PI/6))
+			part(icon+Vector3.BACK*.028,Vector3(.36,.035,.36),BRASS,face,1)
+			part(icon+Vector3.BACK*.051,Vector3(.16,.02,.16),IRON,face,1)
+		elif i==1:
+			for x in [-.073,.073]:
+				part(icon+Vector3(x,-.038,.014),Vector3(.24,.067,.24),"c64828",face,1)
+			part(icon+Vector3(.016,.133,0),Vector3(.036,.16,.044),BRASS,Vector3(0,0,-.26))
+			part(icon+Vector3(-.064,.158,0),Vector3(.124,.049,.036),"b3c268",Vector3(0,0,-.45))
+		else:
+			for x in [-.16,.092]:
+				part(icon+Vector3(x,-.116+x*.24,0),Vector3(.133,.04,.133),BRASS,face,1)
+				part(icon+Vector3(x+.052,.024+x*.24,0),Vector3(.038,.312,.038),BRASS)
+			part(icon+Vector3(.02,.162,0),Vector3(.30,.07,.041),BRASS,Vector3(0,0,.24))
+		if c.home==i:
+			for side in [-1,0,1]:
+				part(center+Vector3(.127*side,.455,.005),Vector3(.105,.168,.088),BRASS,Vector3(0,0,-.34*side))

@@ -25,6 +25,7 @@ const PROJECT_NOTES = [
 	"Open Red Bluff to passenger trains. Earn another $4 per trip.",
 	"Light the way home and celebrate the opening of the valley railway."
 ]
+var council := preload("res://valley_council.gd").new()
 var exchange := preload("res://music_exchange.gd").new()
 var little := preload("res://little_limited.gd").new()
 var concert := []
@@ -633,6 +634,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		register.pips[pip] = day
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	relay.deliver(self,notes)
+	council.arrive(self,train,notes)
 	if east: basket.deliver(self,notes)
 	last_report += "    +$%d"%revenue
 	funds += revenue
@@ -734,6 +736,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	if council.home>=0: data.set_value("station","council",council.pack())
 	data.set_value("station","store_orders",store_orders)
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
 	if meadow.max()>=0: data.set_value("station","meadow",meadow)
@@ -1107,6 +1110,8 @@ func try_restore(path: String) -> int:
 	charter.restore_tiles(self,data.get_value("station","lamp_tiles",0))
 	charter.restore_shards(self,data.get_value("station","tile_shards",[]))
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
+	council = preload("res://valley_council.gd").new()
+	council.restore(self,data.get_value("station","council",[]))
 	sundays = preload("res://one_more_place.gd").new()
 	sundays.restore(self,data.get_value("station","sundays",[]))
 	if sundays.guests.size()==9: packing.chair.restore(self,data.get_value("station","joinery",[]))
