@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var yard := preload("res://transfer_yard.gd").new()
 var market := preload("res://market_rows.gd").new()
 var iron := preload("res://iron_works.gd").new()
 var orders := preload("res://work_orders.gd").new()
@@ -107,6 +108,7 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	built.append(town)
 	if built.size()==9:
 		sites.clear()
+		yard.origin = -1
 		for i in 3: tour.linked[i] = orders.sent[i].size()
 	focus = sites[built.size()] if sites else -1
 	return true
@@ -141,6 +143,9 @@ static func quantities(values: Array) -> String:
 
 # Quotes and settlement use the identical route calculation. A ticket
 # without a platform call cannot collect supplies from that town.
+func winter_crew(line: int) -> bool:
+	return letters.crew(line) or yard.crew(self,line)
+
 func visit_mask(line: int) -> int:
 	return MASK[line] if line<3 else troupe.road.credit(self,line)
 
@@ -169,6 +174,7 @@ func yield_for(line: int) -> Array:
 		if rank>=5 and not single: cargo[i] += 1
 		if rank>=6: cargo[i] += 1
 		if home==2 and (charge|visit_mask(line))==7: cargo[i] += 4+troupe.bonus(i)
+	yard.apply(self,line,cargo)
 	plans.apply(line,cargo)
 	return cargo
 
@@ -202,6 +208,7 @@ func arrive(s, train: String, notes: Array):
 		var gain := yield_for(line)
 		var receiving := plans.destination(line)
 		var contest := plans.host<0
+		yard.arrive(self,line,notes)
 		plans.arrive(self,line,notes)
 		for i in 3: stock[i] += gain[i]
 		if home==0:

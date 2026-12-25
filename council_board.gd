@@ -45,6 +45,8 @@ func timetable(ui,c):
 	t.prepare(c)
 	ui.heading(c.ENDINGS[c.home])
 	var guide := "Dots mark trade routes. Hover for partners." if t.linked.max() else "Guests follow opening order. Freight starts at "+str(c.NAMES[t.queues[1][0][1]])+"."
+	if t.junction:
+		guide = c.NAMES[t.junction[0]]+" yard    /    BOTH spends a ticket to transfer freight to the coach train. SOLO saves the ticket and sends freight first."
 	ui.copy(guide+" Click Add or press 1 or 2 to plan. Each shared train earns $1 per future paid trip. Click gold to revise. Drive when ready.")
 	preload("res://tour_board.gd").new().setup(ui)
 
@@ -101,7 +103,15 @@ func page(ui):
 		ui.copy(c.ENDINGS[c.home]+"    /    "+" → ".join(stages))
 		line_button(ui,ui.sheet,c.itinerary()[c.finale])
 	else:
-		ui.button(ui.sheet,("Edit nine works" if c.sites else "Plan nine works")+"    /    Preview the tour and seasons",planner.begin.bind(ui),ui.INK)
+		var planning := HBoxContainer.new()
+		ui.sheet.add_child(planning)
+		var title := "Edit nine works" if c.sites else "Plan nine works"
+		if c.built.size()<3: title += "    /    Preview the tour and seasons"
+		ui.button(planning,title,planner.begin.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.built.size()>=3:
+			var y = c.yard
+			var name: String = "Transfer yard    /    Choose a junction" if y.host<0 else c.NAMES[y.host]+" yard    /    "+("Wagon waiting" if y.origin>=0 else "Plan a transfer")
+			ui.button(planning,name,y.select.bind(ui,y.host if y.host>=0 else c.built[0]),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)
@@ -215,6 +225,7 @@ func line_button(ui,row,line: int):
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
 	var transfer: String = c.plans.tip(c,line)
+	if c.yard.collects(c,line): b.tooltip_text += "\nCollect the wagon from "+c.NAMES[c.yard.origin]
 	if transfer: b.tooltip_text += "\n"+transfer
 
 func cargo(s,line: int) -> String:
@@ -285,7 +296,7 @@ func sync(ui):
 			ui.left.text = "" if c.clocks.message else "Winter freight    /    %d of 3 supplied"%c.winter.supplied.size()
 			if c.winter.job>=0 and not c.clocks.message: ui.left.text = c.winter.TARGETS[c.winter.job]+"    •    %d trains run"%c.winter.runs
 			if c.winter.job>=0 and not c.clocks.message:
-				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else (("Gold at second stop for a free shunt" if c.letters.crew(c.winter.plan.front()) else "Stop on gold twice for a free shunt") if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
+				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else (("Gold at second stop for a free shunt" if c.winter_crew(c.winter.plan.front()) else "Stop on gold twice for a free shunt") if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
 			var outing = c.outings
 			if c.water.available(c):
 				h.keys = [-7,-1]
@@ -336,6 +347,7 @@ func sync(ui):
 				if c.built.size()==9 and not c.tour.legacy:
 					var t = c.tour
 					var kind := "Shared train" if t.shared(t.cursor) else ("Coach" if line==t.next(t.cursor,0) else "Freight")
+					if t.transfer(t.cursor) and line==t.next(t.cursor,0): kind = "Yard transfer"
 					var note: String = t.hint(line)
 					if t.plan: note = "Next in plan    •    %d left"%t.plan.size() if t.plan.front()==line else "Change course and clear plan"
 					captions.append("Drive "+c.NAMES[line]+"    /    "+kind+"\n"+t.cargo(line)+"\n"+note)
@@ -354,6 +366,7 @@ func sync(ui):
 				var road = c.troupe.road
 				if road.plan and road.line_for(c,road.plan.front())==line:
 					tip = road.describe(c,road.sheds,road.plan.front())
+				if c.yard.collects(c,line): tip = "Collect the wagon from "+c.NAMES[c.yard.origin]
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
 			# Keep a train available, but offer the funded work before another haul.
 			if ready(c,s) and not c.market.plan and not c.troupe.road.plan:
@@ -374,7 +387,7 @@ func sync(ui):
 			elif c.built.size()<9:
 				h.build_now.text = "%d / 9    •    %s    /    %s"%[c.built.size(),c.name_for(c.goal()),c.quantities(c.missing(c.goal()))]
 			elif not c.tour.legacy:
-				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor
+				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor.slice(0,2)
 				h.build_now.text = "Tour timetable"
 			else: h.build_now.text = "Closing tour    /    %d of %d"%[c.finale,c.itinerary().size()]
 	if ui.game.at_garden():

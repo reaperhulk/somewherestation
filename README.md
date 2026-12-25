@@ -75,6 +75,24 @@ For example, a [hiring hall](docs/bids-jacks.jpg) needs four iron, six food and 
 
 Run `godot --headless -s tests/works_bids.gd -- --integration` to compare all 192 construction paths with and without help. With the fair already open and the first suggested train each time, accepting every offer that covers a shortage changed the supply trip count on 126 paths. Results ranged from four fewer to four more trips.
 
+### A transfer yard
+
+From the third work through the eighth, open [Council → Transfer yard](docs/junction-council.jpg). You can build one yard in a town where you’ve opened a workplace. The price is $180 less $20 for each local work. [Compare the routes](docs/junction-price.jpg) before you commit. The tour estimate uses your saved nine works plan. Without a plan it keeps your next choice and balances the remaining sites. New orders, a post clock or a change of plan can change the estimate.
+
+| Yard | Alternate these trains | Extra supplies |
+|---|---|---|
+| Red Bluff | Valley Limited and Canyon Mail | Food and hands |
+| Cottonwood | Valley Limited and Orchard Flyer | Iron and hands |
+| Silver Bend | Canyon Mail and Orchard Flyer | Iron and food |
+
+For example, build two works and a yard in Cottonwood. Run the Limited to [leave iron from Red Bluff](docs/junction-waiting.jpg). The Flyer collects two extra iron and leaves a wagon of hands from Silver Bend. Take the Limited back for two extra hands, or run the Cottonwood local to collect without replacing the wagon. Repeating a line never stacks wagons. Trains away from the yard leave it alone. The amount you collect grows with the number of works at the junction.
+
+On the [closing tour](docs/junction-tour.jpg), the first two works at the junction each provide a transfer ticket. When two different services call there, **1 / BOTH** spends a ticket to put the freight on the coach train. **2 / SOLO** sends freight ahead and keeps the ticket. Matching services travel together for free. [Ask the dispatcher](docs/junction-solo.jpg) to see when waiting can save a train. Replaying the tour renews the tickets.
+
+In winter, the yard crew covers the first stop on both through routes. Stop on gold at the second platform to earn a free local shunt. The same help from a shared coach still applies on other routes.
+
+Run `godot --headless -s tests/transfer_yard.gd -- --integration` to check 570 eligible junctions across 192 construction histories without trade orders or a clock. Changing the host changes the shortest tour in 114 histories. In 198 cases the yard saves one train against the same railway without a yard. Run `godot --headless -s tests/winter.gd -- --integration --yard` for the crew and shunt.
+
 ### The post clock
 
 With a freight partner, open **Compare works** (later **Orders**) and choose [Run for the clock](docs/clock-race.jpg). Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.

@@ -62,7 +62,8 @@ func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
 		return
-	var shared := "--shared" in OS.get_cmdline_user_args()
+	var yard := "--yard" in OS.get_cmdline_user_args()
+	var shared := yard or "--shared" in OS.get_cmdline_user_args()
 	if not render and not shared: audit()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
@@ -76,7 +77,10 @@ func run():
 	var c = s.council
 	assert(c.found(s,0))
 	c.built = [1,1,0,1,1,0,2,1,0]
-	if shared:
+	if yard:
+		c.yard.host = 1
+		assert(c.winter_crew(3) and c.winter_crew(5) and not c.winter_crew(4))
+	elif shared:
 		c.letters.choices[0] = [2]
 		assert(c.letters.crew(3) and not c.letters.crew(4) and not c.letters.crew(0))
 	var w = c.winter
@@ -151,7 +155,8 @@ func run():
 					case_key(KEY_SPACE)
 				game._process(1./30.)
 			assert(w.credit and not game.driver)
-			if shared: assert(s.register.entries[0].notes.has("Shared coach crew    •    Free local shunt earned"))
+			if yard: assert(s.register.entries[0].notes.has("Transfer yard crew    •    Free local shunt earned"))
+			elif shared: assert(s.register.entries[0].notes.has("Shared coach crew    •    Free local shunt earned"))
 			for tick in 800:
 				if not game.moving: break
 				game._process(.06)

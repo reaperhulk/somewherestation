@@ -32,8 +32,10 @@ run_suite market_rows "Market rows" -- --integration
 run_suite iron_works "Engine works" -- --integration
 run_suite road_show "Road show" -- --integration
 run_suite closing_tour "Closing tour" -- --integration
+run_suite transfer_yard "Transfer yard" -- --integration
 run_suite winter Winter -- --integration
 run_suite winter Winter -- --integration --shared
+run_suite winter Winter -- --integration --yard
 run_suite shared_trains "Shared trains" -- --integration
 run_suite joint_service "Joint service" -- --integration
 run_suite excursions Excursion -- --integration

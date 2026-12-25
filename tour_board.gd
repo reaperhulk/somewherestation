@@ -48,11 +48,12 @@ func refresh():
 	for step in t.plan.size():
 		var line: int = t.plan[step]
 		for row in 2:
-			if t.next(at,row)==line: numbers[row][at[row]] = step+1
+			if t.carries(at,row,line): numbers[row][at[row]] = step+1
 		at = t.advance(at,line)
 	var total: int = t.runs.size()+t.plan.size()+t.remaining(at)
 	var shared: int = at[0]+at[1]-t.cursor[0]-t.cursor[1]-t.plan.size()
 	status.text = "%d planned    •    %d shared in plan    •    Best finish with this plan    %d trains  /  +$%d"%[t.plan.size(),shared,total,18-total]
+	if t.tickets and at!=[9,9]: status.text += "    •    Yard tickets left    %d"%t.left(at)
 	advice.text = "Ask the dispatcher" if at!=[9,9] else "All remaining trips planned"
 	for line in drives:
 		var note: String = t.hint(line)
@@ -63,6 +64,9 @@ func refresh():
 func suggest():
 	if at==[9,9]: return
 	var lines: Array = t.options(at)
+	if t.transfer(at):
+		advice.text = "Transfer both on "+c.NAMES[lines[0]] if t.recommended(at)==lines[0] else "Send freight alone on "+c.NAMES[lines[1]]
+		return
 	if lines.size()==1:
 		advice.text = ("Match both on " if t.shared(at) else "Finish with ")+c.NAMES[lines[0]]
 		return
@@ -142,6 +146,7 @@ func _draw():
 		var ink := INK if col<at[row] else PAPER
 		if col>at[row]: continue
 		var tag := "DONE" if col<t.cursor[row] else ("#"+str(numbers[row][col]) if col<at[row] else "+ ADD")
+		if col==at[row] and t.transfer(at): tag = "+ BOTH" if row==0 else "+ SOLO"
 		draw_string(font,pos+Vector2(0,17),tag,HORIZONTAL_ALIGNMENT_CENTER,PITCH-5,12,ink)
 	for i in 18:
 		var row := i/9

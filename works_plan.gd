@@ -61,6 +61,7 @@ func forecast(c):
 	v.home = base
 	v.built = draft.duplicate()
 	v.plans.partner = c.plans.partner
+	v.yard.host = c.yard.host
 	v.plans.host = c.plans.host
 	v.orders.sent = c.orders.sent.duplicate(true)
 	for town in 3: v.tour.linked[town] = v.orders.sent[town].size()

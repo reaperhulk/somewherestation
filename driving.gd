@@ -50,6 +50,7 @@ var wagon_button: Button
 var winter_pair := false
 var winter_first := false
 var winter_crew := false
+var yard_crew := false
 var booking := preload("res://platform_transfer.gd").new()
 var crew_braking := false
 var waiting := 0.
@@ -291,7 +292,8 @@ func launch():
 		thrust /= mass
 		resistance /= mass
 	winter_pair = selected==2 and planned>=3 and game.service.register.entries[0].train==council.LINES[planned] and winter.supplied.size()<3
-	winter_crew = winter_pair and council.letters.crew(planned)
+	yard_crew = winter_pair and council.yard.crew(council,planned)
+	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
 	if actual in range(3): tip += council.midnight.bonus(actual)
 	if relay_index>=0 and actual==relay_town and not automatic:
@@ -897,7 +899,7 @@ func advance(delta: float) -> float:
 	return clock_at(metres)
 
 func shunt_result() -> String:
-	return ("Two smooth stops" if winter_first else "Shared coach crew")+"    •    Free local shunt earned"
+	return ("Two smooth stops" if winter_first else "Transfer yard crew" if yard_crew else "Shared coach crew")+"    •    Free local shunt earned"
 
 func unload(result: String):
 	crew_braking = false

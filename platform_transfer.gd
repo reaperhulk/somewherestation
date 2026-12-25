@@ -43,7 +43,7 @@ func pause(cab):
 		var text := "%d    %s    +3 %s\n%s, then brake on gold"%[i+1,Letters.REQUESTS[index][i],reward,action]
 		if i==2:
 			var perk := "+1 each now & on returns" if c.built.size()<9 else "+1 each"
-			if not c.letters.crew(3+index/3) and c.winter.supplied.size()<3: perk = "+1 each & winter crew"
+			if not c.winter_crew(3+index/3) and c.winter.supplied.size()<3: perk = "+1 each & winter crew"
 			text = "3    Both    "+perk+"\nCoast through blue and whistle"
 		var b: Button = ui.button(panel,text,choose.bind(cab,i),[ui.GREEN,ui.RED,ui.GREEN][i])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

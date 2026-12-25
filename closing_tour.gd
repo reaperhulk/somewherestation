@@ -43,9 +43,16 @@ var runs := []
 var plan := []
 var record := []
 var costs := {}
+var junction := []
+var tickets := 0
 
 func prepare(c):
 	if queues[0] or c.built.size()!=9: return
+	if c.yard.host>=0:
+		tickets = mini(2,c.built.count(c.yard.host))
+		junction.append(c.yard.host)
+		for line in range(3,6):
+			if c.yard.crew(c,line): junction.append(line)
 	var first: int = c.built[0]
 	var partner: int = first if c.built.count(first)>=3 else 3-c.home-first
 	var lots := [[],[],[]]
@@ -67,8 +74,23 @@ func prepare(c):
 func next(at: Array,kind: int) -> int:
 	return queues[kind][at[kind]][0] if at[kind]<9 else -1
 
+# A third cursor value counts transfer tickets used. It can be omitted
+# before the first transfer and is discarded at the end of the tour.
+func left(at: Array) -> int:
+	return tickets-(at[2] if at.size()==3 else 0)
+
+func transfer(at: Array) -> bool:
+	return left(at)>0 and next(at,0)!=next(at,1) and next(at,0) in junction and next(at,1) in junction
+
+func carries(at: Array,kind: int,line: int) -> bool:
+	return next(at,kind)==line or (kind==1 and next(at,0)==line and transfer(at))
+
 func advance(at: Array,line: int) -> Array:
-	return [at[0]+int(next(at,0)==line),at[1]+int(next(at,1)==line)]
+	var after := [at[0]+int(next(at,0)==line),at[1]+int(carries(at,1,line))]
+	if tickets and after!=[9,9]:
+		var used := tickets-left(at)+int(transfer(at) and line==next(at,0))
+		if used: after.append(used)
+	return after
 
 func options(at: Array) -> Array:
 	var lines := []
@@ -80,7 +102,7 @@ func options(at: Array) -> Array:
 # Minimum remaining departures over the two ordered lists.
 func remaining(at: Array) -> int:
 	if at==[9,9]: return 0
-	var key: int = at[0]*10+at[1]
+	var key: int = left(at)*100+at[0]*10+at[1]
 	if not costs.has(key):
 		var best := 19
 		for line in options(at): best = mini(best,1+remaining(advance(at,line)))
@@ -105,17 +127,19 @@ func load_name(kind: int,at: int) -> String:
 func cargo(line: int) -> String:
 	var parts := []
 	for kind in 2:
-		if next(cursor,kind)==line: parts.append(load_name(kind,cursor[kind]))
+		if carries(cursor,kind,line): parts.append(load_name(kind,cursor[kind]))
 	return "  +  ".join(parts)
 
 func shared(at: Array) -> bool:
 	return next(at,0)>=0 and next(at,0)==next(at,1)
 
 func hint(line: int) -> String:
-	if 9 in cursor: return "Last calls    •    "+("Freight" if cursor[0]==9 else "Coach")
+	if cursor[0]==9 or cursor[1]==9: return "Last calls    •    "+("Freight" if cursor[0]==9 else "Coach")
+	if transfer(cursor): return "Yard    •    Take both" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	if shared(cursor): return "Together    •    One train serves both"
 	var then := advance(cursor,line)
-	if 9 in then: return "Then finish the "+("freight runs" if then[0]==9 else "coach runs")
+	if then[0]==9 or then[1]==9: return "Then finish the "+("freight runs" if then[0]==9 else "coach runs")
+	if transfer(then): return "Then share via "+ABBR[junction[0]]+" yard"
 	if shared(then): return "Next    •    Share the "+ABBR[next(then,0)]+" train"
 	return "Then "+ABBR[next(then,0)]+" or "+ABBR[next(then,1)]
 
