@@ -46,7 +46,7 @@ func audit():
 					o.host = -1
 			if choices.size()>1: changed += 1
 	print("Joint forecasts ",total," trips saved ",saved.min()," to ",saved.max()," paths with different costs ",changed)
-	assert(total==4104 and changed>0)
+	assert(total==4644 and changed>0)
 
 func run():
 	if not render: audit()

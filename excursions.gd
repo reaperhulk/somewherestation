@@ -29,10 +29,24 @@ var works := 0
 func terminal(c) -> int:
 	for town in 3:
 		if c.built.count(town)>=4: return town
+	if c.built.size()==9: return c.built.front()
+	return -1
+
+# With three works apiece, the first two distinct towns share a train.
+# The last town sends a road coach to meet it at the first works.
+func stage(c) -> int:
+	if c.built.size()!=9: return -1
+	for town in 3:
+		if c.built.count(town)!=3: return -1
+	var first: int = c.built.front()
+	for next in c.built:
+		if next!=first: return 3-first-next
 	return -1
 
 func routes(c) -> Array:
 	var lines := [-1]
+	var road := stage(c)
+	if road>=0: return [-1,c.MASK.find(7^(1<<road))]
 	var city := terminal(c)
 	if city>=0:
 		for line in range(3,6):
@@ -80,6 +94,17 @@ func riders(c,pos: Array,line: int) -> Array:
 	var seats := []
 	if line not in range(6): return seats
 	var available: int = c.MASK[line]
+	# A stage ticket needs at least one rail party on the same train.
+	# One party per destination, with the usual priority for earlier rows.
+	if line==charter and works==3:
+		var seen := 0
+		for row in 3:
+			if pos[row]==6: continue
+			var bit := 1<<int(stops[6*row+pos[row]])
+			if seen&bit: continue
+			seen |= bit
+			seats.append(row)
+		return seats if seen&available else []
 	# The reserved bench can take two parties for the terminal and
 	# one for the other stop. A fifth work opens the reverse seating.
 	if charter>=0 and (line==charter or (works==6 and line==hub)):
@@ -173,6 +198,10 @@ func arrive(c,line: int,notes: Array):
 		var city: int = c.built[site]
 		boarded.append(city)
 		roster.append([city,c.built.slice(0,site).count(city)])
+		var town: int = stops[6*row+at[row]]
+		if line==charter and works==3 and not c.MASK[line]&(1<<town):
+			roster.back().append(town)
+			notes.append(names(at,[row])+" change at "+c.NAMES[hub]+" for the "+c.NAMES[town]+" stage.")
 	var guests := names(at,seats)
 	notes.append(EVENTS[host]+"    /    "+guests)
 	history.append(line)
@@ -282,13 +311,15 @@ func page(ui):
 		var footer := HBoxContainer.new()
 		ui.sheet.add_child(footer)
 		if terminal(c)>=0:
-			ui.button(footer,"C    Assign extra coach",ui.open.bind("spring_coaches"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ui.button(footer,"C    Meet the stagecoach" if stage(c)>=0 else "C    Assign extra coach",ui.open.bind("spring_coaches"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(footer,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return
 	ui.heading(EVENTS[host]+"    /    Trains run    %d"%history.size())
 	var towns := []
 	for i in doubles: towns.append(c.NAMES[i])
-	if charter>=0:
+	if charter>=0 and works==3:
+		ui.copy(rule(c,hub)+" All locals take two.")
+	elif charter>=0:
 		ui.copy(c.NAMES[charter]+" carries three groups. "+rule(c,hub)+" Double locals at "+", ".join(towns)+".")
 	else:
 		ui.copy("The green groups board from top to bottom, one per stop. Locals take two at towns with three works or the first host. Double seats today at "+", ".join(towns)+".")
@@ -317,6 +348,10 @@ func page(ui):
 			var seats := riders(c,at,line)
 			var text: String = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+(names(at,seats) if seats else "No riders")
 			if seats.size()==3: text = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\nAll three groups"
+			if line==charter and works==3 and seats:
+				for seat in seats:
+					if stops[6*seat+at[seat]]==stage(c):
+						text = c.NAMES[line]+" + stage    ·    "+str(line+1)+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3: b.tooltip_text = names(at,seats)
 			b.add_theme_font_size_override("font_size",14)
@@ -362,6 +397,7 @@ func staged(c,manifest: Array) -> Array:
 
 func rule(c,city: int) -> String:
 	match c.built.count(city):
+		3: return c.NAMES[routes(c)[1]]+" takes one group per town. At "+c.NAMES[city]+", the stage takes the "+c.NAMES[stage(c)]+" group if a rail party also boards."
 		4: return "Take two groups to "+c.NAMES[city]+" and one to the other stop."
 		5: return "Take two groups to either stop and one to the other."
 	return "Take two groups to either stop and one to the other. The "+c.NAMES[city]+" local takes three."
@@ -370,12 +406,15 @@ func coaches(ui,c,practice: bool):
 	var city := terminal(c)
 	ui.heading("Spring coaches    /    "+c.NAMES[c.home]+" railway")
 	ui.copy("Each column shows the fewest trains for a gold ticket. "+("Each outing assumes it opens the season." if sponsor<0 else c.NAMES[sponsor]+" has the first host’s double local."))
-	if city<0:
-		ui.copy("Three works in every town give every local two seats and every town a night relief crew. Shift a fourth work to one neighbour to open through charters.")
+	var road := stage(c)
+	if road>=0:
+		ui.copy("Three works each. "+rule(c,city))
+	elif city<0: return
 	else:
 		ui.copy("%d works in "%c.built.count(city)+c.NAMES[city]+" provide a third seat. "+rule(c,city))
 	if practice:
-		ui.copy("Try a first host to give its local a second seat. Other towns need three works for a double local and four to offer through charters.")
+		if road>=0: ui.copy("Your first two towns share the train. The third sends the stage. All locals take two groups regardless of host.")
+		else: ui.copy("Try a first host to give its local a second seat. Other towns need three works for a double local and four to offer through charters.")
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
 		for i in range(-1,3):
@@ -383,7 +422,7 @@ func coaches(ui,c,practice: bool):
 			var button = ui.button(row,choice,ui.chapter.board.planner.preview.bind(ui,i),ui.RED if i==sponsor else ui.INK)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
-		ui.copy("Choose a train count to start that outing. The extra coach stays on your chosen line until all nine groups arrive.")
+		ui.copy("Choose a count to start. The stage meets this train for the whole outing." if road>=0 else "Choose a train count to start that outing. The extra coach stays on your chosen line until all nine groups arrive.")
 	var grid := GridContainer.new()
 	grid.columns = 4
 	ui.sheet.add_child(grid)
@@ -393,7 +432,7 @@ func coaches(ui,c,practice: bool):
 	sample.sponsor = sponsor
 	var regular := []
 	for line in routes(c):
-		ui.label(grid,"Ordinary trains" if line<0 else c.NAMES[line],17,ui.GREEN,true)
+		ui.label(grid,"Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else ""),17,ui.GREEN,true)
 		for town in 3:
 			sample.prepare(c,town,line)
 			var n: int = sample.target
@@ -405,6 +444,6 @@ func coaches(ui,c,practice: bool):
 			if practice: ui.label(grid,caption,17,tint,true).custom_minimum_size.y = 40
 			else: ui.button(grid,caption,start.bind(ui,town,line),tint).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if city>=0:
-		if practice: ui.copy("Green counts save trains. A fifth work lets either stop take the pair. A sixth also gives the local three seats.")
+		if practice and road<0: ui.copy("Green counts save trains. A fifth work lets either stop take the pair. A sixth also gives the local three seats.")
 		else: ui.copy("Green counts save trains compared with ordinary service. A gold ticket you already earned is yours to keep.")
 	ui.button(ui.sheet,"Back to nine works" if practice else "Back to outings",ui.open.bind("works_plan" if practice else "excursions"),ui.INK)

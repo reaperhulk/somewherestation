@@ -7,6 +7,11 @@ const NOTES := [
 	["We slipped a pear into every picnic basket.", "That last cake of ice ought to last till supper.", "We brought a sapling for the station garden.", "The whole car smells of peaches.", "There are six kinds of bean in my pocket.", "We ground the corn for the dance supper."],
 	["We know the bends by the sound of the wheels.", "The little paper moon has a seat of its own.", "The high note comes just past the bridge.", "Our teacher says the whistle sings flat.", "My good boots are up on the luggage rack.", "The curtain's rolled up under the long seat."]
 ]
+const STAGE := [
+	"Save me the box seat. I want to see how they take the hairpin above the forge.",
+	"The driver lets us pick fruit where the branches hang over the road.",
+	"The fiddler rides up front. We’ll hear the dance tunes all the way down."
+]
 const RIBBON := ["d94730","72a43c","4766bc"]
 var seats := []
 var gestures := []
@@ -90,7 +95,9 @@ func visit(owner_cab,roster: Array):
 	for i in seats.size():
 		var town: int = seats[i][0]
 		var title: String = g.service.council.tour.GUESTS[town][seats[i][1]]
-		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+g.service.TOWNS[town],look.bind(i))
+		var ticket: String = g.service.TOWNS[town]
+		if seats[i].size()==3: ticket = "Stage to "+g.service.TOWNS[seats[i][2]]
+		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
@@ -109,6 +116,9 @@ func look(index: int):
 	center = -.57+.38*((seats.size()-1)*.5 if whole else float(index))
 	driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
 	driver.report.text = "Paused    •    "+driver.destination
+	if not whole and seats[index].size()==3:
+		driver.label.text = STAGE[seats[index][2]]
+		driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.hub]
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 	g.camera.near = g.distance-.17

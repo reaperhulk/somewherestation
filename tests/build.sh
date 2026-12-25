@@ -44,6 +44,7 @@ run_suite joint_service "Joint service" -- --integration
 run_suite yard_run "Yard run" -- --integration
 run_suite excursions Excursion -- --integration
 run_suite charters Charter -- --integration
+run_suite stagecoach Stagecoach -- --integration
 run_suite night_office "Night office" -- --integration
 run_suite mail_network "Mail network"
 run_suite autumn_mail "Autumn mail" -- --integration

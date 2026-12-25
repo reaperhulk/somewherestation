@@ -113,10 +113,13 @@ func page(ui):
 		ui.sheet.add_child(row)
 		for line in o.routes(c):
 			var title: String = "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
+			if line>=0 and o.stage(c)>=0: title = c.NAMES[line]+" + stage to "+c.NAMES[o.stage(c)]
 			var b = ui.button(row,title,select.bind(ui,line),ui.RED if route==line else ui.INK)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elif o.host>=0:
-		ui.copy("Continue "+o.EVENTS[o.host]+(" with the extra coach on "+c.NAMES[route] if route>=0 else " with ordinary coaches")+".")
+		var service := " with ordinary coaches"
+		if route>=0: service = (" with the stage meeting " if o.stage(c)>=0 else " with the extra coach on ")+c.NAMES[route]
+		ui.copy("Continue "+o.EVENTS[o.host]+service+".")
 	var grid := GridContainer.new()
 	grid.columns = 4
 	ui.sheet.add_child(grid)
@@ -167,7 +170,8 @@ func detail(ui,c,w,o):
 	elif not w.supplied:
 		ui.copy(c.NAMES[pick.town]+" will be the first stop on your $8 express. Choose its partner on the next delivery.")
 	if o.sponsor<0: ui.copy(c.NAMES[pick.host]+" will keep a double local and send autumn mail from the depot.")
-	if route>=0: ui.copy("Extra coach on "+c.NAMES[route]+" for this outing.")
+	if route>=0 and o.stage(c)>=0: ui.copy(c.NAMES[route]+" meets the stage to "+c.NAMES[o.stage(c)]+" at "+c.NAMES[o.terminal(c)]+".")
+	elif route>=0: ui.copy("Extra coach on "+c.NAMES[route]+" for this outing.")
 	if revealed:
 		ui.copy("Save this plan at the sidings. You can edit it before departure.")
 		ui.button(ui.sheet,"Use this timetable",accept.bind(ui,true),ui.RED)

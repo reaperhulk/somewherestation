@@ -36,7 +36,7 @@ func survey():
 					assert(legs==o.target)
 			timed += Time.get_ticks_usec()-start
 	print("Charter forecasts ",combinations," improved railways ",improved.size()," reductions ",reductions," reference positions ",checked," usec ",timed)
-	assert(combinations==792 and improved.size()==129 and reductions=={0:384,1:366,2:42})
+	assert(combinations==972 and improved.size()==165 and reductions=={0:489,1:426,2:57})
 
 func run():
 	if not render: survey()
