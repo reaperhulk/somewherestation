@@ -82,32 +82,8 @@ func page(ui):
 		ui.heading(c.tour.title(c) if c.tour.charter else c.ENDINGS[c.home])
 		if not c.tour.charter: ui.copy(c.FINISH[c.home])
 		ui.copy(c.tour.letter(c))
-		var status: String = c.season_title()
-		if joint.available(c) and c.winter.job<0 and c.outings.host<0:
-			status = "Finish winter and one spring outing to open summer."
-		ui.label(ui.sheet,status,17,ui.GREEN,true)
-		if joint.available(c):
-			ui.button(ui.sheet,"Pair winter freight with spring passengers    /    Compare timetables",joint.begin.bind(ui),ui.RED)
-		var seasons := HBoxContainer.new()
-		ui.sheet.add_child(seasons)
-		ui.button(seasons,"Winter freight    /    "+(c.winter.TARGETS[c.winter.job] if c.winter.job>=0 else "%d of 3 supplied"%c.winter.supplied.size()),ui.open.bind("winter")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ui.button(seasons,"Spring excursions    /    %d of 3"%c.outings.count(),ui.open.bind("excursions"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if c.water.available(c):
-			var late := HBoxContainer.new()
-			ui.sheet.add_child(late)
-			ui.button(late,"Summer water trains    /    %d of 3"%c.water.served.size(),ui.open.bind("water_trains")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			if c.mail.unlocked(c):
-				ui.button(late,"Autumn mail    /    %d of 3"%c.mail.delivered.size(),ui.open.bind("autumn_mail"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		elif c.winter.supplied.size()==3:
-			ui.copy("Finish one spring outing to open summer water trains.")
-		if c.midnight.unlocked(c):
-			var night := HBoxContainer.new()
-			ui.sheet.add_child(night)
-			ui.button(night,"Midnight wire    /    %d of 9 lamps"%c.midnight.visits.size(),ui.open.bind("midnight_wire"),ui.INK if c.ditch.unlocked(c) else ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			if c.ditch.unlocked(c):
-				ui.button(night,"The acequia    /    %d of 9"%c.ditch.count(),ui.open.bind("acequia"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		elif c.mail.delivered.size()==3:
-			ui.copy("Finish all three spring outings to open Midnight wire.")
+		ui.sheet.add_theme_constant_override("separation",4)
+		preload("res://railway_year.gd").page(ui,c,joint)
 		if c.tour.record:
 			ui.copy("This tour    •    %d trains    /    Best possible %d    /    Dedication bonus +$%d per paid train."%[c.finale,c.tour.remaining([0,0]),c.tour.bonus()])
 		var row := HBoxContainer.new()

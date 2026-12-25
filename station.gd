@@ -2087,6 +2087,11 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="council" and service.council.finished() and event.keycode in range(KEY_1,KEY_7):
+				var index := int(event.keycode-KEY_1)
+				const Year = preload("res://railway_year.gd")
+				if Year.unlocked(service.council)[index]: desk.open(Year.PAGES[index])
+				return
 			if desk.page=="works_plan" and event.keycode==KEY_S:
 				desk.open("service_plans")
 				return

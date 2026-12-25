@@ -1802,7 +1802,9 @@ func open(which: String):
 			choices[i].focus_entered.connect(func(): map_focus = i)
 		choices[mini(map_focus,choices.size()-1) if returning else 0].grab_focus()
 		return
-	if page=="autumn_mail" and s.council.mail.hint>=0 and s.council.mail.job>=0:
+	if page=="council" and s.council.finished() and sheet.find_child("NextChapter",true,false):
+		sheet.find_child("NextChapter",true,false).grab_focus()
+	elif page=="autumn_mail" and s.council.mail.hint>=0 and s.council.mail.job>=0:
 		sheet.find_child("MailHint",true,false).grab_focus()
 	elif page=="acequia" and s.council.ditch.job>=0 and s.council.ditch.source>=0:
 		sheet.find_child("TransferFocus",true,false).grab_focus()

@@ -210,6 +210,21 @@ To compare the flags on Linux, run `godot --audio-driver Dummy --resolution 1280
 Run `godot --headless -s tests/charter_tour.gd -- --integration` to compare every building order. Without orders, clocks or a transfer yard, both charters take 11–13 trains at best. The minimum differs from the dedication on 126 of 192 railways. The test repeats the comparison with a yard and a linked order.
 
 
+### Finding the next train
+
+Open **[Council](docs/year-start.jpg)** after the dedication. The red button has keyboard focus. Press **Return** to follow the suggestion or choose a chapter by number. Each of the 30 milestones counts a completed delivery, outing, letter, lamp or irrigation project. Replaying a job can improve your record without advancing the count twice.
+
+| Key | Chapter | What opens it |
+|---|---|---|
+| 1 | Winter freight | Finish the dedication |
+| 2 | Spring excursions | Finish the dedication |
+| 3 | Summer water trains | Supply all three winter towns and finish one outing |
+| 4 | Autumn mail | Deliver water to all three towns |
+| 5 | Midnight wire | Finish all four seasons, including [all three outings](docs/year-return.jpg) |
+| 6 | The acequia | Light all nine lamps |
+
+Winter and spring can share trains. Choose **Pair winter freight with spring passengers** to compare schedules before picking either town. The board remembers your express, double local, meter, night office and headgate. A [job in progress](docs/year-active.jpg) takes priority. At [30 milestones](docs/year-full.jpg), press **Return** to visit the garden.
+
 ### The acequia
 
 Light all nine depot lamps to open [The acequia](docs/ditch-council.jpg) at the council. The neighbours will dig the channels if you pay for one permanent headgate. [Compare the towns](docs/ditch-price.jpg) before choosing. The gate costs $420 less $40 per local work. With five works in Cottonwood and one in Silver Bend, that means $220 in Cottonwood or $380 in Silver Bend. Only the town you choose can send water downhill.
