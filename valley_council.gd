@@ -308,3 +308,18 @@ func suggestions(s) -> Array:
 		first = troupe.road.line_for(self,troupe.road.plan.front())
 	ranks[first] = -1
 	return [first,ranks.find(ranks.max())]
+
+func season_title() -> String:
+	if clocks.active>=0: return "Noon bells    •    "+clocks.TITLES[clocks.active] if clocks.awards!=7 else "Noon bells    •    Sunday concert"
+	if winter.job>=0 and outings.host>=0:
+		return winter.TARGETS[winter.job]+"    +    "+outings.EVENTS[outings.host]
+	if winter.job>=0: return winter.TARGETS[winter.job]+"    •    %d trains planned"%winter.plan.size()
+	if outings.host>=0: return outings.EVENTS[outings.host]+"    •    %d trains run"%outings.history.size()
+	if water.job>=0: return water.JOBS[water.job]
+	if mail.job>=0: return mail.JOBS[mail.job]
+	if midnight.available(self): return "Midnight wire    •    %d of 9 lamps"%midnight.visits.size()
+	if mail.delivered.size()==3: return "Spring excursions    •    %d of 3 for Midnight wire"%outings.count()
+	if mail.unlocked(self): return "Autumn mail    •    %d of 3"%mail.delivered.size()
+	if water.available(self): return "Summer water    •    %d of 3"%water.served.size()
+	if winter.supplied.size()==3: return "Spring excursions    •    One outing opens summer"
+	return "Winter freight    •    %d of 3 supplied"%winter.supplied.size()

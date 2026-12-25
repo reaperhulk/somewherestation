@@ -114,19 +114,7 @@ func show_cover():
 		if s.celebrated and s.council.home>=0:
 			chapter = s.council.HOMES[s.council.home]+"    •    %d of 9 works"%s.council.built.size()
 			if s.council.finished():
-				chapter = s.council.ENDINGS[s.council.home]
-				var winter = s.council.winter
-				if winter.job>=0: chapter = winter.TARGETS[winter.job]+"    •    %d trains planned"%winter.plan.size()
-				elif winter.supplied: chapter = "Winter freight    •    %d of 3 supplied"%winter.supplied.size()
-				var c = s.council
-				if c.midnight.available(c): chapter = "Midnight wire    •    %d of 9 lamps"%c.midnight.visits.size()
-				elif c.outings.host>=0: chapter = c.outings.EVENTS[c.outings.host]
-				elif c.water.job>=0: chapter = c.water.JOBS[c.water.job]
-				elif c.mail.job>=0: chapter = c.mail.JOBS[c.mail.job]
-				elif c.mail.delivered.size()==3: chapter = "Spring excursions    •    %d of 3"%c.outings.count()
-				elif c.mail.unlocked(c): chapter = "Autumn mail    •    %d of 3"%c.mail.delivered.size()
-				elif c.water.served: chapter = "Summer water    •    %d of 3"%c.water.served.size()
-				elif winter.supplied.size()==3: chapter = "Spring excursions    •    %d of 3"%c.outings.count()
+				chapter = s.council.season_title()
 		detail = "Day %d    •    $%d\n%s"%[s.day,s.funds,chapter]
 	if game.recovered:
 		detail = "Recovered the previous autosave.\nDay %d    •    $%d"%[s.day,s.funds]

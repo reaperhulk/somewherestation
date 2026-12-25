@@ -869,6 +869,7 @@ func set_desk_focus(enabled: bool):
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	if page=="joint_service": chapter.board.joint.clear()
 	chapter.target = -1
 	chapter.board.guide.town = -1
 	chapter.board.guide.route.clear()
@@ -908,6 +909,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if page=="joint_service" and which!=page: chapter.board.joint.clear()
 	if s.council.dispatcher.banner: s.council.dispatcher.cancel()
 	if which!="siding": chapter.target = -1
 	tabletop = null
@@ -1009,6 +1011,7 @@ func open(which: String):
 		"home_preview": chapter.board.guide.page(self)
 		"works_bids": chapter.board.bids.page(self)
 		"works_plan": chapter.board.planner.page(self)
+		"joint_service": chapter.board.joint.page(self)
 		"spring_coaches": s.council.outings.coaches(self,s.council,false)
 		"coach_forecast": chapter.board.planner.coaches(self)
 		"council": chapter.board.page(self)
@@ -1774,7 +1777,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+		if page in ["joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
 			for cell in item.get_children():
 				if cell is Button and not cell.disabled: choices.append(cell)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())

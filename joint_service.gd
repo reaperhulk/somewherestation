@@ -1,0 +1,167 @@
+extends RefCounted
+
+# Forecast on a separate railway. Neither a sponsor nor the first two
+# freight crews can be undone once their deliveries have run.
+var route := -1
+var offers := []
+var chosen := -1
+var forecast
+var revealed := false
+
+func clear():
+	forecast = null
+	offers = []
+	chosen = -1
+
+func available(c) -> bool:
+	return c.finished() and c.winter.supplied.size()<3 and not c.winter.plan and (c.outings.host>=0 or c.outings.count()<3)
+
+func begin(ui):
+	var c = ui.s.council
+	if not available(c): return
+	forecast = c.get_script().new()
+	forecast.home = c.home
+	forecast.built = c.built.duplicate()
+	forecast.winter.supplied = c.winter.supplied.duplicate()
+	forecast.winter.prepare(forecast)
+	select(ui,c.outings.charter)
+
+func select(ui,line: int):
+	compare(ui.s.council,line)
+	ui.open("joint_service")
+
+func compare(c,line: int):
+	chosen = -1
+	offers = []
+	route = line
+	var w = forecast.winter
+	var o = forecast.outings
+	o.sponsor = c.outings.sponsor
+	for host in 3:
+		if c.outings.host>=0:
+			if c.outings.host!=host: continue
+		elif c.outings.best[host]: continue
+		o.prepare(forecast,host,line)
+		var pos: Array = c.outings.at if c.outings.host>=0 else o.at
+		var cache := {}
+		for town in 3:
+			if town in w.supplied or (c.winter.job>=0 and c.winter.job!=town): continue
+			var tracks: Array = c.winter.tracks if c.winter.job>=0 else w.initial(forecast,town)
+			offers.append(timetable(w,o,tracks,pos,cache,town,host))
+
+func timetable(w,o,tracks: Array,pos: Array,cache: Dictionary,town: int,host: int) -> Dictionary:
+	var plan := []
+	var holds := 0
+	var riders := []
+	var left: int = o.distance(forecast,pos)
+	while tracks!=w.goal:
+		var hint: Array = w.shared_hint(forecast,tracks,pos,cache)
+		var line: int = hint[2]
+		var seats: Array = o.riders(forecast,pos,line)
+		if hint[3]: holds |= 1<<plan.size()
+		if seats and not hint[3]:
+			riders.append(o.names(pos,seats))
+			pos = o.step(pos,seats)
+		else:
+			riders.append("Hold for a later train" if hint[3] else "Freight only")
+		plan.append(line)
+		tracks = w.step(tracks,line)
+	var tail: int = o.distance(forecast,pos)
+	return {"town":town,"host":host,"plan":plan,"held":holds,"shared":left-tail,"left":tail,"total":plan.size()+tail,"riders":riders}
+
+func inspect(ui,index: int,show_plan := false):
+	revealed = show_plan
+	chosen = index
+	ui.open("joint_service")
+
+func accept(ui,pencil := false):
+	var c = ui.s.council
+	if not available(c) or chosen not in range(offers.size()): return
+	var pick: Dictionary = offers[chosen]
+	if c.winter.job<0 and not c.winter.begin(c,pick.town): return
+	if c.outings.host<0: c.outings.begin(c,pick.host,route)
+	if pencil:
+		c.winter.plan = pick.plan.duplicate()
+		c.winter.held = pick.held
+	ui.game.store_progress()
+	ui.open("winter")
+
+func back(ui):
+	if chosen>=0: inspect(ui,-1)
+	else: ui.open("council")
+
+func page(ui):
+	var c = ui.s.council
+	var w = c.winter
+	var o = c.outings
+	ui.sheet.add_theme_constant_override("separation",7)
+	if chosen>=0:
+		detail(ui,c,w,o)
+		return
+	ui.heading("Winter freight with spring passengers")
+	ui.copy("Pick a pairing to review both jobs. Counts assume a shortest freight route and the fewest passenger rides, with no free shunts.")
+	if o.host<0 and o.terminal(c)>=0:
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for line in o.routes(c):
+			var title: String = "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
+			var b = ui.button(row,title,select.bind(ui,line),ui.RED if route==line else ui.INK)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elif o.host>=0:
+		ui.copy("Continue "+o.EVENTS[o.host]+(" with the extra coach on "+c.NAMES[route] if route>=0 else " with ordinary coaches")+".")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	ui.sheet.add_child(grid)
+	for title in ["Winter delivery"]+o.EVENTS:
+		var heading = ui.label(grid,title,16,ui.INK,true)
+		heading.custom_minimum_size.x = 204
+		if title!="Winter delivery": heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var fewest: int = offers.map(func(item): return item.total).min()
+	for town in 3:
+		var label: String = c.NAMES[town]+"\n"+w.TARGETS[town]
+		ui.label(grid,label,16,ui.GREEN,true)
+		for host in 3:
+			var index := offers.find_custom(func(item): return item.town==town and item.host==host)
+			if index<0:
+				var state := "Delivered" if town in w.supplied else "Visited" if o.best[host] else "Busy"
+				ui.label(grid,state,16,ui.INK).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				continue
+			var item: Dictionary = offers[index]
+			var title := "%d trains\n%d shared"%[item.total,item.shared]
+			var b = ui.button(grid,title,inspect.bind(ui,index),ui.GREEN if item.total==fewest else ui.INK)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.copy("Green marks the fewest departures with this coach. The first spring host keeps a double local. The first two freight towns form a permanent express.")
+	ui.button(ui.sheet,"Back to council",back.bind(ui),ui.INK)
+
+func detail(ui,c,w,o):
+	var pick: Dictionary = offers[chosen]
+	ui.heading(w.TARGETS[pick.town]+"    /    "+o.EVENTS[pick.host])
+	ui.copy("Aim for %d departures in all. Share %d of the %d freight runs with passengers, then finish the outing in %d more trains."%[pick.total,pick.shared,pick.plan.size(),pick.left])
+	if revealed:
+		var grid := GridContainer.new()
+		grid.columns = 3
+		ui.sheet.add_child(grid)
+		for i in pick.plan.size():
+			ui.label(grid,"%02d"%(i+1),16,ui.RED,true).custom_minimum_size.x = 44
+			ui.label(grid,c.NAMES[pick.plan[i]],16,ui.INK,true).custom_minimum_size.x = 186
+			ui.label(grid,pick.riders[i],16,ui.GREEN).custom_minimum_size.x = 480
+	else:
+		ui.label(ui.sheet,"Freight    /    "+c.NAMES[pick.town],18,ui.GREEN,true)
+		ui.copy(["Get the fence posts to Red Bluff before the first drift.","Help Inés fill the school pantry for winter.","Take lamps and costumes to Silver Bend. The concert pays for coal at the clinic."][pick.town])
+		ui.label(ui.sheet,"Passengers    /    "+c.NAMES[pick.host],18,ui.GREEN,true)
+		ui.copy("Carry nine parties to two stops each. Try holding riders for a later train if the next pickup would cost a gold ticket.")
+	if w.supplied.size()==1:
+		ui.copy("This delivery makes "+c.NAMES[c.orders.corridor(c,pick.town,w.supplied.front())]+" your $8 express.")
+	elif not w.supplied:
+		ui.copy(c.NAMES[pick.town]+" will be the first stop on your $8 express. Choose its partner on the next delivery.")
+	if o.sponsor<0: ui.copy(c.NAMES[pick.host]+" will keep a double local and send autumn mail from the depot.")
+	if route>=0: ui.copy("Extra coach on "+c.NAMES[route]+" for this outing.")
+	if revealed:
+		ui.copy("Save this plan at the sidings. You can edit it before departure.")
+		ui.button(ui.sheet,"Use this timetable",accept.bind(ui,true),ui.RED)
+	else:
+		var tools := HBoxContainer.new()
+		ui.sheet.add_child(tools)
+		ui.button(tools,"Plan it myself",accept.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(tools,"Show timetable",inspect.bind(ui,chosen,true),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(ui.sheet,"Back to pairings",back.bind(ui),ui.INK)

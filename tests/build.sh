@@ -35,6 +35,7 @@ run_suite closing_tour "Closing tour" -- --integration
 run_suite winter Winter -- --integration
 run_suite winter Winter -- --integration --shared
 run_suite shared_trains "Shared trains" -- --integration
+run_suite joint_service "Joint service" -- --integration
 run_suite excursions Excursion -- --integration
 run_suite charters Charter -- --integration
 run_suite night_office "Night office" -- --integration

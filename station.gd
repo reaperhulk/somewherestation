@@ -2028,6 +2028,9 @@ func _unhandled_input(event):
 			if desk.page=="excursions" and service.council.outings.host<0 and service.council.outings.terminal(service.council)>=0:
 				desk.open("spring_coaches")
 				return
+		if event.keycode==KEY_ESCAPE and desk.page=="joint_service":
+			desk.chapter.board.joint.back(desk)
+			return
 		if event.keycode==KEY_ESCAPE and desk.page in ["spring_coaches","coach_forecast"]:
 			desk.open("works_plan" if desk.page=="coach_forecast" else "excursions")
 			return

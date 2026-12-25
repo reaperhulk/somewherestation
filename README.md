@@ -211,6 +211,21 @@ Run `godot --headless -s tests/charters.gd -- --integration` to check both conne
 
 The visit builds the three window displays together when you open it and removes them on return. The Linux Vulkan software renderer at 1280 × 720 on Balanced measured 48 camera draws with the displays hidden and 52 with them visible. Both views used 11 shadow draws. These counts describe one static shot. They do not predict frame rates on Apple Silicon. To reproduce the comparison and render [Eco](docs/excursion-eco.jpg) and [Ultra](docs/excursion-ultra.jpg), run `godot --resolution 1280x720 -s tests/charters.gd -- --integration --pictures` with a display.
 
+### Pairing winter freight and spring passengers
+
+After the closing tour, press **2** at the depot when **Pair freight and passengers** is showing, or choose **[Pair winter freight with spring passengers](docs/pair-council.jpg)** in Council. The first two freight towns decide your permanent express. The first spring host keeps a double local and a departure for autumn mail.
+
+Read across a [freight row](docs/pair-table.jpg) to compare outings. The large number counts departures for both jobs together. A shared departure advances both jobs. Green marks the lowest total with the current coach. If you built a fourth work in a neighbouring town, try [assigning its extra coach](docs/pair-extra.jpg) to either connecting line. A coach that saves rides on one outing may do little for another.
+
+Select a cell to [review the two towns and their rewards](docs/pair-choice.jpg). Back out with **Esc** to try another pairing. Nothing is booked until you choose one of the following.
+
+* **Plan it myself** starts the jobs at the sidings with an empty timetable. Try to hit the target without looking at the solution.
+* **Show timetable** reveals [one route and its passenger list](docs/pair-preview.jpg). **Use this timetable** saves the train order and passenger holds. You can [revise the plan](docs/pair-yard.jpg), drive the first train or hand it to the crew. The preview does not dispatch a train.
+
+If an outing is still running after a delivery, compare [its next freight partners](docs/pair-next-0.jpg). The planner uses the remaining passengers and keeps your coach. An existing freight plan stays in place until you finish it or clear it in the sidings. Summer opens after all three winter deliveries and one completed outing. Finish the other outings before Midnight wire.
+
+Targets use the shortest freight route, preserve the fewest remaining passenger rides and assume no free shunts. Among those routes the planner maximizes shared rides. Run `godot --headless -s tests/joint_service.gd -- --integration` to check 4,104 opening timetables across 192 building histories and all available coach assignments. The opening delivery can save zero to five departures.
+
 ### Winter freight
 
 After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. The shortest solutions use 21 wagon moves across the three jobs. Precise driving lets you make some of those moves right in the yard. There’s no deadline.

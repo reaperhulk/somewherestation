@@ -3,6 +3,7 @@ extends RefCounted
 const WORK_YAW := [.33,PI-.29,-.26]
 const WORK_PITCH := [.27,.154,.22]
 var order_town := -1
+var joint := preload("res://joint_service.gd").new()
 var planner := preload("res://works_plan.gd").new()
 var guide := preload("res://home_guide.gd").new()
 var job := preload("res://works_job.gd").new()
@@ -57,11 +58,18 @@ func page(ui):
 	if c.built.size()<9 or c.tour.legacy:
 		ui.heading(c.HOMES[c.home]+"    /    "+s.TOWNS[c.home])
 		ui.copy(c.RULES[c.home])
-	ui.label(ui.sheet,c.power()+"    •    "+inventory(c) if c.built.size()<9 else "Nine works completed",17,ui.RED,true)
+	if not c.finished():
+		ui.label(ui.sheet,c.power()+"    •    "+inventory(c) if c.built.size()<9 else "Nine works completed",17,ui.RED,true)
 	if c.finished():
 		ui.heading(c.ENDINGS[c.home])
 		ui.copy(c.FINISH[c.home])
 		ui.copy(c.tour.letter(c))
+		var status: String = c.season_title()
+		if joint.available(c) and c.winter.job<0 and c.outings.host<0:
+			status = "Finish winter and one spring outing to open summer."
+		ui.label(ui.sheet,status,17,ui.GREEN,true)
+		if joint.available(c):
+			ui.button(ui.sheet,"Pair winter freight with spring passengers    /    Compare timetables",joint.begin.bind(ui),ui.RED)
 		var seasons := HBoxContainer.new()
 		ui.sheet.add_child(seasons)
 		ui.button(seasons,"Winter freight    /    "+(c.winter.TARGETS[c.winter.job] if c.winter.job>=0 else "%d of 3 supplied"%c.winter.supplied.size()),ui.open.bind("winter")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -79,8 +87,8 @@ func page(ui):
 		elif c.mail.delivered.size()==3:
 			ui.copy("Finish all three spring outings to open Midnight wire.")
 		if c.tour.record:
-			ui.copy("This tour took %d trains. Your record of %d shared runs earns +$%d per paid train. The shortest route takes %d departures."%[c.finale,c.tour.bonus(),c.tour.bonus(),c.tour.remaining([0,0])])
-		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.RED)
+			ui.copy("Tour    •    %d trains    /    Best possible %d    /    Shared rides earn +$%d per paid train."%[c.finale,c.tour.remaining([0,0]),c.tour.bonus()])
+		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.INK)
 	elif c.built.size()==9 and not c.tour.legacy:
 		timetable(ui,c)
 	elif c.built.size()==9:
@@ -275,10 +283,13 @@ func sync(ui):
 			if c.winter.job>=0 and not c.clocks.message:
 				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else (("Gold at second stop for a free shunt" if c.letters.crew(c.winter.plan.front()) else "Stop on gold twice for a free shunt") if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
 			var outing = c.outings
-			if c.water.available(c) and (c.water.job>=0 or outing.count()==3):
+			if c.water.available(c):
 				h.keys = [-7,-1]
 				ui.left.text = "Summer water    /    %d of 3"%c.water.served.size()
 				captions[0] = "Summer water trains\nChoose a town to supply" if c.water.job<0 else c.water.JOBS[c.water.job]+"\nPlan a water transfer"
+				if outing.count()<3:
+					h.keys[1] = -6
+					captions[1] = "Spring excursions\n%d of 3 outings"%outing.count()
 				if c.water.served.size()==3 and c.water.job<0: captions[0] = "Summer water trains\nRead the three replies"
 			if c.mail.unlocked(c) and c.water.job<0 and not c.winter.plan:
 				var post = c.mail
@@ -301,6 +312,9 @@ func sync(ui):
 				h.keys = [-6,-1]
 				ui.left.text = "%d trains run"%outing.history.size()
 				captions = [outing.EVENTS[outing.host]+"    /    Spring excursions\nChoose a train for the next parties","Valley council\nWinter freight and closing tour"]
+			if joint.available(c):
+				h.keys[1] = -12
+				captions[1] = "Pair freight and passengers\nCompare shared timetables"
 			if c.clocks.active>=0:
 				h.build_now.text = "Noon bells    /    All six trains"
 				ui.instruction.text = "Wind to noon    •    Red Bluff    /    Cottonwood    /    Silver Bend"
@@ -384,6 +398,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-12: joint.begin(ui)
 	elif line==-11: ui.open("midnight_wire")
 	elif line==-10: bids.begin(ui)
 	elif line==-9: ui.s.council.mail.key(ui,KEY_D)
