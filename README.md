@@ -89,6 +89,14 @@ Choose **Take stage** and [rehearse in the square](docs/curtain-stage.jpg). Clic
 
 The middle player gets [the last word](docs/curtain-bow.jpg) and their town plays the curtain music. Every play adds two of its lead’s supplies to every future three-town tour until all nine works open. Cast three Cottonwood leads for ten food per tour or share the parts for six of each supply. Open **Company** to recast a finished play without another trip. Changing the lead redirects future bonuses. You can still stage the plays after the final train.
 
+### Taking a play on the road
+
+After a performance, open the company and choose **[Road show](docs/road-host.jpg)**. Pick one of the two towns away from the lead’s home. The first props start in the town with the most works. Ties go to the first one developed. Before any construction the lead’s town gets them. Recasting before booking changes the offer. Booking fixes that production’s touring lead and host.
+
+[Three sheds](docs/road-sheds.jpg) hold two crates apiece. The rightmost crate is at the door. Choose a move to preview it. Match the **Needed** column in order. **Hint** suggests one step from your preview. **Undo** and **Clear** change only unshipped moves. [Plan the whole show](docs/road-plan.jpg) or drive now. The next train on the indicated route carries one crate. Other trains leave your plan alone. Before the ninth work, the first departure card follows your plan.
+
+Each performance earns a [local review](docs/road-reviews.jpg), a [miniature prize](docs/road-prizes.jpg) above the host’s shop and $3 extra per paid passenger booking for that town. During construction, traveling between the lead and host also counts as visiting the host for the three-town supply bonus. For example, book Marta in Cottonwood and the Valley Limited can cover Cottonwood on every future tour. Single stops still bring new actors aboard. You can finish the shows after the closing tour.
+
 ### Platform letters
 
 Once you have a home and have reached Chapter II, open **Platform letters**. The Valley Limited carries stories about a school paper. The Canyon Mail helps light a night clinic. The Orchard Flyer takes musicians and provisions to an orchard concert. Each line has three letters, with new requests after the third and sixth works. Earlier letters wait if you do something else.

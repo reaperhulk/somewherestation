@@ -125,6 +125,9 @@ static func quantities(values: Array) -> String:
 
 # Quotes and settlement use the identical route calculation. A ticket
 # without a platform call cannot collect supplies from that town.
+func visit_mask(line: int) -> int:
+	return MASK[line] if line<3 else troupe.road.credit(self,line)
+
 func yield_for(line: int) -> Array:
 	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
 	if line>=3:
@@ -144,7 +147,7 @@ func yield_for(line: int) -> Array:
 		elif rank>=3 and single: cargo[i] += 1
 		if rank>=5 and not single: cargo[i] += 1
 		if rank>=6: cargo[i] += 1
-		if home==2 and single and (charge|mask)==7: cargo[i] += 4+troupe.bonus(i)
+		if home==2 and (charge|visit_mask(line))==7: cargo[i] += 4+troupe.bonus(i)
 	return cargo
 
 func arrive(s, train: String, notes: Array):
@@ -171,8 +174,8 @@ func arrive(s, train: String, notes: Array):
 		if home==1:
 			if line==1: charge = 1
 			elif not MASK[line]&2: charge = 0
-		if home==2 and line<3:
-			charge |= MASK[line]
+		if home==2:
+			charge |= visit_mask(line)
 			if charge==7: charge = 0
 		report = NAMES[line]+"  +  "+quantities(gain)
 	notes.append(report)
@@ -227,7 +230,7 @@ func score(s,line: int) -> int:
 	for i in 3: value += mini(need[i],gain[i])*4
 	if home==0 and not charge and line==0: value += 6
 	if home==1 and not charge and line==1: value += 6
-	if home==2 and line<3 and not charge&MASK[line]: value += 6
+	if home==2 and visit_mask(line)&~charge: value += 6
 	return value
 
 func suggestions(s) -> Array:
@@ -237,5 +240,7 @@ func suggestions(s) -> Array:
 	var ranks := []
 	for i in 6: ranks.append(score(s,i))
 	var first := ranks.find(ranks.max())
+	if home==2 and troupe.road.plan:
+		first = troupe.road.line_for(self,troupe.road.plan.front())
 	ranks[first] = -1
 	return [first,ranks.find(ranks.max())]

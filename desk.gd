@@ -987,6 +987,7 @@ func open(which: String):
 		"work_orders": s.council.orders.page(self)
 		"order_offer": s.council.orders.details(self)
 		"town_clocks": s.council.clocks.page(self)
+		"road_show": s.council.troupe.road.page(self)
 		"troupe": s.council.troupe.page(self)
 		"platform_letters": s.council.letters.page(self)
 		"past_letters": s.council.letters.archive(self)

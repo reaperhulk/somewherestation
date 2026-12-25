@@ -198,3 +198,37 @@ func wind_hands(clocks):
 		var hand: Array = clock_hands[i]
 		var poses := hand_transforms(hand[1],clocks.left[i])
 		for j in 2: batches[0].set_instance_transform(hand[0]+j,poses[j])
+
+# Keepsakes on the cornice between the town clock and the trade crest.
+func stage_prizes(bills: Array):
+	var counts := [0,0,0]
+	for bill in bills: counts[bill[1]] += 1
+	var placed := [0,0,0]
+	var face := Vector3(PI/2,0,0)
+	for act in bills.size():
+		var town: int = bills[act][1]
+		var x: float = SHOP_X[town]+.055+.408*(placed[town]-(counts[town]-1)*.5)
+		placed[town] += 1
+		var foot := Vector3(x,[2.912,3.232,4.532][town],-1.02)
+		part(foot+Vector3.UP*.048,Vector3(.365,.096,.214),"772b22")
+		part(foot+Vector3.UP*.105,Vector3(.39,.026,.23),BRASS)
+		var p := foot+Vector3.UP*.292
+		match act:
+			0:
+				part(p,Vector3(.352,.132,.352),BRASS,face,1)
+				part(p+Vector3.BACK*.064,Vector3(.297,.041,.297),"fff1bb",face,1)
+				part(p+Vector3(.043,.027,.091),Vector3(.121,.024,.018),IRON,Vector3(0,0,.56))
+				part(p+Vector3(-.04,.043,.095),Vector3(.021,.136,.018),IRON,Vector3(0,0,.76))
+				part(p+Vector3.UP*.187,Vector3(.062,.044,.05),BRASS)
+			1:
+				part(p-Vector3.UP*.058,Vector3(.052,.235,.062),BRASS)
+				for pair in [Vector2(-.077,.036),Vector2(.077,.036),Vector2(0,.137)]:
+					var leaf := p+Vector3(pair.x,pair.y,0)
+					part(leaf,Vector3(.205,.104,.205),"387048",face,1)
+					part(leaf+Vector3.BACK*.059,Vector3(.063,.035,.063),"d22a14",face,1)
+			2:
+				part(p-Vector3.UP*.136,Vector3(.069,.087,.069),BRASS,Vector3.ZERO,1)
+				for i in 7:
+					var diameter := [.349,.31,.279,.258,.247,.222,.156][i] as float
+					part(p+Vector3.UP*(.041*i-.096),Vector3(diameter,.044,diameter),BRASS,Vector3.ZERO,1)
+				part(p+Vector3.UP*.184,Vector3(.073,.053,.071),BRASS)

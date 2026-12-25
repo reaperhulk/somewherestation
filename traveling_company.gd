@@ -13,6 +13,7 @@ const LINES := [
 	["I came for the windfalls. Who put them back on the tree?","These apples have little teeth marks. Wake the twins.","The moon was so bright we started picking at midnight."],
 	["We struck the rail with a hammer. The whole valley woke.","A cow came down from the hills wearing our station bell.","I pulled the rope once. The canyon rang it twice more."]
 ]
+var road := preload("res://road_show.gd").new()
 var cast := []
 var shows := []
 
@@ -101,6 +102,10 @@ func page(ui):
 	ui.heading("Silver Bend    /    Traveling company")
 	if c.built.size()==9: ui.copy("The works are complete. Bring players on single-stop trains or change a lead to hear another town’s music and ending.")
 	else: ui.copy("Bring both players from each town on single-stop trains. Cast one from each pair. Every lead earns 2 extra supplies for their town per full tour until all nine works open.")
+	if shows:
+		var caption := "Press notices" if road.bills.size()==shows.size() else "Road show    /    Book a host"
+		if road.lead>=0: caption = "Road show    /    "+c.NAMES[road.host]+"    •    "+str(road.moves)+" crates moved"
+		ui.button(ui.sheet,caption,ui.open.bind("road_show"),ui.RED)
 	var act := shows.size()
 	if available(c):
 		ui.label(ui.sheet,TITLES[act]+"    •    %d of 3 towns aboard"%cast.size(),21,ui.GREEN,true)

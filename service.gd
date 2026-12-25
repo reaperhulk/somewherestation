@@ -350,6 +350,10 @@ func room_pay(passenger: int, freight: int) -> int:
 
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	if council.home==2 and district.pledge<0 and album.selected<0:
+		var admission := council.troupe.road.fare(passenger)
+		tickets += admission
+		if admission and receipt!=null: receipt["Road show"] = admission
 	if council.built.size()==9 and district.pledge<0 and album.selected<0 and passenger!=freight and passenger in range(3) and freight in range(3):
 		var sent = council.orders.sent
 		var links: int = 2*(sent[passenger].count(freight)+sent[freight].count(passenger))
@@ -644,6 +648,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	relay.deliver(self,notes)
 	council.arrive(self,train,notes)
+	if council.home==2: council.troupe.road.arrive(council,council.LINES.find(train),notes)
 	if east: basket.deliver(self,notes)
 	last_report += "    +$%d"%revenue
 	funds += revenue
@@ -753,7 +758,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","town_clocks",[bells.awards,bells.repeat,bells.active,bells.routes,bells.jewels])
 		if council.built.size()==9 and not council.tour.legacy:
 			data.set_value("station","closing_tour",[council.tour.runs,council.tour.record,council.tour.plan,council.tour.linked])
-		if council.home==2: data.set_value("station","troupe",[council.troupe.cast,council.troupe.shows])
+		if council.home==2:
+			data.set_value("station","road_show",council.troupe.road.pack())
+			data.set_value("station","troupe",[council.troupe.cast,council.troupe.shows])
 		data.set_value("station","platform_letters",council.letters.choices)
 	data.set_value("station","store_orders",store_orders)
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
@@ -1134,6 +1141,7 @@ func try_restore(path: String) -> int:
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
+	council.troupe.road.restore(council,data.get_value("station","road_show",[]))
 	council.letters.restore(self,data.get_value("station","platform_letters",[]))
 	sundays = preload("res://one_more_place.gd").new()
 	sundays.restore(self,data.get_value("station","sundays",[]))

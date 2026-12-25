@@ -184,7 +184,7 @@ func sync(ui):
 		ui.left.text = inventory(c)
 		if c.home==2:
 			h.band.show()
-			h.band.text = "Company"
+			h.band.text = "Road show" if c.troupe.shows.size()>c.troupe.road.bills.size() else "Company"
 			if c.troupe.available(c):
 				h.band.text = "Take stage" if c.troupe.cast.size()==3 else "Cast %d/3"%c.troupe.cast.size()
 		h.keys = c.suggestions(s)
@@ -216,6 +216,9 @@ func sync(ui):
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]
 				if c.troupe.needs(c,line): tip = "Bring "+c.troupe.PEOPLE[line*2]+" and "+c.troupe.PEOPLE[line*2+1]+" aboard"
 				if c.letters.request(c,line-3)>=0: tip = "Stop on gold for "+c.letters.TITLES[line-3].to_lower()
+				var road = c.troupe.road
+				if road.plan and road.line_for(c,road.plan.front())==line:
+					tip = road.describe(c,road.sheds,road.plan.front())
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
 			h.build_now.show()
 			if venue(s)>=0: h.build_now.text = "Build "+s.fair.VENUES[venue(s)]+"    $70"

@@ -489,3 +489,17 @@ Run `godot --headless -s tests/council.gd -- --integration --compare-partners` t
 Both strategies reached the finale on every path. The figures include both supply bonuses and the effect of using the chosen trade routes on the closing timetable. Routes freeze when the ninth work opens so that later orders never invalidate a plan or a record. They cannot tell us whether players understand the trade or enjoy the drive. In a playtest, ask players which train they expect to use more before they choose a partner. Watch whether they use a second order to strengthen that route or fill a different shortage. Silver Bend deserves particular attention because it already has the shortest campaign.
 
 The separate work order integration test drives through success and failure in each cab, checks stock and fare changes, and reloads the trade network. The additional scripted sweep exercised 18 workplace variants across the three towns.
+
+### Silver Bend on the road
+
+The company used to finish its job when the curtain fell. Each staged play now offers a guest performance. A player can book the easiest freight move, favour a particular passenger market, or pick a host whose visits are awkward to fit into a three-town tour. Changing the main cast later leaves the road booking intact.
+
+The lead determines the two possible hosts. The town with the most works supplies the first pair of crates. The opening-night actor determines which way around the valley the second pair starts. For the first play, Marta with a Red Bluff warehouse needs at least eight moves to open in Cottonwood or six to open in Silver Bend. Cottonwood earns a permanent Valley Limited visit credit and Silver Bend earns a Canyon Mail credit. Each applies only to the chosen host.
+
+| Play | Shortest freight plans across setups | Keepsake |
+|---|---:|---|
+| The missing timetable | 4–8 | Clock |
+| Apples after midnight | 3–9 | Apple tree |
+| The bell at dawn | 4–9 | Bell |
+
+The Linux integration test enumerates all 144 layouts and six destination orders. Every layout can recover without a reset. The sample season uses 22 freight moves, including an actual cab departure, a saved plan and unrelated detours. These trains can advance construction and existing journeys at the same time, so the move count is not an estimate of extra campaign length. Watch whether first-time players read the preview as a plan, notice the next load on the departure card and remember which town acquired a visit credit.

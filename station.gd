@@ -1145,6 +1145,7 @@ func act(i):
 	var readings: int = service.library.seen
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
+	var previous_bills: int = service.council.troupe.road.bills.size()
 	var winding: int = service.council.clocks.active if service.council.finished() else -1
 	var previous_casks: int = service.cider.filled()
 	var cars_left: int = service.siding.left()
@@ -1184,6 +1185,7 @@ func act(i):
 		planting = service.garden.changed
 		noon_arrival = winding if service.council.clocks.active<0 else -1
 		construction = noon_arrival>=0 or previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		if previous_bills!=service.council.troupe.road.bills.size(): construction = true
 		if cars_left and not service.siding.left(): construction = true
 		if service.town_lamps and service.level in [1,2,3] and old_lamps!=service.lamp_mask():
 			construction = true
@@ -1229,6 +1231,7 @@ func build_shop(level: int):
 		shop.street_lamps(service.lamp_mask())
 	if level==4:
 		shop.council_crests(service.council)
+		shop.stage_prizes(service.council.troupe.road.bills)
 		shop.noon_bells(service.council.clocks)
 		for i in 3:
 			if service.district.stage[i]>0:
