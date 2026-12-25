@@ -225,6 +225,18 @@ Open **[Council](docs/year-start.jpg)** after the dedication. The red button has
 
 Winter and spring can share trains. Choose **Pair winter freight with spring passengers** to compare schedules before picking either town. The board remembers your express, double local, meter, night office and headgate. A [job in progress](docs/year-active.jpg) takes priority. At [30 milestones](docs/year-full.jpg), press **Return** to visit the garden.
 
+### Last coach
+
+After the ninth garden project, choose **Last coach** at the station or council. Pick any of [six evenings](docs/coach-board.jpg) with **1–6**. Nell, Tomás and Ada start at the depot with errands to finish before they go home. Read each ticket from left to right. Its first stop tells you where that person is waiting. The coach stays where you leave it, even when you take a break to run other services.
+
+Choose a numbered departure to drive. Each button names exactly who boards. At the [school supper](docs/coach-first.jpg), a two-seat coach can take any two of the three gardeners to Cottonwood. Tomás lives there, while Nell needs a connection to Red Bluff and Ada needs one to Silver Bend. Sometimes the best move is to send the coach back empty. A changed switch leaves the tickets and coach in place.
+
+Every train starts with one seat. Arriving at a town with at least three works adds one. Leaving a town with four or more adds another. The express between your first two winter towns adds one seat in either direction. The limit is three. These rules apply to the actual towns on your railway, so the gold target for [Lantern night](docs/coach-night.jpg) can differ between saves.
+
+Press **H** to highlight a shortest next move from your current position, then **Return** to drive it. There is no time limit. Finishing each evening raises passenger fares by $1 permanently, up to $6 total. Replay to beat your train count. Restarting or abandoning an evening keeps your records.
+
+Run `godot --headless -s tests/last_coach.gd -- --integration` on Linux. The solver checks six evenings across 63 combinations of town investment and winter express. Their shortest schedules total 47–56 trains per railway.
+
 ### The acequia
 
 Light all nine depot lamps to open [The acequia](docs/ditch-council.jpg) at the council. The neighbours will dig the channels if you pay for one permanent headgate. [Compare the towns](docs/ditch-price.jpg) before choosing. The gate costs $420 less $40 per local work. With five works in Cottonwood and one in Silver Bend, that means $220 in Cottonwood or $380 in Silver Bend. Only the town you choose can send water downhill.

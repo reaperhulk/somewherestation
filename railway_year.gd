@@ -83,7 +83,10 @@ static func page(ui,c,joint):
 	if lead==7:
 		ui.button(ui.sheet,title,ui.open.bind("town_clocks"),ui.RED).name = "NextChapter"
 	elif step<0:
-		ui.button(ui.sheet,title,c.ditch.visit.bind(ui),ui.RED).name = "NextChapter"
+		var links := HBoxContainer.new()
+		ui.sheet.add_child(links)
+		ui.button(links,"Milestones    30 / 30    •    Visit the garden",c.ditch.visit.bind(ui),ui.GREEN).name = "NextChapter"
+		ui.button(links,"Last coach    /    %d of 6 evenings"%(6-c.coach.best.count(0)),ui.open.bind("last_coach"),ui.RED)
 	else:
 		ui.label(ui.sheet,title,16,ui.GREEN,true)
 	if paired:

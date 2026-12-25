@@ -1004,6 +1004,7 @@ func open(which: String):
 		"midnight_wire": s.council.midnight.page(self)
 		"autumn_mail": s.council.mail.page(self)
 		"water_trains": s.council.water.page(self)
+		"last_coach": s.council.coach.page(self)
 		"garden_letters": s.council.ditch.letters(self)
 		"transfer_yard": s.council.yard.page(self)
 		"acequia": s.council.ditch.page(self)
@@ -1782,7 +1783,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["switch_engine","service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+		if page in ["last_coach","switch_engine","service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
 			for cell in item.get_children():
 				if cell is Button and not cell.disabled: choices.append(cell)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())
@@ -1804,6 +1805,8 @@ func open(which: String):
 		return
 	if page=="council" and s.council.finished() and sheet.find_child("NextChapter",true,false):
 		sheet.find_child("NextChapter",true,false).grab_focus()
+	elif page=="last_coach" and sheet.find_child("CoachHint",true,false):
+		sheet.find_child("CoachHint",true,false).grab_focus()
 	elif page=="autumn_mail" and s.council.mail.hint>=0 and s.council.mail.job>=0:
 		sheet.find_child("MailHint",true,false).grab_focus()
 	elif page=="acequia" and s.council.ditch.job>=0 and s.council.ditch.source>=0:

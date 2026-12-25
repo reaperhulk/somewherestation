@@ -343,6 +343,10 @@ func sync(ui):
 					h.keys = [-13,-11]
 					ui.left.text = c.season_title()
 					captions = ["The acequia\n"+("Choose a permanent headgate" if c.ditch.hub<0 else "Choose a project" if c.ditch.job<0 else "Set the gate and run a train"),"Midnight wire\nSee your lamps or replay"]
+					if c.coach.available(c):
+						h.keys = [-14,-1]
+						ui.left.text = "Last coach    /    %d of 6 evenings"%(6-c.coach.best.count(0))
+						captions = ["Last coach\n"+("Take the gardeners home" if c.coach.job<0 else c.coach.TITLES[c.coach.job]+" from "+c.coach.STOPS[c.coach.state[0]]),"Valley council\nRevisit the garden or seasons"]
 			elif c.mail.delivered.size()==3 and c.mail.job<0 and c.water.job<0 and outing.count()<3:
 				h.keys = [-6,-1]
 				ui.left.text = "Spring excursions    /    %d of 3"%outing.count()
@@ -447,6 +451,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-14: ui.open("last_coach")
 	elif line==-13: ui.open("acequia")
 	elif line==-12: joint.begin(ui)
 	elif line==-11: ui.open("midnight_wire")
