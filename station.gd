@@ -1162,6 +1162,7 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
+		build_exchange_clock()
 		# Dispatch consumes the first instruction. Keep its cargo only if
 		# the driver actually reached that line, including a changed switch.
 		var winter_train: bool = planned>=0 and service.register.entries[0].train==service.council.LINES[planned]
@@ -1224,6 +1225,7 @@ func act(i):
 	return store_progress()
 
 const CivicWorks = preload("res://civic_works.gd")
+var exchange_clock
 var landmarks := [null,null,null]
 var visiting := -1
 var visit_focus := Vector3.ZERO
@@ -1232,7 +1234,15 @@ var sign_press := Vector2.INF
 func order_at_site() -> bool:
 	return visiting>=0 and desk.page=="" and desk.chapter.visible and not moving and not follow and service.council.orders.ready(service.council,visiting)
 
+func build_exchange_clock():
+	var p = service.council.plans
+	if exchange_clock or p.host<0 or service.level<4: return
+	exchange_clock = preload("res://exchange_clock.gd").new()
+	exchange_clock.build(p.host,p.partner)
+	add_child(exchange_clock)
+
 func build_landmarks():
+	build_exchange_clock()
 	for i in 3:
 		var count: int = service.council.built.count(i)
 		if landmarks[i]:

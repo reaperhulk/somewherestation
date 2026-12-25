@@ -55,6 +55,8 @@ func prepare(c):
 		var line: int = town if rank%2==0 else c.MASK.find((1<<town)|(1<<peer))
 		if rank<linked[town]:
 			line = c.orders.corridor(c,town,c.orders.sent[town][rank])
+		elif c.plans.host>=0 and line<3 and town in [c.plans.partner,c.plans.host]:
+			line = c.orders.corridor(c,c.plans.partner,c.plans.host)
 		var call := [line,town,rank]
 		queues[0].append(call)
 		lots[town].append(call)

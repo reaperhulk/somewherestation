@@ -992,6 +992,7 @@ func open(which: String):
 		"trial_card": s.council.iron.card(self)
 		"work_orders": s.council.orders.page(self)
 		"order_offer": s.council.orders.details(self)
+		"exchange": s.council.plans.journal(self)
 		"town_plans": s.council.plans.page(self)
 		"freight_contract": s.council.plans.contract(self)
 		"winter": s.council.winter.page(self)

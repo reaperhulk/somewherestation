@@ -180,6 +180,8 @@ func arrive(s, train: String, notes: Array):
 		report = ENDINGS[home]+"    "+str(finale)+" / "+str(itinerary().size())
 	else:
 		var gain := yield_for(line)
+		var receiving := plans.destination(line)
+		var contest := plans.host<0
 		plans.arrive(self,line,notes)
 		for i in 3: stock[i] += gain[i]
 		if home==0:
@@ -197,6 +199,11 @@ func arrive(s, train: String, notes: Array):
 				if opening.front()==line: opening.pop_front()
 				else: opening.clear()
 		report = NAMES[line]+"  +  "+quantities(gain)
+		var desk := "Orders" if built else "Compare works"
+		if contest and receiving>=0:
+			report = NAMES[receiving]+(" won the clock" if plans.host>=0 else "    •    Clock delivery 1 of 2")+"    /    "+desk
+		elif plans.partner>=0 and plans.host<0 and plans.loaded:
+			report = "Freight aboard    •    "+desk+" → Run for the clock"
 	notes.append(report)
 
 func pack() -> Array:

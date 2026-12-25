@@ -16,14 +16,32 @@ var focus := -1
 var partner := -1
 var loaded := false
 var candidate := -1
+var visits := [0,0,0]
+var host := -1
+const NOTES := [
+	["","Inés sent back a pattern for an iron post. She measured it in stacked apple crates.","Mr. Bell wants a dial large enough to read from the back of the bandstand."],
+	["Marta put the first apple crate under the forge clock so the apprentices would remember to stop for dinner.","","The players have taken to sharing an apple before the curtain. Half each, on the stroke of ten."],
+	["Two stagehands stayed behind to help Marta hoist the bell. Someone will have to fetch them.","The crew painted numbers on twelve empty crates to try out a clock face for Inés.",""]
+]
+const REPLIES := [
+	["","The clock stands six crates high. Inés winds it with the same key she uses on the cider press.","Mr. Bell lowered his baton. The clock struck ten and the drummer came in exactly on the beat."],
+	["At noon the apprentices shut the forge doors together. Marta had already set the pies out to cool.","","The company has a new rule. The curtain waits for the last apple to be cut."],
+	["The stagehands asked to stay. You can hear the bell they hung all the way down the canyon.","Inés saved the crate marked twelve. The smallest picker stands on it to wind the clock.",""]
+]
 
 func restore(s,data):
-	if not data is Array or data.size()!=3 or s.day<2: return
+	if not data is Array or data.size() not in [3,4] or s.day<2: return
 	if not data[0] is int or not data[1] is int or not data[2] is bool: return
 	if data[0] in range(3) and s.stamps[data[0]]<3: focus = data[0]
 	if data[1] in range(3) and s.stamps[data[1]]==3:
 		partner = data[1]
 		loaded = data[2] and s.council.home>=0 and s.council.built.size()<9
+
+		if data.size()==4 and s.council.home>=0 and s.integers(data[3],3,0):
+			var counts: Array = data[3]
+			if counts[partner]==0 and counts.max()<=2 and counts.count(2)<=1 and counts[0]+counts[1]+counts[2]<s.day:
+				visits = counts.duplicate()
+				host = visits.find(2)
 
 func complete(s,town: int,notes: Array):
 	if focus!=town or s.stamps[town]!=3: return
@@ -65,6 +83,10 @@ func arrive(c,line: int,notes: Array):
 	var town := destination(line)
 	if town>=0:
 		loaded = false
+		if host<0:
+			visits[town] += 1
+			if visits[town]==2: host = town
+			notes.append(NOTES[partner][town] if host<0 else REPLIES[partner][town])
 		notes.append("Freight exchange with "+c.NAMES[town]+"    /    +2 "+c.GOODS[partner]+" and +2 "+c.GOODS[town])
 	elif not loaded and picks_up(line):
 		loaded = true
@@ -74,6 +96,7 @@ func tip(c,line: int) -> String:
 	if partner<0 or c.built.size()>=9: return ""
 	if picks_up(line) and not loaded: return "Collect "+GOODS[partner]+" for "+c.NAMES[partner]
 	var town := destination(line)
+	if town>=0 and host<0: return ("Win the clock for " if visits[town] else "First clock delivery to ")+c.NAMES[town]
 	if town>=0: return "Freight exchange    •    +2 "+c.GOODS[partner]+" and +2 "+c.GOODS[town]
 	return ""
 
@@ -108,8 +131,12 @@ func page(ui):
 		if c.built.size()<9 and (partner==i or (partner<0 and (hiring or n<3))):
 			next += "\n"+ROUTES[i]
 		var callback := confirm.bind(ui,i) if hiring else choose.bind(ui,i)
+		var clock: bool = partner==i and s.celebrated and c.home>=0 and (host>=0 or c.built.size()<9)
+		if clock:
+			action = "Visit the clock" if host>=0 else "Run for the clock"
+			callback = ui.open.bind("exchange")
 		var b: Button = ui.button(ui.sheet,title+"    •    "+action+"\n"+next,callback,ui.GREEN if i in [focus,partner] else ui.INK)
-		b.disabled = n==3 and not hiring
+		b.disabled = n==3 and not hiring and not clock
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_constant_override("h_separation",18)
 		b.add_theme_constant_override("icon_max_width",150)
@@ -129,3 +156,45 @@ func contract(ui):
 	ui.copy("This contract is permanent. Only freight for "+ui.s.TOWNS[i]+" with passengers for another town earns the extra $%d."%FEE)
 	ui.button(ui.sheet,"Sign permanently    /    $%d"%PRICE,hire.bind(ui,i),ui.RED).disabled = ui.s.funds<PRICE
 	ui.button(ui.sheet,"Compare towns",ui.open.bind("town_plans"),ui.INK)
+
+func journal(ui):
+	var c = ui.s.council
+	ui.heading("The post clock    /    "+c.NAMES[partner])
+	if host>=0:
+		var line: int = c.orders.corridor(c,partner,host)
+		ui.copy(NOTES[partner][host])
+		ui.copy(REPLIES[partner][host])
+		ui.copy("On the closing tour, "+c.NAMES[line]+" takes the single stops for "+c.NAMES[partner]+" and "+c.NAMES[host]+". Booked work orders keep their routes.")
+		ui.button(ui.sheet,"See the clock in "+c.NAMES[host],visit.bind(ui))
+	else:
+		ui.copy("Deliver twice to one town before the ninth work opens. The winner keeps the clock and shares its single-stop runs on the closing tour with "+c.NAMES[partner]+" on a two-stop train.")
+		for line in UNLOAD[partner]:
+			var town: int = line-4 if partner==2 else line
+			ui.label(ui.sheet,c.NAMES[town]+"    /    %d of 2"%visits[town],18,ui.RED,true)
+			if visits[town]: ui.copy(NOTES[partner][town])
+			else: ui.copy("Deliver on the "+c.NAMES[line]+" service.")
+	if c.built.size()<9:
+		ui.label(ui.sheet,("Deliver " if loaded else "Collect ")+GOODS[partner],18,ui.INK,true)
+		for line in (UNLOAD[partner] if loaded else LOAD[partner]):
+			var action: String = "Drive "+c.NAMES[line]
+			if loaded:
+				var town := destination(line)
+				action += "    /    "+("Award clock to " if host<0 and visits[town] else "Deliver to ")+c.NAMES[town]
+			ui.button(ui.sheet,action,drive.bind(ui,line))
+	ui.button(ui.sheet,"Back to town plans",ui.open.bind("town_plans"),ui.INK)
+
+func drive(ui,line: int):
+	ui.close()
+	ui.chapter.board.choose(ui,line)
+
+func visit(ui):
+	var game = ui.game
+	game.build_exchange_clock()
+	ui.close()
+	game.leave_porch()
+	game.reset_view()
+	game.focus = game.exchange_clock.position+Vector3.UP*1.32
+	game.yaw = [.38,PI-.29,.54][host]
+	game.pitch = .27 if host==2 else .18
+	game.distance = 5.65
+	game.update_view()

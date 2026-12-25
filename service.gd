@@ -778,7 +778,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
-	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded])
+	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits])
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
 		if council.opening: data.set_value("station","first_services",council.opening)

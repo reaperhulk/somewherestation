@@ -91,6 +91,8 @@ func page(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"Town plans",ui.open.bind("town_plans"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if c.plans.partner>=0 and ui.s.celebrated and (c.plans.host>=0 or c.built.size()<9):
+		ui.button(row,"Clock letter" if c.plans.host>=0 else "Run for the clock",ui.open.bind("exchange"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Back to the council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func offer(ui,town: int):

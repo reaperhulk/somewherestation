@@ -53,6 +53,10 @@ Only **Confirm permanent home** settles the railway. Your [first departure card]
 | [Cottonwood](docs/try-home-1.jpg) | Pick fruit on a Cottonwood single stop. Run west, to Silver Bend or on the Canyon Mail for four extra supplies per stop. | The harvest supper |
 | [Silver Bend](docs/try-home-2.jpg) | Visit all three towns on separate trains in any order. Completing the tour earns four iron, four food and four hands. | One last encore |
 
+With a freight partner, open **Compare works** (later **Orders**) and choose [Run for the clock](docs/clock-race.jpg). Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.
+
+Open [Clock letter](docs/clock-letter.jpg) to read the reply and visit the clock in [Red Bluff](docs/exchange-0.jpg), [Cottonwood](docs/exchange-1.jpg) or [Silver Bend](docs/exchange-2.jpg). The paint comes from your freight partner. On the closing tour, the two towns put their single-stop bookings on the two-stop train that connects them. Existing work orders keep their chosen routes. If no town earns a clock, the original timetable stands.
+
 Open **Council** for [all six services](docs/home-board.jpg). Single stops supply two of one resource. Two-stop trains supply one from each town. A local that skips the platforms brings home nothing. The two suggestions at the depot account for supplies, fair bookings and your home advantage. You can change plans without spending anything.
 
 Each round funds two projects outside your home, then one at home. Concentrate both investments in one town to reach its advanced works or spread the benefits across both lines. The opening of the fair is required before round two. Carry two loads to each venue, build it for $70 and bring two groups of guests. The same trains collect council supplies. Choose **Open the valley fair** when everyone has arrived.

@@ -21,6 +21,7 @@ run_suite driving Driving -- --integration
 run_suite first_drive "First drive" -- --integration
 run_suite chapters Chapter -- --integration
 run_suite town_plans "Town plans" -- --integration
+run_suite exchange Exchange -- --integration
 run_suite council Council -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite home_guide "Home guide" -- --integration
