@@ -243,11 +243,14 @@ func courtesy(c,town: int) -> bool:
 func pull_preview(c,town: int,slot: int) -> Array:
 	if job<0 or plan or town not in range(3) or c.built.count(town)<3: return []
 	if not (credit or courtesy(c,town)) or slot<=0 or slot>=sizes[town]: return []
-	var after := tracks.duplicate()
+	return front(tracks,town,slot)
+
+func front(at: Array,town: int,slot: int) -> Array:
+	var after := at.duplicate()
 	var first: int = offsets[town]
 	var cargo = after.pop_at(first+slot)
 	after.insert(first,cargo)
-	return after if after!=tracks and distances.has(after) else []
+	return after if after!=at and distances.has(after) else []
 
 func pull(c,town: int,slot: int) -> bool:
 	if not c.finished(): return false

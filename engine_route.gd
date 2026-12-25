@@ -1,0 +1,104 @@
+extends RefCounted
+
+# A line is a paid departure (0..5), a shunt (6..8) or a pull
+# (9..17, numbered by the wagon's position when the engine arrives).
+const SHUNT := 6
+const PULL := 9
+const LOAN := 1
+const GOLD := 2
+var trains := 0
+var ordinary := 0
+var route := []
+var keep := 0
+var expanded := 0
+
+func base_cost(yard,at: Array) -> int:
+	if yard.siding>=0: return yard.prices[at]
+	return yard.distances[at]*(yard.TRAIN+1)
+
+# A pull or local rotation never corrects a wagon in the wrong town.
+# Ordinary exchanges fix at most two. The express can fix four, but
+# every wrong wagon at the third town still needs a separate train.
+func lower_bound(w,at: Array,outside: int) -> int:
+	var wrong := 0
+	var singles := 0
+	for i in 9:
+		if at[i]==w.goal[i]: continue
+		wrong += 1
+		if w.goal[i]==outside: singles += 1
+	if outside<0: return (wrong+1)/2
+	return singles+(maxi(0,wrong-2*singles)+3)/4
+
+func find(c):
+	var w = c.winter
+	w.tariff(c.plans.partner)
+	var home: int = w.engine_home(c.built)
+	var available := (0 if w.engine_used else LOAN) | (GOLD if w.credit else 0)
+	var initial := base_cost(w,w.tracks)
+	ordinary = initial/w.TRAIN
+	var best := [ordinary,0,initial%w.TRAIN]
+	var tail: Array = w.tracks
+	route = []
+	keep = available
+	expanded = 0
+	# Within one breadth layer every path has the same number of moves.
+	# Only a cheaper arrival with the same remaining credits can improve it.
+	var outside: int = 3-w.supplied[0]-w.supplied[1] if w.supplied.size()==2 else -1
+	var seen := [{},{},{},{}]
+	var queue := [[w.tracks,available,0,[]]]
+	seen[available][w.tracks] = 0
+	var index := 0
+	while index<queue.size():
+		var item: Array = queue[index]
+		index += 1
+		var at: Array = item[0]
+		var left: int = item[1]
+		var paid: int = item[2]
+		var path: Array = item[3]
+		if paid>best[0] or paid>seen[left][at]: continue
+		var cost := base_cost(w,at)
+		var score := [paid+cost/w.TRAIN,(available-left)&GOLD,path.size()+cost%w.TRAIN]
+		if score<best:
+			best = score
+			tail = at
+			route = path
+			keep = left
+		if not left or at==w.goal: continue
+		var minimum := lower_bound(w,at,outside)
+		if [paid+minimum,(available-left)&GOLD,path.size()+minimum]>=best: continue
+		expanded += 1
+		for town in 3:
+			var token := LOAN if town==home and left&LOAN else GOLD
+			if not left&token or c.built.count(town)<3: continue
+			for slot in range(1,w.sizes[town]):
+				var after: Array = w.front(at,town,slot)
+				if after and paid<seen[left-token].get(after,999):
+					seen[left-token][after] = paid
+					queue.append([after,left-token,paid,path+[PULL+w.offsets[town]+slot]])
+		for line in 6:
+			var free: bool = line==w.siding
+			var spend: bool = not free and line<3 and left&GOLD
+			if not free and not spend and paid>=best[0]: continue
+			var after: Array = w.step(at,line)
+			if after==at: continue
+			if spend and paid<seen[left-GOLD].get(after,999):
+				seen[left-GOLD][after] = paid
+				queue.append([after,left-GOLD,paid,path+[SHUNT+line]])
+			var fare := paid+int(not free)
+			if fare<=best[0] and fare<seen[left].get(after,999):
+				seen[left][after] = fare
+				queue.append([after,left,fare,path+[SHUNT+line if free else line]])
+	trains = best[0]
+	# The remaining ordinary moves already have an exact solution.
+	while tail!=w.goal:
+		var line: int = w.economical(tail) if w.siding>=0 else w.suggest(tail)
+		route.append(SHUNT+line if line==w.siding else line)
+		tail = w.step(tail,line)
+
+func summary() -> String:
+	var codes := []
+	for move in route:
+		if move>=PULL: codes.append("W"+str(move-PULL+1))
+		elif move>=SHUNT: codes.append("S"+str(move-SHUNT+1))
+		else: codes.append(str(move+1))
+	return "Trains    %d → %d    /    "%[ordinary,trains]+"  ".join(codes)

@@ -3,6 +3,11 @@ extends "res://winter_board.gd"
 var town := -1
 var slot := -1
 var cards := []
+var forecast: Label
+var tip: Label
+var next := -1
+var guide
+
 
 func show_yard(desk):
 	name = "SwitchEngine"
@@ -34,8 +39,13 @@ func show_yard(desk):
 			b.disabled = yard.pull_preview(c,i,k).is_empty()
 			cards.append([i,k,b])
 	status = ui.label(ui.sheet,"Pick a wagon by number to preview it at the front. The other wagons keep their order.",16,ui.GREEN,true)
+	forecast = ui.label(ui.sheet,"",16,ui.RED,true)
+	tip = ui.label(ui.sheet,"",16,ui.INK)
+	forecast.hide()
+	tip.hide()
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	ui.button(tools,"H    Freight route",advise,ui.GREEN)
 	drive = ui.button(tools,"Select a wagon",confirm,ui.RED)
 	drive.disabled = true
 	drive.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -43,6 +53,9 @@ func show_yard(desk):
 
 func select(index: int):
 	if index not in range(cards.size()) or cards[index][2].disabled: return
+	next = -1
+	forecast.hide()
+	tip.hide()
 	town = cards[index][0]
 	slot = cards[index][1]
 	at = yard.pull_preview(c,town,slot)
@@ -59,14 +72,42 @@ func select(index: int):
 	drive.grab_focus()
 	queue_redraw()
 
+func advise():
+	if not guide:
+		guide = preload("res://engine_route.gd").new()
+		guide.find(c)
+	var move: int = guide.route.front()
+	if move>=guide.PULL:
+		select(move-guide.PULL)
+	else:
+		town = -1
+		next = move%guide.SHUNT
+		at = yard.step(yard.tracks,next)
+		for card in cards: card[2].add_theme_color_override("font_color",CREAM)
+		status.text = "Save the engine for later." if guide.route.any(func(n): return n>=guide.PULL) else "No pull needed for the fewest trains."
+		if move>=guide.SHUNT: status.text += "    •    Press S on the sidings after queuing."
+		drive.text = "Return    Queue "+c.NAMES[next]+(" for a shunt" if move>=guide.SHUNT else "")
+		drive.disabled = false
+		drive.grab_focus()
+		queue_redraw()
+	forecast.text = guide.summary()
+	tip.text = "Freight estimate    •    1–6 drive trains. S1 means plan 1 then shunt. W5 pulls wagon 5."
+	forecast.show()
+	tip.show()
+
 func confirm():
-	if ui.page!="switch_engine" or not yard.pull(c,town,slot): return
+	if ui.page!="switch_engine" or yard.plan: return
+	if next>=0:
+		if not yard.legal(yard.tracks,next): return
+		yard.plan.append(next)
+	elif not yard.pull(c,town,slot): return
 	ui.game.play_effect(preload("res://audio/clack.wav"))
 	ui.game.store_progress()
 	ui.game.refresh()
 	ui.open("winter")
 
 func input_key(code: int):
-	if code==KEY_ESCAPE: ui.open("winter")
+	if code==KEY_H: advise()
+	elif code==KEY_ESCAPE: ui.open("winter")
 	elif code in range(KEY_1,KEY_9+1): select(code-KEY_1)
 	elif code in [KEY_ENTER,KEY_KP_ENTER]: confirm()

@@ -175,7 +175,7 @@ func refresh():
 	seating()
 	crew.disabled = at!=yard.goal
 	var left: int = yard.distances[at]
-	status.text = "Trains run    %d    •    Planned    %d    •    "%[yard.runs,yard.plan.size()]+("Sorted    •    Crew can run the plan. Esc stops after one trip." if not left else "At least %d more after this plan"%left)
+	status.text = "Trains run    %d    •    Planned    %d    •    "%[yard.runs,yard.plan.size()]+("Sorted    •    Crew can run the plan. Esc stops after one trip." if not left else "%d more by ordinary service"%left)
 	if yard.siding>=0 and left and not (prediction and prediction.left):
 		status.text = "Run    %d    •    Planned    %d    •    Left    %d moves min.    /    %d trains with %s"%[yard.runs,yard.plan.size(),left,yard.prices[at]/yard.TRAIN,c.NAMES[yard.siding]]
 	for line in 6: buttons[line].disabled = yard.plan.size()>=18 or not yard.legal(at,line)
@@ -184,10 +184,6 @@ func refresh():
 	var free: Array = yard.switches(c) if not crew.disabled else []
 	shunt.tooltip_text = ""
 	engine.visible = not yard.plan and (not yard.engine_used or yard.credit)
-	engine.disabled = true
-	for town in 3:
-		for slot in range(1,yard.sizes[town]):
-			if yard.pull_preview(c,town,slot): engine.disabled = false
 	engine.tooltip_text = "Pull one wagon to the front before planning. "+c.NAMES[yard.engine_home(c.built)]+" lends its engine once per job."
 	shunt.visible = yard.credit or yard.siding>=0
 	shunt.disabled = not yard.can_shunt(c)
@@ -219,9 +215,7 @@ func refresh():
 	for i in yard.plan.size(): numbers.append(str(yard.plan[i]+1)+("★" if i in free else "")+("F" if yard.held&(1<<i) else ""))
 	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place."
 	if not numbers and engine.visible:
-		if not yard.engine_used: schedule.text = "W    "+c.NAMES[yard.engine_home(c.built)]+" offers one free pull this job. Use before planning with 1–6."
-		else: schedule.text = "W    Spend your gold shunt to pull a wagon in any town with three works."
-		if engine.disabled: schedule.text = "No useful pull here. Plan a train with 1–6 and check the engine again after delivery."
+		schedule.text = "W    "+c.NAMES[yard.engine_home(c.built)]+" lends the engine. Open it and press H for a freight route." if not yard.engine_used else "W    Gold shunt available. Open the switch engine and press H for a freight route."
 	if numbers:
 		schedule.text = "Next    "+" → ".join(numbers)
 		if (free or prediction) and numbers.size()>10:

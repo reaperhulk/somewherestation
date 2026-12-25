@@ -324,6 +324,16 @@ Before planning trains, open [**W · Switch engine**](docs/engine-sidings.jpg). 
 
 The engine's home offers one free pull per delivery. A [gold shunt](docs/engine-gold.jpg) lets you pull at any town with three or more works. The free pull takes priority at home. No day passes and all excursion groups stay on the platform. For example, on the pictured pantry job, pulling wagon 6 in Cottonwood brings the blankets forward and cuts the remaining moves from five to three. Pulling wagon 7 would increase them to six. Freight and passenger forecasts assume the current arrangement, so check them again after a pull.
 
+**When should I use the engine?** Open the switch engine with **W**, then press **H** for a freight route. The red line compares the fewest departures using ordinary trains and partner crews with the fewest using the pulls and gold shunt you have now. The two columns of wagons show just the first move. **Return** confirms that pull or queues one train. **Esc** leaves without booking.
+
+* **1–6** are the train numbers on the winter board.
+* **W5** means open the switch engine and pull wagon 5 in the arrangement at that point in the route.
+* **S1** means [queue the Red Bluff local](docs/freight-shunt.jpg) and press **S** at the sidings to shunt it without departing.
+
+On [this pantry delivery](docs/freight-wait.jpg), every immediate pull still leaves seven or eight trains to run. Send the Cottonwood local and Orchard Flyer first. [Pulling wagon 5 now](docs/freight-now.jpg) leaves just four departures, for six overall. Check again if you earn a new shunt. This forecast counts freight only. If you want to protect an excursion gold ticket, use **H** on the main winter board to check the shared route.
+
+Run `godot --headless -s tests/engine_route.gd -- --integration` to compare 144 routes against an independent search by departure count. The planner prefers keeping gold on equal departure counts, then fewer moves. It skips routes that cannot improve on the best schedule even if every through train puts the maximum possible number of wagons in the right town.
+
 Run `godot --headless -s tests/switch_engine.gd -- --integration` to check 6,598 legal free pulls at the start of 3,456 deliveries. A pull can cut up to four moves and helps immediately in 1,532 of those deliveries. You can save it until later in the job.
 
 Your first **Town plans** contract gives that town a permanent switching crew. Plan its local first and press **S** to [move a wagon for free](docs/partner-crew.jpg). Repeat as often as needed. You keep any shunt earned by braking. **Drive** or **C** still sends a real train and can carry passengers. Before skipping a departure, [check who would wait](docs/partner-riders.jpg) by hovering over the shunt button.
