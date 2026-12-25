@@ -99,6 +99,18 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
+### Spring excursions
+
+After the closing tour, open **Council → [Spring excursions](docs/spring-choose.jpg)**. Choose a canyon picnic, apple blossom day or riverside dance. Your first host keeps an extra coach on local trains for all three outings, including replays. Pick a town with fewer than three works to give it the same capacity as your busiest stations.
+
+On the [excursion board](docs/spring-board.jpg), each row follows one round of construction. The three green tickets show who can travel now. Each group needs both stops on its ticket, in order. After its second stop the next group in that row can board. Read the names on the six train buttons before you drive. A two-stop train takes one group per destination. A local takes one group, or two at the first host and towns with at least three works. When groups compete for a place, the upper row goes first.
+
+Use **1–6** to drive or **H** to highlight one shortest next step. Choose **[See passengers](docs/spring-ribbons.jpg)** to meet the suggested groups on the platform. Red rosettes come from Red Bluff, green from Cottonwood and blue from Silver Bend. Changing the switch counts the train you actually drove. You can carry the groups on other business, including winter freight or the noon bells. A repeat of the closing tour pauses excursions until the tour ends.
+
+Finish an outing for an extra $4 on future paid passenger bookings to your first host or $2 to another host. Match the shortest route for a [gold ticket](docs/spring-album.jpg) and another $2 at that town. Replaying an outing keeps your best result. The three outings together require at least 27 departures, which can overlap other work.
+
+Run `godot --headless -s tests/excursions.gd -- --integration` to check all 192 construction paths with each first host and event, including the route planner, boarding, fares and save recovery.
+
 ### Winter freight
 
 After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. The shortest solutions use 21 wagon moves across the three jobs. Precise driving lets you make some of those moves right in the yard. There’s no deadline.

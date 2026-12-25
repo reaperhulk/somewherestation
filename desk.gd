@@ -995,6 +995,7 @@ func open(which: String):
 		"exchange": s.council.plans.journal(self)
 		"town_plans": s.council.plans.page(self)
 		"freight_contract": s.council.plans.contract(self)
+		"excursions": s.council.outings.page(self)
 		"winter": s.council.winter.page(self)
 		"town_clocks": s.council.clocks.page(self)
 		"road_show": s.council.troupe.road.page(self)
@@ -1765,7 +1766,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+		if page in ["excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
 			for cell in item.get_children():
 				if cell is Button and not cell.disabled: choices.append(cell)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())

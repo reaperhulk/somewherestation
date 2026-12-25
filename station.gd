@@ -1163,6 +1163,8 @@ func act(i):
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
 		build_exchange_clock()
+		var badges: Array = service.council.outings.boarded
+		if badges!=party.badges: party.prepare(loading[0].request,loading[0].visitor,false,-1,badges)
 		# Dispatch consumes the first instruction. Keep its cargo only if
 		# the driver actually reached that line, including a changed switch.
 		var winter_train: bool = planned>=0 and service.register.entries[0].train==service.council.LINES[planned]
@@ -1437,7 +1439,7 @@ func sync_platform():
 			if i==1 and service.cider.rides(service,service.manifest[0],town):
 				cider = service.manifest[0]*3+town
 			var packet: int = service.mailbag.packet(service) if i==1 else -1
-			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider,packet,service.council.winter.staged(service.council,service.manifest) if i==1 else [])
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider,packet,service.council.winter.staged(service.council,service.manifest) if i==1 else [],service.council.outings.staged(service.council,service.manifest) if i==0 else [])
 
 const Tiles = preload("res://first_light.gd")
 const PinCase = preload("res://pin_case.gd")
@@ -1944,6 +1946,15 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="excursions" and service.council.outings.host>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var outing = service.council.outings
+			if event.keycode==KEY_H:
+				outing.advise(desk)
+				return
+			if event.keycode>=KEY_1 and event.keycode<=KEY_6:
+				var line: int = event.keycode-KEY_1
+				if outing.riders(service.council,outing.at,line): desk.chapter.board.choose(desk,line)
+				return
 		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
 			desk.sheet.get_node("WinterBoard").key(event.keycode)
 			return

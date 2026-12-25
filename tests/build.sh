@@ -31,6 +31,7 @@ run_suite iron_works "Engine works" -- --integration
 run_suite road_show "Road show" -- --integration
 run_suite closing_tour "Closing tour" -- --integration
 run_suite winter Winter -- --integration
+run_suite excursions Excursion -- --integration
 run_suite noon_bells "Noon bells" -- --integration
 run_suite work_orders "Work orders" -- --integration
 run_suite platform_letters "Platform letters" -- --integration

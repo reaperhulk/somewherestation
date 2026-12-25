@@ -14,6 +14,7 @@ const Garden = preload("res://garden_travelers.gd")
 var seed_job := -1
 var guest := -1
 var kit := ""
+var badges := []
 
 # Four occupied windows in coach order. Both sides use the same seats.
 # The first row of the atlas holds regular passengers. The second has a
@@ -43,7 +44,8 @@ static func dedication_profiles(s, picks: Array) -> Vector4:
 func travelers():
 	prepare("")
 
-func prepare(request: String, room := -1, portrait := false, exchange := -1):
+func prepare(request: String, room := -1, portrait := false, exchange := -1, ribbons := []):
+	badges = ribbons
 	seed_job = exchange
 	var coats := []
 	match request:
@@ -111,6 +113,15 @@ func prepare(request: String, room := -1, portrait := false, exchange := -1):
 		sleeve[0] = upper.translated(offset)
 		sleeve[2] = Color(TURNED,0,0,1) # Plain upper arm, cuff only at the wrist.
 		tailor(start,size,hair,guest if visitor else -1)
+		if i<badges.size() and not gardener:
+			var color: String = ["d94730","72a43c","4766bc"][badges[i]]
+			var pin := start+Vector3(-.079,.602,.124)*size
+			for side in [-1,1]:
+				part(pin+Vector3(side*.019,-.052,.003)*size,Vector3(.029,.103,.012)*size,color,Vector3(0,0,side*.24))
+			for petal in 6:
+				var angle := petal*PI/3
+				part(pin+Vector3(.031*cos(angle),.031*sin(angle),.014)*size,Vector3(.043,.043,.023)*size,color,Vector3.ZERO,2)
+			part(pin+Vector3.BACK*.029*size,Vector3(.045,.045,.018)*size,BRASS,Vector3(PI/2,0,0),1)
 		if i==1 or (visitor and guest!=1):
 			part(start+Vector3(0,0.75,-0.14)*size,Vector3.ONE*0.146*size,hair,Vector3.ZERO,2)
 		for j in 3:

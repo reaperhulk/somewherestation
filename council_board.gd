@@ -58,7 +58,10 @@ func page(ui):
 		ui.heading(c.ENDINGS[c.home])
 		ui.copy(c.FINISH[c.home])
 		ui.copy(c.tour.letter(c))
-		ui.button(ui.sheet,"Winter freight    /    "+(c.winter.TARGETS[c.winter.job] if c.winter.job>=0 else "%d of 3 supplied"%c.winter.supplied.size()),ui.open.bind("winter"))
+		var seasons := HBoxContainer.new()
+		ui.sheet.add_child(seasons)
+		ui.button(seasons,"Winter freight    /    "+(c.winter.TARGETS[c.winter.job] if c.winter.job>=0 else "%d of 3 supplied"%c.winter.supplied.size()),ui.open.bind("winter")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(seasons,"Spring excursions    /    %d of 3"%c.outings.count(),ui.open.bind("excursions"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if c.tour.record:
 			ui.copy("This tour took %d trains. Your record of %d shared runs earns +$%d per paid train. The shortest route takes %d departures."%[c.finale,c.tour.bonus(),c.tour.bonus(),c.tour.remaining([0,0])])
 		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.RED)
@@ -206,8 +209,8 @@ func sync(ui):
 			h.keys = [-5,-1]
 			captions = ["Winter freight    /    %d of 3 supplied\nSort wagons and hire loading crews"%c.winter.supplied.size(),c.ENDINGS[c.home]+"\nRead the last letter"]
 			if c.winter.supplied.size()==3:
-				h.keys = [-1,-3]
-				captions = [c.ENDINGS[c.home]+"\nRead the last letter","Station desk\nContinue with local stories"]
+				h.keys = [-6,-1]
+				captions = ["Spring excursions    /    %d of 3\nFind seats for nine parties"%c.outings.count(),c.ENDINGS[c.home]+"\nRead the last letter"]
 			elif c.winter.job>=0:
 				captions[0] = c.winter.TARGETS[c.winter.job]+"\nOpen the winter sidings"
 				if c.winter.plan:
@@ -218,6 +221,11 @@ func sync(ui):
 			if c.winter.job>=0 and not c.clocks.message: ui.left.text = c.winter.TARGETS[c.winter.job]+"    •    %d trains run"%c.winter.runs
 			if c.winter.job>=0 and not c.clocks.message:
 				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else ("Stop on gold twice for a free shunt" if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
+			var outing = c.outings
+			if outing.host>=0 and not c.winter.plan:
+				h.keys = [-6,-1]
+				ui.left.text = "%d trains run"%outing.history.size()
+				captions = [outing.EVENTS[outing.host]+"    /    Spring excursions\nChoose a train for the next parties","Valley council\nWinter freight and closing tour"]
 			if c.clocks.active>=0:
 				h.build_now.text = "Noon bells    /    All six trains"
 				ui.instruction.text = "Wind to noon    •    Red Bluff    /    Cottonwood    /    Silver Bend"
@@ -281,6 +289,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-6: ui.open("excursions")
 	elif line==-5: ui.open("winter")
 	elif line==-4:
 		var c = ui.s.council

@@ -163,6 +163,10 @@ func valid(row: Variant, today: int) -> bool:
 		var fee = row.charges["Freight partner"]
 		if not fee is int or fee!=3 or row.pair[0]==row.pair[1]: return false
 		ordinary -= 1
+	if row.charges.has("Excursion coach"):
+		var fee = row.charges["Excursion coach"]
+		if not fee is int or fee not in [2,4,6]: return false
+		ordinary -= 1
 	if row.charges.has("Winter freight"):
 		if not row.charges["Winter freight"] is int or row.charges["Winter freight"] not in [2,5,8]: return false
 		ordinary -= 1

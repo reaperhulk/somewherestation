@@ -34,6 +34,7 @@ const FINISH := [
 var market := preload("res://market_rows.gd").new()
 var iron := preload("res://iron_works.gd").new()
 var orders := preload("res://work_orders.gd").new()
+var outings := preload("res://excursions.gd").new()
 var winter := preload("res://winter_freight.gd").new()
 var clocks := preload("res://town_clocks.gd").new()
 var tour := preload("res://closing_tour.gd").new()
@@ -167,7 +168,10 @@ func arrive(s, train: String, notes: Array):
 	if finished():
 		clocks.arrive(self,line,notes)
 		winter.arrive(self,line,notes)
-	if home<0 or finished(): return
+		outings.arrive(self,line,notes)
+		return
+	outings.boarded = []
+	if home<0: return
 	if line<0: return
 	if built.size()==9:
 		if not tour.legacy:
