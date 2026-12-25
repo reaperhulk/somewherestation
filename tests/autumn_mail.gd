@@ -94,14 +94,31 @@ func run():
 			m.pending = path[1]
 			dispatch(s,m.pending)
 		assert(m.job<0 and m.gold[town] and m.delivered.back()==town)
-		assert(reload_game(s).council.mail.pack()==m.pack())
+		var resumed = reload_game(s)
+		assert(resumed.council.mail.pack()==m.pack())
+		game.service = resumed
+		game.build_landmarks()
+		assert(game.night_office.host==2 and game.night_office.sorted_letters[town]==2)
+		game.service = s
 		game.refresh()
 		ui.open("autumn_mail")
 	assert(m.best[0]+m.best[1]+m.best[2]==prediction)
 	assert(m.fee(0,1)==0 and m.fee(2,2)==0 and m.fee(0,2)==8)
-	dispatch(s,4)
-	assert(reload_game(s).register.entries[0].charges["Night mail"]==8)
 	await capture("mail-finish")
+	press("Visit Silver Bend")
+	assert(ui.chapter.keys==[4,5] and "postage" in ui.chapter.trains[0].text)
+	game.evening = 1.
+	game.lighting()
+	await capture("night-post-services")
+	case_key(KEY_1)
+	assert(game.driver)
+	for tick in 3000:
+		if game.driver: game.driver.delegate()
+		game._process(.06)
+		if not game.moving and not game.driver: break
+	assert(not game.moving and not game.driver)
+	assert(reload_game(s).register.entries[0].charges["Night mail"]==8)
+	ui.open("autumn_mail")
 	press("Silver Bend")
 	assert(m.office==-1 and m.target==m.best[2])
 	for bad in [[[0,0],[9,0,0],-1,3,0],[[],[0,0,0],0,251,1],[[],[0,0,0],2,m.END,12]]:

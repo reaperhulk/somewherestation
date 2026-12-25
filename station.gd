@@ -1174,6 +1174,7 @@ func act(i):
 			add_child(water_wagon)
 			last_journey = -1.
 		if not exchange_clock: build_exchange_clock()
+		if service.council.mail.delivered: build_night_office()
 		var badges: Array = service.council.outings.boarded
 		if badges!=party.badges: party.prepare(loading[0].request,loading[0].visitor,false,-1,badges)
 		# Dispatch consumes the first instruction. Keep its cargo only if
@@ -1238,6 +1239,8 @@ func act(i):
 	return store_progress()
 
 const CivicWorks = preload("res://civic_works.gd")
+var night_office
+var night_office_hint := false
 var exchange_clock
 var landmarks := [null,null,null]
 var visiting := -1
@@ -1256,7 +1259,22 @@ func build_exchange_clock():
 		add_child(exchange_clock)
 	exchange_clock.wind(service.council.clocks)
 
+func build_night_office():
+	var post = service.council.mail
+	if not post.delivered: return
+	if not night_office:
+		night_office = preload("res://night_office.gd").new()
+		night_office.build(post)
+		add_child(night_office)
+		night_office.light(evening)
+	else:
+		night_office.sort_mail(post)
+
+func at_night_office() -> bool:
+	return night_office!=null and not moving and not follow and distance<=7. and focus.is_equal_approx(night_office.to_global(night_office.TARGET)) and service.council.finished()
+
 func build_landmarks():
+	build_night_office()
 	build_exchange_clock()
 	for i in 3:
 		var count: int = service.council.built.count(i)
@@ -1390,6 +1408,8 @@ func frame_shadows():
 		zone = ShadowRange.DETAIL
 	elif driver and driver.watching_water and water_wagon and not driver.booking.visiting:
 		zone = ShadowRange.WORKS
+	elif at_night_office() and pitch>=.15 and absf(angle_difference(yaw,night_office.ANGLE[night_office.host]))<.25:
+		zone = ShadowRange.PLATFORM
 	elif visiting>=0 and works_portrait():
 		zone = ShadowRange.WORKS
 	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
@@ -1806,6 +1826,7 @@ func refresh():
 	desk.update()
 
 func lighting():
+	if night_office: night_office.light(evening)
 	if paper_porch: paper_porch.light(evening)
 	if room_mask or porch_page(): fit_edition()
 	cars[0].crew.light_windows(evening)
@@ -1925,6 +1946,16 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if night_office:
+			var point: Vector2 = night_office.pressed
+			night_office.pressed = Vector2.INF
+			var wide: bool = visiting==night_office.host and works_portrait() and service.council.finished()
+			if desk.page=="" and (wide or at_night_office()) and night_office.hit(camera,event.position):
+				if event.pressed: night_office.pressed = event.position
+				elif point.distance_to(event.position)<5.:
+					if wide: service.council.mail.visit(desk)
+					else: desk.open("autumn_mail")
+				return
 		if order_at_site():
 			var down_at := sign_press
 			sign_press = Vector2.INF
@@ -2049,6 +2080,9 @@ func _unhandled_input(event):
 				KEY_BRACKETRIGHT: shelf_room.read_book(desk,desk.volume+1)
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
 					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
+			return
+		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and desk.page=="" and at_night_office():
+			desk.open("autumn_mail")
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and order_at_site():
 			service.council.orders.offer(desk,visiting)
@@ -4193,6 +4227,9 @@ func update_view():
 		if room_mask and not at_porch(): fit_edition()
 		if train_changed: fit_drivers()
 		return
+	if night_office_hint!=at_night_office():
+		night_office_hint = at_night_office()
+		desk.chapter.sync()
 	if receipt_hint!=print_side():
 		receipt_hint = print_side()
 		desk.update()

@@ -117,6 +117,10 @@ On the [mail chart](docs/mail-start.jpg), start at the gold station. Choose a tr
 
 The first town you finish keeps the [night office](docs/mail-relay.jpg). On the other two jobs it stamps its own local whenever the bag arrives, even on a through train. Through bookings linking the office with another finished town pay $4 extra, plus $2 for each end that earned gold. Finish in the minimum number of trains for gold. [Replay](docs/mail-finish.jpg) under the original rules to improve a record without moving the office.
 
+After your first delivery, use **Visit** on the Autumn mail sheet, or open the works ledger, visit the host town and click the **Night Post** booth. Look for it by the [Red Bluff foundry](docs/night-post-0-dusk.jpg), behind the [Cottonwood platform](docs/night-post-1-wide.jpg) by the [lamp](docs/night-post-1-dusk.jpg) or on [Silver Bend’s square](docs/night-post-services.jpg). In close-up, click the booth or press **Return** to reopen the relay. The three pigeonholes hold the replies in town order. A gold seal marks a shortest run.
+
+When the second reply arrives, the counter offers its through service. The third reply adds the other route. Press **1** or **2** to book the train shown, with postage listed separately from the regular fare. Finish an active relay, water job, excursion or clock challenge to bring the counter departures back. They work in daylight too.
+
 The Linux integration test checks 162 seasonal orders on one nine-work layout. The shortest three-job schedules on that layout range from 24 to 32 trains. This range can change with other construction orders.
 
 ### Summer water trains

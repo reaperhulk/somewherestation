@@ -168,6 +168,21 @@ func key(ui,code: int):
 	ui.chapter.board.choose(ui,pending)
 	if not ui.game.driver: pending = -1
 
+func visit(ui):
+	var game = ui.game
+	game.build_night_office()
+	var booth = game.night_office
+	if not booth: return
+	ui.close()
+	game.leave_porch()
+	game.reset_view()
+	game.focus = booth.to_global(booth.TARGET)
+	game.yaw = booth.ANGLE[booth.host]
+	game.pitch = .19
+	game.distance = 4.22
+	game.update_view()
+	ui.chapter.sync()
+
 func page(ui):
 	var c = ui.s.council
 	ui.sheet.add_theme_constant_override("separation",5)
@@ -199,4 +214,7 @@ func page(ui):
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			i += 1
 		ui.button(ui.sheet,"H    Suggest a train" if hint<0 else "Suggested    /    "+c.NAMES[hint],key.bind(ui,KEY_H),ui.INK)
-	ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	if delivered: ui.button(tools,"Visit "+NAMES[delivered[0]]+" night office",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

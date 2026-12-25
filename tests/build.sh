@@ -34,6 +34,7 @@ run_suite closing_tour "Closing tour" -- --integration
 run_suite winter Winter -- --integration
 run_suite winter Winter -- --integration --shared
 run_suite excursions Excursion -- --integration
+run_suite night_office "Night office" -- --integration
 run_suite autumn_mail "Autumn mail" -- --integration
 run_suite water_trains "Water trains" -- --integration
 run_suite noon_bells "Noon bells" -- --integration

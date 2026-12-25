@@ -143,6 +143,14 @@ func visit(ui,town: int):
 	game.yaw = WORK_YAW[town]
 	game.pitch = WORK_PITCH[town]
 	game.distance = [7.46,8.95,9.88][town]
+	# Include the night office even on narrow windows. Keep the works
+	# sign in frame on the far side of the portrait.
+	if game.night_office and game.night_office.host==town:
+		var booth = game.night_office
+		var narrow := 1.-smoothstep(1.,1.6,ui.get_viewport().get_visible_rect().size.aspect())
+		game.focus = game.focus.lerp(booth.to_global(booth.TARGET),.16+.21*narrow)
+		game.distance = minf(10.5,game.distance*(1.+.095*narrow))
+		if town==1: game.pitch = .46 # Look over the school roof across the tracks.
 	game.visiting = town
 	game.visit_focus = game.focus
 	game.sign_press = Vector2.INF
@@ -298,6 +306,21 @@ func sync(ui):
 				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor
 				h.build_now.text = "Tour timetable"
 			else: h.build_now.text = "Closing tour    /    %d of %d"%[c.finale,c.itinerary().size()]
+	if ui.game.at_night_office():
+		ui.instruction.text = "Mail    •    Click booth or press Return"
+		var m = c.mail
+		if m.delivered.size()>1 and m.job<0 and c.clocks.active<0 and c.outings.host<0 and c.water.job<0 and s.district.pledge<0 and s.album.selected<0:
+			var host: int = m.delivered[0]
+			ui.left.text = c.NAMES[host]+"    /    Night office"
+			h.keys = []
+			captions = []
+			for town in m.delivered.slice(1):
+				var line: int = c.orders.corridor(c,host,town)
+				h.keys.append(line)
+				captions.append("Drive "+c.NAMES[line]+"\n"+c.NAMES[town]+"    •    +$%d postage"%m.fee(host,town))
+			if h.keys.size()==1:
+				h.keys.append(-8)
+				captions.append("Autumn mail\nFinish the third relay")
 	var site: int = ui.game.visiting
 	if site>=0 and c.orders.ready(c,site):
 		ui.instruction.text = "Order    •    Click sign or press Return"

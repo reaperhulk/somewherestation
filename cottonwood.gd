@@ -122,6 +122,7 @@ func build(quality: int):
 		var r := brush.rng.randf_range(.21,.65)
 		if absf(x-23.7)<4.05 and z>5.7 and z<8.: continue
 		if absf(x-22.7)<3.34 and z>2.12 and z<4.68: continue
+		if absf(x-20.25)<.86 and absf(z-8.22)<.58: continue
 		if absf(x-23.7)<2.36 and z>=8. and z<10.34: continue
 		# Keep the school's rear landing clear without changing later rolls.
 		if absf(x-23.72)<1.56 and z< -2.2 and z> -4.01: z = -4.01
