@@ -1144,6 +1144,8 @@ func act(i):
 	var volumes: int = service.almanac.volumes()
 	var readings: int = service.library.seen
 	var lines: int = service.wire.active()
+	var winter = service.council.winter
+	var planned: int = winter.plan.front() if i==3 and winter.plan and service.council.finished() else -1
 	var previous_routes: int = service.show.finished
 	var previous_bills: int = service.council.troupe.road.bills.size()
 	var winding: int = service.council.clocks.active if service.council.finished() else -1
@@ -1160,13 +1162,18 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
+		# Dispatch consumes the first instruction. Keep its cargo only if
+		# the driver actually reached that line, including a changed switch.
+		var winter_train: bool = planned>=0 and service.register.entries[0].train==service.council.LINES[planned]
+		if cargo.winter_load and not winter_train:
+			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,cargo.packet)
 		# An ordinary train can share both fares with the Canyon Mail.
 		# Leave the sealed packet behind if the player changes services.
 		if flyer and flyer.active and not service.seeds.dates.is_empty() and service.seeds.dates.back()==service.day-1:
-			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,service.seeds.dates.size()-1)
+			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,service.seeds.dates.size()-1,cargo.winter_load)
 			party.prepare(loading[0].request,loading[0].visitor,false,cargo.seed_job)
 		elif cargo.packet>=0 and not (canyon and canyon.active):
-			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider)
+			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,-1,cargo.winter_load)
 		clear_dance()
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
@@ -1420,7 +1427,7 @@ func sync_platform():
 			if i==1 and service.cider.rides(service,service.manifest[0],town):
 				cider = service.manifest[0]*3+town
 			var packet: int = service.mailbag.packet(service) if i==1 else -1
-			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider,packet)
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider,packet,service.council.winter.staged(service.council,service.manifest) if i==1 else [])
 
 const Tiles = preload("res://first_light.gd")
 const PinCase = preload("res://pin_case.gd")
@@ -1927,7 +1934,7 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
+		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
 			desk.sheet.get_node("WinterBoard").key(event.keycode)
 			return
 		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:

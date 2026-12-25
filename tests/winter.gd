@@ -87,20 +87,63 @@ func run():
 		assert(board.at==w.goal and w.plan.size()==5+2*w.supplied.size())
 		await capture("winter-planned-%d"%town)
 		var saved: Array = w.pack().duplicate(true)
+		var outbound: Array = w.loads()
+		press("See load")
+		assert(game.platform_mode and game.cargo.visible and game.cargo.winter_load==outbound)
+		assert(ui.chapter.trains[0].text.contains(w.waybill(c)))
+		assert(not w.staged(c,[0,-1]) and w.staged(c,[c.KEYS[line]/3,c.KEYS[line]%3])==outbound)
+		await capture("winter-load-%d"%town)
+		if town==1:
+			var double: int = c.orders.corridor(c,w.supplied[0],w.supplied[1])
+			w.plan = [double]
+			game.refresh()
+			assert(game.cargo.winter_load.size()==2 and game.cargo.winter_load[0].size()==2)
+			await capture("winter-double")
+			w.plan = saved[3].duplicate()
+			game.refresh()
+		case_key(KEY_2)
+		assert(ui.page=="winter" and saved==w.pack())
 		dispatch(s,(line+1)%6)
 		assert(saved==w.pack())
 		if town==2:
+			# Override the booked Limited at the points. The crew carries
+			# the ordinary fare and leaves all planned winter stock behind.
 			press("Drive "+c.NAMES[line])
-			assert(game.driver)
+			assert(game.driver.junction and game.cargo.winter_load==outbound)
+			game.driver.choose(1)
 			case_key(KEY_ESCAPE)
-			for tick in 800:
+			for tick in 1000:
 				game._process(.06)
+				if game.moving: assert(not game.cargo.winter_load)
 				if not game.moving and not game.driver: break
+			assert(s.register.entries[0].train=="west" and saved==w.pack())
+			assert(game.cargo.winter_load==outbound)
+			case_key(KEY_1)
+			assert(game.driver and game.cargo.winter_load==outbound)
+			assert(line==3 and w.plan[1]<3 and not w.credit)
+			var cab = game.driver
+			for tick in 2000:
+				if not game.driver: break
+				if cab.booking.paused: case_key(KEY_ESCAPE)
+				elif not cab.junction and cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
+					case_key(KEY_SPACE)
+				game._process(1./30.)
+			assert(w.credit and not game.driver)
+			for tick in 800:
+				if not game.moving: break
+				game._process(.06)
+			assert(not game.moving)
+			assert(game.cargo.winter_load==w.loads())
+			assert(s.register.entries[0].notes.any(func(note): return note.contains(outbound.front().front())))
 			assert(w.runs==1 and w.plan.size()==4 and ui.chapter.keys==[w.plan.front(),-5])
 		else: ui.close()
 		assert(s.save_game(slot,1)==OK)
 		var copy := Service.new()
 		assert(copy.try_restore(slot)==1 and copy.council.winter.pack()==w.pack())
+		assert(copy.register.entries[0].day==s.day-1)
+		var legacy := preload("res://winter_freight.gd").new()
+		legacy.restore(c,w.pack().slice(0,5))
+		assert(legacy.plan==w.plan and legacy.tracks==w.tracks and not legacy.credit)
 		if town==2:
 			var council = copy.council
 			council.tour.restart()
@@ -111,6 +154,16 @@ func run():
 			council = returning.council
 			dispatch(returning,council.winter.plan.front())
 			assert(council.winter.pack()==w.pack())
+			var day: int = s.day
+			var funds: int = s.funds
+			var after: Array = w.step(w.tracks,w.plan.front())
+			case_key(KEY_2)
+			await capture("winter-shunt")
+			assert(ui.page=="winter" and ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
+			case_key(KEY_S)
+			assert(w.tracks==after and w.plan.size()==3 and w.runs==1)
+			assert(not w.credit and not w.shunt(c) and s.funds==funds and s.day==day)
+			ui.close()
 		var broken := preload("res://winter_freight.gd").new()
 		saved[3] = [77]
 		broken.restore(c,saved)
@@ -123,7 +176,24 @@ func run():
 		game.refresh()
 		ui.open("council")
 		press("Winter freight")
+	assert(not game.cargo.winter_load)
 	await capture("winter-home")
+	if render:
+		ui.close()
+		ui.hide()
+		game.platform_view(1)
+		game.focus = Vector3(3.69,.765,5.58)
+		game.distance = 3.12
+		game.pitch = .37
+		game.yaw = PI-.175
+		game.update_view()
+		for i in 3:
+			for j in 2:
+				var row: Array = w.LOADS[i]
+				game.cargo.prepare("",-1,-1,-1,-1,-1,[[row[j]],[row[j+1]]])
+				await capture("winter-cart-%d-%d"%[i,j])
+		game.cargo.prepare("")
+		ui.show()
 	assert(w.supplied==[2,0,1] and w.fee(0,1)==5 and w.fee(0,2)==8 and w.fee(2,0)==8)
 	var express := {}
 	s.pair_quote(0,2,express)

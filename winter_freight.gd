@@ -17,6 +17,7 @@ var job := -1
 var tracks := []
 var plan := []
 var runs := 0
+var credit := false
 var sizes := []
 var goal := []
 var distances := {}
@@ -24,7 +25,7 @@ var starts := []
 var offsets := []
 
 func pack() -> Array:
-	return [supplied,job,tracks,plan,runs]
+	return [supplied,job,tracks,plan,runs,credit]
 
 func fee(passenger: int,freight: int) -> int:
 	if not freight in supplied: return 0
@@ -114,11 +115,26 @@ func suggest(at: Array) -> int:
 
 func arrive(c,line: int,notes: Array):
 	if job<0 or not plan or plan.front()!=line: return
-	tracks = step(tracks,plan.pop_front())
+	notes.append(waybill(c).replace("\n","    •    "))
 	runs += 1
 	c.report = TARGETS[job]+"    •    "+c.NAMES[line]+" arrived"
+	apply_move(c,notes)
+
+func can_shunt() -> bool:
+	return credit and job>=0 and not plan.is_empty() and plan.front()<3
+
+func shunt(c) -> bool:
+	if not can_shunt() or not c.finished(): return false
+	credit = false
+	c.report = c.NAMES[plan.front()]+"    •    Crew moved "+loads()[0][0].to_lower()+" to the rear"
+	apply_move(c,[])
+	return true
+
+func apply_move(c,notes: Array):
+	tracks = step(tracks,plan.pop_front())
 	if tracks==goal:
 		supplied.append(job)
+		if supplied.size()==3: credit = false
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
 		notes.append(LETTERS[job])
 		job = -1
@@ -130,13 +146,14 @@ func arrive(c,line: int,notes: Array):
 
 func restore(c,data: Variant):
 	# A return engagement suspends the yard until the next closing night.
-	if c.built.size()!=9 or not data is Array or data.size()!=5: return
+	if c.built.size()!=9 or not data is Array or data.size() not in [5,6]: return
 	if not data[0] is Array or data[0].size()>3: return
 	var done := []
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in done: return
 		done.append(town)
 	supplied = done
+	credit = data.size()==6 and data[5] is bool and data[5] and done.size()<3
 	if not data[1] is int or data[1] not in range(3) or data[1] in supplied: return
 	if not data[2] is Array or data[2].size()!=9 or not data[2].all(func(i): return i is int and i in range(3)): return
 	if not data[4] is int or data[4]<0 or data[4]>1000000: return
@@ -182,3 +199,29 @@ func page(ui):
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town))
 	ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
+
+# Keep a copy of both outgoing consignments before dispatch mutates the yard.
+func loads() -> Array:
+	if job<0 or not plan: return []
+	var line: int = plan.front()
+	var origins: Array = [line] if line<3 else PAIRS[line-3]
+	var result := []
+	for town in origins:
+		var cart := []
+		for i in width(line):
+			cart.append(LOADS[job][tracks[offsets[town]+i]])
+		result.append(cart)
+	return result
+
+func waybill(c) -> String:
+	var parcels := loads()
+	if not parcels: return ""
+	if parcels.size()==1: return parcels[0][0]+" to the back of "+c.NAMES[plan.front()]
+	var pair: Array = PAIRS[plan.front()-3]
+	return " + ".join(parcels[0])+" → "+c.NAMES[pair[1]]+"\n"+" + ".join(parcels[1])+" → "+c.NAMES[pair[0]]
+
+func staged(c,manifest: Array) -> Array:
+	if not plan or not c.finished(): return []
+	var key: int = c.KEYS[plan.front()]
+	if manifest!=[-1,-1] and manifest!=[key/3,key%3]: return []
+	return loads()

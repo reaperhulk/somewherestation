@@ -87,11 +87,15 @@ Each shared run in your best completed tour adds $1 to future paid trips. Your [
 
 ### Winter freight
 
-After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. You can finish the chapter in 21 departures with careful planning. There’s no deadline.
+After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. The shortest solutions use 21 wagon moves across the three jobs. Precise driving lets you make some of those moves right in the yard. There’s no deadline.
 
 [Each siding](docs/winter-sidings.jpg) holds two wagons, with another space at two works and again at five. Your construction order determines the starting arrangement. Read the cargo each town needs on the left. A gold stripe marks a wagon in the right town. Locals send the leftmost wagon to the back of their row. Through trains swap the leftmost wagons of their two stops.
 
 Use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg). **H** suggests one move from the preview, **Z** undoes a planned train and **X** clears the plan. Drive the first train to move the actual wagons. The depot offers the next train after each arrival. Only the first service on your list advances it. You can take a detour, save and quit, or run another closing tour without losing the arrangement.
+
+Before booking, choose **[See load](docs/winter-load.jpg)** for a close-up of the platform carts. Read the cargo and destinations on the departure card. On a local the leading wagon goes to the rear of the same siding. On an [express exchange](docs/winter-double.jpg) each cart carries two small pallets. Press **1** to drive or **2** to revise the plan while the winter cards are showing. Existing special deliveries such as a library parcel or a seed tray keep their place on the train. Switching away from the planned line leaves its winter order in the yard.
+
+Brake on gold at **both stops** of a planned through train to earn a [free shunt](docs/winter-shunt.jpg). You can hold one at a time. With a local first in your plan, open the winter board and press **S** to move that wagon immediately. It uses no day and earns no fare. You can save the shunt for another local instead. Handing off to the crew still moves the booked wagons.
 
 [Choose the second crew](docs/winter-express.jpg) carefully. The first two towns become a permanent express pair. On the last job their through train exchanges the first **two** wagons from each row. Paid bookings between the express towns earn $8 extra, other bookings between two supplied towns earn $5 extra, and other freight to a supplied town earns $2 extra. Only one winter premium applies per booking.
 

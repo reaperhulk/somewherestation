@@ -10,6 +10,8 @@ var at: Array
 var buttons := []
 var status: Label
 var schedule: Label
+var shunt: Button
+var inspect: Button
 var drive: Button
 var hint: Button
 
@@ -37,20 +39,43 @@ func setup(desk):
 			b.size_flags_horizontal = SIZE_EXPAND_FILL
 			buttons.append(b)
 	schedule = ui.label(ui.sheet,"",16,ui.INK)
+	shunt = ui.button(ui.sheet,"",use_credit,ui.GREEN)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	hint = ui.button(tools,"H   Suggest",key.bind(KEY_H),ui.INK)
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z))
 	ui.button(tools,"X   Clear",key.bind(KEY_X))
+	inspect = ui.button(tools,"See load",show_load,ui.INK)
 	drive = ui.button(tools,"",depart,ui.RED)
 	drive.size_flags_horizontal = SIZE_EXPAND_FILL
 	ui.button(tools,"Back",ui.open.bind("council"),ui.INK)
 	refresh()
 
+func use_credit():
+	if not yard.shunt(c): return
+	ui.game.play_effect(preload("res://audio/clack.wav"))
+	ui.game.store_progress()
+	ui.game.refresh()
+	ui.open("winter")
+
+func show_load():
+	if inspect.disabled: return
+	ui.close()
+	var g = ui.game
+	g.platform_view(1)
+	g.focus = Vector3(3.69,.765,5.58)
+	g.distance = 3.12
+	g.pitch = .37
+	g.yaw = PI-.175
+	g.update_view()
+
 func depart():
 	if yard.plan: ui.chapter.board.choose(ui,yard.plan.front())
 
 func key(code: int):
+	if code==KEY_S:
+		use_credit()
+		return
 	if code==KEY_Z:
 		if yard.plan: yard.plan.pop_back()
 	elif code==KEY_X: yard.plan.clear()
@@ -70,11 +95,20 @@ func refresh():
 	for line in 6: buttons[line].disabled = yard.plan.size()>=18 or not yard.legal(at,line)
 	hint.text = "H   Suggest"
 	hint.disabled = not left or yard.plan.size()>=18
+	shunt.visible = yard.credit
+	shunt.disabled = not yard.can_shunt()
+	shunt.text = "S    Shunt at "+c.NAMES[yard.plan.front()]+"    •    Free, no departure" if yard.can_shunt() else "Free shunt saved    •    Use when a local is first in your plan"
+	inspect.disabled = not yard.plan or ui.s.manifest!=[-1,-1]
 	drive.disabled = not yard.plan
 	drive.text = "Drive "+c.NAMES[yard.plan.front()] if yard.plan else "Plan a train first"
+	drive.tooltip_text = yard.waybill(c)
 	var numbers := []
 	for line in yard.plan: numbers.append(str(line+1))
-	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place." if not numbers else "Next    "+ "   →   ".join(numbers)+"    •    Only the next train moves wagons"
+	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place."
+	if numbers:
+		schedule.text = "Next    "+" → ".join(numbers)
+		if numbers.size()<=10 and not yard.credit:
+			schedule.text += "    •    Two gold stops on a through train earn a free shunt"
 	queue_redraw()
 
 func _draw():

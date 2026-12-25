@@ -211,9 +211,11 @@ func sync(ui):
 				if c.winter.plan:
 					var first: int = c.winter.plan.front()
 					h.keys = [first,-5]
-					captions = ["Drive "+c.NAMES[first]+"\nWinter freight    •    %d planned"%c.winter.plan.size(),captions[0]]
+					captions = ["Drive "+c.NAMES[first]+"\n"+c.winter.waybill(c),captions[0]+"    •    %d planned"%c.winter.plan.size()]
 			ui.left.text = "" if c.clocks.message else "Winter freight    /    %d of 3 supplied"%c.winter.supplied.size()
 			if c.winter.job>=0 and not c.clocks.message: ui.left.text = c.winter.TARGETS[c.winter.job]+"    •    %d trains run"%c.winter.runs
+			if c.winter.job>=0 and not c.clocks.message:
+				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else ("Stop on gold twice for a free shunt" if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
 			if c.clocks.active>=0:
 				h.build_now.text = "Noon bells    /    All six trains"
 				ui.instruction.text = "Wind to noon    •    Red Bluff    /    Cottonwood    /    Silver Bend"
