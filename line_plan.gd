@@ -2,7 +2,7 @@ extends RefCounted
 
 const Map = preload("res://charter_map.gd")
 const RULES := [
-	"Build the freight office and earn one stamp in every town. Build the general store to open the west line for freight.",
+	"Build the freight office and finish three projects including Marta’s road. Build the general store to open the west line for freight.",
 	"Supply the corral, then the schoolhouse. Cottonwood opens its east line with the second stamp.",
 	"Bring the band and sheet music. The first stamp opens a stop below the bandstand."
 ]
@@ -44,7 +44,7 @@ func train(s) -> int:
 			if s.stamps[i]>=3: continue
 			var given: int = s.charter.held[i]
 			var after: int = s.charter.after(s,i,p,f)
-			var needed: bool = (s.stamps[i]==0) if town==0 else i==town
+			var needed: bool = (s.remaining(1,s.stamps)>0 and (i==0 or s.stamps[0]>0)) if town==0 else i==town
 			if after!=given:
 				var halves := int(i==p and not (given&1))+int(i==f and not (given&2))
 				rank += halves*(1000 if needed else 20)

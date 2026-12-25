@@ -1,0 +1,184 @@
+extends HBoxContainer
+
+const Booking = preload("res://booking_preview.gd")
+const Flags = preload("res://flag_stops.gd")
+const REWARDS := [
+	["Plot the canyon road","Grow peaches","Print the Gazette"],
+	["Paint the gate","Open the east line","Plant the orchard"],
+	["Conduct the band","Sail paper boats","Visit Dr. Chen"]
+]
+const POWER := ["Shunt six cars","Open western freight","Run passenger trains west","Ride the night train"]
+var ui
+var enabled := false
+var toggle: Button
+var build_now: Button
+var band: Button
+var trains := []
+var shunts := []
+var keys := []
+var target := -1
+
+func build(desk, header, message):
+	ui = desk
+	toggle = ui.button(header,"Station desk",flip,ui.GREEN)
+	header.move_child(toggle,3)
+	build_now = ui.button(message,"",construct,ui.RED)
+	band = ui.button(message,"Conduct",conduct)
+	add_theme_constant_override("separation",10)
+	for i in 2:
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = SIZE_EXPAND_FILL
+		add_child(row)
+		var b: Button = ui.button(row,"",choose.bind(i),ui.GREEN if not i else "73472f")
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.clip_text = true
+		trains.append(b)
+		shunts.append(ui.button(row,"Shunt\n+ bonus",yard.bind(i),ui.INK))
+
+func flip():
+	enabled = not enabled
+	toggle.release_focus()
+	ui.update()
+
+func construct():
+	if ui.s.level==1: ui.build_trestle()
+	else: ui.construct()
+
+func conduct():
+	ui.game.bend_stop.conduct(ui.game)
+
+# A half-delivery frees the other slot for a second town. Only advertise
+# a roadside transfer when the actual route offers the local track.
+func offers(s) -> Array:
+	var direct := []
+	var split := []
+	var held := []
+	for i in 3:
+		if s.stamps[i]<3: direct.append(i)
+		if s.charter.held[i]: held.append(i)
+	# Prefer a missing prerequisite or a waiting delivery, then the
+	# least developed town. Keep the player's last town in reach.
+	var weight := []
+	for i in 3:
+		var priority: int = -s.stamps[i]
+		if i in held: priority += 5
+		if s.level==1 and i==0 and not s.stamps[0]: priority += 10
+		if s.level==2 and not s.stamps[i]: priority += 10
+		weight.append(priority)
+	direct.sort_custom(func(a,b): return weight[a]>weight[b])
+	if not direct:
+		for i in 3:
+			if s.level>=2 and s.TOWNS[i] in s.lamps_left(): split.append(i*4)
+		if not split: return [0,4]
+		return split.slice(0,2)
+	var first: int = direct[0]
+	for i in held:
+		for j in direct:
+			if i==j: continue
+			var pair := [i,j] if s.charter.held[i]==2 else [j,i]
+			if s.charter.held[j] and s.charter.held[j]==s.charter.held[i]: continue
+			var route: String = ui.game.Driving.pair_route(s,pair)
+			if not s.charter.held[j] and route not in ["Depot","Creek switch",ui.game.Driving.FORK]: continue
+			var key: int = pair[0]*3+pair[1]
+			if key not in split: split.append(key)
+	if split and s.day==2: return split.slice(0,2) if split.size()>1 else [first*4,split[0]]
+	var result := [first*4]
+	if split: result.append(split[0])
+	elif direct.size()>1:
+		var second: int = direct[1]
+		# A new town or another chapter in the one just served.
+		for i in direct:
+			if i!=first and s.stamps[i] and absi(s.charter.dates[i*3+s.stamps[i]-1])==s.day-1: second = i
+		var pair := [second,first]
+		var route: String = ui.game.Driving.pair_route(s,pair)
+		if not held and route in ["Depot","Creek switch",ui.game.Driving.FORK]:
+			result.append(second*3+first)
+		else:
+			result.append(second*4)
+	return result
+
+func caption(s,key: int) -> String:
+	var p := key/3
+	var f := key%3
+	var cargo: String = s.request(0,p)+"  +  "+s.request(1,f)
+	var route: String = ui.game.Driving.pair_route(s,[p,f])
+	var line := "Direct"
+	if route=="Creek switch": line = "Take the west track"
+	if s.stamps[p]>=3 and s.stamps[f]>=3:
+		var gift := "Bring home the lamp" if s.TOWNS[p] in s.lamps_left() else "Earn the final fare"
+		return s.TOWNS[p]+"   /   "+gift+"\n"+cargo+"\n"+line
+	var calls := Flags.offers(s,[p,f])
+	var town: int = calls[0].town if calls else p
+	var stage: int = s.stamps[town]
+	if calls:
+		var other := f if town==p else p
+		var also: String = Booking.WORK[other][s.stamps[other]]
+		line = "Brake for "+calls[0].load.replace("A printing","a printing")+"  •  "+also+(" started" if calls.size()==2 else " guaranteed")
+		if route==ui.game.Driving.FORK: line = "Local  /  "+line
+		if route=="Creek switch": line = "Local  /  "+line
+	elif p!=f: line = "Also finish the "+Booking.WORK[f][s.stamps[f]].to_lower()
+	elif s.charter.held[p]: line = "Complete the waiting order"
+	if not calls and p==f and route!="Creek switch": line = s.TOWNS[p]+"    /    "+line
+	if not calls and p==f and s.level>=2 and s.TOWNS[p] in s.lamps_left() and route!="Depot": line += "    •    Collect lamp"
+	return Booking.WORK[town][stage]+"   →   "+REWARDS[town][stage]+"\n"+cargo+"\n"+line
+
+func sync():
+	var s = ui.s
+	var available: bool = not ui.game.moving and s.level<4 and not s.done and s.reminder()<0 and s.district.pledge<0 and s.album.selected<0 and s.letters.draft<0 and s.introductions.invited<0 and not s.story_pin
+	toggle.visible = available
+	toggle.text = "Station desk" if enabled else "Town projects"
+	visible = enabled and available
+	ui.footer.visible = not visible
+	build_now.hide()
+	band.hide()
+	if not visible: return
+	for b in [ui.first_button,ui.log_button,ui.books_button,ui.plan_button]: b.hide()
+	var results := []
+	for i in 9:
+		if s.day>1 and absi(s.charter.dates[i])==s.day-1: results.append(Booking.WORK[i/3][i%3])
+	ui.instruction.text = "Built    •    "+"  +  ".join(results) if results else "Where shall we go next?"
+	if s.charter.waiting():
+		var pending := []
+		for i in 3:
+			if s.charter.held[i]: pending.append(Booking.WORK[i][s.stamps[i]])
+		ui.instruction.text += "    •    Waiting    "+" + ".join(pending) if results else "Started    •    "+" + ".join(pending)
+	if not results and not s.charter.waiting() and s.level>=2:
+		ui.instruction.text = "Lamps home    %d / 3"%(3-s.lamps_left().size()) if s.town_lamps else "Choose today’s train"
+	if s.ready_to_build():
+		ui.left.text = ""
+		build_now.text = "%s  $%d   →   %s"%[s.PROJECTS[s.level],s.COSTS[s.level],POWER[s.level]]
+		build_now.show()
+	else:
+		var needs := []
+		if s.funds<s.COSTS[s.level]: needs.append("$%d more"%(s.COSTS[s.level]-s.funds))
+		if s.project_need(): needs.append(s.project_need())
+		if s.needs_stops(): needs.append("Lamps in "+", ".join(s.lamps_left()))
+		ui.left.text = "%s  $%d    •    "%[s.PROJECTS[s.level],s.COSTS[s.level]]+"  /  ".join(needs)
+	band.visible = s.stamps[2]>0 and not s.concert and not ui.game.porch_music.unavailable(ui.game)
+	keys = offers(s)
+	for i in 2:
+		trains[i].get_parent().visible = i<keys.size()
+		if i>=keys.size(): continue
+		var key: int = keys[i]
+		trains[i].text = "%d    "%(i+1)+caption(s,key)
+		trains[i].tooltip_text = "Drive    •    "+trains[i].text+"\nFare    $%d"%s.pair_quote(key/3,key%3)
+		shunts[i].visible = s.siding.open(s) and s.siding.reachable(key%3)
+
+func yard(i: int):
+	target = keys[i]
+	ui.open("siding")
+
+func choose(i: int):
+	if i>=keys.size() or ui.page!="" or not is_visible_in_tree(): return
+	depart(keys[i])
+
+func depart(key: int, track := -1):
+	var s = ui.s
+	target = -1
+	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
+	if s.manifest!=[key/3,key%3]: return
+	if track>=0:
+		s.siding.booked = track
+		ui.game.store_progress()
+	var lesson: int = ui.game.Driving.Lesson.BAND if s.day==2 and key/3!=key%3 else ui.game.Driving.Lesson.NONE
+	ui.game.drive(false,false,lesson)

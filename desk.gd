@@ -104,6 +104,7 @@ var left: Label
 var menu: Button
 var views: Button
 const FirstRides = preload("res://first_rides.gd")
+var chapter := preload("res://town_chapter.gd").new()
 var first_button: Button
 var first_target := -1
 const PassTrips = preload("res://pass_trips.gd")
@@ -261,6 +262,8 @@ func build(station):
 	progress.add_theme_stylebox_override("fill",box(HONEY,2,0))
 	bottom.add_child(progress)
 	bottom.add_child(footer)
+	bottom.add_child(chapter)
+	chapter.build(self,header,message)
 	footer.add_theme_constant_override("separation",10)
 	for i in 5:
 		var item := button(footer,"",choose.bind(i),RED if i==3 else GREEN)
@@ -808,6 +811,8 @@ func update():
 		actions[0].text = "1   Picnic guest\n"+guest
 		instruction.text = "Ride with "+guest+"    •    1 to plan the picnic together"
 
+	chapter.sync()
+
 func play_cups():
 	cups = preload("res://tin_cups.gd").new()
 	cups.start(self)
@@ -864,6 +869,7 @@ func set_desk_focus(enabled: bool):
 		item.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
 
 func close():
+	chapter.target = -1
 	tabletop = null
 	if chair_music:
 		chair_music.stop()
@@ -900,6 +906,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if which!="siding": chapter.target = -1
 	tabletop = null
 	if which!="pass_trips": shelf_trip = false
 	picture_choices.clear()
@@ -2429,11 +2436,11 @@ func building_estimate():
 	label(sheet,"Today    $%d     •     After the trip    $%d"%[s.funds,future.funds],18,GREEN,true)
 	copy("%s passengers and %s freight earn $%d."%[s.TOWNS[p],s.TOWNS[f],future.funds-s.funds])
 	if level:
-		copy("You need %d stamp%s from each town."%[level,"" if level==1 else "s"])
+		copy(s.BUILD_RULES[level])
 		for town in 3:
 			var count: int = s.stamps[town]
 			var caption := "%s    /    %d → %d"%[s.TOWNS[town],count,future.stamps[town]]
-			if count>=level:
+			if count>=3:
 				label(sheet,caption+"    •    Ready",17,GREEN)
 			elif future.stamps[town]>count:
 				label(sheet,caption+"    •    Stamp on this train",17,GREEN,true)
@@ -2487,7 +2494,6 @@ func town():
 		var caption := "%s     •     %d / 3 stamps"%[s.TOWNS[i],count]
 		if s.town_lamps and s.level<4:
 			caption += "     •     Lamp home" if s.lamp_mask() & (1<<i) else "     •     Lamp in town"
-		if count<s.level and s.level<4: caption += "     •     Need %d more"%(s.level-count)
 		label(sheet,caption,18,GREEN,true)
 		if s.Orders.active(s) and count<3:
 			if s.charter.held[i]:
@@ -2510,9 +2516,7 @@ func town():
 		else:
 			var needs := []
 			if cost>s.funds: needs.append("$%d more"%(cost-s.funds))
-			var missing := 0
-			for count in s.stamps: missing += maxi(0,s.level-count)
-			if missing: needs.append("%d more stamp%s"%[missing,"" if missing==1 else "s"])
+			if s.project_need(): needs.append(s.project_need())
 			if s.needs_stops():
 				var n: int = s.lamps_left().size()
 				needs.append("%d town lamp%s"%[n,"" if n==1 else "s"])
@@ -2550,7 +2554,7 @@ func rail_growth():
 		var status := "Open"
 		if i>=s.level:
 			status = "$%d"%s.COSTS[i]
-			if i: status += "    /    %d stamp%s per town"%[i,"" if i==1 else "s"]
+			if i: status += "    /    "+s.BUILD_RULES[i]
 			if i==s.level and s.ready_to_build(): status = "Ready    /    "+status
 		label(sheet,"%s    •    %s"%[s.PROJECTS[i],status],17,RED if i==s.level else GREEN,true)
 		label(sheet,results[i],16,INK)

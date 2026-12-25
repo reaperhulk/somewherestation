@@ -129,7 +129,7 @@ func show_cover():
 		drive_button.custom_minimum_size.y = 56
 		drive_button.add_theme_font_size_override("font_size",19)
 		action = "Plan my own train"
-	start_button = desk.button(column,action,enter_station,"23534d" if drive_button else desk.RED)
+	start_button = desk.button(column,action,enter_station.bind(not fresh),"23534d" if drive_button else desk.RED)
 	start_button.custom_minimum_size.y = 56
 	start_button.add_theme_font_size_override("font_size",19)
 	notes_button = null
@@ -184,11 +184,13 @@ func return_to_cover():
 
 func drive_first():
 	if desk.page!="cover" or not desk.fresh_departure(): return
+	desk.chapter.enabled = true
 	enter_station()
 	preload("res://planner.gd").reserve_plan(desk,1,-1,false)
 	if game.service.manifest==[0,1]: game.drive(false,false,game.Driving.Lesson.FIRST)
 
-func enter_station():
+func enter_station(continue_campaign := false):
+	if continue_campaign: desk.chapter.enabled = true
 	hide()
 	desk.controls.show()
 	game.reset_view()

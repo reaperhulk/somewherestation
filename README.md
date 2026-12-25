@@ -16,6 +16,19 @@ Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with M
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
+### Choose a town project
+
+After the first drive, [two trains](docs/town-crossroads.jpg) show who is waiting, what the car carries and what you can do afterward. Click a train or press **1** or **2** to drive it. If Marta has her road, Tomás gets home on either train. Brake for the band to conduct it in Silver Bend, or bring roofing tin and stop for the Ortegas to start growing peaches. Miss a pickup and the first half stays in town. **Station desk** restores the manual controls described below. **Town projects** brings the choices back while the train is empty.
+
+| Spend | What the valley needs | What changes |
+|---|---|---|
+| $16 for the freight office | The fare alone is enough | [Shunt](docs/town-shunt.jpg) a car to earn $12, or $8 after a move |
+| $40 for the store | Three projects including Marta’s road | Raise the trestle and take freight west |
+| $70 for the hotel | Six projects with at least one in each town | Run passenger trains to Red Bluff |
+| $84 for the lamps | Nine projects and a lamp from each town on new railways | Ride the first night train |
+
+A project needs both its passengers and freight. You can bring them together, split them across days, or stop for the missing half along the line. [A direct train and a local pickup](docs/town-fork.jpg) can both move a town forward. The pickup also starts another order. When a car is within reach, **Shunt** opens the siding for that train. Select the rightmost car, optionally move it by selecting another track, then couple and drive. **U** undoes the move.
+
 Before the second departure, **Shift V** opens the work site if the first delivery still has an unmarked freight tag. Try **1** and **2** or the arrow keys, then **Return** to keep a choice. **Esc** leaves the tag blank. You can also use the ordinary freight tag later.
 
 - At Red Bluff, compare [a little brass bell](docs/fit-bell.jpg) and [white muslin](docs/fit-muslin.jpg). When the trestle replaces the survey line, look above the switch lamp for [the bell](docs/turnout-token-1.jpg) or [the ribbons](docs/turnout-token-2.jpg).
@@ -54,7 +67,7 @@ Take your time. The train slows and waits short of the braking zone. During an i
 
 Once the [Silver Bend bandstand](docs/band-invitation.jpg) opens, press **4** to conduct. Choose a low, middle or high reply with **1**, **2** or **3** for each of eight phrases. Press **V** or click **View** during rehearsal to cycle through [Mr. Bell](docs/cornet.jpg), the [low cornet](docs/cornet-low.jpg), the high cornet and the whole stage. The music keeps playing as you switch views. With sound or station music off, **4** visits the square’s timetable instead. At the [end of rehearsal](docs/band-tour.jpg), press **2** to invite Marta or **3** for Mrs. Reed. On the mountain line, press **2** to [answer the guest](docs/guest-echo.jpg) and bring them along. Skip the echo and you can still press **4** at the desk for the return trip. Once the guest joins, press **4** to [play together](docs/band-guest.jpg). Toggle the guest part with **4** for harmonica or **5** for flute.
 
-Once every town has a stamp and you can afford the general store, choose **5 → Raise the trestle**. Level [three track spans over the creek](docs/trestle-hoist.jpg) using **1**, **2** or **3** to select a pair and **↑ / ↓** to raise or lower both. Try **H** for a hint or **R** to reset. **Esc** leaves without spending money or keeping the winch positions.
+Once you finish three projects including Marta’s road and can afford the general store, choose **5 → Raise the trestle**. Level [three track spans over the creek](docs/trestle-hoist.jpg) using **1**, **2** or **3** to select a pair and **↑ / ↓** to raise or lower both. Try **H** for a hint or **R** to reset. **Esc** leaves without spending money or keeping the winch positions.
 
 At zero, choose a permanent railing in [barn red](docs/trestle-red.jpg) or [pine green](docs/trestle-green.jpg). This spends $40 for the store, plus $16 if the freight office still needs building. Both prices match the ordinary construction buttons. With no other tickets or plans, press **4** to test the bridge and **2** at the switch to run west. The ordinary store button still opens the line immediately with the original timber trestles.
 
@@ -227,7 +240,7 @@ Read the [gameplay audit](docs/gameplay-audit.md) for the tested ticket strategi
 
 1. Book one passenger group and one shipment. Each town needs both to earn a stamp. Send them together or on separate trains. Revise either booking any time before departure.
 2. Drive or send the crew. The fare and stamps are credited when the route commits. The 14-second automatic local is the quickest way home.
-3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to the base fare on subsequent trips. The last three projects need one, two and three stamps respectively from **each** town.
+3. Open Town to spend your earnings on the freight office, general store, hotel and street lamps. Each project adds $4 to the base fare on subsequent trips. The store needs three stamps including Marta’s road. The hotel needs six with at least one from each town.
 4. Finish all nine requests and bring home one lamp from each town to light Main Street. Both crew and player trains count. The local earns stamps but skips the lamps. Earlier saves keep their original dedication requirements. Open Town and choose Letters from the valley to revisit each delivery. There are no missed deadlines.
 
 Press **1** for passengers or **2** for freight during the charter. Point to a row or use **↑ ↓**. The map starts with a matching pair. [Click a town on the map](docs/dispatch-split.jpg) or press **M** to change the other car. The gold ring marks the car named above the map. If one ticket is already booked, the map changes only the car you're choosing.

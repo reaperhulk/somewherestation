@@ -30,7 +30,7 @@ static func cost(s) -> int:
 	return s.COSTS[1]+(s.COSTS[0] if not s.level else 0)
 
 static func available(s) -> bool:
-	return s.level<2 and s.funds>=cost(s) and s.stamps.min()>=1
+	return s.level<2 and s.funds>=cost(s) and s.remaining(1,s.stamps)==0
 
 static func first_crossing(s) -> bool:
 	if not s.trestle_paint or s.level!=2 or s.done or s.lamp_mask()&1: return false

@@ -237,10 +237,8 @@ func preview(i: int, force := false):
 	if future.ready_to_build():
 		project.text = "Build %s in Town    •    $%d left"%[name_text,future.funds-cost]
 	else:
-		var missing := 0
-		for count in future.stamps: missing += maxi(0,s.level-count)
 		var needs := []
-		if missing: needs.append("%d more stamp%s"%[missing,"" if missing==1 else "s"])
+		if future.project_need(): needs.append(future.project_need())
 		if future.funds<cost: needs.append("$%d more"%(cost-future.funds))
 		if future.needs_stops():
 			var left: int = future.lamps_left().size()

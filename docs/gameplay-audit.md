@@ -374,6 +374,16 @@ A route chosen at the valley fork could build the fountain, but the visit shortc
 
 Ramón copies the chosen pipe mark onto the fountain tiles. The visit previews both designs on the real fountain and offers the boat after the reply. The Linux check cancels a preview, returns to keep the fish, reaches the first landing and reloads the saved choices. The reverse ticket checks that the ordinary delivery and the pickup lead to the correct visitor. Watch whether players find Shift V after returning to the depot, and whether they recognize the mark on a later trip.
 
+## Town projects as the default campaign
+
+A separate design review identified an awkward first reward. The player finished a road and came back to six actions and a zero out of four building count. The count measured a different thing from the work just completed. The review drew on Mini Metro’s visible demand, Dorfromantik’s preview of consequences and Spiritfarer’s links between named people and new abilities.
+
+The [new arrival](town-crossroads.jpg) names completed work, keeps partial deliveries and gives two departures with specific outcomes when possible. A local pickup can complete an extra project. The [freight office](town-office.jpg) lets the player solve a short shunt for that delivery. The manual desk still takes custom bookings. The store requires three projects including the road, the hotel requires six across all towns and the night train brings the three lamps together after all nine projects.
+
+The chapter suite exercises both cards after each of three openings with and without optional transfers. All twelve policies reach the dedication within eighteen trips. A separate driving test finishes the Ortega roof and the corral together. With $38 in the till the train takes the press out next and opens the west line before the first Silver Bend project. The test checks a restored save and solves the trestle in the live scene.
+
 ## Next playtest
+
+After the first drive, ask a player what will happen if they miss the stop for the band. Watch whether they choose a project for its reward, and whether the next choice feels different after the office opens. The simulations establish reachability. Enjoyment and discoverability still need observation.
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

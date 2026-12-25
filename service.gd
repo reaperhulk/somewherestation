@@ -20,8 +20,8 @@ const LETTERS = [
 	["Mr. Bell’s band is rehearsing for the dedication.", "The Diaz brothers brought running water to Main Street.", "Dr. Chen opened the valley’s first clinic."]
 ]
 const PROJECT_NOTES = [
-	"Sort waybills at the depot and collect $4 more per trip.",
-	"Open the Red Bluff line to freight. Earn another $4 per trip.",
+	"Shunt six freight cars for bonuses and collect $4 more per trip.",
+	"Open western freight and town orders. Earn another $4 per trip.",
 	"Open Red Bluff to passenger trains. Earn another $4 per trip.",
 	"Light the way home and celebrate the opening of the valley railway."
 ]
@@ -659,16 +659,16 @@ func project_train() -> int:
 		if manifest[1]>=0 and manifest[1]!=f: continue
 		var progress := 0
 		var revenue := pair_quote(p,f)
-		if orders:
-			# A first delivery toward a connection is as useful as the second.
-			# Keep both cars working on this building, then compare order pay.
-			if stamps[p]<level and not (charter.held[p]&charter.PEOPLE): progress += 1
-			if stamps[f]<level and not (charter.held[f]&charter.GOODS): progress += 1
-			progress = progress*100+revenue
-		else:
+		if level:
+			var projected := stamps.duplicate()
 			for town in 3:
-				if stamps[town]<level and charter.after(self,town,p,f)==charter.COMPLETE:
-					progress += 1
+				if stamps[town]>=3: continue
+				var held: int = charter.held[town]
+				var halves := int(p==town and not (held&1))+int(f==town and not (held&2))
+				if charter.after(self,town,p,f)==charter.COMPLETE: projected[town] += 1
+				if remaining(level,stamps)>0: progress += halves
+			progress += 10*(remaining(level,stamps)-remaining(level,projected))
+			if orders: progress = progress*100+revenue
 		# Break equal stamp scores in favor of trains that could
 		# collect one or two lamps. Only the chosen route earns them.
 		progress *= 3
@@ -685,8 +685,30 @@ func project_train() -> int:
 			best_fare = revenue
 	return best
 
+const BUILD_RULES := ["","3 projects including Marta’s road","6 projects across all three towns","All 9 projects"]
+
+static func remaining(stage: int, counts: Array) -> int:
+	var total: int = counts[0]+counts[1]+counts[2]
+	match stage:
+		1: return maxi(3-total,int(counts[0]==0))
+		2: return maxi(6-total,counts.count(0))
+		3: return maxi(9-total,0)
+	return 0
+
+func project_need() -> String:
+	var n := remaining(level,stamps)
+	if not n: return ""
+	var result := "%d more project%s"%[n,"" if n==1 else "s"]
+	if level==1 and not stamps[0]: return result+" incl. Marta’s road"
+	if level==2 and stamps.has(0):
+		var towns := []
+		for i in 3:
+			if not stamps[i]: towns.append(TOWNS[i])
+		return result+" incl. "+" & ".join(towns)
+	return result
+
 func ready_to_build() -> bool:
-	return level<PROJECTS.size() and funds>=COSTS[level] and stamps.min()>=level and not needs_stops()
+	return level<PROJECTS.size() and funds>=COSTS[level] and remaining(level,stamps)==0 and not needs_stops()
 
 func improve() -> bool:
 	if not ready_to_build():

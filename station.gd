@@ -1881,6 +1881,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="" and desk.chapter.is_visible_in_tree() and event.keycode in [KEY_1,KEY_2] and not event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.chapter.choose(event.keycode-KEY_1)
+			return
 		if desk.page=="siding":
 			desk.sheet.get_child(-1).key(event.keycode)
 			return
@@ -2493,7 +2496,7 @@ func _unhandled_input(event):
 		if event.keycode==KEY_I and desk.page in ["","planner"] and not moving and desk.controls.visible and service.introductions.punched==7:
 			desk.open("picnic")
 			return
-		if event.keycode==KEY_G and desk.log_button.is_visible_in_tree():
+		if event.keycode==KEY_G and (desk.log_button.is_visible_in_tree() or (desk.chapter.is_visible_in_tree() and service.register.entries)):
 			if desk.page=="register":
 				desk.close()
 			elif desk.page=="":
@@ -2502,7 +2505,7 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.books_button.is_visible_in_tree() and event.keycode==KEY_K:
 			desk.open("library")
 			return
-		if desk.plan_button.is_visible_in_tree():
+		if desk.plan_button.is_visible_in_tree() or (desk.chapter.is_visible_in_tree() and service.day>1):
 			if event.keycode==KEY_J and desk.page in ["","planner","library","almanac","garden","stars","signals","lost","receipts","quilts","glassworks","makers","stall","catalog","craft","charts","wire","exhibition","album","hotel","guest","mail","gazette","town","cider","fair","letters","answer","waybill"]:
 				desk.open("projects")
 				return

@@ -74,6 +74,12 @@ func refresh():
 	detail.text = ("Coach to "+s.TOWNS[coach] if coach>=0 else "No coach booked")+"    /    $6 market premium    •    "+s.TOWNS[(s.day+1)%3]+" today, "+s.TOWNS[(s.day+2)%3]+" tomorrow"
 	if s.Orders.active(s):
 		detail.text = "Store orders    /    Select a car to see what the town needs. Regular freight lists all three orders."
+	if ui.chapter.target>=0:
+		var goal: int = ui.chapter.target%3
+		pull.disabled = yard.end(source)!=goal
+		pull.text = "Find "+s.TOWNS[goal] if pull.disabled else "Couple & drive    •    Return"
+		detail.text = "Pull "+s.request(1,goal)+" for "+s.TOWNS[goal]+"    /    "+s.request(0,ui.chapter.target/3)+" aboard"
+		return
 	if source>=0:
 		var t: int = yard.end(source)
 		pull.text = "Couple    /    %s    +$%d    •    Return"%[s.TOWNS[t],rate(t)]
@@ -120,6 +126,9 @@ func book():
 	if source<0 or ui.page!="siding" or not yard.open(ui.s): return
 	var t: int = yard.end(source)
 	if t<0: return
+	if ui.chapter.target>=0:
+		if t==ui.chapter.target%3: ui.chapter.depart(ui.chapter.target,source)
+		return
 	ui.reserve(1,t,source)
 
 func key(code: Key):

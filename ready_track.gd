@@ -73,3 +73,11 @@ func restore(data: Variant, freight: int, day: int):
 	move_from = a
 	move_to = b
 	booked = car if freight>=0 and end(car)==freight else -1
+
+func reachable(town: int) -> bool:
+	for i in 3:
+		if end(i)==town: return true
+		if move_from>=0 or tracks[i].length()<2 or TOWNS.find(tracks[i][-2])!=town: continue
+		for j in 3:
+			if i!=j and tracks[j].length()<3: return true
+	return false
