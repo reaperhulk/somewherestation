@@ -20,6 +20,7 @@ var target := 0
 var gold := [false,false,false]
 var hint := -1
 var boarded := []
+var roster := []
 var charter := -1
 var records := [-1,-1,-1]
 var hub := -1
@@ -162,11 +163,16 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 
 func arrive(c,line: int,notes: Array):
 	boarded = []
+	roster = []
 	if host<0: return
 	var seats := riders(c,at,line)
 	if not seats: return
 	hint = -1
-	for row in seats: boarded.append(c.built[row*3+at[row]/2])
+	for row in seats:
+		var site: int = row*3+at[row]/2
+		var city: int = c.built[site]
+		boarded.append(city)
+		roster.append([city,c.built.slice(0,site).count(city)])
 	var guests := names(at,seats)
 	notes.append(EVENTS[host]+"    /    "+guests)
 	history.append(line)

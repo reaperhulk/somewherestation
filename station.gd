@@ -4059,6 +4059,7 @@ func update_view():
 		if coach_shot>=0:
 			var side := 2.*smoothstep(-.45,.45,cos(yaw))-1.
 			var x: float = [0.,-.855,.85][coach_shot]
+			if driver and driver.spring_view: x = driver.spring_view.center
 			focus = cars[2].transform*Vector3(x,1.27 if not coach_shot else 1.47,.54*side)
 			bearing = cars[2].rotation.y
 		elif tender_mode:

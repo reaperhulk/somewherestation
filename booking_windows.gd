@@ -72,11 +72,14 @@ func relief(tr: Transform3D) -> Transform3D:
 func wave(delta: float):
 	if not arm: return
 	phase += delta
-	var shoulder: Vector3 = arm[1]*Vector3(0,.5,0)
-	var turn := Basis(Vector3.BACK,2.99+.096*sin(phase*7.))*Basis(Vector3.RIGHT,-.36)
+	pose_arm(arm,2.99+.096*sin(phase*7.))
+
+func pose_arm(limb: Array,angle: float):
+	var shoulder: Vector3 = limb[1]*Vector3(0,.5,0)
+	var turn := Basis(Vector3.BACK,angle)*Basis(Vector3.RIGHT,-.36)
 	var pose := Transform3D(turn,shoulder-turn*shoulder)
-	batches[1].set_instance_transform(arm[0],relief(pose*arm[1].scaled_local(Vector3(1,.73,1)).translated(Vector3.UP*.024)))
-	batches[2].set_instance_transform(arm[2],relief(pose*arm[3].translated(Vector3.UP*.048)))
+	batches[1].set_instance_transform(limb[0],relief(pose*limb[1].scaled_local(Vector3(1,.73,1)).translated(Vector3.UP*.024)))
+	batches[2].set_instance_transform(limb[2],relief(pose*limb[3].translated(Vector3.UP*.048)))
 
 func cargo(i: int):
 	var p := Vector3(.95,1.272,.581)

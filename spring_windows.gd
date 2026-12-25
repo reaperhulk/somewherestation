@@ -1,0 +1,139 @@
+extends "res://booking_windows.gd"
+
+# Reuse the carved platform faces and the booking window's shallow sash.
+# The three central panes clear the letter booking at the other end.
+const NOTES := [
+	["We left the forge cold for the first time since March.", "My first set of tongs is under this seat.", "From down here you can see every rivet we drove.", "We packed a lunch for the engine crew too.", "Listen. We fitted that bell last Tuesday.", "For once the tally book is staying shut."],
+	["We slipped a pear into every picnic basket.", "That last cake of ice ought to last till supper.", "We brought a sapling for the station garden.", "The whole car smells of peaches.", "There are six kinds of bean in my pocket.", "We ground the corn for the dance supper."],
+	["We know the bends by the sound of the wheels.", "The little paper moon has a seat of its own.", "The high note comes just past the bridge.", "Our teacher says the whistle sings flat.", "My good boots are up on the luggage rack.", "The curtain's rolled up under the long seat."]
+]
+const RIBBON := ["d94730","72a43c","4766bc"]
+var seats := []
+var gestures := []
+var driver
+var saved := {}
+var instruments := []
+var controls: HBoxContainer
+var chosen := -1
+var center := 0.
+
+func build(roster: Array):
+	seats = roster
+	for i in seats.size():
+		var city: int = seats[i][0]
+		var x := -.57+.38*i
+		var start := Vector3(x,1.13,0)
+		var sleeves := []
+		var first := []
+		for group in groups: first.append(group.size())
+		var size := .545
+		var style: int = (seats[i][1]+city)%3
+		var hair: String = ["37211b","5b3021","9c6231"][style]
+		figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
+		tailor(start,size,hair,style)
+		# Trim the hidden lower body before applying the relief transform.
+		for shape in groups.size():
+			var items: Array = groups[shape]
+			for j in range(items.size()-1,first[shape]-1,-1):
+				var tr: Transform3D = items[j][0]
+				if shape!=HEAD and tr.origin.y<1.305:
+					items.remove_at(j)
+					if shape in [1,2]:
+						var slot := 2*(shape-1)
+						if j<sleeves[1][slot]: sleeves[1][slot] -= 1
+					continue
+				items[j][0] = relief(tr)
+		gestures.append(sleeves[1])
+		frame(x)
+		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
+		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
+		var pin := Vector3(x-.042,1.452,.606)
+		for side in [-1,1]:
+			part(pin+Vector3(side*.009,-.025,0),Vector3(.014,.053,.005),RIBBON[city],Vector3(0,0,side*.27))
+		for k in 6:
+			part(pin+Vector3(.013,0,.003).rotated(Vector3.BACK,k*TAU/6),Vector3(.019,.019,.009),RIBBON[city],Vector3.ZERO,2)
+		part(pin+Vector3(0,0,.009),Vector3(.017,.017,.007),BRASS,Vector3.ZERO,2)
+	finish(true)
+	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wave(0.)
+
+func wave(delta: float):
+	phase += delta
+	for i in gestures.size():
+		# The selected passenger waves while the others rest at the sill.
+		var guest: Array = gestures[i]
+		if chosen>=0 and chosen!=i:
+			if delta==0.:
+				for k in [0,2]: batches[1+k/2].set_instance_transform(guest[k],relief(guest[k+1]))
+			continue
+		var tempo := 4.1+.47*i
+		pose_arm(guest,3.02+.14*sin(phase*tempo+2.*i))
+
+func visit(owner_cab,roster: Array):
+	driver = owner_cab
+	var g = driver.game
+	for prop in ["coach_shot","distance","yaw","pitch","follow","focus"]:
+		saved[prop] = g.get(prop)
+	saved.near = g.camera.near
+	saved.caption = driver.label.text
+	saved.detail = driver.report.text
+	saved.top = driver.offset_top
+	for node in driver.buttons.get_parent().get_children():
+		if node!=driver.label.get_parent() and node.visible:
+			instruments.append(node)
+			node.hide()
+	driver.offset_top = -144
+	g.cars[2].add_child(self)
+	build(roster)
+	controls = HBoxContainer.new()
+	driver.buttons.get_parent().add_child(controls)
+	for i in seats.size():
+		var town: int = seats[i][0]
+		var title: String = g.service.council.tour.GUESTS[town][seats[i][1]]
+		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+g.service.TOWNS[town],look.bind(i))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.focus_mode = Control.FOCUS_NONE
+	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back.focus_mode = Control.FOCUS_NONE
+	look(-1)
+
+func look(index: int):
+	chosen = index
+	wave(0.)
+	for i in seats.size():
+		var button = controls.get_child(i)
+		button.add_theme_color_override("font_color",Color("ffcb6a") if i==index else Color(driver.game.desk.CREAM))
+	var g = driver.game
+	var whole := index<0
+	center = -.57+.38*((seats.size()-1)*.5 if whole else float(index))
+	driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
+	driver.report.text = "Paused    •    "+driver.destination
+	g.coach_view(1)
+	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+	g.camera.near = g.distance-.17
+	g.update_view()
+
+func key(code: int):
+	if code in [KEY_P,KEY_ESCAPE]: leave()
+	elif code-KEY_1 in range(seats.size()): look(code-KEY_1)
+	elif code==KEY_LEFT: look(posmod(chosen-1,seats.size()) if chosen>=0 else seats.size()-1)
+	elif code==KEY_RIGHT: look((chosen+1)%seats.size())
+
+func leave():
+	var g = driver.game
+	driver.spring_view = null
+	controls.hide()
+	controls.queue_free()
+	driver.offset_top = saved.top
+	for node in instruments: node.show()
+	driver.label.text = saved.caption
+	driver.report.text = saved.detail
+	g.camera.near = saved.near
+	if saved.coach_shot>=0: g.coach_view(saved.coach_shot)
+	else: g.engine_view()
+	for prop in ["distance","yaw","pitch","follow","focus"]:
+		g.set(prop,saved[prop])
+	g.update_view()
+	hide()
+	queue_free()

@@ -111,6 +111,45 @@ func run():
 			ui.open("excursions")
 			case_key(KEY_1+line)
 			assert(game.driver and game.party.badges.size()==3)
+			var cab = game.driver
+			for i in 500:
+				if not cab.junction: break
+				game._process(.03)
+			var near: float = game.camera.near
+			var pos: float = cab.metres
+			case_key(KEY_P)
+			assert(cab.spring_view and cab.spring_seats.size()==3)
+			var view = cab.spring_view
+			assert(view.get_child_count()==4 and not cab.buttons.visible)
+			for batch in view.get_children(): assert(batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			if cab.dairy: assert(not cab.dairy.visible)
+			if render:
+				view.hide()
+				await capture("excursion-empty")
+				view.show()
+			await capture("excursion-party")
+			if render:
+				var tier: int = game.quality
+				for mode in [0,2]:
+					game.quality = mode
+					game.configure()
+					await capture("excursion-eco" if mode==0 else "excursion-ultra")
+				game.quality = tier
+				game.configure()
+			for i in 22: game._process(.04)
+			assert(cab.metres==pos and view.phase>0.)
+			case_key(KEY_2)
+			assert(view.chosen==1)
+			await capture("excursion-seat")
+			case_key(KEY_RIGHT)
+			assert(view.chosen==2)
+			case_key(KEY_ESCAPE)
+			assert(not cab.spring_view and game.camera.near==near and cab.buttons.visible)
+			if cab.dairy: assert(cab.dairy.visible)
+			case_key(KEY_P)
+			assert(cab.spring_view)
+			case_key(KEY_P)
+			assert(not cab.spring_view and cab.metres==pos)
 			for tick in 1800:
 				game._process(.06)
 				if not game.driver and not game.moving: break

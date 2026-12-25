@@ -43,7 +43,12 @@ func audit():
 					while o.host>=0 and runs<18:
 						var line: int = o.suggest(c)
 						assert(line>=0)
+						var expected: String = o.names(o.at,o.riders(c,o.at,line))
 						o.arrive(c,line,[])
+						var boarded := []
+						for seat in o.roster:
+							boarded.append(c.tour.GUESTS[seat[0]][seat[1]])
+						assert(" + ".join(boarded)==expected)
 						runs += 1
 					assert(o.host==-1 and o.at==o.END and runs==o.target)
 					totals.append(runs)
@@ -97,6 +102,23 @@ func run():
 	ui.chapter.trains[0].pressed.emit()
 	case_key(KEY_1+line)
 	assert(game.driver and game.party.badges==colors)
+	for tick in 500:
+		if not game.driver.junction: break
+		game._process(.03)
+	var cab = game.driver
+	game._process(.08)
+	var speed: float = cab.speed
+	var pos: float = cab.metres
+	case_key(KEY_F,true)
+	var previous_shot: int = game.coach_shot
+	case_key(KEY_P)
+	assert(cab.spring_view and cab.spring_view.seats.size()==2)
+	case_key(KEY_LEFT)
+	assert(cab.spring_view.chosen==1)
+	for tick in 30: game._process(.03)
+	case_key(KEY_P)
+	assert(cab.speed==speed and cab.metres==pos and game.coach_shot==previous_shot)
+	case_key(KEY_F)
 	for tick in 1800:
 		game._process(.06)
 		if not game.driver and not game.moving: break

@@ -11,6 +11,9 @@ enum Lever { POWER, COAST, BRAKE }
 var game
 var relay_index := -1
 var relay_town := -1
+var spring_view
+var spring_seats := []
+
 var relay_panel
 var trial
 var part := -1
@@ -352,6 +355,9 @@ func launch():
 		add_key("W    "+load_text,toggle_water)
 		wagon_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
+	if s.council.outings.boarded:
+		spring_seats = s.council.outings.roster
+		add_key("P    Passengers",visit_spring)
 	if s.council.iron.unlocked(s.council,part) and s.register.entries[0].train==s.council.LINES[s.council.iron.sponsor(part)]:
 		trial = preload("res://speed_trial.gd").new()
 		buttons.get_parent().add_child(trial)
@@ -505,6 +511,9 @@ func _notification(what):
 		crane.hold(false)
 
 func handle(event):
+	if spring_view:
+		if event is InputEventKey and event.pressed and not event.echo: spring_view.key(event.keycode)
+		return
 	if relay_panel and not junction and not relay_panel.sent:
 		if event is InputEventKey and event.pressed and not event.echo: relay_panel.key(event.keycode)
 		return
@@ -567,6 +576,7 @@ func handle(event):
 				if booking.windows: booking.visit(self)
 				else: look_ahead()
 			KEY_W: toggle_water()
+			KEY_P: visit_spring()
 			KEY_F:
 				if watching_water: toggle_water()
 				if scouting: return
@@ -584,6 +594,12 @@ func handle(event):
 			KEY_RIGHT: set_lever(Lever.COAST)
 			KEY_SPACE,KEY_DOWN: set_lever(Lever.BRAKE)
 
+func visit_spring():
+	if not spring_seats or spring_view or watching_water or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo: return
+	if crane and crane.raising: crane.hold(false)
+	spring_view = preload("res://spring_windows.gd").new()
+	spring_view.visit(self,spring_seats)
+
 func toggle_water():
 	if not game.water_wagon or not wagon_button: return
 	watching_water = not watching_water
@@ -600,6 +616,7 @@ func delegate():
 	else: finish()
 
 func finish():
+	if spring_view: spring_view.leave()
 	if watching_water: toggle_water()
 	if booking.windows: booking.windows.queue_free()
 	if crane:
@@ -706,6 +723,9 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if spring_view:
+		spring_view.wave(delta)
+		return game.journey
 	if relay_panel and not relay_panel.sent: return clock_at(metres)
 	if booking.windows:
 		if game.coach_shot>=0 or waiting>0.: booking.windows.wave(delta)

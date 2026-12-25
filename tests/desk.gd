@@ -32,6 +32,7 @@ const PROFILE_PREFIXES := [
 	"clock-", "cloth-", "return-", "signal-", "porch-", "supply-", "plate-"
 ]
 const PROFILE_VIEWS := [
+	"excursion-empty","excursion-party","excursion-seat","excursion-eco","excursion-ultra",
 	"extended-board", "clinic-tins-4", "school-tins-4",
 	"flats-view", "flats-water", "packing-3",
 	"postmark-guide", "postmark-seals", "freight-brands", "blend-pair", "blend-tiles",
