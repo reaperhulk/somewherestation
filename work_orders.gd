@@ -73,7 +73,7 @@ func page(ui):
 			var missing: String = c.quantities(c.missing(i))
 			var need := "Ready" if missing=="Ready" else "Need "+missing
 			var supplier: int = c.Bids.offer(c,i)
-			if supplier>=0: need = "Ready with "+c.NAMES[supplier]
+			if supplier>=0: need = "Ready with "+c.Bids.name_of(c,supplier)
 			var title: String = c.NAMES[i]+"    /    "+c.name_for(i)+"    •    "+need
 			var perk: String = c.PERKS[rank] if c.built.size()<8 else c.ENDINGS[c.home]
 			if c.built.size()<8: perk += "    •    "+c.Bids.TERMS[i]

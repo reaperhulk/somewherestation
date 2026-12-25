@@ -12,9 +12,35 @@ const Guide = preload("res://home_guide.gd")
 var source := -1
 var units := 0
 
+# The first two workshops sign one reciprocal contract. Its two
+# inputs buy two supplies, once per construction bill.
+const PACT := 3
+const SINGLE := ["iron","food","hand"]
+
+static func terms(sites: Array) -> String:
+	var a: int = sites[0]
+	var b: int = sites[1]
+	if a==b:
+		return "2 "+["iron","food","hands"][a]+" for 1 "+SINGLE[(a+1)%3]+" + 1 "+SINGLE[(a+2)%3]
+	return "1 "+SINGLE[a]+" + 1 "+SINGLE[b]+" for 2 "+["iron","food","hands"][3-a-b]
+
+static func name_of(c,who: int) -> String:
+	return c.NAMES[who] if who!=PACT else ("Guild" if c.built[0]==c.built[1] else "Co-op")
+
 static func bill(c,town: int,who: int,n: int) -> Array:
 	var price: Array = c.price(town)
 	if who==-1 and n==0: return price
+	if who==PACT:
+		if n!=1 or c.built.size()<2: return []
+		var a: int = c.built[0]
+		var b: int = c.built[1]
+		price[a] += 1
+		price[b] += 1
+		if a==b:
+			price[(a+1)%3] -= 1
+			price[(a+2)%3] -= 1
+		else: price[3-a-b] -= 2
+		return price if price.min()>=0 else []
 	if who not in range(3) or n<1 or n>c.built.count(who): return []
 	var replaced := (who+2)%3
 	if n>price[replaced]: return []
@@ -29,6 +55,12 @@ static func need(c,cost: Array) -> Array:
 
 static func offer(c,town: int) -> int:
 	var shortage: Array = c.missing(town)
+	if not shortage.max(): return -1
+	var deal := bill(c,town,PACT,1)
+	if deal and not need(c,deal).max(): return PACT
+	return local_offer(c,town,shortage)
+
+static func local_offer(c,town: int,shortage: Array) -> int:
 	if shortage.count(0)!=2: return -1
 	var who := (shortage.find(shortage.max())+1)%3
 	var cost := bill(c,town,who,shortage.max())
@@ -37,11 +69,17 @@ static func offer(c,town: int) -> int:
 func begin(ui):
 	var c = ui.s.council
 	source = offer(c,c.goal())
-	units = c.missing(c.goal()).max() if source>=0 else 0
+	units = 1 if source==PACT else c.missing(c.goal()).max() if source>=0 else 0
 	ui.open("works_bids")
 
 func select(ui,who: int):
 	var c = ui.s.council
+	if who==PACT:
+		if c.built.size()<2: return
+		source = -1 if source==PACT else PACT
+		units = int(source==PACT)
+		ui.open("works_bids")
+		return
 	var cap: int = mini(c.built.count(who),c.price(c.goal())[(who+2)%3])
 	if not cap: return
 	units = (units+1)%(cap+1) if source==who else 1
@@ -54,7 +92,7 @@ func key(ui,code: int):
 		source = -1
 		units = 0
 		ui.open("works_bids")
-	elif code in [KEY_1,KEY_2,KEY_3]: select(ui,code-KEY_1)
+	elif code in [KEY_1,KEY_2,KEY_3,KEY_4]: select(ui,code-KEY_1)
 
 func accept(ui):
 	var c = ui.s.council
@@ -79,9 +117,9 @@ func page(ui):
 	var c = s.council
 	var town: int = c.goal()
 	var cost := bill(c,town,source,units)
-	ui.sheet.add_theme_constant_override("separation",8)
+	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading(c.name_for(town)+"    /    Neighbours’ offers")
-	ui.copy("Each work allows one trade. Pick one town. Click again to add trades or reset. Pay only when you build.")
+	ui.copy("Pick one offer. Repeat a town to add trades. Pay only when you build.")
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	for i in 3:
@@ -100,7 +138,13 @@ func page(ui):
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.add_theme_constant_override("icon_max_width",238)
 		b.tooltip_text = LETTERS[i]
-	ui.copy(LETTERS[source] if source>=0 else "Standard construction uses the listed supplies. You can keep running trains while you decide.")
+	if c.built.size()>=2:
+		var pact := name_of(c,PACT)
+		ui.button(ui.sheet,"4    "+pact+"    /    "+terms(c.built)+"    •    Once per work",select.bind(ui,PACT),ui.RED if source==PACT else ui.INK)
+	if source==PACT:
+		var first: String = c.NAMES[c.built[0]]
+		ui.copy(first+"’s first two workshops share a purchasing fund." if c.built[0]==c.built[1] else first+" and "+c.NAMES[c.built[1]]+" pool their goods to bring supplies to "+c.NAMES[c.home]+".")
+	else: ui.copy(LETTERS[source] if source>=0 else "Standard construction uses the listed supplies. You can keep running trains while you decide.")
 	var table := GridContainer.new()
 	table.columns = 5
 	table.add_theme_constant_override("h_separation",36)

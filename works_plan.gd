@@ -94,7 +94,7 @@ func page(ui):
 	var v = forecast(c)
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Nine works    /    "+c.NAMES[base]+" railway")
-	ui.copy("Click a site or press 1–6 to switch towns. Each row ends at home.")
+	ui.copy("1–6 switch towns. First two sites set the trade    /    "+c.Bids.terms(draft))
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	for i in 3:

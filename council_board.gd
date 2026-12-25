@@ -123,8 +123,12 @@ func page(ui):
 			var reward: String = c.PERKS[n] if c.built.size()<8 else "Unlock "+c.ENDINGS[c.home]
 			var links: Array = c.letters.links(c,town)
 			reward += "    •    "+("Shared coach with "+", ".join(links) if links else c.orders.JOBS[town])
+			var detail := reward
+			if c.built.size()==1:
+				reward = ("Guild" if town==c.built[0] else "Co-op")+" for works 3–9    •    "+bids.terms(c.built+[town])
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
+			if c.built.size()==1: pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers."
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if Early.active(s): Early.board(ui)
 		elif not s.celebrated: ui.copy("Ride the first night train to open construction.")
@@ -145,7 +149,7 @@ func page(ui):
 		if c.built.size()<9:
 			var who: int = bids.offer(c,c.goal())
 			var offer := "Neighbours’ offers"
-			if who>=0: offer += "    •    Ready with "+c.NAMES[who]
+			if who>=0: offer += "    •    Ready with "+bids.name_of(c,who)
 			ui.button(ledger,offer,bids.begin.bind(ui),ui.RED if who>=0 else ui.GREEN)
 	ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
 
@@ -380,7 +384,7 @@ func sync(ui):
 				var who: int = bids.offer(c,c.goal())
 				if who>=0:
 					h.keys = [-10,h.keys.front()]
-					captions = ["Review "+c.NAMES[who]+" offer\n"+c.name_for(c.goal())+"    •    Ready with help\n"+bids.TERMS[who],captions.front()]
+					captions = ["Review "+bids.name_of(c,who)+" offer\n"+c.name_for(c.goal())+"    •    Ready with help\n"+(bids.terms(c.built) if who==bids.PACT else bids.TERMS[who]),captions.front()]
 			h.build_now.show()
 			if venue(s)>=0: h.build_now.text = "Build "+s.fair.VENUES[venue(s)]+"    $70"
 			elif not s.fair.opened and s.fair.ready(): h.build_now.text = "Open the valley fair"
