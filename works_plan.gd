@@ -97,14 +97,16 @@ func page(ui):
 	ui.label(ui.sheet,"Tour    /    "+c.NAMES[partner]+" first for freight    •    %d trains at best    •    +$%d per trip"%[trains,18-trains],17,ui.GREEN,true)
 	ui.copy("Guests follow the rows. New orders or a post clock can change the forecast.")
 	var table := GridContainer.new()
-	table.columns = 4
+	table.columns = 5
 	table.add_theme_constant_override("h_separation",22)
 	ui.sheet.add_child(table)
-	for title in ["Town","Works","Winter wagons","Spring parties per local"]:
+	for title in ["Town","Works","Trade per open work","Winter wagons","Spring parties per local"]:
 		ui.label(table,title,16,ui.GREEN,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for town in 3:
 		ui.label(table,c.NAMES[town],16,ui.INK,true)
 		ui.label(table,str(counts[town]),16,ui.INK)
+		var trades: int = draft.slice(0,8).count(town)
+		ui.label(table,c.Bids.TERMS[town] if trades else "None",16,ui.INK)
 		ui.label(table,str(v.winter.wagons(counts[town])),16,ui.INK)
 		ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
 	var shared := 0

@@ -23,6 +23,7 @@ run_suite chapters Chapter -- --integration
 run_suite town_plans "Town plans" -- --integration
 run_suite exchange Exchange -- --integration
 run_suite council Council -- --integration
+run_suite works_bids "Works bids" -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite home_guide "Home guide" -- --integration
 run_suite works_plan "Works plan" -- --integration

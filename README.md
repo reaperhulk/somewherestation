@@ -59,6 +59,24 @@ Only **Confirm permanent home** settles the railway. Your [first departure card]
 
 After settling, choose **Plan nine works** or **Edit nine works** in the council. [Completed sites stay fixed](docs/plan-progress.jpg). **Save building order** aims the depot’s suggestions at the next planned work and advances them after each opening. A different choice in Orders or Council replaces just the current site. You can change any future site for free.
 
+### Help with construction
+
+The first workplace you build in a town opens its offer. Each additional work there lets that town make one more trade on each later project. You can hire one town per building. Any supplies left over carry forward.
+
+| Town | Each trade | What changes |
+|---|---|---|
+| Red Bluff | Spend 2 more iron to save 1 hand | Marta lends screw jacks |
+| Cottonwood | Spend 2 more food to save 1 iron | Inés trades apples for rail |
+| Silver Bend | Spend 2 more hands to save 1 food | The company helps with the [harvest](docs/bids-harvest.jpg) |
+
+When you’re short and one town can cover the gap, [the depot](docs/bids-depot.jpg) offers **1** to review the bill or **2** to run a train. Open **Council → Neighbours’ offers** to compare costs at any time after your first work. Use **1–3** to choose a town. Repeat to increase its contribution. **X** restores the standard bill. Leaving the screen or postponing a puzzle spends nothing.
+
+For example, a [hiring hall](docs/bids-jacks.jpg) needs four iron, six food and seven hands as the fourth work. Two Red Bluff works let you build it with eight iron, six food and five hands. Check the next project at the foot of the bill before you commit. Using your last iron may mean another trip to the forge.
+
+Run `godot --headless -s tests/works_bids.gd -- --integration` to compare all 192 construction paths with and without help. With the fair already open and the first suggested train each time, accepting every offer that covers a shortage changed the supply trip count on 126 paths. Results ranged from four fewer to four more trips.
+
+### The post clock
+
 With a freight partner, open **Compare works** (later **Orders**) and choose [Run for the clock](docs/clock-race.jpg). Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.
 
 Open [Clock letter](docs/clock-letter.jpg) to read the reply and visit the clock in [Red Bluff](docs/exchange-0.jpg), [Cottonwood](docs/exchange-1.jpg) or [Silver Bend](docs/exchange-2.jpg). The paint comes from your freight partner. The clock reads 10:10 until you start Noon Bells. Then the red hour hand tracks the host town’s clock and stays at noon when the bells ring. On the closing tour, the two towns put their single-stop bookings on the two-stop train that connects them. Existing work orders keep their chosen routes. If no town earns a clock, the original timetable stands.

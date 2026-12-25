@@ -1,0 +1,131 @@
+extends RefCounted
+
+# A bid only changes the bill for one building. Nothing enters the player's
+# stores, so trades cannot be chained or used to mint supplies for other jobs.
+const TERMS := ["2 iron for 1 hand","2 food for 1 iron","2 hands for 1 food"]
+const LETTERS := [
+	"Marta can spare a pair of screw jacks. One worker can now lift a beam alone.",
+	"Inés found a scrap dealer who’ll take two crates of apples for a length of rail.",
+	"Mr. Bell offers two stagehands to pick a cart of produce before the matinee."
+]
+const Guide = preload("res://home_guide.gd")
+var source := -1
+var units := 0
+
+static func bill(c,town: int,who: int,n: int) -> Array:
+	var price: Array = c.price(town)
+	if who==-1 and n==0: return price
+	if who not in range(3) or n<1 or n>c.built.count(who): return []
+	var replaced := (who+2)%3
+	if n>price[replaced]: return []
+	price[who] += 2*n
+	price[replaced] -= n
+	return price
+
+static func need(c,cost: Array) -> Array:
+	var left := [0,0,0]
+	for i in 3: left[i] = maxi(0,cost[i]-c.stock[i])
+	return left
+
+static func offer(c,town: int) -> int:
+	var shortage: Array = c.missing(town)
+	if shortage.count(0)!=2: return -1
+	var who := (shortage.find(shortage.max())+1)%3
+	var cost := bill(c,town,who,shortage.max())
+	return who if cost and not need(c,cost).max() else -1
+
+func begin(ui):
+	var c = ui.s.council
+	source = offer(c,c.goal())
+	units = c.missing(c.goal()).max() if source>=0 else 0
+	ui.open("works_bids")
+
+func select(ui,who: int):
+	var c = ui.s.council
+	var cap: int = mini(c.built.count(who),c.price(c.goal())[(who+2)%3])
+	if not cap: return
+	units = (units+1)%(cap+1) if source==who else 1
+	source = who if units else -1
+	ui.open("works_bids")
+
+func key(ui,code: int):
+	if code==KEY_ESCAPE: ui.open("council")
+	elif code==KEY_X:
+		source = -1
+		units = 0
+		ui.open("works_bids")
+	elif code in [KEY_1,KEY_2,KEY_3]: select(ui,code-KEY_1)
+
+func accept(ui):
+	var c = ui.s.council
+	var cost := bill(c,c.goal(),source,units)
+	if not cost or need(c,cost).max(): return
+	ui.chapter.board.project(ui,c.goal(),source,units)
+
+# Mirror invest's next site and leftover stock without paying or touching the tour.
+static func next_work(c,cost: Array) -> String:
+	if c.built.size()>=8 or need(c,cost).max(): return ""
+	var future = c.get_script().new()
+	future.home = c.home
+	future.built = c.built.duplicate()
+	future.built.append(c.goal())
+	if c.sites: future.focus = c.sites[future.built.size()]
+	for i in 3: future.stock[i] = c.stock[i]-cost[i]
+	var town: int = future.goal()
+	return future.name_for(town)+"    •    "+future.quantities(future.missing(town))
+
+func page(ui):
+	var s = ui.s
+	var c = s.council
+	var town: int = c.goal()
+	var cost := bill(c,town,source,units)
+	ui.sheet.add_theme_constant_override("separation",8)
+	ui.heading(c.name_for(town)+"    /    Neighbours’ offers")
+	ui.copy("Each work allows one trade. Pick one town. Click again to add trades or reset. Pay only when you build.")
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	for i in 3:
+		var n: int = mini(c.built.count(i),c.price(town)[(i+2)%3])
+		var title: String = "%d    %s\n%s\n"%[i+1,c.NAMES[i],TERMS[i]]
+		title += ("%d of %d trades"%[units if source==i else 0,n]) if n else "Build here to unlock"
+		var b: Button = ui.button(row,title,select.bind(ui,i),ui.RED if source==i else ui.GREEN)
+		b.disabled = not n
+		b.custom_minimum_size.x = 262
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var photo := AtlasTexture.new()
+		photo.atlas = load("res://art/home_"+Guide.PHOTOS[i]+".jpg")
+		photo.region = Guide.CROPS[i]
+		b.icon = photo
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_constant_override("icon_max_width",238)
+		b.tooltip_text = LETTERS[i]
+	ui.copy(LETTERS[source] if source>=0 else "Standard construction uses the listed supplies. You can keep running trains while you decide.")
+	var table := GridContainer.new()
+	table.columns = 5
+	table.add_theme_constant_override("h_separation",36)
+	ui.sheet.add_child(table)
+	for title in ["Supply","In store","Standard","Your bill","After building"]:
+		ui.label(table,title,17,ui.INK,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var base: Array = c.price(town)
+	for i in 3:
+		var balance: int = c.stock[i]-cost[i]
+		ui.label(table,c.GOODS[i].capitalize(),17,ui.INK,true)
+		ui.label(table,str(c.stock[i]),17,ui.INK)
+		ui.label(table,str(base[i]),17,ui.INK)
+		ui.label(table,str(cost[i]),17,ui.GREEN,true)
+		ui.label(table,("%d left"%balance if balance>=0 else "Need %d"%-balance),17,ui.GREEN if balance>=0 else ui.RED,true)
+	var missing := need(c,cost)
+	var next := next_work(c,cost)
+	var note := "Still needed next    /    "+next if next else "Nothing is spent until you build."
+	if missing.max(): note = "Still needed    •    "+c.quantities(missing)
+	elif c.needs_fair(s): note = "Open the valley fair to begin the next round."
+	ui.label(ui.sheet,note,17,ui.RED,true)
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	ui.button(tools,"Esc    Council",ui.open.bind("council"),ui.INK)
+	ui.button(tools,"X    Standard bill",key.bind(ui,KEY_X),ui.INK)
+	var action: String = ui.chapter.board.job.TITLES[town] if c.needs_job(town) else "Build "+c.name_for(town)
+	var go: Button = ui.button(tools,action,accept.bind(ui),ui.RED)
+	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	go.disabled = missing.max()>0 or c.needs_fair(s) or not s.celebrated

@@ -91,10 +91,13 @@ func missing(town: int) -> Array:
 func needs_job(town: int) -> bool:
 	return built.count(town)%2==0
 
-func invest(s,town: int,job=null) -> bool:
-	if not s.celebrated or town not in options() or needs_fair(s) or missing(town).max()>0: return false
+const Bids = preload("res://works_bids.gd")
+
+func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
+	if not s.celebrated or town not in options() or needs_fair(s): return false
+	var cost := Bids.bill(self,town,source,units)
+	if not cost or Bids.need(self,cost).max(): return false
 	if needs_job(town) and (not job or job.town!=town or job.stage!=built.count(town)/2 or not job.solved()): return false
-	var cost := price(town)
 	for i in 3: stock[i] -= cost[i]
 	report = name_for(town)+" opened"
 	opening.clear()

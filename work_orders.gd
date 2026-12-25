@@ -72,8 +72,11 @@ func page(ui):
 			var rank: int = c.built.count(i)
 			var missing: String = c.quantities(c.missing(i))
 			var need := "Ready" if missing=="Ready" else "Need "+missing
+			var supplier: int = c.Bids.offer(c,i)
+			if supplier>=0: need = "Ready with "+c.NAMES[supplier]
 			var title: String = c.NAMES[i]+"    /    "+c.name_for(i)+"    •    "+need
 			var perk: String = c.PERKS[rank] if c.built.size()<8 else c.ENDINGS[c.home]
+			if c.built.size()<8: perk += "    •    "+c.Bids.TERMS[i]
 			ui.button(ui.sheet,title+"\n"+perk+"    •    "+JOBS[i]+" for "+shipment(i,rank).to_lower(),plan.bind(ui,i),ui.RED if i==c.goal() else ui.INK)
 	else: ui.copy("Every completed order earns $2 on future paid trips between those towns. Pickup jobs are still open after the last work.")
 	if count(c): ui.label(ui.sheet,"Orders waiting    /    Pick a workplace",18,ui.RED,true)

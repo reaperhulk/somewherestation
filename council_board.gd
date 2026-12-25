@@ -7,7 +7,9 @@ var planner := preload("res://works_plan.gd").new()
 var guide := preload("res://home_guide.gd").new()
 var job := preload("res://works_job.gd").new()
 
-func project(ui,town: int):
+var bids := preload("res://works_bids.gd").new()
+
+func project(ui,town: int,source := -1,units := 0):
 	var c = ui.s.council
 	if town not in c.options(): return
 	if c.goal()!=town:
@@ -15,14 +17,14 @@ func project(ui,town: int):
 		ui.game.store_progress()
 		ui.open("council")
 	elif c.needs_job(town):
-		job.start(town,c.built.count(town)/2)
+		job.start(town,c.built.count(town)/2,source,units)
 		ui.open("works_job")
-	else: complete(ui)
+	else: complete(ui,source,units)
 
-func complete(ui):
+func complete(ui,source := -1,units := 0):
 	var c = ui.s.council
 	var town: int = c.goal()
-	if town<0 or not c.invest(ui.s,town,job): return
+	if town<0 or not c.invest(ui.s,town,job,source,units): return
 	ui.game.play_effect(preload("res://audio/bell.wav"))
 	ui.game.build_shop(4)
 	visit(ui,town)
@@ -110,7 +112,14 @@ func page(ui):
 		var names := []
 		for i in 3:
 			names.append("%s  %d"%[s.TOWNS[i],c.built.count(i)])
-		ui.button(ui.sheet,"Works ledger    /    "+"    •    ".join(names),ui.open.bind("works_ledger"),ui.INK)
+		var ledger := HBoxContainer.new()
+		ui.sheet.add_child(ledger)
+		ui.button(ledger,"Works ledger    /    "+"    •    ".join(names),ui.open.bind("works_ledger"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.built.size()<9:
+			var who: int = bids.offer(c,c.goal())
+			var offer := "Neighbours’ offers"
+			if who>=0: offer += "    •    Ready with "+c.NAMES[who]
+			ui.button(ledger,offer,bids.begin.bind(ui),ui.RED if who>=0 else ui.GREEN)
 	ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
 
 func ledger(ui):
@@ -299,6 +308,11 @@ func sync(ui):
 				h.keys = [-4,h.keys.front()]
 				var perk: String = c.PERKS[c.built.count(town)] if c.built.size()<8 else c.ENDINGS[c.home]
 				captions = [task+"    /    "+c.NAMES[town]+"\n"+c.name_for(town)+"    •    Supplies ready\n"+perk+"    •    "+c.orders.JOBS[town],captions.front()]
+			elif c.built and c.built.size()<9 and not c.needs_fair(s) and not c.market.plan and not c.troupe.road.plan:
+				var who: int = bids.offer(c,c.goal())
+				if who>=0:
+					h.keys = [-10,h.keys.front()]
+					captions = ["Review "+c.NAMES[who]+" offer\n"+c.name_for(c.goal())+"    •    Ready with help\n"+bids.TERMS[who],captions.front()]
 			h.build_now.show()
 			if venue(s)>=0: h.build_now.text = "Build "+s.fair.VENUES[venue(s)]+"    $70"
 			elif not s.fair.opened and s.fair.ready(): h.build_now.text = "Open the valley fair"
@@ -338,6 +352,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-10: bids.begin(ui)
 	elif line==-9: ui.s.council.mail.key(ui,KEY_D)
 	elif line==-8: ui.open("autumn_mail")
 	elif line==-7: ui.open("water_trains")

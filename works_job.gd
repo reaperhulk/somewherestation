@@ -19,7 +19,12 @@ var note: Label
 var accept: Button
 var undo: Button
 
-func start(i: int,n: int):
+var supplier := -1
+var trades := 0
+
+func start(i: int,n: int,source := -1,units := 0):
+	supplier = source
+	trades = units
 	town = i
 	stage = n
 	selected = -1
@@ -103,7 +108,7 @@ func hint() -> Array:
 func page(ui):
 	var c = ui.s.council
 	ui.heading(PEOPLE[town]+"    /    "+TITLES[town])
-	ui.label(ui.sheet,c.name_for(town)+"    •    "+c.quantities(c.price(town)),18,ui.RED,true)
+	ui.label(ui.sheet,c.name_for(town)+"    •    "+c.quantities(c.Bids.bill(c,town,supplier,trades)),18,ui.RED,true)
 	if town==0:
 		ui.copy("Put both A cars on track A, both B cars on B and both C cars on C. Choose a track to pull its rightmost car, then a track to push it onto. Three cars fit on each track.")
 	elif town==1:
@@ -125,7 +130,7 @@ func page(ui):
 	undo = ui.button(row,"Undo",back)
 	ui.button(row,"Hint",show_hint)
 	ui.button(row,"Later",ui.open.bind("council"),ui.INK)
-	accept = ui.button(row,"Build "+c.name_for(town),ui.chapter.board.complete.bind(ui),ui.RED)
+	accept = ui.button(row,"Build "+c.name_for(town),ui.chapter.board.complete.bind(ui,supplier,trades),ui.RED)
 	accept.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	refresh()
 
