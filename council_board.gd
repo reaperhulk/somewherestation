@@ -23,13 +23,7 @@ func complete(ui):
 	if town<0 or not c.invest(ui.s,town,job): return
 	ui.game.play_effect(preload("res://audio/bell.wav"))
 	ui.game.build_shop(4)
-	ui.close()
-	ui.game.street_view()
-	ui.game.focus = Vector3(ui.game.Model.SHOP_X[town]+.45,[3.12,3.44,4.74][town],-1.04)
-	ui.game.distance = 5.4
-	ui.game.pitch = .18
-	ui.game.yaw = -.16
-	ui.game.update_view()
+	visit(ui,town)
 	ui.game.store_progress()
 
 func replay(ui):
@@ -115,7 +109,30 @@ func ledger(ui):
 		ui.label(ui.sheet,c.WORKS[town][n]+"    •    "+ui.s.TOWNS[town]+"    /    "+(c.PERKS[n] if index<8 else c.ENDINGS[c.home]),17,ui.GREEN,true)
 		ui.label(ui.sheet,c.STORY[town][n],15,ui.INK)
 		counts[town] += 1
-	ui.button(ui.sheet,"Back to the council",ui.open.bind("council"))
+	var visits := HBoxContainer.new()
+	ui.sheet.add_child(visits)
+	for i in 3:
+		if not counts[i]: continue
+		var b: Button = ui.button(visits,"Visit "+c.NAMES[i],visit.bind(ui,i))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(visits,"Back to the council",ui.open.bind("council"),ui.INK)
+
+func visit(ui,town: int):
+	var game = ui.game
+	var site = game.landmarks[town]
+	if not site: return
+	ui.close()
+	game.leave_porch()
+	game.reset_view()
+	game.focus = site.to_global([Vector3(0,1.51,.35),Vector3(0,1.61,.19),Vector3(0,1.99,.48)][town])
+	game.yaw = [.33,PI-.29,-.26][town]
+	game.pitch = [.27,.154,.22][town]
+	game.distance = [7.46,8.95,9.88][town]
+	game.visiting = town
+	game.visit_focus = game.focus
+	game.sign_press = Vector2.INF
+	game.update_view()
+	ui.chapter.sync()
 
 func inventory(c) -> String:
 	return ("%d iron    %d food    %d hand"%c.stock)+("" if c.stock[2]==1 else "s")
@@ -234,6 +251,9 @@ func sync(ui):
 				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor
 				h.build_now.text = "Tour timetable"
 			else: h.build_now.text = "Closing tour    /    %d of %d"%[c.finale,c.itinerary().size()]
+	var site: int = ui.game.visiting
+	if site>=0 and c.orders.ready(c,site):
+		ui.instruction.text = "Order    •    Click sign or press Return"
 	for i in 2:
 		h.shunts[i].hide()
 		h.trains[i].get_parent().visible = i<captions.size()

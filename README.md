@@ -47,7 +47,17 @@ Open **Council** for [all six services](docs/home-board.jpg). Single stops suppl
 
 Each round funds two projects outside your home, then one at home. Concentrate both investments in one town to reach its advanced works or spread the benefits across both lines. The opening of the fair is required before round two. Carry two loads to each venue, build it for $70 and bring two groups of guests. The same trains collect council supplies. Choose **Open the valley fair** when everyone has arrived.
 
-Every other project in each town begins with a job. [Sort cars with Marta](docs/forge-shunt.jpg), [turn the irrigation gates with Inés](docs/nursery.jpg) or [arrange Mr. Bell’s concert](docs/set-playbill.jpg). Choose by number or click. **H** suggests a move and **Z** undoes it. **Later** puts the supplies back at your disposal. Only the final build spends them. [Brass emblems](docs/valley-crests.jpg) mark each town’s works on Main Street. Open **Works ledger** to read what people did with the investment.
+Every other project in each town begins with a job. [Sort cars with Marta](docs/forge-shunt.jpg), [turn the irrigation gates with Inés](docs/nursery.jpg) or [arrange Mr. Bell’s concert](docs/set-playbill.jpg). Choose by number or click. **H** suggests a move and **Z** undoes it. **Later** puts the supplies back at your disposal. Only the final build spends them. [Brass emblems](docs/valley-crests.jpg) mark each town’s works on Main Street. The camera takes you to the building when construction ends. Open **Council → Works ledger** to revisit a town. Click its sign or press **Return** in the close-up to see the oldest unfilled order there. Choosing a destination sets up the run. The trade partner becomes permanent when you complete the delivery.
+
+| Town | First investment | Six investments |
+| --- | --- | --- |
+| Red Bluff | [Switch forge](docs/landmark-0-1.jpg) beside the freight dock | [Canyon exchange](docs/landmark-0-6.jpg) with a steel canopy and twin stacks |
+| Cottonwood | [Packing shed](docs/landmark-1-1.jpg) behind the platform | [Valley granary](docs/landmark-1-6.jpg) with a market awning and two grain bins |
+| Silver Bend | [Hiring hall](docs/landmark-2-1.jpg) at the bandstand | [Grand theatre](docs/landmark-2-6.jpg) with side boxes and a cupola |
+
+The last column shows three different railways. Only one neighbour can reach six works in a single campaign. Each town’s building grows from the projects already recorded in your save.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/landmarks.gd -- --integration --pictures --all --profile` on a Vulkan display to capture all 18 stages. In Linux software Vulkan each sixth stage took one more visible draw call than its first stage in the same close-up. With the HUD hidden, full frame draw calls including shadows were 48/54/67 at Red Bluff, 34/42/43 at Cottonwood and 42/49/68 at Silver Bend on Eco/Balanced/Ultra. These figures measure rendering work. Mac frame rates still need hardware measurements.
 
 ### Work orders
 

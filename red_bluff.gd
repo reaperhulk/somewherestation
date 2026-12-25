@@ -246,6 +246,7 @@ func ground(terrain, model):
 		if absf(Vector2(minf(x+28.,0.),z).length()-5.5)<1. or (absf(x+24.)<4. and z>0.) or (absf(x+24.)<6.54 and z<0. and z> -4.): continue
 		var size := brush.rng.randf_range(.24,.73)
 		if x< -34.18 and absf(z)<2.85: z += 3.*signf(z)
+		if absf(x+18.56)<1.67 and absf(z-2.4)<1.53: continue
 		if absf(x-Ortega.SITE.x+1.98)<.41 and absf(z-2.69)<.42: continue
 		if absf(x-Ortega.SITE.x)<1.61 and z>0. and z<3.68: continue
 		brush.plant(Vector3(x,height(terrain,x,z)-.05,z),size,size,[2,4,5,2,3][i%5])

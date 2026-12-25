@@ -42,6 +42,7 @@ func height(v, x: float, z: float) -> float:
 	hills *= smoothstep(1.,2.4,margin(x,z))
 	# Grade the boarding platform, its end steps and the path behind the benches.
 	if z>5.: hills *= smoothstep(0.,1.8,maxf(absf(x-23.7)-4.1,z-8.))
+	if z>7.: hills *= smoothstep(0.,.87,maxf(absf(x-23.7)-2.16,absf(z-9.08)-1.12))
 	var y := hills*(1.34+1.23*n)*smoothstep(1.5,3.,bank)-.012
 	y -= 1.68*(1.-smoothstep(.68,1.82,bank))
 	return lerpf(v.elevation(16.,z),y,smoothstep(16.,18.4,x))
@@ -121,6 +122,7 @@ func build(quality: int):
 		var r := brush.rng.randf_range(.21,.65)
 		if absf(x-23.7)<4.05 and z>5.7 and z<8.: continue
 		if absf(x-22.7)<3.34 and z>2.12 and z<4.68: continue
+		if absf(x-23.7)<2.36 and z>=8. and z<10.34: continue
 		# Keep the school's rear landing clear without changing later rolls.
 		if absf(x-23.72)<1.56 and z< -2.2 and z> -4.01: z = -4.01
 		brush.plant(Vector3(x,y-.042,z),r,r,1 if y< -.15 else [2,4,5,2,3][i%5])

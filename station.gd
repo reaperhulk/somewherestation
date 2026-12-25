@@ -1216,6 +1216,28 @@ func act(i):
 	refresh()
 	return store_progress()
 
+const CivicWorks = preload("res://civic_works.gd")
+var landmarks := [null,null,null]
+var visiting := -1
+var visit_focus := Vector3.ZERO
+var sign_press := Vector2.INF
+
+func order_at_site() -> bool:
+	return visiting>=0 and desk.page=="" and desk.chapter.visible and not moving and not follow and service.council.orders.ready(service.council,visiting)
+
+func build_landmarks():
+	for i in 3:
+		var count: int = service.council.built.count(i)
+		if landmarks[i]:
+			if landmarks[i].level==count: continue
+			landmarks[i].free()
+			landmarks[i] = null
+		if count:
+			var work := CivicWorks.new()
+			work.build(i,count)
+			add_child(work)
+			landmarks[i] = work
+
 func build_shop(level: int):
 	# Keep the completed street in one set of batches as the town grows.
 	if street:
@@ -1230,6 +1252,7 @@ func build_shop(level: int):
 	if level<4 and service.town_lamps:
 		shop.street_lamps(service.lamp_mask())
 	if level==4:
+		build_landmarks()
 		shop.council_crests(service.council)
 		shop.stage_prizes(service.council.troupe.road.bills)
 		shop.noon_bells(service.council.clocks)
@@ -1851,6 +1874,13 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if order_at_site():
+			var down_at := sign_press
+			sign_press = Vector2.INF
+			if landmarks[visiting].hit_sign(camera,event.position):
+				if event.pressed: sign_press = event.position
+				elif down_at.distance_to(event.position)<5.: service.council.orders.offer(desk,visiting)
+				return
 		if desk.page=="" and at_porch() and paper_porch.loads==7:
 			var start := paper_porch.pressed
 			paper_porch.pressed = Vector2.INF
@@ -1947,6 +1977,9 @@ func _unhandled_input(event):
 				KEY_BRACKETRIGHT: shelf_room.read_book(desk,desk.volume+1)
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
 					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
+			return
+		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and order_at_site():
+			service.council.orders.offer(desk,visiting)
 			return
 		if desk.page=="" and at_porch() and event.keycode==KEY_B and paper_porch.volumes and not event.alt_pressed and not event.shift_pressed:
 			service.register.proof.press.copy_61.room.read_book(desk,-1)
@@ -3829,6 +3862,10 @@ func fit_drivers():
 const DEPOT_OBSTRUCTION := AABB(Vector3(-4.65,.30,2.2),Vector3(6.85,2.55,4.0))
 
 func update_view():
+	if visiting>=0 and (moving or follow or not focus.is_equal_approx(visit_focus) or distance>17.):
+		visiting = -1
+		sign_press = Vector2.INF
+		desk.chapter.sync()
 	# Leave stationary stock alone while the windmill and steam animate.
 	var train_changed := journey != last_journey
 	if train_changed:
