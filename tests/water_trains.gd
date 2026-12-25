@@ -31,7 +31,65 @@ func sweep():
 	print("Summer water ",count," schedules, ",totals.min()," to ",totals.max()," trains")
 	assert(count==1152 and totals.min()>=16)
 
+func check_wagons():
+	for n in range(1,14):
+		var car = preload("res://water_wagon.gd").new()
+		car.build(n,0,n==1)
+		assert(car.get_child_count()==2 and car.centers.size()==n)
+		for a in car.centers:
+			assert(abs(a.x+.215)+.174<1.29 and abs(a.z)+.174<.44)
+			for b in car.centers:
+				if a!=b: assert(a.distance_to(b)>.347)
+		car.free()
+
+func clear_curves():
+	var closest := INF
+	# Mail and Flyer use the western and eastern curves respectively.
+	var limited: Curve3D = game.Through.alignment(game.path,game.bluff.section,game.east.route)
+	for curve: Curve3D in [game.bluff.route,game.east.route,game.bend_stop.route,limited]:
+		var length := curve.get_baked_length()
+		for tick in ceili(length*10):
+			var van := curve.sample_baked_with_rotation(tick*.1,true).rotated_local(Vector3.UP,-PI/2)
+			var car := curve.sample_baked_with_rotation(fposmod(tick*.1-game.WaterWagon.GAP,length),true).rotated_local(Vector3.UP,-PI/2)
+			var axis := (car.origin-van.origin).normalized()
+			var gap := (car.origin-van.origin).length()
+			for body in [car,van]:
+				gap -= 1.7*absf(axis.dot(body.basis.x))+.65*absf(axis.dot(body.basis.z))
+			closest = minf(closest,gap)
+	print("Closest wagon deck clearance ",closest)
+	assert(closest>.02)
+
+func take_water(amount: int,metered: bool):
+	var cab = game.driver
+	for i in 300:
+		if not cab.junction: break
+		game._process(.05)
+	var car = game.water_wagon
+	assert(car and car.count==amount and car.metered==metered)
+	assert(is_equal_approx(cab.thrust,1.65/(1.06+.017*amount)))
+	case_key(KEY_W)
+	assert(cab.watching_water and not cab.dairy and not cab.seed_button.visible)
+	await capture("water-coupled-%d"%amount)
+	for tick in 2500:
+		if cab.metres>19.: break
+		game._process(.04)
+	await capture("water-rolling-%d"%amount)
+	for tick in 2500:
+		if not game.driver: break
+		if cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
+			case_key(KEY_SPACE)
+		game._process(1./30.)
+	assert(not game.driver and ui.s.register.entries[0].charges.has("Smooth stop"))
+	assert(ui.s.register.entries[0].charges["Water wagon"]==amount)
+	for tick in 1600:
+		game._process(.06)
+		if not game.moving: break
+	assert(not game.water_wagon and game.coach_shot==-1)
+	assert(reload_game(ui.s).register.entries[0].charges["Water wagon"]==amount)
+	if metered: assert(is_equal_approx(car.turn,TAU))
+
 func run():
+	check_wagons()
 	if not render: sweep()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
@@ -55,6 +113,7 @@ func run():
 	assert(w.available(c))
 	game.build_shop(4)
 	game.refresh()
+	clear_curves()
 	ui.open("council")
 	await capture("summer-council")
 	press("Summer water")
@@ -77,10 +136,7 @@ func run():
 			var line: int = w.line(c,w.hint)
 			case_key(KEY_1+w.hint%4)
 			assert(game.driver)
-			case_key(KEY_ESCAPE)
-			for tick in 1600:
-				game._process(.06)
-				if not game.driver and not game.moving: break
+			await take_water(10,false)
 			assert(w.runs==1 and s.register.entries[0].train==c.LINES[line])
 			assert(ui.chapter.keys.front()==-7)
 			case_key(KEY_1)
@@ -90,10 +146,7 @@ func run():
 			await capture("summer-valve")
 			case_key(KEY_M)
 			assert(game.driver)
-			case_key(KEY_ESCAPE)
-			for tick in 1600:
-				game._process(.06)
-				if not game.driver and not game.moving: break
+			await take_water(1,true)
 			assert(w.tanks==[0,1,0,12])
 			metered = true
 			ui.open("water_trains")
@@ -120,10 +173,41 @@ func run():
 	press("Cottonwood    /    Replay")
 	assert(w.job==1 and not w.prior and w.gold[1])
 	ui.close()
-	for move in [13,7]:
+	w.pending = 13
+	dispatch(s,1)
+	game.refresh()
+	ui.open("water_trains")
+	w.drive(ui,4)
+	assert(game.driver and game.driver.junction)
+	# The Red Bluff switch should leave a town-to-town shipment behind.
+	game.driver.choose(1)
+	case_key(KEY_ESCAPE)
+	for tick in 1600:
+		game._process(.06)
+		assert(not game.water_wagon)
+		if not game.moving and not game.driver: break
+	assert(w.runs==1 and w.pending==-1)
+	ui.open("water_trains")
+	w.drive(ui,4)
+	var cab = game.driver
+	for tick in 3200:
+		if not game.driver: break
+		if cab.booking.paused:
+			assert(not s.register.entries[0].charges.has("Water wagon"))
+			case_key(KEY_ESCAPE)
+		elif not cab.junction and cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
+			case_key(KEY_SPACE)
+		game._process(1./30.)
+	assert(s.register.entries[0].charges["Water wagon"]==7)
+	assert(s.register.entries[0].charges["Smooth stop"]==8)
+	for tick in 1600:
+		game._process(.06)
+		if not game.moving: break
+	assert(w.tanks==[7,3,0,3] and not game.water_wagon)
+	for move in [1,7]:
 		w.pending = move
-		dispatch(s,1)
-	assert(w.tanks==w.START and reload_game(s).council.water.runs==2)
+		dispatch(s,w.line(c,move))
+	assert(w.tanks==w.START and reload_game(s).council.water.runs==4)
 	while w.job>=0:
 		w.pending = w.search(w.tanks,w.goal)[w.goal][1]
 		dispatch(s,w.line(c,w.pending))

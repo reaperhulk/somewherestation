@@ -111,6 +111,10 @@ Finish all three winter deliveries and one spring outing. Open **Council → Sum
 
 On the [tank board](docs/summer-source.jpg) click a source and then a destination, or press **1–4** for each end. A local links the depot with a town. A through train connects two towns. The water moves on dispatch when the train takes the correct branch. It pours until the source runs dry or the destination fills. Match the gold levels in all four tanks. **Z** cancels a source selection. **H** [suggests a shortest next transfer](docs/summer-hint.jpg) from your current levels. You can always bring water back to the depot.
 
+On a water run, press **W** or click the barrel count to [follow the fifth car](docs/water-rolling-10.jpg). Press **W** again to return to the engine. The wagon carries the booked number of casks, painted rails in the destination’s colors and a [red handwheel on metered trips](docs/water-coupled-1.jpg). The pump wheel turns at the station. The wagon comes off at the depot.
+
+A heavy wagon takes longer to accelerate and brake. The stopping diamond accounts for the load and any engine fittings. Brake on gold at the last stop for $1 per barrel on top of the usual tip. The water transfer is already secured once the train takes the right branch. Handing the train to the crew still delivers it. Seed scattering, peaches and ice cream are available on ordinary trips.
+
 Your first town keeps a [metered local](docs/summer-valve.jpg). Select that town or the depot and press **M** to carry just one barrel between them when a normal transfer would move more. The first town earns $5 extra per paid freight booking and each later town earns $2. Meet the shortest train count for another $2 per freight booking at that town. [Read the replies](docs/summer-finish.jpg) and replay any completed job under its original rules. The first job uses no metering on replay. Longer runs keep your best score.
 
 ### Spring excursions

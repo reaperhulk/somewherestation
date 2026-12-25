@@ -64,6 +64,8 @@ var survey_staffed := false
 var survey: Node3D
 
 var cars := []
+const WaterWagon = preload("res://water_wagon.gd")
+var water_wagon: WaterWagon
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
 var desk_voices: Array[AudioStreamPlayer] = []
@@ -1146,6 +1148,9 @@ func act(i):
 	var lines: int = service.wire.active()
 	var winter = service.council.winter
 	var planned: int = winter.plan.front() if i==3 and winter.plan and service.council.finished() else -1
+	var water = service.council.water
+	var transfer: int = water.pending if i==3 and water.job>=0 else -1
+	var before: Array = water.tanks
 	var previous_routes: int = service.show.finished
 	var previous_bills: int = service.council.troupe.road.bills.size()
 	var winding: int = service.council.clocks.active if service.council.finished() else -1
@@ -1162,6 +1167,12 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
+		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
+			var amount: int = before[(transfer%16)/4]-water.step(before,transfer)[(transfer%16)/4]
+			water_wagon = WaterWagon.new()
+			water_wagon.build(amount,transfer%4,transfer>=16)
+			add_child(water_wagon)
+			last_journey = -1.
 		if not exchange_clock: build_exchange_clock()
 		var badges: Array = service.council.outings.boarded
 		if badges!=party.badges: party.prepare(loading[0].request,loading[0].visitor,false,-1,badges)
@@ -3775,6 +3786,8 @@ func position_train():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
+	if water_wagon:
+		water_wagon.place(line,PARKED-CAR_OFFSETS[3]+progress,journey*branch.duration-branch.arrival,cars[3].transform)
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
 	if west and bluff.juniper and bluff.party:
 		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
@@ -4000,7 +4013,12 @@ func update_view():
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var view_distance := distance
-	if driver and driver.booking.visiting:
+	if driver and driver.watching_water and water_wagon and not driver.booking.visiting:
+		focus = water_wagon.transform*Vector3(0,1.,0)
+		heading = water_wagon.rotation.y+.32
+		elevation = .49
+		view_distance = 4.73
+	elif driver and driver.booking.visiting:
 		focus = cars[2].transform*Vector3(.76,1.47,.54)
 		heading = cars[2].rotation.y
 		elevation = .025
@@ -4423,6 +4441,9 @@ func _process(delta):
 				bluff.stand.west = false
 			journey = 0
 			moving = false
+			if water_wagon:
+				water_wagon.queue_free()
+				water_wagon = null
 			service.seats.roadside = -1
 			if service.mail_open:
 				scenery.show_mail(service.replies_count(),service.postmarks.mask,service.postmarks.rounds.stars())
