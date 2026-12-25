@@ -482,10 +482,10 @@ Run `godot --headless -s tests/council.gd -- --integration --compare-partners` t
 
 | Home | Trips through the closing tour | Pairs with different trip counts | Largest difference |
 |---|---:|---:|---:|
-| Red Bluff | 50–60 | 55 of 64 | 7 |
-| Cottonwood | 51–57 | 45 of 64 | 3 |
-| Silver Bend | 44–54 | 49 of 64 | 5 |
+| Red Bluff | 51–61 | 55 of 64 | 8 |
+| Cottonwood | 52–58 | 43 of 64 | 3 |
+| Silver Bend | 45–55 | 46 of 64 | 5 |
 
-Both strategies reached the finale on every path. The figures measure how the new supplies affect routing under one dispatch rule. They cannot tell us whether players understand the trade or enjoy the drive. In a playtest, ask players which train they expect to use more before they choose a partner. Watch whether they use a second order to strengthen that route or fill a different shortage. Silver Bend deserves particular attention because it already has the shortest campaign.
+Both strategies reached the finale on every path. The figures include both supply bonuses and the effect of using the chosen trade routes on the closing timetable. Routes freeze when the ninth work opens so that later orders never invalidate a plan or a record. They cannot tell us whether players understand the trade or enjoy the drive. In a playtest, ask players which train they expect to use more before they choose a partner. Watch whether they use a second order to strengthen that route or fill a different shortage. Silver Bend deserves particular attention because it already has the shortest campaign.
 
 The separate work order integration test drives through success and failure in each cab, checks stock and fare changes, and reloads the trade network. The additional scripted sweep exercised 18 workplace variants across the three towns.

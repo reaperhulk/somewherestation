@@ -94,7 +94,10 @@ func _get_tooltip(p: Vector2) -> String:
 	var i := cell(p)
 	if i<0: return ""
 	var call: Array = t.queues[i/9][i%9]
-	return c.NAMES[call[0]]+"    /    "+c.WORKS[call[1]][call[2]]+"    /    "+t.load_name(i/9,i%9)
+	var partner := ""
+	if call[2]<t.linked[call[1]]:
+		partner = "\nTrade partner    /    "+c.NAMES[c.orders.sent[call[1]][call[2]]]
+	return c.NAMES[call[0]]+"    /    "+c.WORKS[call[1]][call[2]]+"    /    "+t.load_name(i/9,i%9)+partner
 
 func hover(i: int):
 	if i==active: return
@@ -125,7 +128,10 @@ func _draw():
 		var pos := origin(i)
 		var shade := USED if col<t.cursor[row] else (GOLD if col<at[row] else (RED if col==at[row] else GREEN))
 		draw_rect(Rect2(pos,Vector2(PITCH-5,HEIGHT-5)),shade)
-		if selected==t.queues[row][col][0]:
+		var call: Array = t.queues[row][col]
+		if call[2]<t.linked[call[1]]:
+			draw_circle(pos+Vector2(PITCH-12,7),3,INK if col<at[row] else GOLD)
+		if selected==call[0]:
 			draw_rect(Rect2(pos+Vector2(3,45),Vector2(PITCH-11,3)),Color.WHITE)
 	for row in 2:
 		draw_string(ui.title_font,Vector2(1,row*HEIGHT+31),["1   Coach","2   Freight"][row],HORIZONTAL_ALIGNMENT_LEFT,LEFT,17,INK)

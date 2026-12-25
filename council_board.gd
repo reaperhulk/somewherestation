@@ -54,7 +54,8 @@ func timetable(ui,c):
 	var t = c.tour
 	t.prepare(c)
 	ui.heading(c.ENDINGS[c.home])
-	ui.copy("Guests follow opening order. Freight starts at "+c.NAMES[t.queues[1][0][1]]+". Click Add or press 1 or 2 to plan. Each shared train earns $1 per future paid trip. Click gold to revise. Drive when ready.")
+	var guide := "Dots mark trade routes. Hover for partners." if t.linked.max() else "Guests follow opening order. Freight starts at "+str(c.NAMES[t.queues[1][0][1]])+"."
+	ui.copy(guide+" Click Add or press 1 or 2 to plan. Each shared train earns $1 per future paid trip. Click gold to revise. Drive when ready.")
 	preload("res://tour_board.gd").new().setup(ui)
 
 func page(ui):

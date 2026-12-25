@@ -102,7 +102,7 @@ func details(ui):
 	ui.copy(c.STORY[town][rank])
 	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
 	ui.copy(BRIEF[town]+" Then brake on gold at the main stop. Missing a cue or handing over to the crew keeps the order open.")
-	ui.copy("Choose a permanent trade partner. The new service starts after delivery.")
+	ui.copy("Choose a permanent trade partner. This line will carry the workplace’s guests and freight on the closing tour." if c.built.size()<9 else "Choose a permanent trade partner. The closing timetable is already printed.")
 	for other in 3:
 		if town==other: continue
 		var line := corridor(c,town,other)

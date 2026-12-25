@@ -34,6 +34,9 @@ func letter(c) -> String:
 
 const ABBR := ["Bluff","C’wood","Bend","Limited","Canyon","Flyer"]
 var legacy := false
+# Per-town prefixes of the order book when the ninth work opened.
+# Orders are fulfilled in sequence. Later deliveries cannot move booked trains.
+var linked := [0,0,0]
 var queues := [[],[]]
 var cursor := [0,0]
 var runs := []
@@ -50,6 +53,8 @@ func prepare(c):
 		var rank: int = lots[town].size()
 		var peer: int = partner if town==c.home else c.home
 		var line: int = town if rank%2==0 else c.MASK.find((1<<town)|(1<<peer))
+		if rank<linked[town]:
+			line = c.orders.corridor(c,town,c.orders.sent[town][rank])
 		var call := [line,town,rank]
 		queues[0].append(call)
 		lots[town].append(call)
@@ -144,8 +149,14 @@ func replay(history: Variant) -> Array:
 
 func restore(c,data: Variant):
 	if c.built.size()!=9: return
+	if data is Array and data.size()==4 and data[3] is Array and data[3].size()==3:
+		var valid := true
+		for i in 3:
+			var n = data[3][i]
+			if not n is int or n<0 or n>c.orders.sent[i].size(): valid = false
+		if valid: linked = data[3].duplicate()
 	prepare(c)
-	if not data is Array or data.size() not in [2,3]:
+	if not data is Array or data.size() not in [2,3,4]:
 		legacy = data==null and c.finale>0
 		return
 	var at := replay(data[0])
@@ -155,7 +166,7 @@ func restore(c,data: Variant):
 	cursor = at
 	runs = data[0].duplicate()
 	record = data[1].duplicate()
-	if data.size()==3 and data[2] is Array and data[2].size()<=18 and replay(runs+data[2]):
+	if data.size()>=3 and data[2] is Array and data[2].size()<=18 and replay(runs+data[2]):
 		plan = data[2].duplicate()
 	if cursor==[9,9] and (not record or runs.size()<record.size()): record = runs.duplicate()
 	c.finale = runs.size()

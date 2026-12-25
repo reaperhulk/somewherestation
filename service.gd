@@ -752,7 +752,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if bells.awards or bells.active>=0:
 			data.set_value("station","town_clocks",[bells.awards,bells.repeat,bells.active,bells.routes,bells.jewels])
 		if council.built.size()==9 and not council.tour.legacy:
-			data.set_value("station","closing_tour",[council.tour.runs,council.tour.record,council.tour.plan])
+			data.set_value("station","closing_tour",[council.tour.runs,council.tour.record,council.tour.plan,council.tour.linked])
 		if council.home==2: data.set_value("station","troupe",[council.troupe.cast,council.troupe.shows])
 		data.set_value("station","platform_letters",council.letters.choices)
 	data.set_value("station","store_orders",store_orders)
@@ -1130,8 +1130,8 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
-	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
+	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.letters.restore(self,data.get_value("station","platform_letters",[]))

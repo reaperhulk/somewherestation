@@ -90,6 +90,8 @@ func invest(s,town: int,job=null) -> bool:
 	for i in 3: stock[i] -= cost[i]
 	report = name_for(town)+" opened"
 	built.append(town)
+	if built.size()==9:
+		for i in 3: tour.linked[i] = orders.sent[i].size()
 	focus = -1
 	return true
 

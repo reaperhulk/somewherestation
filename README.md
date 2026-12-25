@@ -63,7 +63,7 @@ A delivery gives two supplies from the partner immediately. Every future two-sto
 
 ### The closing tour
 
-After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach picks up guests in the order their works opened. Freight starts with your most developed neighbour. Ties go to the first neighbour you backed. The first two home loads follow, then the other neighbour’s goods. The last home delivery is for the celebration. Hover over any ticket to see which workplace sent it.
+After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach picks up guests in the order their works opened. Freight starts with your most developed neighbour. Ties go to the first neighbour you backed. The first two home loads follow, then the other neighbour’s goods. The last home delivery is for the celebration. The ninth work locks in the routes. Each order delivered before then puts both the guests and the goods from that workplace on its partner line. [Dots mark these tickets](docs/partner-tour.jpg). Hover to see the workplace and its partner. Later deliveries earn fares and leave the printed timetable intact.
 
 [Plan a few departures or the entire tour](docs/pencilled-tour.jpg) without advancing the day. Click a red **Add** ticket or press **1** for coach and **2** for freight. Matching tickets on the two rows get the same gold departure number. Hover to underline every ticket for that service. Watch how the best possible finish changes as you plan. **H** asks the dispatcher about the next unplanned departure. Click a gold ticket to revise from that departure onward, **Z** to undo one or **X** to clear the plan.
 
