@@ -57,7 +57,7 @@ func run():
 			game._process(.05)
 		var cab = game.driver
 		assert(game.water_wagon and cab.line)
-		cab.toggle_water()
+		cab.toggle_wagon()
 		var line = cab.line
 		var shots := [0.,.28,.54,.81,1.]
 		for k in shots.size():
@@ -66,7 +66,7 @@ func run():
 			for tier in [1,0,2]:
 				if tier!=1 and "--balanced-only" in OS.get_cmdline_user_args(): continue
 				await compare("wagon-%d-%d-%d"%[town,k,tier],tier)
-		cab.toggle_water()
+		cab.toggle_wagon()
 		assert(game.shadow_range==game.ShadowRange.VALLEY)
 		cab.delegate()
 		game.journey = .99999

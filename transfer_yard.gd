@@ -68,6 +68,17 @@ func forecast(c,town: int) -> Array:
 	revised.prepare(v)
 	return [plain,revised.remaining([0,0])]
 
+func inspect(ui):
+	var g = ui.game
+	ui.close()
+	g.leave_porch()
+	g.reset_view()
+	g.focus = g.transfer_car.transform*Vector3(0,1.04,0)
+	g.yaw = g.transfer_car.rotation.y+.32
+	g.pitch = .53
+	g.distance = 4.73*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
+	g.update_view()
+
 func page(ui):
 	var c = ui.s.council
 	ui.heading("Transfer yard    /    "+("Choose a junction" if host<0 else c.NAMES[host]))
@@ -101,6 +112,8 @@ func page(ui):
 			bld.disabled = cost>ui.s.funds
 		else:
 			ui.label(ui.sheet,"Waiting    /    %d %s from %s"%[n,c.GOODS[origin],c.NAMES[origin]] if origin>=0 else "No wagon waiting    /    Start with either through train",17,ui.RED,true)
+			if origin>=0 and ui.game.transfer_car:
+				ui.button(ui.sheet,"Inspect wagon    /    W during the ride    •    Gold at the last stop earns +1",inspect.bind(ui),ui.INK)
 			var tools := HBoxContainer.new()
 			ui.sheet.add_child(tools)
 			for line in [first,second,town]:

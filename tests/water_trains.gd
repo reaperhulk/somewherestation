@@ -78,7 +78,7 @@ func take_water(amount: int,metered: bool):
 	assert(car and car.count==amount and car.metered==metered)
 	assert(is_equal_approx(cab.thrust,1.65/(1.06+.017*amount)))
 	case_key(KEY_W)
-	assert(cab.watching_water and not cab.dairy and not cab.seed_button.visible)
+	assert(cab.watching_wagon and not cab.dairy and not cab.seed_button.visible)
 	var original: int = cab.direct
 	cab.direct = 1
 	cab.instruments()

@@ -64,8 +64,12 @@ var survey_staffed := false
 var survey: Node3D
 
 var cars := []
+const Flatcar = preload("res://flatcar.gd")
 const WaterWagon = preload("res://water_wagon.gd")
 var water_wagon: WaterWagon
+const TransferCar = preload("res://transfer_car.gd")
+var transfer_car: TransferCar
+
 var mechanism := preload("res://motion.gd").new()
 var sounds := AudioStreamPlayer.new()
 var desk_voices: Array[AudioStreamPlayer] = []
@@ -1141,6 +1145,23 @@ func west_view():
 	yaw = -.23
 	update_view()
 
+func tail_car() -> Flatcar:
+	return water_wagon if water_wagon else transfer_car
+
+func stage_transfer(town: int):
+	var amount: int = service.council.built.count(service.council.yard.host)
+	if transfer_car:
+		if transfer_car.origin==town and transfer_car.count==amount: return
+		transfer_car.free()
+		transfer_car = null
+	if town<0: return
+	transfer_car = TransferCar.new()
+	transfer_car.build(town,amount)
+	add_child(transfer_car)
+	# The inspector can open in the same frame as a delivery or restore.
+	transfer_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)
+	last_journey = -1.
+
 func act(i):
 	var pledge: int = service.district.pledge
 	var volumes: int = service.almanac.volumes()
@@ -1148,6 +1169,7 @@ func act(i):
 	var lines: int = service.wire.active()
 	var winter = service.council.winter
 	var planned: int = winter.plan.front() if i==3 and winter.plan and service.council.finished() else -1
+	var staged: int = service.council.yard.origin
 	var irrigation: bool = service.council.ditch.pending>=0
 	var water = service.council.ditch if irrigation else service.council.water
 	var transfer: int = water.pending if i==3 and water.job>=0 else -1
@@ -1168,6 +1190,10 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
+		# Only the service that collected a waiting load changes its origin.
+		# Test the actual dispatch, since the points can override the booking.
+		if transfer_car or staged>=0:
+			stage_transfer(staged if staged!=service.council.yard.origin else -1)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
 			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]
@@ -1412,7 +1438,7 @@ func frame_shadows():
 	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
-	elif driver and driver.watching_water and water_wagon and not driver.booking.visiting:
+	elif driver and driver.watching_wagon and tail_car() and not driver.booking.visiting:
 		zone = ShadowRange.WORKS
 	elif at_night_office() and pitch>=.15 and absf(angle_difference(yaw,night_office.ANGLE[night_office.host]))<.25:
 		zone = ShadowRange.PLATFORM
@@ -1620,6 +1646,8 @@ var wire_lamps
 var headgate
 
 func refresh():
+	if not moving and (transfer_car or service.council.yard.origin>=0):
+		stage_transfer(service.council.yard.origin)
 	var ditch = service.council.ditch
 	if not moving and ditch.hub>=0 and (not headgate or not headgate.matches(ditch)):
 		if headgate: headgate.free()
@@ -3883,8 +3911,10 @@ func position_train():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
-	if water_wagon:
-		water_wagon.place(line,PARKED-CAR_OFFSETS[3]+progress,journey*branch.duration-branch.arrival,cars[3].transform)
+	if water_wagon or transfer_car:
+		tail_car().place(line,PARKED-CAR_OFFSETS[3]+progress,journey*branch.duration-branch.arrival if branch else 0.,cars[3].transform)
+	if transfer_car and transfer_car.arms:
+		transfer_car.greet(progress,camera.position)
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
 	if west and bluff.juniper and bluff.party:
 		bluff.party.arrival(journey*bluff.duration-bluff.arrival)
@@ -4022,9 +4052,9 @@ func fit_drivers():
 	for i in range(2,4):
 		var axles: Vector3 = cars[i].transform*Vector3(0,0.42,0)
 		cars[i].fit_trucks((camera.position-axles).dot(camera.basis.z)-1.5,pixels_at_unit_depth)
-	if water_wagon:
-		var tank: Vector3 = water_wagon.transform*Vector3(0,.8,0)
-		water_wagon.select_detail((camera.position-tank).dot(camera.basis.z)-1.85,pixels_at_unit_depth)
+	if water_wagon or transfer_car:
+		var tank: Vector3 = tail_car().transform*Vector3(0,.8,0)
+		tail_car().select_detail((camera.position-tank).dot(camera.basis.z)-1.85,pixels_at_unit_depth)
 
 # Include the overhang, porch posts and their lamps. The platform edge
 # and boardwalk stay in place when the depot lifts away.
@@ -4114,9 +4144,9 @@ func update_view():
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var view_distance := distance
-	if driver and driver.watching_water and water_wagon and not driver.booking.visiting:
-		focus = water_wagon.transform*Vector3(0,1.,0)
-		heading = water_wagon.rotation.y+.32
+	if driver and driver.watching_wagon and tail_car() and not driver.booking.visiting:
+		focus = tail_car().transform*Vector3(0,1.,0)
+		heading = tail_car().rotation.y+.32
 		elevation = .49+.39*smoothstep(3.,8.,-focus.z)
 		view_distance = 4.73
 	elif driver and driver.booking.visiting:

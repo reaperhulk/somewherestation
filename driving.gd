@@ -45,7 +45,7 @@ var crane: MailCrane
 var automatic := false
 var second_town := ""
 var second_leg := false
-var watching_water := false
+var watching_wagon := false
 var wagon_button: Button
 var winter_pair := false
 var winter_first := false
@@ -286,9 +286,9 @@ func launch():
 		return
 	if selected==2 or direct<0 or destination!=game.service.TOWNS[direct]: direct = -1
 	line = game.branch_line()
-	if game.water_wagon:
+	if game.tail_car():
 		# Same tractive force and brakes acting on the heavier consist.
-		var mass: float = 1.06+.017*game.water_wagon.count
+		var mass: float = game.transfer_car.weight() if game.transfer_car else 1.06+.017*game.water_wagon.count
 		thrust /= mass
 		resistance /= mass
 	winter_pair = selected==2 and planned>=3 and game.service.register.entries[0].train==council.LINES[planned] and winter.supplied.size()<3
@@ -352,9 +352,8 @@ func launch():
 		order.begin(self,order_from,order_to)
 		offset_top = -230
 		if order_from==2: add_key("X    Whistle",sound_call,game.desk.RED)
-	if game.water_wagon:
-		var load_text: String = s.council.water.barrels(game.water_wagon.count)
-		add_key("W    "+load_text,toggle_water)
+	if game.tail_car():
+		add_key("W    "+wagon_title(),toggle_wagon)
 		wagon_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	if s.council.outings.boarded:
@@ -577,10 +576,10 @@ func handle(event):
 			KEY_V:
 				if booking.windows: booking.visit(self)
 				else: look_ahead()
-			KEY_W: toggle_water()
+			KEY_W: toggle_wagon()
 			KEY_P: visit_spring()
 			KEY_F:
-				if watching_water: toggle_water()
+				if watching_wagon: toggle_wagon()
 				if scouting: return
 				if event.shift_pressed: game.coach_view()
 				elif game.coach_shot>=0:
@@ -597,16 +596,22 @@ func handle(event):
 			KEY_SPACE,KEY_DOWN: set_lever(Lever.BRAKE)
 
 func visit_spring():
-	if not spring_seats or spring_view or watching_water or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo: return
+	if not spring_seats or spring_view or watching_wagon or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo: return
 	if crane and crane.raising: crane.hold(false)
 	spring_view = preload("res://spring_windows.gd").new()
 	spring_view.visit(self,spring_seats)
 
-func toggle_water():
-	if not game.water_wagon or not wagon_button: return
-	watching_water = not watching_water
-	wagon_button.text = "W    Engine" if watching_water else "W    "+game.service.council.water.barrels(game.water_wagon.count)
-	if watching_water: game.coach_view(0)
+func wagon_title() -> String:
+	if game.transfer_car: return game.transfer_car.title()
+	return game.service.council.water.barrels(game.water_wagon.count)
+
+func toggle_wagon():
+	if not game.tail_car() or not wagon_button: return
+	watching_wagon = not watching_wagon
+	wagon_button.text = "W    Engine" if watching_wagon else "W    "+wagon_title()
+	if watching_wagon:
+		game.coach_view(0)
+		if game.transfer_car: instruments()
 	else:
 		game.engine_view()
 		game.update_view()
@@ -619,7 +624,7 @@ func delegate():
 
 func finish():
 	if spring_view: spring_view.leave()
-	if watching_water: toggle_water()
+	if watching_wagon: toggle_wagon()
 	if booking.windows: booking.windows.queue_free()
 	if crane:
 		crane.clear()
@@ -875,6 +880,10 @@ func advance(delta: float) -> float:
 				charges["Water wagon"] = bonus_pay
 				s.funds += bonus_pay
 				s.register.entries[0].notes.append("Water wagon    •    Smooth delivery    +$%d"%bonus_pay)
+			if game.transfer_car and (second_leg or selected!=2):
+				var supply: int = game.transfer_car.origin
+				s.council.stock[supply] += 1
+				s.register.entries[0].notes.append("Yard delivery    •    Smooth stop    +1 "+game.transfer_car.SINGLE[supply])
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
 			game.store_progress()
@@ -892,6 +901,7 @@ func advance(delta: float) -> float:
 		game.stop_report = "Smooth stop    +$%d"%tip if second_leg and bonus else result
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()
+		if precise and game.transfer_car: game.stop_report += "    •    Yard +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
 		game.desk.instruction.text = game.stop_report
 		return end
@@ -960,6 +970,9 @@ func instruments():
 		var amount: int = game.water_wagon.count
 		var reward := "    •    +$%d for water"%amount if second_leg or selected!=2 else ""
 		label.text = game.service.council.water.barrels(amount)+"    /    Brake on gold at "+destination+reward
+	if game.transfer_car and aim>4. and (speed>0. or lever==Lever.POWER):
+		var reward := "    •    Gold earns +1" if second_leg or selected!=2 else "    •    Gold at the last stop earns +1"
+		label.text = destination+"    /    "+wagon_title()+reward
 	if winter_crew and aim>4.:
 		label.text = destination+("    /    Brake on gold for a free shunt" if second_leg else "    /    Crew covers this stop for the shunt")
 	elif winter_pair and aim>4. and (not second_leg or winter_first):
@@ -985,6 +998,8 @@ func instruments():
 		elif dairy.fraction<1. and aim>3.:
 			label.text = "Ice cream cart    /    "+ingredient+"    •    ↑ Power or → Coast in green"
 		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
+	if game.transfer_car and watching_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
+		label.text = wagon_title()+"    •    Final stop on gold earns +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
 	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
 		var venue: String = game.service.fair.VENUES[direct]
 		if game.water_wagon:

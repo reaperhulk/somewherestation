@@ -87,6 +87,12 @@ From the third work through the eighth, open [Council → Transfer yard](docs/ju
 
 For example, build two works and a yard in Cottonwood. Run the Limited to [leave iron from Red Bluff](docs/junction-waiting.jpg). The Flyer collects two extra iron and leaves a wagon of hands from Silver Bend. Take the Limited back for two extra hands, or run the Cottonwood local to collect without replacing the wagon. Repeating a line never stacks wagons. Trains away from the yard leave it alone. The amount you collect grows with the number of works at the junction.
 
+Open **Council → [town] yard → [Inspect wagon](docs/car-offer.jpg)** to [look over the waiting load](docs/car-inspect.jpg). Pick a train marked **Collect wagon**. If you change the points and miss the junction, the wagon stays behind. Press **W** to switch between the engine and the wagon during the ride.
+
+Allow more room to brake with a full car. For equal loads, [Red Bluff iron](docs/car-load-0.jpg) takes the longest to stop, followed by [Cottonwood apples](docs/car-load-1.jpg) and the [Silver Bend crew](docs/car-wave.jpg). Stop on gold at the **last** platform to add one extra unit of that supply to the council store. An ordinary delivery still brings in the whole load.
+
+Run `godot --headless -s tests/transfer_car.gd -- --integration` to check all 18 loads, rerouting, clearance and the saved delivery bonus. At a distance the wagon drops 1,472 triangles of running gear and fittings before any further distance culling. That measures geometry, not Mac frame time.
+
 On the [closing tour](docs/junction-tour.jpg), the first two works at the junction each provide a transfer ticket. When two different services call there, **1 / BOTH** spends a ticket to put the freight on the coach train. **2 / SOLO** sends freight ahead and keeps the ticket. Matching services travel together for free. [Ask the dispatcher](docs/junction-solo.jpg) to see when waiting can save a train. Replaying the tour renews the tickets.
 
 In winter, the yard crew covers the first stop on both through routes. Stop on gold at the second platform to earn a free local shunt. The same help from a shared coach still applies on other routes.
