@@ -66,6 +66,16 @@ func run():
 		if game.driver: case_key(KEY_ESCAPE)
 		game._process(42.)
 		assert(not game.driver and not game.moving)
+		if trip==0:
+			assert(ui.WireVisit.latest(s)==5 and ui.site_button.visible)
+			case_key(KEY_V,true)
+			assert(game.site_work.index==5)
+			case_key(KEY_ENTER)
+			case_key(KEY_ENTER)
+			case_key(KEY_3)
+			assert(ui.page=="orchard" and not game.site_work)
+			ui.close()
+		elif trip==1: assert(ui.WireVisit.latest(s)==-1)
 	if render:
 		await process_frame
 		await RenderingServer.frame_post_draw

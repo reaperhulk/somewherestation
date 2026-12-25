@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D stone : repeat_enable, filter_linear_mipmap;
+// Each fountain shares the stone mesh but carries its own freight mark.
+instance uniform int pipe_mark = -1;
 varying vec3 local_p;
 varying flat float kind;
 void vertex() {
@@ -19,6 +21,28 @@ void fragment() {
 			float d = tile.x+tile.y;
 			ALBEDO = mix(ALBEDO,vec3(.91,.55,.17),1.-smoothstep(.29,.34,d));
 			ALBEDO = mix(ALBEDO,vec3(.82,.69,.44),smoothstep(.435,.48,max(tile.x,tile.y)));
+			if (pipe_mark>=0) {
+				// Repeat Ramón’s stamp across every third tile.
+				vec2 p = vec2(fract(UV.x*16.)-.5,UV.y-.5);
+				p.x *= 3.;
+				float aa = clamp(.6*fwidth(UV.x)*48.,.012,.18);
+				float glaze = 1.-smoothstep(.42-aa,.42+aa,max(abs(p.x),abs(p.y)));
+				float symbol;
+				vec3 dye;
+				if (pipe_mark==0) {
+					float body = length((p-vec2(.069,0.))*vec2(.74,1.))-.194;
+					float tail = max(abs(p.x+.241)-.116,abs(p.y)+.68*(p.x+.135)-.04);
+					symbol = min(body,tail);
+					dye = mix(vec3(.013,.14,.33),vec3(1.,.83,.38),1.-smoothstep(.03,.047+aa,length(p-vec2(.186,.055))));
+				} else {
+					float head = max(-p.x+.04,abs(p.y)+.85*p.x-.3);
+					float stem = max(abs(p.y)-.063,abs(p.x+.114)-.21);
+					symbol = min(head,stem);
+					dye = vec3(.51,.048,.014);
+				}
+				vec3 stamp = mix(vec3(.98,.76,.39),dye,1.-smoothstep(-aa,aa,symbol));
+				ALBEDO = mix(ALBEDO,stamp,glaze*(1.-smoothstep(.09,.18,aa)));
+			}
 			ROUGHNESS = .34;
 		}
 	} else {

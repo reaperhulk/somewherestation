@@ -368,6 +368,12 @@ The local named the next town on the pass button, leaving the player to remember
 
 The Linux test pauses with both flags ahead, cancels without moving, picks the second flag by clicking Ramón, then takes the reverse booking and intervenes during the crew approach. Inspect the sightline after new trackside construction. The first camera angle hid the saplings behind two timber posts. Ask players to build the fountain and see whether they choose the stage road unaided and notice the new passenger story at the stop.
 
+## Seeing what the local built
+
+A route chosen at the valley fork could build the fountain, but the visit shortcut recognized only one day-two local ticket. A player could miss the brothers, their reply and the paper boat. A positive completion date on the last split local now identifies a roadside pickup. A delivery that finishes an earlier order carries a negative date and cannot claim the pickup.
+
+Ramón copies the chosen pipe mark onto the fountain tiles. The visit previews both designs on the real fountain and offers the boat after the reply. The Linux check cancels a preview, returns to keep the fish, reaches the first landing and reloads the saved choices. The reverse ticket checks that the ordinary delivery and the pickup lead to the correct visitor. Watch whether players find Shift V after returning to the depot, and whether they recognize the mark on a later trip.
+
 ## Next playtest
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.

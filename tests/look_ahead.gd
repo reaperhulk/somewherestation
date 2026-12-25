@@ -67,11 +67,58 @@ func run():
 		if not trip: await capture("look-fountain")
 		case_key(KEY_ESCAPE)
 		game._process(35.)
+		if not trip: await visit_ramon()
+		else: assert(ui.WireVisit.latest(s)==8)
 	if render:
 		await process_frame
 		await RenderingServer.frame_post_draw
+		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 		await process_frame
 	game.free()
 	await create_timer(.35).timeout
 	print("Look ahead tests passed")
 	quit()
+
+func visit_ramon():
+	var s = ui.s
+	var day: int = s.day
+	var cash: int = s.funds
+	assert(ui.WireVisit.latest(s)==7 and ui.site_button.visible)
+	case_key(KEY_V,true)
+	assert(game.site_work.index==7 and game.site_work.question==0)
+	case_key(KEY_2)
+	case_key(KEY_ENTER)
+	assert(game.site_work.question==1)
+	var pool_tiles = game.bend_stop.town.fountain
+	if render: assert(pool_tiles.get_instance_shader_parameter("pipe_mark")==0)
+	await capture("pipe-fish")
+	case_key(KEY_2)
+	if render: assert(pool_tiles.get_instance_shader_parameter("pipe_mark")==1)
+	await capture("pipe-arrow")
+	case_key(KEY_ESCAPE)
+	assert(not game.site_work and s.tags.choices[7]<0 and s.seats.choices[7]<0)
+	if render: assert(pool_tiles.get_instance_shader_parameter("pipe_mark")==-1)
+	ui.site_button.pressed.emit()
+	case_key(KEY_2)
+	case_key(KEY_ENTER)
+	case_key(KEY_1)
+	case_key(KEY_ENTER)
+	assert(ui.HomeNote.ready(s,7) and game.site_work.question<0)
+	if render: assert(pool_tiles.get_instance_shader_parameter("pipe_mark")==0)
+	await capture("pipe-reply")
+	case_key(KEY_3)
+	var pool = game.site_work
+	assert(pool and pool.get_script()==preload("res://fountain_visit.gd"))
+	pool.set_process(false)
+	case_key(KEY_H)
+	case_key(KEY_ENTER)
+	pool._process(2.8)
+	assert(s.boat_ports==1)
+	case_key(KEY_ESCAPE)
+	assert(not game.site_work and game.bend_stop.boat.visible and s.day==day and s.funds==cash)
+	var slot := "user://pipe-mark-%d.cfg"%OS.get_process_id()
+	assert(s.save_game(slot,1)==OK)
+	var copy = preload("res://service.gd").new()
+	assert(copy.try_restore(slot)==1 and ui.WireVisit.latest(copy)==7)
+	assert(copy.tags.choices[7]==0 and copy.seats.choices[7]==1 and copy.boat_ports==1)
+	DirAccess.remove_absolute(slot)

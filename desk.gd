@@ -2757,6 +2757,7 @@ func mark_tag(pick: int):
 	if page!="freight_tag" or not s.tags.choose(s,tag_index,pick): return
 	if tag_index==0 and (game.survey or game.bluff): game.SiteWork.install(game,0)
 	if tag_index==3 and game.cottonwood and game.cottonwood.stage>0: game.SiteWork.install(game,3)
+	if tag_index==7 and game.bend_stop: game.bend_stop.paint_pool(pick)
 	if tag_index==4 and game.cottonwood: game.cottonwood.settle(s,game.evening)
 	if tag_index==1 and game.bluff: game.bluff.settle_home(s,game.evening)
 	game.desk_sound(game.CHECK_MARK if pick==0 else game.LOOP_MARK)

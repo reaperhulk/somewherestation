@@ -404,6 +404,11 @@ func check_signs(model, rows: Array, boards: Array):
 				else: straps.append(roundi(data.a))
 			elif id in [50,51]:
 				luggage.append(id)
+			elif id==model.BOOT:
+				# The wooden boots share the sign batch. Their soles sit
+				# close to the platform, with room to stand on a coach step.
+				var sole := batch.get_instance_transform(i)
+				assert(sole.basis.z.length()<.25 and sole.basis.y.length()<.11)
 			elif id>=model.SIGN:
 				assert(batch.mesh.material.get_shader_parameter("signs")==preload("res://art/signs.png"))
 				found.append(4+id-model.TICKETS if id>=model.TICKETS else id-model.SIGN)

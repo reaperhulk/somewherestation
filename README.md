@@ -164,6 +164,14 @@ Try a second run after picking up Marta’s stakes. Book Mr. Bell’s band for S
 
 Only local drives with different towns and a fresh half of a request get these stops. An existing half still waits for its matching ticket. Taking a branch for a lamp and running the local for a pickup can lead to different building plans. A missed flag leaves the ordinary deliveries intact.
 
+### From the local to the fountain
+
+When a local pickup completes a second or third town stamp, look for **Shift V** after returning to the depot. Visit before booking again. The shortcut survives a reload. Edith’s visit needs the western line and her printing press.
+
+Try Inés in the coach and water pipes in the boxcar once the school and bandstand open. Take **3** at the valley fork, then **V** followed by **Right Arrow** to look past the wagon to Ramón. Whistle with **Space**. After the train returns, press **Shift V**. Help Ramón find water, then compare the [blue fish](docs/pipe-fish.jpg) and [red arrow](docs/pipe-arrow.jpg) on the fountain. **Esc** restores the old tiles. **Return** keeps both answers and the new paint. If you marked the pipe during the ride, the fountain already wears that design.
+
+From [Ramón’s reply](docs/pipe-reply.jpg), **3** lets you sail his paper boat. After other visits, the same key opens the school sewing lesson, orchard book or Dr. Chen’s birds when available. You can leave the train parked for all of these.
+
 ### The depot ice cream cart
 
 A town with three stamps can supply the depot. Take **Drive** to Red Bluff for honey, Cottonwood for cream or Silver Bend for ice. A through service can bring supplies from both stops. On the local the freight ticket sets the ingredient, and flag pickups take priority.

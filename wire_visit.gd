@@ -1,19 +1,19 @@
 extends "res://site_work.gd"
 
-# A same-day stamp on a split western train identifies the pickup.
+# A same-day stamp on a split local or western train identifies the pickup.
 # Ordinary split waybills carry negative completion dates.
 static func latest(s) -> int:
 	if not s.register.entries or s.done: return -1
 	var entry: Dictionary = s.register.entries[0]
 	if entry.day!=s.day-1 or entry.pair[0]==entry.pair[1]: return -1
-	if entry.get("train")=="local":
-		# A day-two roadside pickup completes the second stamp on that date.
-		if entry.day!=2 or entry.pair!=[1,0]: return -1
-	elif s.level<2 or entry.get("train")!="west": return -1
+	if entry.get("train")!="local" and (s.level<2 or entry.get("train")!="west"): return -1
 	for town in entry.pair:
 		var stage: int = s.stamps[town]
-		if stage>=2 and s.charter.dates[town*3+stage-1]==entry.day:
-			return town*3+stage-1
+		if stage<2: continue
+		var i: int = town*3+stage-1
+		# Edith’s press is installed when the western line opens.
+		if i==2 and s.level<2: continue
+		if s.charter.dates[i]==entry.day: return i
 	return -1
 
 var heading: Label
@@ -91,8 +91,17 @@ func ask():
 		if index==1: game.ortega_tile_view()
 		keep_button.text = "Return    Back to the railway"
 		back_button.hide()
-		if index==4 or (index==1 and not s.rain.planted):
-			options[0].text = "3    Sew the window shades" if index==4 else "3    Split the rainwater"
+		var activity := ""
+		match index:
+			1:
+				if not s.rain.planted: activity = "Split the rainwater"
+			4: activity = "Sew the window shades"
+			5: activity = "Visit the orchard"
+			7: activity = "Sail Ramón’s boat"
+			8:
+				if s.birds.unlocked(s): activity = "Dr. Chen’s birds"
+		if activity:
+			options[0].text = "3    "+activity
 			options[0].modulate = Color.WHITE
 			options[0].pressed.disconnect(try_on.bind(0))
 			options[0].pressed.connect(lesson)
@@ -107,6 +116,7 @@ func ask():
 	try_on(0)
 
 func clear_preview():
+	if index==7: game.bend_stop.paint_pool(game.service.tags.choices[7])
 	if sample:
 		sample.free()
 		sample = null
@@ -140,6 +150,12 @@ func try_on(n: int):
 			game.distance = 8.7
 			game.pitch = .37
 			game.yaw = -.33
+	elif index==7 and question==1:
+		game.bend_stop.paint_pool(n)
+		game.focus = game.bend_stop.town.fountain.position+Vector3(0,.38,.99)
+		game.distance = 1.56
+		game.pitch = .155
+		game.yaw = -.08
 	elif index==2:
 		game.bluff.pull_press()
 	elif index==4 and question==1:
@@ -163,17 +179,27 @@ func advance():
 		if s.tags.choices[index]<0: s.tags.choose(s,index,answers[1])
 		if index==1: game.west_land().settle_home(s,game.evening)
 		if index==4: game.cottonwood.settle(s,game.evening)
+		if index==7: game.bend_stop.paint_pool(s.tags.choices[7])
 		game.store_progress()
 		game.desk_sound(game.CHECK_MARK)
 		scene()
 	ask()
 
 func lesson():
-	if index==4 and question<0:
+	if question>=0: return
+	if index==7:
+		leave(false)
+		game.FountainVisit.open_pool(game.desk)
+		return
+	if index==5 or (index==8 and game.service.birds.unlocked(game.service)):
+		leave(false)
+		game.desk.open("orchard" if index==5 else "birds")
+		return
+	if index==4:
 		leave(false)
 		preload("res://sewing_class.gd").open(game)
 		return
-	if index!=1 or question>=0 or game.service.rain.planted: return
+	if index!=1 or game.service.rain.planted: return
 	leave(false)
 	game.desk.water_porch()
 

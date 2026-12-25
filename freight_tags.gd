@@ -31,7 +31,7 @@ const TAGS := [
 	 "A spare drumstick","A length of cane",
 	 "Mr. Bell hands the stick to a girl on the steps. She brings the band in on the very first beat.",
 	 "The youngest player cuts a whistle from the cane. A quail answers from the arroyo."],
-	["Ramón wants a mark on the pipe that goes nearest the spring. Which mark shall we paint?",
+	["Ramón will copy the mark on the spring pipe onto the fountain tiles. Which shall we paint?",
 	 "A blue fish","A little arrow",
 	 "A boy follows the fish uphill. Ramón gives him the first drink from the new line.",
 	 "Ramón copies the arrow on every bend. You can follow the water all the way to the square."],

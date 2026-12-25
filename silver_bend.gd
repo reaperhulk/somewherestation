@@ -94,6 +94,10 @@ func place_boat(s):
 
 var peaches: Node3D
 
+func paint_pool(choice: int):
+	if town and town.fountain:
+		town.fountain.set_instance_shader_parameter("pipe_mark",choice)
+
 func settle(s, dusk: float):
 	place_boat(s)
 	if s.rain.harvest and not peaches:
@@ -130,6 +134,7 @@ func settle(s, dusk: float):
 	town = Plaza.new()
 	add_child(town)
 	town.populate(stage,waiting,guests)
+	paint_pool(s.tags.choices[7])
 	if boat: town.watch_pool(boat.position)
 	town.display_score(s.concert)
 	light_windows(dusk)
