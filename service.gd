@@ -384,6 +384,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var postage := council.mail.fee(passenger,freight)
 		tickets += postage
 		if postage and receipt!=null: receipt["Night mail"] = postage
+	if district.pledge<0 and album.selected<0 and council.ditch.hub>=0:
+		var extra := council.ditch.fee(freight)
+		tickets += extra
+		if extra and receipt!=null: receipt["Acequia"] = extra
 	if district.pledge<0 and album.selected<0 and council.water.served:
 		var extra := council.water.fee(freight)
 		tickets += extra
@@ -800,6 +804,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","work_orders",council.orders.sent)
 		if council.outings.host>=0 or council.outings.sponsor>=0:
 			data.set_value("station","excursions",council.outings.pack())
+		if council.ditch.hub>=0:
+			data.set_value("station","acequia",council.ditch.pack())
 		if council.midnight.visits:
 			data.set_value("station","midnight_wire",[council.midnight.visits,council.midnight.gold])
 		if council.mail.job>=0 or council.mail.delivered:
@@ -1206,6 +1212,7 @@ func try_restore(path: String) -> int:
 	council.water.restore(council,data.get_value("station","summer_water",[]))
 	council.mail.restore(council,data.get_value("station","autumn_mail",[]))
 	council.midnight.restore(council,data.get_value("station","midnight_wire",[]))
+	council.ditch.restore(council,data.get_value("station","acequia",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.troupe.road.restore(council,data.get_value("station","road_show",[]))

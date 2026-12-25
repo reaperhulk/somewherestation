@@ -38,6 +38,7 @@ var outings := preload("res://excursions.gd").new()
 var dispatcher := preload("res://seasonal_crew.gd").new()
 var midnight := preload("res://midnight_wire.gd").new()
 var mail := preload("res://autumn_mail.gd").new()
+var ditch := preload("res://acequia.gd").new()
 var water := preload("res://water_trains.gd").new()
 var winter := preload("res://winter_freight.gd").new()
 var clocks := preload("res://town_clocks.gd").new()
@@ -182,6 +183,7 @@ func arrive(s, train: String, notes: Array):
 		else: outings.arrive(self,line,notes)
 		if outings.host<0: winter.held = 0
 		water.arrive(self,line,notes)
+		ditch.arrive(self,line,notes)
 		mail.arrive(self,line,notes)
 		return
 	outings.boarded = []
@@ -317,6 +319,9 @@ func season_title() -> String:
 	if outings.host>=0: return outings.EVENTS[outings.host]+"    •    %d trains run"%outings.history.size()
 	if water.job>=0: return water.JOBS[water.job]
 	if mail.job>=0: return mail.JOBS[mail.job]
+	if midnight.available(self) and ditch.unlocked(self):
+		if ditch.job>=0: return ditch.PROJECTS[ditch.job/3][ditch.job%3]
+		return "The acequia    •    %d of 9 projects"%ditch.count()
 	if midnight.available(self): return "Midnight wire    •    %d of 9 lamps"%midnight.visits.size()
 	if mail.delivered.size()==3: return "Spring excursions    •    %d of 3 for Midnight wire"%outings.count()
 	if mail.unlocked(self): return "Autumn mail    •    %d of 3"%mail.delivered.size()

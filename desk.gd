@@ -1003,6 +1003,7 @@ func open(which: String):
 		"midnight_wire": s.council.midnight.page(self)
 		"autumn_mail": s.council.mail.page(self)
 		"water_trains": s.council.water.page(self)
+		"acequia": s.council.ditch.page(self)
 		"town_clocks": s.council.clocks.page(self)
 		"road_show": s.council.troupe.road.page(self)
 		"troupe": s.council.troupe.page(self)
@@ -1777,7 +1778,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+		if page in ["acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
 			for cell in item.get_children():
 				if cell is Button and not cell.disabled: choices.append(cell)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())
@@ -1799,6 +1800,8 @@ func open(which: String):
 		return
 	if page=="autumn_mail" and s.council.mail.hint>=0 and s.council.mail.job>=0:
 		sheet.find_child("MailHint",true,false).grab_focus()
+	elif page=="acequia" and s.council.ditch.job>=0 and s.council.ditch.source>=0:
+		sheet.find_child("TransferFocus",true,false).grab_focus()
 	elif page=="water_trains" and s.council.water.source>=0:
 		sheet.find_child("TransferFocus",true,false).grab_focus()
 	elif page=="line_stories":

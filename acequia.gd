@@ -1,0 +1,280 @@
+extends "res://water_trains.gd"
+
+const PROJECTS := [
+	["The brick kiln","The school garden","The cottonwoods"],
+	["A fire cistern","The gristmill","The washhouse"],
+	["Bridge mortar","A peach nursery","The river walk"]
+]
+const REPLIES := [
+	["Marta stamps the first red brick with the date.","The children take home radishes with the leaves still on.","The saplings throw their first shade across the stage door."],
+	["The bucket line reaches the forge in half the time.","Inés grinds a sack of corn for every family on the ditch.","Clean sheets fly like signal flags above the river."],
+	["The last arch holds. The masons take the first train across.","Inés sends a peach stone home with every passenger.","Mr. Bell leads a procession down the shaded bank."]
+]
+var hub := -1
+var candidate := -1
+var gate := -1
+var best := [0,0,0,0,0,0,0,0,0]
+var targets := []
+var depths := []
+var outlets := []
+
+func unlocked(c) -> bool:
+	return c.midnight.visits.size()==9
+
+func price(c,town: int) -> int:
+	return 420-40*c.built.count(town)
+
+func count() -> int:
+	return 9-best.count(0)
+
+func fee(town: int) -> int:
+	if hub<0: return 0
+	var n := 0
+	for i in 3:
+		if best[i*3+town]: n += 1
+	return n*(2 if town==hub else 1)
+
+func buy(s,town: int) -> bool:
+	var c = s.council
+	if not unlocked(c) or not c.finished() or hub>=0 or town not in range(3) or s.funds<price(c,town): return false
+	s.funds -= price(c,town)
+	hub = town
+	layout(c)
+	return true
+
+# Low five bits use the same wagon and metered local as the summer jobs.
+# The upper bits select a downstream town for the single gravity barrel.
+func step(at: Array,move: int) -> Array:
+	var after := super.step(at,move%32)
+	var to := move/32-1
+	if not after or to<0: return after
+	if to==hub or to>2 or not after[hub] or after[to]>=limits[to]: return []
+	after[hub] -= 1
+	after[to] += 1
+	return after if after!=at else []
+
+func rail(at: Array,move: int) -> Array:
+	return super.step(at,move%32)
+
+func moves() -> Array:
+	var regular := super.moves()
+	var result := regular.duplicate()
+	for i in outlets:
+		for code in regular: result.append(code+32*(i+1))
+	return result
+
+func layout(c):
+	set_limits(c)
+	prior = [c.water.served.front()]
+	outlets = []
+	var ordinary := search(START)
+	outlets = [(hub+1)%3,(hub+2)%3]
+	var paths := search(START)
+	targets = []
+	depths = []
+	var seed: int = hub+3*prior[0]
+	for town in c.built+c.midnight.visits: seed = (seed*5+town)%1000003
+	for i in 9:
+		var options := []
+		var score := -999
+		for at in paths:
+			if at in targets or at.slice(0,3).min()==0: continue
+			var depth: int = paths[at][0]
+			if depth<3 or (ordinary.has(at) and ordinary[at][0]<=depth): continue
+			var rank: int = -10*absi(depth-(4+i/3))+mini(at[i%3],limits[i%3]/2)
+			if rank>score:
+				score = rank
+				options = []
+			if rank==score: options.append(at)
+		var chosen: Array = options[seed%options.size()]
+		targets.append(chosen)
+		depths.append(paths[chosen][0])
+		seed = (seed*7+i)%1000003
+
+func begin_job(index: int):
+	if hub<0 or index not in range(9) or index/3>count()/3: return
+	job = index
+	goal = targets[job]
+	target = depths[job]
+	tanks = START.duplicate()
+	runs = 0
+	clear_selection()
+
+func clear_selection():
+	source = -1
+	gate = -1
+	hint = -1
+	pending = -1
+
+func pack() -> Array:
+	return [hub,best,job,tanks,runs]
+
+func restore(c,data):
+	if not unlocked(c) or not data is Array or data.size()!=5: return
+	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=9: return
+	hub = data[0]
+	layout(c)
+	for i in 9:
+		var n = data[1][i]
+		if i/3<=count()/3 and n is int and n>=depths[i] and n<=1000000: best[i] = n
+	if not data[2] is int or data[2] not in range(9) or data[2]/3>count()/3: return
+	if not data[3] is Array or data[3].size()!=4 or not data[4] is int or data[4]<0 or data[4]>1000000: return
+	for value in data[3]:
+		if not value is int or value not in range(14): return
+	var paths := search(START,data[3])
+	if data[3]==targets[data[2]] or not paths.has(data[3]) or paths[data[3]][0]>data[4]: return
+	begin_job(data[2])
+	tanks = data[3].duplicate()
+	runs = data[4]
+
+func arrive(c,actual: int,notes: Array):
+	if job<0 or pending<0: return
+	var move := pending
+	pending = -1
+	if actual!=line(c,move): return
+	var after := step(tanks,move)
+	if not after: return
+	tanks = after
+	runs += 1
+	clear_selection()
+	c.report = PROJECTS[job/3][job%3]+"    •    "+("One barrel down to "+NAMES[move/32-1] if move>=32 else "Gate closed")
+	notes.append(c.report)
+	if tanks!=goal: return
+	if not best[job] or best[job]>runs: best[job] = runs
+	c.report = PROJECTS[job/3][job%3]+("    •    Gold" if runs==target else "    •    Complete")+"    /    +$%d freight at "%fee(job%3)+NAMES[job%3]
+	notes.append(REPLIES[job/3][job%3])
+	notes.append(c.report)
+	job = -1
+	tanks = []
+	runs = 0
+
+func choose(ui,town: int):
+	candidate = town
+	ui.open("acequia")
+
+func fund(ui):
+	if buy(ui.s,candidate):
+		ui.game.store_progress()
+		ui.game.refresh()
+		choose(ui,-1)
+
+func start(ui,index: int):
+	if job>=0 or not ui.s.council.finished(): return
+	begin_job(index)
+	ui.game.store_progress()
+	ui.game.refresh()
+	ui.open("acequia")
+
+func set_gate(ui,town: int):
+	gate = town
+	hint = -1
+	ui.open("acequia")
+
+func key(ui,code: int):
+	if job<0: return
+	if code==KEY_H:
+		hint = search(tanks,goal)[goal][1]
+		source = (hint%16)/4
+		gate = hint/32-1
+	elif code==KEY_Z: clear_selection()
+	elif code==KEY_G:
+		set_gate(ui,([-1]+outlets)[(outlets.find(gate)+2)%3])
+		return
+	elif code==KEY_M and source in [3,prior[0]]:
+		drive(ui,(28+prior[0] if source==3 else 19+4*prior[0])+32*(gate+1))
+		return
+	elif code-KEY_1 in range(4):
+		var i := code-KEY_1
+		if source<0:
+			if not tanks[i]: return
+			source = i
+		elif source==i: clear_selection()
+		else:
+			drive(ui,4*source+i+32*(gate+1))
+			return
+	else: return
+	ui.open("acequia")
+
+func page(ui):
+	var c = ui.s.council
+	ui.sheet.add_theme_constant_override("separation",6)
+	if hub<0:
+		ui.heading("The acequia    /    A ditch for the valley")
+		ui.copy("The storm filled the old cistern. The neighbours offer to dig a shared irrigation ditch if the railway pays for a headgate.")
+		ui.copy("Choose one permanent source. After each water train, you can send one barrel from there to either neighbour. Water never runs back uphill.")
+		ui.label(ui.sheet,"Treasury    $%d    •    Each local work saves $40 on construction"%ui.s.funds,17,ui.GREEN,true)
+		for town in 3:
+			var b = ui.button(ui.sheet,"%s    /    %d works    /    $%d"%[NAMES[town],c.built.count(town),price(c,town)],choose.bind(ui,town),ui.RED if candidate==town else ui.GREEN)
+			b.custom_minimum_size.x = 624
+		if candidate>=0:
+			var cost := price(c,candidate)
+			ui.copy(NAMES[candidate]+" feeds "+NAMES[(candidate+1)%3]+" and "+NAMES[(candidate+2)%3]+". Each project raises local freight income by $2 here or $1 in a downstream town.")
+			var b = ui.button(ui.sheet,"Build permanently at "+NAMES[candidate]+"    /    $%d left"%(ui.s.funds-cost) if ui.s.funds>=cost else "Earn $%d more to build"%(cost-ui.s.funds),fund.bind(ui),ui.RED)
+			b.disabled = ui.s.funds<cost
+		else: ui.copy("Select a town to review the route and the freight income before you spend.")
+	elif job<0:
+		ui.heading("The acequia    /    %d of 9 projects"%count())
+		if count()==9:
+			ui.copy("The whole valley shares water from "+NAMES[hub]+". All nine works are earning freight. Visit a card to read its reply or replay for gold.")
+		else:
+			ui.copy(NAMES[hub]+" feeds both neighbours. Finish all three projects in a row to open the next. Replay any project for gold.")
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for town in 3:
+			var heading = ui.label(row,NAMES[town]+"   +$%d"%fee(town),17,ui.GREEN,true)
+			heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var grid := GridContainer.new()
+		grid.columns = 3
+		ui.sheet.add_child(grid)
+		for i in 9:
+			var locked := i/3>count()/3
+			var status := "Waiting" if locked else "Gold in %d trains"%depths[i]
+			if best[i]: status = ("Gold" if best[i]==depths[i] else "Replay")+"    •    Best %d"%best[i]
+			var b = ui.button(grid,PROJECTS[i/3][i%3]+"\n"+status,start.bind(ui,i),ui.INK if best[i] else ui.GREEN)
+			b.custom_minimum_size.x = 232
+			b.disabled = locked
+			if best[i]:
+				b.tooltip_text = REPLIES[i/3][i%3]
+				if c.report.begins_with(PROJECTS[i/3][i%3]) and c.report.contains("freight at"):
+					ui.copy(b.tooltip_text)
+		ui.copy(c.report if c.report.contains("freight at") else "Each project raises freight income in its town. Projects in "+NAMES[hub]+" add $2 each. Others add $1 each.")
+	else:
+		ui.heading(PROJECTS[job/3][job%3]+"    /    "+NAMES[job%3])
+		ui.copy("Match the four gold marks. Set the gate, then choose a source and destination. The train moves as much as fits. An open gate then sends one barrel from "+NAMES[hub]+" to the chosen town.")
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for i in [-1]+outlets:
+			var title: String = "Gate closed" if i<0 else "Feed "+NAMES[i]
+			ui.button(row,("G    •    " if gate==i else "")+title,set_gate.bind(ui,i),ui.RED if gate==i else ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var gauges := preload("res://tank_gauges.gd").new()
+		gauges.board = self
+		ui.sheet.add_child(gauges)
+		row = HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for i in 4:
+			var move := 4*source+i+32*(gate+1)
+			var title := "Take from here"
+			var blocked: bool = not tanks[i]
+			if source>=0:
+				blocked = false
+				if source==i: title = "Cancel"
+				else:
+					blocked = not step(tanks,move)
+					title = "No transfer" if blocked else "Drive    •    "+barrels(rail(tanks,move)[i]-tanks[i])
+			var b = ui.button(row,"%d    %s\n%s"%[i+1,NAMES[i],title],key.bind(ui,KEY_1+i),ui.RED if hint>=0 and hint==move else ui.GREEN)
+			b.custom_minimum_size.x = 180
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.disabled = blocked
+			if source>=0 and (hint==move or (hint<0 and i==source)): b.name = "TransferFocus"
+			if source>=0 and source!=i and not blocked: gauges.link(b,move)
+		if source in [3,prior[0]]:
+			var move: int = (28+prior[0] if source==3 else 19+4*prior[0])+32*(gate+1)
+			if step(tanks,move):
+				var b = ui.button(ui.sheet,"M    Meter one barrel to "+NAMES[move%4],key.bind(ui,KEY_M),ui.RED if hint==move else ui.GREEN)
+				if hint==move: b.name = "TransferFocus"
+				gauges.link(b,move)
+		var tip: String = "G cycles gates    •    Z clears" if hint<0 else "Try "+NAMES[source]+" → "+NAMES[hint%4]+("    •    Meter one" if hint%32>=16 else "")
+		ui.label(ui.sheet,"%d trains    /    Gold in %d    •    "%[runs,target]+tip,17,ui.RED,true)
+		ui.button(ui.sheet,"H    Suggest a move",key.bind(ui,KEY_H))
+	ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)

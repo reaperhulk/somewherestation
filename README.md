@@ -135,6 +135,20 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
+### The acequia
+
+Light all nine depot lamps to open [The acequia](docs/ditch-council.jpg) at the council. The neighbours will dig the channels if you pay for one permanent headgate. [Compare the towns](docs/ditch-price.jpg) before choosing. The gate costs $420 less $40 per local work. With five works in Cottonwood and one in Silver Bend, that means $220 in Cottonwood or $380 in Silver Bend. Only the town you choose can send water downhill.
+
+Pick any open card on the [project board](docs/ditch-projects.jpg). Each project starts with 13 barrels at the depot. The towns keep the tank capacities you built over the summer. Construction order, the night train routes, the first summer delivery and the headgate location shape the puzzles.
+
+* Press **G** to cycle between a closed gate and the two downstream towns. Choose the tank to draw from and the tank to fill with **1–4**. **Z** clears the selection.
+* Check the [gauge preview](docs/ditch-gate.jpg) before leaving. The wagon takes as much as fits. After unloading, an open gate sends one more barrel from the headgate town to the selected neighbour, even if the train went elsewhere. The gate resets after each trip.
+* **M** meters a single barrel between the depot and the first town supplied in summer. **H** suggests a shortest next move, including the gate. **W** shows the [actual wagon load](docs/ditch-wagon.jpg) during the ride. The gravity barrel travels by ditch and adds no weight to the train.
+
+Match all four gold marks to finish. Complete a row in any order to open the next three projects. Each finished card increases future paid freight bookings in its town by $2 at the headgate or $1 downstream. [All nine projects](docs/ditch-finish.jpg) bring the increases to $6, $3 and $3. Replay to improve your record without stacking rewards.
+
+Run `godot --headless -s tests/acequia.gd -- --integration` on Linux. Across 189 combinations of town capacity, headgate and metered line with a fixed lamp sequence, the nine projects took 42–45 trains at best. The test also checks that every target takes longer or is unreachable with the gate closed.
+
 ### Midnight wire
 
 After the closing tour, finish the three winter shipments, three spring outings, three summer deliveries and three autumn letters. Finish any seasonal replay or clock run, then open [Midnight wire](docs/wire-start.jpg) at the depot. A storm has cut the telegraph. Each of the three night watches needs one message for each town. You decide who hears from you first.

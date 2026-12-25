@@ -1148,7 +1148,8 @@ func act(i):
 	var lines: int = service.wire.active()
 	var winter = service.council.winter
 	var planned: int = winter.plan.front() if i==3 and winter.plan and service.council.finished() else -1
-	var water = service.council.water
+	var irrigation: bool = service.council.ditch.pending>=0
+	var water = service.council.ditch if irrigation else service.council.water
 	var transfer: int = water.pending if i==3 and water.job>=0 else -1
 	var before: Array = water.tanks
 	var previous_routes: int = service.show.finished
@@ -1168,9 +1169,10 @@ func act(i):
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
-			var amount: int = before[(transfer%16)/4]-water.step(before,transfer)[(transfer%16)/4]
+			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
+			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]
 			water_wagon = WaterWagon.new()
-			water_wagon.build(amount,transfer%4,transfer>=16)
+			water_wagon.build(amount,transfer%4,transfer%32>=16)
 			add_child(water_wagon)
 			last_journey = -1.
 		if not exchange_clock: build_exchange_clock()
@@ -2041,6 +2043,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.key(desk,event.keycode)
+			return
+		if desk.page=="acequia" and service.council.ditch.job>=0 and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.ditch.key(desk,event.keycode)
 			return
 		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.water.key(desk,event.keycode)

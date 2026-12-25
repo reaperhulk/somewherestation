@@ -83,7 +83,11 @@ func page(ui):
 		elif c.winter.supplied.size()==3:
 			ui.copy("Finish one spring outing to open summer water trains.")
 		if c.midnight.unlocked(c):
-			ui.button(ui.sheet,"Midnight wire    /    %d of 9 lamps"%c.midnight.visits.size(),ui.open.bind("midnight_wire"),ui.RED)
+			var night := HBoxContainer.new()
+			ui.sheet.add_child(night)
+			ui.button(night,"Midnight wire    /    %d of 9 lamps"%c.midnight.visits.size(),ui.open.bind("midnight_wire"),ui.INK if c.ditch.unlocked(c) else ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if c.ditch.unlocked(c):
+				ui.button(night,"The acequia    /    %d of 9"%c.ditch.count(),ui.open.bind("acequia"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif c.mail.delivered.size()==3:
 			ui.copy("Finish all three spring outings to open Midnight wire.")
 		if c.tour.record:
@@ -304,6 +308,10 @@ func sync(ui):
 				h.keys = [-11,-1]
 				ui.left.text = "Midnight wire    /    %d of 9 lamps"%c.midnight.visits.size()
 				captions = ["Midnight wire\n"+("See your lamps or replay" if c.midnight.visits.size()==9 else "Reconnect the valley by night"),"Valley council\nRevisit the seasons"]
+				if c.ditch.unlocked(c):
+					h.keys = [-13,-11]
+					ui.left.text = c.season_title()
+					captions = ["The acequia\n"+("Choose a permanent headgate" if c.ditch.hub<0 else "Choose a project" if c.ditch.job<0 else "Set the gate and run a train"),"Midnight wire\nSee your lamps or replay"]
 			elif c.mail.delivered.size()==3 and c.mail.job<0 and c.water.job<0 and outing.count()<3:
 				h.keys = [-6,-1]
 				ui.left.text = "Spring excursions    /    %d of 3"%outing.count()
@@ -398,6 +406,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-13: ui.open("acequia")
 	elif line==-12: joint.begin(ui)
 	elif line==-11: ui.open("midnight_wire")
 	elif line==-10: bids.begin(ui)
