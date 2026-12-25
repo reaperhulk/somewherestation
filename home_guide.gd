@@ -70,6 +70,8 @@ func edit(ui,key: int):
 func rehearsal(s):
 	var c = s.council.get_script().new()
 	c.home = town
+	c.plans.partner = s.council.plans.partner
+	c.plans.loaded = s.council.plans.loaded
 	c.focus = target
 	for line in route: c.arrive(s,c.LINES[line],[])
 	return c

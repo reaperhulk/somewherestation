@@ -146,6 +146,8 @@ func line_button(ui,row,line: int):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
+	var transfer: String = c.plans.tip(c,line)
+	if transfer: b.tooltip_text += "\n"+transfer
 
 func cargo(s,line: int) -> String:
 	var key: int = s.council.pair_for(s,line)
@@ -235,6 +237,8 @@ func sync(ui):
 					continue
 				var gain: String = "+"+c.quantities(c.yield_for(line)) if c.built.size()<9 else c.ENDINGS[c.home]
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]
+				var exchange: String = c.plans.tip(c,line)
+				if exchange: tip = exchange
 				if c.troupe.needs(c,line): tip = "Bring "+c.troupe.PEOPLE[line*2]+" and "+c.troupe.PEOPLE[line*2+1]+" aboard"
 				if c.letters.request(c,line-3)>=0: tip = "Stop on gold for "+c.letters.TITLES[line-3].to_lower()
 				if c.home==1 and line>=3 and c.market.loads(line): tip = "Load fruit for the next train away from Cottonwood"

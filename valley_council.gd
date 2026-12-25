@@ -39,6 +39,7 @@ var clocks := preload("res://town_clocks.gd").new()
 var tour := preload("res://closing_tour.gd").new()
 var troupe := preload("res://traveling_company.gd").new()
 var letters := preload("res://platform_letters.gd").new()
+var plans := preload("res://town_plans.gd").new()
 var home := -1
 var stock := [0,0,0]
 var built := []
@@ -157,6 +158,7 @@ func yield_for(line: int) -> Array:
 		if rank>=5 and not single: cargo[i] += 1
 		if rank>=6: cargo[i] += 1
 		if home==2 and (charge|visit_mask(line))==7: cargo[i] += 4+troupe.bonus(i)
+	plans.apply(line,cargo)
 	return cargo
 
 func arrive(s, train: String, notes: Array):
@@ -178,6 +180,7 @@ func arrive(s, train: String, notes: Array):
 		report = ENDINGS[home]+"    "+str(finale)+" / "+str(itinerary().size())
 	else:
 		var gain := yield_for(line)
+		plans.arrive(self,line,notes)
 		for i in 3: stock[i] += gain[i]
 		if home==0:
 			if iron.steel(line): charge = 1
@@ -244,6 +247,7 @@ func score(s,line: int) -> int:
 		if needs_fair(s): value *= 20
 	var need := missing(goal())
 	var gain := yield_for(line)
+	if plans.picks_up(line) and not plans.loaded: value += 4
 	for i in 3: value += mini(need[i],gain[i])*4
 	if home==0 and not charge and iron.steel(line): value += 6
 	if home==1 and not charge and market.loads(line): value += 6

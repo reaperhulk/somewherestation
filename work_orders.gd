@@ -88,7 +88,10 @@ func page(ui):
 		if gain.max():
 			var effect: String = "+"+c.quantities(gain) if c.built.size()<9 else "+$%d per paid trip"%(2*(gain[0]+gain[1]+gain[2]))
 			ui.label(ui.sheet,c.NAMES[line]+"    /    "+effect,17,ui.GREEN,true)
-	ui.button(ui.sheet,"Back to the council",ui.open.bind("council"),ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"Town plans",ui.open.bind("town_plans"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Back to the council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func offer(ui,town: int):
 	ui.chapter.board.order_town = town

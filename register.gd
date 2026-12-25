@@ -159,6 +159,10 @@ func valid(row: Variant, today: int) -> bool:
 		if amount!=tip and amount not in range(tip+8,tip+15):
 			if not through or (amount!=2*tip and amount not in range(2*(tip+8),2*(tip+15),2)): return false
 		ordinary -= 1
+	if row.charges.has("Freight partner"):
+		var fee = row.charges["Freight partner"]
+		if not fee is int or fee!=3 or row.pair[0]==row.pair[1]: return false
+		ordinary -= 1
 	if row.charges.has("Winter freight"):
 		if not row.charges["Winter freight"] is int or row.charges["Winter freight"] not in [2,5,8]: return false
 		ordinary -= 1

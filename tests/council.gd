@@ -31,11 +31,12 @@ func solve(town: int,stage: int):
 	assert(job.solved())
 	return job
 
-func simulate(home: int, policy: int, side := 0, rack := 0, planting := -1) -> int:
+func simulate(home: int, policy: int, side := 0, rack := 0, planting := -1, freight_partner := -1) -> int:
 	var s = opening()
 	s.celebrated = true
 	var c = s.council
 	assert(c.found(s,home) and not c.found(s,(home+1)%3))
+	c.plans.partner = freight_partner
 	for turn in 95:
 		if planting>=0 and c.market.available(c):
 			c.market.trees.append((planting>>(2*c.market.trees.size()))&3)
@@ -62,6 +63,7 @@ func simulate(home: int, policy: int, side := 0, rack := 0, planting := -1) -> i
 			assert(s.save_game(slot,1)==OK)
 			var copy := Service.new()
 			assert(copy.try_restore(slot)==1 and copy.council.pack()==c.pack() and copy.council.orders.sent==c.orders.sent and copy.council.market.pack()==c.market.pack())
+			assert(copy.council.plans.partner==freight_partner)
 			s = copy
 			c = copy.council
 	if not side and planting<0: print(c.HOMES[home]," ",policy," day ",s.day,"  ",c.built,"  ",c.stock," ",c.finale)

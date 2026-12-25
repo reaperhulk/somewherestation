@@ -12,6 +12,7 @@ var ui
 var enabled := false
 var board := preload("res://council_board.gd").new()
 var council_button: Button
+var plans_button: Button
 var platform_button: Button
 var toggle: Button
 var build_now: Button
@@ -30,6 +31,8 @@ func build(desk, header, message):
 	header.move_child(council_button,3)
 	toggle = ui.button(header,"Station desk",flip,ui.GREEN)
 	header.move_child(toggle,3)
+	plans_button = ui.button(header,"Town plans",ui.open.bind("town_plans"),ui.INK)
+	header.move_child(plans_button,3)
 	build_now = ui.button(message,"",construct,ui.RED)
 	orders = ui.button(message,"Orders",ui.open.bind("work_orders"))
 	band = ui.button(message,"Conduct",conduct)
@@ -63,6 +66,14 @@ func conduct():
 # A half-delivery frees the other slot for a second town. Only advertise
 # a roadside transfer when the actual route offers the local track.
 func offers(s) -> Array:
+	var choices := usual_offers(s)
+	var i: int = s.council.plans.focus
+	if i>=0 and s.stamps[i]<3:
+		choices.erase(i*4)
+		choices.push_front(i*4)
+	return choices.slice(0,2)
+
+func usual_offers(s) -> Array:
 	var direct := []
 	var split := []
 	var held := []
@@ -140,6 +151,8 @@ func sync():
 	var available: bool = not ui.game.moving and s.level<4 and not s.done and s.reminder()<0 and s.district.pledge<0 and s.album.selected<0 and s.letters.draft<0 and s.introductions.invited<0 and not s.story_pin
 	var late: bool = s.celebrated and not ui.game.moving and not (s.done&3) and s.district.pledge<0 and s.album.selected<0 and s.parcels.handcar<0 and s.reminder()<0
 	available = available or late
+	plans_button.visible = enabled and available and not late and s.day>1
+	plans_button.text = "Town plans" if s.council.plans.focus<0 else "Plan • "+s.TOWNS[s.council.plans.focus]
 	platform_button.visible = enabled and late and s.council.home>=0
 	council_button.visible = enabled and available and (late or s.stamps.max()>=2)
 	council_button.text = "Choose home" if s.council.home<0 else "Council"
@@ -164,9 +177,15 @@ func sync():
 		var pending := []
 		for i in 3:
 			if s.charter.held[i]: pending.append(Booking.WORK[i][s.stamps[i]])
-		ui.instruction.text += "    •    Waiting    "+" + ".join(pending) if results else "Started    •    "+" + ".join(pending)
+		ui.instruction.text = (ui.instruction.text+"    •    Waiting    " if results else "Started    •    ")+" + ".join(pending)
 	if not results and not s.charter.waiting() and s.level>=2:
 		ui.instruction.text = "Lamps home    %d / 3"%(3-s.lamps_left().size()) if s.town_lamps else "Choose today’s train"
+	var priority: int = s.council.plans.focus
+	var partner: int = s.council.plans.partner
+	if partner<0 and priority>=0 and s.stamps[priority]==2:
+		ui.instruction.text = "Finish the "+Booking.WORK[priority][2]+" to sign "+s.TOWNS[priority]+" permanently"
+	if partner>=0 and absi(s.charter.dates[partner*3+2])==s.day-1:
+		ui.instruction.text = "Freight partner signed    •    "+s.TOWNS[partner]+"    /    +$3 on split freight"
 	if s.ready_to_build():
 		ui.left.text = ""
 		build_now.text = "%s  $%d   →   %s"%[s.PROJECTS[s.level],s.COSTS[s.level],POWER[s.level]]

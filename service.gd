@@ -373,6 +373,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var links: int = 2*(sent[passenger].count(freight)+sent[freight].count(passenger))
 		tickets += links
 		if links and receipt!=null: receipt["Work orders"] = links
+	if district.pledge<0 and album.selected<0 and freight==council.plans.partner and freight>=0 and passenger in range(3) and passenger!=freight:
+		tickets += council.plans.FEE
+		if receipt!=null: receipt["Freight partner"] = council.plans.FEE
 	if district.pledge<0 and album.selected<0 and council.winter.supplied:
 		var fee := council.winter.fee(passenger,freight)
 		tickets += fee
@@ -441,6 +444,8 @@ func charter_copy():
 	future.day = day
 	future.level = level
 	future.funds = funds
+	future.council.plans.partner = council.plans.partner
+	future.council.plans.focus = council.plans.focus
 	future.stamps = stamps.duplicate()
 	future.siding.restore(siding.pack(),manifest[1],day)
 	future.store_orders = store_orders
@@ -773,6 +778,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded])
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
 		if council.opening: data.set_value("station","first_services",council.opening)
@@ -1165,6 +1171,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
+	council.plans.restore(self,data.get_value("station","town_plans",[]))
 	var services = data.get_value("station","first_services",[])
 	if council.home>=0 and not council.built and services is Array and services.size()<=6 and services.all(func(line): return line is int and line in range(6)):
 		council.opening = services.duplicate()

@@ -88,6 +88,7 @@ func deliver(s, p: int, f: int, notes: Array) -> String:
 		if next==COMPLETE:
 			dates[town*3+s.stamps[town]] = s.day if held[town]==EMPTY else -s.day
 			s.stamps[town] += 1
+			s.council.plans.complete(s,town,notes)
 			held[town] = EMPTY
 			notes.append("%s stamp    •    %d / 3"%[s.TOWNS[town],s.stamps[town]])
 			earned.append(s.TOWNS[town])

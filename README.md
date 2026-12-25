@@ -20,6 +20,16 @@ Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look 
 
 After the first drive, [two trains](docs/town-crossroads.jpg) show who is waiting, what the car carries and what you can do afterward. Click a train or press **1** or **2** to drive it. If Marta has her road, Tomás gets home on either train. Brake for the band to conduct it in Silver Bend, or bring roofing tin and stop for the Ortegas to start growing peaches. Miss a pickup and the first half stays in town. **Station desk** restores the manual controls described below. **Town projects** brings the choices back while the train is empty.
 
+Open [Town plans](docs/town-plans.jpg) to put [a town’s direct service first](docs/priority-train.jpg). Switch priorities freely until you finish its third project, including by roadside pickup. That town becomes your **permanent freight partner** at no cost. Your railway home is a separate choice. If you finish all nine projects without a partner, you can sign one for $90 through **Compare works** or **Orders → Town plans**.
+
+Your partner pays $3 extra whenever its freight travels with another town’s passengers on an ordinary paid service. Once you have a home, you can also supply the nine council works by running these trains in order. Other trips in between leave the load aboard. Each delivery adds two supplies from each town.
+
+| Partner | Pick up | Deliver |
+|---|---|---|
+| Red Bluff | Collect iron on the Red Bluff single | Cottonwood or Silver Bend single |
+| Cottonwood | Load apples on the Valley Limited or Orchard Flyer | Red Bluff or Silver Bend single |
+| Silver Bend | Bring the crew aboard on the Silver Bend single | Canyon Mail or Orchard Flyer |
+
 | Spend | What the valley needs | What changes |
 |---|---|---|
 | $16 for the freight office | The fare alone is enough | [Shunt](docs/town-shunt.jpg) a car to earn $12, or $8 after a move |

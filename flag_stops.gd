@@ -40,6 +40,7 @@ func collect(s, wired := false) -> String:
 	s.charter.dates[i] = trip.day
 	s.charter.held[town] = 0
 	s.stamps[town] += 1
+	s.council.plans.complete(s,town,trip.notes)
 	if markers: lower(call.side,true)
 	if calls.size()>1 and markers: lower(calls.back().side,false)
 	picked = s.TOWNS[town]+"    •    "+s.LETTERS[town][i%3]
