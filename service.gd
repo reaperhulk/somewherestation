@@ -738,6 +738,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		if council.home==2: data.set_value("station","troupe",[council.troupe.cast,council.troupe.shows])
 		data.set_value("station","platform_letters",council.letters.choices)
 	data.set_value("station","store_orders",store_orders)
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
@@ -1114,6 +1115,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
+	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.letters.restore(self,data.get_value("station","platform_letters",[]))
 	sundays = preload("res://one_more_place.gd").new()
 	sundays.restore(self,data.get_value("station","sundays",[]))

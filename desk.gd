@@ -984,6 +984,7 @@ func open(which: String):
 	shade.show()
 	label(sheet,"S O M E W H E R E     S T A T I O N      /      1 8 8 7",13,RED)
 	match page:
+		"troupe": s.council.troupe.page(self)
 		"platform_letters": s.council.letters.page(self)
 		"past_letters": s.council.letters.archive(self)
 		"council": chapter.board.page(self)

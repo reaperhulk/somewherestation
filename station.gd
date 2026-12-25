@@ -58,6 +58,7 @@ const PaperRound = preload("res://paper_round.gd")
 var rounds
 var works
 var conductor
+var curtain_call
 var bend_stop: Bend
 var survey_staffed := false
 var survey: Node3D
@@ -1798,6 +1799,9 @@ func _unhandled_input(event):
 		return
 	if driver and desk.page=="":
 		driver.handle(event)
+		return
+	if curtain_call:
+		curtain_call.handle(event)
 		return
 	if conductor:
 		conductor.handle(event)

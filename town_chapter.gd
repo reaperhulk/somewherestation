@@ -53,7 +53,8 @@ func construct():
 	else: ui.construct()
 
 func conduct():
-	ui.game.bend_stop.conduct(ui.game)
+	if ui.s.celebrated and ui.s.council.home==2: ui.open("troupe")
+	else: ui.game.bend_stop.conduct(ui.game)
 
 # A half-delivery frees the other slot for a second town. Only advertise
 # a roadside transfer when the actual route offers the local track.
@@ -137,7 +138,8 @@ func sync():
 	available = available or late
 	platform_button.visible = enabled and late and s.council.home>=0
 	council_button.visible = enabled and available and (late or s.stamps.max()>=2)
-	council_button.text = "Choose home" if s.council.home<0 else "Council    ·    "+s.TOWNS[s.council.home]
+	council_button.text = "Choose home" if s.council.home<0 else "Council"
+	council_button.tooltip_text = "" if s.council.home<0 else s.TOWNS[s.council.home]+" council"
 	toggle.visible = available
 	toggle.text = "Station desk" if enabled else "Town projects"
 	visible = enabled and available

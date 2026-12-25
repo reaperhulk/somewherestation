@@ -153,6 +153,11 @@ func sync(ui):
 	if c.home>=0:
 		ui.instruction.text = c.report
 		ui.left.text = inventory(c)
+		if c.home==2:
+			h.band.show()
+			h.band.text = "Company"
+			if c.troupe.available(c):
+				h.band.text = "Take stage" if c.troupe.cast.size()==3 else "Cast %d/3"%c.troupe.cast.size()
 		h.keys = c.suggestions(s)
 		if c.finished():
 			h.keys = [-1,-3]
@@ -163,6 +168,7 @@ func sync(ui):
 			for line in h.keys:
 				var gain: String = "+"+c.quantities(c.yield_for(line)) if c.built.size()<9 else c.ENDINGS[c.home]
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]
+				if c.troupe.needs(c,line): tip = "Bring "+c.troupe.PEOPLE[line*2]+" and "+c.troupe.PEOPLE[line*2+1]+" aboard"
 				if c.letters.request(c,line-3)>=0: tip = "Stop on gold for "+c.letters.TITLES[line-3].to_lower()
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
 			h.build_now.show()

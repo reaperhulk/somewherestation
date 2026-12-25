@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var troupe := preload("res://traveling_company.gd").new()
 var letters := preload("res://platform_letters.gd").new()
 var home := -1
 var stock := [0,0,0]
@@ -135,12 +136,13 @@ func yield_for(line: int) -> Array:
 		elif rank>=3 and single: cargo[i] += 1
 		if rank>=5 and not single: cargo[i] += 1
 		if rank>=6: cargo[i] += 1
-		if home==2 and single and (charge|mask)==7: cargo[i] += 4
+		if home==2 and single and (charge|mask)==7: cargo[i] += 4+troupe.bonus(i)
 	return cargo
 
 func arrive(s, train: String, notes: Array):
-	if home<0 or finished(): return
 	var line := LINES.find(train)
+	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
+	if home<0 or finished(): return
 	if line<0: return
 	if built.size()==9:
 		if line!=itinerary()[finale]: return

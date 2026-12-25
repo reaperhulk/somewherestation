@@ -47,6 +47,14 @@ Every other project in each town begins with a job. [Sort cars with Marta](docs/
 
 After nine works, the home town and its most developed neighbour determine a four- or five-leg closing tour. Ties go to the first neighbour you backed. Detours preserve your place. Read the last letter or return to **Station desk** for local stories.
 
+### Silver Bend’s traveling company
+
+With Silver Bend as your home in Chapter II, choose **Cast** to [find the players](docs/curtain-company.jpg). Run one single-stop train to each town in any order. A two-stop train can carry a platform letter but leaves the company waiting. Each town brings a pair of actors. Your first play is *The missing timetable*. *Apples after midnight* and *The bell at dawn* follow the third and sixth works. Gather a fresh company for each show.
+
+Choose **Take stage** and [rehearse in the square](docs/curtain-stage.jpg). Click a name or press **1–3** to change actors. **Q** swaps the left pair and **E** swaps the right. **H** suggests one move. When the three clues have check marks, press **Return** to perform. **Esc** leaves the stage. An unfinished first rehearsal keeps its places. A recast leaves the old production intact until opening night.
+
+The middle player gets [the last word](docs/curtain-bow.jpg) and their town plays the curtain music. Every play adds two of its lead’s supplies to every future three-town tour until all nine works open. Cast three Cottonwood leads for ten food per tour or share the parts for six of each supply. Open **Company** to recast a finished play without another trip. Changing the lead redirects future bonuses. You can still stage the plays after the final train.
+
 ### Platform letters
 
 Once you have a home and have reached Chapter II, open **Platform letters**. The Valley Limited carries stories about a school paper. The Canyon Mail helps light a night clinic. The Orchard Flyer takes musicians and provisions to an orchard concert. Each line has three letters, with new requests after the third and sixth works. Earlier letters wait if you do something else.
