@@ -908,6 +908,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if s.council.mail.crew: s.council.mail.cancel()
 	if which!="siding": chapter.target = -1
 	tabletop = null
 	if which!="pass_trips": shelf_trip = false

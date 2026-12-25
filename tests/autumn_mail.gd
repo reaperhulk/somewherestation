@@ -26,6 +26,115 @@ func sweep():
 	print("Autumn mail ",totals.size()," orders, ",totals.min()," to ",totals.max()," trains")
 	assert(totals.size()==162 and totals.min()<totals.max())
 
+func chart():
+	for item in ui.sheet.get_children():
+		if item.get_script()==preload("res://mail_chart.gd"): return item
+	assert(false)
+
+func tap(pos: Vector2):
+	var board = chart()
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = pos
+	event.pressed = true
+	board._gui_input(event)
+	event.pressed = false
+	board._gui_input(event)
+
+func pencil(s):
+	var m = s.council.mail
+	case_key(KEY_P)
+	assert(m.planning and not m.plan)
+	var legacy: Array = m.pack().slice(0,5)
+	var old = m.get_script().new()
+	old.restore(s.council,legacy)
+	assert(old.state==m.state and old.job==m.job and not old.planning)
+	# A detour covering the same local repeatedly cannot win gold.
+	for i in 5:
+		case_key(KEY_1)
+		case_key(KEY_3 if m.routes[0].size()==3 else KEY_2)
+	assert(m.plan.size()==10 and m.trace(m.plan).back()&3==3)
+	assert(not game.driver and m.state==m.START and not m.runs)
+	await capture("mail-detour")
+	case_key(KEY_Z)
+	assert(m.plan.size()==9)
+	await process_frame
+	tap(chart().ticket(2).get_center())
+	assert(m.plan.size()==2)
+	press("Clear")
+	assert(not m.plan)
+	case_key(KEY_P)
+	assert(not m.planning)
+	press("P    Plan")
+	for i in m.target:
+		case_key(KEY_H)
+		var at: int = m.trace(m.plan).back()
+		for edge in m.routes[at&3]:
+			if m.hint!=edge[1]: continue
+			await process_frame
+			tap(chart().points()[edge[0]])
+			break
+		assert(m.plan.size()==i+1)
+		if i==4: await capture("mail-plan")
+	assert(m.trace(m.plan).back()==m.END)
+	case_key(KEY_1)
+	assert(m.plan.size()==m.target and not game.driver)
+	await capture("mail-scheduled")
+	var resumed = reload_game(s).council.mail
+	assert(resumed.planning and resumed.pack()==m.pack())
+	for invalid in [[5],[-1],[true],["west"],m.plan+[0],range(17)]:
+		var check = m.get_script().new()
+		check.restore(s.council,legacy+[invalid])
+		assert(check.job==m.job and check.state==m.state and not check.plan)
+	var schedule: Array = m.plan.duplicate()
+	m.pending = schedule.front()
+	dispatch(s,(m.pending+1)%3)
+	assert(m.plan==schedule and not m.runs)
+	ui.close()
+	assert(ui.chapter.keys==[-9,-8])
+	case_key(KEY_2)
+	assert(ui.page=="autumn_mail")
+	case_key(KEY_D)
+	assert(game.driver)
+	for tick in 3000:
+		if game.driver: game.driver.delegate()
+		game._process(.06)
+		if not game.moving and not game.driver: break
+	assert(m.runs==1 and m.plan==schedule.slice(1))
+	assert(reload_game(s).council.mail.pack()==m.pack())
+	assert(ui.chapter.keys==[-9,-8])
+	case_key(KEY_1)
+	assert(game.driver)
+	for tick in 3000:
+		if game.driver: game.driver.delegate()
+		game._process(.06)
+		if not game.moving and not game.driver: break
+	assert(m.runs==2 and m.plan==schedule.slice(2))
+	case_key(KEY_2)
+	case_key(KEY_C)
+	assert(m.crew and game.driver)
+	for tick in 300:
+		game._process(.04)
+		if game.moving and not game.driver and game.journey>.2: break
+	assert(m.crew and m.runs==3 and game.journey>.2)
+	await capture("mail-crew")
+	case_key(KEY_ESCAPE)
+	assert(not m.crew and game.moving)
+	for tick in 2000:
+		game._process(.06)
+		if not game.moving: break
+	assert(m.plan==schedule.slice(3) and not game.driver)
+	case_key(KEY_2)
+	press("C    Crew")
+	var stored = reload_game(s).council.mail
+	assert(not stored.crew and stored.plan==m.plan)
+	for tick in 8000:
+		game._process(.05)
+		if not m.crew: break
+	assert(not m.crew and not game.moving and not game.driver)
+	assert(m.job==-1 and m.gold[2] and not m.planning and not m.plan)
+	assert(reload_game(s).council.mail.pack()==m.pack())
+
 func run():
 	if not render: sweep()
 	game = preload("res://station.tscn").instantiate()
@@ -121,6 +230,7 @@ func run():
 	ui.open("autumn_mail")
 	press("Silver Bend")
 	assert(m.office==-1 and m.target==m.best[2])
+	await pencil(s)
 	for bad in [[[0,0],[9,0,0],-1,3,0],[[],[0,0,0],0,251,1],[[],[0,0,0],2,m.END,12]]:
 		var check = m.get_script().new()
 		check.restore(c,bad)

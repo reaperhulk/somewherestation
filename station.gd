@@ -1891,6 +1891,9 @@ func _unhandled_input(event):
 			return
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
+	if event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed and not event.echo and service.council.mail.crew:
+		service.council.mail.cancel()
+		return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
 		return
@@ -2009,7 +2012,7 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_H,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.key(desk,event.keycode)
 			return
 		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
@@ -4430,7 +4433,7 @@ func _process(delta):
 		var previous := journey
 		var branch := branch_line()
 		if driver: journey = driver.advance(delta)
-		else: journey += delta/(branch.duration if branch else 14.0)
+		else: journey += delta*(3. if service.council.mail.crew else 1.)/(branch.duration if branch else 14.0)
 		var slot: int = service.album.selected
 		var photo: bool = slot>=0 and journey>=service.album.SECONDS[slot]/14.0
 		if photo:
@@ -4571,6 +4574,7 @@ func _process(delta):
 					var music = porch_music
 					music.begin(self,[music.WEST[2],music.LOCAL[0],music.BEND][noon_arrival])
 				noon_arrival = -1
+			if service.council.mail.crew: service.council.mail.next_leg(desk)
 	if "--bench" in args:
 		benchmark()
 	if moving and desk.ride_map.touring: desk.ride_map.advance_tour()

@@ -115,13 +115,19 @@ Finish all three summer water jobs to open **Council → Autumn mail**. Carry Ma
 
 On the [mail chart](docs/mail-start.jpg), start at the gold station. Choose a train with **1–3** or click its destination. Each booked leg stamps its line and can collect the next signature on arrival. The bag advances when the train takes the correct branch. Taking another train leaves it in place. **H** highlights a shortest next leg from your current position. Collect all six stamps and four signatures, then bring the bag home. Detours are fine.
 
+Press **P** for the [route planner](docs/mail-plan.jpg). Click a reachable station on the chart or use **1–3** to add a leg. The gold marker stays with the bag. Blue shows where the plan ends and which signatures and stamps it would earn. The forecast adds the trains already run, the planned legs and the fewest further trains needed. **H** suggests the next leg from the end of the plan. Try a [detour](docs/mail-detour.jpg), then click any numbered stop below the map to remove it and all later stops. **Z** removes the last stop. Clear the plan and press **P** again for direct driving.
+
+Plan up to 16 trains at a time. **D** drives the first one. Back on the railway, use **1** to drive the next planned leg or **2** to review the route when the mail shortcuts are visible. Taking the wrong branch leaves the bag and the planned leg in place. Saved games remember the remaining stops.
+
+When the [whole route](docs/mail-scheduled.jpg) collects all six stamps and four signatures and returns to the depot, press **C** to [send the crew](docs/mail-crew.jpg). The crew runs the booked trains in sequence at triple travel speed. The relay still counts each trip and pays ordinary fares. Drive yourself for manual stopping bonuses. Click the crew banner or press **Esc** to finish the current trip without starting another. Opening a menu or reloading a save also cancels automatic departures.
+
 The first town you finish keeps the [night office](docs/mail-relay.jpg). On the other two jobs it stamps its own local whenever the bag arrives, even on a through train. Through bookings linking the office with another finished town pay $4 extra, plus $2 for each end that earned gold. Finish in the minimum number of trains for gold. [Replay](docs/mail-finish.jpg) under the original rules to improve a record without moving the office.
 
 After your first delivery, use **Visit** on the Autumn mail sheet, or open the works ledger, visit the host town and click the **Night Post** booth. Look for it by the [Red Bluff foundry](docs/night-post-0-dusk.jpg), behind the [Cottonwood platform](docs/night-post-1-wide.jpg) by the [lamp](docs/night-post-1-dusk.jpg) or on [Silver Bend’s square](docs/night-post-services.jpg). In close-up, click the booth or press **Return** to reopen the relay. The three pigeonholes hold the replies in town order. A gold seal marks a shortest run.
 
 When the second reply arrives, the counter offers its through service. The third reply adds the other route. Press **1** or **2** to book the train shown, with postage listed separately from the regular fare. Finish an active relay, water job, excursion or clock challenge to bring the counter departures back. They work in daylight too.
 
-The Linux integration test checks 162 seasonal orders on one nine-work layout. The shortest three-job schedules on that layout range from 24 to 32 trains. This range can change with other construction orders.
+The Linux route test checks 15,552 combinations of construction and seasonal choices across all 192 building orders. Shortest routes take 6 to 13 trains per job and 20 to 37 for all three. The 16-leg planner can hold every shortest job. A separate integration test checks 162 seasonal orders on one railway, then plays through the planner, dispatch and save controls.
 
 ### Summer water trains
 

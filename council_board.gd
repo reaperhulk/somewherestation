@@ -253,6 +253,9 @@ func sync(ui):
 				ui.left.text = "Autumn mail    /    %d of 3"%post.delivered.size()
 				captions = ["Autumn mail\n"+("Read the replies or replay" if post.delivered.size()==3 else "Choose a mail relay"),"Valley council\nRevisit the seasons"]
 				if post.job>=0: captions[0] = post.JOBS[post.job]+"\nBag at "+post.NAMES[post.state&3]
+				if post.plan:
+					h.keys = [-9,-8]
+					captions = ["Drive "+c.NAMES[post.plan.front()]+"\nMail from "+post.NAMES[post.state&3],"Review mail route\n%d planned"%post.plan.size()]
 			if outing.host>=0 and not c.winter.plan:
 				h.keys = [-6,-1]
 				ui.left.text = "%d trains run"%outing.history.size()
@@ -335,6 +338,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-9: ui.s.council.mail.key(ui,KEY_D)
 	elif line==-8: ui.open("autumn_mail")
 	elif line==-7: ui.open("water_trains")
 	elif line==-6: ui.open("excursions")

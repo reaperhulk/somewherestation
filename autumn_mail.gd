@@ -28,12 +28,22 @@ var office := -1
 var routes := []
 var pending := -1
 var hint := -1
+const LIMIT := 16
+var planning := false
+var plan := []
+# Dispatch authority lasts only for this play session. A reload always
+# leaves the remaining timetable in the player's hands.
+var crew: Button
+var expected := 0
+var total_legs := 0
 
 func unlocked(c) -> bool:
 	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
 
 func prepare(c,town: int):
 	job = town
+	planning = false
+	plan = []
 	state = START
 	runs = 0
 	pending = -1
@@ -95,10 +105,10 @@ func fee(a: int,b: int) -> int:
 	return 4+2*int(gold[delivered.front()])+2*int(gold[other])
 
 func pack() -> Array:
-	return [delivered,best,job,state,runs]
+	return [delivered,best,job,state,runs,plan]
 
 func restore(c,data: Variant):
-	if not unlocked(c) or not data is Array or data.size()!=5: return
+	if not unlocked(c) or not data is Array or data.size() not in [5,6]: return
 	if not data[0] is Array or data[0].size()>3 or not data[1] is Array or data[1].size()!=3: return
 	var check = get_script().new()
 	for town in data[0]:
@@ -124,6 +134,72 @@ func restore(c,data: Variant):
 	prepare(c,data[2])
 	state = data[3]
 	runs = data[4]
+	# Discard only the penciled route if it no longer fits the saved bag.
+	if data.size()==6 and data[5] is Array and data[5] and trace(data[5]):
+		plan = data[5].duplicate()
+		planning = true
+
+# A line and the current bag location determine a unique destination.
+# Build the preview with the very same stamps and signatures as dispatch.
+func trace(lines: Array) -> Array:
+	if lines.size()>LIMIT or job<0: return []
+	var path := [state]
+	for line in lines:
+		var at: int = path.back()
+		if not line is int or at==END: return []
+		for edge in routes[at&3]:
+			if edge[1]==line:
+				path.append(step(at,edge))
+				break
+		if path.back()==at: return []
+	return path
+
+func revise(ui,keep: int):
+	if keep<0 or keep>plan.size(): return
+	plan.resize(keep)
+	hint = -1
+	ui.game.store_progress()
+	ui.open("autumn_mail")
+
+func send(ui,line: int):
+	if job<0 or ui.s.done&3 or pending>=0 or not trace([line]): return
+	pending = line
+	ui.chapter.board.choose(ui,line)
+	if not ui.game.driver: pending = -1
+
+func cancel():
+	if not crew: return
+	crew.hide()
+	crew.queue_free()
+	crew = null
+	expected = 0
+
+func run_crew(ui):
+	if crew or not plan or trace(plan).back()!=END: return
+	total_legs = plan.size()
+	crew = ui.button(ui,"",cancel,ui.INK)
+	crew.focus_mode = Control.FOCUS_NONE
+	crew.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	crew.offset_top = 89
+	crew.offset_bottom = 133
+	crew.offset_left = -255
+	crew.offset_right = 255
+	next_leg(ui)
+
+func next_leg(ui):
+	if not crew: return
+	var s = ui.s
+	# Never repeat a dispatch if the player switched to a different
+	# branch. Stop on arrival for new stories and other outstanding jobs.
+	if not plan or (expected and plan.size()!=expected-1) or ui.page not in ["","autumn_mail"] or s.done&3 or s.reminder()>=0 or s.parcels.handcar>=0 or s.district.pledge>=0 or s.album.selected>=0:
+		cancel()
+		return
+	expected = plan.size()
+	var line: int = plan.front()
+	crew.text = "%d/%d    %s    •    3×    /    Esc   Stop after this trip"%[total_legs-expected+1,total_legs,s.council.NAMES[line]]
+	send(ui,line)
+	if ui.game.driver: ui.game.driver.delegate()
+	else: cancel()
 
 func arrive(c,line: int,notes: Array):
 	if job<0 or pending<0: return
@@ -132,6 +208,10 @@ func arrive(c,line: int,notes: Array):
 	if line!=booked: return
 	for edge in routes[state&3]:
 		if edge[1]!=line: continue
+		if plan:
+			if plan.front()==line: plan.pop_front()
+			else: plan.clear()
+		planning = not plan.is_empty()
 		state = step(state,edge)
 		runs += 1
 		hint = -1
@@ -158,15 +238,34 @@ func start(ui,town: int):
 
 func key(ui,code: int):
 	if job<0: return
+	if code==KEY_C:
+		run_crew(ui)
+		return
+	if code==KEY_P:
+		if plan: return
+		planning = not planning
+		hint = -1
+		ui.open("autumn_mail")
+		return
+	if code==KEY_Z:
+		if plan: revise(ui,plan.size()-1)
+		return
+	if code==KEY_D:
+		if plan: send(ui,plan.front())
+		return
+	var at: int = trace(plan).back()
+	if at==END or plan.size()==LIMIT: return
 	if code==KEY_H:
-		hint = search(state)[1]
+		hint = search(at)[1]
 		ui.open("autumn_mail")
 		return
 	var i := code-KEY_1
-	if i<0 or i>=routes[state&3].size() or ui.s.done&3: return
-	pending = routes[state&3][i][1]
-	ui.chapter.board.choose(ui,pending)
-	if not ui.game.driver: pending = -1
+	if i<0 or i>=routes[at&3].size(): return
+	var line: int = routes[at&3][i][1]
+	if planning:
+		plan.append(line)
+		revise(ui,plan.size())
+	else: send(ui,line)
 
 func visit(ui):
 	var game = ui.game
@@ -197,23 +296,47 @@ func page(ui):
 			if best[town]: title += "    •    Replay    /    Best %d"%best[town]+("    •    Gold" if gold[town] else "")
 			ui.button(ui.sheet,title,start.bind(ui,town),ui.INK if best[town] else ui.GREEN)
 	else:
-		ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
-		ui.copy("Follow the arrows. Ride all six lines, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
-		ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Winter express both ways",16,ui.RED,true)
+		var path := trace(plan)
+		var at: int = path.back()
+		var complete := at==END
+		var editable := not complete and plan.size()<LIMIT
+		if planning:
+			ui.heading("Plan    /    "+JOBS[job])
+			var remaining: int = search(at)[0]
+			var total: int = runs+plan.size()+remaining
+			var score := "On gold" if total==target else "%d over gold"%(total-target)
+			ui.label(ui.sheet,"%d run    +    %d planned    +    %d to go    •    %s    /    Gold in %d"%[runs,plan.size(),remaining,score,target],17,ui.RED,true)
+			ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else ("Plan full. Drive or shorten your route." if not editable else "Click a station or press its number to add a leg. Click a stop below the chart to undo from there. Only driving moves the bag."))
+		else:
+			ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
+			ui.copy("Follow the arrows. Ride all six lines, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
+			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Winter express both ways",16,ui.RED,true)
 		var chart := preload("res://mail_chart.gd").new()
-		chart.mail = self
+		chart.setup(ui,self,path)
 		ui.sheet.add_child(chart)
-		var row := HBoxContainer.new()
-		ui.sheet.add_child(row)
-		var i := 0
-		for edge in routes[state&3]:
-			var line: int = edge[1]
-			var title := "%d    To %s\n%s"%[i+1,NAMES[edge[0]],c.NAMES[line]+" local" if line<3 else c.NAMES[line]]
-			var b: Button = ui.button(row,title,key.bind(ui,KEY_1+i),ui.RED if hint==line else ui.GREEN)
-			if line==hint: b.name = "MailHint"
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			i += 1
-		ui.button(ui.sheet,"H    Suggest a train" if hint<0 else "Suggested    /    "+c.NAMES[hint],key.bind(ui,KEY_H),ui.INK)
+		if editable:
+			var row := HBoxContainer.new()
+			ui.sheet.add_child(row)
+			var i := 0
+			for edge in routes[at&3]:
+				var line: int = edge[1]
+				var title := "%d    %s %s\n%s"%[i+1,"Add" if planning else "To",NAMES[edge[0]],c.NAMES[line]+" local" if line<3 else c.NAMES[line]]
+				var b: Button = ui.button(row,title,key.bind(ui,KEY_1+i),ui.RED if hint==line else ui.GREEN)
+				if line==hint: b.name = "MailHint"
+				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				i += 1
+		var actions := HBoxContainer.new()
+		ui.sheet.add_child(actions)
+		if editable:
+			ui.button(actions,"H    Suggest a train" if hint<0 else "Try "+c.NAMES[hint],key.bind(ui,KEY_H),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if complete:
+			ui.button(actions,"C    Crew 3×",key.bind(ui,KEY_C),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if plan:
+			ui.button(actions,"Z    Undo",key.bind(ui,KEY_Z),ui.INK)
+			ui.button(actions,"Clear",revise.bind(ui,0),ui.INK)
+			ui.button(actions,"D    Drive "+c.NAMES[plan.front()],key.bind(ui,KEY_D),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else:
+			ui.button(actions,"P    Direct drive" if planning else "P    Plan a route",key.bind(ui,KEY_P),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	if delivered: ui.button(tools,"Visit "+NAMES[delivered[0]]+" night office",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
