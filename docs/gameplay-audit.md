@@ -394,6 +394,18 @@ The automated council runs start with the same nine-trip opening, choose a home 
 | Cottonwood | 47 | 48 | 47 |
 | Silver Bend | 42 | 41 | 43 |
 
+### All 192 investment paths
+
+A second simulation at `1c3e11a` tested each home with all 64 orders of the six outside investments. The first policy takes the highest-ranked service whenever a train is needed. The detour policy takes the second choice on two out of every three decision turns, including construction turns in that cycle. Both follow the required closing itinerary. Each run starts with the same nine-trip opening and includes a save and reload on turn 19.
+
+| Railway | First suggestion, trips | More detours, trips |
+|---|---:|---:|
+| Red Bluff | 45–51 | 50–55 |
+| Cottonwood | 46–50 | 53–59 |
+| Silver Bend | 39–44 | 43–49 |
+
+All 384 simulations finished. Silver Bend consistently takes fewer trips with these policies. The rehearsal circuit pays out in all three supplies and requires no two-stop train, so it also tends to involve fewer platform stops. Test whether that feels like a distinct shorter campaign or an incentive to avoid the other two homes.
+
 Separate checks exercise a pre-dedication home, damaged council data, actual switches on all six services and the three job interfaces. The route simulations test progression. They cannot establish whether the pacing feels good. In particular, watch how often someone takes the first suggestion without comparing options, whether the first home choice is clear enough and whether the second round offers enough variety.
 
 ## Next playtest
