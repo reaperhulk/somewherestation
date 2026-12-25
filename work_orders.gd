@@ -57,8 +57,7 @@ func restore(c,data: Variant):
 func plan(ui,town: int):
 	var c = ui.s.council
 	if town not in c.options(): return
-	if c.goal()!=town: c.opening.clear()
-	c.focus = town
+	c.prioritize(town)
 	ui.game.store_progress()
 	ui.open("council")
 

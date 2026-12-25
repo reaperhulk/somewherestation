@@ -3,6 +3,7 @@ extends RefCounted
 const WORK_YAW := [.33,PI-.29,-.26]
 const WORK_PITCH := [.27,.154,.22]
 var order_town := -1
+var planner := preload("res://works_plan.gd").new()
 var guide := preload("res://home_guide.gd").new()
 var job := preload("res://works_job.gd").new()
 
@@ -10,8 +11,7 @@ func project(ui,town: int):
 	var c = ui.s.council
 	if town not in c.options(): return
 	if c.goal()!=town:
-		c.opening.clear()
-		c.focus = town
+		c.prioritize(town)
 		ui.game.store_progress()
 		ui.open("council")
 	elif c.needs_job(town):
@@ -75,7 +75,7 @@ func page(ui):
 		ui.copy(c.ENDINGS[c.home]+"    /    "+" → ".join(stages))
 		line_button(ui,ui.sheet,c.itinerary()[c.finale])
 	else:
-		ui.copy("Build twice away, then once at home. Your opening order sets the guest list. Your biggest partner sends freight first.")
+		ui.button(ui.sheet,("Edit nine works" if c.sites else "Plan nine works")+"    /    Preview the tour and seasons",planner.begin.bind(ui),ui.INK)
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)

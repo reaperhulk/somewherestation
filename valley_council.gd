@@ -95,10 +95,12 @@ func invest(s,town: int,job=null) -> bool:
 	for i in 3: stock[i] -= cost[i]
 	report = name_for(town)+" opened"
 	opening.clear()
+	if sites: sites[built.size()] = town
 	built.append(town)
 	if built.size()==9:
+		sites.clear()
 		for i in 3: tour.linked[i] = orders.sent[i].size()
-	focus = -1
+	focus = sites[built.size()] if sites else -1
 	return true
 
 func itinerary() -> Array:
@@ -231,6 +233,22 @@ func restore(s, data: Variant):
 	charge = data[3]
 	report = data[5]
 	if data[6] is int and data[6] in options(): focus = data[6]
+
+var sites := []
+
+func prioritize(town: int):
+	if town not in options(): return
+	if goal()!=town: opening.clear()
+	focus = town
+	if sites: sites[built.size()] = town
+
+func restore_sites(data):
+	if home<0 or built.size()>=9 or not data is Array or data.size()!=9: return
+	for i in 9:
+		if not data[i] is int or data[i] not in range(3) or (data[i]==home)!=(i%3==2): return
+		if i<built.size() and data[i]!=built[i]: return
+	if data[built.size()]!=goal(): return
+	sites = data.duplicate()
 
 var opening := []
 var focus := -1

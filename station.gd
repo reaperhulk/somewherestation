@@ -1977,6 +1977,9 @@ func _unhandled_input(event):
 		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
 			desk.sheet.get_node("WinterBoard").key(event.keycode)
 			return
+		if desk.page=="works_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_B,KEY_L,KEY_R,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
+			desk.chapter.board.planner.key(desk,event.keycode)
+			return
 		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE:
 				desk.chapter.board.guide.back(desk)

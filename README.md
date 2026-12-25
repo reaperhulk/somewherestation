@@ -45,6 +45,10 @@ Choose **Keep running** on the dedication ticket. The first night train closes t
 
 Open [Choose home](docs/choose-home.jpg) to try any town, including one still waiting for its second project. In the practice timetable, click **First project** to change the intended workplace. Press **1–6** to add services, **Z** to undo, **X** to clear or **H** to fill in an example route. **Esc** returns to the comparison without committing.
 
+Choose **Nine works** during practice to see all three building rounds. Compare [an even spread](docs/plan-balanced.jpg) with [a railway favoring Silver Bend](docs/plan-stage.jpg). Each row opens two workplaces away from home and one at home. Press **1–6** to change an individual site, **B** to balance the towns or **L** and **R** to concentrate the remaining investment in one neighbor. **Esc** discards edits. **Keep for practice** returns to your trial route. Changing the first site clears the trial trains.
+
+The forecast shows the first freight town, the shortest closing tour with current orders and the fare bonus for matching that route. New orders and a post clock can change the result. The table shows which towns send extra wagons in winter and which can seat two spring parties on one local. The shared coach count assumes you wait to accept each remaining platform letter until the required works open.
+
 Only **Confirm permanent home** settles the railway. Your [first departure card](docs/first-services.jpg) follows the plan after the night train. Practice does not earn supplies or advance the day. Drive another council service to leave the plan. When [supplies are ready](docs/first-project-ready.jpg), **1** opens the job or building review and **2** still offers a train. Active market and road show plans take priority.
 
 | Home | How to run the railway | Closing tour |
@@ -52,6 +56,8 @@ Only **Confirm permanent home** settles the railway. Your [first departure card]
 | [Red Bluff](docs/try-home-0.jpg) | Call at Red Bluff alone. Your next two-stop train brings three extra supplies from each stop. | The golden spike |
 | [Cottonwood](docs/try-home-1.jpg) | Pick fruit on a Cottonwood single stop. Run west, to Silver Bend or on the Canyon Mail for four extra supplies per stop. | The harvest supper |
 | [Silver Bend](docs/try-home-2.jpg) | Visit all three towns on separate trains in any order. Completing the tour earns four iron, four food and four hands. | One last encore |
+
+After settling, choose **Plan nine works** or **Edit nine works** in the council. [Completed sites stay fixed](docs/plan-progress.jpg). **Save building order** aims the depot’s suggestions at the next planned work and advances them after each opening. A different choice in Orders or Council replaces just the current site. You can change any future site for free.
 
 With a freight partner, open **Compare works** (later **Orders**) and choose [Run for the clock](docs/clock-race.jpg). Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.
 

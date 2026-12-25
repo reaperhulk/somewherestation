@@ -57,6 +57,9 @@ func step(at: Array,line: int,backward := false) -> Array:
 
 # Reverse breadth-first search. Every position offered to a player has
 # a way home, including after a non-optimal departure. At most 1680 states.
+static func wagons(works: int) -> int:
+	return 2+int(works>=2)+int(works>=5)
+
 func prepare(c):
 	sizes.clear()
 	offsets.clear()
@@ -64,7 +67,7 @@ func prepare(c):
 	for town in 3:
 		var works: int = c.built.count(town)
 		offsets.append(goal.size())
-		sizes.append(2+int(works>=2)+int(works>=5))
+		sizes.append(wagons(works))
 		for i in sizes[town]: goal.append(town)
 	distances.clear()
 	distances[goal] = 0

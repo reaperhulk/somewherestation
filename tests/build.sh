@@ -25,6 +25,7 @@ run_suite exchange Exchange -- --integration
 run_suite council Council -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite home_guide "Home guide" -- --integration
+run_suite works_plan "Works plan" -- --integration
 run_suite curtain Curtain -- --integration
 run_suite market_rows "Market rows" -- --integration
 run_suite iron_works "Engine works" -- --integration

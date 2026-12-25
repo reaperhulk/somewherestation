@@ -16,6 +16,7 @@ const SHORT := ["Bluff","Cottonwood","Bend","Limited","Mail","Flyer"]
 var town := -1
 var target := -1
 var route := []
+var sites := []
 
 func compare(ui):
 	var c = ui.s.council
@@ -35,6 +36,7 @@ func compare(ui):
 
 func open(ui,i: int):
 	town = i
+	sites.clear()
 	target = (town+1)%3
 	route.clear()
 	ui.open("home_preview")
@@ -47,6 +49,7 @@ func confirm(ui):
 	var c = ui.s.council
 	if ui.page!="home_preview" or not c.found(ui.s,town): return
 	c.focus = target
+	c.sites = sites.duplicate()
 	c.opening = route.duplicate()
 	ui.close()
 	ui.game.store_progress()
@@ -63,7 +66,9 @@ func edit(ui,key: int):
 				0: route = [0,5,target]
 				1: route = [1,4]
 				2: route = [2,0,1]
-		KEY_TAB: target = 3-town-target
+		KEY_TAB:
+			target = 3-town-target
+			if sites: sites[0] = target
 	ui.open("home_preview")
 
 # Preview through the council's actual arrival rules on a separate railway.
@@ -121,6 +126,7 @@ func page(ui):
 	ui.button(tools,"H    Show a route",edit.bind(ui,KEY_H),ui.INK)
 	ui.button(tools,"Z    Undo",edit.bind(ui,KEY_Z),ui.INK).disabled = not route
 	ui.button(tools,"X    Clear",edit.bind(ui,KEY_X),ui.INK).disabled = not route
+	ui.button(tools,"Nine works",ui.chapter.board.planner.begin.bind(ui),ui.GREEN)
 	ui.button(tools,"Compare homes",back.bind(ui),ui.INK)
 	if ui.s.council.eligible(ui.s,town):
 		ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")

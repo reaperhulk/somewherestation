@@ -1,0 +1,119 @@
+extends RefCounted
+
+# Each round reserves its third site for home. The other six can change
+# independently, even after another town has opened several works.
+const SITES := [0,1,3,4,6,7]
+var draft := []
+var base := -1
+
+func begin(ui):
+	var c = ui.s.council
+	var guide = ui.chapter.board.guide
+	base = guide.town if c.home<0 else c.home
+	draft = (guide.sites if c.home<0 else c.sites).duplicate()
+	if not draft:
+		draft = c.built.duplicate()
+		draft.append(guide.target if c.home<0 else c.goal())
+		fill(0)
+	ui.open("works_plan")
+
+func fill(side: int):
+	for i in range(draft.size(),9):
+		var offset := side
+		if not side: offset = 1 if draft.count((base+1)%3)<=draft.count((base+2)%3) else 2
+		draft.append(base if i%3==2 else (base+offset)%3)
+
+func preset(ui,side: int):
+	draft = ui.s.council.built.duplicate()
+	fill(side)
+	ui.open("works_plan")
+
+func toggle(ui,n: int):
+	var slot: int = SITES[n]
+	if slot<ui.s.council.built.size(): return
+	draft[slot] = 3-base-draft[slot]
+	ui.open("works_plan")
+
+func close(ui,keep: bool):
+	var c = ui.s.council
+	if c.home<0:
+		var guide = ui.chapter.board.guide
+		if keep:
+			if guide.target!=draft[0]: guide.route.clear()
+			guide.target = draft[0]
+			guide.sites = draft.duplicate()
+		ui.open("home_preview")
+	else:
+		if keep:
+			c.sites = draft.duplicate()
+			c.prioritize(draft[c.built.size()])
+			ui.game.store_progress()
+		ui.open("council")
+
+func key(ui,code: int):
+	if code==KEY_ESCAPE: close(ui,false)
+	elif code in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]: toggle(ui,code-KEY_1)
+	elif code in [KEY_B,KEY_L,KEY_R]: preset(ui,[KEY_B,KEY_L,KEY_R].find(code))
+
+# Use a separate tour so a forecast never freezes a real timetable.
+func forecast(c):
+	var v = c.get_script().new()
+	v.home = base
+	v.built = draft.duplicate()
+	v.plans.partner = c.plans.partner
+	v.plans.host = c.plans.host
+	v.orders.sent = c.orders.sent.duplicate(true)
+	for town in 3: v.tour.linked[town] = v.orders.sent[town].size()
+	v.tour.prepare(v)
+	return v
+
+func page(ui):
+	var c = ui.s.council
+	var v = forecast(c)
+	ui.sheet.add_theme_constant_override("separation",6)
+	ui.heading("Nine works    /    "+c.NAMES[base]+" railway")
+	ui.copy("Click a site or press 1–6 to switch towns. Each row ends at home.")
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	for i in 3:
+		var title: String = "B    Spread evenly" if not i else ["","L","R"][i]+"    Favor "+c.NAMES[(base+i)%3]
+		ui.button(tools,title,preset.bind(ui,i),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var grid := GridContainer.new()
+	grid.columns = 3
+	ui.sheet.add_child(grid)
+	var counts := [0,0,0]
+	for i in 9:
+		var town: int = draft[i]
+		var locked: bool = i<c.built.size() or town==base
+		var mark := "Open" if i<c.built.size() else ("Home" if town==base else str(SITES.find(i)+1))
+		var text: String = mark+"    "+c.NAMES[town]+"\n"+c.WORKS[town][counts[town]]
+		counts[town] += 1
+		var b: Button = ui.button(grid,text,toggle.bind(ui,SITES.find(i)),ui.GREEN if town==(base+1)%3 else ui.RED)
+		b.disabled = locked
+		b.custom_minimum_size.x = 212
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var partner: int = v.tour.queues[1][0][1]
+	var trains: int = v.tour.remaining([0,0])
+	ui.label(ui.sheet,"Tour    /    "+c.NAMES[partner]+" first for freight    •    %d trains at best    •    +$%d per trip"%[trains,18-trains],17,ui.GREEN,true)
+	ui.copy("Guests follow the rows. New orders or a post clock can change the forecast.")
+	var table := GridContainer.new()
+	table.columns = 4
+	table.add_theme_constant_override("h_separation",22)
+	ui.sheet.add_child(table)
+	for title in ["Town","Works","Winter wagons","Spring parties per local"]:
+		ui.label(table,title,16,ui.GREEN,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for town in 3:
+		ui.label(table,c.NAMES[town],16,ui.INK,true)
+		ui.label(table,str(counts[town]),16,ui.INK)
+		ui.label(table,str(v.winter.wagons(counts[town])),16,ui.INK)
+		ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
+	var shared := 0
+	for route in 3:
+		for stage in range(c.letters.choices[route].size(),3):
+			if c.letters.shared(v,3*route+stage): shared += 1
+	ui.label(ui.sheet,"Platform letters    /    %d remaining bookings can share a coach with this plan"%shared,16,ui.RED,true)
+	var actions := HBoxContainer.new()
+	ui.sheet.add_child(actions)
+	ui.button(actions,"Esc    Discard changes",close.bind(ui,false),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := "Keep for practice" if c.home<0 else "Save building order"
+	ui.button(actions,title,close.bind(ui,true),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
