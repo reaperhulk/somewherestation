@@ -8,6 +8,9 @@ const TOLERANCE := .82
 enum Lesson { NONE, FIRST, BAND }
 enum Lever { POWER, COAST, BRAKE }
 var game
+var order_from := -1
+var order_to := -1
+var order
 var speed := 0.
 var metres := 0.
 var target := 0.
@@ -293,8 +296,16 @@ func launch():
 	if sacks:
 		crane = MailCrane.new()
 		crane.begin(self,sacks)
+	var s = game.service
+	if order_to>=0 and s.council.orders.ready(s.council,order_from) and s.register.entries[0].train==s.council.LINES[order_from]:
+		order = preload("res://order_run.gd").new()
+		buttons.get_parent().add_child(order)
+		buttons.get_parent().move_child(order,1)
+		order.begin(self,order_from,order_to)
+		offset_top = -230
+		if order_from==2: add_key("X    Whistle",sound_call,game.desk.RED)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
-	begin_delivery()
+	if not order: begin_delivery()
 	set_lever(Lever.POWER)
 	instruments()
 	game.journey = clock_at(metres)
@@ -575,6 +586,7 @@ func next_visit() -> String:
 	return "home_note"
 
 func sound_call():
+	if order: order.whistle()
 	booking.whistle()
 	if pennants and flags.calls: pennants.sound(self)
 	else: game.whistle(true)
@@ -681,6 +693,7 @@ func advance(delta: float) -> float:
 	if lever!=Lever.BRAKE and speed>0. and not (pennants and flags.calls):
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
+	if order: delta = order.pace(delta)
 	var a: float = [1.65,-.16,-resistance][lever]
 	if second_leg and booking.kind>=0 and booking.progress<booking.END: delta = minf(delta,.1)
 	var next := clampf(speed+a*delta,0.,LIMIT)
@@ -689,6 +702,7 @@ func advance(delta: float) -> float:
 	metres += (speed+next)*.5*changing+next*(delta-changing)
 	if dairy: dairy.sample_speed(before,metres,speed,next)
 	speed = next
+	if order: order.sample(self)
 	if second_leg and booking.kind>=0: booking.sample_leg(self)
 	if crane:
 		crane.cross(self)
@@ -741,6 +755,8 @@ func advance(delta: float) -> float:
 			if direct>=0: bonus = s.fair.direct_load(s,direct)
 			if second_leg: bonus = booking.settle(self)
 			if dairy: extra = dairy.deliver(s)
+			if order and order.complete():
+				bonus = s.council.orders.settle(s,order_from,order_to,order.rank)
 			var charges: Dictionary = s.register.entries[0].charges
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+TIP
 			s.funds += TIP
@@ -871,6 +887,19 @@ func instruments():
 			label.text = "Crew stopping for "+flags.calls.front().load+"    /    Move a lever to take over"
 	if guided: lesson()
 	if crane and lever!=Lever.BRAKE: crane.display(self)
+	if order:
+		var loading: bool = not order.complete() and not order.missed
+		order.visible = loading
+		scale_line.visible = not loading
+		offset_top = -184 if loading else -159
+		if loading:
+			label.text = destination+"    /    "+game.service.council.orders.JOBS[order_from]+"    •    Then brake on gold"
+			if order_from==1: report.text = "Pickup    •    %.1f yd/s"%speed
+			return
+		if order_from==1 and order.complete() and speed==0. and aim>3.:
+			label.text = "Crates aboard    /    ↑ Power to leave the pickup"
+		elif order.missed and aim>3.: label.text = "Order waiting    /    Brake on gold for the regular fare"
+		elif aim>3.: label.text = "Loaded    /    Brake on gold to deliver to "+game.service.council.NAMES[order_to]
 	if destination=="Red Bluff": survey_signal(aim)
 	else: scale_line.signal_kind = -1
 	if booking.index>=0: booking.prompt(self,aim)

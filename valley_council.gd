@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var orders := preload("res://work_orders.gd").new()
 var clocks := preload("res://town_clocks.gd").new()
 var tour := preload("res://closing_tour.gd").new()
 var troupe := preload("res://traveling_company.gd").new()
@@ -124,6 +125,9 @@ static func quantities(values: Array) -> String:
 # without a platform call cannot collect supplies from that town.
 func yield_for(line: int) -> Array:
 	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
+	if line>=3:
+		var links := orders.bonus(self,line)
+		for i in 3: cargo[i] += links[i]
 	var mask: int = MASK[line]
 	var single := line<3
 	for i in 3:

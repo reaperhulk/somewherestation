@@ -1,0 +1,111 @@
+extends RefCounted
+
+# Each opening creates one new order on that town's local service.
+const JOBS := ["Steam test","Orchard pickup","Whistle signals"]
+const BRIEF := [
+	"Pass each mark with the lever shown. Use → to coast and ↑ for power.",
+	"Brake when the stopping diamond reaches the blue platform. Stop there, then press ↑ to leave.",
+	"Whistle once in each blue band with X or the whistle button."
+]
+var sent := [[],[],[]]
+
+func ready(c,town: int) -> bool:
+	return town in range(3) and sent[town].size()<c.built.count(town)
+
+func count(c) -> int:
+	return c.built.size()-sent[0].size()-sent[1].size()-sent[2].size()
+
+func corridor(c,town: int,other: int) -> int:
+	return c.MASK.find((1<<town)|(1<<other))
+
+func bonus(c,line: int) -> Array:
+	var out := [0,0,0]
+	if line>=3:
+		for town in 3:
+			for other in sent[town]:
+				if corridor(c,town,other)==line: out[other] += 1
+	return out
+
+func shipment(town: int,rank: int) -> String:
+	return preload("res://closing_tour.gd").FREIGHT[town][rank]
+
+func settle(s,town: int,other: int,rank: int) -> String:
+	var c = s.council
+	if not ready(c,town) or other not in range(3) or other==town or sent[town].size()!=rank: return ""
+	if not s.register.entries: return ""
+	var entry: Dictionary = s.register.entries[0]
+	if entry.train!=c.LINES[town] or entry.day!=s.day-1: return ""
+	sent[town].append(other)
+	var reward: String = c.NAMES[corridor(c,town,other)]+"    +1 "+c.GOODS[other]+" per run"
+	if c.built.size()<9:
+		c.stock[other] += 2
+		reward = "+2 "+c.GOODS[other]+"    •    "+reward
+	else: reward = c.NAMES[corridor(c,town,other)]+"    +$2 per paid trip"
+	var result: String = shipment(town,rank)+" to "+c.NAMES[other]+"    •    "+reward
+	entry.notes.append(result)
+	c.report = result
+	return result
+
+func restore(c,data: Variant):
+	if not data is Array or data.size()!=3: return
+	for town in 3:
+		var row = data[town]
+		if not row is Array or row.size()>c.built.count(town): continue
+		if row.all(func(i): return i is int and i in range(3) and i!=town):
+			sent[town] = row.duplicate()
+
+func plan(ui,town: int):
+	var c = ui.s.council
+	if town not in c.options(): return
+	c.focus = town
+	ui.game.store_progress()
+	ui.open("council")
+
+func page(ui):
+	var c = ui.s.council
+	ui.sheet.add_theme_constant_override("separation",7)
+	ui.heading(("Work orders    /    " if c.built else "Compare works    /    ")+c.NAMES[c.home])
+	if c.built.size()<9:
+		ui.copy("Each new workplace offers one local job. Choose a neighbour to earn two of its supplies, then one more on every train linking the two towns. A smooth stop seals the order.")
+		ui.label(ui.sheet,"Choose a plan    /    "+c.quantities(c.stock)+" in store" if c.stock.max() else "Choose a plan    /    Stores empty",18,ui.RED,true)
+		for i in c.options():
+			var rank: int = c.built.count(i)
+			var missing: String = c.quantities(c.missing(i))
+			var need := "Ready" if missing=="Ready" else "Need "+missing
+			var title: String = c.NAMES[i]+"    /    "+c.name_for(i)+"    •    "+need
+			var perk: String = c.PERKS[rank] if c.built.size()<8 else c.ENDINGS[c.home]
+			ui.button(ui.sheet,title+"\n"+perk+"    •    "+JOBS[i]+" for "+shipment(i,rank).to_lower(),plan.bind(ui,i),ui.RED if i==c.goal() else ui.INK)
+	else: ui.copy("Every completed order earns $2 on future paid trips between those towns. Pickup jobs are still open after the last work.")
+	if count(c): ui.label(ui.sheet,"Orders waiting    /    Pick a workplace",18,ui.RED,true)
+	for town in 3:
+		if ready(c,town):
+			var rank: int = sent[town].size()
+			ui.button(ui.sheet,c.WORKS[town][rank]+"    /    "+shipment(town,rank)+"    •    "+JOBS[town],offer.bind(ui,town),ui.GREEN)
+	if not count(c): ui.copy("All current orders delivered." if c.built else "Choosing a plan costs nothing. Build the workplace to open its driving job.")
+	for line in range(3,6):
+		var gain := bonus(c,line)
+		if gain.max():
+			var effect: String = "+"+c.quantities(gain) if c.built.size()<9 else "+$%d per paid trip"%(2*(gain[0]+gain[1]+gain[2]))
+			ui.label(ui.sheet,c.NAMES[line]+"    /    "+effect,17,ui.GREEN,true)
+	ui.button(ui.sheet,"Back to the council",ui.open.bind("council"),ui.INK)
+
+func offer(ui,town: int):
+	ui.chapter.board.order_town = town
+	ui.open("order_offer")
+
+func details(ui):
+	var c = ui.s.council
+	var town: int = ui.chapter.board.order_town
+	if not ready(c,town): return
+	var rank: int = sent[town].size()
+	ui.heading(c.WORKS[town][rank]+"    /    "+shipment(town,rank))
+	ui.copy(c.STORY[town][rank])
+	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
+	ui.copy(BRIEF[town]+" Then brake on gold at the main stop. Missing a cue or handing over to the crew keeps the order open.")
+	ui.copy("Choose a permanent trade partner. The new service starts after delivery.")
+	for other in 3:
+		if town==other: continue
+		var line := corridor(c,town,other)
+		var reward: String = "+2 "+c.GOODS[other]+" now    •    +1 per "+c.NAMES[line] if c.built.size()<9 else "+$2 per paid "+c.NAMES[line]+" trip"
+		ui.button(ui.sheet,"Send to "+c.NAMES[other]+"    /    "+reward,ui.chapter.board.choose.bind(ui,town,other),ui.RED if c.goal()==other else ui.GREEN)
+	ui.button(ui.sheet,"Back to orders",ui.open.bind("work_orders"),ui.INK)

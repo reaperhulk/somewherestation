@@ -45,6 +45,22 @@ Each round funds two projects outside your home, then one at home. Concentrate b
 
 Every other project in each town begins with a job. [Sort cars with Marta](docs/forge-shunt.jpg), [turn the irrigation gates with Inés](docs/nursery.jpg) or [arrange Mr. Bell’s concert](docs/set-playbill.jpg). Choose by number or click. **H** suggests a move and **Z** undoes it. **Later** puts the supplies back at your disposal. Only the final build spends them. [Brass emblems](docs/valley-crests.jpg) mark each town’s works on Main Street. Open **Works ledger** to read what people did with the investment.
 
+### Work orders
+
+Before the first investment, choose **[Compare works](docs/compare-works.jpg)** to check which supply is short and which driving job the new site offers. Choosing a plan leaves your stores untouched. After construction the button becomes **Orders**. Each workplace offers one job. If several open in one town, its oldest order goes first.
+
+Choose a workplace and [pick its trade partner](docs/order-choice.jpg). Drive the single-stop service to the workplace. Its neighbours will collect the goods on a connecting train. This special trip uses the cab in place of the ice cream challenge. Ordinary station bookings still offer ice cream.
+
+| Town | Job | Controls |
+|---|---|---|
+| Red Bluff | [Steam test](docs/steam-test.jpg) | Use **↑** for power and **→** to coast. Pass each post with the indicated lever set. Build some speed before coasting. |
+| Cottonwood | [Orchard pickup](docs/orchard-pickup.jpg) | The diamond predicts where you will stop. Press **Space** in the blue band. When the crates are aboard, press **↑** to depart. |
+| Silver Bend | [Whistle signals](docs/band-signals.jpg) | Press **X** or click **Whistle** inside each blue band. |
+
+Finish by braking on gold at the main platform. Missing a cue or using **Esc** for the crew keeps the regular trip and leaves that job available. The partner becomes permanent only on success.
+
+A delivery gives two supplies from the partner immediately. Every future two-stop train connecting the towns brings one extra supply from that partner until the ninth work opens. For example, forge tongs sent to Cottonwood bring food on the Valley Limited. Send them to Silver Bend instead for extra hands on the Canyon Mail. See the running totals in [Orders](docs/trading-links.jpg). After nine works, each link earns $2 on matching paid passenger and freight pairs in either direction. Unfinished orders remain available.
+
 ### The closing tour
 
 After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach picks up guests in the order their works opened. Freight starts with your most developed neighbour. Ties go to the first neighbour you backed. The first two home loads follow, then the other neighbour’s goods. The last home delivery is for the celebration. Hover over any ticket to see which workplace sent it.

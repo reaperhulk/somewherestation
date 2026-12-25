@@ -1,5 +1,6 @@
 extends RefCounted
 
+var order_town := -1
 var pending := -1
 var job := preload("res://works_job.gd").new()
 
@@ -100,6 +101,7 @@ func page(ui):
 			elif not c.missing(town).max() and s.celebrated and not c.needs_fair(s): text = (job.TITLES[town] if c.needs_job(town) else "Build")+"    •    "+text
 			else: text = "Planned    •    "+text
 			var reward: String = c.PERKS[n] if c.built.size()<8 else "Unlock "+c.ENDINGS[c.home]
+			reward += "    •    "+c.orders.JOBS[town]
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if not s.celebrated:
@@ -176,6 +178,8 @@ func sync(ui):
 	var captions := ["Choose your home\nCompare three ways to run the railway","Valley fair\nVisit the fair" if s.fair.opened else "Valley fair\nBuild venues and bring the guests"]
 	if c.home>=0:
 		ui.instruction.text = c.report
+		h.orders.show()
+		h.orders.text = "Orders    %d"%c.orders.count(c) if c.built else "Compare works"
 		ui.left.text = inventory(c)
 		if c.home==2:
 			h.band.show()
@@ -229,7 +233,7 @@ func sync(ui):
 			h.trains[i].text = "%d    "%(i+1)+captions[i]
 			h.trains[i].tooltip_text = captions[i]
 
-func choose(ui,line: int):
+func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
@@ -237,7 +241,7 @@ func choose(ui,line: int):
 		var s = ui.s
 		if not s.celebrated or s.done&3 or line not in range(6): return
 		var key: int = s.council.pair_for(s,line)
-		ui.chapter.depart(key)
+		ui.chapter.depart(key,-1,recipient)
 		var cab = ui.game.driver
 		# Set the promised points before departure. Settlement still
 		# follows the actual route, including a manually changed switch.

@@ -176,10 +176,12 @@ const Driving = preload("res://driving.gd")
 var driver: Driving
 var stop_report := ""
 
-func drive(with_seeds := false, play_flags := false, lesson := Driving.Lesson.NONE):
+func drive(with_seeds := false, play_flags := false, lesson := Driving.Lesson.NONE,recipient := -1):
 	if moving or driver or desk.page!="" or not Driving.available(service): return
 	if play_flags and Driving.Pennants.offers(service,service.manifest).is_empty(): return
 	driver = Driving.new()
+	driver.order_to = recipient
+	driver.order_from = service.manifest[0]
 	if play_flags: driver.pennants = Driving.Pennants.new()
 	driver.rehearsal = lesson==Driving.Lesson.BAND
 	driver.guided = lesson==Driving.Lesson.FIRST

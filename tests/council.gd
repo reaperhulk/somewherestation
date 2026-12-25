@@ -31,7 +31,7 @@ func solve(town: int,stage: int):
 	assert(job.solved())
 	return job
 
-func simulate(home: int, policy: int):
+func simulate(home: int, policy: int, side := 0) -> int:
 	var s = opening()
 	s.celebrated = true
 	var c = s.council
@@ -47,15 +47,35 @@ func simulate(home: int, policy: int):
 				assert(c.invest(s,c.goal(),job))
 				continue
 		if c.finished(): break
-		dispatch(s,c.suggestions(s).front())
+		var line: int = c.suggestions(s).front()
+		dispatch(s,line)
+		if side and c.built.size()<9 and c.orders.ready(c,line):
+			assert(c.orders.settle(s,line,(line+side)%3,c.orders.sent[line].size())!="")
 		if turn%7==3:
 			assert(s.save_game(slot,1)==OK)
 			var copy := Service.new()
-			assert(copy.try_restore(slot)==1 and copy.council.pack()==c.pack())
+			assert(copy.try_restore(slot)==1 and copy.council.pack()==c.pack() and copy.council.orders.sent==c.orders.sent)
 			s = copy
 			c = copy.council
-	print(c.HOMES[home]," ",policy," day ",s.day,"  ",c.built,"  ",c.stock," ",c.finale)
+	if not side: print(c.HOMES[home]," ",policy," day ",s.day,"  ",c.built,"  ",c.stock," ",c.finale)
 	assert(c.finished() and s.fair.opened and s.day>25 and c.built.count(home)==3)
+	return s.day-1
+
+func compare_partners():
+	for home in 3:
+		var changed := 0
+		var gap := 0
+		var trips := []
+		for path in 64:
+			# Every third opening is reserved for home.
+			var policy := (path&3)|((path&12)<<1)|((path&48)<<2)
+			var a := simulate(home,policy,1)
+			var b := simulate(home,policy,2)
+			trips.append_array([a,b])
+			if a!=b: changed += 1
+			gap = maxi(gap,absi(a-b))
+		assert(changed>0)
+		print("Home ", home, " trips ", trips.min(), "–", trips.max(), " changed ", changed, " largest gap ", gap)
 
 func early_home():
 	var s := Service.new()
@@ -81,6 +101,11 @@ func early_home():
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
+		return
+	if "--compare-partners" in OS.get_cmdline_user_args():
+		compare_partners()
+		DirAccess.remove_absolute(slot)
+		quit()
 		return
 	early_home()
 	for home in 3:

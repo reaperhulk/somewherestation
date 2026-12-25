@@ -16,6 +16,7 @@ var platform_button: Button
 var toggle: Button
 var build_now: Button
 var band: Button
+var orders: Button
 var trains := []
 var shunts := []
 var keys := []
@@ -30,6 +31,7 @@ func build(desk, header, message):
 	toggle = ui.button(header,"Station desk",flip,ui.GREEN)
 	header.move_child(toggle,3)
 	build_now = ui.button(message,"",construct,ui.RED)
+	orders = ui.button(message,"Orders",ui.open.bind("work_orders"))
 	band = ui.button(message,"Conduct",conduct)
 	add_theme_constant_override("separation",10)
 	for i in 2:
@@ -146,6 +148,7 @@ func sync():
 	ui.footer.visible = not visible
 	build_now.hide()
 	band.hide()
+	orders.hide()
 	if not visible: return
 	for b in [ui.first_button,ui.log_button,ui.books_button,ui.plan_button]: b.hide()
 	if late:
@@ -191,7 +194,7 @@ func choose(i: int):
 	if ui.s.celebrated: board.choose(ui,keys[i])
 	else: depart(keys[i])
 
-func depart(key: int, track := -1):
+func depart(key: int, track := -1, recipient := -1):
 	var s = ui.s
 	target = -1
 	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
@@ -200,4 +203,4 @@ func depart(key: int, track := -1):
 		s.siding.booked = track
 		ui.game.store_progress()
 	var lesson: int = ui.game.Driving.Lesson.BAND if s.day==2 and key/3!=key%3 else ui.game.Driving.Lesson.NONE
-	ui.game.drive(false,false,lesson)
+	ui.game.drive(false,false,lesson,recipient)

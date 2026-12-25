@@ -350,6 +350,11 @@ func room_pay(passenger: int, freight: int) -> int:
 
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	if council.built.size()==9 and district.pledge<0 and album.selected<0 and passenger!=freight and passenger in range(3) and freight in range(3):
+		var sent = council.orders.sent
+		var links: int = 2*(sent[passenger].count(freight)+sent[freight].count(passenger))
+		tickets += links
+		if links and receipt!=null: receipt["Work orders"] = links
 	if district.pledge<0 and album.selected<0 and council.tour.record:
 		var dividend := council.tour.bonus()
 		tickets += dividend
@@ -742,6 +747,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		data.set_value("station","work_orders",council.orders.sent)
 		var bells = council.clocks
 		if bells.awards or bells.active>=0:
 			data.set_value("station","town_clocks",[bells.awards,bells.repeat,bells.active,bells.routes,bells.jewels])
@@ -1125,6 +1131,7 @@ func try_restore(path: String) -> int:
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
+	council.orders.restore(council,data.get_value("station","work_orders",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.letters.restore(self,data.get_value("station","platform_letters",[]))

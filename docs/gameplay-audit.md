@@ -473,3 +473,19 @@ Noon bells gives the closing bonus a use on Main Street. The first balance pass 
 The model check used all 192 investment paths, three sponsors and seven schedules each, for 4,032 starting positions. Each allowed an exact finish with the requested ruby train held back for last. The trip minimum excludes any extra runs to raise money. Once all three ornaments are installed the next six concert schedules repeat for free. The integration suite checks clock progress, a detour, commissioning costs, actual last departures, ruby settings, a Sunday concert and a saved railway.
 
 At 1280 × 720 with Godot 4.8 and Linux software Vulkan, the same wide street view with and without all three decorated clocks used 78 draw calls on Eco, 79 on Balanced and 95 on Ultra. Total primitives went from 119,942 to 122,218 on Eco, 127,956 to 130,232 on Balanced and 161,378 to 164,638 on Ultra. The hands use the existing shop batches. Ordinary winding changes six box transforms when the train returns. The close-up of the lyre used 70, 76 and 91 calls respectively. No Mac timing is inferred from these counts.
+
+### Who gets the goods?
+
+Previously the council mostly asked which supply to collect next. A new workplace now poses a second question. Who should get its first shipment? Sending forge tongs to Cottonwood helps feed future projects on the Valley Limited. Choosing Silver Bend puts extra hands on the Canyon Mail instead. The choice stays in the save and later earns income on the same route. A missed pickup leaves the player free to reconsider.
+
+Run `godot --headless -s tests/council.gd -- --integration --compare-partners` to compare all 64 build sequences per home. Hold the opening nine trips and investment choices fixed. Take the first suggested train each time. On eligible single stops, assume successful driving and always ship to the next town in the cycle Red Bluff, Cottonwood, Silver Bend. Repeat with the reverse cycle.
+
+| Home | Trips through the closing tour | Pairs with different trip counts | Largest difference |
+|---|---:|---:|---:|
+| Red Bluff | 50–60 | 55 of 64 | 7 |
+| Cottonwood | 51–57 | 45 of 64 | 3 |
+| Silver Bend | 44–54 | 49 of 64 | 5 |
+
+Both strategies reached the finale on every path. The figures measure how the new supplies affect routing under one dispatch rule. They cannot tell us whether players understand the trade or enjoy the drive. In a playtest, ask players which train they expect to use more before they choose a partner. Watch whether they use a second order to strengthen that route or fill a different shortage. Silver Bend deserves particular attention because it already has the shortest campaign.
+
+The separate work order integration test drives through success and failure in each cab, checks stock and fare changes, and reloads the trade network. The additional scripted sweep exercised 18 workplace variants across the three towns.
