@@ -2021,6 +2021,16 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_C and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="works_plan":
+				desk.chapter.board.planner.preview(desk)
+				return
+			if desk.page=="excursions" and service.council.outings.host<0 and service.council.outings.terminal(service.council)>=0:
+				desk.open("spring_coaches")
+				return
+		if event.keycode==KEY_ESCAPE and desk.page in ["spring_coaches","coach_forecast"]:
+			desk.open("works_plan" if desk.page=="coach_forecast" else "excursions")
+			return
 		if desk.page=="midnight_wire" and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.alt_pressed:
 			var wire = service.council.midnight
 			var town_index := int(event.keycode-KEY_1)

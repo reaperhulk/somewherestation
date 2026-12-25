@@ -116,6 +116,18 @@ func page(ui):
 	ui.label(ui.sheet,"Platform letters    /    %d remaining bookings can share a coach with this plan"%shared,16,ui.RED,true)
 	var actions := HBoxContainer.new()
 	ui.sheet.add_child(actions)
+	ui.button(actions,"C    Spring coaches",preview.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(actions,"Esc    Discard changes",close.bind(ui,false),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := "Keep for practice" if c.home<0 else "Save building order"
 	ui.button(actions,title,close.bind(ui,true),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+var preview_host := -1
+
+func preview(ui,town := -1):
+	preview_host = town
+	ui.open("coach_forecast")
+
+func coaches(ui):
+	var v = forecast(ui.s.council)
+	v.outings.sponsor = preview_host
+	v.outings.coaches(ui,v,true)
