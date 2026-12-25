@@ -9,6 +9,10 @@ const PIVOT := Vector3(-.96,.655,-.533)
 var wheel: Node3D
 var pattern := []
 var blooms := 0
+var visitors := preload("res://garden_visitors.gd").new()
+
+func centre() -> Vector3:
+	return position+Vector3(.61 if visitors.arms else 0.,.47,0)
 
 func matches(w) -> bool:
 	return pattern==w.best
@@ -88,7 +92,8 @@ func build(w):
 			rotor.part(radial*.229,Vector3(.046,.377,.064),"c18c50",Vector3(0,0,a))
 			rotor.part(radial*.41+Vector3.BACK*.15,Vector3(.023,.026,.014),BRASS,Vector3(0,0,a))
 	rotor.finish()
-	finish()
+	visitors.build(self,w)
+	finish(true)
 	for batch in get_children()+wheel.get_children():
 		if batch is MultiMeshInstance3D:
 			batch.visibility_range_end = 17. if batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 32.
@@ -98,6 +103,8 @@ var pressed := Vector2.INF
 func bed(camera: Camera3D,pixel: Vector2) -> int:
 	var origin := to_local(camera.project_ray_origin(pixel))
 	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
+	var guest := visitors.hit(origin,ray)
+	if guest>=0: return guest
 	var nearest := INF
 	var choice := -1
 	for town in 3:

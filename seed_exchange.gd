@@ -108,7 +108,7 @@ func page(ui):
 		var tune: String = "Rattle of the Pods" if i==4 or final_load else SONGS[s.manifest[0]-1]
 		dispatch_label += "    +$%d    •    %s"%[s.quote(),tune]
 	ui.button(ui.sheet,dispatch_label,ui.game.run_flyer,ui.RED).disabled = not ready(s)
-	if i: ui.button(ui.sheet,"Seed exchange letters    /    %d"%i,ui.open.bind("garden_letters"))
+	if i: ui.button(ui.sheet,"Seed exchange letters    /    %d"%i,ui.open.bind("seed_letters"))
 	if i:
 		var visits := HBoxContainer.new()
 		ui.sheet.add_child(visits)

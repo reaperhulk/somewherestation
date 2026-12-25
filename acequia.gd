@@ -289,11 +289,12 @@ func visit(ui):
 	var g = ui.game
 	g.leave_porch()
 	g.reset_view()
-	g.focus = g.headgate.position+Vector3(0,.47,0)
+	g.focus = g.headgate.centre()
 	g.yaw = .46
 	g.pitch = .845
-	g.distance = 6.16*clampf(1.68/g.get_viewport().get_visible_rect().size.aspect(),1.,1.9)
+	g.distance = (7.49 if g.headgate.visitors.arms else 6.16)*clampf(1.68/g.get_viewport().get_visible_rect().size.aspect(),1.,1.9)
 	g.update_view()
+	ui.chapter.sync()
 
 var plot := 0
 
@@ -310,6 +311,10 @@ func letters(ui):
 		if best[i]: status = ("Gold" if best[i]==depths[i] else "Best")+"    /    %d trains"%best[i]
 		ui.label(ui.sheet,PROJECTS[row][plot]+"    •    "+status,18,ui.GREEN,true)
 		if best[i]: ui.copy(REPLIES[row][plot])
+	var guests = ui.game.headgate.visitors
+	if guests.arms.has(plot):
+		ui.copy(guests.story(ui.s.council,plot))
+		ui.button(ui.sheet,"Meet "+guests.PEOPLE[plot]+" in the garden",guests.portrait.bind(ui,plot),ui.GREEN)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
 	for town in 3:
@@ -317,4 +322,4 @@ func letters(ui):
 		b.disabled = town==plot
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(ui.sheet,"Open projects",ui.open.bind("acequia"),ui.RED)
-	ui.button(ui.sheet,"Back to garden",ui.close,ui.INK)
+	ui.button(ui.sheet,"Back to garden",visit.bind(ui),ui.INK)

@@ -1300,8 +1300,11 @@ func build_night_office():
 	else:
 		night_office.sort_mail(post)
 
+func at_visitors() -> bool:
+	return headgate!=null and headgate.visitors.focus>=0 and focus.is_equal_approx(headgate.position+headgate.visitors.CENTRE)
+
 func at_garden() -> bool:
-	return headgate!=null and not moving and not follow and distance<=12. and focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) and service.council.finished()
+	return headgate!=null and not moving and not follow and distance<=14.5 and (focus.is_equal_approx(headgate.centre()) or focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) or at_visitors()) and service.council.finished()
 
 func at_night_office() -> bool:
 	return night_office!=null and not moving and not follow and distance<=7. and focus.is_equal_approx(night_office.to_global(night_office.TARGET)) and service.council.finished()
@@ -2201,7 +2204,7 @@ func _unhandled_input(event):
 					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and desk.page=="" and (at_night_office() or at_garden()):
-			if at_garden(): service.council.ditch.read_bed(desk,service.council.ditch.hub)
+			if at_garden(): service.council.ditch.read_bed(desk,headgate.visitors.focus if at_visitors() else service.council.ditch.hub)
 			else: desk.open("autumn_mail")
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and order_at_site():
@@ -2482,7 +2485,10 @@ func _unhandled_input(event):
 			if desk.map_return!="":
 				desk.open(desk.map_return)
 				return
-			if desk.page in ["garden_letters","harvest","lamp_gardens"]:
+			if desk.page=="garden_letters":
+				desk.close()
+				return
+			if desk.page in ["seed_letters","harvest","lamp_gardens"]:
 				desk.open("flyer")
 				return
 			if desk.page=="trade_order":
@@ -4353,6 +4359,7 @@ func update_view():
 		return
 	if garden_hint!=at_garden():
 		garden_hint = at_garden()
+		if not garden_hint and headgate: headgate.visitors.rest(headgate)
 		desk.chapter.sync()
 	if night_office_hint!=at_night_office():
 		night_office_hint = at_night_office()
@@ -4475,7 +4482,9 @@ func _process(delta):
 		wildflowers.flutter(scenery.valley,delta)
 	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
-	if headgate and camera.position.distance_squared_to(headgate.position)<32.*32.: headgate.wheel.rotation.z -= delta*.55
+	if headgate and camera.position.distance_squared_to(headgate.position)<32.*32.:
+		headgate.wheel.rotation.z -= delta*.55
+		if at_garden(): headgate.visitors.greet(headgate,delta)
 	if landmarks[2] and landmarks[2].swing>0.: landmarks[2].advance_bell(delta)
 	if desk.switch_panel and (desk.switch_panel.ringing or desk.switch_panel.puzzle): desk.switch_panel.advance(delta)
 	if flats:

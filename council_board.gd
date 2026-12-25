@@ -413,6 +413,11 @@ func sync(ui):
 	if ui.game.at_garden():
 		ui.instruction.text = "Click a bed or press Return for letters"
 		ui.left.text = c.NAMES[c.ditch.hub]+"    /    Headgate"
+		if ui.game.headgate.visitors.arms: ui.instruction.text = "Click a guest or bed    •    Return for letters"
+		if ui.game.at_visitors():
+			var guests = ui.game.headgate.visitors
+			ui.left.text = guests.PEOPLE[guests.focus]+"    /    "+c.NAMES[guests.focus]
+			ui.instruction.text = "Click a guest or press Return to read"
 	if ui.game.at_night_office():
 		ui.instruction.text = "Mail    •    Click booth or press Return"
 		var m = c.mail

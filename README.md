@@ -241,7 +241,11 @@ Between projects, choose **[Visit the garden](docs/headgate-board.jpg)**. The [n
 
 Click a bed or press **Return** in the [garden close-up](docs/headgate-full.jpg) to [read the town’s replies](docs/headgate-letters.jpg). Choose a neighbouring town to compare records or **Open projects** to get back to work. The garden grows from your saved project records, including existing games.
 
-The full garden uses five MultiMesh batches. The wheel turns as one piece and stops updating at 32 world units. Petals and fine trim drop out at 17 units. Run `godot --headless -s tests/headgate.gd -- --integration` to check growth, controls and distance limits. Add `--pictures` on a graphical run to test picking all three beds.
+Complete all three projects for one town to bring its [visitor](docs/garden-guests.jpg) to the station. Nell comes from Red Bluff, Tomás from Cottonwood and Ada from Silver Bend. The headgate keeper wears a brass pin. Select a guest or a flower bed to read the town’s replies. Choose **Meet** to see the gathering and **Return** to read the selected guest’s letter. **Esc** goes back to the same view. **Back to garden** frames all three beds.
+
+Each visitor has four endings, depending on whether you built zero, one or two, three, or at least four works in their town. The stories and painted figures come directly from your saved buildings and irrigation projects.
+
+The full garden uses six MultiMesh batches including one for all three visitors’ faces. The wheel turns as one piece and stops updating at 32 world units. Petals and fine trim drop out at 17 units. Run `godot --headless -s tests/headgate.gd -- --integration` to check growth, controls and distance limits. Add `--pictures` on a graphical run to test picking all three beds.
 
 Run `godot --headless -s tests/acequia.gd -- --integration` on Linux. Across 189 combinations of town capacity, headgate and metered line with a fixed lamp sequence, the nine projects took 42–45 trains at best. The test also checks that every target takes longer or is unreachable with the gate closed.
 
