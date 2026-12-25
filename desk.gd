@@ -1788,7 +1788,9 @@ func open(which: String):
 			choices[i].focus_entered.connect(func(): map_focus = i)
 		choices[mini(map_focus,choices.size()-1) if returning else 0].grab_focus()
 		return
-	if page=="line_stories":
+	if page=="water_trains" and s.council.water.source>=0:
+		sheet.find_child("TransferFocus",true,false).grab_focus()
+	elif page=="line_stories":
 		notes.stories.focus(self,choices)
 	elif bunting:
 		bunting.focus(choices)

@@ -939,7 +939,13 @@ func instruments():
 			label.text = "Ice cream cart    /    "+ingredient+"    •    ↑ Power or → Coast in green"
 		report.text = ("%d%%   ✓    •    " if score>=55 else "%d%%   Goal 55%%    •    ")%score+report.text
 	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
-		label.text = destination+"    /    Brake on gold for both "+game.service.fair.VENUES[direct]+" loads"
+		var venue: String = game.service.fair.VENUES[direct]
+		if game.water_wagon:
+			if speed>0. or lever==Lever.POWER:
+				var barrels: int = game.water_wagon.count
+				label.text = game.service.council.water.barrels(barrels)+"    /    Gold at "+destination+"    •    Both "+venue+" loads + $%d water"%barrels
+		else:
+			label.text = destination+"    /    Brake on gold for both "+venue+" loads"
 	if rehearsal:
 		for i in 3: buttons.get_child(i).disabled = assist
 	if rehearsal and flags.calls:

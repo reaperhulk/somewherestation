@@ -36,6 +36,16 @@ func check_wagons():
 		var car = preload("res://water_wagon.gd").new()
 		car.build(n,0,n==1)
 		assert(car.get_child_count()==2 and car.centers.size()==n)
+		car.select_detail(25.,1000.)
+		assert(car.reduced and car.batches[0].instance_count-car.simple.x==64)
+		assert(car.batches[1].instance_count-car.simple.y==16+n)
+		assert(car.drawbar<car.simple.x and car.batches[1].visible_instance_count==car.simple.y)
+		for spoke in car.spokes: assert(spoke[0]<car.simple.x)
+		car.select_detail(22.,1000.)
+		assert(car.reduced)
+		car.select_detail(19.,1000.)
+		car.select_detail(22.,1000.)
+		assert(not car.reduced and car.batches[0].visible_instance_count==-1)
 		for a in car.centers:
 			assert(abs(a.x+.215)+.174<1.29 and abs(a.z)+.174<.44)
 			for b in car.centers:
@@ -69,6 +79,12 @@ func take_water(amount: int,metered: bool):
 	assert(is_equal_approx(cab.thrust,1.65/(1.06+.017*amount)))
 	case_key(KEY_W)
 	assert(cab.watching_water and not cab.dairy and not cab.seed_button.visible)
+	var original: int = cab.direct
+	cab.direct = 1
+	cab.instruments()
+	assert("Both Cider stall loads" in cab.label.text and "$%d water"%amount in cab.label.text)
+	cab.direct = original
+	cab.instruments()
 	await capture("water-coupled-%d"%amount)
 	for tick in 2500:
 		if cab.metres>19.: break
@@ -87,6 +103,28 @@ func take_water(amount: int,metered: bool):
 	assert(not game.water_wagon and game.coach_shot==-1)
 	assert(reload_game(ui.s).register.entries[0].charges["Water wagon"]==amount)
 	if metered: assert(is_equal_approx(car.turn,TAU))
+
+func preview_transfer(metered: bool):
+	var w = ui.s.council.water
+	var snapshot: Array = w.pack().duplicate(true)
+	var gauges
+	for child in ui.sheet.get_children():
+		if child.get_script()==preload("res://tank_gauges.gd"): gauges = child
+	var buttons = ui.sheet.find_children("*","Button",true,false)
+	assert(buttons[3].has_focus() and not gauges.preview)
+	var destination: Button = buttons[1]
+	destination.grab_focus()
+	assert(gauges.preview==[0,10,0,3])
+	var hover: Button = buttons[4 if metered else 0]
+	hover.mouse_entered.emit()
+	assert(gauges.preview==([0,1,0,12] if metered else [7,0,0,6]))
+	hover.mouse_exited.emit()
+	assert(gauges.preview==[0,10,0,3])
+	hover.grab_focus()
+	assert(gauges.preview==([0,1,0,12] if metered else [7,0,0,6]))
+	await capture("summer-meter-preview" if metered else "summer-preview")
+	hover.release_focus()
+	assert(not gauges.preview and snapshot==w.pack() and w.pending==-1)
 
 func run():
 	check_wagons()
@@ -127,11 +165,13 @@ func run():
 		if town==1:
 			case_key(KEY_4)
 			await capture("summer-source")
+			await preview_transfer(false)
 			case_key(KEY_Z)
 			w.pending = 12
 			dispatch(s,2)
 			assert(w.tanks==w.START and w.pending<0)
 			case_key(KEY_H)
+			assert(ui.sheet.find_child("TransferFocus",true,false).has_focus())
 			await capture("summer-hint")
 			var line: int = w.line(c,w.hint)
 			case_key(KEY_1+w.hint%4)
@@ -144,6 +184,7 @@ func run():
 		if town==2:
 			case_key(KEY_4)
 			await capture("summer-valve")
+			await preview_transfer(true)
 			case_key(KEY_M)
 			assert(game.driver)
 			await take_water(1,true)

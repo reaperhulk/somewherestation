@@ -252,10 +252,15 @@ func page(ui):
 		b.custom_minimum_size.x = 174
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = blocked
+		if source>=0 and (move==hint or (hint<0 and i==source)): b.name = "TransferFocus"
+		if source>=0 and source!=i and not blocked: gauges.link(b,move)
 	if prior and source in [3,prior[0]]:
 		var move: int = 28+served[0] if source==3 else 19+4*served[0]
-		if step(tanks,move): ui.button(ui.sheet,"M    Meter one barrel to "+NAMES[move%4],key.bind(ui,KEY_M),ui.RED if move==hint else ui.GREEN)
-	var status := "Gold in %d trains    •    Z cancels a source"%target
+		if step(tanks,move):
+			var valve: Button = ui.button(ui.sheet,"M    Meter one barrel to "+NAMES[move%4],key.bind(ui,KEY_M),ui.RED if move==hint else ui.GREEN)
+			if move==hint: valve.name = "TransferFocus"
+			gauges.link(valve,move)
+	var status := "Gold in %d trains    •    "%target+("Hover or focus to preview    •    Z cancels" if source>=0 else "Choose a tank with water")
 	if hint>=0: status = "Try "+c.NAMES[line(c,hint)]+"    /    "+NAMES[source]+" → "+NAMES[hint%4]+("    •    Meter one" if hint>=16 else "")
 	ui.label(ui.sheet,status,17,ui.RED,true)
 	var tools := HBoxContainer.new()

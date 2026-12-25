@@ -1388,6 +1388,8 @@ func frame_shadows():
 	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
+	elif driver and driver.watching_water and water_wagon and not driver.booking.visiting:
+		zone = ShadowRange.WORKS
 	elif visiting>=0 and works_portrait():
 		zone = ShadowRange.WORKS
 	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
@@ -3925,6 +3927,9 @@ func fit_drivers():
 	for i in range(2,4):
 		var axles: Vector3 = cars[i].transform*Vector3(0,0.42,0)
 		cars[i].fit_trucks((camera.position-axles).dot(camera.basis.z)-1.5,pixels_at_unit_depth)
+	if water_wagon:
+		var tank: Vector3 = water_wagon.transform*Vector3(0,.8,0)
+		water_wagon.select_detail((camera.position-tank).dot(camera.basis.z)-1.85,pixels_at_unit_depth)
 
 # Include the overhang, porch posts and their lamps. The platform edge
 # and boardwalk stay in place when the depot lifts away.
@@ -4016,7 +4021,7 @@ func update_view():
 	if driver and driver.watching_water and water_wagon and not driver.booking.visiting:
 		focus = water_wagon.transform*Vector3(0,1.,0)
 		heading = water_wagon.rotation.y+.32
-		elevation = .49
+		elevation = .49+.39*smoothstep(3.,8.,-focus.z)
 		view_distance = 4.73
 	elif driver and driver.booking.visiting:
 		focus = cars[2].transform*Vector3(.76,1.47,.54)

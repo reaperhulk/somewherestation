@@ -111,6 +111,8 @@ Finish all three winter deliveries and one spring outing. Open **Council → Sum
 
 On the [tank board](docs/summer-source.jpg) click a source and then a destination, or press **1–4** for each end. A local links the depot with a town. A through train connects two towns. The water moves on dispatch when the train takes the correct branch. It pours until the source runs dry or the destination fills. Match the gold levels in all four tanks. **Z** cancels a source selection. **H** [suggests a shortest next transfer](docs/summer-hint.jpg) from your current levels. You can always bring water back to the depot.
 
+Before you dispatch, hover over a destination or use **Tab** to [preview the transfer](docs/summer-preview.jpg). Green bars show water coming in and rust bars show water leaving. The arrows give the old and new levels. A check means that tank will land on its target. Compare a full load with the [one-barrel valve](docs/summer-meter-preview.jpg) once it opens. **H** focuses the suggested move so you can see its effect before you leave.
+
 On a water run, press **W** or click the barrel count to [follow the fifth car](docs/water-rolling-10.jpg). Press **W** again to return to the engine. The wagon carries the booked number of casks, painted rails in the destination’s colors and a [red handwheel on metered trips](docs/water-coupled-1.jpg). The pump wheel turns at the station. The wagon comes off at the depot.
 
 A heavy wagon takes longer to accelerate and brake. The stopping diamond accounts for the load and any engine fittings. Brake on gold at the last stop for $1 per barrel on top of the usual tip. The water transfer is already secured once the train takes the right branch. Handing the train to the crew still delivers it. Seed scattering, peaches and ice cream are available on ordinary trips.
@@ -2993,6 +2995,22 @@ Run the comparison on a Linux Vulkan display with the following command. Append 
 
 ```sh
 xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/works_budget.gd -- --integration
+```
+
+The [water wagon camera](docs/wagon-bend.jpg) rises over the north bank and uses 24 units of shadow coverage. Returning to the engine restores the usual range. From a distance, wheel journals, brass fasteners and barrel plugs drop out when the nearest wheel would be under 20 rendered pixels across. They return above 24 pixels to avoid flicker. The wheels, barrel bodies, moving drawbar and valve remain in the same two batches.
+
+The wagon comparison freezes five positions on each of the three branches at 1280 × 720 on Linux software Vulkan. Each pair uses the same camera angle, sunlight and load. Only the shadow settings change. The visible geometry and draw counts matched across all pairs. These figures measure work submitted to the renderer. They cannot predict frame rates on an M1 or M5 Max.
+
+| Preset | Shadow draws | Shadow primitives | Reduction in shadow primitives |
+| --- | ---: | ---: | ---: |
+| Eco | 370 → 330 | 494,420 → 453,748 | 8.2% |
+| Balanced | 512 → 329 | 724,118 → 453,304 | 37.4% |
+| Ultra | 803 → 472 | 1,167,940 → 683,446 | 41.5% |
+
+Run the test with a Vulkan display. Add `--pictures` to save both frames of each pair in `build/` or `--balanced-only` for a shorter run.
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/wagon_budget.gd -- --integration
 ```
 
 The Silver Bend clinic, garden, fountain and bandstand close-ups also use the shorter shadow range. At distances above 2 and up to 7.5 units, the sun covers 12 units on Eco and Balanced and 18 on Ultra. This gives the porch and garden sharper shadows on Eco. When you orbit toward the valley, distant shadows fade earlier. Zoom out beyond 7.5 units to restore valley coverage.
