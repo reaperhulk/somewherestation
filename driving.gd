@@ -4,10 +4,15 @@ extends PanelContainer
 # manifest. Dispatch owns booked fares. The driver earns transfers at the stop.
 const TIP := 4
 const LIMIT := 6.4
+const DRAG := .16
 const TOLERANCE := .82
 enum Lesson { NONE, FIRST, BAND }
 enum Lever { POWER, COAST, BRAKE }
 var game
+var trial
+var part := -1
+var thrust := 1.65
+var tip := TIP
 var order_from := -1
 var order_to := -1
 var order
@@ -117,6 +122,10 @@ func begin(g):
 	offset_bottom = -18
 	offset_top = -159
 	resistance = [1.85,2.2,2.5][s.manifest[1]]
+	part = s.council.iron.pending
+	if s.council.iron.fitted[0]==0: resistance *= 1.30
+	if s.council.iron.fitted[0]==1: thrust *= 1.25
+	if s.council.iron.fitted[2]==4: tip += s.council.iron.rate(s.council,4)
 	if s.parcels.handcar>=0:
 		# Serve the recipient directly. Cottonwood still uses the stage
 		# connection until the schoolhouse opens its railway platform.
@@ -305,7 +314,12 @@ func launch():
 		offset_top = -230
 		if order_from==2: add_key("X    Whistle",sound_call,game.desk.RED)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
-	if not order: begin_delivery()
+	if s.council.iron.unlocked(s.council,part) and s.register.entries[0].train==s.council.LINES[s.council.iron.sponsor(part)]:
+		trial = preload("res://speed_trial.gd").new()
+		buttons.get_parent().add_child(trial)
+		buttons.get_parent().move_child(trial,1)
+		trial.begin(self,part)
+	elif not order: begin_delivery()
 	set_lever(Lever.POWER)
 	instruments()
 	game.journey = clock_at(metres)
@@ -694,14 +708,17 @@ func advance(delta: float) -> float:
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
 	if order: delta = order.pace(delta)
-	var a: float = [1.65,-.16,-resistance][lever]
+	if trial: delta = trial.pace(delta,metres)
+	var a: float = [thrust,-DRAG,-resistance][lever]
 	if second_leg and booking.kind>=0 and booking.progress<booking.END: delta = minf(delta,.1)
 	var next := clampf(speed+a*delta,0.,LIMIT)
 	var changing := (next-speed)/a
 	var before := metres
 	metres += (speed+next)*.5*changing+next*(delta-changing)
 	if dairy: dairy.sample_speed(before,metres,speed,next)
+	var initial := speed
 	speed = next
+	if trial: trial.sample(self,before,initial)
 	if order: order.sample(self)
 	if second_leg and booking.kind>=0: booking.sample_leg(self)
 	if crane:
@@ -757,22 +774,24 @@ func advance(delta: float) -> float:
 			if dairy: extra = dairy.deliver(s)
 			if order and order.complete():
 				bonus = s.council.orders.settle(s,order_from,order_to,order.rank)
+			if trial and not trial.missed and not trial.active():
+				bonus = s.council.iron.certify(s,part)
 			var charges: Dictionary = s.register.entries[0].charges
-			charges["Smooth stop"] = charges.get("Smooth stop",0)+TIP
-			s.funds += TIP
+			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
+			s.funds += tip
 			game.store_progress()
-		var result := "Smooth stop at %s    •    +$%d"%[destination,TIP] if precise else "Crew secured the train"
+		var result := "Smooth stop at %s    •    +$%d"%[destination,tip] if precise else "Crew secured the train"
 		if dairy:
-			if extra: result = extra+"    •    Stop +$%d"%TIP
+			if extra: result = extra+"    •    Stop +$%d"%tip
 			elif precise: result += "    /    Try 55% in green for "+Cream.STOCK[dairy.town]
 			clear_delivery()
-		if bonus: result = bonus+"    •    +$%d"%TIP+("    •    "+extra if extra else "")
+		if bonus: result = bonus+"    •    +$%d"%tip+("    •    "+extra if extra else "")
 		if selected==2 and not second_leg:
 			unload(result)
 			if precise and booking.index>=0: booking.pause(self)
 			return end
 		finish()
-		game.stop_report = "Smooth stop    +$%d"%TIP if second_leg and bonus else result
+		game.stop_report = "Smooth stop    +$%d"%tip if second_leg and bonus else result
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		game.desk.instruction.text = game.stop_report
 		return end
@@ -807,7 +826,7 @@ func lesson():
 		label.text = ("Stakes aboard" if flags.transfer==0 else "Tomás aboard")+"    /    ↑ Power to head home"
 		pass_button.disabled = false
 	else:
-		label.text = "Depot    /    Brake on gold for a $%d tip"%TIP
+		label.text = "Depot    /    Brake on gold for a $%d tip"%tip
 	if inspecting():
 		label.text = "Tomás can finish the corral today" if at_stage() else "Take Marta’s stakes to mark the road to Red Bluff"
 		report.text = "Click Tomás or press Space" if at_stage() else "Click the stakes or press Space"
@@ -829,7 +848,7 @@ func instruments():
 	var left := aim_distance()-metres
 	var stop := speed*speed/(2.*resistance)
 	var aim := left-stop
-	label.text = destination+"    /    Brake when the diamond reaches gold    •    +$%d"%TIP
+	label.text = destination+"    /    Brake when the diamond reaches gold    •    +$%d"%tip
 	if speed==0. and lever!=Lever.POWER: label.text = "Stopped short    /    Power to roll closer"
 	elif absf(aim)<=TOLERANCE: label.text = "On target    /    Hold the brake" if lever==Lever.BRAKE else "On target    /    Brake now"
 	elif aim<0.: label.text = "Running long    /    Brake now"
@@ -900,6 +919,14 @@ func instruments():
 			label.text = "Crates aboard    /    ↑ Power to leave the pickup"
 		elif order.missed and aim>3.: label.text = "Order waiting    /    Brake on gold for the regular fare"
 		elif aim>3.: label.text = "Loaded    /    Brake on gold to deliver to "+game.service.council.NAMES[order_to]
+	if trial:
+		trial.visible = trial.active()
+		scale_line.visible = not trial.visible
+		offset_top = -184 if trial.visible else -159
+		if trial.visible:
+			label.text = game.service.council.iron.PARTS[part]+"    /    Cross each post in blue"
+			return
+		if aim>3.: label.text = "Post missed    /    Brake for the fare" if trial.missed else "Test passed    /    Brake on gold to fit "+game.service.council.iron.PARTS[part]
 	if destination=="Red Bluff": survey_signal(aim)
 	else: scale_line.signal_kind = -1
 	if booking.index>=0: booking.prompt(self,aim)

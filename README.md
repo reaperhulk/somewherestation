@@ -81,6 +81,20 @@ Each commission adds an ornament forever. Red Bluff earns an [anvil](docs/anvil-
 
 If you start another closing tour mid-commission, your clocks wait until you finish it. Your save keeps both sets of progress.
 
+### Red Bluff’s engine works
+
+Choose Red Bluff as your home to open **[Engine works](docs/engine-works.jpg)**. Choose a fitting to read the [test card](docs/works-card.jpg). Drive the local train to prove it. In the [speed trial](docs/works-trial.jpg), the yellow needle predicts how fast you will cross the next post if you coast now. Press **↑** to build speed or **Space** to slow down. Press **→** as the needle enters blue. After the last post brake on gold at the platform. Letting the crew take over or missing a post keeps the ordinary fare. You can try again.
+
+Each successful trial fits the new part. You can switch between proven parts for free. The [green](docs/works-tender.jpg) or [blue](docs/works-blue.jpg) tank shows which handling part is fitted. The three plates above the lettering show all three choices in order.
+
+| Opens | Cottonwood · green | Silver Bend · blue |
+|---|---|---|
+| Founding | Air brake adds 30% braking force | Wide cylinders add 25% acceleration |
+| Third work | Orchard rack loads steel at Cottonwood | Stage rack loads steel at Silver Bend |
+| Sixth work | Fruit springs add $8 per smooth stop plus $1 per Cottonwood work | Parlor coach adds $6 per paid Silver Bend passenger booking plus $1 per Silver Bend work |
+
+A rack lets its town supply steel on a single stop, just like Red Bluff. A local there also brings one iron plus one more for each pair of works in that town. When the ninth work opens, that iron bonus becomes dollars per paid freight booking for the same town.
+
 ### Silver Bend’s traveling company
 
 With Silver Bend as your home in Chapter II, choose **Cast** to [find the players](docs/curtain-company.jpg). Run one single-stop train to each town in any order. A two-stop train can carry a platform letter but leaves the company waiting. Each town brings a pair of actors. Your first play is *The missing timetable*. *Apples after midnight* and *The bell at dawn* follow the third and sixth works. Gather a fresh company for each show.

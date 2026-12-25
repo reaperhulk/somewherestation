@@ -4,6 +4,7 @@ uniform sampler2D chips : filter_linear_mipmap, repeat_enable;
 uniform sampler2D lining : filter_linear_mipmap, repeat_disable;
 uniform sampler2D steel : filter_linear_mipmap, repeat_enable;
 uniform float hatch;
+instance uniform vec3 works = vec3(0.);
 instance uniform vec3 glint = vec3(0.);
 instance uniform vec3 inlays = vec3(0.);
 varying vec3 local;
@@ -90,6 +91,23 @@ void fragment() {
 		float rim = 1.-clamp(dot(NORMAL,VIEW),0.,1.);
 		EMISSION = vec3(.028,.035,.048)*(.12+rim*rim)*(.49+sheet.r);
 		if (UV.x>1.5) {
+			// Three inset maker plates fit between the four iron straps.
+			if (local.y>1.43 && abs(local.z)>.48 && abs(p.x+.3275)<.57) {
+				float bay = round((p.x+.3275)/.38);
+				float id = bay<-.5 ? works.x : (bay>.5 ? works.z : works.y);
+				if (id>0.) {
+					vec2 d = abs(p-vec2(bay*.38-.3275,1.481));
+					float aa = clamp(fwidth(p.y),.001,.02);
+					float edge = max(d.x*.32,d.y);
+					float rim_mask = 1.-smoothstep(.036-aa,.036+aa,edge);
+					float enamel = smoothstep(.024-aa,.024+aa,edge);
+					float pin = 1.-smoothstep(.014-aa,.014+aa,d.x+d.y);
+					vec3 paint = id<1.5 ? vec3(.018,.31,.164) : vec3(.024,.14,.48);
+					vec3 tag = mix(paint,vec3(.84,.47,.12),max(pin,enamel));
+					ALBEDO = mix(ALBEDO,tag*(.67+sheet.r),rim_mask);
+					ROUGHNESS = mix(ROUGHNESS,.26,rim_mask);
+				}
+			}
 			float lip = local.y-UV.y;
 			ALBEDO += vec3(.09,.078,.054)*smoothstep(-.012,0.,lip)*sheet.r;
 		} else if (UV.y<-.5) {
@@ -108,6 +126,12 @@ void fragment() {
 			// Read from the front of each side, with the same orientation
 			// on both banks. One filtered mask includes the rivets and rules.
 			vec2 st = vec2(p.x*sign(local.z)*0.5,(1.06-p.y)/0.75)+0.5;
+			// The handling workshop supplies the tank enamel. Retain the grain and gold leaf.
+			if (works.x>0.) {
+				vec3 tint = works.x<1.5 ? vec3(.009,.125,.075) : vec3(.012,.063,.18);
+				ALBEDO = mix(ALBEDO,tint*(.44+sheet.r),.88-.4*wear);
+				ROUGHNESS -= .12;
+			}
 			float gold = texture(lining,st).r;
 			ALBEDO = mix(ALBEDO,vec3(.86,.48,.13)*(.78+.44*sheet.r),gold);
 			ROUGHNESS = mix(ROUGHNESS,.35,gold);

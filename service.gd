@@ -350,6 +350,16 @@ func room_pay(passenger: int, freight: int) -> int:
 
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	if passenger==2 and council.iron.fitted[2]==5 and district.pledge<0 and album.selected<0:
+		var premium := council.iron.rate(council,5)
+		tickets += premium
+		if receipt!=null: receipt["Parlor coach"] = premium
+	if council.iron.fitted[1]>=0 and council.built.size()==9 and district.pledge<0 and album.selected<0:
+		var rack: int = council.iron.fitted[1]
+		if freight==council.iron.sponsor(rack):
+			var fee := council.iron.rate(council,rack)
+			tickets += fee
+			if receipt!=null: receipt["Steel rack"] = fee
 	if council.home==2 and district.pledge<0 and album.selected<0:
 		var admission := council.troupe.road.fare(passenger)
 		tickets += admission
@@ -752,6 +762,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		if council.home==0: data.set_value("station","iron_works",[council.iron.proven,council.iron.fitted])
 		data.set_value("station","work_orders",council.orders.sent)
 		var bells = council.clocks
 		if bells.awards or bells.active>=0:
@@ -1137,6 +1148,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
+	council.iron.restore(council,data.get_value("station","iron_works",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))

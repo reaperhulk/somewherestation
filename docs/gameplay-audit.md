@@ -503,3 +503,21 @@ The lead determines the two possible hosts. The town with the most works supplie
 | The bell at dawn | 4–9 | Bell |
 
 The Linux integration test enumerates all 144 layouts and six destination orders. Every layout can recover without a reset. The sample season uses 22 freight moves, including an actual cab departure, a saved plan and unrelated detours. These trains can advance construction and existing journeys at the same time, so the move count is not an estimate of extra campaign length. Watch whether first-time players read the preview as a plan, notice the next load on the departure card and remember which town acquired a visit credit.
+
+### Red Bluff tests No. 7
+
+The works give the driver two different ways to handle a train. Air brakes move the braking point closer to the platform. Wide cylinders reach speed earlier. A test uses the current engine until a successful final stop. The speed gauge predicts the speed at the next post from current speed, distance and coasting drag. The gold platform gauge returns after the posts. Missing a post or delegating the drive leaves the current equipment intact.
+
+Run `godot --headless -s tests/council.gd -- --integration --compare-racks` to compare all 64 Red Bluff building sequences. For each sequence, take the first suggestion throughout, then repeat with a successful one-stop rack trial just after the third work opens. Keep that rack for the rest of the campaign. Each result counts the trial itself and the opening nine trips. These runs skip work orders.
+
+| Equipment | Trip range | Mean trips |
+|---|---:|---:|
+| No rack | 54–60 | 57.0 |
+| Orchard rack | 51–59 | 55.0 |
+| Stage rack | 52–57 | 54.4 |
+
+The orchard rack won 20 head-to-head comparisons and the stage rack won 30. Fourteen tied. The largest difference was five trips. In 15 of the 22 cases with four or more Cottonwood works, the stage rack was faster. The reverse held for 15 of the 22 Silver Bend majorities. A rack can fill a shortage on the weaker side of the railway, even when the stronger town offers more iron. The first suggestion is a heuristic. These are neither optimal itineraries nor human play times.
+
+The engine works integration test covers failed and successful speed tests, stock changes, swap and reload, malformed fittings, precision tips and passenger and freight pay. Simulated controls cycle among 12, 30 and 60 updates per second.
+
+In a frozen tender close-up at 1280 × 720 on Godot 4.8 Linux software Vulkan, the original black and the fitted blue tender produced the same draw calls and primitive counts on each preset. Eco measured 41 calls and 78,046 primitives, Balanced 45 and 91,990, Ultra 47 and 103,900. The enamel and small brass plates use the existing tender shader. These counters do not measure shader cost or Mac frame time.

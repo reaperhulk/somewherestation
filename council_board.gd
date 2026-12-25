@@ -182,6 +182,9 @@ func sync(ui):
 		h.orders.show()
 		h.orders.text = "Orders    %d"%c.orders.count(c) if c.built else "Compare works"
 		ui.left.text = inventory(c)
+		if c.home==0:
+			h.band.show()
+			h.band.text = "Engine works"
 		if c.home==2:
 			h.band.show()
 			h.band.text = "Road show" if c.troupe.shows.size()>c.troupe.road.bills.size() else "Company"

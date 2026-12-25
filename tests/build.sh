@@ -22,6 +22,7 @@ run_suite first_drive "First drive" -- --integration
 run_suite chapters Chapter -- --integration
 run_suite council Council -- --integration
 run_suite curtain Curtain -- --integration
+run_suite iron_works "Engine works" -- --integration
 run_suite road_show "Road show" -- --integration
 run_suite closing_tour "Closing tour" -- --integration
 run_suite noon_bells "Noon bells" -- --integration

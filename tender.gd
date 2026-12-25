@@ -7,6 +7,15 @@ static var detailed: ArrayMesh
 var trucks := false
 var small := false
 var colors := Vector3.ZERO
+var plates := Vector3.ZERO
+
+func fit_plates(fitted: Array):
+	var scheme := Vector3.ZERO
+	for i in 3:
+		if fitted[i]>=0: scheme[i] = 1+fitted[i]%2
+	if scheme==plates: return
+	plates = scheme
+	set_instance_shader_parameter("works",scheme)
 
 var glint := Vector3.ZERO
 

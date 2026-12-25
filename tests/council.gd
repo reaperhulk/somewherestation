@@ -31,7 +31,7 @@ func solve(town: int,stage: int):
 	assert(job.solved())
 	return job
 
-func simulate(home: int, policy: int, side := 0) -> int:
+func simulate(home: int, policy: int, side := 0, rack := 0) -> int:
 	var s = opening()
 	s.celebrated = true
 	var c = s.council
@@ -47,6 +47,10 @@ func simulate(home: int, policy: int, side := 0) -> int:
 				assert(c.invest(s,c.goal(),job))
 				continue
 		if c.finished(): break
+		if rack and c.built.size()>=3 and c.iron.fitted[1]<0:
+			dispatch(s,rack)
+			assert(c.iron.certify(s,rack+1)!="")
+			continue
 		var line: int = c.suggestions(s).front()
 		dispatch(s,line)
 		if side and c.built.size()<9 and c.orders.ready(c,line):
@@ -101,6 +105,13 @@ func early_home():
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
+		return
+	if "--compare-racks" in OS.get_cmdline_user_args():
+		for path in 64:
+			var policy := (path&3)|((path&12)<<1)|((path&48)<<2)
+			print("STEEL ",path," ",simulate(0,policy)," ",simulate(0,policy,0,1)," ",simulate(0,policy,0,2))
+		DirAccess.remove_absolute(slot)
+		quit()
 		return
 	if "--compare-partners" in OS.get_cmdline_user_args():
 		compare_partners()

@@ -55,7 +55,8 @@ func construct():
 	else: ui.construct()
 
 func conduct():
-	if ui.s.celebrated and ui.s.council.home==2: ui.open("troupe")
+	if ui.s.celebrated and ui.s.council.home==0: ui.open("iron_works")
+	elif ui.s.celebrated and ui.s.council.home==2: ui.open("troupe")
 	else: ui.game.bend_stop.conduct(ui.game)
 
 # A half-delivery frees the other slot for a second town. Only advertise

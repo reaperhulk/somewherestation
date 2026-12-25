@@ -1640,7 +1640,9 @@ func refresh():
 		scenery.parcel_tray.visible = not scenery.cut_open
 	paint_boxcar()
 	paint_coach()
-	if not moving: cars[1].bunker.decorate(service.relay.inlays())
+	if not moving:
+		cars[1].bunker.decorate(service.relay.inlays())
+		cars[1].bunker.fit_plates(service.council.iron.fitted)
 	var received: int = 9-service.keepsakes.dates.count(0)
 	if received:
 		if not scenery.porter_line:

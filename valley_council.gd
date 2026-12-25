@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var iron := preload("res://iron_works.gd").new()
 var orders := preload("res://work_orders.gd").new()
 var clocks := preload("res://town_clocks.gd").new()
 var tour := preload("res://closing_tour.gd").new()
@@ -108,7 +109,7 @@ func finished() -> bool:
 
 func power() -> String:
 	match home:
-		0: return "Steel aboard • run two stops" if charge else "Load steel at Red Bluff"
+		0: return "Steel aboard • run two stops" if charge else "Load steel at Red Bluff"+(" or "+NAMES[iron.sponsor(iron.fitted[1])] if iron.fitted[1]>=0 else "")
 		1: return "Fruit aboard • leave the orchard" if charge else "Pick fruit at Cottonwood"
 		2:
 			var places := []
@@ -130,6 +131,8 @@ func visit_mask(line: int) -> int:
 
 func yield_for(line: int) -> Array:
 	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
+	if home==0 and line in [1,2] and iron.steel(line):
+		cargo[0] += iron.rate(self,iron.fitted[1])
 	if line>=3:
 		var links := orders.bonus(self,line)
 		for i in 3: cargo[i] += links[i]
@@ -169,7 +172,7 @@ func arrive(s, train: String, notes: Array):
 		var gain := yield_for(line)
 		for i in 3: stock[i] += gain[i]
 		if home==0:
-			if line==0: charge = 1
+			if iron.steel(line): charge = 1
 			elif line>=3: charge = 0
 		if home==1:
 			if line==1: charge = 1
@@ -228,7 +231,7 @@ func score(s,line: int) -> int:
 	var need := missing(goal())
 	var gain := yield_for(line)
 	for i in 3: value += mini(need[i],gain[i])*4
-	if home==0 and not charge and line==0: value += 6
+	if home==0 and not charge and iron.steel(line): value += 6
 	if home==1 and not charge and line==1: value += 6
 	if home==2 and visit_mask(line)&~charge: value += 6
 	return value
