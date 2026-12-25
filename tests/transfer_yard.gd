@@ -162,6 +162,9 @@ func run():
 	ui.close()
 	if render: await process_frame
 	DirAccess.remove_absolute(slot)
+	# Let short single-view Vulkan runs reach the same frame count as the gallery.
+	if render:
+		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()
 	await create_timer(.35).timeout
 	print("Transfer yard tests passed")

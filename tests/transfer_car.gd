@@ -19,12 +19,30 @@ func home():
 func triangles(car) -> int:
 	var total := 0
 	for child in car.get_children():
+		if not child.visible: continue
 		var batch: MultiMesh = child.multimesh
 		var n := batch.visible_instance_count
 		if n<0: n = batch.instance_count
 		var mesh := batch.mesh
 		total += n*mesh.get_faces().size()/3
 	return total
+
+func zoom_curves():
+	var wagon = preload("res://transfer_car.gd").new()
+	wagon.build(2,6)
+	var limited: Curve3D = game.Through.alignment(game.path,game.bluff.section,game.east.route)
+	for curve: Curve3D in [game.bluff.route,game.east.route,game.bend_stop.route,limited]:
+		for i in 36:
+			var offset := i*curve.get_baked_length()/36.
+			var van := curve.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
+			wagon.place(curve,offset,0.,van)
+			wagon.select_detail(44. if i%2 else 5.,1000.)
+			assert(wagon.small_load==bool(i%2))
+			var link: Transform3D = wagon.transform*wagon.link_pose
+			assert((link*Vector3(.5,0,0)).distance_to(van*Vector3(1.61,.676,0))<.001)
+			if render:
+				assert(wagon.body.multimesh.get_instance_transform(wagon.drawbar).is_equal_approx(wagon.link_pose))
+	wagon.free()
 
 func run():
 	var types := []
@@ -43,6 +61,15 @@ func run():
 			assert(far<full)
 			if n==6: print(wagon.title(),"    ",full," to ",far," triangles before distance culling")
 			assert(wagon.reduced and wagon.drawbar<wagon.simple.x)
+			wagon.select_detail(40.,1000.)
+			var tiny := triangles(wagon)
+			assert(tiny<far and wagon.small_load and wagon.drawbar<wagon.plain_boxes.instance_count)
+			if n==6: print("Wide ",wagon.title(),"    ",tiny)
+			wagon.select_detail(32.,1000.)
+			assert(wagon.small_load)
+			wagon.select_detail(27.,1000.)
+			assert(not wagon.small_load and triangles(wagon)==far)
+			wagon.select_detail(45.,1000.)
 			wagon.select_detail(5.,1000.)
 			assert(not wagon.reduced and triangles(wagon)==full)
 			wagon.free()
@@ -62,6 +89,7 @@ func run():
 	game.build_shop(4)
 	game.refresh()
 	clear_curves()
+	zoom_curves()
 	assert(not game.tail_car())
 	for town in [0,2,1]:
 		var hub := 2 if town==1 else 1
@@ -127,6 +155,9 @@ func run():
 		if town==2: assert(game.transfer_car and game.transfer_car.origin==0)
 		else: assert(not game.transfer_car)
 	DirAccess.remove_absolute(slot)
+	# Let short single-view Vulkan runs reach the same frame count as the gallery.
+	if render:
+		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()
 	await create_timer(.35).timeout
 	print("Transfer car tests passed")

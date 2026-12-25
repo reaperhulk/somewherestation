@@ -6,6 +6,7 @@ const GAP := 3.81
 const LIVERY := ["983928","38664c","31587a","246569"]
 var count := 0
 var drawbar := -1
+var link_pose: Transform3D
 var simple := Vector2i()
 var reduced := false
 
@@ -29,6 +30,7 @@ func deck(paint: String):
 		part(Vector3(x,1.091,0),Vector3(.048,.163,.884),paint)
 	drawbar = groups[0].size()
 	part(Vector3(-1.9,.676,0),Vector3(.54,.081,.087),"534339")
+	link_pose = groups[0].back()[0]
 
 func running_parts():
 	# Keep moving parts ahead of the optional detail in both batches.
@@ -53,4 +55,5 @@ func place(line: Curve3D,offset: float,_seconds: float,van: Transform3D):
 	var end := transform.inverse()*(van*Vector3(1.61,.676,0))
 	var axis := end-hitch
 	var basis := Basis(Vector3.UP,atan2(-axis.z,axis.x)).scaled_local(Vector3(axis.length(),.081,.087))
-	batches[0].set_instance_transform(drawbar,Transform3D(basis,(hitch+end)*.5))
+	link_pose = Transform3D(basis,(hitch+end)*.5)
+	batches[0].set_instance_transform(drawbar,link_pose)

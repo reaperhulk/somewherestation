@@ -93,6 +93,16 @@ Allow more room to brake with a full car. For equal loads, [Red Bluff iron](docs
 
 Run `godot --headless -s tests/transfer_car.gd -- --integration` to check all 18 loads, rerouting, clearance and the saved delivery bonus. At a distance the wagon drops 1,472 triangles of running gear and fittings before any further distance culling. That measures geometry, not Mac frame time.
 
+The wagon now keeps the fruit and wooden heads visible when you pull back. [Compare the old view on the left with the new one on the right](docs/transfer-wide.png). These are enlarged crops of the Balanced preset at 720p. Zoom in for the full [iron load](docs/transfer-0-close.jpg), [orchard crates](docs/transfer-1-close.jpg) and [painted crew](docs/transfer-2-close.jpg). At fewer than 28 internal pixels per model unit, the car switches to simpler load geometry. It switches back above 34 to avoid flicker. Both bodies share the moving drawbar’s position.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/transfer_budget.gd -- --integration --pictures` on a Vulkan display to compare the previous cutoff with the new geometry. With six units aboard, the same fixed view on Linux software Vulkan showed these reductions across Eco, Balanced and Ultra. Keeping fruit and heads in view costs one extra visible draw call. Shadow draw counts stayed the same. These figures describe geometry submitted for this view and cannot estimate frame rates on a Mac.
+
+| Load | Fewer visible triangles | Fewer shadow triangles | Change in visible draws |
+|---|---:|---:|---:|
+| Iron | 1,224 | 1,224 | 0 |
+| Apples | 640 | 1,440 | +1 |
+| Crew | 720 | 1,200 | +1 |
+
 On the [closing tour](docs/junction-tour.jpg), the first two works at the junction each provide a transfer ticket. When two different services call there, **1 / BOTH** spends a ticket to put the freight on the coach train. **2 / SOLO** sends freight ahead and keeps the ticket. Matching services travel together for free. [Ask the dispatcher](docs/junction-solo.jpg) to see when waiting can save a train. Replaying the tour renews the tickets.
 
 In winter, the yard crew covers the first stop on both through routes. Stop on gold at the second platform to earn a free local shunt. The same help from a shared coach still applies on other routes.

@@ -7,6 +7,13 @@ var origin := -1
 var places := []
 var arms := []
 var waving := false
+var small_load := false
+var fine_boxes: MultiMesh
+var plain_boxes: MultiMesh
+var body: MultiMeshInstance3D
+var details: MultiMeshInstance3D
+static var small_round: ArrayMesh
+static var small_drum: ArrayMesh
 
 func title() -> String:
 	return "%d "%count+(SINGLE[origin] if count==1 else UNITS[origin])
@@ -25,6 +32,7 @@ func build(town: int,amount: int):
 		part(Vector3(1.34,1.492,0)+Vector3.RIGHT.rotated(Vector3.UP,angle)*.146,Vector3(.022,.029,.08),BRASS,Vector3(0,angle,0))
 		if i%4==0:
 			part(Vector3(1.34,1.492,0)+Vector3.RIGHT.rotated(Vector3.UP,angle)*.075,Vector3(.15,.018,.021),IRON,Vector3(0,angle,0))
+	var frame: Array = groups[0].duplicate()
 	for i in amount:
 		var p := Vector3(-.214+(i-(amount-1)*.5)*.418,.87,0)
 		places.append(p)
@@ -35,9 +43,80 @@ func build(town: int,amount: int):
 	running_parts()
 	finish(true)
 	for child in get_children():
+		if child.multimesh==batches[0]: body = child
+		if child.multimesh==batches.get(HEAD): details = child
 		if child.multimesh==batches.get(2):
-			child.visibility_range_end = 24.
+			# This batch includes heads and fruit. Keep it at all scales.
 			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	build_small(frame)
+
+# The underframe, rails and drawbar occupy identical slots on both bodies.
+# Preserve the visible tops of the load and omit hidden slats and rail webs.
+func build_small(frame: Array):
+	fine_boxes = batches[0]
+
+	groups[0] = frame
+	for p in places:
+		if origin==0:
+			part(p+Vector3.UP*.233,Vector3(.362,.352,.776),"50525b",Vector3.ZERO,0,2)
+			for x in [-.092,.092]:
+				part(p+Vector3(x,.41,0),Vector3(.107,.036,.776),"898583",Vector3.ZERO,0,2)
+			for z in [-.23,.23]:
+				part(p+Vector3(0,.434,z),Vector3(.386,.014,.045),"ad6c32",Vector3.ZERO,0,2)
+		elif origin==1:
+			part(p+Vector3.UP*.16,Vector3(.38,.32,.796),"b1743f")
+			for side in [-1,1]:
+				part(p+Vector3(.179*side,.357,0),Vector3(.027,.086,.754),"c88a4d")
+	plain_boxes = MultiMesh.new()
+	plain_boxes.transform_format = MultiMesh.TRANSFORM_3D
+	plain_boxes.use_colors = true
+	plain_boxes.use_custom_data = true
+	plain_boxes.mesh = fine_boxes.mesh
+	plain_boxes.instance_count = groups[0].size()
+	for i in groups[0].size():
+		var item: Array = groups[0][i]
+		plain_boxes.set_instance_transform(i,item[0])
+		plain_boxes.set_instance_color(i,item[1])
+		plain_boxes.set_instance_custom_data(i,item[2])
+	groups[0].clear()
+	if not small_round and batches.has(2):
+		var fruit := SphereMesh.new()
+		fruit.radial_segments = 5
+		fruit.rings = 1
+		fruit.material = part_mesh(2).surface_get_material(0)
+		small_round = round_mesh(fruit)
+	if not small_drum:
+		var drum := CylinderMesh.new()
+		drum.top_radius = .5
+		drum.bottom_radius = .5
+		drum.height = 1.
+		drum.radial_segments = 8
+		drum.rings = 0
+		drum.material = part_mesh(1).surface_get_material(0)
+		small_drum = capped_mesh(drum)
+
+# A .136 apple spans less than four internal pixels at the transition.
+# Restore the full batch before the truck detail switches back on.
+func select_detail(depth: float,pixels: float):
+	var small := depth*(34. if small_load else 28.)>pixels
+	if small and small_load: return
+	if small!=small_load:
+		small_load = small
+		var next := plain_boxes if small else fine_boxes
+		next.set_instance_transform(drawbar,link_pose)
+		body.multimesh = next
+		batches[0] = next
+		batches[1].mesh = small_drum if small else part_mesh(1)
+		if batches.has(2): batches[2].mesh = small_round if small else part_mesh(2)
+		if details: details.visible = not small
+	# Apply truck culling to the detailed body even when entering both
+	# ranges in a single frame. Its count is restored on a direct zoom.
+	if small:
+		fine_boxes.visible_instance_count = simple.x
+		batches[1].visible_instance_count = simple.y
+		reduced = true
+	else:
+		super.select_detail(depth,pixels)
 
 func billet(p: Vector3):
 	# Paired iron sections strapped to oak sleepers.
