@@ -40,6 +40,7 @@ run_suite winter Winter -- --integration --yard
 run_suite partner_crew "Partner crew" -- --integration
 run_suite shared_trains "Shared trains" -- --integration
 run_suite joint_service "Joint service" -- --integration
+run_suite yard_run "Yard run" -- --integration
 run_suite excursions Excursion -- --integration
 run_suite charters Charter -- --integration
 run_suite night_office "Night office" -- --integration

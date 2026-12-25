@@ -156,18 +156,32 @@ func suggest(at: Array) -> int:
 		if distances.get(step(at,line),999)<distances[at]: return line
 	return -1
 
-# Never lengthen the freight job for a hint. Among shortest yard plans
-# minimize the outing's total paid rides, then the rides left after delivery.
+# Partner locals can run in the yard only if no excursion group boards.
+# Return indices so the preview and the dispatcher agree even after a hold.
+func switches(c) -> Array:
+	var result := []
+	if c.plans.partner<0: return result
+	var o = c.outings
+	var pos: Array = o.at if o.host>=0 else o.END
+	for i in plan.size():
+		var line: int = plan[i]
+		var seats: Array = [] if pos==o.END or held&(1<<i) else o.riders(c,pos,line)
+		if seats: pos = o.step(pos,seats)
+		elif line==c.plans.partner: result.append(i)
+	return result
+
+# Among shortest yard plans preserve the outing target, then minimize
+# departures (freight moves minus free shunts plus remaining rides).
 # Both positions matter because identical sidings can have different riders.
 func shared_hint(c,at: Array,pos: Array,cache: Dictionary) -> Array:
 	var o = c.outings
-	if at==goal or pos==o.END:
+	if at==goal or (pos==o.END and c.plans.partner<0):
 		var left: int = o.distance(c,pos)
-		return [left,left,suggest(at),false,0]
+		return [left,left,suggest(at),false,0,0]
 	var key := [at,pos]
 	if cache.has(key): return cache[key]
 	var minimum: int = o.distance(c,pos)
-	var best := [99,99,-1,false,99]
+	var best := [99,99,-1,false,99,0]
 	for line in 6:
 		var after := step(at,line)
 		if distances.get(after,999)>=distances[at]: continue
@@ -181,8 +195,9 @@ func shared_hint(c,at: Array,pos: Array,cache: Dictionary) -> Array:
 			var tail := shared_hint(c,after,next,cache)
 			var total: int = tail[0]+int(board)
 			var holds: int = tail[4]+int(hold)
-			if [total,tail[1],holds]<[best[0],best[1],best[4]]:
-				best = [total,tail[1],line,hold,holds]
+			var free: int = tail[5]+int(not board and line==c.plans.partner)
+			if [total,tail[1]-free,tail[1],holds]<[best[0],best[1]-best[5],best[1],best[4]]:
+				best = [total,tail[1],line,hold,holds,free]
 	cache[key] = best
 	return best
 

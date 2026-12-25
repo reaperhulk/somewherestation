@@ -11,6 +11,7 @@ var buttons := []
 var status: Label
 var schedule: Label
 var shunt: Button
+var yard_run: Button
 var inspect: Button
 var drive: Button
 var hint: Button
@@ -57,7 +58,12 @@ func setup(desk):
 			actions.append(action)
 			buttons.append(b)
 	schedule = ui.label(ui.sheet,"",16,ui.INK)
-	shunt = ui.button(ui.sheet,"",use_credit,ui.GREEN)
+	var moves := HBoxContainer.new()
+	ui.sheet.add_child(moves)
+	shunt = ui.button(moves,"",use_credit,ui.GREEN)
+	shunt.size_flags_horizontal = SIZE_EXPAND_FILL
+	yard_run = ui.button(moves,"",key.bind(KEY_J),ui.RED)
+	yard_run.tooltip_text = "Run the plan at 3×. Shunt partner locals when nobody boards. Keep earned shunts. Esc stops after this trip."
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	hint = ui.button(tools,"H   Suggest",key.bind(KEY_H),ui.INK)
@@ -91,6 +97,9 @@ func depart():
 	if yard.plan: ui.chapter.board.choose(ui,yard.plan.front())
 
 func key(code: int):
+	if code==KEY_J:
+		if yard_run.visible: c.dispatcher.start(ui,true,true)
+		return
 	if code==KEY_C:
 		if not crew.disabled: c.dispatcher.start(ui,true)
 		return
@@ -167,6 +176,7 @@ func refresh():
 	for line in 6: buttons[line].disabled = yard.plan.size()>=18 or not yard.legal(at,line)
 	hint.text = "H   Suggest"
 	hint.disabled = not left or yard.plan.size()>=18
+	var free: Array = yard.switches(c) if not crew.disabled else []
 	shunt.tooltip_text = ""
 	shunt.visible = yard.credit or yard.siding>=0
 	shunt.disabled = not yard.can_shunt(c)
@@ -174,7 +184,7 @@ func refresh():
 	if yard.siding>=0:
 		var town: String = c.NAMES[yard.siding]
 		if yard.plan and yard.plan.front()==yard.siding:
-			shunt.text = "S    "+town+" crew    •    Free, no riders"+("    •    Keeps earned shunt" if yard.credit else "")
+			shunt.text = "S    Shunt at "+town+("    •    Keep credit" if yard.credit else "    •    No riders")
 		elif not yard.credit:
 			shunt.text = "Plan "+town+" first for a free shunt    •    S skips the train and its riders"
 	if not shunt.disabled and prediction and not (yard.held&1):
@@ -184,18 +194,26 @@ func refresh():
 			var pace := "Gold possible" if not skipped.extra else "%d over gold"%skipped.extra
 			shunt.text = "S    Free shunt    •    Leave %d waiting    •    %d rides left    •    %s"%[seats.size(),skipped.left,pace]
 			shunt.tooltip_text = "Waiting    /    "+c.outings.names(c.outings.at,seats)
-			if yard.credit and yard.plan.front()==yard.siding: shunt.text += "    •    Keep credit"
+			if not free and yard.credit and yard.plan.front()==yard.siding: shunt.text += "    •    Keep credit"
 	inspect.disabled = not yard.plan or ui.s.manifest!=[-1,-1]
 	drive.disabled = not yard.plan
 	drive.text = "Drive "+c.NAMES[yard.plan.front()] if yard.plan else "Plan a train first"
 	drive.tooltip_text = yard.waybill(c)
+	yard_run.visible = not free.is_empty()
+	if yard_run.visible:
+		var runs: int = yard.plan.size()-free.size()
+		yard_run.text = "J   %d %s + %d %s"%[runs,"train" if runs==1 else "trains",free.size(),"shunt" if free.size()==1 else "shunts"]
+		if shunt.disabled: shunt.visible = false
 	var numbers := []
-	for i in yard.plan.size(): numbers.append(str(yard.plan[i]+1)+("F" if yard.held&(1<<i) else ""))
+	for i in yard.plan.size(): numbers.append(str(yard.plan[i]+1)+("★" if i in free else "")+("F" if yard.held&(1<<i) else ""))
 	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place."
 	if numbers:
 		schedule.text = "Next    "+" → ".join(numbers)
-		if prediction:
-			if numbers.size()>10: schedule.text = "Next    "+" → ".join(numbers.slice(0,4))+" … "+" → ".join(numbers.slice(-4))
+		if (free or prediction) and numbers.size()>10:
+			schedule.text = "Next    "+" → ".join(numbers.slice(0,4))+" … "+" → ".join(numbers.slice(-4))
+		if free:
+			schedule.text += "    •    J shunts ★    /    C drives all"+("    /    F holds riders" if yard.held else "")
+		elif prediction:
 			schedule.text += "    •    B changes the last train. F = freight only."
 		elif numbers.size()<=10 and not yard.credit and yard.plan.front()>=3:
 			if c.winter_crew(yard.plan.front()):

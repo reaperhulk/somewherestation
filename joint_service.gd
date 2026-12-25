@@ -34,6 +34,7 @@ func compare(c,line: int):
 	chosen = -1
 	offers = []
 	route = line
+	forecast.plans.partner = c.plans.partner
 	var w = forecast.winter
 	var o = forecast.outings
 	o.sponsor = c.outings.sponsor
@@ -52,6 +53,7 @@ func compare(c,line: int):
 func timetable(w,o,tracks: Array,pos: Array,cache: Dictionary,town: int,host: int) -> Dictionary:
 	var plan := []
 	var holds := 0
+	var shunts := 0
 	var riders := []
 	var left: int = o.distance(forecast,pos)
 	while tracks!=w.goal:
@@ -62,12 +64,15 @@ func timetable(w,o,tracks: Array,pos: Array,cache: Dictionary,town: int,host: in
 		if seats and not hint[3]:
 			riders.append(o.names(pos,seats))
 			pos = o.step(pos,seats)
+		elif line==forecast.plans.partner:
+			shunts += 1
+			riders.append("Yard crew    •    Hold riders" if hint[3] else "Yard crew    •    No departure")
 		else:
 			riders.append("Hold for a later train" if hint[3] else "Freight only")
 		plan.append(line)
 		tracks = w.step(tracks,line)
 	var tail: int = o.distance(forecast,pos)
-	return {"town":town,"host":host,"plan":plan,"held":holds,"shared":left-tail,"left":tail,"total":plan.size()+tail,"riders":riders}
+	return {"town":town,"host":host,"plan":plan,"held":holds,"shared":left-tail,"left":tail,"shunts":shunts,"total":plan.size()+tail-shunts,"riders":riders}
 
 func inspect(ui,index: int,show_plan := false):
 	revealed = show_plan
@@ -99,7 +104,10 @@ func page(ui):
 		detail(ui,c,w,o)
 		return
 	ui.heading("Winter freight with spring passengers")
-	ui.copy("Pick a pairing to review both jobs. Counts assume a shortest freight route and the fewest passenger rides, with no free shunts.")
+	if c.plans.partner>=0:
+		ui.copy(c.NAMES[c.plans.partner]+" crew moves freight in the yard when nobody boards its local. Totals include those savings.")
+	else:
+		ui.copy("Pick a pairing to review both jobs. Counts assume a shortest freight route and the fewest passenger rides, with no free shunts.")
 	if o.host<0 and o.terminal(c)>=0:
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
@@ -128,6 +136,7 @@ func page(ui):
 				continue
 			var item: Dictionary = offers[index]
 			var title := "%d trains\n%d shared"%[item.total,item.shared]
+			if item.shunts: title += "  •  %d yard"%item.shunts
 			var b = ui.button(grid,title,inspect.bind(ui,index),ui.GREEN if item.total==fewest else ui.INK)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.copy("Green marks the fewest departures with this coach. The first spring host keeps a double local. The first two freight towns form a permanent express.")
@@ -136,7 +145,10 @@ func page(ui):
 func detail(ui,c,w,o):
 	var pick: Dictionary = offers[chosen]
 	ui.heading(w.TARGETS[pick.town]+"    /    "+o.EVENTS[pick.host])
-	ui.copy("Aim for %d departures in all. Share %d of the %d freight runs with passengers, then finish the outing in %d more trains."%[pick.total,pick.shared,pick.plan.size(),pick.left])
+	if pick.shunts:
+		ui.copy("%d trains in all    •    %d shared    •    %d more after freight. On the winter board, J handles %d moves in the yard."%[pick.total,pick.shared,pick.left,pick.shunts])
+	else:
+		ui.copy("Aim for %d departures in all. Share %d of the %d freight runs with passengers, then finish the outing in %d more trains."%[pick.total,pick.shared,pick.plan.size(),pick.left])
 	if revealed:
 		var grid := GridContainer.new()
 		grid.columns = 3
