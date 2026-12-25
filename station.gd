@@ -187,6 +187,7 @@ func drive(with_seeds := false, play_flags := false, lesson := Driving.Lesson.NO
 	driver.begin(self)
 
 var construction := false
+var noon_arrival := -1
 var planting := false
 var evening := 0.0
 var sunset := false
@@ -1142,6 +1143,7 @@ func act(i):
 	var readings: int = service.library.seen
 	var lines: int = service.wire.active()
 	var previous_routes: int = service.show.finished
+	var winding: int = service.council.clocks.active if service.council.finished() else -1
 	var previous_casks: int = service.cider.filled()
 	var cars_left: int = service.siding.left()
 	var old_lamps: int = service.lamp_mask()
@@ -1178,7 +1180,8 @@ func act(i):
 		if street_mode or platform_mode or not town.visible:
 			reset_view()
 		planting = service.garden.changed
-		construction = previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
+		noon_arrival = winding if service.council.clocks.active<0 else -1
+		construction = noon_arrival>=0 or previous_casks!=service.cider.filled() or previous_quilts!=service.quilt.given or volumes!=service.almanac.volumes() or readings!=service.library.seen or lines!=service.wire.active() or building or previous_routes!=service.show.finished or service.fair.recipes!=previous_recipes or service.hotel.rooms!=previous_rooms
 		if cars_left and not service.siding.left(): construction = true
 		if service.town_lamps and service.level in [1,2,3] and old_lamps!=service.lamp_mask():
 			construction = true
@@ -1224,6 +1227,7 @@ func build_shop(level: int):
 		shop.street_lamps(service.lamp_mask())
 	if level==4:
 		shop.council_crests(service.council)
+		shop.noon_bells(service.council.clocks)
 		for i in 3:
 			if service.district.stage[i]>0:
 				shop.north_lot(i,service.district.stage[i])
@@ -3593,6 +3597,8 @@ func street_view():
 	follow = false
 	focus = STREET_CENTER
 	distance = 14.85
+	if service.council.clocks.active>=0 or service.council.clocks.awards:
+		distance = 17.7
 	pitch = 0.235
 	yaw = 0.0
 	update_view()
@@ -4104,6 +4110,8 @@ func update_view():
 	var horizon := (1.0-smoothstep(0.25,0.52,elevation))*(1.0-smoothstep(17.0,34.0,distance))
 	tabletop.set_shader_parameter("scenery",horizon)
 	camera.v_offset = -view_distance*0.054 if desk.controls.visible else -view_distance*0.015
+	if street_mode and focus==STREET_CENTER and (service.council.clocks.active>=0 or service.council.clocks.awards):
+		camera.v_offset = .34
 	if driver and driver.peaches: camera.v_offset = -view_distance*.067
 	elif site_work is SurveyVisit: camera.v_offset = -view_distance*.155
 	elif site_work is SewingClass: camera.v_offset = -view_distance*.065
@@ -4320,6 +4328,7 @@ func _process(delta):
 			else:
 				if street:
 					fit_glass()
+					if service.council.clocks.active>=0: street.wind_hands(service.council.clocks)
 					street.display_pottery(service.makers.catalog)
 					street.display_blends(service.cider.tasted)
 				if street and street.press:
@@ -4376,6 +4385,13 @@ func _process(delta):
 			if service.birds.open_rail:
 				service.birds.open_rail = false
 				if desk.page=="" and service.birds.count()==4: desk.open("birds")
+			if noon_arrival>=0:
+				if desk.page=="":
+					service.council.clocks.view(desk,noon_arrival)
+					play_effect(preload("res://audio/clock.wav"))
+					var music = porch_music
+					music.begin(self,[music.WEST[2],music.LOCAL[0],music.BEND][noon_arrival])
+				noon_arrival = -1
 	if "--bench" in args:
 		benchmark()
 	if moving and desk.ride_map.touring: desk.ride_map.advance_tour()

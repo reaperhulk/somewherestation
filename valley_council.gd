@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var clocks := preload("res://town_clocks.gd").new()
 var tour := preload("res://closing_tour.gd").new()
 var troupe := preload("res://traveling_company.gd").new()
 var letters := preload("res://platform_letters.gd").new()
@@ -143,6 +144,7 @@ func yield_for(line: int) -> Array:
 func arrive(s, train: String, notes: Array):
 	var line := LINES.find(train)
 	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
+	if finished(): clocks.arrive(self,line,notes)
 	if home<0 or finished(): return
 	if line<0: return
 	if built.size()==9:

@@ -4,6 +4,7 @@ const Keeper = preload("res://shopkeepers.gd")
 var visiting := -1
 var elapsed := 0.
 var lamp := false
+var clock_hands := []
 
 func dress_clerk(level: int, feet: Vector3):
 	var first := []
@@ -139,3 +140,61 @@ func council_crests(c):
 		if c.home==i:
 			for side in [-1,0,1]:
 				part(center+Vector3(.127*side,.455,.005),Vector3(.105,.168,.088),BRASS,Vector3(0,0,-.34*side))
+
+# The clock cases and hands share the shop's wood and turned-metal batches.
+func noon_bells(clocks):
+	if not clocks.awards and clocks.active<0: return
+	var face := Vector3(PI/2,0,0)
+	for town in 3:
+		var color: String = ["7b3124","1a5b4b","284b68"][town]
+		var base := Vector3(SHOP_X[town]-1.22,[2.912,3.232,4.532][town],-.96)
+		part(base+Vector3.UP*.045,Vector3(.87,.09,.28),IRON)
+		part(base+Vector3.UP*.13,Vector3(.72,.09,.23),color)
+		part(base+Vector3.UP*.19,Vector3(.8,.042,.26),BRASS)
+		var center := base+Vector3.UP*.62
+		part(center,Vector3(1.08,.18,1.08),color,face,1)
+		part(center+Vector3.BACK*.061,Vector3(1.028,.082,1.028),IRON,face,1)
+		part(center+Vector3.BACK*.107,Vector3(.993,.065,.993),BRASS,face,1,preload("res://platform.gd").DIAL)
+		clock_hands.append([groups[0].size(),center])
+		var hands := hand_transforms(center,clocks.left[town])
+		for tr in hands:
+			groups[0].append([tr,linear_paint("8d261a"),Color(0,center.x,center.z,1)])
+		part(center+Vector3(0,.132,.2),Vector3(.026,.398,.014),IRON)
+		part(center+Vector3.BACK*.223,Vector3(.088,.05,.088),BRASS,face,1)
+		if not clocks.awards&(1<<town): continue
+		if clocks.jewels&(1<<town):
+			for side in [-1,1]:
+				var mount := center+Vector3(.51*side,0,.051)
+				part(mount,Vector3(.156,.145,.119),BRASS,Vector3(0,0,PI/4))
+				part(mount+Vector3.BACK*.072,Vector3(.112,.112,.08),"b20a27",Vector3(0,0,PI/4),2)
+		var top := center+Vector3.UP*.56
+		part(top,Vector3(.36,.065,.14),BRASS)
+		if town==0:
+			part(top+Vector3.UP*.085,Vector3(.16,.17,.103),BRASS)
+			part(top+Vector3(.042,.185,0),Vector3(.43,.112,.138),BRASS)
+			part(top+Vector3(-.219,.215,0),Vector3(.116,.052,.099),BRASS,Vector3(0,0,-.21))
+			part(top+Vector3(.08,.19,.077),Vector3(.25,.026,.02),IRON)
+		elif town==1:
+			for x in [-.066,.066]:
+				part(top+Vector3(x,.161,0),Vector3(.231,.265,.145),"bd3525",Vector3.ZERO,2)
+			part(top+Vector3(.015,.295,0),Vector3(.035,.123,.05),BRASS,Vector3(0,0,-.22))
+			part(top+Vector3(-.08,.323,0),Vector3(.162,.074,.048),"90a339",Vector3(0,0,-.42),2)
+		else:
+			for sign_x in [-1,1]:
+				part(top+Vector3(.152*sign_x,.19,0),Vector3(.054,.34,.07),BRASS,Vector3(0,0,-.23*sign_x))
+				part(top+Vector3(.188*sign_x,.362,0),Vector3.ONE*.089,BRASS,Vector3.ZERO,2)
+			part(top+Vector3.UP*.276,Vector3(.366,.046,.06),BRASS)
+			for x in [-.072,0,.072]: part(top+Vector3(x,.15,0),Vector3(.016,.24,.022),"ffcf7e")
+
+func hand_transforms(center: Vector3, deficit: int) -> Array:
+	var pivot := Transform3D(Basis(Vector3.BACK,TAU*deficit/12.),center)
+	return [
+		pivot*Transform3D(Basis.from_scale(Vector3(.052,.33,.023)),Vector3(0,.11,.172)),
+		pivot*Transform3D(Basis(Vector3.BACK,PI/4).scaled_local(Vector3(.077,.077,.024)),Vector3(0,.255,.175))
+	]
+
+func wind_hands(clocks):
+	for i in clock_hands.size():
+		var hand: Array = clock_hands[i]
+		var poses := hand_transforms(hand[1],clocks.left[i])
+		for j in 2: batches[0].set_instance_transform(hand[0]+j,poses[j])

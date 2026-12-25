@@ -458,3 +458,18 @@ Godot 4.8 on Linux software Vulkan at 1280 × 720, with the same Silver Bend rai
 | Back at depot | 129 / 171,574 | 129 / 176,652 | 132 / 188,388 |
 
 Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/tour_budget.gd -- --integration` on a Vulkan display to repeat the three new views. The timetable adds 26 draw calls over the depot, down from 56. These counts measure rendering work. Native Mac frame times remain unmeasured.
+
+### After the last letter
+
+Noon bells gives the closing bonus a use on Main Street. The first balance pass had a hidden problem. Although the towns showed different hours and prices, the three orders always cost $405 in total and took 13 departures at best. The revised rules let two towns with three works each wind both clocks twice as fast. The fourth through sixth works in one town instead earn a larger commission discount.
+
+| Works outside home | Three ornaments | Fewest trips |
+|---|---:|---:|
+| 3 and 3 | $405 | 10 |
+| 4 and 2 | $390 | 13 |
+| 5 and 1 | $375 | 13 |
+| 6 and 0 | $360 | 13 |
+
+The model check used all 192 investment paths, three sponsors and seven schedules each, for 4,032 starting positions. Each allowed an exact finish with the requested ruby train held back for last. The trip minimum excludes any extra runs to raise money. Once all three ornaments are installed the next six concert schedules repeat for free. The integration suite checks clock progress, a detour, commissioning costs, actual last departures, ruby settings, a Sunday concert and a saved railway.
+
+At 1280 × 720 with Godot 4.8 and Linux software Vulkan, the same wide street view with and without all three decorated clocks used 78 draw calls on Eco, 79 on Balanced and 95 on Ultra. Total primitives went from 119,942 to 122,218 on Eco, 127,956 to 130,232 on Balanced and 161,378 to 164,638 on Ultra. The hands use the existing shop batches. Ordinary winding changes six box transforms when the train returns. The close-up of the lyre used 70, 76 and 91 calls respectively. No Mac timing is inferred from these counts.

@@ -55,6 +55,16 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
+### Main Street and the noon bells
+
+After the closing tour, open **[Noon bells](docs/noon-bells.jpg)** at the depot. Each ornament starts at $180. The first three council works in that town save $15 apiece and later works save $30 apiece. If you need more money, drive any of the six services on the same page. The first order puts [three clocks](docs/three-clocks.jpg) above the storefronts.
+
+Bring all hands to noon. A single stop winds one clock by two hours, or three if that town has at least four works. A through train winds both towns by one hour, or two if both have at least three works. The [depot cards](docs/market-clock.jpg) preview your next clock readings. Open **All six trains** for the full choice. The [clock board](docs/wind-clocks.jpg) marks a train **Fares only** if it would overshoot noon or leave no way to finish. The actual route taken at the switch determines which hands move. Click a town’s hour to see its clock.
+
+Each commission adds an ornament forever. Red Bluff earns an [anvil](docs/anvil-clock.jpg), Cottonwood an [apple](docs/apple-clock.jpg) and Silver Bend a [lyre](docs/lyre-clock.jpg). To add rubies, arrange for the requested through service to make the last wind. The first request pairs the sponsor with its more developed neighbour. After the third ornament, play free Sunday concerts to try different starting hours and earn missing rubies. Completing a round plays a town tune when music is on.
+
+If you start another closing tour mid-commission, your clocks wait until you finish it. Your save keeps both sets of progress.
+
 ### Silver Bend’s traveling company
 
 With Silver Bend as your home in Chapter II, choose **Cast** to [find the players](docs/curtain-company.jpg). Run one single-stop train to each town in any order. A two-stop train can carry a platform letter but leaves the company waiting. Each town brings a pair of actors. Your first play is *The missing timetable*. *Apples after midnight* and *The bell at dawn* follow the third and sixth works. Gather a fresh company for each show.

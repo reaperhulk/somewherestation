@@ -128,7 +128,8 @@ void vertex(){
 	} else if (material==60.) {
 		// The bezel turns a quarter turn about X. Local +Z runs down.
 		material = NORMAL.y>.9 ? -22. : 2.;
-		object_p.xy = p.xz/.389+.5;
+		// Apply the depot clock's enamel proportions to every bezel.
+		object_p.xy = VERTEX.xz*(.426/.389)+.5;
 	} else if (material==59.) {
 		// Lay the lining out in metres on vertical faces. Turn the fascia
 		// and center the shaft pattern between its two wooden collars.

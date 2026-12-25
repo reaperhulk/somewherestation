@@ -159,7 +159,8 @@ func venue(s) -> int:
 
 func action(ui):
 	var s = ui.s
-	if s.council.home<0: ui.open("council")
+	if s.council.finished(): ui.open("town_clocks")
+	elif s.council.home<0: ui.open("council")
 	elif venue(s)>=0: ui.build_venue(venue(s))
 	elif not s.fair.opened and s.fair.ready(): ui.festival()
 	elif s.council.needs_fair(s): ui.open("fair")
@@ -183,9 +184,19 @@ func sync(ui):
 				h.band.text = "Take stage" if c.troupe.cast.size()==3 else "Cast %d/3"%c.troupe.cast.size()
 		h.keys = c.suggestions(s)
 		if c.finished():
+			h.build_now.show()
+			h.build_now.text = "Noon bells    %d/3"%c.clocks.count()
+			if c.clocks.message: ui.instruction.text = c.clocks.message
 			h.keys = [-1,-3]
 			captions = [c.ENDINGS[c.home]+"\nRead the last letter","Station desk\nContinue with local stories"]
-			ui.left.text = "Nine works    /    Campaign complete"
+			ui.left.text = "" if c.clocks.message else "Nine works    /    Campaign complete"
+			if c.clocks.active>=0:
+				h.build_now.text = "Noon bells    /    All six trains"
+				ui.instruction.text = "Wind to noon    •    Red Bluff    /    Cottonwood    /    Silver Bend"
+				ui.left.text = c.clocks.times()
+				h.keys = c.clocks.departures(c)
+				captions.clear()
+				for line in h.keys: captions.append(c.clocks.preview(c,line))
 		else:
 			captions.clear()
 			for line in h.keys:
