@@ -75,6 +75,7 @@ func prepare(c):
 		offsets.append(goal.size())
 		sizes.append(wagons(works))
 		for i in sizes[town]: goal.append(town)
+	prices.clear()
 	distances.clear()
 	distances[goal] = 0
 	var queue := [goal]
@@ -100,6 +101,39 @@ func begin(c,town: int) -> bool:
 	tracks = initial(c,town)
 	runs = 0
 	return true
+
+# One paid departure outweighs every move on a simple path (<=1680
+# positions). Break ties by moves so a free rotation never cycles.
+const TRAIN := 2048
+var prices := {}
+var siding := -1
+
+func tariff(partner: int):
+	if partner==siding and prices.has(goal): return
+	siding = partner
+	prices.clear()
+	if partner<0: return
+	prices[goal] = 0
+	var queue := [goal]
+	var pending := {goal:true}
+	var index := 0
+	while index<queue.size():
+		var at: Array = queue[index]
+		index += 1
+		pending.erase(at)
+		for line in 6:
+			var before := step(at,line,true)
+			var value: int = prices[at]+1+(0 if line==partner else TRAIN)
+			if prices.get(before,2147483647)<=value: continue
+			prices[before] = value
+			if not pending.has(before):
+				queue.append(before)
+				pending[before] = true
+
+func economical(at: Array) -> int:
+	for line in 6:
+		if prices[step(at,line)]+1+(0 if line==siding else TRAIN)==prices[at]: return line
+	return -1
 
 func initial(c,town: int) -> Array:
 	var seed_index: int = town+3*c.home
@@ -159,12 +193,12 @@ func arrive(c,line: int,notes: Array):
 	c.report = TARGETS[job]+"    •    "+c.NAMES[line]+" arrived"
 	apply_move(c,notes)
 
-func can_shunt() -> bool:
-	return credit and job>=0 and not plan.is_empty() and plan.front()<3
+func can_shunt(c) -> bool:
+	return job>=0 and not plan.is_empty() and plan.front()<3 and (credit or plan.front()==c.plans.partner)
 
 func shunt(c) -> bool:
-	if not can_shunt() or not c.finished(): return false
-	credit = false
+	if not can_shunt(c) or not c.finished(): return false
+	if plan.front()!=c.plans.partner: credit = false
 	c.report = c.NAMES[plan.front()]+"    •    Crew moved "+loads()[0][0].to_lower()+" to the rear"
 	apply_move(c,[])
 	return true
@@ -180,6 +214,7 @@ func apply_move(c,notes: Array):
 		job = -1
 		tracks = []
 		distances.clear()
+		prices.clear()
 		starts.clear()
 		runs = 0
 	notes.append(c.report)
@@ -224,6 +259,8 @@ func page(ui):
 		preload("res://winter_board.gd").new().setup(ui)
 		return
 	ui.heading("Winter freight    /    %d of 3 supplied"%supplied.size())
+	if c.plans.partner>=0 and supplied.size()<3:
+		ui.copy("Your freight partner in "+c.NAMES[c.plans.partner]+" moves local wagons free. Use S to skip the train or drive to take passengers.")
 	if supplied.size()>=2:
 		var express: int = c.orders.corridor(c,supplied[0],supplied[1])
 		ui.copy(c.NAMES[express]+" is your permanent express. Its two crews exchange two wagons and earn $8 extra per paid booking together.")

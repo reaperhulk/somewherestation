@@ -22,7 +22,7 @@ After the first drive, [two trains](docs/town-crossroads.jpg) show who is waitin
 
 Open [Town plans](docs/town-plans.jpg) to put [a town’s direct service first](docs/priority-train.jpg). Switch priorities freely until you finish its third project, including by roadside pickup. That town becomes your **permanent freight partner** at no cost. Your railway home is a separate choice. If you finish all nine projects without a partner, you can sign one for $90 through **Compare works** or **Orders → Town plans**.
 
-Your partner pays $3 extra whenever its freight travels with another town’s passengers on an ordinary paid service. Once you have a home, you can also supply the nine council works by running these trains in order. Other trips in between leave the load aboard. Each delivery adds two supplies from each town.
+Your partner supplies a permanent [winter switching crew](#winter-freight) on its own siding. It pays $3 extra whenever its freight travels with another town’s passengers on an ordinary paid service. Once you have a home, you can also supply the nine council works by running these trains in order. Other trips in between leave the load aboard. Each delivery adds two supplies from each town.
 
 | Partner | Pick up | Deliver |
 |---|---|---|
@@ -278,9 +278,15 @@ After the closing tour, open **Winter freight** at the depot or from **Council**
 
 Use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg). **H** suggests one move from the preview, **Z** undoes a planned train and **X** clears the plan. Drive the first train to move the actual wagons. The depot offers the next train after each arrival. Only the first service on your list advances it. You can take a detour, save and quit, or run another closing tour without losing the arrangement.
 
+Your first **Town plans** contract gives that town a permanent switching crew. Plan its local first and press **S** to [move a wagon for free](docs/partner-crew.jpg). Repeat as often as needed. You keep any shunt earned by braking. **Drive** or **C** still sends a real train and can carry passengers. Before skipping a departure, [check who would wait](docs/partner-riders.jpg) by hovering over the shunt button.
+
+Without an active outing, **H** finds the fewest departures using your partner’s crew, then the fewest wagon moves. [This Red Bluff plan](docs/partner-guide.jpg) takes five moves but only three trains. Sometimes an extra rotation saves a trip. The estimate starts after your queued moves and excludes shunts earned by driving.
+
+Run `godot --headless -s tests/partner_crew.gd -- --integration` to compare the three contracts across 192 construction histories, six delivery orders and three jobs. The minimum departures vary by partner in 2,969 of those 3,456 scenarios. The largest saving against driving every move is four departures on one job.
+
 Choose **Add spring passengers** to run an outing on the same trains. The [yard forecast](docs/mixed-preview.jpg) shows arrivals, the fewest passenger rides still needed and whether you can earn gold. Hover over a service to see who would board. Sometimes a lone group can share a later train. Press **B** to keep excursion groups off the last train you planned, marked **F**. Press **B** again to let them board. Booking directly from the excursion board lifts a hold on that departure.
 
-**H** looks for the shortest freight solution that keeps your outing closest to gold, then fits as many rides as possible into this delivery. Follow **Try 5 + B** by pressing **5** and then **B**. You can experiment without moving anyone. Once every wagon is sorted in the preview, **C** hands the plan to the [crew at triple speed](docs/mixed-crew.jpg). Click the banner or press **Esc** to stop after this trip. Your plan and holds survive a reload. Press **C** again to resume.
+With passengers waiting, **H** looks for the shortest freight solution that keeps your outing closest to gold, then fits as many rides as possible into this delivery. Follow **Try 5 + B** by pressing **5** and then **B**. You can experiment without moving anyone. Once every wagon is sorted in the preview, **C** hands the plan to the [crew at triple speed](docs/mixed-crew.jpg). Click the banner or press **Esc** to stop after this trip. Your plan and holds survive a reload. Press **C** again to resume.
 
 Before booking, choose **[See load](docs/winter-load.jpg)** for a close-up of the platform carts. Read the cargo and destinations on the departure card. On a local the leading wagon goes to the rear of the same siding. On an [express exchange](docs/winter-double.jpg) each cart carries two small pallets. Press **1** to drive or **2** to revise the plan while the winter cards are showing. Existing special deliveries such as a library parcel or a seed tray keep their place on the train. Switching away from the planned line leaves its winter order in the yard.
 

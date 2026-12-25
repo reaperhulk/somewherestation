@@ -113,9 +113,9 @@ func page(ui):
 	elif partner<0:
 		ui.copy("Put a town’s train first. Finish its third project while prioritized to sign it as your permanent freight partner for free. Switch anytime until then.")
 	else:
-		ui.copy("Send freight to "+s.TOWNS[partner]+" with passengers for another town to earn $%d extra. Your railway home is a separate choice."%FEE)
+		ui.copy("Send freight to "+s.TOWNS[partner]+" with passengers for another town to earn $%d extra. In winter its local shunts are free."%FEE)
 	if partner<0:
-		ui.copy("Carry partner freight with another town’s passengers for +$%d."%FEE)
+		ui.copy("Partner freight with other passengers pays +$%d. Your partner shunts its wagons free in winter."%FEE)
 	if c.built.size()<9:
 		if loaded:
 			ui.copy("Aboard    /    "+GOODS[partner]+"    →    "+c.NAMES[UNLOAD[partner][0]]+" or "+c.NAMES[UNLOAD[partner][1]]+". Earn two supplies from each town.")
@@ -155,7 +155,7 @@ func confirm(ui,i: int):
 func contract(ui):
 	var i := candidate
 	ui.heading("Sign with "+ui.s.TOWNS[i]+"?")
-	ui.copy("This contract is permanent. Only freight for "+ui.s.TOWNS[i]+" with passengers for another town earns the extra $%d."%FEE)
+	ui.copy("This permanent partner shunts its siding free in winter. Only freight for "+ui.s.TOWNS[i]+" with passengers for another town earns the extra $%d."%FEE)
 	ui.button(ui.sheet,"Sign permanently    /    $%d"%PRICE,hire.bind(ui,i),ui.RED).disabled = ui.s.funds<PRICE
 	ui.button(ui.sheet,"Compare towns",ui.open.bind("town_plans"),ui.INK)
 

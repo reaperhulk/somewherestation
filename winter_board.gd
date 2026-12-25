@@ -25,6 +25,7 @@ func setup(desk):
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
+	yard.tariff(c.plans.partner)
 	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading("Winter freight    /    "+yard.TARGETS[yard.job])
 	var rule := "Sidings grow at two and five works."
@@ -50,6 +51,7 @@ func setup(desk):
 		for k in 3:
 			var line := j*3+k
 			var action := "Front to back" if line<3 else ("Swap first two" if yard.width(line)==2 else "Swap first")
+			if line==c.plans.partner: action = "Free shunt"
 			var b = ui.button(row,"%d    %s\n%s"%[line+1,c.NAMES[line],action],key.bind(KEY_1+line),ui.GREEN if line<3 else ui.INK)
 			b.size_flags_horizontal = SIZE_EXPAND_FILL
 			actions.append(action)
@@ -114,6 +116,10 @@ func key(code: int):
 			if result[3]: suffix = " + B"
 			var extra: int = result[0]+prediction.trains-c.outings.target
 			schedule.text = "Shortest freight plan    •    "+("Gold ticket possible" if not extra else "%d over gold"%extra)+"    •    %d passenger trains left after delivery"%result[1]
+		elif yard.siding>=0:
+			line = yard.economical(at)
+			var price: int = yard.prices[at]
+			schedule.text = "Use S on "+c.NAMES[yard.siding]+" locals    •    %d moves in %d trains from here    •    Excludes earned shunts"%[price%yard.TRAIN,price/yard.TRAIN]
 		hint.text = "Try "+str(1+line)+suffix
 		return
 	elif code in range(KEY_1,KEY_7) and not buttons[code-KEY_1].disabled:
@@ -141,6 +147,7 @@ func seating():
 		if prediction and prediction.left and at!=yard.goal:
 			var seats: Array = o.riders(c,prediction.pos,line)
 			if seats:
+				if line==yard.siding: action = "Drive"
 				action += "  •  %d aboard"%seats.size()
 				tip = o.names(prediction.pos,seats)
 				var next: Array = o.step(prediction.pos,seats)
@@ -155,12 +162,29 @@ func refresh():
 	crew.disabled = at!=yard.goal
 	var left: int = yard.distances[at]
 	status.text = "Trains run    %d    •    Planned    %d    •    "%[yard.runs,yard.plan.size()]+("Sorted    •    Crew can run the plan. Esc stops after one trip." if not left else "At least %d more after this plan"%left)
+	if yard.siding>=0 and left and not (prediction and prediction.left):
+		status.text = "Run    %d    •    Planned    %d    •    Left    %d moves min.    /    %d trains with %s"%[yard.runs,yard.plan.size(),left,yard.prices[at]/yard.TRAIN,c.NAMES[yard.siding]]
 	for line in 6: buttons[line].disabled = yard.plan.size()>=18 or not yard.legal(at,line)
 	hint.text = "H   Suggest"
 	hint.disabled = not left or yard.plan.size()>=18
-	shunt.visible = yard.credit
-	shunt.disabled = not yard.can_shunt()
-	shunt.text = "S    Shunt at "+c.NAMES[yard.plan.front()]+"    •    Free, no departure" if yard.can_shunt() else "Free shunt saved    •    Use when a local is first in your plan"
+	shunt.tooltip_text = ""
+	shunt.visible = yard.credit or yard.siding>=0
+	shunt.disabled = not yard.can_shunt(c)
+	shunt.text = "S    Shunt at "+c.NAMES[yard.plan.front()]+"    •    Free, no departure" if yard.can_shunt(c) else "Free shunt saved    •    Use when a local is first in your plan"
+	if yard.siding>=0:
+		var town: String = c.NAMES[yard.siding]
+		if yard.plan and yard.plan.front()==yard.siding:
+			shunt.text = "S    "+town+" crew    •    Free, no riders"+("    •    Keeps earned shunt" if yard.credit else "")
+		elif not yard.credit:
+			shunt.text = "Plan "+town+" first for a free shunt    •    S skips the train and its riders"
+	if not shunt.disabled and prediction and not (yard.held&1):
+		var seats: Array = c.outings.riders(c,c.outings.at,yard.plan.front())
+		if seats:
+			var skipped: Dictionary = c.outings.forecast(c,yard.plan,yard.held|1)
+			var pace := "Gold possible" if not skipped.extra else "%d over gold"%skipped.extra
+			shunt.text = "S    Free shunt    •    Leave %d waiting    •    %d rides left    •    %s"%[seats.size(),skipped.left,pace]
+			shunt.tooltip_text = "Waiting    /    "+c.outings.names(c.outings.at,seats)
+			if yard.credit and yard.plan.front()==yard.siding: shunt.text += "    •    Keep credit"
 	inspect.disabled = not yard.plan or ui.s.manifest!=[-1,-1]
 	drive.disabled = not yard.plan
 	drive.text = "Drive "+c.NAMES[yard.plan.front()] if yard.plan else "Plan a train first"
@@ -173,7 +197,7 @@ func refresh():
 		if prediction:
 			if numbers.size()>10: schedule.text = "Next    "+" → ".join(numbers.slice(0,4))+" … "+" → ".join(numbers.slice(-4))
 			schedule.text += "    •    B changes the last train. F = freight only."
-		elif numbers.size()<=10 and not yard.credit:
+		elif numbers.size()<=10 and not yard.credit and yard.plan.front()>=3:
 			if c.winter_crew(yard.plan.front()):
 				schedule.text += "    •    Shared crew    /    Gold at the second stop earns a free shunt"
 			else: schedule.text += "    •    Two gold stops on a through train earn a free shunt"

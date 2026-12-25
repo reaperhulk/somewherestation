@@ -37,6 +37,7 @@ run_suite transfer_car "Transfer car" -- --integration
 run_suite winter Winter -- --integration
 run_suite winter Winter -- --integration --shared
 run_suite winter Winter -- --integration --yard
+run_suite partner_crew "Partner crew" -- --integration
 run_suite shared_trains "Shared trains" -- --integration
 run_suite joint_service "Joint service" -- --integration
 run_suite excursions Excursion -- --integration
