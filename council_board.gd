@@ -1,5 +1,7 @@
 extends RefCounted
 
+const WORK_YAW := [.33,PI-.29,-.26]
+const WORK_PITCH := [.27,.154,.22]
 var order_town := -1
 var guide := preload("res://home_guide.gd").new()
 var job := preload("res://works_job.gd").new()
@@ -128,8 +130,8 @@ func visit(ui,town: int):
 	game.leave_porch()
 	game.reset_view()
 	game.focus = site.to_global([Vector3(0,1.51,.35),Vector3(0,1.61,.19),Vector3(0,1.99,.48)][town])
-	game.yaw = [.33,PI-.29,-.26][town]
-	game.pitch = [.27,.154,.22][town]
+	game.yaw = WORK_YAW[town]
+	game.pitch = WORK_PITCH[town]
 	game.distance = [7.46,8.95,9.88][town]
 	game.visiting = town
 	game.visit_focus = game.focus

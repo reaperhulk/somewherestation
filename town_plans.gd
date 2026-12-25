@@ -2,6 +2,8 @@ extends RefCounted
 
 const Guide = preload("res://home_guide.gd")
 const WORK = preload("res://booking_preview.gd").WORK
+const CLOCK_YAW := [.38,PI-.29,.54]
+const CLOCK_CENTER := Vector3.UP*1.32
 const PRICE := 90
 const FEE := 3
 const LOAD := [[0],[3,5],[2]]
@@ -165,7 +167,8 @@ func journal(ui):
 		ui.copy(NOTES[partner][host])
 		ui.copy(REPLIES[partner][host])
 		ui.copy("On the closing tour, "+c.NAMES[line]+" takes the single stops for "+c.NAMES[partner]+" and "+c.NAMES[host]+". Booked work orders keep their routes.")
-		ui.button(ui.sheet,"See the clock in "+c.NAMES[host],visit.bind(ui))
+		var time := "    /    %d o’clock"%(12-c.clocks.left[host]) if c.clocks.active>=0 or c.clocks.awards else ""
+		ui.button(ui.sheet,"See the clock in "+c.NAMES[host]+time,visit.bind(ui))
 	else:
 		ui.copy("Deliver twice to one town before the ninth work opens. The winner keeps the clock and shares its single-stop runs on the closing tour with "+c.NAMES[partner]+" on a two-stop train.")
 		for line in UNLOAD[partner]:
@@ -193,8 +196,8 @@ func visit(ui):
 	ui.close()
 	game.leave_porch()
 	game.reset_view()
-	game.focus = game.exchange_clock.position+Vector3.UP*1.32
-	game.yaw = [.38,PI-.29,.54][host]
+	game.focus = game.exchange_clock.position+CLOCK_CENTER
+	game.yaw = CLOCK_YAW[host]
 	game.pitch = .27 if host==2 else .18
 	game.distance = 5.65
 	game.update_view()

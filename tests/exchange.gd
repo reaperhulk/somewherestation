@@ -94,6 +94,12 @@ func run():
 		press(c.NAMES[source])
 		if town==0: await capture("clock-letter")
 		press("See the clock")
+		assert(game.shadow_range==game.ShadowRange.PLATFORM)
+		game.follow = true
+		game.frame_shadows()
+		assert(game.shadow_range==game.ShadowRange.VALLEY)
+		game.follow = false
+		game.frame_shadows()
 		ui.hide()
 		await capture("exchange-%d"%town)
 		ui.show()

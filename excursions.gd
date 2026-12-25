@@ -77,10 +77,25 @@ func distance(c,pos: Array) -> int:
 	if pos==END: return 0
 	var key: int = pos[0]*49+pos[1]*7+pos[2]
 	if not costs.has(key):
+		# A departure serves at most two groups and advances each row
+		# at most once. Stop as soon as a route meets both lower bounds.
+		var remaining: int = 18-pos[0]-pos[1]-pos[2]
+		var limit := maxi((remaining+1)/2,6-pos.min())
 		var n := 19
-		for line in 6:
+		var singles := 0
+		for line in [3,4,5,0,1,2]:
 			var seats := riders(c,pos,line)
-			if seats: n = mini(n,1+distance(c,step(pos,seats)))
+			if seats.size()==1:
+				singles |= 1<<int(seats[0])
+			elif seats.size()==2:
+				n = mini(n,1+distance(c,step(pos,seats)))
+				if n==limit: break
+		# Several trains can carry the same lone group. Check each row
+		# once and only if a single could still improve on the best pair.
+		var single_limit := maxi(limit,1+remaining/2)
+		for row in 3:
+			if n<=single_limit: break
+			if singles&(1<<row): n = mini(n,1+distance(c,step(pos,[row])))
 		costs[key] = n
 	return costs[key]
 

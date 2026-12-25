@@ -1,8 +1,24 @@
 extends "res://tests/town_plans.gd"
 
+# Check the fast solver even after inefficient trips. The reference
+# search deliberately tries every useful line without pruning.
+func exhaustive(c,o,pos: Array,seen: Dictionary) -> int:
+	if pos==o.END: return 0
+	if not seen.has(pos):
+		var n := 19
+		for line in 6:
+			var seats: Array = o.riders(c,pos,line)
+			if seats: n = mini(n,1+exhaustive(c,o,o.step(pos,seats),seen))
+		assert(o.distance(c,pos)==n)
+		seen[pos] = n
+	return seen[pos]
+
 func audit():
+	var full := "--exhaustive" in OS.get_cmdline_user_args()
+	var reachable := 0
 	var totals := []
 	var splits := 0
+	var expanded := 0
 	for home in 3:
 		for path in 64:
 			var c := preload("res://valley_council.gd").new()
@@ -17,6 +33,11 @@ func audit():
 					var host := (sponsor+offset)%3
 					var o = c.outings
 					o.prepare(c,host)
+					expanded += o.costs.size()
+					if full:
+						var seen := {}
+						assert(exhaustive(c,o,o.at,seen)==o.target)
+						reachable += seen.size()
 					optimum.append(o.target)
 					var runs := 0
 					while o.host>=0 and runs<18:
@@ -29,7 +50,9 @@ func audit():
 				assert(c.outings.sponsor==sponsor and c.outings.gold==[true,true,true])
 			if optimum.max()!=optimum.min(): splits += 1
 	print("Outings ",totals.size()," optimal departures ",totals.min()," to ",totals.max()," railways with varying totals ",splits)
-	assert(totals.size()==1728 and splits>0)
+	print("Initial route search expanded ",expanded," states")
+	if full: print("Checked ",reachable," reachable positions")
+	assert(expanded<60000 and totals.size()==1728 and splits>0)
 
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():

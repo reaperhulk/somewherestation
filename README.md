@@ -55,7 +55,7 @@ Only **Confirm permanent home** settles the railway. Your [first departure card]
 
 With a freight partner, open **Compare works** (later **Orders**) and choose [Run for the clock](docs/clock-race.jpg). Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.
 
-Open [Clock letter](docs/clock-letter.jpg) to read the reply and visit the clock in [Red Bluff](docs/exchange-0.jpg), [Cottonwood](docs/exchange-1.jpg) or [Silver Bend](docs/exchange-2.jpg). The paint comes from your freight partner. On the closing tour, the two towns put their single-stop bookings on the two-stop train that connects them. Existing work orders keep their chosen routes. If no town earns a clock, the original timetable stands.
+Open [Clock letter](docs/clock-letter.jpg) to read the reply and visit the clock in [Red Bluff](docs/exchange-0.jpg), [Cottonwood](docs/exchange-1.jpg) or [Silver Bend](docs/exchange-2.jpg). The paint comes from your freight partner. The clock reads 10:10 until you start Noon Bells. Then the red hour hand tracks the host town’s clock and stays at noon when the bells ring. On the closing tour, the two towns put their single-stop bookings on the two-stop train that connects them. Existing work orders keep their chosen routes. If no town earns a clock, the original timetable stands.
 
 Open **Council** for [all six services](docs/home-board.jpg). Single stops supply two of one resource. Two-stop trains supply one from each town. A local that skips the platforms brings home nothing. The two suggestions at the depot account for supplies, fair bookings and your home advantage. You can change plans without spending anything.
 
@@ -109,7 +109,7 @@ Use **1–6** to drive or **H** to highlight one shortest next step. Choose **[S
 
 Finish an outing for an extra $4 on future paid passenger bookings to your first host or $2 to another host. Match the shortest route for a [gold ticket](docs/spring-album.jpg) and another $2 at that town. Replaying an outing keeps your best result. The three outings together require at least 27 departures, which can overlap other work.
 
-Run `godot --headless -s tests/excursions.gd -- --integration` to check all 192 construction paths with each first host and event, including the route planner, boarding, fares and save recovery.
+Run `godot --headless -s tests/excursions.gd -- --integration` to check all 192 construction paths with each first host and event, including the route planner, boarding, fares and save recovery. Append `--exhaustive` to compare every reachable queue position with an unpruned search. A train advances at most two groups and each row moves at most once. These constraints let the planner stop looking when a proposed route matches the minimum possible length. Across 1,728 initial searches, the planner now examines 45,370 positions instead of 323,151.
 
 ### Winter freight
 
@@ -2946,6 +2946,22 @@ The test compares camera and shadow geometry separately across all presets in da
 
 ```sh
 xvfb-run -a godot --audio-driver Dummy --resolution 960x540 -s tests/dock_budget.gd -- --integration
+```
+
+The [works ledger](docs/works-clock.jpg) and post clock portraits use a local shadow range. The ledger covers 24 units and the clock covers 12 on Eco and Balanced or 18 on Ultra. Zoom out or turn away from the works to restore broader coverage. Silver Bend’s post clock already used the plaza range.
+
+The table sums six frozen daylight views per preset at 1280 × 720 on Linux software Vulkan. Each town has six works and an earned post clock. The comparison holds the updated clock mesh and camera still and changes the shadow range. Camera draw calls and primitive counts match within each pair. These numbers measure submitted geometry. Mac frame rates depend on the GPU, display resolution and scene.
+
+| Preset | Shadow draws | Shadow primitives | Reduction in shadow primitives |
+| --- | ---: | ---: | ---: |
+| Eco | 77 → 77 | 114,670 → 114,670 | 0.0% |
+| Balanced | 112 → 77 | 180,080 → 114,670 | 36.3% |
+| Ultra | 164 → 121 | 283,204 → 201,326 | 28.9% |
+
+Run the comparison on a Linux Vulkan display with the following command. Append `--balanced-only` for a shorter check.
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/works_budget.gd -- --integration
 ```
 
 The Silver Bend clinic, garden, fountain and bandstand close-ups also use the shorter shadow range. At distances above 2 and up to 7.5 units, the sun covers 12 units on Eco and Balanced and 18 on Ultra. This gives the porch and garden sharper shadows on Eco. When you orbit toward the valley, distant shadows fade earlier. Zoom out beyond 7.5 units to restore valley coverage.

@@ -1162,7 +1162,7 @@ func act(i):
 				scenery.crane.start()
 			play_effect(preload("res://audio/water.wav") if i==2 else preload("res://audio/clack.wav"))
 	elif i == 3 and not moving and service.dispatch(westbound(),east!=null and east.active,canyon!=null and canyon.active,flats!=null and flats.active,flyer!=null and flyer.active,bend_stop!=null and bend_stop.active):
-		build_exchange_clock()
+		if not exchange_clock: build_exchange_clock()
 		var badges: Array = service.council.outings.boarded
 		if badges!=party.badges: party.prepare(loading[0].request,loading[0].visitor,false,-1,badges)
 		# Dispatch consumes the first instruction. Keep its cargo only if
@@ -1238,10 +1238,12 @@ func order_at_site() -> bool:
 
 func build_exchange_clock():
 	var p = service.council.plans
-	if exchange_clock or p.host<0 or service.level<4: return
-	exchange_clock = preload("res://exchange_clock.gd").new()
-	exchange_clock.build(p.host,p.partner)
-	add_child(exchange_clock)
+	if p.host<0 or service.level<4: return
+	if not exchange_clock:
+		exchange_clock = preload("res://exchange_clock.gd").new()
+		exchange_clock.build(p.host,p.partner)
+		add_child(exchange_clock)
+	exchange_clock.wind(service.council.clocks)
 
 func build_landmarks():
 	build_exchange_clock()
@@ -1355,21 +1357,35 @@ const SCHOOL_BOUNDS := AABB(Vector3(22.6,.1,-.7),Vector3(3.3,2.2,3.1))
 const PORCH_BOUNDS := AABB(Bluff.Ortega.CENTER-Vector3(1.32,1.2,.65),Vector3(2.64,2.6,2.15))
 const LUNCH_BOUNDS := AABB(Flats.Lunch.BASE-Vector3(1.25,0,1.35),Vector3(2.5,1.6,2.1))
 const PRESS_BOUNDS := AABB(Bluff.PRINT_BENCH-Vector3(1.21,0,.62),Vector3(2.85,1.42,1.24))
-enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN }
+enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN, WORKS }
 var shadow_range := -1
 var shadow_tier := -1
+
+# The ledger and clock cameras look across the platform, so the
+# backgrounds need more depth coverage than a tabletop detail shot.
+func works_portrait() -> bool:
+	if visiting<0 or distance>10.5 or follow or street_mode or scenery.cut_open: return false
+	var board = desk.chapter.board
+	return absf(angle_difference(yaw,board.WORK_YAW[visiting]))<.25 and pitch>=board.WORK_PITCH[visiting]-.04
+
+func post_portrait() -> bool:
+	if not exchange_clock or distance>6.5 or pitch<.15: return false
+	var plans = service.council.plans
+	return focus.distance_squared_to(exchange_clock.position+plans.CLOCK_CENTER)<.25 and absf(angle_difference(yaw,plans.CLOCK_YAW[plans.host]))<.25
 
 func frame_shadows():
 	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
+	elif visiting>=0 and works_portrait():
+		zone = ShadowRange.WORKS
 	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
 		var chart = desk.ride_map
 		var depot := distance<=6.25 and DEPOT_BOUNDS.has_point(focus)
 		if (PRESS_BOUNDS.has_point(focus) or SCHOOL_BOUNDS.has_point(focus) or TRAM_BOUNDS.has_point(focus)
 				or PORCH_BOUNDS.has_point(focus) or LUNCH_BOUNDS.has_point(focus)):
 			zone = ShadowRange.DETAIL if distance<=3.5 else ShadowRange.PLATFORM
-		elif depot or PLAZA_BOUNDS.has_point(focus) or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
+		elif depot or post_portrait() or PLAZA_BOUNDS.has_point(focus) or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
 			zone = ShadowRange.PLATFORM
 	elif (distance<=12. and pitch>=.21 and absf(angle_difference(yaw,-.49))<=.45
 			and not follow and not street_mode and not scenery.cut_open
@@ -1395,6 +1411,9 @@ func frame_shadows():
 			sun.directional_shadow_max_distance = 18. if ultra else 12.
 			# Keep the original 7.5-unit near cascade for fine brasswork.
 			sun.directional_shadow_split_1 = 7.5/18.
+		ShadowRange.WORKS:
+			sun.directional_shadow_max_distance = 24.
+			sun.directional_shadow_split_1 = 7.5/24.
 		ShadowRange.TOWN:
 			sun.directional_shadow_max_distance = 30.
 			sun.directional_shadow_split_1 = .39
@@ -4410,7 +4429,9 @@ func _process(delta):
 			else:
 				if street:
 					fit_glass()
-					if service.council.clocks.active>=0: street.wind_hands(service.council.clocks)
+					if service.council.clocks.active>=0:
+						street.wind_hands(service.council.clocks)
+						if exchange_clock: exchange_clock.wind(service.council.clocks)
 					street.display_pottery(service.makers.catalog)
 					street.display_blends(service.cider.tasted)
 				if street and street.press:

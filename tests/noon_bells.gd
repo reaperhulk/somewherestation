@@ -52,6 +52,9 @@ func run():
 	var k = c.clocks
 	assert(not k.commission(s,0))
 	c.built = [1,2,0,1,1,0,1,2,0]
+	c.plans.partner = 0
+	c.plans.host = 1
+	c.plans.visits = [0,2,0]
 	c.tour.prepare(c)
 	while not c.finished(): assert(c.tour.arrive(c,c.tour.recommended()))
 	s.funds = 0
@@ -59,6 +62,14 @@ func run():
 	s.funds = 720
 	game.build_shop(4)
 	game.refresh()
+	var post = game.exchange_clock
+	assert(post.shown==-1)
+	for deficit in 12:
+		post.set_time(deficit)
+		var hand: Transform3D = post.hand_pose(0,deficit)
+		if render: assert(post.batches[5].get_instance_transform(0).is_equal_approx(hand))
+		assert(hand.basis.y.normalized().is_equal_approx(Vector3.UP.rotated(Vector3.BACK,TAU*deficit/12.)))
+	post.wind(k)
 	ui.chapter.build_now.pressed.emit()
 	assert(ui.page=="town_clocks")
 	await capture("noon-bells")
@@ -67,6 +78,7 @@ func run():
 		var cost: int = k.price(c,i)
 		press(c.NAMES[i])
 		assert(k.active==i and ui.page=="" and s.funds==before-cost and not k.commission(s,i))
+		assert(game.exchange_clock==post and post.shown==k.left[1])
 		if not k.awards:
 			await capture("market-clock")
 			assert(ui.chapter.keys==k.departures(c))
@@ -82,10 +94,15 @@ func run():
 			for tick in 800:
 				game._process(.06)
 				if not game.moving and not game.driver: break
-			assert(k.routes==[line])
+			assert(k.routes==[line] and post.shown==k.left[1])
 			assert(s.save_game(slot,1)==OK)
 			var copy := Service.new()
 			assert(copy.try_restore(slot)==1 and copy.council.clocks.left==k.left and copy.council.clocks.active==i)
+			var restored := preload("res://exchange_clock.gd").new()
+			restored.build(copy.council.plans.host,copy.council.plans.partner)
+			restored.wind(copy.council.clocks)
+			assert(restored.location==1 and restored.shown==post.shown)
+			restored.free()
 		for j in 18:
 			if k.active<0: break
 			var line := best(c)
@@ -101,7 +118,7 @@ func run():
 				assert(game.street_mode and game.noon_arrival==-1)
 			else: dispatch(s,line)
 		assert(k.active==-1 and k.awards&(1<<i))
-		assert(game.street.clock_hands.size()==3)
+		assert(game.street.clock_hands.size()==3 and post.shown==0)
 		game.refresh()
 		if not k.repeat: await capture(["anvil-clock","apple-clock","lyre-clock"][i])
 		ui.chapter.build_now.pressed.emit()

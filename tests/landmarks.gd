@@ -38,6 +38,14 @@ func run():
 			press("Visit "+c.NAMES[town])
 			assert(not game.follow and game.focus.distance_to(site.position)<2.1)
 			assert(game.order_at_site() and "Return" in ui.instruction.text)
+			assert(game.shadow_range==game.ShadowRange.WORKS)
+			var yaw: float = game.yaw
+			game.yaw += PI
+			game.frame_shadows()
+			assert(game.shadow_range!=game.ShadowRange.WORKS)
+			game.yaw = yaw
+			game.frame_shadows()
+			assert(game.sun.directional_shadow_max_distance==24.)
 			if n==1:
 				await capture("sign-%d"%town)
 				if render and not selected:
