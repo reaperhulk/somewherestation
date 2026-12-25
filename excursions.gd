@@ -111,6 +111,23 @@ func names(pos: Array,seats: Array) -> String:
 	for i in seats: group.append(parties[3*i+pos[i]/2])
 	return " + ".join(group)
 
+# Forecast a shared timetable without boarding anyone. Freight-only
+# departures do not count against the excursion's gold ticket.
+func forecast(c,lines: Array,held := 0) -> Dictionary:
+	if host<0: return {}
+	var pos := at.duplicate()
+	var trains := history.size()
+	for i in lines.size():
+		if held&(1<<i): continue
+		var seats := riders(c,pos,lines[i])
+		if not seats: continue
+		pos = step(pos,seats)
+		trains += 1
+		if pos==END: break
+	var remaining := distance(c,pos)
+	var arrived: int = pos[0]/2+pos[1]/2+pos[2]/2
+	return {"pos":pos,"trains":trains,"arrived":arrived,"left":remaining,"extra":trains+remaining-target}
+
 func arrive(c,line: int,notes: Array):
 	boarded = []
 	if host<0: return
@@ -174,6 +191,12 @@ func start(ui,town: int):
 	ui.game.store_progress()
 	ui.open("excursions")
 
+func drive(ui,line: int):
+	# An explicit passenger booking overrides the matching yard hold.
+	var w = ui.s.council.winter
+	if w.freight_only(line): w.held &= ~1
+	ui.chapter.board.choose(ui,line)
+
 func advise(ui):
 	hint = suggest(ui.s.council)
 	ui.open("excursions")
@@ -232,7 +255,7 @@ func page(ui):
 			var line := j*3+k
 			var seats := riders(c,at,line)
 			var text: String = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+(names(at,seats) if seats else "No riders")
-			var b: Button = ui.button(row,text,ui.chapter.board.choose.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()==2 else ui.INK)
+			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()==2 else ui.INK)
 			b.add_theme_font_size_override("font_size",14)
 			b.custom_minimum_size.x = 292
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -242,12 +265,14 @@ func page(ui):
 	ui.button(tools,"Suggest a train    ·    H" if hint<0 else "Try "+c.NAMES[hint],advise.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if hint>=0:
 		ui.button(tools,"See passengers",inspect.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if c.winter.job>=0:
+		ui.button(tools,"Plan with freight",ui.open.bind("winter"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Back to the railway",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 # Stage one representative per group, keeping the third figure free for
 # local passengers and hotel guests. A manual switch can change the seats.
 func colors(c,line: int) -> Array:
-	if host<0 or not c.finished(): return []
+	if host<0 or not c.finished() or c.winter.freight_only(line): return []
 	var badges := []
 	for row in riders(c,at,line):
 		badges.append(c.built[row*3+at[row]/2])

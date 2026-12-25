@@ -4,6 +4,7 @@ func audit():
 	var tables := {}
 	var games := 0
 	var spans := []
+	var shared := []
 	for home in 3:
 		for path in 64:
 			var c := preload("res://valley_council.gd").new()
@@ -15,6 +16,10 @@ func audit():
 				for direction in [1,2]:
 					var done := []
 					var moves := 0
+					var o = c.outings
+					o.prepare(c,host)
+					var pos: Array = o.at
+					var boarded := 0
 					for stage in 3:
 						var town: int = (host+direction*stage)%3
 						var key := [c.built.count(0),c.built.count(1),stage,town if stage==2 else -1]
@@ -25,19 +30,32 @@ func audit():
 							assert(board.goal.size()==9 and board.distances.size()<=1680)
 							tables[key] = board
 						var w = tables[key]
+						w.supplied = done.duplicate()
 						var at: Array = w.initial(c,town)
 						assert(w.distances[at]==5+stage*2)
+						var cache := {}
 						while at!=w.goal:
-							var line: int = w.suggest(at)
+							var hint: Array = w.shared_hint(c,at,pos,cache)
+							assert(boarded+hint[0]==o.target)
+							var line: int = hint[2]
+							var seats: Array = o.riders(c,pos,line)
+							if seats and not hint[3]:
+								pos = o.step(pos,seats)
+								boarded += 1
 							assert(line in range(6))
 							var after: Array = w.step(at,line)
 							assert(w.step(after,line,true)==at and w.distances[after]==w.distances[at]-1)
 							at = after
 							moves += 1
 						done.append(town)
+					assert(boarded+o.distance(c,pos)==o.target)
+					if "--examples" in OS.get_cmdline_user_args() and home==0 and host==2 and direction==1:
+						print(c.built,"   ",boarded," of ",o.target)
+					shared.append(boarded)
 					spans.append(moves)
 					games += 1
 	print("Winter freight ",games," railways and delivery orders, ",spans.min()," to ",spans.max()," departures")
+	print("Gold outing rides covered by freight per railway ",shared.min()," to ",shared.max())
 	assert(games==1152)
 
 func run():

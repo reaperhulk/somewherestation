@@ -35,6 +35,7 @@ var market := preload("res://market_rows.gd").new()
 var iron := preload("res://iron_works.gd").new()
 var orders := preload("res://work_orders.gd").new()
 var outings := preload("res://excursions.gd").new()
+var dispatcher := preload("res://seasonal_crew.gd").new()
 var mail := preload("res://autumn_mail.gd").new()
 var water := preload("res://water_trains.gd").new()
 var winter := preload("res://winter_freight.gd").new()
@@ -171,8 +172,11 @@ func arrive(s, train: String, notes: Array):
 	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
 	if finished():
 		clocks.arrive(self,line,notes)
+		var hold := winter.freight_only(line)
 		winter.arrive(self,line,notes)
-		outings.arrive(self,line,notes)
+		if hold: outings.boarded = []
+		else: outings.arrive(self,line,notes)
+		if outings.host<0: winter.held = 0
 		water.arrive(self,line,notes)
 		mail.arrive(self,line,notes)
 		return

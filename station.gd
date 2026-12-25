@@ -1891,8 +1891,8 @@ func _unhandled_input(event):
 			return
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
-	if event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed and not event.echo and service.council.mail.crew:
-		service.council.mail.cancel()
+	if event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed and not event.echo and service.council.dispatcher.banner:
+		service.council.dispatcher.cancel()
 		return
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
@@ -2025,9 +2025,9 @@ func _unhandled_input(event):
 				return
 			if event.keycode>=KEY_1 and event.keycode<=KEY_6:
 				var line: int = event.keycode-KEY_1
-				if outing.riders(service.council,outing.at,line): desk.chapter.board.choose(desk,line)
+				if outing.riders(service.council,outing.at,line): outing.drive(desk,line)
 				return
-		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
+		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_B,KEY_C,KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
 			desk.sheet.get_node("WinterBoard").key(event.keycode)
 			return
 		if desk.page=="works_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_B,KEY_L,KEY_R,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
@@ -4433,7 +4433,7 @@ func _process(delta):
 		var previous := journey
 		var branch := branch_line()
 		if driver: journey = driver.advance(delta)
-		else: journey += delta*(3. if service.council.mail.crew else 1.)/(branch.duration if branch else 14.0)
+		else: journey += delta*(3. if service.council.dispatcher.banner else 1.)/(branch.duration if branch else 14.0)
 		var slot: int = service.album.selected
 		var photo: bool = slot>=0 and journey>=service.album.SECONDS[slot]/14.0
 		if photo:
@@ -4574,7 +4574,7 @@ func _process(delta):
 					var music = porch_music
 					music.begin(self,[music.WEST[2],music.LOCAL[0],music.BEND][noon_arrival])
 				noon_arrival = -1
-			if service.council.mail.crew: service.council.mail.next_leg(desk)
+			if service.council.dispatcher.banner: service.council.dispatcher.next_leg(desk)
 	if "--bench" in args:
 		benchmark()
 	if moving and desk.ride_map.touring: desk.ride_map.advance_tour()

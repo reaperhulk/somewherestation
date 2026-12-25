@@ -112,26 +112,26 @@ func pencil(s):
 	assert(m.runs==2 and m.plan==schedule.slice(2))
 	case_key(KEY_2)
 	case_key(KEY_C)
-	assert(m.crew and game.driver)
+	assert(s.council.dispatcher.banner and game.driver)
 	for tick in 300:
 		game._process(.04)
 		if game.moving and not game.driver and game.journey>.2: break
-	assert(m.crew and m.runs==3 and game.journey>.2)
+	assert(s.council.dispatcher.banner and m.runs==3 and game.journey>.2)
 	await capture("mail-crew")
 	case_key(KEY_ESCAPE)
-	assert(not m.crew and game.moving)
+	assert(not s.council.dispatcher.banner and game.moving)
 	for tick in 2000:
 		game._process(.06)
 		if not game.moving: break
 	assert(m.plan==schedule.slice(3) and not game.driver)
 	case_key(KEY_2)
 	press("C    Crew")
-	var stored = reload_game(s).council.mail
-	assert(not stored.crew and stored.plan==m.plan)
+	var stored = reload_game(s).council
+	assert(not stored.dispatcher.banner and stored.mail.plan==m.plan)
 	for tick in 8000:
 		game._process(.05)
-		if not m.crew: break
-	assert(not m.crew and not game.moving and not game.driver)
+		if not s.council.dispatcher.banner: break
+	assert(not s.council.dispatcher.banner and not game.moving and not game.driver)
 	assert(m.job==-1 and m.gold[2] and not m.planning and not m.plan)
 	assert(reload_game(s).council.mail.pack()==m.pack())
 

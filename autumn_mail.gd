@@ -31,11 +31,6 @@ var hint := -1
 const LIMIT := 16
 var planning := false
 var plan := []
-# Dispatch authority lasts only for this play session. A reload always
-# leaves the remaining timetable in the player's hands.
-var crew: Button
-var expected := 0
-var total_legs := 0
 
 func unlocked(c) -> bool:
 	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
@@ -167,40 +162,6 @@ func send(ui,line: int):
 	ui.chapter.board.choose(ui,line)
 	if not ui.game.driver: pending = -1
 
-func cancel():
-	if not crew: return
-	crew.hide()
-	crew.queue_free()
-	crew = null
-	expected = 0
-
-func run_crew(ui):
-	if crew or not plan or trace(plan).back()!=END: return
-	total_legs = plan.size()
-	crew = ui.button(ui,"",cancel,ui.INK)
-	crew.focus_mode = Control.FOCUS_NONE
-	crew.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	crew.offset_top = 89
-	crew.offset_bottom = 133
-	crew.offset_left = -255
-	crew.offset_right = 255
-	next_leg(ui)
-
-func next_leg(ui):
-	if not crew: return
-	var s = ui.s
-	# Never repeat a dispatch if the player switched to a different
-	# branch. Stop on arrival for new stories and other outstanding jobs.
-	if not plan or (expected and plan.size()!=expected-1) or ui.page not in ["","autumn_mail"] or s.done&3 or s.reminder()>=0 or s.parcels.handcar>=0 or s.district.pledge>=0 or s.album.selected>=0:
-		cancel()
-		return
-	expected = plan.size()
-	var line: int = plan.front()
-	crew.text = "%d/%d    %s    •    3×    /    Esc   Stop after this trip"%[total_legs-expected+1,total_legs,s.council.NAMES[line]]
-	send(ui,line)
-	if ui.game.driver: ui.game.driver.delegate()
-	else: cancel()
-
 func arrive(c,line: int,notes: Array):
 	if job<0 or pending<0: return
 	var booked := pending
@@ -239,7 +200,7 @@ func start(ui,town: int):
 func key(ui,code: int):
 	if job<0: return
 	if code==KEY_C:
-		run_crew(ui)
+		ui.s.council.dispatcher.start(ui,false)
 		return
 	if code==KEY_P:
 		if plan: return

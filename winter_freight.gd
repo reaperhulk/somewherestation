@@ -16,6 +16,9 @@ var supplied := []
 var job := -1
 var tracks := []
 var plan := []
+# One bit per departure. A shunt consumes its slot without picking up riders.
+var held := 0
+
 var runs := 0
 var credit := false
 var sizes := []
@@ -24,8 +27,11 @@ var distances := {}
 var starts := []
 var offsets := []
 
+func freight_only(line: int) -> bool:
+	return held&1 and plan and plan.front()==line
+
 func pack() -> Array:
-	return [supplied,job,tracks,plan,runs,credit]
+	return [supplied,job,tracks,plan,runs,credit,held]
 
 func fee(passenger: int,freight: int) -> int:
 	if not freight in supplied: return 0
@@ -116,6 +122,36 @@ func suggest(at: Array) -> int:
 		if distances.get(step(at,line),999)<distances[at]: return line
 	return -1
 
+# Never lengthen the freight job for a hint. Among shortest yard plans
+# minimize the outing's total paid rides, then the rides left after delivery.
+# Both positions matter because identical sidings can have different riders.
+func shared_hint(c,at: Array,pos: Array,cache: Dictionary) -> Array:
+	var o = c.outings
+	if at==goal or pos==o.END:
+		var left: int = o.distance(c,pos)
+		return [left,left,suggest(at),false,0]
+	var key := [at,pos]
+	if cache.has(key): return cache[key]
+	var minimum: int = o.distance(c,pos)
+	var best := [99,99,-1,false,99]
+	for line in 6:
+		var after := step(at,line)
+		if distances.get(after,999)>=distances[at]: continue
+		var seats: Array = o.riders(c,pos,line)
+		for hold in ([false,true] if seats else [false]):
+			var board: bool = seats and not hold
+			var next: Array = o.step(pos,seats) if board else pos
+			# Holding every remaining train always preserves the minimum.
+			# Discard any pickup that makes it impossible to match.
+			if board and o.distance(c,next)>=minimum: continue
+			var tail := shared_hint(c,after,next,cache)
+			var total: int = tail[0]+int(board)
+			var holds: int = tail[4]+int(hold)
+			if [total,tail[1],holds]<[best[0],best[1],best[4]]:
+				best = [total,tail[1],line,hold,holds]
+	cache[key] = best
+	return best
+
 func arrive(c,line: int,notes: Array):
 	if job<0 or not plan or plan.front()!=line: return
 	notes.append(waybill(c).replace("\n","    •    "))
@@ -134,6 +170,7 @@ func shunt(c) -> bool:
 	return true
 
 func apply_move(c,notes: Array):
+	held >>= 1
 	tracks = step(tracks,plan.pop_front())
 	if tracks==goal:
 		supplied.append(job)
@@ -149,14 +186,14 @@ func apply_move(c,notes: Array):
 
 func restore(c,data: Variant):
 	# A return engagement suspends the yard until the next closing night.
-	if c.built.size()!=9 or not data is Array or data.size() not in [5,6]: return
+	if c.built.size()!=9 or not data is Array or data.size() not in [5,6,7]: return
 	if not data[0] is Array or data[0].size()>3: return
 	var done := []
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in done: return
 		done.append(town)
 	supplied = done
-	credit = data.size()==6 and data[5] is bool and data[5] and done.size()<3
+	credit = data.size()>=6 and data[5] is bool and data[5] and done.size()<3
 	if not data[1] is int or data[1] not in range(3) or data[1] in supplied: return
 	if not data[2] is Array or data[2].size()!=9 or not data[2].all(func(i): return i is int and i in range(3)): return
 	if not data[4] is int or data[4]<0 or data[4]>1000000: return
@@ -171,6 +208,8 @@ func restore(c,data: Variant):
 		if not line is int or not legal(at,line): return
 		at = step(at,line)
 	plan = data[3].duplicate()
+	if c.outings.host>=0 and data.size()==7 and data[6] is int and data[6]>=0 and data[6]<(1<<plan.size()):
+		held = data[6]
 
 func accept(ui,town: int):
 	if begin(ui.s.council,town):

@@ -14,12 +14,18 @@ var shunt: Button
 var inspect: Button
 var drive: Button
 var hint: Button
+var crew: Button
+var passengers: Button
+var hold: Button
+var actions := []
+var prediction := {}
 
 func setup(desk):
 	name = "WinterBoard"
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
+	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading("Winter freight    /    "+yard.TARGETS[yard.job])
 	var rule := "Sidings grow at two and five works."
 	if yard.supplied.size()==2:
@@ -29,6 +35,15 @@ func setup(desk):
 	custom_minimum_size = Vector2(856,181)
 	ui.sheet.add_child(self)
 	status = ui.label(ui.sheet,"",17,ui.GREEN,true)
+	var shared := HBoxContainer.new()
+	ui.sheet.add_child(shared)
+	passengers = ui.button(shared,"",ui.open.bind("excursions"),ui.INK)
+	passengers.size_flags_horizontal = SIZE_EXPAND_FILL
+	hold = ui.button(shared,"",key.bind(KEY_B),ui.GREEN)
+	hold.tooltip_text = "Change the last planned train. Leave groups waiting so they can share a later ride."
+	crew = ui.button(shared,"C    Crew 3×",key.bind(KEY_C),ui.RED)
+	crew.custom_minimum_size.x = 138
+	crew.tooltip_text = "Run a complete plan. Esc stops after this trip. Drive yourself to earn free shunts."
 	for j in 2:
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
@@ -37,6 +52,7 @@ func setup(desk):
 			var action := "Front to back" if line<3 else ("Swap first two" if yard.width(line)==2 else "Swap first")
 			var b = ui.button(row,"%d    %s\n%s"%[line+1,c.NAMES[line],action],key.bind(KEY_1+line),ui.GREEN if line<3 else ui.INK)
 			b.size_flags_horizontal = SIZE_EXPAND_FILL
+			actions.append(action)
 			buttons.append(b)
 	schedule = ui.label(ui.sheet,"",16,ui.INK)
 	shunt = ui.button(ui.sheet,"",use_credit,ui.GREEN)
@@ -73,14 +89,32 @@ func depart():
 	if yard.plan: ui.chapter.board.choose(ui,yard.plan.front())
 
 func key(code: int):
+	if code==KEY_C:
+		if not crew.disabled: c.dispatcher.start(ui,true)
+		return
 	if code==KEY_S:
 		use_credit()
 		return
-	if code==KEY_Z:
+	if code==KEY_B:
+		if not hold.visible or hold.disabled: return
+		yard.held ^= 1<<(yard.plan.size()-1)
+	elif code==KEY_Z:
 		if yard.plan: yard.plan.pop_back()
-	elif code==KEY_X: yard.plan.clear()
+		yard.held &= (1<<yard.plan.size())-1
+	elif code==KEY_X:
+		yard.plan.clear()
+		yard.held = 0
 	elif code==KEY_H:
-		if not hint.disabled: hint.text = "Try "+str(1+yard.suggest(at))
+		if hint.disabled: return
+		var line: int = yard.suggest(at)
+		var suffix := ""
+		if prediction and prediction.left:
+			var result: Array = yard.shared_hint(c,at,prediction.pos,{})
+			line = result[2]
+			if result[3]: suffix = " + B"
+			var extra: int = result[0]+prediction.trains-c.outings.target
+			schedule.text = "Shortest freight plan    •    "+("Gold ticket possible" if not extra else "%d over gold"%extra)+"    •    %d passenger trains left after delivery"%result[1]
+		hint.text = "Try "+str(1+line)+suffix
 		return
 	elif code in range(KEY_1,KEY_7) and not buttons[code-KEY_1].disabled:
 		yard.plan.append(code-KEY_1)
@@ -88,10 +122,39 @@ func key(code: int):
 	ui.game.store_progress()
 	refresh()
 
+func seating():
+	var o = c.outings
+	prediction = o.forecast(c,yard.plan,yard.held)
+	hold.visible = o.host>=0
+	hold.disabled = not yard.plan
+	hold.text = "B   Allow riders" if yard.plan and yard.held&(1<<(yard.plan.size()-1)) else "B   Freight only"
+	if not prediction:
+		passengers.text = "Add spring passengers    •    Share these trains with an outing"
+	else:
+		var pace := "Gold possible" if not prediction.extra else "%d over gold"%prediction.extra
+		if not prediction.left and not prediction.extra: pace = "Gold ticket"
+		passengers.text = "%s   •   %d/9 arrive   •   %d rides left   •   %s"%[o.EVENTS[o.host],prediction.arrived,prediction.left,pace]
+	for line in 6:
+		var b: Button = buttons[line]
+		var action: String = actions[line]
+		var tip := ""
+		if prediction and prediction.left and at!=yard.goal:
+			var seats: Array = o.riders(c,prediction.pos,line)
+			if seats:
+				action += "  •  %d aboard"%seats.size()
+				tip = o.names(prediction.pos,seats)
+				var next: Array = o.step(prediction.pos,seats)
+				if o.distance(c,next)>=prediction.left: tip += "    •    Adds a train to the outing"
+			else: action += "  •  Freight only"
+		b.text = "%d    %s\n%s"%[line+1,c.NAMES[line],action]
+		b.tooltip_text = tip
+
 func refresh():
 	at = yard.preview()
+	seating()
+	crew.disabled = at!=yard.goal
 	var left: int = yard.distances[at]
-	status.text = "Trains run    %d    •    Planned    %d    •    "%[yard.runs,yard.plan.size()]+("All sorted after this plan" if not left else "At least %d more after this plan"%left)
+	status.text = "Trains run    %d    •    Planned    %d    •    "%[yard.runs,yard.plan.size()]+("Sorted    •    Crew can run the plan. Esc stops after one trip." if not left else "At least %d more after this plan"%left)
 	for line in 6: buttons[line].disabled = yard.plan.size()>=18 or not yard.legal(at,line)
 	hint.text = "H   Suggest"
 	hint.disabled = not left or yard.plan.size()>=18
@@ -103,11 +166,14 @@ func refresh():
 	drive.text = "Drive "+c.NAMES[yard.plan.front()] if yard.plan else "Plan a train first"
 	drive.tooltip_text = yard.waybill(c)
 	var numbers := []
-	for line in yard.plan: numbers.append(str(line+1))
+	for i in yard.plan.size(): numbers.append(str(yard.plan[i]+1)+("F" if yard.held&(1<<i) else ""))
 	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place."
 	if numbers:
 		schedule.text = "Next    "+" → ".join(numbers)
-		if numbers.size()<=10 and not yard.credit:
+		if prediction:
+			if numbers.size()>10: schedule.text = "Next    "+" → ".join(numbers.slice(0,4))+" … "+" → ".join(numbers.slice(-4))
+			schedule.text += "    •    B changes the last train. F = freight only."
+		elif numbers.size()<=10 and not yard.credit:
 			if c.letters.crew(yard.plan.front()):
 				schedule.text += "    •    Shared crew    /    Gold at the second stop earns a free shunt"
 			else: schedule.text += "    •    Two gold stops on a through train earn a free shunt"
