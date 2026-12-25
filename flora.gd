@@ -118,6 +118,10 @@ func scatter(terrain):
 			x += 0.94
 			z = 2.46+0.49*z
 			y = terrain.elevation(x,z)
+		# Keep the garden beside the pump clear without reseeding the brush.
+		if x>=7.1 and x<8.36 and z>2.21 and z<4.52:
+			x += 1.27
+			y = terrain.elevation(x,z)
 		# Keep grass under the two temporary flag platforms. Preserve the
 		# scatter sequence so installing a post never shifts nearby plants.
 		if absf(z+6.25)<.7 and absf(x+1.28)<1.04: size *= .12

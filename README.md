@@ -147,6 +147,12 @@ Pick any open card on the [project board](docs/ditch-projects.jpg). Each project
 
 Match all four gold marks to finish. Complete a row in any order to open the next three projects. Each finished card increases future paid freight bookings in its town by $2 at the headgate or $1 downstream. [All nine projects](docs/ditch-finish.jpg) bring the increases to $6, $3 and $3. Replay to improve your record without stacking rewards.
 
+Between projects, choose **[Visit the garden](docs/headgate-board.jpg)**. The [new wheel](docs/headgate-start.jpg) by the water tower wears your headgate town’s colours. Look for a brass diamond on its bed. Left to right, Red Bluff grows red flowers, Cottonwood grows orange and Silver Bend grows blue. [One plant blooms per project](docs/headgate-four.jpg), from the fence toward the track. A gold centre marks a shortest run. Replay to turn a brown centre gold.
+
+Click a bed or press **Return** in the [garden close-up](docs/headgate-full.jpg) to [read the town’s replies](docs/headgate-letters.jpg). Choose a neighbouring town to compare records or **Open projects** to get back to work. The garden grows from your saved project records, including existing games.
+
+The full garden uses five MultiMesh batches. The wheel turns as one piece and stops updating at 32 world units. Petals and fine trim drop out at 17 units. Run `godot --headless -s tests/headgate.gd -- --integration` to check growth, controls and distance limits. Add `--pictures` on a graphical run to test picking all three beds.
+
 Run `godot --headless -s tests/acequia.gd -- --integration` on Linux. Across 189 combinations of town capacity, headgate and metered line with a fixed lamp sequence, the nine projects took 42–45 trains at best. The test also checks that every target takes longer or is unreachable with the gate closed.
 
 ### Midnight wire

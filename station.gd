@@ -1242,6 +1242,7 @@ func act(i):
 
 const CivicWorks = preload("res://civic_works.gd")
 var night_office
+var garden_hint := false
 var night_office_hint := false
 var exchange_clock
 var landmarks := [null,null,null]
@@ -1271,6 +1272,9 @@ func build_night_office():
 		night_office.light(evening)
 	else:
 		night_office.sort_mail(post)
+
+func at_garden() -> bool:
+	return headgate!=null and not moving and not follow and distance<=12. and focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) and service.council.finished()
 
 func at_night_office() -> bool:
 	return night_office!=null and not moving and not follow and distance<=7. and focus.is_equal_approx(night_office.to_global(night_office.TARGET)) and service.council.finished()
@@ -1613,8 +1617,15 @@ func bluff_table_view(town: int):
 	update_view()
 
 var wire_lamps
+var headgate
 
 func refresh():
+	var ditch = service.council.ditch
+	if not moving and ditch.hub>=0 and (not headgate or not headgate.matches(ditch)):
+		if headgate: headgate.free()
+		headgate = preload("res://headgate.gd").new()
+		headgate.build(ditch)
+		add_child(headgate)
 	if not moving and service.council.midnight.visits:
 		if not wire_lamps:
 			wire_lamps = preload("res://wire_lamps.gd").new()
@@ -1960,6 +1971,14 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if desk.page=="" and at_garden():
+			var down: Vector2 = headgate.pressed
+			headgate.pressed = Vector2.INF
+			var town: int = headgate.bed(camera,event.position)
+			if town>=0:
+				if event.pressed: headgate.pressed = event.position
+				elif down.distance_to(event.position)<5. and headgate.bed(camera,down)==town: service.council.ditch.read_bed(desk,town)
+				return
 		if night_office:
 			var point: Vector2 = night_office.pressed
 			night_office.pressed = Vector2.INF
@@ -2119,8 +2138,9 @@ func _unhandled_input(event):
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
 					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
 			return
-		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and desk.page=="" and at_night_office():
-			desk.open("autumn_mail")
+		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and desk.page=="" and (at_night_office() or at_garden()):
+			if at_garden(): service.council.ditch.read_bed(desk,service.council.ditch.hub)
+			else: desk.open("autumn_mail")
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and order_at_site():
 			service.council.orders.offer(desk,visiting)
@@ -4266,6 +4286,9 @@ func update_view():
 		if room_mask and not at_porch(): fit_edition()
 		if train_changed: fit_drivers()
 		return
+	if garden_hint!=at_garden():
+		garden_hint = at_garden()
+		desk.chapter.sync()
 	if night_office_hint!=at_night_office():
 		night_office_hint = at_night_office()
 		desk.chapter.sync()
@@ -4387,6 +4410,7 @@ func _process(delta):
 		wildflowers.flutter(scenery.valley,delta)
 	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
+	if headgate and camera.position.distance_squared_to(headgate.position)<32.*32.: headgate.wheel.rotation.z -= delta*.55
 	if landmarks[2] and landmarks[2].swing>0.: landmarks[2].advance_bell(delta)
 	if desk.switch_panel and (desk.switch_panel.ringing or desk.switch_panel.puzzle): desk.switch_panel.advance(delta)
 	if flats:

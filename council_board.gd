@@ -377,6 +377,9 @@ func sync(ui):
 				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor
 				h.build_now.text = "Tour timetable"
 			else: h.build_now.text = "Closing tour    /    %d of %d"%[c.finale,c.itinerary().size()]
+	if ui.game.at_garden():
+		ui.instruction.text = "Click a bed or press Return for letters"
+		ui.left.text = c.NAMES[c.ditch.hub]+"    /    Headgate"
 	if ui.game.at_night_office():
 		ui.instruction.text = "Mail    •    Click booth or press Return"
 		var m = c.mail

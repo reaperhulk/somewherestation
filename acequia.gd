@@ -277,4 +277,44 @@ func page(ui):
 		var tip: String = "G cycles gates    •    Z clears" if hint<0 else "Try "+NAMES[source]+" → "+NAMES[hint%4]+("    •    Meter one" if hint%32>=16 else "")
 		ui.label(ui.sheet,"%d trains    /    Gold in %d    •    "%[runs,target]+tip,17,ui.RED,true)
 		ui.button(ui.sheet,"H    Suggest a move",key.bind(ui,KEY_H))
-	ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
+	if hub>=0 and job<0:
+		var tools := HBoxContainer.new()
+		ui.sheet.add_child(tools)
+		ui.button(tools,"Visit the garden    /    %d blooms"%count(),visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else: ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
+
+func visit(ui):
+	ui.close()
+	var g = ui.game
+	g.leave_porch()
+	g.reset_view()
+	g.focus = g.headgate.position+Vector3(0,.47,0)
+	g.yaw = .46
+	g.pitch = .845
+	g.distance = 6.16*clampf(1.68/g.get_viewport().get_visible_rect().size.aspect(),1.,1.9)
+	g.update_view()
+
+var plot := 0
+
+func read_bed(ui,town: int):
+	plot = town
+	ui.open("garden_letters")
+
+func letters(ui):
+	ui.heading(NAMES[plot]+"    /    Station garden")
+	ui.copy("The headgate stands here. Each bloom earns $2 on local freight." if plot==hub else "Water comes down from "+NAMES[hub]+". Each bloom earns $1 on local freight.")
+	for row in 3:
+		var i := row*3+plot
+		var status := "Waiting" if row>count()/3 else "Ready to plant"
+		if best[i]: status = ("Gold" if best[i]==depths[i] else "Best")+"    /    %d trains"%best[i]
+		ui.label(ui.sheet,PROJECTS[row][plot]+"    •    "+status,18,ui.GREEN,true)
+		if best[i]: ui.copy(REPLIES[row][plot])
+	var links := HBoxContainer.new()
+	ui.sheet.add_child(links)
+	for town in 3:
+		var b = ui.button(links,NAMES[town],read_bed.bind(ui,town),ui.INK)
+		b.disabled = town==plot
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(ui.sheet,"Open projects",ui.open.bind("acequia"),ui.RED)
+	ui.button(ui.sheet,"Back to garden",ui.close,ui.INK)
