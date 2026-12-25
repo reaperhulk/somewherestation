@@ -119,7 +119,11 @@ func page(ui):
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var partner: int = v.tour.queues[1][0][1]
 	var trains: int = v.tour.remaining([0,0])
-	ui.label(ui.sheet,"Tour    /    "+c.NAMES[partner]+" first for freight    •    %d trains at best    •    +$%d per trip"%[trains,18-trains],17,ui.GREEN,true)
+	v.tour.select_schedule(true)
+	var premium: int = 18-v.tour.remaining([0,0])
+	var first: String = "Tour    /    %s first    •    %d trains    +$%d"%[c.NAMES[partner],trains,18-trains]
+	var extra: String = "%s    /    +$%d on %s"%[v.tour.title(v),premium,c.NAMES[v.tour.route(v)]]
+	ui.label(ui.sheet,first+"      •      "+extra,16,ui.GREEN,true)
 	var road: int = v.outings.stage(v)
 	var hub: int = v.outings.terminal(v)
 	var service: String

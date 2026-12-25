@@ -67,7 +67,7 @@ Have a particular train in mind? Press **S** in **Nine works** to [plan by servi
 
 For example, start with Red Bluff as home and press **L** to favor Cottonwood. Press **S** then **3** for the Silver Bend stage. The [revised draft](docs/service-revised.jpg) moves sites 4, 5 and 6 to Silver Bend. Press **C** to [check the spring schedule](docs/service-spring.jpg). The canyon picnic now takes seven trains with the stage or nine without it. On the draft, **Z** undoes the last change, including a whole service proposal or preset. Save the order when you're happy with it.
 
-The forecast shows the first freight town, the shortest closing tour with current orders and the fare bonus for matching that route. New orders and a post clock can change the result. The table shows which towns send extra wagons in winter and which can seat two spring parties on one local. The shared coach count assumes you wait to accept each remaining platform letter until the required works open.
+The forecast shows the first freight town, the shortest closing tour with current orders, its fare bonus and the best extra fare for the optional charter. New orders and a post clock can change the result. The table shows which towns send extra wagons in winter and which can seat two spring parties on one local. The shared coach count assumes you wait to accept each remaining platform letter until the required works open.
 
 Only **Confirm permanent home** settles the railway. Your [first departure card](docs/first-services.jpg) follows the plan after the night train. Practice does not earn supplies or advance the day. Drive another council service to leave the plan. When [supplies are ready](docs/first-project-ready.jpg), **1** opens the job or building review and **2** still offers a train. Active market and road show plans take priority.
 
@@ -192,7 +192,19 @@ After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach pi
 
 Choose **Drive** to run a train. At the depot, look for **Next in plan**. When both rows need the same train, [one departure carries both](docs/shared-run.jpg). Taking an alternative that advances the timetable clears the rest of the plan. Unrelated detours keep your place. Plans survive a restart. These guests and loads ride alongside your regular bookings.
 
-Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
+Each shared run in your best completed dedication tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
+
+#### A second timetable for the first two works
+
+Finish the dedication to [open a charter](docs/charter-offer.jpg) in Council. You can start the seasons immediately or take the charter first. The coach keeps the original guest order. Every workplace still sends one load on its booked line. The agreement you made during construction changes the freight order and which train earns a permanent premium.
+
+- **[Guild express](docs/guild-express.jpg)** · Build the first two works in the same town. Collect that town’s freight from the newest work back to the oldest, then the other neighbour’s goods, then all three home loads. Each shared departure on your best charter adds $1 to the guild town’s local.
+- **[Co-op relay](docs/coop-relay.jpg)** · Open one work in each neighbour. Start with a home load, alternate between neighbours in founding order until one runs out, collect the rest from the other, then finish the two home loads. Each shared departure on your best charter adds $1 to the through train between the neighbours in either direction.
+
+**Pause charter** returns to the seasons. **Resume** restores your departures, remaining transfer tickets and pencilled plan, even after a save and reload. The [charter premium](docs/guild-return.jpg) stacks with your original tour bonus. Replays keep the best result for each timetable.
+
+Run `godot --headless -s tests/charter_tour.gd -- --integration` to compare every building order. Without orders, clocks or a transfer yard, both charters take 11–13 trains at best. The minimum differs from the dedication on 126 of 192 railways. The test repeats the comparison with a yard and a linked order.
+
 
 ### The acequia
 

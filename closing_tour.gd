@@ -29,7 +29,11 @@ const LETTERS := [
 
 func letter(c) -> String:
 	prepare(c)
-	var town: int = queues[1][0][1]
+	if charter:
+		var a: String = c.NAMES[c.built[0]]
+		if guild(c): return "“We packed the newest work first. When we reached the old shop, the whole first shift was waiting at the door.”    — "+a+" guild"
+		return "“We marked every other crate in chalk. At the depot the children made two long tables, one from each town.”    — "+a+" and "+c.NAMES[c.built[1]]
+	var town: int = standard[0][1]
 	return "“"+LETTERS[town][c.built.count(town)-3]+"”    — "+["Marta","Inés","Mr. Bell"][town]+", "+c.NAMES[town]
 
 const ABBR := ["Bluff","C’wood","Bend","Limited","Canyon","Flyer"]
@@ -42,6 +46,11 @@ var cursor := [0,0]
 var runs := []
 var plan := []
 var record := []
+var charter := false
+var charter_record := []
+var paused := []
+var standard := []
+var special := []
 var costs := {}
 var junction := []
 var tickets := 0
@@ -69,7 +78,49 @@ func prepare(c):
 		lots[town].append(call)
 	# Collect the full consignments of the principal supplier first.
 	# Save the last home delivery for the celebration.
-	queues[1] = lots[partner]+lots[c.home].slice(0,2)+lots[3-c.home-partner]+[lots[c.home].back()]
+	standard = lots[partner]+lots[c.home].slice(0,2)+lots[3-c.home-partner]+[lots[c.home].back()]
+	var a: int = c.built[0]
+	var b: int = c.built[1]
+	if guild(c):
+		special = lots[a].duplicate()
+		special.reverse()
+		special.append_array(lots[3-c.home-a])
+	else:
+		# The home depot supplies the empty crates for the relay.
+		special.append(lots[c.home][0])
+		for rank in 6:
+			for town in [a,b]:
+				if rank<lots[town].size(): special.append(lots[town][rank])
+	special.append_array(lots[c.home].slice(0 if guild(c) else 1))
+	queues[1] = standard
+
+static func guild(c) -> bool:
+	return c.built[0]==c.built[1]
+
+static func title(c) -> String:
+	return "Guild express" if guild(c) else "Co-op relay"
+
+static func route(c) -> int:
+	return c.built[0] if guild(c) else c.orders.corridor(c,c.built[0],c.built[1])
+
+func premium() -> int:
+	return 0 if not charter_record else 18-charter_record.size()
+
+func select_schedule(use_charter: bool):
+	charter = use_charter
+	queues[1] = special if charter else standard
+	costs.clear()
+
+func pack() -> Array:
+	var data := [runs,record,plan,linked]
+	if charter or charter_record or paused: data.append([charter,charter_record,paused])
+	return data
+
+func remember():
+	var best := charter_record if charter else record
+	if best and runs.size()>=best.size(): return
+	best.assign(runs)
+
 
 func next(at: Array,kind: int) -> int:
 	return queues[kind][at[kind]][0] if at[kind]<9 else -1
@@ -152,15 +203,30 @@ func arrive(c,line: int) -> bool:
 	cursor = advance(cursor,line)
 	runs.append(line)
 	if cursor==[9,9]:
-		if record.is_empty() or runs.size()<record.size(): record = runs.duplicate()
-		c.report = c.ENDINGS[c.home]+"    •    "+str(18-runs.size())+" shared trains"
+		remember()
+		c.report = (title(c) if charter else c.ENDINGS[c.home])+"    •    "+str(18-runs.size())+" shared trains"
 	return true
 
-func restart():
+func pause_charter():
+	if not charter or cursor==[9,9] or not record: return
+	paused = [runs.duplicate(),plan.duplicate()]
+	select_schedule(false)
+	runs = record.duplicate()
+	plan.clear()
+	cursor = [9,9]
+
+func restart(use_charter := false):
+	if use_charter and not record: return
+	select_schedule(use_charter)
 	legacy = false
 	runs.clear()
 	plan.clear()
 	cursor = [0,0]
+	if charter and paused:
+		runs = paused[0]
+		plan = paused[1]
+		cursor = replay(runs)
+		paused = []
 
 func bonus() -> int:
 	return 0 if not record else 18-record.size()
@@ -175,24 +241,43 @@ func replay(history: Variant) -> Array:
 
 func restore(c,data: Variant):
 	if c.built.size()!=9: return
-	if data is Array and data.size()==4 and data[3] is Array and data[3].size()==3:
+	if data is Array and data.size() in [4,5] and data[3] is Array and data[3].size()==3:
 		var valid := true
 		for i in 3:
 			var n = data[3][i]
 			if not n is int or n<0 or n>c.orders.sent[i].size(): valid = false
 		if valid: linked = data[3].duplicate()
 	prepare(c)
-	if not data is Array or data.size() not in [2,3,4]:
+	if not data is Array or data.size() not in [2,3,4,5]:
 		legacy = data==null and c.finale>0
 		return
+	# Validate each best run under its own manifest, including transfer tickets.
+	if replay(data[1])==[9,9]:
+		record = data[1].duplicate()
+	elif not data[1] is Array or data[1]:
+		c.finale = 0
+		return
+	if data.size()==5:
+		var extra = data[4]
+		if not record or not extra is Array or extra.size()!=3 or not extra[0] is bool:
+			c.finale = 0
+			return
+		select_schedule(true)
+		if replay(extra[1])==[9,9]: charter_record = extra[1].duplicate()
+		if not extra[0]:
+			var hold = extra[2]
+			if hold is Array and hold.size()==2 and hold[0] is Array and hold[1] is Array:
+				var pos := replay(hold[0])
+				if pos and pos!=[9,9] and hold[1].size()<=18 and replay(hold[0]+hold[1]):
+					paused = hold.duplicate(true)
+			select_schedule(false)
 	var at := replay(data[0])
-	if not at or replay(data[1]) not in [[0,0],[9,9]]:
+	if not at:
 		c.finale = 0
 		return
 	cursor = at
 	runs = data[0].duplicate()
-	record = data[1].duplicate()
 	if data.size()>=3 and data[2] is Array and data[2].size()<=18 and replay(runs+data[2]):
 		plan = data[2].duplicate()
-	if cursor==[9,9] and (not record or runs.size()<record.size()): record = runs.duplicate()
+	if cursor==[9,9]: remember()
 	c.finale = runs.size()

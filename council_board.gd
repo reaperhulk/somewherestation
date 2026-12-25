@@ -32,23 +32,36 @@ func complete(ui,source := -1,units := 0):
 	visit(ui,town)
 	ui.game.store_progress()
 
-func replay(ui):
+func replay(ui,charter := false):
 	var c = ui.s.council
 	if not c.finished(): return
-	c.tour.restart()
-	c.finale = 0
-	c.report = "Return engagement"
+	c.tour.restart(charter)
+	c.finale = c.tour.runs.size()
+	c.report = c.tour.title(c) if charter else "Return engagement"
+	ui.game.store_progress()
+	ui.open("council")
+
+func pause_charter(ui):
+	var c = ui.s.council
+	c.tour.pause_charter()
+	c.finale = c.tour.runs.size()
+	c.report = "Charter paused    •    Resume in Council"
 	ui.game.store_progress()
 	ui.open("council")
 
 func timetable(ui,c):
 	var t = c.tour
 	t.prepare(c)
-	ui.heading(c.ENDINGS[c.home])
+	ui.heading(c.tour.title(c) if c.tour.charter else c.ENDINGS[c.home])
 	var guide := "Dots mark trade routes. Hover for partners." if t.linked.max() else "Guests follow opening order. Freight starts at "+str(c.NAMES[t.queues[1][0][1]])+"."
 	if t.junction:
 		guide = c.NAMES[t.junction[0]]+" yard    /    BOTH spends a ticket to transfer freight to the coach train. SOLO saves the ticket and sends freight first."
-	ui.copy(guide+" Click Add or press 1 or 2 to plan. Each shared train earns $1 per future paid trip. Click gold to revise. Drive when ready.")
+	if t.charter:
+		var order: String = c.NAMES[c.built[0]]+" ships newest first, then the other neighbour, then home."
+		if not t.guild(c): order = "Home sends crates. Alternate neighbours until one runs out, then finish at home."
+		ui.copy(order+" Each match adds $1 on "+c.NAMES[t.route(c)]+". Plan with 1 or 2. Click gold to revise.")
+		if t.junction: ui.copy(guide)
+	else: ui.copy(guide+" Click Add or press 1 or 2 to plan. Each shared train earns $1 per future paid trip. Click gold to revise. Drive when ready.")
 	preload("res://tour_board.gd").new().setup(ui)
 
 func page(ui):
@@ -61,11 +74,13 @@ func page(ui):
 	if c.built.size()<9 or c.tour.legacy:
 		ui.heading(c.HOMES[c.home]+"    /    "+s.TOWNS[c.home])
 		ui.copy(Early.RULES[c.home] if Early.active(s) else c.RULES[c.home])
-	if not c.finished():
+	if c.tour.charter and not c.finished():
+		ui.button(ui.sheet,"Pause charter    /    Save plan and return to seasons",pause_charter.bind(ui),ui.INK)
+	elif not c.finished():
 		ui.label(ui.sheet,c.power()+"    •    "+inventory(c) if c.built.size()<9 else "Nine works completed",17,ui.RED,true)
 	if c.finished():
-		ui.heading(c.ENDINGS[c.home])
-		ui.copy(c.FINISH[c.home])
+		ui.heading(c.tour.title(c) if c.tour.charter else c.ENDINGS[c.home])
+		if not c.tour.charter: ui.copy(c.FINISH[c.home])
 		ui.copy(c.tour.letter(c))
 		var status: String = c.season_title()
 		if joint.available(c) and c.winter.job<0 and c.outings.host<0:
@@ -94,8 +109,16 @@ func page(ui):
 		elif c.mail.delivered.size()==3:
 			ui.copy("Finish all three spring outings to open Midnight wire.")
 		if c.tour.record:
-			ui.copy("Tour    •    %d trains    /    Best possible %d    /    Shared rides earn +$%d per paid train."%[c.finale,c.tour.remaining([0,0]),c.tour.bonus()])
-		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.INK)
+			ui.copy("This tour    •    %d trains    /    Best possible %d    /    Dedication bonus +$%d per paid train."%[c.finale,c.tour.remaining([0,0]),c.tour.bonus()])
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		ui.button(row,"Run another tour    /    Keep best",replay.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.tour.record:
+			var t = c.tour
+			var fare: String = "+$%d"%t.premium() if t.charter_record else "+$1 per match"
+			var offer: String = t.title(c)+"    /    "+fare+" on "+c.NAMES[t.route(c)]
+			if t.paused: offer = "Resume "+offer
+			ui.button(row,offer,replay.bind(ui,true),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elif c.built.size()==9 and not c.tour.legacy:
 		timetable(ui,c)
 	elif c.built.size()==9:

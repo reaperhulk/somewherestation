@@ -400,6 +400,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var dividend := council.tour.bonus()
 		tickets += dividend
 		if receipt!=null: receipt["Shared trains"] = dividend
+		if council.tour.charter_record and passenger in range(3) and freight in range(3) and ((1<<passenger)|(1<<freight))==council.MASK[council.tour.route(council)]:
+			tickets += council.tour.premium()
+			if receipt!=null: receipt[council.tour.title(council)] = council.tour.premium()
 	var joint := Orders.together(self,passenger,freight)
 	if joint and receipt!=null: receipt["Together order"] = joint
 	var paper := room_pay(passenger,freight)
@@ -819,7 +822,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if bells.awards or bells.active>=0:
 			data.set_value("station","town_clocks",[bells.awards,bells.repeat,bells.active,bells.routes,bells.jewels])
 		if council.built.size()==9 and not council.tour.legacy:
-			data.set_value("station","closing_tour",[council.tour.runs,council.tour.record,council.tour.plan,council.tour.linked])
+			data.set_value("station","closing_tour",council.tour.pack())
 		if council.home==2:
 			data.set_value("station","road_show",council.troupe.road.pack())
 			data.set_value("station","troupe",[council.troupe.cast,council.troupe.shows])
