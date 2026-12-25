@@ -2071,6 +2071,13 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="works_plan" and event.keycode==KEY_S:
+				desk.open("service_plans")
+				return
+			if desk.page=="service_plans" and (event.keycode==KEY_ESCAPE or event.keycode in range(KEY_1,KEY_9+1)):
+				desk.chapter.board.planner.services.apply(desk,-1 if event.keycode==KEY_ESCAPE else event.keycode-KEY_1)
+				return
 		if event.keycode==KEY_C and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if desk.page=="works_plan":
 				desk.chapter.board.planner.preview(desk)
@@ -2113,7 +2120,7 @@ func _unhandled_input(event):
 		if desk.page=="works_bids" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_X,KEY_1,KEY_2,KEY_3]:
 			desk.chapter.board.bids.key(desk,event.keycode)
 			return
-		if desk.page=="works_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_B,KEY_L,KEY_R,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
+		if desk.page=="works_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_Z,KEY_B,KEY_L,KEY_R,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
 			desk.chapter.board.planner.key(desk,event.keycode)
 			return
 		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:

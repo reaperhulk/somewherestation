@@ -2,11 +2,17 @@ extends RefCounted
 
 # Each round reserves its third site for home. The other six can change
 # independently, even after another town has opened several works.
-const SITES := [0,1,3,4,6,7]
+const Plans = preload("res://service_plans.gd")
+const SITES := Plans.SITES
+var services := Plans.new()
+var service_edits := []
+var history := []
 var draft := []
 var base := -1
 
 func begin(ui):
+	history.clear()
+	service_edits.clear()
 	var c = ui.s.council
 	var guide = ui.chapter.board.guide
 	base = guide.town if c.home<0 else c.home
@@ -23,14 +29,28 @@ func fill(side: int):
 		if not side: offset = 1 if draft.count((base+1)%3)<=draft.count((base+2)%3) else 2
 		draft.append(base if i%3==2 else (base+offset)%3)
 
+func remember():
+	history.append([draft.duplicate(),service_edits.duplicate()])
+	service_edits.clear()
+
+func undo(ui):
+	if history.is_empty() or ui.page!="works_plan": return
+	var previous: Array = history.pop_back()
+	draft = previous[0]
+	service_edits = previous[1]
+	ui.open("works_plan")
+
 func preset(ui,side: int):
+	remember()
 	draft = ui.s.council.built.duplicate()
 	fill(side)
+	if history.back()[0]==draft: service_edits = history.pop_back()[1]
 	ui.open("works_plan")
 
 func toggle(ui,n: int):
 	var slot: int = SITES[n]
 	if slot<ui.s.council.built.size(): return
+	remember()
 	draft[slot] = 3-base-draft[slot]
 	ui.open("works_plan")
 
@@ -52,6 +72,7 @@ func close(ui,keep: bool):
 
 func key(ui,code: int):
 	if code==KEY_ESCAPE: close(ui,false)
+	elif code==KEY_Z: undo(ui)
 	elif code in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]: toggle(ui,code-KEY_1)
 	elif code in [KEY_B,KEY_L,KEY_R]: preset(ui,[KEY_B,KEY_L,KEY_R].find(code))
 
@@ -79,6 +100,8 @@ func page(ui):
 	for i in 3:
 		var title: String = "B    Spread evenly" if not i else ["","L","R"][i]+"    Favor "+c.NAMES[(base+i)%3]
 		ui.button(tools,title,preset.bind(ui,i),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var revert = ui.button(tools,"Z    Undo",undo.bind(ui),ui.INK)
+	revert.disabled = history.is_empty()
 	var grid := GridContainer.new()
 	grid.columns = 3
 	ui.sheet.add_child(grid)
@@ -87,6 +110,7 @@ func page(ui):
 		var town: int = draft[i]
 		var locked: bool = i<c.built.size() or town==base
 		var mark := "Open" if i<c.built.size() else ("Home" if town==base else str(SITES.find(i)+1))
+		if str(SITES.find(i)+1) in service_edits: mark = "Changed "+mark
 		var text: String = mark+"    "+c.NAMES[town]+"\n"+c.WORKS[town][counts[town]]
 		counts[town] += 1
 		var b: Button = ui.button(grid,text,toggle.bind(ui,SITES.find(i)),ui.GREEN if town==(base+1)%3 else ui.RED)
@@ -96,7 +120,15 @@ func page(ui):
 	var partner: int = v.tour.queues[1][0][1]
 	var trains: int = v.tour.remaining([0,0])
 	ui.label(ui.sheet,"Tour    /    "+c.NAMES[partner]+" first for freight    •    %d trains at best    •    +$%d per trip"%[trains,18-trains],17,ui.GREEN,true)
-	ui.copy("Guests follow the rows. New orders or a post clock can change the forecast.")
+	var road: int = v.outings.stage(v)
+	var hub: int = v.outings.terminal(v)
+	var service: String
+	if road>=0:
+		service = c.NAMES[v.outings.routes(v)[1]]+" meets the "+c.NAMES[road]+" stage at "+c.NAMES[hub]
+	else:
+		service = c.NAMES[hub]+"    /    "+Plans.PERKS[counts[hub]-4]
+	var switcher = ui.button(ui.sheet,"S    Plan by service    •    "+service,ui.open.bind("service_plans"),ui.GREEN)
+	switcher.tooltip_text = "Pick a stage or extra coach. The tour estimate changes with orders and the post clock."
 	var table := GridContainer.new()
 	table.columns = 5
 	table.add_theme_constant_override("h_separation",22)
