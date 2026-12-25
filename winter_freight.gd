@@ -21,6 +21,7 @@ var held := 0
 
 var runs := 0
 var credit := false
+var engine_used := false
 var sizes := []
 var goal := []
 var distances := {}
@@ -31,7 +32,9 @@ func freight_only(line: int) -> bool:
 	return held&1 and plan and plan.front()==line
 
 func pack() -> Array:
-	return [supplied,job,tracks,plan,runs,credit,held]
+	var data := [supplied,job,tracks,plan,runs,credit,held]
+	if engine_used: data.append(true)
+	return data
 
 func fee(passenger: int,freight: int) -> int:
 	if not freight in supplied: return 0
@@ -97,6 +100,7 @@ func prepare(c):
 func begin(c,town: int) -> bool:
 	if not c.finished() or job>=0 or town not in range(3) or town in supplied: return false
 	job = town
+	engine_used = false
 	prepare(c)
 	tracks = initial(c,town)
 	runs = 0
@@ -221,7 +225,44 @@ func shunt(c) -> bool:
 func apply_move(c,notes: Array):
 	held >>= 1
 	tracks = step(tracks,plan.pop_front())
+	check_delivery(c,notes)
+
+# A runaround track lets the switch engine bring a selected wagon to
+# the head without rotating the other wagons. The first three-work town
+# lends its engine once per consignment. Other moves spend a gold shunt.
+static func engine_home(sites: Array) -> int:
+	var counts := [0,0,0]
+	for town in sites:
+		counts[town] += 1
+		if counts[town]==3: return town
+	return -1
+
+func courtesy(c,town: int) -> bool:
+	return not engine_used and town==engine_home(c.built)
+
+func pull_preview(c,town: int,slot: int) -> Array:
+	if job<0 or plan or town not in range(3) or c.built.count(town)<3: return []
+	if not (credit or courtesy(c,town)) or slot<=0 or slot>=sizes[town]: return []
+	var after := tracks.duplicate()
+	var first: int = offsets[town]
+	var cargo = after.pop_at(first+slot)
+	after.insert(first,cargo)
+	return after if after!=tracks and distances.has(after) else []
+
+func pull(c,town: int,slot: int) -> bool:
+	if not c.finished(): return false
+	var after := pull_preview(c,town,slot)
+	if not after: return false
+	if courtesy(c,town): engine_used = true
+	else: credit = false
+	tracks = after
+	c.report = c.NAMES[town]+"    •    "+LOADS[job][tracks[offsets[town]]]+" moved to the front"
+	check_delivery(c,[])
+	return true
+
+func check_delivery(c,notes: Array):
 	if tracks==goal:
+		engine_used = false
 		supplied.append(job)
 		if supplied.size()==3: credit = false
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
@@ -236,7 +277,7 @@ func apply_move(c,notes: Array):
 
 func restore(c,data: Variant):
 	# A return engagement suspends the yard until the next closing night.
-	if c.built.size()!=9 or not data is Array or data.size() not in [5,6,7]: return
+	if c.built.size()!=9 or not data is Array or data.size() not in [5,6,7,8]: return
 	if not data[0] is Array or data[0].size()>3: return
 	var done := []
 	for town in data[0]:
@@ -252,13 +293,14 @@ func restore(c,data: Variant):
 	job = data[1]
 	tracks = data[2].duplicate()
 	runs = data[4]
+	engine_used = data.size()==8 and data[7] is bool and data[7]
 	if not data[3] is Array or data[3].size()>18: return
 	var at := tracks
 	for line in data[3]:
 		if not line is int or not legal(at,line): return
 		at = step(at,line)
 	plan = data[3].duplicate()
-	if c.outings.host>=0 and data.size()==7 and data[6] is int and data[6]>=0 and data[6]<(1<<plan.size()):
+	if c.outings.host>=0 and data.size()>=7 and data[6] is int and data[6]>=0 and data[6]<(1<<plan.size()):
 		held = data[6]
 
 func accept(ui,town: int):

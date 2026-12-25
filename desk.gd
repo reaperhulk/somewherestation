@@ -1000,6 +1000,7 @@ func open(which: String):
 		"freight_contract": s.council.plans.contract(self)
 		"excursions": s.council.outings.page(self)
 		"winter": s.council.winter.page(self)
+		"switch_engine": preload("res://switch_engine.gd").new().show_yard(self)
 		"midnight_wire": s.council.midnight.page(self)
 		"autumn_mail": s.council.mail.page(self)
 		"water_trains": s.council.water.page(self)
@@ -1781,7 +1782,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+		if page in ["switch_engine","service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","water_trains","works_plan","works_bids","excursions","work_orders","winter","works_ledger","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
 			for cell in item.get_children():
 				if cell is Button and not cell.disabled: choices.append(cell)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())

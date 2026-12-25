@@ -312,11 +312,19 @@ Run `godot --headless -s tests/yard_run.gd -- --integration` to compare the thre
 
 ### Winter freight
 
-After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. The shortest solutions use 21 wagon moves across the three jobs. Precise driving lets you make some of those moves right in the yard. There’s no deadline.
+After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. Ordinary service takes at least 21 wagon moves across the three jobs. The switch engine can shorten that route. Precise driving lets you make some of those moves right in the yard. There’s no deadline.
 
 [Each siding](docs/winter-sidings.jpg) holds two wagons, with another space at two works and again at five. Your construction order determines the starting arrangement. Read the cargo each town needs on the left. A gold stripe marks a wagon in the right town. Locals send the leftmost wagon to the back of their row. Through trains swap the leftmost wagons of their two stops.
 
 Use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg). **H** suggests one move from the preview, **Z** undoes a planned train and **X** clears the plan. Drive the first train to move the actual wagons. The depot offers the next train after each arrival. Only the first service on your list advances it. You can take a detour, save and quit, or run another closing tour without losing the arrangement.
+
+The first town to open three works houses the **switch engine**. Look for **+ engine** in the winter column of Nine works. Building three works in each town lets you use a gold shunt anywhere. Concentrating five or six works in one neighbor gives that siding four wagons to choose from.
+
+Before planning trains, open [**W · Switch engine**](docs/engine-sidings.jpg). Select a wagon by number or click it to [preview a pull](docs/engine-pull.jpg). That wagon moves to the front while the others keep their order. Compare the minimum moves before and after. **Return** confirms the move. **Esc** leaves the sidings unchanged. With a timetable already penciled in, finish it or clear it with **X** first.
+
+The engine's home offers one free pull per delivery. A [gold shunt](docs/engine-gold.jpg) lets you pull at any town with three or more works. The free pull takes priority at home. No day passes and all excursion groups stay on the platform. For example, on the pictured pantry job, pulling wagon 6 in Cottonwood brings the blankets forward and cuts the remaining moves from five to three. Pulling wagon 7 would increase them to six. Freight and passenger forecasts assume the current arrangement, so check them again after a pull.
+
+Run `godot --headless -s tests/switch_engine.gd -- --integration` to check 6,598 legal free pulls at the start of 3,456 deliveries. A pull can cut up to four moves and helps immediately in 1,532 of those deliveries. You can save it until later in the job.
 
 Your first **Town plans** contract gives that town a permanent switching crew. Plan its local first and press **S** to [move a wagon for free](docs/partner-crew.jpg). Repeat as often as needed. You keep any shunt earned by braking. **Drive** or **C** still sends a real train and can carry passengers. Before skipping a departure, [check who would wait](docs/partner-riders.jpg) by hovering over the shunt button.
 

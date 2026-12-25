@@ -12,6 +12,7 @@ var status: Label
 var schedule: Label
 var shunt: Button
 var yard_run: Button
+var engine: Button
 var inspect: Button
 var drive: Button
 var hint: Button
@@ -60,6 +61,7 @@ func setup(desk):
 	schedule = ui.label(ui.sheet,"",16,ui.INK)
 	var moves := HBoxContainer.new()
 	ui.sheet.add_child(moves)
+	engine = ui.button(moves,"W    Switch engine",key.bind(KEY_W),ui.INK)
 	shunt = ui.button(moves,"",use_credit,ui.GREEN)
 	shunt.size_flags_horizontal = SIZE_EXPAND_FILL
 	yard_run = ui.button(moves,"",key.bind(KEY_J),ui.RED)
@@ -97,6 +99,9 @@ func depart():
 	if yard.plan: ui.chapter.board.choose(ui,yard.plan.front())
 
 func key(code: int):
+	if code==KEY_W:
+		if engine.visible and not engine.disabled: ui.open("switch_engine")
+		return
 	if code==KEY_J:
 		if yard_run.visible: c.dispatcher.start(ui,true,true)
 		return
@@ -178,6 +183,12 @@ func refresh():
 	hint.disabled = not left or yard.plan.size()>=18
 	var free: Array = yard.switches(c) if not crew.disabled else []
 	shunt.tooltip_text = ""
+	engine.visible = not yard.plan and (not yard.engine_used or yard.credit)
+	engine.disabled = true
+	for town in 3:
+		for slot in range(1,yard.sizes[town]):
+			if yard.pull_preview(c,town,slot): engine.disabled = false
+	engine.tooltip_text = "Pull one wagon to the front before planning. "+c.NAMES[yard.engine_home(c.built)]+" lends its engine once per job."
 	shunt.visible = yard.credit or yard.siding>=0
 	shunt.disabled = not yard.can_shunt(c)
 	shunt.text = "S    Shunt at "+c.NAMES[yard.plan.front()]+"    •    Free, no departure" if yard.can_shunt(c) else "Free shunt saved    •    Use when a local is first in your plan"
@@ -207,6 +218,10 @@ func refresh():
 	var numbers := []
 	for i in yard.plan.size(): numbers.append(str(yard.plan[i]+1)+("★" if i in free else "")+("F" if yard.held&(1<<i) else ""))
 	schedule.text = "Plan with 1–6. Drive the first train to move wagons. Other routes leave them in place."
+	if not numbers and engine.visible:
+		if not yard.engine_used: schedule.text = "W    "+c.NAMES[yard.engine_home(c.built)]+" offers one free pull this job. Use before planning with 1–6."
+		else: schedule.text = "W    Spend your gold shunt to pull a wagon in any town with three works."
+		if engine.disabled: schedule.text = "No useful pull here. Plan a train with 1–6 and check the engine again after delivery."
 	if numbers:
 		schedule.text = "Next    "+" → ".join(numbers)
 		if (free or prediction) and numbers.size()>10:

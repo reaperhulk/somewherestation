@@ -140,7 +140,7 @@ func page(ui):
 		ui.label(table,str(counts[town]),16,ui.INK)
 		var trades: int = draft.slice(0,8).count(town)
 		ui.label(table,c.Bids.TERMS[town] if trades else "None",16,ui.INK)
-		ui.label(table,str(v.winter.wagons(counts[town])),16,ui.INK)
+		ui.label(table,str(v.winter.wagons(counts[town]))+("   + engine" if town==v.winter.engine_home(draft) else ""),16,ui.INK)
 		ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
 	var shared := 0
 	for route in 3:
