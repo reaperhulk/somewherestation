@@ -84,8 +84,10 @@ func page(ui):
 			elif not c.missing(town).max() and s.celebrated and not c.needs_fair(s): text = (job.TITLES[town] if c.needs_job(town) else "Build")+"    •    "+text
 			else: text = "Planned    •    "+text
 			var reward: String = c.PERKS[n] if c.built.size()<8 else "Unlock "+c.ENDINGS[c.home]
-			reward += "    •    "+c.orders.JOBS[town]
+			var links: Array = c.letters.links(c,town)
+			reward += "    •    "+("Shared coach with "+", ".join(links) if links else c.orders.JOBS[town])
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
+			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if not s.celebrated:
 			ui.copy("Branch stops already fill your stores. The first night train opens construction and the six council services.")
@@ -222,7 +224,7 @@ func sync(ui):
 			ui.left.text = "" if c.clocks.message else "Winter freight    /    %d of 3 supplied"%c.winter.supplied.size()
 			if c.winter.job>=0 and not c.clocks.message: ui.left.text = c.winter.TARGETS[c.winter.job]+"    •    %d trains run"%c.winter.runs
 			if c.winter.job>=0 and not c.clocks.message:
-				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else ("Stop on gold twice for a free shunt" if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
+				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else (("Gold at second stop for a free shunt" if c.letters.crew(c.winter.plan.front()) else "Stop on gold twice for a free shunt") if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
 			var outing = c.outings
 			if outing.host>=0 and not c.winter.plan:
 				h.keys = [-6,-1]

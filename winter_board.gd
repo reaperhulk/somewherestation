@@ -108,7 +108,9 @@ func refresh():
 	if numbers:
 		schedule.text = "Next    "+" → ".join(numbers)
 		if numbers.size()<=10 and not yard.credit:
-			schedule.text += "    •    Two gold stops on a through train earn a free shunt"
+			if c.letters.crew(yard.plan.front()):
+				schedule.text += "    •    Shared crew    /    Gold at the second stop earns a free shunt"
+			else: schedule.text += "    •    Two gold stops on a through train earn a free shunt"
 	queue_redraw()
 
 func _draw():

@@ -121,7 +121,7 @@ Use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg)
 
 Before booking, choose **[See load](docs/winter-load.jpg)** for a close-up of the platform carts. Read the cargo and destinations on the departure card. On a local the leading wagon goes to the rear of the same siding. On an [express exchange](docs/winter-double.jpg) each cart carries two small pallets. Press **1** to drive or **2** to revise the plan while the winter cards are showing. Existing special deliveries such as a library parcel or a seed tray keep their place on the train. Switching away from the planned line leaves its winter order in the yard.
 
-Brake on gold at **both stops** of a planned through train to earn a [free shunt](docs/winter-shunt.jpg). You can hold one at a time. With a local first in your plan, open the winter board and press **S** to move that wagon immediately. It uses no day and earns no fare. You can save the shunt for another local instead. Handing off to the crew still moves the booked wagons.
+Brake on gold at **both stops** of a planned through train to earn a [free shunt](docs/winter-shunt.jpg). If you recruited a shared coach crew through Platform letters on that line, only the second stop needs to be on gold. You can hold one shunt at a time. With a local first in your plan, open the winter board and press **S** to move that wagon immediately. It uses no day and earns no fare. You can save the shunt for another local instead. Handing off to the crew still moves the booked wagons.
 
 [Choose the second crew](docs/winter-express.jpg) carefully. The first two towns become a permanent express pair. On the last job their through train exchanges the first **two** wagons from each row. Paid bookings between the express towns earn $8 extra, other bookings between two supplied towns earn $5 extra, and other freight to a supplied town earns $2 extra. Only one winter premium applies per booking.
 
@@ -181,13 +181,20 @@ Each performance earns a [local review](docs/road-reviews.jpg), a [miniature pri
 
 Once you have a home and have reached Chapter II, open **Platform letters**. The Valley Limited carries stories about a school paper. The Canyon Mail helps light a night clinic. The Orchard Flyer takes musicians and provisions to an orchard concert. Each line has three letters, with new requests after the third and sixth works. Earlier letters wait if you do something else.
 
-Brake on gold at the first stop. The driver waits while you [choose who or what to carry](docs/platform-offer.jpg). The train has room for one extra booking.
+Brake on gold at the first stop. The driver waits while you [choose who or what to carry](docs/platform-offer.jpg). At first, the train has room for one extra booking.
 
 - **1** takes a passenger. Press **X** or [click Whistle when the dot enters blue](docs/paper-whistle.jpg).
 - **2** loads fragile freight. Use **↑** to get moving, then **→** to [coast across the entire blue stretch](docs/lamps-coast.jpg). Power up again once the blue bar disappears.
+- **3** carries both in a [shared coach](docs/shared-offer.jpg) when the two towns qualify. Coast through the whole blue stretch and [whistle during it](docs/shared-drive.jpg).
 - **Esc** at the offer leaves the booking for later. During the drive it hands control to the crew.
 
-Brake on gold again at the second platform. A successful booking brings three extra supplies immediately. While the council is building, each future run of that two-stop service also brings one extra unit of the same supply. Passengers bring hands. Freight brings iron on western services and food on the Flyer. Read [past letters](docs/past-letters.jpg) to see the results and each line’s bonus. The council quotes include these repeat deliveries. A missed stop, a missed cue or leaving the drive keeps the base fare and leaves the extra booking available.
+Brake on gold again at the second platform. A successful single booking brings three extra supplies immediately. While the council is building, each future run of that two-stop service also brings one extra unit of the same supply. Passengers bring hands. Freight brings iron on western services and food on the Flyer. Read [past letters](docs/past-letters.jpg) to see the results and each line’s bonus. The council quotes include these repeat deliveries. A missed stop, a missed cue or leaving the drive keeps the base fare and leaves the extra booking available.
+
+#### Shared coaches
+
+[Council proposals](docs/shared-council.jpg) name the towns a new workplace can connect. Letter one needs one workplace at each end to carry both bookings. Letter two needs two at each end, and letter three needs three. You can save a letter until the line qualifies. Taking either booking alone settles that letter permanently.
+
+For example, with Red Bluff as home, opening two works in Cottonwood and one in Red Bluff lets only the Valley Limited share its first coach. Spread those three works evenly and all three lines qualify. Sharing earns one hand and one iron or food immediately, then the same pair on every return during construction. The first shared delivery on each line recruits its winter crew. These crews help even if recruited after construction. [Past letters](docs/shared-archive.jpg) record the people who met aboard and which lines have a crew.
 
 ### At the first work site
 

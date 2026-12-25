@@ -31,10 +31,12 @@ run_suite iron_works "Engine works" -- --integration
 run_suite road_show "Road show" -- --integration
 run_suite closing_tour "Closing tour" -- --integration
 run_suite winter Winter -- --integration
+run_suite winter Winter -- --integration --shared
 run_suite excursions Excursion -- --integration
 run_suite noon_bells "Noon bells" -- --integration
 run_suite work_orders "Work orders" -- --integration
 run_suite platform_letters "Platform letters" -- --integration
+run_suite shared_coach "Shared coach" -- --integration
 run_suite wagon Wagon -- --integration
 run_suite ranch Ranch -- --integration
 run_suite survey Survey -- --integration

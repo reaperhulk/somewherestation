@@ -8,6 +8,7 @@ var panel: HBoxContainer
 var progress := -1.
 var success := false
 var spoiled := false
+var sounded := false
 var call: Button
 const START := .22
 const END := .48
@@ -26,17 +27,25 @@ func pause(cab):
 	cab.report.text = "One space to "+cab.second_town+"    •    Paused"
 	panel = HBoxContainer.new()
 	cab.buttons.get_parent().add_child(panel)
-	for i in 2:
+	var c = cab.game.service.council
+	var mixed := Letters.shared(c,index)
+	if mixed: cab.report.text = "Shared coach available    •    Paused"
+	for i in (3 if mixed else 2):
 		var reward: String = cab.game.service.council.GOODS[Letters.goods(index/3,i)]
 		var action := "Whistle in blue" if i==0 else "Coast across blue"
 		var text := "%d    %s    +3 %s\n%s, then brake on gold"%[i+1,Letters.REQUESTS[index][i],reward,action]
-		var b: Button = ui.button(panel,text,choose.bind(cab,i),ui.GREEN if i==0 else ui.RED)
+		if i==2:
+			var perk := "+1 each now & on returns" if c.built.size()<9 else "+1 each"
+			if not c.letters.crew(3+index/3) and c.winter.supplied.size()<3: perk = "+1 each & winter crew"
+			text = "3    Both    "+perk+"\nCoast through blue and whistle"
+		var b: Button = ui.button(panel,text,choose.bind(cab,i),[ui.GREEN,ui.RED,ui.GREEN][i])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
 	ui.button(panel,"Esc    Leave it",choose.bind(cab,-1),ui.INK).focus_mode = Control.FOCUS_NONE
 
 func choose(cab,i: int):
-	if not paused: return
+	if not paused or i not in [-1,0,1,2]: return
+	if i==2 and not Letters.shared(cab.game.service.council,index): return
 	paused = false
 	panel.hide()
 	panel.queue_free()
@@ -44,19 +53,22 @@ func choose(cab,i: int):
 	kind = i
 	cab.label.text = "Next stop    /    "+cab.second_town
 	cab.report.text = "Regular service" if i<0 else Letters.REQUESTS[index][i]+" aboard"
-	if i==0:
+	if i==2: cab.report.text = "Shared coach aboard"
+	if i in [0,2]:
 		cab.add_key("X   Whistle",cab.sound_call,cab.game.desk.RED)
 		call = cab.buttons.get_child(-1)
 
 func whistle():
-	if kind==0 and progress>=START and progress<=END: success = true
+	if progress<START or progress>END: return
+	if kind==0: success = true
+	if kind==2: sounded = true
 
 func sample_leg(cab):
 	if kind<0 or not cab.second_leg: return
 	progress = (cab.metres-cab.line.stop)/(cab.target-cab.line.stop)
-	if kind==1:
+	if kind in [1,2]:
 		if progress>=START and progress<=END and cab.lever!=cab.Lever.COAST: spoiled = true
-		if progress>END and not spoiled: success = true
+		if progress>END and not spoiled and (kind==1 or sounded): success = true
 	if progress>END and call and call.visible: call.hide()
 	cab.scale_line.transfer = progress if progress<=END else -1.
 
@@ -69,6 +81,8 @@ func prompt(cab,aim: float):
 	if aim>3.:
 		if success: cab.label.text = "Ready    /    Brake on gold at "+cab.destination
 		elif spoiled or progress>END: cab.label.text = "Missed the booking    /    Regular service to "+cab.destination
+		elif kind==2 and not sounded:
+			cab.label.text = "X    Whistle now while coasting!" if progress>=START else "→    Coast before blue, then X in blue"
 		elif kind==0: cab.label.text = "X    Whistle now!" if progress>=START else "Whistle when the dot reaches blue"
 		else: cab.label.text = "→    Keep coasting through blue" if progress>=START else "→    Coast before blue and hold through it"
 

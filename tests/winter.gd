@@ -44,7 +44,8 @@ func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
 		return
-	if not render: audit()
+	var shared := "--shared" in OS.get_cmdline_user_args()
+	if not render and not shared: audit()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)
@@ -57,6 +58,9 @@ func run():
 	var c = s.council
 	assert(c.found(s,0))
 	c.built = [1,1,0,1,1,0,2,1,0]
+	if shared:
+		c.letters.choices[0] = [2]
+		assert(c.letters.crew(3) and not c.letters.crew(4) and not c.letters.crew(0))
 	var w = c.winter
 	assert(not w.begin(c,1))
 	c.tour.prepare(c)
@@ -125,10 +129,11 @@ func run():
 			for tick in 2000:
 				if not game.driver: break
 				if cab.booking.paused: case_key(KEY_ESCAPE)
-				elif not cab.junction and cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
+				elif (not shared or cab.second_leg) and not cab.junction and cab.waiting<=0. and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
 					case_key(KEY_SPACE)
 				game._process(1./30.)
 			assert(w.credit and not game.driver)
+			if shared: assert(s.register.entries[0].notes.has("Shared coach crew    •    Free local shunt earned"))
 			for tick in 800:
 				if not game.moving: break
 				game._process(.06)

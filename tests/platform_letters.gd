@@ -69,12 +69,12 @@ func run():
 	print("Platform letters tests passed")
 	quit()
 
-func run_line(route: int,kind: int,hit: bool):
+func run_line(route: int,kind: int,hit: bool,omit := ""):
 	var s = ui.s
 	var c = s.council
 	var index: int = c.letters.request(c,route)
 	var before: Array = c.stock.duplicate()
-	var gain: Array = c.yield_for(3+route)
+	var gain: Array = c.yield_for(3+route) if c.built.size()<9 else [0,0,0]
 	ui.chapter.board.choose(ui,3+route)
 	var cab = game.driver
 	var offered := false
@@ -91,7 +91,12 @@ func run_line(route: int,kind: int,hit: bool):
 			var at: float = game.journey
 			game._process(3.)
 			assert(game.journey==at)
-			if hit and index==0: await capture("platform-offer")
+			if hit and index==0:
+				await capture("shared-offer" if kind==2 else "platform-offer")
+				if render: assert(job.panel.get_global_rect().end.x<=1280)
+			if not c.letters.shared(c,index):
+				case_key(KEY_3)
+				assert(job.paused)
 			case_key(KEY_ESCAPE if kind<0 else KEY_1+kind)
 			continue
 		if cab.waiting<=0.:
@@ -110,10 +115,13 @@ func run_line(route: int,kind: int,hit: bool):
 							game.configure()
 							game.update_view()
 					case_key(KEY_X)
-				if kind==1 and job.progress>=.16 and job.progress<.4 and cab.lever==0:
+				if kind==2 and omit!="whistle" and job.progress>=.30 and job.progress<=.48 and not job.sounded:
+					if hit and index==0: await capture("shared-drive")
+					case_key(KEY_X)
+				if kind in [1,2] and omit!="coast" and job.progress>=.16 and job.progress<.4 and cab.lever==0:
 					case_key(KEY_RIGHT)
 				if index==3 and hit and job.progress>=.33 and job.progress<.34 and not written.has("lamps-coast"): await capture("lamps-coast")
-				if kind==1 and job.progress>.5 and cab.lever==1: case_key(KEY_UP)
+				if kind in [1,2] and job.progress>.5 and cab.lever==1: case_key(KEY_UP)
 			if cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
 				case_key(KEY_SPACE)
 		game._process(step)
@@ -122,7 +130,9 @@ func run_line(route: int,kind: int,hit: bool):
 		if not game.moving: break
 		game._process(.08)
 	assert(not game.moving)
-	if hit: gain[c.letters.goods(route,kind)] += 3
+	if hit:
+		gain[c.letters.goods(route,kind)] += 1 if kind==2 else 3
+		if kind==2: gain[2] += 1
 	for i in 3: assert(c.stock[i]==before[i]+gain[i])
 	assert(c.letters.choices[route].size()==index%3+int(hit))
 	if hit: assert(not c.letters.deliver(s,index,kind))

@@ -41,6 +41,7 @@ var second_town := ""
 var second_leg := false
 var winter_pair := false
 var winter_first := false
+var winter_crew := false
 var booking := preload("res://platform_transfer.gd").new()
 var crew_braking := false
 var waiting := 0.
@@ -274,6 +275,7 @@ func launch():
 	if selected==2 or direct<0 or destination!=game.service.TOWNS[direct]: direct = -1
 	line = game.branch_line()
 	winter_pair = selected==2 and planned>=3 and game.service.register.entries[0].train==council.LINES[planned] and winter.supplied.size()<3
+	winter_crew = winter_pair and council.letters.crew(planned)
 	if selected==2: booking.offer(self)
 	target = line.stop if line else game.path.get_baked_length()
 	game.desk.controls.hide()
@@ -477,7 +479,7 @@ func handle(event):
 	if booking.paused:
 		if event is InputEventKey and event.pressed and not event.echo:
 			match event.keycode:
-				KEY_1,KEY_2: booking.choose(self,event.keycode-KEY_1)
+				KEY_1,KEY_2,KEY_3: booking.choose(self,event.keycode-KEY_1)
 				KEY_ESCAPE: booking.choose(self,-1)
 		return
 	if peaches:
@@ -785,9 +787,9 @@ func advance(delta: float) -> float:
 				bonus = s.council.iron.certify(s,part)
 			if winter_pair:
 				if not second_leg: winter_first = true
-				elif winter_first:
+				elif winter_first or winter_crew:
 					s.council.winter.credit = true
-					s.register.entries[0].notes.append("Two smooth stops    •    Free local shunt earned")
+					s.register.entries[0].notes.append(shunt_result())
 			var charges: Dictionary = s.register.entries[0].charges
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
@@ -805,11 +807,14 @@ func advance(delta: float) -> float:
 		finish()
 		game.stop_report = "Smooth stop    +$%d"%tip if second_leg and bonus else result
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
-		if precise and winter_pair and winter_first: game.stop_report = "Two smooth stops    •    Free local shunt earned"
+		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()
 		game.desk.instruction.text = game.stop_report
 		return end
 	instruments()
 	return clock_at(metres)
+
+func shunt_result() -> String:
+	return ("Two smooth stops" if winter_first else "Shared coach crew")+"    •    Free local shunt earned"
 
 func unload(result: String):
 	crew_braking = false
@@ -865,7 +870,9 @@ func instruments():
 	if speed==0. and lever!=Lever.POWER: label.text = "Stopped short    /    Power to roll closer"
 	elif absf(aim)<=TOLERANCE: label.text = "On target    /    Hold the brake" if lever==Lever.BRAKE else "On target    /    Brake now"
 	elif aim<0.: label.text = "Running long    /    Brake now"
-	if winter_pair and aim>4. and (not second_leg or winter_first):
+	if winter_crew and aim>4.:
+		label.text = destination+("    /    Brake on gold for a free shunt" if second_leg else "    /    Crew covers this stop for the shunt")
+	elif winter_pair and aim>4. and (not second_leg or winter_first):
 		label.text = destination+("    /    Stop on gold again for a free shunt" if second_leg else "    /    Two gold stops earn a free shunt")
 	if flags.calls:
 		var call: Dictionary = flags.calls.front()
