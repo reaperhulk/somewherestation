@@ -9,6 +9,9 @@ const TOLERANCE := .82
 enum Lesson { NONE, FIRST, BAND }
 enum Lever { POWER, COAST, BRAKE }
 var game
+var relay_index := -1
+var relay_town := -1
+var relay_panel
 var trial
 var part := -1
 var thrust := 1.65
@@ -127,6 +130,9 @@ func begin(g):
 	offset_bottom = -18
 	offset_top = -159
 	resistance = [1.85,2.2,2.5][s.manifest[1]]
+	if s.council.midnight.pending>=0:
+		relay_index = s.council.midnight.pending
+		relay_town = s.manifest[0]
 	part = s.council.iron.pending
 	if s.council.iron.fitted[0]==0: resistance *= 1.30
 	if s.council.iron.fitted[0]==1: thrust *= 1.25
@@ -283,6 +289,11 @@ func launch():
 		resistance /= mass
 	winter_pair = selected==2 and planned>=3 and game.service.register.entries[0].train==council.LINES[planned] and winter.supplied.size()<3
 	winter_crew = winter_pair and council.letters.crew(planned)
+	var actual: int = council.LINES.find(game.service.register.entries[0].train)
+	if actual in range(3): tip += council.midnight.bonus(actual)
+	if relay_index>=0 and actual==relay_town and not automatic:
+		relay_panel = preload("res://wire_panel.gd").new()
+		relay_panel.prepare(council,relay_town,relay_index)
 	if selected==2: booking.offer(self)
 	target = line.stop if line else game.path.get_baked_length()
 	game.desk.controls.hide()
@@ -311,6 +322,13 @@ func launch():
 		seed_button.hide()
 		buttons.get_child(1).hide()
 		if rider: rider.hide()
+	if relay_panel:
+		game.sunset = true
+		set_lever(Lever.POWER)
+		relay_panel.install(self)
+		game.journey = clock_at(metres)
+		game.update_view()
+		return
 	var guest: int = game.service.exchange.invitation(game.service)
 	if guest>=0 and line==game.bend_stop:
 		add_key("2    Echo to invite\n"+["Marta","Mrs. Reed"][guest],play_echo,game.desk.RED)
@@ -487,6 +505,9 @@ func _notification(what):
 		crane.hold(false)
 
 func handle(event):
+	if relay_panel and not junction and not relay_panel.sent:
+		if event is InputEventKey and event.pressed and not event.echo: relay_panel.key(event.keycode)
+		return
 	if booking.visiting:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_V,KEY_ESCAPE]:
 			booking.visit(self)
@@ -685,6 +706,7 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if relay_panel and not relay_panel.sent: return clock_at(metres)
 	if booking.windows:
 		if game.coach_shot>=0 or waiting>0.: booking.windows.wave(delta)
 		if booking.visiting: return game.journey
@@ -806,6 +828,8 @@ func advance(delta: float) -> float:
 		var extra := ""
 		var bonus := ""
 		if precise:
+			if relay_panel:
+				bonus = s.council.midnight.settle(s.council,relay_panel.town,relay_panel.index,true)
 			if connection:
 				flags.calls = [connection]
 				if flags.collect(s,true):
@@ -909,6 +933,7 @@ func instruments():
 	if speed==0. and lever!=Lever.POWER: label.text = "Stopped short    /    Power to roll closer"
 	elif absf(aim)<=TOLERANCE: label.text = "On target    /    Hold the brake" if lever==Lever.BRAKE else "On target    /    Brake now"
 	elif aim<0.: label.text = "Running long    /    Brake now"
+	if relay_panel and aim>4.: label.text = destination+"    /    Message sent    •    Brake on gold to gild the lamp"
 	if game.water_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
 		var amount: int = game.water_wagon.count
 		var reward := "    •    +$%d for water"%amount if second_leg or selected!=2 else ""

@@ -800,6 +800,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","work_orders",council.orders.sent)
 		if council.outings.host>=0 or council.outings.sponsor>=0:
 			data.set_value("station","excursions",council.outings.pack())
+		if council.midnight.visits:
+			data.set_value("station","midnight_wire",[council.midnight.visits,council.midnight.gold])
 		if council.mail.job>=0 or council.mail.delivered:
 			data.set_value("station","autumn_mail",council.mail.pack())
 		if council.water.job>=0 or council.water.served:
@@ -1203,6 +1205,7 @@ func try_restore(path: String) -> int:
 	council.winter.restore(council,data.get_value("station","winter_freight",[]))
 	council.water.restore(council,data.get_value("station","summer_water",[]))
 	council.mail.restore(council,data.get_value("station","autumn_mail",[]))
+	council.midnight.restore(council,data.get_value("station","midnight_wire",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.troupe.road.restore(council,data.get_value("station","road_show",[]))

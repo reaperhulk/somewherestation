@@ -156,7 +156,9 @@ func valid(row: Variant, today: int) -> bool:
 		var through: bool = row.get("train") in ["limited","canyon","flyer"]
 		# Fruit springs add 8 plus one per Cottonwood work, up to six.
 		if not amount is int: return false
-		if amount!=tip and amount not in range(tip+8,tip+15):
+		# Each of three gold lamps can add one dollar to a branch local.
+		var lamps := 3 if row.get("train") in ["west","east","bend"] else 0
+		if amount not in range(tip,tip+1+lamps) and amount not in range(tip+8,tip+15+lamps):
 			if not through or (amount!=2*tip and amount not in range(2*(tip+8),2*(tip+15),2)): return false
 		ordinary -= 1
 	if row.charges.has("Freight partner"):

@@ -1610,7 +1610,16 @@ func bluff_table_view(town: int):
 	desk.instruction.text = service.parcels.supper(service)
 	update_view()
 
+var wire_lamps
+
 func refresh():
+	if not moving and service.council.midnight.visits:
+		if not wire_lamps:
+			wire_lamps = preload("res://wire_lamps.gd").new()
+			scenery.add_child(wire_lamps)
+			scenery.depot_only.append(wire_lamps)
+			wire_lamps.visible = not scenery.cut_open
+		wire_lamps.hang(service.council.midnight)
 	if not moving and service.parcels.total():
 		for town in [1,2]:
 			var places: Array = service.parcels.gifts(service.parcels.ledger,town)
@@ -2012,6 +2021,11 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="midnight_wire" and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.alt_pressed:
+			var wire = service.council.midnight
+			var town_index := int(event.keycode-KEY_1)
+			wire.start(desk,town_index,wire.next(town_index))
+			return
 		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.key(desk,event.keycode)
 			return
@@ -4579,6 +4593,11 @@ func _process(delta):
 					var music = porch_music
 					music.begin(self,[music.WEST[2],music.LOCAL[0],music.BEND][noon_arrival])
 				noon_arrival = -1
+			if service.council.midnight.celebration:
+				service.council.midnight.celebration = false
+				if desk.page=="":
+					service.council.midnight.visit(desk)
+					desk.instruction.text = service.council.midnight.ANSWERS[service.council.midnight.visits.back()]
 			if service.council.dispatcher.banner: service.council.dispatcher.next_leg(desk)
 	if "--bench" in args:
 		benchmark()

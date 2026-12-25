@@ -74,6 +74,10 @@ func page(ui):
 				ui.button(late,"Autumn mail    /    %d of 3"%c.mail.delivered.size(),ui.open.bind("autumn_mail"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif c.winter.supplied.size()==3:
 			ui.copy("Finish one spring outing to open summer water trains.")
+		if c.midnight.unlocked(c):
+			ui.button(ui.sheet,"Midnight wire    /    %d of 9 lamps"%c.midnight.visits.size(),ui.open.bind("midnight_wire"),ui.RED)
+		elif c.mail.delivered.size()==3:
+			ui.copy("Finish all three spring outings to open Midnight wire.")
 		if c.tour.record:
 			ui.copy("This tour took %d trains. Your record of %d shared runs earns +$%d per paid train. The shortest route takes %d departures."%[c.finale,c.tour.bonus(),c.tour.bonus(),c.tour.remaining([0,0])])
 		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.RED)
@@ -285,6 +289,14 @@ func sync(ui):
 				if post.plan:
 					h.keys = [-9,-8]
 					captions = ["Drive "+c.NAMES[post.plan.front()]+"\nMail from "+post.NAMES[post.state&3],"Review mail route\n%d planned"%post.plan.size()]
+			if c.midnight.available(c):
+				h.keys = [-11,-1]
+				ui.left.text = "Midnight wire    /    %d of 9 lamps"%c.midnight.visits.size()
+				captions = ["Midnight wire\n"+("See your lamps or replay" if c.midnight.visits.size()==9 else "Reconnect the valley by night"),"Valley council\nRevisit the seasons"]
+			elif c.mail.delivered.size()==3 and c.mail.job<0 and c.water.job<0 and outing.count()<3:
+				h.keys = [-6,-1]
+				ui.left.text = "Spring excursions    /    %d of 3"%outing.count()
+				captions[0] = "Spring excursions\nFinish all three for Midnight wire"
 			if outing.host>=0 and not c.winter.plan:
 				h.keys = [-6,-1]
 				ui.left.text = "%d trains run"%outing.history.size()
@@ -372,6 +384,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-11: ui.open("midnight_wire")
 	elif line==-10: bids.begin(ui)
 	elif line==-9: ui.s.council.mail.key(ui,KEY_D)
 	elif line==-8: ui.open("autumn_mail")

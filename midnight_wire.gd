@@ -1,0 +1,120 @@
+extends RefCounted
+
+const WATCH := ["The depot key","The last crossing","First light"]
+const INVITE := [
+	"The storm took down four wires. The stationmaster sends you out with a brass key and a roll of copper.",
+	"Two crews are still on the grade. Send the all-clear before the relief train leaves.",
+	"Three lamps left. The families at the far stations have been awake all night, waiting for news."
+]
+const ANSWERS := [
+	"Marta taps back from the forge. Every member of the night shift is accounted for.",
+	"Inés sets out a hot breakfast. Down the line, nine windows throw squares of light across the snow.",
+	"Mr. Bell reads the names aloud. At the last one, the whole platform starts to clap."
+]
+var celebration := false
+var visits := []
+var gold := 0
+var pending := -1
+
+func unlocked(c) -> bool:
+	return c.mail.delivered.size()==3 and c.outings.count()==3 and c.water.served.size()==3 and c.winter.supplied.size()==3
+
+func available(c) -> bool:
+	return unlocked(c) and c.finished() and c.outings.host<0 and c.water.job<0 and c.mail.job<0 and c.clocks.active<0
+
+func restore(c,data: Variant):
+	if not unlocked(c) or not data is Array or data.size()!=2: return
+	if not data[0] is Array or data[0].size()>9: return
+	for i in data[0].size():
+		var town = data[0][i]
+		if not town is int or town not in range(3) or town in data[0].slice(i/3*3,i): return
+	visits = data[0].duplicate()
+	if data[1] is int and data[1]>=0 and data[1]<(1<<visits.size()): gold = data[1]
+
+func bonus(town: int) -> int:
+	var n := 0
+	for i in visits.size():
+		if visits[i]==town and gold&(1<<i): n += 1
+	return n
+
+func sponsors(c) -> Array:
+	return [c.winter.supplied[0],c.outings.sponsor,c.water.served[0],c.mail.delivered[0]]
+
+func relief(c,index: int) -> String:
+	if index<=0: return ""
+	var last: int = visits[index-1]
+	return c.NAMES[last] if c.built.count(last)>=3 else ""
+
+func next(town: int) -> int:
+	var n := visits.size()
+	return n if n<9 and town not in visits.slice(n/3*3) else -1
+
+func start(ui,town: int,index: int):
+	var c = ui.s.council
+	if not available(c) or ui.s.done&3 or town not in range(3): return
+	if index!=next(town) and (index not in range(visits.size()) or visits[index]!=town): return
+	if index<0: return
+	pending = index
+	ui.chapter.board.choose(ui,town)
+	pending = -1
+
+func settle(c,town: int,index: int,perfect: bool) -> String:
+	if index==next(town) and index>=0:
+		visits.append(town)
+		celebration = visits.size()==9
+	if index not in range(visits.size()) or visits[index]!=town: return ""
+	if perfect: gold |= 1<<index
+	c.report = c.NAMES[town]+"    •    "+("Gold lamp" if gold&(1<<index) else "Wire restored")+"    /    %d of 9"%visits.size()
+	if visits.size()==9: c.report = "First light    •    All nine lamps are burning"
+	return c.report
+
+func visit(ui):
+	ui.close()
+	var g = ui.game
+	g.leave_porch()
+	g.reset_view()
+	g.focus = Vector3(-1,1.76,6.12)
+	g.yaw = .09
+	g.pitch = .38
+	g.distance = 6.85*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
+	g.sunset = true
+	g.update_view()
+
+func page(ui):
+	var c = ui.s.council
+	var n := visits.size()
+	ui.sheet.add_theme_constant_override("separation",7)
+	ui.heading("Midnight wire    /    %d of 9 lamps"%n)
+	if n==9:
+		ui.copy(ANSWERS[visits.back()])
+		ui.copy("At dawn the stationmaster hangs the last lamp. Every colour remembers which town answered, in the order you reached them.")
+	else:
+		ui.copy(INVITE[n/3])
+		ui.copy("Choose a local. In the cab, cross pairs of wires to connect matching seasons. The train waits for you. Send the message, then brake on gold.")
+	ui.copy("Each gold lamp earns $1 more for every future smooth local stop there. Replay a lit lamp to improve it.")
+	for watch in 3:
+		var active := watch==n/3
+		ui.label(ui.sheet,WATCH[watch]+("    •    Choose the next station" if active else ""),17,ui.RED if active else ui.GREEN,true)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		for town in 3:
+			var slot := visits.slice(watch*3,watch*3+3).find(town)
+			var index := watch*3+slot if slot>=0 else n
+			var title: String = c.NAMES[town]
+			if slot>=0: title += "    /    Replay\nLamp %d    •    "%[index+1]+("Gold" if gold&(1<<index) else "Lit")
+			elif active: title = "%d    "%[town+1]+title+"\n%d switches"%(5+watch*2)+("   •   Sends crew" if c.built.count(town)>=3 else "")
+			else: title += "\nWaiting"
+			var b: Button = ui.button(row,title,start.bind(ui,town,index),ui.INK if slot>=0 else ui.GREEN)
+			b.custom_minimum_size.x = 252
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.disabled = not available(c) or (slot<0 and not active)
+	if not available(c): ui.copy("Finish the current seasonal job or clock run to take the wire train.")
+	elif n<9:
+		var crew := relief(c,n)
+		if crew: ui.copy(crew+" sent a relief crew. Use the fewest crossings and they can earn gold for you.")
+		else: ui.copy("Visit a town with three works to get a relief crew for the next train.")
+	else: ui.copy("The first town in each season sets the wire order. Each stop changes the next switchboard.")
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	if visits: ui.button(tools,"See the depot lamps",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

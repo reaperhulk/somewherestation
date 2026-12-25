@@ -135,6 +135,17 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
+### Midnight wire
+
+After the closing tour, finish the three winter shipments, three spring outings, three summer deliveries and three autumn letters. Finish any seasonal replay or clock run, then open [Midnight wire](docs/wire-start.jpg) at the depot. A storm has cut the telegraph. Each of the three night watches needs one message for each town. You decide who hears from you first.
+
+* A town with at least three works sends a relief crew for the **next** train, even across a change of watch. If you built four works in Cottonwood and only two in Silver Bend, take Cottonwood just before the stop where you'd like help.
+* The first town you served each season sets the starting order of the four wires. Your construction history, last stop and destination shape the [switchboard](docs/wire-0.jpg). Click a switch or its number to cross two wires. You can also use **1–9**. Follow each wire to its matching season on the right. **H** marks a helpful switch and **X** resets the board. The train waits.
+* Once [all four sockets are lit](docs/wire-joined.jpg), **Return** sends the message and saves the lamp. Brake on gold to gild it. With a [relief crew](docs/wire-relief.jpg), match the displayed number of crossings and use **Esc** when the gold offer appears to send and let them drive. Only switches left crossed count. Taking back a move is free. Leaving an unsolved board earns no lamp.
+* [Nine lamps hang at the depot](docs/wire-lamps.jpg) in the order you sent the messages. Red marks Red Bluff, green marks Cottonwood and blue marks Silver Bend. Each gold lamp adds $1 to every future smooth local stop at that town. [Replay any lamp](docs/wire-finish.jpg) with its original crew conditions to improve it. You keep your best result.
+
+Run `godot --headless -s tests/midnight_wire.gd -- --integration` to check the night trains and saves. With the same four seasonal leads across 192 building histories, the test finds 842 distinct boards in 1,728 runs. Reversing the first watch changes the opening board of the second watch in every history tested.
+
 ### Autumn mail
 
 Finish all three summer water jobs to open **Council → Autumn mail**. Carry Marta’s night roster, Inés’s seed catalogue and Mr. Bell’s playbill. Each [first job](docs/mail-jobs.jpg) shows the minimum number of trains for all three relays if you put the night office there. You can make a different choice on a new railway.
