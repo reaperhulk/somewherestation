@@ -190,6 +190,12 @@ Brake on gold at the first stop. The driver waits while you [choose who or what 
 
 Brake on gold again at the second platform. A successful single booking brings three extra supplies immediately. While the council is building, each future run of that two-stop service also brings one extra unit of the same supply. Passengers bring hands. Freight brings iron on western services and food on the Flyer. Read [past letters](docs/past-letters.jpg) to see the results and each line’s bonus. The council quotes include these repeat deliveries. A missed stop, a missed cue or leaving the drive keeps the base fare and leaves the extra booking available.
 
+#### Visiting the coach
+
+After taking a booking, press **V** or click **Visit coach** during the platform wait or on the way to the second stop. The train waits while you look. Press **V** or **Esc** to resume at the same speed and position. You can also use **Shift F** to cycle through the coach views while driving.
+
+The two end windows on the outer side of the coach show your booking until the drive ends. Look for [the apprentice and the case of type](docs/coach-load-0.jpg), [Rosa with the lamp chimneys](docs/coach-load-3.jpg) or [the fiddle teacher with the pears](docs/coach-load-6.jpg). A single booking changes one window. Sharing changes both.
+
 #### Shared coaches
 
 [Council proposals](docs/shared-council.jpg) name the towns a new workplace can connect. Letter one needs one workplace at each end to carry both bookings. Letter two needs two at each end, and letter three needs three. You can save a letter until the line qualifies. Taking either booking alone settles that letter permanently.

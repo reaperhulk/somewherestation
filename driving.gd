@@ -476,6 +476,10 @@ func _notification(what):
 		crane.hold(false)
 
 func handle(event):
+	if booking.visiting:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_V,KEY_ESCAPE]:
+			booking.visit(self)
+		return
 	if booking.paused:
 		if event is InputEventKey and event.pressed and not event.echo:
 			match event.keycode:
@@ -527,7 +531,9 @@ func handle(event):
 		if event.keycode==KEY_3 and (second_town!="" or local_pickup): choose(2)
 	else:
 		match event.keycode:
-			KEY_V: look_ahead()
+			KEY_V:
+				if booking.windows: booking.visit(self)
+				else: look_ahead()
 			KEY_F:
 				if scouting: return
 				if event.shift_pressed: game.coach_view()
@@ -551,6 +557,7 @@ func delegate():
 	else: finish()
 
 func finish():
+	if booking.windows: booking.windows.queue_free()
 	if crane:
 		crane.clear()
 		crane = null
@@ -655,6 +662,9 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if booking.windows:
+		if game.coach_shot>=0 or waiting>0.: booking.windows.wave(delta)
+		if booking.visiting: return game.journey
 	if preview_index>=0:
 		if at_stage(): flags.wave(delta)
 		return clock_at(metres)

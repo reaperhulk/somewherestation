@@ -3994,7 +3994,11 @@ func update_view():
 		var bend := smoothstep(7.8,11.25,absf(focus.x))*(1.0-smoothstep(1.25,5.5,focus.z))
 		elevation = lerpf(pitch,maxf(pitch,0.78 if running_gear else 0.62),maxf(back,bend*outer))
 	var view_distance := distance
-	if driver and driver.inspecting() and not driver.at_stage():
+	if driver and driver.booking.visiting:
+		focus = cars[2].transform*Vector3(.76,1.47,.54)
+		heading = cars[2].rotation.y
+		elevation = .025
+	elif driver and driver.inspecting() and not driver.at_stage():
 		var wagon: Node3D = driver.flags.wagon
 		focus = wagon.transform*Vector3(0,1.09,-.55)
 		heading = wagon.rotation.y-(1.27 if driver.preview_index>=0 else 2.30)

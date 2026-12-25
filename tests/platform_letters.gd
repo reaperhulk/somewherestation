@@ -98,6 +98,18 @@ func run_line(route: int,kind: int,hit: bool,omit := ""):
 				case_key(KEY_3)
 				assert(job.paused)
 			case_key(KEY_ESCAPE if kind<0 else KEY_1+kind)
+			assert((job.windows!=null)==(kind>=0))
+			if hit and kind>=0:
+				var near: float = game.camera.near
+				assert(job.windows.batches.has(job.windows.HEAD)==(kind!=1))
+				assert(job.windows.get_child_count()<=4)
+				case_key(KEY_V)
+				assert(job.visiting and game.coach_shot==2)
+				game._process(.5)
+				assert(game.journey==at)
+				if kind==2: await capture("coach-load-%d"%index)
+				case_key(KEY_ESCAPE)
+				assert(not job.visiting and game.driver==cab and game.camera.near==near and not job.windows.glow.visible)
 			continue
 		if cab.waiting<=0.:
 			if cab.second_leg and hit:
@@ -116,7 +128,17 @@ func run_line(route: int,kind: int,hit: bool,omit := ""):
 							game.update_view()
 					case_key(KEY_X)
 				if kind==2 and omit!="whistle" and job.progress>=.30 and job.progress<=.48 and not job.sounded:
-					if hit and index==0: await capture("shared-drive")
+					if hit and index==0:
+						var mark: float = job.progress
+						var speed: float = cab.speed
+						case_key(KEY_V)
+						case_key(KEY_X)
+						case_key(KEY_SPACE)
+						game._process(2.)
+						assert(job.progress==mark and cab.speed==speed and not job.sounded and cab.lever==1)
+						case_key(KEY_V)
+						assert(not job.visiting and cab.scale_line.visible)
+						await capture("shared-drive")
 					case_key(KEY_X)
 				if kind in [1,2] and omit!="coast" and job.progress>=.16 and job.progress<.4 and cab.lever==0:
 					case_key(KEY_RIGHT)

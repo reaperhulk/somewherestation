@@ -4,6 +4,13 @@ const Letters = preload("res://platform_letters.gd")
 var index := -1
 var kind := -1
 var paused := false
+var visiting := false
+const Windows = preload("res://booking_windows.gd")
+var windows: Windows
+var return_shot := -1
+var near := .05
+var caption := ""
+var detail := ""
 var panel: HBoxContainer
 var progress := -1.
 var success := false
@@ -57,6 +64,45 @@ func choose(cab,i: int):
 	if i in [0,2]:
 		cab.add_key("X   Whistle",cab.sound_call,cab.game.desk.RED)
 		call = cab.buttons.get_child(-1)
+
+	if i>=0:
+		windows = Windows.new()
+		cab.game.cars[2].add_child(windows)
+		windows.mount(index,i)
+		cab.add_key("V    Visit coach",visit.bind(cab))
+
+func visit(cab):
+	if not windows: return
+	visiting = not visiting
+	if visiting:
+		return_shot = cab.game.coach_shot
+		caption = cab.label.text
+		detail = cab.report.text
+		cab.buttons.hide()
+		cab.scale_line.hide()
+		cab.label.text = Letters.REQUESTS[index][kind] if kind<2 else Letters.REQUESTS[index][0]+"    •    "+Letters.REQUESTS[index][1]
+		cab.report.text = "Paused    /    "+cab.second_town
+		panel = HBoxContainer.new()
+		cab.buttons.get_parent().add_child(panel)
+		cab.game.desk.button(panel,"V    Back to driving",visit.bind(cab)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# Clip the platform posts between the eye and the coach.
+		near = cab.game.camera.near
+		cab.game.camera.near = 1.085
+		windows.illuminate()
+		cab.game.coach_view(2)
+	else:
+		panel.hide()
+		panel.queue_free()
+		cab.game.camera.near = near
+		windows.glow.hide()
+		cab.buttons.show()
+		cab.scale_line.visible = cab.second_leg
+		cab.label.text = caption
+		cab.report.text = detail
+		if return_shot>=0: cab.game.coach_view(return_shot)
+		else:
+			cab.game.engine_view()
+			cab.game.update_view()
 
 func whistle():
 	if progress<START or progress>END: return
