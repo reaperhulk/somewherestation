@@ -58,6 +58,48 @@ func run():
 	case_key(KEY_3)
 	assert(game.driver.report.text=="Change at Cottonwood")
 	await capture("stage-guests")
+	var view = game.driver.spring_view
+	var before: Transform3D = game.camera.transform
+	var pos: float = game.driver.metres
+	case_key(KEY_S)
+	assert(view.road and view.road.town==2 and view.road.legs.size()==8)
+	if "--road-film" in OS.get_cmdline_user_args():
+		for i in 201:
+			if i: game._process(1./24.)
+			await RenderingServer.frame_post_draw
+			assert(root.get_texture().get_image().save_jpg("res://build/stage-frame-%03d.jpg"%i,.97)==OK)
+		game.free()
+		await process_frame
+		DirAccess.remove_absolute(slot)
+		quit()
+		return
+	for i in 60: game._process(.06)
+	assert(view.road.miles>4 and view.road.miles<6 and game.driver.metres==pos)
+	assert(view.road.carriage.get_child_count()==4)
+	var spin: Transform3D = view.road.carriage.batches[0].get_instance_transform(view.road.spokes[0][0])
+	var saved_miles: float = view.road.miles
+	await capture("stage-road")
+	if render:
+		var initial: int = game.quality
+		for tier in [0,1,2]:
+			game.quality = tier
+			game.configure()
+			for i in 4: await RenderingServer.frame_post_draw
+			print("Stage tier ",tier," camera ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)," shadows ",root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+			if tier!=1: await capture("road-tier-%d"%tier)
+		game.quality = initial
+		game.configure()
+	for i in 90: game._process(.06)
+	assert(view.road.elapsed==8. and view.road.miles==12.)
+	assert("Arrived" in game.driver.report.text)
+	await capture("stage-end")
+	case_key(KEY_ESCAPE)
+	assert(not view.road and game.camera.transform.is_equal_approx(before))
+	case_key(KEY_S)
+	assert(view.road and view.road.elapsed==0.)
+	for tick in 120: game._process(.03)
+	assert(is_equal_approx(view.road.miles,saved_miles))
+	assert(view.road.carriage.batches[0].get_instance_transform(view.road.spokes[0][0]).is_equal_approx(spin))
 	case_key(KEY_P)
 	case_key(KEY_ESCAPE)
 	for tick in 1800:

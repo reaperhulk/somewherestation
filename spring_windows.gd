@@ -13,6 +13,9 @@ const STAGE := [
 	"The fiddler rides up front. We’ll hear the dance tunes all the way down."
 ]
 const RIBBON := ["d94730","72a43c","4766bc"]
+var road
+var stage_ticket := -1
+var stage_button: Button
 var seats := []
 var gestures := []
 var driver
@@ -63,6 +66,11 @@ func build(roster: Array):
 	wave(0.)
 
 func wave(delta: float):
+	if road:
+		if road.elapsed>=8.: return
+		road.advance(delta)
+		frame_road()
+		return
 	phase += delta
 	for i in gestures.size():
 		# The selected passenger waves while the others rest at the sill.
@@ -96,16 +104,57 @@ func visit(owner_cab,roster: Array):
 		var town: int = seats[i][0]
 		var title: String = g.service.council.tour.GUESTS[town][seats[i][1]]
 		var ticket: String = g.service.TOWNS[town]
-		if seats[i].size()==3: ticket = "Stage to "+g.service.TOWNS[seats[i][2]]
+		if seats[i].size()==3:
+			stage_ticket = i
+			ticket = "Stage to "+g.service.TOWNS[seats[i][2]]
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
+	if stage_ticket>=0:
+		stage_button = g.desk.button(controls,"S    Ride stage",toggle_stage,g.desk.GREEN)
+		stage_button.focus_mode = Control.FOCUS_NONE
+		stage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
 	look(-1)
 
+func frame_road():
+	var g = driver.game
+	g.focus = road.position+road.carriage.position+Vector3(.886,.648,0)
+	g.yaw = .42-road.elapsed*.033
+	g.pitch = .21
+	g.distance = 4.34*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
+	g.update_view()
+	if road.elapsed>=8.: driver.report.text = "Arrived    •    "+g.service.TOWNS[road.town]
+
+func close_road():
+	if not road: return
+	road.hide()
+	road.queue_free()
+	road = null
+	stage_button.text = "S    Ride stage"
+
+func toggle_stage():
+	if stage_ticket<0: return
+	if road:
+		look(stage_ticket)
+		return
+	look(stage_ticket)
+	var g = driver.game
+	road = preload("res://stage_road.gd").new()
+	g.add_child(road)
+	road.build(seats[stage_ticket][2])
+	g.engine_view()
+	g.follow = false
+	g.camera.near = saved.near
+	stage_button.text = "S    Back to coach"
+	driver.label.text = g.service.TOWNS[g.service.council.outings.hub]+"    →    "+g.service.TOWNS[road.town]+"    /    "+g.service.council.tour.GUESTS[seats[stage_ticket][0]][seats[stage_ticket][1]]
+	driver.report.text = "On the stage road"
+	frame_road()
+
 func look(index: int):
+	close_road()
 	chosen = index
 	wave(0.)
 	for i in seats.size():
@@ -125,12 +174,14 @@ func look(index: int):
 	g.update_view()
 
 func key(code: int):
-	if code in [KEY_P,KEY_ESCAPE]: leave()
+	if code==KEY_S or (code==KEY_ESCAPE and road): toggle_stage()
+	elif code in [KEY_P,KEY_ESCAPE]: leave()
 	elif code-KEY_1 in range(seats.size()): look(code-KEY_1)
 	elif code==KEY_LEFT: look(posmod(chosen-1,seats.size()) if chosen>=0 else seats.size()-1)
 	elif code==KEY_RIGHT: look((chosen+1)%seats.size())
 
 func leave():
+	close_road()
 	var g = driver.game
 	driver.spring_view = null
 	controls.hide()
