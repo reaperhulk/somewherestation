@@ -182,6 +182,13 @@ func sync(ui):
 		h.orders.show()
 		h.orders.text = "Orders    %d"%c.orders.count(c) if c.built else "Compare works"
 		ui.left.text = inventory(c)
+		if c.home==1:
+			h.band.show()
+			h.band.text = "Plant row" if c.market.available(c) else "Market"
+			for row in c.market.trees.size():
+				if c.market.water[row]==c.market.peak(row):
+					h.band.text = "Sell fresh"
+					break
 		if c.home==0:
 			h.band.show()
 			h.band.text = "Engine works"
@@ -219,6 +226,9 @@ func sync(ui):
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]
 				if c.troupe.needs(c,line): tip = "Bring "+c.troupe.PEOPLE[line*2]+" and "+c.troupe.PEOPLE[line*2+1]+" aboard"
 				if c.letters.request(c,line-3)>=0: tip = "Stop on gold for "+c.letters.TITLES[line-3].to_lower()
+				if c.home==1 and line>=3 and c.market.loads(line): tip = "Load fruit for the next train away from Cottonwood"
+				if c.home==1 and c.market.trees and (c.market.pay(c,c.market.water,line) or (c.market.plan and c.market.plan.front()==line)):
+					tip = c.market.caption(c,c.market.water,line)
 				var road = c.troupe.road
 				if road.plan and road.line_for(c,road.plan.front())==line:
 					tip = road.describe(c,road.sheds,road.plan.front())

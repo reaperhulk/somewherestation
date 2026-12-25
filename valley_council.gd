@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var market := preload("res://market_rows.gd").new()
 var iron := preload("res://iron_works.gd").new()
 var orders := preload("res://work_orders.gd").new()
 var clocks := preload("res://town_clocks.gd").new()
@@ -131,6 +132,9 @@ func visit_mask(line: int) -> int:
 
 func yield_for(line: int) -> Array:
 	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
+	if home==1 and market.trees and line in [3,5]:
+		var crates := market.goods(self,market.water,line)
+		for i in 3: cargo[i] += crates[i]
 	if home==0 and line in [1,2] and iron.steel(line):
 		cargo[0] += iron.rate(self,iron.fitted[1])
 	if line>=3:
@@ -175,7 +179,7 @@ func arrive(s, train: String, notes: Array):
 			if iron.steel(line): charge = 1
 			elif line>=3: charge = 0
 		if home==1:
-			if line==1: charge = 1
+			if market.loads(line): charge = 1
 			elif not MASK[line]&2: charge = 0
 		if home==2:
 			charge |= visit_mask(line)
@@ -232,7 +236,7 @@ func score(s,line: int) -> int:
 	var gain := yield_for(line)
 	for i in 3: value += mini(need[i],gain[i])*4
 	if home==0 and not charge and iron.steel(line): value += 6
-	if home==1 and not charge and line==1: value += 6
+	if home==1 and not charge and market.loads(line): value += 6
 	if home==2 and visit_mask(line)&~charge: value += 6
 	return value
 
@@ -243,6 +247,7 @@ func suggestions(s) -> Array:
 	var ranks := []
 	for i in 6: ranks.append(score(s,i))
 	var first := ranks.find(ranks.max())
+	if home==1 and market.plan: first = market.plan.front()
 	if home==2 and troupe.road.plan:
 		first = troupe.road.line_for(self,troupe.road.plan.front())
 	ranks[first] = -1

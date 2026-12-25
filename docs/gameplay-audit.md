@@ -521,3 +521,20 @@ The orchard rack won 20 head-to-head comparisons and the stage rack won 30. Four
 The engine works integration test covers failed and successful speed tests, stock changes, swap and reload, malformed fittings, precision tips and passenger and freight pay. Simulated controls cycle among 12, 30 and 60 updates per second.
 
 In a frozen tender close-up at 1280 × 720 on Godot 4.8 Linux software Vulkan, the original black and the fitted blue tender produced the same draw calls and primitive counts on each preset. Eco measured 41 calls and 78,046 primitives, Balanced 45 and 91,990, Ultra 47 and 103,900. The enamel and small brass plates use the existing tender shader. These counters do not measure shader cost or Mac frame time.
+
+### Cottonwood’s water cars
+
+A row is a permanent commitment to a buyer and a ripening schedule. A quick apple gives more frequent sales. A slower variety pays more per crate. Selling several rows together saves a journey, while splitting buyers lets both through trains earn fruit loading rights. A row at its target stays fresh if the player visits another row without watering it. A late crop still has a jam buyer.
+
+The integration test checks the hint from each water level of each row across all 64 layouts, for 1,248 cases. It checks a cab departure, plan editing, a detour, saving a partially executed plan, fresh and jam receipts, a simultaneous sale, new loading rights, ribbon bonuses and three market letters. The planner shows apple proceeds at current investment levels. Ordinary fares are separate. A detour changes the watering sequence and cancels the remaining plan.
+
+Run `godot --headless -s tests/council.gd -- --integration --compare-markets` to compare all 64 Cottonwood construction paths. Each run plants as soon as possible and follows the first suggested train without seeking fresh sales or taking work orders. The four alternatives put the same buyer and the same speed of variety in every row.
+
+| Buyer | Variety | Trips through the finale |
+|---|---|---:|
+| Red Bluff | Quick | 53–58 |
+| Silver Bend | Quick | 52–58 |
+| Red Bluff | Slow | 54–58 |
+| Silver Bend | Slow | 53–60 |
+
+Changing the planting altered the trip count on 49 of the 64 paths. The largest difference was three trips. This is a modest effect on campaign length. The next human playtest should check whether players see the opportunity to load fruit and deliver on one route and how often they try to synchronize rows. Time spent planning and the number of departures are different measures.

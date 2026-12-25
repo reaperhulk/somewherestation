@@ -56,6 +56,7 @@ func construct():
 
 func conduct():
 	if ui.s.celebrated and ui.s.council.home==0: ui.open("iron_works")
+	elif ui.s.celebrated and ui.s.council.home==1: ui.open("market_rows")
 	elif ui.s.celebrated and ui.s.council.home==2: ui.open("troupe")
 	else: ui.game.bend_stop.conduct(ui.game)
 

@@ -31,12 +31,15 @@ func solve(town: int,stage: int):
 	assert(job.solved())
 	return job
 
-func simulate(home: int, policy: int, side := 0, rack := 0) -> int:
+func simulate(home: int, policy: int, side := 0, rack := 0, planting := -1) -> int:
 	var s = opening()
 	s.celebrated = true
 	var c = s.council
 	assert(c.found(s,home) and not c.found(s,(home+1)%3))
 	for turn in 95:
+		if planting>=0 and c.market.available(c):
+			c.market.trees.append((planting>>(2*c.market.trees.size()))&3)
+			c.market.water.append(0)
 		for town in 3:
 			if s.fair.can_build(town,s.funds): assert(s.build_venue(town))
 		if s.fair.ready(): s.fair.opened = true
@@ -58,10 +61,10 @@ func simulate(home: int, policy: int, side := 0, rack := 0) -> int:
 		if turn%7==3:
 			assert(s.save_game(slot,1)==OK)
 			var copy := Service.new()
-			assert(copy.try_restore(slot)==1 and copy.council.pack()==c.pack() and copy.council.orders.sent==c.orders.sent)
+			assert(copy.try_restore(slot)==1 and copy.council.pack()==c.pack() and copy.council.orders.sent==c.orders.sent and copy.council.market.pack()==c.market.pack())
 			s = copy
 			c = copy.council
-	if not side: print(c.HOMES[home]," ",policy," day ",s.day,"  ",c.built,"  ",c.stock," ",c.finale)
+	if not side and planting<0: print(c.HOMES[home]," ",policy," day ",s.day,"  ",c.built,"  ",c.stock," ",c.finale)
 	assert(c.finished() and s.fair.opened and s.day>25 and c.built.count(home)==3)
 	return s.day-1
 
@@ -105,6 +108,16 @@ func early_home():
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
+		return
+	if "--compare-markets" in OS.get_cmdline_user_args():
+		for path in 64:
+			var policy := (path&3)|((path&12)<<1)|((path&48)<<2)
+			var times := []
+			for planting in [0,21,42,63]:
+				times.append(simulate(1,policy,0,0,planting))
+			print("MARKET ",path," ",times)
+		DirAccess.remove_absolute(slot)
+		quit()
 		return
 	if "--compare-racks" in OS.get_cmdline_user_args():
 		for path in 64:

@@ -81,6 +81,16 @@ Each commission adds an ornament forever. Red Bluff earns an [anvil](docs/anvil-
 
 If you start another closing tour mid-commission, your clocks wait until you finish it. Your save keeps both sets of progress.
 
+### Cottonwood’s market trains
+
+Choose Cottonwood as home and open **Plant row**. Inés offers the west row immediately, the east row after three works and the bend row after six. Each row has two varieties. [Choose one and a permanent buyer](docs/market-plant.jpg). Red Bluff buys on the Valley Limited and Silver Bend buys on the Orchard Flyer.
+
+[Plan up to twelve trains](docs/market-plan.jpg). A local delivers two water cars to its row. A through train brings one to each row on its line. Reach the exact water target, then send the buyer’s train. It collects the crop before watering and resets the row to zero. Extra water makes jam, which sells for $3. Click a row for a hint from the end of your plan. Undo or clear before driving. A detour clears the remaining plan and waters the rows it visits.
+
+For example, plant Winesap for Red Bluff. Drive Red Bluff for two water cars and the Canyon Mail for one more. When **Sell fresh** appears, [send the Valley Limited](docs/market-ready.jpg). Its first fresh sale lets the Limited load fruit on every trip, just like the Cottonwood local. The next train away from Cottonwood collects four extra supplies per stop.
+
+Fresh fruit earns $7 or $11 plus $1 for every work in the buyer’s town. Until the ninth work, fresh sales also bring two or three of that town’s supplies plus one per three works there. Jam brings one. A first fresh sale per row adds a [blue ribbon](docs/market-ribbon.jpg) to its crate and $2 per paid passenger booking for the buyer. Open [Market letters](docs/market-letters.jpg) to see who received the apples. Markets keep running after the closing tour.
+
 ### Red Bluff’s engine works
 
 Choose Red Bluff as your home to open **[Engine works](docs/engine-works.jpg)**. Choose a fitting to read the [test card](docs/works-card.jpg). Drive the local train to prove it. In the [speed trial](docs/works-trial.jpg), the yellow needle predicts how fast you will cross the next post if you coast now. Press **↑** to build speed or **Space** to slow down. Press **→** as the needle enters blue. After the last post brake on gold at the platform. Letting the crew take over or missing a post keeps the ordinary fare. You can try again.

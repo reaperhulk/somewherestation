@@ -58,6 +58,7 @@ func run():
 	assert(s.save_game(slot,1)==OK)
 	var copy := Service.new()
 	assert(copy.try_restore(slot)==1 and copy.council.iron.fitted==iron.fitted and copy.council.iron.proven==63)
+	assert(copy.register.entries[0].charges["Smooth stop"]==14)
 	for bad in [[0,[0,2,4]],[64,[0,2,4]],[1,[0,3,-1]],[63,[0,0,5]],[3,["1",-1,-1]]]:
 		var fresh = preload("res://iron_works.gd").new()
 		fresh.restore(c,bad)

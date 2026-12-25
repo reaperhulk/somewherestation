@@ -350,6 +350,10 @@ func room_pay(passenger: int, freight: int) -> int:
 
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	if council.home==1 and district.pledge<0 and album.selected<0:
+		var ribbon := council.market.fare(passenger)
+		tickets += ribbon
+		if ribbon and receipt!=null: receipt["Market ribbon"] = ribbon
 	if passenger==2 and council.iron.fitted[2]==5 and district.pledge<0 and album.selected<0:
 		var premium := council.iron.rate(council,5)
 		tickets += premium
@@ -658,6 +662,11 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	relay.deliver(self,notes)
 	council.arrive(self,train,notes)
+	if council.home==1:
+		var sale := council.market.arrive(council,council.LINES.find(train),notes)
+		if sale:
+			revenue += sale
+			charges["Apple market"] = sale
 	if council.home==2: council.troupe.road.arrive(council,council.LINES.find(train),notes)
 	if east: basket.deliver(self,notes)
 	last_report += "    +$%d"%revenue
@@ -762,6 +771,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		if council.home==1: data.set_value("station","market_rows",council.market.pack())
 		if council.home==0: data.set_value("station","iron_works",[council.iron.proven,council.iron.fitted])
 		data.set_value("station","work_orders",council.orders.sent)
 		var bells = council.clocks
@@ -1148,6 +1158,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
+	council.market.restore(council,data.get_value("station","market_rows",[]))
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)

@@ -152,8 +152,20 @@ func valid(row: Variant, today: int) -> bool:
 		ordinary -= 1
 	if row.charges.has("Smooth stop"):
 		var tip: int = preload("res://driving.gd").TIP
-		if row.charges["Smooth stop"]!=tip and not (row.get("train") in ["limited","canyon","flyer"] and row.charges["Smooth stop"]==2*tip): return false
+		var amount = row.charges["Smooth stop"]
+		var through: bool = row.get("train") in ["limited","canyon","flyer"]
+		# Fruit springs add 8 plus one per Cottonwood work, up to six.
+		if not amount is int: return false
+		if amount!=tip and amount not in range(tip+8,tip+15):
+			if not through or (amount!=2*tip and amount not in range(2*(tip+8),2*(tip+15),2)): return false
 		ordinary -= 1
+	for key in ["Apple market","Market ribbon"]:
+		if row.charges.has(key):
+			var fee = row.charges[key]
+			if not fee is int: return false
+			if key=="Apple market" and (row.get("train") not in ["limited","flyer"] or fee not in range(3,52)): return false
+			if key=="Market ribbon" and fee not in [2,4,6]: return false
+			ordinary -= 1
 	if ordinary>MAX_CHARGES:
 		return false
 	# Older rows still have a fifteen-line ceiling. The extra line is

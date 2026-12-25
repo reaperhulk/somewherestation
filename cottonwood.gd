@@ -18,6 +18,8 @@ var waiting := -1
 var picked := 0
 var crossing := 0
 var baskets
+var market_plots := []
+var market_prizes := 0
 static var soil: ArrayMesh
 var terrain: Valley
 
@@ -159,7 +161,10 @@ func settle(s, dusk: float, arriving := false):
 	# Leave the unfinished span in place until the train is home and
 	# the outside route can replace it in the same refresh.
 	var work: int = mini(5,s.orchard.count()) if arriving and crossing<6 else s.orchard.count()
-	if picked!=s.orchard.count() or crossing!=work:
+	var market = s.council.market
+	if picked!=s.orchard.count() or crossing!=work or market_plots!=market.trees or market_prizes!=market.ribbons:
+		market_plots = market.trees.duplicate()
+		market_prizes = market.ribbons
 		crossing = work
 		picked = s.orchard.count()
 		if baskets: baskets.free()
@@ -373,7 +378,11 @@ func harvest(book) -> Node3D:
 	var m := preload("res://model.gd").new()
 	m.street_details = true
 	preload("res://cider_flats.gd").works(self,m,crossing)
-	for i in book.order:
+	var fruiting: Array = book.order.duplicate()
+	for row in market_plots.size():
+		var tree: int = row*2+market_plots[row]/2
+		if tree not in fruiting: fruiting.append(tree)
+	for i in fruiting:
 		var p := tree_at(i)+Vector3(.22,0,.49)
 		m.part(p+Vector3.UP*.107,Vector3(.536,.22,.384),"664027")
 		for side in [-1,1]:
@@ -386,7 +395,22 @@ func harvest(book) -> Node3D:
 			var fruit := p+Vector3((j%4-1.5)*.128,.25+.025*sin(4.*j+i),.092 if j<4 else -.092)
 			m.part(fruit,Vector3(.139,.132,.135),book.COLOR[i] if j%4 else "ffc35f",Vector3.ZERO,2)
 			m.part(fruit+Vector3.UP*.069,Vector3(.011,.046,.012),WOOD,Vector3(0,0,.22),5)
-		if book.count()==6:
+		var row: int = i/2
+		var contracted: bool = row<market_plots.size() and market_plots[row]/2==i%2
+		if contracted:
+			var ink := "a33726" if market_plots[row]%2==0 else "1b6356"
+			for side in [-1,1]:
+				var badge := p+Vector3(.304*side,.155,0)
+				m.part(badge,Vector3(.018,.171,.28),ink,Vector3.ZERO,5)
+				for h in [-.061,.061]:
+					m.part(badge+Vector3(.011*side,h,0),Vector3(.007,.009,.247),"f6c564",Vector3.ZERO,5)
+				if market_prizes&(1<<row):
+					for tilt in [-1,1]:
+						m.part(badge+Vector3(.024*side,-.06,.026*tilt),Vector3(.016,.117,.042),"1759a6",Vector3(-.23*tilt,0,0),5)
+					for j in 6:
+						m.part(badge+Vector3(.034*side,.028,0),Vector3(.022,.163,.055),"2568b1",Vector3(j*PI/6,0,0),5)
+					m.part(badge+Vector3(.053*side,.028,0),Vector3(.09,.025,.09),BRASS,Vector3(0,0,PI/2),1)
+		if book.count()==6 or contracted:
 			var root := tree_at(i)
 			for k in 4:
 				var angle: float = k*1.58+i
