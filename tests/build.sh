@@ -26,6 +26,7 @@ run_suite council Council -- --integration
 run_suite works_bids "Works bids" -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite home_guide "Home guide" -- --integration
+run_suite first_work "First work" -- --integration
 run_suite early_services "Early services" -- --integration
 run_suite works_plan "Works plan" -- --integration
 run_suite service_plans "Service plans" -- --integration

@@ -106,7 +106,7 @@ func page(ui):
 	ui.copy(c.RULES[town])
 	var goal: String = c.name_for(target)+" in "+c.NAMES[target]
 	var ready: bool = not c.missing(target).max()
-	ui.button(ui.sheet,"First project    /    "+goal+"    •    Change project",edit.bind(ui,KEY_TAB),ui.INK)
+	ui.button(ui.sheet,"First project    /    "+goal+"    •    "+c.first.PROMISE[target],edit.bind(ui,KEY_TAB),ui.INK)
 	var bars := HBoxContainer.new()
 	ui.sheet.add_child(bars)
 	for i in 3: meter(ui,bars,c,i)

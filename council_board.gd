@@ -112,6 +112,11 @@ func page(ui):
 			var y = c.yard
 			var name: String = "Transfer yard    /    Choose a junction" if y.host<0 else c.NAMES[y.host]+" yard    /    "+("Wagon waiting" if y.origin>=0 else "Plan a transfer")
 			ui.button(planning,name,y.select.bind(ui,y.host if y.host>=0 else c.built[0]),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.built:
+			var service: String = c.first.TITLES[c.built[0]]
+			if c.built.size()<3 or c.yard.host>=0: service += "    /    "+c.first.status(c)
+			var route = ui.button(planning,service,ui.open.bind("first_work"),ui.GREEN if c.first.active(c) else ui.RED)
+			route.tooltip_text = c.first.STORY[c.built[0]]
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)
@@ -122,6 +127,7 @@ func page(ui):
 			var reward: String = c.PERKS[n] if c.built.size()<8 else "Unlock "+c.ENDINGS[c.home]
 			var links: Array = c.letters.links(c,town)
 			reward += "    •    "+("Shared coach with "+", ".join(links) if links else c.orders.JOBS[town])
+			if not c.built: reward = c.PERKS[n]+"    •    "+c.first.PROMISE[town]
 			var detail := reward
 			if c.built.size()==1:
 				reward = ("Guild" if town==c.built[0] else "Co-op")+" for works 3–9    •    "+bids.terms(c.built+[town])
@@ -390,6 +396,7 @@ func sync(ui):
 				var road = c.troupe.road
 				if road.plan and road.line_for(c,road.plan.front())==line:
 					tip = road.describe(c,road.sheds,road.plan.front())
+				if c.first.bonus(c,line).max(): tip = c.first.TITLES[c.built[0]]+"    •    Includes "+c.quantities(c.first.bonus(c,line))
 				if c.yard.collects(c,line): tip = "Collect the wagon from "+c.NAMES[c.yard.origin]
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
 			# Keep a train available, but offer the funded work before another haul.

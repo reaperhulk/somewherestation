@@ -804,6 +804,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits])
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		if council.first.active(council):
+			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last])
 		if council.yard.host>=0: data.set_value("station","transfer_yard",[council.yard.host,council.yard.origin])
 		if council.sites: data.set_value("station","works_plan",council.sites)
 		if council.opening: data.set_value("station","first_services",council.opening)
@@ -1216,6 +1218,7 @@ func try_restore(path: String) -> int:
 	council.market.restore(council,data.get_value("station","market_rows",[]))
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
+	council.first.restore(council,data.get_value("station","first_work",[]))
 	council.yard.restore(council,data.get_value("station","transfer_yard",[]))
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	council.outings.restore(council,data.get_value("station","excursions",[]))

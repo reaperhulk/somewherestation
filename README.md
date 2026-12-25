@@ -79,6 +79,18 @@ Only **Confirm permanent home** settles the railway. Your [first departure card]
 
 After settling, choose **Plan nine works** or **Edit nine works** in the council. [Completed sites stay fixed](docs/plan-progress.jpg). **Save building order** aims the depot’s suggestions at the next planned work and advances them after each opening. A different choice in Orders or Council replaces just the current site. You can change any future site for free.
 
+### Your first workplace
+
+Your home determines which two neighbours can host your [first workplace](docs/founder-pick.jpg). The town you build in provides a service for the remaining eight works. Choose a destination at **Council** to put it to use. You can redirect it between trains. The star marks trains collecting extra supplies, already included in the displayed totals.
+
+| First work | How to use it | What another work in that town adds |
+|---|---|---|
+| [Red Bluff switch forge](docs/founder-0.jpg) | Use the Forge siding to send an extra wagon on the Valley Limited for two food or Canyon Mail for two hands. | One extra supply on that line |
+| [Cottonwood packing shed](docs/founder-1.jpg) | Save one crate on each visit to Cottonwood, up to four. A local to your chosen neighbour picks up the whole Fruit reserve. Redirecting it keeps the crates. | Space for one more crate |
+| [Silver Bend hiring hall](docs/founder-2.jpg) | Alternate the Silver Bend local with one other local. Relief crews bring one of each supply every time you switch between those two locals. Other trains leave the sequence alone. Redirecting starts a new shift. | One more supply from the chosen neighbour on each change of shift |
+
+Run `godot --headless -s tests/first_work.gd -- --integration` to compare both destinations on all 192 building paths. With the fair open and the first suggested train each time, the two destinations took different numbers of construction trips on 131 paths. The test holds each destination fixed from the second through ninth works.
+
 ### Help with construction
 
 The first workplace you build in a town opens its offer. Each additional work there lets that town make one more trade on each later project. Choose one offer per building. Any supplies left over carry forward.

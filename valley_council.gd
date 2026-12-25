@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var first := preload("res://first_work.gd").new()
 var yard := preload("res://transfer_yard.gd").new()
 var market := preload("res://market_rows.gd").new()
 var iron := preload("res://iron_works.gd").new()
@@ -107,6 +108,7 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	opening.clear()
 	if sites: sites[built.size()] = town
 	built.append(town)
+	if built.size()==1: report += "    •    Council → "+first.TITLES[town]+" to choose a destination"
 	if built.size()==9:
 		sites.clear()
 		yard.origin = -1
@@ -176,6 +178,9 @@ func yield_for(line: int,early := false) -> Array:
 		if rank>=5 and not single: cargo[i] += 1
 		if rank>=6: cargo[i] += 1
 		if home==2 and (charge|visit_mask(line,early))==7: cargo[i] += 4+troupe.bonus(i)
+	if first.active(self):
+		var extra := first.bonus(self,line)
+		for i in 3: cargo[i] += extra[i]
 	yard.apply(self,line,cargo)
 	plans.apply(line,cargo)
 	return cargo
@@ -211,6 +216,7 @@ func arrive(s, train: String, notes: Array,early := false):
 		var gain := yield_for(line,early)
 		var receiving := plans.destination(line)
 		var contest := plans.host<0
+		first.arrive(self,line)
 		yard.arrive(self,line,notes)
 		plans.arrive(self,line,notes)
 		for i in 3: stock[i] += gain[i]
@@ -313,13 +319,13 @@ func suggestions(s) -> Array:
 		return [itinerary()[finale]] if tour.legacy else tour.choices(self)
 	var ranks := []
 	for i in 6: ranks.append(score(s,i))
-	var first := ranks.find(ranks.max())
-	if opening: first = opening.front()
-	if home==1 and market.plan: first = market.plan.front()
+	var preferred := ranks.find(ranks.max())
+	if opening: preferred = opening.front()
+	if home==1 and market.plan: preferred = market.plan.front()
 	if home==2 and troupe.road.plan:
-		first = troupe.road.line_for(self,troupe.road.plan.front())
-	ranks[first] = -1
-	return [first,ranks.find(ranks.max())]
+		preferred = troupe.road.line_for(self,troupe.road.plan.front())
+	ranks[preferred] = -1
+	return [preferred,ranks.find(ranks.max())]
 
 func season_title() -> String:
 	if clocks.active>=0: return "Noon bells    •    "+clocks.TITLES[clocks.active] if clocks.awards!=7 else "Noon bells    •    Sunday concert"
