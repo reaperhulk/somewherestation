@@ -1646,7 +1646,22 @@ func bluff_table_view(town: int):
 var wire_lamps
 var headgate
 
+var colours
+
+func fit_colours():
+	var c = service.council
+	if not c.tour.charter_record:
+		if colours:
+			colours.free()
+			colours = null
+		return
+	if not colours:
+		colours = preload("res://charter_flags.gd").new()
+		cars[0].add_child(colours)
+	colours.set_record(c)
+
 func refresh():
+	fit_colours()
 	if not moving and (transfer_car or service.council.yard.origin>=0):
 		stage_transfer(service.council.yard.origin)
 	var ditch = service.council.ditch
@@ -3915,6 +3930,7 @@ func position_train():
 	# Skip jumps from cinematic cuts and large simulation steps.
 	var audible := (persist or record_train) and not muted and metres<=1.0
 	mechanism.advance(metres,audible)
+	if colours: colours.roll(metres)
 	cars[0].crew.salute(journey)
 	if audible and metres>0:
 		if branch: branch.rail.advance(travelled,progress)

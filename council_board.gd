@@ -169,12 +169,28 @@ func page(ui):
 		var ledger := HBoxContainer.new()
 		ui.sheet.add_child(ledger)
 		ui.button(ledger,"Works ledger    /    "+"    •    ".join(names),ui.open.bind("works_ledger"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.tour.charter_record:
+			for i in (1 if c.tour.guild(c) else 2):
+				var b = ui.button(ledger,c.NAMES[c.built[i]]+" pennant",inspect_flag.bind(ui,i),ui.GREEN)
+				b.tooltip_text = "One gold stitch per shared train on your best charter"
 		if c.built.size()<9:
 			var who: int = bids.offer(c,c.goal())
 			var offer := "Neighbours’ offers"
 			if who>=0: offer += "    •    Ready with "+bids.name_of(c,who)
 			ui.button(ledger,offer,bids.begin.bind(ui),ui.RED if who>=0 else ui.GREEN)
 	ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
+
+func inspect_flag(ui,index: int):
+	var g = ui.game
+	ui.close()
+	g.leave_porch()
+	g.reset_view()
+	var side := 1-2*index
+	g.focus = g.cars[0].transform*Vector3(-1.42,1.645,.646*side)
+	g.yaw = g.cars[0].rotation.y+(-.44 if index==0 else PI+.44)
+	g.pitch = .065
+	g.distance = 1.64
+	g.update_view()
 
 func ledger(ui):
 	var c = ui.s.council

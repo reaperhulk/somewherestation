@@ -35,6 +35,7 @@ run_suite iron_works "Engine works" -- --integration
 run_suite road_show "Road show" -- --integration
 run_suite closing_tour "Closing tour" -- --integration
 run_suite charter_tour "Charter tour" -- --integration
+run_suite charter_flags "Charter flags" -- --integration
 run_suite transfer_yard "Transfer yard" -- --integration
 run_suite transfer_car "Transfer car" -- --integration
 run_suite winter Winter -- --integration

@@ -203,6 +203,10 @@ Finish the dedication to [open a charter](docs/charter-offer.jpg) in Council. Yo
 
 **Pause charter** returns to the seasons. **Resume** restores your departures, remaining transfer tickets and pencilled plan, even after a save and reload. The [charter premium](docs/guild-return.jpg) stacks with your original tour bonus. Replays keep the best result for each timetable.
 
+Finish a charter to fly two silk pennants on No. 7. [Open Council](docs/pennant-pair.jpg) and choose a town beside **Works ledger** to inspect its colours. A guild flies a matching pair. A co-op flies the first two towns in founding order. Look for the [Red Bluff anvil](docs/pennant-guild.jpg), [Cottonwood apple](docs/pennant-0.jpg) and [Silver Bend lyre](docs/pennant-1.jpg). The gold diamonds along each staff count the shared departures on your best charter. Beat that record to add stitches. Press **N** at the depot for the [whole locomotive](docs/pennant-pilot-2.jpg).
+
+To compare the flags on Linux, run `godot --audio-driver Dummy --resolution 1280x720 -s tests/charter_flags.gd -- --integration --pictures` on a Vulkan display. The test hides and shows the pair at each preset, waits four frames per sample, and logs visible calls, visible primitives, shadow calls and shadow primitives. Both staves and flags share a single opaque surface with a mipmapped atlas. Wind and travel bend the cloth on the GPU. The train reuses the same mesh as the record improves. The pair disappears beyond 26 scene units. At 1280 × 720 on Linux software Vulkan the pennants added one visible draw call and 764 triangles on Eco, Balanced and Ultra. Shadow counters stayed unchanged. These measurements describe scene complexity and do not predict Mac frame rates.
+
 Run `godot --headless -s tests/charter_tour.gd -- --integration` to compare every building order. Without orders, clocks or a transfer yard, both charters take 11–13 trains at best. The minimum differs from the dedication on 126 of 192 railways. The test repeats the comparison with a yard and a linked order.
 
 
