@@ -64,6 +64,10 @@ func page(ui):
 		ui.sheet.add_child(seasons)
 		ui.button(seasons,"Winter freight    /    "+(c.winter.TARGETS[c.winter.job] if c.winter.job>=0 else "%d of 3 supplied"%c.winter.supplied.size()),ui.open.bind("winter")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(seasons,"Spring excursions    /    %d of 3"%c.outings.count(),ui.open.bind("excursions"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.water.available(c):
+			ui.button(ui.sheet,"Summer water trains    /    %d of 3"%c.water.served.size(),ui.open.bind("water_trains"))
+		elif c.winter.supplied.size()==3:
+			ui.copy("Finish one spring outing to open summer water trains.")
 		if c.tour.record:
 			ui.copy("This tour took %d trains. Your record of %d shared runs earns +$%d per paid train. The shortest route takes %d departures."%[c.finale,c.tour.bonus(),c.tour.bonus(),c.tour.remaining([0,0])])
 		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.RED)
@@ -226,6 +230,11 @@ func sync(ui):
 			if c.winter.job>=0 and not c.clocks.message:
 				ui.instruction.text = "Free shunt    •    Open winter sidings" if c.winter.credit else (("Gold at second stop for a free shunt" if c.letters.crew(c.winter.plan.front()) else "Stop on gold twice for a free shunt") if c.winter.plan and c.winter.plan.front()>=3 else "Winter freight")
 			var outing = c.outings
+			if c.water.available(c) and (c.water.job>=0 or outing.count()==3):
+				h.keys = [-7,-1]
+				ui.left.text = "Summer water    /    %d of 3"%c.water.served.size()
+				captions[0] = "Summer water trains\nChoose a town to supply" if c.water.job<0 else c.water.JOBS[c.water.job]+"\nPlan a water transfer"
+				if c.water.served.size()==3 and c.water.job<0: captions[0] = "Summer water trains\nRead the three replies"
 			if outing.host>=0 and not c.winter.plan:
 				h.keys = [-6,-1]
 				ui.left.text = "%d trains run"%outing.history.size()
@@ -293,6 +302,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-7: ui.open("water_trains")
 	elif line==-6: ui.open("excursions")
 	elif line==-5: ui.open("winter")
 	elif line==-4:

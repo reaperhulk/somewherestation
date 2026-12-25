@@ -1,0 +1,264 @@
+extends RefCounted
+
+const JOBS := ["The quenching trough","A nursery in the dust","The riverside baths"]
+const REQUESTS := [
+	"Marta needs cold water to harden the points before the afternoon mail.",
+	"Inés has one more week to keep the new saplings alive before the rains.",
+	"Mr. Bell promised a cool bath to every hand coming off the track."
+]
+const LETTERS := [
+	"The last switch clicked into place just as the mail came around the bend.",
+	"Inés tied a blue thread around each tree that lived. The whole row is blue.",
+	"The players carried their tubs outside and watched the lightning over the mesa."
+]
+const BASE := [4,5,7]
+const START := [0,0,0,13]
+const NAMES := ["Red Bluff","Cottonwood","Silver Bend","Depot"]
+var served := []
+var records := [0,0,0]
+var gold := [false,false,false]
+var prior := []
+var job := -1
+var tanks := []
+var goal := []
+var limits := []
+var runs := 0
+var target := 0
+var source := -1
+var pending := -1
+var hint := -1
+
+func available(c) -> bool:
+	return c.finished() and c.winter.supplied.size()==3 and c.outings.count()>0
+
+func fee(town: int) -> int:
+	if town not in served: return 0
+	return (5 if town==served.front() else 2)+(2 if gold[town] else 0)
+
+func pack() -> Array:
+	return [served,job,tanks,runs,records]
+
+# Encode the two hose ends as a pair of base-four digits. A metered
+# local uses a separate code even when its destination is almost full.
+func step(at: Array,move: int) -> Array:
+	var a := (move%16)/4
+	var b := move%4
+	var n := mini(at[a],limits[b]-at[b])
+	if a==b or n<=0: return []
+	if move>=16:
+		if not prior or not ((a==3 and b==prior[0]) or (b==3 and a==prior[0])) or n==1: return []
+		n = 1
+	var result := at.duplicate()
+	result[a] -= n
+	result[b] += n
+	return result
+
+func line(c,move: int) -> int:
+	return c.MASK.find(((1<<((move%16)/4))|(1<<(move%4)))&7)
+
+func moves() -> Array:
+	var result := []
+	for a in 4:
+		for b in 4:
+			if a!=b: result.append(4*a+b)
+	if prior: result.append_array([28+prior[0],19+4*prior[0]])
+	return result
+
+# Every position can return all water to the depot. Breadth first search
+# chooses reachable targets and gives a shortest hint even after detours.
+func search(start: Array,stop := []) -> Dictionary:
+	var paths := {start:[0,-1]}
+	var queue := [start]
+	var edges := moves()
+	for at in queue:
+		for move in edges:
+			var after := step(at,move)
+			if not after or paths.has(after): continue
+			paths[after] = [paths[at][0]+1,move if at==start else paths[at][1]]
+			if after==stop: return paths
+			queue.append(after)
+	return paths
+
+func prepare(c,town: int) -> Dictionary:
+	# Replay the original request, including the equipment available then.
+	prior = served.slice(0,served.find(town)) if town in served else served.duplicate()
+	set_limits(c)
+	var paths := search(START)
+	assign(c,town,paths)
+	return paths
+
+func set_limits(c):
+	limits = BASE.duplicate()
+	limits.append(13)
+	for site in c.built: limits[site] += 1
+
+func assign(c,town: int,paths: Dictionary):
+	set_limits(c)
+	job = town
+	tanks = START.duplicate()
+	var seed_index := town
+	for site in c.built:
+		seed_index = 3*seed_index+site
+	for other in prior: seed_index = 3*seed_index+other
+	var options := []
+	var depth := 5+prior.size()
+	target = 0
+	for at in paths:
+		if at[town]<limits[town]/2 or at.slice(0,3).min()==0: continue
+		var length: int = paths[at][0]
+		if abs(length-depth)<abs(target-depth):
+			target = length
+			options.clear()
+		if length==target: options.append(at)
+	goal = options[seed_index%options.size()].duplicate()
+	runs = 0
+	source = -1
+	pending = -1
+	hint = -1
+
+func restore(c,data):
+	if not data is Array or data.size()!=5 or c.built.size()!=9 or c.winter.supplied.size()!=3 or not c.outings.count(): return
+	if not data[0] is Array or data[0].size()>3: return
+	for town in data[0]:
+		if not town is int or town not in range(3) or data[0].count(town)!=1: return
+	if not data[4] is Array or data[4].size()!=3: return
+	var check = get_script().new()
+	for i in 3:
+		var best = data[4][i]
+		if not best is int or best<0 or (best>0)!=(i in data[0]): return
+		if best:
+			check.served = data[0].duplicate()
+			check.prepare(c,i)
+			if best<check.target: return
+			check.gold[i] = best==check.target
+	served = data[0].duplicate()
+	records = data[4].duplicate()
+	gold = check.gold.duplicate()
+	if not data[1] is int or data[1] not in range(3): return
+	if not data[2] is Array or data[2].size()!=4 or not data[3] is int or data[3]<0: return
+	for level in data[2]:
+		if not level is int or level not in range(14): return
+	var paths := prepare(c,data[1])
+	if data[2]==goal or not paths.has(data[2]) or paths[data[2]][0]>data[3]:
+		job = -1
+		tanks = []
+		return
+	tanks = data[2].duplicate()
+	runs = data[3]
+
+func arrive(c,actual: int,notes: Array):
+	if job<0 or pending<0: return
+	var move := pending
+	pending = -1
+	if actual!=line(c,move): return
+	var a := (move%16)/4
+	var next := step(tanks,move)
+	if not next: return
+	runs += 1
+	c.report = "%s → %s    •    "%[NAMES[a],NAMES[move%4]]+barrels(tanks[a]-next[a])
+	notes.append(c.report)
+	tanks = next
+	hint = -1
+	source = -1
+	if tanks==goal:
+		var first := not served
+		if job not in served: served.append(job)
+		if not records[job] or runs<records[job]: records[job] = runs
+		gold[job] = records[job]==target
+		c.report = JOBS[job]+("    •    Metered local opened" if first else "    •    Delivered")+("    •    Gold" if runs==target else "")
+		notes.append(c.report+"    /    %d trains"%runs)
+		notes.append(LETTERS[job])
+		job = -1
+		tanks = []
+		runs = 0
+
+func start(ui,town: int):
+	var c = ui.s.council
+	if job>=0 or town not in range(3) or not available(c): return
+	prepare(c,town)
+	ui.game.store_progress()
+	ui.open("water_trains")
+
+func drive(ui,move: int):
+	if job<0 or not step(tanks,move) or ui.s.done&3: return
+	pending = move
+	ui.chapter.board.choose(ui,line(ui.s.council,move))
+	if not ui.game.driver: pending = -1
+
+func key(ui,keycode: int):
+	if job<0: return
+	if keycode==KEY_H:
+		hint = search(tanks,goal)[goal][1]
+		source = (hint%16)/4
+	elif keycode==KEY_Z:
+		source = -1
+		hint = -1
+	elif keycode==KEY_M and prior and source in [3,prior[0]]:
+		drive(ui,28+served[0] if source==3 else 19+4*served[0])
+		return
+	elif keycode>=KEY_1 and keycode<=KEY_4:
+		var i := keycode-KEY_1
+		if source<0:
+			if not tanks[i]: return
+			source = i
+		elif source==i:
+			source = -1
+			hint = -1
+		else:
+			drive(ui,4*source+i)
+			return
+	else: return
+	ui.open("water_trains")
+
+func barrels(n: int) -> String:
+	return "1 barrel" if n==1 else "%d barrels"%n
+
+func page(ui):
+	var c = ui.s.council
+	ui.sheet.add_theme_constant_override("separation",5)
+	if job<0:
+		ui.heading("Summer water trains    /    %d of 3"%served.size())
+		ui.copy("Each work adds one barrel of storage. Finish in the fewest trains for gold and $2 extra per freight booking.")
+		ui.copy("The first town earns a metered local and $5 on freight bookings. Later towns earn $2 each." if not served else NAMES[served[0]]+" keeps the metered local. It can move just one barrel to or from the depot.")
+		for i in 3:
+			var title: String = JOBS[i]+"    /    "+NAMES[i]+"    •    %d barrels"%(BASE[i]+c.built.count(i))
+			ui.copy(LETTERS[i] if i in served else REQUESTS[i])
+			if i in served:
+				title = NAMES[i]+"    /    Replay    •    Best %d    •    +$%d"%[records[i],fee(i)]+("    •    Gold" if gold[i] else "")
+			var b: Button = ui.button(ui.sheet,title,start.bind(ui,i),ui.INK if i in served else ui.GREEN)
+			b.custom_minimum_size.x = 607
+		ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
+		return
+	ui.heading(JOBS[job]+"    /    "+("1 train" if runs==1 else "%d trains"%runs))
+	ui.copy(REQUESTS[job]+(" Replay uses the original tanks before the valve opened." if job in served and not prior else ""))
+	ui.copy("Match all four gold marks. Pick a source, then a destination to drive. Water flows until the source is empty or the destination is full.")
+	var gauges := preload("res://tank_gauges.gd").new()
+	gauges.board = self
+	ui.sheet.add_child(gauges)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	for i in 4:
+		var title := "Take from here"
+		var blocked: bool = not tanks[i]
+		var move := 4*source+i
+		if source>=0:
+			blocked = false
+			if source==i: title = "Cancel"
+			else:
+				var after := step(tanks,move)
+				blocked = not after
+				title = "Full" if blocked else "Drive    •    "+barrels(after[i]-tanks[i])
+		var b: Button = ui.button(row,"%d    %s\n%s"%[i+1,NAMES[i],title],key.bind(ui,KEY_1+i),ui.RED if source>=0 and move==hint else ui.GREEN)
+		b.custom_minimum_size.x = 174
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = blocked
+	if prior and source in [3,prior[0]]:
+		var move: int = 28+served[0] if source==3 else 19+4*served[0]
+		if step(tanks,move): ui.button(ui.sheet,"M    Meter one barrel to "+NAMES[move%4],key.bind(ui,KEY_M),ui.RED if move==hint else ui.GREEN)
+	var status := "Gold in %d trains    •    Z cancels a source"%target
+	if hint>=0: status = "Try "+c.NAMES[line(c,hint)]+"    /    "+NAMES[source]+" → "+NAMES[hint%4]+("    •    Meter one" if hint>=16 else "")
+	ui.label(ui.sheet,status,17,ui.RED,true)
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	ui.button(tools,"H    Suggest a move",key.bind(ui,KEY_H),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

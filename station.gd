@@ -1965,6 +1965,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.water.key(desk,event.keycode)
+			return
 		if desk.page=="excursions" and service.council.outings.host>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var outing = service.council.outings
 			if event.keycode==KEY_H:

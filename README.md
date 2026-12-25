@@ -105,6 +105,14 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
+### Summer water trains
+
+Finish all three winter deliveries and one spring outing. Open **Council → Summer water trains** and choose [a town to supply](docs/summer-jobs.jpg). Each job starts with thirteen barrels at the depot. Red Bluff can hold four, Cottonwood five and Silver Bend seven, plus one barrel for each workplace you opened there. The requests depend on the order you built in and the towns already served.
+
+On the [tank board](docs/summer-source.jpg) click a source and then a destination, or press **1–4** for each end. A local links the depot with a town. A through train connects two towns. The water moves on dispatch when the train takes the correct branch. It pours until the source runs dry or the destination fills. Match the gold levels in all four tanks. **Z** cancels a source selection. **H** [suggests a shortest next transfer](docs/summer-hint.jpg) from your current levels. You can always bring water back to the depot.
+
+Your first town keeps a [metered local](docs/summer-valve.jpg). Select that town or the depot and press **M** to carry just one barrel between them when a normal transfer would move more. The first town earns $5 extra per paid freight booking and each later town earns $2. Meet the shortest train count for another $2 per freight booking at that town. [Read the replies](docs/summer-finish.jpg) and replay any completed job under its original rules. The first job uses no metering on replay. Longer runs keep your best score.
+
 ### Spring excursions
 
 After the closing tour, open **Council → [Spring excursions](docs/spring-choose.jpg)**. Choose a canyon picnic, apple blossom day or riverside dance. Your first host keeps an extra coach on local trains for all three outings, including replays. Pick a town with fewer than three works to give it the same capacity as your busiest stations.
