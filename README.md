@@ -49,7 +49,9 @@ Every other project in each town begins with a job. [Sort cars with Marta](docs/
 
 After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach picks up guests in the order their works opened. Freight starts with your most developed neighbour. Ties go to the first neighbour you backed. The first two home loads follow, then the other neighbour’s goods. The last home delivery is for the celebration. Hover over any ticket to see which workplace sent it.
 
-Drive either highlighted service. When both rows need the same train, [one departure carries both](docs/shared-run.jpg). Look a few places ahead to set up the next match. Ask the dispatcher for a hint to stay on the shortest route. Detours leave your place intact. These guests and loads ride alongside your regular bookings.
+[Plan a few departures or the entire tour](docs/pencilled-tour.jpg) without advancing the day. Click a red **Add** ticket or press **1** for coach and **2** for freight. Matching tickets on the two rows get the same gold departure number. Hover to underline every ticket for that service. Watch how the best possible finish changes as you plan. **H** asks the dispatcher about the next unplanned departure. Click a gold ticket to revise from that departure onward, **Z** to undo one or **X** to clear the plan.
+
+Choose **Drive** to run a train. At the depot, look for **Next in plan**. When both rows need the same train, [one departure carries both](docs/shared-run.jpg). Taking an alternative that advances the timetable clears the rest of the plan. Unrelated detours keep your place. Plans survive a restart. These guests and loads ride alongside your regular bookings.
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 

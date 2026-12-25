@@ -53,38 +53,8 @@ func timetable(ui,c):
 	var t = c.tour
 	t.prepare(c)
 	ui.heading(c.ENDINGS[c.home])
-	ui.copy("Guests ride in the order their works opened. Freight starts at "+c.NAMES[t.queues[1][0][1]]+", your leading supplier. Choose either highlighted stop. Each match adds $1 per paid train after the tour.")
-	for kind in 2:
-		var n: int = t.cursor[kind]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation",5)
-		ui.sheet.add_child(row)
-		var label = ui.label(row,["Coach","Freight"][kind],17,ui.INK,true)
-		label.custom_minimum_size.x = 82
-		for i in 9:
-			var call: Array = t.queues[kind][i]
-			var panel = ui.panel(row,"e1c99c" if i<n else (ui.RED if i==n else ui.GREEN),6)
-			var stop = ui.label(panel,"✓" if i<n else t.ABBR[call[0]],15,ui.INK if i<n else ui.CREAM)
-			stop.custom_minimum_size.x = 62
-			stop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			panel.tooltip_text = c.WORKS[call[1]][call[2]]+"   /   "+t.load_name(kind,i)
-	ui.label(ui.sheet,"%d departures    •    %d shared    •    Best possible finish in %d more"%[t.runs.size(),t.cursor[0]+t.cursor[1]-t.runs.size(),t.remaining(t.cursor)],17,ui.GREEN,true)
-	if t.options(t.cursor).size()==2:
-		var tip = ui.button(ui.sheet,"Ask the dispatcher for a hint",show_advice.bind(ui),ui.INK)
-		tip.name = "Advice"
-	for line in t.choices(c):
-		ui.button(ui.sheet,"Drive "+c.NAMES[line]+"    /    "+t.cargo(line)+"    •    "+t.hint(line),choose.bind(ui,line),ui.RED if line==t.next(t.cursor,0) else ui.GREEN)
-
-func show_advice(ui):
-	var c = ui.s.council
-	var t = c.tour
-	var line: int = t.recommended()
-	var other: int = t.options(t.cursor).front()
-	if other==line: other = t.options(t.cursor).back()
-	var extra: int = 1+t.remaining(t.advance(t.cursor,other))-t.remaining(t.cursor)
-	var tip = ui.sheet.get_node("Advice")
-	tip.text = "Either train can still match the shortest route." if extra==0 else "Take "+c.NAMES[line]+" first to save one departure."
-	tip.disabled = true
+	ui.copy("Guests follow opening order. Freight starts at "+c.NAMES[t.queues[1][0][1]]+". Click Add or press 1 or 2 to plan. Each shared train earns $1 per future paid trip. Click gold to revise. Drive when ready.")
+	preload("res://tour_board.gd").new().setup(ui)
 
 func page(ui):
 	var s = ui.s
@@ -221,8 +191,10 @@ func sync(ui):
 			for line in h.keys:
 				if c.built.size()==9 and not c.tour.legacy:
 					var t = c.tour
-					var kind := "Shared train" if h.keys.size()==1 else ("Coach" if line==t.next(t.cursor,0) else "Freight")
-					captions.append("Drive "+c.NAMES[line]+"    /    "+kind+"\n"+t.cargo(line)+"\n"+t.hint(line))
+					var kind := "Shared train" if t.shared(t.cursor) else ("Coach" if line==t.next(t.cursor,0) else "Freight")
+					var note: String = t.hint(line)
+					if t.plan: note = "Next in plan    •    %d left"%t.plan.size() if t.plan.front()==line else "Change course and clear plan"
+					captions.append("Drive "+c.NAMES[line]+"    /    "+kind+"\n"+t.cargo(line)+"\n"+note)
 					continue
 				var gain: String = "+"+c.quantities(c.yield_for(line)) if c.built.size()<9 else c.ENDINGS[c.home]
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]

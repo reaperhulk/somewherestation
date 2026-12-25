@@ -37,6 +37,7 @@ var legacy := false
 var queues := [[],[]]
 var cursor := [0,0]
 var runs := []
+var plan := []
 var record := []
 var costs := {}
 
@@ -83,9 +84,10 @@ func choices(c) -> Array:
 	prepare(c)
 	return options(cursor)
 
-func recommended() -> int:
-	var lines := options(cursor)
-	if lines.size()==2 and remaining(advance(cursor,lines[1]))<remaining(advance(cursor,lines[0])):
+func recommended(at := cursor) -> int:
+	var lines := options(at)
+	if not lines: return -1
+	if lines.size()==2 and remaining(advance(at,lines[1]))<remaining(advance(at,lines[0])):
 		return lines[1]
 	return lines[0]
 
@@ -99,14 +101,22 @@ func cargo(line: int) -> String:
 		if next(cursor,kind)==line: parts.append(load_name(kind,cursor[kind]))
 	return "  +  ".join(parts)
 
+func shared(at: Array) -> bool:
+	return next(at,0)>=0 and next(at,0)==next(at,1)
+
 func hint(line: int) -> String:
-	if options(cursor).size()==1: return "Together    •    One train serves both"
+	if 9 in cursor: return "Last calls    •    "+("Freight" if cursor[0]==9 else "Coach")
+	if shared(cursor): return "Together    •    One train serves both"
 	var then := advance(cursor,line)
-	if options(then).size()==1: return "Next    •    Share the "+ABBR[next(then,0)]+" train"
+	if 9 in then: return "Then finish the "+("freight runs" if then[0]==9 else "coach runs")
+	if shared(then): return "Next    •    Share the "+ABBR[next(then,0)]+" train"
 	return "Then "+ABBR[next(then,0)]+" or "+ABBR[next(then,1)]
 
 func arrive(c,line: int) -> bool:
 	if line not in choices(c): return false
+	if plan:
+		if plan.front()==line: plan.pop_front()
+		else: plan.clear()
 	c.report = cargo(line)+" arrived"
 	cursor = advance(cursor,line)
 	runs.append(line)
@@ -118,6 +128,7 @@ func arrive(c,line: int) -> bool:
 func restart():
 	legacy = false
 	runs.clear()
+	plan.clear()
 	cursor = [0,0]
 
 func bonus() -> int:
@@ -134,7 +145,7 @@ func replay(history: Variant) -> Array:
 func restore(c,data: Variant):
 	if c.built.size()!=9: return
 	prepare(c)
-	if not data is Array or data.size()!=2:
+	if not data is Array or data.size() not in [2,3]:
 		legacy = data==null and c.finale>0
 		return
 	var at := replay(data[0])
@@ -144,5 +155,7 @@ func restore(c,data: Variant):
 	cursor = at
 	runs = data[0].duplicate()
 	record = data[1].duplicate()
+	if data.size()==3 and data[2] is Array and data[2].size()<=18 and replay(runs+data[2]):
+		plan = data[2].duplicate()
 	if cursor==[9,9] and (not record or runs.size()<record.size()): record = runs.duplicate()
 	c.finale = runs.size()

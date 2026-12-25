@@ -58,19 +58,57 @@ func run():
 	await capture("closing-tour")
 	assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
 	press("Ask the dispatcher")
-	assert(ui.sheet.get_node("Advice").disabled)
+	assert(ui.sheet.get_node("TourBoard").advice.text!="Ask the dispatcher")
+	var board = ui.sheet.get_node("TourBoard")
+	assert(board.cell(Vector2(0,0))==-1 and board.cell(board.origin(17)+Vector2.ONE)==17)
+	assert(board._get_tooltip(board.origin(0)).contains("Track hands"))
+	case_key(KEY_2)
+	assert(t.plan==[1] and t.cursor==[0,0] and t.runs.is_empty())
+	case_key(KEY_Z)
+	assert(not t.plan)
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = board.origin(0)+Vector2.ONE
+	board._gui_input(click)
+	case_key(KEY_2)
+	assert(t.plan==[2,1] and board.numbers[0][1]==2 and board.numbers[1][0]==2)
+	click.position = board.origin(9)+Vector2.ONE
+	board._gui_input(click)
+	assert(t.plan==[2])
+	case_key(KEY_X)
+	assert(not t.plan)
+	for i in 18:
+		if board.at==[9,9]: break
+		case_key(KEY_1 if t.recommended(board.at)==t.next(board.at,0) else KEY_2)
+	assert(board.at==[9,9])
+	assert(t.plan.size()==t.remaining([0,0]))
+	await capture("pencilled-tour")
+	assert(s.save_game(slot,1)==OK)
+	var saved_plan := Service.new()
+	assert(saved_plan.try_restore(slot)==1 and saved_plan.council.tour.plan==t.plan)
+	var test_tour = saved_plan.council.tour
+	test_tour.arrive(saved_plan.council,1)
+	assert(test_tour.plan.is_empty() and test_tour.runs==[1])
+	var check = preload("res://closing_tour.gd").new()
+	check.restore(c,[[],[],[9]])
+	assert(check.plan.is_empty())
+	check.restore(c,[[2],[]])
+	assert(check.cursor==[1,0] and not check.plan)
 	var line: int = t.recommended()
+	assert(t.plan.front()==line)
 	press("Drive "+c.NAMES[line])
 	assert(game.driver)
 	case_key(KEY_ESCAPE)
 	for tick in 800:
 		game._process(.06)
 		if not game.moving and not game.driver: break
-	assert(t.runs==[line])
+	assert(t.runs==[line] and t.plan.size()==t.remaining([0,0])-1)
+	var kept: Array = t.plan.duplicate()
 	for i in 6:
 		if not i in t.choices(c):
 			dispatch(s,i)
-			assert(t.runs==[line])
+			assert(t.runs==[line] and t.plan==kept)
 			break
 	while t.choices(c).size()==2: dispatch(s,t.recommended())
 	game.refresh()
@@ -93,7 +131,7 @@ func run():
 		assert(data.save(slot)==OK and copy.try_restore(slot)==1)
 		assert(not copy.council.finished() and not copy.council.tour.bonus())
 	while not c.finished(): dispatch(s,t.recommended())
-	assert(t.bonus()>0 and t.runs.size()==t.remaining([0,0]))
+	assert(not t.plan and t.bonus()>0 and t.runs.size()==t.remaining([0,0]))
 	var receipt := {}
 	s.pair_quote(0,0,receipt)
 	assert(receipt.get("Shared trains")==t.bonus())

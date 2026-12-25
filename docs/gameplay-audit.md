@@ -441,3 +441,20 @@ A Linux simulation repeated all 64 investment orders per home with the same open
 All 384 runs finished. These are observed ranges for two policies. They do not measure play time or the shortest campaign. The separate closing tour test finds 192 distinct combinations of home and guest timetable. With optimal sharing the finale itself takes 10–13 trips. Every partner can write four different letters, one for each depth of development from three to six works.
 
 Watch whether players notice the matching stops before reaching the first shared run. A second question is whether the late cash bonus is useful once the player has funded the nine works. Neither question can be answered by automated play.
+
+### Planning the tour at the depot
+
+The closing timetable accepts a pencil plan before the next real train. The player can commit a partial sequence, inspect how many departures it would take to finish and rewind from any gold ticket. Shared tickets carry the same number. A dispatcher hint works from the end of the draft. The first real departure consumes one planned train. An unrelated detour leaves it untouched. Another valid tour departure changes course and clears the draft.
+
+The integration test covers mouse and keyboard edits, driving, detours, changing course, saved plans, malformed plans and saves from both earlier closing tour formats. The low-cost route is a useful target, but a projected score may encourage excessive undo. In playtests watch whether players revise a plan because they spot an alignment or simply wait for the bonus to increase.
+
+Godot 4.8 on Linux software Vulkan at 1280 × 720, with the same Silver Bend railway as the test fixture. Each cell shows total frame draw calls and primitives. The original timetable used a panel and label per stop. The new board draws ticket backgrounds together, followed by the text at each size.
+
+| View | Eco | Balanced | Ultra |
+|---|---:|---:|---:|
+| Original timetable at d2436b6 | 185 / 175,482 | 185 / 180,560 | 188 / 192,296 |
+| New timetable | 155 / 173,868 | 155 / 178,946 | 158 / 190,682 |
+| Four planned departures | 155 / 173,876 | 155 / 178,954 | 158 / 190,690 |
+| Back at depot | 129 / 171,574 | 129 / 176,652 | 132 / 188,388 |
+
+Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/tour_budget.gd -- --integration` on a Vulkan display to repeat the three new views. The timetable adds 26 draw calls over the depot, down from 56. These counts measure rendering work. Native Mac frame times remain unmeasured.

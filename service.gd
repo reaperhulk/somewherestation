@@ -743,7 +743,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
 		if council.built.size()==9 and not council.tour.legacy:
-			data.set_value("station","closing_tour",[council.tour.runs,council.tour.record])
+			data.set_value("station","closing_tour",[council.tour.runs,council.tour.record,council.tour.plan])
 		if council.home==2: data.set_value("station","troupe",[council.troupe.cast,council.troupe.shows])
 		data.set_value("station","platform_letters",council.letters.choices)
 	data.set_value("station","store_orders",store_orders)

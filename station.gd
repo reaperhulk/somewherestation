@@ -1886,6 +1886,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="council" and desk.sheet.has_node("TourBoard") and event.keycode in [KEY_1,KEY_2,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
+			desk.sheet.get_node("TourBoard").key(event.keycode)
+			return
 		if desk.page=="works_job":
 			var work = desk.chapter.board.job
 			if event.keycode>=KEY_1 and event.keycode<KEY_1+work.cells.size():

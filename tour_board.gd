@@ -1,0 +1,145 @@
+extends Control
+
+# Draw the two strips together so the paper, ink and lettering each batch.
+const LEFT := 112
+const PITCH := 86
+const HEIGHT := 55
+const PAPER := Color("f8e6bf")
+const INK := Color("162a2c")
+const GREEN := Color("1c423c")
+const RED := Color("963e27")
+const GOLD := Color("eab264")
+const USED := Color("e4cda6")
+var ui
+var c
+var t
+var at := []
+var numbers := [[],[]]
+var status: Label
+var advice: Button
+var drives := {}
+var active := -1
+
+func setup(desk):
+	name = "TourBoard"
+	ui = desk
+	c = ui.s.council
+	t = c.tour
+	custom_minimum_size = Vector2(LEFT+9*PITCH,HEIGHT*2)
+	ui.sheet.add_child(self)
+	status = ui.label(ui.sheet,"",17,ui.GREEN,true)
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	advice = ui.button(tools,"Ask the dispatcher",suggest,ui.INK)
+	advice.name = "Advice"
+	advice.size_flags_horizontal = SIZE_EXPAND_FILL
+	ui.button(tools,"Z   Undo",key.bind(KEY_Z),ui.GREEN)
+	ui.button(tools,"X   Clear",key.bind(KEY_X),ui.GREEN)
+	for line in t.choices(c):
+		drives[line] = ui.button(ui.sheet,"",ui.chapter.board.choose.bind(ui,line),ui.RED if line==t.next(t.cursor,0) else ui.GREEN)
+	mouse_exited.connect(hover.bind(-1))
+	refresh()
+
+func refresh():
+	at = t.cursor.duplicate()
+	for row in numbers:
+		row.resize(9)
+		row.fill(0)
+	for step in t.plan.size():
+		var line: int = t.plan[step]
+		for row in 2:
+			if t.next(at,row)==line: numbers[row][at[row]] = step+1
+		at = t.advance(at,line)
+	var total: int = t.runs.size()+t.plan.size()+t.remaining(at)
+	var shared: int = at[0]+at[1]-t.cursor[0]-t.cursor[1]-t.plan.size()
+	status.text = "%d planned    •    %d shared in plan    •    Best finish with this plan    %d trains  /  +$%d"%[t.plan.size(),shared,total,18-total]
+	advice.text = "Ask the dispatcher" if at!=[9,9] else "All remaining trips planned"
+	for line in drives:
+		var note: String = t.hint(line)
+		if t.plan: note = "Next in plan" if t.plan.front()==line else "Change course and clear plan"
+		drives[line].text = "Drive "+c.NAMES[line]+"    /    "+t.cargo(line)+"    •    "+note
+	queue_redraw()
+
+func suggest():
+	if at==[9,9]: return
+	var lines: Array = t.options(at)
+	if lines.size()==1:
+		advice.text = ("Match both on " if t.shared(at) else "Finish with ")+c.NAMES[lines[0]]
+		return
+	var a: int = t.remaining(t.advance(at,lines[0]))
+	var b: int = t.remaining(t.advance(at,lines[1]))
+	advice.text = "Either keeps the shortest route open." if a==b else "Try "+c.NAMES[lines[0] if a<b else lines[1]]+" next to save one trip."
+
+func edit(row: int,cut := -1):
+	if cut>=0: t.plan.resize(cut)
+	elif at[row]<9: t.plan.append(t.next(at,row))
+	else: return
+	refresh()
+	ui.chapter.board.sync(ui)
+	ui.game.store_progress()
+
+func key(code: Key):
+	if code in [KEY_1,KEY_2]: edit(code-KEY_1)
+	elif code==KEY_Z and t.plan: edit(0,t.plan.size()-1)
+	elif code==KEY_X and t.plan: edit(0,0)
+	elif code==KEY_H: suggest()
+
+func cell(p: Vector2) -> int:
+	var col := floori((p.x-LEFT)/PITCH)
+	var row := floori(p.y/HEIGHT)
+	if row not in range(2) or col not in range(9) or fmod(p.x-LEFT,PITCH)>=PITCH-5 or fmod(p.y,HEIGHT)>=HEIGHT-5: return -1
+	return row*9+col
+
+func _get_tooltip(p: Vector2) -> String:
+	var i := cell(p)
+	if i<0: return ""
+	var call: Array = t.queues[i/9][i%9]
+	return c.NAMES[call[0]]+"    /    "+c.WORKS[call[1]][call[2]]+"    /    "+t.load_name(i/9,i%9)
+
+func hover(i: int):
+	if i==active: return
+	active = i
+	var live: bool = i>=0 and i%9>=t.cursor[i/9] and i%9<=at[i/9]
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND if live else CURSOR_ARROW
+	queue_redraw()
+
+func _gui_input(event):
+	if event is InputEventMouseMotion: hover(cell(event.position))
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		var i := cell(event.position)
+		if i<0: return
+		if i%9==at[i/9]: edit(i/9)
+		elif numbers[i/9][i%9]: edit(i/9,numbers[i/9][i%9]-1)
+		accept_event()
+
+func origin(i: int) -> Vector2:
+	return Vector2(LEFT+i%9*PITCH,(i/9)*HEIGHT)
+
+func _draw():
+	if not at: return
+	var font := get_theme_default_font()
+	var selected: int = t.queues[active/9][active%9][0] if active>=0 else -1
+	for i in 18:
+		var row := i/9
+		var col := i%9
+		var pos := origin(i)
+		var shade := USED if col<t.cursor[row] else (GOLD if col<at[row] else (RED if col==at[row] else GREEN))
+		draw_rect(Rect2(pos,Vector2(PITCH-5,HEIGHT-5)),shade)
+		if selected==t.queues[row][col][0]:
+			draw_rect(Rect2(pos+Vector2(3,45),Vector2(PITCH-11,3)),Color.WHITE)
+	for row in 2:
+		draw_string(ui.title_font,Vector2(1,row*HEIGHT+31),["1   Coach","2   Freight"][row],HORIZONTAL_ALIGNMENT_LEFT,LEFT,17,INK)
+	for i in 18:
+		var row := i/9
+		var col := i%9
+		var pos := origin(i)
+		var ink := INK if col<at[row] else PAPER
+		if col>at[row]: continue
+		var tag := "DONE" if col<t.cursor[row] else ("#"+str(numbers[row][col]) if col<at[row] else "+ ADD")
+		draw_string(font,pos+Vector2(0,17),tag,HORIZONTAL_ALIGNMENT_CENTER,PITCH-5,12,ink)
+	for i in 18:
+		var row := i/9
+		var col := i%9
+		var pos := origin(i)
+		var ink := INK if col<at[row] else PAPER
+		draw_string(font,pos+Vector2(0,31 if col>at[row] else 37),t.ABBR[t.queues[row][col][0]],HORIZONTAL_ALIGNMENT_CENTER,PITCH-5,16,ink)
