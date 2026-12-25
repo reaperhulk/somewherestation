@@ -1897,6 +1897,13 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_ESCAPE:
+				desk.chapter.board.guide.back(desk)
+				return
+			if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X]:
+				desk.chapter.board.guide.edit(desk,event.keycode)
+				return
 		if desk.page=="council" and desk.sheet.has_node("TourBoard") and event.keycode in [KEY_1,KEY_2,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
 			desk.sheet.get_node("TourBoard").key(event.keycode)
 			return

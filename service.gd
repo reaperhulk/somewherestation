@@ -771,6 +771,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
+		if council.opening: data.set_value("station","first_services",council.opening)
 		if council.home==1: data.set_value("station","market_rows",council.market.pack())
 		if council.home==0: data.set_value("station","iron_works",[council.iron.proven,council.iron.fitted])
 		data.set_value("station","work_orders",council.orders.sent)
@@ -1158,6 +1159,9 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
+	var services = data.get_value("station","first_services",[])
+	if council.home>=0 and not council.built and services is Array and services.size()<=6 and services.all(func(line): return line is int and line in range(6)):
+		council.opening = services.duplicate()
 	council.market.restore(council,data.get_value("station","market_rows",[]))
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))

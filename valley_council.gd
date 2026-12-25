@@ -91,6 +91,7 @@ func invest(s,town: int,job=null) -> bool:
 	var cost := price(town)
 	for i in 3: stock[i] -= cost[i]
 	report = name_for(town)+" opened"
+	opening.clear()
 	built.append(town)
 	if built.size()==9:
 		for i in 3: tour.linked[i] = orders.sent[i].size()
@@ -184,6 +185,11 @@ func arrive(s, train: String, notes: Array):
 		if home==2:
 			charge |= visit_mask(line)
 			if charge==7: charge = 0
+		if opening:
+			if not missing(goal()).max(): opening.clear()
+			elif s.celebrated:
+				if opening.front()==line: opening.pop_front()
+				else: opening.clear()
 		report = NAMES[line]+"  +  "+quantities(gain)
 	notes.append(report)
 
@@ -209,6 +215,7 @@ func restore(s, data: Variant):
 	report = data[5]
 	if data[6] is int and data[6] in options(): focus = data[6]
 
+var opening := []
 var focus := -1
 
 func goal() -> int:
@@ -247,6 +254,7 @@ func suggestions(s) -> Array:
 	var ranks := []
 	for i in 6: ranks.append(score(s,i))
 	var first := ranks.find(ranks.max())
+	if opening: first = opening.front()
 	if home==1 and market.plan: first = market.plan.front()
 	if home==2 and troupe.road.plan:
 		first = troupe.road.line_for(self,troupe.road.plan.front())

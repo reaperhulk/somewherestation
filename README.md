@@ -33,11 +33,15 @@ A project needs both its passengers and freight. You can bring them together, sp
 
 Choose **Keep running** on the dedication ticket. The first night train closes the opening chapter. **Choose home** appears as soon as any town finishes two projects. Confirming a home is permanent for this save. You can wait for more towns to qualify. If you choose early, branch stops already start stocking your stores. Older railways can choose a home after continuing from the title screen.
 
+Open [Choose home](docs/choose-home.jpg) to try any town, including one still waiting for its second project. In the practice timetable, click **First project** to change the intended workplace. Press **1–6** to add services, **Z** to undo, **X** to clear or **H** to fill in an example route. **Esc** returns to the comparison without committing.
+
+Only **Confirm permanent home** settles the railway. Your [first departure card](docs/first-services.jpg) follows the plan after the night train. Practice does not earn supplies or advance the day. Drive another council service to leave the plan. When [supplies are ready](docs/first-project-ready.jpg), **1** opens the job or building review and **2** still offers a train. Active market and road show plans take priority.
+
 | Home | How to run the railway | Closing tour |
 |---|---|---|
-| Red Bluff | Call at Red Bluff alone. Your next two-stop train brings three extra supplies from each stop. | The golden spike |
-| Cottonwood | Pick fruit on a Cottonwood single stop. Run west, to Silver Bend or on the Canyon Mail for four extra supplies per stop. | The harvest supper |
-| Silver Bend | Visit all three towns on separate trains in any order. Completing the tour earns four iron, four food and four hands. | One last encore |
+| [Red Bluff](docs/try-home-0.jpg) | Call at Red Bluff alone. Your next two-stop train brings three extra supplies from each stop. | The golden spike |
+| [Cottonwood](docs/try-home-1.jpg) | Pick fruit on a Cottonwood single stop. Run west, to Silver Bend or on the Canyon Mail for four extra supplies per stop. | The harvest supper |
+| [Silver Bend](docs/try-home-2.jpg) | Visit all three towns on separate trains in any order. Completing the tour earns four iron, four food and four hands. | One last encore |
 
 Open **Council** for [all six services](docs/home-board.jpg). Single stops supply two of one resource. Two-stop trains supply one from each town. A local that skips the platforms brings home nothing. The two suggestions at the depot account for supplies, fair bookings and your home advantage. You can change plans without spending anything.
 

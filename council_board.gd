@@ -1,23 +1,14 @@
 extends RefCounted
 
 var order_town := -1
-var pending := -1
+var guide := preload("res://home_guide.gd").new()
 var job := preload("res://works_job.gd").new()
-
-func found(ui,town: int):
-	var c = ui.s.council
-	if pending!=town:
-		pending = town
-		ui.open("council")
-	elif c.found(ui.s,town):
-		pending = -1
-		ui.close()
-		ui.game.store_progress()
 
 func project(ui,town: int):
 	var c = ui.s.council
 	if town not in c.options(): return
 	if c.goal()!=town:
+		c.opening.clear()
 		c.focus = town
 		ui.game.store_progress()
 		ui.open("council")
@@ -63,15 +54,7 @@ func page(ui):
 	var c = s.council
 	ui.sheet.add_theme_constant_override("separation",7)
 	if c.home<0:
-		ui.heading("Where will your railway be based?")
-		ui.copy("Two projects earn a town a seat. Your home is permanent. It determines how you gather supplies, which works you can build and the last journey of the campaign.")
-		for i in 3:
-			var title: String = s.TOWNS[i]+"    /    "+c.HOMES[i]
-			if pending==i: title = "Confirm permanent home    /    "+s.TOWNS[i]
-			elif not c.eligible(s,i): title += "    •    %d / 2 projects"%s.stamps[i]
-			ui.button(ui.sheet,title,found.bind(ui,i),ui.RED if pending==i else ui.GREEN).disabled = not c.eligible(s,i)
-			ui.copy(c.RULES[i])
-		ui.button(ui.sheet,"Decide later",cancel.bind(ui),ui.INK)
+		guide.compare(ui)
 		return
 	if c.built.size()<9 or c.tour.legacy:
 		ui.heading(c.HOMES[c.home]+"    /    "+s.TOWNS[c.home])
@@ -134,10 +117,6 @@ func ledger(ui):
 		counts[town] += 1
 	ui.button(ui.sheet,"Back to the council",ui.open.bind("council"))
 
-func cancel(ui):
-	pending = -1
-	ui.close()
-
 func inventory(c) -> String:
 	return ("%d iron    %d food    %d hand"%c.stock)+("" if c.stock[2]==1 else "s")
 
@@ -168,6 +147,9 @@ func action(ui):
 	elif not s.fair.opened and s.fair.ready(): ui.festival()
 	elif s.council.needs_fair(s): ui.open("fair")
 	else: ui.open("council")
+
+func ready(c,s) -> bool:
+	return c.built.size()<9 and c.home>=0 and s.celebrated and not c.needs_fair(s) and not c.missing(c.goal()).max()
 
 func sync(ui):
 	var s = ui.s
@@ -229,10 +211,19 @@ func sync(ui):
 				if c.home==1 and line>=3 and c.market.loads(line): tip = "Load fruit for the next train away from Cottonwood"
 				if c.home==1 and c.market.trees and (c.market.pay(c,c.market.water,line) or (c.market.plan and c.market.plan.front()==line)):
 					tip = c.market.caption(c,c.market.water,line)
+				if c.opening and line==c.opening.front() and not c.market.plan and not c.troupe.road.plan:
+					tip = "Your plan    •    %d left for "%c.opening.size()+c.name_for(c.goal())
 				var road = c.troupe.road
 				if road.plan and road.line_for(c,road.plan.front())==line:
 					tip = road.describe(c,road.sheds,road.plan.front())
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
+			# Keep a train available, but offer the funded work before another haul.
+			if ready(c,s) and not c.market.plan and not c.troupe.road.plan:
+				var town: int = c.goal()
+				var task: String = job.TITLES[town] if c.needs_job(town) else "Review construction"
+				h.keys = [-4,h.keys.front()]
+				var perk: String = c.PERKS[c.built.count(town)] if c.built.size()<8 else c.ENDINGS[c.home]
+				captions = [task+"    /    "+c.NAMES[town]+"\n"+c.name_for(town)+"    •    Supplies ready\n"+perk+"    •    "+c.orders.JOBS[town],captions.front()]
 			h.build_now.show()
 			if venue(s)>=0: h.build_now.text = "Build "+s.fair.VENUES[venue(s)]+"    $70"
 			elif not s.fair.opened and s.fair.ready(): h.build_now.text = "Open the valley fair"
@@ -254,6 +245,11 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-4:
+		var c = ui.s.council
+		if not ready(c,ui.s): return
+		if c.needs_job(c.goal()): project(ui,c.goal())
+		else: ui.open("council")
 	else:
 		var s = ui.s
 		if not s.celebrated or s.done&3 or line not in range(6): return

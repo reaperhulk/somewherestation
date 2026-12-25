@@ -1,0 +1,127 @@
+extends RefCounted
+
+const PHOTOS := ["iron","cotton","stage"]
+const CROPS := [Rect2(52,20,480,225),Rect2(125,108,322,151),Rect2(73,5,464,217)]
+const SPECIAL := [
+	"Drive speed trials and fit No. 7 with new brakes or cylinders. Build racks to load steel at another town.",
+	"Plant three rows of apples. Time the water trains and sell fresh fruit to open new loading routes.",
+	"Cast three plays, then haul the scenery on tour. Each host changes which trains count as visits."
+]
+const INVITATIONS := [
+	"Test locomotives and choose your fittings",
+	"Grow apples and time deliveries to market",
+	"Cast plays and take the company on tour"
+]
+const SHORT := ["Bluff","Cottonwood","Bend","Limited","Mail","Flyer"]
+var town := -1
+var target := -1
+var route := []
+
+func compare(ui):
+	var c = ui.s.council
+	ui.heading("Where will your railway be based?")
+	ui.copy("Choose a town to try its first supply runs. You can compare all three before you commit. Two local projects qualify a town.")
+	for i in 3:
+		var status := "Try this railway" if c.eligible(ui.s,i) else "Preview    •    %d of 2 projects"%ui.s.stamps[i]
+		var b: Button = ui.button(ui.sheet,c.NAMES[i]+"    /    "+c.HOMES[i]+"\n"+INVITATIONS[i]+"\n"+status,open.bind(ui,i),ui.GREEN if c.eligible(ui.s,i) else ui.INK)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_constant_override("h_separation",18)
+		b.add_theme_constant_override("icon_max_width",202)
+		var photo := AtlasTexture.new()
+		photo.atlas = load("res://art/home_"+PHOTOS[i]+".jpg")
+		photo.region = CROPS[i]
+		b.icon = photo
+	ui.button(ui.sheet,"Decide later",ui.close,ui.INK)
+
+func open(ui,i: int):
+	town = i
+	target = (town+1)%3
+	route.clear()
+	ui.open("home_preview")
+
+func back(ui):
+	route.clear()
+	ui.open("council")
+
+func confirm(ui):
+	var c = ui.s.council
+	if ui.page!="home_preview" or not c.found(ui.s,town): return
+	c.focus = target
+	c.opening = route.duplicate()
+	ui.close()
+	ui.game.store_progress()
+
+func edit(ui,key: int):
+	match key:
+		KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
+			if route.size()<6: route.append(key-KEY_1)
+		KEY_Z:
+			if route: route.pop_back()
+		KEY_X: route.clear()
+		KEY_H:
+			match town:
+				0: route = [0,5,target]
+				1: route = [1,4]
+				2: route = [2,0,1]
+		KEY_TAB: target = 3-town-target
+	ui.open("home_preview")
+
+# Preview through the council's actual arrival rules on a separate railway.
+func rehearsal(s):
+	var c = s.council.get_script().new()
+	c.home = town
+	c.focus = target
+	for line in route: c.arrive(s,c.LINES[line],[])
+	return c
+
+func meter(ui,row,c,i: int):
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 210
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(box)
+	var need: int = c.price(target)[i]
+	ui.label(box,"%s    %d / %d"%[c.GOODS[i].capitalize(),c.stock[i],need],17,ui.GREEN if c.stock[i]>=need else ui.INK,true)
+	var gauge := ProgressBar.new()
+	gauge.show_percentage = false
+	gauge.max_value = need
+	gauge.value = c.stock[i]
+	gauge.custom_minimum_size.y = 9
+	gauge.add_theme_stylebox_override("background",ui.box("d9bf90",3,0))
+	gauge.add_theme_stylebox_override("fill",ui.box(ui.GREEN if c.stock[i]>=need else "bb652e",3,0))
+	box.add_child(gauge)
+
+func page(ui):
+	var c = rehearsal(ui.s)
+	ui.sheet.add_theme_constant_override("separation",6)
+	ui.heading(c.NAMES[town]+"    /    "+c.HOMES[town])
+	ui.copy(SPECIAL[town]+" Your closing tour is “"+c.ENDINGS[town]+".”")
+	ui.copy(c.RULES[town])
+	var goal: String = c.name_for(target)+" in "+c.NAMES[target]
+	var ready: bool = not c.missing(target).max()
+	ui.button(ui.sheet,"First project    /    "+goal+"    •    Change project",edit.bind(ui,KEY_TAB),ui.INK)
+	var bars := HBoxContainer.new()
+	ui.sheet.add_child(bars)
+	for i in 3: meter(ui,bars,c,i)
+	var steps := []
+	for line in route: steps.append(SHORT[line])
+	ui.label(ui.sheet,"Practice    /    "+(" → ".join(steps) if steps else "Add a train to see what it brings"),17,ui.RED,true)
+	ui.label(ui.sheet,"Supplies ready    •    "+c.orders.JOBS[target]+" opens with this project" if ready else c.power(),17,ui.GREEN,true)
+	var trains := GridContainer.new()
+	trains.columns = 3
+	ui.sheet.add_child(trains)
+	for line in 6:
+		var title: String = "%d    %s\n+"%[line+1,c.NAMES[line]]+c.quantities(c.yield_for(line))
+		var b: Button = ui.button(trains,title,edit.bind(ui,KEY_1+line),ui.GREEN)
+		b.custom_minimum_size.x = 211
+		b.disabled = route.size()>=6
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	ui.button(tools,"H    Show a route",edit.bind(ui,KEY_H),ui.INK)
+	ui.button(tools,"Z    Undo",edit.bind(ui,KEY_Z),ui.INK).disabled = not route
+	ui.button(tools,"X    Clear",edit.bind(ui,KEY_X),ui.INK).disabled = not route
+	ui.button(tools,"Compare homes",back.bind(ui),ui.INK)
+	if ui.s.council.eligible(ui.s,town):
+		ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")
+		ui.button(ui.sheet,"Confirm permanent home    /    "+c.NAMES[town],confirm.bind(ui),ui.RED)
+	else:
+		ui.copy("Complete two projects in "+c.NAMES[town]+" to settle here. This practice run leaves your railway unchanged.")

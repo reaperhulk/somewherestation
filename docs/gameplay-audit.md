@@ -538,3 +538,15 @@ Run `godot --headless -s tests/council.gd -- --integration --compare-markets` to
 | Silver Bend | Slow | 53–60 |
 
 Changing the planting altered the trip count on 49 of the 64 paths. The largest difference was three trips. This is a modest effect on campaign length. The next human playtest should check whether players see the opportunity to load fruit and deliver on one route and how often they try to synchronize rows. Time spent planning and the number of departures are different measures.
+
+### Before signing the charter
+
+A permanent choice needs a chance to try the rule. The home comparison now pairs each town with a photograph of its activity. An unfunded town can be tried. Confirming still requires two local projects. The preview makes a separate council, plays its arrivals and shows the costs of either neighbouring project against the simulated inventory. The first button after opening the preview changes the intended project. The last button confirms the town, keeping an accidental second Return away from the permanent choice.
+
+| Home | Example from empty stores | Result |
+|---|---|---|
+| Red Bluff | Red Bluff, Orchard Flyer, intended neighbour | 2 iron, 4 food and 4 hands before the last local adds two of the missing supply |
+| Cottonwood | Cottonwood, Canyon Mail | 5 iron, 2 food and 5 hands |
+| Silver Bend | Silver Bend, Red Bluff, Cottonwood | 6 of each supply |
+
+The home guide test covers the six examples, an ineligible town, switching towns without rewards, a six-service preview, a saved route, a detour, malformed plans and the handoff to a funded job without spending. A real Cottonwood run reaches the forge after two departures. In a playtest, watch whether the player can explain which supply was gained from their home advantage and whether they notice the job replacing the first departure.

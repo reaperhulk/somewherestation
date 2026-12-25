@@ -870,7 +870,8 @@ func set_desk_focus(enabled: bool):
 
 func close():
 	chapter.target = -1
-	chapter.board.pending = -1
+	chapter.board.guide.town = -1
+	chapter.board.guide.route.clear()
 	tabletop = null
 	if chair_music:
 		chair_music.stop()
@@ -996,6 +997,7 @@ func open(which: String):
 		"troupe": s.council.troupe.page(self)
 		"platform_letters": s.council.letters.page(self)
 		"past_letters": s.council.letters.archive(self)
+		"home_preview": chapter.board.guide.page(self)
 		"council": chapter.board.page(self)
 		"works_ledger": chapter.board.ledger(self)
 		"works_job": chapter.board.job.page(self)
@@ -1759,6 +1761,9 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
+		if page in ["home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+			for cell in item.get_children():
+				if cell is Button and not cell.disabled: choices.append(cell)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())
 		if page in ["town_clocks","council","works_job","mending","gazette_score","town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))
@@ -1787,6 +1792,8 @@ func open(which: String):
 		west_focus.grab_focus()
 	elif previous=="line_plan" and sheet.get_child(-1) is BookingPreview:
 		sheet.get_child(-1).picks[line_plan.row_index].grab_focus()
+	elif page=="council" and previous=="home_preview" and chapter.board.guide.town>=0:
+		choices[chapter.board.guide.town].grab_focus()
 	elif page=="reading_room":
 		var room = s.register.proof.press.copy_61.room
 		choices[room.host if choices.size()==4 and room.host>=0 else 0].grab_focus()
