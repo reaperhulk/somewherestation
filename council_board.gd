@@ -139,7 +139,27 @@ func ledger(ui):
 		if not counts[i]: continue
 		var b: Button = ui.button(visits,"Visit "+c.NAMES[i],visit.bind(ui,i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var featured := counts.find(6)
+	if featured>=0:
+		var detail: String = ["At the hearth","Grain towers","Ring theatre bell"][featured]
+		ui.button(visits,detail,close_up.bind(ui,featured),ui.RED)
 	ui.button(visits,"Back to the council",ui.open.bind("council"),ui.INK)
+
+func close_up(ui,town: int):
+	var game = ui.game
+	var site = game.landmarks[town]
+	if not site or site.level!=6: return
+	ui.close()
+	game.leave_porch()
+	game.reset_view()
+	game.focus = site.to_global([Vector3(.05,.934,.74),Vector3(0,2.41,.04),Vector3(0,3.49,0)][town])
+	game.yaw = [.13,PI+.45,-.18][town]
+	game.pitch = [.045,.31,.085][town]
+	game.distance = [3.44,6.44,3.58][town]
+	game.update_view()
+	if town==2:
+		site.ring()
+		game.play_effect(preload("res://audio/bell.wav"))
 
 func visit(ui,town: int):
 	var game = ui.game

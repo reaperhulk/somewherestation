@@ -288,9 +288,9 @@ func bandstand(ready: bool, players: bool):
 	if ready:
 		balcony()
 		part(p+Vector3.UP*2.2,Vector3(3.93,.18,3.93),TRIM,Vector3.ZERO,1)
-		for i in 6:
-			part(p+Vector3.UP*(2.35+.115*i),Vector3(4.-.61*i,.135,4.-.61*i),"23625f",Vector3.ZERO,1)
-		part(p+Vector3.UP*3.11,Vector3.ONE*.267,BRASS,Vector3.ZERO,2)
+		# Shallow rolled roof, with a low vent below the later theatre bell.
+		part(p+Vector3.UP*2.638,Vector3(4.,.712,4.),"23625f",Vector3.ZERO,1,9)
+		part(p+Vector3.UP*3.017,Vector3(.453,.061,.453),BRASS,Vector3.ZERO,1)
 	for i in 3:
 		var a := p+Vector3((i-1)*.86,.39,.37 if i==1 else .01)
 		if ready or players:

@@ -93,9 +93,21 @@ Every other project in each town begins with a job. [Sort cars with Marta](docs/
 | Cottonwood | [Packing shed](docs/landmark-1-1.jpg) behind the platform | [Valley granary](docs/landmark-1-6.jpg) with a market awning and two grain bins |
 | Silver Bend | [Hiring hall](docs/landmark-2-1.jpg) at the bandstand | [Grand theatre](docs/landmark-2-6.jpg) with side boxes and a cupola |
 
-The last column shows three different railways. Only one neighbour can reach six works in a single campaign. Each town’s building grows from the projects already recorded in your save.
+The last column shows three different railways. Only one neighbour can reach six works in a single campaign. Each town’s building grows from the projects already recorded in your save. At six works, **Council → Works ledger** offers a close-up unique to that town.
 
-Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/landmarks.gd -- --integration --pictures --all --profile` on a Vulkan display to capture all 18 stages. In Linux software Vulkan each sixth stage took one more visible draw call than its first stage in the same close-up. With the HUD hidden, full frame draw calls including shadows were 48/54/67 at Red Bluff, 34/42/43 at Cottonwood and 42/49/68 at Silver Bend on Eco/Balanced/Ultra. These figures measure rendering work. Mac frame rates still need hardware measurements.
+- **[At the hearth](docs/landmark-detail-0.jpg)** looks under Red Bluff’s canopy. Watch the coals behind the grate and inspect the new wheel on its chocks.
+- **[Grain towers](docs/landmark-detail-1.jpg)** looks across Cottonwood’s roof at the ladders, wooden staves and riveted iron hoops.
+- **[Ring theatre bell](docs/landmark-detail-2.jpg)** sounds the bell over Silver Bend. It swings whenever a train stops there, including on through services.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/landmarks.gd -- --integration --pictures --all --profile` on a Vulkan display to capture all 18 stages. At 1280 × 720 in Linux software Vulkan, each sixth stage used one more visible draw call than its first stage. The following comparisons use the sixth stage with the HUD hidden. Each cell gives draw calls including shadows, then the change in primitives from the same view at `9f18f97`. Draw calls stayed constant in all nine comparisons.
+
+| Town | Eco | Balanced | Ultra |
+|---|---:|---:|---:|
+| Red Bluff | 48 / +94 | 48 / +94 | 54 / +218 |
+| Cottonwood | 34 / −1,252 | 35 / −1,252 | 42 / −1,896 |
+| Silver Bend | 42 / −380 | 42 / −380 | 49 / −556 |
+
+The forge spends extra geometry on the anvil, its iron bands and the wheel chocks. The awning uses one striped canopy and a matching drop in place of 38 separate pieces. The grain bins and bandstand use tapered roofs. The bell moves four existing instances for 2.4 seconds after a strike. These counters omit pixel shading costs, including the moving coals. Mac GPU times remain unmeasured.
 
 ### Work orders
 

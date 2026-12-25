@@ -87,6 +87,29 @@ func run():
 					game.quality = quality
 					game.configure()
 				ui.show()
+		ui.open("works_ledger")
+		press(["At the hearth","Grain towers","Ring theatre bell"][town])
+		var site = game.landmarks[town]
+		assert(ui.page=="" and game.focus.distance_to(site.position)<3.5)
+		if town==2:
+			assert(site.swing==site.DURATION)
+			site.advance_bell(.18)
+			if render:
+				var rim: Transform3D = site.batches[1].get_instance_transform(site.first_bell+2)
+				assert(rim.origin.x>.1)
+		ui.hide()
+		await capture("landmark-detail-%d"%town)
+		ui.show()
+		if town==2:
+			check_bell(site)
+			# The local and both through routes share this arrival handler.
+			var old: float = game.journey
+			game.journey = .51
+			game.stop_events(game.bend_stop,.49,5.,10.,false)
+			assert(site.swing==site.DURATION)
+			site.advance_bell(3.)
+			game.journey = old
+		ui.chapter.board.visit(ui,town)
 		c.orders.sent[town].assign([c.home,c.home,c.home,c.home,c.home,c.home])
 		assert(not game.order_at_site())
 		case_key(KEY_ENTER)
@@ -99,3 +122,19 @@ func run():
 	await create_timer(.35).timeout
 	print("Landmarks tests passed")
 	quit()
+
+func check_bell(site):
+	for frame in 150:
+		site.advance_bell(1./60.)
+		if render:
+			for i in 4:
+				var piece: Transform3D = site.batches[1].get_instance_transform(site.first_bell+i)
+				var radius: float = piece.basis.x.length()*.5
+				var half: float = piece.basis.y.length()*.5
+				# Test the entire bell envelope against the posts and roof vent.
+				assert(absf(piece.origin.x)+radius+absf(piece.basis.y.x)*.5<.43)
+				assert(piece.origin.y-half-radius*absf(piece.basis.x.normalized().y)>3.05)
+	assert(site.swing==0.)
+	if render:
+		for i in 4:
+			assert(site.batches[1].get_instance_transform(site.first_bell+i).is_equal_approx(site.bell_parts[i]))

@@ -9,6 +9,26 @@ const SLATE := "354046"
 var level := 0
 var signs := []
 
+# The cupola shares the round hardware batch with its swinging bell.
+const PIVOT := Vector3(0,3.57,0)
+const DURATION := 2.4
+var bell_parts := []
+var first_bell := -1
+var swing := 0.
+
+func ring():
+	if bell_parts: swing = DURATION
+
+func advance_bell(delta: float):
+	if swing<=0.: return
+	swing = maxf(0.,swing-delta)
+	var t := DURATION-swing
+	var wave := sin(t*TAU/.8)*.405*exp(-t*.76)*smoothstep(0.,.42,swing)
+	var tilt := Basis(Vector3.BACK,wave)
+	var motion := Transform3D(tilt,PIVOT-tilt*PIVOT)
+	for i in bell_parts.size():
+		batches[1].set_instance_transform(first_bell+i,motion*bell_parts[i])
+
 func hit_sign(camera: Camera3D,pixel: Vector2) -> bool:
 	var origin := to_local(camera.project_ray_origin(pixel))
 	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
@@ -26,7 +46,7 @@ func build(town: int, count: int):
 		1: packing()
 		2: stage_house()
 	street_details = true
-	finish()
+	finish(not bell_parts.is_empty())
 	for batch in get_children():
 		if batch is MultiMeshInstance3D and batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			batch.visibility_range_end = 22.
@@ -71,12 +91,11 @@ func foundry():
 	part(Vector3(0,.87,.088),Vector3(1.02,1.15,.09),IRON)
 	# The hearth is luminous even on the lowest tier. No local shadow map.
 	var hearth := MeshInstance3D.new()
-	var coal := BoxMesh.new()
-	coal.size = Vector3(.694,.293,.033)
-	var fire := StandardMaterial3D.new()
-	fire.emission_enabled = true
-	fire.emission = Color("ff6518")
-	fire.emission_energy_multiplier = 3.2
+	var coal := QuadMesh.new()
+	coal.size = Vector2(.694,.293)
+	var fire := ShaderMaterial.new()
+	fire.shader = preload("res://forge_coals.gdshader")
+	fire.set_shader_parameter("grain",noise_texture())
 	coal.material = fire
 	hearth.mesh = coal
 	hearth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -94,8 +113,12 @@ func foundry():
 		strut(p+Vector3(-.29,-.48,.057),p+Vector3(.29,.48,.057),.054,IRON)
 		part(Vector3(side*1.29,1.01,.06),Vector3(.115,1.48,.17),WOOD)
 	part(Vector3(-.42,.48,.8),Vector3(.35,.36,.34),WOOD,Vector3.ZERO,1)
-	part(Vector3(-.42,.72,.8),Vector3(.57,.135,.23),IRON)
-	part(Vector3(-.42,.79,.8),Vector3(.58,.034,.24),"a49885")
+	part(Vector3(-.42,.668,.8),Vector3(.327,.042,.248),IRON)
+	part(Vector3(-.42,.72,.8),Vector3(.179,.097,.185),SLATE)
+	part(Vector3(-.42,.782,.8),Vector3(.39,.084,.207),IRON)
+	part(Vector3(-.42,.832,.8),Vector3(.401,.026,.215),"bab6a5",Vector3.ZERO,5,2)
+	part(Vector3(-.708,.786,.8),Vector3(.092,.207,.131),SLATE,Vector3(0,0,PI/2),1,9)
+	for y in [.368,.603]: part(Vector3(-.42,y,.8),Vector3(.366,.03,.36),SLATE,Vector3.ZERO,1)
 	signboard("EXCHANGE" if level==6 else ("ENGINE WORKS" if level>=5 else "SWITCH FORGE"),Vector3(0,1.43,1.196) if level>=3 else Vector3(0,1.75,.42),2.46,SLATE)
 	if level>=2:
 		part(Vector3(0,2.23,-.21),Vector3(1.93,.55,.83),WOOD)
@@ -109,16 +132,16 @@ func foundry():
 		for i in 10:
 			strut(Vector3(-1.36+i*.272,1.65+i%2*.28,1.09),Vector3(-1.36+(i+1)*.272,1.93-i%2*.28,1.09),.041,"a04c32")
 	if level>=4:
-		for i in 13:
-			part(Vector3((i-6)*.221,2.067,.87),Vector3(.025,.024,.872),"bd794c",Vector3(.058,0,0),5)
-		part(Vector3(0,2.026,.87),Vector3(2.93,.067,.87),ROOF,Vector3(.058,0,0))
+		part(Vector3(0,2.026,.87),Vector3(2.93,.067,.87),ROOF,Vector3(.058,0,0),0,4,13)
 	if level>=5:
 		stack_at(.87)
-		var hub := Vector3(.64,.726,.87)
-		part(hub,Vector3(.82,.155,.82),IRON,Vector3(PI/2,0,0),1)
-		part(hub+Vector3.BACK*.084,Vector3(.7,.029,.7),LACQUER,Vector3(PI/2,0,0),1)
-		for i in 6: part(hub+Vector3.BACK*.11,Vector3(.654,.048,.042),SLATE,Vector3(0,0,i*PI/6),5)
-		part(hub+Vector3.BACK*.147,Vector3(.185,.11,.185),BRASS,Vector3(PI/2,0,0),1)
+		var hub := Vector3(.64,.71,.87)
+		# Use the same machined tyre as No. 7. Chock the wheel on both sides.
+		part(hub,Vector3(.82,.155,.82),IRON,Vector3(PI/2,0,0),1,7)
+		for side in [-1,1]:
+			part(hub+Vector3(.272*side,-.372,0),Vector3(.152,.076,.24),WOOD)
+		for i in 6: part(hub+Vector3.BACK*.087,Vector3(.58,.03,.024),LACQUER,Vector3(0,0,i*PI/6),5,2)
+		part(hub+Vector3.BACK*.109,Vector3(.14,.079,.14),BRASS,Vector3(PI/2,0,0),1)
 	if level==6:
 		signboard("CANYON",Vector3(0,2.82,-.12),1.68,LACQUER)
 		for side in [-1,1]: part(Vector3(side*.63,2.7,-.12),Vector3(.064,.4,.07),IRON)
@@ -156,11 +179,9 @@ func packing():
 				var offset := Vector3(sin(angle),0,cos(angle))
 				part(pot+offset*.108+Vector3.UP*.283,Vector3(.125,.39,.152),["679031","9baf47"][j%2],Vector3(.65,angle,0),2)
 	if level>=4:
-		for i in 19:
-			var x := (i-9)*.202
-			var tint := IVORY if i%2 else LACQUER
-			part(Vector3(x,1.627,1.186),Vector3(.203,.053,.747),tint,Vector3(.38,0,0),0,CANVAS)
-			part(Vector3(x,1.467,1.534),Vector3(.202,.131,.044),tint,Vector3.ZERO,5)
+		# One continuous bolt of canvas. Both faces use the same stripe phase.
+		part(Vector3(0,1.627,1.186),Vector3(3.838,.053,.747),LACQUER,Vector3(.38,0,0),0,CANVAS,19)
+		part(Vector3(0,1.436,1.534),Vector3(3.838,.154,.044),LACQUER,Vector3.ZERO,0,CANVAS,19)
 	if level>=5:
 		part(Vector3(0,2.27,0),Vector3(1.62,.69,.91),"ba5933")
 		sash(Vector3(0,2.36,.46),1.41)
@@ -168,9 +189,18 @@ func packing():
 	if level==6:
 		for side in [-1,1]:
 			var p := Vector3(side*1.434,0,-.391)
-			part(p+Vector3.UP*2.23,Vector3(.857,1.825,.857),"cc8749",Vector3.ZERO,1)
-			for y in [2.38,2.75,3.1]: part(p+Vector3.UP*y,Vector3(.88,.041,.88),SLATE,Vector3.ZERO,1)
-			for i in 5: part(p+Vector3.UP*(3.16+i*.067),Vector3(.98-i*.2,.079,.98-i*.2),PINE,Vector3.ZERO,1)
+			# The water tank's stave finish carries the iron hoops and rivets.
+			part(p+Vector3.UP*2.23,Vector3(.857,1.825,.857),"d89455",Vector3.ZERO,1,1,48)
+			part(p+Vector3.UP*3.13,Vector3(.96,.066,.96),SLATE,Vector3.ZERO,1)
+			part(p+Vector3.UP*3.31,Vector3(1.,.314,1.),PINE,Vector3.ZERO,1,9)
+			part(p+Vector3.UP*3.49,Vector3(.132,.086,.132),BRASS,Vector3.ZERO,1)
+			# A ladder on the track side ends just under the cap.
+			for dx in [-.104,.104]:
+				part(p+Vector3(dx,2.63,.464),Vector3(.029,.99,.029),SLATE,Vector3.ZERO,5)
+			for j in 7:
+				part(p+Vector3(0,2.23+j*.135,.477),Vector3(.227,.019,.02),"c19154",Vector3.ZERO,5)
+			for y in [2.305,3.035]:
+				part(p+Vector3(0,y,.436),Vector3(.232,.031,.08),SLATE,Vector3.ZERO,5)
 
 func stage_house():
 	# Keep the score, instruments and conductor visible below the eaves.
@@ -209,11 +239,18 @@ func stage_house():
 	for side in [-1,1]:
 		strut(Vector3(side*1.13,2.29,1.94),Vector3(side*1.13,2.29,1.29),.075,BRASS)
 	if level==6:
-		for i in 8:
-			var a := i*PI/4
-			var p := Vector3(sin(a)*.444,3.141,cos(a)*.444)
-			part(p,Vector3(.082,.709,.082),IVORY,Vector3.ZERO,1)
+		part(Vector3.UP*2.907,Vector3(1.13,.104,1.13),PINE,Vector3.ZERO,1)
 		for i in 6:
-			var d := 1.278-i*.204
-			part(Vector3(0,3.493+.091*i,0),Vector3(d,.106,d),LACQUER,Vector3.ZERO,1)
-		part(Vector3(0,4.08,0),Vector3.ONE*.29,BRASS,Vector3.ZERO,2)
+			var a := (i+.5)*PI/3
+			var p := Vector3(sin(a)*.47,3.283,cos(a)*.47)
+			part(p,Vector3(.072,.709,.072),IVORY,Vector3.ZERO,1)
+		part(Vector3.UP*3.651,Vector3(1.264,.087,1.264),BRASS,Vector3.ZERO,1)
+		part(Vector3.UP*3.905,Vector3(1.324,.446,1.324),LACQUER,Vector3.ZERO,1,9)
+		part(Vector3.UP*4.144,Vector3.ONE*.207,BRASS,Vector3.ZERO,2)
+		part(PIVOT,Vector3(.059,.933,.059),SLATE,Vector3(0,0,PI/2),1)
+		first_bell = groups[1].size()
+		part(PIVOT-Vector3.UP*.08,Vector3(.168,.173,.168),BRASS,Vector3.ZERO,1)
+		part(PIVOT-Vector3.UP*.205,Vector3(.377,.254,.377),BRASS,Vector3.ZERO,1,9)
+		part(PIVOT-Vector3.UP*.326,Vector3(.395,.034,.395),BRASS,Vector3.ZERO,1)
+		part(PIVOT-Vector3.UP*.362,Vector3(.071,.083,.071),IRON,Vector3.ZERO,1)
+		for i in range(first_bell,groups[1].size()): bell_parts.append(groups[1][i][0])

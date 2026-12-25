@@ -4324,6 +4324,7 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 	if previous<at and journey>=at and journey<leave:
 		if branch==bend_stop:
 			bend_stop.settle(service,evening)
+			if landmarks[2]: landmarks[2].ring()
 			if bend_stop.tram: bend_stop.tram.send()
 			ambience.spring_at(bend_stop.stage,camera.position)
 			desk.actions[3].text = "Silver Bend\n"+("Freight" if branch.car==3 else "Passengers")
@@ -4353,6 +4354,7 @@ func _process(delta):
 		wildflowers.flutter(scenery.valley,delta)
 	if street and street.visiting>=0: street.advance(delta)
 	if bluff: bluff.stand.advance(delta)
+	if landmarks[2] and landmarks[2].swing>0.: landmarks[2].advance_bell(delta)
 	if desk.switch_panel and (desk.switch_panel.ringing or desk.switch_panel.puzzle): desk.switch_panel.advance(delta)
 	if flats:
 		flats.stand.advance(delta)
