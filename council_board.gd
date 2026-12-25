@@ -163,6 +163,7 @@ func sync(ui):
 			for line in h.keys:
 				var gain: String = "+"+c.quantities(c.yield_for(line)) if c.built.size()<9 else c.ENDINGS[c.home]
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]
+				if c.letters.request(c,line-3)>=0: tip = "Stop on gold for "+c.letters.TITLES[line-3].to_lower()
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
 			h.build_now.show()
 			if venue(s)>=0: h.build_now.text = "Build "+s.fair.VENUES[venue(s)]+"    $70"

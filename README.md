@@ -47,6 +47,18 @@ Every other project in each town begins with a job. [Sort cars with Marta](docs/
 
 After nine works, the home town and its most developed neighbour determine a four- or five-leg closing tour. Ties go to the first neighbour you backed. Detours preserve your place. Read the last letter or return to **Station desk** for local stories.
 
+### Platform letters
+
+Once you have a home and have reached Chapter II, open **Platform letters**. The Valley Limited carries stories about a school paper. The Canyon Mail helps light a night clinic. The Orchard Flyer takes musicians and provisions to an orchard concert. Each line has three letters, with new requests after the third and sixth works. Earlier letters wait if you do something else.
+
+Brake on gold at the first stop. The driver waits while you [choose who or what to carry](docs/platform-offer.jpg). The train has room for one extra booking.
+
+- **1** takes a passenger. Press **X** or [click Whistle when the dot enters blue](docs/paper-whistle.jpg).
+- **2** loads fragile freight. Use **↑** to get moving, then **→** to [coast across the entire blue stretch](docs/lamps-coast.jpg). Power up again once the blue bar disappears.
+- **Esc** at the offer leaves the booking for later. During the drive it hands control to the crew.
+
+Brake on gold again at the second platform. A successful booking brings three extra supplies immediately. While the council is building, each future run of that two-stop service also brings one extra unit of the same supply. Passengers bring hands. Freight brings iron on western services and food on the Flyer. Read [past letters](docs/past-letters.jpg) to see the results and each line’s bonus. The council quotes include these repeat deliveries. A missed stop, a missed cue or leaving the drive keeps the base fare and leaves the extra booking available.
+
 ### At the first work site
 
 Before the second departure, **Shift V** opens the work site if the first delivery still has an unmarked freight tag. Try **1** and **2** or the arrow keys, then **Return** to keep a choice. **Esc** leaves the tag blank. You can also use the ordinary freight tag later.

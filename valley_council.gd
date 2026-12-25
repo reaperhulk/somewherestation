@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var letters := preload("res://platform_letters.gd").new()
 var home := -1
 var stock := [0,0,0]
 var built := []
@@ -119,13 +120,13 @@ static func quantities(values: Array) -> String:
 # Quotes and settlement use the identical route calculation. A ticket
 # without a platform call cannot collect supplies from that town.
 func yield_for(line: int) -> Array:
-	var cargo := [0,0,0]
+	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
 	var mask: int = MASK[line]
 	var single := line<3
 	for i in 3:
 		var rank := built.count(i)
 		if mask&(1<<i):
-			cargo[i] = 2 if single else 1
+			cargo[i] += 2 if single else 1
 			if rank>=1 and single: cargo[i] += 1
 			if rank>=2 and not single: cargo[i] += 1
 			if rank>=4: cargo[i] += 1

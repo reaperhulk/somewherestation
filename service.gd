@@ -736,7 +736,9 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
-	if council.home>=0: data.set_value("station","council",council.pack())
+	if council.home>=0:
+		data.set_value("station","council",council.pack())
+		data.set_value("station","platform_letters",council.letters.choices)
 	data.set_value("station","store_orders",store_orders)
 	if churn[0] or churn[1]: data.set_value("station","churn",churn)
 	if meadow.max()>=0: data.set_value("station","meadow",meadow)
@@ -1112,6 +1114,7 @@ func try_restore(path: String) -> int:
 	celebrated = level==4 and data.get_value("station","celebrated",false)==true
 	council = preload("res://valley_council.gd").new()
 	council.restore(self,data.get_value("station","council",[]))
+	council.letters.restore(self,data.get_value("station","platform_letters",[]))
 	sundays = preload("res://one_more_place.gd").new()
 	sundays.restore(self,data.get_value("station","sundays",[]))
 	if sundays.guests.size()==9: packing.chair.restore(self,data.get_value("station","joinery",[]))

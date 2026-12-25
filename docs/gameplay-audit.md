@@ -408,6 +408,18 @@ All 384 simulations finished. Silver Bend consistently takes fewer trips with th
 
 Separate checks exercise a pre-dedication home, damaged council data, actual switches on all six services and the three job interfaces. The route simulations test progression. They cannot establish whether the pacing feels good. In particular, watch how often someone takes the first suggestion without comparing options, whether the first home choice is clear enough and whether the second round offers enough variety.
 
+### A reason to drive both legs
+
+The trip counts above describe the original council simulations using ordinary service. Platform letters introduce a different way to meet a shortage. Choosing the apprentice over the type case on the Valley Limited changes the next letter and shifts future deliveries from iron toward hands. Each decision is local to a particular line. It can change which of the six services best supplies the next work.
+
+The integration test drives all three two-stop trains, skips jobs, misses cues and delivers all nine bookings. It checks that the first platform waits, that a delivery can only pay once, and that letters survive a save and reload. Try the following command on a Linux display with the project imported. It measures one fixed whistle cue in the three graphics presets.
+
+```sh
+godot --audio-driver Dummy --disable-vsync --resolution 960x540 -s tests/platform_letters.gd -- --integration --pictures --profile-platform --view=platform-drive-0 --view=platform-drive-1 --view=platform-drive-2
+```
+
+On Linux with Godot 4.8 and Vulkan llvmpipe this view used 78, 82 and 89 total draws on Eco, Balanced and Ultra. The visible camera took 44 draws in all three cases. Shadow draws rose from 17 to 21 to 28. The corresponding primitive totals were 99,860, 113,782 and 127,508. This is one frame of a two-stop train on the western approach, with no measurement of native Mac frame time.
+
 ## Next playtest
 
 After the first drive, ask a player what will happen if they miss the stop for the band. Watch whether they choose a project for its reward, and whether the next choice feels different after the office opens. The simulations establish reachability. Enjoyment and discoverability still need observation.

@@ -12,6 +12,7 @@ var ui
 var enabled := false
 var board := preload("res://council_board.gd").new()
 var council_button: Button
+var platform_button: Button
 var toggle: Button
 var build_now: Button
 var band: Button
@@ -22,6 +23,8 @@ var target := -1
 
 func build(desk, header, message):
 	ui = desk
+	platform_button = ui.button(header,"Platform letters",ui.open.bind("platform_letters"),ui.GREEN)
+	header.move_child(platform_button,3)
 	council_button = ui.button(header,"Valley council",ui.open.bind("council"),ui.RED)
 	header.move_child(council_button,3)
 	toggle = ui.button(header,"Station desk",flip,ui.GREEN)
@@ -132,6 +135,7 @@ func sync():
 	var available: bool = not ui.game.moving and s.level<4 and not s.done and s.reminder()<0 and s.district.pledge<0 and s.album.selected<0 and s.letters.draft<0 and s.introductions.invited<0 and not s.story_pin
 	var late: bool = s.celebrated and not ui.game.moving and not (s.done&3) and s.district.pledge<0 and s.album.selected<0 and s.parcels.handcar<0 and s.reminder()<0
 	available = available or late
+	platform_button.visible = enabled and late and s.council.home>=0
 	council_button.visible = enabled and available and (late or s.stamps.max()>=2)
 	council_button.text = "Choose home" if s.council.home<0 else "Council    ·    "+s.TOWNS[s.council.home]
 	toggle.visible = available

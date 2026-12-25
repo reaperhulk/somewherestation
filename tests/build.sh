@@ -21,6 +21,7 @@ run_suite driving Driving -- --integration
 run_suite first_drive "First drive" -- --integration
 run_suite chapters Chapter -- --integration
 run_suite council Council -- --integration
+run_suite platform_letters "Platform letters" -- --integration
 run_suite wagon Wagon -- --integration
 run_suite ranch Ranch -- --integration
 run_suite survey Survey -- --integration

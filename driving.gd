@@ -31,6 +31,7 @@ var crane: MailCrane
 var automatic := false
 var second_town := ""
 var second_leg := false
+var booking := preload("res://platform_transfer.gd").new()
 var crew_braking := false
 var waiting := 0.
 var line
@@ -254,6 +255,7 @@ func launch():
 		return
 	if selected==2 or direct<0 or destination!=game.service.TOWNS[direct]: direct = -1
 	line = game.branch_line()
+	if selected==2: booking.offer(self)
 	target = line.stop if line else game.path.get_baked_length()
 	game.desk.controls.hide()
 	scale_line.show()
@@ -440,6 +442,12 @@ func _notification(what):
 		crane.hold(false)
 
 func handle(event):
+	if booking.paused:
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_1,KEY_2: booking.choose(self,event.keycode-KEY_1)
+				KEY_ESCAPE: booking.choose(self,-1)
+		return
 	if peaches:
 		peaches.handle(event)
 		return
@@ -567,6 +575,7 @@ func next_visit() -> String:
 	return "home_note"
 
 func sound_call():
+	booking.whistle()
 	if pennants and flags.calls: pennants.sound(self)
 	else: game.whistle(true)
 
@@ -625,6 +634,7 @@ func advance(delta: float) -> float:
 		cast_seeds.advance(delta)
 		return clock_at(metres)
 	if seed_button.visible and metres>=Cast.END: seed_button.hide()
+	if booking.paused: return line.arrival/line.duration
 	if waiting>0.:
 		waiting = maxf(0.,waiting-delta)
 		if waiting==0.:
@@ -632,7 +642,8 @@ func advance(delta: float) -> float:
 			for i in 3: buttons.get_child(i).disabled = false
 			destination = second_town
 			target = line.second_stop
-			begin_delivery()
+			if booking.kind<0: begin_delivery()
+			booking.sample_leg(self)
 			set_lever(Lever.POWER)
 			scale_line.show()
 			instruments()
@@ -671,12 +682,14 @@ func advance(delta: float) -> float:
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
 	var a: float = [1.65,-.16,-resistance][lever]
+	if second_leg and booking.kind>=0 and booking.progress<booking.END: delta = minf(delta,.1)
 	var next := clampf(speed+a*delta,0.,LIMIT)
 	var changing := (next-speed)/a
 	var before := metres
 	metres += (speed+next)*.5*changing+next*(delta-changing)
 	if dairy: dairy.sample_speed(before,metres,speed,next)
 	speed = next
+	if second_leg and booking.kind>=0: booking.sample_leg(self)
 	if crane:
 		crane.cross(self)
 		if metres>=MailCrane.END+crane.offset():
@@ -726,6 +739,7 @@ func advance(delta: float) -> float:
 					bonus = s.TOWNS[connection.town]+" stamp    •    "+connection.load
 					game.sync_platform()
 			if direct>=0: bonus = s.fair.direct_load(s,direct)
+			if second_leg: bonus = booking.settle(self)
 			if dairy: extra = dairy.deliver(s)
 			var charges: Dictionary = s.register.entries[0].charges
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+TIP
@@ -739,9 +753,11 @@ func advance(delta: float) -> float:
 		if bonus: result = bonus+"    •    +$%d"%TIP+("    •    "+extra if extra else "")
 		if selected==2 and not second_leg:
 			unload(result)
+			if precise and booking.index>=0: booking.pause(self)
 			return end
 		finish()
-		game.stop_report = result
+		game.stop_report = "Smooth stop    +$%d"%TIP if second_leg and bonus else result
+		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		game.desk.instruction.text = game.stop_report
 		return end
 	instruments()
@@ -857,6 +873,7 @@ func instruments():
 	if crane and lever!=Lever.BRAKE: crane.display(self)
 	if destination=="Red Bluff": survey_signal(aim)
 	else: scale_line.signal_kind = -1
+	if booking.index>=0: booking.prompt(self,aim)
 	scale_line.show_stop(left,stop)
 
 func survey_signal(aim: float):
@@ -877,6 +894,7 @@ func survey_signal(aim: float):
 
 class BrakeLine extends Control:
 	var signal_kind := -1
+	var transfer := -1.
 	var left := 0.
 	var stop := 0.
 	func show_stop(remaining: float, braking: float):
@@ -884,6 +902,13 @@ class BrakeLine extends Control:
 		stop = braking
 		queue_redraw()
 	func _draw():
+		if transfer>=0.:
+			var track := size.x-24.
+			const Band = preload("res://platform_transfer.gd")
+			draw_rect(Rect2(12,11,track,6),Color("52726d"))
+			draw_rect(Rect2(12+track*Band.START,3,track*(Band.END-Band.START),22),Color("357ac6"))
+			draw_circle(Vector2(12+track*transfer,14),8,Color("fff1c7"))
+			return
 		var x := size.x*.87
 		var unit := (x-12.)/maxf(19.,left)
 		var y := size.y*.5
