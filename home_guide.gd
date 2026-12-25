@@ -24,6 +24,7 @@ func compare(ui):
 	ui.copy("Choose a town to try its first supply runs. You can compare all three before you commit. Two local projects qualify a town.")
 	for i in 3:
 		var status := "Try this railway" if c.eligible(ui.s,i) else "Preview    •    %d of 2 projects"%ui.s.stamps[i]
+		if ui.s.level<4: status += "    •    "+ui.chapter.board.Early.INVITE[i]
 		var b: Button = ui.button(ui.sheet,c.NAMES[i]+"    /    "+c.HOMES[i]+"\n"+INVITATIONS[i]+"\n"+status,open.bind(ui,i),ui.GREEN if c.eligible(ui.s,i) else ui.INK)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_constant_override("h_separation",18)

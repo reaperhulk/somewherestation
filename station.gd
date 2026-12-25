@@ -606,7 +606,8 @@ func run_mail():
 	update_view()
 
 func run_flyer():
-	if moving or not east or not bend_stop or not service.seeds.ready(service): return
+	if moving or not east or not bend_stop: return
+	if not service.seeds.ready(service) and not desk.chapter.board.Early.flyer(service): return
 	desk.close()
 	if not flyer:
 		flyer = Through.new()
@@ -2122,6 +2123,9 @@ func _unhandled_input(event):
 			if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X]:
 				desk.chapter.board.guide.edit(desk,event.keycode)
 				return
+		if desk.page=="council" and desk.chapter.board.Early.active(service) and event.keycode in range(KEY_1,KEY_7) and not event.alt_pressed:
+			desk.chapter.board.Early.drive(desk,event.keycode-KEY_1)
+			return
 		if desk.page=="council" and desk.sheet.has_node("TourBoard") and event.keycode in [KEY_1,KEY_2,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
 			desk.sheet.get_node("TourBoard").key(event.keycode)
 			return

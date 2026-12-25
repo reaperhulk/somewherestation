@@ -146,10 +146,11 @@ static func quantities(values: Array) -> String:
 func winter_crew(line: int) -> bool:
 	return letters.crew(line) or yard.crew(self,line)
 
-func visit_mask(line: int) -> int:
+func visit_mask(line: int,early := false) -> int:
+	if early and home==2 and line==4: return MASK[line]
 	return MASK[line] if line<3 else troupe.road.credit(self,line)
 
-func yield_for(line: int) -> Array:
+func yield_for(line: int,early := false) -> Array:
 	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
 	if home==1 and market.trees and line in [3,5]:
 		var crates := market.goods(self,market.water,line)
@@ -173,12 +174,12 @@ func yield_for(line: int) -> Array:
 		elif rank>=3 and single: cargo[i] += 1
 		if rank>=5 and not single: cargo[i] += 1
 		if rank>=6: cargo[i] += 1
-		if home==2 and (charge|visit_mask(line))==7: cargo[i] += 4+troupe.bonus(i)
+		if home==2 and (charge|visit_mask(line,early))==7: cargo[i] += 4+troupe.bonus(i)
 	yard.apply(self,line,cargo)
 	plans.apply(line,cargo)
 	return cargo
 
-func arrive(s, train: String, notes: Array):
+func arrive(s, train: String, notes: Array,early := false):
 	var line := LINES.find(train)
 	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
 	if finished():
@@ -205,20 +206,20 @@ func arrive(s, train: String, notes: Array):
 		finale += 1
 		report = ENDINGS[home]+"    "+str(finale)+" / "+str(itinerary().size())
 	else:
-		var gain := yield_for(line)
+		var gain := yield_for(line,early)
 		var receiving := plans.destination(line)
 		var contest := plans.host<0
 		yard.arrive(self,line,notes)
 		plans.arrive(self,line,notes)
 		for i in 3: stock[i] += gain[i]
 		if home==0:
-			if iron.steel(line): charge = 1
+			if iron.steel(line) or (early and line==3 and not charge): charge = 1
 			elif line>=3: charge = 0
 		if home==1:
 			if market.loads(line): charge = 1
 			elif not MASK[line]&2: charge = 0
 		if home==2:
-			charge |= visit_mask(line)
+			charge |= visit_mask(line,early)
 			if charge==7: charge = 0
 		if opening:
 			if not missing(goal()).max(): opening.clear()

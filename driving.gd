@@ -30,6 +30,7 @@ var lever := Lever.POWER
 var junction := false
 var orchard := false
 var fork := false
+var early_flyer := false
 var local_pickup := false
 const FORK := "Valley fork"
 const Booking = preload("res://booking_preview.gd")
@@ -218,6 +219,8 @@ func begin_fork(s):
 	if local_pickup:
 		label.text = "Valley fork    /    Call at a town or brake for one extra pickup."
 		add_key("3    Local pickup\n"+jobs,choose.bind(2),game.desk.RED)
+	early_flyer = game.desk.chapter.board.Early.flyer(s)
+	if early_flyer: add_key("4    Orchard Flyer\nBoth stops",choose.bind(3),game.desk.RED)
 	add_key("Esc    Crew",delegate)
 	game.engine_view()
 	game.update_view()
@@ -233,8 +236,12 @@ func wire_ahead():
 	wire.begin(self,offers)
 
 func choose(index: int):
-	if connection: return
+	if connection or (index==3 and not early_flyer): return
 	selected = index
+	if selected==3:
+		game.desk_sound(preload("res://audio/clack.wav"))
+		label.text = "Orchard Flyer    /    Silver Bend and Cottonwood"
+		return
 	if orchard or fork:
 		game.desk_sound(preload("res://audio/clack.wav"))
 		label.text = "Calling at "+["Silver Bend","Cottonwood","the local flags" if fork else "Silver Bend and Cottonwood"][index]
@@ -255,6 +262,11 @@ func launch():
 		buttons.remove_child(b)
 		b.queue_free()
 	offset_top = -159
+	if fork and selected==3:
+		fork = false
+		orchard = true
+		selected = 2
+		second_town = "Cottonwood"
 	if fork and selected==2:
 		# Third key selects the local here, never a two-leg through train.
 		selected = 0
@@ -569,7 +581,9 @@ func handle(event):
 	elif junction:
 		if event.keycode in [KEY_1,KEY_LEFT]: choose(0)
 		if event.keycode in [KEY_2,KEY_RIGHT]: choose(1)
-		if event.keycode==KEY_4: wire_ahead()
+		if event.keycode==KEY_4:
+			if early_flyer: choose(3)
+			else: wire_ahead()
 		if event.keycode==KEY_3 and (second_town!="" or local_pickup): choose(2)
 	else:
 		match event.keycode:

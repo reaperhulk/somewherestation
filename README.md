@@ -30,6 +30,22 @@ Your partner supplies a permanent [winter switching crew](#winter-freight) on it
 | Cottonwood | Load apples on the Valley Limited or Orchard Flyer | Red Bluff or Silver Bend single |
 | Silver Bend | Bring the crew aboard on the Silver Bend single | Canyon Mail or Orchard Flyer |
 
+### Choose a railway home
+
+Complete two projects in a town to qualify it. [Choose home](docs/early-homes.jpg) lets you rehearse each railway before making a permanent choice. You can wait for a second town to qualify. A freight partner can be your home or a different town.
+
+Before installing the station lamps, open **Home trains** to plan your first works. Keys **1–6** book and drive a train. Each ticket shows which supplies you’ll bring home, any new lamps and the number of project stamps you can earn. Hover to see the passengers and freight. Routes open with the store at Red Bluff, the schoolhouse at Cottonwood and the bandstand at Silver Bend.
+
+| Home | Try this before installing the lamps |
+|---|---|
+| [Red Bluff](docs/early-trains-0.jpg) | Take the Valley Limited with no steel aboard. Follow it with Canyon Mail to bring home four iron and four hands on the second trip. |
+| [Cottonwood](docs/early-trains-1.jpg) | Ride the Orchard Flyer to collect two lamps in one day. At the [valley fork](docs/early-fork.jpg) on a manual booking, **4** calls at both towns. The seed exchange opens later. |
+| [Silver Bend](docs/early-trains-2.jpg) | Pair Canyon Mail with a Cottonwood local in either order. The troupe visits all three towns in two days and earns [four extra of each supply](docs/early-stores-2.jpg). |
+
+The early routes give way to the regular timetable when you install the lamps. You keep your supplies and can start construction after the first night train.
+
+### Expand the station
+
 | Spend | What the valley needs | What changes |
 |---|---|---|
 | $16 for the freight office | The fare alone is enough | [Shunt](docs/town-shunt.jpg) a car to earn $12, or $8 after a move |

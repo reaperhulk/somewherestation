@@ -686,7 +686,7 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		register.pips[pip] = day
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	relay.deliver(self,notes)
-	council.arrive(self,train,notes)
+	council.arrive(self,train,notes,level<4 and not celebrated)
 	if council.home==1:
 		var sale := council.market.arrive(council,council.LINES.find(train),notes)
 		if sale:

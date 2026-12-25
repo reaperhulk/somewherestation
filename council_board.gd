@@ -2,6 +2,7 @@ extends RefCounted
 
 const WORK_YAW := [.33,PI-.29,-.26]
 const WORK_PITCH := [.27,.154,.22]
+const Early = preload("res://early_services.gd")
 var order_town := -1
 var joint := preload("res://joint_service.gd").new()
 var planner := preload("res://works_plan.gd").new()
@@ -59,7 +60,7 @@ func page(ui):
 		return
 	if c.built.size()<9 or c.tour.legacy:
 		ui.heading(c.HOMES[c.home]+"    /    "+s.TOWNS[c.home])
-		ui.copy(c.RULES[c.home])
+		ui.copy(Early.RULES[c.home] if Early.active(s) else c.RULES[c.home])
 	if not c.finished():
 		ui.label(ui.sheet,c.power()+"    •    "+inventory(c) if c.built.size()<9 else "Nine works completed",17,ui.RED,true)
 	if c.finished():
@@ -125,8 +126,8 @@ func page(ui):
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
-		if not s.celebrated:
-			ui.copy("Branch stops already fill your stores. The first night train opens construction and the six council services.")
+		if Early.active(s): Early.board(ui)
+		elif not s.celebrated: ui.copy("Ride the first night train to open construction.")
 		else:
 			if not s.fair.opened:
 				ui.button(ui.sheet,"Open the fair to start the second round" if c.needs_fair(s) else "Prepare the valley fair    /    Required after three works",ui.open.bind("town"),ui.RED if c.needs_fair(s) else ui.INK)

@@ -130,7 +130,7 @@ func suggest(ui, train: String) -> int:
 func fares(ui, train: String) -> Array:
 	var s = ui.s
 	if s.album.selected>=0 and train!="local": return []
-	var trip := {"done":7,"level":s.level,"stamps":s.stamps,"album":s.album,"seeds":s.seeds,
+	var trip := {"done":7,"council":s.council,"level":s.level,"stamps":s.stamps,"album":s.album,"seeds":s.seeds,
 		"celebrated":s.celebrated,"district":s.district,"juniper":s.juniper,
 		"parcels":s.parcels,"bluff_street":s.bluff_street}
 	var scores := {}

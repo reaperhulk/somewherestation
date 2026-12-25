@@ -332,7 +332,7 @@ func stops(s, flats: bool) -> Dictionary:
 		choices["east"] = ("Freight" if s.manifest[1]==1 else "Passengers")+" at Cottonwood School"
 	if s.juniper.booking(s)>=0: choices["halt"] = "Coach stop at the picnic platform"
 	if Limited.mail_ready(s): choices["canyon"] = "Red Bluff, then Silver Bend"
-	if s.seeds.ready(s): choices["flyer"] = "Silver Bend, then Cottonwood"
+	if s.seeds.ready(s) or preload("res://early_services.gd").flyer(s): choices["flyer"] = "Silver Bend, then Cottonwood"
 	if flats and East.eligible(s): choices["flats"] = "Water at Cider Flats, then Cottonwood"
 	if Limited.eligible(s): choices["limited"] = "Red Bluff, then Cottonwood"
 	return choices
