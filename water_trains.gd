@@ -219,7 +219,7 @@ func page(ui):
 	if job<0:
 		ui.heading("Summer water trains    /    %d of 3"%served.size())
 		ui.copy("Each work adds one barrel of storage. Finish in the fewest trains for gold and $2 extra per freight booking.")
-		ui.copy("The first town earns a metered local and $5 on freight bookings. Later towns earn $2 each." if not served else NAMES[served[0]]+" keeps the metered local. It can move just one barrel to or from the depot.")
+		ui.copy("The first town gets a metered local and $5 per freight booking. Others earn $2. Pick a town besides "+NAMES[c.outings.sponsor]+" to open a second autumn mail departure." if not served else NAMES[served[0]]+" keeps the metered local. It can move just one barrel to or from the depot.")
 		for i in 3:
 			var title: String = JOBS[i]+"    /    "+NAMES[i]+"    •    %d barrels"%(BASE[i]+c.built.count(i))
 			ui.copy(LETTERS[i] if i in served else REQUESTS[i])

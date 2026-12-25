@@ -185,7 +185,7 @@ func page(ui):
 		ui.heading("Spring excursions    /    %d of 3"%count())
 		ui.copy("Take nine groups on two-stop outings. Match the minimum train count to earn a gold ticket and another $2 per booking.")
 		if sponsor<0:
-			ui.copy("Your first host keeps a second coach on its locals and earns $4 extra per passenger booking. The other hosts earn $2 each.")
+			ui.copy("Your first host gets a second local coach, $4 per passenger booking and an autumn mail departure from the depot. Others earn $2.")
 		else:
 			ui.copy(c.NAMES[sponsor]+" keeps the extra coach. Base bonuses are $4 here and $2 at other hosts.")
 		for i in 3:

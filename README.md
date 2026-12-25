@@ -105,6 +105,20 @@ Choose **Drive** to run a train. At the depot, look for **Next in plan**. When b
 
 Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
+### Autumn mail
+
+Finish all three summer water jobs to open **Council → Autumn mail**. Carry Marta’s night roster, Inés’s seed catalogue and Mr. Bell’s playbill. Each [first job](docs/mail-jobs.jpg) shows the minimum number of trains for all three relays if you put the night office there. You can make a different choice on a new railway.
+
+* The first spring host and first summer water town each send mail out from the depot. Backing the same town twice gives you just one way out. Every town can return a bag to the depot.
+* Freight crews on the first two winter branches carry bags both ways. Other through services carry mail in one direction around the valley, from Red Bluff to Cottonwood to Silver Bend to Red Bluff. The arrows apply to the bag. Trains still return to the station.
+* Each relay visits one workplace from each round of construction for signatures, then the requesting town. The order you built in determines which towns sign. Consecutive signatures at one town require leaving and coming back.
+
+On the [mail chart](docs/mail-start.jpg), start at the gold station. Choose a train with **1–3** or click its destination. Each booked leg stamps its line and can collect the next signature on arrival. The bag advances when the train takes the correct branch. Taking another train leaves it in place. **H** highlights a shortest next leg from your current position. Collect all six stamps and four signatures, then bring the bag home. Detours are fine.
+
+The first town you finish keeps the [night office](docs/mail-relay.jpg). On the other two jobs it stamps its own local whenever the bag arrives, even on a through train. Through bookings linking the office with another finished town pay $4 extra, plus $2 for each end that earned gold. Finish in the minimum number of trains for gold. [Replay](docs/mail-finish.jpg) under the original rules to improve a record without moving the office.
+
+The Linux integration test checks 162 seasonal orders on one nine-work layout. The shortest three-job schedules on that layout range from 24 to 32 trains. This range can change with other construction orders.
+
 ### Summer water trains
 
 Finish all three winter deliveries and one spring outing. Open **Council → Summer water trains** and choose [a town to supply](docs/summer-jobs.jpg). Each job starts with thirteen barrels at the depot. Red Bluff can hold four, Cottonwood five and Silver Bend seven, plus one barrel for each workplace you opened there. The requests depend on the order you built in and the towns already served.

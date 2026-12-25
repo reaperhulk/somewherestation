@@ -65,7 +65,11 @@ func page(ui):
 		ui.button(seasons,"Winter freight    /    "+(c.winter.TARGETS[c.winter.job] if c.winter.job>=0 else "%d of 3 supplied"%c.winter.supplied.size()),ui.open.bind("winter")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(seasons,"Spring excursions    /    %d of 3"%c.outings.count(),ui.open.bind("excursions"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if c.water.available(c):
-			ui.button(ui.sheet,"Summer water trains    /    %d of 3"%c.water.served.size(),ui.open.bind("water_trains"))
+			var late := HBoxContainer.new()
+			ui.sheet.add_child(late)
+			ui.button(late,"Summer water trains    /    %d of 3"%c.water.served.size(),ui.open.bind("water_trains")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if c.mail.unlocked(c):
+				ui.button(late,"Autumn mail    /    %d of 3"%c.mail.delivered.size(),ui.open.bind("autumn_mail"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif c.winter.supplied.size()==3:
 			ui.copy("Finish one spring outing to open summer water trains.")
 		if c.tour.record:
@@ -235,6 +239,12 @@ func sync(ui):
 				ui.left.text = "Summer water    /    %d of 3"%c.water.served.size()
 				captions[0] = "Summer water trains\nChoose a town to supply" if c.water.job<0 else c.water.JOBS[c.water.job]+"\nPlan a water transfer"
 				if c.water.served.size()==3 and c.water.job<0: captions[0] = "Summer water trains\nRead the three replies"
+			if c.mail.unlocked(c) and c.water.job<0 and not c.winter.plan:
+				var post = c.mail
+				h.keys = [-8,-1]
+				ui.left.text = "Autumn mail    /    %d of 3"%post.delivered.size()
+				captions = ["Autumn mail\n"+("Read the replies or replay" if post.delivered.size()==3 else "Choose a mail relay"),"Valley council\nRevisit the seasons"]
+				if post.job>=0: captions[0] = post.JOBS[post.job]+"\nBag at "+post.NAMES[post.state&3]
 			if outing.host>=0 and not c.winter.plan:
 				h.keys = [-6,-1]
 				ui.left.text = "%d trains run"%outing.history.size()
@@ -302,6 +312,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-8: ui.open("autumn_mail")
 	elif line==-7: ui.open("water_trains")
 	elif line==-6: ui.open("excursions")
 	elif line==-5: ui.open("winter")

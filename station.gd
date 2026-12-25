@@ -1978,6 +1978,9 @@ func _unhandled_input(event):
 	if desk.guide.handle(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_H,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.mail.key(desk,event.keycode)
+			return
 		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.water.key(desk,event.keycode)
 			return

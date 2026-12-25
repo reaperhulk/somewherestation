@@ -192,7 +192,7 @@ func page(ui):
 		else: ui.copy("Finish the last delivery to earn $5 extra between the last town and either express stop.")
 	else:
 		ui.copy("Choose who gets a new loading crew first. Sort all three sidings for each delivery. The first two towns will swap two wagons at a time on the last job.")
-		ui.copy("Freight to a supplied town pays $2 extra. Your first two towns form a permanent express. Book them together for $8 extra instead.")
+		ui.copy("Supplied towns earn $2. The first two form an $8 express and carry autumn mail in both directions.")
 	for i in supplied:
 		ui.label(ui.sheet,c.NAMES[i]+"    •    "+TARGETS[i],17,ui.GREEN,true)
 		ui.copy(LETTERS[i])

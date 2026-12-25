@@ -1,0 +1,202 @@
+extends RefCounted
+
+const NAMES := ["Red Bluff","Cottonwood","Silver Bend","Depot"]
+const JOBS := ["The night shift","Orchard catalogue","A touring bill"]
+const REQUESTS := [
+	"Marta needs signatures for a night crew. Take her roster over every line before it goes to press.",
+	"Inés is collecting seed orders. Each conductor wants a copy for the families on his line.",
+	"Mr. Bell wants a full house. Carry his playbill on every train and gather the players’ signatures."
+]
+const REPLIES := [
+	"Marta hung a second lamp in the shop. The new hands can read their names from the platform.",
+	"Inés kept the envelopes. By spring each one will hold a different kind of seed.",
+	"Mr. Bell printed the conductors’ names on the bill. They take their bows from the aisle."
+]
+const DEPOT := 3
+# Low two bits hold the bag location, then six stamps, then signature count.
+const START := 3
+const END := (4<<8)|255
+var delivered := []
+var best := [0,0,0]
+var gold := [false,false,false]
+var job := -1
+var state := START
+var runs := 0
+var target := 0
+var signatures := []
+var office := -1
+var routes := []
+var pending := -1
+var hint := -1
+
+func unlocked(c) -> bool:
+	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
+
+func prepare(c,town: int):
+	job = town
+	state = START
+	runs = 0
+	pending = -1
+	hint = -1
+	office = delivered[0] if delivered and delivered[0]!=town else -1
+	signatures = []
+	# One workplace from each building round, then the requesting town.
+	for round_index in 3: signatures.append(c.built[3*round_index+(town+round_index)%3])
+	signatures.append(town)
+	routes = [[],[],[],[]]
+	for a in 4:
+		for b in 4:
+			if a==b: continue
+			if a==DEPOT and b not in [c.water.served[0],c.outings.sponsor]: continue
+			if a!=DEPOT and b!=DEPOT and b!=(a+1)%3 and c.winter.supplied[2] in [a,b]: continue
+			var line: int = c.MASK.find(((1<<a)|(1<<b))&7)
+			routes[a].append([b,line])
+	target = search(START)[0]
+
+func step(at: int,edge: Array) -> int:
+	var town: int = edge[0]
+	var stamp: int = 1<<(2+edge[1])
+	if town==office: stamp |= 1<<(2+town)
+	var next := (at & ~3)|town|stamp
+	var index := at>>8
+	if index<4 and signatures[index]==town: next += 256
+	return next
+
+# A state has at most three outgoing services. Keep the first train on
+# each shortest path so detours can still get a useful suggestion.
+func search(start: int,goal := END) -> Array:
+	if start==goal: return [0,-1]
+	var seen := {start:true}
+	var queue := [[start,0,-1]]
+	for item in queue:
+		if item[0]==END: continue
+		for edge in routes[item[0]&3]:
+			var next := step(item[0],edge)
+			if seen.has(next): continue
+			var first: int = edge[1] if item[2]<0 else item[2]
+			if next==goal: return [item[1]+1,first]
+			seen[next] = true
+			queue.append([next,item[1]+1,first])
+	return [-1,-1]
+
+func forecast(c,town: int) -> int:
+	var trial = get_script().new()
+	trial.delivered = [town]
+	var total := 0
+	for i in 3:
+		trial.prepare(c,i)
+		total += trial.target
+	return total
+
+func fee(a: int,b: int) -> int:
+	if not delivered or a==b or delivered.front() not in [a,b]: return 0
+	var other: int = b if a==delivered.front() else a
+	if other not in delivered: return 0
+	return 4+2*int(gold[delivered.front()])+2*int(gold[other])
+
+func pack() -> Array:
+	return [delivered,best,job,state,runs]
+
+func restore(c,data: Variant):
+	if not unlocked(c) or not data is Array or data.size()!=5: return
+	if not data[0] is Array or data[0].size()>3 or not data[1] is Array or data[1].size()!=3: return
+	var check = get_script().new()
+	for town in data[0]:
+		if not town is int or town not in range(3) or town in check.delivered: return
+		check.delivered.append(town)
+	for town in 3:
+		var score = data[1][town]
+		if not score is int: return
+		if town not in check.delivered:
+			if score!=0: return
+			continue
+		check.prepare(c,town)
+		if score<check.target: return
+		check.gold[town] = score==check.target
+	delivered = check.delivered
+	best = data[1].duplicate()
+	gold = check.gold
+	if not data[2] is int or data[2] not in range(3): return
+	if not data[3] is int or data[3]<START or data[3]>=END or not data[4] is int or data[4]<0: return
+	check.prepare(c,data[2])
+	var distance: int = check.search(START,data[3])[0]
+	if distance<0 or distance>data[4]: return
+	prepare(c,data[2])
+	state = data[3]
+	runs = data[4]
+
+func arrive(c,line: int,notes: Array):
+	if job<0 or pending<0: return
+	var booked := pending
+	pending = -1
+	if line!=booked: return
+	for edge in routes[state&3]:
+		if edge[1]!=line: continue
+		state = step(state,edge)
+		runs += 1
+		hint = -1
+		c.report = "Mail at "+NAMES[state&3]+"    •    %d/4 signed"%(state>>8)
+		if state==END:
+			if job not in delivered: delivered.append(job)
+			if not best[job] or best[job]>runs: best[job] = runs
+			gold[job] = best[job]==target
+			c.report = JOBS[job]+"    •    %d trains"%runs+("    •    Gold" if runs==target else "")
+			if job==delivered[0]: c.report += "    •    Night office at "+NAMES[job]
+			notes.append(REPLIES[job])
+			job = -1
+			state = START
+			runs = 0
+		notes.append(c.report)
+		return
+
+func start(ui,town: int):
+	var c = ui.s.council
+	if job>=0 or not c.finished() or not unlocked(c) or town not in range(3): return
+	prepare(c,town)
+	ui.game.store_progress()
+	ui.open("autumn_mail")
+
+func key(ui,code: int):
+	if job<0: return
+	if code==KEY_H:
+		hint = search(state)[1]
+		ui.open("autumn_mail")
+		return
+	var i := code-KEY_1
+	if i<0 or i>=routes[state&3].size() or ui.s.done&3: return
+	pending = routes[state&3][i][1]
+	ui.chapter.board.choose(ui,pending)
+	if not ui.game.driver: pending = -1
+
+func page(ui):
+	var c = ui.s.council
+	ui.sheet.add_theme_constant_override("separation",5)
+	if job<0:
+		ui.heading("Autumn mail    /    %d of 3"%delivered.size())
+		ui.copy("Your first town opens a night office. Arrive there on any line to collect its local stamp on the other two jobs." if not delivered else NAMES[delivered[0]]+" stamps its local on any arrival. Replay the first job under its original rules.")
+		ui.copy("Through bookings between the office and a finished town earn $4 plus $2 per gold end. Totals show the shortest three-job route." if not delivered else "Through bookings from the office to a finished town earn $4 plus $2 per gold end.")
+		for town in 3:
+			ui.copy(REPLIES[town] if best[town] else REQUESTS[town])
+			var title: String = NAMES[town]+"    /    "+JOBS[town]
+			if not delivered: title += "    •    %d trains total"%forecast(c,town)
+			if best[town]: title += "    •    Replay    /    Best %d"%best[town]+("    •    Gold" if gold[town] else "")
+			ui.button(ui.sheet,title,start.bind(ui,town),ui.INK if best[town] else ui.GREEN)
+	else:
+		ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
+		ui.copy("Follow the arrows. Ride all six lines, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
+		ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Winter express both ways",16,ui.RED,true)
+		var chart := preload("res://mail_chart.gd").new()
+		chart.mail = self
+		ui.sheet.add_child(chart)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		var i := 0
+		for edge in routes[state&3]:
+			var line: int = edge[1]
+			var title := "%d    To %s\n%s"%[i+1,NAMES[edge[0]],c.NAMES[line]+" local" if line<3 else c.NAMES[line]]
+			var b: Button = ui.button(row,title,key.bind(ui,KEY_1+i),ui.RED if hint==line else ui.GREEN)
+			if line==hint: b.name = "MailHint"
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			i += 1
+		ui.button(ui.sheet,"H    Suggest a train" if hint<0 else "Suggested    /    "+c.NAMES[hint],key.bind(ui,KEY_H),ui.INK)
+	ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
