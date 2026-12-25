@@ -40,6 +40,52 @@ func complete(ui):
 	ui.game.update_view()
 	ui.game.store_progress()
 
+func replay(ui):
+	var c = ui.s.council
+	if not c.finished(): return
+	c.tour.restart()
+	c.finale = 0
+	c.report = "Return engagement"
+	ui.game.store_progress()
+	ui.open("council")
+
+func timetable(ui,c):
+	var t = c.tour
+	t.prepare(c)
+	ui.heading(c.ENDINGS[c.home])
+	ui.copy("Guests ride in the order their works opened. Freight starts at "+c.NAMES[t.queues[1][0][1]]+", your leading supplier. Choose either highlighted stop. Each match adds $1 per paid train after the tour.")
+	for kind in 2:
+		var n: int = t.cursor[kind]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",5)
+		ui.sheet.add_child(row)
+		var label = ui.label(row,["Coach","Freight"][kind],17,ui.INK,true)
+		label.custom_minimum_size.x = 82
+		for i in 9:
+			var call: Array = t.queues[kind][i]
+			var panel = ui.panel(row,"e1c99c" if i<n else (ui.RED if i==n else ui.GREEN),6)
+			var stop = ui.label(panel,"✓" if i<n else t.ABBR[call[0]],15,ui.INK if i<n else ui.CREAM)
+			stop.custom_minimum_size.x = 62
+			stop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			panel.tooltip_text = c.WORKS[call[1]][call[2]]+"   /   "+t.load_name(kind,i)
+	ui.label(ui.sheet,"%d departures    •    %d shared    •    Best possible finish in %d more"%[t.runs.size(),t.cursor[0]+t.cursor[1]-t.runs.size(),t.remaining(t.cursor)],17,ui.GREEN,true)
+	if t.options(t.cursor).size()==2:
+		var tip = ui.button(ui.sheet,"Ask the dispatcher for a hint",show_advice.bind(ui),ui.INK)
+		tip.name = "Advice"
+	for line in t.choices(c):
+		ui.button(ui.sheet,"Drive "+c.NAMES[line]+"    /    "+t.cargo(line)+"    •    "+t.hint(line),choose.bind(ui,line),ui.RED if line==t.next(t.cursor,0) else ui.GREEN)
+
+func show_advice(ui):
+	var c = ui.s.council
+	var t = c.tour
+	var line: int = t.recommended()
+	var other: int = t.options(t.cursor).front()
+	if other==line: other = t.options(t.cursor).back()
+	var extra: int = 1+t.remaining(t.advance(t.cursor,other))-t.remaining(t.cursor)
+	var tip = ui.sheet.get_node("Advice")
+	tip.text = "Either train can still match the shortest route." if extra==0 else "Take "+c.NAMES[line]+" first to save one departure."
+	tip.disabled = true
+
 func page(ui):
 	var s = ui.s
 	var c = s.council
@@ -55,20 +101,27 @@ func page(ui):
 			ui.copy(c.RULES[i])
 		ui.button(ui.sheet,"Decide later",cancel.bind(ui),ui.INK)
 		return
-	ui.heading(c.HOMES[c.home]+"    /    "+s.TOWNS[c.home])
-	ui.copy(c.RULES[c.home])
+	if c.built.size()<9 or c.tour.legacy:
+		ui.heading(c.HOMES[c.home]+"    /    "+s.TOWNS[c.home])
+		ui.copy(c.RULES[c.home])
 	ui.label(ui.sheet,c.power()+"    •    "+inventory(c) if c.built.size()<9 else "Nine works completed",17,ui.RED,true)
 	if c.finished():
 		ui.heading(c.ENDINGS[c.home])
 		ui.copy(c.FINISH[c.home])
+		ui.copy(c.tour.letter(c))
 		ui.copy("Day %d    •    Nine works built    •    The railway remains open for town stories and excursions."%s.day)
+		if c.tour.record:
+			ui.copy("This tour took %d trains. Your record of %d shared runs earns +$%d per paid train. The shortest route takes %d departures."%[c.finale,c.tour.bonus(),c.tour.bonus(),c.tour.remaining([0,0])])
+		ui.button(ui.sheet,"Run another tour    /    Keep your works and best bonus",replay.bind(ui),ui.RED)
+	elif c.built.size()==9 and not c.tour.legacy:
+		timetable(ui,c)
 	elif c.built.size()==9:
 		var stages := []
 		for line in c.itinerary(): stages.append(c.NAMES[line])
 		ui.copy(c.ENDINGS[c.home]+"    /    "+" → ".join(stages))
 		line_button(ui,ui.sheet,c.itinerary()[c.finale])
 	else:
-		ui.copy("Choose two neighbouring works, then build at home. Each site keeps its own upgrades. The partner with the most works shapes your closing tour.")
+		ui.copy("Build twice away, then once at home. Your opening order sets the guest list. Your biggest partner sends freight first.")
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)
@@ -166,6 +219,11 @@ func sync(ui):
 		else:
 			captions.clear()
 			for line in h.keys:
+				if c.built.size()==9 and not c.tour.legacy:
+					var t = c.tour
+					var kind := "Shared train" if h.keys.size()==1 else ("Coach" if line==t.next(t.cursor,0) else "Freight")
+					captions.append("Drive "+c.NAMES[line]+"    /    "+kind+"\n"+t.cargo(line)+"\n"+t.hint(line))
+					continue
 				var gain: String = "+"+c.quantities(c.yield_for(line)) if c.built.size()<9 else c.ENDINGS[c.home]
 				var tip: String = c.power() if c.built.size()<9 else "Leg %d of %d    •    Other trains keep your place"%[c.finale+1,c.itinerary().size()]
 				if c.troupe.needs(c,line): tip = "Bring "+c.troupe.PEOPLE[line*2]+" and "+c.troupe.PEOPLE[line*2+1]+" aboard"
@@ -177,6 +235,9 @@ func sync(ui):
 			elif c.needs_fair(s): h.build_now.text = "Valley fair    /    %d of 6 guests"%(s.fair.guests[0]+s.fair.guests[1]+s.fair.guests[2])
 			elif c.built.size()<9:
 				h.build_now.text = "%d / 9    •    %s    /    %s"%[c.built.size(),c.name_for(c.goal()),c.quantities(c.missing(c.goal()))]
+			elif not c.tour.legacy:
+				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor
+				h.build_now.text = "Tour timetable"
 			else: h.build_now.text = "Closing tour    /    %d of %d"%[c.finale,c.itinerary().size()]
 	for i in 2:
 		h.shunts[i].hide()

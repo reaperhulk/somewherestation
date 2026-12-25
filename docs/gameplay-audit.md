@@ -425,3 +425,19 @@ On Linux with Godot 4.8 and Vulkan llvmpipe this view used 78, 82 and 89 total d
 After the first drive, ask a player what will happen if they miss the stop for the band. Watch whether they choose a project for its reward, and whether the next choice feels different after the office opens. The simulations establish reachability. Enjoyment and discoverability still need observation.
 
 Give a new player a fresh railway and no instructions. Watch where they look after the first office opens. Can they predict what a branch will change, use the turnout, and point to the result when they return? After the third run, ask which town they want to visit and why. Repeat with a day-ten save and ask them to resume one story without a shortcut list. Record wrong turns and voluntary detours. If the answer is always “the highest number,” revisit the jobs and their consequences before adding another reward track.
+
+### Two timetables for nine works
+
+The original closing tour asked for the next prescribed train. Now the player chooses whether to move guests or freight first, with a reason to look ahead. A shared departure pays a permanent dollar on subsequent paid trips after completion. Only the best completed tour counts. The dispatcher can find the shortest remaining plan at any point. Neither button is sorted by that answer.
+
+A Linux simulation repeated all 64 investment orders per home with the same opening, save point and policies used above. In the closing tour, the first choice follows the coach whenever possible. Both policies skipped the optional letters and stage shows.
+
+| Home | First choice throughout | More detours |
+|---|---:|---:|
+| Red Bluff | 54–60 trips | 60–68 trips |
+| Cottonwood | 54–59 trips | 61–71 trips |
+| Silver Bend | 47–52 trips | 51–59 trips |
+
+All 384 runs finished. These are observed ranges for two policies. They do not measure play time or the shortest campaign. The separate closing tour test finds 192 distinct combinations of home and guest timetable. With optimal sharing the finale itself takes 10–13 trips. Every partner can write four different letters, one for each depth of development from three to six works.
+
+Watch whether players notice the matching stops before reaching the first shared run. A second question is whether the late cash bonus is useful once the player has funded the nine works. Neither question can be answered by automated play.

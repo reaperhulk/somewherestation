@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var tour := preload("res://closing_tour.gd").new()
 var troupe := preload("res://traveling_company.gd").new()
 var letters := preload("res://platform_letters.gd").new()
 var home := -1
@@ -99,7 +100,7 @@ func itinerary() -> Array:
 	return [partner,other,2,5,2]
 
 func finished() -> bool:
-	return built.size()==9 and finale>=itinerary().size()
+	return built.size()==9 and (finale>=itinerary().size() if tour.legacy else tour.cursor==[9,9])
 
 func power() -> String:
 	match home:
@@ -145,6 +146,11 @@ func arrive(s, train: String, notes: Array):
 	if home<0 or finished(): return
 	if line<0: return
 	if built.size()==9:
+		if not tour.legacy:
+			if tour.arrive(self,line):
+				finale = tour.runs.size()
+				notes.append(report)
+			return
 		if line!=itinerary()[finale]: return
 		finale += 1
 		report = ENDINGS[home]+"    "+str(finale)+" / "+str(itinerary().size())
@@ -217,7 +223,9 @@ func score(s,line: int) -> int:
 	return value
 
 func suggestions(s) -> Array:
-	if built.size()==9: return [] if finished() else [itinerary()[finale]]
+	if built.size()==9:
+		if finished(): return []
+		return [itinerary()[finale]] if tour.legacy else tour.choices(self)
 	var ranks := []
 	for i in 6: ranks.append(score(s,i))
 	var first := ranks.find(ranks.max())

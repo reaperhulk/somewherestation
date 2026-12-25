@@ -1,0 +1,148 @@
+extends RefCounted
+
+const GUESTS := [
+	["Smiths","Apprentices","Bridge crew","Porters","Engine fitters","Brokers"],
+	["Packers","Ice cutters","School gardeners","Fruit buyers","Seed keepers","Millers"],
+	["Track hands","Puppeteers","Chorus","Choir pupils","Touring players","Stage crew"]
+]
+const FREIGHT := [
+	["Forge tongs","Training dies","Bridge pins","Station clocks","Driving rods","Assay scales"],
+	["Apple crates","Ice blocks","Seedlings","Peach baskets","Seed envelopes","Sacks of flour"],
+	["Work gloves","Painted scenery","Footlights","Songbooks","Costume trunks","Velvet curtains"]
+]
+# The strongest outside town has at least three works. Each new one
+# changes what that town can send to the dedication.
+const LETTERS := [
+	["From the viaduct we could see every carriage. We counted them twice, just to keep the children on the bridge a little longer.",
+	"The porters at the western terminal saved the first brass luggage check for you. It bears the number one.",
+	"We sent our first engine out of the works this morning. Look under the cab window for your initials.",
+	"The exchange has a new board for departures. The first line still reads Somewhere Station, in Marta’s hand."],
+	["The school garden sent its first basket of peas. The children shelled half on the train and ate the other half.",
+	"Our peaches reached the platform with the morning dew still on them. The first crate is for the night crew.",
+	"Inside this envelope are seeds from every orchard on the line. Leave a patch of ground beside the depot for us.",
+	"The miller kept a sack of flour from the first grinding. By dawn it will be bread for every crew in the valley."],
+	["We left the opera house doors wide open. The people waiting for the late train heard every note.",
+	"The smallest pupil taught the choir to sing the sound of your brakes. Ask for it when you come back.",
+	"At the players’ hotel we kept a room above the platform. From its window you can see all the way home.",
+	"We painted the whole railway on the theatre curtain. At the first whistle the audience stood up and waved."]
+]
+
+func letter(c) -> String:
+	prepare(c)
+	var town: int = queues[1][0][1]
+	return "“"+LETTERS[town][c.built.count(town)-3]+"”    — "+["Marta","Inés","Mr. Bell"][town]+", "+c.NAMES[town]
+
+const ABBR := ["Bluff","C’wood","Bend","Limited","Canyon","Flyer"]
+var legacy := false
+var queues := [[],[]]
+var cursor := [0,0]
+var runs := []
+var record := []
+var costs := {}
+
+func prepare(c):
+	if queues[0] or c.built.size()!=9: return
+	var first: int = c.built[0]
+	var partner: int = first if c.built.count(first)>=3 else 3-c.home-first
+	var lots := [[],[],[]]
+	for town in c.built:
+		var rank: int = lots[town].size()
+		var peer: int = partner if town==c.home else c.home
+		var line: int = town if rank%2==0 else c.MASK.find((1<<town)|(1<<peer))
+		var call := [line,town,rank]
+		queues[0].append(call)
+		lots[town].append(call)
+	# Collect the full consignments of the principal supplier first.
+	# Save the last home delivery for the celebration.
+	queues[1] = lots[partner]+lots[c.home].slice(0,2)+lots[3-c.home-partner]+[lots[c.home].back()]
+
+func next(at: Array,kind: int) -> int:
+	return queues[kind][at[kind]][0] if at[kind]<9 else -1
+
+func advance(at: Array,line: int) -> Array:
+	return [at[0]+int(next(at,0)==line),at[1]+int(next(at,1)==line)]
+
+func options(at: Array) -> Array:
+	var lines := []
+	for i in 2:
+		var line := next(at,i)
+		if line>=0 and line not in lines: lines.append(line)
+	return lines
+
+# Minimum remaining departures over the two ordered lists.
+func remaining(at: Array) -> int:
+	if at==[9,9]: return 0
+	var key: int = at[0]*10+at[1]
+	if not costs.has(key):
+		var best := 19
+		for line in options(at): best = mini(best,1+remaining(advance(at,line)))
+		costs[key] = best
+	return costs[key]
+
+func choices(c) -> Array:
+	prepare(c)
+	return options(cursor)
+
+func recommended() -> int:
+	var lines := options(cursor)
+	if lines.size()==2 and remaining(advance(cursor,lines[1]))<remaining(advance(cursor,lines[0])):
+		return lines[1]
+	return lines[0]
+
+func load_name(kind: int,at: int) -> String:
+	var call: Array = queues[kind][at]
+	return (GUESTS if kind==0 else FREIGHT)[call[1]][call[2]]
+
+func cargo(line: int) -> String:
+	var parts := []
+	for kind in 2:
+		if next(cursor,kind)==line: parts.append(load_name(kind,cursor[kind]))
+	return "  +  ".join(parts)
+
+func hint(line: int) -> String:
+	if options(cursor).size()==1: return "Together    •    One train serves both"
+	var then := advance(cursor,line)
+	if options(then).size()==1: return "Next    •    Share the "+ABBR[next(then,0)]+" train"
+	return "Then "+ABBR[next(then,0)]+" or "+ABBR[next(then,1)]
+
+func arrive(c,line: int) -> bool:
+	if line not in choices(c): return false
+	c.report = cargo(line)+" arrived"
+	cursor = advance(cursor,line)
+	runs.append(line)
+	if cursor==[9,9]:
+		if record.is_empty() or runs.size()<record.size(): record = runs.duplicate()
+		c.report = c.ENDINGS[c.home]+"    •    "+str(18-runs.size())+" shared trains"
+	return true
+
+func restart():
+	legacy = false
+	runs.clear()
+	cursor = [0,0]
+
+func bonus() -> int:
+	return 0 if not record else 18-record.size()
+
+func replay(history: Variant) -> Array:
+	if not history is Array or history.size()>18: return []
+	var at := [0,0]
+	for line in history:
+		if not line is int or line not in options(at): return []
+		at = advance(at,line)
+	return at
+
+func restore(c,data: Variant):
+	if c.built.size()!=9: return
+	prepare(c)
+	if not data is Array or data.size()!=2:
+		legacy = data==null and c.finale>0
+		return
+	var at := replay(data[0])
+	if not at or replay(data[1]) not in [[0,0],[9,9]]:
+		c.finale = 0
+		return
+	cursor = at
+	runs = data[0].duplicate()
+	record = data[1].duplicate()
+	if cursor==[9,9] and (not record or runs.size()<record.size()): record = runs.duplicate()
+	c.finale = runs.size()

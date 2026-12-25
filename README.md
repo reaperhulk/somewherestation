@@ -45,7 +45,13 @@ Each round funds two projects outside your home, then one at home. Concentrate b
 
 Every other project in each town begins with a job. [Sort cars with Marta](docs/forge-shunt.jpg), [turn the irrigation gates with Inés](docs/nursery.jpg) or [arrange Mr. Bell’s concert](docs/set-playbill.jpg). Choose by number or click. **H** suggests a move and **Z** undoes it. **Later** puts the supplies back at your disposal. Only the final build spends them. [Brass emblems](docs/valley-crests.jpg) mark each town’s works on Main Street. Open **Works ledger** to read what people did with the investment.
 
-After nine works, the home town and its most developed neighbour determine a four- or five-leg closing tour. Ties go to the first neighbour you backed. Detours preserve your place. Read the last letter or return to **Station desk** for local stories.
+### The closing tour
+
+After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach picks up guests in the order their works opened. Freight starts with your most developed neighbour. Ties go to the first neighbour you backed. The first two home loads follow, then the other neighbour’s goods. The last home delivery is for the celebration. Hover over any ticket to see which workplace sent it.
+
+Drive either highlighted service. When both rows need the same train, [one departure carries both](docs/shared-run.jpg). Look a few places ahead to set up the next match. Ask the dispatcher for a hint to stay on the shortest route. Detours leave your place intact. These guests and loads ride alongside your regular bookings.
+
+Each shared run in your best completed tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
 ### Silver Bend’s traveling company
 
