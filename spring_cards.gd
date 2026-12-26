@@ -39,14 +39,15 @@ func stamp(c,o,pos: Array,line: int,seats: Array) -> int:
 	if not c.MASK[line]&(1<<int(o.stops[row*6+pos[row]])): return 0
 	return 1<<(line-3)
 
-func board(c,o,line: int,seats: Array,notes: Array):
-	if not wanted: return
+func board(c,o,line: int,seats: Array,notes: Array) -> int:
+	if not wanted: return -1
 	var sent := wanted&stamp(c,o,o.at,line,seats)
-	if not sent: return
+	if not sent: return -1
 	mailed[o.host] |= sent
 	wanted &= ~sent
 	var name: String = o.parties[site(o.host,line-3)]
 	notes.append(name+" mailed a card on "+c.NAMES[line]+". "+SCENES[o.host][line-3]+"    •    +$1 at "+c.NAMES[o.host])
+	return o.host*3+line-3
 
 func preview(c,path: Array) -> int:
 	var o = c.outings
@@ -179,20 +180,24 @@ func arrows(event,ui):
 		ui.sheet.get_viewport().set_input_as_handled()
 		browse(ui,event.keycode)
 
+func illustration(ui,index: int):
+	var c = ui.s.council
+	var slot := site(index/3,index%3)
+	var town: int = c.built[slot]
+	var sender: String = c.tour.GUESTS[town][c.built.slice(0,slot).count(town)]
+	var card := preload("res://spring_album.gd").new()
+	card.setup(ui,index,has_card(index),sender+"  ·  "+c.NAMES[town],c.NAMES[3+index%3])
+	return card
+
 func album_page(ui):
 	var c = ui.s.council
 	var o = c.outings
 	var town := leaf/3
 	var line := leaf%3
-	var index := site(town,line)
-	var origin: int = c.built[index]
-	var sender: String = c.tour.GUESTS[origin][c.built.slice(0,index).count(origin)]
 	var earned := has_card(leaf)
 	var train: String = c.NAMES[3+line]
 	ui.heading("Spring post    /    %d of 9 collected"%total())
-	var card := preload("res://spring_album.gd").new()
-	card.setup(ui,leaf,earned,sender+"  ·  "+c.NAMES[origin],train)
-	ui.sheet.add_child(card)
+	ui.sheet.add_child(illustration(ui,leaf))
 	var info: String
 	if earned:
 		info = "+$1 at "+c.NAMES[town]+" after the outing. "

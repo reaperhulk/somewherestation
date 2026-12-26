@@ -435,7 +435,8 @@ func launch():
 		spring_seats = s.council.coach.aboard if s.council.coach.aboard else s.council.outings.roster
 		var name := "Passengers"
 		if not s.council.coach.aboard:
-			if s.council.outings.bench_town>=0: name = "Ruby bench"
+			if s.council.outings.writer>=0: name = "Postcard"
+			elif s.council.outings.bench_town>=0: name = "Ruby bench"
 			elif s.council.outings.pass_pair: name = s.council.outings.Pass.title(s.council)
 		add_key("P    "+name,visit_spring)
 	if s.council.iron.unlocked(s.council,part) and s.register.entries[0].train==s.council.LINES[s.council.iron.sponsor(part)]:

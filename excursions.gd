@@ -30,6 +30,8 @@ var gold := [false,false,false]
 var hint := -1
 var boarded := []
 var roster := []
+var post_card := -1
+var writer := -1
 # The last departure can end the outing before the driver opens the coach.
 var bench_town := -1
 var bench_seats := []
@@ -312,6 +314,8 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 	return result
 
 func clear_coach():
+	post_card = -1
+	writer = -1
 	pass_pair = []
 	bench_town = -1
 	bench_seats = []
@@ -352,7 +356,9 @@ func arrive(c,line: int,notes: Array):
 			notes.append(Pass.title(c)+"    •    "+names(at,partners)+" share a seat.")
 	var guests := names(at,seats)
 	notes.append(EVENTS[host]+"    /    "+guests)
-	cards.board(c,self,line,seats,notes)
+	# Keep the writer with the manifest even if this is the final ride.
+	post_card = cards.board(c,self,line,seats,notes)
+	if post_card>=0: writer = seats.find(cards.site(host,line-3)/3)
 	plan.arrive(line)
 	tickets.board(c,self,line,seats,notes)
 	history.append(line)

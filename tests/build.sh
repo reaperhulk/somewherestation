@@ -115,6 +115,7 @@ run_suite excursions Excursion -- --integration
 run_suite spring_plan "Spring plan" -- --integration
 run_suite spring_cards "Spring card" -- --integration
 run_suite spring_album "Spring album" -- --integration
+run_suite post_window "Post window" -- --integration
 run_suite ruby_benches "Ruby bench" -- --integration
 run_suite works_pass "Works pass" -- --integration
 run_suite works_pass "Works pass" -- --integration --guild --quick

@@ -43,10 +43,15 @@ var speaker := -1
 var garden := false
 var road
 var stage_ticket := -1
+var writer := -1
+var card_id := -1
+var card_button: Button
+var letter: Control
 var stage_groups := []
 var stage_button: Button
 var seats := []
 var gestures := []
+var styles := []
 var driver
 var saved := {}
 var instruments := []
@@ -69,10 +74,12 @@ func build(roster: Array):
 		if garden:
 			sleeves = Garden.carve(self,start,size,city)
 		else:
-			var style: int = (seats[i][1]+city)%3
-			if tour and seats[i][2]==1:
+			# Adjacent carved passengers use distinct faces and hats.
+			var style: int = (seats[i][1]+city+int(tour and seats[i][2]==1))%3
+			for shift in 2:
+				if style not in styles: break
 				style = (style+1)%3
-				if i and style==(seats[0][1]+seats[0][0])%3: style = (style+1)%3
+			styles.append(style)
 			var hair: String = ["37211b","5b3021","9c6231"][style]
 			figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
 			tailor(start,size,hair,style)
@@ -92,6 +99,7 @@ func build(roster: Array):
 		frame(x)
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
+		if i==writer: paper(x)
 		if i in pair:
 			if partners: pass_sill(x)
 			else: ruby_sill(x)
@@ -113,6 +121,16 @@ func build(roster: Array):
 	finish(true)
 	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wave(0.)
+
+# A pinned card just above the sill clears the pass and ruby plates.
+func paper(x: float):
+	var p := Transform3D(Basis(Vector3.BACK,.15),Vector3(x+.037,1.392,.634))
+	part(p.origin,Vector3(.141,.082,.006),"fff0c7",Vector3(0,0,.15))
+	part(p*Vector3(.048,.017,.005),Vector3(.026,.032,.004),RIBBON[card_id/3],Vector3(0,0,.15))
+	part(p*Vector3(.048,.017,.008),Vector3(.013,.019,.003),"ffda91",Vector3(0,0,.15))
+	for j in 3:
+		part(p*Vector3(-.024,.004-j*.012,.005),Vector3(.067-j*.008,.003,.003),"4a3530",Vector3(0,0,.15))
+	part(p*Vector3(0,.029,.005),Vector3.ONE*.012,BRASS,Vector3.ZERO,2)
 
 # Both window plates carry the founding towns in construction order.
 func pass_sill(x: float):
@@ -210,6 +228,9 @@ func visit(owner_cab,roster: Array):
 		partners = [roster[0][0],roster[1][0]]
 		pair = [0,1]
 	var outing = g.service.council.outings
+	if not tour and roster[0].size()<=3 and outing.writer>=0:
+		writer = outing.writer
+		card_id = outing.post_card
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
 		pair = outing.bench_seats
@@ -238,6 +259,10 @@ func visit(owner_cab,roster: Array):
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
+	if writer>=0:
+		card_button = g.desk.button(controls,"M    Read card",read_card,g.desk.GREEN)
+		card_button.focus_mode = Control.FOCUS_NONE
+		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if tour and partners:
 		pact_button = g.desk.button(controls,"3    Pact",talk,g.desk.GREEN)
 		pact_button.focus_mode = Control.FOCUS_NONE
@@ -254,7 +279,43 @@ func visit(owner_cab,roster: Array):
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
 	if pact_button: talk()
+	elif card_button: look(writer)
 	else: look(0 if tour else -1)
+
+func read_card():
+	if not card_button: return
+	if letter:
+		look(writer)
+		return
+	look(writer)
+	var g = driver.game
+	letter = g.service.council.outings.cards.illustration(g.desk,card_id)
+	g.desk.add_child(letter)
+	letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	letter.size = letter.custom_minimum_size
+	card_button.text = "M    Windows"
+	driver.label.text = letter.caption+"    /    "+letter.route
+	driver.report.text = "+$1 per booking    •    "+letter.town
+	get_viewport().size_changed.connect(fit_card)
+	fit_card()
+
+func fit_card():
+	var g = driver.game
+	var screen := get_viewport().get_visible_rect().size
+	var factor := minf(screen.x*.61/letter.size.x,(screen.y-170.)/letter.size.y)
+	letter.scale = Vector2.ONE*factor
+	letter.position = Vector2(screen.x*.36,minf(screen.y*.115,screen.y-154.-letter.size.y*factor))
+	# Frame the writer to the left of the card at the current aspect.
+	center = -.57+.38*writer+.64*(g.distance-.075)*tan(deg_to_rad(g.camera.fov*.5))*screen.aspect()
+	g.update_view()
+
+func fold_card():
+	if not letter: return
+	get_viewport().size_changed.disconnect(fit_card)
+	letter.hide()
+	letter.queue_free()
+	letter = null
+	card_button.text = "M    Read card"
 
 func talk():
 	if not pact_button: return
@@ -325,6 +386,7 @@ func view_loan():
 	g.update_view()
 
 func look(index: int):
+	fold_card()
 	if pact_button:
 		pact_button.text = "3    Pact"
 		speaker = -1
@@ -362,12 +424,16 @@ func look(index: int):
 		elif not whole and seats[index].size()==3:
 			driver.label.text = STAGE[seats[index][2]]
 			driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.stage_origin]
+	if card_button and index==writer: driver.report.text = "M    Read my postcard"
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 	g.camera.near = g.distance-.17
 	g.update_view()
 
 func key(code: int):
+	if code==KEY_M or (code==KEY_ESCAPE and letter):
+		read_card()
+		return
 	if code==KEY_L: view_loan()
 	if code==KEY_S or (code==KEY_ESCAPE and road): toggle_stage()
 	elif code in [KEY_P,KEY_ESCAPE]: leave()
@@ -377,6 +443,7 @@ func key(code: int):
 	elif code==KEY_RIGHT: look((chosen+1)%seats.size())
 
 func leave():
+	fold_card()
 	close_road()
 	var g = driver.game
 	driver.spring_view = null

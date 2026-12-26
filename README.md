@@ -1072,6 +1072,12 @@ Press **M** in the passenger timetable to see [three postcard requests](docs/car
 * [Planned cards](docs/cards-packed.jpg) are mailed when the train runs. If you miss a sender, undo the ticket or press **M** to drop that request. You can collect missing cards on a replay. Each card permanently adds $1 to [passenger bookings at the host](docs/cards-earned.jpg) after the outing is complete.
 * Open [Autumn mail](docs/cards-office.jpg) to see the stamps available on unopened jobs. The [first departure](docs/cards-letter.jpg) adds each mailed card’s through stamp alongside the [train’s own stamp](docs/cards-stamped.jpg). You still need all four signatures. A letter keeps the rules it had when you started it, including on replays.
 
+When you drive a train that mails a card, **P · Postcard** pauses the train at the [writer’s window](docs/post-writer-5.jpg). Look for the paper pinned above the sill. Press **M** to [read the card beside its writer](docs/post-read-0.jpg). The signature follows the workplace you built. The stamp color follows the host town. **M** or **Esc** folds the card, **1–3** visit other passengers and **P** returns to the controls. The [last train of the outing](docs/post-read-3.jpg) still lets you read the card. Crew service adds the same cards directly to the album.
+
+![A Silver Bend writer shares a postcard from Cottonwood](docs/post-read-5.jpg)
+
+Run `godot --headless -s tests/post_window.gd -- --integration` to ride all nine mailings, including a three-party coach and a final departure. The physical card shares the coach’s four existing geometry batches. The illustrated page opens only on request.
+
 Press **A** on the [spring event page](docs/folio-index.jpg) or in the postcard requests to open your album. Use **← / →** to turn pages or **1–9** to jump to a card. Checked cards have arrived. On a [missing page](docs/folio-missing.jpg) for your current outing, **M** adds or drops that request and returns to the list. **Esc** leaves the album without changing the plan.
 
 Each picture comes from the host. The signature comes from one of the nine workplaces on your railway. The line below the picture tells you whether that card counts toward autumn delivery.
