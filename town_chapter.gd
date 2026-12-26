@@ -282,7 +282,7 @@ func bay_page():
 		var reward: String = REWARDS[town][s.stamps[town]]+"    /    "+REWARDS[other][stage]
 		var linked: bool = plans.linked(town,other)
 		if express:
-			reward = s.TOWNS[other]+" local    /    +2 "+s.council.GOODS[town]+" from "+s.TOWNS[town]
+			reward = s.TOWNS[other]+" local    /    +2 "+s.council.GOODS[town]+"    •    Spring connection from "+s.council.NAMES[5-other]
 		else: reward += "    •    Double stage" if linked else "    •    New road"
 		ui.label(ui.sheet,"Stage road    /    "+s.TOWNS[other]+"    •    "+s.PEOPLE[other][stage]+" for "+s.CARGO[other][stage].to_lower(),17,ui.GREEN,true)
 		var mark := "◆    " if Survey.pinned(ui)==routes[i] else ""
@@ -291,7 +291,7 @@ func bay_page():
 		b.tooltip_text = "Upgrade this spring road to two groups in either direction." if linked else s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
 	ui.copy("Brake at each flag or press V then Space for a crew stop. Press ↑ after the first pickup to continue. W shows the wagon.")
 	if express:
-		ui.copy("Both stops open a one-way stage. The chosen local gets these supplies during construction. Two works in "+s.TOWNS[town]+" double the load. In mixed shifts, run "+s.TOWNS[town]+" then the chosen local for a $6 night fare, or $8 with two works.")
+		ui.copy("Stop twice to open the stage. In spring, a group can change at "+s.TOWNS[town]+" for the town the train skips. Two works here double stage seats and supplies. Run these locals in order at night for $6, or $8 with two works.")
 	elif plans.links and s.stamps.count(2)==2 and s.stamps.count(1)==1 and not s.charter.waiting() and s.stamps[town]==2:
 		ui.copy("New road opens a final train between neighbours. Double stage brings supplies from the other town on both locals. Each seats three groups in spring.")
 	elif plans.links:

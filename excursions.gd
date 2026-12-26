@@ -3,6 +3,11 @@ extends RefCounted
 const Pass := preload("res://works_pass.gd")
 const RELAY := 7
 const DOUBLE := 8
+const EXPRESS := 9
+const ROADS := [RELAY,DOUBLE,EXPRESS]
+var express_line := -1
+var express_seats := 0
+var express_ride := -1
 var stage_origin := -1
 var replayed_roads := 0
 var pass_pair := []
@@ -76,12 +81,19 @@ func extras(c) -> Array:
 	return [Pass.ID,road_service(c)] if c.plans.links else [Pass.ID]
 
 func road_service(c) -> int:
+	if c.plans.express_from>=0: return EXPRESS
 	return DOUBLE if c.plans.double_stage else RELAY
 
 func road_name(line: int) -> String:
+	if line==EXPRESS: return "Express stage"
 	return "Double stage" if line==DOUBLE else "Road relay"
 
 func relay_rule(c,line: int) -> String:
+	if line==EXPRESS:
+		var a: int = c.plans.express_from
+		var b: int = c.plans.express_to
+		var groups := "two groups" if c.built.count(a)>=2 else "one group"
+		return c.NAMES[5-b]+"    •    With a rail party aboard, "+groups+" can change at "+c.NAMES[a]+" for "+c.NAMES[b]+". Locals between those towns take one stage group either way."
 	if line==RELAY and c.plans.stage_hub>=0:
 		return "All three roads open. The "+c.NAMES[c.plans.stage_hub]+" local carries three groups. Two can take the same stage to either neighbour. Other locals take one stage group. One group must stay in town."
 	var pairs := []
@@ -98,7 +110,10 @@ func triple_local(c,line: int) -> bool:
 	return charter==DOUBLE and bool(c.plans.double_stage & ~(1<<line))
 
 func transfer(pos: Array,line: int,seats: Array) -> int:
-	if charter in [RELAY,DOUBLE] and line in range(3):
+	if charter==EXPRESS and line==express_line:
+		for row in seats:
+			if stops[row*6+pos[row]]==5-line: return 5-line
+	elif charter in ROADS and line in range(3):
 		for row in seats:
 			var stop: int = stops[row*6+pos[row]]
 			if stop!=line: return stop
@@ -106,7 +121,7 @@ func transfer(pos: Array,line: int,seats: Array) -> int:
 
 func road_bit(c,pos: Array,line: int,seats: Array) -> int:
 	var town := transfer(pos,line,seats)
-	var source := line
+	var source: int = c.plans.express_from if charter==EXPRESS and line==express_line else line
 	if charter in range(3,6) and line==charter and works==3:
 		source = hub
 		for row in seats:
@@ -145,6 +160,8 @@ func fee(town: int) -> int:
 # and the outing. Local hosts exchange visits with the other two towns.
 func prepare(c,town: int,line := -1):
 	charter = line
+	express_line = 5-c.plans.express_to if line==EXPRESS else -1
+	express_seats = 2 if line==EXPRESS and c.built.count(c.plans.express_from)>=2 else 1
 	plan.clear()
 	cards.reset()
 	tickets.clear()
@@ -217,7 +234,22 @@ func riders(c,pos: Array,line: int) -> Array:
 			if dest==hub: here += 1
 			if row==2 and (line==hub or here==2 or (here==1 and works>=5)):
 				return [0,1,2]
-	if charter in [RELAY,DOUBLE] and line<3:
+	if charter==EXPRESS and line==express_line:
+		# The train serves both rail stops. The stage meets it at the
+		# founding town and carries parties to the missing third stop.
+		var transfers := 0
+		for row in 3:
+			if pos[row]==6: continue
+			var stop: int = stops[row*6+pos[row]]
+			if stop==c.plans.express_to:
+				if transfers==express_seats: continue
+				transfers += 1
+			elif available&(1<<stop):
+				available &= ~(1<<stop)
+			else: continue
+			seats.append(row)
+		return seats if seats.size()>transfers else []
+	if charter in ROADS and line<3:
 		# At least one group must stay on the train to the local stop.
 		# A second stage ticket must be for the same upgraded road.
 		var capacity := 2 if line in doubles else 1
@@ -317,6 +349,7 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 	return result
 
 func clear_coach():
+	express_ride = -1
 	post_card = -1
 	writer = -1
 	pass_pair = []
@@ -339,8 +372,11 @@ func arrive(c,line: int,notes: Array):
 		var town: int = stops[6*row+at[row]]
 		if ruby() and town==charter:
 			bench_seats.append(roster.size()-1)
-		if (charter in [RELAY,DOUBLE] or (line==charter and works==3 and charter>=3)) and not c.MASK[line]&(1<<town):
-			stage_origin = line if charter in [RELAY,DOUBLE] else hub
+		if (charter in ROADS or (line==charter and works==3 and charter>=3)) and not c.MASK[line]&(1<<town):
+			stage_origin = line if charter in ROADS else hub
+			if line==express_line:
+				express_ride = line
+				stage_origin = c.plans.express_from
 			roster.back().append(town)
 			notes.append(names(at,[row])+" change at "+c.NAMES[stage_origin]+" for the "+c.NAMES[town]+" stage.")
 	var road := road_bit(c,at,line,seats)
@@ -411,7 +447,7 @@ func restore(c,data: Variant):
 		var allowed := coach_options(c)
 		# Original one-seat bookings keep their target, even when the
 		# railway already had two dated waybills before this upgrade.
-		if DOUBLE in allowed: allowed.append(RELAY)
+		if DOUBLE in allowed or EXPRESS in allowed: allowed.append(RELAY)
 		for i in 4:
 			if data[4][i] is int and data[4][i] in allowed: assignments[i] = data[4][i]
 	if not data[0] is int or data[0] not in range(-1,3): return
@@ -470,7 +506,7 @@ func page(ui):
 			if best[i]:
 				ui.copy(LETTERS[i])
 				action = ("Gold ticket" if gold[i] else "Ride again")+"    /    Best %d    •    +$%d"%[best[i].size(),fee(i)]
-			if records[i] in [RELAY,DOUBLE]: action += "    •    "+road_name(records[i])
+			if records[i] in ROADS: action += "    •    "+road_name(records[i])
 			elif records[i]==Pass.ID: action += "    •    "+Pass.title(c)
 			elif records[i]>=0: action += ("    •    Ruby    /    " if records[i]<3 else "    •    ")+c.NAMES[records[i]]
 			if cards.mailed[i]: action += "    •    %d cards"%cards.count(cards.mailed[i])
@@ -498,7 +534,7 @@ func page(ui):
 	var towns := []
 	for i in doubles:
 		if not triple_local(c,i): towns.append(c.NAMES[i])
-	if charter in [RELAY,DOUBLE]:
+	if charter in ROADS:
 		ui.copy(relay_rule(c,charter)+(" Double locals at "+", ".join(towns)+"." if towns else ""))
 	elif charter==Pass.ID:
 		ui.copy(Pass.rule(c)+" Double locals at "+", ".join(towns)+".")
@@ -549,6 +585,8 @@ func page(ui):
 						text = c.NAMES[line]+" + stage    ·    "+str(line+1)+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var change := transfer(at,line,seats)
 			if change>=0: text = c.NAMES[line]+"    ·    "+str(line+1)+"    •    Stage to "+c.NAMES[change]+"\n"+names(at,seats)
+			if line==express_line and change>=0:
+				text = c.NAMES[line]+"    ·    "+str(line+1)+"    →    "+c.NAMES[change]+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3 or (seats and charter==Pass.ID): b.tooltip_text = names(at,seats)
 			var reward := road_reward(c,road_bit(c,at,line,seats))
@@ -639,7 +677,7 @@ func coaches(ui,c,practice: bool):
 	sample.sponsor = sponsor
 	var regular := []
 	for line in coach_options(c):
-		var name: String = road_name(line) if line in [RELAY,DOUBLE] else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
+		var name: String = road_name(line) if line in ROADS else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
 		if line in range(3): name = "Ruby    /    "+c.NAMES[line]
 		ui.label(grid,name,17,ui.RED if line in range(3) else ui.GREEN,true)
 		for town in 3:

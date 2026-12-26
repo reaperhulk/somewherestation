@@ -115,7 +115,7 @@ func page(ui):
 			var row := HBoxContainer.new()
 			ui.sheet.add_child(row)
 			for line in choices:
-				var title: String = o.road_name(line) if line in [o.RELAY,o.DOUBLE] else o.Pass.title(c) if line==o.Pass.ID else "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
+				var title: String = o.road_name(line) if line in o.ROADS else o.Pass.title(c) if line==o.Pass.ID else "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
 				if line in range(3): title = "Ruby    /    "+c.NAMES[line]
 				elif line in range(3,6) and o.stage(c)>=0: title = c.NAMES[line]+" + stage to "+c.NAMES[o.stage(c)]
 				var b = ui.button(row,title,select.bind(ui,line),ui.RED if route==line else ui.INK)
@@ -123,7 +123,7 @@ func page(ui):
 	elif o.host>=0:
 		var service := " with ordinary coaches"
 		if route in range(3): service = " with the ruby bench for "+c.NAMES[route]
-		elif route in [o.RELAY,o.DOUBLE]: service = " with the "+o.road_name(route).to_lower()
+		elif route in o.ROADS: service = " with the "+o.road_name(route).to_lower()
 		elif route==o.Pass.ID: service = " with the "+o.Pass.title(c)
 		elif route>=3: service = (" with the stage meeting " if o.stage(c)>=0 else " with the extra coach on ")+c.NAMES[route]
 		ui.copy("Continue "+o.EVENTS[o.host]+service+".")
@@ -178,7 +178,7 @@ func detail(ui,c,w,o):
 		ui.copy(c.NAMES[pick.town]+" will be the first stop on your $8 express. Choose its partner on the next delivery.")
 	if o.sponsor<0: ui.copy(c.NAMES[pick.host]+" will keep a double local and send autumn mail from the depot.")
 	if route in range(3): ui.copy("Two places for "+c.NAMES[route]+" on both through lines and the local.")
-	elif route in [o.RELAY,o.DOUBLE]: ui.copy(o.relay_rule(c,route))
+	elif route in o.ROADS: ui.copy(o.relay_rule(c,route))
 	elif route==o.Pass.ID: ui.copy(o.Pass.rule(c))
 	elif route>=3 and o.stage(c)>=0: ui.copy(c.NAMES[route]+" meets the stage to "+c.NAMES[o.stage(c)]+" at "+c.NAMES[o.terminal(c)]+".")
 	elif route>=0: ui.copy("Extra coach on "+c.NAMES[route]+" for this outing.")

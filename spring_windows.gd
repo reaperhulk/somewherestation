@@ -363,7 +363,11 @@ func toggle_stage():
 	g.camera.near = saved.near
 	stage_button.text = "S    Back to coach"
 	driver.label.text = g.service.TOWNS[g.service.council.outings.stage_origin]+"    →    "+g.service.TOWNS[road.town]+"    /    "+" + ".join(stage_groups)
-	driver.report.text = "Double stage" if stage_groups.size()==2 else "On the stage road"
+	var express: int = g.service.council.outings.express_ride
+	if express>=0:
+		driver.report.text = "Express stage    •    From "+g.service.council.NAMES[express]
+	else:
+		driver.report.text = "Double stage" if stage_groups.size()==2 else "On the stage road"
 	frame_road()
 
 func view_loan():

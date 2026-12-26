@@ -25,6 +25,12 @@ After helping Marta or Tomás, press **Shift+1** in Town projects before booking
 
 The express supplies the destination local with two units during construction, rising to four with two works in the sending town. In mixed shifts its night stage pays $6, rising to $8, for running the sending town’s local immediately before the receiving town’s local. The reverse order earns no stage fare. Existing saves use the dated waybills to recognize a completed route.
 
+In spring, press **C** in Outings and pick an event on the [Express stage row](docs/spring-express-options.jpg). A through train can serve all three towns. For example, if Marta sent the express to Cottonwood, [Canyon Mail](docs/spring-express-queue.jpg) carries one party each for Red Bluff and Silver Bend, plus a party for Cottonwood by stage. With two or more works in Red Bluff, two parties can change there together if one party stays on the train. With the express to Silver Bend, the connection moves to the Valley Limited. Local stage trips still work in both directions.
+
+Press **P** to [plan the connections](docs/spring-express-plan.jpg). Once aboard, press **P** then **S** to [follow the stage passengers](docs/spring-express-road.jpg). A school that accepts stage parcels trades with the transfer town. Passengers who leave by road can’t post a card for the rail journey. An outing already underway with a Road relay ticket keeps the original rules and gold target.
+
+Run `godot --headless -s tests/spring_express.gd -- --integration --survey --exhaustive` to compare the first spring outing across all 192 construction paths, both founding towns, both express destinations and three hosts. Switching destinations changed the minimum trip count in 636 of 1,152 pairs. Compared with the same road using local relays alone, the express saved trips in 1,426 outings and tied in 878. The timetable solver matched the full search across 346,030 positions.
+
 To compare destinations, run `godot --headless -s tests/express_stage.gd -- --integration --exhaustive`. Across 384 paired construction runs using the suggested trains, sending the express to the other founding town took fewer trips in 156 cases, Silver Bend won 122 and 106 tied. The largest gap was six trips.
 
 ### Two roadside pickups
