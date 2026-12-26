@@ -248,6 +248,22 @@ In **Neighbours’ offers**, press **5** for the first exchange or **6** for a s
 
 Run `godot --headless -s tests/barter.gd -- --integration` for 1,920 exact-stock cases across all 192 construction paths. Run `godot --headless -s tests/works_bids.gd -- --integration` to compare suggested routes with the fair already open. Taking the first affordable offer changed 144 paths compared with paying standard prices, from four fewer trips to two extra. Adding exchanges to the previous offers changed 47 paths, from three fewer trips to one extra. Check what the next work needs before spending a surplus.
 
+### High Mesa cable railway
+
+The second work in a town pays for a new stretch of track east of Silver Bend. The [Mesa stop column](docs/mesa-forecast.jpg) in **Plan nine works** previews where that town’s station will stand. A dash means the proposed building order leaves it off the line. The [timber trestle](docs/mesa-overview.jpg) starts with a single destination and can grow to three.
+
+From Council, press **J** for [Peddler trains](docs/mesa-offer.jpg), then **M** for [High Mesa](docs/mesa-board.jpg). You can also press **M** in the [Works ledger](docs/mesa-ledger.jpg). Choose a stop with its number or click to board the [cable car](docs/mesa-crossing.jpg). The ride runs automatically. **Esc** or the bottom button finishes it immediately.
+
+| Sponsoring town | New stop | Return load |
+| --- | --- | --- |
+| Red Bluff | [Iron Gap](docs/mesa-stop-0.jpg) | Iron |
+| Cottonwood | [Apple Ridge](docs/mesa-stop-1.jpg) | Food |
+| Silver Bend | [Players’ Rest](docs/mesa-stop-2.jpg) | Hands |
+
+The first stop sends one unit, the second sends two and the third sends three. Opening Cottonwood’s ice house early can keep the next few projects supplied with food. Save it until both other stations open and one trip brings three food, with fewer chances to use the line. You can collect **once per building interval** without consuming a day or a peddler run. The car stays open for sightseeing after collection and after the ninth work.
+
+Run `godot --headless -s tests/mesa_line.gd -- --integration` to check the 192 building orders, ride each extension, reload after collection and revisit the line after construction.
+
 ### Peddler trains
 
 Open a second work in any town to let its traders charter one through train before each new opening. Check **Peddler runs** in [Plan nine works](docs/peddler-plan.jpg) to see how many chances each town has left under a proposed building order. Openings reset every town’s turn. Unused turns expire. Trade ends at the ninth work.

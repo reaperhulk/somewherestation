@@ -1368,6 +1368,8 @@ var night_office
 var garden_hint := false
 var night_office_hint := false
 var exchange_clock
+const MesaLine = preload("res://mesa_line.gd")
+var mesa_line: MesaLine
 var landmarks := [null,null,null]
 var visiting := -1
 var visit_focus := Vector3.ZERO
@@ -1413,6 +1415,14 @@ func at_night_office() -> bool:
 	return night_office!=null and not moving and not follow and distance<=7. and (focus.is_equal_approx(night_office.to_global(night_office.TARGET)) or night_office.examining(self) or night_office.at_key(self)) and service.council.finished()
 
 func build_landmarks():
+	var order := MesaLine.itinerary(service.council.built)
+	if mesa_line and mesa_line.stops!=order:
+		mesa_line.free()
+		mesa_line = null
+	if order and not mesa_line:
+		mesa_line = MesaLine.new()
+		add_child(mesa_line)
+		mesa_line.build(order)
 	build_night_office()
 	build_exchange_clock()
 	for i in 3:
@@ -1545,6 +1555,8 @@ func frame_shadows():
 	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
+	elif mesa_line and mesa_line.trip>=0:
+		zone = ShadowRange.PLATFORM
 	elif driver and driver.watching_wagon and tail_car() and not driver.booking.visiting:
 		zone = ShadowRange.WORKS
 	elif at_night_office() and pitch>=.15 and absf(angle_difference(yaw,night_office.ANGLE[night_office.host]))<.25:
@@ -2094,6 +2106,9 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
 		return
+	if mesa_line and mesa_line.trip>=0:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE: mesa_line.arrive(self)
+		return
 	if site_work:
 		site_work.handle(event)
 		return
@@ -2470,6 +2485,13 @@ func _unhandled_input(event):
 			return
 		if desk.page=="council" and event.keycode==KEY_J and service.council.peddler.towns(service.council) and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.open("peddler")
+			return
+		if desk.page in ["peddler","works_ledger"] and mesa_line and event.keycode==KEY_M and not event.alt_pressed:
+			mesa_line.open(desk)
+			return
+		if desk.page=="mesa_line" and mesa_line:
+			if event.keycode==KEY_ESCAPE: desk.open(mesa_line.back)
+			elif not event.alt_pressed: mesa_line.take_car(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="peddler" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			service.council.peddler.keypress(desk,event.keycode)
@@ -4853,6 +4875,9 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if mesa_line and mesa_line.trip>=0:
+		mesa_line.advance(self,delta)
+		return
 	if exchange_clock and exchange_clock.turning>0.: exchange_clock.advance(delta)
 	if night_office and night_office.keys.wait>0.: night_office.keys.advance(self,delta)
 	if cream_cart and camera.position.distance_squared_to(Cart.CENTER)<144.: cream_cart.greet(delta)

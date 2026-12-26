@@ -2,11 +2,13 @@ extends RefCounted
 
 # Each established town can send one delegation between openings.
 # Only settled trips consume stock or a town's turn.
+var collected := false
 var used := 0
 var pending := -1
 var aboard := -1
 
 func clear():
+	collected = false
 	used = 0
 	pending = -1
 	aboard = -1
@@ -27,8 +29,9 @@ func remaining(c,draft: Array,town: int) -> int:
 
 func restore(c,data):
 	clear()
-	if data is Array and data.size()==2 and data[0]==c.built.size() and data[1] is int and (data[1]&towns(c))==data[1]:
+	if data is Array and data.size() in [2,3] and data[0]==c.built.size() and data[1] is int and (data[1]&towns(c))==data[1]:
 		used = data[1]
+		collected = data.size()==3 and data[2] is bool and data[2] and towns(c)!=0
 
 func routes(c) -> Array:
 	var result := []
@@ -105,4 +108,8 @@ func page(ui):
 		var button = ui.button(ui.sheet,label,drive.bind(ui,key),ui.GREEN if left.max() else ui.RED)
 		button.disabled = not why.is_empty()
 		button.tooltip_text = "Total delivery    /    "+c.quantities(gain)
-	ui.button(ui.sheet,"Esc    Council",ui.open.bind("council"),ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	if ui.game.mesa_line:
+		ui.button(row,"M    High Mesa    /    "+("Sightseeing" if collected else "Collect supplies"),ui.game.mesa_line.open.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    Council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

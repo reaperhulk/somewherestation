@@ -1,0 +1,240 @@
+extends "res://model.gd"
+
+# An independent cable railway on the eastern rim of Silver Bend.
+# All dimensions below are relative to the railhead at the village stop.
+const START := Vector3(7.19,2.40,-13.27)
+const PAINT := ["953425","286044","264f7c"]
+const NAMES := ["Iron Gap","Apple Ridge","Players’ Rest"]
+const IVORY := "ffe2a8"
+const STEP := 4.8
+const Car = preload("res://transfer_car.gd")
+var stops := []
+var cart := Car.new()
+var cargo
+var trip := -1
+var clock := 0.
+var duration := 0.
+var overlay: CanvasLayer
+var caption: Button
+var back := ""
+var view := []
+var loaded := false
+
+static func itinerary(sites: Array) -> Array:
+	var seen := [0,0,0]
+	var result := []
+	for town in sites:
+		seen[town] += 1
+		if seen[town]==2: result.append(town)
+	return result
+
+func build(order: Array):
+	stops = order
+	position = START
+	var length := STEP*stops.size()
+	var span := length+1.94
+	var base := Vector3(.81+span*.5,0,-1.73)
+	for edge in [[-4.51,.35,.4,"452620"],[-4.39,.048,.31,"ca864a"],[-4.32,.09,.12,"a66532"],[-3.9,.8,0.,"ac5735"],[-3.39,.24,0.,"db8d55"]]:
+		part(base+Vector3.UP*edge[0],Vector3(span,edge[1],8.+edge[2]),edge[3])
+	var rocks := []
+	var brush := preload("res://flora.gd").new()
+	brush.rng.seed = 1887
+	for i in stops.size():
+		var x := (i+1)*STEP
+		rocks.append([x-.51,-1.36,1.71,2.04,3.16,16])
+		rocks.append([x-1.84,-4.08,1.68,1.38,5.27+.4*i,18])
+		rocks.append([x-.25,-4.58,1.24,.94,4.26,14])
+		for j in 45:
+			var size := brush.rng.randf_range(.22,.69)
+			brush.plant(Vector3(x-brush.rng.randf_range(-.69,3.93),-3.29,brush.rng.randf_range(-5.4,2.)),size,size,[2,3,4,5][j%4])
+		halt(Vector3(x,0,0),stops[i])
+	# The terminal stands against the last outcrop. A new extension
+	# moves the outcrop beyond the new buffer stop.
+	rocks.append([length+1.61,-2.42,1.06,1.18,5.89,16])
+	rocks.append([length+1.95,-.79,.69,.9,3.91,14])
+	var cliffs := preload("res://mesas.gd").new()
+	cliffs.mesh = cliffs.cast(rocks)
+	cliffs.position.y = -3.27
+	add_child(cliffs)
+	add_child(brush)
+	brush.upload()
+	for side in [-1,1]:
+		var mid := Vector3(length*.5,0,.221*side)
+		part(mid+Vector3.DOWN*.187,Vector3(length+1.4,.175,.115),WOOD)
+		part(mid+Vector3.DOWN*.028,Vector3(length+1.4,.056,.046),"989693",Vector3.ZERO,0,2)
+		part(Vector3(length*.5,.09,0)+Vector3.RIGHT*side*(length*.5+.78),Vector3(.117,.18,.71),WOOD)
+	part(Vector3(length*.5,-.027,0),Vector3(length+1.32,.023,.023),"514540",Vector3.ZERO,5,2)
+	for i in range(-2,4+20*stops.size()):
+		part(Vector3(.24*i,-.08,0),Vector3(.108,.054,.79),"895033",Vector3.ZERO,5)
+	for i in 4*stops.size():
+		var p := Vector3(1.19+1.2*i,-.346,0)
+		part(p,Vector3(.18,.16,1.04),"895033")
+		for side in [-1,1]:
+			var head: Vector3 = p+Vector3.BACK*.38*side
+			var foot := p+Vector3(0,-2.96,.69*side)
+			strut(head,foot,.122,WOOD,0)
+			if i>0: strut(head,foot+Vector3.LEFT*1.2,.074,"9a582e",0)
+		part(p+Vector3.DOWN*1.64,Vector3(.17,.093,1.25),WOOD)
+	finish()
+	for batch in get_children():
+		if batch is MultiMeshInstance3D and not batch.cast_shadow: batch.visibility_range_end = 24.
+	add_child(cart)
+	cart.part(Vector3(0,.242,0),Vector3(1.29,.102,.722),WOOD,Vector3.ZERO,0,DECKING,9)
+	for side in [-1,1]:
+		for axle in [-.437,.437]:
+			var hub := Vector3(axle,.12,.221*side)
+			cart.part(hub,Vector3(.24,.081,.24),IRON,Vector3(PI/2,0,0),1)
+			cart.part(hub,Vector3(.083,.131,.083),BRASS,Vector3(PI/2,0,0),1)
+		cart.part(Vector3(0,.244,.36*side),Vector3(1.31,.134,.033),PAINT[stops[0]])
+		cart.part(Vector3(0,.304,.36*side),Vector3(1.31,.021,.045),IVORY)
+		cart.part(Vector3(.622*side,.417,0),Vector3(.049,.25,.75),PAINT[stops[0]])
+	for i in 4:
+		cart.part(Vector3(-.408+i*.272,.237,.387),Vector3(.028,.028,.015),BRASS)
+	cart.part(Vector3(0,.248,.39),Vector3(.21,.174,.021),BRASS)
+	cart.part(Vector3(0,.248,.404),Vector3(.107,.107,.012),PAINT[stops[0]],Vector3(0,0,PI/4))
+	cart.hands(Vector3(-.374,.296,0),4)
+	cart.finish(true)
+
+func halt(p: Vector3,town: int):
+	var paint: String = PAINT[town]
+	var q := p+Vector3(-.49,.19,-1.65)
+	part(q+Vector3.DOWN*.089,Vector3(2.47,.178,2.31),"ad6c38",Vector3.ZERO,0,DECKING,18)
+	for x in [-1.1,1.1]:
+		for z in [-.98,.98]:
+			part(q+Vector3(x,-1.84,z),Vector3(.155,3.43,.155),WOOD)
+			if z>0: part(q+Vector3(x,.78,z),Vector3(.092,1.56,.092),paint)
+	part(q+Vector3(0,.756,-.332),Vector3(2.24,1.51,1.38),paint,Vector3.ZERO,0,DECKING,16)
+	for side in [-1,1]:
+		part(q+Vector3(0,1.635,.59*side),Vector3(2.57,.094,1.239),ROOF,Vector3(.255*side,0,0))
+		part(q+Vector3(0,1.569,1.155*side),Vector3(2.58,.102,.08),IVORY)
+		part(q+Vector3(.779*side,.788,.37),Vector3(.54,.672,.067),IVORY)
+		for row in [-1,1]:
+			for col in [-1,1]:
+				part(q+Vector3(.779*side+.118*col,.788+.148*row,.408),Vector3(.201,.257,.026),"304852",Vector3.ZERO,5,15)
+	part(q+Vector3(0,.612,.384),Vector3(.681,1.224,.07),WOOD,Vector3.ZERO,0,DECKING,6)
+	# Door pull, hinges and diagonal braces below the porch.
+	part(q+Vector3(.232,.61,.435),Vector3(.038,.148,.03),BRASS,Vector3.ZERO,5)
+	for y in [.24,.97]:
+		part(q+Vector3(-.246,y,.425),Vector3(.194,.055,.021),IRON,Vector3.ZERO,5)
+	for side in [-1,1]:
+		part(q+Vector3(.885*side,1.021,.978),Vector3(.052,.493,.049),WOOD,Vector3(0,0,-.79*side),5)
+		part(q+Vector3(1.099*side,.109,.98),Vector3(.145,.224,.145),IVORY)
+	part(q+Vector3(0,1.352,1.011),Vector3(2.29,.339,.072),paint)
+	var sign := Label3D.new()
+	sign.text = NAMES[town].to_upper()
+	sign.position = q+Vector3(0,1.355,1.052)
+	sign.font_size = 58
+	sign.pixel_size = .0034
+	sign.modulate = Color(IVORY)
+	sign.outline_size = 0
+	sign.double_sided = false
+	sign.visibility_range_end = 16.
+	add_child(sign)
+	if town==0:
+		part(q+Vector3(-.75,1.94,-.47),Vector3(.316,1.51,.317),"854634")
+		part(q+Vector3(-.75,2.65,-.47),Vector3(.397,.143,.397),IVORY)
+	elif town==1:
+		for i in 7:
+			part(q+Vector3((i-3)*.32,1.16,.755),Vector3(.32,.04,.807),IVORY if i%2 else paint,Vector3(.22,0,0),5)
+	else:
+		for i in 5: part(q+Vector3((i-2)*.343,1.674,1.16),Vector3(.115,.115,.05),BRASS,Vector3(0,0,PI/4),5)
+
+func page(ui):
+	var c = ui.s.council
+	ui.heading("High Mesa    /    Silver Bend")
+	ui.copy("A town’s second work adds a stop at the end of this line. Collect one supply at the first stop, two at the second or three at the third. Choose one run between openings.").custom_minimum_size.x = 655
+	var free: bool = c.built.size()<9 and not c.peddler.collected
+	if free: ui.label(ui.sheet,c.name_for(c.goal())+" needs    /    "+c.quantities(c.missing(c.goal())),17,ui.INK,true)
+	else: ui.copy("The car is free for sightseeing." if c.built.size()==9 else "Load delivered. Sightseeing is free until the next work opens.")
+	for i in stops.size():
+		var town: int = stops[i]
+		var gain := [0,0,0]
+		gain[town] = i+1
+		var title: String = "%d    "%(i+1)+NAMES[town]+"    /    "+c.NAMES[town]+"    •    "+("+"+c.quantities(gain) if free else "Ride")
+		ui.button(ui.sheet,title,take_car.bind(ui,i),ui.GREEN)
+	ui.button(ui.sheet,"Esc    "+("Peddler trains" if back=="peddler" else "Works ledger"),ui.open.bind(back),ui.INK)
+
+func open(ui):
+	back = ui.page
+	ui.open("mesa_line")
+
+func take_car(ui,i: int):
+	if trip>=0 or i not in range(stops.size()) or ui.page!="mesa_line": return
+	var g = ui.game
+	var town: int = stops[i]
+	view = [g.focus,g.distance,g.yaw,g.pitch,g.follow]
+	ui.close()
+	g.leave_porch()
+	g.reset_view()
+	ui.hide()
+	trip = i
+	clock = 0.
+	duration = 2.+1.36*(trip+1)
+	overlay = CanvasLayer.new()
+	g.add_child(overlay)
+	caption = ui.button(overlay,"",arrive.bind(g),ui.INK)
+	caption.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	caption.offset_left = -285
+	caption.offset_right = 285
+	caption.offset_top = -75
+	caption.offset_bottom = -24
+	cargo = Car.new()
+	cart.add_child(cargo)
+	match town:
+		0: cargo.billet(Vector3.ZERO)
+		1: cargo.harvest(Vector3.ZERO,i)
+		2: cargo.hands(Vector3.ZERO,2)
+	cargo.scale = Vector3.ONE*.83
+	cargo.position = Vector3(.236,.303,0)
+	cargo.finish(true)
+
+	g.desk_sound(preload("res://audio/bell.wav"))
+	advance(g,0.)
+
+func advance(g,delta: float):
+	clock += delta
+	if clock>=duration*2.+1.5:
+		arrive(g)
+		return
+	if not loaded and clock>=duration+.6:
+		loaded = true
+
+		g.desk_sound(preload("res://audio/clack.wav"))
+	var t := smoothstep(0.,duration,clock)-smoothstep(duration+1.5,duration*2.+1.5,clock)
+	cart.position.x = STEP*(trip+1)*t
+	# Wait on the platform, move over the rail while parked, then
+	# ride the deck. Express the waiting position in the car's frame.
+	var u := smoothstep(duration+.19,duration+.77,clock)
+	cargo.position = Vector3(.236+STEP*(trip+1)*(1.-t)*(1.-u),.19+.113*u+.117*sin(PI*u),-.906*(1.-u))
+	caption.text = ("Silver Bend" if loaded else NAMES[stops[trip]])+"    •    "+("Returning" if loaded else "High Mesa")+"    /    Esc    Finish ride"
+	g.focus = cart.global_position+Vector3(-.36*t,.83,-.19)
+	g.distance = 4.85
+	g.pitch = .38
+	g.yaw = .16-.49*t
+	g.update_view()
+
+func arrive(g):
+	if trip<0: return
+	var c = g.service.council
+	if c.built.size()<9 and not c.peddler.collected:
+		c.peddler.collected = true
+		c.stock[stops[trip]] += trip+1
+		var gain := [0,0,0]
+		gain[stops[trip]] = trip+1
+		c.report = NAMES[stops[trip]]+"    •    +"+c.quantities(gain)
+		g.store_progress()
+	g.focus = view[0]
+	g.distance = view[1]
+	g.yaw = view[2]
+	g.pitch = view[3]
+	g.follow = view[4]
+	trip = -1
+	loaded = false
+	cart.position.x = 0.
+	cargo.queue_free()
+	overlay.hide()
+	overlay.queue_free()
+	g.desk.show()
+	g.refresh()
+	g.update_view()
+	g.desk.open("mesa_line")

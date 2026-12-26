@@ -225,6 +225,7 @@ func ledger(ui):
 	if featured>=0:
 		var detail: String = ["At the hearth","Grain towers","Ring theatre bell"][featured]
 		ui.button(visits,detail,close_up.bind(ui,featured),ui.RED)
+	if ui.game.mesa_line: ui.button(visits,"M    High Mesa",ui.game.mesa_line.open.bind(ui),ui.GREEN)
 	ui.button(visits,"Back to the council",ui.open.bind("council"),ui.INK)
 
 func close_up(ui,town: int):

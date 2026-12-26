@@ -40,6 +40,7 @@ func courtyard():
 		# Keep the approach clear through the buffer stop. Shift brush
 		# without resampling, so later plants retain their seeded poses.
 		if x< -6.15 and z>.55 and z<2.4: z = 2.5+.29*(z-.55)
+		if x>6.11 and z>1.08 and z<2.41: z = 2.54+.26*(z-1.08)
 		# Leave the infirmary gallery and its steps clear of sagebrush.
 		if absf(x-4.)<1.69 and z< -1.95 and z> -3.44: z = -3.44
 		flora.plant(SQUARE+Vector3(x,-.035,z),r,r,[2,3,5,4][i%4])
