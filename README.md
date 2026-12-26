@@ -27,6 +27,14 @@ From day three, press **Shift+1** in [Town projects](docs/spare-desk-0.jpg) or c
 
 For example, after Marta’s road, the corral and the bandstand, the Ortega family needs roofing tin. Link Red Bluff with Cottonwood to open the schoolhouse, or [choose Silver Bend](docs/spare-links-0.jpg) for the fountain. Stop at both flags on the [next local](docs/spare-next-0.jpg) to link the remaining town before Red Bluff finishes its third project. The [Cottonwood route](docs/spare-links-1.jpg) can also link both neighbors. The two links survive a save and reload.
 
+#### Plan a stage road
+
+With one project complete in each town, press **Shift+1**, then **M** to [compare the four road plans](docs/road-plans-0.jpg). Choose a numbered card to pin the route. You can still change your mind. A pin marks the next ticket with **◆** and doesn’t spend a fare or send the train.
+
+* Follow the marked ticket in Spare bay, or close it and press **2** in [Town projects](docs/road-pinned.jpg). Both take the local curve even after a branch opens. Stop at both flags. Use **V** then **Space** at each for help and **↑** after the first stop.
+* To give Silver Bend the large stage after Marta’s opening, choose Silver Bend, Cottonwood, then Silver Bend for the second pickup. Two trips to the same town instead give both ends of that road the larger passenger service. The map shows the freight each choice adds and the winter routes with crews.
+* Reopen the map to see [what's still possible](docs/road-plans-1.jpg). Pick another card to change the route, or **X** to clear the pin. Your next ticket follows the roads you actually built, even after a save. The register records the completed plan.
+
 On your second spare-bay trip you may face [a choice between two routes](docs/double-choice.jpg). **New road** puts a stagecoach and a winter crew on a second route. **Double stage** expands your existing road. Serve both flags again on a different day to [earn a second place](docs/double-earned.jpg) on the stage and three seats on both local trains. Choose the new road for more destinations, or double up if you expect crowds on one route.
 
 **Last road** opens when you’ve linked both neighbors and each has one project left. From [Town projects](docs/third-desk.jpg), press **Shift+1** before finishing either one. Your first town lends its wagon for [a final two-stop train](docs/stage-supply-choice.jpg). Pick the town that should keep the large stagecoach. Its [passengers](docs/third-wagon.jpg) board at the second flag. Stop at both flags to [open all three roads](docs/third-hub.jpg) and recruit the third winter crew. If you still need a freight partner, set a priority in Town plans first to save $90.

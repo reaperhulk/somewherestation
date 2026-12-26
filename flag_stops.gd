@@ -74,6 +74,10 @@ func collect(s, wired := false) -> String:
 		earned_stage = old_stage!=plans.double_stage
 		if earned_stage:
 			trip.notes.append("Double stage    •    Three groups can ride either local. Two can take the stage between "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" on spring outings.")
+		if plans.road_pin>=0 and (earned_stage or hub>=0):
+			if plans.road_pin==(3+town if earned_stage else hub):
+				trip.notes.append("Pinned route complete    •    "+("Double stage to " if earned_stage else "Large stage at ")+s.TOWNS[town])
+			plans.road_pin = -1
 		if plans.links!=previous:
 			var line: int = s.council.orders.corridor(s.council,trip.pair[0],town)
 			trip.notes.append("Roadside crew    •    We’ll cover the first winter stop on "+s.council.NAMES[line]+".")

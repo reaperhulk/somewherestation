@@ -1,6 +1,7 @@
 extends HBoxContainer
 
 const Booking = preload("res://booking_preview.gd")
+const Survey = preload("res://road_survey.gd")
 const Flags = preload("res://flag_stops.gd")
 const REWARDS := [
 	["Plot the canyon road","Grow peaches","Print the Gazette"],
@@ -195,13 +196,14 @@ func last_road_page(s,town: int):
 		ui.label(ui.sheet,"Wagon landing    /    "+s.CARGO[p][2]+"    →    Stage road    /    "+s.PEOPLE[f][2],17,ui.GREEN,true)
 		var jobs: String = Booking.WORK[p][2]+" + "+Booking.WORK[f][2]
 		var title: String = "%d    Large stage at "%(i+1)+s.TOWNS[f]+"    •    $%d"%s.pair_quote(p,f)
+		if Survey.pinned(ui)==routes[i]: title = "◆    "+title
 		var stage: String = s.council.NAMES[5-f]+" +2 "+s.council.GOODS[f]
 		ui.button(ui.sheet,title+"\n"+jobs+"    /    "+stage,book_bay.bind(i),ui.RED if not i else ui.GREEN)
 	var plans = s.council.plans
 	if plans.partner<0:
 		ui.copy("Set a priority in Town plans to sign a freight partner free. Hiring later costs $%d."%plans.PRICE if plans.focus<0 else "Finish both projects to sign "+s.TOWNS[plans.focus]+" as your freight partner.")
 	ui.copy("Brake at both flags. Use V then Space for a crew stop. Press ↑ to continue. A missed pickup leaves the third road closed.")
-	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
+	Survey.footer(ui)
 
 func bay_page():
 	var s = ui.s
@@ -222,7 +224,8 @@ func bay_page():
 		var linked: bool = plans.linked(town,other)
 		reward += "    •    Double stage" if linked else "    •    New road"
 		ui.label(ui.sheet,"Stage road    /    "+s.TOWNS[other]+"    •    "+s.PEOPLE[other][stage]+" for "+s.CARGO[other][stage].to_lower(),17,ui.GREEN,true)
-		var b = ui.button(ui.sheet,"%d    Drive    /    %s    •    $%d\n%s"%[i+1,project,s.pair_quote(town,other),reward],book_bay.bind(i),ui.GREEN if not i else "73472f")
+		var mark := "◆    " if Survey.pinned(ui)==routes[i] else ""
+		var b = ui.button(ui.sheet,mark+"%d    Drive    /    %s    •    $%d\n%s"%[i+1,project,s.pair_quote(town,other),reward],book_bay.bind(i),ui.GREEN if not i else "73472f")
 		var line: int = s.council.orders.corridor(s.council,town,other)
 		b.tooltip_text = "Upgrade this spring road to two groups in either direction." if linked else s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
 	ui.copy("Brake at each flag or press V then Space for a crew stop. Press ↑ after the first pickup to continue. W shows the wagon.")
@@ -232,13 +235,15 @@ func bay_page():
 		ui.copy("New road    •    Link another town for spring trips and winter freight. Double stage    •    Both locals carry three groups in spring. Two can take the stage.")
 	else:
 		ui.copy("New road    •    A spring stagecoach and a crew at the first winter stop. Sign either town as freight partner for a free reload on their first clock delivery.")
-	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
+	Survey.footer(ui)
 
 func book_bay(i: int):
 	if ui.page!="spare_bay" or ui.game.moving: return
 	var routes := bay_routes()
 	if i not in range(routes.size()): return
-	var key: int = routes[i]
+	drive_bay(routes[i])
+
+func drive_bay(key: int):
 	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
 	if ui.s.manifest==[key/3,key%3]: ui.game.drive(false,false,ui.game.Driving.Lesson.SPARE)
 
@@ -287,6 +292,12 @@ func sync():
 		ui.instruction.text = "Freight partner signed    •    "+s.TOWNS[partner]+"    /    +$3 on split freight"
 	if bay_button.visible and Flags.last_road(s):
 		ui.instruction.text = "Shift 1    •    Link the last two towns before you finish either project"
+	var pinned := Survey.pinned(ui) if bay_button.visible else -1
+	if bay_button.visible:
+		if pinned>=0:
+			ui.instruction.text = "◆    Shift 1 then %d    •    Pick up "%(bay_routes().find(pinned)+1)+s.TOWNS[pinned%3]+" at Stage road"
+		elif not s.council.plans.links and Survey.options(ui):
+			ui.instruction.text = "Shift 1 then M    •    Compare stage roads before the next pickup"
 	if s.ready_to_build():
 		ui.left.text = ""
 		build_now.text = "%s  $%d   →   %s"%[s.PROJECTS[s.level],s.COSTS[s.level],POWER[s.level]]
@@ -311,15 +322,25 @@ func sync():
 		trains[1].tooltip_text = "Edit the remaining trips or clear the plan to see town projects."
 		return
 	keys = offers(s)
+	if pinned>=0:
+		keys = [keys[0],pinned]
+		var id: int = c.plans.road_pin
+		var goal: String = ("Large stage at " if id<3 else "Double stage to ")+s.TOWNS[id%3]
+		var left: int = Survey.options(ui)[id].size()
+		ui.instruction.text = goal+"    •    %d trip"%left+("s" if left>1 else "")+" left    •    Shift 1 then M"
 	for i in 2:
 		trains[i].get_parent().visible = i<keys.size()
 		if i>=keys.size(): continue
 		var key: int = keys[i]
 		trains[i].text = "%d    "%(i+1)+caption(s,key)
+		if i==1 and pinned>=0:
+			var p := key/3
+			var f := key%3
+			trains[i].text = "2    ◆    "+s.TOWNS[p]+" + "+s.TOWNS[f]+"    /    Brake at both flags\n"+s.CARGO[p][s.stamps[p]]+"    →    "+s.PEOPLE[f][s.stamps[f]]+"\nV then Space for a crew stop"
 		trains[i].tooltip_text = "Drive    •    "+trains[i].text+"\nFare    $%d"%s.pair_quote(key/3,key%3)
 		if "free clock reload" in trains[i].text:
 			trains[i].tooltip_text += "\nSign either town in Town plans. Your first clock delivery to the other town reloads the spare bay."
-		shunts[i].visible = s.siding.open(s) and s.siding.reachable(key%3)
+		shunts[i].visible = not (i==1 and pinned>=0) and s.siding.open(s) and s.siding.reachable(key%3)
 
 func yard(i: int):
 	target = keys[i]
@@ -331,6 +352,8 @@ func choose(i: int):
 	elif ui.s.council.morning and keys.size()==2 and keys[1]==-1:
 		if i==0: board.Early.drive(ui,ui.s.council.morning.front())
 		else: board.guide.replan(ui)
+	elif i==1 and bay_button.visible and keys[i]==Survey.pinned(ui):
+		drive_bay(keys[i])
 	else: depart(keys[i])
 
 func depart(key: int, track := -1, recipient := -1):

@@ -27,6 +27,7 @@ var candidate := -1
 var links := 0
 var double_stage := 0
 var stage_hub := -1
+var road_pin := -1
 
 func read_waybills(book):
 	links = 0

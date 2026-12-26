@@ -837,6 +837,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits,council.plans.target])
+	if council.plans.road_pin>=0: data.set_value("station","road_pin",council.plans.road_pin)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
 		if council.built.size()==9 and council.first.seals:
@@ -1283,6 +1284,8 @@ func try_restore(path: String) -> int:
 	council.shift.deck.restore(council,data.get_value("station","wagon_deck",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
+	var road_pin = data.get_value("station","road_pin",-1)
+	if road_pin is int and road_pin in range(6): council.plans.road_pin = road_pin
 	var pair_draft = data.get_value("station","opening_pair",[])
 	if council.Pair.valid(council,pair_draft): council.partnership = pair_draft.duplicate()
 	var services = data.get_value("station","first_services",[])

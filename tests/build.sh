@@ -45,6 +45,7 @@ run_suite first_drive "First drive" -- --integration
 run_suite spare_bay "Spare bay" -- --integration
 run_suite spare_routes "Spare routes" -- --integration
 run_suite last_road "Last road" -- --integration
+run_suite road_survey "Road survey" -- --integration
 run_suite stage_freight "Stage freight" -- --integration
 run_suite spare_car "Spare car" -- --integration
 run_suite chapters Chapter -- --integration
