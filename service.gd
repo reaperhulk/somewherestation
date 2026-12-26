@@ -407,6 +407,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var extra := 6-council.coach.best.count(0)
 		tickets += extra
 		if receipt!=null: receipt["Last coach"] = extra
+		if passenger>=0 and council.coach.fair.best:
+			var award: int = council.coach.fair.fee()
+			tickets += award
+			if receipt!=null: receipt["Lantern Fair"] = award
 	if district.pledge<0 and album.selected<0 and council.ditch.hub>=0:
 		var extra := council.ditch.fee(freight)
 		tickets += extra

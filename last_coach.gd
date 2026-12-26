@@ -2,14 +2,20 @@ extends RefCounted
 
 const GUESTS := preload("res://garden_visitors.gd").PEOPLE
 const STOPS := preload("res://water_trains.gd").NAMES
-const TITLES := ["School supper","The foundry bell","Matinee","Peach auction","A new bridge","Lantern night"]
+const TITLES := ["School supper","The foundry bell","Matinee","Peach auction","A new bridge","Lantern night","The songbook","Bells together","A missing star","The pie judges","Lantern arch","Windows alight"]
 const LETTERS := [
 	"Nell brings the empty dishes back. Someone has tucked a spelling book inside.",
 	"Tomás hears the new bell from the orchard. He sets his watch by it.",
 	"Ada makes the last curtain call in her travelling coat.",
 	"Three boxes of peaches pay for a winter of school lunches.",
 	"Nell walks across before they take the scaffolding down.",
-	"Ada leaves a lantern burning in every window along the bank."
+	"Ada leaves a lantern burning in every window along the bank.",
+	"The children pass the songbooks down the aisle. Even the engineer gets a verse.",
+	"For one long minute every bell is still. Then three towns strike together.",
+	"The little star winks over the painted moon. A boy in the wings pulls the string.",
+	"Each pie wins a ribbon. The judges ask for the recipe for the crust.",
+	"The first lantern clears the bridge with a thumb’s breadth to spare.",
+	"From the cab you can trace the whole line by the lights in the windows."
 ]
 # Each column is a passenger. The last stop is always their own town.
 const ROUTES := [
@@ -18,7 +24,13 @@ const ROUTES := [
 	[[3,2,1,0],[3,1,2,1],[3,2,1,2]],
 	[[3,1,2,3,0],[3,0,1,2,1],[3,1,2,3,2]],
 	[[3,0,1,2,0],[3,0,2,0,1],[3,2,0,1,2]],
-	[[3,2,0,3,1,0],[3,2,0,3,2,1],[3,2,1,0,3,2]]
+	[[3,2,0,3,1,0],[3,2,0,3,2,1],[3,2,1,0,3,2]],
+	[[3,0,1,3,0],[3,1,0,3,1],[3,0,1,0,2]],
+	[[3,2,1,2,0],[3,1,2,3,1],[3,2,3,1,2]],
+	[[3,2,0,3,2,0],[3,0,2,0,1],[3,2,3,0,2]],
+	[[3,1,2,1,3,0],[3,2,1,3,2,1],[3,1,3,2,1,2]],
+	[[3,1,0,1,3,0],[3,0,3,1,0,1],[3,1,0,3,1,2]],
+	[[3,2,1,0,2,3,0],[3,2,0,3,1,2,1],[3,0,1,2,3,0,2]]
 ]
 const START := [3,0,0,0]
 var best := [0,0,0,0,0,0]
@@ -29,6 +41,7 @@ var gold := [false,false,false,false,false,false]
 # Fleets 6–8 run a three-stop volunteer coach. Bit 5 sends it
 # the other way. Bit 4 remains exclusive to relief coaches.
 const REVERSE := 32
+var fair := preload("res://lantern_fair.gd").new()
 var shuttle := preload("res://garden_shuttle.gd").new()
 var fleet := 0
 var current := 0
@@ -151,19 +164,21 @@ func record(n: int):
 func pack() -> Array:
 	if not scores: return [best,job,history]
 	var data := [scores[0],job,history,fleet,scores[1],scores[2],current]
-	var extra: bool = fleet>=6 or scores[6].max() or scores[7].max() or scores[8].max()
+	var festival: bool = job>=6 or fair.nights or fair.best
+	var extra: bool = festival or fleet>=6 or scores[6].max() or scores[7].max() or scores[8].max()
 	if extra or fleet>=3 or scores[3].max() or scores[4].max() or scores[5].max():
 		data.append_array(scores.slice(3,6))
 	if extra:
 		data.append_array(scores.slice(6))
+	if festival: data.append([fair.nights,fair.best])
 	return data
 
 func restore(c,data):
-	if c.ditch.count()!=9 or not data is Array or data.size() not in [3,7,10,13]: return
-	if not data[1] is int or data[1] not in range(-1,6) or not data[2] is Array: return
+	if c.ditch.count()!=9 or not data is Array or data.size() not in [3,7,10,13,14]: return
+	if not data[1] is int or data[1] not in range(-1,12 if data.size()==14 else 6) or not data[2] is Array: return
 	var extended: bool = data.size()>=7
 	if extended and (not data[3] is int or not allowed(c,data[3]) or (data[3]>=3 and data.size()<10) or (data[3]>=6 and data.size()<13)): return
-	var slots := [0,4,5,7,8,9,10,11,12].slice(0,1 if not extended else data.size()-4)
+	var slots := [0,4,5,7,8,9,10,11,12].slice(0,1 if not extended else mini(9,data.size()-4))
 	for slot in slots:
 		if not data[slot] is Array or data[slot].size()!=6: return
 		for score in data[slot]:
@@ -178,6 +193,11 @@ func restore(c,data):
 			begin(c,i)
 			if results[i]>=par: record(results[i])
 	fleet = data[3] if extended else 0
+	if data.size()==14:
+		var valid := fair.restore(c,data[13])
+		if data[1]>=6 and (not valid or not fair.permits(c,data[1],fleet)):
+			begin(c,-1)
+			return
 	begin(c,data[1])
 	if job<0: return
 	if fleet in [1,2] and data[6] is int and data[6]==4: current = 4
@@ -228,18 +248,24 @@ func arrive(c,actual: int,notes: Array):
 	history.append(to)
 	hint = -1
 	if home(state):
-		record(history.size())
+		if job>=6: fair.record(fleet-6,history.size())
+		else: record(history.size())
 		notes.append(LETTERS[job])
 		c.report = TITLES[job]+"    /    %d trains    •    "%history.size()+("Gold" if history.size()==par else "All home")
+		if job>=6:
+			c.report += "    /    Fair %d of 6"%fair.nights.size()
+			if fair.nights.size()==6: notes.append("Lantern Fair    /    %d trains    •    +$%d passenger fares"%[fair.total(),fair.fee()])
 		begin(c,-1)
 	notes.append(c.report)
 
 func start(ui,index: int):
 	if not available(ui.s.council): return
+	if index>=6 and not fair.permits(ui.s.council,index,fleet): return
+	var leaving := job>=6 and index<0
 	begin(ui.s.council,index)
 	ui.game.store_progress()
 	ui.game.refresh()
-	ui.open("last_coach")
+	ui.open("lantern_fair" if leaving else "last_coach")
 
 func send(ui,action: int):
 	var c = ui.s.council
@@ -255,6 +281,9 @@ func orient(action: int):
 func key(ui,code: int):
 	var c = ui.s.council
 	if not available(c): return
+	if code==KEY_F and job<0:
+		ui.open("lantern_fair")
+		return
 	if code==KEY_B:
 		if job<0: ui.open("brigade_coach")
 		elif fleet>=6:
@@ -295,7 +324,7 @@ func key(ui,code: int):
 func page(ui):
 	var c = ui.s.council
 	ui.sheet.add_theme_constant_override("separation",6)
-	ui.heading("Last coach    /    "+("Six evenings" if job<0 else TITLES[job]))
+	ui.heading(("Lantern Fair    /    "+STOPS[fleet-6]+"    /    " if job>=6 else "Last coach    /    ")+("Six evenings" if job<0 else TITLES[job]))
 	if not available(c):
 		ui.copy("Finish the garden and any active service to take the visitors home.")
 	elif job<0:
@@ -324,6 +353,9 @@ func page(ui):
 			if runs[i]:
 				result = ("Gold" if awards[i] else "Best")+"    %d trains"%runs[i]
 			ui.button(ui.sheet,"%d    %s    /    %s"%[i+1,TITLES[i],result],start.bind(ui,i),ui.RED if i==runs.find(0) else ui.GREEN)
+		if not 0 in best:
+			ui.sheet.add_theme_constant_override("separation",4)
+			ui.button(ui.sheet,"F    Lantern Fair    /    "+("%d of 6 nights"%fair.nights.size() if fair.ready(c) else "Finish the brigade drills"),key.bind(ui,KEY_F),ui.RED)
 	elif plan.editing:
 		plan.page(ui)
 	else:

@@ -61,6 +61,7 @@ static func description(c,i: int) -> String:
 			return "Choose a permanent headgate"
 		6:
 			if c.coach.job>=0: return "Resume "+c.coach.TITLES[c.coach.job]
+			if c.coach.fair.ready(c): return "F    Lantern Fair    •    %d of 6 nights"%c.coach.fair.nights.size()
 			return "Cabinet    •    %d gold stars"%c.coach.gold.count(true) if c.coach.best.count(0)<6 else "Bring three gardeners home"
 		7:
 			if c.markets.job>=0: return "Resume "+c.markets.DAYS[c.markets.job]

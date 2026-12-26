@@ -745,6 +745,16 @@ In **P** planning, [each ticket](docs/brigade-plan.jpg) shows the train’s ride
 
 Run `godot --headless -s tests/brigade_coach.gd -- --integration --exhaustive`. Across 19 workplace distributions, six winter orders and six evenings, the lending town changed the shortest train count in 578 of 684 comparisons. Of 2,052 volunteer schedules, 1,914 took fewer departures than the train alone. The six evenings took 31–44 departures at gold pace.
 
+#### Lantern Fair
+
+Finish the six original evenings and all three summer brigade drills. In **Council → 7 → F**, plan [six new nights](docs/lantern-routes.jpg) with Nell, Tomás and Ada. Each town lends its crew twice. The volunteers balance two jobs at once, carrying passengers on their circuit while you steer the main train. Earlier investments determine who has two seats. The first two winter freight deliveries decide where the crews can go.
+
+Read down a column before choosing **1–3**. On the pictured railway, Cottonwood can deliver the songbook proofs in six departures. Silver Bend takes seven. Save Cottonwood for the bells and the pie judges and you can still get everyone home in 41 departures. **H** [shows the best possible finish](docs/lantern-crew.jpg) for each choice, including trains already run. During a night use **B** to change the brigade’s direction, **P** to plan both vehicles or choose the next departure on the [ticket board](docs/lantern-finale.jpg).
+
+**Z** on the fair board returns the most recent crew and removes that night’s score. [Closing night](docs/lantern-finish.jpg) earns an extra $3 per passenger booking, or $5 for matching the best possible six-night total. **R** starts another fair after closing. Replaying keeps your best result and fare bonus.
+
+Run `godot --headless -s tests/lantern_fair.gd -- --integration --exhaustive` to check all 90 crew schedules across 19 workplace distributions and six winter orders. Gold took 40–48 departures. Choosing the fastest available crew each night, breaking ties in board order, missed gold on 81 of 114 railways.
+
 #### Garden shuttles
 
 A completed [Night garden](#night-gardens) lends a shuttle for any of the six evenings. Before starting, press **G** on the [Last coach board](docs/shuttle-board.jpg). [Compare the train counts](docs/shuttle-options.jpg) in evening order. **1–3** selects a shuttle, **0** returns to the train alone, and **Esc** keeps the current fleet. A [locked route](docs/shuttle-first.jpg) names the garden that will open it. Each fleet keeps separate records.

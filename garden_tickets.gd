@@ -7,7 +7,13 @@ const OUT := [
 	["I promised to mend the hinge on the moon.", "They’ve borrowed my Sunday coat for the villain.", "My understudy knows every line. I rather wish I did."],
 	["I’ll bid on the bruised ones. They make good jam.", "The smallest peaches are the sweetest this year.", "We’re auctioning the first box for the school."],
 	["My girl drove the first rivet on the new span.", "I used to take the peaches across in a skiff.", "I’ve painted the bridge on the back of a programme."],
-	["I made the lantern frames from odds and ends.", "Each lantern has a peach stone to weight it down.", "Look out for the blue light by the river."]
+	["I made the lantern frames from odds and ends.", "Each lantern has a peach stone to weight it down.", "Look out for the blue light by the river."],
+	["The printer left out my verse.", "I’ve pencilled in the high notes.", "The children voted for a chorus."],
+	["I wrapped the clapper in my shawl.", "Our bell’s an old ploughshare.", "Where shall I stand to hear all three?"],
+	["Someone borrowed my smallest file.", "I found gold paint on a peach.", "We’re one star short of the Dipper."],
+	["I’m saving room for the third pie.", "That’s my mother’s dish under the cloth.", "They’ve picked me to break the tie."],
+	["I measured it twice with this string.", "We bent the willow while it was green.", "The arch needs one more light."],
+	["I’m going to count the windows.", "We saved the last wick for the depot.", "I’ve brought the children’s lanterns."]
 ]
 const HOME := [
 	["One of them wrote my name in the book. In ink!", "Forty boots. Twenty children. Plenty of supper.", "I lost my place and they finished it for me."],
@@ -15,7 +21,13 @@ const HOME := [
 	["The moon came up without a squeak.", "I’ve got my coat back. There’s a rose in the pocket.", "We took our bows together."],
 	["Every jar is spoken for. Even the one I hid.", "Nobody wanted the little ones. More for us.", "Three boxes! That’ll feed them through the winter."],
 	["There’s her mark, right above the water.", "I’ll keep the skiff. A man can still go fishing.", "I’ll have to paint it again. I missed the reflection."],
-	["See those tiny stars? A nail and a hammer did that.", "The wind came up. Every light held steady.", "That blue one’s mine. Leave it till morning."]
+	["See those tiny stars? A nail and a hammer did that.", "The wind came up. Every light held steady.", "That blue one’s mine. Leave it till morning."],
+	["Look here. My verse got a whole page.", "That high note’s for the whistle.", "They sang it all the way to the platform."],
+	["There’s a hole in my shawl the shape of a bell.", "You can hear the farm in it.", "Right here. They meet halfway across the bridge."],
+	["The teeth are full of brass dust.", "The little thief had stars in his pockets.", "There’s the seventh. Pull once for a twinkle."],
+	["I’ve saved you a slice of the third.", "I knew that crimp along the edge.", "I gave the blue ribbon to the oven."],
+	["The string shrank. Good thing I wrote it down.", "Every branch has taken the bend.", "My dressing room can spare one."],
+	["I lost count at the bend.", "See that flicker by the clock?", "They’ve put my name under every one."]
 ]
 
 static func line(ticket: Array) -> String:
@@ -25,7 +37,7 @@ static func line(ticket: Array) -> String:
 # the waving arm. Reuse the carriage's existing material batches.
 static func keepsake(m,x: float,evening: int):
 	var p := Vector3(x-.047,1.344,.627)
-	match evening:
+	match evening%6:
 		0:
 			for i in 2:
 				var book := p+Vector3(.013*i,.029*i,0)

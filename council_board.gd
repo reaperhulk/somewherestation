@@ -392,6 +392,8 @@ func sync(ui):
 						h.keys = [-14,-1]
 						ui.left.text = "Last coach    /    %d of 6 evenings"%(6-c.coach.best.count(0))
 						captions = ["Last coach\n"+("Take the gardeners home" if c.coach.job<0 else c.coach.TITLES[c.coach.job]+" from "+c.coach.STOPS[c.coach.state[c.coach.current]]),"Valley council\nRevisit the garden or seasons"]
+						if c.coach.job>=6:
+							ui.left.text = "Lantern Fair    /    Night %d of 6"%(c.coach.job-5)
 						if c.markets.available(c):
 							var market = c.markets
 							h.keys = [-19,-1]
@@ -416,6 +418,10 @@ func sync(ui):
 									ui.left.text = "Mixed shift %d    /    %d gold"%[mixed.number,mixed.gold]
 									var resume := "%d run    •    %d planned"%[mixed.history.size(),mixed.plan.size()]
 									captions = ["Mixed shift\n"+("See results and next shift" if mixed.history.size()==8 else resume),"Sunday book\nReturn to the garden"]
+							var nights: int = c.coach.fair.nights.size()
+							if market.job<0 and nights and h.keys[0]!=-25:
+								h.keys[1] = -27
+								captions[1] = "Lantern Fair\n"+("See the closing score" if nights==6 else "Night %d    /    "%(nights+1)+c.coach.TITLES[6+nights])
 						if c.coach.plan.steps:
 							var step: int = c.coach.plan.steps.front()
 							h.keys = [-16,-14]
@@ -579,6 +585,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-27: ui.open("lantern_fair")
 	elif line==-26: ui.open("mesa_connections")
 	elif line==-25: ui.open("mixed_shift")
 	elif line==-24: ui.open("valley_hospital")
