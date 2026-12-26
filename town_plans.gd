@@ -27,6 +27,7 @@ var candidate := -1
 var links := 0
 var double_stage := 0
 var stage_hub := -1
+var driver_badges := 0
 var road_pin := -1
 var express_from := -1
 var express_to := -1
@@ -68,6 +69,7 @@ func read_waybills(book):
 	if links==7: stage_hub = guest
 
 func copy_roads(other):
+	driver_badges = other.driver_badges
 	links = other.links
 	double_stage = other.double_stage
 	stage_hub = other.stage_hub
@@ -94,6 +96,7 @@ func stage_load(c,line: int) -> Array:
 	var source := stage_source(line)
 	if source>=0 and c.built.size()<9:
 		cargo[source] = 4 if c.built.count(source)>=2 else 2
+		if driver_badges & (1<<line): cargo[source] += 1
 	return cargo
 
 func stage_note(c,line: int) -> String:
@@ -274,6 +277,7 @@ func page(ui):
 	if partner<0 and c.built.size()<9:
 		ui.button(footer,"F    Compare partners and clock towns",choices.begin.bind(ui)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.game.stage_stop:
+		ui.button(footer,"D    Drive stage",ui.game.take_reins)
 		ui.button(footer,"V    Stage road",ui.game.stage_stop.visit.bind(ui.game),ui.RED)
 	ui.button(footer,"Back to the railway",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 

@@ -192,7 +192,7 @@ func stage_plate():
 				part(p+out*(.027+i*.003),Vector3(.197,.012,.006),"ffe9ab",Vector3(0,0,2*a))
 		part(p+out*.041,Vector3(.048,.048,.008),BRASS,Vector3(0,0,PI/4))
 		for i in stage_units:
-			var x := (.195+.102*(i/2))*(1 if i%2 else -1)
+			var x := (.18+.083*(i/2))*(1 if i%2 else -1)
 			part(p+Vector3(x,0,0)+out*.029,Vector3(.056,.056,.011),"ffe4a5",Vector3(0,0,PI/4))
 
 func supplier_plate():

@@ -334,6 +334,7 @@ func sync():
 		bay_button.text = "Express stage\nShift 1"
 	plans_button.visible = enabled and available and not late and s.day>1
 	plans_button.text = "Town plans" if s.council.plans.focus<0 else "Plan • "+s.TOWNS[s.council.plans.focus]
+	if ui.game.stage_stop and not s.council.plans.driver_badges: plans_button.text = "Town plans\nDrive stage"
 	platform_button.visible = enabled and late and s.council.home>=0
 	council_button.visible = enabled and available and (late or s.stamps.max()>=2)
 	council_button.text = "Choose home" if s.council.home<0 else ("Home trains" if board.Early.active(s) else "Council")

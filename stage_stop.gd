@@ -85,7 +85,7 @@ func panel(h,ui):
 	elif p.double_stage:
 		label = origin+" and "+end
 		rule = "Double stage    •    Two groups in either direction"
-	ui.instruction.text = label
+	ui.instruction.text = label+"    •    D   Drive"
 	ui.left.text = rule
 	h.keys = [-1,-1]
 	for i in 2:

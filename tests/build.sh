@@ -49,6 +49,7 @@ run_suite road_survey "Road survey" -- --integration
 run_suite opening_roads "Opening roads" -- --integration
 run_suite music_opening "Music opening" -- --integration
 run_suite stage_stop "Stage stop" -- --integration
+run_suite stage_drive "Stage drive" -- --integration
 run_suite stage_freight "Stage freight" -- --integration
 run_suite spare_car "Spare car" -- --integration
 run_suite back_up "Back up" -- --integration

@@ -1415,6 +1415,13 @@ var cisterns := [null,null,null]
 var cistern_visit := -1
 const StageStop = preload("res://stage_stop.gd")
 var stage_stop: StageStop
+var stage_drive
+
+func take_reins():
+	if moving or not stage_stop or stage_drive: return
+	stage_drive = preload("res://stage_drive.gd").new()
+	desk.add_child(stage_drive)
+	stage_drive.begin(self)
 
 func fit_stage_stop():
 	var route := StageStop.route(service.council)
@@ -1641,7 +1648,7 @@ func frame_shadows():
 	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
-	elif driver and driver.spring_view and driver.spring_view.road:
+	elif stage_drive or (driver and driver.spring_view and driver.spring_view.road):
 		zone = ShadowRange.PLATFORM
 	elif mesa_line and mesa_line.trip>=0:
 		zone = ShadowRange.PLATFORM
@@ -2187,6 +2194,10 @@ func night_train(ride := -1, ticket := -1):
 	special.begin(self,lines,ride,ticket)
 
 func _unhandled_input(event):
+	if stage_drive:
+		if event is InputEventKey and event.pressed and not event.echo and not event.is_command_or_control_pressed():
+			stage_drive.key(event.keycode)
+		return
 	# Leave system shortcuts such as Command-H and Command-M alone.
 	if event is InputEventKey and (event.meta_pressed or event.ctrl_pressed):
 		var edit_move: bool = event.keycode==KEY_Z and event.is_command_or_control_pressed() and not event.alt_pressed
@@ -2363,6 +2374,9 @@ func _unhandled_input(event):
 				if event.keycode in [KEY_1,KEY_2,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
 					wagon_visit.action(desk,0 if event.keycode==KEY_1 else 2 if event.keycode==KEY_ESCAPE else 1)
 					return
+			if stage_stop and (desk.page=="town_plans" or (not desk.page and stage_stop.watching)) and event.keycode==KEY_D:
+				take_reins()
+				return
 			if desk.page=="town_plans" and stage_stop and event.keycode==KEY_V and not event.is_command_or_control_pressed():
 				stage_stop.visit(self)
 				return
@@ -5138,6 +5152,9 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if stage_drive:
+		stage_drive.advance(delta)
+		return
 	# The stage is on a separate stretch of scenery. Hold the railway
 	# clock, daylight and all off-camera animation during the visit.
 	if driver and driver.spring_view and driver.spring_view.road:

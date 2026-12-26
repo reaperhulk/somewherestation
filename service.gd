@@ -355,6 +355,11 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	if district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3) and council.mail.contracts[freight]==passenger:
 		tickets += 4
 		if receipt!=null: receipt["Wagon parcels"] = 4
+	if council.plans.driver_badges and district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3):
+		var line := council.MASK.find((1<<passenger)|(1<<freight))
+		if council.plans.driver_badges & (1<<line) and council.plans.stage_source(line)>=0:
+			tickets += 2
+			if receipt!=null: receipt["Stage driver"] = 2
 	if council.shift.shop.owner>=0 and district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3):
 		if council.shift.shop.on_line(council,council.MASK.find((1<<passenger)|(1<<freight))):
 			tickets += 3
@@ -849,6 +854,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","format",1)
 	if relief: data.set_value("station","relief",[relief,switches])
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits,council.plans.target])
+	if council.plans.driver_badges: data.set_value("station","driver_badges",council.plans.driver_badges)
 	if council.plans.road_pin>=0: data.set_value("station","road_pin",council.plans.road_pin)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
@@ -1308,6 +1314,10 @@ func try_restore(path: String) -> int:
 	council.shift.deck.restore(council,data.get_value("station","wagon_deck",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
+	var badges = data.get_value("station","driver_badges",0)
+	if badges is int and badges in range(64):
+		for line in 6:
+			if council.plans.stage_source(line)>=0: council.plans.driver_badges |= badges & (1<<line)
 	var road_pin = data.get_value("station","road_pin",-1)
 	if road_pin is int and road_pin in range(9): council.plans.road_pin = road_pin
 	var pair_draft = data.get_value("station","opening_pair",[])

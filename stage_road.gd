@@ -15,6 +15,7 @@ var town := -1
 var supplier := -1
 var dispatch_town := -1
 var travelers := []
+var pickup := -1
 var waving := []
 const Uniforms = preload("res://booking_windows.gd")
 static var polished: ArrayMesh
@@ -108,6 +109,7 @@ func livery(side: int):
 
 func passengers():
 	for i in travelers.size():
+		if i==pickup: continue
 		var city: int = travelers[i][0]
 		var style: int = travelers[i][1]
 		var feet := Vector3((i-1)*.37,.749,.151)
@@ -387,8 +389,8 @@ func window_pose(i: int,clock: float) -> Transform3D:
 	var turn := Basis(Vector3.RIGHT,-amount*(1.68+.14*sin(time*6.)))
 	return Transform3D(turn,shoulder-turn*shoulder)
 
-func advance(delta: float):
-	elapsed = minf(8.,elapsed+delta)
+func advance(delta: float,travel := -1.,pace := -1.):
+	elapsed = minf(8.,travel*2./3. if travel>=0 else elapsed+delta)
 	for i in waving.size():
 		var pose := window_pose(i,elapsed)
 		var arm: Array = waving[i]
@@ -396,14 +398,14 @@ func advance(delta: float):
 		carriage.batches[2].set_instance_transform(arm[2],pose*arm[3])
 	wave_hand(wave_arm,smoothstep(4.5,5.2,elapsed),elapsed)
 	var t := elapsed/8.
-	miles = 12.*t*t*(3.-2.*t)
+	miles = travel if travel>=0 else 12.*t*t*(3.-2.*t)
 	carriage.position.x = miles-6.
 	for item in spokes:
 		var tr: Transform3D = item[1]
 		tr.basis = Basis(Vector3.BACK,-miles/AXLE)*tr.basis
 		carriage.batches[0].set_instance_transform(item[0],tr)
 	var weight := smoothstep(0.,.6,elapsed)*smoothstep(0.,.6,8.-elapsed)
-	pose_team(weight)
+	pose_team(smoothstep(0.,.5,pace) if travel>=0 else weight)
 
 func pose_team(weight: float):
 	for leg in legs:
