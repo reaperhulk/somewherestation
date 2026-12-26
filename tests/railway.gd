@@ -1763,6 +1763,14 @@ func check_driver_detail(game) -> bool:
 	var drive = game.mechanism
 	var wheels = drive.drivers
 	var initial: bool = wheels.small
+	var shell = game.cars[0].metalwork
+	var saved_mesh: Mesh = shell.mesh
+	assert(shell.service.get_surface_count()==1 and shell.service.surface_get_material(0)==shell.casting.surface_get_material(0))
+	assert(shell.service.surface_get_array_index_len(0)<shell.casting.surface_get_array_index_len(0)*.75)
+	shell.select_detail(false,10.,1000.)
+	for sample in [[90,shell.casting],[83,shell.service],[90,shell.service],[97,shell.casting]]:
+		shell.select_detail(false,10.,10.*sample[0])
+		assert(shell.mesh==sample[1])
 	var batch: MultiMesh = wheels.multimesh
 	var poses := []
 	for i in 4: poses.append(batch.get_instance_transform(i))
@@ -1777,7 +1785,7 @@ func check_driver_detail(game) -> bool:
 		assert(metal.mesh==(metal.distant if expected else metal.casting))
 		for i in 4: assert(poses[i]==batch.get_instance_transform(i))
 	if initial: wheels.select_detail(10.,200.)
-	game.cars[0].metalwork.select_detail(initial)
+	shell.mesh = saved_mesh
 	return true
 
 func check_drivers(drive, reduced: bool) -> bool:

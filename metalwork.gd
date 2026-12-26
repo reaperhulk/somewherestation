@@ -17,24 +17,30 @@ const NUMBER_FACE := .76
 const CAB_TIN := 254./255.
 static var casting: ArrayMesh
 static var distant: ArrayMesh
+static var service: ArrayMesh
 
-func select_detail(reduced: bool):
-	var target := distant if reduced else casting
+func select_detail(reduced: bool, nearest_depth := 0., pixels := 0.):
+	# Keep full profiles at inspection range. Separate thresholds prevent
+	# oscillation as the camera follows the locomotive around a curve.
+	var limit := 96. if mesh!=casting else 84.
+	var target := distant if reduced else (service if nearest_depth*limit>pixels else casting)
 	if mesh!=target: mesh = target
 
 func _init():
 	if not casting:
 		casting = build(false)
 		distant = build(true)
+		service = build(false,true)
 		var enamel := ShaderMaterial.new()
 		enamel.shader = preload("res://metalwork.gdshader")
 		enamel.set_shader_parameter("rolled",preload("res://art/rolled_steel.png"))
 		enamel.set_shader_parameter("badge",preload("res://art/round_seven.svg"))
 		casting.surface_set_material(0,enamel)
 		distant.surface_set_material(0,enamel)
+		service.surface_set_material(0,enamel)
 	mesh = casting
 
-func build(reduced: bool) -> ArrayMesh:
+func build(reduced: bool, medium := false) -> ArrayMesh:
 	# With the tire below 28 px across, a 12-sided smokebox and
 	# stack and 10-sided domes stay within half a pixel of round.
 	var tool := SurfaceTool.new()
@@ -83,14 +89,14 @@ func build(reduced: bool) -> ArrayMesh:
 	moving_part = .5
 	var lip := [[1.791,.043,BLACK],[1.703,.093,BRONZE],[1.703,.108,GILT],
 		[1.722,.109,BRONZE],[1.751,.079,GILT],[1.855,.063,GILT],[1.882,0.]]
-	if not reduced:
+	if not reduced and not medium:
 		lip = [[1.817,.033,BLACK],[1.752,.068,"5d321e"],[1.726,.089,BRONZE],
 			[1.703,.096,GILT],[1.703,.106,BRONZE],[1.710,.11,GILT],
 			[1.718,.11,"ce8640"],[1.723,.102,GILT],[1.751,.079,GILT],
 			[1.795,.067,BRONZE],[1.8,.067,GILT],[1.807,.069,BRONZE],
 			[1.812,.066,GILT],[1.839,.060,GILT],[1.858,.044,BRONZE],
 			[1.858,.027,GILT],[1.877,.023,GILT],[1.877,0.]]
-	spin(tool,-.81,lip,8 if reduced else 20)
+	spin(tool,-.81,lip,8 if reduced else (12 if medium else 20))
 	moving_part = 0.
 	spin(tool,-.81,[
 		[1.688,.009,BRONZE],[1.708,.021,BRONZE],[1.725,.008,BLACK],[1.822,.008]],4 if reduced else 8)
@@ -100,11 +106,11 @@ func build(reduced: bool) -> ArrayMesh:
 	for side in [-1,1]:
 		var mount := Transform3D(Basis.IDENTITY,Vector3(0,0,side*.146))
 		var post := [[1.56,.025,STEEL],[1.86,.017,STEEL],[1.86,0.]]
-		if not reduced:
+		if not reduced and not medium:
 			post = [[1.56,.044,BRONZE],[1.631,.044,GILT],[1.638,.037,STEEL],
 				[1.661,.022,STEEL],[1.794,.017,BRONZE],[1.806,.022,STEEL],[1.839,.022,STEEL],[1.839,0.]]
 		spin(tool,-.81,post,5 if reduced else 8,mount)
-		if not reduced:
+		if not reduced and not medium:
 			var journal := Transform3D(Basis(Vector3.RIGHT,side*PI/2),Vector3(-.81,1.839,0))
 			spin(tool,0.,[[.122,.028,STEEL],[.16,.028,BRONZE],[.17,.023,GILT],[.17,0.]],12,journal)
 			spin(tool,0.,[[.17,.015,BRONZE],[.18,.015,GILT],[.184,.012,GILT],[.184,0.]],6,journal)
@@ -129,16 +135,16 @@ func build(reduced: bool) -> ArrayMesh:
 		[0.089,0.085,RED,NUMBER_FACE],[0.089,0.]],12 if reduced else 20,door)
 	cab_roof(tool)
 	if not reduced:
-		for side in [-1,1]: feedwater(tool,side)
-		lamp_bezel(tool)
+		for side in [-1,1]: feedwater(tool,side,medium)
+		lamp_bezel(tool,medium)
 		for side in [-1,1]: runner(tool,side)
 		draw_link(tool)
-	whistle(tool,reduced)
+	whistle(tool,reduced or medium)
 	lamp_hood(tool,reduced)
 	if not reduced:
-		for side in [-1,1]: handrail(tool,side)
-	air_pump(tool,reduced)
-	if not reduced:
+		for side in [-1,1]: handrail(tool,side,medium)
+	air_pump(tool,reduced,medium)
+	if not reduced and not medium:
 		for side in [-1,1]: cylinder_head(tool,side)
 	tool.index()
 	return tool.commit()
@@ -317,12 +323,17 @@ func cab_roof(tool: SurfaceTool):
 
 # Each injector feeds a non-return valve ahead of the sand dome. Run
 # the pipe above the tire and below the washout plugs, into the cab.
-func feedwater(tool: SurfaceTool, side: int):
+func feedwater(tool: SurfaceTool, side: int, medium: bool):
 	const COPPER := "c87441"
 	const X := -0.731
 	const Z := 0.484
 	const Y := 1.102
 	var body := Transform3D(Basis.IDENTITY,Vector3(X,0,Z*side))
+	if medium:
+		spin(tool,0.,[[1.075,.04,GILT],[1.126,.04,COPPER],[1.199,.05,BRONZE],[1.24,.05,GILT],[1.271,0.]],6,body)
+		spin(tool,0.,[[.39,.068,BRONZE],[.437,.068,GILT],[.475,.032]],6,Transform3D(Basis(Vector3.RIGHT,side*PI/2),Vector3(X,1.215,0)))
+		spin(tool,0.,[[X,.019,COPPER],[.51,.019]],5,Transform3D(Basis(Vector3.BACK,-PI/2),Vector3(0,Y,Z*side)))
+		return
 	spin(tool,0.,[
 		[1.062,.018,BRONZE],[1.075,.041,GILT],[1.126,.041,BRONZE],
 		[1.142,.03,COPPER],[1.184,.036,GILT],[1.199,.051,BRONZE],
@@ -355,8 +366,11 @@ func lamp_hood(tool: SurfaceTool, reduced: bool):
 # Rolled front edge, recessed screw seat and a black gasket against
 # the reflector. Local height points forward from the flat glass.
 const GLASS := Vector3(-1.805,1.758,0)
-func lamp_bezel(tool: SurfaceTool):
+func lamp_bezel(tool: SurfaceTool, medium: bool):
 	var front := Basis(Vector3.BACK,PI/2)
+	if medium:
+		spin(tool,0.,[[-.034,.166,BRONZE],[.008,.166,GILT],[.008,.124,BLACK],[-.001,.118]],16,Transform3D(front,GLASS))
+		return
 	spin(tool,0.,[
 		[-.034,.158,"704122"],[-.026,.166,GILT],[-.002,.166,BRONZE],
 		[.008,.159,GILT],[.008,.152,"916337"],[.005,.148,"a67639"],
@@ -406,7 +420,7 @@ func whistle(tool: SurfaceTool, reduced: bool):
 # The narrow waist exposes the piston rod between steam and air cylinders.
 const PUMP := Vector3(-1.269,.966,.553)
 
-func handrail(tool: SurfaceTool, side: int):
+func handrail(tool: SurfaceTool, side: int, medium: bool):
 	# Run from the cab to a capped end above the pump exhaust.
 	const HEIGHT := 1.432
 	var rail := Transform3D(Basis(Vector3.BACK,PI/2),Vector3(0,HEIGHT,side*.416))
@@ -415,6 +429,9 @@ func handrail(tool: SurfaceTool, side: int):
 	var outward := Basis(Vector3.RIGHT,side*PI/2)
 	for i in 4:
 		var x := -1.4+.52*i
+		if medium:
+			spin(tool,0.,[[.36,.017,BRONZE],[.416,.017]],5,Transform3D(outward,Vector3(x,HEIGHT,0)))
+			continue
 		# Feet bed into the four jacket bands. The collars wrap the grip.
 		spin(tool,0.,[[.36,.024,BRONZE],[.391,.024,GILT],[.401,.013,STEEL],
 			[.416,.013]],6,Transform3D(outward,Vector3(x,HEIGHT,0)))
@@ -425,7 +442,7 @@ func handrail(tool: SurfaceTool, side: int):
 			spin(tool,0.,[[.409,.028,BRONZE],[.437,.028,GILT],[.443,.023,GILT],
 				[.443,0.]],6,Transform3D(outward,Vector3(x+.26,1.155,0)))
 
-func air_pump(tool: SurfaceTool, reduced: bool):
+func air_pump(tool: SurfaceTool, reduced: bool, medium: bool):
 	var frame := Transform3D(Basis.IDENTITY,PUMP)
 	if reduced:
 		spin(tool,0.,[[0.,.094,STEEL],[.21,.094,BRONZE],[.26,.065,STEEL],
@@ -442,9 +459,12 @@ func air_pump(tool: SurfaceTool, reduced: bool):
 		[.309,.099,GILT],[.32,.099,IRON],[.323,.089,STEEL,JACKET],
 		[.468,.089,BRONZE],[.474,.102,GILT],[.491,.102,IRON],
 		[.491,.056,BRONZE],[.509,.038,GILT],[.538,.038,BRONZE],[.545,0.]])
-	spin(tool,0.,rows,12,frame)
+	if medium:
+		# Keep copper return lines, steam jacket and animated collar.
+		rows = [[0.,.102,BLACK],[.192,.099,BRONZE]]+rows.slice(19)
+	spin(tool,0.,rows,8 if medium else 12,frame)
 	# Six hex heads sit on the flat annulus, clear of the oil cup.
-	for index in 6:
+	for index in (0 if medium else 6):
 		var seat := Vector3(.078,.491,0.).rotated(Vector3.UP,index*TAU/6)
 		spin(tool,0.,[[0.,.011,BRONZE],[.011,.011,GILT],[.011,0.]],6,frame.translated_local(seat))
 	# The brass collar slides between the two gland faces.

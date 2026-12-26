@@ -4709,7 +4709,7 @@ func fit_drivers():
 	var depth := (camera.position-center).dot(camera.basis.z)
 	mechanism.drivers.select_detail(depth-0.65,driver_pixels)
 	mechanism.fit_gear(depth-1.1,pixels_at_unit_depth)
-	cars[0].metalwork.select_detail(mechanism.drivers.small)
+	cars[0].metalwork.select_detail(mechanism.drivers.small,depth-2.95,pixels_at_unit_depth)
 	# The tender follows a different arc. Bound the coal separately
 	# so zooming in from behind the engine keeps the full load.
 	var pile: Vector3 = cars[1].transform*Vector3(-0.33,1.55,0)
