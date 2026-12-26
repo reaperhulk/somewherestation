@@ -387,6 +387,16 @@ Brake on gold to earn a permanent check mark for the cargo you collected. Each d
 
 Once you’ve earned a plate, open [**B** on the market board](docs/plates-board.jpg) with the wagon parked. Each plate stays on the wagon, even when its cargo is absent. A raised gold lever means the brake bonus applies. Compare a [full load](docs/plates-full.jpg) with the [return from the picnic](docs/plates-2.jpg). Once the fruit has gone, the lever under the apple drops. A [Cottonwood warehouse](docs/plates-1.jpg) sends fruit back on the same trip, keeping all three levers up.
 
+#### School parcels
+
+Each of the six neighbouring works you built sponsors a market in opening order. The first sponsors the picnic and the sixth sponsors the winter bazaar. Red Bluff asks for tin, Cottonwood for fruit and Silver Bend for cloth. The [market list](docs/school-six.jpg) marks completed requests with a check.
+
+Keep one requested crate after filling the third order. The train carries it back for the school. **S** on the [market board](docs/school-start.jpg) suggests the next train for the parcel and shows the shortest total from your current position. **H** still favours gold. Compare [the last order](docs/school-order.jpg) with the [finished plan](docs/school-plan.jpg) before you dispatch. Orders consume matching crates first, so a crate needed by the order cannot also go to school.
+
+Schoolbooks and gold stars can be earned on separate visits. A replay keeps both. A small [open book](docs/school-primer.jpg) appears on each awarded toy wagon. Open its [story](docs/school-story.jpg) to see how the pupils used the parcel. All 18 stories depend on the day and the sponsoring town. Existing market records keep their gold times and can earn books on replay.
+
+#### The toy railway
+
 Finish your first market to find a [toy railway](docs/toy-first.jpg) above the waterwheel. The warehouse town paints the engine. Each market fills one wagon, and a gold run adds a brass star. The [completed train](docs/toy-all.jpg) stays in the [station garden](docs/toy-garden.jpg) when you replay a day.
 
 Choose **Toy train** from the list of market days or click the train in the garden. Click a wagon or press **1–6** to look closer. The arrow keys skip empty wagons. Press **Return** or click the same wagon again for its [story](docs/toy-story.jpg). **Esc** returns to the wagon, then to the whole train.

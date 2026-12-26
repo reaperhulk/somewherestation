@@ -12,6 +12,7 @@ const STORIES := [
 	"The fiddler tied his bow to the brake wheel while he danced. When the sun came up, he played a slow tune for the men who had to take the floor apart.",
 	"We found a second engine in the parcel of toys. The carpenter set it over the waterwheel. On quiet mornings the children give it the right of way."
 ]
+var books := 0
 var records := [0,0,0,0,0,0]
 var selected := -1
 var down := Vector2.INF
@@ -24,6 +25,7 @@ func slot(i: int) -> Vector3:
 func build(m,market):
 	if not market or market.best.count(0)==6: return
 	records = market.best.duplicate()
+	books = market.books
 	selected = market.last if market.last>=0 else records.find_custom(func(n):return n>0)
 	var trim: String = market.PAINT[market.supplier]
 	# Warm bounce from the shelf, limited to the immediate display.
@@ -66,6 +68,13 @@ func build(m,market):
 					m.part(hub+Vector3.BACK*side*t[0],Vector3(t[1],.024 if not t[0] else .007,t[1]),t[2],Vector3(PI/2,0,0),1)
 			m.part(p+Vector3(0,-.074,.109*side),Vector3(.365,.009,.006),CREAM)
 		if i<0: continue
+		if books&(1<<i):
+			# Tiny open primer on the sill. Cull with the wheels and gold star.
+			var place := p+Vector3(-.091,-.099,.12)
+			m.part(place,Vector3(.075,.047,.008),market.PAINT[market.requests[i]])
+			for side in [-1,1]:
+				m.part(place+Vector3(side*.017,0,.007),Vector3(.031,.039,.006),"ffebbc",Vector3(0,.16*side,0))
+			m.part(place+Vector3(.015,-.012,.012),Vector3(.006,.033,.004),RED)
 		if records[i]==market.targets[market.supplier][i]:
 			for n in 5:
 				var angle := TAU*n/5.
@@ -212,6 +221,9 @@ func page(ui):
 	ui.label(ui.sheet,"Best %d trains    /    Gold in %d    •    "%[records[i],target]+"   ·   ".join(m.ORDERS[i]),16,ui.GREEN,true)
 	ui.copy(m.LETTERS[i])
 	ui.copy(STORIES[i])
+	if books&(1<<i):
+		ui.label(ui.sheet,c.NAMES[m.requests[i]]+" school    /    "+m.GOODS[m.requests[i]],17,ui.RED,true)
+		ui.copy(m.SCHOOL[i][m.requests[i]])
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"←    Previous",turn.bind(ui,-1),ui.INK).disabled = records.count(0)==5

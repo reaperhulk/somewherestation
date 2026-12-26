@@ -3,6 +3,11 @@ extends "res://tests/midnight_wire.gd"
 func ride_market(line: int,delegate := false):
 	var m = ui.s.council.markets
 	var before: Array = m.state.slice(1)
+	var forecast: Array = m.step(m.job,m.supplier,m.state,line)
+	var back_load: Array = forecast.slice(1)
+	if forecast[0]==7:
+		var school: int = m.requests[m.job]
+		back_load = [school] if school in back_load else []
 	ui.open("market_days")
 	case_key(KEY_1+line)
 	var cab = game.driver
@@ -35,7 +40,7 @@ func ride_market(line: int,delegate := false):
 		if line>=3 and not changed and game.market_car and not game.market_car.returning:
 			changed = true
 			var back = game.market_car
-			assert(back.slots==m.state.slice(1))
+			assert(back.slots==back_load)
 			if game.driver:
 				assert(is_equal_approx(cab.thrust,1.65/back.weight()))
 				assert(is_equal_approx(cab.resistance,base*back.braking()/back.weight()))

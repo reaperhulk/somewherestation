@@ -41,7 +41,11 @@ func book(m,day: int,line: int,before: Array):
 		# before departure so even an unattended run changes at the halt.
 		returning = get_script().new()
 		var final: bool = m.job<0
-		returning.build(m.supplier,[] if final else m.state.slice(1),not final,m.brakes)
+		var cargo: Array = [] if final else m.state.slice(1)
+		if final and m.returning_book>=0:
+			cargo.append(m.returning_book)
+			order = "School "+GOODS[m.returning_book].to_lower()
+		returning.build(m.supplier,cargo,not final,m.brakes)
 		var bill: int = m.BILLS[day][line-3]
 		reward = bill/10+bill%10
 		returning.brake_percent = m.boost(returning.slots)

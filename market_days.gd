@@ -23,6 +23,37 @@ const LETTERS := [
 # Each pair of digits gives the loads from the two stops, in town order.
 const BILLS := [[12,11,21],[21,31,12],[13,22,13],[31,13,31],[22,31,13],[31,22,22]]
 const TESTS := ["Coast across trestles","Keep fruit steady","Whistle for watchmen"]
+# Market day, then the town whose workplace sponsored that day.
+const SCHOOL := [
+	[
+		"The tinsmith made a little cup for each desk. When the teacher turned her back, six of them went down to the creek to catch minnows.",
+		"Inés let each pupil name a seedling. The shortest row of trees has the longest names.",
+		"Miss Abbott stitched a handle on each picnic cloth. On the walk back, the children carried home a collection of interesting stones."
+	],[
+		"They cut spoons from the tin and stamped a letter into each handle. Nobody sat down to supper until the alphabet was in order.",
+		"The cook taught fractions with a peach. A boy in the back row asked if they could do the lesson again tomorrow.",
+		"The children made a pocket for every spoon in the kitchen. One pocket holds a note asking the cook for more dumplings."
+	],[
+		"The children punched the constellations into tin. After supper the classroom ceiling filled with stars.",
+		"Annie cut the apples across the middle. Each held a little star like the ones on the lanterns outside.",
+		"The youngest class cut a moon out of muslin. Two tall girls held it up behind the fiddler all the way to the bridge."
+	],[
+		"The school entered a tin windmill in the show. The judge had to chase it across the yard to pin on its ribbon.",
+		"The children weighed every peach on the parcel scale. The lightest won a prize for fitting inside a doll’s hand.",
+		"Each pupil embroidered one square of the valley map. The river crosses three seams on its way to school."
+	],[
+		"The class hammered the tin into triangles. Mr. Bell gave the quietest boy the last note of the dance.",
+		"Each pair of dancers took an apple to the press. At recess the whole school lined up for cider.",
+		"Six bright sashes came off the school loom. By the second dance every sash had changed hands at least twice."
+	],[
+		"The children folded the tin into a station roof. They left a hole for the chimney and another for the cat.",
+		"Inés hung rings of dried apple in the school window. By the last bell there was just enough garland left for the little tree.",
+		"Every child sewed a mitten. The teacher spent the afternoon finding pairs and went home in two different reds."
+	]
+]
+var requests := []
+var books := 0
+var returning_book := -1
 var brakes := 0
 var testing := false
 
@@ -99,6 +130,7 @@ func prepare(c,allow_direct := true,allow_patron := true):
 		var works: int = c.built.count(i)
 		if allow_direct and works==6: direct = i
 		sizes.append(1+int(works>=2)+int(works>=5))
+	for slot in [0,1,3,4,6,7]: requests.append(c.built[slot])
 	for source in 3:
 		var times := []
 		for day in 6: times.append(search(day,source,opening)[0])
@@ -139,7 +171,10 @@ func step(day: int,source: int,at: Array,line: int,removed = null) -> Array:
 		if after[0]!=7: after.append(source)
 	return after
 
-func search(day: int,source: int,start: Array) -> Array:
+func donated(at: Array,town: int) -> bool:
+	return at[0]==7 and at.find(town,1)>=1
+
+func search(day: int,source: int,start: Array,school := -1) -> Array:
 	var queue := [[start,0,-1]]
 	var seen := {start:true}
 	for item in queue:
@@ -147,25 +182,30 @@ func search(day: int,source: int,start: Array) -> Array:
 			var next := step(day,source,item[0],line)
 			if not next or seen.has(next): continue
 			var first: int = line if item[2]<0 else item[2]
-			if next[0]==7: return [item[1]+1,first]
+			if next[0]==7:
+				if school<0 or donated(next,school): return [item[1]+1,first]
+				continue
 			seen[next] = true
 			queue.append([next,item[1]+1,first])
 	return [-1,-1]
 
 func pack() -> Array:
-	return [supplier,best,job,state,runs,last,gift,plan,direct,brakes,patron]
+	return [supplier,best,job,state,runs,last,gift,plan,direct,brakes,patron,books]
 
 func restore(c,data):
-	if 0 in c.coach.best or not data is Array or data.size() not in range(6,12): return
+	if 0 in c.coach.best or not data is Array or data.size() not in range(6,13): return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=6: return
 	prepare(c,data.size()>=9 and data[8] is int and data[8] in range(3) and c.built.count(data[8])==6,
-		data.size()==11 and data[10] is int and c.contract and data[10]==c.Contract.supplier(c))
+		data.size()>=11 and data[10] is int and c.contract and data[10]==c.Contract.supplier(c))
 	for i in 6:
 		var n = data[1][i]
 		if not n is int or n<0 or (n and n<targets[data[0]][i]): return
 	supplier = data[0]
 	if data.size()>=10 and data[9] is int and data[9] in range(8): brakes = data[9]
 	best = data[1].duplicate()
+	if data.size()==12 and data[11] is int and data[11] in range(64):
+		for i in 6:
+			if best[i]: books |= data[11]&(1<<i)
 	if data[5] is int and data[5] in range(6) and best[data[5]]: last = data[5]
 	if not data[2] is int or data[2] not in range(6): return
 	if not data[3] is Array or data[3].size() not in range(1,7) or not data[4] is int or data[4]<0: return
@@ -192,6 +232,7 @@ func begin(index: int):
 	hint = -1
 
 func arrive(c,line: int,notes: Array):
+	returning_book = -1
 	if pending<0: return
 	var booked := pending
 	pending = -1
@@ -212,6 +253,11 @@ func arrive(c,line: int,notes: Array):
 		last = job
 		c.report = DAYS[job]+"    /    %d trains"%runs+("    •    Gold" if runs==targets[supplier][job] else "")
 		notes.append(LETTERS[job])
+		if donated(after,requests[job]):
+			returning_book = requests[job]
+			books |= 1<<job
+			c.report += "    •    School "+GOODS[returning_book].to_lower()
+			notes.append(SCHOOL[job][returning_book])
 		begin(-1)
 	notes.append(c.report)
 
@@ -264,11 +310,11 @@ func key(ui,code: int):
 		revise(ui,0 if code==KEY_X else plan.size()-1)
 	elif testing:
 		if line in range(3): send(ui,line)
-	elif code==KEY_H or line in range(6):
+	elif code in [KEY_H,KEY_S] or line in range(6):
 		var at := forecast(plan)
 		if at[0]==7 or plan.size()>=LIMIT: return
-		if code==KEY_H:
-			hint = search(job,supplier,at)[1]
+		if code in [KEY_H,KEY_S]:
+			hint = search(job,supplier,at,requests[job] if code==KEY_S else -1)[1]
 			ui.open("market_days")
 		elif editing:
 			if step(job,supplier,at,line):
@@ -315,13 +361,25 @@ func page(ui):
 				var target: int = targets[supplier][i]
 				var score := "Best %d    /    "%best[i] if best[i] else ""
 				var mark := "Gold    /    %d trains"%target if best[i]==target else score+"Gold in %d"%target
-				var b = ui.button(ui.sheet,"%d    %s    •    %s"%[i+1,DAYS[i],mark],choose.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
-				if best[i]: b.tooltip_text = LETTERS[i]
+				var school: String = ("✓ " if books&(1<<i) else "")+"School "+GOODS[requests[i]].to_lower()
+				var b = ui.button(ui.sheet,"%d    %s    •    %s    /    %s"%[i+1,DAYS[i],mark,school],choose.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
+				b.tooltip_text = SCHOOL[i][requests[i]] if books&(1<<i) else "Keep one "+GOODS[requests[i]].to_lower()+" after the last order to earn a schoolbook."
 		else: board(ui,c)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	if job<0 and ui.game.headgate and ui.game.headgate.toys.selected>=0:
 		ui.button(row,"Toy train    /    %d of 6"%(6-best.count(0)),ui.game.headgate.toys.visit.bind(ui),ui.RED)
+	if job>=0 and not testing:
+		var town: int = requests[job]
+		var title: String = "S    School "+GOODS[town].to_lower()
+		var at := forecast(plan)
+		var remaining: int = 0 if at[0]==7 else search(job,supplier,at,town)[0]
+		if remaining>0: title += "   /   %d trains"%(runs+plan.size()+remaining)
+		if remaining<0: title += "   /   Retry"
+		if books&(1<<job): title += " ✓"
+		var help = ui.button(row,title,key.bind(ui,KEY_S),PAINT[town])
+		help.disabled = remaining<=0 or plan.size()>=LIMIT
+		help.tooltip_text = "Keep one "+GOODS[town].to_lower()+" after the last order for "+c.NAMES[town]+" school. S suggests the next train. H favours gold."
 	if job>=0: ui.button(row,"Leave day and clear load",choose.bind(ui,-1),ui.INK)
 	ui.button(row,"Last coach",ui.open.bind("last_coach"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Back to railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -347,7 +405,9 @@ func board(ui,c):
 		ui.sheet.add_theme_constant_override("separation",4)
 		var finish := runs+plan.size()+left
 		ui.label(ui.sheet,"%d run   +   %d planned   +   %d to go    /    Best finish %d   •   Gold in %d"%[runs,plan.size(),left,finish,target],17,ui.RED if finish>target else ui.GREEN,true)
-		if done: ui.copy("Point to a ticket to check its load. Click to undo. Esc stops the crew at the depot.")
+		if done:
+			var school: String = "School parcel aboard" if donated(at,requests[job]) else "No school parcel"
+			ui.copy(school+". Click a ticket to undo. Esc stops the crew at the depot.")
 		elif full: ui.copy("Sheet full. Drive the first train or click a ticket to undo from there.")
 		else: ui.copy("Drag pickups onto the wagon or crates to orders. Or press 1–6. Click a ticket to undo. Returns bring "+GOODS[supplier].to_lower()+".")
 		tickets(ui,c,rack)
@@ -355,7 +415,7 @@ func board(ui,c):
 		ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d    •    Free %s after delivery"%[runs,left,targets[supplier][job],GOODS[supplier].to_lower()],17,ui.RED,true)
 		if testing:
 			ui.copy(TESTS[supplier]+". Choose a local, clear the blue bands and brake on gold. Earn 10% more braking power whenever that cargo rides aboard. The load arrives either way.")
-		else: ui.copy("Locals load on the right. Overflow pushes the oldest crates off the left. Through trains take the oldest matching crates for one order. Deliver all three in any order.")
+		else: ui.copy("Locals push old crates off the left. Deliver three orders in any order. Keep one "+GOODS[requests[job]].to_lower()+" after the last delivery for a schoolbook. S hints for school, H for gold.")
 	if direct>=0 and not done and not full: ui.label(ui.sheet,direct_note(c),16,ui.RED,true)
 	rack.setup(ui,c,at)
 	if full or done:

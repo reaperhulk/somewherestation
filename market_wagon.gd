@@ -196,4 +196,7 @@ func _draw():
 		draw_rect(Rect2(start+Vector2(-8,66),Vector2(span*5+12,2)),Color("815332"))
 	if after and after[0]==7:
 		draw_rect(Rect2(177,77,size.x-188,44),INK)
-		text(Vector2(177,105),"All three orders delivered",size.x-188,GOLD,18)
+		var title := "All three orders delivered"
+		var town: int = market.requests[market.job]
+		if market.donated(after,town): title += "    •    School "+market.GOODS[town].to_lower()+" aboard"
+		text(Vector2(177,105),title,size.x-188,GOLD,18)
