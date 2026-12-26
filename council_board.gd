@@ -150,7 +150,7 @@ func page(ui):
 			var service: String = c.first.TITLES[c.built[0]]
 			if c.built.size()<3 or c.yard.host>=0: service += "    /    "+c.first.status(c)
 			var route = ui.button(planning,service,ui.open.bind("first_work"),ui.GREEN if c.first.active(c) else ui.RED)
-			route.tooltip_text = c.first.STORY[c.built[0]]
+			route.tooltip_text = c.first.BOTH[c.built[0]] if c.first.paired(c) else c.first.STORY[c.built[0]]
 		if s.celebrated:
 			var ready: bool = c.Builders.open_run(c)
 			var title_b := "B    Builders’ train" if ready else "B    Crew signed" if c.built.size()%3==2 else "B    Compare sites"

@@ -116,6 +116,9 @@ func award(cab) -> String:
 	c.first.seals |= 1<<route
 	var note: String = TITLES[workshop]+"    •    "+c.NAMES[route]+"    /    "+c.first.reward(c)
 	s.register.entries[0].notes.append(note)
+	if c.first.paired(c):
+		note = "Both crews    /    "+c.first.UNLOCK[workshop]
+		s.register.entries[0].notes.append(note)
 	return note
 
 func _draw():

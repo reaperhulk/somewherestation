@@ -170,7 +170,8 @@ func page(ui):
 	if preview: ui.copy("After the night train    •    "+route(c,approach))
 	var stores: String = c.quantities(before) if before.max() else "Empty stores"
 	ui.label(ui.sheet,("After the first bill" if preview else "In store now")+"    /    "+stores,17,ui.GREEN,true)
-	ui.copy(c.first.STORY[first]).custom_minimum_size.x = 824
+	var both: bool = base.first.paired(base)
+	ui.copy(c.first.BOTH[first] if both else c.first.STORY[first]).custom_minimum_size.x = 824
 	for group in 2:
 		var second: int = offers[2*group].choice[1]
 		var name: String = c.WORKS[second][1-group]
@@ -182,7 +183,7 @@ func page(ui):
 			var i := 2*group+j
 			var row: Dictionary = offers[i]
 			var chosen: bool = draft.slice(0,3)==row.choice if preview else c.goal()==second and c.first.target==row.choice[2]
-			var label: String = "%d    Serve "%(i+1)+c.NAMES[row.choice[2]]+"    /    "+route(c,row.path)
+			var label: String = "%d    "%(i+1)+("Priority " if both else "Serve ")+c.NAMES[row.choice[2]]+"    /    "+route(c,row.path)
 			var leftover: String = c.quantities(row.left) if row.left.max() else "Empty"
 			label += "    •    Left    "+leftover
 			var b = ui.button(ui.sheet,label,key.bind(ui,KEY_1+i),ui.RED if chosen else ui.GREEN)
@@ -221,13 +222,14 @@ func forecast(ui):
 	var grid := GridContainer.new()
 	grid.columns = 3
 	ui.sheet.add_child(grid)
-	for label in ["Work 2    /    Serve","First wagon","Second wagon"]:
+	var both: bool = c.first.paired(c)
+	for label in ["Work 2    /    Priority" if both else "Work 2    /    Serve","First wagon","Second wagon"]:
 		ui.label(grid,label,17,ui.GREEN,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in 4:
 		var offer: Dictionary = offers[i]
 		var choice: Array = offer.choice
 		var project: String = ("Guild" if i<2 else "Co-op")+"    /    "+c.NAMES[choice[1]]
-		ui.label(grid,project+"\nServe "+c.NAMES[choice[2]],16,ui.INK,true)
+		ui.label(grid,project+("\nPriority " if both else "\nServe ")+c.NAMES[choice[2]],16,ui.INK,true)
 		for ticket in 2:
 			var run := wagon_run(offer,ticket,store)
 			var number := 1+i+4*ticket

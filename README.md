@@ -555,7 +555,15 @@ Open your first workplace in Council, select a destination and press **G** for a
 | Cottonwood | [Inés’s apple crates](docs/pilot-drive-1.jpg) · Keep between 3 and 5½ yd/s throughout the blue band. Coast near 5 yd/s. | One more food whenever you collect the reserve |
 | Silver Bend | [Mr. Bell’s watchmen](docs/pilot-drive-2.jpg) · Press **X** or click Whistle in each of the three blue bands. | One more supply from the chosen town on each crew change |
 
-You can qualify both destinations. A [check mark beside the town](docs/pilot-earned.jpg) stays when you change routes. The bonus is included in the star totals until construction ends. You can still earn the separate final stop bonus on the same train.
+A [check mark beside the town](docs/pilot-earned.jpg) stays when you change routes. The bonus is included in the star totals until construction ends. You can still earn the separate final stop bonus on the same train.
+
+**Qualify both destinations** to run both crews from the next departure until the ninth work opens. Existing saves with both check marks get the same benefit. Select a town to give it priority. The other crew keeps working.
+
+* At the [Switch forge](docs/both-crews-0.jpg), Valley Limited brings extra food and Canyon Mail brings extra hands. The priority town sends one more. For example, with one forge and Silver Bend first in line, those trains carry three food and four hands respectively, plus their iron.
+* At the [Packing shed](docs/both-crews-1.jpg), keep at least one crate in reserve. The local without priority can bring one extra food every run while the reserve lasts. Send the priority local to empty the shed and collect one extra food. If you still need repeated apple deliveries, save that train for last.
+* At the [Hiring hall](docs/both-crews-2.jpg), switch between any two locals to get iron, food and hands together. Red Bluff sends bonus iron and Cottonwood sends bonus food. Returning to Silver Bend repeats the previous town’s bonus. Each additional Silver Bend work adds one to that bonus, and priority adds one more. Through trains and priority changes preserve the last local.
+
+With one work open, press **P** in Council to [compare priorities](docs/both-orders-1.jpg) against the second building bill. Press **F** there to see how much will be left for the third. Run `godot --headless -s tests/pilot_run.gd -- --integration` to drive all six trials, check the second crews’ wagon loads, replay the twelve building plans and reload each railway.
 
 #### Take the qualified crew on tour
 

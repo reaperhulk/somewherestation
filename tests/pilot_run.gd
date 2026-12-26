@@ -100,9 +100,61 @@ func run():
 		await attempt(owner,(owner+1)%3,true)
 		await attempt(owner,(owner+2)%3,true)
 		assert(c.first.seals==(7^(1<<owner)))
+		await both_crews(c,owner)
 	DirAccess.remove_absolute(slot)
 	if render: await process_frame
 	game.free()
 	await create_timer(.35).timeout
 	print("Pilot run tests passed")
 	quit()
+
+func both_crews(c,owner: int):
+	var f = c.first
+	assert(f.paired(c) and f.UNLOCK[owner] in str(ui.s.register.entries[0].notes))
+	var other := (owner+1)%3
+	var priority: int = f.target
+	var train := other+2 if owner==0 else other
+	if owner==2: f.last = priority
+	var expected: Array = [[0,2,0],[0,1,0],[1,1,1]][owner]
+	assert(f.bonus(c,train)==expected)
+	ui.open("first_work")
+	await capture("both-crews-%d"%owner)
+	assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
+	ui.close()
+	var stores: Array = c.stock
+	c.stock = [0,0,0]
+	ui.open("council")
+	case_key(KEY_P)
+	assert(ui.page=="opening_pair")
+	var pair = ui.chapter.board.guide.pair
+	await capture("both-orders-%d"%owner)
+	assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
+	for offer in pair.offers:
+		var v = c.Pair.copy(c)
+		v.first.assign(v,offer.choice[2])
+		for line in offer.path: pair.deliver(v,line)
+		var cost: Array = v.price(offer.choice[1])
+		for i in 3: assert(v.stock[i]-cost[i]==offer.left[i])
+	assert(f.target==priority and c.stock==[0,0,0])
+	ui.close()
+	c.stock = stores
+	var gain: Array = c.yield_for(train)
+	var before: Array = c.stock.duplicate()
+	launch(train)
+	assert(game.transfer_car and game.transfer_car.manifest==expected)
+	for i in 3: assert(c.stock[i]==before[i]+gain[i])
+	home()
+	var copy = reload_game(ui.s).council
+	assert(copy.first.paired(copy) and copy.first.target==priority)
+	match owner:
+		0:
+			assert(copy.first.bonus(copy,4)==[0,0,3])
+			assert(f.assign(c,other) and f.bonus(c,3)==[0,3,0] and f.bonus(c,4)==[0,0,2])
+		1:
+			assert(copy.first.reserve==3 and copy.first.bonus(copy,0)==[0,4,0])
+			f.arrive(c,0)
+			assert(not f.reserve and not f.bonus(c,2).max())
+		2:
+			assert(copy.first.last==other and copy.first.bonus(copy,priority)==[1,2,1])
+			assert(not f.bonus(c,other).max() and f.assign(c,other) and f.last==other)
+			assert(f.bonus(c,2)==[2,1,1])
