@@ -4,6 +4,13 @@ extends "res://model.gd"
 # The fixed windows at the end of the coach clear both sliding doors.
 const COATS := ["377078","af5036","253b48","426e84","34483a","b16b30","734559","378285","293a58"]
 const HATS := ["bf7b3e","e6ad52","50413b","ffebc6","885532","403535","dfa157","f5c878","392623"]
+
+# Carve the same traveler when a train party changes to the stage.
+static func passenger(model,start: Vector3,size: float,city: int,style: int,sleeves: Array):
+	var hair: String = ["37211b","5b3021","9c6231"][style]
+	model.figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
+	model.tailor(start,size,hair,style)
+
 var arm := []
 var phase := 0.
 var glow: OmniLight3D

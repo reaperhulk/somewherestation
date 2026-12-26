@@ -48,6 +48,18 @@ var card_id := -1
 var card_button: Button
 var letter: Control
 var stage_groups := []
+var road_rows := []
+var window := -1
+const ROAD_STORIES := [
+	["", "Marta cut a notch in the ridge. Now we get the apples home before dark.", "We can still hear the forge from here. Listen for the second hammer."],
+	["Tomás packed a basket for the smith. The handle’s still warm from the sun.", "", "We’ll plant the peach pits along the river. Next year we’ll look for leaves."],
+	["Our fiddler knows every bend. He stops playing just before the wheels jump.", "The band promised us a waltz in the orchard. We brought the lanterns.", ""]
+]
+const ROAD_REPLIES := [
+	["", "See the stripe of red in the bank? That’s where she put the first stake.", "That’s no hammer. The drummer’s answering from the far bank."],
+	["The smith’s sending it back full of nails for the packing shed.", "", "I brought a blue ribbon to mark the first tree."],
+	["One more bump and we’ll be in time with the forge.", "If we stretch the lanterns between the trees, we can dance till dawn.", ""]
+]
 var stage_button: Button
 var seats := []
 var gestures := []
@@ -80,9 +92,7 @@ func build(roster: Array):
 				if style not in styles: break
 				style = (style+1)%3
 			styles.append(style)
-			var hair: String = ["37211b","5b3021","9c6231"][style]
-			figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
-			tailor(start,size,hair,style)
+			passenger(self,start,size,city,style,sleeves)
 		# Trim the hidden lower body before applying the relief transform.
 		for shape in groups.size():
 			var items: Array = groups[shape]
@@ -255,8 +265,9 @@ func visit(owner_cab,roster: Array):
 		elif seats[i].size()==3:
 			if stage_ticket<0: stage_ticket = i
 			stage_groups.append(title)
+			road_rows.append(i)
 			ticket = "Stage to "+g.service.TOWNS[seats[i][2]]
-		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
+		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,seat_view.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
 	if writer>=0:
@@ -338,11 +349,20 @@ func frame_road():
 	g.yaw = .42-road.elapsed*.033-.27*approach
 	g.pitch = .21+.104*approach
 	g.distance = (4.34+3.74*approach)*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
+	if window>=0:
+		g.focus = road.position+road.carriage.position+Vector3((window-1)*.37+.103,.995,.3)
+		g.yaw = .095*(window-1)
+		g.pitch = .03
+		g.distance = 1.18*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
 	g.update_view()
-	if road.elapsed>=8.: driver.report.text = "Arrived    •    "+g.service.TOWNS[road.town]
+	if window<0 and road.elapsed>=8.: driver.report.text = "Arrived    •    "+g.service.TOWNS[road.town]
 
 func close_road():
 	if not road: return
+	window = -1
+	for row in road_rows:
+		var b = controls.get_child(row)
+		b.text = b.text.get_slice("\n",0)+"\nStage to "+driver.game.service.TOWNS[road.town]
 	road.hide()
 	road.queue_free()
 	road = null
@@ -357,11 +377,34 @@ func toggle_stage():
 	var g = driver.game
 	road = preload("res://stage_road.gd").new()
 	g.add_child(road)
+	road.dispatch_town = g.service.council.outings.stage_origin
+	for row in road_rows:
+		road.travelers.append([seats[row][0],styles[row]])
 	road.build(seats[stage_ticket][2])
 	g.engine_view()
 	g.follow = false
 	g.camera.near = saved.near
 	stage_button.text = "S    Back to coach"
+	seat_view(-1)
+
+func seat_view(index: int):
+	if not road or (index>=0 and index not in road_rows):
+		look(index)
+		return
+	var g = driver.game
+	var next := road_rows.find(index)
+	window = next if next!=window else -1
+	for i in seats.size():
+		var b = controls.get_child(i)
+		var slot := road_rows.find(i)
+		if slot>=0:
+			b.text = b.text.get_slice("\n",0)+("\nWhole stage" if slot==window else "\nAt the window")
+		b.add_theme_color_override("font_color",Color("ffcb6a") if slot>=0 and slot==window else Color(g.desk.CREAM))
+	if window>=0:
+		driver.label.text = (ROAD_STORIES if not window else ROAD_REPLIES)[road.dispatch_town][road.town]
+		driver.report.text = stage_groups[window]
+		frame_road()
+		return
 	driver.label.text = g.service.TOWNS[g.service.council.outings.stage_origin]+"    →    "+g.service.TOWNS[road.town]+"    /    "+" + ".join(stage_groups)
 	var express: int = g.service.council.outings.express_ride
 	if express>=0:
@@ -442,7 +485,11 @@ func key(code: int):
 	if code==KEY_S or (code==KEY_ESCAPE and road): toggle_stage()
 	elif code in [KEY_P,KEY_ESCAPE]: leave()
 	elif code==KEY_3 and pact_button: talk()
-	elif code-KEY_1 in range(seats.size()): look(code-KEY_1)
+	elif code-KEY_1 in range(seats.size()): seat_view(code-KEY_1)
+	elif road and code in [KEY_LEFT,KEY_RIGHT]:
+		# Include the wide view in both directions around the windows.
+		var next := posmod(window+1+(1 if code==KEY_RIGHT else -1),road_rows.size()+1)-1
+		seat_view(road_rows[next] if next>=0 else -1)
 	elif code==KEY_LEFT: look(posmod(chosen-1,seats.size()) if chosen>=0 else seats.size()-1)
 	elif code==KEY_RIGHT: look((chosen+1)%seats.size())
 

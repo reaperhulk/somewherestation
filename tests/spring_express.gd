@@ -123,6 +123,44 @@ func run():
 	case_key(KEY_S)
 	assert(cab.spring_view.road.town==1 and "Canyon Mail" in cab.report.text)
 	await capture("spring-express-road")
+	if render and "--profile" in OS.get_cmdline_user_args():
+		var quality: int = game.quality
+		for i in 60: game._process(.06)
+		for tier in 3:
+			game.quality = tier
+			game.configure()
+			for frame in 4: await RenderingServer.frame_post_draw
+			print("Express tier ",tier," calls ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)," primitives ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)," shadows ",root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+			await capture("express-ride-%d"%tier)
+		game.quality = quality
+		game.configure()
+	var view = cab.spring_view
+	assert(view.road.travelers==[[1,view.styles[0]],[1,view.styles[2]]])
+	assert(view.road.dispatch_town==0 and view.road.waving.size()==2)
+	assert(view.road.carriage.get_child_count()==4)
+	for i in 2:
+		var limb: Array = view.road.waving[i]
+		var shoulder: Vector3 = limb[1]*Vector3(0,.5,0)
+		for tick in 481:
+			var pose: Transform3D = view.road.window_pose(i,tick/60.)
+			assert((pose*shoulder).is_equal_approx(shoulder))
+			var hand: Vector3 = pose*limb[3].origin
+			assert(absf(hand.x-(i-1)*.37)<.14 and hand.y<1.21)
+			assert(hand.z+.027<.327 or hand.y-.027>.99)
+	if view.road.elapsed<1.:
+		for i in 60: game._process(.06)
+	case_key(KEY_1)
+	assert(view.window==0 and "Marta" in cab.label.text)
+	await capture("express-window")
+	view.controls.get_child(2).pressed.emit()
+	assert(view.window==1 and cab.report.text==view.stage_groups[1])
+	await capture("express-window-two")
+	case_key(KEY_3)
+	assert(view.window<0 and view.road)
+	case_key(KEY_LEFT)
+	assert(view.window==1 and "first stake" in cab.label.text)
+	case_key(KEY_RIGHT)
+	assert(view.window<0 and view.road)
 	case_key(KEY_S)
 	case_key(KEY_P)
 	for tick in 1800:

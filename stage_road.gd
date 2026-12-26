@@ -13,6 +13,11 @@ var elapsed := 0.
 var miles := 0.
 var town := -1
 var supplier := -1
+var dispatch_town := -1
+var travelers := []
+var waving := []
+const Uniforms = preload("res://booking_windows.gd")
+static var polished: ArrayMesh
 
 func ball(p: Vector3,size: Vector3,color: String,angle := 0.):
 	carriage.part(p,size,color,Vector3(0,0,angle),2)
@@ -67,9 +72,53 @@ func team(z: float,coat: String):
 		ball(root+Vector3(x,.693,0),Vector3(.081,.463,.407),"412721",-.21 if x>0 else 0.)
 		ball(root+Vector3(x,.704,.202),Vector3.ONE*.047,BRASS)
 
+# The roof rail and door medallions bear the sending town's colours.
+# Keep the fittings in the same box batch as the carriage panels.
+func livery(side: int):
+	var enamel: String = PAINT[dispatch_town]
+	var gold := "f4be62"
+	var rim := Vector3(0,1.363,side*.407)
+	carriage.part(rim,Vector3(1.279,.053,.013),enamel)
+	for y in [-.025,.025]:
+		carriage.part(rim+Vector3.UP*y,Vector3(1.27,.008,.019),gold)
+	for x in [-.377,0.,.377]:
+		var center := Vector3(x,.817,side*.397)
+		for d in [-1,1]:
+			carriage.part(center+Vector3.RIGHT*d*.09,Vector3(.074,.009,.008),gold)
+			carriage.part(center+Vector3.RIGHT*d*.122,Vector3(.016,.016,.009),gold,Vector3(0,0,PI/4))
+		for layer in 2:
+			var length := .099-.017*layer
+			carriage.part(center+Vector3.BACK*side*.005*layer,Vector3(length,length,.008),gold if not layer else enamel,Vector3(0,0,PI/4))
+		for spoke in (3 if dispatch_town==1 else 4):
+			var angle := PI*spoke/(3 if dispatch_town==1 else 4)
+			carriage.part(center+Vector3.BACK*side*.011,Vector3(.012,.064,.005),CREAM,Vector3(0,0,angle))
+		var shade := Vector3(x,1.272,side*.389)
+		carriage.part(shade,Vector3(.323,.043,.018),enamel)
+		carriage.part(shade-Vector3.UP*.021,Vector3(.326,.009,.024),gold)
+		for d in [-1,1]:
+			carriage.part(shade+Vector3.RIGHT*d*.117,Vector3(.018,.055,.025),"6d3924")
+	for x in [-.172,.172]:
+		carriage.part(Vector3(x,.918,.384*side),Vector3(.018,.054,.022),BRASS)
+		carriage.part(Vector3(x,.918,.402*side),Vector3(.034,.011,.022),gold)
+	for i in 3:
+		var p := Vector3(-.41+.405*i,1.49,.284*side)
+		carriage.part(p,Vector3(.183,.012,.017),"47251a")
+		for d in [-1,1]:
+			carriage.part(p+Vector3.RIGHT*d*.093,Vector3(.031,.034,.016),BRASS)
+
+func passengers():
+	for i in travelers.size():
+		var city: int = travelers[i][0]
+		var style: int = travelers[i][1]
+		var feet := Vector3((i-1)*.37,.749,.151)
+		var sleeves := []
+		Uniforms.passenger(carriage,feet,.508,city,style,sleeves)
+		waving.append(sleeves[1])
+
 func assemble_stage():
 	var paint: String = PAINT[supplier if supplier>=0 else town]
 	for side in [-1,1]:
+		if dispatch_town>=0: livery(side)
 		var x: float = .562*side
 		carriage.part(Vector3(x,AXLE,0),Vector3(.065,.065,.925),IRON)
 		for z in [-.435,.435]: wheel(x,z)
@@ -121,7 +170,8 @@ func assemble_stage():
 			tr = Transform3D(Basis(Vector3.UP,PI/2),Vector3(.735,0,0))*tr
 			if tr.origin.y<.956 and shape!=HEAD: tr.origin.x += .158
 			carriage.groups[shape][i][0] = tr
-	for i in 3:
+	if travelers: passengers()
+	for i in (0 if travelers else 3):
 		var feet := Vector3((i-1)*.37,.735,.152)
 		var skin: String = ["bf875f","db9c6b","ad7048"][i] if supplier>=0 else "bf875f"
 		var hair: String = ["45231a","aba29a","402622"][i] if supplier>=0 else "41281b"
@@ -131,11 +181,13 @@ func assemble_stage():
 	team(.238,"a65328")
 	add_child(carriage)
 	carriage.finish(true)
-	var carving := SphereMesh.new()
-	carving.rings = 6
-	carving.radial_segments = 14
-	carving.material = carriage.batches[2].mesh.surface_get_material(0)
-	carriage.batches[2].mesh = round_mesh(carving)
+	if not polished:
+		var carving := SphereMesh.new()
+		carving.rings = 6
+		carving.radial_segments = 14
+		carving.material = carriage.batches[2].mesh.surface_get_material(0)
+		polished = round_mesh(carving)
+	carriage.batches[2].mesh = polished
 
 func backdrop():
 	var sky := MeshInstance3D.new()
@@ -303,8 +355,10 @@ func build(city: int,coach_town := -1):
 		elif i%3:
 			part(p,Vector3(size,size*.79,size*.89),["b2794d","dc985e","925c3c"][i%3],Vector3.ZERO,2)
 		else:
-			for j in 7:
-				var r := TAU*j/7
+			# The far side of the fence stays out of focus for the entire ride.
+			var blades := 4 if z< -2. else 7
+			for j in blades:
+				var r := TAU*j/blades
 				part(p+Vector3(cos(r),.65,sin(r))*size*.35,Vector3(.08,size,.078),["989245","b49b4b","85813d"][j%3],Vector3(.89,r,.13),2)
 	for i in 10:
 		var p := Vector3(-13.+i*2.49,0,rng.randf_range(-4.9,-1.88))
@@ -330,8 +384,22 @@ func build(city: int,coach_town := -1):
 		lamp(self,Vector3(8.55,1.96,-.62),3.,.62)
 	advance(0.)
 
+func window_pose(i: int,clock: float) -> Transform3D:
+	var time := clock-i*.45
+	var amount := smoothstep(.25,1.2,time)*(1.-smoothstep(5.1,6.2,time))
+	# Swing towards the open window, inside the jambs. A sideways
+	# platform wave would put the hand through the wooden divider.
+	var shoulder: Vector3 = waving[i][1]*Vector3(0,.5,0)
+	var turn := Basis(Vector3.RIGHT,-amount*(1.68+.14*sin(time*6.)))
+	return Transform3D(turn,shoulder-turn*shoulder)
+
 func advance(delta: float):
 	elapsed = minf(8.,elapsed+delta)
+	for i in waving.size():
+		var pose := window_pose(i,elapsed)
+		var arm: Array = waving[i]
+		carriage.batches[1].set_instance_transform(arm[0],pose*arm[1])
+		carriage.batches[2].set_instance_transform(arm[2],pose*arm[3])
 	wave_hand(wave_arm,smoothstep(4.5,5.2,elapsed),elapsed)
 	var t := elapsed/8.
 	miles = 12.*t*t*(3.-2.*t)
