@@ -263,6 +263,7 @@ func arrive(s, train: String, notes: Array,early := false):
 		var desk := "Orders" if built else "Compare works"
 		if contest and receiving>=0:
 			report = NAMES[receiving]+(" won the clock" if plans.host>=0 else "    •    Clock delivery 1 of 2")+"    /    "+desk
+			if plans.loaded: report = NAMES[receiving]+" reloaded    •    Repeat for the clock or switch towns"
 		elif plans.partner>=0 and plans.host<0 and plans.loaded:
 			report = "Freight aboard    •    "+desk+" → Run for the clock"
 	notes.append(report)

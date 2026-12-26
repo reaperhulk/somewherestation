@@ -1166,6 +1166,9 @@ func instruments():
 		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
 	if lookout and not guided:
 		if flags.picked and speed==0.: report.text = ""
+		if flags.earned_reload and speed==0. and lever==Lever.BRAKE:
+			label.text = "Both projects finished    •    ↑ Depart"
+			report.text = "Town plans    /    Free clock reload between these towns"
 		if flags.second_bay and flags.calls:
 			if flags.picked and speed==0.:
 				label.text = game.service.TOWNS[flags.transfer/3]+" stamp    •    ↑ Power for "+flags.calls.front().load+" at Stage road"

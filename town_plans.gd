@@ -18,6 +18,31 @@ var focus := -1
 var partner := -1
 var loaded := false
 var candidate := -1
+# Each pair uses the bit of the town it leaves out. Two positive
+# project dates with a stage guest identify a completed double stop,
+# even after the register turns over. Split orders have negative dates.
+var links := 0
+
+func read_waybills(book):
+	links = 0
+	for i in 9:
+		if not book.stage_guests&(1<<i) or book.dates[i]<3: continue
+		for j in 9:
+			if j/3!=i/3 and book.dates[j]==book.dates[i]:
+				links |= 1<<(3-i/3-j/3)
+
+func linked(a: int,b: int) -> bool:
+	return a>=0 and b>=0 and a!=b and bool(links&(1<<(3-a-b)))
+
+func reloads(town: int) -> bool:
+	return host<0 and linked(partner,town) and not visits[town]
+
+func neighbors(c,source: int) -> String:
+	var names := []
+	for i in 3:
+		if linked(source,i) and not visits[i]: names.append(c.NAMES[i])
+	return " or ".join(names)
+
 var visits := [0,0,0]
 var host := -1
 const NOTES := [
@@ -32,6 +57,7 @@ const REPLIES := [
 ]
 
 func restore(s,data):
+	read_waybills(s.charter)
 	if not data is Array or data.size() not in [3,4] or s.day<2: return
 	if not data[0] is int or not data[1] is int or not data[2] is bool: return
 	if data[0] in range(3) and s.stamps[data[0]]<3: focus = data[0]
@@ -84,7 +110,8 @@ func apply(line: int,cargo: Array):
 func arrive(c,line: int,notes: Array):
 	var town := destination(line)
 	if town>=0:
-		loaded = false
+		loaded = reloads(town)
+		if loaded: notes.append(c.NAMES[town]+" reloaded the spare bay. Deliver again to win the clock here, or take the load to the other town.")
 		if host<0:
 			visits[town] += 1
 			if visits[town]==2: host = town
@@ -98,6 +125,7 @@ func tip(c,line: int) -> String:
 	if partner<0 or c.built.size()>=9: return ""
 	if picks_up(line) and not loaded: return "Collect "+GOODS[partner]+" for "+c.NAMES[partner]
 	var town := destination(line)
+	if reloads(town): return c.NAMES[town]+"    •    First delivery + free reload"
 	if town>=0 and host<0: return ("Win the clock for " if visits[town] else "First clock delivery to ")+c.NAMES[town]
 	if town>=0: return "Freight exchange    •    +2 "+c.GOODS[partner]+" and +2 "+c.GOODS[town]
 	return ""
@@ -132,6 +160,7 @@ func page(ui):
 		elif hiring: action = "Review contract    /    $%d"%PRICE
 		if c.built.size()<9 and (partner==i or (partner<0 and (hiring or n<3))):
 			next += "\n"+ROUTES[i]
+			if host<0 and neighbors(c,i): next += "\nFree first reload at "+neighbors(c,i)
 		var callback := confirm.bind(ui,i) if hiring else choose.bind(ui,i)
 		var clock: bool = partner==i and (s.celebrated or Guide.Early.active(s)) and c.home>=0 and (host>=0 or c.built.size()<9)
 		if clock:
@@ -156,6 +185,8 @@ func contract(ui):
 	var i := candidate
 	ui.heading("Sign with "+ui.s.TOWNS[i]+"?")
 	ui.copy("This permanent partner shunts its siding free in winter. Only freight for "+ui.s.TOWNS[i]+" with passengers for another town earns the extra $%d."%FEE)
+	if neighbors(ui.s.council,i):
+		ui.copy("Before the clock is won, your first delivery to "+neighbors(ui.s.council,i)+" reloads the spare bay for free.")
 	ui.button(ui.sheet,"Sign permanently    /    $%d"%PRICE,hire.bind(ui,i),ui.RED).disabled = ui.s.funds<PRICE
 	ui.button(ui.sheet,"Compare towns",ui.open.bind("town_plans"),ui.INK)
 
@@ -192,6 +223,7 @@ func journal(ui):
 			var shared: int = c.orders.corridor(c,partner,town)
 			ui.label(ui.sheet,c.NAMES[town]+"   %d / 2    •    "%visits[town]+c.NAMES[shared]+"    /    Tour %d    •    Charter %d"%trips,17,ui.RED,true)
 			if visits[town]: ui.copy(NOTES[partner][town])
+			elif reloads(town): ui.copy(c.NAMES[line]+"    •    Free reload. Repeat this train to win or deliver elsewhere.")
 			else: ui.copy("Deliver on the "+c.NAMES[line]+" service.")
 	if c.winter.job<0 and not c.winter.supplied:
 		ui.button(ui.sheet,"W    Compare winter trains and save a delivery order",ui.open.bind("clock_study"),ui.INK)
@@ -202,6 +234,7 @@ func journal(ui):
 			if loaded:
 				var town := destination(line)
 				action += "    /    "+("Award clock to " if host<0 and visits[town] else "Deliver to ")+c.NAMES[town]
+				if reloads(town): action += " + free reload"
 			var lock: String = Guide.Early.blocked(ui.s,line) if Guide.Early.active(ui.s) else ""
 			if lock: action = c.NAMES[line]+"    /    "+lock
 			ui.button(ui.sheet,action,drive.bind(ui,line)).disabled = not lock.is_empty()

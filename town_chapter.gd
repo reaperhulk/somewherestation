@@ -146,7 +146,9 @@ func caption(s,key: int) -> String:
 	var calls := Flags.offers(s,[p,f])
 	if Flags.double_call(s,calls) and route in ["Depot","Creek switch",ui.game.Driving.FORK]:
 		var track := "Local" if route=="Depot" else "Local 1" if route=="Creek switch" else "Local 3"
-		return Booking.WORK[p][s.stamps[p]]+" + "+Booking.WORK[f][s.stamps[f]]+"\n"+cargo+"\n"+track+"    •    "+s.TOWNS[p]+" spare bay    •    Brake at both flags"
+		var plans = s.council.plans
+		var reward := "Brake at both flags for a free clock reload" if plans.partner in [-1,p,f] and not plans.linked(p,f) and plans.host<0 else "Brake at both flags"
+		return Booking.WORK[p][s.stamps[p]]+" + "+Booking.WORK[f][s.stamps[f]]+"\n"+cargo+"\n"+track+"    •    "+reward
 	var town: int = calls[0].town if calls else p
 	var stage: int = s.stamps[town]
 	if calls:
@@ -231,6 +233,8 @@ func sync():
 		var key: int = keys[i]
 		trains[i].text = "%d    "%(i+1)+caption(s,key)
 		trains[i].tooltip_text = "Drive    •    "+trains[i].text+"\nFare    $%d"%s.pair_quote(key/3,key%3)
+		if "free clock reload" in trains[i].text:
+			trains[i].tooltip_text += "\nSign either town in Town plans. Your first clock delivery to the other town reloads the spare bay."
 		shunts[i].visible = s.siding.open(s) and s.siding.reachable(key%3)
 
 func yard(i: int):

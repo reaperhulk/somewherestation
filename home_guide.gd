@@ -108,6 +108,9 @@ func trial(s):
 	c.home = town
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
+	c.plans.links = s.council.plans.links
+	c.plans.visits = s.council.plans.visits.duplicate()
+	c.plans.host = s.council.plans.host
 	c.focus = target
 	if s.council.home==town:
 		c.stock = s.council.stock.duplicate()
@@ -127,13 +130,13 @@ func lamps(s) -> int:
 	return mask
 
 # Ignore stock beyond the bill. Only cargo, the home bonus, partner
-# loading and lamps can change the usefulness of the next departure.
+# loading, unused reloads and lamps can change the usefulness of the next departure.
 func suggest(s) -> Array:
 	var c = trial(s)
 	var lines := []
 	for line in [Early.SPECIAL[town],0,1,2,3,4,5]:
 		if line not in lines and not Early.platform(s,line,town): lines.append(line)
-	var queue := [[c.stock,c.charge,c.plans.loaded,s.lamp_mask() if s.town_lamps else 7,[]]]
+	var queue := [[c.stock,c.charge,c.plans.loaded,s.lamp_mask() if s.town_lamps else 7,[],c.plans.visits,c.plans.host]]
 	var seen := {}
 	var best := []
 	var score := 100
@@ -141,6 +144,7 @@ func suggest(s) -> Array:
 		c.stock = entry[0]
 		var need: Array = c.missing(target)
 		var key := [need,entry[1],entry[2],entry[3]]
+		if c.plans.links and c.plans.partner>=0: key.append(entry[5])
 		if seen.has(key): continue
 		seen[key] = true
 		var left: int = need[0]+need[1]+need[2]
@@ -155,8 +159,10 @@ func suggest(s) -> Array:
 			c.stock = entry[0].duplicate()
 			c.charge = entry[1]
 			c.plans.loaded = entry[2]
+			c.plans.visits = entry[5].duplicate()
+			c.plans.host = entry[6]
 			c.arrive(s,c.LINES[line],[],true)
-			queue.append([c.stock,c.charge,c.plans.loaded,entry[3]|c.MASK[line],entry[4]+[line]])
+			queue.append([c.stock,c.charge,c.plans.loaded,entry[3]|c.MASK[line],entry[4]+[line],c.plans.visits,c.plans.host])
 	return best
 
 func meter(ui,row,c,i: int):

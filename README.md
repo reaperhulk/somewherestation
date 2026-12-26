@@ -27,6 +27,8 @@ At the [wagon landing](docs/spare-preview.jpg), brake on gold or use **V** then 
 
 Press **W** to ride the fifth car. The gold bay takes [Red Bluff’s tin](docs/spare-goods-0.jpg) or Cottonwood’s desks. The teal bay takes [a traveler and their luggage](docs/spare-ride-1.jpg). Each pickup adds weight, so allow more braking distance on the way home. **W** returns to the engine and **V** goes straight to the next flag.
 
+[Finishing both projects on one local](docs/reload-earned.jpg) links the towns in [Town plans](docs/reload-plans.jpg). Sign either one as your freight partner to get a free reload on your first [post clock delivery](#the-post-clock) to the other. A single pickup still finishes one project, but leaves the towns unlinked.
+
 ### Choose a town project
 
 After the first drive, [two trains](docs/town-crossroads.jpg) show who is waiting, what the car carries and what you can do afterward. Click a train or press **1** or **2** to drive it. If Marta has her road, Tomás gets home on either train. Brake for the band to conduct it in Silver Bend, or bring roofing tin and stop for the Ortegas to start growing peaches. Miss a pickup and the first half stays in town. **Station desk** restores the manual controls described below. **Town projects** brings the choices back while the train is empty.
@@ -266,6 +268,8 @@ Run `godot --headless -s tests/transfer_yard.gd -- --integration` to check 570 e
 ### The post clock
 
 Once you have both a railway home and a freight partner, open **Town plans** and choose [Run for the clock](docs/clock-race.jpg) on your partner’s card. You can start [before the station lamps](docs/early-clock.jpg) on any open route. After the first night train you can also use **Compare works** or **Orders**. Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.
+
+Look for [**+ free reload**](docs/reload-clock.jpg) beside a delivery. For example, finish the Ortega roof and Mrs. Reed’s school on the same local and sign Red Bluff. Collect iron on a Red Bluff local, then take two Cottonwood locals in a row to win the clock in three trains. Or take the free load to Silver Bend and leave the race tied. Each linked destination can reload once, on its first delivery while the clock is still up for grabs. The clock town gets a free wagon pull on each winter job.
 
 Compare the two towns before sending the deciding load. **Tour** and **Charter** give the fewest departures for each host with your current orders, yard and qualified crews. The estimates use your saved construction plan. Without a plan, they keep the next work and spread the remaining sites evenly.
 

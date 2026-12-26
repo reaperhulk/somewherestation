@@ -10,6 +10,7 @@ var calls := []
 var picked := ""
 var transfer := -1
 var second_bay := false
+var earned_reload := false
 
 static func sponsor(s) -> int:
 	if s.celebrated: return -1
@@ -54,6 +55,13 @@ func collect(s, wired := false) -> String:
 	s.stamps[town] += 1
 	s.council.plans.complete(s,town,trip.notes)
 	if markers: lower(call.side,true)
+	if second_bay and call.side==1:
+		var plans = s.council.plans
+		var previous: int = plans.links
+		plans.read_waybills(s.charter)
+		if plans.links!=previous and plans.host<0 and plans.partner in [-1,trip.pair[0],town]:
+			earned_reload = true
+			trip.notes.append("Spare bay    •    "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" will reload each other’s first clock delivery.")
 	var again := second_bay and calls.size()==2 and not wired
 	if not again and calls.size()>1 and markers: lower(calls.back().side,false)
 	picked = s.TOWNS[town]+"    •    "+s.LETTERS[town][i%3]

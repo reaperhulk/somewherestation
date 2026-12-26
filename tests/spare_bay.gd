@@ -53,6 +53,8 @@ func run():
 		await capture("spare-stage-%d"%town)
 		await stop_at(cab,1)
 		assert(s.stamps==[2,2,1] and not s.charter.waiting())
+		assert(cab.flags.earned_reload and "clock reload" in cab.report.text)
+		if not town: await capture("reload-earned")
 		var copy = reload_game(s)
 		assert(copy.stamps==s.stamps and copy.seats.days==s.seats.days)
 		assert(copy.charter.dates[1]==3 and copy.charter.dates[4]==3)
