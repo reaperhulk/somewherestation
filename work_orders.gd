@@ -92,6 +92,8 @@ func page(ui):
 			ui.label(ui.sheet,c.NAMES[line]+"    /    "+effect,17,ui.GREEN,true)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if ui.s.CabSchool.eligible(ui.s):
+		ui.button(row,"L    Cab school",ui.open.bind("cab_school"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Town plans",ui.open.bind("town_plans"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if c.plans.partner>=0 and ui.s.celebrated and (c.plans.host>=0 or c.built.size()<9):
 		ui.button(row,"Clock letter" if c.plans.host>=0 else "Run for the clock",ui.open.bind("exchange"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL

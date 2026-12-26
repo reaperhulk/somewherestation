@@ -41,10 +41,12 @@ var bluff_street := preload("res://bluff_street.gd").new()
 var day := 1
 # Record the pickup that earned the lesson. The day-one waybill
 # identifies the teacher even after the station dedication.
+const CabSchool = preload("res://cab_school.gd")
+var cab_grades := 0
 var cab_ticket := -1
 
 func cab_teacher() -> int:
-	return preload("res://flag_stops.gd").founder(self) if cab_ticket>=0 else -1
+	return CabSchool.principal(self) if cab_ticket>=0 or cab_grades else -1
 
 var relief := 0
 var switches := 0
@@ -866,6 +868,7 @@ func improve() -> bool:
 func save_game(path: String, quality: int, backup := "") -> Error:
 	var data := ConfigFile.new()
 	data.set_value("station","format",1)
+	if cab_grades: data.set_value("station","cab_grades",cab_grades)
 	if cab_ticket>=0: data.set_value("station","cab_ticket",cab_ticket)
 	if relief: data.set_value("station","relief",[relief,switches])
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits,council.plans.target])
@@ -1333,6 +1336,8 @@ func try_restore(path: String) -> int:
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
 	cab_ticket = -1
+	cab_grades = 0
+	CabSchool.restore(self,data.get_value("station","cab_grades",0))
 	var lesson = data.get_value("station","cab_ticket",-1)
 	if lesson is int and lesson in range(9) and charter.dates[lesson]>1 and preload("res://flag_stops.gd").founder(self)>=0:
 		cab_ticket = lesson

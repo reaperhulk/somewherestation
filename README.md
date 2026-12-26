@@ -34,6 +34,16 @@ The [first flag](docs/teacher-first.jpg) decides who teaches you. On day two ope
 
 The [reward](docs/teacher-earned-0.jpg) starts on your next drive carrying passengers or freight for the teacher’s town. A crew stop, backing up or missing the lesson still lets you finish the project. Try again at another ordinary local pickup before the dedication, while flags remain. The teacher stays the same even when you pick up a different town’s order.
 
+### Train a second driver
+
+After the night train, choose a permanent railway home. Choose [Compare works or Orders](docs/cab-orders.jpg) and press **L** for [Cab school](docs/cab-program-0.jpg). Each lesson uses one day and runs as a paid passenger and freight service. Finish any outstanding booking first.
+
+The first platform gives you another chance to earn your original teacher’s reward, even if you missed every flag. Railways without a first teacher learn from their home town. Pass that lesson again on the same trip to teach a second crew. Their town needs [two workplaces](docs/cab-early.jpg). You keep the first reward if the crew takes over at the second platform.
+
+For example, with Marta as your teacher and two workplaces in Cottonwood, press **2** for the Valley Limited. Brake [in blue at Red Bluff](docs/cab-platform-0.jpg). On the next leg, build speed, press **→** to coast three yards, then **↑** to regain speed and **Space** to [brake on gold at Cottonwood](docs/cab-platform-1.jpg).
+
+The [trained Cottonwood crew](docs/cab-trained.jpg) gives its local 15% more pulling power. Add two more workplaces there and the boost also applies when Cottonwood passengers ride with Silver Bend freight. On a train carrying anything for Red Bluff, Marta’s stronger brakes take priority.
+
 ### Day two    /    Compare roads
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.

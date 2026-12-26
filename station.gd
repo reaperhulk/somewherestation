@@ -2366,6 +2366,13 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="work_orders" and event.keycode==KEY_L and service.CabSchool.eligible(service):
+				desk.open("cab_school")
+				return
+			if desk.page=="cab_school":
+				if event.keycode==KEY_ESCAPE: desk.open("work_orders")
+				elif event.keycode in range(KEY_1,KEY_4): service.CabSchool.drive(desk,event.keycode-KEY_1)
+				return
 			if desk.page in ["works_ledger","founders_shift"] and event.keycode==KEY_S and service.council.shift.shop.owner>=0:
 				desk.open("company_store")
 				return

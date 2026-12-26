@@ -120,6 +120,7 @@ static func available(s) -> bool:
 var parcel_town := 0
 var rehearsal := false
 var teacher
+var school
 var fitting := -1
 var assist := false
 var guided := false
@@ -284,7 +285,8 @@ func choose(index: int):
 func launch():
 	# Snapshot the instruction before the switch commits the train.
 	var council = game.service.council
-	var mentor: int = game.service.cab_teacher()
+	if selected!=2 or automatic: school = null
+	var mentor: int = game.service.CabSchool.active(game.service)
 	if mentor>=0 and mentor in game.service.manifest:
 		fitting = mentor
 		match fitting:
@@ -303,7 +305,7 @@ func launch():
 	var winter = council.winter
 	var planned: int = winter.plan.front() if council.finished() and winter.plan and not winter.credit else -1
 	junction = false
-	var sacks: Array = game.service.mailbag.pouches(game.service) if pilot_line<0 and warrant<0 and selected==2 and second_town=="Silver Bend" and not automatic else []
+	var sacks: Array = game.service.mailbag.pouches(game.service) if not school and pilot_line<0 and warrant<0 and selected==2 and second_town=="Silver Bend" and not automatic else []
 	var calls := Pennants.offers(game.service,game.service.manifest) if pennants else Flags.offers(game.service,game.service.manifest)
 	flags.second_bay = not pennants and Flags.double_call(game.service,calls)
 	for b in buttons.get_children():
@@ -384,7 +386,7 @@ func launch():
 		buttons.get_parent().add_child(express)
 		buttons.get_parent().move_child(express,1)
 		offset_top = -210
-	elif selected==2 and not trade: booking.offer(self)
+	elif selected==2 and not trade and not school: booking.offer(self)
 	target = line.stop if line else game.path.get_baked_length()
 	if council.coach.shuttle.leg and not automatic:
 		shuttle_strip = preload("res://shuttle_strip.gd").new()
@@ -411,6 +413,7 @@ func launch():
 	if flags.calls and not guided and not pennants and not automatic and game.service.cab_ticket<0 and Flags.sponsor(game.service)>=0:
 		teacher = preload("res://cab_teacher.gd").new()
 		teacher.start(self)
+	if school: school.start(self)
 	if fitting==0: buttons.get_child(2).text = "Space    Brake +15%" if not return_brakes else "Space    Brake +26.5%"
 	elif fitting==1: buttons.get_child(0).text = "↑    Power +15%"
 	add_key("Q    Seeds",sow)
@@ -422,7 +425,7 @@ func launch():
 			add_key("R    Back up",back_to_flag,game.desk.RED)
 			reverse_button = buttons.get_child(-1)
 			reverse_button.hide()
-	if pilot or express or rehearsal or game.water_wagon: seed_button.hide()
+	if school or pilot or express or rehearsal or game.water_wagon: seed_button.hide()
 	if guided:
 		add_key("V    See Tomás",look_ahead)
 		lookout = buttons.get_child(-1)
@@ -440,7 +443,7 @@ func launch():
 	if guest>=0 and line==game.bend_stop:
 		add_key("2    Echo to invite\n"+["Marta","Mrs. Reed"][guest],play_echo,game.desk.RED)
 		invite_button = buttons.get_child(-1)
-	elif not pilot and not express and not game.water_wagon and Peaches.available(game.service):
+	elif not school and not pilot and not express and not game.water_wagon and Peaches.available(game.service):
 		add_key("2    Resume tray" if game.service.rain.packing else "2    Pack peaches",pack_peaches,game.desk.RED)
 		peach_button = buttons.get_child(-1)
 	if sacks:
@@ -501,7 +504,7 @@ func launch():
 	if seed_start and not automatic: sow()
 
 func begin_delivery():
-	if connection or game.water_wagon or game.market_car: return
+	if school or connection or game.water_wagon or game.market_car: return
 	var s = game.service
 	var place: int = s.TOWNS.find(destination) if line else s.register.entries[0].pair[1]
 	if flags.calls or not Cream.available(s,place) or target-metres<23.: return
@@ -881,7 +884,9 @@ func sound_call():
 	if order: order.whistle()
 	booking.whistle()
 	if pennants and flags.calls: pennants.sound(self)
-	elif game.whistle(true) and teacher: teacher.whistle(self)
+	elif game.whistle(true):
+		if teacher and flags.calls: teacher.whistle(self)
+		if school and waiting<=0.: school.whistle(self)
 
 func road_call():
 	if flags.calls:
@@ -964,6 +969,7 @@ func advance(delta: float) -> float:
 		waiting = maxf(0.,waiting-delta)
 		if waiting==0.:
 			second_leg = true
+			if school: school.next_stop(self)
 			for i in 3: buttons.get_child(i).disabled = false
 			destination = second_town
 			target = line.second_stop
@@ -1020,6 +1026,7 @@ func advance(delta: float) -> float:
 	var changing := (next-speed)/a
 	var before := metres
 	metres += (speed+next)*.5*changing+next*(delta-changing)
+	if school: school.sample(self,metres-before)
 	if teacher and flags.calls: teacher.sample(self,metres-before)
 	if dairy: dairy.sample_speed(before,metres,speed,next)
 	var initial := speed
@@ -1104,6 +1111,7 @@ func advance(delta: float) -> float:
 				elif winter_first or winter_crew:
 					s.council.winter.credit = true
 					s.register.entries[0].notes.append(shunt_result())
+			if school: bonus = school.settle(self,remaining)
 			var charges: Dictionary = s.register.entries[0].charges
 			if game.water_wagon and (second_leg or selected!=2):
 				var bonus_pay: int = game.water_wagon.count
@@ -1145,6 +1153,7 @@ func advance(delta: float) -> float:
 		if precise and game.market_car: game.stop_report += "    •    Market freight +$%d"%game.market_car.reward
 		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" "+game.transfer_car.gold_load()
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
+		if school and bonus: game.stop_report = bonus
 		if replied: game.stop_report = "School reply    •    Reverse bookings +$2    /    Read it on the toy train"
 		game.desk.instruction.text = game.stop_report
 		return end
@@ -1405,6 +1414,7 @@ func instruments():
 	if pilot: pilot.display(self,aim)
 	if letter_run>=0 and selected==2 and aim>3.:
 		label.text = "School letter    /    Brake on gold at "+second_town+" for a reply" if second_leg else "School letter    /    Reply at the second stop"
+	if school: school.display(self,aim)
 	scale_line.show_stop(left,stop)
 
 func survey_signal(aim: float):

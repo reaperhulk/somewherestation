@@ -26,7 +26,7 @@ func reset():
 	assisted = false
 
 func whistle(cab):
-	if earned or town!=2 or not cab.flags.calls or cab.speed<=0. or assisted: return
+	if earned or town!=2 or cab.speed<=0. or assisted: return
 	if not first: first = true
 	else: called = true
 
@@ -58,11 +58,15 @@ func display(cab,aim: float):
 			cab.report.text = "Try "+PEOPLE[town]+"’s lesson at another flag"
 		return
 	if not waiting or cab.assist or cab.backing>0. or cab.long_stop() or assisted: return
+	cue(cab,aim)
+
+func cue(cab,aim: float):
 	match town:
 		0:
 			cab.report.text = "Marta    •    Brake in blue    /    %.2f yd %s"%[absf(aim),"short" if aim>0 else "long"]
 		1:
 			cab.report.text = "Tomás    •    → Coast    %.1f / 3 yd"%coast if coast<3. else "Tomás    ✓    Brake on gold"
+			if coast>=3. and aim>4. and cab.lever==cab.Lever.COAST: cab.report.text = "Tomás    ✓    ↑ Power again"
 		2:
 			if called:
 				cab.report.text = "Mr. Bell    ✓    Brake on gold"
