@@ -413,16 +413,20 @@ func check_delivery(c,notes: Array):
 		runs = 0
 	notes.append(c.report)
 
-func restore(c,data: Variant,numbers: Variant = []):
+func restore_crews(c,data: Variant) -> bool:
 	# A return engagement suspends the yard until the next closing night.
-	if c.built.size()!=9 or not data is Array or data.size() not in range(5,12): return
-	if not data[0] is Array or data[0].size()>3: return
+	if c.built.size()!=9 or not data is Array or data.size() not in range(5,12): return false
+	if not data[0] is Array or data[0].size()>3: return false
 	var done := []
 	for town in data[0]:
-		if not town is int or town not in range(3) or town in done: return
+		if not town is int or town not in range(3) or town in done: return false
 		done.append(town)
 	supplied = done
-	credit = data.size()>=6 and data[5] is bool and data[5] and done.size()<3
+	return true
+
+func restore(c,data: Variant,numbers: Variant = []):
+	if not restore_crews(c,data): return
+	credit = data.size()>=6 and data[5] is bool and data[5] and supplied.size()<3
 	if not data[1] is int or data[1] not in range(3) or data[1] in supplied: return
 	if not data[2] is Array or data[2].size()!=9 or not data[2].all(func(i): return i is int and i in range(3)): return
 	if not data[4] is int or data[4]<0 or data[4]>1000000: return
@@ -454,6 +458,24 @@ func accept(ui,town: int):
 		ui.game.store_progress()
 		ui.open("winter")
 
+# Try each crew on a separate railway. A running outing keeps its own
+# assignment and, when it ends, determines the sponsor for later trips.
+func relief_targets(c) -> Array:
+	var model = c.get_script().new()
+	model.home = c.home
+	model.built = c.built.duplicate()
+	var o = model.outings
+	o.sponsor = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
+	var rows := []
+	for base in 3:
+		model.winter.supplied = [base]
+		var counts := []
+		for host in 3:
+			o.prepare(model,host,o.RELIEF)
+			counts.append(o.target)
+		rows.append(counts)
+	return rows
+
 func page(ui):
 	var c = ui.s.council
 	if not c.finished(): return
@@ -473,10 +495,16 @@ func page(ui):
 		else: ui.copy("Finish the last delivery to earn $5 extra between the last town and either express stop.")
 	else:
 		ui.copy("Choose who gets a new loading crew first. Sort all three sidings for each delivery. The first two towns will swap two wagons at a time on the last job.")
-		ui.copy("First delivery opens the summer fire brigade here. The first two towns earn an $8 express and carry mail both ways.")
+		ui.copy("First town lends a spring relief coach and hosts the fire brigade. The first two earn an $8 express and carry mail both ways.")
 	for i in supplied:
 		ui.label(ui.sheet,c.NAMES[i]+"    •    "+TARGETS[i],17,ui.GREEN,true)
 		ui.copy(LETTERS[i])
+	var targets := []
+	if not supplied:
+		targets = relief_targets(c)
+		var sponsor: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
+		var condition: String = "each outing first" if sponsor<0 else c.NAMES[sponsor]+" first"
+		ui.label(ui.sheet,"Relief coach    /    Trains to picnic, blossoms, dance    •    "+condition,16,ui.GREEN,true)
 	var next := -1
 	for town in preferred:
 		if town not in supplied:
@@ -485,6 +513,7 @@ func page(ui):
 	for town in 3:
 		if town not in supplied:
 			var extra := ""
+			if not supplied: extra = "    /    %d  ·  %d  ·  %d"%targets[town]+("    •    Triple local" if c.built.count(town)>=3 else "")
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
 			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
 			if town==next: extra += "    ★    Planned next"

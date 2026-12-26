@@ -1134,6 +1134,11 @@ During **Nine works**, press **C** to [compare spring coaches](docs/charter-plan
 * **Five works** lets either stop take the pair.
 * **Six works** also lets that town's local take [all three groups](docs/charter-three.jpg) on a chartered outing.
 
+**Relief coach** comes from the [first town you supply in winter](docs/relief-base.jpg). Press **C** and choose a count in the [Relief coach row](docs/relief-coaches.jpg) to [start an outing](docs/relief-outing.jpg). Hover or move keyboard focus across the grid to compare the rules. The crew can also join a [combined freight and passenger timetable](docs/relief-freight.jpg) after the first winter delivery.
+
+* If Cottonwood supplied the coach, a through train can take one group to Cottonwood and two to Red Bluff, or one to Cottonwood and two to Silver Bend. Two groups going to Cottonwood and one to Red Bluff need a different coach to ride together.
+* At three works, the crew can also take three groups on its own local. Other trains follow ordinary boarding rules. The assignment lasts for one outing and is available again on replays. Finishing a winter delivery leaves an outing already in progress unchanged.
+
 **Road relay** brings your first roadside partners back in spring. From day three, use **Shift+1** in Town projects and stop at both flags on one train to link those towns. After the closing tour press **C** in Spring excursions and pick a train count on the [Road relay row](docs/relay-coaches.jpg).
 
 * A local must have at least one group for its own town. It can take one extra group for a linked town, even on a full double local. The first eligible group in the queue gets the stage seat. Through trains keep their usual capacity.
@@ -1267,6 +1272,8 @@ Run `godot --headless -s tests/yard_run.gd -- --integration` to compare the thre
 ### Winter freight
 
 After the closing tour, open **Winter freight** at the depot or from **Council**. Pick a town to supply. Red Bluff needs snow fences, Cottonwood is stocking the school pantry, and Silver Bend is holding a concert to buy coal for the clinic. Each job uses all three towns. Ordinary service takes at least 21 wagon moves across the three jobs. The switch engine can shorten that route. Precise driving lets you make some of those moves right in the yard. There’s no deadline.
+
+Before your first delivery, [compare spring targets](docs/relief-base.jpg) on the three town buttons. The counts give the fewest trains for the picnic, blossom day and dance with that town’s relief coach. Until you have a host, each count assumes that outing goes first. After you book a first outing the forecast uses its host for future trips. A triple local takes three groups to the crew’s town if you built at least three works there.
 
 [Each siding](docs/winter-sidings.jpg) holds two wagons, with another space at two works and again at five. Your construction order determines the starting arrangement. Read the cargo each town needs on the left. A gold stripe marks a wagon in the right town. Locals send the leftmost wagon to the back of their row. Through trains swap the leftmost wagons of their two stops.
 

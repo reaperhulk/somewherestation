@@ -1321,13 +1321,16 @@ func try_restore(path: String) -> int:
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	var post = data.get_value("station","tour_post",0)
 	if council.built.size()==9 and post is int and post in range(8): council.tour.post = post
-	# Ruby benches must be unlocked before replaying passenger queues.
+	# Passenger replay needs the winter base. Freight holds in turn
+	# depend on whether replay restored a live passenger booking.
+	var winter_data = data.get_value("station","winter_freight",[])
+	council.winter.restore_crews(council,winter_data)
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.outings.restore(council,data.get_value("station","excursions",[]))
 	council.markets.restore_roads(council,data.get_value("station","school_routes",0))
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))
 	council.outings.plan.restore(council,data.get_value("station","spring_plan",[]))
-	council.winter.restore(council,data.get_value("station","winter_freight",[]),data.get_value("station","winter_tags",[]))
+	council.winter.restore(council,winter_data,data.get_value("station","winter_tags",[]))
 	var volunteer = data.get_value("station","volunteer_town",-1)
 	if council.home>=0 and volunteer is int and volunteer in range(3): council.winter.volunteer = volunteer
 	var order = data.get_value("station","winter_order",[])
