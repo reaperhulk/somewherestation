@@ -33,6 +33,8 @@ func prepare(ui):
 	if not draft:
 		draft = c.built.duplicate()
 		draft.append(guide.target if c.home<0 else c.goal())
+		var pair: Array = guide.pair.draft if c.home<0 else c.partnership
+		if pair: draft.append(pair[1])
 		fill(0)
 
 func fill(side: int):
@@ -74,10 +76,12 @@ func close(ui,keep: bool):
 			if guide.target!=draft[0]: guide.route.clear()
 			guide.target = draft[0]
 			guide.sites = draft.duplicate()
+			if guide.pair.draft and guide.pair.draft.slice(0,2)!=draft.slice(0,2): guide.pair.draft = []
 		ui.open("home_preview")
 	else:
 		if keep:
 			c.sites = draft.duplicate()
+			if c.partnership and c.partnership.slice(0,2)!=draft.slice(0,2): c.partnership = []
 			c.prioritize(draft[c.built.size()])
 			ui.game.store_progress()
 		ui.open("atlas" if from_map else "council")

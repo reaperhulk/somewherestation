@@ -846,6 +846,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.winter.preferred: data.set_value("station","winter_order",council.winter.preferred)
 		if council.contract: data.set_value("station","home_contract",[council.home,council.Contract.supplier(council),council.contract_round])
 		if council.morning: data.set_value("station","morning_trains",council.morning)
+		if council.partnership: data.set_value("station","opening_pair",council.partnership)
 		if council.opening: data.set_value("station","first_services",council.opening)
 		if council.home==1: data.set_value("station","market_rows",council.market.pack())
 		if council.home==0: data.set_value("station","iron_works",[council.iron.proven,council.iron.fitted])
@@ -1267,8 +1268,10 @@ func try_restore(path: String) -> int:
 	council.shift.restore(council,data.get_value("station","founders_shift",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
+	var pair_draft = data.get_value("station","opening_pair",[])
+	if council.Pair.valid(council,pair_draft): council.partnership = pair_draft.duplicate()
 	var services = data.get_value("station","first_services",[])
-	if council.home>=0 and not council.built and services is Array and services.size()<=6 and services.all(func(line): return line is int and line in range(6)):
+	if council.home>=0 and council.built.size()<=1 and services is Array and services.size()<=6 and services.all(func(line): return line is int and line in range(6)):
 		council.opening = services.duplicate()
 	var morning = data.get_value("station","morning_trains",[])
 	if level<4 and council.home>=0 and morning is Array and morning.size()<=6:

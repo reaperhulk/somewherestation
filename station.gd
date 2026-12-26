@@ -2540,6 +2540,13 @@ func _unhandled_input(event):
 		if desk.page=="six_starts" and not event.alt_pressed:
 			desk.chapter.board.guide.start_key(desk,event.keycode)
 			return
+		if desk.page=="opening_pair" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.chapter.board.guide.pair.key(desk,event.keycode)
+			return
+		if event.keycode==KEY_P and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if (desk.page=="home_preview" and service.council.home<0) or (desk.page=="council" and service.council.built.size()==1):
+				desk.chapter.board.guide.pair.open(desk)
+				return
 		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE:
 				desk.chapter.board.guide.back(desk)

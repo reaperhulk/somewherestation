@@ -127,6 +127,10 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 		yard.origin = -1
 		for i in 3: tour.linked[i] = orders.sent[i].size()
 	focus = sites[built.size()] if sites else -1
+	if partnership:
+		if built.size()==1 and town==partnership[0] and (not sites or sites[1]==partnership[1]):
+			Pair.install(self,partnership)
+		partnership = []
 	return true
 
 func itinerary() -> Array:
@@ -306,6 +310,7 @@ var sites := []
 func prioritize(town: int):
 	if town not in options(): return
 	if goal()!=town:
+		partnership = []
 		opening.clear()
 		morning.clear()
 	focus = town
@@ -319,6 +324,8 @@ func restore_sites(data):
 	if data[built.size()]!=goal(): return
 	sites = data.duplicate()
 
+const Pair = preload("res://opening_pair.gd")
+var partnership := []
 var opening := []
 var morning := []
 var focus := -1

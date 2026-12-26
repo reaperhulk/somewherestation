@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Early = preload("res://early_services.gd")
+var pair := preload("res://opening_pair.gd").new()
 var today := false
 const PHOTOS := ["iron","cotton","stage"]
 const CROPS := [Rect2(52,20,480,225),Rect2(125,108,322,151),Rect2(73,5,464,217)]
@@ -66,6 +67,7 @@ func choose_start(ui,index: int):
 	target = plan.target
 	route = plan.route.duplicate()
 	sites.clear()
+	pair.draft = []
 	comparing = true
 	ui.open("home_preview")
 
@@ -140,6 +142,7 @@ func open(ui,i: int):
 	town = i
 	today = ui.s.level<4 and not ui.s.celebrated
 	sites.clear()
+	pair.draft = []
 	target = (town+1)%3
 	route.clear()
 	ui.open("home_preview")
@@ -177,6 +180,7 @@ func confirm(ui):
 	comparing = false
 	starts.clear()
 	c.sites = sites.duplicate()
+	if c.Pair.valid(c,pair.draft): c.partnership = pair.draft.duplicate()
 	if today: c.morning = route.duplicate()
 	else: c.opening = route.duplicate()
 	ui.close()
@@ -190,6 +194,7 @@ func edit(ui,key: int):
 		KEY_T:
 			if ui.s.level>=4 or ui.s.council.home>=0: return
 			today = not today
+			pair.draft = []
 			route.clear()
 		KEY_Z:
 			if route: route.pop_back()
@@ -197,6 +202,7 @@ func edit(ui,key: int):
 		KEY_H: route = suggest(ui.s)
 		KEY_TAB:
 			if ui.s.council.home>=0: return
+			pair.draft = []
 			target = 3-town-target
 			if sites: sites[0] = target
 	ui.open("home_preview")
@@ -330,10 +336,13 @@ func page(ui):
 		ui.button(ui.sheet,"Save plan" if route else "Clear saved plan",keep.bind(ui),ui.RED)
 		return
 	if ui.s.level<4: ui.button(tools,"T    After night" if today else "T    Today",edit.bind(ui,KEY_T),ui.INK)
+	ui.button(tools,"P    Two works",pair.open.bind(ui),ui.GREEN)
 	ui.button(tools,"Nine works",ui.chapter.board.planner.begin.bind(ui),ui.GREEN)
 	ui.button(tools,"Six starts" if comparing else "Compare homes",back.bind(ui),ui.INK)
 	if ui.s.council.eligible(ui.s,town):
-		if today: ui.copy("These tickets stay in Home trains until the lamps go up. A different run clears the plan. Your home stays fixed.")
+		if pair.draft:
+			ui.copy("Next    •    "+c.first.TITLES[target]+" serves "+c.NAMES[pair.draft[2]]+"    /    "+("Guild" if pair.draft[1]==target else "Co-op")+" in "+c.NAMES[pair.draft[1]]+". Only home is permanent.")
+		elif today: ui.copy("These tickets stay in Home trains until the lamps go up. A different run clears the plan. Your home stays fixed.")
 		else: ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")
 		ui.button(ui.sheet,"Confirm permanent home    /    "+c.NAMES[town],confirm.bind(ui),ui.RED)
 	else:

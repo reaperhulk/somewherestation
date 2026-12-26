@@ -1045,6 +1045,7 @@ func open(which: String):
 		"platform_letters": s.council.letters.page(self)
 		"past_letters": s.council.letters.archive(self)
 		"six_starts": chapter.board.guide.starts_page(self)
+		"opening_pair": chapter.board.guide.pair.page(self)
 		"home_preview": chapter.board.guide.page(self)
 		"works_bids": chapter.board.bids.page(self)
 		"market_forecast": chapter.board.planner.freight.page(self)

@@ -61,6 +61,21 @@ Before you commit, **T** switches between today and the timetable after the nigh
 
 Before installing the station lamps, open **Home trains** to plan your first works. Keys **1–6** book and drive a train. Each ticket shows which supplies you’ll bring home, any new lamps and the number of project stamps you can earn. Hover to see the passengers and freight. Routes open with the store at Red Bluff, the schoolhouse at Cottonwood and the bandstand at Silver Bend.
 
+#### Plan the first two works together
+
+Press **P** in a home preview to [compare four opening plans](docs/two-works-preview.jpg). The first building owns the equipment. Choose which town it serves and where to build next. The last column shows supplies left **after paying both regular bills**. The estimates include your current freight partner and assume ordinary paid departures without extra jobs.
+
+For example, choose Red Bluff as home and build Cottonwood’s packing shed first. Both of these plans take three more trains in the example.
+
+* **1** keeps construction in Cottonwood. The ice house opens Apple Ridge and the guild can trade food for iron and hands. The reserve goes to Red Bluff. You have three iron and one food left.
+* **4** opens the hiring hall at Silver Bend. The co-op shares spring seats, trades food and hands for iron and runs a summer pump between the two towns. Silver Bend collects the reserve. You have three iron and one hand left.
+
+Use **1–4** to [review a draft](docs/two-works-accept.jpg) or **Esc** to keep your existing tickets. Choosing a draft uses the timetable after the night train. It keeps a complete first route on that timetable or suggests one if needed. Only **Confirm permanent home** settles your railway. Both building sites and the service destination can still change.
+
+When the first work opens, the depot recalculates the second route from your actual stores. Press **P** in the [council](docs/two-works-council.jpg) while you have one work to [change the plan](docs/two-works-live.jpg). Choosing **1–4** here updates the workplace assignment and [depot suggestions](docs/two-works-ticket.jpg) immediately. You still decide when to depart. Taking a different train clears the remaining tickets. Changing the first building cancels its partnership plan.
+
+Run `godot --headless -s tests/opening_pair.gd -- --integration` to check 96 combinations of home, first work, freight partner, second site and destination, including the projected supplies left after construction. The playthrough also tests a detour, switching plans, saving and resuming.
+
 #### Your first supply contract
 
 Before installing the lamps, drive the [starred train](docs/trade-board-0.jpg) and brake on gold at its first stop. The train waits while you [choose a trade](docs/trade-choice-1.jpg). **1** puts two of your home town’s supplies straight into stores. **2** gives up those two for a chance at four supplies from the town this train skips. Finish the task in blue and brake on gold at the second stop. **Esc** declines the offer. A missed trade leaves your ordinary cargo and fare intact. You can try again before installing the lamps or sign a contract during construction.
