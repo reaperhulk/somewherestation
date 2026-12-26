@@ -183,7 +183,7 @@ func valid(row: Variant, today: int) -> bool:
 		ordinary -= 1
 	if row.charges.has("Water trains"):
 		var fee = row.charges["Water trains"]
-		if not fee is int or fee not in [2,4,5,7]: return false
+		if not fee is int or fee not in [2,4,5,6,7,8,9,10]: return false
 		ordinary -= 1
 	if row.charges.has("Winter freight"):
 		if not row.charges["Winter freight"] is int or row.charges["Winter freight"] not in [2,5,8]: return false

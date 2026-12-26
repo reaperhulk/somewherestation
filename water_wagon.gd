@@ -1,6 +1,7 @@
 extends "res://flatcar.gd"
 
 const VALVE := Vector3(1.36,1.39,.342)
+var stage_town := -1
 var metered := false
 var destination := -1
 var spokes := []
@@ -28,6 +29,10 @@ func build(amount: int,town: int,measured: bool,owners := []):
 		var z := 0. if i==amount-1 and amount%2 else (.206 if i%2 else -.206)
 		var p := Vector3(-.215+(i/2-(rows-1)*.5)*.368,.87,z)
 		centers.append(p)
+		if stage_town>=0:
+			var color: String = LIVERY[town if i==0 else stage_town]
+			part(p+Vector3.UP*.48,Vector3(.301,.013,.301),color,Vector3.ZERO,1)
+			part(p+Vector3.UP*.49,Vector3(.165,.009,.035),"fff1ba")
 		cask(p+Vector3.UP*.238,.347,.476,["c4884e","a46938","ba743c"][i%3],.43*i)
 	# Hand pump and discharge line. The red valve is fitted only on
 	# measured orders. Animate its spokes inside the existing box batch.

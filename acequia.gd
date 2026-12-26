@@ -30,7 +30,7 @@ func unlocked(c) -> bool:
 	return c.midnight.visits.size()==9
 
 func price(c,town: int) -> int:
-	return 420-40*c.built.count(town)
+	return 420-40*c.built.count(town)-(40 if c.water.wells.best[town] else 0)
 
 func count() -> int:
 	return 9-best.count(0)
@@ -238,7 +238,8 @@ func page(ui):
 		ui.copy("Choose one permanent source. After each water train, you can send one barrel from there to either neighbour. Water never runs back uphill.")
 		ui.label(ui.sheet,"Treasury    $%d    •    Each local work saves $40 on construction"%ui.s.funds,17,ui.GREEN,true)
 		for town in 3:
-			var b = ui.button(ui.sheet,"%s    /    %d works    /    $%d"%[NAMES[town],c.built.count(town),price(c,town)],choose.bind(ui,town),ui.RED if candidate==town else ui.GREEN)
+			var label := "    •    Cistern saves $40" if c.water.wells.best[town] else ""
+			var b = ui.button(ui.sheet,"%s    /    %d works    /    $%d"%[NAMES[town],c.built.count(town),price(c,town)]+label,choose.bind(ui,town),ui.RED if candidate==town else ui.GREEN)
 			b.custom_minimum_size.x = 624
 		if candidate>=0:
 			var cost := price(c,candidate)

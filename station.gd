@@ -1277,6 +1277,9 @@ func act(i):
 	var transfer: int = water.pending if i==3 and water.job>=0 else -1
 	var brigade: int = water.brigade if transfer>=0 and not irrigation else -1
 	var before: Array = water.tanks
+	# Finishing a job retires the stage. Keep the booked quantities.
+	var delivery: Array = []
+	if transfer>=0: delivery = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 	var previous_routes: int = service.show.finished
 	var previous_bills: int = service.council.troupe.road.bills.size()
 	var winding: int = service.council.clocks.active if service.council.finished() else -1
@@ -1312,14 +1315,14 @@ func act(i):
 		if stage>=0 or trade>=0 or transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
 			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders,trade,stage)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
-			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
-			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]
+			var amount: int = before[(transfer%16)/4]-delivery[(transfer%16)/4]
 			water_wagon = WaterWagon.new()
-			var owners: Array = service.council.built.slice(0,2) if not irrigation and transfer>=48 else []
+			var owners: Array = service.council.built.slice(0,2) if not irrigation and transfer in range(48,64) else []
 			if night_crew>=0: sunset = true
 			water_wagon.gate_crew = night_crew
 			if brigade>=0: water_wagon.equip(brigade,water.drills,water.medals)
-			water_wagon.build(amount,transfer%4,transfer%32>=16,owners)
+			if not irrigation and transfer>=64: water_wagon.stage_town = transfer/16-4
+			water_wagon.build(amount,transfer%4,transfer%32>=16 and water_wagon.stage_town<0,owners)
 			add_child(water_wagon)
 			last_journey = -1.
 		if not exchange_clock: build_exchange_clock()
@@ -2511,8 +2514,15 @@ func _unhandled_input(event):
 		if desk.page=="acequia" and service.council.ditch.job>=0 and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.ditch.key(desk,event.keycode)
 			return
-		if desk.page in ["water_trains","meter_forecast","fire_drills"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page in ["water_trains","meter_forecast","fire_drills","road_cisterns"] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var water = service.council.water
+			if desk.page=="road_cisterns":
+				if event.keycode==KEY_ESCAPE: desk.open("water_trains")
+				elif event.keycode in range(KEY_1,KEY_4): water.start(desk,6+event.keycode-KEY_1)
+				return
+			if desk.page=="water_trains" and event.keycode==KEY_R and water.job<0 and water.served.size()==3 and service.council.plans.links:
+				desk.open("road_cisterns")
+				return
 			if desk.page=="fire_drills":
 				if event.keycode==KEY_ESCAPE: desk.open("water_trains")
 				elif event.keycode in range(KEY_1,KEY_4): water.start(desk,3+event.keycode-KEY_1)
@@ -2527,7 +2537,7 @@ func _unhandled_input(event):
 			if event.keycode==KEY_A and water.job<0 and not water.served:
 				desk.open("meter_forecast")
 				return
-		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M,KEY_B] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_M,KEY_B] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.water.key(desk,event.keycode)
 			return
 		if desk.page=="return_tickets" and not event.is_command_or_control_pressed() and not event.alt_pressed:

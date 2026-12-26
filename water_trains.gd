@@ -1,6 +1,8 @@
 extends RefCounted
 
-const JOBS := ["The quenching trough","A nursery in the dust","The riverside baths","Sparks at the forge","The orchard watch","A lantern drill"]
+const Cisterns = preload("res://road_cisterns.gd")
+var wells := Cisterns.new()
+const JOBS := ["The quenching trough","A nursery in the dust","The riverside baths","Sparks at the forge","The orchard watch","A lantern drill"]+Cisterns.TITLES
 const REQUESTS := [
 	"Marta needs cold water to harden the points before the afternoon mail.",
 	"Inés has one more week to keep the new saplings alive before the rains.",
@@ -8,7 +10,7 @@ const REQUESTS := [
 	"Marta wants the night shift to practice dousing sparks before they reach the shavings.",
 	"Inés has stationed a bucket crew at each end of the dry orchard.",
 	"Mr. Bell is rehearsing a lantern spill. The curtain is an old flour sack."
-]
+]+Cisterns.CALLS
 const LETTERS := [
 	"The last switch clicked into place just as the mail came around the bend.",
 	"Inés tied a blue thread around each tree that lived. The whole row is blue.",
@@ -16,7 +18,7 @@ const LETTERS := [
 	"Marta chalked the crew’s time above the anvil. The apprentice shaved another minute off it.",
 	"Inés passed peaches down the empty bucket line. Every hand got one.",
 	"The curtain survived. Mr. Bell took a bow in soaking wet boots."
-]
+]+Cisterns.REPLIES
 const BASE := [4,5,7]
 const START := [0,0,0,13]
 const NAMES := ["Red Bluff","Cottonwood","Silver Bend","Depot"]
@@ -57,11 +59,12 @@ func available(c) -> bool:
 
 func fee(town: int) -> int:
 	if town not in served: return 0
-	return (5 if town==served.front() else 2)+(2 if gold[town] else 0)
+	return (5 if town==served.front() else 2)+(2 if gold[town] else 0)+wells.bonus(town)
 
 func pack() -> Array:
 	var data := [served,job,tanks,runs,records,original_jobs]
-	if drills.max() or job>=3: data.append(drills)
+	if drills.max() or job>=3 or wells.best.max(): data.append(drills)
+	if wells.best.max() or job>=6: data.append(wells.best)
 	return data
 
 # Encode the two hose ends as a pair of base-four digits. A metered
@@ -69,6 +72,9 @@ func pack() -> Array:
 func step(at: Array,move: int) -> Array:
 	var a := (move%16)/4
 	var b := move%4
+	if wells.loads:
+		if move>=64: return wells.step(self,at,move)
+		if a==3 and move<16: return []
 	var bypass := brigade>=0 and brigade not in [a,b]
 	if bypass and move<16: return []
 	var n := mini(at[a],limits[b]-at[b])
@@ -94,14 +100,16 @@ func moves() -> Array:
 			if a!=b: result.append(4*a+b)
 	if prior: result.append_array([28+prior[0],19+4*prior[0]])
 	for a in pump: result.append(pump_move(a))
+	if wells.loads: result.append_array(wells.loads.keys())
 	return result
 
 # Every position can return all water to the depot. Breadth first search
 # chooses reachable targets and gives a shortest hint even after detours.
-func search(start: Array,stop := []) -> Dictionary:
+func search(start: Array,stop := [],use_roads := true) -> Dictionary:
 	var paths := {start:[0,-1]}
 	var queue := [start]
 	var edges := moves()
+	if not use_roads: edges = edges.filter(func(m): return m<64)
 	for at in queue:
 		for move in edges:
 			var after := step(at,move)
@@ -113,6 +121,15 @@ func search(start: Array,stop := []) -> Dictionary:
 
 func prepare(c,town: int) -> Dictionary:
 	brigade = -1
+	wells.loads.clear()
+	if town>=6:
+		prior = served.duplicate()
+		set_limits(c)
+		fit_pump(c)
+		wells.fit(c)
+		var paths := search(START)
+		wells.assign(self,town-6,paths,search(START,[],false))
+		return paths
 	if town>=3:
 		brigade = c.winter.supplied.front()
 		prior = served.duplicate()
@@ -192,7 +209,7 @@ func assign(c,town: int,paths: Dictionary,ordinary := {}):
 	hint = -1
 
 func restore(c,data):
-	if not data is Array or data.size() not in [5,6,7] or c.built.size()!=9 or c.winter.supplied.size()!=3 or not c.outings.count(): return
+	if not data is Array or data.size() not in [5,6,7,8] or c.built.size()!=9 or c.winter.supplied.size()!=3 or not c.outings.count(): return
 	if data.size()>=6 and (not data[5] is int or data[5] not in range(8)): return
 	if not data[0] is Array or data[0].size()>3: return
 	for town in data[0]:
@@ -216,7 +233,7 @@ func restore(c,data):
 	served = data[0].duplicate()
 	records = data[4].duplicate()
 	gold = check.gold.duplicate()
-	if data.size()==7 and served.size()==3 and data[6] is Array and data[6].size()==3:
+	if data.size()>=7 and served.size()==3 and data[6] is Array and data[6].size()==3:
 		check.served = served.duplicate()
 		var drill_paths: Dictionary = check.prepare(c,3)
 		for i in 3:
@@ -226,7 +243,24 @@ func restore(c,data):
 			if result<check.target: continue
 			drills[i] = result
 			medals[i] = result==check.target
-	if not data[1] is int or data[1] not in range(6 if served.size()==3 and data.size()==7 else 3): return
+	var jobs := 6 if served.size()==3 and data.size()>=7 else 3
+	if jobs==6 and data.size()==8 and c.plans.links and data[7] is Array and data[7].size()==3:
+		jobs = 9
+		check.served = served.duplicate()
+		check.prior = served.duplicate()
+		check.set_limits(c)
+		check.fit_pump(c)
+		check.wells.fit(c)
+		var routes: Dictionary = check.search(START)
+		var plain: Dictionary = check.search(START,[],false)
+		for i in 3:
+			var record = data[7][i]
+			if not record is int or record<=0: continue
+			check.wells.assign(check,i,routes,plain)
+			if record<check.target: continue
+			wells.best[i] = record
+			wells.gold[i] = record==check.target
+	if not data[1] is int or data[1] not in range(jobs): return
 	if not data[2] is Array or data[2].size()!=4 or not data[3] is int or data[3]<0: return
 	for level in data[2]:
 		if not level is int or level not in range(14): return
@@ -248,12 +282,22 @@ func arrive(c,actual: int,notes: Array):
 	if not next: return
 	runs += 1
 	c.report = "%s → %s    •    "%[NAMES[a],NAMES[move%4]]+barrels(tanks[a]-next[a])
-	if move>=48: c.report += "    /    "+("Guild pump" if measure==2 else "Co-op pump")
+	if move>=64: c.report = "Road cistern    •    "+wells.caption(self,move)
+	elif move>=48: c.report += "    /    "+("Guild pump" if measure==2 else "Co-op pump")
 	notes.append(c.report)
 	tanks = next
 	hint = -1
 	source = -1
-	if tanks==goal and brigade>=0:
+	if tanks==goal and job>=6:
+		var site := job-6
+		wells.complete(self,site)
+		c.report = JOBS[job]+"    •    +$%d freight"%wells.bonus(site)+("    •    Gold" if runs==target else "")
+		notes.append(c.report+"    /    %d trains"%runs)
+		notes.append(LETTERS[job])
+		job = -1
+		tanks = []
+		runs = 0
+	elif tanks==goal and brigade>=0:
 		var site := job-3
 		if not drills[site] or runs<drills[site]: drills[site] = runs
 		medals[site] = drills[site]==target
@@ -278,7 +322,7 @@ func arrive(c,actual: int,notes: Array):
 
 func start(ui,town: int):
 	var c = ui.s.council
-	if job>=0 or town not in range(6 if served.size()==3 else 3) or not available(c): return
+	if job>=0 or town not in range(3 if served.size()<3 else 9 if c.plans.links else 6) or not available(c): return
 	prepare(c,town)
 	ui.game.store_progress()
 	ui.open("water_trains")
@@ -302,6 +346,10 @@ func key(ui,keycode: int):
 		return
 	elif keycode==KEY_M and prior and source in [3,prior[0]]:
 		drive(ui,28+served[0] if source==3 else 19+4*served[0])
+		return
+	elif source==3 and wells.loads and keycode in range(KEY_1,KEY_6+1):
+		var slot := keycode-KEY_1
+		if slot<wells.loads.size(): drive(ui,wells.loads.keys()[slot])
 		return
 	elif keycode>=KEY_1 and keycode<=KEY_4:
 		var i := keycode-KEY_1
@@ -350,13 +398,19 @@ func page(ui):
 				title = NAMES[i]+"    /    Replay    •    Best %d    •    +$%d"%[records[i],fee(i)]+("    •    Gold" if gold[i] else "")
 			var b: Button = ui.button(ui.sheet,title,start.bind(ui,i),ui.INK if i in served else ui.GREEN)
 			b.custom_minimum_size.x = 607
-		if served.size()==3: ui.button(ui.sheet,"F    Volunteer brigade    /    %d of 3 drills    •    Base in "%(3-drills.count(0))+NAMES[c.winter.supplied.front()],ui.open.bind("fire_drills"),ui.RED)
+		if served.size()==3:
+			var extras := HBoxContainer.new()
+			ui.sheet.add_child(extras)
+			if c.plans.links: ui.button(extras,"R    Road cisterns    /    %d of 3"%(3-wells.best.count(0)),ui.open.bind("road_cisterns"),ui.GREEN)
+			ui.button(extras,"F    Volunteer brigade    /    %d of 3 drills    •    Base in "%(3-drills.count(0))+NAMES[c.winter.supplied.front()],ui.open.bind("fire_drills"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if not served: ui.button(ui.sheet,"A    Compare autumn mail routes",ui.open.bind("meter_forecast"),ui.RED)
 		ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
 		return
 	ui.heading(JOBS[job]+"    /    "+("1 train" if runs==1 else "%d trains"%runs))
 	ui.copy(REQUESTS[job]+(" Replay uses the original tanks before the valve opened." if job in served and not prior else ""))
-	if brigade>=0: ui.copy("Match the gold marks. Full transfers must touch "+NAMES[brigade]+". M meters one barrel on the "+NAMES[served[0]]+" local. B uses the pump.")
+	if wells.loads:
+		ui.copy("Pick a train and stage pair. Both towns must have room for their share." if source==3 else "4    Split a depot load. Other tanks pour until empty or full. Match the gold marks.")
+	elif brigade>=0: ui.copy("Match the gold marks. Full transfers must touch "+NAMES[brigade]+". M meters one barrel on the "+NAMES[served[0]]+" local. B uses the pump.")
 	else: ui.copy("Match all four gold marks. Pick a source, then a destination to drive. Water flows until the source is empty or the destination is full.")
 	if prior and not pump: ui.label(ui.sheet,"Original request    •    Before the pump opened",16,ui.GREEN,true)
 	if pump: ui.label(ui.sheet,promise(c.built),16,ui.GREEN,true)
@@ -365,7 +419,9 @@ func page(ui):
 	ui.sheet.add_child(gauges)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
-	for i in 4:
+	var split: bool = source==3 and not wells.loads.is_empty()
+	if split: wells.choices(ui,self,gauges)
+	for i in (0 if split else 4):
 		var title := "Take from here"
 		var blocked: bool = not tanks[i]
 		var move := 4*source+i
@@ -384,6 +440,9 @@ func page(ui):
 		if source>=0 and source!=i and not blocked: gauges.link(b,move)
 	var valves := HBoxContainer.new()
 	ui.sheet.add_child(valves)
+	if split:
+		var cancel: Button = ui.button(valves,"Z    Cancel",key.bind(ui,KEY_Z),ui.INK)
+		if hint<0: cancel.name = "TransferFocus"
 	if prior and source in [3,prior[0]]:
 		var move: int = 28+served[0] if source==3 else 19+4*served[0]
 		if step(tanks,move):
@@ -399,7 +458,8 @@ func page(ui):
 			if move==hint: valve.name = "TransferFocus"
 			gauges.link(valve,move)
 	var status := "Gold in %d trains    •    "%target+("Hover or focus to preview    •    Z cancels" if source>=0 else "Choose a tank with water")
-	if hint>=0: status = "Try "+c.NAMES[line(c,hint)]+"    /    "+NAMES[source]+" → "+NAMES[hint%4]+("    •    Pump "+barrels(measure) if hint>=48 else "    •    Meter one" if hint>=16 else "")
+	if hint>=64: status = "Split the load    •    "+wells.caption(self,hint)
+	elif hint>=0: status = "Try "+c.NAMES[line(c,hint)]+"    /    "+NAMES[source]+" → "+NAMES[hint%4]+("    •    Pump "+barrels(measure) if hint>=48 else "    •    Meter one" if hint>=16 else "")
 	ui.label(ui.sheet,status,17,ui.RED,true)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)

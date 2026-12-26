@@ -905,7 +905,7 @@ Run `godot --headless -s tests/last_coach.gd -- --integration` on Linux. The sol
 
 ### The acequia
 
-Light all nine depot lamps to open [The acequia](docs/ditch-council.jpg) at the council. The neighbours will dig the channels if you pay for one permanent headgate. [Compare the towns](docs/ditch-price.jpg) before choosing. The gate costs $420 less $40 per local work. With five works in Cottonwood and one in Silver Bend, that means $220 in Cottonwood or $380 in Silver Bend. Only the town you choose can send water downhill. A night crew from Silver Bend can pump water back uphill.
+Light all nine depot lamps to open [The acequia](docs/ditch-council.jpg) at the council. The neighbours will dig the channels if you pay for one permanent headgate. [Compare the towns](docs/ditch-price.jpg) before choosing. The gate costs $420 less $40 per local work and another $40 for a completed road cistern in that town. Before the cistern discount, with five works in Cottonwood and one in Silver Bend, that means $220 in Cottonwood or $380 in Silver Bend. Only the town you choose can send water downhill. A night crew from Silver Bend can pump water back uphill.
 
 Pick any open card on the [project board](docs/ditch-projects.jpg). Each project starts with 13 barrels at the depot. The towns keep the tank capacities you built over the summer. Construction order, the night train routes, the first summer delivery and the headgate location shape the puzzles.
 
@@ -1049,6 +1049,23 @@ On a water run, press **W** or click the barrel count to [follow the fifth car](
 A heavy wagon takes longer to accelerate and brake. The stopping diamond accounts for the load and any engine fittings. Brake on gold at the last stop for $1 per barrel on top of the usual tip. The water transfer is already secured once the train takes the right branch. Handing the train to the crew still delivers it. Seed scattering, peaches and ice cream are available on ordinary trips.
 
 Your first town keeps a [metered local](docs/summer-valve.jpg). Select that town or the depot and press **M** to carry just one barrel between them when a normal transfer would move more. The first town earns $5 extra per paid freight booking and each later town earns $2. Meet the shortest train count for another $2 per freight booking at that town. [Read the replies](docs/summer-finish.jpg) and replay any completed job under its original rules. The first job uses no metering on replay. Longer runs keep your best score.
+
+#### Road cisterns
+
+After all three summer deliveries, a railway with at least one stage road can take three optional water jobs. In **Summer water trains**, press **R** and pick a [road cistern](docs/cistern-orders.jpg) with **1–3**.
+
+Press **4** to load at the depot, then choose a [train and stage pair](docs/cistern-split.jpg) by number. The train leaves one barrel in the first town. The stage takes the rest to the second. Both tanks need space for their full shares. Hover or focus a pair to preview all three changing levels. **Z** cancels and **H** suggests a shortest move.
+
+* An express runs one way. A second work in the sending town raises its stage load from one barrel to two.
+* A double stage takes two barrels in either direction.
+* With all three roads open, the town with the large stage sends two to either neighbour. Ordinary roads carry one.
+
+The depot meter and the founding pump can run alone. All other trains pour until empty or full, including returns to the depot. Press **W** to inspect the [two-colour load](docs/cistern-wagon.jpg). Each lid matches its receiving town.
+
+Each cistern permanently adds $2 to freight for its town, or $3 for gold. It also takes $40 off a future irrigation headgate there. Existing headgates stay in place.
+
+Run `godot --headless -s tests/road_cisterns.gd -- --integration --audit --exhaustive` to check 192 construction paths × 3 meters × 15 road layouts. The three targets were distinct in all 8,640 combinations, taking 17–21 trains in total at gold. For all 25,920 requests, splitting a load either shortened the best timetable or reached levels the pump and meter alone couldn’t supply.
+
 
 #### Volunteer brigade
 
