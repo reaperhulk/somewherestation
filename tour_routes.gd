@@ -8,10 +8,14 @@ var wanted := 0
 var choices := []
 var all := {}
 var selected := []
+var loans
 
-func via(t,pos: Array,line: int,memo: Dictionary) -> Dictionary:
+func via(t,pos: Array,line: int,memo: Dictionary,with_loans := false) -> Dictionary:
 	var bit: int = t.connection(pos,line)
-	var tails := routes(t,t.advance(pos,line),memo)
+	if with_loans:
+		var town: int = t.relay_stop(pos,line)
+		if town>=0: bit |= 1<<(3+town)
+	var tails := routes(t,t.advance(pos,line),memo,with_loans)
 	var best := {}
 	for bits in tails:
 		var mask: int = bits|bit
@@ -19,12 +23,12 @@ func via(t,pos: Array,line: int,memo: Dictionary) -> Dictionary:
 			best[mask] = [line]+tails[bits]
 	return best
 
-func routes(t,pos: Array,memo: Dictionary) -> Dictionary:
+func routes(t,pos: Array,memo: Dictionary,with_loans := false) -> Dictionary:
 	if pos==[9,9]: return {0:[]}
 	if memo.has(pos): return memo[pos]
 	var best := {}
 	for line in t.options(pos):
-		var paths := via(t,pos,line,memo)
+		var paths := via(t,pos,line,memo,with_loans)
 		for mask in paths:
 			if not best.has(mask) or best[mask].size()>paths[mask].size():
 				best[mask] = paths[mask]
@@ -46,6 +50,7 @@ func best_for(paths: Dictionary,required: int,collect := false) -> Array:
 
 func begin(ui,pos: Array,future: int):
 	var t = ui.s.council.tour
+	loans = null
 	at = pos.duplicate()
 	known = future
 	wanted = 0
@@ -56,6 +61,15 @@ func begin(ui,pos: Array,future: int):
 	ui.open("tour_routes")
 
 func key(ui,code: Key):
+	if loans:
+		loans.key(ui,code)
+		return
+	var c = ui.s.council
+	if code==KEY_W and c.tour.pilots and c.winter.supplied.size()<3:
+		loans = preload("res://tour_loans.gd").new()
+		loans.compare(c,self)
+		ui.open("tour_routes")
+		return
 	if code==KEY_ESCAPE:
 		ui.open("council")
 		return
@@ -76,6 +90,9 @@ func key(ui,code: Key):
 	ui.open("tour_routes")
 
 func page(ui):
+	if loans:
+		loans.page(ui,self)
+		return
 	var c = ui.s.council
 	var t = c.tour
 	ui.sheet.add_theme_constant_override("separation",5)
@@ -98,6 +115,8 @@ func page(ui):
 		b.disabled = bool(known&bit) or not path
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if t.pilots and c.winter.supplied.size()<3:
+		ui.button(row,"W    Compare winter loans",key.bind(ui,KEY_W),ui.RED)
 	ui.button(row,"H    Most links",key.bind(ui,KEY_H),ui.INK)
 	ui.button(row,"X    Clear pins",key.bind(ui,KEY_X),ui.INK)
 	ui.button(row,"Esc    Back",key.bind(ui,KEY_ESCAPE),ui.INK)
