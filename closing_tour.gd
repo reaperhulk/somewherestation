@@ -324,6 +324,9 @@ func hint(line: int) -> String:
 	if shared(then): return "Next    •    Share the "+ABBR[next(then,0)]+" train"
 	return "Then "+ABBR[next(then,0)]+" or "+ABBR[next(then,1)]
 
+func reunion_aboard() -> bool:
+	return aboard.size()==2 and aboard[0][0]==aboard[1][0] and aboard[0][1]==aboard[1][1]
+
 func pact_aboard() -> bool:
 	if aboard.size()!=2: return false
 	# Both queues advanced on this trip. A normal same-line match

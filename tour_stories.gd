@@ -52,3 +52,29 @@ const RELAY := [
 		["Did our crew get the engine to the orchard?", "Just in time. The first frost came down behind them."],
 		[]]
 ]
+
+# The second half of each incident is told on the spring reunion car.
+const REUNION := [
+	[
+		["Why’s the boy got his name on my tongs?", "You said to mark every tool with its future owner."],
+		["Could we try the new die on my ticket?", "Leave me the corner. I’ll put a star on it."],
+		["Which pin did you use under the east rail?", "The one you turned. You can sit right above it."],
+		["I set all six clocks to station time.", "Then we’ve got six minutes till supper. Run."],
+		["Who booked two seats for a pair of iron rods?", "I did. There’s room for us on the tool chest."],
+		["Is there a charge for taking my lunch aboard?", "Depends. Put that pie on the scales."],
+	],[
+		["Have you seen a little red apple roll past?", "Try under the cushion. I’ve found three already."],
+		["The creek froze before I could pick those violets.", "I cut the whole bend out in one block. Look close."],
+		["What if the seedlings outgrow the school yard?", "We’ll pass the peas over the fence."],
+		["The engineer hasn’t had a peach all summer.", "Take this one up front. Ask him to save the stone."],
+		["How will they know which seeds like the shade?", "Your grandmother drew the shadows in, too."],
+		["Why’s the baker meeting us in his Sunday coat?", "My sister said yes. That flour’s for their cake."],
+	],[
+		["My hands are freezing. Have you got my gloves?", "They’re already in the next town, saving your seat."],
+		["We left a gap in the painted canyon.", "Just wide enough for a little blue engine."],
+		["How many lamps did you put in that crate?", "All but one. The baggage man reads after dark."],
+		["May I borrow your pencil and that songbook?", "Only if you let me sing whatever you write."],
+		["The queen’s hat won’t fit through the coach door.", "Tip it sideways. I’ll find it a seat."],
+		["What becomes of the velvet when the show closes?", "The tailor’s measuring six little shoulders tonight."],
+	]
+]

@@ -2,6 +2,7 @@ extends "res://tests/tour_crew.gd"
 
 func survey():
 	var stories := {}
+	var replies := {}
 	var book = preload("res://tour_stories.gd")
 	for home in 3:
 		for path in 64:
@@ -18,7 +19,13 @@ func survey():
 				for i in 18:
 					if c.finished(): break
 					var line: int = t.recommended()
+					var match_slot: int = t.reunions.match_bit(t,t.cursor,line)
 					assert(t.arrive(c,line))
+					assert(t.reunion_aboard()==bool(match_slot))
+					if match_slot:
+						assert(t.reunions.earned&match_slot)
+						var guest: Array = t.aboard.front()
+						for sentence in book.REUNION[guest[0]][guest[1]]: replies[sentence] = true
 					for seat in t.aboard:
 						var story: String = [book.GUEST,book.LOAD][seat[2]][seat[0]][seat[1]]
 						assert(story not in visitors)
@@ -26,6 +33,10 @@ func survey():
 						stories[story] = true
 				assert(visitors.size()==18)
 	assert(stories.size()==36)
+	assert(replies.size()==36)
+	print("Saw ",replies.size()," lines of reunion dialogue on recommended routes")
+	for town in 3:
+		for rank in 6: assert(book.REUNION[town][rank].size()==2)
 
 func run():
 	if not render: survey()
@@ -46,6 +57,7 @@ func run():
 	game.build_shop(4)
 	game.refresh()
 	var t = c.tour
+	var meetings := 0
 	ui.open("council")
 	for kind in 2:
 		if kind: press("Guild express")
@@ -83,15 +95,33 @@ func run():
 					if seat[0]!=1: await capture("tour-bluff" if not seat[0] else "tour-bend")
 				assert(view.get_child_count()==4)
 				if render: assert(view.controls.get_parent().get_global_rect().end.x<=1280)
+			assert(view.reunion_pair==t.reunion_aboard())
+			if view.reunion_pair:
+				meetings += 1
+				var guest: Array = t.aboard.front()
+				assert(view.voices==[0,1])
+				for i in 2:
+					case_key(KEY_3)
+					for tick in 14: game._process(.04)
+					assert(cab.metres==pos and view.speaker==i)
+					assert(cab.label.text==view.Stories.REUNION[guest[0]][guest[1]][i])
+					assert("Spring seat reserved" in cab.report.text)
+					if meetings==1: await capture("tour-reunion-%d"%i)
+					assert(view.controls.get_parent().get_global_rect().end.x<=1280)
+				case_key(KEY_1)
+				assert(view.speaker<0 and view.pact_button.text=="3    Spring seat")
 			case_key(KEY_P)
 			assert(not cab.spring_view and game.camera.near==near and cab.buttons.visible)
 			finish_leg()
 			ui.open("council")
 		assert(seen[0].size()==9 and seen[1].size()==9 and single==[true,true])
 		assert(not reload_game(s).council.tour.aboard)
+	assert(meetings>0)
 	DirAccess.remove_absolute(slot)
 	if render: await process_frame
 	game.free()
+	if render:
+		for frame in 40: await RenderingServer.frame_post_draw
 	await create_timer(.35).timeout
 	print("Tour guests tests passed")
 	quit()

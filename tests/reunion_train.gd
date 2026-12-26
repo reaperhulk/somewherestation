@@ -154,6 +154,8 @@ func run():
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()
+	if render:
+		for frame in 40: await RenderingServer.frame_post_draw
 	await process_frame
 	print("Reunion train tests passed")
 	quit()

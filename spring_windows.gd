@@ -44,6 +44,7 @@ var breakfast_guest := -1
 var breakfast_stop := -1
 var bay_seats := []
 var reunion := -1
+var reunion_pair := false
 var thanks := -1
 var destinations := []
 var exchange := []
@@ -159,7 +160,7 @@ var center := 0.
 func build(roster: Array):
 	seats = roster
 	garden = seats[0].size()==4
-	if tour and partners: voices = [0,1]
+	if tour and (partners or reunion_pair): voices = [0,1]
 	elif pair.size()==2:
 		# The pass records founding order. Arms, necks and framing use
 		# left-to-right seat order, even when the founder sits on the right.
@@ -216,6 +217,7 @@ func build(roster: Array):
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
 		if i==writer: paper(x)
 		if i==breakfast_guest: jam(x)
+		if i==reunion or (reunion_pair and i==0): spring_ticket(x,city,seats[i][1])
 		if return_base>=0:
 			if destinations[i]==return_base: pioneer_sill(x,return_base)
 			else: relief_sill(x,destinations[i],return_base)
@@ -328,6 +330,20 @@ func ruby_sill(x: float):
 	part(face+Vector3(0,.01,.011),Vector3(.003,.022,.002),"38201b")
 	part(face+Vector3(0,0,.013),Vector3(.013,.013,.006),"d41337",Vector3(0,0,PI/4))
 	part(face+Vector3(-.003,.002,.017),Vector3.ONE*.004,"ffb591",Vector3.ZERO,2)
+
+# A brass clip holds the same punched ticket on both journeys.
+func spring_ticket(x: float,city: int,rank: int):
+	var p := Vector3(x,1.296,.625)
+	part(p,Vector3(.224,.066,.008),"67361e")
+	part(p+Vector3.BACK*.006,Vector3(.215,.059,.005),"ffdf9c")
+	var seal := p+Vector3(-.077,0,.012)
+	part(seal,Vector3(.049,.049,.005),RIBBON[city],Vector3.ZERO,2)
+	badge(seal+Vector3.BACK*.005,city)
+	for side in [-1,1]:
+		part(p+Vector3(.017,.019*side,.01),Vector3(.127,.003,.003),"ac553b")
+	for i in range(rank+1):
+		part(p+Vector3(-.037+i*.021,0,.011),Vector3(.013,.013,.004),"442817",Vector3.ZERO,2)
+	part(p+Vector3(.091,.008,.012),Vector3(.015,.053,.009),BRASS)
 
 func badge(p: Vector3,city: int):
 	match city:
@@ -443,7 +459,9 @@ func visit(owner_cab,roster: Array):
 	begin_visit(owner_cab)
 	var g = driver.game
 	tour = not g.service.council.tour.aboard.is_empty()
-	if tour: feeder_stop = g.service.council.tour.feeder_aboard()
+	if tour:
+		feeder_stop = g.service.council.tour.feeder_aboard()
+		reunion_pair = g.service.council.tour.reunion_aboard()
 	if tour and (feeder_stop>=0 or g.service.council.tour.pact_aboard()):
 		partners = [roster[0][0],roster[1][0]]
 		pair = [0,1]
@@ -528,8 +546,8 @@ func visit(owner_cab,roster: Array):
 		card_button = g.desk.button(controls,"M    Read card",read_card,g.desk.GREEN)
 		card_button.focus_mode = Control.FOCUS_NONE
 		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if tour and partners:
-		pact_button = g.desk.button(controls,"3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact",talk,g.desk.GREEN)
+	if tour and (partners or reunion_pair):
+		pact_button = g.desk.button(controls,talk_title(),talk,g.desk.GREEN)
 		pact_button.focus_mode = Control.FOCUS_NONE
 		pact_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if (garden or relief_base>=0) and g.cars[2].lender>=0:
@@ -543,7 +561,7 @@ func visit(owner_cab,roster: Array):
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
-	if pact_button and relay_stop<0: talk()
+	if pact_button and relay_stop<0 and not reunion_pair: talk()
 	elif card_button: look(writer)
 	else: look(0 if tour else -1)
 
@@ -672,6 +690,10 @@ func fold_card():
 	letter = null
 	card_button.text = "M    Read card"
 
+func talk_title() -> String:
+	if reunion_pair: return "3    Spring seat"
+	return "3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact"
+
 func talk():
 	if not pact_button: return
 	var next := 1 if speaker==0 else 0
@@ -682,7 +704,10 @@ func talk():
 	conversation_time = 0.
 	converse(0.)
 	var g = driver.game
-	if relay_stop>=0:
+	if reunion_pair:
+		driver.label.text = Stories.REUNION[seats[0][0]][seats[0][1]][speaker]
+		driver.report.text = "Spring seat reserved    •    "+g.service.TOWNS[seats[0][0]]
+	elif relay_stop>=0:
 		driver.label.text = Stories.RELAY[partners[0]][relay_stop][speaker]
 		driver.report.text = "Winter engine    •    "+g.service.TOWNS[partners[0]]+" / "+g.service.TOWNS[relay_stop]
 	elif feeder_stop>=0:
@@ -840,7 +865,7 @@ func look(index: int,dialogue := false):
 		else:
 			for i in voices.size(): turn_head(i,Vector2.ZERO)
 	if pact_button:
-		pact_button.text = "3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact"
+		pact_button.text = talk_title()
 		speaker = -1
 		if not dialogue:
 			for i in 2:
