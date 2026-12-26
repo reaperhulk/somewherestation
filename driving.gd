@@ -12,6 +12,7 @@ var game
 var relay_index := -1
 var relay_town := -1
 var spring_view
+var clerk_trip := []
 var spring_seats := []
 
 var relay_panel
@@ -265,6 +266,10 @@ func launch():
 	# Snapshot the instruction before the switch commits the train.
 	var council = game.service.council
 	var fittings: int = council.outings.tickets.earned
+	var post = council.mail
+	if post.job>=0 and post.pending>=3 and (post.state&3)==post.clerk:
+		for edge in post.routes[post.clerk]:
+			if edge[1]==post.pending: clerk_trip = [post.clerk,edge[0],post.job,post.pending]
 	var winter = council.winter
 	var planned: int = winter.plan.front() if council.finished() and winter.plan and not winter.credit else -1
 	junction = false
@@ -320,6 +325,7 @@ func launch():
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
+	if clerk_trip and actual!=clerk_trip[3]: clerk_trip.clear()
 	if actual in range(3,6) and fittings&(1<<(actual-3)):
 		return_brakes = true
 		resistance *= 1.10
@@ -394,6 +400,7 @@ func launch():
 		add_key("W    "+wagon_title(),toggle_wagon)
 		wagon_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
+	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
 		spring_seats = s.council.tour.aboard
 		add_key("P    Tour coach",visit_spring)
@@ -622,6 +629,7 @@ func handle(event):
 				else: look_ahead()
 			KEY_W: toggle_wagon()
 			KEY_P: visit_spring()
+			KEY_K: visit_clerk()
 			KEY_F:
 				if watching_wagon: toggle_wagon()
 				if scouting: return
@@ -639,8 +647,17 @@ func handle(event):
 			KEY_RIGHT: set_lever(Lever.COAST)
 			KEY_SPACE,KEY_DOWN: set_lever(Lever.BRAKE)
 
+func window_busy() -> bool:
+	return spring_view or watching_wagon or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo
+
+func visit_clerk():
+	if not clerk_trip or window_busy(): return
+	if crane and crane.raising: crane.hold(false)
+	spring_view = preload("res://clerk_window.gd").new()
+	spring_view.open_counter(self)
+
 func visit_spring():
-	if not spring_seats or spring_view or watching_wagon or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo: return
+	if not spring_seats or window_busy(): return
 	if crane and crane.raising: crane.hold(false)
 	spring_view = preload("res://spring_windows.gd").new()
 	spring_view.visit(self,spring_seats)

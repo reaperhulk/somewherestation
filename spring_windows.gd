@@ -119,7 +119,7 @@ func wave(delta: float):
 		var tempo := 4.1+.47*i
 		pose_arm(guest,3.02+.14*sin(phase*tempo+2.*i))
 
-func visit(owner_cab,roster: Array):
+func begin_visit(owner_cab):
 	driver = owner_cab
 	var g = driver.game
 	for prop in ["coach_shot","distance","yaw","pitch","follow","focus"]:
@@ -134,10 +134,14 @@ func visit(owner_cab,roster: Array):
 			node.hide()
 	driver.offset_top = -144
 	g.cars[2].add_child(self)
-	tour = not g.service.council.tour.aboard.is_empty()
-	build(roster)
 	controls = HBoxContainer.new()
 	driver.buttons.get_parent().add_child(controls)
+
+func visit(owner_cab,roster: Array):
+	begin_visit(owner_cab)
+	var g = driver.game
+	tour = not g.service.council.tour.aboard.is_empty()
+	build(roster)
 	for i in seats.size():
 		var town: int = seats[i][0]
 		var title: String = Garden.PEOPLE[town] if garden else g.service.council.tour.GUESTS[town][seats[i][1]]

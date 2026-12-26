@@ -22,6 +22,7 @@ const END := (4<<8)|255
 # flag, so restoring them preserves their stamp rules and gold targets.
 const CLERK := 8
 var clerk := -1
+var covers := [-1,-1,-1]
 var networks := [0,0,0]
 var links := 0
 var delivered := []
@@ -117,13 +118,14 @@ func fee(a: int,b: int) -> int:
 func pack() -> Array:
 	var data := [delivered,best,job,state,runs,plan]
 	if networks.max(): data.append(networks)
+	if covers.max()>=0: data.append(covers)
 	return data
 
 func restore(c,data: Variant):
-	if not unlocked(c) or not data is Array or data.size() not in [5,6,7]: return
+	if not unlocked(c) or not data is Array or data.size() not in [5,6,7,8]: return
 	if not data[0] is Array or data[0].size()>3 or not data[1] is Array or data[1].size()!=3: return
 	var check = get_script().new()
-	if data.size()==7:
+	if data.size()>=7:
 		if not data[6] is Array or data[6].size()!=3: return
 		for mask in data[6]:
 			if not mask is int or mask not in range(16) or mask&~network(c): return
@@ -141,6 +143,14 @@ func restore(c,data: Variant):
 		if score<check.target: return
 		check.gold[town] = score==check.target
 	networks = check.networks
+	if data.size()==8 and data[7] is Array and data[7].size()==3:
+		for i in 3:
+			var stop = data[7][i]
+			if not stop is int or stop not in range(3) or not (networks[i]&CLERK): continue
+			if i not in check.delivered and data[2]!=i: continue
+			check.prepare(c,i,true)
+			for edge in check.routes[check.clerk]:
+				if edge[0]==stop: covers[i] = stop
 	delivered = check.delivered
 	best = data[1].duplicate()
 	gold = check.gold
@@ -303,7 +313,7 @@ func page(ui):
 			ui.copy("Follow the arrows. Collect all six stamps, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
 			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
 		if clerk>=0:
-			ui.label(ui.sheet,"Clerk aboard from "+NAMES[clerk]+"    •    Through trains also stamp the destination local",16,ui.GREEN,true)
+			ui.label(ui.sheet,"Through from "+NAMES[clerk]+"    •    Extra local stamp    •    K in the cab to meet the clerk",16,ui.GREEN,true)
 		var chart := preload("res://mail_chart.gd").new()
 		chart.setup(ui,self,path)
 		ui.sheet.add_child(chart)
@@ -333,5 +343,6 @@ func page(ui):
 			ui.button(actions,"P    Direct drive" if planning else "P    Plan a route",key.bind(ui,KEY_P),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	if covers.max()>=0: ui.button(tools,"K    Envelopes",ui.open.bind("mail_covers"),ui.GREEN)
 	if delivered: ui.button(tools,"Visit "+NAMES[delivered[0]]+" night office",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

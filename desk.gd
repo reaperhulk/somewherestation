@@ -1005,6 +1005,7 @@ func open(which: String):
 		"express_trials": s.council.winter.trials.page(self)
 		"switch_engine": preload("res://switch_engine.gd").new().show_yard(self)
 		"midnight_wire": s.council.midnight.page(self)
+		"mail_covers": preload("res://mail_covers.gd").page(self)
 		"autumn_mail": s.council.mail.page(self)
 		"meter_forecast": s.council.water.meter_page(self)
 		"water_trains": s.council.water.page(self)

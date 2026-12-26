@@ -67,16 +67,94 @@ func run():
 	var saved = reload_game(s).council.mail
 	assert(saved.plan==m.plan and saved.clerk==1 and saved.target==m.target)
 	ui.close()
-	for line in [1,5]:
-		m.pending = line
-		dispatch(s,line)
+	m.pending = 1
+	dispatch(s,1)
+	ui.open("autumn_mail")
+	case_key(KEY_D)
+	var cab = game.driver
+	assert(cab)
+	for tick in 300:
+		if not cab.junction: break
+		game._process(.04)
+	assert(cab.clerk_trip==[1,2,1,5])
+	var camera: Transform3D = game.camera.transform
+	var before: float = cab.metres
+	var near: float = game.camera.near
+	case_key(KEY_K)
+	var view = cab.spring_view
+	assert(view and view.stop==2)
+	await capture("clerk-window")
+	case_key(KEY_1)
+	assert(not view.sealed and m.covers.max()<0)
+	case_key(KEY_3)
+	for tick in 10: game._process(.03)
+	assert(view.sealed and m.covers==[-1,2,-1] and before==cab.metres)
+	await capture("clerk-strike")
+	assert(reload_game(s).council.mail.covers==m.covers)
+	for tick in 12: game._process(.03)
+	await capture("clerk-ink")
+	case_key(KEY_ESCAPE)
+	assert(not cab.spring_view and game.camera.near==near and cab.metres==before)
+	assert(game.camera.transform.is_equal_approx(camera))
+	case_key(KEY_K)
+	case_key(KEY_3)
+	case_key(KEY_K)
+	assert(not cab.spring_view and m.covers==[-1,2,-1])
+	case_key(KEY_ESCAPE)
+	for tick in 3000:
+		if not game.moving: break
+		game._process(.06)
+	assert(not game.moving)
+	ui.open("autumn_mail")
+	case_key(KEY_K)
+	assert(ui.page=="mail_covers")
+	await capture("clerk-album")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="autumn_mail")
+	ui.close()
 	assert(m.state&(4<<2) and "clerk stamped" in str(s.register.entries[0].notes))
 	while m.job>=0:
 		m.pending = m.search(m.state)[1]
 		dispatch(s,m.pending)
-	assert(reload_game(s).council.mail.networks[1]&m.CLERK)
+	var stored = reload_game(s).council.mail
+	assert(stored.networks[1]&m.CLERK and stored.covers==m.covers)
+	var broken: Array = m.pack().duplicate(true)
+	broken[7] = [2,1,"lost"]
+	var cleaned = m.get_script().new()
+	cleaned.restore(c,broken)
+	assert(cleaned.covers==[-1,-1,-1] and cleaned.best==m.best)
+	for relay in [0,2]:
+		m.prepare(c,relay)
+		m.pending = 1
+		dispatch(s,1)
+		ui.open("autumn_mail")
+		m.send(ui,5)
+		cab = game.driver
+		for tick in 300:
+			if not cab.junction: break
+			game._process(.04)
+		case_key(KEY_K)
+		assert(cab.spring_view.relay==relay)
+		cab.spring_view.controls.get_child(2).pressed.emit()
+		for tick in 22: game._process(.03)
+		assert(m.covers[relay]==2)
+		case_key(KEY_K)
+		case_key(KEY_ESCAPE)
+		for tick in 3000:
+			if not game.moving: break
+			game._process(.06)
+		while m.job>=0:
+			m.pending = m.search(m.state)[1]
+			dispatch(s,m.pending)
+	assert(reload_game(s).council.mail.covers==[2,2,2])
+	ui.open("autumn_mail")
+	press("K    Envelopes")
+	await capture("clerk-full")
+	ui.close()
 	m.prepare(c,1)
 	assert(m.clerk==1)
+	if render:
+		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	DirAccess.remove_absolute(slot)
 	game.free()
 	await create_timer(.35).timeout
