@@ -537,7 +537,7 @@ func choose(i: int):
 		drive_bay(keys[i])
 	else: depart(keys[i])
 
-func depart(key: int, track := -1, recipient := -1):
+func depart(key: int, track := -1, recipient := -1,guest := false):
 	var s = ui.s
 	target = -1
 	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
@@ -546,4 +546,4 @@ func depart(key: int, track := -1, recipient := -1):
 		s.siding.booked = track
 		ui.game.store_progress()
 	var lesson: int = ui.game.Driving.Lesson.BAND if s.day==2 and key/3!=key%3 else ui.game.Driving.Lesson.NONE
-	ui.game.drive(false,false,lesson,recipient)
+	ui.game.drive(false,false,lesson,recipient,guest)

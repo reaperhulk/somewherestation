@@ -718,7 +718,7 @@ func sync(ui):
 			h.trains[i].text = captions[i] if ui.game.at_cabinet() or ui.game.at_toys() else "%d    "%(i+1)+captions[i]
 			h.trains[i].tooltip_text = captions[i]
 
-func choose(ui,line: int,recipient := -1):
+func choose(ui,line: int,recipient := -1,guest := false):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
@@ -758,7 +758,7 @@ func choose(ui,line: int,recipient := -1):
 		var s = ui.s
 		if not s.celebrated or s.done&3 or line not in range(6): return
 		var key: int = s.council.pair_for(s,line)
-		ui.chapter.depart(key,-1,recipient)
+		ui.chapter.depart(key,-1,recipient,guest)
 		var cab = ui.game.driver
 		# Set the promised points before departure. Settlement still
 		# follows the actual route, including a manually changed switch.

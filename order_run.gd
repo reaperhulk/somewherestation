@@ -14,10 +14,10 @@ var title := ""
 
 func begin(cab,origin: int,recipient: int):
 	var c = cab.game.service.council
-	town = origin
+	town = recipient if cab.guest_loader else origin
 	other = recipient
-	rank = c.orders.sent[town].size()
-	title = c.orders.shipment(town,rank)+"  →  "+c.NAMES[other]
+	rank = c.orders.sent[origin].size()
+	title = c.orders.shipment(origin,rank)+"  →  "+c.NAMES[other]
 	custom_minimum_size.y = 61
 	mouse_filter = MOUSE_FILTER_IGNORE
 	end = cab.target

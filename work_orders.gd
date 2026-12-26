@@ -2,12 +2,29 @@ extends RefCounted
 
 # Each opening creates one new order on that town's local service.
 const JOBS := ["Steam test","Orchard pickup","Whistle signals"]
+const VISITING := ["Steam test","Loading stop","Whistle signals"]
+const CUES := ["Match the lever at each post","Stop on blue, then power up","Whistle in each blue band"]
 const BRIEF := [
 	"Pass each mark with the lever shown. Use → to coast and ↑ for power.",
 	"Brake when the stopping diamond reaches the blue platform. Stop there, then press ↑ to leave.",
 	"Whistle once in each blue band with X or the whistle button."
 ]
 var sent := [[],[],[]]
+# One bit per completed workplace in each town. Trade destinations stay
+# independent of who supplies the return wagon.
+var returns := [0,0,0]
+
+func crew_link(c,town: int,other: int) -> bool:
+	if not c.built or other==town: return false
+	var founder: int = c.built[0]
+	return (town==founder and c.first.qualified(other)) or (other==founder and c.first.qualified(town))
+
+func restore_returns(c,data):
+	if not data is Array or data.size()!=3: return
+	for town in 3:
+		if not data[town] is int or data[town] not in range(64): continue
+		for rank in sent[town].size():
+			if crew_link(c,town,sent[town][rank]): returns[town] |= data[town]&(1<<rank)
 
 func ready(c,town: int) -> bool:
 	return town in range(3) and sent[town].size()<c.built.count(town)
@@ -22,21 +39,33 @@ func bonus(c,line: int) -> Array:
 	var out := [0,0,0]
 	if line>=3:
 		for town in 3:
-			for other in sent[town]:
-				if corridor(c,town,other)==line: out[other] += 1
+			for rank in sent[town].size():
+				var other: int = sent[town][rank]
+				if corridor(c,town,other)==line:
+					out[town if returns[town]&(1<<rank) else other] += 1
 	return out
 
 func shipment(town: int,rank: int) -> String:
 	return preload("res://closing_tour.gd").FREIGHT[town][rank]
 
-func settle(s,town: int,other: int,rank: int) -> String:
+func unit(c,source: int) -> String:
+	return "+1 "+("hand" if source==2 else c.GOODS[source])
+
+func terms(c,line: int,other: int,source: int) -> String:
+	if c.built.size()==9: return "+$2 per paid "+c.NAMES[line]+" trip"
+	return "+2 "+c.GOODS[other]+" now    •    "+unit(c,source)+" per "+c.NAMES[line]
+
+func settle(s,town: int,other: int,rank: int,guest := false) -> String:
 	var c = s.council
 	if not ready(c,town) or other not in range(3) or other==town or sent[town].size()!=rank: return ""
 	if not s.register.entries: return ""
 	var entry: Dictionary = s.register.entries[0]
 	if entry.train!=c.LINES[town] or entry.day!=s.day-1: return ""
+	if guest:
+		if not crew_link(c,town,other) or c.built.size()>=9: return ""
+		returns[town] |= 1<<rank
 	sent[town].append(other)
-	var reward: String = c.NAMES[corridor(c,town,other)]+"    +1 "+c.GOODS[other]+" per run"
+	var reward: String = c.NAMES[corridor(c,town,other)]+"    "+unit(c,town if guest else other)+" per run"
 	if c.built.size()<9:
 		c.stock[other] += 2
 		reward = "+2 "+c.GOODS[other]+"    •    "+reward
@@ -66,7 +95,7 @@ func page(ui):
 	ui.sheet.add_theme_constant_override("separation",7)
 	ui.heading(("Work orders    /    " if c.built else "Compare works    /    ")+c.NAMES[c.home])
 	if c.built.size()<9:
-		ui.copy("Each new workplace offers one local job. Choose a neighbour to earn two of its supplies, then one more on every train linking the two towns. A smooth stop seals the order.")
+		ui.copy("Each workplace offers one local job. Earn two supplies now and one per connecting train. The loading crew sets the return load.")
 		ui.label(ui.sheet,"Choose a plan    /    "+c.quantities(c.stock)+" in store" if c.stock.max() else "Choose a plan    /    Stores empty",18,ui.RED,true)
 		for i in c.options():
 			var rank: int = c.built.count(i)
@@ -110,14 +139,24 @@ func details(ui):
 	var town: int = ui.chapter.board.order_town
 	if not ready(c,town): return
 	var rank: int = sent[town].size()
+	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading(c.WORKS[town][rank]+"    /    "+shipment(town,rank))
 	ui.copy(c.STORY[town][rank])
 	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
-	ui.copy(BRIEF[town]+" Then brake on gold at the main stop. Missing a cue or handing over to the crew keeps the order open.")
-	ui.copy("Choose a permanent trade partner. This line will carry the workplace’s guests and freight on the closing tour." if c.built.size()<9 else "Choose a permanent trade partner. The closing timetable is already printed.")
+	ui.copy(BRIEF[town]+" Brake on gold to sign. You can retry missed orders.")
+	ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent trade partner. The closing timetable is already printed.")
+	var guests := []
 	for other in 3:
 		if town==other: continue
+		if c.built.size()<9 and crew_link(c,town,other): guests.append(other)
 		var line := corridor(c,town,other)
-		var reward: String = "+2 "+c.GOODS[other]+" now    •    +1 per "+c.NAMES[line] if c.built.size()<9 else "+$2 per paid "+c.NAMES[line]+" trip"
+		var reward := terms(c,line,other,other)
 		ui.button(ui.sheet,"Send to "+c.NAMES[other]+"    /    "+reward,ui.chapter.board.choose.bind(ui,town,other),ui.RED if c.goal()==other else ui.GREEN)
+	if guests:
+		ui.label(ui.sheet,"Crew badges    /    Change the return load",18,ui.GREEN,true)
+		ui.copy("Use their loading rules to earn "+c.GOODS[town]+" on later trips.")
+		for other in guests:
+			var line := corridor(c,town,other)
+			var title: String = "Invite "+c.NAMES[other]+"    /    "+terms(c,line,other,town)
+			ui.button(ui.sheet,title+"\n"+VISITING[other]+"    •    "+CUES[other],ui.chapter.board.choose.bind(ui,town,other,true),ui.INK)
 	ui.button(ui.sheet,"Back to orders",ui.open.bind("work_orders"),ui.INK)

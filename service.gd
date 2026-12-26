@@ -925,6 +925,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.builders.max()>=0: data.set_value("station","builders",council.builders)
 		if council.feeders.max()>=0: data.set_value("station","feeders",council.feeders)
 		data.set_value("station","work_orders",council.orders.sent)
+		if council.orders.returns.max(): data.set_value("station","return_wagons",council.orders.returns)
 		if council.outings.host>=0 or council.outings.sponsor>=0:
 			data.set_value("station","excursions",council.outings.pack())
 			if council.mail.seals.max(): data.set_value("station","spring_seals",council.mail.seals)
@@ -1415,6 +1416,7 @@ func try_restore(path: String) -> int:
 	if council.built.size()==9:
 		var pilots = data.get_value("station","tour_pilots",0)
 		if pilots is int and pilots in range(8): council.first.seals = pilots&~(1<<council.built[0])
+	council.orders.restore_returns(council,data.get_value("station","return_wagons",[]))
 	council.yard.restore(council,data.get_value("station","transfer_yard",[]))
 	if council.built.size()==9:
 		council.tour.feeders = CabSchool.Feeder.valid_links(self,data.get_value("station","tour_feeders",[]))

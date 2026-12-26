@@ -1006,7 +1006,15 @@ Choose a workplace and [pick its trade partner](docs/order-choice.jpg). Drive th
 
 Finish by braking on gold at the main platform. Missing a cue or using **Esc** for the crew keeps the regular trip and leaves that job available. The partner becomes permanent only on success.
 
-A delivery gives two supplies from the partner immediately. Every future two-stop train connecting the towns brings one extra supply from that partner until the ninth work opens. For example, forge tongs sent to Cottonwood bring food on the Valley Limited. Send them to Silver Bend instead for extra hands on the Canyon Mail. See the running totals in [Orders](docs/trading-links.jpg). After nine works, each link earns $2 on matching paid passenger and freight pairs in either direction. Unfinished orders remain available.
+A delivery gives two supplies from the partner immediately. With the local crew loading, every future two-stop train connecting the towns brings one extra supply from that partner until the ninth work opens. For example, forge tongs sent to Cottonwood bring food on the Valley Limited. Send them to Silver Bend instead for extra hands on the Canyon Mail. See the running totals in [Orders](docs/trading-links.jpg). After nine works, each link earns $2 on matching paid passenger and freight pairs in either direction. Unfinished orders remain available.
+
+#### Invite a loading crew
+
+A crew badge unlocks [**Invite** on work orders](docs/guest-loader.jpg) in either direction between your first workplace and the qualified town. Before the ninth opening, choose who loads each order. Both choices keep the same trade partner, immediate payment and closing tour route. The loading crew changes the driving task and the extra supply on every later connecting train during construction.
+
+For example, send forge tongs to Cottonwood. With **Send to Cottonwood**, pass Red Bluff’s steam test for two food now and one food on each Valley Limited. With **Invite Cottonwood**, make [an extra loading stop on the Red Bluff local](docs/guest-loading.jpg) instead. You still earn two food now, but every Valley Limited brings an extra iron. Later orders can split the loads between food and iron.
+
+Run `godot --headless -s tests/work_orders.gd -- --integration` for six guest combinations, failed pickups, saves and a construction comparison. With the fair open, the first suggested train and one qualified trade link, switching the first order to a guest crew saved trips in 70 of 384 cases, added trips in 88 and left 226 unchanged. These compare both partners across 192 building orders and hold the initial delivery fixed.
 
 ### The closing tour
 

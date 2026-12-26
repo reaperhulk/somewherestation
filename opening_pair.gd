@@ -29,6 +29,7 @@ static func copy(c):
 	v.plans.host = c.plans.host
 	v.first.restore(v,[c.first.target,c.first.reserve,c.first.last,c.first.seals])
 	v.orders.sent = c.orders.sent.duplicate(true)
+	v.orders.returns = c.orders.returns.duplicate()
 	v.feeders = c.feeders.duplicate()
 	v.letters.choices = c.letters.choices.duplicate(true)
 	v.market.trees = c.market.trees.duplicate()
