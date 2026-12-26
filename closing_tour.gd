@@ -310,8 +310,10 @@ func arrive(c,line: int) -> bool:
 	c.report = cargo(line)+" arrived"
 	cursor = advance(cursor,line)
 	runs.append(line)
+	if reserved and c.winter.job>=0: c.winter.fit_reunion(c)
 	if cursor==[9,9]:
 		remember()
+		c.winter.fit_reunion(c)
 		c.report = (title(c) if charter else c.ENDINGS[c.home])+"    •    "+str(18-runs.size())+" shared trains"
 	if reserved: c.report += "    •    Spring seat for "+GUESTS[aboard[0][0]][aboard[0][1]]
 	if earned: c.report += "    •    Two-way mail on "+post_names(earned)

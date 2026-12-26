@@ -36,6 +36,12 @@ const STORE := 4
 var store_slots := []
 const STAGE := 5 # One action per licensed line, in timetable order.
 var stage_swaps := {}
+const REUNION := 15
+var reunion := []
+# Pair each home slot with one of the last three places in the large
+# town. The same exchanges operate on cargo and individual wagon tags.
+const PAIRING := [[0,1,2],[2,1,0],[1,2,0]]
+const EXCHANGE := ["in order","in reverse","middle, last, first"]
 const BAY := 13
 const DOUBLE_BAY := 14
 var bay := []
@@ -96,6 +102,15 @@ func stage_route(c,action: int) -> String:
 	return town+" front for "+c.NAMES[pair[0]]+" rear    /    "+town+" rear for "+c.NAMES[pair[1]]+" rear"
 
 
+func fit_reunion(c):
+	reunion = []
+	var r = c.tour.reunions
+	if c.tour.charter_record and r.earned&r.crew_slots(c):
+		reunion = [r.crew_town(c),c.home]
+
+func reunion_route(c) -> String:
+	return c.NAMES[reunion[1]]+" trades all three for "+c.NAMES[reunion[0]]+"’s rear three    •    "+EXCHANGE[reunion[0]]
+
 func fit_bay(c):
 	bay = []
 	paired_bay = false
@@ -124,6 +139,7 @@ func workshop_options() -> Array:
 	if teamsters>=0: options.append(TEAMSTERS)
 	if bay: options.append(BAY)
 	if paired_bay: options.append(DOUBLE_BAY)
+	if reunion: options.append(REUNION)
 	return options
 var sizes := []
 var goal := []
@@ -189,6 +205,7 @@ func prepare(c):
 		if town not in c.built and 4 in sizes: teamsters = town
 	fit_stage(c)
 	fit_bay(c)
+	fit_reunion(c)
 	var stage := supplied.size()
 	builders = c.Builders.route(c,roster[stage],c.builders[roster[stage]]) if stage<3 else []
 	prices.clear()
@@ -414,6 +431,16 @@ func workshop_move(owner: int,town: int,start: Array) -> Array:
 	return after if after and after!=start and distances.has(after) else []
 
 func crew_order(owner: int,town: int,start: Array) -> Array:
+	if town==REUNION:
+		if job<0 or not reunion: return []
+		var source: int = reunion[0]
+		var swapped := start.duplicate()
+		for i in 3:
+			var a: int = offsets[reunion[1]]+i
+			var b: int = offsets[source]+sizes[source]-3+PAIRING[source][i]
+			swapped[a] = start[b]
+			swapped[b] = start[a]
+		return swapped
 	if town in [BAY,DOUBLE_BAY]:
 		if job<0 or not bay or (town==DOUBLE_BAY and not paired_bay): return []
 		var width := 2 if town==DOUBLE_BAY else 1
@@ -485,7 +512,8 @@ func call_workshop(c,town: int) -> bool:
 	ids = crew_order(owner,town,ids)
 	tracks = after
 	workshop_used = true
-	if town in [BAY,DOUBLE_BAY]: c.report = ("Six wagons" if town==DOUBLE_BAY else "Three wagons")+"    •    "+bay_route(c)
+	if town==REUNION: c.report = "Reunion    •    "+reunion_route(c)
+	elif town in [BAY,DOUBLE_BAY]: c.report = ("Six wagons" if town==DOUBLE_BAY else "Three wagons")+"    •    "+bay_route(c)
 	elif town==TEAMSTERS: c.report = "Teamsters    •    "+team_route(c)
 	elif town==BUILDERS: c.report = "Builders    •    "+builders_route(c)
 	elif town>=STAGE: c.report = "Stage crew    •    "+stage_route(c,town)

@@ -49,6 +49,8 @@ func begin(desk):
 	name = "BuilderRoster"
 	model = c.get_script().new()
 	model.home = c.home
+	model.tour.charter_record = c.tour.charter_record.duplicate()
+	model.tour.reunions.earned = c.tour.reunions.earned
 	model.built = c.built.duplicate()
 	model.builders = c.builders.duplicate()
 	model.outings.sponsor = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host

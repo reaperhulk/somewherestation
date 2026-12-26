@@ -34,6 +34,17 @@ static func departures(c,save: bool) -> int:
 						next[end] = pos[dst]
 						next[src] = pos[end]
 					queue.append([next,item[1],item[2],item[3],false])
+			if item[4] and w.reunion:
+				var next: Array = pos.duplicate()
+				var src: int = w.reunion[0]
+				var rear: int = w.goal.rfind(src)
+				var order := [[rear-2,rear-1,rear],[rear,rear-1,rear-2],[rear-1,rear,rear-2]]
+				for i in 3:
+					var a: int = w.goal.find(c.home)+i
+					var b: int = order[src][i]
+					next[a] = pos[b]
+					next[b] = pos[a]
+				queue.append([next,item[1],item[2],item[3],false])
 			if item[4] and w.teamsters>=0:
 				var next := pos.duplicate()
 				var hub: int = w.sizes.find(4)

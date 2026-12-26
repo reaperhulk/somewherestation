@@ -201,7 +201,11 @@ func page(ui):
 		ui.label(table,str(runs),16,ui.INK).tooltip_text = "Remaining trips. From the second work here, trade two supplies once per opening for up to six from either neighbor."
 		var stop := line.find(town)+1
 		ui.label(table,str(stop) if stop else "—",16,ui.INK).tooltip_text = "Each second work extends High Mesa. The stop number is the amount one collection brings back."
-		ui.label(table,str(v.winter.wagons(counts[town]))+("   + engine" if town==v.winter.engine_home(draft) else ""),16,ui.INK)
+		var wagons = ui.label(table,str(v.winter.wagons(counts[town]))+("   + engine" if town==v.winter.engine_home(draft) else ""),16,ui.INK)
+		if counts[town]>=4:
+			wagons.text += "  ◆"
+			wagons.mouse_filter = Control.MOUSE_FILTER_STOP
+			wagons.tooltip_text = "Finish a charter and reunite a crew from the third work here or later. Trade the rear three wagons with home in winter ("+v.winter.EXCHANGE[town]+")."
 		ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
 	var shared := 0
 	for route in 3:

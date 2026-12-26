@@ -15,6 +15,32 @@ var forecasts := []
 var priority := -1
 var estimates := {}
 
+# Home has three works. Only one neighbour can reach four, and its
+# third and later works can each sign the winter exchange.
+static func crew_slots(c) -> int:
+	if c.built.size()!=9: return 0
+	var mask := 0
+	for i in 9:
+		var town: int = c.built[i]
+		if c.built.count(town)>=4 and c.built.slice(0,i).count(town)>=2:
+			mask |= 1<<i
+	return mask
+
+func crew_town(c) -> int:
+	var slots := crew_slots(c)
+	for i in 9:
+		if slots&(1<<i): return c.built[i]
+	return -1
+
+func winter_note(c) -> String:
+	var town := crew_town(c)
+	if town<0: return ""
+	var name: String = c.NAMES[town]
+	if not earned&crew_slots(c):
+		return ("Next tour    •    " if c.finished() else "")+"R    Pair a ◆ "+name+" crew with its cargo for winter"
+	if not c.tour.charter_record: return "Finish a charter for the "+name+" winter crew"
+	return name+" crew    •    Winter workshop    R then J"
+
 func compare(c):
 	var lists := {}
 	for bits in paths: lists[bits|prefix] = true
@@ -134,7 +160,10 @@ func page(ui):
 	var c = ui.s.council
 	var t = c.tour
 	ui.heading("Reunion car    /    "+("Spring outings" if spring else "Closing tour"))
-	ui.copy(RULE if spring else "Send a guest with cargo from the very same workplace to reserve a spring seat. Pin the groups you want. Earlier bookings stay put.")
+	var winter := crew_slots(c)
+	var guide := "Send a guest with cargo from the very same workplace to reserve a spring seat. Pin the groups you want. Earlier bookings stay put."
+	if winter: guide = "Pin guests to ride with their own cargo for spring seats. One ◆ reunion and a finished charter earn a six-wagon winter exchange."
+	ui.copy(RULE if spring else guide)
 	ui.sheet.add_theme_constant_override("separation",6)
 	chosen = [[],earned] if spring else best(pins,most_guests,priority)
 	var grid := GridContainer.new()
@@ -145,6 +174,7 @@ func page(ui):
 		var bit := 1<<i
 		var title: String = "%d    %s    /    %s"%[i+1,c.NAMES[call[1]],c.WORKS[call[1]][call[2]]]
 		var note := "Reserved" if earned&bit else "In plan" if prefix&bit else "Pinned" if pins&bit else "Included" if chosen[1]&bit else "Pin" if not spring and best(pins|bit,false) else "Unavailable"
+		if winter&bit: title = "◆ "+title
 		var guest: String = t.GUESTS[call[1]][call[2]]
 		var cargo: String = t.FREIGHT[call[1]][call[2]]
 		if spring:
@@ -160,6 +190,7 @@ func page(ui):
 		b.custom_minimum_size.x = 310
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = note=="Unavailable"
+		if winter&bit: b.tooltip_text = winter_note(c)
 	if spring:
 		for i in 3:
 			ui.button(ui.sheet,"%d    %s    /    %s    •    %d ordinary → %d trains"%[i+1,c.NAMES[i],c.outings.EVENTS[i],forecasts[i][0],forecasts[i][1]],key.bind(ui,KEY_1+i),ui.GREEN)

@@ -852,7 +852,7 @@ A shared departure with guests from one town and freight from another opens **tw
 
 On the [tour timetable](docs/reunion-offer.jpg), press **R** to [plan reunions](docs/reunion-plan.jpg). Send guests with the freight from their own workplace. The packers must travel with the apple crates, for example. Pairing them with the ice blocks earns no reservation even though both loads originate in Cottonwood. Sending them with freight from a different town can open two-way autumn mail instead.
 
-Use **1–9** to pin particular reunions. **H** switches between the shortest finish and the most reservations. Check the train count and mail links, then press **Return** to pencil in the rest of the route. **Esc** leaves your tickets alone. Running the trains earns the seats. Replays and charters can add more.
+Use **1–9** to pin particular reunions. **H** switches between the shortest finish and the most reservations. Check the train count and mail links, then press **Return** to pencil in the rest of the route. **Esc** leaves your tickets alone. Running the trains earns the seats. Replays and charters can add more. A ◆ marks a group that can [join the winter yard](#bring-a-reunion-crew-to-the-winter-yard).
 
 [Compare spring hosts](docs/spring-priorities.jpg) before committing. Press **A**, **B** or **C** to [favor a town](docs/spring-priority.jpg). Each button shows how many trains its outing would take with the highlighted guests, how far you can lower that number and how many extra tour trains it would cost over the shortest route with your pins. The planner keeps existing tickets. Press the same key again to clear the preference. You still choose the actual host in spring.
 
@@ -1686,6 +1686,18 @@ Press **R** at the [winter sidings](docs/winter-crew.jpg) with an empty plan. Pr
 **H** finds the best time to use the crew among ordinary moves. It leaves engine pulls, shunts and spring passengers out of the calculation. In the [pantry example](docs/winter-wait.jpg), the two rows would exchange identical flour wagons right away. Run two Cottonwood locals first and the shed can [trade a stove for flour](docs/winter-use.jpg). That cuts seven ordinary moves to six. When the hint recommends waiting, **Return** queues only the trains before the crew move. Run them, then press **R → H** to check the new yard before confirming.
 
 Run `godot --headless -s tests/winter_workshop.gd -- --integration --exhaustive` to compare the hints with an independent reverse search. Across 192 construction orders, six delivery orders and three stages, the crew shortened 2,981 of 3,456 starting schedules. In 2,102 cases the shortest route required waiting at least one move before calling the crew.
+
+#### Bring a reunion crew to the winter yard
+
+Build four or more works in one town. Its third and later workplaces get a ◆ in the reunion car. On the [closing tour](docs/crew-before.jpg), press **R**, pin one of those groups and compare the train count before committing. **Return** pencils in the route. Run the train that carries the workers and their own cargo together, then finish a charter. Either achievement can come first. Earlier saves count, even midway through a winter delivery.
+
+For example, start at Red Bluff and spend your six choices on Cottonwood twice, Silver Bend twice and Cottonwood twice more. [Pin 8](docs/crew-invitation.jpg) to send the fruit buyers with their peach baskets. It takes one extra train on this tour. After the [Guild express](docs/crew-charter.jpg), Inés can bring the whole shift to the yard.
+
+Open Winter freight with an empty plan and press **R → J** to [preview the exchange](docs/crew-exchange.jpg). Home trades its three wagons for the crew town’s last three. Red Bluff sends them in order, Cottonwood reverses them and Silver Bend sends the middle wagon, the last and then the first. **Return** spends the workshop turn for this delivery. The day, engine, clock and gold moves stay available.
+
+**H** in the workshop checks timing. **A** from the sidings compares [all crews](docs/crew-dispatch.jpg). These pictures use a staged pantry puzzle with flour and stoves on opposite sidings. The exchange solves it in one move without sending a train.
+
+Run `godot --headless -s tests/reunion_crew.gd -- --integration` to check both schedules for 132 qualifying construction orders. An independent search matched all 54 sampled winter forecasts. The crew shortened 18 workshop routes.
 
 #### The partner bay in winter
 

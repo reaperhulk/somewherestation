@@ -84,6 +84,10 @@ func timetable(ui,c):
 		ui.copy(order+" Each match adds $1 on "+c.NAMES[t.route(c)]+". Plan with 1 or 2. Click gold to revise.")
 		if t.junction: ui.copy(guide)
 	else: ui.copy(guide+" Click Add or press 1 or 2 to plan. Each shared train earns $1 per future paid trip. Click gold to revise. Drive when ready.")
+	var note: String = t.reunions.winter_note(c)
+	if note and c.winter.supplied.size()<3:
+		ui.sheet.add_theme_constant_override("separation",3)
+		ui.label(ui.sheet,note,16,ui.RED,true)
 	preload("res://tour_board.gd").new().setup(ui)
 
 func page(ui):
@@ -111,7 +115,10 @@ func page(ui):
 		ui.sheet.add_theme_constant_override("separation",4)
 		preload("res://railway_year.gd").page(ui,c,joint)
 		if c.tour.record:
-			ui.copy("This tour    •    %d trains    /    Best possible %d    /    Dedication bonus +$%d per paid train."%[c.finale,c.tour.remaining([0,0]),c.tour.bonus()])
+			var note: String = c.tour.reunions.winter_note(c) if c.winter.supplied.size()<3 else ""
+			var results := "%d trains    /    Best %d    •    +$%d per paid train"%[c.finale,c.tour.remaining([0,0]),c.tour.bonus()]
+			if note: results += "    •    "+note
+			ui.copy(results)
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
 		ui.button(row,"Run another tour    /    Keep best",replay.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
