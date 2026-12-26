@@ -835,7 +835,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.mail.job>=0 or council.mail.delivered:
 			data.set_value("station","autumn_mail",council.mail.pack())
 			var riders = council.mail.riders
-			if riders.first>=0 or riders.earned: data.set_value("station","post_riders",[riders.earned,riders.first,riders.phase])
+			if riders.first>=0 or riders.earned or riders.requests: data.set_value("station","post_riders",[riders.earned,riders.first,riders.phase,riders.requests])
 		if council.water.job>=0 or council.water.served:
 			data.set_value("station","summer_water",council.water.pack())
 		if council.winter.job>=0 or council.winter.supplied:

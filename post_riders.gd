@@ -3,6 +3,14 @@ extends RefCounted
 # Each rider needs a depot departure followed by a through service.
 # Even phases wait for pickup. Odd phases have a rider on the platform.
 var earned := 0
+var requests := 0
+var roster := preload("res://crew_roster.gd").new()
+
+func book(m):
+	if not (requests&(1<<m.job)): return
+	requests &= ~(1<<m.job)
+	first = roster.quote(m)[2]
+	m.planning = true
 var first := -1
 var phase := 0
 
@@ -61,9 +69,12 @@ func arrive(m,line: int,after: int,notes: Array):
 
 func restore(c,data):
 	var m = c.mail
-	if not data is Array or data.size()!=3 or c.water.served.size()!=3 or c.outings.sponsor==c.water.served[0]: return
+	if not data is Array or data.size() not in [3,4] or c.water.served.size()!=3 or c.outings.sponsor==c.water.served[0]: return
 	if data[0] is int and data[0] in range(8):
 		for job in m.delivered: earned |= data[0]&(1<<job)
+	if data.size()==4 and data[3] is int and data[3] in range(8):
+		for job in 3:
+			if job!=m.job and job not in m.delivered: requests |= data[3]&(1<<job)
 	if m.job<0 or earned&(1<<m.job): return
 	if not data[1] is int or data[1] not in [c.outings.sponsor,c.water.served[0]]: return
 	if not data[2] is int or data[2] not in range(5): return

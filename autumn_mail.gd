@@ -46,7 +46,7 @@ func unlocked(c) -> bool:
 	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
 
 func network(c) -> int:
-	return c.tour.post | (CLERK if c.water.served[0]==c.outings.sponsor else 0)
+	return c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
 
 func prepare(c,town: int,restoring := false):
 	job = town
@@ -233,6 +233,7 @@ func start(ui,town: int):
 	var c = ui.s.council
 	if job>=0 or not c.finished() or not unlocked(c) or town not in range(3): return
 	prepare(c,town)
+	riders.book(self)
 	ui.game.store_progress()
 	ui.open("autumn_mail")
 
@@ -304,6 +305,7 @@ func page(ui):
 			ui.copy(REPLIES[town] if best[town] else REQUESTS[town])
 			var title: String = NAMES[town]+"    /    "+JOBS[town]
 			if not delivered: title += "    •    %d trains total"%forecast(c,town)
+			if riders.requests&(1<<town): title += "    •    Riders booked"
 			if riders.earned&(1<<town): title += "    •    Wire crew"
 			if best[town]: title += "    •    Replay    /    Best %d"%best[town]+("    •    Gold" if gold[town] else "")
 			ui.button(ui.sheet,title,start.bind(ui,town),ui.INK if best[town] else ui.GREEN)
@@ -368,6 +370,8 @@ func page(ui):
 			ui.button(actions,"P    Direct drive" if planning else "P    Plan a route",key.bind(ui,KEY_P),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	if job<0 and not delivered and unlocked(c) and c.water.served[0]!=c.outings.sponsor:
+		ui.button(tools,"R    Compare post crews",riders.roster.offer.bind(ui),ui.GREEN)
 	if covers.max()>=0: ui.button(tools,"K    Envelopes",ui.open.bind("mail_covers"),ui.GREEN)
 	if delivered: ui.button(tools,"Visit "+NAMES[delivered[0]]+" night office",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

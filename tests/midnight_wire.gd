@@ -1,6 +1,6 @@
 extends "res://tests/town_plans.gd"
 
-func setup_year(s):
+func setup_year(s,stop_before_mail := false):
 	var c = s.council
 	assert(c.found(s,0))
 	c.built = [1,1,0,1,1,0,2,1,0]
@@ -16,6 +16,7 @@ func setup_year(s):
 			var w = c.water
 			w.pending = w.search(w.tanks,w.goal)[w.goal][1]
 			dispatch(s,w.line(c,w.pending))
+	if stop_before_mail: return
 	for town in [2,0,1]:
 		assert(not c.midnight.unlocked(c))
 		c.mail.prepare(c,town)

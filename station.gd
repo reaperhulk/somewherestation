@@ -2268,6 +2268,12 @@ func _unhandled_input(event):
 			var town_index := int(event.keycode-KEY_1)
 			wire.start(desk,town_index,wire.next(town_index))
 			return
+		if desk.page=="crew_roster" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.mail.riders.roster.key(desk,event.keycode)
+			return
+		if desk.page=="autumn_mail" and event.keycode==KEY_R and service.council.mail.job<0 and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.mail.riders.roster.offer(desk)
+			return
 		if desk.page=="post_riders" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.riders.key(desk,event.keycode)
 			return
