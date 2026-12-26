@@ -5,6 +5,8 @@ const CENTER := Vector3(.91,1.12,-.51)
 const NAMES := ["Schoolbooks","Brass bell","Stage moon","Peaches","Bridge model","Blue lantern"]
 const WOOD := "784126"
 const EDGE := "bf783d"
+var lamps := []
+var fair_page := false
 var records := []
 var awards := []
 var selected := -1
@@ -15,6 +17,7 @@ func slot(i: int) -> Vector3:
 	return CENTER+Vector3((i%3-1)*.328,.162-.324*(i/3),0)
 
 func build(m,coach):
+	lamps = coach.fair.display().duplicate(true)
 	records = coach.best.duplicate()
 	awards = coach.gold.duplicate()
 	selected = records.find_custom(func(n): return n>0)
@@ -42,6 +45,7 @@ func build(m,coach):
 		m.part(at+Vector3(0,0,-.098),Vector3(.323,.298,.022),["203b3d","293747","493239"][i%3],Vector3.ZERO,0,m.DECKING,4)
 		m.part(at+Vector3(0,-.119,0),Vector3(.276,.044,.181),"a86538")
 		m.part(at+Vector3(0,-.119,.092),Vector3(.236,.032,.006),"42271b")
+		if i<lamps.size(): hang(m,i,coach.fair)
 		if not records[i]: continue
 		# Reuse the exact carved pieces from the coach at display scale.
 		var starts := []
@@ -60,6 +64,27 @@ func build(m,coach):
 			for arm in 5:
 				var angle := TAU*arm/5.
 				m.part(at+Vector3(0,-.119,.099)+Vector3.UP.rotated(Vector3.BACK,angle)*.007,Vector3(.008,.02,.004),m.BRASS,Vector3(0,0,angle))
+
+func bulb(i: int) -> Vector3:
+	return slot(i)+Vector3(-.119,.086,.111)
+
+func hang(m,i: int,fair):
+	var p := bulb(i)
+	var town: int = lamps[i][0]
+	var enamel: String = ["ce4124","14996a","357aca"][town]
+	var trim: String = m.BRASS if lamps[i][1]==fair.times[i][town] else m.IRON
+	# Each signal hangs from a pin under the shelf. The square lamp
+	# uses the same silvered reflector and moving wick as the locomotive.
+	m.part(p+Vector3.UP*.055,Vector3(.009,.019,.009),trim)
+	m.part(p+Vector3.UP*.045,Vector3(.038,.014,.036),trim)
+	m.part(p,Vector3(.063,.067,.048),enamel)
+	for side in [-1,1]:
+		m.part(p+Vector3.UP*(.034*side),Vector3(.075,.009,.057),trim)
+		m.part(p+Vector3(side*.029,0,.025),Vector3(.006,.06,.006),enamel)
+	m.part(p+Vector3.BACK*.025,Vector3(.049,.004,.049),m.BRASS,Vector3(PI/2,0,0),0,6)
+	# The notches are readable without relying on color alone.
+	for j in town+1:
+		m.part(p+Vector3((j-town*.5)*.013,-.028,.026),Vector3(.007,.006,.005),"ffedb5")
 
 func visit(ui):
 	if selected<0: return
@@ -91,34 +116,53 @@ func click(ui,event) -> bool:
 		down = event.position
 	else:
 		if i>=0 and i==pressed and down.distance_to(event.position)<5.:
-			if ui.game.at_cabinet(): read_entry(ui,i)
+			if ui.game.at_cabinet():
+				var g = ui.game
+				var center: Vector2 = g.camera.unproject_position(g.headgate.to_global(bulb(i)))
+				var edge: Vector2 = g.camera.unproject_position(g.headgate.to_global(bulb(i)+Vector3.RIGHT*.056))
+				read_entry(ui,i,i<lamps.size() and center.distance_to(event.position)<=center.distance_to(edge))
 			else: visit(ui)
 		pressed = -1
 	return i>=0
 
-func read_entry(ui,i: int):
+func read_entry(ui,i: int,fair := false):
 	if i not in range(6) or not records[i]: return
+	fair_page = fair and i<lamps.size()
 	selected = i
 	ui.open("keepsakes")
 
 func turn(ui,step: int):
 	for n in range(1,7):
 		var i := posmod(selected+step*n,6)
-		if records[i]:
-			read_entry(ui,i)
+		if records[i] and (not fair_page or i<lamps.size()):
+			read_entry(ui,i,fair_page)
 			return
 
 func page(ui):
 	var coach = ui.s.council.coach
 	var i := selected
-	ui.heading(coach.TITLES[i]+"    /    "+NAMES[i])
-	ui.label(ui.sheet,("Gold    •    Best" if coach.gold[i] else "Best")+"    •    %d trains    /    "%records[i]+coach.LETTERS[i],16,ui.GREEN,true)
+	var entry := i+6 if fair_page else i
+	if fair_page:
+		var town: int = lamps[i][0]
+		var source := "Current fair" if i<coach.fair.nights.size() else "Best fair"
+		ui.heading(coach.TITLES[entry]+"    /    "+coach.STOPS[town])
+		ui.label(ui.sheet,source+"    •    %d trains    /    Gold in %d"%[lamps[i][1],coach.fair.times[i][town]],18,ui.GREEN,true)
+		ui.copy(coach.LETTERS[entry])
+	else:
+		ui.heading(coach.TITLES[i]+"    /    "+NAMES[i])
+		ui.label(ui.sheet,("Gold    •    Best" if coach.gold[i] else "Best")+"    •    %d trains    /    "%records[i]+coach.LETTERS[i],16,ui.GREEN,true)
 	for person in 3:
 		ui.label(ui.sheet,coach.GUESTS[person]+"    /    "+coach.STOPS[person],18,ui.RED,true)
-		ui.copy("“"+Tickets.OUT[i][person]+"”    →    “"+Tickets.HOME[i][person]+"”")
+		ui.copy("“"+Tickets.OUT[entry][person]+"”    →    “"+Tickets.HOME[entry][person]+"”")
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
-	ui.button(row,"←   Previous",turn.bind(ui,-1),ui.INK).disabled = records.count(0)==5
+	var single := lamps.size()==1 if fair_page else records.count(0)==5
+	ui.button(row,"←   Previous",turn.bind(ui,-1),ui.INK).disabled = single
 	ui.button(row,"Back to cabinet",visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(row,"Next   →",turn.bind(ui,1),ui.INK).disabled = records.count(0)==5
-	ui.button(ui.sheet,"Last coach    /    Choose an evening" if coach.job<0 else "Last coach    /    Resume "+coach.TITLES[coach.job],ui.open.bind("last_coach"),ui.RED)
+	ui.button(row,"Next   →",turn.bind(ui,1),ui.INK).disabled = single
+	if i<lamps.size():
+		ui.button(ui.sheet,"F    "+coach.TITLES[i if fair_page else i+6]+"    /    "+("Original evening" if fair_page else "Lantern Fair"),read_entry.bind(ui,i,not fair_page),ui.GREEN)
+	if fair_page and coach.job<0 and coach.available(ui.s.council):
+		ui.button(ui.sheet,"Lantern Fair    /    Crew schedule",ui.open.bind("lantern_fair"),ui.RED)
+	else:
+		ui.button(ui.sheet,"Last coach    /    Choose an evening" if coach.job<0 else "Last coach    /    Resume "+coach.TITLES[coach.job],ui.open.bind("last_coach"),ui.RED)

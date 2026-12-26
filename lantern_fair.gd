@@ -4,6 +4,7 @@ extends RefCounted
 # cannot cover more than two nights. Keep actual trips for finished rows.
 var nights := []
 var best := 0
+var winners := []
 var goal := 0
 var times := []
 var crews := []
@@ -66,24 +67,44 @@ func fee() -> int:
 
 func record(town: int,trips: int):
 	nights.append([town,trips])
-	if nights.size()==6 and (not best or total()<best): best = total()
+	if nights.size()==6 and (not best or total()<best or (total()==best and not winners)):
+		best = total()
+		winners = nights.duplicate(true)
 	hint = -1
 
-func restore(c,data) -> bool:
-	if not ready(c) or not data is Array or data.size()!=2 or not data[0] is Array or data[0].size()>6 or not data[1] is int: return false
-	prepare(c)
+func display() -> Array:
+	if not winners or nights.size()==6: return nights
+	return nights+winners.slice(nights.size())
+
+func pack() -> Array:
+	return [nights,best,winners] if winners else [nights,best]
+
+func checked_total(rows) -> int:
+	if not rows is Array or rows.size()>6: return -1
 	var left := [2,2,2]
 	var sum := 0
-	for i in data[0].size():
-		var row = data[0][i]
-		if not row is Array or row.size()!=2 or not row[0] is int or row[0] not in range(3) or not left[row[0]]: return false
-		if not row[1] is int or row[1]<times[i][row[0]] or row[1]>1000000: return false
+	for i in rows.size():
+		var row = rows[i]
+		if not row is Array or row.size()!=2 or not row[0] is int or row[0] not in range(3) or not left[row[0]]: return -1
+		if not row[1] is int or row[1]<times[i][row[0]] or row[1]>1000000: return -1
 		left[row[0]] -= 1
 		sum += row[1]
-	if data[1] and (data[1]<goal or data[1]>6000000): return false
+	return sum
+
+func restore(c,data) -> bool:
+	if not ready(c) or not data is Array or data.size() not in [2,3] or not data[1] is int: return false
+	prepare(c)
+	var sum := checked_total(data[0])
+	if sum<0 or (data[1] and (data[1]<goal or data[1]>6000000)): return false
 	if data[0].size()==6 and (not data[1] or data[1]>sum): return false
 	nights = data[0].duplicate(true)
 	best = data[1]
+	# Old saves kept only the record total. Recover the crew list only
+	# when the completed roster actually earned that total.
+	winners = []
+	if data.size()==3 and best and checked_total(data[2])==best and data[2].size()==6:
+		winners = data[2].duplicate(true)
+	elif nights.size()==6 and sum==best: winners = nights.duplicate(true)
 	return true
 
 func key(ui,code: int):
@@ -93,6 +114,9 @@ func key(ui,code: int):
 		ui.open("last_coach")
 		return
 	if not ready(c) or not w.available(c) or w.job>=0: return
+	if code==KEY_V and display():
+		ui.game.headgate.cabinet.visit(ui)
+		return
 	if code==KEY_Z and nights:
 		nights.pop_back()
 		hint = -1
@@ -116,6 +140,7 @@ func key(ui,code: int):
 		w.start(ui,6+nights.size())
 		return
 	else: return
+	if code in [KEY_Z,KEY_R]: ui.game.refresh()
 	ui.open("lantern_fair")
 
 func page(ui):
@@ -171,5 +196,6 @@ func page(ui):
 		ui.sheet.add_child(row)
 		ui.button(row,"H    Suggest crew",key.bind(ui,KEY_H),ui.INK)
 	else: ui.button(row,"R    New fair",key.bind(ui,KEY_R),ui.GREEN)
+	if display(): ui.button(row,"V    Lamps",key.bind(ui,KEY_V),ui.GREEN)
 	if index: ui.button(row,"Z    Redo last night",key.bind(ui,KEY_Z),ui.INK)
 	ui.button(row,"Esc    Back to evenings",key.bind(ui,KEY_ESCAPE),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

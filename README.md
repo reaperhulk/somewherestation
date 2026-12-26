@@ -753,6 +753,10 @@ Read down a column before choosing **1–3**. On the pictured railway, Cottonwoo
 
 **Z** on the fair board returns the most recent crew and removes that night’s score. [Closing night](docs/lantern-finish.jpg) earns an extra $3 per passenger booking, or $5 for matching the best possible six-night total. **R** starts another fair after closing. Replaying keeps your best result and fare bonus.
 
+After the first fair night, press **V** on the crew schedule to see the [lamps in the station garden](docs/fair-lights.jpg). Red Bluff sends a red lamp with one dot, Cottonwood a green one with two and Silver Bend a blue one with three. Brass trim means the crew matched its shortest route that night. Click a lamp for [the passengers’ stories](docs/fair-bells.jpg). **F** switches between the fair and the original evening, and the arrow keys turn the pages.
+
+On a replay the cabinet starts with the crews from your best fair. Each new night replaces its lamp until you finish or undo that night. Starting another fair brings back the best set. Older saves that recorded only a total keep the bonus. They can recover the matching lamps if the winning schedule is still on the board.
+
 Run `godot --headless -s tests/lantern_fair.gd -- --integration --exhaustive` to check all 90 crew schedules across 19 workplace distributions and six winter orders. Gold took 40–48 departures. Choosing the fastest available crew each night, breaking ties in board order, missed gold on 81 of 114 railways.
 
 #### Garden shuttles
@@ -4281,6 +4285,10 @@ Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the fi
 The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. The home edition adds eight triangles on the same surface. Its headline and byline come from a 1024 × 512 extension to the sheet. Rebuild the sheet if you change the titles or order of local stories in `second_uses.gd` or the writer list in `correspondence.gd`. The printed surface changes when stories arrive or the lead changes and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.
 
 The mercantile pottery stand uses one mesh rebuilt when the market catalog changes or the street loads. In a 1280 × 720 Linux software Vulkan comparison, the fully decorated stand added one draw call and 2,388 primitives at close range on Eco, Balanced and Ultra. From 14 units away, the counters were identical with the stand visible or hidden on each tier. These measurements describe geometry and draw submissions. They do not predict Mac frame rates.
+
+#### Lantern Fair cabinet rendering check
+
+Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/fair_lamps.gd -- --integration --pictures`. The six signals use 60 boxes in the garden’s existing batches, including six reflectors using the locomotive lamp shader. The Linux software Vulkan camera pass at the same cabinet position measured 55 visible draws in both scenes, with 95,094 primitives before and 95,814 after. These figures exclude shadow draws and do not measure Apple GPU frame times.
 
 #### Hospital model rendering check
 

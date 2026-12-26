@@ -170,7 +170,7 @@ func pack() -> Array:
 		data.append_array(scores.slice(3,6))
 	if extra:
 		data.append_array(scores.slice(6))
-	if festival: data.append([fair.nights,fair.best])
+	if festival: data.append(fair.pack())
 	return data
 
 func restore(c,data):

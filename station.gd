@@ -2320,6 +2320,10 @@ func _unhandled_input(event):
 					return
 			if desk.page=="keepsakes" or (desk.page=="" and at_garden() and at_cabinet()):
 				var cabinet = headgate.cabinet
+				if event.keycode==KEY_F and cabinet.lamps:
+					var reading: bool = desk.page=="keepsakes" and cabinet.fair_page
+					cabinet.read_entry(desk,mini(cabinet.selected,cabinet.lamps.size()-1),not reading)
+					return
 				if event.keycode in range(KEY_1,KEY_7):
 					cabinet.read_entry(desk,event.keycode-KEY_1)
 					return

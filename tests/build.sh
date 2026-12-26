@@ -158,6 +158,7 @@ run_suite coach_plan "Coach plan" -- --integration
 run_suite garden_shuttle "Garden shuttle" -- --integration
 run_suite brigade_coach "Brigade coach" -- --integration
 run_suite lantern_fair "Lantern Fair" -- --integration
+run_suite fair_lamps "Fair lamps" -- --integration
 run_suite garden_case "Garden case" -- --integration
 run_suite water_trains "Water trains" -- --integration
 run_suite fire_drills "Fire drills" -- --integration

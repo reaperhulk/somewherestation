@@ -536,6 +536,8 @@ func sync(ui):
 			captions = ["Last coach\nReturn to the timetable","Station garden\nVisit the flower beds"]
 			ui.left.text = "Keepsakes    /    %d of 6"%(6-c.coach.best.count(0))
 			ui.instruction.text = "Click a keepsake    •    1–6 or Return to read"
+			if ui.game.headgate.cabinet.lamps:
+				ui.instruction.text = "1–6    Keepsakes    •    F    Fair lamps    •    Return    Read"
 		elif ui.game.at_visitors():
 			var guests = ui.game.headgate.visitors
 			ui.left.text = guests.PEOPLE[guests.focus]+"    /    "+c.NAMES[guests.focus]
