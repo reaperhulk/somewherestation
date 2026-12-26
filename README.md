@@ -74,6 +74,14 @@ One group must want the local stop. Each returning crew can take one group home,
 
 Run `godot --headless -s tests/feeder_returns.gd -- --integration` to compare all 50 Red Bluff building orders that give both neighbors at least two workplaces. Across three possible first outings, with Cottonwood feeding Red Bluff, sending Silver Bend freight to Red Bluff took fewer passenger trips in 63 cases. Sending it to Cottonwood won 29 and 58 tied.
 
+### Ask spring passengers to sign the autumn mail
+
+Look for **Autumn signatures** on a [spring departure](docs/spring-signers.jpg). Hover over the train to see which towns can sign at the junction. The first time you actually carry a connecting party whose town needs to sign the host’s letter, they leave a representative there. Red Bluff’s picnic helps *The night shift*, Cottonwood’s blossom outing helps *Orchard catalogue* and Silver Bend’s dance helps *A touring bill*. Each [autumn letter](docs/signer-letters.jpg) keeps its own arrangements.
+
+On [this mail chart](docs/signer-map.jpg), Silver Bend and Cottonwood can both sign at Red Bluff. You can still visit their home stations. [Plan a Red Bluff local](docs/signer-plan.jpg) and the first signature turns blue. You need a separate arrival for the next signature and all six stamps to finish. Changing freight connections later leaves those promises in place. Once a mail job starts, its stops stay fixed for replays.
+
+In this example the night crew’s roster takes seven trips instead of nine without other tour or school upgrades. Run `godot --headless -s tests/spring_signers.gd -- --integration` to compare 50 building orders with Red Bluff receiving both feeders, Silver Bend receiving winter freight first, Cottonwood last and Red Bluff getting the meter. Using the suggested spring trains for each of three first hosts shortened 58 of 150 corresponding first letters by up to three trips.
+
 ### Day two    /    Compare roads
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.

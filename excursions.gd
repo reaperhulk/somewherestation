@@ -8,6 +8,7 @@ const RELIEF := 10
 const STORE := 11
 const OVERLAND := 12
 const Returns = preload("res://feeder_returns.gd")
+var signers := [0,0,0]
 var feeder_links := [-1,-1,-1]
 var feeder_stops := []
 var feeder_base := -1
@@ -592,6 +593,11 @@ func arrive(c,line: int,notes: Array):
 	if connection:
 		feeder_base = line
 		notes.append("Feeder returns    •    "+connection)
+		var gain := Returns.recruit(c,self,at,line,seats)
+		signers[host] |= gain
+		for town in 3:
+			if Returns.signer(gain,town)>=0:
+				notes.append(c.mail.JOBS[host]+"    •    "+c.NAMES[town]+" will also sign at "+c.NAMES[line]+".")
 	if charter==RELIEF and seats.size()==3: relief_base = c.winter.supplied.front()
 	for row in seats:
 		var site: int = row*3+at[row]/2
@@ -848,7 +854,11 @@ func page(ui):
 			if (line==express_line or charter in [STORE,OVERLAND]) and change>=0:
 				text = c.NAMES[line]+"    ·    "+str(line+1)+"    →    "+c.NAMES[change]+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var connection := return_label(c,at,line,seats)
-			if connection: text = connection+"   ·   "+str(line+1)+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
+			var gain := Returns.recruit(c,self,at,line,seats) if connection else 0
+			if connection:
+				var summary := "All three groups" if seats.size()==3 else names(at,seats)
+				if gain: summary = "%d groups   •   Autumn signatures"%seats.size()
+				text = connection+"   ·   "+str(line+1)+"\n"+summary
 			var reward := road_reward(c,road_bit(c,at,line,seats))
 			if charter==PIONEER and reward:
 				var guest := school_guest(c,at,line,seats)
@@ -857,6 +867,12 @@ func page(ui):
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3 or (seats and charter==Pass.ID): b.tooltip_text = names(at,seats)
 			if reward: b.tooltip_text = names(at,seats)+"\n"+reward
+			if connection:
+				b.tooltip_text = names(at,seats)
+				for town in 3:
+					if Returns.signer(gain,town)>=0:
+						b.tooltip_text += "\n"+c.mail.JOBS[host]+"    •    "+c.NAMES[town]+" will also sign at "+c.NAMES[line]+"."
+				if gain: b.tooltip_text += "\nThe first junction keeps the signer for this letter."
 			b.add_theme_font_size_override("font_size",14)
 			b.custom_minimum_size.x = 292
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

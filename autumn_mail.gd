@@ -22,6 +22,9 @@ const END := (4<<8)|255
 # flag, so restoring them preserves their stamp rules and gold targets.
 const CLERK := 8
 # Bits 4–6 are spring stamps. Bits 7–9 freeze the qualified wagon crews.
+# Bits 10–15 keep the spring junctions that can sign this bag.
+const Returns = preload("res://feeder_returns.gd")
+var junctions := [-1,-1,-1]
 var meets := [0,0,0]
 var parcels := preload("res://parcel_routes.gd").new()
 var contracts := [-1,-1,-1]
@@ -51,7 +54,17 @@ func unlocked(c) -> bool:
 
 func network(c,town := -1) -> int:
 	var cards: int = c.outings.cards.mailed[town] if town in range(3) else 0
-	return (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
+	var signers: int = c.outings.signers[town] if town in range(3) else 0
+	return (signers<<10) | (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
+
+func request(c,town: int) -> Array:
+	# One workplace from each building round, then the requesting town.
+	var order := []
+	for i in 3: order.append(c.built[3*i+(town+i)%3])
+	return order+[town]
+
+func alternate(at: int) -> int:
+	return junctions[signatures[at>>8]] if at>>8<4 else -1
 
 func prepare(c,town: int,restoring := false):
 	job = town
@@ -61,6 +74,7 @@ func prepare(c,town: int,restoring := false):
 	links = networks[town]&7
 	meets.fill(0)
 	for city in 3:
+		junctions[city] = Returns.signer(networks[town]>>10,city)
 		if networks[town]&(128<<city):
 			meets[city] = 7^(1<<city) if c.built[0]==c.built[1] else 1<<(c.built[0]+c.built[1]-city)
 	clerk = c.outings.sponsor if networks[town]&CLERK else -1
@@ -71,10 +85,7 @@ func prepare(c,town: int,restoring := false):
 	pending = -1
 	hint = -1
 	office = delivered[0] if delivered and delivered[0]!=town else -1
-	signatures = []
-	# One workplace from each building round, then the requesting town.
-	for round_index in 3: signatures.append(c.built[3*round_index+(town+round_index)%3])
-	signatures.append(town)
+	signatures = request(c,town)
 	routes = [[],[],[],[]]
 	for a in 4:
 		for b in 4:
@@ -109,7 +120,7 @@ func step(at: int,edge: Array) -> int:
 	if at==START and job>=0: stamp |= ((networks[job]>>4)&7)<<5
 	var next := (at & ~3)|town|stamp
 	var index := at>>8
-	if index<4 and (signatures[index]==town or (town==DEPOT and wagon(at)>=0)): next += 256
+	if index<4 and (signatures[index]==town or junctions[signatures[index]]==town or (town==DEPOT and wagon(at)>=0)): next += 256
 	return next
 
 # A state has at most three outgoing services. Keep the first train on
@@ -159,7 +170,7 @@ func restore(c,data: Variant):
 		if not data[6] is Array or data[6].size()!=3: return
 		for i in 3:
 			var mask = data[6][i]
-			if not mask is int or mask not in range(1024) or mask&~network(c,i): return
+			if not mask is int or mask not in range(65536) or mask&~network(c,i): return
 		check.networks = data[6].duplicate()
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in check.delivered: return
@@ -244,6 +255,8 @@ func arrive(c,line: int,notes: Array):
 		planning = not plan.is_empty()
 		if (state&3)==clerk and line>=3 and not (state&(4<<edge[0])):
 			notes.append("The "+NAMES[clerk]+" clerk stamped the "+NAMES[edge[0]]+" local aboard "+c.NAMES[line]+".")
+		if edge[0]==alternate(state):
+			notes.append("The "+NAMES[signatures[state>>8]]+" party from "+c.outings.EVENTS[job]+" signed at "+NAMES[edge[0]]+".")
 		if edge[0]==DEPOT and wagon(state)>=0:
 			notes.append("The "+NAMES[wagon(state)]+" wagon crew met the "+NAMES[state&3]+" local and signed at the depot.")
 		var after := step(state,edge)
@@ -346,6 +359,7 @@ func page(ui):
 			if not delivered: title += "    •    %d trains total"%forecast(c,town)
 			if not best[town] and c.outings.cards.mailed[town]:
 				title += "    •    %d spring stamps"%c.outings.cards.count(c.outings.cards.mailed[town])
+			if not best[town] and c.outings.signers[town]: title += "    •    Spring signers"
 			if riders.requests&(1<<town): title += "    •    Riders booked"
 			if riders.earned&(1<<town): title += "    •    Wire crew"
 			if best[town]: title += "    •    Replay    /    Best %d"%best[town]+("    •    Gold" if gold[town] else "")
@@ -398,6 +412,9 @@ func page(ui):
 				var title := "%d    %s %s\n%s"%[i+1,"Add" if planning else "To",NAMES[edge[0]],c.NAMES[line]+" local" if line<3 else c.NAMES[line]]
 				var b: Button = ui.button(row,title,key.bind(ui,KEY_1+i),ui.RED if hint==line else ui.GREEN)
 				if (at&3)==clerk and line>=3 and not (at&(4<<edge[0])): b.text += "  + local"
+				if edge[0]==alternate(at):
+					b.text = "%d    %s\nSigns for %s"%[i+1,NAMES[edge[0]],NAMES[signatures[at>>8]]]
+					b.tooltip_text = c.NAMES[line]+"    •    "+c.outings.EVENTS[job]
 				if edge[0]==DEPOT and wagon(at)>=0:
 					if contracts[wagon(at)]<0: b.tooltip_text = "Drive and press K to pack parcels. Earn +$4 for "+NAMES[at&3]+" riders with "+NAMES[wagon(at)]+" freight."
 					b.text = "%d    Depot    /    %s\nSigns for %s"%[i+1,"K in cab" if contracts[wagon(at)]<0 else "Wagon",NAMES[wagon(at)]]

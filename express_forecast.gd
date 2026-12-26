@@ -19,6 +19,7 @@ func open(ui):
 	var planner = ui.chapter.board.planner
 	trial = c.get_script().new()
 	trial.tour.post = c.tour.post
+	trial.outings.signers = c.outings.signers.duplicate()
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
 	trial.home = planner.base if draft else c.home
 	trial.built = (planner.draft if draft else c.built).duplicate()

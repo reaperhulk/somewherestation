@@ -40,6 +40,33 @@ static func rule(c,id: int) -> String:
 			runs.append(c.NAMES[stops[i]]+" → "+c.NAMES[i]+(" ×2" if c.built.count(i)>=4 else ""))
 	return "Feeder returns    •    "+"    /    ".join(runs)+"\nSend a local with a group staying there. Each returning crew takes one more group home, or two with four works."
 
+# Two bits per town give the direction to its first spring junction.
+# Each outing recruits for its own autumn letter until that bag is opened.
+static func signer(mask: int,town: int) -> int:
+	var direction := (mask>>(2*town))&3
+	return (town+direction)%3 if direction in [1,2] else -1
+
+static func recruit(c,o,pos: Array,line: int,seats: Array) -> int:
+	if o.charter<=BASE or line>=3 or o.host in c.mail.delivered or o.host==c.mail.job: return 0
+	var gain := 0
+	for row in seats:
+		var town: int = o.stops[6*row+pos[row]]
+		if town==line or signer(o.signers[o.host],town)>=0: continue
+		if town in c.mail.request(c,o.host):
+			gain |= posmod(line-town,3)<<(2*town)
+	return gain
+
+static func restore(s,data):
+	var c = s.council
+	var o = c.outings
+	if not data is Array or data.size()!=3: return
+	for host in 3:
+		if not o.best[host] and o.host!=host: continue
+		if not data[host] is int or data[host] not in range(64): continue
+		for town in c.mail.request(c,host):
+			if signer(data[host],town)>=0 and s.CabSchool.Feeder.trained(s,town):
+				o.signers[host] |= data[host]&(3<<(2*town))
+
 static func forecast(c,source: int,stop: int) -> Array:
 	var destinations: Array = c.feeders.duplicate()
 	destinations[source] = stop

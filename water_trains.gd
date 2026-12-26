@@ -474,6 +474,9 @@ func mail_costs(c) -> Array:
 	trial.winter.supplied = c.winter.supplied.duplicate()
 	trial.outings.sponsor = c.outings.sponsor
 	trial.tour.post = c.tour.post
+	trial.outings.signers = c.outings.signers.duplicate()
+	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
+	trial.shift.school.crews = c.shift.school.crews
 	var costs := []
 	for town in 3:
 		trial.water.served = [town]

@@ -82,6 +82,7 @@ run_suite trade_circuit "Trade circuit" -- --integration
 run_suite circuit_tour "Circuit tour" -- --integration
 run_suite feeder_tour "Feeder tour" -- --integration
 run_suite feeder_returns "Feeder returns" -- --integration
+run_suite spring_signers "Spring signers" -- --integration
 run_suite mesa_line "Mesa line" -- --integration
 run_suite mesa_freight "Mesa freight" -- --integration
 run_suite mesa_survey "Mesa survey" -- --integration

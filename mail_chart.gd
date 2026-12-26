@@ -110,7 +110,12 @@ func _draw():
 		var signed: bool = i<(mail.state>>8)
 		var planned := i<(at>>8)
 		var x := (i+.5)*size.x/4.
-		caption(Vector2(x,231),("✓  " if signed or planned else "%d  "%(i+1))+mail.NAMES[mail.signatures[i]],JADE if signed else (BLUE if planned else (GOLD if i==at>>8 else CREAM)))
+		var town: int = mail.signatures[i]
+		var other: int = mail.junctions[town]
+		var ink := JADE if signed else (BLUE if planned else (GOLD if i==at>>8 else CREAM))
+		var prefix := "✓  " if signed or planned else "%d  "%(i+1)
+		caption(Vector2(x,222 if other>=0 else 231),prefix+mail.NAMES[town],ink)
+		if other>=0: caption(Vector2(x,241),"or "+mail.NAMES[other],ink)
 	for i in path.size()-1:
 		var rect := ticket(i)
 		draw_rect(rect,BLUE if i==0 else Color("285270"))
