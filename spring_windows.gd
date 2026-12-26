@@ -77,6 +77,9 @@ var tour := false
 var feeder_stop := -1
 var pact_button: Button
 var speaker := -1
+# Speaker and listener are indexed within the conversation. Their seats
+# may be separated by an ordinary passenger in the middle window.
+var voices := []
 var garden := false
 var road
 var stage_ticket := -1
@@ -116,7 +119,7 @@ var heights := [0.,0.]
 func part_mesh(shape: int) -> Mesh:
 	# The sash, lapels and badges always face the glass. Drop only the
 	# back of each block. Subclasses also use boxes in fully visible props.
-	if shape==0 and seats and tour:
+	if shape==0 and seats and (tour or bay_seats):
 		if not trim_mesh:
 			var box := super.part_mesh(shape)
 			var arrays := box.surface_get_arrays(0)
@@ -145,6 +148,8 @@ var center := 0.
 func build(roster: Array):
 	seats = roster
 	garden = seats[0].size()==4
+	if tour and partners: voices = [0,1]
+	elif bay_seats.size()==2: voices = bay_seats
 	for i in seats.size():
 		var city: int = seats[i][0]
 		var x := -.57+.38*i
@@ -165,7 +170,7 @@ func build(roster: Array):
 			styles.append(style)
 			passenger(self,start,size,city,style,sleeves)
 		# Use the arm nearest the other passenger for the reply.
-		var hand := 0 if tour and partners and i==1 else 1
+		var hand := 0 if voices and i==voices[1] else 1
 		# Trim the hidden lower body before applying the relief transform.
 		for shape in groups.size():
 			var items: Array = groups[shape]
@@ -181,7 +186,7 @@ func build(roster: Array):
 				var tr: Transform3D = items[j][0]
 				# Keep the uncompressed transforms. Hat, ears, whiskers and
 				# flower must turn with the head before the depth squeeze.
-				if tour and partners and (shape==HEAD or tr.origin.y>start.y+size*.72):
+				if i in voices and (shape==HEAD or tr.origin.y>start.y+size*.72):
 					moving.append([shape,j,tr])
 				items[j][0] = relief(tr)
 		if moving: carvings.append(moving)
@@ -326,6 +331,7 @@ func wave(delta: float):
 		if solo>=0: height = 1. if i==solo else 0.
 		if height<=0. and not lifting[i] and delta>0.: continue
 		lifting[i] = height>0.
+		if i in voices: heights[voices.find(i)] = height
 		lift(gestures[i],height,phase*(5.7+.39*i)+i)
 
 # Each reply starts at the previous pose, even when skipped mid-gesture.
@@ -342,17 +348,20 @@ func converse(delta: float):
 		var pose: Vector2 = start_angles[i].lerp(Vector2(yaw,0.),blend)
 		pose.y += tilt
 		turn_head(i,pose)
-		var reach := lerpf(start_heights[i],1. if active else 0.,blend)
+		# A seated speaker gestures beside the collar, below the brim.
+		var peak := .72 if bay_seats else 1.
+		var reach := lerpf(start_heights[i],peak if active else 0.,blend)
 		if active: reach *= 1.-smoothstep(.67,1.22,t)
-		if reach==0. and not lifting[i]: continue
+		var seat: int = voices[i]
+		if reach==0. and not lifting[seat]: continue
 		heights[i] = reach
-		lifting[i] = reach>0.
-		lift(gestures[i],reach,phase*(5.7+.39*i)+i)
+		lifting[seat] = reach>0.
+		lift(gestures[seat],reach,phase*(5.7+.39*i)+i)
 
 func turn_head(i: int,pose: Vector2):
 	if angles[i].is_equal_approx(pose): return
 	angles[i] = pose
-	var neck := Vector3(-.57+.38*i,1.13+.545*.704,0.)
+	var neck := Vector3(-.57+.38*voices[i],1.13+.545*.704,0.)
 	var turn := Basis(Vector3.UP,pose.x)*Basis(Vector3.RIGHT,pose.y)
 	var pivot := Transform3D(turn,neck-turn*neck)
 	for piece in carvings[i]:
@@ -702,6 +711,20 @@ func view_loan():
 
 func look(index: int,dialogue := false):
 	fold_card()
+	if bay_seats and voices:
+		speaker = voices.find(index)
+		dialogue = speaker>=0
+		if dialogue:
+			start_angles.assign(angles)
+			start_heights.assign(heights)
+			conversation_time = 0.
+			for seat in gestures.size():
+				if seat not in voices and lifting[seat]:
+					lift(gestures[seat],0.,0.)
+					lifting[seat] = false
+			converse(0.)
+		else:
+			for i in 2: turn_head(i,Vector2.ZERO)
 	if pact_button:
 		pact_button.text = "3    Feeder" if feeder_stop>=0 else "3    Pact"
 		speaker = -1
@@ -776,6 +799,10 @@ func look(index: int,dialogue := false):
 	if card_button and index==writer: driver.report.text = "M    Read my postcard"
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+	if dialogue and bay_seats:
+		center = -.57+.19*(voices[0]+voices[1])
+		g.distance = (1.29 if voices[1]-voices[0]==1 else 1.51)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+		driver.report.text += "    •    "+("Reply on %d"%(voices[1]+1) if not speaker else "Replay on %d"%(voices[0]+1))
 	g.camera.near = g.distance-.17
 	g.update_view()
 

@@ -102,7 +102,7 @@ func run():
 	var opening_line: String = cab.label.text
 	assert("peach crate" in opening_line)
 	if render:
-		assert(game.camera.far==3.5)
+		assert(is_equal_approx(game.camera.far,game.distance+.22))
 		for level in 3:
 			game.quality = level
 			game.configure()

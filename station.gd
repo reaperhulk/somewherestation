@@ -927,6 +927,7 @@ func homework_at() -> int:
 var valley_far := 0.
 
 func fit_backdrop():
+	var limit := 3.5
 	var short_view := (homework[2]!=null and not moving and not follow
 		and paper_porch!=null and paper_porch.host!=2 and desk.controls.visible
 		and focus.is_equal_approx(homework[2].aim()) and is_equal_approx(distance,1.02)
@@ -938,11 +939,16 @@ func fit_backdrop():
 		var visit = driver.spring_view
 		var fixed_windows: bool = visit.seats and not visit.letter and not visit.road and absf(visit.center)<=.571
 		short_view = (fixed_windows and distance<=1.511 and follow and is_equal_approx(yaw,.08)
+			and focus.is_equal_approx(cars[2].transform*Vector3(visit.center,1.47,.54))
+			and is_equal_approx(camera.position.distance_to(focus),distance)
 			and is_equal_approx(pitch,.043) and absf(camera.position.y-focus.y)<.09
 			and get_viewport().get_visible_rect().size.aspect()<=16./9.+.00001)
-	if short_view and not valley_far and camera.far>3.5:
-		valley_far = camera.far
-		camera.far = 3.5
+		# The fixed camera looks into a solid sash. Leave room behind
+		# its far edge at the oblique angle, even on the three-seat shot.
+		limit = distance+.22
+	if short_view and (valley_far or camera.far>limit):
+		if not valley_far: valley_far = camera.far
+		if not is_equal_approx(camera.far,limit): camera.far = limit
 	elif not short_view and valley_far:
 		camera.far = valley_far
 		valley_far = 0.

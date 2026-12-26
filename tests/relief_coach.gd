@@ -78,13 +78,13 @@ func ride():
 	assert(view.chosen==-1 and "Cottonwood" in cab.label.text)
 	await capture("spring-relief")
 	if render and "--profile" in OS.get_cmdline_user_args():
-		assert(game.camera.far==3.5)
+		assert(is_equal_approx(game.camera.far,game.distance+.22))
 		var quality: int = game.quality
 		for tier in 3:
 			game.quality = tier
 			game.configure()
 			var counts := []
-			for depth in [far,3.5]:
+			for depth in [far,game.camera.far]:
 				game.camera.far = depth
 				for frame in 3: await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("build/relief-depth-%d-%d.png"%[tier,counts.size()])
