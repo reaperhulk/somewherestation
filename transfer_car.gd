@@ -5,6 +5,7 @@ const UNITS := ["iron","food","hands"]
 const MASS := [.033,.021,.014]
 var origin := -1
 var supplier := -1
+var founders := []
 var units := 0
 var manifest := [0,0,0]
 var slots := []
@@ -46,7 +47,8 @@ static func bays(loads: Array) -> Array:
 		for j in used[i]: result.append(i)
 	return result
 
-func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quantity := 0):
+func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quantity := 0,partners := []):
+	founders = partners
 	supplier = partner
 	units = quantity
 	origin = town
@@ -59,6 +61,7 @@ func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quant
 	brake_wheel()
 	var frame: Array = groups[0].duplicate()
 	if supplier>=0: supplier_plate()
+	if founders: shift_plate()
 	for i in slots.size():
 		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
 		places.append(p)
@@ -144,6 +147,37 @@ func supplier_plate():
 			part(mark+Vector3(0,0,.009*side),Vector3(.057,.057,.008),LIVERY[supplier],Vector3(0,0,PI/4))
 		for x in [-.357,.357]:
 			part(p+Vector3(x,0,.03*side),Vector3(.028,.028,.014),BRASS)
+
+func shift_name() -> String:
+	return "Guild" if founders[0]==founders[1] else "Co-op"
+
+# Leave the supplier board between the middle stakes. This smaller
+# enamel sign hangs in the bay beside the handbrake. All its parts
+# disappear together with the fine load when the train is far away.
+func shift_plate():
+	for side in [-1,1]:
+		var p := Vector3(.71,1.037,.503*side)
+		var out: Vector3 = Vector3.BACK*side
+		part(p,Vector3(.62,.284,.028),BRASS)
+		part(p+out*.018,Vector3(.59,.254,.012),"271e1c")
+		for half in 2:
+			var sign_x := 2*half-1
+			part(p+Vector3(.143*sign_x,0,.026*side),Vector3(.284,.233,.008),LIVERY[founders[half]])
+			for y in [-.078,.078]:
+				part(p+Vector3(.255*sign_x,y,.032*side),Vector3(.016,.016,.006),BRASS)
+			if founders[0]==founders[1]:
+				# Crossed smiths’ hammers.
+				var angle := .88*sign_x
+				var pivot := p+out*(.036+.009*half)
+				part(pivot,Vector3(.029,.263,.008),"ffdb89",Vector3(0,0,angle))
+				part(pivot+Vector3(0,.114,0).rotated(Vector3.BACK,angle),Vector3(.129,.049,.009),"fff0c4",Vector3(0,0,angle))
+			else:
+				# Two chain links, with the upper and lower crossings reversed.
+				for k in 12:
+					var angle := k*TAU/12.
+					var center := p+Vector3(.068*sign_x,0,(.037+(.005 if k<6 else -.005)*sign_x)*side)
+					var offset := Vector3(.086,0,0).rotated(Vector3.BACK,angle)
+					part(center+offset,Vector3(.024,.05,.007),"ffe6a0" if half==0 else "fffcda",Vector3(0,0,angle))
 
 func billet(p: Vector3):
 	# Paired iron sections strapped to oak sleepers.

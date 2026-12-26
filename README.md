@@ -250,7 +250,13 @@ Each opening from the second through the eighth funds one two-train shift. Press
 
 For example, Cottonwood’s packing shed needs five iron, six food and four hands. With a Red Bluff guild and five food and one hand already stored, run the Red Bluff local for three iron. The shift board now shows that the Valley Limited can finish the bill. That train brings the last two iron, one food and all three missing hands.
 
+On the delivery train, press **W** to see the [guild’s crossed hammers](docs/shift-car-0.jpg) or the [co-op’s linked rings](docs/shift-car-1.jpg) beside the brake wheel. The enamel colors come from the founding towns. Iron, food and painted workers share six bays. The car’s weight uses the full load, even when a bay represents several units. Brake earlier on a heavy delivery.
+
+Gold at the final stop adds one more unit of the supply shown in the wagon view. For a guild that’s the skipped town’s supply. For a co-op it comes from the first local. On [mixed trains](docs/shift-car-2.jpg), an existing yard, workshop or supplier load keeps its bonus in that order. There’s one bonus per wagon. Detours leave the shift waiting and carry only their own cargo.
+
 Run `godot --headless -s tests/founders_shift.gd -- --integration` to check both choices at seven construction stages across all 192 orders. The test also drives both kinds of shift and reloads after pickup and delivery.
+
+To reproduce the wagon check on Linux with a display, run `godot --audio-driver Dummy --resolution 1280x720 -s tests/shift_car.gd -- --integration --pictures`. The guild and co-op signs add 288 and 768 triangles respectively to the existing close-up batch. Neither adds triangles to the distant model. On Linux software Vulkan the mixed wagon used 8,256 triangles up close and 2,410 at distance. At the same distant camera position, switching from the intermediate to the distant model saved 2,774 visible and 1,712 shadow primitives on each of Eco, Balanced and Ultra. Scene draws stayed at 73 visible and 36 shadow. These are geometry counts. Apple Silicon frame rates remain unmeasured.
 
 ### A transfer yard
 

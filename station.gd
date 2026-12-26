@@ -1184,7 +1184,7 @@ func market_exchange():
 	add_child(market_car)
 	market_car.show()
 
-func stage_transfer(town: int,extra := [],supplier := -1):
+func stage_transfer(town: int,extra := [],supplier := -1,founders := false):
 	var amount: int = service.council.built.count(service.council.yard.host)
 	var source := "Yard"
 	if extra:
@@ -1204,13 +1204,27 @@ func stage_transfer(town: int,extra := [],supplier := -1):
 			town = supplier
 			amount = 0
 			source = c.NAMES[town]
+	var partners := []
+	if founders:
+		var c = service.council
+		var shift = c.shift
+		var bonus: Array = shift.load_for(c,c.built,shift.ticket)
+		partners = [c.built[shift.ticket],c.built[1-shift.ticket]]
+		extra = extra.duplicate() if extra else [0,0,0]
+		for i in 3: extra[i] += bonus[i]
+		# A mixed load keeps its existing final-stop reward. A co-op
+		# on its own rewards the first local, a guild the skipped town.
+		if town<0:
+			town = bonus.find(bonus.max()) if partners[0]==partners[1] else partners[0]
+			amount = 0
+			source = "Guild" if partners[0]==partners[1] else "Co-op"
 	if transfer_car:
 		if not extra and transfer_car.supplier<0 and transfer_car.source=="Yard" and transfer_car.origin==town and transfer_car.count==amount and transfer_car.manifest[town]==amount: return
 		transfer_car.free()
 		transfer_car = null
 	if town<0: return
 	transfer_car = TransferCar.new()
-	transfer_car.build(town,amount,extra,source,supplier,units)
+	transfer_car.build(town,amount,extra,source,supplier,units,partners)
 	add_child(transfer_car)
 	# The inspector can open in the same frame as a delivery or restore.
 	transfer_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)
@@ -1224,6 +1238,7 @@ func act(i):
 	var winter = service.council.winter
 	var planned: int = winter.plan.front() if i==3 and winter.plan and service.council.finished() else -1
 	var staged: int = service.council.yard.origin
+	var loaded_shift: bool = service.council.shift.step==1
 	var market = service.council.markets
 	var booked: int = market.pending
 	var day: int = market.job
@@ -1259,8 +1274,10 @@ func act(i):
 		# Only the service that collected a waiting load changes its origin.
 		# Test the actual dispatch, since the points can override the booking.
 		var supplier: int = service.council.contracted_supplier(service.council.LINES.find(service.register.entries[0].train))
-		if transfer_car or staged>=0 or service.council.workshop_load or supplier>=0:
-			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier)
+		# Settlement advances a waiting shift only on its actual second train.
+		var founders: bool = loaded_shift and service.council.shift.step==2
+		if transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
+			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
 			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]

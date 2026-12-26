@@ -415,6 +415,10 @@ func launch():
 		var freight = game.transfer_car
 		if freight and freight.supplier>=0:
 			wagon_button.tooltip_text = s.council.NAMES[freight.supplier]+" ×%d    /    "%freight.units+wagon_title()+"    •    Final gold +1 "+freight.SINGLE[freight.origin]
+		if freight and freight.founders:
+			var agreement: String = freight.shift_name()
+			if freight.supplier>=0: agreement += " + contract"
+			wagon_button.tooltip_text = agreement+"    /    "+freight.title()+"    •    Final gold +1 "+freight.SINGLE[freight.origin]
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
 	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
@@ -1130,7 +1134,7 @@ func instruments():
 	if game.transfer_car and watching_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
 		var car = game.transfer_car
 		label.text = wagon_title()+"    •    Final stop on gold earns +1 "+car.SINGLE[car.origin]
-		if car.supplier>=0:
+		if car.supplier>=0 or car.founders:
 			label.text = wagon_button.tooltip_text
 	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
 		var venue: String = game.service.fair.VENUES[direct]

@@ -52,6 +52,7 @@ run_suite freight_choices "Freight choices" -- --integration
 run_suite council Council -- --integration
 run_suite works_bids "Works bids" -- --integration
 run_suite founders_shift "Founders shift" -- --integration
+run_suite shift_car "Shift car" -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite home_guide "Home guide" -- --integration
 run_suite six_starts "Six starts" -- --integration
