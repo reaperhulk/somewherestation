@@ -396,7 +396,10 @@ func sync(ui):
 							if market.job>=0: offer = market.DAYS[market.job]+"    /    %d crates"%(market.state.size()-1)
 							if market.plan: offer = market.DAYS[market.job]+"    /    %d planned"%market.plan.size()
 							captions = ["Market days\n"+offer,"Valley council\nRevisit the garden or seasons"]
-							if market.job>=6:
+							if market.job>=12:
+								ui.left.text = "Valley Hospital    /    %d of 6"%(6-market.hospital.best.count(0))
+								captions[0] = "Valley Hospital\n"+offer
+							elif market.job>=6:
 								ui.left.text = "Founders’ Week    /    %d of 6"%(6-market.week.best.count(0))
 								captions[0] = "Founders’ Week\n"+offer
 							if market.job<0 and not 0 in market.best:

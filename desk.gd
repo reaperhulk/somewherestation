@@ -1022,6 +1022,7 @@ func open(which: String):
 		"sunday_book": preload("res://sunday_book.gd").page(self)
 		"market_story": game.headgate.toys.page(self)
 		"keepsakes": game.headgate.cabinet.page(self)
+		"valley_hospital": s.council.markets.hospital.page(self)
 		"founders_week": s.council.markets.week.page(self)
 		"market_days": s.council.markets.page(self)
 		"garden_shuttle": s.council.coach.shuttle.page(self)

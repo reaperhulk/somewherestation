@@ -98,6 +98,8 @@ func page(ui):
 		ui.button(ui.sheet,title,start.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if m.hospital.unlocked(m):
+		ui.button(row,"V    Valley Hospital",ui.open.bind("valley_hospital"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if best.max() and ui.game.headgate:
 		ui.button(row,"T    Model village",ui.game.headgate.toys.village.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Esc    The Sunday book",ui.open.bind("sunday_book"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

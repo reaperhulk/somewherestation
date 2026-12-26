@@ -109,4 +109,6 @@ static func page(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"F    Founders’ Week    /    %d of 6"%(6-m.week.best.count(0)),ui.open.bind("founders_week"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if m.hospital.unlocked(m):
+		ui.button(row,"V    Hospital    /    %d of 6"%(6-m.hospital.best.count(0)),ui.open.bind("valley_hospital"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Back to Council",ui.open.bind("council"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL

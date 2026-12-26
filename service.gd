@@ -392,6 +392,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var bonus := council.markets.week.fee(freight)
 		tickets += bonus
 		if bonus and receipt!=null: receipt["Founders’ Week"] = bonus
+	if district.pledge<0 and album.selected<0 and passenger>=0 and council.markets.hospital.hosts:
+		var premium := council.markets.hospital.fee(passenger)
+		tickets += premium
+		if premium and receipt!=null: receipt["Valley Hospital"] = premium
 	if district.pledge<0 and album.selected<0 and council.coach.best.count(0)<6:
 		var extra := 6-council.coach.best.count(0)
 		tickets += extra

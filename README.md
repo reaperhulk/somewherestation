@@ -445,6 +445,26 @@ Press **T** on the [Founders’ Week page](docs/week-finish.jpg) or click the st
 | 5 | [Bandstand](docs/village-4.jpg) | Three painted musicians |
 | 6 | [Supper house](docs/village-5.jpg) | Striped awning |
 
+### Valley Hospital
+
+Finish Founders’ Week, then press **V** in [the Sunday book](docs/ward-book.jpg), [Founders’ Week](docs/ward-invite.jpg) or [Market days](docs/ward-next.jpg). Dr. Chen needs six rooms. Open the [receiving ward](docs/ward-start.jpg) first, then the kitchen, laundry, dispensary, children’s room and night ward. Each room has three deliveries. **Save the named service for last.** Pick either of the other two to supply your next order.
+
+The [exchanges](#town-exchanges) at works five and eight each send one crate after both early deliveries. The fifth work’s crate goes on first and falls off first if the wagon fills up.
+
+| Exchange | Train skips the town | Train calls there |
+| --- | --- | --- |
+| Red Bluff | Tin | Fruit |
+| Cottonwood | Fruit | Cloth |
+| Silver Bend | Cloth | Tin |
+
+With both exchanges in Cottonwood, the [Valley Limited returns with two cloth](docs/ward-load.jpg). Leave one for the bed frames. Canyon Mail skips Cottonwood and brings [two fruit](docs/ward-backhaul.jpg) when it runs early enough. With exchanges in Red Bluff and Silver Bend, that same train brings fruit and tin.
+
+Check the [return loads](docs/ward-board.jpg) before committing. Press **P** to [plan trains](docs/ward-plan.jpg), **H** for a shortest next move, **D** to drive or **C** to hand a finished plan to the crew. A standing order still supplies the opening crates. After delivery, **W** shows the gold bands on the two exchange crates.
+
+Each [finished room](docs/ward-finish.jpg) adds $1 to passenger bookings for the listed town, $2 for gold. The two exchanges alternate sponsorship. A single town can earn up to $12 per booking, or two towns can each earn up to $6. Replays keep the best score.
+
+Run `godot --headless -s tests/valley_hospital.gd -- --integration --routes` to check all 192 building orders without standing orders. The 33 distinct sets of rules took 44–57 trains for all six rooms. All 35,281 reachable manifests had a route to completion. Run without `--routes` for crew dispatch, saved plans, return loads and passenger fares.
+
 ### Market days
 
 After all six Last Coach evenings, open **Market days** at the depot or [in Council](docs/market-council.jpg). Pick a [permanent warehouse](docs/brake-warehouse.jpg). It sends back one free crate of its own goods after each of the first two deliveries of a day. Compare the shortest schedules for each market before you commit. A town with only one workshop can make a good warehouse because it gives you the goods that take the most trips to collect.
