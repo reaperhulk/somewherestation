@@ -45,6 +45,14 @@ func survey():
 					var n: int = m.targets[source][day]
 					assert(n>3 and n<=18)
 					checked += audit(m,day,source,n)
+					m.supplier = source
+					m.begin(day)
+					for i in n:
+						var at: Array = m.forecast(m.plan)
+						var next: Array = m.search(day,source,at)
+						assert(next[0]==n-i)
+						m.plan.append(next[1])
+					assert(m.solved() and m.state==[0] and not m.runs)
 					total += n
 					checks += 1
 				network.append(total)

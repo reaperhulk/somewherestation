@@ -3,7 +3,7 @@ extends RefCounted
 # The saved schedule belongs to the job. Permission to run it ends when
 # the player leaves, interrupts a journey, or opens another screen.
 var banner: Button
-enum Duty { MAIL, FREIGHT, COACH, TOUR }
+enum Duty { MAIL, FREIGHT, COACH, TOUR, MARKET }
 var next_button: Button
 var take_over := false
 var next_label := ""
@@ -34,6 +34,9 @@ func start(ui,service: Duty,use_yard := false):
 		if c.built.size()!=9 or t.legacy or c.finished() or not t.plan or t.replay(t.runs+t.plan)!=[9,9]: return
 		total = t.plan.size()
 	elif not c.finished(): return
+	elif service==Duty.MARKET:
+		if not c.markets.available(c) or not c.markets.solved(): return
+		total = c.markets.plan.size()
 	elif service==Duty.COACH:
 		if not c.coach.available(c) or not c.coach.plan.complete(c): return
 		total = c.coach.plan.steps.size()
@@ -52,7 +55,7 @@ func start(ui,service: Duty,use_yard := false):
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner.offset_top = 89
 	banner.offset_bottom = 133
-	var half := 364 if duty==Duty.COACH else 255
+	var half := 364 if duty in [Duty.COACH,Duty.MARKET] else 255
 	banner.offset_left = -half
 	banner.offset_right = half
 	if duty==Duty.TOUR:
@@ -77,10 +80,14 @@ func next_leg(ui):
 	if not banner: return
 	var s = ui.s
 	var c = s.council
-	var plan: Array = [c.mail.plan,c.winter.plan,c.coach.plan.steps,c.tour.plan][duty]
+	var plan: Array = [c.mail.plan,c.winter.plan,c.coach.plan.steps,c.tour.plan,c.markets.plan][duty]
 	# A changed switch leaves the job in place. Do not repeat a train
 	# or run past a new story or a conflicting booking.
-	var page: String = ["autumn_mail","winter","last_coach","council"][duty]
+	var page: String = ["autumn_mail","winter","last_coach","council","market_days"][duty]
+	if duty==Duty.MARKET and not plan and c.markets.job<0 and expected==1 and ui.page=="":
+		cancel()
+		ui.open(page)
+		return
 	if duty==Duty.TOUR and not plan and c.finished() and expected==1 and ui.page=="":
 		cancel()
 		ui.open("council")
@@ -113,6 +120,9 @@ func next_leg(ui):
 		next_button.text = next_label
 		next_button.tooltip_text = "" if next_button.disabled else "Take the controls on the next train to "+c.NAMES[plan[1]]+". Press D again to leave it with the crew."
 		caption = c.NAMES[step]+"    /    "+c.tour.cargo(step)
+	elif duty==Duty.MARKET:
+		var m = c.markets
+		caption = c.NAMES[step]+"  /  "+("Load "+m.GOODS[step] if step<3 else m.ORDERS[m.job][step-3])
 	elif duty==Duty.COACH:
 		var w = c.coach
 		var riders: String = w.riders(w.choices(c,w.state)[step])
@@ -124,5 +134,6 @@ func next_leg(ui):
 		Duty.COACH: c.coach.send(ui,step)
 		Duty.FREIGHT,Duty.TOUR: ui.chapter.board.choose(ui,step)
 		Duty.MAIL: c.mail.send(ui,step)
+		Duty.MARKET: c.markets.send(ui,step)
 	if ui.game.driver: ui.game.driver.delegate()
 	else: cancel()

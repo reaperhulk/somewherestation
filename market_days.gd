@@ -33,6 +33,38 @@ var sizes := []
 var targets := []
 var last := -1
 var gift := false
+const LIMIT := 18
+var plan := []
+var editing := false
+
+func forecast(actions: Array) -> Array:
+	if job<0 or actions.size()>LIMIT: return []
+	var at := state
+	for line in actions:
+		if not line is int: return []
+		at = step(job,supplier,at,line)
+		if not at: return []
+	return at
+
+func solved() -> bool:
+	var at := forecast(plan)
+	return not at.is_empty() and at[0]==7
+
+func revise(ui,keep: int):
+	if keep<0 or keep>plan.size(): return
+	plan.resize(keep)
+	hint = -1
+	ui.game.store_progress()
+	ui.game.refresh()
+	ui.open("market_days")
+
+func send(ui,line: int):
+	if pending>=0 or ui.s.done&3 or job<0 or not available(ui.s.council): return
+	if plan and line!=plan.front(): return
+	if not step(job,supplier,state,line): return
+	pending = line
+	ui.chapter.board.choose(ui,line)
+	if not ui.game.driver: pending = -1
 
 func available(c) -> bool:
 	return c.coach.available(c) and c.coach.job<0 and not 0 in c.coach.best
@@ -84,10 +116,10 @@ func search(day: int,source: int,start: Array) -> Array:
 	return [-1,-1]
 
 func pack() -> Array:
-	return [supplier,best,job,state,runs,last,gift]
+	return [supplier,best,job,state,runs,last,gift,plan]
 
 func restore(c,data):
-	if 0 in c.coach.best or not data is Array or data.size() not in [6,7]: return
+	if 0 in c.coach.best or not data is Array or data.size() not in [6,7,8]: return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=6: return
 	prepare(c)
 	for i in 6:
@@ -104,10 +136,15 @@ func restore(c,data):
 	job = data[2]
 	state = data[3].duplicate()
 	runs = data[4]
-	gift = data.size()==7 and data[6] is bool and data[6] and state.size()>1 and state.back()==supplier and state[0]>0
+	gift = data.size()>=7 and data[6] is bool and data[6] and state.size()>1 and state.back()==supplier and state[0]>0
+	if data.size()==8 and data[7] is Array and data[7] and forecast(data[7]):
+		plan = data[7].duplicate()
+		editing = true
 
 func begin(index: int):
 	job = index
+	plan = []
+	editing = false
 	gift = false
 	runs = 0
 	state = [0]
@@ -121,6 +158,10 @@ func arrive(c,line: int,notes: Array):
 	if booked!=line or job<0: return
 	var after := step(job,supplier,state,line)
 	if not after: return
+	if plan:
+		if plan.front()==line: plan.pop_front()
+		else: plan.clear()
+		editing = not plan.is_empty()
 	state = after
 	gift = line>=3
 	runs += 1
@@ -163,13 +204,26 @@ func key(ui,code: int):
 		g.pitch = .59
 		g.distance = 4.86*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
 		g.update_view()
-	elif code==KEY_H:
-		hint = search(job,supplier,state)[1]
+	elif code==KEY_P and not plan:
+		editing = not editing
+		hint = -1
 		ui.open("market_days")
-	elif line in range(6) and pending<0 and not ui.s.done&3 and step(job,supplier,state,line):
-		pending = line
-		ui.chapter.board.choose(ui,line)
-		if not ui.game.driver: pending = -1
+	elif editing and code==KEY_C:
+		c.dispatcher.start(ui,c.dispatcher.Duty.MARKET)
+	elif editing and plan and code==KEY_D: send(ui,plan.front())
+	elif editing and plan and code in [KEY_Z,KEY_X]:
+		revise(ui,0 if code==KEY_X else plan.size()-1)
+	elif code==KEY_H or line in range(6):
+		var at := forecast(plan)
+		if at[0]==7 or plan.size()>=LIMIT: return
+		if code==KEY_H:
+			hint = search(job,supplier,at)[1]
+			ui.open("market_days")
+		elif editing:
+			if step(job,supplier,at,line):
+				plan.append(line)
+				revise(ui,plan.size())
+		else: send(ui,line)
 
 func page(ui):
 	var c = ui.s.council
@@ -180,11 +234,27 @@ func page(ui):
 	else:
 		prepare(c)
 		if supplier<0:
-			ui.copy("The morning markets need tin, fruit and cloth. Choose a permanent warehouse. After each order it sends back one free crate of its own goods for the next order.")
-			ui.copy("Locals collect one crate, two at two works, three at five. Compare the shortest schedules across six days. Each day finished adds $1 to freight from your warehouse.")
+			ui.copy("Choose a permanent warehouse. It sends a free crate after each of the first two deliveries. Each market you finish adds $1 to freight from that town.")
+			ui.copy("Two works let a local collect two crates. Five works give three. Compare the fewest trains needed for each market on your railway.")
+			var grid := GridContainer.new()
+			grid.columns = 8
+			grid.add_theme_constant_override("h_separation",12)
+			ui.sheet.add_child(grid)
+			for title in ["Warehouse","Picnic","Kitchen","Parade","Show","Dance","Bazaar","Total"]:
+				ui.label(grid,title,16,ui.INK,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			for i in 3:
 				var total: int = targets[i].reduce(func(a,b):return a+b)
-				ui.button(ui.sheet,"%d    Settle in %s    /    Free %s\n%d crates per local    •    %d trains total"%[i+1,c.NAMES[i],GOODS[i].to_lower(),sizes[i],total],choose.bind(ui,i),PAINT[i])
+				ui.label(grid,c.NAMES[i],16,PAINT[i],true)
+				for d in 6:
+					var n: int = targets[i][d]
+					var fewest: int = mini(targets[0][d],mini(targets[1][d],targets[2][d]))
+					var cell = ui.label(grid,str(n),16,ui.GREEN if n==fewest else ui.INK)
+					cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				ui.label(grid,str(total),17,PAINT[i],true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			for i in 3:
+				var pickup := "1 crate" if sizes[i]==1 else "%d crates"%sizes[i]
+				ui.button(ui.sheet,"%d    Settle in %s    /    Free %s    •    %s per local"%[i+1,c.NAMES[i],GOODS[i].to_lower(),pickup],choose.bind(ui,i),PAINT[i])
 		elif job<0:
 			ui.copy(LETTERS[last] if last>=0 else "Load five crates at most. Fill all three orders each day. Take the markets in any order.")
 			ui.label(ui.sheet,"Free "+GOODS[supplier].to_lower()+" after deliveries    •    Freight +$%d at "%(6-best.count(0))+c.NAMES[supplier],17,ui.RED,true)
@@ -202,23 +272,44 @@ func page(ui):
 	ui.button(row,"Back to railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func board(ui,c):
-	var solution := search(job,supplier,state)
-	ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d    •    Free %s after delivery"%[runs,solution[0],targets[supplier][job],GOODS[supplier].to_lower()],17,ui.RED,true)
-	ui.copy("Locals load on the right. Overflow pushes the oldest crates off the left. Through trains take the oldest matching crates for one order. Deliver all three in any order.")
+	var at := forecast(plan)
 	var rack = preload("res://market_wagon.gd").new()
-	rack.setup(ui,c)
-	for group in 2:
+	var done: bool = at[0]==7
+	var full := plan.size()>=LIMIT
+	var left: int = 0 if done else search(job,supplier,at)[0]
+	var target: int = targets[supplier][job]
+	if editing:
+		ui.sheet.add_theme_constant_override("separation",4)
+		var finish := runs+plan.size()+left
+		ui.label(ui.sheet,"%d run   +   %d planned   +   %d to go    /    Best finish %d   •   Gold in %d"%[runs,plan.size(),left,finish,target],17,ui.RED if finish>target else ui.GREEN,true)
+		if done: ui.copy("Point to a ticket to check its load. Click to undo. Esc stops the crew at the depot.")
+		elif full: ui.copy("Sheet full. Drive the first train or click a ticket to undo from there.")
+		else: ui.copy("Add trains with 1–6. Click a ticket to undo from there. First two deliveries return with "+GOODS[supplier].to_lower()+".")
+		tickets(ui,c,rack)
+	else:
+		ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d    •    Free %s after delivery"%[runs,left,targets[supplier][job],GOODS[supplier].to_lower()],17,ui.RED,true)
+		ui.copy("Locals load on the right. Overflow pushes the oldest crates off the left. Through trains take the oldest matching crates for one order. Deliver all three in any order.")
+	rack.setup(ui,c,at)
+	if full or done:
+		rack.inspect(0)
+		for i in plan.size():
+			var train: int = plan[i]
+			if train<3: continue
+			var order: String = ORDERS[job][train-3]
+			var crate: String = "    •    Return with "+GOODS[supplier].to_lower() if i<plan.size()-1 or not done else "    •    Market closes"
+			ui.label(ui.sheet,"Train %d    /    %s    •    %s%s"%[i+1,c.NAMES[train],order,crate],16,ui.GREEN,true)
+	for group in (0 if done or full else 2):
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
 		for i in 3:
 			var line := group*3+i
-			var after := step(job,supplier,state,line)
+			var after := step(job,supplier,at,line)
 			var title: String = "%d    "%(line+1)+c.NAMES[line]
 			if group:
 				var bill: int = BILLS[job][i]
-				title += "\n"+ORDERS[job][i]+"\n"+("Delivered" if state[0]&(1<<i) else "%d %s + %d %s"%[bill/10,GOODS[PAIRS[i][0]],bill%10,GOODS[PAIRS[i][1]]])
+				title += "\n"+ORDERS[job][i]+"\n"+("Delivered" if at[0]&(1<<i) else "%d %s + %d %s"%[bill/10,GOODS[PAIRS[i][0]],bill%10,GOODS[PAIRS[i][1]]])
 			else:
-				var lost: int = maxi(0,state.size()+sizes[i]-6)
+				var lost: int = maxi(0,at.size()+sizes[i]-6)
 				title += "\nLoad %d "%sizes[i]+GOODS[i]+("  /  Lose %d"%lost if lost else "")
 			var b = ui.button(row,title,key.bind(ui,KEY_1+line),ui.RED if hint==line else (ui.INK if group else PAINT[i]))
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -232,5 +323,39 @@ func board(ui,c):
 				b.tooltip_text = "Market complete" if after[0]==7 else "Next load    •    "+" / ".join(loadout)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
-	if ui.game.market_car: ui.button(tools,"W    Inspect wagon",key.bind(ui,KEY_W),ui.GREEN)
-	ui.button(tools,"H    Suggest a train" if hint<0 else "H    Try "+c.NAMES[hint]+" next",key.bind(ui,KEY_H),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not plan:
+		ui.button(tools,"P    Direct drive" if editing else "P    Plan day",key.bind(ui,KEY_P),ui.GREEN)
+		if ui.game.market_car: ui.button(tools,"W    Inspect wagon",key.bind(ui,KEY_W),ui.GREEN)
+	if editing:
+		if not done and not full: ui.button(tools,"H    Hint",key.bind(ui,KEY_H),ui.INK)
+		if plan:
+			ui.button(tools,"Z    Undo",key.bind(ui,KEY_Z),ui.INK)
+			ui.button(tools,"X    Clear",key.bind(ui,KEY_X),ui.INK)
+			var drive = ui.button(tools,"D    Drive first   /   "+c.NAMES[plan.front()],key.bind(ui,KEY_D),ui.RED)
+			drive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if done or full: drive.name = "MarketHint"
+			if done: ui.button(tools,"C    Crew 3×",key.bind(ui,KEY_C),ui.GREEN)
+	else:
+		ui.button(tools,"H    Suggest a train" if hint<0 else "H    Try "+c.NAMES[hint]+" next",key.bind(ui,KEY_H),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func tickets(ui,c,rack):
+	var row: HBoxContainer
+	var at := state
+	for i in plan.size():
+		if i%9==0:
+			row = HBoxContainer.new()
+			ui.sheet.add_child(row)
+		var line: int = plan[i]
+		at = step(job,supplier,at,line)
+		var goods := []
+		for kind in at.slice(1): goods.append(GOODS[kind])
+		var label: String = GOODS[line] if line<3 else c.tour.ABBR[line]
+		var b = ui.button(row,"%d %s"%[i+1,label],revise.bind(ui,i),PAINT[line] if line<3 else ui.INK)
+		b.mouse_entered.connect(rack.inspect.bind(i))
+		b.focus_entered.connect(rack.inspect.bind(i))
+		b.custom_minimum_size = Vector2(78,32)
+		for style in ["normal","pressed","hover","focus","disabled"]:
+			var box = b.get_theme_stylebox(style)
+			box.set_content_margin_all(4.)
+		b.add_theme_font_size_override("font_size",14)
+		b.tooltip_text = c.NAMES[line]+("   /   "+ORDERS[job][line-3] if line>=3 else "")+"\n"+("Orders complete" if at[0]==7 else " • ".join(goods))+"\nUndo from here"

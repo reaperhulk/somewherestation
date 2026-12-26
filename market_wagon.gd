@@ -10,18 +10,31 @@ var after := []
 var service := ""
 var line := -1
 var names: Array
+var end: Array
+var ticket := -1
 
-func setup(ui,c):
+func setup(ui,c,at: Array):
 	name = "MarketWagon"
 	font = ui.title_font
 	market = c.markets
 	names = c.NAMES
-	before = market.state
+	end = at
+	before = at
 	custom_minimum_size = Vector2(726,146)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.sheet.add_child(self)
 
+func inspect(index: int):
+	ticket = index
+	before = market.forecast(market.plan.slice(0,index))
+	show_load(market.plan[index])
+
 func preview(index: int):
+	ticket = -1
+	before = end
+	show_load(index)
+
+func show_load(index: int):
 	line = index
 	after = market.step(market.job,market.supplier,before,line)
 	service = names[line]
@@ -34,7 +47,9 @@ func _draw():
 	for row in 2:
 		var y := 4+row*73
 		var loadout := before if row==0 else after
-		text(Vector2(0,y+20),"On board" if not row else "After train",170,INK,18)
+		var title := "After plan" if market.plan else "On board"
+		if ticket>=0: title = "Before #%d"%(ticket+1)
+		text(Vector2(0,y+20),title if not row else "After train",170,INK,18)
 		text(Vector2(0,y+42),"Oldest at left" if not row else (service if after else "Point to a train"),170,Color("8e3923"),15)
 		var span := (size.x-184)/5.
 		var start := Vector2(177,y)

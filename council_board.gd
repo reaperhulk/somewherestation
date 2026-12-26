@@ -363,6 +363,7 @@ func sync(ui):
 							ui.left.text = "Market days    /    %d of 6"%(6-market.best.count(0))
 							var offer: String = "Settle a warehouse" if market.supplier<0 else "Choose a market day"
 							if market.job>=0: offer = market.DAYS[market.job]+"    /    %d crates"%(market.state.size()-1)
+							if market.plan: offer = market.DAYS[market.job]+"    /    %d planned"%market.plan.size()
 							captions = ["Market days\n"+offer,"Valley council\nRevisit the garden or seasons"]
 						if c.coach.plan.steps:
 							var step: int = c.coach.plan.steps.front()
