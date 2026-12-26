@@ -72,7 +72,7 @@ static func page(ui):
 	var c = s.council
 	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading("Supply contract    /    "+c.NAMES[c.home])
-	ui.copy("The supplier sends goods to the line that skips its town. Two works there double the load. Four triple it. The contract ends at work nine.")
+	ui.copy("The supplier sends goods to the line that skips its town. Two works there double the load. Four triple it. After work nine, your final supplier sends that many crates to start each Market Day.")
 	if not c.contract:
 		ui.copy("Stop on gold to take two "+c.GOODS[c.home]+" or try for four supplies and the contract. This trip leaves platform letters for later.")
 	elif can_sign(c):

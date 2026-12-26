@@ -152,7 +152,7 @@ func page(ui):
 	var switcher = ui.button(links,"S    Plan by service    •    "+service,ui.open.bind("service_plans"),ui.GREEN)
 	switcher.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(links,"E    Winter express",express.open.bind(ui),ui.GREEN)
-	ui.button(links,"M    Markets",ui.open.bind("market_forecast"),ui.GREEN)
+	ui.button(links,"M    Markets",freight.open.bind(ui),ui.GREEN)
 	switcher.tooltip_text = "Pick a stage or extra coach. The tour estimate changes with orders and the post clock."
 	var table := GridContainer.new()
 	table.columns = 5

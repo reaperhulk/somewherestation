@@ -16,6 +16,24 @@ const DEPOT := [
 	"That evening the Silver Bend warehouse sent a book bound in blue cloth. There was a pocket for each of the forty-two tickets."
 ]
 
+# Rows follow the town that supplied the first load of each market.
+# Columns follow the warehouse that filled the wagon on the return trip.
+const TICKETS := [
+	[
+		"Red Bluff stamped forty-two tin tickets. The last still bore the thumbprint of the boy who had stacked the first sheets.",
+		"Cottonwood sent back forty-two tickets in a Red Bluff lunch pail. A peach stone rattled under the false bottom.",
+		"Silver Bend stitched forty-two tickets into a sash. At the buckle a little tin engine from Red Bluff caught the light."
+	],[
+		"The Red Bluff tinsmith cut forty-two apple shapes for the tickets. Inés picked out the crooked one from her own tree.",
+		"Inés laid the forty-two tickets in an empty fruit crate. On the lid, in her father’s hand, was the date of the first harvest.",
+		"Silver Bend wrapped the forty-two tickets in a quilt. Each square bore the old red apple stamp from a Cottonwood crate."
+	],[
+		"Red Bluff riveted a brass clasp to a Silver Bend carpetbag. Inside were forty-two tickets and the key to the old hall.",
+		"Cottonwood sent forty-two tickets tied with a strip of blue cloth. Mr. Bell knew the frayed hem of his first curtain.",
+		"The Silver Bend seamstress made a little coat with forty-two ticket pockets. Nell had to help her count them twice."
+	]
+]
+
 static func complete(c) -> bool:
 	return c.finished() and c.markets.available(c) and c.markets.job<0 and not 0 in c.markets.best
 
@@ -45,7 +63,8 @@ static func page(ui):
 	ui.label(ui.sheet,"42 milestones    •    %d of 21 garden stars    •    "%total+c.HOMES[c.home],17,ui.RED,true)
 	ui.copy(HOME[c.home]).custom_minimum_size.x = 738
 	ui.copy(GATE[c.ditch.hub])
-	ui.copy(DEPOT[c.markets.supplier])
+	var m = c.markets
+	ui.copy(TICKETS[m.patron][m.supplier] if m.patron>=0 else DEPOT[m.supplier])
 	ui.label(ui.sheet,"From the station garden    /    Visit your collection",17,ui.GREEN,true)
 	var shelf := HBoxContainer.new()
 	ui.sheet.add_child(shelf)

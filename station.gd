@@ -2252,7 +2252,10 @@ func _unhandled_input(event):
 				desk.chapter.board.planner.pairs.key(desk,event.keycode)
 				return
 			if desk.page=="works_plan" and event.keycode==KEY_M:
-				desk.open("market_forecast")
+				desk.chapter.board.planner.freight.open(desk)
+				return
+			if desk.page=="market_forecast" and event.keycode in [KEY_N,KEY_L,KEY_R]:
+				desk.chapter.board.planner.freight.preview(desk,[KEY_N,KEY_L,KEY_R].find(event.keycode))
 				return
 			if desk.page=="market_forecast" and (event.keycode==KEY_ESCAPE or event.keycode in range(KEY_1,KEY_7+1)):
 				desk.chapter.board.planner.freight.apply(desk,-1 if event.keycode==KEY_ESCAPE else event.keycode-KEY_1)

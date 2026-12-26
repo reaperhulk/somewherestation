@@ -62,7 +62,7 @@ Each run brings one extra supply, rising to two when the supplier has two works 
 
 Press **W** on the checked train to see [Red Bluff iron](docs/supply-load-0.jpg), [Cottonwood apples](docs/supply-load-1.jpg) or [Silver Bend hands](docs/supply-load-2.jpg). Count the ivory diamonds on the wagon for the supplier’s share. Extra weight slows acceleration and lengthens braking distance. A gold stop at the final town earns one extra unit. If [workshop freight shares the wagon](docs/supply-load-3.jpg), the workshop keeps the bonus, and a collecting yard takes priority over both. The wagon view names the reward.
 
-[Works three and six](docs/switch-board-0.jpg) each start a round in which you may change suppliers once. Unused changes do not accumulate. A first signing uses that round’s opportunity. [Keep the current supplier or try for the other](docs/switch-choice-0.jpg) at the first stop. A missed run leaves your old deal in place. A successful switch changes the route and rate for future trains. Only the first signing pays four supplies. All deals [follow the supplier’s growth](docs/switch-triple.jpg) and end at work nine.
+[Works three and six](docs/switch-board-0.jpg) each start a round in which you may change suppliers once. Unused changes do not accumulate. A first signing uses that round’s opportunity. [Keep the current supplier or try for the other](docs/switch-choice-0.jpg) at the first stop. A missed run leaves your old deal in place. A successful switch changes the route and rate for future trains. Only the first signing pays four supplies. All deals [follow the supplier’s growth](docs/switch-triple.jpg) until work nine. Your final supplier then sends a standing order to the markets.
 
 Run `godot --headless -s tests/supply_contract.gd -- --integration` to check both suppliers across all 192 building histories, earlier saves, switching, missed tasks and rerouting at the junction.
 
@@ -110,6 +110,10 @@ Press **X** to clear the example. Add up to six trains with **1–6**, undo with
 Use **A–D** to copy a pair into your draft. [Open works stay fixed](docs/founders-fixed.jpg). The other seven sites keep their towns. **Z** on the [revised draft](docs/service-revised.jpg) undoes the change. **Esc** on the comparison returns without edits. Practice spends no money and leaves your actual train bookings untouched.
 
 Press **M** in **Nine works** to [compare future freight](docs/freight-futures.jpg). Each row splits the six neighboring works between two towns. The three town columns show the shortest total for all six markets if that town becomes your warehouse. Stars mark the best warehouse choices for that row. The spring column shows which coach or stage service comes with the split.
+
+Press **L** or **R** to preview either neighbour as the final construction supplier, or **N** to compare an empty wagon. The check marks your actual supplier. **Start** shows the number of crates on board each market morning. Changing the preview leaves your contract alone.
+
+For example, keep three works at Red Bluff, five at Cottonwood and one at Silver Bend. With [Cottonwood supplying fruit](docs/morning-left.jpg), Silver Bend wins with 47 trains. With [Silver Bend supplying cloth](docs/morning-right.jpg), Red Bluff wins with 52. The supplier and the warehouse can be in different towns.
 
 Choose **1–7** to change the fewest sites needed for that split. [Open works stay put](docs/freight-fixed.jpg), and **Z** on the draft undoes the whole proposal. The warehouse itself stays undecided until Market Days.
 
@@ -358,7 +362,7 @@ Winter and spring can share trains. Choose **Pair winter freight with spring pas
 
 ### The Sunday book
 
-Once you reach [42 milestones](docs/market-council.jpg), open **The Sunday book** at the station or in Council. Read an ending shaped by your home town, the headgate and the warehouse. Choose the flower beds, coach cabinet or toy train to see the garden collections.
+Once you reach [42 milestones](docs/market-council.jpg), open **The Sunday book** at the station or in Council. Read an ending shaped by your home town, the headgate and the warehouse. With a standing order, the [final keepsake](docs/morning-book.jpg) also remembers the town that supplied your market mornings. Choose the flower beds, coach cabinet or toy train to see the garden collections.
 
 The [book](docs/sunday-book.jpg) shows a star for each gold project, evening and market. For each unfinished collection it offers a return trip with your record and the number of trains needed for gold. Coach targets use your selected fleet. Replays keep all your rewards and the milestone count. When you finish a replay the book returns. [All 21 stars](docs/sunday-gold.jpg) add a final note.
 
@@ -397,7 +401,9 @@ The sixth work gives a town a [direct supply contract](docs/granary-terms.jpg). 
 
 For example, with Red Bluff as home, put all six other works in Cottonwood. The Valley Granary supplies fruit. On the Travelling Kitchen day, a single Red Bluff local brings two tin crates. Send the Valley Limited to [deliver preserves](docs/granary-supply.jpg) straight away. The granary supplies the missing fruit. Choosing Silver Bend as the warehouse brings cloth back on that same trip.
 
-The shortest schedules across 21 town size combinations and three warehouse sites take 46–59 departures. In the example railway with three Red Bluff works, five Cottonwood works and one Silver Bend work, the Silver Bend warehouse supplies scarce cloth and takes 53 trains. Cottonwood takes 59. Move the last Silver Bend work to Cottonwood and those totals fall to 47 and 54 respectively.
+If you signed a construction contract, the final supplier sends [one, two or three crates](docs/morning-depot.jpg) at the start of [each market](docs/morning-days.jpg), including replays. Red Bluff sends tin, Cottonwood sends fruit and Silver Bend sends cloth. Two works earn the second crate and four earn the third. These are the [oldest crates on board](docs/morning-load.jpg), so filling up on locals can push them off. The warehouse still supplies the first two return trips. Gold targets include the opening load. Saves with an existing warehouse keep their original starts and targets.
+
+With a final supplier the shortest six-day schedules take 40–54 departures. Without one, the shortest schedules across 21 town size combinations and three warehouse sites take 46–59 departures. In the example railway with three Red Bluff works, five Cottonwood works and one Silver Bend work, the Silver Bend warehouse supplies scarce cloth and takes 53 trains. Cottonwood takes 59. Move the last Silver Bend work to Cottonwood and those totals fall to 47 and 54 respectively.
 
 ### Last coach
 

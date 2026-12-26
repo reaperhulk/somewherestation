@@ -82,15 +82,26 @@ func send(ui,line: int):
 func available(c) -> bool:
 	return c.coach.available(c) and c.coach.job<0 and not 0 in c.coach.best
 
-func prepare(c,allow_direct := true):
+# A final construction supplier leaves a standing order for market mornings.
+# Freeze it with the warehouse so old route sheets and gold records stay valid.
+var patron := -1
+var opening := [0]
+
+func pledge(c) -> String:
+	return c.NAMES[patron]+" sends %d "%(opening.size()-1)+GOODS[patron].to_lower()+(" crate" if opening.size()==2 else " crates")+" before each market."
+
+func prepare(c,allow_direct := true,allow_patron := true):
 	if sizes: return
+	if allow_patron and c.contract:
+		patron = c.Contract.supplier(c)
+		for i in c.Contract.rate(c,patron): opening.append(patron)
 	for i in 3:
 		var works: int = c.built.count(i)
 		if allow_direct and works==6: direct = i
 		sizes.append(1+int(works>=2)+int(works>=5))
 	for source in 3:
 		var times := []
-		for day in 6: times.append(search(day,source,[0])[0])
+		for day in 6: times.append(search(day,source,opening)[0])
 		targets.append(times)
 
 # First element is the delivered mask. Remaining entries run from
@@ -133,17 +144,18 @@ func search(day: int,source: int,start: Array) -> Array:
 	return [-1,-1]
 
 func pack() -> Array:
-	return [supplier,best,job,state,runs,last,gift,plan,direct,brakes]
+	return [supplier,best,job,state,runs,last,gift,plan,direct,brakes,patron]
 
 func restore(c,data):
-	if 0 in c.coach.best or not data is Array or data.size() not in [6,7,8,9,10]: return
+	if 0 in c.coach.best or not data is Array or data.size() not in range(6,12): return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=6: return
-	prepare(c,data.size()>=9 and data[8] is int and data[8] in range(3) and c.built.count(data[8])==6)
+	prepare(c,data.size()>=9 and data[8] is int and data[8] in range(3) and c.built.count(data[8])==6,
+		data.size()==11 and data[10] is int and c.contract and data[10]==c.Contract.supplier(c))
 	for i in 6:
 		var n = data[1][i]
 		if not n is int or n<0 or (n and n<targets[data[0]][i]): return
 	supplier = data[0]
-	if data.size()==10 and data[9] is int and data[9] in range(8): brakes = data[9]
+	if data.size()>=10 and data[9] is int and data[9] in range(8): brakes = data[9]
 	best = data[1].duplicate()
 	if data[5] is int and data[5] in range(6) and best[data[5]]: last = data[5]
 	if not data[2] is int or data[2] not in range(6): return
@@ -166,7 +178,7 @@ func begin(index: int):
 	editing = false
 	gift = false
 	runs = 0
-	state = [0]
+	state = opening.duplicate() if job>=0 else [0]
 	pending = -1
 	hint = -1
 
@@ -263,6 +275,7 @@ func page(ui):
 		ui.copy("Finish all six Last Coach evenings and return from active services first.")
 	else:
 		prepare(c)
+		if patron>=0 and job<0: ui.label(ui.sheet,pledge(c),17,ui.GREEN,true)
 		if supplier<0:
 			ui.copy("Choose a permanent warehouse. It sends a free crate after each of the first two deliveries. Each market you finish adds $1 to freight from that town.")
 			ui.copy("Two works let a local collect two crates. Five works give three. Compare the fewest trains needed for each market on your railway.")
