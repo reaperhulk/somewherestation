@@ -300,6 +300,9 @@ func line_button(ui,row,line: int):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
+	if c.shift.shop.on_line(c,line):
+		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+" + store")
+		b.tooltip_text += "\nCompany store    /    "+c.shift.shop.benefit(c,c.shift.shop.owner)
 	if c.shift.next(c)==line:
 		b.text = "◆    "+b.text
 		b.tooltip_text += "\n"+c.shift.hint(c)

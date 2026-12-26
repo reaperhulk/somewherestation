@@ -2,6 +2,7 @@ extends RefCounted
 
 # A ticket belongs to one building interval. Only actual arrivals advance
 # it, so a changed junction or an unrelated booking leaves the wagon waiting.
+var shop := preload("res://company_store.gd").new()
 var ticket := -1
 var step := 0
 var deck := preload("res://wagon_deck.gd").new()
@@ -21,6 +22,7 @@ func occasion(c) -> String:
 	return "all six evenings" if c.built.size()==8 else c.markets.DAYS[c.built.size()+4]
 
 func clear():
+	shop.diverted = false
 	deck.moves.clear()
 	ticket = -1
 	step = 0
@@ -49,15 +51,18 @@ func load_for(c,sites: Array,choice: int) -> Array:
 
 func next(c) -> int:
 	if ticket<0 or step>=2 or c.built.size() not in range(2,9): return -1
+	if step==1 and shop.diverted: return shop.line(c,ticket)
 	return run(c,c.built,ticket)[step]
 
 func payload(c) -> Array:
 	var load := load_for(c,c.built,ticket)
+	if shop.cost(c): load[shop.goods(c,ticket)] -= 1
 	var prize := deck.reward()
 	if prize>=0: load[prize] += 2
 	return load
 
 func apply(c,line: int,gain: Array):
+	shop.apply(c,line,gain)
 	if step!=1 or line!=next(c): return
 	var extra := payload(c)
 	for i in 3: gain[i] += extra[i]
@@ -67,6 +72,7 @@ func arrive(c,line: int,notes: Array):
 	step += 1
 	if step==1: notes.append("Founders’ wagon loaded    •    Take "+c.NAMES[next(c)]+" before building.")
 	else:
+		shop.arrive(c,notes)
 		notes.append("Founders’ wagon delivered    •    +"+c.quantities(payload(c)))
 		var t := deck.reward()
 		if t>=0:
@@ -81,6 +87,7 @@ func title(c) -> String:
 	return "Load" if step==0 else "Deliver"
 
 func hint(c) -> String:
+	if shop.diverted and shop.owner<0: return "Open the only store    •    Council → F → R to undo"
 	if step==0: return "Load the founders’ wagon"
 	return ("Packed wagon    •    +" if deck.reward()>=0 else "Council → F → P    •    Pack    /    +")+c.quantities(payload(c))
 
@@ -98,6 +105,7 @@ func select(ui,choice: int):
 func key(ui,code: int):
 	if code==KEY_ESCAPE: ui.open("council")
 	elif code==KEY_D: drive(ui)
+	elif code==KEY_R: shop.toggle(ui)
 	elif code==KEY_P and step==1: ui.open("wagon_deck")
 	elif code in [KEY_1,KEY_2]: select(ui,code-KEY_1)
 	elif code==KEY_X and ticket>=0 and not step:
@@ -132,7 +140,7 @@ func page(ui):
 			ui.button(ui.sheet,"%d    Plan "%(i+1)+c.name_for(town)+" in "+c.NAMES[town]+"    /    "+name,select.bind(ui,i),ui.RED if town==c.goal() else ui.GREEN)
 			ui.label(ui.sheet,"Trade    •    "+c.Bids.terms(pair),16,ui.INK,true)
 			for j in 2: ui.label(ui.sheet,itinerary(c,pair,j),16,ui.GREEN)
-			ui.label(ui.sheet,c.water.promise(pair),16,ui.INK,true)
+			ui.label(ui.sheet,c.water.promise(pair)+"    /    Store on "+("a local" if town==sites[0] else "a home through line"),16,ui.INK,true)
 	else:
 		var guild: bool = sites[0]==sites[1]
 		ui.heading(("Guild" if guild else "Co-op")+" shift    /    Work %d of 9"%(sites.size()+1))
@@ -141,8 +149,14 @@ func page(ui):
 		ui.label(ui.sheet,"Building    /    "+c.name_for(c.goal())+"    •    "+("Need "+c.quantities(c.missing(c.goal())) if c.missing(c.goal()).max() else "Supplies ready"),17,ui.INK,true)
 		for i in 2:
 			var label: String = ("Closed" if step else "Reserve") if ticket!=i else ["Reserved","Loaded","Delivered"][step]
-			var b = ui.button(ui.sheet,"%d    "%(i+1)+label+"    /    "+itinerary(c,sites,i),select.bind(ui,i),ui.RED if ticket==i else ui.GREEN)
+			var text := "%d    "%(i+1)+label+"    /    "+itinerary(c,sites,i)
+			if step and ticket==i and shop.diverted:
+				text = label+"    /    "+c.NAMES[run(c,sites,i)[0]]+" → "+c.NAMES[shop.line(c,i)]+"    •    Store delivery"
+			elif not step and shop.eligible(c,i):
+				text += "\nOptional store    /    "+shop.benefit(c,i)
+			var b = ui.button(ui.sheet,text,select.bind(ui,i),ui.RED if ticket==i else ui.GREEN)
 			b.disabled = step>0
+		shop.page(ui,c)
 		if step==2: ui.copy("The crew has finished this shift. Open the next work to fund another shift, through work eight.")
 		else:
 			var second: int = c.home if guild else sites[1]

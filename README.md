@@ -453,6 +453,19 @@ Gold at the final stop adds one more unit of the supply shown in the wagon view.
 
 Run `godot --headless -s tests/founders_shift.gd -- --integration` to check both choices at seven construction stages across all 192 orders. The test also drives both kinds of shift and reloads after pickup and delivery.
 
+#### Open a company store
+
+Each railway can open **one permanent store** between works two and nine. Compare the two locations under **Council → F** before you reserve a shift. After pickup, press **R** to change the delivery train. The new route leaves one unit of the wagon’s extra load at the store. Compare the [two deliveries](docs/store-offer-0.jpg) and check what the next work will still need. **R** switches back. **D** drives the selected train.
+
+The choice becomes permanent when the train delivers the wagon. Detours keep it loaded. You can also finish the shift normally and choose a store on a later shift.
+
+* A [Red Bluff guild](docs/store-options-0.jpg) can replace the Valley Limited with the Cottonwood local. Leave one hand to get an extra hand on every later Cottonwood local during construction. The other shift opens a store on the Silver Bend local instead, earning extra food.
+* A [Red Bluff and Silver Bend co-op](docs/store-options-2.jpg) with Cottonwood as home can start in Red Bluff and [deliver on the Orchard Flyer](docs/store-route-2.jpg). Leave one food to get extra food on later Flyers. Reverse the pickup order to put the store on the Valley Limited.
+
+On [later shifts](docs/store-return-2.jpg) with the same reservation, **R** lets you take the store route with the full wagon. The extra supply ends at the ninth opening. The store keeps earning **$3** on ordinary passenger and freight bookings for that route, in either order, including after construction.
+
+Run `godot --headless -s tests/company_store.gd -- --integration` to compare all 192 construction paths and both reservations. Starting with empty stores after work two and the fair open, the test runs one shift, then follows depot suggestions through work nine. Diverting that shift to open a store changed the train count in 295 of 384 comparisons, ranging from six fewer trains to five more. The two store itineraries finished in different numbers of trains on 157 paths. These are suggested routes, not optimal solutions.
+
 #### Pack the founders’ wagon
 
 After the pickup, open **Council → F → P** for an optional [packing job](docs/wagon-offer.jpg). You have five loads, four squares each. Rails are straight, fruit racks form a T and passenger benches form an L. The four crossed squares are occupied. **Cover the brass star with the load you want two more units of**, then fill the entire deck. You receive the bonus on delivery.

@@ -352,6 +352,10 @@ func room_pay(passenger: int, freight: int) -> int:
 
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	if council.shift.shop.owner>=0 and district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3):
+		if council.shift.shop.on_line(council,council.MASK.find((1<<passenger)|(1<<freight))):
+			tickets += 3
+			if receipt!=null: receipt["Company store"] = 3
 	if council.home==1 and district.pledge<0 and album.selected<0:
 		var ribbon := council.market.fare(passenger)
 		tickets += ribbon
@@ -858,6 +862,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.peddler.used or council.peddler.collected: data.set_value("station","peddler",council.peddler.pack(council))
 		if council.shift.passes.max()>=0: data.set_value("station","founders_passes",council.shift.passes)
 		if council.shift.step==1 and council.shift.deck.moves: data.set_value("station","wagon_deck",council.shift.deck.moves)
+		var shop = council.shift.shop
+		if shop.owner>=0 or shop.diverted: data.set_value("station","company_store",[shop.owner,shop.opened,shop.diverted])
 		if council.shift.ticket>=0: data.set_value("station","founders_shift",[council.built.size(),council.shift.ticket,council.shift.step])
 		if council.sites: data.set_value("station","works_plan",council.sites)
 		if council.winter.volunteer>=0: data.set_value("station","volunteer_town",council.winter.volunteer)
@@ -1287,6 +1293,7 @@ func try_restore(path: String) -> int:
 	council.peddler.restore(council,data.get_value("station","peddler",[]))
 	council.cable.restore(council,data.get_value("station","mesa_freight",[]))
 	council.shift.restore(council,data.get_value("station","founders_shift",[]))
+	council.shift.shop.restore(council,data.get_value("station","company_store",[]))
 	council.shift.restore_passes(council,data.get_value("station","founders_passes",[]))
 	council.shift.deck.restore(council,data.get_value("station","wagon_deck",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))

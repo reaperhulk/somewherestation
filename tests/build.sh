@@ -61,6 +61,7 @@ run_suite works_bids "Works bids" -- --integration
 run_suite bid_pin "Pinned bill" -- --integration
 run_suite barter "Barter" -- --integration
 run_suite founders_shift "Founders shift" -- --integration
+run_suite company_store "Company store" -- --integration
 run_suite shift_car "Shift car" -- --integration
 run_suite wagon_deck "Wagon deck" -- --integration
 run_suite peddler "Peddler" -- --integration
