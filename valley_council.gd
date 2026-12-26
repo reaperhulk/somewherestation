@@ -349,6 +349,8 @@ func suggestions(s) -> Array:
 	var ranks := []
 	for i in 6: ranks.append(score(s,i))
 	var preferred := ranks.find(ranks.max())
+	if plans.target>=0 and plans.partner>=0 and plans.host<0:
+		preferred = plans.route_to(plans.target).front()
 	if opening: preferred = opening.front()
 	if home==1 and market.plan: preferred = market.plan.front()
 	if home==2 and troupe.road.plan:

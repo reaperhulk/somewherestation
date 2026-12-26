@@ -2220,6 +2220,15 @@ func _unhandled_input(event):
 				const Year = preload("res://railway_year.gd")
 				if Year.unlocked(service.council)[index]: desk.open(Year.PAGES[index])
 				return
+			if desk.page=="town_plans" and event.keycode==KEY_F and service.council.plans.partner<0 and service.council.built.size()<9:
+				service.council.plans.choices.begin(desk)
+				return
+			if desk.page=="freight_choices":
+				service.council.plans.choices.key(desk,event.keycode)
+				return
+			if desk.page=="exchange" and event.keycode==KEY_P:
+				service.council.plans.change_target(desk)
+				return
 			if desk.page in ["exchange","winter"] and event.keycode==KEY_W and service.council.plans.partner>=0 and service.council.winter.job<0 and not service.council.winter.supplied:
 				desk.open("clock_study")
 				return

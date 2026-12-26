@@ -14,6 +14,9 @@ const ROUTES := [
 	"Crew    /    Silver Bend alone, then two stops via the Bend"
 ]
 const GOODS := ["iron","apples","the crew"]
+var choices := preload("res://freight_choices.gd").new()
+var target := -1
+var pending := -1
 var focus := -1
 var partner := -1
 var loaded := false
@@ -58,18 +61,33 @@ const REPLIES := [
 
 func restore(s,data):
 	read_waybills(s.charter)
-	if not data is Array or data.size() not in [3,4] or s.day<2: return
+	if not data is Array or data.size() not in [3,4,5] or s.day<2: return
 	if not data[0] is int or not data[1] is int or not data[2] is bool: return
 	if data[0] in range(3) and s.stamps[data[0]]<3: focus = data[0]
 	if data[1] in range(3) and s.stamps[data[1]]==3:
 		partner = data[1]
 		loaded = data[2] and s.council.home>=0 and s.council.built.size()<9
 
-		if data.size()==4 and s.council.home>=0 and s.integers(data[3],3,0):
+		if data.size()>=4 and s.council.home>=0 and s.integers(data[3],3,0):
 			var counts: Array = data[3]
 			if counts[partner]==0 and counts.max()<=2 and counts.count(2)<=1 and counts[0]+counts[1]+counts[2]<s.day:
 				visits = counts.duplicate()
 				host = visits.find(2)
+
+	var source := partner if partner>=0 else focus
+	if data.size()==5 and source>=0 and data[4] is int and data[4] in range(3) and data[4]!=source and host<0 and s.council.built.size()<9:
+		target = data[4]
+
+func route_to(town: int) -> Array:
+	if partner<0 or town<0 or town==partner or host>=0: return []
+	var route := []
+	var drop := town+4 if partner==2 else town
+	for delivery in range(visits[town],2):
+		if delivery==visits[town]:
+			if not loaded: route.append(LOAD[partner][0])
+		elif not reloads(town): route.append(LOAD[partner][0])
+		route.append(drop)
+	return route
 
 func complete(s,town: int,notes: Array):
 	if focus!=town or s.stamps[town]!=3: return
@@ -82,6 +100,7 @@ func choose(ui,i: int):
 	var s = ui.s
 	if s.stamps[i]<3:
 		focus = -1 if i==focus else i
+		target = -1
 	else: return
 	ui.close()
 	ui.game.store_progress()
@@ -90,6 +109,7 @@ func hire(ui,i: int):
 	var s = ui.s
 	if partner>=0 or s.stamps.min()!=3 or s.funds<PRICE: return
 	s.funds -= PRICE
+	target = pending
 	partner = i
 	ui.close()
 	ui.game.store_progress()
@@ -114,7 +134,9 @@ func arrive(c,line: int,notes: Array):
 		if loaded: notes.append(c.NAMES[town]+" reloaded the spare bay. Deliver again to win the clock here, or take the load to the other town.")
 		if host<0:
 			visits[town] += 1
-			if visits[town]==2: host = town
+			if visits[town]==2:
+				host = town
+				target = -1
 			notes.append(NOTES[partner][town] if host<0 else REPLIES[partner][town])
 		notes.append("Freight exchange with "+c.NAMES[town]+"    /    +2 "+c.GOODS[partner]+" and +2 "+c.GOODS[town])
 	elif not loaded and picks_up(line):
@@ -161,6 +183,7 @@ func page(ui):
 		if c.built.size()<9 and (partner==i or (partner<0 and (hiring or n<3))):
 			next += "\n"+ROUTES[i]
 			if host<0 and neighbors(c,i): next += "\nFree first reload at "+neighbors(c,i)
+		if target>=0 and i in [partner,focus]: action += "    ★ "+s.TOWNS[target]
 		var callback := confirm.bind(ui,i) if hiring else choose.bind(ui,i)
 		var clock: bool = partner==i and (s.celebrated or Guide.Early.active(s)) and c.home>=0 and (host>=0 or c.built.size()<9)
 		if clock:
@@ -175,9 +198,14 @@ func page(ui):
 		photo.atlas = load("res://art/home_"+Guide.PHOTOS[i]+".jpg")
 		photo.region = Guide.CROPS[i]
 		b.icon = photo
-	ui.button(ui.sheet,"Back to the railway",ui.close,ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if partner<0 and c.built.size()<9:
+		ui.button(footer,"F    Compare partners and clock towns",choices.begin.bind(ui)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Back to the railway",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-func confirm(ui,i: int):
+func confirm(ui,i: int,town := -1):
+	pending = town
 	candidate = i
 	ui.open("freight_contract")
 
@@ -185,6 +213,7 @@ func contract(ui):
 	var i := candidate
 	ui.heading("Sign with "+ui.s.TOWNS[i]+"?")
 	ui.copy("This permanent partner shunts its siding free in winter. Only freight for "+ui.s.TOWNS[i]+" with passengers for another town earns the extra $%d."%FEE)
+	if pending>=0: ui.copy("Aim for the clock in "+ui.s.TOWNS[pending]+". Your deliveries decide the winner.")
 	if neighbors(ui.s.council,i):
 		ui.copy("Before the clock is won, your first delivery to "+neighbors(ui.s.council,i)+" reloads the spare bay for free.")
 	ui.button(ui.sheet,"Sign permanently    /    $%d"%PRICE,hire.bind(ui,i),ui.RED).disabled = ui.s.funds<PRICE
@@ -194,13 +223,25 @@ func forecast(c,town: int) -> Array:
 	# Keep all booked orders, engine qualifications and the transfer yard.
 	# Only the two towns sharing the post clock change.
 	var v = preload("res://works_plan.gd").new().projected(c)
+	return schedule(v,town)
+
+func schedule(v,town: int) -> Array:
+	var original: int = v.plans.host
 	v.plans.host = town
 	var t = v.tour.get_script().new()
 	t.linked = v.tour.linked.duplicate()
 	t.prepare(v)
+	v.plans.host = original
 	var regular: int = t.remaining([0,0])
 	t.select_schedule(true)
 	return [regular,t.remaining([0,0])]
+
+func change_target(ui):
+	if partner<0 or host>=0 or ui.s.council.built.size()>=9: return
+	var options := [-1,(partner+1)%3,(partner+2)%3]
+	target = options[(options.find(target)+1)%3]
+	ui.game.store_progress()
+	ui.open("exchange")
 
 func journal(ui):
 	var c = ui.s.council
@@ -225,6 +266,9 @@ func journal(ui):
 			if visits[town]: ui.copy(NOTES[partner][town])
 			elif reloads(town): ui.copy(c.NAMES[line]+"    •    Free reload. Repeat this train to win or deliver elsewhere.")
 			else: ui.copy("Deliver on the "+c.NAMES[line]+" service.")
+	if host<0 and c.built.size()<9:
+		var aim := "No town pinned" if target<0 else "%s    •    %d trains left"%[c.NAMES[target],route_to(target).size()]
+		ui.button(ui.sheet,"P    Change clock plan    /    "+aim,change_target.bind(ui),ui.INK)
 	if c.winter.job<0 and not c.winter.supplied:
 		ui.button(ui.sheet,"W    Compare winter trains and save a delivery order",ui.open.bind("clock_study"),ui.INK)
 	if c.built.size()<9:
@@ -237,6 +281,7 @@ func journal(ui):
 				if reloads(town): action += " + free reload"
 			var lock: String = Guide.Early.blocked(ui.s,line) if Guide.Early.active(ui.s) else ""
 			if lock: action = c.NAMES[line]+"    /    "+lock
+			if target>=0 and line==route_to(target).front(): action += "    ★"
 			ui.button(ui.sheet,action,drive.bind(ui,line)).disabled = not lock.is_empty()
 	ui.button(ui.sheet,"Back to town plans",ui.open.bind("town_plans"),ui.INK)
 

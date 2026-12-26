@@ -25,6 +25,7 @@ run_suite chapters Chapter -- --integration
 run_suite town_plans "Town plans" -- --integration
 run_suite exchange Exchange -- --integration
 run_suite clock_reload "Clock reload" -- --integration
+run_suite freight_choices "Freight choices" -- --integration
 run_suite council Council -- --integration
 run_suite works_bids "Works bids" -- --integration
 run_suite landmarks Landmarks -- --integration

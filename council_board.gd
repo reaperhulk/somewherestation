@@ -432,6 +432,10 @@ func sync(ui):
 					tip = road.describe(c,road.sheds,road.plan.front())
 				if c.first.bonus(c,line).max(): tip = c.first.TITLES[c.built[0]]+"    •    Includes "+c.quantities(c.first.bonus(c,line))
 				if c.yard.collects(c,line): tip = "Collect the wagon from "+c.NAMES[c.yard.origin]
+				if c.plans.target>=0 and c.plans.partner>=0 and c.built.size()<9 and not (c.opening or c.market.plan or road.plan):
+					var pinned: Array = c.plans.route_to(c.plans.target)
+					if pinned and line==pinned.front():
+						tip = "★ Clock in "+c.NAMES[c.plans.target]+"    •    %d left"%pinned.size()
 				captions.append("Drive "+c.NAMES[line]+"    /    "+gain+"\n"+cargo(s,line)+"\n"+tip)
 			# Keep a train available, but offer the funded work before another haul.
 			if ready(c,s) and not c.market.plan and not c.troupe.road.plan:
