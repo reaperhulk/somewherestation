@@ -156,6 +156,9 @@ func page(ui):
 				pick.tooltip_text += "\nSpring pass    •    "+("Two "+c.NAMES[town]+" groups share a seat." if town==c.built[0] else c.NAMES[c.built[0]]+" and "+c.NAMES[town]+" groups share a seat.")
 				var backhaul: String = "Two crates from the town you skip. All six freight bonuses go to "+c.NAMES[town] if town==c.built[0] else "A crate from each partner, in building order. Partners split six freight bonuses"
 				pick.tooltip_text += "\nFounders’ Week    •    "+backhaul+"."
+			if n==1 and c.built.size()<8:
+				pick.tooltip_text += "\nJ → R    Open a two-train trade circuit. Spend "+c.peddler.supply(c,town)+" for up to 2 supplies at the first stop and 3 at the second."
+			if c.peddler.waiting.max()>=0: pick.tooltip_text += "\nOpening this work ends all unfinished trade circuits."
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if Early.active(s): Early.board(ui)
 		elif not s.celebrated: ui.copy("Ride the first night train to open construction.")
@@ -189,7 +192,9 @@ func page(ui):
 		ui.button(back,"G    "+title,ui.open.bind("supply_contract"),ui.RED if c.Contract.can_sign(c) else ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if c.built.size() in range(1,9):
 			ui.button(back,"F    "+c.shift.title(c),ui.open.bind("founders_shift"),ui.RED if c.shift.step==1 else ui.INK)
-		if c.peddler.towns(c): ui.button(back,"J    Peddler trains",ui.open.bind("peddler"),ui.GREEN)
+		if c.peddler.towns(c):
+			var waiting: int = 3-c.peddler.waiting.count(-1)
+			ui.button(back,"J    Peddler trains"+("    /    %d waiting"%waiting if waiting else ""),ui.open.bind("peddler"),ui.RED if waiting else ui.GREEN)
 		ui.button(back,"Back to the railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else: ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
 

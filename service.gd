@@ -847,7 +847,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		var links = council.connections
 		if links.number>1 or links.history or links.plan: data.set_value("station","mesa_connections",links.pack())
 		if council.cable.job>=0 or council.cable.best.max(): data.set_value("station","mesa_freight",council.cable.pack())
-		if council.peddler.used or council.peddler.collected: data.set_value("station","peddler",[council.built.size(),council.peddler.used,council.peddler.collected])
+		if council.peddler.used or council.peddler.collected: data.set_value("station","peddler",council.peddler.pack(council))
 		if council.shift.passes.max()>=0: data.set_value("station","founders_passes",council.shift.passes)
 		if council.shift.step==1 and council.shift.deck.moves: data.set_value("station","wagon_deck",council.shift.deck.moves)
 		if council.shift.ticket>=0: data.set_value("station","founders_shift",[council.built.size(),council.shift.ticket,council.shift.step])

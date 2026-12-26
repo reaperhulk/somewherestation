@@ -1221,7 +1221,7 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 			source = "Guild" if partners[0]==partners[1] else "Co-op"
 	if trade>=0:
 		extra = extra.duplicate() if extra else [0,0,0]
-		extra[trade%3] += service.council.peddler.amount(service.council,trade/3)
+		extra[trade%3] += service.council.peddler.load_count
 		if town<0:
 			town = trade%3
 			amount = 0
@@ -2558,7 +2558,7 @@ func _unhandled_input(event):
 			elif not event.alt_pressed and event.keycode==KEY_X: mesa_line.release_job(desk)
 			elif not event.alt_pressed: mesa_line.take_car(desk,event.keycode-KEY_1)
 			return
-		if desk.page=="peddler" and not event.alt_pressed and not event.is_command_or_control_pressed():
+		if desk.page in ["peddler","trade_circuit"] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			service.council.peddler.keypress(desk,event.keycode)
 			return
 		if desk.page=="wagon_deck" and not event.alt_pressed and not event.is_command_or_control_pressed():

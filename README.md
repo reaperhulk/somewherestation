@@ -355,6 +355,16 @@ Press **W** in the cab to watch the wagon. The arrow points from the sending tow
 
 Run `godot --headless -s tests/peddler.gd -- --integration` for all six directed trades, the building forecast, a diversion, a shared transfer and save recovery.
 
+#### Trade circuits
+
+A town with two works can spend its peddler turn on a two-train circuit. Press **J → R** in Council before starting a direct trade. Choose the order of the two neighbours. The [circuit board](docs/circuit-six.jpg) shows the extra loads at both stops and the shortage after the next train. Hover to check its total cargo. Each trip earns its ordinary supplies as well.
+
+For example, after two Red Bluff works, [start with Cottonwood](docs/circuit-first.jpg). Spend one iron on the Valley Limited for one extra food. If Cottonwood has two works, its siding sends two food. Go back to **J → R** and run the Orchard Flyer to [bring three extra hands](docs/circuit-return.jpg) from Silver Bend. The second train costs no further supplies. Reverse the order to get the larger food shipment instead.
+
+A circuit uses only its sponsor’s turn. You can have [several circuits waiting](docs/circuit-waiting.jpg). Changing the points away from the booked route keeps that leg available. Saving keeps your places. Check the red Peddler trains button before opening the next work, which clears unfinished circuits and renews the turns. Direct trades still bring the full bonus on the first train.
+
+Run `godot --headless -s tests/trade_circuit.gd -- --integration`. Across 192 building orders, start each comparison with two of each supply and use the same two routes for both options. Direct trade left a smaller total shortage after one train in 2,016 of 4,284 cases. The circuit led in 222 and the rest tied. After both trains the circuit led in 4,185 cases. Reversing the two neighbours changed the remaining shortage in 1,302 of 2,142 pairs. These comparisons use ordinary supply yields without extra driving rewards or other trades.
+
 ### Founders’ shifts
 
 After opening the first work, press **F** in [Council](docs/shift-council.jpg) to [compare the two possible agreements](docs/shift-compare.jpg). Pick **1** or **2** to change the planned site. You can still switch until you build it. The agreement determines which freight jobs you can run for the rest of construction.
