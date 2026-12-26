@@ -255,6 +255,16 @@ Press **W** to ride the [empty flatcar](docs/return-empty.jpg) and **W** again t
 
 This saves the first collection trip. Your delivery earns two supplies from each town and one of the two visits needed for its post clock. If you linked the two towns earlier, the free reload still applies.
 
+#### Choose the first clock delivery
+
+While the car is loaded and the station is below level four, **Shift 5** opens **Deliver**. Press **1** or **2** to compare the clock towns. Two deliveries to the same town win its post clock. A free reload lets you repeat the route immediately or take the second load elsewhere.
+
+Before founding, use **3**, **4** or **5** to try a [home for that delivery](docs/delivery-homes.jpg). Each row shows the supply gain and the home’s next opportunity. In this example the Orchard Flyer can carry Silver Bend’s crew to Cottonwood today with an Orchard road home. The other homes can start that route after the night train. A road built on the ranch opening can also unlock the Flyer early.
+
+The [home preview](docs/delivery-plan.jpg) starts with the selected delivery on the ticket. Add trains, undo a choice or leave without spending the load. **Confirm permanent home** commits the home and saves the plan. You can still revise the tickets.
+
+After founding, open **Shift 5**, choose a destination and press **Return** to [drive the delivery](docs/delivery-train.jpg). A different departure clears any remaining morning tickets. A closed route shows what needs to open first. After the night train, use Town plans and select the freight partner to visit the post clock journal.
+
 Run `godot --headless -s tests/return_car.gd -- --integration` to check all three loads, braking, a missed stop and removal at the depot.
 
 Run `godot --headless -s tests/freight_offer.gd -- --integration` to check direct orders, split deliveries and roadside offers at the four opening station levels. The driving test saves between the two pickups and checks the contract after the second stop.

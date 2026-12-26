@@ -2273,6 +2273,9 @@ func _unhandled_input(event):
 		if desk.page=="" and event.shift_pressed and event.keycode==KEY_5 and desk.chapter.offer_button.is_visible_in_tree():
 			desk.chapter.offer.open(desk)
 			return
+		if desk.page=="clock_delivery" and not event.is_command_or_control_pressed():
+			desk.chapter.offer.delivery.key(desk,event.keycode)
+			return
 		if desk.page=="freight_offer":
 			if event.keycode==KEY_ESCAPE: desk.close()
 			elif event.keycode in [KEY_ENTER,KEY_KP_ENTER]: desk.chapter.offer.drive(desk)

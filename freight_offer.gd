@@ -3,6 +3,7 @@ extends RefCounted
 # A priority normally moves the town's direct train to the front. Capture
 # the actual ticket first so a split delivery can still earn the contract.
 const Flags = preload("res://flag_stops.gd")
+var delivery := preload("res://clock_delivery.gd").new()
 var options := []
 var selected := -1
 
@@ -36,6 +37,9 @@ func collect(chapter):
 
 func open(ui):
 	if ui.page or not ui.chapter.offer_button.is_visible_in_tree(): return
+	if delivery.available(ui.s):
+		delivery.open(ui)
+		return
 	collect(ui.chapter)
 	if not options: return
 	selected = -1

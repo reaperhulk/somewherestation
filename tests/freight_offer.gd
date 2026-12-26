@@ -214,7 +214,7 @@ func run():
 	await capture("return-aboard")
 	case_key(KEY_ESCAPE)
 	game._process(35.)
-	assert(not h.offer_button.visible)
+	assert(h.offer_button.visible and "Deliver" in h.offer_button.text)
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()

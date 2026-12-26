@@ -69,6 +69,7 @@ run_suite relief_run "Relief run" -- --integration
 run_suite town_plans "Town plans" -- --integration
 run_suite freight_offer "Freight offer" -- --integration
 run_suite return_car "Return car" -- --integration
+run_suite clock_delivery "Clock delivery" -- --integration
 run_suite exchange Exchange -- --integration
 run_suite clock_reload "Clock reload" -- --integration
 run_suite freight_choices "Freight choices" -- --integration

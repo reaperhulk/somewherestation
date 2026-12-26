@@ -144,7 +144,14 @@ func starts_page(ui):
 		ui.button(row,"T    After night" if today else "T    Today",start_key.bind(ui,KEY_T),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Esc    Compare homes",start_key.bind(ui,KEY_ESCAPE),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-func open(ui,i: int):
+func opening_delivery(s,base: int,line: int):
+	town = base
+	today = Early.platform(s,line,base).is_empty()
+	target = (town+1)%3
+	if s.council.plans.pinned_home()==town: target = s.council.plans.bay_draft[1]
+	route = [line]
+
+func open(ui,i: int,line := -1):
 	comparing = false
 	town = i
 	today = ui.s.level<4 and not ui.s.celebrated
@@ -158,6 +165,7 @@ func open(ui,i: int):
 		sites = plans.bay_draft.slice(1)
 		target = sites.front()
 	route.clear()
+	if line>=0: opening_delivery(ui.s,i,line)
 	ui.open("home_preview")
 
 func replan(ui):
