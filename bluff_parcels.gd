@@ -37,6 +37,18 @@ static func gifts(rows: Array, town: int) -> Array:
 static func hosts(rows: Array, town: int) -> bool:
 	return gifts(rows,town).size()>=3
 
+const RELAYS := ["","School satchel","Miners’ coach"]
+const RULES := ["","Red Bluff passengers carry parcels to the freight town.","Passengers take parcels home alongside Red Bluff freight."]
+
+static func relay(rows: Array) -> int:
+	if rows.size()>=3:
+		for town in [1,2]:
+			if hosts(rows,town): return town
+	return 0
+
+static func relay_key(host: int, town: int) -> int:
+	return town if host==1 else town*3
+
 func supper(s) -> String:
 	for town in [1,2]:
 		if hosts(ledger,town):
@@ -59,8 +71,14 @@ func offered(s, i: int) -> bool:
 
 func direct(s, i: int, town: int, notes: Array):
 	if not offered(s,i) or town not in [1,2] or stamp(i,town) or s.manifest[0]!=COURIERS[i]: return
+	var previous := relay(ledger)
 	ledger.append([i,s.day,s.day,town])
 	notes.append("Paper route    •    "+GOODS[i]+" to "+s.TOWNS[town]+"    /    Reply for "+s.bluff_street.OWNERS[i])
+	announce(s,previous,town,notes)
+
+func announce(s,previous: int,town: int,notes: Array):
+	if not previous and relay(ledger):
+		notes.append(s.TOWNS[town]+" hosts supper    /    "+RELAYS[town]+"    •    "+RULES[town])
 
 func latest(day: int) -> int:
 	if ledger.is_empty(): return -1
@@ -111,7 +129,10 @@ func restore(s, data: Variant):
 			previous = s.day
 		else:
 			if town not in [1,2] or row[2]<row[1] or row[2]>=s.day or i*3+town in seen: return
-			if not consistent(s,row[2],COURIERS[i]*3+town): return
+			if not consistent(s,row[2],COURIERS[i]*3+town):
+				# Only earlier gifts can open a relay. Handcar runs have fixed tickets.
+				var host := relay(prefix)
+				if same_day or not host or not consistent(s,row[2],relay_key(host,town)): return
 			seen.append(i*3+town)
 			previous = row[2]
 		prefix.append(row)
@@ -125,11 +146,20 @@ func pickup(s) -> int:
 	var i: int = s.bluff_street.TRAINS.find(s.manifest[0]*3+s.manifest[1])
 	return i if i>=0 and not full(i) else -1
 
-func dropoff(s) -> int:
+func destination(s, p: int, f: int) -> int:
 	var i := waiting()
-	if i<0 or not available(s) or s.manifest[0]!=COURIERS[i]: return -1
-	var town: int = s.manifest[1]
-	return i if town in [1,2] and not stamp(i,town) else -1
+	if i<0 or not available(s): return -1
+	var town := -1
+	if p==COURIERS[i] and f in [1,2]:
+		town = f
+	elif p==0 and f in [1,2] and relay(ledger)==1:
+		town = f
+	elif f==0 and p in [1,2] and relay(ledger)==2:
+		town = p
+	return town if town>0 and not stamp(i,town) else -1
+
+func dropoff(s) -> int:
+	return waiting() if destination(s,s.manifest[0],s.manifest[1])>0 else -1
 
 func dispatch(s, west: bool, notes: Array):
 	if west:
@@ -138,12 +168,15 @@ func dispatch(s, west: bool, notes: Array):
 			ledger.append([shop,s.day,0,0])
 			notes.append("Back from Red Bluff    •    "+GOODS[shop]+"    /    Choose a town under 6")
 		return
-	var i := dropoff(s)
-	if i<0: return
-	var town: int = s.manifest[1]
+	var town := destination(s,s.manifest[0],s.manifest[1])
+	if town<0: return
+	var i := waiting()
+	var previous := relay(ledger)
 	ledger.back()[2] = s.day
 	ledger.back()[3] = town
 	notes.append(GOODS[i]+" to "+s.TOWNS[town]+"    •    Reply for "+s.bluff_street.OWNERS[i]+"    /    %d of 10"%total())
+
+	announce(s,previous,town,notes)
 
 func caption(s) -> String:
 	if waiting()>=0: return GOODS[waiting()]+"    /    Choose a town"
@@ -169,21 +202,23 @@ func page(ui):
 		ui.copy("Deliver the newspaper to collect one parcel per shop. Open all five shops to collect more on western trains.")
 	elif not available(s) and total()<10: ui.copy("Finish the donation or photograph before sending a parcel.")
 	if held>=0:
-		ui.copy("%s sent %s on day %d. Book passengers for %s to carry them. Choose the freight town below, fill the tender and depart with 4. Other trains leave the parcel here."%[street.OWNERS[held],GOODS[held].to_lower(),ledger.back()[1],s.TOWNS[COURIERS[held]]])
-		if not stamp(held,1) and not stamp(held,2):
-			var hosts_next := []
+		var host := relay(ledger)
+		ui.copy("%s sent %s on day %d. Choose a ticket, fill the tender and press 4. The usual courier rides with %s passengers."%[street.OWNERS[held],GOODS[held].to_lower(),ledger.back()[1],s.TOWNS[COURIERS[held]]])
+		if host:
+			ui.copy(RELAYS[host]+"    •    "+RULES[host])
+		elif not stamp(held,1) and not stamp(held,2):
 			for town in [1,2]:
-				if gifts(ledger,town).size()==2: hosts_next.append(s.TOWNS[town])
-			if hosts_next:
-				ui.copy("Send this gift to "+" or ".join(hosts_next)+" to make that town the supper host. Its handcar can carry second parcels.")
+				if gifts(ledger,town).size()==2:
+					ui.copy("Send this gift to "+s.TOWNS[town]+" to unlock "+RELAYS[town]+". "+RULES[town])
 		for town in [1,2]:
-			var key: int = COURIERS[held]*3+town
 			if stamp(held,town):
 				ui.button(ui.sheet,s.TOWNS[town]+"    /    Read reply",street.read.bind(ui,held))
-			elif s.done==7 and s.manifest==[COURIERS[held],town] and available(s):
-				ui.button(ui.sheet,s.TOWNS[town]+"    /    Ready for 4",ui.close,ui.RED)
-			else:
-				ui.button(ui.sheet,s.TOWNS[town]+" freight    /    Preview local",ui.preview_route.bind(key),ui.RED).disabled = not available(s)
+				continue
+			var row := HBoxContainer.new()
+			ui.sheet.add_child(row)
+			ticket(ui,row,COURIERS[held]*3+town,s.TOWNS[town]+" freight",s.TOWNS[town],not host)
+			if host:
+				ticket(ui,row,relay_key(host,town),RELAYS[host]+" → "+s.TOWNS[town],RELAYS[host],false)
 	elif s.bluff_street.count()<5:
 		ui.button(ui.sheet,"Paper route",ui.paper_route,ui.RED)
 		for i in 5:
@@ -209,6 +244,17 @@ func page(ui):
 	if total()==10: ui.button(ui.sheet,"Play the music inside the cover",ui.open.bind("parcel_music"),ui.RED)
 	if not ledger.is_empty(): ui.button(ui.sheet,"Inspect the sorting tray",ui.view.bind(ui.game.tray_view))
 	ui.button(ui.sheet,"Back to the line",ui.open.bind("west"),ui.INK)
+
+func ticket(ui,row,key: int,title: String,ready: String,preview: bool):
+	var s = ui.s
+	var button: Button
+	if s.done==7 and s.manifest==[key/3,key%3] and available(s):
+		button = ui.button(row,ready+"    /    Ready for 4",ui.close,ui.RED)
+	else:
+		button = ui.button(row,title+("    /    Preview local" if preview else ""),ui.preview_route.bind(key),ui.RED if preview else ui.GREEN)
+		button.disabled = not available(s)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.tooltip_text = s.TOWNS[key/3]+" passengers    •    "+s.TOWNS[key%3]+" freight"
 
 func replies(ui, i: int):
 	for town in [1,2]:

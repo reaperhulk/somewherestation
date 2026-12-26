@@ -36,7 +36,10 @@ func ranked(s, departures_for := {}) -> Array:
 		if leg>=0: common.append("Band exchange with "+s.TOWNS[leg/2])
 		var outbound := []
 		var delivery: int = s.parcels.dropoff(trip)
-		if delivery>=0: outbound.append("Deliver "+s.parcels.GOODS[delivery].to_lower())
+		if delivery>=0:
+			var message: String = "Deliver "+s.parcels.GOODS[delivery].to_lower()
+			if p==0 or f==0: message += " to "+s.TOWNS[s.parcels.destination(trip,p,f)]
+			outbound.append(message)
 		var collects_last := false
 		var finishes_bridge := false
 		var west := []
@@ -127,6 +130,7 @@ func ranked(s, departures_for := {}) -> Array:
 			if collects_last and train in ["west","limited","canyon"]: offer.collect = true
 			if delivery>=0 and s.parcels.total()==9 and train in [ordinary,"east","flyer"]:
 				offer.juniper = true
+				if p==0 or f==0: offer.relay = true
 			if finishes_bridge and train in ["east","limited","flyer"]: offer.flats = true
 			rows.append(offer)
 	rows.sort_custom(func(a,b): return a.rank>b.rank)
@@ -165,7 +169,7 @@ func connections(s) -> Array:
 		if offer.change or (plan>=0 and offer.key!=plan): continue
 		var parcel: bool = offer.has("collect") or offer.has("juniper")
 		if parcel and offer.has("flats"): return [offer]
-		if parcel and west.is_empty(): west = offer
+		if parcel and (west.is_empty() or (west.get("relay",false) and not offer.has("relay"))): west = offer
 		if offer.has("flats") and east.is_empty(): east = offer
 	var tickets := []
 	if west: tickets.append(west)

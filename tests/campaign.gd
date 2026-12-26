@@ -3492,6 +3492,8 @@ func check_last_connections() -> bool:
 						var sample = last_connection(shop,town,waiting,fruit,after)
 						var key: int = sample.parcels.COURIERS[shop]*3+town if waiting else sample.bluff_street.TRAINS[shop]
 						var rows: Array = board.connections(sample)
+						# A school satchel can finish Cottonwood’s orchard and the last parcel together.
+						if waiting and town==1 and fruit==1: key = 1
 						assert(rows.size()==(1 if key==fruit else 2))
 						assert(sample.done==0 and sample.manifest==[-1,-1])
 						assert(rows[0].key==key and rows[-1].key==fruit and rows[-1].has("flats"))

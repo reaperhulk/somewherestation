@@ -22,6 +22,10 @@ var invitations: Button
 
 func effects(s, p: int, f: int) -> Array:
 	var result := []
+	if not practice and not forecast:
+		var town_for_parcel: int = s.parcels.destination(s,p,f)
+		if town_for_parcel>0:
+			result.append("Local    /    "+s.parcels.GOODS[s.parcels.waiting()]+" to "+s.TOWNS[town_for_parcel])
 	if s.sundays.rides(s,p,f): result.append(s.sundays.task(s))
 	var play: String = s.register.theatre.job(s,p,f)
 	if play: result.append(play)

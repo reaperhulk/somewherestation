@@ -2931,6 +2931,15 @@ In **6 → Bluff Street**, open a shopkeeper’s letter and choose **Delivery do
 
 Once all five shops are open, **Collect** in a letter previews the western train for that shop and names the remaining destination if one town has already replied. When you have a parcel aboard, **Return parcels** leads to the local connection. Only the first gift from each shop counts toward supper. The [booking page](docs/door-supper.jpg) tells you when your choice will give a town its third gift and allow the handcar to carry second parcels there.
 
+The supper host also opens a second way to deliver parcels waiting at the depot. The usual courier stays available. Choose the extra ticket beside each destination under **6 → Return parcels** to combine that delivery with another job.
+
+| Supper host | Extra ticket | Passenger booking | Freight booking |
+| --- | --- | --- | --- |
+| [Cottonwood](docs/supper-relay-1.jpg) | School satchel | Red Bluff | Parcel destination |
+| [Silver Bend](docs/supper-relay-2.jpg) | Miners’ coach | Parcel destination | Red Bluff |
+
+For example, suppose Edith’s story sheets are waiting for Cottonwood. Normally you need Silver Bend passengers with Cottonwood freight. The school satchel lets you bring Red Bluff passengers instead. The miners’ coach lets Cottonwood passengers carry the sheets while you haul freight to Red Bluff. Take **4** for the local or combine the delivery with an eligible eastbound orchard run. A western train leaves the parcel at the depot. The paper route still uses the regular courier for same-day pickups.
+
 To compare the cost, run `godot --resolution 1280x720 -s tests/delivery_doors.gd -- --integration --pictures` with a display. On Linux Forward+ with llvmpipe the five entrances together added 1,572 visible triangles in the feed store portrait. Visible and shadow draw calls stayed at 21 and 5 respectively, with 13,920 shadow triangles in both samples. The entrances share the existing window batch and are culled in the standard storefront and whole-line views. These counters describe scene complexity, not Mac frame rates.
 
 Once the train leaves the western dock, look along the boardwalk on the return curve. Each shopkeeper turns and waves as the engine passes their door. Choose **6 → Bluff Street**, read a shopkeeper’s note and select **Visit** for a personal greeting. The five figures share four batches at close range. Their detailed faces drop out beyond 14 world units and the figures beyond 28.
