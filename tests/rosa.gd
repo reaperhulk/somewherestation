@@ -34,7 +34,8 @@ func run():
 	if "--plate" not in OS.get_cmdline_user_args():
 		await shoot(s)
 	game.free()
-	await process_frame
+	# Allow deferred cleanup after freeing the photography scene on fast runners.
+	await create_timer(.4).timeout
 	print("Rosa tests passed")
 	quit()
 

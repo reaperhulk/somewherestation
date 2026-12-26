@@ -102,7 +102,61 @@ func stamp_survey():
 	print("Pass stamps local / tied / through ",wins)
 	for row in wins: assert(row[0]>0 and row[2]>0)
 
+func check_forecasts():
+	var count := 0
+	var switches := 0
+	for home in 3:
+		for guild in [false,true]:
+			var c := preload("res://valley_council.gd").new()
+			c.home = home
+			var a := (home+1)%3
+			var b := (home+2)%3
+			c.built = [a,a if guild else b,home,b,b,home,a,b,home]
+			c.outings.sponsor = b
+			c.outings.signers = [1,4,16]
+			c.outings.cards.mailed = [0,1,4]
+			c.shift.school.crews = 1<<a
+			c.tour.post = 2
+			for host in 3:
+				var board = preload("res://pass_forecast.gd").new()
+				board.prepare(c,host)
+				var wins := []
+				for last in 3:
+					board.winter = last
+					c.winter.supplied = [(last+2)%3,(last+1)%3,last]
+					for office in 3:
+						board.office = office
+						board.compare()
+						var first: int = board.offices[office]
+						for water in 3:
+							c.water.served = [water,(water+1)%3,(water+2)%3]
+							var row: Array = board.prices[water]
+							wins.append(signi(row[1]-row[2]))
+							for seal in 3:
+								c.mail.seals[host] = seal
+								c.mail.delivered = [first] if host!=first else []
+								c.mail.prepare(c,host)
+								assert(c.mail.target==row[seal])
+								count += 1
+				if wins.min()<0 and wins.max()>0: switches += 1
+				board.free()
+				c.mail.job = -1
+				c.mail.delivered = []
+				c.winter.supplied = []
+				c.water.served = []
+			c.winter.supplied = [home]
+			c.winter.job = a
+			c.mail.job = b
+			c.water.job = home
+			var fixed = preload("res://pass_forecast.gd").new()
+			fixed.prepare(c,a)
+			assert(fixed.winters==[b] and fixed.offices==[b] and fixed.meters==[home])
+			fixed.free()
+	assert(count==1458)
+	print("Stamp forecasts ",count," reversals ",switches)
+
 func run():
+	if not render and "--quick" not in OS.get_cmdline_user_args(): check_forecasts()
 	if not render and "--quick" not in OS.get_cmdline_user_args(): stamp_survey()
 	check_seats()
 	if not render and "--quick" not in OS.get_cmdline_user_args(): survey()
@@ -170,8 +224,30 @@ func run():
 			assert(view.speaker==-1 and view.angles==[Vector2.ZERO,Vector2.ZERO])
 		if i in speaking: await capture(prefix+"seat-"+str(speaking.find(i)))
 	assert(view.seal_button and o.pass_host==0)
+	var cab_top: float = cab.offset_top
+	case_key(KEY_B)
+	var board = view.forecast
+	assert(view.chosen==(speaking[1] if guild else speaking[0]))
+	for tick in 10: game._process(.04)
+	assert(board.visible and board.winters.size()==3 and board.offices.size()==3 and board.meters.size()==3)
+	case_key(KEY_W)
+	var costs: Array = board.prices[0].duplicate()
+	print("Projected trains at the Red Bluff meter ",costs)
+	await capture(prefix+"compare")
+	if render: assert(root.get_visible_rect().encloses(cab.get_global_rect()))
+	case_key(KEY_O)
+	assert(board.office==1 and board.winter==1)
+	await capture(prefix+"office")
+	case_key(KEY_O)
+	case_key(KEY_O)
+	assert(board.prices[0]==costs and board.cache.size()==4)
+	case_key(KEY_ESCAPE)
+	assert(not board.visible and cab.offset_top==cab_top and cab.spring_view==view)
+	assert(c.mail.job<0 and c.mail.seals==[0,0,0] and not c.water.served and not c.winter.supplied)
+	view.compare_button.pressed.emit()
 	case_key(KEY_1+speaking[0])
 	case_key(KEY_F)
+	assert(not board.visible and cab.offset_top==cab_top)
 	assert(c.mail.seals==[1,0,0] and reload_game(s).council.mail.seals==[1,0,0])
 	case_key(KEY_F)
 	assert(view.chosen==speaking[1])
@@ -220,6 +296,7 @@ func run():
 		o.cards.mailed = cards
 	ui.close()
 	m.prepare(c,0)
+	assert(m.target==costs[2])
 	assert(m.stamp_line==(3 if guild else 5) and not m.open_for_stamp(0))
 	ui.open("autumn_mail")
 	await shot(prefix+"letter")
@@ -236,6 +313,6 @@ func run():
 		for frame in 5: await RenderingServer.frame_post_draw
 	game.free()
 	if render:
-		while Engine.get_frames_drawn()<40: await RenderingServer.frame_post_draw
+		for frame in 40: await RenderingServer.frame_post_draw
 	print("Works pass tests passed")
 	quit()

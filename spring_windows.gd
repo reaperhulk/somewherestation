@@ -150,6 +150,8 @@ var saved := {}
 var instruments := []
 var controls: HBoxContainer
 var seal_button: Button
+var compare_button: Button
+var forecast
 var loan_button: Button
 var chosen := -1
 var center := 0.
@@ -515,6 +517,8 @@ func visit(owner_cab,roster: Array):
 	if not tour and partners and g.service.council.mail.open_for_stamp(outing.pass_host):
 		seal_button = g.desk.button(controls,"",choose_pass_stamp,g.desk.GREEN)
 		seal_button.focus_mode = Control.FOCUS_NONE
+		compare_button = g.desk.button(controls,"B    Compare",compare_stamps,g.desk.GREEN)
+		compare_button.focus_mode = Control.FOCUS_NONE
 		seal_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not tour and not garden and outing.invitation:
 		request_button = g.desk.button(controls,"",request,g.desk.RED)
@@ -543,6 +547,19 @@ func visit(owner_cab,roster: Array):
 	elif card_button: look(writer)
 	else: look(0 if tour else -1)
 
+func compare_stamps():
+	if not compare_button or letter: return
+	if not forecast:
+		forecast = preload("res://pass_forecast.gd").new()
+		forecast.hide()
+		var stack = controls.get_parent()
+		stack.add_child(forecast)
+		stack.move_child(forecast,0)
+		var c = driver.game.service.council
+		forecast.prepare(c,c.outings.pass_host)
+	if not forecast.visible and chosen not in pair: look(pair[0])
+	forecast.toggle(self)
+
 func choose_pass_stamp():
 	if not seal_button or letter: return
 	var g = driver.game
@@ -557,6 +574,7 @@ func choose_pass_stamp():
 		look(pair[2-seal])
 		return
 	c.mail.seals[host] = seal
+	if forecast and forecast.visible: compare_stamps()
 	g.store_progress()
 	g.desk_sound(preload("res://audio/clack.wav"))
 	show_seal(c)
@@ -576,6 +594,7 @@ func show_seal(c):
 	else:
 		seal_button.text = ("F    Switch stamp" if current else "F    Stamp letter")+"\n"+name
 	seal_button.show()
+	compare_button.show()
 
 func request_label():
 	var c = driver.game.service.council
@@ -620,7 +639,10 @@ func read_card():
 		return
 	look(writer)
 	var g = driver.game
-	if seal_button: seal_button.hide()
+	if seal_button:
+		if forecast and forecast.visible: compare_stamps()
+		compare_button.hide()
+		seal_button.hide()
 	if request_button: request_button.hide()
 	letter = g.service.council.outings.cards.illustration(g.desk,card_id)
 	g.desk.add_child(letter)
@@ -909,6 +931,12 @@ func look(index: int,dialogue := false):
 	g.update_view()
 
 func key(code: int):
+	if code==KEY_B or (code==KEY_ESCAPE and forecast and forecast.visible):
+		compare_stamps()
+		return
+	if forecast and forecast.visible and code in [KEY_W,KEY_O]:
+		forecast.change(self,code)
+		return
 	if code==KEY_M or (code==KEY_ESCAPE and letter):
 		read_card()
 		return
@@ -931,6 +959,9 @@ func leave():
 	close_road()
 	var g = driver.game
 	driver.spring_view = null
+	if forecast:
+		forecast.hide()
+		forecast.queue_free()
 	controls.hide()
 	controls.queue_free()
 	driver.offset_top = saved.top
