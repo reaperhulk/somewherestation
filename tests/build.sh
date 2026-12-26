@@ -92,6 +92,7 @@ run_suite shared_trains "Shared trains" -- --integration
 run_suite joint_service "Joint service" -- --integration
 run_suite yard_run "Yard run" -- --integration
 run_suite excursions Excursion -- --integration
+run_suite ruby_benches "Ruby bench" -- --integration
 run_suite return_tickets "Return ticket" -- --integration
 run_suite coach_brakes "Coach brakes" -- --integration
 run_suite charters Charter -- --integration

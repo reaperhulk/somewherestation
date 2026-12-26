@@ -130,11 +130,13 @@ func arrive(c,line: int,notes: Array):
 	if left.max()==0:
 		var reward: String = AWARDS[active]
 		var earned: bool = line==last_train(c,active) and not jewels&(1<<active)
-		if earned: jewels |= 1<<active
+		if earned:
+			jewels |= 1<<active
+			notes.append(c.NAMES[active]+" unlocked a ruby bench. Open Spring excursions and press C.")
 		if awards==7:
 			repeat += 1
 			reward = "Sunday concert %d    •    All three clocks struck together in %d trains."%[repeat,routes.size()-int(Keeper.used(routes))]
-		message = ("Ruby fitted    •    " if earned else "")+reward
+		message = ("Ruby bench in "+c.NAMES[active]+"    •    " if earned else "")+reward
 		awards |= 1<<active
 		active = -1
 		routes.clear()
@@ -218,7 +220,7 @@ func page(ui):
 		if not jewels&(1<<active):
 			var last := last_train(c,active)
 			var possible := distance_to_noon(c,step(c,left,last))<99
-			ui.copy("For a ruby, save "+c.NAMES[last]+" for the last wind." if possible else "Finish the ornament now. Try for its ruby again at a Sunday concert.")
+			ui.copy("For a ruby bench in "+c.NAMES[active]+", save "+c.NAMES[last]+" for last." if possible else "Finish the ornament now. Try for its ruby again at a Sunday concert.")
 		elif routes: ui.copy("Last turn by hand" if routes.back()>=6 else "Last service    •    "+c.NAMES[routes.back()])
 		if c.plans.host>=0:
 			var label := "Key used" if Keeper.used(routes) else "One free turn"

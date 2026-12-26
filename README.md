@@ -608,6 +608,10 @@ During **Nine works**, press **C** to [compare spring coaches](docs/charter-plan
 * **Five works** lets either stop take the pair.
 * **Six works** also lets that town's local take [all three groups](docs/charter-three.jpg) on a chartered outing.
 
+Earn a ruby by finishing a town’s **Noon Bells** commission or Sunday concert with its requested train. In **Spring excursions**, press **C** to [compare the ruby benches](docs/ruby-coaches.jpg). Choose a train count to reserve one town’s bench for the whole outing. Its local and both through trains can each carry two groups bound there. A through train can also [take a third group](docs/ruby-three.jpg) to its other stop. You can use that bench again on future outings or [pair it with winter freight](docs/ruby-pair.jpg).
+
+For example, open in Red Bluff. Build in Cottonwood and Silver Bend in that order in each of the first two rounds, then twice in Cottonwood. For the opening canyon picnic, ordinary service and both Cottonwood charters take nine trains. Only the Red Bluff ruby gets everyone there in eight.
+
 On a balanced railway, press **C** in **Spring excursions** to [meet the stagecoach](docs/stage-tickets.jpg). The first two distinct towns you built in share a train. The third sends a stage to meet it at the first town. Take one group per destination, including one going by road if at least one other group is going by rail. Ordinary service stays available.
 
 For example, build twice in Cottonwood and then at home in Red Bluff. If you finish with three works apiece, the Valley Limited meets the Silver Bend stage at Cottonwood. [Three groups with different destinations](docs/stage-board.jpg) can now leave together. Press **P** aboard the train and select the [stage passenger](docs/stage-guests.jpg) to hear about the road. Choose the same connection in the winter freight planner to combine all three tickets with a shipment.

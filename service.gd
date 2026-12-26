@@ -1249,6 +1249,8 @@ func try_restore(path: String) -> int:
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	var post = data.get_value("station","tour_post",0)
 	if council.built.size()==9 and post is int and post in range(8): council.tour.post = post
+	# Ruby benches must be unlocked before replaying passenger queues.
+	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.outings.restore(council,data.get_value("station","excursions",[]))
 	council.winter.restore(council,data.get_value("station","winter_freight",[]))
 	var order = data.get_value("station","winter_order",[])
@@ -1263,7 +1265,6 @@ func try_restore(path: String) -> int:
 	council.coach.restore(council,data.get_value("station","last_coach",[]))
 	council.markets.restore(council,data.get_value("station","market_days",[]))
 	council.coach.plan.restore(council,data.get_value("station","coach_plan",[]))
-	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.troupe.road.restore(council,data.get_value("station","road_show",[]))
 	council.letters.restore(self,data.get_value("station","platform_letters",[]))

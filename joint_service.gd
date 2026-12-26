@@ -109,16 +109,20 @@ func page(ui):
 	else:
 		ui.copy("Pick a pairing to review both jobs. Counts assume a shortest freight route and the fewest passenger rides, with no free shunts.")
 	if o.host<0 and o.terminal(c)>=0:
-		var row := HBoxContainer.new()
-		ui.sheet.add_child(row)
-		for line in o.routes(c):
-			var title: String = "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
-			if line>=0 and o.stage(c)>=0: title = c.NAMES[line]+" + stage to "+c.NAMES[o.stage(c)]
-			var b = ui.button(row,title,select.bind(ui,line),ui.RED if route==line else ui.INK)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for choices in [o.routes(c),o.ruby_towns(c)]:
+			if not choices: continue
+			var row := HBoxContainer.new()
+			ui.sheet.add_child(row)
+			for line in choices:
+				var title: String = "Ordinary coaches" if line<0 else "Extra coach    /    "+c.NAMES[line]
+				if line in range(3): title = "Ruby    /    "+c.NAMES[line]
+				elif line>=3 and o.stage(c)>=0: title = c.NAMES[line]+" + stage to "+c.NAMES[o.stage(c)]
+				var b = ui.button(row,title,select.bind(ui,line),ui.RED if route==line else ui.INK)
+				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elif o.host>=0:
 		var service := " with ordinary coaches"
-		if route>=0: service = (" with the stage meeting " if o.stage(c)>=0 else " with the extra coach on ")+c.NAMES[route]
+		if route in range(3): service = " with the ruby bench for "+c.NAMES[route]
+		elif route>=3: service = (" with the stage meeting " if o.stage(c)>=0 else " with the extra coach on ")+c.NAMES[route]
 		ui.copy("Continue "+o.EVENTS[o.host]+service+".")
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -170,7 +174,8 @@ func detail(ui,c,w,o):
 	elif not w.supplied:
 		ui.copy(c.NAMES[pick.town]+" will be the first stop on your $8 express. Choose its partner on the next delivery.")
 	if o.sponsor<0: ui.copy(c.NAMES[pick.host]+" will keep a double local and send autumn mail from the depot.")
-	if route>=0 and o.stage(c)>=0: ui.copy(c.NAMES[route]+" meets the stage to "+c.NAMES[o.stage(c)]+" at "+c.NAMES[o.terminal(c)]+".")
+	if route in range(3): ui.copy("Two places for "+c.NAMES[route]+" on both through lines and the local.")
+	elif route>=3 and o.stage(c)>=0: ui.copy(c.NAMES[route]+" meets the stage to "+c.NAMES[o.stage(c)]+" at "+c.NAMES[o.terminal(c)]+".")
 	elif route>=0: ui.copy("Extra coach on "+c.NAMES[route]+" for this outing.")
 	if revealed:
 		ui.copy("Save this plan at the sidings. You can edit it before departure.")
