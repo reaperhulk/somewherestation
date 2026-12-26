@@ -142,6 +142,7 @@ func page(ui):
 	for i in 3:
 		var title: String = "B    Spread evenly" if not i else ["","L","R"][i]+"    Favor "+c.NAMES[(base+i)%3]
 		ui.button(tools,title,preset.bind(ui,i),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if can_preview(ui): ui.button(tools,"I    3D view",inspect_sites.bind(ui),ui.GREEN)
 	ui.button(tools,"V    High Mesa",survey.open.bind(ui),ui.GREEN)
 	ui.button(tools,"G    Supplies",supply.open.bind(ui),ui.GREEN)
 	var revert = ui.button(tools,"Z    Undo",undo.bind(ui),ui.INK)
@@ -225,3 +226,12 @@ func coaches(ui):
 	var v = forecast(ui.s.council)
 	v.outings.sponsor = preview_host
 	v.outings.coaches(ui,v,true)
+
+func can_preview(ui) -> bool:
+	return ui.game.bluff!=null and ui.game.cottonwood!=null and ui.game.bend_stop!=null and not ui.game.site_work and (ui.page=="works_plan" or (ui.page=="home_preview" and ui.s.council.home<0))
+
+func inspect_sites(ui):
+	if not can_preview(ui): return
+	if ui.page=="home_preview": prepare(ui)
+	ui.game.site_work = ui.game.FutureWorks.new()
+	ui.game.site_work.begin(ui.game,draft[0])

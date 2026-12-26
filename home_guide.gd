@@ -351,6 +351,7 @@ func page(ui):
 	if ui.s.level<4: ui.button(tools,"T    After night" if today else "T    Today",edit.bind(ui,KEY_T),ui.INK)
 	ui.button(tools,"P    Two works",pair.open.bind(ui),ui.GREEN)
 	ui.button(tools,"Nine works",ui.chapter.board.planner.begin.bind(ui),ui.GREEN)
+	if ui.chapter.board.planner.can_preview(ui): ui.button(tools,"I    3D view",ui.chapter.board.planner.inspect_sites.bind(ui),ui.GREEN)
 	ui.button(tools,"Six starts" if comparing else "Compare homes",back.bind(ui),ui.INK)
 	if ui.s.council.eligible(ui.s,town):
 		if pair.draft:

@@ -217,6 +217,7 @@ var first_visit := -1
 const SurveyVisit = preload("res://survey_visit.gd")
 const RanchVisit = preload("res://ranch_visit.gd")
 const SiteWork = preload("res://site_work.gd")
+const FutureWorks = preload("res://future_works.gd")
 const SewingClass = preload("res://sewing_class.gd")
 const WireVisit = preload("res://wire_visit.gd")
 const FountainVisit = preload("res://fountain_visit.gd")
@@ -1668,7 +1669,7 @@ func frame_shadows():
 		zone = ShadowRange.WORKS
 	elif at_night_office() and pitch>=.15 and absf(angle_difference(yaw,night_office.ANGLE[night_office.host]))<.25:
 		zone = ShadowRange.PLATFORM
-	elif visiting>=0 and works_portrait():
+	elif site_work is FutureWorks or (visiting>=0 and works_portrait()):
 		zone = ShadowRange.WORKS
 	elif distance<=7.5 and not follow and not street_mode and not scenery.cut_open:
 		var chart = desk.ride_map
@@ -2818,6 +2819,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="works_bids" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_P,KEY_ESCAPE,KEY_X,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
 			desk.chapter.board.bids.key(desk,event.keycode)
+			return
+		if desk.page in ["works_plan","home_preview"] and event.keycode==KEY_I and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.chapter.board.planner.inspect_sites(desk)
 			return
 		if desk.page=="works_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_Z,KEY_B,KEY_L,KEY_R,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
 			desk.chapter.board.planner.key(desk,event.keycode)
@@ -5205,6 +5209,7 @@ func update_view():
 	if street_mode and focus==STREET_CENTER and (service.council.clocks.active>=0 or service.council.clocks.awards):
 		camera.v_offset = .34
 	if driver and driver.peaches: camera.v_offset = -view_distance*.067
+	elif site_work is FutureWorks: camera.v_offset = -view_distance*.094
 	elif site_work is SurveyVisit: camera.v_offset = -view_distance*.155
 	elif site_work is SewingClass: camera.v_offset = -view_distance*.065
 	elif site_work is WireVisit or site_work is RainVisit or site_work is FountainVisit or site_work is RanchVisit: camera.v_offset = -view_distance*.084
