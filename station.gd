@@ -2225,6 +2225,12 @@ func _unhandled_input(event):
 			if desk.page=="express_forecast" and event.keycode in [KEY_ESCAPE,KEY_R,KEY_S,KEY_W,KEY_N,KEY_1,KEY_2,KEY_3]:
 				desk.chapter.board.planner.express.key(desk,event.keycode)
 				return
+			if desk.page=="works_plan" and event.keycode==KEY_G:
+				desk.chapter.board.planner.supply.open(desk)
+				return
+			if desk.page=="supply_plan":
+				desk.chapter.board.planner.supply.key(desk,event.keycode)
+				return
 			if desk.page=="first_work" and event.keycode==KEY_G:
 				service.council.first.challenge(desk)
 				return

@@ -19,7 +19,10 @@ static func line_for(town: int) -> int:
 	return [5,4,3][town]
 
 static func rate(c,town: int) -> int:
-	return 1+mini(2,c.built.count(town)/2)
+	return load_for_count(c.built.count(town))
+
+static func load_for_count(count: int) -> int:
+	return 1+mini(2,count/2)
 
 static func reward(c,town := -1) -> String:
 	if town<0: town = supplier(c)

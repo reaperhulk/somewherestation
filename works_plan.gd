@@ -9,6 +9,7 @@ var express := preload("res://express_forecast.gd").new()
 var services := Plans.new()
 var freight := preload("res://market_forecast.gd").new()
 var service_edits := []
+var supply := preload("res://supply_plan.gd").new()
 var history := []
 var draft := []
 var base := -1
@@ -114,6 +115,7 @@ func page(ui):
 	for i in 3:
 		var title: String = "B    Spread evenly" if not i else ["","L","R"][i]+"    Favor "+c.NAMES[(base+i)%3]
 		ui.button(tools,title,preset.bind(ui,i),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(tools,"G    Supplies",supply.open.bind(ui),ui.GREEN)
 	var revert = ui.button(tools,"Z    Undo",undo.bind(ui),ui.INK)
 	revert.disabled = history.is_empty()
 	var grid := GridContainer.new()
