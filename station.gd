@@ -1615,8 +1615,27 @@ func marks_view():
 	update_view()
 
 var coach_panels
+var coach_brakes
+
+func inspect_brakes():
+	desk.close()
+	reset_view()
+	focus = cars[2].transform*Vector3(0,.46,.47)
+	yaw = cars[2].rotation.y-.34
+	pitch = .287
+	distance = 1.26*maxf(1.,1.5/get_viewport().get_visible_rect().size.aspect())
+	update_view()
 
 func paint_coach():
+	var earned: int = service.council.outings.tickets.earned
+	if earned:
+		if not coach_brakes:
+			coach_brakes = preload("res://coach_brakes.gd").new()
+			cars[2].add_child(coach_brakes)
+		coach_brakes.mount(earned)
+	elif coach_brakes:
+		coach_brakes.queue_free()
+		coach_brakes = null
 	var lender: int = service.council.coach.lender if moving else -1
 	cars[2].lend(lender)
 	var places := 0
@@ -2260,7 +2279,11 @@ func _unhandled_input(event):
 			return
 		if desk.page=="return_tickets" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			if event.keycode==KEY_ESCAPE: desk.open("excursions")
+			elif event.keycode==KEY_B and service.council.outings.tickets.earned: inspect_brakes()
 			elif event.keycode in range(KEY_1,KEY_4): service.council.outings.tickets.choose(desk,event.keycode-KEY_1)
+			return
+		if desk.page=="excursions" and service.council.outings.host<0 and service.council.outings.tickets.earned and event.keycode==KEY_B and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			inspect_brakes()
 			return
 		if desk.page=="excursions" and service.council.outings.host>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var outing = service.council.outings

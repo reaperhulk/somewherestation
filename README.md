@@ -528,6 +528,10 @@ Press **R** during an outing to see [return tickets](docs/returns.jpg). Carry th
 
 Choose a ticket with **1–3** to highlight its first train, then drive using the normal **1–6** keys. In the pictured dance, drive **6, 6** to earn the Orchard Flyer brakes with the Packers. Drive **6, 5** to leave the [Track hands waiting for Canyon Mail](docs/returns-change.jpg), then **5** again for [a second set of brakes](docs/returns-fitted.jpg). You can still finish in nine trains. If a connection would cost gold, you can always come back on a replay.
 
+After earning a set, press **B** on the [return tickets board](docs/brakes-tickets.jpg) or between outings on the spring event page. Look under the passenger coach for the [first enamel badge](docs/brakes-coach-1.jpg). The sun marks the Valley Limited, the envelope marks Canyon Mail and the apple marks the Orchard Flyer. The [complete set](docs/brakes-coach-7.jpg) stays on the coach between seasons.
+
+To check all seven badge combinations, run `godot --headless -s tests/coach_brakes.gd -- --integration`. For camera and shadow counts on Linux with a display, run `godot --resolution 1280x720 -s tests/coach_brakes.gd -- --integration --pictures`. On software Vulkan the full assembly added one camera draw and 3,096 triangles in the inspection view on Eco, Balanced and Ultra. At 18 units it added no draws or triangles. Shadow counts stayed unchanged at both distances. Mac frame rates remain unmeasured.
+
 Run `godot --headless -s tests/return_tickets.gd -- --integration` to check one target line and outing per construction history. Of those 192 cases, 158 kept gold possible and 34 needed extra trains.
 
 While driving a train carrying excursion groups, press **P** or click **Passengers** to [visit the coach](docs/excursion-party.jpg). The train waits. Each group has a painted wooden representative with its town’s ribbon. Choose a name, press **1–3** or use the arrow keys to [read their story](docs/excursion-seat.jpg). The passenger you pick waves. The eighteen possible stories come from the works you built. **P** or **Esc** resumes driving at the same speed. Freight-only departures leave the groups behind.

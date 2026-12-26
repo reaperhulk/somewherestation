@@ -91,4 +91,5 @@ func page(ui):
 			caption = "Drive "+" → ".join(numbers)+"    •    %d trains left in all"%choice[0]
 		var b = ui.button(ui.sheet,title+"\n"+caption,choose.bind(ui,line-3),ui.GREEN if choice else ui.INK)
 		b.disabled = not choice
+	if earned: ui.button(ui.sheet,"B    Inspect coach brakes    •    Sun, envelope and apple",ui.game.inspect_brakes,ui.GREEN)
 	ui.button(ui.sheet,"Esc    Back to passengers",ui.open.bind("excursions"),ui.INK)

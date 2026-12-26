@@ -318,6 +318,7 @@ func page(ui):
 		ui.sheet.add_child(footer)
 		if terminal(c)>=0:
 			ui.button(footer,"C    Meet the stagecoach" if stage(c)>=0 else "C    Assign extra coach",ui.open.bind("spring_coaches"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if tickets.earned: ui.button(footer,"B    Coach brakes",ui.game.inspect_brakes,ui.GREEN)
 		ui.button(footer,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return
 	ui.heading(EVENTS[host]+"    /    Trains run    %d"%history.size())
