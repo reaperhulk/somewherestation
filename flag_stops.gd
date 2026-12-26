@@ -52,8 +52,17 @@ static func last_road(s) -> bool:
 	# Two different roads opened. Each neighbour has one project left.
 	return s.council.plans.links==(7^(1<<first)) and s.stamps.count(2)==2
 
+# A partner that finished early lends the bay once to its two neighbours.
+# The three-road finale takes precedence when both spokes already exist.
+static func loan(s) -> bool:
+	var town := sponsor(s)
+	if town<0 or s.council.plans.partner!=town or s.stamps[town]!=3: return false
+	var a := (town+1)%3
+	var b := (town+2)%3
+	return s.stamps[a]<3 and s.stamps[b]<3 and not s.charter.waiting() and not (s.council.plans.links&(1<<town)) and not last_road(s)
+
 static func double_call(s,calls_for_trip: Array) -> bool:
-	return calls_for_trip.size()==2 and (calls_for_trip[0].town==sponsor(s) or last_road(s))
+	return calls_for_trip.size()==2 and (calls_for_trip[0].town==sponsor(s) or last_road(s) or loan(s))
 
 static func offers(s, pair: Array) -> Array:
 	var result := []
@@ -141,6 +150,8 @@ func award_road(s,trip: Dictionary):
 	if plans.express_to==town and plans.links!=previous:
 		express = plans.express_from
 		trip.notes.append("Express stage    •    "+s.TOWNS[express]+" sends 2 "+s.council.GOODS[express]+" to the "+s.TOWNS[town]+" local during construction. Two works double the load.")
+	if plans.loan_from==town and previous!=plans.links:
+		trip.notes.append(plans.loan_note(s.council))
 	if previous!=7 and plans.links==7:
 		hub = plans.stage_hub
 		trip.notes.append("Last road    •    "+s.TOWNS[hub]+" keeps the large stage. Its spring local carries three groups. Two can go on to either neighbour together.")

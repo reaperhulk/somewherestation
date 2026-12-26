@@ -245,6 +245,20 @@ Your partner supplies a permanent [winter switching crew](#winter-freight) on it
 | Cottonwood | Load apples on the Valley Limited or Orchard Flyer | Red Bluff or Silver Bend single |
 | Silver Bend | Bring the crew aboard on the Silver Bend single | Canyon Mail or Orchard Flyer |
 
+#### Lend the spare bay
+
+Finish a split delivery on day one, then prioritize the town that lent its compartment. Sign that town as your freight partner while both neighbours still have unfinished projects. Clear any half orders. Press **Shift 1** in Town projects to [lend the wagon](docs/partner-bay.jpg). If you already qualify for **Last road**, that train keeps its place.
+
+Choose which party boards at Stage road. Stop at **both** flags to finish two projects, open a winter road and earn one [supply route](docs/partner-supplies.jpg). During construction, the town that boarded at Stage road sends supplies on the train that skips it.
+
+| Stage road party from | Train | Extra supplies per run |
+|---|---|---|
+| Red Bluff | Orchard Flyer | 2 iron |
+| Cottonwood | Canyon Mail | 2 food |
+| Silver Bend | Valley Limited | 2 hands |
+
+For example, sign Cottonwood, choose Red Bluff as home and supply the Silver Bend hiring hall first. Starting after the night train with empty stores and no other roads, pick up Red Bluff’s party to stock the hall in two trips on the Orchard Flyer and Silver Bend local. Picking up Silver Bend’s party takes three trips for that hall. The advantage reverses if you choose Silver Bend as home and start with the Red Bluff switch forge.
+
 ### Choose a railway home
 
 Complete two projects in a town to qualify it. [Choose home](docs/six-homes.jpg) lets you rehearse each railway before making a permanent choice. You can wait for a second town to qualify. A freight partner can be your home or a different town.

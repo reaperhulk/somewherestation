@@ -29,6 +29,7 @@ var pioneer := -1
 
 var double_stage := 0
 var stage_hub := -1
+var loan_from := -1
 var driver_badges := 0
 var road_pin := -1
 var trained_road := -1
@@ -71,11 +72,13 @@ func read_waybills(book):
 	links = 0
 	double_stage = 0
 	stage_hub = -1
+	loan_from = -1
 	express_from = -1
 	express_to = -1
 	var origin := express_offer(book)
 	var last := 0
 	var guest := -1
+	var skipped := -1
 	var dates := {}
 	for i in 9:
 		if not book.stage_guests&(1<<i) or book.dates[i]<3: continue
@@ -92,8 +95,14 @@ func read_waybills(book):
 				if book.dates[i]>last:
 					last = book.dates[i]
 					guest = i/3
+					skipped = 3-i/3-j/3
 	# On a complete triangle, the last roadside party keeps the stage.
 	if links==7: stage_hub = guest
+	elif skipped>=0 and book.dates[3*skipped]==1:
+		# Both flags served after the absent third town finished its work.
+		# This identifies the loan without another field in the save.
+		var done := absi(book.dates[3*skipped+2])
+		if done and done<last: loan_from = guest
 
 func copy_roads(other):
 	driver_badges = other.driver_badges
@@ -101,6 +110,7 @@ func copy_roads(other):
 	pioneer = other.pioneer
 	double_stage = other.double_stage
 	stage_hub = other.stage_hub
+	loan_from = other.loan_from
 	express_from = other.express_from
 	express_to = other.express_to
 
@@ -224,13 +234,18 @@ func destination(line: int) -> int:
 	if not loaded or line not in UNLOAD[partner]: return -1
 	return line-4 if partner==2 else line
 
+func loan_note(c) -> String:
+	return c.NAMES[loan_from]+" sends +2 "+c.GOODS[loan_from]+" on every "+c.NAMES[5-loan_from]+" during construction."
+
 func apply(line: int,cargo: Array):
+	if loan_from>=0 and line==5-loan_from: cargo[loan_from] += 2
 	var town := destination(line)
 	if town<0: return
 	cargo[partner] += 2
 	cargo[town] += 2
 
 func arrive(c,line: int,notes: Array):
+	if loan_from>=0 and line==5-loan_from: notes.append(loan_note(c))
 	var town := destination(line)
 	if town>=0:
 		loaded = reloads(town)
@@ -248,6 +263,7 @@ func arrive(c,line: int,notes: Array):
 
 func tip(c,line: int) -> String:
 	if partner<0 or c.built.size()>=9: return ""
+	if loan_from>=0 and line==5-loan_from: return loan_note(c)
 	if picks_up(line) and not loaded: return "Collect "+GOODS[partner]+" for "+c.NAMES[partner]
 	var town := destination(line)
 	if reloads(town): return c.NAMES[town]+"    •    First delivery + free reload"
@@ -268,7 +284,12 @@ func page(ui):
 	else:
 		ui.copy("Send freight to "+s.TOWNS[partner]+" with passengers for another town to earn $%d extra. In winter its local shunts are free."%FEE)
 	if partner<0:
-		ui.copy("Partner freight with other passengers pays +$%d. Your partner shunts its wagons free in winter."%FEE)
+		var first := preload("res://flag_stops.gd").sponsor(s)
+		if first>=0 and s.stamps[first]<3 and s.stamps.max()<3:
+			ui.copy("Sign "+s.TOWNS[first]+" first to lend its spare bay to the other two towns. Keep both neighbours unfinished.")
+		else: ui.copy("Partner freight with other passengers pays +$%d. Your partner shunts its wagons free in winter."%FEE)
+	elif loan_from>=0 and c.built.size()<9:
+		ui.copy(loan_note(c))
 	if c.built.size()<9:
 		if loaded:
 			ui.copy("Aboard    /    "+GOODS[partner]+"    →    "+c.NAMES[UNLOAD[partner][0]]+" or "+c.NAMES[UNLOAD[partner][1]]+". Earn two supplies from each town.")

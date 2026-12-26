@@ -33,7 +33,7 @@ static func goal(s,id: int) -> String:
 static func paths(s,routes: Array) -> Dictionary:
 	var result := {}
 	var a := Flags.sponsor(s)
-	if a<0 or s.charter.waiting() or not routes: return result
+	if a<0 or s.charter.waiting() or not routes or Flags.loan(s): return result
 	var plans = s.council.plans
 	for key in routes:
 		var b: int = key%3

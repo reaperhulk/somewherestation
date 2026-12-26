@@ -49,6 +49,7 @@ run_suite builders_train "Builders train" -- --integration
 run_suite builder_roster "Builder roster" -- --integration
 run_suite spare_bay "Spare bay" -- --integration
 run_suite spare_routes "Spare routes" -- --integration
+run_suite partner_bay "Partner bay" -- --integration
 run_suite last_road "Last road" -- --integration
 run_suite road_survey "Road survey" -- --integration
 run_suite opening_roads "Opening roads" -- --integration
