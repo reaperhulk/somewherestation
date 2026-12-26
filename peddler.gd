@@ -11,6 +11,31 @@ var sponsor := -1
 # For each sponsoring town, remember the first neighbour visited.
 # The second departure belongs to the original sponsor’s turn.
 var waiting := [-1,-1,-1]
+# A town's first completed circuit signs its last stop for both tours.
+# This survives the per-building reset of trading turns.
+var partners := [-1,-1,-1]
+
+func restore_partners(c,data):
+	if not data is Array or data.size()!=3: return
+	for owner in 3:
+		var town = data[owner]
+		if town is int and town in range(3) and town!=owner and c.built.slice(0,8).count(owner)>=2:
+			partners[owner] = town
+
+func proposed(owner: int,key: int) -> int:
+	if partners[owner]>=0: return partners[owner]
+	return key%3 if waiting[owner]>=0 else 3-owner-key%3
+
+# Reuse a projected railway, never the live timetable or its records.
+func estimate(v,owner := -1,town := -1) -> Array:
+	var t = v.tour.get_script().new()
+	t.linked = v.tour.linked.duplicate()
+	t.prepare(v)
+	if owner>=0: t.partners[owner] = town
+	var ordinary: int = t.remaining([0,0])
+	t.select_schedule(true)
+	return [ordinary,t.remaining([0,0])]
+
 
 func pack(c) -> Array:
 	var data := [c.built.size(),used,collected]
@@ -122,7 +147,11 @@ func arrive(s,line: int,gain: Array,notes: Array):
 			notes.append(label+"    /    Spent "+supply(c,owner)+". Next    "+c.NAMES[b]+" → "+c.NAMES[3-owner-b])
 		else:
 			waiting[owner] = -1
-			notes.append(label+"    /    Both neighbours served")
+			if partners[owner]<0:
+				partners[owner] = b
+				notes.append(label+"    /    Tour pact    •    "+c.NAMES[owner]+" guests carry "+c.NAMES[b]+" freight")
+			else:
+				notes.append(label+"    /    Both neighbours served")
 		return
 	load_count = amount(c,a)
 	used |= 1<<a
@@ -146,7 +175,13 @@ func drive(ui,key: int,owner := -1):
 	elif cab.junction: cab.choose(2)
 
 func keypress(ui,code: int):
-	if ui.page=="trade_circuit":
+	if ui.page in ["trade_circuit","circuit_tour"]:
+		if code==KEY_T:
+			ui.open("trade_circuit" if ui.page=="circuit_tour" else "circuit_tour")
+			return
+		if ui.page=="circuit_tour":
+			if code==KEY_ESCAPE: ui.open("trade_circuit")
+			return
 		if code in [KEY_ESCAPE,KEY_R]: ui.open("peddler")
 		elif code-KEY_1 in range(circuit_routes(ui.s.council).size()):
 			var row: Array = circuit_routes(ui.s.council)[code-KEY_1]
@@ -221,4 +256,38 @@ func circuit_page(ui):
 		var button = ui.button(ui.sheet,title+"\n"+c.NAMES[line]+"    /    "+next+"    •    "+need,drive.bind(ui,key,owner),ui.GREEN if start else ui.RED)
 		button.disabled = not why.is_empty()
 		button.tooltip_text = "This train brings "+c.quantities(gain)+". The next opening ends unfinished circuits."
-	ui.button(ui.sheet,"Esc    Direct trades",keypress.bind(ui,KEY_ESCAPE),ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"T    First finish signs the last stop    /    Compare tours",keypress.bind(ui,KEY_T),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    Direct trades",keypress.bind(ui,KEY_ESCAPE),ui.INK)
+
+func tour_page(ui):
+	var c = ui.s.council
+	var v = preload("res://works_plan.gd").new().projected(c)
+	var base := estimate(v)
+	ui.heading("Circuit pacts    /    Closing trains")
+	ui.copy("The first circuit each town finishes signs its last stop permanently. That town’s guests can carry the last stop’s freight free on either tour. Later circuits keep the pact.").custom_minimum_size.x = 790
+	ui.label(ui.sheet,("Saved plan" if c.sites else "Balanced forecast")+"    /    Fewest trains now    •    Tour %d    /    Charter %d"%base,18,ui.GREEN,true)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation",18)
+	grid.add_theme_constant_override("v_separation",8)
+	ui.sheet.add_child(grid)
+	for title in ["Circuit","Guests","Freight","Tour","Charter"]:
+		ui.label(grid,title,17,ui.GREEN,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var legs := circuit_routes(c)
+	for i in legs.size():
+		var a: int = legs[i][0]
+		var key: int = legs[i][1]
+		var b := proposed(a,key)
+		var offer := estimate(v,a,b)
+		var mark: String = "%d    "%(i+1)+("Signed" if partners[a]>=0 else "Finish" if waiting[a]>=0 else "Via "+c.NAMES[key%3])
+		ui.label(grid,mark,17,ui.INK)
+		ui.label(grid,c.NAMES[a],17,ui.INK)
+		ui.label(grid,c.NAMES[b],17,ui.INK)
+		for j in 2:
+			ui.label(grid,str(offer[j]),17,ui.RED if offer[j]<base[j] else ui.INK,true)
+	for a in 3:
+		if partners[a]>=0: ui.label(ui.sheet,"Signed    /    "+c.NAMES[a]+" guests carry "+c.NAMES[partners[a]]+" freight",16,ui.GREEN,true)
+	ui.copy("Each row changes one pact. Red numbers save departures. A town with no works on the plan sends no freight.")
+	ui.button(ui.sheet,"Esc    Back to circuits    /    Choose the numbered train there",keypress.bind(ui,KEY_ESCAPE),ui.INK)

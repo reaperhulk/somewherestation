@@ -365,6 +365,18 @@ A circuit uses only its sponsor’s turn. You can have [several circuits waiting
 
 Run `godot --headless -s tests/trade_circuit.gd -- --integration`. Across 192 building orders, start each comparison with two of each supply and use the same two routes for both options. Direct trade left a smaller total shortage after one train in 2,016 of 4,284 cases. The circuit led in 222 and the rest tied. After both trains the circuit led in 4,185 cases. Reversing the two neighbours changed the remaining shortage in 1,302 of 2,142 pairs. These comparisons use ordinary supply yields without extra driving rewards or other trades.
 
+#### Circuit pacts
+
+**The first circuit a town completes permanently signs its last stop.** The sponsor’s guests can carry that partner’s freight on the closing tour and the guild or co-op charter. This works in one direction. Later trades still deliver supplies but keep the first pact. Each town can sign its own partner.
+
+On the circuit board press **T** to [compare the two tours](docs/pact-tours.jpg). The forecast uses your saved building plan, or a balanced draft if you have none. Each numbered row changes only that sponsor’s pact. **Esc** returns to the trains. The first leg leaves the offer [pending](docs/pact-pending.jpg). Finish before the next work opens to [sign it](docs/pact-signed.jpg).
+
+For example, start with two Cottonwood works and build the Silver Bend hiring hall and traveling stage in the second act. Finish Cottonwood’s circuit in Silver Bend and the pictured closing tour takes 11 trains, with 12 for the charter. Finish in Red Bluff and those times reverse.
+
+On the [closing timetable](docs/pact-train.jpg), **1 / PACT** loads the partner’s freight on the coach train without using a yard ticket. **2 / SOLO** sends the freight ahead and holds the guests. A shared departure also opens the corresponding two-way mail route for autumn. Use **H** for the dispatcher’s recommendation.
+
+Run `godot --headless -s tests/circuit_tour.gd -- --integration` to compare 534 eligible sponsors across 192 building orders with no other transfers. Choosing the other partner changed the fewest departures in 132 tour comparisons and 120 charter comparisons. Twelve favored different partners for the two schedules.
+
 ### Founders’ shifts
 
 After opening the first work, press **F** in [Council](docs/shift-council.jpg) to [compare the two possible agreements](docs/shift-compare.jpg). Pick **1** or **2** to change the planned site. You can still switch until you build it. The agreement determines which freight jobs you can run for the rest of construction.

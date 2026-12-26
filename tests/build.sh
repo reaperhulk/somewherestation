@@ -58,6 +58,7 @@ run_suite shift_car "Shift car" -- --integration
 run_suite wagon_deck "Wagon deck" -- --integration
 run_suite peddler "Peddler" -- --integration
 run_suite trade_circuit "Trade circuit" -- --integration
+run_suite circuit_tour "Circuit tour" -- --integration
 run_suite mesa_line "Mesa line" -- --integration
 run_suite mesa_freight "Mesa freight" -- --integration
 run_suite mesa_survey "Mesa survey" -- --integration

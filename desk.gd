@@ -1025,6 +1025,7 @@ func open(which: String):
 		"mesa_survey": chapter.board.planner.survey.page(self)
 		"mesa_line": game.mesa_line.page(self)
 		"peddler": s.council.peddler.page(self)
+		"circuit_tour": s.council.peddler.tour_page(self)
 		"trade_circuit": s.council.peddler.circuit_page(self)
 		"founders_shift": s.council.shift.page(self)
 		"wagon_deck": s.council.shift.deck.page(self)

@@ -2558,7 +2558,7 @@ func _unhandled_input(event):
 			elif not event.alt_pressed and event.keycode==KEY_X: mesa_line.release_job(desk)
 			elif not event.alt_pressed: mesa_line.take_car(desk,event.keycode-KEY_1)
 			return
-		if desk.page in ["peddler","trade_circuit"] and not event.alt_pressed and not event.is_command_or_control_pressed():
+		if desk.page in ["peddler","trade_circuit","circuit_tour"] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			service.council.peddler.keypress(desk,event.keycode)
 			return
 		if desk.page=="wagon_deck" and not event.alt_pressed and not event.is_command_or_control_pressed():

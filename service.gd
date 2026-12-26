@@ -847,6 +847,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		var links = council.connections
 		if links.number>1 or links.history or links.plan: data.set_value("station","mesa_connections",links.pack())
 		if council.cable.job>=0 or council.cable.best.max(): data.set_value("station","mesa_freight",council.cable.pack())
+		if council.peddler.partners.max()>=0: data.set_value("station","circuit_partners",council.peddler.partners)
 		if council.peddler.used or council.peddler.collected: data.set_value("station","peddler",council.peddler.pack(council))
 		if council.shift.passes.max()>=0: data.set_value("station","founders_passes",council.shift.passes)
 		if council.shift.step==1 and council.shift.deck.moves: data.set_value("station","wagon_deck",council.shift.deck.moves)
@@ -1274,6 +1275,7 @@ func try_restore(path: String) -> int:
 	council.restore(self,data.get_value("station","council",[]))
 	var contract = data.get_value("station","home_contract",-1)
 	council.Contract.restore(council,contract)
+	council.peddler.restore_partners(council,data.get_value("station","circuit_partners",[]))
 	council.peddler.restore(council,data.get_value("station","peddler",[]))
 	council.cable.restore(council,data.get_value("station","mesa_freight",[]))
 	council.shift.restore(council,data.get_value("station","founders_shift",[]))

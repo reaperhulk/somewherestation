@@ -79,6 +79,9 @@ func refresh():
 func suggest():
 	if at==[9,9]: return
 	var lines: Array = t.options(at)
+	if t.pact(at):
+		advice.text = "Use pact on "+c.NAMES[lines[0]] if t.recommended(at)==lines[0] else "Send freight alone on "+c.NAMES[lines[1]]
+		return
 	if t.pilot(at):
 		advice.text = "Free relay on "+c.NAMES[lines[0]] if t.recommended(at)==lines[0] else "Send freight alone on "+c.NAMES[lines[1]]
 		return
@@ -176,7 +179,7 @@ func _draw():
 		var ink := INK if col<at[row] else PAPER
 		if col>at[row]: continue
 		var tag := "DONE" if col<t.cursor[row] else ("#"+str(numbers[row][col]) if col<at[row] else "+ ADD")
-		if col==at[row] and t.transfer(at): tag = ("+ FREE" if t.pilot(at) else "+ BOTH") if row==0 else "+ SOLO"
+		if col==at[row] and t.transfer(at): tag = ("+ PACT" if t.pact(at) else "+ FREE" if t.pilot(at) else "+ BOTH") if row==0 else "+ SOLO"
 		draw_string(font,pos+Vector2(0,17),tag,HORIZONTAL_ALIGNMENT_CENTER,PITCH-5,12,ink)
 	for i in 18:
 		var row := i/9
