@@ -560,6 +560,10 @@ Pair a **★** passenger with freight for another town. The school pays $4 on it
 
 **X** lets you clear the plan and switch classes before dispatch. Once the first train runs, the class stays booked for the shift. New books can join the next one. The [class report](docs/class-gold.jpg) depends on which towns the pupils visited.
 
+Drive a train carrying a ★ ticket. Once the points are set, press **Shift F** for the [coach](docs/class-coach.jpg) and twice more for the [class windows](docs/class-wave.jpg). **F** returns to the engine. The pupils wear their school’s colors. The book cover matches the freight town. Look for red at Red Bluff, green at Cottonwood and blue at Silver Bend. The class leaves the windows as the passengers step off.
+
+The waving pupil and reader on both sides use a single shared mesh with 9,544 triangles, down from 17,048 in the first model. The coach only draws them within nine scene units. Compare [Eco](docs/windows-class-0.jpg), [Balanced](docs/windows-class-1.jpg) and [Ultra](docs/windows-class-2.jpg) with `godot --audio-driver Dummy --resolution 1280x720 -s tests/field_trips.gd -- --integration --pictures` on a Vulkan display. These are Linux software renders. Apple Silicon frame rates remain unmeasured.
+
 Run `godot --headless -s tests/field_trips.gd -- --integration --strategies` to compare all gold schedules for the opening shift with all books earned and Silver Bend and Red Bluff as the winter express stops. Across 192 construction orders, 378 school choices and three warehouse sites, 817 of 1,134 field trips require a different sequence of pairs from every gold solution for the regular shift. Moving the warehouse forces a different gold plan for 255 of those 378 school choices.
 
 ### Founders’ Week

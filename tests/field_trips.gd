@@ -164,19 +164,50 @@ func run():
 	var route: int = m.line(c,m.pair(m.initial(),m.plan[0]))
 	m.pending = m.plan[0]
 	dispatch(s,(route+1)%6)
+	assert(m.riding==-1)
 	assert(m.plan==before and not m.history and not s.register.entries[0].charges.has("Mixed shift"))
 	var ticket: int = m.pair(m.initial(),m.plan[0])
 	assert(s.book_pair(ticket/3,ticket%3))
 	var restored = reload_game(s)
 	assert(not m.blocked(restored,ticket) and m.blocked(restored,(ticket+1)%9))
 	var fares := 0
+	var boarded := 0
+	var shared: Mesh
 	for i in 8:
+		var pos: Array = m.trace(c,m.history)
+		var platform: int = m.plan.front()/2
+		var expected: bool = m.pupil(platform,pos[platform])
 		case_key(KEY_D)
 		assert(game.driver)
+		for tick in 20:
+			if not game.driver.junction: break
+			game._process(.06)
+		assert((game.class_windows!=null)==expected)
+		if expected:
+			boarded += 1
+			assert(game.party.badges==[1,1,1])
+			if not shared: shared = game.class_windows.mesh
+			assert(shared==game.class_windows.mesh and shared.get_surface_count()==1)
+			assert(shared.surface_get_array_index_len(0)<30000)
+			if i==1:
+				case_key(KEY_F,true)
+				await capture("class-coach")
+				case_key(KEY_F,true)
+				case_key(KEY_F,true)
+				assert(game.coach_shot==2)
+				await capture("class-wave")
+				if render:
+					for quality in [0,2,1]:
+						game.quality = quality
+						game.configure()
+						await capture("windows-class-"+str(quality))
+				case_key(KEY_F)
 		for tick in 3000:
 			if game.driver: game.driver.delegate()
 			game._process(.06)
+			if game.class_windows and game.loading[0].landed>=game.loading[0].EMPTY_AT: assert(not game.class_windows.visible)
 			if not game.driver and not game.moving: break
+		assert(not game.class_windows)
 		assert(m.history.size()==i+1,str(i," ",s.register.entries[0]))
 		assert(ui.chapter.keys[0]==-25)
 		fares += s.register.entries[0].charges["Mixed shift"]
@@ -185,6 +216,7 @@ func run():
 			await capture("class-return")
 		case_key(KEY_1)
 		assert(ui.page=="mixed_shift")
+	assert(boarded==5)
 	assert(m.gold==1 and fares==m.solve(c,m.initial())[0])
 	await shot("class-gold")
 	assert(reload_game(s).council.markets.mixed.pack()==m.pack())

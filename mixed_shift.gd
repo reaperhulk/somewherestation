@@ -29,6 +29,7 @@ var cache := {}
 # Freeze the chosen school roll for all eight departures, including replays
 # of a saved plan after earning more books at market.
 var pupils := 0
+var riding := -1
 
 func roster(m,town: int) -> int:
 	var mask := 0
@@ -204,6 +205,7 @@ func restore(c,data,day: int):
 	plan = data[3].duplicate()
 
 func settle(s,train: String,notes: Array) -> int:
+	riding = -1
 	if pending<0: return 0
 	var k := pending
 	pending = -1
@@ -216,6 +218,7 @@ func settle(s,train: String,notes: Array) -> int:
 	if s.manifest!=[key/3,key%3] or c.LINES[after[4]]!=train:
 		notes.append("Mixed shift    •    Tickets held for "+c.NAMES[after[4]])
 		return 0
+	if pupil(k/2,at[k/2]): riding = key
 	history.append(plan.pop_front())
 	var bonus: int = after[5]-at[5]
 	c.report = "Shift %d    /    %d of 8    •    +$%d"%[number,history.size(),bonus]
@@ -357,6 +360,10 @@ func page(ui):
 			var b = ui.button(tools,"D    Drive    /    "+c.NAMES[route],keypress.bind(ui,KEY_D),ui.RED)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.disabled = blocked(s,key)
+			if pupils:
+				var start := trace(c,history)
+				if pupil(plan[0]/2,start[plan[0]/2]):
+					b.tooltip_text = "Drive, then press Shift + F three times to see the class in the coach."
 			if b.disabled: b.text = "Finish your booked trip first"
 			elif plan.size()+history.size()==8:
 				b.name = "NextChapter"

@@ -1328,6 +1328,12 @@ func act(i):
 		# Leaving street mode syncs the platform. Dispatch has already
 		# cleared the manifest, so preserve the party and trucks in transit.
 		moving = true
+		var ticket: int = service.council.markets.mixed.riding
+		if ticket>=0:
+			var school := ticket/3
+			party.prepare("School excursion",loading[0].visitor,false,party.seed_job,[school,school,school])
+			class_windows = preload("res://class_windows.gd").new(ticket)
+			cars[2].add_child(class_windows)
 		if street_mode or platform_mode or not town.visible:
 			reset_view()
 		planting = service.garden.changed
@@ -1622,7 +1628,7 @@ func sync_platform():
 	elif service.manifest[0]>=0:
 		passengers = service.request(0,service.manifest[0])
 	coach.set_shader_parameter("occupied",(moving or passengers!="") and loading[0].landed<loading[0].EMPTY_AT)
-	var seats := party.profiles(passengers)
+	var seats := party.profiles("School excursion" if class_windows else passengers)
 	if moving and party.seed_job>=0: seats.x = 7 if party.seed_job%2 else 1
 	if moving and service.seats.roadside>=0:
 		var guest: int = service.seats.roadside
@@ -1671,6 +1677,7 @@ func marks_view():
 	distance = 1.68
 	update_view()
 
+var class_windows
 var coach_panels
 var coach_brakes
 
@@ -4409,6 +4416,8 @@ func position_train():
 		else:
 			unload_at(branch,journey*branch.duration-branch.arrival,pool)
 
+	if class_windows and loading[0].landed>=loading[0].EMPTY_AT: class_windows.hide()
+
 func unload_at(line: Branch, seconds: float, pool):
 	if line.car==2: loading[0].disembark(seconds,pool,line.dock_x)
 	else: loading[1].unload(seconds,pool,line.deck,line.dock_x)
@@ -4594,6 +4603,7 @@ func update_view():
 		if coach_shot>=0:
 			var side := 2.*smoothstep(-.45,.45,cos(yaw))-1.
 			var x: float = [0.,-.855,.85][coach_shot]
+			if class_windows and coach_shot==2: x = .76
 			if driver and driver.spring_view: x = driver.spring_view.center
 			focus = cars[2].transform*Vector3(x,1.27 if not coach_shot else 1.47,.54*side)
 			bearing = cars[2].rotation.y
@@ -5084,6 +5094,9 @@ func _process(delta):
 				bluff.stand.west = false
 			journey = 0
 			moving = false
+			if class_windows:
+				class_windows.queue_free()
+				class_windows = null
 			if spare_car:
 				spare_car.queue_free()
 				spare_car = null
