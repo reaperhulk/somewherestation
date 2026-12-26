@@ -15,6 +15,7 @@ const LETTERS := [
 var trials := preload("res://express_trials.gd").new()
 var supplied := []
 var preferred := []
+var volunteer := -1
 var job := -1
 var tracks := []
 var plan := []

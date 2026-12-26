@@ -191,6 +191,21 @@ When winter begins, press **E** between deliveries to compare your [remaining ro
 
 Run `godot --headless -s tests/express_forecast.gd -- --integration` to check the 192 drafts with those starting assumptions. The express changed the combined shortest schedule on 179 drafts. On 91 drafts, at least one pair of expresses traded a shorter mail schedule for a longer passenger schedule.
 
+#### Which town gets the first shipment?
+
+Press **E → B** in Nine works or before either of the first two winter deliveries. [Winter order and brigade](docs/winter-compare.jpg) compares all six orders. The mail column counts trains for three autumn relays with the host, meter and office from the express preview. Each passenger column counts six Last Coach evenings with that town’s volunteer coach. A check marks the fewest departures in a column.
+
+The first town receives the hose wagon. Its volunteers serve the depot and the second town. The other two crews serve their own town, the depot and the first town. Reversing the first two shipments keeps the express and changes the third crew’s route.
+
+On [this draft](docs/winter-choices.jpg), try **4** and **6**. Cottonwood and Silver Bend share the express either way. The mail takes 24 trains and the Cottonwood crew takes 37. The Red Bluff crew takes 43 if Cottonwood comes first and 36 if Silver Bend comes first.
+
+* **1–6** selects an order. Click a town heading or press **B** to cycle crews. Below the table you’ll see the required drill, the three stops and the train counts for each evening.
+* **P** adds the order and crew to the construction draft. Keep the draft to carry them forward. Before you settle, confirm the home too. Discarding the draft leaves the railway alone.
+* During winter **P** [saves the plan](docs/winter-pinned.jpg) immediately. Press it again on the saved combination to clear it. The delivery order is shared with the clock planner. **D** starts just the next shipment in the highlighted row. After delivery, [only two orders remain](docs/winter-remaining.jpg).
+* The star follows your crew to the [summer brigade drills](docs/winter-drill.jpg) and the [Last Coach fleet list](docs/winter-coaches.jpg). You can still take another route, and the coach becomes available when you complete its drill.
+
+Run `godot --headless -s tests/brigade_forecast.gd -- --integration --exhaustive` to compare 2,052 forecasts with play across 19 distributions of works. Reversing the first two deliveries changed at least one evening for the third crew in all 57 comparisons. The six-evening total changed in 54, by up to 12 trains.
+
 ### Your first workplace
 
 Your home determines which two neighbours can host your [first workplace](docs/founder-pick.jpg). The town you build in provides a service for the remaining eight works. Choose a destination at **Council** to put it to use. You can redirect it between trains. The star marks trains collecting extra supplies, already included in the displayed totals.

@@ -81,6 +81,7 @@ func page(ui,brigade := false):
 			trial.shuttle.configure(c,mode-3)
 			var ends: Array = trial.shuttle.route
 			title = "%d    "%i+w.STOPS[ends[0]]+("   •   " if brigade else " ⇄ ")+w.STOPS[ends[1]]+("   •   "+w.STOPS[ends[2]] if brigade else "")+"    /    "+("Two seats" if trial.shuttle.room==2 else "One seat")
+			if brigade and c.winter.volunteer==i-1: title += "    ★ Planned"
 			if not ready and brigade: note = "Summer water → F    /    Finish "+c.water.JOBS[i+2]
 			elif not ready: note = "Finish "+c.ditch.night.title(i-1)+" in Night gardens"
 		if ready:

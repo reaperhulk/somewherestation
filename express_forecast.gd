@@ -96,6 +96,7 @@ func toggle(ui):
 func key(ui,code: int):
 	if code==KEY_ESCAPE: back(ui)
 	elif code in [KEY_1,KEY_2,KEY_3]: select(ui,code-KEY_1)
+	elif code==KEY_B: ui.open("brigade_forecast")
 	elif code==KEY_R: toggle(ui)
 	elif not loans and code in [KEY_S,KEY_W,KEY_N]: change(ui,[KEY_S,KEY_W,KEY_N].find(code))
 
@@ -143,7 +144,10 @@ func page(ui):
 			var b = ui.button(ui.sheet,text,select.bind(ui,i),ui.GREEN)
 			b.disabled = not results[i]
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		ui.button(ui.sheet,"Esc    Back to "+("nine works" if draft else "winter freight"),back.bind(ui),ui.INK)
+		var links := HBoxContainer.new()
+		ui.sheet.add_child(links)
+		ui.button(links,"B    Winter order and brigade",ui.open.bind("brigade_forecast"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(links,"Esc    Back to "+("nine works" if draft else "winter freight"),back.bind(ui),ui.INK)
 	else:
 		detail(ui,c)
 
@@ -173,6 +177,7 @@ func detail(ui,c):
 			ui.button(row,caption+c.NAMES[town],c.winter.accept.bind(ui,town),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	ui.button(links,"B    Brigade",ui.open.bind("brigade_forecast"),ui.GREEN)
 	ui.button(links,"R    Compare relief coaches",toggle.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(links,"Esc    Compare expresses",back.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -216,4 +221,7 @@ func loan_page(ui,c):
 			var amount: int = sums[j] if row=="Total trains" else sums[0]-sums[j]
 			ui.label(grid,str(amount),17,ui.GREEN,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ui.copy("Green marks the shortest trips that beat the main coach alone. Each loan starts in its own town. Your main coach starts at the depot.")
-	ui.button(ui.sheet,"Esc    Back to "+c.NAMES[selected+3],back.bind(ui),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	ui.button(footer,"B    Winter order and brigade",ui.open.bind("brigade_forecast"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Esc    Back to "+c.NAMES[selected+3],back.bind(ui),ui.INK)

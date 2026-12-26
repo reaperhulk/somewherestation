@@ -330,8 +330,9 @@ func fire_page(ui):
 	for i in 3:
 		ui.copy(LETTERS[i+3] if drills[i] else REQUESTS[i+3])
 		var title: String = "%d    "%(i+1)+NAMES[i]+"    /    "+JOBS[i+3]
+		if i==c.winter.volunteer: title += "    ★"
 		if drills[i]: title += "    •    Best %d    •    +$%d"%[drills[i],drill_fee(i)]+("    •    Gold" if medals[i] else "")
-		ui.button(ui.sheet,title,start.bind(ui,i+3),ui.INK if drills[i] else ui.GREEN)
+		ui.button(ui.sheet,title,start.bind(ui,i+3),ui.INK if drills[i] else ui.RED if i==c.winter.volunteer else ui.GREEN)
 	ui.button(ui.sheet,"Esc    Back to summer water",ui.open.bind("water_trains"),ui.INK)
 
 func page(ui):

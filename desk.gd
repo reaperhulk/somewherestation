@@ -1057,6 +1057,7 @@ func open(which: String):
 		"works_bids": chapter.board.bids.page(self)
 		"market_forecast": chapter.board.planner.freight.page(self)
 		"service_plans": chapter.board.planner.services.page(self)
+		"brigade_forecast": preload("res://brigade_forecast.gd").new().begin(self)
 		"express_forecast": chapter.board.planner.express.page(self)
 		"founding_pairs": chapter.board.planner.pairs.page(self)
 		"wire_practice": chapter.board.planner.wire.page(self)
@@ -1828,7 +1829,7 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["school_routes","wagon_deck","supply_plan","crew_roster","mesa_connections","mixed_shift","night_register","valley_hospital","founders_week","sunday_book","market_story","founding_pairs","express_forecast","keepsakes","first_work","last_coach","market_days","yard_timetable","winter_workshop","switch_engine","market_forecast","service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","meter_forecast","water_trains","wire_practice","works_plan","works_bids","excursions","work_orders","winter","works_ledger","spring_album","spring_cards","spring_plan","six_starts","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+		if page in ["school_routes","wagon_deck","supply_plan","crew_roster","mesa_connections","mixed_shift","night_register","valley_hospital","founders_week","sunday_book","market_story","founding_pairs","brigade_forecast","express_forecast","keepsakes","first_work","last_coach","market_days","yard_timetable","winter_workshop","switch_engine","market_forecast","service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","meter_forecast","water_trains","wire_practice","works_plan","works_bids","excursions","work_orders","winter","works_ledger","spring_album","spring_cards","spring_plan","six_starts","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
 			for cell in item.get_children():
 				if cell is Button and not cell.disabled: choices.append(cell)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())

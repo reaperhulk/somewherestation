@@ -848,6 +848,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.shift.step==1 and council.shift.deck.moves: data.set_value("station","wagon_deck",council.shift.deck.moves)
 		if council.shift.ticket>=0: data.set_value("station","founders_shift",[council.built.size(),council.shift.ticket,council.shift.step])
 		if council.sites: data.set_value("station","works_plan",council.sites)
+		if council.winter.volunteer>=0: data.set_value("station","volunteer_town",council.winter.volunteer)
 		if council.winter.preferred: data.set_value("station","winter_order",council.winter.preferred)
 		if council.contract: data.set_value("station","home_contract",[council.home,council.Contract.supplier(council),council.contract_round])
 		if council.morning: data.set_value("station","morning_trains",council.morning)
@@ -1303,6 +1304,8 @@ func try_restore(path: String) -> int:
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))
 	council.outings.plan.restore(council,data.get_value("station","spring_plan",[]))
 	council.winter.restore(council,data.get_value("station","winter_freight",[]))
+	var volunteer = data.get_value("station","volunteer_town",-1)
+	if council.home>=0 and volunteer is int and volunteer in range(3): council.winter.volunteer = volunteer
 	var order = data.get_value("station","winter_order",[])
 	if council.home>=0 and order is Array and order.size()==3 and order.all(func(i): return i is int) and order in preload("res://clock_routes.gd").Orders:
 		council.winter.preferred = order.duplicate()

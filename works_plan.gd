@@ -13,6 +13,8 @@ var service_edits := []
 var supply := preload("res://supply_plan.gd").new()
 var history := []
 var draft := []
+var winter_order := []
+var volunteer := -1
 var base := -1
 
 var survey := preload("res://mesa_survey.gd").new()
@@ -29,6 +31,8 @@ func prepare(ui):
 	var c = ui.s.council
 	var guide = ui.chapter.board.guide
 	base = guide.town if c.home<0 else c.home
+	winter_order = (guide.winter_order if c.home<0 else c.winter.preferred).duplicate()
+	volunteer = guide.volunteer if c.home<0 else c.winter.volunteer
 	draft = (guide.sites if c.home<0 else c.sites).duplicate()
 	if not draft:
 		draft = c.built.duplicate()
@@ -76,11 +80,15 @@ func close(ui,keep: bool):
 			if guide.target!=draft[0]: guide.route.clear()
 			guide.target = draft[0]
 			guide.sites = draft.duplicate()
+			guide.winter_order = winter_order.duplicate()
+			guide.volunteer = volunteer
 			if guide.pair.draft and guide.pair.draft.slice(0,2)!=draft.slice(0,2): guide.pair.draft = []
 		ui.open("home_preview")
 	else:
 		if keep:
 			c.sites = draft.duplicate()
+			c.winter.preferred = winter_order.duplicate()
+			c.winter.volunteer = volunteer
 			if c.partnership and c.partnership.slice(0,2)!=draft.slice(0,2): c.partnership = []
 			c.prioritize(draft[c.built.size()])
 			ui.game.store_progress()

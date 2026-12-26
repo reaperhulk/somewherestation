@@ -73,6 +73,7 @@ run_suite supplier_car "Supplier car" -- --integration
 run_suite supply_plan "Supply plan" -- --integration
 run_suite works_plan "Works plan" -- --integration
 run_suite express_forecast "Express forecast" -- --integration
+run_suite brigade_forecast "Brigade forecast" -- --integration
 run_suite express_trials "Express trials" -- --integration
 run_suite service_plans "Service plans" -- --integration
 run_suite curtain Curtain -- --integration
