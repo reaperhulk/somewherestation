@@ -274,7 +274,7 @@ func toggle_stage():
 	g.follow = false
 	g.camera.near = saved.near
 	stage_button.text = "S    Back to coach"
-	driver.label.text = g.service.TOWNS[g.service.council.outings.hub]+"    →    "+g.service.TOWNS[road.town]+"    /    "+g.service.council.tour.GUESTS[seats[stage_ticket][0]][seats[stage_ticket][1]]
+	driver.label.text = g.service.TOWNS[g.service.council.outings.stage_origin]+"    →    "+g.service.TOWNS[road.town]+"    /    "+g.service.council.tour.GUESTS[seats[stage_ticket][0]][seats[stage_ticket][1]]
 	driver.report.text = "On the stage road"
 	frame_road()
 
@@ -331,7 +331,7 @@ func look(index: int):
 			driver.report.text = g.service.TOWNS[bench_town]+("    •    Reply on %d"%(pair[1]+1) if index==pair[0] else "    •    Ruby bench")
 		elif not whole and seats[index].size()==3:
 			driver.label.text = STAGE[seats[index][2]]
-			driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.hub]
+			driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.stage_origin]
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 	g.camera.near = g.distance-.17

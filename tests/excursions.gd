@@ -2,7 +2,7 @@ extends "res://tests/town_plans.gd"
 
 # Check the fast solver even after inefficient trips. The reference
 # search deliberately tries every useful line without pruning.
-func exhaustive(c,o,pos: Array,seen: Dictionary) -> int:
+static func exhaustive(c,o,pos: Array,seen: Dictionary) -> int:
 	if pos==o.END: return 0
 	if not seen.has(pos):
 		var n := 19

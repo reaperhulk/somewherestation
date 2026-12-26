@@ -894,6 +894,12 @@ During **Nine works**, press **C** to [compare spring coaches](docs/charter-plan
 * **Five works** lets either stop take the pair.
 * **Six works** also lets that town's local take [all three groups](docs/charter-three.jpg) on a chartered outing.
 
+**Road relay** brings your first roadside partners back in spring. From day three, use **Shift+1** in Town projects and stop at both flags on one train to link those towns. After the closing tour press **C** in Spring excursions and pick a train count on the [Road relay row](docs/relay-coaches.jpg).
+
+* A local must have at least one group for its own town. It can take one extra group for a linked town, even on a full double local. The first eligible group in the queue gets the stage seat. Through trains keep their usual capacity.
+* For example, link Red Bluff to Cottonwood and make Red Bluff your first host. Two parties can ride to the picnic while [a third changes at Red Bluff](docs/relay-queue.jpg) for Cottonwood. Press **P** aboard the train, then **S** to [ride the stage](docs/relay-road.jpg). The same road works in reverse.
+* Open the spring planner with **P** before driving to see [where the stage goes](docs/relay-plan.jpg). You can also select Road relay when pairing winter freight with a spring outing.
+
 Your first two works also pay for a **works pass**. Press **C** to [compare it with the other coaches](docs/works-pass-coaches.jpg). Choose a count on the pass row to use it for this outing. The pass follows the workers on every line and local.
 
 * Build twice in Cottonwood and a guild pass pairs any two Cottonwood groups. Build in Cottonwood and Silver Bend and a co-op pass pairs one group from each.

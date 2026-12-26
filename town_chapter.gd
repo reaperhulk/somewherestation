@@ -198,7 +198,7 @@ func bay_page():
 		var line: int = s.council.orders.corridor(s.council,town,other)
 		b.tooltip_text = s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
 	ui.copy("Brake at each flag or press V then Space for a crew stop. Press ↑ after the first pickup to continue. W shows the wagon.")
-	ui.copy("Two pickups link the towns. Their crew covers the first winter stop. Sign either town as freight partner for a free reload on the first clock delivery between them.")
+	ui.copy("Link both towns for a spring stagecoach and a crew at the first winter stop. Sign either as freight partner for a free reload on their first clock delivery.")
 	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
 
 func book_bay(i: int):

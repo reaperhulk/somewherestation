@@ -164,7 +164,10 @@ func page(ui):
 							var delay := tail+1-budget
 							effect = ("Mail  " if sent else "")+"+%d trip"%delay+("s" if delay>1 else "")
 						caption = " + ".join(riders)+"    •    "+effect
-				var b = ui.button(row,"%d    %s\n%s"%[line+1,c.NAMES[line],caption],key.bind(ui,KEY_1+line),ui.RED if line==hint else ui.GREEN if seats.size()>1 else ui.INK)
+				var change: int = o.transfer(pos,line,seats)
+				var label: String = c.NAMES[line]
+				if change>=0: label += " + stage to "+c.NAMES[change]
+				var b = ui.button(row,"%d    %s\n%s"%[line+1,label,caption],key.bind(ui,KEY_1+line),ui.RED if line==hint else ui.GREEN if seats.size()>1 else ui.INK)
 				b.custom_minimum_size.x = 278
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				b.disabled = not seats
