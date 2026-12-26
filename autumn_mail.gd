@@ -24,6 +24,28 @@ const CLERK := 8
 # Bits 4–6 are spring stamps. Bits 7–9 freeze the qualified wagon crews.
 # Bits 10–15 keep the spring junctions that can sign this bag.
 const Returns = preload("res://feeder_returns.gd")
+# Bits 16–17 remember which founding passenger supplied a postmark.
+var seals := [0,0,0]
+var stamp_line := -1
+
+func open_for_stamp(town: int) -> bool:
+	return town in range(3) and job!=town and town not in delivered
+
+func seal_line(c,seal: int,cards := 0) -> int:
+	if seal==1: return c.built[0]
+	if seal!=2: return -1
+	var other: int = c.built[1] if c.built[0]!=c.built[1] else c.home
+	var line: int = c.orders.corridor(c,c.built[0],other)
+	# A postcard on the same line frees the pair to cover the other local.
+	return other if cards&(1<<(line-3)) else line
+
+func restore_seals(c,data):
+	if not data is Array or data.size()!=3 or c.built.size()!=9: return
+	var o = c.outings
+	for i in 3:
+		if not data[i] is int or data[i] not in [1,2]: continue
+		if o.best[i] or (o.host==i and o.charter==o.Pass.ID and o.history): seals[i] = data[i]
+
 var junctions := [-1,-1,-1]
 var meets := [0,0,0]
 var parcels := preload("res://parcel_routes.gd").new()
@@ -55,7 +77,8 @@ func unlocked(c) -> bool:
 func network(c,town := -1) -> int:
 	var cards: int = c.outings.cards.mailed[town] if town in range(3) else 0
 	var signers: int = c.outings.signers[town] if town in range(3) else 0
-	return (signers<<10) | (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
+	var seal: int = c.mail.seals[town] if town in range(3) else 0
+	return (seal<<16) | (signers<<10) | (c.shift.school.crews<<7) | (cards<<4) | c.tour.post | (CLERK if c.water.served and c.water.served[0]==c.outings.sponsor else 0)
 
 func request(c,town: int) -> Array:
 	# One workplace from each building round, then the requesting town.
@@ -71,6 +94,7 @@ func prepare(c,town: int,restoring := false):
 	parcels.handoff = 0
 	riders.reset()
 	if not restoring and town not in delivered: networks[town] = network(c,town)
+	stamp_line = seal_line(c,networks[town]>>16,(networks[town]>>4)&7)
 	links = networks[town]&7
 	meets.fill(0)
 	for city in 3:
@@ -117,7 +141,9 @@ func step(at: int,edge: Array) -> int:
 	if town==office or ((at&3)==clerk and town!=DEPOT): stamp |= 1<<(2+town)
 	# Grant spring postmarks on departure, retaining START for old bags,
 	# rider plans and the opening chart. The bag freezes its own mask.
-	if at==START and job>=0: stamp |= ((networks[job]>>4)&7)<<5
+	if at==START and job>=0:
+		stamp |= ((networks[job]>>4)&7)<<5
+		if stamp_line>=0: stamp |= 4<<stamp_line
 	var next := (at & ~3)|town|stamp
 	var index := at>>8
 	if index<4 and (signatures[index]==town or junctions[signatures[index]]==town or (town==DEPOT and wagon(at)>=0)): next += 256
@@ -170,7 +196,7 @@ func restore(c,data: Variant):
 		if not data[6] is Array or data[6].size()!=3: return
 		for i in 3:
 			var mask = data[6][i]
-			if not mask is int or mask not in range(65536) or mask&~network(c,i): return
+			if not mask is int or mask<0 or (mask>>16)>2 or mask&~network(c,i): return
 		check.networks = data[6].duplicate()
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in check.delivered: return
@@ -347,7 +373,8 @@ func page(ui):
 	ui.sheet.add_theme_constant_override("separation",5)
 	if job<0:
 		ui.heading("Autumn mail    /    %d of 3"%delivered.size())
-		ui.copy("Your first town opens a night office. Arrive there on any line to collect its local stamp on the other two jobs." if not delivered else NAMES[delivered[0]]+" stamps its local on any arrival. Replay the first job under its original rules.")
+		var opening = ui.copy("Your first town opens a night office. Arrive there on any line to collect its local stamp on the other two jobs." if not delivered else NAMES[delivered[0]]+" stamps its local on any arrival. Replay the first job under its original rules.")
+		if seals.max(): opening.custom_minimum_size.x = 788
 		ui.copy("Through bookings between the office and a finished town earn $4 plus $2 per gold end. Totals show the shortest three-job route." if not delivered else "Through bookings from the office to a finished town earn $4 plus $2 per gold end.")
 		if network(c)&CLERK and delivered.size()<3:
 			ui.copy("On new jobs a clerk rides through trains out of "+NAMES[c.outings.sponsor]+" and stamps the destination’s local too.")
@@ -359,6 +386,8 @@ func page(ui):
 			if not delivered: title += "    •    %d trains total"%forecast(c,town)
 			if not best[town] and c.outings.cards.mailed[town]:
 				title += "    •    %d spring stamps"%c.outings.cards.count(c.outings.cards.mailed[town])
+			if not best[town] and seals[town]:
+				title += "\nPass stamp    •    "+c.NAMES[seal_line(c,seals[town],c.outings.cards.mailed[town])]
 			if not best[town] and c.outings.signers[town]: title += "    •    Spring signers"
 			if riders.requests&(1<<town): title += "    •    Riders booked"
 			if riders.earned&(1<<town): title += "    •    Wire crew"
@@ -387,8 +416,11 @@ func page(ui):
 			ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
 			ui.copy("Follow the arrows. Collect all six stamps, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
 			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
-		if networks[job]&112 and not runs and not plan:
-			ui.label(ui.sheet,"First departure    •    Spring stamps    /    "+c.tour.post_names((networks[job]>>4)&7),16,ui.GREEN,true)
+		if (networks[job]&112 or stamp_line>=0) and not runs and not plan:
+			var stamps := []
+			for line in 6:
+				if line==stamp_line or (line>=3 and networks[job]&(2<<line)): stamps.append(c.NAMES[line])
+			ui.label(ui.sheet,"First departure    •    Spring stamps    /    "+", ".join(stamps),16,ui.GREEN,true)
 		if clerk>=0:
 			ui.label(ui.sheet,"Through from "+NAMES[clerk]+"    •    Extra local stamp    •    K in the cab to meet the clerk",16,ui.GREEN,true)
 		if routes[DEPOT].size()==2 and not (riders.earned&(1<<job)):

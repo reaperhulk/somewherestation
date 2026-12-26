@@ -470,11 +470,13 @@ func page(ui):
 # office. Tour connections in this preview are the ones earned so far.
 func mail_costs(c) -> Array:
 	var trial = c.get_script().new()
+	trial.home = c.home
 	trial.built = c.built.duplicate()
 	trial.winter.supplied = c.winter.supplied.duplicate()
 	trial.outings.sponsor = c.outings.sponsor
 	trial.tour.post = c.tour.post
 	trial.outings.signers = c.outings.signers.duplicate()
+	trial.mail.seals = c.mail.seals.duplicate()
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
 	trial.shift.school.crews = c.shift.school.crews
 	var costs := []

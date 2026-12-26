@@ -52,6 +52,7 @@ var express_ride := -1
 var stage_origin := -1
 var replayed_roads := 0
 var pass_pair := []
+var pass_host := -1
 const EVENTS := ["Canyon picnic","Apple blossom day","Riverside dance"]
 const LETTERS := [
 	"Marta lays the picnic cloth on a flat rock above the grade. Every time a train comes into view, nine little flags go up.",
@@ -657,6 +658,7 @@ func clear_coach():
 	relief_stops = []
 	post_card = -1
 	writer = -1
+	pass_host = -1
 	pass_pair = []
 	bench_town = -1
 	bench_seats = []
@@ -743,6 +745,7 @@ func arrive(c,line: int,notes: Array):
 	if charter==Pass.ID:
 		pass_pair = Pass.pair(c,at,seats)
 		if pass_pair:
+			pass_host = host
 			var partners := [seats[pass_pair[0]],seats[pass_pair[1]]]
 			notes.append(Pass.title(c)+"    •    "+names(at,partners)+" share a seat.")
 	if pioneer_stops.size()==3: notes.append("Pioneer coach    •    All three groups on "+c.NAMES[line])
@@ -932,7 +935,8 @@ func page(ui):
 	elif charter in ROADS:
 		ui.copy(relay_rule(c,charter)+(" Double locals at "+", ".join(towns)+"." if towns else ""))
 	elif charter==Pass.ID:
-		ui.copy(Pass.rule(c)+" Double locals at "+", ".join(towns)+".")
+		var offer: String = " Press P when a pair boards to choose a stamp for "+c.mail.JOBS[host]+"." if c.mail.open_for_stamp(host) else ""
+		ui.copy(Pass.rule(c)+" Double locals at "+", ".join(towns)+"."+offer)
 	elif ruby():
 		ui.copy(c.NAMES[charter]+" ruby bench    •    Either through train can take two groups to "+c.NAMES[charter]+" plus one to the other stop. Double locals at "+", ".join(towns)+".")
 	elif charter>=3 and works==3:

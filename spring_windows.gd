@@ -149,6 +149,7 @@ var driver
 var saved := {}
 var instruments := []
 var controls: HBoxContainer
+var seal_button: Button
 var loan_button: Button
 var chosen := -1
 var center := 0.
@@ -511,6 +512,10 @@ func visit(owner_cab,roster: Array):
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,seat_view.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
+	if not tour and partners and g.service.council.mail.open_for_stamp(outing.pass_host):
+		seal_button = g.desk.button(controls,"",choose_pass_stamp,g.desk.GREEN)
+		seal_button.focus_mode = Control.FOCUS_NONE
+		seal_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not tour and not garden and outing.invitation:
 		request_button = g.desk.button(controls,"",request,g.desk.RED)
 		request_button.focus_mode = Control.FOCUS_NONE
@@ -537,6 +542,40 @@ func visit(owner_cab,roster: Array):
 	if pact_button and relay_stop<0: talk()
 	elif card_button: look(writer)
 	else: look(0 if tour else -1)
+
+func choose_pass_stamp():
+	if not seal_button or letter: return
+	var g = driver.game
+	var c = g.service.council
+	var host: int = c.outings.pass_host
+	if not c.mail.open_for_stamp(host): return
+	if chosen not in pair:
+		look(pair[0])
+		return
+	var seal := pair.find(chosen)+1
+	if c.mail.seals[host]==seal:
+		look(pair[2-seal])
+		return
+	c.mail.seals[host] = seal
+	g.store_progress()
+	g.desk_sound(preload("res://audio/clack.wav"))
+	show_seal(c)
+	driver.label.text = c.mail.JOBS[host]+"    /    "+c.NAMES[c.mail.seal_line(c,seal,c.outings.cards.mailed[host])]+" stamped on first departure"
+
+func show_seal(c):
+	var m = c.mail
+	var host: int = c.outings.pass_host
+	var seal := pair.find(chosen)+1
+	var current: int = m.seals[host]
+	var name: String = c.NAMES[m.seal_line(c,seal if seal else 1,c.outings.cards.mailed[host])]
+	seal_button.tooltip_text = m.JOBS[host]+"    •    Choose one free stamp before opening this letter. Switch by selecting the other passenger."
+	if not seal:
+		seal_button.text = "F    Autumn stamps\n"+m.JOBS[host]
+	elif seal==current:
+		seal_button.text = "✓    "+name+"\nF    Other offer"
+	else:
+		seal_button.text = ("F    Switch stamp" if current else "F    Stamp letter")+"\n"+name
+	seal_button.show()
 
 func request_label():
 	var c = driver.game.service.council
@@ -581,6 +620,7 @@ func read_card():
 		return
 	look(writer)
 	var g = driver.game
+	if seal_button: seal_button.hide()
 	if request_button: request_button.hide()
 	letter = g.service.council.outings.cards.illustration(g.desk,card_id)
 	g.desk.add_child(letter)
@@ -849,6 +889,7 @@ func look(index: int,dialogue := false):
 		elif not whole and seats[index].size()==3:
 			driver.label.text = STAGE[seats[index][2]]
 			driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.stage_origin]
+	if seal_button: show_seal(g.service.council)
 	if request_button:
 		request_button.show()
 		request_label()
@@ -871,7 +912,8 @@ func key(code: int):
 	if code==KEY_M or (code==KEY_ESCAPE and letter):
 		read_card()
 		return
-	if code==KEY_F: request()
+	if code==KEY_F and seal_button: choose_pass_stamp()
+	elif code==KEY_F: request()
 	if code==KEY_L: view_loan()
 	if code==KEY_S or (code==KEY_ESCAPE and road): toggle_stage()
 	elif code in [KEY_P,KEY_ESCAPE]: leave()

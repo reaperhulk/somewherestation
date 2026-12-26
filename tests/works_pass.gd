@@ -73,7 +73,37 @@ func check_seats():
 				assert(view.angles[0].x>0. and view.angles[1].x<0. and not view.lifting.has(true))
 			view.free()
 
+func stamp_survey():
+	var wins := [[0,0,0],[0,0,0]]
+	for home in 3:
+		for path in 64:
+			var c := preload("res://valley_council.gd").new()
+			c.home = home
+			for i in 6:
+				c.built.append((home+1+((path>>i)&1))%3)
+				if i%2: c.built.append(home)
+			var m = c.mail
+			var kind := int(c.built[0]!=c.built[1])
+			var link: int = m.seal_line(c,2)
+			assert(link in range(3,6))
+			var alternative: int = m.seal_line(c,2,1<<(link-3))
+			assert(alternative==(c.built[1] if kind else home))
+			c.winter.supplied = [0,1,2]
+			c.water.served = [home,(home+1)%3,(home+2)%3]
+			c.outings.sponsor = c.built[0]
+			for town in 3:
+				var cost := []
+				for seal in 3:
+					m.seals[town] = seal
+					m.prepare(c,town)
+					assert(m.target>0 and (not seal or m.target<=cost[0]))
+					cost.append(m.target)
+				wins[kind][1+signi(cost[1]-cost[2])] += 1
+	print("Pass stamps local / tied / through ",wins)
+	for row in wins: assert(row[0]>0 and row[2]>0)
+
 func run():
+	if not render and "--quick" not in OS.get_cmdline_user_args(): stamp_survey()
 	check_seats()
 	if not render and "--quick" not in OS.get_cmdline_user_args(): survey()
 	game = preload("res://station.tscn").instantiate()
@@ -139,6 +169,16 @@ func run():
 		else:
 			assert(view.speaker==-1 and view.angles==[Vector2.ZERO,Vector2.ZERO])
 		if i in speaking: await capture(prefix+"seat-"+str(speaking.find(i)))
+	assert(view.seal_button and o.pass_host==0)
+	case_key(KEY_1+speaking[0])
+	case_key(KEY_F)
+	assert(c.mail.seals==[1,0,0] and reload_game(s).council.mail.seals==[1,0,0])
+	case_key(KEY_F)
+	assert(view.chosen==speaking[1])
+	view.seal_button.pressed.emit()
+	assert(c.mail.seals==[2,0,0])
+	await capture(prefix+"stamp")
+	if render: assert(root.get_visible_rect().encloses(cab.get_global_rect()))
 	case_key(KEY_P)
 	assert(not cab.spring_view and cab.metres==pos)
 	for tick in 1800:
@@ -151,15 +191,51 @@ func run():
 		dispatch(s,o.suggest(c))
 	var saved = reload_game(s).council.outings
 	assert(saved.records[0]==6 and saved.best==o.best)
+	assert(reload_game(s).council.mail.seals==[2,0,0])
 	ui.open("excursions")
 	await shot(prefix+"award")
 	c.clocks.jewels = 7
 	case_key(KEY_C)
 	await shot(prefix+"full")
+	ui.close()
+	c.winter.supplied = [2,0,1]
+	for town in 3:
+		var w = c.water
+		w.prepare(c,town)
+		while w.job>=0:
+			w.pending = w.search(w.tanks,w.goal)[w.goal][1]
+			dispatch(s,w.line(c,w.pending))
+	var m = c.mail
+	assert(m.unlocked(c))
+	ui.open("autumn_mail")
+	await shot(prefix+"bags")
+	if render:
+		var stamps: Array = m.seals
+		var cards: Array = o.cards.mailed
+		m.seals = [2,1,2]
+		o.cards.mailed = [7,7,7]
+		ui.open("autumn_mail")
+		await shot(prefix+"three")
+		m.seals = stamps
+		o.cards.mailed = cards
+	ui.close()
+	m.prepare(c,0)
+	assert(m.stamp_line==(3 if guild else 5) and not m.open_for_stamp(0))
+	ui.open("autumn_mail")
+	await shot(prefix+"letter")
+	ui.close()
+	for tick in m.target:
+		m.pending = m.search(m.state)[1]
+		dispatch(s,m.pending)
+		var copy = reload_game(s).council.mail
+		assert(copy.pack()==m.pack() and copy.seals==[2,0,0])
+		if not tick: assert(copy.state&(4<<m.stamp_line))
+	assert(m.gold[0] and not m.open_for_stamp(0))
 	DirAccess.remove_absolute(slot)
 	if render:
-		root.disable_3d = true
-		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
+		for frame in 5: await RenderingServer.frame_post_draw
 	game.free()
+	if render:
+		while Engine.get_frames_drawn()<40: await RenderingServer.frame_post_draw
 	print("Works pass tests passed")
 	quit()
