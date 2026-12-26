@@ -11,6 +11,7 @@ var juniper := false
 var halt_load := ""
 var signing := false
 var picnic_guest := -1
+var companion := -1
 var halt_model: Node3D
 var halt_count := -1
 const Party = preload("res://picnic_party.gd")
@@ -55,6 +56,7 @@ func mount_halt(s, evening: float):
 	if visitors:
 		party = Party.new()
 		halt_model.add_child(party)
+		party.places = s.juniper.places()
 		party.gather_guests(s.juniper.guests,s.juniper.RIBBONS[ribbon] if ribbon>=0 else "b72113",badged)
 
 func start(game, halt := false):
@@ -64,6 +66,8 @@ func start(game, halt := false):
 	var guest: int = book.booking(game.service) if halt else -1
 	halt_load = book.load_name(guest) if halt else ""
 	picnic_guest = guest if guest>=0 and book.count()==4 and not book.guests[guest] else -1
+	companion = book.companion(game.service,guest) if book.sharing else -1
+	if companion>=0: halt_load += " + "+book.DISHES[companion]
 	signing = guest>=0 and book.party()==4 and not book.signed_on[guest]
 	active = true
 	car = 3 if game.service.manifest[1]==0 else 2

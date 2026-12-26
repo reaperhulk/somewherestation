@@ -78,9 +78,74 @@ func restore(s, data: Variant):
 	if s.parcels.total()==10 and valid_dates(s,data,s.parcels.ledger.back()[2]):
 		dates = data.duplicate()
 
+# Cottonwood offers a bench to two people boarding together. Silver
+# Bend packs two dishes in one crate. Only picnic arrivals share dates.
+var sharing := false
+const COMPANY := {
+	1:"Ben slips a spoon under the crust to keep the pie level. Lila pours his coffee before he can ask.",
+	23:"Will sets his cups in a row. Inez finds that every biscuit fits a cup like a lid.",
+	2:"Lila and Inez wrap the pie in a warm biscuit cloth. By the bend, the whole car smells of peaches.",
+	13:"Will counts four cups. Ben fills five. They spend the ride trying to work out who brought the extra one."
+}
+
+func companion(s,i: int) -> int:
+	if i<0 or count()!=4 or guests[i]: return -1
+	var host: int = s.parcels.relay(s.parcels.ledger)
+	if not host: return -1
+	var j := i ^ host
+	return -1 if guests[j] else j
+
+func together(i: int) -> int:
+	if guests[i]:
+		for j in 4:
+			if i!=j and guests[i]==guests[j]: return j
+	return -1
+
+func places() -> Array:
+	return [0,2,1,3] if together(0)==2 or together(1)==3 else [0,1,2,3]
+
+func joint_note(i: int,j: int) -> String:
+	return "Juniper picnic    •    "+GUESTS[mini(i,j)]+" and "+GUESTS[maxi(i,j)]+" shared a ride"
+
 func restore_guests(s, data: Variant):
-	if count()==4 and valid_dates(s,data,dates.max()):
-		guests = data.duplicate()
+	if count()!=4 or not s.integers(data,4,0): return
+	var host: int = s.parcels.relay(s.parcels.ledger)
+	for i in 4:
+		var day: int = data[i]
+		if not day: continue
+		if day<=dates.max() or day>=s.day: return
+		if data.count(day)==1:
+			if not s.parcels.consistent(s,day,KEYS[i]): return
+			continue
+		var j := i ^ host
+		if not host or data.count(day)!=2 or data[j]!=day: return
+		for row in s.register.entries:
+			if row.day!=day: continue
+			if row.get("train","")!="halt" or joint_note(i,j) not in row.notes: return
+			if row.pair[0]*3+row.pair[1] not in [KEYS[i],KEYS[j]]: return
+	guests = data.duplicate()
+
+func share(ui,i: int):
+	if ui.game.moving or booking(ui.s)!=i or companion(ui.s,i)<0: return
+	sharing = true
+	ui.game.run_west(true,true)
+	sharing = false
+
+func solo(s,i: int,detail := false) -> String:
+	var label := "Run to Juniper"
+	if companion(s,i)>=0: label += "    /    "+GUESTS[i]+" alone"
+	elif not detail: label += "    /    26½ seconds"
+	return label+"    •    +$%d"%s.quote()
+
+func invitation(ui,i: int):
+	var j := companion(ui.s,i)
+	if j<0: return
+	var reason := "Cottonwood saves a bench for passengers from the same town." if (i ^ j)==1 else "Silver Bend packs two dishes at the same freight stop."
+	ui.copy(reason+" Ride together for one fare or separately for two.")
+	if booking(ui.s)==i:
+		ui.button(ui.sheet,"Take "+GUESTS[i]+" and "+GUESTS[j]+"    /    +$%d"%ui.s.quote(),share.bind(ui,i),ui.GREEN)
+	else:
+		ui.copy("Book this train to bring "+GUESTS[j]+" along with "+GUESTS[i]+".")
 
 func party() -> int:
 	return 4-guests.count(0)
@@ -122,7 +187,12 @@ func dispatch(s, notes: Array):
 	var i := booking(s)
 	if i<0: return
 	if count()==4 and not guests[i]:
+		var j := companion(s,i) if sharing else -1
 		guests[i] = s.day
+		if j>=0:
+			guests[j] = s.day
+			notes.append(joint_note(i,j))
+			notes.append(GUESTS[j]+" brings "+DISHES[j].to_lower())
 		notes.append("Juniper picnic    •    %s brings %s    /    %d of 4"%[GUESTS[i],DISHES[i].to_lower(),party()])
 		if party()==4: notes.append("Rosa’s picnic portrait    •    6 → Juniper Halt")
 		return
@@ -160,7 +230,7 @@ func page(ui):
 		else:
 			ui.copy("The dog sneezes on two. Rosa keeps that picture. Bring each guest back on their train to sign the print. The first brings the frame.")
 	elif count()==4:
-		ui.copy(FINISH[dates.find(dates.max())]+" Invite all four builders back for a picnic. Take each project’s train again.")
+		ui.copy(FINISH[dates.find(dates.max())]+" Invite the builders back for a picnic.")
 	else:
 		ui.copy("Ten letters persuaded the railway to lay a platform on the far bend. Pick a project, book both fares and fill the tender. Come back here to take the long route.")
 	if pieces()==4:
@@ -170,13 +240,17 @@ func page(ui):
 		if torn.total()==4:
 			ui.button(papers,"The last call    /    %d of 4"%calls.days.size(),ui.open.bind("calls"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if booking(s)>=0:
-		ui.button(ui.sheet,"Run to Juniper    /    26½ seconds    •    +$%d"%s.quote(),ui.game.run_west.bind(true,true),ui.RED)
+		ui.button(ui.sheet,solo(s,booking(s)),ui.game.run_west.bind(true,true),ui.RED)
+		invitation(ui,booking(s))
 	for i in 4:
 		var line: String = WORK[i]+"    /    "+("Day %d"%dates[i] if dates[i] else s.TOWNS[KEYS[i]/3]+" + "+s.TOWNS[KEYS[i]%3])
 		if count()==4:
 			line = WORK[i]+"    /    "+(GUESTS[i]+" brought "+DISHES[i].to_lower() if guests[i] else "Invite "+GUESTS[i])
 		if party()==4:
 			line = WORK[i]+"    /    "+(GUESTS[i]+" signed" if signed_on[i] else "Bring "+GUESTS[i])
+		if count()==4 and not guests[i]:
+			var j := companion(s,i)
+			if j>=0: line += "    /    Can bring "+GUESTS[j]
 		ui.button(ui.sheet,line,read.bind(ui,i))
 	if party()==4:
 		var row := HBoxContainer.new()
@@ -200,16 +274,21 @@ func note(ui):
 	if count()==4:
 		if guests[i]:
 			ui.copy("Day %d    /    "%guests[i]+PICNIC[i])
+			var j := together(i)
+			if j>=0:
+				ui.copy(COMPANY[mini(i,j)*10+maxi(i,j)])
+				ui.button(ui.sheet,"Visit "+GUESTS[i]+" and "+GUESTS[j],ui.view.bind(ui.game.picnic_pair_view.bind(i,j)))
 			if signed_on[i]: ui.copy("Day %d    /    "%signed_on[i]+AUTOGRAPHS[i])
 			elif party()==4: ui.copy("Bring "+GUESTS[i]+" back to sign Rosa’s print.")
 			ui.button(ui.sheet,"Visit "+GUESTS[i],ui.view.bind(ui.game.picnic_view.bind(i)))
 		else:
 			ui.copy("Invite %s back with %s for the picnic."%[GUESTS[i],DISHES[i].to_lower()])
+			invitation(ui,i)
 	if i==2 and dates[i]: ui.button(ui.sheet,"Inspect the clock",ui.view.bind(ui.game.juniper_clock_view))
 	var key: int = KEYS[i]
 	ui.copy("%s passengers and %s freight. Use 6 → Juniper Halt after filling the tender. The local train skips this stop."%[s.TOWNS[key/3],s.TOWNS[key%3]])
 	if booking(s)==i:
-		ui.button(ui.sheet,"Run to Juniper    /    +$%d"%s.quote(),ui.game.run_west.bind(true,true),ui.RED)
+		ui.button(ui.sheet,solo(s,i,true),ui.game.run_west.bind(true,true),ui.RED)
 	else:
 		ui.button(ui.sheet,"Preview both fares",ui.preview_route.bind(key),ui.RED).disabled = not s.parcels.available(s)
 	ui.button(ui.sheet,"Back to Juniper Halt",ui.open.bind("halt"),ui.INK)

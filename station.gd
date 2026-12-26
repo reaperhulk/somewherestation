@@ -825,16 +825,27 @@ func puppy_view():
 	yaw = PI*.5-.32
 	update_view()
 
+func picnic_pair_view(i: int,j: int):
+	reset_view()
+	var party = bluff.party
+	party.visit(party.GROUP)
+	var center: float = (party.spot(i)+party.spot(j))*.5
+	focus = Vector3(-34.83,1.29,-center)
+	distance = 3.1
+	pitch = .15
+	yaw = PI*.5+.09*center
+	update_view()
+
 func picnic_view(i := -1):
 	reset_view()
 	var group := i<0
 	var party = bluff.party
 	party.visit(party.GROUP if group else i)
 	if group: porch_music.begin(self,porch_music.JUNIPER)
-	focus = Vector3(-34.83,1.57 if group else 1.20,0. if group else -party.SPOTS[i])
+	focus = Vector3(-34.83,1.57 if group else 1.20,0. if group else -party.spot(i))
 	distance = 6.5 if group else 2.82
 	pitch = .15 if group else .19
-	yaw = PI*.5 if group else PI*.5+.12*party.SPOTS[i]
+	yaw = PI*.5 if group else PI*.5+.12*party.spot(i)
 	update_view()
 
 const Dance = preload("res://harvest_dance.gd")
@@ -4964,6 +4975,9 @@ func update_view():
 		desk.update()
 	var stage_wide: bool = stage_stop and stage_stop.watching and not stage_stop.close and not stage_stop.reading
 	camera.fov = 54. if stage_wide else 37.
+	# Fit two waving guests between the platform and the parked coach.
+	if not follow and moving and bluff and bluff.juniper and bluff.companion>=0 and is_equal_approx(focus.x,-34.76) and distance<1.:
+		camera.fov = 101.
 	if cistern_visit>=0 and (moving or follow or not cisterns[cistern_visit] or not focus.is_equal_approx(cisterns[cistern_visit].centre()) or distance>9.):
 		cistern_visit = -1
 		desk.chapter.sync()

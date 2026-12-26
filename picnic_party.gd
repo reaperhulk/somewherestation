@@ -6,11 +6,16 @@ const BRIMS := ["cc9157","453023","e9bd70","765039"]
 var tail := -1
 var rest_tail := Transform3D.IDENTITY
 
+var places := [0,1,2,3]
+
+func spot(i: int) -> float:
+	return SPOTS[places[i]]
+
 func gather_guests(dates: Array, ribbon := "b72113", badge := false):
 	position.y = .575
 	for i in 4:
 		if dates[i]:
-			var stance := Transform3D(Basis(Vector3.UP,-SPOTS[i]*.155),Vector3(SPOTS[i],0,.36))
+			var stance := Transform3D(Basis(Vector3.UP,-spot(i)*.155),Vector3(spot(i),0,.36))
 			dress_at(i,stance,JACKETS[i],BRIMS[i],i in [0,2],[0,1,2,1][i])
 			serve(i)
 	if actors.size()==4: puppy(ribbon,badge)
@@ -233,7 +238,7 @@ func concert(t: float):
 		var lift := smoothstep(-.29,.03,local)*(1.-smoothstep(.79,1.1,local))
 		whistle_pose(actor,lift,sin(TAU*local*4.))
 	var prev: int = parts[maxi(0,bar-1)]
-	var look := lerpf(SPOTS[prev],SPOTS[parts[bar]],smoothstep(0.,.28,phase))
+	var look := lerpf(spot(prev),spot(parts[bar]),smoothstep(0.,.28,phase))
 	var fade := smoothstep(0.,.18,t)*(1.-smoothstep(4.,4.3,t))
 	var paw_beat := smoothstep(.1,.38,phase)*(1.-smoothstep(.62,.96,phase))
 	dog_pose(t,fade,.37*look,.16*sin(TAU*phase),paw_beat)

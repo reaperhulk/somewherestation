@@ -150,7 +150,12 @@ func watch_halt():
 		watch(Vector3(-34.92,1.55,-2.92),2.61,.09,3.02)
 	elif greeter and game.bluff.picnic_guest>=0:
 		var i: int = game.bluff.picnic_guest
-		var x: float = game.bluff.Party.SPOTS[i]
+		var places: Array = game.service.juniper.places()
+		var x: float = game.bluff.Party.SPOTS[places[i]]
+		if game.bluff.companion>=0:
+			var center: float = (x+game.bluff.Party.SPOTS[places[game.bluff.companion]])*.5
+			watch(Vector3(-34.76,1.39,.22-center),PI*.5,.13,.64)
+			return
 		# Stay between the coach and the guests. Move closer at either
 		# end so the next guest's waving arm stays out of the shot.
 		var outer := absf(x)>1.5
@@ -211,7 +216,9 @@ func open():
 	greeter = ""
 	if not local and line==game.bluff and line.juniper and not signing:
 		var book = game.service.juniper
-		if line.picnic_guest>=0: greeter = book.GUESTS[line.picnic_guest]
+		if line.picnic_guest>=0:
+			greeter = book.GUESTS[line.picnic_guest]
+			if line.companion>=0: greeter += " and "+book.GUESTS[line.companion]
 		elif book.pieces(): greeter = book.NAMES[book.namesake()]
 	pressed_stop = -1
 	points.clear()
@@ -289,7 +296,11 @@ func sync():
 		heading.text = ("At " if passing else "Next   •   ")+names[next]
 		var count := ceili(remaining+hold if passing else remaining)
 		if passing and greeter:
-			detail.text = "%s waves    •    %s    •    %d s"%[greeter,loads[next],count]
+			if " and " in greeter: detail.text = "%s wave    •    %d s"%[greeter,count]
+			else: detail.text = "%s waves    •    %s    •    %d s"%[greeter,loads[next],count]
+			return
+		if next==0 and " and " in greeter:
+			detail.text = "%s    •    %d s"%[loads[next],count]
 			return
 		detail.text = loads[next]+("    •    Depart in " if passing else "    •    Arrive in ")+"%d s"%count
 

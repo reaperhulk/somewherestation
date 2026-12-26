@@ -3003,7 +3003,11 @@ Press **L** after delivering the lanterns to see two pools of warm light reach t
 
 ### The picnic at Juniper
 
-Once the lanterns, clock, bench and roof are in place, take each of the four excursions again. Choose **6 → Juniper Halt** and select a project to preview its invitation. Lila brings peach pie, Ben makes coffee, Inez supplies biscuits and Will packs the tin cups. They can arrive in any order. A local trip leaves the invitation open.
+Once the lanterns, clock, bench and roof are in place, invite the builders back. Choose **6 → Juniper Halt** and select a project to preview its invitation. Lila brings peach pie, Ben makes coffee, Inez supplies biscuits and Will packs the tin cups. They can arrive in any order. A local trip leaves the invitation open.
+
+The town that hosted supper on Bluff Street can bring two guests on one ticket. Cottonwood reserves a bench for passengers from the same town, so Lila travels with Ben and Inez with Will. Silver Bend packs dishes at the same freight stop, pairing Lila with Inez and Ben with Will. Fill the tender for either guest and choose **Take** with both names to earn one fare and save a day. Choose **Run to Juniper** for a solo ride and a chance to earn another fare later.
+
+Reopen either guest’s project for a story about their ride together and a [portrait of the pair](docs/juniper-friends.jpg). They [wave together on the platform](docs/juniper-shared.jpg), even after you reload. All four still return individually to sign Rosa’s print.
 
 Press **Shift+A** on a picnic run to stay with the engine until the train stops, then [see the new guest wave](docs/greeting-0.png) from the platform. For a fixed view, press **A** and choose the button with the guest’s name, such as **Watch Lila**. Press **H** to hide the controls for [a portrait](docs/lila-wave.png) or [watch the full wave](docs/lila-wave.mp4).
 
