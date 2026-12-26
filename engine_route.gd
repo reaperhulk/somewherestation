@@ -4,7 +4,7 @@ extends RefCounted
 # (9..17, numbered by the wagon's position when the engine arrives).
 const SHUNT := 6
 const PULL := 9
-const WORK := 18 # 18..20, other town for the first workplace
+const WORK := 18 # 18..20 for the first workplace, 21 for a circuit pact
 const WORKSHOP := 8
 const LOAN := 1
 const GOLD := 2
@@ -72,11 +72,11 @@ func find(c,combine := false,save_gold := false):
 		var minimum := lower_bound(w,at,outside)
 		# The forge and packing shed can make one cross-town exchange
 		# without a train. The hiring hall only rotates local rows.
-		if left&WORKSHOP and c.built[0]!=2: minimum = maxi(0,minimum-1)
+		if left&WORKSHOP and (c.built[0]!=2 or w.pact_partner>=0): minimum = maxi(0,minimum-1)
 		if [paid+minimum,(available-left)&GOLD,path.size()+minimum]>=best: continue
 		expanded += 1
 		if left&WORKSHOP:
-			for town in 3:
+			for town in (4 if w.pact_partner>=0 else 3):
 				var after: Array = w.workshop_move(c.built[0],town,at)
 				if after and paid<seen[left-WORKSHOP].get(after,999):
 					seen[left-WORKSHOP][after] = paid
@@ -113,7 +113,7 @@ func find(c,combine := false,save_gold := false):
 func summary() -> String:
 	var codes := []
 	for move in route:
-		if move>=WORK: codes.append("R·"+["Bluff","Cottonwood","Bend"][move-WORK])
+		if move>=WORK: codes.append("R·"+["Bluff","Cottonwood","Bend","Pact"][move-WORK])
 		elif move>=PULL: codes.append("W"+str(move-PULL+1))
 		elif move>=SHUNT: codes.append("S"+str(move-SHUNT+1))
 		else: codes.append(str(move+1))

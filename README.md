@@ -369,7 +369,7 @@ Run `godot --headless -s tests/trade_circuit.gd -- --integration`. Across 192 bu
 
 **The first circuit a town completes permanently signs its last stop.** The sponsor’s guests can carry that partner’s freight on the closing tour and the guild or co-op charter. This works in one direction. Later trades still deliver supplies but keep the first pact. Each town can sign its own partner.
 
-On the circuit board press **T** to [compare the two tours](docs/pact-tours.jpg). The forecast uses your saved building plan, or a balanced draft if you have none. Each numbered row changes only that sponsor’s pact. **Esc** returns to the trains. The first leg leaves the offer [pending](docs/pact-pending.jpg). Finish before the next work opens to [sign it](docs/pact-signed.jpg).
+On the circuit board press **T** to [compare the two tours](docs/pact-tours.jpg). The forecast uses your saved building plan, or a balanced draft if you have none. Each numbered row changes only that sponsor’s pact. **Esc** returns to the trains. The [winter column](docs/rear-offer.jpg) compares the founding workshop alone with the option of calling the pact crew. Each row assumes its guest town receives the first winter delivery. The first circuit leg leaves the offer [pending](docs/pact-pending.jpg). Finish before the next work opens to [sign it](docs/pact-signed.jpg).
 
 For example, start with two Cottonwood works and build the Silver Bend hiring hall and traveling stage in the second act. Finish Cottonwood’s circuit in Silver Bend and the pictured closing tour takes 11 trains, with 12 for the charter. Finish in Red Bluff and those times reverse.
 
@@ -1145,6 +1145,12 @@ Press **R** at the [winter sidings](docs/winter-crew.jpg) with an empty plan. Pr
 
 Run `godot --headless -s tests/winter_workshop.gd -- --integration --exhaustive` to compare the hints with an independent reverse search. Across 192 construction orders, six delivery orders and three stages, the crew shortened 2,981 of 3,456 starting schedules. In 2,102 cases the shortest route required waiting at least one move before calling the crew.
 
+**Which town signed the circuit?** Each [winter delivery](docs/rear-delivery.jpg) uses the receiving town’s own pact. Before planning a train, press **R**, then **3** to [preview a trade of the two rear wagons](docs/rear-swap.jpg). **Return** commits it. The pact and the founding workplace share one crew for that delivery. If the swap sorts every row, the town receives its supplies immediately and no day passes. **H** considers waiting for a better trade. The engine, clock and gold shunt remain available.
+
+For example, open two Cottonwood works, then one each in Red Bluff, Cottonwood, Silver Bend and Red Bluff. Sign Silver Bend from Red Bluff and finish with two Cottonwood works and one in Red Bluff. Supply Red Bluff first. The [combined planner](docs/rear-plan.jpg) can trade rear wagons, rotate Silver Bend and swap the Cottonwood and Silver Bend leads. That takes two departures. The workshop alone needs five.
+
+Run `godot --headless -s tests/pact_yard.gd -- --integration --exhaustive` to compare both partners for each of 534 eligible sponsors across 192 building orders. In 177 of the 1,068 first deliveries, the rear swap reduced the minimum with ordinary trains and one workshop move. The choice of partner changed this minimum for 173 sponsors.
+
 The first town to open three works houses the **switch engine**. Look for **+ engine** in the winter column of Nine works. Building three works in each town lets you use a gold shunt anywhere. Concentrating five or six works in one neighbor gives that siding four wagons to choose from.
 
 Before planning trains, open [**W · Switch engine**](docs/engine-sidings.jpg). Drag a marked wagon to the front of its row on the left to [preview a pull](docs/engine-pull.jpg). Clicking the wagon or pressing its number works too. That wagon moves to the front while the others keep their order. Compare the minimum moves before and after. **Return** confirms the move. **Esc** leaves the sidings unchanged. With a timetable already penciled in, finish it or clear it with **X** first.
@@ -1155,7 +1161,7 @@ Run `godot --headless -s tests/clock_pull.gd -- --integration` to compare 54 win
 
 The engine's home offers one free pull per delivery. A [gold shunt](docs/engine-gold.jpg) lets you pull at any town with three or more works. The free pull takes priority at home. No day passes and all excursion groups stay on the platform. For example, on the pictured pantry job, pulling wagon 6 in Cottonwood brings the blankets forward and cuts the remaining moves from five to three. Pulling wagon 7 would increase them to six. Freight and passenger forecasts assume the current arrangement, so check them again after a pull.
 
-**How do my towns work together?** With an empty plan at the [winter board](docs/all-crews.jpg), open **A · All crews**. The forecast combines the first workplace, partner crew, switch engine, clock and any gold shunt already earned. It counts departures for the current freight delivery only. Check spring passengers separately before committing to a short route.
+**How do my towns work together?** With an empty plan at the [winter board](docs/all-crews.jpg), open **A · All crews**. The forecast combines the first workplace, circuit pact, partner crew, switch engine, clock and any gold shunt already earned. It counts departures for the current freight delivery only. Check spring passengers separately before committing to a short route.
 
 At the [benefit concert](docs/all-fast.jpg), Red Bluff’s crew alone needs seven departures. Trade Cottonwood’s rear wagon for Silver Bend’s lead with the packing shed. Then [pull the lamps forward](docs/all-pull.jpg) with Cottonwood’s engine. **1 · Fewest trains** spends gold to finish in two departures. **2 · No gold shunt** [takes three](docs/all-save.jpg) and leaves the credit available until the winter deliveries end. When both plans need the same number of trains, the first one also saves the credit.
 

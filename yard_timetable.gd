@@ -20,7 +20,7 @@ func snapshot():
 	var w = yard.get_script().new()
 	for field in ["sizes","goal","offsets","supplied","tracks","prices","distances"]:
 		w.set(field,yard.get(field).duplicate())
-	for field in ["job","siding","engine_used","clock_used","credit","workshop_used"]:
+	for field in ["job","siding","engine_used","clock_used","credit","workshop_used","pact_partner"]:
 		w.set(field,yard.get(field))
 	return {"built":c.built.duplicate(),"plans":{"partner":c.plans.partner,"host":c.plans.host},"winter":w}
 
@@ -120,6 +120,10 @@ func replay():
 		if move>=Guide.WORK:
 			var other: int = move-Guide.WORK
 			positions.append(yard.workshop_move(c.built[0],other,pos))
+			if other==yard.PACT:
+				labels.append("Pact with "+c.NAMES[yard.pact_partner]+"    /    Swap rear wagons with "+c.NAMES[yard.job])
+				steps.append("Pact")
+				continue
 			labels.append(c.WORKS[c.built[0]][0]+" with "+c.NAMES[other]+"    /    "+c.first.WINTER[c.built[0]])
 			steps.append("Crew")
 		elif move>=Guide.PULL:

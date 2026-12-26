@@ -261,21 +261,41 @@ func circuit_page(ui):
 	ui.button(row,"T    First finish signs the last stop    /    Compare tours",keypress.bind(ui,KEY_T),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Esc    Direct trades",keypress.bind(ui,KEY_ESCAPE),ui.INK)
 
+# Each row assumes its sponsor goes first. All first deliveries share
+# the same wagon graph. Never prepare or rearrange the live sidings.
+func winter_offers(v,legs: Array) -> Dictionary:
+	var yard = v.winter
+	yard.prepare(v)
+	var offers := {}
+	for leg in legs:
+		var owner: int = leg[0]
+		if offers.has(owner): continue
+		yard.job = owner
+		yard.tracks = yard.initial(v,owner)
+		var counts := []
+		for partner in [-1,0,1,2]:
+			yard.pact_partner = partner
+			counts.append(yard.workshop_route(v.built[0]).moves if partner!=owner else -1)
+		offers[owner] = counts
+	return offers
+
 func tour_page(ui):
 	var c = ui.s.council
 	var v = preload("res://works_plan.gd").new().projected(c)
 	var base := estimate(v)
-	ui.heading("Circuit pacts    /    Closing trains")
+	ui.sheet.add_theme_constant_override("separation",5)
+	ui.heading("Circuit pacts    /    Closing trains and winter")
 	ui.copy("The first circuit each town finishes signs its last stop permanently. That town’s guests can carry the last stop’s freight free on either tour. Later circuits keep the pact.").custom_minimum_size.x = 790
 	ui.label(ui.sheet,("Saved plan" if c.sites else "Balanced forecast")+"    /    Fewest trains now    •    Tour %d    /    Charter %d"%base,18,ui.GREEN,true)
 	var grid := GridContainer.new()
-	grid.columns = 5
+	grid.columns = 6
 	grid.add_theme_constant_override("h_separation",18)
 	grid.add_theme_constant_override("v_separation",8)
 	ui.sheet.add_child(grid)
-	for title in ["Circuit","Guests","Freight","Tour","Charter"]:
+	for title in ["Circuit","Guests","Freight","Tour","Charter","Winter"]:
 		ui.label(grid,title,17,ui.GREEN,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var legs := circuit_routes(c)
+	var winter := winter_offers(v,legs)
 	for i in legs.size():
 		var a: int = legs[i][0]
 		var key: int = legs[i][1]
@@ -287,7 +307,10 @@ func tour_page(ui):
 		ui.label(grid,c.NAMES[b],17,ui.INK)
 		for j in 2:
 			ui.label(grid,str(offer[j]),17,ui.RED if offer[j]<base[j] else ui.INK,true)
+		var counts: Array = winter[a]
+		ui.label(grid,"%d → %d"%[counts[0],counts[b+1]],17,ui.RED if counts[b+1]<counts[0] else ui.INK,true)
 	for a in 3:
 		if partners[a]>=0: ui.label(ui.sheet,"Signed    /    "+c.NAMES[a]+" guests carry "+c.NAMES[partners[a]]+" freight",16,ui.GREEN,true)
-	ui.copy("Each row changes one pact. Red numbers save departures. A town with no works on the plan sends no freight.")
+	ui.copy("Winter assumes the guests’ town gets the first delivery. Trains with the workshop alone → with the option to swap rear wagons with its partner. Other crews can cut this further.").custom_minimum_size.x = 790
+	ui.copy("Red numbers save departures. A town with no works sends no tour freight.")
 	ui.button(ui.sheet,"Esc    Back to circuits    /    Choose the numbered train there",keypress.bind(ui,KEY_ESCAPE),ui.INK)

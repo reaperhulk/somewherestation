@@ -20,6 +20,13 @@ func departures(c,save: bool) -> int:
 				else:
 					later.append([next,item[1],item[2],item[3],item[4]])
 					if line<3 and item[2]: queue.append([next,item[1],false,item[3],item[4]])
+			if item[4] and w.pact_partner>=0:
+				var next := pos.duplicate()
+				var a: int = w.goal.rfind(w.job)
+				var b: int = w.goal.rfind(w.pact_partner)
+				next[a] = pos[b]
+				next[b] = pos[a]
+				queue.append([next,item[1],item[2],item[3],false])
 			for town in 3:
 				if item[4]:
 					var next: Array = w.workshop_move(c.built[0],town,pos)

@@ -24,18 +24,21 @@ func setup_workshop(desk):
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading(c.WORKS[founder][0]+"    /    "+yard.TARGETS[yard.job])
 	ui.copy(RULES[founder]).custom_minimum_size.x = 856
-	ui.copy("One free move per delivery. No passengers board. Your engine, clock and gold shunts stay available.")
+	if yard.pact_partner>=0:
+		ui.copy("Or swap the rear wagons at "+c.NAMES[yard.job]+" and "+c.NAMES[yard.pact_partner]+". Choose one free move per delivery.")
+	else: ui.copy("One free move per delivery. No passengers board. Your engine, clock and gold shunts stay available.")
 	custom_minimum_size = Vector2(856,181)
 	right_title = "After the crew moves"
 	ui.sheet.add_child(self)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
-	for town in 3:
+	for town in (4 if yard.pact_partner>=0 else 3):
 		if town==founder: continue
 		towns.append(town)
 		var next: Array = yard.workshop_move(founder,town,at)
 		var count := "%d left"%yard.distances[next] if next else "No change"
-		var b = ui.button(row,"%d    "%towns.size()+c.NAMES[town]+" now    /    "+count,choose.bind(KEY_1+towns.size()-1),ui.GREEN)
+		var action: String = "Pact    •    Swap rears" if town==yard.PACT else c.NAMES[town]+" now"
+		var b = ui.button(row,"%d    "%towns.size()+action+"    /    "+count,choose.bind(KEY_1+towns.size()-1),ui.GREEN)
 		b.disabled = not next
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 	status = ui.label(ui.sheet,"Choose a town to preview the move. H checks whether waiting helps.",17,ui.GREEN,true)
@@ -66,7 +69,7 @@ func choose(code: int):
 		if not result: result = yard.workshop_route(founder)
 		town = result.town
 		path = result.path
-	elif code in [KEY_1,KEY_2]:
+	elif code-KEY_1 in range(towns.size()):
 		town = towns[code-KEY_1]
 	else: return
 	var next: Array = yard.tracks
@@ -89,7 +92,7 @@ func choose(code: int):
 		confirm.text = "No move needed"
 		return
 	var remaining: int = yard.distances[at]
-	var title: String = c.NAMES[town]
+	var title: String = "Pact" if town==yard.PACT else c.NAMES[town]
 	status.text = "Ordinary moves    %d → %d    /    "%[yard.distances[yard.tracks],prefix.size()+remaining]
 	if prefix:
 		var steps := []
@@ -102,7 +105,7 @@ func choose(code: int):
 		if remaining>yard.distances[yard.tracks]:
 			status.add_theme_color_override("font_color",Color(ui.RED))
 			status.text += "    •    Longer route"
-		confirm.text = "Return    Move wagons with "+title
+		confirm.text = "Return    Swap rear wagons" if town==yard.PACT else "Return    Move wagons with "+title
 	confirm.grab_focus()
 
 func commit_move():

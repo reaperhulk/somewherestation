@@ -28,6 +28,8 @@ var engine_used := false
 var clock_used := false
 var reserve_gold := false
 var workshop_used := false
+const PACT := 3 # Fourth workshop action, after the three town indices.
+var pact_partner := -1
 var sizes := []
 var goal := []
 var distances := {}
@@ -109,6 +111,7 @@ func prepare(c):
 func begin(c,town: int) -> bool:
 	if not c.finished() or job>=0 or town not in range(3) or town in supplied: return false
 	job = town
+	pact_partner = c.peddler.partners[job]
 	engine_used = false
 	clock_used = false
 	workshop_used = false
@@ -285,6 +288,15 @@ func pull(c,town: int,slot: int) -> bool:
 # The forge reaches past the leads, the shed trades its reserve and
 # the hiring hall sends two crews to turn the rows in opposite directions.
 func workshop_move(owner: int,town: int,start: Array) -> Array:
+	if town==PACT:
+		if job<0 or pact_partner<0 or start==goal: return []
+		var rear: int = offsets[job]+sizes[job]-1
+		var other: int = offsets[pact_partner]+sizes[pact_partner]-1
+		if start[rear]==start[other]: return []
+		var swapped := start.duplicate()
+		swapped[rear] = start[other]
+		swapped[other] = start[rear]
+		return swapped if distances.has(swapped) else []
 	if town not in range(3) or owner==town or start==goal: return []
 	var after := start.duplicate()
 	if owner==2:
@@ -303,7 +315,8 @@ func call_workshop(c,town: int) -> bool:
 	if not after: return false
 	tracks = after
 	workshop_used = true
-	c.report = c.WORKS[owner][0]+"    •    Moved wagons with "+c.NAMES[town]
+	if town==PACT: c.report = c.NAMES[job]+"    •    Traded rear wagons with "+c.NAMES[pact_partner]
+	else: c.report = c.WORKS[owner][0]+"    •    Moved wagons with "+c.NAMES[town]
 	check_delivery(c,[])
 	return true
 
@@ -317,7 +330,7 @@ func workshop_route(owner: int) -> Dictionary:
 		var pos: Array = item[0]
 		var path: Array = item[1]
 		if path.size()>=best.moves: break
-		for town in 3:
+		for town in (4 if pact_partner>=0 else 3):
 			var after := workshop_move(owner,town,pos)
 			if after and path.size()+distances[after]<best.moves:
 				best = {"moves":path.size()+distances[after],"path":path,"town":town}
@@ -340,6 +353,7 @@ func check_delivery(c,notes: Array):
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
 		notes.append(LETTERS[job])
 		job = -1
+		pact_partner = -1
 		tracks = []
 		distances.clear()
 		prices.clear()
@@ -363,6 +377,7 @@ func restore(c,data: Variant):
 	prepare(c)
 	if data[2]==goal or not distances.has(data[2]): return
 	job = data[1]
+	pact_partner = c.peddler.partners[job]
 	tracks = data[2].duplicate()
 	runs = data[4]
 	engine_used = data.size()>=8 and data[7] is bool and data[7]
@@ -415,6 +430,7 @@ func page(ui):
 		if town not in supplied:
 			var extra := ""
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
+			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
 			if town==next: extra += "    ★    Planned next"
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()

@@ -93,6 +93,7 @@ func setup(desk):
 	timetable = ui.button(tools,"A   All crews",key.bind(KEY_A),ui.GREEN)
 	inspect = ui.button(tools,"See load",show_load,ui.INK)
 	workshop = ui.button(tools,"R    "+c.WORKS[c.built[0]][0]+"    /    "+c.first.WINTER[c.built[0]],key.bind(KEY_R),ui.GREEN)
+	if yard.pact_partner>=0: workshop.text = "R    Workshop or pact"
 	workshop.add_theme_font_size_override("font_size",16)
 	workshop.size_flags_horizontal = SIZE_EXPAND_FILL
 	drive = ui.button(tools,"",depart,ui.RED)
