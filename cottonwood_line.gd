@@ -123,5 +123,5 @@ func platform(m):
 			m.part(base+Vector3(1.66*side+x,.586,.255),Vector3(.084,.413,.29),m.GREEN)
 		m.part(base+Vector3(1.66*side,.753,.255),Vector3(1.14,.069,.34),"a25530")
 		m.part(base+Vector3(1.66*side,.96,.415),Vector3(1.14,.341,.065),"a25530")
-	m.figure(base+Vector3(.57,.42,-.14),"305467","dca552","b16e48",.98,false,"30252a")
-	m.figure(base+Vector3(-.36,.42,.18),"9d3428","f6dfb4","c48053",.86,true,"352422")
+	m.figure(base+Vector3(.815,.42,-.14),"305467","dca552","b16e48",.98,false,"30252a")
+	m.figure(base+Vector3(-.81,.42,-.085),"9d3428","f6dfb4","c48053",.86,true,"352422")

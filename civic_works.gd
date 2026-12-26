@@ -9,6 +9,17 @@ const SLATE := "354046"
 var level := 0
 # -2 before delivery, -1 for a local workshop, otherwise the signing town.
 var winter_crew := -2
+var tray
+var baked := -1
+
+func serve(gifts: int):
+	if gifts==baked: return
+	baked = gifts
+	if tray: tray.free()
+	tray = preload("res://breakfast_tray.gd").new()
+	tray.build(gifts)
+	add_child(tray)
+
 var bay_owner := -1
 var vane
 var team
@@ -326,11 +337,11 @@ func pantry(trim: String):
 	for i in 6:
 		var p := Vector3((i-2.5)*.178,.869,.767-.04*(i%2))
 		var h := .176+.041*(i%2)
-		part(p+Vector3.UP*h*.5,Vector3(.146,h,.146),["9e2418","b84910","732131"][i%3],Vector3.ZERO,1,2)
+		part(p+Vector3.UP*h*.5,Vector3(.146,h,.146),["bd5514","972219","60203a"][i/2],Vector3.ZERO,1,2)
 		part(p+Vector3.UP*h,Vector3(.156,.035,.156),IVORY,Vector3.ZERO,1)
 		part(p+Vector3.UP*(h+.023),Vector3(.128,.02,.128),BRASS,Vector3.ZERO,1)
 		part(p+Vector3(0,h*.49,.073),Vector3(.089,.078,.012),"ffe6b6",Vector3.ZERO,5)
-		part(p+Vector3(0,h*.49,.081),Vector3(.036,.036,.007),trim,Vector3(0,0,PI/4),5)
+		part(p+Vector3(0,h*.49-.004,.081),Vector3(.043,.043,.007),["f29117","ba2014","6a2150"][i/2],Vector3(0,0,PI/4),5)
 
 func footlights(trim: String):
 	for side in [-1,1]:

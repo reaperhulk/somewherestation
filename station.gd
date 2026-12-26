@@ -1600,12 +1600,15 @@ func fit_works():
 		var crew: int = c.builders[c.winter.roster[delivery]] if delivery>=0 else -2
 		var lender: int = c.plans.partner if i==c.plans.loan_from and count else -1
 		if landmarks[i]:
-			if landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender: continue
+			if landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender:
+				if i==1 and delivery>=0: landmarks[i].serve(c.winter.breakfast.gifts)
+				continue
 			landmarks[i].free()
 			landmarks[i] = null
 		if count or delivery>=0:
 			var work := CivicWorks.new()
 			work.build(i,count,crew,lender)
+			if i==1 and delivery>=0: work.serve(c.winter.breakfast.gifts)
 			add_child(work)
 			landmarks[i] = work
 
@@ -2313,6 +2316,13 @@ func _unhandled_input(event):
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
+		if pantry_dock and not event.shift_pressed:
+			if event.keycode in [KEY_1,KEY_2,KEY_3]:
+				pantry_dock.select(event.keycode-KEY_1)
+				return
+			if event.keycode==KEY_SPACE:
+				pantry_dock.depart()
+				return
 		if desk.page=="" and event.shift_pressed and event.keycode==KEY_5 and desk.chapter.offer_button.is_visible_in_tree():
 			desk.chapter.offer.open(desk)
 			return
@@ -4759,8 +4769,15 @@ func street_view():
 	update_view()
 
 var reunion_box
+var pantry_dock
+
+func leave_pantry():
+	if pantry_dock:
+		pantry_dock.dismiss()
+		pantry_dock = null
 
 func put_away_box():
+	leave_pantry()
 	if not reunion_box: return
 	reunion_box.free()
 	reunion_box = null
@@ -5343,6 +5360,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
+	if pantry_dock and not camera.global_transform.is_equal_approx(pantry_dock.frame): leave_pantry()
 	if reunion_box and not camera.global_transform.is_equal_approx(reunion_box.frame): put_away_box()
 	if wire_lamps: wire_lamps.fit(camera.position)
 	if night_office: night_office.fit_rail(camera.position)

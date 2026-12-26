@@ -1746,6 +1746,20 @@ Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/m
 
 Each delivery leaves a permanent change in town. Open [Winter freight](docs/winter-visits-2.jpg) between jobs and click a visit, or press **7** for [Red Bluff’s snow fence](docs/winter-work-0.jpg), **8** for [Cottonwood’s school pantry](docs/winter-work-1.jpg) or **9** for [Silver Bend’s concert](docs/winter-work-2.jpg). **Return** takes you back to the freight board.
 
+**School breakfast.** After stocking Cottonwood’s pantry, [visit with **8**](docs/breakfast-offer.jpg) between winter deliveries. Choose a town to [pack a jar of jam](docs/breakfast-packed.jpg). Press the same number to put it back or choose another town to change the parcel. **Space** starts the named service if the train is free. You can also press **Return** to leave and send the jar on a later trip. The parcel stays packed across detours and restarts.
+
+| Key | Send jam to | Bring back |
+| --- | --- | --- |
+| 1 | Red Bluff | Skillet bread |
+| 2 | Cottonwood | Apple pie |
+| 3 | Silver Bend | Plum buns |
+
+Towns with fewer than three works take a local. Larger towns use the two-stop service to the next town in the circuit. The circuit runs from home to your first outside workplace, then to the other town and back home. For example, with Red Bluff as home, Cottonwood first and three works everywhere, the parcels travel on Valley Limited, Orchard Flyer and Canyon Mail respectively.
+
+Each gift stays on the [pantry counter](docs/breakfast-full.jpg). Select a full plate to [read the children’s notes](docs/breakfast-story.jpg). Try **L** to see the [shelf at dusk](docs/breakfast-night.jpg). The gifts are keepsakes and leave the freight puzzle unchanged.
+
+Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/school_breakfast.gd -- --integration --pictures --profile` to compare the same view with the serving tray visible and hidden. Linux Vulkan llvmpipe reported 17 camera draws with the tray and 14 without on each preset. Shadow draws stayed at 6, 6 and 8. The tray disappears at seven scene units. These counts do not measure Apple Silicon frame rates.
+
 **Wind-up railway.** Earn the [reunion crew](#bring-a-reunion-crew-to-the-winter-yard) and supply its town, in either order. Between jobs, visit that town and press **Tab**. Its three tinplate cars sit on the upper rail. Home’s cars sit below. Count the ivory diamonds to follow a wagon. **Space** winds the spring and trades one pair at a time. Press it again to rewind, **Tab** to put the case away or **Return** to reopen Winter freight.
 
 Watch the [Cottonwood cars before winding](docs/tin-before.jpg), [during the first exchange](docs/tin-trade.jpg) and [after all three pairs cross](docs/tin-1.jpg). Home gets three, two, one. [Red Bluff](docs/tin-0.jpg) keeps the original order. [Silver Bend](docs/tin-2.jpg) sends two, three, one. This demonstration leaves the real yard and workshop turn alone.

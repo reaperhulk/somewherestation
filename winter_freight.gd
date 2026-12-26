@@ -12,6 +12,7 @@ const LETTERS := [
 	"Inés fills the school pantry. There’s enough flour to bake for every section crew until spring.",
 	"Mr. Bell saves three seats in the front row. Tonight’s tickets buy coal for the clinic."
 ]
+var breakfast := preload("res://school_breakfast.gd").new()
 var tin := preload("res://tin_puzzles.gd").new()
 var trials := preload("res://express_trials.gd").new()
 var supplied := []
@@ -361,6 +362,7 @@ func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0) -> Array:
 	return best
 
 func arrive(c,line: int,notes: Array):
+	breakfast.arrive(c,line,notes)
 	if job<0 or not plan or plan.front()!=line: return
 	notes.append(waybill(c).replace("\n","    •    "))
 	runs += 1
@@ -650,7 +652,7 @@ func relief_targets(c) -> Array:
 	return rows
 
 const REWARDS := ["Snow fence","School pantry","Concert footlights"]
-const LOOK := [Vector3(.72,.51,1.33),Vector3(0,.83,.76),Vector3(0,.994,1.04)]
+const LOOK := [Vector3(.72,.51,1.33),Vector3(0,.855,.876),Vector3(0,.994,1.04)]
 
 func team_view(site,town: int) -> Vector3:
 	return site.to_global(site.team.FEET[town]+Vector3(.38,.63,0))
@@ -670,6 +672,7 @@ func team_key(g,code: int) -> bool:
 		else: g.reunion_box.wind()
 		return true
 	if code==KEY_TAB and reunion and town==reunion[0]:
+		g.leave_pantry()
 		g.reunion_box = preload("res://reunion_box.gd").new()
 		g.add_child(g.reunion_box)
 		g.reunion_box.build(g,town)
@@ -713,13 +716,16 @@ func visit(ui,town: int):
 	var site = g.landmarks[town]
 	g.focus = site.to_global(LOOK[town])
 	g.yaw = [.35,PI-.078,-.16][town]
-	g.pitch = [.32,.075,.20][town]
-	g.distance = [2.84,1.55,4.28][town]
+	g.pitch = [.32,.242,.20][town]
+	g.distance = [2.84,1.93,4.28][town]
 	if town==2: g.porch_music.begin(g,g.porch_music.BEND)
 	g.update_view()
 	ui.instruction.text = REWARDS[town]+"    •    Return    Winter freight"
 	if reunion and town==reunion[0]: ui.instruction.text = "Tab    Wind-up railway    •    Return    Winter freight"
 	if site.team: ui.instruction.text += "    /    Tab    Meet "+site.team.NAMES[town]
+	if town==1:
+		g.pantry_dock = preload("res://pantry_dock.gd").new()
+		g.pantry_dock.build(ui)
 
 func page(ui):
 	var c = ui.s.council
@@ -748,6 +754,9 @@ func page(ui):
 		if reunion and i==reunion[0]: signature = "Wind-up railway    •    "+signature
 		if i not in c.built: signature = "Meet "+preload("res://mule_team.gd").NAMES[i]+"    •    "+signature
 		ui.button(ui.sheet,"%d    Visit "%(7+i)+c.NAMES[i]+"    /    "+REWARDS[i]+"    •    "+signature,visit.bind(ui,i),ui.GREEN)
+		if i==1:
+			ui.copy(breakfast.status(c)+"    •    Visit with 8, then 1–3 to pack jam or read a thank-you note.")
+			continue
 		ui.copy("Our siding is clear. Press R then T on the next delivery to call our teamsters." if i not in c.built and supplied.size()<3 else LETTERS[i])
 	var targets := []
 	if not supplied:
