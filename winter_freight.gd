@@ -337,7 +337,12 @@ func page(ui):
 			var extra := ""
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town))
-	ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
+	var links := HBoxContainer.new()
+	ui.sheet.add_child(links)
+	if supplied.size()<2:
+		var express = ui.chapter.board.planner.express
+		ui.button(links,"E    Compare expresses    /    Mail and Last Coach",express.open.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(links,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 # Keep a copy of both outgoing consignments before dispatch mutates the yard.
 func loads() -> Array:

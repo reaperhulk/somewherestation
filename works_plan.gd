@@ -4,6 +4,7 @@ extends RefCounted
 # independently, even after another town has opened several works.
 const Plans = preload("res://service_plans.gd")
 const SITES := Plans.SITES
+var express := preload("res://express_forecast.gd").new()
 var services := Plans.new()
 var service_edits := []
 var history := []
@@ -131,7 +132,11 @@ func page(ui):
 		service = c.NAMES[v.outings.routes(v)[1]]+" meets the "+c.NAMES[road]+" stage at "+c.NAMES[hub]
 	else:
 		service = c.NAMES[hub]+"    /    "+Plans.PERKS[counts[hub]-4]
-	var switcher = ui.button(ui.sheet,"S    Plan by service    •    "+service,ui.open.bind("service_plans"),ui.GREEN)
+	var links := HBoxContainer.new()
+	ui.sheet.add_child(links)
+	var switcher = ui.button(links,"S    Plan by service    •    "+service,ui.open.bind("service_plans"),ui.GREEN)
+	switcher.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(links,"E    Winter express",express.open.bind(ui),ui.GREEN)
 	switcher.tooltip_text = "Pick a stage or extra coach. The tour estimate changes with orders and the post clock."
 	var table := GridContainer.new()
 	table.columns = 5

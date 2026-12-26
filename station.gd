@@ -2119,6 +2119,12 @@ func _unhandled_input(event):
 				const Year = preload("res://railway_year.gd")
 				if Year.unlocked(service.council)[index]: desk.open(Year.PAGES[index])
 				return
+			if desk.page in ["works_plan","winter"] and event.keycode==KEY_E:
+				desk.chapter.board.planner.express.open(desk)
+				return
+			if desk.page=="express_forecast" and event.keycode in [KEY_ESCAPE,KEY_S,KEY_W,KEY_N,KEY_1,KEY_2,KEY_3]:
+				desk.chapter.board.planner.express.key(desk,event.keycode)
+				return
 			if desk.page=="works_plan" and event.keycode==KEY_S:
 				desk.open("service_plans")
 				return

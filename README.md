@@ -79,6 +79,18 @@ Only **Confirm permanent home** settles the railway. Your [first departure card]
 
 After settling, choose **Plan nine works** or **Edit nine works** in the council. [Completed sites stay fixed](docs/plan-progress.jpg). **Save building order** aims the depot’s suggestions at the next planned work and advances them after each opening. A different choice in Orders or Council replaces just the current site. You can change any future site for free.
 
+### Choosing an express
+
+Press **E** in [Nine works](docs/express-plan.jpg) to [compare the three winter expresses](docs/express-draft.jpg) for your proposed railway. The first two towns you supply in winter get a permanent two-way mail service, a seat in each direction on Last Coach, a double wagon exchange on the last winter job and $8 extra on paid trips between them.
+
+Use **S** for the first spring host, **W** for the first water stop and **N** for the night office. The forecast starts with the first work, home and second work respectively, using any choices you've already made. Those decisions stay fixed. Click a route or press **1–3** for train counts by job and directional seat limits. **Esc** returns to the comparison, then to your unchanged building plan.
+
+Try Red Bluff as home. In Nine works, press **L** to favour Cottonwood, then **1** to move the first work to Silver Bend. With Silver Bend hosting spring, Red Bluff getting the meter and Cottonwood the night office, the Valley Limited needs 25 mail trains and 54 passenger trains. The Orchard Flyer needs 24 and 55. The two routes tie overall, but the Flyer saves a trip on the orchard catalogue.
+
+When winter begins, press **E** between deliveries to compare your [remaining routes](docs/express-first.jpg). Select a route and choose a freight job to [start the actual delivery](docs/express-second.jpg). The forecast itself makes no bookings. The second delivery fixes the route.
+
+Run `godot --headless -s tests/express_forecast.gd -- --integration` to check the 192 drafts with those starting assumptions. The express changed the combined shortest schedule on 179 drafts. On 91 drafts, at least one pair of expresses traded a shorter mail schedule for a longer passenger schedule.
+
 ### Your first workplace
 
 Your home determines which two neighbours can host your [first workplace](docs/founder-pick.jpg). The town you build in provides a service for the remaining eight works. Choose a destination at **Council** to put it to use. You can redirect it between trains. The star marks trains collecting extra supplies, already included in the displayed totals.
