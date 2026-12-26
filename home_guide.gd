@@ -87,10 +87,10 @@ func starts_page(ui):
 	ui.heading("Six starts    /    "+("Today’s platforms" if today else "After the night train"))
 	ui.copy("Try a row with 1–6. Confirming fixes your home. You can still change the first work.")
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 5
 	ui.sheet.add_child(grid)
-	for label in ["Permanent home","First work and its benefit","Supply plan","Left after build"]:
-		ui.label(grid,label,17,ui.INK,true)
+	for label in ["Permanent home","First work and its benefit","Supply plan","Left after build","Winter crew"]:
+		ui.label(grid,label,17,ui.INK,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in starts.size():
 		var plan = starts[i]
 		var h: int = plan.town
@@ -127,6 +127,8 @@ func starts_page(ui):
 		var stores = ui.button(grid,balance,choose_start.bind(ui,i),color)
 		stores.add_theme_font_size_override("font_size",15)
 		stores.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var crew = ui.button(grid,c.first.WINTER[t]+"\nOnce per delivery",choose_start.bind(ui,i),color)
+		crew.add_theme_font_size_override("font_size",15)
 	var note := "Green plans cover the first work. Build after the night train."
 	if today and s.town_lamps: note = "Green covers supplies and lamps. Build after the night train."
 	if c.plans.partner>=0: note += " Partner    •    "+c.NAMES[c.plans.partner]
@@ -297,7 +299,7 @@ func page(ui):
 	var goal: String = c.name_for(target)+" in "+c.NAMES[target]
 	var ready: bool = not c.missing(target).max()
 	if settled: ui.label(ui.sheet,"First project    /    "+goal,17,ui.GREEN,true)
-	else: ui.button(ui.sheet,"First project    /    "+goal+"    •    "+c.first.PROMISE[target],edit.bind(ui,KEY_TAB),ui.INK)
+	else: ui.button(ui.sheet,"First project    /    "+goal+"    •    "+c.first.PROMISE[target]+"    /    Winter    "+c.first.WINTER[target],edit.bind(ui,KEY_TAB),ui.INK)
 	var bars := HBoxContainer.new()
 	ui.sheet.add_child(bars)
 	for i in 3: meter(ui,bars,c,i)

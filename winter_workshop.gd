@@ -1,0 +1,117 @@
+extends "res://winter_board.gd"
+
+const RULES := [
+	"Marta’s forge can swap the second wagon at Red Bluff with the second on another siding. Both lead wagons stay put.",
+	"Inés can trade the last wagon at Cottonwood for the first on another siding. The middle wagons stay put.",
+	"Mr. Bell sends two crews. Silver Bend moves its lead to the rear. Another town brings its last wagon to the front."
+]
+var founder := -1
+var selected := -1
+var towns := []
+var prefix := []
+var result := {}
+var confirm: Button
+const COUNTS := "Counts use ordinary moves only. Other free moves can reduce departures."
+var note: Label
+
+func setup_workshop(desk):
+	name = "Workshop"
+	ui = desk
+	c = ui.s.council
+	yard = c.winter
+	at = yard.tracks
+	founder = c.built[0]
+	ui.sheet.add_theme_constant_override("separation",6)
+	ui.heading(c.WORKS[founder][0]+"    /    "+yard.TARGETS[yard.job])
+	ui.copy(RULES[founder]).custom_minimum_size.x = 856
+	ui.copy("One free move per delivery. No passengers board. Your engine, clock and gold shunts stay available.")
+	custom_minimum_size = Vector2(856,181)
+	right_title = "After the crew moves"
+	ui.sheet.add_child(self)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	for town in 3:
+		if town==founder: continue
+		towns.append(town)
+		var next: Array = yard.workshop_move(founder,town,at)
+		var count := "%d left"%yard.distances[next] if next else "No change"
+		var b = ui.button(row,"%d    "%towns.size()+c.NAMES[town]+" now    /    "+count,choose.bind(KEY_1+towns.size()-1),ui.GREEN)
+		b.disabled = not next
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+	status = ui.label(ui.sheet,"Choose a town to preview the move. H checks whether waiting helps.",17,ui.GREEN,true)
+	note = ui.label(ui.sheet,COUNTS,16,ui.INK)
+	var tools := HBoxContainer.new()
+	ui.sheet.add_child(tools)
+	ui.button(tools,"H    Best timing",choose.bind(KEY_H),ui.GREEN)
+	confirm = ui.button(tools,"Choose a town",commit_move,ui.RED)
+	confirm.size_flags_horizontal = SIZE_EXPAND_FILL
+	confirm.disabled = true
+	ui.button(tools,"Esc    Back",choose.bind(KEY_ESCAPE),ui.INK)
+
+func highlighted(_column: int,row: int,index: int) -> bool:
+	var i: int = yard.offsets[row]+index
+	return (prior_rows if prior_rows else yard.tracks)[i]!=at[i]
+
+func choose(code: int):
+	if ui.page!="winter_workshop": return
+	if code==KEY_ESCAPE:
+		ui.open("winter")
+		return
+	if code in [KEY_ENTER,KEY_KP_ENTER]:
+		commit_move()
+		return
+	var town := -1
+	var path := []
+	if code==KEY_H:
+		if not result: result = yard.workshop_route(founder)
+		town = result.town
+		path = result.path
+	elif code in [KEY_1,KEY_2]:
+		town = towns[code-KEY_1]
+	else: return
+	var next: Array = yard.tracks
+	for line in path: next = yard.step(next,line)
+	var before: Array = next
+	if town>=0:
+		next = yard.workshop_move(founder,town,next)
+		if not next: return
+	prior_rows = before
+	left_title = "After %d %s"%[path.size(),"train" if path.size()==1 else "trains"] if path else "On the sidings"
+	note.text = COUNTS
+	status.add_theme_color_override("font_color",Color(ui.GREEN))
+	selected = town
+	prefix = path
+	at = next
+	queue_redraw()
+	confirm.disabled = town<0
+	if town<0:
+		status.text = "Ordinary trains already match the best route. Save the crew for a detour."
+		confirm.text = "No move needed"
+		return
+	var remaining: int = yard.distances[at]
+	var title: String = c.NAMES[town]
+	status.text = "Ordinary moves    %d → %d    /    "%[yard.distances[yard.tracks],prefix.size()+remaining]
+	if prefix:
+		var steps := []
+		for line in prefix: steps.append(str(line+1))
+		status.text += "Run "+" → ".join(steps)+" then R with "+title+"    •    %d left"%remaining
+		confirm.text = "Return    Plan first %d"%prefix.size()
+		note.text = "Run the plan, then press R and H again. The crew stays available until you confirm its move."
+	else:
+		status.text += "Move now with "+title
+		if remaining>yard.distances[yard.tracks]:
+			status.add_theme_color_override("font_color",Color(ui.RED))
+			status.text += "    •    Longer route"
+		confirm.text = "Return    Move wagons with "+title
+	confirm.grab_focus()
+
+func commit_move():
+	if ui.page!="winter_workshop" or selected<0 or yard.job<0 or yard.plan or yard.workshop_used: return
+	if prefix:
+		yard.plan = prefix.duplicate()
+	else:
+		if not yard.call_workshop(c,selected): return
+		ui.game.play_effect(preload("res://audio/clack.wav"))
+	ui.game.store_progress()
+	ui.game.refresh()
+	ui.open("winter")

@@ -25,6 +25,7 @@ var runs := 0
 var credit := false
 var engine_used := false
 var clock_used := false
+var workshop_used := false
 var sizes := []
 var goal := []
 var distances := {}
@@ -36,8 +37,9 @@ func freight_only(line: int) -> bool:
 
 func pack() -> Array:
 	var data := [supplied,job,tracks,plan,runs,credit,held]
-	if engine_used or clock_used: data.append(engine_used)
-	if clock_used: data.append(true)
+	if engine_used or clock_used or workshop_used: data.append(engine_used)
+	if clock_used or workshop_used: data.append(clock_used)
+	if workshop_used: data.append(true)
 	return data
 
 func fee(passenger: int,freight: int) -> int:
@@ -106,6 +108,7 @@ func begin(c,town: int) -> bool:
 	job = town
 	engine_used = false
 	clock_used = false
+	workshop_used = false
 	prepare(c)
 	tracks = initial(c,town)
 	runs = 0
@@ -274,10 +277,59 @@ func pull(c,town: int,slot: int) -> bool:
 	check_delivery(c,[])
 	return true
 
+# Each first workplace keeps one crew on call for each winter delivery.
+# The forge reaches past the leads, the shed trades its reserve and
+# the hiring hall sends two crews to turn the rows in opposite directions.
+func workshop_move(owner: int,town: int,start: Array) -> Array:
+	if town not in range(3) or owner==town or start==goal: return []
+	var after := start.duplicate()
+	if owner==2:
+		after = step(step(start,owner),town,true)
+	else:
+		var a: int = offsets[owner]+(1 if owner==0 else sizes[owner]-1)
+		var b: int = offsets[town]+int(owner==0)
+		after[a] = start[b]
+		after[b] = start[a]
+	return after if after!=start and distances.has(after) else []
+
+func call_workshop(c,town: int) -> bool:
+	if job<0 or plan or workshop_used or not c.finished(): return false
+	var owner: int = c.built[0]
+	var after := workshop_move(owner,town,tracks)
+	if not after: return false
+	tracks = after
+	workshop_used = true
+	c.report = c.WORKS[owner][0]+"    •    Moved wagons with "+c.NAMES[town]
+	check_delivery(c,[])
+	return true
+
+# Explore ordinary prefixes in order of length. The existing reverse
+# distance table prices every suffix after the single special move.
+func workshop_route(owner: int) -> Dictionary:
+	var best := {"moves":distances[tracks],"path":[],"town":-1}
+	var seen := {tracks:true}
+	var queue := [[tracks,[]]]
+	for item in queue:
+		var pos: Array = item[0]
+		var path: Array = item[1]
+		if path.size()>=best.moves: break
+		for town in 3:
+			var after := workshop_move(owner,town,pos)
+			if after and path.size()+distances[after]<best.moves:
+				best = {"moves":path.size()+distances[after],"path":path,"town":town}
+		if path.size()+1>=best.moves: continue
+		for line in 6:
+			var next := step(pos,line)
+			if not seen.has(next) and distances.has(next) and next!=goal:
+				queue.append([next,path+[line]])
+				seen[next] = true
+	return best
+
 func check_delivery(c,notes: Array):
 	if tracks==goal:
 		engine_used = false
 		clock_used = false
+		workshop_used = false
 		supplied.append(job)
 		if supplied.size()==3: credit = false
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
@@ -292,7 +344,7 @@ func check_delivery(c,notes: Array):
 
 func restore(c,data: Variant):
 	# A return engagement suspends the yard until the next closing night.
-	if c.built.size()!=9 or not data is Array or data.size() not in [5,6,7,8,9]: return
+	if c.built.size()!=9 or not data is Array or data.size() not in range(5,11): return
 	if not data[0] is Array or data[0].size()>3: return
 	var done := []
 	for town in data[0]:
@@ -309,7 +361,8 @@ func restore(c,data: Variant):
 	tracks = data[2].duplicate()
 	runs = data[4]
 	engine_used = data.size()>=8 and data[7] is bool and data[7]
-	clock_used = data.size()==9 and data[8] is bool and data[8] and c.plans.host>=0
+	workshop_used = data.size()==10 and data[9] is bool and data[9]
+	clock_used = data.size()>=9 and data[8] is bool and data[8] and c.plans.host>=0
 	if not data[3] is Array or data[3].size()>18: return
 	var at := tracks
 	for line in data[3]:

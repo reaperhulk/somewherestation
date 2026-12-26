@@ -4,6 +4,7 @@ extends RefCounted
 # between trains. Packed crates stay at the shed, crews finish their shift.
 const TITLES := ["Forge siding","Fruit reserve","Relief crews"]
 const PROMISE := ["Extra wagon on one through line","Save fruit for a later local","Alternate locals for extra supplies"]
+const WINTER := ["Swap second wagons","Trade rear for lead","Rotate two rows"]
 const STORY := [
 	"Marta has a spare set of points. Pick a through line from Red Bluff and she’ll send an extra wagon from the far end on every run.",
 	"Inés sets aside one crate on each train calling at Cottonwood. Send the chosen local to collect the entire reserve. Changing the destination keeps the fruit.",

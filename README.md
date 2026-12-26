@@ -1034,6 +1034,20 @@ On the right, drag the first wagon by its dotted end or anywhere on its body. Dr
 
 You can also use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg). **H** highlights the wagons for one suggested move, **Z** undoes a planned train and **X** clears the plan. Drive the first train to move the actual wagons. The depot offers the next train after each arrival. Only the first service on your list advances it. You can take a detour, save and quit, or run another closing tour without losing the arrangement.
 
+**Your first workplace returns in winter.** Compare [all six starts](docs/winter-starts.jpg) or change the first project on the [home preview](docs/winter-preview.jpg). The first workplace you actually build sends a crew once per winter delivery.
+
+| First workplace | Free move with another siding |
+| --- | --- |
+| Red Bluff switch forge | Swap the second wagon on each row. Both leads stay in place. |
+| Cottonwood packing shed | Trade Cottonwood’s rear wagon for the other row’s lead. |
+| Silver Bend hiring hall | Move Silver Bend’s lead to the rear and the other row’s rear to the front. |
+
+Press **R** at the [winter sidings](docs/winter-crew.jpg) with an empty plan. Press **1** or **2** to [preview a move](docs/winter-reserve.jpg). A longer route shows in red. **Return** sends the crew and **Esc** cancels. The move takes no day, boards no passengers and leaves your other free pulls and shunts intact.
+
+**H** finds the best time to use the crew among ordinary moves. It leaves engine pulls, shunts and spring passengers out of the calculation. In the [pantry example](docs/winter-wait.jpg), the two rows would exchange identical flour wagons right away. Run two Cottonwood locals first and the shed can [trade a stove for flour](docs/winter-use.jpg). That cuts seven ordinary moves to six. When the hint recommends waiting, **Return** queues only the trains before the crew move. Run them, then press **R → H** to check the new yard before confirming.
+
+Run `godot --headless -s tests/winter_workshop.gd -- --integration --exhaustive` to compare the hints with an independent reverse search. Across 192 construction orders, six delivery orders and three stages, the crew shortened 2,981 of 3,456 starting schedules. In 2,102 cases the shortest route required waiting at least one move before calling the crew.
+
 The first town to open three works houses the **switch engine**. Look for **+ engine** in the winter column of Nine works. Building three works in each town lets you use a gold shunt anywhere. Concentrating five or six works in one neighbor gives that siding four wagons to choose from.
 
 Before planning trains, open [**W · Switch engine**](docs/engine-sidings.jpg). Drag a marked wagon to the front of its row on the left to [preview a pull](docs/engine-pull.jpg). Clicking the wagon or pressing its number works too. That wagon moves to the front while the others keep their order. Compare the minimum moves before and after. **Return** confirms the move. **Esc** leaves the sidings unchanged. With a timetable already penciled in, finish it or clear it with **X** first.

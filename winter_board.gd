@@ -14,6 +14,7 @@ var shunt: Button
 var yard_run: Button
 var engine: Button
 var inspect: Button
+var workshop: Button
 var drive: Button
 var hint: Button
 var crew: Button
@@ -22,6 +23,8 @@ var hold: Button
 var actions := []
 var prediction := {}
 var gesture
+var prior_rows := []
+var left_title := "On the sidings"
 var right_title := "After your plan"
 
 func cancel_drag():
@@ -87,6 +90,9 @@ func setup(desk):
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z))
 	ui.button(tools,"X   Clear",key.bind(KEY_X))
 	inspect = ui.button(tools,"See load",show_load,ui.INK)
+	workshop = ui.button(tools,"R    "+c.WORKS[c.built[0]][0]+"    /    "+c.first.WINTER[c.built[0]],key.bind(KEY_R),ui.GREEN)
+	workshop.add_theme_font_size_override("font_size",16)
+	workshop.size_flags_horizontal = SIZE_EXPAND_FILL
 	drive = ui.button(tools,"",depart,ui.RED)
 	drive.size_flags_horizontal = SIZE_EXPAND_FILL
 	ui.button(tools,"Back",ui.open.bind("council"),ui.INK)
@@ -115,6 +121,9 @@ func depart():
 
 func key(code: int):
 	gesture.reset(self)
+	if code==KEY_R:
+		if workshop.visible: ui.open("winter_workshop")
+		return
 	if code==KEY_W:
 		if engine.visible and not engine.disabled: ui.open("switch_engine")
 		return
@@ -221,6 +230,8 @@ func refresh():
 			shunt.tooltip_text = "Waiting    /    "+c.outings.names(c.outings.at,seats)
 			if not free and yard.credit and yard.plan.front()==yard.siding: shunt.text += "    •    Keep credit"
 	inspect.disabled = not yard.plan or ui.s.manifest!=[-1,-1]
+	workshop.visible = not yard.plan and not yard.workshop_used
+	drive.visible = not workshop.visible
 	drive.disabled = not yard.plan
 	drive.text = "Drive "+c.NAMES[yard.plan.front()] if yard.plan else "Plan a train first"
 	drive.tooltip_text = yard.waybill(c)
@@ -279,11 +290,11 @@ func wagon(font: Font,p: Vector2,cargo: int,matched: bool,lit: bool,handle: bool
 func _draw():
 	var font := get_theme_default_font()
 	var comparing: bool = gesture!=null and not gesture.preview.is_empty()
-	var titles := ["Before this move","Release to add"] if comparing else ["On the sidings",right_title]
+	var titles := ["Before this move","Release to add"] if comparing else [left_title,right_title]
 	for col in 2:
 		var x := 196+col*334
 		draw_string(ui.title_font,Vector2(x,19),titles[col],HORIZONTAL_ALIGNMENT_LEFT,310,18,INK)
-		var state: Array = at if col else yard.tracks
+		var state: Array = at if col else (prior_rows if prior_rows else yard.tracks)
 		if comparing: state = gesture.preview if col else at
 		for town in 3:
 			var y := 29+town*51
