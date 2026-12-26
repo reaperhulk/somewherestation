@@ -20,6 +20,20 @@ static func departures(c,save: bool) -> int:
 				else:
 					later.append([next,item[1],item[2],item[3],item[4]])
 					if line<3 and item[2]: queue.append([next,item[1],false,item[3],item[4]])
+			if item[4] and c.plans.loan_from>=0 and c.plans.partner>=0:
+				var source: int = c.plans.loan_from
+				var partner: int = c.plans.partner
+				var third := 3-source-partner
+				for n in ([1,2] if c.built.count(source)>=3 else [1]):
+					var next := pos.duplicate()
+					for i in n:
+						var src: int = w.goal.rfind(source)-i
+						var dst: int = w.goal.find(partner)+n-1-i
+						var end: int = w.goal.rfind(third)-i
+						next[dst] = pos[src]
+						next[end] = pos[dst]
+						next[src] = pos[end]
+					queue.append([next,item[1],item[2],item[3],false])
 			if item[4] and w.teamsters>=0:
 				var next := pos.duplicate()
 				var hub: int = w.sizes.find(4)

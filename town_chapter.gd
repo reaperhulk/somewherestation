@@ -244,7 +244,7 @@ func loan_page(s,town: int):
 		var jobs: String = Booking.WORK[p][s.stamps[p]]+" + "+Booking.WORK[f][s.stamps[f]]
 		var reward: String = c.NAMES[f]+" sends +2 "+c.GOODS[f]+" on "+c.NAMES[5-f]+" during construction"
 		ui.button(ui.sheet,"%d    %s    •    $%d\n%s"%[i+1,jobs,s.pair_quote(p,f),reward],book_bay.bind(i),ui.RED if not i else ui.GREEN)
-	ui.copy("Press V then Space to have the crew stop. Press ↑ to continue to the next flag. You can earn only one of these supply routes.")
+	ui.copy("Press V then Space to have the crew stop. Press ↑ to continue to the next flag. In winter, rotate three wagons. Build three works in the Stage road town to rotate six.")
 	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
 
 func crossroads() -> bool:

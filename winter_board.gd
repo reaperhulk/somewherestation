@@ -158,6 +158,7 @@ func setup(desk):
 	if yard.stage_swaps: workshop.text = "R    Workshop + stage"
 	if yard.builders: workshop.text = "R    Workshop + builders"
 	if yard.teamsters>=0: workshop.text = "R    Workshop + teamsters"
+	if yard.bay: workshop.text = "R    Workshop + partner bay"
 	workshop.add_theme_font_size_override("font_size",16)
 	workshop.size_flags_horizontal = SIZE_EXPAND_FILL
 	drive = ui.button(tools,"",depart,ui.RED)

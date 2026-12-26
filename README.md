@@ -259,6 +259,8 @@ Choose which party boards at Stage road. Stop at **both** flags to finish two pr
 
 For example, sign Cottonwood, choose Red Bluff as home and supply the Silver Bend hiring hall first. Starting after the night train with empty stores and no other roads, pick up Red Bluff’s party to stock the hall in two trips on the Orchard Flyer and Silver Bend local. Picking up Silver Bend’s party takes three trips for that hall. The advantage reverses if you choose Silver Bend as home and start with the Red Bluff switch forge.
 
+Your choice also fixes the direction of a [three-town winter move](#the-partner-bay-in-winter). Check [Nine works](docs/winter-bay-works.jpg) before building. Three works in the town that boarded at Stage road let its crew move wagon pairs.
+
 On a **+ bay** train, press **W** to inspect the flatcar. Two linked brass rings show the lender’s and supplier’s colors. Look for [iron bundles](docs/partner-car-2.jpg), [apple crates](docs/partner-car-1.jpg) or [two waving hands](docs/partner-car-0.jpg). A separate [diamond plate](docs/partner-car-3.jpg) marks a contract sharing the deck. Take the through route to collect the load. More weight slows acceleration. Brake on gold at the last stop for one extra unit of the wagon’s primary cargo. A shared car keeps its original stop bonus.
 
 ### Choose a railway home
@@ -1664,6 +1666,14 @@ Press **R** at the [winter sidings](docs/winter-crew.jpg) with an empty plan. Pr
 **H** finds the best time to use the crew among ordinary moves. It leaves engine pulls, shunts and spring passengers out of the calculation. In the [pantry example](docs/winter-wait.jpg), the two rows would exchange identical flour wagons right away. Run two Cottonwood locals first and the shed can [trade a stove for flour](docs/winter-use.jpg). That cuts seven ordinary moves to six. When the hint recommends waiting, **Return** queues only the trains before the crew move. Run them, then press **R → H** to check the new yard before confirming.
 
 Run `godot --headless -s tests/winter_workshop.gd -- --integration --exhaustive` to compare the hints with an independent reverse search. Across 192 construction orders, six delivery orders and three stages, the crew shortened 2,981 of 3,456 starting schedules. In 2,102 cases the shortest route required waiting at least one move before calling the crew.
+
+#### The partner bay in winter
+
+If you [lent the spare bay](#lend-the-spare-bay), open Winter freight with an empty plan and press **R → L**. One wagon moves from the supplier’s rear to the freight partner’s front. The wagon there goes to the third town’s rear, and its wagon returns to the supplier. With three or more works at the supplier, **P** previews [the same circuit with pairs](docs/winter-bay.jpg). Each pair stays in order. You can still choose the smaller move.
+
+Check the highlighted wagons before pressing **Return**. This uses the workshop turn for that delivery. Your engine, clock and gold moves remain available. **Esc** cancels. Press **A** from the sidings to include these moves in the [All crews timetable](docs/winter-bay-plan.jpg). The illustrated example starts with three pairs out of place, so one free move can supply the pantry.
+
+Run `godot --headless -s tests/winter_bay.gd -- --integration --exhaustive` to compare 216 starts across three railway homes, four building orders, three delivery stages and six partner routes. The three-wagon option shortened 32 workshop plans and the paired option shortened 36 more. A separate search checked the minimum number of departures with all crews.
 
 **Who drives your stage?** When the freight plan is empty, press **R**. If you still have an unlicensed road, press **V** to [earn a winter crew](docs/winter-stage-hire.jpg). Finish the drive and press **Esc** to return. This costs no day and leaves the wagons in place.
 

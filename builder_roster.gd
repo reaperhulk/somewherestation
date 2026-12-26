@@ -53,6 +53,7 @@ func begin(desk):
 	model.builders = c.builders.duplicate()
 	model.outings.sponsor = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 	model.plans.copy_roads(c.plans)
+	model.plans.partner = c.plans.partner
 	model.peddler.partners = c.peddler.partners.duplicate()
 	yard = model.winter
 	yard.supplied = c.winter.supplied.duplicate()

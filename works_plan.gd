@@ -207,7 +207,12 @@ func page(ui):
 	for route in 3:
 		for stage in range(c.letters.choices[route].size(),3):
 			if c.letters.shared(v,3*route+stage): shared += 1
-	ui.label(ui.sheet,"Platform letters    /    %d remaining bookings can share a coach with this plan"%shared,16,ui.RED,true)
+	var summary := "Platform letters    /    %d remaining bookings can share a coach with this plan"%shared
+	if c.plans.loan_from>=0:
+		var sender: int = c.plans.loan_from
+		var benefit := "3 or 6 wagons" if counts[sender]>=3 else "3 wagons"
+		summary = "%d shared letters    •    Winter bay at %s    /    %s    •    3 works unlock pairs"%[shared,c.NAMES[sender],benefit]
+	ui.label(ui.sheet,summary,16,ui.RED,true)
 	var actions := HBoxContainer.new()
 	ui.sheet.add_child(actions)
 	ui.button(actions,"F    First two works",pairs.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL

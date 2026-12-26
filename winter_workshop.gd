@@ -69,6 +69,20 @@ func setup_workshop(desk):
 		var count := "%d left"%yard.distances[next] if next else "No change"
 		var store = ui.button(ui.sheet,"S    Store    /    "+yard.store_route(c)+"    •    "+count,choose.bind(KEY_S),ui.GREEN)
 		store.disabled = not next
+	if yard.bay:
+		ui.sheet.add_theme_constant_override("separation",3)
+		var row_bay := HBoxContainer.new()
+		ui.sheet.add_child(row_bay)
+		ui.label(row_bay,yard.bay_route(c),16,ui.INK,true)
+		for i in (2 if yard.paired_bay else 1):
+			var next: Array = yard.workshop_move(founder,yard.BAY+i,at)
+			var count := "%d left"%yard.distances[next] if next else "No change"
+			var title := "P   6 wagons" if i else "L   3 wagons"
+			var b = ui.button(row_bay,title+"   /   "+count,choose.bind(KEY_P if i else KEY_L),ui.GREEN)
+			b.add_theme_font_size_override("font_size",16)
+			b.size_flags_horizontal = SIZE_EXPAND_FILL
+			b.disabled = not next
+			b.tooltip_text = "Three works at "+c.NAMES[yard.bay[0]]+" let the crew move two wagons from each siding together." if i else "The partner bay moves one wagon from each siding."
 	if yard.stage_swaps:
 		var roads := HBoxContainer.new()
 		ui.sheet.add_child(roads)
@@ -126,6 +140,8 @@ func choose(code: int):
 		path = result.path
 	elif code in [KEY_D,KEY_E] and yard.stage_swaps.size()>int(code==KEY_E):
 		town = yard.stage_swaps.keys()[int(code==KEY_E)]
+	elif code==KEY_L and yard.bay: town = yard.BAY
+	elif code==KEY_P and yard.paired_bay: town = yard.DOUBLE_BAY
 	elif code==KEY_T and yard.teamsters>=0: town = yard.TEAMSTERS
 	elif code==KEY_B and yard.builders: town = yard.BUILDERS
 	elif code==KEY_S and yard.store_slots: town = yard.STORE
@@ -156,7 +172,9 @@ func choose(code: int):
 		return
 	var remaining: int = yard.distances[at]
 	var title: String
-	if town==yard.TEAMSTERS: title = "Teamsters"
+	if town==yard.BAY: title = "Bay ×3"
+	elif town==yard.DOUBLE_BAY: title = "Bay ×6"
+	elif town==yard.TEAMSTERS: title = "Teamsters"
 	elif town==yard.BUILDERS: title = "Builders"
 	elif town>=yard.STAGE: title = "Stage "+("D" if town==yard.stage_swaps.keys()[0] else "E")
 	elif town==yard.STORE: title = "Store"
@@ -175,7 +193,8 @@ func choose(code: int):
 			status.add_theme_color_override("font_color",Color(ui.RED))
 			status.text += "    •    Longer route"
 		confirm.text = "Return    Swap rear wagons" if town==yard.PACT else "Return    Move wagons with "+title
-		if town>=yard.STAGE: confirm.text = "Return    Exchange two pairs"
+		if town in [yard.BAY,yard.DOUBLE_BAY]: confirm.text = "Return    Rotate "+("six" if town==yard.DOUBLE_BAY else "three")+" wagons"
+		elif town>=yard.STAGE: confirm.text = "Return    Exchange two pairs"
 		if town==yard.STORE: confirm.text = "Return    Rotate three wagons"
 	confirm.grab_focus()
 
