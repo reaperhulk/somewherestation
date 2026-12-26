@@ -565,13 +565,25 @@ Run `godot --headless -s tests/acequia.gd -- --integration` on Linux. Across 189
 
 After the closing tour, finish the three winter shipments, three spring outings, three summer deliveries and three autumn letters. Finish any seasonal replay or clock run, then open [Midnight wire](docs/wire-start.jpg) at the depot. A storm has cut the telegraph. Each of the three night watches needs one message for each town. You decide who hears from you first.
 
+The first watch teaches individual switches. **Work 4** supplies all three boards for the second watch. **Work 7** supplies the last three. Choose the same supplier twice to keep familiar controls, or change towns to learn a new way to route the wires.
+
+| Supplier | What pressing a key does | Practice gold, seven keys | Practice gold, nine keys |
+| --- | --- | --- | --- |
+| [Red Bluff forge rods](docs/rods-2.jpg) | Flips that switch and its right neighbour, if present | 3 | 3 |
+| [Cottonwood canal gates](docs/wire-key-4.jpg) | Flips that switch and every one to its left | 4 | 2 |
+| [Silver Bend stage ropes](docs/wire-key-8.jpg) | A key on the left also flips its mirror. The middle and right keys work alone. | 2 | 4 |
+
+Press **W** in [Nine works](docs/rods-plan.jpg) to try your plan before you build. Use **W** again to change watches. **D** tries the other eligible town on the same practice puzzle. **P** puts that alternative in your draft, where **Z** can undo it. **Esc** leaves practice without changing the plan. A completed work fixes its supplier. Practice earns no lamps and uses no trains. The real boards depend on how you play the seasons.
+
+Pale keys are down. Hover over a key to see every switch it will move. Two keys acting on the same switch cancel each other there. With Cottonwood gates, for example, keys 3 and 4 together cross only switch 4.
+
 * A town with at least three works sends a relief crew for the **next** train, even across a change of watch. If you built four works in Cottonwood and only two in Silver Bend, take Cottonwood just before the stop where you'd like help.
-* A [post crew](docs/rider-crew.jpg) earned in Autumn mail meets **every arrival** at its own town, including the first train and replays. [Solve the board in the minimum crossings](docs/rider-wire.jpg) and press **Esc** to give them the controls.
-* The first town you served each season sets the starting order of the four wires. Your construction history, last stop and destination shape the [switchboard](docs/wire-0.jpg). Click a switch or its number to cross two wires. You can also use **1–9**. Follow each wire to its matching season on the right. **H** marks a helpful switch and **X** resets the board. The train waits.
-* Once [all four sockets are lit](docs/wire-joined.jpg), **Return** sends the message and saves the lamp. Brake on gold to gild it. With a [relief crew](docs/wire-relief.jpg), match the displayed number of crossings and use **Esc** when the gold offer appears to send and let them drive. Only switches left crossed count. Taking back a move is free. Leaving an unsolved board earns no lamp.
+* A [post crew](docs/rider-crew.jpg) earned in Autumn mail meets **every arrival** at its own town, including the first train and replays. [Solve the board with the fewest active keys](docs/rider-wire.jpg) and press **Esc** to give them the controls.
+* The first town you served each season sets the starting order of the four wires. Your construction history, last stop and destination shape the [switchboard](docs/wire-0.jpg). Click a switch or its number to press or release a key. You can also use **1–9**. Follow each wire to its matching season on the right. **H** outlines a key toward a gold solution and all the switches it moves and **X** resets the board. The train waits.
+* Once [all four sockets are lit](docs/wire-joined.jpg), **Return** sends the message and saves the lamp. Brake on gold to gild it. With a [relief crew](docs/wire-relief.jpg), match the displayed number of active keys and use **Esc** when the gold offer appears to send and let them drive. Only keys left down count. Taking back a move is free. Leaving an unsolved board earns no lamp.
 * [Nine lamps hang at the depot](docs/wire-lamps.jpg) in the order you sent the messages. Red marks Red Bluff, green marks Cottonwood and blue marks Silver Bend. Each gold lamp adds $1 to every future smooth local stop at that town. [Replay any lamp](docs/wire-finish.jpg) with its original preceding stop and any post crew you have since earned to improve it. You keep your best result.
 
-Run `godot --headless -s tests/midnight_wire.gd -- --integration` to check the night trains and saves. With the same four seasonal leads across 192 building histories, the test finds 842 distinct boards in 1,728 runs. Reversing the first watch changes the opening board of the second watch in every history tested.
+Run `godot --headless -s tests/midnight_wire.gd -- --integration` to check the night trains and saves. With the same four seasonal leads across 192 building histories, the test finds 900 distinct boards in 1,728 runs. Reversing the first watch changes the opening board of the second watch in every history tested. Run `godot --headless -s tests/wire_practice.gd -- --integration` to check the six practice puzzles, comparison, undo and locked sites.
 
 ### Autumn mail
 

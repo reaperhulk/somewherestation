@@ -1,6 +1,13 @@
 extends RefCounted
 
 const WATCH := ["The depot key","The last crossing","First light"]
+const TOOLS := ["Forge rods","Canal gates","Stage ropes"]
+const RULES := [
+	"Each key flips its switch and the next one to the right.",
+	"Each key flips its switch and every switch to its left.",
+	"Left keys also flip their mirror. Others act alone."
+]
+
 const INVITE := [
 	"The storm took down four wires. The stationmaster sends you out with a brass key and a roll of copper.",
 	"Two crews are still on the grade. Send the all-clear before the relief train leaves.",
@@ -15,6 +22,9 @@ var celebration := false
 var visits := []
 var gold := 0
 var pending := -1
+
+func equipment(sites: Array,watch: int) -> int:
+	return sites[3*watch] if watch>0 else -1
 
 func unlocked(c) -> bool:
 	return c.mail.delivered.size()==3 and c.outings.count()==3 and c.water.served.size()==3 and c.winter.supplied.size()==3
@@ -95,7 +105,11 @@ func page(ui):
 	ui.copy("Each gold lamp earns $1 more for every future smooth local stop there. Replay a lit lamp to improve it.")
 	for watch in 3:
 		var active := watch==n/3
-		ui.label(ui.sheet,WATCH[watch]+("    •    Choose the next station" if active else ""),17,ui.RED if active else ui.GREEN,true)
+		var head: String = WATCH[watch]
+		if watch:
+			var supplier := equipment(c.built,watch)
+			head += "    /    "+c.NAMES[supplier]+" "+TOOLS[supplier].to_lower()+"    •    Work %d"%(watch*3+1)
+		ui.label(ui.sheet,head+("    •    Choose the next station" if active else ""),17,ui.RED if active else ui.GREEN,true)
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
 		for town in 3:
@@ -113,8 +127,8 @@ func page(ui):
 	if not available(c): ui.copy("Finish the current seasonal job or clock run to take the wire train.")
 	elif n<9:
 		var crew := relief(c,n)
-		if crew: ui.copy(crew+" sent a relief crew. Use the fewest crossings and they can earn gold for you.")
-		elif c.mail.riders.earned: ui.copy("Choose a post crew and solve in the fewest crossings. Esc lets them earn gold on arrival.")
+		if crew: ui.copy(crew+" sent a relief crew. Use the fewest active keys and they can earn gold for you.")
+		elif c.mail.riders.earned: ui.copy("Choose a post crew and solve in the fewest active keys. Esc lets them earn gold on arrival.")
 		else: ui.copy("Visit a town with three works to get a relief crew for the next train.")
 	else: ui.copy("The first town in each season sets the wire order. Each stop changes the next switchboard.")
 	var tools := HBoxContainer.new()

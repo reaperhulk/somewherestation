@@ -4,6 +4,7 @@ extends RefCounted
 # independently, even after another town has opened several works.
 const Plans = preload("res://service_plans.gd")
 const SITES := Plans.SITES
+var wire := preload("res://wire_practice.gd").new()
 var pairs := preload("res://founding_pairs.gd").new()
 var express := preload("res://express_forecast.gd").new()
 var services := Plans.new()
@@ -153,6 +154,7 @@ func page(ui):
 	switcher.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(links,"E    Winter express",express.open.bind(ui),ui.GREEN)
 	ui.button(links,"M    Markets",freight.open.bind(ui),ui.GREEN)
+	ui.button(links,"W    Wire",wire.open.bind(ui),ui.GREEN)
 	switcher.tooltip_text = "Pick a stage or extra coach. The tour estimate changes with orders and the post clock."
 	var table := GridContainer.new()
 	table.columns = 5

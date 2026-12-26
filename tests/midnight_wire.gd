@@ -47,7 +47,17 @@ func ride(slot: int,town: int,cancel := false):
 		case_key(KEY_X)
 		assert(not panel.setting)
 		case_key(KEY_H)
-		if slot in [0,4,8]: await capture("wire-%d"%slot)
+		if slot in [0,4,8]:
+			await capture("wire-%d"%slot)
+			if render:
+				assert(root.get_visible_rect().encloses(cab.get_global_rect()))
+				assert(cab.label.size.x+cab.report.size.x<=cab.size.x)
+		if slot in [4,8]:
+			case_key(KEY_2)
+			assert(panel.crossed(panel.setting)==(3 if slot==4 else 130))
+			case_key(KEY_H)
+			await capture("wire-key-%d"%slot)
+			case_key(KEY_X)
 		for step in 10:
 			var bit: int = panel.suggest()
 			if bit<0: break
@@ -81,7 +91,25 @@ func ride(slot: int,town: int,cancel := false):
 		assert(m.visits[slot]==town and game.wire_lamps.order==m.visits)
 		assert(bool(m.gold&(1<<slot))==(slot!=1 or before.size()>1))
 
+func check_links():
+	for n in [7,9]:
+		for town in 3:
+			var panel = preload("res://wire_panel.gd").new()
+			panel.mechanism = town
+			for i in n: panel.links[1<<i] = panel.linkage(i,n)
+			assert(panel.crossed(2)==[6,3,2|(1<<(n-2))][town])
+			assert(panel.crossed(1<<(n-1))==((1<<n)-1 if town==1 else 1<<(n-1)))
+			var seen := {}
+			for keys in 1<<n:
+				var wires: int = panel.crossed(keys)
+				assert(wires in range(1<<n) and not seen.has(wires))
+				seen[wires] = true
+			panel.free()
+
 func sweep():
+	check_links()
+	var boards := [0,0,0]
+	var linked := [0,0,0]
 	var unique := {}
 	var changes := 0
 	var depth := []
@@ -101,7 +129,13 @@ func sweep():
 				var town := (i+home)%3
 				panel.prepare(c,town,i)
 				assert(panel.pairs.size()==5+2*(i/3) and panel.solutions and panel.goal!=panel.start)
-				unique[[panel.start,panel.goal,panel.pairs]] = true
+				unique[[panel.start,panel.goal,panel.pairs,panel.mechanism]] = true
+				if i>=3:
+					var maker: int = c.built[3*(i/3)]
+					assert(panel.mechanism==maker)
+					boards[maker] += 1
+					if panel.solutions.all(func(k): return panel.crossed(k)!=k): linked[maker] += 1
+				else: assert(panel.mechanism==-1)
 				var taps := 0
 				while panel.setting not in panel.solutions:
 					var bit: int = panel.suggest()
@@ -109,7 +143,14 @@ func sweep():
 					panel.setting ^= 1<<bit
 					taps += 1
 				assert(panel.trace(panel.setting)==panel.goal)
+				assert(taps==panel.par)
 				depth.append(taps)
+				panel.setting = (1<<panel.pairs.size())-1
+				for move in panel.pairs.size():
+					var next: int = panel.suggest(true)
+					if next<0: break
+					panel.setting ^= 1<<next
+				assert(panel.setting in panel.solutions and panel.distance(panel.setting)==panel.par)
 				if i==3:
 					var alternate = panel.get_script().new()
 					c.midnight.visits.reverse()
@@ -119,6 +160,8 @@ func sweep():
 					alternate.free()
 				c.midnight.visits.append(town)
 				panel.free()
+	print("Watch equipment ",boards," no solo solution ",linked)
+	assert(linked.min()>0)
 	assert(changes>0 and unique.size()>100)
 	print("Midnight wire ",depth.size()," boards, ",unique.size()," distinct, ",depth.min()," to ",depth.max()," throws, ",changes," changed by previous stop")
 

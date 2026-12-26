@@ -139,8 +139,12 @@ func page(ui):
 			var detail := reward
 			if c.built.size()==1:
 				reward = ("Guild" if town==c.built[0] else "Co-op")+" for works 3–9    •    "+bids.terms(c.built+[town])
+			if c.built.size() in [3,6]:
+				reward = c.PERKS[n]+"    •    Night watch %d    /    "%(1+c.built.size()/3)+c.midnight.TOOLS[town]
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
+			if c.built.size() in [3,6]:
+				pick.tooltip_text = detail+"\nMidnight wire    /    "+c.midnight.RULES[town]+("\n"+pick.tooltip_text if pick.tooltip_text else "")
 			if c.built.size()==1:
 				pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers.\nSummer    •    "+c.water.promise(c.built+[town])
 				pick.tooltip_text += "\nSpring pass    •    "+("Two "+c.NAMES[town]+" groups share a seat." if town==c.built[0] else c.NAMES[c.built[0]]+" and "+c.NAMES[town]+" groups share a seat.")
