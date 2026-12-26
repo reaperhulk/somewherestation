@@ -147,6 +147,7 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	if built.size()==9:
 		sites.clear()
 		yard.origin = -1
+		tour.feeders = feeders.duplicate()
 		for i in 3: tour.linked[i] = orders.sent[i].size()
 	focus = sites[built.size()] if sites else -1
 	if partnership:

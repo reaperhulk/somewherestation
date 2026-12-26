@@ -17,11 +17,24 @@ static func available(s) -> bool:
 	return false
 
 static func restore(s,data):
-	var c = s.council
-	c.feeders = [-1,-1,-1]
-	if not data is Array or data.size()!=3: return
-	for i in 3:
-		if trained(s,i) and data[i] is int and data[i] in STOPS[i]: c.feeders[i] = data[i]
+	s.council.feeders = valid_links(s,data)
+
+static func valid_links(s,data) -> Array:
+	var links := [-1,-1,-1]
+	if data is Array and data.size()==3:
+		for i in 3:
+			if trained(s,i) and data[i] is int and data[i] in STOPS[i]: links[i] = data[i]
+	return links
+
+static func estimate(v,source: int,stop: int) -> Array:
+	var t = v.tour.get_script().new()
+	t.linked = v.tour.linked.duplicate()
+	t.feeders = v.feeders.duplicate()
+	t.feeders[source] = stop
+	t.prepare(v)
+	var count: int = t.remaining([0,0])
+	t.select_schedule(true)
+	return [count,t.remaining([0,0])]
 
 static func benefit(c,i: int) -> String:
 	var n: int = c.feeder_load(i)
@@ -34,6 +47,7 @@ static func page(ui):
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.copy("Your crew sends freight from home. Drive the other two stops to choose which local will collect it.").custom_minimum_size.x = 760
 	ui.copy("Whistle with X on the approach, then brake on gold. For the second town, whistle after leaving the first.")
+	var forecast = preload("res://works_plan.gd").new().projected(c) if c.built.size()<9 else null
 	for i in 3:
 		if not trained(s,i): continue
 		var link: int = c.feeders[i]
@@ -48,11 +62,12 @@ static func page(ui):
 			for stop in stops:
 				var goods: Array = c.yield_for(stop)
 				if link!=stop: goods[i] += c.feeder_load(i)
-				loads.append(c.NAMES[stop]+" local today    /    "+c.quantities(goods))
+				var times := estimate(forecast,i,stop)
+				loads.append(c.NAMES[stop]+"    /    "+c.quantities(goods)+"    •    Tour %d    /    Charter %d"%times)
 			ui.copy("\n".join(loads))
 		var btn = ui.button(ui.sheet,"%d    Send %s freight    /    %s → %s"%[i+1,c.NAMES[i],c.NAMES[stops[0]],c.NAMES[stops[1]]],drive.bind(ui,i),ui.GREEN)
 		btn.disabled = s.CabSchool.blocked(s)
-	ui.copy("Finish the current booking or service to drive." if s.CabSchool.blocked(s) else "Only a successful stop moves the connection. Four workplaces increase the load. After nine, locals earn cash.")
+	ui.copy("Finish the current booking or service to drive." if s.CabSchool.blocked(s) else "Projected trains with planned works. At the ninth opening, both tours keep these links. Guest trains calling at a receiver can pick up its feeder freight." if forecast else "Changing a stop moves future fares. Both tours keep the links from the ninth opening.")
 	ui.button(ui.sheet,"Esc    Cab school",ui.open.bind("cab_school"),ui.INK)
 
 static func drive(ui,i: int):

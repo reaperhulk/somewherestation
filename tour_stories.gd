@@ -25,3 +25,17 @@ const PACT := [
 		["We’ve two seats saved for you in the front row.", "Make it three. The baby claps now."],
 		[]]
 ]
+
+# The guest recognizes the freight agent's route by its handoff at the
+# receiving platform. The guest may be riding through from a third town.
+const FEEDER := [
+	[[],
+		["Why do they ring twice at Cottonwood?", "Once for the iron. Once to tell my boy I’m aboard."],
+		["Was that your anvil I heard at Silver Bend?", "Just the little one. The big one travels by mule."]],
+	[["Who planted a pear tree beside the Red Bluff forge?", "A smith who ate his lunch on the first fruit train."],
+		[],
+		["The players at Silver Bend keep asking for empty boxes.", "Last week our apple crates played a castle."]],
+	[["I saw a fiddle case on the tool cart at Red Bluff.", "When the last shift ends, the smith calls the dance."],
+		["Do the track hands still sing on the Cottonwood run?", "Only on the way in. On the way out we’re eating."],
+		[]]
+]

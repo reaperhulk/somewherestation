@@ -61,6 +61,11 @@ var junction := []
 var tickets := 0
 var pilots := {}
 var locals := {}
+# Freeze the receiving platforms at the ninth opening. The live feeder
+# book can change between tours without invalidating records or a paused plan.
+var feeders := []
+var calls := []
+var has_feeder := false
 var partners := [-1,-1,-1]
 
 func connection(at: Array,line: int) -> int:
@@ -98,6 +103,9 @@ func post_names(mask: int) -> String:
 
 func prepare(c):
 	if queues[0] or c.built.size()!=9: return
+	calls = c.MASK
+	if not feeders: feeders = c.feeders.duplicate()
+	has_feeder = feeders.max()>=0
 	partners = c.peddler.partners.duplicate()
 	if c.yard.host>=0:
 		tickets = mini(2,c.built.count(c.yard.host))
@@ -191,8 +199,20 @@ func pact(at: Array) -> bool:
 	var guests: int = queues[0][at[0]][1]
 	return partners[guests]==queues[1][at[1]][1]
 
+func feeder(at: Array) -> int:
+	if not has_feeder or at[0]>=9 or at[1]>=9 or shared(at): return -1
+	var source: int = queues[1][at[1]][1]
+	var stop: int = feeders[source]
+	if stop>=0 and calls[next(at,0)]&(1<<stop): return stop
+	return -1
+
+func feeder_aboard() -> int:
+	if aboard.size()!=2: return -1
+	var at := [cursor[0]-1,cursor[1]-1]
+	return -1 if pact(at) else feeder(at)
+
 func free_relay(at: Array) -> bool:
-	return pilot(at) or pact(at)
+	return pilot(at) or pact(at) or (has_feeder and feeder(at)>=0)
 
 func transfer(at: Array) -> bool:
 	if free_relay(at): return true
@@ -252,12 +272,15 @@ func shared(at: Array) -> bool:
 func hint(line: int) -> String:
 	if cursor[0]==9 or cursor[1]==9: return "Last calls    •    "+("Freight" if cursor[0]==9 else "Coach")
 	if pact(cursor): return "Pact    •    Take both free" if line==next(cursor,0) else "Freight only    •    Hold coach"
+	var stop := feeder(cursor)
+	if stop>=0: return "Feeder at "+ABBR[stop]+"    •    Both" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	if pilot(cursor): return "Free relay    •    Take both" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	if transfer(cursor): return "Yard    •    Take both" if line==next(cursor,0) else "Freight only    •    Hold coach"
 	if shared(cursor): return "Together    •    One train serves both"
 	var then := advance(cursor,line)
 	if then[0]==9 or then[1]==9: return "Then finish the "+("freight runs" if then[0]==9 else "coach runs")
 	if pact(then): return "Then share with a circuit partner"
+	if feeder(then)>=0: return "Then collect at "+ABBR[feeder(then)]
 	if pilot(then): return "Then share with a qualified crew"
 	if transfer(then): return "Then share via "+ABBR[junction[0]]+" yard"
 	if shared(then): return "Next    •    Share the "+ABBR[next(then,0)]+" train"

@@ -85,6 +85,9 @@ func suggest():
 	if t.pact(at):
 		advice.text = "Use pact on "+c.NAMES[lines[0]] if t.recommended(at)==lines[0] else "Send freight alone on "+c.NAMES[lines[1]]
 		return
+	if t.feeder(at)>=0:
+		advice.text = "Collect at "+c.NAMES[t.feeder(at)] if t.recommended(at)==lines[0] else "Send freight alone on "+c.NAMES[lines[1]]
+		return
 	if t.pilot(at):
 		advice.text = "Free relay on "+c.NAMES[lines[0]] if t.recommended(at)==lines[0] else "Send freight alone on "+c.NAMES[lines[1]]
 		return
@@ -138,6 +141,8 @@ func _get_tooltip(p: Vector2) -> String:
 	var partner := ""
 	if call[2]<t.linked[call[1]]:
 		partner = "\nTrade partner    /    "+c.NAMES[c.orders.sent[call[1]][call[2]]]
+	if i>=9 and t.feeders[call[1]]>=0:
+		partner += "\nFeeder    /    Collect on any coach calling at "+c.NAMES[t.feeders[call[1]]]
 	return c.NAMES[call[0]]+"    /    "+c.WORKS[call[1]][call[2]]+"    /    "+t.load_name(i/9,i%9)+partner
 
 func hover(i: int):
@@ -183,7 +188,7 @@ func _draw():
 		var ink := INK if col<at[row] else PAPER
 		if col>at[row]: continue
 		var tag := "DONE" if col<t.cursor[row] else ("#"+str(numbers[row][col]) if col<at[row] else "+ ADD")
-		if col==at[row] and t.transfer(at): tag = ("+ PACT" if t.pact(at) else "+ FREE" if t.pilot(at) else "+ BOTH") if row==0 else "+ SOLO"
+		if col==at[row] and t.transfer(at): tag = ("+ PACT" if t.pact(at) else "+ FEED" if t.feeder(at)>=0 else "+ FREE" if t.pilot(at) else "+ BOTH") if row==0 else "+ SOLO"
 		draw_string(font,pos+Vector2(0,17),tag,HORIZONTAL_ALIGNMENT_CENTER,PITCH-5,12,ink)
 	for i in 18:
 		var row := i/9

@@ -53,11 +53,16 @@ func pause_charter(ui):
 func timetable(ui,c):
 	var t = c.tour
 	t.prepare(c)
-	if t.partners.max()>=0: ui.sheet.add_theme_constant_override("separation",4)
+	if t.partners.max()>=0 or t.feeders.max()>=0: ui.sheet.add_theme_constant_override("separation",3)
 	ui.heading(c.tour.title(c) if c.tour.charter else c.ENDINGS[c.home])
 	var guide := "Dots mark trade routes. Hover for partners." if t.linked.max() else "Guests follow opening order. Freight starts at "+str(c.NAMES[t.queues[1][0][1]])+"."
 	if t.junction:
 		guide = c.NAMES[t.junction[0]]+" yard    /    BOTH uses one ticket. SOLO sends freight alone and keeps the ticket."
+	if t.feeders.max()>=0:
+		var links := []
+		for source in 3:
+			if t.feeders[source]>=0: links.append(t.ABBR[source]+" → "+t.ABBR[t.feeders[source]])
+		ui.label(ui.sheet,"FEED    /    Free transfer    •    Freight origin → pickup station    •    "+",   ".join(links),16,ui.GREEN,true)
 	if t.partners.max()>=0:
 		var pacts := []
 		for town in 3:
@@ -496,7 +501,7 @@ func sync(ui):
 				if c.built.size()==9 and not c.tour.legacy:
 					var t = c.tour
 					var kind := "Shared train" if t.shared(t.cursor) else ("Coach" if line==t.next(t.cursor,0) else "Freight")
-					if t.transfer(t.cursor) and line==t.next(t.cursor,0): kind = "Circuit pact" if t.pact(t.cursor) else "Free relay" if t.pilot(t.cursor) else "Yard transfer"
+					if t.transfer(t.cursor) and line==t.next(t.cursor,0): kind = "Circuit pact" if t.pact(t.cursor) else "Feeder" if t.feeder(t.cursor)>=0 else "Free relay" if t.pilot(t.cursor) else "Yard transfer"
 					var note: String = t.hint(line)
 					if t.plan: note = "Next in plan    •    %d left"%t.plan.size() if t.plan.front()==line else "Change course and clear plan"
 					captions.append("Drive "+c.NAMES[line]+"    /    "+kind+"\n"+t.cargo(line)+"\n"+note)

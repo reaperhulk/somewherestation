@@ -52,6 +52,16 @@ For example, send Cottonwood’s food on **2**. Whistle with **X** while rolling
 
 The chosen local now picks up two extra food on every trip, or three once Cottonwood has four workplaces. Red Bluff crews send iron and Silver Bend crews send hands. Each crew can supply one town at a time. With [two trained crews](docs/feeder-two.jpg), concentrate both loads on one local or split them. Hover over a route in Council to check the driver and incoming freight. After the ninth workplace, each connection pays $4 or $6 on matching local tickets.
 
+### Plan for the dedication
+
+The feeder board shows today’s load and the shortest projected **Tour** and **Charter** for each destination. It uses your current building plan, filling unplanned sites with a balanced draft. Finish your connections before opening the ninth workplace. Both tours keep that timetable, including on replays. You can still move the income from local tickets afterward.
+
+In [this Red Bluff railway](docs/feeder-tours.jpg), the neighbors built two workplaces in Silver Bend and four in Cottonwood. Send Silver Bend’s freight to Red Bluff for a 13-train dedication and an 11-train Guild express. Switch it to Cottonwood for 12 trains on each. The dedication pays a dollar for each shared load on every future paid trip. The charter pays its bonus on its own route.
+
+On the [tour board](docs/feeder-board.jpg), **1 · FEED** sends both tickets when the next guest train calls at the receiving station. This keeps your yard tickets. **2 · SOLO** sends just the freight so the guests can meet a different load. Use **H** for advice. During a feeder transfer, press **P** to [meet the guest](docs/feeder-coach-0.jpg), then **3** for [the freight agent’s reply](docs/feeder-coach-1.jpg).
+
+Run `godot --headless -s tests/feeder_tour.gd -- --integration` to compare 534 possible feeder origins across 192 building orders without other upgrades. Changing the destination changed the shortest dedication in 168 cases and the shortest charter in 174. In 18 cases each tour favored a different destination.
+
 ### Day two    /    Compare roads
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.

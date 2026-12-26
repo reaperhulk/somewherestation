@@ -114,7 +114,7 @@ func page(ui):
 		var how := "Coach alone" if line==t.next(at,0) else "Freight alone"
 		if loads.size()==2:
 			how = "Same train"
-			if t.transfer(at): how = "Free pact" if t.pact(at) else ("Free relay" if t.pilot(at) else "Spend yard ticket")
+			if t.transfer(at): how = "Free pact" if t.pact(at) else "Feeder at "+t.ABBR[t.feeder(at)] if t.feeder(at)>=0 else ("Free relay" if t.pilot(at) else "Spend yard ticket")
 		var title: String = ("B" if i else "A")+"    "+c.NAMES[line]+"    /    "+" + ".join(loads)+"    •    "+how
 		var b = ui.button(ui.sheet,title,key.bind(ui,KEY_A+i),ui.GREEN)
 		b.disabled = not pick

@@ -70,6 +70,7 @@ const Tickets := preload("res://garden_tickets.gd")
 const Garden := preload("res://garden_visitors.gd")
 const Stories := preload("res://tour_stories.gd")
 var tour := false
+var feeder_stop := -1
 var pact_button: Button
 var speaker := -1
 var garden := false
@@ -317,7 +318,8 @@ func visit(owner_cab,roster: Array):
 	begin_visit(owner_cab)
 	var g = driver.game
 	tour = not g.service.council.tour.aboard.is_empty()
-	if tour and g.service.council.tour.pact_aboard():
+	if tour: feeder_stop = g.service.council.tour.feeder_aboard()
+	if tour and (feeder_stop>=0 or g.service.council.tour.pact_aboard()):
 		partners = [roster[0][0],roster[1][0]]
 		pair = [0,1]
 	var outing = g.service.council.outings
@@ -374,7 +376,7 @@ func visit(owner_cab,roster: Array):
 		card_button.focus_mode = Control.FOCUS_NONE
 		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if tour and partners:
-		pact_button = g.desk.button(controls,"3    Pact",talk,g.desk.GREEN)
+		pact_button = g.desk.button(controls,"3    Feeder" if feeder_stop>=0 else "3    Pact",talk,g.desk.GREEN)
 		pact_button.focus_mode = Control.FOCUS_NONE
 		pact_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if (garden or relief_base>=0) and g.cars[2].lender>=0:
@@ -470,8 +472,12 @@ func talk():
 	look(next)
 	speaker = next
 	var g = driver.game
-	driver.label.text = Stories.PACT[partners[0]][partners[1]][speaker]
-	driver.report.text = g.service.TOWNS[partners[speaker]]+"    •    Circuit pact"
+	if feeder_stop>=0:
+		driver.label.text = Stories.FEEDER[partners[1]][feeder_stop][speaker]
+		driver.report.text = g.service.TOWNS[partners[1]]+" → "+g.service.TOWNS[feeder_stop]
+	else:
+		driver.label.text = Stories.PACT[partners[0]][partners[1]][speaker]
+		driver.report.text = g.service.TOWNS[partners[speaker]]+"    •    Circuit pact"
 	pact_button.text = "3    Reply" if not speaker else "3    Replay"
 	center = -.38
 	g.distance = 1.29*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
@@ -607,7 +613,7 @@ func view_loan():
 func look(index: int):
 	fold_card()
 	if pact_button:
-		pact_button.text = "3    Pact"
+		pact_button.text = "3    Feeder" if feeder_stop>=0 else "3    Pact"
 		speaker = -1
 	if loan_button: loan_button.text = "L    View coach"
 	close_road()

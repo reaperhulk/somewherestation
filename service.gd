@@ -949,6 +949,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","town_clocks",[bells.awards,bells.repeat,bells.active,bells.routes,bells.jewels])
 		if council.built.size()==9 and not council.tour.legacy:
 			data.set_value("station","closing_tour",council.tour.pack())
+			if council.tour.feeders and council.tour.feeders.max()>=0:
+				data.set_value("station","tour_feeders",council.tour.feeders)
 			if council.tour.post: data.set_value("station","tour_post",council.tour.post)
 		if council.home==2:
 			data.set_value("station","road_show",council.troupe.road.pack())
@@ -1377,6 +1379,8 @@ func try_restore(path: String) -> int:
 		var pilots = data.get_value("station","tour_pilots",0)
 		if pilots is int and pilots in range(8): council.first.seals = pilots&~(1<<council.built[0])
 	council.yard.restore(council,data.get_value("station","transfer_yard",[]))
+	if council.built.size()==9:
+		council.tour.feeders = CabSchool.Feeder.valid_links(self,data.get_value("station","tour_feeders",[]))
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	var post = data.get_value("station","tour_post",0)
 	if council.built.size()==9 and post is int and post in range(8): council.tour.post = post
