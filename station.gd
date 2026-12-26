@@ -1207,7 +1207,8 @@ func act(i):
 			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]
 			water_wagon = WaterWagon.new()
-			water_wagon.build(amount,transfer%4,transfer%32>=16)
+			var owners: Array = service.council.built.slice(0,2) if not irrigation and transfer>=48 else []
+			water_wagon.build(amount,transfer%4,transfer%32>=16,owners)
 			add_child(water_wagon)
 			last_journey = -1.
 		if not exchange_clock: build_exchange_clock()

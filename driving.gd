@@ -998,7 +998,8 @@ func instruments():
 	if game.water_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
 		var amount: int = game.water_wagon.count
 		var reward := "    •    +$%d for water"%amount if second_leg or selected!=2 else ""
-		label.text = game.service.council.water.barrels(amount)+"    /    Brake on gold at "+destination+reward
+		var owner: String = game.water_wagon.pump_title
+		label.text = (owner+" pump    •    " if owner else "")+game.service.council.water.barrels(amount)+"    /    Brake on gold at "+destination+reward
 	if game.transfer_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var reward := "    •    Gold earns +1" if second_leg or selected!=2 else "    •    Gold at the last stop earns +1"
 		label.text = destination+"    /    "+wagon_title()+reward

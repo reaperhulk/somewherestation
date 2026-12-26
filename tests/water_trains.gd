@@ -64,6 +64,46 @@ func check_wagons():
 				if a!=b: assert(a.distance_to(b)>.347)
 		car.free()
 
+func pump_checks():
+	for owners in [[1,1],[0,1],[2,0],[1,2]]:
+		var car = preload("res://water_wagon.gd").new()
+		car.build(2 if owners[0]==owners[1] else 1,owners[0],true,owners)
+		assert(car.enamel and car.motion.size()==4)
+		for i in 73:
+			var angle := i*TAU/72.
+			var pin: Vector3 = car.crank_pin(angle)
+			var slide: Vector3 = car.crosshead(pin)
+			assert(is_equal_approx(pin.distance_to(slide),car.LINK))
+			assert(is_equal_approx(slide.y,car.PIN.y) and slide.x>.74)
+			if render:
+				car.stroke(angle)
+				var rod: Transform3D = car.batches[0].get_instance_transform(car.motion[1])
+				assert((rod.origin-rod.basis.x*.5).is_equal_approx(slide))
+				assert((rod.origin+rod.basis.x*.5).is_equal_approx(pin))
+		car.select_detail(30.,1000.)
+		assert(not car.enamel.visible and car.motion.front()>=car.batches[0].visible_instance_count)
+		car.turn = PI/2
+		car.select_detail(5.,1000.)
+		assert(car.enamel.visible)
+		if render: assert(is_equal_approx(car.batches[0].get_instance_transform(car.motion[3]).origin.x,car.PIN.x-car.THROW))
+		car.free()
+
+func compare_pump():
+	var car = game.water_wagon
+	var plain = preload("res://water_wagon.gd").new()
+	plain.build(car.count,car.destination,true)
+	plain.transform = car.transform
+	game.add_child(plain)
+	for depth in [4.,32.]:
+		for part in [plain,car]:
+			part.select_detail(depth,1000.)
+			car.visible = part==car
+			plain.visible = part==plain
+			for frame in 2: await RenderingServer.frame_post_draw
+			print("Pump ",depth," ",part.pump_title," draws ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)," triangles ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
+	plain.free()
+	car.select_detail(4.,1000.)
+
 func clear_curves():
 	var closest := INF
 	# Mail and Flyer use the western and eastern curves respectively.
@@ -102,6 +142,10 @@ func take_water(amount: int,metered: bool):
 		if cab.metres>19.: break
 		game._process(.04)
 	await capture("water-rolling-%d"%amount)
+	if amount==2:
+		assert(car.pump_title=="Guild")
+		if render: await compare_pump()
+	else: assert(not car.enamel)
 	for tick in 2500:
 		if not game.driver: break
 		if cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
@@ -140,6 +184,7 @@ func preview_transfer(metered: bool):
 
 func run():
 	check_wagons()
+	pump_checks()
 	if not render: sweep()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
@@ -308,6 +353,10 @@ func run():
 		if not game.driver.junction: break
 		game._process(.04)
 	assert(game.water_wagon and game.water_wagon.count==1 and game.water_wagon.metered)
+	case_key(KEY_W)
+	assert(game.water_wagon.pump_title=="Co-op")
+	await capture("coop-machine")
+	case_key(KEY_W)
 	assert(w.tanks==[0,8,1,4] and "Co-op pump" in str(s.register.entries[0].notes))
 	case_key(KEY_ESCAPE)
 	for tick in 1600:

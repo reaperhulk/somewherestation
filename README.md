@@ -385,6 +385,8 @@ After the first summer delivery, the first two workplaces lend you a pump. Selec
 - A [guild pump](docs/guild-pump.jpg) carries [two barrels](docs/water-rolling-2.jpg) between the depot and the guild town. Supply that town first and you can choose one barrel with **M**, two with **B**, or a full wagon on the same line.
 - A [co-op pump](docs/coop-pump.jpg) carries one barrel between the two founding towns. You can shift a small surplus directly across the valley and use the depot meter on a different line.
 
+Press **W** after dispatch to see the [guild machinery](docs/water-coupled-2.jpg) or [co-op machinery](docs/coop-machine.jpg). The first town paints the pressure vessel and the second paints the cylinders. The enamel badges match the anvil, apple and lyre on the charter pennants. The brass numeral shows the size of the load. Watch the red wheel drive the piston at the branch stop.
+
 The gold timetable accounts for both pumps. In older saves, completed and in-progress requests keep their original equipment and targets. New requests use the founding towns’ equipment.
 
 Before you dispatch, hover over a destination or use **Tab** to [preview the transfer](docs/summer-preview.jpg). Green bars show water coming in and rust bars show water leaving. The arrows give the old and new levels. A check means that tank will land on its target. Compare a full load with the [one-barrel valve](docs/summer-meter-preview.jpg) once it opens. **H** focuses the suggested move so you can see its effect before you leave.
@@ -3360,6 +3362,8 @@ xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s 
 ```
 
 The [water wagon camera](docs/wagon-bend.jpg) rises over the north bank and uses 24 units of shadow coverage. Returning to the engine restores the usual range. From a distance, wheel journals, brass fasteners and barrel plugs drop out when the nearest wheel would be under 20 rendered pixels across. They return above 24 pixels to avoid flicker. The wheels, barrel bodies, moving drawbar and valve remain in the same two batches.
+
+On founding pump runs the piston, cylinders and pressure vessel share those batches up close. The four enamel badges share one shadowless surface. In a paired 1280 × 720 Linux software Vulkan test, adding the guild pump to the same two-barrel load increased visible draws from 42 to 43 and visible primitives from 87,854 to 89,126. Forcing the distant detail level on both wagons at that same camera position gave 42 draws and 86,294 primitives for each. Reproduce with `godot --audio-driver Dummy --resolution 1280x720 -s tests/water_trains.gd -- --integration --pictures --view=water-rolling-2`.
 
 The wagon comparison freezes five positions on each of the three branches at 1280 × 720 on Linux software Vulkan. Each pair uses the same camera angle, sunlight and load. Only the shadow settings change. The visible geometry and draw counts matched across all pairs. These figures measure work submitted to the renderer. They cannot predict frame rates on an M1 or M5 Max.
 
