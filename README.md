@@ -688,6 +688,10 @@ Press **F** to highlight a train on the [route that meets the most families](doc
 
 Combine visits with [town sidings and the night stage](docs/visits-sidings.jpg) or switch to school trips with **S**. Choose before planning. **X** clears an unrun plan. After eight trains the [shift report](docs/visits-report.jpg) counts the families you met. **N** keeps visits on for the next deal. Press **V** again to return to regular tickets.
 
+Each family you meet lights a [hospital lantern](docs/lamps-partial.jpg) at the end of the shift. The left pair belongs to platform A, the right pair to B. They match tickets two and four on each platform. A dot beside the **+** on a ticket means its lantern is already lit. Keep your lights across shifts or meet all four families in one evening to raise a [brass bell](docs/lamps-house.jpg). You can earn it even if you miss fare gold.
+
+Press **L** on the [shift report](docs/lamps-report.jpg) to see the roof. **Esc** from the overview returns to the report. You can also revisit the model with **T** in Valley Hospital. Older saves can recover the lights for a completed Visiting Hours shift if its timetable is still on the report.
+
 Run `godot --headless -s tests/visiting_hours.gd -- --integration` to compare the first deal for 192 building orders and both store routes with the same winter express. The store changed the target in 281 of 384 comparisons. In 336 cases the original gold plan fell short.
 
 #### Night stage
@@ -4531,4 +4535,6 @@ Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/hospital_house.gd
 
 The hospital shares the garden’s five static batches. In the six-room gold scene the garden goes from 21,208 to 29,328 triangles up close. Beyond ten world units, the dolls and furnishings drop out and the garden goes from 14,560 to 15,376 triangles. The test switches back to the close view and checks that the full geometry returns. These counts exclude the animated waterwheel and other scenery. Linux software rendering does not measure Apple GPU frame times.
 
-The Linux Vulkan software renderer reported 46 visible draw calls for the entire hospital view at each preset. Shadow calls were 24 on Eco, 32 on Balanced and 52 on Ultra.
+Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/hospital_lights.gd -- --integration --pictures` to profile the wider roof view. With the stage road, four lanterns and bell, Linux software Vulkan reported 62 visible draw calls on each preset, with 33, 43 and 64 shadow calls on Eco, Balanced and Ultra. The test checks that adding the roof ornaments preserves the garden batch count and distant geometry.
+
+The earlier Linux Vulkan software capture reported 46 visible draw calls for the original hospital view at each preset. Shadow calls were 24 on Eco, 32 on Balanced and 52 on Ultra.

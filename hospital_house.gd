@@ -8,8 +8,22 @@ const GLASS := "80c8cd"
 const RUST := "ac3320"
 const GREEN := "18675c"
 
+var lanterns := 0
+var from_shift := false
+
+func visit(ui,index := -1):
+	if ui.page and ui.page!="market_story": from_shift = ui.page=="mixed_shift"
+	super.visit(ui,index)
+
+func key(ui,code: int):
+	if from_shift and code==KEY_ESCAPE and not ui.page and ui.game.focus.is_equal_approx(ui.game.headgate.position+centre()):
+		from_shift = false
+		ui.open("mixed_shift")
+	else:
+		super.key(ui,code)
+
 func centre() -> Vector3:
-	return MID
+	return MID+Vector3.UP*.22 if lanterns else MID
 
 func lot(i: int) -> Vector3:
 	return MID+Vector3((i%3-1)*.8,(i/3-.5)*.5,0)
@@ -17,9 +31,10 @@ func lot(i: int) -> Vector3:
 func view(g,index: int):
 	g.yaw = .07 if index<0 else -.13
 	g.pitch = .09 if index<0 else .16
-	g.distance = (3.97 if index<0 else 1.6)*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
+	g.distance = ((4.87 if lanterns else 3.97) if index<0 else 1.6)*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
 
 func target(v: Vector3) -> int:
+	if lanterns: v.y += .22
 	if absf(v.x)>=1.2 or absf(v.y)>=.5: return -1
 	return floori(v.x/.8+1.5)+3*int(v.y>=0.)
 
@@ -70,6 +85,7 @@ func frame(m,h):
 		m.part(MID+Vector3(0,.686,0),Vector3(2.61,.045,.058),OAK)
 
 func ornament(m,h):
+	if lanterns: roof_lights(m,h)
 	if selected<0: return
 	for i in 6:
 		if not scores[i]: continue
@@ -192,3 +208,35 @@ func doll(m,p: Vector3,i: int):
 	else:
 		m.part(face+Vector3.UP*.076,Vector3(.154,.037,.127),RUST if i==2 else GLASS,Vector3(0,0,-.11),1)
 		m.part(face+Vector3(.061,.077,.018),Vector3(.057,.067,.059),IVORY,Vector3.ZERO,2)
+
+# This entire assembly belongs to the near-only ornament batches.
+func roof_lights(m,h):
+	for i in 4:
+		var trim: String = TRIM[h.hosts[i/2]]
+		var p := MID+Vector3([-.99,-.51,.51,.99][i],.72,0.)
+		var on := bool(lanterns&(1<<i))
+		m.part(p,Vector3(.208,.034,.152),SLATE)
+		m.part(p+Vector3.UP*.029,Vector3(.171,.036,.14),trim)
+		m.part(p+Vector3.UP*.116,Vector3(.124,.145,.106),"ffb524" if on else "486061")
+		if on:
+			m.part(p+Vector3(0,.113,.054),Vector3(.089,.123,.009),"fff7a7")
+			m.part(p+Vector3(0,.108,.062),Vector3(.044,.082,.018),"fffce1",Vector3.ZERO,2)
+		for side in [-1,1]:
+			m.part(p+Vector3(side*.065,.114,.054),Vector3(.012,.149,.016),m.BRASS)
+		m.part(p+Vector3.UP*.188,Vector3(.18,.022,.155),SLATE)
+		m.part(p+Vector3.UP*.211,Vector3(.133,.032,.122),trim)
+		m.part(p+Vector3.UP*.236,Vector3(.048,.036,.048),m.BRASS,Vector3.ZERO,2)
+	if not lanterns&16: return
+	var b := MID+Vector3.UP*.714
+	m.part(b,Vector3(.424,.033,.204),GREEN)
+	for side in [-1,1]:
+		m.part(b+Vector3(.164*side,.151,0),Vector3(.036,.304,.067),WHITE)
+		m.part(b+Vector3(.164*side,.048,0),Vector3(.061,.078,.087),OAK)
+		m.part(b+Vector3(.113*side,.344,0),Vector3(.275,.039,.248),RUST,Vector3(0,0,-side*.44))
+	m.part(b+Vector3.UP*.284,Vector3(.399,.034,.141),GREEN)
+	m.part(b+Vector3.UP*.411,Vector3(.054,.054,.054),m.BRASS,Vector3.ZERO,2)
+	m.part(b+Vector3.UP*.237,Vector3(.027,.094,.028),SLATE)
+	m.part(b+Vector3.UP*.076,Vector3(.054,.054,.054),OAK,Vector3.ZERO,2)
+	for i in 6:
+		var d: float = [.237,.204,.171,.159,.146,.106][i]
+		m.part(b+Vector3.UP*(.105+i*.022),Vector3(d,.023,d),m.BRASS,Vector3.ZERO,1)

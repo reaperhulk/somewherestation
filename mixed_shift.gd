@@ -35,6 +35,9 @@ var switches := 0
 var second := false
 var night_stage := false
 var visiting := false
+# Four family tickets in platform order, plus the bell for one perfect night.
+var lanterns := 0
+const BELL := 16
 var stage_trip := []
 var road := []
 var tolls := [0,0]
@@ -49,15 +52,37 @@ func escort(c,at: Array,k: int,route: int) -> bool:
 	var row := (k%4)/2
 	return family(row,at[row]) and bool(c.MASK[at[4]]&(1<<lanes[row][at[row]]))
 
-func visits(c) -> int:
+func family_mask(c) -> int:
 	var at := initial()
-	var count := 0
+	var mask := 0
 	for k in history:
 		var after := step(c,at,k)
-		if escort(c,at,k,after[4]): count += 1
+		var row: int = (k%4)/2
+		if escort(c,at,k,after[4]): mask |= 1<<(row*2+at[row]/2)
 		at = after
-	return count
+	return mask
 
+func visits(c) -> int:
+	return lit(family_mask(c))
+
+func lit(mask: int) -> int:
+	var total := 0
+	for i in 4: total += (mask>>i)&1
+	return total
+
+func award(c):
+	var mask := family_mask(c)
+	lanterns |= mask
+	if mask==15: lanterns |= BELL
+
+func restore_lanterns(c,value):
+	if not unlocked(c,number): return
+	if number>1 and value is int and (value in range(16) or value==31):
+		lanterns = value
+	# Reconstruct the last completed shift for saves from before the display.
+	if visiting and history.size()==8:
+		prepare(c)
+		award(c)
 
 # A large stage links its local to the train that skips the town.
 # On a doubled road each town supplies its own outbound coach.
@@ -358,6 +383,11 @@ func settle(s,train: String,notes: Array) -> int:
 		var target: int = solve(c,initial())[0]
 		if after[5]==target: gold += 1
 		c.report = "Shift %d    /    $%d of $%d"%[number,after[5],target]+("    •    Gold" if after[5]==target else "")
+		if visiting:
+			var old := lanterns
+			award(c)
+			if old!=lanterns:
+				notes.append("Valley Hospital    /    "+("The families raised a brass bell." if lanterns&BELL else "%d of 4 lanterns lit."%lit(lanterns)))
 		notes.append(shift_letter(c,after))
 	var visit := ""
 	if field_trip(at,after): visit = "    •    "+c.NAMES[key/3]+" school visits "+c.NAMES[key%3]+" (+$4)"
@@ -395,6 +425,9 @@ func keypress(ui,code: int):
 		return
 	prepare(c)
 	var at := trace(c,history+plan)
+	if code==KEY_L and visiting and history.size()==8 and ui.game.headgate:
+		ui.game.headgate.toys.house.visit(ui)
+		return
 	if code==KEY_C:
 		c.dispatcher.start(ui,c.dispatcher.Duty.MIXED if screen=="mixed_shift" else c.dispatcher.Duty.MESA)
 		return
@@ -463,7 +496,12 @@ func page(ui):
 			var after := step(c,before,history[i])
 			var k := pair(before,history[i])
 			ui.label(ui.sheet,"%d    "%(i+1)+("↗ " if history[i]>=4 else "")+c.NAMES[after[4]]+"    /    "+c.NAMES[k/3]+" passengers    •    "+c.NAMES[k%3]+" freight    +$%d"%(after[5]-before[5])+("    Stage" if stage_fare(before[4],after[4]) else "")+("    Family" if escort(c,before,history[i],after[4]) else ""),16,ui.INK)
-		if unlocked(c,number+1): ui.button(ui.sheet,"N    Next shift",keypress.bind(ui,KEY_N),ui.RED)
+		if visiting and ui.game.headgate:
+			var row := HBoxContainer.new()
+			ui.sheet.add_child(row)
+			ui.button(row,"L    Hospital    /    %d of 4 lanterns"%lit(lanterns)+("    •    Brass bell" if lanterns&BELL else ""),keypress.bind(ui,KEY_L),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ui.button(row,"N    Next shift",keypress.bind(ui,KEY_N),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		elif unlocked(c,number+1): ui.button(ui.sheet,"N    Next shift",keypress.bind(ui,KEY_N),ui.RED)
 		else: ui.copy("Finish another cable freight job to open the next shift.")
 	else:
 		explain(ui,c)
@@ -509,6 +547,8 @@ func page(ui):
 					else: rule = "Wait for a second crate bound for a different town with a switch."
 				ui.label(controls,"   "+rule+"\n   Switches left    /    "+(", ".join(towns) if towns else "None"),16,ui.GREEN,true)
 			if visiting:
+				if not history and not plan:
+					ui.label(ui.sheet,"Hospital    /    %d of 4 lanterns    •    "%lit(lanterns)+("Brass bell earned" if lanterns&BELL else "Meet all four in one shift to earn the brass bell."),16,ui.GREEN,true)
 				ui.label(ui.sheet,"+    Hospital family    /    Earn $5 if the previous train called at their town on a different line.",16,ui.RED,true)
 			if pupils:
 				ui.label(ui.sheet,"★    "+c.NAMES[school(c)]+" pupils    /    +$4 for each new freight town outside their own.",16,ui.RED,true)
@@ -527,7 +567,11 @@ func page(ui):
 				var town: int = lanes[i][j-int(waiting)]
 				var card = ui.panel(grid,"dac7a2" if done else c.markets.PAINT[town] if active else ui.INK,5)
 				card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				ui.label(card,"✓" if done else ("+ " if family(i,j) else "★ " if pupil(i,j) else "↗ " if eligible else "Held " if waiting else "")+c.NAMES[town],15,ui.INK if done else ui.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				var mark := "★ " if pupil(i,j) else "↗ " if eligible else "Held " if waiting else ""
+				if family(i,j):
+					mark = "+ "
+					if lanterns&(1<<(i*2+j/2)): mark = "+ • "
+				ui.label(card,"✓" if done else mark+c.NAMES[town],15,ui.INK if done else ui.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var path := []
 		for k in plan: path.append(("↗" if k>=4 else "")+PAIRS[k%4])
 		ui.label(ui.sheet,"Plan    /    "+("Choose a pair" if not plan else "   →   ".join(path)),16,ui.GREEN,true)

@@ -884,6 +884,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.markets.supplier>=0:
 			data.set_value("station","market_days",council.markets.pack())
 			var mixed = council.markets.mixed
+			if mixed.lanterns: data.set_value("station","hospital_lanterns",mixed.lanterns)
 			if mixed.number>1 or mixed.history or mixed.plan or mixed.pupils or mixed.sidings or mixed.night_stage or mixed.visiting: data.set_value("station","mixed_shift",mixed.pack())
 		if council.coach.job>=0 or council.coach.best.count(0)<6 or council.coach.fleet>=3:
 			data.set_value("station","last_coach",council.coach.pack())
@@ -1346,6 +1347,7 @@ func try_restore(path: String) -> int:
 	council.markets.restore(council,data.get_value("station","market_days",[]))
 	council.connections.restore(council,data.get_value("station","mesa_connections",[]),day)
 	council.markets.mixed.restore(council,data.get_value("station","mixed_shift",[]),day)
+	council.markets.mixed.restore_lanterns(council,data.get_value("station","hospital_lanterns",0))
 	council.coach.plan.restore(council,data.get_value("station","coach_plan",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.troupe.road.restore(council,data.get_value("station","road_show",[]))

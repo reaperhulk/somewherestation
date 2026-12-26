@@ -56,6 +56,7 @@ func build(m,market):
 		if i<0: engine(m,p,trim)
 		elif records[i]: cargo(m,p,i)
 	village.frame(m,market.week)
+	house.lanterns = market.mixed.lanterns
 	house.frame(m,market.hospital)
 	for group in m.groups: cutoff.append(group.size())
 	village.ornament(m,market.week)
