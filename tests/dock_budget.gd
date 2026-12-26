@@ -38,6 +38,16 @@ func run():
 	s.level = 4 if tram else 3
 	s.bluff_street.dates = [4,5,6,7,8]
 	s.bluff_street.pipes.dates = [13,11,12]
+	var juniper := "--juniper" in OS.get_cmdline_user_args()
+	if juniper:
+		for shop in 5:
+			for town in [2,1]:
+				var day: int = 14+4*shop+2*(2-town)
+				s.parcels.ledger.append([shop,day,day+1,town])
+		s.juniper.dates = [34,35,36,37]
+		s.juniper.guests = [38,39,38,39]
+		s.juniper.signed_on = [40,41,42,43]
+		s.day = 44
 	game.build_shop(s.level)
 	game.refresh()
 	game.desk.controls.hide()
@@ -56,8 +66,13 @@ func run():
 		game.flats.furnish(3)
 		game.flats.set_lunch(3)
 		shots = ["ortega","lunch"]
+	if juniper: shots = ["friends","rosa","print","halt"]
 	for shot in shots:
 		match shot:
+			"friends": game.picnic_pair_view(0,2)
+			"rosa": game.picnic_view()
+			"print": game.print_view()
+			"halt": game.halt_view()
 			"press": game.bluff.press_view(game)
 			"red-bluff": game.west_view()
 			"cottonwood": game.cottonwood_view()
@@ -99,6 +114,9 @@ func run():
 				s.serve(2)
 				game.run_bend()
 				game._process(game.bend_stop.arrival+1.9)
+		if juniper and shot in ["friends","rosa"]:
+			game.bluff.party._process(.89)
+			game.bluff.party.set_process(false)
 		if game.moving:
 			game.desk.ride_map.open()
 			game.desk.ride_map.visit()

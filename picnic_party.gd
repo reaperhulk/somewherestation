@@ -223,6 +223,7 @@ func whistle_pose(actor: Array, amount: float, nod: float):
 	var joints := [root,arm,hand,head]
 	for piece in actor[2]:
 		batches[piece[0]].set_instance_transform(piece[1],joints[piece[3]]*piece[2])
+	actor[4].valid = false
 	actor[3] = true
 
 # Seekable choreography. Each guest gets a one-second bar, including

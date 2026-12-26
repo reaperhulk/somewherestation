@@ -3021,6 +3021,17 @@ Inspect the [proof](docs/rosa-proof.jpg). **R** resets the pose for another try.
 
 The first guest back brings a frame. Choose **See print** for the [signed photograph](docs/rosa-signed.jpg). If you leave the camera to Rosa, she uses a prepared picture matching the guests’ places. The game captures the playing window on shutter release and stores a single 16∶9 JPEG up to 960 × 540. No extra camera runs on the railway.
 
+#### Juniper rendering checks
+
+On Linux with Godot 4.8 Forward+ and llvmpipe, the [wide view of Juniper Halt](docs/juniper-wide.jpg) now renders the platform in one shadow map. Balanced and Ultra went from 9 to 5 shadow draws and from 9,264 to 4,710 shadow triangles. Eco stayed at 5 draws and 4,710 triangles. The change applies near the fixed wide camera. Zooming to a face, rotating away or following the train restores the usual shadow settings. All 24 comparisons across four views, three presets and two lighting conditions retained the same visible draw and triangle counts. Shadow edges can differ.
+
+The guests and shopkeepers now update a joint only when its angle or its parent changes. Five waves of 216 frames each took 20,425 instance transform writes for four guests, down from 66,960. The rendered test checks every moving part against the original calculation, including the transition from whistling. These are work counts. Mac frame rates still require device measurements.
+
+```sh
+xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 960x540 -s tests/dock_budget.gd -- --integration --juniper
+xvfb-run -a godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/rosa.gd -- --integration --pictures
+```
+
 ### Four signatures
 
 After the picnic, open **6 → Juniper Halt** and choose a builder. Take their passenger and freight pairing from the table above back to Juniper. The first guest brings [Rosa’s framed print](docs/print-platform.png). Each of the four adds their name in the order you bring them back. Repeating a visit keeps the original date.

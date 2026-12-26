@@ -751,7 +751,7 @@ func run_west(ride := true, halt := false):
 
 func halt_view():
 	reset_view()
-	focus = Vector3(-35.,1.35,0.)
+	focus = HALT_CENTER
 	distance = 8.5
 	pitch = .22
 	yaw = PI*.5-.39
@@ -1707,7 +1707,8 @@ const SCHOOL_BOUNDS := AABB(Vector3(22.6,.1,-.7),Vector3(3.3,2.2,3.1))
 const PORCH_BOUNDS := AABB(Bluff.Ortega.CENTER-Vector3(1.32,1.2,.65),Vector3(2.64,2.6,2.15))
 const LUNCH_BOUNDS := AABB(Flats.Lunch.BASE-Vector3(1.25,0,1.35),Vector3(2.5,1.6,2.1))
 const PRESS_BOUNDS := AABB(Bluff.PRINT_BENCH-Vector3(1.21,0,.62),Vector3(2.85,1.42,1.24))
-enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN, WORKS, TEAM }
+const HALT_CENTER := Vector3(-35.,1.35,0.)
+enum ShadowRange { VALLEY, PLATFORM, DETAIL, BOARD, TOWN, WORKS, TEAM, HALT }
 var shadow_range := -1
 var shadow_tier := -1
 
@@ -1731,6 +1732,9 @@ func frame_shadows():
 		zone = ShadowRange.PLATFORM
 	elif distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
+	elif (not follow and not moving and distance>=7.5 and distance<=9. and focus.distance_squared_to(HALT_CENTER)<.25
+			and absf(angle_difference(yaw,PI*.5-.39))<.12 and pitch>=.18):
+		zone = ShadowRange.HALT
 	elif at_delivery_door() or stage_drive or (driver and driver.spring_view and driver.spring_view.road):
 		zone = ShadowRange.PLATFORM
 	elif mesa_line and mesa_line.trip>=0:
@@ -1770,6 +1774,10 @@ func frame_shadows():
 	var ultra := quality==2
 	sun.directional_shadow_mode = quality if zone==ShadowRange.VALLEY else int(ultra and zone!=ShadowRange.BOARD)
 	match zone:
+		ShadowRange.HALT:
+			# A split at 7.5 draws the same platform twice in the wide view.
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			sun.directional_shadow_max_distance = 12.
 		ShadowRange.TEAM:
 			# The subjects share a shallow plane. A second split draws the
 			# same platform twice even on the shortest winter siding.

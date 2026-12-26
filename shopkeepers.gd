@@ -44,6 +44,15 @@ func dress(i: int, x: float):
 	var root := Transform3D(Basis(Vector3.UP,PI+.12*(i%3-1)),Vector3(x+.51,0,0))
 	dress_at(i,root,COATS[i],HATS[i],i in [0,3,4],[0,1,1,2,0][i])
 
+# During a wave the wrist keeps moving after the shoulder and head
+# settle. Cache angles separately so a held pose needs no GPU writes.
+class Wave:
+	var limbs := [[],[],[],[]]
+	var lift := 0.
+	var bend := 0.
+	var turn := 0.
+	var valid := true
+
 func dress_at(i: int, root: Transform3D, coat: String, hat: String, skirt: bool, style: int):
 	var size: float = SIZES[i]
 	var first := []
@@ -82,22 +91,39 @@ func dress_at(i: int, root: Transform3D, coat: String, hat: String, skirt: bool,
 			elif shape==HEAD or rest.origin.y>.71*size: joint = 3
 			if joint: pieces.append([shape,j,rest,joint])
 			groups[shape][j][0] = root*rest
-	actors.append([i,root,pieces,false])
+	var wave := Wave.new()
+	for piece in pieces: wave.limbs[piece[3]].append(piece)
+	actors.append([i,root,pieces,false,wave])
 
 static func pivot(axis: Vector3, angle: float, center: Vector3) -> Transform3D:
 	var rotation := Basis(axis,angle)
 	return Transform3D(rotation,center-rotation*center)
 
-func pose(actor: Array, lift: float, turn: float, beat: float):
+func move_joint(pieces: Array, joint: Transform3D) -> int:
+	for piece in pieces:
+		batches[piece[0]].set_instance_transform(piece[1],joint*piece[2])
+	return pieces.size()
+
+func pose(actor: Array, lift: float, turn: float, beat: float) -> int:
+	var wave: Wave = actor[4]
+	var shoulder := not wave.valid or wave.lift!=lift
+	var bend := lift*(.84+.38*sin(beat)) if lift else 0.
+	var changed := 0
 	var root: Transform3D = actor[1]
 	var size: float = SIZES[actor[0]]
-	var arm := root*pivot(Vector3.BACK,lift*1.78,Vector3(.143,.681,-.017)*size)
-	var hand := arm*pivot(Vector3.BACK,lift*(.84+.38*sin(beat)),Vector3(.167,.523,.02)*size)
-	var head := root*pivot(Vector3.UP,turn,Vector3.UP*.699*size)
-	var joints := [root,arm,hand,head]
-	for piece in actor[2]:
-		batches[piece[0]].set_instance_transform(piece[1],joints[piece[3]]*piece[2])
+	if shoulder or bend!=wave.bend:
+		var arm := root*pivot(Vector3.BACK,lift*1.78,Vector3(.143,.681,-.017)*size)
+		if shoulder: changed += move_joint(wave.limbs[1],arm)
+		var hand := arm*pivot(Vector3.BACK,bend,Vector3(.167,.523,.02)*size)
+		changed += move_joint(wave.limbs[2],hand)
+	if not wave.valid or turn!=wave.turn:
+		changed += move_joint(wave.limbs[3],root*pivot(Vector3.UP,turn,Vector3.UP*.699*size))
+	wave.lift = lift
+	wave.bend = bend
+	wave.turn = turn
+	wave.valid = true
 	actor[3] = lift!=0. or turn!=0.
+	return changed
 
 func pass_train(engine: Vector3):
 	if greeting>=0: stop_visit()

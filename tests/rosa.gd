@@ -24,6 +24,9 @@ func run():
 	game.picnic_view()
 	var party = game.bluff.party
 	party.set_process(false)
+	check_waves(party)
+	party.visit(party.GROUP)
+	party.set_process(false)
 	party._process(.89)
 	game.update_view()
 	await capture("juniper-bend")
@@ -91,3 +94,33 @@ func shoot(s):
 	assert(book.plate==copy.juniper.plate)
 	print("Portable print bytes ",book.plate.length())
 	DirAccess.remove_absolute(slot)
+
+# Compare every joint to an uncached solve, including concert → still.
+func check_waves(party):
+	var all := 0
+	var changed := 0
+	party.perform([0,1,2,3])
+	party.set_process(false)
+	party.concert(.57)
+	for leader in range(-1,4):
+		for frame in 216:
+			for actor in party.actors:
+				var delay: float = actor[0]*.11 if leader<0 else ((actor[0]-leader+4)%4)*.51
+				var t := frame/60.-delay
+				var lift := smoothstep(0.,.48,t)*(1.-smoothstep(1.62 if leader<0 else .87,1.99 if leader<0 else 1.39,t))
+				var turn := -.21*lift
+				all += actor[2].size()
+				changed += party.pose(actor,lift,turn,t*9.)
+				assert(party.pose(actor,lift,turn,t*9.)==0)
+				if render:
+					var base: Transform3D = actor[1]
+					var size: float = party.SIZES[actor[0]]
+					var arm: Transform3D = base*party.pivot(Vector3.BACK,lift*1.78,Vector3(.143,.681,-.017)*size)
+					var hand: Transform3D = arm*party.pivot(Vector3.BACK,lift*(.84+.38*sin(t*9.)),Vector3(.167,.523,.02)*size)
+					var head: Transform3D = base*party.pivot(Vector3.UP,turn,Vector3.UP*.699*size)
+					var joints := [base,arm,hand,head]
+					for piece in actor[2]:
+						var actual: Transform3D = party.batches[piece[0]].get_instance_transform(piece[1])
+						assert(actual.is_equal_approx(joints[piece[3]]*piece[2]))
+	print("Rosa transforms ",all," -> ",changed)
+	assert(changed>0 and changed<all/2)

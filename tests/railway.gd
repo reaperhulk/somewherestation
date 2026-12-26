@@ -1912,6 +1912,23 @@ func check_lanterns(game) -> bool:
 			game.frame_shadows()
 			assert(game.shadow_range==game.ShadowRange.VALLEY)
 		var initial_yaw = game.yaw
+		game.focus = game.HALT_CENTER
+		game.pitch = .22
+		game.yaw = PI*.5-.39
+		for zoom in [2.57,3.1,5.55,8.5,9.1]:
+			game.distance = zoom
+			game.frame_shadows()
+			var zone: int = game.ShadowRange.HALT if zoom==8.5 else game.ShadowRange.VALLEY
+			assert(game.shadow_range==zone)
+		game.distance = 8.5
+		game.yaw += .5
+		game.frame_shadows()
+		assert(game.shadow_range==game.ShadowRange.VALLEY)
+		game.yaw = PI*.5-.39
+		game.follow = true
+		game.frame_shadows()
+		assert(game.shadow_range==game.ShadowRange.VALLEY)
+		game.follow = false
 		game.focus = game.view_book.SCHOOL_FOCUS
 		game.pitch = .23
 		game.yaw = -.49
