@@ -36,7 +36,7 @@ var following_id := -1
 var hovered_id := -1
 
 func start_tags():
-	tags = [range(9),range(9)]
+	tags = [yard.ids,yard.ids]
 	mouse_exited.connect(func(): hover_tag(-1))
 
 func follow_tag():
@@ -94,7 +94,6 @@ func _gui_input(event):
 
 func setup(desk):
 	name = "WinterBoard"
-	start_tags()
 	gesture = preload("res://yard_drag.gd").new()
 	mouse_exited.connect(func():
 		if gesture.source<0 and gesture.hover>=0:
@@ -105,6 +104,7 @@ func setup(desk):
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
+	start_tags()
 	yard.tariff(c.plans.partner)
 	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading("Winter freight    /    "+yard.TARGETS[yard.job])
@@ -386,10 +386,10 @@ func _draw():
 	if numbers:
 		var caption := "F    Follow wagon"
 		if id>=0:
-			var cargo: int = yard.tracks[id]
+			var cargo: int = yard.tracks[yard.ids.find(id)]
 			caption = "F    #%d    %s"%[id+1,yard.LOADS[yard.job][cargo]]
 			titles = ["From "+tag_label(numbers[0],id),"To "+tag_label(numbers[1],id)]
-		draw_rect(Rect2(0,0,181,25),INK if id<0 else PAINT[yard.tracks[id]])
+		draw_rect(Rect2(0,0,181,25),INK if id<0 else PAINT[yard.tracks[yard.ids.find(id)]])
 		draw_string(font,Vector2(0,18),caption,HORIZONTAL_ALIGNMENT_CENTER,181,15,CREAM)
 	for col in 2:
 		var x := 196+col*334

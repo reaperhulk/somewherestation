@@ -39,10 +39,10 @@ static func solve(model) -> Array:
 
 func begin(desk):
 	name = "YardTimetable"
-	start_tags()
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
+	start_tags()
 	at = yard.tracks
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("All crews    /    "+yard.TARGETS[yard.job])
@@ -112,7 +112,7 @@ func replay():
 	cursor = 0
 	labels = []
 	positions = [yard.tracks]
-	orders = [range(9)]
+	orders = [yard.ids]
 	steps = []
 	var g = offers[choice]
 	var loan: bool = not yard.engine_used

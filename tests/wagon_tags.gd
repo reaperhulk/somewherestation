@@ -12,7 +12,7 @@ func check(board):
 			var row: int = w.goal[pos]
 			var p := Vector2(234+334*col+80*(pos-w.offsets[row]),46+row*51)
 			assert(board.tag_at(p)==ids[pos])
-			assert(cargo[pos]==w.tracks[ids[pos]])
+			assert(cargo[pos]==w.tracks[w.ids.find(ids[pos])])
 
 func run():
 	game = preload("res://station.tscn").instantiate()
@@ -101,6 +101,23 @@ func run():
 	check(panel)
 	case_key(KEY_ESCAPE)
 	assert(not w.workshop_used and w.credit and w.job==2)
+	ui.close()
+	# Select by painted number after a real train has scrambled the positions.
+	w.plan = [0]
+	dispatch(s,0)
+	assert(w.ids!=range(9))
+	ui.open("winter")
+	check(ui.sheet.get_node("WinterBoard"))
+	case_key(KEY_W)
+	engine = ui.sheet.get_node("SwitchEngine")
+	var tested := false
+	for i in 9:
+		if w.ids[i]==i or engine.cards[i][2].disabled: continue
+		case_key(KEY_1+w.ids[i])
+		check(engine)
+		assert(engine.tags[1][w.offsets[w.goal[i]]]==w.ids[i])
+		tested = true
+	assert(tested)
 	ui.close()
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw

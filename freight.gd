@@ -3,6 +3,7 @@ extends "res://model.gd"
 # All loads share the same batches. Repack it only when the
 # manifest changes, including an amended booking while the ramp is down.
 var winter_load := []
+var winter_ids := []
 var previewing := false
 var packing := ""
 var barrel_mark := 0
@@ -91,12 +92,12 @@ static func style_for(request: String) -> String:
 		"Brass instruments": style = "band"
 	return style
 
-func prepare(request: String, book := -1, item := -1, order := -1, letter := -1, seed_order := -1, winter := []):
+func prepare(request: String, book := -1, item := -1, order := -1, letter := -1, seed_order := -1, winter := [], numbers := []):
 	var style := style_for(request)
 	var mark := 2 if request=="Wildflower honey" else (1 if style=="barrel" else 0)
 	var carts := request!="" or not winter.is_empty()
 	var preview: bool = request=="" and carts
-	if preview==previewing and winter_load==winter and barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==carts and cider==order and packet==letter and seed_job==seed_order:
+	if preview==previewing and winter_load==winter and winter_ids==numbers and barrel_mark==mark and packing==style and parcel==book and belonging==item and rolling==carts and cider==order and packet==letter and seed_job==seed_order:
 		return
 	packet = letter
 	seed_job = seed_order
@@ -110,6 +111,7 @@ func prepare(request: String, book := -1, item := -1, order := -1, letter := -1,
 	lines.clear()
 	rolling = carts
 	winter_load = winter
+	winter_ids = numbers
 	previewing = preview
 	var trucks := [4.07,3.32] if rolling else [3.99,3.3]
 	if rolling and (item>=0 or packet>=0):
@@ -131,7 +133,7 @@ func prepare(request: String, book := -1, item := -1, order := -1, letter := -1,
 		elif parcel>=0 and actors.size()==1:
 			book_crate(pos,parcel)
 		elif actors.size()<winter_load.size():
-			preload("res://winter_loads.gd").build(self,pos-Vector3.UP*.28,winter_load[actors.size()])
+			preload("res://winter_loads.gd").build(self,pos-Vector3.UP*.28,winter_load[actors.size()],winter_ids[actors.size()] if winter_ids else [])
 		else:
 			load_parts(pos,request)
 		var wheels := truck(pos) if rolling else []

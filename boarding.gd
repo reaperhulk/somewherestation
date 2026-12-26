@@ -43,10 +43,10 @@ func sync(booked: bool, moving: bool, hidden: bool):
 			needs_reset = false
 	group.visible = not hidden and (not finished or landed>=0.)
 
-func show_booking(value: String, parcel := -1, room := -1, item := -1, order := -1, packet := -1, winter := [], badges := []):
+func show_booking(value: String, parcel := -1, room := -1, item := -1, order := -1, packet := -1, winter := [], badges := [], numbers := []):
 	# A resumed train can already be loaded. Rebuild its hidden models
 	# from the booking so the destination has the same party and cargo.
-	if value==request and book==parcel and visitor==room and belonging==item and cider==order and group.seed_job<0 and (group.packet==packet and group.winter_load==winter if freight else group.badges==badges):
+	if value==request and book==parcel and visitor==room and belonging==item and cider==order and group.seed_job<0 and (group.packet==packet and group.winter_load==winter and group.winter_ids==numbers if freight else group.badges==badges):
 		return
 	request = value
 	book = parcel
@@ -54,7 +54,7 @@ func show_booking(value: String, parcel := -1, room := -1, item := -1, order := 
 	if freight:
 		belonging = item
 		cider = order
-		group.prepare(request,book,item,order,packet,-1,winter)
+		group.prepare(request,book,item,order,packet,-1,winter,numbers)
 	else:
 		group.prepare(request,visitor,false,-1,badges)
 	if elapsed>=0:

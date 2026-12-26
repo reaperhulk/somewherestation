@@ -136,6 +136,7 @@ func run():
 	assert(w.workshop_used and not w.call_workshop(c,0))
 	var copy = reload_game(s).council.winter
 	assert(copy.pack()==w.pack() and copy.store_slots==w.store_slots)
+	assert(w.ids==w.crew_order(1,w.STORE,range(9)) and copy.ids==w.ids)
 	ui.close()
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw

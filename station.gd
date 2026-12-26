@@ -1337,10 +1337,10 @@ func act(i):
 		# An ordinary train can share both fares with the Canyon Mail.
 		# Leave the sealed packet behind if the player changes services.
 		if flyer and flyer.active and not service.seeds.dates.is_empty() and service.seeds.dates.back()==service.day-1:
-			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,service.seeds.dates.size()-1,cargo.winter_load)
+			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,service.seeds.dates.size()-1,cargo.winter_load,cargo.winter_ids)
 			party.prepare(loading[0].request,loading[0].visitor,false,cargo.seed_job)
 		elif cargo.packet>=0 and not (canyon and canyon.active):
-			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,-1,cargo.winter_load)
+			cargo.prepare(loading[1].request,cargo.parcel,cargo.belonging,cargo.cider,-1,-1,cargo.winter_load,cargo.winter_ids)
 		clear_dance()
 		if street and not service.yard.lending.returned.is_empty():
 			street.display_loans(service.yard.lending)
@@ -1711,7 +1711,9 @@ func sync_platform():
 			if i==1 and service.cider.rides(service,service.manifest[0],town):
 				cider = service.manifest[0]*3+town
 			var packet: int = service.mailbag.packet(service) if i==1 else -1
-			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider,packet,service.council.winter.staged(service.council,service.manifest) if i==1 else [],service.council.outings.staged(service.council,service.manifest) if i==0 else [])
+			var yard = service.council.winter
+			var staged: Array = yard.staged(service.council,service.manifest) if i==1 else []
+			loading[i].show_booking(service.request(i,town) if town>=0 else "",parcel,service.hotel_job(0,town) if i==0 else -1,item,cider,packet,staged,service.council.outings.staged(service.council,service.manifest) if i==0 else [],yard.loads(true) if staged else [])
 
 const Tiles = preload("res://first_light.gd")
 const PinCase = preload("res://pin_case.gd")

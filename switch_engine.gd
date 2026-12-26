@@ -49,12 +49,12 @@ func _gui_input(event):
 
 func show_yard(desk):
 	name = "SwitchEngine"
-	start_tags()
 	desk.get_window().focus_exited.connect(cancel_pull)
 	right_title = "After this move"
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
+	start_tags()
 	yard.tariff(c.plans.partner)
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Switch engine    /    "+yard.TARGETS[yard.job])
@@ -79,7 +79,7 @@ func show_yard(desk):
 		for k in yard.sizes[i]:
 			var index: int = yard.offsets[i]+k
 			var load_name: String = yard.LOADS[yard.job][yard.tracks[index]]
-			var b = ui.button(row,"%d    %s"%[index+1,load_name],select.bind(index),ui.GREEN)
+			var b = ui.button(row,"%d    %s"%[yard.ids[index]+1,load_name],select.bind(index),ui.GREEN)
 			b.custom_minimum_size.x = 146
 			b.disabled = yard.pull_preview(c,i,k).is_empty()
 			cards.append([i,k,b])
@@ -158,5 +158,5 @@ func input_key(code: int):
 	if code==KEY_F: follow_tag()
 	elif code==KEY_H: advise()
 	elif code==KEY_ESCAPE: ui.open("winter")
-	elif code in range(KEY_1,KEY_9+1): select(code-KEY_1)
+	elif code in range(KEY_1,KEY_9+1): select(yard.ids.find(code-KEY_1))
 	elif code in [KEY_ENTER,KEY_KP_ENTER]: confirm()

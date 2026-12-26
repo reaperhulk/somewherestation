@@ -2,11 +2,12 @@ extends RefCounted
 
 # Each cart stands for one side of the exchange. Two pallets travel
 # side by side on an express. Keep the aisle beside the winch line free.
-static func build(m,p: Vector3,loads: Array):
+static func build(m,p: Vector3,loads: Array,numbers := []):
 	for i in loads.size():
+		if numbers: plate(m,p+Vector3((.5-i)*.268 if loads.size()==2 else 0,.003,-.334),numbers[i])
 		var base := p
 		if loads.size()==2:
-			base += Vector3((i-.5)*.268,.109,0)
+			base += Vector3((.5-i)*.268,.109,0)
 			m.part(base-Vector3.UP*.055,Vector3(.259,.11,.44),"b57037",Vector3.ZERO,0,m.DECKING,3)
 		var first := [m.groups[0].size(),m.groups[1].size(),m.groups[2].size()]
 		match loads[i]:
@@ -105,3 +106,18 @@ static func trunk(m,p: Vector3):
 	m.part(p+Vector3(0,.294,-.256),Vector3(.105,.095,.023),m.BRASS)
 	m.part(p+Vector3(0,.294,-.271),Vector3(.013,.038,.009),m.IRON)
 	m.part(p+Vector3(0,.153,-.264),Vector3(.201,.032,.051),"995233")
+
+# Brass-edged enamel labels share the cart's box batch. The camera sees
+# the negative Z side, so the strokes run right to left in model space.
+const DIGITS := [0x24,0x5d,0x6d,0x2e,0x6b,0x7b,0x25,0x7f,0x6f]
+static func plate(m,p: Vector3,id: int):
+	m.part(p,Vector3(.138,.119,.016),"e5a753")
+	m.part(p+Vector3.FORWARD*.009,Vector3(.122,.103,.006),"102932")
+	for side in [-1,1]:
+		m.part(p+Vector3(side*.048,0,-.014),Vector3(.009,.009,.005),"ffda8a")
+	for k in 7:
+		if not (DIGITS[id] & (1<<k)): continue
+		var bar := k%3==0
+		var x := 0. if bar or id==0 else (.019 if k%3==1 else -.019)
+		var y := .034-k*.034/3. if bar else (.017 if k<3 else -.017)
+		m.part(p+Vector3(x,y,-.014),Vector3(.051,.013,.005) if bar else Vector3(.013,.034,.005),"fff1bf")

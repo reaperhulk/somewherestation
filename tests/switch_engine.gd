@@ -126,6 +126,10 @@ func run():
 	assert(w.held==1 and w.plan and not w.pull(c,0,1))
 	var copy = reload_game(s).council.winter
 	assert(copy.pack()==w.pack() and copy.engine_used and copy.credit)
+	assert(w.ids==w.pull_order(range(9),1,5-w.offsets[1]) and copy.ids==w.ids)
+	var invalid := preload("res://winter_freight.gd").new()
+	invalid.restore(c,w.pack(),[0,1,2,3,4,5,6,7,7])
+	assert(invalid.ids==range(9) and invalid.pack()==w.pack())
 	var legacy := preload("res://winter_freight.gd").new()
 	legacy.restore(c,w.pack().slice(0,7))
 	assert(not legacy.engine_used and legacy.held==1 and legacy.credit)

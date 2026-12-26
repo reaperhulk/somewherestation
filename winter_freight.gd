@@ -18,6 +18,8 @@ var preferred := []
 var volunteer := -1
 var job := -1
 var tracks := []
+# Track identities separately so identical freight still shares a solver state.
+var ids := range(9)
 var plan := []
 # One bit per departure. A shunt consumes its slot without picking up riders.
 var held := 0
@@ -133,6 +135,7 @@ func begin(c,town: int) -> bool:
 	workshop_used = false
 	reserve_gold = false
 	prepare(c)
+	ids = range(9)
 	tracks = initial(c,town)
 	runs = 0
 	return true
@@ -263,6 +266,7 @@ func shunt(c) -> bool:
 
 func apply_move(c,notes: Array):
 	held >>= 1
+	ids = step(ids,plan.front())
 	tracks = step(tracks,plan.pop_front())
 	check_delivery(c,notes)
 
@@ -309,6 +313,7 @@ func pull(c,town: int,slot: int) -> bool:
 	if not engine_used and town==engine_home(c.built): engine_used = true
 	elif courtesy(c,town): clock_used = true
 	else: credit = false
+	ids = pull_order(ids,town,slot)
 	tracks = after
 	c.report = c.NAMES[town]+"    •    "+LOADS[job][tracks[offsets[town]]]+" moved to the front"
 	check_delivery(c,[])
@@ -356,6 +361,7 @@ func call_workshop(c,town: int) -> bool:
 	var owner: int = c.built[0]
 	var after := workshop_move(owner,town,tracks)
 	if not after: return false
+	ids = crew_order(owner,town,ids)
 	tracks = after
 	workshop_used = true
 	if town==STORE: c.report = "Store crew    •    "+store_route(c)
@@ -400,13 +406,14 @@ func check_delivery(c,notes: Array):
 		job = -1
 		pact_partner = -1
 		tracks = []
+		ids = range(9)
 		distances.clear()
 		prices.clear()
 		starts.clear()
 		runs = 0
 	notes.append(c.report)
 
-func restore(c,data: Variant):
+func restore(c,data: Variant,numbers: Variant = []):
 	# A return engagement suspends the yard until the next closing night.
 	if c.built.size()!=9 or not data is Array or data.size() not in range(5,12): return
 	if not data[0] is Array or data[0].size()>3: return
@@ -425,6 +432,9 @@ func restore(c,data: Variant):
 	pact_partner = c.peddler.partners[job]
 	fit_store(c)
 	tracks = data[2].duplicate()
+	ids = range(9)
+	if numbers is Array and numbers.size()==9 and numbers.all(func(i): return i is int) and ids.all(func(i): return i in numbers):
+		ids = numbers.duplicate()
 	runs = data[4]
 	engine_used = data.size()>=8 and data[7] is bool and data[7]
 	reserve_gold = data.size()==11 and credit and data[10] is bool and data[10]
@@ -491,7 +501,7 @@ func page(ui):
 	ui.button(links,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 # Keep a copy of both outgoing consignments before dispatch mutates the yard.
-func loads() -> Array:
+func loads(numbered := false) -> Array:
 	if job<0 or not plan: return []
 	var line: int = plan.front()
 	var origins: Array = [line] if line<3 else PAIRS[line-3]
@@ -499,13 +509,18 @@ func loads() -> Array:
 	for town in origins:
 		var cart := []
 		for i in width(line):
-			cart.append(LOADS[job][tracks[offsets[town]+i]])
+			var slot: int = offsets[town]+i
+			cart.append(ids[slot] if numbered else LOADS[job][tracks[slot]])
 		result.append(cart)
 	return result
 
 func waybill(c) -> String:
 	var parcels := loads()
 	if not parcels: return ""
+	var numbers := loads(true)
+	for i in parcels.size():
+		for j in parcels[i].size():
+			parcels[i][j] = "#%d %s"%[numbers[i][j]+1,parcels[i][j]]
 	if parcels.size()==1: return parcels[0][0]+" to the back of "+c.NAMES[plan.front()]
 	var pair: Array = PAIRS[plan.front()-3]
 	return " + ".join(parcels[0])+" → "+c.NAMES[pair[1]]+"\n"+" + ".join(parcels[1])+" → "+c.NAMES[pair[0]]
