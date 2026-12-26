@@ -194,7 +194,7 @@ func begin(g):
 		selected = 0
 		launch()
 		return
-	if (rehearsal and s.day==2 and Flags.music(s) and s.manifest[0]*3+s.manifest[1] in Flags.opening_keys(s)) or pennants or (bay_local and Flags.double_call(s,Flags.offers(s,s.manifest))):
+	if (rehearsal and s.day==2 and Flags.music(s) and s.manifest[0]*3+s.manifest[1] in Flags.opening_keys(s)) or pennants or (bay_local and (s.council.plans.return_load(s,s.manifest) or Flags.double_call(s,Flags.offers(s,s.manifest)))):
 		selected = 0
 		launch()
 		return
@@ -366,6 +366,8 @@ func launch():
 	var sacks: Array = game.service.mailbag.pouches(game.service) if not school and pilot_line<0 and warrant<0 and selected==2 and second_town=="Silver Bend" and not automatic else []
 	var calls := Pennants.offers(game.service,game.service.manifest) if pennants else Flags.offers(game.service,game.service.manifest)
 	flags.second_bay = not pennants and Flags.double_call(game.service,calls)
+	if not pennants and council.plans.return_load(game.service,game.service.manifest):
+		flags.offered_goods = council.plans.GOODS[council.plans.partner]
 	for b in buttons.get_children():
 		buttons.remove_child(b)
 		b.queue_free()
@@ -632,6 +634,7 @@ func show_pickup(index: int):
 	var call: Dictionary = flags.calls[index]
 	label.text = Flags.PLACES[call.side]+"    /    "+call.load+"    •    "+game.service.TOWNS[call.town]
 	report.text = "Build the "+Booking.WORK[call.town][call.index%3].to_lower()
+	if flags.offered_goods: report.text += "    +    Bring back "+flags.offered_goods
 	if flags.second_bay and flags.calls.size()==2 and not (contract_sign and index==contract_index() and index==1):
 		report.text = "Skip wagon and stop here" if index else "Stop here first to collect both"
 	switch_flag.visible = flags.calls.size()>1
@@ -1423,7 +1426,10 @@ func instruments():
 		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
 	if lookout and not guided:
 		if flags.picked and speed==0.: report.text = ""
-		if flags.hub>=0 and speed==0. and lever==Lever.BRAKE:
+		if flags.return_goods and speed==0. and lever==Lever.BRAKE:
+			label.text = "Project finished    •    "+flags.return_goods+" aboard    /    ↑ Depart"
+			report.text = "Post clock    /    First collection trip saved"
+		elif flags.hub>=0 and speed==0. and lever==Lever.BRAKE:
 			label.text = "Three roads open    •    ↑ Depart"
 			report.text = game.service.TOWNS[flags.hub]+" keeps the large spring stage"
 		elif flags.earned_stage and speed==0. and lever==Lever.BRAKE:

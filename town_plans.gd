@@ -195,7 +195,14 @@ func restore(s,data):
 	if data[0] in range(3) and s.stamps[data[0]]<3: focus = data[0]
 	if data[1] in range(3) and s.stamps[data[1]]==3:
 		partner = data[1]
-		loaded = data[2] and s.council.home>=0 and s.council.built.size()<9
+		loaded = data[2] and s.council.built.size()<9
+		if loaded and s.council.home<0:
+			# An advance load requires a roadside project after signing.
+			loaded = false
+			for i in 9:
+				if i/3!=partner and s.charter.dates[i]>absi(s.charter.dates[partner*3+2]) and not s.charter.stage_guests&(1<<i):
+					loaded = true
+					break
 
 		if data.size()>=4 and s.council.home>=0 and s.integers(data[3],3,0):
 			var counts: Array = data[3]
@@ -206,6 +213,11 @@ func restore(s,data):
 	var source := partner if partner>=0 else focus
 	if data.size()==5 and source>=0 and data[4] is int and data[4] in range(3) and data[4]!=source and host<0 and s.council.built.size()<9:
 		target = data[4]
+
+func return_load(s,pair: Array) -> bool:
+	return (partner>=0 and not loaded and s.council.home<0 and not s.celebrated
+		and pair[1]==partner and pair[0] in range(3) and pair[0]!=partner
+		and s.stamps[pair[0]]<3 and not s.charter.held[pair[0]])
 
 func route_to(town: int) -> Array:
 	if partner<0 or town<0 or town==partner or host>=0: return []

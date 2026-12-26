@@ -239,6 +239,20 @@ Look for the diamond in the cab. Click the [contract strip](docs/contract-points
 
 **Space** sends the crew to the flag you're looking at. Going straight to Stage road skips the wagon. With a second bay you can stop at the wagon landing first, then [continue to the diamond](docs/contract-next.jpg) and [sign the contract](docs/contract-earned.jpg).
 
+#### A return load
+
+Sign while another town still has a project you haven't started. Before choosing a railway home, press **Shift 5** for [Return load](docs/return-offer.jpg). Choose a numbered project and press **Return**. The local carries that town’s passengers and delivers freight to your partner for the usual $3 bonus.
+
+Stop at the [wagon landing](docs/return-wagon.jpg) for the missing project cargo. **V** shows the pickup and **Space** in the preview asks the crew to stop. If you pass the wagon the passengers will wait for their cargo and you won't get the return load. A successful pickup finishes the project and [brings supplies aboard](docs/return-aboard.jpg). Only one load fits. It stays aboard through saves and founding.
+
+| Partner | Return load | Drive after founding to deliver it |
+| --- | --- | --- |
+| Red Bluff | Iron | Cottonwood or Silver Bend local |
+| Cottonwood | Apples | Red Bluff or Silver Bend local |
+| Silver Bend | Stage crew | Canyon Mail or Orchard Flyer |
+
+This saves the first collection trip. Your delivery earns two supplies from each town and one of the two visits needed for its post clock. If you linked the two towns earlier, the free reload still applies.
+
 Run `godot --headless -s tests/freight_offer.gd -- --integration` to check direct orders, split deliveries and roadside offers at the four opening station levels. The driving test saves between the two pickups and checks the contract after the second stop.
 
 The fixed [Stage road](docs/contract-stage-ultra.jpg) and [wagon landing](docs/contract-wagon-ultra.jpg) previews use the platform shadow range. The distant yard receives less shade on Eco and Balanced. The camera still sees the full landscape. Driving restores the usual shadow range.

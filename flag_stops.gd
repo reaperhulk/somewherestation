@@ -10,6 +10,8 @@ var calls := []
 var picked := ""
 var transfer := -1
 var second_bay := false
+var return_goods := ""
+var offered_goods := ""
 var earned_reload := false
 var earned_stage := false
 var express := -1
@@ -116,6 +118,11 @@ func collect(s, wired := false) -> String:
 	s.charter.early_freight[i] = 0
 	s.charter.dates[i] = trip.day
 	s.charter.held[town] = 0
+	var plans = s.council.plans
+	if not wired and call.side==0 and plans.return_load(s,trip.pair):
+		plans.loaded = true
+		return_goods = plans.GOODS[plans.partner]
+		trip.notes.append("Return load    •    "+return_goods+" aboard for the post clock")
 	s.stamps[town] += 1
 	s.council.plans.complete(s,town,trip.notes)
 	if trip.day==2 and s.council.plans.road_pin>=0:

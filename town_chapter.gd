@@ -504,7 +504,8 @@ func sync():
 		shunts[i].visible = not (i==1 and pinned>=0) and s.siding.open(s) and s.siding.reachable(key%3)
 	offer.collect(self)
 	offer_button.visible = not offer.options.is_empty()
-	offer_button.tooltip_text = "Choose a permanent freight partner on one of today’s trains."
+	offer_button.text = "Return load\nShift 5" if partner>=0 else "Free partner\nShift 5"
+	offer_button.tooltip_text = "Bring back "+c.plans.GOODS[partner]+" for the post clock." if partner>=0 else "Choose a permanent freight partner on one of today’s trains."
 
 func yard(i: int):
 	target = keys[i]

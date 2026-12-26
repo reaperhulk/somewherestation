@@ -73,7 +73,40 @@ func stage_only():
 	game.free()
 	await process_frame
 
+func check_returns():
+	for partner in 3:
+		for town in 3:
+			if partner==town: continue
+			var s = Service.new()
+			s.council.plans.focus = partner
+			for trip in 3:
+				assert(s.book_pair(partner,partner) and s.serve(2) and s.dispatch()>0)
+			var pair := [town,partner]
+			var flags := Flags.new()
+			flags.calls = Flags.offers(s,pair)
+			assert(s.council.plans.return_load(s,pair))
+			assert(s.book_pair(town,partner) and s.serve(2) and s.dispatch()>0)
+			var skipped = reload_game(s)
+			assert(not skipped.council.plans.loaded and not skipped.council.plans.return_load(skipped,pair))
+			assert(flags.collect(s) and flags.return_goods)
+			s = reload_game(s)
+			var c = s.council
+			assert(c.plans.loaded and not c.plans.return_load(s,pair))
+			assert(c.found(s,partner))
+			var line: int = town+4 if partner==2 else town
+			assert(c.plans.route_to(town).front()==line)
+			var supplies: Array = c.yield_for(line)
+			c.plans.loaded = false
+			var base: Array = c.yield_for(line)
+			base[partner] += 2
+			base[town] += 2
+			assert(supplies==base)
+			c.plans.loaded = true
+			c.plans.arrive(c,line,[])
+			assert(not c.plans.loaded and c.plans.visits[town]==1)
+
 func run():
+	if not render: check_returns()
 	if not render: await stage_only()
 	var s = opening_trip(1)
 	for town in 3:
@@ -150,9 +183,38 @@ func run():
 	await capture("contract-earned")
 	case_key(KEY_ESCAPE)
 	game._process(35.)
-	assert(not h.offer_button.visible)
+	assert(h.offer_button.visible and "Return load" in h.offer_button.text)
 	ui.open("town_plans")
 	await capture("partner-road-signed")
+	ui.close()
+	case_key(KEY_5,true)
+	assert(ui.page=="freight_offer" and h.offer.options.size()==1)
+	case_key(KEY_1)
+	await process_frame
+	await process_frame
+	assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
+	await capture("return-offer")
+	case_key(KEY_ESCAPE)
+	assert(not s.done and not plans.loaded)
+	h.offer_button.pressed.emit()
+	case_key(KEY_1)
+	case_key(KEY_ENTER)
+	cab = game.driver
+	assert(cab and not cab.junction and cab.flags.calls.size()==1 and not plans.loaded)
+	case_key(KEY_V)
+	assert("Bring back iron" in cab.report.text)
+	await capture("return-wagon")
+	case_key(KEY_SPACE)
+	for tick in 800:
+		game._process(.05)
+		if cab.flags.picked: break
+	assert(cab.flags.return_goods=="iron" and plans.loaded and s.stamps==[3,3,3])
+	assert("iron aboard" in cab.label.text)
+	assert(reload_game(s).council.plans.loaded)
+	await capture("return-aboard")
+	case_key(KEY_ESCAPE)
+	game._process(35.)
+	assert(not h.offer_button.visible)
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()

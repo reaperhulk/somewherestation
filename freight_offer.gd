@@ -9,7 +9,13 @@ var selected := -1
 func collect(chapter):
 	options.clear()
 	var s = chapter.ui.s
-	if s.council.plans.partner>=0 or 2 not in s.stamps: return
+	var plans = s.council.plans
+	if plans.partner>=0:
+		for town in 3:
+			if plans.return_load(s,[town,plans.partner]) and s.available_pair(town,plans.partner):
+				options.append({"ticket":town*3+plans.partner,"town":town,"back":true})
+		return
+	if 2 not in s.stamps: return
 	for index in chapter.keys.size():
 		var ticket: int = chapter.keys[index]
 		var pair := [ticket/3,ticket%3]
@@ -35,9 +41,38 @@ func open(ui):
 	selected = -1
 	ui.open("freight_offer")
 
+func return_page(ui,plans):
+	var s = ui.s
+	var town: int = plans.partner
+	var supply: String = plans.GOODS[town]
+	ui.heading(s.TOWNS[town]+"    /    A return load")
+	ui.copy([
+		"“Send the train back by the forge. I’ll have the iron strapped down by noon.”   — Marta",
+		"“The last basket’s for the engine crew. Mind you leave the rest for market.”   — Tomás",
+		"“We have seats for six stagehands. Seven if the drummer holds his drum.”   — Mr. Bell"
+	][town])
+	ui.copy("Brake at the wagon landing to finish one project and bring back "+supply+". Pass it and the project waits for its cargo. Either way, the fare includes $3 for partner freight.")
+	var lines: Array = plans.UNLOAD[town]
+	ui.copy("After founding, skip the collection trip. Deliver on "+s.council.NAMES[lines[0]]+" or "+s.council.NAMES[lines[1]]+" for two supplies from each town and a step toward the post clock.")
+	for i in options.size():
+		var p: int = options[i].town
+		var title := "%d    %s    /    %s    •    $%d\n%s    /    Brake for %s"%[i+1,s.TOWNS[p],plans.WORK[p][s.stamps[p]],s.pair_quote(p,town),s.request(0,p),s.CARGO[p][s.stamps[p]]]
+		var b = ui.button(ui.sheet,title,pick.bind(ui,i),ui.RED if i==selected else ui.GREEN)
+		b.custom_minimum_size.x = 810
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"Esc    Back to trains",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title: String = "Choose a project" if selected<0 else "Return    Drive the local for "+s.TOWNS[options[selected].town]
+	var b = ui.button(row,title,drive.bind(ui),ui.RED)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.disabled = selected<0
+
 func page(ui):
 	var s = ui.s
 	var plans = s.council.plans
+	if plans.partner>=0:
+		return_page(ui,plans)
+		return
 	ui.heading("A freight partner    /    Today’s trains")
 	ui.copy("Choose a town and drive the listed train. Finish its third project to sign a permanent contract for free. Miss the stop and the town stays prioritized.")
 	ui.copy("Earn $3 extra for its freight with another town’s passengers. Its winter crew shunts free. Your railway home is a separate choice.")
@@ -79,6 +114,9 @@ func drive(ui):
 	if s.done or not s.available_pair(opt.ticket/3,opt.ticket%3): return
 	collect(ui.chapter)
 	if opt not in options: return
+	if opt.has("back"):
+		ui.chapter.drive_bay(opt.ticket)
+		return
 	if plans.focus!=opt.town: plans.target = -1
 	plans.focus = opt.town
 	if opt.spare: ui.chapter.drive_bay(opt.ticket)
