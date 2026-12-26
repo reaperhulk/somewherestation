@@ -15,6 +15,7 @@ var town := -1
 var supplier := -1
 var dispatch_town := -1
 var travelers := []
+var tickets := []
 var pickup := -1
 var waving := []
 const Uniforms = preload("res://booking_windows.gd")
@@ -75,6 +76,25 @@ func team(z: float,coat: String):
 
 # The roof rail and door medallions bear the sending town's colours.
 # Keep the fittings in the same box batch as the carriage panels.
+# Use the number on the train ticket even when a party stays on the train.
+# Coordinates are millimetres on the enamel plate, viewed from the road.
+const NUMERALS := [
+	[[-15,22,3,32],[3,32,3,-32],[-15,-32,19,-32]],
+	[[-21,17,-12,32],[-12,32,13,32],[13,32,21,21],[21,21,21,10],[21,10,-21,-32],[-21,-32,21,-32],[21,-32,21,-22]],
+	[[-20,24,-10,32],[-10,32,12,32],[12,32,20,23],[20,23,20,10],[20,10,9,1],[-6,1,9,1],[9,1,21,-9],[21,-9,21,-22],[21,-22,11,-32],[11,-32,-12,-32],[-12,-32,-22,-23]]
+]
+
+func ticket_plate(center: Vector3,row: int):
+	carriage.part(center,Vector3(.174,.121,.012),BRASS)
+	carriage.part(center+Vector3.BACK*.007,Vector3(.161,.108,.006),"25322f")
+	for d in [-1,1]:
+		carriage.part(center+Vector3(.063*d,0,.011),Vector3(.012,.012,.006),BRASS,Vector3(0,0,PI/4))
+	for stroke in NUMERALS[row]:
+		var a := Vector2(stroke[0],stroke[1])*.001
+		var b := Vector2(stroke[2],stroke[3])*.001
+		var mid := (a+b)*.5
+		carriage.part(center+Vector3(mid.x,mid.y,.011),Vector3(a.distance_to(b)+.006,.012,.004),"ffde91",Vector3(0,0,(b-a).angle()))
+
 func livery(side: int):
 	var enamel: String = PAINT[dispatch_town]
 	var gold := "f4be62"
@@ -82,17 +102,22 @@ func livery(side: int):
 	carriage.part(rim,Vector3(1.279,.053,.013),enamel)
 	for y in [-.025,.025]:
 		carriage.part(rim+Vector3.UP*y,Vector3(1.27,.008,.019),gold)
-	for x in [-.377,0.,.377]:
+	for slot in 3:
+		var x := (slot-1)*.377
 		var center := Vector3(x,.817,side*.397)
-		for d in [-1,1]:
-			carriage.part(center+Vector3.RIGHT*d*.09,Vector3(.074,.009,.008),gold)
-			carriage.part(center+Vector3.RIGHT*d*.122,Vector3(.016,.016,.009),gold,Vector3(0,0,PI/4))
-		for layer in 2:
-			var length := .099-.017*layer
-			carriage.part(center+Vector3.BACK*side*.005*layer,Vector3(length,length,.008),gold if not layer else enamel,Vector3(0,0,PI/4))
-		for spoke in (3 if dispatch_town==1 else 4):
-			var angle := PI*spoke/(3 if dispatch_town==1 else 4)
-			carriage.part(center+Vector3.BACK*side*.011,Vector3(.012,.064,.005),CREAM,Vector3(0,0,angle))
+		if side>0 and slot<tickets.size():
+			ticket_plate(center,tickets[slot])
+		elif side>0 or not tickets:
+			# The far lower panels are hidden throughout the spring ride.
+			for d in [-1,1]:
+				carriage.part(center+Vector3.RIGHT*d*.09,Vector3(.074,.009,.008),gold)
+				carriage.part(center+Vector3.RIGHT*d*.122,Vector3(.016,.016,.009),gold,Vector3(0,0,PI/4))
+			for layer in 2:
+				var length := .099-.017*layer
+				carriage.part(center+Vector3.BACK*side*.005*layer,Vector3(length,length,.008),gold if not layer else enamel,Vector3(0,0,PI/4))
+			for spoke in (3 if dispatch_town==1 else 4):
+				var angle := PI*spoke/(3 if dispatch_town==1 else 4)
+				carriage.part(center+Vector3.BACK*side*.011,Vector3(.012,.064,.005),CREAM,Vector3(0,0,angle))
 		var shade := Vector3(x,1.272,side*.389)
 		carriage.part(shade,Vector3(.323,.043,.018),enamel)
 		carriage.part(shade-Vector3.UP*.021,Vector3(.326,.009,.024),gold)

@@ -397,10 +397,10 @@ func frame_road():
 	g.pitch = .21+.104*approach
 	g.distance = (4.34+3.74*approach)*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
 	if window>=0:
-		g.focus = road.position+road.carriage.position+Vector3((window-1)*.37+.103,.995,.3)
+		g.focus = road.position+road.carriage.position+Vector3((window-1)*.37,.956,.3)
 		g.yaw = .095*(window-1)
 		g.pitch = .03
-		g.distance = 1.18*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
+		g.distance = 1.08*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
 	g.update_view()
 	if window<0 and road.elapsed>=8.: driver.report.text = "Arrived    •    "+g.service.TOWNS[road.town]
 
@@ -426,6 +426,7 @@ func toggle_stage():
 	g.add_child(road)
 	road.dispatch_town = g.service.council.outings.stage_origin
 	for row in road_rows:
+		road.tickets.append(row)
 		road.travelers.append([seats[row][0],styles[row]])
 	var wells = g.service.council.water.wells
 	var site: int = seats[stage_ticket][2]
@@ -436,6 +437,19 @@ func toggle_stage():
 	g.camera.near = saved.near
 	stage_button.text = "S    Back to coach"
 	seat_view(-1)
+
+func click_window(event: InputEventMouseButton):
+	if not road or not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT: return
+	var camera: Camera3D = driver.game.camera
+	var start: Vector3 = road.carriage.to_local(camera.project_ray_origin(event.position))
+	var direction: Vector3 = road.carriage.global_basis.inverse()*camera.project_ray_normal(event.position)
+	if direction.z>=0.: return
+	var point := start+direction*((.389-start.z)/direction.z)
+	if point.y<.715 or point.y>1.256: return
+	for slot in road_rows.size():
+		if absf(point.x-(slot-1)*.377)<.17:
+			seat_view(road_rows[slot])
+			return
 
 func seat_view(index: int):
 	if not road or (index>=0 and index not in road_rows):

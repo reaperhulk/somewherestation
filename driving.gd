@@ -654,6 +654,7 @@ func handle(event):
 			elif event.keycode==KEY_ESCAPE: trade.choose(self,-1)
 		return
 	if spring_view:
+		if event is InputEventMouseButton: spring_view.click_window(event)
 		if event is InputEventKey and event.pressed and not event.echo: spring_view.key(event.keycode)
 		return
 	if relay_panel and not junction and not relay_panel.sent:

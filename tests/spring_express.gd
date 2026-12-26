@@ -65,6 +65,13 @@ func check_capacity():
 		o.stops[6] = 2
 		assert(o.riders(c,o.at,4)==[0,1,2] and o.riders(c,o.at,3)==[0,2])
 
+func hit(view,slot: int,height: float,button := MOUSE_BUTTON_LEFT):
+	var click := InputEventMouseButton.new()
+	click.button_index = button
+	click.pressed = true
+	click.position = game.camera.unproject_position(view.road.carriage.to_global(Vector3((slot-1)*.377,height,.389)))
+	game._unhandled_input(click)
+
 func run():
 	check_capacity()
 	if "--survey" in OS.get_cmdline_user_args():
@@ -149,6 +156,19 @@ func run():
 			assert(hand.z+.027<.327 or hand.y-.027>.99)
 	if view.road.elapsed<1.:
 		for i in 60: game._process(.06)
+	assert(view.road.tickets==[0,2])
+	hit(view,2,1.11)
+	hit(view,0,.817,MOUSE_BUTTON_RIGHT)
+	hit(view,0,.4)
+	assert(view.window<0)
+	hit(view,1,.817)
+	assert(view.window==1 and "first stake" in cab.label.text)
+	hit(view,1,1.12)
+	assert(view.window<0)
+	hit(view,0,1.12)
+	assert(view.window==0)
+	hit(view,0,.817)
+	assert(view.window<0)
 	case_key(KEY_1)
 	assert(view.window==0 and "Marta" in cab.label.text)
 	await capture("express-window")
