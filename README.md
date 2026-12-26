@@ -619,6 +619,17 @@ Match the opening target to earn gold. Press **N** on the [shift report](docs/mi
 
 Run `godot --headless -s tests/mixed_shift.gd -- --integration` to check 192 building orders with three express choices each, compare twelve targets against exhaustive search and play two shifts including a diversion and a crew run.
 
+#### Night stage
+
+Finish **Last road** or **Double stage** during Town projects. After the hospital opens all six rooms, go to the Night register, press **M** for a mixed shift, then **G** before planning. The [stage timetable](docs/stage-night.jpg) shows which trains to run consecutively. Each transfer pays $4, rising to $6 when the town sending the coach has two works.
+
+* With three roads, connect the town that kept the large stage to the through train that skips it. For Red Bluff that’s the Orchard Flyer, for Cottonwood the Canyon Mail and for Silver Bend the Valley Limited. Either order pays the same.
+* With a [doubled road](docs/stage-locals.jpg), alternate the two locals. Red Bluff with three works sends a $6 coach to Silver Bend. If Silver Bend has only one work, its return coach pays $4.
+
+**Stage rides possible** counts how many transfers you can still fit. Some pay less than a school trip combined with a local fare. Watch the total beside each pair. In [this timetable](docs/stage-change.jpg), choose Cottonwood after Canyon Mail, then Canyon Mail and Cottonwood again. Three transfers earn $18 of the [$46 gold shift](docs/stage-earnings.jpg). If a [class fills the coach](docs/stage-school.jpg) and cuts off the stage, press **S** to change the school before you commit.
+
+Run `godot --headless -s tests/night_stage.gd -- --integration --audit --exhaustive` to compare the same eight departures across three large-stage towns, 192 building orders, three express routes and six deals. Moving the stage changed the gold target in 9,834 of 10,368 comparisons. Replaying the first planner solution after moving the stage missed gold in 10,323 comparisons. Tied solutions can differ.
+
 #### Town sidings
 
 Before planning a mixed shift, press **T** to open the sidings. Every town with at least two works gets one switch per shift. You can use it at either freight dock to pull that town’s second crate ahead of a crate for a different town. [The board tells you when to wait](docs/sidings-wait.jpg). The switches reset at the start of the next shift. Press **T** again on an empty board to return to regular service.

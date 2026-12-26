@@ -99,9 +99,10 @@ static func page(ui):
 		var spring: String = s.TOWNS[b]+" seats 3" if hub else "Both locals seat 3"
 		var winter := "3 winter routes" if hub else "1 winter route"
 		picture.caption(ui,Vector2(216,12),str(i+1)+"    "+label,18,true)
-		picture.caption(ui,Vector2(216,42),supply,15)
-		picture.caption(ui,Vector2(216,67),winter,15)
-		picture.caption(ui,Vector2(216,92),spring+" in spring",14)
+		picture.caption(ui,Vector2(216,38),supply,15)
+		picture.caption(ui,Vector2(216,59),winter,15)
+		picture.caption(ui,Vector2(216,80),spring+" in spring",14)
+		picture.caption(ui,Vector2(216,101),"Night stage to through train" if hub else "Night stage between locals",14)
 		picture.caption(ui,Vector2(14,137),("Pinned" if selected else "%d trip"%stops.size()+("s" if stops.size()>1 else ""))+"    /    "+" → ".join(stops),15,true)
 	ui.copy("Gold marks the larger stage. Each spring seat carries one group. Build two works in a supplying town to double its delivery.").custom_minimum_size.x = 840
 	var row := HBoxContainer.new()
