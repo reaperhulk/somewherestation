@@ -9,6 +9,7 @@ const CREAM := "ffdf9d"
 const SLOT := Vector3(0,.71,.316)
 const TARGET := Vector3(0,.95,.17)
 const FRONT := AABB(Vector3(-.58,.12,.245),Vector3(1.16,1.58,.24))
+var keys := preload("res://post_keys.gd").new()
 var host := -1
 var pressed := Vector2.INF
 var lamp := OmniLight3D.new()
@@ -93,6 +94,7 @@ func build(mail):
 		part(p+Vector3.BACK*.021,Vector3(.047,.047,.014),PAINT[i],Vector3(0,0,PI/4),5)
 	for i in 12: layout.append(groups[5][rack[0]+i][0])
 	engrave()
+	keys.build(self)
 	finish(true)
 	for node in get_children():
 		if node is MeshInstance3D: node.visibility_range_end = 13.
@@ -153,6 +155,7 @@ func engrave():
 				if side<0: heads.append(groups[5].back()[0])
 
 func update_routes(c):
+	keys.sync(self,c)
 	var winter: Array = c.winter.supplied
 	var mask: int = c.tour.post
 	if winter.size()>=2: mask |= 1<<(winter[0]+winter[1]-1)
@@ -168,7 +171,7 @@ func fit_rail(camera_position: Vector3):
 	var close := camera_position.distance_squared_to(to_global(RAIL))<49.
 	if close==near_rail: return
 	near_rail = close
-	batches[5].visible_instance_count = -1 if close else first_detail
+	batches[5].visible_instance_count = (-1 if keys.earned else keys.start) if close else first_detail
 
 func plate_at(camera: Camera3D,pixel: Vector2) -> int:
 	if not near_rail: return -1
@@ -178,6 +181,9 @@ func plate_at(camera: Camera3D,pixel: Vector2) -> int:
 	var p := origin+ray*((RAIL.z-origin.z)/ray.z)-RAIL
 	if absf(p.y)>.071 or absf(p.x)>.39: return -1
 	return 1+roundi(p.x/.26)
+
+func at_key(g) -> bool:
+	return keys.current>=0 and g.distance<2. and g.focus.is_equal_approx(to_global(keys.center(keys.current)))
 
 func examining(g) -> bool:
 	return g.focus.is_equal_approx(to_global(RAIL)) and g.distance<3.

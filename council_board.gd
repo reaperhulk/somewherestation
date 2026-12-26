@@ -467,7 +467,15 @@ func sync(ui):
 		ui.instruction.text = "Return    Mail    •    R    Route plates"
 		var m = c.mail
 		var booth = ui.game.night_office
-		if booth.selected>=0:
+		if booth.keys.earned: ui.instruction.text = "Return   Mail    •    R   Plates    •    K   Crew keys"
+		if booth.keys.current>=0:
+			var town: int = booth.keys.current
+			var call: String = booth.keys.CALLS[town]
+			ui.instruction.text = "Post crew    •    "+call+"    "+booth.keys.CODE[town].replace("|","   /   ")+"    •    K   Next key"
+			ui.left.text = c.NAMES[town]+"    /    %d gold of 3"%c.midnight.bonus(town)
+			h.keys = [-21,-18]
+			captions = ["Tap "+call+" again\n"+c.NAMES[town]+" post crew","Back to office\nReturn for mail"]
+		elif booth.selected>=0:
 			var i: int = booth.selected
 			var ends: Array = booth.ENDS[i]
 			ui.instruction.text = booth.caption(c)
@@ -500,6 +508,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-21: ui.game.night_office.keys.ring(ui.game,ui.game.night_office.keys.current)
 	elif line==-20: ui.open("sunday_book")
 	elif line==-19: ui.open("market_days")
 	elif line==-18: ui.s.council.mail.visit(ui)
