@@ -1208,14 +1208,14 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 	if founders:
 		var c = service.council
 		var shift = c.shift
-		var bonus: Array = shift.load_for(c,c.built,shift.ticket)
+		var bonus: Array = shift.payload(c)
 		partners = [c.built[shift.ticket],c.built[1-shift.ticket]]
 		extra = extra.duplicate() if extra else [0,0,0]
 		for i in 3: extra[i] += bonus[i]
 		# A mixed load keeps its existing final-stop reward. A co-op
 		# on its own rewards the first local, a guild the skipped town.
 		if town<0:
-			town = bonus.find(bonus.max()) if partners[0]==partners[1] else partners[0]
+			town = (partners[0]+2-shift.ticket)%3 if partners[0]==partners[1] else partners[0]
 			amount = 0
 			source = "Guild" if partners[0]==partners[1] else "Co-op"
 	if trade>=0:
@@ -2524,6 +2524,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="peddler" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			service.council.peddler.keypress(desk,event.keycode)
+			return
+		if desk.page=="wagon_deck" and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.sheet.get_node("WagonBoard").key(event.keycode)
 			return
 		if desk.page=="founders_shift" and not event.alt_pressed:
 			service.council.shift.key(desk,event.keycode)

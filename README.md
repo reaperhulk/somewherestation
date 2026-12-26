@@ -351,6 +351,20 @@ Gold at the final stop adds one more unit of the supply shown in the wagon view.
 
 Run `godot --headless -s tests/founders_shift.gd -- --integration` to check both choices at seven construction stages across all 192 orders. The test also drives both kinds of shift and reloads after pickup and delivery.
 
+#### Pack the founders’ wagon
+
+After the pickup, open **Council → F → P** for an optional [packing job](docs/wagon-offer.jpg). You have five loads, four squares each. Rails are straight, fruit racks form a T and passenger benches form an L. The four crossed squares are occupied. **Cover the brass star with the load you want two more units of**, then fill the entire deck. You receive the bonus on delivery.
+
+* A [guild](docs/wagon-start.jpg) sends three loads from its workshop and two from home. A Red Bluff guild on the Cottonwood railway can pack extra iron or food.
+* A [co-op](docs/wagon-hint.jpg) sends three loads from the first local and two from the second. Reverse the order to change the mix. Red Bluff and Silver Bend can send extra iron or hands.
+
+Click four squares in any order, or move with the arrow keys and press **Space**. You can turn or flip the shapes. Click a selected square again to release it. Completed pieces are numbered. **1** or **2** outlines a piece that keeps the corresponding prize possible. **Z** clears a selection or removes the last piece. **X** clears the deck. The figures beside each shape show how much the next work will still need after delivery.
+
+**Esc** saves completed pieces and returns to the shift. Detours keep the load. **D** drives the delivery train immediately. An unfinished deck carries the normal cargo. A full deck sends the [extra iron](docs/wagon-packed-0.jpg) or [extra hands](docs/wagon-packed-1.jpg) on the same [physical wagon](docs/wagon-extra-1.jpg), including their effect on braking. Building the next work closes the shift.
+
+Run `godot --headless -s tests/wagon_deck.gd -- --integration` to verify both rewards across all 84 layouts, partial saves, detours, keyboard and mouse input, delivery manifests and train weight.
+
+
 To reproduce the wagon check on Linux with a display, run `godot --audio-driver Dummy --resolution 1280x720 -s tests/shift_car.gd -- --integration --pictures`. The guild and co-op signs add 288 and 768 triangles respectively to the existing close-up batch. Neither adds triangles to the distant model. On Linux software Vulkan the mixed wagon used 8,256 triangles up close and 2,410 at distance. At the same distant camera position, switching from the intermediate to the distant model saved 2,774 visible and 1,712 shadow primitives on each of Eco, Balanced and Ultra. Scene draws stayed at 73 visible and 36 shadow. These are geometry counts. Apple Silicon frame rates remain unmeasured.
 
 ### A transfer yard

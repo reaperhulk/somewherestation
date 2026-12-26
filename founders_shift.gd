@@ -4,8 +4,10 @@ extends RefCounted
 # it, so a changed junction or an unrelated booking leaves the wagon waiting.
 var ticket := -1
 var step := 0
+var deck := preload("res://wagon_deck.gd").new()
 
 func clear():
+	deck.moves.clear()
 	ticket = -1
 	step = 0
 
@@ -35,16 +37,24 @@ func next(c) -> int:
 	if ticket<0 or step>=2 or c.built.size() not in range(2,9): return -1
 	return run(c,c.built,ticket)[step]
 
+func payload(c) -> Array:
+	var load := load_for(c,c.built,ticket)
+	var prize := deck.reward()
+	if prize>=0: load[prize] += 2
+	return load
+
 func apply(c,line: int,gain: Array):
 	if step!=1 or line!=next(c): return
-	var extra := load_for(c,c.built,ticket)
+	var extra := payload(c)
 	for i in 3: gain[i] += extra[i]
 
 func arrive(c,line: int,notes: Array):
 	if next(c)!=line: return
 	step += 1
 	if step==1: notes.append("Founders’ wagon loaded    •    Take "+c.NAMES[next(c)]+" before building.")
-	else: notes.append("Founders’ wagon delivered    •    +"+c.quantities(load_for(c,c.built,ticket)))
+	else:
+		notes.append("Founders’ wagon delivered    •    +"+c.quantities(payload(c)))
+		if deck.reward()>=0: notes.append("Packed deck    •    Includes 2 extra "+c.GOODS[deck.reward()])
 
 func title(c) -> String:
 	if c.built.size()==1: return "Compare shifts"
@@ -54,7 +64,7 @@ func title(c) -> String:
 
 func hint(c) -> String:
 	if step==0: return "Load the founders’ wagon"
-	return "Founders’ wagon    •    Includes "+c.quantities(load_for(c,c.built,ticket))
+	return ("Packed wagon    •    +" if deck.reward()>=0 else "Council → F → P    •    Pack    /    +")+c.quantities(payload(c))
 
 func select(ui,choice: int):
 	var c = ui.s.council
@@ -70,6 +80,7 @@ func select(ui,choice: int):
 func key(ui,code: int):
 	if code==KEY_ESCAPE: ui.open("council")
 	elif code==KEY_D: drive(ui)
+	elif code==KEY_P and step==1: ui.open("wagon_deck")
 	elif code in [KEY_1,KEY_2]: select(ui,code-KEY_1)
 	elif code==KEY_X and ticket>=0 and not step:
 		clear()
@@ -116,9 +127,15 @@ func page(ui):
 			b.disabled = step>0
 		if step==2: ui.copy("The crew has finished this shift. Open the next work to fund another shift, through work eight.")
 		else:
-			ui.copy("Choose before loading. Other trains can run in between. Building ends the shift, even if the wagon is still waiting.")
+			var second: int = c.home if guild else sites[1]
+			var prize_text: String = "Pack for +2 "+c.GOODS[sites[0]]+" or +2 "+c.GOODS[second]
+			ui.copy(prize_text+" after loading. Detours keep the wagon. Building ends the shift.")
 			if ticket>=0:
 				var line := next(c)
+				if step==1:
+					var prize := deck.reward()
+					var action: String = "Packed    •    +2 "+c.GOODS[prize] if prize>=0 else "Pack the wagon    •    %d of 5 loads    /    Earn 2 extra supplies"%deck.moves.size()
+					ui.button(ui.sheet,"P    "+action,key.bind(ui,KEY_P),ui.GREEN)
 				ui.label(ui.sheet,after(c),17,ui.GREEN,true)
 				ui.button(ui.sheet,"D    Drive "+c.NAMES[line]+"    /    +"+c.quantities(c.yield_for(line)),drive.bind(ui),ui.RED)
 				if not step: ui.button(ui.sheet,"X    Cancel reservation",key.bind(ui,KEY_X),ui.INK)
