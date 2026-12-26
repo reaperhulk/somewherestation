@@ -1092,6 +1092,7 @@ func open(which: String):
 		"founding_pairs": chapter.board.planner.pairs.page(self)
 		"wire_practice": chapter.board.planner.wire.page(self)
 		"yard_practice": preload("res://yard_practice.gd").new().setup(self)
+		"town_stories": chapter.board.planner.stories.page(self)
 		"works_plan": chapter.board.planner.page(self)
 		"joint_service": chapter.board.joint.page(self)
 		"return_tickets": s.council.outings.tickets.page(self)

@@ -21,7 +21,7 @@ func compare(c,planner):
 	spent = t.plan.size()+t.runs.size()
 	start = spent+t.remaining(prefix)
 	var paths: Dictionary = planner.routes(t,prefix,{},true)
-	var by_stops := {}
+	var by_relay := {}
 	for mask in paths:
 		var mail: int = planner.known|(mask&7)
 		if (mail&planner.wanted)!=planner.wanted: continue
@@ -30,9 +30,11 @@ func compare(c,planner):
 		if links: stops |= links|(1<<c.built[0])
 		var trip: Array = paths[mask]
 		var score := [trip.size(),-int(bool(mail&1))-int(bool(mail&2))-int(bool(mail&4))]
-		if by_stops.has(stops) and by_stops[stops].score<=score: continue
-		by_stops[stops] = {"stops":stops,"mail":mail,"path":trip,"score":score}
-	offers = by_stops.values()
+		# A town may already own the engine. Relaying to it can still
+		# add a new spring train even with identical winter coverage.
+		if by_relay.has(links) and by_relay[links].score<=score: continue
+		by_relay[links] = {"stops":stops,"links":links,"mail":mail,"path":trip,"score":score}
+	offers = by_relay.values()
 	offers.sort_custom(func(a,b): return [a.score,a.stops]<[b.score,b.stops])
 	price(c)
 
@@ -57,6 +59,7 @@ func price(c):
 		w.engine_used = live.engine_used
 		w.clock_used = live.clock_used
 	for offer in offers:
+		if forecast.has(offer.stops): continue
 		w.reach = offer.stops
 		var totals := [-1,-1,-1]
 		for town in destinations:
@@ -120,6 +123,12 @@ func page(ui,planner):
 		var bonus := maxi(18-n,t.premium() if t.charter else t.bonus())
 		title += "\n%d tour  +  %d freight  =  %d trains    •    +$%d per booking"%[n,cost-n,cost,bonus]
 		if cost==best: title += "    ★"
+		var trains := []
+		for other in 3:
+			if offer.links&(1<<other) and focus in [other,c.built[0]]:
+				trains.append(c.NAMES[c.orders.corridor(c,c.built[0],other)])
+		if not w.supplied:
+			title += "\n"+preload("res://town_stories.gd").TITLES[focus]+"    •    "+(" or ".join(trains) if trains else "No relay here")
 		var b = ui.button(ui.sheet,title,key.bind(ui,KEY_1+i),ui.GREEN if cost==best else ui.INK)
 		b.tooltip_text = " → ".join(offer.path.map(func(line): return c.NAMES[line]))
 	var reminder := "Run relays to share one free pull per delivery." if not used else "New stops apply to future deliveries."

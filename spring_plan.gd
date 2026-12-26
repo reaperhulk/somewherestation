@@ -100,6 +100,20 @@ func ticket_rows(ui,c,path: Array):
 			box.content_margin_bottom = 3
 		b.tooltip_text = c.NAMES[line]+"    /    "+o.names(path[i],seats)+"\nUndo from here"
 
+func story(c,path: Array) -> String:
+	var o = c.outings
+	var stories = preload("res://town_stories.gd")
+	if not o.is_relief(o.charter) or not stories.available(c): return ""
+	var town: int = c.winter.supplied.front()
+	for i in steps.size():
+		if o.riders(c,path[i],steps[i]).size()!=3: continue
+		var home := 0
+		for row in 3:
+			if o.stops[6*row+path[i][row]]==town: home += 1
+		if home==2:
+			return "Train %d    •    %s brings two groups home to %s. Open Winter freight and press G for %s."%[i+1,c.NAMES[steps[i]],c.NAMES[town],stories.TITLES[town]]
+	return ""
+
 func page(ui):
 	var c = ui.s.council
 	var o = c.outings
@@ -114,7 +128,9 @@ func page(ui):
 	ui.sheet.add_theme_constant_override("separation",4)
 	ui.heading(o.EVENTS[o.host]+"    /    Passenger timetable")
 	ui.label(ui.sheet,"%d run    +    %d planned    +    %d to go    /    Best finish %d    •    Gold in %d"%[o.history.size(),steps.size(),left,finish,o.target],17,ui.GREEN if finish==o.target else ui.RED,true)
+	var homecoming := story(c,path)
 	if c.winter.plan: ui.copy("Winter freight has the line. Finish or clear that plan before driving this one. A different passenger departure clears this draft.")
+	elif homecoming: ui.copy(homecoming)
 	elif not left: ui.copy("All nine groups arrive. During crew service press D to drive the next train or Esc to stop at the depot.")
 	elif requests: ui.copy("H keeps your cards on schedule. A plus sign shows extra trips with the cards. Click a ticket to undo from there. M changes the requests.")
 	else: ui.copy("Match the groups at the front of A, B and C. On pace keeps the best finish. Click a ticket to undo from there or let the crew run the draft.")

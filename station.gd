@@ -2709,6 +2709,12 @@ func _unhandled_input(event):
 			if desk.page=="winter" and event.keycode==KEY_E and service.council.winter.supplied.size()==3:
 				desk.open("express_trials")
 				return
+			if desk.page=="town_stories":
+				desk.chapter.board.planner.stories.key(desk,event.keycode)
+				return
+			if event.keycode==KEY_T and (desk.page=="works_plan" or (desk.page=="winter" and service.council.winter.job<0)):
+				desk.chapter.board.planner.stories.open(desk)
+				return
 			if desk.page in ["works_plan","winter"] and event.keycode==KEY_E:
 				desk.chapter.board.planner.express.open(desk)
 				return

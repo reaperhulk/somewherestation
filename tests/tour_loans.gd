@@ -28,12 +28,15 @@ func survey():
 		for offer in book.offers:
 			var pos := [0,0]
 			var mail := 0
+			var links := 0
 			var stops: int = 1<<c.winter.engine_home(c.built)
 			for line in offer.path:
 				mail |= t.connection(pos,line)
 				var town: int = t.relay_stop(pos,line)
+				if town>=0: links |= 1<<town
 				if town>=0: stops |= (1<<town)|(1<<c.built[0])
 				pos = t.advance(pos,line)
+			assert(links==offer.links)
 			assert(pos==[9,9] and mail==offer.mail and stops==offer.stops)
 			if path%16==1:
 				var w = c.winter

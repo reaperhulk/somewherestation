@@ -545,6 +545,18 @@ Your home determines which two neighbours can host your [first workplace](docs/f
 
 Run `godot --headless -s tests/first_work.gd -- --integration` to compare both destinations on all 192 building paths. With the fair open and the first suggested train each time, the two destinations took different numbers of construction trips on 131 paths. The test holds each destination fixed from the second through ninth works.
 
+#### Plan a town story
+
+Before committing to a home, open [Nine works](docs/stories-plan.jpg) and press **T**. [Town stories](docs/stories-forecast.jpg) shows which crews could learn to brake for you, carry school jam or earn concert fares. Try favouring one town, then switch a project and compare the routes. A number pins a first winter delivery to your draft. Keep the draft and confirm your home to carry that preference forward. You can still change your mind in winter.
+
+1. At the first workplace, run the **G** trial for each neighbour before work nine. The preview assumes both trials succeed. Later orders, crew agreements and feeder platforms can change which relays fit.
+2. During the closing tour or charter, press **F** then **W**. Select a delivery with **A**, **S** or **D**. Each proposed finish shows which spring trains could bring the story home. Run the chosen plan to earn its relays.
+3. In [Winter freight](docs/stories-winter.jpg), press **T** to [compare the actual offers](docs/stories-delivery.jpg). Choosing a numbered town now starts its delivery. The first town you supply determines the story.
+4. Between jobs, press **T** again to [choose the train](docs/stories-train.jpg). Finish any active outing first. The game books the outing and [drafts the shortest sequence](docs/stories-draft.jpg) to bring two parties home without another crew claiming the reward first. Ties favour the smallest delay against gold, then the fewest total trips. **D** drives the next train and **C** sends the crew. Changing the timetable can change which train earns the reward.
+5. Open Winter freight and press **G** to visit the [porch swing, apple tree or concert](#two-home-stories).
+
+Run `godot --headless -s tests/stories.gd -- --integration` to verify 72 passenger drafts and a complete example from the first building plan to the Silver Bend homecoming.
+
 #### Earn a route bonus
 
 Open your first workplace in Council, select a destination and press **G** for an [optional trial](docs/pilot-offer-2.jpg). This runs a real train. Follow the yellow dot across the blue bands, then brake on gold at the **first** platform. A missed trial still delivers the regular supplies. Switching away from the booked line or handing over before the stop leaves the qualification open.
@@ -1615,6 +1627,8 @@ Run `godot --headless -s tests/breakfast_car.gd -- --integration` to check 64 Re
 Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). Only a town at one end of an earned relay can offer the extra seat, and the third group must be going to the opposite end. If both lines ran, supplying the first workplace town first gives its coach both routes. Choose [Relay relief](docs/two-coaches.jpg) when booking. New routes apply to future bookings. A saved outing keeps its seats and gold target.
 
 For example, build six works in Cottonwood and three in Red Bluff, relay between them and supply Cottonwood first. On the [Canyon picnic](docs/two-outing.jpg), take the Valley Limited with [two groups going home](docs/two-coach.jpg). Press **P** then **2** to [hear from the middle window](docs/two-talk.jpg). The picnic takes seven trains instead of eight. Run `godot --headless -s tests/two_home.gd -- --integration` to check that ride, the old eight-train booking, save recovery and all 64 Red Bluff building orders with qualified pilots.
+
+#### Two home stories
 
 **Silver Bend’s spring fiddle**. Supply Silver Bend first and bring two parties home on a relay relief coach. The third party needs a seat to Red Bluff on Canyon Mail or to Cottonwood on Orchard Flyer. The train you choose gets its own tune and keeps the reward.
 

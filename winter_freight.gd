@@ -814,6 +814,8 @@ func page(ui):
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	var stories = ui.chapter.board.planner.stories
+	if stories.available(c): ui.button(links,"T    Town stories",stories.open.bind(ui),ui.RED)
 	if swing_line>=0: ui.button(links,"G    Porch swing"+("    ★" if swing_ready else ""),porch.bind(ui),ui.RED)
 	if fiddle_line>=0: ui.button(links,"G    Spring fiddle"+("    ★" if verse==3 else "    %d/3"%verse),stage.bind(ui),ui.RED)
 	if breakfast.seed_train>=0: ui.button(links,"G    "+breakfast.garden_label(c),breakfast.garden.bind(ui),ui.RED)
