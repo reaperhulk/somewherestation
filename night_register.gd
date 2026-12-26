@@ -24,6 +24,11 @@ const NOTES := [
 		"Two companies came out of Silver Bend, each expecting to play the ward alone. By the second song they were taking turns at the foot of every bed."
 	]
 ]
+const STORE_NOTES := [
+	"The Red Bluff store sent six tin whistles to the children’s room. By midnight the engineer had answered every one.",
+	"The Cottonwood clerk wrapped each pear in a page from the store ledger. Dr. Chen found his old school account under the biggest one.",
+	"The Silver Bend store had saved every scrap of cloth from the curtains. The children’s new quilt has a little train with twenty-seven cars."
+]
 const CLOSE := [
 	"Marta pocketed the key. The nurse had left the door open for the families on the last train.",
 	"The girl had come for her father. Inés walked her to the carriage and gave her the seat by the window.",
@@ -57,7 +62,9 @@ static func story(c) -> Array:
 	var b: int = c.built[1]
 	var train: String = "The "+c.NAMES[a]+" guild held the evening freight for one more parcel."
 	if a!=b: train = c.NAMES[a]+" sent the engine and "+c.NAMES[b]+" sent the crew. They held the train for one more parcel."
-	return [OPENING[c.home]+" "+train,NOTES[c.built[4]][c.built[7]],CLOSE[c.home]]
+	var shop: int = c.markets.hospital.store
+	var parcel: String = STORE_NOTES[shop] if shop>=0 else NOTES[c.built[4]][c.built[7]]
+	return [OPENING[c.home]+" "+train,parcel,CLOSE[c.home]]
 
 static func page(ui):
 	var c = ui.s.council

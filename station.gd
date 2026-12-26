@@ -2385,7 +2385,13 @@ func _unhandled_input(event):
 			if desk.page=="spring_plan" and event.keycode in [KEY_M,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_ESCAPE,KEY_P,KEY_D,KEY_C,KEY_H,KEY_Z,KEY_X]:
 				service.council.outings.plan.key(desk,event.keycode)
 				return
+			if desk.page in ["sunday_book","valley_hospital","market_days"] and event.keycode==KEY_N and service.council.markets.Register.ready(service.council):
+				desk.open("night_register")
+				return
 			if desk.page=="valley_hospital":
+				if event.keycode==KEY_R:
+					service.council.markets.hospital.compare(desk)
+					return
 				if event.keycode==KEY_T and headgate:
 					headgate.toys.house.visit(desk)
 					return
@@ -2412,9 +2418,6 @@ func _unhandled_input(event):
 				return
 			if desk.page=="night_register" and event.keycode==KEY_ESCAPE:
 				desk.open("sunday_book")
-				return
-			if desk.page in ["sunday_book","valley_hospital","market_days"] and event.keycode==KEY_N and service.council.markets.Register.ready(service.council):
-				desk.open("night_register")
 				return
 			if desk.page=="sunday_book" and event.keycode==KEY_F:
 				desk.open("founders_week")

@@ -161,6 +161,7 @@ run_suite founders_week "Founders week" -- --integration
 run_suite packing_passes "Packing passes" -- --integration
 run_suite valley_hospital "Hospital routes" -- --integration --routes
 run_suite valley_hospital "Hospital" -- --integration
+run_suite valley_hospital "Hospital" -- --integration --store
 run_suite hospital_house "Hospital house" -- --integration
 run_suite night_register "Night register" -- --integration
 run_suite mixed_shift "Mixed shift" -- --integration

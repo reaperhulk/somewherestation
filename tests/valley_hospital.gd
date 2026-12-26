@@ -1,12 +1,15 @@
 extends "res://tests/founders_week.gd"
 
+var store_mode := "--store" in OS.get_cmdline_user_args()
+
 func compare():
 	var seen := {}
 	var grouped := {}
 	var lengths := []
 	var states := 0
 	for home in 3:
-		for path in 64:
+		for choice in (128 if store_mode else 64):
+			var path := choice%64
 			var c := preload("res://valley_council.gd").new()
 			c.home = home
 			for i in 6:
@@ -21,9 +24,13 @@ func compare():
 				m.sizes.append(1+int(count>=2)+int(count>=5))
 				if count==6: m.direct = i
 			var key := [m.sizes,m.direct,c.built[4],c.built[7]]
+			if store_mode:
+				var shop = c.shift.shop
+				shop.owner = choice/64
+				key = [m.sizes,m.direct,c.built[4],shop.goods(c,shop.owner),shop.line(c,shop.owner)]
 			if seen.has(key): continue
 			var h = m.hospital
-			h.prepare(c,m)
+			h.prepare(c,m,store_mode)
 			seen[key] = h.targets
 			var same := [m.sizes,m.direct]
 			if not grouped.has(same): grouped[same] = []
@@ -48,6 +55,7 @@ func compare():
 						for slot in [4,7]:
 							var town: int = c.built[slot]
 							crates.append(town if town==5-line else (town+1)%3)
+						if store_mode: crates[1] = h.store
 						assert(after.slice(-2)==crates)
 					at = after
 				assert(at[0]==7)
@@ -57,7 +65,7 @@ func compare():
 	var changed := 0
 	for k in grouped:
 		if grouped[k].size()>1: changed += 1
-	print("Hospital schedules ",seen.size()," rules across 192 paths, ",lengths.min(),"–",lengths.max()," trains. Exchange changes ",changed," of ",grouped.size()," capacity groups.")
+	print("Hospital schedules ",seen.size()," rules across ",384 if store_mode else 192," paths, ",lengths.min(),"–",lengths.max()," trains. Exchange changes ",changed," of ",grouped.size()," capacity groups.")
 	assert(changed>0)
 	print("Reachable manifests ",states)
 	print("Hospital routes tests passed")
@@ -74,6 +82,8 @@ func run():
 	ui = game.desk
 	var s = ui.s
 	prepare_year(s,false)
+	var prefix := "infirmary-" if store_mode else "ward-"
+	if store_mode: s.council.shift.shop.restore(s.council,[0,2,false])
 	var c = s.council
 	var m = c.markets
 	game.build_shop(4)
@@ -87,25 +97,35 @@ func run():
 	var old: Array = m.pack().duplicate(true)
 	game.refresh()
 	ui.open("founders_week")
-	await shot("ward-invite")
+	await shot(prefix+"invite")
 	case_key(KEY_V)
 	assert(ui.page=="valley_hospital")
 	case_key(KEY_6)
 	assert(m.job<0)
-	await shot("ward-start")
+	if store_mode:
+		await shot("infirmary-exchange")
+		var original = h.targets.duplicate()
+		case_key(KEY_R)
+		assert(h.store==0 and h.closing==4 and h.targets!=original)
+		await shot("infirmary-store")
+		press("R    Use work 8")
+		assert(h.store==-1 and h.targets==original)
+		press("R    Try company store")
+		assert(h.store==0)
+	else: await shot(prefix+"start")
 	for day in 6:
 		case_key(KEY_1+day)
 		assert(m.job==12+day and m.state==m.opening)
-		if not day: await shot("ward-board")
+		if not day: await shot(prefix+"board")
 		case_key(KEY_P)
 		for i in h.targets[day]:
 			case_key(KEY_H)
 			assert(m.hint in range(6))
 			case_key(KEY_1+m.hint)
-			if not day and i==2: await shot("ward-load")
+			if not day and i==2: await shot(prefix+"load")
 		assert(m.solved() and m.plan.back()==h.final_line(m.job))
 		if not day:
-			await shot("ward-plan")
+			await shot(prefix+"plan")
 			assert(reload_game(s).council.markets.pack()==m.pack())
 			case_key(KEY_C)
 			for tick in 20000:
@@ -123,24 +143,32 @@ func run():
 					assert(reload_game(s).council.markets.pack()==m.pack())
 					ui.open("market_days")
 					case_key(KEY_W)
-					await capture("ward-backhaul")
+					await capture(prefix+"backhaul")
 					game.reset_view()
-		assert(h.best[day]==h.targets[day] and h.fee(1)==2*(day+1))
+		assert(h.best[day]==h.targets[day] and h.fee(1)+h.fee(0)==2*(day+1))
 		ui.open("market_days")
-		if day==0: await shot("ward-next")
+		if day==0: await shot(prefix+"next")
 		case_key(KEY_V)
 		assert(ui.page=="valley_hospital")
-	await shot("ward-finish")
+		case_key(KEY_R)
+		assert(h.store==(0 if store_mode else -1))
+	await shot(prefix+"finish")
 	var receipt := {}
 	s.pair_quote(1,0,receipt)
-	assert(receipt["Valley Hospital"]==12 and reload_game(s).council.markets.pack()==m.pack())
+	assert(receipt["Valley Hospital"]==(6 if store_mode else 12) and reload_game(s).council.markets.pack()==m.pack())
+	if store_mode:
+		assert(m.Register.story(reload_game(s).council)[1]==m.Register.STORE_NOTES[0])
+		case_key(KEY_N)
+		assert(ui.page=="night_register")
+		await shot("infirmary-register")
+		ui.open("valley_hospital")
 	var legacy = m.get_script().new()
 	legacy.restore(c,old)
 	assert(legacy.pack()==old and not legacy.hospital.hosts)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="founders_week")
 	ui.open("sunday_book")
-	await shot("ward-book")
+	await shot(prefix+"book")
 	case_key(KEY_V)
 	assert(ui.page=="valley_hospital")
 	DirAccess.remove_absolute(slot)

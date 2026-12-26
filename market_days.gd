@@ -255,7 +255,7 @@ func search(day: int,source: int,start: Array,school := -1) -> Array:
 func pack() -> Array:
 	var data := [supplier,best,job,state,runs,last,gift,plan,direct,brakes,patron,books]
 	if job>=6 or week.best.max(): data.append([week.best,week.last])
-	if job>=12 or hospital.best.max(): data.append([hospital.best,hospital.last])
+	if job>=12 or hospital.best.max(): data.append(hospital.pack())
 	return data
 
 func restore(c,data):

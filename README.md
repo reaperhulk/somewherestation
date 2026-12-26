@@ -660,7 +660,7 @@ The forty-two keepsake tickets mark the first part of the year. **Return** follo
 
 #### The night register
 
-After the night ward opens, press **N** from [the Sunday book](docs/register-book12.jpg), Market days or Valley Hospital. The [last entry](docs/register-gold.jpg) tells the story of a parcel on the evening freight. Your home town, the first two workshops and the exchanges at works five and eight determine how it arrives and what’s inside. The three town cards show the freight and passenger bonuses from these last two chapters.
+After the night ward opens, press **N** from [the Sunday book](docs/register-book12.jpg), Market days or Valley Hospital. The [last entry](docs/register-gold.jpg) tells the story of a parcel on the evening freight. Your home town, the first two workshops and the hospital suppliers determine how it arrives and what’s inside. The three town cards show the freight and passenger bonuses from these last two chapters.
 
 Choose **Model village** or **Hospital** to visit the collections. If an evening or room is short of gold, the register offers [a replay with its current record and target](docs/register-replay.jpg). Gold is optional. Replaying preserves the 54 milestones. **Esc** returns to the Sunday book.
 
@@ -753,6 +753,10 @@ Press **T** on the [Founders’ Week page](docs/week-finish.jpg) or click the st
 
 Finish Founders’ Week, then press **V** in [the Sunday book](docs/ward-book.jpg), [Founders’ Week](docs/ward-invite.jpg) or [Market days](docs/ward-next.jpg). Dr. Chen needs six rooms. Open the [receiving ward](docs/ward-start.jpg) first, then the kitchen, laundry, dispensary, children’s room and night ward. Each room has three deliveries. **Save the named service for last.** Pick either of the other two to supply your next order.
 
+If you opened a company store during a founders’ shift, press **R** before finishing the receiving ward to compare [two exchanges](docs/infirmary-exchange.jpg) with [the store and one exchange](docs/infirmary-store.jpg). Compare each room’s last train, gold target and sponsor. Press **R** again to switch back. Finishing the first room commits you for all six.
+
+The store replaces the eighth work’s crate with its own goods on every return. Its town sponsors the kitchen, dispensary and night ward. Its through train must finish those three rooms. For a guild store on a local, use the through train linking the local and the town supplying the goods. In the example, the Red Bluff store cuts the total from 52 trains to 50 but the children’s room takes 11 instead of 9. The clerk also sends [the last parcel](docs/infirmary-register.jpg).
+
 The [exchanges](#town-exchanges) at works five and eight each send one crate after both early deliveries. The fifth work’s crate goes on first and falls off first if the wagon fills up.
 
 | Exchange | Train skips the town | Train calls there |
@@ -765,9 +769,9 @@ With both exchanges in Cottonwood, the [Valley Limited returns with two cloth](d
 
 Check the [return loads](docs/ward-board.jpg) before committing. Press **P** to [plan trains](docs/ward-plan.jpg), **H** for a shortest next move, **D** to drive or **C** to hand a finished plan to the crew. A standing order still supplies the opening crates. After delivery, **W** shows the gold bands on the two exchange crates.
 
-Each [finished room](docs/ward-finish.jpg) adds $1 to passenger bookings for the listed town, $2 for gold. The two exchanges alternate sponsorship. A single town can earn up to $12 per booking, or two towns can each earn up to $6. Replays keep the best score.
+Each [finished room](docs/ward-finish.jpg) adds $1 to passenger bookings for the listed town, $2 for gold. The two suppliers alternate sponsorship. A single town can earn up to $12 per booking, or two towns can each earn up to $6. Replays keep the best score.
 
-Run `godot --headless -s tests/valley_hospital.gd -- --integration --routes` to check all 192 building orders without standing orders. The 33 distinct sets of rules took 44–57 trains for all six rooms. All 35,281 reachable manifests had a route to completion. Run without `--routes` for crew dispatch, saved plans, return loads and passenger fares.
+Run `godot --headless -s tests/valley_hospital.gd -- --integration --routes` to check all 192 building orders without standing orders. The 33 distinct sets of rules took 44–57 trains for all six rooms. All 35,281 reachable manifests had a route to completion. Add `--store` to check 384 store choices across 78 sets of rules. All 82,065 reachable manifests could finish, with 43–57 trains for six rooms. Run without `--routes` for crew dispatch, saved plans, return loads and passenger fares.
 
 #### The hospital dollhouse
 

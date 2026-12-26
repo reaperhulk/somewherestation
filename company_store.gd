@@ -71,7 +71,7 @@ func page(ui,c):
 	var regular: int = f.run(c,c.built,i)[1]
 	var alt := line(c,i)
 	if owner<0:
-		ui.copy(("This delivery leaves" if diverted else "Switch routes to leave")+" 1 "+c.Bids.SINGLE[goods(c,i)]+" and open your only store. Later trains earn the bonus.").custom_minimum_size.x = 760
+		ui.copy(("This delivery leaves" if diverted else "Switch routes to leave")+" 1 "+c.Bids.SINGLE[goods(c,i)]+" and open your only store. It can later supply "+c.markets.GOODS[goods(c,i)].to_lower()+" to Valley Hospital.").custom_minimum_size.x = 760
 		ui.label(ui.sheet,benefit(c,i),16,ui.GREEN,true)
 		ui.label(ui.sheet,"Winter crew    /    "+itinerary(c,winter_slots(c,i))+" → back",16,ui.INK,true)
 	# Only the selected route has the waiting wagon in yield_for.
