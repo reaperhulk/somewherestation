@@ -731,6 +731,9 @@ func arrive(c,line: int,notes: Array):
 		notes.append(c.NAMES[lender]+" builders    •    Thank-you train for "+c.winter.REWARDS[host].to_lower())
 	elif relief_base>=0:
 		notes.append(c.NAMES[relief_base]+" relief coach    •    All three groups aboard")
+		if relief_base==1 and relief_stops.count(1)==2 and c.winter.breakfast.seed_train<0:
+			c.winter.breakfast.seed_train = line
+			notes.append("Apple seeds    •    Visit Winter freight and press G to plant them by the corral.")
 	if charter==Pass.ID:
 		pass_pair = Pass.pair(c,at,seats)
 		if pass_pair:

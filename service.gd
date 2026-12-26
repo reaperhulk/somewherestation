@@ -459,6 +459,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		tickets += extra
 		if extra and receipt!=null: receipt["Volunteer brigade"] = extra
 	if district.pledge<0 and album.selected<0 and council.winter.supplied:
+		var tree = council.winter.breakfast
+		if tree.watered and passenger in range(3) and freight in range(3) and council.orders.corridor(council,passenger,freight)==tree.garden_train():
+			tickets += 2
+			if receipt!=null: receipt["Apple blossoms"] = 2
 		var fee := council.winter.fee(passenger,freight)
 		tickets += fee
 		if fee and receipt!=null: receipt["Winter freight"] = fee
@@ -946,6 +950,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.winter.job>=0 or council.winter.supplied:
 			data.set_value("station","winter_freight",council.winter.pack())
 			var meal = council.winter.breakfast
+			if meal.seed_train>=0: data.set_value("station","apple_fence",[meal.seed_train,meal.plot,meal.watered])
 			if meal.packed>=0 or meal.gifts: data.set_value("station","school_breakfast",[meal.gifts,meal.packed])
 			var tin: Array = council.winter.tin.pack()
 			if tin: data.set_value("station","tin_railway",tin)
@@ -1406,6 +1411,7 @@ func try_restore(path: String) -> int:
 	var winter_data = data.get_value("station","winter_freight",[])
 	council.winter.restore_crews(council,winter_data)
 	council.winter.breakfast.restore(council.winter,data.get_value("station","school_breakfast",[]))
+	council.winter.breakfast.restore_tree(council,data.get_value("station","apple_fence",[]))
 	council.winter.restore_roster(data.get_value("station","builder_roster",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.outings.restore(council,data.get_value("station","excursions",[]),self)

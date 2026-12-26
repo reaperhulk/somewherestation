@@ -1616,6 +1616,12 @@ Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). Only 
 
 For example, build six works in Cottonwood and three in Red Bluff, relay between them and supply Cottonwood first. On the [Canyon picnic](docs/two-outing.jpg), take the Valley Limited with [two groups going home](docs/two-coach.jpg). Press **P** then **2** to [hear from the middle window](docs/two-talk.jpg). The picnic takes seven trains instead of eight. Run `godot --headless -s tests/two_home.gd -- --integration` to check that ride, the old eight-train booking, save recovery and all 64 Red Bluff building orders with qualified pilots.
 
+**Apple seeds at the corral**. Supply Cottonwood first and bring two groups home to Cottonwood with one going to the other end of a relay. The first such train brings seeds. You can listen to the passengers or let the crew take them home. Between deliveries open [Winter freight](docs/apple-seeds.jpg) and press **G**.
+
+Click a [bed beside the fence](docs/apple-beds.jpg) or press **1** for the Cottonwood local or **2** for the train that brought the seeds, either the Valley Limited or the Orchard Flyer. **Space** plants the [sapling](docs/apple-sprout.jpg) permanently. **Return** goes back to freight. Run the selected line once to bring water. The [flowering tree](docs/apple-bloom.jpg) stays by the corral and that train earns $2 extra per ordinary paid booking.
+
+Press **8** to visit the pantry. Pack a jar and choose **Space** to drive its regular route or **G** to [send it on the tree’s train](docs/apple-route.jpg) when the two differ. The new route can carry any school jam after watering. The town that receives the jar still supplies its usual breakfast and spring seat.
+
 When the relief coach fills all three windows, press **P** while driving to [visit the passengers](docs/spring-relief.jpg). Read the enamel plates left to right. The first diamond identifies the crew that lent the coach. The arrow points to each group’s destination. Red Bluff uses an anvil, Cottonwood an apple and Silver Bend a star.
 
 [Watch the three passengers talk](docs/three-windows.mp4) in a silent gameplay clip. Click the windows or press **1**, **2**, **3**. The [middle passenger](docs/two-talk.jpg) turns from one neighbour to the next. You can change speakers mid-gesture. **L** shows the coach exterior and **L** again returns to the windows. The thank-you trains use the same gestures.

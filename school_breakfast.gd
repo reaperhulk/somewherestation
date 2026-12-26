@@ -27,11 +27,18 @@ func count_gifts() -> int:
 	return (gifts&1)+((gifts>>1)&1)+((gifts>>2)&1)
 
 func status(c) -> String:
-	if packed>=0: return JAM[packed]+" jam on "+c.NAMES[line(c,packed)]
+	if packed>=0:
+		var label: String = JAM[packed]+" jam on "+c.NAMES[line(c,packed)]
+		if watered and garden_train()!=line(c,packed): label += " or "+c.NAMES[garden_train()]
+		return label
 	return "Breakfast    %d / 3"%count_gifts()
 
 func arrive(c,route: int,notes: Array):
-	if packed<0 or route!=line(c,packed): return
+	var extra := watered and route==garden_train()
+	if plot>=0 and not watered and route==garden_train():
+		watered = true
+		notes.append("Cottonwood    •    The apple tree is in bloom. "+c.NAMES[route]+" can now carry any school jam.")
+	if packed<0 or (not extra and route!=line(c,packed)): return
 	gifts |= 1<<packed
 	notes.append("School breakfast    •    "+BAKING[packed]+" from "+c.NAMES[packed]+"    /    "+NOTES[packed])
 	notes.append("Spring outings    •    Breakfast car    /    Extra seat to "+c.NAMES[packed]+" on "+c.NAMES[route])
@@ -65,3 +72,32 @@ func rule(c,id: int) -> String:
 	for i in 6:
 		if seats[i]>=0: routes.append(c.NAMES[i]+" → "+c.NAMES[seats[i]] if i>=3 else c.NAMES[i]+" local")
 	return "Breakfast car    /    One extra group on each listed train for the named stop.\n"+"    •    ".join(routes)
+
+# Freeze the line which carried the first pair of homebound groups.
+var seed_train := -1
+var plot := -1
+var watered := false
+
+func restore_tree(c,data):
+	if not data is Array or data.size()!=3: return
+	if not data[0] is int or data[0] not in [3,5] or not data[1] is int or data[1] not in [-1,0,1] or not data[2] is bool: return
+	if not c.winter.supplied or c.winter.supplied.front()!=1: return
+	if not c.outings.relief_links(c,1)&(1<<(data[0]-3)): return
+	seed_train = data[0]
+	plot = data[1]
+	watered = plot>=0 and data[2]
+
+func garden_train() -> int:
+	return -1 if plot<0 else 1 if plot==0 else seed_train
+
+func garden_label(c) -> String:
+	if plot<0: return "Plant the apple seeds"
+	if not watered: return "Water on "+c.NAMES[garden_train()]
+	return "Apple blossoms"
+
+func garden(ui):
+	if seed_train<0 or ui.game.moving or ui.s.council.winter.job>=0: return
+	ui.close()
+	ui.game.leave_porch()
+	ui.game.reset_view()
+	preload("res://apple_dock.gd").new().build(ui,self)

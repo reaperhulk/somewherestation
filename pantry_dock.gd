@@ -7,6 +7,7 @@ var dock
 var frame: Transform3D
 var jars := []
 var drive: Button
+var garden: Button
 var note: Label
 var lamp: OmniLight3D
 
@@ -31,6 +32,7 @@ func build(ui):
 		jars.append(b)
 	drive = ui.button(row,"",depart,ui.RED)
 	drive.custom_minimum_size.x = 217
+	if meal.watered: garden = ui.button(row,"G    "+c.NAMES[meal.garden_train()],depart.bind(true),ui.GREEN)
 	if meal.gifts: ui.button(row,"C    Spring car",coaches,ui.GREEN)
 	if game.landmarks[1].team or (c.winter.reunion and c.winter.reunion[0]==1):
 		ui.button(row,"Tab    "+("Pear" if game.landmarks[1].team else "Tin train"),extra,ui.INK)
@@ -52,9 +54,12 @@ func refresh():
 		jars[i].text = "%d   %s\n%s"%[i+1,c.NAMES[i],label]
 	drive.text = "Space    "+c.NAMES[meal.line(c,meal.packed)] if meal.packed>=0 else "All three served" if meal.gifts==7 else "Choose a jar"
 	drive.disabled = blocked()
+	if garden:
+		garden.visible = meal.packed>=0 and meal.line(c,meal.packed)!=meal.garden_train()
+		garden.disabled = blocked(true)
 	if meal.packed>=0:
 		note.text = meal.status(c)+" for "+c.NAMES[meal.packed]+"    •    Bring back "+meal.BAKING[meal.packed].to_lower()
-		if drive.disabled: note.text += "    /    Finish your bookings first"
+		if drive.disabled and (not garden or not garden.visible or garden.disabled): note.text += "    /    Finish your bookings first"
 	else:
 		note.text = "School breakfast    /    Choose a town to send jam. Bring back a treat for the children." if meal.gifts!=7 else "Breakfast is ready. Choose a plate to read the note."
 
@@ -75,15 +80,19 @@ func coaches():
 func extra():
 	c.winter.team_key(game,KEY_TAB)
 
-func blocked() -> bool:
+func blocked(alternate := false) -> bool:
 	var s = game.service
 	if meal.packed<0 or s.done&3 or game.moving or game.driver or s.district.pledge>=0 or s.album.selected>=0 or s.reminder()>=0: return true
-	var pair: int = c.pair_for(s,meal.line(c,meal.packed))
+	var line: int = meal.line(c,meal.packed)
+	if alternate:
+		if not meal.watered or meal.garden_train()==line: return true
+		line = meal.garden_train()
+	var pair: int = c.pair_for(s,line)
 	return not s.available_pair(pair/3,pair%3)
 
-func depart():
-	if blocked(): return
-	game.desk.chapter.board.choose(game.desk,meal.line(c,meal.packed))
+func depart(alternate := false):
+	if blocked(alternate): return
+	game.desk.chapter.board.choose(game.desk,meal.garden_train() if alternate else meal.line(c,meal.packed))
 
 func dismiss():
 	hide()

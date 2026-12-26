@@ -2009,6 +2009,7 @@ func refresh():
 	if wagon_visit.car: wagon_visit.clear()
 	if not moving:
 		if service.council.plans.host>=0 and not exchange_clock: build_exchange_clock()
+		fit_apple()
 		if service.council.winter.supplied: fit_works()
 		fit_cisterns()
 		fit_stage_stop()
@@ -2303,6 +2304,9 @@ func night_train(ride := -1, ticket := -1):
 	special.begin(self,lines,ride,ticket)
 
 func _unhandled_input(event):
+	if apple_dock:
+		if not (event is InputEventKey and (event.meta_pressed or event.ctrl_pressed or event.alt_pressed)): apple_dock.handle(event)
+		return
 	if rosa:
 		rosa.handle(event)
 		return
@@ -2319,7 +2323,13 @@ func _unhandled_input(event):
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
+		if desk.page=="winter" and event.keycode==KEY_G and not event.shift_pressed:
+			service.council.winter.breakfast.garden(desk)
+			return
 		if pantry_dock and not event.shift_pressed:
+			if event.keycode==KEY_G and pantry_dock.garden and pantry_dock.garden.visible:
+				pantry_dock.depart(true)
+				return
 			if event.keycode==KEY_C and pantry_dock.meal.gifts:
 				pantry_dock.coaches()
 				return
@@ -4781,8 +4791,25 @@ func street_view():
 
 var reunion_box
 var pantry_dock
+var apple_dock
+var apple
+
+func fit_apple():
+	var meal = service.council.winter.breakfast
+	var stage: int = -1 if meal.seed_train<0 else 0 if meal.plot<0 else 1+meal.plot+2*int(meal.watered)
+	if apple and apple.stage==stage: return
+	if apple:
+		apple.free()
+		apple = null
+	if stage>=0:
+		apple = preload("res://apple_fence.gd").new()
+		apple.build(meal.plot,meal.watered)
+		add_child(apple)
 
 func leave_pantry():
+	if apple_dock:
+		apple_dock.dismiss()
+		apple_dock = null
 	if pantry_dock:
 		pantry_dock.dismiss()
 		pantry_dock = null
@@ -5371,6 +5398,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
+	if apple_dock and not camera.global_transform.is_equal_approx(apple_dock.frame): leave_pantry()
 	if pantry_dock and not camera.global_transform.is_equal_approx(pantry_dock.frame): leave_pantry()
 	if reunion_box and not camera.global_transform.is_equal_approx(reunion_box.frame): put_away_box()
 	if wire_lamps: wire_lamps.fit(camera.position)

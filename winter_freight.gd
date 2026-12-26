@@ -810,6 +810,7 @@ func page(ui):
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	if breakfast.seed_train>=0: ui.button(links,"G    "+breakfast.garden_label(c),breakfast.garden.bind(ui),ui.RED)
 	if c.plans.partner>=0 and not supplied:
 		ui.button(links,"W    Delivery order",ui.open.bind("clock_study"),ui.GREEN)
 	if supplied.size()<2:
