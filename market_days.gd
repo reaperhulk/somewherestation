@@ -106,12 +106,14 @@ func prepare(c,allow_direct := true,allow_patron := true):
 
 # First element is the delivered mask. Remaining entries run from
 # oldest to newest. Taking an order removes its oldest matching crates.
-func step(day: int,source: int,at: Array,line: int) -> Array:
+func step(day: int,source: int,at: Array,line: int,removed = null) -> Array:
 	if at[0]==7 or line not in range(6): return []
 	var after := at.duplicate()
 	if line<3:
 		for k in sizes[line]:
-			if after.size()==6: after.remove_at(1)
+			if after.size()==6:
+				if removed!=null: removed.append(removed.size())
+				after.remove_at(1)
 			after.append(line)
 		if after==at: return []
 	else:
@@ -125,6 +127,13 @@ func step(day: int,source: int,at: Array,line: int) -> Array:
 				if idx<0:
 					if PAIRS[i][j]==direct and k==needed-1: break
 					return []
+				if removed!=null:
+					# Convert the shrinking manifest index back to the original bay.
+					var bay := idx-1
+					for gone in removed:
+						if gone<=bay: bay += 1
+					removed.append(bay)
+					removed.sort()
 				after.remove_at(idx)
 		after[0] |= 1<<i
 		if after[0]!=7: after.append(source)
@@ -340,8 +349,7 @@ func board(ui,c):
 		ui.label(ui.sheet,"%d run   +   %d planned   +   %d to go    /    Best finish %d   •   Gold in %d"%[runs,plan.size(),left,finish,target],17,ui.RED if finish>target else ui.GREEN,true)
 		if done: ui.copy("Point to a ticket to check its load. Click to undo. Esc stops the crew at the depot.")
 		elif full: ui.copy("Sheet full. Drive the first train or click a ticket to undo from there.")
-		elif direct>=0: ui.copy("1–6 add trains. Click a ticket to undo. Warehouse    /    "+GOODS[supplier])
-		else: ui.copy("Add trains with 1–6. Click a ticket to undo from there. First two deliveries return with "+GOODS[supplier].to_lower()+".")
+		else: ui.copy("Drag pickups onto the wagon or crates to orders. Or press 1–6. Click a ticket to undo. Returns bring "+GOODS[supplier].to_lower()+".")
 		tickets(ui,c,rack)
 	else:
 		ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d    •    Free %s after delivery"%[runs,left,targets[supplier][job],GOODS[supplier].to_lower()],17,ui.RED,true)
@@ -374,6 +382,7 @@ func board(ui,c):
 			var b = ui.button(row,title,key.bind(ui,KEY_1+line),ui.RED if hint==line else (ui.INK if group else PAINT[i]))
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.disabled = not after or (testing and (group>0 or bool(brakes&(1<<line))))
+			if editing and not b.disabled: rack.connect_train(b,line)
 			if not group and brakes&(1<<line): b.text += "  ✓"
 			if hint==line: b.name = "MarketHint"
 			if after:
@@ -396,7 +405,9 @@ func board(ui,c):
 	if editing:
 		if not done and not full: ui.button(tools,"H    Hint",key.bind(ui,KEY_H),ui.INK)
 		if plan:
-			ui.button(tools,"Z    Undo",key.bind(ui,KEY_Z),ui.INK)
+			var undo = ui.button(tools,"Z    Undo",key.bind(ui,KEY_Z),ui.INK)
+			# Keep the latest wagon visible instead of focusing the first historical ticket.
+			if hint<0 and not done and not full: undo.name = "MarketHint"
 			ui.button(tools,"X    Clear",key.bind(ui,KEY_X),ui.INK)
 			var drive = ui.button(tools,"D    Drive first   /   "+c.NAMES[plan.front()],key.bind(ui,KEY_D),ui.RED)
 			drive.size_flags_horizontal = Control.SIZE_EXPAND_FILL

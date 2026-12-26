@@ -393,6 +393,8 @@ Choose **Toy train** from the list of market days or click the train in the gard
 
 [School picnic](docs/toy-0.jpg) · [Travelling kitchen](docs/toy-1.jpg) · [Lantern parade](docs/toy-2.jpg) · [County show](docs/toy-3.jpg) · [Harvest dance](docs/toy-4.jpg) · [Winter bazaar](docs/toy-5.jpg)
 
+In **P · Plan day**, drag a local pickup button onto the wagon to append a train. Check [LOSE](docs/freight-overflow.jpg) before releasing. The oldest crates slide off first. Drag a crate with three brass dots in the top row to an open order that uses it. [SHIP](docs/freight-ship.jpg) marks every crate the order takes. The lower row shows what returns. Dropping outside cancels. The [new ticket](docs/freight-dropped.jpg) goes on your saved plan and **Z** undoes it. You can also click or press **1–6**.
+
 Press **W** on the market board to [inspect the parked wagon](docs/market-parked.jpg) once you have a load. Press **W** while driving to [ride with the crates](docs/market-mixed.jpg) and again to return to the engine. Tin sheets, fruit and cloth sit in ticket order from the van toward the brake wheel. On through trains compare the [outbound load](docs/market-outbound.jpg) with the [return load](docs/market-return.jpg) after the first stop. The warehouse marks its newest crate with a gold band and a red seal for the return trip.
 
 Tin weighs more than fruit and cloth. Allow more braking distance with a full wagon. A gold stop at the final platform earns an extra $1 per crate picked up or delivered on the booked order. The crew still exchanges cargo if you hand over the controls.

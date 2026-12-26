@@ -82,6 +82,7 @@ run_suite acequia Acequia -- --integration
 run_suite headgate Headgate -- --integration
 run_suite last_coach "Last coach" -- --integration
 run_suite market_days "Market days" -- --integration
+run_suite market_drag "Market drag" -- --integration
 run_suite market_mornings "Market mornings" -- --integration
 run_suite market_car "Market car" -- --integration
 run_suite market_brakes "Market brake" -- --integration
