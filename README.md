@@ -462,6 +462,19 @@ For example, keep three works at Red Bluff, five at Cottonwood and one at Silver
 
 Choose **1–7** to change the fewest sites needed for that split. [Open works stay put](docs/freight-fixed.jpg), and **Z** on the draft undoes the whole proposal. The warehouse itself stays undecided until Market Days.
 
+#### Try the winter yard before you build
+
+Press **Y** in [Nine works](docs/practice-offer.jpg) to try the first delivery for your draft. Each construction order determines the length of the sidings and the opening loads. Choose **A** for snow fences, **B** for the pantry or **C** for the concert. The numbers on each button compare the shortest ordinary route with the best route using up to one reunion move. Other crews, engine pulls and free shunts are left out of this comparison.
+
+Match the wagons to the loads named on the left. **1–3** roll a town’s front wagon to the back. **4–6** trade the front wagons at the two stations on that train. **F** follows a numbered wagon. **H** suggests a move, **Z** takes one back and **X** starts the current delivery over.
+
+* With three works everywhere, [try the relay](docs/practice-relay.jpg). **N**, **K** or **J** sends the front one, two or three wagons of each siding to the next town. Your first work sets the direction.
+* With four or more works in a neighboring town, [try the exchange](docs/practice-exchange.jpg). **J** trades its last three wagons with home. Each town sends them back in a different order.
+
+Try [matching the target](docs/practice-done.jpg). Switching deliveries resets the puzzle. **P** moves the selected delivery to the front of your draft, keeping the other two in order. A new list starts in Red Bluff, Cottonwood, Silver Bend order. **Esc** returns to Nine works. Save the building order, or keep it for practice and confirm your home, to carry that preference into winter. Your crews still need to earn their invitations on the railway.
+
+For example, start with Red Bluff as home and no workshops built. Press **B** in Nine works to spread construction evenly. Open **Y → B** for the winter pantry and try **2 → K → 4 → 1 → 5**. That’s four trains and one relay. Return to Nine works, press **L** to give Cottonwood all six outside works, then open **Y → B** again. **J → 2 → 4** finishes in two trains and one exchange. The first plan lets you earn the crew on the closing tour. The second requires a charter too.
+
 Have a particular train in mind? Press **S** in **Nine works** to [plan by service](docs/service-choices.jpg). Press **1–3** for a stagecoach destination or **4–9** for extra seats in a neighboring town. The planner changes the fewest sites possible, keeping earlier sites when two solutions tie. [Open works stay in place](docs/service-locked.jpg). Press **Esc** on the service list to go back without changing anything.
 
 Press **T** on that list to [compare closing tours and winter crews](docs/service-tours.jpg). Each card shows the shortest tour and charter with your current upgrades. The pin number belongs to the reunion car on the named trip. In the pictured draft, four works at Silver Bend take 13 tour trains and 12 charter trains. “Tour pin 7” means to open **R** on the tour, pin **7**, then pencil in and drive the route. The four works at Cottonwood take only 10 tour trains and send wagons back in reverse order. The extra train count is the cost of including that group. Finish both journeys to [earn the winter exchange](#bring-a-reunion-crew-to-the-winter-yard).

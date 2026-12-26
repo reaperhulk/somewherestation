@@ -543,10 +543,10 @@ func call_workshop(c,town: int) -> bool:
 
 # Explore ordinary prefixes in order of length. The existing reverse
 # distance table prices every suffix after the single special move.
-func workshop_route(owner: int) -> Dictionary:
+func workshop_route(owner: int,crews := []) -> Dictionary:
 	var best := {"moves":distances[tracks],"path":[],"town":-1}
 	var seen := {tracks:true}
-	var options := workshop_options()
+	var options := workshop_options() if crews.is_empty() else crews
 	var queue := [[tracks,[]]]
 	for item in queue:
 		var pos: Array = item[0]

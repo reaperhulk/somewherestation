@@ -2694,6 +2694,12 @@ func _unhandled_input(event):
 					desk.sheet.find_child("MesaReview",true,false).grab_focus()
 					desk.chapter.board.planner.survey.open(desk)
 					return
+			if desk.page=="works_plan" and event.keycode==KEY_Y:
+				desk.open("yard_practice")
+				return
+			if desk.page=="yard_practice":
+				desk.sheet.get_node("YardPractice").key(event.keycode)
+				return
 			if desk.page=="works_plan" and event.keycode==KEY_W:
 				desk.chapter.board.planner.wire.open(desk)
 				return
