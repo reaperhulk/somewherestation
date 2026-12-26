@@ -161,6 +161,7 @@ run_suite road_relay "Road relay" -- --integration
 run_suite road_relay "Road relay" -- --integration --double
 run_suite spring_express "Spring express" -- --integration
 run_suite relief_coach "Relief coach" -- --integration
+run_suite spring_thanks "Spring thanks" -- --integration
 run_suite store_stage "Store stage" -- --integration
 run_suite overland_coach "Overland coach" -- --integration
 run_suite pioneer "Pioneer" -- --integration

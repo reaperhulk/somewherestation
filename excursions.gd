@@ -1,6 +1,10 @@
 extends RefCounted
 
 const Pass := preload("res://works_pass.gd")
+const Thanks := preload("res://spring_thanks.gd")
+var lender := -1
+var thanks_ride := -1
+var thanks_targets := {}
 const RELAY := 7
 const DOUBLE := 8
 const EXPRESS := 9
@@ -184,6 +188,7 @@ func relay_rule(c,line: int) -> String:
 
 func triple_local(c,line: int) -> bool:
 	if charter==PIONEER: return line<3 and c.MASK[c.plans.pioneer]&(1<<line) and c.built.count(line)>=4
+	if charter==Thanks.ID: return line==lender and c.built.count(line)>=2
 	if charter==RELIEF: return line==c.winter.supplied.front() and c.built.count(line)>=3
 	if charter==RELAY: return c.plans.stage_hub==line
 	# Each road is stored under the bit of the town it skips.
@@ -285,6 +290,7 @@ func fee(town: int) -> int:
 # and the outing. Local hosts exchange visits with the other two towns.
 func prepare(c,town: int,line := -1):
 	charter = line
+	lender = Thanks.crew(c,town) if line==Thanks.ID else -1
 	feeder_links = Returns.links(line)
 	if line==PIONEER:
 		lending = -1
@@ -325,7 +331,10 @@ func prepare(c,town: int,line := -1):
 	target = distance(c,at)
 
 func begin(c,town: int,line := -1):
-	if not c.finished() or host>=0 or town not in range(3) or line not in coach_options(c): return
+	if not c.finished() or host>=0 or town not in range(3): return
+	if line==Thanks.ID:
+		if Thanks.crew(c,town)<0: return
+	elif line not in coach_options(c): return
 	prepare(c,town,line)
 
 func pioneer_run(c,line: int) -> bool:
@@ -345,6 +354,7 @@ func riders(c,pos: Array,line: int) -> Array:
 	var seats := []
 	if line not in range(6): return seats
 	var available: int = c.MASK[line]
+	if charter==Thanks.ID and Thanks.triple(c,self,pos,line): return [0,1,2]
 	if charter>Returns.BASE and line<3 and line in feeder_links:
 		var room := [0,0,0]
 		room[line] = 2 if line in doubles else 1
@@ -573,6 +583,7 @@ func clear_coach():
 	express_ride = -1
 	feeder_base = -1
 	feeder_stops = []
+	thanks_ride = -1
 	relief_base = -1
 	relief_stops = []
 	post_card = -1
@@ -598,6 +609,9 @@ func arrive(c,line: int,notes: Array):
 		for town in 3:
 			if Returns.signer(gain,town)>=0:
 				notes.append(c.mail.JOBS[host]+"    •    "+c.NAMES[town]+" will also sign at "+c.NAMES[line]+".")
+	if charter==Thanks.ID and seats.size()==3:
+		thanks_ride = host
+		relief_base = lender
 	if charter==RELIEF and seats.size()==3: relief_base = c.winter.supplied.front()
 	for row in seats:
 		var site: int = row*3+at[row]/2
@@ -632,7 +646,9 @@ func arrive(c,line: int,notes: Array):
 	else: bench_seats.clear()
 	if ruby() and seats.size()==3:
 		notes.append("The "+c.NAMES[charter]+" ruby bench brought all three groups aboard.")
-	if relief_base>=0:
+	if thanks_ride>=0:
+		notes.append(c.NAMES[lender]+" builders    •    Thank-you train for "+c.winter.REWARDS[host].to_lower())
+	elif relief_base>=0:
 		notes.append(c.NAMES[relief_base]+" relief coach    •    All three groups aboard")
 	if charter==Pass.ID:
 		pass_pair = Pass.pair(c,at,seats)
@@ -676,6 +692,7 @@ func pack() -> Array:
 
 # Check every departure against this railway's actual construction order.
 func replay(c,town: int,runs: Variant,route := -1) -> bool:
+	if route==Thanks.ID and Thanks.crew(c,town)<0: return false
 	if not runs is Array or runs.size()>18: return false
 	prepare(c,town,route)
 	for line in runs:
@@ -692,7 +709,7 @@ func restore(c,data: Variant,service = null):
 	if c.built.size()!=9 or not data is Array or data.size() not in [4,5,6]: return
 	var assignments := [-1,-1,-1,-1]
 	if data.size()>=5 and data[4] is Array and data[4].size()==4:
-		var allowed := coach_options(c)
+		var allowed := coach_options(c)+[Thanks.ID]
 		# Original one-seat bookings keep their target, even when the
 		# railway already had two dated waybills before this upgrade.
 		if DOUBLE in allowed or EXPRESS in allowed: allowed.append(RELAY)
@@ -755,6 +772,7 @@ func page(ui):
 				ui.copy(LETTERS[i])
 				action = ("Gold ticket" if gold[i] else "Ride again")+"    /    Best %d    •    +$%d"%[best[i].size(),fee(i)]
 			if records[i] in ROADS: action += "    •    "+road_name(records[i])
+			elif records[i]==Thanks.ID: action += "    •    Thank-you train"
 			elif records[i]>Returns.BASE: action += "    •    Feeder returns"
 			elif records[i]==PIONEER: action += "    •    Pioneer coach"
 			elif records[i]==STORE: action += "    •    Store stage"
@@ -762,7 +780,12 @@ func page(ui):
 			elif records[i]==Pass.ID: action += "    •    "+Pass.title(c)
 			elif records[i]>=0: action += ("    •    Ruby    /    " if records[i]<3 else "    •    ")+c.NAMES[records[i]]
 			if cards.mailed[i]: action += "    •    %d cards"%cards.count(cards.mailed[i])
-			var ticket: Button = ui.button(ui.sheet,EVENTS[i]+"    •    "+c.NAMES[i]+"\n"+action,start.bind(ui,i),ui.GREEN if not best[i] else ui.INK)
+			var crew := Thanks.crew(c,i)
+			var row = ui.sheet
+			if crew>=0:
+				row = HBoxContainer.new()
+				ui.sheet.add_child(row)
+			var ticket: Button = ui.button(row,EVENTS[i]+"    •    "+c.NAMES[i]+"\n"+action,start.bind(ui,i),ui.GREEN if not best[i] else ui.INK)
 			var guide = ui.chapter.board.guide
 			var photo := AtlasTexture.new()
 			photo.atlas = load("res://art/home_"+guide.PHOTOS[i]+".jpg")
@@ -771,6 +794,9 @@ func page(ui):
 			ticket.add_theme_constant_override("icon_max_width",102)
 			ticket.add_theme_constant_override("h_separation",18)
 			ticket.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if crew>=0:
+				ticket.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				Thanks.offer(ui,c,self,row,i,crew)
 		var footer := HBoxContainer.new()
 		ui.sheet.add_child(footer)
 		if terminal(c)>=0:
@@ -788,7 +814,9 @@ func page(ui):
 	var towns := []
 	for i in doubles:
 		if not triple_local(c,i): towns.append(c.NAMES[i])
-	if charter>Returns.BASE:
+	if charter==Thanks.ID:
+		ui.copy("Thank-you train    •    "+Thanks.rule(c,host,lender))
+	elif charter>Returns.BASE:
 		ui.copy(Returns.rule(c,charter))
 	elif charter==PIONEER:
 		ui.copy(pioneer_rule(c))
@@ -841,7 +869,7 @@ func page(ui):
 			var seats := riders(c,at,line)
 			var text: String = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+(names(at,seats) if seats else "No riders")
 			if seats.size()==3:
-				var extra := "Ruby bench    •    " if ruby() else "Relief coach    •    " if charter==RELIEF else ""
+				var extra := "Thank-you train    •    " if charter==Thanks.ID else "Ruby bench    •    " if ruby() else "Relief coach    •    " if charter==RELIEF else ""
 				text = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+extra+"All three groups"
 			if charter==Pass.ID and Pass.pair(c,at,seats):
 				text = c.NAMES[line]+"    ·    "+str(line+1)+"\n"+Pass.title(c)+("    •    All three groups" if seats.size()==3 else "    •    Pair")

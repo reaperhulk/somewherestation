@@ -2743,6 +2743,11 @@ func _unhandled_input(event):
 			elif event.keycode==KEY_B and service.council.outings.tickets.earned: inspect_brakes()
 			elif event.keycode in range(KEY_1,KEY_4): service.council.outings.tickets.choose(desk,event.keycode-KEY_1)
 			return
+		if desk.page=="excursions" and service.council.outings.host<0 and event.keycode in [KEY_7,KEY_8,KEY_9] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var town_index: int = event.keycode-KEY_7
+			var o = service.council.outings
+			if o.Thanks.crew(service.council,town_index)>=0: o.start(desk,town_index,o.Thanks.ID)
+			return
 		if desk.page=="excursions" and service.council.outings.host<0 and service.council.outings.tickets.earned and event.keycode==KEY_B and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			inspect_brakes()
 			return

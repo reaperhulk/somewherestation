@@ -74,6 +74,7 @@ func run():
 		planned_moves += panel.forecasts[[town,choice]][1].moves
 		await shot("builders-roster-%d"%stage)
 		var pair: Array = panel.yard.builders.duplicate()
+		var spring: int = panel.forecasts[[town,choice]][2]
 		var panel_forecast: Dictionary = panel.forecasts[[town,choice]][1]
 		case_key(KEY_ENTER)
 		assert(w.job==town and w.builders==pair and w.roster[stage]==choice)
@@ -94,6 +95,11 @@ func run():
 			dispatch(s,line)
 			runs += 1
 		assert(runs==route.moves and w.job<0)
+		if pair:
+			var coach = c.outings.get_script().new()
+			coach.begin(c,town,coach.Thanks.ID)
+			assert(coach.lender==pair.front() and coach.target==spring)
+		else: assert(spring==-1)
 		assert(not w.assign(c,1,choice))
 		assert(reload_game(s).council.winter.roster==w.roster)
 		ui.open("winter")

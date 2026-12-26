@@ -597,7 +597,7 @@ func page(ui):
 		ui.copy("First town lends a spring relief coach and hosts the fire brigade. The first two earn an $8 express and carry mail both ways.")
 	for i in supplied:
 		var crew: int = c.builders[roster[supplied.find(i)]]
-		var signature: String = c.NAMES[crew]+" builders" if crew>=0 else "Local workshop"
+		var signature: String = c.NAMES[crew]+" crew    •    Spring thank-you train" if crew>=0 else "Local workshop"
 		ui.button(ui.sheet,"%d    Visit "%(7+i)+c.NAMES[i]+"    /    "+REWARDS[i]+"    •    "+signature,visit.bind(ui,i),ui.GREEN)
 		ui.copy(LETTERS[i])
 	var targets := []

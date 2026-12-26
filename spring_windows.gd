@@ -40,6 +40,7 @@ const FIRST_RIDE := [
 ]
 var return_base := -1
 var relief_base := -1
+var thanks := -1
 var destinations := []
 var exchange := []
 # The winter crew and the second stop determine a three-window story.
@@ -408,7 +409,8 @@ func visit(owner_cab,roster: Array):
 		var other := relief_base
 		for dest in destinations:
 			if dest!=relief_base: other = dest
-		exchange = RELIEF_TALK[relief_base][other]
+		thanks = outing.thanks_ride
+		exchange = outing.Thanks.TALK[thanks] if thanks>=0 else RELIEF_TALK[relief_base][other]
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
 		pair = outing.bench_seats
@@ -731,10 +733,10 @@ func look(index: int,dialogue := false):
 			if seats.size()==3:
 				driver.label.text = "Our first train    /    Click a window or press 1, 2, 3" if whole else FIRST_RIDE[pioneer-3][index]
 		elif relief_base>=0:
-			var name: String = g.service.TOWNS[relief_base]+" relief coach"
+			var name: String = g.service.TOWNS[relief_base]+(" thank-you train" if thanks>=0 else " relief coach")
 			if whole:
 				driver.label.text = name+"    /    Choose 1, 2, 3 to hear the story"
-				driver.report.text = "Triple local" if destinations.count(relief_base)==3 else "One home, two to "+g.service.TOWNS[destinations[0] if destinations[0]!=relief_base else destinations[1]]
+				driver.report.text = g.service.council.winter.REWARDS[thanks] if thanks>=0 else "Triple local" if destinations.count(relief_base)==3 else "One home, two to "+g.service.TOWNS[destinations[0] if destinations[0]!=relief_base else destinations[1]]
 			else:
 				driver.label.text = exchange[index]
 				driver.report.text = name+("    •    Next %d"%(index+2) if index<2 else "")

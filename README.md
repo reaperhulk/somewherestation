@@ -70,6 +70,20 @@ Once a delivery starts, **R → B** previews [the builders’ exchange](docs/bui
 
 Run `godot --headless -s tests/builders_train.gd -- --integration` to drive both routes, check save recovery and compare all 64 Red Bluff building orders over three deliveries. With ordinary trains and the first workplace’s crew, signing the better of the two crews shortens 86 of 192 sample routes. The two stops give different best counts in 66 cases. Engine loans, clocks, pacts and extra shunts can change those results.
 
+### Bring the winter builders back in spring
+
+When assigning a winter crew, [compare the spring counts](docs/builders-roster-1.jpg) before starting the delivery. Each number gives the shortest thank-you train schedule for that town’s outing. It uses the first spring host you picked or assumes each outing goes first if you haven’t picked one.
+
+Finishing the delivery unlocks a [thank-you train](docs/thanks-offer.jpg) beside that town in **Spring excursions**, even if you used a different workshop move. Press **7** for Red Bluff’s picnic, **8** for Cottonwood’s blossom day or **9** for Silver Bend’s dance. The regular ticket still starts an ordinary outing.
+
+* A visiting crew takes three groups on the line joining the two towns. Either stop can take the pair.
+* A crew working in its own town takes two groups there and one to the other stop on either through line.
+* In both cases, two or more workplaces in the crew’s town let its local take three groups.
+
+For example, [Cottonwood’s crew built Red Bluff’s fence](docs/thanks-outing.jpg). Send the Valley Limited with the packers going to Cottonwood and both the school gardeners and fruit buyers going to Red Bluff. In the cab press **P** to [visit all three groups](docs/thanks-coach.jpg), then **1**, **2**, **3** to hear [what the thaw uncovered](docs/thanks-reply.jpg). Press **L** to see the loaned coach and **P** to resume driving.
+
+Run `godot --headless -s tests/spring_thanks.gd -- --integration` for all 192 building orders with each outing going first. The two possible first-round crews gave different suggested itineraries in 567 of 576 comparisons. The minimum trip count changed in 129. In 1,101 of the 1,152 individual bookings the thank-you train was faster than ordinary service. The test also checks the [completed tickets](docs/thanks-full.jpg), the shared freight timetable and save recovery.
+
 ### Give another local a freight connection
 
 Once a second driver qualifies, press **R** from [Work orders](docs/feeder-orders.jpg) or [Cab school](docs/feeder-school.jpg). The [feeder timetable](docs/feeder-choice.jpg) shows the two local loads using today’s railway. Your crew stays in its town while you take a paid train to the other two platforms.

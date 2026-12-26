@@ -17,6 +17,12 @@ var confirm: Button
 static func solve(copy,available: Array,stops: Array) -> Dictionary:
 	var w = copy.winter
 	w.prepare(copy)
+	# Keep prospective deliveries off the yard graph. Advancing the
+	# supplied list there would change the express exchange width.
+	var spring = copy.get_script().new()
+	spring.home = copy.home
+	spring.built = copy.built.duplicate()
+	spring.outings.sponsor = copy.outings.sponsor
 	var results := {}
 	for dest in stops:
 		w.job = dest
@@ -27,7 +33,14 @@ static func solve(copy,available: Array,stops: Array) -> Dictionary:
 		for slot in available:
 			w.builders = copy.Builders.route(copy,slot,copy.builders[slot])
 			var best: Dictionary = w.workshop_route(copy.built[0]) if w.builders else local
-			results[[dest,slot]] = [local.moves,best]
+			var trains := -1
+			if w.builders:
+				spring.winter.supplied = [dest]
+				spring.builders = copy.builders.duplicate()
+				spring.winter.roster = [slot,(slot+1)%3,(slot+2)%3]
+				spring.outings.prepare(spring,dest,spring.outings.Thanks.ID)
+				trains = spring.outings.target
+			results[[dest,slot]] = [local.moves,best,trains]
 	return results
 
 func begin(desk):
@@ -38,6 +51,7 @@ func begin(desk):
 	model.home = c.home
 	model.built = c.built.duplicate()
 	model.builders = c.builders.duplicate()
+	model.outings.sponsor = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 	model.plans.copy_roads(c.plans)
 	model.peddler.partners = c.peddler.partners.duplicate()
 	yard = model.winter
@@ -73,7 +87,7 @@ func begin(desk):
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.disabled = true
 		jobs.append(b)
-	ui.copy("Counts show ordinary moves with the workshop alone → with builders available. Pulls and free shunts can reduce departures.")
+	ui.copy("Workshop alone → with builders. Free shunts and pulls can help. Spring shows thank-you train counts for each outing with the current host, or each outing first.")
 	custom_minimum_size = Vector2(856,181)
 	visible = false
 	ui.sheet.add_child(self)
@@ -132,6 +146,7 @@ func display():
 		var counts: Array = forecasts[[dest,slot]]
 		jobs[i].add_theme_color_override("font_color",Color(ui.HONEY if dest==town else ui.CREAM))
 		jobs[i].text = "%d    "%(dest+1)+c.NAMES[dest]+"    /    "+yard.TARGETS[dest]+"\n%d → %d moves"%[counts[0],counts[1].moves]
+		if counts[2]>=0: jobs[i].text += "    •    Spring %d"%counts[2]
 	var best: Dictionary = forecasts[[town,slot]][1]
 	prior_rows = yard.tracks
 	tags[0] = yard.ids
