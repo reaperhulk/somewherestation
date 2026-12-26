@@ -78,3 +78,30 @@ const REUNION := [
 		["What becomes of the velvet when the show closes?", "The tailor’s measuring six little shoulders tonight."],
 	]
 ]
+
+# The passenger asks about the cargo. Choose the custodian's answer by
+# whether the originating workshop or its customer loaded the wagon.
+const MEETING := [
+	[
+		["Why wrap the tongs in a Sunday shirt?", "My son made both. He’s better at iron.", "Our smith sent his size. We took it literally."],
+		["Is that a moon stamped into the die?", "It was a star till one of the pupils sneezed.", "We asked for a moon. Our shift starts at dusk."],
+		["Did you count the bridge pins twice?", "Three times. The dog buried one last year.", "Every hand on our gang carried one aboard."],
+		["Why are the clocks five minutes fast?", "Marta likes to see the train come in.", "We need five minutes to get the children across."],
+		["How did those rods get so bright?", "Our apprentices took turns with a rag.", "We polished them all the way to the junction."],
+		["Did the scales settle the argument?", "Yes. My brother’s nugget was mostly mud.", "We tried them on our pie. Six equal pieces."]
+	],[
+		["Who gets the apple with the red ribbon?", "The first child to spot the water tower.", "The porter who found room for one more box."],
+		["Is that a leaf inside the ice?", "It fell in October. It’s been waiting for June.", "We chose that block so the children could see."],
+		["Why is one seedling riding up front?", "It leans toward the light. So does the engineer.", "Our teacher wants it home before the last bell."],
+		["Aren’t you afraid the peaches will bruise?", "We tucked them in the way we put babies to bed.", "We brought our own quilts to the junction."],
+		["Are those seeds for somebody’s garden?", "For the school. Each envelope has a pupil’s name.", "The station cook wants shade over the back steps."],
+		["How far will that sack of flour go?", "To the far end of the table, if we slice thin.", "Two streets. We counted ovens before we left."]
+	],[
+		["Who stitched the little birds on those gloves?", "Our fiddler. She does the swallows in one stroke.", "Our crew did. Now we know which pairs are ours."],
+		["Is that our valley painted on the scenery?", "It is. We moved the river to fit the stage.", "We asked them to put our house in. There it is."],
+		["Why is one footlight painted blue?", "It’s moonlight. The rest are for the sunrise.", "We picked it for the scene at the water tower."],
+		["Why tie the songbooks up in pairs?", "So nobody has to sing the first verse alone.", "One for each end of our long supper table."],
+		["Is there really a bear in that trunk?", "Only the front half. The tail missed the train.", "We borrowed the suit. Our mayor drew the tail."],
+		["What’s in the folds of that velvet?", "Last winter’s paper snow. It gets everywhere.", "A little of our dust. We loaded it in a gale."]
+	]
+]

@@ -1,4 +1,4 @@
-extends "res://tests/town_plans.gd"
+extends "res://tests/tour_crew.gd"
 
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
@@ -278,10 +278,66 @@ func timetable(s):
 	assert(not prior.meeting([0,0]) and prior.advance([0,0],3)==[1,0])
 	assert(not reload_game(old).council.tour.meetings_enabled)
 	assert(reload_game(s).council.tour.plan==[3])
-	dispatch(s,3)
+	ui.chapter.board.choose(ui,3)
+	var cab = game.driver
+	for tick in 500:
+		if not cab.junction: break
+		game._process(.03)
+	assert(t.loading_crew()==1)
+	case_key(KEY_P)
+	var view = cab.spring_view
+	assert(view.loader==1 and view.speaker==0)
+	for i in 2:
+		if i: case_key(KEY_3)
+		assert(cab.label.text==preload("res://tour_stories.gd").MEETING[2][0][2*i])
+		for frame in 11: game._process(.04)
+		assert(view.heights[i]==1. and view.angles[0].x>0. and view.angles[1].x<0.)
+		await capture("loading-crew-%d"%i)
+		if i and render and "--profile-coach" in OS.get_cmdline_user_args(): await profile_coach(view)
+	case_key(KEY_2)
+	assert(view.chosen==1 and view.speaker<0)
+	case_key(KEY_3)
+	assert(view.speaker==0)
+	case_key(KEY_P)
+	if not render or "--all-loads" in OS.get_cmdline_user_args(): await cargo_views(c,cab)
+	finish_leg()
 	assert(t.cursor==[1,1] and t.aboard.size()==2)
 	assert(reload_game(s).council.tour.cursor==[1,1])
 	while not c.finished(): dispatch(s,t.recommended())
 	t.restart(true)
 	while not c.finished(): dispatch(s,t.recommended())
 	assert(reload_game(s).council.tour.pack()==t.pack())
+
+# Isolate each painted cargo and both loading arrangements from the live run.
+func cargo_views(c,cab):
+	var current = c.tour
+	var batches := 0
+	for town in 3:
+		for rank in 6:
+			for guest in 2:
+				var partner := (town+1)%3
+				var loader := partner if guest else town
+				var line: int = c.orders.corridor(c,town,partner)
+				var coach: int = c.orders.meeting_line(c,town,partner,bool(guest))
+				var trial = current.get_script().new()
+				trial.meetings[town*6+rank] = coach
+				trial.queues = [[[coach,3-town-partner,0]],[[line,town,rank]]]
+				trial.calls = c.MASK
+				trial.cursor = [1,1]
+				trial.aboard = [[3-town-partner,0,0],[town,rank,1]]
+				c.tour = trial
+				cab.spring_seats = trial.aboard
+				case_key(KEY_P)
+				var view = cab.spring_view
+				assert(view.loader==loader and view.speaker==0)
+				case_key(KEY_3)
+				assert(cab.label.text==preload("res://tour_stories.gd").MEETING[town][rank][guest+1])
+				if not batches: batches = view.get_child_count()
+				assert(view.get_child_count()==batches)
+				if render and guest:
+					for frame in 11: game._process(.04)
+					await capture("waybill-%d-%d"%[town,rank])
+				case_key(KEY_P)
+	c.tour = current
+	cab.spring_seats = current.aboard
+	print("36 loading crew conversations, coach batches ",batches)

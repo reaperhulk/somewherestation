@@ -343,6 +343,13 @@ func hint(line: int) -> String:
 func reunion_aboard() -> bool:
 	return aboard.size()==2 and aboard[0][0]==aboard[1][0] and aboard[0][1]==aboard[1][1]
 
+func loading_crew() -> int:
+	if aboard.size()!=2 or not meeting([cursor[0]-1,cursor[1]-1]): return -1
+	var freight: Array = queues[1][cursor[1]-1]
+	# The loading town is the single stop shared by the two through lines.
+	var mask: int = calls[freight[0]] & calls[meeting_line(freight)]
+	return calls.find(mask)
+
 func pact_aboard() -> bool:
 	if aboard.size()!=2: return false
 	# Both queues advanced on this trip. A normal same-line match

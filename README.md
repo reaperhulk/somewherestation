@@ -1034,6 +1034,10 @@ A shared departure with guests from one town and freight from another opens **tw
 
 On [the timetable](docs/tour-loading.jpg), hover over a ring on a freight ticket to see its alternate coach. If that coach and the freight are both next, press **1** on **+ CREW** to carry both without spending a yard ticket. Press **2** on **+ SOLO** to send the freight alone and hold the coach. In the example the Valley Limited can take Silver Bend’s work gloves alongside Cottonwood’s packers and open mail between their towns.
 
+Drive the coach, then press **P** for [the passenger’s question](docs/loading-crew-0.jpg). The left window carries the loading crew’s seal. The right carries a carved miniature of the shipment. Press **3** for [the freight agent’s answer](docs/loading-crew-1.jpg). In the glove shipment above, the Silver Bend fiddler embroidered the gloves if the local crew loaded them. Invite Cottonwood instead and the crew stitched the birds to identify their pairs. Press **1** or **2** to visit either window, **3** to replay the exchange and **P** to resume.
+
+Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/work_orders.gd -- --integration --pictures --all-loads --profile-coach` on a Vulkan display to render [all 18 signs](docs/loading-signs.jpg). The test stages both loading arrangements for each cargo. In the gloves scene, showing both passengers and their signs added four visible draws and 2,740 primitives on each of Eco, Balanced and Ultra, with no additional shadow draws. These Linux software Vulkan counters measure the entire window display. They do not measure Mac frame rates.
+
 A link qualifies when its crew badge and trade order are both earned by the ninth opening, in either order. Previously printed timetables keep their original rules so saved departures, paused charters and records still replay.
 
 #### Reserve seats for spring

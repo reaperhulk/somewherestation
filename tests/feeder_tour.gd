@@ -168,27 +168,6 @@ func check_link(stop: int):
 		for frame in 5: await RenderingServer.frame_post_draw
 	await process_frame
 
-func profile_coach(view):
-	var saved: int = game.quality
-	for k in view.batches:
-		var b = view.batches[k]
-		print("shape ",k,": ",b.instance_count," x ",b.mesh.get_faces().size()/3)
-	for tier in 3:
-		game.quality = tier
-		game.configure()
-		game.update_view()
-		for shown in [false,true]:
-			view.visible = shown
-			for step in 4: await RenderingServer.frame_post_draw
-			var counts := []
-			for kind in [Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_TYPE_SHADOW]:
-				for metric in [Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME]:
-					counts.append(root.get_render_info(kind,metric))
-			print("Coach tier ",tier," visible ",shown," ",counts)
-	game.quality = saved
-	game.configure()
-	game.update_view()
-
 func record_turn(seat: int,start: int,end: int):
 	for frame in range(start,end):
 		game._process(1./24.)

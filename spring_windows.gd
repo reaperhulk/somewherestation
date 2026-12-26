@@ -82,6 +82,7 @@ const Tickets := preload("res://garden_tickets.gd")
 const Garden := preload("res://garden_visitors.gd")
 const Stories := preload("res://tour_stories.gd")
 var tour := false
+var loader := -1
 var feeder_stop := -1
 var relay_stop := -1
 var pact_button: Button
@@ -230,7 +231,8 @@ func build(roster: Array):
 		if pioneer>=0: pioneer_sill(x,destinations[i])
 		if relief_base>=0: relief_sill(x,destinations[i])
 		if i in pair:
-			if feeder_stop>=0: relief_sill(x,feeder_stop,partners[1])
+			if loader>=0: preload("res://loading_sill.gd").mount(self,x,seats[1][0],seats[1][1],loader,i==1)
+			elif feeder_stop>=0: relief_sill(x,feeder_stop,partners[1])
 			elif partners: pass_sill(x)
 			else: ruby_sill(x)
 		if garden:
@@ -456,9 +458,10 @@ func visit(owner_cab,roster: Array):
 	var g = driver.game
 	tour = not g.service.council.tour.aboard.is_empty()
 	if tour:
+		loader = g.service.council.tour.loading_crew()
 		feeder_stop = g.service.council.tour.feeder_aboard()
 		reunion_pair = g.service.council.tour.reunion_aboard()
-	if tour and (feeder_stop>=0 or g.service.council.tour.pact_aboard()):
+	if tour and (loader>=0 or feeder_stop>=0 or g.service.council.tour.pact_aboard()):
 		partners = [roster[0][0],roster[1][0]]
 		pair = [0,1]
 	elif tour:
@@ -688,6 +691,7 @@ func fold_card():
 
 func talk_title() -> String:
 	if reunion_pair: return "3    Spring seat"
+	if loader>=0: return "3    Loading crew"
 	return "3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact"
 
 func talk():
@@ -703,6 +707,11 @@ func talk():
 	if reunion_pair:
 		driver.label.text = Stories.REUNION[seats[0][0]][seats[0][1]][speaker]
 		driver.report.text = "Spring seat reserved    •    "+g.service.TOWNS[seats[0][0]]
+	elif loader>=0:
+		var cargo: Array = seats[1]
+		var answer := 1 if loader==cargo[0] else 2
+		driver.label.text = Stories.MEETING[cargo[0]][cargo[1]][answer if speaker else 0]
+		driver.report.text = "Loaded by "+g.service.TOWNS[loader]
 	elif relay_stop>=0:
 		driver.label.text = Stories.RELAY[partners[0]][relay_stop][speaker]
 		driver.report.text = "Winter engine    •    "+g.service.TOWNS[partners[0]]+" / "+g.service.TOWNS[relay_stop]
