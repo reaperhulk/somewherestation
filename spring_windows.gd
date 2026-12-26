@@ -15,6 +15,8 @@ const STAGE := [
 const RIBBON := ["d94730","72a43c","4766bc"]
 const Tickets := preload("res://garden_tickets.gd")
 const Garden := preload("res://garden_visitors.gd")
+const Stories := preload("res://tour_stories.gd")
+var tour := false
 var garden := false
 var road
 var stage_ticket := -1
@@ -44,6 +46,9 @@ func build(roster: Array):
 			sleeves = Garden.carve(self,start,size,city)
 		else:
 			var style: int = (seats[i][1]+city)%3
+			if tour and seats[i][2]==1:
+				style = (style+1)%3
+				if i and city==seats[0][0] and style==(seats[0][1]+city)%3: style = (style+1)%3
 			var hair: String = ["37211b","5b3021","9c6231"][style]
 			figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
 			tailor(start,size,hair,style)
@@ -66,6 +71,12 @@ func build(roster: Array):
 		if garden:
 			Tickets.keepsake(self,x,seats[i][1])
 			continue
+		if tour and seats[i][2]==1:
+			# Enamel freight badge with brass rim.
+			part(Vector3(x-.043,1.45,.611),Vector3(.06,.043,.008),BRASS)
+			part(Vector3(x-.043,1.45,.617),Vector3(.049,.032,.006),RIBBON[city])
+			badge(Vector3(x-.043,1.45,.622),city)
+			continue
 		var pin := Vector3(x-.042,1.452,.606)
 		for side in [-1,1]:
 			part(pin+Vector3(side*.009,-.025,0),Vector3(.014,.053,.005),RIBBON[city],Vector3(0,0,side*.27))
@@ -75,6 +86,21 @@ func build(roster: Array):
 	finish(true)
 	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wave(0.)
+
+func badge(p: Vector3,city: int):
+	match city:
+		0: # Anvil
+			part(p+Vector3(0,.007,0),Vector3(.032,.007,.004),BRASS)
+			part(p,Vector3(.012,.013,.004),BRASS)
+			part(p-Vector3(0,.008,0),Vector3(.023,.005,.004),BRASS)
+		1: # Apple
+			for side in [-1,1]:
+				part(p+Vector3(side*.005,-.003,0),Vector3(.014,.017,.004),BRASS,Vector3.ZERO,2)
+			part(p+Vector3(.004,.009,0),Vector3(.012,.005,.004),BRASS,Vector3(0,0,.49))
+		2: # Theatre star
+			for i in 5:
+				var ray := i*TAU/5.
+				part(p+Vector3(0,.005,0).rotated(Vector3.BACK,ray),Vector3(.007,.015,.004),BRASS,Vector3(0,0,ray))
 
 func wave(delta: float):
 	if road:
@@ -108,6 +134,7 @@ func visit(owner_cab,roster: Array):
 			node.hide()
 	driver.offset_top = -144
 	g.cars[2].add_child(self)
+	tour = not g.service.council.tour.aboard.is_empty()
 	build(roster)
 	controls = HBoxContainer.new()
 	driver.buttons.get_parent().add_child(controls)
@@ -115,7 +142,10 @@ func visit(owner_cab,roster: Array):
 		var town: int = seats[i][0]
 		var title: String = Garden.PEOPLE[town] if garden else g.service.council.tour.GUESTS[town][seats[i][1]]
 		var ticket: String = g.service.TOWNS[town]
-		if garden:
+		if tour:
+			ticket = g.service.council.WORKS[town][seats[i][1]]
+			if seats[i][2]: title = g.service.council.tour.FREIGHT[town][seats[i][1]]
+		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
 		elif seats[i].size()==3:
@@ -135,7 +165,7 @@ func visit(owner_cab,roster: Array):
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
-	look(-1)
+	look(0 if tour else -1)
 
 func frame_road():
 	var g = driver.game
@@ -201,7 +231,11 @@ func look(index: int):
 	var g = driver.game
 	var whole := index<0
 	center = -.57+.38*((seats.size()-1)*.5 if whole else float(index))
-	if garden:
+	if tour:
+		var seat: Array = seats[index]
+		driver.label.text = (Stories.LOAD if seat[2] else Stories.GUEST)[seat[0]][seat[1]]
+		driver.report.text = ("Freight agent" if seat[2] else "Guest")+"    •    "+g.service.TOWNS[seat[0]]
+	elif garden:
 		var coach = g.service.council.coach
 		driver.label.text = coach.TITLES[seats[0][1]]+"    /    Choose a passenger" if whole else Tickets.line(seats[index])
 		driver.report.text = "Last coach    →    "+coach.STOPS[seats[0][2]]

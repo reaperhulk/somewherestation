@@ -1,0 +1,14 @@
+extends RefCounted
+
+# Each workplace sends a guest and a custodian of its consignment.
+# They only meet in the coach if the player pairs their departures.
+const GUEST := [
+	["I forged the point we just crossed. I still lift my feet.", "My first horseshoe hangs on the school door. It’s crooked.", "I walked that span before it had a floor. Today I sat down.", "Last night I carried forty bags. Today someone took mine.", "I know my engine by the little catch in her bell.", "We used to settle accounts in eggs. I miss the eggs."],
+	["We wrote our names under the lid of the very first box.", "In July I take my lunch inside the ice house. Coat and all.", "We planted peas along the fence so the little ones could reach.", "Those peaches were on the tree when I set out for market.", "My mother’s beans came west sewn into the hem of her skirt.", "They let me turn the wheel when the first flour came through."],
+	["We laid the siding by day and played the dances at night.", "I work the moon with my left hand. My right is the wolf.", "Up in the gallery you can hear us all draw breath together.", "Mrs. Reed gave me one note. The song starts when I sing it.", "I’ve kept a room all winter. Even my trunk has a key.", "My father saw the play at last. He sat right by the aisle."]
+]
+const LOAD := [
+	["The long tongs are for the new smith. He’s shy of sparks.", "See the little star on the die? Every pupil strikes one.", "We packed a spare pin. The river took the first one we dropped.", "I wound the clocks together. Listen when we reach the hour.", "I wrapped the rods in my old apron to keep the grit off.", "The scales balance to a grain. Try that on a moving train."],
+	["The apple boxes have holes for air. That’s why you can smell them.", "Sawdust all round the ice. We’ll lose a finger’s breadth at most.", "I’ve been giving the seedlings sips out of my canteen.", "We lined the baskets with grass. Even a thumb can bruise a peach.", "There’s a map of each family’s garden inside the seed packets.", "The small sack goes to the baker who lent us his stone."],
+	["Count the gloves by thumbs. We nearly shipped a dozen lefts.", "The painted canyon comes in halves. Mind the river at the join.", "I took the oil out of every lamp before we left the stage.", "Turn to the last page. The children wrote that verse on the train.", "The queen’s crown travels in a hatbox inside the smallest trunk.", "We rolled the velvet round a pine pole to save it a crease."]
+]

@@ -188,6 +188,7 @@ func yield_for(line: int,early := false) -> Array:
 
 func arrive(s, train: String, notes: Array,early := false):
 	workshop_load = []
+	tour.aboard = []
 	coach.aboard = []
 	coach.lender = -1
 	var line := LINES.find(train)

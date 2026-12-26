@@ -41,6 +41,7 @@ var legacy := false
 # Per-town prefixes of the order book when the ninth work opened.
 # Orders are fulfilled in sequence. Later deliveries cannot move booked trains.
 var linked := [0,0,0]
+var aboard := []
 var queues := [[],[]]
 var cursor := [0,0]
 var runs := []
@@ -210,7 +211,12 @@ func hint(line: int) -> String:
 	return "Then "+ABBR[next(then,0)]+" or "+ABBR[next(then,1)]
 
 func arrive(c,line: int) -> bool:
+	aboard = []
 	if line not in choices(c): return false
+	for kind in 2:
+		if carries(cursor,kind,line):
+			var call: Array = queues[kind][cursor[kind]]
+			aboard.append([call[1],call[2],kind])
 	if plan:
 		if plan.front()==line: plan.pop_front()
 		else: plan.clear()

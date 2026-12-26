@@ -383,7 +383,10 @@ func launch():
 		add_key("W    "+wagon_title(),toggle_wagon)
 		wagon_button = buttons.get_child(-1)
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
-	if s.council.outings.boarded or s.council.coach.aboard:
+	if s.council.tour.aboard:
+		spring_seats = s.council.tour.aboard
+		add_key("P    Tour coach",visit_spring)
+	elif s.council.outings.boarded or s.council.coach.aboard:
 		spring_seats = s.council.coach.aboard if s.council.coach.aboard else s.council.outings.roster
 		add_key("P    Passengers",visit_spring)
 	if s.council.iron.unlocked(s.council,part) and s.register.entries[0].train==s.council.LINES[s.council.iron.sponsor(part)]:
