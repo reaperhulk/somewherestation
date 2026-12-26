@@ -120,7 +120,7 @@ func page(ui):
 		var planning := HBoxContainer.new()
 		ui.sheet.add_child(planning)
 		var title := "Edit nine works" if c.sites else "Plan nine works"
-		if c.built.size()==1: ui.button(planning,"P    Second work",guide.pair.open.bind(ui),ui.GREEN)
+		if c.built.size()==1: ui.button(planning,"P    Second work" if c.shift.future<0 else "P    Wagon %d planned"%(c.shift.future+1),guide.pair.open.bind(ui),ui.GREEN)
 		elif c.built.size()<3: title += "    /    Preview the tour and seasons"
 		ui.button(planning,title,planner.begin.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if c.built.size()>=3:

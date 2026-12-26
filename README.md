@@ -123,6 +123,18 @@ Use **1–4** to [review a draft](docs/two-works-accept.jpg) or **Esc** to keep 
 
 When the first work opens, the depot recalculates the second route from your actual stores. Press **P** in the [council](docs/two-works-council.jpg) while you have one work to [change the plan](docs/two-works-live.jpg). Choosing **1–4** here updates the workplace assignment and [depot suggestions](docs/two-works-ticket.jpg) immediately. You still decide when to depart. Taking a different train clears the remaining tickets. Changing the first building cancels its partnership plan.
 
+#### Reserve a wagon for your first home project
+
+On [Two works](docs/wagon-entry.jpg), press **F** to compare [eight timetables](docs/wagon-normal.jpg). Each row shows the second building’s town and the first building’s service destination. Read across to see the two founders’ wagons. Each runs two trains after work 2. The second line on each ticket says what you still need to build at home, assuming regular bills and no packing bonus.
+
+For example, with Red Bluff as home, ticket **1** builds twice in Cottonwood and leaves you short four hands after the Orchard Flyer. Ticket **8** builds in both neighbouring towns, sends the fruit reserve to Silver Bend and leaves you short one iron after the Cottonwood local.
+
+Choose **1–8** or click a ticket. In a home preview, [check the draft](docs/wagon-draft.jpg) before confirming. After work 1, **Council → P → F** lets you change the reservation. Changing the planned site or service destination cancels it. After work 2 opens, **Council → F** shows the [reserved wagon](docs/wagon-reserved.jpg). Press **D** to drive or **X** to cancel before loading.
+
+Press **R** on the comparison to [preview store runs](docs/wagon-store.jpg). A ticket always reserves the ordinary route. To spend a supply and open the company store, load the wagon, then press **R** in the founders’ shift before driving the second train.
+
+Run `godot --headless -s tests/first_wagon.gd -- --integration` to compare 384 forecasts with actual arrivals and test changes through a save and reload.
+
 Run `godot --headless -s tests/opening_pair.gd -- --integration` to check 96 combinations of home, first work, freight partner, second site and destination, including the projected supplies left after construction. The playthrough also tests a detour, switching plans, saving and resuming.
 
 #### Your first supply contract

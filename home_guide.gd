@@ -354,6 +354,7 @@ func page(ui):
 	ui.button(tools,"Six starts" if comparing else "Compare homes",back.bind(ui),ui.INK)
 	if ui.s.council.eligible(ui.s,town):
 		if pair.draft:
+			if pair.draft.size()==4: ui.label(ui.sheet,"After work 2    /    Wagon %d reserved    •    Council → F to change"%(pair.draft[3]+1),16,ui.GREEN,true)
 			ui.copy("Next    •    "+c.first.TITLES[target]+" serves "+c.NAMES[pair.draft[2]]+"    /    "+("Guild" if pair.draft[1]==target else "Co-op")+" in "+c.NAMES[pair.draft[1]]+". Only home is permanent.")
 		elif today: ui.copy("These tickets stay in Home trains until the lamps go up. A different run clears the plan. Your home stays fixed.")
 		else: ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")

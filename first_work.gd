@@ -23,7 +23,9 @@ func assign(c,town: int) -> bool:
 	if c.built.size() not in range(1,9) or town not in range(3) or town==c.built[0]: return false
 	if target!=town:
 		last = -1
-		if target>=0 and c.built.size()==1: c.opening.clear()
+		if target>=0 and c.built.size()==1:
+			c.opening.clear()
+			c.shift.future = -1
 	target = town
 	return true
 

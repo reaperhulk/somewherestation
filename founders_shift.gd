@@ -4,6 +4,7 @@ extends RefCounted
 # it, so a changed junction or an unrelated booking leaves the wagon waiting.
 var shop := preload("res://company_store.gd").new()
 var ticket := -1
+var future := -1
 var step := 0
 var deck := preload("res://wagon_deck.gd").new()
 

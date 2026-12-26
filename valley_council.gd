@@ -132,8 +132,13 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	report = name_for(town)+" opened"
 	opening.clear()
 	if sites: sites[built.size()] = town
+	var reserved: bool = built.size()==1 and goal()==town and shift.future>=0
 	built.append(town)
 	shift.clear()
+	if reserved:
+		shift.ticket = shift.future
+		report += "    •    Wagon reserved    /    "+NAMES[shift.next(self)]
+	shift.future = -1
 	peddler.clear()
 	if built.size()<9 and built.count(town)==2: report += "    •    Council → Peddler trains"
 	if built.size()<9 and built.count(town)==2 and plans.stage_line(town)>=0:
@@ -333,6 +338,7 @@ func prioritize(town: int):
 	if town not in options(): return
 	if goal()!=town:
 		bid_pin.clear()
+		shift.future = -1
 		partnership = []
 		opening.clear()
 		morning.clear()

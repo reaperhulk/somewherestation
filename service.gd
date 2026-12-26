@@ -870,6 +870,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.winter.preferred: data.set_value("station","winter_order",council.winter.preferred)
 		if council.contract: data.set_value("station","home_contract",[council.home,council.Contract.supplier(council),council.contract_round])
 		if council.morning: data.set_value("station","morning_trains",council.morning)
+		if council.shift.future>=0: data.set_value("station","first_wagon",[council.goal(),council.first.target,council.shift.future])
 		if council.partnership: data.set_value("station","opening_pair",council.partnership)
 		if council.opening: data.set_value("station","first_services",council.opening)
 		if council.home==1: data.set_value("station","market_rows",council.market.pack())
@@ -1315,6 +1316,9 @@ func try_restore(path: String) -> int:
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
 	council.first.restore(council,data.get_value("station","first_work",[]))
+	var wagon = data.get_value("station","first_wagon",[])
+	if council.built.size()==1 and council.first.active(council) and wagon is Array and wagon.size()==3 and wagon.all(func(n):return n is int):
+		if wagon[0]==council.goal() and wagon[1]==council.first.target and wagon[2] in [0,1]: council.shift.future = wagon[2]
 	if council.built.size()==9:
 		var pilots = data.get_value("station","tour_pilots",0)
 		if pilots is int and pilots in range(8): council.first.seals = pilots&~(1<<council.built[0])
