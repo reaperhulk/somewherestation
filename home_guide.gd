@@ -25,6 +25,7 @@ var winter_order := []
 var volunteer := -1
 var starts := []
 var comparing := false
+var proposed_load := -1
 
 func compare(ui):
 	contest.reviewing = false
@@ -248,7 +249,8 @@ func edit(ui,key: int):
 func trial(s,supplier := -1,with_prize := true):
 	var c = s.council.get_script().new()
 	c.home = town
-	if s.first_load>=0: c.stock = preload("res://first_load.gd").contents(s.first_load)
+	var cargo: int = proposed_load if proposed_load>=0 else s.first_load
+	if cargo>=0: c.stock = preload("res://first_load.gd").contents(cargo)
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
 	c.plans.copy_roads(s.council.plans)

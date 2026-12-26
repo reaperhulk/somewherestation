@@ -10,6 +10,9 @@ var coast := 0.
 var crate: Label
 var cue: Label
 var meter: ProgressBar
+var button: Button
+var sheet: GridContainer
+var lift := 0.
 
 static func contents(kind: int) -> Array:
 	if kind==TRADE: return [1,1,1]
@@ -28,6 +31,7 @@ static func offer(cab):
 	var stack = cab.buttons.get_parent()
 	stack.add_child(box)
 	stack.move_child(box,0)
+	cab.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	cab.offset_top -= 40
 	box.add_theme_constant_override("separation",16)
 	box.crate = ui.label(box,"",17,ui.HONEY,true)
@@ -42,6 +46,10 @@ static func offer(cab):
 	box.meter.add_theme_stylebox_override("fill",ui.box(ui.HONEY,5,0))
 	box.add_child(box.meter)
 	box.cue = ui.label(box,"",16,ui.CREAM)
+	if cab.speed==0. and cab.lever==cab.Lever.BRAKE:
+		box.button = ui.button(box,"B    Compare loads",box.compare.bind(cab))
+		box.button.custom_minimum_size.y = 32
+		box.button.focus_mode = Control.FOCUS_NONE
 	box.refresh(cab)
 
 func choice() -> int:
@@ -68,3 +76,59 @@ func deliver(s) -> String:
 	var note: String = "Saved for your railway    •    "+LABELS[s.first_load]
 	s.register.entries.front().notes.append(note)
 	return note
+
+func depart(cab):
+	if not button or not button.visible: return
+	if sheet and sheet.visible: compare(cab)
+	button.hide()
+
+func compare(cab):
+	if not button or not button.visible: return
+	if not sheet:
+		sheet = GridContainer.new()
+		sheet.columns = 5
+		sheet.add_theme_constant_override("h_separation",20)
+		var stack = get_parent()
+		stack.add_child(sheet)
+		stack.move_child(sheet,0)
+		fill(cab.game.desk)
+		sheet.hide()
+	if sheet.visible:
+		sheet.hide()
+		cab.offset_top += lift
+		button.text = "B    Compare loads"
+	else:
+		sheet.show()
+		lift = sheet.get_combined_minimum_size().y+8.
+		cab.offset_top -= lift
+		button.text = "B    Close"
+
+func fill(ui):
+	var c = ui.s.council
+	for title in ["Home","First workshop","What it unlocks","Keep "+LABELS[town],"Trade for one each"]:
+		ui.label(sheet,title,17,ui.HONEY,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var plan = ui.chapter.board.guide.get_script().new()
+	for base in 3:
+		plan.town = base
+		for target in 3:
+			if base==target: continue
+			plan.target = target
+			ui.label(sheet,c.NAMES[base],16,ui.CREAM)
+			ui.label(sheet,c.WORKS[target][0],16,ui.CREAM,true)
+			ui.label(sheet,c.first.PROMISE[target],16,ui.CREAM)
+			var counts := []
+			var outcomes := []
+			for kind in [town,TRADE]:
+				plan.proposed_load = kind
+				plan.route = plan.suggest(ui.s)
+				var trial = plan.rehearsal(ui.s)
+				var bill: Array = trial.price(target)
+				var left := 0
+				for i in 3: left += trial.stock[i]-bill[i]
+				counts.append(plan.route.size())
+				outcomes.append("%d trains    •    %d left"%[plan.route.size(),left])
+			for i in 2:
+				var faster: bool = counts[i]<counts[1-i]
+				ui.label(sheet,outcomes[i],16,ui.HONEY if faster else ui.CREAM,faster)
+	for text in ["After night train","Supply runs only","Gold saves a trip","Left = spare supplies","↑    Depart"]:
+		ui.label(sheet,text,15,ui.HONEY)

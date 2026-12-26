@@ -15,7 +15,20 @@ func freight(town: int,trade: bool):
 	assert(cab.first_load and cab.first_load.choice()==town and s.first_load<0)
 	print("First load ",town," remaining ",cab.target-cab.metres)
 	if not trade: await capture("first-cargo")
+	case_key(KEY_B)
+	assert(cab.first_load.sheet.visible and cab.first_load.sheet.get_child_count()==40)
+	assert(s.first_load<0 and not s.council.stock.max())
+	var sheet = cab.first_load.sheet
+	assert(sheet.get_combined_minimum_size().x<=1200)
+	var forecast := []
+	for i in 6: forecast.append(sheet.get_child(5*(i+1)+(4 if trade else 3)).text)
+	if not trade: await capture("first-compare")
+	if render and not trade: assert(root.get_visible_rect().encloses(cab.get_global_rect()))
+	cab.first_load.button.pressed.emit()
+	assert(not cab.first_load.sheet.visible)
+	case_key(KEY_B)
 	case_key(KEY_UP)
+	assert(not cab.first_load.sheet.visible and not cab.first_load.button.visible)
 	var exchanged := false
 	for tick in 1600:
 		if not game.driver: break
@@ -47,7 +60,17 @@ func freight(town: int,trade: bool):
 			assert(copy.try_restore(slot)==1 and copy.first_load<0)
 	assert(restored.first_load==s.first_load and restored.council.stock==[0,0,0])
 	var guide = ui.chapter.board.guide
+	var probe = guide.get_script().new()
 	for home in 3:
+		probe.town = home
+		for project in 3:
+			if home==project: continue
+			probe.target = project
+			probe.route = probe.suggest(restored)
+			var trial = probe.rehearsal(restored)
+			assert(not trial.missing(project).max())
+			var spares: int = trial.stock[0]+trial.stock[1]+trial.stock[2]-9
+			assert(forecast.pop_front()=="%d trains    •    %d left"%[probe.route.size(),spares])
 		guide.prepare(ui,home)
 		assert(guide.trial(s).stock==stock)
 	assert(not s.council.stock.max())

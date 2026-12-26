@@ -723,6 +723,7 @@ func set_lever(value: int):
 			if inspecting() and at_stage() and flags.bounce: flags.preview(false)
 			lesson_hold = false
 		elif value!=Lever.POWER or speed>0.: return
+	if first_load and value==Lever.POWER: first_load.depart(self)
 	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
 	if value==Lever.POWER:
 		if speed==0. and long_stop(): pass_flag()
@@ -836,6 +837,8 @@ func handle(event):
 			KEY_R:
 				if not event.is_command_or_control_pressed() and not event.alt_pressed: back_to_flag()
 			KEY_W: toggle_wagon()
+			KEY_B:
+				if first_load: first_load.compare(self)
 			KEY_P: visit_spring()
 			KEY_K: visit_clerk()
 			KEY_G: ride_stage()
