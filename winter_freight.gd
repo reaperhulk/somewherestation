@@ -365,6 +365,10 @@ func shared_hint(c,at: Array,pos: Array,cache: Dictionary,wanted := 0) -> Array:
 
 func arrive(c,line: int,notes: Array):
 	breakfast.arrive(c,line,notes)
+	if verse==3 and line==fiddle_line and not credit and supplied.size()<3:
+		if supplied.size()<2 or not plan or plan.front()!=line or step(tracks,line)!=goal:
+			credit = true
+			notes.append(c.NAMES[line]+"    •    The fiddler paid for a gold shunt.")
 	if job<0 or not plan or plan.front()!=line: return
 	notes.append(waybill(c).replace("\n","    •    "))
 	runs += 1
@@ -801,7 +805,7 @@ func page(ui):
 		if town not in supplied:
 			var extra := ""
 			if not supplied: extra = "    /    %d  ·  %d  ·  %d"%targets[town]+("    •    Triple local" if c.built.count(town)>=3 else "")
-			if not supplied and c.outings.relief_links(c,town): extra += "    •    Two home"
+			if not supplied and c.outings.relief_links(c,town): extra += "    •    Two home → "+["Swing","Seeds","Fiddle"][town]
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
 			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
 			if c.plans.school_town()==town and not credit: extra += "    •    Free shunt"
@@ -811,6 +815,7 @@ func page(ui):
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
 	if swing_line>=0: ui.button(links,"G    Porch swing"+("    ★" if swing_ready else ""),porch.bind(ui),ui.RED)
+	if fiddle_line>=0: ui.button(links,"G    Spring fiddle"+("    ★" if verse==3 else "    %d/3"%verse),stage.bind(ui),ui.RED)
 	if breakfast.seed_train>=0: ui.button(links,"G    "+breakfast.garden_label(c),breakfast.garden.bind(ui),ui.RED)
 	if c.plans.partner>=0 and not supplied:
 		ui.button(links,"W    Delivery order",ui.open.bind("clock_study"),ui.GREEN)
@@ -868,3 +873,20 @@ func porch(ui):
 	ui.game.leave_porch()
 	ui.game.reset_view()
 	preload("res://swing_dock.gd").new().build(ui)
+
+var fiddle_line := -1
+var verse := 0
+
+func restore_fiddle(c,data):
+	if not data is Array or data.size()!=2 or not data[0] is int or not data[1] is int: return
+	if data[0] not in [4,5] or data[1]<0 or data[1]>3 or not supplied or supplied.front()!=2: return
+	if not c.outings.relief_links(c,2)&(1<<(data[0]-4)): return
+	fiddle_line = data[0]
+	verse = data[1]
+
+func stage(ui):
+	if fiddle_line<0 or job>=0 or ui.game.moving: return
+	ui.close()
+	ui.game.leave_porch()
+	ui.game.reset_view()
+	preload("res://bell_duet.gd").new().build(ui)

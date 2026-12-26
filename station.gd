@@ -2312,8 +2312,8 @@ func night_train(ride := -1, ticket := -1):
 	special.begin(self,lines,ride,ticket)
 
 func _unhandled_input(event):
-	if swing_dock:
-		if not (event is InputEventKey and (event.meta_pressed or event.ctrl_pressed or event.alt_pressed)): swing_dock.handle(event)
+	if visit_dock:
+		if not (event is InputEventKey and (event.meta_pressed or event.ctrl_pressed or event.alt_pressed)): visit_dock.handle(event)
 		return
 	if apple_dock:
 		if not (event is InputEventKey and (event.meta_pressed or event.ctrl_pressed or event.alt_pressed)): apple_dock.handle(event)
@@ -2336,6 +2336,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
 		if desk.page=="winter" and event.keycode==KEY_G and not event.shift_pressed:
 			if service.council.winter.swing_line>=0: service.council.winter.porch(desk)
+			elif service.council.winter.fiddle_line>=0: service.council.winter.stage(desk)
 			else: service.council.winter.breakfast.garden(desk)
 			return
 		if pantry_dock and not event.shift_pressed:
@@ -4803,7 +4804,7 @@ func street_view():
 
 var reunion_box
 var pantry_dock
-var swing_dock
+var visit_dock
 var apple_dock
 var apple
 
@@ -4828,9 +4829,9 @@ func leave_pantry():
 		pantry_dock = null
 
 func put_away_box():
-	if swing_dock:
-		swing_dock.dismiss()
-		swing_dock = null
+	if visit_dock:
+		visit_dock.dismiss()
+		visit_dock = null
 	leave_pantry()
 	if not reunion_box: return
 	reunion_box.free()
@@ -5414,7 +5415,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
-	if swing_dock and not camera.global_transform.is_equal_approx(swing_dock.frame): put_away_box()
+	if visit_dock and not camera.global_transform.is_equal_approx(visit_dock.frame): put_away_box()
 	if apple_dock and not camera.global_transform.is_equal_approx(apple_dock.frame): leave_pantry()
 	if pantry_dock and not camera.global_transform.is_equal_approx(pantry_dock.frame): leave_pantry()
 	if reunion_box and not camera.global_transform.is_equal_approx(reunion_box.frame): put_away_box()
@@ -5494,7 +5495,7 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
-	if swing_dock: swing_dock.advance(delta)
+	if visit_dock: visit_dock.advance(delta)
 	if rosa:
 		rosa.advance(delta)
 		return
@@ -5535,7 +5536,7 @@ func _process(delta):
 	if flats:
 		flats.stand.advance(delta)
 		if camera.position.x>15.: flats.wind.pump.advance(delta)
-	if persist: porch_music.advance(self,delta)
+	if persist and not visit_dock: porch_music.advance(self,delta)
 	if print_song and (homework_at()!=print_site or not porch_music.playing or porch_music.stream!=print_song or porch_music.unavailable(self)):
 		stop_print_song()
 		if desk.page=="": desk.update()

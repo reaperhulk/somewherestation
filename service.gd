@@ -463,6 +463,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		if tree.watered and passenger in range(3) and freight in range(3) and council.orders.corridor(council,passenger,freight)==tree.garden_train():
 			tickets += 2
 			if receipt!=null: receipt["Apple blossoms"] = 2
+		if council.winter.verse==3 and council.winter.supplied.size()==3 and passenger==2 and freight==council.winter.fiddle_line-4:
+			tickets += 3
+			if receipt!=null: receipt["Fiddle concert"] = 3
 		var fee := council.winter.fee(passenger,freight)
 		tickets += fee
 		if fee and receipt!=null: receipt["Winter freight"] = fee
@@ -951,6 +954,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","winter_freight",council.winter.pack())
 			var meal = council.winter.breakfast
 			if council.winter.swing_line>=0: data.set_value("station","porch_swing",[council.winter.swing_line,council.winter.swing_ready])
+			if council.winter.fiddle_line>=0: data.set_value("station","spring_fiddle",[council.winter.fiddle_line,council.winter.verse])
 			if meal.seed_train>=0: data.set_value("station","apple_fence",[meal.seed_train,meal.plot,meal.watered])
 			if meal.packed>=0 or meal.gifts: data.set_value("station","school_breakfast",[meal.gifts,meal.packed])
 			var tin: Array = council.winter.tin.pack()
@@ -1413,6 +1417,7 @@ func try_restore(path: String) -> int:
 	council.winter.restore_crews(council,winter_data)
 	council.winter.breakfast.restore(council.winter,data.get_value("station","school_breakfast",[]))
 	council.winter.restore_swing(council,data.get_value("station","porch_swing",[]))
+	council.winter.restore_fiddle(council,data.get_value("station","spring_fiddle",[]))
 	council.winter.breakfast.restore_tree(council,data.get_value("station","apple_fence",[]))
 	council.winter.restore_roster(data.get_value("station","builder_roster",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))

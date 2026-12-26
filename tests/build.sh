@@ -188,6 +188,7 @@ run_suite relief_coach "Relief coach" -- --integration
 run_suite two_home "Two home" -- --integration
 run_suite apple_fence "Apple fence" -- --integration
 run_suite swing Swing -- --integration
+run_suite fiddle Fiddle -- --integration
 run_suite spring_thanks "Spring thanks" -- --integration
 run_suite store_stage "Store stage" -- --integration
 run_suite overland_coach "Overland coach" -- --integration

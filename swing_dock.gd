@@ -24,7 +24,7 @@ func build(ui):
 	game.distance = 2.87
 	game.update_view()
 	frame = game.camera.global_transform
-	game.swing_dock = self
+	game.visit_dock = self
 	dock = ui.controls.get_node("StationDock")
 	dock.hide()
 	ui.controls.add_child(self)

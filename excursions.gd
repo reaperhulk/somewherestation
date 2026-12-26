@@ -731,6 +731,9 @@ func arrive(c,line: int,notes: Array):
 		notes.append(c.NAMES[lender]+" builders    •    Thank-you train for "+c.winter.REWARDS[host].to_lower())
 	elif relief_base>=0:
 		notes.append(c.NAMES[relief_base]+" relief coach    •    All three groups aboard")
+		if relief_base==2 and relief_stops.count(2)==2 and c.winter.fiddle_line<0:
+			c.winter.fiddle_line = line
+			notes.append("Silver Bend    •    The fiddler is back. Winter freight → G to play the bells for "+c.NAMES[line]+".")
 		if relief_base==0 and relief_stops.count(0)==2 and c.winter.swing_line<0:
 			c.winter.swing_line = line
 			notes.append("Red Bluff    •    The porch swing is up. Winter freight → G to teach the "+c.NAMES[line]+" crew to brake.")

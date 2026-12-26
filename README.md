@@ -1616,6 +1616,14 @@ Look for **Two home** on the [first winter delivery](docs/two-winter.jpg). Only 
 
 For example, build six works in Cottonwood and three in Red Bluff, relay between them and supply Cottonwood first. On the [Canyon picnic](docs/two-outing.jpg), take the Valley Limited with [two groups going home](docs/two-coach.jpg). Press **P** then **2** to [hear from the middle window](docs/two-talk.jpg). The picnic takes seven trains instead of eight. Run `godot --headless -s tests/two_home.gd -- --integration` to check that ride, the old eight-train booking, save recovery and all 64 Red Bluff building orders with qualified pilots.
 
+**Silver Bend’s spring fiddle**. Supply Silver Bend first and bring two parties home on a relay relief coach. The third party needs a seat to Red Bluff on Canyon Mail or to Cottonwood on Orchard Flyer. The train you choose gets its own tune and keeps the reward.
+
+Between winter jobs, open [Winter freight](docs/fiddle-offer.jpg) and press **G**. Watch the [three bells](docs/fiddle-song.jpg) at the footlights. When they stop, repeat the notes with **1**, **2** and **3** or click the bells. A star marks each note even with the sound off. **Space** repeats the phrase. Take your time. Each finished verse is saved. **Return** leaves the stage.
+
+After three verses, [play along with the fiddler](docs/fiddle-earned.jpg). Each arrival on that train refills one gold shunt if you’ve spent yours. Use it to move a wagon without running another train. Once all three towns have supplies, the same train earns a $3 concert premium on ordinary bookings carrying passengers to Silver Bend and freight to the other end of the line.
+
+Run `godot --headless -s tests/fiddle.gd -- --integration` to check both tunes, replay, save recovery, shunts and all nine booking pairs on each route.
+
 **Red Bluff’s porch swing**. Supply Red Bluff first and take two groups home to Red Bluff with one going to the other end of an earned relay. The first crew to do it hangs a swing on the depot porch. This determines which line can learn to brake, either the Valley Limited or Canyon Mail.
 
 Between deliveries open [Winter freight](docs/swing-offer.jpg) and press **G**. Click the [seat](docs/swing-porch.jpg) or press **Space** to start. Each time it swings toward you and the [button turns gold](docs/swing-push.jpg), give it another push. Three good pushes in one visit [train the crew](docs/swing-gold.jpg) permanently. Mistimed pushes cost nothing. Press **Return** to leave.

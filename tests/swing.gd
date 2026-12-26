@@ -40,7 +40,7 @@ func trip(line: int):
 	ui.open("winter")
 	await shot("swing-offer")
 	case_key(KEY_G)
-	var dock = game.swing_dock
+	var dock = game.visit_dock
 	assert(dock and not game.bluff.open)
 	await capture("swing-porch")
 	case_key(KEY_SPACE)
@@ -64,7 +64,7 @@ func trip(line: int):
 	for tick in 28: game._process(.025)
 	await capture("swing-gold")
 	case_key(KEY_ENTER)
-	assert(not game.swing_dock and game.bluff.swing.angle==0.)
+	assert(not game.visit_dock and game.bluff.swing.angle==0.)
 	ui.chapter.board.choose(ui,line)
 	var cab = game.driver
 	for i in 500:
