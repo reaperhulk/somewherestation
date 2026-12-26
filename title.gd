@@ -6,6 +6,7 @@ var game
 var column := VBoxContainer.new()
 var drive_button: Button
 var music_button: Button
+var ranch_button: Button
 var start_button: Button
 var notes_button: Button
 var story_button: Button
@@ -59,7 +60,7 @@ func show_cover():
 	rule()
 	var title: Label = desk.label(column,"Somewhere\nStation",60,desk.CREAM,true)
 	title.add_theme_constant_override("line_spacing",-9)
-	var detail := "Choose your first train. Take Marta’s stakes or save room for a passenger at Stage road."
+	var detail := "Choose two towns. At the first stop, take the goods or save room for a passenger."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
 		if s.makers.number:
@@ -129,16 +130,21 @@ func show_cover():
 	var action := "Begin your first day" if fresh else "Continue railway"
 	if game.unreadable: action = "Start a new railway"
 	drive_button = null
+	column.add_theme_constant_override("separation",8 if desk.fresh_departure() else 12)
 	if desk.fresh_departure():
 		drive_button = desk.button(column,"Marta & Tomás    /    Fence posts",drive_first,desk.RED)
-		drive_button.custom_minimum_size.y = 56
+		drive_button.custom_minimum_size.y = 52
 		drive_button.add_theme_font_size_override("font_size",19)
 		music_button = desk.button(column,"Marta & Mr. Bell    /    Sheet music",drive_first.bind(2),desk.GREEN)
-		music_button.custom_minimum_size.y = 56
+		music_button.custom_minimum_size.y = 52
 		music_button.add_theme_font_size_override("font_size",19)
+		ranch_button = desk.button(column,"Tomás & Mr. Bell    /    Orchard Flyer",drive_first.bind(2,1),"73472f")
+		ranch_button.custom_minimum_size.y = 52
+		ranch_button.add_theme_font_size_override("font_size",19)
+		ranch_button.tooltip_text = "Link Cottonwood and Silver Bend to run the Orchard Flyer early from any home."
 		action = "Plan my own train"
 	start_button = desk.button(column,action,enter_station.bind(not fresh),"23534d" if drive_button else desk.RED)
-	start_button.custom_minimum_size.y = 56
+	start_button.custom_minimum_size.y = 52
 	start_button.add_theme_font_size_override("font_size",19)
 	notes_button = null
 	story_button = null
@@ -190,12 +196,12 @@ func return_to_cover():
 	elif drive_button: drive_button.grab_focus()
 	else: start_button.grab_focus()
 
-func drive_first(freight := 1):
+func drive_first(freight := 1, passenger := 0):
 	if desk.page!="cover" or not desk.fresh_departure(): return
 	desk.chapter.enabled = true
 	enter_station()
-	preload("res://planner.gd").reserve_plan(desk,freight,-1,false)
-	if game.service.manifest==[0,freight]: game.drive(false,false,game.Driving.Lesson.FIRST)
+	preload("res://planner.gd").reserve_plan(desk,3*passenger+freight,-1,false)
+	if game.service.manifest==[passenger,freight]: game.drive(false,false,game.Driving.Lesson.FIRST)
 
 func enter_station(continue_campaign := false):
 	if continue_campaign: desk.chapter.enabled = true

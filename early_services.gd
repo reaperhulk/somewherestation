@@ -19,11 +19,14 @@ const CLOSED := ["Build the store","Finish the schoolhouse","Build the bandstand
 static func active(s) -> bool:
 	return s.level<4 and not s.celebrated and (not s is Dictionary or s.has("council")) and s.council.home>=0
 
+static func has_flyer(s,home: int) -> bool:
+	return home==1 or (home>=0 and s.council.plans.links&1 and preload("res://flag_stops.gd").ranch(s))
+
 static func flyer(s) -> bool:
-	return s.done==7 and 1 in s.manifest and 2 in s.manifest and active(s) and s.council.home==1 and s.stamps[1]>=2 and s.stamps[2]>=1 and s.parcels.handcar<0 and s.album.selected<0 and s.district.pledge<0
+	return s.done==7 and 1 in s.manifest and 2 in s.manifest and active(s) and has_flyer(s,s.council.home) and s.stamps[1]>=2 and s.stamps[2]>=1 and s.parcels.handcar<0 and s.album.selected<0 and s.district.pledge<0
 
 static func platform(s,line: int,home: int) -> String:
-	if line==5 and home!=1: return "After the night train"
+	if line==5 and not has_flyer(s,home): return "After the night train"
 	var open := [s.level>=2,s.stamps[1]>=2,s.stamps[2]>=1]
 	for i in 3:
 		if s.council.MASK[line]&(1<<i) and not open[i]: return CLOSED[i]

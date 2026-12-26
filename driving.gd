@@ -121,6 +121,7 @@ var parcel_town := 0
 var rehearsal := false
 var assist := false
 var guided := false
+var ranch_first := false
 var band_first := false
 var lesson_hold := false
 var lookout: Button
@@ -389,6 +390,7 @@ func launch():
 		rider = buttons.get_child(-1)
 	if not line and calls:
 		flags.calls = calls
+		ranch_first = guided and calls.front().index==3
 		band_first = guided and calls.back().index==6
 		if flags.second_bay or (rehearsal and game.service.day==3 and Flags.sponsor(game.service)>=0):
 			game.service.relief = 3 if flags.second_bay else 1<<calls[0].side
@@ -1153,7 +1155,7 @@ func unload(result: String):
 func first_offers(show_both: bool):
 	var brake: Button = buttons.get_child(2)
 	if show_both==(brake.icon!=null): return
-	brake.icon = preload("res://art/stake_road.jpg") if show_both else null
+	brake.icon = (preload("res://art/stock_pen.jpg") if ranch_first else preload("res://art/stake_road.jpg")) if show_both else null
 	pass_button.icon = (preload("res://art/route-band-invitation.jpg") if band_first else preload("res://art/stock_pen.jpg")) if show_both else null
 	for b in [brake,pass_button]:
 		b.add_theme_constant_override("icon_max_width",108)
@@ -1162,6 +1164,7 @@ func first_offers(show_both: bool):
 	offset_top = -214 if show_both else -159
 
 func lesson():
+	var goods := "posts" if ranch_first else "stakes"
 	var guest := "Mr. Bell" if band_first else "Tomás"
 	var site := "bandstand" if band_first else "corral"
 	var stop := "Silver Bend" if band_first else "Cottonwood"
@@ -1180,15 +1183,15 @@ func lesson():
 		var wagon: bool = flags.calls.front().side==0
 		pass_button.disabled = not lesson_hold
 		pass_button.text = "2    Go on to "+guest if wagon else "2    Skip pickup"
-		label.text = "Brake for Marta’s stakes or go on to "+guest if wagon else "Brake for "+guest+" to finish the "+site
+		label.text = "Brake for the "+goods+" or go on to "+guest if wagon else "Brake for "+guest+" to finish the "+site
 	elif stopped:
-		label.text = ("Stakes aboard" if flags.transfer==0 else guest+" aboard")+"    /    ↑ Power to head home"
+		label.text = (goods.capitalize()+" aboard" if flags.transfer in [0,3] else guest+" aboard")+"    /    ↑ Power to head home"
 		pass_button.disabled = false
 	else:
 		label.text = "Depot    /    Brake on gold for a $%d tip"%tip
 	if inspecting():
-		label.text = promise if at_stage() else "Marta’s road • Two pickups on later Red Bluff locals"
-		report.text = "Click "+guest+" or press Space" if at_stage() else "Click the stakes or press Space"
+		label.text = promise if at_stage() else "Corral • Two pickups on later Cottonwood locals" if ranch_first else "Marta’s road • Two pickups on later Red Bluff locals"
+		report.text = "Click "+guest+" or press Space" if at_stage() else "Click the "+goods+" or press Space"
 	elif lesson_hold: report.text = "Paused on gold    •    Space to brake"
 	elif lever==Lever.POWER: report.text = "Train will pause on gold"
 	elif not stopped: report.text = "Braking…"
@@ -1197,15 +1200,15 @@ func lesson():
 	if compare:
 		label.text = "Room for one pickup    /    The town you help lends a second bay on later trips"
 		report.text = "Paused on gold    •    V to look ahead"
-		buttons.get_child(2).text = "Space    Take the stakes\nMarta marks the road\nTwo pickups on Red Bluff locals"
+		buttons.get_child(2).text = "Space    Take the posts\nHelp finish the corral\nTwo pickups on Cottonwood locals" if ranch_first else "Space    Take the stakes\nMarta marks the road\nTwo pickups on Red Bluff locals"
 		pass_button.text = "2    Drive to "+guest+"\nHelp finish the "+site+"\nTwo pickups on "+stop+" locals"
 	if scouting:
 		label.text = promise
-		report.text = "Click "+guest+" or press Space to leave the stakes"
+		report.text = "Click "+guest+" or press Space to leave the "+goods
 		pass_button.text = "2    Drive there"
 	elif signalled:
 		label.text = guest+" heard you    /    Crew stopping at Stage road"
-		report.text = "Stakes left at the wagon"
+		report.text = goods.capitalize()+" left at the wagon"
 
 func instruments():
 	if shuttle_strip: shuttle_strip.update_position()

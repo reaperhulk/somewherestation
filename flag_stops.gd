@@ -2,7 +2,7 @@ extends RefCounted
 
 # At the goods landing a wagon can supply the booked passengers.
 # At the stage road the waiting party can join the booked freight.
-# The day-one split between Marta and Tomás leaves a dated waybill.
+# The day-one split between two towns leaves a dated waybill.
 # The first town to finish lends a second bay to its own passenger local.
 const PLACES := ["Wagon landing","Stage road"]
 const DISTANCES := [24.,43.]
@@ -15,23 +15,34 @@ var earned_stage := false
 var express := -1
 var hub := -1
 
+# Reconstruct the ranch train from either half of its split waybill.
+static func ranch(s) -> bool:
+	var book = s.charter
+	return (book.dates[3]==1 and book.early_freight[6]==1) or (book.dates[6]==1 and book.stage_guests&64 and s.seats.days[3]==1)
+
 static func sponsor(s) -> int:
 	if s.celebrated: return -1
 	var book = s.charter
+	if ranch(s): return 1 if book.dates[3]==1 else 2
 	if book.dates[0]==1 and (book.early_freight[3]==1 or book.early_freight[6]==1): return 0
 	if book.dates[6]==1 and book.stage_guests&64 and s.seats.days[0]==1: return 2
 	if book.dates[3]==1 and book.stage_guests&8: return 1
 	return -1
 
-# The first train always carries surveyors. The other ticket determines
-# which return closes the split waybill and which town is still waiting.
+# The first freight determines which passenger is waiting at Stage road.
 static func music(s) -> bool:
 	return s.charter.early_freight[6]==1 or sponsor(s)==2
 
 static func opening_keys(s) -> Array:
-	var a := sponsor(s)
-	if music(s): return [7 if a==0 else 3,6]
-	return [5+a,3]
+	return tickets(sponsor(s),music(s),ranch(s))
+
+# Complete the waiting order with a third town or reverse the original train.
+static func tickets(a: int,sheet_music: bool,from_ranch: bool) -> Array:
+	var passenger := 1 if from_ranch else 0
+	var freight := 2 if sheet_music or a==2 else 1
+	var third := 3-passenger-freight
+	var shared := freight*3+third if a==passenger else third*3+passenger
+	return [shared,freight*3+passenger]
 
 static func last_road(s) -> bool:
 	var first := sponsor(s)
@@ -62,7 +73,8 @@ static func unfinished(s) -> Array:
 	if trip.train!="local" or trip.day!=s.day-1 or trip.day<2 or trip.pair[0]==trip.pair[1]: return []
 	if trip.day==2:
 		if trip.pair[0]*3+trip.pair[1] not in opening_keys(s): return []
-		if s.relief!=(2 if sponsor(s)==0 else 1): return []
+		var passenger := 1 if ranch(s) else 0
+		if s.relief!=(2 if sponsor(s)==passenger else 1): return []
 	elif s.relief!=3: return []
 	var orders := []
 	for side in 2:
@@ -119,6 +131,8 @@ func award_road(s,trip: Dictionary):
 	var previous: int = plans.links
 	var old_stage: int = plans.double_stage
 	plans.read_waybills(s.charter)
+	if plans.links&1 and not previous&1 and ranch(s):
+		trip.notes.append("Orchard Flyer    •    Any home can run it early with the schoolhouse and bandstand.")
 	if plans.express_to==town and plans.links!=previous:
 		express = plans.express_from
 		trip.notes.append("Express stage    •    "+s.TOWNS[express]+" sends 2 "+s.council.GOODS[express]+" to the "+s.TOWNS[town]+" local during construction. Two works double the load.")
@@ -206,11 +220,15 @@ func waiting_guest(luggage, i: int):
 
 # The assistant stays at the goods landing when the stakes leave.
 # The striped staff matches the survey crew's rod on the ridge.
-func survey_hand(post):
+func wagon_hand(post,rancher: bool):
 	hand = Model.new()
 	post.add_child(hand)
 	hand.position = Vector3(-.045,.34,.478)
 	hand.rotation.y = -2.09
+	if rancher:
+		hand.rancher(Vector3.ZERO,hand_arms)
+		hand.finish(true)
+		return
 	hand.figure(Vector3.ZERO,"306465","be7833","a86945",1.06,false,"30241d",hand_arms,true)
 	hand.tailor(Vector3.ZERO,1.06,"30241d",-1)
 	for i in 4:
@@ -270,7 +288,7 @@ func install(game,guided := false):
 		if delivery:
 			# The flag stop uses the same leading truck as the depot ramp.
 			wagon = post
-			if guided: survey_hand(post)
+			if guided: wagon_hand(post,call.index==3)
 			luggage.packing = luggage.style_for(call.load)
 			var cargo: Vector3 = Vector3.UP*(.28+luggage.DECK)
 			luggage.load_parts(Vector3.UP*.28 if second_bay else cargo,call.load)

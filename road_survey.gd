@@ -13,10 +13,11 @@ var title: Font
 
 # The pin records a destination within one of three service types.
 # Each value is the actual sequence of passenger/freight ticket keys.
-static func opening(a: int,music := false) -> Dictionary:
+static func opening(a: int,music := false,ranch := false) -> Dictionary:
 	var result := {}
-	var return_key := 6 if music or a==2 else 3
-	var third := (7 if a==0 else 3) if return_key==6 else 5+a
+	var keys := Flags.tickets(a,music,ranch)
+	var third: int = keys[0]
+	var return_key: int = keys[1]
 	for b in 3:
 		if b==a: continue
 		var other: int = 3-a-b
@@ -62,7 +63,7 @@ static func paths(s,routes: Array) -> Dictionary:
 	return result
 
 static func options(ui) -> Dictionary:
-	if ui.chapter.crossroads(): return opening(Flags.sponsor(ui.s),Flags.music(ui.s))
+	if ui.chapter.crossroads(): return opening(Flags.sponsor(ui.s),Flags.music(ui.s),Flags.ranch(ui.s))
 	return paths(ui.s,ui.chapter.bay_routes())
 
 static func pinned(ui) -> int:
@@ -135,14 +136,18 @@ static func page(ui):
 			supply = s.TOWNS[b]+" local    +2 "+s.council.GOODS[picture.first]
 			spring = "Spring via "+s.council.NAMES[5-b]
 			night = "One way at night    +$6–8"
+		var flyer: bool = Flags.ranch(s) and (hub or picture.first+b==3)
+		if flyer:
+			winter = ("Winter ×3" if hub else "Winter ×1")+"  •  Early Flyer"
+			card.tooltip_text += "\nRun the Orchard Flyer from any home once the schoolhouse and bandstand open."
 		picture.caption(ui,Vector2(216,12),str(i+1)+"    "+label,18,true)
 		picture.caption(ui,Vector2(216,38),supply,15)
-		picture.caption(ui,Vector2(216,59),winter,15)
+		picture.caption(ui,Vector2(216,59),winter,14 if flyer else 15,flyer)
 		picture.caption(ui,Vector2(216,80),spring if express else spring+" in spring",14)
 		picture.caption(ui,Vector2(216,101),night,14)
 		var subtitle := "%d trip"%stops.size()+("s" if stops.size()>1 else "")
 		if early:
-			var project: String = ui.chapter.Booking.WORK[picture.first][1] if express else ("Corral" if Flags.music(s) else "Bandstand")
+			var project: String = ui.chapter.Booking.WORK[picture.first][1] if express else ("Canyon road" if Flags.ranch(s) else "Corral" if Flags.music(s) else "Bandstand")
 			subtitle += "    /    "+project+" today"
 		else: subtitle += "    /    "+" → ".join(stops)
 		picture.caption(ui,Vector2(14,131 if early else 137),("Signed    •    " if id==s.council.plans.trained_road and selected else "Pinned    •    " if selected else "")+subtitle,15,true)

@@ -233,9 +233,15 @@ func first_routes(town: int):
 	var music := Flags.music(s)
 	var other: String = s.TOWNS[(2 if music else 1) if town==0 else 0]
 	var third := "Cottonwood" if music else "Silver Bend"
+	var waiting := ("bandstand" if music else "corral") if town==0 else "canyon road"
+	var ranch := Flags.ranch(s)
+	if ranch:
+		other = s.TOWNS[3-town]
+		third = "Red Bluff"
+		waiting = "bandstand" if town==1 else "corral"
 	var local: String = s.TOWNS[town]
 	ui.heading("Day two    /    Where will the stage run?")
-	ui.copy("Both trains finish the "+(("bandstand" if music else "corral") if town==0 else "canyon road")+". Stop at the flag to finish a second project. That project decides which roads you can build.").custom_minimum_size.x = 810
+	ui.copy("Both trains finish the "+waiting+". Stop at the flag to finish a second project. That project decides which roads you can build.").custom_minimum_size.x = 810
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",14)
 	ui.sheet.add_child(row)
@@ -249,12 +255,13 @@ func first_routes(town: int):
 		var image := TextureRect.new()
 		col.add_child(image)
 		image.texture = [preload("res://art/route-neighbors-home-0.jpg"),preload("res://art/route-neighbors-home-1.jpg"),preload("res://art/route-band-invitation.jpg")][town if express else 2]
-		if music and not express: image.texture = preload("res://art/stock_pen.jpg")
+		if ranch and not express: image.texture = preload("res://art/stake_road.jpg")
+		elif music and not express: image.texture = preload("res://art/stock_pen.jpg")
 		if music: image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		if town==2 and express: image.texture = preload("res://art/route-fountain.jpg")
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.custom_minimum_size.y = 174
-		var project: String = Booking.WORK[town][1] if express else ("Corral" if music else "Bandstand")
+		var project: String = Booking.WORK[town][1] if express else ("Canyon road" if ranch else "Corral" if music else "Bandstand")
 		ui.label(col,project+"    /    "+("Express stage" if express else "Four road plans"),19,ui.RED,true)
 		var note: String
 		if express:
@@ -267,7 +274,8 @@ func first_routes(town: int):
 		var call: Dictionary = Flags.offers(s,[ticket/3,ticket%3]).front()
 		var mark := "◆    " if Survey.pinned(ui)==ticket else ""
 		ui.button(col,mark+"%d    Drive    /    $%d\nBrake for "%[i+1,s.pair_quote(ticket/3,ticket%3)]+call.load,book_bay.bind(i),ui.GREEN if not express else "73472f")
-	ui.copy("Press 2 aboard for a crew stop. Tomorrow, press Shift 1 in Town projects to choose the road.")
+	if ranch: ui.copy("Link Cottonwood and Silver Bend for the early Flyer from any home. Build the schoolhouse and bandstand first. Press 2 aboard for a crew stop.").custom_minimum_size.x = 810
+	else: ui.copy("Press 2 aboard for a crew stop. Tomorrow, press Shift 1 in Town projects to choose the road.")
 	Survey.footer(ui)
 
 # Match the two tickets on the desk when neither has been displaced by a town priority.

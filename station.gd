@@ -5393,7 +5393,7 @@ func _process(delta):
 				show_first_site(first_visit)
 				var change := "Marta marked the canyon road" if first_visit==0 else "Tomás built the corral"
 				var next := "4   Take Tomás home" if first_visit==0 else "4   Bring Marta her stakes"
-				if service.register.entries[0].pair==[0,2]:
+				if service.register.entries[0].pair in [[0,2],[1,2]]:
 					if first_visit==2: change = "Mr. Bell opened the bandstand"
 					next = "Shift 1    Compare roads"
 				if not desk.neighbors_button.visible: desk.instruction.text = change+"    /    "+next

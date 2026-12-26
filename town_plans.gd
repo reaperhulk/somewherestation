@@ -45,7 +45,7 @@ func school_town() -> int:
 static func express_offer(book) -> int:
 	for a in 3:
 		if book.dates[3*a]!=1 or book.dates[3*a+1]!=2: continue
-		if book.dates[0]==-2 or (a==0 and (book.dates[3]==-2 or book.dates[6]==-2)): return a
+		if -2 in [book.dates[0],book.dates[3],book.dates[6]]: return a
 	return -1
 
 func read_waybills(book):

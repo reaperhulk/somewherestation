@@ -16,7 +16,11 @@ Choose [**Marta & Tomás**](docs/first-drive-choice.jpg) to leave with Marta’s
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
-Or start with [**Marta & Mr. Bell**](docs/music-start.jpg). The sheet music rides with you. [Take the stakes](docs/music-choice.jpg) to give Red Bluff the spare bay, or press **V**, then **Space** to [pick up Mr. Bell](docs/music-lookout.jpg). The band opens [Silver Bend’s bandstand](docs/music-arrive.jpg) on day one and lends its passenger locals a second bay. Both starts leave the unserved town waiting for its other half.
+Or start with [**Marta & Mr. Bell**](docs/music-start.jpg). The sheet music rides with you. [Take the stakes](docs/music-choice.jpg) to give Red Bluff the spare bay, or press **V**, then **Space** to [pick up Mr. Bell](docs/music-lookout.jpg). The band opens [Silver Bend’s bandstand](docs/music-arrive.jpg) on day one and lends its passenger locals a second bay.
+
+Choose **Tomás & Mr. Bell** to [start with the ranch hands and sheet music](docs/ranch-choice.jpg). Press **Space** for the fence posts to finish Cottonwood’s corral, or **V** then **Space** to open Silver Bend’s bandstand. [On day two](docs/ranch-fork.jpg), bringing Red Bluff into the trade opens four road plans. Sending the train back the other way gives your first town an express stage.
+
+Look for **Early Flyer** on the [road map](docs/ranch-roads.jpg). Connect Cottonwood and Silver Bend, finish the schoolhouse and bandstand, then choose any railway home. Even with [Silver Bend as home](docs/ranch-flyer.jpg), **6** on the home board now sends one train to both towns before the night service opens. Cottonwood still gets this train with any opening once both platforms are ready.
 
 ### Day two    /    Compare roads
 

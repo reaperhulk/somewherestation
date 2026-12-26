@@ -50,6 +50,7 @@ run_suite opening_roads "Opening roads" -- --integration
 run_suite freight_school "Freight school" -- --integration
 run_suite spring_survey "Spring survey" -- --integration
 run_suite music_opening "Music opening" -- --integration
+run_suite ranch_opening "Ranch opening" -- --integration
 run_suite stage_stop "Stage stop" -- --integration
 run_suite overland "Overland" -- --integration
 run_suite stage_drive "Stage drive" -- --integration

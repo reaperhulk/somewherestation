@@ -1,16 +1,18 @@
 extends "res://tests/opening_roads.gd"
 
-func alternate(a: int):
+func alternate(a: int,ranch := false):
 	var s := Service.new()
 	var flags := Flags.new()
-	flags.calls = Flags.offers(s,[0,2]).slice(a/2)
-	assert(s.book_pair(0,2) and s.serve(2) and s.dispatch()>0 and flags.collect(s))
+	var passenger := 1 if ranch else 0
+	flags.calls = Flags.offers(s,[passenger,2]).slice(int(a==2))
+	assert(s.book_pair(passenger,2) and s.serve(2) and s.dispatch()>0 and flags.collect(s))
 	assert(Flags.sponsor(s)==a)
 	return reload_game(s)
 
-func verify_music(a: int):
-	for key in ([7,6] if not a else [3,6]):
-		var missed = alternate(a)
+func verify_music(a: int,ranch := false):
+	var tickets := ([6,7] if a==1 else [1,7]) if ranch else ([7,6] if not a else [3,6])
+	for key in tickets:
+		var missed = alternate(a,ranch)
 		var calls: Array = Flags.offers(missed,[key/3,key%3])
 		assert(calls.size()==1 and missed.book_pair(key/3,key%3) and missed.serve(2) and missed.dispatch()>0)
 		missed.relief = 1<<calls[0].side
@@ -19,10 +21,10 @@ func verify_music(a: int):
 		var rescue := Flags.new()
 		rescue.calls = calls
 		assert(rescue.collect(missed) and not missed.relief)
-	var choices := Survey.opening(a,true)
+	var choices := Survey.opening(a,true,ranch)
 	assert(choices.size()==6)
 	for id in choices:
-		var s = alternate(a)
+		var s = alternate(a,ranch)
 		s.council.plans.road_pin = id
 		var legs: Array = choices[id].duplicate()
 		while legs:
@@ -41,7 +43,10 @@ func verify_music(a: int):
 			assert(s.book_pair(ticket/3,ticket%3) and s.serve(2) and s.dispatch()>0)
 			assert(flags.collect(s))
 			if flags.second_bay: assert(flags.collect(s))
-		var plans = reload_game(s).council.plans
+		s = reload_game(s)
+		var plans = s.council.plans
+		for home in 3:
+			assert(preload("res://early_services.gd").has_flyer(s,home)==(home==1 or (ranch and plans.links&1)))
 		assert(plans.road_pin<0 and "Pinned route complete" in str(s.register.entries[0].notes))
 		if id>=6: assert(plans.express_from==a and plans.express_to==id%3)
 		elif id>=3: assert(plans.double_stage==(1<<(3-a-id%3)))
