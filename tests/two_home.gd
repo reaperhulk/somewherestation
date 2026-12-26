@@ -32,6 +32,53 @@ func compare():
 	print("Two home ",shorter," shorter ",longer," longer of ",count)
 	assert(shorter>0 and not longer)
 
+func conversation(cab):
+	var view = cab.spring_view
+	assert(view.voices==[0,1,2] and view.carvings.size()==3)
+	var film := render and "--film" in OS.get_cmdline_user_args()
+	for guest in 3:
+		var previous: Array = view.angles.duplicate()
+		case_key(KEY_1+guest)
+		assert(view.angles==previous and view.speaker==guest)
+		assert(cab.label.text==view.HOME_TALK[1][guest])
+		for frame in (42 if film else 32):
+			game._process(1./24.)
+			if frame==10:
+				assert(view.heights[guest]>.7)
+				assert(view.angles[1].x<0. if guest<2 else view.angles[1].x>0.)
+				await shot("carving-%d"%guest)
+			if film:
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg("build/voices-%03d.jpg"%(guest*42+frame),.98)
+		assert(view.angles[0].x>0. and view.angles[2].x<0.)
+		if guest==1: assert(view.angles[1].x>0.)
+		assert(not view.lifting.has(true))
+	if render and "--profile" in OS.get_cmdline_user_args():
+		var regular = preload("res://model.gd").new()
+		var batch: MultiMesh = view.batches[0]
+		var trim := batch.mesh
+		var original: int = game.quality
+		for level in 3:
+			game.quality = level
+			game.configure()
+			for full in [true,false]:
+				batch.mesh = regular.part_mesh(0) if full else trim
+				for frame in 4: await RenderingServer.frame_post_draw
+				print("Carvings tier ",level," full ",full," calls ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)," primitives ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
+				root.get_texture().get_image().save_png("build/carving-%d-%d.png"%[level,int(full)])
+		game.quality = original
+		game.configure()
+		regular.free()
+	case_key(KEY_1)
+	game._process(.17)
+	var mid: Array = view.angles.duplicate()
+	case_key(KEY_3)
+	assert(mid==view.angles)
+	case_key(KEY_L)
+	case_key(KEY_L)
+	assert(view.speaker==-1)
+	for angle in view.angles: assert(angle.is_zero_approx())
+
 func run():
 	if not render: compare()
 	game = preload("res://station.tscn").instantiate()
@@ -101,10 +148,7 @@ func run():
 	assert(cab.spring_view and o.relief_stops==[1,0,1] and o.relief_base==1)
 	assert("Two home" in cab.report.text)
 	await shot("two-coach")
-	case_key(KEY_2)
-	assert(cab.label.text==cab.spring_view.HOME_TALK[1][1])
-	for tick in 12: game._process(.04)
-	await shot("two-talk")
+	await conversation(cab)
 	case_key(KEY_P)
 	for tick in 1800:
 		game._process(.06)

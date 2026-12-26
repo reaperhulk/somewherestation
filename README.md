@@ -1618,6 +1618,12 @@ For example, build six works in Cottonwood and three in Red Bluff, relay between
 
 When the relief coach fills all three windows, press **P** while driving to [visit the passengers](docs/spring-relief.jpg). Read the enamel plates left to right. The first diamond identifies the crew that lent the coach. The arrow points to each group’s destination. Red Bluff uses an anvil, Cottonwood an apple and Silver Bend a star.
 
+[Watch the three passengers talk](docs/three-windows.mp4) in a silent gameplay clip. Click the windows or press **1**, **2**, **3**. The [middle passenger](docs/two-talk.jpg) turns from one neighbour to the next. You can change speakers mid-gesture. **L** shows the coach exterior and **L** again returns to the windows. The thank-you trains use the same gestures.
+
+To capture this conversation on Linux, run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/two_home.gd -- --integration --pictures --film --profile`. Encode the 126 frames in `build/voices-%03d.jpg` at 24 fps. Omit `--film` for stills and rendering counters alone.
+
+On Linux software Vulkan at 1280×720, removing the hidden backs of 88 blocks saved 176 visible triangles per frame. The three presets went from 36,213 / 39,505 / 41,457 to 36,037 / 39,329 / 41,281, all at 20 visible draw calls. The central 920×472 window area starting at (180, 88) matched pixel for pixel in each pair. The painted passengers at the edges keep moving between captures. These counts describe the coach close-up and do not establish Mac frame rates.
+
 Press **1**, **2** and **3** to [follow the conversation](docs/spring-reply.jpg). There are six through stories and three local stories. **M** opens a postcard if a writer is aboard. **L** switches between the windows and the [painted carriage](docs/spring-loan.jpg). **P** resumes driving.
 
 **Road relay** brings your first roadside partners back in spring. From day three, use **Shift+1** in Town projects and stop at both flags on one train to link those towns. After the closing tour press **C** in Spring excursions and pick a train count on the [Road relay row](docs/relay-coaches.jpg).

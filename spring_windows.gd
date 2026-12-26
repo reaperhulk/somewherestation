@@ -127,7 +127,7 @@ var heights := [0.,0.]
 func part_mesh(shape: int) -> Mesh:
 	# The sash, lapels and badges always face the glass. Drop only the
 	# back of each block. Subclasses also use boxes in fully visible props.
-	if shape==0 and seats and (tour or bay_seats):
+	if shape==0 and seats and (tour or bay_seats or exchange):
 		if not trim_mesh:
 			var box := super.part_mesh(shape)
 			var arrays := box.surface_get_arrays(0)
@@ -158,6 +158,10 @@ func build(roster: Array):
 	garden = seats[0].size()==4
 	if tour and partners: voices = [0,1]
 	elif bay_seats.size()==2: voices = bay_seats
+	elif exchange and seats.size()==3:
+		voices = [0,1,2]
+		angles.append(Vector2.ZERO)
+		heights.append(0.)
 	for i in seats.size():
 		var city: int = seats[i][0]
 		var x := -.57+.38*i
@@ -178,7 +182,7 @@ func build(roster: Array):
 			styles.append(style)
 			passenger(self,start,size,city,style,sleeves)
 		# Use the arm nearest the other passenger for the reply.
-		var hand := 0 if voices and i==voices[1] else 1
+		var hand := 0 if voices and i==voices.back() else 1
 		# Trim the hidden lower body before applying the relief transform.
 		for shape in groups.size():
 			var items: Array = groups[shape]
@@ -363,15 +367,24 @@ func converse(delta: float):
 	conversation_time += delta
 	var t := conversation_time
 	var blend := smoothstep(0.,.34,t)
-	for i in 2:
+	for i in voices.size():
 		var active := speaker==i
 		var tilt := (.084 if active else .118)*sin(PI*smoothstep(.16 if active else .52,.59 if active else 1.13,t))
 		var yaw := (.31 if active else .49)*(1. if i==0 else -1.)
+		if voices.size()==3:
+			# The middle passenger answers the left window, then hands the
+			# story to the right. Listeners further away nod a beat later.
+			if active:
+				yaw = lerpf(-.32,.32,smoothstep(.51,1.1,t)) if i==1 else .32*(1-i)
+			else:
+				var delay := .13*(absi(speaker-i)-1)
+				yaw = .49*signi(speaker-i)
+				tilt = .118*sin(PI*smoothstep(.47+delay,1.08+delay,t))
 		var pose: Vector2 = start_angles[i].lerp(Vector2(yaw,0.),blend)
 		pose.y += tilt
 		turn_head(i,pose)
 		# A seated speaker gestures beside the collar, below the brim.
-		var peak := .72 if bay_seats else 1.
+		var peak := .72 if bay_seats or exchange else 1.
 		var reach := lerpf(start_heights[i],peak if active else 0.,blend)
 		if active: reach *= 1.-smoothstep(.67,1.22,t)
 		var seat: int = voices[i]
@@ -745,7 +758,7 @@ func view_loan():
 
 func look(index: int,dialogue := false):
 	fold_card()
-	if bay_seats and voices:
+	if (bay_seats or exchange) and voices:
 		speaker = voices.find(index)
 		dialogue = speaker>=0
 		if dialogue:
@@ -758,7 +771,7 @@ func look(index: int,dialogue := false):
 					lifting[seat] = false
 			converse(0.)
 		else:
-			for i in 2: turn_head(i,Vector2.ZERO)
+			for i in voices.size(): turn_head(i,Vector2.ZERO)
 	if pact_button:
 		pact_button.text = "3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact"
 		speaker = -1
@@ -837,6 +850,10 @@ func look(index: int,dialogue := false):
 	if card_button and index==writer: driver.report.text = "M    Read my postcard"
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+	if dialogue and exchange:
+		# Keep both listeners in frame when changing speakers.
+		center = -.19
+		g.distance = 1.47*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 	if dialogue and bay_seats:
 		center = -.57+.19*(voices[0]+voices[1])
 		g.distance = (1.29 if voices[1]-voices[0]==1 else 1.51)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
