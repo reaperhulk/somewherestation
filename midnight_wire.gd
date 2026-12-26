@@ -79,14 +79,19 @@ func settle(c,town: int,index: int,perfect: bool) -> String:
 	if visits.size()==9: c.report = "First light    •    All nine lamps are burning"
 	return c.report
 
+func read_lamps(ui):
+	if not visits or ui.game.site_work or ui.game.moving: return
+	ui.game.site_work = preload("res://lamp_visit.gd").new()
+	ui.game.site_work.begin(ui.game,visits.size()-1)
+
 func visit(ui):
 	ui.close()
 	var g = ui.game
 	g.leave_porch()
 	g.reset_view()
-	g.focus = Vector3(-1,1.76,6.12)
+	g.focus = Vector3(-1,1.98,6.26)
 	g.yaw = .09
-	g.pitch = .38
+	g.pitch = .51
 	g.distance = 6.85*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
 	g.sunset = true
 	g.update_view()
@@ -134,4 +139,5 @@ func page(ui):
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	if visits: ui.button(tools,"See the depot lamps",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if visits: ui.button(tools,"L    Read replies",read_lamps.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

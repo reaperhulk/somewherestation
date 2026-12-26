@@ -2349,6 +2349,9 @@ func _unhandled_input(event):
 		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.coach.key(desk,event.keycode)
 			return
+		if desk.page=="midnight_wire" and event.keycode==KEY_L and not event.alt_pressed:
+			service.council.midnight.read_lamps(desk)
+			return
 		if desk.page=="midnight_wire" and event.keycode in [KEY_1,KEY_2,KEY_3] and not event.alt_pressed:
 			var wire = service.council.midnight
 			var town_index := int(event.keycode-KEY_1)
@@ -4726,6 +4729,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
+	if wire_lamps: wire_lamps.fit(camera.position)
 	if night_office: night_office.fit_rail(camera.position)
 	if valley_far or homework[2]: fit_homework()
 	fit_drivers()
