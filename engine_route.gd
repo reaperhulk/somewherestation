@@ -35,7 +35,7 @@ func lower_bound(w,at: Array,outside: int) -> int:
 func find(c,combine := false,save_gold := false):
 	var w = c.winter
 	w.tariff(c.plans.partner)
-	var home: int = w.engine_home(c.built)
+	var stops: int = w.engine_stops(c.built)
 	var available := (0 if w.engine_used else LOAN) | (GOLD if w.credit and not save_gold else 0) | (CLOCK if w.clock_ready(c) else 0)
 	if combine and not w.workshop_used: available |= WORKSHOP
 	var initial := base_cost(w,w.tracks)
@@ -88,7 +88,7 @@ func find(c,combine := false,save_gold := false):
 					seen[left-WORKSHOP][after] = paid
 					queue.append([after,left-WORKSHOP,paid,path+[WORK+town]])
 		for town in 3:
-			var token := LOAN if town==home and left&LOAN else GOLD
+			var token := LOAN if left&LOAN and w.use_loan(stops,town,c.plans.host if left&CLOCK else -1) else GOLD
 			if token!=LOAN and town==c.plans.host and left&CLOCK: token = CLOCK
 			if not left&token or (token==GOLD and c.built.count(town)<3): continue
 			for slot in range(1,w.sizes[town]):

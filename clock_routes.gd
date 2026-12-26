@@ -12,6 +12,7 @@ func prepare(c):
 	if c.built.size()==9:
 		model = c.get_script().new()
 		model.home = c.home
+		model.tour.relay_stops = c.tour.relay_stops
 		model.built = c.built.duplicate()
 		model.plans.partner = c.plans.partner
 	else: model = preload("res://works_plan.gd").new().projected(c)

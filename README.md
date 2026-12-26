@@ -575,6 +575,12 @@ Once the ninth work opens, the qualified crew keeps the link between its workpla
 
 When the two next tickets show **FREE** and **SOLO**, press **1** to carry both on the coach train or **2** for freight alone. FREE needs no transfer yard and keeps every remaining yard ticket. Each extra shared departure raises the tour or charter premium by $1. Saves made before the game tracked qualifications past construction keep their existing tour schedules.
 
+**Take the switch engine farther.** During the closing tour or charter, press **W** for a [winter engine hint](docs/relay-loan.jpg). The dispatcher suggests the next ticket and shows how many additional trips it takes to finish with a new loan. Pick **1** or **2** and ask again after each ticket. **Z** undoes a ticket. Drive or send the crew to earn the link.
+
+When a qualified through service and one of its locals carry both tickets together, the switch engine can work at either end of that line in winter. A local-to-local relay from the wagon school has a different benefit and does not extend the loan. When driving a pilot relay, press **P** and then **3** to [hear the offer](docs/relay-loan-0.jpg). Press **3** again for [the reply](docs/relay-loan-1.jpg). A pact or feeder conversation takes precedence if one also applies. You keep the loan either way.
+
+The loan survives replays and changes of record. Older saves recover links from the current tour, both best records and any paused charter. A planned ticket alone earns nothing.
+
 Run `godot --headless -s tests/tour_pilots.gd -- --integration` to compare 3,072 schedules across 192 building orders, four qualification combinations, both timetables and two yard setups. Without yards, orders or a post clock, qualifying both destinations shortened 102 closing tours by up to two trains and 132 charters by up to three.
 
 #### Riding with the load
@@ -1885,7 +1891,13 @@ The first town to open three works houses the **switch engine**. Look for **+ en
 
 Before planning trains, open [**W · Switch engine**](docs/engine-sidings.jpg). Drag a marked wagon to the front of its row on the left to [preview a pull](docs/engine-pull.jpg). Clicking the wagon or pressing its number works too. That wagon moves to the front while the others keep their order. Compare the minimum moves before and after. **Return** confirms the move. **Esc** leaves the sidings unchanged. With a timetable already penciled in, finish it or clear it with **X** first.
 
-The town that won the post clock gets [one extra free pull](docs/clock-winter.jpg) per delivery, even if it never opened three works. In [this Silver Bend siding](docs/clock-pull.jpg), pulling wagon 9 costs no gold and advances no time. If the clock and switch engine share a town, you can pull there twice for free. Use the engine loan first, then the clock, then a gold shunt.
+The town that won the post clock gets [one extra free pull](docs/clock-winter.jpg) per delivery, even if it never opened three works. In [this Silver Bend siding](docs/clock-pull.jpg), pulling wagon 9 costs no gold and advances no time. If the clock and switch engine share a town, you can pull there twice for free. When the engine can visit several towns, the clock goes first so you can still use the engine elsewhere. With only one eligible siding the engine goes first. Gold is spent last.
+
+The [winter sidings](docs/relay-sidings.jpg) show the towns connected by a qualified tour relay. You have **one shared engine pull per delivery**. For example, found Red Bluff and open two packing works in Cottonwood. After the first home work, build in Cottonwood, Silver Bend, Red Bluff, Cottonwood, Cottonwood and Red Bluff. Qualify the Cottonwood crew for Red Bluff before opening work nine, then pair Valley Limited with a Cottonwood local on tour.
+
+Choose Snow fences first and press **W** then **H**. In [this example](docs/relay-switch.jpg), pull wagon 3 at Red Bluff and run Silver Bend, Valley Limited and Canyon Mail. It takes three departures. Keeping the loan at Cottonwood takes five with the same engine-only planner. Workshop moves, a post clock or gold can change the comparison.
+
+Run `godot --headless -s tests/relay_engine.gd -- --integration` to check 192 building orders. With both pilots qualified, 156 recommended tours used a qualifying relay. Across their 468 possible first winter deliveries, the extended loan shortened 191 engine-only plans.
 
 Run `godot --headless -s tests/clock_pull.gd -- --integration` to compare 54 winter setups across two construction plans, three shipment stages, three partners and three combinations of engine and gold credit. Each setup tests both clock locations and a railway without a clock. Choosing the better location saved at least one train in 46 setups compared with having no clock. The two locations gave different minimum train counts in 28 setups.
 

@@ -61,6 +61,9 @@ var costs := {}
 var junction := []
 var tickets := 0
 var pilots := {}
+# The first workplace is common to every qualified line. Remember its
+# opposite endpoints even when a later record replaces the winning trip.
+var relay_stops := 0
 var locals := {}
 # Freeze the receiving platforms at the ninth opening. The live feeder
 # book can change between tours without invalidating records or a paused plan.
@@ -78,17 +81,23 @@ func connection(at: Array,line: int) -> int:
 # Least total departures subject to opening one more mail route.
 # The unearned mask is fixed until the first successful connection.
 func mail_hint(at: Array,known: int,cache: Dictionary) -> Array:
+	return link_hint(at,known,cache,false)
+
+func link_hint(at: Array,known: int,cache: Dictionary,engine: bool) -> Array:
 	if known==7 or at[0]==9 or at[1]==9: return []
 	if cache.has(at): return cache[at]
 	var best := []
 	for line in options(at):
 		var after := advance(at,line)
 		var link := connection(at,line)&~known
+		if engine:
+			var stop := relay_stop(at,line)
+			link = (1<<stop)&~known if stop>=0 else 0
 		var cost := 1
 		if link:
 			cost += remaining(after)
 		else:
-			var later := mail_hint(after,known,cache)
+			var later := link_hint(after,known,cache,engine)
 			if not later: continue
 			cost += later[0]
 			link = later[2]
@@ -194,6 +203,34 @@ func pilot(at: Array) -> bool:
 	var freight := next(at,1)
 	if locals.has(coach) and freight in locals[coach]: return true
 	return (pilots.has(coach) and freight in pilots[coach]) or (pilots.has(freight) and coach in pilots[freight])
+
+func relay_stop(at: Array,line: int) -> int:
+	if not pilots or line!=next(at,0): return -1
+	var freight := next(at,1)
+	if pilots.has(line) and freight in pilots[line]: return pilots[line][1]
+	if pilots.has(freight) and line in pilots[freight]: return pilots[freight][1]
+	return -1
+
+func relay_aboard() -> int:
+	if aboard.size()!=2: return -1
+	var at := [cursor[0]-1,cursor[1]-1]
+	return relay_stop(at,next(at,0))
+
+func recover_relays(saved: Variant):
+	if not pilots: return
+	if saved is int and saved in range(8):
+		for ends in pilots.values(): relay_stops |= saved&(1<<ends[1])
+	# Only walk validated histories, never a draft or an unrun suffix.
+	var active := charter
+	for entry in [[active,runs],[false,record],[true,charter_record],[true,paused[0] if paused else []]]:
+		if not entry[1]: continue
+		select_schedule(entry[0])
+		var at := [0,0]
+		for line in entry[1]:
+			var town := relay_stop(at,line)
+			if town>=0: relay_stops |= 1<<town
+			at = advance(at,line)
+	select_schedule(active)
 
 func pact(at: Array) -> bool:
 	if at[0]>=9 or at[1]>=9 or shared(at): return false
@@ -303,6 +340,11 @@ func arrive(c,line: int) -> bool:
 	if plan:
 		if plan.front()==line: plan.pop_front()
 		else: plan.clear()
+	var stop := relay_stop(cursor,line)
+	var extended := stop>=0 and not relay_stops&(1<<stop)
+	if extended:
+		relay_stops |= 1<<stop
+		if c.winter.job>=0: c.winter.fit_engine(c)
 	var earned := connection(cursor,line)&~post
 	var reserved := reunions.match_bit(self,cursor,line)&~reunions.earned
 	reunions.earned |= reserved
@@ -315,6 +357,7 @@ func arrive(c,line: int) -> bool:
 		remember()
 		c.winter.fit_reunion(c)
 		c.report = (title(c) if charter else c.ENDINGS[c.home])+"    •    "+str(18-runs.size())+" shared trains"
+	if extended: c.report += "    •    Winter engine reaches "+c.NAMES[c.built[0]]+" and "+c.NAMES[stop]
 	if reserved: c.report += "    •    Spring seat for "+GUESTS[aboard[0][0]][aboard[0][1]]
 	if earned: c.report += "    •    Two-way mail on "+post_names(earned)
 	return true

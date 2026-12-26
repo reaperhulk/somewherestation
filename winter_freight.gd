@@ -29,6 +29,7 @@ var held := 0
 var runs := 0
 var credit := false
 var engine_used := false
+var reach := 0
 var clock_used := false
 var reserve_gold := false
 var workshop_used := false
@@ -214,6 +215,7 @@ func prepare(c):
 	teamsters = -1
 	for town in supplied:
 		if town not in c.built and 4 in sizes: teamsters = town
+	fit_engine(c)
 	fit_stage(c)
 	fit_bay(c)
 	fit_reunion(c)
@@ -395,13 +397,31 @@ static func engine_home(sites: Array) -> int:
 		if counts[town]==3: return town
 	return -1
 
-# The post clock reserves one gap between trains at its own siding.
-# When both crews share a town, use the engine loan first.
+# A relay lets both ends borrow the same engine once per consignment.
+func fit_engine(c):
+	reach = c.tour.relay_stops
+	if reach: reach |= 1<<c.built[0]
+
+func engine_stops(sites: Array) -> int:
+	return reach | (1<<engine_home(sites))
+
+func engine_names(c) -> String:
+	var towns := []
+	var mask := engine_stops(c.built)
+	for i in 3:
+		if mask&(1<<i): towns.append(c.NAMES[i])
+	return " / ".join(towns)
+
+# Spend a fixed clock pull before a mobile loan. Keep the old order
+# when the engine still has only one siding.
+func use_loan(mask: int,town: int,clock: int) -> bool:
+	return bool(mask&(1<<town)) and (town!=clock or mask==(1<<town))
+
 func clock_ready(c) -> bool:
 	return c.plans.host>=0 and not clock_used
 
 func courtesy(c,town: int) -> bool:
-	return (not engine_used and town==engine_home(c.built)) or (clock_ready(c) and town==c.plans.host)
+	return (not engine_used and engine_stops(c.built)&(1<<town)) or (clock_ready(c) and town==c.plans.host)
 
 func pull_preview(c,town: int,slot: int) -> Array:
 	if job<0 or plan or town not in range(3): return []
@@ -425,7 +445,7 @@ func pull(c,town: int,slot: int) -> bool:
 	if not c.finished(): return false
 	var after := pull_preview(c,town,slot)
 	if not after: return false
-	if not engine_used and town==engine_home(c.built): engine_used = true
+	if not engine_used and use_loan(engine_stops(c.built),town,c.plans.host if clock_ready(c) else -1): engine_used = true
 	elif courtesy(c,town): clock_used = true
 	else: credit = false
 	ids = pull_order(ids,town,slot)

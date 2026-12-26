@@ -16,6 +16,7 @@ var t
 var at := []
 var numbers := [[],[]]
 var future := 0
+var loans := 0
 var status: Label
 var advice: Button
 var crew: Button
@@ -39,6 +40,9 @@ func setup(desk):
 	routes = ui.button(tools,"F   Routes",key.bind(KEY_F),ui.RED)
 	var reunion = ui.button(tools,"R   Reunions",key.bind(KEY_R),ui.GREEN)
 	reunion.tooltip_text = "Pair guests with their own cargo to earn reserved seats in spring."
+	if t.pilots:
+		var loan = ui.button(tools,"W   Engine",key.bind(KEY_W),ui.GREEN)
+		loan.tooltip_text = "Find a relay to open both stops to the winter switch engine."
 	var mail = ui.button(tools,"L   Mail hint",key.bind(KEY_L),ui.INK)
 	mail.tooltip_text = "Find the shortest finish that adds a two-way autumn mail route. Repeat after each ticket."
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z),ui.GREEN)
@@ -56,9 +60,12 @@ func refresh():
 		row.resize(9)
 		row.fill(0)
 	future = t.post
+	loans = t.relay_stops
 	for step in t.plan.size():
 		var line: int = t.plan[step]
 		future |= t.connection(at,line)
+		var endpoint: int = t.relay_stop(at,line)
+		if endpoint>=0: loans |= 1<<endpoint
 		for row in 2:
 			if t.carries(at,row,line): numbers[row][at[row]] = step+1
 		at = t.advance(at,line)
@@ -72,6 +79,7 @@ func refresh():
 	status.tooltip_text = "Pair a guest and freight from different towns to open both directions for autumn mail. * includes planned links. Permanent links: "+(t.post_names(t.post) if t.post else "none")
 	crew.disabled = at!=[9,9]
 	routes.disabled = not crew.disabled
+	advice.tooltip_text = ""
 	advice.text = "Ask the dispatcher" if crew.disabled else "Plan ready    /    Drive or send crew"
 	for line in drives:
 		var note: String = t.hint(line)
@@ -79,6 +87,9 @@ func refresh():
 		var link: int = t.connection(t.cursor,line)&~t.post
 		if t.reunions.match_bit(t,t.cursor,line)&~t.reunions.earned: note = "Reserve spring seat"
 		if link: note += "  •  Mail ↔ "+t.post_names(link)
+		var stop: int = t.relay_stop(t.cursor,line)
+		if stop>=0 and not t.relay_stops&(1<<stop):
+			note = "Winter engine    •    "+t.ABBR[c.built[0]]+" + "+t.ABBR[stop]
 		drives[line].text = "Drive "+c.NAMES[line]+"    /    "+t.cargo(line)+"    •    "+note
 	queue_redraw()
 
@@ -119,6 +130,15 @@ func key(code: Key):
 	elif code==KEY_R: t.reunions.open(ui,false)
 	elif code==KEY_F and not routes.disabled: ui.chapter.board.dispatch_map.begin(ui,at,future)
 	elif code==KEY_H: suggest()
+	elif code==KEY_W and t.pilots:
+		var tip: Array = t.link_hint(at,loans,{},true)
+		if not tip:
+			advice.text = "No more relays here"
+		else:
+			var extra: int = tip[0]-t.remaining(at)
+			var target: int = [1,2,4].find(tip[2])
+			advice.text = ("1 Coach" if tip[1]==t.next(at,0) else "2 Freight")+" → "+t.ABBR[target]+"    +%d trip"%extra+("" if extra==1 else "s")
+			advice.tooltip_text = "Repeat W after each ticket. The number counts extra trips to earn this loan."
 	elif code==KEY_L:
 		var tip: Array = t.mail_hint(at,future,{})
 		if tip:

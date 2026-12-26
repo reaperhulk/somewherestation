@@ -26,7 +26,7 @@ func minimum(c) -> int:
 					departures.append([after,state[1],state[2],state[3]])
 					if line<3 and state[2]: queue.append([after,state[1],false,state[3]])
 			for town in 3:
-				var loan: bool = town==first and state[1]
+				var loan: bool = (town==first or w.reach&(1<<town)) and state[1] and not (w.reach and town==c.plans.host and state[3])
 				var timed: bool = town==c.plans.host and state[3] and not loan
 				if not loan and not timed and (not state[2] or c.built.count(town)<3): continue
 				for k in range(1,w.sizes[town]):

@@ -39,3 +39,16 @@ const FEEDER := [
 		["Do the track hands still sing on the Cottonwood run?", "Only on the way in. On the way out we’re eating."],
 		[]]
 ]
+
+# The first workplace made the loan possible. Its partner keeps the key.
+const RELAY := [
+	[[],
+		["Marta made a key for the orchard gate.", "Tell her the little engine fits. We tried it at dawn."],
+		["Who took the spare key from the forge?", "The stage manager. He can move the scenery by rail now."]],
+	[["We saved the little engine a place beside the pears.", "Good. The forge can borrow her before breakfast."],
+		[],
+		["Do the players still need our engine in winter?", "For the snow scene. There’s a whole mountain to move."]],
+	[["The night crew left a lantern at the bluff.", "I saw it. We put the little engine under cover."],
+		["Did our crew get the engine to the orchard?", "Just in time. The first frost came down behind them."],
+		[]]
+]

@@ -147,8 +147,12 @@ func display():
 	yard.supplied = selected.slice(0,stage)
 	yard.tracks = data[0]
 	var loan := false
+	var clock: int = book.hosts[choice]
+	var stops: int = yard.engine_stops(book.model.built)
 	for i in cursor:
-		if route[i]>=Guide.PULL and yard.goal[route[i]-Guide.PULL]==yard.engine_home(book.model.built): loan = true
+		if route[i]>=Guide.PULL:
+			if not loan and yard.use_loan(stops,yard.goal[route[i]-Guide.PULL],clock): loan = true
+			else: clock = -1
 		yard.tracks = Routes.next(yard,yard.tracks,route[i])
 	var move: int = route[cursor]
 	at = Routes.next(yard,yard.tracks,move)
@@ -156,7 +160,7 @@ func display():
 	if move>=Guide.PULL:
 		var pos := move-Guide.PULL
 		var town: int = yard.goal[pos]
-		var crew := "Engine loan" if not loan and town==yard.engine_home(book.model.built) else "Clock pull"
+		var crew := "Engine loan" if not loan and yard.use_loan(stops,town,clock) else "Clock pull"
 		note = crew+" at "+c.NAMES[town]+"    /    Bring wagon %d to the front for free"%(pos+1)
 	elif move>=Guide.SHUNT: note = c.NAMES[move-Guide.SHUNT]+" crew moves the first wagon to the back for free"
 	else: note = "Drive "+c.NAMES[move]+"    /    "+("Front wagon to the back" if move<3 else "Swap the first two wagons" if yard.width(move)==2 else "Swap the first wagons")

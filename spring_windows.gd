@@ -77,6 +77,7 @@ const Garden := preload("res://garden_visitors.gd")
 const Stories := preload("res://tour_stories.gd")
 var tour := false
 var feeder_stop := -1
+var relay_stop := -1
 var pact_button: Button
 var speaker := -1
 # Speaker and listener are indexed within the conversation. Their seats
@@ -420,6 +421,11 @@ func visit(owner_cab,roster: Array):
 	if tour and (feeder_stop>=0 or g.service.council.tour.pact_aboard()):
 		partners = [roster[0][0],roster[1][0]]
 		pair = [0,1]
+	elif tour:
+		relay_stop = g.service.council.tour.relay_aboard()
+		if relay_stop>=0:
+			partners = [g.service.council.built[0],relay_stop]
+			pair = [0,1]
 	var outing = g.service.council.outings
 	if not tour and not garden and roster[0].size()==2:
 		reunion = outing.reunion_guest
@@ -491,7 +497,7 @@ func visit(owner_cab,roster: Array):
 		card_button.focus_mode = Control.FOCUS_NONE
 		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if tour and partners:
-		pact_button = g.desk.button(controls,"3    Feeder" if feeder_stop>=0 else "3    Pact",talk,g.desk.GREEN)
+		pact_button = g.desk.button(controls,"3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact",talk,g.desk.GREEN)
 		pact_button.focus_mode = Control.FOCUS_NONE
 		pact_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if (garden or relief_base>=0) and g.cars[2].lender>=0:
@@ -505,7 +511,7 @@ func visit(owner_cab,roster: Array):
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
-	if pact_button: talk()
+	if pact_button and relay_stop<0: talk()
 	elif card_button: look(writer)
 	else: look(0 if tour else -1)
 
@@ -591,7 +597,10 @@ func talk():
 	conversation_time = 0.
 	converse(0.)
 	var g = driver.game
-	if feeder_stop>=0:
+	if relay_stop>=0:
+		driver.label.text = Stories.RELAY[partners[0]][relay_stop][speaker]
+		driver.report.text = "Winter engine    •    "+g.service.TOWNS[partners[0]]+" / "+g.service.TOWNS[relay_stop]
+	elif feeder_stop>=0:
 		driver.label.text = Stories.FEEDER[partners[1]][feeder_stop][speaker]
 		driver.report.text = g.service.TOWNS[partners[1]]+" → "+g.service.TOWNS[feeder_stop]
 	else:
@@ -746,7 +755,7 @@ func look(index: int,dialogue := false):
 		else:
 			for i in 2: turn_head(i,Vector2.ZERO)
 	if pact_button:
-		pact_button.text = "3    Feeder" if feeder_stop>=0 else "3    Pact"
+		pact_button.text = "3    Engine loan" if relay_stop>=0 else "3    Feeder" if feeder_stop>=0 else "3    Pact"
 		speaker = -1
 		if not dialogue:
 			for i in 2:

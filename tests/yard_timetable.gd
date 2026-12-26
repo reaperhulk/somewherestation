@@ -104,7 +104,7 @@ static func departures(c,save: bool) -> int:
 				if item[4]:
 					var next: Array = w.workshop_move(c.built[0],town,pos)
 					if next: queue.append([next,item[1],item[2],item[3],false])
-				var loan: bool = town==home and item[1]
+				var loan: bool = (town==home or w.reach&(1<<town)) and item[1] and not (w.reach and town==c.plans.host and item[3])
 				var clock: bool = not loan and town==c.plans.host and item[3]
 				if not (loan or clock or (item[2] and c.built.count(town)>=3)): continue
 				for slot in range(1,w.sizes[town]):
