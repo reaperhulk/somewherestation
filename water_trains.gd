@@ -255,7 +255,7 @@ func page(ui):
 	if job<0:
 		ui.heading("Summer water trains    /    %d of 3"%served.size())
 		ui.copy("Each work adds one barrel of storage. Finish in the fewest trains for gold and $2 extra per freight booking.")
-		ui.copy("The first town gets a metered local and $5 per freight booking. Others earn $2. Pick a town besides "+NAMES[c.outings.sponsor]+" to open a second autumn mail departure." if not served else NAMES[served[0]]+" keeps the metered local. It can move just one barrel to or from the depot.")
+		ui.copy("The first town gets a metered local and $5 per freight booking. Others earn $2. Choose "+NAMES[c.outings.sponsor]+" for a mail clerk or another town for a second depot route." if not served else NAMES[served[0]]+" keeps the metered local. It can move just one barrel to or from the depot.")
 		if original_jobs!=7: ui.label(ui.sheet,("After one delivery    •    " if not served else "")+promise(c.built),16,ui.GREEN,true)
 		for i in 3:
 			var title: String = JOBS[i]+"    /    "+NAMES[i]+"    •    %d barrels"%(BASE[i]+c.built.count(i))
@@ -264,6 +264,7 @@ func page(ui):
 				title = NAMES[i]+"    /    Replay    •    Best %d    •    +$%d"%[records[i],fee(i)]+("    •    Gold" if gold[i] else "")
 			var b: Button = ui.button(ui.sheet,title,start.bind(ui,i),ui.INK if i in served else ui.GREEN)
 			b.custom_minimum_size.x = 607
+		if not served: ui.button(ui.sheet,"A    Compare autumn mail routes",ui.open.bind("meter_forecast"),ui.RED)
 		ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
 		return
 	ui.heading(JOBS[job]+"    /    "+("1 train" if runs==1 else "%d trains"%runs))
@@ -316,3 +317,43 @@ func page(ui):
 	ui.sheet.add_child(tools)
 	ui.button(tools,"H    Suggest a move",key.bind(ui,KEY_H),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+# Compare first deliveries without moving the actual meter or opening an
+# office. Tour connections in this preview are the ones earned so far.
+func mail_costs(c) -> Array:
+	var trial = c.get_script().new()
+	trial.built = c.built.duplicate()
+	trial.winter.supplied = c.winter.supplied.duplicate()
+	trial.outings.sponsor = c.outings.sponsor
+	trial.tour.post = c.tour.post
+	var costs := []
+	for town in 3:
+		trial.water.served = [town]
+		var row := []
+		for office in 3: row.append(trial.mail.forecast(trial,office))
+		costs.append(row)
+	return costs
+
+func meter_page(ui):
+	var c = ui.s.council
+	var host: int = c.outings.sponsor
+	var costs := mail_costs(c)
+	ui.heading("First water delivery    /    Autumn mail")
+	ui.copy(c.NAMES[host]+" hosted the first outing. Give it the meter and a clerk rides through trains from there, stamping the destination local too. Supply another town to open a second departure from the depot.")
+	ui.copy("Each column shows the fewest trains for all three mail jobs if that town opens the night office. Green marks the best meter in each column with today’s routes.")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation",12)
+	ui.sheet.add_child(grid)
+	for title in ["Water first","Red Bluff","Cottonwood","Silver Bend"]:
+		ui.label(grid,title,17,ui.INK,true).custom_minimum_size.x = 173
+	for town in 3:
+		var b = ui.button(grid,"%d    "%(town+1)+c.NAMES[town],start.bind(ui,town),ui.RED if town==host else ui.INK)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for office in 3:
+			var best: int = mini(costs[0][office],mini(costs[1][office],costs[2][office]))
+			var value: int = costs[town][office]
+			var card = ui.panel(grid,ui.GREEN if value==best else "655541",10)
+			ui.label(card,"%d trains"%value+("   ✓" if value==best else ""),17,ui.CREAM,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.copy("Choose a numbered town to start its water job. The first delivery fixes your meter. You choose the night office in autumn.")
+	ui.button(ui.sheet,"Esc    Back to water requests",ui.open.bind("water_trains"),ui.INK)

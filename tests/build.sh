@@ -69,6 +69,7 @@ run_suite night_office "Night office" -- --integration
 run_suite post_plates "Post plates" -- --integration
 run_suite mail_network "Mail network"
 run_suite autumn_mail "Autumn mail" -- --integration
+run_suite traveling_clerk "Traveling clerk" -- --integration
 run_suite midnight_wire "Midnight wire" -- --integration
 run_suite acequia Acequia -- --integration
 run_suite headgate Headgate -- --integration

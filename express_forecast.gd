@@ -40,7 +40,7 @@ func compare(c):
 		trial.winter.supplied = pair+[3-pair[0]-pair[1]]
 		var mail := []
 		trial.mail.delivered = [towns[2]]
-		trial.mail.networks[towns[2]] = trial.tour.post
+		trial.mail.networks[towns[2]] = trial.mail.network(trial)
 		for town in 3:
 			trial.mail.prepare(trial,town)
 			mail.append(trial.mail.target)

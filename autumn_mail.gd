@@ -3,9 +3,9 @@ extends RefCounted
 const NAMES := ["Red Bluff","Cottonwood","Silver Bend","Depot"]
 const JOBS := ["The night shift","Orchard catalogue","A touring bill"]
 const REQUESTS := [
-	"Marta needs signatures for a night crew. Take her roster over every line before it goes to press.",
+	"Marta needs signatures for a night crew. Collect all six stamps before her roster goes to press.",
 	"Inés is collecting seed orders. Each conductor wants a copy for the families on his line.",
-	"Mr. Bell wants a full house. Carry his playbill on every train and gather the players’ signatures."
+	"Mr. Bell wants a full house. Stamp his playbill for every route and gather the players’ signatures."
 ]
 const REPLIES := [
 	"Marta hung a second lamp in the shop. The new hands can read their names from the platform.",
@@ -18,6 +18,10 @@ const START := 3
 const END := (4<<8)|255
 # Each bag keeps the lines open on its first departure, including
 # on replays. Later tour awards cannot invalidate a gold run.
+# The low three bits record two-way routes. Older bags lack the clerk
+# flag, so restoring them preserves their stamp rules and gold targets.
+const CLERK := 8
+var clerk := -1
 var networks := [0,0,0]
 var links := 0
 var delivered := []
@@ -39,10 +43,14 @@ var plan := []
 func unlocked(c) -> bool:
 	return c.water.served.size()==3 and c.outings.sponsor>=0 and c.winter.supplied.size()==3 and c.built.size()==9
 
+func network(c) -> int:
+	return c.tour.post | (CLERK if c.water.served[0]==c.outings.sponsor else 0)
+
 func prepare(c,town: int,restoring := false):
 	job = town
-	if not restoring and town not in delivered: networks[town] = c.tour.post
-	links = networks[town]
+	if not restoring and town not in delivered: networks[town] = network(c)
+	links = networks[town]&7
+	clerk = c.outings.sponsor if networks[town]&CLERK else -1
 	planning = false
 	plan = []
 	state = START
@@ -67,7 +75,7 @@ func prepare(c,town: int,restoring := false):
 func step(at: int,edge: Array) -> int:
 	var town: int = edge[0]
 	var stamp: int = 1<<(2+edge[1])
-	if town==office: stamp |= 1<<(2+town)
+	if town==office or ((at&3)==clerk and town!=DEPOT): stamp |= 1<<(2+town)
 	var next := (at & ~3)|town|stamp
 	var index := at>>8
 	if index<4 and signatures[index]==town: next += 256
@@ -93,7 +101,7 @@ func search(start: int,goal := END) -> Array:
 func forecast(c,town: int) -> int:
 	var trial = get_script().new()
 	trial.delivered = [town]
-	trial.networks[town] = c.tour.post
+	trial.networks[town] = network(c)
 	var total := 0
 	for i in 3:
 		trial.prepare(c,i)
@@ -118,7 +126,7 @@ func restore(c,data: Variant):
 	if data.size()==7:
 		if not data[6] is Array or data[6].size()!=3: return
 		for mask in data[6]:
-			if not mask is int or mask not in range(8) or mask&~c.tour.post: return
+			if not mask is int or mask not in range(16) or mask&~network(c): return
 		check.networks = data[6].duplicate()
 	for town in data[0]:
 		if not town is int or town not in range(3) or town in check.delivered: return
@@ -188,6 +196,8 @@ func arrive(c,line: int,notes: Array):
 			if plan.front()==line: plan.pop_front()
 			else: plan.clear()
 		planning = not plan.is_empty()
+		if (state&3)==clerk and line>=3 and not (state&(4<<edge[0])):
+			notes.append("The "+NAMES[clerk]+" clerk stamped the "+NAMES[edge[0]]+" local aboard "+c.NAMES[line]+".")
 		state = step(state,edge)
 		runs += 1
 		hint = -1
@@ -266,6 +276,8 @@ func page(ui):
 		ui.heading("Autumn mail    /    %d of 3"%delivered.size())
 		ui.copy("Your first town opens a night office. Arrive there on any line to collect its local stamp on the other two jobs." if not delivered else NAMES[delivered[0]]+" stamps its local on any arrival. Replay the first job under its original rules.")
 		ui.copy("Through bookings between the office and a finished town earn $4 plus $2 per gold end. Totals show the shortest three-job route." if not delivered else "Through bookings from the office to a finished town earn $4 plus $2 per gold end.")
+		if network(c)&CLERK and delivered.size()<3:
+			ui.copy("On new jobs a clerk rides through trains out of "+NAMES[c.outings.sponsor]+" and stamps the destination’s local too.")
 		if c.tour.post and delivered.size()<3:
 			ui.label(ui.sheet,"New jobs    •    Tour crews carry mail both ways on "+c.tour.post_names(c.tour.post),16,ui.RED,true)
 		for town in 3:
@@ -288,8 +300,10 @@ func page(ui):
 			ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else ("Plan full. Drive or shorten your route." if not editable else "Click a station or press its number to add a leg. Click a stop below the chart to undo from there. Only driving moves the bag."))
 		else:
 			ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
-			ui.copy("Follow the arrows. Ride all six lines, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
+			ui.copy("Follow the arrows. Collect all six stamps, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
 			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
+		if clerk>=0:
+			ui.label(ui.sheet,"Clerk aboard from "+NAMES[clerk]+"    •    Through trains also stamp the destination local",16,ui.GREEN,true)
 		var chart := preload("res://mail_chart.gd").new()
 		chart.setup(ui,self,path)
 		ui.sheet.add_child(chart)
@@ -301,6 +315,7 @@ func page(ui):
 				var line: int = edge[1]
 				var title := "%d    %s %s\n%s"%[i+1,"Add" if planning else "To",NAMES[edge[0]],c.NAMES[line]+" local" if line<3 else c.NAMES[line]]
 				var b: Button = ui.button(row,title,key.bind(ui,KEY_1+i),ui.RED if hint==line else ui.GREEN)
+				if (at&3)==clerk and line>=3 and not (at&(4<<edge[0])): b.text += "  + local"
 				if line==hint: b.name = "MailHint"
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				i += 1
