@@ -16,6 +16,7 @@ var notes := []
 var times := []
 var selected := 0
 var forecasts := {}
+var pioneer_times := {}
 
 func begin(desk):
 	name = "SpringSurvey"
@@ -28,7 +29,7 @@ func begin(desk):
 	routes.sort()
 	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading("Spring forecast    /    Choose a road")
-	ui.copy("Try a future railway. Each pair shows the fewest trains for a first outing with the road coach, then with a licensed Overland team.").custom_minimum_size.x = 854
+	ui.copy("Fewest trains for each first outing    /    Road coach, licensed Overland, then Pioneer. Link your first two towns to earn Pioneer.").custom_minimum_size.x = 854
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	home_button = ui.button(row,"",key.bind(KEY_F),ui.INK)
@@ -72,6 +73,7 @@ func timetable(id: int,host: int) -> Array:
 	p.express_from = sponsor if id>=6 else -1
 	p.express_to = town if id>=6 else -1
 	p.links = 7 if id<3 else 1<<(3-town-sponsor)
+	if ui: p.read_pioneer(ui.s)
 	var o = c.outings
 	o.prepare(c,host,o.road_service(c))
 	var initial: int = o.target
@@ -89,7 +91,15 @@ func timetable(id: int,host: int) -> Array:
 			description = "Departure %d    /    %s    •    %s → %s\n%s change to the stage."%[trip+1,c.NAMES[line],c.NAMES[o.road_stops[stop]],c.NAMES[stop]," + ".join(parties)]
 			break
 		pos = o.step(pos,seats)
-	return [initial,o.target,description]
+	var licensed: int = o.target
+	var pioneer := -1
+	if p.pioneer>=0:
+		# All qualifying roads share the first train and the same works.
+		if not pioneer_times.has(host):
+			o.prepare(c,host,o.PIONEER)
+			pioneer_times[host] = o.target
+		pioneer = pioneer_times[host]
+	return [initial,licensed,description,pioneer]
 
 func refresh():
 	layout()
@@ -100,13 +110,14 @@ func refresh():
 	var data: Dictionary = forecasts[page]
 	times = data.times
 	notes = data.notes
-	totals.text = "Ordinary trains    /    Picnic  %d      Blossom  %d      Dance  %d        •        Select a pair to see an Overland transfer."%data.regular
+	totals.text = "Ordinary trains    /    Picnic  %d      Blossom  %d      Dance  %d        •        Select counts for an Overland transfer."%data.regular
 	for i in cells.size():
-		cells[i].text = "%d    →    %d"%times[i]
+		cells[i].text = "%d    /    %d    /    %s"%[times[i][0],times[i][1],str(times[i][2]) if times[i][2]>=0 else "–"]
 		cells[i].tooltip_text = notes[i]
 	inspect(selected)
 
 func calculate() -> Dictionary:
+	pioneer_times.clear()
 	var regular := []
 	var counts := []
 	var transfers := []
@@ -116,7 +127,7 @@ func calculate() -> Dictionary:
 	for id in routes:
 		for host in 3:
 			var result := timetable(id,host)
-			counts.append(result.slice(0,2))
+			counts.append([result[0],result[1],result[3]])
 			transfers.append(result[2])
 	return {"times":counts,"notes":transfers,"regular":regular}
 

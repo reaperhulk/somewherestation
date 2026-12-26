@@ -26,7 +26,7 @@ Look for **Early Flyer** on the [road map](docs/ranch-roads.jpg). Connect Cotton
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.
 
-Press **P** on the [road map](docs/forecast-map.jpg) to try a [spring forecast](docs/forecast-balanced.jpg). Each number pair compares the fewest departures with the road’s regular coach and with Overland after earning all the driving licences. Select a pair to see who changes to the stage on a shortest route. Each outing assumes it goes first.
+Press **P** on the [road map](docs/forecast-map.jpg) to try a [spring forecast](docs/forecast-balanced.jpg). Read the three counts from left to right for the road coach, licensed Overland and Pioneer. A dash means the road leaves your first two towns unconnected. Select a cell to see who changes to the stage on a shortest Overland route. Each outing assumes it goes first.
 
 * **G** cycles between three works in each town and [concentrating six works in either neighbor](docs/forecast-growth.jpg). The home town gets the third work of every round.
 * **F** tries a [different home town](docs/forecast-home.jpg). The sponsor who offered the roads stays the same.
@@ -36,9 +36,9 @@ For example, try Cottonwood as home, six works in Silver Bend and the Red Bluff 
 
 Pick **1–6** or click a map to [pin a road](docs/opening-pin-0.jpg). This marks the ticket for today without buying it. Choose the train marked ◆ and brake at the flag. After arrival, the [next ticket](docs/opening-next-0.jpg) follows your plan. Stop at both flags on each remaining trip. The pin survives a save. To change it, return to **Shift+1 → M** and pick another available road or press **X**. Building a project limits which roads remain possible.
 
-Both tickets finish the waiting order. With sheet music, [compare the corral with the fountain](docs/music-fork.jpg) if you picked up Mr. Bell, or with the Ortega home if you took the stakes. With fence posts, compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
+Both tickets finish the waiting order. With Tomás and Mr. Bell, compare the canyon road with the schoolhouse or fountain. With Marta and sheet music, [compare the corral with the fountain](docs/music-fork.jpg) if you picked up Mr. Bell, or with the Ortega home if you took the stakes. With fence posts, compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
 
-* **Bandstand or corral** opens four road plans. Spend two more trips doubling a road or three linking all three towns. Both plans give extra seats on spring outings.
+* **Bandstand, corral or canyon road** opens four road plans. Spend two more trips doubling a road or three linking all three towns. Both plans give extra seats on spring outings.
 * **Ortega home, schoolhouse or fountain** opens an express stage in one more trip. Press **Shift+1** again. Choose which local will pick up [Red Bluff iron](docs/express-routes-0.jpg), [Cottonwood food](docs/express-routes-1.jpg) or Silver Bend hands. Stop at both flags to [earn the express](docs/express-earned-0.jpg). Use **V** then **Space** for a crew stop at each flag, with **↑** after the first pickup.
 
 Finish an express, double road or triangle to bring a [stagecoach](docs/overland-stop.jpg) to the windmill beside the depot. Open [Town plans](docs/stop-plans.jpg) and press **V**. Press **1** or **Return** to see the [passengers](docs/stop-party-2.jpg) or the horses. Each occupied window stands for one group. A second workplace in the sending town fills [another express seat](docs/stop-party-0.jpg). Press **2** or **Esc** to return to Town plans.
@@ -1262,6 +1262,18 @@ The three sockets on the right are red for Red Bluff, green for Cottonwood and b
 Each completed drill adds $2 per paid freight booking in that town. Gold raises that to $3. The [crew replies and best times](docs/brigade-finish.jpg) stay on the board. A slower replay keeps your best result. Your summer records and original replays remain separate.
 
 Run `godot --headless -s tests/fire_drills.gd -- --integration` to check 513 layouts. Reverse searches from each target covered all 227,817 reachable positions across the layouts. All 171 combinations of tank capacities, founding works and meter produced three different sets of targets when the brigade moved.
+
+### The first train comes back in spring
+
+Make a pickup on your first guided drive and build a stage road between the two towns on that ticket. The towns keep a **Pioneer coach** for their shared line. Marta and Tomás get the Valley Limited, Marta and Mr. Bell get Canyon Mail, and Tomás and Mr. Bell get the Orchard Flyer.
+
+During **Nine works**, press **C** to preview the effect of construction. After the closing tour, press **C** in Spring excursions and [choose a count in the Pioneer row](docs/pioneer-choices.jpg). You can also [combine Pioneer with winter freight](docs/pioneer-joint.jpg).
+
+* Build two workplaces at either end to carry two groups there on the shared train. The coach seats three groups in all.
+* At four workplaces, that town can also take two groups on its other through train and [three on its local](docs/pioneer-queue.jpg).
+* With three groups aboard, press **P** and choose **1**, **2**, **3** to hear [a story about day one](docs/pioneer-ride.jpg). The enamel plates show each group’s destination.
+
+Try picking up Tomás on Marta’s fence-post train. Run the express from Cottonwood to Red Bluff and make Red Bluff home. Build in Cottonwood and Silver Bend in round one, twice in Cottonwood in round two, then Cottonwood and Silver Bend again. For Apple blossom day as the first outing, ordinary service takes nine trains. Express, Overland and the co-op pass each take eight. Pioneer takes seven.
 
 ### Spring excursions
 

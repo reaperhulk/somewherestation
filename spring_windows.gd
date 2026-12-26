@@ -26,6 +26,12 @@ const BENCH := [
 ]
 const Pass := preload("res://works_pass.gd")
 var partners := []
+var pioneer := -1
+const FIRST_RIDE := [
+	["I kept the first survey stake.", "We made it a gatepost at the corral.", "My little girl swings on that gate."],
+	["Marta drew the grade on the back of a song.", "We held it to the light to read the notes.", "That steep climb makes a fine chorus."],
+	["The band played while we set the fence.", "One hammer blow to every beat.", "That’s why the last few posts stand so close."]
+]
 var relief_base := -1
 var destinations := []
 var exchange := []
@@ -130,6 +136,7 @@ func build(roster: Array):
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
 		if i==writer: paper(x)
+		if pioneer>=0: pioneer_sill(x,destinations[i])
 		if relief_base>=0: relief_sill(x,destinations[i])
 		if i in pair:
 			if partners: pass_sill(x)
@@ -162,6 +169,15 @@ func paper(x: float):
 	for j in 3:
 		part(p*Vector3(-.024,.004-j*.012,.005),Vector3(.067-j*.008,.003,.003),"4a3530",Vector3(0,0,.15))
 	part(p*Vector3(0,.029,.005),Vector3.ONE*.012,BRASS,Vector3.ZERO,2)
+
+func pioneer_sill(x: float,town: int):
+	var p := Vector3(x,1.295,.626)
+	part(p,Vector3(.244,.067,.008),BRASS)
+	part(p+Vector3.BACK*.006,Vector3(.234,.056,.005),RIBBON[town])
+	badge(p+Vector3.BACK*.012,town)
+	for side in [-1,1]:
+		part(p+Vector3(side*.068,0,.011),Vector3(.065,.005,.004),BRASS)
+		part(p+Vector3(side*.034,0,.011),Vector3(.014,.014,.004),BRASS,Vector3(0,0,PI/4))
 
 # A diamond on the left identifies the lending crew. The arrow
 # points to the stop on this passenger's ticket, regardless of origin.
@@ -279,6 +295,9 @@ func visit(owner_cab,roster: Array):
 	if not tour and roster[0].size()<=3 and outing.writer>=0:
 		writer = outing.writer
 		card_id = outing.post_card
+	if not tour and roster[0].size()==2 and outing.pioneer_stops:
+		pioneer = g.service.council.plans.pioneer
+		destinations = outing.pioneer_stops
 	if not tour and roster[0].size()==2 and outing.relief_base>=0:
 		relief_base = outing.relief_base
 		destinations = outing.relief_stops
@@ -303,7 +322,7 @@ func visit(owner_cab,roster: Array):
 		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
-		elif relief_base>=0:
+		elif relief_base>=0 or pioneer>=0:
 			ticket = "To "+g.service.TOWNS[destinations[i]]
 		elif i in pair and partners:
 			ticket = ("Pass" if i==pair[0] else "Reply")+"    •    "+ticket
@@ -529,7 +548,11 @@ func look(index: int):
 	else:
 		driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if relief_base>=0:
+		if pioneer>=0:
+			driver.report.text = "Pioneer coach    •    "+g.service.council.NAMES[pioneer]
+			if seats.size()==3:
+				driver.label.text = "Our first train    /    Choose 1, 2, 3 to hear the story" if whole else FIRST_RIDE[pioneer-3][index]
+		elif relief_base>=0:
 			var name: String = g.service.TOWNS[relief_base]+" relief coach"
 			if whole:
 				driver.label.text = name+"    /    Choose 1, 2, 3 to hear the story"

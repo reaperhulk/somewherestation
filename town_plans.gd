@@ -25,6 +25,8 @@ var candidate := -1
 # project dates with a stage guest identify a completed double stop,
 # even after the register turns over. Split orders have negative dates.
 var links := 0
+var pioneer := -1
+
 var double_stage := 0
 var stage_hub := -1
 var driver_badges := 0
@@ -32,6 +34,18 @@ var road_pin := -1
 var trained_road := -1
 var express_from := -1
 var express_to := -1
+
+# The day-one party and freight can be recovered after the register rolls
+# over. A same-town train or a missed flag has no shared coach.
+func read_pioneer(s):
+	pioneer = -1
+	for a in 3:
+		if s.charter.dates[a*3]!=1: continue
+		for b in 3:
+			if not linked(a,b): continue
+			if s.charter.early_freight[3*b]==1 or (s.charter.stage_guests&(1<<(3*a)) and s.seats.days[3*b]==1):
+				pioneer = s.council.orders.corridor(s.council,a,b)
+				return
 
 func school_town() -> int:
 	if trained_road<0: return -1
@@ -79,6 +93,7 @@ func read_waybills(book):
 func copy_roads(other):
 	driver_badges = other.driver_badges
 	links = other.links
+	pioneer = other.pioneer
 	double_stage = other.double_stage
 	stage_hub = other.stage_hub
 	express_from = other.express_from
@@ -143,6 +158,7 @@ const REPLIES := [
 
 func restore(s,data):
 	read_waybills(s.charter)
+	read_pioneer(s)
 	if not data is Array or data.size() not in [3,4,5] or s.day<2: return
 	if not data[0] is int or not data[1] is int or not data[2] is bool: return
 	if data[0] in range(3) and s.stamps[data[0]]<3: focus = data[0]

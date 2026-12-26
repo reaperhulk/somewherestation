@@ -49,6 +49,8 @@ func run():
 	var panel = ui.sheet.get_node("SpringSurvey")
 	assert(panel.routes==[1,2,4,5,7,8])
 	var before = panel.times.duplicate(true)
+	for i in before.size():
+		assert((before[i][2]>0)==(panel.routes[i/3] in [1,2,4,7]))
 	await shot("forecast-balanced")
 	case_key(KEY_G)
 	assert(before!=panel.times)
