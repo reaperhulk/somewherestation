@@ -34,6 +34,14 @@ static func departures(c,save: bool) -> int:
 						next[end] = pos[dst]
 						next[src] = pos[end]
 					queue.append([next,item[1],item[2],item[3],false])
+			if item[4] and w.relay:
+				for width in range(1,4):
+					var next := []
+					for town in 3:
+						var src: int = w.relay[w.relay.find(town)-1]
+						next.append_array(pos.slice(3*src,3*src+width))
+						next.append_array(pos.slice(3*town+width,3*town+3))
+					queue.append([next,item[1],item[2],item[3],false])
 			if item[4] and w.reunion:
 				var next: Array = pos.duplicate()
 				var src: int = w.reunion[0]

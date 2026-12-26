@@ -39,6 +39,8 @@ const STAGE := 5 # One action per licensed line, in timetable order.
 var stage_swaps := {}
 const REUNION := 15
 var reunion := []
+const RELAY := 16 # Front one, front two, whole row.
+var relay := []
 # Pair each home slot with one of the last three places in the large
 # town. The same exchanges operate on cargo and individual wagon tags.
 const PAIRING := [[0,1,2],[2,1,0],[1,2,0]]
@@ -105,9 +107,15 @@ func stage_route(c,action: int) -> String:
 
 func fit_reunion(c):
 	reunion = []
+	relay = []
 	var r = c.tour.reunions
+	if r.balanced(c) and not r.missing_crews(c):
+		relay = [c.home,c.built[0],3-c.home-c.built[0]]
 	if c.tour.charter_record and r.earned&r.crew_slots(c):
 		reunion = [r.crew_town(c),c.home]
+
+func relay_route(c) -> String:
+	return c.NAMES[relay[0]]+" → "+c.NAMES[relay[1]]+" → "+c.NAMES[relay[2]]+" → back"
 
 func reunion_route(c) -> String:
 	return c.NAMES[reunion[1]]+" trades all three for "+c.NAMES[reunion[0]]+"’s rear three    •    "+EXCHANGE[reunion[0]]
@@ -141,6 +149,7 @@ func workshop_options() -> Array:
 	if bay: options.append(BAY)
 	if paired_bay: options.append(DOUBLE_BAY)
 	if reunion: options.append(REUNION)
+	if relay: options.append_array([RELAY,RELAY+1,RELAY+2])
 	return options
 var sizes := []
 var goal := []
@@ -432,6 +441,13 @@ func workshop_move(owner: int,town: int,start: Array) -> Array:
 	return after if after and after!=start and distances.has(after) else []
 
 func crew_order(owner: int,town: int,start: Array) -> Array:
+	if town>=RELAY:
+		if job<0 or not relay or town>RELAY+2: return []
+		var out := start.duplicate()
+		for i in 3:
+			for slot in town-RELAY+1:
+				out[offsets[relay[i]]+slot] = start[offsets[relay[i-1]]+slot]
+		return out
 	if town==REUNION:
 		if job<0 or not reunion: return []
 		var source: int = reunion[0]
@@ -513,7 +529,8 @@ func call_workshop(c,town: int) -> bool:
 	ids = crew_order(owner,town,ids)
 	tracks = after
 	workshop_used = true
-	if town==REUNION: c.report = "Reunion    •    "+reunion_route(c)
+	if town>=RELAY: c.report = "Relay ×%d    •    "%[3*(town-RELAY+1)]+relay_route(c)
+	elif town==REUNION: c.report = "Reunion    •    "+reunion_route(c)
 	elif town in [BAY,DOUBLE_BAY]: c.report = ("Six wagons" if town==DOUBLE_BAY else "Three wagons")+"    •    "+bay_route(c)
 	elif town==TEAMSTERS: c.report = "Teamsters    •    "+team_route(c)
 	elif town==BUILDERS: c.report = "Builders    •    "+builders_route(c)

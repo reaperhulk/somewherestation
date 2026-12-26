@@ -468,7 +468,7 @@ Press **T** on that list to [compare closing tours and winter crews](docs/servic
 
 Press **T** again to check spring seats or **1–9** to try an order. [Unavailable services](docs/tour-locked.jpg) would require moving an existing workplace. **Z** on Nine works undoes the edit. The invitation is a forecast. If you change your upgrades or order, check it again before the last workplace opens.
 
-Across the 192 starting orders without upgrades, 60 kept the stagecoach. Of the 132 that could earn a winter crew, 126 had an invitation on a shortest route and six needed one more train. Run `godot --headless -s tests/service_plans.gd -- --integration` to verify the suggested pins and costs, including 24 more cases with transfer tickets.
+Across the 192 starting orders without upgrades, 60 kept the stagecoach. Of the 132 that could earn a six-wagon exchange, 126 had an invitation on a shortest route and six needed one more train. Run `godot --headless -s tests/service_plans.gd -- --integration` to verify the suggested pins and costs, including 24 more cases with transfer tickets.
 
 
 For example, start with Red Bluff as home and press **L** to favor Cottonwood. Press **S** then **3** for the Silver Bend stage. The [revised draft](docs/service-revised.jpg) moves sites 4, 5 and 6 to Silver Bend. Press **C** to [check the spring schedule](docs/service-spring.jpg). The canyon picnic now takes seven trains with the stage or nine without it. On the draft, **Z** undoes the last change, including a whole service proposal or preset. Save the order when you're happy with it.
@@ -1782,6 +1782,16 @@ Press **R** at the [winter sidings](docs/winter-crew.jpg) with an empty plan. Pr
 **H** finds the best time to use the crew among ordinary moves. It leaves engine pulls, shunts and spring passengers out of the calculation. In the [pantry example](docs/winter-wait.jpg), the two rows would exchange identical flour wagons right away. Run two Cottonwood locals first and the shed can [trade a stove for flour](docs/winter-use.jpg). That cuts seven ordinary moves to six. When the hint recommends waiting, **Return** queues only the trains before the crew move. Run them, then press **R → H** to check the new yard before confirming.
 
 Run `godot --headless -s tests/winter_workshop.gd -- --integration --exhaustive` to compare the hints with an independent reverse search. Across 192 construction orders, six delivery orders and three stages, the crew shortened 2,981 of 3,456 starting schedules. In 2,102 cases the shortest route required waiting at least one move before calling the crew.
+
+#### Run a three-town winter relay
+
+Build three works in each town. Your first construction choice sets the direction for the whole winter. With Red Bluff as home and Cottonwood first, the crews send wagons from Red Bluff to Cottonwood, Cottonwood to Silver Bend and Silver Bend back to Red Bluff. Start with Silver Bend and every handoff runs the other way.
+
+On the closing tour press **R**, then [**J** for All towns](docs/winter-relay-plan.jpg). Pair at least one group from each town with its own cargo. The planner keeps your pins and finds the shortest route covering the most missing towns. Press **Return** to pencil it in and run the trains to earn the crews. You can collect missing reunions on replays or charters. Existing spring reservations count.
+
+Open **Winter freight** and press **R** to [compare the three moves](docs/winter-relay-crew.jpg). **N** sends the front wagon of each row, **K** the front two and **J** all three. Wagons keep their order. Each button shows how many ordinary moves would remain. Press **Return** to spend the delivery’s workshop turn without advancing the day. **A** from the sidings includes these moves in [the full dispatch plan](docs/winter-relay-route.jpg).
+
+The pictures show a staged pantry delivery where rotating all nine wagons brings every load home. On one opening puzzle per balanced construction order, the relay shortened 22 of 60 routes compared with ordinary trains and the first workshop alone. All 60 could earn the relay on the closing tour without upgrades. Run `godot --headless -s tests/winter_relay.gd -- --integration` to check these routes.
 
 #### Bring a reunion crew to the winter yard
 

@@ -133,6 +133,7 @@ run_suite tour_post "Tour post" -- --integration
 run_suite tour_routes "Tour routes" -- --integration
 run_suite reunion_train "Reunion train" -- --integration
 run_suite reunion_crew "Reunion crew" -- --integration
+run_suite winter_relay "Winter relay" -- --integration
 run_suite reunion_forecast "Reunion forecast" -- --integration
 run_suite charter_flags "Charter flags" -- --integration
 run_suite railway_year "Railway year" -- --integration

@@ -32,7 +32,22 @@ func crew_town(c) -> int:
 		if slots&(1<<i): return c.built[i]
 	return -1
 
+static func balanced(c) -> bool:
+	return c.built.size()==9 and c.built.count(0)==3 and c.built.count(1)==3
+
+func missing_crews(c,planned := 0) -> Array:
+	var towns := [0,1,2]
+	for i in c.built.size():
+		if (earned|planned)&(1<<i): towns.erase(c.built[i])
+	return towns
+
 func winter_note(c) -> String:
+	if balanced(c):
+		var missing := missing_crews(c)
+		if not missing: return "Nine wagons    •    Winter workshop    R then J"
+		var names := []
+		for i in missing: names.append(c.NAMES[i])
+		return ("Next tour    •    " if c.finished() else "")+"R    Reunite crews from "+", ".join(names)
 	var town := crew_town(c)
 	if town<0: return ""
 	var name: String = c.NAMES[town]
@@ -128,6 +143,26 @@ func open(ui,outing: bool):
 		compare(c)
 	ui.open("reunion_train")
 
+# Keep existing pins and choose one new invitation for each missing town
+# along the shortest route with maximum coverage.
+func invite(c):
+	var score := []
+	var mask := 0
+	for bits in paths:
+		var all: int = bits|prefix
+		if (all&pins)!=pins: continue
+		var cost := [missing_crews(c,all).size(),paths[bits].size(),-count(all)]
+		if not score or cost<score:
+			score = cost
+			mask = bits
+	for town in missing_crews(c,prefix|pins):
+		for i in 9:
+			if c.built[i]==town and mask&(1<<i):
+				pins |= 1<<i
+				break
+	priority = -1
+	most_guests = false
+
 func key(ui,code: int):
 	if ui.page!="reunion_train": return
 	var c = ui.s.council
@@ -142,7 +177,8 @@ func key(ui,code: int):
 		ui.game.store_progress()
 		ui.open("council")
 		return
-	if code in [KEY_A,KEY_B,KEY_C]:
+	if code==KEY_J and balanced(c): invite(c)
+	elif code in [KEY_A,KEY_B,KEY_C]:
 		priority = -1 if priority==code-KEY_A else code-KEY_A
 		most_guests = false
 	elif code==KEY_H:
@@ -163,9 +199,14 @@ func page(ui):
 	var winter := crew_slots(c)
 	var guide := "Send a guest with cargo from the very same workplace to reserve a spring seat. Pin the groups you want. Earlier bookings stay put."
 	if winter: guide = "Pin guests to ride with their own cargo for spring seats. One ◆ reunion and a finished charter earn a six-wagon winter exchange."
+	chosen = [[],earned] if spring else best(pins,most_guests,priority)
+	if balanced(c):
+		var places := []
+		for i in missing_crews(c,chosen[1]): places.append(c.NAMES[i])
+		guide = "Pair guests with their own cargo in each town to rotate all nine winter wagons. "
+		guide += "Still needed    /    "+", ".join(places) if places else "All three crews covered."
 	ui.copy(RULE if spring else guide)
 	ui.sheet.add_theme_constant_override("separation",6)
-	chosen = [[],earned] if spring else best(pins,most_guests,priority)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	ui.sheet.add_child(grid)
@@ -223,6 +264,7 @@ func page(ui):
 		b.tooltip_text = "Forecast for the next outing. The cost is relative to the shortest tour with your pinned groups."
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if balanced(c): ui.button(row,"J    All towns",key.bind(ui,KEY_J),ui.GREEN)
 	for entry in [[KEY_H,"H    "+("Fewest trains" if most_guests else "Most reunions")],[KEY_X,"X    Clear pins"],[KEY_ESCAPE,"Esc    Back"],[KEY_ENTER,"Return    Pencil in route"]]:
 		ui.button(row,entry[1],key.bind(ui,entry[0]),ui.RED if entry[0]==KEY_ENTER else ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 

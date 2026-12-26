@@ -19,7 +19,7 @@ var steps := []
 # passenger, plan or credit. The lookup tables are immutable during the search.
 func snapshot():
 	var w = yard.get_script().new()
-	for field in ["reunion","bay","builders","stage_swaps","store_slots","sizes","goal","offsets","supplied","tracks","prices","distances"]:
+	for field in ["relay","reunion","bay","builders","stage_swaps","store_slots","sizes","goal","offsets","supplied","tracks","prices","distances"]:
 		w.set(field,yard.get(field).duplicate())
 	for field in ["paired_bay","job","siding","engine_used","clock_used","credit","workshop_used","pact_partner","teamsters"]:
 		w.set(field,yard.get(field))
@@ -125,6 +125,11 @@ func replay():
 			var other: int = move-Guide.WORK
 			orders.append(yard.crew_order(c.built[0],other,orders.back()))
 			positions.append(yard.workshop_move(c.built[0],other,pos))
+			if other>=yard.RELAY:
+				var title := "Relay ×%d"%[3*(other-yard.RELAY+1)]
+				labels.append(title+"    /    "+yard.relay_route(c))
+				steps.append(title)
+				continue
 			if other==yard.REUNION:
 				labels.append(yard.reunion_route(c))
 				steps.append("Reunion")

@@ -78,7 +78,7 @@ func page(ui):
 	var tours: bool = ui.page=="tour_plans"
 	if tours:
 		ui.heading("Winter crews    /    "+c.NAMES[base])
-		ui.copy("Train counts use current upgrades. Press R on the listed trip, pin the group by number and run both journeys to earn a six-wagon exchange.")
+		ui.copy("Press R on the tour to reunite guests with cargo. For towns with four or more works, pin the group shown and finish both trips.")
 	else:
 		ui.heading("Plan a spring service    /    "+c.NAMES[base])
 		ui.copy("Choose a service to revise the fewest sites. Open works stay put. Review the new draft before saving.")
@@ -87,7 +87,7 @@ func page(ui):
 		var rule := "Three works each    /    Train and stage take one group per town"
 		if row: rule = c.NAMES[town]+"    /    Through trains can carry three groups"
 		if tours:
-			rule = "Three works each    /    Spring stagecoach    •    No winter reunion crew"
+			rule = "Three works each    /    Reunite all three towns to rotate nine wagons"
 			if row: rule = c.NAMES[town]+"    /    Home receives the rear three wagons    •    "+c.winter.EXCHANGE[town]
 		ui.label(ui.sheet,rule,17,ui.GREEN,true)
 		var strip := HBoxContainer.new()
@@ -109,7 +109,7 @@ func page(ui):
 			if tours and choices.has(index):
 				var offer := invitation(planner.forecast(c,choices[index].sites))
 				var cost := "No extra trains" if not offer.extra else "+%d train%s"%[offer.extra,"" if offer.extra==1 else "s"]
-				var invite: String = "%s pin %d    •    %s"%[offer.when,offer.pin,cost] if offer.pin else "No invitation"
+				var invite: String = "%s pin %d    •    %s"%[offer.when,offer.pin,cost] if offer.pin else "One reunion per town" if not row else "No invitation"
 				text = "%d    %s    /    %s\nTour %d    •    Charter %d\n%s"%[index+1,title,"Draft" if current else "Edit "+", ".join(choices[index].changed),offer.runs[0],offer.runs[1],invite]
 			var b = ui.button(strip,text,apply.bind(ui,index),ui.RED if current else ui.GREEN)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
