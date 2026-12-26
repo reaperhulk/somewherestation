@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="1800" height="520">
+<path fill="#123837" d="M0 0h900v260H0z"/>
+<!-- Red Bluff, evening sun on the old mine. -->
+<path fill="#802919" d="M0 0h300v190H0z"/>
+<path fill="#efb569" d="M5 5h290v132H5z"/>
+<circle fill="#fff2b2" cx="179" cy="53" r="37"/>
+<path fill="#fce6ad" d="M6 32l88 -5 -17 4 51 5H6M211 54l29 -6 18 2 37 -9v15z"/>
+<path fill="#c76431" d="M5 80l35 -25 8 -27 42 1 6 34 9 -5 5 -27 7 1 6 43 39 16 15 -11 14 -2 7 -16 9 2 6 11 25 1 6 -24 18 2 14 28 19 6v47H5z"/>
+<path fill="#81331c" d="M5 91l40 -30 3 -33 11 9 6 22 7 -5 6 18 31 10 2 -51 5 51 34 18 67 -7 29 -40 7 31 42 -2v55H5z"/>
+<path fill="#e59243" d="M5 118q86 -46 210 -8l80 -21v48H5zM75 29l11 1 6 29 -9 -4zM114 37l3 6 2 22z"/>
+<path fill="#452422" d="M5 108l55 -9 64 22 97 -19 74 9v26H5z"/>
+<path stroke="#42211c" fill="none" stroke-width="5" d="M160 117l16 -64h18l14 62m-42 -35h34l-36 27 29 -48m-18 2 29 46 -35 -27 21 -21m-28 15h43m-33 -23h28m-43 60l-1 -24 -16 3v24"/>
+<path fill="#392020" d="M168 52l17 -12 17 12zM6 137v-9l99 -12 24 21z"/>
+<path stroke="#ffdc86" d="M36 110l34 2m106 4 56 -7m-202 -39 24 -8m147 31 12 -3" stroke-width="3"/>
+<!-- Cottonwood and orchard rows. -->
+<g transform="translate(300)">
+<path fill="#11443d" d="M0 0h300v190H0z"/>
+<path fill="#9acbb8" d="M5 5h290v132H5z"/>
+<circle fill="#ffffcc" cx="209" cy="46" r="30"/>
+<path fill="#ffe9b8" d="M118 42l31 -9 8 2 27 -3 21 8zM214 67l46 -11 35 1v9z"/>
+<path fill="#4f8770" d="M5 86l73 -31 39 15 48 -16 62 29 68 -45v88H5z"/>
+<path fill="#bdab46" d="M5 88q74 -24 201 5l89 -9v53H5z"/>
+<path fill="#ffd270" d="M99 137l85 -43 -53 43zm71 0 23 -41 10 41zm57 0 -26 -41 58 41z"/>
+<path fill="#fbce85" d="M154 92V71l20 -13 26 16v18z"/>
+<path fill="#744028" d="M145 75l27 -25 44 1 23 24h-40l-26 -19 -20 19zM165 93V77h13v16zm34 0V75h33v18z"/>
+<path fill="#3d662e" d="M5 134V86Q55 96 125 110L75 137zM249 98l46 -30v69z"/>
+<path fill="#193e31" d="M5 137v-16l64 -11 10 -44 -33 -28 5 -4 31 22 10 -38 9 33 29 -16 4 6 -34 30 4 43 33 23z"/>
+<g fill="#326438"><circle cx="50" cy="46" r="29"/><circle cx="84" cy="36" r="30"/><circle cx="121" cy="40" r="29"/><circle cx="111" cy="60" r="18"/><circle cx="63" cy="66" r="20"/></g>
+<path fill="#97a837" d="M25 34q13 -21 36 -15 14 -20 45 -7 30 -2 42 28l-39 -11 -16 13 -22 -19 -18 20z"/>
+<g fill="#ff963a"><circle cx="50" cy="56" r="5"/><circle cx="85" cy="22" r="5"/><circle cx="120" cy="47" r="6"/><circle cx="70" cy="44" r="6"/><circle cx="108" cy="56" r="4"/></g>
+</g>
+<!-- Silver Bend, the viaduct above the river. -->
+<g transform="translate(600)">
+<path fill="#193552" d="M0 0h300v190H0z"/>
+<path fill="#79a5b8" d="M5 5h290v132H5z"/>
+<circle cx="99" cy="47" r="32" fill="#ffefb3"/>
+<path fill="#ffe9b2" d="M6 44l44 -9 39 6zM130 35l60 -15 31 4 38 -2 36 8z"/>
+<path fill="#597288" d="M5 67l79 -15 21 8 45 -21 44 11 53 -10 48 18v55H5z"/>
+<path fill="#21586e" d="M5 46l63 24 69 12 79 -23 79 -6v84H5z"/>
+<path fill="#efb668" d="M5 64l38 7 43 36 69 30H5zM124 137l65 -51 106 -31v82z"/>
+<path fill="#56b8bd" d="M107 137q-40 -18 57 -36t-42 -24q131 -2 44 28 -53 17 28 32z"/>
+<path stroke="#fff4cc" fill="none" stroke-width="3" d="M153 84q69 4 -14 27t-12 21M100 121l18 -6"/>
+<path stroke="#192938" fill="none" stroke-width="5" d="M12 54h275M70 54l-5 42 48 -42 8 55 -48 -54m106 0 -8 42 48 -42 4 35 -40 -35m-116 26h47m62 -7h45"/>
+<path fill="#172534" d="M60 53V42h52v11zm57 0V41h39V29h8v13h-9V53zm54 0V36h16v7h23v-9h7v19zM5 92l57 13 30 32H5zM205 137l33 -42 57 -23v65z"/>
+<path stroke="#ffda83" d="M65 47h41m14 0h25m31 -5h6" stroke-width="5" stroke-dasharray="7 4"/>
+</g>
+<path d="M4 4h292v182h-292zM4 138h292" fill="none" stroke="#fbd188" stroke-width="3"/>
+<g transform="translate(44.150000000000006 151) scale(1.45)" fill="none" stroke="#ffedb3" stroke-width="2.4" stroke-linecap="square">
+<path transform="translate(0 0)" d="M0 14V0H6Q10 0 10 4T6 8H0M5 8L10 14"/>
+<path transform="translate(17 0)" d="M10 0H0V14H10M0 7H8"/>
+<path transform="translate(34 0)" d="M0 0V14H5Q10 14 10 7T5 0Z"/>
+<path transform="translate(68 0)" d="M0 0V14H6Q10 14 10 10Q10 7 6 7H0H6Q9 7 9 3Q9 0 6 0Z"/>
+<path transform="translate(85 0)" d="M0 0V14H10"/>
+<path transform="translate(102 0)" d="M0 0V10Q0 14 5 14T10 10V0"/>
+<path transform="translate(119 0)" d="M10 0H0V14M0 7H8"/>
+<path transform="translate(136 0)" d="M10 0H0V14M0 7H8"/>
+</g>
+<path d="M304 4h292v182h-292zM304 138h292" fill="none" stroke="#fbd188" stroke-width="3"/>
+<g transform="translate(331.825 151) scale(1.45)" fill="none" stroke="#ffedb3" stroke-width="2.4" stroke-linecap="square">
+<path transform="translate(0 0)" d="M10 3Q10 0 5 0Q0 0 0 7T5 14Q10 14 10 11"/>
+<path transform="translate(17 0)" d="M5 0Q0 0 0 7T5 14T10 7T5 0Z"/>
+<path transform="translate(34 0)" d="M0 0H10M5 0V14"/>
+<path transform="translate(51 0)" d="M0 0H10M5 0V14"/>
+<path transform="translate(68 0)" d="M5 0Q0 0 0 7T5 14T10 7T5 0Z"/>
+<path transform="translate(85 0)" d="M0 14V0L10 14V0"/>
+<path transform="translate(102 0)" d="M0 0L2 14 5 6 8 14 10 0"/>
+<path transform="translate(119 0)" d="M5 0Q0 0 0 7T5 14T10 7T5 0Z"/>
+<path transform="translate(136 0)" d="M5 0Q0 0 0 7T5 14T10 7T5 0Z"/>
+<path transform="translate(153 0)" d="M0 0V14H5Q10 14 10 7T5 0Z"/>
+</g>
+<path d="M604 4h292v182h-292zM604 138h292" fill="none" stroke="#fbd188" stroke-width="3"/>
+<g transform="translate(619.5 151) scale(1.45)" fill="none" stroke="#ffedb3" stroke-width="2.4" stroke-linecap="square">
+<path transform="translate(0 0)" d="M10 3Q8 -1 3 0Q-3 3 4 6L8 8Q14 13 6 14Q2 15 0 11"/>
+<path transform="translate(17 0)" d="M2 0H8M5 0V14M2 14H8"/>
+<path transform="translate(34 0)" d="M0 0V14H10"/>
+<path transform="translate(51 0)" d="M0 0L5 14 10 0"/>
+<path transform="translate(68 0)" d="M10 0H0V14H10M0 7H8"/>
+<path transform="translate(85 0)" d="M0 14V0H6Q10 0 10 4T6 8H0M5 8L10 14"/>
+<path transform="translate(119 0)" d="M0 0V14H6Q10 14 10 10Q10 7 6 7H0H6Q9 7 9 3Q9 0 6 0Z"/>
+<path transform="translate(136 0)" d="M10 0H0V14H10M0 7H8"/>
+<path transform="translate(153 0)" d="M0 14V0L10 14V0"/>
+<path transform="translate(170 0)" d="M0 0V14H5Q10 14 10 7T5 0Z"/>
+</g>
+<g transform="translate(44.0 211) scale(2)" fill="none" stroke="#ffedb3" stroke-width="2.4" stroke-linecap="square">
+<path transform="translate(0 0)" d="M5 0Q0 0 0 7T5 14T10 7T5 0Z"/>
+<path transform="translate(18 0)" d="M0 0L5 14 10 0"/>
+<path transform="translate(36 0)" d="M10 0H0V14H10M0 7H8"/>
+<path transform="translate(54 0)" d="M0 14V0H6Q10 0 10 4T6 8H0M5 8L10 14"/>
+<path transform="translate(72 0)" d="M0 0V14H10"/>
+<path transform="translate(90 0)" d="M0 14L5 0 10 14M2 9H8"/>
+<path transform="translate(108 0)" d="M0 14V0L10 14V0"/>
+<path transform="translate(126 0)" d="M0 0V14H5Q10 14 10 7T5 0Z"/>
+<path transform="translate(198 0)" d="M1 3L5 0V14M1 14H9"/>
+<path transform="translate(216 0)" d="M5 7Q0 7 0 3.5T5 0T10 3.5T5 7T0 10.5T5 14T10 10.5T5 7"/>
+<path transform="translate(234 0)" d="M5 7Q0 7 0 3.5T5 0T10 3.5T5 7T0 10.5T5 14T10 10.5T5 7"/>
+<path transform="translate(252 0)" d="M0 0H10L3 14"/>
+<path transform="translate(324 0)" d="M10 3Q8 -1 3 0Q-3 3 4 6L8 8Q14 13 6 14Q2 15 0 11"/>
+<path transform="translate(342 0)" d="M0 0H10M5 0V14"/>
+<path transform="translate(360 0)" d="M0 14L5 0 10 14M2 9H8"/>
+<path transform="translate(378 0)" d="M10 3Q10 0 5 0Q0 0 0 7T5 14Q10 14 10 11V8H6"/>
+<path transform="translate(396 0)" d="M10 0H0V14H10M0 7H8"/>
+</g>
+</svg>

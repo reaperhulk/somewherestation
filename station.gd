@@ -1417,11 +1417,11 @@ const StageStop = preload("res://stage_stop.gd")
 var stage_stop: StageStop
 var stage_drive
 
-func take_reins():
+func take_reins(line := -1):
 	if moving or not stage_stop or stage_drive: return
 	stage_drive = preload("res://stage_drive.gd").new()
 	desk.add_child(stage_drive)
-	stage_drive.begin(self)
+	stage_drive.begin(self,line)
 
 func fit_stage_stop():
 	var route := StageStop.route(service.council)
@@ -1432,6 +1432,7 @@ func fit_stage_stop():
 		stage_stop = StageStop.new()
 		add_child(stage_stop)
 		stage_stop.park(route)
+	if stage_stop: stage_stop.signboard.display(service.council,route)
 
 func visit_cistern(site: int):
 	if moving or site<0 or site>=3 or not cisterns[site]: return
@@ -2276,6 +2277,7 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if desk.page=="" and stage_stop and stage_stop.watching and stage_stop.click(self,event): return
 		if desk.page=="" and post_portrait() and not moving and service.council.clocks.active>=0:
 			if exchange_clock.click(camera,event): desk.open("keeper")
 			if exchange_clock.pressed!=Vector2.INF or desk.page=="keeper": return
@@ -2381,6 +2383,9 @@ func _unhandled_input(event):
 				stage_stop.visit(self)
 				return
 			if desk.page=="" and stage_stop and stage_stop.watching:
+				if event.keycode==KEY_B:
+					desk.chapter.read_plate()
+					return
 				if event.keycode in [KEY_ESCAPE,KEY_2]:
 					stage_stop.leave(self)
 					return
@@ -4758,7 +4763,7 @@ func update_view():
 		stage_stop.watching = false
 		stage_stop.fill.hide()
 		desk.update()
-	var stage_wide: bool = stage_stop and stage_stop.watching and not stage_stop.close
+	var stage_wide: bool = stage_stop and stage_stop.watching and not stage_stop.close and not stage_stop.reading
 	camera.fov = 54. if stage_wide else 37.
 	if cistern_visit>=0 and (moving or follow or not cisterns[cistern_visit] or not focus.is_equal_approx(cisterns[cistern_visit].centre()) or distance>9.):
 		cistern_visit = -1

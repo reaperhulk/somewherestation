@@ -33,10 +33,11 @@ var reading: Label
 var strip: Control
 var buttons := []
 
-func begin(g):
+func begin(g,requested := -1):
 	game = g
 	var ui = g.desk
 	if ui.page=="winter_workshop": return_page = ui.page
+	if g.stage_stop.watching and g.stage_stop.reading: return_page = "route_sign"
 	if ui.page: ui.close()
 	g.stage_stop.watching = false
 	if g.stage_stop.fill: g.stage_stop.fill.hide()
@@ -71,7 +72,7 @@ func begin(g):
 	var first: int = lines[0]
 	if return_page=="winter_workshop" and ui.s.council.plans.driver_badges & (1<<first):
 		first = lines.back()
-	select(first)
+	select(requested if requested in lines else first)
 
 func select(service: int):
 	line = service
@@ -131,7 +132,9 @@ func key(code: Key):
 			game.reset_view()
 			game.update_view()
 			game.desk.update()
-			game.desk.open(return_page)
+			if return_page=="route_sign":
+				game.stage_stop.visit(game,false,true)
+			else: game.desk.open(return_page)
 		KEY_R: reset()
 		KEY_TAB:
 			if lines.size()>1: select(lines[1-lines.find(line)])
@@ -183,6 +186,7 @@ func finish(ok: bool):
 		p.driver_badges &= ~(1<<line)
 		c.winter.fit_stage(c)
 		message.text = "Could not save licence. Check free space."
+	else: game.stage_stop.signboard.display(c,game.stage_stop.booking)
 
 func frame():
 	road.advance(0.,miles,speed)

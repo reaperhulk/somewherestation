@@ -29,7 +29,15 @@ Both tickets finish the waiting order. With sheet music, [compare the corral wit
 * **Bandstand or corral** opens four road plans. Spend two more trips doubling a road or three linking all three towns. Both plans give extra seats on spring outings.
 * **Ortega home, schoolhouse or fountain** opens an express stage in one more trip. Press **Shift+1** again. Choose which local will pick up [Red Bluff iron](docs/express-routes-0.jpg), [Cottonwood food](docs/express-routes-1.jpg) or Silver Bend hands. Stop at both flags to [earn the express](docs/express-earned-0.jpg). Use **V** then **Space** for a crew stop at each flag, with **↑** after the first pickup.
 
-Finish an express, double road or triangle to bring a [stagecoach](docs/stop-wide.jpg) to the windmill beside the depot. Open [Town plans](docs/stop-plans.jpg) and press **V**. Press **1** or **Return** to see the [passengers](docs/stop-party-2.jpg) or the horses. Each occupied window stands for one group. A second workplace in the sending town fills [another express seat](docs/stop-party-0.jpg). Press **2** or **Esc** to return to Town plans.
+Finish an express, double road or triangle to bring a [stagecoach](docs/overland-stop.jpg) to the windmill beside the depot. Open [Town plans](docs/stop-plans.jpg) and press **V**. Press **1** or **Return** to see the [passengers](docs/stop-party-2.jpg) or the horses. Each occupied window stands for one group. A second workplace in the sending town fills [another express seat](docs/stop-party-0.jpg). Press **2** or **Esc** to return to Town plans.
+
+At the hitching rail, press **B** or click the [Overland sign](docs/overland-school.jpg). Read the arrows, then click the destination to drive. A red ribbon marks the town that paid for freight school. A [brass star](docs/overland-licence.jpg) marks a licence. Press **Esc** after driving to see the sign again.
+
+* On an express, click the town at the arrowhead.
+* On a [double road](docs/overland-double.jpg), either town starts a drive. Earn both stars separately.
+* On a [triangle](docs/overland-hub.jpg), the central town owns the stage. Click it to qualify the crew that serves both neighbors.
+
+Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/overland.gd -- --integration --pictures` to compare the same camera with the sign hidden and visible. On Linux Vulkan with software rendering, the licensed express sign with a school ribbon added one visible draw and 321 triangles across all three presets. Shadow draw counts stayed at 17, 25 and 44 respectively. The sign drops out at 14 units. These counts measure geometry and draw submissions only. Mac frame rates remain unmeasured for this scene.
 
 Press **D** in Town plans or at the coach to [take the reins](docs/stage-reins.jpg). The first post depends on who sends the stage. The second depends on where you arrive. Press **1** to walk or **2** to trot. Reach the requested pace before crossing a narrow post. For a stop, press **Space** when the [white braking tick enters the gold band](docs/stage-brake.jpg). Watch for the [waving passenger](docs/stage-pickup.jpg) and start again once they board. **R** retries without spending a day, and **Esc** returns to Town plans.
 

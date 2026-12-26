@@ -16,6 +16,7 @@ var council_button: Button
 var plans_button: Button
 var bay_button: Button
 var relief_button: Button
+var plate_button: Button
 var platform_button: Button
 var toggle: Button
 var build_now: Button
@@ -52,6 +53,13 @@ func build(desk, header, message):
 		b.clip_text = true
 		trains.append(b)
 		shunts.append(ui.button(row,"Shunt\n+ bonus",yard.bind(i),ui.INK))
+
+	plate_button = ui.button(self,"B    Route sign",read_plate,ui.INK)
+	plate_button.hide()
+
+func read_plate():
+	if ui.game.stage_stop and ui.game.stage_stop.watching:
+		ui.game.stage_stop.visit(ui.game,false,not ui.game.stage_stop.reading)
 
 func flip():
 	enabled = not enabled
@@ -322,6 +330,7 @@ func drive_bay(key: int):
 	if ui.s.manifest==[key/3,key%3]: ui.game.drive(false,false,ui.game.Driving.Lesson.SPARE)
 
 func sync():
+	plate_button.hide()
 	var s = ui.s
 	var available: bool = not ui.game.moving and s.level<4 and not s.done and s.reminder()<0 and s.district.pledge<0 and s.album.selected<0 and s.letters.draft<0 and s.introductions.invited<0 and not s.story_pin
 	var late: bool = s.celebrated and not ui.game.moving and not (s.done&3) and s.district.pledge<0 and s.album.selected<0 and s.parcels.handcar<0 and s.reminder()<0

@@ -13,10 +13,14 @@ static func route(c) -> Array:
 
 var booking := []
 var watching := false
+var reading := false
+var signboard := preload("res://overland.gd").new()
 var close := false
 var fill: OmniLight3D
 
 func park(assignment: Array):
+	add_child(signboard)
+	signboard.top_level = true
 	booking = assignment
 	dispatch_town = booking[0]
 	town = booking[1]
@@ -34,13 +38,16 @@ func park(assignment: Array):
 		batch.visibility_range_end_margin = 1.
 
 func aim() -> Vector3:
-	return to_global(Vector3(.06,1.04,.19) if close else Vector3(.93,.78,0))
+	if reading: return signboard.CENTER+Vector3(0,.09,.052)
+	return to_global(Vector3(.06,1.04,.19) if close else Vector3(.93,.664,0))
 
-func visit(g,detail := false):
+func visit(g,detail := false,read := false):
 	if g.moving: return
 	if g.desk.page: g.desk.close()
 	g.reset_view()
 	watching = true
+	reading = read
+	signboard.pressed = Vector2.INF
 	close = detail
 	if not fill:
 		lamp(self,Vector3(.33,1.96,1.6),4.,1.14)
@@ -49,9 +56,26 @@ func visit(g,detail := false):
 	g.focus = aim()
 	g.yaw = rotation.y+(.16 if close else PI+.25)
 	g.pitch = .09 if close else .64
-	g.distance = 2.25 if close else 3.65
+	g.distance = 2.25 if close else 4.02
+	if reading:
+		g.yaw = -.08
+		g.pitch = .23
+		g.distance = 2.46*maxf(1.,1.55/g.get_viewport().get_visible_rect().size.aspect())
 	g.update_view()
 	g.desk.chapter.sync()
+
+func click(g,event) -> bool:
+	var part := signboard.hit(g.camera,event.position)
+	var down := signboard.pressed
+	signboard.pressed = Vector2.INF
+	if event.pressed:
+		if part>=-1: signboard.pressed = event.position
+		return part>=-1
+	if down==Vector2.INF: return false
+	if down.distance_to(event.position)<6. and part==signboard.hit(g.camera,down):
+		if not reading: visit(g,false,true)
+		elif part>=0: g.take_reins(part)
+	return true
 
 func leave(g):
 	watching = false
@@ -85,6 +109,11 @@ func panel(h,ui):
 	elif p.double_stage:
 		label = origin+" and "+end
 		rule = "Double stage    •    Two groups in either direction"
+	h.plate_button.show()
+	h.plate_button.text = "B    Horses" if reading else "B    Route sign"
+	if reading:
+		rule = ("Pick either town" if p.double_stage else "Click "+end)+" to drive    •    Star = licensed"
+		if p.school_town()>=0: rule += "    •    Ribbon = school"
 	ui.instruction.text = label+"    •    D   Drive"
 	ui.left.text = rule
 	h.keys = [-1,-1]
