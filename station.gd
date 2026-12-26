@@ -4960,6 +4960,11 @@ func update_view():
 		heading = lerp_angle(heading,yaw+.24,weight)
 		elevation = lerpf(elevation,maxf(.36,pitch),weight)
 		view_distance = lerpf(view_distance,maxf(3.,distance*.94),weight)
+		# The near platform roof hides the wheels on the final approach.
+		# Ease over it from either direction, leaving the unloading shot intact.
+		if driver and coach_shot<0:
+			var roof := 1.-smoothstep(2.,8.,focus.distance_to(Vector3(23.7,1.25,5.45)))
+			elevation = lerpf(elevation,maxf(.73,elevation),roof)
 		if east.unloading(east_t):
 			focus = Vector3(22.63,.76,4.21)
 			heading = PI+yaw+.72

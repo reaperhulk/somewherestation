@@ -46,6 +46,10 @@ func service_run(home: int,other: int,mode: int):
 		if t.town==2 and not t.called and game.whistle_ready() and cab.speed>0.: case_key(KEY_X)
 		var gap: float = cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)
 		if not used and gap<=(.55 if mode==3 and not second else .14):
+			if mode==0 and home==0 and second:
+				game.update_view()
+				assert(game.camera.position.y-game.focus.y>6.)
+				assert(is_equal_approx(game.pitch,.27))
 			if mode==0 and home==0: await capture("cab-platform-"+str(int(second)))
 			used = true
 			case_key(KEY_SPACE)
