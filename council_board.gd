@@ -133,7 +133,7 @@ func page(ui):
 				reward = ("Guild" if town==c.built[0] else "Co-op")+" for works 3–9    •    "+bids.terms(c.built+[town])
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
-			if c.built.size()==1: pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers."
+			if c.built.size()==1: pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers.\nSummer    •    "+c.water.promise(c.built+[town])
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if Early.active(s): Early.board(ui)
 		elif not s.celebrated: ui.copy("Ride the first night train to open construction.")

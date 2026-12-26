@@ -3,6 +3,7 @@ extends "res://tests/town_plans.gd"
 func sweep():
 	var tables := {}
 	var totals := []
+	var improved := [0,0]
 	var count := 0
 	for home in 3:
 		for path in 64:
@@ -18,17 +19,28 @@ func sweep():
 					var total := 0
 					for i in 3:
 						var town: int = (first+i*direction)%3
-						var key := [c.built.count(0),c.built.count(1),first if i else -1]
-						if not tables.has(key): tables[key] = w.prepare(c,town)
+						var key := [c.built.count(0),c.built.count(1),first if i else -1,c.built[0],c.built[1]]
+						if not tables.has(key):
+							var paths: Dictionary = w.prepare(c,town)
+							var plain = w.get_script().new()
+							plain.set_limits(c)
+							plain.prior = w.prior
+							tables[key] = [paths,plain.search(w.START)]
 						else:
 							w.prior = w.served.duplicate()
-							w.assign(c,town,tables[key])
-						assert(tables[key][w.goal][0]==w.target and w.goal[town]>=w.limits[town]/2)
+							w.assign(c,town,tables[key][0],tables[key][1])
+						var base: Dictionary = tables[key][1]
+						if not base.has(w.goal) or base[w.goal][0]>w.target:
+							assert(i>0)
+							improved[int(c.built[0]!=c.built[1])] += 1
+						assert(tables[key][0][w.goal][0]==w.target and w.goal[town]>=w.limits[town]/2)
 						total += w.target
 						w.served.append(town)
 					totals.append(total)
 					count += 1
 	print("Summer water ",count," schedules, ",totals.min()," to ",totals.max()," trains")
+	print("Pump improves par (guild, co-op) ",improved)
+	assert(improved.min()>1100)
 	assert(count==1152 and totals.min()>=16)
 
 func check_wagons():
@@ -191,6 +203,14 @@ func run():
 			assert(w.tanks==[0,1,0,12])
 			metered = true
 			ui.open("water_trains")
+			case_key(KEY_4)
+			assert(w.pump==[1,3] and w.measure==2)
+			await capture("guild-pump")
+			assert(ui.sheet.get_parent().size.y<=720)
+			case_key(KEY_B)
+			assert(game.driver)
+			await take_water(2,true)
+			assert(w.tanks==[0,3,0,10] and "Guild pump" in str(s.register.entries[0].notes))
 		ui.close()
 		for k in 20:
 			if w.job<0: break
@@ -257,6 +277,44 @@ func run():
 		var check = w.get_script().new()
 		check.restore(c,bad)
 		assert(check.job<0)
+	# A previous version's summer keeps its exact equipment and targets.
+	var old = w.get_script().new()
+	old.original_jobs = 3
+	old.prepare(c,1)
+	old.served = [1]
+	old.records[1] = old.target
+	old.prepare(c,0)
+	old.tanks = old.step(old.START,29)
+	old.runs = 1
+	var copy = old.get_script().new()
+	copy.restore(c,old.pack().slice(0,5))
+	assert(copy.original_jobs==3 and not copy.pump and copy.goal==old.goal and copy.pack()==old.pack())
+	copy.served.append(0)
+	copy.prepare(c,2)
+	assert(copy.pump==[1,3])
+	c.built = [1,2,0,1,1,0,2,1,0]
+	w.served = [1]
+	w.prepare(c,0)
+	assert(w.pump==[1,2] and not w.step(w.START,61))
+	w.tanks = w.step(w.START,13)
+	w.runs = 1
+	ui.open("water_trains")
+	case_key(KEY_2)
+	await capture("coop-pump")
+	assert(ui.sheet.get_parent().size.y<=720)
+	case_key(KEY_B)
+	assert(game.driver and game.driver.junction)
+	for tick in 600:
+		if not game.driver.junction: break
+		game._process(.04)
+	assert(game.water_wagon and game.water_wagon.count==1 and game.water_wagon.metered)
+	assert(w.tanks==[0,8,1,4] and "Co-op pump" in str(s.register.entries[0].notes))
+	case_key(KEY_ESCAPE)
+	for tick in 1600:
+		if not game.moving: break
+		game._process(.05)
+	assert(not game.moving and not game.driver and not game.water_wagon)
+	if render: await process_frame
 	DirAccess.remove_absolute(slot)
 	game.free()
 	await create_timer(.35).timeout

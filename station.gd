@@ -2167,7 +2167,7 @@ func _unhandled_input(event):
 		if desk.page=="acequia" and service.council.ditch.job>=0 and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.ditch.key(desk,event.keycode)
 			return
-		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="water_trains" and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_H,KEY_Z,KEY_M,KEY_B] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.water.key(desk,event.keycode)
 			return
 		if desk.page=="excursions" and service.council.outings.host>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed:

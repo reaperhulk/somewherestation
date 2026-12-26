@@ -132,6 +132,8 @@ The first workplace you build in a town opens its offer. Each additional work th
 - **Guild** · Build twice in the same town. Two of its supplies cover one of each other kind. A [Red Bluff guild](docs/pact-guild.jpg) lets you spend two extra iron to cover both a missing hand and a missing crate of food.
 - **Co-op** · Build in both neighboring towns. One supply from each covers two home supplies. [Red Bluff and Silver Bend](docs/pact-coop.jpg) can cover two crates of food with one iron and one hand.
 
+The first two works also choose your [summer pump route](#summer-water-trains). A guild connects its town to the depot. A co-op connects the two partners directly. Hover over either second work in Council to see the route.
+
 When you’re short and an offer can cover the gap, [the depot](docs/bids-depot.jpg) offers **1** to review the bill or **2** to run a train. Open **Council → Neighbours’ offers** to compare costs at any time after your first work. Use **1–3** to choose a town. Repeat to increase its contribution. **X** restores the standard bill. Leaving the screen or postponing a puzzle spends nothing.
 
 For example, a [hiring hall](docs/bids-jacks.jpg) needs four iron, six food and seven hands as the fourth work. Two Red Bluff works let you build it with eight iron, six food and five hands. Check the next project at the foot of the bill before you commit. Using your last iron may mean another trip to the forge.
@@ -377,6 +379,13 @@ The Linux route test checks 15,552 combinations of construction and seasonal cho
 Finish all three winter deliveries and one spring outing. Open **Council → Summer water trains** and choose [a town to supply](docs/summer-jobs.jpg). Each job starts with thirteen barrels at the depot. Red Bluff can hold four, Cottonwood five and Silver Bend seven, plus one barrel for each workplace you opened there. The requests depend on the order you built in and the towns already served.
 
 On the [tank board](docs/summer-source.jpg) click a source and then a destination, or press **1–4** for each end. A local links the depot with a town. A through train connects two towns. The water moves on dispatch when the train takes the correct branch. It pours until the source runs dry or the destination fills. Match the gold levels in all four tanks. **Z** cancels a source selection. **H** [suggests a shortest next transfer](docs/summer-hint.jpg) from your current levels. You can always bring water back to the depot.
+
+After the first summer delivery, the first two workplaces lend you a pump. Select either end of its route and press **B** when a full transfer would carry more.
+
+- A [guild pump](docs/guild-pump.jpg) carries [two barrels](docs/water-rolling-2.jpg) between the depot and the guild town. Supply that town first and you can choose one barrel with **M**, two with **B**, or a full wagon on the same line.
+- A [co-op pump](docs/coop-pump.jpg) carries one barrel between the two founding towns. You can shift a small surplus directly across the valley and use the depot meter on a different line.
+
+The gold timetable accounts for both pumps. In older saves, completed and in-progress requests keep their original equipment and targets. New requests use the founding towns’ equipment.
 
 Before you dispatch, hover over a destination or use **Tab** to [preview the transfer](docs/summer-preview.jpg). Green bars show water coming in and rust bars show water leaving. The arrows give the old and new levels. A check means that tank will land on its target. Compare a full load with the [one-barrel valve](docs/summer-meter-preview.jpg) once it opens. **H** focuses the suggested move so you can see its effect before you leave.
 

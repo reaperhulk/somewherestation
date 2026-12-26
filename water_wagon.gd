@@ -20,7 +20,7 @@ func build(amount: int,town: int,measured: bool):
 		centers.append(p)
 		cask(p+Vector3.UP*.238,.347,.476,["c4884e","a46938","ba743c"][i%3],.43*i)
 	# Hand pump and discharge line. The red valve is fitted only on
-	# one-barrel orders. Animate its spokes inside the existing box batch.
+	# measured orders. Animate its spokes inside the existing box batch.
 	part(Vector3(1.36,1.119,0),Vector3(.164,.5,.164),"975125",Vector3.ZERO,1,2)
 	for y in [.91,1.285,1.357]:
 		part(Vector3(1.36,y,0),Vector3(.206,.042,.206),BRASS,Vector3.ZERO,1)
