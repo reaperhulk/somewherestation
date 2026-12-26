@@ -4,6 +4,8 @@ const SINGLE := ["iron","food","hand"]
 const UNITS := ["iron","food","hands"]
 const MASS := [.033,.021,.014]
 var trade := -1
+var stage := -1
+var stage_units := 0
 var origin := -1
 var supplier := -1
 var founders := []
@@ -16,6 +18,8 @@ var places := []
 var arms := []
 var waving := false
 var small_load := false
+var fine_trim := []
+var wide_count := 0
 var fine_boxes: MultiMesh
 var plain_boxes: MultiMesh
 var body: MultiMeshInstance3D
@@ -66,6 +70,7 @@ func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quant
 	if founders: shift_plate()
 	if plan and plan.reward()>=0: packing_plate(plan)
 	if trade>=0: trade_plate()
+	if stage>=0: stage_plate()
 	for i in slots.size():
 		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
 		places.append(p)
@@ -73,6 +78,11 @@ func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quant
 			0: billet(p)
 			1: harvest(p,i)
 			2: hands(p,i)
+	# Keep tiny leaves and buttons at the end of the round batch.
+	# Changing the visible prefix keeps all waving hand indices stable.
+	wide_count = groups[2].size()
+	groups[2].append_array(fine_trim)
+	fine_trim.clear()
 	running_parts()
 	finish(true)
 	for child in get_children():
@@ -127,7 +137,9 @@ func select_detail(depth: float,pixels: float):
 		body.multimesh = next
 		batches[0] = next
 		batches[1].mesh = small_drum if small else part_mesh(1)
-		if batches.has(2): batches[2].mesh = small_round if small else part_mesh(2)
+		if batches.has(2):
+			batches[2].mesh = small_round if small else part_mesh(2)
+			batches[2].visible_instance_count = wide_count if small else -1
 		if details: details.visible = not small
 	# Apply truck culling to the detailed body even when entering both
 	# ranges in a single frame. Its count is restored on a direct zoom.
@@ -158,6 +170,29 @@ func trade_plate():
 		part(p+out*.031,Vector3(.36,.041,.014),"ffe49c")
 		for sign_y in [-1,1]:
 			part(p+out*.04+Vector3(.124*side,.042*sign_y,0),Vector3(.152,.038,.01),"ffe49c",Vector3(0,0,-side*sign_y*.65))
+
+# A gilt coach wheel between the central stakes. If a contract already
+# occupies the rail, hang the stage sign just above it on two brackets.
+func stage_plate():
+	for side in [-1,1]:
+		var p := Vector3(-.185,1.037,.505*side)
+		var out := Vector3(0,0,side)
+		if supplier>=0:
+			p.y += .311
+			for x in [-.32,.32]:
+				part(p+Vector3(x,-.167,0),Vector3(.03,.1,.018),BRASS)
+		part(p,Vector3(.82,.278,.028),BRASS)
+		part(p+out*.017,Vector3(.788,.247,.011),LIVERY[stage])
+		for i in 16:
+			var a := TAU*i/16.
+			var rim := Vector3.RIGHT.rotated(Vector3.BACK,a)*.102
+			part(p+rim+out*.029,Vector3(.018,.042,.012),"ffdf88",Vector3(0,0,a))
+			if i<4:
+				part(p+out*(.027+i*.003),Vector3(.197,.012,.006),"ffe9ab",Vector3(0,0,2*a))
+		part(p+out*.041,Vector3(.048,.048,.008),BRASS,Vector3(0,0,PI/4))
+		for i in stage_units:
+			var x := (.195+.102*(i/2))*(1 if i%2 else -1)
+			part(p+Vector3(x,0,0)+out*.029,Vector3(.056,.056,.011),"ffe4a5",Vector3(0,0,PI/4))
 
 func supplier_plate():
 	for side in [-1,1]:
@@ -263,6 +298,7 @@ func harvest(p: Vector3,i: int):
 		part(at,Vector3(.136,.137,.134),["ac271a","d64613","ebb341","98963d"][(j+i)%4],Vector3.ZERO,2)
 		if (j+i)%3==0:
 			part(at+Vector3(.027,.068,0),Vector3(.084,.019,.044),"567533",Vector3(0,.7*j,.38),2)
+			fine_trim.append(groups[2].pop_back())
 
 func hands(p: Vector3,i: int):
 	var coat: String = ["284b71","a83d28","36735b","564049","aa762e","284754"][i]
@@ -278,6 +314,7 @@ func hands(p: Vector3,i: int):
 		part(seat+Vector3(side*.046,.652,.111)*size,Vector3(.087,.065,.023)*size,"f2d49d",Vector3(0,0,side*.47),0)
 	for j in 3:
 		part(seat+Vector3(0,.427+.071*j,.115)*size,Vector3(.023,.023,.014),BRASS,Vector3.ZERO,2)
+		fine_trim.append(groups[2].pop_back())
 
 # Stagger the painted arms by distance from the platform. Returning the
 # arms to rest once avoids updating the batches for the rest of the trip.

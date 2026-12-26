@@ -1191,7 +1191,7 @@ func market_exchange():
 	add_child(market_car)
 	market_car.show()
 
-func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade := -1):
+func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade := -1,stage := -1):
 	var amount: int = service.council.built.count(service.council.yard.host)
 	var source := "Yard"
 	if extra:
@@ -1232,6 +1232,17 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 			town = trade%3
 			amount = 0
 			source = "Peddler"
+	var stage_units := 0
+	if stage>=0:
+		var c = service.council
+		stage_units = c.plans.stage_load(c,c.plans.stage_line(stage))[stage]
+		extra = extra.duplicate() if extra else [0,0,0]
+		extra[stage] += stage_units
+		# A shared deck keeps the original gold-stop reward.
+		if town<0:
+			town = stage
+			amount = 0
+			source = "Stage"
 	if transfer_car:
 		if not extra and transfer_car.supplier<0 and transfer_car.source=="Yard" and transfer_car.origin==town and transfer_car.count==amount and transfer_car.manifest[town]==amount: return
 		transfer_car.free()
@@ -1239,6 +1250,8 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 	if town<0: return
 	transfer_car = TransferCar.new()
 	transfer_car.trade = trade
+	transfer_car.stage = stage
+	transfer_car.stage_units = stage_units
 	transfer_car.build(town,amount,extra,source,supplier,units,partners,service.council.shift.deck if founders else null)
 	add_child(transfer_car)
 	# The inspector can open in the same frame as a delivery or restore.
@@ -1290,12 +1303,14 @@ func act(i):
 			last_journey = -1.
 		# Only the service that collected a waiting load changes its origin.
 		# Test the actual dispatch, since the points can override the booking.
-		var supplier: int = service.council.contracted_supplier(service.council.LINES.find(service.register.entries[0].train))
+		var line: int = service.council.LINES.find(service.register.entries[0].train)
+		var supplier: int = service.council.contracted_supplier(line)
+		var stage: int = service.council.plans.stage_source(line) if service.council.home>=0 and service.council.built.size()<9 else -1
 		# Settlement advances a waiting shift only on its actual second train.
 		var founders: bool = loaded_shift and service.council.shift.step==2
 		var trade: int = service.council.peddler.aboard
-		if trade>=0 or transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
-			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders,trade)
+		if stage>=0 or trade>=0 or transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
+			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders,trade,stage)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
 			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]

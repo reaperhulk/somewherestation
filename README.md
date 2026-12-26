@@ -252,13 +252,19 @@ Run `godot --headless -s tests/tour_pilots.gd -- --integration` to compare 3,072
 
 #### Riding with the load
 
+On a **+ stage** train, press **W** to ride beside the flatcar. Look for the gold coach wheel and count the small diamonds. Two mark the first delivery, four the upgraded service. The load depends on the supplying town. Red Bluff sends [bundled rails](docs/stage-car-2.jpg), Cottonwood sends [apples](docs/stage-car-3.jpg), and Silver Bend sends [a crew](docs/stage-car-0.jpg).
+
+A [second board beneath the wheel](docs/stage-car-4.jpg) shows a separate supply contract. Four workers from the stage and two from the contract fill all six places. Brake on gold at the last stop for an extra hand. On a mixed train the original wagon keeps its delivery bonus. Changing the points can leave the stage behind.
+
 Press **W** in the cab to inspect the workplace wagon. The switch forge can supply [a gang from Silver Bend](docs/workshop-load-0.jpg), the fruit reserve sends [apple crates](docs/workshop-load-1.jpg), and relief crews bring workers, iron and provisions together. The actual points decide which load goes out. Stop on gold at the final platform for one extra supply. Relief crews give an extra hand. The other services give another unit of whatever they sent.
 
 When you collect a [transfer and a workplace delivery](docs/workshop-load-2.jpg) together, they share the flatcar. Each type of cargo gets at least one of six spaces. Larger loads share spaces, so read the cab manifest for exact quantities. Every unit affects acceleration and braking. A shared run awards one smooth delivery bonus of the yard’s cargo type.
 
 Run `godot --headless -s tests/workshop_car.gd -- --integration` for the loading and driving checks. Add a Vulkan display and use `godot --audio-driver Dummy --resolution 1280x720 -s tests/workshop_car.gd -- --integration --pictures` to capture all three loads and compare the two wagon models from the same wide camera.
 
-On Linux software Vulkan at 1280 × 720, the wide model saved 1,922 visible triangles and 1,292 shadow triangles in each preset compared with the intermediate model. The view held at 80 visible and 41 shadow draws, including the rest of the railway. These are renderer counters for a mixed load of four iron, three food and one hand. Mac frame rates still depend on the device and display.
+Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/stage_car.gd -- --integration --pictures` on a Vulkan display to check all three stage loads and a combined contract. On Linux software Vulkan, dropping the tiny coat buttons reduced the wide six-worker wagon from 2,676 to 2,496 triangles. Omitting the leaves on four apple crates reduced that wagon from 1,536 to 1,396. Both details return at close range.
+
+For the combined six-worker load, switching from the intermediate model to the wide model saved 3,132 visible and 2,088 shadow triangles in each preset at 1280 × 720. The full frame held at 81 visible and 43 shadow draws. These counters measure rendering work. Mac frame rates depend on the device and display.
 
 ### Help with construction
 
@@ -453,8 +459,8 @@ Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/t
 | Load | Fewer visible triangles | Fewer shadow triangles | Change in visible draws |
 |---|---:|---:|---:|
 | Iron | 1,224 | 1,224 | 0 |
-| Apples | 640 | 1,440 | +1 |
-| Crew | 720 | 1,200 | +1 |
+| Apples | 840 | 1,440 | +1 |
+| Crew | 900 | 1,200 | +1 |
 
 On the [closing tour](docs/junction-tour.jpg), the first two works at the junction each provide a transfer ticket. When two different services call there, **1 / BOTH** spends a ticket to put the freight on the coach train. **2 / SOLO** sends freight ahead and keeps the ticket. Matching services travel together for free. [Ask the dispatcher](docs/junction-solo.jpg) to see when waiting can save a train. Replaying the tour renews the tickets.
 
