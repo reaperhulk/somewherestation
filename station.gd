@@ -4431,14 +4431,17 @@ func position_train():
 	var length := line.get_baked_length()
 	var progress := branch.mileage(journey) if branch else length*smoothstep(0,1,journey)
 	var metres := progress-travelled
-	if metres < 0:
+	# A short reverse on the flag local is not a lap of the circuit.
+	if metres<0. and not (driver and not branch and driver.flags.second_bay and metres>=-(Driving.BACK_LIMIT+.01)):
 		metres += length
 	# Skip jumps from cinematic cuts and large simulation steps.
-	var audible := (persist or record_train) and not muted and metres<=1.0
+	var audible := (persist or record_train) and not muted and absf(metres)<=1.0
 	mechanism.advance(metres,audible)
 	if colours: colours.roll(metres)
 	cars[0].crew.salute(journey)
-	if audible and metres>0:
+	if audible and metres<0.:
+		rail_sound.advance(progress,travelled)
+	elif audible and metres>0:
 		if branch: branch.rail.advance(travelled,progress)
 		else: rail_sound.advance(travelled,progress)
 	travelled = progress
@@ -4712,11 +4715,14 @@ func update_view():
 		heading = post.rotation.y-1.22
 		elevation = .19
 		view_distance = 4.88
-	elif driver and driver.flags.lead>0. and follow and not (pilot_mode or running_gear or cab_view):
+	elif driver and driver.flags.lead!=0. and follow and not (pilot_mode or running_gear or cab_view):
 		var lead: float = driver.flags.lead
 		focus = path.sample_baked(PARKED+driver.metres+lead,true)+Vector3.UP*1.25
-		view_distance += lead*maxf(.95,2.9/get_viewport().get_visible_rect().size.aspect()-1.)
+		view_distance += absf(lead)*maxf(.95,2.9/get_viewport().get_visible_rect().size.aspect()-1.)
 		elevation = maxf(elevation,lerpf(pitch,.53,smoothstep(0.,6.,lead)))
+		if lead<0.:
+			view_distance += absf(lead)*1.15
+			elevation = lerpf(elevation,maxf(elevation,1.02),smoothstep(0.,1.45,-lead))
 	if bluff:
 		var stopped := bluff.unloading(west_t) and follow and not (pilot_mode or cab_view or running_gear)
 		var dock := stopped and not bluff.juniper

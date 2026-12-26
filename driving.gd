@@ -8,6 +8,11 @@ const DRAG := .16
 const TOLERANCE := .82
 enum Lesson { NONE, FIRST, BAND, SPARE }
 var bay_local := false
+const BACK_LIMIT := 6.
+var backing := 0.
+var reverse_from := 0.
+var reverse_time := 0.
+var reverse_button: Button
 enum Lever { POWER, COAST, BRAKE }
 var game
 var relay_index := -1
@@ -383,6 +388,10 @@ func launch():
 	if flags.calls and not (guided or rehearsal or pennants):
 		add_key("V    See flags",look_ahead)
 		lookout = buttons.get_child(-1)
+		if flags.second_bay:
+			add_key("R    Back up",back_to_flag,game.desk.RED)
+			reverse_button = buttons.get_child(-1)
+			reverse_button.hide()
 	if pilot or express or rehearsal or game.water_wagon: seed_button.hide()
 	if guided:
 		add_key("V    See Tomás",look_ahead)
@@ -545,7 +554,26 @@ func signal_pickup():
 	assist = true
 	instruments()
 
+func long_stop() -> bool:
+	if not reverse_button or not flags.calls: return false
+	var beyond := metres+speed*speed/(2.*resistance)-aim_distance()
+	return beyond>TOLERANCE and beyond<=BACK_LIMIT
+
+func back_to_flag():
+	if backing>0. or speed>0. or not long_stop(): return
+	set_lever(Lever.BRAKE)
+	reverse_from = metres
+	var gap := metres-aim_distance()
+	# A cubic start and stop has peak speed 1.5d/t and acceleration
+	# 6d/t². Respect the loaded wagon and a 2 yd/s backing limit.
+	reverse_time = maxf(.75*gap,sqrt(6.*gap/minf(thrust,resistance)))
+	backing = reverse_time
+	for b in buttons.get_children(): b.disabled = true
+	game.engine_bell.pull(true)
+	instruments()
+
 func look_ahead():
+	if backing>0. or long_stop(): return
 	if not guided and lookout and flags.calls:
 		if watching_wagon: toggle_wagon()
 		show_pickup(0)
@@ -558,7 +586,7 @@ func look_ahead():
 	game.update_view()
 
 func set_lever(value: int):
-	if waiting>0. or crew_braking: return
+	if waiting>0. or crew_braking or backing>0.: return
 	if assist and rehearsal: return
 	assist = false
 	if guided:
@@ -573,7 +601,9 @@ func set_lever(value: int):
 			lesson_hold = false
 		elif value!=Lever.POWER or speed>0.: return
 	if lever!=value: game.desk_sound(preload("res://audio/clack.wav"))
-	if value==Lever.POWER: flags.picked = ""
+	if value==Lever.POWER:
+		if speed==0. and long_stop(): pass_flag()
+		flags.picked = ""
 	lever = value
 	for i in 3:
 		buttons.get_child(i).modulate = Color("ffce78") if i==lever else Color.WHITE
@@ -600,6 +630,7 @@ func _notification(what):
 		crane.hold(false)
 
 func handle(event):
+	if backing>0.: return
 	if trade and trade.paused:
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode in [KEY_1,KEY_2]: trade.choose(self,event.keycode-KEY_1)
@@ -675,6 +706,8 @@ func handle(event):
 			KEY_V:
 				if booking.windows: booking.visit(self)
 				else: look_ahead()
+			KEY_R:
+				if not event.is_command_or_control_pressed() and not event.alt_pressed: back_to_flag()
 			KEY_W: toggle_wagon()
 			KEY_P: visit_spring()
 			KEY_K: visit_clerk()
@@ -844,6 +877,17 @@ func aim_distance() -> float:
 	return target if not flags.calls else flags.calls[0].at
 
 func advance(delta: float) -> float:
+	if backing>0.:
+		backing = maxf(0.,backing-delta)
+		metres = lerpf(aim_distance(),reverse_from,smoothstep(0.,reverse_time,backing))
+		if backing>0.:
+			flags.signal_train(metres,delta)
+			flags.frame_approach(metres,delta)
+			instruments()
+			return clock_at(metres)
+		for b in buttons.get_children(): b.disabled = false
+		# Let the regular stopped train settle the pickup exactly once.
+		delta = 0.
 	if spring_view:
 		spring_view.wave(delta)
 		return game.journey
@@ -942,7 +986,7 @@ func advance(delta: float) -> float:
 		flags.signal_train(metres,delta)
 		var gap := aim_distance()-metres
 		if pennants: pennants.advance(self)
-		elif gap-speed*speed/(2.*resistance)<-TOLERANCE:
+		elif gap-speed*speed/(2.*resistance)<-TOLERANCE and not long_stop():
 			pass_flag()
 		elif speed==0. and absf(gap)<=TOLERANCE and lever==Lever.BRAKE:
 			var side: int = flags.calls.front().side
@@ -1235,9 +1279,26 @@ func instruments():
 				report.text = "V    See next stop"
 			elif flags.calls.size()==2 and aim>4.:
 				label.text = "Two pickups    /    Brake for "+flags.calls.front().load+" first"
-		lookout.visible = not flags.calls.is_empty()
+		if not reverse_button: lookout.visible = not flags.calls.is_empty()
 		if assist:
 			label.text = "Crew stopping for "+flags.calls.front().load+"    /    Move a lever to take over"
+	if reverse_button:
+		var late := long_stop()
+		reverse_button.visible = late and speed==0. and backing<=0.
+		lookout.visible = not late and backing<=0. and not flags.calls.is_empty()
+		if late or backing>0.:
+			var cargo: String = flags.calls.front().load
+			if backing>0.:
+				label.text = "Backing up for "+cargo
+				report.text = "Crew driving    •    %.1f yd to flag"%-left
+			elif speed==0.:
+				label.text = "R    Back up for "+cargo+"    /    ↑ Pass the flag"
+				report.text = "Stopped %.1f yd past the flag"%-left
+			else:
+				label.text = ("Hold the brake" if lever==Lever.BRAKE else "Brake now")+"    /    Stop within 6 yd to back up"
+				report.text = "Stopping %.1f yd long"%-aim
+			scale_line.show_stop(left,stop)
+			return
 	if guided: lesson()
 	if crane and lever!=Lever.BRAKE: crane.display(self)
 	if order:
@@ -1302,10 +1363,17 @@ class BrakeLine extends Control:
 			draw_circle(Vector2(12+track*transfer,14),8,Color("fff1c7"))
 			return
 		var x := size.x*.87
+		# Keep the flag fixed while a late train rolls past and reverses.
+		# Compress only the track beyond gold to fit the recovery window.
 		var unit := (x-12.)/maxf(19.,left)
 		var y := size.y*.5
 		var train := x-unit*left
-		var marker := minf(size.x-9.,train+unit*stop)
+		var marker := train+unit*stop
+		var edge := x+unit*TOLERANCE
+		var beyond := (size.x-10.-edge)/(BACK_LIMIT-TOLERANCE)
+		if -left>TOLERANCE: train = edge+(-left-TOLERANCE)*beyond
+		if stop-left>TOLERANCE: marker = edge+(stop-left-TOLERANCE)*beyond
+		marker = minf(size.x-9.,marker)
 		draw_line(Vector2(8,y),Vector2(size.x-8,y),Color("52726d"),4.)
 		draw_rect(Rect2(x-unit*TOLERANCE,2,2.*unit*TOLERANCE,size.y-4),Color("deb052"))
 		draw_line(Vector2(train,y),Vector2(marker,y),Color("f6ecce"),3.)

@@ -47,6 +47,8 @@ On your second spare-bay trip you may face [a choice between two routes](docs/do
 
 At the [wagon landing](docs/spare-preview.jpg), brake on gold or use **V** then **Space** for a crew stop. Press **↑** to continue to Stage road, or use **V** then **Space** again. Hit both stops to [finish both projects](docs/spare-finish-1.jpg). Passing one leaves that town’s half delivery in place. Finishing a prioritized third project can sign the freight partner at either stop.
 
+On a two-stop local, keep braking if the diamond slips past gold. Stop [within six yards of the flag](docs/back-late-0.jpg) and press **R** or click **Back up**. The crew [reverses to the landing](docs/back-roll-0.jpg) and loads the wagon or [picks up the passenger](docs/back-late-1.jpg). You can [save both pickups on the same trip](docs/back-stop-1.jpg) at no extra fare. Press **↑** to leave after loading. Pressing **↑** while stopped beyond gold passes the flag, as does **2**.
+
 Press **W** to ride the fifth car. The gold bay takes [Red Bluff’s tin](docs/spare-goods-0.jpg) or Cottonwood’s desks. The teal bay takes [a traveler and their luggage](docs/spare-ride-1.jpg). Each pickup adds weight, so allow more braking distance on the way home. **W** returns to the engine and **V** goes straight to the next flag.
 
 [Finishing both projects on one local](docs/reload-earned.jpg) links the towns in [Town plans](docs/reload-plans.jpg). Sign either one as your freight partner to get a free reload on your first [post clock delivery](#the-post-clock) to the other. A single pickup still finishes one project, but leaves the towns unlinked.

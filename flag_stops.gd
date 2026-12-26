@@ -117,8 +117,9 @@ func frame_approach(metres: float, delta: float):
 	if calls:
 		var gap: float = calls.front().at-metres
 		ahead = minf(7.6,.54*gap+.85)*smoothstep(1.,4.,gap)*(1.-smoothstep(14.,21.,gap))
+		if second_bay and gap<0.: ahead = .44*gap*smoothstep(0.,1.,-gap)
 	lead = lerpf(lead,ahead,1.-exp(-5.*delta))
-	if lead<.002: lead = 0.
+	if absf(lead)<.002: lead = 0.
 
 # The stage passenger and luggage leave together. Animate only on approach.
 func signal_train(metres: float, delta: float):

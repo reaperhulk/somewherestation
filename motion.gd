@@ -97,7 +97,7 @@ func pose():
 		index += 3
 
 func advance(metres: float, audible: bool):
-	if metres<=0:
+	if metres==0:
 		return
 	phase += metres/RADIUS
 	var beat := floori(phase/(PI/2))

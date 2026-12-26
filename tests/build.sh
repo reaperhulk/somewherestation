@@ -48,6 +48,7 @@ run_suite last_road "Last road" -- --integration
 run_suite road_survey "Road survey" -- --integration
 run_suite stage_freight "Stage freight" -- --integration
 run_suite spare_car "Spare car" -- --integration
+run_suite back_up "Back up" -- --integration
 run_suite chapters Chapter -- --integration
 run_suite town_plans "Town plans" -- --integration
 run_suite exchange Exchange -- --integration
