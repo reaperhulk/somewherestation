@@ -30,6 +30,11 @@ func trip(line: int):
 	while w.job>=0:
 		w.plan = [w.suggest(w.tracks)]
 		dispatch(s,w.plan.front())
+	for data in [[0,1,2],[0,1,2,3],[2,1,0,false],"0121"]:
+		var repair = w.get_script().new()
+		repair.supplied = [2]
+		repair.restore_fiddle(c,[line,3],data)
+		assert(repair.verse==3 and not repair.arrival_call)
 	w.restore_fiddle(c,[line,4])
 	assert(w.fiddle_line<0)
 	o.begin(c,6-line,o.relief_route(c))
@@ -56,14 +61,50 @@ func trip(line: int):
 			for tick in 75: game._process(.04)
 		for note in dock.phrase:
 			var tap := InputEventMouseButton.new()
-			tap.position = game.camera.unproject_position(dock.bells[note].global_position)
+			tap.position = game.camera.unproject_position(dock.site.to_global(dock.bells.anchor(note)))
 			tap.button_index = MOUSE_BUTTON_LEFT
 			tap.pressed = true
 			game._unhandled_input(tap)
 		assert(w.verse==v+1 and reload_game(s).council.winter.verse==v+1)
 	await capture("fiddle-earned")
+	var site = game.landmarks[2]
+	var keys = site.chimes
+	var tune := [0,2,2,line-4]
+	case_key(KEY_R)
+	case_key(KEY_1)
 	case_key(KEY_ENTER)
-	assert(not game.visit_dock)
+	assert(dock.recording and not w.arrival_call)
+	case_key(KEY_R)
+	for note in tune: case_key(KEY_1+note)
+	case_key(KEY_SPACE)
+	for tick in 5: game._process(.04)
+	await capture("fiddle-record")
+	for tick in 48: game._process(.04)
+	assert(not dock.showing and dock.draft==tune)
+	case_key(KEY_ENTER)
+	assert(not game.visit_dock and w.viewing(game)==2 and keys.lit==0)
+	assert(reload_game(s).council.winter.arrival_call==tune)
+	game._process(.17)
+	await capture("fiddle-stage")
+	ui.hide()
+	await capture("fiddle-portrait")
+	ui.show()
+	for i in 3:
+		game._process(.43)
+		assert(keys.lit==tune[i+1])
+	game._process(.43)
+	assert(keys.lit==-1 and not keys.notes)
+	if render and "--profile" in OS.get_cmdline_user_args():
+		await profile_stage()
+		site = game.landmarks[2]
+	case_key(KEY_G)
+	assert(game.visit_dock)
+	case_key(KEY_R)
+	for n in 4: case_key(KEY_3)
+	case_key(KEY_ESCAPE)
+	assert(w.arrival_call==tune and not game.visit_dock.recording)
+	case_key(KEY_ENTER)
+	assert(not game.visit_dock and game.landmarks[2]==site)
 	w.credit = false
 	dispatch(s,9-line)
 	assert(not w.credit)
@@ -82,6 +123,16 @@ func trip(line: int):
 			var receipt := {}
 			s.pair_quote(i,j,receipt)
 			assert(receipt.get("Fiddle concert",0)==(3 if i==2 and c.orders.corridor(c,i,j)==line else 0))
+	if not render:
+		for train in [9-line,line]:
+			ui.chapter.board.choose(ui,train)
+			var played := false
+			for tick in 1400:
+				if not game.driver and not game.moving: break
+				if game.driver: game.driver.delegate()
+				game._process(.05)
+				if keys.notes: played = true
+			assert(not game.moving and played==(train==line))
 	# Short llvmpipe captures need the same warmup as the desk gallery.
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
@@ -90,3 +141,21 @@ func trip(line: int):
 		for frame in 5: await RenderingServer.frame_post_draw
 	await process_frame
 	DirAccess.remove_absolute(slot)
+
+func profile_stage():
+	var quality: int = game.quality
+	var w = game.service.council.winter
+	var line: int = w.fiddle_line
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		for option in [-1,line]:
+			w.fiddle_line = option
+			game.fit_works()
+			for frame in 4: await RenderingServer.frame_post_draw
+			var calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+			var shadows := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+			var triangles := root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+			print("Stage ",option," tier ",tier," camera ",calls," shadow ",shadows," shadow primitives ",triangles)
+	game.quality = quality
+	game.configure()

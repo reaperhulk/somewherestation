@@ -1636,7 +1636,11 @@ Between winter jobs, open [Winter freight](docs/fiddle-offer.jpg) and press **G*
 
 After three verses, [play along with the fiddler](docs/fiddle-earned.jpg). Each arrival on that train refills one gold shunt if you’ve spent yours. Use it to move a wagon without running another train. Once all three towns have supplies, the same train earns a $3 concert premium on ordinary bookings carrying passengers to Silver Bend and freight to the other end of the line.
 
-Run `godot --headless -s tests/fiddle.gd -- --integration` to check both tunes, replay, save recovery, shunts and all nine booking pairs on each route.
+The [bell stand](docs/fiddle-portrait.jpg) stays on the step when you leave. Canyon Mail brings red lacquer and Orchard Flyer brings green. After the third verse, press **R** to [record an arrival call](docs/fiddle-record.jpg). Play four notes, including repeats if you like. **Space** plays back what you have so far. **R** clears the draft and **Esc** cancels it. Press **Return** with all four notes in place to save and hear the call from the square.
+
+Only the line that brought the musicians plays your call when it reaches Silver Bend. Other trains keep their usual arrival bell. The plungers and gold highlights work with music muted. Between winter jobs, press **9** in Winter freight to [hear the call again](docs/fiddle-stage.jpg), then **G** to change it.
+
+Run `godot --headless -s tests/fiddle.gd -- --integration` to check both lines, recording and cancelling, damaged saves, train arrivals, shunts and all nine booking pairs on each route.
 
 **Red Bluff’s porch swing**. Supply Red Bluff first and take two groups home to Red Bluff with one going to the other end of an earned relay. The first crew to do it hangs a swing on the depot porch. This determines which line can learn to brake, either the Valley Limited or Canyon Mail.
 
@@ -4962,6 +4966,8 @@ The [water wagon camera](docs/wagon-bend.jpg) rises over the north bank and uses
 On founding pump runs the piston, cylinders and pressure vessel share those batches up close. The four enamel badges share one shadowless surface. In a paired 1280 × 720 Linux software Vulkan test, adding the guild pump to the same two-barrel load increased visible draws from 42 to 43 and visible primitives from 87,854 to 89,126. Forcing the distant detail level on both wagons at that same camera position gave 42 draws and 86,294 primitives for each. Reproduce with `godot --audio-driver Dummy --resolution 1280x720 -s tests/water_trains.gd -- --integration --pictures --view=water-rolling-2`.
 
 The volunteer brigade uses the same two batches as a standard water wagon. A paired one-barrel test at 1280 × 720 on Linux software Vulkan held at 45 visible draws. The brigade raised visible primitives from 89,496 to 92,352 up close. Forcing the distant setting at the same camera position gave 87,980 and 88,116. Four boxes and two cylinders keep the reel and bell visible while removing 95% of the added geometry. The full and pump reference pictures swap test loads into the frozen scene with the cab hidden. Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/fire_drills.gd -- --integration --pictures` to reproduce the comparison and check all 45 equipment combinations.
+
+Silver Bend’s three playable bells share the theater’s existing batches. Run `godot --resolution 1280x720 -s tests/fiddle.gd -- --integration --pictures --profile` to compare the same view with and without the stand. On Linux software Vulkan, all three presets held at 26 visible draw calls. Shadow draws stayed at 14, 14 and 28. The stand added 600, 600 and 1,200 shadow primitives respectively. Using the detail batch for the small fittings and stems trimmed that overhead from 792, 792 and 1,584. The comparison measures rendering work. Physical Apple Silicon frame times remain unverified.
 
 The wagon comparison freezes five positions on each of the three branches at 1280 × 720 on Linux software Vulkan. Each pair uses the same camera angle, sunlight and load. Only the shadow settings change. The visible geometry and draw counts matched across all pairs. These figures measure work submitted to the renderer. They cannot predict frame rates on an M1 or M5 Max.
 

@@ -6,6 +6,8 @@ const IVORY := "ffdc98"
 const LACQUER := "972b22"
 const PINE := "20544d"
 const SLATE := "354046"
+var chimes
+var concert_line := -1
 var level := 0
 # -2 before delivery, -1 for a local workshop, otherwise the signing town.
 var winter_crew := -2
@@ -54,7 +56,7 @@ func hit_sign(camera: Camera3D,pixel: Vector2) -> bool:
 		if rect.intersects_ray(origin,ray)!=null: return true
 	return false
 
-func build(town: int, count: int, crew_town := -2, lender := -1):
+func build(town: int, count: int, crew_town := -2, lender := -1, concert := -1):
 	bay_owner = lender
 	winter_crew = crew_town
 	level = count
@@ -76,8 +78,12 @@ func build(town: int, count: int, crew_town := -2, lender := -1):
 	if count and lender>=0:
 		vane = preload("res://railway_vane.gd").new()
 		vane.build(self,town)
+	if town==2 and concert>=0:
+		concert_line = concert
+		chimes = preload("res://stage_bells.gd").new()
+		chimes.build(self,concert)
 	street_details = true
-	finish(vane!=null or team!=null or not bell_parts.is_empty())
+	finish(chimes!=null or vane!=null or team!=null or not bell_parts.is_empty())
 	for batch in get_children():
 		if batch is MultiMeshInstance3D and batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			batch.visibility_range_end = 22.

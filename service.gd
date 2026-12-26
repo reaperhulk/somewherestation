@@ -955,6 +955,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			var meal = council.winter.breakfast
 			if council.winter.swing_line>=0: data.set_value("station","porch_swing",[council.winter.swing_line,council.winter.swing_ready])
 			if council.winter.fiddle_line>=0: data.set_value("station","spring_fiddle",[council.winter.fiddle_line,council.winter.verse])
+			if council.winter.arrival_call: data.set_value("station","arrival_call",council.winter.arrival_call)
 			if meal.seed_train>=0: data.set_value("station","apple_fence",[meal.seed_train,meal.plot,meal.watered])
 			if meal.packed>=0 or meal.gifts: data.set_value("station","school_breakfast",[meal.gifts,meal.packed])
 			var tin: Array = council.winter.tin.pack()
@@ -1417,7 +1418,7 @@ func try_restore(path: String) -> int:
 	council.winter.restore_crews(council,winter_data)
 	council.winter.breakfast.restore(council.winter,data.get_value("station","school_breakfast",[]))
 	council.winter.restore_swing(council,data.get_value("station","porch_swing",[]))
-	council.winter.restore_fiddle(council,data.get_value("station","spring_fiddle",[]))
+	council.winter.restore_fiddle(council,data.get_value("station","spring_fiddle",[]),data.get_value("station","arrival_call",[]))
 	council.winter.breakfast.restore_tree(council,data.get_value("station","apple_fence",[]))
 	council.winter.restore_roster(data.get_value("station","builder_roster",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))

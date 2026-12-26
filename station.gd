@@ -467,6 +467,7 @@ func toggle_sound():
 		if desk.mandolin:
 			for voice in desk.mandolin.voices: voice.stop()
 		for voice in desk_voices: voice.stop()
+		if landmarks[2] and landmarks[2].chimes: landmarks[2].chimes.stop(landmarks[2])
 		if bluff and bluff.rack: bluff.rack.silence()
 		sounds.stop()
 		band.stop()
@@ -1599,15 +1600,16 @@ func fit_works():
 		var delivery: int = c.winter.supplied.find(i)
 		var crew: int = c.builders[c.winter.roster[delivery]] if delivery>=0 else -2
 		var lender: int = c.plans.partner if i==c.plans.loan_from and count else -1
+		var concert: int = c.winter.fiddle_line if i==2 else -1
 		if landmarks[i]:
-			if landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender:
+			if landmarks[i].concert_line==concert and landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender:
 				if i==1 and delivery>=0: landmarks[i].serve(c.winter.breakfast.gifts)
 				continue
 			landmarks[i].free()
 			landmarks[i] = null
 		if count or delivery>=0:
 			var work := CivicWorks.new()
-			work.build(i,count,crew,lender)
+			work.build(i,count,crew,lender,concert)
 			if i==1 and delivery>=0: work.serve(c.winter.breakfast.gifts)
 			add_child(work)
 			landmarks[i] = work
@@ -2685,6 +2687,9 @@ func _unhandled_input(event):
 				return
 			if desk.page in ["exchange","winter"] and event.keycode==KEY_W and service.council.plans.partner>=0 and service.council.winter.job<0 and not service.council.winter.supplied:
 				desk.open("clock_study")
+				return
+			if desk.page=="" and event.keycode==KEY_G and service.council.winter.fiddle_line>=0 and service.council.winter.viewing(self)==2:
+				service.council.winter.stage(desk)
 				return
 			if desk.page=="" and event.keycode in [KEY_TAB,KEY_SPACE] and not event.shift_pressed and service.council.winter.team_key(self,event.keycode): return
 			if desk.page=="" and event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.shift_pressed and service.council.winter.viewing(self)>=0:
@@ -5490,7 +5495,9 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 			bluff.fit_yard(camera.position)
 			if bluff.rack: bluff.rack.ring(false)
 			desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
-		if branch!=bluff or bluff.juniper or not bluff.rack: play_effect(preload("res://audio/bell.wav"))
+		if branch==bend_stop and site and site.chimes and service.council.winter.arrival_call and branch_line()==(canyon if site.concert_line==4 else flyer):
+			site.chimes.start(site,self)
+		elif branch!=bluff or bluff.juniper or not bluff.rack: play_effect(preload("res://audio/bell.wav"))
 	if previous<leave and journey>=leave and journey<1.:
 		desk.actions[3].text = ("To Silver Bend" if canyon and canyon.active else "To Cottonwood") if onward else "Returning"
 		engine_bell.pull(true)
@@ -5502,6 +5509,7 @@ func advance_light(delta: float):
 
 func _process(delta):
 	if visit_dock: visit_dock.advance(delta)
+	if landmarks[2] and landmarks[2].chimes and landmarks[2].chimes.notes: landmarks[2].chimes.advance(landmarks[2],self,delta)
 	if rosa:
 		rosa.advance(delta)
 		return

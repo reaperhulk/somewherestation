@@ -723,11 +723,14 @@ func team_key(g,code: int) -> bool:
 		g.desk.instruction.text = team.TALES[town][(team.bites-1)%2]+"    •    Space    Again    /    Tab    Back"
 	return true
 
+func work_view(site,town: int) -> Vector3:
+	return site.to_global(Vector3(0,.66,1.32) if site.chimes else LOOK[town])
+
 func viewing(g) -> int:
 	if not supplied or g.moving or g.follow or g.distance>7.5 or job>=0 or not g.service.council.finished(): return -1
 	for town in supplied:
 		var site = g.landmarks[town]
-		if site and (g.focus.is_equal_approx(site.to_global(LOOK[town])) or (site.team and g.focus.is_equal_approx(team_view(site,town)))): return town
+		if site and (g.focus.is_equal_approx(work_view(site,town)) or (site.team and g.focus.is_equal_approx(team_view(site,town)))): return town
 	return -1
 
 func visit(ui,town: int):
@@ -739,14 +742,19 @@ func visit(ui,town: int):
 	g.fit_works()
 	fit_reunion(ui.s.council)
 	var site = g.landmarks[town]
-	g.focus = site.to_global(LOOK[town])
+	g.focus = work_view(site,town)
 	g.yaw = [.35,PI-.078,-.16][town]
 	g.pitch = [.32,.242,.20][town]
-	g.distance = [2.84,1.93,4.28][town]
-	if town==2: g.porch_music.begin(g,g.porch_music.BEND)
+	g.distance = 5.12 if site.chimes else [2.84,1.93,4.28][town]
+	if town==2:
+		if arrival_call:
+			g.porch_music.silence()
+			site.chimes.start(site,g)
+		else: g.porch_music.begin(g,g.porch_music.BEND)
 	g.update_view()
 	ui.instruction.text = REWARDS[town]+"    •    Return    Winter freight"
 	if reunion and town==reunion[0]: ui.instruction.text = "Tab    Wind-up railway    •    Return    Winter freight"
+	if site.chimes: ui.instruction.text += "    /    G    Play bells"
 	if site.team: ui.instruction.text += "    /    Tab    Meet "+site.team.NAMES[town]
 	if town==1:
 		g.pantry_dock = preload("res://pantry_dock.gd").new()
@@ -876,19 +884,23 @@ func porch(ui):
 	ui.game.reset_view()
 	preload("res://swing_dock.gd").new().build(ui)
 
+var arrival_call := []
 var fiddle_line := -1
 var verse := 0
 
-func restore_fiddle(c,data):
+func restore_fiddle(c,data,melody = []):
 	if not data is Array or data.size()!=2 or not data[0] is int or not data[1] is int: return
 	if data[0] not in [4,5] or data[1]<0 or data[1]>3 or not supplied or supplied.front()!=2: return
 	if not c.outings.relief_links(c,2)&(1<<(data[0]-4)): return
 	fiddle_line = data[0]
 	verse = data[1]
+	if verse==3 and melody is Array and melody.size()==4 and melody.all(func(i): return i is int and i in range(3)):
+		arrival_call = melody.duplicate()
 
 func stage(ui):
 	if fiddle_line<0 or job>=0 or ui.game.moving: return
 	ui.close()
 	ui.game.leave_porch()
 	ui.game.reset_view()
+	ui.game.fit_works()
 	preload("res://bell_duet.gd").new().build(ui)
