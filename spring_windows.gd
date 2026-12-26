@@ -89,6 +89,18 @@ const ROAD_REPLIES := [
 var stage_button: Button
 var seats := []
 var gestures := []
+var lifting := [false,false,false]
+const Face = preload("res://face.gd")
+static var portrait_mesh: ArrayMesh
+
+# This relief is fixed to a solid backboard. Keep the ears and the full
+# painted face, and share the open-backed carving across all visits.
+func part_mesh(shape: int) -> Mesh:
+	if shape!=HEAD: return super.part_mesh(shape)
+	if not portrait_mesh:
+		portrait_mesh = Face.cast(Face.PROFILE,Face.LONGITUDES.slice(2,-2))
+	return portrait_mesh
+
 var styles := []
 var driver
 var saved := {}
@@ -253,18 +265,29 @@ func wave(delta: float):
 		road.advance(delta)
 		frame_road()
 		return
+	if chosen==-2: return
 	phase += delta
+	# Each window gets a turn. A selected guest or the lending crew
+	# keeps the greeting. Idle sleeves stay in the instance buffer.
+	var solo := chosen
+	if relief_base>=0 and solo<0: solo = destinations.find(relief_base)
 	for i in gestures.size():
-		# The selected passenger waves while the others rest at the sill.
-		var guest: Array = gestures[i]
-		var waving := chosen
-		if relief_base>=0 and waving<0: waving = destinations.find(relief_base)
-		if waving>=0 and waving!=i:
-			if delta==0.:
-				for k in [0,2]: batches[1+k/2].set_instance_transform(guest[k],relief(guest[k+1]))
-			continue
-		var tempo := 4.1+.47*i
-		pose_arm(guest,3.02+.14*sin(phase*tempo+2.*i))
+		var t := fposmod(phase+.53-2.35*i,2.35*gestures.size())
+		var height := smoothstep(0.,.48,t)*(1.-smoothstep(1.55,2.13,t))
+		if solo>=0: height = 1. if i==solo else 0.
+		if height<=0. and not lifting[i] and delta>0.: continue
+		lifting[i] = height>0.
+		lift(gestures[i],height,phase*(5.7+.39*i)+i)
+
+# Swing out toward the viewer before raising the hand, keeping the
+# fist inside its own sash. Apply the shallow relief after articulation.
+func lift(limb: Array,height: float,time: float):
+	var shoulder: Vector3 = limb[1]*Vector3(0,.5,0)
+	var turn := Basis(Vector3.BACK,height*(.09+.132*sin(time)))*Basis(Vector3.RIGHT,-2.35*height)
+	var pose := Transform3D(turn,shoulder-turn*shoulder)
+	var sleeve: Transform3D = limb[1].scaled_local(Vector3(1.,1.-.27*height,1.)).translated(Vector3.UP*.024*height)
+	batches[1].set_instance_transform(limb[0],relief(pose*sleeve))
+	batches[2].set_instance_transform(limb[2],relief(pose*limb[3].translated(Vector3.UP*.048*height)))
 
 func begin_visit(owner_cab):
 	driver = owner_cab
@@ -458,8 +481,20 @@ func toggle_stage():
 	seat_view(-1)
 
 func click_window(event: InputEventMouseButton):
-	if not road or not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT: return
+	if not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT: return
 	var camera: Camera3D = driver.game.camera
+	if not road:
+		if not seats or letter or chosen==-2: return
+		var origin := to_local(camera.project_ray_origin(event.position))
+		var ray := global_basis.inverse()*camera.project_ray_normal(event.position)
+		if ray.z>=0. or origin.z<=.62: return
+		var hit := origin+ray*((.62-origin.z)/ray.z)
+		if absf(hit.y-1.48)>.222: return
+		for i in seats.size():
+			if absf(hit.x-(-.57+.38*i))<.14:
+				look(-1 if i==chosen and not tour else i)
+				return
+		return
 	var start: Vector3 = road.carriage.to_local(camera.project_ray_origin(event.position))
 	var direction: Vector3 = road.carriage.global_basis.inverse()*camera.project_ray_normal(event.position)
 	if direction.z>=0.: return
@@ -546,12 +581,12 @@ func look(index: int):
 		driver.label.text = coach.TITLES[seats[0][1]]+"    /    Choose a passenger" if whole else Tickets.line(seats[index])
 		driver.report.text = "Last coach    →    "+coach.STOPS[seats[0][2]]
 	else:
-		driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
+		driver.label.text = "Spring excursion    /    Click a window to hear a story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
 		if pioneer>=0:
 			driver.report.text = "Pioneer coach    •    "+g.service.council.NAMES[pioneer]
 			if seats.size()==3:
-				driver.label.text = "Our first train    /    Choose 1, 2, 3 to hear the story" if whole else FIRST_RIDE[pioneer-3][index]
+				driver.label.text = "Our first train    /    Click a window or press 1, 2, 3" if whole else FIRST_RIDE[pioneer-3][index]
 		elif relief_base>=0:
 			var name: String = g.service.TOWNS[relief_base]+" relief coach"
 			if whole:

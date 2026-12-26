@@ -1271,7 +1271,9 @@ During **Nine works**, press **C** to preview the effect of construction. After 
 
 * Build two workplaces at either end to carry two groups there on the shared train. The coach seats three groups in all.
 * At four workplaces, that town can also take two groups on its other through train and [three on its local](docs/pioneer-queue.jpg).
-* With three groups aboard, press **P** and choose **1**, **2**, **3** to hear [a story about day one](docs/pioneer-ride.jpg). The enamel plates show each group’s destination.
+* With three groups aboard, press **P** and click the [occupied windows](docs/pioneer-ride.jpg) from left to right to hear [a story about day one](docs/coach-story.jpg). Click the same window again to see everyone. **1**, **2** and **3** also select passengers. The enamel plates show each group’s destination.
+
+The carved passengers take turns waving while the train is paused. Compare [Eco](docs/coach-greeting-0.jpg), [Balanced](docs/coach-greeting-1.jpg) and [Ultra](docs/coach-greeting-2.jpg) with `godot --audio-driver Dummy --resolution 1280x720 -s tests/window_visits.gd -- --integration --pictures`. On Linux Vulkan software rendering, the three-window display added 4,364 visible triangles, down from 4,604, with four draw calls and no additional shadow draws on each preset. The script also times 360 paused updates without rendering between them. That measures game logic only. Mac frame rates remain unmeasured.
 
 Try picking up Tomás on Marta’s fence-post train. Run the express from Cottonwood to Red Bluff and make Red Bluff home. Build in Cottonwood and Silver Bend in round one, twice in Cottonwood in round two, then Cottonwood and Silver Bend again. For Apple blossom day as the first outing, ordinary service takes nine trains. Express, Overland and the co-op pass each take eight. Pioneer takes seven.
 

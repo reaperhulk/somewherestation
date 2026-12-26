@@ -5174,9 +5174,9 @@ func _process(delta):
 	if stage_drive:
 		stage_drive.advance(delta)
 		return
-	# The stage is on a separate stretch of scenery. Hold the railway
-	# clock, daylight and all off-camera animation during the visit.
-	if driver and driver.spring_view and driver.spring_view.road:
+	# The stage and fixed window close-ups pause travel. Only their
+	# occupants need to move. Keep the normal clock for the wide coach.
+	if driver and driver.spring_view and (driver.spring_view.road or (driver.spring_view.seats and driver.spring_view.chosen!=-2 and coach_shot==1)):
 		driver.spring_view.wave(delta)
 		return
 	if mesa_line and mesa_line.yard:
