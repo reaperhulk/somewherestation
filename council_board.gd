@@ -723,7 +723,7 @@ func sync(ui):
 		ui.left.text = "← →    Visit cisterns" if c.water.wells.best.count(0)<2 else "Return    Road cisterns"
 	var site: int = ui.game.visiting
 	if site>=0 and c.orders.ready(c,site):
-		ui.instruction.text = "Order    •    Click sign or press Return"
+		ui.instruction.text = c.orders.shipment(site,c.orders.sent[site].size())+"    •    Sign or Return"
 	for i in 2:
 		h.shunts[i].hide()
 		h.trains[i].get_parent().visible = i<captions.size()

@@ -167,6 +167,21 @@ func paired_orders(s):
 	case_key(KEY_2)
 	assert(game.visit_dock.lit==-1)
 	case_key(KEY_1)
+	if render and "--profile-pickups" in OS.get_cmdline_user_args():
+		var prior: int = game.quality
+		for tier in 3:
+			game.quality = tier
+			game.configure()
+			case_key(KEY_2)
+			assert(game.visit_dock.lit==-1)
+			var plain := await freight_counters()
+			case_key(KEY_1)
+			assert(game.visit_dock.lit==12)
+			var painted := await freight_counters()
+			print("Case tier ",tier," ",plain," -> ",painted)
+			assert(plain[0]>0 and plain==painted)
+		game.quality = prior
+		game.configure()
 	await capture("pair-next-case")
 	case_key(KEY_ENTER)
 	assert(ui.page=="order_offer" and not game.driver)
@@ -249,6 +264,9 @@ func ride(town: int,good: bool,offset := 1,guest := false,from_case := false):
 		game._process(.08)
 	assert(not game.moving and not game.driver)
 	assert(c.orders.sent[town].size()==rank+int(good))
+	var site = game.landmarks[town]
+	var next := rank+int(good)
+	assert(site.pickup==(next if next<site.level else -1))
 	assert(c.orders.bonus(c,line)[town if guest else other]==int(good))
 	for i in 3: assert(c.stock[i]==before[i]+gain[i]+(2 if i==other and good else 0))
 	if good: assert(not c.orders.settle(s,town,other,rank))

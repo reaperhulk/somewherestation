@@ -11954,3 +11954,11 @@ func check_opening_days():
 	game.muted = silent
 	game.toggle_sound()
 	for frame in 4: await process_frame
+
+func freight_counters() -> Array:
+	for frame in 4: await RenderingServer.frame_post_draw
+	var row := []
+	for pass_type in [Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_TYPE_SHADOW]:
+		for metric in [Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME]:
+			row.append(root.get_render_info(pass_type,metric))
+	return row

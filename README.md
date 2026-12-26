@@ -996,6 +996,8 @@ The forge spends extra geometry on the anvil, its iron bands and the wheel chock
 
 Before the first investment, choose **[Compare works](docs/compare-works.jpg)** to check which supply is short and which driving job the new site offers. Choosing a plan leaves your stores untouched. After construction the button becomes **Orders**. Each workplace offers one job. If several open in one town, its oldest order goes first.
 
+Visit a town from **Council → Works ledger**. The small painted sign beside the workplace shows its oldest waiting shipment. For example, look for [apple crates at the packing shed](docs/sign-1.jpg) or [velvet curtains at the grand theatre](docs/landmark-2-6.jpg). Click either sign or press **Return** to review the order. A missed pickup leaves the sign in place. A delivery changes it to the next shipment or takes it down if the town has no more orders.
+
 Choose a workplace and [pick its trade partner](docs/order-choice.jpg). Drive the single-stop service to the workplace. Its neighbours will collect the goods on a connecting train. This special trip uses the cab in place of the ice cream challenge. Ordinary station bookings still offer ice cream.
 
 | Town | Job | Controls |
@@ -1031,6 +1033,10 @@ Press the numbered offer to drive just that order. **Esc** goes back without boo
 Once the workplace opens, **F** takes you to the [order](docs/pair-next-order.jpg). Check the starred destination before driving. In the Works ledger, press **B** and select the first delivery in the [freight case](docs/pair-next-case.jpg). Turquoise marks a matching pickup you can take now. **Return** opens the order or the building plan. The clerk checks your latest deliveries and plans each time you open the book, including after reloading. A new plan can change the suggested shipment.
 
 Across the same 384 comparisons, guest crews shortened six closing tours and local crews shortened 18 charters. The other comparisons tied for that schedule. A different train can still change which passengers meet or which mail routes you open.
+
+#### Freight rendering checks
+
+Run `tests/landmarks.gd` and `tests/work_orders.gd` with `-- --integration --pictures --profile-pickups` at 1280 × 720. In Linux software Vulkan, the first pickup signs at the three fully developed workplaces added 180 visible primitives for tongs, 348 for apples and 264 for gloves. Visible draw calls, shadow calls and shadow primitives stayed constant on Eco, Balanced and Ultra. The signs share the existing trim batch. Highlighting a matching pickup in the freight case changed only the paint and kept all four counters identical on each preset. These counters measure scene complexity and cannot predict Mac frame rates.
 
 ### The closing tour
 

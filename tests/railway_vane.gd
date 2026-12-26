@@ -3,7 +3,8 @@ extends "res://tests/council.gd"
 func check_vane(site,town: int,n: int):
 	var vane = site.vane
 	assert(vane and vane.cars==(2 if n>=3 else 1))
-	assert(vane.first+vane.rest.size()==site.batches[5].instance_count)
+	assert(vane.first+vane.rest.size()==site.placard_start)
+	assert(site.placard_start<site.batches[5].visible_instance_count)
 	assert(vane.rest.size()<=140)
 	# Yaw never changes the minimum height of a piece. Test its full box.
 	if town==0:

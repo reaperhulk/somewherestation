@@ -26,6 +26,11 @@ func run():
 			game.build_shop(4)
 			var site = game.landmarks[town]
 			assert(site.level==n and not game.landmarks[(town+2)%3])
+			if n==6:
+				for rank in 6:
+					site.show_pickup(rank)
+					assert(site.batches[5].visible_instance_count>site.carving_start)
+				site.show_pickup(0)
 			var pieces := 0
 			for batch in site.get_children():
 				if batch is MultiMeshInstance3D: pieces += batch.multimesh.instance_count
@@ -46,6 +51,9 @@ func run():
 			game.yaw = yaw
 			game.frame_shadows()
 			assert(game.sun.directional_shadow_max_distance==24.)
+			assert(site.pickup==0)
+			var tag: Vector2 = game.camera.unproject_position(site.to_global(site.placard.get_center()))
+			assert(site.hit_sign(game.camera,tag))
 			if n==1:
 				await capture("sign-%d"%town)
 				if render and not selected:
@@ -58,7 +66,7 @@ func run():
 			else:
 				var event := InputEventMouseButton.new()
 				event.button_index = MOUSE_BUTTON_LEFT
-				event.position = game.camera.unproject_position(site.to_global(site.signs.front().get_center()))
+				event.position = tag if n==2 else game.camera.unproject_position(site.to_global(site.signs.front().get_center()))
 				event.pressed = true
 				game._unhandled_input(event)
 				assert(ui.page=="")
@@ -75,6 +83,13 @@ func run():
 			ui.close()
 			if render and (n in [1,6] or "--all" in OS.get_cmdline_user_args()):
 				ui.hide()
+				if n==6 and "--profile-pickups" in OS.get_cmdline_user_args():
+					await compare_signs(site,town)
+				if n==6:
+					for rank in 6:
+						site.show_pickup(rank)
+						await capture("pickup-%d-%d"%[town,rank])
+					site.show_pickup(0)
 				await capture("landmark-%d-%d"%[town,n])
 				print("work ",town," stage ",n," parts ",pieces," visible calls ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
 				if n==6 and "--profile" in OS.get_cmdline_user_args():
@@ -111,7 +126,9 @@ func run():
 			game.journey = old
 		ui.chapter.board.visit(ui,town)
 		c.orders.sent[town].assign([c.home,c.home,c.home,c.home,c.home,c.home])
-		assert(not game.order_at_site())
+		game.fit_works()
+		assert(not game.order_at_site() and site.pickup==-1)
+		assert(site.batches[5].visible_instance_count==site.placard_start)
 		case_key(KEY_ENTER)
 		assert(ui.page=="")
 		c.orders.sent[town].clear()
@@ -119,6 +136,8 @@ func run():
 	game.update_view()
 	assert(game.visiting==-1 and not game.order_at_site())
 	game.free()
+	if render:
+		for frame in 40: await RenderingServer.frame_post_draw
 	await create_timer(.35).timeout
 	print("Landmarks tests passed")
 	quit()
@@ -138,3 +157,18 @@ func check_bell(site):
 	if render:
 		for i in 4:
 			assert(site.batches[1].get_instance_transform(site.first_bell+i).is_equal_approx(site.bell_parts[i]))
+
+func compare_signs(site,town: int):
+	var prior: int = game.quality
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		site.show_pickup(-1)
+		var before: Array = await freight_counters()
+		site.show_pickup(0)
+		var after: Array = await freight_counters()
+		print("Pickup ",town," tier ",tier," ",before," -> ",after)
+		assert(before[0]>0 and before[0]==after[0] and before.slice(2)==after.slice(2))
+		assert(after[1]-before[1] in range(1,385))
+	game.quality = prior
+	game.configure()

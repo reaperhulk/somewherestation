@@ -29,6 +29,13 @@ var vane
 var team
 const TRIM := ["a32e1c","126453","294776","653824"]
 var signs := []
+var pickup := -1
+var placard := AABB()
+var placard_start := -1
+var carving_start := -1
+var branch := -1
+const Sign = preload("res://loading_sill.gd")
+const CUTS := 24
 
 # The cupola shares the round hardware batch with its swinging bell.
 const PIVOT := Vector3(0,3.57,0)
@@ -54,6 +61,7 @@ func hit_sign(camera: Camera3D,pixel: Vector2) -> bool:
 	var origin := to_local(camera.project_ray_origin(pixel))
 	var ray := global_basis.inverse()*camera.project_ray_normal(pixel)
 	if ray.z>=0.: return false
+	if pickup>=0 and placard.intersects_ray(origin,ray)!=null: return true
 	for rect in signs:
 		if rect.intersects_ray(origin,ray)!=null: return true
 	return false
@@ -86,11 +94,58 @@ func build(town: int, count: int, crew_town := -2, lender := -1, concert := -1, 
 		concert_line = concert
 		chimes = preload("res://stage_bells.gd").new()
 		chimes.build(self,concert)
+	if count:
+		branch = town
+		fit_placard()
 	street_details = true
-	finish(chimes!=null or vane!=null or team!=null or not bell_parts.is_empty())
+	finish(true)
+	if count: batches[5].visible_instance_count = placard_start
 	for batch in get_children():
 		if batch is MultiMeshInstance3D and batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			batch.visibility_range_end = 22.
+
+# The last few boxes on the existing shadowless trim batch hold the
+# pickup board. Keep offsets for the bell and weather vane unchanged.
+func fit_placard():
+	var sign: AABB = signs[0]
+	var side := -1. if branch==2 else 1.
+	var p := sign.get_center()+Vector3(side*(sign.size.x*.5+.69),-.045,.16)
+	placard = AABB(p-Vector3(.48,.27,.06),Vector3(.96,.54,.16))
+	placard_start = groups[5].size()
+	part(p+Vector3(-side*.47,.19,-.095),Vector3(.51,.055,.12),IRON,Vector3.ZERO,5)
+	part(p+Vector3(-side*.705,.145,-.125),Vector3(.055,.153,.092),IRON,Vector3.ZERO,5)
+	part(p,Vector3(.96,.53,.084),BRASS,Vector3.ZERO,5)
+	part(p+Vector3.BACK*.038,Vector3(.92,.488,.034),Sign.INK,Vector3.ZERO,5)
+	for edge in [-1,1]:
+		for y in [-.194,.194]:
+			part(p+Vector3(edge*.408,y,.058),Vector3(.044,.044,.016),IVORY,Vector3(0,0,PI/4),5)
+	carving_start = groups[5].size()
+	for i in CUTS: part(p,Vector3.ONE*.001,IRON,Vector3.ZERO,5)
+
+func show_pickup(rank: int):
+	if placard_start<0: return
+	if rank>=level: rank = -1
+	if pickup==rank: return
+	pickup = rank
+	var batch: MultiMesh = batches[5]
+	if rank<0:
+		batch.visible_instance_count = placard_start
+		return
+	# Reuse the coach reliefs, enlarged to the workshop's sign scale.
+	match branch:
+		0: Sign.iron(self,Vector3.ZERO,rank)
+		1: Sign.produce(self,Vector3.ZERO,rank)
+		2: Sign.theatre(self,Vector3.ZERO,rank)
+	var cuts: Array = groups[0]
+	assert(cuts.size()<=CUTS)
+	var mount := Transform3D(Basis.from_scale(Vector3(6.95,6.95,3.)),placard.get_center()+Vector3.BACK*.046)
+	for i in cuts.size():
+		var cut: Array = cuts[i]
+		batch.set_instance_transform(carving_start+i,mount*cut[0])
+		batch.set_instance_color(carving_start+i,cut[1])
+		batch.set_instance_custom_data(carving_start+i,cut[2])
+	batch.visible_instance_count = carving_start+cuts.size()
+	cuts.clear()
 
 func signboard(title: String, p: Vector3, width: float, paint: String):
 	var main := signs.is_empty()

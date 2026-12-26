@@ -1605,6 +1605,7 @@ func fit_works():
 		var concert: int = c.winter.fiddle_line if i==2 else -1
 		if landmarks[i]:
 			if landmarks[i].seals==seals and landmarks[i].concert_line==concert and landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender:
+				landmarks[i].show_pickup(c.orders.sent[i].size())
 				if i==1 and delivery>=0: landmarks[i].serve(c.winter.breakfast.gifts)
 				continue
 			landmarks[i].free()
@@ -1612,6 +1613,7 @@ func fit_works():
 		if count or delivery>=0:
 			var work := CivicWorks.new()
 			work.build(i,count,crew,lender,concert,seals)
+			work.show_pickup(c.orders.sent[i].size())
 			if i==1 and delivery>=0: work.serve(c.winter.breakfast.gifts)
 			add_child(work)
 			landmarks[i] = work
@@ -2015,6 +2017,9 @@ func refresh():
 		if service.council.plans.host>=0 and not exchange_clock: build_exchange_clock()
 		fit_apple()
 		if service.council.winter.supplied or service.council.first.seals: fit_works()
+		elif service.council.built:
+			for i in 3:
+				if landmarks[i]: landmarks[i].show_pickup(service.council.orders.sent[i].size())
 		fit_cisterns()
 		fit_stage_stop()
 	if mesa_line: mesa_line.decorate(service.council.connections)
