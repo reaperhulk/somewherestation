@@ -12,6 +12,7 @@ var commit: Button
 var comparison: Label
 var labels := []
 var positions := []
+var orders := []
 var steps := []
 
 # A solver can read the prepared graph without touching any live wagon,
@@ -38,6 +39,7 @@ static func solve(model) -> Array:
 
 func begin(desk):
 	name = "YardTimetable"
+	start_tags()
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
@@ -97,6 +99,7 @@ func choose(code: int):
 		ui.open("winter")
 		return
 	if not labels: return
+	if code==KEY_F: follow_tag()
 	if code-KEY_1 in range(offers.size()):
 		choice = code-KEY_1
 		replay()
@@ -109,6 +112,7 @@ func replay():
 	cursor = 0
 	labels = []
 	positions = [yard.tracks]
+	orders = [range(9)]
 	steps = []
 	var g = offers[choice]
 	var loan: bool = not yard.engine_used
@@ -119,6 +123,7 @@ func replay():
 		var pos: Array = positions.back()
 		if move>=Guide.WORK:
 			var other: int = move-Guide.WORK
+			orders.append(yard.crew_order(c.built[0],other,orders.back()))
 			positions.append(yard.workshop_move(c.built[0],other,pos))
 			if other==yard.STORE:
 				labels.append("Store crew    /    "+yard.store_route(c))
@@ -141,11 +146,13 @@ func replay():
 				clock = false
 				source = "Clock"
 			else: gold = true
+			orders.append(yard.pull_order(orders.back(),town,slot-yard.offsets[town]))
 			positions.append(yard.front(pos,town,slot-yard.offsets[town]))
 			labels.append(source+" pull at "+c.NAMES[town]+"    /    Bring "+yard.LOADS[yard.job][pos[slot]].to_lower()+" to the front")
 			steps.append(source)
 		else:
 			var line: int = move%Guide.SHUNT
+			orders.append(yard.step(orders.back(),line))
 			positions.append(yard.step(pos,line))
 			if move>=Guide.SHUNT:
 				var free: bool = line==yard.siding
@@ -173,6 +180,7 @@ func first_action() -> String:
 	return labels[0].split("    /")[0]
 
 func display():
+	tags = [orders[cursor],orders[cursor+1]]
 	prior_rows = positions[cursor]
 	at = positions[cursor+1]
 	left_title = "Before move %d"%(cursor+1)

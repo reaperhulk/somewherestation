@@ -1270,6 +1270,10 @@ After the closing tour, open **Winter freight** at the depot or from **Council**
 
 [Each siding](docs/winter-sidings.jpg) holds two wagons, with another space at two works and again at five. Your construction order determines the starting arrangement. Read the cargo each town needs on the left. A gold stripe marks a wagon in the right town. Locals send the leftmost wagon to the back of their row. Through trains swap the leftmost wagons of their two stops.
 
+**Follow one wagon.** The little numbers between the wheels identify wagons within a preview, even when two carry the same goods. Hover over either copy of a wagon to [see where it goes](docs/tag-follow.jpg). Press **F** or click **Follow wagon** to keep following one as you [add or undo trains](docs/tag-plan.jpg). Repeat to cycle through all nine, then once more to clear. Hovering temporarily overrides the selection.
+
+The numbers start from the current sidings when you open a board. They stay with the wagons for every step of the [All crews timetable](docs/tag-table.jpg), including shunts, engine pulls and store rotations. The switch engine’s number keys still select positions in the starting yard. Tracking changes no bookings and spends no crew moves.
+
 On the right, drag the first wagon by its dotted end or anywhere on its body. Drop on another row to [swap the lead wagons](docs/wagon-swap.jpg), or farther along the same row to [rotate the siding](docs/wagon-local.jpg). Watch the count of ordinary moves left while you drag. In [the pantry example](docs/wagon-express.jpg), Canyon Mail trades two pairs and cuts nine moves to eight. Release outside the wagons to cancel.
 
 You can also use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg). **H** highlights the wagons for one suggested move, **Z** undoes a planned train and **X** clears the plan. Drive the first train to move the actual wagons. The depot offers the next train after each arrival. Only the first service on your list advances it. You can take a detour, save and quit, or run another closing tour without losing the arrangement.

@@ -2628,8 +2628,9 @@ func _unhandled_input(event):
 		if desk.page=="switch_engine" and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.sheet.get_node("SwitchEngine").input_key(event.keycode)
 			return
-		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_T,KEY_A,KEY_R,KEY_W,KEY_J,KEY_B,KEY_C,KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.is_command_or_control_pressed() and not event.alt_pressed:
-			desk.sheet.get_node("WinterBoard").key(event.keycode)
+		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_F,KEY_T,KEY_A,KEY_R,KEY_W,KEY_J,KEY_B,KEY_C,KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_F: desk.sheet.get_node("WinterBoard").follow_tag()
+			else: desk.sheet.get_node("WinterBoard").key(event.keycode)
 			return
 		if desk.page=="council" and service.council.built.size() in range(1,9) and event.keycode==KEY_F and not event.alt_pressed:
 			desk.open("founders_shift")

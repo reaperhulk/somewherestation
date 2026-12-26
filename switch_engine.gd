@@ -30,6 +30,7 @@ func cancel_pull():
 	queue_redraw()
 
 func _gui_input(event):
+	if tag_input(event): return
 	if event is InputEventMouseMotion:
 		var index := hit(event.position)
 		mouse_default_cursor_shape = CURSOR_DRAG if held_wagon>=0 or (index>=0 and not cards[index][2].disabled) else CURSOR_ARROW
@@ -48,6 +49,7 @@ func _gui_input(event):
 
 func show_yard(desk):
 	name = "SwitchEngine"
+	start_tags()
 	desk.get_window().focus_exited.connect(cancel_pull)
 	right_title = "After this move"
 	ui = desk
@@ -102,6 +104,7 @@ func select(index: int):
 	town = cards[index][0]
 	slot = cards[index][1]
 	at = yard.pull_preview(c,town,slot)
+	tags[1] = yard.pull_order(tags[0],town,slot)
 	var before: int = yard.distances[yard.tracks]
 	var after: int = yard.distances[at]
 	status.text = "Minimum moves    %d → %d"%[before,after]
@@ -126,6 +129,7 @@ func advise():
 		town = -1
 		next = move%guide.SHUNT
 		at = yard.step(yard.tracks,next)
+		tags[1] = yard.step(tags[0],next)
 		for card in cards: card[2].add_theme_color_override("font_color",CREAM)
 		status.text = "Save the engine for later." if guide.route.any(func(n): return n>=guide.PULL) else "No pull needed for the fewest trains."
 		if move>=guide.SHUNT: status.text += "    •    Press S on the sidings after queuing."
@@ -151,7 +155,8 @@ func confirm():
 
 func input_key(code: int):
 	cancel_pull()
-	if code==KEY_H: advise()
+	if code==KEY_F: follow_tag()
+	elif code==KEY_H: advise()
 	elif code==KEY_ESCAPE: ui.open("winter")
 	elif code in range(KEY_1,KEY_9+1): select(code-KEY_1)
 	elif code in [KEY_ENTER,KEY_KP_ENTER]: confirm()

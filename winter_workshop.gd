@@ -16,6 +16,7 @@ var note: Label
 
 func setup_workshop(desk):
 	name = "Workshop"
+	start_tags()
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
@@ -62,6 +63,9 @@ func highlighted(_column: int,row: int,index: int) -> bool:
 
 func choose(code: int):
 	if ui.page!="winter_workshop": return
+	if code==KEY_F:
+		follow_tag()
+		return
 	if code==KEY_ESCAPE:
 		ui.open("winter")
 		return
@@ -84,6 +88,9 @@ func choose(code: int):
 	if town>=0:
 		next = yard.workshop_move(founder,town,next)
 		if not next: return
+	tags[0] = range(9)
+	for line in path: tags[0] = yard.step(tags[0],line)
+	tags[1] = yard.crew_order(founder,town,tags[0]) if town>=0 else tags[0]
 	prior_rows = before
 	left_title = "After %d %s"%[path.size(),"train" if path.size()==1 else "trains"] if path else "On the sidings"
 	note.text = COUNTS

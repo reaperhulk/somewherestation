@@ -290,11 +290,17 @@ func pull_preview(c,town: int,slot: int) -> Array:
 	return front(tracks,town,slot)
 
 func front(at: Array,town: int,slot: int) -> Array:
+	var after := pull_order(at,town,slot)
+	return after if after!=at and distances.has(after) else []
+
+# Apply the exact same permutation to temporary wagon numbers in the
+# preview. Only the cargo state participates in legality and route search.
+func pull_order(at: Array,town: int,slot: int) -> Array:
 	var after := at.duplicate()
 	var first: int = offsets[town]
 	var cargo = after.pop_at(first+slot)
 	after.insert(first,cargo)
-	return after if after!=at and distances.has(after) else []
+	return after
 
 func pull(c,town: int,slot: int) -> bool:
 	if not c.finished(): return false
@@ -312,24 +318,29 @@ func pull(c,town: int,slot: int) -> bool:
 # The forge reaches past the leads, the shed trades its reserve and
 # the hiring hall sends two crews to turn the rows in opposite directions.
 func workshop_move(owner: int,town: int,start: Array) -> Array:
+	if start==goal: return []
+	var after := crew_order(owner,town,start)
+	return after if after and after!=start and distances.has(after) else []
+
+func crew_order(owner: int,town: int,start: Array) -> Array:
 	if town==STORE:
-		if not store_slots or job<0 or start==goal: return []
+		if not store_slots or job<0: return []
 		var rotated := start.duplicate()
 		var slots := []
 		for slot in store_slots:
 			slots.append(offsets[slot%3]+(sizes[slot%3]-1 if slot>=3 else 0))
 		for i in 3: rotated[slots[i]] = start[slots[i-1]]
-		return rotated if rotated!=start and distances.has(rotated) else []
+		return rotated
 	if town==PACT:
-		if job<0 or pact_partner<0 or start==goal: return []
+		if job<0 or pact_partner<0: return []
 		var rear: int = offsets[job]+sizes[job]-1
 		var other: int = offsets[pact_partner]+sizes[pact_partner]-1
 		if start[rear]==start[other]: return []
 		var swapped := start.duplicate()
 		swapped[rear] = start[other]
 		swapped[other] = start[rear]
-		return swapped if distances.has(swapped) else []
-	if town not in range(3) or owner==town or start==goal: return []
+		return swapped
+	if town not in range(3) or owner==town: return []
 	var after := start.duplicate()
 	if owner==2:
 		after = step(step(start,owner),town,true)
@@ -338,7 +349,7 @@ func workshop_move(owner: int,town: int,start: Array) -> Array:
 		var b: int = offsets[town]+int(owner==0)
 		after[a] = start[b]
 		after[b] = start[a]
-	return after if after!=start and distances.has(after) else []
+	return after
 
 func call_workshop(c,town: int) -> bool:
 	if job<0 or plan or workshop_used or not c.finished(): return false

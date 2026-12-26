@@ -29,14 +29,72 @@ var prior_rows := []
 var left_title := "On the sidings"
 var right_title := "After your plan"
 
+# Tag the nine wagons once per visit. These numbers describe a preview
+# only and never substitute for a switch-engine slot or a service key.
+var tags := []
+var following_id := -1
+var hovered_id := -1
+
+func start_tags():
+	tags = [range(9),range(9)]
+	mouse_exited.connect(func(): hover_tag(-1))
+
+func follow_tag():
+	if not tags: return
+	hovered_id = -1
+	following_id = (following_id+2)%10-1
+	queue_redraw()
+
+func hover_tag(id: int):
+	if hovered_id!=id:
+		hovered_id = id
+		queue_redraw()
+
+func tag_at(p: Vector2) -> int:
+	if not tags: return -1
+	var col := int(p.x>=530)
+	var x := p.x-196-334*col
+	var y := p.y-29
+	var row := floori(y/51)
+	var slot := floori(x/80)
+	if row not in range(3) or slot not in range(yard.sizes[row]): return -1
+	if x-slot*80>76 or y-row*51>44: return -1
+	return tags[col][yard.offsets[row]+slot]
+
+func tag_input(event) -> bool:
+	if not tags: return false
+	if event is InputEventMouseMotion:
+		hover_tag(-1 if event.button_mask else tag_at(event.position))
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+		hover_tag(-1)
+		if Rect2(0,0,181,25).has_point(event.position):
+			follow_tag()
+			accept_event()
+			return true
+	return false
+
+func tag_label(column: Array,id: int) -> String:
+	var slot := column.find(id)
+	var row: int = yard.goal[slot]
+	return "%s    •    %d of %d"%[c.NAMES[row],slot-yard.offsets[row]+1,yard.sizes[row]]
+
+func badge(font: Font,p: Vector2,id: int,selected: bool):
+	var paper := Color("ffd272") if selected else CREAM
+	if selected: draw_rect(Rect2(p-Vector2(2,2),Vector2(80,38)),paper,false,3)
+	draw_rect(Rect2(p+Vector2(28,30),Vector2(20,16)),INK)
+	draw_rect(Rect2(p+Vector2(30,31),Vector2(16,14)),paper)
+	draw_string(font,p+Vector2(30,43),str(id+1),HORIZONTAL_ALIGNMENT_CENTER,16,13,INK)
+
 func cancel_drag():
 	if gesture and gesture.source>=0: gesture.reset(self)
 
 func _gui_input(event):
+	if tag_input(event): return
 	if gesture: gesture.input(self,event)
 
 func setup(desk):
 	name = "WinterBoard"
+	start_tags()
 	gesture = preload("res://yard_drag.gd").new()
 	mouse_exited.connect(func():
 		if gesture.source<0 and gesture.hover>=0:
@@ -225,6 +283,8 @@ func seating():
 
 func refresh():
 	at = yard.preview()
+	tags[1] = tags[0]
+	for line in yard.plan: tags[1] = yard.step(tags[1],line)
 	seating()
 	crew.disabled = at!=yard.goal
 	var left: int = yard.distances[at]
@@ -296,7 +356,7 @@ func grippable(column: int,row: int,index: int) -> bool:
 func highlighted(column: int,row: int,index: int) -> bool:
 	return gesture!=null and (column==1 or not gesture.preview.is_empty()) and gesture.highlight(self,row,index)
 
-func wagon(font: Font,p: Vector2,cargo: int,matched: bool,lit: bool,handle: bool):
+func wagon(font: Font,p: Vector2,cargo: int,matched: bool,lit: bool,handle: bool,tracked: bool):
 	var paint: Color = PAINT[cargo]
 	var brass := Color("f3be61")
 	# Baked-in highlights keep small painted bodies readable at 720p.
@@ -313,12 +373,24 @@ func wagon(font: Font,p: Vector2,cargo: int,matched: bool,lit: bool,handle: bool
 	if handle:
 		for y in [10,15,20]: draw_circle(p+Vector2(4,y),1.4,CREAM)
 	if lit: draw_rect(Rect2(p-Vector2.ONE,Vector2(78,34)),brass,false,3)
-	draw_string(font,p+Vector2(0,20),yard.LOADS[yard.job][cargo],HORIZONTAL_ALIGNMENT_CENTER,76,14,CREAM)
+	if tracked: draw_rect(Rect2(p+Vector2(2,4),Vector2(72,20)),Color("ffd272"))
+	draw_string(font,p+Vector2(0,20),yard.LOADS[yard.job][cargo],HORIZONTAL_ALIGNMENT_CENTER,76,14,INK if tracked else CREAM)
 
 func _draw():
 	var font := get_theme_default_font()
 	var comparing: bool = gesture!=null and not gesture.preview.is_empty()
 	var titles := ["Before this move","Release to add"] if comparing else [left_title,right_title]
+	var numbers := tags
+	if comparing: numbers = [tags[1],yard.step(tags[1],gesture.line)]
+	var id := hovered_id if hovered_id>=0 else following_id
+	if numbers:
+		var caption := "F    Follow wagon"
+		if id>=0:
+			var cargo: int = yard.tracks[id]
+			caption = "F    #%d    %s"%[id+1,yard.LOADS[yard.job][cargo]]
+			titles = ["From "+tag_label(numbers[0],id),"To "+tag_label(numbers[1],id)]
+		draw_rect(Rect2(0,0,181,25),INK if id<0 else PAINT[yard.tracks[id]])
+		draw_string(font,Vector2(0,18),caption,HORIZONTAL_ALIGNMENT_CENTER,181,15,CREAM)
 	for col in 2:
 		var x := 196+col*334
 		draw_string(ui.title_font,Vector2(x,19),titles[col],HORIZONTAL_ALIGNMENT_LEFT,310,18,INK)
@@ -335,4 +407,8 @@ func _draw():
 			draw_rect(Rect2(x,y+41,width,3),INK)
 			for k in yard.sizes[town]:
 				var cargo: int = state[yard.offsets[town]+k]
-				wagon(font,Vector2(x+80*k,y),cargo,cargo==town,highlighted(col,town,k),grippable(col,town,k))
+				var p := Vector2(x+80*k,y)
+				var tag: int = numbers[col][yard.offsets[town]+k] if numbers else -1
+				var tracked := tag>=0 and tag==id
+				wagon(font,p,cargo,cargo==town,highlighted(col,town,k),grippable(col,town,k),tracked)
+				if numbers: badge(font,p,tag,tracked)
