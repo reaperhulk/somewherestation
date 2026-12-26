@@ -19,6 +19,8 @@ var town := -1
 var target := -1
 var route := []
 var sites := []
+var starts := []
+var comparing := false
 
 func compare(ui):
 	var c = ui.s.council
@@ -35,9 +37,106 @@ func compare(ui):
 		photo.atlas = load("res://art/home_"+PHOTOS[i]+".jpg")
 		photo.region = CROPS[i]
 		b.icon = photo
-	ui.button(ui.sheet,"Decide later",ui.close,ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"C    Compare six starts",compare_starts.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Decide later",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func compare_starts(ui):
+	if ui.s.council.home>=0: return
+	today = ui.s.level<4 and not ui.s.celebrated
+	fill_starts(ui)
+
+func fill_starts(ui):
+	starts.clear()
+	for base in 3:
+		for offset in [1,2]:
+			var plan = get_script().new()
+			plan.town = base
+			plan.target = (base+offset)%3
+			plan.today = today
+			plan.route = plan.suggest(ui.s)
+			starts.append(plan)
+	ui.open("six_starts")
+
+func choose_start(ui,index: int):
+	if index not in range(starts.size()) or ui.s.council.home>=0: return
+	var plan = starts[index]
+	town = plan.town
+	target = plan.target
+	route = plan.route.duplicate()
+	sites.clear()
+	comparing = true
+	ui.open("home_preview")
+
+func start_key(ui,key: int):
+	if key==KEY_ESCAPE:
+		starts.clear()
+		ui.open("council")
+	elif key==KEY_T and ui.s.level<4 and not ui.s.celebrated:
+		today = not today
+		fill_starts(ui)
+	elif key in range(KEY_1,KEY_7): choose_start(ui,key-KEY_1)
+
+func starts_page(ui):
+	var s = ui.s
+	var c = s.council
+	ui.sheet.add_theme_constant_override("separation",4)
+	ui.heading("Six starts    /    "+("Today’s platforms" if today else "After the night train"))
+	ui.copy("Try a row with 1–6. Confirming fixes your home. You can still change the first work.")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	ui.sheet.add_child(grid)
+	for label in ["Permanent home","First work and its benefit","Supply plan","Left after build"]:
+		ui.label(grid,label,17,ui.INK,true)
+	for i in starts.size():
+		var plan = starts[i]
+		var h: int = plan.town
+		var t: int = plan.target
+		var trial_run = plan.rehearsal(s)
+		var missing: Array = trial_run.missing(t)
+		var ready: bool = not missing.max() and (not today or not s.town_lamps or plan.lamps(s)==7)
+		var eligible: bool = c.eligible(s,h)
+		var status: String = c.HOMES[h] if eligible else "%d / 2 projects"%s.stamps[h]
+		var color = ui.GREEN if ready and eligible else ui.INK
+		var base = ui.button(grid,"%d    "%(i+1)+c.NAMES[h]+"\n"+status,choose_start.bind(ui,i),color)
+		base.custom_minimum_size.x = 179
+		base.add_theme_font_size_override("font_size",15)
+		var project = ui.button(grid,c.name_for(t)+"    /    "+c.NAMES[t]+"\n"+c.first.PROMISE[t],choose_start.bind(ui,i),color)
+		project.add_theme_font_size_override("font_size",15)
+		var detail := "Supplies ready"
+		if not ready:
+			detail = "More trips needed"
+			for city in 3:
+				if (missing[city] or (s.town_lamps and not plan.lamps(s)&(1<<city))) and Early.platform(s,city,h):
+					detail = Early.CLOSED[city]
+					break
+		elif trial_run.plans.host>=0: detail = "Clock in "+c.NAMES[trial_run.plans.host]
+		else: detail = "First    •    "+c.NAMES[plan.route.front()]
+		var count := "%d trains"%plan.route.size() if ready else "Partial plan"
+		var trip = ui.button(grid,count+"\n"+detail,choose_start.bind(ui,i),color)
+		trip.custom_minimum_size.x = 210
+		trip.add_theme_font_size_override("font_size",15)
+		var balance := "—"
+		if ready:
+			var price: Array = trial_run.price(t)
+			var hands: int = trial_run.stock[2]-price[2]
+			balance = "%d iron   %d food\n%d %s"%[trial_run.stock[0]-price[0],trial_run.stock[1]-price[1],hands,"hand" if hands==1 else "hands"]
+		var stores = ui.button(grid,balance,choose_start.bind(ui,i),color)
+		stores.add_theme_font_size_override("font_size",15)
+		stores.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var note := "Green plans cover the first work. Build after the night train."
+	if today and s.town_lamps: note = "Green covers supplies and lamps. Build after the night train."
+	if c.plans.partner>=0: note += " Partner    •    "+c.NAMES[c.plans.partner]
+	ui.copy(note)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	if s.level<4 and not s.celebrated:
+		ui.button(row,"T    After night" if today else "T    Today",start_key.bind(ui,KEY_T),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    Compare homes",start_key.bind(ui,KEY_ESCAPE),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func open(ui,i: int):
+	comparing = false
 	town = i
 	today = ui.s.level<4 and not ui.s.celebrated
 	sites.clear()
@@ -46,6 +145,7 @@ func open(ui,i: int):
 	ui.open("home_preview")
 
 func replan(ui):
+	comparing = false
 	var c = ui.s.council
 	if not Early.active(ui.s): return
 	today = true
@@ -63,12 +163,19 @@ func keep(ui):
 
 func back(ui):
 	route.clear()
+	if comparing:
+		comparing = false
+		if starts and starts[0].today==today: ui.open("six_starts")
+		else: fill_starts(ui)
+		return
 	ui.open("council")
 
 func confirm(ui):
 	var c = ui.s.council
 	if ui.page!="home_preview" or not c.found(ui.s,town): return
 	c.focus = target
+	comparing = false
+	starts.clear()
 	c.sites = sites.duplicate()
 	if today: c.morning = route.duplicate()
 	else: c.opening = route.duplicate()
@@ -87,15 +194,7 @@ func edit(ui,key: int):
 		KEY_Z:
 			if route: route.pop_back()
 		KEY_X: route.clear()
-		KEY_H:
-			if today:
-				route = suggest(ui.s)
-				ui.open("home_preview")
-				return
-			match town:
-				0: route = [0,5,target]
-				1: route = [1,4]
-				2: route = [2,0,1]
+		KEY_H: route = suggest(ui.s)
 		KEY_TAB:
 			if ui.s.council.home>=0: return
 			target = 3-town-target
@@ -134,9 +233,10 @@ func lamps(s) -> int:
 func suggest(s) -> Array:
 	var c = trial(s)
 	var lines := []
-	for line in [Early.SPECIAL[town],0,1,2,3,4,5]:
-		if line not in lines and not Early.platform(s,line,town): lines.append(line)
-	var queue := [[c.stock,c.charge,c.plans.loaded,s.lamp_mask() if s.town_lamps else 7,[],c.plans.visits,c.plans.host]]
+	var preferred: Array = [Early.SPECIAL[town]] if today else [[0,5,target],[1,4],[2,0,1]][town]
+	for line in preferred+[0,1,2,3,4,5]:
+		if line not in lines and (not today or not Early.platform(s,line,town)): lines.append(line)
+	var queue := [[c.stock,c.charge,c.plans.loaded,s.lamp_mask() if today and s.town_lamps else 7,[],c.plans.visits,c.plans.host]]
 	var seen := {}
 	var best := []
 	var score := 100
@@ -161,7 +261,7 @@ func suggest(s) -> Array:
 			c.plans.loaded = entry[2]
 			c.plans.visits = entry[5].duplicate()
 			c.plans.host = entry[6]
-			c.arrive(s,c.LINES[line],[],true)
+			c.arrive(s,c.LINES[line],[],today)
 			queue.append([c.stock,c.charge,c.plans.loaded,entry[3]|c.MASK[line],entry[4]+[line],c.plans.visits,c.plans.host])
 	return best
 
@@ -231,9 +331,9 @@ func page(ui):
 		return
 	if ui.s.level<4: ui.button(tools,"T    After night" if today else "T    Today",edit.bind(ui,KEY_T),ui.INK)
 	ui.button(tools,"Nine works",ui.chapter.board.planner.begin.bind(ui),ui.GREEN)
-	ui.button(tools,"Compare homes",back.bind(ui),ui.INK)
+	ui.button(tools,"Six starts" if comparing else "Compare homes",back.bind(ui),ui.INK)
 	if ui.s.council.eligible(ui.s,town):
-		if today: ui.copy("Home trains saves these tickets until the lamps go up. A different run clears the plan. Your home stays fixed.")
+		if today: ui.copy("These tickets stay in Home trains until the lamps go up. A different run clears the plan. Your home stays fixed.")
 		else: ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")
 		ui.button(ui.sheet,"Confirm permanent home    /    "+c.NAMES[town],confirm.bind(ui),ui.RED)
 	else:

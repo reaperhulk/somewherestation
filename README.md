@@ -49,7 +49,11 @@ Your partner supplies a permanent [winter switching crew](#winter-freight) on it
 
 ### Choose a railway home
 
-Complete two projects in a town to qualify it. [Choose home](docs/early-homes.jpg) lets you rehearse each railway before making a permanent choice. You can wait for a second town to qualify. A freight partner can be your home or a different town.
+Complete two projects in a town to qualify it. [Choose home](docs/six-homes.jpg) lets you rehearse each railway before making a permanent choice. You can wait for a second town to qualify. A freight partner can be your home or a different town.
+
+Press **C** in **Choose home** to [compare all six starts](docs/six-today.jpg). Each home can supply either neighboring town first. Read across for the equipment you unlock, a shortest supply plan and what you’ll have left after paying the regular building cost. The estimates use your current freight partner and assume you follow the route without taking extra jobs or signing a contract. A [partial plan](docs/six-locked.jpg) points out a platform you still need. **T** shows [the same six choices after the night train](docs/six-night.jpg).
+
+For example, with all platforms open, no lamps and no freight partner, try the switch forge. From Cottonwood it takes two trains and leaves three hands. From Silver Bend it takes two as well, but leaves four food and three hands. Press **5** to [try the Silver Bend route](docs/six-preview.jpg). **Esc** goes back to the table. Only **Confirm permanent home** commits your choice. Drive Canyon Mail and then the Cottonwood local to fill the order and light all three lamps. Construction opens after the night train.
 
 Try [Red Bluff’s steel trains](docs/morning-0.jpg), [Cottonwood’s fruit runs](docs/morning-1.jpg) or [Silver Bend’s traveling company](docs/morning-2.jpg). Click **First project** to change the works you want to supply. Add up to six departures with **1–6**. **H** looks for the shortest way to stock the project and visit every town for the lamps. It uses the platforms and freight partner you have today. If you can’t finish both jobs yet, it gets as close as it can. **Z** undoes a ticket and **X** clears the list.
 
@@ -108,7 +112,7 @@ A project needs both its passengers and freight. You can bring them together, sp
 
 Choose **Keep running** on the dedication ticket. The first night train closes the opening chapter. **Choose home** appears as soon as any town finishes two projects. Confirming a home is permanent for this save. You can wait for more towns to qualify. If you choose early, branch stops already start stocking your stores. Older railways can choose a home after continuing from the title screen.
 
-Open [Choose home](docs/choose-home.jpg) to try any town, including one still waiting for its second project. In the practice timetable, click **First project** to change the intended workplace. Press **1–6** to add services, **Z** to undo, **X** to clear or **H** to fill in an example route. **Esc** returns to the comparison without committing.
+Open [Choose home](docs/choose-home.jpg) to try any town, including one still waiting for its second project. In the practice timetable, click **First project** to change the intended workplace. Press **1–6** to add services, **Z** to undo, **X** to clear or **H** to find a supply route with your current freight partner. **Esc** returns to the comparison without committing.
 
 Choose **Nine works** during practice to see all three building rounds. Compare [an even spread](docs/plan-balanced.jpg) with [a railway favoring Silver Bend](docs/plan-stage.jpg). Each row opens two workplaces away from home and one at home. Press **1–6** to change an individual site, **B** to balance the towns or **L** and **R** to concentrate the remaining investment in one neighbor. **Esc** discards edits. **Keep for practice** returns to your trial route. Changing the first site clears the trial trains.
 
