@@ -1586,6 +1586,8 @@ func frame_shadows():
 	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
 	if distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
+	elif driver and driver.spring_view and driver.spring_view.road:
+		zone = ShadowRange.PLATFORM
 	elif mesa_line and mesa_line.trip>=0:
 		zone = ShadowRange.PLATFORM
 	elif driver and driver.watching_wagon and tail_car() and not driver.booking.visiting:
@@ -4998,6 +5000,11 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	# The stage is on a separate stretch of scenery. Hold the railway
+	# clock, daylight and all off-camera animation during the visit.
+	if driver and driver.spring_view and driver.spring_view.road:
+		driver.spring_view.wave(delta)
+		return
 	if mesa_line and mesa_line.yard:
 		mesa_line.yard.advance(delta)
 		return

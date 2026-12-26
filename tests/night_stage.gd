@@ -60,41 +60,10 @@ func run():
 	if "--audit" in OS.get_cmdline_user_args():
 		quit()
 		return
-	game = preload("res://station.tscn").instantiate()
-	game.service = opening()
-	root.add_child(game)
-	game.set_process(false)
-	ui = game.desk
+	open_shift()
 	var s = ui.s
-	prepare_year(s,true)
 	var c = s.council
-	var market = c.markets
-	market.prepare(c)
-	market.supplier = 2
-	market.books = 63
-	market.best = market.targets[2].duplicate()
-	market.week.prepare(c,market)
-	market.week.best = market.week.targets.duplicate()
-	market.hospital.prepare(c,market)
-	market.hospital.best = market.hospital.targets.duplicate()
-	game.build_shop(4)
-	game.refresh()
-	var m = market.mixed
-	ui.open("night_register")
-
-	case_key(KEY_M)
-	assert(ui.page=="mixed_shift")
-	case_key(KEY_G)
-	assert(not m.night_stage)
-	s.charter.dates = [1,3,4,2,3,5,2,4,5]
-	s.charter.stage_guests = (1<<4)|(1<<7)|(1<<5)
-	c.plans.read_waybills(s.charter)
-	assert(c.plans.stage_hub==1)
-	ui.open("mixed_shift")
-	case_key(KEY_G)
-	assert(m.night_stage and m.road==[1,4] and m.tolls==[6,6])
-	assert(m.solve(c,m.initial())[2]==5)
-	assert(reload_game(s).council.markets.mixed.night_stage)
+	var m = c.markets.mixed
 	await shot("stage-night")
 	case_key(KEY_G)
 	assert(not m.night_stage and m.pack().size()==4)
@@ -130,6 +99,8 @@ func run():
 		if m.history.size()>paid:
 			paid += 1
 			fares += int(s.register.entries[0].charges["Mixed shift"])
+			if paid<=5: assert(not m.stage_trip)
+			else: assert(m.stage_trip==[1,0 if paid==7 else 1,6])
 	assert(paid==8 and fares==46 and fares==m.solve(c,m.initial())[0])
 	assert(m.history==planned and m.gold==1)
 	assert(reload_game(s).council.markets.mixed.pack()==m.pack())
@@ -151,3 +122,40 @@ func run():
 	await process_frame
 	print("Night stage tests passed")
 	quit()
+
+func open_shift():
+	game = preload("res://station.tscn").instantiate()
+	game.service = opening()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = ui.s
+	prepare_year(s,true)
+	var c = s.council
+	var market = c.markets
+	market.prepare(c)
+	market.supplier = 2
+	market.books = 63
+	market.best = market.targets[2].duplicate()
+	market.week.prepare(c,market)
+	market.week.best = market.week.targets.duplicate()
+	market.hospital.prepare(c,market)
+	market.hospital.best = market.hospital.targets.duplicate()
+	game.build_shop(4)
+	game.refresh()
+	var m = market.mixed
+	ui.open("night_register")
+
+	case_key(KEY_M)
+	assert(ui.page=="mixed_shift")
+	case_key(KEY_G)
+	assert(not m.night_stage)
+	s.charter.dates = [1,3,4,2,3,5,2,4,5]
+	s.charter.stage_guests = (1<<4)|(1<<7)|(1<<5)
+	c.plans.read_waybills(s.charter)
+	assert(c.plans.stage_hub==1)
+	ui.open("mixed_shift")
+	case_key(KEY_G)
+	assert(m.night_stage and m.road==[1,4] and m.tolls==[6,6])
+	assert(m.solve(c,m.initial())[2]==5)
+	assert(reload_game(s).council.markets.mixed.night_stage)

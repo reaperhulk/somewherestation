@@ -20,6 +20,7 @@ var shuttle_strip
 var relay_town := -1
 var spring_view
 var clerk_trip := []
+var night_trip := []
 var spring_seats := []
 
 var relay_panel
@@ -440,6 +441,8 @@ func launch():
 			if freight.supplier>=0: stage += " + contract ×%d"%freight.units
 			wagon_button.tooltip_text = stage+"    /    "+freight.title()+"    •    Final gold "+freight.gold_load()
 	add_key("Esc    Crew takes over",delegate,game.desk.INK)
+	night_trip = s.council.markets.mixed.stage_trip
+	if night_trip: add_key("G    Night stage",ride_stage,game.desk.RED)
 	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
 		spring_seats = s.council.tour.aboard
@@ -711,6 +714,7 @@ func handle(event):
 			KEY_W: toggle_wagon()
 			KEY_P: visit_spring()
 			KEY_K: visit_clerk()
+			KEY_G: ride_stage()
 			KEY_F:
 				if watching_wagon: toggle_wagon()
 				if scouting: return
@@ -730,6 +734,12 @@ func handle(event):
 
 func window_busy() -> bool:
 	return spring_view or watching_wagon or scouting or booking.visiting or booking.paused or preview_index>=0 or peaches or cast_seeds or echo
+
+func ride_stage():
+	if not night_trip or window_busy(): return
+	if crane and crane.raising: crane.hold(false)
+	spring_view = preload("res://night_stage.gd").new()
+	spring_view.board_stage(self)
 
 func visit_clerk():
 	if not clerk_trip or window_busy(): return

@@ -12,6 +12,7 @@ var legs := []
 var elapsed := 0.
 var miles := 0.
 var town := -1
+var supplier := -1
 
 func ball(p: Vector3,size: Vector3,color: String,angle := 0.):
 	carriage.part(p,size,color,Vector3(0,0,angle),2)
@@ -67,7 +68,7 @@ func team(z: float,coat: String):
 		ball(root+Vector3(x,.704,.202),Vector3.ONE*.047,BRASS)
 
 func assemble_stage():
-	var paint: String = PAINT[town]
+	var paint: String = PAINT[supplier if supplier>=0 else town]
 	for side in [-1,1]:
 		var x: float = .562*side
 		carriage.part(Vector3(x,AXLE,0),Vector3(.065,.065,.925),IRON)
@@ -87,9 +88,10 @@ func assemble_stage():
 			carriage.part(Vector3(post,.521,z*1.161),Vector3(.016,.283,.018),IRON)
 		carriage.part(Vector3(0,.394,z*1.23),Vector3(.398,.04,.17),"67402d")
 		carriage.part(Vector3(x,.841,0),Vector3(.047,.36,.711),paint)
-		carriage.part(Vector3(.563,1.17,z*1.088),Vector3(.052,.06,.102),IRON)
-		carriage.part(Vector3(.563,1.17,z*1.19),Vector3(.097,.142,.104),BRASS)
-		carriage.part(Vector3(.563,1.17,z*1.19),Vector3(.105,.086,.109),"ffe3a1")
+		var height := .856 if supplier>=0 else 1.17
+		carriage.part(Vector3(.563,height,z*1.088),Vector3(.052,.06,.102),IRON)
+		carriage.part(Vector3(.563,height,z*1.19),Vector3(.097,.142,.104),BRASS)
+		carriage.part(Vector3(.563,height,z*1.19),Vector3(.105,.086,.109),"ffe3a1")
 		carriage.part(Vector3(0,1.466,z),Vector3(1.19,.021,.022),IRON)
 		for post in [-.571,0.,.571]: carriage.part(Vector3(post,1.418,z),Vector3(.018,.102,.019),IRON)
 	carriage.part(Vector3(0,.575,0),Vector3(1.026,.186,.654),paint)
@@ -120,7 +122,11 @@ func assemble_stage():
 			if tr.origin.y<.956 and shape!=HEAD: tr.origin.x += .158
 			carriage.groups[shape][i][0] = tr
 	for i in 3:
-		carriage.figure(Vector3((i-1)*.37,.735,.152),["734638","355460","8f301c"][i],["dbb980","412c22","dfb488"][i],"bf875f",.508,false,"41281b")
+		var feet := Vector3((i-1)*.37,.735,.152)
+		var skin: String = ["bf875f","db9c6b","ad7048"][i] if supplier>=0 else "bf875f"
+		var hair: String = ["45231a","aba29a","402622"][i] if supplier>=0 else "41281b"
+		carriage.figure(feet,["734638","355460","8f301c"][i],["dbb980","412c22","dfb488"][i],skin,.508,false,hair,null,supplier>=0)
+		if supplier>=0: carriage.tailor(feet,.508,hair,i)
 	team(-.238,"59362a")
 	team(.238,"a65328")
 	add_child(carriage)
@@ -138,7 +144,11 @@ func backdrop():
 	var haze := StandardMaterial3D.new()
 	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	haze.albedo_color = Color("ffd8ae")
-	panel.material = haze
+	if supplier>=0:
+		var stars := ShaderMaterial.new()
+		stars.shader = preload("res://stage_sky.gdshader")
+		panel.material = stars
+	else: panel.material = haze
 	sky.mesh = panel
 	sky.position = Vector3(0,6,-20.)
 	sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -256,7 +266,17 @@ func arrival():
 	figure(landing+feet,PAINT[town],CREAM,"b97a51",1.14,town==1,"442719",sleeves)
 	wave_arm = sleeves[1]
 
-func build(city: int):
+func lamp(parent: Node3D,where: Vector3,reach: float,power: float):
+	var light := OmniLight3D.new()
+	light.position = where
+	light.light_color = Color("ffb568")
+	light.light_energy = power
+	light.omni_range = reach
+	light.omni_attenuation = 1.55
+	parent.add_child(light)
+
+func build(city: int,coach_town := -1):
+	supplier = coach_town
 	town = city
 	backdrop()
 	position.x = 144.
@@ -303,6 +323,11 @@ func build(city: int):
 	arrival()
 	finish(true)
 	assemble_stage()
+	if supplier>=0:
+		lamp(carriage,Vector3(.89,1.21,.84),3.9,1.05)
+		lamp(carriage,Vector3(-.31,1.12,.68),1.45,.43)
+		lamp(self,landing+Vector3(.44,1.87,2.27),4.6,2.0)
+		lamp(self,Vector3(8.55,1.96,-.62),3.,.62)
 	advance(0.)
 
 func advance(delta: float):

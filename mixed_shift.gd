@@ -34,6 +34,7 @@ var sidings := false
 var switches := 0
 var second := false
 var night_stage := false
+var stage_trip := []
 var road := []
 var tolls := [0,0]
 
@@ -278,6 +279,7 @@ func restore(c,data,day: int):
 
 func settle(s,train: String,notes: Array) -> int:
 	riding = -1
+	stage_trip = []
 	if pending<0: return 0
 	var k := pending
 	pending = -1
@@ -302,7 +304,10 @@ func settle(s,train: String,notes: Array) -> int:
 	var visit := ""
 	if field_trip(at,after): visit = "    •    "+c.NAMES[key/3]+" school visits "+c.NAMES[key%3]+" (+$4)"
 	var fare := stage_fare(at[4],after[4])
-	if fare: visit += "    •    Night stage (+$%d)"%fare
+	if fare:
+		var owner: int = at[4] if at[4]<3 else road[0]
+		stage_trip = [owner,key/3,fare]
+		visit += "    •    "+c.NAMES[owner]+" night stage (+$%d)"%fare
 	if k>=4: visit += "    •    "+c.NAMES[key%3]+" siding"
 	notes.append(c.report+visit)
 	return bonus
