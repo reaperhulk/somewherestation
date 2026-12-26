@@ -412,6 +412,9 @@ func advance(delta: float):
 		tr.basis = Basis(Vector3.BACK,-miles/AXLE)*tr.basis
 		carriage.batches[0].set_instance_transform(item[0],tr)
 	var weight := smoothstep(0.,.6,elapsed)*smoothstep(0.,.6,8.-elapsed)
+	pose_team(weight)
+
+func pose_team(weight: float):
 	for leg in legs:
 		var hip: Vector3 = leg[0]
 		var fore: int = leg[1]

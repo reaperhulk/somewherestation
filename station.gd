@@ -1408,6 +1408,18 @@ var mesa_line: MesaLine
 var landmarks := [null,null,null]
 var cisterns := [null,null,null]
 var cistern_visit := -1
+const StageStop = preload("res://stage_stop.gd")
+var stage_stop: StageStop
+
+func fit_stage_stop():
+	var route := StageStop.route(service.council)
+	if stage_stop and stage_stop.booking!=route:
+		stage_stop.free()
+		stage_stop = null
+	if route and not stage_stop:
+		stage_stop = StageStop.new()
+		add_child(stage_stop)
+		stage_stop.park(route)
 
 func visit_cistern(site: int):
 	if moving or site<0 or site>=3 or not cisterns[site]: return
@@ -1876,7 +1888,9 @@ func fit_colours():
 	colours.set_record(c)
 
 func refresh():
-	if not moving: fit_cisterns()
+	if not moving:
+		fit_cisterns()
+		fit_stage_stop()
 	if mesa_line: mesa_line.decorate(service.council.connections)
 	fit_colours()
 	if not moving and (market_car or service.council.markets.job>=0): park_market()
@@ -2335,6 +2349,16 @@ func _unhandled_input(event):
 				if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_ESCAPE]:
 					desk.sheet.get_node("StoreCounter").select([KEY_1,KEY_2,KEY_3,KEY_ESCAPE].find(event.keycode))
 				return
+			if desk.page=="town_plans" and stage_stop and event.keycode==KEY_V and not event.is_command_or_control_pressed():
+				stage_stop.visit(self)
+				return
+			if desk.page=="" and stage_stop and stage_stop.watching:
+				if event.keycode in [KEY_ESCAPE,KEY_2]:
+					stage_stop.leave(self)
+					return
+				if event.keycode in [KEY_1,KEY_ENTER,KEY_KP_ENTER]:
+					stage_stop.visit(self,not stage_stop.close)
+					return
 			if desk.page=="" and cistern_visit>=0:
 				if event.keycode in [KEY_LEFT,KEY_RIGHT]:
 					for k in [1,2,3]:
@@ -4683,6 +4707,12 @@ func fit_drivers():
 const DEPOT_OBSTRUCTION := AABB(Vector3(-4.65,.30,2.2),Vector3(6.85,2.55,4.0))
 
 func update_view():
+	if stage_stop and stage_stop.watching and (moving or follow or distance>9. or not focus.is_equal_approx(stage_stop.aim())):
+		stage_stop.watching = false
+		stage_stop.fill.hide()
+		desk.update()
+	var stage_wide: bool = stage_stop and stage_stop.watching and not stage_stop.close
+	camera.fov = 54. if stage_wide else 37.
 	if cistern_visit>=0 and (moving or follow or not cisterns[cistern_visit] or not focus.is_equal_approx(cisterns[cistern_visit].centre()) or distance>9.):
 		cistern_visit = -1
 		desk.chapter.sync()
@@ -5090,6 +5120,7 @@ func _process(delta):
 	if mesa_line and mesa_line.trip>=0:
 		mesa_line.advance(self,delta)
 		return
+	if stage_stop and stage_stop.watching: stage_stop.greet(delta)
 	for stop in cisterns:
 		if stop and stop.clock>0.: stop.advance(delta)
 	if exchange_clock and exchange_clock.turning>0.: exchange_clock.advance(delta)

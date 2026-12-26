@@ -273,6 +273,8 @@ func page(ui):
 	ui.sheet.add_child(footer)
 	if partner<0 and c.built.size()<9:
 		ui.button(footer,"F    Compare partners and clock towns",choices.begin.bind(ui)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if ui.game.stage_stop:
+		ui.button(footer,"V    Stage road",ui.game.stage_stop.visit.bind(ui.game),ui.RED)
 	ui.button(footer,"Back to the railway",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func confirm(ui,i: int,town := -1):

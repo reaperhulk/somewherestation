@@ -342,6 +342,9 @@ func sync():
 	orders.hide()
 	if not visible: return
 	for b in [ui.first_button,ui.log_button,ui.books_button,ui.plan_button]: b.hide()
+	if ui.game.stage_stop and ui.game.stage_stop.watching:
+		ui.game.stage_stop.panel(self,ui)
+		return
 	if late:
 		board.sync(ui)
 		return
@@ -430,7 +433,10 @@ func yard(i: int):
 
 func choose(i: int):
 	if i>=keys.size() or ui.page!="" or not is_visible_in_tree(): return
-	if ui.s.celebrated: board.choose(ui,keys[i])
+	if ui.game.stage_stop and ui.game.stage_stop.watching:
+		if i==0: ui.game.stage_stop.visit(ui.game,not ui.game.stage_stop.close)
+		else: ui.game.stage_stop.leave(ui.game)
+	elif ui.s.celebrated: board.choose(ui,keys[i])
 	elif ui.s.council.morning and keys.size()==2 and keys[1]==-1:
 		if i==0: board.Early.drive(ui,ui.s.council.morning.front())
 		else: board.guide.replan(ui)
