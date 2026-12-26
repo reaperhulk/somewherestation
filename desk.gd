@@ -997,6 +997,7 @@ func open(which: String):
 		"work_orders": s.council.orders.page(self)
 		"order_offer": s.council.orders.details(self)
 		"exchange": s.council.plans.journal(self)
+		"clock_study": preload("res://clock_study.gd").new().begin(self,previous)
 		"town_plans": s.council.plans.page(self)
 		"freight_contract": s.council.plans.contract(self)
 		"excursions": s.council.outings.page(self)

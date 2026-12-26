@@ -193,6 +193,8 @@ func journal(ui):
 			ui.label(ui.sheet,c.NAMES[town]+"   %d / 2    •    "%visits[town]+c.NAMES[shared]+"    /    Tour %d    •    Charter %d"%trips,17,ui.RED,true)
 			if visits[town]: ui.copy(NOTES[partner][town])
 			else: ui.copy("Deliver on the "+c.NAMES[line]+" service.")
+	if c.winter.job<0 and not c.winter.supplied:
+		ui.button(ui.sheet,"W    Compare winter trains and save a delivery order",ui.open.bind("clock_study"),ui.INK)
 	if c.built.size()<9:
 		ui.label(ui.sheet,("Deliver " if loaded else "Collect ")+GOODS[partner],18,ui.INK,true)
 		for line in (UNLOAD[partner] if loaded else LOAD[partner]):

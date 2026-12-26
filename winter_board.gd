@@ -21,6 +21,7 @@ var passengers: Button
 var hold: Button
 var actions := []
 var prediction := {}
+var right_title := "After your plan"
 
 func setup(desk):
 	name = "WinterBoard"
@@ -236,7 +237,7 @@ func _draw():
 	var font := get_theme_default_font()
 	for col in 2:
 		var x := 196+col*334
-		draw_string(ui.title_font,Vector2(x,19),["On the sidings","After your plan"][col],HORIZONTAL_ALIGNMENT_LEFT,310,18,INK)
+		draw_string(ui.title_font,Vector2(x,19),["On the sidings",right_title][col],HORIZONTAL_ALIGNMENT_LEFT,310,18,INK)
 		var state: Array = at if col else yard.tracks
 		for town in 3:
 			var y := 29+town*51

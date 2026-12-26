@@ -52,6 +52,7 @@ run_suite winter Winter -- --integration
 run_suite switch_engine "Switch engine" -- --integration
 run_suite engine_route "Engine route" -- --integration
 run_suite clock_pull "Clock pull" -- --integration
+run_suite clock_study "Clock study" -- --integration
 run_suite winter Winter -- --integration --shared
 run_suite winter Winter -- --integration --yard
 run_suite partner_crew "Partner crew" -- --integration

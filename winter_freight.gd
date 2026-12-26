@@ -14,6 +14,7 @@ const LETTERS := [
 ]
 var trials := preload("res://express_trials.gd").new()
 var supplied := []
+var preferred := []
 var job := -1
 var tracks := []
 var plan := []
@@ -346,13 +347,21 @@ func page(ui):
 	for i in supplied:
 		ui.label(ui.sheet,c.NAMES[i]+"    •    "+TARGETS[i],17,ui.GREEN,true)
 		ui.copy(LETTERS[i])
+	var next := -1
+	for town in preferred:
+		if town not in supplied:
+			next = town
+			break
 	for town in 3:
 		if town not in supplied:
 			var extra := ""
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
-			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town))
+			if town==next: extra += "    ★    Planned next"
+			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	if c.plans.partner>=0 and not supplied:
+		ui.button(links,"W    Delivery order",ui.open.bind("clock_study"),ui.GREEN)
 	if supplied.size()<2:
 		var express = ui.chapter.board.planner.express
 		ui.button(links,"E    Compare expresses    /    Mail and Last Coach",express.open.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL

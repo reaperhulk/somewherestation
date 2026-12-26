@@ -815,6 +815,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last,council.first.seals])
 		if council.yard.host>=0: data.set_value("station","transfer_yard",[council.yard.host,council.yard.origin])
 		if council.sites: data.set_value("station","works_plan",council.sites)
+		if council.winter.preferred: data.set_value("station","winter_order",council.winter.preferred)
 		if council.morning: data.set_value("station","morning_trains",council.morning)
 		if council.opening: data.set_value("station","first_services",council.opening)
 		if council.home==1: data.set_value("station","market_rows",council.market.pack())
@@ -1245,6 +1246,9 @@ func try_restore(path: String) -> int:
 	if council.built.size()==9 and post is int and post in range(8): council.tour.post = post
 	council.outings.restore(council,data.get_value("station","excursions",[]))
 	council.winter.restore(council,data.get_value("station","winter_freight",[]))
+	var order = data.get_value("station","winter_order",[])
+	if council.home>=0 and order is Array and order.size()==3 and order.all(func(i): return i is int) and order in preload("res://clock_routes.gd").Orders:
+		council.winter.preferred = order.duplicate()
 	council.winter.trials.restore(council.winter,data.get_value("station","express_seals",0))
 	council.water.restore(council,data.get_value("station","summer_water",[]))
 	council.mail.restore(council,data.get_value("station","autumn_mail",[]))

@@ -218,6 +218,13 @@ Once you have both a railway home and a freight partner, open **Town plans** and
 
 Compare the two towns before sending the deciding load. **Tour** and **Charter** give the fewest departures for each host with your current orders, yard and qualified crews. The estimates use your saved construction plan. Without a plan, they keep the next work and spread the remaining sites evenly.
 
+Press **W** on the [post clock page](docs/clock-choice.jpg) to [compare six winter delivery orders](docs/clock-preview.jpg). You can revisit the comparison from **Winter freight** before taking your first shipment. The first two deliveries set your permanent express.
+
+* **1–3** compare the same season without a clock or with a clock in either neighboring town. The numbers count paid departures for all three jobs, including free moves from the freight partner, switch engine and post clock. They assume freight alone and no gold shunts.
+* **A–F** try another delivery order. Each total uses the clock location you selected. The forecast follows your saved nine works plan or balances the remaining sites after your next project. Revisit after changing your construction plans.
+* **4–6** select a shipment. **← / →** step through [one shortest route](docs/clock-move.jpg). Compare the left and right sidings to see which wagons move and when to spend the free pull.
+* **P** saves the delivery order. Press it again on the same order to clear it. **Esc** returns. Only actual deliveries decide the clock location and express. A [star on the winter board](docs/clock-pinned.jpg) marks the first unsupplied town on your list, even if you made a detour.
+
 Open [Clock letter](docs/clock-letter.jpg) to read the reply and visit the clock in [Red Bluff](docs/exchange-0.jpg), [Cottonwood](docs/exchange-1.jpg) or [Silver Bend](docs/exchange-2.jpg). The paint comes from your freight partner. The clock reads 10:10 until you start Noon Bells. Then the red hour hand tracks the host town’s clock and stays at noon when the bells ring. On the closing tour, the two towns put their single-stop bookings on the two-stop train that connects them. Existing work orders keep their chosen routes. If no town earns a clock, the original timetable stands.
 
 Open **Council** for [all six services](docs/home-board.jpg). Single stops supply two of one resource. Two-stop trains supply one from each town. A local that skips the platforms brings home nothing. The two suggestions at the depot account for supplies, fair bookings and your home advantage. You can change plans without spending anything.
