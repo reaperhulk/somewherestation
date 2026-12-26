@@ -3,7 +3,7 @@ extends RefCounted
 # The saved schedule belongs to the job. Permission to run it ends when
 # the player leaves, interrupts a journey, or opens another screen.
 var banner: Button
-enum Duty { MAIL, FREIGHT, COACH, TOUR, MARKET, SPRING, MIXED }
+enum Duty { MAIL, FREIGHT, COACH, TOUR, MARKET, SPRING, MIXED, MESA }
 var next_button: Button
 var take_over := false
 var next_label := ""
@@ -34,9 +34,9 @@ func start(ui,service: Duty,use_yard := false):
 		if c.built.size()!=9 or t.legacy or c.finished() or not t.plan or t.replay(t.runs+t.plan)!=[9,9]: return
 		total = t.plan.size()
 	elif not c.finished(): return
-	elif service==Duty.MIXED:
-		var mixed = c.markets.mixed
-		if not c.markets.Register.ready(c) or not mixed.plan or mixed.history.size()+mixed.plan.size()!=8: return
+	elif service in [Duty.MIXED,Duty.MESA]:
+		var mixed = c.markets.mixed if service==Duty.MIXED else c.connections
+		if not mixed.ready(c) or not mixed.plan or mixed.history.size()+mixed.plan.size()!=8: return
 		total = mixed.plan.size()
 	elif service==Duty.SPRING:
 		if not c.outings.plan.ready(c): return
@@ -62,7 +62,7 @@ func start(ui,service: Duty,use_yard := false):
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner.offset_top = 89
 	banner.offset_bottom = 133
-	var half := 364 if duty in [Duty.COACH,Duty.MARKET,Duty.MIXED] else 255
+	var half := 364 if duty in [Duty.COACH,Duty.MARKET,Duty.MIXED,Duty.MESA] else 255
 	banner.offset_left = -half
 	banner.offset_right = half
 	if duty in [Duty.TOUR,Duty.SPRING]:
@@ -87,10 +87,10 @@ func next_leg(ui):
 	if not banner: return
 	var s = ui.s
 	var c = s.council
-	var plan: Array = [c.mail.plan,c.winter.plan,c.coach.plan.steps,c.tour.plan,c.markets.plan,c.outings.plan.steps,c.markets.mixed.plan][duty]
+	var plan: Array = [c.mail.plan,c.winter.plan,c.coach.plan.steps,c.tour.plan,c.markets.plan,c.outings.plan.steps,c.markets.mixed.plan,c.connections.plan][duty]
 	# A changed switch leaves the job in place. Do not repeat a train
 	# or run past a new story or a conflicting booking.
-	var page: String = ["autumn_mail","winter","last_coach","council","market_days","spring_plan","mixed_shift"][duty]
+	var page: String = ["autumn_mail","winter","last_coach","council","market_days","spring_plan","mixed_shift","mesa_connections"][duty]
 	if duty==Duty.SPRING:
 		if not plan and expected==1 and ui.page=="":
 			cancel()
@@ -99,8 +99,9 @@ func next_leg(ui):
 		if not c.outings.plan.ready(c):
 			cancel()
 			return
-	if duty==Duty.MIXED:
-		if not c.markets.Register.ready(c):
+	var shift = c.connections if duty==Duty.MESA else c.markets.mixed
+	if duty in [Duty.MIXED,Duty.MESA]:
+		if not shift.ready(c):
 			cancel()
 			return
 		if not plan and expected==1 and ui.page=="":
@@ -148,8 +149,7 @@ func next_leg(ui):
 			caption = c.NAMES[step]+"    /    %d groups"%seats.size() if seats.size()>1 else c.NAMES[step]+"    /    "+o.names(o.at,seats)
 			banner.tooltip_text = o.names(o.at,seats)
 		else: caption = c.NAMES[step]+"    /    "+c.tour.cargo(step)
-	elif duty==Duty.MIXED:
-		var shift = c.markets.mixed
+	elif duty in [Duty.MIXED,Duty.MESA]:
 		var ticket: int = shift.pair(shift.trace(c,shift.history),step)
 		caption = c.NAMES[ticket/3]+" passengers    /    "+c.NAMES[ticket%3]+" freight"
 	elif duty==Duty.MARKET:
@@ -167,6 +167,6 @@ func next_leg(ui):
 		Duty.FREIGHT,Duty.TOUR,Duty.SPRING: ui.chapter.board.choose(ui,step)
 		Duty.MAIL: c.mail.send(ui,step)
 		Duty.MARKET: c.markets.send(ui,step)
-		Duty.MIXED: c.markets.mixed.drive(ui)
+		Duty.MIXED,Duty.MESA: shift.drive(ui)
 	if ui.game.driver: ui.game.driver.delegate()
 	else: cancel()

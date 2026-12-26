@@ -286,6 +286,21 @@ Finishing earns **+$1** on future paid freight to the sponsor. A [gold run](docs
 
 Run `godot --headless -s tests/mesa_freight.gd -- --integration` for all 24 combinations of stop order and platform capacity across 192 building orders. The solver measures the minimum loaded distance by searching backward from the requested stacks. The integration test covers mouse and keyboard moves, undo, reloading, sightseeing line access and improved records.
 
+#### Mesa connections
+
+After the closing tour and one cable freight job, press **A → M → P** for [Mesa connections](docs/mesa-passengers.jpg). Each different freight job you finish opens one eight-train shift. You can play all 24 trains before starting winter freight. After the third shift you can keep playing new timetables.
+
+Each train takes the front ticket from one [passenger queue and one freight queue](docs/connection-start.jpg). **1–4** choose the pair. The same destination pays $3 extra, different destinations pay $1. A town with four or more works pays another $1 on its freight. Passengers only appear for towns with a High Mesa stop.
+
+**Plan the next train around the crate you send now.** Passengers one cable stop from the previous freight destination earn an extra $3. For example, if Silver Bend sits between Red Bluff and Cottonwood, a crate sent to Silver Bend sets up either neighbor. Put Silver Bend at the end of the line and just one neighbor qualifies. A delivery to a town off the line breaks the connection. Checkmarks show [qualifying departures](docs/connection-link.jpg).
+
+**H** suggests a move toward the best remaining total. **Z** undoes one choice and **X** clears unrun trains. Press **D** to drive, then **1** at the depot to return. Alternatively, finish the [timetable](docs/connection-plan.jpg) and press **C** for the crew at 3×. You can save midway and return through the map.
+
+Each of the first three shifts earns a [letter and a permanent $1 passenger fare increase](docs/connection-gold.jpg) for its sponsor, in stop order. On a two-stop line the first town sponsors shifts one and three. Gold requires the highest possible total for that deal. You keep the fare increase even if you miss gold.
+
+Run `godot --headless -s tests/mesa_connections.gd -- --integration` for 576 timetables across 192 building orders, an independent check of optimal fares for each of the twelve stop orders and a playthrough with manual driving, crew service and reloads.
+
+
 ### Peddler trains
 
 Open a second work in any town to let its traders charter one through train before each new opening. Check **Peddler runs** in [Plan nine works](docs/peddler-plan.jpg) to see how many chances each town has left under a proposed building order. Openings reset every town’s turn. Unused turns expire. Trade ends at the ninth work.

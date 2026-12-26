@@ -165,6 +165,9 @@ func page(ui):
 			if f.best[i]: name += "    •    Best %d spans"%f.best[i]
 			if f.job==i: name += "    •    Resume"
 			ui.button(ui.sheet,name,freight.bind(ui,i),ui.RED if f.job==i or (f.job<0 and f.best.find(0)==i) else ui.INK).disabled = f.job>=0 and f.job!=i
+		var accessible: bool = c.connections.ready(c)
+		var hint := "P    Mesa connections    /    Shift %d"%c.connections.number if accessible else "Passenger shifts need the closing tour and one freight job"
+		ui.button(ui.sheet,hint,ui.open.bind("mesa_connections"),ui.GREEN).disabled = not accessible
 		if f.job>=0: ui.button(ui.sheet,"X    Discard unfinished load",release_job.bind(ui),ui.INK)
 	ui.button(ui.sheet,"Esc    "+("Railway map" if back=="atlas" else "Peddler trains" if back=="peddler" else "Works ledger"),ui.open.bind(back),ui.INK)
 

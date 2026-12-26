@@ -388,6 +388,10 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var extra := 6-council.markets.best.count(0)
 		tickets += extra
 		if extra and receipt!=null: receipt["Market days"] = extra
+	if district.pledge<0 and album.selected<0 and passenger in range(3):
+		var premium := council.connections.fee(passenger)
+		tickets += premium
+		if premium and receipt!=null: receipt["Mesa passengers"] = premium
 	if district.pledge<0 and album.selected<0 and freight in range(3) and council.cable.pay[freight]:
 		tickets += council.cable.pay[freight]
 		if receipt!=null: receipt["High Mesa"] = council.cable.pay[freight]
@@ -709,6 +713,10 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	relay.deliver(self,notes)
 	council.arrive(self,train,notes,level<4 and not celebrated)
+	var connections := council.connections.settle(self,train,notes)
+	if connections:
+		revenue += connections
+		charges["Mesa connections"] = connections
 	var shift_bonus := council.markets.mixed.settle(self,train,notes)
 	if shift_bonus:
 		revenue += shift_bonus
@@ -829,6 +837,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.first.active(council):
 			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last,council.first.seals])
 		if council.yard.host>=0: data.set_value("station","transfer_yard",[council.yard.host,council.yard.origin])
+		var links = council.connections
+		if links.number>1 or links.history or links.plan: data.set_value("station","mesa_connections",links.pack())
 		if council.cable.job>=0 or council.cable.best.max(): data.set_value("station","mesa_freight",council.cable.pack())
 		if council.peddler.used or council.peddler.collected: data.set_value("station","peddler",[council.built.size(),council.peddler.used,council.peddler.collected])
 		if council.shift.ticket>=0: data.set_value("station","founders_shift",[council.built.size(),council.shift.ticket,council.shift.step])
@@ -1292,6 +1302,7 @@ func try_restore(path: String) -> int:
 	council.ditch.restore(council,data.get_value("station","acequia",[]))
 	council.coach.restore(council,data.get_value("station","last_coach",[]))
 	council.markets.restore(council,data.get_value("station","market_days",[]))
+	council.connections.restore(council,data.get_value("station","mesa_connections",[]),day)
 	council.markets.mixed.restore(council,data.get_value("station","mixed_shift",[]),day)
 	council.coach.plan.restore(council,data.get_value("station","coach_plan",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))

@@ -12,6 +12,9 @@ const LETTERS := [
 	"The prize pumpkin came back in the passenger coach. Its owner insisted on a window seat.",
 	"The dining room held supper until the last crew came in. Even the station cat got a chair."
 ]
+var screen := "mixed_shift"
+var exit_page := "night_register"
+var exit_label := "Night register"
 var number := 1
 var gold := 0
 var history := []
@@ -23,6 +26,30 @@ var express := -1
 var hubs := 0
 var rules := []
 var cache := {}
+
+func ready(c) -> bool:
+	return c.markets.Register.ready(c)
+
+func unlocked(c,n: int) -> bool:
+	return 0 not in c.markets.hospital.best
+
+func title() -> String:
+	return NAMES[(number-1)%6]
+
+func letter() -> String:
+	return LETTERS[(number-1)%6]
+
+func explain(ui,c):
+	var towns := []
+	for i in 3:
+		if hubs&(1<<i): towns.append(c.NAMES[i])
+	ui.copy("Pair a colored passenger ticket with a colored freight ticket. Local +$3, "+c.NAMES[express]+" +$2, other lines +$1. Match the target for gold. Change lines for +$2 if both stop at "+", ".join(towns)+".").custom_minimum_size.x = 780
+
+func connection(c,at: Array) -> String:
+	return "Last line    /    "+c.NAMES[at[4]]
+
+func linked(c,at: Array,k: int,after: Array) -> bool:
+	return relay(c,at[4],after[4])
 
 func prepare(c):
 	var setup := [number,c.built.duplicate(),c.winter.supplied.slice(0,2)]
@@ -84,7 +111,7 @@ func trace(c,actions: Array) -> Array:
 # The accumulated fare is irrelevant to the optimal remaining dispatch.
 func solve(c,at: Array) -> Array:
 	if at[0]+at[1]==8: return [0,-1]
-	var key := at.slice(0,5)
+	var key := at.slice(0,5)+at.slice(6)
 	if cache.has(key): return cache[key]
 	var best := [-1,-1]
 	for k in 4:
@@ -99,8 +126,9 @@ func pack() -> Array:
 	return [number,gold,history,plan]
 
 func restore(c,data,day: int):
-	if 0 in c.markets.hospital.best or not data is Array or data.size()!=4: return
+	if not data is Array or data.size()!=4: return
 	if not data[0] is int or data[0]<1 or data[0]>1+day/8 or not data[1] is int or data[1]<0: return
+	if not unlocked(c,data[0]): return
 	if not data[2] is Array or not data[3] is Array or data[2].size()+data[3].size()>8: return
 	if data[1]>data[0]-1+int(data[2].size()==8): return
 	var trial = get_script().new()
@@ -120,7 +148,7 @@ func settle(s,train: String,notes: Array) -> int:
 	var k := pending
 	pending = -1
 	var c = s.council
-	if not plan or plan[0]!=k or not c.markets.Register.ready(c): return 0
+	if not plan or plan[0]!=k or not ready(c): return 0
 	prepare(c)
 	var at := trace(c,history)
 	var key := pair(at,k)
@@ -135,7 +163,7 @@ func settle(s,train: String,notes: Array) -> int:
 		var target: int = solve(c,initial())[0]
 		if after[5]==target: gold += 1
 		c.report = "Shift %d    /    $%d of $%d"%[number,after[5],target]+("    •    Gold" if after[5]==target else "")
-		notes.append(LETTERS[(number-1)%6])
+		notes.append(letter())
 	notes.append(c.report)
 	return bonus
 
@@ -157,23 +185,23 @@ func drive(ui):
 
 func keypress(ui,code: int):
 	var c = ui.s.council
-	if ui.page!="mixed_shift" or not c.markets.Register.ready(c): return
+	if ui.page!=screen or not ready(c): return
 	if code==KEY_ESCAPE:
-		ui.open("night_register")
+		ui.open(exit_page)
 		return
 	prepare(c)
 	var at := trace(c,history+plan)
 	if code==KEY_C:
-		c.dispatcher.start(ui,c.dispatcher.Duty.MIXED)
+		c.dispatcher.start(ui,c.dispatcher.Duty.MIXED if screen=="mixed_shift" else c.dispatcher.Duty.MESA)
 		return
 	if code==KEY_D:
 		drive(ui)
 		return
 	if code==KEY_H:
 		hint = solve(c,at)[1]
-		ui.open("mixed_shift")
+		ui.open(screen)
 		return
-	if code==KEY_N and history.size()==8:
+	if code==KEY_N and history.size()==8 and unlocked(c,number+1):
 		number += 1
 		history = []
 	elif code==KEY_Z and plan: plan.pop_back()
@@ -183,33 +211,31 @@ func keypress(ui,code: int):
 	else: return
 	hint = -1
 	ui.game.store_progress()
-	ui.open("mixed_shift")
+	ui.open(screen)
 
 func page(ui):
 	var s = ui.s
 	var c = s.council
-	if not c.markets.Register.ready(c): return
+	if not ready(c): return
 	prepare(c)
 	ui.sheet.add_theme_constant_override("separation",5)
 	var at := trace(c,history+plan)
 	var target: int = solve(c,initial())[0]
 	var possible: int = at[5]+solve(c,at)[0]
-	ui.heading("Mixed shift %d    /    "%number+NAMES[(number-1)%6])
+	ui.heading("Shift %d    /    "%number+title())
 	var totals := "%d run    •    %d planned    /    $%d of $%d    •    Best finish $%d    /    %d gold shifts"%[history.size(),plan.size(),at[5],target,possible,gold]
 	ui.label(ui.sheet,totals,17,ui.GREEN if possible==target else ui.RED,true)
 	if history.size()==8:
-		ui.copy(LETTERS[(number-1)%6]).custom_minimum_size.x = 690
+		ui.copy(letter()).custom_minimum_size.x = 690
 		for i in 8:
 			var before := trace(c,history.slice(0,i))
 			var after := step(c,before,history[i])
 			var k := pair(before,history[i])
 			ui.label(ui.sheet,"%d    "%(i+1)+c.NAMES[after[4]]+"    /    "+c.NAMES[k/3]+" passengers    •    "+c.NAMES[k%3]+" freight    +$%d"%(after[5]-before[5]),16,ui.INK)
-		ui.button(ui.sheet,"N    Next shift",keypress.bind(ui,KEY_N),ui.RED)
+		if unlocked(c,number+1): ui.button(ui.sheet,"N    Next shift",keypress.bind(ui,KEY_N),ui.RED)
+		else: ui.copy("Finish another cable freight job to open the next shift.")
 	else:
-		var towns := []
-		for i in 3:
-			if hubs&(1<<i): towns.append(c.NAMES[i])
-		ui.copy("Pair a colored passenger ticket with a colored freight ticket. Local +$3, "+c.NAMES[express]+" +$2, other lines +$1. Match the target for gold. Change lines for +$2 if both stop at "+", ".join(towns)+".").custom_minimum_size.x = 780
+		explain(ui,c)
 		var grid := GridContainer.new()
 		grid.columns = 5
 		grid.add_theme_constant_override("h_separation",8)
@@ -225,7 +251,7 @@ func page(ui):
 		var path := []
 		for k in plan: path.append(PAIRS[k])
 		ui.label(ui.sheet,"Plan    /    "+("Choose a pair" if not plan else "   →   ".join(path)),16,ui.GREEN,true)
-		if at[4]>=0: ui.label(ui.sheet,"Last line    /    "+c.NAMES[at[4]],16,ui.INK,true)
+		if at[4]>=0 and history.size()+plan.size()<8: ui.label(ui.sheet,connection(c,at),16,ui.INK,true)
 		var row := GridContainer.new()
 		row.columns = 2
 		ui.sheet.add_child(row)
@@ -235,7 +261,7 @@ func page(ui):
 				var text: String = str(k+1)+"    "+PAIRS[k]
 				if after:
 					text += "    /    "+c.NAMES[after[4]]+"    +$%d"%(after[5]-at[5])
-					if relay(c,at[4],after[4]): text += "   ✓"
+					if linked(c,at,k,after): text += "   ✓"
 				var b = ui.button(row,text,keypress.bind(ui,KEY_1+k),ui.RED if k==hint else ui.GREEN)
 				b.disabled = not after
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -261,4 +287,4 @@ func page(ui):
 				elif s.reminder()>=0:
 					auto.text = "Reminder pending"
 					auto.disabled = true
-	ui.button(ui.sheet,"Esc    Night register",keypress.bind(ui,KEY_ESCAPE),ui.INK)
+	ui.button(ui.sheet,"Esc    "+exit_label,keypress.bind(ui,KEY_ESCAPE),ui.INK)

@@ -495,6 +495,9 @@ func sync(ui):
 				ui.left.text = "Guests %d/9    •    Loads %d/9"%c.tour.cursor.slice(0,2)
 				h.build_now.text = "Tour timetable"
 			else: h.build_now.text = "Closing tour    /    %d of %d"%[c.finale,c.itinerary().size()]
+	if c.connections.returning:
+		h.keys = [-26,-1]
+		captions = ["Mesa connections\n%d of 8 trains"%c.connections.history.size(),"Valley council\nReturn to town"]
 	if ui.game.at_garden():
 		ui.instruction.text = "Click a bed or press Return for letters"
 		ui.left.text = c.NAMES[c.ditch.hub]+"    /    Headgate"
@@ -575,6 +578,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-26: ui.open("mesa_connections")
 	elif line==-25: ui.open("mixed_shift")
 	elif line==-24: ui.open("valley_hospital")
 	elif line==-23: ui.open("spring_plan")

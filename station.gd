@@ -2276,6 +2276,9 @@ func _unhandled_input(event):
 				elif event.keycode==KEY_T and headgate: headgate.toys.village.visit(desk)
 				elif event.keycode in range(KEY_1,KEY_7): service.council.markets.week.start(desk,event.keycode-KEY_1)
 				return
+			if desk.page=="mesa_connections":
+				service.council.connections.keypress(desk,event.keycode)
+				return
 			if desk.page=="mixed_shift":
 				service.council.markets.mixed.keypress(desk,event.keycode)
 				return
@@ -2511,6 +2514,7 @@ func _unhandled_input(event):
 		if desk.page=="mesa_line" and mesa_line:
 			if event.keycode==KEY_ESCAPE: desk.open(mesa_line.back)
 			elif not event.alt_pressed and event.keycode in [KEY_F,KEY_G,KEY_T]: mesa_line.freight(desk,[KEY_F,KEY_G,KEY_T].find(event.keycode))
+			elif not event.alt_pressed and event.keycode==KEY_P and service.council.connections.ready(service.council): desk.open("mesa_connections")
 			elif not event.alt_pressed and event.keycode==KEY_X: mesa_line.release_job(desk)
 			elif not event.alt_pressed: mesa_line.take_car(desk,event.keycode-KEY_1)
 			return
