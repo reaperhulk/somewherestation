@@ -85,7 +85,7 @@ func run():
 			game.quality = tier
 			game.configure()
 			for i in 4: await RenderingServer.frame_post_draw
-			print("Stage tier ",tier," camera ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)," shadows ",root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+			print("Stage tier ",tier," camera ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)," primitives ",root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)," shadows ",root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
 			if tier!=1: await capture("road-tier-%d"%tier)
 		game.quality = initial
 		game.configure()
@@ -101,6 +101,28 @@ func run():
 	assert(is_equal_approx(view.road.miles,saved_miles))
 	assert(view.road.carriage.batches[0].get_instance_transform(view.road.spokes[0][0]).is_equal_approx(spin))
 	case_key(KEY_P)
+	# Reopen the passenger window with the other two destinations.
+	var cab = game.driver
+	var original: Array = cab.spring_seats
+	for city in [0,1]:
+		cab.spring_seats = original.duplicate(true)
+		cab.spring_seats[2][2] = city
+		o.stage_origin = 1-city
+		case_key(KEY_P)
+		view = cab.spring_view
+		case_key(KEY_S)
+		var stop = view.road
+		var start_pose: Transform3D = stop.wave_arm[1]
+		for tick in 140: game._process(.06)
+		assert(stop.town==city and stop.elapsed==8.)
+		if render:
+			var raised: Transform3D = stop.batches[1].get_instance_transform(stop.wave_arm[0])
+			assert(not start_pose.is_equal_approx(raised))
+			assert((start_pose*Vector3(0,.5,0)).is_equal_approx(raised*Vector3(0,.5,0)))
+		await capture("stage-arrival-%d"%city)
+		case_key(KEY_P)
+	cab.spring_seats = original
+	o.stage_origin = 1
 	case_key(KEY_ESCAPE)
 	for tick in 1800:
 		if not game.driver and not game.moving: break

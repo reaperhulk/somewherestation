@@ -248,10 +248,11 @@ func visit(owner_cab,roster: Array):
 
 func frame_road():
 	var g = driver.game
-	g.focus = road.position+road.carriage.position+Vector3(.886,.648,0)
-	g.yaw = .42-road.elapsed*.033
-	g.pitch = .21
-	g.distance = 4.34*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
+	var approach := smoothstep(4.9,8.,road.elapsed)
+	g.focus = road.position+road.carriage.position+Vector3(.886,.648,0).lerp(Vector3(.08,.91,-.57),approach)
+	g.yaw = .42-road.elapsed*.033-.27*approach
+	g.pitch = .21+.104*approach
+	g.distance = (4.34+3.74*approach)*maxf(1.,1.54/g.get_viewport().get_visible_rect().size.aspect())
 	g.update_view()
 	if road.elapsed>=8.: driver.report.text = "Arrived    •    "+g.service.TOWNS[road.town]
 

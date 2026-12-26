@@ -157,6 +157,105 @@ func backdrop():
 	ink.modulate = Color("ffedbc")
 	add_child(ink)
 
+# The last stretch of road belongs to the town. Keep the structures in
+# the static scenery batches, with just the greeter's arm moving.
+var wave_arm := []
+var landing := Vector3(4.18,0,-2.68)
+const CREAM := "f9dfaa"
+const PLANK := "92502d"
+
+func board(x: float,y: float,z: float,w: float,h: float,d: float,paint: String,angle := 0.):
+	part(landing+Vector3(x,y,z),Vector3(w,h,d),paint,Vector3(0,0,angle))
+
+func forge():
+	board(0,1.,-.35,3.48,1.98,1.58,"ac5133")
+	for side in [-1,1]:
+		board(side*.947,2.237,.04,2.03,.105,2.65,"553733",-.27*side)
+		for j in 10:
+			board(side*.947,2.29,1.28-j*.265,2.04,.036,.025,"794332",-.27*side)
+		board(side*1.64,1.,1.215,.127,2.,.127,PLANK)
+		board(side*1.49,1.71,1.215,.065,.55,.086,PLANK,-side*.67)
+		board(side*1.23,1.13,.45,.623,.875,.056,"332b29")
+		for y in [.714,1.115,1.554]: board(side*1.23,y,.49,.69,.042,.045,CREAM)
+		board(side*1.23,1.135,.49,.033,.84,.047,CREAM)
+	board(0,2.08,.43,1.98,.22,.07,"ac5133")
+	board(0,2.24,.43,.97,.14,.07,"ac5133")
+	board(0,1.975,1.215,3.53,.132,.137,"6e3b28")
+	board(0,.854,.451,1.564,1.708,.05,"39201e")
+	for i in 8:
+		board(0,.34+i*.065,.493,.734-i*.052,.064,.03,["ffb53b","f98b23","db4612"][i%3])
+	for j in 3: board(0,1.35+j*.103,.493,1.29-j*.32,.115,.06,"552a21")
+	for i in 10: board(-1.18,2.12+.103*i,-.52,.46,.102,.49,["8e402c","a84b2c","af5c38"][i%3])
+	board(-1.18,3.15,-.52,.556,.112,.563,"5c372a")
+	for x in [-1.2,1.2]:
+		board(x,.43,.914,.374,.53,.397,PLANK)
+		board(x,.73,.914,.33,.095,.267,IRON)
+		board(x,.855,.914,.148,.162,.18,IRON)
+		board(x+.056,.969,.914,.487,.084,.183,IRON)
+
+func orchard():
+	board(0,.26,.5,.65,.19,.41,PLANK)
+	for side in [-1,1]:
+		var trunk := landing+Vector3(side*1.46,0,-.58)
+		part(trunk+Vector3.UP*.8,Vector3(.198,1.64,.2),PLANK,Vector3.ZERO,1)
+		for j in 7:
+			var angle := j*TAU/6.
+			var bough := Vector3(cos(angle),0,sin(angle))*(.56 if j<6 else 0.)
+			var center := trunk+bough+Vector3.UP*(1.75+.138*(j%3) if j<6 else 2.42)
+			part(center,Vector3(1.21,1.03,1.18),["738238","9caa43","b5b541"][j%3],Vector3(0,angle,.22),2)
+			for k in 5:
+				var offset := Vector3(.51*cos(k*2.4),-.21+.115*k,.505*sin(k*2.4))
+				part(center+offset,Vector3.ONE*.133,"cb3821" if k%2 else "ef8132",Vector3.ZERO,2)
+		board(side*1.09,1.06,.85,.081,1.87,.081,PLANK)
+	for i in 13:
+		var paint := CREAM if i%2 else PAINT[1]
+		var x := (i-6)*.2
+		part(landing+Vector3(x,2.,.41),Vector3(.201,.061,1.83),paint,Vector3(.16,0,0))
+		board(x,1.77,1.3,.201,.194,.056,paint)
+	board(0,.453,.99,2.24,.592,.46,"976232")
+	for i in 4:
+		var x := (i-1.5)*.554
+		board(x,.827,.99,.532,.168,.42,"cc9957")
+		for j in 12:
+			part(landing+Vector3(x+(j%4-1.5)*.121,.935,.87+.12*(j/4)),Vector3.ONE*.118,"dfa72b" if i%2 else "cb4522",Vector3.ZERO,2)
+
+func bandstand():
+	for y in [.25,.371,2.143,2.242]:
+		part(landing+Vector3.UP*y,Vector3(3.99,.118,2.97),CREAM if y<.3 or y>2.2 else PAINT[2],Vector3.ZERO,1)
+	for i in 8:
+		var a := i*PI/4.+PI/8.
+		var post := Vector3(1.795*cos(a),0,1.321*sin(a))
+		board(post.x,1.253,post.z,.089,1.71,.089,CREAM)
+		for y in [.57,1.93]: board(post.x,y,post.z,.163,.235,.163,"bd753e")
+	for i in 6:
+		var width := 4.-i*.589
+		part(landing+Vector3.UP*(2.328+i*.1),Vector3(width,.113,width*.75),["943529","ae4533"][i%2],Vector3.ZERO,1)
+	board(0,3.,0,.044,.476,.044,BRASS)
+	board(.238,3.105,0,.444,.221,.039,PAINT[2])
+	for i in 9:
+		var x := (i-4)*.346
+		var y := 1.79+.018*(i-4)*(i-4)
+		board(x,(y+2.11)*.5,1.23,.018,2.11-y,.019,PLANK)
+		part(landing+Vector3(x,y,1.23),Vector3(.11,.145,.11),"ffd86c",Vector3.ZERO,2)
+	for side in [-1,1]:
+		figure(landing+Vector3(.91*side,.43,.186),"942d23",CREAM,"be825b",1.02,false,"41251c")
+		part(landing+Vector3(.91*side,.934,.47),Vector3(.435,.33,.425),"bd4428",Vector3.ZERO,1)
+		for y in [.77,1.11]:
+			part(landing+Vector3(.91*side,y,.47),Vector3(.454,.042,.438),CREAM,Vector3.ZERO,1)
+
+func arrival():
+	var sleeves := []
+	var feet := Vector3(0,.164,1.) if town==0 else (Vector3(0,.355,.56) if town==1 else Vector3(0,.43,.66))
+	if town<2:
+		for i in 13:
+			board((i-6)*.274,.078,.58,.27,.17,1.5,"a06840" if i%2 else "b47b49")
+	match town:
+		0: forge()
+		1: orchard()
+		2: bandstand()
+	figure(landing+feet,PAINT[town],CREAM,"b97a51",1.14,town==1,"442719",sleeves)
+	wave_arm = sleeves[1]
+
 func build(city: int):
 	town = city
 	backdrop()
@@ -177,6 +276,8 @@ func build(city: int):
 		var z := rng.randf_range(-7.,2.9)
 		var p := Vector3(x,0,z)
 		var size := rng.randf_range(.04,.52)
+		if x< -10. or z>2.3: continue
+		if x>1.6 and z< -1. and z> -4.7: continue
 		if absf(z)<1.:
 			part(p,Vector3(size*.29,.003,.025),"c99364",Vector3.ZERO,2)
 		elif i%3:
@@ -188,6 +289,7 @@ func build(city: int):
 	for i in 10:
 		var p := Vector3(-13.+i*2.49,0,rng.randf_range(-4.9,-1.88))
 		var h := rng.randf_range(.71,2.32)
+		if p.x>1.6: continue
 		part(p+Vector3.UP*h*.5,Vector3(.166,h,.166),"627142",Vector3.ZERO,1)
 		for side in [-1,1]:
 			var arm := p+Vector3(0,h*(.54+side*.11),0)
@@ -196,13 +298,16 @@ func build(city: int):
 	for i in 10:
 		var p := Vector3(i*2.-10,0,-1.33)
 		part(p+Vector3.UP*.331,Vector3(.073,.702,.081),"805033",Vector3(0,0,.037*i-.16))
+		if i==7 or i==9: continue
 		for y in [.247,.523]: part(p+Vector3(.99,y,0),Vector3(2.09,.064,.04),"97613d")
-	finish()
+	arrival()
+	finish(true)
 	assemble_stage()
 	advance(0.)
 
 func advance(delta: float):
 	elapsed = minf(8.,elapsed+delta)
+	wave_hand(wave_arm,smoothstep(4.5,5.2,elapsed),elapsed)
 	var t := elapsed/8.
 	miles = 12.*t*t*(3.-2.*t)
 	carriage.position.x = miles-6.
