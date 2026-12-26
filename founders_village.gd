@@ -113,8 +113,20 @@ func ribs(m,p: Vector3,h: float,j: int):
 	for side in [-1,1]:
 		m.part(p+Vector3(side*.099,h+.069,.062*j),Vector3(.226,.009,.008),IVORY,Vector3(0,0,-side*.45))
 
+func centre() -> Vector3:
+	return CENTER
+
+func view(g,index: int):
+	g.yaw = .06 if index<0 else -.26
+	g.pitch = .12 if index<0 else .24
+	g.distance = (3.72 if index<0 else 1.36)*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
+
+func target(v: Vector3) -> int:
+	if absf(v.x)>1.41 or v.y<-.24 or v.y>.27: return -1
+	return clampi(floori(v.x/.46+3.),0,5)
+
 func here(g) -> bool:
-	return selected>=0 and (g.focus.is_equal_approx(g.headgate.position+CENTER) or g.focus.is_equal_approx(g.headgate.position+lot(selected)))
+	return selected>=0 and (g.focus.is_equal_approx(g.headgate.position+centre()) or g.focus.is_equal_approx(g.headgate.position+lot(selected)))
 
 func visit(ui,index := -1):
 	if selected<0 or (index>=0 and not scores[index]): return
@@ -123,20 +135,18 @@ func visit(ui,index := -1):
 	g.leave_porch()
 	g.reset_view()
 	if index>=0: selected = index
-	g.focus = g.headgate.position+(CENTER if index<0 else lot(index))
-	g.yaw = .06 if index<0 else -.26
-	g.pitch = .12 if index<0 else .24
-	g.distance = (3.72 if index<0 else 1.36)*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
+	g.focus = g.headgate.position+(centre() if index<0 else lot(index))
+	view(g,index)
 	g.update_view()
 	ui.chapter.sync()
 
 func hit(ui,event,origin: Vector3,ray: Vector3) -> bool:
 	if selected<0: return false
 	var g = ui.game
-	var v := origin+ray*((CENTER.z+.11-origin.z)/ray.z)-CENTER
-	if absf(v.x)>1.41 or v.y<-.24 or v.y>.27: return false
+	var v := origin+ray*((centre().z+.11-origin.z)/ray.z)-centre()
+	var i := target(v)
+	if i<0: return false
 	if not event.pressed and g.headgate.toys.down.distance_to(event.position)<5.:
-		var i := floori(v.x/.46+3.)
 		if not here(g): visit(ui)
 		elif i in range(6) and scores[i]:
 			if g.focus.is_equal_approx(g.headgate.position+lot(i)): ui.open("market_story")
@@ -160,7 +170,7 @@ func key(ui,code: int):
 	elif code in [KEY_ENTER,KEY_KP_ENTER]: ui.open("market_story")
 	elif code==KEY_ESCAPE:
 		if ui.page=="market_story": visit(ui,selected)
-		elif ui.game.focus.is_equal_approx(ui.game.headgate.position+CENTER): ui.open(menu(ui))
+		elif ui.game.focus.is_equal_approx(ui.game.headgate.position+centre()): ui.open(menu(ui))
 		else: visit(ui)
 	elif code-KEY_1 in range(6): visit(ui,code-KEY_1)
 

@@ -465,6 +465,21 @@ Each [finished room](docs/ward-finish.jpg) adds $1 to passenger bookings for the
 
 Run `godot --headless -s tests/valley_hospital.gd -- --integration --routes` to check all 192 building orders without standing orders. The 33 distinct sets of rules took 44–57 trains for all six rooms. All 35,281 reachable manifests had a route to completion. Run without `--routes` for crew dispatch, saved plans, return loads and passenger fares.
 
+#### The hospital dollhouse
+
+After the first delivery project, press **T** on the [hospital board](docs/house-visit.jpg) to see the [receiving ward](docs/house-stage0.jpg) above the village. The [entire first floor](docs/house-stage2.jpg) comes together after three rooms. The night ward adds a tiled roof and a green cross to the [finished house](docs/house-stage5.jpg). Curtains, rugs and shelf edges carry the sponsor’s paint. A brass star below a room marks gold.
+
+Click a room or press its number to move closer. Click again or press **Return** for [Dr. Chen’s notes and the town’s passenger bonus](docs/house-letter.jpg). Use **←** and **→** to step through finished rooms. **Esc** backs out one view at a time.
+
+| Key | Room | Look for |
+| --- | --- | --- |
+| 1 | [Receiving ward](docs/house-room0.jpg) | Brass bedposts and a striped quilt |
+| 2 | [Kitchen](docs/house-room1.jpg) | A copper pot on a cast iron stove |
+| 3 | [Laundry](docs/house-room2.jpg) | Wooden pegs above the wash tub |
+| 4 | [Dispensary](docs/house-room3.jpg) | Eighteen labelled bottles |
+| 5 | [Children’s room](docs/house-room4.jpg) | A toy train beside the bed |
+| 6 | [Night ward](docs/house-room5.jpg) | A hanging lamp and a dark window |
+
 ### Market days
 
 After all six Last Coach evenings, open **Market days** at the depot or [in Council](docs/market-council.jpg). Pick a [permanent warehouse](docs/brake-warehouse.jpg). It sends back one free crate of its own goods after each of the first two deliveries of a day. Compare the shortest schedules for each market before you commit. A town with only one workshop can make a good warehouse because it gives you the goods that take the most trips to collect.
@@ -4006,3 +4021,11 @@ Run `python3 tests/signs.py` with Pillow and DejaVu Serif Bold to rebuild the fi
 The newsstand uses one mipmapped sheet for the sign, papers, headline cards and bound volume. The home edition adds eight triangles on the same surface. Its headline and byline come from a 1024 × 512 extension to the sheet. Rebuild the sheet if you change the titles or order of local stories in `second_uses.gd` or the writer list in `correspondence.gd`. The printed surface changes when stories arrive or the lead changes and is culled beyond the street views. To typeset it again, run `python3 tests/press.py` with Pillow and DejaVu Serif Bold installed, then reimport in Godot.
 
 The mercantile pottery stand uses one mesh rebuilt when the market catalog changes or the street loads. In a 1280 × 720 Linux software Vulkan comparison, the fully decorated stand added one draw call and 2,388 primitives at close range on Eco, Balanced and Ultra. From 14 units away, the counters were identical with the stand visible or hidden on each tier. These measurements describe geometry and draw submissions. They do not predict Mac frame rates.
+
+#### Hospital model rendering check
+
+Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/hospital_house.gd -- --integration --pictures` on Linux with a Vulkan display. Compare [Eco](docs/house-tier0.jpg), [Balanced](docs/house-tier1.jpg) and [Ultra](docs/house-tier2.jpg). The [street below the hospital](docs/house-street.jpg) remains accessible.
+
+The hospital shares the garden’s five static batches. In the six-room gold scene the garden goes from 21,208 to 29,328 triangles up close. Beyond ten world units, the dolls and furnishings drop out and the garden goes from 14,560 to 15,376 triangles. The test switches back to the close view and checks that the full geometry returns. These counts exclude the animated waterwheel and other scenery. Linux software rendering does not measure Apple GPU frame times.
+
+The Linux Vulkan software renderer reported 46 visible draw calls for the entire hospital view at each preset. Shadow calls were 24 on Eco, 32 on Balanced and 52 on Ultra.

@@ -12,6 +12,7 @@ const STORIES := [
 	"The fiddler tied his bow to the brake wheel while he danced. When the sun came up, he played a slow tune for the men who had to take the floor apart.",
 	"We found a second engine in the parcel of toys. The carpenter set it over the waterwheel. On quiet mornings the children give it the right of way."
 ]
+var house := preload("res://hospital_house.gd").new()
 var village := preload("res://founders_village.gd").new()
 var books := 0
 var records := [0,0,0,0,0,0]
@@ -55,8 +56,10 @@ func build(m,market):
 		if i<0: engine(m,p,trim)
 		elif records[i]: cargo(m,p,i)
 	village.frame(m,market.week)
+	house.frame(m,market.hospital)
 	for group in m.groups: cutoff.append(group.size())
 	village.ornament(m,market.week)
+	house.ornament(m,market.hospital)
 	for i in range(-1,6):
 		var p := slot(i)
 		if i<5: m.part(p+Vector3(.21,-.11,0),Vector3(.079,.012,.034),m.IRON)
@@ -164,7 +167,7 @@ func closeup(i: int) -> Vector3:
 	return slot(i)+Vector3.UP*.012
 
 func here(g) -> bool:
-	if village.here(g):
+	if house.here(g) or village.here(g):
 		return true
 	return selected>=0 and (g.focus.is_equal_approx(g.headgate.position+CENTER) or g.focus.is_equal_approx(g.headgate.position+closeup(selected)))
 
@@ -189,6 +192,7 @@ func click(ui,event) -> bool:
 	if ray.z>=-.001: return false
 	var offset := origin+ray*((CENTER.z+.06-origin.z)/ray.z)-CENTER
 	if event.pressed: down = event.position
+	if house.hit(ui,event,origin,ray): return true
 	if village.hit(ui,event,origin,ray): return true
 	if absf(offset.x)>1.478 or offset.y<-.239 or offset.y>.236: return false
 	if not event.pressed and down.distance_to(event.position)<5.:
@@ -210,6 +214,9 @@ func turn(ui,step: int):
 			return
 
 func key(ui,code: int):
+	if house.here(ui.game):
+		house.key(ui,code)
+		return
 	if village.here(ui.game):
 		village.key(ui,code)
 		return
@@ -222,6 +229,9 @@ func key(ui,code: int):
 	elif code-KEY_1 in range(6): visit(ui,code-KEY_1)
 
 func page(ui):
+	if house.here(ui.game):
+		house.page(ui)
+		return
 	if village.here(ui.game):
 		village.page(ui)
 		return

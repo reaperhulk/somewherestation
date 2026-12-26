@@ -2233,6 +2233,9 @@ func _unhandled_input(event):
 				service.council.outings.plan.key(desk,event.keycode)
 				return
 			if desk.page=="valley_hospital":
+				if event.keycode==KEY_T and headgate:
+					headgate.toys.house.visit(desk)
+					return
 				if event.keycode==KEY_ESCAPE: desk.open("founders_week")
 				elif event.keycode in range(KEY_1,KEY_7): service.council.markets.hospital.start(desk,event.keycode-KEY_1)
 				return

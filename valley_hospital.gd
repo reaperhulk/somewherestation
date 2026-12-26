@@ -96,4 +96,8 @@ func page(ui):
 		var b = ui.button(ui.sheet,text,start.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
 		b.disabled = not ready(i)
 		if best[i]: b.tooltip_text = LETTERS[i]
-	ui.button(ui.sheet,"Esc    Founders’ Week",ui.open.bind("founders_week"),ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	if best.max() and ui.game.headgate:
+		ui.button(row,"T    Visit hospital",ui.game.headgate.toys.house.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    Founders’ Week",ui.open.bind("founders_week"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

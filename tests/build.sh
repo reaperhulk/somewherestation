@@ -125,6 +125,7 @@ run_suite market_days "Market days" -- --integration
 run_suite founders_week "Founders week" -- --integration
 run_suite valley_hospital "Hospital routes" -- --integration --routes
 run_suite valley_hospital "Hospital" -- --integration
+run_suite hospital_house "Hospital house" -- --integration
 run_suite market_drag "Market drag" -- --integration
 run_suite school_parcels "School parcel" -- --integration
 run_suite market_mornings "Market mornings" -- --integration

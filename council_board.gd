@@ -500,7 +500,13 @@ func sync(ui):
 			ui.left.text = c.markets.DAYS[i]+"    /    %d trains"%toys.records[i]
 			ui.instruction.text = "1–6 or ← →    Wagons    •    Return    Story"
 			var street = toys.village
-			if street.here(ui.game):
+			if toys.house.here(ui.game):
+				h.keys[0] = -24 if toys.house.menu(ui)=="valley_hospital" else -1
+				captions[0] = "Valley Hospital\nReview orders" if h.keys[0]==-24 else "Council\nResume a service"
+				i = toys.house.selected
+				ui.left.text = c.markets.DAYS[i+12]+"    /    "+c.NAMES[c.markets.hospital.hosts[i%2]]
+				ui.instruction.text = "1–6 or ← →    Rooms    •    Return    Story"
+			elif street.here(ui.game):
 				h.keys[0] = -22 if street.menu(ui)=="founders_week" else -1
 				captions[0] = "Founders’ Week\nChoose an evening" if h.keys[0]==-22 else "Council\nResume a service"
 				i = street.selected
@@ -560,6 +566,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-24: ui.open("valley_hospital")
 	elif line==-23: ui.open("spring_plan")
 	elif line==-22: ui.open("founders_week")
 	elif line==-21: ui.game.night_office.keys.ring(ui.game,ui.game.night_office.keys.current)
