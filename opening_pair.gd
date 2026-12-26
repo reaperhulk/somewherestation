@@ -176,7 +176,7 @@ func page(ui):
 		var title := "Guild    /    " if not group else "Co-op    /    "
 		var change: String = "Opens "+preload("res://mesa_line.gd").NAMES[first] if not group else "Both towns share spring seats"
 		ui.label(ui.sheet,title+name+" in "+c.NAMES[second]+"    •    "+change,18,ui.GREEN,true)
-		ui.label(ui.sheet,"Trade    •    "+c.Bids.terms([first,second])+"    /    "+c.water.promise([first,second]),15,ui.INK)
+		ui.label(ui.sheet,"Trade    •    "+c.Bids.terms([first,second])+"    /    "+c.water.promise([first,second])+("    •    One crew for both wagons" if not group else "    •    Train both crews for +2"),15,ui.INK)
 		for j in 2:
 			var i := 2*group+j
 			var row: Dictionary = offers[i]

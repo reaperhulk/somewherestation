@@ -2698,6 +2698,9 @@ func _unhandled_input(event):
 		if desk.page=="wagon_deck" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.sheet.get_node("WagonBoard").key(event.keycode)
 			return
+		if desk.page=="wagon_school" and not event.alt_pressed and not event.is_command_or_control_pressed():
+			service.council.shift.school.key(desk,event.keycode)
+			return
 		if desk.page=="founders_shift" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			service.council.shift.key(desk,event.keycode)
 			return

@@ -28,6 +28,7 @@ var trial
 var pilot
 var trade
 var supply_town := -1
+var pickup_trial := -1
 var pilot_line := -1
 var brake_test := -1
 var warrant := -1
@@ -156,7 +157,8 @@ func begin(g):
 	if s.council.midnight.pending>=0:
 		relay_index = s.council.midnight.pending
 		relay_town = s.manifest[0]
-	pilot_line = s.council.first.pending
+	pickup_trial = s.council.shift.school.pending
+	pilot_line = pickup_trial if pickup_trial>=0 else s.council.first.pending
 	var market = s.council.markets
 	if market.testing and market.pending in range(3):
 		brake_test = market.pending

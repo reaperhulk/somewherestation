@@ -60,6 +60,7 @@ var costs := {}
 var junction := []
 var tickets := 0
 var pilots := {}
+var locals := {}
 var partners := [-1,-1,-1]
 
 func connection(at: Array,line: int) -> int:
@@ -105,6 +106,8 @@ func prepare(c):
 			if c.yard.crew(c,line): junction.append(line)
 	var first: int = c.built[0]
 	for town in 3:
+		if c.shift.school.crews&(1<<town):
+			locals[town] = [(town+1)%3,(town+2)%3] if guild(c) else [3-town-c.home]
 		if town!=first and c.first.qualified(town):
 			pilots[c.orders.corridor(c,first,town)] = [first,town]
 	var partner: int = first if c.built.count(first)>=3 else 3-c.home-first
@@ -177,9 +180,10 @@ func left(at: Array) -> int:
 # A qualified crew can relay freight in either direction between
 # its through service and one local. Always preserve a yard ticket.
 func pilot(at: Array) -> bool:
-	if not pilots: return false
+	if not pilots and not locals: return false
 	var coach := next(at,0)
 	var freight := next(at,1)
+	if locals.has(coach) and freight in locals[coach]: return true
 	return (pilots.has(coach) and freight in pilots[coach]) or (pilots.has(freight) and coach in pilots[freight])
 
 func pact(at: Array) -> bool:

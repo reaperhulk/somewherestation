@@ -62,6 +62,12 @@ func timetable(ui,c):
 		for town in 3:
 			if t.partners[town]>=0: pacts.append(t.ABBR[town]+" → "+t.ABBR[t.partners[town]])
 		ui.label(ui.sheet,"PACT    /    Free coach → freight    •    "+",   ".join(pacts),16,ui.GREEN,true)
+	if t.locals:
+		var crews := []
+		for town in t.locals:
+			var partner: String = "either local" if t.locals[town].size()==2 else t.ABBR[t.locals[town][0]]
+			crews.append(t.ABBR[town]+" → "+partner)
+		ui.label(ui.sheet,"FREE    /    Passenger local → freight    •    "+",   ".join(crews),16,ui.GREEN,true)
 	if t.pilots:
 		var lines := []
 		for line in t.pilots: lines.append(c.NAMES[line])

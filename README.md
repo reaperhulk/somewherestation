@@ -475,6 +475,20 @@ Gold at the final stop adds one more unit of the supply shown in the wagon view.
 
 Run `godot --headless -s tests/founders_shift.gd -- --integration` to check both choices at seven construction stages across all 192 orders. The test also drives both kinds of shift and reloads after pickup and delivery.
 
+#### Qualify a wagon crew
+
+Open **Council → F** and reserve a wagon. Before loading, [press G](docs/training-entry.jpg) to see the pickup town’s trial, the extra supply and the projected lengths of both closing tours. Press **D** there to drive the trial. **Esc** returns to the shift, where **D** drives an ordinary pickup. Missing a challenge still loads the wagon. Try again on a later shift.
+
+* **Red Bluff** asks you to [coast across two trestles](docs/training-drive-0.jpg). Use **→** before each blue band and **↑** between them.
+* **Cottonwood** needs a [steady ride for the apples](docs/training-drive-1.jpg). Keep the locomotive between 3 and 5½ yd/s through the band.
+* **Silver Bend** has [three watchmen](docs/training-drive-2.jpg). Press **X** once inside each blue band.
+
+Finish with a stop on gold. Each qualified town adds one of its supplies to the current wagon and every later founders’ delivery. A [guild](docs/training-guild.jpg) trains one crew for both wagons. A [co-op](docs/training-1.jpg) can train both towns by switching the pickup on a later shift. Both rewards then travel together.
+
+On the [closing tour](docs/training-tour.jpg), the qualified town’s passenger local can also take freight from either other local for a guild, or from the other founding local for a co-op. Choose **FREE** to carry both without using a yard ticket. Choose **SOLO** if sending freight ahead gives a better match later.
+
+Run `godot --headless -s tests/wagon_school.gd -- --integration` to replay both schedules across 192 building orders. With no other upgrades, qualifying every available crew saved up to two trains on 102 standard tours and one train on 36 charters. On 42 co-op plans, the choice of which single crew to qualify changed the standard tour length.
+
 #### Open a company store
 
 Each railway can open **one permanent store** between works two and nine. Compare the two locations under **Council → F** before you reserve a shift. After pickup, press **R** to change the delivery train. The new route leaves one unit of the wagon’s extra load at the store. Compare the [two deliveries](docs/store-offer-0.jpg) and check what the next work will still need. **R** switches back. **D** drives the selected train.

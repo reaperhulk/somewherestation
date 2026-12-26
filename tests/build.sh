@@ -81,6 +81,7 @@ run_suite first_wagon "First wagon" -- --integration
 run_suite six_starts "Six starts" -- --integration
 run_suite first_work "First work" -- --integration
 run_suite pilot_run "Pilot run" -- --integration
+run_suite wagon_school "Wagon school" -- --integration
 run_suite early_services "Early services" -- --integration
 run_suite home_contract "Home contract" -- --integration
 run_suite supply_contract "Supply contract" -- --integration

@@ -2,6 +2,7 @@ extends RefCounted
 
 # A ticket belongs to one building interval. Only actual arrivals advance
 # it, so a changed junction or an unrelated booking leaves the wagon waiting.
+var school := preload("res://wagon_school.gd").new()
 var shop := preload("res://company_store.gd").new()
 var ticket := -1
 var future := -1
@@ -48,6 +49,8 @@ func load_for(c,sites: Array,choice: int) -> Array:
 	else:
 		freight[c.home] = 2
 		freight[sites[choice]] = sites.count(sites[choice])
+	for city in 3:
+		if school.crews&(1<<city): freight[city] += 1
 	return freight
 
 func next(c) -> int:
@@ -108,6 +111,7 @@ func select(ui,choice: int):
 
 func key(ui,code: int):
 	if code==KEY_ESCAPE: ui.open("council")
+	elif code==KEY_G: school.open(ui)
 	elif code==KEY_W: ui.game.wagon_visit.begin(ui)
 	elif code==KEY_D: drive(ui)
 	elif code==KEY_R: shop.toggle(ui)
@@ -183,6 +187,10 @@ func page(ui):
 	ui.sheet.add_child(footer)
 	if sites.size()>=2 and step<2 and not ui.s.done&3:
 		ui.button(footer,"W    "+("Inspect load" if step else "Compare wagons"),key.bind(ui,KEY_W),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if school.town(c)>=0 and not ui.s.done&3:
+		var city := school.town(c)
+		var lesson: String = "Qualified" if school.crews&(1<<city) else "Train crew"
+		ui.button(footer,"G    "+lesson+"    /    +1 "+c.Bids.SINGLE[city],key.bind(ui,KEY_G),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(footer,"Esc    Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func drive(ui):

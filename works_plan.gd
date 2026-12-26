@@ -119,6 +119,7 @@ func forecast(c):
 	v.plans.partner = c.plans.partner
 	v.plans.copy_roads(c.plans)
 	v.yard.host = c.yard.host
+	v.shift.school.crews = c.shift.school.crews
 	v.first.seals = c.first.seals
 	v.peddler.partners = c.peddler.partners.duplicate()
 	v.plans.host = c.plans.host

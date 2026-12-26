@@ -4,6 +4,7 @@ const TITLES := ["Marta’s trestles","Inés’s apple crates","Mr. Bell’s wat
 const RULES := ["Coast across both spans. Power between them.","Keep 3–5½ yd/s across the blue band.","Whistle once inside each blue band."]
 var workshop := -1
 var route := -1
+var pickup := false
 var market := false
 var trade := false
 var start := 0.
@@ -20,6 +21,10 @@ func begin(cab):
 	trade = cab.trade!=null
 	workshop = cab.trade.home if trade else cab.game.service.council.built[0]
 	route = first.target
+	pickup = cab.pickup_trial>=0
+	if pickup:
+		workshop = cab.pickup_trial
+		route = workshop
 	market = cab.brake_test>=0
 	if market:
 		workshop = cab.game.service.council.markets.supplier
@@ -89,12 +94,16 @@ func display(cab,aim: float):
 		cab.label.text = ("Brake test    /    " if market else TITLES[workshop]+"    /    ")+prompt(cab)
 		cab.report.text = "%.1f yd/s    •    %d / %d"%[cab.speed,cleared,bands.size()]
 	elif aim>4. and (cab.speed>0. or cab.lever==cab.Lever.POWER):
+		if pickup:
+			cab.label.text = "Pickup safe    /    Try again next shift" if missed else "Brake on gold to qualify the "+cab.destination+" crew"
+			return
 		cab.label.text = "Trial missed    /    Brake for the fare" if missed else "Brake on gold at "+cab.destination+" to earn the route bonus"
 
 func award(cab) -> String:
 	if missed or active(): return ""
 	var s = cab.game.service
 	var c = s.council
+	if pickup: return c.shift.school.qualify(s,workshop)
 	if trade: return cab.trade.award(s)
 	if market:
 		var m = c.markets
