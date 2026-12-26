@@ -99,10 +99,31 @@ var gestures := []
 var lifting := [false,false,false]
 const Face = preload("res://face.gd")
 static var portrait_mesh: ArrayMesh
+static var trim_mesh: ArrayMesh
+var carvings := []
+var conversation_time := 0.
+var angles := [Vector2.ZERO,Vector2.ZERO]
+var start_angles := [Vector2.ZERO,Vector2.ZERO]
+var start_heights := [0.,0.]
+var heights := [0.,0.]
 
 # This relief is fixed to a solid backboard. Keep the ears and the full
 # painted face, and share the open-backed carving across all visits.
 func part_mesh(shape: int) -> Mesh:
+	# The sash, lapels and badges always face the glass. Drop only the
+	# back of each block. Subclasses also use boxes in fully visible props.
+	if shape==0 and seats and tour:
+		if not trim_mesh:
+			var box := super.part_mesh(shape)
+			var arrays := box.surface_get_arrays(0)
+			var faces := PackedInt32Array()
+			for index in arrays[Mesh.ARRAY_INDEX]:
+				if arrays[Mesh.ARRAY_NORMAL][index].z>-.9: faces.append(index)
+			arrays[Mesh.ARRAY_INDEX] = faces
+			trim_mesh = ArrayMesh.new()
+			trim_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			trim_mesh.surface_set_material(0,box.surface_get_material(0))
+		return trim_mesh
 	if shape!=HEAD: return super.part_mesh(shape)
 	if not portrait_mesh:
 		portrait_mesh = Face.cast(Face.PROFILE,Face.LONGITUDES.slice(2,-2))
@@ -124,6 +145,7 @@ func build(roster: Array):
 		var city: int = seats[i][0]
 		var x := -.57+.38*i
 		var start := Vector3(x,1.13,0)
+		var moving := []
 		var sleeves := []
 		var first := []
 		for group in groups: first.append(group.size())
@@ -138,6 +160,8 @@ func build(roster: Array):
 				style = (style+1)%3
 			styles.append(style)
 			passenger(self,start,size,city,style,sleeves)
+		# Use the arm nearest the other passenger for the reply.
+		var hand := 0 if tour and partners and i==1 else 1
 		# Trim the hidden lower body before applying the relief transform.
 		for shape in groups.size():
 			var items: Array = groups[shape]
@@ -147,10 +171,17 @@ func build(roster: Array):
 					items.remove_at(j)
 					if shape in [1,2]:
 						var slot := 2*(shape-1)
-						if j<sleeves[1][slot]: sleeves[1][slot] -= 1
+						if j<sleeves[hand][slot]: sleeves[hand][slot] -= 1
 					continue
+			for j in range(first[shape],items.size()):
+				var tr: Transform3D = items[j][0]
+				# Keep the uncompressed transforms. Hat, ears, whiskers and
+				# flower must turn with the head before the depth squeeze.
+				if tour and partners and (shape==HEAD or tr.origin.y>start.y+size*.72):
+					moving.append([shape,j,tr])
 				items[j][0] = relief(tr)
-		gestures.append(sleeves[1])
+		if moving: carvings.append(moving)
+		gestures.append(sleeves[hand])
 		frame(x)
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
@@ -158,7 +189,8 @@ func build(roster: Array):
 		if pioneer>=0: pioneer_sill(x,destinations[i])
 		if relief_base>=0: relief_sill(x,destinations[i])
 		if i in pair:
-			if partners: pass_sill(x)
+			if feeder_stop>=0: relief_sill(x,feeder_stop,partners[1])
+			elif partners: pass_sill(x)
 			else: ruby_sill(x)
 		if garden:
 			Tickets.keepsake(self,x,seats[i][1])
@@ -177,7 +209,7 @@ func build(roster: Array):
 		part(pin+Vector3(0,0,.009),Vector3(.017,.017,.007),BRASS,Vector3.ZERO,2)
 	finish(true)
 	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wave(0.)
+	if not carvings: wave(0.)
 
 # A pinned card just above the sill clears the pass and ruby plates.
 func paper(x: float):
@@ -200,13 +232,13 @@ func pioneer_sill(x: float,town: int):
 
 # A diamond on the left identifies the lending crew. The arrow
 # points to the stop on this passenger's ticket, regardless of origin.
-func relief_sill(x: float,town: int):
+func relief_sill(x: float,town: int,source := -1):
 	var p := Vector3(x,1.295,.626)
 	part(p,Vector3(.255,.066,.007),BRASS)
 	part(p+Vector3.BACK*.005,Vector3(.247,.058,.005),"192c32")
 	for side in [-1,1]:
 		var seal := p+Vector3(.074*side,0,.011)
-		var city: int = relief_base if side<0 else town
+		var city: int = (source if source>=0 else relief_base) if side<0 else town
 		part(seal,Vector3(.044,.044,.005),BRASS,Vector3(0,0,PI/4))
 		part(seal+Vector3.BACK*.004,Vector3(.038,.038,.004),RIBBON[city],Vector3(0,0,PI/4))
 		badge(seal+Vector3.BACK*.009,city)
@@ -274,6 +306,9 @@ func wave(delta: float):
 		return
 	if chosen==-2: return
 	phase += delta
+	if speaker>=0:
+		converse(delta)
+		return
 	# Each window gets a turn. A selected guest or the lending crew
 	# keeps the greeting. Idle sleeves stay in the instance buffer.
 	var solo := chosen
@@ -286,11 +321,42 @@ func wave(delta: float):
 		lifting[i] = height>0.
 		lift(gestures[i],height,phase*(5.7+.39*i)+i)
 
+# Each reply starts at the previous pose, even when skipped mid-gesture.
+# Hold the final pose without rewriting instance buffers between replies.
+func converse(delta: float):
+	if conversation_time>=1.25: return
+	conversation_time += delta
+	var t := conversation_time
+	var blend := smoothstep(0.,.34,t)
+	for i in 2:
+		var active := speaker==i
+		var tilt := (.084 if active else .118)*sin(PI*smoothstep(.16 if active else .52,.59 if active else 1.13,t))
+		var yaw := (.31 if active else .49)*(1. if i==0 else -1.)
+		var pose: Vector2 = start_angles[i].lerp(Vector2(yaw,0.),blend)
+		pose.y += tilt
+		turn_head(i,pose)
+		var reach := lerpf(start_heights[i],1. if active else 0.,blend)
+		if active: reach *= 1.-smoothstep(.67,1.22,t)
+		if reach==0. and not lifting[i]: continue
+		heights[i] = reach
+		lifting[i] = reach>0.
+		lift(gestures[i],reach,phase*(5.7+.39*i)+i)
+
+func turn_head(i: int,pose: Vector2):
+	if angles[i].is_equal_approx(pose): return
+	angles[i] = pose
+	var neck := Vector3(-.57+.38*i,1.13+.545*.704,0.)
+	var turn := Basis(Vector3.UP,pose.x)*Basis(Vector3.RIGHT,pose.y)
+	var pivot := Transform3D(turn,neck-turn*neck)
+	for piece in carvings[i]:
+		batches[piece[0]].set_instance_transform(piece[1],relief(pivot*piece[2]))
+
 # Swing out toward the viewer before raising the hand, keeping the
 # fist inside its own sash. Apply the shallow relief after articulation.
 func lift(limb: Array,height: float,time: float):
 	var shoulder: Vector3 = limb[1]*Vector3(0,.5,0)
-	var turn := Basis(Vector3.BACK,height*(.09+.132*sin(time)))*Basis(Vector3.RIGHT,-2.35*height)
+	var side := signf(limb[3].origin.x-shoulder.x)
+	var turn := Basis(Vector3.BACK,side*height*(.09+.132*sin(time)))*Basis(Vector3.RIGHT,-2.35*height)
 	var pose := Transform3D(turn,shoulder-turn*shoulder)
 	var sleeve: Transform3D = limb[1].scaled_local(Vector3(1.,1.-.27*height,1.)).translated(Vector3.UP*.024*height)
 	batches[1].set_instance_transform(limb[0],relief(pose*sleeve))
@@ -469,8 +535,12 @@ func fold_card():
 func talk():
 	if not pact_button: return
 	var next := 1 if speaker==0 else 0
-	look(next)
+	start_angles.assign(angles)
+	start_heights.assign(heights)
+	look(next,true)
 	speaker = next
+	conversation_time = 0.
+	converse(0.)
 	var g = driver.game
 	if feeder_stop>=0:
 		driver.label.text = Stories.FEEDER[partners[1]][feeder_stop][speaker]
@@ -610,15 +680,19 @@ func view_loan():
 	g.yaw = -.26
 	g.update_view()
 
-func look(index: int):
+func look(index: int,dialogue := false):
 	fold_card()
 	if pact_button:
 		pact_button.text = "3    Feeder" if feeder_stop>=0 else "3    Pact"
 		speaker = -1
+		if not dialogue:
+			for i in 2:
+				turn_head(i,Vector2.ZERO)
+				heights[i] = float(i==index)
 	if loan_button: loan_button.text = "L    View coach"
 	close_road()
 	chosen = index
-	wave(0.)
+	if not dialogue: wave(0.)
 	for i in seats.size():
 		var button = controls.get_child(i)
 		button.add_theme_color_override("font_color",Color("ffcb6a") if i==index else Color(driver.game.desk.CREAM))

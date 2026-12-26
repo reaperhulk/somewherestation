@@ -30,8 +30,38 @@ func check_dialogues():
 				lines[line] = true
 	assert(lines.size()==12)
 
+func check_carvings():
+	# Exercise all six pairs with the three hat styles. The gesture and
+	# hat indices must still point at the right seat after trimming the legs.
+	for source in 3:
+		for stop in 3:
+			if source==stop: continue
+			for rank in 3:
+				var view = preload("res://spring_windows.gd").new()
+				view.tour = true
+				view.feeder_stop = stop
+				view.partners = [stop,source]
+				view.pair = [0,1]
+				view.build([[stop,rank,0],[source,rank,1]])
+				for i in 2:
+					var x := -.57+.38*i
+					var hand: Array = view.gestures[i]
+					assert((hand[3].origin.x-x)*(1-2*i)>0.)
+					var parts := [0,0,0,0,0,0,0]
+					for piece in view.carvings[i]:
+						parts[piece[0]] += 1
+						assert(piece[1] in range(view.batches[piece[0]].instance_count))
+						assert(absf(piece[2].origin.x-x)<.07)
+					assert(parts[view.HEAD]==1 and parts[1]==3 and parts[2]>=5)
+					view.speaker = i
+					view.conversation_time = 0.
+					for frame in 32: view.wave(1./24.)
+					assert(not view.lifting.has(true))
+				view.free()
+
 func run():
 	check_dialogues()
+	check_carvings()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)

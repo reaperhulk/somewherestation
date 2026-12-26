@@ -100,11 +100,33 @@ func check_link(stop: int):
 				assert(t.feeder_aboard()==stop and t.aboard.size()==2)
 				case_key(KEY_P)
 				assert(cab.spring_view.feeder_stop==stop and cab.spring_view.chosen==0)
+				var view = cab.spring_view
+				assert(view.carvings.size()==2 and view.get_child_count()==4)
+				assert(view.batches[0].mesh.get_faces().size()==30)
+				var original: Transform3D = view.batches[view.HEAD].get_instance_transform(0)
 				for seat in 2:
-					if seat: case_key(KEY_3)
+					if seat:
+						var before: Array = view.angles.duplicate()
+						case_key(KEY_3)
+						assert(before==view.angles)
 					assert(cab.label.text==preload("res://tour_stories.gd").FEEDER[2][stop][seat])
-					for frame in 6: game._process(.04)
-					if stop: await capture("feeder-coach-"+str(seat))
+					var film := render and "--coach-film" in OS.get_cmdline_user_args()
+					if film: await record_turn(seat,0,11)
+					else:
+						for frame in 11: game._process(.04)
+					assert(view.angles[0].x>0. and view.angles[1].x<0.)
+					assert(view.heights[seat]==1. and view.heights[1-seat]==0.)
+					if render: assert(not view.batches[view.HEAD].get_instance_transform(0).is_equal_approx(original))
+					if film: await record_turn(seat,11,60)
+					elif stop:
+						await capture("feeder-coach-"+str(seat))
+						if not seat and render and "--profile-coach" in OS.get_cmdline_user_args():
+							await profile_coach(view)
+				for frame in 25: game._process(.04)
+				assert(view.heights==[0.,0.] and not view.lifting.has(true))
+				case_key(KEY_1)
+				assert(view.angles==[Vector2.ZERO,Vector2.ZERO])
+				if render: assert(view.batches[view.HEAD].get_instance_transform(0).is_equal_approx(original))
 				case_key(KEY_P)
 				finish_leg()
 			else: dispatch(s,line)
@@ -141,7 +163,38 @@ func check_link(stop: int):
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()
+	if render:
+		# Drain the Vulkan frame queue after releasing the temporary window batches.
+		for frame in 5: await RenderingServer.frame_post_draw
 	await process_frame
+
+func profile_coach(view):
+	var saved: int = game.quality
+	for k in view.batches:
+		var b = view.batches[k]
+		print("shape ",k,": ",b.instance_count," x ",b.mesh.get_faces().size()/3)
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		game.update_view()
+		for shown in [false,true]:
+			view.visible = shown
+			for step in 4: await RenderingServer.frame_post_draw
+			var counts := []
+			for kind in [Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_TYPE_SHADOW]:
+				for metric in [Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME]:
+					counts.append(root.get_render_info(kind,metric))
+			print("Coach tier ",tier," visible ",shown," ",counts)
+	game.quality = saved
+	game.configure()
+	game.update_view()
+
+func record_turn(seat: int,start: int,end: int):
+	for frame in range(start,end):
+		game._process(1./24.)
+		await RenderingServer.frame_post_draw
+		var picture := root.get_texture().get_image()
+		assert(picture.save_png("build/coach-film/%03d.png"%(60*seat+frame))==OK)
 
 func run():
 	if not render: survey_links()

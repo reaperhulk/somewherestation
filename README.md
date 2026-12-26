@@ -60,6 +60,8 @@ In [this Red Bluff railway](docs/feeder-tours.jpg), the neighbors built two work
 
 On the [tour board](docs/feeder-board.jpg), **1 · FEED** sends both tickets when the next guest train calls at the receiving station. This keeps your yard tickets. **2 · SOLO** sends just the freight so the guests can meet a different load. Use **H** for advice. During a feeder transfer, press **P** to [meet the guest](docs/feeder-coach-0.jpg), then **3** for [the freight agent’s reply](docs/feeder-coach-1.jpg).
 
+[Watch the five-second exchange](docs/feeder-coach.mp4). The figures turn to listen and raise the hand nearest the other window. Press **3** to reply at any point. **1** and **2** bring each traveler back to face you. The two enamel plates point from the sending crew to the receiving station, even on a through coach from a third town.
+
 Run `godot --headless -s tests/feeder_tour.gd -- --integration` to compare 534 possible feeder origins across 192 building orders without other upgrades. Changing the destination changed the shortest dedication in 168 cases and the shortest charter in 174. In 18 cases each tour favored a different destination.
 
 ### Day two    /    Compare roads
@@ -546,6 +548,16 @@ On the [closing timetable](docs/pact-train.jpg), **1 / PACT** loads the partner�
 On a **Pact coach**, press **P** to meet the two travelers. The seals under the windows show the guest’s town on the left and the freight partner on the right. Each of the six pairings has its own conversation. Press **3** for the [reply](docs/pact-reply.jpg) or to replay it. **1** and **2** tell each traveler’s workplace story. **P** returns to the controls with the train where you left it.
 
 ![Cottonwood and Silver Bend sharing a coach](docs/pact-window.jpg)
+
+For the feeder conversation on Linux, run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/feeder_tour.gd -- --integration --pictures --profile-coach`. The counters give visible draws and primitives followed by shadow draws and primitives. On Godot 4.8 with llvmpipe, toggling the two window figures and sashes added four draws and 2,806 triangles on Eco, Balanced and Ultra. The previous version added 3,020. The revised mesh drops the hidden backs of the trim blocks and uses fewer pieces for the route arrows. Neither version adds shadow draws. These numbers describe this close-up only. Mac frame rates are unmeasured.
+
+To record the silent clip on a Vulkan display, run these commands from the project root.
+
+```bash
+mkdir -p build/coach-film
+godot --audio-driver Dummy --disable-vsync --resolution 1280x720 --fixed-fps 24 -s tests/feeder_tour.gd -- --integration --pictures --coach-film
+ffmpeg -framerate 24 -i build/coach-film/%03d.png -frames:v 120 -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart build/feeder-coach.mp4
+```
 
 Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/pact_coach.gd -- --integration --pictures` on Linux with a Vulkan display to compare the full valley against the shorter camera range behind the coach. In the pictured view, llvmpipe reported 80 → 43 draws on Eco and Balanced and 87 → 49 on Ultra. Ultra primitives fell from 115,585 to 66,403. Shadow detail changes with depth range. Wider screens and raised views keep the full valley. These counts apply to the paused portrait only and do not predict Mac frame rates.
 
