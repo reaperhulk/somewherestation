@@ -2117,6 +2117,9 @@ func _unhandled_input(event):
 	if desk.logbook and event is InputEventKey and event.pressed:
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if desk.page=="" and post_portrait() and not moving and service.council.clocks.active>=0:
+			if exchange_clock.click(camera,event): desk.open("keeper")
+			if exchange_clock.pressed!=Vector2.INF or desk.page=="keeper": return
 		if desk.page=="" and at_garden():
 			if headgate.toys.selected>=0 and not at_visitors() and not at_cabinet() and headgate.toys.click(desk,event): return
 			if at_toys(): return
@@ -2219,6 +2222,12 @@ func _unhandled_input(event):
 				var index := int(event.keycode-KEY_1)
 				const Year = preload("res://railway_year.gd")
 				if Year.unlocked(service.council)[index]: desk.open(Year.PAGES[index])
+				return
+			if desk.page=="town_clocks" and event.keycode==KEY_K and service.council.clocks.active>=0 and service.council.plans.host>=0:
+				desk.open("keeper")
+				return
+			if desk.page=="keeper" and event.keycode==KEY_ESCAPE:
+				desk.open("town_clocks")
 				return
 			if desk.page=="town_plans" and event.keycode==KEY_F and service.council.plans.partner<0 and service.council.built.size()<9:
 				service.council.plans.choices.begin(desk)
@@ -2430,6 +2439,9 @@ func _unhandled_input(event):
 				KEY_BRACKETRIGHT: shelf_room.read_book(desk,desk.volume+1)
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
 					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
+			return
+		if event.keycode==KEY_K and desk.page=="" and not event.alt_pressed and not moving and post_portrait() and service.council.clocks.active>=0:
+			desk.open("keeper")
 			return
 		if event.keycode==KEY_K and desk.page=="" and not event.alt_pressed and not event.is_command_or_control_pressed() and at_night_office() and night_office.keys.earned:
 			night_office.keys.ring(self,night_office.keys.next())
@@ -4559,6 +4571,7 @@ func update_view():
 	if desk.controls.visible and rod_view==3: view_distance *= 1.32
 	if desk.controls.visible and rod_view==5: view_distance *= 1.36
 	if desk.controls.visible and at_concert(): view_distance *= 1.12
+	if desk.controls.visible and not follow and post_portrait(): view_distance *= 1.26
 	if driver and driver.peaches:
 		focus = cars[3].transform*driver.Peaches.Crate.CENTER
 		heading = cars[3].rotation.y
@@ -4726,6 +4739,7 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if exchange_clock and exchange_clock.turning>0.: exchange_clock.advance(delta)
 	if night_office and night_office.keys.wait>0.: night_office.keys.advance(self,delta)
 	if cream_cart and camera.position.distance_squared_to(Cart.CENTER)<144.: cream_cart.greet(delta)
 	if wildflowers and camera.position.distance_squared_to(Bank.CENTER)<324.:

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Keeper = preload("res://keeper.gd")
 const TITLES := ["Shift whistle","Market day","Matinee"]
 const AWARDS := [
 	"Marta fits a brass anvil above the freight clock. The foundry crew can hear noon from the bridge.",
@@ -92,17 +93,29 @@ func options(c) -> Array:
 	return lines
 
 func departures(c) -> Array:
-	# Offer a local and a through train when both can still help.
+	# Reserve the final through service before choosing the first card.
+	# Any remaining winds can be reordered because they only subtract hours.
 	var lines := options(c)
 	if lines.size()<=2: return lines
+	var first: int = lines[0]
+	if not jewels&(1<<active):
+		var last := last_train(c,active)
+		var spare := step(c,left,last)
+		var best := distance_to_noon(c,spare)
+		if best==0: first = last
+		elif best<99:
+			for line in lines:
+				if distance_to_noon(c,step(c,spare,line))==best-1:
+					first = line
+					break
 	for line in lines:
-		if line>=3 and lines[0]<3: return [lines[0],line]
-	return lines.slice(0,2)
+		if (line<3)!=(first<3): return [first,line]
+	return [first,lines[0] if first!=lines[0] else lines[1]]
 
 func preview(c,line: int) -> String:
 	var after := step(c,left,line)
 	var last := last_train(c,active)
-	var tip := "All three strike noon" if after.max()==0 else "At least %d more trains"%distance_to_noon(c,after)
+	var tip := "All three strike noon" if after.max()==0 else "%d more by rail"%distance_to_noon(c,after)
 	if not jewels&(1<<active) and distance_to_noon(c,step(c,left,last))<99:
 		if after.max()==0: tip = "Noon    •    Ruby fitted" if line==last else "Noon    •    No ruby"
 		elif distance_to_noon(c,step(c,after,last))==99: tip = "Closes the ruby route"
@@ -120,7 +133,7 @@ func arrive(c,line: int,notes: Array):
 		if earned: jewels |= 1<<active
 		if awards==7:
 			repeat += 1
-			reward = "Sunday concert %d    •    All three clocks struck together in %d trains."%[repeat,routes.size()]
+			reward = "Sunday concert %d    •    All three clocks struck together in %d trains."%[repeat,routes.size()-int(Keeper.used(routes))]
 		message = ("Ruby fitted    •    " if earned else "")+reward
 		awards |= 1<<active
 		active = -1
@@ -142,8 +155,13 @@ func restore(c,data: Variant):
 	if not town is int or town not in range(3) or (awards!=7 and awards&(1<<town)): return
 	if not data[3] is Array or data[3].size()>18: return
 	var at := start_at(c,town)
-	for line in data[3]:
-		if not line is int or line not in range(6): return
+	var used := false
+	for move in data[3]:
+		if not move is int or move not in range(12): return
+		var line: int = move%6
+		if move>=Keeper.HAND:
+			if used or Keeper.reason(c,self,town,at,line): return
+			used = true
 		at = step(c,at,line)
 		if not at: return
 	if at.max()==0 or distance_to_noon(c,at)==99: return
@@ -196,12 +214,15 @@ func page(ui):
 		for i in 3:
 			var b = ui.button(row,c.NAMES[i]+"    •    %d o’clock"%(12-left[i]),view.bind(ui,i),ui.INK)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ui.label(ui.sheet,TITLES[active]+"    •    %d trains run    /    At least %d more"%[routes.size(),distance_to_noon(c,left)],17,ui.GREEN,true)
+		ui.label(ui.sheet,TITLES[active]+"    •    %d trains run    /    %d more by rail"%[routes.size()-int(Keeper.used(routes)),distance_to_noon(c,left)],17,ui.GREEN,true)
 		if not jewels&(1<<active):
 			var last := last_train(c,active)
 			var possible := distance_to_noon(c,step(c,left,last))<99
 			ui.copy("For a ruby, save "+c.NAMES[last]+" for the last wind." if possible else "Finish the ornament now. Try for its ruby again at a Sunday concert.")
-		elif routes: ui.copy("Last service    •    "+c.NAMES[routes.back()])
+		elif routes: ui.copy("Last turn by hand" if routes.back()>=6 else "Last service    •    "+c.NAMES[routes.back()])
+		if c.plans.host>=0:
+			var label := "Key used" if Keeper.used(routes) else "One free turn"
+			ui.button(ui.sheet,"K    "+Keeper.NAMES[c.plans.host]+" at "+c.NAMES[c.plans.host]+"    •    "+label,ui.open.bind("keeper"),ui.RED)
 	for j in 2:
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)

@@ -1023,6 +1023,7 @@ func open(which: String):
 		"garden_letters": s.council.ditch.letters(self)
 		"transfer_yard": s.council.yard.page(self)
 		"acequia": s.council.ditch.page(self)
+		"keeper": s.council.clocks.Keeper.page(self)
 		"town_clocks": s.council.clocks.page(self)
 		"road_show": s.council.troupe.road.page(self)
 		"troupe": s.council.troupe.page(self)
@@ -2109,7 +2110,7 @@ func open(which: String):
 	elif page=="hotel" and previous=="guest":
 		guest_focus.grab_focus()
 	elif not choices.is_empty():
-		choices[-1 if page in ["restart","estimate","freight_contract","supply_plan"] else 0].grab_focus()
+		choices[-1 if page in ["restart","estimate","freight_contract","supply_plan","keeper"] else 0].grab_focus()
 
 
 func focus_grid(cells: Array, choices: Array):
