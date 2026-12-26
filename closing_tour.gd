@@ -64,6 +64,7 @@ var pilots := {}
 # Keep timetables printed before crew meetings replayable.
 var meetings_enabled := true
 var meetings := {}
+var freight_stars := 0
 # The first workplace is common to every qualified line. Remember its
 # opposite endpoints even when a later record replaces the winning trip.
 var relay_stops := 0
@@ -222,8 +223,15 @@ func relay_aboard() -> int:
 	var at := [cursor[0]-1,cursor[1]-1]
 	return relay_stop(at,next(at,0))
 
-func recover_relays(saved: Variant):
-	if not pilots: return
+func star_at(at: Array,line: int) -> int:
+	if not meeting(at) or line!=next(at,0): return 0
+	var call: Array = queues[1][at[1]]
+	return 1<<(6*call[1]+call[2])
+
+func recover_relays(saved: Variant,stars: Variant = 0):
+	if not pilots and not meetings: return
+	if stars is int and stars>=0 and stars<(1<<18):
+		for slot in meetings: freight_stars |= stars&(1<<slot)
 	if saved is int and saved in range(8):
 		for ends in pilots.values(): relay_stops |= saved&(1<<ends[1])
 	# Only walk validated histories, never a draft or an unrun suffix.
@@ -233,6 +241,7 @@ func recover_relays(saved: Variant):
 		select_schedule(entry[0])
 		var at := [0,0]
 		for line in entry[1]:
+			freight_stars |= star_at(at,line)
 			var town := relay_stop(at,line)
 			if town>=0: relay_stops |= 1<<town
 			at = advance(at,line)
@@ -375,6 +384,7 @@ func arrive(c,line: int) -> bool:
 	var reserved := reunions.match_bit(self,cursor,line)&~reunions.earned
 	reunions.earned |= reserved
 	post |= earned
+	freight_stars |= star_at(cursor,line)
 	c.report = cargo(line)+" arrived"
 	cursor = advance(cursor,line)
 	runs.append(line)

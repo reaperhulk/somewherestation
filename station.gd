@@ -2970,6 +2970,9 @@ func _unhandled_input(event):
 		if desk.page=="council" and event.keycode==KEY_J and service.council.peddler.towns(service.council) and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.open("peddler")
 			return
+		if desk.page=="works_ledger" and event.keycode==KEY_B and not event.alt_pressed:
+			desk.chapter.board.freight_case(desk)
+			return
 		if desk.page=="works_ledger" and event.keycode==KEY_V and not event.alt_pressed:
 			desk.chapter.board.visit_vane(desk)
 			return
@@ -4826,6 +4829,7 @@ func street_view():
 
 var reunion_box
 var pantry_dock
+const FreightCase = preload("res://freight_case.gd")
 var visit_dock
 var apple_dock
 var apple
@@ -5475,7 +5479,7 @@ func update_view():
 		camera.set_cull_mask_value(Model.PRINT_LAYER,prints)
 	desk.guide.sync()
 	camera.attributes.dof_blur_far_distance = view_distance*1.15
-	camera.attributes.dof_blur_near_distance = view_distance*(.42 if reunion_box else .74)
+	camera.attributes.dof_blur_near_distance = view_distance*(.18 if visit_dock is FreightCase else .42 if reunion_box else .74)
 	if street and street.cider_steam:
 		var plume := street.cider_steam
 		var near_stall := street_mode and porch<0 and camera.position.distance_squared_to(plume.global_position)<81

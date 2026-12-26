@@ -1036,6 +1036,10 @@ On [the timetable](docs/tour-loading.jpg), hover over a ring on a freight ticket
 
 Press **B** on the timetable or click a freight ring to [plan loading crew meetings](docs/meet-fast.jpg). Press **1–9** to pin shipments. Each meeting shows its departure number and passenger group. **H** switches between the shortest finish and the most meetings. Both keep your pins. **X** clears pins, **Esc** leaves the timetable alone and **Return** adds the proposed trains after the tickets already in your plan.
 
+**Keep a freight case.** Open the Works ledger and press **B**. The [nine compartments](docs/freight-case.jpg) follow construction order. Pick a sign with the mouse, **1–9** or the arrow buttons. **Return** on a gray sign offers that town’s oldest outstanding job. Deliver it to paint the miniature and record the destination. You can finish these orders after the dedication.
+
+When a coach can still meet a shipment, **Return** on its painted sign opens the planner at the right freight number, even on the charter. Share that train to earn a brass star and keep the exchange between guest and loader. The answer depends on which crew loaded the goods. Stars survive faster replacement records. Older saves recover stars from the trips still on file. **Esc** returns to the ledger.
+
 **Ride a particular shipment.** Select its number on the freight planner. The **D** button shows the departure number, cargo and coach. Press **D** to save the timetable and [send the crew ahead](docs/meet-running.jpg) at 3× speed. The crew runs each intervening service and hands over on the chosen train. [The coach opens](docs/meet-boarded.jpg) with the train paused. Press **3** to hear the reply and **P** to drive.
 
 **Interrupt or resume.** Press **Esc** during a crew trip to stop at the depot. You can also press **D** during an earlier trip to drive the next train yourself. Reloading keeps the timetable and leaves the crew at the station. Open **B** again, [choose a numbered meeting](docs/meet-resume.jpg) and press **D**. You can board the very next departure this way, even if every ticket is already pencilled in.

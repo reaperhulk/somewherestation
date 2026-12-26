@@ -978,6 +978,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			if council.tour.feeders and council.tour.feeders.max()>=0:
 				data.set_value("station","tour_feeders",council.tour.feeders)
 			if council.tour.reunions.earned: data.set_value("station","reunion_seats",council.tour.reunions.earned)
+			if council.tour.freight_stars: data.set_value("station","freight_stars",council.tour.freight_stars)
 			if council.tour.relay_stops: data.set_value("station","relay_stops",council.tour.relay_stops)
 			if council.tour.post: data.set_value("station","tour_post",council.tour.post)
 		if council.home==2:
@@ -1425,7 +1426,7 @@ func try_restore(path: String) -> int:
 		council.tour.meetings_enabled = data.get_value("station","crew_meetings",false)==true
 	council.tour.restore(council,data.get_value("station","closing_tour") if data.has_section_key("station","closing_tour") else null)
 	if council.built.size()==9 and not council.tour.legacy:
-		council.tour.recover_relays(data.get_value("station","relay_stops",0))
+		council.tour.recover_relays(data.get_value("station","relay_stops",0),data.get_value("station","freight_stars",0))
 		council.tour.reunions.restore(council.tour,data.get_value("station","reunion_seats",0))
 	var post = data.get_value("station","tour_post",0)
 	if council.built.size()==9 and post is int and post in range(8): council.tour.post = post

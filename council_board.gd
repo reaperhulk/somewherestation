@@ -259,9 +259,20 @@ func inspect_flag(ui,index: int):
 	g.distance = 1.64
 	g.update_view()
 
+func freight_case(ui):
+	var c = ui.s.council
+	if not c.built: return
+	visit(ui,c.built[0])
+	var display = preload("res://freight_case.gd").new()
+	ui.game.add_child(display)
+	display.build(ui)
+
 func ledger(ui):
 	var c = ui.s.council
-	ui.heading("The valley we built    /    %d of 9"%c.built.size())
+	var header := HBoxContainer.new()
+	ui.sheet.add_child(header)
+	ui.label(header,"The valley we built    /    %d of 9"%c.built.size(),27,ui.INK,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(header,"B    Freight case    /    %d delivered"%(c.built.size()-c.orders.count(c)),freight_case.bind(ui),ui.GREEN)
 	ui.sheet.add_theme_constant_override("separation",5)
 	var counts := [0,0,0]
 	for index in c.built.size():

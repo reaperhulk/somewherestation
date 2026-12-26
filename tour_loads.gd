@@ -95,6 +95,7 @@ func page(ui):
 		var bit := 1<<i
 		var title := "%d    %s    /    %s"%[i+1,c.NAMES[call[1]],t.load_name(1,i)]
 		var route: String = "Meet "+c.NAMES[line] if line>=0 else c.NAMES[call[0]]
+		if t.freight_stars&(1<<(6*call[1]+call[2])): route = "★  "+route
 		var note := "Regular freight"
 		var possible := false
 		if i<t.cursor[1]: note = "Delivered"

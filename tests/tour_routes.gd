@@ -114,6 +114,13 @@ func run():
 	var crew = c.dispatcher
 	var day: int = s.day
 	var schedule: Array = board.pick[0].duplicate()
+	ui.open("works_ledger")
+	case_key(KEY_B)
+	var index: int = t2.queues[0].find(t2.queues[1][7])
+	case_key(KEY_1+index)
+	assert(game.visit_dock.target==7)
+	case_key(KEY_ENTER)
+	assert(ui.page=="tour_loads" and board.target==7 and board.pick[0]==schedule)
 	s.penciled = [day,2]
 	case_key(KEY_D)
 	assert(ui.page=="tour_loads" and not t2.plan and not crew.banner)
@@ -152,6 +159,36 @@ func run():
 	assert(reload_game(s).council.tour.plan==schedule.slice(8))
 	while not c.finished(): dispatch(s,t2.plan.front())
 	assert(t2.record==schedule)
+	assert(t2.freight_stars and reload_game(s).council.tour.freight_stars==t2.freight_stars)
+	var earned: int = t2.freight_stars
+	t2.freight_stars = 0
+	t2.recover_relays(0,1<<17)
+	assert(t2.freight_stars==earned)
+	ui.open("works_ledger")
+	case_key(KEY_B)
+	var display = game.visit_dock
+	assert(display.ranks==[0,1,0,0,1,1,2,3,2])
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	click.button_index = MOUSE_BUTTON_LEFT
+	for i in 9:
+		click.position = game.camera.unproject_position(display.to_global(display.center(i)))
+		game._unhandled_input(click)
+		assert(display.selected==i)
+	var stars := 0
+	for i in 9:
+		case_key(KEY_1+i)
+		if display.story.text.begins_with("★"):
+			stars += 1
+			await capture("case-star"+str(i))
+	assert(stars==3)
+	await capture("case-last")
+	case_key(KEY_ESCAPE)
+	assert(ui.page=="works_ledger" and not game.visit_dock)
+	case_key(KEY_B)
+	case_key(KEY_9)
+	case_key(KEY_ENTER)
+	assert(ui.page=="order_offer" and ui.chapter.board.order_town==0)
 	DirAccess.remove_absolute(slot)
 	if render:
 		for frame in 12: await RenderingServer.frame_post_draw
