@@ -1018,6 +1018,14 @@ Run `godot --headless -s tests/work_orders.gd -- --integration` for six guest co
 
 The order also shows which other coach can collect the freight during the closing tour and charter. Red Bluff’s crew can pass those tongs to the Canyon Mail, while Cottonwood’s crew can meet the Orchard Flyer. **Tour** and **Charter** show the shortest estimated departures with that order, using your saved building plan or a balanced finish after your next project. Future orders and new connections can change the totals.
 
+A dash in parentheses means the current forecast cannot put the two together. A plus shows how many departures to add to meet that particular load. The coach name identifies the service you need.
+
+**Compare winter crews** with **W** on a work order after qualifying a crew. Choose **R** for Red Bluff, **O** for Cottonwood or **S** for Silver Bend. [Compare the two timetables](docs/order-pin.jpg) against leaving the order unsent. Each column shows the fewest trains that meet all selected crews on that timetable. A crew can share any eligible shipment. In this example only inviting Cottonwood to load Silver Bend’s work gloves will bring Cottonwood’s crew aboard. It takes 11 trains on the closing tour or 15 on the charter.
+
+If no crew can meet yet, look for a [second shipment](docs/order-winter.jpg) under each offer. Its train count includes both orders and the meeting. The two columns still show the first order alone. Open the corresponding workplace and send the suggested cargo before opening the ninth work. On the indicated tour or charter, pin the original shipment with **B** and its number. The crew earns its star when the shared train arrives.
+
+Press the numbered offer to drive just that order. **Esc** goes back without booking anything. **X** clears the town filters. The forecast uses the saved construction plan or a balanced finish and can change as you build.
+
 Across the same 384 comparisons, guest crews shortened six closing tours and local crews shortened 18 charters. The other comparisons tied for that schedule. A different train can still change which passengers meet or which mail routes you open.
 
 ### The closing tour

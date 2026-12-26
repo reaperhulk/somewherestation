@@ -138,21 +138,45 @@ func offer(ui,town: int):
 	ui.chapter.board.order_town = town
 	ui.open("order_offer")
 
-func estimate(c,town: int,other: int,guest: bool) -> Array:
+func preview(c,town: int,other: int,guest: bool,follow := -1,recipient := -1):
 	var v = preload("res://works_plan.gd").new().projected(c)
 	if guest: v.orders.returns[town] |= 1<<sent[town].size()
 	v.orders.sent[town].append(other)
 	var tour = v.tour.get_script().new()
 	tour.linked = v.tour.linked.duplicate()
 	tour.linked[town] += 1
+	if follow>=0:
+		v.orders.sent[follow].append(recipient)
+		tour.linked[follow] += 1
 	tour.prepare(v)
+	return tour
+
+func estimate(c,town: int,other: int,guest: bool) -> Array:
+	var tour = preview(c,town,other,guest)
 	var ordinary: int = tour.remaining([0,0])
 	tour.select_schedule(true)
 	return [ordinary,tour.remaining([0,0])]
 
 func forecast(c,town: int,other: int,guest: bool) -> String:
-	var route: String = c.tour.ABBR[meeting_line(c,town,other,guest)]
-	return "Meet "+route+"    •    Tour %d    •    Charter %d"%estimate(c,town,other,guest)
+	var t = preview(c,town,other,guest)
+	var planner = preload("res://tour_loads.gd").new()
+	var rank: int = sent[town].size()
+	var totals := []
+	var reachable := false
+	for charter in [false,true]:
+		t.select_schedule(charter)
+		planner.prepare(t)
+		var slot: int = t.queues[1].find_custom(func(item): return item[1]==town and item[2]==rank)
+		var offer: Array = planner.route(1<<slot,0,false)
+		var cost: int = t.remaining([0,0])
+		var text := ("Charter " if charter else "Tour ")+str(cost)
+		if offer:
+			reachable = true
+			if offer[0].size()>cost: text += " (+%d)"%(offer[0].size()-cost)
+		else: text += " (–)"
+		totals.append(text)
+	var route: String = t.ABBR[meeting_line(c,town,other,guest)]
+	return ("Meet "+route if reachable else "Needs "+route)+"    •    "+"    •    ".join(totals)
 
 func details(ui):
 	var c = ui.s.council
@@ -175,9 +199,13 @@ func details(ui):
 		ui.button(ui.sheet,"Send to "+c.NAMES[other]+"    /    "+reward,ui.chapter.board.choose.bind(ui,town,other),ui.RED if c.goal()==other else ui.GREEN)
 	if guests:
 		ui.label(ui.sheet,"Crew badges    /    Change the return load",18,ui.GREEN,true)
-		ui.copy("Meet the named coach to share freight. Estimated trains with "+("your saved plan." if c.sites else "a balanced plan."))
+		ui.copy("A dash means no meeting yet. (+) shows extra trains. Estimates use "+("your saved plan." if c.sites else "a balanced plan."))
 		for other in guests:
 			var line := corridor(c,town,other)
 			var title: String = "Invite "+c.NAMES[other]+"    /    "+terms(c,line,other,town)
 			ui.button(ui.sheet,title+"\n"+CUES[other]+"    •    "+forecast(c,town,other,true),ui.chapter.board.choose.bind(ui,town,other,true),ui.INK)
-	ui.button(ui.sheet,"Back to orders",ui.open.bind("work_orders"),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if c.built.size()<9 and c.first.seals:
+		ui.button(footer,"W    Compare winter crews",ui.chapter.board.order_crews.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Back to orders",ui.open.bind("work_orders"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

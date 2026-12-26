@@ -144,7 +144,32 @@ func ride(town: int,good: bool,offset := 1,guest := false):
 	if town==0 and good and not rank:
 		await capture("guest-loader" if guest else "order-choice")
 		assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
-	press(("Invite " if guest else "Send to ")+c.NAMES[other])
+	if guest and good and not rank:
+		var issued: Array = c.orders.sent.duplicate(true)
+		var day: int = s.day
+		case_key(KEY_W)
+		var view = ui.chapter.board.order_crews
+		assert(ui.page=="order_crews" and view.rows.size()==4)
+		assert(view.possible==1)
+		assert(view.rows.all(func(r): return r[3].begins_with("Then ")))
+		case_key(view.Loads.TOWN_KEYS[other])
+		assert(not view.wanted)
+		if town==0:
+			var paired = c.orders.preview(c,0,1,true,2,1)
+			paired.select_schedule(true)
+			var planner = preload("res://tour_loads.gd").new()
+			planner.prepare(paired)
+			var pair: Array = planner.route(0,2,false)
+			assert(view.rows[1][3].ends_with("Charter "+str(pair[0].size())))
+			assert(paired.replay(pair[0])==[9,9])
+		if town==0: await capture("order-winter")
+		var row: int = 1 if other<((town+2)%3) else 3
+		assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
+		case_key(KEY_ESCAPE)
+		assert(ui.page=="order_offer" and c.orders.sent==issued and s.day==day)
+		press("W    Compare")
+		case_key(KEY_1+row)
+	else: press(("Invite " if guest else "Send to ")+c.NAMES[other])
 	assert(game.driver)
 	var cab = game.driver
 	var shown := false
@@ -238,6 +263,19 @@ func timetable(s):
 	c.first.restore(c,[2,0,-1,4])
 	c.orders = c.orders.get_script().new()
 	c.orders.sent = [[],[0],[]]
+	c.orders.offer(ui,2)
+	case_key(KEY_W)
+	var study = ui.chapter.board.order_crews
+	case_key(KEY_O)
+	assert(study.wanted==2 and study.rows[2][1] and study.available(study.rows[2][2]))
+	assert(not study.available(study.current))
+	await capture("order-pin")
+	case_key(KEY_1)
+	assert(ui.page=="order_crews" and not game.driver)
+	case_key(KEY_X)
+	assert(not study.wanted)
+	case_key(KEY_ESCAPE)
+	ui.close()
 	var prediction: Array = c.orders.estimate(c,2,1,true)
 	assert(c.orders.sent[2].is_empty() and c.orders.returns[2]==0)
 	c.orders.sent[2].append(1)
