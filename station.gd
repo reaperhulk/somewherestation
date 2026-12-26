@@ -4667,7 +4667,16 @@ func street_view():
 	yaw = 0.0
 	update_view()
 
+var reunion_box
+
+func put_away_box():
+	if not reunion_box: return
+	reunion_box.free()
+	reunion_box = null
+	camera.attributes.dof_blur_near_distance = distance*.74
+
 func reset_view():
+	put_away_box()
 	stop_print_song()
 	desk.ride_map.stop_tour()
 	clear_dance()
@@ -5236,6 +5245,7 @@ func update_view():
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
 	camera.look_at(aim)
+	if reunion_box and not camera.global_transform.is_equal_approx(reunion_box.frame): put_away_box()
 	if wire_lamps: wire_lamps.fit(camera.position)
 	if night_office: night_office.fit_rail(camera.position)
 	if valley_far or homework[2] or coach_shot==1: fit_backdrop()
@@ -5270,7 +5280,7 @@ func update_view():
 		camera.set_cull_mask_value(Model.PRINT_LAYER,prints)
 	desk.guide.sync()
 	camera.attributes.dof_blur_far_distance = view_distance*1.15
-	camera.attributes.dof_blur_near_distance = view_distance*0.74
+	camera.attributes.dof_blur_near_distance = view_distance*(.42 if reunion_box else .74)
 	if street and street.cider_steam:
 		var plume := street.cider_steam
 		var near_stall := street_mode and porch<0 and camera.position.distance_squared_to(plume.global_position)<81

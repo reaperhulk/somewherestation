@@ -95,6 +95,7 @@ run_suite spring_bay "Spring bay" -- --integration
 run_suite bay_survey "Bay survey" -- --integration
 # Capture resource names if the intermittent shutdown leak recurs on CI.
 run_suite winter_visits "Winter visits" --verbose -- --integration
+run_suite reunion_box "Reunion box" -- --integration
 run_suite mule_team "Mule team" --verbose -- --integration
 run_suite home_guide "Home guide" -- --integration
 run_suite opening_pair "Opening pair" -- --integration

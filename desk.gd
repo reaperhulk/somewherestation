@@ -245,6 +245,7 @@ func build(station):
 	controls.add_child(gap)
 	ride_map.build(self,gap)
 	var dock := panel(controls,"142425f5",14)
+	dock.name = "StationDock"
 	var bottom := VBoxContainer.new()
 	dock.add_child(bottom)
 	bottom.add_theme_constant_override("separation",10)
@@ -909,6 +910,7 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	game.put_away_box()
 	if game.wagon_visit.car:
 		game.wagon_visit.clear()
 		game.reset_view()

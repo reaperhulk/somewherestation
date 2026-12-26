@@ -1664,6 +1664,13 @@ Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/m
 
 Each delivery leaves a permanent change in town. Open [Winter freight](docs/winter-visits-2.jpg) between jobs and click a visit, or press **7** for [Red Bluff’s snow fence](docs/winter-work-0.jpg), **8** for [Cottonwood’s school pantry](docs/winter-work-1.jpg) or **9** for [Silver Bend’s concert](docs/winter-work-2.jpg). **Return** takes you back to the freight board.
 
+**Wind-up railway.** Earn the [reunion crew](#bring-a-reunion-crew-to-the-winter-yard) and supply its town, in either order. Between jobs, visit that town and press **Tab**. Its three tinplate cars sit on the upper rail. Home’s cars sit below. Count the ivory diamonds to follow a wagon. **Space** winds the spring and trades one pair at a time. Press it again to rewind, **Tab** to put the case away or **Return** to reopen Winter freight.
+
+Watch the [Cottonwood cars before winding](docs/tin-before.jpg), [during the first exchange](docs/tin-trade.jpg) and [after all three pairs cross](docs/tin-1.jpg). Home gets three, two, one. [Red Bluff](docs/tin-0.jpg) keeps the original order. [Silver Bend](docs/tin-2.jpg) sends two, three, one. This demonstration leaves the real yard and workshop turn alone.
+
+Run `godot --headless -s tests/reunion_box.gd -- --integration` to check winding, rewinding and returning to the station. Use `godot --resolution 1280x720 -s tests/reunion_box.gd -- --integration --pictures` to inspect final wagon positions on the renderer. The 128 parts use two mesh batches with no shadow casters. Only the moving pair needs transform updates within each step. Putting the case away releases the model.
+
+
 The trim records which crew you assigned, even if you finished the delivery without using their workshop move. Red Bluff paints it rust red, Cottonwood green and Silver Bend blue. A round without a signature uses dark wood. A town with no workplaces can still receive its delivery. The gift stands on its own without granting a free workplace.
 
 Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/winter_visits.gd -- --integration --pictures --profile` to visit all three towns on Linux. With three workplaces per town, the additions reuse the existing three forge batches, four packing shed batches and four theatre batches. On software Vulkan the snow fence portrait took 28 camera draws across all three presets, plus 9 shadow draws on Eco and Balanced or 20 on Ultra. The concert took 25 camera draws plus 14 or 28 shadow draws respectively. These figures cover the full view. They do not predict Mac frame rates.

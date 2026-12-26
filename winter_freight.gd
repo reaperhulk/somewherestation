@@ -647,6 +647,16 @@ func team_key(g,code: int) -> bool:
 	var town := viewing(g)
 	if town<0: return false
 	var site = g.landmarks[town]
+	if g.reunion_box:
+		if code==KEY_TAB: visit(g.desk,town)
+		else: g.reunion_box.wind()
+		return true
+	if code==KEY_TAB and reunion and town==reunion[0]:
+		g.reunion_box = preload("res://reunion_box.gd").new()
+		g.add_child(g.reunion_box)
+		g.reunion_box.build(g,town)
+		g.camera.attributes.dof_blur_near_distance = g.distance*.42
+		return true
 	if not site.team: return false
 	var team = site.team
 	var close: bool = g.focus.is_equal_approx(team_view(site,town))
@@ -681,6 +691,7 @@ func visit(ui,town: int):
 	g.leave_porch()
 	g.reset_view()
 	g.fit_works()
+	fit_reunion(ui.s.council)
 	var site = g.landmarks[town]
 	g.focus = site.to_global(LOOK[town])
 	g.yaw = [.35,PI-.078,-.16][town]
@@ -689,6 +700,7 @@ func visit(ui,town: int):
 	if town==2: g.porch_music.begin(g,g.porch_music.BEND)
 	g.update_view()
 	ui.instruction.text = REWARDS[town]+"    •    Return    Winter freight"
+	if reunion and town==reunion[0]: ui.instruction.text = "Tab    Wind-up railway    •    Return    Winter freight"
 	if site.team: ui.instruction.text += "    /    Tab    Meet "+site.team.NAMES[town]
 
 func page(ui):
@@ -711,9 +723,11 @@ func page(ui):
 	else:
 		ui.copy("Choose who gets a new loading crew first. Sort all three sidings for each delivery. The first two towns will swap two wagons at a time on the last job.")
 		ui.copy("First town lends a spring relief coach and hosts the fire brigade. The first two earn an $8 express and carry mail both ways.")
+	fit_reunion(c)
 	for i in supplied:
 		var crew: int = c.builders[roster[supplied.find(i)]]
 		var signature: String = c.NAMES[crew]+" crew    •    Spring thank-you train" if crew>=0 else "Local workshop"
+		if reunion and i==reunion[0]: signature = "Wind-up railway    •    "+signature
 		if i not in c.built: signature = "Meet "+preload("res://mule_team.gd").NAMES[i]+"    •    "+signature
 		ui.button(ui.sheet,"%d    Visit "%(7+i)+c.NAMES[i]+"    /    "+REWARDS[i]+"    •    "+signature,visit.bind(ui,i),ui.GREEN)
 		ui.copy("Our siding is clear. Press R then T on the next delivery to call our teamsters." if i not in c.built and supplied.size()<3 else LETTERS[i])
