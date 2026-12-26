@@ -264,6 +264,18 @@ The first stop sends one unit, the second sends two and the third sends three. O
 
 Run `godot --headless -s tests/mesa_line.gd -- --integration` to check the 192 building orders, ride each extension, reload after collection and revisit the line after construction.
 
+#### Cable freight
+
+After the ninth work, open **Council → Works ledger → M**. Pick one of [three jobs](docs/cable-jobs.jpg) with **F**, **G** or **T**. First delivery teaches the route. Double loads fills the platforms. The traveling fair asks for stacks of mixed goods. The first stop sponsors the opening job, the second sponsors Double loads, and the third sponsors the fair. On a [two-stop railway](docs/cable-short.jpg) the first stop hosts the fair too.
+
+Click a platform or press its number to pick up the **top crate**, listed first on its card. Choose another platform with room. Each card shows the current order and the order wanted at the end. Match every card and leave the depot empty. The [first move at the fair](docs/cable-start.jpg) might be to put a crate aside at the depot, freeing the space underneath. A town with four works can hold a third crate. On a two-stop line the fair needs three spaces on every platform.
+
+Each [loaded crossing](docs/cable-move.jpg) between adjacent platforms costs one span. Empty travel is free. Take your time. **Best finish** includes spans spent so far. **H** selects a pickup and [points to a destination](docs/cable-hint.jpg) on a shortest remaining route. **Z** undoes a move. **X** starts over. **Space** finishes the current move. **Esc** finishes that move and saves the job. Use the same letter to [resume](docs/cable-resume.jpg) or discard the unfinished load from the High Mesa menu.
+
+Finishing earns **+$1** on future paid freight to the sponsor. A [gold run](docs/cable-gold.jpg) earns another dollar. [Records](docs/cable-record.jpg) survive replays and the bonuses appear under High Mesa on the receipt. A sponsor with two jobs can earn both premiums.
+
+Run `godot --headless -s tests/mesa_freight.gd -- --integration` for all 24 combinations of stop order and platform capacity across 192 building orders. The solver measures the minimum loaded distance by searching backward from the requested stacks. The integration test covers mouse and keyboard moves, undo, reloading, sightseeing line access and improved records.
+
 ### Peddler trains
 
 Open a second work in any town to let its traders charter one through train before each new opening. Check **Peddler runs** in [Plan nine works](docs/peddler-plan.jpg) to see how many chances each town has left under a proposed building order. Openings reset every town’s turn. Unused turns expire. Trade ends at the ninth work.

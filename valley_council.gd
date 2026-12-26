@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var cable := preload("res://mesa_freight.gd").new()
 var peddler := preload("res://peddler.gd").new()
 var workshop_load := []
 var first := preload("res://first_work.gd").new()

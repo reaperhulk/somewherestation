@@ -56,6 +56,7 @@ run_suite founders_shift "Founders shift" -- --integration
 run_suite shift_car "Shift car" -- --integration
 run_suite peddler "Peddler" -- --integration
 run_suite mesa_line "Mesa line" -- --integration
+run_suite mesa_freight "Mesa freight" -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite home_guide "Home guide" -- --integration
 run_suite six_starts "Six starts" -- --integration

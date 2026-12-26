@@ -388,6 +388,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var extra := 6-council.markets.best.count(0)
 		tickets += extra
 		if extra and receipt!=null: receipt["Market days"] = extra
+	if district.pledge<0 and album.selected<0 and freight in range(3) and council.cable.pay[freight]:
+		tickets += council.cable.pay[freight]
+		if receipt!=null: receipt["High Mesa"] = council.cable.pay[freight]
 	if district.pledge<0 and album.selected<0 and freight>=0 and council.markets.week.partners:
 		var bonus := council.markets.week.fee(freight)
 		tickets += bonus
@@ -826,6 +829,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.first.active(council):
 			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last,council.first.seals])
 		if council.yard.host>=0: data.set_value("station","transfer_yard",[council.yard.host,council.yard.origin])
+		if council.cable.job>=0 or council.cable.best.max(): data.set_value("station","mesa_freight",council.cable.pack())
 		if council.peddler.used or council.peddler.collected: data.set_value("station","peddler",[council.built.size(),council.peddler.used,council.peddler.collected])
 		if council.shift.ticket>=0: data.set_value("station","founders_shift",[council.built.size(),council.shift.ticket,council.shift.step])
 		if council.sites: data.set_value("station","works_plan",council.sites)
@@ -1249,6 +1253,7 @@ func try_restore(path: String) -> int:
 	var contract = data.get_value("station","home_contract",-1)
 	council.Contract.restore(council,contract)
 	council.peddler.restore(council,data.get_value("station","peddler",[]))
+	council.cable.restore(council,data.get_value("station","mesa_freight",[]))
 	council.shift.restore(council,data.get_value("station","founders_shift",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))

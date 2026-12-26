@@ -11,6 +11,7 @@ const Car = preload("res://transfer_car.gd")
 var stops := []
 var cart := Car.new()
 var cargo
+var yard
 var trip := -1
 var clock := 0.
 var duration := 0.
@@ -141,18 +142,45 @@ func halt(p: Vector3,town: int):
 
 func page(ui):
 	var c = ui.s.council
+	ui.sheet.add_theme_constant_override("separation",5)
 	ui.heading("High Mesa    /    Silver Bend")
-	ui.copy("A town’s second work adds a stop at the end of this line. Collect one supply at the first stop, two at the second or three at the third. Choose one run between openings.").custom_minimum_size.x = 655
+	if c.built.size()<9: ui.copy("A town’s second work adds a stop at the end of this line. Collect one supply at the first stop, two at the second or three at the third. Choose one run between openings.").custom_minimum_size.x = 655
 	var free: bool = c.built.size()<9 and not c.peddler.collected
 	if free: ui.label(ui.sheet,c.name_for(c.goal())+" needs    /    "+c.quantities(c.missing(c.goal())),17,ui.INK,true)
-	else: ui.copy("The car is free for sightseeing." if c.built.size()==9 else "Load delivered. Sightseeing is free until the next work opens.")
+	else: ui.copy("Ride for free or work a freight job below." if c.built.size()==9 else "Load delivered. Sightseeing is free until the next work opens.")
 	for i in stops.size():
 		var town: int = stops[i]
 		var gain := [0,0,0]
 		gain[town] = i+1
 		var title: String = "%d    "%(i+1)+NAMES[town]+"    /    "+c.NAMES[town]+"    •    "+("+"+c.quantities(gain) if free else "Ride")
 		ui.button(ui.sheet,title,take_car.bind(ui,i),ui.GREEN)
+	if c.built.size()==9:
+		var f = c.cable
+		ui.copy("Cable freight    /    Every gap crossed with a crate costs one span. Empty trips are free. Four works add a third space. Earn +$1 on the sponsor’s freight, plus $1 for gold.").custom_minimum_size.x = 655
+		var bonuses := []
+		for town in stops: bonuses.append(c.NAMES[town]+" +$%d"%f.pay[town])
+		ui.label(ui.sheet,"Freight    /    "+"    •    ".join(bonuses),16,ui.GREEN,true)
+		for i in 3:
+			var name: String = ["F","G","T"][i]+"    "+f.TITLES[i]+"    /    "+c.NAMES[stops[i%stops.size()]]
+			if f.best[i]: name += "    •    Best %d spans"%f.best[i]
+			if f.job==i: name += "    •    Resume"
+			ui.button(ui.sheet,name,freight.bind(ui,i),ui.RED if f.job==i or (f.job<0 and f.best.find(0)==i) else ui.INK).disabled = f.job>=0 and f.job!=i
+		if f.job>=0: ui.button(ui.sheet,"X    Discard unfinished load",release_job.bind(ui),ui.INK)
 	ui.button(ui.sheet,"Esc    "+("Peddler trains" if back=="peddler" else "Works ledger"),ui.open.bind(back),ui.INK)
+
+func freight(ui,i: int):
+	var c = ui.s.council
+	if c.built.size()!=9 or ui.page!="mesa_line" or i not in range(3) or c.cable.job not in [-1,i] or yard: return
+	preload("res://mesa_yard.gd").new().build(ui,i)
+
+func release_job(ui):
+	var f = ui.s.council.cable
+	if ui.page!="mesa_line" or f.job<0: return
+	f.job = -1
+	f.reset()
+	f.distance.clear()
+	ui.game.store_progress()
+	ui.open("mesa_line")
 
 func open(ui):
 	back = ui.page

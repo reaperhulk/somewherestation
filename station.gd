@@ -2106,6 +2106,10 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.keycode==KEY_F11 and event.pressed and not event.echo:
 		display.toggle(self)
 		return
+	if mesa_line and mesa_line.yard:
+		if event is InputEventMouseButton: mesa_line.yard.click(event)
+		if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed: mesa_line.yard.key(event.keycode)
+		return
 	if mesa_line and mesa_line.trip>=0:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE: mesa_line.arrive(self)
 		return
@@ -2491,6 +2495,8 @@ func _unhandled_input(event):
 			return
 		if desk.page=="mesa_line" and mesa_line:
 			if event.keycode==KEY_ESCAPE: desk.open(mesa_line.back)
+			elif not event.alt_pressed and event.keycode in [KEY_F,KEY_G,KEY_T]: mesa_line.freight(desk,[KEY_F,KEY_G,KEY_T].find(event.keycode))
+			elif not event.alt_pressed and event.keycode==KEY_X: mesa_line.release_job(desk)
 			elif not event.alt_pressed: mesa_line.take_car(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="peddler" and not event.alt_pressed and not event.is_command_or_control_pressed():
@@ -4875,6 +4881,9 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if mesa_line and mesa_line.yard:
+		mesa_line.yard.advance(delta)
+		return
 	if mesa_line and mesa_line.trip>=0:
 		mesa_line.advance(self,delta)
 		return
