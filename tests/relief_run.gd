@@ -80,6 +80,8 @@ func run():
 		elif step<7: assert(loaded.council.plans.links==7 and loaded.council.plans.stage_hub==orders.back().town)
 		elif step<9: assert(loaded.stamps==[1,1,1])
 		else: assert(loaded.council.plans.double_stage and loaded.council.plans.linked(a,1-a))
+		if render:
+			while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 		game.free()
 		await process_frame
 	DirAccess.remove_absolute(slot)
