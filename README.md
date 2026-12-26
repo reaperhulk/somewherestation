@@ -265,6 +265,16 @@ The [home preview](docs/delivery-plan.jpg) starts with the selected delivery on 
 
 After founding, open **Shift 5**, choose a destination and press **Return** to [drive the delivery](docs/delivery-train.jpg). A different departure clears any remaining morning tickets. A closed route shows what needs to open first. After the night train, use Town plans and select the freight partner to visit the post clock journal.
 
+#### Win the clock before the night train
+
+Keep using **Shift 5** from Town projects. When the car is empty, [Collect](docs/clock-collect.jpg) shows the reply from each town you supplied. Choose a pickup with **1** or **2** and press **Return**. Red Bluff loads iron on its local, Cottonwood loads apples on the Valley Limited or Orchard Flyer, and Silver Bend sends crew on its local. If a route is closed the ticket says what opens it.
+
+With a full car, [Deliver](docs/clock-decide.jpg) marks which train would win the clock. Your saved morning departure takes priority, followed by an open route to the pinned town or a town with one visit. You can still switch destinations. A free reload skips collection.
+
+Once a town wins, **Shift 5** opens its [clock letter](docs/clock-awarded.jpg). Press **Return** to visit the new clock in [Red Bluff](docs/clock-before-night-0.jpg), [Cottonwood](docs/clock-before-night-1.jpg) or [Silver Bend](docs/clock-before-night-2.jpg). The clock appears immediately and keeps the freight partner’s colors.
+
+Run `godot --headless -s tests/clock_delivery.gd -- --integration` to check all three winners, saving and the first delivery forecasts. Add `--pictures` after `--integration` and replace `--headless` with `--audio-driver Dummy --resolution 1280x720` on a Vulkan display to see the early towns.
+
 Run `godot --headless -s tests/return_car.gd -- --integration` to check all three loads, braking, a missed stop and removal at the depot.
 
 Run `godot --headless -s tests/freight_offer.gd -- --integration` to check direct orders, split deliveries and roadside offers at the four opening station levels. The driving test saves between the two pickups and checks the contract after the second stop.

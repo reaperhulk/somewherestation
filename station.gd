@@ -1514,7 +1514,7 @@ func order_at_site() -> bool:
 
 func build_exchange_clock():
 	var p = service.council.plans
-	if p.host<0 or service.level<4: return
+	if p.host<0: return
 	if not exchange_clock:
 		exchange_clock = preload("res://exchange_clock.gd").new()
 		exchange_clock.build(p.host,p.partner)
@@ -1964,6 +1964,7 @@ func fit_colours():
 func refresh():
 	if wagon_visit.car: wagon_visit.clear()
 	if not moving:
+		if service.council.plans.host>=0 and not exchange_clock: build_exchange_clock()
 		if service.council.winter.supplied: fit_works()
 		fit_cisterns()
 		fit_stage_stop()

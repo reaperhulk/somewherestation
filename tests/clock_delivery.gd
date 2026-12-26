@@ -1,7 +1,17 @@
 extends "res://tests/early_services.gd"
 
+func press_return():
+	await process_frame
+	var action = root.gui_get_focus_owner()
+	assert(action is Button and action.text.begins_with("Return    "))
+	for down in [true,false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ENTER
+		event.pressed = down
+		root.push_input(event)
+
 func run():
-	for partner in ([2] if render else [2,1,0]):
+	for partner in [2,1,0]:
 		var s = start()
 		var c = s.council
 		c.plans.focus = partner
@@ -47,28 +57,62 @@ func run():
 				ui.close()
 				assert(c.pack()==before and c.plans.loaded and c.morning.is_empty())
 		var home: int = (partner+2)%3
+		var slot_index := int(partner!=1)
 		ui.chapter.offer_button.pressed.emit()
-		case_key(KEY_2)
+		case_key(KEY_1+slot_index)
 		case_key(KEY_3+home)
 		var result = guide.rehearsal(s)
 		if partner==2: await capture("delivery-plan")
 		press("Confirm permanent home")
 		game.refresh()
-		var run_line: int = c.plans.UNLOAD[partner][1]
+		var run_line: int = c.plans.UNLOAD[partner][slot_index]
 		assert(c.morning==[run_line] and reload_game(s).council.morning==[run_line])
 		assert(ui.chapter.offer_button.visible)
 		case_key(KEY_5,true)
-		assert(delivery.choice==1)
+		assert(delivery.choice==slot_index)
 		case_key(KEY_1)
 		case_key(KEY_ESCAPE)
 		assert(c.morning==[run_line] and not game.driver)
 		case_key(KEY_5,true)
 		if partner==2: await capture("delivery-train")
-		case_key(KEY_ENTER)
+		await press_return()
 		assert(game.driver)
 		finish(run_line)
 		assert(c.stock==result.stock and c.plans.visits==result.plans.visits)
-		assert(not c.plans.loaded and not ui.chapter.offer_button.visible)
+		assert(not c.plans.loaded and "Collect" in ui.chapter.offer_button.text)
+		assert(not game.exchange_clock)
+		case_key(KEY_5,true)
+		assert(ui.page=="clock_delivery")
+		case_key(KEY_2)
+		assert(delivery.choice==int(partner==1))
+		case_key(KEY_1)
+		if partner==1: await capture("clock-collect")
+		await press_return()
+		assert(game.driver)
+		finish(c.plans.LOAD[partner][0])
+		assert(c.plans.loaded and reload_game(s).council.plans.loaded)
+		assert("Deliver" in ui.chapter.offer_button.text)
+		case_key(KEY_5,true)
+		assert(delivery.choice==slot_index)
+		var winner: int = c.plans.destination(run_line)
+		if partner==2: await capture("clock-decide")
+		await press_return()
+		assert(game.driver)
+		finish(run_line)
+		assert(c.plans.host==winner and game.exchange_clock.location==winner)
+		assert(s.level==2 and "Clock letter" in ui.chapter.offer_button.text)
+		case_key(KEY_5,true)
+		if partner==2: await capture("clock-awarded")
+		await press_return()
+		assert(game.post_portrait() and ui.page=="")
+		ui.hide()
+		await capture("clock-before-night-%d"%winner)
+		ui.show()
+		game.exchange_clock.free()
+		game.exchange_clock = null
+		assert(reload_game(s).council.plans.host==winner)
+		game.refresh()
+		assert(game.exchange_clock and game.exchange_clock.location==winner)
 		game.free()
 		await process_frame
 	DirAccess.remove_absolute(slot)

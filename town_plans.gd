@@ -410,8 +410,7 @@ func journal(ui):
 		ui.copy(REPLIES[partner][host]+" The clock gives "+c.NAMES[host]+" a free wagon pull on every winter job.")
 		ui.copy("On the closing tour, "+c.NAMES[line]+" takes the single stops for "+c.NAMES[partner]+" and "+c.NAMES[host]+". Booked work orders keep their routes.")
 		var time := "    /    %d o’clock"%(12-c.clocks.left[host]) if c.clocks.active>=0 or c.clocks.awards else ""
-		if ui.s.level<4: ui.copy("Install the station lamps to see the clock in "+c.NAMES[host]+".")
-		else: ui.button(ui.sheet,"See the clock in "+c.NAMES[host]+time,visit.bind(ui))
+		ui.button(ui.sheet,"See the clock in "+c.NAMES[host]+time,visit.bind(ui))
 	else:
 		ui.sheet.add_theme_constant_override("separation",4)
 		ui.copy("Deliver twice before work nine. The winner gets a free wagon pull each winter job and pairs its locals with "+c.NAMES[partner]+" on the tour.")

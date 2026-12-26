@@ -463,11 +463,17 @@ func sync():
 		ui.instruction.text = "Missed a flag    •    Rescue the order before departure"
 	band.visible = s.stamps[2]>0 and not s.concert and not ui.game.porch_music.unavailable(ui.game)
 	var c = s.council
-	var loaded := offer.delivery.available(s)
-	if loaded:
+	var clock := offer.delivery.available(s)
+	if clock:
 		offer_button.show()
 		offer_button.text = "Deliver\nShift 5"
-		offer_button.tooltip_text = "Compare destinations for "+c.plans.GOODS[partner]+" and plan the first delivery."
+		offer_button.tooltip_text = "Compare destinations for "+c.plans.GOODS[partner]+" and plan a delivery."
+		if c.plans.host>=0:
+			offer_button.text = "Clock letter\nShift 5"
+			offer_button.tooltip_text = "Visit the post clock in "+c.NAMES[c.plans.host]
+		elif not c.plans.loaded:
+			offer_button.text = "Collect\nShift 5"
+			offer_button.tooltip_text = "Collect "+c.plans.GOODS[partner]+" for the post clock."
 	if c.morning and board.Early.active(s) and not board.Early.blocked(s,c.morning.front()):
 		var line: int = c.morning.front()
 		keys = [board.Early.ticket(s,line),-1]
@@ -507,7 +513,7 @@ func sync():
 		if "free clock reload" in trains[i].text:
 			trains[i].tooltip_text += "\nSign either town in Town plans. Your first clock delivery to the other town reloads the spare bay."
 		shunts[i].visible = not (i==1 and pinned>=0) and s.siding.open(s) and s.siding.reachable(key%3)
-	if loaded: return
+	if clock: return
 	offer.collect(self)
 	offer_button.visible = not offer.options.is_empty()
 	offer_button.text = "Return load\nShift 5" if partner>=0 else "Free partner\nShift 5"
