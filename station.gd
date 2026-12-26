@@ -1423,6 +1423,7 @@ func build_landmarks():
 		mesa_line = MesaLine.new()
 		add_child(mesa_line)
 		mesa_line.build(order)
+	if mesa_line: mesa_line.decorate(service.council.connections)
 	build_night_office()
 	build_exchange_clock()
 	for i in 3:
@@ -1800,6 +1801,7 @@ func fit_colours():
 	colours.set_record(c)
 
 func refresh():
+	if mesa_line: mesa_line.decorate(service.council.connections)
 	fit_colours()
 	if not moving and (market_car or service.council.markets.job>=0): park_market()
 	if not moving and (transfer_car or service.council.yard.origin>=0):
@@ -2111,7 +2113,9 @@ func _unhandled_input(event):
 		if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed: mesa_line.yard.key(event.keycode)
 		return
 	if mesa_line and mesa_line.trip>=0:
-		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE: mesa_line.arrive(self)
+		if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
+			if event.keycode==KEY_ESCAPE: mesa_line.arrive(self)
+			elif event.keycode==KEY_SPACE and mesa_line.passenger: mesa_line.paused = not mesa_line.paused
 		return
 	if site_work:
 		site_work.handle(event)

@@ -20,6 +20,35 @@ var caption: Button
 var back := ""
 var view := []
 var loaded := false
+var porches: Node3D
+var passenger := false
+var paused := false
+var dwell := 1.5
+
+func decorate(shifts):
+	var n := mini(3,shifts.number-1+int(shifts.history.size()==8))
+	if n==(porches.count if porches else 0): return
+	if porches:
+		porches.free()
+		porches = null
+	if n:
+		porches = preload("res://mesa_porches.gd").new()
+		add_child(porches)
+		porches.build(stops,STEP,n)
+
+func rider(town: int,party: bool):
+	cargo.hands(Vector3(.076,0,.036),[0,1,3][town])
+	var p := Vector3(.045,0,.236)
+	if party:
+		for tier in [[.055,.257,"f2c375"],[.113,.27,IVORY],[.16,.182,"cc7a40"],[.213,.194,IVORY]]:
+			cargo.part(p+Vector3.UP*tier[0],Vector3(tier[1],.031 if tier[2]==IVORY else .09,tier[1]),tier[2],Vector3.ZERO,1)
+		for x in [-.05,0,.05]: cargo.part(p+Vector3(x,.245,0),Vector3.ONE*.052,"b82e20",Vector3.ZERO,2)
+	else:
+		cargo.part(p+Vector3.UP*.119,Vector3(.385,.238,.132),PAINT[town])
+		for x in [-.12,.12]:
+			cargo.part(p+Vector3(x,.12,0),Vector3(.036,.25,.142),"dea163")
+			cargo.part(p+Vector3(x,.155,.079),Vector3(.058,.044,.013),BRASS)
+		cargo.part(p+Vector3.UP*.267,Vector3(.121,.058,.037),WOOD)
 
 static func itinerary(sites: Array) -> Array:
 	var seen := [0,0,0]
@@ -153,6 +182,8 @@ func page(ui):
 		var gain := [0,0,0]
 		gain[town] = i+1
 		var title: String = "%d    "%(i+1)+NAMES[town]+"    /    "+c.NAMES[town]+"    •    "+("+"+c.quantities(gain) if free else "Ride")
+		if c.connections.fee(town):
+			title += "    •    Passengers +$%d"%c.connections.fee(town)
 		ui.button(ui.sheet,title,take_car.bind(ui,i),ui.GREEN).name = "MesaStop%d"%i
 	if c.built.size()==9:
 		var f = c.cable
@@ -211,10 +242,15 @@ func take_car(ui,i: int):
 	caption.offset_bottom = -24
 	cargo = Car.new()
 	cart.add_child(cargo)
-	match town:
-		0: cargo.billet(Vector3.ZERO)
-		1: cargo.harvest(Vector3.ZERO,i)
-		2: cargo.hands(Vector3.ZERO,2)
+	var premium: int = ui.s.council.connections.fee(town)
+	passenger = premium>0
+	dwell = 3.6 if passenger else 1.5
+	if passenger: rider(town,premium==2)
+	else:
+		match town:
+			0: cargo.billet(Vector3.ZERO)
+			1: cargo.harvest(Vector3.ZERO,i)
+			2: cargo.hands(Vector3.ZERO,2)
 	cargo.scale = Vector3.ONE*.83
 	cargo.position = Vector3(.236,.303,0)
 	cargo.finish(true)
@@ -223,15 +259,15 @@ func take_car(ui,i: int):
 	advance(g,0.)
 
 func advance(g,delta: float):
-	clock += delta
-	if clock>=duration*2.+1.5:
+	if not paused: clock += delta
+	if clock>=duration*2.+dwell:
 		arrive(g)
 		return
 	if not loaded and clock>=duration+.6:
 		loaded = true
 
 		g.desk_sound(preload("res://audio/clack.wav"))
-	var t := smoothstep(0.,duration,clock)-smoothstep(duration+1.5,duration*2.+1.5,clock)
+	var t := smoothstep(0.,duration,clock)-smoothstep(duration+dwell,duration*2.+dwell,clock)
 	cart.position.x = STEP*(trip+1)*t
 	# Wait on the platform, move over the rail while parked, then
 	# ride the deck. Express the waiting position in the car's frame.
@@ -242,6 +278,14 @@ func advance(g,delta: float):
 	g.distance = 4.85
 	g.pitch = .38
 	g.yaw = .16-.49*t
+	if passenger:
+		var hold := smoothstep(duration-.86,duration+.24,clock)*(1.-smoothstep(duration+dwell-.67,duration+dwell+.41,clock))
+		g.focus += Vector3(-.226,.055,-.217)*hold
+		g.yaw += .206*hold
+		g.pitch -= .122*hold
+		g.distance += .17*hold
+		porches.wave(trip,minf(clock-duration+.41,duration+dwell-clock+.15))
+		caption.text = NAMES[stops[trip]]+"    /    Space    "+("Resume" if paused else "Pause")+"    •    Esc    Finish"
 	g.update_view()
 
 func arrive(g):
@@ -259,6 +303,9 @@ func arrive(g):
 	g.yaw = view[2]
 	g.pitch = view[3]
 	g.follow = view[4]
+	if passenger: porches.wave(trip,0.)
+	paused = false
+	passenger = false
 	trip = -1
 	loaded = false
 	cart.position.x = 0.

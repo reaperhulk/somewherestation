@@ -298,6 +298,12 @@ Each train takes the front ticket from one [passenger queue and one freight queu
 
 Each of the first three shifts earns a [letter and a permanent $1 passenger fare increase](docs/connection-gold.jpg) for its sponsor, in stop order. On a two-stop line the first town sponsors shifts one and three. Gold requires the highest possible total for that deal. You keep the fare increase even if you miss gold.
 
+**Visit a finished stop.** Open **A → M** and choose a numbered ride with a passenger premium. Each shift brings its letter to life at the sponsoring stop. Look for the [smith and portrait camera](docs/mesa-host-0.jpg), the [picker’s lattice pie](docs/mesa-host-1.jpg) or the [stage crown and costume trunk](docs/mesa-host-2.jpg). A painted wooden host waves as the passenger boards. On a two-stop railway the third shift brings [cake for the crew](docs/mesa-cake.jpg) to the first stop.
+
+Press **Space** to pause or resume a passenger ride and **Esc** to return to the timetable. These visits are free and leave the day and cargo unchanged. The scenes follow the saved shifts, so existing railways receive all the stops they have earned.
+
+For close-ups and rendering counters on Linux, run `godot --audio-driver Dummy --resolution 1280x720 -s tests/mesa_porches.gd -- --integration --pictures` on a Vulkan display. At Iron Gap, batching by stop reduced the extra visible geometry from 4,872 to 1,492 triangles with five additional draws on all three presets. With all three rewards earned, the scene added 848 shadow primitives on Eco and Balanced and 1,696 on Ultra. These are Linux software Vulkan counters from the same paused ride with platform rewards hidden and shown. They do not predict Mac frame rates.
+
 Run `godot --headless -s tests/mesa_connections.gd -- --integration` for 576 timetables across 192 building orders, an independent check of optimal fares for each of the twelve stop orders and a playthrough with manual driving, crew service and reloads.
 
 

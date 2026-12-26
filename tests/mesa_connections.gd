@@ -110,9 +110,15 @@ func run():
 			if not game.driver and not game.moving and not c.dispatcher.banner: break
 			game._process(.06)
 		assert(m.history.size()==8 and m.gold==i+1 and ui.page=="mesa_connections")
+		assert(game.mesa_line.porches.count==i+1)
 		if not i: await shot("connection-gold")
 		var saved = reload_game(s)
 		assert(saved.council.connections.pack()==m.pack())
+		var rebuilt = game.MesaLine.new()
+		rebuilt.build(game.mesa_line.stops)
+		rebuilt.decorate(saved.council.connections)
+		assert(rebuilt.porches.count==i+1)
+		rebuilt.free()
 		var receipt := {}
 		saved.pair_quote(m.sponsor(),m.sponsor(),receipt)
 		assert(receipt.get("Mesa passengers",0)==1)
