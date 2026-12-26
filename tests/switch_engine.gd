@@ -49,6 +49,27 @@ func survey():
 	print("Free pulls ",moves," opening savings ",saved," of ",starts," max ",highest)
 	assert(starts==3456 and moves==6598 and saved==1532 and highest==4)
 
+func pull_gesture(board,from: int,to: int):
+	var pixel: Vector2 = board.global_position+Vector2(234,46)
+	var start := pixel+Vector2(80*int(board.cards[from][1]),51*int(board.cards[from][0]))
+	var end := pixel+Vector2(80*int(board.cards[to][1]),51*int(board.cards[to][0]))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = start
+	click.pressed = true
+	click.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(click,true)
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.position = end
+	drag.relative = end-start
+	root.push_input(drag,true)
+	click = click.duplicate()
+	click.pressed = false
+	click.button_mask = 0
+	click.position = end
+	root.push_input(click,true)
+
 func run():
 	if not render: survey()
 	game = preload("res://station.tscn").instantiate()
@@ -77,8 +98,14 @@ func run():
 	assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
 	case_key(KEY_W)
 	assert(ui.page=="switch_engine")
-	case_key(KEY_6)
 	var board = ui.sheet.get_node("SwitchEngine")
+	await process_frame
+	await process_frame
+	await process_frame
+	pull_gesture(board,5,0)
+	assert(board.town<0 and w.pack()==old)
+	pull_gesture(board,5,3)
+	assert(board.town==1 and board.slot==2)
 	assert(w.distances[board.at]==3 and w.pack()==old)
 	await capture("engine-pull")
 	assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)

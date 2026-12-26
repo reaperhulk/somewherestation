@@ -7,10 +7,49 @@ var forecast: Label
 var tip: Label
 var next := -1
 var guide
+var held_wagon := -1
+
+func hit(p: Vector2) -> int:
+	var row := floori((p.y-29)/51.)
+	var index := floori((p.x-196)/80.)
+	if row not in range(3) or index not in range(yard.sizes[row]): return -1
+	if p.y-29-row*51>44 or p.x-196-index*80>76: return -1
+	return yard.offsets[row]+index
+
+func grippable(column: int,row: int,index: int) -> bool:
+	return column==0 and not cards[yard.offsets[row]+index][2].disabled
+
+func highlighted(column: int,row: int,index: int) -> bool:
+	if held_wagon>=0:
+		return column==0 and row==cards[held_wagon][0] and index in [0,cards[held_wagon][1]]
+	return next<0 and row==town and index==(slot if not column else 0)
+
+func cancel_pull():
+	held_wagon = -1
+	mouse_default_cursor_shape = CURSOR_ARROW
+	queue_redraw()
+
+func _gui_input(event):
+	if event is InputEventMouseMotion:
+		var index := hit(event.position)
+		mouse_default_cursor_shape = CURSOR_DRAG if held_wagon>=0 or (index>=0 and not cards[index][2].disabled) else CURSOR_ARROW
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		var index := hit(event.position)
+		if event.pressed:
+			if index<0 or cards[index][2].disabled: return
+			held_wagon = index
+			queue_redraw()
+		elif held_wagon>=0:
+			var pick := held_wagon
+			cancel_pull()
+			if index==pick or index==yard.offsets[cards[pick][0]]: select(pick)
+		accept_event()
 
 
 func show_yard(desk):
 	name = "SwitchEngine"
+	desk.get_window().focus_exited.connect(cancel_pull)
+	right_title = "After this move"
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
@@ -42,7 +81,7 @@ func show_yard(desk):
 			b.custom_minimum_size.x = 146
 			b.disabled = yard.pull_preview(c,i,k).is_empty()
 			cards.append([i,k,b])
-	status = ui.label(ui.sheet,"Pick a wagon by number to preview it at the front. The other wagons keep their order.",16,ui.GREEN,true)
+	status = ui.label(ui.sheet,"Click a marked wagon or drag it to the front on the left. Press Return to confirm.",16,ui.GREEN,true)
 	forecast = ui.label(ui.sheet,"",16,ui.RED,true)
 	tip = ui.label(ui.sheet,"",16,ui.INK)
 	forecast.hide()
@@ -111,6 +150,7 @@ func confirm():
 	ui.open("winter")
 
 func input_key(code: int):
+	cancel_pull()
 	if code==KEY_H: advise()
 	elif code==KEY_ESCAPE: ui.open("winter")
 	elif code in range(KEY_1,KEY_9+1): select(code-KEY_1)

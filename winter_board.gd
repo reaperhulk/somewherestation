@@ -21,10 +21,24 @@ var passengers: Button
 var hold: Button
 var actions := []
 var prediction := {}
+var gesture
 var right_title := "After your plan"
+
+func cancel_drag():
+	if gesture and gesture.source>=0: gesture.reset(self)
+
+func _gui_input(event):
+	if gesture: gesture.input(self,event)
 
 func setup(desk):
 	name = "WinterBoard"
+	gesture = preload("res://yard_drag.gd").new()
+	mouse_exited.connect(func():
+		if gesture.source<0 and gesture.hover>=0:
+			gesture.hover = -1
+			mouse_default_cursor_shape = CURSOR_ARROW
+			queue_redraw())
+	desk.get_window().focus_exited.connect(cancel_drag)
 	ui = desk
 	c = ui.s.council
 	yard = c.winter
@@ -35,7 +49,7 @@ func setup(desk):
 	if yard.supplied.size()==2:
 		var express: int = c.orders.corridor(c,yard.supplied[0],yard.supplied[1])
 		rule = c.NAMES[express]+" swaps the first two on each siding."
-	ui.copy("Match every wagon to its row. Locals send the left wagon to the back. Through trains swap the left wagons. "+rule)
+	ui.copy("Match each wagon to its row. Drag a lead wagon on the right to another row to swap, or to its own rear to rotate. "+rule)
 	custom_minimum_size = Vector2(856,181)
 	ui.sheet.add_child(self)
 	status = ui.label(ui.sheet,"",17,ui.GREEN,true)
@@ -100,6 +114,7 @@ func depart():
 	if yard.plan: ui.chapter.board.choose(ui,yard.plan.front())
 
 func key(code: int):
+	gesture.reset(self)
 	if code==KEY_W:
 		if engine.visible and not engine.disabled: ui.open("switch_engine")
 		return
@@ -135,6 +150,8 @@ func key(code: int):
 			line = yard.economical(at)
 			var price: int = yard.prices[at]
 			schedule.text = "Use S on "+c.NAMES[yard.siding]+" locals    •    %d moves in %d trains from here    •    Excludes earned shunts"%[price%yard.TRAIN,price/yard.TRAIN]
+		gesture.indicated = line
+		queue_redraw()
 		hint.text = "Try "+str(1+line)+suffix
 		return
 	elif code in range(KEY_1,KEY_7) and not buttons[code-KEY_1].disabled:
@@ -233,22 +250,49 @@ func refresh():
 			else: schedule.text += "    •    Two gold stops on a through train earn a free shunt"
 	queue_redraw()
 
+func grippable(column: int,row: int,index: int) -> bool:
+	return column==1 and index==0 and gesture!=null and gesture.can_start(self,row) and not gesture.preview
+
+func highlighted(column: int,row: int,index: int) -> bool:
+	return gesture!=null and (column==1 or not gesture.preview.is_empty()) and gesture.highlight(self,row,index)
+
+func wagon(font: Font,p: Vector2,cargo: int,matched: bool,lit: bool,handle: bool):
+	var paint: Color = PAINT[cargo]
+	var brass := Color("f3be61")
+	# Baked-in highlights keep small painted bodies readable at 720p.
+	draw_rect(Rect2(p+Vector2(0,31),Vector2(76,5)),INK)
+	for axle in [14,62]:
+		draw_circle(p+Vector2(axle,36),6,INK)
+		draw_circle(p+Vector2(axle,36),3,Color("98734a"))
+		draw_circle(p+Vector2(axle,36),1.5,CREAM)
+	draw_rect(Rect2(p,Vector2(76,32)),paint)
+	draw_rect(Rect2(p,Vector2(76,3)),paint.lightened(.27))
+	for x in [3,71]:
+		draw_rect(Rect2(p+Vector2(x,4),Vector2(2,25)),paint.darkened(.24))
+	if matched: draw_rect(Rect2(p+Vector2(7,26),Vector2(62,3)),brass)
+	if handle:
+		for y in [10,15,20]: draw_circle(p+Vector2(4,y),1.4,CREAM)
+	if lit: draw_rect(Rect2(p-Vector2.ONE,Vector2(78,34)),brass,false,3)
+	draw_string(font,p+Vector2(0,20),yard.LOADS[yard.job][cargo],HORIZONTAL_ALIGNMENT_CENTER,76,14,CREAM)
+
 func _draw():
 	var font := get_theme_default_font()
+	var comparing: bool = gesture!=null and not gesture.preview.is_empty()
+	var titles := ["Before this move","Release to add"] if comparing else ["On the sidings",right_title]
 	for col in 2:
 		var x := 196+col*334
-		draw_string(ui.title_font,Vector2(x,19),["On the sidings",right_title][col],HORIZONTAL_ALIGNMENT_LEFT,310,18,INK)
+		draw_string(ui.title_font,Vector2(x,19),titles[col],HORIZONTAL_ALIGNMENT_LEFT,310,18,INK)
 		var state: Array = at if col else yard.tracks
+		if comparing: state = gesture.preview if col else at
 		for town in 3:
 			var y := 29+town*51
 			if col==0:
 				draw_string(ui.title_font,Vector2(0,y+17),c.NAMES[town],HORIZONTAL_ALIGNMENT_LEFT,188,17,PAINT[town])
 				draw_string(font,Vector2(0,y+37),"Needs "+yard.LOADS[yard.job][town].to_lower(),HORIZONTAL_ALIGNMENT_LEFT,188,15,INK)
-			draw_rect(Rect2(x,y+41,80*yard.sizes[town],3),INK)
+			var width: int = 80*yard.sizes[town]
+			for sleeper in range(6,width,14):
+				draw_rect(Rect2(x+sleeper,y+39,7,7),Color("936846"))
+			draw_rect(Rect2(x,y+41,width,3),INK)
 			for k in yard.sizes[town]:
 				var cargo: int = state[yard.offsets[town]+k]
-				var p := Vector2(x+80*k,y)
-				draw_rect(Rect2(p,Vector2(76,35)),PAINT[cargo])
-				for axle in [14,62]: draw_circle(p+Vector2(axle,36),5,INK)
-				draw_string(font,p+Vector2(0,22),yard.LOADS[yard.job][cargo],HORIZONTAL_ALIGNMENT_CENTER,76,14,CREAM)
-				if cargo==town: draw_rect(Rect2(p+Vector2(3,28),Vector2(70,3)),Color("f2b742"))
+				wagon(font,Vector2(x+80*k,y),cargo,cargo==town,highlighted(col,town,k),grippable(col,town,k))

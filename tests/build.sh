@@ -49,6 +49,7 @@ run_suite transfer_yard "Transfer yard" -- --integration
 run_suite transfer_car "Transfer car" -- --integration
 run_suite workshop_car "Workshop car" -- --integration
 run_suite winter Winter -- --integration
+run_suite yard_drag "Yard drag" -- --integration
 run_suite switch_engine "Switch engine" -- --integration
 run_suite engine_route "Engine route" -- --integration
 run_suite clock_pull "Clock pull" -- --integration
