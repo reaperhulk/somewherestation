@@ -102,6 +102,9 @@ func refresh_preview():
 	if stage>=0: ride += "Meet the "+c.NAMES[stage]+" stage"
 	else: ride += plan.Plans.PERKS[plan.draft.count(hub)-4]
 	timetable.text = "High Mesa    "+ " → ".join(stops)+"        /        Spring at "+ride
+	if count in [0,6]:
+		var short_town: int = index if not count else other
+		timetable.text += "        /        Supply "+c.NAMES[short_town]+" early for teamsters"
 	swap.text = "Tab    See "+c.NAMES[other]
 	for b in slots.get_children():
 		slots.remove_child(b)

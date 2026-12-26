@@ -36,6 +36,8 @@ const STORE := 4
 var store_slots := []
 const STAGE := 5 # One action per licensed line, in timetable order.
 var stage_swaps := {}
+const TEAMSTERS := 12
+var teamsters := -1
 const BUILDERS := 11
 var builders := []
 # A permutation of recruitment rounds. Only the unserved suffix can change.
@@ -57,6 +59,11 @@ func assign(c,town: int,round_id: int) -> bool:
 	roster[roster.find(round_id)] = roster[stage]
 	roster[stage] = round_id
 	return begin(c,town)
+
+# Without a workplace the short siding stays clear for a mule team.
+# The first relief delivery brings the harness. No new save flag needed.
+func team_route(c) -> String:
+	return c.NAMES[teamsters]+" both for "+c.NAMES[sizes.find(4)]+" middle two"
 
 func builders_route(c) -> String:
 	return c.NAMES[builders[0]]+" front two for "+c.NAMES[builders[1]]+" rear two"
@@ -98,6 +105,7 @@ func workshop_options() -> Array:
 	if store_slots: options.append(STORE)
 	options.append_array(stage_swaps.keys())
 	if builders: options.append(BUILDERS)
+	if teamsters>=0: options.append(TEAMSTERS)
 	return options
 var sizes := []
 var goal := []
@@ -158,6 +166,9 @@ func prepare(c):
 		offsets.append(goal.size())
 		sizes.append(wagons(works))
 		for i in sizes[town]: goal.append(town)
+	teamsters = -1
+	for town in supplied:
+		if town not in c.built and 4 in sizes: teamsters = town
 	fit_stage(c)
 	var stage := supplied.size()
 	builders = c.Builders.route(c,roster[stage],c.builders[roster[stage]]) if stage<3 else []
@@ -384,10 +395,18 @@ func workshop_move(owner: int,town: int,start: Array) -> Array:
 	return after if after and after!=start and distances.has(after) else []
 
 func crew_order(owner: int,town: int,start: Array) -> Array:
-	if town==BUILDERS:
-		if job<0 or not builders: return []
-		var a: int = offsets[builders[0]]
-		var b: int = offsets[builders[1]]+sizes[builders[1]]-2
+	if town in [BUILDERS,TEAMSTERS]:
+		if job<0: return []
+		var a: int
+		var b: int
+		if town==TEAMSTERS:
+			if teamsters<0: return []
+			a = offsets[teamsters]
+			b = offsets[sizes.find(4)]+1
+		else:
+			if not builders: return []
+			a = offsets[builders[0]]
+			b = offsets[builders[1]]+sizes[builders[1]]-2
 		var swapped := start.duplicate()
 		for i in 2:
 			swapped[a+i] = start[b+i]
@@ -435,7 +454,8 @@ func call_workshop(c,town: int) -> bool:
 	ids = crew_order(owner,town,ids)
 	tracks = after
 	workshop_used = true
-	if town==BUILDERS: c.report = "Builders    •    "+builders_route(c)
+	if town==TEAMSTERS: c.report = "Teamsters    •    "+team_route(c)
+	elif town==BUILDERS: c.report = "Builders    •    "+builders_route(c)
 	elif town>=STAGE: c.report = "Stage crew    •    "+stage_route(c,town)
 	elif town==STORE: c.report = "Store crew    •    "+store_route(c)
 	elif town==PACT: c.report = c.NAMES[job]+"    •    Traded rear wagons with "+c.NAMES[pact_partner]
@@ -473,6 +493,8 @@ func check_delivery(c,notes: Array):
 		workshop_used = false
 		reserve_gold = false
 		supplied.append(job)
+		if job not in c.built and supplied.size()<3:
+			notes.append(c.NAMES[job]+"    •    Our siding is clear. We’ll bring the mules for the next delivery.")
 		if supplied.size()==3: credit = false
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
 		notes.append(LETTERS[job])
@@ -599,7 +621,7 @@ func page(ui):
 		var crew: int = c.builders[roster[supplied.find(i)]]
 		var signature: String = c.NAMES[crew]+" crew    •    Spring thank-you train" if crew>=0 else "Local workshop"
 		ui.button(ui.sheet,"%d    Visit "%(7+i)+c.NAMES[i]+"    /    "+REWARDS[i]+"    •    "+signature,visit.bind(ui,i),ui.GREEN)
-		ui.copy(LETTERS[i])
+		ui.copy("Our siding is clear. Press R then T on the next delivery to call our teamsters." if i not in c.built and supplied.size()<3 else LETTERS[i])
 	var targets := []
 	if not supplied:
 		targets = relief_targets(c)
@@ -623,6 +645,7 @@ func page(ui):
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
 			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
 			if c.plans.school_town()==town and not credit: extra += "    •    Free shunt"
+			if town not in c.built and supplied.size()<2: extra += "    •    Teamsters for later jobs"
 			if town==next: extra += "    ★    Planned next"
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()

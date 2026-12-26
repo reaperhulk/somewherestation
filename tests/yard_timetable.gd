@@ -20,6 +20,15 @@ static func departures(c,save: bool) -> int:
 				else:
 					later.append([next,item[1],item[2],item[3],item[4]])
 					if line<3 and item[2]: queue.append([next,item[1],false,item[3],item[4]])
+			if item[4] and w.teamsters>=0:
+				var next := pos.duplicate()
+				var hub: int = w.sizes.find(4)
+				for i in 2:
+					var a: int = w.goal.find(w.teamsters)+i
+					var b: int = w.goal.find(hub)+i+1
+					next[a] = pos[b]
+					next[b] = pos[a]
+				queue.append([next,item[1],item[2],item[3],false])
 			if item[4] and c.plans.driver_badges:
 				for line in 6:
 					if not c.plans.driver_badges & (1<<line): continue

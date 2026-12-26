@@ -43,12 +43,27 @@ func setup_workshop(desk):
 		var b = ui.button(row,"%d    "%towns.size()+action+"    /    "+count,choose.bind(KEY_1+towns.size()-1),ui.GREEN)
 		b.disabled = not next
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
+	var crews: HBoxContainer
+	if yard.builders or yard.teamsters>=0:
+		crews = HBoxContainer.new()
+		ui.sheet.add_child(crews)
+		ui.sheet.add_theme_constant_override("separation",3)
 	if yard.builders:
 		var next: Array = yard.workshop_move(founder,yard.BUILDERS,at)
 		var count := "%d left"%yard.distances[next] if next else "No change"
-		var button = ui.button(ui.sheet,"B    Builders    /    "+yard.builders_route(c)+"    •    "+count,choose.bind(KEY_B),ui.GREEN)
+		var button = ui.button(crews,"B    Builders    /    "+yard.builders_route(c)+"    •    "+count,choose.bind(KEY_B),ui.GREEN)
 		button.disabled = not next
-		ui.sheet.add_theme_constant_override("separation",3)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+	if yard.teamsters>=0:
+		var next: Array = yard.workshop_move(founder,yard.TEAMSTERS,at)
+		var count := "%d left"%yard.distances[next] if next else "No change"
+		var b = ui.button(crews,"T    Teamsters    /    "+yard.team_route(c)+"    •    "+count,choose.bind(KEY_T),ui.GREEN)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.disabled = not next
+		b.tooltip_text = "The town without works lends its mules after your first delivery there."
+		if yard.builders:
+			for action in crews.get_children():
+				action.text = action.text.replace("    /    ","\n")
 	if yard.store_slots:
 		var next: Array = yard.workshop_move(founder,yard.STORE,at)
 		var count := "%d left"%yard.distances[next] if next else "No change"
@@ -111,6 +126,7 @@ func choose(code: int):
 		path = result.path
 	elif code in [KEY_D,KEY_E] and yard.stage_swaps.size()>int(code==KEY_E):
 		town = yard.stage_swaps.keys()[int(code==KEY_E)]
+	elif code==KEY_T and yard.teamsters>=0: town = yard.TEAMSTERS
 	elif code==KEY_B and yard.builders: town = yard.BUILDERS
 	elif code==KEY_S and yard.store_slots: town = yard.STORE
 	elif code-KEY_1 in range(towns.size()):
@@ -140,7 +156,8 @@ func choose(code: int):
 		return
 	var remaining: int = yard.distances[at]
 	var title: String
-	if town==yard.BUILDERS: title = "Builders"
+	if town==yard.TEAMSTERS: title = "Teamsters"
+	elif town==yard.BUILDERS: title = "Builders"
 	elif town>=yard.STAGE: title = "Stage "+("D" if town==yard.stage_swaps.keys()[0] else "E")
 	elif town==yard.STORE: title = "Store"
 	elif town==yard.PACT: title = "Pact"

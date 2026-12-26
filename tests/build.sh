@@ -131,6 +131,7 @@ run_suite yard_drag "Yard drag" -- --integration
 run_suite wagon_tags "Wagon tag" -- --integration
 run_suite switch_engine "Switch engine" -- --integration
 run_suite winter_workshop "Winter workshop" -- --integration
+run_suite teamsters "Teamsters" -- --integration
 run_suite engine_route "Engine route" -- --integration
 run_suite yard_timetable "Yard timetable" -- --integration
 run_suite pact_yard "Pact yard" -- --integration
