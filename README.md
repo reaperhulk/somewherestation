@@ -375,6 +375,12 @@ For example, start with two Cottonwood works and build the Silver Bend hiring ha
 
 On the [closing timetable](docs/pact-train.jpg), **1 / PACT** loads the partner’s freight on the coach train without using a yard ticket. **2 / SOLO** sends the freight ahead and holds the guests. A shared departure also opens the corresponding two-way mail route for autumn. Use **H** for the dispatcher’s recommendation.
 
+On a **Pact coach**, press **P** to meet the two travelers. The seals under the windows show the guest’s town on the left and the freight partner on the right. Each of the six pairings has its own conversation. Press **3** for the [reply](docs/pact-reply.jpg) or to replay it. **1** and **2** tell each traveler’s workplace story. **P** returns to the controls with the train where you left it.
+
+![Cottonwood and Silver Bend sharing a coach](docs/pact-window.jpg)
+
+Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/pact_coach.gd -- --integration --pictures` on Linux with a Vulkan display to compare the full valley against the shorter camera range behind the coach. In the pictured view, llvmpipe reported 80 → 43 draws on Eco and Balanced and 87 → 49 on Ultra. Ultra primitives fell from 115,585 to 66,403. Shadow detail changes with depth range. Wider screens and raised views keep the full valley. These counts apply to the paused portrait only and do not predict Mac frame rates.
+
 Run `godot --headless -s tests/circuit_tour.gd -- --integration` to compare 534 eligible sponsors across 192 building orders with no other transfers. Choosing the other partner changed the fewest departures in 132 tour comparisons and 120 charter comparisons. Twelve favored different partners for the two schedules.
 
 ### Founders’ shifts

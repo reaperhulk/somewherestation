@@ -430,7 +430,7 @@ func launch():
 	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
 		spring_seats = s.council.tour.aboard
-		add_key("P    Tour coach",visit_spring)
+		add_key("P    Pact coach" if s.council.tour.pact_aboard() else "P    Tour coach",visit_spring)
 	elif s.council.outings.boarded or s.council.coach.aboard:
 		spring_seats = s.council.coach.aboard if s.council.coach.aboard else s.council.outings.roster
 		var name := "Passengers"

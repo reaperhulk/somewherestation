@@ -38,6 +38,8 @@ const Tickets := preload("res://garden_tickets.gd")
 const Garden := preload("res://garden_visitors.gd")
 const Stories := preload("res://tour_stories.gd")
 var tour := false
+var pact_button: Button
+var speaker := -1
 var garden := false
 var road
 var stage_ticket := -1
@@ -70,7 +72,7 @@ func build(roster: Array):
 			var style: int = (seats[i][1]+city)%3
 			if tour and seats[i][2]==1:
 				style = (style+1)%3
-				if i and city==seats[0][0] and style==(seats[0][1]+city)%3: style = (style+1)%3
+				if i and style==(seats[0][1]+seats[0][0])%3: style = (style+1)%3
 			var hair: String = ["37211b","5b3021","9c6231"][style]
 			figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
 			tailor(start,size,hair,style)
@@ -204,6 +206,9 @@ func visit(owner_cab,roster: Array):
 	begin_visit(owner_cab)
 	var g = driver.game
 	tour = not g.service.council.tour.aboard.is_empty()
+	if tour and g.service.council.tour.pact_aboard():
+		partners = [roster[0][0],roster[1][0]]
+		pair = [0,1]
 	var outing = g.service.council.outings
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
@@ -233,6 +238,10 @@ func visit(owner_cab,roster: Array):
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
+	if tour and partners:
+		pact_button = g.desk.button(controls,"3    Pact",talk,g.desk.GREEN)
+		pact_button.focus_mode = Control.FOCUS_NONE
+		pact_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if garden and g.cars[2].lender>=0:
 		loan_button = g.desk.button(controls,"L    View coach",view_loan,g.desk.GREEN)
 		loan_button.focus_mode = Control.FOCUS_NONE
@@ -244,7 +253,22 @@ func visit(owner_cab,roster: Array):
 	var back = g.desk.button(controls,"P    Back to driving",leave,g.desk.RED)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.focus_mode = Control.FOCUS_NONE
-	look(0 if tour else -1)
+	if pact_button: talk()
+	else: look(0 if tour else -1)
+
+func talk():
+	if not pact_button: return
+	var next := 1 if speaker==0 else 0
+	look(next)
+	speaker = next
+	var g = driver.game
+	driver.label.text = Stories.PACT[partners[0]][partners[1]][speaker]
+	driver.report.text = g.service.TOWNS[partners[speaker]]+"    •    Circuit pact"
+	pact_button.text = "3    Reply" if not speaker else "3    Replay"
+	center = -.38
+	g.distance = 1.29*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
+	g.camera.near = g.distance-.17
+	g.update_view()
 
 func frame_road():
 	var g = driver.game
@@ -301,6 +325,9 @@ func view_loan():
 	g.update_view()
 
 func look(index: int):
+	if pact_button:
+		pact_button.text = "3    Pact"
+		speaker = -1
 	if loan_button: loan_button.text = "L    View coach"
 	close_road()
 	chosen = index
@@ -344,6 +371,7 @@ func key(code: int):
 	if code==KEY_L: view_loan()
 	if code==KEY_S or (code==KEY_ESCAPE and road): toggle_stage()
 	elif code in [KEY_P,KEY_ESCAPE]: leave()
+	elif code==KEY_3 and pact_button: talk()
 	elif code-KEY_1 in range(seats.size()): look(code-KEY_1)
 	elif code==KEY_LEFT: look(posmod(chosen-1,seats.size()) if chosen>=0 else seats.size()-1)
 	elif code==KEY_RIGHT: look((chosen+1)%seats.size())

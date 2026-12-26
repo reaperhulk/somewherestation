@@ -12,3 +12,16 @@ const LOAD := [
 	["The apple boxes have holes for air. That’s why you can smell them.", "Sawdust all round the ice. We’ll lose a finger’s breadth at most.", "I’ve been giving the seedlings sips out of my canteen.", "We lined the baskets with grass. Even a thumb can bruise a peach.", "There’s a map of each family’s garden inside the seed packets.", "The small sack goes to the baker who lent us his stone."],
 	["Count the gloves by thumbs. We nearly shipped a dozen lefts.", "The painted canyon comes in halves. Mind the river at the join.", "I took the oil out of every lamp before we left the stage.", "Turn to the last page. The children wrote that verse on the train.", "The queen’s crown travels in a hatbox inside the smallest trunk.", "We rolled the velvet round a pine pole to save it a crease."]
 ]
+
+# Guest speaks first. Reverse journeys have different histories.
+const PACT := [
+	[[],
+		["Did that gate latch fit the orchard?", "Too well. Now the goats wait for me to open it."],
+		["Did you find a use for those old brake shoes?", "Listen for thunder in the second act."]],
+	[["We kept the first sweet apples for your apprentices.", "They sent the cores back. Look what’s growing by the forge."],
+		[],
+		["We packed your paper moon in our best peach crate.", "It came up over the river smelling of summer."]],
+	[["Who made the little iron shoes for our stage horse?", "My daughter. She wants to know if it can dance."],
+		["We’ve two seats saved for you in the front row.", "Make it three. The baby claps now."],
+		[]]
+]
