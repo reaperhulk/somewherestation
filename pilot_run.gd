@@ -4,6 +4,7 @@ const TITLES := ["Marta’s trestles","Inés’s apple crates","Mr. Bell’s wat
 const RULES := ["Coast across both spans. Power between them.","Keep 3–5½ yd/s across the blue band.","Whistle once inside each blue band."]
 var workshop := -1
 var route := -1
+var apprentice := false
 var pickup := false
 var market := false
 var trade := false
@@ -19,8 +20,14 @@ var call_button: Button
 func begin(cab):
 	var first = cab.game.service.council.first
 	trade = cab.trade!=null
-	workshop = cab.trade.home if trade else cab.game.service.council.built[0]
-	route = first.target
+	var c = cab.game.service.council
+	apprentice = not trade and not c.built and cab.pilot_line in range(3) and cab.pickup_trial<0
+	if apprentice:
+		workshop = cab.pilot_line
+		route = c.home
+	else:
+		workshop = cab.trade.home if trade else c.built[0]
+		route = first.target
 	pickup = cab.pickup_trial>=0
 	if pickup:
 		workshop = cab.pickup_trial
@@ -94,6 +101,9 @@ func display(cab,aim: float):
 		cab.label.text = ("Brake test    /    " if market else TITLES[workshop]+"    /    ")+prompt(cab)
 		cab.report.text = "%.1f yd/s    •    %d / %d"%[cab.speed,cleared,bands.size()]
 	elif aim>4. and (cab.speed>0. or cab.lever==cab.Lever.POWER):
+		if apprentice:
+			cab.label.text = "Try again in Council    /    Brake for the fare" if missed else "Brake on gold to train the "+cab.game.service.council.NAMES[route]+" crew"
+			return
 		if pickup:
 			cab.label.text = "Pickup safe    /    Try again next shift" if missed else "Brake on gold to qualify the "+cab.destination+" crew"
 			return
@@ -103,6 +113,12 @@ func award(cab) -> String:
 	if missed or active(): return ""
 	var s = cab.game.service
 	var c = s.council
+	if apprentice:
+		if c.built or c.home!=route or c.first.apprentices&(1<<workshop): return ""
+		c.first.apprentices |= 1<<workshop
+		var training: String = c.NAMES[route]+" crew trained    •    Open "+c.name_for(workshop)+" first"
+		s.register.entries[0].notes.append(training)
+		return training
 	if pickup: return c.shift.school.qualify(s,workshop)
 	if trade: return cab.trade.award(s)
 	if market:
@@ -124,6 +140,7 @@ func award(cab) -> String:
 func _draw():
 	var width := size.x-24.
 	var text: String = preload("res://home_contract.gd").TASK[workshop]+"    •    Brake on gold to win the contract" if trade else RULES[workshop]+"    Then brake on gold at the first stop."
+	if apprentice: text = RULES[workshop]+"    Brake on gold to train the home crew."
 	draw_string(get_theme_default_font(),Vector2(12,16),text,HORIZONTAL_ALIGNMENT_CENTER,width,16,Color("fff1ce"))
 	draw_rect(Rect2(12,34,width,4),Color("50776f"))
 	for i in bands.size():

@@ -146,6 +146,14 @@ func page(ui):
 			var y = c.yard
 			var name: String = "Transfer yard    /    Choose a junction" if y.host<0 else c.NAMES[y.host]+" yard    /    "+("Wagon waiting" if y.origin>=0 else "Plan a transfer")
 			ui.button(planning,name,y.select.bind(ui,y.host if y.host>=0 else c.built[0]),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if not c.built:
+			var site: int = c.goal()
+			var lock: String = c.first.training_lock(s)
+			var task: String = ["Coast","Hold speed","Whistle"][site]
+			var label: String = "F    "+c.NAMES[site]+" local    /    "+(lock if lock else task+" to train home crew")
+			var trial = ui.button(planning,label,c.first.train_home.bind(ui),ui.RED)
+			trial.disabled = not lock.is_empty()
+			trial.tooltip_text = preload("res://pilot_run.gd").RULES[site]+" Stop on gold. Open "+c.name_for(site)+" first to qualify the "+c.NAMES[c.home]+" crew."
 		if c.built:
 			var service: String = c.first.TITLES[c.built[0]]
 			if c.built.size()<3 or c.yard.host>=0: service += "    /    "+c.first.status(c)
@@ -158,6 +166,7 @@ func page(ui):
 		for town in c.options():
 			var n: int = c.built.count(town)
 			var text: String = s.TOWNS[town]+"    /    "+c.name_for(town)
+			if not c.built and c.first.apprentices&(1<<town): text += "    •    Home crew trained"
 			var price: String = c.quantities(c.planned_price(town))
 			if c.bid_pin and town==c.goal(): text = "Review pinned bill    •    "+text
 			elif c.goal()!=town: text = "Plan    •    "+text

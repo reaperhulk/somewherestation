@@ -544,6 +544,18 @@ On [this draft](docs/winter-choices.jpg), try **4** and **6**. Cottonwood and Si
 
 Run `godot --headless -s tests/brigade_forecast.gd -- --integration --exhaustive` to compare 2,052 forecasts with play across 19 distributions of works. Reversing the first two deliveries changed at least one evening for the third crew in all 57 comparisons. The six-evening total changed in 54, by up to 12 trains.
 
+### Train a crew before breaking ground
+
+After choosing a home, open **Home trains** or **Council**. Select the other project to change your plan. Before your first work opens, press **F** or click the [local training run](docs/apprentice-plan-0.jpg) for the planned town. The local must be open. It carries the usual booking and counts as a real departure, so check your saved route before taking a detour.
+
+* On the [Red Bluff local](docs/apprentice-drive-0.jpg), coast across both blue spans and apply power between them.
+* On the [Cottonwood local](docs/apprentice-drive-1.jpg), keep the apple crates steady at 3–5½ yd/s through the blue band.
+* On the [Silver Bend local](docs/apprentice-drive-2.jpg), whistle with **X** once in each of the three blue bands.
+
+Brake on gold to qualify your home crew for that project. Missing the trial still earns the ordinary fare. You can retry or train for both sites, but only the first workshop you actually build uses its qualification. It starts by serving home unless your two-work plan already names another destination. Even then, the home crew stays qualified. Train the remaining crew with **G** at the workshop to unlock both routes.
+
+Run `godot --headless -s tests/apprentices.gd -- --integration` to check both sides of the night train, missed trials, alternate sites, saved plans and crew restoration.
+
 ### Your first workplace
 
 Your home determines which two neighbours can host your [first workplace](docs/founder-pick.jpg). The town you build in provides a service for the remaining eight works. Choose a destination at **Council** to put it to use. You can redirect it between trains. The star marks trains collecting extra supplies, already included in the displayed totals.
@@ -560,7 +572,7 @@ Run `godot --headless -s tests/first_work.gd -- --integration` to compare both d
 
 Before committing to a home, open [Nine works](docs/stories-plan.jpg) and press **T**. [Town stories](docs/stories-forecast.jpg) shows which crews could learn to brake for you, carry school jam or earn concert fares. Try favouring one town, then switch a project and compare the routes. A number pins a first winter delivery to your draft. Keep the draft and confirm your home to carry that preference forward. You can still change your mind in winter.
 
-1. At the first workplace, run the **G** trial for each neighbour before work nine. The preview assumes both trials succeed. Later orders, crew agreements and feeder platforms can change which relays fit.
+1. At the first workplace, run the **G** trial for each unqualified neighbour before work nine. The preview assumes both trials succeed. Later orders, crew agreements and feeder platforms can change which relays fit.
 2. During the closing tour or charter, press **F** then **W**. Select a delivery with **A**, **S** or **D**. Each proposed finish shows which spring trains could bring the story home. Run the chosen plan to earn its relays.
 3. In [Winter freight](docs/stories-winter.jpg), press **T** to [compare the actual offers](docs/stories-delivery.jpg). Choosing a numbered town now starts its delivery. The first town you supply determines the story.
 4. Between jobs, press **T** again to [choose the train](docs/stories-train.jpg). Finish any active outing first. The game books the outing and [drafts the shortest sequence](docs/stories-draft.jpg) to bring two parties home without another crew claiming the reward first. Ties favour the smallest delay against gold, then the fewest total trips. **D** drives the next train and **C** sends the crew. Changing the timetable can change which train earns the reward.

@@ -109,6 +109,7 @@ run_suite first_wagon "First wagon" -- --integration
 run_suite six_starts "Six starts" -- --integration
 run_suite four_trains "Four trains" -- --integration
 run_suite first_work "First work" -- --integration
+run_suite apprentices Apprentices -- --integration
 run_suite pilot_run "Pilot run" -- --integration
 run_suite crew_call "Crew call" -- --integration
 run_suite wagon_school "Wagon school" -- --integration

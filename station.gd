@@ -2959,6 +2959,9 @@ func _unhandled_input(event):
 			if event.keycode==KEY_F: desk.sheet.get_node("WinterBoard").follow_tag()
 			else: desk.sheet.get_node("WinterBoard").key(event.keycode)
 			return
+		if desk.page=="council" and service.council.home>=0 and not service.council.built and event.keycode==KEY_F and not event.alt_pressed and not event.is_command_or_control_pressed():
+			service.council.first.train_home(desk)
+			return
 		if desk.page=="council" and service.council.built.size() in range(1,9) and event.keycode==KEY_F and not event.alt_pressed:
 			desk.open("founders_shift")
 			return

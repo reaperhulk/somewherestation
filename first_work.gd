@@ -16,6 +16,7 @@ const BOTH := [
 	"Change locals to bring all three supplies. The new stop sends the bonus. On a Silver Bend run, the previous local sends it instead."
 ]
 const UNLOCK := ["Both through lines carry wagons","Both locals collect fruit","Any change of local brings supplies"]
+var apprentices := 0
 var seals := 0
 var pending := -1
 var target := -1
@@ -106,6 +107,24 @@ func estimate(c) -> Array:
 		t.select_schedule(true)
 		results.append([standard,t.remaining([0,0])])
 	return results
+
+func training_lock(s) -> String:
+	var c = s.council
+	if c.home<0 or c.built: return "Choose a home first"
+	var town: int = c.goal()
+	if apprentices&(1<<town): return "Home crew trained"
+	if s.done&3: return "Finish today’s booking"
+	var early = preload("res://early_services.gd")
+	if early.active(s): return early.blocked(s,town)
+	return "" if s.celebrated else "After the night train"
+
+func train_home(ui):
+	if ui.page!="council" or training_lock(ui.s): return
+	pending = ui.s.council.goal()
+	var early = preload("res://early_services.gd")
+	if early.active(ui.s): early.drive(ui,pending)
+	else: ui.chapter.board.choose(ui,pending)
+	pending = -1
 
 func challenge(ui):
 	var c = ui.s.council
