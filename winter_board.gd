@@ -302,7 +302,7 @@ func refresh():
 	hint.disabled = not left or yard.plan.size()>=18
 	var free: Array = yard.switches(c) if not crew.disabled else []
 	shunt.tooltip_text = ""
-	engine.visible = not yard.plan and (not yard.engine_used or yard.credit or yard.clock_ready(c))
+	engine.visible = not yard.plan and (yard.free_pulls(c) or yard.credit)
 	engine.tooltip_text = "Pull one wagon to the front before planning. "+c.NAMES[yard.engine_home(c.built)]+" lends its engine once per job."
 	if yard.reach: engine.tooltip_text = "One free pull per delivery. Choose "+yard.engine_names(c)+"."
 	shunt.visible = yard.credit or yard.siding>=0
@@ -344,6 +344,7 @@ func refresh():
 			schedule.text = "W    One free engine pull    /    "+yard.engine_names(c)
 		elif yard.clock_ready(c):
 			schedule.text = "W    Free clock pull at "+c.NAMES[c.plans.host]+"    •    H inside the switch engine finds a freight route."
+		if yard.star_ready(): schedule.text = "W    ★ One free loading crew pull    /    "+yard.stop_names(c,yard.loading_stops)
 	if numbers:
 		schedule.text = "Next    "+" → ".join(numbers)
 		if (free or prediction) and numbers.size()>10:

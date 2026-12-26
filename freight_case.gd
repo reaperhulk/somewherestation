@@ -120,13 +120,14 @@ func step(delta: int):
 	action.text = "Return    Work orders"
 	story.text = Stories.LOAD[town][rank]
 	var key := town*6+rank
+	var loader: int = sent[rank] if c.orders.returns[town]&(1<<rank) else town
 	if c.tour.freight_stars&(1<<key):
 		var exchange: Array = Stories.MEETING[town][rank]
-		story.text = "★    “"+exchange[0]+"”    “"+exchange[2 if c.orders.returns[town]&(1<<rank) else 1]+"”"
+		story.text = "★ "+c.NAMES[loader]+" crew    “"+exchange[0]+"”    “"+exchange[2 if c.orders.returns[town]&(1<<rank) else 1]+"”"
 	elif key in targets:
 		target = targets[key]
 		action.text = "Return    Plan meeting"
-		story.text += "    •    Share the crew’s train to earn a star."
+		story.text += "    •    ★ Unlock a winter pull at "+c.NAMES[loader]+"."
 
 func open_job():
 	var c = ui.s.council

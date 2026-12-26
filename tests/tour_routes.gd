@@ -189,6 +189,39 @@ func run():
 	case_key(KEY_9)
 	case_key(KEY_ENTER)
 	assert(ui.page=="order_offer" and ui.chapter.board.order_town==0)
+	ui.close()
+	var w = c.winter
+	assert(w.begin(c,0))
+	assert(w.loading_stops==4 and w.star_ready())
+	w.engine_used = true
+	w.workshop_used = true
+	game.refresh()
+	ui.open("winter")
+	case_key(KEY_A)
+	var table = ui.sheet.get_node("YardTimetable")
+	while not table.labels: await process_frame
+	assert(table.positions.back()==w.goal and "★ Crew" in table.steps)
+	assert(table.offers[0].trains==4)
+	case_key(KEY_ESCAPE)
+	assert(w.star_ready())
+	case_key(KEY_W)
+	assert(ui.page=="switch_engine")
+	var yard = ui.sheet.get_node("SwitchEngine")
+	var chosen := -1
+	for i in 9:
+		if not yard.cards[i][2].disabled:
+			assert(yard.cards[i][0]==2)
+			if chosen<0: chosen = i
+	assert(chosen>=0)
+	case_key(KEY_1+w.ids[chosen])
+	assert(w.distances[yard.at]==w.distances[w.tracks]-1)
+	await capture("crew-pull")
+	assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)
+	var today: int = s.day
+	case_key(KEY_ENTER)
+	assert(w.star_used and not w.star_ready() and s.day==today)
+	var resumed = reload_game(s).council
+	assert(resumed.winter.star_used and not resumed.winter.courtesy(resumed,2))
 	DirAccess.remove_absolute(slot)
 	if render:
 		for frame in 12: await RenderingServer.frame_post_draw
@@ -202,6 +235,7 @@ func run():
 func cargo_survey():
 	var tradeoffs := 0
 	var inspected := 0
+	var varied := 0
 	var planner = preload("res://tour_loads.gd").new()
 	for home in 3:
 		for path in 64:
@@ -222,16 +256,30 @@ func cargo_survey():
 				if most[0].size()>shortest[0].size():
 					if tradeoffs==0: print("Crew example ",c.home,c.built,charter,shortest,most)
 					tradeoffs += 1
+				var reach := {}
 				for mask in solver.paths:
+					var stars := 0
+					var loaders := 0
 					var pos := [0,0]
 					var found := 0
 					for line in solver.paths[mask]:
 						assert(line in t.options(pos))
-						if t.meeting(pos) and line==t.next(pos,0): found |= 1<<pos[1]
+						stars |= t.star_at(pos,line)
+						if t.meeting(pos) and line==t.next(pos,0):
+							found |= 1<<pos[1]
+							var call: Array = t.queues[1][pos[1]]
+							var origin: int = call[1]
+							var rank: int = call[2]
+							loaders |= 1<<(c.orders.sent[origin][rank] if c.orders.returns[origin]&(1<<rank) else origin)
 						pos = t.advance(pos,line)
+					assert(t.loading_stops(stars)==loaders)
+					reach[loaders] = true
 					assert(found==mask and pos==[9,9])
 					assert(solver.count(found)<=solver.count(most[1]))
 					inspected += 1
+				if reach.size()>1: varied += 1
+	print("Schedules with a choice of winter loading stops ",varied)
+	assert(varied>0)
 	print("Freight plans ",inspected," schedules trading speed for more meetings ",tradeoffs)
 	assert(tradeoffs>0)
 

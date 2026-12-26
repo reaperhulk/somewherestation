@@ -1040,6 +1040,10 @@ Press **B** on the timetable or click a freight ring to [plan loading crew meeti
 
 When a coach can still meet a shipment, **Return** on its painted sign opens the planner at the right freight number, even on the charter. Share that train to earn a brass star and keep the exchange between guest and loader. The answer depends on which crew loaded the goods. Stars survive faster replacement records. Older saves recover stars from the trips still on file. **Esc** returns to the ledger.
 
+**Bring the crew back in winter.** A starred crew lends one extra [switch engine pull](docs/crew-pull.jpg) per winter delivery. The crew from the shipping town helps at home. If you invited the receiving crew to load the shipment, the pull works at their siding instead. Collect crews from several towns to choose where to spend the one pull. The loading planner previews the eligible towns as you pin shipments.
+
+On the winter board, **W** opens the switch engine. Pick a wagon and press **Return** to bring it to the front without sending a train or spending a day. **A** on the winter board compares all crews together. The timetable labels the loading crew’s move with a star. In the example, bringing the posts forward in Silver Bend cuts five moves to four.
+
 **Ride a particular shipment.** Select its number on the freight planner. The **D** button shows the departure number, cargo and coach. Press **D** to save the timetable and [send the crew ahead](docs/meet-running.jpg) at 3× speed. The crew runs each intervening service and hands over on the chosen train. [The coach opens](docs/meet-boarded.jpg) with the train paused. Press **3** to hear the reply and **P** to drive.
 
 **Interrupt or resume.** Press **Esc** during a crew trip to stop at the depot. You can also press **D** during an earlier trip to drive the next train yourself. Reloading keeps the timetable and leaves the crew at the station. Open **B** again, [choose a numbered meeting](docs/meet-resume.jpg) and press **D**. You can board the very next departure this way, even if every ticket is already pencilled in.

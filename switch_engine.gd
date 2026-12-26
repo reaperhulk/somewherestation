@@ -64,7 +64,9 @@ func show_yard(desk):
 	if yard.engine_used: offer = "The engine loan is used for this job."
 	if c.plans.host>=0:
 		offer += " "+c.NAMES[c.plans.host]+(" used its clock pull." if yard.clock_used else " has an extra free clock pull.")
-	ui.copy(offer+" A gold shunt buys another pull at any town with three works.")
+	if yard.loading_stops:
+		offer += " ★ Loading crew pull used." if yard.star_used else " ★ One extra pull at "+yard.stop_names(c,yard.loading_stops)+"."
+	ui.copy(offer+" A gold shunt buys another pull at any town with three works.").custom_minimum_size.x = 856
 	custom_minimum_size = Vector2(856,181)
 	at = yard.tracks
 	ui.sheet.add_child(self)
@@ -76,6 +78,9 @@ func show_yard(desk):
 			price = "Two free pulls" if not yard.engine_used and yard.engine_stops(c.built)&(1<<i) else "Free clock pull"
 		elif c.built.count(i)<3 and not yard.courtesy(c,i): price = "Needs three works"
 		elif not yard.credit and not yard.courtesy(c,i): price = "Needs gold shunt"
+		if yard.star_ready() and yard.loading_stops&(1<<i):
+			var count := 1+int(bool(not yard.engine_used and yard.engine_stops(c.built)&(1<<i)))+int(i==c.plans.host and yard.clock_ready(c))
+			price = ["","★ Free crew pull","★ Two free pulls","★ Three free pulls"][count]
 		ui.label(row,c.NAMES[i]+"\n"+price,16,ui.INK,true).custom_minimum_size.x = 184
 		for k in yard.sizes[i]:
 			var index: int = yard.offsets[i]+k

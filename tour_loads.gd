@@ -65,10 +65,12 @@ func page(ui):
 	boarding_steps.clear()
 	var boarding := {}
 	var post: int = t.post
+	var stars: int = t.freight_stars
 	var pos: Array = t.cursor
 	for step in trains.size():
 		var line: int = trains[step]
 		if t.meeting(pos) and t.next(pos,0)==line:
+			stars |= t.star_at(pos,line)
 			boarding_steps[pos[1]] = t.runs.size()+step
 			boarding[pos[1]] = "#%d    •    %s"%[t.runs.size()+step+1,t.load_name(0,pos[0])]
 		post |= t.connection(pos,line)
@@ -122,7 +124,9 @@ func page(ui):
 	if not pick[0]: cost = "Schedule set"
 	elif t.plan and not extra: cost = "Shortest finish"
 	ui.label(ui.sheet,"%d trains    •    %s    •    +$%d per %s booking    •    Crew meetings ahead  %d"%[total,cost,fare,c.NAMES[t.route(c)] if t.charter else "regular",boarding.size()],18,ui.GREEN,true)
-	ui.label(ui.sheet,"Spring seats  %d of 9    •    Mail ↔ %s"%[solver.count(seats),t.post_names(post) if post else "none"],16,ui.INK)
+	var perks := "Spring seats  %d of 9    •    Mail  %s"%[solver.count(seats),t.post_names(post) if post else "none"]
+	if stars: perks += "    •    ★ One winter pull at "+c.winter.stop_names(c,t.loading_stops(stars))
+	ui.label(ui.sheet,perks,16,ui.INK)
 	if boarding.has(target):
 		var crew = c.dispatcher
 		var label := "D    Ride #%d    /    %s    •    %s"%[boarding_steps[target]+1,t.load_name(1,target),c.NAMES[t.meeting_line(t.queues[1][target])]]

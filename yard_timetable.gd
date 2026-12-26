@@ -21,7 +21,7 @@ func snapshot():
 	var w = yard.get_script().new()
 	for field in ["relay","reunion","bay","builders","stage_swaps","store_slots","sizes","goal","offsets","supplied","tracks","prices","distances"]:
 		w.set(field,yard.get(field).duplicate())
-	for field in ["reach","paired_bay","job","siding","engine_used","clock_used","credit","workshop_used","pact_partner","teamsters"]:
+	for field in ["reach","star_used","loading_stops","paired_bay","job","siding","engine_used","clock_used","credit","workshop_used","pact_partner","teamsters"]:
 		w.set(field,yard.get(field))
 	return {"built":c.built.duplicate(),"plans":{"partner":c.plans.partner,"host":c.plans.host},"winter":w}
 
@@ -115,8 +115,7 @@ func replay():
 	orders = [yard.ids]
 	steps = []
 	var g = offers[choice]
-	var loan: bool = not yard.engine_used
-	var clock: bool = yard.clock_ready(c)
+	var left: int = yard.free_pulls(c)
 	var gold := false
 	var stops: int = yard.engine_stops(c.built)
 	for move in g.route:
@@ -164,18 +163,14 @@ func replay():
 		elif move>=Guide.PULL:
 			var slot: int = move-Guide.PULL
 			var town: int = yard.goal[slot]
-			var source := "Gold"
-			if loan and yard.use_loan(stops,town,c.plans.host if clock else -1):
-				loan = false
-				source = "Engine"
-			elif clock and town==c.plans.host:
-				clock = false
-				source = "Clock"
-			else: gold = true
+			var token: int = yard.pull_source(left,stops,town,c.plans.host)
+			left &= ~token
+			var source: String = {Guide.LOAN:"Engine",Guide.STAR:"★ Loading crew",Guide.CLOCK:"Clock",Guide.GOLD:"Gold"}[token]
+			if token==Guide.GOLD: gold = true
 			orders.append(yard.pull_order(orders.back(),town,slot-yard.offsets[town]))
 			positions.append(yard.front(pos,town,slot-yard.offsets[town]))
 			labels.append(source+" pull at "+c.NAMES[town]+"    /    Bring "+yard.LOADS[yard.job][pos[slot]].to_lower()+" to the front")
-			steps.append(source)
+			steps.append("★ Crew" if token==Guide.STAR else source)
 		else:
 			var line: int = move%Guide.SHUNT
 			orders.append(yard.step(orders.back(),line))

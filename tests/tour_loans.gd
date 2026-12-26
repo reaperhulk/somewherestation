@@ -45,7 +45,7 @@ func survey():
 				for dest in 3:
 					w.job = dest
 					w.tracks = w.initial(c,dest)
-					assert(book.forecast[offer.stops][dest]==minimum(c))
+					assert(book.forecast[offer.key][dest]==minimum(c))
 			count += 1
 		for town in 3:
 			book.focus = town
@@ -55,7 +55,7 @@ func survey():
 			for offer in book.offers:
 				if offer.path.size()==book.start: quickest = mini(quickest,book.total(offer))
 				best = mini(best,book.total(offer))
-				times.append(book.forecast[offer.stops][town])
+				times.append(book.forecast[offer.key][town])
 			if times.max()>times.min(): varied += 1
 			if quickest>best:
 				longer += 1
@@ -124,7 +124,7 @@ func run():
 	assert(t.runs.size()==12 and t.bonus()==6 and t.post==detour.mail)
 	var w = c.winter
 	assert(w.begin(c,1) and w.engine_stops(c.built)==detour.stops)
-	assert(minimum(c)==book.forecast[detour.stops][1])
+	assert(minimum(c)==book.forecast[detour.key][1])
 	w.engine_used = true
 	w.plan = [w.suggest(w.tracks)]
 	var previous: Array = w.pack().duplicate(true)
@@ -134,7 +134,7 @@ func run():
 	case_key(KEY_W)
 	assert(p.loans.destinations==[1])
 	for offer in p.loans.offers:
-		assert(p.loans.forecast[offer.stops][1]==minimum(c))
+		assert(p.loans.forecast[offer.key][1]==minimum(c))
 	await shot("loan-charter")
 	case_key(KEY_ESCAPE)
 	case_key(KEY_ESCAPE)

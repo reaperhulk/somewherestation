@@ -5,6 +5,7 @@ extends RefCounted
 const SHUNT := 6
 const PULL := 9
 const WORK := 18 # 18..20 for the first workplace, 21 for a circuit pact, 22 for a store, 23..28 for stage roads, 29 for builders, 30 for teamsters, 31..32 for the partner bay, 33 for reunions, 34..36 for relays
+const STAR := 16
 const WORKSHOP := 8
 const LOAN := 1
 const GOLD := 2
@@ -36,7 +37,7 @@ func find(c,combine := false,save_gold := false):
 	var w = c.winter
 	w.tariff(c.plans.partner)
 	var stops: int = w.engine_stops(c.built)
-	var available := (0 if w.engine_used else LOAN) | (GOLD if w.credit and not save_gold else 0) | (CLOCK if w.clock_ready(c) else 0)
+	var available: int = w.free_pulls(c) | (GOLD if w.credit and not save_gold else 0)
 	if combine and not w.workshop_used: available |= WORKSHOP
 	var initial := base_cost(w,w.tracks)
 	ordinary = initial/w.TRAIN
@@ -88,8 +89,7 @@ func find(c,combine := false,save_gold := false):
 					seen[left-WORKSHOP][after] = paid
 					queue.append([after,left-WORKSHOP,paid,path+[WORK+town]])
 		for town in 3:
-			var token := LOAN if left&LOAN and w.use_loan(stops,town,c.plans.host if left&CLOCK else -1) else GOLD
-			if token!=LOAN and town==c.plans.host and left&CLOCK: token = CLOCK
+			var token: int = w.pull_source(left,stops,town,c.plans.host)
 			if not left&token or (token==GOLD and c.built.count(town)<3): continue
 			for slot in range(1,w.sizes[town]):
 				var after: Array = w.front(at,town,slot)

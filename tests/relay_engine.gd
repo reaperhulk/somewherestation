@@ -55,8 +55,34 @@ func survey():
 	print("Relay engine ",checks," shorter ",shorter," stories ",stories.size())
 	assert(stories.size()==6 and shorter>0)
 
+func check_loaders():
+	var c = preload("res://valley_council.gd").new()
+	c.home = 0
+	c.built = [2,2,0,1,1,0,1,1,0]
+	c.tour.cursor = [9,9]
+	var w = c.winter
+	assert(w.begin(c,0))
+	var saved := 0
+	for n in 12:
+		w.tracks = w.starts[n*7%w.starts.size()]
+		w.reach = 6 if n%2 else 0
+		w.loading_stops = 0
+		c.plans.host = 1 if n%3==1 else -1
+		w.credit = n%3==2
+		var ordinary = Guide.new()
+		ordinary.find(c)
+		w.loading_stops = 1+n%7
+		var crew = Guide.new()
+		crew.find(c)
+		assert(crew.trains==minimum(c) and crew.trains<=ordinary.trains)
+		saved += ordinary.trains-crew.trains
+	print("Loading crews saved ",saved," departures across 12 winter yards")
+	assert(saved>0)
+
 func run():
-	if not render: survey()
+	if not render:
+		check_loaders()
+		survey()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)

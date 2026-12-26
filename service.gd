@@ -967,7 +967,9 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			var tin: Array = council.winter.tin.pack()
 			if tin: data.set_value("station","tin_railway",tin)
 			if council.winter.roster!=[0,1,2]: data.set_value("station","builder_roster",council.winter.roster)
-			if council.winter.job>=0: data.set_value("station","winter_tags",council.winter.ids)
+			if council.winter.job>=0:
+				data.set_value("station","winter_tags",council.winter.ids)
+				if council.winter.star_used: data.set_value("station","winter_star_used",true)
 			data.set_value("station","express_seals",council.winter.trials.medals)
 		var bells = council.clocks
 		if bells.awards or bells.active>=0:
@@ -1446,6 +1448,8 @@ func try_restore(path: String) -> int:
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))
 	council.outings.plan.restore(council,data.get_value("station","spring_plan",[]))
 	council.winter.restore(council,winter_data,data.get_value("station","winter_tags",[]))
+	if council.winter.job>=0 and council.winter.loading_stops:
+		council.winter.star_used = data.get_value("station","winter_star_used",false)==true
 	if data.has_section_key("station","tin_railway"):
 		var yard = council.winter
 		yard.fit_reunion(council)

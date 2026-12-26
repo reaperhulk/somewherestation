@@ -352,6 +352,13 @@ func hint(line: int) -> String:
 func reunion_aboard() -> bool:
 	return aboard.size()==2 and aboard[0][0]==aboard[1][0] and aboard[0][1]==aboard[1][1]
 
+func loading_stops(stars: int) -> int:
+	var stops := 0
+	for call in queues[0]:
+		if stars&(1<<(6*call[1]+call[2])) and meeting_line(call)>=0:
+			stops |= calls[call[0]] & calls[meeting_line(call)]
+	return stops
+
 func loading_crew() -> int:
 	if aboard.size()!=2 or not meeting([cursor[0]-1,cursor[1]-1]): return -1
 	var freight: Array = queues[1][cursor[1]-1]
@@ -384,7 +391,9 @@ func arrive(c,line: int) -> bool:
 	var reserved := reunions.match_bit(self,cursor,line)&~reunions.earned
 	reunions.earned |= reserved
 	post |= earned
-	freight_stars |= star_at(cursor,line)
+	var star := star_at(cursor,line)
+	freight_stars |= star
+	if star and c.winter.job>=0: c.winter.fit_engine(c)
 	c.report = cargo(line)+" arrived"
 	cursor = advance(cursor,line)
 	runs.append(line)

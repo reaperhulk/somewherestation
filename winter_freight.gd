@@ -29,6 +29,9 @@ var held := 0
 var runs := 0
 var credit := false
 var engine_used := false
+var star_used := false
+var loading_stops := 0
+const Guide = preload("res://engine_route.gd")
 var reach := 0
 var clock_used := false
 var reserve_gold := false
@@ -247,6 +250,7 @@ func begin(c,town: int) -> bool:
 	pact_partner = c.peddler.partners[job]
 	fit_store(c)
 	engine_used = false
+	star_used = false
 	clock_used = false
 	workshop_used = false
 	reserve_gold = false
@@ -403,6 +407,7 @@ static func engine_home(sites: Array) -> int:
 
 # A relay lets both ends borrow the same engine once per consignment.
 func fit_engine(c):
+	loading_stops = c.tour.loading_stops(c.tour.freight_stars)
 	reach = c.tour.relay_stops
 	if reach: reach |= 1<<c.built[0]
 
@@ -410,8 +415,10 @@ func engine_stops(sites: Array) -> int:
 	return reach | (1<<engine_home(sites))
 
 func engine_names(c) -> String:
+	return stop_names(c,engine_stops(c.built))
+
+func stop_names(c,mask: int) -> String:
 	var towns := []
-	var mask := engine_stops(c.built)
 	for i in 3:
 		if mask&(1<<i): towns.append(c.NAMES[i])
 	return " / ".join(towns)
@@ -424,8 +431,24 @@ func use_loan(mask: int,town: int,clock: int) -> bool:
 func clock_ready(c) -> bool:
 	return c.plans.host>=0 and not clock_used
 
+func star_ready() -> bool:
+	return loading_stops!=0 and not star_used
+
+func free_pulls(c) -> int:
+	return (0 if engine_used else Guide.LOAN) | (Guide.STAR if star_ready() else 0) | (Guide.CLOCK if clock_ready(c) else 0)
+
+# Spend the more restricted crew first. Use the same rule in live play,
+# route search and the timetable so the next pull stays executable.
+func pull_source(left: int,stops: int,town: int,host: int) -> int:
+	var loan := bool(left&Guide.LOAN and stops&(1<<town))
+	var clock := bool(left&Guide.CLOCK and town==host)
+	if clock and not (loan and stops==1<<town): return Guide.CLOCK
+	if left&Guide.STAR and loading_stops&(1<<town):
+		if not loan or (stops&loading_stops==loading_stops and stops!=loading_stops): return Guide.STAR
+	return Guide.LOAN if loan else Guide.GOLD
+
 func courtesy(c,town: int) -> bool:
-	return (not engine_used and engine_stops(c.built)&(1<<town)) or (clock_ready(c) and town==c.plans.host)
+	return pull_source(free_pulls(c),engine_stops(c.built),town,c.plans.host)!=Guide.GOLD
 
 func pull_preview(c,town: int,slot: int) -> Array:
 	if job<0 or plan or town not in range(3): return []
@@ -449,9 +472,11 @@ func pull(c,town: int,slot: int) -> bool:
 	if not c.finished(): return false
 	var after := pull_preview(c,town,slot)
 	if not after: return false
-	if not engine_used and use_loan(engine_stops(c.built),town,c.plans.host if clock_ready(c) else -1): engine_used = true
-	elif courtesy(c,town): clock_used = true
-	else: credit = false
+	match pull_source(free_pulls(c),engine_stops(c.built),town,c.plans.host):
+		Guide.LOAN: engine_used = true
+		Guide.STAR: star_used = true
+		Guide.CLOCK: clock_used = true
+		_: credit = false
 	ids = pull_order(ids,town,slot)
 	tracks = after
 	c.report = c.NAMES[town]+"    •    "+LOADS[job][tracks[offsets[town]]]+" moved to the front"
@@ -593,6 +618,7 @@ func workshop_route(owner: int,crews := []) -> Dictionary:
 func check_delivery(c,notes: Array):
 	if tracks==goal:
 		engine_used = false
+		star_used = false
 		clock_used = false
 		workshop_used = false
 		reserve_gold = false

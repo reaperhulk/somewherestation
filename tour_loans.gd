@@ -12,9 +12,11 @@ var forecast := {}
 
 func compare(c,planner):
 	var t = c.tour
-	var prefix := [0,0]
+	var prefix: Array = t.cursor
+	var stars: int = t.freight_stars
 	var earned: int = t.relay_stops
 	for line in t.plan:
+		stars |= t.star_at(prefix,line)
 		var stop: int = t.relay_stop(prefix,line)
 		if stop>=0: earned |= 1<<stop
 		prefix = t.advance(prefix,line)
@@ -33,7 +35,13 @@ func compare(c,planner):
 		# A town may already own the engine. Relaying to it can still
 		# add a new spring train even with identical winter coverage.
 		if by_relay.has(links) and by_relay[links].score<=score: continue
-		by_relay[links] = {"stops":stops,"links":links,"mail":mail,"path":trip,"score":score}
+		var pos := prefix
+		var projected := stars
+		for line in trip:
+			projected |= t.star_at(pos,line)
+			pos = t.advance(pos,line)
+		var loaders: int = t.loading_stops(projected)
+		by_relay[links] = {"loaders":loaders,"key":stops|(loaders<<3),"stops":stops,"links":links,"mail":mail,"path":trip,"score":score}
 	offers = by_relay.values()
 	offers.sort_custom(func(a,b): return [a.score,a.stops]<[b.score,b.stops])
 	price(c)
@@ -58,9 +66,11 @@ func price(c):
 	if live.job>=0:
 		w.engine_used = live.engine_used
 		w.clock_used = live.clock_used
+		w.star_used = live.star_used
 	for offer in offers:
-		if forecast.has(offer.stops): continue
+		if forecast.has(offer.key): continue
 		w.reach = offer.stops
+		w.loading_stops = offer.loaders
 		var totals := [-1,-1,-1]
 		for town in destinations:
 			w.job = town
@@ -68,10 +78,10 @@ func price(c):
 			var guide = Guide.new()
 			guide.find(model)
 			totals[town] = guide.trains
-		forecast[offer.stops] = totals
+		forecast[offer.key] = totals
 
 func total(offer) -> int:
-	return spent+offer.path.size()+forecast[offer.stops][focus]
+	return spent+offer.path.size()+forecast[offer.key][focus]
 
 func key(ui,code: Key):
 	if code in [KEY_ESCAPE,KEY_W]:
@@ -131,6 +141,7 @@ func page(ui,planner):
 			title += "\n"+preload("res://town_stories.gd").TITLES[focus]+"    •    "+(" or ".join(trains) if trains else "No relay here")
 		var b = ui.button(ui.sheet,title,key.bind(ui,KEY_1+i),ui.GREEN if cost==best else ui.INK)
 		b.tooltip_text = " → ".join(offer.path.map(func(line): return c.NAMES[line]))
+		if offer.loaders and not w.star_used: b.tooltip_text += "\n★ One loading crew pull at "+w.stop_names(c,offer.loaders)
 	var reminder := "Run relays to share one free pull per delivery." if not used else "New stops apply to future deliveries."
 	ui.copy("★ Fewest combined trains. Pick a row to plan only the tour. "+reminder)
 	ui.button(ui.sheet,"Esc    Back to mail connections",key.bind(ui,KEY_ESCAPE),ui.INK)
