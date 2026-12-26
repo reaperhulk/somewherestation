@@ -141,7 +141,10 @@ func page(ui):
 				reward = ("Guild" if town==c.built[0] else "Co-op")+" for works 3–9    •    "+bids.terms(c.built+[town])
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
-			if c.built.size()==1: pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers.\nSummer    •    "+c.water.promise(c.built+[town])
+			if c.built.size()==1:
+				pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers.\nSummer    •    "+c.water.promise(c.built+[town])
+				var backhaul: String = "Two crates from the town you skip. All six freight bonuses go to "+c.NAMES[town] if town==c.built[0] else "A crate from each partner, in building order. Partners split six freight bonuses"
+				pick.tooltip_text += "\nFounders’ Week    •    "+backhaul+"."
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
 		if Early.active(s): Early.board(ui)
 		elif not s.celebrated: ui.copy("Ride the first night train to open construction.")
@@ -384,6 +387,9 @@ func sync(ui):
 							if market.job>=0: offer = market.DAYS[market.job]+"    /    %d crates"%(market.state.size()-1)
 							if market.plan: offer = market.DAYS[market.job]+"    /    %d planned"%market.plan.size()
 							captions = ["Market days\n"+offer,"Valley council\nRevisit the garden or seasons"]
+							if market.job>=6:
+								ui.left.text = "Founders’ Week    /    %d of 6"%(6-market.week.best.count(0))
+								captions[0] = "Founders’ Week\n"+offer
 							if market.job<0 and not 0 in market.best:
 								h.keys = [-20,-1]
 								ui.left.text = "Milestones    /    42 of 42"

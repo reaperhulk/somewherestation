@@ -1,9 +1,9 @@
 extends "res://tests/town_plans.gd"
 
-func setup_year(s,stop_before_mail := false):
+func setup_year(s,stop_before_mail := false,coop := false):
 	var c = s.council
 	assert(c.found(s,0))
-	c.built = [1,1,0,1,1,0,2,1,0]
+	c.built = [1,2,0,1,1,0,1,1,0] if coop else [1,1,0,1,1,0,2,1,0]
 	c.tour.prepare(c)
 	while not c.finished(): dispatch(s,c.tour.recommended())
 	c.winter.supplied = [2,0,1]

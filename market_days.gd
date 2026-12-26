@@ -1,16 +1,24 @@
 extends RefCounted
 
+var week := preload("res://founders_week.gd").new()
 const GOODS := ["Tin","Fruit","Cloth"]
 const PAINT := ["893b2a","256150","374b6d"]
 const PAIRS := [[0,1],[0,2],[1,2]]
-const DAYS := ["School picnic","Travelling kitchen","Lantern parade","The county show","Harvest dance","Winter bazaar"]
+const DAYS := ["School picnic","Travelling kitchen","Lantern parade","The county show","Harvest dance","Winter bazaar",
+	"Glasshouse","Gazette","Group portrait","Paper birds","Brass band","Crew supper"]
 const ORDERS := [
 	["Lunch pails","Sun shades","Picnic baskets"],
 	["Preserves","Camp stoves","Aprons"],
 	["Candied pears","Tin lanterns","Bunting"],
 	["Pie tins","Prize ribbons","Fruit hampers"],
 	["Cider cups","Dance floor","Supper cloths"],
-	["Gift tins","Toy trains","Pudding bags"]
+	["Gift tins","Toy trains","Pudding bags"],
+	["Plant trays","Window shades","Seed sacks"],
+	["Ink pots","Press belts","Paper rolls"],
+	["Flash powder","Backdrop","Costumes"],
+	["Paper dye","Wire wings","Silk tails"],
+	["Brass polish","Drum straps","Uniforms"],
+	["Supper pots","Table lamps","Picnic quilts"]
 ]
 const LETTERS := [
 	"Every child went home with a tin pail. One came back with a frog in it.",
@@ -21,7 +29,8 @@ const LETTERS := [
 	"All three towns brought gifts. We left one little train in the ticket window."
 ]
 # Each pair of digits gives the loads from the two stops, in town order.
-const BILLS := [[12,11,21],[21,31,12],[13,22,13],[31,13,31],[22,31,13],[31,22,22]]
+const BILLS := [[12,11,21],[21,31,12],[13,22,13],[31,13,31],[22,31,13],[31,22,22],
+	[13,31,22],[31,22,13],[22,13,31],[31,13,22],[13,22,31],[22,31,13]]
 const TESTS := ["Coast across trestles","Keep fruit steady","Whistle for watchmen"]
 # Market day, then the town whose workplace sponsored that day.
 const SCHOOL := [
@@ -149,6 +158,7 @@ func step(day: int,source: int,at: Array,line: int,removed = null) -> Array:
 			after.append(line)
 		if after==at: return []
 	else:
+		if day>=6 and not at[0] and line!=week.first[day-6]: return []
 		var i := line-3
 		if at[0]&(1<<i): return []
 		var bill: int = BILLS[day][i]
@@ -168,7 +178,9 @@ func step(day: int,source: int,at: Array,line: int,removed = null) -> Array:
 					removed.sort()
 				after.remove_at(idx)
 		after[0] |= 1<<i
-		if after[0]!=7: after.append(source)
+		if after[0]!=7:
+			if day>=6: after.append_array(week.returns_for(line))
+			else: after.append(source)
 	return after
 
 func donated(at: Array,town: int) -> bool:
@@ -190,10 +202,12 @@ func search(day: int,source: int,start: Array,school := -1) -> Array:
 	return [-1,-1]
 
 func pack() -> Array:
-	return [supplier,best,job,state,runs,last,gift,plan,direct,brakes,patron,books]
+	var data := [supplier,best,job,state,runs,last,gift,plan,direct,brakes,patron,books]
+	if job>=6 or week.best.max(): data.append([week.best,week.last])
+	return data
 
 func restore(c,data):
-	if 0 in c.coach.best or not data is Array or data.size() not in range(6,13): return
+	if 0 in c.coach.best or not data is Array or data.size() not in range(6,14): return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=6: return
 	prepare(c,data.size()>=9 and data[8] is int and data[8] in range(3) and c.built.count(data[8])==6,
 		data.size()>=11 and data[10] is int and c.contract and data[10]==c.Contract.supplier(c))
@@ -203,22 +217,36 @@ func restore(c,data):
 	supplier = data[0]
 	if data.size()>=10 and data[9] is int and data[9] in range(8): brakes = data[9]
 	best = data[1].duplicate()
-	if data.size()==12 and data[11] is int and data[11] in range(64):
+	if data.size()>=12 and data[11] is int and data[11] in range(64):
 		for i in 6:
 			if best[i]: books |= data[11]&(1<<i)
 	if data[5] is int and data[5] in range(6) and best[data[5]]: last = data[5]
-	if not data[2] is int or data[2] not in range(6): return
+	if data.size()==13: week.restore(c,self,data[12])
+	if not data[2] is int or data[2] not in range(12 if week.targets else 6): return
 	if not data[3] is Array or data[3].size() not in range(1,7) or not data[4] is int or data[4]<0: return
 	for i in data[3].size():
 		if not data[3][i] is int or data[3][i] not in range(7 if not i else 3): return
-	if data[4]+search(data[2],supplier,data[3])[0]<targets[supplier][data[2]]: return
+	if data[3][0]==7: return
+	if data[2]>=6:
+		if not data[4] and data[3]!=week.opening: return
+		if data[3][0] and not data[3][0]&(1<<(week.first[data[2]-6]-3)): return
+		if data[6]:
+			var valid := false
+			for line in range(3,6):
+				if data[3][0]&(1<<(line-3)) and data[3].slice(-2)==week.returns_for(line): valid = true
+			if not valid: return
+	var distance: int = search(data[2],supplier,data[3])[0]
+	if distance<0 or data[4]+distance<par(data[2]): return
 	job = data[2]
 	state = data[3].duplicate()
 	runs = data[4]
-	gift = data.size()>=7 and data[6] is bool and data[6] and state.size()>1 and state.back()==supplier and state[0]>0
+	gift = data.size()>=7 and data[6] is bool and data[6] and state.size()>1 and (job>=6 or state.back()==supplier) and state[0]>0
 	if data.size()>=8 and data[7] is Array and data[7] and forecast(data[7]):
 		plan = data[7].duplicate()
 		editing = true
+
+func par(index: int) -> int:
+	return week.targets[index-6] if index>=6 else targets[supplier][index]
 
 func begin(index: int):
 	testing = false
@@ -227,7 +255,7 @@ func begin(index: int):
 	editing = false
 	gift = false
 	runs = 0
-	state = opening.duplicate() if job>=0 else [0]
+	state = week.opening.duplicate() if job>=6 else opening.duplicate() if job>=0 else [0]
 	pending = -1
 	hint = -1
 
@@ -248,7 +276,9 @@ func arrive(c,line: int,notes: Array):
 	runs += 1
 	hint = -1
 	c.report = ("Loaded "+GOODS[line] if line<3 else ORDERS[job][line-3]+" delivered")+"    •    "+DAYS[job]
-	if state[0]==7:
+	if state[0]==7 and job>=6:
+		week.record(c,self,notes)
+	elif state[0]==7:
 		if not best[job] or runs<best[job]: best[job] = runs
 		last = job
 		c.report = DAYS[job]+"    /    %d trains"%runs+("    •    Gold" if runs==targets[supplier][job] else "")
@@ -278,6 +308,10 @@ func key(ui,code: int):
 	var c = ui.s.council
 	if not available(c): return
 	var line := code-KEY_1
+	if job>=6 and code==KEY_S: return
+	if job<0 and code==KEY_F and week.unlocked(self):
+		ui.open("founders_week")
+		return
 	if job<0:
 		if line>=0: choose(ui,line)
 	elif (code==KEY_W or (code==KEY_B and brakes)) and ui.game.market_car:
@@ -325,7 +359,7 @@ func key(ui,code: int):
 func page(ui):
 	var c = ui.s.council
 	ui.sheet.add_theme_constant_override("separation",6)
-	ui.heading("Market days    /    "+(DAYS[job] if job>=0 else "The valley warehouse" if supplier<0 else c.NAMES[supplier]))
+	ui.heading(("Founders’ Week    /    " if job>=6 else "Market days    /    ")+(DAYS[job] if job>=0 else "The valley warehouse" if supplier<0 else c.NAMES[supplier]))
 	if not available(c):
 		ui.copy("Finish all six Last Coach evenings and return from active services first.")
 	else:
@@ -369,7 +403,9 @@ func page(ui):
 	ui.sheet.add_child(row)
 	if job<0 and ui.game.headgate and ui.game.headgate.toys.selected>=0:
 		ui.button(row,"Toy train    /    %d of 6"%(6-best.count(0)),ui.game.headgate.toys.visit.bind(ui),ui.RED)
-	if job>=0 and not testing:
+	if job<0 and week.unlocked(self):
+		ui.button(row,"F    Founders’ Week",ui.open.bind("founders_week"),ui.RED)
+	if job in range(6) and not testing:
 		var town: int = requests[job]
 		var title: String = "S    School "+GOODS[town].to_lower()
 		var at := forecast(plan)
@@ -400,21 +436,28 @@ func board(ui,c):
 	var done: bool = at[0]==7
 	var full := plan.size()>=LIMIT
 	var left: int = 0 if done else search(job,supplier,at)[0]
-	var target: int = targets[supplier][job]
+	var target := par(job)
+	var notice := ""
+	if job>=6:
+		notice = ("Deliver first    •    "+c.NAMES[week.first[job-6]] if not at[0] else "Either order")+"    /    "
+		notice += "Guild returns two from the skipped town." if week.guild() else "Co-op returns "+week.cargo(self,3)+"."
 	if editing:
 		ui.sheet.add_theme_constant_override("separation",4)
 		var finish := runs+plan.size()+left
 		ui.label(ui.sheet,"%d run   +   %d planned   +   %d to go    /    Best finish %d   •   Gold in %d"%[runs,plan.size(),left,finish,target],17,ui.RED if finish>target else ui.GREEN,true)
 		if done:
-			var school: String = "School parcel aboard" if donated(at,requests[job]) else "No school parcel"
+			var school: String = "School parcel aboard" if job<6 and donated(at,requests[job]) else "No school parcel"
+			if job>=6: school = "All three orders planned"
 			ui.copy(school+". Click a ticket to undo. Esc stops the crew at the depot.")
 		elif full: ui.copy("Sheet full. Drive the first train or click a ticket to undo from there.")
+		elif notice: ui.copy(notice)
 		else: ui.copy("Drag pickups onto the wagon or crates to orders. Or press 1–6. Click a ticket to undo. Returns bring "+GOODS[supplier].to_lower()+".")
 		tickets(ui,c,rack)
 	else:
-		ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d    •    Free %s after delivery"%[runs,left,targets[supplier][job],GOODS[supplier].to_lower()],17,ui.RED,true)
+		ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d"%[runs,left,target]+("" if notice else "    •    Free "+GOODS[supplier].to_lower()+" after delivery"),17,ui.RED,true)
 		if testing:
 			ui.copy(TESTS[supplier]+". Choose a local, clear the blue bands and brake on gold. Earn 10% more braking power whenever that cargo rides aboard. The load arrives either way.")
+		elif notice: ui.copy(notice+" H suggests a train.")
 		else: ui.copy("Locals push old crates off the left. Deliver three orders in any order. Keep one "+GOODS[requests[job]].to_lower()+" after the last delivery for a schoolbook. S hints for school, H for gold.")
 	if direct>=0 and not done and not full: ui.label(ui.sheet,direct_note(c),16,ui.RED,true)
 	rack.setup(ui,c,at)
@@ -424,7 +467,7 @@ func board(ui,c):
 			var train: int = plan[i]
 			if train<3: continue
 			var order: String = ORDERS[job][train-3]
-			var crate: String = "    •    Return with "+GOODS[supplier].to_lower() if i<plan.size()-1 or not done else "    •    Market closes"
+			var crate: String = "    •    Return with "+(week.cargo(self,train) if notice else GOODS[supplier].to_lower()) if i<plan.size()-1 or not done else "    •    Market closes"
 			ui.label(ui.sheet,"Train %d    /    %s    •    %s%s"%[i+1,c.NAMES[train],order,crate],16,ui.GREEN,true)
 	for group in (0 if done or full else 2):
 		var row := HBoxContainer.new()
@@ -436,6 +479,7 @@ func board(ui,c):
 			if group:
 				var bill: int = BILLS[job][i]
 				title += "\n"+ORDERS[job][i]+("  ★" if after and covers(job,at,line) else "")+"\n"+("Delivered" if at[0]&(1<<i) else "%d %s + %d %s"%[bill/10,GOODS[PAIRS[i][0]],bill%10,GOODS[PAIRS[i][1]]])
+				if notice and not at[0] and line!=week.first[job-6]: title += "   •   Later"
 			else:
 				var lost: int = maxi(0,at.size()+sizes[i]-6)
 				title += "\nLoad %d "%sizes[i]+GOODS[i]+("  /  Lose %d"%lost if lost else "")

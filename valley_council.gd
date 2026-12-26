@@ -372,6 +372,7 @@ func season_title() -> String:
 	if water.job>=0: return water.JOBS[water.job]
 	if mail.job>=0: return mail.JOBS[mail.job]
 	if markets.available(self):
+		if markets.job>=6: return "Founders’ Week    •    "+markets.DAYS[markets.job]
 		if markets.job>=0: return "Market days    •    "+markets.DAYS[markets.job]
 		if not 0 in markets.best: return "The Sunday book    •    42 milestones"
 		return "Market days    •    %d of 6"%(6-markets.best.count(0))

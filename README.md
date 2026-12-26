@@ -408,6 +408,19 @@ Once you reach [42 milestones](docs/market-council.jpg), open **The Sunday book*
 
 The [book](docs/sunday-book.jpg) shows a star for each gold project, evening and market. For each unfinished collection it offers a return trip with your record and the number of trains needed for gold. Coach targets use your selected fleet. Replays keep all your rewards and the milestone count. When you finish a replay the book returns. [All 21 stars](docs/sunday-gold.jpg) add a final note.
 
+### Founders’ Week
+
+After all six markets, press **F** in [the Sunday book](docs/week-invite.jpg) or at Market days. Choose any evening with **1–6**. Each has three new orders. Run as many locals as you like before the [first delivery](docs/week-orders.jpg). Then choose which of the two remaining orders to fill next.
+
+Your first two investments still matter. For example, start at Red Bluff and choose Silver Bend as the warehouse. It sends cloth at dawn in addition to any standing order.
+
+* Build twice in [Cottonwood](docs/week-guild.jpg) and the guild sends two crates from the town each through train skips. Canyon Mail comes back with two fruit. Valley Limited brings two cloth. Plan the second delivery to supply the third.
+* Build in [Cottonwood then Silver Bend](docs/week-coop.jpg) and Red Bluff adds tin at dawn. The co-op always sends fruit then cloth. When the wagon overflows, fruit drops off first. Reverse those investments and cloth goes first instead.
+
+Use **P** to [plan the evening](docs/week-plan.jpg), **H** for a hint or **W** to inspect the [two gold bands](docs/week-crates.jpg) on the return load. The final train comes back empty. Each [finished evening](docs/week-finish.jpg) adds $1 to future freight bookings for the sponsor listed at right. Gold raises that to $2. The guild keeps all six bonuses in one town. Co-op partners alternate evenings. Replays keep the best result and leave the 21 garden stars intact.
+
+On Linux, `godot --headless -s tests/founders_week.gd -- --integration --routes` checks 1,080 evenings across homes, founding orders, workshop counts and warehouses without standing orders. The six shortest schedules together took 41–51 trains for guilds and 45–60 for co-ops. Add `--supplier 1` or `--supplier 2` to test standing orders from either neighbor. Across those 2,160 evenings the ranges were 37–50 for guilds and 36–59 for co-ops.
+
 ### Market days
 
 After all six Last Coach evenings, open **Market days** at the depot or [in Council](docs/market-council.jpg). Pick a [permanent warehouse](docs/brake-warehouse.jpg). It sends back one free crate of its own goods after each of the first two deliveries of a day. Compare the shortest schedules for each market before you commit. A town with only one workshop can make a good warehouse because it gives you the goods that take the most trips to collect.

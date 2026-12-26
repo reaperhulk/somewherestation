@@ -106,4 +106,7 @@ static func page(ui):
 					target = c.markets.targets[c.markets.supplier][n]
 			var score := "Best %d    /    "%record if record else ""
 			ui.button(ui.sheet,"Replay    /    "+title+"    •    "+score+"Gold in %d trains"%target,replay.bind(ui,i,n),ui.INK)
-	ui.button(ui.sheet,"Back to Council",ui.open.bind("council"),ui.RED)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"F    Founders’ Week    /    %d of 6"%(6-m.week.best.count(0)),ui.open.bind("founders_week"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Back to Council",ui.open.bind("council"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL

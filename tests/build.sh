@@ -113,6 +113,7 @@ run_suite acequia Acequia -- --integration
 run_suite headgate Headgate -- --integration
 run_suite last_coach "Last coach" -- --integration
 run_suite market_days "Market days" -- --integration
+run_suite founders_week "Founders week" -- --integration
 run_suite market_drag "Market drag" -- --integration
 run_suite school_parcels "School parcel" -- --integration
 run_suite market_mornings "Market mornings" -- --integration

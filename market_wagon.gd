@@ -185,7 +185,7 @@ func _draw():
 				text(p+Vector2(0,28),market.GOODS[town],span-4,PAPER,17)
 			if not row and active and bay(p+Vector2(20,20))>=0:
 				for dot in 3: draw_circle(p+Vector2(10,16+dot*6),1.7,GOLD,true,-1.,true)
-			if row and line>=3 and i==loadout.size()-2:
+			if row and line>=3 and i>=loadout.size()-(3 if market.job>=6 else 2):
 				draw_rect(rect.grow(-2),GOLD,false,3.)
 		draw_rect(Rect2(start+Vector2(-4,44),Vector2(span*5+4,7)),INK)
 		draw_rect(Rect2(start+Vector2(-4,45),Vector2(span*5+4,2)),Color("934923"))
@@ -197,6 +197,6 @@ func _draw():
 	if after and after[0]==7:
 		draw_rect(Rect2(177,77,size.x-188,44),INK)
 		var title := "All three orders delivered"
-		var town: int = market.requests[market.job]
-		if market.donated(after,town): title += "    •    School "+market.GOODS[town].to_lower()+" aboard"
+		var town: int = market.requests[market.job] if market.job<6 else -1
+		if town>=0 and market.donated(after,town): title += "    •    School "+market.GOODS[town].to_lower()+" aboard"
 		text(Vector2(177,105),title,size.x-188,GOLD,18)

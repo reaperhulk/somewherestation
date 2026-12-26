@@ -11,6 +11,7 @@ func braking() -> float:
 	return 1.+brake_percent*.01
 
 var band := -1
+var double_band := false
 var reward := 0
 var returning
 var order := ""
@@ -27,7 +28,7 @@ func title() -> String:
 func waybill() -> String:
 	var cargo := []
 	for i in slots.size():
-		cargo.append(GOODS[slots[i]]+(" ★" if band==i else ""))
+		cargo.append(GOODS[slots[i]]+(" ★" if band==i or (double_band and i==band-1) else ""))
 	return "  ·  ".join(cargo) if cargo else "Market complete"
 
 func book(m,day: int,line: int,before: Array):
@@ -45,7 +46,7 @@ func book(m,day: int,line: int,before: Array):
 		if final and m.returning_book>=0:
 			cargo.append(m.returning_book)
 			order = "School "+GOODS[m.returning_book].to_lower()
-		returning.build(m.supplier,cargo,not final,m.brakes)
+		returning.build(m.supplier,cargo,not final,m.brakes,day>=6)
 		var bill: int = m.BILLS[day][line-3]
 		reward = bill/10+bill%10
 		returning.brake_percent = m.boost(returning.slots)
@@ -58,7 +59,8 @@ func book(m,day: int,line: int,before: Array):
 func bay(i: int) -> Vector3:
 	return Vector3(-1.214+.5*i,.87,0)
 
-func build(owner: int,goods: Array,gift: bool,earned := 0):
+func build(owner: int,goods: Array,gift: bool,earned := 0,pair := false):
+	double_band = gift and pair
 	certificates = earned
 	slots = goods
 	count = slots.size()
@@ -71,7 +73,7 @@ func build(owner: int,goods: Array,gift: bool,earned := 0):
 		part(p+Vector3(-.246,.006,0),Vector3(.012,.012,.839),BRASS)
 		if i>=count: continue
 		part(p+Vector3.UP*.168,Vector3(.448,.336,.808),LIVERY[slots[i]],Vector3.ZERO,0,DECKING,4)
-		if i==band:
+		if i==band or (double_band and i==band-1):
 			for side in [-1,1]: part(p+Vector3(0,.236,side*.416),Vector3(.085,.464,.014),BRASS)
 			part(p+Vector3.UP*.468,Vector3(.085,.016,.845),BRASS)
 			part(p+Vector3.UP*.469,Vector3(.466,.016,.071),BRASS)

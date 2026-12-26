@@ -1162,10 +1162,10 @@ func park_market():
 			market_car.free()
 			market_car = null
 		return
-	if market_car and market_car.certificates==m.brakes and market_car.slots==m.state.slice(1) and not market_car.returning: return
+	if market_car and market_car.certificates==m.brakes and market_car.slots==m.state.slice(1) and market_car.double_band==(m.gift and m.job>=6) and (market_car.band>=0)==m.gift and not market_car.returning: return
 	if market_car: market_car.free()
 	market_car = MarketCar.new()
-	market_car.build(m.supplier,m.state.slice(1),m.gift,m.brakes)
+	market_car.build(m.supplier,m.state.slice(1),m.gift,m.brakes,m.job>=6)
 	market_car.brake_percent = m.boost(market_car.slots)
 	add_child(market_car)
 	market_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)
@@ -2217,6 +2217,13 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="founders_week":
+				if event.keycode==KEY_ESCAPE: desk.open("sunday_book")
+				elif event.keycode in range(KEY_1,KEY_7): service.council.markets.week.start(desk,event.keycode-KEY_1)
+				return
+			if desk.page=="sunday_book" and event.keycode==KEY_F:
+				desk.open("founders_week")
+				return
 			if desk.page=="sunday_book" and event.keycode==KEY_ESCAPE:
 				desk.open("council")
 				return
@@ -2317,7 +2324,7 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE and desk.page in ["spring_coaches","coach_forecast"]:
 			desk.open("works_plan" if desk.page=="coach_forecast" else "excursions")
 			return
-		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W,KEY_P,KEY_Z,KEY_X,KEY_C,KEY_D,KEY_G,KEY_B,KEY_S]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W,KEY_P,KEY_Z,KEY_X,KEY_C,KEY_D,KEY_G,KEY_B,KEY_S,KEY_F]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.markets.key(desk,event.keycode)
 			return
 		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
