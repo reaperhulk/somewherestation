@@ -2462,7 +2462,10 @@ func _unhandled_input(event):
 				desk.open("council")
 				return
 			if desk.page=="market_story" or (desk.page=="" and at_garden() and at_toys()):
-				if event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE] or event.keycode-KEY_1 in range(6):
+				if desk.page=="market_story" and headgate.toys.reading and event.keycode in [KEY_D,KEY_F]:
+					headgate.toys.key(desk,event.keycode)
+					return
+				if event.keycode in [KEY_LEFT,KEY_RIGHT,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE,KEY_R] or event.keycode-KEY_1 in range(6):
 					headgate.toys.key(desk,event.keycode)
 					return
 			if desk.page=="keepsakes" or (desk.page=="" and at_garden() and at_cabinet()):

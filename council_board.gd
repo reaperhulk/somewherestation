@@ -555,6 +555,7 @@ func sync(ui):
 			captions = ["Market days\nBack to the warehouse","Station garden\nVisit the flower beds"]
 			ui.left.text = c.markets.DAYS[i]+"    /    %d trains"%toys.records[i]
 			ui.instruction.text = "1–6 or ← →    Wagons    •    Return    Story"
+			if toys.mail.has(i): ui.instruction.text = "← →    Wagons    •    Return    Story    •    R    Letters"
 			var street = toys.village
 			if toys.house.here(ui.game):
 				h.keys[0] = -24 if toys.house.menu(ui)=="valley_hospital" else -1

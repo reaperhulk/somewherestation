@@ -943,6 +943,14 @@ For example, if Cottonwood sent the stage to Silver Bend and Silver Bend sponsor
 
 The [first letter](docs/pen-letter.jpg) earns a permanent $2 bonus on regular bookings for Silver Bend passengers with Cottonwood freight. Each direction has its own letter. Repeating the same pair at another market keeps the bonus at $2. Gold and schoolbooks can still be earned separately. When your cargo or warehouse makes a pairing impossible, the planner checks other markets for the same school.
 
+#### Take a letter on the train
+
+Open **Market days → Toy train** in the station garden. Every wagon with a schoolbook shows the letters from that school. Click the [sealed envelope](docs/letter-wagon.jpg) beside the book or choose the wagon with **1–6** and press **R**. Each envelope has a border in the other town’s colour.
+
+Choose **D** for the [first address](docs/letter-out.jpg) or **F** for the second. This books a regular service and starts the drive. Keep both stops and [brake on gold at the second platform](docs/letter-run.jpg). If you miss or let the crew finish, the letter stays available. You can try again from any wagon with the same school’s book.
+
+A [stamped envelope](docs/letter-stamp.jpg) holds the [reply](docs/letter-reply.jpg). The other town’s passengers now pay an extra $2 when paired with freight from the school town. Each direction earns its reply once. If both schools exchange letters, the original fare bonus and the return bonus add together.
+
 Schoolbooks and gold stars can be earned on separate visits. A replay keeps both. A small [open book](docs/school-primer.jpg) appears on each awarded toy wagon. Open its [story](docs/school-story.jpg) to see how the pupils used the parcel. All 18 stories depend on the day and the sponsoring town. Existing market records keep their gold times and can earn books on replay.
 
 #### The toy railway

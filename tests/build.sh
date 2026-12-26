@@ -192,6 +192,7 @@ run_suite market_drag "Market drag" -- --integration
 run_suite school_parcels "School parcel" -- --integration
 run_suite school_stage "School stage" -- --integration
 run_suite school_pairs "Pen pal" -- --integration
+run_suite school_replies "School reply" -- --integration
 run_suite school_routes "School routes" -- --integration
 run_suite market_mornings "Market mornings" -- --integration
 run_suite market_car "Market car" -- --integration

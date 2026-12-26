@@ -65,6 +65,7 @@ var crane: MailCrane
 var automatic := false
 var second_town := ""
 var second_leg := false
+var letter_run := -1
 var watching_wagon := false
 var wagon_button: Button
 var winter_pair := false
@@ -1057,7 +1058,9 @@ func advance(delta: float) -> float:
 		var s = game.service
 		var extra := ""
 		var bonus := ""
+		var replied := false
 		if precise:
+			if second_leg and letter_run>=0: replied = s.council.markets.pals.deliver(s,letter_run)
 			if relay_panel:
 				bonus = s.council.midnight.settle(s.council,relay_panel.town,relay_panel.index,true)
 			if connection:
@@ -1120,6 +1123,7 @@ func advance(delta: float) -> float:
 		if precise and game.market_car: game.stop_report += "    •    Market freight +$%d"%game.market_car.reward
 		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" "+game.transfer_car.gold_load()
 		if precise and game.water_wagon: game.stop_report += "    •    Water +$%d"%game.water_wagon.count
+		if replied: game.stop_report = "School reply    •    Reverse bookings +$2    /    Read it on the toy train"
 		game.desk.instruction.text = game.stop_report
 		return end
 	instruments()
@@ -1372,6 +1376,8 @@ func instruments():
 	if trade and not second_leg and not dairy and not crane and aim>4.: label.text = "Brake on gold at "+destination+" for a supply contract"
 	if booking.index>=0: booking.prompt(self,aim)
 	if pilot: pilot.display(self,aim)
+	if letter_run>=0 and selected==2 and aim>3.:
+		label.text = "School letter    /    Brake on gold at "+second_town+" for a reply" if second_leg else "School letter    /    Reply at the second stop"
 	scale_line.show_stop(left,stop)
 
 func survey_signal(aim: float):

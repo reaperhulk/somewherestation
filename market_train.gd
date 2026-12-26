@@ -15,6 +15,10 @@ const STORIES := [
 var house := preload("res://hospital_house.gd").new()
 var village := preload("res://founders_village.gd").new()
 var books := 0
+var letters := 0
+var answers := 0
+var mail := {}
+var reading := false
 var records := [0,0,0,0,0,0]
 var selected := -1
 var down := Vector2.INF
@@ -28,6 +32,8 @@ func build(m,market):
 	if not market or market.best.count(0)==6: return
 	records = market.best.duplicate()
 	books = market.books
+	letters = market.pals.earned
+	answers = market.pals.replies
 	selected = market.last if market.last>=0 else records.find_custom(func(n):return n>0)
 	var trim: String = market.PAINT[market.supplier]
 	# Warm bounce from the shelf, limited to the immediate display.
@@ -82,10 +88,31 @@ func build(m,market):
 			for side in [-1,1]:
 				m.part(place+Vector3(side*.017,0,.007),Vector3(.031,.039,.006),"ffebbc",Vector3(0,.16*side,0))
 			m.part(place+Vector3(.015,-.012,.012),Vector3(.006,.033,.004),RED)
+			var town: int = market.requests[i]
+			for other in 3:
+				if not market.pals.fee(town,other): continue
+				if not mail.has(i): mail[i] = []
+				var center := envelope(i,mail[i].size())
+				mail[i].append(other)
+				seal(m,center,market.PAINT[other],market.pals.received(town,other))
 		if records[i]==market.targets[market.supplier][i]:
 			for n in 5:
 				var angle := TAU*n/5.
 				m.part(p+Vector3(0,-.101,.115)+Vector3.UP.rotated(Vector3.BACK,angle)*.011,Vector3(.014,.034,.008),m.BRASS,Vector3(0,0,angle))
+
+func envelope(i: int,n: int) -> Vector3:
+	return slot(i)+Vector3(.068+n*.068,-.099,.119)
+
+func seal(m,p: Vector3,paint: String,opened: bool):
+	m.part(p,Vector3(.062,.042,.008),paint)
+	m.part(p+Vector3.BACK*.005,Vector3(.056,.036,.004),"ffeabe")
+	for side in [-1,1]:
+		m.part(p+Vector3(.013*side,.009,.008),Vector3(.033,.003,.003),"a3643c",Vector3(0,0,.54*side))
+	m.part(p+Vector3.BACK*.011,Vector3(.012,.005,.012),m.BRASS if opened else RED,Vector3(PI/2,0,0),1)
+	if opened:
+		m.part(p+Vector3(.016,-.004,.014),Vector3(.019,.026,.003),paint,Vector3(0,0,-.15))
+		for y in [-.004,.003]:
+			m.part(p+Vector3(.016,y-.004,.016),Vector3(.013,.002,.002),CREAM,Vector3(0,0,-.15))
 
 func detail(m,nearby: bool):
 	if not cutoff or nearby==detailed: return
@@ -178,6 +205,7 @@ func visit(ui,index := -1):
 	ui.close()
 	g.leave_porch()
 	g.reset_view()
+	reading = false
 	if index>=0: selected = index
 	g.focus = g.headgate.position+(CENTER if index<0 else closeup(index))
 	g.yaw = .11 if index<0 else .23
@@ -198,6 +226,14 @@ func click(ui,event) -> bool:
 	if absf(offset.x)>1.478 or offset.y<-.239 or offset.y>.236: return false
 	if not event.pressed and down.distance_to(event.position)<5.:
 		var i := roundi(offset.x/.419)+2
+		var face := origin+ray*((CENTER.z+.13-origin.z)/ray.z)
+		if here(g) and mail.has(i):
+			for n in mail[i].size():
+				var delta := face-envelope(i,n)
+				if absf(delta.x)<.033 and absf(delta.y)<.028:
+					visit(ui,i)
+					read_letters(ui)
+					return true
 		if not here(g) or i<0: visit(ui)
 		elif i in range(6) and records[i]:
 			if i==selected and g.focus.is_equal_approx(g.headgate.position+closeup(i)): ui.open("market_story")
@@ -221,7 +257,9 @@ func key(ui,code: int):
 	if village.here(ui.game):
 		village.key(ui,code)
 		return
-	if code in [KEY_LEFT,KEY_RIGHT]: turn(ui,-1 if code==KEY_LEFT else 1)
+	if code==KEY_R and mail.has(selected): read_letters(ui)
+	elif reading and ui.page=="market_story" and code in [KEY_D,KEY_F]: carry(ui,int(code==KEY_F))
+	elif code in [KEY_LEFT,KEY_RIGHT]: turn(ui,-1 if code==KEY_LEFT else 1)
 	elif code in [KEY_ENTER,KEY_KP_ENTER]: ui.open("market_story")
 	elif code==KEY_ESCAPE:
 		if ui.page=="market_story": visit(ui,selected)
@@ -239,6 +277,9 @@ func page(ui):
 	var c = ui.s.council
 	var m = c.markets
 	var i := selected
+	if reading and mail.has(i):
+		postbag(ui,c,m,i)
+		return
 	ui.heading(m.DAYS[i]+"    /    "+c.NAMES[m.supplier])
 	var target: int = m.targets[m.supplier][i]
 	ui.label(ui.sheet,"Best %d trains    /    Gold in %d    •    "%[records[i],target]+"   ·   ".join(m.ORDERS[i]),16,ui.GREEN,true)
@@ -247,9 +288,49 @@ func page(ui):
 	if books&(1<<i):
 		ui.label(ui.sheet,c.NAMES[m.requests[i]]+" school    /    "+m.GOODS[m.requests[i]],17,ui.RED,true)
 		ui.copy(m.SCHOOL[i][m.requests[i]])
+		if mail.has(i): ui.button(ui.sheet,"R    School letters",read_letters.bind(ui),ui.GREEN)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"←    Previous",turn.bind(ui,-1),ui.INK).disabled = records.count(0)==5
 	ui.button(row,"See this wagon",visit.bind(ui,i),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Next    →",turn.bind(ui,1),ui.INK).disabled = records.count(0)==5
 	ui.button(ui.sheet,"Market days",ui.open.bind("market_days"),ui.RED)
+
+func read_letters(ui):
+	reading = true
+	ui.open("market_story")
+
+func free_to_drive(s) -> bool:
+	var m = s.council.markets
+	return not s.done&3 and s.district.pledge<0 and s.album.selected<0 and s.parcels.handcar<0 and m.job<0 and m.available(s.council)
+
+func carry(ui,n: int):
+	var s = ui.s
+	var m = s.council.markets
+	if ui.page!="market_story" or not reading or not free_to_drive(s): return
+	if not mail.has(selected) or n not in range(mail[selected].size()): return
+	var school: int = m.requests[selected]
+	var other: int = mail[selected][n]
+	if not m.pals.fee(school,other) or m.pals.received(school,other): return
+	var key := school*3+other
+	ui.chapter.depart(key)
+	var cab = ui.game.driver
+	if cab and cab.junction:
+		cab.letter_run = key
+		cab.choose(2)
+
+func postbag(ui,c,m,i: int):
+	var town: int = m.requests[i]
+	ui.heading("Letters from "+c.NAMES[town]+" school")
+	ui.copy("Take both stops. Brake on gold at the second platform to bring back a reply and earn $2 extra on reverse bookings.").custom_minimum_size.x = 740
+	for n in mail[i].size():
+		var other: int = mail[i][n]
+		ui.label(ui.sheet,"To "+c.NAMES[other]+"    /    "+c.NAMES[town+other+2],18,m.PAINT[other],true)
+		ui.copy("“"+m.pals.LETTERS[town][other]+"”")
+		if m.pals.received(town,other):
+			ui.label(ui.sheet,"Reply    •    "+c.NAMES[other]+" passengers with "+c.NAMES[town]+" freight  +$2",16,ui.GREEN,true)
+			ui.copy("“"+m.pals.REPLIES[town][other]+"”")
+		elif free_to_drive(ui.s):
+			ui.button(ui.sheet,("F" if n else "D")+"    Drive with "+c.NAMES[town]+" passengers and "+c.NAMES[other]+" freight",carry.bind(ui,n),ui.RED)
+		else: ui.copy("Finish the current booking or service to carry this letter.")
+	ui.button(ui.sheet,"Esc    See this wagon",visit.bind(ui,i),ui.INK)

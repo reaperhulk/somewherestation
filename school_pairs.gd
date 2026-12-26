@@ -65,7 +65,7 @@ func record(c,m,line: int,notes: Array):
 	var school: int = m.requests[m.job]
 	if not fee(school,source):
 		earned |= 1<<(3*school+source)
-		notes.append("Pen pals    •    "+LETTERS[school][source]+" +$2 for "+c.NAMES[school]+" passengers with "+c.NAMES[source]+" freight.")
+		notes.append("Pen pals    •    "+LETTERS[school][source]+" +$2 for "+c.NAMES[school]+" passengers with "+c.NAMES[source]+" freight. Visit the toy train to carry the letter.")
 		c.report += "    •    Pen pals +$2"
 
 func available(m) -> bool:
@@ -112,3 +112,26 @@ func key(ui,code: int):
 		m.hint = offers[code-KEY_1]
 	elif code not in [KEY_ESCAPE,KEY_R]: return
 	ui.open("market_days")
+
+const REPLIES := [
+	["", "When the roots poke through, bring the pails on the morning train. We’ve saved you a row beside the ditch.", "We saw the flag from the bridge. Wave it twice on Friday and we’ll play a tune for the miners."],
+	["We stamped one more tag for your mule. Please tie it somewhere he can’t reach.", "", "The yellow ribbon is in the envelope. Will you measure the tree with it every spring?"],
+	["Our engineer says he owes you a whistle. He’ll give you two short ones next Sunday.", "We packed a second peach for the doll. This one is made of wood so she can keep it."]
+]
+var replies := 0
+
+func received(school: int,source: int) -> bool:
+	return bool(replies&(1<<(school*3+source)))
+
+func restore_replies(value):
+	if value is int and value in range(512): replies = earned & value
+
+func deliver(s,key: int) -> bool:
+	if key not in range(9) or not earned&(1<<key) or replies&(1<<key): return false
+	var entry = s.register.entries[0]
+	var town := key/3
+	var other := key%3
+	if entry.pair!=[town,other] or entry.train!=s.council.LINES[town+other+2]: return false
+	replies |= 1<<key
+	entry.notes.append("Reply from "+s.TOWNS[other]+"    •    "+REPLIES[town][other])
+	return true

@@ -480,7 +480,9 @@ func page(ui):
 	ui.sheet.add_child(row)
 	if job<0 and available(c): ui.button(row,"S    Schools",comparison.open.bind(ui),ui.GREEN)
 	if job<0 and ui.game.headgate and ui.game.headgate.toys.selected>=0:
-		ui.button(row,"Toy train    /    %d of 6"%(6-best.count(0)),ui.game.headgate.toys.visit.bind(ui),ui.GREEN if week.unlocked(self) else ui.RED)
+		var train := "Toy train    /    %d of 6"%(6-best.count(0))
+		if pals.earned: train = "Toy train    /    School letters"
+		ui.button(row,train,ui.game.headgate.toys.visit.bind(ui),ui.GREEN if week.unlocked(self) else ui.RED)
 	if job<0 and Register.ready(c):
 		ui.button(row,"N    Night register",ui.open.bind("night_register"),ui.RED).name = "NextChapter"
 	elif job<0 and hospital.unlocked(self):

@@ -402,6 +402,9 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var letters: int = council.markets.pals.fee(passenger,freight)
 		tickets += letters
 		if letters and receipt!=null: receipt["Pen pals"] = letters
+		if passenger in range(3) and freight in range(3) and council.markets.pals.received(freight,passenger):
+			tickets += 2
+			if receipt!=null: receipt["School replies"] = 2
 	if district.pledge<0 and album.selected<0 and freight>=0 and freight==council.markets.supplier:
 		var extra := 6-council.markets.best.count(0)
 		tickets += extra
@@ -899,6 +902,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			if council.outings.plan.steps: data.set_value("station","spring_plan",council.outings.plan.steps)
 		if council.markets.supplier>=0:
 			data.set_value("station","market_days",council.markets.pack())
+			if council.markets.pals.replies: data.set_value("station","school_replies",council.markets.pals.replies)
 			if council.markets.pals.earned: data.set_value("station","pen_pals",council.markets.pals.earned)
 			var mixed = council.markets.mixed
 			if mixed.lanterns: data.set_value("station","hospital_lanterns",mixed.lanterns)
@@ -1377,6 +1381,7 @@ func try_restore(path: String) -> int:
 	council.coach.restore(council,data.get_value("station","last_coach",[]))
 	council.markets.restore(council,data.get_value("station","market_days",[]))
 	council.markets.pals.restore(council.markets,data.get_value("station","pen_pals",0))
+	council.markets.pals.restore_replies(data.get_value("station","school_replies",0))
 	council.connections.restore(council,data.get_value("station","mesa_connections",[]),day)
 	council.markets.mixed.restore(council,data.get_value("station","mixed_shift",[]),day)
 	council.markets.mixed.restore_lanterns(council,data.get_value("station","hospital_lanterns",0))
