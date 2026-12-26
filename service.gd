@@ -932,7 +932,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.ditch.hub>=0:
 			data.set_value("station","acequia",council.ditch.pack())
 		if council.midnight.visits:
-			data.set_value("station","midnight_wire",[council.midnight.visits,council.midnight.gold])
+			data.set_value("station","midnight_wire",council.midnight.pack())
 		if council.mail.job>=0 or council.mail.delivered:
 			data.set_value("station","autumn_mail",council.mail.pack())
 			if council.mail.parcels.handoff: data.set_value("station","parcel_handoff",council.mail.parcels.handoff)

@@ -55,7 +55,7 @@ func step(delta: int):
 	index = posmod(index+delta,m.visits.size())
 	var town: int = m.visits[index]
 	var watch := index/3
-	var keys: String = m.TOOLS[m.equipment(c.built,watch)] if watch else "Single keys"
+	var keys: String = m.TOOLS[m.supplier(c,index)] if watch else "Single keys"
 	var award := "Gold    •    +$1 on smooth stops" if m.gold&(1<<index) else "Lit    •    Replay for gold"
 	title.text = "Lamp %d of %d    /    "%[index+1,m.visits.size()]+c.NAMES[town]+"    /    "+m.WATCH[watch]+"    •    "+keys+"    /    "+award
 	reply.text = "“"+MESSAGES[watch][town]+"”"

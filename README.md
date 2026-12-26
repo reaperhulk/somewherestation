@@ -1209,7 +1209,7 @@ Run `godot --headless -s tests/night_gates.gd -- --integration` to check 1,539 c
 
 After the closing tour, finish the three winter shipments, three spring outings, three summer deliveries and three autumn letters. Finish any seasonal replay or clock run, then open [Midnight wire](docs/wire-start.jpg) at the depot. A storm has cut the telegraph. Each of the three night watches needs one message for each town. You decide who hears from you first.
 
-The first watch teaches individual switches. **Work 4** supplies all three boards for the second watch. **Work 7** supplies the last three. Choose the same supplier twice to keep familiar controls, or change towns to learn a new way to route the wires.
+The first watch teaches individual switches. **Work 4** supplies the standard keys for the second watch. **Work 7** supplies the last three. Choose the same supplier twice to keep familiar controls, or change towns to learn a new way to route the wires.
 
 | Supplier | What pressing a key does | Practice gold, seven keys | Practice gold, nine keys |
 | --- | --- | --- | --- |
@@ -1218,6 +1218,18 @@ The first watch teaches individual switches. **Work 4** supplies all three board
 | [Silver Bend stage ropes](docs/wire-key-8.jpg) | A key on the left also flips its mirror. The middle and right keys work alone. | 2 | 4 |
 
 Press **W** in [Nine works](docs/rods-plan.jpg) to try your plan before you build. Use **W** again to change watches. **D** tries the other eligible town on the same practice puzzle. **P** puts that alternative in your draft, where **Z** can undo it. **Esc** leaves practice without changing the plan. A completed work fixes its supplier. Practice earns no lamps and uses no trains. The real boards depend on how you play the seasons.
+
+#### Borrow tools through the Night Post
+
+Press **P** on [Midnight wire](docs/wire-post.jpg) or open a letter at the Night Post. Use **←** and **→** to choose the town you want to visit next. The writers remember their workplaces and the people who signed their letters. Two workplaces let a town send its own equipment. A spring party that arranged to sign at a junction can send its town’s tools too.
+
+In [Marta’s letter](docs/wire-signers.jpg), Cottonwood’s canal gates take four keys to reach gold. Red Bluff has enough hands to lend forge rods, cutting that to three. Silver Bend’s passengers signed at Red Bluff in spring, so you can also take [their stage ropes](docs/wire-borrowed.jpg) and solve it with two. The wires and sockets stay in place. The switches move differently.
+
+Choose a numbered offer to depart immediately. You can borrow once in the second watch and once in the third. Leaving before sending the message keeps the loan available. Once sent, [that lamp](docs/wire-after-loan.jpg) keeps the borrowed equipment on replay. To save a loan for another town, press **Esc** and take a standard train from Midnight wire.
+
+Run `godot --headless -s tests/wire_letters.gd -- --integration` to compare the first train of each advanced watch across 64 Red Bluff building orders with fixed sponsors and previous stops. Of 232 eligible local replacements, 154 reduced the minimum number of active keys, 50 tied and 28 increased it.
+
+#### Operate the switchboard
 
 Pale keys are down. Hover over a key to see every switch it will move. Two keys acting on the same switch cancel each other there. With Cottonwood gates, for example, keys 3 and 4 together cross only switch 4.
 
@@ -1271,7 +1283,7 @@ The first town you finish keeps the [night office](docs/mail-relay.jpg). On the 
 
 After your first delivery, use **Visit** on the Autumn mail sheet, or open the works ledger, visit the host town and click the **Night Post** booth. Look for it by the [Red Bluff foundry](docs/night-post-0-dusk.jpg), behind the [Cottonwood platform](docs/night-post-1-wide.jpg) by the [lamp](docs/night-post-1-dusk.jpg) or on [Silver Bend’s square](docs/night-post-services.jpg). In close-up, click the booth or press **Return** to reopen the relay. The three pigeonholes hold the replies in town order. A gold seal marks a shortest run.
 
-Click a reply or press **L** to lift it out past the telegraph keys. **1** or **L** turns to the next delivered letter, **2** puts it back and **Return** opens the mail jobs. Look for the [foundry anvil](docs/post-plate-reply0.jpg), [orchard blossom](docs/post-plate-reply1.jpg) and [Silver Bend wheel](docs/post-plate-reply2.jpg). The gold rim and gold emblem mark a shortest trip.
+Click a reply or press **L** to lift it out past the telegraph keys. **1** or **L** turns to the next delivered letter, **2** puts it back. Click the raised envelope or press **Return** to read it. **←** and **→** turn to other letters and **Esc** returns to the envelope. From the booth, **Return** opens the mail jobs. Look for the [foundry anvil](docs/post-plate-reply0.jpg), [orchard blossom](docs/post-plate-reply1.jpg) and [Silver Bend wheel](docs/post-plate-reply2.jpg). The gold rim and gold emblem mark a shortest trip.
 
 The little arrows below the seal show the spring arrangements for that letter. Read from the signing town to its junction. On the night roster, green and blue pointing to red mean Cottonwood and Silver Bend could both sign at Red Bluff. The letter keeps those stops even if the freight crews move.
 

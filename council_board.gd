@@ -607,7 +607,7 @@ func sync(ui):
 			ui.instruction.text = booth.letters.caption()
 			ui.left.text = m.JOBS[i]+"    /    %d trains"%m.best[i]+("   ★" if m.gold[i] else "")
 			h.keys = [-30,-18]
-			captions = [("Next letter" if m.delivered.size()>1 else "Read again")+"    /    L\n"+m.NAMES[m.delivered[(m.delivered.find(i)+1)%m.delivered.size()]],"Back to office\nReturn for mail"]
+			captions = [("Next letter" if m.delivered.size()>1 else "Read again")+"    /    L\n"+m.NAMES[m.delivered[(m.delivered.find(i)+1)%m.delivered.size()]],"Back to office\nReturn to read"]
 		elif booth.keys.current>=0:
 			var town: int = booth.keys.current
 			var call: String = booth.keys.CALLS[town]

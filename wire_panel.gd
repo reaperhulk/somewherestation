@@ -57,7 +57,7 @@ func distance(bits: int) -> int:
 		bits &= bits-1
 	return count
 
-func prepare(c,stop: int,slot: int):
+func prepare(c,stop: int,slot: int,loan := -1):
 	town = stop
 	index = slot
 	var wire = c.midnight
@@ -95,6 +95,19 @@ func prepare(c,stop: int,slot: int):
 		if fewest[result]==par: candidates.append(result)
 	goal = candidates[seed%candidates.size()]
 	solutions = paths[goal]
+	var maker: int = loan if loan>=0 else wire.supplier(c,index)
+	if maker!=mechanism: refit(maker)
+
+# Keep the same sockets and lane pairs. Only the physical linkage changes.
+func refit(maker: int):
+	mechanism = maker
+	fit_keys()
+	solutions = []
+	par = pairs.size()+1
+	for bits in 1<<pairs.size():
+		if trace(bits)==goal:
+			solutions.append(bits)
+			par = mini(par,distance(bits))
 
 func fit_keys():
 	for i in pairs.size(): links[1<<i] = linkage(i,pairs.size())
@@ -171,7 +184,7 @@ func transmit(crew := false):
 	if sent or setting not in solutions: return
 	sent = true
 	var s = cab.game.service
-	var note: String = s.council.midnight.settle(s.council,town,index,crew and assisted())
+	var note: String = s.council.midnight.settle(s.council,town,index,crew and assisted(),mechanism)
 	s.register.entries[0].notes.append(note)
 	cab.game.store_progress()
 	hide()

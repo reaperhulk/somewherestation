@@ -175,6 +175,7 @@ run_suite traveling_clerk "Traveling clerk" -- --integration
 run_suite post_riders "Post rider" -- --integration
 run_suite crew_roster "Crew roster" -- --integration
 run_suite midnight_wire "Midnight wire" -- --integration
+run_suite wire_letters "Wire letters" -- --integration
 run_suite watch_lamps "Watch lamps" -- --integration
 run_suite wire_practice "Wire practice" -- --integration
 run_suite acequia Acequia -- --integration

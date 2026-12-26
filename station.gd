@@ -2301,6 +2301,11 @@ func _unhandled_input(event):
 		if night_office:
 			var point: Vector2 = night_office.pressed
 			night_office.pressed = Vector2.INF
+			if desk.page=="" and at_night_office() and night_office.letters.covers(camera,event.position):
+				if event.pressed: night_office.pressed = event.position
+				elif point.distance_to(event.position)<5. and night_office.letters.covers(camera,point):
+					service.council.midnight.letters.read(desk,night_office.letters.current,true)
+				return
 			var wide: bool = visiting==night_office.host and works_portrait() and service.council.finished()
 			if desk.page=="" and (wide or at_night_office()) and night_office.hit(camera,event.position):
 				if event.pressed: night_office.pressed = event.position
@@ -2634,6 +2639,12 @@ func _unhandled_input(event):
 		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_F,KEY_B,KEY_G,KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.coach.key(desk,event.keycode)
 			return
+		if desk.page=="wire_letter" and event.keycode in [KEY_ESCAPE,KEY_1,KEY_2,KEY_3,KEY_LEFT,KEY_RIGHT] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.midnight.letters.key(desk,event.keycode)
+			return
+		if desk.page=="midnight_wire" and event.keycode==KEY_P and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.midnight.letters.read(desk,service.council.mail.delivered.front())
+			return
 		if desk.page=="midnight_wire" and event.keycode==KEY_L and not event.alt_pressed:
 			service.council.midnight.read_lamps(desk)
 			return
@@ -2897,7 +2908,8 @@ func _unhandled_input(event):
 			else: night_office.inspect(self,0)
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and desk.page=="" and (at_night_office() or at_garden()):
-			if at_cabinet(): headgate.cabinet.read_entry(desk,headgate.cabinet.selected)
+			if at_night_office() and night_office.letters.current>=0: service.council.midnight.letters.read(desk,night_office.letters.current,true)
+			elif at_cabinet(): headgate.cabinet.read_entry(desk,headgate.cabinet.selected)
 			elif at_garden(): service.council.ditch.read_bed(desk,headgate.visitors.focus if at_visitors() else service.council.ditch.hub)
 			else: desk.open("autumn_mail")
 			return

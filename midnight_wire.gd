@@ -22,6 +22,29 @@ var celebration := false
 var visits := []
 var gold := 0
 var pending := -1
+var loan := -1
+var letters := preload("res://wire_letters.gd").new()
+# One borrowed mechanism per advanced watch. Store the actual lamp index
+# and supplier, so visiting in a different order never changes a replay.
+var borrowed := [-1,-1,-1]
+var makers := [-1,-1,-1]
+
+func supplier(c,index: int) -> int:
+	var watch := index/3
+	return makers[watch] if borrowed[watch]==index else equipment(c.built,watch)
+
+func eligible(c,town: int,watch: int,maker: int) -> bool:
+	if watch not in [1,2] or maker not in range(3) or maker==equipment(c.built,watch): return false
+	if maker==town: return c.built.count(town)>=2
+	return preload("res://feeder_returns.gd").signer(c.mail.networks[town]>>10,maker)>=0
+
+func offer(c,town: int,index: int,maker: int) -> bool:
+	return index>=3 and index==next(town) and borrowed[index/3]<0 and eligible(c,town,index/3,maker)
+
+func pack() -> Array:
+	var data := [visits,gold]
+	if borrowed.max()>=0: data.append([borrowed,makers])
+	return data
 
 func equipment(sites: Array,watch: int) -> int:
 	return sites[3*watch] if watch>0 else -1
@@ -33,13 +56,23 @@ func available(c) -> bool:
 	return unlocked(c) and c.finished() and c.outings.host<0 and c.water.job<0 and c.mail.job<0 and c.clocks.active<0
 
 func restore(c,data: Variant):
-	if not unlocked(c) or not data is Array or data.size()!=2: return
+	if not unlocked(c) or not data is Array or data.size() not in [2,3]: return
 	if not data[0] is Array or data[0].size()>9: return
 	for i in data[0].size():
 		var town = data[0][i]
 		if not town is int or town not in range(3) or town in data[0].slice(i/3*3,i): return
 	visits = data[0].duplicate()
 	if data[1] is int and data[1]>=0 and data[1]<(1<<visits.size()): gold = data[1]
+	if data.size()!=3 or not data[2] is Array or data[2].size()!=2: return
+	for row in data[2]:
+		if not row is Array or row.size()!=3: return
+	for watch in [1,2]:
+		var index = data[2][0][watch]
+		var maker = data[2][1][watch]
+		if not index is int or index<3*watch or index/3!=watch or index>=visits.size(): continue
+		if maker is int and eligible(c,visits[index],watch,maker):
+			borrowed[watch] = index
+			makers[watch] = maker
 
 func bonus(town: int) -> int:
 	var n := 0
@@ -60,17 +93,23 @@ func next(town: int) -> int:
 	var n := visits.size()
 	return n if n<9 and town not in visits.slice(n/3*3) else -1
 
-func start(ui,town: int,index: int):
+func start(ui,town: int,index: int,maker := -1):
 	var c = ui.s.council
 	if not available(c) or ui.s.done&3 or town not in range(3): return
 	if index!=next(town) and (index not in range(visits.size()) or visits[index]!=town): return
 	if index<0: return
+	if maker>=0 and not offer(c,town,index,maker): return
+	loan = maker
 	pending = index
 	ui.chapter.board.choose(ui,town)
 	pending = -1
+	loan = -1
 
-func settle(c,town: int,index: int,perfect: bool) -> String:
+func settle(c,town: int,index: int,perfect: bool,maker := -1) -> String:
 	if index==next(town) and index>=0:
+		if maker>=0 and offer(c,town,index,maker):
+			borrowed[index/3] = index
+			makers[index/3] = maker
 		visits.append(town)
 		celebration = visits.size()==9
 	if index not in range(visits.size()) or visits[index]!=town: return ""
@@ -117,6 +156,7 @@ func page(ui):
 		if watch:
 			var supplier := equipment(c.built,watch)
 			head += "    /    "+c.NAMES[supplier]+" "+TOOLS[supplier].to_lower()+"    •    Work %d"%(watch*3+1)
+			if borrowed[watch]>=0: head += "    •    Loan to "+c.NAMES[visits[borrowed[watch]]]
 		ui.label(ui.sheet,head+("    •    Choose the next station" if active else ""),17,ui.RED if active else ui.GREEN,true)
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
@@ -145,6 +185,7 @@ func page(ui):
 	else: ui.copy("The first town in each season sets the wire order. Each stop changes the next switchboard.")
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	if c.mail.delivered: ui.button(tools,"P    Borrow tools" if n>=3 and n<9 and borrowed[n/3]<0 else "P    Post letters",letters.read.bind(ui,c.mail.delivered.front()),ui.GREEN)
 	if visits: ui.button(tools,"See the depot lamps",visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if visits: ui.button(tools,"L    Read replies",read_lamps.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

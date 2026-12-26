@@ -16,6 +16,7 @@ var reverse_button: Button
 enum Lever { POWER, COAST, BRAKE }
 var game
 var relay_index := -1
+var relay_loan := -1
 var shuttle_strip
 var relay_town := -1
 var spring_view
@@ -163,6 +164,7 @@ func begin(g):
 	resistance = [1.85,2.2,2.5][s.manifest[1]]
 	if s.council.midnight.pending>=0:
 		relay_index = s.council.midnight.pending
+		relay_loan = s.council.midnight.loan
 		relay_town = s.manifest[0]
 	pickup_trial = s.council.shift.school.pending
 	pilot_line = pickup_trial if pickup_trial>=0 else s.council.first.pending
@@ -380,7 +382,7 @@ func launch():
 	if actual in range(3): tip += council.midnight.bonus(actual)
 	if relay_index>=0 and actual==relay_town and not automatic:
 		relay_panel = preload("res://wire_panel.gd").new()
-		relay_panel.prepare(council,relay_town,relay_index)
+		relay_panel.prepare(council,relay_town,relay_index,relay_loan)
 	if warrant>=0 and not automatic and selected==2 and actual==council.orders.corridor(council,winter.supplied[0],winter.supplied[1]):
 		express = preload("res://express_run.gd").new()
 		buttons.get_parent().add_child(express)

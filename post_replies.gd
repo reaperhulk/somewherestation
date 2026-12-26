@@ -28,6 +28,12 @@ func target(i: int) -> Vector3:
 func here(g) -> bool:
 	return current>=0 and g.distance<1.3 and g.focus.is_equal_approx(g.night_office.to_global(target(current)))
 
+func covers(camera: Camera3D,pixel: Vector2) -> bool:
+	if current<0: return false
+	var origin := page.to_local(camera.project_ray_origin(pixel))
+	var direction := page.global_basis.inverse()*camera.project_ray_normal(pixel)
+	return direction.z<0. and AABB(Vector3(-.125,-.077,0),Vector3(.25,.154,.007)).intersects_ray(origin,direction)!=null
+
 func pick(b,camera: Camera3D,pixel: Vector2) -> int:
 	if current>=0 or not b.near_rail: return -1
 	var origin: Vector3 = b.to_local(camera.project_ray_origin(pixel))
