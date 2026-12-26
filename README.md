@@ -3362,18 +3362,29 @@ The Silver Bend lift trades extra detail at the landing for 22% fewer triangles 
 
 ### Close-up terrain on Godot 4.8
 
-[Fireman’s side](docs/ground-cab.png) · [Ticket counter](docs/ground-counter.png)
+[Depot](docs/ground-depot.jpg) · [Fireman’s side](docs/ground-cab.png) · [Ticket counter](docs/ground-counter.png)
 
-The original valley keeps one surface for the overview. A close camera that sees only one or two of six sections uses a second copy of the same ground, split after smoothing. Godot can skip the sections outside the view. The extra copy stores 8,830 vertices and 16,670 triangles once per process. The two versions share a material in each scene. The valley test checks the winding, position, normal and color of every face across both versions.
+The overview draws the valley floor once. At close range the camera checks the bounds of six sections. Three additional meshes group the middle column, the middle and west, or the middle and east. A table of all 64 visibility combinations picks one or two meshes covering exactly the visible sections. When that’s impossible the camera uses the complete valley.
 
-Visible primitives at 1280 × 720 on Linux software Vulkan with the controls hidden, before and after splitting the terrain. Shadow counts stayed the same. The figures measure submitted work and do not predict frame rates on Apple Silicon.
+The six sections store 8,780 vertices and the three groups add 15,650 more, shared across scenes. The valley test checks the position, winding, normal and tint of each section against the smoothed hillside and verifies that each group contains exactly the faces of its sections.
+
+Each measurement compares the full hillside with the selected meshes at 1280 × 720 on Linux software Vulkan, with the scene frozen and controls hidden. The fireman and counter already used sections before this change. The counter now uses one fewer draw. These counts measure visible primitives and draw calls. Apple Silicon frame times remain unmeasured.
 
 | View | Eco | Balanced | Ultra | Visible draws |
 | --- | ---: | ---: | ---: | ---: |
-| Fireman | 47,172 → 34,057 | 49,896 → 36,781 | 51,524 → 38,409 | 18 → 18 |
-| Counter | 43,068 → 33,336 | 45,862 → 36,130 | 47,520 → 37,788 | 13 → 14 |
+| Headlamp | 63,210 → 60,848 | 66,272 → 63,910 | 68,134 → 65,772 | 32 → 33 |
+| Bridge | 46,624 → 44,098 | 50,046 → 47,520 | 52,068 → 49,542 | 14 → 15 |
+| Ticket counter | 43,076 → 33,344 | 45,878 → 36,146 | 47,540 → 37,808 | 13 → 13 |
+| Fireman | 47,268 → 34,153 | 50,000 → 36,885 | 51,632 → 38,517 | 18 → 18 |
+| Depot | 69,486 → 64,548 | 72,388 → 67,450 | 74,170 → 69,232 | 34 → 34 |
+| Connecting rods | 56,486 → 49,022 | 59,408 → 51,944 | 61,190 → 53,726 | 24 → 25 |
+| Ticket office | 72,824 → 70,462 | 76,036 → 73,674 | 77,978 → 75,616 | 36 → 37 |
+| Rail joint | 51,064 → 43,908 | 54,066 → 46,910 | 55,918 → 48,762 | 13 → 14 |
+| Overview | 59,096 → 59,096 | 62,538 → 62,538 | 64,580 → 64,580 | 30 → 30 |
 
-The headlamp and bridge each took four extra draws in the initial six-section trial. The camera now keeps the original surface when more than two sections would be visible. Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/ground_budget.gd -- --integration` under Xvfb for the paired comparison across all presets. The Linux gallery checks Balanced on each run.
+All 27 pairs matched pixel for pixel on llvmpipe.
+
+Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/ground_budget.gd -- --integration` under Xvfb for the paired comparison across all presets. The Linux gallery checks Balanced on each run.
 
 ### Measured scene cost
 

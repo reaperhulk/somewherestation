@@ -172,6 +172,11 @@ func terrain_mesh() -> ArrayMesh:
 # tighter bounds around the creek, station and east curve on each bank.
 # Partition AFTER smoothing. Use the same vertices on both sides of every
 # boundary, including the cutaway walls, without clipping any triangles.
+# Six individual tiles, the center column and the two adjacent pairs
+# of columns. Bits run west to east on each bank.
+const COVERAGE := [1,2,4,8,16,32,18,27,54]
+static var plans := PackedInt32Array()
+var active_plan := 0
 static var patches: Array[ArrayMesh] = []
 var sections: Node3D
 var hillside: MeshInstance3D
@@ -188,6 +193,18 @@ static func split_ground(arrays: Array):
 		var tile := (0 if center.x< -8.25 else (1 if center.x<7.75 else 2))
 		if center.z>0.: tile += 3
 		for j in 3: groups[tile].append(faces[i+j])
+	for i in range(6,COVERAGE.size()):
+		var combined := PackedInt32Array()
+		for tile in 6:
+			if COVERAGE[i] & (1<<tile): combined.append_array(groups[tile])
+		groups.append(combined)
+	plans.resize(64)
+	plans.fill(0)
+	for i in COVERAGE.size():
+		for j in i:
+			if COVERAGE[i] & COVERAGE[j]: continue
+			plans[COVERAGE[i] | COVERAGE[j]] = (1<<i) | (1<<j)
+	for i in COVERAGE.size(): plans[COVERAGE[i]] = 1<<i
 	patches.clear()
 	var lookup := PackedInt32Array()
 	lookup.resize(points.size())
@@ -206,27 +223,29 @@ static func split_ground(arrays: Array):
 			local.add_index(lookup[index])
 		patches.append(local.commit())
 
-# Use at most two terrain draws. The renderer does the final culling,
-# so a borderline patch can only affect cost, never leave a hole.
-func use_sections(planes: Array[Plane]) -> bool:
-	var remaining := 0
-	for patch in patches:
-		var box := patch.get_aabb()
+# Zero keeps the full hillside for views without an exact one- or
+# two-draw cover. Use the complete tile bounds, including seam triangles.
+func section_plan(planes: Array[Plane]) -> int:
+	var wanted := 0
+	for i in 6:
+		var box := patches[i].get_aabb()
 		var outside := false
 		for plane in planes:
 			if plane.distance_to(box.get_support(-plane.normal))>.01:
 				outside = true
 				break
-		if not outside:
-			remaining += 1
-			if remaining>2: return false
-	return remaining>0
+		if not outside: wanted |= 1<<i
+	return plans[wanted]
 
 func frame(camera: Camera3D, distance: float):
-	var split := distance<14. and use_sections(camera.get_frustum())
-	if sections.visible!=split:
-		hillside.visible = not split
-		sections.visible = split
+	var plan := section_plan(camera.get_frustum()) if distance<14. else 0
+	if active_plan==plan: return
+	active_plan = plan
+	hillside.visible = plan==0
+	if plan:
+		for i in patches.size():
+			sections.get_child(i).visible = bool(plan & (1<<i))
+	sections.visible = plan!=0
 
 # The fixed 1887 layout survives a return to the title and a new game.
 # Keep only geometry shared. Each scene supplies its own materials.

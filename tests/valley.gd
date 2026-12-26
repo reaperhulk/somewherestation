@@ -874,11 +874,38 @@ func check_patches(terrain, arrays: Array) -> bool:
 	assert(not tiles.visible and terrain.hillside.visible)
 	# A view down onto the station can exclude both ends of the oval.
 	var planes: Array[Plane] = [Plane(Vector3.RIGHT,2.),Plane(Vector3.LEFT,2.)]
-	assert(terrain.use_sections(planes))
+	assert(terrain.section_plan(planes)==1<<6)
 	planes.pop_back()
-	assert(not terrain.use_sections(planes))
+	assert(terrain.section_plan(planes)==1<<7)
 	planes[0] = Plane(Vector3.RIGHT,-50.)
-	assert(not terrain.use_sections(planes))
+	assert(terrain.section_plan(planes)==0)
+	var masks: Array = terrain.COVERAGE
+	assert(tiles.get_child_count()==masks.size())
+	for wanted in 64:
+		var plan: int = terrain.plans[wanted]
+		if not plan:
+			for a in masks:
+				assert(a!=wanted)
+				for b in masks: assert((a & b)!=0 or (a | b)!=wanted)
+			continue
+		var covered := 0
+		var draws := 0
+		for i in masks.size():
+			if plan & (1<<i):
+				assert((covered & masks[i])==0)
+				covered |= masks[i]
+				draws += 1
+		assert(covered==wanted and draws<=2)
+		if wanted in masks: assert(draws==1)
+	var extra := 0
+	for i in range(6,masks.size()):
+		var expected := PackedVector3Array()
+		for j in 6:
+			if masks[i] & (1<<j): expected.append_array(tiles.get_child(j).mesh.get_faces())
+		assert(tiles.get_child(i).mesh.get_faces()==expected)
+		extra += tiles.get_child(i).mesh.surface_get_array_len(0)
+	print("Combined ground vertices ",extra)
+	assert(extra<16000)
 	var reference := {}
 	var faces: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	for i in range(0,faces.size(),3):
@@ -888,7 +915,7 @@ func check_patches(terrain, arrays: Array) -> bool:
 		assert(not reference.has(key))
 		reference[key] = i
 	var vertices := 0
-	for piece in tiles.get_children():
+	for piece in tiles.get_children().slice(0,6):
 		assert(piece.material_override==terrain.hillside.material_override)
 		assert(piece.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		var part: Array = piece.mesh.surface_get_arrays(0)

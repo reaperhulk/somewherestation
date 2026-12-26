@@ -20,13 +20,17 @@ func run():
 	for tier in presets:
 		g.quality = tier
 		g.configure()
-		for shot in ["lamp","bridge","counter","cab","depot","valley"]:
+		for shot in ["lamp","bridge","counter","cab","depot","rods","office","joint","valley"]:
 			g.reset_view()
 			match shot:
 				"lamp": g.headlamp_view()
 				"bridge": g.bridge_view()
 				"counter": g.counter_view()
 				"depot": g.depot_view()
+				"rods": g.rods_view(1)
+				"office":
+					for step in 3: g.depot_view()
+				"joint": g.joint_view()
 				"cab": g.beside_cab(true)
 			g.update_view()
 			var land = g.scenery.valley
