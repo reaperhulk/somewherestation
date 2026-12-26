@@ -600,7 +600,9 @@ After qualifying both crews, take a starred workshop wagon on an ordinary run be
 
 Coast early to stay slow while the departure whistle fades or to give the watchmen time to hear three separate calls. Red Bluff and Cottonwood keep your first call. Silver Bend takes the latest of up to three.
 
-The call replaces the usual single smooth-stop supply with two of your choice. Each further work in the first town adds one, up to four. For example, two Cottonwood works let you call for three iron to start a Red Bluff project. Any separate packing bonus still pays on gold. Skip the call to keep the usual reward. Missing gold leaves the booked load intact.
+The wagon view compares the supplies each eligible project would still need after a gold stop. **Keep** includes your existing reward. **X now** includes the call shown on the button. Both columns count any packing star and use your pinned bid for the selected project. Green means you have enough supplies. You still choose the work in Council.
+
+The call replaces the usual single smooth-stop supply with two of your choice. Each further work in the first town adds one, up to seven with all six neighboring works there. For example, two Cottonwood works let you call for three iron to start a Red Bluff project. Any separate packing bonus still pays on gold. Skip the call to keep the usual reward. Missing gold leaves the booked load intact.
 
 Run `godot --headless -s tests/crew_call.gd -- --integration` for all nine selections, unchanged deliveries, missed stops and save checks.
 

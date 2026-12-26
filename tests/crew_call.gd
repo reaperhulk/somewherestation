@@ -1,6 +1,7 @@
 extends "res://tests/transfer_car.gd"
 
 func run():
+	if not render: check_bills()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)
@@ -14,13 +15,15 @@ func run():
 	game.build_shop(4)
 	for owner in 3:
 		for supply in range(-1,4):
-			if render and supply!=1: continue
+			if render and supply!=(0 if owner==2 else 1): continue
 			c.home = (owner+2)%3
 			c.built = [owner]
 			if supply>=1: c.built.append(owner)
 			if supply==2: c.built.append_array([c.home,owner])
 			c.first = c.first.get_script().new()
 			c.first.restore(c,[c.home,3,2,7^(1<<owner)])
+			c.stock = [0,0,0]
+			if owner==2 and supply==0: c.stock = [1,2,2]
 			game.refresh()
 			var cab = launch([3,2,0][owner])
 			var car = game.transfer_car
@@ -44,13 +47,21 @@ func run():
 							if owner==0: case_key([KEY_UP,KEY_RIGHT,KEY_SPACE][supply%3])
 							cab.instruments()
 							assert(cab.crew_call.button.visible)
-							if car.called<0: await capture("crew-call-%d"%owner)
+							if car.called<0:
+								await capture("crew-call-%d"%owner)
+								assert(cab.crew_call.sheet.visible)
+								assert(cab.crew_call.rows.size()==c.options().size())
 							assert(cab.size.x<=1280)
 							case_key(KEY_X)
+							if owner!=2 or car.called==2:
+								assert(cab.crew_call.headers[2].text=="Called    "+car.gold_load())
+								if render and owner==0: await capture("crew-confirm")
 							if owner!=2 or car.called==supply%3: case_key(KEY_UP)
 							called = owner!=2 or car.called==supply%3
 							assert(car.called>=0 and (not called or car.called==supply%3))
-							if called: case_key(KEY_W)
+							if called:
+								case_key(KEY_W)
+								assert(not cab.crew_call.sheet.visible)
 					if (not final or supply!=3) and cab.lever!=2 and cab.target-cab.metres-cab.speed*cab.speed/(2.*cab.resistance)<=.23:
 						case_key(KEY_SPACE)
 				game._process(1./30.)
@@ -68,3 +79,33 @@ func run():
 	await create_timer(.35).timeout
 	print("Crew call tests passed")
 	quit()
+
+func check_bills():
+	var car = preload("res://transfer_car.gd").new()
+	var checks := 0
+	for home in 3:
+		for path in 64:
+			var c = preload("res://valley_council.gd").new()
+			c.home = home
+			for step in 8:
+				var town := home if step%3==2 else (home+1+((path>>(step-step/3))&1))%3
+				c.built.append(town)
+				var owner: int = c.built[0]
+				c.bid_pin.clear()
+				c.pin_bill([step+1,c.goal(),owner,1])
+				assert(c.bid_pin)
+				c.stock = [step,path%7,home+2]
+				var before: Array = c.stock.duplicate()
+				for site in c.options():
+					var bill: Array = c.Bids.bill(c,site,owner,1) if site==c.goal() else c.price(site)
+					for star in range(-1,3):
+						car.star_supply = star
+						for supply in 3:
+							var amount: int = c.first.call_units(c)
+							var need := preload("res://crew_call.gd").remaining(c,site,car,supply,amount)
+							for i in 3:
+								assert(need[i]==maxi(0,bill[i]-before[i]-int(i==star)-amount*int(i==supply)))
+							checks += 1
+				assert(c.stock==before)
+	car.free()
+	print("Checked ",checks," workshop forecasts across 192 railways")

@@ -898,7 +898,9 @@ func wagon_title() -> String:
 func toggle_wagon():
 	if not game.tail_car() or not wagon_button: return
 	watching_wagon = not watching_wagon
-	if crew_call: crew_call.button.visible = false
+	if crew_call:
+		crew_call.button.visible = false
+		crew_call.hide_sheet(self)
 	wagon_button.text = "W    Engine" if watching_wagon else "W    "+wagon_title()
 	if watching_wagon:
 		game.coach_view(0)

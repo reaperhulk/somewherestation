@@ -8,6 +8,12 @@ const CODES := [
 var owner: int
 var amount: int
 var button: Button
+var sheet: PanelContainer
+var base_top := 0.
+var rows := {}
+var headers := []
+var last_choice := -2
+var last_call := -2
 
 func _init(cab,c):
 	owner = c.built[0]
@@ -43,6 +49,8 @@ func display(cab,aim: float):
 	var car = cab.game.transfer_car
 	var supply := choice(cab) if active else -1
 	button.visible = cab.watching_wagon and supply>=0
+	if cab.watching_wagon and active: compare(cab,supply)
+	else: hide_sheet(cab)
 	if not cab.watching_wagon:
 		var title: String = "W    Choose +%d"%amount if supply>=0 and car.called<0 else "W    "+cab.wagon_title()
 		if cab.wagon_button.text!=title: cab.wagon_button.text = title
@@ -58,3 +66,67 @@ func display(cab,aim: float):
 	if button.text!=caption: button.text = caption
 	if car.called<0: cab.label.text = "X    "+CODES[owner]+"    •    Then brake on gold"
 	else: cab.label.text += "    /    X again for "+car.UNITS[supply]
+
+# Dispatch has already credited the manifest. Compare only the contingent
+# final-stop supplies, including any packing star on the same deck.
+static func remaining(c,town: int,car,supply: int,units: int) -> Array:
+	var need: Array = c.missing(town)
+	if car.star_supply>=0: need[car.star_supply] = maxi(0,need[car.star_supply]-1)
+	need[supply] = maxi(0,need[supply]-units)
+	return need
+
+func create_sheet(cab):
+	var ui = cab.game.desk
+	var c = ui.s.council
+	var stack = cab.buttons.get_parent()
+	sheet = ui.panel(stack,"213e3c",9)
+	stack.move_child(sheet,0)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation",26)
+	grid.add_theme_constant_override("v_separation",3)
+	sheet.add_child(grid)
+	for heading in ["Still needed after gold","",""]:
+		var cell = ui.label(grid,heading,16,ui.HONEY,true)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		headers.append(cell)
+	var towns: Array = c.options()
+	if c.goal()!=towns[0]: towns.reverse()
+	for town in towns:
+		var title: String = c.NAMES[town]+"    /    "+c.name_for(town)
+		if c.bid_pin and c.bid_pin[1]==town: title += "    •    Bid"
+		ui.label(grid,title,16,ui.CREAM,true)
+		rows[town] = [ui.label(grid,"",16),ui.label(grid,"",16)]
+
+func hide_sheet(cab):
+	if not sheet or not sheet.visible: return
+	sheet.hide()
+	cab.offset_top = base_top
+
+func compare(cab,supply: int):
+	var ui = cab.game.desk
+	var car = cab.game.transfer_car
+	if not sheet or not sheet.visible:
+		base_top = cab.offset_top
+		if not sheet: create_sheet(cab)
+		sheet.show()
+		cab.offset_top = base_top-sheet.get_combined_minimum_size().y-8
+	if last_choice==supply and last_call==car.called: return
+	last_choice = supply
+	last_call = car.called
+	# Once locked, retain the original offer beside the chosen load.
+	var locked := supply<0
+	var kept_supply: int = car.origin if locked else car.gold_supply()
+	var kept_units: int = 1 if locked else car.called_units
+	if locked: supply = car.called
+	headers[1].text = ("Original    " if locked else "Keep    ")+car.gold_load(kept_supply,kept_units)
+	headers[2].text = ("Called    " if locked else "X now    ")+car.gold_load(supply,amount)
+	var c = ui.s.council
+	for town in rows:
+		var kept := remaining(c,town,car,kept_supply,kept_units)
+		var offer := remaining(c,town,car,supply,amount)
+		for i in 2:
+			var need: Array = offer if i else kept
+			var cell: Label = rows[town][i]
+			cell.text = c.quantities(need) if need.max() else "Fully supplied"
+			cell.add_theme_color_override("font_color",Color(ui.CREAM if need.max() else "98edbd"))

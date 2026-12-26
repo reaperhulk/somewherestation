@@ -296,9 +296,11 @@ func packing_plate(plan):
 func gold_supply() -> int:
 	return origin if called<0 else called
 
-func gold_load() -> String:
-	var supply := gold_supply()
-	var count := called_units+int(star_supply==supply)
+func gold_load(supply := -1,amount := 1) -> String:
+	if supply<0:
+		supply = gold_supply()
+		amount = called_units
+	var count := amount+int(star_supply==supply)
 	var cargo: String = "+%d "%count+(SINGLE[supply] if count==1 else UNITS[supply])
 	if star_supply>=0 and star_supply!=supply: cargo += " +1 "+SINGLE[star_supply]
 	return cargo
