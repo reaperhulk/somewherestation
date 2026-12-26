@@ -871,9 +871,32 @@ func rolling_stock(engine: bool, freight := false):
 		part(Vector3(1,1.875,0),Vector3(1.33,0.046,1.25),IRON)
 	else:
 		coach(freight)
+		if not freight:
+			# Record the shell, both sliding doors and trim before the
+			# builder discards its arrays. No GPU readback on a change.
+			var original := []
+			for paint in COACH_PAINTS[-1]: original.append(linear_paint(paint))
+			for i in truck_start:
+				var slot := original.find(groups[0][i][1])
+				if slot>=0: coach_paint[i] = slot
 	finish()
 	if freight:
 		boxes.mesh.material.set_shader_parameter("signs",preload("res://art/boxcar.svg"))
+
+const COACH_PAINTS := [
+	["941f23","55201b","8b231e","7b2121"],
+	["136047","13372d","26643d","154633"],
+	["234c80","1c263f","334d73","25385f"],
+	["bc6826",WOOD,"853c1c","9c481e"]
+]
+var coach_paint := {}
+var lender := -1
+
+func lend(town: int):
+	if lender==town: return
+	lender = town
+	var colors: Array = COACH_PAINTS[town]
+	for i in coach_paint: boxes.set_instance_color(i,linear_paint(colors[coach_paint[i]]))
 
 # The fascia under the clerestory carries the earned story plates.
 # Keep the crown and both sloping ends inside the tunnel clearance.

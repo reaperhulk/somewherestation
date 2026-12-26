@@ -283,6 +283,8 @@ In **Last coach**, press **R** to open the [express trials](#express-trials) if 
 
 During an evening, **R** [switches coaches](docs/relief-pickup.jpg) without moving anyone or spending a train. Send one to collect passengers while the other waits for a connection. Both draw from the same three tickets. **H** selects a coach and highlights a shortest next move. You can still press **P** to [visit the passengers](docs/relief-passenger.jpg) aboard either coach.
 
+Each relief coach wears its town’s colors. [Red Bluff](docs/loan-forge.jpg) has a red body, an anvil and mesas. [Cottonwood](docs/loan-orchard.jpg) has green paint and a pair of orchards. [Silver Bend](docs/loan-river.jpg) has a blue body and a moonlit river. On a borrowed coach carrying gardeners, press **P** to [visit their windows](docs/loan-seat.jpg), then **L** for the whole carriage. **L** again returns to the windows, and **P** or **Esc** resumes driving. Use **Shift F** to follow an empty coach.
+
 Each fleet has separate records and gold targets. The cabinet keeps the fewest trains and any gold star you've earned for that evening across all fleets. Each evening awards its fare increase once. An evening already under way keeps its fleet if you earn another seal.
 
 Run `godot --headless -s tests/relief.gd -- --integration` to drive and dispatch all 18 combinations on a sample railway, check unexpected junction changes, and reload active and completed evenings.
@@ -2883,6 +2885,8 @@ The valley test checks area, winding, seams and stream clearance. It also compar
 The water follows the channel in a 2.84-unit strip with 92 triangles. The old box spanned 6.6 units. Moving ripples perturb the surface normals and the shallow margins catch flecks of foam. Bank grass, creek stones and iron fittings on the trestle use the existing foliage, stone and tie batches.
 
 The passenger coach carries gold lining around the windows and clipped corners on the lower panels. The finish uses the two existing wood faces, with a shorter panel pattern next to the sliding door. Earned town paintings cover the lower panels. The bevels use painted highlights and shadows, so they have no silhouette from the side. The lining fades as it gets smaller on screen. The Balanced dedication close-up at 1280 × 720 remained at 59 calls and 99,898 primitives on Linux software Vulkan. These counters exclude the added shading cost on the two faces.
+
+The relief coaches recolor 22 parts of the existing body and trim. Both nameboards and all six paintings share one 16-triangle surface. It replaces the usual story plates and earned paintings until the coach returns. The surface casts no shadows and drops out at 18 scene units. Run `godot --resolution 1280x720 -s tests/coach_paint.gd -- --integration --pictures` to check the three liveries, door clearances, camera controls and restored paint. On Linux software Vulkan at 1280 × 720, switching this surface on added one camera draw close up and zero after moving the camera back 22 units. It added no shadow draws at either distance. These counts measure the artwork alone. They do not predict Mac frame rates.
 
 The coach has a clerestory with ten pairs of small panes on each side. Press **P** at the platform and orbit above the doors for a view of the curved tin roof, then press **L** to see the upper windows light up. The glazing shares one solid box with the window frames painted by the shader. The roof and trim use eleven more boxes. All twelve ride with the coach and fit inside the volume checked against the tunnel.
 

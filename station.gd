@@ -1568,6 +1568,8 @@ func marks_view():
 var coach_panels
 
 func paint_coach():
+	var lender: int = service.council.coach.lender if moving else -1
+	cars[2].lend(lender)
 	var places := 0
 	for town in 3:
 		if service.picnic.visits[town]:
@@ -1575,7 +1577,7 @@ func paint_coach():
 	var stories := 0
 	for i in 9:
 		if service.introductions.dates[i]: stories |= 1<<i
-	if not places and not stories:
+	if lender<0 and not places and not stories:
 		if coach_panels:
 			coach_panels.queue_free()
 			coach_panels = null
@@ -1583,8 +1585,8 @@ func paint_coach():
 	if not coach_panels:
 		coach_panels = preload("res://coach_panels.gd").new()
 		cars[2].add_child(coach_panels)
-	if coach_panels.places!=places or coach_panels.stories!=stories:
-		coach_panels.mount(places,stories)
+	if coach_panels.places!=places or coach_panels.stories!=stories or coach_panels.lender!=lender:
+		coach_panels.mount(places,stories,lender)
 
 func story_view(i: int):
 	reset_view()

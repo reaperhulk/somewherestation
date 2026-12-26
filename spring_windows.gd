@@ -25,6 +25,7 @@ var driver
 var saved := {}
 var instruments := []
 var controls: HBoxContainer
+var loan_button: Button
 var chosen := -1
 var center := 0.
 
@@ -123,6 +124,10 @@ func visit(owner_cab,roster: Array):
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
+	if garden and g.cars[2].lender>=0:
+		loan_button = g.desk.button(controls,"L    View coach",view_loan,g.desk.GREEN)
+		loan_button.focus_mode = Control.FOCUS_NONE
+		loan_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if stage_ticket>=0:
 		stage_button = g.desk.button(controls,"S    Ride stage",toggle_stage,g.desk.GREEN)
 		stage_button.focus_mode = Control.FOCUS_NONE
@@ -166,7 +171,27 @@ func toggle_stage():
 	driver.report.text = "On the stage road"
 	frame_road()
 
+func view_loan():
+	if not loan_button: return
+	if chosen==-2:
+		look(-1)
+		return
+	var g = driver.game
+	var town: int = g.cars[2].lender
+	chosen = -2
+	center = 0.
+	for i in seats.size(): controls.get_child(i).add_theme_color_override("font_color",Color(driver.game.desk.CREAM))
+	loan_button.text = "L    Windows"
+	driver.label.text = g.service.TOWNS[town]+"    /    Relief coach"
+	driver.report.text = "Paused    •    "+["Foundry red","Orchard green","River blue"][town]
+	g.camera.near = saved.near
+	g.coach_view(0)
+	g.pitch = .156
+	g.yaw = -.26
+	g.update_view()
+
 func look(index: int):
+	if loan_button: loan_button.text = "L    View coach"
 	close_road()
 	chosen = index
 	wave(0.)
@@ -192,6 +217,7 @@ func look(index: int):
 	g.update_view()
 
 func key(code: int):
+	if code==KEY_L: view_loan()
 	if code==KEY_S or (code==KEY_ESCAPE and road): toggle_stage()
 	elif code in [KEY_P,KEY_ESCAPE]: leave()
 	elif code-KEY_1 in range(seats.size()): look(code-KEY_1)

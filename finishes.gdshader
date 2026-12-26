@@ -1435,8 +1435,8 @@ void fragment(){
 		float fade = 1.-smoothstep(0.009,0.039,aa);
 		bool upper = y>1.17;
 		bool outside = object_p.z>0.;
-		float pitch = outside ? 1.02 : 0.54;
-		float center = outside ? 0. : 0.749;
+		float pitch = outside ? 0.76 : 0.54;
+		float center = outside ? 0.38 : 0.749;
 		vec2 q = vec2(x-center-clamp(round((x-center)/pitch),-1.,1.)*pitch,y-1.035);
 		vec2 half_size = vec2(pitch*0.5-0.019,0.105);
 		if (!outside && x< -0.061) {

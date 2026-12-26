@@ -34,6 +34,7 @@ var state := START.duplicate()
 var history := []
 var pending := -1
 var aboard := []
+var lender := -1
 var hint := -1
 var par := 0
 
@@ -171,6 +172,7 @@ func arrive(c,actual: int,notes: Array):
 	var to := pending
 	pending = -1
 	if actual!=line(c,origin_for(to),to%4): return
+	if to>=16: lender = c.winter.supplied[fleet-1]
 	var after: Array = choices(c,state)[to]
 	c.report = riders(after)+"    •    "+STOPS[origin_for(to)]+" to "+STOPS[to%4]
 	# Capture the leg before the evening resets, including its last rider.
