@@ -248,6 +248,7 @@ func edit(ui,key: int):
 func trial(s,supplier := -1,with_prize := true):
 	var c = s.council.get_script().new()
 	c.home = town
+	if s.first_load>=0: c.stock = preload("res://first_load.gd").contents(s.first_load)
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
 	c.plans.copy_roads(s.council.plans)
@@ -336,13 +337,15 @@ func page(ui):
 	var c = rehearsal(ui.s)
 	ui.sheet.add_theme_constant_override("separation",4 if today else 6)
 	var settled: bool = ui.s.council.home>=0
-	ui.heading(c.NAMES[town]+"    /    "+c.HOMES[town])
+	var heading: String = c.NAMES[town]+"    /    "+c.HOMES[town]
+	if not settled and ui.s.first_load>=0: heading += "    + "+("1 each" if ui.s.first_load==3 else preload("res://first_load.gd").LABELS[ui.s.first_load])
+	ui.heading(heading)
 	if not settled: ui.copy(SPECIAL[town]+" Your closing tour is “"+c.ENDINGS[town]+".”")
 	ui.copy(Early.RULES[town] if today else c.RULES[town])
 	var goal: String = c.name_for(target)+" in "+c.NAMES[target]
 	var ready: bool = not c.missing(target).max()
 	if settled: ui.label(ui.sheet,"First project    /    "+goal,17,ui.GREEN,true)
-	else: ui.button(ui.sheet,"First project    /    "+goal+"    •    "+c.first.PROMISE[target]+"    /    Winter    "+c.first.WINTER[target],edit.bind(ui,KEY_TAB),ui.INK)
+	else: ui.button(ui.sheet,"First project   [F]    /    "+goal+"    •    "+c.first.PROMISE[target]+"    /    Winter    "+c.first.WINTER[target],edit.bind(ui,KEY_TAB),ui.INK)
 	var bars := HBoxContainer.new()
 	ui.sheet.add_child(bars)
 	for i in 3: meter(ui,bars,c,i)

@@ -43,6 +43,7 @@ run_suite railway Railway -- --integration
 run_suite driving Driving -- --integration
 run_suite first_drive "First drive" -- --integration
 run_suite cab_teacher "Cab teacher" -- --integration
+run_suite first_load "First load" -- --integration
 run_suite cab_school "Cab school" -- --integration
 run_suite feeders "Feeder" -- --integration
 run_suite builders_train "Builders train" -- --integration

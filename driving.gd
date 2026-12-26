@@ -124,6 +124,8 @@ static func available(s) -> bool:
 var parcel_town := 0
 var rehearsal := false
 var teacher
+var first_load
+const LoadOffer = preload("res://first_load.gd")
 var school
 var fitting := -1
 var assist := false
@@ -575,6 +577,7 @@ func launch():
 		trial.begin(self,part)
 	elif express: express.begin(self)
 	elif not order and not pilot: begin_delivery()
+	LoadOffer.offer(self)
 	set_lever(Lever.POWER)
 	instruments()
 	game.journey = clock_at(metres)
@@ -1010,6 +1013,7 @@ func pass_flag():
 	if teacher: teacher.reset()
 	if pennants: pennants.reset(self)
 	if not flags.calls:
+		LoadOffer.offer(self)
 		if flags.transfer>=0: update_transfer()
 		else: pass_button.hide()
 	instruments()
@@ -1117,6 +1121,7 @@ func advance(delta: float) -> float:
 	var changing := (next-speed)/a
 	var before := metres
 	metres += (speed+next)*.5*changing+next*(delta-changing)
+	if first_load: first_load.sample(self,metres-before)
 	if school: school.sample(self,metres-before)
 	if teacher and flags.calls: teacher.sample(self,metres-before)
 	if dairy: dairy.sample_speed(before,metres,speed,next)
@@ -1143,6 +1148,7 @@ func advance(delta: float) -> float:
 			if flags.collect(game.service):
 				if contract_sign: contract_cue()
 				if teacher: teacher.collect(self,gap)
+				LoadOffer.offer(self)
 				if game.return_car and flags.return_goods:
 					var empty: float = game.return_car.weight()
 					game.fit_return_car(true,metres)
@@ -1228,6 +1234,7 @@ func advance(delta: float) -> float:
 				var packed: int = game.transfer_car.star_supply
 				if packed>=0: s.council.stock[packed] += 1
 				s.register.entries[0].notes.append(game.transfer_car.source+" delivery    •    Smooth stop    "+game.transfer_car.gold_load())
+			if first_load: bonus = first_load.deliver(s)
 			charges["Smooth stop"] = charges.get("Smooth stop",0)+tip
 			s.funds += tip
 			game.store_progress()

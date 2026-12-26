@@ -3025,6 +3025,9 @@ func _unhandled_input(event):
 				desk.chapter.board.guide.pair.open(desk)
 				return
 		if desk.page=="home_preview" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if event.keycode==KEY_F and service.council.home<0:
+				desk.chapter.board.guide.edit(desk,KEY_TAB)
+				return
 			if event.keycode==KEY_ESCAPE:
 				desk.chapter.board.guide.back(desk)
 				return

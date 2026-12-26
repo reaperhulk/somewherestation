@@ -34,6 +34,16 @@ The [first flag](docs/teacher-first.jpg) decides who teaches you. On day two ope
 
 The [reward](docs/teacher-earned-0.jpg) starts on your next drive carrying passengers or freight for the teacher’s town. A crew stop, backing up or missing the lesson still lets you finish the project. Try again at another ordinary local pickup before the dedication, while flags remain. The teacher stays the same even when you pick up a different town’s order.
 
+**Bring the first load home.** Pass the lesson and keep driving after the last flag. [Marta offers five iron](docs/first-cargo.jpg) for the switch forge, Tomás offers five food for the packing shed and Mr. Bell offers five hands for the hiring hall. The supplies can go toward any project.
+
+* For the full load, use **↑** to power home and brake on gold with **Space**.
+* To [trade for one of each](docs/first-exchange.jpg), build speed and press **→**. The bar counts distance coasting after the last flag. Four yards makes the trade. Power up again if you need to, then brake on gold.
+* Missing gold or handing over to the crew keeps the lesson. Try again on the local curve before choosing a permanent home or celebrating the night train.
+
+Open [a home preview](docs/first-stores.jpg) to see the supplies. **F** switches the first project. **H** suggests trains for the remaining supplies. Confirming a home puts the load into stock once. With a Silver Bend home and no other bonuses, keeping Marta’s iron cuts the switch forge from three trains to two after the night train. With a Red Bluff home, trading that iron cuts the packing shed from three trains to two instead.
+
+Run `godot --headless -s tests/first_load.gd -- --integration` to drive both returns with every teacher and compare the six starts with each load.
+
 ### Train a second driver
 
 After the night train, choose a permanent railway home. Choose [Compare works or Orders](docs/cab-orders.jpg) and press **L** for [Cab school](docs/cab-program-0.jpg). Each lesson uses one day and runs as a paid passenger and freight service. Finish any outstanding booking first.

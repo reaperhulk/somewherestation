@@ -1,6 +1,6 @@
 extends "res://tests/music_opening.gd"
 
-func lesson_run(town: int,crew: bool):
+func start_lesson(town: int,crew: bool):
 	var s = alternate(2,true) if town==2 else choice(town)
 	game = preload("res://station.tscn").instantiate()
 	game.service = s
@@ -39,6 +39,11 @@ func lesson_run(town: int,crew: bool):
 	assert(cab.flags.picked and cab.teacher.earned!=crew)
 	assert(s.cab_teacher()==(-1 if crew else town))
 	assert(reload_game(s).cab_teacher()==s.cab_teacher())
+	return cab
+
+func lesson_run(town: int,crew: bool):
+	var cab = await start_lesson(town,crew)
+	var s = ui.s
 	if not crew and not render:
 		var data := ConfigFile.new()
 		assert(data.load(slot)==OK)
