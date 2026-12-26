@@ -1678,7 +1678,11 @@ func post_portrait() -> bool:
 
 func frame_shadows():
 	var zone := ShadowRange.BOARD if distance>80. else ShadowRange.VALLEY
-	if distance<=2. or conductor!=null:
+	# Flag previews hold a fixed camera within five units of the subjects.
+	# Keep the mountains visible while concentrating shadows around the stop.
+	if driver and driver.inspecting():
+		zone = ShadowRange.PLATFORM
+	elif distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
 	elif stage_drive or (driver and driver.spring_view and driver.spring_view.road):
 		zone = ShadowRange.PLATFORM

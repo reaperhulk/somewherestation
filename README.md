@@ -241,6 +241,15 @@ Look for the diamond in the cab. Click the [contract strip](docs/contract-points
 
 Run `godot --headless -s tests/freight_offer.gd -- --integration` to check direct orders, split deliveries and roadside offers at the four opening station levels. The driving test saves between the two pickups and checks the contract after the second stop.
 
+The fixed [Stage road](docs/contract-stage-ultra.jpg) and [wagon landing](docs/contract-wagon-ultra.jpg) previews use the platform shadow range. The distant yard receives less shade on Eco and Balanced. The camera still sees the full landscape. Driving restores the usual shadow range.
+
+| Shadow draws per frame | Eco | Balanced | Ultra |
+| --- | ---: | ---: | ---: |
+| Stage road | 28 → 22 | 36 → 22 | 54 → 36 |
+| Wagon landing | 30 → 12 | 33 → 12 | 45 → 33 |
+
+Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/freight_offer.gd -- --integration --pictures --profile-stops` on a Linux Vulkan display to reproduce the six views. The log lists visible draws and primitives followed by shadow draws and primitives. On Godot 4.8 with llvmpipe, visible counts stayed the same in each pair. These counters measure rendering work in this scene. Mac frame rates remain unmeasured.
+
 Open [Town plans](docs/freight-before.jpg) to put [a town’s direct service first](docs/priority-train.jpg). Switch priorities freely until you finish its third project, including by roadside pickup. That town becomes your **permanent freight partner** at no cost. Your railway home is a separate choice. If you finish all nine projects without a partner, you can sign one for $90 through **Compare works** or **Orders → Town plans**.
 
 Before signing, press **F** in Town plans to [compare six routes to the post clock](docs/freight-compare.jpg). Select a row with **1–6** or click it to see the departures. **Race** counts trains once the platforms are open and the contract is signed. **Tour** and **Charter** predict the shortest closing schedules if that town wins. Before founding a home, **H** previews all three homes with three works each. Once you have a home, the comparison uses your saved works plan or balances the remaining sites after your next work.

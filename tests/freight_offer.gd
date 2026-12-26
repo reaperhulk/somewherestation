@@ -122,17 +122,23 @@ func run():
 	assert(cab.flags.second_bay and cab.flags.calls.size()==2)
 	assert(cab.contract_index()==1 and "Second stop" in cab.contract_sign.text)
 	var start: float = cab.metres
+	var driving_range: int = game.shadow_range
 	case_key(KEY_C)
 	assert(cab.at_stage() and cab.preview_index==1 and "Space skips the wagon" in cab.contract_sign.text)
+	assert(game.shadow_range==game.ShadowRange.PLATFORM)
 	game._process(.2)
 	assert(is_equal_approx(start,cab.metres))
 	await capture("contract-flag")
+	if render and "--profile-stops" in OS.get_cmdline_user_args(): await profile_stop("stage")
 	case_key(KEY_LEFT)
 	assert(cab.preview_index==0 and "Both stops" in cab.contract_sign.text)
+	assert(game.shadow_range==game.ShadowRange.PLATFORM)
+	if render and "--profile-stops" in OS.get_cmdline_user_args(): await profile_stop("wagon")
 	cab.contract_sign.pressed.emit()
 	assert(cab.preview_index==1)
 	case_key(KEY_C)
 	assert(cab.preview_index<0 and cab.flags.calls.size()==2)
+	assert(game.shadow_range==driving_range)
 	await stop_at(cab,0)
 	assert(cab.contract_index()==0 and "Next stop" in cab.contract_sign.text)
 	await capture("contract-next")
@@ -154,3 +160,20 @@ func run():
 	DirAccess.remove_absolute(slot)
 	print("Freight offer tests passed")
 	quit()
+
+func profile_stop(place: String):
+	var saved: int = game.quality
+	for tier in 3:
+		game.quality = tier
+		game.configure()
+		game.update_view()
+		for step in 4: await RenderingServer.frame_post_draw
+		var counts := []
+		for kind in [Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_TYPE_SHADOW]:
+			for metric in [Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME]:
+				counts.append(root.get_render_info(kind,metric))
+		print(place," tier ",tier," shadow range ",game.sun.directional_shadow_max_distance," ",counts)
+		assert(root.get_texture().get_image().save_png("build/%s-%d.png"%[place,tier])==OK)
+	game.quality = saved
+	game.configure()
+	game.update_view()
