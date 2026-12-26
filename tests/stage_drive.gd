@@ -43,6 +43,7 @@ func run():
 	case_key(KEY_SPACE)
 	w.advance(2.)
 	assert(w.step==3 and c.plans.driver_badges==4)
+	assert("Overland" in w.message.text)
 	await capture("stage-finish")
 	assert(c.plans.stage_load(c,2)==[3,0,0])
 	assert(s.pair_quote(2,2)==price+2 and s.pair_quote(0,0)==other)
@@ -80,12 +81,15 @@ func run():
 	assert(w.line==2 and w.course==[1,0,0])
 	case_key(KEY_TAB)
 	for hz in [12,60,144]:
+		var first: bool = not c.plans.driver_badges
 		w.reset()
 		drive(w,1./hz)
+		if first: assert("Tab" in w.message.text)
 		assert(c.plans.driver_badges==1)
 	case_key(KEY_TAB)
 	drive(w,.04)
 	assert(c.plans.driver_badges==5)
+	assert("Overland" in w.message.text)
 	case_key(KEY_ESCAPE)
 	ui.close()
 	for town in 3:

@@ -111,7 +111,7 @@ func page(ui):
 	else:
 		ui.copy("Pick a pairing to review both jobs. Counts assume a shortest freight route and the fewest passenger rides, with no free shunts.")
 	if o.host<0 and o.terminal(c)>=0:
-		for choices in [o.routes(c)+([o.STORE] if c.shift.shop.owner>=0 else [])+([o.road_service(c)] if c.plans.links else []),o.ruby_towns(c)+[o.Pass.ID]+([o.RELIEF] if w.supplied else [])]:
+		for choices in [o.routes(c)+([o.STORE] if c.shift.shop.owner>=0 else [])+([o.road_service(c)] if c.plans.links else []),o.ruby_towns(c)+[o.Pass.ID]+([o.RELIEF] if w.supplied else [])+([o.OVERLAND] if o.licensed(c) else [])]:
 			if not choices: continue
 			var row := HBoxContainer.new()
 			ui.sheet.add_child(row)

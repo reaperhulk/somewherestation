@@ -175,7 +175,6 @@ func finish(ok: bool):
 		message.text = "Missed post %d   •   %s   /   R to retry" % [step+1,orders[step]]
 		return
 	var p = game.service.council.plans
-	message.text = "Clean drive    •    Stage licence earned"
 	if p.driver_badges & (1<<line):
 		message.text = "Clean drive    •    Already licensed"
 		return
@@ -186,7 +185,9 @@ func finish(ok: bool):
 		p.driver_badges &= ~(1<<line)
 		c.winter.fit_stage(c)
 		message.text = "Could not save licence. Check free space."
-	else: game.stage_stop.signboard.display(c,game.stage_stop.booking)
+	else:
+		message.text = "Licence earned    •    Spring Overland unlocked" if c.outings.licensed(c) else "First licence    •    Tab to drive the return"
+		game.stage_stop.signboard.display(c,game.stage_stop.booking)
 
 func frame():
 	road.advance(0.,miles,speed)

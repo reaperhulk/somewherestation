@@ -43,6 +43,18 @@ Press **D** in Town plans or at the coach to [take the reins](docs/stage-reins.j
 
 A [clean drive](docs/stage-finish.jpg) permanently pays $2 extra on regular bookings for the named train. It also adds one more supply from the sending town until the ninth work. The express serves the receiving local. A triangle serves the through train that skips the stage hub. On a double road, press **Tab** to switch ends and earn the second local’s licence separately. Both drivers can [work the winter sidings](docs/winter-stage-pairs.jpg).
 
+Earn every star on the sign to unlock **Overland** after the closing tour. In **Spring excursions**, press **C** and choose a train count in the [Overland row](docs/overland-coaches.jpg). You can also pair the coach with [winter freight](docs/overland-joint.jpg).
+
+A through train calls at two towns. With at least one rail party aboard, it can take up to two more groups for the missing town if the stage runs there. Three workplaces at a rail stop let two groups ride there together when a third takes the stage. Locals keep their usual capacity.
+
+* An express serves only the town at the arrowhead. With Red Bluff → Cottonwood, [Canyon Mail can take all three groups](docs/overland-queue.jpg). Track hands stay aboard for Silver Bend while the packers and school gardeners [change at Red Bluff](docs/overland-spring.jpg).
+* A double road serves either end, giving you two through trains with transfers.
+* A triangle connects all three trains. The hub sends teams to both neighbors. The first neighbor you built in sends the team back to the hub.
+
+Press **P** to [compare departures](docs/overland-plan.jpg). While driving, press **P** to visit the passengers and **S** to follow a transfer. The schools learn the same parcel exchanges as on other stage trips. Existing bookings keep their coach and gold target.
+
+Run `godot --headless -s tests/overland_coach.gd -- --integration --survey` to compare three road layouts for each of 192 work orders and three first hosts. These are controlled layout comparisons. The opening choices constrain which roads you can actually build in one campaign.
+
 The express supplies the destination local with two units during construction, rising to four with two works in the sending town. In mixed shifts its night stage pays $6, rising to $8, for running the sending town’s local immediately before the receiving town’s local. The reverse order earns no stage fare. Existing saves use the dated waybills to recognize a completed route.
 
 In spring, press **C** in Outings and pick an event on the [Express stage row](docs/spring-express-options.jpg). A through train can serve all three towns. For example, if Marta sent the express to Cottonwood, [Canyon Mail](docs/spring-express-queue.jpg) carries one party each for Red Bluff and Silver Bend, plus a party for Cottonwood by stage. With two or more works in Red Bluff, two parties can change there together if one party stays on the train. With the express to Silver Bend, the connection moves to the Valley Limited. Local stage trips still work in both directions.

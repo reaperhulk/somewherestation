@@ -6,10 +6,13 @@ const DOUBLE := 8
 const EXPRESS := 9
 const RELIEF := 10
 const STORE := 11
+const OVERLAND := 12
+var road_stops := [-1,-1,-1]
+var overland_ride := -1
 var store_line := -1
 var store_stop := -1
 var store_town := -1
-const ROADS := [RELAY,DOUBLE,EXPRESS]
+const ROADS := [RELAY,DOUBLE,EXPRESS,OVERLAND]
 var express_line := -1
 var express_seats := 0
 var store_ride := -1
@@ -90,6 +93,7 @@ func extras(c) -> Array:
 	if c.plans.links: choices.append(road_service(c))
 	if c.winter.supplied: choices.append(RELIEF)
 	if c.shift.shop.owner>=0: choices.append(STORE)
+	if licensed(c): choices.append(OVERLAND)
 	return choices
 
 func relief_rule(c) -> String:
@@ -101,11 +105,46 @@ func road_service(c) -> int:
 	if c.plans.express_from>=0: return EXPRESS
 	return DOUBLE if c.plans.double_stage else RELAY
 
+# A charter must remain reproducible after new licences are earned.
+# Only offer this timetable once every direction on the road is licensed.
+func licensed(c) -> bool:
+	var p = c.plans
+	if not p.driver_badges: return false
+	var mask := 0
+	for line in 6:
+		if p.stage_source(line)>=0: mask |= 1<<line
+	return mask!=0 and (p.driver_badges&mask)==mask
+
+# Index by the destination missing from a through train. At a hub the
+# first neighboring workplace lends the team for the return journey.
+func connections(c) -> Array:
+	var changes := [-1,-1,-1]
+	var p = c.plans
+	if p.stage_hub>=0:
+		changes.fill(p.stage_hub)
+		for town in c.built:
+			if town!=p.stage_hub:
+				changes[p.stage_hub] = town
+				break
+	else:
+		for town in 3: changes[town] = p.stage_source(town)
+	return changes
+
+func overland_rule(c) -> String:
+	var destinations := []
+	var changes := connections(c)
+	for town in 3:
+		if changes[town]>=0: destinations.append(c.NAMES[town])
+	var target := "any town" if destinations.size()==3 else " or ".join(destinations)
+	return "Overland    •    Send up to two groups by stage to "+target+" with a through train carrying a rail party. A stop with three works takes two rail groups when one goes by stage."
+
 func road_name(line: int) -> String:
+	if line==OVERLAND: return "Overland"
 	if line==EXPRESS: return "Express stage"
 	return "Double stage" if line==DOUBLE else "Road relay"
 
 func relay_rule(c,line: int) -> String:
+	if line==OVERLAND: return overland_rule(c)
 	if line==EXPRESS:
 		var a: int = c.plans.express_from
 		var b: int = c.plans.express_to
@@ -128,6 +167,11 @@ func triple_local(c,line: int) -> bool:
 	return charter==DOUBLE and bool(c.plans.double_stage & ~(1<<line))
 
 func transfer(pos: Array,line: int,seats: Array) -> int:
+	if charter==OVERLAND:
+		if line>=3:
+			for row in seats:
+				if stops[6*row+pos[row]]==5-line: return 5-line
+		return -1
 	if charter==STORE and line==store_line:
 		for row in seats:
 			if stops[row*6+pos[row]]==store_town: return store_town
@@ -144,6 +188,7 @@ func road_bit(c,pos: Array,line: int,seats: Array) -> int:
 	var town := transfer(pos,line,seats)
 	var source: int = c.plans.express_from if charter==EXPRESS and line==express_line else line
 	if charter==STORE: source = store_stop
+	if charter==OVERLAND and town>=0: source = road_stops[town]
 	if charter in range(3,6) and line==charter and works==3:
 		source = hub
 		for row in seats:
@@ -182,6 +227,7 @@ func fee(town: int) -> int:
 # and the outing. Local hosts exchange visits with the other two towns.
 func prepare(c,town: int,line := -1):
 	charter = line
+	if line==OVERLAND: road_stops = connections(c)
 	if line==STORE:
 		var shop = c.shift.shop
 		store_line = shop.line(c,shop.owner)
@@ -222,6 +268,19 @@ func riders(c,pos: Array,line: int) -> Array:
 	var seats := []
 	if line not in range(6): return seats
 	var available: int = c.MASK[line]
+	if charter==OVERLAND and line>=3 and road_stops[5-line]>=0:
+		# The spare rail bench is conditional on an actual transfer.
+		# Without one, fall back to ordinary through boarding.
+		var shared := []
+		var missing := 5-line
+		var taken := [0,0,0]
+		for row in 3:
+			if pos[row]==6: continue
+			var town: int = stops[6*row+pos[row]]
+			if taken[town] and (taken[town]==2 or (town!=missing and c.built.count(town)<3)): continue
+			taken[town] += 1
+			shared.append(row)
+		if taken[missing] and taken[missing]<shared.size(): return shared
 	if charter==STORE and line==store_line:
 		# A store passenger must accompany the returning wagon. A guild
 		# can add a second local rider only when the stage actually runs.
@@ -305,7 +364,7 @@ func riders(c,pos: Array,line: int) -> Array:
 			else: continue
 			seats.append(row)
 		return seats if seats.size()>transfers else []
-	if charter in ROADS and line<3:
+	if charter in [RELAY,DOUBLE,EXPRESS] and line<3:
 		# At least one group must stay on the train to the local stop.
 		# A second stage ticket must be for the same upgraded road.
 		var capacity := 2 if line in doubles else 1
@@ -406,6 +465,7 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 
 func clear_coach():
 	store_ride = -1
+	overland_ride = -1
 	express_ride = -1
 	relief_base = -1
 	relief_stops = []
@@ -435,6 +495,9 @@ func arrive(c,line: int,notes: Array):
 			bench_seats.append(roster.size()-1)
 		if (charter==STORE or charter in ROADS or (line==charter and works==3 and charter>=3)) and not c.MASK[line]&(1<<town):
 			stage_origin = line if charter in ROADS else hub
+			if charter==OVERLAND:
+				overland_ride = line
+				stage_origin = road_stops[town]
 			if charter==STORE:
 				store_ride = line
 				stage_origin = store_stop
@@ -593,6 +656,7 @@ func page(ui):
 			var options := "C    Stagecoach or works pass" if stage(c)>=0 else "C    Assign coach or works pass"
 			if c.clocks.jewels: options = "C    Compare coaches and benches"
 			if c.plans.links: options = "C    Coaches and "+road_name(road_service(c)).to_lower()
+			if licensed(c): options = "C    Coaches and Overland"
 			ui.button(footer,options,ui.open.bind("spring_coaches"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(footer,"A    Postcards    %d/9"%cards.total(),cards.album.bind(ui),ui.GREEN)
 		if tickets.earned: ui.button(footer,"B    Coach brakes",ui.game.inspect_brakes,ui.GREEN)
@@ -602,7 +666,9 @@ func page(ui):
 	var towns := []
 	for i in doubles:
 		if not triple_local(c,i): towns.append(c.NAMES[i])
-	if charter==STORE:
+	if charter==OVERLAND:
+		ui.copy(overland_rule(c))
+	elif charter==STORE:
 		ui.copy(c.shift.shop.spring_rule(c,c.shift.shop.owner))
 	elif charter==RELIEF:
 		ui.copy(relief_rule(c)+(" Double locals at "+", ".join(towns)+"." if towns else ""))
@@ -659,7 +725,7 @@ func page(ui):
 						text = c.NAMES[line]+" + stage    ·    "+str(line+1)+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var change := transfer(at,line,seats)
 			if change>=0: text = c.NAMES[line]+"    ·    "+str(line+1)+"    •    Stage to "+c.NAMES[change]+"\n"+names(at,seats)
-			if (line==express_line or charter==STORE) and change>=0:
+			if (line==express_line or charter in [STORE,OVERLAND]) and change>=0:
 				text = c.NAMES[line]+"    ·    "+str(line+1)+"    →    "+c.NAMES[change]+"\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3 or (seats and charter==Pass.ID): b.tooltip_text = names(at,seats)
@@ -731,7 +797,10 @@ func coaches(ui,c,practice: bool):
 	ui.copy("Gold targets    •    "+("Each outing goes first." if sponsor<0 else c.NAMES[sponsor]+" keeps the double local."))
 	var road := stage(c)
 	var detail: Label
-	if c.shift.shop.owner>=0 and not practice:
+	if licensed(c) and not practice:
+		detail = ui.copy(overland_rule(c))
+		detail.custom_minimum_size = Vector2(797,72)
+	elif c.shift.shop.owner>=0 and not practice:
 		detail = ui.copy(coach_rule(c,STORE))
 		detail.custom_minimum_size.y = 72
 	elif c.winter.supplied and not practice:
@@ -779,7 +848,7 @@ func coaches(ui,c,practice: bool):
 			var caption := "%d trains"%n
 			if saved: caption += "   (%+d)"%(-saved)
 			var tint = ui.GREEN if saved>0 else ui.INK
-			if practice: ui.label(grid,caption,17,tint,true).custom_minimum_size.y = 40
+			if practice: ui.label(grid,caption,17,tint,true).custom_minimum_size.y = 32 if licensed(c) else 40
 			else:
 				var offer = ui.button(grid,caption,start.bind(ui,town,line),tint)
 				offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

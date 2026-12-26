@@ -44,6 +44,7 @@ func find_roads(c) -> Array:
 	o.sponsor = c.outings.sponsor
 	var assignments := []
 	if c.plans.links: assignments.append(o.road_service(c))
+	if o.licensed(c): assignments.append(o.OVERLAND)
 	if o.stage(c)>=0: assignments.append(o.routes(c)[1])
 	if c.shift.shop.owner>=0: assignments.append(o.STORE)
 	for coach in assignments:
