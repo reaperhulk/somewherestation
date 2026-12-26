@@ -7,6 +7,8 @@ const LIMIT := 6.4
 const DRAG := .16
 const TOLERANCE := .82
 enum Lesson { NONE, FIRST, BAND, SPARE }
+var contract_sign: Button
+var contract_stop := ""
 var bay_local := false
 const BACK_LIMIT := 6.
 var backing := 0.
@@ -161,6 +163,15 @@ func begin(g):
 	offset_right = -25
 	offset_bottom = -18
 	offset_top = -159
+	var priority: int = s.council.plans.focus
+	if not guided and not rehearsal and not pennants and s.council.plans.partner<0 and priority>=0 and s.stamps[priority]==2 and s.parcels.handcar<0:
+		for call in Flags.offers(s,s.manifest):
+			if call.town!=priority: continue
+			flags.contract_town = priority
+			contract_stop = Flags.PLACES[call.side]
+			contract_sign = ui.button(stack,"",seek_contract,ui.GREEN)
+			stack.move_child(contract_sign,0)
+			contract_sign.focus_mode = Control.FOCUS_NONE
 	resistance = [1.85,2.2,2.5][s.manifest[1]]
 	if s.council.midnight.pending>=0:
 		relay_index = s.council.midnight.pending
@@ -191,12 +202,13 @@ func begin(g):
 	orchard = g.east!=null and g.bend_stop!=null and s.seeds.ready(s)
 	fork = route(s)==FORK
 	junction = fork or orchard or (g.bluff!=null and g.Bluff.eligible(s))
+	if junction and contract_sign: contract_cue()
 	if fork:
 		begin_fork(s)
 	elif orchard:
 		second_town = "Cottonwood"
 		scale_line.hide()
-		offset_top = -122
+		offset_top = -172 if contract_sign else -122
 		label.text = "Orchard Flyer    /    Choose one stop or drive both legs."
 		report.text = "Fare   +$%d"%s.quote()
 		add_key("1    Silver Bend"+("\nSmooth stop for both loads" if direct==2 else ""),choose.bind(0))
@@ -215,7 +227,7 @@ func begin(g):
 		if g.Through.eligible(s): second_town = "Cottonwood"
 		elif g.Through.mail_ready(s): second_town = "Silver Bend"
 		scale_line.hide()
-		offset_top = -122
+		offset_top = -172 if contract_sign else -122
 		offers = Flags.offers(s,s.manifest)
 		add_key("1    Local curve"+("\nBoth flags" if Flags.double_call(s,offers) else "\nFlag pickup" if offers else "    /    Home"),choose.bind(0))
 		var gifts: Array = s.new_lamps("west")
@@ -238,7 +250,7 @@ func begin(g):
 
 func begin_fork(s):
 	scale_line.hide()
-	offset_top = -122
+	offset_top = -172 if contract_sign else -122
 	report.text = "Fare   +$%d"%s.quote()
 	var awards: Array = s.charter.awards(s,s.manifest[0],s.manifest[1])
 	for town in [2,1]:
@@ -258,6 +270,50 @@ func begin_fork(s):
 	add_key("Esc    Crew",delegate)
 	game.engine_view()
 	game.update_view()
+
+# The badge follows the chosen order, independent of the current brake
+# target. Only refresh it when the route or available pickups change.
+func contract_index() -> int:
+	for i in flags.calls.size():
+		if flags.calls[i].town==flags.contract_town: return i
+	return -1
+
+func contract_cue():
+	var town: int = flags.contract_town
+	var name: String = game.service.TOWNS[town]
+	var title := "◆    "+name+" freight contract    /    "
+	var i := contract_index()
+	contract_sign.disabled = false
+	if junction:
+		contract_sign.text = title+"C    Take local "+("3" if fork else "1")+" to "+contract_stop
+	elif game.service.council.plans.partner==town:
+		contract_sign.text = "◆    "+name+" signed    •    +$3 on split freight    /    Free winter shunts"
+		contract_sign.disabled = true
+	elif i<0:
+		contract_sign.text = title+"Still waiting    •    Finish the order on a later train"
+		contract_sign.disabled = true
+	elif preview_index==i:
+		var warning := "Space skips the wagon to sign here" if i==1 else "Sign here"
+		contract_sign.text = title+warning+"    /    C    Back to driving"
+	elif preview_index>=0:
+		var note := "Both stops possible" if flags.second_bay else "One stop only"
+		contract_sign.text = title+note+"    /    C    Inspect "+contract_stop
+	else:
+		var note := "Second stop" if i==1 and flags.second_bay else "Pass the wagon first" if i==1 else "Next stop"
+		contract_sign.text = title+note+"    •    C    Inspect "+contract_stop
+
+func seek_contract():
+	if not contract_sign or contract_sign.disabled or automatic or wire or backing>0. or cast_seeds or booking.visiting: return
+	if junction:
+		choose(2 if fork else 0)
+		return
+	var i := contract_index()
+	if i<0 or not lookout or long_stop(): return
+	if preview_index==i:
+		leave_pickup()
+		return
+	if watching_wagon: toggle_wagon()
+	show_pickup(i)
 
 func add_key(title: String, callback: Callable, tint := "23534d"):
 	var b = game.desk.button(buttons,title,callback,tint)
@@ -427,6 +483,14 @@ func launch():
 			add_key("R    Back up",back_to_flag,game.desk.RED)
 			reverse_button = buttons.get_child(-1)
 			reverse_button.hide()
+	if contract_sign and line:
+		# A platform service or wired collection has its own stop instructions.
+		contract_sign.hide()
+		contract_sign.queue_free()
+		contract_sign = null
+	if contract_sign:
+		offset_top -= 50
+		contract_cue()
 	if school or pilot or express or rehearsal or game.water_wagon: seed_button.hide()
 	if guided:
 		add_key("V    See Tomás",look_ahead)
@@ -560,14 +624,15 @@ func show_pickup(index: int):
 			key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			key.focus_mode = Control.FOCUS_NONE
 	preview_index = index
+	if contract_sign: contract_cue()
 	preview_keys.show()
 	buttons.hide()
 	scale_line.hide()
-	offset_top = -122
+	offset_top = -172 if contract_sign else -122
 	var call: Dictionary = flags.calls[index]
 	label.text = Flags.PLACES[call.side]+"    /    "+call.load+"    •    "+game.service.TOWNS[call.town]
 	report.text = "Build the "+Booking.WORK[call.town][call.index%3].to_lower()
-	if flags.second_bay and flags.calls.size()==2:
+	if flags.second_bay and flags.calls.size()==2 and not (contract_sign and index==contract_index() and index==1):
 		report.text = "Skip wagon and stop here" if index else "Stop here first to collect both"
 	switch_flag.visible = flags.calls.size()>1
 	if switch_flag.visible:
@@ -584,9 +649,10 @@ func leave_pickup():
 	if at_stage(): flags.preview(false)
 	preview_index = -1
 	preview_keys.hide()
+	if contract_sign: contract_cue()
 	buttons.show()
 	scale_line.show()
-	offset_top = -159
+	offset_top = -209 if contract_sign else -159
 	instruments()
 	game.update_view()
 
@@ -713,6 +779,9 @@ func handle(event):
 		return
 	if crane and event is InputEventKey and event.keycode==KEY_C:
 		if not event.echo: crane.hold(event.pressed)
+		return
+	if contract_sign and event is InputEventKey and event.keycode==KEY_C and not event.alt_pressed and not event.shift_pressed:
+		if event.pressed and not event.echo: seek_contract()
 		return
 	if preview_index>=0 and event is InputEventKey:
 		if event.pressed and not event.echo:
@@ -928,6 +997,7 @@ func pass_flag():
 	assist = false
 	flags.lower(flags.calls.front().side,false)
 	flags.calls.pop_front()
+	if contract_sign: contract_cue()
 	if teacher: teacher.reset()
 	if pennants: pennants.reset(self)
 	if not flags.calls:
@@ -1057,6 +1127,7 @@ func advance(delta: float) -> float:
 		elif speed==0. and absf(gap)<=TOLERANCE and lever==Lever.BRAKE:
 			var side: int = flags.calls.front().side
 			if flags.collect(game.service):
+				if contract_sign: contract_cue()
 				if teacher: teacher.collect(self,gap)
 				if game.spare_car:
 					var mass: float = game.spare_car.weight()

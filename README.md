@@ -235,6 +235,10 @@ When a ticket could finish a town’s third project, **Free partner** appears be
 
 In [this example](docs/partner-bids.jpg), train 2 carries the orchard crew and a printing press. Take the local curve with **1**. Choose Cottonwood’s offer and stop at the wagon landing to sign with the orchard. Choose Red Bluff’s offer and brake at Stage road to sign with the Gazette. You can still stop at both flags. Even if Cottonwood finishes first, [the selected town gets the contract](docs/partner-road-signed.jpg) when its project finishes. If you miss the pickup, your priority stays in place until you change it or finish that project.
 
+Look for the diamond in the cab. Click the [contract strip](docs/contract-points.jpg) or press **C** to set the local route (1 at Creek switch, 3 at Valley fork). Once rolling, **C** pauses the train and shows the [matching flag](docs/contract-flag.jpg). Use **←** or **→** to compare stops. Press **C** at the diamond or **V** at either flag to resume driving.
+
+**Space** sends the crew to the flag you're looking at. Going straight to Stage road skips the wagon. With a second bay you can stop at the wagon landing first, then [continue to the diamond](docs/contract-next.jpg) and [sign the contract](docs/contract-earned.jpg).
+
 Run `godot --headless -s tests/freight_offer.gd -- --integration` to check direct orders, split deliveries and roadside offers at the four opening station levels. The driving test saves between the two pickups and checks the contract after the second stop.
 
 Open [Town plans](docs/freight-before.jpg) to put [a town’s direct service first](docs/priority-train.jpg). Switch priorities freely until you finish its third project, including by roadside pickup. That town becomes your **permanent freight partner** at no cost. Your railway home is a separate choice. If you finish all nine projects without a partner, you can sign one for $90 through **Compare works** or **Orders → Town plans**.

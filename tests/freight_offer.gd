@@ -38,7 +38,43 @@ func survey(h,s):
 	print("Contract offers by direct, waiting and flag ",totals)
 	assert(totals.min()>0)
 
+func stage_only():
+	var s = Service.new()
+	for town in [1,1,2,2]:
+		assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
+	s.council.plans.focus = 2
+	game = preload("res://station.tscn").instantiate()
+	game.service = s
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	game.refresh()
+	ui.reserve(0,1)
+	ui.reserve(1,2)
+	case_key(KEY_4)
+	var cab = game.driver
+	assert(cab.fork and "Take local 3" in cab.contract_sign.text)
+	cab.contract_sign.pressed.emit()
+	game._process(.05)
+	assert(not cab.flags.second_bay and cab.contract_index()==1 and "Pass the wagon" in cab.contract_sign.text)
+	case_key(KEY_V)
+	assert(cab.preview_index==0 and "One stop only" in cab.contract_sign.text)
+	case_key(KEY_C)
+	assert(cab.preview_index==1)
+	case_key(KEY_SPACE)
+	assert(cab.flags.calls.size()==1 and cab.assist)
+	for tick in 800:
+		game._process(.05)
+		if cab.flags.picked: break
+	assert(s.stamps==[0,2,3] and s.council.plans.partner==2 and "signed" in cab.contract_sign.text)
+	assert(s.charter.held[1]==s.charter.PEOPLE and reload_game(s).council.plans.partner==2)
+	case_key(KEY_ESCAPE)
+	game._process(35.)
+	game.free()
+	await process_frame
+
 func run():
+	if not render: await stage_only()
 	var s = opening_trip(1)
 	for town in 3:
 		assert(s.book_pair(town,town) and s.serve(2) and s.dispatch()>0)
@@ -76,16 +112,36 @@ func run():
 	case_key(KEY_ENTER)
 	var cab = game.driver
 	assert(cab and plans.focus==0 and s.manifest==[1,0] and plans.partner==-1)
-	if cab.junction: case_key(KEY_1)
+	assert(cab.junction and "Take local 1" in cab.contract_sign.text)
+	await capture("contract-points")
+	case_key(KEY_C)
+	assert(cab.selected==0)
 	for tick in 30:
 		if not cab.junction: break
 		game._process(.05)
 	assert(cab.flags.second_bay and cab.flags.calls.size()==2)
+	assert(cab.contract_index()==1 and "Second stop" in cab.contract_sign.text)
+	var start: float = cab.metres
+	case_key(KEY_C)
+	assert(cab.at_stage() and cab.preview_index==1 and "Space skips the wagon" in cab.contract_sign.text)
+	game._process(.2)
+	assert(is_equal_approx(start,cab.metres))
+	await capture("contract-flag")
+	case_key(KEY_LEFT)
+	assert(cab.preview_index==0 and "Both stops" in cab.contract_sign.text)
+	cab.contract_sign.pressed.emit()
+	assert(cab.preview_index==1)
+	case_key(KEY_C)
+	assert(cab.preview_index<0 and cab.flags.calls.size()==2)
 	await stop_at(cab,0)
+	assert(cab.contract_index()==0 and "Next stop" in cab.contract_sign.text)
+	await capture("contract-next")
 	assert(s.stamps[1]==3 and plans.partner<0 and reload_game(s).council.plans.focus==0)
 	await stop_at(cab,1)
 	assert(s.stamps==[3,3,2] and plans.partner==0 and plans.focus<0)
 	assert(reload_game(s).council.plans.partner==0)
+	assert(cab.contract_sign.disabled and "Red Bluff signed" in cab.contract_sign.text)
+	await capture("contract-earned")
 	case_key(KEY_ESCAPE)
 	game._process(35.)
 	assert(not h.offer_button.visible)
