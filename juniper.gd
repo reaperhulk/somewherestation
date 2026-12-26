@@ -36,6 +36,20 @@ const AUTOGRAPHS := [
 	"Inez dates the print by the hands on the clock. She gets the minute right.",
 	"Will signs in a miner’s square hand. A fleck of mica sticks to the wet ink."
 ]
+var plate := ""
+var gilt := false
+
+func photo(data: String) -> Image:
+	var album := preload("res://album.gd").new()
+	album.plates[0] = data
+	return album.photo(0)
+
+func restore_photo(data: Variant):
+	if party()!=4 or not data is Array or data.size()!=2: return
+	if data[0] is String and data[0] and data[1] is bool and photo(data[0]):
+		plate = data[0]
+		gilt = data[1]
+
 var signed_on := [0,0,0,0]
 
 func signatures() -> int:
@@ -227,6 +241,8 @@ func page(ui):
 	elif party()==4:
 		if signatures()==4:
 			ui.copy("Four names under the picture. A fifth mark appears in the morning. Rosa measures it against the dog’s paw and decides to leave it.")
+		elif plate:
+			ui.copy("Rosa has your photograph. Bring each guest back on their train to sign it." + (" The first brings the frame." if not signatures() else ""))
 		else:
 			ui.copy("The dog sneezes on two. Rosa keeps that picture. Bring each guest back on their train to sign the print. The first brings the frame.")
 	elif count()==4:
@@ -257,6 +273,9 @@ func page(ui):
 		ui.sheet.add_child(row)
 		if signatures()==4: ui.button(row,"Fifth signature",ui.open.bind("badge"))
 		ui.button(row,"Rosa’s picnic portrait",ui.view.bind(ui.game.picnic_view),ui.RED)
+		var action := "Retake photograph" if plate else "Take photograph"
+		if gilt: action += "    /    Gilt border earned"
+		ui.button(ui.sheet,action,ui.game.portrait_session)
 		if signatures(): ui.button(row,"See print    /    %d of 4"%signatures(),ui.view.bind(ui.game.print_view))
 	else:
 		ui.button(ui.sheet,"Visit the halt",ui.view.bind(ui.game.halt_view))

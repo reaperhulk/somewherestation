@@ -825,6 +825,14 @@ func puppy_view():
 	yaw = PI*.5-.32
 	update_view()
 
+var rosa
+
+func portrait_session():
+	if moving or rosa or service.juniper.party()!=4 or not bluff or not bluff.party: return
+	rosa = preload("res://rosa.gd").new()
+	add_child(rosa)
+	rosa.begin(self)
+
 func picnic_pair_view(i: int,j: int):
 	reset_view()
 	var party = bluff.party
@@ -843,7 +851,7 @@ func picnic_view(i := -1):
 	party.visit(party.GROUP if group else i)
 	if group: porch_music.begin(self,porch_music.JUNIPER)
 	focus = Vector3(-34.83,1.57 if group else 1.20,0. if group else -party.spot(i))
-	distance = 6.5 if group else 2.82
+	distance = 5.55 if group else 2.82
 	pitch = .15 if group else .19
 	yaw = PI*.5 if group else PI*.5+.12*party.spot(i)
 	update_view()
@@ -2281,6 +2289,9 @@ func night_train(ride := -1, ticket := -1):
 	special.begin(self,lines,ride,ticket)
 
 func _unhandled_input(event):
+	if rosa:
+		rosa.handle(event)
+		return
 	if stage_drive:
 		if event is InputEventKey and event.pressed and not event.echo and not event.is_command_or_control_pressed():
 			stage_drive.key(event.keycode)
@@ -5112,7 +5123,8 @@ func update_view():
 				elevation = maxf(.23,pitch)
 				view_distance = maxf(2.1,distance*.61)
 		var dock_view := not follow and desk.ride_map.near_dock(focus,desk.ride_map.WEST) and distance<12. and cos(yaw)<-.1
-		bluff.cutaway(dock or dock_view or at_delivery_door())
+		var halt_viewing := not follow and focus.x< -33. and distance<12. and sin(yaw)>.3
+		bluff.cutaway(dock or dock_view or at_delivery_door() or halt_viewing)
 		if homework[0] and homework[0].visible==bluff.open: homework[0].visible = not bluff.open
 		if paper_porch and paper_porch.host==0 and paper_porch.visible==bluff.open: paper_porch.visible = not bluff.open
 		if dock:
@@ -5388,6 +5400,9 @@ func advance_light(delta: float):
 		lighting()
 
 func _process(delta):
+	if rosa:
+		rosa.advance(delta)
+		return
 	if stage_drive:
 		stage_drive.advance(delta)
 		return

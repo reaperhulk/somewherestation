@@ -1004,6 +1004,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","juniper_calls",[juniper.calls.order,juniper.calls.days])
 	if juniper.torn.total() or juniper.torn.checked>=0:
 		data.set_value("station","juniper_tags",juniper.torn.dates+[juniper.torn.checked+1])
+	if juniper.plate: data.set_value("station","juniper_photo",[juniper.plate,juniper.gilt])
 	if juniper.signatures(): data.set_value("station","juniper_print",juniper.signed_on)
 	if juniper.party(): data.set_value("station","picnic_guests",juniper.guests)
 	if juniper.count(): data.set_value("station","juniper",juniper.dates)
@@ -1250,6 +1251,7 @@ func try_restore(path: String) -> int:
 	juniper = preload("res://juniper.gd").new()
 	juniper.restore(self,data.get_value("station","juniper",[]))
 	juniper.restore_guests(self,data.get_value("station","picnic_guests",[]))
+	juniper.restore_photo(data.get_value("station","juniper_photo",[]))
 	juniper.restore_print(self,data.get_value("station","juniper_print",[]))
 	juniper.restore_badge(self,data.get_value("station","juniper_badge",[]))
 	juniper.torn.restore(self,data.get_value("station","juniper_tags",[]))

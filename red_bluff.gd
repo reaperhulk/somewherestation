@@ -42,7 +42,7 @@ func mount_halt(s, evening: float):
 		if not portrait:
 			portrait = Print.new()
 			halt_model.add_child(portrait)
-			portrait.mount()
+			portrait.mount(s.juniper)
 		portrait.sign_print(s.juniper)
 	if portrait: portrait.pin_receipt(s.juniper)
 	var maker: int = s.juniper.namesake()

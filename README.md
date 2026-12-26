@@ -3013,6 +3013,14 @@ Press **Shift+A** on a picnic run to stay with the engine until the train stops,
 
 Choose a project again to read its two dated stories and visit the guest. After the fourth arrival, choose **Rosa’s picnic portrait** for a live group pose, a wagging tail and a reprise of *Around the Bend*. Press **L** to see the gathering by lantern light. The guests and their picnic stay on the model when you resume.
 
+### Take Rosa’s photograph
+
+When all four guests arrive, choose **6 → Juniper Halt → Take photograph**. The guests wave in a loop. Press **P** to choose who starts the wave and **L** to switch between daylight and lantern light. Press **Return** when the dog lifts a paw to earn a gilt border.
+
+Inspect the [proof](docs/rosa-proof.jpg). **R** resets the pose for another try. **Esc** discards the session. **Return** keeps the shot in your railway save. You can replace the picture later and keep the border and signatures. No trip, fare or day is spent.
+
+The first guest back brings a frame. Choose **See print** for the [signed photograph](docs/rosa-signed.jpg). If you leave the camera to Rosa, she uses a prepared picture matching the guests’ places. The game captures the playing window on shutter release and stores a single 16∶9 JPEG up to 960 × 540. No extra camera runs on the railway.
+
 ### Four signatures
 
 After the picnic, open **6 → Juniper Halt** and choose a builder. Take their passenger and freight pairing from the table above back to Juniper. The first guest brings [Rosa’s framed print](docs/print-platform.png). Each of the four adds their name in the order you bring them back. Repeating a visit keeps the original date.

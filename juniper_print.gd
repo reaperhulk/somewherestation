@@ -6,7 +6,7 @@ var albumen := ShaderMaterial.new()
 var ink := Label3D.new()
 var photo := MeshInstance3D.new()
 
-func mount():
+func mount(book = null):
 	position = CENTER
 	for side in [-1.,1.]:
 		part(Vector3(.51*side,-1.05,-.085),Vector3(.095,2.12,.095),"673827")
@@ -21,7 +21,7 @@ func mount():
 	var paper := QuadMesh.new()
 	paper.size = Vector2(1.36,.82)
 	albumen.shader = preload("res://juniper_print.gdshader")
-	albumen.set_shader_parameter("plate",load("res://art/juniper_print.png"))
+	set_plate(book)
 	paper.material = albumen
 	photo.mesh = paper
 	photo.position = Vector3(0,-.01,.037)
@@ -37,6 +37,17 @@ func mount():
 	ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ink.transform.basis.y.x = .23
 	add_child(ink)
+
+func set_plate(book):
+	albumen.set_shader_parameter("gilt",book!=null and book.gilt)
+	if book and book.plate:
+		var image: Image = book.photo(book.plate)
+		if image:
+			image.generate_mipmaps()
+			albumen.set_shader_parameter("plate",ImageTexture.create_from_image(image))
+			return
+	var alternate: bool = book and book.places()[1]==2
+	albumen.set_shader_parameter("plate",load("res://art/juniper_bend.png" if alternate else "res://art/juniper_print.png"))
 
 func sign_print(book):
 	var names: PackedStringArray = book.signers()

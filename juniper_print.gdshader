@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 
 // The plate is the live picnic pose rendered once, without a second camera at runtime.
+uniform bool gilt = false;
 uniform bool paw = false;
 uniform sampler2D plate : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 
@@ -25,4 +26,14 @@ void fragment() {
 		}
 	}
 	ROUGHNESS = .87;
+	if (gilt && uv.y < 1.0) {
+		vec2 inset = (1.0 - edge) * vec2(.68,.355);
+		float line = min(inset.x,inset.y);
+		float foil = min(abs(line-.008)-.004,abs(line-.019)-.0016);
+		vec2 corner = abs(inset-.036);
+		foil = min(foil,abs(corner.x+corner.y-.016)-.003);
+		float gold = 1.0-smoothstep(-.001,.001,foil);
+		ALBEDO = mix(ALBEDO,vec3(.98,.52,.11),gold);
+		EMISSION = vec3(.23,.105,.012)*gold;
+	}
 }
