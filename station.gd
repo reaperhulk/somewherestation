@@ -2248,6 +2248,15 @@ func _unhandled_input(event):
 			return
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
+	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
+		if desk.page=="" and event.shift_pressed and event.keycode==KEY_5 and desk.chapter.offer_button.is_visible_in_tree():
+			desk.chapter.offer.open(desk)
+			return
+		if desk.page=="freight_offer":
+			if event.keycode==KEY_ESCAPE: desk.close()
+			elif event.keycode in [KEY_ENTER,KEY_KP_ENTER]: desk.chapter.offer.drive(desk)
+			elif event.keycode in range(KEY_1,KEY_4+1): desk.chapter.offer.pick(desk,event.keycode-KEY_1)
+			return
 	if reunion_box and event is InputEventKey and not event.alt_pressed and reunion_box.handles(event.keycode):
 		if event.pressed and not event.echo: reunion_box.choose(event.keycode)
 		return

@@ -13,6 +13,8 @@ var ui
 var enabled := false
 var board := preload("res://council_board.gd").new()
 var council_button: Button
+var offer := preload("res://freight_offer.gd").new()
+var offer_button: Button
 var plans_button: Button
 var bay_button: Button
 var relief_button: Button
@@ -54,6 +56,8 @@ func build(desk, header, message):
 		trains.append(b)
 		shunts.append(ui.button(row,"Shunt\n+ bonus",yard.bind(i),ui.INK))
 
+	offer_button = ui.button(self,"Free partner\nShift 5",offer.open.bind(ui),ui.RED)
+	offer_button.hide()
 	plate_button = ui.button(self,"B    Route sign",read_plate,ui.INK)
 	plate_button.hide()
 
@@ -370,6 +374,7 @@ func drive_bay(key: int):
 	if ui.s.manifest==[key/3,key%3]: ui.game.drive(false,false,ui.game.Driving.Lesson.SPARE)
 
 func sync():
+	offer_button.hide()
 	plate_button.hide()
 	var s = ui.s
 	var available: bool = not ui.game.moving and s.level<4 and not s.done and s.reminder()<0 and s.district.pledge<0 and s.album.selected<0 and s.letters.draft<0 and s.introductions.invited<0 and not s.story_pin
@@ -497,6 +502,9 @@ func sync():
 		if "free clock reload" in trains[i].text:
 			trains[i].tooltip_text += "\nSign either town in Town plans. Your first clock delivery to the other town reloads the spare bay."
 		shunts[i].visible = not (i==1 and pinned>=0) and s.siding.open(s) and s.siding.reachable(key%3)
+	offer.collect(self)
+	offer_button.visible = not offer.options.is_empty()
+	offer_button.tooltip_text = "Choose a permanent freight partner on one of today’s trains."
 
 func yard(i: int):
 	target = keys[i]

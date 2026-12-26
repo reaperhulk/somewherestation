@@ -1015,6 +1015,7 @@ func open(which: String):
 		"freight_school": preload("res://freight_school.gd").new().begin(self)
 		"spring_survey": preload("res://spring_survey.gd").new().begin(self)
 		"road_survey": chapter.Survey.page(self)
+		"freight_offer": chapter.offer.page(self)
 		"town_plans": s.council.plans.page(self)
 		"freight_contract": s.council.plans.contract(self)
 		"spring_album": s.council.outings.cards.album_page(self)
