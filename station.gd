@@ -2789,8 +2789,12 @@ func _unhandled_input(event):
 		if desk.page=="" and desk.chapter.bay_button.is_visible_in_tree() and event.keycode==KEY_1 and event.shift_pressed and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.open("spare_bay")
 			return
+		if desk.page=="freight_school" and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.sheet.get_node("FreightSchool").key(event.keycode)
+			return
 		if desk.page=="road_survey" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_ESCAPE: desk.open("spare_bay")
+			elif event.keycode==KEY_T and desk.chapter.Survey.options(desk): desk.open("freight_school")
 			elif event.keycode==KEY_X: desk.chapter.Survey.pin(desk,-1)
 			elif event.keycode in range(KEY_1,KEY_6+1): desk.chapter.Survey.pin(desk,event.keycode-KEY_1)
 			return

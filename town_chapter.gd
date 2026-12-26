@@ -398,6 +398,9 @@ func sync():
 		if s.project_need(): needs.append(s.project_need())
 		if s.needs_stops(): needs.append("Lamps in "+", ".join(s.lamps_left()))
 		ui.left.text = "%s  $%d    •    "%[s.PROJECTS[s.level],s.COSTS[s.level]]+"  /  ".join(needs)
+	if s.council.plans.school_town()>=0 and s.register.entries and s.register.entries[0].day==s.day-1:
+		for note in s.register.entries[0].notes:
+			if note.begins_with("Freight school"): ui.instruction.text = note
 	if relief_button.visible:
 		ui.instruction.text = "Missed a flag    •    Rescue the order before departure"
 	band.visible = s.stamps[2]>0 and not s.concert and not ui.game.porch_music.unavailable(ui.game)
@@ -420,6 +423,7 @@ func sync():
 		else: keys = [keys[0],pinned]
 		var id: int = c.plans.road_pin
 		var goal := Survey.goal(s,id)
+		if id==c.plans.trained_road: goal += "   +$6"
 		var left: int = Survey.options(ui)[id].size()
 		ui.instruction.text = goal+"    •    %d trip"%left+("s" if left>1 else "")+" left    •    Shift 1 then M"
 	for i in 2:

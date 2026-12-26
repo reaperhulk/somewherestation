@@ -29,8 +29,16 @@ var double_stage := 0
 var stage_hub := -1
 var driver_badges := 0
 var road_pin := -1
+var trained_road := -1
 var express_from := -1
 var express_to := -1
+
+func school_town() -> int:
+	if trained_road<0: return -1
+	var town := trained_road%3
+	if trained_road<3: return town if stage_hub==town else -1
+	if trained_road<6: return town if double_stage and stage_source(town)>=0 else -1
+	return town if express_to==town else -1
 
 # On day two the reverse ticket finishes the split order and a second
 # work for the town that lent its spare bay.

@@ -156,6 +156,7 @@ func prepare(c):
 func begin(c,town: int) -> bool:
 	if not c.finished() or job>=0 or town not in range(3) or town in supplied: return false
 	job = town
+	if c.plans.school_town()==town: credit = true
 	pact_partner = c.peddler.partners[job]
 	fit_store(c)
 	engine_used = false
@@ -551,6 +552,7 @@ func page(ui):
 			if not supplied: extra = "    /    %d  ·  %d  ·  %d"%targets[town]+("    •    Triple local" if c.built.count(town)>=3 else "")
 			if supplied.size()==1: extra = "    •    $8 express on "+c.NAMES[c.orders.corridor(c,town,supplied.front())]
 			if c.peddler.partners[town]>=0: extra += "    •    Pact with "+c.NAMES[c.peddler.partners[town]]
+			if c.plans.school_town()==town and not credit: extra += "    •    Free shunt"
 			if town==next: extra += "    ★    Planned next"
 			ui.button(ui.sheet,c.NAMES[town]+"    /    "+TARGETS[town]+extra,accept.bind(ui,town),ui.RED if town==next else ui.GREEN)
 	var links := HBoxContainer.new()

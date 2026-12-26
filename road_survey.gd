@@ -72,7 +72,7 @@ static func pinned(ui) -> int:
 	return legs.front() if legs else -1
 
 static func pin(ui,i: int):
-	if ui.page!="road_survey": return
+	if ui.page not in ["road_survey","freight_school"]: return
 	var ids := options(ui).keys()
 	ids.sort()
 	if i>=ids.size() or i < -1: return
@@ -145,10 +145,11 @@ static func page(ui):
 			var project: String = ui.chapter.Booking.WORK[picture.first][1] if express else ("Corral" if Flags.music(s) else "Bandstand")
 			subtitle += "    /    "+project+" today"
 		else: subtitle += "    /    "+" → ".join(stops)
-		picture.caption(ui,Vector2(14,131 if early else 137),("Pinned    •    " if selected else "")+subtitle,15,true)
+		picture.caption(ui,Vector2(14,131 if early else 137),("Signed    •    " if id==s.council.plans.trained_road and selected else "Pinned    •    " if selected else "")+subtitle,15,true)
 	if not early: ui.copy("Gold marks the larger stage. Each spring seat carries one group. Build two works in a supplying town to double its delivery.").custom_minimum_size.x = 840
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if ids: ui.button(row,"T    Freight school    /    Earn $6",ui.open.bind("freight_school"),ui.RED)
 	if s.council.plans.road_pin in ids: ui.button(row,"X    Clear pin",pin.bind(ui,-1),ui.RED)
 	ui.button(row,"Esc    Back to day two" if early else "Esc    Back to spare wagon",ui.open.bind("spare_bay"),ui.GREEN).size_flags_horizontal = SIZE_EXPAND_FILL
 

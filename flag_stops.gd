@@ -128,6 +128,9 @@ func award_road(s,trip: Dictionary):
 	earned_stage = old_stage!=plans.double_stage
 	if earned_stage:
 		trip.notes.append("Double stage    •    Three groups can ride either local. Two can take the stage between "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" on spring outings.")
+	if (earned_stage or plans.links!=previous) and plans.school_town()==town:
+		s.funds += 6
+		trip.notes.append("Freight school    •    "+s.TOWNS[town]+" paid $6 and reserved a winter shunt.")
 	if plans.road_pin>=0 and express>=0:
 		if plans.road_pin==6+town: trip.notes.append("Pinned route complete    •    Express stage to "+s.TOWNS[town])
 		plans.road_pin = -1

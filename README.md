@@ -56,6 +56,17 @@ From day three, press **Shift+1** in [Town projects](docs/spare-desk-0.jpg) or c
 
 For example, after Marta’s road, the corral and the bandstand, the Ortega family needs roofing tin. Link Red Bluff with Cottonwood to open the schoolhouse, or [choose Silver Bend](docs/spare-links-0.jpg) for the fountain. Stop at both flags on the [next local](docs/spare-next-0.jpg) to link the remaining town before Red Bluff finishes its third project. The [Cottonwood route](docs/spare-links-1.jpg) can also link both neighbors. The two links survive a save and reload.
 
+#### Try a winter delivery on day two
+
+Press **Shift+1 → M → T** to open [Freight school](docs/school-map.jpg). Use **←** and **→** to try any road still open to you. Each lesson puts nine numbered wagons in a [practice yard](docs/school-sidings.jpg) with equal sidings. The real winter sidings grow with your towns.
+
+* Put the right load in every row using two trains and one stage crew. **1–3** move a town’s front wagon to the rear. **4–6** swap the front wagons of two towns.
+* **D** calls the stage crew. A large stage trades with both neighbors. An express trades the last two wagons at the sending town for the first two at the receiving town. A double road lets you practice the return journey.
+* Hover over a move to [preview it](docs/school-preview.jpg), press **H** for a hint, **F** to follow a wagon, or **Z** to undo. Practice takes no days or fares. Switching roads restarts the lesson.
+* Once [all nine match](docs/school-solved.jpg), press **Return** to sign and pin the road. You can sign a different agreement by solving another lesson. Changing the map pin alone leaves the agreement intact.
+
+Build the signed road to earn **$6** and start its destination’s winter delivery with a free shunt. The yard holds one shunt, so use any saved credit before starting that delivery. The lesson leaves the actual stage licence for the drive.
+
 #### Plan a stage road
 
 With one project complete in each town, press **Shift+1**, then **M** to [compare the four road plans](docs/road-plans-0.jpg). Choose a numbered card to pin the route. You can still change your mind. A pin marks the next ticket with **◆** and doesn’t spend a fare or send the train.

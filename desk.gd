@@ -1007,6 +1007,7 @@ func open(which: String):
 		"freight_choices": s.council.plans.choices.page(self)
 		"relief": preload("res://relief.gd").new().build(self)
 		"spare_bay": chapter.bay_page()
+		"freight_school": preload("res://freight_school.gd").new().begin(self)
 		"road_survey": chapter.Survey.page(self)
 		"town_plans": s.council.plans.page(self)
 		"freight_contract": s.council.plans.contract(self)
