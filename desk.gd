@@ -1008,6 +1008,7 @@ func open(which: String):
 		"relief": preload("res://relief.gd").new().build(self)
 		"spare_bay": chapter.bay_page()
 		"freight_school": preload("res://freight_school.gd").new().begin(self)
+		"spring_survey": preload("res://spring_survey.gd").new().begin(self)
 		"road_survey": chapter.Survey.page(self)
 		"town_plans": s.council.plans.page(self)
 		"freight_contract": s.council.plans.contract(self)

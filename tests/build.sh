@@ -48,6 +48,7 @@ run_suite last_road "Last road" -- --integration
 run_suite road_survey "Road survey" -- --integration
 run_suite opening_roads "Opening roads" -- --integration
 run_suite freight_school "Freight school" -- --integration
+run_suite spring_survey "Spring survey" -- --integration
 run_suite music_opening "Music opening" -- --integration
 run_suite stage_stop "Stage stop" -- --integration
 run_suite overland "Overland" -- --integration

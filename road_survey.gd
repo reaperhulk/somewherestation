@@ -72,7 +72,7 @@ static func pinned(ui) -> int:
 	return legs.front() if legs else -1
 
 static func pin(ui,i: int):
-	if ui.page not in ["road_survey","freight_school"]: return
+	if ui.page not in ["road_survey","freight_school","spring_survey"]: return
 	var ids := options(ui).keys()
 	ids.sort()
 	if i>=ids.size() or i < -1: return
@@ -150,6 +150,7 @@ static func page(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	if ids: ui.button(row,"T    Freight school    /    Earn $6",ui.open.bind("freight_school"),ui.RED)
+	if ids: ui.button(row,"P    Spring forecast",ui.open.bind("spring_survey"),ui.GREEN)
 	if s.council.plans.road_pin in ids: ui.button(row,"X    Clear pin",pin.bind(ui,-1),ui.RED)
 	ui.button(row,"Esc    Back to day two" if early else "Esc    Back to spare wagon",ui.open.bind("spare_bay"),ui.GREEN).size_flags_horizontal = SIZE_EXPAND_FILL
 

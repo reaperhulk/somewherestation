@@ -22,6 +22,14 @@ Or start with [**Marta & Mr. Bell**](docs/music-start.jpg). The sheet music ride
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.
 
+Press **P** on the [road map](docs/forecast-map.jpg) to try a [spring forecast](docs/forecast-balanced.jpg). Each number pair compares the fewest departures with the road’s regular coach and with Overland after earning all the driving licences. Select a pair to see who changes to the stage on a shortest route. Each outing assumes it goes first.
+
+* **G** cycles between three works in each town and [concentrating six works in either neighbor](docs/forecast-growth.jpg). The home town gets the third work of every round.
+* **F** tries a [different home town](docs/forecast-home.jpg). The sponsor who offered the roads stays the same.
+* **Esc** returns to the map. Click a road name or use its number to pin just that road. The sample home and workplaces stay in the preview. Your actual construction order determines the passenger queues.
+
+For example, try Cottonwood as home, six works in Silver Bend and the Red Bluff express to Silver Bend. The Canyon picnic takes seven departures with the express coach and eight with Overland. Apple blossom day takes nine with the express and seven with Overland. You can still choose either coach after qualifying.
+
 Pick **1–6** or click a map to [pin a road](docs/opening-pin-0.jpg). This marks the ticket for today without buying it. Choose the train marked ◆ and brake at the flag. After arrival, the [next ticket](docs/opening-next-0.jpg) follows your plan. Stop at both flags on each remaining trip. The pin survives a save. To change it, return to **Shift+1 → M** and pick another available road or press **X**. Building a project limits which roads remain possible.
 
 Both tickets finish the waiting order. With sheet music, [compare the corral with the fountain](docs/music-fork.jpg) if you picked up Mr. Bell, or with the Ortega home if you took the stakes. With fence posts, compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
