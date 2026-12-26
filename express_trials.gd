@@ -19,7 +19,7 @@ func page(ui):
 	var order: Array = c.winter.supplied
 	if not c.finished() or order.size()!=3: return
 	ui.heading(c.NAMES[c.orders.corridor(c,order[0],order[1])]+"    /    Express trials")
-	ui.copy("Drive both stops on gold. Each new seal adds $2 to every future express booking. Current premium   +$%d."%premium())
+	ui.copy("Stop on gold twice. Each seal adds $2 to the current $%d premium. Each town you qualify lends a coach in Last Coach."%premium())
 	for i in 3:
 		var title: String = JOBS[order[i]] if i<2 else JOBS[3]
 		var locked := i==2 and medals<3

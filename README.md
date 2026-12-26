@@ -273,6 +273,20 @@ Look for a different miniature on each evening’s sill, from schoolbooks and a 
 
 Press **H** to highlight a shortest next move from your current position, then **Return** to drive it. There is no time limit. Finishing each evening raises passenger fares by $1 permanently, up to $6 total. Replay to beat your train count. Restarting or abandoning an evening keeps your records.
 
+#### Borrow a second coach
+
+In **Last coach**, press **R** to open the [express trials](#express-trials) if you haven't earned a town seal. Each of your two express towns can lend a coach once you pass its trial. Before choosing an evening, press **R** to [cycle through your fleets](docs/relief-loan.jpg). Borrow one coach at a time. It starts in the lending town with two seats, or three if you built at least three works there. The main coach starts at the depot and keeps its usual seating rules.
+
+During an evening, **R** [switches coaches](docs/relief-pickup.jpg) without moving anyone or spending a train. Send one to collect passengers while the other waits for a connection. Both draw from the same three tickets. **H** selects a coach and highlights a shortest next move. You can still press **P** to [visit the passengers](docs/relief-passenger.jpg) aboard either coach.
+
+Each fleet has separate records and gold targets. The cabinet keeps the fewest trains and any gold star you've earned for that evening across all fleets. Each evening awards its fare increase once. An evening already under way keeps its fleet if you earn another seal.
+
+Run `godot --headless -s tests/relief.gd -- --integration` to drive and dispatch all 18 combinations on a sample railway, check unexpected junction changes, and reload active and completed evenings.
+
+Replace `--integration` with `--census` to compare all 63 combinations of home, distribution of works, and express pair. With both seals available, each of the 126 possible loans saved 2–11 trains across six evenings. On 36 railways, the shortest schedules differed by lender. These counts assume you keep the same fleet for all six evenings.
+
+#### Garden keepsakes
+
 Your first completed evening puts a [wooden keepsake cabinet](docs/case-garden.jpg) beside the headgate. Each of the [six spaces](docs/case-full.jpg) holds that evening’s carving once everyone gets home. Match your railway’s shortest route to add a brass star. Replaying an evening keeps your best result. Existing saves fill the shelves from their records.
 
 Click the cabinet in the station garden or choose **Keepsake cabinet** on the Last coach board. Click a carving or press **1–6** to [read the three travellers’ accounts](docs/case-lantern.jpg). **←** and **→** skip empty spaces. **Esc** returns to the shelves and **Return** reopens the selected story. Reading the stories leaves an evening in progress untouched.

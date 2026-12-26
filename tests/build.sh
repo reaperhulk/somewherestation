@@ -62,6 +62,7 @@ run_suite midnight_wire "Midnight wire" -- --integration
 run_suite acequia Acequia -- --integration
 run_suite headgate Headgate -- --integration
 run_suite last_coach "Last coach" -- --integration
+run_suite relief "Relief coach" -- --integration
 run_suite garden_case "Garden case" -- --integration
 run_suite water_trains "Water trains" -- --integration
 run_suite noon_bells "Noon bells" -- --integration

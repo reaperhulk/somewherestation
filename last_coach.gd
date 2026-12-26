@@ -23,6 +23,12 @@ const ROUTES := [
 const START := [3,0,0,0]
 var best := [0,0,0,0,0,0]
 var gold := [false,false,false,false,false,false]
+# Fleet zero is the original service. Fleets one and two borrow a
+# coach from the corresponding winter crew for a whole evening.
+var fleet := 0
+var current := 0
+var scores := []
+var stars := []
 var job := -1
 var state := START.duplicate()
 var history := []
@@ -46,22 +52,29 @@ func seats(c,a: int,b: int) -> int:
 # covers every one- or two-seat combination exactly once.
 func choices(c,at: Array) -> Dictionary:
 	var groups := {}
+	add_choices(c,at,0,groups)
+	if at.size()==5: add_choices(c,at,4,groups)
+	return groups
+
+# Bit 4 identifies the relief coach. Old histories still identify the
+# main coach and keep the same boarding order and passenger indices.
+func add_choices(c,at: Array,coach: int,groups: Dictionary):
+	var origin: int = at[coach]
 	for to in 4:
-		if to==at[0]: continue
+		if to==origin: continue
 		var queue := []
 		for i in 3:
 			var path: Array = ROUTES[job][i]
 			var index: int = at[i+1]
-			if path[index]==at[0] and index+1<path.size() and path[index+1]==to:
+			if path[index]==origin and index+1<path.size() and path[index+1]==to:
 				queue.append(i+1)
-		var room := seats(c,at[0],to)
+		var room := seats(c,origin,to) if coach==0 else relief_seats(c)
 		for offset in (queue.size() if queue.size()>room else 1):
 			var result := at.duplicate()
-			result[0] = to
+			result[coach] = to
 			for j in mini(room,queue.size()):
 				result[queue[(j+offset)%queue.size()]] += 1
-			groups[to+4*offset] = result
-	return groups
+			groups[to+4*offset+4*coach] = result
 
 func home(at: Array) -> bool:
 	for i in 3:
@@ -88,31 +101,68 @@ func solve(c,start: Array) -> Array:
 			queue.append(after)
 	return []
 
+func relief_seats(c) -> int:
+	return 3 if c.built.count(c.winter.supplied[fleet-1])>=3 else 2
+
+func allowed(c,mode: int) -> bool:
+	return mode==0 or (mode in [1,2] and c.winter.supplied.size()==3 and c.winter.trials.medals&(1<<(mode-1))!=0)
+
+func origin_for(action: int) -> int:
+	return state[4 if action>=16 else 0]
+
+func departures(c) -> Dictionary:
+	var groups := {}
+	add_choices(c,state,current,groups)
+	return groups
+
 func begin(c,index: int):
 	job = index
+	current = 0
 	state = START.duplicate()
+	if job>=0 and fleet: state.append(c.winter.supplied[fleet-1])
 	history = []
 	hint = -1
 	pending = -1
 	if job>=0: par = solve(c,state)[0]
 
+func separate_records():
+	if scores: return
+	scores = [best.duplicate(),[0,0,0,0,0,0],[0,0,0,0,0,0]]
+	stars = [gold.duplicate(),[false,false,false,false,false,false],[false,false,false,false,false,false]]
+
+func record(n: int):
+	if scores:
+		if not scores[fleet][job] or n<scores[fleet][job]: scores[fleet][job] = n
+		stars[fleet][job] = scores[fleet][job]==par
+	if not best[job] or n<best[job]: best[job] = n
+	if n==par: gold[job] = true
+
 func pack() -> Array:
-	return [best,job,history]
+	if not scores: return [best,job,history]
+	return [scores[0],job,history,fleet,scores[1],scores[2],current]
 
 func restore(c,data):
-	if c.ditch.count()!=9 or not data is Array or data.size()!=3: return
-	if not data[0] is Array or data[0].size()!=6 or not data[1] is int or data[1] not in range(-1,6) or not data[2] is Array: return
-	for score in data[0]:
-		if not score is int or score<0: return
-	best = data[0].duplicate()
-	for i in 6:
-		gold[i] = false
-		if best[i]:
+	if c.ditch.count()!=9 or not data is Array or data.size() not in [3,7]: return
+	if not data[1] is int or data[1] not in range(-1,6) or not data[2] is Array: return
+	var extended: bool = data.size()==7
+	if extended and (not data[3] is int or not allowed(c,data[3])): return
+	for slot in ([0,4,5] if extended else [0]):
+		if not data[slot] is Array or data[slot].size()!=6: return
+		for score in data[slot]:
+			if not score is int or score<0: return
+	if extended: separate_records()
+	for mode in (3 if extended else 1):
+		if not allowed(c,mode): continue
+		fleet = mode
+		var results: Array = data[mode+3 if mode else 0]
+		for i in 6:
+			if not results[i]: continue
 			begin(c,i)
-			if best[i]<par: best[i] = 0
-			gold[i] = best[i]==par
+			if results[i]>=par: record(results[i])
+	fleet = data[3] if extended else 0
 	begin(c,data[1])
 	if job<0: return
+	if fleet and data[6] is int and data[6]==4: current = 4
 	for to in data[2]:
 		var groups := choices(c,state)
 		if not to is int or not groups.has(to):
@@ -134,9 +184,9 @@ func arrive(c,actual: int,notes: Array):
 	if job<0 or pending<0: return
 	var to := pending
 	pending = -1
-	if actual!=line(c,state[0],to%4): return
+	if actual!=line(c,origin_for(to),to%4): return
 	var after: Array = choices(c,state)[to]
-	c.report = riders(after)+"    •    "+STOPS[state[0]]+" to "+STOPS[to%4]
+	c.report = riders(after)+"    •    "+STOPS[origin_for(to)]+" to "+STOPS[to%4]
 	# Capture the leg before the evening resets, including its last rider.
 	for i in 3:
 		var index: int = after[i+1]
@@ -147,8 +197,7 @@ func arrive(c,actual: int,notes: Array):
 	history.append(to)
 	hint = -1
 	if home(state):
-		if not best[job] or history.size()<best[job]: best[job] = history.size()
-		gold[job] = best[job]==par
+		record(history.size())
 		notes.append(LETTERS[job])
 		c.report = TITLES[job]+"    /    %d trains    •    "%history.size()+("Gold" if history.size()==par else "All home")
 		begin(c,-1)
@@ -164,53 +213,82 @@ func start(ui,index: int):
 func key(ui,code: int):
 	var c = ui.s.council
 	if not available(c): return
+	if code==KEY_R:
+		if job<0:
+			if not c.winter.trials.medals:
+				if c.winter.supplied.size()==3: ui.open("express_trials")
+				return
+			separate_records()
+			fleet = (fleet+1)%3
+			while not allowed(c,fleet): fleet = (fleet+1)%3
+		elif fleet:
+			current = 4-current
+			hint = -1
+		ui.open("last_coach")
+		return
 	var to := code-KEY_1
 	if job<0:
 		if to in range(6): start(ui,to)
 	elif code==KEY_H:
 		hint = solve(c,state)[1]
+		current = 4 if hint>=16 else 0
 		ui.open("last_coach")
 	elif to>=0 and not ui.s.done&3:
-		var options := choices(c,state).keys()
+		var options := departures(c).keys()
 		if to>=options.size(): return
 		pending = options[to]
-		ui.chapter.board.choose(ui,line(c,state[0],pending%4))
+		ui.chapter.board.choose(ui,line(c,origin_for(pending),pending%4))
 		if not ui.game.driver: pending = -1
 
 func page(ui):
 	var c = ui.s.council
+	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Last coach    /    "+("Six evenings" if job<0 else TITLES[job]))
 	if not available(c):
 		ui.copy("Finish the garden and any active service to take the visitors home.")
 	elif job<0:
-		ui.copy("Bring the three gardeners home by way of their errands. Each evening earns a permanent $1 on passenger fares. Replay to improve your record.")
+		ui.copy("Bring the gardeners home after their errands. Each fleet keeps its own records. The first finish each evening adds $1 to passenger fares.")
+		if c.winter.trials.medals:
+			var loan := "One coach    /    Add a relief coach"
+			if fleet:
+				loan = STOPS[c.winter.supplied[fleet-1]]+" relief    /    "+("%d seats"%relief_seats(c))+"    •    Change fleet"
+			ui.button(ui.sheet,"R    "+loan,key.bind(ui,KEY_R),ui.INK)
+		elif c.winter.supplied.size()==3:
+			ui.button(ui.sheet,"R    Earn a relief coach    /    Express trials",key.bind(ui,KEY_R),ui.INK)
+		var runs: Array = scores[fleet] if scores else best
+		var awards: Array = stars[fleet] if stars else gold
 		for i in 6:
-			var record := "New"
-			if best[i]:
-				record = ("Gold" if gold[i] else "Best")+"    %d trains"%best[i]
-			ui.button(ui.sheet,"%d    %s    /    %s"%[i+1,TITLES[i],record],start.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
+			var result := "New fleet" if best[i] else "New"
+			if runs[i]:
+				result = ("Gold" if awards[i] else "Best")+"    %d trains"%runs[i]
+			ui.button(ui.sheet,"%d    %s    /    %s"%[i+1,TITLES[i],result],start.bind(ui,i),ui.RED if i==runs.find(0) else ui.GREEN)
 	else:
-		var origin: int = state[0]
-		ui.label(ui.sheet,"Coach at "+STOPS[origin]+"    •    %d trains run    /    Gold in %d"%[history.size(),par],20,ui.GREEN,true)
-		ui.copy("Each ticket starts where its owner waits. Choose who boards for the next stop or run empty to fetch someone.")
+		var origin: int = state[current]
+		ui.label(ui.sheet,("Relief at " if current else "Main at " if fleet else "Coach at ")+STOPS[origin]+"    •    %d trains run    /    Gold in %d"%[history.size(),par],20,ui.GREEN,true)
+		if fleet:
+			var other: String = "Main" if current else "Relief"
+			ui.button(ui.sheet,"R    Switch to "+other+" at "+STOPS[state[4-current]],key.bind(ui,KEY_R),ui.INK)
+		else:
+			ui.copy("Each ticket starts where its owner waits. Choose who boards for the next stop or run empty to fetch someone.")
 		for i in 3:
 			var path: Array = ROUTES[job][i]
 			var stops := []
 			for town in path.slice(state[i+1]): stops.append(STOPS[town])
 			var waiting: bool = path[state[i+1]]==origin and stops.size()>1
 			ui.label(ui.sheet,GUESTS[i]+"    /    "+"   →   ".join(stops)+("    •    Home" if stops.size()==1 else ""),18,ui.RED if waiting else ui.INK,true)
-		ui.copy("Three works add a seat on arrivals, four on departures. The winter express adds one each way. Three seats maximum.")
-		var groups := choices(c,state)
+		if fleet: ui.copy("Both coaches stay where you leave them. Three works in the lending town give the relief coach a third seat.")
+		else: ui.copy("Three works add a seat on arrivals, four on departures. The winter express adds one each way. Three seats maximum.")
+		var groups := departures(c)
 		var options := groups.keys()
 		var focus := hint
 		if focus<0:
 			for option in options:
-				if groups[option].slice(1)!=state.slice(1):
+				if groups[option].slice(1,4)!=state.slice(1,4):
 					focus = option
 					break
 		for to in 4:
 			if to==origin: continue
-			var count := seats(c,origin,to)
+			var count := relief_seats(c) if current else seats(c,origin,to)
 			var line_row := HBoxContainer.new()
 			ui.sheet.add_child(line_row)
 			var title = ui.label(line_row,STOPS[to]+"   /   %d "%count+("seat" if count==1 else "seats"),16,ui.INK)

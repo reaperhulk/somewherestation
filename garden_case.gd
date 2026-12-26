@@ -6,6 +6,7 @@ const NAMES := ["Schoolbooks","Brass bell","Stage moon","Peaches","Bridge model"
 const WOOD := "784126"
 const EDGE := "bf783d"
 var records := []
+var awards := []
 var selected := -1
 var pressed := -1
 var down := Vector2.INF
@@ -15,6 +16,7 @@ func slot(i: int) -> Vector3:
 
 func build(m,coach):
 	records = coach.best.duplicate()
+	awards = coach.gold.duplicate()
 	selected = records.find_custom(func(n): return n>0)
 	if selected<0: return
 	# Two stiles are bolted to the rear wall of the water channel.
@@ -110,7 +112,7 @@ func page(ui):
 	var coach = ui.s.council.coach
 	var i := selected
 	ui.heading(coach.TITLES[i]+"    /    "+NAMES[i])
-	ui.label(ui.sheet,("Gold" if coach.gold[i] else "Best")+"    •    %d trains    /    "%records[i]+coach.LETTERS[i],16,ui.GREEN,true)
+	ui.label(ui.sheet,("Gold    •    Best" if coach.gold[i] else "Best")+"    •    %d trains    /    "%records[i]+coach.LETTERS[i],16,ui.GREEN,true)
 	for person in 3:
 		ui.label(ui.sheet,coach.GUESTS[person]+"    /    "+coach.STOPS[person],18,ui.RED,true)
 		ui.copy("“"+Tickets.OUT[i][person]+"”    →    “"+Tickets.HOME[i][person]+"”")

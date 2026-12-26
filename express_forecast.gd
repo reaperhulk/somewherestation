@@ -100,7 +100,7 @@ func page(ui):
 			if plan:
 				mail_counts.append(plan.letters)
 				coach_counts.append(plan.trains)
-		ui.label(ui.sheet,"Shortest schedules    /    Three mail relays and six coach evenings",17,ui.GREEN,true)
+		ui.label(ui.sheet,"Shortest schedules    /    Three mail relays and six evenings with one coach",17,ui.GREEN,true)
 		for i in 3:
 			var pair: Array = trial.winter.PAIRS[i]
 			var text: String = "%d    %s    /    "%[i+1,c.NAMES[3+i]]+c.NAMES[pair[0]]+"  ↔  "+c.NAMES[pair[1]]
@@ -125,7 +125,7 @@ func detail(ui,c):
 	var pair: Array = trial.winter.PAIRS[selected]
 	var stops: String = c.NAMES[pair[0]]+"  →  "+c.NAMES[pair[1]]
 	ui.label(ui.sheet,c.NAMES[selected+3]+"    /    "+stops+"    •    Seats    %d out, %d back"%item.seats,18,ui.GREEN,true)
-	ui.copy("Three works add a seat on arrivals, four on departures. The express adds one more. Train counts below show mail in green and passengers in brown.")
+	ui.copy("Three works add a seat on arrivals, four on departures. The express adds one more. Green counts mail trains. Brown assumes one coach.")
 	var table := GridContainer.new()
 	table.columns = 3
 	table.add_theme_constant_override("h_separation",22)

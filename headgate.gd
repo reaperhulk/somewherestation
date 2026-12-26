@@ -16,7 +16,7 @@ func centre() -> Vector3:
 	return position+Vector3(.61 if visitors.arms else 0.,.47,0)
 
 func matches(w,coach) -> bool:
-	return pattern==w.best and cabinet.records==coach.best
+	return pattern==w.best and cabinet.records==coach.best and cabinet.awards==coach.gold
 
 func plant(p: Vector3,town: int,index: int,gold: bool):
 	var h := .28+.08*(2-index)+.045*sin(town*5+index)
