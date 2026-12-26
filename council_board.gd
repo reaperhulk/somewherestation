@@ -484,6 +484,13 @@ func sync(ui):
 			captions = ["Market days\nBack to the warehouse","Station garden\nVisit the flower beds"]
 			ui.left.text = c.markets.DAYS[i]+"    /    %d trains"%toys.records[i]
 			ui.instruction.text = "1–6 or ← →    Wagons    •    Return    Story"
+			var street = toys.village
+			if street.here(ui.game):
+				h.keys[0] = -22 if street.menu(ui)=="founders_week" else -1
+				captions[0] = "Founders’ Week\nChoose an evening" if h.keys[0]==-22 else "Council\nResume a service"
+				i = street.selected
+				ui.left.text = street.STREET[i]+"    /    "+c.NAMES[c.markets.week.partners[i%2]]
+				ui.instruction.text = "1–6 or ← →    Buildings    •    Return    Story"
 		elif ui.game.at_cabinet():
 			h.keys = [-14,-15]
 			captions = ["Last coach\nReturn to the timetable","Station garden\nVisit the flower beds"]
@@ -538,6 +545,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-22: ui.open("founders_week")
 	elif line==-21: ui.game.night_office.keys.ring(ui.game,ui.game.night_office.keys.current)
 	elif line==-20: ui.open("sunday_book")
 	elif line==-19: ui.open("market_days")

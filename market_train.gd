@@ -12,6 +12,7 @@ const STORIES := [
 	"The fiddler tied his bow to the brake wheel while he danced. When the sun came up, he played a slow tune for the men who had to take the floor apart.",
 	"We found a second engine in the parcel of toys. The carpenter set it over the waterwheel. On quiet mornings the children give it the right of way."
 ]
+var village := preload("res://founders_village.gd").new()
 var books := 0
 var records := [0,0,0,0,0,0]
 var selected := -1
@@ -53,7 +54,9 @@ func build(m,market):
 		m.part(p+Vector3.DOWN*.094,Vector3(.382,.049,.213),trim if i<0 or records[i] else m.WOOD)
 		if i<0: engine(m,p,trim)
 		elif records[i]: cargo(m,p,i)
+	village.frame(m,market.week)
 	for group in m.groups: cutoff.append(group.size())
+	village.ornament(m,market.week)
 	for i in range(-1,6):
 		var p := slot(i)
 		if i<5: m.part(p+Vector3(.21,-.11,0),Vector3(.079,.012,.034),m.IRON)
@@ -161,6 +164,8 @@ func closeup(i: int) -> Vector3:
 	return slot(i)+Vector3.UP*.012
 
 func here(g) -> bool:
+	if village.here(g):
+		return true
 	return selected>=0 and (g.focus.is_equal_approx(g.headgate.position+CENTER) or g.focus.is_equal_approx(g.headgate.position+closeup(selected)))
 
 func visit(ui,index := -1):
@@ -184,6 +189,7 @@ func click(ui,event) -> bool:
 	if ray.z>=-.001: return false
 	var offset := origin+ray*((CENTER.z+.06-origin.z)/ray.z)-CENTER
 	if event.pressed: down = event.position
+	if village.hit(ui,event,origin,ray): return true
 	if absf(offset.x)>1.478 or offset.y<-.239 or offset.y>.236: return false
 	if not event.pressed and down.distance_to(event.position)<5.:
 		var i := roundi(offset.x/.419)+2
@@ -204,6 +210,9 @@ func turn(ui,step: int):
 			return
 
 func key(ui,code: int):
+	if village.here(ui.game):
+		village.key(ui,code)
+		return
 	if code in [KEY_LEFT,KEY_RIGHT]: turn(ui,-1 if code==KEY_LEFT else 1)
 	elif code in [KEY_ENTER,KEY_KP_ENTER]: ui.open("market_story")
 	elif code==KEY_ESCAPE:
@@ -213,6 +222,9 @@ func key(ui,code: int):
 	elif code-KEY_1 in range(6): visit(ui,code-KEY_1)
 
 func page(ui):
+	if village.here(ui.game):
+		village.page(ui)
+		return
 	var c = ui.s.council
 	var m = c.markets
 	var i := selected

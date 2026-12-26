@@ -89,11 +89,15 @@ func page(ui):
 	ui.heading("Founders’ Week    /    %d of 6"%(6-best.count(0)))
 	var rule: String = "Guild trains bring back two crates from the town they skip." if guild() else "Home adds one "+m.GOODS[c.home].to_lower()+". Co-op trains return with "+cargo(m,3)+"."
 	ui.copy(c.NAMES[m.supplier]+" adds one "+m.GOODS[m.supplier].to_lower()+" at dawn. "+rule+" Make the listed delivery first, then the other two in either order. The last train comes home empty.")
-	ui.copy(LETTERS[last] if last>=0 else "Six evenings to thank the people who built the railway. Take them in any order.")
+	ui.copy(LETTERS[last] if last>=0 else "Earn a model building each evening. Gold adds a rooftop flag. Take the evenings in any order.")
 	ui.label(ui.sheet,"Earn $1 per freight booking for the sponsor, $2 for gold.",17,ui.GREEN,true)
 	for i in 6:
 		var score := "Gold in %d"%targets[i]
 		if best[i]: score = "Gold  ✓" if best[i]==targets[i] else "Best %d / %d"%[best[i],targets[i]]
 		var title: String = "%d    "%(i+1)+m.DAYS[i+6]+"    /    "+c.NAMES[first[i]]+" first    •    "+score+"    /    "+c.NAMES[partners[i%2]]
 		ui.button(ui.sheet,title,start.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
-	ui.button(ui.sheet,"Esc    The Sunday book",ui.open.bind("sunday_book"),ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	if best.max() and ui.game.headgate:
+		ui.button(row,"T    Model village",ui.game.headgate.toys.village.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    The Sunday book",ui.open.bind("sunday_book"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -421,6 +421,21 @@ Use **P** to [plan the evening](docs/week-plan.jpg), **H** for a hint or **W** t
 
 On Linux, `godot --headless -s tests/founders_week.gd -- --integration --routes` checks 1,080 evenings across homes, founding orders, workshop counts and warehouses without standing orders. The six shortest schedules together took 41–51 trains for guilds and 45–60 for co-ops. Add `--supplier 1` or `--supplier 2` to test standing orders from either neighbor. Across those 2,160 evenings the ranges were 37–50 for guilds and 36–59 for co-ops.
 
+#### The model village
+
+Each completed evening puts a building above the toy train in the station garden. A [guild street](docs/village-all.jpg) wears one town’s colors. A [co-op street](docs/village-coop.jpg) alternates its founders’ colors in the order you built. Look for the gold flag on each roof. You can earn a missing flag by replaying that evening in the fewest trains.
+
+Press **T** on the [Founders’ Week page](docs/week-finish.jpg) or click the street from the garden. Click a building to move closer. Click it again or press **Return** for its [story](docs/village-story.jpg) and the sponsor’s current freight bonus. **←** and **→** skip empty lots. **Esc** steps back through the close-up and the street.
+
+| Key | Building | Detail |
+| --- | --- | --- |
+| 1 | [Glasshouse](docs/village-0.jpg) | Ribbed blue roof |
+| 2 | [Gazette office](docs/village-1.jpg) | Stack of fresh papers |
+| 3 | [Portrait studio](docs/village-2.jpg) | Brass camera sign |
+| 4 | [Paper mill](docs/village-3.jpg) | Eight-spoke wheel |
+| 5 | [Bandstand](docs/village-4.jpg) | Three painted musicians |
+| 6 | [Supper house](docs/village-5.jpg) | Striped awning |
+
 ### Market days
 
 After all six Last Coach evenings, open **Market days** at the depot or [in Council](docs/market-council.jpg). Pick a [permanent warehouse](docs/brake-warehouse.jpg). It sends back one free crate of its own goods after each of the first two deliveries of a day. Compare the shortest schedules for each market before you commit. A town with only one workshop can make a good warehouse because it gives you the goods that take the most trips to collect.
@@ -3557,6 +3572,8 @@ The workshop opens on the most recently installed door, including after a redesi
 The door panes reuse the existing window geometry and glass material. The shader reads two bits per tile from each shop’s pattern and samples the same mipmapped 768 × 768 texture as the workshop. Only the pattern changes on arrival. The campaign gallery includes the three doors by day and at dusk. Regenerate the nine motifs with `python3 tests/glass_art.py` using Pillow. The campaign test enumerates all 19,683 arrangements and finds one, two and twelve possible patterns for the three initial commissions.
 
 Main Street uses filtered clapboard seams on the front walls in place of 56 projecting strips. The siding loses its tiny side profile. The glazing beads, brass locks and porcelain knobs share existing detail batches. With these changes, each door close-up at 1280 × 720 on Linux submitted 1,716 fewer primitives by day and at dusk. Draw calls stayed at 24, 22 and 26 respectively. These counts exclude shader cost, including the new relief along the lead around each pane.
+
+The Founders’ Week village shares the five static headgate batches. In the Linux integration scene with six gold buildings, the static garden submits 21,208 triangles close up and 14,560 beyond ten world units. The toy wheels, windows, flags and other small parts drop out together. These geometry counts exclude the turning waterwheel, visitors and the rest of the station. They do not predict frame rates on Mac.
 
 The freight office toy train uses one vertex-colored mesh and stops drawing at eight units. Painted hub faces replace solid hub cylinders. With all three badges and brass fittings the train uses 988 triangles, down from 1,208 before the decorations. The six relay rewards bring that to 1,168 triangles on the same surface. Later relays reuse the finished mesh. Each switch crew semaphore adds 78 triangles, bringing the fully decorated train to 1,402. At 1280 × 720 with the HUD hidden, fitting all three signals added 234 submitted primitives on every preset. The toy close-up held at 18 draw calls on Eco and Balanced and 21 on Ultra. Selecting cars and signals uses camera rays against the two display planes and needs no physics bodies. These Linux software Vulkan counters measure geometry work and do not predict Mac frame rates.
 
