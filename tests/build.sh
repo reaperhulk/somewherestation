@@ -103,6 +103,7 @@ run_suite tour_crew "Tour crew" -- --integration
 run_suite tour_guests "Tour guests" -- --integration
 run_suite pact_coach "Pact coach" -- --integration
 run_suite tour_post "Tour post" -- --integration
+run_suite tour_routes "Tour routes" -- --integration
 run_suite charter_flags "Charter flags" -- --integration
 run_suite railway_year "Railway year" -- --integration
 run_suite transfer_yard "Transfer yard" -- --integration

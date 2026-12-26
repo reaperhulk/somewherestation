@@ -2698,6 +2698,9 @@ func _unhandled_input(event):
 		if desk.page=="wagon_deck" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.sheet.get_node("WagonBoard").key(event.keycode)
 			return
+		if desk.page=="tour_routes" and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.chapter.board.dispatch_map.key(desk,event.keycode)
+			return
 		if desk.page=="wagon_school" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			service.council.shift.school.key(desk,event.keycode)
 			return
@@ -2743,7 +2746,7 @@ func _unhandled_input(event):
 		if desk.page=="council" and desk.chapter.board.Early.active(service) and event.keycode in range(KEY_1,KEY_7) and not event.alt_pressed:
 			desk.chapter.board.Early.drive(desk,event.keycode-KEY_1)
 			return
-		if desk.page=="council" and desk.sheet.has_node("TourBoard") and event.keycode in [KEY_1,KEY_2,KEY_H,KEY_Z,KEY_X,KEY_C,KEY_L] and not event.alt_pressed and not event.is_command_or_control_pressed():
+		if desk.page=="council" and desk.sheet.has_node("TourBoard") and event.keycode in [KEY_1,KEY_2,KEY_H,KEY_Z,KEY_X,KEY_C,KEY_L,KEY_F] and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.sheet.get_node("TourBoard").key(event.keycode)
 			return
 		if desk.page=="works_job":

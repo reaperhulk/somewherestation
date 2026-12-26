@@ -1036,6 +1036,7 @@ func open(which: String):
 		"peddler": s.council.peddler.page(self)
 		"circuit_tour": s.council.peddler.tour_page(self)
 		"trade_circuit": s.council.peddler.circuit_page(self)
+		"tour_routes": chapter.board.dispatch_map.page(self)
 		"wagon_school": s.council.shift.school.page(self)
 		"founders_shift": s.council.shift.page(self)
 		"wagon_deck": s.council.shift.deck.page(self)

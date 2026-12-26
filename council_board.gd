@@ -5,6 +5,7 @@ const WORK_PITCH := [.27,.154,.22]
 const Early = preload("res://early_services.gd")
 var order_town := -1
 var joint := preload("res://joint_service.gd").new()
+var dispatch_map := preload("res://tour_routes.gd").new()
 var planner := preload("res://works_plan.gd").new()
 var guide := preload("res://home_guide.gd").new()
 var job := preload("res://works_job.gd").new()

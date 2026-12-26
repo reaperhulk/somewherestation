@@ -19,6 +19,7 @@ var future := 0
 var status: Label
 var advice: Button
 var crew: Button
+var routes: Button
 var drives := {}
 var active := -1
 
@@ -35,6 +36,7 @@ func setup(desk):
 	advice = ui.button(tools,"Ask the dispatcher",suggest,ui.INK)
 	advice.name = "Advice"
 	advice.size_flags_horizontal = SIZE_EXPAND_FILL
+	routes = ui.button(tools,"F   Routes",key.bind(KEY_F),ui.RED)
 	var mail = ui.button(tools,"L   Mail hint",key.bind(KEY_L),ui.INK)
 	mail.tooltip_text = "Find the shortest finish that adds a two-way autumn mail route. Repeat after each ticket."
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z),ui.GREEN)
@@ -67,6 +69,7 @@ func refresh():
 	else: status.text += "  •  Pair different towns for two-way mail"
 	status.tooltip_text = "Pair a guest and freight from different towns to open both directions for autumn mail. * includes planned links. Permanent links: "+(t.post_names(t.post) if t.post else "none")
 	crew.disabled = at!=[9,9]
+	routes.disabled = not crew.disabled
 	advice.text = "Ask the dispatcher" if crew.disabled else "Plan ready    /    Drive or send crew"
 	for line in drives:
 		var note: String = t.hint(line)
@@ -107,6 +110,7 @@ func key(code: Key):
 	if code in [KEY_1,KEY_2]: edit(code-KEY_1)
 	elif code==KEY_Z and t.plan: edit(0,t.plan.size()-1)
 	elif code==KEY_X and t.plan: edit(0,0)
+	elif code==KEY_F and not routes.disabled: ui.chapter.board.dispatch_map.begin(ui,at,future)
 	elif code==KEY_H: suggest()
 	elif code==KEY_L:
 		var tip: Array = t.mail_hint(at,future,{})
