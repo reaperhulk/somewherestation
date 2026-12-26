@@ -2586,6 +2586,12 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE and desk.page=="joint_service":
 			desk.chapter.board.joint.back(desk)
 			return
+		if desk.page=="school_forecast" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.chapter.board.planner.schools.key(desk,event.keycode)
+			return
+		if desk.page=="coach_forecast" and event.keycode==KEY_S and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.chapter.board.planner.schools.open(desk)
+			return
 		if event.keycode==KEY_ESCAPE and desk.page in ["spring_coaches","coach_forecast"]:
 			desk.open("works_plan" if desk.page=="coach_forecast" else "excursions")
 			return
@@ -2678,6 +2684,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="excursions" and service.council.outings.host>=0 and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var outing = service.council.outings
+			if event.keycode==KEY_S and outing.charter==outing.PIONEER:
+				desk.chapter.board.planner.schools.book(desk)
+				return
 			if event.keycode==KEY_P:
 				desk.open("spring_plan")
 				return

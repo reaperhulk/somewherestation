@@ -271,6 +271,10 @@ Have a particular train in mind? Press **S** in **Nine works** to [plan by servi
 
 For example, start with Red Bluff as home and press **L** to favor Cottonwood. Press **S** then **3** for the Silver Bend stage. The [revised draft](docs/service-revised.jpg) moves sites 4, 5 and 6 to Silver Bend. Press **C** to [check the spring schedule](docs/service-spring.jpg). The canyon picnic now takes seven trains with the stage or nine without it. On the draft, **Z** undoes the last change, including a whole service proposal or preset. Save the order when you're happy with it.
 
+If your first two towns share the Pioneer coach, press **C** in Nine works and **S** on [Spring coaches](docs/school-coaches.jpg). Compare all seven ways to divide the six neighbouring works. **P**, **B** and **D** switch between [Canyon picnic](docs/school-forecast.jpg), [Apple blossom day](docs/school-blossom.jpg) and Riverside dance. The forecast uses the first host you chose on Spring coaches. Each number beside a crate gives the earliest departure that can earn that trade and still finish in gold. **Both** finds one timetable that reaches both schools.
+
+Select a crate or **Both** to read the train numbers. Choose **1–7** to revise the draft. Each row uses the fewest changes to reach that split, keeping earlier sites when possible. [Open sites stay fixed](docs/school-fixed.jpg). The same split can give different results in a different building order. **Z** on the draft undoes the change.
+
 The forecast shows the first freight town, the shortest closing tour with current orders, its fare bonus and the best extra fare for the optional charter. New orders and a post clock can change the result. The table shows which towns send extra wagons in winter and which can seat two spring parties on one local. The shared coach count assumes you wait to accept each remaining platform letter until the required works open.
 
 Only **Confirm permanent home** settles the railway. Your [first departure card](docs/first-services.jpg) follows the plan after the night train. Practice does not earn supplies or advance the day. Drive another council service to leave the plan. When [supplies are ready](docs/first-project-ready.jpg), **1** opens the job or building review and **2** still offers a train. Active market and road show plans take priority.
@@ -1284,6 +1288,10 @@ On a Pioneer outing, a passenger leaving a founding town with at least two workp
 When **School request** appears, press **P**, then **F** to [hear the passenger](docs/school-invite.jpg). Press **F** with that passenger selected to [plan the connection](docs/school-promised.jpg). Check the trip cost and any brake ticket you would skip. Existing drafts stay intact. Resume with **P**. On the [excursion board](docs/school-introduction.jpg), open **P** to [review the train](docs/school-train.jpg) and **D** to drive it. You can still change your mind until departure.
 
 For example, take Marta and Tomás, send the express from Red Bluff to Cottonwood and make Red Bluff home. Build twice in Cottonwood, twice in Silver Bend, then twice in Cottonwood. Start Canyon picnic with Pioneer and take the Valley Limited. Run it again for 10% stronger brakes on that line, or take Canyon Mail so Silver Bend school will accept tin. With the Red Bluff warehouse, the Lantern parade can now earn gold and a schoolbook in nine trains instead of ten.
+
+You can earn both rewards with a longer connection. Start that picnic and press **S** for [Both schools](docs/school-both.jpg). Run **4 → 4 → 5 → 4**. The Packers pay for the brakes on the second train, Silver Bend accepts tin on the third and Cottonwood on the fourth. Four more trains can finish the picnic in gold. Building all six works in Cottonwood instead cuts the picnic to seven trains and leaves Silver Bend without a school.
+
+The [passenger timetable](docs/school-together.jpg) shows the introductions before you commit. **S** looks for two schools first, then a single new trade if only one school is reachable on a shortest finish from here. The draft ends at the introduction. Clear any existing train plans and postcard requests before trying it. You can drive, edit or hand the draft to the crew.
 
 ### Spring excursions
 

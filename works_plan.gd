@@ -9,6 +9,7 @@ var pairs := preload("res://founding_pairs.gd").new()
 var express := preload("res://express_forecast.gd").new()
 var services := Plans.new()
 var freight := preload("res://market_forecast.gd").new()
+var schools := preload("res://school_forecast.gd").new()
 var service_edits := []
 var supply := preload("res://supply_plan.gd").new()
 var history := []

@@ -51,7 +51,7 @@ func compare(home: int,draft: Array,locked: int):
 		choices.append({"sites":sites,"changed":edits} if sites.count(left)==n else {})
 
 func apply(ui,index: int):
-	if ui.page!="market_forecast": return
+	if ui.page not in ["market_forecast","school_forecast"]: return
 	var p = ui.chapter.board.planner
 	if index>=0:
 		if not choices[index]: return

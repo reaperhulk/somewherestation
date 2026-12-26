@@ -1084,6 +1084,7 @@ func open(which: String):
 		"return_tickets": s.council.outings.tickets.page(self)
 		"spring_coaches": s.council.outings.coaches(self,s.council,false)
 		"coach_forecast": chapter.board.planner.coaches(self)
+		"school_forecast": chapter.board.planner.schools.page(self)
 		"council": chapter.board.page(self)
 		"company_store": preload("res://store_counter.gd").new().build(self,previous)
 		"works_ledger": chapter.board.ledger(self)
@@ -1848,9 +1849,12 @@ func open(which: String):
 	for item in sheet.get_children():
 		if page=="line_stories" and item is HBoxContainer: choices.append(item.get_child(0))
 		if item is RailwayMap or item is DepartureMap or item is BookingPreview or item is ReadyBoard: choices.append_array(item.links)
-		if page in ["company_store","school_routes","wagon_deck","supply_plan","crew_roster","mesa_connections","mixed_shift","night_register","valley_hospital","founders_week","sunday_book","market_story","founding_pairs","brigade_forecast","express_forecast","keepsakes","first_work","lantern_fair","last_coach","market_days","yard_timetable","winter_post","winter_workshop","switch_engine","market_forecast","service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","meter_forecast","water_trains","wire_practice","works_plan","works_bids","excursions","work_orders","winter","works_ledger","spring_album","spring_cards","spring_plan","six_starts","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
+		if page in ["company_store","school_routes","school_forecast","wagon_deck","supply_plan","crew_roster","mesa_connections","mixed_shift","night_register","valley_hospital","founders_week","sunday_book","market_story","founding_pairs","brigade_forecast","express_forecast","keepsakes","first_work","lantern_fair","last_coach","market_days","yard_timetable","winter_post","winter_workshop","switch_engine","market_forecast","service_plans","transfer_yard","garden_letters","acequia","joint_service","spring_coaches","coach_forecast","midnight_wire","autumn_mail","meter_forecast","water_trains","wire_practice","works_plan","works_bids","excursions","work_orders","winter","works_ledger","spring_album","spring_cards","spring_plan","six_starts","home_preview","market_rows","road_show","iron_works"] and (item is GridContainer or item is HBoxContainer):
 			for cell in item.get_children():
 				if cell is Button and not cell.disabled: choices.append(cell)
+				if page=="school_forecast" and cell is HBoxContainer:
+					for offer in cell.get_children():
+						if offer is Button: choices.append(offer)
 		if page in ["gazette_score","works_job"] and item is GridContainer: choices.append_array(item.get_children())
 		if page in ["town_clocks","council","works_job","mending","gazette_score","town","press_run","table_track","window_trains","birds","bird_case","notes","line_plan","chair_music","sandwich","casks","bunting","halt","paper_bills","shadow_play","errand_week","errands","class_book","class_map","openings","route_pass","departures","basket","options","penny","hill_post","arroyo_letters","packing","crossing","field_note","school_music","bluff_letter","flyer","canyon","canyon_letter","canyon_bag","review","branch_jobs","atlas","atlas_music","school_note","east","bend","guest_music","answer","papers","home_edition","spares","compare","finale","tales","tale_index","postscripts","west","views","town_tunes","scales","yard","picnic","mandolin","planner","tomorrow","carriage","notebook"] and item is HBoxContainer:
 			choices.append_array(item.get_children().filter(func(child): return child is Button and not child.disabled))

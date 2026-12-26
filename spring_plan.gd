@@ -129,14 +129,25 @@ func page(ui):
 		if bonus: bonus += "    /    "
 		bonus += "Repeat "+c.NAMES[t.pending]+" for +10% braking    •    "+t.group
 	if bonus: ui.label(ui.sheet,bonus,16,ui.GREEN,true)
-	# Show the next exchange the draft would earn without changing the save.
+	# One timetable can introduce both schools. Keep the summary on one
+	# line and count only the first appearance of each new exchange.
+	var seen: int = c.markets.school_routes
+	var schools := []
+	var first := ""
 	for i in steps.size():
 		var seats: Array = o.riders(c,path[i],steps[i])
 		var bit: int = o.road_bit(c,path[i],steps[i],seats)
-		var prize: String = o.road_reward(c,bit)
-		if prize:
-			ui.label(ui.sheet,"Train %d    •    "%(i+1)+prize,16,ui.GREEN,true)
-			break
+		if not bit or seen&bit: continue
+		seen |= bit
+		if not first: first = "Train %d    •    "%(i+1)+o.road_reward(c,bit)
+		if o.charter!=o.PIONEER: break
+		for index in 9:
+			if bit==(1<<index):
+				schools.append("%d   %s   /   %s"%[i+1,c.NAMES[index/3],c.markets.GOODS[index%3]])
+				break
+	if schools.size()>1:
+		ui.label(ui.sheet,"Schools    •    "+"       ".join(schools),16,ui.GREEN,true)
+	elif first: ui.label(ui.sheet,first,16,ui.GREEN,true)
 	if left:
 		for j in 3:
 			var text := "Arrived"

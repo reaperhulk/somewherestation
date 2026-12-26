@@ -822,6 +822,12 @@ func page(ui):
 	ui.sheet.add_child(tools)
 	var draft := "P    Plan trains" if not plan.steps else "P    %d planned"%plan.steps.size()
 	ui.button(tools,draft,ui.open.bind("spring_plan"),ui.GREEN)
+	if charter==PIONEER and hint<0 and c.winter.job<0:
+		var schools = ui.chapter.board.planner.schools
+		var offer: Array = schools.proposal(c)
+		if offer:
+			var button = ui.button(tools,"S    Both schools" if offer[0]==2 else "S    School trade",schools.book.bind(ui),ui.GREEN)
+			button.tooltip_text = "Plan a shortest connection    /    "+schools.sequence(offer[1])
 	ui.button(tools,"Suggest a train    ·    H" if hint<0 else "Try "+c.NAMES[hint],advise.bind(ui),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if hint>=0:
 		ui.button(tools,"See passengers",inspect.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -958,4 +964,10 @@ func coaches(ui,c,practice: bool):
 		elif practice: ui.copy("Green counts save trains. A fifth work lets either stop take the pair. A sixth also gives the local three seats." if road<0 else "Green counts save trains over ordinary service.")
 		elif detail: ui.copy("Hover or focus a count to compare coaches. Green saves trains. Select to book.")
 		else: ui.copy("Green saves trains. Choose a count to book. You keep earned gold.")
+	if practice and c.plans.pioneer>=0:
+		var controls := HBoxContainer.new()
+		ui.sheet.add_child(controls)
+		ui.button(controls,"S    School deliveries",ui.chapter.board.planner.schools.open.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(controls,"Back to nine works",ui.open.bind("works_plan"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return
 	ui.button(ui.sheet,"Back to nine works" if practice else "Back to outings",ui.open.bind("works_plan" if practice else "excursions"),ui.INK)
