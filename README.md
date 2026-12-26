@@ -935,6 +935,14 @@ For example, take the Silver Bend stage from Cottonwood. At a [county show spons
 
 The ordinary stage, Road relay and Double stage all qualify. Exchanges survive later replays. Older saves recover them from best outings and the current timetable’s completed departures.
 
+#### Pen pals
+
+Look for **Pen pals** beside a [market sponsored by a school](docs/pen-list.jpg) with a spring exchange. During that market press **R** to see [the other town’s request](docs/pen-pals.jpg). Leave the through train serving both towns for last. Keep a spare crate from the partner after filling all three orders.
+
+For example, if Cottonwood sent the stage to Silver Bend and Silver Bend sponsors the county show, deliver pie tins and prize ribbons before fruit hampers. Save one extra fruit crate after the Orchard Flyer delivery. This [nine-train plan](docs/pen-plan.jpg) works with a Silver Bend warehouse and three works in each town. Press **R** and choose a numbered hint to highlight one train without buying a ticket. You can also make the deliveries by hand.
+
+The [first letter](docs/pen-letter.jpg) earns a permanent $2 bonus on regular bookings for Silver Bend passengers with Cottonwood freight. Each direction has its own letter. Repeating the same pair at another market keeps the bonus at $2. Gold and schoolbooks can still be earned separately. When your cargo or warehouse makes a pairing impossible, the planner checks other markets for the same school.
+
 Schoolbooks and gold stars can be earned on separate visits. A replay keeps both. A small [open book](docs/school-primer.jpg) appears on each awarded toy wagon. Open its [story](docs/school-story.jpg) to see how the pupils used the parcel. All 18 stories depend on the day and the sponsoring town. Existing market records keep their gold times and can earn books on replay.
 
 #### The toy railway

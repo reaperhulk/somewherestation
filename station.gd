@@ -2403,6 +2403,9 @@ func _unhandled_input(event):
 				if event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER]:
 					leave_cistern()
 					return
+			if desk.page=="school_pairs":
+				service.council.markets.pals.key(desk,event.keycode)
+				return
 			if desk.page=="school_routes":
 				service.council.markets.comparison.key(desk,event.keycode)
 				return
@@ -2583,7 +2586,7 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE and desk.page in ["spring_coaches","coach_forecast"]:
 			desk.open("works_plan" if desk.page=="coach_forecast" else "excursions")
 			return
-		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W,KEY_P,KEY_Z,KEY_X,KEY_C,KEY_D,KEY_G,KEY_B,KEY_S,KEY_F]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W,KEY_P,KEY_Z,KEY_X,KEY_C,KEY_D,KEY_G,KEY_B,KEY_S,KEY_F,KEY_R]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.markets.key(desk,event.keycode)
 			return
 		if desk.page in ["garden_shuttle","brigade_coach"] and not event.alt_pressed and not event.is_command_or_control_pressed():

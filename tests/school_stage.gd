@@ -29,8 +29,7 @@ func survey():
 	print("Trains saved by school trades ",gains," new gold routes ",gold)
 	assert(gold>0)
 
-func run():
-	if not render: survey()
+func setup_stage():
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)
@@ -84,6 +83,12 @@ func run():
 	case_key(KEY_3)
 	case_key(KEY_4)
 	assert(m.job==3 and m.supplier==2 and m.requests[3]==2 and m.options(2)=="cloth or fruit")
+
+func run():
+	if not render: survey()
+	await setup_stage()
+	var s = ui.s
+	var m = s.council.markets
 	await shot("school-stage-market")
 	case_key(KEY_P)
 	for i in 9:

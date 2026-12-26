@@ -76,6 +76,7 @@ var books := 0
 var returning_book := -1
 # Row = school, column = town where its visitor changed to the stage.
 var school_routes := 0
+var pals := preload("res://school_pairs.gd").new()
 var comparison := preload("res://school_routes.gd").new()
 
 func restore_roads(c,mask):
@@ -349,6 +350,7 @@ func arrive(c,line: int,notes: Array):
 		notes.append(LETTERS[job])
 		if donated(after,requests[job]):
 			returning_book = requests[job]
+			pals.record(c,self,line,notes)
 			var spare := parcel(after,returning_book)
 			if spare!=returning_book:
 				notes.append(c.NAMES[returning_book]+" school    •    "+parcel_note(after,returning_book)+".")
@@ -376,6 +378,9 @@ func key(ui,code: int):
 	var c = ui.s.council
 	if not available(c): return
 	var line := code-KEY_1
+	if code==KEY_R and pals.available(self) and not testing:
+		ui.open("school_pairs")
+		return
 	if job<0 and code==KEY_S:
 		comparison.open(ui)
 		return
@@ -467,6 +472,7 @@ func page(ui):
 				var score := "Best %d    /    "%best[i] if best[i] else ""
 				var mark := "Gold    /    %d trains"%target if best[i]==target else score+"Gold in %d"%target
 				var school: String = ("✓ " if books&(1<<i) else "")+"School "+options(requests[i])
+				if school_routes&(7<<(3*requests[i])): school += "    •    Pen pals"
 				var b = ui.button(ui.sheet,"%d    %s    •    %s    /    %s"%[i+1,DAYS[i],mark,school],choose.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
 				b.tooltip_text = SCHOOL[i][requests[i]] if books&(1<<i) else "Keep "+options(requests[i])+" after the last order to earn a schoolbook."
 		else: board(ui,c)
@@ -526,6 +532,7 @@ func board(ui,c):
 		ui.label(ui.sheet,"%d run   +   %d planned   +   %d to go    /    Best finish %d   •   Gold in %d"%[runs,plan.size(),left,finish,target],17,ui.RED if finish>target else ui.GREEN,true)
 		if done:
 			var school := parcel_note(at,requests[job]) if job<6 else "All three orders planned"
+			if pals.partner(self,job,at,plan.back())>=0: school = "Pen pals  +$2    •    School parcel aboard"
 			ui.copy(school+". Click a ticket to undo. Esc stops the crew at the depot.")
 		elif full: ui.copy("Sheet full. Drive the first train or click a ticket to undo from there.")
 		elif notice: ui.copy(notice)
@@ -581,6 +588,8 @@ func board(ui,c):
 				if covers(job,at,line): b.tooltip_text += "\n"+direct_note(c)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	if pals.available(self) and not testing:
+		ui.button(tools,"R    Pen pals",key.bind(ui,KEY_R),ui.RED)
 	if not editing and brakes==7:
 		ui.label(tools,"Brakes +%d%%"%boost(state.slice(1)),16,ui.GREEN,true)
 	if not editing and brakes!=7:
