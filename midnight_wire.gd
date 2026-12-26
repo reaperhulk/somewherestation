@@ -40,7 +40,8 @@ func bonus(town: int) -> int:
 func sponsors(c) -> Array:
 	return [c.winter.supplied[0],c.outings.sponsor,c.water.served[0],c.mail.delivered[0]]
 
-func relief(c,index: int) -> String:
+func relief(c,index: int,town := -1) -> String:
+	if town>=0 and c.mail.riders.earned&(1<<town): return c.NAMES[town]+" post"
 	if index<=0: return ""
 	var last: int = visits[index-1]
 	return c.NAMES[last] if c.built.count(last)>=3 else ""
@@ -104,6 +105,7 @@ func page(ui):
 			if slot>=0: title += "    /    Replay\nLamp %d    •    "%[index+1]+("Gold" if gold&(1<<index) else "Lit")
 			elif active: title = "%d    "%[town+1]+title+"\n%d switches"%(5+watch*2)+("   •   Sends crew" if c.built.count(town)>=3 else "")
 			else: title += "\nWaiting"
+			if active and slot<0 and c.mail.riders.earned&(1<<town): title = "%d    "%(town+1)+c.NAMES[town]+"\n%d switches    •    Post crew"%(5+watch*2)
 			var b: Button = ui.button(row,title,start.bind(ui,town,index),ui.INK if slot>=0 else ui.GREEN)
 			b.custom_minimum_size.x = 252
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -112,6 +114,7 @@ func page(ui):
 	elif n<9:
 		var crew := relief(c,n)
 		if crew: ui.copy(crew+" sent a relief crew. Use the fewest crossings and they can earn gold for you.")
+		elif c.mail.riders.earned: ui.copy("Choose a post crew and solve in the fewest crossings. Esc lets them earn gold on arrival.")
 		else: ui.copy("Visit a town with three works to get a relief crew for the next train.")
 	else: ui.copy("The first town in each season sets the wire order. Each stop changes the next switchboard.")
 	var tools := HBoxContainer.new()

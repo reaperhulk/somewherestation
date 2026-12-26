@@ -2268,13 +2268,16 @@ func _unhandled_input(event):
 			var town_index := int(event.keycode-KEY_1)
 			wire.start(desk,town_index,wire.next(town_index))
 			return
+		if desk.page=="post_riders" and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			service.council.mail.riders.key(desk,event.keycode)
+			return
 		if desk.page=="mail_covers" and event.keycode in [KEY_ESCAPE,KEY_K]:
 			desk.open("autumn_mail")
 			return
 		if desk.page=="autumn_mail" and event.keycode==KEY_K and service.council.mail.covers.max()>=0 and not event.is_command_or_control_pressed():
 			desk.open("mail_covers")
 			return
-		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_R,KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.key(desk,event.keycode)
 			return
 		if desk.page=="acequia" and service.council.ditch.job>=0 and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:

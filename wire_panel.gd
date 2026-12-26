@@ -63,7 +63,7 @@ func prepare(c,stop: int,slot: int):
 		paths[result].append(bits)
 		fewest[result] = mini(fewest[result],distance(bits))
 	var candidates := []
-	relief = wire.relief(c,index)
+	relief = wire.relief(c,index,town)
 	par = mini(3+index/3,fewest.values().max())
 	for result in paths:
 		if fewest[result]==par: candidates.append(result)

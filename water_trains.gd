@@ -255,7 +255,7 @@ func page(ui):
 	if job<0:
 		ui.heading("Summer water trains    /    %d of 3"%served.size())
 		ui.copy("Each work adds one barrel of storage. Finish in the fewest trains for gold and $2 extra per freight booking.")
-		ui.copy("The first town gets a metered local and $5 per freight booking. Others earn $2. Choose "+NAMES[c.outings.sponsor]+" for a mail clerk or another town for a second depot route." if not served else NAMES[served[0]]+" keeps the metered local. It can move just one barrel to or from the depot.")
+		ui.copy("The first town gets a metered local and $5 per freight booking. Others earn $2. Choose "+NAMES[c.outings.sponsor]+" for a mail clerk or another town for a second route and post riders." if not served else NAMES[served[0]]+" keeps the metered local. It can move just one barrel to or from the depot.")
 		if original_jobs!=7: ui.label(ui.sheet,("After one delivery    •    " if not served else "")+promise(c.built),16,ui.GREEN,true)
 		for i in 3:
 			var title: String = JOBS[i]+"    /    "+NAMES[i]+"    •    %d barrels"%(BASE[i]+c.built.count(i))
@@ -339,7 +339,7 @@ func meter_page(ui):
 	var host: int = c.outings.sponsor
 	var costs := mail_costs(c)
 	ui.heading("First water delivery    /    Autumn mail")
-	ui.copy(c.NAMES[host]+" hosted the first outing. Give it the meter and a clerk rides through trains from there, stamping the destination local too. Supply another town to open a second departure from the depot.")
+	ui.copy(c.NAMES[host]+" hosted the first outing. Give it the meter and a clerk rides through trains from there, stamping the destination local too. Supply another town for two departures and post riders who can earn Midnight wire crews.")
 	ui.copy("Each column shows the fewest trains for all three mail jobs if that town opens the night office. Green marks the best meter in each column with today’s routes.")
 	var grid := GridContainer.new()
 	grid.columns = 4

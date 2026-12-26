@@ -22,6 +22,7 @@ const END := (4<<8)|255
 # flag, so restoring them preserves their stamp rules and gold targets.
 const CLERK := 8
 var clerk := -1
+var riders := preload("res://post_riders.gd").new()
 var covers := [-1,-1,-1]
 var networks := [0,0,0]
 var links := 0
@@ -49,6 +50,7 @@ func network(c) -> int:
 
 func prepare(c,town: int,restoring := false):
 	job = town
+	riders.reset()
 	if not restoring and town not in delivered: networks[town] = network(c)
 	links = networks[town]&7
 	clerk = c.outings.sponsor if networks[town]&CLERK else -1
@@ -208,7 +210,9 @@ func arrive(c,line: int,notes: Array):
 		planning = not plan.is_empty()
 		if (state&3)==clerk and line>=3 and not (state&(4<<edge[0])):
 			notes.append("The "+NAMES[clerk]+" clerk stamped the "+NAMES[edge[0]]+" local aboard "+c.NAMES[line]+".")
-		state = step(state,edge)
+		var after := step(state,edge)
+		riders.arrive(self,line,after,notes)
+		state = after
 		runs += 1
 		hint = -1
 		c.report = "Mail at "+NAMES[state&3]+"    •    %d/4 signed"%(state>>8)
@@ -234,6 +238,9 @@ func start(ui,town: int):
 
 func key(ui,code: int):
 	if job<0: return
+	if code==KEY_R:
+		if routes[DEPOT].size()==2 and not (riders.earned&(1<<job)): ui.open("post_riders")
+		return
 	if code==KEY_C:
 		var crew = ui.s.council.dispatcher
 		crew.start(ui,crew.Duty.MAIL)
@@ -254,6 +261,9 @@ func key(ui,code: int):
 	if at==END or plan.size()==LIMIT: return
 	if code==KEY_H:
 		hint = search(at)[1]
+		if riders.first>=0:
+			var next: int = riders.search(self,riders.first,at,riders.preview(self,trace(plan)))[1]
+			if next>=0: hint = next
 		ui.open("autumn_mail")
 		return
 	var i := code-KEY_1
@@ -294,6 +304,7 @@ func page(ui):
 			ui.copy(REPLIES[town] if best[town] else REQUESTS[town])
 			var title: String = NAMES[town]+"    /    "+JOBS[town]
 			if not delivered: title += "    •    %d trains total"%forecast(c,town)
+			if riders.earned&(1<<town): title += "    •    Wire crew"
 			if best[town]: title += "    •    Replay    /    Best %d"%best[town]+("    •    Gold" if gold[town] else "")
 			ui.button(ui.sheet,title,start.bind(ui,town),ui.INK if best[town] else ui.GREEN)
 	else:
@@ -301,19 +312,33 @@ func page(ui):
 		var at: int = path.back()
 		var complete := at==END
 		var editable := not complete and plan.size()<LIMIT
+		var phase: int = riders.preview(self,path) if riders.first>=0 else -1
+		var left: int = riders.search(self,riders.first,at,phase)[0] if phase>=0 else -1
 		if planning:
 			ui.heading("Plan    /    "+JOBS[job])
-			var remaining: int = search(at)[0]
+			var remaining: int = left if left>=0 else search(at)[0]
 			var total: int = runs+plan.size()+remaining
 			var score := "On gold" if total==target else "%d over gold"%(total-target)
 			ui.label(ui.sheet,"%d run    +    %d planned    +    %d to go    •    %s    /    Gold in %d"%[runs,plan.size(),remaining,score,target],17,ui.RED,true)
-			ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else ("Plan full. Drive or shorten your route." if not editable else "Click a station or press its number to add a leg. Click a stop below the chart to undo from there. Only driving moves the bag."))
+			if plan.size()>8:
+				ui.sheet.add_theme_constant_override("separation",3)
+			else:
+				ui.copy("Route complete. Drive one train or let the crew run the plan at 3× speed. Esc stops the crew after the current trip." if complete else "Click a station or press its number to add a leg. Click a stop below the chart to undo from there. Only driving moves the bag.")
 		else:
 			ui.heading(JOBS[job]+"    /    %d trains    •    Gold in %d"%[runs,target])
 			ui.copy("Follow the arrows. Collect all six stamps, sign in order once per arrival and return the bag to the depot. Repeated names need separate visits.")
 			ui.label(ui.sheet,"Depot to "+NAMES[c.outings.sponsor]+(" and "+NAMES[c.water.served[0]] if c.water.served[0]!=c.outings.sponsor else " only")+"    •    Both ways    "+c.tour.post_names(links|(1<<(c.winter.supplied[0]+c.winter.supplied[1]-1))),16,ui.RED,true)
 		if clerk>=0:
 			ui.label(ui.sheet,"Through from "+NAMES[clerk]+"    •    Extra local stamp    •    K in the cab to meet the clerk",16,ui.GREEN,true)
+		if routes[DEPOT].size()==2 and not (riders.earned&(1<<job)):
+			var detail: String = "Post riders    •    Earn a wire crew at "+NAMES[job]+"    /    Choose before driving"
+			if riders.first>=0:
+				detail = riders.status(self,phase)
+				if complete and phase==4: detail = "Both connections planned    •    Deliver for a crew at "+NAMES[job]
+				elif left<0: detail = "Riders missed    •    Undo a leg or replay for the crew"
+				elif not planning: detail += "    /    %d trains left"%left
+			elif runs: detail = "Post riders    •    Choose before the first train on a replay"
+			ui.button(ui.sheet,"R    "+detail,key.bind(ui,KEY_R),ui.GREEN if riders.first>=0 else ui.INK)
 		var chart := preload("res://mail_chart.gd").new()
 		chart.setup(ui,self,path)
 		ui.sheet.add_child(chart)
