@@ -38,6 +38,7 @@ const FIRST_RIDE := [
 	["Marta drew the grade on the back of a song.", "We held it to the light to read the notes.", "That steep climb makes a fine chorus."],
 	["The band played while we set the fence.", "One hammer blow to every beat.", "That’s why the last few posts stand so close."]
 ]
+var return_base := -1
 var relief_base := -1
 var destinations := []
 var exchange := []
@@ -186,6 +187,9 @@ func build(roster: Array):
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
 		if i==writer: paper(x)
+		if return_base>=0:
+			if destinations[i]==return_base: pioneer_sill(x,return_base)
+			else: relief_sill(x,destinations[i],return_base)
 		if pioneer>=0: pioneer_sill(x,destinations[i])
 		if relief_base>=0: relief_sill(x,destinations[i])
 		if i in pair:
@@ -392,6 +396,9 @@ func visit(owner_cab,roster: Array):
 	if not tour and roster[0].size()<=3 and outing.writer>=0:
 		writer = outing.writer
 		card_id = outing.post_card
+	if not tour and roster[0].size()==2 and outing.feeder_base>=0:
+		return_base = outing.feeder_base
+		destinations = outing.feeder_stops
 	if not tour and roster[0].size()==2 and outing.pioneer_stops:
 		pioneer = g.service.council.plans.pioneer
 		destinations = outing.pioneer_stops
@@ -419,6 +426,8 @@ func visit(owner_cab,roster: Array):
 		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+		elif return_base>=0:
+			ticket = ("Stay at " if destinations[i]==return_base else "Change for ")+g.service.TOWNS[destinations[i]]
 		elif relief_base>=0 or pioneer>=0:
 			ticket = "To "+g.service.TOWNS[destinations[i]]
 		elif i in pair and partners:
@@ -710,7 +719,14 @@ func look(index: int,dialogue := false):
 	else:
 		driver.label.text = "Spring excursion    /    Click a window to hear a story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if pioneer>=0:
+		if return_base>=0:
+			driver.report.text = "Change at "+g.service.TOWNS[return_base]
+			if whole: driver.label.text = "Feeder returns    /    Choose a window"
+			else:
+				driver.label.text = preload("res://feeder_returns.gd").TALK[return_base][destinations[index]]
+				if destinations[index]==return_base: driver.report.text = "Staying at "+g.service.TOWNS[return_base]
+				else: driver.report.text += " for "+g.service.TOWNS[destinations[index]]
+		elif pioneer>=0:
 			driver.report.text = "Pioneer coach    •    "+g.service.council.NAMES[pioneer]
 			if seats.size()==3:
 				driver.label.text = "Our first train    /    Click a window or press 1, 2, 3" if whole else FIRST_RIDE[pioneer-3][index]

@@ -64,6 +64,16 @@ On the [tour board](docs/feeder-board.jpg), **1 · FEED** sends both tickets whe
 
 Run `godot --headless -s tests/feeder_tour.gd -- --integration` to compare 534 possible feeder origins across 192 building orders without other upgrades. Changing the destination changed the shortest dedication in 168 cases and the shortest charter in 174. In 18 cases each tour favored a different destination.
 
+### Bring passengers back on the freight crews’ return trips
+
+After the dedication, open [Feeder trains](docs/return-forecast.jpg) to see how many trains each spring outing would take with either connection. Each estimate keeps your other crew in place. In Spring excursions, press **C** and choose [Feeder returns](docs/feeder-rides.jpg) with **1**, **2** or **3**. You can also pair this coach with winter freight.
+
+Suppose Cottonwood and Silver Bend both send their freight to Red Bluff. On [this picnic train](docs/feeder-stops.jpg), the track hands get off at Red Bluff. The packers change for Cottonwood and the chorus heads home with the Silver Bend crew. Press **P** to [visit the coach](docs/return-coach.jpg) and select a window to hear from the passengers. The picnic takes seven departures with those connections, down from nine on ordinary trains. Redirect Silver Bend freight to Cottonwood and the picnic needs eight departures, but Apple blossom day drops from eight to seven.
+
+One group must want the local stop. Each returning crew can take one group home, or **two when its town has four workplaces**. Sending a crew to another junction can put those seats where the queue needs them. Bookings and gold records keep the routes they used when you move a crew later.
+
+Run `godot --headless -s tests/feeder_returns.gd -- --integration` to compare all 50 Red Bluff building orders that give both neighbors at least two workplaces. Across three possible first outings, with Cottonwood feeding Red Bluff, sending Silver Bend freight to Red Bluff took fewer passenger trips in 63 cases. Sending it to Cottonwood won 29 and 58 tied.
+
 ### Day two    /    Compare roads
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.

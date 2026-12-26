@@ -1389,7 +1389,7 @@ func try_restore(path: String) -> int:
 	var winter_data = data.get_value("station","winter_freight",[])
 	council.winter.restore_crews(council,winter_data)
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
-	council.outings.restore(council,data.get_value("station","excursions",[]))
+	council.outings.restore(council,data.get_value("station","excursions",[]),self)
 	council.markets.restore_roads(council,data.get_value("station","school_routes",0))
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))
 	council.outings.plan.restore(council,data.get_value("station","spring_plan",[]))

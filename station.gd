@@ -2602,6 +2602,11 @@ func _unhandled_input(event):
 			if desk.page=="excursions" and service.council.outings.host<0 and service.council.outings.terminal(service.council)>=0:
 				desk.open("spring_coaches")
 				return
+		if desk.page=="spring_coaches" and event.keycode in range(KEY_1,KEY_3+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var outing = service.council.outings
+			var returns: int = outing.Returns.route(service.council)
+			if returns>=0 and outing.host<0: outing.start(desk,event.keycode-KEY_1,returns)
+			return
 		if event.keycode==KEY_ESCAPE and desk.page=="joint_service":
 			desk.chapter.board.joint.back(desk)
 			return

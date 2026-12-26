@@ -65,9 +65,15 @@ static func page(ui):
 				var times := estimate(forecast,i,stop)
 				loads.append(c.NAMES[stop]+"    /    "+c.quantities(goods)+"    •    Tour %d    /    Charter %d"%times)
 			ui.copy("\n".join(loads))
+		else:
+			var counts := []
+			for stop in stops:
+				var trips: Array = c.outings.Returns.forecast(c,i,stop)
+				counts.append(c.NAMES[stop]+"    /    Picnic %d    •    Blossom %d    •    Dance %d"%trips)
+			ui.copy("\n".join(counts))
 		var btn = ui.button(ui.sheet,"%d    Send %s freight    /    %s → %s"%[i+1,c.NAMES[i],c.NAMES[stops[0]],c.NAMES[stops[1]]],drive.bind(ui,i),ui.GREEN)
 		btn.disabled = s.CabSchool.blocked(s)
-	ui.copy("Finish the current booking or service to drive." if s.CabSchool.blocked(s) else "Projected trains with planned works. At the ninth opening, both tours keep these links. Guest trains calling at a receiver can pick up its feeder freight." if forecast else "Changing a stop moves future fares. Both tours keep the links from the ninth opening.")
+	ui.copy("Finish the current booking or service to drive." if s.CabSchool.blocked(s) else "Projected trains with planned works. At the ninth opening, both tours keep these links. Guest trains calling at a receiver can pick up its feeder freight." if forecast else "Spring coaches → Feeder returns. Counts show trains per outing. Reassigning crews keeps past records.")
 	ui.button(ui.sheet,"Esc    Cab school",ui.open.bind("cab_school"),ui.INK)
 
 static func drive(ui,i: int):
