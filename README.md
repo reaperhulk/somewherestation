@@ -262,6 +262,8 @@ After nine works, open **[Tour timetable](docs/closing-tour.jpg)**. The coach pi
 
 Choose **Drive** to run a train. At the depot, look for **Next in plan**. When both rows need the same train, [one departure carries both](docs/shared-run.jpg). Taking an alternative that advances the timetable clears the rest of the plan. Unrelated detours keep your place. Plans survive a restart. These guests and loads ride alongside your regular bookings.
 
+Once every ticket has a departure number on the [dedication](docs/tour-crew.jpg) or [charter](docs/charter-crew.jpg), press **C** to let the crew run your plan at 3×. The [trip banner](docs/tour-ride.jpg) shows who and what you’re carrying. Press **D** to drive the [next train](docs/charter-ride.jpg) yourself, or press it again before arrival to leave the crew in charge. **Esc** or a click on the banner stops the sequence at the depot. Your remaining plan is saved. After loading, call the crew again when you’re ready. Finish outstanding station bookings first.
+
 Each shared run in your best completed dedication tour adds $1 to future paid trips. Your [last letter](docs/closing-letter.jpg) comes from your leading partner and reflects the furthest work you opened there. Choose **Run another tour** to try a different order and keep your best bonus, or return to **Station desk** for local stories. Saves that already began the original closing tour can finish it before playing the new timetable.
 
 #### A second timetable for the first two works

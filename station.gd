@@ -1974,6 +1974,9 @@ func _unhandled_input(event):
 			return
 		if not edit_move or desk.page!="yard" or projection or special or darkroom.visible:
 			return
+	if event is InputEventKey and event.keycode==KEY_D and event.pressed and not event.echo and not event.alt_pressed and service.council.dispatcher.next_button:
+		service.council.dispatcher.toggle_drive()
+		return
 	if event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed and not event.echo and service.council.dispatcher.banner:
 		service.council.dispatcher.cancel()
 		return
@@ -2211,7 +2214,7 @@ func _unhandled_input(event):
 		if desk.page=="council" and desk.chapter.board.Early.active(service) and event.keycode in range(KEY_1,KEY_7) and not event.alt_pressed:
 			desk.chapter.board.Early.drive(desk,event.keycode-KEY_1)
 			return
-		if desk.page=="council" and desk.sheet.has_node("TourBoard") and event.keycode in [KEY_1,KEY_2,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
+		if desk.page=="council" and desk.sheet.has_node("TourBoard") and event.keycode in [KEY_1,KEY_2,KEY_H,KEY_Z,KEY_X,KEY_C] and not event.alt_pressed:
 			desk.sheet.get_node("TourBoard").key(event.keycode)
 			return
 		if desk.page=="works_job":

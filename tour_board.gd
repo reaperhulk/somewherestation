@@ -17,6 +17,7 @@ var at := []
 var numbers := [[],[]]
 var status: Label
 var advice: Button
+var crew: Button
 var drives := {}
 var active := -1
 
@@ -35,6 +36,8 @@ func setup(desk):
 	advice.size_flags_horizontal = SIZE_EXPAND_FILL
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z),ui.GREEN)
 	ui.button(tools,"X   Clear",key.bind(KEY_X),ui.GREEN)
+	crew = ui.button(tools,"C    Crew 3×",key.bind(KEY_C),ui.RED)
+	crew.tooltip_text = "Plan all remaining guests and loads. Esc stops after a trip. D lets you drive the next train."
 	for line in t.choices(c):
 		drives[line] = ui.button(ui.sheet,"",ui.chapter.board.choose.bind(ui,line),ui.RED if line==t.next(t.cursor,0) else ui.GREEN)
 	mouse_exited.connect(hover.bind(-1))
@@ -54,7 +57,8 @@ func refresh():
 	var shared: int = at[0]+at[1]-t.cursor[0]-t.cursor[1]-t.plan.size()
 	status.text = "%d planned    •    %d shared in plan    •    Best finish with this plan    %d trains  /  +$%d"%[t.plan.size(),shared,total,18-total]
 	if t.tickets and at!=[9,9]: status.text += "    •    Yard tickets left    %d"%t.left(at)
-	advice.text = "Ask the dispatcher" if at!=[9,9] else "All remaining trips planned"
+	crew.disabled = at!=[9,9]
+	advice.text = "Ask the dispatcher" if crew.disabled else "Plan ready    /    Drive below or send the crew"
 	for line in drives:
 		var note: String = t.hint(line)
 		if t.plan: note = "Next in plan" if t.plan.front()==line else "Change course and clear plan"
@@ -90,6 +94,10 @@ func key(code: Key):
 	elif code==KEY_Z and t.plan: edit(0,t.plan.size()-1)
 	elif code==KEY_X and t.plan: edit(0,0)
 	elif code==KEY_H: suggest()
+	elif code==KEY_C and not crew.disabled:
+		c.dispatcher.start(ui,c.dispatcher.Duty.TOUR)
+		if not c.dispatcher.banner and ui.page=="council":
+			advice.text = "Finish your station booking before calling the crew"
 
 func cell(p: Vector2) -> int:
 	var col := floori((p.x-LEFT)/PITCH)
