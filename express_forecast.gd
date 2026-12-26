@@ -22,6 +22,7 @@ func open(ui):
 	trial.outings.cards.mailed = c.outings.cards.mailed.duplicate()
 	trial.home = planner.base if draft else c.home
 	trial.built = (planner.draft if draft else c.built).duplicate()
+	trial.shift.school.restore(trial,c.shift.school.crews)
 	var spring: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 	fixed = [spring>=0,not c.water.served.is_empty(),not c.mail.delivered.is_empty()]
 	towns = [spring if fixed[0] else trial.built[0],c.water.served[0] if fixed[1] else trial.home,c.mail.delivered[0] if fixed[2] else trial.built[1]]

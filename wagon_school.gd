@@ -49,7 +49,7 @@ func page(ui):
 	ui.copy(promise)
 	var other: int = c.built[1-c.shift.ticket]
 	var partner: String = "either other local" if guild else "the "+c.NAMES[other]+" local"
-	ui.copy("Closing tour    /    The "+c.NAMES[city]+" passenger local can collect freight from "+partner+" without a yard ticket.")
+	ui.copy("On tour the "+c.NAMES[city]+" coach can take freight free from "+partner+". In autumn its crew signs at the depot on arrivals from "+partner+".")
 	var v = preload("res://works_plan.gd").new().projected(c)
 	var normal = v.tour
 	var next = normal.get_script().new()

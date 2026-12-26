@@ -85,6 +85,15 @@ func _draw():
 		draw_rect(r,GOLD if here else (BLUE if last else Color("30544e")))
 		if last: draw_rect(r.grow(2),BLUE,false,2.)
 		caption(p,mail.NAMES[a],SLATE if here or last else CREAM)
+	if at>>8<4 and mail.meets[mail.signatures[at>>8]]:
+		var city: int = mail.signatures[at>>8]
+		var stops := []
+		for i in 3:
+			if mail.meets[city]&(1<<i): stops.append(mail.NAMES[i])
+		var side := -1 if city==0 else 1
+		var x := center+side*size.x*.29
+		caption(Vector2(x,36),mail.NAMES[city]+" wagon signs",GOLD,240)
+		caption(Vector2(x,57),"at depot from "+("either neighbor" if stops.size()==2 else stops[0]),CREAM,240)
 	var legend := "%d/6 stamped in green    •    Bag in gold"%stamps
 	if mail.planning: legend = "%d/6 stamps    •    Bag in gold    •    Plan in blue"%stamps
 	if mail.office>=0: legend += "    •    Night office at "+mail.NAMES[mail.office]

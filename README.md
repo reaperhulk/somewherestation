@@ -485,6 +485,8 @@ Open **Council → F** and reserve a wagon. Before loading, [press G](docs/train
 
 Finish with a stop on gold. Each qualified town adds one of its supplies to the current wagon and every later founders’ delivery. A [guild](docs/training-guild.jpg) trains one crew for both wagons. A [co-op](docs/training-1.jpg) can train both towns by switching the pickup on a later shift. Both rewards then travel together.
 
+In autumn a [qualified wagon crew](docs/mail-wagon.jpg) can sign for its town when the bag returns to the depot. A guild meets either neighboring local. Each co-op crew meets only the other partner’s local. For example, a Cottonwood guild can sign for Inés at the depot when you return from Red Bluff. A Cottonwood and Silver Bend co-op needs a return from Silver Bend for that signature. Watch the map for the next eligible arrival. The train stamps its own line as usual. Older letters keep their original rules and gold targets.
+
 On the [closing tour](docs/training-tour.jpg), the qualified town’s passenger local can also take freight from either other local for a guild, or from the other founding local for a co-op. Choose **FREE** to carry both without using a yard ticket. Choose **SOLO** if sending freight ahead gives a better match later.
 
 Run `godot --headless -s tests/wagon_school.gd -- --integration` to replay both schedules across 192 building orders. With no other upgrades, qualifying every available crew saved up to two trains on 102 standard tours and one train on 36 charters. On 42 co-op plans, the choice of which single crew to qualify changed the standard tour length.
