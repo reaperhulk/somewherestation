@@ -523,7 +523,27 @@ func ring(game, ensemble := false):
 
 var signs
 
-func populate(street, evening: float, mask := 0):
+var yard_trim: MultiMesh
+var front_count := 0
+var receipt_slots := {}
+var receipts := -1
+
+func fit_yard(eye: Vector3):
+	if not yard_trim: return
+	# Drop the rear joinery behind the street and outside close views.
+	var near := eye.z> -2.2 and eye.distance_squared_to(Vector3(-24,1,-1))<900.
+	var limit := -1 if near else front_count
+	if yard_trim.visible_instance_count!=limit: yard_trim.visible_instance_count = limit
+
+func stamp_doors(parcels):
+	if not yard_trim or not parcels or receipts==parcels.total(): return
+	receipts = parcels.total()
+	for code in receipt_slots:
+		var stamp: int = parcels.stamp(code/3,code%3)
+		var color := "22765a" if code%3==1 else "254c89"
+		yard_trim.set_instance_color(receipt_slots[code],Model.linear_paint(color if stamp else "4b3024"))
+
+func populate(street, evening: float, mask := 0,parcels = null):
 	if street.pipes.count() and (not rack or rack.order.size()!=street.pipes.count()):
 		if rack: rack.free()
 		rack = Rack.new()
@@ -531,6 +551,7 @@ func populate(street, evening: float, mask := 0):
 		rack.build(street.pipes.tune())
 	display_papers(street)
 	if opened==street.count():
+		stamp_doors(parcels)
 		if mask: hang_signs(mask)
 		return
 	signs = null
@@ -544,7 +565,13 @@ func populate(street, evening: float, mask := 0):
 	add_child(walk)
 	for i in 5:
 		if street.dates[i]: storefront(walk,i)
+	front_count = walk.groups[5].size()
+	receipts = -1
+	receipt_slots.clear()
+	for i in 5:
+		if street.dates[i]: delivery_door(walk,i)
 	walk.finish()
+	yard_trim = null
 	sash = null
 	for node in walk.get_children():
 		if not node is MultiMeshInstance3D: continue
@@ -556,6 +583,8 @@ func populate(street, evening: float, mask := 0):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			sash = mesh.material
+			yard_trim = node.multimesh
+	stamp_doors(parcels)
 	light_windows(evening)
 	neighbors = Neighbors.new()
 	walk.add_child(neighbors)
@@ -657,3 +686,54 @@ func storefront(m, i: int):
 				m.part(loaf,Vector3(.322,.224,.275),"efaa4f",Vector3.ZERO,2)
 				for side in [-1,1]:
 					m.part(loaf+Vector3(.049*side,.093,0),Vector3(.024,.025,.134),"a7542a",Vector3(0,.35,0),2)
+
+# A shop's rear counter faces the freight shed. All of its hardware and
+# glazing share the shadowless sash batch, including the two parcel seals.
+func delivery_door(m,i: int):
+	var p := Vector3(lot(i),0,-1.035)
+	var trim: String = ["27534c","efbc72","efd39c","376653","aa462e"][i]
+	var paint: String = ["43766b","2c5553","873c2d","36536a","367164"][i]
+	var height: float = [2.49,2.44,2.83,2.59,2.68][i]
+	var hand := 1. if i%2 else -1.
+	m.part(p+Vector3(0,height-.075,.028),Vector3(2.41,.125,.092),trim,Vector3.ZERO,5)
+	for end in [-1,1]:
+		m.part(p+Vector3(end*1.128,height*.5,.018),Vector3(.09,height,.068),trim,Vector3.ZERO,5)
+	var door := p+Vector3(-.538*hand,1.,0)
+	m.part(door+Vector3.BACK*.039,Vector3(.978,1.85,.104),trim,Vector3.ZERO,5)
+	m.part(door+Vector3.BACK*.103,Vector3(.818,1.706,.042),paint,Vector3.ZERO,5,m.DECKING,8)
+	m.part(door+Vector3(0,-.893,.186),Vector3(1.05,.205,.382),"865539",Vector3.ZERO,5,m.DECKING,7)
+	for y in [-.6,.25]:
+		m.part(door+Vector3(0,y,.137),Vector3(.81,.091,.045),trim,Vector3.ZERO,5)
+	m.part(door+Vector3(0,-.175,.138),Vector3(1.066,.077,.043),trim,Vector3(0,0,.78*hand),5)
+	m.part(door+Vector3(0,.554,.142),Vector3(.69,.434,.055),"63999a",Vector3.ZERO,5,14)
+	m.part(door+Vector3(hand*.326,.047,.161),Vector3(.082,.083,.097),m.BRASS,Vector3.ZERO,5)
+	var window := p+Vector3(.511*hand,1.354,.047)
+	m.part(window,Vector3(.998,1.08,.115),trim,Vector3.ZERO,5)
+	m.part(window+Vector3.BACK*.079,Vector3(.874,.957,.052),"447578",Vector3.ZERO,5,15)
+	m.part(window+Vector3.BACK*.112,Vector3(.038,.895,.027),trim,Vector3.ZERO,5)
+	m.part(window+Vector3(0,-.526,.11),Vector3(1.074,.087,.346),"7a4128",Vector3.ZERO,5)
+	m.part(window+Vector3(0,.659,.102),Vector3(1.117,.08,.396),paint,Vector3(.19,0,0),5)
+	for town in [1,2]:
+		var seal := door+Vector3((town-1.5)*.326,1.107,.054)
+		m.part(seal,Vector3(.229,.229,.044),m.BRASS,Vector3(0,0,PI/4),5)
+		receipt_slots[i*3+town] = m.groups[5].size()
+		m.part(seal+Vector3.BACK*.028,Vector3(.181,.181,.022),"4b3024",Vector3(0,0,PI/4),5)
+	var sill := window+Vector3(0,-.482,.192)
+	match i:
+		0,3:
+			for j in 4:
+				m.part(sill+Vector3(0,.029+.059*j,0),Vector3(.526,.057,.228),"f0cd8a" if i==0 else "f2e0b4",Vector3(0,.05*sin(j*3.4),0),5)
+			m.part(sill+Vector3(0,.121,0),Vector3(.051,.245,.259),paint,Vector3.ZERO,5)
+		1:
+			for j in 3:
+				var hay := sill+Vector3((j-1)*.291,.163,0)
+				m.part(hay,Vector3(.28,.326,.211),"dea349",Vector3.ZERO,5)
+				m.part(hay,Vector3(.042,.336,.224),"844229",Vector3.ZERO,5)
+		2:
+			for j in 4:
+				var tin := sill+Vector3((j-1.5)*.213,.107,0)
+				m.part(tin,Vector3(.173,.214,.173),"8ba1a8",Vector3.ZERO,5,2)
+				m.part(tin+Vector3.UP*.106,Vector3(.196,.032,.196),"ebdac1",Vector3.ZERO,5,2)
+		4:
+			for j in 7:
+				m.part(sill+Vector3((j-3)*.126,.093,0),Vector3(.125,.168,.193),"49788b" if j%2 else "efdfa7",Vector3.ZERO,5)

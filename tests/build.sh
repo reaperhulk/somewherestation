@@ -192,6 +192,7 @@ run_suite autumn_mail "Autumn mail" -- --integration
 run_suite mail_wagons "Mail wagons" -- --integration
 run_suite parcel_counter "Parcel counter" -- --integration
 run_suite parcel_routes "Parcel routes" -- --integration
+run_suite delivery_doors "Delivery door" -- --integration
 run_suite traveling_clerk "Traveling clerk" -- --integration
 run_suite post_riders "Post rider" -- --integration
 run_suite crew_roster "Crew roster" -- --integration

@@ -1140,6 +1140,17 @@ func bluff_view(i := -1):
 	yaw = PI-.19
 	update_view()
 
+func at_delivery_door() -> bool:
+	return not moving and not follow and distance<8. and absf(focus.x+24.)<6. and is_equal_approx(focus.z,-.99) and cos(yaw)>.1
+
+func delivery_door_view(i: int):
+	reset_view()
+	focus = Vector3(bluff.lot(i),1.28,-.99)
+	distance = 4.1
+	pitch = .18
+	yaw = .12
+	update_view()
+
 func trade_view(i := -1):
 	reset_view()
 	bluff.neighbors.visit(service.mailbag.orders.LOTS[i] if i>=0 else -1)
@@ -1701,7 +1712,7 @@ func frame_shadows():
 		zone = ShadowRange.PLATFORM
 	elif distance<=2. or conductor!=null:
 		zone = ShadowRange.DETAIL
-	elif stage_drive or (driver and driver.spring_view and driver.spring_view.road):
+	elif at_delivery_door() or stage_drive or (driver and driver.spring_view and driver.spring_view.road):
 		zone = ShadowRange.PLATFORM
 	elif mesa_line and mesa_line.trip>=0:
 		zone = ShadowRange.PLATFORM
@@ -2087,7 +2098,8 @@ func refresh():
 	if bluff and not moving:
 		if service.stamps[0]>=3: bluff.set_press()
 		bluff.settle_home(service,evening)
-		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
+		bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask(),service.parcels)
+		bluff.fit_yard(camera.position)
 		bluff.mount_halt(service,evening)
 	if not moving:
 		var book = service.register.proof.press.copy_61
@@ -5086,7 +5098,7 @@ func update_view():
 				elevation = maxf(.23,pitch)
 				view_distance = maxf(2.1,distance*.61)
 		var dock_view := not follow and desk.ride_map.near_dock(focus,desk.ride_map.WEST) and distance<12. and cos(yaw)<-.1
-		bluff.cutaway(dock or dock_view)
+		bluff.cutaway(dock or dock_view or at_delivery_door())
 		if homework[0] and homework[0].visible==bluff.open: homework[0].visible = not bluff.open
 		if paper_porch and paper_porch.host==0 and paper_porch.visible==bluff.open: paper_porch.visible = not bluff.open
 		if dock:
@@ -5277,9 +5289,10 @@ func update_view():
 	last_hud = desk.controls.visible
 	camera.position = aim+Basis(Vector3.UP,heading)*Vector3(0,sin(elevation),cos(elevation))*view_distance
 	if bluff and bluff.shops:
+		bluff.fit_yard(camera.position)
 		# The storefronts behind the press can fill the frame after the street grows.
 		var across_street := not follow and view_distance<=7.5 and PRESS_BOUNDS.has_point(focus) and camera.position.z<-.72
-		bluff.shops.visible = not bluff.open and not across_street
+		bluff.shops.visible = at_delivery_door() or (not bluff.open and not across_street)
 	if cab_view or tender_mode or running_gear or coach_shot>=0:
 		var blocked := DEPOT_OBSTRUCTION.intersects_segment(focus,camera.position)!=null
 		if blocked!=scenery.cut_open: scenery.cutaway(blocked)
@@ -5346,7 +5359,8 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 			bluff.mount_halt(service,evening)
 			desk.actions[3].text = "Juniper\nHalt"
 		else:
-			bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask())
+			bluff.populate(service.bluff_street,evening,service.mailbag.orders.mask(),service.parcels)
+			bluff.fit_yard(camera.position)
 			if bluff.rack: bluff.rack.ring(false)
 			desk.actions[3].text = "Red Bluff\n"+("Freight" if bluff.car==3 else "Passengers")
 		if branch!=bluff or bluff.juniper or not bluff.rack: play_effect(preload("res://audio/bell.wav"))

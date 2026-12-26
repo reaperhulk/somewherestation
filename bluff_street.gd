@@ -131,7 +131,13 @@ func note(ui, i: int):
 	ui.label(ui.sheet,"Red Bluff    •    "+OWNERS[i],19,ui.GREEN,true)
 	ui.copy(WORDS[i])
 	ui.s.parcels.replies(ui,i)
-	ui.button(ui.sheet,"Visit the "+SHOPS[i].to_lower(),ui.view.bind(ui.game.bluff_view.bind(i)),ui.RED)
+	var doors := HBoxContainer.new()
+	ui.sheet.add_child(doors)
+	ui.button(doors,"Visit the "+SHOPS[i].to_lower(),ui.view.bind(ui.game.bluff_view.bind(i)),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var count := int(ui.s.parcels.stamp(i,1)>0)+int(ui.s.parcels.stamp(i,2)>0)
+	var yard = ui.button(doors,"Delivery door    %d/2"%count,ui.view.bind(ui.game.delivery_door_view.bind(i)),ui.GREEN)
+	yard.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	yard.tooltip_text = "Green diamond    •    Cottonwood reply\nBlue diamond    •    Silver Bend reply"
 	var music = ui.game.porch_music
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)

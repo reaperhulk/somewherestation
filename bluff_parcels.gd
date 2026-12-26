@@ -170,6 +170,12 @@ func page(ui):
 	elif not available(s) and total()<10: ui.copy("Finish the donation or photograph before sending a parcel.")
 	if held>=0:
 		ui.copy("%s sent %s on day %d. Book passengers for %s to carry them. Choose the freight town below, fill the tender and depart with 4. Other trains leave the parcel here."%[street.OWNERS[held],GOODS[held].to_lower(),ledger.back()[1],s.TOWNS[COURIERS[held]]])
+		if not stamp(held,1) and not stamp(held,2):
+			var hosts_next := []
+			for town in [1,2]:
+				if gifts(ledger,town).size()==2: hosts_next.append(s.TOWNS[town])
+			if hosts_next:
+				ui.copy("Send this gift to "+" or ".join(hosts_next)+" to make that town the supper host. Its handcar can carry second parcels.")
 		for town in [1,2]:
 			var key: int = COURIERS[held]*3+town
 			if stamp(held,town):
@@ -210,4 +216,17 @@ func replies(ui, i: int):
 		if day:
 			ui.label(ui.sheet,"%s    •    Day %d"%[ui.s.TOWNS[town],day],17,ui.GREEN,true)
 			ui.copy(LETTERS[i][town-1])
-	if stamp(i,1) or stamp(i,2): ui.button(ui.sheet,"Return parcels",ui.open.bind("parcels"))
+	var s = ui.s
+	if not full(i) and waiting()<0 and available(s):
+		var target := "Either town"
+		for town in [1,2]:
+			if stamp(i,town): target = s.TOWNS[3-town]
+		if pickup(s)==i:
+			ui.button(ui.sheet,GOODS[i]+"    /    Ready to run west",ui.open.bind("west"),ui.RED)
+		else:
+			ui.button(ui.sheet,"Collect "+GOODS[i].to_lower()+"    /    "+target,ui.preview_route.bind(s.bluff_street.TRAINS[i]),ui.RED)
+	if waiting()>=0 or stamp(i,1) or stamp(i,2) or not available(s):
+		var title := "Return parcels"
+		if waiting()>=0: title += "    /    Send "+GOODS[waiting()].to_lower()
+		elif not total() and s.bluff_street.count()<5: title += "    /    Paper route"
+		ui.button(ui.sheet,title,ui.open.bind("parcels"))

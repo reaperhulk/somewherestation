@@ -2927,6 +2927,12 @@ Open **6 → Bluff Street** to see the five lots facing the homebound rails. Cho
 
 Each first delivery adds a dated story and a permanent storefront. Local and donated trips keep the lot available. Select a completed shop to read its story or go straight to its window. Choose **Walk Bluff Street** to see the row. Press **L** to see the shop windows light up at dusk. The last shop to open determines how the neighbors celebrate. Existing railways start with empty lots.
 
+In **6 → Bluff Street**, open a shopkeeper’s letter and choose **Delivery door**. The left diamond turns green when Cottonwood writes back. The right turns blue for Silver Bend. The number on the button counts both replies. Press **L** to see the [feed store at dusk](docs/door-dusk.jpg) or look behind the [town clock](docs/door-clock.jpg) from the tracks.
+
+Once all five shops are open, **Collect** in a letter previews the western train for that shop and names the remaining destination if one town has already replied. When you have a parcel aboard, **Return parcels** leads to the local connection. Only the first gift from each shop counts toward supper. The [booking page](docs/door-supper.jpg) tells you when your choice will give a town its third gift and allow the handcar to carry second parcels there.
+
+To compare the cost, run `godot --resolution 1280x720 -s tests/delivery_doors.gd -- --integration --pictures` with a display. On Linux Forward+ with llvmpipe the five entrances together added 1,572 visible triangles in the feed store portrait. Visible and shadow draw calls stayed at 21 and 5 respectively, with 13,920 shadow triangles in both samples. The entrances share the existing window batch and are culled in the standard storefront and whole-line views. These counters describe scene complexity, not Mac frame rates.
+
 Once the train leaves the western dock, look along the boardwalk on the return curve. Each shopkeeper turns and waves as the engine passes their door. Choose **6 → Bluff Street**, read a shopkeeper’s note and select **Visit** for a personal greeting. The five figures share four batches at close range. Their detailed faces drop out beyond 14 world units and the figures beyond 28.
 
 The western train plays *Five Doors West*, a 26-second waltz. Guitar carries the first trip. A flute answers from the second opening and hammered strings join on the fifth. The arrangement counts the shop opening on this trip.
