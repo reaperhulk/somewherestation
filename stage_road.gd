@@ -222,6 +222,7 @@ func backdrop():
 # The last stretch of road belongs to the town. Keep the structures in
 # the static scenery batches, with just the greeter's arm moving.
 var wave_arm := []
+var cistern := 0
 var landing := Vector3(4.18,0,-2.68)
 const CREAM := "f9dfaa"
 const PLANK := "92502d"
@@ -306,6 +307,8 @@ func bandstand():
 			part(landing+Vector3(.91*side,y,.47),Vector3(.454,.042,.438),CREAM,Vector3.ZERO,1)
 
 func arrival():
+	if cistern:
+		preload("res://cistern.gd").carve(self,Vector3(7.13,0,-2.55),.81,town,cistern==2,false)
 	var sleeves := []
 	var feet := Vector3(0,.164,1.) if town==0 else (Vector3(0,.355,.56) if town==1 else Vector3(0,.43,.66))
 	if town<2:

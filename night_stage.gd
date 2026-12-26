@@ -23,6 +23,9 @@ func board_stage(cab):
 	g.follow = false
 	road = preload("res://stage_road.gd").new()
 	g.add_child(road)
+	var wells = g.service.council.water.wells
+	var site: int = trip[1]
+	if wells.best[site]: road.cistern = 2 if wells.gold[site] else 1
 	road.build(trip[1],trip[0])
 	for i in 5:
 		var title: String = str(i+1)+"    "+RIDERS[i] if i<3 else ("4    Road" if i==3 else "G    Back to train")

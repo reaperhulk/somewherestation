@@ -179,6 +179,7 @@ run_suite fair_lamps "Fair lamps" -- --integration
 run_suite garden_case "Garden case" -- --integration
 run_suite water_trains "Water trains" -- --integration
 run_suite road_cisterns "Road cistern" -- --integration
+run_suite wells "Town wells" -- --integration
 run_suite fire_drills "Fire drills" -- --integration
 run_suite noon_bells "Noon bells" -- --integration
 run_suite keeper "Keeper" -- --integration

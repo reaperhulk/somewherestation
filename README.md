@@ -1064,6 +1064,12 @@ The depot meter and the founding pump can run alone. All other trains pour until
 
 Each cistern permanently adds $2 to freight for its town, or $3 for gold. It also takes $40 off a future irrigation headgate there. Existing headgates stay in place.
 
+Completed cisterns stay in [Red Bluff](docs/well-0.jpg), [Cottonwood](docs/well-1.jpg) and [Silver Bend](docs/well-2.jpg). Look for the town colors at the [stage stop](docs/well-stop-1.jpg) on spring excursions and night rides. A gold run earns a brass roof cap and medallion.
+
+On the [road cisterns board](docs/wells-list.jpg), click **Visit** beside a town or press **V** for the first completed tank. **←** and **→** cycle through the ones you built. **1** turns the tap for a few seconds. The water is just for the trough and won’t affect a delivery. **2**, **Return** or **Esc** returns to the board.
+
+Run `godot --resolution 1280x720 -s tests/wells.gd -- --integration --pictures --profile` with a Vulkan display to compare the same Red Bluff view with and without its tank. On Linux with llvmpipe, each preset added two visible draw calls and 1,448 primitives. Shadow draws increased by two on the lowest preset and four on the others. The stage version shares the existing scenery batches. These counters measure rendering work, not Apple GPU frame rates.
+
 Run `godot --headless -s tests/road_cisterns.gd -- --integration --audit --exhaustive` to check 192 construction paths × 3 meters × 15 road layouts. The three targets were distinct in all 8,640 combinations, taking 17–21 trains in total at gold. For all 25,920 requests, splitting a load either shortened the best timetable or reached levels the pump and meter alone couldn’t supply.
 
 

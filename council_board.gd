@@ -593,6 +593,12 @@ func sync(ui):
 			if h.keys.size()==1:
 				h.keys.append(-8)
 				captions.append("Autumn mail\nFinish the third relay")
+	if ui.game.cistern_visit>=0:
+		var i: int = ui.game.cistern_visit
+		h.keys = [-28,-29]
+		captions = ["Open the tap\n"+c.water.wells.TITLES[i],"Back to road cisterns\nReview summer jobs"]
+		ui.instruction.text = c.NAMES[i]+"    •    "+("Gold    •    " if c.water.wells.gold[i] else "")+"+$%d freight"%c.water.wells.bonus(i)
+		ui.left.text = "← →    Visit cisterns" if c.water.wells.best.count(0)<2 else "Return    Road cisterns"
 	var site: int = ui.game.visiting
 	if site>=0 and c.orders.ready(c,site):
 		ui.instruction.text = "Order    •    Click sign or press Return"
@@ -607,6 +613,9 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-28:
+		if ui.game.cistern_visit>=0: ui.game.cisterns[ui.game.cistern_visit].turn(ui.game)
+	elif line==-29: ui.game.leave_cistern()
 	elif line==-27: ui.open("lantern_fair")
 	elif line==-26: ui.open("mesa_connections")
 	elif line==-25: ui.open("mixed_shift")

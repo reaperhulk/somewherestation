@@ -380,6 +380,9 @@ func toggle_stage():
 	road.dispatch_town = g.service.council.outings.stage_origin
 	for row in road_rows:
 		road.travelers.append([seats[row][0],styles[row]])
+	var wells = g.service.council.water.wells
+	var site: int = seats[stage_ticket][2]
+	if wells.best[site]: road.cistern = 2 if wells.gold[site] else 1
 	road.build(seats[stage_ticket][2])
 	g.engine_view()
 	g.follow = false

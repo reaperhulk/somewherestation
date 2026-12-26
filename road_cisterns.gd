@@ -97,7 +97,10 @@ func page(ui):
 		ui.copy(REPLIES[i] if best[i] else CALLS[i])
 		var title: String = "%d    "%(i+1)+c.NAMES[i]+"    /    "+TITLES[i]
 		if best[i]: title += "    •    Best %d"%best[i]+("    •    Gold" if gold[i] else "")
-		ui.button(ui.sheet,title,w.start.bind(ui,i+6),ui.INK if best[i] else ui.GREEN)
+		var row := HBoxContainer.new()
+		ui.sheet.add_child(row)
+		ui.button(row,title,w.start.bind(ui,i+6),ui.INK if best[i] else ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if best[i]: ui.button(row,("V    " if best.find_custom(func(n):return n>0)==i else "")+"Visit",ui.game.visit_cistern.bind(i),ui.RED)
 	ui.button(ui.sheet,"Esc    Back to summer water",ui.open.bind("water_trains"),ui.INK)
 
 func caption(w,move: int) -> String:

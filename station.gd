@@ -1404,6 +1404,39 @@ var exchange_clock
 const MesaLine = preload("res://mesa_line.gd")
 var mesa_line: MesaLine
 var landmarks := [null,null,null]
+var cisterns := [null,null,null]
+var cistern_visit := -1
+
+func visit_cistern(site: int):
+	if moving or site<0 or site>=3 or not cisterns[site]: return
+	if desk.page: desk.close()
+	reset_view()
+	cistern_visit = site
+	var stop = cisterns[site]
+	focus = stop.centre()
+	yaw = stop.rotation.y+(.14 if site==0 else .35)
+	pitch = .285
+	distance = 5.32*stop.SIZE[site]
+	update_view()
+	desk.chapter.sync()
+
+func leave_cistern():
+	cistern_visit = -1
+	reset_view()
+	update_view()
+	desk.open("road_cisterns")
+
+func fit_cisterns():
+	var wells = service.council.water.wells
+	for i in 3:
+		if cisterns[i] and (not wells.best[i] or cisterns[i].gilded!=wells.gold[i]):
+			cisterns[i].free()
+			cisterns[i] = null
+		if wells.best[i] and not cisterns[i]:
+			var stop = preload("res://cistern.gd").new()
+			stop.build(i,wells.gold[i])
+			add_child(stop)
+			cisterns[i] = stop
 var visiting := -1
 var visit_focus := Vector3.ZERO
 var sign_press := Vector2.INF
@@ -1837,6 +1870,7 @@ func fit_colours():
 	colours.set_record(c)
 
 func refresh():
+	if not moving: fit_cisterns()
 	if mesa_line: mesa_line.decorate(service.council.connections)
 	fit_colours()
 	if not moving and (market_car or service.council.markets.job>=0): park_market()
@@ -2288,6 +2322,17 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="" and cistern_visit>=0:
+				if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+					for k in [1,2,3]:
+						var site := posmod(cistern_visit+(k if event.keycode==KEY_RIGHT else -k),3)
+						if cisterns[site]:
+							visit_cistern(site)
+							break
+					return
+				if event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER]:
+					leave_cistern()
+					return
 			if desk.page=="school_routes":
 				service.council.markets.comparison.key(desk,event.keycode)
 				return
@@ -2518,6 +2563,7 @@ func _unhandled_input(event):
 			var water = service.council.water
 			if desk.page=="road_cisterns":
 				if event.keycode==KEY_ESCAPE: desk.open("water_trains")
+				elif event.keycode==KEY_V: visit_cistern(water.wells.best.find_custom(func(n):return n>0))
 				elif event.keycode in range(KEY_1,KEY_4): water.start(desk,6+event.keycode-KEY_1)
 				return
 			if desk.page=="water_trains" and event.keycode==KEY_R and water.job<0 and water.served.size()==3 and service.council.plans.links:
@@ -4623,6 +4669,9 @@ func fit_drivers():
 const DEPOT_OBSTRUCTION := AABB(Vector3(-4.65,.30,2.2),Vector3(6.85,2.55,4.0))
 
 func update_view():
+	if cistern_visit>=0 and (moving or follow or not cisterns[cistern_visit] or not focus.is_equal_approx(cisterns[cistern_visit].centre()) or distance>9.):
+		cistern_visit = -1
+		desk.chapter.sync()
 	if visiting>=0 and (moving or follow or not focus.is_equal_approx(visit_focus) or distance>17.):
 		visiting = -1
 		sign_press = Vector2.INF
@@ -5027,6 +5076,8 @@ func _process(delta):
 	if mesa_line and mesa_line.trip>=0:
 		mesa_line.advance(self,delta)
 		return
+	for stop in cisterns:
+		if stop and stop.clock>0.: stop.advance(delta)
 	if exchange_clock and exchange_clock.turning>0.: exchange_clock.advance(delta)
 	if night_office and night_office.keys.wait>0.: night_office.keys.advance(self,delta)
 	if cream_cart and camera.position.distance_squared_to(Cart.CENTER)<144.: cream_cart.greet(delta)
