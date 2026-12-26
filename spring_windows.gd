@@ -26,6 +26,26 @@ const BENCH := [
 ]
 const Pass := preload("res://works_pass.gd")
 var partners := []
+var relief_base := -1
+var destinations := []
+var exchange := []
+# The winter crew and the second stop determine a three-window story.
+# The diagonal belongs to the local enabled by a third workplace.
+const RELIEF_TALK := [
+	[
+		["We dug the last post hole in frozen ground.", "My shovel still has a dent.", "Look up the grade. The fence held."],
+		["The smith made a ladder for the harvest.", "Will it reach the top of our oldest pear tree?", "Only if we keep the smith off the bottom rung."],
+		["Mind that box. It’s full of horseshoes.", "For the cavalry scene?", "For the sound of it. We’ve only got one horse."]
+	], [
+		["Who sent those apples to the forge?", "We did. The basket came back full of nails.", "Good. We can mend the ladder."],
+		["The pantry stove drew smoke all winter.", "A little bird had lined the flue with straw.", "Look up there. She’s moved to the water tower."],
+		["We brought six pies for the dance.", "I counted five when we crossed the river.", "Best keep an eye on the fiddler."]
+	], [
+		["We need a bell for the schoolhouse.", "The forge has one with a crack in it.", "Perfect. We teach the children to sing in parts."],
+		["The scenery needs a little more green.", "Take these cuttings. They’ll keep till tonight.", "By next season we’ll have a real orchard."],
+		["Remember the night we played for the clinic?", "The doctor danced a hole in his shoe.", "And left it by the door to collect the coins."]
+	]
+]
 var bench_town := -1
 var pair := []
 const STAGE := [
@@ -110,6 +130,7 @@ func build(roster: Array):
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
 		if i==writer: paper(x)
+		if relief_base>=0: relief_sill(x,destinations[i])
 		if i in pair:
 			if partners: pass_sill(x)
 			else: ruby_sill(x)
@@ -141,6 +162,21 @@ func paper(x: float):
 	for j in 3:
 		part(p*Vector3(-.024,.004-j*.012,.005),Vector3(.067-j*.008,.003,.003),"4a3530",Vector3(0,0,.15))
 	part(p*Vector3(0,.029,.005),Vector3.ONE*.012,BRASS,Vector3.ZERO,2)
+
+# A diamond on the left identifies the lending crew. The arrow
+# points to the stop on this passenger's ticket, regardless of origin.
+func relief_sill(x: float,town: int):
+	var p := Vector3(x,1.295,.626)
+	part(p,Vector3(.255,.066,.007),BRASS)
+	part(p+Vector3.BACK*.005,Vector3(.247,.058,.005),"192c32")
+	for side in [-1,1]:
+		var seal := p+Vector3(.074*side,0,.011)
+		var city: int = relief_base if side<0 else town
+		part(seal,Vector3(.044,.044,.005),BRASS,Vector3(0,0,PI/4))
+		part(seal+Vector3.BACK*.004,Vector3(.038,.038,.004),RIBBON[city],Vector3(0,0,PI/4))
+		badge(seal+Vector3.BACK*.009,city)
+		part(p+Vector3(.019,.008*side,.011),Vector3(.024,.006,.005),"ffe396",Vector3(0,0,-.72*side))
+	part(p+Vector3(0,0,.011),Vector3(.054,.006,.005),"ffe396")
 
 # Both window plates carry the founding towns in construction order.
 func pass_sill(x: float):
@@ -205,7 +241,9 @@ func wave(delta: float):
 	for i in gestures.size():
 		# The selected passenger waves while the others rest at the sill.
 		var guest: Array = gestures[i]
-		if chosen>=0 and chosen!=i:
+		var waving := chosen
+		if relief_base>=0 and waving<0: waving = destinations.find(relief_base)
+		if waving>=0 and waving!=i:
 			if delta==0.:
 				for k in [0,2]: batches[1+k/2].set_instance_transform(guest[k],relief(guest[k+1]))
 			continue
@@ -241,6 +279,13 @@ func visit(owner_cab,roster: Array):
 	if not tour and roster[0].size()<=3 and outing.writer>=0:
 		writer = outing.writer
 		card_id = outing.post_card
+	if not tour and roster[0].size()==2 and outing.relief_base>=0:
+		relief_base = outing.relief_base
+		destinations = outing.relief_stops
+		var other := relief_base
+		for dest in destinations:
+			if dest!=relief_base: other = dest
+		exchange = RELIEF_TALK[relief_base][other]
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
 		pair = outing.bench_seats
@@ -258,6 +303,8 @@ func visit(owner_cab,roster: Array):
 		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+		elif relief_base>=0:
+			ticket = "To "+g.service.TOWNS[destinations[i]]
 		elif i in pair and partners:
 			ticket = ("Pass" if i==pair[0] else "Reply")+"    •    "+ticket
 		elif i in pair:
@@ -278,7 +325,7 @@ func visit(owner_cab,roster: Array):
 		pact_button = g.desk.button(controls,"3    Pact",talk,g.desk.GREEN)
 		pact_button.focus_mode = Control.FOCUS_NONE
 		pact_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if garden and g.cars[2].lender>=0:
+	if (garden or relief_base>=0) and g.cars[2].lender>=0:
 		loan_button = g.desk.button(controls,"L    View coach",view_loan,g.desk.GREEN)
 		loan_button.focus_mode = Control.FOCUS_NONE
 		loan_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -418,6 +465,7 @@ func seat_view(index: int):
 
 func view_loan():
 	if not loan_button: return
+	fold_card()
 	if chosen==-2:
 		look(-1)
 		return
@@ -427,6 +475,7 @@ func view_loan():
 	center = 0.
 	for i in seats.size(): controls.get_child(i).add_theme_color_override("font_color",Color(driver.game.desk.CREAM))
 	loan_button.text = "L    Windows"
+	wave(0.)
 	driver.label.text = g.service.TOWNS[town]+"    /    Relief coach"
 	driver.report.text = "Paused    •    "+["Foundry red","Orchard green","River blue"][town]
 	g.camera.near = saved.near
@@ -461,7 +510,15 @@ func look(index: int):
 	else:
 		driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if whole and partners:
+		if relief_base>=0:
+			var name: String = g.service.TOWNS[relief_base]+" relief coach"
+			if whole:
+				driver.label.text = name+"    /    Choose 1, 2, 3 to hear the story"
+				driver.report.text = "Triple local" if destinations.count(relief_base)==3 else "One home, two to "+g.service.TOWNS[destinations[0] if destinations[0]!=relief_base else destinations[1]]
+			else:
+				driver.label.text = exchange[index]
+				driver.report.text = name+("    •    Next %d"%(index+2) if index<2 else "")
+		elif whole and partners:
 			driver.label.text = Pass.title(g.service.council)+"    /    Choose %d then %d to hear the conversation."%[pair[0]+1,pair[1]+1]
 		elif partners and index in pair:
 			driver.label.text = Pass.TALK[partners[0]][partners[1]][pair.find(index)]

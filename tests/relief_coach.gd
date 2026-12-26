@@ -41,6 +41,69 @@ func survey_relief():
 	print("First crew changes ",changed," of 576 outings, shorter ",improved," of 1728, range ",trips.min()," to ",trips.max())
 	assert(changed>0 and improved>0)
 
+func check_local(c):
+	for base in 3:
+		var railway = c.get_script().new()
+		railway.built = [0,1,2,0,1,2,0,1,2]
+		railway.winter.supplied = [base]
+		var o = railway.outings
+		o.prepare(railway,base,o.RELIEF)
+		o.at = [5,5,5]
+		for row in 3: o.stops[6*row+5] = base
+		o.arrive(railway,base,[])
+		assert(o.host<0 and o.relief_base==base and o.relief_stops==[base,base,base])
+		o.arrive(railway,base,[])
+		assert(o.relief_base<0 and not o.relief_stops)
+
+func ride():
+	var o = ui.s.council.outings
+	o.cards.wanted = 1
+	case_key(KEY_4)
+	var cab = game.driver
+	for i in 500:
+		if not cab.junction: break
+		game._process(.03)
+	var pos: float = cab.metres
+	var far: float = game.camera.far
+	case_key(KEY_P)
+	var view = cab.spring_view
+	assert(o.relief_base==1 and view.destinations==[1,0,0] and view.writer==0)
+	assert(view.get_child_count()==4 and game.cars[2].lender==1 and game.coach_panels.lender==1)
+	case_key(KEY_M)
+	assert(view.letter)
+	case_key(KEY_L)
+	assert(not view.letter and view.chosen==-2 and game.camera.far==far)
+	await capture("spring-loan")
+	case_key(KEY_L)
+	assert(view.chosen==-1 and "Cottonwood" in cab.label.text)
+	await capture("spring-relief")
+	if render and "--profile" in OS.get_cmdline_user_args():
+		assert(game.camera.far==3.5)
+		var quality: int = game.quality
+		for tier in 3:
+			game.quality = tier
+			game.configure()
+			var counts := []
+			for depth in [far,3.5]:
+				game.camera.far = depth
+				for frame in 3: await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png("build/relief-depth-%d-%d.png"%[tier,counts.size()])
+				counts.append(Vector3i(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)))
+			print("Coach tier ",tier," visible calls / primitives / shadow calls ",counts[1]," saved ",counts[0]-counts[1])
+		game.quality = quality
+		game.configure()
+	for i in 3:
+		case_key(KEY_1+i)
+		assert(view.chosen==i and cab.label.text==view.RELIEF_TALK[1][0][i])
+		for tick in 10: game._process(.04)
+		if i==1: await capture("spring-reply")
+	case_key(KEY_P)
+	assert(not cab.spring_view and cab.metres==pos and game.camera.far==far)
+	for tick in 1800:
+		game._process(.06)
+		if not game.driver and not game.moving: break
+	assert(not game.driver and not game.moving and game.cars[2].lender<0)
+
 func run():
 	if "--survey" in OS.get_cmdline_user_args():
 		survey_relief()
@@ -63,6 +126,7 @@ func run():
 	var o = c.outings
 	var w = c.winter
 	assert(o.RELIEF not in o.coach_options(c))
+	check_local(c)
 	var preview: Array = w.relief_targets(c)
 	assert(not w.supplied and o.host<0)
 	ui.open("winter")
@@ -92,7 +156,7 @@ func run():
 	buttons[3*o.coach_options(c).find(o.RELIEF)].pressed.emit()
 	assert(o.host==0 and o.charter==o.RELIEF and o.target==preview[1][0])
 	await shot("relief-outing")
-	ui.close()
+	await ride()
 	var target: int = o.target
 	while o.host>=0:
 		dispatch(s,o.suggest(c))

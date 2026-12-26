@@ -455,6 +455,7 @@ func launch():
 		var name := "Passengers"
 		if not s.council.coach.aboard:
 			if s.council.outings.writer>=0: name = "Postcard"
+			elif s.council.outings.relief_base>=0: name = "Relief coach"
 			elif s.council.outings.bench_town>=0: name = "Ruby bench"
 			elif s.council.outings.pass_pair: name = s.council.outings.Pass.title(s.council)
 		add_key("P    "+name,visit_spring)

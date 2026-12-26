@@ -922,10 +922,12 @@ func fit_backdrop():
 		and focus.is_equal_approx(homework[2].aim()) and is_equal_approx(distance,1.02)
 		and is_equal_approx(pitch,.124) and absf(angle_difference(yaw,homework[2].rotation.y+.135))<.00001
 		and is_equal_approx(get_viewport().get_visible_rect().size.aspect(),16./9.))
-	# A tour portrait fills the view with the coach side. Keep the
-	# valley on curves with a raised camera and for wide screens.
-	if coach_shot==1 and driver and driver.spring_view and driver.spring_view.tour:
-		short_view = (distance<=1.3 and follow and is_equal_approx(yaw,.08)
+	# The carriage side fills the frame at the passenger windows.
+	# Leave shifted postcards, high curves and wide screens uncropped.
+	if coach_shot==1 and driver and driver.spring_view:
+		var visit = driver.spring_view
+		var fixed_windows: bool = visit.seats and not visit.letter and not visit.road and absf(visit.center)<=.571
+		short_view = (fixed_windows and distance<=1.511 and follow and is_equal_approx(yaw,.08)
 			and is_equal_approx(pitch,.043) and absf(camera.position.y-focus.y)<.09
 			and get_viewport().get_visible_rect().size.aspect()<=16./9.+.00001)
 	if short_view and not valley_far and camera.far>3.5:
@@ -1764,6 +1766,8 @@ func paint_coach():
 		coach_brakes.queue_free()
 		coach_brakes = null
 	var lender: int = service.council.coach.lender if moving else -1
+	if moving and not service.council.coach.aboard and service.council.outings.relief_base>=0:
+		lender = service.council.outings.relief_base
 	cars[2].lend(lender)
 	var places := 0
 	for town in 3:

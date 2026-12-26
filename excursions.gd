@@ -39,6 +39,8 @@ var roster := []
 var post_card := -1
 var writer := -1
 # The last departure can end the outing before the driver opens the coach.
+var relief_base := -1
+var relief_stops := []
 var bench_town := -1
 var bench_seats := []
 # -1 is ordinary service, 0–2 reserve a ruby bench for a town,
@@ -373,6 +375,8 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 
 func clear_coach():
 	express_ride = -1
+	relief_base = -1
+	relief_stops = []
 	post_card = -1
 	writer = -1
 	pass_pair = []
@@ -387,12 +391,14 @@ func arrive(c,line: int,notes: Array):
 	var seats := riders(c,at,line)
 	if not seats: return
 	hint = -1
+	if charter==RELIEF and seats.size()==3: relief_base = c.winter.supplied.front()
 	for row in seats:
 		var site: int = row*3+at[row]/2
 		var city: int = c.built[site]
 		boarded.append(city)
 		roster.append([city,c.built.slice(0,site).count(city)])
 		var town: int = stops[6*row+at[row]]
+		if relief_base>=0: relief_stops.append(town)
 		if ruby() and town==charter:
 			bench_seats.append(roster.size()-1)
 		if (charter in ROADS or (line==charter and works==3 and charter>=3)) and not c.MASK[line]&(1<<town):
@@ -411,8 +417,8 @@ func arrive(c,line: int,notes: Array):
 	else: bench_seats.clear()
 	if ruby() and seats.size()==3:
 		notes.append("The "+c.NAMES[charter]+" ruby bench brought all three groups aboard.")
-	if charter==RELIEF and seats.size()==3:
-		notes.append(c.NAMES[c.winter.supplied.front()]+" relief coach    •    All three groups aboard")
+	if relief_base>=0:
+		notes.append(c.NAMES[relief_base]+" relief coach    •    All three groups aboard")
 	if charter==Pass.ID:
 		pass_pair = Pass.pair(c,at,seats)
 		if pass_pair:
@@ -604,7 +610,9 @@ func page(ui):
 			var line := j*3+k
 			var seats := riders(c,at,line)
 			var text: String = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+(names(at,seats) if seats else "No riders")
-			if seats.size()==3: text = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+("\nRuby bench    •    All three groups" if ruby() else "\nAll three groups")
+			if seats.size()==3:
+				var extra := "Ruby bench    •    " if ruby() else "Relief coach    •    " if charter==RELIEF else ""
+				text = "Drive "+c.NAMES[line]+"    ·    "+str(line+1)+"\n"+extra+"All three groups"
 			if charter==Pass.ID and Pass.pair(c,at,seats):
 				text = c.NAMES[line]+"    ·    "+str(line+1)+"\n"+Pass.title(c)+("    •    All three groups" if seats.size()==3 else "    •    Pair")
 			if charter>=3 and line==charter and works==3 and seats:
