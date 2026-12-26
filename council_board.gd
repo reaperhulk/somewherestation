@@ -168,7 +168,13 @@ func page(ui):
 			var offer := "Neighbours’ offers"
 			if who>=0: offer += "    •    Ready with "+bids.name_of(c,who)
 			ui.button(ledger,offer,bids.begin.bind(ui),ui.RED if who>=0 else ui.GREEN)
-	ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
+	if c.Contract.available(s):
+		var back := HBoxContainer.new()
+		ui.sheet.add_child(back)
+		var title := "Supply contract" if not c.contract else ("Move contract" if c.Contract.can_sign(c) else "View contract")
+		ui.button(back,"G    "+title,ui.open.bind("supply_contract"),ui.RED if c.Contract.can_sign(c) else ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ui.button(back,"Back to the railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else: ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
 
 func inspect_flag(ui,index: int):
 	var g = ui.game
@@ -258,7 +264,7 @@ func line_button(ui,row,line: int):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
-	if c.contract and c.built.size()<9 and line==Early.SPECIAL[c.home]:
+	if c.contract and c.built.size()<9 and line==c.Contract.line_for(c.Contract.supplier(c)):
 		b.tooltip_text += "\nContract    "+preload("res://home_contract.gd").reward(c)
 		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+"  ✓")
 	var transfer: String = c.plans.tip(c,line)

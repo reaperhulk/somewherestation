@@ -1,20 +1,26 @@
 extends "res://tests/early_services.gd"
 
-func drive(choice: int,win: bool):
+func drive(choice: int,win: bool,offer := -1):
 	var s = ui.s
 	var c = s.council
 	var town: int = c.home
-	var line: int = preload("res://early_services.gd").SPECIAL[town]
-	var unit: int = (town+2)%3
+	var unit: int = (town+(1 if offer==1 else 2))%3
+	var line: int = c.Contract.line_for(unit)
+	var old: bool = c.contract
+	var previous: int = c.contract_source
+	var label := "trade" if offer<0 else ("switch" if old else "supply")
 	ui.open("council")
-	if win: await capture("trade-board-%d"%town)
-	case_key(KEY_1+line)
+	if offer>=0:
+		case_key(KEY_G)
+		assert(ui.page=="supply_contract")
+	if win and (offer<0 or town==0): await capture(label+"-board-%d"%town)
+	case_key(KEY_1+(line if offer<0 else offer))
 	var cab = game.driver
 	assert(cab)
 	for tick in 300:
 		if not cab.junction: break
 		game._process(.05)
-	assert(cab.trade and cab.selected==2)
+	assert(cab.trade and cab.trade.source==unit and cab.selected==2 and cab.booking.index<0)
 	var stock: Array = c.stock.duplicate()
 	var contract = cab.trade
 	var decided := false
@@ -27,7 +33,7 @@ func drive(choice: int,win: bool):
 			game._process(.1)
 			assert(is_equal_approx(time,game.journey))
 			if win:
-				await capture("trade-choice-%d"%town)
+				if offer<0 or town==0: await capture(label+"-choice-%d"%town)
 				await process_frame
 				await process_frame
 				assert(root.get_visible_rect().encloses(cab.get_global_rect()))
@@ -37,7 +43,7 @@ func drive(choice: int,win: bool):
 			var trial = cab.pilot
 			if not shot and trial.progress>.38:
 				shot = true
-				await capture("trade-drive-%d"%town)
+				if offer<0 or town==0: await capture(label+"-drive-%d"%town)
 				await process_frame
 				await process_frame
 				assert(root.get_visible_rect().encloses(cab.get_global_rect()))
@@ -54,12 +60,16 @@ func drive(choice: int,win: bool):
 		game._process(1./30.)
 	assert(decided and not game.driver)
 	finish(line)
-	if choice==0: stock[town] += 2
-	if win: stock[unit] += 4
+	if choice==0 and not old: stock[town] += 2
+	if win and not old: stock[unit] += 4
 	print("Trade ",town," choice ",choice," win ",win," expected ",stock," actual ",c.stock)
-	assert(c.stock==stock and c.contract==win)
+	assert(c.stock==stock and c.contract==(win or old))
 	var saved = reload_game(s).council
-	assert(saved.contract==win and saved.stock==stock)
+	assert(saved.contract==(win or old) and saved.stock==stock)
+	if offer>=0:
+		assert(saved.contract_source==(unit if win else previous))
+		assert(saved.contract_round==c.contract_round and saved.letters.choices==[[],[],[]])
+		return
 	if win:
 		assert(shot and "until work nine" in str(s.register.entries[0].notes))
 		var regular = reload_game(s).council
@@ -94,7 +104,7 @@ func compare_contracts():
 				for actual in 6:
 					c.contract = false
 					var regular: Array = c.yield_for(actual)
-					if i<9 and actual==line: regular[(town+2)%3] += 1
+					if i<9 and actual==line: regular[(town+2)%3] += 1+mini(2,c.built.count((town+2)%3)/2)
 					c.contract = true
 					assert(c.yield_for(actual)==regular)
 					count += 1

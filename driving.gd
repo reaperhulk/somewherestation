@@ -19,6 +19,7 @@ var relay_panel
 var trial
 var pilot
 var trade
+var supply_town := -1
 var pilot_line := -1
 var brake_test := -1
 var warrant := -1
@@ -327,8 +328,10 @@ func launch():
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
-	if early and selected==2 and not automatic and actual==preload("res://early_services.gd").SPECIAL[council.home]:
-		trade = preload("res://home_contract.gd").new()
+	if early: supply_town = council.Contract.unit(council.home)
+	if supply_town>=0 and selected==2 and not automatic and actual==council.Contract.line_for(supply_town):
+		trade = council.Contract.new()
+		trade.source = supply_town
 	if clerk_trip and actual!=clerk_trip[3]: clerk_trip.clear()
 	if actual in range(3,6) and fittings&(1<<(actual-3)):
 		return_brakes = true
@@ -346,7 +349,7 @@ func launch():
 		buttons.get_parent().add_child(express)
 		buttons.get_parent().move_child(express,1)
 		offset_top = -210
-	elif selected==2: booking.offer(self)
+	elif selected==2 and not trade: booking.offer(self)
 	target = line.stop if line else game.path.get_baked_length()
 	game.desk.controls.hide()
 	scale_line.show()
@@ -986,7 +989,7 @@ func advance(delta: float) -> float:
 			return end
 		finish()
 		game.stop_report = "Smooth stop    +$%d"%tip if second_leg and bonus else result
-		if trade and trade.accepted: game.stop_report = bonus if bonus else "Trade missed    •    Try the starred train again"
+		if trade and trade.accepted: game.stop_report = bonus if bonus else ("Trade missed    •    Retry in Council → Supply contract" if s.celebrated else "Trade missed    •    Try the starred train again")
 		if express: game.stop_report = bonus if bonus else express.retry()
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()

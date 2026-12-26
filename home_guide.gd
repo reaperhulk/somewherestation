@@ -113,6 +113,7 @@ func trial(s):
 		c.stock = s.council.stock.duplicate()
 		c.charge = s.council.charge
 		c.contract = s.council.contract
+		c.contract_source = s.council.contract_source
 	return c
 
 func rehearsal(s):

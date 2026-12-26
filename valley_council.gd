@@ -52,7 +52,10 @@ var troupe := preload("res://traveling_company.gd").new()
 var letters := preload("res://platform_letters.gd").new()
 var plans := preload("res://town_plans.gd").new()
 var home := -1
+const Contract = preload("res://home_contract.gd")
 var contract := false
+var contract_source := -1
+var contract_round := 0
 var stock := [0,0,0]
 var built := []
 var charge := 0
@@ -166,8 +169,9 @@ func yield_for(line: int,early := false) -> Array:
 	if line>=3:
 		var links := orders.bonus(self,line)
 		for i in 3: cargo[i] += links[i]
-	if contract and built.size()<9 and line==preload("res://early_services.gd").SPECIAL[home]:
-		cargo[preload("res://home_contract.gd").unit(home)] += 1
+	if contract and built.size()<9 and line==Contract.line_for(Contract.supplier(self)):
+		var source := Contract.supplier(self)
+		cargo[source] += Contract.rate(self,source)
 	var mask: int = MASK[line]
 	var single := line<3
 	for i in 3:

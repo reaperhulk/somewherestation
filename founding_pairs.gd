@@ -23,6 +23,7 @@ func compare(s,home: int):
 		var trial = s.council.get_script().new()
 		trial.home = home
 		trial.contract = home==s.council.home and s.council.contract
+		trial.contract_source = s.council.contract_source
 		trial.built = [(home+1+i/2)%3,(home+1+i%2)%3]
 		trial.first.assign(trial,home)
 		for line in trains: trial.arrive(s,trial.LINES[line],[])

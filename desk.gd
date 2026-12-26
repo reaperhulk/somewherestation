@@ -1011,6 +1011,7 @@ func open(which: String):
 		"autumn_mail": s.council.mail.page(self)
 		"meter_forecast": s.council.water.meter_page(self)
 		"water_trains": s.council.water.page(self)
+		"supply_contract": s.council.Contract.page(self)
 		"first_work": s.council.first.page(self)
 		"sunday_book": preload("res://sunday_book.gd").page(self)
 		"market_story": game.headgate.toys.page(self)

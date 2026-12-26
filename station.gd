@@ -2342,6 +2342,13 @@ func _unhandled_input(event):
 			if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X,KEY_T]:
 				desk.chapter.board.guide.edit(desk,event.keycode)
 				return
+		if desk.page=="supply_contract" and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode in [KEY_ESCAPE,KEY_G]: desk.open("council")
+			elif event.keycode in [KEY_1,KEY_2]: service.council.Contract.drive(desk,event.keycode-KEY_1)
+			return
+		if desk.page=="council" and event.keycode==KEY_G and not event.alt_pressed and not event.is_command_or_control_pressed() and service.council.Contract.available(service):
+			desk.open("supply_contract")
+			return
 		if desk.page=="council" and desk.chapter.board.Early.active(service) and event.keycode==KEY_P and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			desk.chapter.board.guide.replan(desk)
 			return
