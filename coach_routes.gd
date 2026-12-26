@@ -52,6 +52,16 @@ func solve(c,w,start: Array) -> Array:
 	var capacity := PackedByteArray()
 	for edge in 16: capacity.append(8*w.seats(c,edge/4,edge%4))
 	var loan: int = 8*w.relief_seats(c) if double else 0
+	# Only two possible directions and eight passenger groups. Resolve
+	# the stops and seat priority once, outside the search loop.
+	var ways := 2 if w.fleet>=6 else 1
+	var next_stop := PackedByteArray()
+	var seated := PackedByteArray()
+	if bus:
+		next_stop.resize(8)
+		for town in w.shuttle.route:
+			for direction in ways: next_stop[4*direction+town] = w.shuttle.other(town,direction==1)
+		for mask in 8: seated.append(w.shuttle.pick(mask))
 	if queue.is_empty():
 		queue.resize(LIMIT)
 		previous.resize(LIMIT)
@@ -67,35 +77,38 @@ func solve(c,w,start: Array) -> Array:
 		var a := tickets[(node>>4)&7]
 		var b := tickets[8+((node>>7)&7)]
 		var d := tickets[16+(node>>10)]
-		var boarded := 0
-		if bus:
-			var from := (node>>2)&3
-			var end: int = w.shuttle.other(from)
-			var run := 4*from+end
-			boarded = w.shuttle.pick(int(a==run)+2*int(b==run)+4*int(d==run))
-			var ride: PackedInt32Array = groups[24+boarded]
-			node = ((node&~12)|(end<<2))+ride[0]
-		for coach in (2 if double else 1):
-			var shift := coach*2
-			var origin := (node>>shift)&3
-			var parked := node&~(3<<shift)
-			for to in 4:
-				if to==origin: continue
-				var edge := 4*origin+to
-				var mask := int(a==edge)+2*int(b==edge)+4*int(d==edge)
-				mask &= ~boarded
-				var moves: PackedInt32Array = groups[(loan if coach else capacity[edge])+mask]
-				var moved := parked|(to<<shift)
-				for offset in moves.size():
-					var after := moved+moves[offset]
-					if previous[after]>=0: continue
-					previous[after] = queue[head-1]
-					action[after] = to+4*offset+16*coach
-					if after&~15==goal:
-						remember(first,after)
-						return hints[first]
-					queue[tail] = after
-					tail += 1
+		var original := node
+		for direction in ways:
+			node = original
+			var boarded := 0
+			if bus:
+				var from := (node>>2)&3
+				var end := next_stop[4*direction+from]
+				var run := 4*from+end
+				boarded = seated[int(a==run)+2*int(b==run)+4*int(d==run)]
+				var ride: PackedInt32Array = groups[24+boarded]
+				node = ((node&~12)|(end<<2))+ride[0]
+			for coach in (2 if double else 1):
+				var shift := coach*2
+				var origin := (node>>shift)&3
+				var parked := node&~(3<<shift)
+				for to in 4:
+					if to==origin: continue
+					var edge := 4*origin+to
+					var mask := int(a==edge)+2*int(b==edge)+4*int(d==edge)
+					mask &= ~boarded
+					var moves: PackedInt32Array = groups[(loan if coach else capacity[edge])+mask]
+					var moved := parked|(to<<shift)
+					for offset in moves.size():
+						var after := moved+moves[offset]
+						if previous[after]>=0: continue
+						previous[after] = queue[head-1]
+						action[after] = to+4*offset+16*coach+32*direction
+						if after&~15==goal:
+							remember(first,after)
+							return hints[first]
+						queue[tail] = after
+						tail += 1
 	return []
 
 # Every suffix of a shortest path is itself shortest. Keep only the

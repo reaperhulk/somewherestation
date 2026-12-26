@@ -2435,11 +2435,11 @@ func _unhandled_input(event):
 		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W,KEY_P,KEY_Z,KEY_X,KEY_C,KEY_D,KEY_G,KEY_B,KEY_S,KEY_F]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.markets.key(desk,event.keycode)
 			return
-		if desk.page=="garden_shuttle" and not event.alt_pressed:
-			if event.keycode in [KEY_ESCAPE,KEY_G]: desk.open("last_coach")
-			elif event.keycode-KEY_0 in range(4): service.council.coach.shuttle.choose(desk,event.keycode-KEY_0)
+		if desk.page in ["garden_shuttle","brigade_coach"] and not event.alt_pressed and not event.is_command_or_control_pressed():
+			if event.keycode in [KEY_ESCAPE,KEY_G,KEY_B]: desk.open("last_coach")
+			elif event.keycode-KEY_0 in range(4): service.council.coach.shuttle.choose(desk,event.keycode-KEY_0,desk.page=="brigade_coach")
 			return
-		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_G,KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_B,KEY_G,KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.coach.key(desk,event.keycode)
 			return
 		if desk.page=="midnight_wire" and event.keycode==KEY_L and not event.alt_pressed:

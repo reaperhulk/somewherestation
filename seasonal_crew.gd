@@ -158,7 +158,7 @@ func next_leg(ui):
 	elif duty==Duty.COACH:
 		var w = c.coach
 		var riders: String = w.riders(w.choices(c,w.state)[step])
-		caption = ("Relief" if step>=16 else "Main")+"    •    "+riders+" → "+w.STOPS[step%4]
+		caption = ("Relief" if step&16 else "Main")+"    •    "+riders+" → "+w.STOPS[step%4]
 	else: caption = c.NAMES[step]
 	banner.text = "%d/%d    %s    •    3×    /    Esc   Stop after this trip"%[departures,total,caption]
 	if duty in [Duty.TOUR,Duty.SPRING]: banner.text = "%d/%d   %s   •   3×   /   Esc   Stop at depot"%[departures,total,caption]

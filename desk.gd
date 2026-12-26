@@ -1038,6 +1038,7 @@ func open(which: String):
 		"founders_week": s.council.markets.week.page(self)
 		"school_routes": s.council.markets.comparison.page(self)
 		"market_days": s.council.markets.page(self)
+		"brigade_coach": s.council.coach.shuttle.page(self,true)
 		"garden_shuttle": s.council.coach.shuttle.page(self)
 		"last_coach": s.council.coach.page(self)
 		"garden_letters": s.council.ditch.letters(self)

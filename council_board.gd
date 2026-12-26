@@ -419,7 +419,7 @@ func sync(ui):
 						if c.coach.plan.steps:
 							var step: int = c.coach.plan.steps.front()
 							h.keys = [-16,-14]
-							captions = ["Drive "+("relief" if step>=16 else "main")+" coach\n"+c.coach.STOPS[c.coach.origin_for(step)]+" to "+c.coach.STOPS[step%4],"Review coach plan\n%d planned"%c.coach.plan.steps.size()]
+							captions = ["Drive "+("relief" if step&16 else "main")+" coach\n"+c.coach.STOPS[c.coach.origin_for(step)]+" to "+c.coach.STOPS[step%4],"Review coach plan\n%d planned"%c.coach.plan.steps.size()]
 			elif c.mail.delivered.size()==3 and c.mail.job<0 and c.water.job<0 and outing.count()<3:
 				h.keys = [-6,-1]
 				ui.left.text = "Spring excursions    /    %d of 3"%outing.count()

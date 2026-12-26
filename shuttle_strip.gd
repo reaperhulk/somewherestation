@@ -9,6 +9,7 @@ var cab
 var start: String
 var finish: String
 var passengers := ""
+var service := "Garden shuttle"
 var paint: Color
 var reversed: bool
 var last := -1
@@ -20,6 +21,7 @@ func board(driver,w):
 	box.bg_color = Color("102628f5")
 	box.set_corner_radius_all(9)
 	var leg: Array = w.shuttle.leg
+	if w.fleet>=6: service = "Volunteer brigade"
 	start = w.STOPS[leg[0]]
 	finish = w.STOPS[leg[1]]
 	passengers = leg[2]
@@ -39,7 +41,7 @@ func update_position():
 func _draw():
 	var font := ThemeDB.fallback_font
 	draw_style_box(box,Rect2(0,0,552,83))
-	draw_string(font,Vector2(16,26),"Garden shuttle    /    "+passengers,HORIZONTAL_ALIGNMENT_CENTER,520,17,CREAM)
+	draw_string(font,Vector2(16,26),service+"    /    "+passengers,HORIZONTAL_ALIGNMENT_CENTER,520,17,CREAM)
 	draw_string(font,Vector2(4,61),finish if reversed else start,HORIZONTAL_ALIGNMENT_CENTER,130,16,CREAM)
 	draw_string(font,Vector2(418,61),start if reversed else finish,HORIZONTAL_ALIGNMENT_CENTER,130,16,CREAM)
 	draw_line(Vector2(136,69),Vector2(416,69),BRASS,2)

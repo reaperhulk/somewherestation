@@ -326,7 +326,7 @@ func fire_page(ui):
 	ui.heading("Volunteer brigade    /    %d of 3 drills"%(3-drills.count(0)))
 	ui.copy(NAMES[c.winter.supplied.front()]+" received the first winter freight and kept the hose wagon. Every full transfer must start or end there. The meter and pump can take other routes.")
 	ui.label(ui.sheet,"Meter at "+NAMES[served[0]]+"    •    "+promise(c.built),16,ui.GREEN,true)
-	ui.copy("Each drill earns $2 extra per freight booking in its town, or $3 for gold. Repeat any drill to improve your time.")
+	ui.copy("Each drill unlocks a volunteer coach in Last coach (B) and earns $2 extra on local freight, or $3 for gold.")
 	for i in 3:
 		ui.copy(LETTERS[i+3] if drills[i] else REQUESTS[i+3])
 		var title: String = "%d    "%(i+1)+NAMES[i]+"    /    "+JOBS[i+3]

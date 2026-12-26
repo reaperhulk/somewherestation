@@ -33,7 +33,7 @@ func complete(c) -> bool:
 func revise(ui,keep: int):
 	if keep<0 or keep>steps.size(): return
 	var w = ui.s.council.coach
-	if keep<steps.size(): w.current = 4 if steps[keep]>=16 else 0
+	if keep<steps.size(): w.orient(steps[keep])
 	steps.resize(keep)
 	w.hint = -1
 	ui.game.store_progress()
@@ -61,11 +61,11 @@ func key(ui,code: int):
 			if w.home(at) or steps.size()>=LIMIT: return
 			if code==KEY_H:
 				w.hint = w.solve(c,at)[1]
-				w.current = 4 if w.hint>=16 else 0
+				w.orient(w.hint)
 				ui.open("last_coach")
 				return
 			var options := {}
-			w.add_choices(c,at,w.current,options)
+			w.add_choices(c,at,w.current,options,w.shuttle.reverse)
 			var i := code-KEY_1
 			if i not in range(options.size()): return
 			steps.append(options.keys()[i])
@@ -78,12 +78,13 @@ func ticket_rows(ui,path: Array):
 		if i%6==0:
 			row = HBoxContainer.new()
 			ui.sheet.add_child(row)
-		var relief: bool = steps[i]>=16
+		var relief := bool(steps[i]&16)
+		var back := bool(steps[i]&w.REVERSE)
 		var origin: int = path[i][4 if relief else 0]
 		var to: int = steps[i]%4
 		var title := "%d  %s"%[i+1,["Bluff","Cotton","Bend","Depot"][to]]
 		var initials := ""
-		var bus: int = w.shuttle.boarding(w.ROUTES[w.job],path[i]) if w.fleet>=3 else 0
+		var bus: int = w.shuttle.boarding(w.ROUTES[w.job],path[i],back) if w.fleet>=3 else 0
 		var extra := ""
 		for person in 3:
 			if bus&(1<<person): extra += w.GUESTS[person].left(1)
@@ -98,7 +99,7 @@ func ticket_rows(ui,path: Array):
 			box.content_margin_top = 2
 			box.content_margin_bottom = 2
 		b.add_theme_font_size_override("font_size",14)
-		b.tooltip_text = name+"    /    "+w.STOPS[origin]+" → "+w.STOPS[to]+"\n"+w.riders(path[i+1],path[i])+("\n"+w.shuttle.describe(w,path[i]) if w.fleet>=3 else "")+"\nUndo from here"
+		b.tooltip_text = name+"    /    "+w.STOPS[origin]+" → "+w.STOPS[to]+"\n"+w.riders(path[i+1],path[i])+("\n"+w.shuttle.describe(w,path[i],back) if w.fleet>=3 else "")+"\nUndo from here"
 
 func page(ui):
 	ui.sheet.add_theme_constant_override("separation",4)
@@ -112,6 +113,7 @@ func page(ui):
 	ui.label(ui.sheet,"%d run    +    %d planned    +    %d to go    /    Best finish %d    •    Gold in %d"%[w.history.size(),steps.size(),left,total,w.par],17,ui.RED if total>w.par else ui.GREEN,true)
 	if not left: ui.copy("Everyone gets home. Drive one leg or run the plan at 3×. Esc stops the crew after the current trip.")
 	elif full: ui.copy("The sheet is full. Drive a train or click a ticket to undo from there.")
+	elif w.fleet>=6: ui.copy("Initials show train / brigade. B switches the brigade’s next stop. Click a ticket to undo.")
 	elif w.fleet>=3: ui.copy("Ticket initials show train / shuttle. Each trip reverses the shuttle. Click a ticket to undo from there.")
 	else: ui.copy("Choose trips below. Tickets list the coach and riders’ initials. Click a ticket to undo from there.")
 	ticket_rows(ui,path)
@@ -123,7 +125,7 @@ func page(ui):
 		ui.button(row,"Z    Undo",key.bind(ui,KEY_Z),ui.INK)
 		ui.button(row,"X    Clear",key.bind(ui,KEY_X),ui.INK)
 		var first: int = steps.front()
-		var caption := "D    Drive first    /    "+("Relief" if first>=16 else "Main")+" → "+str(w.STOPS[first%4])
+		var caption := "D    Drive first    /    "+("Relief" if first&16 else "Main")+" → "+str(w.STOPS[first%4])
 		var drive = ui.button(row,caption,key.bind(ui,KEY_D),ui.RED)
 		drive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if not left or full: drive.name = "CoachHint"

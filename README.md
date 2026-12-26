@@ -716,6 +716,20 @@ Press **D** to drive the first trip. If you change the points and run a differen
 
 Run `godot --headless -s tests/coach_plan.gd -- --integration` to test editing, changes at the junction, manual driving, pausing a crew, resuming a saved plan and earning gold.
 
+#### Volunteer coaches
+
+Press **B** on the Last coach board before starting an evening. Every [summer brigade drill](#volunteer-brigade) lends its town’s coach for all six evenings. A [locked service](docs/brigade-locked.jpg) tells you which drill to finish. Press **1–3** to select a crew, **0** for the train alone or **Esc** to leave the fleet unchanged. Each crew has [separate gold records](docs/brigade-earned.jpg).
+
+The coach starts in the drill town. Its three stops are that town, the depot and the first winter freight town. If the drill town received the first shipment, it serves the second winter town instead of visiting the same stop twice. Three works in the lending town give it two seats. With fewer works it has one.
+
+[Compare the crews](docs/brigade-timetable.jpg) by evening. On the pictured railway, Red Bluff and Cottonwood each take 36 departures across six evenings. Cottonwood can finish School supper in three trips while Red Bluff needs five. On The foundry bell, Red Bluff needs four and Cottonwood six.
+
+Before **each** departure, [press B to switch](docs/brigade-switch.jpg) between the two stops the volunteers can reach. You can see who would board in either direction. The volunteers pick up matching tickets first, in order from the top. Choose your train’s passengers and destination below. Both vehicles leave at once. A passenger can change vehicles on the next trip. Watch the [brigade crossing](docs/brigade-ride.jpg) while driving.
+
+In **P** planning, [each ticket](docs/brigade-plan.jpg) shows the train’s riders before the slash and the brigade’s after it. Hover for both routes. **H** suggests a pair of destinations. **Z** restores the direction of the last ticket you removed. Saved tickets keep their directions. Drive the first leg with **D** or send the [finished plan](docs/brigade-ready.jpg) with **C**.
+
+Run `godot --headless -s tests/brigade_coach.gd -- --integration --exhaustive`. Across 19 workplace distributions, six winter orders and six evenings, the lending town changed the shortest train count in 578 of 684 comparisons. Of 2,052 volunteer schedules, 1,914 took fewer departures than the train alone. The six evenings took 31–44 departures at gold pace.
+
 #### Garden shuttles
 
 A completed [Night garden](#night-gardens) lends a shuttle for any of the six evenings. Before starting, press **G** on the [Last coach board](docs/shuttle-board.jpg). [Compare the train counts](docs/shuttle-options.jpg) in evening order. **1–3** selects a shuttle, **0** returns to the train alone, and **Esc** keeps the current fleet. A [locked route](docs/shuttle-first.jpg) names the garden that will open it. Each fleet keeps separate records.
