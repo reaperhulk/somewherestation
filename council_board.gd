@@ -425,7 +425,13 @@ func sync(ui):
 		ui.instruction.text = "Click a bed or press Return for letters"
 		ui.left.text = c.NAMES[c.ditch.hub]+"    /    Headgate"
 		if ui.game.headgate.visitors.arms: ui.instruction.text = "Click a guest or bed    •    Return for letters"
-		if ui.game.at_visitors():
+		if ui.game.headgate.cabinet.selected>=0: ui.instruction.text = "Click the cabinet, a guest or a bed"
+		if ui.game.at_cabinet():
+			h.keys = [-14,-15]
+			captions = ["Last coach\nReturn to the timetable","Station garden\nVisit the flower beds"]
+			ui.left.text = "Keepsakes    /    %d of 6"%(6-c.coach.best.count(0))
+			ui.instruction.text = "Click a keepsake    •    1–6 or Return to read"
+		elif ui.game.at_visitors():
 			var guests = ui.game.headgate.visitors
 			ui.left.text = guests.PEOPLE[guests.focus]+"    /    "+c.NAMES[guests.focus]
 			ui.instruction.text = "Click a guest or press Return to read"
@@ -451,13 +457,14 @@ func sync(ui):
 		h.shunts[i].hide()
 		h.trains[i].get_parent().visible = i<captions.size()
 		if i<captions.size():
-			h.trains[i].text = "%d    "%(i+1)+captions[i]
+			h.trains[i].text = captions[i] if ui.game.at_cabinet() else "%d    "%(i+1)+captions[i]
 			h.trains[i].tooltip_text = captions[i]
 
 func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-15: ui.s.council.ditch.visit(ui)
 	elif line==-14: ui.open("last_coach")
 	elif line==-13: ui.open("acequia")
 	elif line==-12: joint.begin(ui)

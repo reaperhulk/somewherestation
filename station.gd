@@ -1311,8 +1311,11 @@ func build_night_office():
 func at_visitors() -> bool:
 	return headgate!=null and headgate.visitors.focus>=0 and focus.is_equal_approx(headgate.position+headgate.visitors.CENTRE)
 
+func at_cabinet() -> bool:
+	return headgate!=null and headgate.cabinet.selected>=0 and focus.is_equal_approx(headgate.position+headgate.cabinet.CENTER)
+
 func at_garden() -> bool:
-	return headgate!=null and not moving and not follow and distance<=14.5 and (focus.is_equal_approx(headgate.centre()) or focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) or at_visitors()) and service.council.finished()
+	return headgate!=null and not moving and not follow and distance<=14.5 and (focus.is_equal_approx(headgate.centre()) or focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) or at_visitors() or at_cabinet()) and service.council.finished()
 
 func at_night_office() -> bool:
 	return night_office!=null and not moving and not follow and distance<=7. and focus.is_equal_approx(night_office.to_global(night_office.TARGET)) and service.council.finished()
@@ -1676,10 +1679,10 @@ func refresh():
 	if not moving and (transfer_car or service.council.yard.origin>=0):
 		stage_transfer(service.council.yard.origin)
 	var ditch = service.council.ditch
-	if not moving and ditch.hub>=0 and (not headgate or not headgate.matches(ditch)):
+	if not moving and ditch.hub>=0 and (not headgate or not headgate.matches(ditch,service.council.coach)):
 		if headgate: headgate.free()
 		headgate = preload("res://headgate.gd").new()
-		headgate.build(ditch)
+		headgate.build(ditch,service.council.coach)
 		add_child(headgate)
 	if not moving and service.council.midnight.visits:
 		if not wire_lamps:
@@ -2027,6 +2030,8 @@ func _unhandled_input(event):
 		desk.logbook.page_key(event.keycode)
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		if desk.page=="" and at_garden():
+			if headgate.cabinet.selected>=0 and not at_visitors() and headgate.cabinet.click(desk,event): return
+			if at_cabinet(): return
 			var down: Vector2 = headgate.pressed
 			headgate.pressed = Vector2.INF
 			var town: int = headgate.bed(camera,event.position)
@@ -2098,6 +2103,17 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="keepsakes" or (desk.page=="" and at_garden() and at_cabinet()):
+				var cabinet = headgate.cabinet
+				if event.keycode in range(KEY_1,KEY_7):
+					cabinet.read_entry(desk,event.keycode-KEY_1)
+					return
+				if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+					cabinet.turn(desk,-1 if event.keycode==KEY_LEFT else 1)
+					return
+				if event.keycode==KEY_ESCAPE and desk.page=="keepsakes":
+					cabinet.visit(desk)
+					return
 			if desk.page=="council" and service.council.finished() and event.keycode in range(KEY_1,KEY_7):
 				var index := int(event.keycode-KEY_1)
 				const Year = preload("res://railway_year.gd")
@@ -2215,7 +2231,8 @@ func _unhandled_input(event):
 					if event.keycode-KEY_1<shelf_room.shelf.size(): shelf_room.read_book(desk,event.keycode-KEY_1)
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and desk.page=="" and (at_night_office() or at_garden()):
-			if at_garden(): service.council.ditch.read_bed(desk,headgate.visitors.focus if at_visitors() else service.council.ditch.hub)
+			if at_cabinet(): headgate.cabinet.read_entry(desk,headgate.cabinet.selected)
+			elif at_garden(): service.council.ditch.read_bed(desk,headgate.visitors.focus if at_visitors() else service.council.ditch.hub)
 			else: desk.open("autumn_mail")
 			return
 		if event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.alt_pressed and not event.shift_pressed and order_at_site():

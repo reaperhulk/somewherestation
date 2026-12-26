@@ -261,6 +261,12 @@ Look for a different miniature on each evening’s sill, from schoolbooks and a 
 
 Press **H** to highlight a shortest next move from your current position, then **Return** to drive it. There is no time limit. Finishing each evening raises passenger fares by $1 permanently, up to $6 total. Replay to beat your train count. Restarting or abandoning an evening keeps your records.
 
+Your first completed evening puts a [wooden keepsake cabinet](docs/case-garden.jpg) beside the headgate. Each of the [six spaces](docs/case-full.jpg) holds that evening’s carving once everyone gets home. Match your railway’s shortest route to add a brass star. Replaying an evening keeps your best result. Existing saves fill the shelves from their records.
+
+Click the cabinet in the station garden or choose **Keepsake cabinet** on the Last coach board. Click a carving or press **1–6** to [read the three travellers’ accounts](docs/case-lantern.jpg). **←** and **→** skip empty spaces. **Esc** returns to the shelves and **Return** reopens the selected story. Reading the stories leaves an evening in progress untouched.
+
+Run `godot --headless -s tests/garden_case.gd -- --integration` to check the collection, saved records, pointer targets and keyboard controls. The cabinet shares the garden’s existing batches.
+
 Run `godot --headless -s tests/last_coach.gd -- --integration` on Linux. The solver checks six evenings across 63 combinations of town investment and winter express. Their shortest schedules total 47–56 trains per railway.
 
 ### The acequia
