@@ -9,6 +9,7 @@ const CREAM := "ffdf9d"
 const SLOT := Vector3(0,.71,.316)
 const TARGET := Vector3(0,.95,.17)
 const FRONT := AABB(Vector3(-.58,.12,.245),Vector3(1.16,1.58,.24))
+var letters := preload("res://post_replies.gd").new()
 var keys := preload("res://post_keys.gd").new()
 var host := -1
 var pressed := Vector2.INF

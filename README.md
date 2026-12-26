@@ -1271,6 +1271,12 @@ The first town you finish keeps the [night office](docs/mail-relay.jpg). On the 
 
 After your first delivery, use **Visit** on the Autumn mail sheet, or open the works ledger, visit the host town and click the **Night Post** booth. Look for it by the [Red Bluff foundry](docs/night-post-0-dusk.jpg), behind the [Cottonwood platform](docs/night-post-1-wide.jpg) by the [lamp](docs/night-post-1-dusk.jpg) or on [Silver Bend’s square](docs/night-post-services.jpg). In close-up, click the booth or press **Return** to reopen the relay. The three pigeonholes hold the replies in town order. A gold seal marks a shortest run.
 
+Click a reply or press **L** to lift it out past the telegraph keys. **1** or **L** turns to the next delivered letter, **2** puts it back and **Return** opens the mail jobs. Look for the [foundry anvil](docs/post-plate-reply0.jpg), [orchard blossom](docs/post-plate-reply1.jpg) and [Silver Bend wheel](docs/post-plate-reply2.jpg). The gold rim and gold emblem mark a shortest trip.
+
+The little arrows below the seal show the spring arrangements for that letter. Read from the signing town to its junction. On the night roster, green and blue pointing to red mean Cottonwood and Silver Bend could both sign at Red Bluff. The letter keeps those stops even if the freight crews move.
+
+Run `godot --resolution 1280x720 --audio-driver Dummy -s tests/post_replies.gd -- --integration --pictures` to compare the Cottonwood letter hidden and shown. It added one draw call and 468 primitives on each of Eco, Balanced and Ultra in Linux software Vulkan. Shadow calls stayed unchanged. The detail mesh exists only while inspecting a reply. These counts do not measure frame rates on Apple GPUs.
+
 Every crew earned through post riders installs a [telegraph key on the counter](docs/crew-counter.jpg). Click a key or press **K** to watch the lever tap its town call in American Morse. Listen for the downstroke and release. The long pause separates the letters. **1** repeats the call, **K** visits the next crew, **2** pulls back and **Return** opens the mail sheet.
 
 The enamel bases carry one bar for [Red Bluff (RB)](docs/crew-bluff.jpg), two for [Cottonwood (CW)](docs/crew-cottonwood.jpg) and three for [Silver Bend (SB)](docs/crew-silver.jpg). Read the three studs from back to front, one per watch. Dark means waiting, silver means lit and gold means a perfect arrival. Improving a lamp on replay also updates its stud.

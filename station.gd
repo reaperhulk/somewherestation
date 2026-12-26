@@ -1510,7 +1510,7 @@ func at_garden() -> bool:
 	return headgate!=null and not moving and not follow and distance<=17. and (focus.is_equal_approx(headgate.centre()) or focus.is_equal_approx(headgate.position+Vector3(0,.47,0)) or at_visitors() or at_cabinet() or at_toys()) and service.council.finished()
 
 func at_night_office() -> bool:
-	return night_office!=null and not moving and not follow and distance<=7. and (focus.is_equal_approx(night_office.to_global(night_office.TARGET)) or night_office.examining(self) or night_office.at_key(self)) and service.council.finished()
+	return night_office!=null and not moving and not follow and distance<=7. and (focus.is_equal_approx(night_office.to_global(night_office.TARGET)) or night_office.examining(self) or night_office.at_key(self) or night_office.letters.here(self)) and service.council.finished()
 
 func build_landmarks():
 	var order := MesaLine.itinerary(service.council.built)
@@ -2307,7 +2307,9 @@ func _unhandled_input(event):
 				elif point.distance_to(event.position)<5.:
 					var plate: int = night_office.plate_at(camera,event.position)
 					var key_index: int = night_office.keys.pick(night_office,camera,event.position)
+					var reply: int = night_office.letters.pick(night_office,camera,event.position)
 					if wide: service.council.mail.visit(desk)
+					elif reply>=0 and reply==night_office.letters.pick(night_office,camera,point): night_office.letters.show_letter(self,reply)
 					elif key_index>=0 and key_index==night_office.keys.pick(night_office,camera,point): night_office.keys.ring(self,key_index)
 					elif plate>=0 and night_office.plate_at(camera,point)==plate: night_office.inspect(self,plate)
 					else: desk.open("autumn_mail")
@@ -2883,6 +2885,9 @@ func _unhandled_input(event):
 			return
 		if event.keycode==KEY_K and desk.page=="" and not event.alt_pressed and not moving and post_portrait() and service.council.clocks.active>=0:
 			desk.open("keeper")
+			return
+		if event.keycode==KEY_L and desk.page=="" and not event.alt_pressed and not event.shift_pressed and not event.is_command_or_control_pressed() and at_night_office():
+			night_office.letters.cycle(self)
 			return
 		if event.keycode==KEY_K and desk.page=="" and not event.alt_pressed and not event.is_command_or_control_pressed() and at_night_office() and night_office.keys.earned:
 			night_office.keys.ring(self,night_office.keys.next())
@@ -5085,6 +5090,9 @@ func update_view():
 		garden_hint = at_garden()
 		if not garden_hint and headgate: headgate.visitors.rest(headgate)
 		desk.chapter.sync()
+	if night_office and night_office.letters.current>=0 and not night_office.letters.here(self):
+		night_office.letters.put_away(night_office)
+		desk.chapter.sync()
 	if night_office and night_office.keys.current>=0 and not night_office.at_key(self):
 		night_office.keys.stop(night_office)
 		desk.chapter.sync()
@@ -5228,6 +5236,8 @@ func _process(delta):
 	for stop in cisterns:
 		if stop and stop.clock>0.: stop.advance(delta)
 	if exchange_clock and exchange_clock.turning>0.: exchange_clock.advance(delta)
+	if night_office and night_office.letters.current>=0 and night_office.letters.elapsed<.58:
+		night_office.letters.advance(delta)
 	if night_office and night_office.keys.wait>0.: night_office.keys.advance(self,delta)
 	if cream_cart and camera.position.distance_squared_to(Cart.CENTER)<144.: cream_cart.greet(delta)
 	if wildflowers and camera.position.distance_squared_to(Bank.CENTER)<324.:

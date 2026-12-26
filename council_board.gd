@@ -601,7 +601,14 @@ func sync(ui):
 		var m = c.mail
 		var booth = ui.game.night_office
 		if booth.keys.earned: ui.instruction.text = "Return   Mail    •    R   Plates    •    K   Crew keys"
-		if booth.keys.current>=0:
+		ui.instruction.text += "    •    L   Letters"
+		if booth.letters.current>=0:
+			var i: int = booth.letters.current
+			ui.instruction.text = booth.letters.caption()
+			ui.left.text = m.JOBS[i]+"    /    %d trains"%m.best[i]+("   ★" if m.gold[i] else "")
+			h.keys = [-30,-18]
+			captions = [("Next letter" if m.delivered.size()>1 else "Read again")+"    /    L\n"+m.NAMES[m.delivered[(m.delivered.find(i)+1)%m.delivered.size()]],"Back to office\nReturn for mail"]
+		elif booth.keys.current>=0:
 			var town: int = booth.keys.current
 			var call: String = booth.keys.CALLS[town]
 			ui.instruction.text = "Post crew    •    "+call+"    "+booth.keys.CODE[town].replace("|","   /   ")+"    •    K   Next key"
@@ -647,6 +654,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-30: ui.game.night_office.letters.cycle(ui.game)
 	elif line==-28:
 		if ui.game.cistern_visit>=0: ui.game.cisterns[ui.game.cistern_visit].turn(ui.game)
 	elif line==-29: ui.game.leave_cistern()

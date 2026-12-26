@@ -165,6 +165,7 @@ run_suite window_visits "Window visits" -- --integration
 run_suite night_office "Night office" -- --integration
 run_suite post_plates "Post plates" -- --integration
 run_suite post_keys "Post keys" -- --integration
+run_suite post_replies "Post replies" -- --integration
 run_suite mail_network "Mail network"
 run_suite autumn_mail "Autumn mail" -- --integration
 run_suite mail_wagons "Mail wagons" -- --integration
