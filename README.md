@@ -248,6 +248,18 @@ In **Neighbours’ offers**, press **5** for the first exchange or **6** for a s
 
 Run `godot --headless -s tests/barter.gd -- --integration` for 1,920 exact-stock cases across all 192 construction paths. Run `godot --headless -s tests/works_bids.gd -- --integration` to compare suggested routes with the fair already open. Taking the first affordable offer changed 144 paths compared with paying standard prices, from four fewer trips to two extra. Adding exchanges to the previous offers changed 47 paths, from three fewer trips to one extra. Check what the next work needs before spending a surplus.
 
+### Peddler trains
+
+Open a second work in any town to let its traders charter one through train before each new opening. Check **Peddler runs** in [Plan nine works](docs/peddler-plan.jpg) to see how many chances each town has left under a proposed building order. Openings reset every town’s turn. Unused turns expire. Trade ends at the ninth work.
+
+Press **J** in [Council](docs/peddler-council.jpg). The [trade board](docs/peddler-board.jpg) shows what your planned building will still need after each trip. Pick a train with its number or click to drive. You spend **two** of the sending town’s stored supplies for one per work there plus one, capped at six. The usual trainload comes too. Changing the points to a different service keeps the supplies and the turn. A [sent party](docs/peddler-sent.jpg) stays marked after a reload.
+
+For example, build twice in Red Bluff and the Valley Limited can swap two iron for [three crates of food](docs/peddler-car-0.jpg). Take Canyon Mail instead to [hire three hands](docs/peddler-car-1.jpg). A fourth work in Red Bluff raises either return to five. Two works in Cottonwood open a separate trip to [bring back iron](docs/peddler-car-2.jpg) or hire hands. You can use both towns before opening the next work.
+
+Press **W** in the cab to watch the wagon. The arrow points from the sending town’s color to the return load’s color. A [yard transfer and trade](docs/peddler-car-5.jpg) share the same wagon and both add weight. The brass arrow uses the existing box batch. In the Linux 1280×720 software Vulkan test across three presets, the distant version of that wagon saved 2,016 visible and 1,296 shadow primitives at the same draw counts. Those counters compare mesh detail at one camera position and do not predict Mac frame rates.
+
+Run `godot --headless -s tests/peddler.gd -- --integration` for all six directed trades, the building forecast, a diversion, a shared transfer and save recovery.
+
 ### Founders’ shifts
 
 After opening the first work, press **F** in [Council](docs/shift-council.jpg) to [compare the two possible agreements](docs/shift-compare.jpg). Pick **1** or **2** to change the planned site. You can still switch until you build it. The agreement determines which freight jobs you can run for the rest of construction.

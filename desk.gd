@@ -1017,6 +1017,7 @@ func open(which: String):
 		"water_trains": s.council.water.page(self)
 		"supply_plan": chapter.board.planner.supply.page(self)
 		"supply_contract": s.council.Contract.page(self)
+		"peddler": s.council.peddler.page(self)
 		"founders_shift": s.council.shift.page(self)
 		"first_work": s.council.first.page(self)
 		"mixed_shift": s.council.markets.mixed.page(self)

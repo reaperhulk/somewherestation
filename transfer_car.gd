@@ -3,6 +3,7 @@ extends "res://flatcar.gd"
 const SINGLE := ["iron","food","hand"]
 const UNITS := ["iron","food","hands"]
 const MASS := [.033,.021,.014]
+var trade := -1
 var origin := -1
 var supplier := -1
 var founders := []
@@ -62,6 +63,7 @@ func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quant
 	var frame: Array = groups[0].duplicate()
 	if supplier>=0: supplier_plate()
 	if founders: shift_plate()
+	if trade>=0: trade_plate()
 	for i in slots.size():
 		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
 		places.append(p)
@@ -136,6 +138,20 @@ func select_detail(depth: float,pixels: float):
 
 # The board bridges the two side rails between the middle stakes.
 # Batch with the load so the lettering-scale detail drops at a distance.
+# Left bay, clear of the supplier and founders’ boards. Two enamel
+# fields carry a brass arrow from the outgoing town to the return load.
+func trade_plate():
+	for side in [-1,1]:
+		var p := Vector3(-1.112,1.054,.503*side)
+		var out: Vector3 = Vector3.BACK*side
+		part(p,Vector3(.62,.277,.028),BRASS)
+		for j in 2:
+			var town := trade/3 if j==0 else trade%3
+			part(p+out*.018+Vector3(.145*(2*j-1)*side,0,0),Vector3(.289,.244,.012),LIVERY[town])
+		part(p+out*.031,Vector3(.36,.041,.014),"ffe49c")
+		for sign_y in [-1,1]:
+			part(p+out*.04+Vector3(.124*side,.042*sign_y,0),Vector3(.152,.038,.01),"ffe49c",Vector3(0,0,-side*sign_y*.65))
+
 func supplier_plate():
 	for side in [-1,1]:
 		var p := Vector3(-.185,1.037,side*.503)

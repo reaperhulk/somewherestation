@@ -158,16 +158,18 @@ func page(ui):
 	ui.button(links,"W    Wire",wire.open.bind(ui),ui.GREEN)
 	switcher.tooltip_text = "Pick a stage or extra coach. The tour estimate changes with orders and the post clock."
 	var table := GridContainer.new()
-	table.columns = 5
-	table.add_theme_constant_override("h_separation",22)
+	table.columns = 6
+	table.add_theme_constant_override("h_separation",14)
 	ui.sheet.add_child(table)
-	for title in ["Town","Works","Trade per open work","Winter wagons","Spring parties per local"]:
+	for title in ["Town","Works","Trade per work","Peddler runs","Winter wagons","Spring parties per local"]:
 		ui.label(table,title,16,ui.GREEN,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for town in 3:
 		ui.label(table,c.NAMES[town],16,ui.INK,true)
 		ui.label(table,str(counts[town]),16,ui.INK)
 		var trades: int = draft.slice(0,8).count(town)
 		ui.label(table,c.Bids.TERMS[town] if trades else "None",16,ui.INK)
+		var runs: int = c.peddler.remaining(c,draft,town)
+		ui.label(table,str(runs),16,ui.INK).tooltip_text = "Remaining trips. From the second work here, trade two supplies once per opening for up to six from either neighbor."
 		ui.label(table,str(v.winter.wagons(counts[town]))+("   + engine" if town==v.winter.engine_home(draft) else ""),16,ui.INK)
 		ui.label(table,"2" if counts[town]>=3 else "1    /    2 if first host",16,ui.INK)
 	var shared := 0

@@ -31,6 +31,7 @@ const FINISH := [
 	"Every table on the platform is full. Inés keeps the last two seats for the driver and the fireman.",
 	"The whistle answers Mr. Bell across the water. Three towns sing their own verses over the same refrain."
 ]
+var peddler := preload("res://peddler.gd").new()
 var workshop_load := []
 var first := preload("res://first_work.gd").new()
 var yard := preload("res://transfer_yard.gd").new()
@@ -116,6 +117,8 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	if sites: sites[built.size()] = town
 	built.append(town)
 	shift.clear()
+	peddler.clear()
+	if built.size()<9 and built.count(town)==2: report += "    •    Council → Peddler trains"
 	if built.size()==1: report += "    •    Council → "+first.TITLES[town]+" to choose a destination"
 	if built.size()==9:
 		sites.clear()
@@ -245,6 +248,7 @@ func arrive(s, train: String, notes: Array,early := false):
 		if first.active(self):
 			var extra := first.bonus(self,line)
 			if extra.max(): workshop_load = extra
+		peddler.arrive(s,line,gain,notes)
 		shift.arrive(self,line,notes)
 		first.arrive(self,line)
 		yard.arrive(self,line,notes)

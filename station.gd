@@ -1184,7 +1184,7 @@ func market_exchange():
 	add_child(market_car)
 	market_car.show()
 
-func stage_transfer(town: int,extra := [],supplier := -1,founders := false):
+func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade := -1):
 	var amount: int = service.council.built.count(service.council.yard.host)
 	var source := "Yard"
 	if extra:
@@ -1218,12 +1218,20 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false):
 			town = bonus.find(bonus.max()) if partners[0]==partners[1] else partners[0]
 			amount = 0
 			source = "Guild" if partners[0]==partners[1] else "Co-op"
+	if trade>=0:
+		extra = extra.duplicate() if extra else [0,0,0]
+		extra[trade%3] += service.council.peddler.amount(service.council,trade/3)
+		if town<0:
+			town = trade%3
+			amount = 0
+			source = "Peddler"
 	if transfer_car:
 		if not extra and transfer_car.supplier<0 and transfer_car.source=="Yard" and transfer_car.origin==town and transfer_car.count==amount and transfer_car.manifest[town]==amount: return
 		transfer_car.free()
 		transfer_car = null
 	if town<0: return
 	transfer_car = TransferCar.new()
+	transfer_car.trade = trade
 	transfer_car.build(town,amount,extra,source,supplier,units,partners)
 	add_child(transfer_car)
 	# The inspector can open in the same frame as a delivery or restore.
@@ -1277,8 +1285,9 @@ func act(i):
 		var supplier: int = service.council.contracted_supplier(service.council.LINES.find(service.register.entries[0].train))
 		# Settlement advances a waiting shift only on its actual second train.
 		var founders: bool = loaded_shift and service.council.shift.step==2
-		if transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
-			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders)
+		var trade: int = service.council.peddler.aboard
+		if trade>=0 or transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
+			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders,trade)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
 			var after: Array = water.rail(before,transfer) if irrigation else water.step(before,transfer)
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]
@@ -2458,6 +2467,12 @@ func _unhandled_input(event):
 			return
 		if desk.page=="council" and service.council.built.size() in range(1,9) and event.keycode==KEY_F and not event.alt_pressed:
 			desk.open("founders_shift")
+			return
+		if desk.page=="council" and event.keycode==KEY_J and service.council.peddler.towns(service.council) and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.open("peddler")
+			return
+		if desk.page=="peddler" and not event.alt_pressed and not event.is_command_or_control_pressed():
+			service.council.peddler.keypress(desk,event.keycode)
 			return
 		if desk.page=="founders_shift" and not event.alt_pressed:
 			service.council.shift.key(desk,event.keycode)

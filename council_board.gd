@@ -143,6 +143,7 @@ func page(ui):
 				reward = c.PERKS[n]+"    •    Night watch %d    /    "%(1+c.built.size()/3)+c.midnight.TOOLS[town]
 			if c.built.size() in [4,7]:
 				reward = c.PERKS[n]+"    •    "+bids.promise(c.built+[town])
+			if n==1 and c.built.size()<8: reward += "    •    Peddler"
 			var pick: Button = ui.button(ui.sheet,text+"\n"+price+"    /    "+reward,project.bind(ui,town),ui.RED if c.goal()==town else ui.GREEN)
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			if c.built.size() in [3,6]:
@@ -187,6 +188,7 @@ func page(ui):
 		ui.button(back,"G    "+title,ui.open.bind("supply_contract"),ui.RED if c.Contract.can_sign(c) else ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if c.built.size() in range(1,9):
 			ui.button(back,"F    "+c.shift.title(c),ui.open.bind("founders_shift"),ui.RED if c.shift.step==1 else ui.INK)
+		if c.peddler.towns(c): ui.button(back,"J    Peddler trains",ui.open.bind("peddler"),ui.GREEN)
 		ui.button(back,"Back to the railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else: ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
 
