@@ -117,6 +117,7 @@ run_suite midnight_wire "Midnight wire" -- --integration
 run_suite watch_lamps "Watch lamps" -- --integration
 run_suite wire_practice "Wire practice" -- --integration
 run_suite acequia Acequia -- --integration
+run_suite night_gates "Night garden" -- --integration
 run_suite headgate Headgate -- --integration
 run_suite last_coach "Last coach" -- --integration
 run_suite market_days "Market days" -- --integration

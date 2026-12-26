@@ -539,7 +539,7 @@ Run `godot --headless -s tests/last_coach.gd -- --integration` on Linux. The sol
 
 ### The acequia
 
-Light all nine depot lamps to open [The acequia](docs/ditch-council.jpg) at the council. The neighbours will dig the channels if you pay for one permanent headgate. [Compare the towns](docs/ditch-price.jpg) before choosing. The gate costs $420 less $40 per local work. With five works in Cottonwood and one in Silver Bend, that means $220 in Cottonwood or $380 in Silver Bend. Only the town you choose can send water downhill.
+Light all nine depot lamps to open [The acequia](docs/ditch-council.jpg) at the council. The neighbours will dig the channels if you pay for one permanent headgate. [Compare the towns](docs/ditch-price.jpg) before choosing. The gate costs $420 less $40 per local work. With five works in Cottonwood and one in Silver Bend, that means $220 in Cottonwood or $380 in Silver Bend. Only the town you choose can send water downhill. A night crew from Silver Bend can pump water back uphill.
 
 Pick any open card on the [project board](docs/ditch-projects.jpg). Each project starts with 13 barrels at the depot. The towns keep the tank capacities you built over the summer. Construction order, the night train routes, the first summer delivery and the headgate location shape the puzzles.
 
@@ -560,6 +560,24 @@ Each visitor has four endings, depending on whether you built zero, one or two, 
 The full garden uses six MultiMesh batches including one for all three visitors’ faces. The wheel turns as one piece and stops updating at 32 world units. Petals and fine trim drop out at 17 units. Run `godot --headless -s tests/headgate.gd -- --integration` to check growth, controls and distance limits. Add `--pictures` on a graphical run to test picking all three beds.
 
 Run `godot --headless -s tests/acequia.gd -- --integration` on Linux. Across 189 combinations of town capacity, headgate and metered line with a fixed lamp sequence, the nine projects took 42–45 trains at best. The test also checks that every target takes longer or is unreachable with the gate closed.
+
+#### Night gardens
+
+The [first stop of each watch](docs/night-crew.jpg) in Midnight wire supplies one night crew. Light the lamps in a different order to change which equipment you get and which towns earn the extra freight. Replaying a lamp keeps the original order.
+
+Finish a row of three daytime projects, then press **N** between projects to see [Night gardens](docs/night-jobs.jpg). **1–3** starts an unlocked job. You get one per row, with nine possible stories across the three watches. These are optional. The nine daytime projects still open Last coach.
+
+| First stop | Gate action after unloading | Wagon sign |
+| --- | --- | --- |
+| Red Bluff | [Send exactly two barrels](docs/night-gate-0.jpg) from the headgate to a single neighbour | [Two arrows down](docs/night-sluice-0.jpg) |
+| Cottonwood | [Split two barrels](docs/night-gate-1.jpg) from the headgate, one to each neighbour | [Fork](docs/night-sluice-1.jpg) |
+| Silver Bend | [Pump one barrel uphill](docs/night-gate-2.jpg) from a neighbour to the headgate | [Arrow up](docs/night-sluice-2.jpg) |
+
+**G** cycles the available outlets and the closed gate. A move must fit the whole gate action after the wagon unloads. A train can refill the headgate and draw water from it on the same turn. Try **H** for a shortest move or **W** to inspect the train. Only water on the wagon counts toward its braking weight.
+
+Each finished job adds $2 per [freight booking](docs/night-income.jpg) at the first stop of that watch. [Gold](docs/night-finish.jpg) raises that to $3. Lead with the same town three times to concentrate up to $9 there or spread the bonuses across the valley. Replays keep your best result.
+
+Run `godot --headless -s tests/night_gates.gd -- --integration` to check 1,539 combinations of tank capacities, headgates, summer meters, crews and watches. Each shortest solution required gate work and took five to seven trains. The integration test also drives a train with each crew, checks the wagon load and reloads after every trip.
 
 ### Midnight wire
 

@@ -1244,6 +1244,7 @@ func act(i):
 	var day: int = market.job
 	var crates: Array = market.state
 	var irrigation: bool = service.council.ditch.pending>=0
+	var night_crew: int = service.council.ditch.night.mode if irrigation else -1
 	var water = service.council.ditch if irrigation else service.council.water
 	var transfer: int = water.pending if i==3 and water.job>=0 else -1
 	var before: Array = water.tanks
@@ -1283,6 +1284,8 @@ func act(i):
 			var amount: int = before[(transfer%16)/4]-after[(transfer%16)/4]
 			water_wagon = WaterWagon.new()
 			var owners: Array = service.council.built.slice(0,2) if not irrigation and transfer>=48 else []
+			if night_crew>=0: sunset = true
+			water_wagon.gate_crew = night_crew
 			water_wagon.build(amount,transfer%4,transfer%32>=16,owners)
 			add_child(water_wagon)
 			last_journey = -1.
@@ -2374,6 +2377,13 @@ func _unhandled_input(event):
 			return
 		if desk.page=="autumn_mail" and service.council.mail.job>=0 and event.keycode in [KEY_R,KEY_H,KEY_P,KEY_D,KEY_C,KEY_Z,KEY_1,KEY_2,KEY_3] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.mail.key(desk,event.keycode)
+			return
+		if desk.page=="acequia" and event.keycode==KEY_N and not event.alt_pressed and service.council.ditch.job<0 and service.council.ditch.count()>=3:
+			desk.open("night_gates")
+			return
+		if desk.page=="night_gates" and not event.alt_pressed:
+			if event.keycode in [KEY_ESCAPE,KEY_N]: desk.open("acequia")
+			elif event.keycode-KEY_1 in range(3): service.council.ditch.start(desk,9+event.keycode-KEY_1)
 			return
 		if desk.page=="acequia" and service.council.ditch.job>=0 and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_H,KEY_Z,KEY_M] and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.ditch.key(desk,event.keycode)

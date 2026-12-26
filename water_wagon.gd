@@ -11,6 +11,7 @@ var founders := []
 var enamel: MeshInstance3D
 var motion := []
 var pump_title := ""
+var gate_crew := -1
 
 func build(amount: int,town: int,measured: bool,owners := []):
 	founders = owners.duplicate()
@@ -45,6 +46,7 @@ func build(amount: int,town: int,measured: bool,owners := []):
 	for p in centers:
 		part(p+Vector3(.067, .482,0),Vector3(.054,.015,.054),BRASS,Vector3.ZERO,1)
 	if founders: fit_pump()
+	if gate_crew>=0: mark_gate()
 	finish(true)
 
 func place(line: Curve3D,offset: float,seconds: float,van: Transform3D):
@@ -156,3 +158,32 @@ func crests():
 	enamel.material_override = paint
 	enamel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(enamel)
+
+# Night irrigation signs occupy the gap between the two centre stakes.
+# All parts join the existing close-range box batch.
+func mark_gate():
+	for sign in [-1,1]:
+		var p := Vector3(-.185,1.055,.518*sign)
+		var face: Vector3 = Vector3.BACK*sign
+		part(p,Vector3(.72,.285,.052),IRON)
+		part(p+face*.029,Vector3(.697,.265,.009),BRASS)
+		part(p+face*.036,Vector3(.674,.242,.008),LIVERY[gate_crew])
+		for side in [-1,1]:
+			for edge in [-1,1]:
+				part(p+Vector3(side*.308,edge*.093,.042*sign),Vector3(.016,.016,.009),BRASS)
+		var ivory := "ffedb7"
+		var centre: Vector3 = p+face*.044
+		for side in [-1,1]:
+			match gate_crew:
+				0: # Twin sluices
+					var x: Vector3 = centre+Vector3.RIGHT*side*.101
+					part(x,Vector3(.03,.16,.007),ivory)
+					for k in [-1,1]:
+						part(x+Vector3(.028*k,-.052,.003*sign),Vector3(.102,.027,.008),ivory,Vector3(0,0,.77*k))
+				1: # Two channels leaving one inlet
+					part(centre+Vector3(side*.086,-.018,0),Vector3(.218,.031,.008),ivory,Vector3(0,0,-side*.54))
+					part(centre+Vector3(side*.18,-.074,0),Vector3(.061,.031,.008),ivory)
+				2: # Pump handle above two waves
+					part(centre+Vector3(.04*side,.041,0),Vector3(.138,.027,.008),ivory,Vector3(0,0,-side*.77))
+					part(centre+Vector3(.134*side,-.065,0),Vector3(.136,.022,.008),ivory)
+		if gate_crew!=0: part(centre+Vector3(0,.054 if gate_crew==1 else 0,.004*sign),Vector3(.03,.075 if gate_crew==1 else .156,.008),ivory)

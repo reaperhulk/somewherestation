@@ -55,7 +55,7 @@ static func description(c,i: int) -> String:
 			if c.midnight.visits.size()==9: return "All lamps lit    /    Replay for gold"
 			return "Match wires to light the depot"
 		5:
-			if d.job>=0: return "Resume "+d.PROJECTS[d.job/3][d.job%3]
+			if d.job>=0: return "Resume "+d.title(d.job)
 			if d.hub>=0: return "Headgate at "+c.NAMES[d.hub]
 			return "Choose a permanent headgate"
 		6:

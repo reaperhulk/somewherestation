@@ -17,6 +17,14 @@ var best := [0,0,0,0,0,0,0,0,0]
 var targets := []
 var depths := []
 var outlets := []
+var night := preload("res://night_gates.gd").new()
+var rail_only := {}
+
+func title(index: int) -> String:
+	return night.title(index-9) if index>=9 else PROJECTS[index/3][index%3]
+
+func gates() -> Array:
+	return [-1,outlets[0]] if night.mode==1 else [-1]+outlets
 
 func unlocked(c) -> bool:
 	return c.midnight.visits.size()==9
@@ -32,7 +40,7 @@ func fee(town: int) -> int:
 	var n := 0
 	for i in 3:
 		if best[i*3+town]: n += 1
-	return n*(2 if town==hub else 1)
+	return n*(2 if town==hub else 1)+night.fee(town)
 
 func buy(s,town: int) -> bool:
 	var c = s.council
@@ -48,6 +56,8 @@ func step(at: Array,move: int) -> Array:
 	var after := super.step(at,move%32)
 	var to := move/32-1
 	if not after or to<0: return after
+	if night.mode>=0:
+		return after if night.apply_gate(self,after,to) and after!=at else []
 	if to==hub or to>2 or not after[hub] or after[to]>=limits[to]: return []
 	after[hub] -= 1
 	after[to] += 1
@@ -59,15 +69,16 @@ func rail(at: Array,move: int) -> Array:
 func moves() -> Array:
 	var regular := super.moves()
 	var result := regular.duplicate()
-	for i in outlets:
+	for i in gates().slice(1):
 		for code in regular: result.append(code+32*(i+1))
 	return result
 
 func layout(c):
+	night.setup(c)
 	set_limits(c)
 	prior = [c.water.served.front()]
 	outlets = []
-	var ordinary := search(START)
+	rail_only = search(START)
 	outlets = [(hub+1)%3,(hub+2)%3]
 	var paths := search(START)
 	targets = []
@@ -80,7 +91,7 @@ func layout(c):
 		for at in paths:
 			if at in targets or at.slice(0,3).min()==0: continue
 			var depth: int = paths[at][0]
-			if depth<3 or (ordinary.has(at) and ordinary[at][0]<=depth): continue
+			if depth<3 or (rail_only.has(at) and rail_only[at][0]<=depth): continue
 			var rank: int = -10*absi(depth-(4+i/3))+mini(at[i%3],limits[i%3]/2)
 			if rank>score:
 				score = rank
@@ -92,10 +103,18 @@ func layout(c):
 		seed = (seed*7+i)%1000003
 
 func begin_job(index: int):
-	if hub<0 or index not in range(9) or index/3>count()/3: return
+	if not allowed(index): return
+	if index>=9:
+		var row := index-9
+		night.prepare(self,row)
+		night.mode = night.leads[row]
+		goal = night.goals[row]
+		target = night.pars[row]
+	else:
+		night.mode = -1
+		goal = targets[index]
+		target = depths[index]
 	job = index
-	goal = targets[job]
-	target = depths[job]
 	tanks = START.duplicate()
 	runs = 0
 	clear_selection()
@@ -106,24 +125,35 @@ func clear_selection():
 	hint = -1
 	pending = -1
 
+func allowed(index: int) -> bool:
+	if hub<0 or index not in range(12): return false
+	return index/3<=count()/3 if index<9 else count()>=3*(index-8)
+
 func pack() -> Array:
-	return [hub,best,job,tanks,runs]
+	var data := [hub,best,job,tanks,runs]
+	if job>=9 or night.best.max(): data.append(night.best)
+	return data
 
 func restore(c,data):
-	if not unlocked(c) or not data is Array or data.size()!=5: return
+	if not unlocked(c) or not data is Array or data.size() not in [5,6]: return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=9: return
 	hub = data[0]
 	layout(c)
 	for i in 9:
 		var n = data[1][i]
 		if i/3<=count()/3 and n is int and n>=depths[i] and n<=1000000: best[i] = n
-	if not data[2] is int or data[2] not in range(9) or data[2]/3>count()/3: return
+	if data.size()==6: night.restore(self,data[5])
+	if not data[2] is int or not allowed(data[2]) or (data[2]>=9 and data.size()!=6): return
 	if not data[3] is Array or data[3].size()!=4 or not data[4] is int or data[4]<0 or data[4]>1000000: return
 	for value in data[3]:
 		if not value is int or value not in range(14): return
-	var paths := search(START,data[3])
-	if data[3]==targets[data[2]] or not paths.has(data[3]) or paths[data[3]][0]>data[4]: return
 	begin_job(data[2])
+	var paths := search(START,data[3])
+	if data[3]==goal or not paths.has(data[3]) or paths[data[3]][0]>data[4]:
+		job = -1
+		tanks = []
+		night.mode = -1
+		return
 	tanks = data[3].duplicate()
 	runs = data[4]
 
@@ -137,12 +167,16 @@ func arrive(c,actual: int,notes: Array):
 	tanks = after
 	runs += 1
 	clear_selection()
-	c.report = PROJECTS[job/3][job%3]+"    •    "+("One barrel down to "+NAMES[move/32-1] if move>=32 else "Gate closed")
+	c.report = title(job)+"    •    "+night.flow(self,move/32-1)
 	notes.append(c.report)
 	if tanks!=goal: return
-	if not best[job] or best[job]>runs: best[job] = runs
-	c.report = PROJECTS[job/3][job%3]+("    •    Gold" if runs==target else "    •    Complete")+"    /    +$%d freight at "%fee(job%3)+NAMES[job%3]
-	notes.append(REPLIES[job/3][job%3])
+	var scores: Array = night.best if job>=9 else best
+	var slot := job-9 if job>=9 else job
+	var town := night.mode if job>=9 else job%3
+	if not scores[slot] or scores[slot]>runs: scores[slot] = runs
+	c.report = title(job)+("    •    Gold" if runs==target else "    •    Complete")+"    /    +$%d freight at "%fee(town)+NAMES[town]
+	notes.append(night.REPLIES[slot][town] if job>=9 else REPLIES[job/3][town])
+	night.mode = -1
 	notes.append(c.report)
 	job = -1
 	tanks = []
@@ -178,7 +212,7 @@ func key(ui,code: int):
 		gate = hint/32-1
 	elif code==KEY_Z: clear_selection()
 	elif code==KEY_G:
-		set_gate(ui,([-1]+outlets)[(outlets.find(gate)+2)%3])
+		set_gate(ui,gates()[(gates().find(gate)+1)%gates().size()])
 		return
 	elif code==KEY_M and source in [3,prior[0]]:
 		drive(ui,(28+prior[0] if source==3 else 19+4*prior[0])+32*(gate+1))
@@ -240,12 +274,15 @@ func page(ui):
 					ui.copy(b.tooltip_text)
 		ui.copy(c.report if c.report.contains("freight at") else "Each project raises freight income in its town. Projects in "+NAMES[hub]+" add $2 each. Others add $1 each.")
 	else:
-		ui.heading(PROJECTS[job/3][job%3]+"    /    "+NAMES[job%3])
-		ui.copy("Match the four gold marks. Set the gate, then choose a source and destination. The train moves as much as fits. An open gate then sends one barrel from "+NAMES[hub]+" to the chosen town.")
+		ui.heading(title(job)+"    /    "+NAMES[night.mode if job>=9 else job%3])
+		if job>=9:
+			ui.copy(night.TOOLS[night.mode]+"    /    Headgate at "+NAMES[hub]+". After unloading, leave the gate closed or use the crew. "+night.RULES[night.mode])
+		else:
+			ui.copy("Match the four gold marks. Set the gate, then choose a source and destination. The train moves as much as fits. An open gate then sends one barrel from "+NAMES[hub]+" to the chosen town.")
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
-		for i in [-1]+outlets:
-			var title: String = "Gate closed" if i<0 else "Feed "+NAMES[i]
+		for i in gates():
+			var title: String = night.flow(self,i)
 			ui.button(row,("G    •    " if gate==i else "")+title,set_gate.bind(ui,i),ui.RED if gate==i else ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var gauges := preload("res://tank_gauges.gd").new()
 		gauges.board = self
@@ -280,6 +317,7 @@ func page(ui):
 	if hub>=0 and job<0:
 		var tools := HBoxContainer.new()
 		ui.sheet.add_child(tools)
+		if count()>=3: ui.button(tools,"N    Night gardens    %d/3"%(3-night.best.count(0)),ui.open.bind("night_gates"),ui.GREEN)
 		ui.button(tools,"Visit the garden    /    %d blooms"%count(),visit.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(tools,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else: ui.button(ui.sheet,"Back to council",ui.open.bind("council"),ui.INK)
@@ -311,6 +349,7 @@ func letters(ui):
 		if best[i]: status = ("Gold" if best[i]==depths[i] else "Best")+"    /    %d trains"%best[i]
 		ui.label(ui.sheet,PROJECTS[row][plot]+"    •    "+status,18,ui.GREEN,true)
 		if best[i]: ui.copy(REPLIES[row][plot])
+	if night.fee(plot): ui.copy("Night gardens add another $%d per freight booking here."%night.fee(plot))
 	var guests = ui.game.headgate.visitors
 	if guests.arms.has(plot):
 		ui.copy(guests.story(ui.s.council,plot))

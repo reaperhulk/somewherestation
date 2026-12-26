@@ -107,7 +107,10 @@ func page(ui):
 	else:
 		ui.copy(INVITE[n/3])
 		ui.copy("Choose a local. In the cab, cross pairs of wires to connect matching seasons. The train waits for you. Send the message, then brake on gold.")
-	ui.copy("Each gold lamp earns $1 more for every future smooth local stop there. Replay a lit lamp to improve it.")
+	if n<9 and n%3==0:
+		ui.copy("Your first stop this watch supplies a night garden and earns its freight bonus. Choose the equipment below.")
+	else:
+		ui.copy("Each gold lamp earns $1 more for every future smooth local stop there. Replay a lit lamp to improve it.")
 	for watch in 3:
 		var active := watch==n/3
 		var head: String = WATCH[watch]
@@ -125,7 +128,9 @@ func page(ui):
 			elif active: title = "%d    "%[town+1]+title+"\n%d switches"%(5+watch*2)+("   •   Sends crew" if c.built.count(town)>=3 else "")
 			else: title += "\nWaiting"
 			if active and slot<0 and c.mail.riders.earned&(1<<town): title = "%d    "%(town+1)+c.NAMES[town]+"\n%d switches    •    Post crew"%(5+watch*2)
+			if active and n%3==0: title = "%d    "%(town+1)+c.NAMES[town]+"\n"+["Send two barrels","Feed both banks","Pump uphill"][town]
 			var b: Button = ui.button(row,title,start.bind(ui,town,index),ui.INK if slot>=0 else ui.GREEN)
+			if active and n%3==0: b.tooltip_text = c.ditch.night.RULES[town]+" Earn up to $3 more per freight booking at "+c.NAMES[town]+"."
 			b.custom_minimum_size.x = 252
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.disabled = not available(c) or (slot<0 and not active)

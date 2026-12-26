@@ -1027,6 +1027,7 @@ func open(which: String):
 		"last_coach": s.council.coach.page(self)
 		"garden_letters": s.council.ditch.letters(self)
 		"transfer_yard": s.council.yard.page(self)
+		"night_gates": s.council.ditch.night.page(self)
 		"acequia": s.council.ditch.page(self)
 		"keeper": s.council.clocks.Keeper.page(self)
 		"town_clocks": s.council.clocks.page(self)

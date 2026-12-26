@@ -381,7 +381,7 @@ func season_title() -> String:
 		if coach.job>=0: return "Last coach    •    "+coach.TITLES[coach.job]
 		return "Last coach    •    %d of 6 evenings"%(6-coach.best.count(0))
 	if midnight.available(self) and ditch.unlocked(self):
-		if ditch.job>=0: return ditch.PROJECTS[ditch.job/3][ditch.job%3]
+		if ditch.job>=0: return ditch.title(ditch.job)
 		return "The acequia    •    %d of 9 projects"%ditch.count()
 	if midnight.available(self): return "Midnight wire    •    %d of 9 lamps"%midnight.visits.size()
 	if mail.delivered.size()==3: return "Spring excursions    •    %d of 3 for Midnight wire"%outings.count()
