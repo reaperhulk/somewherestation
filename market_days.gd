@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Register = preload("res://night_register.gd")
+var mixed := preload("res://mixed_shift.gd").new()
 var hospital := preload("res://valley_hospital.gd").new()
 var week := preload("res://founders_week.gd").new()
 const GOODS := ["Tin","Fruit","Cloth"]

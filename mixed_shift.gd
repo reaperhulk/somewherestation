@@ -1,0 +1,264 @@
+extends RefCounted
+
+# Two passenger platforms and two loading docks. Each train takes the
+# first ticket at one platform and the first crate at one dock.
+const PAIRS := ["A + 1","A + 2","B + 1","B + 2"]
+const NAMES := ["The milk train","School morning","Pay day","Saturday dance","County fair","Home for supper"]
+const LETTERS := [
+	"The last can came back with a note tied to the handle. More cream tomorrow, please.",
+	"The children counted the cars from the school steps. The teacher counted the children.",
+	"Someone changed a silver dollar at the window. All afternoon we heard pennies in the sweet shop till.",
+	"A fiddle case went to the freight office. The fiddler followed it, playing all the way.",
+	"The prize pumpkin came back in the passenger coach. Its owner insisted on a window seat.",
+	"The dining room held supper until the last crew came in. Even the station cat got a chair."
+]
+var number := 1
+var gold := 0
+var history := []
+var plan := []
+var pending := -1
+var hint := -1
+var lanes := []
+var express := -1
+var hubs := 0
+var rules := []
+var cache := {}
+
+func prepare(c):
+	var setup := [number,c.built.duplicate(),c.winter.supplied.slice(0,2)]
+	if rules==setup: return
+	rules = setup
+	cache.clear()
+	express = c.orders.corridor(c,setup[2][0],setup[2][1])
+	hubs = 0
+	for i in 3:
+		if c.built.count(i)>=3: hubs |= 1<<i
+	# A stable deal independent of Godot RNG versions. The last ticket
+	# in each queue belongs to the corresponding hospital or guild town.
+	var seed_value := number
+	lanes = []
+	for slot in [4,7,0,1]:
+		var lane := []
+		for j in 3:
+			seed_value = (seed_value*48271)%2147483647
+			lane.append((seed_value/127)%3)
+		lane.append(c.built[slot])
+		lanes.append(lane)
+
+func initial() -> Array:
+	return [0,0,0,0,-1,0]
+
+func pair(at: Array,k: int) -> int:
+	var a := k/2
+	var b := 2+k%2
+	if at[a]>=4 or at[b]>=4: return -1
+	return 3*lanes[a][at[a]]+lanes[b][at[b]]
+
+func line(c,key: int) -> int:
+	return c.MASK.find((1<<(key/3))|(1<<(key%3)))
+
+func relay(c,previous: int,route: int) -> bool:
+	return previous>=0 and previous!=route and bool(c.MASK[previous]&c.MASK[route]&hubs)
+
+func step(c,at: Array,k: int) -> Array:
+	if k not in range(4): return []
+	var key := pair(at,k)
+	if key<0: return []
+	var route := line(c,key)
+	var after := at.duplicate()
+	after[k/2] += 1
+	after[2+k%2] += 1
+	after[4] = route
+	after[5] += 3 if route<3 else 2 if route==express else 1
+	if relay(c,at[4],route): after[5] += 2
+	return after
+
+func trace(c,actions: Array) -> Array:
+	var at := initial()
+	for k in actions:
+		if not k is int: return []
+		at = step(c,at,k)
+		if not at: return []
+	return at
+
+# The accumulated fare is irrelevant to the optimal remaining dispatch.
+func solve(c,at: Array) -> Array:
+	if at[0]+at[1]==8: return [0,-1]
+	var key := at.slice(0,5)
+	if cache.has(key): return cache[key]
+	var best := [-1,-1]
+	for k in 4:
+		var after := step(c,at,k)
+		if not after: continue
+		var score: int = after[5]-at[5]+solve(c,after)[0]
+		if score>best[0]: best = [score,k]
+	cache[key] = best
+	return best
+
+func pack() -> Array:
+	return [number,gold,history,plan]
+
+func restore(c,data,day: int):
+	if 0 in c.markets.hospital.best or not data is Array or data.size()!=4: return
+	if not data[0] is int or data[0]<1 or data[0]>1+day/8 or not data[1] is int or data[1]<0: return
+	if not data[2] is Array or not data[3] is Array or data[2].size()+data[3].size()>8: return
+	if data[1]>data[0]-1+int(data[2].size()==8): return
+	var trial = get_script().new()
+	trial.number = data[0]
+	trial.prepare(c)
+	if not trial.trace(c,data[2]+data[3]): return
+	if data[2].size()==8:
+		var won: bool = trial.trace(c,data[2])[5]==trial.solve(c,trial.initial())[0]
+		if data[1]-int(won) not in range(data[0]): return
+	number = data[0]
+	gold = data[1]
+	history = data[2].duplicate()
+	plan = data[3].duplicate()
+
+func settle(s,train: String,notes: Array) -> int:
+	if pending<0: return 0
+	var k := pending
+	pending = -1
+	var c = s.council
+	if not plan or plan[0]!=k or not c.markets.Register.ready(c): return 0
+	prepare(c)
+	var at := trace(c,history)
+	var key := pair(at,k)
+	var after := step(c,at,k)
+	if s.manifest!=[key/3,key%3] or c.LINES[after[4]]!=train:
+		notes.append("Mixed shift    •    Tickets held for "+c.NAMES[after[4]])
+		return 0
+	history.append(plan.pop_front())
+	var bonus: int = after[5]-at[5]
+	c.report = "Shift %d    /    %d of 8    •    +$%d"%[number,history.size(),bonus]
+	if history.size()==8:
+		var target: int = solve(c,initial())[0]
+		if after[5]==target: gold += 1
+		c.report = "Shift %d    /    $%d of $%d"%[number,after[5],target]+("    •    Gold" if after[5]==target else "")
+		notes.append(LETTERS[(number-1)%6])
+	notes.append(c.report)
+	return bonus
+
+func blocked(s,key: int) -> bool:
+	return (bool(s.done&3) and s.manifest!=[key/3,key%3]) or s.district.pledge>=0 or s.album.selected>=0 or s.parcels.handcar>=0
+
+func drive(ui):
+	var s = ui.s
+	if not plan or pending>=0: return
+	var c = s.council
+	var key := pair(trace(c,history),plan[0])
+	if blocked(s,key): return
+	pending = plan[0]
+	var route := line(c,key)
+	ui.chapter.depart(key)
+	var cab = ui.game.driver
+	if not cab: pending = -1
+	elif cab.junction: cab.choose(1 if route==0 else 2)
+
+func keypress(ui,code: int):
+	var c = ui.s.council
+	if ui.page!="mixed_shift" or not c.markets.Register.ready(c): return
+	if code==KEY_ESCAPE:
+		ui.open("night_register")
+		return
+	prepare(c)
+	var at := trace(c,history+plan)
+	if code==KEY_C:
+		c.dispatcher.start(ui,c.dispatcher.Duty.MIXED)
+		return
+	if code==KEY_D:
+		drive(ui)
+		return
+	if code==KEY_H:
+		hint = solve(c,at)[1]
+		ui.open("mixed_shift")
+		return
+	if code==KEY_N and history.size()==8:
+		number += 1
+		history = []
+	elif code==KEY_Z and plan: plan.pop_back()
+	elif code==KEY_X and plan: plan.clear()
+	elif code-KEY_1 in range(4) and step(c,at,code-KEY_1):
+		plan.append(code-KEY_1)
+	else: return
+	hint = -1
+	ui.game.store_progress()
+	ui.open("mixed_shift")
+
+func page(ui):
+	var s = ui.s
+	var c = s.council
+	if not c.markets.Register.ready(c): return
+	prepare(c)
+	ui.sheet.add_theme_constant_override("separation",5)
+	var at := trace(c,history+plan)
+	var target: int = solve(c,initial())[0]
+	var possible: int = at[5]+solve(c,at)[0]
+	ui.heading("Mixed shift %d    /    "%number+NAMES[(number-1)%6])
+	var totals := "%d run    •    %d planned    /    $%d of $%d    •    Best finish $%d    /    %d gold shifts"%[history.size(),plan.size(),at[5],target,possible,gold]
+	ui.label(ui.sheet,totals,17,ui.GREEN if possible==target else ui.RED,true)
+	if history.size()==8:
+		ui.copy(LETTERS[(number-1)%6]).custom_minimum_size.x = 690
+		for i in 8:
+			var before := trace(c,history.slice(0,i))
+			var after := step(c,before,history[i])
+			var k := pair(before,history[i])
+			ui.label(ui.sheet,"%d    "%(i+1)+c.NAMES[after[4]]+"    /    "+c.NAMES[k/3]+" passengers    •    "+c.NAMES[k%3]+" freight    +$%d"%(after[5]-before[5]),16,ui.INK)
+		ui.button(ui.sheet,"N    Next shift",keypress.bind(ui,KEY_N),ui.RED)
+	else:
+		var towns := []
+		for i in 3:
+			if hubs&(1<<i): towns.append(c.NAMES[i])
+		ui.copy("Pair a colored passenger ticket with a colored freight ticket. Local +$3, "+c.NAMES[express]+" +$2, other lines +$1. Match the target for gold. Change lines for +$2 if both stop at "+", ".join(towns)+".").custom_minimum_size.x = 780
+		var grid := GridContainer.new()
+		grid.columns = 5
+		grid.add_theme_constant_override("h_separation",8)
+		ui.sheet.add_child(grid)
+		for i in 4:
+			ui.label(grid,["A    Passengers","B    Passengers","1    Freight","2    Freight"][i],16,ui.INK,true)
+			for j in 4:
+				var done: bool = j<at[i]
+				var town: int = lanes[i][j]
+				var card = ui.panel(grid,"dac7a2" if done else c.markets.PAINT[town] if j==at[i] else ui.INK,5)
+				card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				ui.label(card,"✓" if done else c.NAMES[town],15,ui.INK if done else ui.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var path := []
+		for k in plan: path.append(PAIRS[k])
+		ui.label(ui.sheet,"Plan    /    "+("Choose a pair" if not plan else "   →   ".join(path)),16,ui.GREEN,true)
+		if at[4]>=0: ui.label(ui.sheet,"Last line    /    "+c.NAMES[at[4]],16,ui.INK,true)
+		var row := GridContainer.new()
+		row.columns = 2
+		ui.sheet.add_child(row)
+		if history.size()+plan.size()<8:
+			for k in 4:
+				var after := step(c,at,k)
+				var text: String = str(k+1)+"    "+PAIRS[k]
+				if after:
+					text += "    /    "+c.NAMES[after[4]]+"    +$%d"%(after[5]-at[5])
+					if relay(c,at[4],after[4]): text += "   ✓"
+				var b = ui.button(row,text,keypress.bind(ui,KEY_1+k),ui.RED if k==hint else ui.GREEN)
+				b.disabled = not after
+				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if k==hint: b.name = "NextChapter"
+		var tools := HBoxContainer.new()
+		ui.sheet.add_child(tools)
+		ui.button(tools,"H    Hint",keypress.bind(ui,KEY_H),ui.INK).disabled = plan.size()+history.size()==8
+		ui.button(tools,"Z    Undo",keypress.bind(ui,KEY_Z),ui.INK).disabled = not plan
+		ui.button(tools,"X    Clear",keypress.bind(ui,KEY_X),ui.INK).disabled = not plan
+		if plan:
+			var key := pair(trace(c,history),plan[0])
+			var route := line(c,key)
+			var b = ui.button(tools,"D    Drive    /    "+c.NAMES[route],keypress.bind(ui,KEY_D),ui.RED)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.disabled = blocked(s,key)
+			if b.disabled: b.text = "Finish your booked trip first"
+			elif plan.size()+history.size()==8:
+				b.name = "NextChapter"
+				var auto = ui.button(tools,"C    Crew 3×",keypress.bind(ui,KEY_C),ui.GREEN)
+				if s.done&3:
+					auto.text = "Drive first"
+					auto.disabled = true
+				elif s.reminder()>=0:
+					auto.text = "Reminder pending"
+					auto.disabled = true
+	ui.button(ui.sheet,"Esc    Night register",keypress.bind(ui,KEY_ESCAPE),ui.INK)

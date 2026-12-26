@@ -430,6 +430,18 @@ Choose **Model village** or **Hospital** to visit the collections. If an evening
 
 Run `godot --headless -s tests/night_register.gd -- --integration` to check the 48 story combinations across 192 building orders, follow the highlighted actions through all twelve jobs, reload the last entry and start both kinds of replay.
 
+#### Mixed shifts
+
+Press **M** in the [night register](docs/mixed-intro.jpg) for an optional eight-train timetable. Look across the [four queues](docs/mixed-start.jpg). Each train takes the first colored ticket from one passenger platform and one freight dock. Use **1–4** or click a pair. The next ticket moves up as soon as you plan the train.
+
+A local earns $3 extra, the express between your first two winter towns earns $2 and other lines earn $1. [Change lines](docs/mixed-links.jpg) at a shared stop with at least three works for another $2. A check beside a fare marks that connection. The towns behind works five and eight send the last two passenger parties. Your first two works supply the last crates. Sometimes a $1 train sets up a better connection than a local.
+
+**Best finish** shows what you can still earn. **H** highlights one move toward that amount. **Z** undoes a planned train and **X** clears the unrun schedule. Press **D** to drive the first planned train or fill the [whole timetable](docs/mixed-plan.jpg) and press **C** for the [crew at 3×](docs/mixed-crew-run.jpg). Taking a different line leaves both tickets waiting. After a [return](docs/mixed-return.jpg), press **1** to resume. Plans and completed trains survive a reload.
+
+Match the opening target to earn gold. Press **N** on the [shift report](docs/mixed-gold.jpg) for [another deal](docs/mixed-next.jpg) with or without gold. Shifts repeat beyond the 54 milestones.
+
+Run `godot --headless -s tests/mixed_shift.gd -- --integration` to check 192 building orders with three express choices each, compare twelve targets against exhaustive search and play two shifts including a diversion and a crew run.
+
 ### Founders’ Week
 
 After all six markets, press **F** in [the Sunday book](docs/week-invite.jpg) or at Market days. Choose any evening with **1–6**. Each has three new orders. Run as many locals as you like before the [first delivery](docs/week-orders.jpg). Then choose which of the two remaining orders to fill next.

@@ -105,4 +105,11 @@ static func page(ui):
 			var task: String = m.DAYS[6+6*i+replay]
 			var title: String = "Replay "+task+"    •    Best %d    /    Gold in %d"%[chapter.best[replay],chapter.targets[replay]]
 			ui.button(row,title,chapter.start.bind(ui,replay),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.button(ui.sheet,"Esc    The Sunday book",ui.open.bind("sunday_book"),ui.RED)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	var title := "M    Mixed shift    /    Pair eight trains"
+	if m.mixed.history or m.mixed.plan: title = "M    Shift %d    /    %d of 8 run"%[m.mixed.number,m.mixed.history.size()]
+	var play = ui.button(row,title,ui.open.bind("mixed_shift"),ui.RED)
+	play.name = "NextChapter"
+	play.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    The Sunday book",ui.open.bind("sunday_book"),ui.INK)

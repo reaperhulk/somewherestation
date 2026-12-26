@@ -706,6 +706,10 @@ func dispatch(west := false, east := false, canyon := false, water := false, fly
 		notes.append("Windfall    •    "+register.PIP_NAMES[pip]+" sprouted by the crane.")
 	relay.deliver(self,notes)
 	council.arrive(self,train,notes,level<4 and not celebrated)
+	var shift_bonus := council.markets.mixed.settle(self,train,notes)
+	if shift_bonus:
+		revenue += shift_bonus
+		charges["Mixed shift"] = shift_bonus
 	if council.home==1:
 		var sale := council.market.arrive(council,council.LINES.find(train),notes)
 		if sale:
@@ -838,6 +842,8 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			if council.outings.plan.steps: data.set_value("station","spring_plan",council.outings.plan.steps)
 		if council.markets.supplier>=0:
 			data.set_value("station","market_days",council.markets.pack())
+			var mixed = council.markets.mixed
+			if mixed.number>1 or mixed.history or mixed.plan: data.set_value("station","mixed_shift",mixed.pack())
 		if council.coach.job>=0 or council.coach.best.count(0)<6 or council.coach.fleet>=3:
 			data.set_value("station","last_coach",council.coach.pack())
 			if council.coach.plan.steps: data.set_value("station","coach_plan",council.coach.plan.steps)
@@ -1279,6 +1285,7 @@ func try_restore(path: String) -> int:
 	council.ditch.restore(council,data.get_value("station","acequia",[]))
 	council.coach.restore(council,data.get_value("station","last_coach",[]))
 	council.markets.restore(council,data.get_value("station","market_days",[]))
+	council.markets.mixed.restore(council,data.get_value("station","mixed_shift",[]),day)
 	council.coach.plan.restore(council,data.get_value("station","coach_plan",[]))
 	council.troupe.restore(self,data.get_value("station","troupe",[]))
 	council.troupe.road.restore(council,data.get_value("station","road_show",[]))

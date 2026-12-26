@@ -406,6 +406,12 @@ func sync(ui):
 								h.keys = [-20,-1]
 								ui.left.text = "Milestones    /    %d of 54"%market.Register.total(market)
 								captions = ["The Sunday book\n"+market.Register.next(market),"Valley council\nReplay a chapter"]
+								var mixed = market.mixed
+								if market.Register.ready(c) and (mixed.history or mixed.plan or mixed.number>1):
+									h.keys = [-25,-20]
+									ui.left.text = "Mixed shift %d    /    %d gold"%[mixed.number,mixed.gold]
+									var resume := "%d run    •    %d planned"%[mixed.history.size(),mixed.plan.size()]
+									captions = ["Mixed shift\n"+("See results and next shift" if mixed.history.size()==8 else resume),"Sunday book\nReturn to the garden"]
 						if c.coach.plan.steps:
 							var step: int = c.coach.plan.steps.front()
 							h.keys = [-16,-14]
@@ -566,6 +572,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-25: ui.open("mixed_shift")
 	elif line==-24: ui.open("valley_hospital")
 	elif line==-23: ui.open("spring_plan")
 	elif line==-22: ui.open("founders_week")
