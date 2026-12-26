@@ -814,6 +814,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.first.active(council):
 			data.set_value("station","first_work",[council.first.target,council.first.reserve,council.first.last,council.first.seals])
 		if council.yard.host>=0: data.set_value("station","transfer_yard",[council.yard.host,council.yard.origin])
+		if council.shift.ticket>=0: data.set_value("station","founders_shift",[council.built.size(),council.shift.ticket,council.shift.step])
 		if council.sites: data.set_value("station","works_plan",council.sites)
 		if council.winter.preferred: data.set_value("station","winter_order",council.winter.preferred)
 		if council.contract: data.set_value("station","home_contract",[council.home,council.Contract.supplier(council),council.contract_round])
@@ -1229,6 +1230,7 @@ func try_restore(path: String) -> int:
 	council.restore(self,data.get_value("station","council",[]))
 	var contract = data.get_value("station","home_contract",-1)
 	council.Contract.restore(council,contract)
+	council.shift.restore(council,data.get_value("station","founders_shift",[]))
 	council.restore_sites(data.get_value("station","works_plan",[]))
 	council.plans.restore(self,data.get_value("station","town_plans",[]))
 	var services = data.get_value("station","first_services",[])

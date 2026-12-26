@@ -239,6 +239,19 @@ For example, a [hiring hall](docs/bids-jacks.jpg) needs four iron, six food and 
 
 Run `godot --headless -s tests/works_bids.gd -- --integration` to compare all 192 construction paths with and without help. With the fair already open and the first suggested train each time, accepting every offer that covers a shortage changed the supply trip count on 138 paths. Results ranged from four fewer to three more trips. Compared with the three individual offers alone, adding the agreement changed 78 paths by up to three trips in either direction.
 
+### Founders’ shifts
+
+After opening the first work, press **F** in [Council](docs/shift-council.jpg) to [compare the two possible agreements](docs/shift-compare.jpg). Pick **1** or **2** to change the planned site. You can still switch until you build it. The agreement determines which freight jobs you can run for the rest of construction.
+
+Each opening from the second through the eighth funds one two-train shift. Press **F** to see the extra load for each route. Reserve one with **1** or **2**. A diamond marks the next departure in Council. Press **F** and then **D** to drive it directly. The drive button includes the regular load and any bonuses. **X** cancels before pickup. Once loaded, the wagon waits for its train, even if you take a detour. Opening the next building ends the shift and clears any waiting wagon.
+
+- A [guild](docs/shift-guild.jpg) starts with its local. Choose a through train from the same town. It collects an extra supply from the town it skips, plus one more for each work at the guild. With two works in Red Bluff, the [Valley Limited brings three extra hands](docs/shift-guild-loaded.jpg) and Canyon Mail brings three extra food.
+- A [co-op](docs/shift-coop.jpg) runs the two partners’ locals in either order. The second brings two supplies from home and one per workplace in the first town. With Cottonwood as home, [Red Bluff then Silver Bend](docs/shift-coop-loaded.jpg) brings two extra food and one extra iron. Open another work in Red Bluff to add another iron or reverse the route to bring extra hands instead.
+
+For example, Cottonwood’s packing shed needs five iron, six food and four hands. With a Red Bluff guild and five food and one hand already stored, run the Red Bluff local for three iron. The shift board now shows that the Valley Limited can finish the bill. That train brings the last two iron, one food and all three missing hands.
+
+Run `godot --headless -s tests/founders_shift.gd -- --integration` to check both choices at seven construction stages across all 192 orders. The test also drives both kinds of shift and reloads after pickup and delivery.
+
 ### A transfer yard
 
 From the third work through the eighth, open [Council → Transfer yard](docs/junction-council.jpg). You can build one yard in a town where you’ve opened a workplace. The price is $180 less $20 for each local work. [Compare the routes](docs/junction-price.jpg) before you commit. The tour estimate uses your saved nine works plan. Without a plan it keeps your next choice and balances the remaining sites. New orders, a post clock or a change of plan can change the estimate.

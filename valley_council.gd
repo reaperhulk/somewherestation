@@ -37,6 +37,7 @@ var yard := preload("res://transfer_yard.gd").new()
 var market := preload("res://market_rows.gd").new()
 var iron := preload("res://iron_works.gd").new()
 var orders := preload("res://work_orders.gd").new()
+var shift := preload("res://founders_shift.gd").new()
 var outings := preload("res://excursions.gd").new()
 var dispatcher := preload("res://seasonal_crew.gd").new()
 var midnight := preload("res://midnight_wire.gd").new()
@@ -114,6 +115,7 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	opening.clear()
 	if sites: sites[built.size()] = town
 	built.append(town)
+	shift.clear()
 	if built.size()==1: report += "    •    Council → "+first.TITLES[town]+" to choose a destination"
 	if built.size()==9:
 		sites.clear()
@@ -195,6 +197,7 @@ func yield_for(line: int,early := false) -> Array:
 	if first.active(self):
 		var extra := first.bonus(self,line)
 		for i in 3: cargo[i] += extra[i]
+	shift.apply(self,line,cargo)
 	yard.apply(self,line,cargo)
 	plans.apply(line,cargo)
 	return cargo
@@ -241,6 +244,7 @@ func arrive(s, train: String, notes: Array,early := false):
 		if first.active(self):
 			var extra := first.bonus(self,line)
 			if extra.max(): workshop_load = extra
+		shift.arrive(self,line,notes)
 		first.arrive(self,line)
 		yard.arrive(self,line,notes)
 		plans.arrive(self,line,notes)
@@ -349,6 +353,7 @@ func suggestions(s) -> Array:
 	var ranks := []
 	for i in 6: ranks.append(score(s,i))
 	var preferred := ranks.find(ranks.max())
+	if shift.next(self)>=0: preferred = shift.next(self)
 	if plans.target>=0 and plans.partner>=0 and plans.host<0:
 		preferred = plans.route_to(plans.target).front()
 	if opening: preferred = opening.front()

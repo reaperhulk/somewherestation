@@ -1014,6 +1014,7 @@ func open(which: String):
 		"water_trains": s.council.water.page(self)
 		"supply_plan": chapter.board.planner.supply.page(self)
 		"supply_contract": s.council.Contract.page(self)
+		"founders_shift": s.council.shift.page(self)
 		"first_work": s.council.first.page(self)
 		"sunday_book": preload("res://sunday_book.gd").page(self)
 		"market_story": game.headgate.toys.page(self)

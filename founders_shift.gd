@@ -1,0 +1,129 @@
+extends RefCounted
+
+# A ticket belongs to one building interval. Only actual arrivals advance
+# it, so a changed junction or an unrelated booking leaves the wagon waiting.
+var ticket := -1
+var step := 0
+
+func clear():
+	ticket = -1
+	step = 0
+
+func restore(c,data):
+	if c.built.size() not in range(2,9) or not data is Array or data.size()!=3: return
+	if not data.all(func(n): return n is int): return
+	if data[0]!=c.built.size() or data[1] not in [0,1] or data[2] not in range(3): return
+	ticket = data[1]
+	step = data[2]
+
+func run(c,sites: Array,choice: int) -> Array:
+	var shop: int = sites[0]
+	if shop==sites[1]: return [shop,c.orders.corridor(c,shop,(shop+1+choice)%3)]
+	return [sites[choice],sites[1-choice]]
+
+func load_for(c,sites: Array,choice: int) -> Array:
+	var freight := [0,0,0]
+	if sites[0]==sites[1]:
+		var shop: int = sites[0]
+		freight[(shop+2-choice)%3] = 1+sites.count(shop)
+	else:
+		freight[c.home] = 2
+		freight[sites[choice]] = sites.count(sites[choice])
+	return freight
+
+func next(c) -> int:
+	if ticket<0 or step>=2 or c.built.size() not in range(2,9): return -1
+	return run(c,c.built,ticket)[step]
+
+func apply(c,line: int,gain: Array):
+	if step!=1 or line!=next(c): return
+	var extra := load_for(c,c.built,ticket)
+	for i in 3: gain[i] += extra[i]
+
+func arrive(c,line: int,notes: Array):
+	if next(c)!=line: return
+	step += 1
+	if step==1: notes.append("Founders’ wagon loaded    •    Take "+c.NAMES[next(c)]+" before building.")
+	else: notes.append("Founders’ wagon delivered    •    +"+c.quantities(load_for(c,c.built,ticket)))
+
+func title(c) -> String:
+	if c.built.size()==1: return "Compare shifts"
+	if step==2: return "Shift done"
+	if ticket<0: return "Guild shift" if c.built[0]==c.built[1] else "Co-op shift"
+	return "Load" if step==0 else "Deliver"
+
+func hint(c) -> String:
+	if step==0: return "Load the founders’ wagon"
+	return "Founders’ wagon    •    Includes "+c.quantities(load_for(c,c.built,ticket))
+
+func select(ui,choice: int):
+	var c = ui.s.council
+	if ui.page!="founders_shift" or c.built.size() not in range(1,9) or choice not in [0,1]: return
+	if c.built.size()==1:
+		c.prioritize(c.options()[choice])
+	else:
+		if step!=0: return
+		ticket = choice
+	ui.game.store_progress()
+	ui.open("council")
+
+func key(ui,code: int):
+	if code==KEY_ESCAPE: ui.open("council")
+	elif code==KEY_D: drive(ui)
+	elif code in [KEY_1,KEY_2]: select(ui,code-KEY_1)
+	elif code==KEY_X and ticket>=0 and not step:
+		clear()
+		ui.game.store_progress()
+		ui.open("council")
+
+func itinerary(c,sites: Array,i: int) -> String:
+	var lines := run(c,sites,i)
+	return c.NAMES[lines[0]]+" → "+c.NAMES[lines[1]]+"    •    +"+c.quantities(load_for(c,sites,i))
+
+func after(c) -> String:
+	var line := next(c)
+	if line<0: return ""
+	var gain: Array = c.yield_for(line)
+	var need: Array = c.missing(c.goal())
+	for i in 3: need[i] = maxi(0,need[i]-gain[i])
+	if need.max(): return "Still needed after this train    •    "+c.quantities(need)
+	return "After this train    •    "+c.name_for(c.goal())+" supplies ready"
+
+func page(ui):
+	var c = ui.s.council
+	var sites: Array = c.built
+	ui.sheet.add_theme_constant_override("separation",6)
+	if sites.size()==1:
+		ui.heading("The second work    /    Who shares the wagon?")
+		ui.copy("Each new building from the second through the eighth funds one two-train shift. Pick a site to plan it. Building seals the agreement.")
+		for i in 2:
+			var town: int = c.options()[i]
+			var pair := sites+[town]
+			var name := "Guild" if town==sites[0] else "Co-op"
+			ui.button(ui.sheet,"%d    Plan "%(i+1)+c.name_for(town)+" in "+c.NAMES[town]+"    /    "+name,select.bind(ui,i),ui.RED if town==c.goal() else ui.GREEN)
+			ui.label(ui.sheet,"Trade    •    "+c.Bids.terms(pair),16,ui.INK,true)
+			for j in 2: ui.label(ui.sheet,itinerary(c,pair,j),16,ui.GREEN)
+			ui.label(ui.sheet,c.water.promise(pair),16,ui.INK,true)
+	else:
+		var guild: bool = sites[0]==sites[1]
+		ui.heading(("Guild" if guild else "Co-op")+" shift    /    Work %d of 9"%(sites.size()+1))
+		if guild: ui.copy("Load at "+c.NAMES[sites[0]]+". The through train brings supplies from the town it skips. Each work at the guild adds one unit.")
+		else: ui.copy("Run both neighbors’ locals. The second brings two supplies from home and one for each work in the first town.")
+		ui.label(ui.sheet,"Building    /    "+c.name_for(c.goal())+"    •    "+("Need "+c.quantities(c.missing(c.goal())) if c.missing(c.goal()).max() else "Supplies ready"),17,ui.INK,true)
+		for i in 2:
+			var label: String = ("Closed" if step else "Reserve") if ticket!=i else ["Reserved","Loaded","Delivered"][step]
+			var b = ui.button(ui.sheet,"%d    "%(i+1)+label+"    /    "+itinerary(c,sites,i),select.bind(ui,i),ui.RED if ticket==i else ui.GREEN)
+			b.disabled = step>0
+		if step==2: ui.copy("The crew has finished this shift. Open the next work to fund another shift, through work eight.")
+		else:
+			ui.copy("Choose before loading. Other trains can run in between. Building ends the shift, even if the wagon is still waiting.")
+			if ticket>=0:
+				var line := next(c)
+				ui.label(ui.sheet,after(c),17,ui.GREEN,true)
+				ui.button(ui.sheet,"D    Drive "+c.NAMES[line]+"    /    +"+c.quantities(c.yield_for(line)),drive.bind(ui),ui.RED)
+				if not step: ui.button(ui.sheet,"X    Cancel reservation",key.bind(ui,KEY_X),ui.INK)
+	ui.button(ui.sheet,"Esc    Back to council",ui.open.bind("council"),ui.INK)
+
+func drive(ui):
+	var line := next(ui.s.council)
+	if line>=0 and ui.page=="founders_shift": ui.chapter.board.choose(ui,line)

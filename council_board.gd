@@ -173,6 +173,8 @@ func page(ui):
 		ui.sheet.add_child(back)
 		var title := "Supply contract" if not c.contract else ("Move contract" if c.Contract.can_sign(c) else "View contract")
 		ui.button(back,"G    "+title,ui.open.bind("supply_contract"),ui.RED if c.Contract.can_sign(c) else ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if c.built.size() in range(1,9):
+			ui.button(back,"F    "+c.shift.title(c),ui.open.bind("founders_shift"),ui.RED if c.shift.step==1 else ui.INK)
 		ui.button(back,"Back to the railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else: ui.button(ui.sheet,"Back to the railway",ui.close,ui.GREEN)
 
@@ -264,6 +266,9 @@ func line_button(ui,row,line: int):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
+	if c.shift.next(c)==line:
+		b.text = "◆    "+b.text
+		b.tooltip_text += "\n"+c.shift.hint(c)
 	if c.contracted_supplier(line)>=0:
 		b.tooltip_text += "\nContract    "+preload("res://home_contract.gd").reward(c)
 		b.tooltip_text += "\nW    Inspect the load aboard. Brake earlier with a heavy car."
@@ -432,6 +437,7 @@ func sync(ui):
 					tip = road.describe(c,road.sheds,road.plan.front())
 				if c.first.bonus(c,line).max(): tip = c.first.TITLES[c.built[0]]+"    •    Includes "+c.quantities(c.first.bonus(c,line))
 				if c.yard.collects(c,line): tip = "Collect the wagon from "+c.NAMES[c.yard.origin]
+				if c.shift.next(c)==line: tip = c.shift.hint(c)
 				if c.plans.target>=0 and c.plans.partner>=0 and c.built.size()<9 and not (c.opening or c.market.plan or road.plan):
 					var pinned: Array = c.plans.route_to(c.plans.target)
 					if pinned and line==pinned.front():

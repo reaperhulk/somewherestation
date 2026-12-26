@@ -2370,6 +2370,12 @@ func _unhandled_input(event):
 		if desk.page=="winter" and desk.sheet.has_node("WinterBoard") and event.keycode in [KEY_W,KEY_J,KEY_B,KEY_C,KEY_S,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X] and not event.alt_pressed:
 			desk.sheet.get_node("WinterBoard").key(event.keycode)
 			return
+		if desk.page=="council" and service.council.built.size() in range(1,9) and event.keycode==KEY_F and not event.alt_pressed:
+			desk.open("founders_shift")
+			return
+		if desk.page=="founders_shift" and not event.alt_pressed:
+			service.council.shift.key(desk,event.keycode)
+			return
 		if desk.page=="works_bids" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_X,KEY_1,KEY_2,KEY_3,KEY_4]:
 			desk.chapter.board.bids.key(desk,event.keycode)
 			return
