@@ -552,6 +552,16 @@ Match the opening target to earn gold. Press **N** on the [shift report](docs/mi
 
 Run `godot --headless -s tests/mixed_shift.gd -- --integration` to check 192 building orders with three express choices each, compare twelve targets against exhaustive search and play two shifts including a diversion and a crew run.
 
+#### School field trips
+
+Each [schoolbook](#school-parcels) lets a class ride on mixed shifts. Before planning, press **S** to cycle through the schools you helped and the regular timetable. Compare [Cottonwood’s five groups](docs/class-start.jpg) with [Silver Bend’s single group](docs/class-bend.jpg) on the same railway. The six sponsoring workplaces put their pupils in A1, B1, A2, B2, A3 and B3 in opening order. Only books earned for the invited school replace regular tickets.
+
+Pair a **★** passenger with freight for another town. The school pays $4 on its first visit to each of the two other towns. Dock 1 starts with local freight. Dock 2 starts with freight for your warehouse town. If the school is in that town, the two neighbours take turns opening Dock 2 on alternate shifts. Look three tickets deep in Dock 1 for the other neighbour. [Keep a pupil waiting](docs/class-links.jpg) until the right crate comes up.
+
+**X** lets you clear the plan and switch classes before dispatch. Once the first train runs, the class stays booked for the shift. New books can join the next one. The [class report](docs/class-gold.jpg) depends on which towns the pupils visited.
+
+Run `godot --headless -s tests/field_trips.gd -- --integration --strategies` to compare all gold schedules for the opening shift with all books earned and Silver Bend and Red Bluff as the winter express stops. Across 192 construction orders, 378 school choices and three warehouse sites, 817 of 1,134 field trips require a different sequence of pairs from every gold solution for the regular shift. Moving the warehouse forces a different gold plan for 255 of those 378 school choices.
+
 ### Founders’ Week
 
 After all six markets, press **F** in [the Sunday book](docs/week-invite.jpg) or at Market days. Choose any evening with **1–6**. Each has three new orders. Run as many locals as you like before the [first delivery](docs/week-orders.jpg). Then choose which of the two remaining orders to fill next.

@@ -26,6 +26,32 @@ var express := -1
 var hubs := 0
 var rules := []
 var cache := {}
+# Freeze the chosen school roll for all eight departures, including replays
+# of a saved plan after earning more books at market.
+var pupils := 0
+
+func roster(m,town: int) -> int:
+	var mask := 0
+	for i in m.requests.size():
+		if m.requests[i]==town: mask |= m.books&(1<<i)
+	return mask
+
+func school(c) -> int:
+	for i in 6:
+		if pupils&(1<<i): return c.markets.requests[i]
+	return -1
+
+func pupil(row: int,column: int) -> bool:
+	return row<2 and bool(pupils&(1<<(2*column+row)))
+
+func field_trip(before: Array,after: Array) -> bool:
+	return pupils!=0 and after[6]!=before[6]
+
+func destinations(c,at: Array) -> String:
+	var towns := []
+	for town in 3:
+		if at[6]&(1<<town): towns.append(c.NAMES[town])
+	return ", ".join(towns) if towns else "None yet"
 
 func ready(c) -> bool:
 	return c.markets.Register.ready(c)
@@ -39,6 +65,22 @@ func title() -> String:
 func letter() -> String:
 	return LETTERS[(number-1)%6]
 
+func shift_letter(c,at: Array) -> String:
+	if not pupils: return letter()
+	var town := school(c)
+	if not at[6]: return "The class drew the yard from the window. Every drawing has a different number of wheels."
+	if at[6]==(7^(1<<town)):
+		return [
+			"The smith’s class brought back peach stones and ribbon. By Friday they had strung a counting frame across the schoolroom.",
+			"The orchard children brought home a tin crown and a velvet cape. The scarecrow wears both on Sundays.",
+			"The young players came home with a tin thunder sheet and a box of peaches. The first row got a storm and supper."
+		][town]
+	return [
+		"The smith let each pupil strike the anvil. All the way home they tapped the same rhythm on the seats.",
+		"The teacher asked for a drawing of a whole peach. Only the first two pupils finished before lunch.",
+		"The children took turns pulling the curtain. Their teacher had to bow eleven times."
+	][[1,2,4].find(at[6])]
+
 func explain(ui,c):
 	var towns := []
 	for i in 3:
@@ -46,13 +88,13 @@ func explain(ui,c):
 	ui.copy("Pair a colored passenger ticket with a colored freight ticket. Local +$3, "+c.NAMES[express]+" +$2, other lines +$1. Match the target for gold. Change lines for +$2 if both stop at "+", ".join(towns)+".").custom_minimum_size.x = 780
 
 func connection(c,at: Array) -> String:
-	return "Last line    /    "+c.NAMES[at[4]]
+	return "Last line    /    "+c.NAMES[at[4]]+("     •     Class visited "+destinations(c,at) if pupils else "")
 
 func linked(c,at: Array,k: int,after: Array) -> bool:
 	return relay(c,at[4],after[4])
 
 func prepare(c):
-	var setup := [number,c.built.duplicate(),c.winter.supplied.slice(0,2)]
+	var setup := [number,c.built.duplicate(),c.winter.supplied.slice(0,2),pupils,c.markets.supplier]
 	if rules==setup: return
 	rules = setup
 	cache.clear()
@@ -68,12 +110,21 @@ func prepare(c):
 		var lane := []
 		for j in 3:
 			seed_value = (seed_value*48271)%2147483647
-			lane.append((seed_value/127)%3)
+			lane.append(school(c) if pupil(lanes.size(),j) else (seed_value/127)%3)
 		lane.append(c.built[slot])
 		lanes.append(lane)
+	if pupils:
+		# Keep the two founding crates. One class visit is available now
+		# and the other requires clearing two tickets at the local dock.
+		var town := school(c)
+		var first: int = c.markets.supplier
+		if first==town or first<0: first = (town+1+number%2)%3
+		lanes[2][0] = town
+		lanes[3][0] = first
+		lanes[2][2] = 3-town-first
 
 func initial() -> Array:
-	return [0,0,0,0,-1,0]
+	return [0,0,0,0,-1,0,0] if pupils else [0,0,0,0,-1,0]
 
 func pair(at: Array,k: int) -> int:
 	var a := k/2
@@ -98,6 +149,9 @@ func step(c,at: Array,k: int) -> Array:
 	after[4] = route
 	after[5] += 3 if route<3 else 2 if route==express else 1
 	if relay(c,at[4],route): after[5] += 2
+	if pupil(k/2,at[k/2]) and key/3!=key%3:
+		after[6] |= 1<<(key%3)
+		if field_trip(at,after): after[5] += 4
 	return after
 
 func trace(c,actions: Array) -> Array:
@@ -123,21 +177,27 @@ func solve(c,at: Array) -> Array:
 	return best
 
 func pack() -> Array:
-	return [number,gold,history,plan]
+	return [number,gold,history,plan]+([pupils] if pupils else [])
 
 func restore(c,data,day: int):
-	if not data is Array or data.size()!=4: return
+	if not data is Array or data.size() not in [4,5]: return
 	if not data[0] is int or data[0]<1 or data[0]>1+day/8 or not data[1] is int or data[1]<0: return
 	if not unlocked(c,data[0]): return
 	if not data[2] is Array or not data[3] is Array or data[2].size()+data[3].size()>8: return
 	if data[1]>data[0]-1+int(data[2].size()==8): return
 	var trial = get_script().new()
+	if data.size()==5:
+		if screen!="mixed_shift" or not data[4] is int or data[4] not in range(1,64): return
+		trial.pupils = data[4]
+		var town: int = trial.school(c)
+		if town<0 or (roster(c.markets,town)&data[4])!=data[4]: return
 	trial.number = data[0]
 	trial.prepare(c)
 	if not trial.trace(c,data[2]+data[3]): return
 	if data[2].size()==8:
 		var won: bool = trial.trace(c,data[2])[5]==trial.solve(c,trial.initial())[0]
 		if data[1]-int(won) not in range(data[0]): return
+	pupils = trial.pupils
 	number = data[0]
 	gold = data[1]
 	history = data[2].duplicate()
@@ -163,8 +223,10 @@ func settle(s,train: String,notes: Array) -> int:
 		var target: int = solve(c,initial())[0]
 		if after[5]==target: gold += 1
 		c.report = "Shift %d    /    $%d of $%d"%[number,after[5],target]+("    •    Gold" if after[5]==target else "")
-		notes.append(letter())
-	notes.append(c.report)
+		notes.append(shift_letter(c,after))
+	var visit := ""
+	if field_trip(at,after): visit = "    •    "+c.NAMES[key/3]+" school visits "+c.NAMES[key%3]+" (+$4)"
+	notes.append(c.report+visit)
 	return bonus
 
 func blocked(s,key: int) -> bool:
@@ -201,8 +263,15 @@ func keypress(ui,code: int):
 		hint = solve(c,at)[1]
 		ui.open(screen)
 		return
-	if code==KEY_N and history.size()==8 and unlocked(c,number+1):
+	if code==KEY_S and screen=="mixed_shift" and not history and not plan and c.markets.books:
+		var options := [0]
+		for town in 3:
+			var roll := roster(c.markets,town)
+			if roll: options.append(roll)
+		pupils = options[(options.find(pupils)+1)%options.size()]
+	elif code==KEY_N and history.size()==8 and unlocked(c,number+1):
 		number += 1
+		pupils = 0
 		history = []
 	elif code==KEY_Z and plan: plan.pop_back()
 	elif code==KEY_X and plan: plan.clear()
@@ -226,7 +295,8 @@ func page(ui):
 	var totals := "%d run    •    %d planned    /    $%d of $%d    •    Best finish $%d    /    %d gold shifts"%[history.size(),plan.size(),at[5],target,possible,gold]
 	ui.label(ui.sheet,totals,17,ui.GREEN if possible==target else ui.RED,true)
 	if history.size()==8:
-		ui.copy(letter()).custom_minimum_size.x = 690
+		if pupils: ui.label(ui.sheet,c.NAMES[school(c)]+" school    /    Visited "+destinations(c,at),17,ui.GREEN,true)
+		ui.copy(shift_letter(c,at)).custom_minimum_size.x = 690
 		for i in 8:
 			var before := trace(c,history.slice(0,i))
 			var after := step(c,before,history[i])
@@ -236,6 +306,15 @@ func page(ui):
 		else: ui.copy("Finish another cable freight job to open the next shift.")
 	else:
 		explain(ui,c)
+		if screen=="mixed_shift":
+			if not history and not plan and c.markets.books:
+				var caption := "S    Invite a school    /    Regular tickets"
+				if pupils: caption = "S    Change class    /    "+c.NAMES[school(c)]+" school"
+				ui.button(ui.sheet,caption,keypress.bind(ui,KEY_S),ui.GREEN)
+			elif not history and not plan:
+				ui.copy("Earn a schoolbook at Market days to invite a class on a field trip.")
+			if pupils:
+				ui.label(ui.sheet,"★    "+c.NAMES[school(c)]+" pupils    /    +$4 for each new freight town outside their own.",16,ui.RED,true)
 		var grid := GridContainer.new()
 		grid.columns = 5
 		grid.add_theme_constant_override("h_separation",8)
@@ -247,7 +326,7 @@ func page(ui):
 				var town: int = lanes[i][j]
 				var card = ui.panel(grid,"dac7a2" if done else c.markets.PAINT[town] if j==at[i] else ui.INK,5)
 				card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				ui.label(card,"✓" if done else c.NAMES[town],15,ui.INK if done else ui.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				ui.label(card,"✓" if done else ("★ " if pupil(i,j) else "")+c.NAMES[town],15,ui.INK if done else ui.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var path := []
 		for k in plan: path.append(PAIRS[k])
 		ui.label(ui.sheet,"Plan    /    "+("Choose a pair" if not plan else "   →   ".join(path)),16,ui.GREEN,true)
@@ -262,6 +341,7 @@ func page(ui):
 				if after:
 					text += "    /    "+c.NAMES[after[4]]+"    +$%d"%(after[5]-at[5])
 					if linked(c,at,k,after): text += "   ✓"
+					if field_trip(at,after): text += "   ★"
 				var b = ui.button(row,text,keypress.bind(ui,KEY_1+k),ui.RED if k==hint else ui.GREEN)
 				b.disabled = not after
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

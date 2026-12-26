@@ -347,9 +347,10 @@ func arrive(c,line: int,notes: Array):
 			var spare := parcel(after,returning_book)
 			if spare!=returning_book:
 				notes.append(c.NAMES[returning_book]+" school    •    "+parcel_note(after,returning_book)+".")
+			var invite := " Invite this class on a mixed shift in the Night register." if not (books&(1<<job)) else ""
 			books |= 1<<job
 			c.report += "    •    School "+GOODS[returning_book].to_lower()
-			notes.append(SCHOOL[job][returning_book])
+			notes.append(SCHOOL[job][returning_book]+invite)
 		begin(-1)
 	notes.append(c.report)
 
