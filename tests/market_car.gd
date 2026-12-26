@@ -51,22 +51,30 @@ func ride_market(line: int,delegate := false):
 		assert(reload_game(ui.s).council.markets.pack()==m.pack())
 	else: assert(not game.market_car)
 
+func profile_load(kind: int,earned: int) -> Array:
+	var car := preload("res://market_car.gd").new()
+	car.build(kind,[kind,kind,kind,kind,kind],true,earned)
+	var counts := []
+	for depth in [5.,30.,50.,5.]:
+		car.select_detail(depth,1000.)
+		var total := 0
+		for child in car.get_children():
+			var batch: MultiMesh = child.multimesh
+			var n := batch.visible_instance_count
+			total += (batch.instance_count if n<0 else n)*batch.mesh.get_faces().size()/3
+		counts.append(total)
+	assert(counts[0]>counts[1] and counts[1]>counts[2] and counts[0]==counts[3])
+	assert(car.batches.size()==(3 if kind==1 else 2))
+	print(car.GOODS[kind]," market wagon triangles ",counts," plates ",earned)
+	car.free()
+	return counts
+
 func inspect_loads():
 	for kind in 3:
-		var car := preload("res://market_car.gd").new()
-		car.build(kind,[kind,kind,kind,kind,kind],true)
-		var counts := []
-		for depth in [5.,30.,50.,5.]:
-			car.select_detail(depth,1000.)
-			var total := 0
-			for child in car.get_children():
-				var batch: MultiMesh = child.multimesh
-				var n := batch.visible_instance_count
-				total += (batch.instance_count if n<0 else n)*batch.mesh.get_faces().size()/3
-			counts.append(total)
-		assert(counts[0]>counts[1] and counts[1]>counts[2] and counts[0]==counts[3])
-		print(car.GOODS[kind]," market wagon triangles ",counts)
-		car.free()
+		var plain := profile_load(kind,0)
+		var fitted := profile_load(kind,7)
+		assert(fitted[0]>plain[0] and fitted.slice(1,3)==plain.slice(1,3))
+		if kind==1: assert(fitted[2]<1544)
 
 func run():
 	inspect_loads()

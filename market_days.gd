@@ -213,7 +213,7 @@ func key(ui,code: int):
 	var line := code-KEY_1
 	if job<0:
 		if line>=0: choose(ui,line)
-	elif code==KEY_W and ui.game.market_car:
+	elif (code==KEY_W or (code==KEY_B and brakes)) and ui.game.market_car:
 		var g = ui.game
 		ui.close()
 		g.leave_porch()
@@ -222,6 +222,11 @@ func key(ui,code: int):
 		g.yaw = g.market_car.rotation.y+.19
 		g.pitch = .59
 		g.distance = 4.86*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
+		if code==KEY_B:
+			g.focus = g.market_car.transform*Vector3(-.19,1.01,.514)
+			g.pitch = .345
+			g.yaw = g.market_car.rotation.y+.065
+			g.distance = 3.17*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
 		g.update_view()
 	elif code==KEY_G and not editing and brakes!=7:
 		testing = not testing
@@ -374,6 +379,7 @@ func board(ui,c):
 	if not plan and not testing:
 		ui.button(tools,"P    Direct drive" if editing else "P    Plan day",key.bind(ui,KEY_P),ui.GREEN)
 		if ui.game.market_car: ui.button(tools,"W    Inspect wagon",key.bind(ui,KEY_W),ui.GREEN)
+		if ui.game.market_car and brakes: ui.button(tools,"B    Plates",key.bind(ui,KEY_B),ui.GREEN)
 	if editing:
 		if not done and not full: ui.button(tools,"H    Hint",key.bind(ui,KEY_H),ui.INK)
 		if plan:

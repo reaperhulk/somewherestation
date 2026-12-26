@@ -48,8 +48,18 @@ func test_local(owner: int,other: int,win: bool):
 		game._process(.06)
 	assert(not game.driver and not game.moving)
 	assert(m.brakes==(seals|(1<<other) if win else seals))
+	assert(game.market_car.certificates==m.brakes and game.market_car.brake_percent==m.boost(game.market_car.slots))
 	assert(reload_game(ui.s).council.markets.pack()==m.pack())
 	if win: assert("Brake test passed" in str(ui.s.register.entries[0].notes))
+
+func plates(owner: int):
+	ui.open("market_days")
+	if owner==2: await capture("plates-board")
+	case_key(KEY_B)
+	assert(ui.page=="" and game.market_car.certificates==7)
+	await capture("plates-full" if owner<0 else "plates-%d"%owner)
+	game.reset_view()
+	game.update_view()
 
 func run():
 	game = preload("res://station.tscn").instantiate()
@@ -92,7 +102,9 @@ func run():
 		await ride_market(1)
 		await ride_market(0)
 		await ride_market(2)
+		if owner==0: await plates(-1)
 		await ride_market(3)
+		await plates(owner)
 		assert(game.market_car.brake_percent==(30 if owner==1 else 20))
 	DirAccess.remove_absolute(slot)
 	game.free()

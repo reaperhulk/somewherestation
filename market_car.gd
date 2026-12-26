@@ -4,6 +4,8 @@ const GOODS := ["Tin","Fruit","Cloth"]
 const MASS := [.036,.023,.012]
 var slots := []
 var brake_percent := 0
+var certificates := 0
+var far_fruit := 0
 
 func braking() -> float:
 	return 1.+brake_percent*.01
@@ -31,15 +33,15 @@ func waybill() -> String:
 func book(m,day: int,line: int,before: Array):
 	if line<3:
 		reward = m.sizes[line]
-		build(m.supplier,m.state.slice(1),false)
+		build(m.supplier,m.state.slice(1),false,m.brakes)
 	else:
 		order = m.ORDERS[day][line-3]
-		build(m.supplier,before.slice(1),false)
+		build(m.supplier,before.slice(1),false,m.brakes)
 		# The rules settle the booking on dispatch. Stage both manifests
 		# before departure so even an unattended run changes at the halt.
 		returning = get_script().new()
 		var final: bool = m.job<0
-		returning.build(m.supplier,[] if final else m.state.slice(1),not final)
+		returning.build(m.supplier,[] if final else m.state.slice(1),not final,m.brakes)
 		var bill: int = m.BILLS[day][line-3]
 		reward = bill/10+bill%10
 		returning.brake_percent = m.boost(returning.slots)
@@ -52,7 +54,8 @@ func book(m,day: int,line: int,before: Array):
 func bay(i: int) -> Vector3:
 	return Vector3(-1.214+.5*i,.87,0)
 
-func build(owner: int,goods: Array,gift: bool):
+func build(owner: int,goods: Array,gift: bool,earned := 0):
+	certificates = earned
 	slots = goods
 	count = slots.size()
 	band = count-1 if gift else -1
@@ -80,13 +83,62 @@ func build(owner: int,goods: Array,gift: bool):
 			2:
 				for s in [-1,1]:
 					part(p+Vector3(s*.096,.37,0),Vector3(.159,.731,.159),"c86a44" if s==1 else "f2d5a3",Vector3(PI/2,0,0),1)
+	# Interleave the apples on each lid. At a distance retain a checkerboard
+	# across every crate, including the last, with one instance limit.
+	if groups[2]:
+		var rest := []
+		var top := []
+		for i in groups[2].size():
+			if (i%2+i/2)%2: rest.append(groups[2][i])
+			else: top.append(groups[2][i])
+		far_fruit = top.size()
+		groups[2] = top+rest
 	running_parts()
+	for kind in 3:
+		if earned&(1<<kind): badge(kind)
 	for i in count: trim(i)
 	finish(true)
 	prepare_small()
 	if batches.has(2):
 		for child in get_children():
 			if child.multimesh==batches[2]: child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# One painted plate per qualification. The lever beneath each plate
+# points up when that type of cargo is riding on the wagon.
+func badge(kind: int):
+	var engaged := kind in slots
+	for side in [-1,1]:
+		var p := Vector3([-1.112,-.185,.71][kind],1.054,side*.505)
+		var front: Vector3 = Vector3.BACK*side
+		part(p,Vector3(.36,.276,.042),IRON)
+		part(p+front*.026,Vector3(.342,.259,.018),BRASS)
+		part(p+front*.039,Vector3(.313,.232,.013),LIVERY[kind])
+		for x in [-.132,.132]:
+			part(p+front*.048+Vector3.RIGHT*x,Vector3(.019,.019,.008),"ffdf95")
+		var q := p+front*.054
+		match kind:
+			0: # Stacked sheets with a bright turned edge.
+				for j in 3:
+					var sheet := q+Vector3(.009*j-.01,.048*j-.049,0)
+					part(sheet,Vector3(.175,.038,.013),"abc9d0",Vector3(0,0,.12),0,2)
+					part(sheet+front*.009,Vector3(.175,.009,.006),"fff6dc",Vector3(0,0,.12))
+			1: # A red apple with a hand-painted leaf.
+				for x in [-.03,.03]:
+					part(q+Vector3(x,-.014,0),Vector3(.098,.024,.132),"ec4020",Vector3(PI/2,0,0),1)
+				part(q+Vector3(0,.053,0),Vector3(.013,.051,.012),"ffdfa1")
+				part(q+Vector3(.037,.075,0),Vector3(.071,.033,.013),"bcdb4b",Vector3(0,0,.35))
+				part(q+Vector3(-.044,.007,side*.014),Vector3(.018,.032,.006),"ffca81",Vector3(0,0,-.22))
+			2: # Spool of scarlet thread.
+				part(q,Vector3(.116,.128,.02),"e9532e")
+				for y in [-.073,.073]:
+					part(q+Vector3.UP*y,Vector3(.17,.025,.029),"ffe2a0")
+				for j in range(-1,2):
+					part(q+front*.013+Vector3.UP*(.031*j),Vector3(.114,.009,.006),"ffb952",Vector3(0,0,.16))
+		var pivot := p+Vector3(0,-.249,side*.09)
+		var tilt := .65 if engaged else -.65
+		part(pivot,Vector3(.24,.075,.028),IRON)
+		part(pivot+front*.019,Vector3(.16,.021,.017),BRASS,Vector3(0,0,tilt))
+		part(pivot+front*.023+Vector3.RIGHT.rotated(Vector3.BACK,tilt)*.081,Vector3(.058,.043,.026),"ffce45" if engaged else "993e27")
 
 func trim(i: int):
 	var p := bay(i)
@@ -111,4 +163,6 @@ func select_detail(depth: float,pixels: float):
 	if small==small_load: return
 	small_load = small
 	batches[1].mesh = small_drum if small else part_mesh(1)
-	if batches.has(2): batches[2].mesh = small_round if small else part_mesh(2)
+	if batches.has(2):
+		batches[2].mesh = small_round if small else part_mesh(2)
+		batches[2].visible_instance_count = far_fruit if small else -1

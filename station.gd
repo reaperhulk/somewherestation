@@ -1159,10 +1159,11 @@ func park_market():
 			market_car.free()
 			market_car = null
 		return
-	if market_car and market_car.slots==m.state.slice(1) and not market_car.returning: return
+	if market_car and market_car.certificates==m.brakes and market_car.slots==m.state.slice(1) and not market_car.returning: return
 	if market_car: market_car.free()
 	market_car = MarketCar.new()
-	market_car.build(m.supplier,m.state.slice(1),m.gift)
+	market_car.build(m.supplier,m.state.slice(1),m.gift,m.brakes)
+	market_car.brake_percent = m.boost(market_car.slots)
 	add_child(market_car)
 	market_car.place(path,PARKED-CAR_OFFSETS[3],0.,cars[3].transform)
 	last_journey = -1.
@@ -2231,7 +2232,7 @@ func _unhandled_input(event):
 		if event.keycode==KEY_ESCAPE and desk.page in ["spring_coaches","coach_forecast"]:
 			desk.open("works_plan" if desk.page=="coach_forecast" else "excursions")
 			return
-		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W,KEY_P,KEY_Z,KEY_X,KEY_C,KEY_D,KEY_G]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		if desk.page=="market_days" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_W,KEY_P,KEY_Z,KEY_X,KEY_C,KEY_D,KEY_G,KEY_B]) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			service.council.markets.key(desk,event.keycode)
 			return
 		if desk.page=="last_coach" and (event.keycode in range(KEY_1,KEY_6+1) or event.keycode in [KEY_H,KEY_R,KEY_P,KEY_C,KEY_Z,KEY_X,KEY_D]) and not event.is_command_or_control_pressed() and not event.alt_pressed:

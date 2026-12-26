@@ -336,6 +336,8 @@ In direct drive, press **G** for [brake tests](docs/brake-offer.jpg) and choose 
 
 Brake on gold to earn a permanent check mark for the cargo you collected. Each distinct checked cargo aboard adds 10% braking power on market runs. Two crates of tin still count once. Deliver tin and take fruit in exchange and the brakes adjust to your new load at the platform. A missed test still earns the pickup. Try again the next time that local can change the load.
 
+Once you’ve earned a plate, open [**B** on the market board](docs/plates-board.jpg) with the wagon parked. Each plate stays on the wagon, even when its cargo is absent. A raised gold lever means the brake bonus applies. Compare a [full load](docs/plates-full.jpg) with the [return from the picnic](docs/plates-2.jpg). Once the fruit has gone, the lever under the apple drops. A [Cottonwood warehouse](docs/plates-1.jpg) sends fruit back on the same trip, keeping all three levers up.
+
 Finish your first market to find a [toy railway](docs/toy-first.jpg) above the waterwheel. The warehouse town paints the engine. Each market fills one wagon, and a gold run adds a brass star. The [completed train](docs/toy-all.jpg) stays in the [station garden](docs/toy-garden.jpg) when you replay a day.
 
 Choose **Toy train** from the list of market days or click the train in the garden. Click a wagon or press **1–6** to look closer. The arrow keys skip empty wagons. Press **Return** or click the same wagon again for its [story](docs/toy-story.jpg). **Esc** returns to the wagon, then to the whole train.
@@ -2681,13 +2683,15 @@ Ultra uses Forward+ with ambient occlusion, depth of field and 4× MSAA by defau
 
 ## Performance practice
 
-The market wagon drops crate trim and truck fittings at middle distance, then simplifies round stock and wheels. Five identical crates gave these model triangle counts in `tests/market_car.gd` on Linux. The test zooms back in to check that full detail returns. The counts exclude the rest of the scene.
+The market wagon drops crate trim and truck fittings at middle distance, then simplifies round stock and wheels. Five identical crates without brake plates gave these model triangle counts in `tests/market_car.gd` on Linux. The test zooms back in to check that full detail returns. The counts exclude the rest of the scene.
 
 | Five crates | Close | Middle | Wide |
 |---|---:|---:|---:|
 | Tin | 3,920 | 1,248 | 1,104 |
-| Fruit | 4,780 | 2,588 | 1,544 |
+| Fruit | 4,780 | 2,588 | 1,294 |
 | Cloth | 4,700 | 1,628 | 1,324 |
+
+All three brake plates on both sides add 1,112 triangles up close. They share the wagon’s existing mesh batches and add zero triangles at middle and wide distances. The wide view keeps five apples on every fruit crate in a staggered pattern, saving 250 triangles on a full wagon. These are geometry counts for the wagon alone.
 
 The Night Post plates share the letter seals’ existing draw call. On Linux software Vulkan at 1280 × 720 the Cottonwood close-up added 468 triangles on every tier. With the HUD hidden, camera and shadow calls stayed at 11 and 5 on Eco and Balanced, 11 and 7 on Ultra. Pulling the camera beyond seven scene units drops the plates from the batch. Run `godot --audio-driver Dummy --resolution 1280x720 -s tests/post_plates.gd -- --integration --pictures` with a Vulkan display to compare the same view with the plates hidden and visible. These counts describe rendering work. Mac frame rates require hardware measurements.
 
