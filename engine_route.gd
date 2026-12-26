@@ -6,6 +6,7 @@ const SHUNT := 6
 const PULL := 9
 const LOAN := 1
 const GOLD := 2
+const CLOCK := 4
 var trains := 0
 var ordinary := 0
 var route := []
@@ -33,7 +34,7 @@ func find(c):
 	var w = c.winter
 	w.tariff(c.plans.partner)
 	var home: int = w.engine_home(c.built)
-	var available := (0 if w.engine_used else LOAN) | (GOLD if w.credit else 0)
+	var available := (0 if w.engine_used else LOAN) | (GOLD if w.credit else 0) | (CLOCK if w.clock_ready(c) else 0)
 	var initial := base_cost(w,w.tracks)
 	ordinary = initial/w.TRAIN
 	var best := [ordinary,0,initial%w.TRAIN]
@@ -44,7 +45,7 @@ func find(c):
 	# Within one breadth layer every path has the same number of moves.
 	# Only a cheaper arrival with the same remaining credits can improve it.
 	var outside: int = 3-w.supplied[0]-w.supplied[1] if w.supplied.size()==2 else -1
-	var seen := [{},{},{},{}]
+	var seen := [{},{},{},{},{},{},{},{}]
 	var queue := [[w.tracks,available,0,[]]]
 	seen[available][w.tracks] = 0
 	var index := 0
@@ -69,7 +70,8 @@ func find(c):
 		expanded += 1
 		for town in 3:
 			var token := LOAN if town==home and left&LOAN else GOLD
-			if not left&token or c.built.count(town)<3: continue
+			if token!=LOAN and town==c.plans.host and left&CLOCK: token = CLOCK
+			if not left&token or (token==GOLD and c.built.count(town)<3): continue
 			for slot in range(1,w.sizes[town]):
 				var after: Array = w.front(at,town,slot)
 				if after and paid<seen[left-token].get(after,999):

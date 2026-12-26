@@ -162,6 +162,27 @@ func run():
 			case_key(KEY_1)
 			finish(2)
 			assert(c.stock==[6,3,3] and s.seeds.dates.is_empty())
+		if town==2:
+			trip(2)
+			assert(s.stamps[2]==3)
+			c.plans.partner = 2
+			ui.open("town_plans")
+			press("Silver Bend")
+			assert(ui.page=="exchange")
+			press("Drive Silver Bend")
+			assert(game.driver)
+			finish(2)
+			assert(c.plans.loaded)
+			ui.open("exchange")
+			await capture("early-clock")
+			var blocked := false
+			for b in ui.sheet.find_children("*","Button",true,false):
+				if b.text.contains("Orchard Flyer"): blocked = b.disabled
+			assert(blocked)
+			press("Drive Canyon Mail")
+			assert(game.driver)
+			finish(4)
+			assert(c.plans.visits==[1,0,0] and not c.plans.loaded)
 		ui.close()
 		if render:
 			while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw

@@ -51,7 +51,7 @@ static func ticket(s,line: int) -> int:
 static func drive(ui,line: int):
 	var s = ui.s
 	if not active(s) or blocked(s,line): return
-	if ui.page!="council" and (ui.page!="" or not s.council.morning or line!=s.council.morning.front()): return
+	if ui.page not in ["council","exchange"] and (ui.page!="" or not s.council.morning or line!=s.council.morning.front()): return
 	ui.chapter.depart(ticket(s,line))
 	var cab = ui.game.driver
 	if cab and cab.junction: cab.choose(1 if line==0 else (3 if line==5 else 2))

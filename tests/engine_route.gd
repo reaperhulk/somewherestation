@@ -7,7 +7,7 @@ const Guide = preload("res://engine_route.gd")
 func minimum(c) -> int:
 	var w = c.winter
 	var first: int = w.engine_home(c.built)
-	var queue := [[w.tracks,not w.engine_used,w.credit]]
+	var queue := [[w.tracks,not w.engine_used,w.credit,c.plans.host>=0 and not w.clock_used]]
 	var visited := {}
 	for cost in 20:
 		var departures := []
@@ -21,19 +21,19 @@ func minimum(c) -> int:
 			if at==w.goal: return cost
 			for line in 6:
 				var after: Array = w.step(at,line)
-				if line==c.plans.partner: queue.append([after,state[1],state[2]])
+				if line==c.plans.partner: queue.append([after,state[1],state[2],state[3]])
 				else:
-					departures.append([after,state[1],state[2]])
-					if line<3 and state[2]: queue.append([after,state[1],false])
+					departures.append([after,state[1],state[2],state[3]])
+					if line<3 and state[2]: queue.append([after,state[1],false,state[3]])
 			for town in 3:
-				if c.built.count(town)<3: continue
 				var loan: bool = town==first and state[1]
-				if not loan and not state[2]: continue
+				var timed: bool = town==c.plans.host and state[3] and not loan
+				if not loan and not timed and (not state[2] or c.built.count(town)<3): continue
 				for k in range(1,w.sizes[town]):
 					var first_slot: int = w.offsets[town]
 					var after := at.duplicate()
 					after.insert(first_slot,after.pop_at(first_slot+k))
-					if after!=at: queue.append([after,state[1] and not loan,state[2] and loan])
+					if after!=at: queue.append([after,state[1] and not loan,state[2] and (loan or timed),state[3] and not timed])
 		queue = departures
 	return -1
 

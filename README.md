@@ -214,7 +214,9 @@ Run `godot --headless -s tests/transfer_yard.gd -- --integration` to check 570 e
 
 ### The post clock
 
-With a freight partner, open **Compare works** (later **Orders**) and choose [Run for the clock](docs/clock-race.jpg). Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.
+Once you have both a railway home and a freight partner, open **Town plans** and choose [Run for the clock](docs/clock-race.jpg) on your partner’s card. You can start [before the station lamps](docs/early-clock.jpg) on any open route. After the first night train you can also use **Compare works** or **Orders**. Drive a pickup, then send that load to either neighbor. The first town to receive two loads before the ninth work opens keeps a cast post clock. You can change destinations between loads. A delivery counts at the actual stop, even if you changed switches along the way.
+
+Compare the two towns before sending the deciding load. **Tour** and **Charter** give the fewest departures for each host with your current orders, yard and qualified crews. The estimates use your saved construction plan. Without a plan, they keep the next work and spread the remaining sites evenly.
 
 Open [Clock letter](docs/clock-letter.jpg) to read the reply and visit the clock in [Red Bluff](docs/exchange-0.jpg), [Cottonwood](docs/exchange-1.jpg) or [Silver Bend](docs/exchange-2.jpg). The paint comes from your freight partner. The clock reads 10:10 until you start Noon Bells. Then the red hour hand tracks the host town’s clock and stays at noon when the bells ring. On the closing tour, the two towns put their single-stop bookings on the two-stop train that connects them. Existing work orders keep their chosen routes. If no town earns a clock, the original timetable stands.
 
@@ -553,6 +555,10 @@ Use **1–6** or click the services to [preview a plan](docs/winter-planned.jpg)
 The first town to open three works houses the **switch engine**. Look for **+ engine** in the winter column of Nine works. Building three works in each town lets you use a gold shunt anywhere. Concentrating five or six works in one neighbor gives that siding four wagons to choose from.
 
 Before planning trains, open [**W · Switch engine**](docs/engine-sidings.jpg). Select a wagon by number or click it to [preview a pull](docs/engine-pull.jpg). That wagon moves to the front while the others keep their order. Compare the minimum moves before and after. **Return** confirms the move. **Esc** leaves the sidings unchanged. With a timetable already penciled in, finish it or clear it with **X** first.
+
+The town that won the post clock gets [one extra free pull](docs/clock-winter.jpg) per delivery, even if it never opened three works. In [this Silver Bend siding](docs/clock-pull.jpg), pulling wagon 9 costs no gold and advances no time. If the clock and switch engine share a town, you can pull there twice for free. Use the engine loan first, then the clock, then a gold shunt.
+
+Run `godot --headless -s tests/clock_pull.gd -- --integration` to compare 54 winter setups across two construction plans, three shipment stages, three partners and three combinations of engine and gold credit. Each setup tests both clock locations and a railway without a clock. Choosing the better location saved at least one train in 46 setups compared with having no clock. The two locations gave different minimum train counts in 28 setups.
 
 The engine's home offers one free pull per delivery. A [gold shunt](docs/engine-gold.jpg) lets you pull at any town with three or more works. The free pull takes priority at home. No day passes and all excursion groups stay on the platform. For example, on the pictured pantry job, pulling wagon 6 in Cottonwood brings the blankets forward and cuts the remaining moves from five to three. Pulling wagon 7 would increase them to six. Freight and passenger forecasts assume the current arrangement, so check them again after a pull.
 

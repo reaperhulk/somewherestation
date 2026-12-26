@@ -133,9 +133,9 @@ func page(ui):
 		if c.built.size()<9 and (partner==i or (partner<0 and (hiring or n<3))):
 			next += "\n"+ROUTES[i]
 		var callback := confirm.bind(ui,i) if hiring else choose.bind(ui,i)
-		var clock: bool = partner==i and s.celebrated and c.home>=0 and (host>=0 or c.built.size()<9)
+		var clock: bool = partner==i and (s.celebrated or Guide.Early.active(s)) and c.home>=0 and (host>=0 or c.built.size()<9)
 		if clock:
-			action = "Visit the clock" if host>=0 else "Run for the clock"
+			action = ("Clock letter" if s.level<4 else "Visit the clock") if host>=0 else "Run for the clock"
 			callback = ui.open.bind("exchange")
 		var b: Button = ui.button(ui.sheet,title+"    •    "+action+"\n"+next,callback,ui.GREEN if i in [focus,partner] else ui.INK)
 		b.disabled = n==3 and not hiring and not clock
@@ -159,21 +159,38 @@ func contract(ui):
 	ui.button(ui.sheet,"Sign permanently    /    $%d"%PRICE,hire.bind(ui,i),ui.RED).disabled = ui.s.funds<PRICE
 	ui.button(ui.sheet,"Compare towns",ui.open.bind("town_plans"),ui.INK)
 
+func forecast(c,town: int) -> Array:
+	# Keep all booked orders, engine qualifications and the transfer yard.
+	# Only the two towns sharing the post clock change.
+	var v = preload("res://works_plan.gd").new().projected(c)
+	v.plans.host = town
+	var t = v.tour.get_script().new()
+	t.linked = v.tour.linked.duplicate()
+	t.prepare(v)
+	var regular: int = t.remaining([0,0])
+	t.select_schedule(true)
+	return [regular,t.remaining([0,0])]
+
 func journal(ui):
 	var c = ui.s.council
 	ui.heading("The post clock    /    "+c.NAMES[partner])
 	if host>=0:
 		var line: int = c.orders.corridor(c,partner,host)
 		ui.copy(NOTES[partner][host])
-		ui.copy(REPLIES[partner][host])
+		ui.copy(REPLIES[partner][host]+" The clock gives "+c.NAMES[host]+" a free wagon pull on every winter job.")
 		ui.copy("On the closing tour, "+c.NAMES[line]+" takes the single stops for "+c.NAMES[partner]+" and "+c.NAMES[host]+". Booked work orders keep their routes.")
 		var time := "    /    %d o’clock"%(12-c.clocks.left[host]) if c.clocks.active>=0 or c.clocks.awards else ""
-		ui.button(ui.sheet,"See the clock in "+c.NAMES[host]+time,visit.bind(ui))
+		if ui.s.level<4: ui.copy("Install the station lamps to see the clock in "+c.NAMES[host]+".")
+		else: ui.button(ui.sheet,"See the clock in "+c.NAMES[host]+time,visit.bind(ui))
 	else:
-		ui.copy("Deliver twice to one town before the ninth work opens. The winner keeps the clock and shares its single-stop runs on the closing tour with "+c.NAMES[partner]+" on a two-stop train.")
+		ui.sheet.add_theme_constant_override("separation",4)
+		ui.copy("Deliver twice before work nine. The winner gets a free wagon pull each winter job and pairs its locals with "+c.NAMES[partner]+" on the tour.")
+		ui.copy("Fewest trains with today’s orders. "+("Using your nine works plan." if c.sites else "Keeping the next work and balancing later sites."))
 		for line in UNLOAD[partner]:
 			var town: int = line-4 if partner==2 else line
-			ui.label(ui.sheet,c.NAMES[town]+"    /    %d of 2"%visits[town],18,ui.RED,true)
+			var trips := forecast(c,town)
+			var shared: int = c.orders.corridor(c,partner,town)
+			ui.label(ui.sheet,c.NAMES[town]+"   %d / 2    •    "%visits[town]+c.NAMES[shared]+"    /    Tour %d    •    Charter %d"%trips,17,ui.RED,true)
 			if visits[town]: ui.copy(NOTES[partner][town])
 			else: ui.copy("Deliver on the "+c.NAMES[line]+" service.")
 	if c.built.size()<9:
@@ -183,10 +200,15 @@ func journal(ui):
 			if loaded:
 				var town := destination(line)
 				action += "    /    "+("Award clock to " if host<0 and visits[town] else "Deliver to ")+c.NAMES[town]
-			ui.button(ui.sheet,action,drive.bind(ui,line))
+			var lock: String = Guide.Early.blocked(ui.s,line) if Guide.Early.active(ui.s) else ""
+			if lock: action = c.NAMES[line]+"    /    "+lock
+			ui.button(ui.sheet,action,drive.bind(ui,line)).disabled = not lock.is_empty()
 	ui.button(ui.sheet,"Back to town plans",ui.open.bind("town_plans"),ui.INK)
 
 func drive(ui,line: int):
+	if Guide.Early.active(ui.s):
+		Guide.Early.drive(ui,line)
+		return
 	ui.close()
 	ui.chapter.board.choose(ui,line)
 

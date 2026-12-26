@@ -23,6 +23,7 @@ var held := 0
 var runs := 0
 var credit := false
 var engine_used := false
+var clock_used := false
 var sizes := []
 var goal := []
 var distances := {}
@@ -34,7 +35,8 @@ func freight_only(line: int) -> bool:
 
 func pack() -> Array:
 	var data := [supplied,job,tracks,plan,runs,credit,held]
-	if engine_used: data.append(true)
+	if engine_used or clock_used: data.append(engine_used)
+	if clock_used: data.append(true)
 	return data
 
 func fee(passenger: int,freight: int) -> int:
@@ -102,6 +104,7 @@ func begin(c,town: int) -> bool:
 	if not c.finished() or job>=0 or town not in range(3) or town in supplied: return false
 	job = town
 	engine_used = false
+	clock_used = false
 	prepare(c)
 	tracks = initial(c,town)
 	runs = 0
@@ -238,12 +241,17 @@ static func engine_home(sites: Array) -> int:
 		if counts[town]==3: return town
 	return -1
 
+# The post clock reserves one gap between trains at its own siding.
+# When both crews share a town, use the engine loan first.
+func clock_ready(c) -> bool:
+	return c.plans.host>=0 and not clock_used
+
 func courtesy(c,town: int) -> bool:
-	return not engine_used and town==engine_home(c.built)
+	return (not engine_used and town==engine_home(c.built)) or (clock_ready(c) and town==c.plans.host)
 
 func pull_preview(c,town: int,slot: int) -> Array:
-	if job<0 or plan or town not in range(3) or c.built.count(town)<3: return []
-	if not (credit or courtesy(c,town)) or slot<=0 or slot>=sizes[town]: return []
+	if job<0 or plan or town not in range(3): return []
+	if not (courtesy(c,town) or (credit and c.built.count(town)>=3)) or slot<=0 or slot>=sizes[town]: return []
 	return front(tracks,town,slot)
 
 func front(at: Array,town: int,slot: int) -> Array:
@@ -257,7 +265,8 @@ func pull(c,town: int,slot: int) -> bool:
 	if not c.finished(): return false
 	var after := pull_preview(c,town,slot)
 	if not after: return false
-	if courtesy(c,town): engine_used = true
+	if not engine_used and town==engine_home(c.built): engine_used = true
+	elif courtesy(c,town): clock_used = true
 	else: credit = false
 	tracks = after
 	c.report = c.NAMES[town]+"    •    "+LOADS[job][tracks[offsets[town]]]+" moved to the front"
@@ -267,6 +276,7 @@ func pull(c,town: int,slot: int) -> bool:
 func check_delivery(c,notes: Array):
 	if tracks==goal:
 		engine_used = false
+		clock_used = false
 		supplied.append(job)
 		if supplied.size()==3: credit = false
 		c.report = TARGETS[job]+"    •    Delivered in %d trains"%runs
@@ -281,7 +291,7 @@ func check_delivery(c,notes: Array):
 
 func restore(c,data: Variant):
 	# A return engagement suspends the yard until the next closing night.
-	if c.built.size()!=9 or not data is Array or data.size() not in [5,6,7,8]: return
+	if c.built.size()!=9 or not data is Array or data.size() not in [5,6,7,8,9]: return
 	if not data[0] is Array or data[0].size()>3: return
 	var done := []
 	for town in data[0]:
@@ -297,7 +307,8 @@ func restore(c,data: Variant):
 	job = data[1]
 	tracks = data[2].duplicate()
 	runs = data[4]
-	engine_used = data.size()==8 and data[7] is bool and data[7]
+	engine_used = data.size()>=8 and data[7] is bool and data[7]
+	clock_used = data.size()==9 and data[8] is bool and data[8] and c.plans.host>=0
 	if not data[3] is Array or data[3].size()>18: return
 	var at := tracks
 	for line in data[3]:
@@ -322,6 +333,8 @@ func page(ui):
 	ui.heading("Winter freight    /    %d of 3 supplied"%supplied.size())
 	if c.plans.partner>=0 and supplied.size()<3:
 		ui.copy("Your freight partner in "+c.NAMES[c.plans.partner]+" moves local wagons free. Use S to skip the train or drive to take passengers.")
+	if c.plans.host>=0 and supplied.size()<3:
+		ui.copy("At noon the clock in "+c.NAMES[c.plans.host]+" clears the siding for one extra free pull per job. Press W before planning.")
 	if supplied.size()>=2:
 		var express: int = c.orders.corridor(c,supplied[0],supplied[1])
 		ui.copy(c.NAMES[express]+" is your permanent express. Its two crews exchange two wagons and earn $%d extra per paid booking together."%trials.premium())

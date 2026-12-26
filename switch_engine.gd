@@ -20,6 +20,8 @@ func show_yard(desk):
 	var home: String = c.NAMES[yard.engine_home(c.built)]
 	var offer := home+" opened three works first. Its first pull each job is free."
 	if yard.engine_used: offer = home+" already made its free pull for this job."
+	if c.plans.host>=0:
+		offer += " "+c.NAMES[c.plans.host]+(" used its clock pull." if yard.clock_used else " has an extra free clock pull.")
 	ui.copy(offer+" A gold shunt buys another pull at any town with three works.")
 	custom_minimum_size = Vector2(856,181)
 	at = yard.tracks
@@ -28,7 +30,9 @@ func show_yard(desk):
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
 		var price := "Free pull" if yard.courtesy(c,i) else "Gold shunt"
-		if c.built.count(i)<3: price = "Needs three works"
+		if i==c.plans.host and yard.clock_ready(c):
+			price = "Two free pulls" if not yard.engine_used and i==yard.engine_home(c.built) else "Free clock pull"
+		elif c.built.count(i)<3: price = "Needs three works"
 		elif not yard.credit and not yard.courtesy(c,i): price = "Needs gold shunt"
 		ui.label(row,c.NAMES[i]+"\n"+price,16,ui.INK,true).custom_minimum_size.x = 184
 		for k in yard.sizes[i]:
