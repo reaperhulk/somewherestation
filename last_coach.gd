@@ -27,6 +27,7 @@ var job := -1
 var state := START.duplicate()
 var history := []
 var pending := -1
+var aboard := []
 var hint := -1
 var par := 0
 
@@ -136,6 +137,12 @@ func arrive(c,actual: int,notes: Array):
 	if actual!=line(c,state[0],to%4): return
 	var after: Array = choices(c,state)[to]
 	c.report = riders(after)+"    •    "+STOPS[state[0]]+" to "+STOPS[to%4]
+	# Capture the leg before the evening resets, including its last rider.
+	for i in 3:
+		var index: int = after[i+1]
+		if index==state[i+1]: continue
+		var path: Array = ROUTES[job][i]
+		aboard.append([i,job,to%4,path[index+1] if index+1<path.size() else -1])
 	state = after
 	history.append(to)
 	hint = -1

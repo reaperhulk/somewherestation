@@ -2,7 +2,7 @@ extends "res://model.gd"
 
 # The station garden sits between the end of the platform and the windpump fence.
 const SITE := Vector3(6.60,0,3.29)
-const PAINT := ["9c382a","20614e","285679"]
+const PAINT := preload("res://garden_visitors.gd").PAINT
 const OUTER := ["ec5527","f7b635","758ade"]
 const INNER := ["b82e21","dd6317","493f92"]
 const PIVOT := Vector3(-.96,.655,-.533)

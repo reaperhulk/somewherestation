@@ -255,6 +255,10 @@ Choose a numbered departure to drive. Each button names exactly who boards. At t
 
 Every train starts with one seat. Arriving at a town with at least three works adds one. Leaving a town with four or more adds another. The express between your first two winter towns adds one seat in either direction. The limit is three. These rules apply to the actual towns on your railway, so the gold target for [Lantern night](docs/coach-night.jpg) can differ between saves.
 
+Once the points are set, press **P** to visit [the occupied windows](docs/garden-coach.jpg). The train pauses. Choose a name with the mouse, number keys or arrow keys. Each ticket shows the passenger’s next connection or where they’re getting off for the night. Visit again on the way home to hear how the evening turned out. Press **P** or **Esc** to return to the same spot on the line. Empty departures have no passenger view.
+
+Look for a different miniature on each evening’s sill, from schoolbooks and a [foundry bell](docs/garden-ride-1.jpg) to a [stage moon](docs/garden-ride-2.jpg), peaches, a [model of the bridge](docs/garden-ride-4.jpg) and a [little lantern](docs/garden-ride-5.jpg). The portraits use the same carved figures and paint as the station garden. All of the ornaments share the four existing window batches and appear only during the visit.
+
 Press **H** to highlight a shortest next move from your current position, then **Return** to drive it. There is no time limit. Finishing each evening raises passenger fares by $1 permanently, up to $6 total. Replay to beat your train count. Restarting or abandoning an evening keeps your records.
 
 Run `godot --headless -s tests/last_coach.gd -- --integration` on Linux. The solver checks six evenings across 63 combinations of town investment and winter express. Their shortest schedules total 47–56 trains per railway.

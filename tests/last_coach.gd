@@ -49,7 +49,7 @@ func run():
 		if i==0:
 			w.pending = 0
 			dispatch(s,1)
-			assert(w.state==w.START and w.pending<0)
+			assert(w.state==w.START and w.pending<0 and not w.aboard)
 		var count := 0
 		while w.job>=0:
 			assert(count<w.par)
@@ -59,12 +59,39 @@ func run():
 			var to: int = w.hint
 			var groups: Dictionary = w.choices(c,w.state)
 			var after: Array = groups[to]
-			if i==0 and count==0:
-				await capture("coach-first")
-				assert(groups.size()==5)
-				assert(groups[1]==[1,1,1,0] and groups[5]==[1,0,1,1] and groups[9]==[1,1,0,1])
+			var roster := []
+			for person in 3:
+				var path: Array = w.ROUTES[i][person]
+				var index: int = after[person+1]
+				if index==w.state[person+1]: continue
+				roster.append([person,i,to%4,path[index+1] if index+1<path.size() else -1])
+			if (i==0 and count==0) or w.home(after):
+				if not count:
+					await capture("coach-first")
+					assert(groups.size()==5)
+					assert(groups[1]==[1,1,1,0] and groups[5]==[1,0,1,1] and groups[9]==[1,1,0,1])
 				case_key(KEY_1+groups.keys().find(to))
-				assert(game.driver)
+				var cab = game.driver
+				assert(cab)
+				for tick in 500:
+					if not cab.junction: break
+					game._process(.03)
+				assert(cab.spring_seats==roster and roster)
+				var near: float = game.camera.near
+				var pos: float = cab.metres
+				case_key(KEY_P)
+				var view = cab.spring_view
+				assert(view and view.garden and view.get_child_count()==4)
+				assert(view.stage_ticket==-1 and cab.label.text.contains(w.TITLES[i]))
+				if not count: await capture("garden-coach")
+				for n in roster.size():
+					case_key(KEY_1+n)
+					assert(view.chosen==n and cab.label.text==view.Tickets.line(roster[n]))
+					assert(view.controls.get_child(n).text.contains(w.GUESTS[roster[n][0]]))
+					for frame in 10: game._process(.05)
+				if count: await capture("garden-ride-%d"%i)
+				case_key(KEY_P)
+				assert(not cab.spring_view and cab.buttons.visible and game.camera.near==near and cab.metres==pos)
 				for tick in 2200:
 					if not game.moving: break
 					game._process(.05)
@@ -76,6 +103,7 @@ func run():
 				ui.close()
 				w.pending = to
 				dispatch(s,w.line(c,w.state[0],to%4))
+			assert(w.aboard==roster)
 			count += 1
 			assert(w.state==after or w.job<0)
 			if count==2 or w.job<0:

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const PEOPLE := ["Nell","Tomás","Ada"]
+const PAINT := ["9c382a","20614e","285679"]
 const FEET := [Vector3(1.73,0,.28),Vector3(2.27,0,.02),Vector3(2.81,0,-.20)]
 const CENTRE := Vector3(2.27,.59,.04)
 const STORIES := [
@@ -26,15 +27,19 @@ static func story(c,town: int) -> String:
 	var chapter := 0 if not n else 1 if n<3 else 2 if n==3 else 3
 	return "“"+STORIES[town][chapter]+"”    — "+PEOPLE[town]
 
+static func carve(m,p: Vector3,size: float,town: int) -> Array:
+	var hair: String = ["35201b","33231c","56301a"][town]
+	var sleeves := []
+	m.figure(p,PAINT[town],["ddaa66","d28b42","f2d187"][town],["a65d38","c37d49","964f2e"][town],size,town!=1,hair,sleeves,true)
+	m.tailor(p,size,hair,town)
+	return sleeves
+
 func build(m,w):
 	for town in 3:
 		if not (w.best[town] and w.best[town+3] and w.best[town+6]): continue
 		var p: Vector3 = FEET[town]
 		var size: float = [.93,1.02,.96][town]
-		var hair: String = ["35201b","33231c","56301a"][town]
-		var sleeves := []
-		m.figure(p,m.PAINT[town],["ddaa66","d28b42","f2d187"][town],["a65d38","c37d49","964f2e"][town],size,town!=1,hair,sleeves,true)
-		m.tailor(p,size,hair,town)
+		var sleeves := carve(m,p,size,town)
 		arms[town] = sleeves[1]
 		# Brass pin for the keeper of the headgate.
 		if town==w.hub:

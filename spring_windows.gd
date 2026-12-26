@@ -13,6 +13,9 @@ const STAGE := [
 	"The fiddler rides up front. We’ll hear the dance tunes all the way down."
 ]
 const RIBBON := ["d94730","72a43c","4766bc"]
+const Tickets := preload("res://garden_tickets.gd")
+const Garden := preload("res://garden_visitors.gd")
+var garden := false
 var road
 var stage_ticket := -1
 var stage_button: Button
@@ -27,6 +30,7 @@ var center := 0.
 
 func build(roster: Array):
 	seats = roster
+	garden = seats[0].size()==4
 	for i in seats.size():
 		var city: int = seats[i][0]
 		var x := -.57+.38*i
@@ -35,10 +39,13 @@ func build(roster: Array):
 		var first := []
 		for group in groups: first.append(group.size())
 		var size := .545
-		var style: int = (seats[i][1]+city)%3
-		var hair: String = ["37211b","5b3021","9c6231"][style]
-		figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
-		tailor(start,size,hair,style)
+		if garden:
+			sleeves = Garden.carve(self,start,size,city)
+		else:
+			var style: int = (seats[i][1]+city)%3
+			var hair: String = ["37211b","5b3021","9c6231"][style]
+			figure(start,COATS[3*city+style],HATS[3*city+style],["a56538","e5a36d","ce8860"][style],size,false,hair,sleeves,true)
+			tailor(start,size,hair,style)
 		# Trim the hidden lower body before applying the relief transform.
 		for shape in groups.size():
 			var items: Array = groups[shape]
@@ -55,6 +62,9 @@ func build(roster: Array):
 		frame(x)
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
+		if garden:
+			Tickets.keepsake(self,x,seats[i][1])
+			continue
 		var pin := Vector3(x-.042,1.452,.606)
 		for side in [-1,1]:
 			part(pin+Vector3(side*.009,-.025,0),Vector3(.014,.053,.005),RIBBON[city],Vector3(0,0,side*.27))
@@ -102,9 +112,12 @@ func visit(owner_cab,roster: Array):
 	driver.buttons.get_parent().add_child(controls)
 	for i in seats.size():
 		var town: int = seats[i][0]
-		var title: String = g.service.council.tour.GUESTS[town][seats[i][1]]
+		var title: String = Garden.PEOPLE[town] if garden else g.service.council.tour.GUESTS[town][seats[i][1]]
 		var ticket: String = g.service.TOWNS[town]
-		if seats[i].size()==3:
+		if garden:
+			var next: int = seats[i][3]
+			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+		elif seats[i].size()==3:
 			stage_ticket = i
 			ticket = "Stage to "+g.service.TOWNS[seats[i][2]]
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
@@ -163,11 +176,16 @@ func look(index: int):
 	var g = driver.game
 	var whole := index<0
 	center = -.57+.38*((seats.size()-1)*.5 if whole else float(index))
-	driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
-	driver.report.text = "Paused    •    "+driver.destination
-	if not whole and seats[index].size()==3:
-		driver.label.text = STAGE[seats[index][2]]
-		driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.hub]
+	if garden:
+		var coach = g.service.council.coach
+		driver.label.text = coach.TITLES[seats[0][1]]+"    /    Choose a passenger" if whole else Tickets.line(seats[index])
+		driver.report.text = "Last coach    →    "+coach.STOPS[seats[0][2]]
+	else:
+		driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
+		driver.report.text = "Paused    •    "+driver.destination
+		if not whole and seats[index].size()==3:
+			driver.label.text = STAGE[seats[index][2]]
+			driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.hub]
 	g.coach_view(1)
 	g.distance = (1.19+.16*(seats.size()-1) if whole else 1.16)*maxf(1.,1.5/g.get_viewport().get_visible_rect().size.aspect())
 	g.camera.near = g.distance-.17
