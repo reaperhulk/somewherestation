@@ -1280,6 +1280,9 @@ func instruments():
 		elif flags.earned_stage and speed==0. and lever==Lever.BRAKE:
 			label.text = "Double stage earned    •    ↑ Depart"
 			report.text = "Spring outings    /    Three groups per local, two can take the stage"
+		elif flags.express>=0 and speed==0. and lever==Lever.BRAKE:
+			label.text = "Express stage earned    •    ↑ Depart"
+			report.text = game.service.TOWNS[flags.transfer/3]+" local    /    +2 "+game.service.council.GOODS[flags.express]+" in construction"
 		elif flags.earned_reload and speed==0. and lever==Lever.BRAKE:
 			label.text = "Both projects finished    •    ↑ Depart"
 			report.text = "Town plans    /    Free clock reload between these towns"

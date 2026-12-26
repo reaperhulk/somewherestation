@@ -49,6 +49,7 @@ func stage_fare(previous: int,route: int) -> int:
 func stage_rule(c) -> String:
 	var a: String = c.NAMES[road[0]]
 	var b: String = c.NAMES[road[1]]
+	if not tolls[1]: return a+" → "+b+" only    /    +$%d on consecutive locals"%tolls[0]
 	if tolls[0]==tolls[1]: return a+" ↔ "+b+" on consecutive trains +$%d"%tolls[0]
 	return a+" → "+b+" +$%d    /    "%tolls[0]+b+" → "+a+" +$%d"%tolls[1]
 
@@ -116,7 +117,7 @@ func linked(c,at: Array,k: int,after: Array) -> bool:
 	return relay(c,at[4],after[4])
 
 func prepare(c):
-	var setup := [number,c.built.duplicate(),c.winter.supplied.slice(0,2),pupils,c.markets.supplier,sidings,night_stage,c.plans.stage_hub,c.plans.double_stage]
+	var setup := [number,c.built.duplicate(),c.winter.supplied.slice(0,2),pupils,c.markets.supplier,sidings,night_stage,c.plans.stage_hub,c.plans.double_stage,c.plans.express_from,c.plans.express_to]
 	if rules==setup: return
 	rules = setup
 	cache.clear()
@@ -127,7 +128,11 @@ func prepare(c):
 		if line_id<0: continue
 		road = [town,line_id]
 		tolls[0] = 6 if c.built.count(town)>=2 else 4
-		tolls[1] = tolls[0] if line_id>=3 else (6 if c.built.count(line_id)>=2 else 4)
+		if town==c.plans.express_from:
+			tolls[0] += 2
+			tolls[1] = 0
+		else:
+			tolls[1] = tolls[0] if line_id>=3 else (6 if c.built.count(line_id)>=2 else 4)
 		break
 	switches = 0
 	hubs = 0
@@ -251,7 +256,7 @@ func restore(c,data,day: int):
 	var trial = get_script().new()
 	if data.size()==7:
 		if screen!="mixed_shift" or not data[6] is bool or not data[6] or not data[5] is bool or not data[4] is int: return
-		if c.plans.stage_hub<0 and not c.plans.double_stage: return
+		if c.plans.stage_hub<0 and not c.plans.double_stage and c.plans.express_from<0: return
 		trial.night_stage = true
 		trial.sidings = data[5]
 	elif data.size()==6:
@@ -411,7 +416,7 @@ func page(ui):
 				toggle.tooltip_text = "Two works let a town move its freight ahead once per shift."
 				if road:
 					var stage = ui.button(modes,"G    "+("Cancel stage" if night_stage else "Night stage"),keypress.bind(ui,KEY_G),ui.RED if night_stage else ui.GREEN)
-					stage.tooltip_text = stage_rule(c)+" Two works raise the supplying town’s fare from $4 to $6."
+					stage.tooltip_text = stage_rule(c)+" Two works in the supplying town add $2."
 				if c.markets.books:
 					var caption := "S    Invite a school    /    Regular tickets"
 					if pupils: caption = "S    Change class    /    "+c.NAMES[school(c)]+" school"

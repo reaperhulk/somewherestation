@@ -50,6 +50,7 @@ run_suite stage_freight "Stage freight" -- --integration
 run_suite spare_car "Spare car" -- --integration
 run_suite back_up "Back up" -- --integration
 run_suite chapters Chapter -- --integration
+run_suite express_stage "Express stage" -- --integration
 run_suite town_plans "Town plans" -- --integration
 run_suite exchange Exchange -- --integration
 run_suite clock_reload "Clock reload" -- --integration

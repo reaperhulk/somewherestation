@@ -16,6 +16,17 @@ Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with M
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
+### Day two    /    Compare roads
+
+After helping Marta or Tomás, press **Shift+1** in Town projects before booking your second train. Both tickets finish the waiting order. Compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
+
+* **Bandstand** opens four road plans. Spend two more trips doubling a road or three linking all three towns. Both plans give extra seats on spring outings.
+* **Ortega home or schoolhouse** opens an express stage in one more trip. Press **Shift+1** again. Choose which local will pick up [Red Bluff iron](docs/express-routes-0.jpg) or [Cottonwood food](docs/express-routes-1.jpg). Stop at both flags to [earn the express](docs/express-earned-0.jpg). Use **V** then **Space** for a crew stop at each flag, with **↑** after the first pickup.
+
+The express supplies the destination local with two units during construction, rising to four with two works in the sending town. In mixed shifts its night stage pays $6, rising to $8, for running the sending town’s local immediately before the receiving town’s local. The reverse order earns no stage fare. Existing saves use the dated waybills to recognize a completed route.
+
+To compare destinations, run `godot --headless -s tests/express_stage.gd -- --integration --exhaustive`. Across 384 paired construction runs using the suggested trains, sending the express to the other founding town took fewer trips in 156 cases, Silver Bend won 122 and 106 tied. The largest gap was six trips.
+
 ### Two roadside pickups
 
 The town you helped on the first drive lends a spare compartment while you finish its projects. Book its passengers with another town’s freight when both projects still need both halves. From day three, look for **Brake at both flags** in Town projects. Take the local curve at the creek switch (**1**) or the local pickup at the valley fork (**3**) if asked.
@@ -621,7 +632,7 @@ Run `godot --headless -s tests/mixed_shift.gd -- --integration` to check 192 bui
 
 #### Night stage
 
-Finish **Last road** or **Double stage** during Town projects. After the hospital opens all six rooms, go to the Night register, press **M** for a mixed shift, then **G** before planning. The [stage timetable](docs/stage-night.jpg) shows which trains to run consecutively. Each transfer pays $4, rising to $6 when the town sending the coach has two works.
+Finish **Last road**, **Double stage** or **Express stage** during Town projects. After the hospital opens all six rooms, go to the Night register, press **M** for a mixed shift, then **G** before planning. The [stage timetable](docs/stage-night.jpg) shows which trains to run consecutively. Regular transfers pay $4, rising to $6 when the town sending the coach has two works. The one-way express pays $6 or $8.
 
 * With three roads, connect the town that kept the large stage to the through train that skips it. For Red Bluff that’s the Orchard Flyer, for Cottonwood the Canyon Mail and for Silver Bend the Valley Limited. Either order pays the same.
 * With a [doubled road](docs/stage-locals.jpg), alternate the two locals. Red Bluff with three works sends a $6 coach to Silver Bend. If Silver Bend has only one work, its return coach pays $4.

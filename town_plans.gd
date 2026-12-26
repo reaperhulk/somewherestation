@@ -28,11 +28,24 @@ var links := 0
 var double_stage := 0
 var stage_hub := -1
 var road_pin := -1
+var express_from := -1
+var express_to := -1
+
+# On day two, [Cottonwood passengers, Red Bluff freight] completes
+# the neighbour's split order and the first town's second project.
+static func express_offer(book) -> int:
+	for a in 2:
+		if book.dates[3*a]==1 and book.dates[3*a+1]==2 and book.dates[3*(1-a)]==-2:
+			return a
+	return -1
 
 func read_waybills(book):
 	links = 0
 	double_stage = 0
 	stage_hub = -1
+	express_from = -1
+	express_to = -1
+	var origin := express_offer(book)
 	var last := 0
 	var guest := -1
 	var dates := {}
@@ -43,6 +56,9 @@ func read_waybills(book):
 				var bit := 1<<(3-i/3-j/3)
 				# A second service date on the same road pays for two places.
 				if dates.has(bit) and dates[bit]!=book.dates[i]: double_stage |= bit
+				if origin>=0 and j==3*origin+2:
+					express_from = origin
+					express_to = i/3
 				dates[bit] = book.dates[i]
 				links |= bit
 				if book.dates[i]>last:
@@ -55,10 +71,13 @@ func copy_roads(other):
 	links = other.links
 	double_stage = other.double_stage
 	stage_hub = other.stage_hub
+	express_from = other.express_from
+	express_to = other.express_to
 
 # A large stage meets the through train which skips its own town.
 # A doubled road instead brings each local goods from the opposite end.
 func stage_source(line: int) -> int:
+	if express_from>=0 and line==express_to: return express_from
 	if line in range(3,6) and stage_hub==5-line: return stage_hub
 	if double_stage and line in range(3):
 		for other in 3:

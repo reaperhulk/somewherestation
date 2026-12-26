@@ -12,6 +12,7 @@ var transfer := -1
 var second_bay := false
 var earned_reload := false
 var earned_stage := false
+var express := -1
 var hub := -1
 
 static func sponsor(s) -> int:
@@ -68,6 +69,9 @@ func collect(s, wired := false) -> String:
 		var previous: int = plans.links
 		var old_stage: int = plans.double_stage
 		plans.read_waybills(s.charter)
+		if plans.express_to==town and plans.links!=previous:
+			express = plans.express_from
+			trip.notes.append("Express stage    •    "+s.TOWNS[express]+" sends 2 "+s.council.GOODS[express]+" to the "+s.TOWNS[town]+" local during construction. Two works double the load.")
 		if previous!=7 and plans.links==7:
 			hub = plans.stage_hub
 			trip.notes.append("Last road    •    "+s.TOWNS[hub]+" keeps the large stage. Its spring local carries three groups. Two can go on to either neighbour together.")
