@@ -1524,15 +1524,21 @@ func build_landmarks():
 	if mesa_line: mesa_line.decorate(service.council.connections)
 	build_night_office()
 	build_exchange_clock()
+	fit_works()
+
+func fit_works():
+	var c = service.council
 	for i in 3:
-		var count: int = service.council.built.count(i)
+		var count: int = c.built.count(i)
+		var delivery: int = c.winter.supplied.find(i)
+		var crew: int = c.builders[c.winter.roster[delivery]] if delivery>=0 else -2
 		if landmarks[i]:
-			if landmarks[i].level==count: continue
+			if landmarks[i].level==count and landmarks[i].winter_crew==crew: continue
 			landmarks[i].free()
 			landmarks[i] = null
-		if count:
+		if count or delivery>=0:
 			var work := CivicWorks.new()
-			work.build(i,count)
+			work.build(i,count,crew)
 			add_child(work)
 			landmarks[i] = work
 
@@ -1670,6 +1676,8 @@ func frame_shadows():
 		if (PRESS_BOUNDS.has_point(focus) or SCHOOL_BOUNDS.has_point(focus) or TRAM_BOUNDS.has_point(focus)
 				or PORCH_BOUNDS.has_point(focus) or LUNCH_BOUNDS.has_point(focus)):
 			zone = ShadowRange.DETAIL if distance<=3.5 else ShadowRange.PLATFORM
+		elif distance<=3. and landmarks[0] and landmarks[0].winter_crew>=-1 and focus.distance_squared_to(CivicWorks.SITES[0]+service.council.winter.LOOK[0])<.09 and absf(angle_difference(yaw,.35))<.24:
+			zone = ShadowRange.DETAIL
 		elif depot or post_portrait() or PLAZA_BOUNDS.has_point(focus) or chart.near_dock(focus,chart.WEST) or chart.near_dock(focus,chart.EAST) or focus.distance_squared_to(chart.LIFT)<2.25:
 			zone = ShadowRange.PLATFORM
 	elif (distance<=12. and pitch>=.21 and absf(angle_difference(yaw,-.49))<=.45
@@ -1908,6 +1916,7 @@ func fit_colours():
 func refresh():
 	if wagon_visit.car: wagon_visit.clear()
 	if not moving:
+		if service.council.winter.supplied: fit_works()
 		fit_cisterns()
 		fit_stage_stop()
 	if mesa_line: mesa_line.decorate(service.council.connections)
@@ -2531,6 +2540,12 @@ func _unhandled_input(event):
 				return
 			if desk.page in ["exchange","winter"] and event.keycode==KEY_W and service.council.plans.partner>=0 and service.council.winter.job<0 and not service.council.winter.supplied:
 				desk.open("clock_study")
+				return
+			if desk.page=="" and event.keycode in [KEY_ENTER,KEY_KP_ENTER] and not event.shift_pressed and service.council.winter.viewing(self)>=0:
+				desk.open("winter")
+				return
+			if desk.page=="winter" and event.keycode in [KEY_7,KEY_8,KEY_9] and service.council.winter.job<0:
+				service.council.winter.visit(desk,event.keycode-KEY_7)
 				return
 			if desk.page=="winter" and event.keycode==KEY_B and service.council.winter.can_assign(service.council):
 				desk.open("builder_roster")

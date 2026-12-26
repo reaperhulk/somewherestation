@@ -7,6 +7,9 @@ const LACQUER := "972b22"
 const PINE := "20544d"
 const SLATE := "354046"
 var level := 0
+# -2 before delivery, -1 for a local workshop, otherwise the signing town.
+var winter_crew := -2
+const TRIM := ["a32e1c","126453","294776","653824"]
 var signs := []
 
 # The cupola shares the round hardware batch with its swinging bell.
@@ -37,14 +40,21 @@ func hit_sign(camera: Camera3D,pixel: Vector2) -> bool:
 		if rect.intersects_ray(origin,ray)!=null: return true
 	return false
 
-func build(town: int, count: int):
+func build(town: int, count: int, crew_town := -2):
+	winter_crew = crew_town
 	level = count
 	position = SITES[town]
 	if town==1: rotation.y = PI
-	match town:
-		0: foundry()
-		1: packing()
-		2: stage_house()
+	if count:
+		match town:
+			0: foundry()
+			1: packing()
+			2: stage_house()
+	if winter_crew>=-1:
+		match town:
+			0: snow_fence(TRIM[winter_crew])
+			1: pantry(TRIM[winter_crew])
+			2: footlights(TRIM[winter_crew])
 	street_details = true
 	finish(not bell_parts.is_empty())
 	for batch in get_children():
@@ -160,6 +170,7 @@ func packing():
 	part(Vector3(0,1.79,.85),Vector3(3.86,.14,.14),IVORY)
 	signboard("VALLEY GRAIN" if level==6 else ("FRUIT EXPRESS" if level>=4 else "PACKING SHED"),Vector3(0,1.89,1.14) if level>=4 else Vector3(0,1.68,1.14),2.31,LACQUER)
 	for i in 4:
+		if winter_crew>=-1 and i in [1,2]: continue
 		var p := Vector3((i-1.5)*.63,.561,.61)
 		part(p,Vector3(.58,.29,.54),"ac5932",Vector3.ZERO,0,CLAPBOARD)
 		for side in [-1,1]:
@@ -254,3 +265,72 @@ func stage_house():
 		part(PIVOT-Vector3.UP*.326,Vector3(.395,.034,.395),BRASS,Vector3.ZERO,1)
 		part(PIVOT-Vector3.UP*.362,Vector3(.071,.083,.071),IRON,Vector3.ZERO,1)
 		for i in range(first_bell,groups[1].size()): bell_parts.append(groups[1][i][0])
+
+# Use the same wood, metal and shadowless detail batches as the works.
+# The snow fence sits beyond the forge deck and leaves the anvil path open.
+func snow_fence(trim: String):
+	for x in [.035,1.435]:
+		part(Vector3(x,.397,1.346),Vector3(.094,.854,.094),WOOD)
+		part(Vector3(x,.825,1.346),Vector3(.115,.057,.115),trim)
+		part(Vector3(x,.871,1.346),Vector3(.096,.045,.096),BRASS,Vector3.ZERO,1,9)
+		for y in [.191,.65]: part(Vector3(x,y,1.399),Vector3(.106,.075,.025),IRON,Vector3.ZERO,5)
+	for y in [.191,.65]:
+		part(Vector3(.735,y,1.35),Vector3(1.32,.066,.054),WOOD)
+	for i in 12:
+		var x := .13+i*.11
+		var height := .627+.018*sin(i*1.83)
+		part(Vector3(x,.102+height*.5,1.394),Vector3(.081,height,.032),"b96837")
+		part(Vector3(x,.122+height,1.394),Vector3(.082,.048,.033),trim,Vector3.ZERO,5)
+		for y in [.191,.65]:
+			part(Vector3(x,y,1.416),Vector3(.022,.014,.022),IRON,Vector3(PI/2,0,0),5)
+	for y in [.399,.493]:
+		part(Vector3(.735,y,1.427),Vector3(1.43,.013,.013),"d9ac67",Vector3.ZERO,5,2)
+	part(Vector3(.735,.448,1.443),Vector3(.373,.217,.027),trim)
+	for side in [-1,1]: part(Vector3(.735+.161*side,.448,1.46),Vector3(.023,.023,.012),BRASS,Vector3.ZERO,5)
+	for i in 4:
+		part(Vector3(.735,.448,1.461),Vector3(.159,.018,.01),IVORY,Vector3(0,0,PI*i/4),5)
+
+func pantry(trim: String):
+	if not level:
+		part(Vector3(0,.17,.685),Vector3(1.49,.49,.83),WOOD,Vector3.ZERO,0,DECKING,13)
+	part(Vector3(0,.814,.41),Vector3(1.211,.795,.068),PINE,Vector3.ZERO,0,DECKING,10)
+	for y in [.45,.835,1.213]:
+		part(Vector3(0,y,.67),Vector3(1.222,.067,.527),"b66d37")
+		part(Vector3(0,y,.943),Vector3(1.227,.07,.026),trim,Vector3.ZERO,5)
+		for side in [-1,1]: part(Vector3(.559*side,y,.96),Vector3(.023,.023,.014),BRASS,Vector3.ZERO,5)
+	for side in [-1,1]:
+		part(Vector3(.585*side,.836,.68),Vector3(.062,.823,.513),trim)
+	for i in 4:
+		var x := (i-1.5)*.269
+		# Enamel flour tins. The lid sits below the upper shelf.
+		part(Vector3(x,.61,.748),Vector3(.239,.251,.239),"f9dc9b",Vector3.ZERO,1)
+		part(Vector3(x,.738,.748),Vector3(.247,.033,.247),trim,Vector3.ZERO,1)
+		part(Vector3(x,.766,.748),Vector3(.061,.032,.061),BRASS,Vector3.ZERO,1)
+		for y in [.504,.712]:
+			part(Vector3(x,y,.748),Vector3(.242,.012,.242),"c79550",Vector3.ZERO,1)
+		part(Vector3(x,.602,.869),Vector3(.102,.102,.01),trim,Vector3(0,0,PI*.25),5)
+		part(Vector3(x,.598,.877),Vector3(.006,.084,.006),IVORY,Vector3.ZERO,5)
+		for side in [-1,1]:
+			for k in 2:
+				part(Vector3(x+.013*side,.591+k*.025,.877),Vector3(.011,.031,.008),IVORY,Vector3(0,0,-side*.78),5)
+	for i in 6:
+		var p := Vector3((i-2.5)*.178,.869,.767-.04*(i%2))
+		var h := .176+.041*(i%2)
+		part(p+Vector3.UP*h*.5,Vector3(.146,h,.146),["9e2418","b84910","732131"][i%3],Vector3.ZERO,1,2)
+		part(p+Vector3.UP*h,Vector3(.156,.035,.156),IVORY,Vector3.ZERO,1)
+		part(p+Vector3.UP*(h+.023),Vector3(.128,.02,.128),BRASS,Vector3.ZERO,1)
+		part(p+Vector3(0,h*.49,.073),Vector3(.089,.078,.012),"ffe6b6",Vector3.ZERO,5)
+		part(p+Vector3(0,h*.49,.081),Vector3(.036,.036,.007),trim,Vector3(0,0,PI/4),5)
+
+func footlights(trim: String):
+	for side in [-1,1]:
+		for i in 4:
+			var a: float = side*(.251+i*.157)
+			var p := Vector3(1.637*sin(a),.382,1.637*cos(a))
+			part(p+Vector3.UP*.039,Vector3(.208,.078,.167),trim,Vector3(0,a,0))
+			for edge in [-1,1]:
+				var stud := Vector3(.071*edge,.039,.086).rotated(Vector3.UP,a)
+				part(p+stud,Vector3(.017,.017,.009),BRASS,Vector3(0,a,PI*.25),5)
+			part(p+Vector3.UP*.092,Vector3(.186,.029,.144),BRASS,Vector3(0,a,0),5)
+			part(p+Vector3.UP*.179,Vector3(.168,.117,.168),IRON,Vector3(PI*.5-.32,a,0),1)
+			part(p+Vector3.UP*.179+Vector3(.066*sin(a),.022,.066*cos(a)),Vector3(.15,.024,.15),BRASS,Vector3(PI*.5-.32,a,0),1,6)

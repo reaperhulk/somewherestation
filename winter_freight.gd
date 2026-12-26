@@ -549,6 +549,32 @@ func relief_targets(c) -> Array:
 		rows.append(counts)
 	return rows
 
+const REWARDS := ["Snow fence","School pantry","Concert footlights"]
+const LOOK := [Vector3(.72,.51,1.33),Vector3(0,.83,.76),Vector3(0,.994,1.04)]
+
+func viewing(g) -> int:
+	if not supplied or g.moving or g.follow or g.distance>7.5 or job>=0 or not g.service.council.finished(): return -1
+	for town in supplied:
+		var site = g.landmarks[town]
+		if site and g.focus.is_equal_approx(site.to_global(LOOK[town])): return town
+	return -1
+
+func visit(ui,town: int):
+	var g = ui.game
+	if town not in supplied or job>=0 or g.moving: return
+	ui.close()
+	g.leave_porch()
+	g.reset_view()
+	g.fit_works()
+	var site = g.landmarks[town]
+	g.focus = site.to_global(LOOK[town])
+	g.yaw = [.35,PI-.078,-.16][town]
+	g.pitch = [.32,.075,.20][town]
+	g.distance = [2.84,1.55,4.28][town]
+	if town==2: g.porch_music.begin(g,g.porch_music.BEND)
+	g.update_view()
+	ui.instruction.text = REWARDS[town]+"    •    Return    Winter freight"
+
 func page(ui):
 	var c = ui.s.council
 	if not c.finished(): return
@@ -570,7 +596,9 @@ func page(ui):
 		ui.copy("Choose who gets a new loading crew first. Sort all three sidings for each delivery. The first two towns will swap two wagons at a time on the last job.")
 		ui.copy("First town lends a spring relief coach and hosts the fire brigade. The first two earn an $8 express and carry mail both ways.")
 	for i in supplied:
-		ui.label(ui.sheet,c.NAMES[i]+"    •    "+TARGETS[i],17,ui.GREEN,true)
+		var crew: int = c.builders[roster[supplied.find(i)]]
+		var signature: String = c.NAMES[crew]+" builders" if crew>=0 else "Local workshop"
+		ui.button(ui.sheet,"%d    Visit "%(7+i)+c.NAMES[i]+"    /    "+REWARDS[i]+"    •    "+signature,visit.bind(ui,i),ui.GREEN)
 		ui.copy(LETTERS[i])
 	var targets := []
 	if not supplied:
