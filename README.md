@@ -247,11 +247,15 @@ Stop at the [wagon landing](docs/return-wagon.jpg) for the missing project cargo
 
 | Partner | Return load | Drive after founding to deliver it |
 | --- | --- | --- |
-| Red Bluff | Iron | Cottonwood or Silver Bend local |
-| Cottonwood | Apples | Red Bluff or Silver Bend local |
-| Silver Bend | Stage crew | Canyon Mail or Orchard Flyer |
+| Red Bluff | [Iron billets](docs/return-flat-0.jpg) | Cottonwood or Silver Bend local |
+| Cottonwood | [Apple crates](docs/return-flat-1.jpg) | Red Bluff or Silver Bend local |
+| Silver Bend | [Stage crew](docs/return-flat-2.jpg) | Canyon Mail or Orchard Flyer |
+
+Press **W** to ride the [empty flatcar](docs/return-empty.jpg) and **W** again to return to the engine. The arrow points from the project town’s color to your partner’s. After pickup, look back as the train crosses the trestle. Silver Bend’s stagehands wave goodbye. The loaded train takes longer to accelerate and stop, especially with iron. If you pass the flag, the car returns empty.
 
 This saves the first collection trip. Your delivery earns two supplies from each town and one of the two visits needed for its post clock. If you linked the two towns earlier, the free reload still applies.
+
+Run `godot --headless -s tests/return_car.gd -- --integration` to check all three loads, braking, a missed stop and removal at the depot.
 
 Run `godot --headless -s tests/freight_offer.gd -- --integration` to check direct orders, split deliveries and roadside offers at the four opening station levels. The driving test saves between the two pickups and checks the contract after the second stop.
 

@@ -69,6 +69,8 @@ const WaterWagon = preload("res://water_wagon.gd")
 var water_wagon: WaterWagon
 const TransferCar = preload("res://transfer_car.gd")
 var transfer_car: TransferCar
+var return_car: TransferCar
+var return_start := 0.
 var wagon_visit := preload("res://wagon_visit.gd").new()
 const MarketCar = preload("res://market_car.gd")
 var market_car: MarketCar
@@ -1175,7 +1177,22 @@ func west_view():
 	yaw = -.23
 	update_view()
 
+# This local carries a future clock delivery. Keep it independent of
+# construction trains, which award supplies immediately on a gold stop.
+func fit_return_car(loaded: bool,metres: float):
+	if return_car:
+		return_car.hide()
+		return_car.queue_free()
+	var pair: Array = service.register.entries.front().pair
+	return_car = TransferCar.new()
+	return_car.trade = pair[0]*3+pair[1]
+	return_car.build(pair[1],2 if loaded else 0)
+	add_child(return_car)
+	return_start = metres
+	position_train()
+
 func tail_car() -> Flatcar:
+	if return_car: return return_car
 	if spare_car: return spare_car
 	if market_car: return market_car
 	return water_wagon if water_wagon else transfer_car
@@ -4765,11 +4782,13 @@ func position_train():
 		var offset := fposmod(PARKED-CAR_OFFSETS[i]+progress,length)
 		cars[i].transform = line.sample_baked_with_rotation(offset,true).rotated_local(Vector3.UP,-PI/2)
 
-	if water_wagon or transfer_car or market_car or spare_car:
+	if tail_car():
 		var elapsed: float = journey*branch.duration-branch.arrival if branch else 0.
 		if market_car and market_car.returning and elapsed>=0.: market_exchange()
 		tail_car().place(line,PARKED-CAR_OFFSETS[3]+progress,elapsed,cars[3].transform)
 	if spare_car and spare_car.sleeve: spare_car.greet(progress)
+	if return_car and return_car.arms:
+		return_car.greet(progress-return_start,camera.position)
 	if transfer_car and transfer_car.arms:
 		transfer_car.greet(progress,camera.position)
 	if west and bluff.neighbors: bluff.neighbors.pass_train(cars[0].position)
@@ -4911,7 +4930,7 @@ func fit_drivers():
 	for i in range(2,4):
 		var axles: Vector3 = cars[i].transform*Vector3(0,0.42,0)
 		cars[i].fit_trucks((camera.position-axles).dot(camera.basis.z)-1.5,pixels_at_unit_depth)
-	if water_wagon or transfer_car or market_car or spare_car:
+	if tail_car():
 		var tank: Vector3 = tail_car().transform*Vector3(0,.8,0)
 		tail_car().select_detail((camera.position-tank).dot(camera.basis.z)-1.85,pixels_at_unit_depth)
 
@@ -5512,6 +5531,9 @@ func _process(delta):
 			if class_windows:
 				class_windows.queue_free()
 				class_windows = null
+			if return_car:
+				return_car.queue_free()
+				return_car = null
 			if spare_car:
 				spare_car.queue_free()
 				spare_car = null

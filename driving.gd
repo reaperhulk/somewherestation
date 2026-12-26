@@ -408,6 +408,8 @@ func launch():
 		return
 	if selected==2 or direct<0 or destination!=game.service.TOWNS[direct]: direct = -1
 	line = game.branch_line()
+	if flags.offered_goods and not line and not game.tail_car():
+		game.fit_return_car(false,0.)
 	if flags.second_bay and not line and not game.tail_car():
 		game.spare_car = game.SpareCar.new()
 		game.spare_car.build(calls[0].town)
@@ -875,6 +877,7 @@ func visit_spring():
 	spring_view.visit(self,spring_seats)
 
 func wagon_title() -> String:
+	if game.return_car: return ["Iron","Apples","Crew"][game.return_car.origin] if game.return_car.count else "Empty car"
 	if game.spare_car: return game.spare_car.title()
 	if game.market_car: return game.market_car.title()
 	if game.transfer_car: return game.transfer_car.title()
@@ -1132,6 +1135,13 @@ func advance(delta: float) -> float:
 			if flags.collect(game.service):
 				if contract_sign: contract_cue()
 				if teacher: teacher.collect(self,gap)
+				if game.return_car and flags.return_goods:
+					var empty: float = game.return_car.weight()
+					game.fit_return_car(true,metres)
+					var ratio: float = empty/game.return_car.weight()
+					thrust *= ratio
+					resistance *= ratio
+					if not watching_wagon: wagon_button.text = "W    "+wagon_title()
 				if game.spare_car:
 					var mass: float = game.spare_car.weight()
 					game.spare_car.board(flags,side,metres)
@@ -1345,6 +1355,9 @@ func instruments():
 		elif game.water_wagon.brigade>=0:
 			var base: String = game.service.council.NAMES[game.water_wagon.brigade]
 			label.text = base+" brigade   •   "+(owner+" pump   •   " if owner else "")+game.service.council.water.barrels(amount)+"   /   Gold at "+destination+("   +$%d"%amount if reward else "")
+	if game.return_car and flags.return_goods and aim>4. and speed>0.:
+		var owner: String = game.service.TOWNS[game.return_car.origin]
+		label.text = owner+"    /    "+wagon_title()+" aboard    •    Brake early for the depot"
 	if game.transfer_car and aim>4. and (speed>0. or lever==Lever.POWER):
 		var reward := "    •    Gold earns +1" if second_leg or selected!=2 else "    •    Gold at the last stop earns +1"
 		if game.transfer_car.star_supply>=0: reward = "    •    Final gold "+game.transfer_car.gold_load()
