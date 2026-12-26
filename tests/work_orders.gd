@@ -85,6 +85,7 @@ func run():
 		game.refresh()
 		await ride(town,false,1,true)
 		await ride(town,true,1,true)
+		if town==0: await paired_orders(s)
 		c.built.append(town)
 		game.build_shop(4)
 		game.refresh()
@@ -129,7 +130,53 @@ func run():
 	print("Work orders tests passed")
 	quit()
 
-func ride(town: int,good: bool,offset := 1,guest := false):
+func paired_orders(s):
+	var c = s.council
+	var notes: Dictionary = c.orders.Pairs.notes(c)
+	assert(notes[0].source==2 and notes[0].recipient==1 and not notes[0].ready)
+	var restored = reload_game(s).council
+	assert(c.orders.Pairs.notes(restored)==notes)
+	ui.open("work_orders")
+	await capture("pair-next-site")
+	case_key(KEY_F)
+	assert(ui.page=="works_plan" and ui.sheet.has_node("PairForecast"))
+	var initial: String = ui.sheet.get_node("PairForecast").text
+	assert("Hiring hall" in initial and "Charter 11" in initial)
+	await capture("pair-draft")
+	case_key(KEY_2)
+	assert(ui.chapter.board.planner.draft[1]==1)
+	case_key(KEY_Z)
+	assert(ui.sheet.get_node("PairForecast").text==initial and not c.sites)
+	ui.close()
+	# Play out the follow-up on the reloaded branch. The other branch
+	# still needs the original cargo, crew and engine charge.
+	s.council = restored
+	restored.built = [0,0,2]
+	game.build_shop(4)
+	game.refresh()
+	ui.open("work_orders")
+	assert(ui.sheet.has_node("PairedOrder"))
+	case_key(KEY_F)
+	assert(ui.page=="order_offer" and ui.chapter.board.order_town==2)
+	await capture("pair-next-order")
+	ui.open("works_ledger")
+	case_key(KEY_B)
+	case_key(KEY_1)
+	assert(game.visit_dock.pair.ready and game.visit_dock.pair.recipient==1)
+	assert(game.visit_dock.lit==12)
+	case_key(KEY_2)
+	assert(game.visit_dock.lit==-1)
+	case_key(KEY_1)
+	await capture("pair-next-case")
+	case_key(KEY_ENTER)
+	assert(ui.page=="order_offer" and not game.driver)
+	await ride(2,true,2,false,true)
+	notes = c.orders.Pairs.notes(restored)
+	assert(notes[0].met.begins_with("Cottonwood crew"))
+	assert(c.orders.Pairs.notes(reload_game(s).council)==notes)
+	s.council = c
+
+func ride(town: int,good: bool,offset := 1,guest := false,from_case := false):
 	var s = ui.s
 	var c = s.council
 	var other := (town+offset)%3
@@ -138,9 +185,10 @@ func ride(town: int,good: bool,offset := 1,guest := false):
 	var line: int = c.orders.corridor(c,town,other)
 	var gain: Array = c.yield_for(town)
 	var before: Array = c.stock.duplicate()
-	ui.chapter.orders.pressed.emit()
-	assert(ui.page=="work_orders")
-	press(c.WORKS[town][rank])
+	if not from_case:
+		ui.chapter.orders.pressed.emit()
+		assert(ui.page=="work_orders")
+		press(c.WORKS[town][rank])
 	if town==0 and good and not rank:
 		await capture("guest-loader" if guest else "order-choice")
 		assert(ui.sheet.get_parent().size.y<=720 and ui.sheet.get_parent().size.x<=1280)

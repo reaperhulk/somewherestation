@@ -21,12 +21,14 @@ var base := -1
 
 var survey := preload("res://mesa_survey.gd").new()
 var from_map := false
+var paired_load := {}
 
 func begin(ui):
 	prepare(ui)
 	ui.open("works_plan")
 
 func prepare(ui):
+	paired_load = {}
 	from_map = false
 	history.clear()
 	service_edits.clear()
@@ -138,7 +140,9 @@ func page(ui):
 	var v = forecast(c)
 	ui.sheet.add_theme_constant_override("separation",3)
 	ui.heading("Nine works    /    "+c.NAMES[base]+" railway")
-	ui.copy("1–6 switch towns. First two sites set the trade    /    "+c.Bids.terms(draft))
+	if paired_load:
+		ui.label(ui.sheet,preload("res://freight_pairs.gd").check_draft(v,paired_load),16,ui.GREEN,true).name = "PairForecast"
+	else: ui.copy("1–6 switch towns. First two sites set the trade    /    "+c.Bids.terms(draft))
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	for i in 3:
@@ -159,6 +163,7 @@ func page(ui):
 		var mark := "Open" if i<c.built.size() else ("Home" if town==base else str(SITES.find(i)+1))
 		if str(SITES.find(i)+1) in service_edits: mark = "Changed "+mark
 		var text: String = mark+"    "+c.NAMES[town]+"\n"+c.WORKS[town][counts[town]]
+		if paired_load and town==paired_load.source and counts[town]==paired_load.rank and i<8: text = "★ "+text
 		if i in [4,7]: text += "\n"+c.Bids.promise(draft.slice(0,i+1))
 		counts[town] += 1
 		var b: Button = ui.button(grid,text,toggle.bind(ui,SITES.find(i)),ui.GREEN if town==(base+1)%3 else ui.RED)

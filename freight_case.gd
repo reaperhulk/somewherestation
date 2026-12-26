@@ -16,6 +16,11 @@ var selected := 0
 var ranks := []
 var targets := {}
 var target := -1
+const Pairs = preload("res://freight_pairs.gd")
+var notes := {}
+var pair := {}
+var unpainted := {}
+var lit := -1
 
 # Case slots keep construction order. Translate to the current freight
 # queue only when a shared departure is booked or still attainable.
@@ -39,6 +44,7 @@ func build(desk):
 	ui = desk
 	var game = ui.game
 	var c = ui.s.council
+	notes = Pairs.notes(c)
 	if c.tour.meetings and not c.finished(): find_meetings(c.tour)
 	frame = game.camera.global_transform
 	game.visit_dock = self
@@ -67,7 +73,8 @@ func build(desk):
 			1: Sign.produce(self,p,rank)
 			2: Sign.theatre(self,p,rank)
 		if rank>=c.orders.sent[town].size():
-			for j in range(first,groups[0].size()): groups[0][j][1] = linear_paint("546465")
+			unpainted[6*town+rank] = range(first,groups[0].size())
+			for j in unpainted[6*town+rank]: groups[0][j][1] = linear_paint("546465")
 		elif not c.tour.freight_stars: selected = i
 		if c.tour.freight_stars&(1<<(6*town+rank)):
 			selected = i
@@ -103,12 +110,24 @@ func build(desk):
 	story = ui.label(column,"",17,ui.CREAM)
 	step(0)
 
+# Retint just the unearned relief in the existing box batch. Paint the
+# actual sign only after the order is delivered.
+func point_to(key: int):
+	if lit==key: return
+	if unpainted.has(lit):
+		for part_id in unpainted[lit]: batches[0].set_instance_color(part_id,linear_paint("546465"))
+	lit = key
+	if unpainted.has(lit):
+		for part_id in unpainted[lit]: batches[0].set_instance_color(part_id,linear_paint("53ddcc"))
+
 func step(delta: int):
 	selected = posmod(selected+delta,ranks.size())
 	marker.position = center(selected)
 	var c = ui.s.council
 	var town: int = c.built[selected]
 	var rank: int = ranks[selected]
+	pair = {}
+	point_to(-1)
 	target = -1
 	var sent: Array = c.orders.sent[town]
 	title.text = "%d / %d    •    "%[selected+1,ranks.size()]+c.NAMES[town]+"    /    "+c.orders.shipment(town,rank)
@@ -124,6 +143,14 @@ func step(delta: int):
 	if c.tour.freight_stars&(1<<key):
 		var exchange: Array = Stories.MEETING[town][rank]
 		story.text = "★ "+c.NAMES[loader]+" crew    “"+exchange[0]+"”    “"+exchange[2 if c.orders.returns[town]&(1<<rank) else 1]+"”"
+	elif notes.has(key):
+		if notes[key].has("met"):
+			story.text = "On track    /    "+notes[key].met+"    •    Pin this shipment on the loading board after opening nine works."
+		else:
+			pair = notes[key]
+			if pair.ready: point_to(6*pair.source+pair.rank)
+			story.text = Pairs.cue(pair)+"    /    "+pair.reward
+			action.text = "Return    Review order" if pair.ready else "Return    Building plan"
 	elif key in targets:
 		target = targets[key]
 		action.text = "Return    Plan meeting"
@@ -135,6 +162,7 @@ func open_job():
 	var rank: int = ranks[selected]
 	if rank>=c.orders.sent[town].size():
 		c.orders.offer(ui,town)
+	elif pair: Pairs.follow(ui,pair)
 	elif target>=0:
 		ui.chapter.board.loads.begin(ui,target)
 	else: ui.open("work_orders")

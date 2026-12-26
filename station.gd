@@ -2537,6 +2537,9 @@ func _unhandled_input(event):
 			if desk.page=="order_crews":
 				desk.chapter.board.order_crews.key(desk,event.keycode)
 				return
+			if desk.page=="work_orders" and event.keycode==KEY_F and desk.sheet.has_node("PairedOrder"):
+				desk.sheet.get_node("PairedOrder").pressed.emit()
+				return
 			if desk.page=="work_orders" and event.keycode==KEY_L and service.CabSchool.eligible(service):
 				desk.open("cab_school")
 				return

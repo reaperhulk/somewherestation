@@ -23,26 +23,9 @@ func totals(t) -> Array:
 		costs.append(counts)
 	return costs
 
-# Only recommend the next unsent order at a workplace that can open
-# before the timetable locks. Verify the original load earns the star.
 func follow_up(c,other: int,guest: bool,sites: Array) -> String:
-	var loader := other if guest else town
-	var third := 3-town-other
-	var rank: int = c.orders.sent[town].size()
-	for source in [third,loader]:
-		var next_rank: int = c.orders.sent[source].size()+int(source==town)
-		if next_rank>=sites.slice(0,8).count(source): continue
-		var recipient: int = loader if source==third else third
-		var t = c.orders.preview(c,town,other,guest,source,recipient)
-		var planner = Loads.new()
-		for charter in [false,true]:
-			t.select_schedule(charter)
-			planner.prepare(t)
-			var slot: int = t.queues[1].find_custom(func(item): return item[1]==town and item[2]==rank)
-			var trip: Array = planner.route(1<<slot,0,false)
-			if trip:
-				return "Then "+c.orders.shipment(source,next_rank)+" → "+c.NAMES[recipient]+"    /    "+c.NAMES[loader]+" crew    •    "+("Charter " if charter else "Tour ")+str(trip[0].size())
-	return ""
+	var pair = preload("res://freight_pairs.gd").next_load(c,town,other,guest,sites,true,{},c.orders.sent[town].size())
+	return "Then "+pair.cargo+"    /    "+pair.reward if pair else ""
 
 func prepare(c,source: int):
 	town = source

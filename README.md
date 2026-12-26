@@ -1026,6 +1026,10 @@ If no crew can meet yet, look for a [second shipment](docs/order-winter.jpg) und
 
 Press the numbered offer to drive just that order. **Esc** goes back without booking anything. **X** clears the town filters. The forecast uses the saved construction plan or a balanced finish and can change as you build.
 
+**Find the second order.** After a successful delivery, open Work orders and press **F** on the pairing suggestion. If the workplace is still to come, the [building plan](docs/pair-draft.jpg) marks it with a star. Edit the plan to check whether your crews can still meet. **Z** undoes an edit.
+
+Once the workplace opens, **F** takes you to the [order](docs/pair-next-order.jpg). Check the starred destination before driving. In the Works ledger, press **B** and select the first delivery in the [freight case](docs/pair-next-case.jpg). Turquoise marks a matching pickup you can take now. **Return** opens the order or the building plan. The clerk checks your latest deliveries and plans each time you open the book, including after reloading. A new plan can change the suggested shipment.
+
 Across the same 384 comparisons, guest crews shortened six closing tours and local crews shortened 18 charters. The other comparisons tied for that schedule. A different train can still change which passengers meet or which mail routes you open.
 
 ### The closing tour

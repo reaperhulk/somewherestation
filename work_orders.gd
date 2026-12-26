@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Each opening creates one new order on that town's local service.
+const Pairs = preload("res://freight_pairs.gd")
 const JOBS := ["Steam test","Orchard pickup","Whistle signals"]
 const VISITING := ["Steam test","Loading stop","Whistle signals"]
 const CUES := ["Match the lever at each post","Stop on blue, then power up","Whistle in each blue band"]
@@ -99,7 +100,22 @@ func page(ui):
 	ui.sheet.add_theme_constant_override("separation",7)
 	ui.heading(("Work orders    /    " if c.built else "Compare works    /    ")+c.NAMES[c.home])
 	if c.built.size()<9:
-		ui.copy("Each workplace offers one local job. Earn two supplies now and one per connecting train. The loading crew sets the return load.")
+		var notes := Pairs.notes(c)
+		var pick := -1
+		for key in notes:
+			if notes[key].has("met"): continue
+			if pick<0 or notes[key].ready: pick = key
+			if notes[key].ready: break
+		if pick>=0:
+			var pair: Dictionary = notes[pick]
+			var text := "F    Pair with "+shipment(pick/6,pick%6)+"    /    "+Pairs.cue(pair)
+			var button = ui.button(ui.sheet,text,Pairs.follow.bind(ui,pair),ui.GREEN)
+			button.name = "PairedOrder"
+			button.tooltip_text = pair.reward+"    /    "+("Review order" if pair.ready else "Review building plan")
+		elif notes:
+			var first: int = notes.keys()[0]
+			ui.copy("On track    /    "+shipment(first/6,first%6)+"    •    "+notes[first].met+"    /    Pin this shipment on the loading board after opening nine works.")
+		else: ui.copy("Each workplace offers one local job. Earn two supplies now and one per connecting train. The loading crew sets the return load.")
 		ui.label(ui.sheet,"Choose a plan    /    "+c.quantities(c.stock)+" in store" if c.stock.max() else "Choose a plan    /    Stores empty",18,ui.RED,true)
 		for i in c.options():
 			var rank: int = c.built.count(i)
@@ -189,6 +205,10 @@ func details(ui):
 	ui.label(ui.sheet,"Drive "+c.NAMES[town]+"    •    "+JOBS[town],19,ui.GREEN,true)
 	ui.copy(BRIEF[town]+" Brake on gold to sign. You can retry missed orders.")
 	ui.copy("Your partner sets the route for these guests and goods on tour." if c.built.size()<9 else "Choose a permanent trade partner. The closing timetable is already printed.")
+	var pairs := {}
+	for pair in Pairs.notes(c).values():
+		if not pair.has("met") and pair.ready and pair.source==town: pairs[pair.recipient] = pair
+	if pairs: ui.sheet.add_theme_constant_override("separation",2)
 	var guests := []
 	for other in 3:
 		if town==other: continue
@@ -196,7 +216,9 @@ func details(ui):
 		var line := corridor(c,town,other)
 		var reward := terms(c,line,other,other)
 		if other in guests: reward += "\n"+forecast(c,town,other,false)
-		ui.button(ui.sheet,"Send to "+c.NAMES[other]+"    /    "+reward,ui.chapter.board.choose.bind(ui,town,other),ui.RED if c.goal()==other else ui.GREEN)
+		var label: String = "Send to "+c.NAMES[other]+"    /    "+reward
+		if pairs.has(other): label += "\n★ Pair    /    "+pairs[other].reward
+		ui.button(ui.sheet,label,ui.chapter.board.choose.bind(ui,town,other),ui.RED if pairs.has(other) or c.goal()==other else ui.GREEN)
 	if guests:
 		ui.label(ui.sheet,"Crew badges    /    Change the return load",18,ui.GREEN,true)
 		ui.copy("A dash means no meeting yet. (+) shows extra trains. Estimates use "+("your saved plan." if c.sites else "a balanced plan."))
