@@ -44,6 +44,29 @@ func survey():
 	if full: print("Checked ",states," positions")
 	assert(improved==1242 and fastest==168)
 
+func pairings(c):
+	var o = c.outings.get_script().new()
+	for town in 3:
+		for other in 3:
+			if town==other: continue
+			var line: int = c.MASK.find((1<<town)|(1<<other))
+			for odd in 3:
+				o.prepare(c,town,town)
+				var expected := []
+				for i in 3:
+					o.stops[6*i] = other if i==odd else town
+					if i!=odd: expected.append(i)
+				o.arrive(c,line,[])
+				assert(o.bench_seats==expected and o.bench_town==town)
+				o.clear_coach()
+				assert(o.bench_town==-1 and not o.bench_seats and not o.roster)
+		o.prepare(c,town,town)
+		o.at = [5,6,5]
+		o.stops[5] = town
+		o.stops[17] = town
+		o.arrive(c,town,[])
+		assert(o.host==-1 and o.charter==-1 and o.bench_town==town and o.bench_seats==[0,1])
+
 func run():
 	if "--integration" not in OS.get_cmdline_user_args():
 		quit(1)
@@ -66,6 +89,7 @@ func run():
 	game.build_shop(4)
 	game.refresh()
 	var o = c.outings
+	pairings(c)
 	o.begin(c,0,0)
 	assert(o.host<0)
 	s.funds = 800
@@ -101,9 +125,32 @@ func run():
 			ui.open("excursions")
 			case_key(KEY_H)
 			await capture("ruby-three")
-			ui.close()
+			case_key(KEY_1+line)
+			var cab = game.driver
+			for i in 500:
+				if not cab.junction: break
+				game._process(.03)
+			var pos: float = cab.metres
+			case_key(KEY_P)
+			var view = cab.spring_view
+			print("Bench ",view.pair," town ",view.bench_town," batches ",view.get_child_count()," roster ",o.roster)
+			assert(view.pair==[0,1] and view.bench_town==0 and view.get_child_count()==4)
+			await capture("ruby-windows")
+			for i in 3:
+				case_key(KEY_1+i)
+				assert(view.chosen==i)
+				if i==2: assert(cab.label.text==view.NOTES[o.roster[i][0]][o.roster[i][1]])
+				else: assert(cab.label.text==view.BENCH[0][o.roster[0][0]][i])
+				for tick in 10: game._process(.04)
+				if i!=2: await capture("ruby-seat-"+str(i))
+			case_key(KEY_P)
+			assert(not cab.spring_view and cab.metres==pos)
+			for tick in 1800:
+				game._process(.06)
+				if not game.driver and not game.moving: break
+			assert(not game.driver and not game.moving)
 			pictured = true
-		dispatch(s,line)
+		else: dispatch(s,line)
 		assert(o.roster.size()==seats.size())
 		for seat in o.roster: assert(seat.size()==2)
 	var saved = reload_game(s).council.outings

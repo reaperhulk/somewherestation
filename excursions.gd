@@ -22,6 +22,9 @@ var gold := [false,false,false]
 var hint := -1
 var boarded := []
 var roster := []
+# The last departure can end the outing before the driver opens the coach.
+var bench_town := -1
+var bench_seats := []
 # -1 is ordinary service, 0–2 reserve a ruby bench for a town,
 # and 3–5 assign the existing line-specific charter or stage.
 var charter := -1
@@ -216,9 +219,14 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 	var arrived: int = pos[0]/2+pos[1]/2+pos[2]/2
 	return {"pos":pos,"trains":trains,"arrived":arrived,"left":remaining,"extra":trains+remaining-target}
 
-func arrive(c,line: int,notes: Array):
+func clear_coach():
+	bench_town = -1
+	bench_seats = []
 	boarded = []
 	roster = []
+
+func arrive(c,line: int,notes: Array):
+	clear_coach()
 	if host<0: return
 	var seats := riders(c,at,line)
 	if not seats: return
@@ -229,9 +237,13 @@ func arrive(c,line: int,notes: Array):
 		boarded.append(city)
 		roster.append([city,c.built.slice(0,site).count(city)])
 		var town: int = stops[6*row+at[row]]
+		if ruby() and town==charter:
+			bench_seats.append(roster.size()-1)
 		if charter>=3 and line==charter and works==3 and not c.MASK[line]&(1<<town):
 			roster.back().append(town)
 			notes.append(names(at,[row])+" change at "+c.NAMES[hub]+" for the "+c.NAMES[town]+" stage.")
+	if bench_seats.size()==2: bench_town = charter
+	else: bench_seats.clear()
 	if ruby() and seats.size()==3:
 		notes.append("The "+c.NAMES[charter]+" ruby bench brought all three groups aboard.")
 	var guests := names(at,seats)

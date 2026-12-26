@@ -422,7 +422,7 @@ func launch():
 		add_key("P    Tour coach",visit_spring)
 	elif s.council.outings.boarded or s.council.coach.aboard:
 		spring_seats = s.council.coach.aboard if s.council.coach.aboard else s.council.outings.roster
-		add_key("P    Passengers",visit_spring)
+		add_key("P    Ruby bench" if not s.council.coach.aboard and s.council.outings.bench_town>=0 else "P    Passengers",visit_spring)
 	if s.council.iron.unlocked(s.council,part) and s.register.entries[0].train==s.council.LINES[s.council.iron.sponsor(part)]:
 		trial = preload("res://speed_trial.gd").new()
 		buttons.get_parent().add_child(trial)

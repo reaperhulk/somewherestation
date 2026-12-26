@@ -213,7 +213,7 @@ func arrive(s, train: String, notes: Array,early := false):
 		clocks.arrive(self,line,notes)
 		var hold := winter.freight_only(line)
 		winter.arrive(self,line,notes)
-		if hold: outings.boarded = []
+		if hold: outings.clear_coach()
 		else: outings.arrive(self,line,notes)
 		if outings.host<0: winter.held = 0
 		water.arrive(self,line,notes)
@@ -222,7 +222,7 @@ func arrive(s, train: String, notes: Array,early := false):
 		ditch.arrive(self,line,notes)
 		mail.arrive(self,line,notes)
 		return
-	outings.boarded = []
+	outings.clear_coach()
 	if home<0: return
 	if line<0: return
 	if built.size()==9:

@@ -7,6 +7,25 @@ const NOTES := [
 	["We slipped a pear into every picnic basket.", "That last cake of ice ought to last till supper.", "We brought a sapling for the station garden.", "The whole car smells of peaches.", "There are six kinds of bean in my pocket.", "We ground the corn for the dance supper."],
 	["We know the bends by the sound of the wheels.", "The little paper moon has a seat of its own.", "The high note comes just past the bridge.", "Our teacher says the whistle sings flat.", "My good boots are up on the luggage rack.", "The curtain's rolled up under the long seat."]
 ]
+# The town on the reservation supplies the setting. The first guest's
+# workplace town determines what the two passengers talk about.
+const BENCH := [
+	[
+		["Did you hear the forge go quiet at noon?", "Only till the smith started tapping along."],
+		["I packed the pears in wood shavings.", "Save the shavings. We’ll light the forge with them."],
+		["Is that the foundry whistle or our cue?", "Both. The matinee starts when the shift lets out."]
+	], [
+		["We brought a little iron bell for the orchard.", "Hang it low. Let the children call us in to eat."],
+		["Do you remember planting those two trees?", "My initials are still on the shovel."],
+		["They want us to play under the apple trees.", "Then I’ll tune up before the bees get there."]
+	], [
+		["We stamped our names under the last span.", "Lean out at the bend. I’ll point to mine."],
+		["The river took my straw hat last spring.", "It’s on a scarecrow by the landing now."],
+		["Think they’ll ask us to play an encore?", "They’ve laid a second set of bows on the chairs."]
+	]
+]
+var bench_town := -1
+var pair := []
 const STAGE := [
 	"Save me the box seat. I want to see how they take the hairpin above the forge.",
 	"The driver lets us pick fruit where the branches hang over the road.",
@@ -68,6 +87,7 @@ func build(roster: Array):
 		frame(x)
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
+		if i in pair: ruby_sill(x)
 		if garden:
 			Tickets.keepsake(self,x,seats[i][1])
 			continue
@@ -86,6 +106,29 @@ func build(roster: Array):
 	finish(true)
 	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wave(0.)
+
+# Brass pocket clock at noon, flanked by the town seal and cut ruby.
+# All parts use the existing window batches and disappear on leaving.
+func ruby_sill(x: float):
+	var p := Vector3(x,1.295,.624)
+	part(p,Vector3(.255,.062,.007),"7e1329")
+	for side in [-1,1]:
+		part(p+Vector3(0,.028*side,.004),Vector3(.25,.003,.003),BRASS)
+		for k in 2:
+			part(p+Vector3(.118*side,.017*(2*k-1),.005),Vector3.ONE*.006,BRASS,Vector3.ZERO,2)
+		var seal := p+Vector3(.076*side,0,.006)
+		part(seal,Vector3(.045,.045,.006),BRASS,Vector3(0,0,PI/4))
+		part(seal+Vector3(0,0,.004),Vector3(.038,.038,.004),"183b37",Vector3(0,0,PI/4))
+		badge(seal+Vector3(0,0,.01),bench_town)
+	var face := p+Vector3(0,0,.011)
+	part(face,Vector3(.072,.009,.072),BRASS,Vector3(PI/2,0,0),1)
+	part(face+Vector3(0,0,.006),Vector3(.057,.005,.057),"fff0bf",Vector3(PI/2,0,0),1)
+	for hour in 12:
+		var angle := hour*TAU/12.
+		part(face+Vector3(0,.023,.01).rotated(Vector3.BACK,angle),Vector3(.002,.005,.002),"38201b",Vector3(0,0,angle))
+	part(face+Vector3(0,.01,.011),Vector3(.003,.022,.002),"38201b")
+	part(face+Vector3(0,0,.013),Vector3(.013,.013,.006),"d41337",Vector3(0,0,PI/4))
+	part(face+Vector3(-.003,.002,.017),Vector3.ONE*.004,"ffb591",Vector3.ZERO,2)
 
 func badge(p: Vector3,city: int):
 	match city:
@@ -141,6 +184,10 @@ func visit(owner_cab,roster: Array):
 	begin_visit(owner_cab)
 	var g = driver.game
 	tour = not g.service.council.tour.aboard.is_empty()
+	var outing = g.service.council.outings
+	if not tour and roster[0].size()==2 and outing.bench_town>=0:
+		bench_town = outing.bench_town
+		pair = outing.bench_seats
 	build(roster)
 	for i in seats.size():
 		var town: int = seats[i][0]
@@ -152,6 +199,8 @@ func visit(owner_cab,roster: Array):
 		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+		elif i in pair:
+			ticket = ("Ruby" if i==pair[0] else "Reply")+"    •    "+g.service.TOWNS[bench_town]
 		elif seats[i].size()==3:
 			stage_ticket = i
 			ticket = "Stage to "+g.service.TOWNS[seats[i][2]]
@@ -246,7 +295,12 @@ func look(index: int):
 	else:
 		driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if not whole and seats[index].size()==3:
+		if whole and pair:
+			driver.label.text = "Ruby bench    /    Choose %d then %d to hear the conversation."%[pair[0]+1,pair[1]+1]
+		elif index in pair:
+			driver.label.text = BENCH[bench_town][seats[pair[0]][0]][pair.find(index)]
+			driver.report.text = g.service.TOWNS[bench_town]+("    •    Reply on %d"%(pair[1]+1) if index==pair[0] else "    •    Ruby bench")
+		elif not whole and seats[index].size()==3:
 			driver.label.text = STAGE[seats[index][2]]
 			driver.report.text = "Change at "+g.service.TOWNS[g.service.council.outings.hub]
 	g.coach_view(1)
