@@ -1,17 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if (( $# > 1 )) || [[ $# == 1 && $1 != --linux-only ]]; then
+  echo "Usage: bash tests/build.sh [--linux-only]" >&2
+  exit 2
+fi
 mkdir -p build
 touch build/.gdignore
 godot --headless --import 2>&1 | tee build/import.log
 if grep -q 'ERROR:' build/import.log; then exit 1; fi
+linux_release() {
+  godot --headless --export-release Linux build/Station.x86_64
+  chmod +x build/Station.x86_64
+  timeout 90 build/Station.x86_64 --headless -- --smoke 2>&1 | tee build/smoke.log
+  grep -q 'Station ready' build/smoke.log
+  if grep -q 'ERROR:' build/smoke.log; then exit 1; fi
+}
+if [[ ${1:-} == --linux-only ]]; then
+  linux_release
+  exit 0
+fi
+# Store completed checks separately from graphics counters. These elapsed
+# times help identify slow tests, not the player's GPU performance.
+: > build/suites.tsv
 # Godot can log a failed assertion in a nested function and still return 0.
 run_suite() {
   local suite="$1" result="$2"
   shift 2
-  local log="build/$suite-test.log"
+  # Keep separate results for the base winter, shared and yard runs.
+  local variant=""
+  if [[ $# -gt 2 ]]; then variant="-${3#--}"; fi
+  local log="build/$suite$variant-test.log"
+  local start=$SECONDS
   timeout 90 godot --headless -s "tests/$suite.gd" "$@" 2>&1 | tee "$log"
   grep -q "$result tests passed" "$log"
   if grep -q 'ERROR:' "$log"; then exit 1; fi
+  printf '%d\t%s\n' "$((SECONDS-start))" "$suite$variant" >> build/suites.tsv
 }
 run_suite service Service
 run_suite campaign Campaign
@@ -134,9 +157,7 @@ run_suite booking Booking -- --integration
 run_suite ferry Ferry -- --integration
 run_suite desk Desk -- --integration
 XDG_DATA_HOME="$(mktemp -d "$PWD/build/launch-XXXXXX")" run_suite launch Launch
-godot --headless --export-release Linux build/Station.x86_64
-chmod +x build/Station.x86_64
-timeout 90 build/Station.x86_64 --headless -- --smoke | grep 'Station ready'
+linux_release
 godot --headless --export-release Mac build/Station.zip
 # A universal binary also matches a text search for arm64. Require a
 # single little-endian Mach-O executable with CPU_TYPE_ARM64.

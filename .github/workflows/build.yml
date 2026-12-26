@@ -48,19 +48,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror) && 55 || 40 }}
-    env:
-      FILMS_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.films_only && !inputs.movie && !inputs.metal && (inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror) }}
+    if: &full_run >-
+      github.event_name != 'workflow_dispatch' || !inputs.films_only ||
+      inputs.movie || inputs.metal ||
+      !(inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror)
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/cache@v6.1.0
+      - &checkout
+        uses: actions/checkout@v7.0.1
+      - &godot_cache
+        uses: actions/cache@v6.1.0
         id: cache
         with:
           path: |
             ~/.local/bin/godot
             ~/.local/share/godot/export_templates/4.8.stable
           key: godot-4.8-linux-mac-v1
-      - name: Install Godot and release templates
+      - &install_godot
+        name: Install Godot and release templates
         if: steps.cache.outputs.cache-hit != 'true'
         working-directory: ${{ runner.temp }}
         run: |
@@ -76,15 +81,48 @@ jobs:
           target=~/.local/share/godot/export_templates/4.8.stable
           mkdir -p "$target"
           unzip -jo templates.zip templates/linux_release.x86_64 templates/macos.zip -d "$target"
-      - if: env.FILMS_ONLY != 'true'
+      - name: Test the campaign and export for Apple Silicon
         run: PATH="$HOME/.local/bin:$PATH" bash tests/build.sh
       - uses: actions/upload-artifact@v7.0.2
-        if: env.FILMS_ONLY != 'true'
         with:
           name: Somewhere-Station
           path: build/Station.zip
           if-no-files-found: error
           compression-level: 0
+      - name: Summarize slowest headless checks
+        if: always() && hashFiles('build/suites.tsv') != ''
+        run: |
+          {
+            echo "### $(wc -l < build/suites.tsv) headless checks passed"
+            echo "Longest checks in seconds"
+            echo '~~~'
+            sort -nr build/suites.tsv | sed -n '1,10p'
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish headless test logs
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Linux-tests
+          path: |
+            build/import.log
+            build/*-test.log
+            build/suites.tsv
+            build/smoke.log
+          if-no-files-found: warn
+  views:
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror) && 55 || 40 }}
+    steps:
+      - *checkout
+      - *godot_cache
+      - *install_godot
+      # Render release portraits without waiting for the headless suites.
+      # Keep the Linux executable on this runner and out of the Mac archive.
+      - name: Import and smoke test the Linux portrait build
+        id: portrait_build
+        if: *full_run
+        run: PATH="$HOME/.local/bin:$PATH" bash tests/build.sh --linux-only
       - name: Set up Linux software Vulkan
         run: |
           # Audio previews and films use FFmpeg. The software renderer
@@ -118,7 +156,7 @@ jobs:
       - name: Render the three presets and Linux release portraits
         env:
           MESA_SHADER_CACHE_SHOW_STATS: "true"
-        if: env.FILMS_ONLY != 'true'
+        if: steps.portrait_build.outcome == 'success'
         run: |
           bash tests/light_preview.sh
           PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/ci_presets.sh
@@ -130,7 +168,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the early comparison and music
-        if: env.FILMS_ONLY != 'true'
+        if: steps.portrait_build.outcome == 'success'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: Linux-preview
@@ -153,14 +191,14 @@ jobs:
             build/sun_wall.mp3
             build/harvest.mp3
       - name: Check newspaper bookings and reading rooms
-        if: env.FILMS_ONLY != 'true'
+        if: steps.portrait_build.outcome == 'success'
         run: |
           PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --newspaper-only
           grep '^WALL ' build/booking-gallery.log > build/wall.txt
           grep '^STUDY ' build/booking-gallery.log >> build/wall.txt
           cat build/wall.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2
-        if: env.FILMS_ONLY != 'true'
+        if: steps.portrait_build.outcome == 'success'
         with:
           name: Linux-reading-rooms
           compression-level: 0
@@ -199,7 +237,7 @@ jobs:
       # cold cache, so the suspect directories must never be uploaded.
       - name: Save verified Linux shader caches for the next build
         if: >-
-          github.ref == 'refs/heads/main' && env.FILMS_ONLY != 'true' &&
+          github.ref == 'refs/heads/main' && steps.portrait_build.outcome == 'success' &&
           steps.shaders.outputs.cache-hit != 'true' &&
           env.MESA_SHADER_CACHE_DIR == format('{0}/railway-mesa', runner.temp)
         uses: actions/cache/save@v6.1.0
@@ -209,12 +247,14 @@ jobs:
             ~/.local/share/godot/app_userdata/Somewhere Station/shader_cache
           key: ${{ steps.shaders.outputs.cache-primary-key }}
       - name: Render and check the campaign gallery
-        if: env.FILMS_ONLY != 'true'
+        if: steps.portrait_build.outcome == 'success'
         run: |
           NEWSPAPER_RENDERED=1 PATH="$HOME/.local/bin:$PATH" xvfb-run -a bash tests/render.sh --gallery-only
           grep 'TOWN ' build/town.log >> "$GITHUB_STEP_SUMMARY"
           python3 tests/budget.py
       - name: Film on Linux
+        env:
+          FILMS_ONLY: ${{ steps.portrait_build.outcome == 'skipped' }}
         if: github.event_name == 'workflow_dispatch' && (inputs.movie || inputs.boarding || inputs.special || inputs.homeward || inputs.day_off || inputs.mirror)
         run: |
           export PATH="$HOME/.local/bin:$PATH"
