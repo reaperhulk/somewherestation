@@ -135,7 +135,8 @@ func detail(ui,c):
 		var trips: int = item.mail[i] if i<3 else item.coach[i-3]
 		var label = ui.label(table,title+"    /    "+str(trips),16,ui.GREEN if i<3 else ui.INK,true)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ui.copy("Supply these two towns first, in either order. The express then swaps two wagons at once during the third delivery." if not c.winter.supplied else "Your first stop is fixed. Supply the other town next to establish this express.")
+	var jobs: Array = trial.winter.trials.JOBS
+	ui.copy("Supply these towns first to swap two wagons at once. After winter, drive "+jobs[pair[0]]+" and "+jobs[pair[1]]+". The final trial follows supply order.")
 	if not draft:
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)

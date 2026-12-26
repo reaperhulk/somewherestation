@@ -34,6 +34,7 @@ static func description(c,i: int) -> String:
 	match i:
 		0:
 			if w.job>=0: return "Resume "+w.TARGETS[w.job]
+			if w.supplied.size()==3: return "Express trials    •    +$%d"%w.trials.premium()+("    •    Sealed" if w.trials.medals==7 else " to +$14")
 			if w.supplied.size()>=2: return c.NAMES[c.orders.corridor(c,w.supplied[0],w.supplied[1])]+"    +$8"
 			return "Choose the next express stop" if w.supplied else "First two towns form an express"
 		1:

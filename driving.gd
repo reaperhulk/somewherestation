@@ -16,6 +16,8 @@ var spring_seats := []
 
 var relay_panel
 var trial
+var warrant := -1
+var express
 var part := -1
 var thrust := 1.65
 var tip := TIP
@@ -256,7 +258,7 @@ func launch():
 	var winter = council.winter
 	var planned: int = winter.plan.front() if council.finished() and winter.plan and not winter.credit else -1
 	junction = false
-	var sacks: Array = game.service.mailbag.pouches(game.service) if selected==2 and second_town=="Silver Bend" and not automatic else []
+	var sacks: Array = game.service.mailbag.pouches(game.service) if warrant<0 and selected==2 and second_town=="Silver Bend" and not automatic else []
 	var calls := Pennants.offers(game.service,game.service.manifest) if pennants else Flags.offers(game.service,game.service.manifest)
 	for b in buttons.get_children():
 		buttons.remove_child(b)
@@ -311,7 +313,12 @@ func launch():
 	if relay_index>=0 and actual==relay_town and not automatic:
 		relay_panel = preload("res://wire_panel.gd").new()
 		relay_panel.prepare(council,relay_town,relay_index)
-	if selected==2: booking.offer(self)
+	if warrant>=0 and not automatic and selected==2 and actual==council.orders.corridor(council,winter.supplied[0],winter.supplied[1]):
+		express = preload("res://express_run.gd").new()
+		buttons.get_parent().add_child(express)
+		buttons.get_parent().move_child(express,1)
+		offset_top = -210
+	elif selected==2: booking.offer(self)
 	target = line.stop if line else game.path.get_baked_length()
 	game.desk.controls.hide()
 	scale_line.show()
@@ -332,7 +339,7 @@ func launch():
 	if flags.calls and not (guided or rehearsal or pennants):
 		add_key("V    See flags",look_ahead)
 		lookout = buttons.get_child(-1)
-	if rehearsal or game.water_wagon: seed_button.hide()
+	if express or rehearsal or game.water_wagon: seed_button.hide()
 	if guided:
 		add_key("V    See Tomás",look_ahead)
 		lookout = buttons.get_child(-1)
@@ -350,7 +357,7 @@ func launch():
 	if guest>=0 and line==game.bend_stop:
 		add_key("2    Echo to invite\n"+["Marta","Mrs. Reed"][guest],play_echo,game.desk.RED)
 		invite_button = buttons.get_child(-1)
-	elif not game.water_wagon and Peaches.available(game.service):
+	elif not express and not game.water_wagon and Peaches.available(game.service):
 		add_key("2    Resume tray" if game.service.rain.packing else "2    Pack peaches",pack_peaches,game.desk.RED)
 		peach_button = buttons.get_child(-1)
 	if sacks:
@@ -376,6 +383,7 @@ func launch():
 		buttons.get_parent().add_child(trial)
 		buttons.get_parent().move_child(trial,1)
 		trial.begin(self,part)
+	elif express: express.begin(self)
 	elif not order: begin_delivery()
 	set_lever(Lever.POWER)
 	instruments()
@@ -773,7 +781,8 @@ func advance(delta: float) -> float:
 			for i in 3: buttons.get_child(i).disabled = false
 			destination = second_town
 			target = line.second_stop
-			if booking.kind<0: begin_delivery()
+			if express: express.begin(self)
+			elif booking.kind<0: begin_delivery()
 			booking.sample_leg(self)
 			set_lever(Lever.POWER)
 			scale_line.show()
@@ -813,6 +822,7 @@ func advance(delta: float) -> float:
 		var gap := aim_distance()-metres-speed*speed/(2.*resistance)
 		delta *= lerpf(.18,1.,smoothstep(TOLERANCE,4.5,absf(gap)))
 	if order: delta = order.pace(delta)
+	if express: delta = express.pace(self,delta)
 	if trial: delta = trial.pace(delta,metres)
 	var a: float = [thrust,-DRAG,-resistance][lever]
 	if second_leg and booking.kind>=0 and booking.progress<booking.END: delta = minf(delta,.1)
@@ -823,6 +833,7 @@ func advance(delta: float) -> float:
 	if dairy: dairy.sample_speed(before,metres,speed,next)
 	var initial := speed
 	speed = next
+	if express: express.sample(self,before,initial)
 	if trial: trial.sample(self,before,initial)
 	if order: order.sample(self)
 	if second_leg and booking.kind>=0: booking.sample_leg(self)
@@ -877,7 +888,8 @@ func advance(delta: float) -> float:
 					bonus = s.TOWNS[connection.town]+" stamp    •    "+connection.load
 					game.sync_platform()
 			if direct>=0: bonus = s.fair.direct_load(s,direct)
-			if second_leg: bonus = booking.settle(self)
+			if express and second_leg: bonus = express.award(self)
+			elif second_leg: bonus = booking.settle(self)
 			if dairy: extra = dairy.deliver(s)
 			if order and order.complete():
 				bonus = s.council.orders.settle(s,order_from,order_to,order.rank)
@@ -908,11 +920,13 @@ func advance(delta: float) -> float:
 			clear_delivery()
 		if bonus: result = bonus+"    •    +$%d"%tip+("    •    "+extra if extra else "")
 		if selected==2 and not second_leg:
+			if express and not precise: express.failure = "First stop missed"
 			unload(result)
 			if precise and booking.index>=0: booking.pause(self)
 			return end
 		finish()
 		game.stop_report = "Smooth stop    +$%d"%tip if second_leg and bonus else result
+		if express: game.stop_report = bonus if bonus else express.retry()
 		if second_leg and booking.kind>=0 and not bonus: game.stop_report = "Extra booking waiting    •    Retry on this line"
 		if precise and winter_pair and (winter_first or winter_crew): game.stop_report = shunt_result()
 		if precise and game.transfer_car: game.stop_report += "    •    "+game.transfer_car.source+" +1 "+game.transfer_car.SINGLE[game.transfer_car.origin]
@@ -926,6 +940,7 @@ func shunt_result() -> String:
 	return ("Two smooth stops" if winter_first else "Transfer yard crew" if yard_crew else "Shared coach crew")+"    •    Free local shunt earned"
 
 func unload(result: String):
+	if express: express.platform(self)
 	crew_braking = false
 	waiting = line.DWELL
 	for i in 3: buttons.get_child(i).disabled = true

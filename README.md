@@ -452,6 +452,20 @@ Brake on gold at **both stops** of a planned through train to earn a [free shunt
 
 Run `godot --headless -s tests/winter.gd -- --integration` to check 192 council paths across all six delivery orders. The test starts an outing in the first supply town and follows **H** one delivery at a time. In all 1,152 cases gold stays possible. The freight trains cover between one and ten passenger rides. Append `--examples` to compare Red Bluff railways serving Silver Bend, Red Bluff and Cottonwood in that order. Run `godot --headless -s tests/shared_trains.gd -- --integration` to check the forecast against actual trips, including a crew interruption and reload. For screenshots, replace `--headless` with `--resolution 1280x720 --audio-driver Dummy` and append `--pictures`.
 
+### Express trials
+
+Once all three winter deliveries arrive, open **Council → Winter freight → E**. Your [express crews](docs/express-warrant.jpg) offer two jobs. **1** hires the first town you supplied and **2** hires the second. Each job applies to both legs of a paid train. Keep the points set for the express and brake on gold at both stops.
+
+* [Red Bluff · Coal ration](docs/express-cab-0.jpg) gives you a few yards of power per leg. Press **→** when the coast cue turns green. The allowance accounts for the length of the leg and the weight of your train.
+* [Cottonwood · Orchard china](docs/express-cab-1.jpg) sets a speed limit. Coast before you reach it. Use **↑** for short bursts when you slow down.
+* [Silver Bend · Flying mail](docs/express-cab-2.jpg) needs the mail bag picked up halfway along each leg. Match the predicted coasting speed to the target and coast through the post. The bell means you can open the throttle again.
+
+Earn both seals to unlock **3 · Double warrant**. The limits tighten and the rule changes at the first platform. For example, supplying Silver Bend before Red Bluff puts a mail pickup on the first leg of Canyon Mail and a coal ration on the second. Reverse the deliveries to reverse those rules on the same track.
+
+Each new seal raises the winter premium on future express bookings by $2, from $8 to $14 with all three. Miss a target or hand over to the crew and you keep the fare. Replay as often as you like. The trials are optional and summer stays open once you qualify.
+
+Run `godot --headless -s tests/express_trials.gd -- --integration` to check the three routes, both supply orders, failed runs, changes at the switch, replay fares and saved seals.
+
 ### Main Street and the noon bells
 
 After the closing tour, open **[Noon bells](docs/noon-bells.jpg)** at the depot. Each ornament starts at $180. The first three council works in that town save $15 apiece and later works save $30 apiece. If you need more money, drive any of the six services on the same page. The first order puts [three clocks](docs/three-clocks.jpg) above the storefronts.

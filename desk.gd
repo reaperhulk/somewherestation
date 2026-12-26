@@ -1000,6 +1000,7 @@ func open(which: String):
 		"freight_contract": s.council.plans.contract(self)
 		"excursions": s.council.outings.page(self)
 		"winter": s.council.winter.page(self)
+		"express_trials": s.council.winter.trials.page(self)
 		"switch_engine": preload("res://switch_engine.gd").new().show_yard(self)
 		"midnight_wire": s.council.midnight.page(self)
 		"autumn_mail": s.council.mail.page(self)

@@ -12,6 +12,7 @@ const LETTERS := [
 	"Inés fills the school pantry. There’s enough flour to bake for every section crew until spring.",
 	"Mr. Bell saves three seats in the front row. Tonight’s tickets buy coal for the clinic."
 ]
+var trials := preload("res://express_trials.gd").new()
 var supplied := []
 var job := -1
 var tracks := []
@@ -39,7 +40,7 @@ func pack() -> Array:
 func fee(passenger: int,freight: int) -> int:
 	if not freight in supplied: return 0
 	if passenger==freight or passenger not in supplied: return 2
-	return 8 if supplied.find(passenger)<2 and supplied.find(freight)<2 else 5
+	return trials.premium() if supplied.find(passenger)<2 and supplied.find(freight)<2 else 5
 
 func width(line: int) -> int:
 	if line<3: return 1
@@ -323,7 +324,7 @@ func page(ui):
 		ui.copy("Your freight partner in "+c.NAMES[c.plans.partner]+" moves local wagons free. Use S to skip the train or drive to take passengers.")
 	if supplied.size()>=2:
 		var express: int = c.orders.corridor(c,supplied[0],supplied[1])
-		ui.copy(c.NAMES[express]+" is your permanent express. Its two crews exchange two wagons and earn $8 extra per paid booking together.")
+		ui.copy(c.NAMES[express]+" is your permanent express. Its two crews exchange two wagons and earn $%d extra per paid booking together."%trials.premium())
 		if supplied.size()==3: ui.copy("The pass stayed open all winter. Other through bookings pay $5 extra and local freight pays $2 extra.")
 		else: ui.copy("Finish the last delivery to earn $5 extra between the last town and either express stop.")
 	else:
@@ -342,6 +343,8 @@ func page(ui):
 	if supplied.size()<2:
 		var express = ui.chapter.board.planner.express
 		ui.button(links,"E    Compare expresses    /    Mail and Last Coach",express.open.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elif supplied.size()==3:
+		ui.button(links,"E    Express trials",ui.open.bind("express_trials"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(links,"Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 # Keep a copy of both outgoing consignments before dispatch mutates the yard.

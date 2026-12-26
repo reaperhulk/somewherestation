@@ -30,6 +30,7 @@ run_suite first_work "First work" -- --integration
 run_suite early_services "Early services" -- --integration
 run_suite works_plan "Works plan" -- --integration
 run_suite express_forecast "Express forecast" -- --integration
+run_suite express_trials "Express trials" -- --integration
 run_suite service_plans "Service plans" -- --integration
 run_suite curtain Curtain -- --integration
 run_suite market_rows "Market rows" -- --integration
