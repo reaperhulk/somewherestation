@@ -259,7 +259,7 @@ Choose which party boards at Stage road. Stop at **both** flags to finish two pr
 
 For example, sign Cottonwood, choose Red Bluff as home and supply the Silver Bend hiring hall first. Starting after the night train with empty stores and no other roads, pick up Red Bluff’s party to stock the hall in two trips on the Orchard Flyer and Silver Bend local. Picking up Silver Bend’s party takes three trips for that hall. The advantage reverses if you choose Silver Bend as home and start with the Red Bluff switch forge.
 
-Your choice also fixes the direction of a [three-town winter move](#the-partner-bay-in-winter). Check [Nine works](docs/winter-bay-works.jpg) before building. Three works in the town that boarded at Stage road let its crew move wagon pairs.
+Your choice also fixes the direction of a [three-town winter move](#the-partner-bay-in-winter). Check [Nine works](docs/winter-bay-works.jpg) before building. Three works in the town that boarded at Stage road let its crew move wagon pairs and [reserve two places in spring](#ride-in-the-return-bay).
 
 On a **+ bay** train, press **W** to inspect the flatcar. Two linked brass rings show the lender’s and supplier’s colors. Look for [iron bundles](docs/partner-car-2.jpg), [apple crates](docs/partner-car-1.jpg) or [two waving hands](docs/partner-car-0.jpg). A separate [diamond plate](docs/partner-car-3.jpg) marks a contract sharing the deck. Take the through route to collect the load. More weight slows acceleration. Brake on gold at the last stop for one extra unit of the wagon’s primary cargo. A shared car keeps its original stop bonus.
 
@@ -1538,6 +1538,14 @@ With four or more works in one town, press **C** in **Spring excursions** or cho
 On the [excursion board](docs/spring-board.jpg), each row follows one round of construction. The three green tickets show who can travel now. Each group needs both stops on its ticket, in order. After its second stop the next group in that row can board. Read the names on the six train buttons before you drive. On ordinary service a two-stop train takes one group per destination. A local takes one group, or two at the first host and towns with at least three works. When groups compete for a place, the upper row goes first.
 
 Use **1–6** to drive or **H** to highlight one shortest next step. Choose **[See passengers](docs/spring-ribbons.jpg)** to meet the suggested groups on the platform. Red rosettes come from Red Bluff, green from Cottonwood and blue from Silver Bend. Changing the switch counts the train you actually drove. You can carry the groups on other business, including winter freight or the noon bells. A repeat of the closing tour pauses excursions until the tour ends.
+
+#### Ride in the return bay
+
+If you [lent the spare bay](#lend-the-spare-bay), build at least once in the supplying town. Press **C** in Spring excursions and select a count on the [Return bay row](docs/spring-bay.jpg). Whenever a train calls at the original freight partner’s town, one group from the supplier can board without taking an ordinary seat. At three works, two groups can do this. The train must serve each group’s next stop. Look for stars beside the eligible groups.
+
+For example, sign Red Bluff and pick up Cottonwood at Stage road. Build in Cottonwood, Silver Bend and Red Bluff in that order three times. On the [first canyon picnic](docs/bay-picnic.jpg), the Valley Limited can now carry three groups to Cottonwood at once. The packers and ice cutters take the bay and the school gardeners take the ordinary seat. Press **P** in the cab and choose the [starred tickets](docs/bay-story.jpg) to hear what the crew left under the seat. The best finish drops from nine trains to eight. You can also [combine the trip with freight](docs/bay-pair.jpg).
+
+Run `godot --headless -s tests/spring_bay.gd -- --integration` to compare all 64 Red Bluff building orders across three outings. The bay shortened 295 of 378 eligible schedules against ordinary service. In 90 of the 186 comparisons with works in both neighbouring towns, switching suppliers changed the minimum train count.
 
 #### Spring passenger timetable
 

@@ -154,6 +154,7 @@ func page(ui):
 			if pos[j]<6:
 				var index: int = j*6+pos[j]
 				text = o.names(pos,[j])
+				if o.charter==o.Bay.ID and c.built[index/2]==c.plans.loan_from: text = "★ "+text
 				if o.charter>=o.Reunion.BASE and o.charter&(1<<(index/2)): text = "★ "+text
 				if o.charter==o.Pass.ID: text += " ("+c.NAMES[c.built[index/2]]+")"
 				text += "    →    "+c.NAMES[o.stops[index]]

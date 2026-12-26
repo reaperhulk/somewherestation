@@ -211,7 +211,7 @@ func page(ui):
 	if c.plans.loan_from>=0:
 		var sender: int = c.plans.loan_from
 		var benefit := "3 or 6 wagons" if counts[sender]>=3 else "3 wagons"
-		summary = "%d shared letters    •    Winter bay at %s    /    %s    •    3 works unlock pairs"%[shared,c.NAMES[sender],benefit]
+		summary = "%d shared letters    •    Winter bay at %s    /    %s    •    Spring    /    %s"%[shared,c.NAMES[sender],benefit,"2 groups" if counts[sender]>=3 else "1 group" if counts[sender] else "no bay"]
 	ui.label(ui.sheet,summary,16,ui.RED,true)
 	var actions := HBoxContainer.new()
 	ui.sheet.add_child(actions)

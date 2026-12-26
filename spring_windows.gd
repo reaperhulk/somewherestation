@@ -40,6 +40,7 @@ const FIRST_RIDE := [
 ]
 var return_base := -1
 var relief_base := -1
+var bay_seats := []
 var reunion := -1
 var thanks := -1
 var destinations := []
@@ -395,7 +396,9 @@ func visit(owner_cab,roster: Array):
 		partners = [roster[0][0],roster[1][0]]
 		pair = [0,1]
 	var outing = g.service.council.outings
-	if not tour and not garden and roster[0].size()==2: reunion = outing.reunion_guest
+	if not tour and not garden and roster[0].size()==2:
+		reunion = outing.reunion_guest
+		bay_seats = outing.bay_seats
 	if not tour and roster[0].size()<=3 and outing.writer>=0:
 		writer = outing.writer
 		card_id = outing.post_card
@@ -430,6 +433,8 @@ func visit(owner_cab,roster: Array):
 		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+		elif i in bay_seats:
+			ticket = "★    Return bay"
 		elif i==reunion:
 			ticket = "★    Reunion car"
 		elif return_base>=0:
@@ -725,7 +730,11 @@ func look(index: int,dialogue := false):
 	else:
 		driver.label.text = "Spring excursion    /    Click a window to hear a story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if reunion>=0:
+		if bay_seats:
+			driver.report.text = "Return bay    •    "+g.service.TOWNS[seats[bay_seats[0]][0]]
+			if whole: driver.label.text = "Look for a star on the ticket."
+			elif index in bay_seats: driver.label.text = preload("res://spring_bay.gd").STORIES[seats[index][0]][bay_seats.find(index)]
+		elif reunion>=0:
 			driver.report.text = "Reunion car    •    "+g.service.council.WORKS[seats[reunion][0]][seats[reunion][1]]
 			if whole: driver.label.text = "Press %d to hear about the closing tour."%(reunion+1)
 			elif index==reunion: driver.label.text = preload("res://reunion_train.gd").STORIES[seats[index][0]][seats[index][1]]

@@ -145,7 +145,7 @@ func invest(s,town: int,job=null,source := -1,units := 0) -> bool:
 	if built.size()<9 and built.count(town)==2: report += "    •    Council → Peddler trains"
 	if built.size()<9 and built.count(town)==2 and plans.stage_line(town)>=0:
 		report += "    •    "+plans.stage_note(self,plans.stage_line(town))
-	if town==plans.loan_from and built.count(town)==3: report += "    •    Winter bay can move six wagons"
+	if town==plans.loan_from and built.count(town)==3: report += "    •    Winter bay moves six wagons    •    Two spring seats"
 	if built.size()==1: report += "    •    Council → "+first.TITLES[town]+" to choose a destination"
 	if Builders.open_run(self): report += "    •    B    Builders’ train before the home opening"
 	if built.size()==9:
