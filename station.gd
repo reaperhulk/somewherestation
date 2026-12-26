@@ -2253,6 +2253,9 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page=="school_routes":
+				service.council.markets.comparison.key(desk,event.keycode)
+				return
 			if desk.page=="spring_album":
 				service.council.outings.cards.browse(desk,event.keycode)
 				return

@@ -76,6 +76,7 @@ var books := 0
 var returning_book := -1
 # Row = school, column = town where its visitor changed to the stage.
 var school_routes := 0
+var comparison := preload("res://school_routes.gd").new()
 
 func restore_roads(c,mask):
 	if not c.finished() or not mask is int or mask not in range(512): return
@@ -369,6 +370,9 @@ func key(ui,code: int):
 	var c = ui.s.council
 	if not available(c): return
 	var line := code-KEY_1
+	if job<0 and code==KEY_S:
+		comparison.open(ui)
+		return
 	if job>=6 and code==KEY_S: return
 	if job<0 and code==KEY_F and week.unlocked(self):
 		ui.open("founders_week")
@@ -462,6 +466,7 @@ func page(ui):
 		else: board(ui,c)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if job<0 and available(c): ui.button(row,"S    Schools",comparison.open.bind(ui),ui.GREEN)
 	if job<0 and ui.game.headgate and ui.game.headgate.toys.selected>=0:
 		ui.button(row,"Toy train    /    %d of 6"%(6-best.count(0)),ui.game.headgate.toys.visit.bind(ui),ui.GREEN if week.unlocked(self) else ui.RED)
 	if job<0 and Register.ready(c):

@@ -642,6 +642,10 @@ Once you’ve earned a plate, open [**B** on the market board](docs/plates-board
 
 Each of the six neighbouring works you built sponsors a market in opening order. The first sponsors the picnic and the sixth sponsors the winter bazaar. Red Bluff asks for tin, Cottonwood for fruit and Silver Bend for cloth. The [market list](docs/school-six.jpg) marks completed requests with a check.
 
+Press **S** on the Market days list before you settle. The [warehouse comparison](docs/school-proposal.jpg) shows how many trains each warehouse needs to fill all 18 orders and earn all six books. Green numbers mark markets where a single run can earn both gold and the book. You can still compare warehouses after settling. The check marks your permanent choice.
+
+Select a [numbered stage route](docs/school-options.jpg) to preview which markets get shorter. Select it again to clear the preview. **P** starts the spring outing with a [saved draft](docs/school-draft.jpg) up to the transfer. Edit the tickets, drive the train or let the crew take it. Only carrying the passengers earns the exchange. Finish the outing and return to **Market days → S** to see the [new totals](docs/school-accepted.jpg). Spring trips are counted separately.
+
 Keep one requested crate after filling the third order. The train carries it back for the school. **S** on the [market board](docs/school-start.jpg) suggests the next train for the parcel and shows the shortest total from your current position. **H** still favours gold. Compare [the last order](docs/school-order.jpg) with the [finished plan](docs/school-plan.jpg) before you dispatch. Orders consume matching crates first, so a crate needed by the order cannot also go to school.
 
 A spring stage passenger can open a **school exchange**. When the stage takes a group from one town to a neighbouring town that sponsors a market, the destination school will accept a spare crate from the transfer town. The offer works in the direction you travelled. You earn it on dispatch, even with the crew driving. Hover over a departure or add it to your [spring timetable](docs/school-stage-promise.jpg) to see the offer before you run the train.
