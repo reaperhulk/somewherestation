@@ -60,6 +60,92 @@ func add_tram(ui, songs: bool):
 	stop(ui,title+"\n"+hint,action,Vector2(18,12),false,arroyo==4)
 	links.back().size.x = 174
 
+# Keep the survey separate from the built line. Only saved sites (or
+# the explicitly planned next work) put future stops on the diagram.
+const Line = preload("res://mesa_line.gd")
+var mesa := []
+var operating := 0
+var show_mesa := false
+
+func add_mesa(ui):
+	var c = ui.s.council
+	if c.home<0 or not ui.s.celebrated: return
+	var line = ui.game.mesa_line
+	show_mesa = true
+	ui.sheet.add_theme_constant_override("separation",5)
+	custom_minimum_size.y = 262
+	operating = line.stops.size() if line else 0
+	var sites: Array = c.sites if c.sites else c.built+[c.goal()] if c.built.size()<9 else c.built
+	mesa = Line.itinerary(sites)
+	var survey = ui.chapter.board.planner.survey
+	var action = survey.open.bind(ui) if not line else line.open.bind(ui)
+	var detail := "Plan the line"
+	var next := "V    Compare routes"
+	var review = survey.open.bind(ui)
+	var ready := false
+	if c.built.size()==9:
+		var f = c.cable
+		detail = "%d of 3 jobs"%(3-f.best.count(0))
+		var task: int = f.job if f.job>=0 else f.best.find(0)
+		next = ("Resume " if f.job>=0 else "Try ")+f.TITLES[task] if task>=0 else "Review freight records"
+		review = enter_job.bind(ui,task)
+		ready = f.job>=0
+	elif line:
+		ready = not c.peddler.collected
+		detail = "Collect supplies" if ready else "Sightseeing"
+	stop(ui,"M    High Mesa\n"+detail,action,Vector2(510,12),ready,operating>0)
+	links.back().name = "MesaTimetable"
+	links.back().size.x = 172
+	if c.built.size()<9:
+		if mesa.size()>operating:
+			var town: int = mesa[operating]
+			next += "\n"+Line.NAMES[town]+"    •    Work %d"%(sites.find(town,sites.find(town)+1)+1)
+		elif not c.sites and operating<3: next += "\nTwo works open a stop"
+		else: next += "\n%d stops planned"%mesa.size()
+	stop(ui,next,review,Vector2(211,203),ready and c.built.size()==9,true)
+	links.back().name = "MesaReview"
+	links.back().size.x = 278
+	if not mesa: return
+	var strip := row(ui)
+	for i in mesa.size():
+		var town: int = mesa[i]
+		var name: String = "%d    "%(i+1)+Line.NAMES[town]
+		var future := i>=operating
+		if future: name += "\nWork %d    •    "%(sites.find(town,sites.find(town)+1)+1)+c.NAMES[town]
+		elif c.built.size()==9: name += "\n"+c.NAMES[town]+"    +$%d"%c.cable.pay[town]
+		else:
+			var amount := [0,0,0]
+			amount[town] = i+1
+			name += "\n"+("Open" if c.peddler.collected else "+"+c.quantities(amount))
+		var link_to = survey.open.bind(ui) if future else enter_stop.bind(ui,i)
+		var b = ui.button(strip,name,link_to,ui.INK if future else Line.PAINT[town])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.tooltip_text = "Review the building order" if future else "Check the timetable at "+Line.NAMES[town]
+
+func enter_stop(ui,i: int):
+	ui.game.mesa_line.open(ui)
+	ui.sheet.get_node("MesaStop%d"%i).grab_focus()
+
+func enter_job(ui,i: int):
+	var line = ui.game.mesa_line
+	line.open(ui)
+	if i>=0: line.freight(ui,i)
+
+func draw_mesa():
+	if not show_mesa: return
+	var edge := Vector2(420,82)
+	track([edge,Vector2(456,46)],operating>0,true)
+	edge = Vector2(456,46)
+	for i in maxi(1,mesa.size()):
+		var point := Vector2(466+i*17,46)
+		track([edge,point],i<operating,true)
+		edge = point
+	for i in mesa.size():
+		var p := Vector2(466+i*17,46)
+		draw_circle(p,7.,PAPER if i<operating else FADED,true,-1.,true)
+		draw_circle(p,5.,Color(Line.PAINT[mesa[i]]) if i<operating else INK,true,-1.,true)
+		draw_string(ThemeDB.fallback_font,p+Vector2(-7,-10),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,14,13,PAPER)
+
 func build(ui, songs: bool):
 	var game = ui.game
 	var s = ui.s
@@ -91,6 +177,7 @@ func build(ui, songs: bool):
 		var hint := ("Ready" if available[1] else "Line open")+"   •   36.6 s" if built[1] else "%d / 6 apples"%s.orchard.count()
 		stop(ui,"Cider Flats\n"+hint,ui.open.bind("east" if built[1] else "orchard"),Vector2(494,192),available[1],built[1])
 	add_tram(ui,songs)
+	if not songs: add_mesa(ui)
 	if songs:
 		ui.copy("Open a songbook or choose a station above for its timetable.")
 		var music := row(ui)
@@ -127,6 +214,9 @@ func build(ui, songs: bool):
 		elif s.album.selected>=0: ui.copy("Your photograph needs the local train. Close the map and depart with 4.")
 		elif FirstBells.opened(s)==s.day-1 and s.day>1:
 			FirstBells.offer(ui,row(ui))
+		elif show_mesa and operating<mesa.size(): ui.copy("Select a future stop to plan its town’s second work. Select an open stop to ride.")
+		elif show_mesa and not operating: ui.copy("Compare routes to see how your building order changes the line.")
+		elif show_mesa and s.council.built.size()==9: ui.copy("Each stop shows its town’s freight bonus. Select a stop for the timetable.")
 		elif surveyed!=built: ui.copy("Choose a dotted stop to plan the deliveries that open it.")
 		elif s.done==7: ui.copy("Choose a ready stop to check its timetable. Press 4 from the station for the local.")
 		elif laid.has(false): ui.copy("Choose a stop to see its timetable or help open the line. Dotted track shows the survey.")
@@ -216,6 +306,7 @@ func _draw():
 				stream.append(Vector2(350+side*(141+k*4+sin(h*.067)*6+sin(h*.029)*13),h))
 			draw_polyline(stream,Color("498780"),1.6,true)
 	if arroyo: draw_tram()
+	draw_mesa()
 	track([Vector2(275,167),Vector2(251,143),Vector2(251,106),Vector2(275,82),Vector2(425,82),Vector2(449,106),Vector2(449,143),Vector2(425,167),Vector2(275,167)],true)
 	for i in 2:
 		var d := -1 if i==0 else 1

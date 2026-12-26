@@ -2348,6 +2348,21 @@ func _unhandled_input(event):
 			if desk.page=="express_forecast" and event.keycode in [KEY_ESCAPE,KEY_R,KEY_S,KEY_W,KEY_N,KEY_1,KEY_2,KEY_3]:
 				desk.chapter.board.planner.express.key(desk,event.keycode)
 				return
+			if desk.page=="mesa_survey":
+				desk.chapter.board.planner.survey.key(desk,event.keycode)
+				return
+			if desk.page=="works_plan" and event.keycode==KEY_V:
+				desk.chapter.board.planner.survey.open(desk)
+				return
+			if desk.page=="atlas" and service.council.home>=0 and service.celebrated:
+				if event.keycode==KEY_M and mesa_line:
+					desk.sheet.find_child("MesaTimetable",true,false).grab_focus()
+					mesa_line.open(desk)
+					return
+				if service.council.built.size()<9 and (event.keycode==KEY_V or (event.keycode==KEY_M and not mesa_line)):
+					desk.sheet.find_child("MesaReview",true,false).grab_focus()
+					desk.chapter.board.planner.survey.open(desk)
+					return
 			if desk.page=="works_plan" and event.keycode==KEY_W:
 				desk.chapter.board.planner.wire.open(desk)
 				return

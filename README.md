@@ -264,6 +264,16 @@ The first stop sends one unit, the second sends two and the third sends three. O
 
 Run `godot --headless -s tests/mesa_line.gd -- --integration` to check the 192 building orders, ride each extension, reload after collection and revisit the line after construction.
 
+#### Survey High Mesa from the valley map
+
+After choosing a home town, press **A** for the [map](docs/atlas-survey.jpg), then **V** to [compare routes](docs/atlas-routes.jpg). **V** also works in the Nine works planner. You can start with up to six routes. The list narrows as works open. For example, putting Apple Ridge first gives Cottonwood the first freight job and an early source of food. Put it third for three food per collection and the traveling fair. Leave Cottonwood with just one work and its stop never opens.
+
+Choose a route, then a [platform layout](docs/atlas-bays.jpg). Each proposal keeps every finished work and changes the fewest remaining sites in your current draft. Check the [highlighted changes](docs/atlas-review.jpg) and the effects on other services. **Z** undoes the proposal. **Esc** discards the draft. **Save building order** commits the [survey](docs/atlas-plan.jpg).
+
+During [construction](docs/atlas-building.jpg), dotted track shows future stops. The cards give each stop’s opening work or available supplies. Click a future stop to revise the plan, or an open one to select its ride. **M** opens the timetable once the first stop is built. At nine works the cards show each sponsor’s freight bonus. The center button lets you [start the next job](docs/atlas-service.jpg), [resume a load](docs/atlas-resume.jpg) or review your records.
+
+Run `godot --headless -s tests/mesa_survey.gd -- --integration` to check every draft at each construction stage, verify minimum changes, and test map controls, saving and freight access.
+
 #### Cable freight
 
 After the ninth work, open **Council → Works ledger → M**. Pick one of [three jobs](docs/cable-jobs.jpg) with **F**, **G** or **T**. First delivery teaches the route. Double loads fills the platforms. The traveling fair asks for stacks of mixed goods. The first stop sponsors the opening job, the second sponsors Double loads, and the third sponsors the fair. On a [two-stop railway](docs/cable-short.jpg) the first stop hosts the fair too.

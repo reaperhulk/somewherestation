@@ -153,7 +153,7 @@ func page(ui):
 		var gain := [0,0,0]
 		gain[town] = i+1
 		var title: String = "%d    "%(i+1)+NAMES[town]+"    /    "+c.NAMES[town]+"    •    "+("+"+c.quantities(gain) if free else "Ride")
-		ui.button(ui.sheet,title,take_car.bind(ui,i),ui.GREEN)
+		ui.button(ui.sheet,title,take_car.bind(ui,i),ui.GREEN).name = "MesaStop%d"%i
 	if c.built.size()==9:
 		var f = c.cable
 		ui.copy("Cable freight    /    Every gap crossed with a crate costs one span. Empty trips are free. Four works add a third space. Earn +$1 on the sponsor’s freight, plus $1 for gold.").custom_minimum_size.x = 655
@@ -166,7 +166,7 @@ func page(ui):
 			if f.job==i: name += "    •    Resume"
 			ui.button(ui.sheet,name,freight.bind(ui,i),ui.RED if f.job==i or (f.job<0 and f.best.find(0)==i) else ui.INK).disabled = f.job>=0 and f.job!=i
 		if f.job>=0: ui.button(ui.sheet,"X    Discard unfinished load",release_job.bind(ui),ui.INK)
-	ui.button(ui.sheet,"Esc    "+("Peddler trains" if back=="peddler" else "Works ledger"),ui.open.bind(back),ui.INK)
+	ui.button(ui.sheet,"Esc    "+("Railway map" if back=="atlas" else "Peddler trains" if back=="peddler" else "Works ledger"),ui.open.bind(back),ui.INK)
 
 func freight(ui,i: int):
 	var c = ui.s.council

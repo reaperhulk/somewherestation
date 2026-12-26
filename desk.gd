@@ -965,6 +965,7 @@ func open(which: String):
 	sunday_cells.clear()
 	var previous := page
 	var returning := (which==map_return and which!="") or (previous=="branch_jobs" and which==branch_jobs.origin) or (previous=="job_ticket" and which==branch_jobs.ticket_origin)
+	if which=="atlas" and previous in ["mesa_survey","mesa_line","works_plan"]: returning = true
 	map_return = previous if previous in MAPS and which not in MAPS else ""
 	var directory
 	var proof_cells := []
@@ -1017,6 +1018,7 @@ func open(which: String):
 		"water_trains": s.council.water.page(self)
 		"supply_plan": chapter.board.planner.supply.page(self)
 		"supply_contract": s.council.Contract.page(self)
+		"mesa_survey": chapter.board.planner.survey.page(self)
 		"mesa_line": game.mesa_line.page(self)
 		"peddler": s.council.peddler.page(self)
 		"founders_shift": s.council.shift.page(self)

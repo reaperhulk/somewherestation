@@ -15,7 +15,15 @@ var history := []
 var draft := []
 var base := -1
 
+var survey := preload("res://mesa_survey.gd").new()
+var from_map := false
+
 func begin(ui):
+	prepare(ui)
+	ui.open("works_plan")
+
+func prepare(ui):
+	from_map = false
 	history.clear()
 	service_edits.clear()
 	var c = ui.s.council
@@ -26,7 +34,6 @@ func begin(ui):
 		draft = c.built.duplicate()
 		draft.append(guide.target if c.home<0 else c.goal())
 		fill(0)
-	ui.open("works_plan")
 
 func fill(side: int):
 	for i in range(draft.size(),9):
@@ -73,7 +80,7 @@ func close(ui,keep: bool):
 			c.sites = draft.duplicate()
 			c.prioritize(draft[c.built.size()])
 			ui.game.store_progress()
-		ui.open("council")
+		ui.open("atlas" if from_map else "council")
 
 func key(ui,code: int):
 	if code==KEY_ESCAPE: close(ui,false)
@@ -116,6 +123,7 @@ func page(ui):
 	for i in 3:
 		var title: String = "B    Spread evenly" if not i else ["","L","R"][i]+"    Favor "+c.NAMES[(base+i)%3]
 		ui.button(tools,title,preset.bind(ui,i),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(tools,"V    High Mesa",survey.open.bind(ui),ui.GREEN)
 	ui.button(tools,"G    Supplies",supply.open.bind(ui),ui.GREEN)
 	var revert = ui.button(tools,"Z    Undo",undo.bind(ui),ui.INK)
 	revert.disabled = history.is_empty()
