@@ -18,7 +18,11 @@ Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look 
 
 ### Day two    /    Compare roads
 
-After helping Marta or Tomás, press **Shift+1** in Town projects before booking your second train. Both tickets finish the waiting order. Compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
+After helping Marta or Tomás, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg) or [Cottonwood](docs/opening-roads-1.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.
+
+Pick **1–6** or click a map to [pin a road](docs/opening-pin-0.jpg). This marks the ticket for today without buying it. Choose the train marked ◆ and brake at the flag. After arrival, the [next ticket](docs/opening-next-0.jpg) follows your plan. Stop at both flags on each remaining trip. The pin survives a save. To change it, return to **Shift+1 → M** and pick another available road or press **X**. Building a project limits which roads remain possible.
+
+Both tickets finish the waiting order. Compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
 
 * **Bandstand** opens four road plans. Spend two more trips doubling a road or three linking all three towns. Both plans give extra seats on spring outings.
 * **Ortega home or schoolhouse** opens an express stage in one more trip. Press **Shift+1** again. Choose which local will pick up [Red Bluff iron](docs/express-routes-0.jpg) or [Cottonwood food](docs/express-routes-1.jpg). Stop at both flags to [earn the express](docs/express-earned-0.jpg). Use **V** then **Space** for a crew stop at each flag, with **↑** after the first pickup.

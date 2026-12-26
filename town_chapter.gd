@@ -250,9 +250,10 @@ func first_routes(town: int):
 		copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		copy.size_flags_vertical = SIZE_EXPAND_FILL
 		var call: Dictionary = Flags.offers(s,[ticket/3,ticket%3]).front()
-		ui.button(col,"%d    Drive    /    $%d\nBrake for "%[i+1,s.pair_quote(ticket/3,ticket%3)]+call.load,book_bay.bind(i),ui.GREEN if not express else "73472f")
+		var mark := "◆    " if Survey.pinned(ui)==ticket else ""
+		ui.button(col,mark+"%d    Drive    /    $%d\nBrake for "%[i+1,s.pair_quote(ticket/3,ticket%3)]+call.load,book_bay.bind(i),ui.GREEN if not express else "73472f")
 	ui.copy("Press 2 aboard for a crew stop. Tomorrow, press Shift 1 in Town projects to choose the road.")
-	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
+	Survey.footer(ui)
 
 # Match the two tickets on the desk when neither has been displaced by a town priority.
 func opening_ticket(town: int,i: int) -> int:
@@ -365,7 +366,7 @@ func sync():
 		ui.instruction.text = "Shift 1    •    Link the last two towns before you finish either project"
 	var pinned := Survey.pinned(ui) if bay_button.visible else -1
 	if bay_button.visible:
-		if pinned>=0:
+		if pinned>=0 and not crossroads():
 			ui.instruction.text = "◆    Shift 1 then %d    •    Pick up "%(bay_routes().find(pinned)+1)+s.TOWNS[pinned%3]+" at Stage road"
 		elif crossroads():
 			ui.instruction.text = "Built    •    "+Booking.WORK[Flags.sponsor(s)][0]+"    /    Shift 1    Compare roads"
@@ -400,9 +401,11 @@ func sync():
 		return
 	keys = offers(s)
 	if pinned>=0:
-		keys = [keys[0],pinned]
+		if crossroads():
+			keys = [opening_ticket(Flags.sponsor(s),0),opening_ticket(Flags.sponsor(s),1)]
+		else: keys = [keys[0],pinned]
 		var id: int = c.plans.road_pin
-		var goal: String = ("Large stage at " if id<3 else "Double stage to ")+s.TOWNS[id%3]
+		var goal := Survey.goal(s,id)
 		var left: int = Survey.options(ui)[id].size()
 		ui.instruction.text = goal+"    •    %d trip"%left+("s" if left>1 else "")+" left    •    Shift 1 then M"
 	for i in 2:
@@ -410,7 +413,9 @@ func sync():
 		if i>=keys.size(): continue
 		var key: int = keys[i]
 		trains[i].text = "%d    "%(i+1)+caption(s,key)
-		if i==1 and pinned>=0:
+		if pinned==key and crossroads():
+			trains[i].text = "◆    "+trains[i].text
+		elif i==1 and pinned>=0:
 			var p := key/3
 			var f := key%3
 			trains[i].text = "2    ◆    "+s.TOWNS[p]+" + "+s.TOWNS[f]+"    /    Brake at both flags\n"+s.CARGO[p][s.stamps[p]]+"    →    "+s.PEOPLE[f][s.stamps[f]]+"\nV then Space for a crew stop"
@@ -429,7 +434,7 @@ func choose(i: int):
 	elif ui.s.council.morning and keys.size()==2 and keys[1]==-1:
 		if i==0: board.Early.drive(ui,ui.s.council.morning.front())
 		else: board.guide.replan(ui)
-	elif i==1 and bay_button.visible and keys[i]==Survey.pinned(ui):
+	elif i==1 and bay_button.visible and not crossroads() and keys[i]==Survey.pinned(ui):
 		drive_bay(keys[i])
 	else: depart(keys[i])
 

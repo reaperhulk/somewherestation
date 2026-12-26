@@ -85,6 +85,8 @@ func collect(s, wired := false) -> String:
 	s.charter.held[town] = 0
 	s.stamps[town] += 1
 	s.council.plans.complete(s,town,trip.notes)
+	if trip.day==2 and s.council.plans.road_pin>=0:
+		if (s.council.plans.road_pin>=6)!=(trip.pair==[1,0]): s.council.plans.road_pin = -1
 	if markers: lower(call.side,true)
 	if second_bay and not s.charter.held[trip.pair[0]] and not s.charter.held[trip.pair[1]]:
 		award_road(s,trip)
@@ -116,6 +118,9 @@ func award_road(s,trip: Dictionary):
 	earned_stage = old_stage!=plans.double_stage
 	if earned_stage:
 		trip.notes.append("Double stage    •    Three groups can ride either local. Two can take the stage between "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" on spring outings.")
+	if plans.road_pin>=0 and express>=0:
+		if plans.road_pin==6+town: trip.notes.append("Pinned route complete    •    Express stage to "+s.TOWNS[town])
+		plans.road_pin = -1
 	if plans.road_pin>=0 and (earned_stage or hub>=0):
 		if plans.road_pin==(3+town if earned_stage else hub):
 			trip.notes.append("Pinned route complete    •    "+("Double stage to " if earned_stage else "Large stage at ")+s.TOWNS[town])

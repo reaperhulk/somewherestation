@@ -2728,7 +2728,7 @@ func _unhandled_input(event):
 		if desk.page=="road_survey" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_ESCAPE: desk.open("spare_bay")
 			elif event.keycode==KEY_X: desk.chapter.Survey.pin(desk,-1)
-			elif event.keycode in range(KEY_1,KEY_4+1): desk.chapter.Survey.pin(desk,event.keycode-KEY_1)
+			elif event.keycode in range(KEY_1,KEY_6+1): desk.chapter.Survey.pin(desk,event.keycode-KEY_1)
 			return
 		if desk.page=="spare_bay" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_ESCAPE: desk.close()
