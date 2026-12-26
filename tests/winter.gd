@@ -63,7 +63,8 @@ func run():
 		quit(1)
 		return
 	var yard := "--yard" in OS.get_cmdline_user_args()
-	var shared := yard or "--shared" in OS.get_cmdline_user_args()
+	var roadside := "--roadside" in OS.get_cmdline_user_args()
+	var shared := roadside or yard or "--shared" in OS.get_cmdline_user_args()
 	if not render and not shared: audit()
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
@@ -77,7 +78,10 @@ func run():
 	var c = s.council
 	assert(c.found(s,0))
 	c.built = [1,1,0,1,1,0,2,1,0]
-	if yard:
+	if roadside:
+		c.plans.links = 4
+		assert(c.winter_crew(3) and not c.winter_crew(4) and not c.winter_crew(5))
+	elif yard:
 		c.yard.host = 1
 		assert(c.winter_crew(3) and c.winter_crew(5) and not c.winter_crew(4))
 	elif shared:
@@ -156,6 +160,7 @@ func run():
 				game._process(1./30.)
 			assert(w.credit and not game.driver)
 			if yard: assert(s.register.entries[0].notes.has("Transfer yard crew    •    Free local shunt earned"))
+			elif roadside: assert(s.register.entries[0].notes.has("Roadside crew    •    Free local shunt earned"))
 			elif shared: assert(s.register.entries[0].notes.has("Shared coach crew    •    Free local shunt earned"))
 			for tick in 800:
 				if not game.moving: break

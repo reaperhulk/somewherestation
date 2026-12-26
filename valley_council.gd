@@ -164,7 +164,7 @@ static func quantities(values: Array) -> String:
 # Quotes and settlement use the identical route calculation. A ticket
 # without a platform call cannot collect supplies from that town.
 func winter_crew(line: int) -> bool:
-	return letters.crew(line) or yard.crew(self,line)
+	return letters.crew(line) or yard.crew(self,line) or plans.roadside_crew(line)
 
 func visit_mask(line: int,early := false) -> int:
 	if early and home==2 and line==4: return MASK[line]

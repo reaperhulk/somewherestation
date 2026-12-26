@@ -13,6 +13,7 @@ var enabled := false
 var board := preload("res://council_board.gd").new()
 var council_button: Button
 var plans_button: Button
+var bay_button: Button
 var platform_button: Button
 var toggle: Button
 var build_now: Button
@@ -33,6 +34,8 @@ func build(desk, header, message):
 	header.move_child(toggle,3)
 	plans_button = ui.button(header,"Town plans",ui.open.bind("town_plans"),ui.INK)
 	header.move_child(plans_button,3)
+	bay_button = ui.button(header,"Spare bay\nShift 1",ui.open.bind("spare_bay"),ui.RED)
+	header.move_child(bay_button,3)
 	build_now = ui.button(message,"",construct,ui.RED)
 	orders = ui.button(message,"Orders",ui.open.bind("work_orders"))
 	band = ui.button(message,"Conduct",conduct)
@@ -163,11 +166,55 @@ func caption(s,key: int) -> String:
 	if not calls and p==f and s.level>=2 and s.TOWNS[p] in s.lamps_left() and route!="Depot": line += "    •    Collect lamp"
 	return Booking.WORK[town][stage]+"   →   "+REWARDS[town][stage]+"\n"+cargo+"\n"+line
 
+# A scheduled double pickup can use the original curve even after
+# a town opens a platform. Ordinary tickets keep their usual routing.
+func bay_routes() -> Array:
+	var s = ui.s
+	var town := Flags.sponsor(s)
+	if town<0 or s.day<3 or s.done or s.level>=4 or s.parcels.handcar>=0: return []
+	var routes := []
+	for other in 3:
+		if s.available_pair(town,other) and Flags.double_call(s,Flags.offers(s,[town,other])):
+			routes.append(3*town+other)
+	return routes
+
+func bay_page():
+	var s = ui.s
+	var town := Flags.sponsor(s)
+	var plans = s.council.plans
+	ui.heading(s.TOWNS[town]+"    /    Spare bay")
+	ui.copy(("Marta" if not town else "Tomás")+" kept a second bay for you. Take the local curve past both flags, even if the branch line is open.").custom_minimum_size.x = 645
+	ui.label(ui.sheet,"Wagon landing    /    "+s.CARGO[town][s.stamps[town]]+" for "+s.PEOPLE[town][s.stamps[town]],18,ui.RED,true)
+	var routes := bay_routes()
+	for i in routes.size():
+		var other: int = routes[i]%3
+		var stage: int = s.stamps[other]
+		var project: String = Booking.WORK[town][s.stamps[town]]+" + "+Booking.WORK[other][stage]
+		var reward: String = REWARDS[town][s.stamps[town]]+"    /    "+REWARDS[other][stage]
+		var linked: bool = plans.linked(town,other)
+		reward += "    •    Already linked" if linked else "    •    New link"
+		ui.label(ui.sheet,"Stage road    /    "+s.TOWNS[other]+"    •    "+s.PEOPLE[other][stage]+" for "+s.CARGO[other][stage].to_lower(),17,ui.GREEN,true)
+		var b = ui.button(ui.sheet,"%d    Drive    /    %s    •    $%d\n%s"%[i+1,project,s.pair_quote(town,other),reward],book_bay.bind(i),ui.GREEN if not i else "73472f")
+		var line: int = s.council.orders.corridor(s.council,town,other)
+		b.tooltip_text = s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
+	ui.copy("Brake at each flag or press V then Space for a crew stop. Press ↑ after the first pickup to continue. W shows the wagon.")
+	ui.copy("Two pickups link the towns. Their crew covers the first winter stop. Sign either town as freight partner for a free reload on the first clock delivery between them.")
+	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
+
+func book_bay(i: int):
+	if ui.page!="spare_bay" or ui.game.moving: return
+	var routes := bay_routes()
+	if i not in range(routes.size()): return
+	var key: int = routes[i]
+	preload("res://planner.gd").reserve_plan(ui,key,-1,false)
+	if ui.s.manifest==[key/3,key%3]: ui.game.drive(false,false,ui.game.Driving.Lesson.SPARE)
+
 func sync():
 	var s = ui.s
 	var available: bool = not ui.game.moving and s.level<4 and not s.done and s.reminder()<0 and s.district.pledge<0 and s.album.selected<0 and s.letters.draft<0 and s.introductions.invited<0 and not s.story_pin
 	var late: bool = s.celebrated and not ui.game.moving and not (s.done&3) and s.district.pledge<0 and s.album.selected<0 and s.parcels.handcar<0 and s.reminder()<0
 	available = available or late
+	bay_button.visible = enabled and available and not late and not bay_routes().is_empty()
 	plans_button.visible = enabled and available and not late and s.day>1
 	plans_button.text = "Town plans" if s.council.plans.focus<0 else "Plan • "+s.TOWNS[s.council.plans.focus]
 	platform_button.visible = enabled and late and s.council.home>=0
@@ -175,7 +222,8 @@ func sync():
 	council_button.text = "Choose home" if s.council.home<0 else ("Home trains" if board.Early.active(s) else "Council")
 	council_button.tooltip_text = "" if s.council.home<0 else s.TOWNS[s.council.home]+" council"
 	toggle.visible = available
-	toggle.text = "Station desk" if enabled else "Town projects"
+	toggle.text = ("Desk" if bay_button.visible else "Station desk") if enabled else "Town projects"
+	bay_button.get_parent().add_theme_constant_override("separation",5 if bay_button.visible else 10)
 	visible = enabled and available
 	ui.footer.visible = not visible
 	build_now.hide()

@@ -6,7 +6,8 @@ const TIP := 4
 const LIMIT := 6.4
 const DRAG := .16
 const TOLERANCE := .82
-enum Lesson { NONE, FIRST, BAND }
+enum Lesson { NONE, FIRST, BAND, SPARE }
+var bay_local := false
 enum Lever { POWER, COAST, BRAKE }
 var game
 var relay_index := -1
@@ -62,6 +63,7 @@ var winter_pair := false
 var winter_first := false
 var winter_crew := false
 var yard_crew := false
+var roadside_crew := false
 var booking := preload("res://platform_transfer.gd").new()
 var crew_braking := false
 var waiting := 0.
@@ -164,7 +166,7 @@ func begin(g):
 		selected = 0
 		launch()
 		return
-	if pennants:
+	if pennants or (bay_local and Flags.double_call(s,Flags.offers(s,s.manifest))):
 		selected = 0
 		launch()
 		return
@@ -332,6 +334,7 @@ func launch():
 		resistance /= mass
 		if game.market_car: resistance *= game.market_car.braking()
 	winter_pair = selected==2 and planned>=3 and game.service.register.entries[0].train==council.LINES[planned] and winter.supplied.size()<3
+	roadside_crew = winter_pair and council.plans.roadside_crew(planned)
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
@@ -1044,7 +1047,7 @@ func advance(delta: float) -> float:
 	return clock_at(metres)
 
 func shunt_result() -> String:
-	return ("Two smooth stops" if winter_first else "Transfer yard crew" if yard_crew else "Shared coach crew")+"    •    Free local shunt earned"
+	return ("Two smooth stops" if winter_first else "Transfer yard crew" if yard_crew else "Roadside crew" if roadside_crew else "Shared coach crew")+"    •    Free local shunt earned"
 
 func unload(result: String):
 	if pilot:

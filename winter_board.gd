@@ -246,7 +246,8 @@ func refresh():
 			schedule.text += "    •    B changes the last train. F = freight only."
 		elif numbers.size()<=10 and not yard.credit and yard.plan.front()>=3:
 			if c.winter_crew(yard.plan.front()):
-				schedule.text += "    •    Shared crew    /    Gold at the second stop earns a free shunt"
+				var crew := "Roadside crew" if c.plans.roadside_crew(yard.plan.front()) else "Shared crew"
+				schedule.text += "    •    "+crew+"    /    Gold at the second stop earns a free shunt"
 			else: schedule.text += "    •    Two gold stops on a through train earn a free shunt"
 	queue_redraw()
 

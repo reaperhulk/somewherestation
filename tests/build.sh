@@ -43,6 +43,7 @@ run_suite railway Railway -- --integration
 run_suite driving Driving -- --integration
 run_suite first_drive "First drive" -- --integration
 run_suite spare_bay "Spare bay" -- --integration
+run_suite spare_routes "Spare routes" -- --integration
 run_suite spare_car "Spare car" -- --integration
 run_suite chapters Chapter -- --integration
 run_suite town_plans "Town plans" -- --integration
@@ -97,6 +98,7 @@ run_suite clock_pull "Clock pull" -- --integration
 run_suite clock_study "Clock study" -- --integration
 run_suite winter Winter -- --integration --shared
 run_suite winter Winter -- --integration --yard
+run_suite winter Winter -- --integration --roadside
 run_suite partner_crew "Partner crew" -- --integration
 run_suite shared_trains "Shared trains" -- --integration
 run_suite joint_service "Joint service" -- --integration

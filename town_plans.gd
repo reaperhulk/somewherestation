@@ -37,6 +37,10 @@ func read_waybills(book):
 func linked(a: int,b: int) -> bool:
 	return a>=0 and b>=0 and a!=b and bool(links&(1<<(3-a-b)))
 
+func roadside_crew(line: int) -> bool:
+	# Lines 3–5 skip towns 2–0 respectively. Links use the skipped town bit.
+	return line in range(3,6) and bool(links&(1<<(5-line)))
+
 func reloads(town: int) -> bool:
 	return host<0 and linked(partner,town) and not visits[town]
 

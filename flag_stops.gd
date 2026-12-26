@@ -59,6 +59,9 @@ func collect(s, wired := false) -> String:
 		var plans = s.council.plans
 		var previous: int = plans.links
 		plans.read_waybills(s.charter)
+		if plans.links!=previous:
+			var line: int = s.council.orders.corridor(s.council,trip.pair[0],town)
+			trip.notes.append("Roadside crew    •    We’ll cover the first winter stop on "+s.council.NAMES[line]+".")
 		if plans.links!=previous and plans.host<0 and plans.partner in [-1,trip.pair[0],town]:
 			earned_reload = true
 			trip.notes.append("Spare bay    •    "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" will reload each other’s first clock delivery.")
