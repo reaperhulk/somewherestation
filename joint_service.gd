@@ -37,6 +37,7 @@ func compare(c,line: int):
 	forecast.plans.partner = c.plans.partner
 	forecast.plans.links = c.plans.links
 	forecast.plans.double_stage = c.plans.double_stage
+	forecast.plans.stage_hub = c.plans.stage_hub
 	var w = forecast.winter
 	var o = forecast.outings
 	o.sponsor = c.outings.sponsor

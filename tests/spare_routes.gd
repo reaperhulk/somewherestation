@@ -48,7 +48,7 @@ func run():
 		await stop_at(cab,1)
 		case_key(KEY_ESCAPE)
 		game._process(35.)
-		assert(not ch.bay_button.visible and not ch.bay_routes())
+		assert(ch.bay_button.visible and ch.bay_routes()==[3*(1-town)+2,6+(1-town)])
 		var saved = reload_game(s)
 		assert(saved.council.plans.partner==town)
 		for destination in [1-town,2]: assert(saved.council.plans.reloads(destination))

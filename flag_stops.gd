@@ -12,6 +12,7 @@ var transfer := -1
 var second_bay := false
 var earned_reload := false
 var earned_stage := false
+var hub := -1
 
 static func sponsor(s) -> int:
 	if s.celebrated: return -1
@@ -20,8 +21,14 @@ static func sponsor(s) -> int:
 	if book.dates[3]==1 and book.stage_guests&8: return 1
 	return -1
 
+static func last_road(s) -> bool:
+	var first := sponsor(s)
+	if first<0 or s.stamps[first]!=3 or s.charter.waiting(): return false
+	# Two different roads opened. Each neighbour has one project left.
+	return s.council.plans.links==(7^(1<<first)) and s.stamps.count(2)==2
+
 static func double_call(s,calls_for_trip: Array) -> bool:
-	return calls_for_trip.size()==2 and calls_for_trip[0].town==sponsor(s)
+	return calls_for_trip.size()==2 and (calls_for_trip[0].town==sponsor(s) or last_road(s))
 
 static func offers(s, pair: Array) -> Array:
 	var result := []
@@ -61,6 +68,9 @@ func collect(s, wired := false) -> String:
 		var previous: int = plans.links
 		var old_stage: int = plans.double_stage
 		plans.read_waybills(s.charter)
+		if previous!=7 and plans.links==7:
+			hub = plans.stage_hub
+			trip.notes.append("Last road    •    "+s.TOWNS[hub]+" keeps the large stage. Its spring local carries three groups. Two can go on to either neighbour together.")
 		earned_stage = old_stage!=plans.double_stage
 		if earned_stage:
 			trip.notes.append("Double stage    •    Three groups can ride either local. Two can take the stage between "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" on spring outings.")
@@ -78,7 +88,7 @@ func collect(s, wired := false) -> String:
 	trip.notes.append(picked)
 	if again:
 		calls.pop_front()
-		trip.notes.append(s.TOWNS[town]+" lent a spare compartment for Stage road.")
+		trip.notes.append(s.TOWNS[sponsor(s)]+" lent a spare compartment for Stage road.")
 	else: calls.clear()
 	return picked
 

@@ -82,6 +82,8 @@ func road_name(line: int) -> String:
 	return "Double stage" if line==DOUBLE else "Road relay"
 
 func relay_rule(c,line: int) -> String:
+	if line==RELAY and c.plans.stage_hub>=0:
+		return "All three roads open. The "+c.NAMES[c.plans.stage_hub]+" local carries three groups. Two can take the same stage to either neighbour. Other locals take one stage group. One group must stay in town."
 	var pairs := []
 	for a in 3:
 		for b in a:
@@ -91,6 +93,7 @@ func relay_rule(c,line: int) -> String:
 	return route+"A local with riders takes one extra group by stage to a linked town."
 
 func triple_local(c,line: int) -> bool:
+	if charter==RELAY: return c.plans.stage_hub==line
 	# Each road is stored under the bit of the town it skips.
 	return charter==DOUBLE and bool(c.plans.double_stage & ~(1<<line))
 
@@ -231,7 +234,7 @@ func riders(c,pos: Array,line: int) -> Array:
 			elif road<0 and c.plans.linked(line,stop):
 				road = stop
 				seats.append(row)
-			elif charter==DOUBLE and road==stop and c.plans.double_stage&(1<<(3-line-stop)):
+			elif road==stop and ((charter==RELAY and c.plans.stage_hub==line) or (charter==DOUBLE and c.plans.double_stage&(1<<(3-line-stop)))):
 				seats.append(row)
 		return seats if locals else []
 	for row in 3:

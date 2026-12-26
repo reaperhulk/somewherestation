@@ -151,6 +151,7 @@ func caption(s,key: int) -> String:
 		var track := "Local" if route=="Depot" else "Local 1" if route=="Creek switch" else "Local 3"
 		var plans = s.council.plans
 		var reward := "Brake at both flags for a free clock reload" if plans.partner in [-1,p,f] and not plans.linked(p,f) and plans.host<0 else "Brake at both flags"
+		if Flags.last_road(s): reward = "Both flags give "+s.TOWNS[f]+" the large stage"
 		return Booking.WORK[p][s.stamps[p]]+" + "+Booking.WORK[f][s.stamps[f]]+"\n"+cargo+"\n"+track+"    •    "+reward
 	var town: int = calls[0].town if calls else p
 	var stage: int = s.stamps[town]
@@ -173,15 +174,41 @@ func bay_routes() -> Array:
 	var town := Flags.sponsor(s)
 	if town<0 or s.day<3 or s.done or s.level>=4 or s.parcels.handcar>=0: return []
 	var routes := []
+	if Flags.last_road(s):
+		for p in [1-town,2]:
+			var f: int = 3-town-p
+			if s.available_pair(p,f): routes.append(3*p+f)
+		return routes
 	for other in 3:
 		if s.available_pair(town,other) and Flags.double_call(s,Flags.offers(s,[town,other])):
 			routes.append(3*town+other)
 	return routes
 
+func last_road_page(s,town: int):
+	ui.heading("Last road    /    Choose the stage stop")
+	ui.copy(s.TOWNS[town]+" lends its spare wagon to the other two towns. Finish both projects to open the last road and recruit the third winter crew.").custom_minimum_size.x = 745
+	ui.copy("The passengers you collect at Stage road keep the large stagecoach. On spring outings their local takes three groups. Two can continue together to either neighbour.")
+	var routes := bay_routes()
+	for i in routes.size():
+		var p: int = routes[i]/3
+		var f: int = routes[i]%3
+		ui.label(ui.sheet,"Wagon landing    /    "+s.CARGO[p][2]+"    →    Stage road    /    "+s.PEOPLE[f][2],17,ui.GREEN,true)
+		var jobs: String = Booking.WORK[p][2]+" + "+Booking.WORK[f][2]
+		var title: String = "%d    Large stage at "%(i+1)+s.TOWNS[f]+"    •    $%d"%s.pair_quote(p,f)
+		ui.button(ui.sheet,title+"\n"+jobs+"    /    "+s.TOWNS[p]+" first",book_bay.bind(i),ui.RED if not i else ui.GREEN)
+	var plans = s.council.plans
+	if plans.partner<0:
+		ui.copy("Set a priority in Town plans to sign a freight partner free. Hiring later costs $%d."%plans.PRICE if plans.focus<0 else "Finish both projects to sign "+s.TOWNS[plans.focus]+" as your freight partner.")
+	ui.copy("Brake at both flags. Use V then Space for a crew stop. Press ↑ to continue. A missed pickup leaves the third road closed.")
+	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
+
 func bay_page():
 	var s = ui.s
 	var town := Flags.sponsor(s)
 	var plans = s.council.plans
+	if Flags.last_road(s):
+		last_road_page(s,town)
+		return
 	ui.heading(s.TOWNS[town]+"    /    Spare bay")
 	ui.copy(("Marta" if not town else "Tomás")+" kept a second bay for you. Take the local curve past both flags, even if the branch line is open.").custom_minimum_size.x = 645
 	ui.label(ui.sheet,"Wagon landing    /    "+s.CARGO[town][s.stamps[town]]+" for "+s.PEOPLE[town][s.stamps[town]],18,ui.RED,true)
@@ -198,7 +225,9 @@ func bay_page():
 		var line: int = s.council.orders.corridor(s.council,town,other)
 		b.tooltip_text = "Upgrade this spring road to two groups in either direction." if linked else s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
 	ui.copy("Brake at each flag or press V then Space for a crew stop. Press ↑ after the first pickup to continue. W shows the wagon.")
-	if plans.links:
+	if plans.links and s.stamps.count(2)==2 and s.stamps.count(1)==1 and not s.charter.waiting() and s.stamps[town]==2:
+		ui.copy("New road    •    Serve a different town to unlock one last two-stop train between the neighbours. Double stage    •    Both linked locals carry three groups in spring.")
+	elif plans.links:
 		ui.copy("New road    •    Link another town for spring trips and winter freight. Double stage    •    Both locals carry three groups in spring. Two can take the stage.")
 	else:
 		ui.copy("New road    •    A spring stagecoach and a crew at the first winter stop. Sign either town as freight partner for a free reload on their first clock delivery.")
@@ -218,6 +247,7 @@ func sync():
 	var late: bool = s.celebrated and not ui.game.moving and not (s.done&3) and s.district.pledge<0 and s.album.selected<0 and s.parcels.handcar<0 and s.reminder()<0
 	available = available or late
 	bay_button.visible = enabled and available and not late and not bay_routes().is_empty()
+	bay_button.text = "Last road\nShift 1" if bay_button.visible and Flags.last_road(s) else "Spare bay\nShift 1"
 	plans_button.visible = enabled and available and not late and s.day>1
 	plans_button.text = "Town plans" if s.council.plans.focus<0 else "Plan • "+s.TOWNS[s.council.plans.focus]
 	platform_button.visible = enabled and late and s.council.home>=0
@@ -254,6 +284,8 @@ func sync():
 		ui.instruction.text = "Finish the "+Booking.WORK[priority][2]+" to sign "+s.TOWNS[priority]+" permanently"
 	if partner>=0 and absi(s.charter.dates[partner*3+2])==s.day-1:
 		ui.instruction.text = "Freight partner signed    •    "+s.TOWNS[partner]+"    /    +$3 on split freight"
+	if bay_button.visible and Flags.last_road(s):
+		ui.instruction.text = "Shift 1    •    Link the last two towns before you finish either project"
 	if s.ready_to_build():
 		ui.left.text = ""
 		build_now.text = "%s  $%d   →   %s"%[s.PROJECTS[s.level],s.COSTS[s.level],POWER[s.level]]

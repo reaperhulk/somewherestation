@@ -26,10 +26,14 @@ var candidate := -1
 # even after the register turns over. Split orders have negative dates.
 var links := 0
 var double_stage := 0
+var stage_hub := -1
 
 func read_waybills(book):
 	links = 0
 	double_stage = 0
+	stage_hub = -1
+	var last := 0
+	var guest := -1
 	var dates := {}
 	for i in 9:
 		if not book.stage_guests&(1<<i) or book.dates[i]<3: continue
@@ -40,6 +44,11 @@ func read_waybills(book):
 				if dates.has(bit) and dates[bit]!=book.dates[i]: double_stage |= bit
 				dates[bit] = book.dates[i]
 				links |= bit
+				if book.dates[i]>last:
+					last = book.dates[i]
+					guest = i/3
+	# On a complete triangle, the last roadside party keeps the stage.
+	if links==7: stage_hub = guest
 
 func linked(a: int,b: int) -> bool:
 	return a>=0 and b>=0 and a!=b and bool(links&(1<<(3-a-b)))

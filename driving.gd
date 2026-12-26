@@ -1216,7 +1216,10 @@ func instruments():
 		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
 	if lookout and not guided:
 		if flags.picked and speed==0.: report.text = ""
-		if flags.earned_stage and speed==0. and lever==Lever.BRAKE:
+		if flags.hub>=0 and speed==0. and lever==Lever.BRAKE:
+			label.text = "Three roads open    •    ↑ Depart"
+			report.text = game.service.TOWNS[flags.hub]+" keeps the large spring stage"
+		elif flags.earned_stage and speed==0. and lever==Lever.BRAKE:
 			label.text = "Double stage earned    •    ↑ Depart"
 			report.text = "Spring outings    /    Three groups per local, two can take the stage"
 		elif flags.earned_reload and speed==0. and lever==Lever.BRAKE:
