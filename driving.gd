@@ -197,7 +197,7 @@ func begin(g):
 		scale_line.hide()
 		offset_top = -122
 		offers = Flags.offers(s,s.manifest)
-		add_key("1    Local curve"+("\nFlag pickup" if offers else "    /    Home"),choose.bind(0))
+		add_key("1    Local curve"+("\nBoth flags" if Flags.double_call(s,offers) else "\nFlag pickup" if offers else "    /    Home"),choose.bind(0))
 		var gifts: Array = s.new_lamps("west")
 		add_key("2    Red Bluff"+("    +1 lamp" if gifts else "")+"\n"+prize,choose.bind(1),ui.RED)
 		if second_town!="":
@@ -231,7 +231,7 @@ func begin_fork(s):
 	label.text = "Valley fork    /    Choose a platform. Both fares travel today."
 	local_pickup = not jobs.is_empty()
 	if local_pickup:
-		label.text = "Valley fork    /    Call at a town or brake for one extra pickup."
+		label.text = "Valley fork    /    Local can stop at both flags." if Flags.double_call(s,Flags.offers(s,s.manifest)) else "Valley fork    /    Call at a town or brake for one extra pickup."
 		add_key("3    Local pickup\n"+jobs,choose.bind(2),game.desk.RED)
 	early_flyer = game.desk.chapter.board.Early.flyer(s)
 	if early_flyer: add_key("4    Orchard Flyer\nBoth stops",choose.bind(3),game.desk.RED)
@@ -278,6 +278,7 @@ func launch():
 	junction = false
 	var sacks: Array = game.service.mailbag.pouches(game.service) if pilot_line<0 and warrant<0 and selected==2 and second_town=="Silver Bend" and not automatic else []
 	var calls := Pennants.offers(game.service,game.service.manifest) if pennants else Flags.offers(game.service,game.service.manifest)
+	flags.second_bay = not pennants and Flags.double_call(game.service,calls)
 	for b in buttons.get_children():
 		buttons.remove_child(b)
 		b.queue_free()
@@ -487,6 +488,8 @@ func show_pickup(index: int):
 	var call: Dictionary = flags.calls[index]
 	label.text = Flags.PLACES[call.side]+"    /    "+call.load+"    •    "+game.service.TOWNS[call.town]
 	report.text = "Build the "+Booking.WORK[call.town][call.index%3].to_lower()
+	if flags.second_bay and flags.calls.size()==2:
+		report.text = "Skip wagon and stop here" if index else "Stop here first to collect both"
 	switch_flag.visible = flags.calls.size()>1
 	if switch_flag.visible:
 		var other: Dictionary = flags.calls[1-index]
@@ -801,7 +804,9 @@ func pass_flag():
 	flags.lower(flags.calls.front().side,false)
 	flags.calls.pop_front()
 	if pennants: pennants.reset(self)
-	if not flags.calls: pass_button.hide()
+	if not flags.calls:
+		if flags.transfer>=0: update_transfer()
+		else: pass_button.hide()
 	instruments()
 
 func aim_distance() -> float:
@@ -1043,13 +1048,15 @@ func lesson():
 	else:
 		label.text = "Depot    /    Brake on gold for a $%d tip"%tip
 	if inspecting():
-		label.text = "Tomás can finish the corral today" if at_stage() else "Take Marta’s stakes to mark the road to Red Bluff"
+		label.text = "Corral • Two pickups on later Cottonwood locals" if at_stage() else "Marta’s road • Two pickups on later Red Bluff locals"
 		report.text = "Click Tomás or press Space" if at_stage() else "Click the stakes or press Space"
 	elif lesson_hold: report.text = "Paused on gold    •    Space to brake"
 	elif lever==Lever.POWER: report.text = "Train will pause on gold"
 	elif not stopped: report.text = "Braking…"
+	if stopped and flags.transfer>=0:
+		report.text = "Carry "+game.service.TOWNS[flags.transfer/3]+" passengers to use both flags"
 	if scouting:
-		label.text = "Tomás needs your fence posts to finish Cottonwood’s corral"
+		label.text = "Tomás’s corral • Two pickups on later Cottonwood locals"
 		report.text = "Click Tomás or press Space to leave the stakes"
 		pass_button.text = "2    Drive there"
 	elif signalled:
@@ -1144,6 +1151,12 @@ func instruments():
 		label.text = "Elena’s harvest    /    2   Pack peaches for the band"
 	if lookout and not guided:
 		if flags.picked and speed==0.: report.text = ""
+		if flags.second_bay and flags.calls:
+			if flags.picked and speed==0.:
+				label.text = game.service.TOWNS[flags.transfer/3]+" stamp    •    ↑ Power for "+flags.calls.front().load+" at Stage road"
+				report.text = "V    See next stop"
+			elif flags.calls.size()==2 and aim>4.:
+				label.text = "Two pickups    /    Brake for "+flags.calls.front().load+" first"
 		lookout.visible = not flags.calls.is_empty()
 		if assist:
 			label.text = "Crew stopping for "+flags.calls.front().load+"    /    Move a lever to take over"

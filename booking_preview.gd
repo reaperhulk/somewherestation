@@ -2,6 +2,7 @@ extends HBoxContainer
 
 # A second ticket is only a suggestion until the player books both.
 # Keep an existing ticket in the opposite slot, including split deliveries.
+const Flags = preload("res://flag_stops.gd")
 const WORK := [
 	["Canyon road","Ortega home","Gazette press"],
 	["Corral","Schoolhouse","Orchard"],
@@ -157,9 +158,10 @@ func depart(drive := true, play_flags := false):
 
 static func pickup_jobs(s, tickets: Array) -> String:
 	var jobs := PackedStringArray()
-	for call in preload("res://flag_stops.gd").offers(s,tickets):
+	var calls := Flags.offers(s,tickets)
+	for call in calls:
 		jobs.append(WORK[call.town][call.index%3].to_lower())
-	return " or ".join(jobs)
+	return " and ".join(jobs) if Flags.double_call(s,calls) else " or ".join(jobs)
 
 func driving_note(s, route: String, future) -> String:
 	if route==ui.game.Driving.FORK:
@@ -180,7 +182,7 @@ func driving_note(s, route: String, future) -> String:
 		var option := ("At switch, 3" if service!="west" else "At switch, 2") if west else "Drive"
 		stops.append(option+" for "+" + ".join(lamps)+(" lamps" if lamps.size()>1 else " lamp"))
 	if choices:
-		stops.append(("Local (1)" if west else "Brake at a flag")+" for "+choices)
+		stops.append(("Local (1)" if west else "Brake at both flags" if Flags.double_call(s,Flags.offers(s,pair)) else "Brake at a flag")+" for "+choices)
 	if stops: return "    •    ".join(stops)
 	var town: int = 0 if west else (pair[1] if route=="Depot" else s.TOWNS.find(route))
 	if future.stamps[town]==3 and not (s.churn[0] & (1<<town)):

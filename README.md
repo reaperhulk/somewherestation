@@ -16,6 +16,15 @@ Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with M
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
+### Two roadside pickups
+
+The town you helped on the first drive lends a spare compartment while you finish its projects. Book its passengers with another town’s freight when both projects still need both halves. From day three, look for **Brake at both flags** in Town projects. Take the local curve at the creek switch (**1**) or the local pickup at the valley fork (**3**) if asked.
+
+- Help Marta, then [take the Ortega family and school desks](docs/spare-pair-0.jpg). Brake for roofing tin, then for [Mrs. Reed’s pupils](docs/spare-stage-0.jpg).
+- Help Tomás, then [take the pupils and roofing tin](docs/spare-pair-1.jpg). Brake for the desks, then for the [Ortega family](docs/spare-stage-1.jpg).
+
+At the [wagon landing](docs/spare-preview.jpg), brake on gold or use **V** then **Space** for a crew stop. Press **↑** to continue to Stage road, or use **V** then **Space** again. Hit both stops to [finish both projects](docs/spare-finish-1.jpg). Passing one leaves that town’s half delivery in place. Finishing a prioritized third project can sign the freight partner at either stop.
+
 ### Choose a town project
 
 After the first drive, [two trains](docs/town-crossroads.jpg) show who is waiting, what the car carries and what you can do afterward. Click a train or press **1** or **2** to drive it. If Marta has her road, Tomás gets home on either train. Brake for the band to conduct it in Silver Bend, or bring roofing tin and stop for the Ortegas to start growing peaches. Miss a pickup and the first half stays in town. **Station desk** restores the manual controls described below. **Town projects** brings the choices back while the train is empty.

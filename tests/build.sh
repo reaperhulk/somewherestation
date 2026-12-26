@@ -19,6 +19,7 @@ run_suite valley Valley
 run_suite railway Railway -- --integration
 run_suite driving Driving -- --integration
 run_suite first_drive "First drive" -- --integration
+run_suite spare_bay "Spare bay" -- --integration
 run_suite chapters Chapter -- --integration
 run_suite town_plans "Town plans" -- --integration
 run_suite exchange Exchange -- --integration

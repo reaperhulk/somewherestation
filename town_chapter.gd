@@ -67,10 +67,22 @@ func conduct():
 # a roadside transfer when the actual route offers the local track.
 func offers(s) -> Array:
 	var choices := usual_offers(s)
+	var double_ticket := -1
+	var sponsor := Flags.sponsor(s)
+	if sponsor>=0 and s.day>2 and not s.charter.waiting() and s.stamps[sponsor]<3:
+		var guests := []
+		for town in 3:
+			if town==sponsor or s.stamps[town]>=3: continue
+			var route: String = ui.game.Driving.pair_route(s,[sponsor,town])
+			if route in ["Depot","Creek switch",ui.game.Driving.FORK]: guests.append(town)
+		if guests:
+			guests.sort_custom(func(a,b):return s.stamps[a]<s.stamps[b])
+			double_ticket = sponsor*3+guests[0]
 	var i: int = s.council.plans.focus
 	if i>=0 and s.stamps[i]<3:
 		choices.erase(i*4)
 		choices.push_front(i*4)
+	if double_ticket>=0: return [choices[0],double_ticket]
 	return choices.slice(0,2)
 
 func usual_offers(s) -> Array:
@@ -132,6 +144,9 @@ func caption(s,key: int) -> String:
 		var gift := "Bring home the lamp" if s.TOWNS[p] in s.lamps_left() else "Earn the final fare"
 		return s.TOWNS[p]+"   /   "+gift+"\n"+cargo+"\n"+line
 	var calls := Flags.offers(s,[p,f])
+	if Flags.double_call(s,calls) and route in ["Depot","Creek switch",ui.game.Driving.FORK]:
+		var track := "Local" if route=="Depot" else "Local 1" if route=="Creek switch" else "Local 3"
+		return Booking.WORK[p][s.stamps[p]]+" + "+Booking.WORK[f][s.stamps[f]]+"\n"+cargo+"\n"+track+"    •    "+s.TOWNS[p]+" spare bay    •    Brake at both flags"
 	var town: int = calls[0].town if calls else p
 	var stage: int = s.stamps[town]
 	if calls:

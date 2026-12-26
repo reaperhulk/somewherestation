@@ -52,7 +52,7 @@ func run():
 	assert(not s.project_need())
 	assert("Corral" in ui.instruction.text and "Ortega home" in ui.instruction.text)
 	assert(c.keys==[8,2])
-	assert("started" in c.trains[1].text)
+	assert("both flags" in c.trains[1].text)
 	await capture("town-fork")
 	if s.funds<40:
 		assert(s.book_pair(0,0) and s.serve(2) and s.dispatch()>0)

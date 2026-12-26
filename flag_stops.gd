@@ -2,12 +2,24 @@ extends RefCounted
 
 # At the goods landing a wagon can supply the booked passengers.
 # At the stage road the waiting party can join the booked freight.
-# Either transfer uses the single spare compartment on the local.
+# The day-one split between Marta and Tomás leaves a dated waybill.
+# The first town to finish lends a second bay to its own passenger local.
 const PLACES := ["Wagon landing","Stage road"]
 const DISTANCES := [24.,43.]
 var calls := []
 var picked := ""
 var transfer := -1
+var second_bay := false
+
+static func sponsor(s) -> int:
+	if s.celebrated: return -1
+	var book = s.charter
+	if book.dates[0]==1 and book.early_freight[3]==1: return 0
+	if book.dates[3]==1 and book.stage_guests&8: return 1
+	return -1
+
+static func double_call(s,calls_for_trip: Array) -> bool:
+	return calls_for_trip.size()==2 and calls_for_trip[0].town==sponsor(s)
 
 static func offers(s, pair: Array) -> Array:
 	var result := []
@@ -42,12 +54,16 @@ func collect(s, wired := false) -> String:
 	s.stamps[town] += 1
 	s.council.plans.complete(s,town,trip.notes)
 	if markers: lower(call.side,true)
-	if calls.size()>1 and markers: lower(calls.back().side,false)
+	var again := second_bay and calls.size()==2 and not wired
+	if not again and calls.size()>1 and markers: lower(calls.back().side,false)
 	picked = s.TOWNS[town]+"    •    "+s.LETTERS[town][i%3]
 	s.last_report = picked
 	trip.notes.append(("Creek wire" if wired else PLACES[call.side])+"    •    "+call.load+" for "+s.TOWNS[town])
 	trip.notes.append(picked)
-	calls.clear()
+	if again:
+		calls.pop_front()
+		trip.notes.append(s.TOWNS[town]+" lent a spare compartment for Stage road.")
+	else: calls.clear()
 	return picked
 
 const Model = preload("res://model.gd")
