@@ -31,6 +31,7 @@ func build(ui):
 		jars.append(b)
 	drive = ui.button(row,"",depart,ui.RED)
 	drive.custom_minimum_size.x = 217
+	if meal.gifts: ui.button(row,"C    Spring car",coaches,ui.GREEN)
 	if game.landmarks[1].team or (c.winter.reunion and c.winter.reunion[0]==1):
 		ui.button(row,"Tab    "+("Pear" if game.landmarks[1].team else "Tin train"),extra,ui.INK)
 	ui.button(row,"Return    Freight",ui.open.bind("winter"),ui.INK)
@@ -65,6 +66,11 @@ func select(town: int):
 	game.store_progress()
 	game.desk_sound(preload("res://audio/clack.wav"),1.32)
 	refresh()
+
+func coaches():
+	game.desk.open("spring_coaches" if c.outings.host<0 else "excursions")
+	var pick = game.desk.sheet.find_child("BreakfastPick",true,false)
+	if pick: pick.grab_focus()
 
 func extra():
 	c.winter.team_key(game,KEY_TAB)

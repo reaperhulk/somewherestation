@@ -1579,6 +1579,14 @@ During **Nine works**, press **C** to [compare spring coaches](docs/charter-plan
 * **Five works** lets either stop take the pair.
 * **Six works** also lets that town's local take [all three groups](docs/charter-three.jpg) on a chartered outing.
 
+**Breakfast car** opens with the first gift from the school pantry. Press **C** at the pantry to [compare the outings](docs/breakfast-coaches.jpg). Keyboard focus starts on the breakfast outing that saves the most trains against ordinary service. In Spring excursions, **C** opens the same list. Pick a count on the Breakfast car row or press **4** for Canyon picnic, **5** for Apple blossom day or **6** for Riverside dance.
+
+* Each plate reserves room for one more group going to that town on the train that carried its jam. With Cottonwood first outside Red Bluff and three works in every town, apple pie lets the Orchard Flyer [carry two Cottonwood groups and one Silver Bend group](docs/breakfast-picnic.jpg). With only two works in Cottonwood that extra place moves to the local.
+* Press **P** aboard the train and choose the [window with the jam jar](docs/breakfast-ride.jpg) to hear about breakfast. You can [pair the outing with winter freight](docs/breakfast-joint.jpg). Any new gifts you collect take effect on the next booking. The current passenger order and gold target stay fixed.
+* Compare the [full pantry](docs/breakfast-complete.jpg) with a single gift. On this railway the picnic and blossom day drop from nine departures to eight. Riverside dance still takes nine.
+
+Run `godot --headless -s tests/breakfast_car.gd -- --integration` to check 64 Red Bluff building orders, three outings and four pantry combinations. A single plate saved departures in 66, 72 or 74 of the 192 cases depending on the town. All three plates saved departures in 186.
+
 **Relief coach** comes from the [first town you supply in winter](docs/relief-base.jpg). Press **C** and choose a count in the [Relief coach row](docs/relief-coaches.jpg) to [start an outing](docs/relief-outing.jpg). Hover or move keyboard focus across the grid to compare the rules. The crew can also join a [combined freight and passenger timetable](docs/relief-freight.jpg) after the first winter delivery.
 
 * If Cottonwood supplied the coach, a through train can take one group to Cottonwood and two to Red Bluff, or one to Cottonwood and two to Silver Bend. Two groups going to Cottonwood and one to Red Bluff need a different coach to ride together.
@@ -1756,7 +1764,7 @@ Each delivery leaves a permanent change in town. Open [Winter freight](docs/wint
 
 Towns with fewer than three works take a local. Larger towns use the two-stop service to the next town in the circuit. The circuit runs from home to your first outside workplace, then to the other town and back home. For example, with Red Bluff as home, Cottonwood first and three works everywhere, the parcels travel on Valley Limited, Orchard Flyer and Canyon Mail respectively.
 
-Each gift stays on the [pantry counter](docs/breakfast-full.jpg). Select a full plate to [read the children’s notes](docs/breakfast-story.jpg). Try **L** to see the [shelf at dusk](docs/breakfast-night.jpg). The gifts are keepsakes and leave the freight puzzle unchanged.
+Each gift stays on the [pantry counter](docs/breakfast-full.jpg). Select a full plate to [read the children’s notes](docs/breakfast-story.jpg). Try **L** to see the [shelf at dusk](docs/breakfast-night.jpg). Press **C** to see which [spring trains](#spring-excursions) get extra seats. The freight puzzle stays the same.
 
 Run `godot --audio-driver Dummy --disable-vsync --resolution 1280x720 -s tests/school_breakfast.gd -- --integration --pictures --profile` to compare the same view with the serving tray visible and hidden. Linux Vulkan llvmpipe reported 17 camera draws with the tray and 14 without on each preset. Shadow draws stayed at 6, 6 and 8. The tray disappears at seven scene units. These counts do not measure Apple Silicon frame rates.
 

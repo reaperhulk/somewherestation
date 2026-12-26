@@ -1,5 +1,9 @@
 extends RefCounted
 
+const Meal := preload("res://school_breakfast.gd")
+var breakfast_lines := []
+var breakfast_guest := -1
+var breakfast_stop := -1
 const Bay := preload("res://spring_bay.gd")
 const Reunion := preload("res://reunion_train.gd")
 const Pass := preload("res://works_pass.gd")
@@ -125,6 +129,7 @@ func extras(c) -> Array:
 	if c.plans.pioneer>=0: choices.append(PIONEER)
 	if Bay.available(c): choices.append(Bay.ID)
 	if c.feeders.max()>=0: choices.append(Returns.route(c))
+	if c.winter.breakfast.gifts: choices.append(Meal.BASE+c.winter.breakfast.gifts)
 	return choices
 
 func relief_rule(c) -> String:
@@ -296,6 +301,7 @@ func fee(town: int) -> int:
 # and the outing. Local hosts exchange visits with the other two towns.
 func prepare(c,town: int,line := -1):
 	charter = line
+	breakfast_lines = c.winter.breakfast.lines(c,line) if Meal.booked(line) else []
 	lender = Thanks.crew(c,town) if line==Thanks.ID else -1
 	feeder_links = Returns.links(line)
 	if line==PIONEER:
@@ -362,6 +368,17 @@ func riders(c,pos: Array,line: int) -> Array:
 	var seats := []
 	if line not in range(6): return seats
 	var available: int = c.MASK[line]
+	if breakfast_lines and breakfast_lines[line]>=0:
+		var room := [1,1,1]
+		if line in doubles: room[line] = 2
+		room[breakfast_lines[line]] += 1
+		for row in 3:
+			if pos[row]==6: continue
+			var stop: int = stops[6*row+pos[row]]
+			if available&(1<<stop) and room[stop]>0:
+				room[stop] -= 1
+				seats.append(row)
+		return seats
 	if charter==Bay.ID and available&(1<<c.plans.partner): return Bay.board(c,self,pos,line)
 	if charter>=Reunion.BASE: return Reunion.riders(c,self,pos,line)
 	if charter==Thanks.ID and Thanks.triple(c,self,pos,line): return [0,1,2]
@@ -585,7 +602,19 @@ func forecast(c,lines: Array,held := 0) -> Dictionary:
 		result.with_cards = cards.solve(c,self,pos,requests)[0] if requests else remaining
 	return result
 
+func breakfast_seat(pos: Array,line: int,seats: Array) -> int:
+	if not breakfast_lines or line not in range(6) or breakfast_lines[line]<0: return -1
+	var left := 2 if line in doubles else 1
+	for i in seats.size():
+		var row: int = seats[i]
+		if stops[6*row+pos[row]]!=breakfast_lines[line]: continue
+		if not left: return i
+		left -= 1
+	return -1
+
 func clear_coach():
+	breakfast_guest = -1
+	breakfast_stop = -1
 	invitation = {}
 	pioneer_stops = []
 	store_ride = -1
@@ -612,6 +641,10 @@ func arrive(c,line: int,notes: Array):
 	var seats := riders(c,at,line)
 	if not seats: return
 	hint = -1
+	breakfast_guest = breakfast_seat(at,line,seats)
+	if breakfast_guest>=0:
+		breakfast_stop = breakfast_lines[line]
+		notes.append("Breakfast car    •    "+names(at,[seats[breakfast_guest]])+"    /    "+Meal.BAKING[breakfast_stop])
 	if charter==Bay.ID and c.MASK[line]&(1<<c.plans.partner):
 		var reserved := []
 		Bay.board(c,self,at,line,reserved)
@@ -712,6 +745,7 @@ func pack() -> Array:
 
 # Check every departure against this railway's actual construction order.
 func replay(c,town: int,runs: Variant,route := -1) -> bool:
+	if Meal.booked(route) and not c.winter.breakfast.valid(route): return false
 	if route>=Reunion.BASE and not c.tour.reunions.valid(route): return false
 	if route==Thanks.ID and Thanks.crew(c,town)<0: return false
 	if not runs is Array or runs.size()>18: return false
@@ -735,7 +769,7 @@ func restore(c,data: Variant,service = null):
 		# railway already had two dated waybills before this upgrade.
 		if DOUBLE in allowed or EXPRESS in allowed: allowed.append(RELAY)
 		for i in 4:
-			if data[4][i] is int and (data[4][i] in allowed or c.tour.reunions.valid(data[4][i]) or Returns.valid(service,data[4][i])): assignments[i] = data[4][i]
+			if data[4][i] is int and (data[4][i] in allowed or c.winter.breakfast.valid(data[4][i]) or c.tour.reunions.valid(data[4][i]) or Returns.valid(service,data[4][i])): assignments[i] = data[4][i]
 	if not data[0] is int or data[0] not in range(-1,3): return
 	if not data[1] is Array or data[1].size()!=3: return
 	var check = get_script().new()
@@ -795,6 +829,7 @@ func page(ui):
 			if records[i] in ROADS: action += "    •    "+road_name(records[i])
 			elif records[i]==Thanks.ID: action += "    •    Thank-you train"
 			elif records[i]>=Reunion.BASE: action += "    •    Reunion car"
+			elif Meal.booked(records[i]): action += "    •    Breakfast car"
 			elif records[i]==Bay.ID: action += "    •    Return bay"
 			elif records[i]>Returns.BASE: action += "    •    Feeder returns"
 			elif records[i]==PIONEER: action += "    •    Pioneer coach"
@@ -838,7 +873,9 @@ func page(ui):
 	var towns := []
 	for i in doubles:
 		if not triple_local(c,i): towns.append(c.NAMES[i])
-	if charter==Thanks.ID:
+	if breakfast_lines:
+		ui.copy(c.winter.breakfast.rule(c,charter))
+	elif charter==Thanks.ID:
 		ui.copy("Thank-you train    •    "+Thanks.rule(c,host,lender))
 	elif charter>=Reunion.BASE:
 		ui.copy(Reunion.RULE)
@@ -922,6 +959,8 @@ func page(ui):
 				var guest := school_guest(c,at,line,seats)
 				var school: int = stops[6*guest+at[guest]]
 				text = "%d    "%(line+1)+c.NAMES[line]+"\n"+c.NAMES[school]+" school trade"
+			if breakfast_seat(at,line,seats)>=0:
+				text = c.NAMES[line]+"    ·    "+str(line+1)+"    •    Breakfast car\n"+("All three groups" if seats.size()==3 else names(at,seats))
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3 or (seats and charter==Pass.ID): b.tooltip_text = names(at,seats)
 			if reward: b.tooltip_text = names(at,seats)+"\n"+reward
@@ -989,6 +1028,7 @@ func rule(c,city: int) -> String:
 
 func coach_rule(c,line: int) -> String:
 	if line>=Reunion.BASE: return Reunion.RULE
+	if Meal.booked(line): return c.winter.breakfast.rule(c,line)
 	if line==Bay.ID: return Bay.rule(c)
 	if line>Returns.BASE: return Returns.rule(c,line)
 	if line==PIONEER: return pioneer_rule(c)
@@ -1008,7 +1048,11 @@ func coaches(ui,c,practice: bool):
 	var road := stage(c)
 	var detail: Label
 	var feeders: bool = c.feeders.max()>=0 and not practice
-	if feeders:
+	var meals: bool = c.winter.breakfast.gifts>0 and not practice
+	if meals:
+		detail = ui.copy(c.winter.breakfast.rule(c,Meal.BASE+c.winter.breakfast.gifts))
+		detail.custom_minimum_size = Vector2(797,72)
+	elif feeders:
 		detail = ui.copy(Returns.rule(c,Returns.route(c)))
 		detail.custom_minimum_size = Vector2(797,72)
 	elif Bay.available(c) and not practice:
@@ -1047,7 +1091,7 @@ func coaches(ui,c,practice: bool):
 	if not detail:
 		ui.copy(Pass.rule(c))
 		if c.plans.links: ui.copy(relay_rule(c,road_service(c)))
-	var compact := feeders or Bay.available(c)
+	var compact := feeders or meals or Bay.available(c)
 	var grid := GridContainer.new()
 	grid.add_theme_constant_override("v_separation",2)
 	grid.columns = 4
@@ -1057,8 +1101,10 @@ func coaches(ui,c,practice: bool):
 	var sample = get_script().new()
 	sample.sponsor = sponsor
 	var regular := []
+	var breakfast_pick: Button
+	var best_saving := -100
 	for line in coach_options(c):
-		var name: String = "Return bay" if line==Bay.ID else "Feeder returns" if line>Returns.BASE else "Pioneer coach" if line==PIONEER else "Store stage" if line==STORE else "Relief coach" if line==RELIEF else road_name(line) if line in ROADS else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
+		var name: String = "Breakfast car" if Meal.booked(line) else "Return bay" if line==Bay.ID else "Feeder returns" if line>Returns.BASE else "Pioneer coach" if line==PIONEER else "Store stage" if line==STORE else "Relief coach" if line==RELIEF else road_name(line) if line in ROADS else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
 		if line in range(3): name = "Ruby    /    "+c.NAMES[line]
 		ui.label(grid,name,17,ui.RED if line in range(3) else ui.GREEN,true)
 		for town in 3:
@@ -1067,6 +1113,7 @@ func coaches(ui,c,practice: bool):
 			if line<0: regular.append(n)
 			var saved: int = regular[town]-n
 			var caption := "%d trains"%n
+			if Meal.booked(line): caption = "%d   ·   "%(town+4)+caption
 			if line>Returns.BASE and line<Bay.ID and not practice: caption = "%d   ·   "%(town+1)+caption
 			if saved: caption += "   (%+d)"%(-saved)
 			var tint = ui.GREEN if saved>0 else ui.INK
@@ -1077,6 +1124,9 @@ func coaches(ui,c,practice: bool):
 				count.mouse_filter = Control.MOUSE_FILTER_STOP
 			else:
 				var offer = ui.button(grid,caption,start.bind(ui,town,line),tint)
+				if Meal.booked(line) and saved>best_saving:
+					breakfast_pick = offer
+					best_saving = saved
 				offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				if detail:
 					var explain = detail.set_text.bind(coach_rule(c,line))
@@ -1088,9 +1138,11 @@ func coaches(ui,c,practice: bool):
 						var style = offer.get_theme_stylebox(state)
 						style.content_margin_top = 1 if compact else 2 if c.plans.pioneer>=0 else 3
 						style.content_margin_bottom = style.content_margin_top
+	if breakfast_pick: breakfast_pick.name = "BreakfastPick"
 	if city>=0:
 		if practice and c.plans.pioneer>=0: ui.copy(pioneer_rule(c))
 		elif practice: ui.copy("Green counts save trains. A fifth work lets either stop take the pair. A sixth also gives the local three seats." if road<0 else "Green counts save trains over ordinary service.")
+		elif meals: ui.copy("4–6 book the breakfast car. Green counts save trains. Hover or focus to compare.")
 		elif feeders: ui.copy("Select a count to book. Green saves trains. Press 1, 2 or 3 to book a feeder return.")
 		elif detail: ui.copy("Hover or focus a count to compare coaches. Green saves trains. Select to book.")
 		else: ui.copy("Green saves trains. Choose a count to book. You keep earned gold.")

@@ -2317,6 +2317,9 @@ func _unhandled_input(event):
 			return
 	if event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed:
 		if pantry_dock and not event.shift_pressed:
+			if event.keycode==KEY_C and pantry_dock.meal.gifts:
+				pantry_dock.coaches()
+				return
 			if event.keycode in [KEY_1,KEY_2,KEY_3]:
 				pantry_dock.select(event.keycode-KEY_1)
 				return
@@ -2756,6 +2759,11 @@ func _unhandled_input(event):
 			if desk.page=="excursions" and service.council.outings.host<0 and service.council.outings.terminal(service.council)>=0:
 				desk.open("spring_coaches")
 				return
+		if desk.page=="spring_coaches" and event.keycode in range(KEY_4,KEY_6+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			var council = service.council
+			if council.winter.breakfast.gifts and council.outings.host<0:
+				council.outings.start(desk,event.keycode-KEY_4,council.outings.Meal.BASE+council.winter.breakfast.gifts)
+			return
 		if desk.page=="spring_coaches" and event.keycode in range(KEY_1,KEY_3+1) and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			var outing = service.council.outings
 			var returns: int = outing.Returns.route(service.council)

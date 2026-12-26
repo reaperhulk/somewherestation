@@ -560,6 +560,7 @@ func launch():
 		if not s.council.coach.aboard:
 			if s.council.outings.writer>=0: name = "Postcard"
 			elif s.council.outings.invitation: name = "School request"
+			elif s.council.outings.breakfast_guest>=0: name = "Breakfast car"
 			elif s.council.outings.thanks_ride>=0: name = "Thank-you train"
 			elif s.council.outings.relief_base>=0: name = "Relief coach"
 			elif s.council.outings.bench_town>=0: name = "Ruby bench"

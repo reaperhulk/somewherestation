@@ -40,6 +40,8 @@ const FIRST_RIDE := [
 ]
 var return_base := -1
 var relief_base := -1
+var breakfast_guest := -1
+var breakfast_stop := -1
 var bay_seats := []
 var reunion := -1
 var thanks := -1
@@ -195,6 +197,7 @@ func build(roster: Array):
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
 		if i==writer: paper(x)
+		if i==breakfast_guest: jam(x)
 		if return_base>=0:
 			if destinations[i]==return_base: pioneer_sill(x,return_base)
 			else: relief_sill(x,destinations[i],return_base)
@@ -232,6 +235,19 @@ func paper(x: float):
 	for j in 3:
 		part(p*Vector3(-.024,.004-j*.012,.005),Vector3(.067-j*.008,.003,.003),"4a3530",Vector3(0,0,.15))
 	part(p*Vector3(0,.029,.005),Vector3.ONE*.012,BRASS,Vector3.ZERO,2)
+
+func jam(x: float):
+	var p := Vector3(x,1.295,.626)
+	var fruit: String = ["ed871c","bc3020","792246"][breakfast_stop]
+	part(p,Vector3(.234,.073,.008),BRASS)
+	part(p+Vector3.BACK*.005,Vector3(.225,.065,.005),"254942")
+	for sign in [-1,1]:
+		part(p+Vector3(.069*sign,0,.012),Vector3(.055,.006,.004),"f5c972")
+		part(p+Vector3(.041*sign,0,.012),Vector3(.014,.014,.005),"f5c972",Vector3(0,0,PI/4))
+	part(p+Vector3.BACK*.01,Vector3(.047,.052,.009),fruit)
+	part(p+Vector3(0,.025,.016),Vector3(.053,.009,.008),"ffdc89")
+	part(p+Vector3(0,-.002,.017),Vector3(.037,.028,.006),"fff2cf")
+	part(p+Vector3(0,-.003,.021),Vector3(.014,.014,.004),fruit,Vector3(0,0,.78))
 
 func pioneer_sill(x: float,town: int):
 	var p := Vector3(x,1.295,.626)
@@ -408,6 +424,8 @@ func visit(owner_cab,roster: Array):
 	if not tour and not garden and roster[0].size()==2:
 		reunion = outing.reunion_guest
 		bay_seats = outing.bay_seats
+		breakfast_guest = outing.breakfast_guest
+		breakfast_stop = outing.breakfast_stop
 	if not tour and roster[0].size()<=3 and outing.writer>=0:
 		writer = outing.writer
 		card_id = outing.post_card
@@ -442,6 +460,8 @@ func visit(owner_cab,roster: Array):
 		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+		elif i==breakfast_guest:
+			ticket = "★    Breakfast car"
 		elif i in bay_seats:
 			ticket = "★    Return bay"
 		elif i==reunion:
@@ -753,7 +773,11 @@ func look(index: int,dialogue := false):
 	else:
 		driver.label.text = "Spring excursion    /    Click a window to hear a story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if bay_seats:
+		if breakfast_guest>=0:
+			driver.report.text = "Breakfast car    •    "+g.service.TOWNS[breakfast_stop]
+			if whole: driver.label.text = "Find the jam jar in window %d."%(breakfast_guest+1)
+			elif index==breakfast_guest: driver.label.text = preload("res://school_breakfast.gd").TALES[breakfast_stop]
+		elif bay_seats:
 			driver.report.text = "Return bay    •    "+g.service.TOWNS[seats[bay_seats[0]][0]]
 			if whole: driver.label.text = "Look for a star on the ticket."
 			elif index in bay_seats: driver.label.text = preload("res://spring_bay.gd").STORIES[seats[index][0]][bay_seats.find(index)]

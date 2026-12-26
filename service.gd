@@ -1403,6 +1403,7 @@ func try_restore(path: String) -> int:
 	# depend on whether replay restored a live passenger booking.
 	var winter_data = data.get_value("station","winter_freight",[])
 	council.winter.restore_crews(council,winter_data)
+	council.winter.breakfast.restore(council.winter,data.get_value("station","school_breakfast",[]))
 	council.winter.restore_roster(data.get_value("station","builder_roster",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.outings.restore(council,data.get_value("station","excursions",[]),self)
@@ -1411,7 +1412,6 @@ func try_restore(path: String) -> int:
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))
 	council.outings.plan.restore(council,data.get_value("station","spring_plan",[]))
 	council.winter.restore(council,winter_data,data.get_value("station","winter_tags",[]))
-	council.winter.breakfast.restore(council.winter,data.get_value("station","school_breakfast",[]))
 	if data.has_section_key("station","tin_railway"):
 		var yard = council.winter
 		yard.fit_reunion(council)

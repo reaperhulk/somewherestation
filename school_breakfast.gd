@@ -34,4 +34,34 @@ func arrive(c,route: int,notes: Array):
 	if packed<0 or route!=line(c,packed): return
 	gifts |= 1<<packed
 	notes.append("School breakfast    •    "+BAKING[packed]+" from "+c.NAMES[packed]+"    /    "+NOTES[packed])
+	notes.append("Spring outings    •    Breakfast car    /    Extra seat to "+c.NAMES[packed]+" on "+c.NAMES[route])
 	packed = -1
+
+# Assignments 42–48 freeze the plates already filled when the player
+# books. Later deliveries cannot change the boarding order or gold target.
+const BASE := 41
+const TALES := [
+	"We tucked the bread into a towel. My knees are still warm.",
+	"The children drew a map of the orchard in the pie crust.",
+	"The band played for our buns. We ate the encores."
+]
+
+static func booked(id: int) -> bool:
+	return id>BASE and id<=BASE+7
+
+func valid(id: int) -> bool:
+	return booked(id) and ((id-BASE)&gifts)==id-BASE
+
+func lines(c,id: int) -> Array:
+	var result := [-1,-1,-1,-1,-1,-1]
+	if booked(id):
+		for i in 3:
+			if (id-BASE)&(1<<i): result[line(c,i)] = i
+	return result
+
+func rule(c,id: int) -> String:
+	var routes := []
+	var seats := lines(c,id)
+	for i in 6:
+		if seats[i]>=0: routes.append(c.NAMES[i]+" → "+c.NAMES[seats[i]] if i>=3 else c.NAMES[i]+" local")
+	return "Breakfast car    /    One extra group on each listed train for the named stop.\n"+"    •    ".join(routes)

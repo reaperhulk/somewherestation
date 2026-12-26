@@ -188,6 +188,7 @@ func page(ui):
 				var change: int = o.transfer(pos,line,seats)
 				var label: String = o.return_label(c,pos,line,seats)
 				if not label: label = c.NAMES[line]
+				if o.breakfast_seat(pos,line,seats)>=0: label = c.NAMES[line]+"    •    Breakfast car"
 				if change>=0: label += (" → " if line==o.express_line or o.charter==o.OVERLAND else " + stage to ")+c.NAMES[change]
 				var b = ui.button(row,"%d    %s\n%s"%[line+1,label,caption],key.bind(ui,KEY_1+line),ui.RED if line==hint else ui.GREEN if seats.size()>1 else ui.INK)
 				var reward: String = o.road_reward(c,o.road_bit(c,pos,line,seats))
