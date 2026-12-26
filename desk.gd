@@ -1002,6 +1002,7 @@ func open(which: String):
 		"trial_card": s.council.iron.card(self)
 		"work_orders": s.council.orders.page(self)
 		"cab_school": s.CabSchool.page(self)
+		"feeders": s.CabSchool.Feeder.page(self)
 		"order_offer": s.council.orders.details(self)
 		"exchange": s.council.plans.journal(self)
 		"clock_study": preload("res://clock_study.gd").new().begin(self,previous)

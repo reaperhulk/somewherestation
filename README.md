@@ -44,6 +44,14 @@ For example, with Marta as your teacher and two workplaces in Cottonwood, press 
 
 The [trained Cottonwood crew](docs/cab-trained.jpg) gives its local 15% more pulling power. Add two more workplaces there and the boost also applies when Cottonwood passengers ride with Silver Bend freight. On a train carrying anything for Red Bluff, Marta’s stronger brakes take priority.
 
+### Give another local a freight connection
+
+Once a second driver qualifies, press **R** from [Work orders](docs/feeder-orders.jpg) or [Cab school](docs/feeder-school.jpg). The [feeder timetable](docs/feeder-choice.jpg) shows the two local loads using today’s railway. Your crew stays in its town while you take a paid train to the other two platforms.
+
+For example, send Cottonwood’s food on **2**. Whistle with **X** while rolling toward [Red Bluff](docs/feeder-stop-0.jpg) and brake on gold to supply its iron trains. To supply the hiring hall instead, leave Red Bluff without whistling, then call and [stop on gold at Silver Bend](docs/feeder-stop-1.jpg). A missed meeting leaves the existing route intact.
+
+The chosen local now picks up two extra food on every trip, or three once Cottonwood has four workplaces. Red Bluff crews send iron and Silver Bend crews send hands. Each crew can supply one town at a time. With [two trained crews](docs/feeder-two.jpg), concentrate both loads on one local or split them. Hover over a route in Council to check the driver and incoming freight. After the ninth workplace, each connection pays $4 or $6 on matching local tickets.
+
 ### Day two    /    Compare roads
 
 After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.

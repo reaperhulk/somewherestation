@@ -311,6 +311,13 @@ func line_button(ui,row,line: int):
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size.x = 243
 	b.tooltip_text = cargo(ui.s,line)
+	var pair: int = c.pair_for(ui.s,line)
+	var crew: int = ui.s.CabSchool.active(ui.s,[pair/3,pair%3])
+	if crew>=0:
+		b.tooltip_text += "\n"+ui.s.CabSchool.PEOPLE[crew]+"    /    "+ui.s.CabSchool.PRIZES[crew]
+	for source in 3:
+		if c.feeders[source]==line:
+			b.tooltip_text += "\n"+c.NAMES[source]+" feeder    /    "+ui.s.CabSchool.Feeder.benefit(c,source)
 	if c.shift.shop.on_line(c,line):
 		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+" + store")
 		b.tooltip_text += "\nCompany store    /    "+c.shift.shop.benefit(c,c.shift.shop.owner)

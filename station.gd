@@ -2369,6 +2369,13 @@ func _unhandled_input(event):
 			if desk.page=="work_orders" and event.keycode==KEY_L and service.CabSchool.eligible(service):
 				desk.open("cab_school")
 				return
+			if desk.page=="feeders":
+				if event.keycode==KEY_ESCAPE: desk.open("cab_school")
+				elif event.keycode in range(KEY_1,KEY_4): service.CabSchool.Feeder.drive(desk,event.keycode-KEY_1)
+				return
+			if desk.page in ["cab_school","work_orders"] and event.keycode==KEY_R and service.CabSchool.Feeder.available(service):
+				desk.open("feeders")
+				return
 			if desk.page=="cab_school":
 				if event.keycode==KEY_ESCAPE: desk.open("work_orders")
 				elif event.keycode in range(KEY_1,KEY_4): service.CabSchool.drive(desk,event.keycode-KEY_1)

@@ -2,6 +2,7 @@ extends "res://cab_teacher.gd"
 
 # The first pickup sets the course. Railways opened without a flag use
 # their permanent home. A second instructor needs a local workshop pair.
+const Feeder = preload("res://feeder.gd")
 var partner := -1
 var qualified := false
 var lead := -1
@@ -20,12 +21,13 @@ static func restore(s,bits):
 	for i in 3:
 		if i==base or s.council.built.count(i)>=2: s.cab_grades |= bits&(1<<i)
 
-static func active(s) -> int:
+static func active(s,pair := []) -> int:
+	if not pair: pair = s.manifest
 	var base: int = s.cab_teacher()
-	if base>=0 and base in s.manifest: return base
-	var passenger: int = s.manifest[0]
+	if base>=0 and base in pair: return base
+	var passenger: int = pair[0]
 	if passenger>=0 and s.cab_grades&(1<<passenger):
-		if passenger==s.manifest[1] or s.council.built.count(passenger)>=4: return passenger
+		if passenger==pair[1] or s.council.built.count(passenger)>=4: return passenger
 	return -1
 
 static func blocked(s) -> bool:
@@ -53,7 +55,11 @@ static func page(ui):
 		var btn = ui.button(ui.sheet,"%d    %s    /    %s    •    %s"%[i+1,c.NAMES[line],route,goal],drive.bind(ui,i),ui.GREEN)
 		btn.disabled = blocked(s) or (n<2 and s.cab_teacher()>=0)
 	ui.copy("Finish the current booking or service to drive." if blocked(s) else "Two workplaces let a trained crew run its local. Four also cover its passengers with another town’s freight.")
-	ui.button(ui.sheet,"Esc    Work orders",ui.open.bind("work_orders"),ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	if Feeder.available(s):
+		ui.button(row,"R    Feeder trains",ui.open.bind("feeders"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    Work orders",ui.open.bind("work_orders"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 static func drive(ui,i: int):
 	var s = ui.s

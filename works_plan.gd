@@ -125,6 +125,7 @@ func forecast(c):
 	v.peddler.partners = c.peddler.partners.duplicate()
 	v.plans.host = c.plans.host
 	v.orders.sent = c.orders.sent.duplicate(true)
+	v.feeders = c.feeders.duplicate()
 	for town in 3: v.tour.linked[town] = v.orders.sent[town].size()
 	v.tour.prepare(v)
 	return v

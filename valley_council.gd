@@ -197,6 +197,11 @@ func contracted_supplier(line: int) -> int:
 	var town := Contract.supplier(self)
 	return town if line==Contract.line_for(town) else -1
 
+var feeders := [-1,-1,-1]
+
+func feeder_load(source: int) -> int:
+	return 3 if built.count(source)>=4 else 2
+
 func yield_for(line: int,early := false) -> Array:
 	var cargo := letters.bonus(line-3) if line>=3 else [0,0,0]
 	if home==1 and market.trees and line in [3,5]:
@@ -214,6 +219,7 @@ func yield_for(line: int,early := false) -> Array:
 	var single := line<3
 	for i in 3:
 		var rank := built.count(i)
+		if single and feeders[i]==line: cargo[i] += feeder_load(i)
 		if mask&(1<<i):
 			cargo[i] += 2 if single else 1
 			if rank>=1 and single: cargo[i] += 1

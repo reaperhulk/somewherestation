@@ -391,6 +391,12 @@ func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 		var admission := council.troupe.road.fare(passenger)
 		tickets += admission
 		if admission and receipt!=null: receipt["Road show"] = admission
+	if council.built.size()==9 and district.pledge<0 and album.selected<0 and passenger==freight and passenger in range(3):
+		var fees := 0
+		for i in 3:
+			if council.feeders[i]==passenger: fees += 2*council.feeder_load(i)
+		tickets += fees
+		if fees and receipt!=null: receipt["Feeder trains"] = fees
 	if council.built.size()==9 and district.pledge<0 and album.selected<0 and passenger!=freight and passenger in range(3) and freight in range(3):
 		var sent = council.orders.sent
 		var links: int = 2*(sent[passenger].count(freight)+sent[freight].count(passenger))
@@ -904,6 +910,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		if council.opening: data.set_value("station","first_services",council.opening)
 		if council.home==1: data.set_value("station","market_rows",council.market.pack())
 		if council.home==0: data.set_value("station","iron_works",[council.iron.proven,council.iron.fitted])
+		if council.feeders.max()>=0: data.set_value("station","feeders",council.feeders)
 		data.set_value("station","work_orders",council.orders.sent)
 		if council.outings.host>=0 or council.outings.sponsor>=0:
 			data.set_value("station","excursions",council.outings.pack())
@@ -1360,6 +1367,7 @@ func try_restore(path: String) -> int:
 			council.morning = morning.duplicate()
 	council.market.restore(council,data.get_value("station","market_rows",[]))
 	council.iron.restore(council,data.get_value("station","iron_works",[]))
+	CabSchool.Feeder.restore(self,data.get_value("station","feeders",[]))
 	council.orders.restore(council,data.get_value("station","work_orders",[]))
 	council.first.restore(council,data.get_value("station","first_work",[]))
 	var wagon = data.get_value("station","first_wagon",[])
