@@ -337,6 +337,9 @@ func line_button(ui,row,line: int):
 		b.tooltip_text += "\nContract    "+preload("res://home_contract.gd").reward(c)
 		b.tooltip_text += "\nW    Inspect the load aboard. Brake earlier with a heavy car."
 		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+"  ✓")
+	if c.plans.loan_source(c,line)>=0:
+		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+" + bay")
+		b.tooltip_text += "\nW    Look for the linked brass rings. Brake on gold at the last stop for an extra supply."
 	var stage: String = c.plans.stage_note(c,line)
 	if stage:
 		b.text = b.text.replace(c.NAMES[line],c.NAMES[line]+" + stage")

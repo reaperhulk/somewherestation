@@ -470,6 +470,10 @@ func launch():
 			var agreement: String = freight.shift_name()
 			if freight.supplier>=0: agreement += " + contract"
 			wagon_button.tooltip_text = agreement+"    /    "+freight.title()+"    •    Final gold "+freight.gold_load()
+		if freight and freight.loan>=0:
+			var bay: String = s.TOWNS[freight.bay_owner]+" → "+s.TOWNS[freight.loan]+" ×2"
+			if freight.supplier>=0: bay += " + contract ×%d"%freight.units
+			wagon_button.tooltip_text = bay+"  /  "+freight.title()+"  •  Final gold "+freight.gold_load()
 		if freight and freight.stage>=0:
 			var stage: String = s.TOWNS[freight.stage]+" stage ×%d"%freight.stage_units
 			if freight.supplier>=0: stage += " + contract ×%d"%freight.units
@@ -1303,7 +1307,7 @@ func instruments():
 	if game.transfer_car and watching_wagon and aim>4. and (speed>0. or lever==Lever.POWER):
 		var car = game.transfer_car
 		label.text = wagon_title()+"    •    Final stop on gold earns +1 "+car.SINGLE[car.origin]
-		if car.supplier>=0 or car.founders or car.stage>=0:
+		if car.supplier>=0 or car.founders or car.stage>=0 or car.loan>=0:
 			label.text = wagon_button.tooltip_text
 	if direct>=0 and aim>3. and (not dairy or dairy.hits>=dairy.NEED):
 		var venue: String = game.service.fair.VENUES[direct]

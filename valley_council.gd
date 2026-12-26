@@ -240,7 +240,7 @@ func yield_for(line: int,early := false) -> Array:
 		for i in 3: cargo[i] += extra[i]
 	shift.apply(self,line,cargo)
 	yard.apply(self,line,cargo)
-	plans.apply(line,cargo)
+	plans.apply(self,line,cargo)
 	if plans.stage_source(line)>=0:
 		var stage := plans.stage_load(self,line)
 		for i in 3: cargo[i] += stage[i]

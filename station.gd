@@ -1203,7 +1203,7 @@ func market_exchange():
 	add_child(market_car)
 	market_car.show()
 
-func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade := -1,stage := -1):
+func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade := -1,stage := -1,loan := -1):
 	var amount: int = service.council.built.count(service.council.yard.host)
 	var source := "Yard"
 	if extra:
@@ -1244,6 +1244,15 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 			town = trade%3
 			amount = 0
 			source = "Peddler"
+	# A partner loan and the three-road stage are alternative finishes.
+	# Share a deck with contracted freight without moving its gold target.
+	if loan>=0:
+		extra = extra.duplicate() if extra else [0,0,0]
+		extra[loan] += 2
+		if town<0:
+			town = loan
+			amount = 0
+			source = service.TOWNS[loan]
 	var stage_units := 0
 	if stage>=0:
 		var c = service.council
@@ -1263,6 +1272,8 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 	transfer_car = TransferCar.new()
 	if founders: transfer_car.wagon_number = service.council.shift.ticket+1
 	transfer_car.trade = trade
+	transfer_car.loan = loan
+	if loan>=0: transfer_car.bay_owner = service.council.plans.partner
 	transfer_car.stage = stage
 	transfer_car.stage_units = stage_units
 	transfer_car.build(town,amount,extra,source,supplier,units,partners,service.council.shift.deck if founders else null)
@@ -1325,8 +1336,9 @@ func act(i):
 		# Settlement advances a waiting shift only on its actual second train.
 		var founders: bool = loaded_shift and service.council.shift.step==2
 		var trade: int = service.council.peddler.aboard
-		if stage>=0 or trade>=0 or transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
-			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders,trade,stage)
+		var loan: int = service.council.plans.loan_source(service.council,line)
+		if loan>=0 or stage>=0 or trade>=0 or transfer_car or staged>=0 or service.council.workshop_load or supplier>=0 or founders:
+			stage_transfer(staged if staged!=service.council.yard.origin else -1,service.council.workshop_load,supplier,founders,trade,stage,loan)
 		if transfer>=0 and service.register.entries[0].train==service.council.LINES[water.line(service.council,transfer)]:
 			var amount: int = before[(transfer%16)/4]-delivery[(transfer%16)/4]
 			water_wagon = WaterWagon.new()

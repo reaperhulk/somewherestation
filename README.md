@@ -259,6 +259,8 @@ Choose which party boards at Stage road. Stop at **both** flags to finish two pr
 
 For example, sign Cottonwood, choose Red Bluff as home and supply the Silver Bend hiring hall first. Starting after the night train with empty stores and no other roads, pick up Red Bluff’s party to stock the hall in two trips on the Orchard Flyer and Silver Bend local. Picking up Silver Bend’s party takes three trips for that hall. The advantage reverses if you choose Silver Bend as home and start with the Red Bluff switch forge.
 
+On a **+ bay** train, press **W** to inspect the flatcar. Two linked brass rings show the lender’s and supplier’s colors. Look for [iron bundles](docs/partner-car-2.jpg), [apple crates](docs/partner-car-1.jpg) or [two waving hands](docs/partner-car-0.jpg). A separate [diamond plate](docs/partner-car-3.jpg) marks a contract sharing the deck. Take the through route to collect the load. More weight slows acceleration. Brake on gold at the last stop for one extra unit of the wagon’s primary cargo. A shared car keeps its original stop bonus.
+
 ### Choose a railway home
 
 Complete two projects in a town to qualify it. [Choose home](docs/six-homes.jpg) lets you rehearse each railway before making a permanent choice. You can wait for a second town to qualify. A freight partner can be your home or a different town.
@@ -473,6 +475,8 @@ Run `godot --headless -s tests/tour_pilots.gd -- --integration` to compare 3,072
 #### Riding with the load
 
 On a **+ stage** train, press **W** to ride beside the flatcar. Look for the gold coach wheel and count the small diamonds. Two mark the first delivery, four the upgraded service. The load depends on the supplying town. Red Bluff sends [bundled rails](docs/stage-car-2.jpg), Cottonwood sends [apples](docs/stage-car-3.jpg), and Silver Bend sends [a crew](docs/stage-car-0.jpg).
+
+The partner flatcar keeps its linked rings in the existing box batch. Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/partner_car.gd -- --integration --pictures` for four close-ups and a fixed-camera comparison. In Linux Vulkan software rendering, switching the four-person car from intermediate to distant detail removed 2,096 visible and 1,400 shadow primitives on each preset. Draw calls stayed at 75 visible and 37 shadow in that scene. Apple Silicon frame times require measurement on a Mac.
 
 A [second board beneath the wheel](docs/stage-car-4.jpg) shows a separate supply contract. Four workers from the stage and two from the contract fill all six places. Brake on gold at the last stop for an extra hand. On a mixed train the original wagon keeps its delivery bonus. Changing the points can leave the stage behind.
 

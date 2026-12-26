@@ -4,6 +4,8 @@ const SINGLE := ["iron","food","hand"]
 const UNITS := ["iron","food","hands"]
 const MASS := [.033,.021,.014]
 var trade := -1
+var loan := -1
+var bay_owner := -1
 var stage := -1
 var stage_units := 0
 var origin := -1
@@ -71,7 +73,7 @@ func build(town: int,amount: int,extra := [],label := "Yard",partner := -1,quant
 	if founders: shift_plate()
 	if plan and plan.reward()>=0: packing_plate(plan)
 	if trade>=0: trade_plate()
-	if stage>=0: stage_plate()
+	if stage>=0 or loan>=0: stage_plate()
 	for i in slots.size():
 		var p := Vector3(-.214+(i-(slots.size()-1)*.5)*.418,.87,0)
 		places.append(p)
@@ -183,6 +185,17 @@ func stage_plate():
 			for x in [-.32,.32]:
 				part(p+Vector3(x,-.167,0),Vector3(.03,.1,.018),BRASS)
 		part(p,Vector3(.82,.278,.028),BRASS)
+		if loan>=0:
+			# Two interlocking brass links over the lender and sender's enamel.
+			for sign_x in [-1,1]:
+				var tint: String = LIVERY[bay_owner if sign_x<0 else loan]
+				part(p+Vector3(.197*sign_x*side,0,0)+out*.017,Vector3(.394,.247,.011),tint)
+				var center: Vector3 = p+Vector3(.095*sign_x,0,0)+out*(.034+.006*sign_x)
+				for k in [-1,1]:
+					part(center+Vector3(0,.063*k,0),Vector3(.23,.025,.01),"ffe4a5")
+					part(center+Vector3(.126*k,0,0),Vector3(.024,.117,.01),"ffe4a5")
+				part(p+Vector3(.311*sign_x,0,0)+out*.029,Vector3(.065,.065,.011),"ffe4a5",Vector3(0,0,PI/4))
+			continue
 		part(p+out*.017,Vector3(.788,.247,.011),LIVERY[stage])
 		for i in 16:
 			var a := TAU*i/16.

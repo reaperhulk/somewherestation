@@ -90,7 +90,8 @@ run_suite mesa_line "Mesa line" -- --integration
 run_suite mesa_freight "Mesa freight" -- --integration
 run_suite mesa_survey "Mesa survey" -- --integration
 run_suite landmarks Landmarks -- --integration
-run_suite winter_visits "Winter visits" -- --integration
+# Capture resource names if the intermittent shutdown leak recurs on CI.
+run_suite winter_visits "Winter visits" --verbose -- --integration
 run_suite mule_team "Mule team" -- --integration
 run_suite home_guide "Home guide" -- --integration
 run_suite opening_pair "Opening pair" -- --integration
@@ -129,6 +130,7 @@ run_suite railway_year "Railway year" -- --integration
 run_suite transfer_yard "Transfer yard" -- --integration
 run_suite transfer_car "Transfer car" -- --integration
 run_suite stage_car "Stage car" -- --integration
+run_suite partner_car "Partner car" -- --integration
 run_suite workshop_car "Workshop car" -- --integration
 run_suite winter Winter -- --integration
 run_suite yard_drag "Yard drag" -- --integration

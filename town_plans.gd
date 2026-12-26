@@ -234,18 +234,21 @@ func destination(line: int) -> int:
 	if not loaded or line not in UNLOAD[partner]: return -1
 	return line-4 if partner==2 else line
 
+func loan_source(c,line: int) -> int:
+	return loan_from if c.home>=0 and c.built.size()<9 and partner>=0 and loan_from>=0 and line==5-loan_from else -1
+
 func loan_note(c) -> String:
 	return c.NAMES[loan_from]+" sends +2 "+c.GOODS[loan_from]+" on every "+c.NAMES[5-loan_from]+" during construction."
 
-func apply(line: int,cargo: Array):
-	if loan_from>=0 and line==5-loan_from: cargo[loan_from] += 2
+func apply(c,line: int,cargo: Array):
+	if loan_source(c,line)>=0: cargo[loan_from] += 2
 	var town := destination(line)
 	if town<0: return
 	cargo[partner] += 2
 	cargo[town] += 2
 
 func arrive(c,line: int,notes: Array):
-	if loan_from>=0 and line==5-loan_from: notes.append(loan_note(c))
+	if loan_source(c,line)>=0: notes.append(loan_note(c))
 	var town := destination(line)
 	if town>=0:
 		loaded = reloads(town)
@@ -263,7 +266,7 @@ func arrive(c,line: int,notes: Array):
 
 func tip(c,line: int) -> String:
 	if partner<0 or c.built.size()>=9: return ""
-	if loan_from>=0 and line==5-loan_from: return loan_note(c)
+	if loan_source(c,line)>=0: return loan_note(c)
 	if picks_up(line) and not loaded: return "Collect "+GOODS[partner]+" for "+c.NAMES[partner]
 	var town := destination(line)
 	if reloads(town): return c.NAMES[town]+"    •    First delivery + free reload"
