@@ -94,6 +94,14 @@ func _draw():
 		var x := center+side*size.x*.29
 		caption(Vector2(x,36),mail.NAMES[city]+" wagon signs",GOLD,240)
 		caption(Vector2(x,57),"at depot from "+("either neighbor" if stops.size()==2 else stops[0]),CREAM,240)
+		x = center-side*size.x*.29
+		var partner: int = mail.contracts[city]
+		if partner>=0:
+			caption(Vector2(x,36),"Parcel contract   +$4",JADE,240)
+			caption(Vector2(x,57),mail.NAMES[partner]+" → "+mail.NAMES[city],CREAM,240)
+		else:
+			caption(Vector2(x,36),"K in cab   /   Pack parcels",JADE,240)
+			caption(Vector2(x,57),"First route earns +$4",CREAM,240)
 	var legend := "%d/6 stamped in green    •    Bag in gold"%stamps
 	if mail.planning: legend = "%d/6 stamps    •    Bag in gold    •    Plan in blue"%stamps
 	if mail.office>=0: legend += "    •    Night office at "+mail.NAMES[mail.office]

@@ -23,6 +23,7 @@ const END := (4<<8)|255
 const CLERK := 8
 # Bits 4–6 are spring stamps. Bits 7–9 freeze the qualified wagon crews.
 var meets := [0,0,0]
+var contracts := [-1,-1,-1]
 var clerk := -1
 var riders := preload("res://post_riders.gd").new()
 var covers := [-1,-1,-1]
@@ -81,6 +82,15 @@ func prepare(c,town: int,restoring := false):
 			if line>=3 and b!=(a+1)%3 and c.winter.supplied[2] in [a,b] and not links&(1<<(line-3)): continue
 			routes[a].append([b,line])
 	target = search(START)[0]
+
+func restore_contracts(c,data):
+	if not data is Array or data.size()!=3: return
+	for city in 3:
+		var town = data[city]
+		if not town is int or town not in range(3) or town==city: continue
+		if c.built.size()!=9 or (c.built[0]!=c.built[1] and town not in c.built.slice(0,2)): continue
+		for i in 3:
+			if (i==job or i in delivered) and networks[i]&(128<<city): contracts[city] = town
 
 func wagon(at: int) -> int:
 	var index := at>>8
@@ -377,7 +387,8 @@ func page(ui):
 				var b: Button = ui.button(row,title,key.bind(ui,KEY_1+i),ui.RED if hint==line else ui.GREEN)
 				if (at&3)==clerk and line>=3 and not (at&(4<<edge[0])): b.text += "  + local"
 				if edge[0]==DEPOT and wagon(at)>=0:
-					b.text = "%d    Depot    /    Wagon\nSigns for %s"%[i+1,NAMES[wagon(at)]]
+					if contracts[wagon(at)]<0: b.tooltip_text = "Drive and press K to pack parcels. Earn +$4 for "+NAMES[at&3]+" riders with "+NAMES[wagon(at)]+" freight."
+					b.text = "%d    Depot    /    %s\nSigns for %s"%[i+1,"K in cab" if contracts[wagon(at)]<0 else "Wagon",NAMES[wagon(at)]]
 				if line==hint: b.name = "MailHint"
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				i += 1

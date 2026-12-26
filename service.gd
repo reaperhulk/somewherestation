@@ -352,6 +352,9 @@ func room_pay(passenger: int, freight: int) -> int:
 
 func pair_quote(passenger: int, freight: int, receipt: Variant = null) -> int:
 	var tickets := fare(0,passenger,receipt)+fare(1,freight,receipt)
+	if district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3) and council.mail.contracts[freight]==passenger:
+		tickets += 4
+		if receipt!=null: receipt["Wagon parcels"] = 4
 	if council.shift.shop.owner>=0 and district.pledge<0 and album.selected<0 and passenger in range(3) and freight in range(3):
 		if council.shift.shop.on_line(council,council.MASK.find((1<<passenger)|(1<<freight))):
 			tickets += 3
@@ -897,6 +900,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","midnight_wire",[council.midnight.visits,council.midnight.gold])
 		if council.mail.job>=0 or council.mail.delivered:
 			data.set_value("station","autumn_mail",council.mail.pack())
+			if council.mail.contracts.max()>=0: data.set_value("station","parcel_contracts",council.mail.contracts)
 			var riders = council.mail.riders
 			if riders.first>=0 or riders.earned or riders.requests: data.set_value("station","post_riders",[riders.earned,riders.first,riders.phase,riders.requests])
 		if council.water.job>=0 or council.water.served:
@@ -1346,6 +1350,7 @@ func try_restore(path: String) -> int:
 	council.winter.trials.restore(council.winter,data.get_value("station","express_seals",0))
 	council.water.restore(council,data.get_value("station","summer_water",[]))
 	council.mail.restore(council,data.get_value("station","autumn_mail",[]))
+	council.mail.restore_contracts(council,data.get_value("station","parcel_contracts",[]))
 	council.mail.riders.restore(council,data.get_value("station","post_riders",[]))
 	council.midnight.restore(council,data.get_value("station","midnight_wire",[]))
 	council.ditch.restore(council,data.get_value("station","acequia",[]))

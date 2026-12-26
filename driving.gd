@@ -20,6 +20,7 @@ var shuttle_strip
 var relay_town := -1
 var spring_view
 var clerk_trip := []
+var wagon_trip := []
 var night_trip := []
 var spring_seats := []
 
@@ -281,6 +282,9 @@ func launch():
 	var early: bool = preload("res://early_services.gd").active(game.service) and not council.contract
 	var fittings: int = council.outings.tickets.earned
 	var post = council.mail
+	if post.job>=0 and post.pending==(post.state&3) and post.wagon(post.state)>=0:
+		var city: int = post.wagon(post.state)
+		if post.contracts[city]<0: wagon_trip = [city,post.pending,post.job]
 	if post.job>=0 and post.pending>=3 and (post.state&3)==post.clerk:
 		for edge in post.routes[post.clerk]:
 			if edge[1]==post.pending: clerk_trip = [post.clerk,edge[0],post.job,post.pending]
@@ -351,6 +355,7 @@ func launch():
 		trade = council.Contract.new()
 		trade.source = supply_town
 	if clerk_trip and actual!=clerk_trip[3]: clerk_trip.clear()
+	if wagon_trip and actual!=wagon_trip[1]: wagon_trip.clear()
 	if actual in range(3,6) and fittings&(1<<(actual-3)):
 		return_brakes = true
 		resistance *= 1.10
@@ -449,6 +454,7 @@ func launch():
 	night_trip = s.council.markets.mixed.stage_trip
 	if night_trip: add_key("G    Night stage",ride_stage,game.desk.RED)
 	if clerk_trip: add_key("K    Clerk",visit_clerk,game.desk.RED)
+	if wagon_trip: add_key("K    Parcels",visit_clerk,game.desk.RED)
 	if s.council.tour.aboard:
 		spring_seats = s.council.tour.aboard
 		add_key("P    Pact coach" if s.council.tour.pact_aboard() else "P    Tour coach",visit_spring)
@@ -748,6 +754,11 @@ func ride_stage():
 	spring_view.board_stage(self)
 
 func visit_clerk():
+	if wagon_trip and not window_busy():
+		if crane and crane.raising: crane.hold(false)
+		spring_view = preload("res://parcel_counter.gd").new()
+		spring_view.open_counter(self)
+		return
 	if not clerk_trip or window_busy(): return
 	if crane and crane.raising: crane.hold(false)
 	spring_view = preload("res://clerk_window.gd").new()
