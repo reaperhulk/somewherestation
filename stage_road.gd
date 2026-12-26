@@ -193,14 +193,10 @@ func backdrop():
 	var sky := MeshInstance3D.new()
 	var panel := QuadMesh.new()
 	panel.size = Vector2(140,36)
-	var haze := StandardMaterial3D.new()
-	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	haze.albedo_color = Color("ffd8ae")
-	if supplier>=0:
-		var stars := ShaderMaterial.new()
-		stars.shader = preload("res://stage_sky.gdshader")
-		panel.material = stars
-	else: panel.material = haze
+	var sky_paint := ShaderMaterial.new()
+	sky_paint.shader = preload("res://stage_sky.gdshader")
+	sky_paint.set_shader_parameter("daylight",supplier<0)
+	panel.material = sky_paint
 	sky.mesh = panel
 	sky.position = Vector3(0,6,-20.)
 	sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -340,26 +336,21 @@ func build(city: int,coach_town := -1):
 	part(Vector3(0,-.112,-7),Vector3(56,.20,35),"c78b58")
 	part(Vector3(0,-.047,0),Vector3(35,.094,1.94),"d9a674")
 	for z in [-.45,.45]: part(Vector3(0,0,z),Vector3(34,.002,.079),"bd8755")
-	for i in 36:
-		var p := Vector3(rng.randf_range(-25,20),0,rng.randf_range(-17,-8))
-		var h := rng.randf_range(1.4,6.7)
-		var w := rng.randf_range(1.6,5.1)
-		for k in 5:
-			part(p+Vector3.UP*h*(.1+.2*k),Vector3(w*(1.1-.12*k),h*.212,w*.855),["a75b3e","bb6545","bb734f","b96041","d18451"][k],Vector3(0,.29+.05*k,0),1)
-	for i in 600:
+	preload("res://stage_country.gd").build(self)
+	for i in 470:
 		var x := rng.randf_range(-15.,12.)
-		var z := rng.randf_range(-7.,2.9)
+		var z := rng.randf_range(-5.35,2.9)
 		var p := Vector3(x,0,z)
 		var size := rng.randf_range(.04,.52)
 		if x< -10. or z>2.3: continue
 		if x>1.6 and z< -1. and z> -4.7: continue
 		if absf(z)<1.:
-			part(p,Vector3(size*.29,.003,.025),"c99364",Vector3.ZERO,2)
+			part(p,Vector3(size*.29,.003,.025),"c99364")
 		elif i%3:
 			part(p,Vector3(size,size*.79,size*.89),["b2794d","dc985e","925c3c"][i%3],Vector3.ZERO,2)
 		else:
 			# The far side of the fence stays out of focus for the entire ride.
-			var blades := 4 if z< -2. else 7
+			var blades := 3 if z< -2. else 5
 			for j in blades:
 				var r := TAU*j/blades
 				part(p+Vector3(cos(r),.65,sin(r))*size*.35,Vector3(.08,size,.078),["989245","b49b4b","85813d"][j%3],Vector3(.89,r,.13),2)

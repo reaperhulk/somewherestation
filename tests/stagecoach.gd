@@ -1,5 +1,18 @@
 extends "res://tests/town_plans.gd"
 
+func country(road):
+	var terrain = preload("res://stage_country.gd")
+	var ridge = terrain.ridges[road.town]
+	assert(ridge and ridge.get_surface_count()==1)
+	var triangles: int = ridge.surface_get_array_index_len(0)/3
+	assert(triangles>0 and triangles<180*48)
+	var found := 0
+	for child in road.get_children():
+		if child is MeshInstance3D and child.mesh==ridge:
+			assert(child.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			found += 1
+	assert(found==1)
+
 func run():
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
@@ -63,6 +76,8 @@ func run():
 	var pos: float = game.driver.metres
 	case_key(KEY_S)
 	assert(view.road and view.road.town==2 and view.road.legs.size()==8)
+	country(view.road)
+	var skyline = preload("res://stage_country.gd").ridges[2]
 	if "--road-film" in OS.get_cmdline_user_args():
 		for i in 201:
 			if i: game._process(1./24.)
@@ -97,6 +112,7 @@ func run():
 	assert(not view.road and game.camera.transform.is_equal_approx(before))
 	case_key(KEY_S)
 	assert(view.road and view.road.elapsed==0.)
+	assert(preload("res://stage_country.gd").ridges[2]==skyline)
 	for tick in 120: game._process(.03)
 	assert(is_equal_approx(view.road.miles,saved_miles))
 	assert(view.road.carriage.batches[0].get_instance_transform(view.road.spokes[0][0]).is_equal_approx(spin))
@@ -112,6 +128,9 @@ func run():
 		view = cab.spring_view
 		case_key(KEY_S)
 		var stop = view.road
+		await capture("stage-approach-%d"%city)
+		country(stop)
+		assert(preload("res://stage_country.gd").ridges[city]!=skyline)
 		var start_pose: Transform3D = stop.wave_arm[1]
 		for tick in 140: game._process(.06)
 		assert(stop.town==city and stop.elapsed==8.)
@@ -136,7 +155,10 @@ func run():
 	assert(o.best[0].size()==o.target)
 	print("Stage from Cottonwood to Silver Bend in ",o.target," trains")
 	if render:
-		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
+		# Give software Vulkan time to present the railway again after
+		# the final stage view, even when the ride already drew 34 frames.
+		var end_frame := maxi(34,Engine.get_frames_drawn()+12)
+		while Engine.get_frames_drawn()<end_frame: await RenderingServer.frame_post_draw
 	DirAccess.remove_absolute(slot)
 	game.free()
 	await process_frame
