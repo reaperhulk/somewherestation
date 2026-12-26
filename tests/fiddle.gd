@@ -82,6 +82,11 @@ func trip(line: int):
 			var receipt := {}
 			s.pair_quote(i,j,receipt)
 			assert(receipt.get("Fiddle concert",0)==(3 if i==2 and c.orders.corridor(c,i,j)==line else 0))
+	# Short llvmpipe captures need the same warmup as the desk gallery.
+	if render:
+		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
 	game.free()
+	if render:
+		for frame in 5: await RenderingServer.frame_post_draw
 	await process_frame
 	DirAccess.remove_absolute(slot)

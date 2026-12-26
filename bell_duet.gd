@@ -161,6 +161,8 @@ func back():
 	game.desk.open("winter")
 
 func dismiss():
+	player.stop()
+	song.stop()
 	for bell in bells: bell.free()
 	hide()
 	dock.show()
