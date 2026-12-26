@@ -71,7 +71,10 @@ func run():
 		ui.close()
 	if render:
 		while Engine.get_frames_drawn()<34: await RenderingServer.frame_post_draw
+	game.porch_music.silence()
 	game.free()
+	# Let the mixer release the final Silver Bend playback before quitting.
+	if not render: await create_timer(.35).timeout
 	if render:
 		for frame in 5: await RenderingServer.frame_post_draw
 	await process_frame

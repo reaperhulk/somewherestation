@@ -1545,13 +1545,14 @@ func fit_works():
 		var count: int = c.built.count(i)
 		var delivery: int = c.winter.supplied.find(i)
 		var crew: int = c.builders[c.winter.roster[delivery]] if delivery>=0 else -2
+		var lender: int = c.plans.partner if i==c.plans.loan_from and count else -1
 		if landmarks[i]:
-			if landmarks[i].level==count and landmarks[i].winter_crew==crew: continue
+			if landmarks[i].level==count and landmarks[i].winter_crew==crew and landmarks[i].bay_owner==lender: continue
 			landmarks[i].free()
 			landmarks[i] = null
 		if count or delivery>=0:
 			var work := CivicWorks.new()
-			work.build(i,count,crew)
+			work.build(i,count,crew,lender)
 			add_child(work)
 			landmarks[i] = work
 
@@ -2814,6 +2815,9 @@ func _unhandled_input(event):
 			return
 		if desk.page=="council" and event.keycode==KEY_J and service.council.peddler.towns(service.council) and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.open("peddler")
+			return
+		if desk.page=="works_ledger" and event.keycode==KEY_V and not event.alt_pressed:
+			desk.chapter.board.visit_vane(desk)
 			return
 		if desk.page in ["peddler","works_ledger"] and mesa_line and event.keycode==KEY_M and not event.alt_pressed:
 			mesa_line.open(desk)
@@ -5265,6 +5269,8 @@ func stop_events(branch: Branch, previous: float, seconds: float, duration: floa
 	var at := seconds/duration
 	var leave := (seconds+branch.DWELL)/duration
 	if previous<at and journey>=at and journey<leave:
+		var site = landmarks[2 if branch==bend_stop else 1 if branch==east else 0]
+		if site and site.vane and not (branch==bluff and bluff.juniper): site.vane.gust(site)
 		if branch==bend_stop:
 			bend_stop.settle(service,evening)
 			if landmarks[2]: landmarks[2].ring()

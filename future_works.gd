@@ -83,10 +83,11 @@ func refresh_preview():
 		old_visible = game.landmarks[index].visible
 		game.landmarks[index].hide()
 	sample = preload("res://civic_works.gd").new()
-	sample.build(index,count)
+	sample.build(index,count,-2,c.plans.partner if c.plans.loan_from==index else -1)
 	game.add_child(sample)
 	sample.ring()
 	game.focus = sample.to_global([Vector3(0,1.51,.35),Vector3(0,1.61,.19),Vector3(0,1.99,.48)][index])
+	if sample.vane: game.focus.y += [.45,.24,.69 if count==6 else .24][index]
 	game.yaw = board.WORK_YAW[index]
 	game.pitch = board.WORK_PITCH[index]
 	game.distance = [9.4,11.2,12.35][index]

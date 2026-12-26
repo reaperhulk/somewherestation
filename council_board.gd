@@ -260,12 +260,31 @@ func ledger(ui):
 		if not counts[i]: continue
 		var b: Button = ui.button(visits,"Visit "+c.NAMES[i],visit.bind(ui,i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if c.plans.loan_from>=0 and counts[c.plans.loan_from]:
+		var b = ui.button(visits,"V    Weathervane",visit_vane.bind(ui),ui.GREEN)
+		b.tooltip_text = c.NAMES[c.plans.partner]+" engine    /    "+c.NAMES[c.plans.loan_from]+" wagons    •    Three works add a second wagon."
 	var featured := counts.find(6)
 	if featured>=0:
 		var detail: String = ["At the hearth","Grain towers","Ring theatre bell"][featured]
 		ui.button(visits,detail,close_up.bind(ui,featured),ui.RED)
 	if ui.game.mesa_line: ui.button(visits,"M    High Mesa",ui.game.mesa_line.open.bind(ui),ui.GREEN)
 	ui.button(visits,"Back to the council",ui.open.bind("council"),ui.INK)
+
+func visit_vane(ui):
+	var game = ui.game
+	var town: int = ui.s.council.plans.loan_from
+	if town<0: return
+	var site = game.landmarks[town]
+	if not site or not site.vane: return
+	ui.close()
+	game.leave_porch()
+	game.reset_view()
+	game.focus = site.to_global(site.vane.pivot+Vector3.UP*.12)
+	game.yaw = site.rotation.y+.23
+	game.pitch = .15
+	game.distance = 1.98
+	game.update_view()
+	site.vane.gust(site)
 
 func close_up(ui,town: int):
 	var game = ui.game
@@ -294,6 +313,9 @@ func visit(ui,town: int):
 	game.yaw = WORK_YAW[town]
 	game.pitch = WORK_PITCH[town]
 	game.distance = [7.46,8.95,9.88][town]
+	if site.vane:
+		game.focus.y += [.45,.24,.69 if site.level==6 else .24][town]
+		game.distance = minf(10.5,game.distance+.46)
 	# Include the night office even on narrow windows. Keep the works
 	# sign in frame on the far side of the portrait.
 	if game.night_office and game.night_office.host==town:

@@ -804,6 +804,8 @@ The last column shows three different railways. Only one neighbour can reach six
 - **[Grain towers](docs/landmark-detail-1.jpg)** looks across Cottonwood’s roof at the ladders, wooden staves and riveted iron hoops.
 - **[Ring theatre bell](docs/landmark-detail-2.jpg)** sounds the bell over Silver Bend. It swings whenever a train stops there, including on through services.
 
+If you [lent the spare bay](#lend-the-spare-bay), the first work in the supplying town puts a [train weathervane](docs/vane-0-1.jpg) on its roof. The engine wears your freight partner’s colors and the wagon wears the supplier’s. At three works a [second wagon](docs/vane-1-6.jpg) signals that you can move pairs in the [winter sidings](#the-partner-bay-in-winter). Press **V** in the Works ledger for a close look, or watch the vane turn as a train stops at the [exchange](docs/vane-site-0.jpg), [granary](docs/vane-site-1.jpg) or [theatre](docs/vane-site-2.jpg).
+
 Run `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy -s tests/landmarks.gd -- --integration --pictures --all --profile` on a Vulkan display to capture all 18 stages. At 1280 × 720 in Linux software Vulkan, each sixth stage used one more visible draw call than its first stage. The following comparisons use the sixth stage with the HUD hidden. Each cell gives draw calls including shadows, then the change in primitives from the same view at `9f18f97`. Draw calls stayed constant in all nine comparisons.
 
 | Town | Eco | Balanced | Ultra |

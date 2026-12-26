@@ -9,6 +9,8 @@ const SLATE := "354046"
 var level := 0
 # -2 before delivery, -1 for a local workshop, otherwise the signing town.
 var winter_crew := -2
+var bay_owner := -1
+var vane
 var team
 const TRIM := ["a32e1c","126453","294776","653824"]
 var signs := []
@@ -41,7 +43,8 @@ func hit_sign(camera: Camera3D,pixel: Vector2) -> bool:
 		if rect.intersects_ray(origin,ray)!=null: return true
 	return false
 
-func build(town: int, count: int, crew_town := -2):
+func build(town: int, count: int, crew_town := -2, lender := -1):
+	bay_owner = lender
 	winter_crew = crew_town
 	level = count
 	position = SITES[town]
@@ -59,8 +62,11 @@ func build(town: int, count: int, crew_town := -2):
 		if not count:
 			team = preload("res://mule_team.gd").new()
 			team.build(self,team.FEET[town],town)
+	if count and lender>=0:
+		vane = preload("res://railway_vane.gd").new()
+		vane.build(self,town)
 	street_details = true
-	finish(team!=null or not bell_parts.is_empty())
+	finish(vane!=null or team!=null or not bell_parts.is_empty())
 	for batch in get_children():
 		if batch is MultiMeshInstance3D and batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			batch.visibility_range_end = 22.
@@ -343,5 +349,9 @@ func _ready():
 	set_process(false)
 
 func _process(delta: float):
-	team.advance(self,delta)
-	if team.time<=0.: set_process(false)
+	if vane:
+		vane.advance(self,delta)
+		if vane.time<=0.: set_process(false)
+	elif team:
+		team.advance(self,delta)
+		if team.time<=0.: set_process(false)
