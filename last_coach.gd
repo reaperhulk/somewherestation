@@ -275,6 +275,8 @@ func page(ui):
 		ui.button(row,"Abandon evening",start.bind(ui,-1),ui.INK)
 	var links := HBoxContainer.new()
 	ui.sheet.add_child(links)
+	if c.markets.available(c):
+		ui.button(links,"Market days",ui.open.bind("market_days"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ui.game.headgate and ui.game.headgate.cabinet.selected>=0:
 		ui.button(links,"Keepsake cabinet    /    %d of 6"%(6-best.count(0)),ui.game.headgate.cabinet.visit.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(links,"Valley council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL

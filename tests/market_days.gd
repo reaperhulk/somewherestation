@@ -1,0 +1,147 @@
+extends "res://tests/midnight_wire.gd"
+
+# Walk every legal loading detour, then work backwards from all
+# successful manifests. No pickup can leave a market impossible.
+func audit(m,day: int,source: int,par: int) -> int:
+	var queue := [[0]]
+	var parents := {[0]:[]}
+	var distance := {}
+	var goals := []
+	for loadout in queue:
+		for line in 6:
+			var next: Array = m.step(day,source,loadout,line)
+			if not next: continue
+			if not parents.has(next):
+				parents[next] = []
+				if next[0]==7:
+					goals.append(next)
+					distance[next] = 0
+				else: queue.append(next)
+			parents[next].append(loadout)
+	for at in goals:
+		for earlier in parents[at]:
+			if distance.has(earlier): continue
+			distance[earlier] = distance[at]+1
+			goals.append(earlier)
+	assert(distance.size()==parents.size() and distance[[0]]==par)
+	return distance.size()
+
+func survey():
+	var checked := 0
+	var totals := []
+	var changed := 0
+	var checks := 0
+	for home in 3:
+		for size in 7:
+			var c = preload("res://valley_council.gd").new()
+			c.built = [home,home,home]
+			for i in 6: c.built.append((home+1+int(i>=size))%3)
+			var m = c.markets
+			m.prepare(c)
+			var network := []
+			for source in 3:
+				var total := 0
+				for day in 6:
+					var n: int = m.targets[source][day]
+					assert(n>3 and n<=18)
+					checked += audit(m,day,source,n)
+					total += n
+					checks += 1
+				network.append(total)
+				totals.append(total)
+			if network.min()!=network.max(): changed += 1
+	print("Market loads ",checked," states")
+	print("Market days ",checks," days, ",totals.min()," to ",totals.max()," trains. Supplier changes ",changed," networks")
+	assert(changed>0)
+
+func run():
+	if not render: survey()
+	game = preload("res://station.tscn").instantiate()
+	game.service = opening()
+	root.add_child(game)
+	game.set_process(false)
+	ui = game.desk
+	var s = ui.s
+	s.celebrated = true
+	s.fair.opened = true
+	ui.chapter.enabled = true
+	setup_year(s)
+	var c = s.council
+	var m = c.markets
+	c.midnight.visits = [0,1,2,2,1,0,1,2,0]
+	assert(c.ditch.buy(s,1))
+	c.ditch.best = c.ditch.depths.duplicate()
+	for i in 6:
+		assert(not m.available(c))
+		c.coach.begin(c,i)
+		c.coach.record(c.coach.par)
+	c.coach.begin(c,-1)
+	assert(m.available(c))
+	game.build_shop(4)
+	game.refresh()
+	assert(ui.chapter.keys.front()==-19)
+	case_key(KEY_1)
+	assert(ui.page=="market_days")
+	await capture("market-warehouse")
+	case_key(KEY_3)
+	assert(m.supplier==2 and reload_game(s).council.markets.supplier==2)
+	assert(m.sizes==[2,3,1])
+	assert(m.step(0,2,[0,0,2,0,1],1)==[0,0,1,1,1,1])
+	assert(m.step(0,2,[0,1,0,1,2],3)==[1,2,2])
+	assert(not m.step(0,2,[1,1,0,1,2],3))
+	var fares := {}
+	s.pair_quote(0,2,fares)
+	assert(not fares.has("Market days"))
+	for day in 6:
+		case_key(KEY_1+day)
+		assert(m.job==day)
+		var target: int = m.targets[2][day]
+		if not day:
+			m.pending = 0
+			dispatch(s,1)
+			assert(not m.runs and m.state==[0] and m.pending==-1)
+			await capture("market-board")
+		for i in target:
+			case_key(KEY_H)
+			assert(root.gui_get_focus_owner().name=="MarketHint")
+			var line: int = m.hint
+			var next: Array = m.step(day,2,m.state,line)
+			var wagon = ui.sheet.get_node("MarketWagon")
+			assert(wagon.after==next and wagon.before==m.state)
+			if day==1 and i==2: await capture("market-load")
+			if day==4 and line>=3 and m.state[0]==0: await capture("market-order")
+			if i==0 or i==target-1:
+				case_key(KEY_1+line)
+				assert(game.driver)
+				for tick in 2000:
+					if game.driver: game.driver.delegate()
+					game._process(.06)
+					if not game.moving and not game.driver: break
+				assert(not game.moving and not game.driver)
+			else:
+				ui.close()
+				m.pending = line
+				dispatch(s,line)
+			if i<target-1: assert(m.state==next and m.runs==i+1)
+			else: assert(m.job==-1 and m.best[day]==target)
+			if i==2 or i==target-1:
+				assert(reload_game(s).council.markets.pack()==m.pack())
+			ui.open("market_days")
+		s.pair_quote(0,2,fares)
+		assert(fares["Market days"]==day+1)
+	await capture("market-finale")
+	ui.open("council")
+	await capture("market-council")
+	press("Market days")
+	case_key(KEY_2)
+	press("Leave day")
+	assert(m.job==-1 and m.supplier==2 and m.best.count(0)==0)
+	for bad in [[3,m.best,-1,[0],0,-1],[0,[1,0,0,0,0,0],-1,[0],0,-1],[1,m.best,4,[7],0,-1]]:
+		var other = m.get_script().new()
+		other.restore(c,bad)
+		assert(other.job==-1)
+	DirAccess.remove_absolute(slot)
+	game.free()
+	await create_timer(.35).timeout
+	print("Market days tests passed")
+	quit()

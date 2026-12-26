@@ -42,6 +42,7 @@ var dispatcher := preload("res://seasonal_crew.gd").new()
 var midnight := preload("res://midnight_wire.gd").new()
 var mail := preload("res://autumn_mail.gd").new()
 var coach := preload("res://last_coach.gd").new()
+var markets := preload("res://market_days.gd").new()
 var ditch := preload("res://acequia.gd").new()
 var water := preload("res://water_trains.gd").new()
 var winter := preload("res://winter_freight.gd").new()
@@ -202,6 +203,7 @@ func arrive(s, train: String, notes: Array,early := false):
 		if outings.host<0: winter.held = 0
 		water.arrive(self,line,notes)
 		coach.arrive(self,line,notes)
+		markets.arrive(self,line,notes)
 		ditch.arrive(self,line,notes)
 		mail.arrive(self,line,notes)
 		return

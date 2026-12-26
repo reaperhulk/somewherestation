@@ -301,6 +301,17 @@ Open **[Council](docs/year-start.jpg)** after the dedication. The red button has
 
 Winter and spring can share trains. Choose **Pair winter freight with spring passengers** to compare schedules before picking either town. The board remembers your express, double local, meter, night office and headgate. A [job in progress](docs/year-active.jpg) takes priority. At [30 milestones](docs/year-full.jpg), press **Return** to visit the garden.
 
+### Market days
+
+After all six Last Coach evenings, open **Market days** at the depot or [in Council](docs/market-council.jpg). Pick a [permanent warehouse](docs/market-warehouse.jpg). It sends back one free crate of its own goods after each of the first two deliveries of a day. The totals compare the shortest schedules for all six markets on your railway.
+
+* **1–3** [send locals](docs/market-board.jpg) to collect tin from Red Bluff, fruit from Cottonwood or cloth from Silver Bend. Each pickup brings one crate, two with at least two works or three with at least five. A larger pickup can push out something you need.
+* **4–6** run a through train to [fill an order](docs/market-order.jpg). The wagon gives up the oldest matching crates. Fill all three orders in any sequence. The first two return trips add a warehouse crate marked in gold.
+* Point at a train or focus it with the keyboard to [preview the load](docs/market-load.jpg). Five crates fit. The oldest sits at the left and falls off first when you run out of space. Press **H** for the first step of a shortest finish from the current load.
+* Return to the railway to keep a day in progress. Choose **Leave day and clear load** to discard that day’s load and try another. [Finish each market](docs/market-finale.jpg) for a letter and a permanent $1 freight premium from your supplier, up to $6. Repeat a day for gold without losing the premium.
+
+The shortest schedules across 21 town size combinations and three warehouse sites take 48–59 departures. In the example railway with three Red Bluff works, five Cottonwood works and one Silver Bend work, the Silver Bend warehouse supplies scarce cloth and takes 53 trains. Cottonwood takes 59.
+
 ### Last coach
 
 After the ninth garden project, choose **Last coach** at the station or council. Pick any of [six evenings](docs/coach-board.jpg) with **1–6**. Nell, Tomás and Ada start at the depot with errands to finish before they go home. Read each ticket from left to right. Its first stop tells you where that person is waiting. The coach stays where you leave it, even when you take a break to run other services.

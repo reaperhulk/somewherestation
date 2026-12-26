@@ -357,6 +357,13 @@ func sync(ui):
 						h.keys = [-14,-1]
 						ui.left.text = "Last coach    /    %d of 6 evenings"%(6-c.coach.best.count(0))
 						captions = ["Last coach\n"+("Take the gardeners home" if c.coach.job<0 else c.coach.TITLES[c.coach.job]+" from "+c.coach.STOPS[c.coach.state[c.coach.current]]),"Valley council\nRevisit the garden or seasons"]
+						if c.markets.available(c):
+							var market = c.markets
+							h.keys = [-19,-1]
+							ui.left.text = "Market days    /    %d of 6"%(6-market.best.count(0))
+							var offer: String = "Settle a warehouse" if market.supplier<0 else "Choose a market day"
+							if market.job>=0: offer = market.DAYS[market.job]+"    /    %d crates"%(market.state.size()-1)
+							captions = ["Market days\n"+offer,"Valley council\nRevisit the garden or seasons"]
 						if c.coach.plan.steps:
 							var step: int = c.coach.plan.steps.front()
 							h.keys = [-16,-14]
@@ -480,6 +487,7 @@ func choose(ui,line: int,recipient := -1):
 	if line==-1: ui.open("council")
 	elif line==-2: ui.open("fair")
 	elif line==-3: ui.chapter.flip()
+	elif line==-19: ui.open("market_days")
 	elif line==-18: ui.s.council.mail.visit(ui)
 	elif line==-17: ui.game.night_office.inspect(ui.game,(ui.game.night_office.selected+1)%3)
 	elif line==-16: ui.s.council.coach.key(ui,KEY_D)
