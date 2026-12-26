@@ -18,9 +18,20 @@ var hub := -1
 static func sponsor(s) -> int:
 	if s.celebrated: return -1
 	var book = s.charter
-	if book.dates[0]==1 and book.early_freight[3]==1: return 0
+	if book.dates[0]==1 and (book.early_freight[3]==1 or book.early_freight[6]==1): return 0
+	if book.dates[6]==1 and book.stage_guests&64 and s.seats.days[0]==1: return 2
 	if book.dates[3]==1 and book.stage_guests&8: return 1
 	return -1
+
+# The first train always carries surveyors. The other ticket determines
+# which return closes the split waybill and which town is still waiting.
+static func music(s) -> bool:
+	return s.charter.early_freight[6]==1 or sponsor(s)==2
+
+static func opening_keys(s) -> Array:
+	var a := sponsor(s)
+	if music(s): return [7 if a==0 else 3,6]
+	return [5+a,3]
 
 static func last_road(s) -> bool:
 	var first := sponsor(s)
@@ -50,9 +61,8 @@ static func unfinished(s) -> Array:
 	var trip: Dictionary = s.register.entries.front()
 	if trip.train!="local" or trip.day!=s.day-1 or trip.day<2 or trip.pair[0]==trip.pair[1]: return []
 	if trip.day==2:
-		var first := sponsor(s)
-		var band := [1,2] if first==0 else [2,0]
-		if trip.pair!=[1,0] and trip.pair!=band or s.relief!=1<<(1-first): return []
+		if trip.pair[0]*3+trip.pair[1] not in opening_keys(s): return []
+		if s.relief!=(2 if sponsor(s)==0 else 1): return []
 	elif s.relief!=3: return []
 	var orders := []
 	for side in 2:
@@ -86,7 +96,7 @@ func collect(s, wired := false) -> String:
 	s.stamps[town] += 1
 	s.council.plans.complete(s,town,trip.notes)
 	if trip.day==2 and s.council.plans.road_pin>=0:
-		if (s.council.plans.road_pin>=6)!=(trip.pair==[1,0]): s.council.plans.road_pin = -1
+		if (s.council.plans.road_pin>=6)!=(trip.pair[0]*3+trip.pair[1]==opening_keys(s)[1]): s.council.plans.road_pin = -1
 	if markers: lower(call.side,true)
 	if second_bay and not s.charter.held[trip.pair[0]] and not s.charter.held[trip.pair[1]]:
 		award_road(s,trip)

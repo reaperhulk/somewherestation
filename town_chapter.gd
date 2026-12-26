@@ -72,6 +72,7 @@ func conduct():
 # A half-delivery frees the other slot for a second town. Only advertise
 # a roadside transfer when the actual route offers the local track.
 func offers(s) -> Array:
+	if crossroads() and Flags.music(s): return Flags.opening_keys(s)
 	var choices := usual_offers(s)
 	var double_ticket := -1
 	var sponsor := Flags.sponsor(s)
@@ -153,7 +154,7 @@ func caption(s,key: int) -> String:
 	if s.day==2 and calls.size()==1 and Flags.sponsor(s)>=0:
 		var call: Dictionary = calls.front()
 		var reward := "Four road plans"
-		if key==3: reward = "Express stage next trip"
+		if key==Flags.opening_keys(s)[1]: reward = "Express stage next trip"
 		return Booking.WORK[call.town][call.index%3]+"    /    "+reward+"\n"+cargo+"\nBrake for "+call.load
 	if Flags.double_call(s,calls) and route in ["Depot","Creek switch",ui.game.Driving.FORK]:
 		var track := "Local" if route=="Depot" else "Local 1" if route=="Creek switch" else "Local 3"
@@ -185,7 +186,8 @@ func bay_routes() -> Array:
 	if town<0 or s.day<3 or s.done or s.level>=4 or s.parcels.handcar>=0: return []
 	var routes := []
 	if Flags.last_road(s):
-		for p in [1-town,2]:
+		for p in 3:
+			if p==town: continue
 			var f: int = 3-town-p
 			if s.available_pair(p,f): routes.append(3*p+f)
 		return routes
@@ -216,20 +218,22 @@ func last_road_page(s,town: int):
 
 func crossroads() -> bool:
 	var s = ui.s
-	return s.day==2 and s.level<2 and not s.done and s.parcels.handcar<0 and Flags.sponsor(s)>=0 and ui.BandTrain.connection(s).size()==2
+	return s.day==2 and s.level<2 and not s.done and s.parcels.handcar<0 and Flags.sponsor(s)>=0 and (ui.BandTrain.connection(s).size()==2 or (Flags.music(s) and s.charter.waiting()==1))
 
 func first_routes(town: int):
 	var s = ui.s
-	var other: String = s.TOWNS[1-town]
+	var music := Flags.music(s)
+	var other: String = s.TOWNS[(2 if music else 1) if town==0 else 0]
+	var third := "Cottonwood" if music else "Silver Bend"
 	var local: String = s.TOWNS[town]
 	ui.heading("Day two    /    Where will the stage run?")
-	ui.copy("Both trains finish the "+("corral" if town==0 else "canyon road")+". Stop at the flag to finish a second project. That project decides which roads you can build.").custom_minimum_size.x = 810
+	ui.copy("Both trains finish the "+(("bandstand" if music else "corral") if town==0 else "canyon road")+". Stop at the flag to finish a second project. That project decides which roads you can build.").custom_minimum_size.x = 810
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",14)
 	ui.sheet.add_child(row)
 	for i in 2:
 		var ticket := opening_ticket(town,i)
-		var express := ticket==3
+		var express: bool = ticket==Flags.opening_keys(s)[1]
 		var col := VBoxContainer.new()
 		row.add_child(col)
 		col.custom_minimum_size.x = 408
@@ -237,13 +241,16 @@ func first_routes(town: int):
 		var image := TextureRect.new()
 		col.add_child(image)
 		image.texture = [preload("res://art/route-neighbors-home-0.jpg"),preload("res://art/route-neighbors-home-1.jpg"),preload("res://art/route-band-invitation.jpg")][town if express else 2]
+		if music and not express: image.texture = preload("res://art/stock_pen.jpg")
+		if music: image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		if town==2 and express: image.texture = preload("res://art/route-fountain.jpg")
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.custom_minimum_size.y = 174
-		var project: String = Booking.WORK[town][1] if express else "Bandstand"
+		var project: String = Booking.WORK[town][1] if express else ("Corral" if music else "Bandstand")
 		ui.label(col,project+"    /    "+("Express stage" if express else "Four road plans"),19,ui.RED,true)
 		var note: String
 		if express:
-			note = "One more trip. Send a one-way stage from "+local+" to "+other+" or Silver Bend. Its local gains 2 "+s.council.GOODS[town]+". Earn $6 at night in that direction."
+			note = "One more trip. Send a one-way stage from "+local+" to "+other+" or "+third+". Its local gains 2 "+s.council.GOODS[town]+". Earn $6 at night in that direction."
 		else:
 			note = "Two or three more trips. Double one road for supplies on both locals, or link all three towns for three winter crews. Either way you get extra seats in spring."
 		var copy = ui.label(col,note,17,ui.INK)
@@ -257,9 +264,9 @@ func first_routes(town: int):
 
 # Match the two tickets on the desk when neither has been displaced by a town priority.
 func opening_ticket(town: int,i: int) -> int:
-	var band := 5+town
-	if 3 in keys and band in keys: return keys[i]
-	return band if not i else 3
+	var both := Flags.opening_keys(ui.s)
+	if both[0] in keys and both[1] in keys: return keys[i]
+	return both[i]
 
 func bay_page():
 	var s = ui.s
@@ -273,7 +280,7 @@ func bay_page():
 		return
 	var express: bool = plans.express_offer(s.charter)==town
 	ui.heading(s.TOWNS[town]+("    /    Express stage" if express else "    /    Spare bay"))
-	ui.copy(("Marta" if not town else "Tomás")+" kept a second bay for you. Take the local curve past both flags, even if the branch line is open.").custom_minimum_size.x = 645
+	ui.copy(["Marta","Tomás","Mr. Bell"][town]+" kept a second bay for you. Take the local curve past both flags, even if the branch line is open.").custom_minimum_size.x = 645
 	ui.label(ui.sheet,"Wagon landing    /    "+s.CARGO[town][s.stamps[town]]+" for "+s.PEOPLE[town][s.stamps[town]],18,ui.RED,true)
 	var routes := bay_routes()
 	for i in routes.size():

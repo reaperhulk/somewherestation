@@ -5,6 +5,7 @@ var desk
 var game
 var column := VBoxContainer.new()
 var drive_button: Button
+var music_button: Button
 var start_button: Button
 var notes_button: Button
 var story_button: Button
@@ -58,7 +59,7 @@ func show_cover():
 	rule()
 	var title: Label = desk.label(column,"Somewhere\nStation",60,desk.CREAM,true)
 	title.add_theme_constant_override("line_spacing",-9)
-	var detail := "Marta needs survey stakes. Tomás needs a ride. You have room for one pickup."
+	var detail := "Choose your first train. Take Marta’s stakes or save room for a passenger at Stage road."
 	if not fresh:
 		var chapter := "Main Street    •    %d of 4 built"%s.level
 		if s.makers.number:
@@ -129,9 +130,12 @@ func show_cover():
 	if game.unreadable: action = "Start a new railway"
 	drive_button = null
 	if desk.fresh_departure():
-		drive_button = desk.button(column,"Drive your first train",drive_first,desk.RED)
+		drive_button = desk.button(column,"Marta & Tomás    /    Fence posts",drive_first,desk.RED)
 		drive_button.custom_minimum_size.y = 56
 		drive_button.add_theme_font_size_override("font_size",19)
+		music_button = desk.button(column,"Marta & Mr. Bell    /    Sheet music",drive_first.bind(2),desk.GREEN)
+		music_button.custom_minimum_size.y = 56
+		music_button.add_theme_font_size_override("font_size",19)
 		action = "Plan my own train"
 	start_button = desk.button(column,action,enter_station.bind(not fresh),"23534d" if drive_button else desk.RED)
 	start_button.custom_minimum_size.y = 56
@@ -186,12 +190,12 @@ func return_to_cover():
 	elif drive_button: drive_button.grab_focus()
 	else: start_button.grab_focus()
 
-func drive_first():
+func drive_first(freight := 1):
 	if desk.page!="cover" or not desk.fresh_departure(): return
 	desk.chapter.enabled = true
 	enter_station()
-	preload("res://planner.gd").reserve_plan(desk,1,-1,false)
-	if game.service.manifest==[0,1]: game.drive(false,false,game.Driving.Lesson.FIRST)
+	preload("res://planner.gd").reserve_plan(desk,freight,-1,false)
+	if game.service.manifest==[0,freight]: game.drive(false,false,game.Driving.Lesson.FIRST)
 
 func enter_station(continue_campaign := false):
 	if continue_campaign: desk.chapter.enabled = true

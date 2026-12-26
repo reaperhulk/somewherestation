@@ -13,14 +13,17 @@ var title: Font
 
 # The pin records a destination within one of three service types.
 # Each value is the actual sequence of passenger/freight ticket keys.
-static func opening(a: int) -> Dictionary:
+static func opening(a: int,music := false) -> Dictionary:
 	var result := {}
-	for b in [1-a,2]:
+	var return_key := 6 if music or a==2 else 3
+	var third := (7 if a==0 else 3) if return_key==6 else 5+a
+	for b in 3:
+		if b==a: continue
 		var other: int = 3-a-b
 		var first_key: int = 3*a+b
-		result[b] = [5+a,first_key,3*a+other,3*other+b]
-		result[3+b] = [5+a,first_key,first_key]
-		result[6+b] = [3,first_key]
+		result[b] = [third,first_key,3*a+other,3*other+b]
+		result[3+b] = [third,first_key,first_key]
+		result[6+b] = [return_key,first_key]
 	return result
 
 static func goal(s,id: int) -> String:
@@ -59,7 +62,7 @@ static func paths(s,routes: Array) -> Dictionary:
 	return result
 
 static func options(ui) -> Dictionary:
-	if ui.chapter.crossroads(): return opening(Flags.sponsor(ui.s))
+	if ui.chapter.crossroads(): return opening(Flags.sponsor(ui.s),Flags.music(ui.s))
 	return paths(ui.s,ui.chapter.bay_routes())
 
 static func pinned(ui) -> int:
@@ -135,7 +138,7 @@ static func page(ui):
 		picture.caption(ui,Vector2(216,101),night,14)
 		var subtitle := "%d trip"%stops.size()+("s" if stops.size()>1 else "")
 		if early:
-			var project: String = ui.chapter.Booking.WORK[picture.first][1] if express else "Bandstand"
+			var project: String = ui.chapter.Booking.WORK[picture.first][1] if express else ("Corral" if Flags.music(s) else "Bandstand")
 			subtitle += "    /    "+project+" today"
 		else: subtitle += "    /    "+" → ".join(stops)
 		picture.caption(ui,Vector2(14,131 if early else 137),("Pinned    •    " if selected else "")+subtitle,15,true)

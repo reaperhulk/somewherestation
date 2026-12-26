@@ -36,7 +36,7 @@ func build(desk):
 		orders.append(call.load+"  →  "+s.TOWNS[call.town])
 	var destination: String = s.TOWNS[trip.pair[1]]
 	var roads = s.council.plans
-	if trip.day==2: reward = "Unlock express routes" if trip.pair==[1,0] else "Build the bandstand"
+	if trip.day==2: reward = "Unlock express routes" if trip.pair[0]*3+trip.pair[1]==Flags.opening_keys(s)[1] else ("Build the corral" if Flags.music(s) else "Build the bandstand")
 	elif roads.links in [3,5,6]: reward = "Large stage at "+destination
 	elif roads.linked(trip.pair[0],trip.pair[1]): reward = "Double stage to "+destination
 	elif roads.express_offer(s.charter)>=0: reward = "Express to "+destination

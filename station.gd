@@ -224,6 +224,9 @@ const RainVisit = preload("res://rain_visit.gd")
 var site_work: SiteWork
 
 func show_first_site(town_index: int):
+	if town_index==2:
+		bend_view()
+		return
 	reset_view()
 	focus = Vector3(-13.85,.55,5.58) if town_index==0 else Vector3(20.1,.72,0)
 	distance = 6.4 if town_index==0 else 8.
@@ -5354,6 +5357,9 @@ func _process(delta):
 				show_first_site(first_visit)
 				var change := "Marta marked the canyon road" if first_visit==0 else "Tomás built the corral"
 				var next := "4   Take Tomás home" if first_visit==0 else "4   Bring Marta her stakes"
+				if service.register.entries[0].pair==[0,2]:
+					if first_visit==2: change = "Mr. Bell opened the bandstand"
+					next = "Shift 1    Compare roads"
 				if not desk.neighbors_button.visible: desk.instruction.text = change+"    /    "+next
 				first_visit = -1
 			if desk.BandTrain.offer(service)==desk.BandTrain.OPEN_SQUARE:

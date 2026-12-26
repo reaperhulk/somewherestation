@@ -31,12 +31,12 @@ var road_pin := -1
 var express_from := -1
 var express_to := -1
 
-# On day two, [Cottonwood passengers, Red Bluff freight] completes
-# the neighbour's split order and the first town's second project.
+# On day two the reverse ticket finishes the split order and a second
+# work for the town that lent its spare bay.
 static func express_offer(book) -> int:
-	for a in 2:
-		if book.dates[3*a]==1 and book.dates[3*a+1]==2 and book.dates[3*(1-a)]==-2:
-			return a
+	for a in 3:
+		if book.dates[3*a]!=1 or book.dates[3*a+1]!=2: continue
+		if book.dates[0]==-2 or (a==0 and (book.dates[3]==-2 or book.dates[6]==-2)): return a
 	return -1
 
 func read_waybills(book):

@@ -8,7 +8,7 @@ Run a desert depot in 1887. Connect three towns, choose a home for your railway 
 
 Download **Somewhere-Station** from the latest successful [Railway run](https://github.com/reaperhulk/somewherestation/actions/workflows/build.yml) while signed into GitHub. Extract the outer archive, then open Station.zip on macOS and move the extracted app to Applications. The app requires Apple Silicon. It is ad hoc signed and has not been notarized. If macOS blocks it, open project.godot in the standard Godot 4.8 editor and press F5.
 
-Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with Marta’s crew and a car of fence posts. The train pauses on gold when a survey hand waves beside the stakes. Compare the two photographs. The town you help first lends you a spare compartment for later pickups. The other town keeps its delivery and waits for the missing half.
+Choose [**Marta & Tomás**](docs/first-drive-choice.jpg) to leave with Marta’s crew and a car of fence posts. The train pauses on gold when a survey hand waves beside the stakes. Compare the two photographs. The town you help first lends you a spare compartment for later pickups. The other town keeps its delivery and waits for the missing half.
 
 - Click the waving survey hand, click the red-tipped stakes or press **Space** at the wagon. Marta can mark the road to Red Bluff today.
 - Press **V** to [look down the line at Tomás](docs/first-drive-lookout.jpg). He needs the posts to finish Cottonwood’s corral. Click Tomás or press **Space** here to whistle for him. The crew passes the stakes and brakes at Stage road. Press **V** again before whistling to go back without choosing.
@@ -16,16 +16,18 @@ Choose [**Drive your first train**](docs/first-drive-choice.jpg) to leave with M
 
 Press **↑** to leave the stop, then **Space** at the depot for a $4 tip. Look for [Marta’s survey party](docs/first-drive-road.jpg) or [Tomás’s corral](docs/first-drive-corral.jpg) and press **5** to open Town. **Esc** hands the train to the crew at any time. Later drives slow down near gold and leave the timing to you.
 
+Or start with [**Marta & Mr. Bell**](docs/music-start.jpg). The sheet music rides with you. [Take the stakes](docs/music-choice.jpg) to give Red Bluff the spare bay, or press **V**, then **Space** to [pick up Mr. Bell](docs/music-lookout.jpg). The band opens [Silver Bend’s bandstand](docs/music-arrive.jpg) on day one and lends its passenger locals a second bay. Both starts leave the unserved town waiting for its other half.
+
 ### Day two    /    Compare roads
 
-After helping Marta or Tomás, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg) or [Cottonwood](docs/opening-roads-1.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.
+After helping Marta, Tomás or Mr. Bell, press **Shift+1** in Town projects before booking your second train. Press **M** to compare all six roads from [Red Bluff](docs/opening-roads-0.jpg), [Cottonwood](docs/opening-roads-1.jpg) or [Silver Bend](docs/music-roads.jpg). Trip counts include today. Gold circles mark the larger stage stops. Arrows show the direction of the express delivery.
 
 Pick **1–6** or click a map to [pin a road](docs/opening-pin-0.jpg). This marks the ticket for today without buying it. Choose the train marked ◆ and brake at the flag. After arrival, the [next ticket](docs/opening-next-0.jpg) follows your plan. Stop at both flags on each remaining trip. The pin survives a save. To change it, return to **Shift+1 → M** and pick another available road or press **X**. Building a project limits which roads remain possible.
 
-Both tickets finish the waiting order. Compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
+Both tickets finish the waiting order. With sheet music, [compare the corral with the fountain](docs/music-fork.jpg) if you picked up Mr. Bell, or with the Ortega home if you took the stakes. With fence posts, compare the [Ortega home](docs/express-compare-0.jpg) or [schoolhouse](docs/express-compare-1.jpg) with the bandstand. Choose **1** or **2** to drive. Press **2** aboard to have the crew brake at the flag.
 
-* **Bandstand** opens four road plans. Spend two more trips doubling a road or three linking all three towns. Both plans give extra seats on spring outings.
-* **Ortega home or schoolhouse** opens an express stage in one more trip. Press **Shift+1** again. Choose which local will pick up [Red Bluff iron](docs/express-routes-0.jpg) or [Cottonwood food](docs/express-routes-1.jpg). Stop at both flags to [earn the express](docs/express-earned-0.jpg). Use **V** then **Space** for a crew stop at each flag, with **↑** after the first pickup.
+* **Bandstand or corral** opens four road plans. Spend two more trips doubling a road or three linking all three towns. Both plans give extra seats on spring outings.
+* **Ortega home, schoolhouse or fountain** opens an express stage in one more trip. Press **Shift+1** again. Choose which local will pick up [Red Bluff iron](docs/express-routes-0.jpg), [Cottonwood food](docs/express-routes-1.jpg) or Silver Bend hands. Stop at both flags to [earn the express](docs/express-earned-0.jpg). Use **V** then **Space** for a crew stop at each flag, with **↑** after the first pickup.
 
 Finish an express, double road or triangle to bring a [stagecoach](docs/stop-wide.jpg) to the windmill beside the depot. Open [Town plans](docs/stop-plans.jpg) and press **V**. Press **1** or **Return** to see the [passengers](docs/stop-party-2.jpg) or the horses. Each occupied window stands for one group. A second workplace in the sending town fills [another express seat](docs/stop-party-0.jpg). Press **2** or **Esc** to return to Town plans.
 
