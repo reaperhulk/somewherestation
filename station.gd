@@ -69,6 +69,7 @@ const WaterWagon = preload("res://water_wagon.gd")
 var water_wagon: WaterWagon
 const TransferCar = preload("res://transfer_car.gd")
 var transfer_car: TransferCar
+var wagon_visit := preload("res://wagon_visit.gd").new()
 const MarketCar = preload("res://market_car.gd")
 var market_car: MarketCar
 const SpareCar = preload("res://spare_car.gd")
@@ -1251,6 +1252,7 @@ func stage_transfer(town: int,extra := [],supplier := -1,founders := false,trade
 		transfer_car = null
 	if town<0: return
 	transfer_car = TransferCar.new()
+	if founders: transfer_car.wagon_number = service.council.shift.ticket+1
 	transfer_car.trade = trade
 	transfer_car.stage = stage
 	transfer_car.stage_units = stage_units
@@ -1888,6 +1890,7 @@ func fit_colours():
 	colours.set_record(c)
 
 func refresh():
+	if wagon_visit.car: wagon_visit.clear()
 	if not moving:
 		fit_cisterns()
 		fit_stage_stop()
@@ -2349,6 +2352,14 @@ func _unhandled_input(event):
 				if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_ESCAPE]:
 					desk.sheet.get_node("StoreCounter").select([KEY_1,KEY_2,KEY_3,KEY_ESCAPE].find(event.keycode))
 				return
+			if wagon_visit.car and not desk.page:
+				if event.keycode==KEY_W:
+					wagon_visit.close = not wagon_visit.close
+					wagon_visit.show_load(self)
+					return
+				if event.keycode in [KEY_1,KEY_2,KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:
+					wagon_visit.action(desk,0 if event.keycode==KEY_1 else 2 if event.keycode==KEY_ESCAPE else 1)
+					return
 			if desk.page=="town_plans" and stage_stop and event.keycode==KEY_V and not event.is_command_or_control_pressed():
 				stage_stop.visit(self)
 				return
@@ -2687,7 +2698,7 @@ func _unhandled_input(event):
 		if desk.page=="wagon_deck" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.sheet.get_node("WagonBoard").key(event.keycode)
 			return
-		if desk.page=="founders_shift" and not event.alt_pressed:
+		if desk.page=="founders_shift" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			service.council.shift.key(desk,event.keycode)
 			return
 		if desk.page=="works_bids" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_P,KEY_ESCAPE,KEY_X,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
@@ -3467,7 +3478,7 @@ func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		if event.shift_pressed: wick_view()
 		else: clock_view()
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_W and not event.is_command_or_control_pressed():
 		if event.shift_pressed: tender_view(tender_mode and not underframe_view)
 		else: water_view()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Q:
@@ -4710,6 +4721,9 @@ func fit_drivers():
 const DEPOT_OBSTRUCTION := AABB(Vector3(-4.65,.30,2.2),Vector3(6.85,2.55,4.0))
 
 func update_view():
+	if wagon_visit.car and (moving or follow or distance>10. or not focus.is_equal_approx(wagon_visit.aim())):
+		wagon_visit.clear()
+		desk.update()
 	if stage_stop and stage_stop.watching and (moving or follow or distance>9. or not focus.is_equal_approx(stage_stop.aim())):
 		stage_stop.watching = false
 		stage_stop.fill.hide()
@@ -5123,6 +5137,7 @@ func _process(delta):
 	if mesa_line and mesa_line.trip>=0:
 		mesa_line.advance(self,delta)
 		return
+	if wagon_visit.car: wagon_visit.wave(self,delta)
 	if stage_stop and stage_stop.watching: stage_stop.greet(delta)
 	for stop in cisterns:
 		if stop and stop.clock>0.: stop.advance(delta)

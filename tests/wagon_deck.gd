@@ -146,6 +146,7 @@ func run():
 		var car = game.transfer_car
 		assert(car.star_supply==t and car.gold_load() in cab.wagon_button.tooltip_text)
 		var plain = preload("res://transfer_car.gd").new()
+		plain.wagon_number = car.wagon_number
 		plain.build(car.origin,0,car.manifest,car.source,-1,0,car.founders)
 		assert(plain.get_child_count()==car.get_child_count())
 		car.select_detail(5.,1000.)

@@ -133,6 +133,10 @@ Choose **1–8** or click a ticket. In a home preview, [check the draft](docs/wa
 
 Press **R** on the comparison to [preview store runs](docs/wagon-store.jpg). A ticket always reserves the ordinary route. To spend a supply and open the company store, load the wagon, then press **R** in the founders’ shift before driving the second train.
 
+Between works 2 and 9, press **W** in **Council → F** to visit the wagon at the depot. Press **1** to compare [iron](docs/founders-iron.jpg) and [crew](docs/founders-hands.jpg) in a Cottonwood guild, for example. **W** again zooms in on the [brass number plate](docs/founders-plate.jpg). Press **2** or **Return** to reserve the wagon, or **Esc** to leave without changes.
+
+Once loaded, **1** compares the regular route with an eligible [store delivery](docs/founders-divert.jpg). **2** saves the route. Opening the store costs one supply on delivery. The [preview](docs/founders-packed.jpg) includes your packing bonus and shows the founders’ share of the load. Other jobs can add freight when you depart. Press **W** while driving the delivery to [check the train](docs/founders-running.jpg).
+
 Run `godot --headless -s tests/first_wagon.gd -- --integration` to compare 384 forecasts with actual arrivals and test changes through a save and reload.
 
 Run `godot --headless -s tests/opening_pair.gd -- --integration` to check 96 combinations of home, first work, freight partner, second site and destination, including the projected supplies left after construction. The playthrough also tests a detour, switching plans, saving and resuming.

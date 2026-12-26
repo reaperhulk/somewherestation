@@ -334,7 +334,7 @@ func sync():
 	toggle.visible = available
 	toggle.text = ("Desk" if bay_button.visible else "Station desk") if enabled else "Town projects"
 	bay_button.get_parent().add_theme_constant_override("separation",5 if bay_button.visible else 10)
-	visible = enabled and available
+	visible = (enabled and available) or ui.game.wagon_visit.car!=null
 	ui.footer.visible = not visible
 	relief_button.visible = visible and not Flags.unfinished(s).is_empty()
 	build_now.hide()
@@ -342,6 +342,9 @@ func sync():
 	orders.hide()
 	if not visible: return
 	for b in [ui.first_button,ui.log_button,ui.books_button,ui.plan_button]: b.hide()
+	if ui.game.wagon_visit.car:
+		ui.game.wagon_visit.panel(self,ui)
+		return
 	if ui.game.stage_stop and ui.game.stage_stop.watching:
 		ui.game.stage_stop.panel(self,ui)
 		return
@@ -433,7 +436,8 @@ func yard(i: int):
 
 func choose(i: int):
 	if i>=keys.size() or ui.page!="" or not is_visible_in_tree(): return
-	if ui.game.stage_stop and ui.game.stage_stop.watching:
+	if ui.game.wagon_visit.car: ui.game.wagon_visit.action(ui,i)
+	elif ui.game.stage_stop and ui.game.stage_stop.watching:
 		if i==0: ui.game.stage_stop.visit(ui.game,not ui.game.stage_stop.close)
 		else: ui.game.stage_stop.leave(ui.game)
 	elif ui.s.celebrated: board.choose(ui,keys[i])

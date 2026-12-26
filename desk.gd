@@ -909,6 +909,11 @@ func close():
 	game.refresh()
 
 func open(which: String):
+	if game.wagon_visit.car:
+		game.wagon_visit.clear()
+		game.reset_view()
+		game.update_view()
+		update()
 	if which=="market_days" and page!=which: s.council.markets.testing = false
 	if page=="joint_service" and which!=page: chapter.board.joint.clear()
 	if s.council.dispatcher.banner: s.council.dispatcher.cancel()

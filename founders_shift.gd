@@ -56,8 +56,11 @@ func next(c) -> int:
 	return run(c,c.built,ticket)[step]
 
 func payload(c) -> Array:
-	var load := load_for(c,c.built,ticket)
-	if shop.cost(c): load[shop.goods(c,ticket)] -= 1
+	return ticket_load(c,ticket,shop.cost(c))
+
+func ticket_load(c,i: int,charge: bool) -> Array:
+	var load := load_for(c,c.built,i)
+	if charge: load[shop.goods(c,i)] -= 1
 	var prize := deck.reward()
 	if prize>=0: load[prize] += 2
 	return load
@@ -105,6 +108,7 @@ func select(ui,choice: int):
 
 func key(ui,code: int):
 	if code==KEY_ESCAPE: ui.open("council")
+	elif code==KEY_W: ui.game.wagon_visit.begin(ui)
 	elif code==KEY_D: drive(ui)
 	elif code==KEY_R: shop.toggle(ui)
 	elif code==KEY_P and step==1: ui.open("wagon_deck")
@@ -175,7 +179,11 @@ func page(ui):
 				ui.label(ui.sheet,after(c),17,ui.GREEN,true)
 				ui.button(ui.sheet,"D    Drive "+c.NAMES[line]+"    /    +"+c.quantities(c.yield_for(line)),drive.bind(ui),ui.RED)
 				if not step: ui.button(ui.sheet,"X    Cancel reservation",key.bind(ui,KEY_X),ui.INK)
-	ui.button(ui.sheet,"Esc    Back to council",ui.open.bind("council"),ui.INK)
+	var footer := HBoxContainer.new()
+	ui.sheet.add_child(footer)
+	if sites.size()>=2 and step<2 and not ui.s.done&3:
+		ui.button(footer,"W    "+("Inspect load" if step else "Compare wagons"),key.bind(ui,KEY_W),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(footer,"Esc    Back to council",ui.open.bind("council"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func drive(ui):
 	var line := next(ui.s.council)

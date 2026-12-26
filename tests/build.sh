@@ -66,6 +66,7 @@ run_suite founders_shift "Founders shift" -- --integration
 run_suite company_store "Company store" -- --integration
 run_suite store_counter "Store counter" -- --integration
 run_suite shift_car "Shift car" -- --integration
+run_suite wagon_visit "Wagon visit" -- --integration
 run_suite wagon_deck "Wagon deck" -- --integration
 run_suite peddler "Peddler" -- --integration
 run_suite trade_circuit "Trade circuit" -- --integration

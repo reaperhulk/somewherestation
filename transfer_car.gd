@@ -9,6 +9,7 @@ var stage_units := 0
 var origin := -1
 var supplier := -1
 var founders := []
+var wagon_number := 0
 var star_supply := -1
 var units := 0
 var manifest := [0,0,0]
@@ -214,6 +215,19 @@ func shift_name() -> String:
 # disappear together with the fine load when the train is far away.
 func shift_plate():
 	for side in [-1,1]:
+		if wagon_number:
+			var plate := Vector3(.71,.735,.588*side)
+			part(plate,Vector3(.291,.165,.014),BRASS)
+			part(plate+Vector3(0,0,.01*side),Vector3(.267,.141,.009),"102932")
+			for x in [-.106,.106]:
+				part(plate+Vector3(x,0,.017*side),Vector3(.013,.013,.006),BRASS)
+			# Mirror the stroke positions on the far side.
+			for k in 7:
+				if not preload("res://winter_loads.gd").DIGITS[wagon_number-1]&(1<<k): continue
+				var bar := k%3==0
+				var x: float = 0. if bar or wagon_number==1 else (-.032 if k%3==1 else .032)*side
+				var y := .05-k*.05/3. if bar else (.025 if k<3 else -.025)
+				part(plate+Vector3(x,y,.017*side),Vector3(.083,.018,.006) if bar else Vector3(.019,.051,.006),"fff3cd")
 		var p := Vector3(.71,1.037,.503*side)
 		var out: Vector3 = Vector3.BACK*side
 		part(p,Vector3(.62,.284,.028),BRASS)
