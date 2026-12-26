@@ -70,6 +70,7 @@ run_suite headgate Headgate -- --integration
 run_suite last_coach "Last coach" -- --integration
 run_suite market_days "Market days" -- --integration
 run_suite market_car "Market car" -- --integration
+run_suite market_brakes "Market brake" -- --integration
 run_suite relief "Relief coach" -- --integration
 run_suite coach_paint "Coach paint" -- --integration
 run_suite coach_plan "Coach plan" -- --integration

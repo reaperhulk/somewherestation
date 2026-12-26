@@ -18,6 +18,7 @@ var relay_panel
 var trial
 var pilot
 var pilot_line := -1
+var brake_test := -1
 var warrant := -1
 var express
 var part := -1
@@ -143,6 +144,10 @@ func begin(g):
 		relay_index = s.council.midnight.pending
 		relay_town = s.manifest[0]
 	pilot_line = s.council.first.pending
+	var market = s.council.markets
+	if market.testing and market.pending in range(3):
+		brake_test = market.pending
+		market.testing = false
 	part = s.council.iron.pending
 	if s.council.iron.fitted[0]==0: resistance *= 1.30
 	if s.council.iron.fitted[0]==1: thrust *= 1.25
@@ -308,11 +313,12 @@ func launch():
 		var mass: float = 1.06+.017*game.water_wagon.count if game.water_wagon else game.tail_car().weight()
 		thrust /= mass
 		resistance /= mass
+		if game.market_car: resistance *= game.market_car.braking()
 	winter_pair = selected==2 and planned>=3 and game.service.register.entries[0].train==council.LINES[planned] and winter.supplied.size()<3
 	yard_crew = winter_pair and council.yard.crew(council,planned)
 	winter_crew = winter_pair and council.winter_crew(planned)
 	var actual: int = council.LINES.find(game.service.register.entries[0].train)
-	if pilot_line>=0 and actual==pilot_line and not automatic:
+	if not automatic and ((pilot_line>=0 and actual==pilot_line) or (brake_test>=0 and actual==brake_test and game.market_car)):
 		pilot = preload("res://pilot_run.gd").new()
 		buttons.get_parent().add_child(pilot)
 		buttons.get_parent().move_child(pilot,1)

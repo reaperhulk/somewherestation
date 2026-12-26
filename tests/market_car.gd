@@ -14,6 +14,8 @@ func ride_market(line: int,delegate := false):
 	assert(wagon and game.tail_car()==wagon and not cab.junction)
 	assert(wagon.slots==(before if line>=3 else m.state.slice(1)))
 	assert(is_equal_approx(cab.thrust,1.65/wagon.weight()))
+	var base: float = cab.resistance*wagon.weight()/wagon.braking()
+	assert(wagon.brake_percent==m.boost(wagon.slots))
 	var reward: int = wagon.reward
 	case_key(KEY_W)
 	assert(cab.watching_wagon)
@@ -34,9 +36,11 @@ func ride_market(line: int,delegate := false):
 			changed = true
 			var back = game.market_car
 			assert(back.slots==m.state.slice(1))
-			if game.driver: assert(is_equal_approx(cab.thrust,1.65/back.weight()))
+			if game.driver:
+				assert(is_equal_approx(cab.thrust,1.65/back.weight()))
+				assert(is_equal_approx(cab.resistance,base*back.braking()/back.weight()))
 			if line==3:
-				assert(back.band==2 and back.slots==[0,2,2])
+				assert(back.band==2 and back.slots==[0,2,m.supplier])
 				if cab.booking.paused: case_key(KEY_ESCAPE)
 				await capture("market-return")
 	assert(not game.moving and not game.driver and changed==(line>=3))

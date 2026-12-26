@@ -4,6 +4,7 @@ const TITLES := ["Marta’s trestles","Inés’s apple crates","Mr. Bell’s wat
 const RULES := ["Coast across both spans. Power between them.","Keep 3–5½ yd/s across the blue band.","Whistle once inside each blue band."]
 var workshop := -1
 var route := -1
+var market := false
 var start := 0.
 var span := 0.
 var progress := 0.
@@ -17,9 +18,17 @@ func begin(cab):
 	var first = cab.game.service.council.first
 	workshop = cab.game.service.council.built[0]
 	route = first.target
+	market = cab.brake_test>=0
+	if market:
+		workshop = cab.game.service.council.markets.supplier
+		route = cab.brake_test
 	start = cab.metres
 	span = maxf(1.,cab.target-start-14.)
 	bands = [[Vector2(.27,.41),Vector2(.69,.84)],[Vector2(.35,.8)],[Vector2(.16,.33),Vector2(.43,.60),Vector2(.7,.87)]][workshop]
+	if market:
+		bands = bands.duplicate()
+		for i in bands.size():
+			bands[i] += Vector2.ONE*.04*(route-1)
 	custom_minimum_size.y = 51
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if workshop==2:
@@ -73,7 +82,7 @@ func display(cab,aim: float):
 	cab.offset_top = -208 if active() else -159
 	if call_button: call_button.visible = active()
 	if active():
-		cab.label.text = TITLES[workshop]+"    /    "+prompt(cab)
+		cab.label.text = ("Brake test    /    " if market else TITLES[workshop]+"    /    ")+prompt(cab)
 		cab.report.text = "%.1f yd/s    •    %d / %d"%[cab.speed,cleared,bands.size()]
 	elif aim>4. and (cab.speed>0. or cab.lever==cab.Lever.POWER):
 		cab.label.text = "Trial missed    /    Brake for the fare" if missed else "Brake on gold at "+cab.destination+" to earn the route bonus"
@@ -82,6 +91,13 @@ func award(cab) -> String:
 	if missed or active(): return ""
 	var s = cab.game.service
 	var c = s.council
+	if market:
+		var m = c.markets
+		if m.brakes&(1<<route): return ""
+		m.brakes |= 1<<route
+		var earned: String = "Brake test passed    /    +10% with "+m.GOODS[route].to_lower()+" aboard"
+		s.register.entries[0].notes.append(earned)
+		return earned
 	if not c.first.active(c) or c.first.target!=route or c.first.qualified(route): return ""
 	c.first.seals |= 1<<route
 	var note: String = TITLES[workshop]+"    •    "+c.NAMES[route]+"    /    "+c.first.reward(c)

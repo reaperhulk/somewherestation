@@ -3,6 +3,11 @@ extends "res://flatcar.gd"
 const GOODS := ["Tin","Fruit","Cloth"]
 const MASS := [.036,.023,.012]
 var slots := []
+var brake_percent := 0
+
+func braking() -> float:
+	return 1.+brake_percent*.01
+
 var band := -1
 var reward := 0
 var returning
@@ -15,7 +20,7 @@ func weight() -> float:
 	return mass
 
 func title() -> String:
-	return "%d / 5 crates"%count if count else "Empty wagon"
+	return "%d / 5 crates"%count+("  •  Brake +%d%%"%brake_percent if brake_percent else "") if count else "Empty wagon"
 
 func waybill() -> String:
 	var cargo := []
@@ -37,10 +42,12 @@ func book(m,day: int,line: int,before: Array):
 		returning.build(m.supplier,[] if final else m.state.slice(1),not final)
 		var bill: int = m.BILLS[day][line-3]
 		reward = bill/10+bill%10
+		returning.brake_percent = m.boost(returning.slots)
 		returning.reward = reward
 		returning.order = order
 		add_child(returning)
 		returning.hide()
+	brake_percent = m.boost(slots)
 
 func bay(i: int) -> Vector3:
 	return Vector3(-1.214+.5*i,.87,0)

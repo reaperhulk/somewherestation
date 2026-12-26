@@ -22,6 +22,16 @@ const LETTERS := [
 ]
 # Each pair of digits gives the loads from the two stops, in town order.
 const BILLS := [[12,11,21],[21,31,12],[13,22,13],[31,13,31],[22,31,13],[31,22,22]]
+const TESTS := ["Coast across trestles","Keep fruit steady","Whistle for watchmen"]
+var brakes := 0
+var testing := false
+
+func boost(goods: Array) -> int:
+	var percent := 0
+	for i in 3:
+		if brakes&(1<<i) and i in goods: percent += 10
+	return percent
+
 var supplier := -1
 var best := [0,0,0,0,0,0]
 var job := -1
@@ -63,6 +73,8 @@ func send(ui,line: int):
 	if pending>=0 or ui.s.done&3 or job<0 or not available(ui.s.council): return
 	if plan and line!=plan.front(): return
 	if not step(job,supplier,state,line): return
+	if ui.page!="market_days": testing = false
+	if testing and (line>=3 or brakes&(1<<line)): return
 	pending = line
 	ui.chapter.board.choose(ui,line)
 	if not ui.game.driver: pending = -1
@@ -121,16 +133,17 @@ func search(day: int,source: int,start: Array) -> Array:
 	return [-1,-1]
 
 func pack() -> Array:
-	return [supplier,best,job,state,runs,last,gift,plan,direct]
+	return [supplier,best,job,state,runs,last,gift,plan,direct,brakes]
 
 func restore(c,data):
-	if 0 in c.coach.best or not data is Array or data.size() not in [6,7,8,9]: return
+	if 0 in c.coach.best or not data is Array or data.size() not in [6,7,8,9,10]: return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=6: return
-	prepare(c,data.size()==9 and data[8] is int and data[8] in range(3) and c.built.count(data[8])==6)
+	prepare(c,data.size()>=9 and data[8] is int and data[8] in range(3) and c.built.count(data[8])==6)
 	for i in 6:
 		var n = data[1][i]
 		if not n is int or n<0 or (n and n<targets[data[0]][i]): return
 	supplier = data[0]
+	if data.size()==10 and data[9] is int and data[9] in range(8): brakes = data[9]
 	best = data[1].duplicate()
 	if data[5] is int and data[5] in range(6) and best[data[5]]: last = data[5]
 	if not data[2] is int or data[2] not in range(6): return
@@ -147,6 +160,7 @@ func restore(c,data):
 		editing = true
 
 func begin(index: int):
+	testing = false
 	job = index
 	plan = []
 	editing = false
@@ -209,7 +223,11 @@ func key(ui,code: int):
 		g.pitch = .59
 		g.distance = 4.86*maxf(1.,1.68/g.get_viewport().get_visible_rect().size.aspect())
 		g.update_view()
+	elif code==KEY_G and not editing and brakes!=7:
+		testing = not testing
+		ui.open("market_days")
 	elif code==KEY_P and not plan:
+		testing = false
 		editing = not editing
 		hint = -1
 		ui.open("market_days")
@@ -218,6 +236,8 @@ func key(ui,code: int):
 	elif editing and plan and code==KEY_D: send(ui,plan.front())
 	elif editing and plan and code in [KEY_Z,KEY_X]:
 		revise(ui,0 if code==KEY_X else plan.size()-1)
+	elif testing:
+		if line in range(3): send(ui,line)
 	elif code==KEY_H or line in range(6):
 		var at := forecast(plan)
 		if at[0]==7 or plan.size()>=LIMIT: return
@@ -260,7 +280,7 @@ func page(ui):
 				ui.label(grid,str(total),17,PAINT[i],true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			for i in 3:
 				var pickup := "1 crate" if sizes[i]==1 else "%d crates"%sizes[i]
-				ui.button(ui.sheet,"%d    Settle in %s    /    Free %s    •    %s per local"%[i+1,c.NAMES[i],GOODS[i].to_lower(),pickup],choose.bind(ui,i),PAINT[i])
+				ui.button(ui.sheet,"%d    Settle in %s    /    Free %s    •    %s per local    /    %s"%[i+1,c.NAMES[i],GOODS[i].to_lower(),pickup,TESTS[i]],choose.bind(ui,i),PAINT[i])
 		elif job<0:
 			ui.copy(LETTERS[last] if last>=0 else "Load five crates at most. Fill all three orders each day. Take the markets in any order.")
 			ui.label(ui.sheet,"Free "+GOODS[supplier].to_lower()+" after deliveries    •    Freight +$%d at "%(6-best.count(0))+c.NAMES[supplier],17,ui.RED,true)
@@ -307,7 +327,9 @@ func board(ui,c):
 		tickets(ui,c,rack)
 	else:
 		ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d    •    Free %s after delivery"%[runs,left,targets[supplier][job],GOODS[supplier].to_lower()],17,ui.RED,true)
-		ui.copy("Locals load on the right. Overflow pushes the oldest crates off the left. Through trains take the oldest matching crates for one order. Deliver all three in any order.")
+		if testing:
+			ui.copy(TESTS[supplier]+". Choose a local, clear the blue bands and brake on gold. Earn 10% more braking power whenever that cargo rides aboard. The load arrives either way.")
+		else: ui.copy("Locals load on the right. Overflow pushes the oldest crates off the left. Through trains take the oldest matching crates for one order. Deliver all three in any order.")
 	if direct>=0 and not done and not full: ui.label(ui.sheet,direct_note(c),16,ui.RED,true)
 	rack.setup(ui,c,at)
 	if full or done:
@@ -333,7 +355,8 @@ func board(ui,c):
 				title += "\nLoad %d "%sizes[i]+GOODS[i]+("  /  Lose %d"%lost if lost else "")
 			var b = ui.button(row,title,key.bind(ui,KEY_1+line),ui.RED if hint==line else (ui.INK if group else PAINT[i]))
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.disabled = not after
+			b.disabled = not after or (testing and (group>0 or bool(brakes&(1<<line))))
+			if not group and brakes&(1<<line): b.text += "  ✓"
 			if hint==line: b.name = "MarketHint"
 			if after:
 				b.mouse_entered.connect(rack.preview.bind(line))
@@ -344,7 +367,11 @@ func board(ui,c):
 				if covers(job,at,line): b.tooltip_text += "\n"+direct_note(c)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
-	if not plan:
+	if not editing and brakes==7:
+		ui.label(tools,"Brakes +%d%%"%boost(state.slice(1)),16,ui.GREEN,true)
+	if not editing and brakes!=7:
+		ui.button(tools,"G    Cancel test" if testing else "G    Brake tests",key.bind(ui,KEY_G),ui.RED)
+	if not plan and not testing:
 		ui.button(tools,"P    Direct drive" if editing else "P    Plan day",key.bind(ui,KEY_P),ui.GREEN)
 		if ui.game.market_car: ui.button(tools,"W    Inspect wagon",key.bind(ui,KEY_W),ui.GREEN)
 	if editing:
@@ -356,6 +383,8 @@ func board(ui,c):
 			drive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if done or full: drive.name = "MarketHint"
 			if done: ui.button(tools,"C    Crew 3×",key.bind(ui,KEY_C),ui.GREEN)
+	elif testing:
+		ui.label(tools,"10%% per ✓ cargo aboard    /    +%d%% now"%boost(state.slice(1)),16,ui.GREEN,true)
 	else:
 		ui.button(tools,"H    Suggest a train" if hint<0 else "H    Try "+c.NAMES[hint]+" next",key.bind(ui,KEY_H),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 

@@ -319,7 +319,7 @@ The [book](docs/sunday-book.jpg) shows a star for each gold project, evening and
 
 ### Market days
 
-After all six Last Coach evenings, open **Market days** at the depot or [in Council](docs/market-council.jpg). Pick a [permanent warehouse](docs/market-warehouse.jpg). It sends back one free crate of its own goods after each of the first two deliveries of a day. Compare the shortest schedules for each market before you commit. A town with only one workshop can make a good warehouse because it gives you the goods that take the most trips to collect.
+After all six Last Coach evenings, open **Market days** at the depot or [in Council](docs/market-council.jpg). Pick a [permanent warehouse](docs/brake-warehouse.jpg). It sends back one free crate of its own goods after each of the first two deliveries of a day. Compare the shortest schedules for each market before you commit. A town with only one workshop can make a good warehouse because it gives you the goods that take the most trips to collect.
 
 * **1–3** [send locals](docs/market-board.jpg) to collect tin from Red Bluff, fruit from Cottonwood or cloth from Silver Bend. Each pickup brings one crate, two with at least two works or three with at least five. A larger pickup can push out something you need.
 * **4–6** run a through train to [fill an order](docs/market-order.jpg). The wagon gives up the oldest matching crates. Fill all three orders in any sequence. The first two return trips add a warehouse crate marked in gold.
@@ -327,6 +327,14 @@ After all six Last Coach evenings, open **Market days** at the depot or [in Coun
 * Press **P** to [plan a day](docs/market-tickets.jpg). Add up to 18 trains with **1–6**. The upper wagon shows the planned load and the lower one previews the next trip. **H** suggests a train from the end of your draft. Click a ticket to undo from there, **Z** to undo one or **X** to clear the draft.
 * **D** drives the first ticket. Once your plan [fills all three orders](docs/market-solved.jpg), **C** sends the [crew at 3× speed](docs/market-crew.jpg). **Esc** stops them after the current train. Your save keeps the remaining tickets. You decide when to start the crew again.
 * Return to the railway to keep a day in progress. Choose **Leave day and clear load** to discard that day’s load and try another. [Finish each market](docs/market-finale.jpg) for a letter and a permanent $1 freight premium from your supplier, up to $6. Repeat a day for gold without losing the premium.
+
+In direct drive, press **G** for [brake tests](docs/brake-offer.jpg) and choose a pickup with **1–3**. Your warehouse sets the test for all three routes. The blue bands sit a little farther down the track on each successive route.
+
+* [Red Bluff](docs/brake-drive-0.jpg) asks you to coast across two spans with **→** and use power **↑** between them.
+* [Cottonwood](docs/brake-drive-1.jpg) asks you to hold 3–5½ yards per second through the blue band.
+* [Silver Bend](docs/brake-drive-2.jpg) asks for a whistle **X** inside each of three bands.
+
+Brake on gold to earn a permanent check mark for the cargo you collected. Each distinct checked cargo aboard adds 10% braking power on market runs. Two crates of tin still count once. Deliver tin and take fruit in exchange and the brakes adjust to your new load at the platform. A missed test still earns the pickup. Try again the next time that local can change the load.
 
 Finish your first market to find a [toy railway](docs/toy-first.jpg) above the waterwheel. The warehouse town paints the engine. Each market fills one wagon, and a gold run adds a brass star. The [completed train](docs/toy-all.jpg) stays in the [station garden](docs/toy-garden.jpg) when you replay a day.
 
