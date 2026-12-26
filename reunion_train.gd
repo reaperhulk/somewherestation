@@ -104,10 +104,11 @@ func routes(t,pos: Array,cache: Dictionary,loads := false) -> Dictionary:
 	cache[pos] = result
 	return result
 
-func best(required: int,most: bool,town := -1) -> Array:
+func best(required: int,most: bool,town := -1,coverage := {},wanted := 0) -> Array:
 	var score := 10000
 	var choice := []
 	for bits in paths:
+		if wanted and (coverage[bits]&wanted)!=wanted: continue
 		var all: int = bits|prefix
 		if (all&required)!=required: continue
 		var value: int = paths[bits].size()*(1 if most else 10)-count(all)*(19 if most else 1)

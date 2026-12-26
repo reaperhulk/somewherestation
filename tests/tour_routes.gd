@@ -40,6 +40,7 @@ func run():
 	if not render:
 		survey()
 		cargo_survey()
+		cargo_survey(true)
 	game = preload("res://station.tscn").instantiate()
 	game.service = opening()
 	root.add_child(game)
@@ -90,6 +91,40 @@ func run():
 	ui.close()
 	while not c.finished(): dispatch(s,t.plan.front())
 	assert(t.post==mask)
+	# A Cottonwood order goes to Red Bluff instead of the first town.
+	# Its through coach can meet either town’s loaders, but not both.
+	s.council = c.get_script().new()
+	c = s.council
+	c.home = 0
+	c.built = [2,1,0,1,1,0,1,1,0]
+	trade_links(c,1)
+	game.build_shop(4)
+	game.refresh()
+	ui.open("council")
+	case_key(KEY_B)
+	var mixed = ui.chapter.board.loads
+	assert(mixed.pick[0].size()==11)
+	await capture("winter-options")
+	case_key(KEY_R)
+	case_key(KEY_S)
+	assert(mixed.wanted==5 and mixed.pick[0].size()==13 and mixed.target==7)
+	case_key(KEY_O)
+	case_key(KEY_3)
+	assert(mixed.wanted==5 and mixed.pins==0)
+	await capture("winter-towns")
+	assert(ui.sheet.get_parent().size.x<=1280 and ui.sheet.get_parent().size.y<=720)
+	case_key(KEY_R)
+	case_key(KEY_O)
+	assert(mixed.wanted==6 and mixed.crews[mixed.target]==2)
+	case_key(KEY_X)
+	assert(mixed.wanted==0 and mixed.pick[0].size()==11)
+	case_key(KEY_R)
+	case_key(KEY_S)
+	case_key(KEY_ENTER)
+	assert(c.tour.plan.size()==13 and not c.tour.freight_stars)
+	case_key(KEY_B)
+	assert(mixed.booked==5 and not mixed.wanted and not mixed.earned)
+	ui.close()
 	s.council = c.get_script().new()
 	c = s.council
 	c.home = 0
@@ -232,10 +267,12 @@ func run():
 	print("Tour routes tests passed")
 	quit()
 
-func cargo_survey():
+func cargo_survey(mixed := false):
 	var tradeoffs := 0
 	var inspected := 0
 	var varied := 0
+	var detours := 0
+	var pairs := 0
 	var planner = preload("res://tour_loads.gd").new()
 	for home in 3:
 		for path in 64:
@@ -244,12 +281,13 @@ func cargo_survey():
 			for i in 6:
 				c.built.append((home+1+((path>>i)&1))%3)
 				if i%2: c.built.append(home)
-			trade_links(c)
+			if mixed: trade_links(c,1 if c.built[0]!=c.built[1] else 2)
+			else: trade_links(c)
 			var t = c.tour
 			for charter in [false,true]:
 				t.select_schedule(charter)
 				var solver = planner.solver
-				solver.paths = solver.routes(t,[0,0],{},true)
+				planner.prepare(t)
 				var shortest: Array = solver.best(0,false)
 				assert(shortest[0].size()==t.remaining([0,0]))
 				var most: Array = solver.best(0,true)
@@ -273,24 +311,39 @@ func cargo_survey():
 							loaders |= 1<<(c.orders.sent[origin][rank] if c.orders.returns[origin]&(1<<rank) else origin)
 						pos = t.advance(pos,line)
 					assert(t.loading_stops(stars)==loaders)
-					reach[loaders] = true
+					assert(planner.coverage[mask]==loaders)
+					reach[loaders] = mini(reach.get(loaders,100),solver.paths[mask].size())
 					assert(found==mask and pos==[9,9])
 					assert(solver.count(found)<=solver.count(most[1]))
 					inspected += 1
 				if reach.size()>1: varied += 1
+				for wanted in range(1,8):
+					var best := 100
+					for stops in reach:
+						if (stops&wanted)==wanted: best = mini(best,reach[stops])
+					var offer: Array = planner.route(0,wanted,false)
+					assert(offer.is_empty()==(best==100))
+					if not offer: continue
+					assert(offer[0].size()==best and planner.coverage[offer[1]]&wanted==wanted)
+					if best>shortest[0].size():
+						detours += 1
+					if solver.count(wanted)>1: pairs += 1
+	print("Winter detours ",detours," multi-town routes ",pairs)
 	print("Schedules with a choice of winter loading stops ",varied)
-	assert(varied>0)
+	assert(varied>0 and detours>0)
+	if mixed: assert(pairs>0)
 	print("Freight plans ",inspected," schedules trading speed for more meetings ",tradeoffs)
 	assert(tradeoffs>0)
 
-func trade_links(c):
+func trade_links(c,divert := -1):
 	var first: int = c.built[0]
 	c.first.seals = 7^(1<<first)
 	var t = c.tour
 	for i in 8:
 		var town: int = c.built[i]
 		var other: int = first if town!=first else (first+1+i%2)%3
-		if i%3==0: c.orders.returns[town] |= 1<<t.linked[town]
+		if i==divert: other = 3-town-first
+		elif divert<0 and i%3==0: c.orders.returns[town] |= 1<<t.linked[town]
 		c.orders.sent[town].append(other)
 		t.linked[town] += 1
 	c.yard.host = first

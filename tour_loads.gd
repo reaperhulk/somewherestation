@@ -8,15 +8,45 @@ var most := false
 var pick := []
 var target := -1
 var boarding_steps := {}
+const TOWN_KEYS := [KEY_R,KEY_O,KEY_S]
+var wanted := 0
+var earned := 0
+var booked := 0
+var crews := []
+var coverage := {}
+
+# A guest crew may be from the receiving town. Index by the shared
+# stop of the two trains, independently of the order of the freight strip.
+func prepare(t):
+	wanted = 0
+	earned = t.loading_stops(t.freight_stars)
+	booked = 0
+	crews.clear()
+	coverage.clear()
+	for call in t.queues[1]:
+		var line: int = t.meeting_line(call)
+		crews.append(t.calls[call[0]]&t.calls[line] if line>=0 else 0)
+	start = t.cursor
+	for line in t.plan:
+		if t.star_at(start,line): booked |= crews[start[1]]
+		start = t.advance(start,line)
+	solver.paths = solver.routes(t,start,{},true)
+	for mask in solver.paths:
+		var stops := earned|booked
+		for i in 9:
+			if mask&(1<<i): stops |= crews[i]
+		coverage[mask] = stops
+
+func route(required: int,towns: int,maximize: bool) -> Array:
+	return solver.best(required,maximize,-1,coverage,towns)
 
 func begin(ui,index := -1):
 	var t = ui.s.council.tour
 	if not t.meetings: return
-	start = t.replay(t.runs+t.plan)
+	prepare(t)
 	target = index
 	pins = 0
 	most = false
-	solver.paths = solver.routes(t,start,{},true)
 	if index>=start[1] and index<9 and solver.best(1<<index,false): pins = 1<<index
 	ui.open("tour_loads")
 
@@ -42,16 +72,28 @@ func key(ui,code: int):
 		ui.open("council")
 		return
 	if code==KEY_X:
+		wanted = 0
 		pins = 0
 		target = -1
 	elif code==KEY_H: most = not most
+	elif code in TOWN_KEYS:
+		var town_bit := 1<<TOWN_KEYS.find(code)
+		if (earned|booked)&town_bit or not route(pins,wanted^town_bit,most): return
+		wanted ^= town_bit
+		target = -1
+		if wanted&town_bit:
+			var match_route := route(pins,wanted,most)
+			for i in 9:
+				if crews[i]==town_bit and match_route[1]&(1<<i):
+					target = i
+					break
 	elif code-KEY_1 in range(9):
 		var bit := 1<<(code-KEY_1)
 		if code-KEY_1<start[1]:
 			if not boarding_steps.has(code-KEY_1): return
 			target = code-KEY_1
 		else:
-			if not solver.best(pins^bit,false): return
+			if not route(pins^bit,wanted,most): return
 			pins ^= bit
 			target = code-KEY_1 if pins&bit else -1
 	else: return
@@ -60,17 +102,15 @@ func key(ui,code: int):
 func page(ui):
 	var c = ui.s.council
 	var t = c.tour
-	pick = solver.best(pins,most)
+	pick = route(pins,wanted,most)
 	var trains: Array = t.plan+pick[0]
 	boarding_steps.clear()
 	var boarding := {}
 	var post: int = t.post
-	var stars: int = t.freight_stars
 	var pos: Array = t.cursor
 	for step in trains.size():
 		var line: int = trains[step]
 		if t.meeting(pos) and t.next(pos,0)==line:
-			stars |= t.star_at(pos,line)
 			boarding_steps[pos[1]] = t.runs.size()+step
 			boarding[pos[1]] = "#%d    •    %s"%[t.runs.size()+step+1,t.load_name(0,pos[0])]
 		post |= t.connection(pos,line)
@@ -87,7 +127,26 @@ func page(ui):
 	var seats: int = t.reunions.earned|t.reunions.matches(t,t.cursor,trains)
 	ui.sheet.add_theme_constant_override("separation",6)
 	ui.heading("Loading crews    /    "+("Charter" if t.charter else "Closing tour"))
-	ui.copy("Pin freight to meet a coach. D saves the plan and sends the crew ahead until you board. Esc stops the crew after the current trip.")
+	ui.copy("Pin a shipment or choose where you want winter help. D sends the crew ahead until you board. Esc stops after the current trip.").custom_minimum_size.x = 924
+	var towns := HBoxContainer.new()
+	ui.sheet.add_child(towns)
+	ui.label(towns,"One winter pull    ",17,ui.INK,true)
+	for town in 3:
+		var bit := 1<<town
+		var offer := route(pins,wanted|bit,most)
+		var text: String = ["R","O","S"][town]+"    "+c.NAMES[town]+"    /    "
+		if earned&bit: text += "Earned"
+		elif booked&bit: text += "Booked"
+		elif wanted&bit: text += "Pinned"
+		elif not offer: text += "Conflict" if route(0,bit,false) else "Unavailable"
+		elif coverage[pick[1]]&bit: text += "On route"
+		else:
+			var delta: int = offer[0].size()-pick[0].size()
+			text += "Same length" if not delta else "%+d train"%delta if absi(delta)==1 else "%+d trains"%delta
+		var btn = ui.button(towns,text,key.bind(ui,TOWN_KEYS[town]),ui.RED if wanted&bit else ui.GREEN if coverage[pick[1]]&bit else ui.INK)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.disabled = bool((earned|booked)&bit) or not offer
+		btn.tooltip_text = "One free wagon pull per delivery, shared across the towns you unlock. Pin several towns to keep your options open."
 	var grid := GridContainer.new()
 	grid.columns = 3
 	ui.sheet.add_child(grid)
@@ -105,7 +164,7 @@ func page(ui):
 			note = boarding.get(i,"In plan")
 			possible = boarding.has(i)
 		elif line>=0:
-			var offer := solver.best(pins|bit,false)
+			var offer := route(pins|bit,wanted,most)
 			possible = not offer.is_empty()
 			if boarding.has(i): note = boarding[i]
 			elif not possible: note = "Conflicts with pins" if solver.best(bit,false) else "Out of reach"
@@ -125,7 +184,7 @@ func page(ui):
 	elif t.plan and not extra: cost = "Shortest finish"
 	ui.label(ui.sheet,"%d trains    •    %s    •    +$%d per %s booking    •    Crew meetings ahead  %d"%[total,cost,fare,c.NAMES[t.route(c)] if t.charter else "regular",boarding.size()],18,ui.GREEN,true)
 	var perks := "Spring seats  %d of 9    •    Mail  %s"%[solver.count(seats),t.post_names(post) if post else "none"]
-	if stars: perks += "    •    ★ One winter pull at "+c.winter.stop_names(c,t.loading_stops(stars))
+	if coverage[pick[1]]: perks += "    •    ★ Winter crew at "+c.winter.stop_names(c,coverage[pick[1]])
 	ui.label(ui.sheet,perks,16,ui.INK)
 	if boarding.has(target):
 		var crew = c.dispatcher

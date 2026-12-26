@@ -1042,6 +1042,10 @@ When a coach can still meet a shipment, **Return** on its painted sign opens the
 
 **Bring the crew back in winter.** A starred crew lends one extra [switch engine pull](docs/crew-pull.jpg) per winter delivery. The crew from the shipping town helps at home. If you invited the receiving crew to load the shipment, the pull works at their siding instead. Collect crews from several towns to choose where to spend the one pull. The loading planner previews the eligible towns as you pin shipments.
 
+**Plan for a town.** Press **B** on the closing tour board, then **R** for Red Bluff, **O** for Cottonwood or **S** for Silver Bend. Pin any combination the timetable allows. Each town button shows the change from the current plan. Number keys keep specific shipments on board. **X** clears both kinds of pins. **Return** books the plan and the crew earns its star when the train runs.
+
+In [this eleven-train plan](docs/winter-options.jpg), Cottonwood and Silver Bend crews share trains. [Choosing Red Bluff and Silver Bend](docs/winter-towns.jpg) takes thirteen departures. The packers now ride with the forge tongs, the ice cutters join the work gloves, and the regular fare bonus falls from $7 to $5. Cottonwood cannot join that combination.
+
 On the winter board, **W** opens the switch engine. Pick a wagon and press **Return** to bring it to the front without sending a train or spending a day. **A** on the winter board compares all crews together. The timetable labels the loading crew’s move with a star. In the example, bringing the posts forward in Silver Bend cuts five moves to four.
 
 **Ride a particular shipment.** Select its number on the freight planner. The **D** button shows the departure number, cargo and coach. Press **D** to save the timetable and [send the crew ahead](docs/meet-running.jpg) at 3× speed. The crew runs each intervening service and hands over on the chosen train. [The coach opens](docs/meet-boarded.jpg) with the train paused. Press **3** to hear the reply and **P** to drive.
