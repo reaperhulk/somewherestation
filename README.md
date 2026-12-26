@@ -34,6 +34,10 @@ Your partner supplies a permanent [winter switching crew](#winter-freight) on it
 
 Complete two projects in a town to qualify it. [Choose home](docs/early-homes.jpg) lets you rehearse each railway before making a permanent choice. You can wait for a second town to qualify. A freight partner can be your home or a different town.
 
+Try [Red Bluff’s steel trains](docs/morning-0.jpg), [Cottonwood’s fruit runs](docs/morning-1.jpg) or [Silver Bend’s traveling company](docs/morning-2.jpg). Click **First project** to change the works you want to supply. Add up to six departures with **1–6**. **H** looks for the shortest way to stock the project and visit every town for the lamps. It uses the platforms and freight partner you have today. If you can’t finish both jobs yet, it gets as close as it can. **Z** undoes a ticket and **X** clears the list.
+
+Before you commit, **T** switches between today and the timetable after the night train, clearing the trial tickets. Confirming a home saves the plan for the timetable on screen. With a plan for today, [**1** drives the next train](docs/morning-next.jpg) and [**2** reviews the remaining tickets](docs/morning-edit.jpg) at the depot. **P** in **Home trains** lets you make a fresh plan as platforms open. Taking a different route or changing the first project clears the remaining tickets. You keep the supplies you’ve earned.
+
 Before installing the station lamps, open **Home trains** to plan your first works. Keys **1–6** book and drive a train. Each ticket shows which supplies you’ll bring home, any new lamps and the number of project stamps you can earn. Hover to see the passengers and freight. Routes open with the store at Red Bluff, the schoolhouse at Cottonwood and the bandstand at Silver Bend.
 
 | Home | Try this before installing the lamps |

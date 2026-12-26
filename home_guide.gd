@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Early = preload("res://early_services.gd")
+var today := false
 const PHOTOS := ["iron","cotton","stage"]
 const CROPS := [Rect2(52,20,480,225),Rect2(125,108,322,151),Rect2(73,5,464,217)]
 const SPECIAL := [
@@ -37,10 +39,27 @@ func compare(ui):
 
 func open(ui,i: int):
 	town = i
+	today = ui.s.level<4 and not ui.s.celebrated
 	sites.clear()
 	target = (town+1)%3
 	route.clear()
 	ui.open("home_preview")
+
+func replan(ui):
+	var c = ui.s.council
+	if not Early.active(ui.s): return
+	today = true
+	town = c.home
+	target = c.goal()
+	route = c.morning.duplicate()
+	ui.open("home_preview")
+
+func keep(ui):
+	var c = ui.s.council
+	if not Early.active(ui.s) or town!=c.home or target!=c.goal(): return
+	c.morning = route.duplicate()
+	ui.game.store_progress()
+	ui.close()
 
 func back(ui):
 	route.clear()
@@ -51,36 +70,92 @@ func confirm(ui):
 	if ui.page!="home_preview" or not c.found(ui.s,town): return
 	c.focus = target
 	c.sites = sites.duplicate()
-	c.opening = route.duplicate()
+	if today: c.morning = route.duplicate()
+	else: c.opening = route.duplicate()
 	ui.close()
 	ui.game.store_progress()
 
 func edit(ui,key: int):
 	match key:
 		KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6:
+			if today and Early.platform(ui.s,key-KEY_1,town): return
 			if route.size()<6: route.append(key-KEY_1)
+		KEY_T:
+			if ui.s.level>=4 or ui.s.council.home>=0: return
+			today = not today
+			route.clear()
 		KEY_Z:
 			if route: route.pop_back()
 		KEY_X: route.clear()
 		KEY_H:
+			if today:
+				route = suggest(ui.s)
+				ui.open("home_preview")
+				return
 			match town:
 				0: route = [0,5,target]
 				1: route = [1,4]
 				2: route = [2,0,1]
 		KEY_TAB:
+			if ui.s.council.home>=0: return
 			target = 3-town-target
 			if sites: sites[0] = target
 	ui.open("home_preview")
 
 # Preview through the council's actual arrival rules on a separate railway.
-func rehearsal(s):
+func trial(s):
 	var c = s.council.get_script().new()
 	c.home = town
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
 	c.focus = target
-	for line in route: c.arrive(s,c.LINES[line],[])
+	if s.council.home==town:
+		c.stock = s.council.stock.duplicate()
+		c.charge = s.council.charge
 	return c
+
+func rehearsal(s):
+	var c = trial(s)
+	for line in route: c.arrive(s,c.LINES[line],[],today)
+	return c
+
+func lamps(s) -> int:
+	var mask: int = s.lamp_mask()
+	for line in route: mask |= s.council.MASK[line]
+	return mask
+
+# Ignore stock beyond the bill. Only cargo, the home bonus, partner
+# loading and lamps can change the usefulness of the next departure.
+func suggest(s) -> Array:
+	var c = trial(s)
+	var lines := []
+	for line in [Early.SPECIAL[town],0,1,2,3,4,5]:
+		if line not in lines and not Early.platform(s,line,town): lines.append(line)
+	var queue := [[c.stock,c.charge,c.plans.loaded,s.lamp_mask() if s.town_lamps else 7,[]]]
+	var seen := {}
+	var best := []
+	var score := 100
+	for entry in queue:
+		c.stock = entry[0]
+		var need: Array = c.missing(target)
+		var key := [need,entry[1],entry[2],entry[3]]
+		if seen.has(key): continue
+		seen[key] = true
+		var left: int = need[0]+need[1]+need[2]
+		for i in 3:
+			if not entry[3]&(1<<i): left += 1
+		if left<score:
+			score = left
+			best = entry[4]
+			if not left: break
+		if entry[4].size()==6: continue
+		for line in lines:
+			c.stock = entry[0].duplicate()
+			c.charge = entry[1]
+			c.plans.loaded = entry[2]
+			c.arrive(s,c.LINES[line],[],true)
+			queue.append([c.stock,c.charge,c.plans.loaded,entry[3]|c.MASK[line],entry[4]+[line]])
+	return best
 
 func meter(ui,row,c,i: int):
 	var box := VBoxContainer.new()
@@ -100,37 +175,58 @@ func meter(ui,row,c,i: int):
 
 func page(ui):
 	var c = rehearsal(ui.s)
-	ui.sheet.add_theme_constant_override("separation",6)
+	ui.sheet.add_theme_constant_override("separation",4 if today else 6)
+	var settled: bool = ui.s.council.home>=0
 	ui.heading(c.NAMES[town]+"    /    "+c.HOMES[town])
-	ui.copy(SPECIAL[town]+" Your closing tour is “"+c.ENDINGS[town]+".”")
-	ui.copy(c.RULES[town])
+	if not settled: ui.copy(SPECIAL[town]+" Your closing tour is “"+c.ENDINGS[town]+".”")
+	ui.copy(Early.RULES[town] if today else c.RULES[town])
 	var goal: String = c.name_for(target)+" in "+c.NAMES[target]
 	var ready: bool = not c.missing(target).max()
-	ui.button(ui.sheet,"First project    /    "+goal+"    •    "+c.first.PROMISE[target],edit.bind(ui,KEY_TAB),ui.INK)
+	if settled: ui.label(ui.sheet,"First project    /    "+goal,17,ui.GREEN,true)
+	else: ui.button(ui.sheet,"First project    /    "+goal+"    •    "+c.first.PROMISE[target],edit.bind(ui,KEY_TAB),ui.INK)
 	var bars := HBoxContainer.new()
 	ui.sheet.add_child(bars)
 	for i in 3: meter(ui,bars,c,i)
 	var steps := []
 	for line in route: steps.append(SHORT[line])
-	ui.label(ui.sheet,"Practice    /    "+(" → ".join(steps) if steps else "Add a train to see what it brings"),17,ui.RED,true)
-	ui.label(ui.sheet,"Supplies ready    •    "+c.orders.JOBS[target]+" opens with this project" if ready else c.power(),17,ui.GREEN,true)
+	var stage := "Today" if today else "After night" if ui.s.level<4 else "Practice"
+	ui.label(ui.sheet,stage+"    /    "+(" → ".join(steps) if steps else "Add a train to see what it brings"),17,ui.RED,true)
+	if today and ui.s.town_lamps:
+		var names := []
+		for i in 3:
+			if lamps(ui.s)&(1<<i): names.append(c.NAMES[i])
+		ui.label(ui.sheet,"Lamps    •    %d / 3    "%names.size()+" · ".join(names),16,ui.GREEN,true)
+	var status: String = c.power()
+	if today and not c.charge and town==0: status = "Load steel at Red Bluff or on the Valley Limited"
+	if ready: status = "Supplies ready    •    "+c.orders.JOBS[target]+" opens with this project"
+	ui.label(ui.sheet,status,17,ui.GREEN,true)
 	var trains := GridContainer.new()
 	trains.columns = 3
 	ui.sheet.add_child(trains)
 	for line in 6:
-		var title: String = "%d    %s\n+"%[line+1,c.NAMES[line]]+c.quantities(c.yield_for(line))
+		var lock := Early.platform(ui.s,line,town) if today else ""
+		var detail: String = lock if lock else "+"+c.quantities(c.yield_for(line,today))
+		var title: String = "%d    %s\n"%[line+1,c.NAMES[line]]+detail
 		var b: Button = ui.button(trains,title,edit.bind(ui,KEY_1+line),ui.GREEN)
 		b.custom_minimum_size.x = 211
-		b.disabled = route.size()>=6
+		b.disabled = route.size()>=6 or not lock.is_empty()
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	ui.button(tools,"H    Show a route",edit.bind(ui,KEY_H),ui.INK)
 	ui.button(tools,"Z    Undo",edit.bind(ui,KEY_Z),ui.INK).disabled = not route
 	ui.button(tools,"X    Clear",edit.bind(ui,KEY_X),ui.INK).disabled = not route
+	if settled:
+		ui.button(tools,"Esc    Cancel",back.bind(ui),ui.INK)
+		ui.copy("Use today’s platforms and current freight partner. A different run clears these tickets. Supplies stay in your stores.")
+		ui.button(ui.sheet,"Save plan" if route else "Clear saved plan",keep.bind(ui),ui.RED)
+		return
+	if ui.s.level<4: ui.button(tools,"T    After night" if today else "T    Today",edit.bind(ui,KEY_T),ui.INK)
 	ui.button(tools,"Nine works",ui.chapter.board.planner.begin.bind(ui),ui.GREEN)
 	ui.button(tools,"Compare homes",back.bind(ui),ui.INK)
 	if ui.s.council.eligible(ui.s,town):
-		ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")
+		if today: ui.copy("Home trains saves these tickets until the lamps go up. A different run clears the plan. Your home stays fixed.")
+		else: ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")
 		ui.button(ui.sheet,"Confirm permanent home    /    "+c.NAMES[town],confirm.bind(ui),ui.RED)
 	else:
 		ui.copy("Complete two projects in "+c.NAMES[town]+" to settle here. This practice run leaves your railway unchanged.")

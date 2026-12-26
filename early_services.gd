@@ -22,12 +22,16 @@ static func active(s) -> bool:
 static func flyer(s) -> bool:
 	return s.done==7 and 1 in s.manifest and 2 in s.manifest and active(s) and s.council.home==1 and s.stamps[1]>=2 and s.stamps[2]>=1 and s.parcels.handcar<0 and s.album.selected<0 and s.district.pledge<0
 
-static func blocked(s,line: int) -> String:
-	var c = s.council
-	if line==5 and c.home!=1: return "After the night train"
+static func platform(s,line: int,home: int) -> String:
+	if line==5 and home!=1: return "After the night train"
 	var open := [s.level>=2,s.stamps[1]>=2,s.stamps[2]>=1]
 	for i in 3:
-		if c.MASK[line]&(1<<i) and not open[i]: return CLOSED[i]
+		if s.council.MASK[line]&(1<<i) and not open[i]: return CLOSED[i]
+	return ""
+
+static func blocked(s,line: int) -> String:
+	var lock := platform(s,line,s.council.home)
+	if lock: return lock
 	if s.done&3 or s.reminder()>=0 or s.album.selected>=0 or s.district.pledge>=0 or s.parcels.handcar>=0: return "Finish today's booking"
 	return ""
 
@@ -46,7 +50,8 @@ static func ticket(s,line: int) -> int:
 
 static func drive(ui,line: int):
 	var s = ui.s
-	if ui.page!="council" or not active(s) or blocked(s,line): return
+	if not active(s) or blocked(s,line): return
+	if ui.page!="council" and (ui.page!="" or not s.council.morning or line!=s.council.morning.front()): return
 	ui.chapter.depart(ticket(s,line))
 	var cab = ui.game.driver
 	if cab and cab.junction: cab.choose(1 if line==0 else (3 if line==5 else 2))
@@ -54,7 +59,10 @@ static func drive(ui,line: int):
 static func board(ui):
 	var s = ui.s
 	var c = s.council
-	ui.copy("Stock up now. Construction opens after the night train.")
+	var next: int = c.morning.front() if c.morning else -1
+	var caption := "P    Plan supplies and lamps    /    Build after the night train"
+	if next>=0: caption = "P    Edit plan    /    Next   "+c.NAMES[next]+"    •    %d left"%c.morning.size()
+	ui.button(ui.sheet,caption,ui.chapter.board.guide.replan.bind(ui),ui.INK)
 	for i in 2:
 		var row := HBoxContainer.new()
 		ui.sheet.add_child(row)
@@ -74,7 +82,8 @@ static func board(ui):
 				tip = s.request(0,pair[0])+" + "+s.request(1,pair[1])+"    /    $%d"%s.pair_quote(pair[0],pair[1])
 				for note in s.charter.preview(s,pair[0],pair[1]): tip += "\n"+note
 			else: text += "\n"+lock
-			var b = ui.button(row,text,drive.bind(ui,line),ui.RED if SPECIAL[c.home]==line else ui.GREEN)
+			var b = ui.button(row,text,drive.bind(ui,line),ui.RED if (next if next>=0 else SPECIAL[c.home])==line else ui.GREEN)
 			b.disabled = not lock.is_empty()
+			if line==next and not lock: b.name = "HomeDeparture"
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.tooltip_text = tip

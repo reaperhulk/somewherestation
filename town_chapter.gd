@@ -197,6 +197,18 @@ func sync():
 		if s.needs_stops(): needs.append("Lamps in "+", ".join(s.lamps_left()))
 		ui.left.text = "%s  $%d    •    "%[s.PROJECTS[s.level],s.COSTS[s.level]]+"  /  ".join(needs)
 	band.visible = s.stamps[2]>0 and not s.concert and not ui.game.porch_music.unavailable(ui.game)
+	var c = s.council
+	if c.morning and board.Early.active(s) and not board.Early.blocked(s,c.morning.front()):
+		var line: int = c.morning.front()
+		keys = [board.Early.ticket(s,line),-1]
+		for i in 2:
+			trains[i].get_parent().show()
+			shunts[i].hide()
+		trains[0].text = "1    Drive "+c.NAMES[line]+"\n+"+c.quantities(c.yield_for(line,true))
+		trains[0].tooltip_text = "First of %d planned departures"%c.morning.size()
+		trains[1].text = "2    Review home trains\n%d left for "%c.morning.size()+c.name_for(c.goal())
+		trains[1].tooltip_text = "Edit the remaining trips or clear the plan to see town projects."
+		return
 	keys = offers(s)
 	for i in 2:
 		trains[i].get_parent().visible = i<keys.size()
@@ -213,6 +225,9 @@ func yard(i: int):
 func choose(i: int):
 	if i>=keys.size() or ui.page!="" or not is_visible_in_tree(): return
 	if ui.s.celebrated: board.choose(ui,keys[i])
+	elif ui.s.council.morning and keys.size()==2 and keys[1]==-1:
+		if i==0: board.Early.drive(ui,ui.s.council.morning.front())
+		else: board.guide.replan(ui)
 	else: depart(keys[i])
 
 func depart(key: int, track := -1, recipient := -1):

@@ -1837,7 +1837,9 @@ func open(which: String):
 		west_focus.grab_focus()
 	elif previous=="line_plan" and sheet.get_child(-1) is BookingPreview:
 		sheet.get_child(-1).picks[line_plan.row_index].grab_focus()
-	elif page=="council" and previous=="home_preview" and chapter.board.guide.town>=0:
+	elif page=="council" and sheet.find_child("HomeDeparture",true,false):
+		sheet.find_child("HomeDeparture",true,false).grab_focus()
+	elif page=="council" and previous=="home_preview" and s.council.home<0 and chapter.board.guide.town>=0:
 		choices[chapter.board.guide.town].grab_focus()
 	elif page=="reading_room":
 		var room = s.register.proof.press.copy_61.room

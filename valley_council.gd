@@ -193,6 +193,9 @@ func arrive(s, train: String, notes: Array,early := false):
 	coach.aboard = []
 	coach.lender = -1
 	var line := LINES.find(train)
+	if morning and early:
+		if morning.front()==line: morning.pop_front()
+		else: morning.clear()
 	if home==2 and s.celebrated: troupe.arrive(self,line,notes)
 	if finished():
 		clocks.arrive(self,line,notes)
@@ -278,7 +281,9 @@ var sites := []
 
 func prioritize(town: int):
 	if town not in options(): return
-	if goal()!=town: opening.clear()
+	if goal()!=town:
+		opening.clear()
+		morning.clear()
 	focus = town
 	if sites: sites[built.size()] = town
 
@@ -291,6 +296,7 @@ func restore_sites(data):
 	sites = data.duplicate()
 
 var opening := []
+var morning := []
 var focus := -1
 
 func goal() -> int:

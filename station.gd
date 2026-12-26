@@ -2276,9 +2276,12 @@ func _unhandled_input(event):
 			if event.keycode==KEY_ESCAPE:
 				desk.chapter.board.guide.back(desk)
 				return
-			if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X]:
+			if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_H,KEY_Z,KEY_X,KEY_T]:
 				desk.chapter.board.guide.edit(desk,event.keycode)
 				return
+		if desk.page=="council" and desk.chapter.board.Early.active(service) and event.keycode==KEY_P and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			desk.chapter.board.guide.replan(desk)
+			return
 		if desk.page=="council" and desk.chapter.board.Early.active(service) and event.keycode in range(KEY_1,KEY_7) and not event.alt_pressed:
 			desk.chapter.board.Early.drive(desk,event.keycode-KEY_1)
 			return
