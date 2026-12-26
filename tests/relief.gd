@@ -33,6 +33,7 @@ func run():
 	assert(not w.fleet)
 	c.winter.trials.medals = 3
 	var times := []
+	var baseline := []
 	var filmed := false
 	for mode in 3:
 		if mode: case_key(KEY_R)
@@ -44,6 +45,7 @@ func run():
 		for evening in 6:
 			case_key(KEY_1+evening)
 			assert(w.job==evening)
+			assert(w.solve(c,w.state)==reference(c,w.state))
 			trains += w.par
 			if mode and evening==0:
 				case_key(KEY_R)
@@ -105,12 +107,33 @@ func run():
 	print("Relief coach tests passed")
 	quit()
 
+# Breadth first search includes empty positioning legs. Queue entries carry
+# only distance and the first departure, so no paths need to be copied.
+func reference(c,start: Array) -> Array:
+	var queue := [start]
+	var seen := {}
+	seen[start] = [0,-1]
+	var head := 0
+	while head<queue.size():
+		var at: Array = queue[head]
+		head += 1
+		var info: Array = seen[at]
+		if c.coach.home(at): return info
+		var groups: Dictionary = c.coach.choices(c,at)
+		for to in groups:
+			var after: Array = groups[to]
+			if seen.has(after): continue
+			seen[after] = [info[0]+1,to if head==1 else info[1]]
+			queue.append(after)
+	return []
+
 # All distributions of six neighbour works and all express pairs.
 func census():
 	var saved := []
 	var classic := []
 	var packages := []
 	var times := []
+	var baseline := []
 	var networks := 0
 	var distinct := 0
 	var faster := 0
@@ -133,6 +156,16 @@ func census():
 						var before := Time.get_ticks_usec()
 						c.coach.begin(c,i)
 						times.append(Time.get_ticks_usec()-before)
+						before = Time.get_ticks_usec()
+						var original := reference(c,c.coach.state)
+						baseline.append(Time.get_ticks_usec()-before)
+						assert(c.coach.solve(c,c.coach.state)==original)
+						var at: Array = c.coach.state
+						for leg in c.coach.par:
+							var step: Array = c.coach.solve(c,at)
+							assert(step[0]==c.coach.par-leg)
+							at = c.coach.choices(c,at)[step[1]]
+						assert(c.coach.home(at) and c.coach.solve(c,at)==[0,-1])
 						count += c.coach.par
 						trips.append(c.coach.par)
 						if mode: assert(c.coach.par<=data[0][i])
@@ -146,8 +179,10 @@ func census():
 					packages.append(total[mode])
 					if total[mode]<total[0]: faster += 1
 	times.sort()
+	baseline.sort()
 	assert(networks==63 and faster==126 and distinct==36)
 	assert(saved.min()==2 and saved.max()==11)
 	print("One coach ",classic.min()," to ",classic.max()," trains, relief ",packages.min()," to ",packages.max())
 	print("Trains saved ",saved.min()," to ",saved.max()," across ",faster," loans. Different schedules by lender on ",distinct," railways.")
 	print("Planner microseconds, median ",times[times.size()/2]," p95 ",times[times.size()*95/100]," max ",times.max())
+	print("Reference microseconds, median ",baseline[baseline.size()/2]," p95 ",baseline[baseline.size()*95/100]," max ",baseline.max())

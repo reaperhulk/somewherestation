@@ -81,25 +81,11 @@ func home(at: Array) -> bool:
 		if at[i+1]+1<ROUTES[job][i].size(): return false
 	return true
 
-# Breadth first search includes empty positioning legs. Queue entries carry
-# only distance and the first departure, so no paths need to be copied.
+var planner
+
 func solve(c,start: Array) -> Array:
-	var queue := [start]
-	var seen := {}
-	seen[start] = [0,-1]
-	var head := 0
-	while head<queue.size():
-		var at: Array = queue[head]
-		head += 1
-		var info: Array = seen[at]
-		if home(at): return info
-		var groups := choices(c,at)
-		for to in groups:
-			var after: Array = groups[to]
-			if seen.has(after): continue
-			seen[after] = [info[0]+1,to if head==1 else info[1]]
-			queue.append(after)
-	return []
+	if not planner: planner = preload("res://coach_routes.gd").new()
+	return planner.solve(c,self,start)
 
 func relief_seats(c) -> int:
 	return 3 if c.built.count(c.winter.supplied[fleet-1])>=3 else 2

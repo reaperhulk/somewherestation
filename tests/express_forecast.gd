@@ -25,9 +25,16 @@ func survey():
 				assert(v.mail.forecast(v,v.built[1])==item.letters)
 				assert(item.seats==[v.coach.seats(v,pair[0],pair[1]),v.coach.seats(v,pair[1],pair[0])])
 				if path in [0,1,3,7,15,31,63]:
-					for i in 6:
-						v.coach.begin(v,i)
-						assert(v.coach.par==item.coach[i])
+					for mode in 3:
+						var estimates := forecasts.schedule(pair,mode)
+						# The live winter order here is the reverse of the
+						# comparison columns. Verify both lenders by town.
+						assert(v.winter.supplied.front()==pair[1])
+						v.coach.fleet = 3-mode if mode else 0
+						for i in 6:
+							v.coach.begin(v,i)
+							assert(v.coach.par==estimates[i] and estimates[i]<=item.coach[i])
+						v.coach.fleet = 0
 				for prior in forecasts.results:
 					if prior.letters<item.letters and prior.trains>item.trains: split = true
 				totals.append(item.letters+item.trains)
@@ -74,6 +81,15 @@ func run():
 	assert(f.selected==1)
 	await capture("express-breakdown")
 	fits()
+	case_key(KEY_R)
+	assert(f.loans and f.selected==1)
+	await capture("coach-loans")
+	fits()
+	case_key(KEY_1)
+	assert(f.loans and f.selected==0)
+	case_key(KEY_ESCAPE)
+	assert(not f.loans and f.selected==0)
+	fits()
 	case_key(KEY_ESCAPE)
 	case_key(KEY_ESCAPE)
 	assert(ui.page=="works_plan" and p.draft==draft and c.home<0 and not c.winter.supplied)
@@ -106,6 +122,12 @@ func run():
 	fits()
 	case_key(KEY_3)
 	await capture("express-second")
+	fits()
+	press("R    Compare relief")
+	case_key(KEY_2)
+	assert(f.loans and f.selected==2 and w.supplied==[1] and w.job<0)
+	await capture("coach-loans-winter")
+	case_key(KEY_R)
 	fits()
 	press("Next freight")
 	assert(w.job==2 and ui.page=="winter")

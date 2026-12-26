@@ -87,6 +87,10 @@ Use **S** for the first spring host, **W** for the first water stop and **N** fo
 
 Try Red Bluff as home. In Nine works, press **L** to favour Cottonwood, then **1** to move the first work to Silver Bend. With Silver Bend hosting spring, Red Bluff getting the meter and Cottonwood the night office, the Valley Limited needs 25 mail trains and 54 passenger trains. The Orchard Flyer needs 24 and 55. The two routes tie overall, but the Flyer saves a trip on the orchard catalogue.
 
+On the [route breakdown](docs/express-breakdown.jpg), press **R** to [compare relief coaches](docs/coach-loans.jpg). Each column shows the shortest schedule with that fleet. The two loan columns assume you earn the corresponding town seal. Green numbers mark the fewest trains for an evening when a loan helps. Press **1–3** to compare routes and **Esc** to return to the selected route.
+
+On the Red Bluff draft above, the [Orchard Flyer](docs/coach-loans-winter.jpg) takes 55 trains with the main coach alone. Cottonwood’s five works give its relief coach three seats, bringing the total to 45. Silver Bend lends two seats for 47 trains. Both loans save five trains on Lantern night. Cottonwood also saves an extra trip on The foundry bell and A new bridge.
+
 When winter begins, press **E** between deliveries to compare your [remaining routes](docs/express-first.jpg). Select a route and choose a freight job to [start the actual delivery](docs/express-second.jpg). The forecast itself makes no bookings. The second delivery fixes the route.
 
 Run `godot --headless -s tests/express_forecast.gd -- --integration` to check the 192 drafts with those starting assumptions. The express changed the combined shortest schedule on 179 drafts. On 91 drafts, at least one pair of expresses traded a shorter mail schedule for a longer passenger schedule.
@@ -284,6 +288,8 @@ Each fleet has separate records and gold targets. The cabinet keeps the fewest t
 Run `godot --headless -s tests/relief.gd -- --integration` to drive and dispatch all 18 combinations on a sample railway, check unexpected junction changes, and reload active and completed evenings.
 
 Replace `--integration` with `--census` to compare all 63 combinations of home, distribution of works, and express pair. With both seals available, each of the 126 possible loans saved 2–11 trains across six evenings. On 36 railways, the shortest schedules differed by lender. These counts assume you keep the same fleet for all six evenings.
+
+The census compares the planner with an independent breadth-first search using the playable boarding choices. It checks the minimum train count and first departure on 1,134 schedules, then follows every cached hint to the end. It reports CPU time for both searches in microseconds. These are Linux planner measurements, separate from rendering performance on the Mac.
 
 #### Garden keepsakes
 
