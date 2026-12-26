@@ -371,7 +371,7 @@ func launch():
 		rider = buttons.get_child(-1)
 	if not line and calls:
 		flags.calls = calls
-		flags.install(game)
+		flags.install(game,guided)
 		if pennants: pennants.begin(self)
 		add_key("",road_call)
 		pass_button = buttons.get_child(-1)
@@ -638,7 +638,11 @@ func handle(event):
 	if inspecting() and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var scale_y: float = game.get_viewport().get_visible_rect().size.y
 		var radius := Vector2(.093,.186) if at_stage() else Vector2(.15,.103)
-		if ((event.position-pickup_point())/(scale_y*radius)).length_squared()<=1.:
+		var hit: bool = ((event.position-pickup_point())/(scale_y*radius)).length_squared()<=1.
+		if not hit and not at_stage() and flags.hand:
+			var surveyor: Vector2 = game.camera.unproject_position(flags.hand.to_global(Vector3.UP*.58))
+			hit = ((event.position-surveyor)/(scale_y*Vector2(.08,.18))).length_squared()<=1.
+		if hit:
 			if preview_index>=0: signal_pickup()
 			else: set_lever(Lever.BRAKE)
 		return
@@ -878,6 +882,7 @@ func advance(delta: float) -> float:
 	if guided:
 		if lesson_hold:
 			if inspecting() and at_stage(): flags.wave(delta)
+			elif inspecting() and flags.hand: flags.wave_survey(delta)
 			return clock_at(metres)
 		# Bound the approach step even after a long frame. Stop just inside
 		# gold so a single brake command can finish the entire stop.
@@ -1057,12 +1062,27 @@ func unload(result: String):
 	label.text = result
 	report.text = "Next stop    /    "+second_town
 
+# Keep the lever and bypass callbacks. Either route still works with
+# the keyboard, and returning from the lookout restores both photos.
+func first_offers(show_both: bool):
+	var brake: Button = buttons.get_child(2)
+	if show_both==(brake.icon!=null): return
+	brake.icon = preload("res://art/stake_road.jpg") if show_both else null
+	pass_button.icon = preload("res://art/stock_pen.jpg") if show_both else null
+	for b in [brake,pass_button]:
+		b.add_theme_constant_override("icon_max_width",108)
+		b.add_theme_constant_override("h_separation",12)
+		b.size_flags_stretch_ratio = 2.5 if show_both else 1.
+	offset_top = -214 if show_both else -159
+
 func lesson():
 	lookout.visible = lesson_hold and flags.calls.size()==2
 	lookout.text = "V    Back to wagon" if scouting else "V    See Tomás"
 	buttons.get_child(2).text = "Space    Whistle for Tomás" if scouting else "Space    Brake"
 	var stopped := speed==0. and lever==Lever.BRAKE
-	buttons.get_child(0).visible = not scouting
+	var compare := lookout.visible and not scouting
+	first_offers(compare)
+	buttons.get_child(0).visible = not scouting and not compare
 	buttons.get_child(0).disabled = not stopped
 	buttons.get_child(2).disabled = not lesson_hold
 	if rider: rider.visible = flags.transfer>=0
@@ -1084,6 +1104,11 @@ func lesson():
 	elif not stopped: report.text = "Braking…"
 	if stopped and flags.transfer>=0:
 		report.text = "Carry "+game.service.TOWNS[flags.transfer/3]+" passengers to use both flags"
+	if compare:
+		label.text = "Room for one pickup    /    The town you help lends a second bay on later trips"
+		report.text = "Paused on gold    •    V to look ahead"
+		buttons.get_child(2).text = "Space    Take the stakes\nMarta marks the road\nTwo pickups on Red Bluff locals"
+		pass_button.text = "2    Drive to Tomás\nHelp finish the corral\nTwo pickups on Cottonwood locals"
 	if scouting:
 		label.text = "Tomás’s corral • Two pickups on later Cottonwood locals"
 		report.text = "Click Tomás or press Space to leave the stakes"

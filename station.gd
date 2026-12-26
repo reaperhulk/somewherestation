@@ -4628,6 +4628,8 @@ func update_view():
 		heading = wagon.rotation.y-(1.27 if driver.preview_index>=0 else 2.30)
 		elevation = .365
 		view_distance = 4.86
+		if driver.flags.hand:
+			focus = wagon.transform*Vector3(0,1.06,-.105)
 	elif driver and driver.inspecting():
 		var post: Node3D = driver.flags.stage_post
 		focus = post.transform*Vector3(0,1.05,.03)

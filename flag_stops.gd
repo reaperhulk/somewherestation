@@ -80,6 +80,9 @@ var posts := {}
 var stage_post: Node3D
 var wagon: Node3D
 var bounce: OmniLight3D
+var hand: Model
+var hand_arms := []
+var hand_phase := 0.
 var guest: Model
 var sleeves := []
 var phase := 0.
@@ -129,7 +132,29 @@ func waiting_guest(luggage, i: int):
 		guest.figure(Vector3.ZERO,coat,"f0c673","b5794b",1.06,i in [0,1,2,4,5,8],"291914",sleeves)
 	guest.finish(true)
 
-func install(game):
+# The assistant stays at the goods landing when the stakes leave.
+# The striped staff matches the survey crew's rod on the ridge.
+func survey_hand(post):
+	hand = Model.new()
+	post.add_child(hand)
+	hand.position = Vector3(-.045,.34,.478)
+	hand.rotation.y = -2.09
+	hand.figure(Vector3.ZERO,"306465","be7833","a86945",1.06,false,"30241d",hand_arms,true)
+	hand.tailor(Vector3.ZERO,1.06,"30241d",-1)
+	for i in 4:
+		hand.part(Vector3(0,.473+.052*i,.121),Vector3(.027,.026,.018),hand.BRASS,Vector3.ZERO,2)
+	hand.part(Vector3(0,.435,0),Vector3(.312,.038,.255),"492919",Vector3.ZERO,1)
+	hand.part(Vector3(0,.435,.13),Vector3(.056,.035,.014),hand.BRASS)
+	for i in 12:
+		hand.part(Vector3(-.205,.053+.106*i,.139),Vector3(.05,.106,.054),"fff1c7" if i%2 else "ad241c")
+	hand.part(Vector3(-.205,1.29,.139),Vector3(.061,.036,.064),hand.BRASS)
+	hand.finish(true)
+
+func wave_survey(delta: float):
+	hand_phase += delta
+	hand.wave_hand(hand_arms[1],1.,hand_phase*.61)
+
+func install(game,guided := false):
 	markers = Node3D.new()
 	game.add_child(markers)
 	for call in calls:
@@ -141,8 +166,9 @@ func install(game):
 		post.part(Vector3(0,1.36,0),Vector3(.103,1.71,.103),"eed9ac")
 		post.part(Vector3(0,2.24,0),Vector3(.153,.083,.153),post.BRASS)
 		# Individual boards and runners share the existing box batch.
-		var length := 2.115 if call.side==1 else 1.48
-		var planks := 10 if call.side==1 else 7
+		var long_platform: bool = call.side==1 or guided
+		var length := 2.115 if long_platform else 1.48
+		var planks := 10 if long_platform else 7
 		var gap := length/planks
 		for i in planks:
 			post.part(Vector3(0,.301,-1.28+gap*(i+.5)),Vector3(.75,.078,gap-.006),"a96b3a" if i%3 else "92552b")
@@ -150,7 +176,7 @@ func install(game):
 			post.part(Vector3(.27*side,.22,-1.28+length*.5),Vector3(.11,.084,length-.047),"633d28")
 		for z in [-1.13,.05]:
 			post.part(Vector3(0,-.15,z),Vector3(.56,.66,.154),"422d21")
-		if call.side==1:
+		if long_platform:
 			post.part(Vector3(0,-.15,.68),Vector3(.56,.66,.154),"422d21")
 		post.finish()
 		var flag := Model.new()
@@ -172,6 +198,7 @@ func install(game):
 		if delivery:
 			# The flag stop uses the same leading truck as the depot ramp.
 			wagon = post
+			if guided: survey_hand(post)
 			luggage.packing = luggage.style_for(call.load)
 			var cargo: Vector3 = Vector3.UP*(.28+luggage.DECK)
 			luggage.load_parts(Vector3.UP*.28 if second_bay else cargo,call.load)
@@ -202,6 +229,7 @@ func install(game):
 		posts[call.side] = [flag,luggage]
 
 func lower(side: int, loaded: bool):
+	if side==0 and hand: hand.wave_hand(hand_arms[1],0.,hand_phase)
 	var flag = posts[side][0]
 	flag.create_tween().tween_property(flag,"rotation:x",-1.48,.46).set_trans(Tween.TRANS_SINE)
 	if loaded: posts[side][1].hide()

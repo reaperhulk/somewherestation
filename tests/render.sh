@@ -29,6 +29,12 @@ render_gallery() {
   grep -q 'Terrain comparisons passed' build/ground.log
   if grep -q 'ERROR:' build/ground.log; then exit 1; fi
   if [[ ${NEWSPAPER_RENDERED:-} != 1 ]]; then render_paper; fi
+  # Check the first playable fork for terrain occlusion before the long gallery.
+  timeout 280 godot --audio-driver Dummy --resolution 1280x720 \
+    -s tests/first_drive.gd -- --integration --pictures --view=first-drive-choice \
+    --view=first-drive-lookout --view=first-drive-title 2>&1 | tee build/first-drive.log
+  grep -q 'First drive tests passed' build/first-drive.log
+  if grep -q 'ERROR:' build/first-drive.log; then exit 1; fi
   render_desk build/town.log
   python3 tests/review.py
 }

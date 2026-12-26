@@ -43,11 +43,30 @@ func run():
 		var pos: float = cab.metres
 		game._process(6.)
 		assert(cab.metres==pos)
+		assert(cab.flags.hand and cab.flags.hand_phase>0. and cab.pass_button.icon and cab.buttons.get_child(2).icon)
 		if path==0: await capture("first-drive-choice")
+		if path==0 and render and (not selected or selected.has("first-drive-choice")):
+			assert(root.get_visible_rect().encloses(cab.get_global_rect()))
+			var hand = cab.flags.hand
+			assert(hand.get_child_count()<=4)
+			for point in [Vector3.ZERO,Vector3.UP,Vector3(-.205,1.29,.139)]:
+				var pixel: Vector2 = game.camera.unproject_position(hand.to_global(point))
+				assert(pixel.y>0. and pixel.y<cab.get_global_rect().position.y)
+			# Verify that terrain does not hide the hand’s teal jacket.
+			var image := root.get_texture().get_image()
+			var center: Vector2 = game.camera.unproject_position(hand.to_global(Vector3(0,.57,.115)))
+			var teal := 0
+			for y in range(-14,15):
+				for x in range(-18,19):
+					var pixel := image.get_pixelv(Vector2i(center)+Vector2i(x,y))
+					if pixel.g>pixel.r+.045 and pixel.b>pixel.r+.035: teal += 1
+			print("Survey coat ",teal," pixels at ",center)
+			assert(teal>60)
 		assert(game.coach_shot<0 and cab.lookout.visible)
 		if path==0:
 			cab.lookout.pressed.emit()
 			assert(cab.scouting and cab.flags.bounce.visible)
+			assert(not cab.pass_button.icon and not cab.buttons.get_child(2).icon)
 			game._process(5.)
 			assert(cab.metres==pos and s.stamps==[0,0,0])
 			assert(cab.flags.phase>0.)
@@ -75,7 +94,14 @@ func run():
 				assert(cab.lesson_hold and cab.flags.calls.size()==1)
 			if path==2: cab.pass_button.pressed.emit()
 			else:
-				if path==0: case_key(KEY_SPACE)
+				if path==0 and render:
+					var click := InputEventMouseButton.new()
+					click.pressed = true
+					click.button_index = MOUSE_BUTTON_LEFT
+					click.position = game.camera.unproject_position(cab.flags.hand.to_global(Vector3.UP*.58))
+					cab.handle(click)
+					assert(not cab.lesson_hold)
+				elif path==0: case_key(KEY_SPACE)
 				elif run_index!=5: cab.buttons.get_child(2).pressed.emit()
 				for i in 500:
 					game._process(step)
