@@ -855,6 +855,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 		data.set_value("station","work_orders",council.orders.sent)
 		if council.outings.host>=0 or council.outings.sponsor>=0:
 			data.set_value("station","excursions",council.outings.pack())
+			if council.markets.school_routes: data.set_value("station","school_routes",council.markets.school_routes)
 			var cards = council.outings.cards
 			if cards.wanted or cards.mailed.max(): data.set_value("station","spring_cards",cards.mailed+[cards.wanted])
 			if council.outings.plan.steps: data.set_value("station","spring_plan",council.outings.plan.steps)
@@ -1295,6 +1296,7 @@ func try_restore(path: String) -> int:
 	# Ruby benches must be unlocked before replaying passenger queues.
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.outings.restore(council,data.get_value("station","excursions",[]))
+	council.markets.restore_roads(council,data.get_value("station","school_routes",0))
 	council.outings.cards.restore(council.outings,data.get_value("station","spring_cards",[]))
 	council.outings.plan.restore(council,data.get_value("station","spring_plan",[]))
 	council.winter.restore(council,data.get_value("station","winter_freight",[]))

@@ -10,6 +10,10 @@ func setup_year(s,stop_before_mail := false,coop := false):
 	for town in [1,2,0]:
 		c.outings.begin(c,town)
 		while c.outings.host>=0: dispatch(s,c.outings.suggest(c))
+	finish_seasons(s,stop_before_mail)
+
+func finish_seasons(s,stop_before_mail := false):
+	var c = s.council
 	for town in [0,1,2]:
 		c.water.prepare(c,town)
 		while c.water.job>=0:

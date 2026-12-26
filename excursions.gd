@@ -4,6 +4,7 @@ const Pass := preload("res://works_pass.gd")
 const RELAY := 7
 const DOUBLE := 8
 var stage_origin := -1
+var replayed_roads := 0
 var pass_pair := []
 const EVENTS := ["Canyon picnic","Apple blossom day","Riverside dance"]
 const LETTERS := [
@@ -97,6 +98,27 @@ func transfer(pos: Array,line: int,seats: Array) -> int:
 			var stop: int = stops[row*6+pos[row]]
 			if stop!=line: return stop
 	return -1
+
+func road_bit(c,pos: Array,line: int,seats: Array) -> int:
+	var town := transfer(pos,line,seats)
+	var source := line
+	if charter in range(3,6) and line==charter and works==3:
+		source = hub
+		for row in seats:
+			var stop: int = stops[6*row+pos[row]]
+			if not c.MASK[line]&(1<<stop):
+				town = stop
+				break
+	# Only the six neighbouring workplaces sponsor school parcels.
+	if town<0 or town==c.home or town not in c.built: return 0
+	return 1<<(3*town+source)
+
+func road_reward(c,bit: int) -> String:
+	if not bit or c.markets.school_routes&bit: return ""
+	for i in 9:
+		if bit==(1<<i):
+			return c.NAMES[i/3]+" school will trade "+c.markets.GOODS[i%3].to_lower()+" for "+c.markets.GOODS[i/3].to_lower()+" on market days."
+	return ""
 
 func ruby_towns(c) -> Array:
 	var allowed := []
@@ -308,6 +330,11 @@ func arrive(c,line: int,notes: Array):
 			stage_origin = line if charter in [RELAY,DOUBLE] else hub
 			roster.back().append(town)
 			notes.append(names(at,[row])+" change at "+c.NAMES[stage_origin]+" for the "+c.NAMES[town]+" stage.")
+	var road := road_bit(c,at,line,seats)
+	var reward := road_reward(c,road)
+	if reward:
+		c.markets.school_routes |= road
+		notes.append("Spring stage    •    "+reward)
 	if bench_seats.size()==2: bench_town = charter
 	else: bench_seats.clear()
 	if ruby() and seats.size()==3:
@@ -356,6 +383,7 @@ func replay(c,town: int,runs: Variant,route := -1) -> bool:
 		if not line is int: return false
 		var seats := riders(c,at,line)
 		if not seats: return false
+		replayed_roads |= road_bit(c,at,line,seats)
 		if history.size()==runs.size()-1: tickets.board(c,self,line,seats,[])
 		history.append(line)
 		at = step(at,seats)
@@ -386,12 +414,16 @@ func restore(c,data: Variant):
 	best = data[1].duplicate(true)
 	gold = check.gold.duplicate()
 	records = check.records.duplicate()
+	# Older saves retain best runs and any outing still in progress.
+	c.markets.school_routes |= check.replayed_roads
+	replayed_roads = 0
 	if data.size()==6 and data[5] is int and data[5] in range(8): tickets.earned = data[5]
 	if data[2] is int and data[2] in range(3):
 		if not replay(c,data[2],data[3],assignments[3]) or at==END:
 			charter = -1
 			host = -1
 			history = []
+		else: c.markets.school_routes |= replayed_roads
 
 func start(ui,town: int,line := -1):
 	begin(ui.s.council,town,line)
@@ -504,6 +536,8 @@ func page(ui):
 			if change>=0: text = c.NAMES[line]+"    ·    "+str(line+1)+"    •    Stage to "+c.NAMES[change]+"\n"+names(at,seats)
 			var b: Button = ui.button(row,text,drive.bind(ui,line),ui.RED if hint==line else ui.GREEN if seats.size()>=2 else ui.INK)
 			if seats.size()==3 or (seats and charter==Pass.ID): b.tooltip_text = names(at,seats)
+			var reward := road_reward(c,road_bit(c,at,line,seats))
+			if reward: b.tooltip_text = names(at,seats)+"\n"+reward
 			b.add_theme_font_size_override("font_size",14)
 			b.custom_minimum_size.x = 292
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -74,6 +74,41 @@ const SCHOOL := [
 var requests := []
 var books := 0
 var returning_book := -1
+# Row = school, column = town where its visitor changed to the stage.
+var school_routes := 0
+
+func restore_roads(c,mask):
+	if not c.finished() or not mask is int or mask not in range(512): return
+	if c.outings.sponsor<0 and not c.outings.history: return
+	var stage: int = c.outings.stage(c)
+	for school in 3:
+		if school==c.home or school not in c.built: continue
+		for source in 3:
+			if c.plans.linked(source,school) or (school==stage and source==c.outings.terminal(c)):
+				school_routes |= mask & (1<<(3*school+source))
+
+func accepts(town: int,source: int) -> bool:
+	return town==source or bool(school_routes & (1<<(3*town+source)))
+
+func options(town: int) -> String:
+	var goods := [GOODS[town].to_lower()]
+	for source in 3:
+		if source!=town and accepts(town,source): goods.append(GOODS[source].to_lower())
+	return " or ".join(goods) if goods.size()<3 else "any crate"
+
+func parcel(at: Array,town: int) -> int:
+	if at[0]!=7: return -1
+	if at.find(town,1)>=1: return town
+	for i in range(1,at.size()):
+		if accepts(town,at[i]): return at[i]
+	return -1
+
+func parcel_note(at: Array,town: int) -> String:
+	var spare := parcel(at,town)
+	if spare<0: return "No school parcel"
+	if spare==town: return "School parcel aboard"
+	return "Stage trades "+GOODS[spare].to_lower()+" for school "+GOODS[town].to_lower()
+
 var brakes := 0
 var testing := false
 
@@ -199,7 +234,7 @@ func step(day: int,source: int,at: Array,line: int,removed = null) -> Array:
 	return after
 
 func donated(at: Array,town: int) -> bool:
-	return at[0]==7 and at.find(town,1)>=1
+	return parcel(at,town)>=0
 
 func search(day: int,source: int,start: Array,school := -1) -> Array:
 	var queue := [[start,0,-1]]
@@ -308,6 +343,9 @@ func arrive(c,line: int,notes: Array):
 		notes.append(LETTERS[job])
 		if donated(after,requests[job]):
 			returning_book = requests[job]
+			var spare := parcel(after,returning_book)
+			if spare!=returning_book:
+				notes.append(c.NAMES[returning_book]+" school    •    "+parcel_note(after,returning_book)+".")
 			books |= 1<<job
 			c.report += "    •    School "+GOODS[returning_book].to_lower()
 			notes.append(SCHOOL[job][returning_book])
@@ -418,9 +456,9 @@ func page(ui):
 				var target: int = targets[supplier][i]
 				var score := "Best %d    /    "%best[i] if best[i] else ""
 				var mark := "Gold    /    %d trains"%target if best[i]==target else score+"Gold in %d"%target
-				var school: String = ("✓ " if books&(1<<i) else "")+"School "+GOODS[requests[i]].to_lower()
+				var school: String = ("✓ " if books&(1<<i) else "")+"School "+options(requests[i])
 				var b = ui.button(ui.sheet,"%d    %s    •    %s    /    %s"%[i+1,DAYS[i],mark,school],choose.bind(ui,i),ui.RED if i==best.find(0) else ui.GREEN)
-				b.tooltip_text = SCHOOL[i][requests[i]] if books&(1<<i) else "Keep one "+GOODS[requests[i]].to_lower()+" after the last order to earn a schoolbook."
+				b.tooltip_text = SCHOOL[i][requests[i]] if books&(1<<i) else "Keep "+options(requests[i])+" after the last order to earn a schoolbook."
 		else: board(ui,c)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
@@ -434,7 +472,7 @@ func page(ui):
 		ui.button(row,"F    Founders’ Week",ui.open.bind("founders_week"),ui.RED).name = "NextChapter"
 	if job in range(6) and not testing:
 		var town: int = requests[job]
-		var title: String = "S    School "+GOODS[town].to_lower()
+		var title: String = "S    School "+options(town)
 		var at := forecast(plan)
 		var remaining: int = 0 if at[0]==7 else search(job,supplier,at,town)[0]
 		if remaining>0: title += "   /   %d trains"%(runs+plan.size()+remaining)
@@ -442,7 +480,7 @@ func page(ui):
 		if books&(1<<job): title += " ✓"
 		var help = ui.button(row,title,key.bind(ui,KEY_S),PAINT[town])
 		help.disabled = remaining<=0 or plan.size()>=LIMIT
-		help.tooltip_text = "Keep one "+GOODS[town].to_lower()+" after the last order for "+c.NAMES[town]+" school. S suggests the next train. H favours gold."
+		help.tooltip_text = "Keep "+options(town)+" after the last order for "+c.NAMES[town]+" school. S suggests the next train. H favours gold."
 	if job>=0: ui.button(row,"Leave day and clear load",choose.bind(ui,-1),ui.INK)
 	ui.button(row,"Last coach",ui.open.bind("last_coach"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Back to railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -476,8 +514,7 @@ func board(ui,c):
 		var finish := runs+plan.size()+left
 		ui.label(ui.sheet,"%d run   +   %d planned   +   %d to go    /    Best finish %d   •   Gold in %d"%[runs,plan.size(),left,finish,target],17,ui.RED if finish>target else ui.GREEN,true)
 		if done:
-			var school: String = "School parcel aboard" if job<6 and donated(at,requests[job]) else "No school parcel"
-			if job>=6: school = "All three orders planned"
+			var school := parcel_note(at,requests[job]) if job<6 else "All three orders planned"
 			ui.copy(school+". Click a ticket to undo. Esc stops the crew at the depot.")
 		elif full: ui.copy("Sheet full. Drive the first train or click a ticket to undo from there.")
 		elif notice: ui.copy(notice)
@@ -488,6 +525,9 @@ func board(ui,c):
 		if testing:
 			ui.copy(TESTS[supplier]+". Choose a local, clear the blue bands and brake on gold. Earn 10% more braking power whenever that cargo rides aboard. The load arrives either way.")
 		elif notice: ui.copy(notice+" H suggests a train.")
+		elif school_routes & (7<<(3*requests[job])):
+			var school: int = requests[job]
+			ui.copy(c.NAMES[school]+" school needs "+GOODS[school].to_lower()+". The spring stage can swap a spare crate. Keep "+options(school)+" after three orders. S hints for school, H for gold.")
 		else: ui.copy("Locals push old crates off the left. Deliver three orders in any order. Keep one "+GOODS[requests[job]].to_lower()+" after the last delivery for a schoolbook. S hints for school, H for gold.")
 	if direct>=0 and not done and not full: ui.label(ui.sheet,direct_note(c),16,ui.RED,true)
 	rack.setup(ui,c,at)

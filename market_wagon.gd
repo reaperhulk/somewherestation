@@ -198,5 +198,5 @@ func _draw():
 		draw_rect(Rect2(177,77,size.x-188,44),INK)
 		var title := "All three orders delivered"
 		var town: int = market.requests[market.job] if market.job<6 else -1
-		if town>=0 and market.donated(after,town): title += "    •    School "+market.GOODS[town].to_lower()+" aboard"
+		if town>=0 and market.donated(after,town): title += "    •    "+market.parcel_note(after,town)
 		text(Vector2(177,105),title,size.x-188,GOLD,18)

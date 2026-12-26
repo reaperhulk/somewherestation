@@ -158,6 +158,8 @@ func run():
 		game._process(.03)
 	case_key(KEY_P)
 	assert(cab.spring_view.stage_ticket==0 and o.stage_origin==0 and o.roster[0][2]==1)
+	assert(c.markets.school_routes==8 and c.markets.options(1)=="fruit or tin")
+	assert(not c.markets.accepts(0,1))
 	case_key(KEY_S)
 	assert(cab.spring_view.road.town==1 and s.TOWNS[0] in cab.label.text)
 	if twice: assert(cab.spring_view.stage_groups.size()==2 and " + " in cab.label.text)
@@ -174,6 +176,7 @@ func run():
 		dispatch(s,o.suggest(c))
 	var saved = reload_game(s).council.outings
 	assert(saved.records[0]==assignment and saved.best==o.best)
+	assert(reload_game(s).council.markets.school_routes==c.markets.school_routes)
 	ui.open("excursions")
 	c.clocks.jewels = 7
 	case_key(KEY_C)

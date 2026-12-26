@@ -143,6 +143,7 @@ run_suite mesa_connections "Mesa connections" -- --integration
 run_suite mesa_porches "Mesa porch" -- --integration
 run_suite market_drag "Market drag" -- --integration
 run_suite school_parcels "School parcel" -- --integration
+run_suite school_stage "School stage" -- --integration
 run_suite market_mornings "Market mornings" -- --integration
 run_suite market_car "Market car" -- --integration
 run_suite market_brakes "Market brake" -- --integration

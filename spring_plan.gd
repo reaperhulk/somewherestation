@@ -129,6 +129,14 @@ func page(ui):
 		if bonus: bonus += "    /    "
 		bonus += "Repeat "+c.NAMES[t.pending]+" for +10% braking    •    "+t.group
 	if bonus: ui.label(ui.sheet,bonus,16,ui.GREEN,true)
+	# Show the next exchange the draft would earn without changing the save.
+	for i in steps.size():
+		var seats: Array = o.riders(c,path[i],steps[i])
+		var bit: int = o.road_bit(c,path[i],steps[i],seats)
+		var prize: String = o.road_reward(c,bit)
+		if prize:
+			ui.label(ui.sheet,"Train %d    •    "%(i+1)+prize,16,ui.GREEN,true)
+			break
 	if left:
 		for j in 3:
 			var text := "Arrived"
@@ -168,10 +176,11 @@ func page(ui):
 				var label: String = c.NAMES[line]
 				if change>=0: label += " + stage to "+c.NAMES[change]
 				var b = ui.button(row,"%d    %s\n%s"%[line+1,label,caption],key.bind(ui,KEY_1+line),ui.RED if line==hint else ui.GREEN if seats.size()>1 else ui.INK)
+				var reward: String = o.road_reward(c,o.road_bit(c,pos,line,seats))
 				b.custom_minimum_size.x = 278
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				b.disabled = not seats
-				if seats: b.tooltip_text = o.names(pos,seats)
+				if seats: b.tooltip_text = o.names(pos,seats)+("\n"+reward if reward else "")
 				if line==hint: b.name = "SpringFocus"
 	elif steps.size()<=10:
 		for i in steps.size():

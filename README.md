@@ -644,6 +644,12 @@ Each of the six neighbouring works you built sponsors a market in opening order.
 
 Keep one requested crate after filling the third order. The train carries it back for the school. **S** on the [market board](docs/school-start.jpg) suggests the next train for the parcel and shows the shortest total from your current position. **H** still favours gold. Compare [the last order](docs/school-order.jpg) with the [finished plan](docs/school-plan.jpg) before you dispatch. Orders consume matching crates first, so a crate needed by the order cannot also go to school.
 
+A spring stage passenger can open a **school exchange**. When the stage takes a group from one town to a neighbouring town that sponsors a market, the destination school will accept a spare crate from the transfer town. The offer works in the direction you travelled. You earn it on dispatch, even with the crew driving. Hover over a departure or add it to your [spring timetable](docs/school-stage-promise.jpg) to see the offer before you run the train.
+
+For example, take the Silver Bend stage from Cottonwood. At a [county show sponsored by Silver Bend](docs/school-stage-market.jpg), you can leave fruit on the wagon and the stage brings back cloth for the school. With two crates per local and the Silver Bend warehouse, the [nine-train plan](docs/school-stage-finish.jpg) earns both the book and gold. Keeping cloth without the trade takes ten trains on this railway. Orders always take their crates first. The school uses its own goods if available and otherwise trades the oldest eligible spare.
+
+The ordinary stage, Road relay and Double stage all qualify. Exchanges survive later replays. Older saves recover them from best outings and the current timetable’s completed departures.
+
 Schoolbooks and gold stars can be earned on separate visits. A replay keeps both. A small [open book](docs/school-primer.jpg) appears on each awarded toy wagon. Open its [story](docs/school-story.jpg) to see how the pupils used the parcel. All 18 stories depend on the day and the sponsoring town. Existing market records keep their gold times and can earn books on replay.
 
 #### The toy railway
