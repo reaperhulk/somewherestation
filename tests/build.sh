@@ -115,6 +115,7 @@ run_suite coach_brakes "Coach brakes" -- --integration
 run_suite charters Charter -- --integration
 run_suite stagecoach Stagecoach -- --integration
 run_suite road_relay "Road relay" -- --integration
+run_suite road_relay "Road relay" -- --integration --double
 run_suite night_office "Night office" -- --integration
 run_suite post_plates "Post plates" -- --integration
 run_suite post_keys "Post keys" -- --integration

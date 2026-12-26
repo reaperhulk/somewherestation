@@ -27,6 +27,8 @@ From day three, press **Shift+1** in [Town projects](docs/spare-desk-0.jpg) or c
 
 For example, after Marta’s road, the corral and the bandstand, the Ortega family needs roofing tin. Link Red Bluff with Cottonwood to open the schoolhouse, or [choose Silver Bend](docs/spare-links-0.jpg) for the fountain. Stop at both flags on the [next local](docs/spare-next-0.jpg) to link the remaining town before Red Bluff finishes its third project. The [Cottonwood route](docs/spare-links-1.jpg) can also link both neighbors. The two links survive a save and reload.
 
+On your last spare-bay trip you may face [a choice between two routes](docs/double-choice.jpg). **New road** puts a stagecoach and a winter crew on a second route. **Double stage** expands your existing road. Serve both flags again on a different day to [earn a second place](docs/double-earned.jpg) on the stage and three seats on both local trains. Choose the new road for more destinations, or double up if you expect crowds on one route.
+
 At the [wagon landing](docs/spare-preview.jpg), brake on gold or use **V** then **Space** for a crew stop. Press **↑** to continue to Stage road, or use **V** then **Space** again. Hit both stops to [finish both projects](docs/spare-finish-1.jpg). Passing one leaves that town’s half delivery in place. Finishing a prioritized third project can sign the freight partner at either stop.
 
 Press **W** to ride the fifth car. The gold bay takes [Red Bluff’s tin](docs/spare-goods-0.jpg) or Cottonwood’s desks. The teal bay takes [a traveler and their luggage](docs/spare-ride-1.jpg). Each pickup adds weight, so allow more braking distance on the way home. **W** returns to the engine and **V** goes straight to the next flag.
@@ -899,6 +901,8 @@ During **Nine works**, press **C** to [compare spring coaches](docs/charter-plan
 * A local must have at least one group for its own town. It can take one extra group for a linked town, even on a full double local. The first eligible group in the queue gets the stage seat. Through trains keep their usual capacity.
 * For example, link Red Bluff to Cottonwood and make Red Bluff your first host. Two parties can ride to the picnic while [a third changes at Red Bluff](docs/relay-queue.jpg) for Cottonwood. Press **P** aboard the train, then **S** to [ride the stage](docs/relay-road.jpg). The same road works in reverse.
 * Open the spring planner with **P** before driving to see [where the stage goes](docs/relay-plan.jpg). You can also select Road relay when pairing winter freight with a spring outing.
+
+**Double stage** replaces Road relay in the coach comparison if you linked the same pair twice. Pick a count in its row for the whole outing. Either town’s local can carry three groups. At least one group must get off at the train’s own stop. The other two can go on together by stage. For instance, send the track hands to Red Bluff while the packers and school gardeners [ride on to Cottonwood](docs/double-road.jpg). The timetable and winter freight comparison both include the extra capacity. Older saves keep the original seating and gold target for outings already booked.
 
 Your first two works also pay for a **works pass**. Press **C** to [compare it with the other coaches](docs/works-pass-coaches.jpg). Choose a count on the pass row to use it for this outing. The pass follows the workers on every line and local.
 

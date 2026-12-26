@@ -16,6 +16,9 @@ func charter(a: int,partner: int):
 	s.council.plans.focus = partner
 	joint(s,a,2)
 	assert(s.council.plans.links==((1<<2)|(1<<(1-a))))
+	return finish_opening(s,a,partner)
+
+func finish_opening(s,a: int,partner: int):
 	for turn in 15:
 		if s.level==4: break
 		s.improve()

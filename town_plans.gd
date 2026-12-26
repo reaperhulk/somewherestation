@@ -25,14 +25,21 @@ var candidate := -1
 # project dates with a stage guest identify a completed double stop,
 # even after the register turns over. Split orders have negative dates.
 var links := 0
+var double_stage := 0
 
 func read_waybills(book):
 	links = 0
+	double_stage = 0
+	var dates := {}
 	for i in 9:
 		if not book.stage_guests&(1<<i) or book.dates[i]<3: continue
 		for j in 9:
 			if j/3!=i/3 and book.dates[j]==book.dates[i]:
-				links |= 1<<(3-i/3-j/3)
+				var bit := 1<<(3-i/3-j/3)
+				# A second service date on the same road pays for two places.
+				if dates.has(bit) and dates[bit]!=book.dates[i]: double_stage |= bit
+				dates[bit] = book.dates[i]
+				links |= bit
 
 func linked(a: int,b: int) -> bool:
 	return a>=0 and b>=0 and a!=b and bool(links&(1<<(3-a-b)))

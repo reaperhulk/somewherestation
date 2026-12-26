@@ -41,6 +41,7 @@ var tour := false
 var garden := false
 var road
 var stage_ticket := -1
+var stage_groups := []
 var stage_button: Button
 var seats := []
 var gestures := []
@@ -226,7 +227,8 @@ func visit(owner_cab,roster: Array):
 		elif i in pair:
 			ticket = ("Ruby" if i==pair[0] else "Reply")+"    •    "+g.service.TOWNS[bench_town]
 		elif seats[i].size()==3:
-			stage_ticket = i
+			if stage_ticket<0: stage_ticket = i
+			stage_groups.append(title)
 			ticket = "Stage to "+g.service.TOWNS[seats[i][2]]
 		var b = g.desk.button(controls,str(i+1)+"    "+title+"\n"+ticket,look.bind(i))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -274,8 +276,8 @@ func toggle_stage():
 	g.follow = false
 	g.camera.near = saved.near
 	stage_button.text = "S    Back to coach"
-	driver.label.text = g.service.TOWNS[g.service.council.outings.stage_origin]+"    →    "+g.service.TOWNS[road.town]+"    /    "+g.service.council.tour.GUESTS[seats[stage_ticket][0]][seats[stage_ticket][1]]
-	driver.report.text = "On the stage road"
+	driver.label.text = g.service.TOWNS[g.service.council.outings.stage_origin]+"    →    "+g.service.TOWNS[road.town]+"    /    "+" + ".join(stage_groups)
+	driver.report.text = "Double stage" if stage_groups.size()==2 else "On the stage road"
 	frame_road()
 
 func view_loan():

@@ -2,6 +2,7 @@ extends RefCounted
 
 const Pass := preload("res://works_pass.gd")
 const RELAY := 7
+const DOUBLE := 8
 var stage_origin := -1
 var pass_pair := []
 const EVENTS := ["Canyon picnic","Apple blossom day","Riverside dance"]
@@ -69,17 +70,29 @@ func coach_options(c) -> Array:
 	return routes(c)+ruby_towns(c)+(extras(c) if c.built.size()==9 else [])
 
 func extras(c) -> Array:
-	return [Pass.ID,RELAY] if c.plans.links else [Pass.ID]
+	return [Pass.ID,road_service(c)] if c.plans.links else [Pass.ID]
 
-func relay_rule(c) -> String:
+func road_service(c) -> int:
+	return DOUBLE if c.plans.double_stage else RELAY
+
+func road_name(line: int) -> String:
+	return "Double stage" if line==DOUBLE else "Road relay"
+
+func relay_rule(c,line: int) -> String:
 	var pairs := []
 	for a in 3:
 		for b in a:
 			if c.plans.linked(a,b): pairs.append(c.NAMES[b]+"–"+c.NAMES[a])
-	return "Road relay    •    "+", ".join(pairs)+". A local with riders takes one extra group by stage to a linked town."
+	var route := road_name(line)+"    •    "+", ".join(pairs)+". "
+	if line==DOUBLE: return route+"Either local carries three groups. At least one must stay in town. The others can take the stage."
+	return route+"A local with riders takes one extra group by stage to a linked town."
+
+func triple_local(c,line: int) -> bool:
+	# Each road is stored under the bit of the town it skips.
+	return charter==DOUBLE and bool(c.plans.double_stage & ~(1<<line))
 
 func transfer(pos: Array,line: int,seats: Array) -> int:
-	if charter==RELAY and line in range(3):
+	if charter in [RELAY,DOUBLE] and line in range(3):
 		for row in seats:
 			var stop: int = stops[row*6+pos[row]]
 			if stop!=line: return stop
@@ -177,21 +190,26 @@ func riders(c,pos: Array,line: int) -> Array:
 			if dest==hub: here += 1
 			if row==2 and (line==hub or here==2 or (here==1 and works>=5)):
 				return [0,1,2]
-	if charter==RELAY and line<3:
-		# Give local riders their usual seats. One additional group
-		# can change to the road coach, in queue order in either direction.
+	if charter in [RELAY,DOUBLE] and line<3:
+		# At least one group must stay on the train to the local stop.
+		# A second stage ticket must be for the same upgraded road.
+		var capacity := 2 if line in doubles else 1
+		if triple_local(c,line): capacity = 3
+		var locals := 0
 		var road := -1
 		for row in 3:
 			if pos[row]==6: continue
 			var stop: int = stops[row*6+pos[row]]
 			if stop==line:
-				if not seats or (line in doubles and seats.size()<2): seats.append(row)
-				if seats.size()==2 and road>=0: break
-			elif road<0 and c.plans.linked(line,stop): road = row
-		if seats and road>=0:
-			seats.append(road)
-			seats.sort()
-		return seats
+				if locals<capacity:
+					seats.append(row)
+					locals += 1
+			elif road<0 and c.plans.linked(line,stop):
+				road = stop
+				seats.append(row)
+			elif charter==DOUBLE and road==stop and c.plans.double_stage&(1<<(3-line-stop)):
+				seats.append(row)
+		return seats if locals else []
 	for row in 3:
 		if pos[row]==6: continue
 		var bit := 1<<int(stops[row*6+pos[row]])
@@ -286,8 +304,8 @@ func arrive(c,line: int,notes: Array):
 		var town: int = stops[6*row+at[row]]
 		if ruby() and town==charter:
 			bench_seats.append(roster.size()-1)
-		if (charter==RELAY or (line==charter and works==3 and charter>=3)) and not c.MASK[line]&(1<<town):
-			stage_origin = line if charter==RELAY else hub
+		if (charter in [RELAY,DOUBLE] or (line==charter and works==3 and charter>=3)) and not c.MASK[line]&(1<<town):
+			stage_origin = line if charter in [RELAY,DOUBLE] else hub
 			roster.back().append(town)
 			notes.append(names(at,[row])+" change at "+c.NAMES[stage_origin]+" for the "+c.NAMES[town]+" stage.")
 	if bench_seats.size()==2: bench_town = charter
@@ -348,6 +366,9 @@ func restore(c,data: Variant):
 	var assignments := [-1,-1,-1,-1]
 	if data.size()>=5 and data[4] is Array and data[4].size()==4:
 		var allowed := coach_options(c)
+		# Original one-seat bookings keep their target, even when the
+		# railway already had two dated waybills before this upgrade.
+		if DOUBLE in allowed: allowed.append(RELAY)
 		for i in 4:
 			if data[4][i] is int and data[4][i] in allowed: assignments[i] = data[4][i]
 	if not data[0] is int or data[0] not in range(-1,3): return
@@ -402,7 +423,7 @@ func page(ui):
 			if best[i]:
 				ui.copy(LETTERS[i])
 				action = ("Gold ticket" if gold[i] else "Ride again")+"    /    Best %d    •    +$%d"%[best[i].size(),fee(i)]
-			if records[i]==RELAY: action += "    •    Road relay"
+			if records[i] in [RELAY,DOUBLE]: action += "    •    "+road_name(records[i])
 			elif records[i]==Pass.ID: action += "    •    "+Pass.title(c)
 			elif records[i]>=0: action += ("    •    Ruby    /    " if records[i]<3 else "    •    ")+c.NAMES[records[i]]
 			if cards.mailed[i]: action += "    •    %d cards"%cards.count(cards.mailed[i])
@@ -420,7 +441,7 @@ func page(ui):
 		if terminal(c)>=0:
 			var options := "C    Stagecoach or works pass" if stage(c)>=0 else "C    Assign coach or works pass"
 			if c.clocks.jewels: options = "C    Compare coaches and benches"
-			if c.plans.links: options = "C    Coaches and road relay"
+			if c.plans.links: options = "C    Coaches and "+road_name(road_service(c)).to_lower()
 			ui.button(footer,options,ui.open.bind("spring_coaches"),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ui.button(footer,"A    Postcards    %d/9"%cards.total(),cards.album.bind(ui),ui.GREEN)
 		if tickets.earned: ui.button(footer,"B    Coach brakes",ui.game.inspect_brakes,ui.GREEN)
@@ -428,9 +449,10 @@ func page(ui):
 		return
 	ui.heading(EVENTS[host]+"    /    Trains run    %d"%history.size())
 	var towns := []
-	for i in doubles: towns.append(c.NAMES[i])
-	if charter==RELAY:
-		ui.copy(relay_rule(c)+" Double locals at "+", ".join(towns)+".")
+	for i in doubles:
+		if not triple_local(c,i): towns.append(c.NAMES[i])
+	if charter in [RELAY,DOUBLE]:
+		ui.copy(relay_rule(c,charter)+(" Double locals at "+", ".join(towns)+"." if towns else ""))
 	elif charter==Pass.ID:
 		ui.copy(Pass.rule(c)+" Double locals at "+", ".join(towns)+".")
 	elif ruby():
@@ -557,7 +579,7 @@ func coaches(ui,c,practice: bool):
 			ui.copy("Ruby benches take two to their town and one to the other stop.")
 		else: ui.copy("The stage meets this train for the whole outing." if road>=0 else "Extra coaches stay on the chosen line for the whole outing.")
 	ui.copy(Pass.rule(c))
-	if c.plans.links: ui.copy(relay_rule(c))
+	if c.plans.links: ui.copy(relay_rule(c,road_service(c)))
 	var grid := GridContainer.new()
 	grid.add_theme_constant_override("v_separation",2)
 	grid.columns = 4
@@ -568,7 +590,7 @@ func coaches(ui,c,practice: bool):
 	sample.sponsor = sponsor
 	var regular := []
 	for line in coach_options(c):
-		var name: String = "Road relay" if line==RELAY else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
+		var name: String = road_name(line) if line in [RELAY,DOUBLE] else Pass.title(c) if line==Pass.ID else "Ordinary trains" if line<0 else c.NAMES[line]+(" + stage" if road>=0 else "")
 		if line in range(3): name = "Ruby    /    "+c.NAMES[line]
 		ui.label(grid,name,17,ui.RED if line in range(3) else ui.GREEN,true)
 		for town in 3:

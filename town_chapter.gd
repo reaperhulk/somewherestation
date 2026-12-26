@@ -192,13 +192,16 @@ func bay_page():
 		var project: String = Booking.WORK[town][s.stamps[town]]+" + "+Booking.WORK[other][stage]
 		var reward: String = REWARDS[town][s.stamps[town]]+"    /    "+REWARDS[other][stage]
 		var linked: bool = plans.linked(town,other)
-		reward += "    •    Already linked" if linked else "    •    New link"
+		reward += "    •    Double stage" if linked else "    •    New road"
 		ui.label(ui.sheet,"Stage road    /    "+s.TOWNS[other]+"    •    "+s.PEOPLE[other][stage]+" for "+s.CARGO[other][stage].to_lower(),17,ui.GREEN,true)
 		var b = ui.button(ui.sheet,"%d    Drive    /    %s    •    $%d\n%s"%[i+1,project,s.pair_quote(town,other),reward],book_bay.bind(i),ui.GREEN if not i else "73472f")
 		var line: int = s.council.orders.corridor(s.council,town,other)
-		b.tooltip_text = s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
+		b.tooltip_text = "Upgrade this spring road to two groups in either direction." if linked else s.council.NAMES[line]+"    •    In winter, brake on gold at the second stop to earn a free shunt."
 	ui.copy("Brake at each flag or press V then Space for a crew stop. Press ↑ after the first pickup to continue. W shows the wagon.")
-	ui.copy("Link both towns for a spring stagecoach and a crew at the first winter stop. Sign either as freight partner for a free reload on their first clock delivery.")
+	if plans.links:
+		ui.copy("New road    •    Link another town for spring trips and winter freight. Double stage    •    Both locals carry three groups in spring. Two can take the stage.")
+	else:
+		ui.copy("New road    •    A spring stagecoach and a crew at the first winter stop. Sign either town as freight partner for a free reload on their first clock delivery.")
 	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
 
 func book_bay(i: int):

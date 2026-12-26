@@ -11,6 +11,7 @@ var picked := ""
 var transfer := -1
 var second_bay := false
 var earned_reload := false
+var earned_stage := false
 
 static func sponsor(s) -> int:
 	if s.celebrated: return -1
@@ -58,7 +59,11 @@ func collect(s, wired := false) -> String:
 	if second_bay and call.side==1:
 		var plans = s.council.plans
 		var previous: int = plans.links
+		var old_stage: int = plans.double_stage
 		plans.read_waybills(s.charter)
+		earned_stage = old_stage!=plans.double_stage
+		if earned_stage:
+			trip.notes.append("Double stage    •    Three groups can ride either local. Two can take the stage between "+s.TOWNS[trip.pair[0]]+" and "+s.TOWNS[town]+" on spring outings.")
 		if plans.links!=previous:
 			var line: int = s.council.orders.corridor(s.council,trip.pair[0],town)
 			trip.notes.append("Roadside crew    •    We’ll cover the first winter stop on "+s.council.NAMES[line]+".")

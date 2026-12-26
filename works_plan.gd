@@ -109,6 +109,7 @@ func forecast(c):
 	v.built = draft.duplicate()
 	v.plans.partner = c.plans.partner
 	v.plans.links = c.plans.links
+	v.plans.double_stage = c.plans.double_stage
 	v.yard.host = c.yard.host
 	v.first.seals = c.first.seals
 	v.plans.host = c.plans.host
