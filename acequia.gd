@@ -292,7 +292,7 @@ func visit(ui):
 	g.focus = g.headgate.centre()
 	g.yaw = .46
 	g.pitch = .845
-	g.distance = (7.49 if g.headgate.visitors.arms else 6.16)*clampf(1.68/g.get_viewport().get_visible_rect().size.aspect(),1.,1.9)
+	g.distance = (8.76 if g.headgate.toys.selected>=0 else 7.49 if g.headgate.visitors.arms else 6.16)*clampf(1.68/g.get_viewport().get_visible_rect().size.aspect(),1.,1.9)
 	g.update_view()
 	ui.chapter.sync()
 

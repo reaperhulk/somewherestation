@@ -9,14 +9,16 @@ const PIVOT := Vector3(-.96,.655,-.533)
 var wheel: Node3D
 var pattern := []
 var blooms := 0
+var toys := preload("res://market_train.gd").new()
 var cabinet := preload("res://garden_case.gd").new()
 var visitors := preload("res://garden_visitors.gd").new()
 
 func centre() -> Vector3:
+	if toys.selected>=0: return position+Vector3(.42,.93,0)
 	return position+Vector3(.61 if visitors.arms else 0.,.47,0)
 
-func matches(w,coach) -> bool:
-	return pattern==w.best and cabinet.records==coach.best and cabinet.awards==coach.gold
+func matches(w,coach,market=null) -> bool:
+	return pattern==w.best and cabinet.records==coach.best and cabinet.awards==coach.gold and (not market or toys.records==market.best)
 
 func plant(p: Vector3,town: int,index: int,gold: bool):
 	var h := .28+.08*(2-index)+.045*sin(town*5+index)
@@ -34,7 +36,7 @@ func plant(p: Vector3,town: int,index: int,gold: bool):
 	part(crown+facing.z*.024,Vector3(.108,.108,.068),"ffcf42" if gold else "692e13",facing.get_euler(),2)
 	blooms += 1
 
-func build(w,coach):
+func build(w,coach,market=null):
 	position = SITE
 	pattern = w.best.duplicate()
 	street_details = true
@@ -95,6 +97,7 @@ func build(w,coach):
 	rotor.finish()
 	visitors.build(self,w)
 	cabinet.build(self,coach)
+	toys.build(self,market)
 	finish(true)
 	for batch in get_children()+wheel.get_children():
 		if batch is MultiMeshInstance3D:

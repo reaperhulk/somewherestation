@@ -442,7 +442,15 @@ func sync(ui):
 		ui.left.text = c.NAMES[c.ditch.hub]+"    /    Headgate"
 		if ui.game.headgate.visitors.arms: ui.instruction.text = "Click a guest or bed    •    Return for letters"
 		if ui.game.headgate.cabinet.selected>=0: ui.instruction.text = "Click the cabinet, a guest or a bed"
-		if ui.game.at_cabinet():
+		if ui.game.headgate.toys.selected>=0: ui.instruction.text = "Click the toy train, cabinet, guests or beds"
+		if ui.game.at_toys():
+			var toys = ui.game.headgate.toys
+			var i: int = toys.selected
+			h.keys = [-19,-15]
+			captions = ["Market days\nBack to the warehouse","Station garden\nVisit the flower beds"]
+			ui.left.text = c.markets.DAYS[i]+"    /    %d trains"%toys.records[i]
+			ui.instruction.text = "1–6 or ← →    Wagons    •    Return    Story"
+		elif ui.game.at_cabinet():
 			h.keys = [-14,-15]
 			captions = ["Last coach\nReturn to the timetable","Station garden\nVisit the flower beds"]
 			ui.left.text = "Keepsakes    /    %d of 6"%(6-c.coach.best.count(0))
@@ -481,7 +489,7 @@ func sync(ui):
 		h.shunts[i].hide()
 		h.trains[i].get_parent().visible = i<captions.size()
 		if i<captions.size():
-			h.trains[i].text = captions[i] if ui.game.at_cabinet() else "%d    "%(i+1)+captions[i]
+			h.trains[i].text = captions[i] if ui.game.at_cabinet() or ui.game.at_toys() else "%d    "%(i+1)+captions[i]
 			h.trains[i].tooltip_text = captions[i]
 
 func choose(ui,line: int,recipient := -1):

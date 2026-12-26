@@ -1006,6 +1006,7 @@ func open(which: String):
 		"autumn_mail": s.council.mail.page(self)
 		"water_trains": s.council.water.page(self)
 		"first_work": s.council.first.page(self)
+		"market_story": game.headgate.toys.page(self)
 		"keepsakes": game.headgate.cabinet.page(self)
 		"market_days": s.council.markets.page(self)
 		"last_coach": s.council.coach.page(self)

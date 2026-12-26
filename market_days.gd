@@ -273,6 +273,8 @@ func page(ui):
 		else: board(ui,c)
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
+	if job<0 and ui.game.headgate and ui.game.headgate.toys.selected>=0:
+		ui.button(row,"Toy train    /    %d of 6"%(6-best.count(0)),ui.game.headgate.toys.visit.bind(ui),ui.RED)
 	if job>=0: ui.button(row,"Leave day and clear load",choose.bind(ui,-1),ui.INK)
 	ui.button(row,"Last coach",ui.open.bind("last_coach"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Back to railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL

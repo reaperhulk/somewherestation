@@ -316,6 +316,12 @@ After all six Last Coach evenings, open **Market days** at the depot or [in Coun
 * **D** drives the first ticket. Once your plan [fills all three orders](docs/market-solved.jpg), **C** sends the [crew at 3× speed](docs/market-crew.jpg). **Esc** stops them after the current train. Your save keeps the remaining tickets. You decide when to start the crew again.
 * Return to the railway to keep a day in progress. Choose **Leave day and clear load** to discard that day’s load and try another. [Finish each market](docs/market-finale.jpg) for a letter and a permanent $1 freight premium from your supplier, up to $6. Repeat a day for gold without losing the premium.
 
+Finish your first market to find a [toy railway](docs/toy-first.jpg) above the waterwheel. The warehouse town paints the engine. Each market fills one wagon, and a gold run adds a brass star. The [completed train](docs/toy-all.jpg) stays in the [station garden](docs/toy-garden.jpg) when you replay a day.
+
+Choose **Toy train** from the list of market days or click the train in the garden. Click a wagon or press **1–6** to look closer. The arrow keys skip empty wagons. Press **Return** or click the same wagon again for its [story](docs/toy-story.jpg). **Esc** returns to the wagon, then to the whole train.
+
+[School picnic](docs/toy-0.jpg) · [Travelling kitchen](docs/toy-1.jpg) · [Lantern parade](docs/toy-2.jpg) · [County show](docs/toy-3.jpg) · [Harvest dance](docs/toy-4.jpg) · [Winter bazaar](docs/toy-5.jpg)
+
 Press **W** on the market board to [inspect the parked wagon](docs/market-parked.jpg) once you have a load. Press **W** while driving to [ride with the crates](docs/market-mixed.jpg) and again to return to the engine. Tin sheets, fruit and cloth sit in ticket order from the van toward the brake wheel. On through trains compare the [outbound load](docs/market-outbound.jpg) with the [return load](docs/market-return.jpg) after the first stop. The warehouse marks its newest crate with a gold band and a red seal for the return trip.
 
 Tin weighs more than fruit and cloth. Allow more braking distance with a full wagon. A gold stop at the final platform earns an extra $1 per crate picked up or delivered on the booked order. The crew still exchanges cargo if you hand over the controls.

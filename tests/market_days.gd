@@ -184,7 +184,14 @@ func run():
 			ui.open("market_days")
 		s.pair_quote(0,2,fares)
 		assert(fares["Market days"]==day+1)
+		if not day:
+			press("Toy train")
+			case_key(KEY_3)
+			assert(game.at_toys() and game.headgate.toys.selected==0)
+			await capture("toy-first")
+			ui.open("market_days")
 	await capture("market-finale")
+	await toys(c)
 	ui.open("council")
 	await capture("market-council")
 	press("Market days")
@@ -200,3 +207,55 @@ func run():
 	await create_timer(.35).timeout
 	print("Market days tests passed")
 	quit()
+
+func tap_toy(pos: Vector3):
+	var pixel: Vector2 = game.camera.unproject_position(game.headgate.to_global(pos))
+	for down in [true,false]:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.position = pixel
+		tap.pressed = down
+		game._unhandled_input(tap)
+
+func toys(c):
+	var m = c.markets
+	var gate = game.headgate
+	var train = gate.toys
+	assert(train.records==m.best and train.selected==5)
+	var counts := []
+	for close in [true,false,true]:
+		train.detail(gate,close)
+		var count := 0
+		for batch in gate.batches.values():
+			var n: int = batch.visible_instance_count
+			count += (batch.instance_count if n<0 else n)*batch.mesh.get_faces().size()/3
+		counts.append(count)
+	print("Garden with train ",gate.batches.size()," batches, triangles ",counts)
+	assert(counts[0]==counts[2] and counts[0]>counts[1] and gate.batches.size()==5)
+	press("Toy train")
+	assert(game.at_toys() and game.at_garden())
+	await capture("toy-all")
+	for i in 6:
+		tap_toy(train.slot(i))
+		assert(train.selected==i and game.at_toys())
+		await capture("toy-"+str(i))
+		tap_toy(train.slot(i))
+		assert(ui.page=="market_story")
+		if not i: await capture("toy-story")
+		case_key(KEY_RIGHT)
+		assert(train.selected==(i+1)%6 and ui.page=="market_story")
+		case_key(KEY_LEFT)
+		assert(train.selected==i)
+		case_key(KEY_ESCAPE)
+		assert(game.at_toys() and ui.page=="")
+		case_key(KEY_ESCAPE)
+	case_key(KEY_ESCAPE)
+	assert(game.at_garden() and not game.at_toys())
+	await capture("toy-garden")
+	tap_toy(train.slot(2))
+	assert(game.at_toys())
+	case_key(KEY_3)
+	assert(train.selected==2)
+	case_key(KEY_ENTER)
+	press("Market days")
+	assert(ui.page=="market_days")
