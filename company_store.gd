@@ -54,7 +54,7 @@ func toggle(ui):
 func page(ui,c):
 	var f = c.shift
 	var i: int = f.ticket
-	if owner>=0: ui.label(ui.sheet,"Company store    /    "+benefit(c,owner),16,ui.GREEN,true)
+	if owner>=0: ui.button(ui.sheet,"S    Visit store    /    "+benefit(c,owner),ui.open.bind("company_store"),ui.GREEN)
 	if f.step!=1 or not eligible(c,i): return
 	var regular: int = f.run(c,c.built,i)[1]
 	var alt := line(c,i)

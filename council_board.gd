@@ -234,6 +234,10 @@ func ledger(ui):
 		ui.label(ui.sheet,c.WORKS[town][n]+"    •    "+ui.s.TOWNS[town]+"    /    "+(c.PERKS[n] if index<8 else c.ENDINGS[c.home]),17,ui.GREEN,true)
 		ui.label(ui.sheet,c.STORY[town][n],15,ui.INK)
 		counts[town] += 1
+	if c.shift.shop.owner>=0:
+		ui.sheet.add_theme_constant_override("separation",3)
+		var shop = c.shift.shop
+		ui.button(ui.sheet,"S    Visit company store    /    "+c.NAMES[shop.line(c,shop.owner)]+"    •    +$3 per booking",ui.open.bind("company_store"),ui.GREEN)
 	var visits := HBoxContainer.new()
 	ui.sheet.add_child(visits)
 	for i in 3:

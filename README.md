@@ -466,6 +466,17 @@ On [later shifts](docs/store-return-2.jpg) with the same reservation, **R** lets
 
 Run `godot --headless -s tests/company_store.gd -- --integration` to compare all 192 construction paths and both reservations. Starting with empty stores after work two and the fair open, the test runs one shift, then follows depot suggestions through work nine. Diverting that shift to open a store changed the train count in 295 of 384 comparisons, ranging from six fewer trains to five more. The two store itineraries finished in different numbers of trains on 157 paths. These are suggested routes, not optimal solutions.
 
+#### Visit the counter
+
+After opening the store, press **S** in **Council → F** or **Council → [Works ledger](docs/counter-book.jpg)**. The ledger keeps the store accessible after the ninth work. The [shop interior](docs/counter-0.jpg) carries the line’s name and the founding workshops’ colors.
+
+* **1** rings the brass bell. The clerk waves and tells a story about the store’s first customers.
+* **2** brings the goods closer. The founding delivery determines whether the counter holds [bundled iron](docs/counter-stock-0.jpg), [apples](docs/counter-stock-1.jpg) or [the crew’s lunch pails](docs/counter-stock-2.jpg).
+* **3** opens the [daybook](docs/counter-days.jpg). It shows paid store bonuses among the seven most recent trains. Older entries fall out of view as the register turns over.
+* **Esc** takes you back to the page you came from.
+
+The interior loads only for a visit. Its separate 3D view renders while the clerk waves or when you change views, then holds the last frame. Ultra renders the shop at twice the width and height. Run `godot --resolution 1280x720 -s tests/store_counter.gd -- --integration --pictures` to capture all three versions on Linux with a Vulkan display.
+
 #### Pack the founders’ wagon
 
 After the pickup, open **Council → F → P** for an optional [packing job](docs/wagon-offer.jpg). You have five loads, four squares each. Rails are straight, fruit racks form a T and passenger benches form an L. The four crossed squares are occupied. **Cover the brass star with the load you want two more units of**, then fill the entire deck. You receive the bonus on delivery.

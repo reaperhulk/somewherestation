@@ -2322,6 +2322,13 @@ func _unhandled_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if not event.is_command_or_control_pressed() and not event.alt_pressed:
+			if desk.page in ["works_ledger","founders_shift"] and event.keycode==KEY_S and service.council.shift.shop.owner>=0:
+				desk.open("company_store")
+				return
+			if desk.page=="company_store":
+				if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_ESCAPE]:
+					desk.sheet.get_node("StoreCounter").select([KEY_1,KEY_2,KEY_3,KEY_ESCAPE].find(event.keycode))
+				return
 			if desk.page=="" and cistern_visit>=0:
 				if event.keycode in [KEY_LEFT,KEY_RIGHT]:
 					for k in [1,2,3]:

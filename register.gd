@@ -141,6 +141,9 @@ func valid(row: Variant, today: int) -> bool:
 	if not row.charges is Dictionary or not row.charges.has_all(["Passengers","Freight"]):
 		return false
 	var ordinary: int = row.charges.size()
+	if row.charges.has("Company store"):
+		if not row.charges["Company store"] is int or row.charges["Company store"]!=3: return false
+		ordinary -= 1
 	if row.charges.has("Picture Post"):
 		if row.charges["Picture Post"] not in preload("res://picture_post.gd").EXCHANGE: return false
 		ordinary -= 1
