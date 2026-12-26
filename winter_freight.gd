@@ -38,6 +38,25 @@ const STAGE := 5 # One action per licensed line, in timetable order.
 var stage_swaps := {}
 const BUILDERS := 11
 var builders := []
+# A permutation of recruitment rounds. Only the unserved suffix can change.
+var roster := [0,1,2]
+
+func restore_roster(data):
+	if data is Array and data.size()==3 and data.all(func(i): return i is int) and [0,1,2].all(func(i): return i in data):
+		roster = data.duplicate()
+
+func can_assign(c) -> bool:
+	if job>=0 or not c.finished(): return false
+	for i in roster.slice(supplied.size()):
+		if c.Builders.route(c,i,c.builders[i]): return true
+	return false
+
+func assign(c,town: int,round_id: int) -> bool:
+	var stage := supplied.size()
+	if not can_assign(c) or roster.find(round_id)<stage or town not in range(3) or town in supplied: return false
+	roster[roster.find(round_id)] = roster[stage]
+	roster[stage] = round_id
+	return begin(c,town)
 
 func builders_route(c) -> String:
 	return c.NAMES[builders[0]]+" front two for "+c.NAMES[builders[1]]+" rear two"
@@ -141,7 +160,7 @@ func prepare(c):
 		for i in sizes[town]: goal.append(town)
 	fit_stage(c)
 	var stage := supplied.size()
-	builders = c.Builders.route(c,stage,c.builders[stage]) if stage<3 else []
+	builders = c.Builders.route(c,roster[stage],c.builders[roster[stage]]) if stage<3 else []
 	prices.clear()
 	distances.clear()
 	distances[goal] = 0
@@ -559,9 +578,11 @@ func page(ui):
 		var sponsor: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
 		var condition: String = "each outing first" if sponsor<0 else c.NAMES[sponsor]+" first"
 		ui.label(ui.sheet,"Relief coach    /    Trains to picnic, blossoms, dance    •    "+condition,16,ui.GREEN,true)
-	if supplied.size()<3 and c.builders[supplied.size()]>=0:
-		var crew: Array = c.Builders.route(c,supplied.size(),c.builders[supplied.size()])
-		if crew: ui.label(ui.sheet,"Next workshop    /    "+c.NAMES[crew.front()]+" front two for "+c.NAMES[crew.back()]+" rear two",17,ui.RED,true)
+	if can_assign(c):
+		var slot: int = roster[supplied.size()]
+		var crew: Array = c.Builders.route(c,slot,c.builders[slot])
+		var offer: String = c.NAMES[crew.front()]+" front two for "+c.NAMES[crew.back()]+" rear two" if crew else "Local workshop only"
+		ui.button(ui.sheet,"B    Assign builders    /    Compare deliveries    •    Default    /    "+offer,ui.open.bind("builder_roster"),ui.INK)
 	var next := -1
 	for town in preferred:
 		if town not in supplied:

@@ -2532,6 +2532,12 @@ func _unhandled_input(event):
 			if desk.page in ["exchange","winter"] and event.keycode==KEY_W and service.council.plans.partner>=0 and service.council.winter.job<0 and not service.council.winter.supplied:
 				desk.open("clock_study")
 				return
+			if desk.page=="winter" and event.keycode==KEY_B and service.council.winter.can_assign(service.council):
+				desk.open("builder_roster")
+				return
+			if desk.page=="builder_roster":
+				desk.sheet.get_node("BuilderRoster").choose(event.keycode)
+				return
 			if desk.page=="clock_study":
 				desk.sheet.get_node("ClockStudy").input_key(event.keycode)
 				return

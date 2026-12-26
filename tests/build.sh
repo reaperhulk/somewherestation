@@ -46,6 +46,7 @@ run_suite cab_teacher "Cab teacher" -- --integration
 run_suite cab_school "Cab school" -- --integration
 run_suite feeders "Feeder" -- --integration
 run_suite builders_train "Builders train" -- --integration
+run_suite builder_roster "Builder roster" -- --integration
 run_suite spare_bay "Spare bay" -- --integration
 run_suite spare_routes "Spare routes" -- --integration
 run_suite last_road "Last road" -- --integration

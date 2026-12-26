@@ -1019,6 +1019,7 @@ func open(which: String):
 		"spring_plan": s.council.outings.plan.page(self)
 		"excursions": s.council.outings.page(self)
 		"winter": s.council.winter.page(self)
+		"builder_roster": preload("res://builder_roster.gd").new().begin(self)
 		"express_trials": s.council.winter.trials.page(self)
 		"yard_timetable": preload("res://yard_timetable.gd").new().begin(self)
 		"winter_post": preload("res://winter_post.gd").new().begin(self)

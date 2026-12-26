@@ -52,7 +52,7 @@ static func page(ui):
 	ui.heading("Builders’ train    /    Round %d of 3"%(stage+1))
 	ui.copy("Open two works in the same town to link it with home. Split them to link both neighbours. Run the train before opening work %d."%(3*stage+3)).custom_minimum_size.x = 775
 	if n%3<2:
-		ui.copy("Choose a plan below to return to Council. No supplies are spent. The first stop you call on the train can send its front two wagons for the other town’s rear two on winter delivery %d."%(stage+1))
+		ui.copy("Choose a plan below to return to Council. No supplies are spent. Your chosen crew can trade its front two wagons for the other town’s rear two on one winter delivery of your choice.")
 		var number := 0
 		for town in c.options():
 			number += 1
@@ -85,12 +85,12 @@ static func page(ui):
 			var other: int = pair[1-pair.find(town)]
 			var cargo: String = "+%d "%amount(c,town)+c.GOODS[town]
 			ui.label(ui.sheet,("Signed at " if front>=0 else "Call ")+c.NAMES[town]+"    •    "+cargo,19,ui.GREEN,true)
-			ui.copy("Winter delivery %d    /    "%(stage+1)+c.NAMES[town]+" front two for "+c.NAMES[other]+" rear two.")
+			ui.copy("Winter crew %d    /    "%(stage+1)+c.NAMES[town]+" front two for "+c.NAMES[other]+" rear two.")
 		if front<0:
 			var blocked: bool = s.CabSchool.blocked(s)
 			var b = ui.button(ui.sheet,"Finish the current booking first" if blocked else "B    Drive "+c.NAMES[line]+"    /    Regular load + crew bonus",drive.bind(ui),ui.RED)
 			b.disabled = blocked
-		else: ui.copy("Your crew will be waiting in Winter freight → Workshop.")
+		else: ui.copy("Press B in Winter freight to assign this crew to a delivery.")
 	ui.button(ui.sheet,"Esc    Back to Council",ui.open.bind("council"),ui.INK)
 
 static func drive(ui):

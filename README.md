@@ -52,7 +52,21 @@ For example, start at Red Bluff and open Cottonwood’s packing shed. Add the ic
 
 Before you build at home, press **B** in [Council](docs/builders-council.jpg) to [see both crews](docs/builders-route.jpg), then **B** to drive. Whistle with **X** on approach and [brake on gold](docs/builders-call.jpg). To recruit at the second stop, save your whistle until you leave the first. Miss both and you can try again until the home opening. The train pays its usual load. One crew signs per round and adds two of its town’s supply, or three if it already has two works.
 
-The first crew helps with your first winter delivery, wherever you send it. The next two crews take the next two deliveries. In Winter freight, **R → B** previews [the builders’ exchange](docs/builders-winter.jpg). The town you called trades its front two wagons for the other town’s rear two. **Return** spends that delivery’s free workshop move. Check **H** first if the move looks unhelpful. The crew can wait while you run other trains.
+### Save a crew for a harder winter delivery
+
+Open [Winter freight](docs/builders-offer.jpg) and press **B** before choosing a delivery. Use **A · S · D** to try each remaining round and **1 · 2 · 3** for the destination. Each count compares the best ordinary route using the other workshops with the best route including the selected builders. Free shunts and engine or clock pulls can lower the number of paid departures further. Press **F** to follow a numbered wagon.
+
+**Return** starts that delivery and commits the round. You can wait to use its crew or take another workshop move. The displaced round takes the selected round’s place in the remaining schedule. **Esc** leaves everything unchanged. Picking a town directly on the winter board uses the default round. Earlier saves keep their original order.
+
+For example, with Red Bluff as home, build in Cottonwood then Silver Bend, reverse that order for the second round and repeat the first pair for the third. Recruit Cottonwood first and Silver Bend last. Leave the middle round unsigned. Deliver to Silver Bend, Red Bluff and Cottonwood in that order.
+
+* Use [the unsigned round](docs/builders-roster-0.jpg) for Silver Bend’s benefit concert.
+* Give [the snow fences](docs/builders-roster-1.jpg) to the Silver Bend builders from round three.
+* Keep [Cottonwood’s crew](docs/builders-roster-2.jpg) for the pantry.
+
+That takes 12 ordinary moves instead of 15 in recruitment order. Run `godot --headless -s tests/builder_roster.gd -- --integration` to play through the example and compare every remaining assignment at each stop.
+
+Once a delivery starts, **R → B** previews [the builders’ exchange](docs/builders-winter.jpg). The town you called trades its front two wagons for the other town’s rear two. **Return** spends that delivery’s free workshop move. Check **H** first if the move looks unhelpful. The crew can wait while you run other trains.
 
 Run `godot --headless -s tests/builders_train.gd -- --integration` to drive both routes, check save recovery and compare all 64 Red Bluff building orders over three deliveries. With ordinary trains and the first workplace’s crew, signing the better of the two crews shortens 86 of 192 sample routes. The two stops give different best counts in 66 cases. Engine loans, clocks, pacts and extra shunts can change those results.
 

@@ -944,6 +944,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 			data.set_value("station","summer_water",council.water.pack())
 		if council.winter.job>=0 or council.winter.supplied:
 			data.set_value("station","winter_freight",council.winter.pack())
+			if council.winter.roster!=[0,1,2]: data.set_value("station","builder_roster",council.winter.roster)
 			if council.winter.job>=0: data.set_value("station","winter_tags",council.winter.ids)
 			data.set_value("station","express_seals",council.winter.trials.medals)
 		var bells = council.clocks
@@ -1391,6 +1392,7 @@ func try_restore(path: String) -> int:
 	# depend on whether replay restored a live passenger booking.
 	var winter_data = data.get_value("station","winter_freight",[])
 	council.winter.restore_crews(council,winter_data)
+	council.winter.restore_roster(data.get_value("station","builder_roster",[]))
 	council.clocks.restore(council,data.get_value("station","town_clocks",[]))
 	council.outings.restore(council,data.get_value("station","excursions",[]),self)
 	council.outings.Returns.restore(self,data.get_value("station","spring_signers",[]))
