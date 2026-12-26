@@ -826,9 +826,13 @@ On the [tour timetable](docs/reunion-offer.jpg), press **R** to [plan reunions](
 
 Use **1–9** to pin particular reunions. **H** switches between the shortest finish and the most reservations. Check the train count and mail links, then press **Return** to pencil in the rest of the route. **Esc** leaves your tickets alone. Running the trains earns the seats. Replays and charters can add more.
 
+[Compare spring hosts](docs/spring-priorities.jpg) before committing. Press **A**, **B** or **C** to [favor a town](docs/spring-priority.jpg). Each button shows how many trains its outing would take with the highlighted guests, how far you can lower that number and how many extra tour trains it would cost over the shortest route with your pins. The planner keeps existing tickets. Press the same key again to clear the preference. You still choose the actual host in spring.
+
+In the example, Cottonwood’s seed keepers take the place of the Red Bluff bridge crew. You still earn three reservations. The tour grows from 11 to 12 trains, and Cottonwood’s outing drops from nine to eight. Each extra departure costs a shared run toward your dedication bonus, so check your best tour before you commit.
+
 Open Spring excursions and press **R** to [compare hosts](docs/reunion-guests.jpg). Pick **1–3** to book the reunion car. Each train can carry one extra [starred group](docs/reunion-car.jpg) on its second leg if the train calls at both its workplace town and its last stop. Other groups can take the regular seats. Press **P** in the cab after setting the points, then choose the [reserved window](docs/reunion-window.jpg) to hear what became of the cargo. Each outing keeps the guest list it started with, including after a reload.
 
-The Linux integration test compares all 192 building orders with a yard in the first town and trained crews. Maximizing reunions takes extra departures on 96 of 384 dedication and charter schedules. With the most reunions on the dedication, the new car shortened 492 of 576 first outings compared with ordinary coaches.
+The Linux integration test compares all 192 building orders with a yard in the first town and trained crews. Maximizing reunions takes extra departures on 96 of 384 dedication and charter schedules. With the most reunions on the dedication, the new car shortened 492 of 576 first outings compared with ordinary coaches. In 135 of 1,152 host and schedule combinations, favoring the host shortened its outing compared with taking the shortest tour. In 84 cases it beat the plan with the most reservations.
 
 #### Planning autumn mail
 

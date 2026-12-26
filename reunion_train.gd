@@ -12,6 +12,14 @@ var paths := {}
 var chosen := []
 var most_guests := false
 var forecasts := []
+var priority := -1
+var estimates := {}
+
+func compare(c):
+	var lists := {}
+	for bits in paths: lists[bits|prefix] = true
+	estimates = preload("res://reunion_forecast.gd").new().compare(c,lists.keys())
+
 
 static func match_bit(t,at: Array,line: int) -> int:
 	if at[0]>=9 or at[1]>=9 or t.next(at,0)!=line: return 0
@@ -54,13 +62,15 @@ func routes(t,pos: Array,cache: Dictionary) -> Dictionary:
 	cache[pos] = result
 	return result
 
-func best(required: int,most: bool) -> Array:
+func best(required: int,most: bool,town := -1) -> Array:
 	var score := 10000
 	var choice := []
 	for bits in paths:
 		var all: int = bits|prefix
 		if (all&required)!=required: continue
 		var value: int = paths[bits].size()*(1 if most else 10)-count(all)*(19 if most else 1)
+		# One spring train outweighs every possible closing-tour tie.
+		if town>=0: value += 200*estimates[all][town]
 		if value<score:
 			score = value
 			choice = [paths[bits],all]
@@ -70,6 +80,8 @@ func open(ui,outing: bool):
 	var c = ui.s.council
 	var t = c.tour
 	spring = outing
+	priority = -1
+	estimates = {}
 	pins = 0
 	most_guests = false
 	prefix = earned
@@ -87,6 +99,7 @@ func open(ui,outing: bool):
 	else:
 		prefix |= matches(t,t.cursor,t.plan)
 		paths = routes(t,t.replay(t.runs+t.plan),{})
+		compare(c)
 	ui.open("reunion_train")
 
 func key(ui,code: int):
@@ -103,7 +116,12 @@ func key(ui,code: int):
 		ui.game.store_progress()
 		ui.open("council")
 		return
-	if code==KEY_H: most_guests = not most_guests
+	if code in [KEY_A,KEY_B,KEY_C]:
+		priority = -1 if priority==code-KEY_A else code-KEY_A
+		most_guests = false
+	elif code==KEY_H:
+		most_guests = not most_guests
+		priority = -1
 	elif code==KEY_X: pins = 0
 	elif code-KEY_1 in range(9):
 		var bit := 1<<(code-KEY_1)
@@ -118,7 +136,7 @@ func page(ui):
 	ui.heading("Reunion car    /    "+("Spring outings" if spring else "Closing tour"))
 	ui.copy(RULE if spring else "Send a guest with cargo from the very same workplace to reserve a spring seat. Pin the groups you want. Earlier bookings stay put.")
 	ui.sheet.add_theme_constant_override("separation",6)
-	chosen = [[],earned] if spring else best(pins,most_guests)
+	chosen = [[],earned] if spring else best(pins,most_guests,priority)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	ui.sheet.add_child(grid)
@@ -154,7 +172,24 @@ func page(ui):
 		pos = t.advance(pos,line)
 	var total: int = t.runs.size()+t.plan.size()+chosen[0].size()
 	ui.label(ui.sheet,"%d of 9 reserved after tour    •    %d trains    •    Mail ↔ %s"%[count(chosen[1]),total,t.post_names(post) if post else "none"],18,ui.GREEN,true)
-	ui.copy("Earn seats by running these trains. One reserved group per spring train can ride extra on its last leg if the train serves its workplace town.")
+	var sponsor: int = c.outings.sponsor if c.outings.sponsor>=0 else c.outings.host
+	var context: String = "each town hosting first" if sponsor<0 else c.NAMES[sponsor]+" as first host"
+	ui.copy("Spring trains with "+context+". Choose a town for its shortest outing. Select again to clear.")
+	var offers := HBoxContainer.new()
+	ui.sheet.add_child(offers)
+	var shortest: int = best(pins,false)[0].size()
+	for i in 3:
+		var alt := best(pins,false,i)
+		var current: int = estimates[chosen[1]][i]
+		var possible: int = estimates[alt[1]][i]
+		var extra: int = alt[0].size()-shortest
+		var title: String = "ABC"[i]+"    "+c.NAMES[i]+"    /    "+str(current)
+		if current!=possible: title += " → "+str(possible)
+		title += " in spring"
+		var cost := "No extra tour trains" if not extra else "+1 tour train" if extra==1 else "+%d tour trains"%extra
+		var b = ui.button(offers,title+"\n"+cost,key.bind(ui,KEY_A+i),ui.RED if priority==i else ui.GREEN)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.tooltip_text = "Forecast for the next outing. The cost is relative to the shortest tour with your pinned groups."
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	for entry in [[KEY_H,"H    "+("Fewest trains" if most_guests else "Most reunions")],[KEY_X,"X    Clear pins"],[KEY_ESCAPE,"Esc    Back"],[KEY_ENTER,"Return    Pencil in route"]]:
