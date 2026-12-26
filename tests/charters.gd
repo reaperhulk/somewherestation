@@ -84,7 +84,7 @@ func run():
 	assert(ui.page=="spring_coaches")
 	await capture("charter-choose")
 	var buttons = ui.sheet.find_children("*","Button",true,false)
-	assert(buttons.size()==10)
+	assert(buttons.size()==13 and o.coach_options(c).back()==o.Pass.ID)
 	buttons[4].pressed.emit()
 	assert(o.host==1 and o.charter==3 and o.works==6)
 	var pictured := false

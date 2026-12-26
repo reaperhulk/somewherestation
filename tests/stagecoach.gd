@@ -37,7 +37,7 @@ func run():
 	await capture("stage-tickets")
 	assert(ui.sheet.get_parent().size.y<=720)
 	var buttons = ui.sheet.find_children("*","Button",true,false)
-	assert(buttons.size()==7)
+	assert(buttons.size()==10 and o.coach_options(c).back()==o.Pass.ID)
 	buttons[3].pressed.emit()
 	assert(o.host==0 and o.charter==3 and o.hub==1)
 	assert(o.riders(c,o.at,3)==[0,1,2] and o.riders(c,o.at,4).size()==2)

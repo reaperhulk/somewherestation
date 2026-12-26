@@ -24,6 +24,8 @@ const BENCH := [
 		["Think they’ll ask us to play an encore?", "They’ve laid a second set of bows on the chairs."]
 	]
 ]
+const Pass := preload("res://works_pass.gd")
+var partners := []
 var bench_town := -1
 var pair := []
 const STAGE := [
@@ -87,7 +89,9 @@ func build(roster: Array):
 		frame(x)
 		part(Vector3(x,1.295,.616),Vector3(.266,.085,.014),"753420")
 		part(Vector3(x,1.337,.624),Vector3(.265,.009,.005),BRASS)
-		if i in pair: ruby_sill(x)
+		if i in pair:
+			if partners: pass_sill(x)
+			else: ruby_sill(x)
 		if garden:
 			Tickets.keepsake(self,x,seats[i][1])
 			continue
@@ -106,6 +110,21 @@ func build(roster: Array):
 	finish(true)
 	for child in get_children(): child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wave(0.)
+
+# Both window plates carry the founding towns in construction order.
+func pass_sill(x: float):
+	var p := Vector3(x,1.295,.624)
+	part(p,Vector3(.255,.062,.007),"143335")
+	for side in [-1,1]:
+		part(p+Vector3(0,.028*side,.004),Vector3(.25,.003,.003),BRASS)
+		var city: int = partners[0 if side<0 else 1]
+		var seal := p+Vector3(.072*side,0,.007)
+		part(seal,Vector3(.047,.047,.006),BRASS,Vector3(0,0,PI/4))
+		part(seal+Vector3.BACK*.004,Vector3(.04,.04,.004),RIBBON[city],Vector3(0,0,PI/4))
+		badge(seal+Vector3.BACK*.01,city)
+		part(p+Vector3(.015*side,0,.008),Vector3(.041,.022,.006),BRASS,Vector3(0,0,side*.28))
+		part(p+Vector3(.015*side,0,.013),Vector3(.03,.012,.005),"143335",Vector3(0,0,side*.28))
+	part(p+Vector3.BACK*.016,Vector3(.018,.006,.006),BRASS)
 
 # Brass pocket clock at noon, flanked by the town seal and cut ruby.
 # All parts use the existing window batches and disappear on leaving.
@@ -188,6 +207,9 @@ func visit(owner_cab,roster: Array):
 	if not tour and roster[0].size()==2 and outing.bench_town>=0:
 		bench_town = outing.bench_town
 		pair = outing.bench_seats
+	if not tour and roster[0].size()==2 and outing.pass_pair:
+		partners = g.service.council.built.slice(0,2)
+		pair = outing.pass_pair
 	build(roster)
 	for i in seats.size():
 		var town: int = seats[i][0]
@@ -199,6 +221,8 @@ func visit(owner_cab,roster: Array):
 		elif garden:
 			var next: int = seats[i][3]
 			ticket = "Home at "+ticket if next<0 else "Then "+g.service.council.coach.STOPS[next]
+		elif i in pair and partners:
+			ticket = ("Pass" if i==pair[0] else "Reply")+"    •    "+ticket
 		elif i in pair:
 			ticket = ("Ruby" if i==pair[0] else "Reply")+"    •    "+g.service.TOWNS[bench_town]
 		elif seats[i].size()==3:
@@ -295,7 +319,12 @@ func look(index: int):
 	else:
 		driver.label.text = "Spring excursion    /    Choose a passenger to hear their story" if whole else NOTES[seats[index][0]][seats[index][1]]
 		driver.report.text = "Paused    •    "+driver.destination
-		if whole and pair:
+		if whole and partners:
+			driver.label.text = Pass.title(g.service.council)+"    /    Choose %d then %d to hear the conversation."%[pair[0]+1,pair[1]+1]
+		elif partners and index in pair:
+			driver.label.text = Pass.TALK[partners[0]][partners[1]][pair.find(index)]
+			driver.report.text = Pass.title(g.service.council)+("    •    Reply on %d"%(pair[1]+1) if index==pair[0] else "    •    "+g.service.TOWNS[partners[1]])
+		elif whole and pair:
 			driver.label.text = "Ruby bench    /    Choose %d then %d to hear the conversation."%[pair[0]+1,pair[1]+1]
 		elif index in pair:
 			driver.label.text = BENCH[bench_town][seats[pair[0]][0]][pair.find(index)]

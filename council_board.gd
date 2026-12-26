@@ -143,6 +143,7 @@ func page(ui):
 			if links: pick.tooltip_text = c.orders.JOBS[town]+"    •    Carry both bookings in Platform letters to recruit a winter crew."
 			if c.built.size()==1:
 				pick.tooltip_text = detail+"    •    Use the agreement in Neighbours’ offers.\nSummer    •    "+c.water.promise(c.built+[town])
+				pick.tooltip_text += "\nSpring pass    •    "+("Two "+c.NAMES[town]+" groups share a seat." if town==c.built[0] else c.NAMES[c.built[0]]+" and "+c.NAMES[town]+" groups share a seat.")
 				var backhaul: String = "Two crates from the town you skip. All six freight bonuses go to "+c.NAMES[town] if town==c.built[0] else "A crate from each partner, in building order. Partners split six freight bonuses"
 				pick.tooltip_text += "\nFounders’ Week    •    "+backhaul+"."
 			pick.disabled = c.goal()==town and (c.missing(town).max()>0 or not s.celebrated or c.needs_fair(s))
