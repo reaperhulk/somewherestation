@@ -25,6 +25,16 @@ func survey():
 					for i in 9:
 						if start[0][i]!=other[0][i]: n += 1
 					nearest[other[1]] = mini(nearest.get(other[1],7),n)
+				planner.freight.compare(home,start[0],locked)
+				var left: int = (home+1)%3
+				for n in 7:
+					var option = planner.freight.choices[n]
+					var prefix: Array = start[0].slice(0,locked)
+					var possible: bool = prefix.count(left)<=n and prefix.count((home+2)%3)<=6-n
+					assert(possible==not option.is_empty())
+					if option:
+						assert(option.sites.slice(0,locked)==prefix and option.sites.count(left)==n)
+						assert(option.changed.size()==absi(start[0].count(left)-n))
 				planner.services.compare(home,start[0],locked)
 				var choices: Dictionary = planner.services.choices
 				assert(choices.size()==nearest.size())
@@ -76,6 +86,17 @@ func run():
 	press("Nine works")
 	case_key(KEY_L)
 	var initial: Array = p.draft.duplicate()
+	case_key(KEY_M)
+	assert(ui.page=="market_forecast")
+	await capture("freight-futures")
+	fits()
+	case_key(KEY_4)
+	assert(ui.page=="works_plan" and p.draft.count(2)==3 and p.service_edits==["4","5","6"])
+	case_key(KEY_Z)
+	assert(p.draft==initial and not c.sites)
+	press("M    Markets")
+	case_key(KEY_ESCAPE)
+	assert(p.draft==initial and ui.page=="works_plan")
 	case_key(KEY_F)
 	assert(ui.page=="founding_pairs" and p.pairs.trains==[0,5,0,5])
 	await capture("founders-red")
@@ -130,6 +151,15 @@ func run():
 	assert(c.invest(ui.s,1,solve(1,0)))
 	ui.open("council")
 	press("Edit nine works")
+	case_key(KEY_M)
+	case_key(KEY_1)
+	assert(ui.page=="market_forecast" and not p.freight.choices[0])
+	await capture("freight-fixed")
+	fits()
+	case_key(KEY_2)
+	assert(p.draft.front()==1 and p.draft.count(2)==5 and p.draft!=c.sites)
+	case_key(KEY_Z)
+	assert(p.draft==c.sites and not p.history)
 	case_key(KEY_F)
 	case_key(KEY_D)
 	assert(ui.page=="founding_pairs" and not p.pairs.choices[3].allowed)

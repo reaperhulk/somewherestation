@@ -29,6 +29,7 @@ var state := [0]
 var runs := 0
 var pending := -1
 var hint := -1
+var direct := -1
 var sizes := []
 var targets := []
 var last := -1
@@ -69,10 +70,11 @@ func send(ui,line: int):
 func available(c) -> bool:
 	return c.coach.available(c) and c.coach.job<0 and not 0 in c.coach.best
 
-func prepare(c):
+func prepare(c,allow_direct := true):
 	if sizes: return
 	for i in 3:
 		var works: int = c.built.count(i)
+		if allow_direct and works==6: direct = i
 		sizes.append(1+int(works>=2)+int(works>=5))
 	for source in 3:
 		var times := []
@@ -94,9 +96,12 @@ func step(day: int,source: int,at: Array,line: int) -> Array:
 		if at[0]&(1<<i): return []
 		var bill: int = BILLS[day][i]
 		for j in 2:
-			for k in (bill/10 if j==0 else bill%10):
+			var needed: int = bill/10 if j==0 else bill%10
+			for k in needed:
 				var idx := after.find(PAIRS[i][j],1)
-				if idx<0: return []
+				if idx<0:
+					if PAIRS[i][j]==direct and k==needed-1: break
+					return []
 				after.remove_at(idx)
 		after[0] |= 1<<i
 		if after[0]!=7: after.append(source)
@@ -116,12 +121,12 @@ func search(day: int,source: int,start: Array) -> Array:
 	return [-1,-1]
 
 func pack() -> Array:
-	return [supplier,best,job,state,runs,last,gift,plan]
+	return [supplier,best,job,state,runs,last,gift,plan,direct]
 
 func restore(c,data):
-	if 0 in c.coach.best or not data is Array or data.size() not in [6,7,8]: return
+	if 0 in c.coach.best or not data is Array or data.size() not in [6,7,8,9]: return
 	if not data[0] is int or data[0] not in range(3) or not data[1] is Array or data[1].size()!=6: return
-	prepare(c)
+	prepare(c,data.size()==9 and data[8] is int and data[8] in range(3) and c.built.count(data[8])==6)
 	for i in 6:
 		var n = data[1][i]
 		if not n is int or n<0 or (n and n<targets[data[0]][i]): return
@@ -137,7 +142,7 @@ func restore(c,data):
 	state = data[3].duplicate()
 	runs = data[4]
 	gift = data.size()>=7 and data[6] is bool and data[6] and state.size()>1 and state.back()==supplier and state[0]>0
-	if data.size()==8 and data[7] is Array and data[7] and forecast(data[7]):
+	if data.size()>=8 and data[7] is Array and data[7] and forecast(data[7]):
 		plan = data[7].duplicate()
 		editing = true
 
@@ -236,6 +241,7 @@ func page(ui):
 		if supplier<0:
 			ui.copy("Choose a permanent warehouse. It sends a free crate after each of the first two deliveries. Each market you finish adds $1 to freight from that town.")
 			ui.copy("Two works let a local collect two crates. Five works give three. Compare the fewest trains needed for each market on your railway.")
+			if direct>=0: ui.label(ui.sheet,direct_note(c),16,ui.RED,true)
 			var grid := GridContainer.new()
 			grid.columns = 8
 			grid.add_theme_constant_override("h_separation",12)
@@ -271,6 +277,16 @@ func page(ui):
 	ui.button(row,"Last coach",ui.open.bind("last_coach"),ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Back to railway",ui.close,ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
+func direct_note(c) -> String:
+	return "★    "+c.WORKS[direct][5]+"    /    Through stops cover one missing "+GOODS[direct].to_lower()+" crate."
+
+func covers(day: int,at: Array,line: int) -> bool:
+	if direct<0 or line<3: return false
+	var side: int = PAIRS[line-3].find(direct)
+	if side<0: return false
+	var bill: int = BILLS[day][line-3]
+	return at.slice(1).count(direct)<(bill/10 if side==0 else bill%10)
+
 func board(ui,c):
 	var at := forecast(plan)
 	var rack = preload("res://market_wagon.gd").new()
@@ -284,11 +300,13 @@ func board(ui,c):
 		ui.label(ui.sheet,"%d run   +   %d planned   +   %d to go    /    Best finish %d   •   Gold in %d"%[runs,plan.size(),left,finish,target],17,ui.RED if finish>target else ui.GREEN,true)
 		if done: ui.copy("Point to a ticket to check its load. Click to undo. Esc stops the crew at the depot.")
 		elif full: ui.copy("Sheet full. Drive the first train or click a ticket to undo from there.")
+		elif direct>=0: ui.copy("1–6 add trains. Click a ticket to undo. Warehouse    /    "+GOODS[supplier])
 		else: ui.copy("Add trains with 1–6. Click a ticket to undo from there. First two deliveries return with "+GOODS[supplier].to_lower()+".")
 		tickets(ui,c,rack)
 	else:
 		ui.label(ui.sheet,"%d trains run    •    %d to go    /    Gold in %d    •    Free %s after delivery"%[runs,left,targets[supplier][job],GOODS[supplier].to_lower()],17,ui.RED,true)
 		ui.copy("Locals load on the right. Overflow pushes the oldest crates off the left. Through trains take the oldest matching crates for one order. Deliver all three in any order.")
+	if direct>=0 and not done and not full: ui.label(ui.sheet,direct_note(c),16,ui.RED,true)
 	rack.setup(ui,c,at)
 	if full or done:
 		rack.inspect(0)
@@ -307,7 +325,7 @@ func board(ui,c):
 			var title: String = "%d    "%(line+1)+c.NAMES[line]
 			if group:
 				var bill: int = BILLS[job][i]
-				title += "\n"+ORDERS[job][i]+"\n"+("Delivered" if at[0]&(1<<i) else "%d %s + %d %s"%[bill/10,GOODS[PAIRS[i][0]],bill%10,GOODS[PAIRS[i][1]]])
+				title += "\n"+ORDERS[job][i]+("  ★" if after and covers(job,at,line) else "")+"\n"+("Delivered" if at[0]&(1<<i) else "%d %s + %d %s"%[bill/10,GOODS[PAIRS[i][0]],bill%10,GOODS[PAIRS[i][1]]])
 			else:
 				var lost: int = maxi(0,at.size()+sizes[i]-6)
 				title += "\nLoad %d "%sizes[i]+GOODS[i]+("  /  Lose %d"%lost if lost else "")
@@ -321,6 +339,7 @@ func board(ui,c):
 				var loadout := []
 				for town in after.slice(1): loadout.append(GOODS[town])
 				b.tooltip_text = "Market complete" if after[0]==7 else "Next load    •    "+" / ".join(loadout)
+				if covers(job,at,line): b.tooltip_text += "\n"+direct_note(c)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
 	if not plan:

@@ -69,6 +69,10 @@ Press **X** to clear the example. Add up to six trains with **1–6**, undo with
 
 Use **A–D** to copy a pair into your draft. [Open works stay fixed](docs/founders-fixed.jpg). The other seven sites keep their towns. **Z** on the [revised draft](docs/service-revised.jpg) undoes the change. **Esc** on the comparison returns without edits. Practice spends no money and leaves your actual train bookings untouched.
 
+Press **M** in **Nine works** to [compare future freight](docs/freight-futures.jpg). Each row splits the six neighboring works between two towns. The three town columns show the shortest total for all six markets if that town becomes your warehouse. Stars mark the best warehouse choices for that row. The spring column shows which coach or stage service comes with the split.
+
+Choose **1–7** to change the fewest sites needed for that split. [Open works stay put](docs/freight-fixed.jpg), and **Z** on the draft undoes the whole proposal. The warehouse itself stays undecided until Market Days.
+
 Have a particular train in mind? Press **S** in **Nine works** to [plan by service](docs/service-choices.jpg). Press **1–3** for a stagecoach destination or **4–9** for extra seats in a neighboring town. The planner changes the fewest sites possible, keeping earlier sites when two solutions tie. [Open works stay in place](docs/service-locked.jpg). Press **Esc** on the service list to go back without changing anything.
 
 For example, start with Red Bluff as home and press **L** to favor Cottonwood. Press **S** then **3** for the Silver Bend stage. The [revised draft](docs/service-revised.jpg) moves sites 4, 5 and 6 to Silver Bend. Press **C** to [check the spring schedule](docs/service-spring.jpg). The canyon picnic now takes seven trains with the stage or nine without it. On the draft, **Z** undoes the last change, including a whole service proposal or preset. Save the order when you're happy with it.
@@ -316,7 +320,11 @@ Press **W** on the market board to [inspect the parked wagon](docs/market-parked
 
 Tin weighs more than fruit and cloth. Allow more braking distance with a full wagon. A gold stop at the final platform earns an extra $1 per crate picked up or delivered on the booked order. The crew still exchanges cargo if you hand over the controls.
 
-The shortest schedules across 21 town size combinations and three warehouse sites take 48–59 departures. In the example railway with three Red Bluff works, five Cottonwood works and one Silver Bend work, the Silver Bend warehouse supplies scarce cloth and takes 53 trains. Cottonwood takes 59.
+The sixth work gives a town a [direct supply contract](docs/granary-terms.jpg). If a through order is one crate short of that town’s goods, the town covers the shortage at the stop. The wagon still gives up matching crates first. A star marks orders that will use direct supply. Existing saves with a settled warehouse keep their original contracts and gold targets.
+
+For example, with Red Bluff as home, put all six other works in Cottonwood. The Valley Granary supplies fruit. On the Travelling Kitchen day, a single Red Bluff local brings two tin crates. Send the Valley Limited to [deliver preserves](docs/granary-supply.jpg) straight away. The granary supplies the missing fruit. Choosing Silver Bend as the warehouse brings cloth back on that same trip.
+
+The shortest schedules across 21 town size combinations and three warehouse sites take 46–59 departures. In the example railway with three Red Bluff works, five Cottonwood works and one Silver Bend work, the Silver Bend warehouse supplies scarce cloth and takes 53 trains. Cottonwood takes 59. Move the last Silver Bend work to Cottonwood and those totals fall to 47 and 54 respectively.
 
 ### Last coach
 

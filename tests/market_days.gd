@@ -57,10 +57,56 @@ func survey():
 					checks += 1
 				network.append(total)
 				totals.append(total)
+			assert(network==preload("res://market_forecast.gd").TOTALS[home][size])
 			if network.min()!=network.max(): changed += 1
 	print("Market loads ",checked," states")
 	print("Market days ",checks," days, ",totals.min()," to ",totals.max()," trains. Supplier changes ",changed," networks")
 	assert(changed>0)
+
+func test_granary(c):
+	var ordinary = c.markets
+	c.built[6] = 1
+	var m = ordinary.get_script().new()
+	c.markets = m
+	ui.open("market_days")
+	assert(m.direct==1 and m.targets[2].reduce(func(x,y):return x+y)==47)
+	await capture("granary-terms")
+	m.supplier = 2
+	m.begin(1)
+	m.editing = true
+	ui.open("market_days")
+	case_key(KEY_1)
+	assert(m.forecast(m.plan)==[0,0,0])
+	assert(not m.step(0,2,[0,0,0],3))
+	assert(m.step(1,2,[0,0,0,1],3)==[1,2])
+	assert(m.covers(1,[0,0,0],3))
+	assert(not m.covers(1,[0,0,0,1],3))
+	assert(m.step(1,2,[0,0,0],3)==[1,2])
+	for b in ui.sheet.find_children("*","Button",true,false):
+		if b.text.contains("Preserves"):
+			assert(not b.disabled and b.text.contains("★"))
+			b.grab_focus()
+	assert(ui.sheet.get_node("MarketWagon").after==[1,2])
+	await capture("granary-supply")
+	case_key(KEY_4)
+	var restored = m.get_script().new()
+	restored.restore(c,m.pack())
+	assert(restored.plan==[0,3] and restored.direct==1)
+	for i in 8: case_key(KEY_1+i%2)
+	assert(m.plan.size()==10)
+	await capture("granary-draft")
+	if render: assert(root.get_visible_rect().encloses(ui.sheet.get_parent().get_global_rect()))
+	var legacy = m.get_script().new()
+	legacy.restore(c,m.pack().slice(0,7)+[[0]])
+	assert(legacy.direct==-1 and legacy.plan==[0] and not legacy.step(1,2,[0,0,0],3))
+	assert(legacy.targets[2].reduce(func(x,y):return x+y)==53)
+	var again = m.get_script().new()
+	again.restore(c,legacy.pack())
+	assert(again.direct==-1 and legacy.targets==again.targets)
+	c.built[6] = 2
+	c.markets = ordinary
+	ui.close()
+	game.refresh()
 
 func run():
 	if not render: survey()
@@ -87,6 +133,7 @@ func run():
 	assert(m.available(c))
 	game.build_shop(4)
 	game.refresh()
+	await test_granary(c)
 	assert(ui.chapter.keys.front()==-19)
 	case_key(KEY_1)
 	assert(ui.page=="market_days")
