@@ -1009,6 +1009,7 @@ func open(which: String):
 		"freight_choices": s.council.plans.choices.page(self)
 		"relief": preload("res://relief.gd").new().build(self)
 		"spare_bay": chapter.bay_page()
+		"bay_survey": preload("res://bay_survey.gd").new().begin(self)
 		"freight_school": preload("res://freight_school.gd").new().begin(self)
 		"spring_survey": preload("res://spring_survey.gd").new().begin(self)
 		"road_survey": chapter.Survey.page(self)

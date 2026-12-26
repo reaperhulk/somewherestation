@@ -67,6 +67,11 @@ static func options(ui) -> Dictionary:
 	return paths(ui.s,ui.chapter.bay_routes())
 
 static func pinned(ui) -> int:
+	var draft: Array = ui.s.council.plans.bay_draft
+	if draft and Flags.loan(ui.s):
+		for ticket in ui.chapter.bay_routes():
+			if ticket%3==draft[0]: return ticket
+		return -1
 	var id: int = ui.s.council.plans.road_pin
 	if id<0: return -1
 	var legs: Array = options(ui).get(id,[])

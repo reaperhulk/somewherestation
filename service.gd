@@ -880,6 +880,7 @@ func save_game(path: String, quality: int, backup := "") -> Error:
 	data.set_value("station","town_plans",[council.plans.focus,council.plans.partner,council.plans.loaded,council.plans.visits,council.plans.target])
 	if council.plans.driver_badges: data.set_value("station","driver_badges",council.plans.driver_badges)
 	if council.plans.trained_road>=0: data.set_value("station","trained_road",council.plans.trained_road)
+	if council.plans.bay_draft and (council.home<0 or council.plans.loan_from<0): data.set_value("station","bay_draft",council.plans.bay_draft)
 	if council.plans.road_pin>=0: data.set_value("station","road_pin",council.plans.road_pin)
 	if council.home>=0:
 		data.set_value("station","council",council.pack())
@@ -1360,6 +1361,7 @@ func try_restore(path: String) -> int:
 			if council.plans.stage_source(line)>=0: council.plans.driver_badges |= badges & (1<<line)
 	var trained = data.get_value("station","trained_road",-1)
 	if trained is int and trained in range(9) and day>=2: council.plans.trained_road = trained
+	if council.home<0 or council.plans.loan_from<0: council.plans.restore_bay(data.get_value("station","bay_draft",[]))
 	var road_pin = data.get_value("station","road_pin",-1)
 	if road_pin is int and road_pin in range(9): council.plans.road_pin = road_pin
 	var pair_draft = data.get_value("station","opening_pair",[])

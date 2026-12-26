@@ -92,6 +92,7 @@ run_suite mesa_survey "Mesa survey" -- --integration
 run_suite landmarks Landmarks -- --integration
 run_suite railway_vane "Railway vane" -- --integration
 run_suite spring_bay "Spring bay" -- --integration
+run_suite bay_survey "Bay survey" -- --integration
 # Capture resource names if the intermittent shutdown leak recurs on CI.
 run_suite winter_visits "Winter visits" --verbose -- --integration
 run_suite mule_team "Mule team" --verbose -- --integration

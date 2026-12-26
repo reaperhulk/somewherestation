@@ -31,6 +31,7 @@ func compare(ui):
 	ui.copy("Choose a town to try its first supply runs. You can compare all three before you commit. Two local projects qualify a town.")
 	for i in 3:
 		var status := "Try this railway" if c.eligible(ui.s,i) else "Preview    •    %d of 2 projects"%ui.s.stamps[i]
+		if c.plans.pinned_home()==i: status = "◆    "+status
 		if ui.s.level<4: status += "    •    "+ui.chapter.board.Early.INVITE[i]
 		var b: Button = ui.button(ui.sheet,c.NAMES[i]+"    /    "+c.HOMES[i]+"\n"+INVITATIONS[i]+"\n"+status,open.bind(ui,i),ui.GREEN if c.eligible(ui.s,i) else ui.INK)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -152,6 +153,10 @@ func open(ui,i: int):
 	volunteer = -1
 	pair.draft = []
 	target = (town+1)%3
+	var plans = ui.s.council.plans
+	if plans.pinned_home()==town:
+		sites = plans.bay_draft.slice(1)
+		target = sites.front()
 	route.clear()
 	ui.open("home_preview")
 
@@ -218,12 +223,15 @@ func edit(ui,key: int):
 	ui.open("home_preview")
 
 # Preview through the council's actual arrival rules on a separate railway.
-func trial(s):
+func trial(s,supplier := -1):
 	var c = s.council.get_script().new()
 	c.home = town
 	c.plans.partner = s.council.plans.partner
 	c.plans.loaded = s.council.plans.loaded
 	c.plans.copy_roads(s.council.plans)
+	if supplier>=0:
+		c.plans.loan_from = supplier
+		c.plans.links |= 1<<c.plans.partner
 	c.plans.visits = s.council.plans.visits.duplicate()
 	c.plans.host = s.council.plans.host
 	c.focus = target
@@ -246,8 +254,8 @@ func lamps(s) -> int:
 
 # Ignore stock beyond the bill. Only cargo, the home bonus, partner
 # loading, unused reloads and lamps can change the usefulness of the next departure.
-func suggest(s) -> Array:
-	var c = trial(s)
+func suggest(s,supplier := -1) -> Array:
+	var c = trial(s,supplier)
 	var lines := []
 	var preferred: Array = [Early.SPECIAL[town]] if today else [[0,5,target],[1,4],[2,0,1]][town]
 	for line in preferred+[0,1,2,3,4,5]:

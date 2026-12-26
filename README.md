@@ -249,6 +249,12 @@ Your partner supplies a permanent [winter switching crew](#winter-freight) on it
 
 Finish a split delivery on day one, then prioritize the town that lent its compartment. Sign that town as your freight partner while both neighbours still have unfinished projects. Clear any half orders. Press **Shift 1** in Town projects to [lend the wagon](docs/partner-bay.jpg). If you already qualify for **Last road**, that train keeps its place.
 
+Before booking, press **M** to [compare suppliers](docs/bay-survey.jpg). Press **H** to cycle through possible homes. **1–6** change the six neighbouring works, **R** balances the towns. Each third work belongs to home. Compare the first supply runs after the night train, the winter wagon circuit and the fewest departures for each spring outing if it goes first. Green highlights the better result on each row.
+
+For example, sign Red Bluff, leave it as home and press **4**. [Cottonwood now has four works and Silver Bend two](docs/bay-trade.jpg). Picking up Silver Bend’s party saves a departure on Apple Blossom Day. Choosing Cottonwood instead saves a departure for the riverside dance and lets you rotate six wagons in winter. Try **R**, **H**, then **2, 4 and 6** to see what happens when [Silver Bend gets all six open sites](docs/bay-growth.jpg).
+
+Press **A** or **B** to [pin a ticket](docs/bay-ticket.jpg) without spending a day. **X** clears the pin on the comparison page. Back in Town projects, **2** drives the marked train. Finish both stops, then choose the marked home to bring your draft into its preview. You can still edit it in Nine works. If you already founded a railway, the comparison keeps your home fixed and the pin leaves your construction plan alone.
+
 Choose which party boards at Stage road. Stop at **both** flags to finish two projects, open a winter road and earn one [supply route](docs/partner-supplies.jpg). During construction, the town that boarded at Stage road sends supplies on the train that skips it.
 
 | Stage road party from | Train | Extra supplies per run |

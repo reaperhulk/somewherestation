@@ -30,6 +30,22 @@ var pioneer := -1
 var double_stage := 0
 var stage_hub := -1
 var loan_from := -1
+# The preferred supplier followed by nine sites. A pin never grants a road.
+var bay_draft := []
+
+func restore_bay(data):
+	bay_draft = []
+	if partner<0 or not data is Array or data.size()!=10: return
+	for town in data:
+		if not town is int or town not in range(3): return
+	if data[0]==partner: return
+	for i in 9:
+		if (data[i+1]==data[3])!=(i%3==2): return
+	bay_draft = data.duplicate()
+
+func pinned_home() -> int:
+	return bay_draft[3] if bay_draft and loan_from==bay_draft[0] else -1
+
 var driver_badges := 0
 var road_pin := -1
 var trained_road := -1

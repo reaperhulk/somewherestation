@@ -2918,6 +2918,9 @@ func _unhandled_input(event):
 		if desk.page=="spring_survey" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			desk.sheet.get_node("SpringSurvey").key(event.keycode)
 			return
+		if desk.page=="bay_survey" and not event.alt_pressed and not event.is_command_or_control_pressed():
+			desk.sheet.get_node("BaySurvey").key(event.keycode)
+			return
 		if desk.page=="road_survey" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_ESCAPE: desk.open("spare_bay")
 			elif event.keycode==KEY_P and desk.chapter.Survey.options(desk): desk.open("spring_survey")
@@ -2927,6 +2930,7 @@ func _unhandled_input(event):
 			return
 		if desk.page=="spare_bay" and not event.alt_pressed and not event.is_command_or_control_pressed():
 			if event.keycode==KEY_ESCAPE: desk.close()
+			elif event.keycode==KEY_M and desk.chapter.Flags.loan(service): desk.open("bay_survey")
 			elif event.keycode==KEY_M and desk.chapter.Survey.options(desk): desk.open("road_survey")
 			elif event.keycode in [KEY_1,KEY_2]: desk.chapter.book_bay(event.keycode-KEY_1)
 			return

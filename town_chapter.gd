@@ -243,9 +243,13 @@ func loan_page(s,town: int):
 		ui.label(ui.sheet,"Wagon landing    /    "+goods+"    →    Stage road    /    "+guests,18,ui.GREEN,true)
 		var jobs: String = Booking.WORK[p][s.stamps[p]]+" + "+Booking.WORK[f][s.stamps[f]]
 		var reward: String = c.NAMES[f]+" sends +2 "+c.GOODS[f]+" on "+c.NAMES[5-f]+" during construction"
-		ui.button(ui.sheet,"%d    %s    •    $%d\n%s"%[i+1,jobs,s.pair_quote(p,f),reward],book_bay.bind(i),ui.RED if not i else ui.GREEN)
+		var mark := "◆    " if c.plans.bay_draft and c.plans.bay_draft[0]==f else ""
+		ui.button(ui.sheet,mark+"%d    %s    •    $%d\n%s"%[i+1,jobs,s.pair_quote(p,f),reward],book_bay.bind(i),ui.RED if not i else ui.GREEN)
 	ui.copy("V then Space for a crew stop. ↑ to continue. One work in the Stage road town reserves a spring seat. Three works give two seats and double the winter move from three wagons to six.")
-	ui.button(ui.sheet,"Esc    Back to town projects",ui.close,ui.INK)
+	var row := HBoxContainer.new()
+	ui.sheet.add_child(row)
+	ui.button(row,"M    Compare suppliers",ui.open.bind("bay_survey"),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"Esc    Back to town projects",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func crossroads() -> bool:
 	var s = ui.s
@@ -470,11 +474,14 @@ func sync():
 		if crossroads():
 			keys = [opening_ticket(Flags.sponsor(s),0),opening_ticket(Flags.sponsor(s),1)]
 		else: keys = [keys[0],pinned]
-		var id: int = c.plans.road_pin
-		var goal := Survey.goal(s,id)
-		if id==c.plans.trained_road: goal += "   +$6"
-		var left: int = Survey.options(ui)[id].size()
-		ui.instruction.text = goal+"    •    %d trip"%left+("s" if left>1 else "")+" left    •    Shift 1 then M"
+		if Flags.loan(s):
+			ui.instruction.text = "◆    2    Pick up "+s.TOWNS[pinned%3]+" at Stage road    •    Shift 1 then M to revise"
+		else:
+			var id: int = c.plans.road_pin
+			var goal := Survey.goal(s,id)
+			if id==c.plans.trained_road: goal += "   +$6"
+			var left: int = Survey.options(ui)[id].size()
+			ui.instruction.text = goal+"    •    %d trip"%left+("s" if left>1 else "")+" left    •    Shift 1 then M"
 	for i in 2:
 		trains[i].get_parent().visible = i<keys.size()
 		if i>=keys.size(): continue
