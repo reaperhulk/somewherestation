@@ -5,6 +5,7 @@ const WORK_PITCH := [.27,.154,.22]
 const Early = preload("res://early_services.gd")
 var order_town := -1
 var joint := preload("res://joint_service.gd").new()
+var loads := preload("res://tour_loads.gd").new()
 var dispatch_map := preload("res://tour_routes.gd").new()
 var planner := preload("res://works_plan.gd").new()
 var guide := preload("res://home_guide.gd").new()
@@ -77,7 +78,7 @@ func timetable(ui,c):
 	if t.pilots:
 		var lines := []
 		for line in t.pilots: lines.append(c.NAMES[line])
-		ui.copy("FREE    /    "+ " and ".join(lines)+("    •    Pair either local. Hover rings for crew connections." if t.meetings else "    •    Crew pairs either local with the through train."))
+		ui.copy("FREE    /    "+ " and ".join(lines)+("    •    Pair either local. B plans freight with a ring." if t.meetings else "    •    Crew pairs either local with the through train."))
 	if t.charter:
 		var order: String = c.NAMES[c.built[0]]+" ships newest first, then the other neighbour, then home."
 		if not t.guild(c): order = "Home sends crates. Alternate neighbours until one runs out, then finish at home."

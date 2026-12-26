@@ -89,13 +89,14 @@ static func count(bits: int) -> int:
 
 # Retain one shortest suffix for each exact guest list. A transfer ticket
 # is part of the cursor, so routes with different tickets left stay distinct.
-func routes(t,pos: Array,cache: Dictionary) -> Dictionary:
+func routes(t,pos: Array,cache: Dictionary,loads := false) -> Dictionary:
 	if pos==[9,9]: return {0:[]}
 	if cache.has(pos): return cache[pos]
 	var result := {}
 	for line in t.options(pos):
 		var reward := match_bit(t,pos,line)
-		var tails := routes(t,t.advance(pos,line),cache)
+		if loads: reward = 1<<pos[1] if t.meeting(pos) and t.next(pos,0)==line else 0
+		var tails := routes(t,t.advance(pos,line),cache,loads)
 		for bits in tails:
 			var mask: int = bits|reward
 			if not result.has(mask) or result[mask].size()>1+tails[bits].size():

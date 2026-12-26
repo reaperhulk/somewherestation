@@ -43,7 +43,8 @@ func setup(desk):
 	if t.pilots:
 		var loan = ui.button(tools,"W   Engine",key.bind(KEY_W),ui.GREEN)
 		loan.tooltip_text = "Find a relay to open both stops to the winter switch engine."
-	var mail = ui.button(tools,"L   Mail hint",key.bind(KEY_L),ui.INK)
+	if t.meetings: ui.button(tools,"B   Loads",key.bind(KEY_B),ui.RED)
+	var mail = ui.button(tools,"L   Mail" if t.meetings else "L   Mail hint",key.bind(KEY_L),ui.INK)
 	mail.tooltip_text = "Find the shortest finish that adds a two-way autumn mail route. Repeat after each ticket."
 	ui.button(tools,"Z   Undo",key.bind(KEY_Z),ui.GREEN)
 	ui.button(tools,"X   Clear",key.bind(KEY_X),ui.GREEN)
@@ -130,6 +131,7 @@ func key(code: Key):
 	if code in [KEY_1,KEY_2]: edit(code-KEY_1)
 	elif code==KEY_Z and t.plan: edit(0,t.plan.size()-1)
 	elif code==KEY_X and t.plan: edit(0,0)
+	elif code==KEY_B and t.meetings: ui.chapter.board.loads.begin(ui)
 	elif code==KEY_R: t.reunions.open(ui,false)
 	elif code==KEY_F and not routes.disabled: ui.chapter.board.dispatch_map.begin(ui,at,future)
 	elif code==KEY_H: suggest()
@@ -171,7 +173,7 @@ func _get_tooltip(p: Vector2) -> String:
 	if i>=9 and t.feeders[call[1]]>=0:
 		partner += "\nFeeder    /    Collect on any coach calling at "+c.NAMES[t.feeders[call[1]]]
 	if i>=9 and t.meeting_line(call)>=0:
-		partner += "\nLoading crew    /    Can join the "+c.NAMES[t.meeting_line(call)]+" coach free"
+		partner += "\nLoading crew    /    Click ring to plan with "+c.NAMES[t.meeting_line(call)]
 	return c.NAMES[call[0]]+"    /    "+c.WORKS[call[1]][call[2]]+"    /    "+t.load_name(i/9,i%9)+partner
 
 func hover(i: int):
@@ -181,12 +183,20 @@ func hover(i: int):
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND if live else CURSOR_ARROW
 	queue_redraw()
 
+func over_ring(i: int,p: Vector2) -> bool:
+	return i>=9 and t.meeting_line(t.queues[1][i%9])>=0 and p.distance_to(origin(i)+Vector2(PITCH-12,7))<=10.
+
 func _gui_input(event):
-	if event is InputEventMouseMotion: hover(cell(event.position))
+	if event is InputEventMouseMotion:
+		hover(cell(event.position))
+		if active>=9 and t.meeting_line(t.queues[1][active%9])>=0 and active%9>at[1]:
+			mouse_default_cursor_shape = CURSOR_POINTING_HAND if over_ring(active,event.position) else CURSOR_ARROW
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		var i := cell(event.position)
 		if i<0: return
-		if i%9==at[i/9]: edit(i/9)
+		if over_ring(i,event.position):
+			ui.chapter.board.loads.begin(ui,i%9)
+		elif i%9==at[i/9]: edit(i/9)
 		elif numbers[i/9][i%9]: edit(i/9,numbers[i/9][i%9]-1)
 		accept_event()
 
