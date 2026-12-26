@@ -113,6 +113,10 @@ static func page(ui):
 		var selected: bool = s.council.plans.road_pin==id
 		var card = ui.button(grid,"",pin.bind(ui,i),ui.RED if selected else ui.INK)
 		card.custom_minimum_size = Vector2(436,158 if early else 172)
+		var trade := "Trade the last two wagons at the sending town for the first two at the receiving town."
+		if hub: trade = "Swap the front and rear wagons at "+s.TOWNS[b]+" for both neighbors’ rear wagons."
+		elif not express: trade += " Each direction has its own licence."
+		card.tooltip_text = "Drive the stage to earn a winter crew.\n"+trade
 		var picture = new()
 		picture.first = Flags.sponsor(s)
 		picture.choice = id

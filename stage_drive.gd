@@ -14,6 +14,7 @@ const OUT := ["Walk over the ruts","Trot up the grade","Stop for the fiddler"]
 const IN := ["Trot to the forge","Stop for a picker","Walk past the band"]
 var game
 var road
+var return_page := "town_plans"
 var rider
 var arm := []
 var pickup_post := -1
@@ -35,6 +36,7 @@ var buttons := []
 func begin(g):
 	game = g
 	var ui = g.desk
+	if ui.page=="winter_workshop": return_page = ui.page
 	if ui.page: ui.close()
 	g.stage_stop.watching = false
 	if g.stage_stop.fill: g.stage_stop.fill.hide()
@@ -66,7 +68,10 @@ func begin(g):
 		var b = ui.button(bar,pair[0],key.bind(pair[1]),ui.RED if pair[1]==KEY_SPACE else ui.GREEN)
 		b.focus_mode = FOCUS_NONE
 		buttons.append(b)
-	select(lines[0])
+	var first: int = lines[0]
+	if return_page=="winter_workshop" and ui.s.council.plans.driver_badges & (1<<first):
+		first = lines.back()
+	select(first)
 
 func select(service: int):
 	line = service
@@ -104,6 +109,7 @@ func select(service: int):
 	else:
 		title.text += "    /    +$2 per train"
 		if c.built.size()<9: title.text += "  +1 "+c.GOODS[source]
+		title.text += "  •  Winter crew"
 	reset()
 
 func reset():
@@ -125,7 +131,7 @@ func key(code: Key):
 			game.reset_view()
 			game.update_view()
 			game.desk.update()
-			game.desk.open("town_plans")
+			game.desk.open(return_page)
 		KEY_R: reset()
 		KEY_TAB:
 			if lines.size()>1: select(lines[1-lines.find(line)])
@@ -171,8 +177,11 @@ func finish(ok: bool):
 		message.text = "Clean drive    •    Already licensed"
 		return
 	p.driver_badges |= 1<<line
+	var c = game.service.council
+	c.winter.fit_stage(c)
 	if not game.store_progress():
 		p.driver_badges &= ~(1<<line)
+		c.winter.fit_stage(c)
 		message.text = "Could not save licence. Check free space."
 
 func frame():

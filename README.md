@@ -33,7 +33,7 @@ Finish an express, double road or triangle to bring a [stagecoach](docs/stop-wid
 
 Press **D** in Town plans or at the coach to [take the reins](docs/stage-reins.jpg). The first post depends on who sends the stage. The second depends on where you arrive. Press **1** to walk or **2** to trot. Reach the requested pace before crossing a narrow post. For a stop, press **Space** when the [white braking tick enters the gold band](docs/stage-brake.jpg). Watch for the [waving passenger](docs/stage-pickup.jpg) and start again once they board. **R** retries without spending a day, and **Esc** returns to Town plans.
 
-A [clean drive](docs/stage-finish.jpg) permanently pays $2 extra on regular bookings for the named train. It also adds one more supply from the sending town until the ninth work. The express serves the receiving local. A triangle serves the through train that skips the stage hub. On a double road, press **Tab** to switch ends and earn the second local’s licence separately.
+A [clean drive](docs/stage-finish.jpg) permanently pays $2 extra on regular bookings for the named train. It also adds one more supply from the sending town until the ninth work. The express serves the receiving local. A triangle serves the through train that skips the stage hub. On a double road, press **Tab** to switch ends and earn the second local’s licence separately. Both drivers can [work the winter sidings](docs/winter-stage-pairs.jpg).
 
 The express supplies the destination local with two units during construction, rising to four with two works in the sending town. In mixed shifts its night stage pays $6, rising to $8, for running the sending town’s local immediately before the receiving town’s local. The reverse order earns no stage fare. Existing saves use the dated waybills to recognize a completed route.
 
@@ -1385,6 +1385,16 @@ Press **R** at the [winter sidings](docs/winter-crew.jpg) with an empty plan. Pr
 **H** finds the best time to use the crew among ordinary moves. It leaves engine pulls, shunts and spring passengers out of the calculation. In the [pantry example](docs/winter-wait.jpg), the two rows would exchange identical flour wagons right away. Run two Cottonwood locals first and the shed can [trade a stove for flour](docs/winter-use.jpg). That cuts seven ordinary moves to six. When the hint recommends waiting, **Return** queues only the trains before the crew move. Run them, then press **R → H** to check the new yard before confirming.
 
 Run `godot --headless -s tests/winter_workshop.gd -- --integration --exhaustive` to compare the hints with an independent reverse search. Across 192 construction orders, six delivery orders and three stages, the crew shortened 2,981 of 3,456 starting schedules. In 2,102 cases the shortest route required waiting at least one move before calling the crew.
+
+**Who drives your stage?** When the freight plan is empty, press **R**. If you still have an unlicensed road, press **V** to [earn a winter crew](docs/winter-stage-hire.jpg). Finish the drive and press **Esc** to return. This costs no day and leaves the wagons in place.
+
+* On an express, **D** trades the last two wagons at the sending town for the first two at the receiving town. The two wagons stay in order.
+* On a [double road](docs/winter-stage-pairs.jpg), qualify both drivers to compare the two directions with **D** and **E**. In this example, taking the rear pair from Red Bluff finishes the snow fences immediately. Going the other way leaves seven moves.
+* On a [triangle](docs/winter-stage-hub.jpg), the hub trades its front wagon for one neighbor’s rear wagon and its rear wagon for the other neighbor’s rear wagon. The preview shows which town gets each numbered wagon.
+
+Press **Return** to use the one crew move for this delivery. This leaves the switch engine, clock and gold shunt available. **H** checks whether to wait. **A** from the sidings compares [all crews together](docs/winter-stage-plan.jpg).
+
+Run `godot --headless -s tests/stage_yard.gd -- --integration --exhaustive` to replay 192 construction orders and three winter jobs in Red Bluff, Cottonwood, Silver Bend order. With the first workplace as the baseline, the express from home to the next town shortened 157 of 576 routes, both licences between the two neighbors shortened 202, and a home hub shortened 224. Each comparison counts ordinary moves with one optional crew action. A separate search checked minimum paid departures for 27 combined timetables.
 
 **Where did you open the company store?** Its crew can move one wagon from each of the three towns in a single turn. With an empty plan, press **R → S** to [preview the rotation](docs/winter-store-move.jpg). Each wagon takes the next position shown, and the last wagon goes to the first position. **Return** commits the move. This uses the same crew as the first workplace or circuit pact. You keep your engine, clock and gold shunt.
 

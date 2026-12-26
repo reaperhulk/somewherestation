@@ -2,7 +2,7 @@ extends "res://tests/engine_route.gd"
 
 # Price all legal moves from scratch, without the planner's tariff table,
 # heuristic bound or ordinary-route shortcuts.
-func departures(c,save: bool) -> int:
+static func departures(c,save: bool) -> int:
 	var w = c.winter
 	var home: int = w.engine_home(c.built)
 	var queue := [[w.tracks,not w.engine_used,w.credit and not save,w.clock_ready(c),not w.workshop_used]]
@@ -20,6 +20,28 @@ func departures(c,save: bool) -> int:
 				else:
 					later.append([next,item[1],item[2],item[3],item[4]])
 					if line<3 and item[2]: queue.append([next,item[1],false,item[3],item[4]])
+			if item[4] and c.plans.driver_badges:
+				for line in 6:
+					if not c.plans.driver_badges & (1<<line): continue
+					var town: int = c.plans.stage_source(line)
+					if town<0: continue
+					var a: int = w.goal.rfind(town)
+					var b: int = w.goal.find(line)
+					var next := pos.duplicate()
+					if line<3:
+						next[a-1] = pos[b]
+						next[a] = pos[b+1]
+						next[b] = pos[a-1]
+						next[b+1] = pos[a]
+					else:
+						var other := [0,1,2]
+						other.erase(town)
+						for i in 2:
+							var x: int = a if i else w.goal.find(town)
+							var y: int = w.goal.rfind(other[i])
+							next[x] = pos[y]
+							next[y] = pos[x]
+					queue.append([next,item[1],item[2],item[3],false])
 			if item[4] and w.store_slots:
 				var next := pos.duplicate()
 				var prev: int = w.store_slots.back()

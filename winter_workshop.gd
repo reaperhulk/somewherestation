@@ -1,9 +1,9 @@
 extends "res://winter_board.gd"
 
 const RULES := [
-	"Marta’s forge can swap the second wagon at Red Bluff with the second on another siding. Both lead wagons stay put.",
-	"Inés can trade the last wagon at Cottonwood for the first on another siding. The middle wagons stay put.",
-	"Mr. Bell sends two crews. Silver Bend moves its lead to the rear. Another town brings its last wagon to the front."
+	"Marta swaps the second wagon at Red Bluff with the second on another siding.",
+	"Inés trades the last wagon at Cottonwood for the first on another siding.",
+	"Silver Bend moves its lead to the rear. Another town brings its last wagon to the front."
 ]
 var founder := -1
 var selected := -1
@@ -13,6 +13,7 @@ var result := {}
 var confirm: Button
 const COUNTS := "Counts use ordinary moves only. Other free moves can reduce departures."
 var note: Label
+var missing_crew := false
 
 func setup_workshop(desk):
 	name = "Workshop"
@@ -47,10 +48,30 @@ func setup_workshop(desk):
 		var count := "%d left"%yard.distances[next] if next else "No change"
 		var store = ui.button(ui.sheet,"S    Store    /    "+yard.store_route(c)+"    •    "+count,choose.bind(KEY_S),ui.GREEN)
 		store.disabled = not next
+	if yard.stage_swaps:
+		var roads := HBoxContainer.new()
+		ui.sheet.add_child(roads)
+		var index := 0
+		for action in yard.stage_swaps:
+			var next: Array = yard.workshop_move(founder,action,at)
+			var count := "%d left"%yard.distances[next] if next else "No change"
+			var label: String = ("D" if not index else "E")+"   Stage   /   "+yard.stage_route(c,action)+"   •   "+count
+			var b = ui.button(roads,label,choose.bind(KEY_D if not index else KEY_E),ui.GREEN)
+			b.add_theme_font_size_override("font_size",15)
+			b.size_flags_horizontal = SIZE_EXPAND_FILL
+			b.disabled = not next
+			index += 1
 	status = ui.label(ui.sheet,"Choose a town to preview the move. H checks whether waiting helps.",17,ui.GREEN,true)
 	note = ui.label(ui.sheet,COUNTS,16,ui.INK)
 	var tools := HBoxContainer.new()
 	ui.sheet.add_child(tools)
+	if ui.game.stage_stop:
+		for line in 6:
+			if c.plans.stage_source(line)>=0 and not yard.stage_swaps.has(yard.STAGE+line):
+				missing_crew = true
+				break
+	if missing_crew:
+		ui.button(tools,"V    Drive for a stage crew",choose.bind(KEY_V),ui.GREEN)
 	ui.button(tools,"H    Best timing",choose.bind(KEY_H),ui.GREEN)
 	confirm = ui.button(tools,"Choose a town",commit_move,ui.RED)
 	confirm.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -63,6 +84,9 @@ func highlighted(_column: int,row: int,index: int) -> bool:
 
 func choose(code: int):
 	if ui.page!="winter_workshop": return
+	if code==KEY_V and missing_crew:
+		ui.game.take_reins()
+		return
 	if code==KEY_F:
 		follow_tag()
 		return
@@ -78,6 +102,8 @@ func choose(code: int):
 		if not result: result = yard.workshop_route(founder)
 		town = result.town
 		path = result.path
+	elif code in [KEY_D,KEY_E] and yard.stage_swaps.size()>int(code==KEY_E):
+		town = yard.stage_swaps.keys()[int(code==KEY_E)]
 	elif code==KEY_S and yard.store_slots: town = yard.STORE
 	elif code-KEY_1 in range(towns.size()):
 		town = towns[code-KEY_1]
@@ -105,7 +131,11 @@ func choose(code: int):
 		confirm.text = "No move needed"
 		return
 	var remaining: int = yard.distances[at]
-	var title: String = "Store" if town==yard.STORE else ("Pact" if town==yard.PACT else c.NAMES[town])
+	var title: String
+	if town>=yard.STAGE: title = "Stage "+("D" if town==yard.stage_swaps.keys()[0] else "E")
+	elif town==yard.STORE: title = "Store"
+	elif town==yard.PACT: title = "Pact"
+	else: title = c.NAMES[town]
 	status.text = "Ordinary moves    %d → %d    /    "%[yard.distances[yard.tracks],prefix.size()+remaining]
 	if prefix:
 		var steps := []
@@ -119,6 +149,7 @@ func choose(code: int):
 			status.add_theme_color_override("font_color",Color(ui.RED))
 			status.text += "    •    Longer route"
 		confirm.text = "Return    Swap rear wagons" if town==yard.PACT else "Return    Move wagons with "+title
+		if town>=yard.STAGE: confirm.text = "Return    Exchange two pairs"
 		if town==yard.STORE: confirm.text = "Return    Rotate three wagons"
 	confirm.grab_focus()
 

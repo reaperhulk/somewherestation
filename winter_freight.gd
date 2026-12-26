@@ -34,6 +34,32 @@ const PACT := 3 # Fourth workshop action, after the three town indices.
 var pact_partner := -1
 const STORE := 4
 var store_slots := []
+const STAGE := 5 # One action per licensed line, in timetable order.
+var stage_swaps := {}
+
+# Keep positions rather than cargo here. The solver, wagon tags and
+# delivery all have to make precisely the same two exchanges.
+func fit_stage(c):
+	stage_swaps.clear()
+	if not c.plans.driver_badges or sizes.size()!=3: return
+	for line in 6:
+		if not c.plans.driver_badges & (1<<line): continue
+		var town: int = c.plans.stage_source(line)
+		if town<0: continue
+		var rear: int = offsets[town]+sizes[town]-1
+		if line<3:
+			stage_swaps[STAGE+line] = [rear-1,offsets[line],rear,offsets[line]+1]
+		else:
+			var pair: Array = PAIRS[line-3]
+			stage_swaps[STAGE+line] = [offsets[town],goal.rfind(pair[0]),rear,goal.rfind(pair[1])]
+
+func stage_route(c,action: int) -> String:
+	var line := action-STAGE
+	var town: String = c.NAMES[c.plans.stage_source(line)]
+	if line<3: return town+" last 2 for "+c.NAMES[line]+" first 2"
+	var pair: Array = PAIRS[line-3]
+	return town+" front for "+c.NAMES[pair[0]]+" rear    /    "+town+" rear for "+c.NAMES[pair[1]]+" rear"
+
 
 func fit_store(c):
 	var shop = c.shift.shop
@@ -46,6 +72,7 @@ func workshop_options() -> Array:
 	var options := [0,1,2]
 	if pact_partner>=0: options.append(PACT)
 	if store_slots: options.append(STORE)
+	options.append_array(stage_swaps.keys())
 	return options
 var sizes := []
 var goal := []
@@ -106,6 +133,7 @@ func prepare(c):
 		offsets.append(goal.size())
 		sizes.append(wagons(works))
 		for i in sizes[town]: goal.append(town)
+	fit_stage(c)
 	prices.clear()
 	distances.clear()
 	distances[goal] = 0
@@ -328,6 +356,12 @@ func workshop_move(owner: int,town: int,start: Array) -> Array:
 	return after if after and after!=start and distances.has(after) else []
 
 func crew_order(owner: int,town: int,start: Array) -> Array:
+	if town>=STAGE:
+		if job<0 or not stage_swaps.has(town): return []
+		var slots: Array = stage_swaps[town]
+		var swapped := start.duplicate()
+		for i in 4: swapped[slots[i]] = start[slots[i^1]]
+		return swapped
 	if town==STORE:
 		if not store_slots or job<0: return []
 		var rotated := start.duplicate()
@@ -364,7 +398,8 @@ func call_workshop(c,town: int) -> bool:
 	ids = crew_order(owner,town,ids)
 	tracks = after
 	workshop_used = true
-	if town==STORE: c.report = "Store crew    •    "+store_route(c)
+	if town>=STAGE: c.report = "Stage crew    •    "+stage_route(c,town)
+	elif town==STORE: c.report = "Store crew    •    "+store_route(c)
 	elif town==PACT: c.report = c.NAMES[job]+"    •    Traded rear wagons with "+c.NAMES[pact_partner]
 	else: c.report = c.WORKS[owner][0]+"    •    Moved wagons with "+c.NAMES[town]
 	check_delivery(c,[])

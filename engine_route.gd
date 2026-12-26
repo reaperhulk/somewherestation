@@ -4,7 +4,7 @@ extends RefCounted
 # (9..17, numbered by the wagon's position when the engine arrives).
 const SHUNT := 6
 const PULL := 9
-const WORK := 18 # 18..20 for the first workplace, 21 for a circuit pact, 22 for a store
+const WORK := 18 # 18..20 for the first workplace, 21 for a circuit pact, 22 for a store, 23..28 for stage roads
 const WORKSHOP := 8
 const LOAN := 1
 const GOLD := 2
@@ -74,7 +74,7 @@ func find(c,combine := false,save_gold := false):
 		# The forge and packing shed can make one cross-town exchange
 		# without a train. The hiring hall only rotates local rows.
 		# A three-way rotation can replace two single exchanges.
-		if left&WORKSHOP and w.store_slots: minimum = maxi(0,minimum-2)
+		if left&WORKSHOP and (w.store_slots or w.stage_swaps): minimum = maxi(0,minimum-2)
 		elif left&WORKSHOP and (c.built[0]!=2 or w.pact_partner>=0): minimum = maxi(0,minimum-1)
 		if [paid+minimum,(available-left)&GOLD,path.size()+minimum]>=best: continue
 		expanded += 1

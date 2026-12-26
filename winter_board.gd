@@ -155,6 +155,7 @@ func setup(desk):
 	workshop = ui.button(tools,"R    "+c.WORKS[c.built[0]][0]+"    /    "+c.first.WINTER[c.built[0]],key.bind(KEY_R),ui.GREEN)
 	if yard.pact_partner>=0: workshop.text = "R    Workshop or pact"
 	if yard.store_slots: workshop.text = "R    Workshop + store"
+	if yard.stage_swaps: workshop.text = "R    Workshop + stage"
 	workshop.add_theme_font_size_override("font_size",16)
 	workshop.size_flags_horizontal = SIZE_EXPAND_FILL
 	drive = ui.button(tools,"",depart,ui.RED)
