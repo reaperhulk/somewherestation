@@ -330,6 +330,18 @@ On a **+ bay** train, press **W** to inspect the flatcar. Two linked brass rings
 
 Complete two projects in a town to qualify it. [Choose home](docs/six-homes.jpg) lets you rehearse each railway before making a permanent choice. You can wait for a second town to qualify. A freight partner can be your home or a different town.
 
+Press **F** in **Choose home** to try [Four trains](docs/four-working.jpg). You’re running one timetable on three separate railways. Watch the last delivery in each column. A two-stop train can unload steel for Red Bluff while Silver Bend is still waiting for a local to finish its tour. Get all three projects funded with the same four departures.
+
+Use **1–4** to add a train or remove it from the order. **Z** takes off the last train, **X** clears the timetable and **T** changes puzzles. Each puzzle uses the timetable after the first night train with no freight partner.
+
+| Two-stop train | Extra starting supply |
+| --- | --- |
+| Valley Limited | 1 hand |
+| Canyon Mail | 1 food |
+| Orchard Flyer | 1 iron |
+
+When [all three are ready](docs/four-win-0.jpg), choose **A**, **B** or **C** to [review a home](docs/four-review.jpg) with your actual freight arrangements. **Esc** returns to your solution. To collect the extra supply, confirm an eligible home with that puzzle’s timetable and first project. Look for the bonus on the confirmation button. Practice alone changes nothing on your railway.
+
 Press **C** in **Choose home** to [compare all six starts](docs/six-today.jpg). Each home can supply either neighboring town first. Read across for the equipment you unlock, a shortest supply plan and what you’ll have left after paying the regular building cost. The estimates use your current freight partner and assume you follow the route without taking extra jobs or signing a contract. A [partial plan](docs/six-locked.jpg) points out a platform you still need. **T** shows [the same six choices after the night train](docs/six-night.jpg).
 
 For example, with all platforms open, no lamps and no freight partner, try the switch forge. From Cottonwood it takes two trains and leaves three hands. From Silver Bend it takes two as well, but leaves four food and three hands. Press **5** to [try the Silver Bend route](docs/six-preview.jpg). **Esc** goes back to the table. Only **Confirm permanent home** commits your choice. Drive Canyon Mail and then the Cottonwood local to fill the order and light all three lamps. Construction opens after the night train.

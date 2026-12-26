@@ -2944,6 +2944,12 @@ func _unhandled_input(event):
 		if desk.page=="works_plan" and not event.is_command_or_control_pressed() and not event.alt_pressed and event.keycode in [KEY_ESCAPE,KEY_Z,KEY_B,KEY_L,KEY_R,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]:
 			desk.chapter.board.planner.key(desk,event.keycode)
 			return
+		if desk.page=="four_trains" and not event.is_command_or_control_pressed():
+			desk.chapter.board.guide.contest.key(desk,event.keycode)
+			return
+		if desk.page=="council" and service.council.home<0 and event.keycode==KEY_F and not event.alt_pressed:
+			desk.chapter.board.guide.contest.begin(desk)
+			return
 		if desk.page=="council" and service.council.home<0 and event.keycode==KEY_C and not event.alt_pressed:
 			desk.chapter.board.guide.compare_starts(desk)
 			return

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Early = preload("res://early_services.gd")
+var contest := preload("res://four_trains.gd").new()
 var pair := preload("res://opening_pair.gd").new()
 var today := false
 const PHOTOS := ["iron","cotton","stage"]
@@ -26,6 +27,7 @@ var starts := []
 var comparing := false
 
 func compare(ui):
+	contest.reviewing = false
 	var c = ui.s.council
 	ui.heading("Where will your railway be based?")
 	ui.copy("Choose a town to try its first supply runs. You can compare all three before you commit. Two local projects qualify a town.")
@@ -44,6 +46,7 @@ func compare(ui):
 	var row := HBoxContainer.new()
 	ui.sheet.add_child(row)
 	ui.button(row,"C    Compare six starts",compare_starts.bind(ui),ui.RED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui.button(row,"F    Four trains",contest.begin.bind(ui),ui.GREEN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button(row,"Decide later",ui.close,ui.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func compare_starts(ui):
@@ -151,7 +154,8 @@ func opening_delivery(s,base: int,line: int):
 	if s.council.plans.pinned_home()==town: target = s.council.plans.bay_draft[1]
 	route = [line]
 
-func open(ui,i: int,line := -1):
+func prepare(ui,i: int):
+	contest.reviewing = false
 	comparing = false
 	town = i
 	today = ui.s.level<4 and not ui.s.celebrated
@@ -165,6 +169,9 @@ func open(ui,i: int,line := -1):
 		sites = plans.bay_draft.slice(1)
 		target = sites.front()
 	route.clear()
+
+func open(ui,i: int,line := -1):
+	prepare(ui,i)
 	if line>=0: opening_delivery(ui.s,i,line)
 	ui.open("home_preview")
 
@@ -187,6 +194,10 @@ func keep(ui):
 
 func back(ui):
 	route.clear()
+	if contest.reviewing:
+		contest.reviewing = false
+		ui.open("four_trains")
+		return
 	if comparing:
 		comparing = false
 		if starts and starts[0].today==today: ui.open("six_starts")
@@ -197,6 +208,9 @@ func back(ui):
 func confirm(ui):
 	var c = ui.s.council
 	if ui.page!="home_preview" or not c.found(ui.s,town): return
+	var supply := contest.prize(self)
+	if supply>=0: c.stock[supply] += 1
+	contest.reviewing = false
 	c.focus = target
 	comparing = false
 	starts.clear()
@@ -231,7 +245,7 @@ func edit(ui,key: int):
 	ui.open("home_preview")
 
 # Preview through the council's actual arrival rules on a separate railway.
-func trial(s,supplier := -1):
+func trial(s,supplier := -1,with_prize := true):
 	var c = s.council.get_script().new()
 	c.home = town
 	c.plans.partner = s.council.plans.partner
@@ -243,6 +257,8 @@ func trial(s,supplier := -1):
 	c.plans.visits = s.council.plans.visits.duplicate()
 	c.plans.host = s.council.plans.host
 	c.focus = target
+	var supply := contest.prize(self)
+	if with_prize and supply>=0: c.stock[supply] += 1
 	if s.council.home==town:
 		c.stock = s.council.stock.duplicate()
 		c.charge = s.council.charge
@@ -263,7 +279,7 @@ func lamps(s) -> int:
 # Ignore stock beyond the bill. Only cargo, the home bonus, partner
 # loading, unused reloads and lamps can change the usefulness of the next departure.
 func suggest(s,supplier := -1) -> Array:
-	var c = trial(s,supplier)
+	var c = trial(s,supplier,false)
 	var lines := []
 	var preferred: Array = [Early.SPECIAL[town]] if today else [[0,5,target],[1,4],[2,0,1]][town]
 	for line in preferred+[0,1,2,3,4,5]:
@@ -304,13 +320,16 @@ func meter(ui,row,c,i: int):
 	row.add_child(box)
 	var need: int = c.price(target)[i]
 	ui.label(box,"%s    %d / %d"%[c.GOODS[i].capitalize(),c.stock[i],need],17,ui.GREEN if c.stock[i]>=need else ui.INK,true)
+	stock_bar(ui,box,c.stock[i],need)
+
+func stock_bar(ui,box,stock: int,need: int):
 	var gauge := ProgressBar.new()
 	gauge.show_percentage = false
 	gauge.max_value = need
-	gauge.value = c.stock[i]
+	gauge.value = stock
 	gauge.custom_minimum_size.y = 9
 	gauge.add_theme_stylebox_override("background",ui.box("d9bf90",3,0))
-	gauge.add_theme_stylebox_override("fill",ui.box(ui.GREEN if c.stock[i]>=need else "bb652e",3,0))
+	gauge.add_theme_stylebox_override("fill",ui.box(ui.GREEN if stock>=need else "bb652e",3,0))
 	box.add_child(gauge)
 
 func page(ui):
@@ -368,13 +387,14 @@ func page(ui):
 	ui.button(tools,"P    Two works",pair.open.bind(ui),ui.GREEN)
 	ui.button(tools,"Nine works",ui.chapter.board.planner.begin.bind(ui),ui.GREEN)
 	if ui.chapter.board.planner.can_preview(ui): ui.button(tools,"I    3D view",ui.chapter.board.planner.inspect_sites.bind(ui),ui.GREEN)
-	ui.button(tools,"Six starts" if comparing else "Compare homes",back.bind(ui),ui.INK)
+	ui.button(tools,"Four trains" if contest.reviewing else "Six starts" if comparing else "Compare homes",back.bind(ui),ui.INK)
 	if ui.s.council.eligible(ui.s,town):
 		if pair.draft:
 			if pair.draft.size()==4: ui.label(ui.sheet,"After work 2    /    Wagon %d reserved    •    Council → F to change"%(pair.draft[3]+1),16,ui.GREEN,true)
 			ui.copy("Next    •    "+c.first.TITLES[target]+" serves "+c.NAMES[pair.draft[2]]+"    /    "+("Guild" if pair.draft[1]==target else "Co-op")+" in "+c.NAMES[pair.draft[1]]+". Only home is permanent.")
 		elif today: ui.copy("These tickets stay in Home trains until the lamps go up. A different run clears the plan. Your home stays fixed.")
 		else: ui.copy("Keep this plan and drive it yourself"+("" if ui.s.celebrated else " after the first night train")+". Another route clears the plan. Your home stays fixed.")
-		ui.button(ui.sheet,"Confirm permanent home    /    "+c.NAMES[town],confirm.bind(ui),ui.RED)
+		var prize: String = "    •    +"+contest.PRIZES[contest.round_id] if contest.prize(self)>=0 else ""
+		ui.button(ui.sheet,"Confirm permanent home    /    "+c.NAMES[town]+prize,confirm.bind(ui),ui.RED)
 	else:
 		ui.copy("Complete two projects in "+c.NAMES[town]+" to settle here. This practice run leaves your railway unchanged.")
