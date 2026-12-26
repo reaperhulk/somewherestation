@@ -305,7 +305,7 @@ func install(game,guided := false):
 			flag.part(Vector3(0,-.208,-.451),Vector3(.039,.391,.735),"e79124" if call.side==0 else "16777c")
 			flag.part(Vector3(0,-.21,-.635),Vector3(.044,.394,.107),"fff1bd")
 			# Both faces share the flag batch and lower with the fabric.
-			if call.town==contract_town:
+			if contract_town>=0 and call.get("town",-1)==contract_town:
 				for i in 3:
 					var width: float = [.236,.190,.094][i]
 					flag.part(Vector3(0,-.21,-.386),Vector3(.05+.006*i,width,width),["45211c","ffdfa1","a9311e"][i],Vector3(PI/4,0,0))
